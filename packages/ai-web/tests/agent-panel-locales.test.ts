@@ -2,7 +2,7 @@
 /// <reference types="vite/client" />
 import { describe, expect, it } from 'vitest'
 import { LANGS, platformShortcuts } from '@gladoffice/i18n'
-import { KEY_NAMES } from '../../i18n/src/key-names'
+import { KEY_NAMES } from '@gladoffice/i18n/key-names'
 import { agentPanelEnglish, type AgentPanelStrings } from '../src/agent-panel-strings'
 
 const modules = import.meta.glob<{ default: AgentPanelStrings }>('../src/agent-panel-locales/*.ts')

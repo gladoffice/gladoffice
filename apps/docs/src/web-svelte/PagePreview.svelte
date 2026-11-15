@@ -530,7 +530,7 @@
                   })}
                 >
                   {#each region.columns as col, ci}
-                    {@const tailWindow =
+                    {@const lastWindow =
                       i === slices.length - 1 &&
                       ri === slice.regions!.length - 1 &&
                       ci === region.columns.length - 1 &&
@@ -570,7 +570,7 @@
                         class="pv-clip"
                         style={previewStyle({
                           height: bodyWindowHeight(col, region.height, {
-                            full: tailWindow,
+                            full: lastWindow,
                             hasNotes: notes.length > 0,
                             seamExtend: 0,
                           }),
@@ -589,7 +589,7 @@
                                 ? prunedCloneHtml(
                                     cloneKids,
                                     col.start,
-                                    tailWindow ? col.start + region.height : col.end,
+                                    lastWindow ? col.start + region.height : col.end,
                                   )
                                 : html,
                             )}

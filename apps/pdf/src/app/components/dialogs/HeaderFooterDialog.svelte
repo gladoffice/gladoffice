@@ -49,12 +49,12 @@
   description={t('dialogs.headerFooter.macros')}
   onClose={operation.close}
 >
-  <div class="flex flex-col gap-3">
-    <div class="grid grid-cols-1 gap-2 min-[640px]:grid-cols-3">
+  <div class="fields">
+    <div class="cells">
       {#each [{ label: 'header', cells: h }, { label: 'footer', cells: f }] as row}
         {#each ['left', 'center', 'right'] as column}
           <label class={field}>
-            <span class="mb-1 block">
+            <span class="caption">
               {t(`dialogs.headerFooter.${row.label}${column[0]!.toUpperCase()}${column.slice(1)}`)}
             </span>
             <input class={input} bind:value={row.cells[column as keyof typeof h]} />
@@ -62,9 +62,9 @@
         {/each}
       {/each}
     </div>
-    <div class="grid grid-cols-2 gap-2 min-[640px]:grid-cols-5">
-      <label class={[field, 'min-[640px]:col-span-2']}>
-        <span class="mb-1 block">{t('dialogs.text.font')}</span>
+    <div class="format">
+      <label class={[field, 'font-field']}>
+        <span class="caption">{t('dialogs.text.font')}</span>
         <select class={input} bind:value={font}>
           {#each BASE14_OPTIONS as option (option.value)}
             <option value={option.value}>
@@ -74,31 +74,27 @@
         </select>
       </label>
       <label class={field}>
-        <span class="mb-1 block">{t('dialogs.text.size')}</span>
+        <span class="caption">{t('dialogs.text.size')}</span>
         <NumberInput min={4} max={72} bind:value={size} />
       </label>
       <label class={field}>
-        <span class="mb-1 block">{t('dialogs.text.color')}</span>
-        <input
-          type="color"
-          bind:value={color}
-          class="h-7 w-14 cursor-pointer rounded border border-slate-300 bg-white p-0.5"
-        />
+        <span class="caption">{t('dialogs.text.color')}</span>
+        <input type="color" bind:value={color} class="swatch" />
       </label>
       <label class={field}>
-        <span class="mb-1 block">{t('dialogs.headerFooter.margin')}</span>
+        <span class="caption">{t('dialogs.headerFooter.margin')}</span>
         <NumberInput min={0} max={200} bind:value={margin} />
       </label>
     </div>
-    <div class="grid grid-cols-1 gap-3 min-[480px]:grid-cols-2">
+    <div class="pair">
       <label class={field}>
-        <span class="mb-1 block">{t('dialogs.headerFooter.start')}</span>
+        <span class="caption">{t('dialogs.headerFooter.start')}</span>
         <NumberInput min={0} bind:value={() => start, (n) => (start = Math.round(n))} />
       </label>
     </div>
     <PageScopeField bind:value={scope} />
   </div>
-  <div class="mt-4 flex flex-wrap justify-end gap-2">
+  <div class="actions">
     <Button onclick={operation.close}>{t('common.cancel')}</Button>
     <Button
       variant="primary"
@@ -109,3 +105,76 @@
     </Button>
   </div>
 </Modal>
+
+<style>
+  .fields {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .cells {
+    display: grid;
+    grid-template-columns: repeat(1, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+
+  @media (width >= 640px) {
+    .cells {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .caption {
+    margin-bottom: 0.25rem;
+    display: block;
+  }
+
+  .format {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+
+  @media (width >= 640px) {
+    .format {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+
+    .font-field {
+      grid-column: span 2 / span 2;
+    }
+  }
+
+  .swatch {
+    height: 1.75rem;
+    width: 3.5rem;
+    cursor: pointer;
+    border-radius: 0.25rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--border-strong);
+    background-color: var(--surface);
+    padding: 0.125rem;
+  }
+
+  .pair {
+    display: grid;
+    grid-template-columns: repeat(1, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+
+  @media (width >= 480px) {
+    .pair {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .actions {
+    margin-top: 1rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.5rem;
+  }
+</style>

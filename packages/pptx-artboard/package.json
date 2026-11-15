@@ -10,7 +10,9 @@
     "./chart": "./src/chart.ts",
     "./embedded-fonts": "./src/embedded-fonts.ts",
     "./model3d": "./src/model3d.ts",
-    "./model3d-camera": "./src/model3d-camera.ts"
+    "./model3d-camera": "./src/model3d-camera.ts",
+    "./save-host": "./src/pptxSaveHost.ts",
+    "./import": "./src/import.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
@@ -27,6 +29,7 @@
     "fast-xml-parser": "^5.3.4"
   },
   "devDependencies": {
+    "@gladoffice/ooxml-repair": "*",
     "typescript": "^5.9.3",
     "vitest": "^4.1.12"
   },

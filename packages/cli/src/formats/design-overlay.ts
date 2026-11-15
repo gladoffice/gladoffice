@@ -14,10 +14,10 @@ import {
   withRulers,
   type Rgb,
   type RgbaImage,
-} from '../../../platform/src/rulers'
-import { estimateLayouter, textBars, type CriticIssue } from '../../../artboard/src/agent/critic'
-import type { ArtboardDocument, CanvasElement, Fill } from '../../../artboard/src/types'
-import { pageHeight } from '../../../artboard/src/utils/pages'
+} from '@gladoffice/platform/rulers'
+import { estimateLayouter, textBars, type CriticIssue } from '@gladoffice/artboard/agent/critic'
+import type { ArtboardDocument, CanvasElement, Fill } from '@gladoffice/artboard/types'
+import { pageHeight } from '@gladoffice/artboard/utils/pages'
 
 /** the picture's long side, as a bridge caller's compact pictures */
 const LONG_SIDE = 1280
@@ -35,7 +35,10 @@ function rgb(color: string | undefined): { c: Rgb; a: number } | undefined {
   if (s) return rgb(`#${[...s[1]!].map((ch) => ch + ch).join('')}`)
   const f = /^rgba?\(([^)]+)\)$/i.exec(color.trim())
   if (f) {
-    const p = f[1]!.split(/[\s,/]+/).filter(Boolean).map(Number)
+    const p = f[1]!
+      .split(/[\s,/]+/)
+      .filter(Boolean)
+      .map(Number)
     if (p.length >= 3) return { c: [p[0]!, p[1]!, p[2]!], a: p[3] ?? 1 }
   }
   return undefined
@@ -47,7 +50,9 @@ function fill(f: Fill | undefined): { c: Rgb; a: number } | undefined {
   const stops = f.stops.map((s) => rgb(s.color)).filter((s) => !!s)
   if (!stops.length) return undefined
   return {
-    c: [0, 1, 2].map((i) => stops.reduce((sum, s) => sum + s.c[i]!, 0) / stops.length) as unknown as Rgb,
+    c: [0, 1, 2].map(
+      (i) => stops.reduce((sum, s) => sum + s.c[i]!, 0) / stops.length,
+    ) as unknown as Rgb,
     a: stops.reduce((sum, s) => sum + s.a, 0) / stops.length,
   }
 }
@@ -62,13 +67,25 @@ export function overlayPng(doc: ArtboardDocument, index: number, issues: CriticI
   const img: RgbaImage = {
     width: Math.max(1, Math.round(W * ratio)),
     height: Math.max(1, Math.round(H * ratio)),
-    data: new Uint8ClampedArray(Math.max(1, Math.round(W * ratio)) * Math.max(1, Math.round(H * ratio)) * 4),
+    data: new Uint8ClampedArray(
+      Math.max(1, Math.round(W * ratio)) * Math.max(1, Math.round(H * ratio)) * 4,
+    ),
   }
   fillRect(img, 0, 0, img.width, img.height, [255, 255, 255])
   const bg = fill(page.background)
   if (bg) fillRect(img, 0, 0, img.width, img.height, bg.c, bg.a)
-  if (page.backgroundImage?.src) fillRect(img, 0, 0, img.width, img.height, PICTURE, 1 - (page.backgroundImage.transparency ?? 0))
-  const box = (x: number, y: number, w: number, h: number) => [x * ratio, y * ratio, w * ratio, h * ratio] as const
+  if (page.backgroundImage?.src)
+    fillRect(
+      img,
+      0,
+      0,
+      img.width,
+      img.height,
+      PICTURE,
+      1 - (page.backgroundImage.transparency ?? 0),
+    )
+  const box = (x: number, y: number, w: number, h: number) =>
+    [x * ratio, y * ratio, w * ratio, h * ratio] as const
   const walk = (els: CanvasElement[], dx: number, dy: number, opacity: number) => {
     for (const el of els) {
       if (el.hidden) continue
@@ -83,10 +100,17 @@ export function overlayPng(doc: ArtboardDocument, index: number, issues: CriticI
         const f = fill(el.fill)
         if (f) fillRect(img, ...box(x, y, el.width, el.height), f.c, f.a * o)
         const s = rgb(el.stroke)
-        if (s && el.strokeWidth > 0) strokeRect(img, ...box(x, y, el.width, el.height), s.c, Math.max(1, el.strokeWidth * ratio))
+        if (s && el.strokeWidth > 0)
+          strokeRect(
+            img,
+            ...box(x, y, el.width, el.height),
+            s.c,
+            Math.max(1, el.strokeWidth * ratio),
+          )
       } else if (el.type === 'line') {
         const s = rgb(el.stroke)
-        if (s) fillRect(img, ...box(x, y + el.height / 2, el.width, Math.max(1, el.strokeWidth)), s.c, o)
+        if (s)
+          fillRect(img, ...box(x, y + el.height / 2, el.width, Math.max(1, el.strokeWidth)), s.c, o)
       } else if (el.type === 'text') {
         for (const bar of textBars(el, { x, y }, estimateLayouter)) {
           const c = rgb(bar.color)
@@ -97,7 +121,12 @@ export function overlayPng(doc: ArtboardDocument, index: number, issues: CriticI
   }
   walk(page.elements, 0, 0, 1)
   const ruled = withRulers(img, { pageWidth: W, pageHeight: H })
-  markIssues(ruled, issues.filter((i) => i.page === index).map((i) => ({ n: i.n, box: i.box, severity: i.severity })))
+  markIssues(
+    ruled,
+    issues
+      .filter((i) => i.page === index)
+      .map((i) => ({ n: i.n, box: i.box, severity: i.severity })),
+  )
   const png = new PNG({ width: ruled.width, height: ruled.height })
   png.data = Buffer.from(ruled.data.buffer, ruled.data.byteOffset, ruled.data.byteLength)
   return PNG.sync.write(png)

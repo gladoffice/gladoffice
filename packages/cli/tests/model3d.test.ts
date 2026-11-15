@@ -3,13 +3,13 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
-import { OP_USAGE, SceneDoc } from '../../scene3d-core/src/doc/index'
+import { OP_USAGE, SceneDoc } from '@gladoffice/scene3d-core/doc'
 import { sceneRecipes } from '../src/formats/scene'
 import { run, tempDir } from './helpers'
 import { injectLibrary, injectRecipes, LIBRARY_CHAIR } from './scene-helpers'
 
 // the 3D commands and ops with the 3D switch on (docs/spec/scene3d.md, Feature switch)
-vi.mock('../../platform/src/features', () => ({ FEATURE_3D: true, FEATURE_SVG: true, FEATURE_VIDEO: true }))
+vi.mock('@gladoffice/platform/features', () => ({ FEATURE_3D: true, FEATURE_SVG: true, FEATURE_VIDEO: true }))
 
 const env = { ...process.env, GLADOFFICE_AUDIT_LOG: 'off' }
 const ANIMATION_OPS = ['key', 'unkey', 'retime', 'clip', 'clipRemove', 'duration']

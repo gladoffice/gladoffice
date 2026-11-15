@@ -7,6 +7,7 @@
  */
 
 import { HIDDEN_TEXT } from '@gladoffice/pdf-text'
+import { escapeMarkup } from '@gladoffice/platform/escape'
 
 const SVG_NS = 'http://www.w3.org/2000/svg'
 const XHTML_NS = 'http://www.w3.org/1999/xhtml'
@@ -43,7 +44,7 @@ export function pagePictures(
   if (dir) wrapper.setAttribute('dir', dir)
   const shell = new XMLSerializer().serializeToString(wrapper)
   const open = shell.slice(0, shell.lastIndexOf('</'))
-  const fonts = escapeXml(fontCss)
+  const fonts = escapeMarkup(fontCss)
   const rules = documentRules(doc)
   const cache = new Map<string, Promise<string>>()
   const inline = (url: string) => {
@@ -61,7 +62,7 @@ export function pagePictures(
       copyFormValues(copy, clone)
       await embedResources(clone, doc.baseURI, inline)
       const page = new XMLSerializer().serializeToString(clone)
-      const css = escapeXml(await embedUrls(pageCss(rules, tokensOf(clone, wrapper)), inline))
+      const css = escapeMarkup(await embedUrls(pageCss(rules, tokensOf(clone, wrapper)), inline))
       return (
         `<svg xmlns="${SVG_NS}" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">` +
         `<foreignObject x="0" y="0" width="100%" height="100%">${open}` +
@@ -237,11 +238,6 @@ async function embedUrls(css: string, inline: (url: string) => Promise<string>):
   const data = await Promise.all(urls.map((url) => (url.startsWith('data:') ? url : inline(url))))
   let i = 0
   return css.replace(CSS_URL, () => `url("${data[i++] ?? ''}")`)
-}
-
-/** Text as XML character data. */
-function escapeXml(text: string): string {
-  return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 }
 
 /**

@@ -176,14 +176,33 @@ export function macShortcutsToWin(text: string, lang: Lang = 'en'): string {
     .replace(/[⌫⌦⏎↩␣⎋]/g, (glyph) => KEY_NAMES[lang][MAC_KEY_NAMES[glyph]!])
 }
 
-/** Whether this runs on a Mac, where shortcuts use ⌘ and some keys differ */
+/**
+ * Whether a platform has Apple's keyboard, where shortcuts use ⌘ (macOS, iPadOS and iOS):
+ * the user-agent data platform first, then `navigator.platform`, then Node's `process.platform`
+ * where there is no navigator.
+ */
+export function isApplePlatform(
+  agentPlatform?: string,
+  navigatorPlatform?: string,
+  nodePlatform?: string,
+): boolean {
+  const platform = agentPlatform || navigatorPlatform
+  if (platform) return /^(mac|iphone|ipad|ipod|ios)/i.test(platform)
+  return nodePlatform === 'darwin'
+}
+
+/** Whether this runs on an Apple platform, where shortcuts use ⌘ and some keys differ */
 export const IS_MAC = (() => {
   const g = globalThis as {
-    navigator?: { platform?: string }
+    navigator?: { platform?: string; userAgentData?: { platform?: string } }
     process?: { platform?: string }
   }
-  if (g.navigator?.platform) return /mac/i.test(g.navigator.platform)
-  return g.process?.platform === 'darwin'
+  // Node's platform only without a navigator: a browser (or jsdom) never reports its host's
+  return isApplePlatform(
+    g.navigator?.userAgentData?.platform,
+    g.navigator?.platform,
+    g.navigator ? undefined : g.process?.platform,
+  )
 })()
 
 /** Platform-aware shortcut display; macOS keeps its modifier glyphs. */
@@ -234,53 +253,31 @@ export function format(template: string, params?: Params, lang: Lang = 'en'): st
     )
 }
 
-/** per-language dictionaries; zh defines the key set, all others must match it */
-export type LangDicts<D extends Record<string, string>> = { zh: D } & {
-  [L in Exclude<Lang, 'zh'>]: Record<keyof D, string>
+/** per-language dictionaries; English defines the key set, all others must match it */
+export type LangDicts<D extends Record<string, string>> = { en: D } & {
+  [L in Exclude<Lang, 'en'>]: Record<keyof D, string>
 }
 
 /**
  * Identity helper for dictionary shards: keeps literal key inference while
- * type-checking that every other language covers exactly the zh key set.
+ * type-checking that every other language covers exactly the English key set.
  */
 export function defineStrings<D extends Record<string, string>>(dicts: LangDicts<D>): LangDicts<D> {
   return dicts
 }
 
-// ---- process-wide current language ----
-// Used by Electron main-process code (shell + editor main modules share one
-// bundle, so one holder). Renderers get the language over IPC instead.
-
-let uiLang: Lang = 'zh'
-const langListeners = new Set<(lang: Lang) => void>()
-
-export function getUiLang(): Lang {
-  return uiLang
-}
-
-export function setUiLang(lang: Lang): void {
-  if (lang === uiLang) return
-  uiLang = lang
-  for (const listener of langListeners) listener(lang)
-}
-
-export function onUiLangChange(listener: (lang: Lang) => void): () => void {
-  langListeners.add(listener)
-  return () => langListeners.delete(listener)
-}
-
 /**
- * Build a translator over per-language dictionaries. The zh dictionary defines
+ * Build a translator over per-language dictionaries. The English dictionary defines
  * the key set; every other language must cover exactly the same keys
  * (compile-time checked), so a missing translation is a type error, not a
  * runtime fallback.
  */
 export function createI18n<D extends Record<string, string>>(dicts: LangDicts<D>) {
   return (lang: Lang, key: keyof D, params?: Params): string => {
-    // zh defines the key set, but a partial runtime dictionary (a shard that
-    // predates a new key) must degrade to the zh string or the key itself
+    // English defines the key set, but a partial runtime dictionary (a shard that
+    // predates a new key) must degrade to the English string or the key itself
     // instead of throwing inside format()
-    const text = dicts[lang]?.[key] ?? dicts.zh[key] ?? String(key)
+    const text = dicts[lang]?.[key] ?? dicts.en[key] ?? String(key)
     return format(platformShortcuts(text, lang), params)
   }
 }

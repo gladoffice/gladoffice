@@ -1,0 +1,99 @@
+// SPDX-License-Identifier: Apache-2.0
+// The shell registry (docs/spec/architecture.md, Shell registry).
+import { readFileSync } from 'node:fs'
+import { expect, it } from 'vitest'
+import type { EditorKind } from '@gladoffice/platform'
+import { FEATURE_3D, FEATURE_SVG } from '@gladoffice/platform/features'
+import { homeCardRegistry, kindBuild, kindRegistry } from '../src/shell-registry'
+import {
+  editorKinds,
+  fileKind,
+  isViewer,
+  listEditorKinds,
+  listHomeCategories,
+  viewerKinds,
+} from '../src/file-kind'
+import { newCardRoute, newRoute } from '../src/new-links'
+import { listHomeCards } from '../src/home-layout'
+import { pageEditors } from '../src/page-editors'
+import { en } from '../src/i18n/en'
+import { fileTile } from '../src/icons'
+
+const kinds = Object.keys(kindRegistry) as EditorKind[]
+const entry = (kind: EditorKind) =>
+  kindRegistry[kind] as (typeof kindRegistry)[EditorKind] & {
+    feature?: '3d' | 'svg'
+    newTypes?: string[]
+    viewer?: true
+  }
+
+it('every document kind is one registry entry read by the routes, Home and the build checks', async () => {
+  // one entry per kind, in the editors' order, with its build data
+  expect(Object.keys(kindBuild)).toEqual(kinds)
+  expect(listEditorKinds(true, true)).toEqual(kinds)
+  expect(listEditorKinds(false, false)).toEqual(kinds.filter((kind) => !entry(kind).feature))
+  expect(editorKinds).toEqual(listEditorKinds(FEATURE_3D, FEATURE_SVG))
+
+  // each declared type names one kind, and fileKind reads it
+  const mimes = kinds.flatMap((kind) => entry(kind).mimeTypes.map((mime) => [mime, kind]))
+  expect(new Set(mimes.map(([mime]) => mime)).size).toBe(mimes.length)
+  for (const [mime, kind] of mimes)
+    expect(fileKind('file', mime)).toBe(kind === 'svg' && !FEATURE_SVG ? 'code' : kind)
+
+  // the viewers: each but the hex view has a new link to it, nothing else has one
+  for (const kind of kinds) {
+    expect(isViewer(kind)).toBe(!!entry(kind).viewer)
+    expect(!!entry(kind).newTypes).toBe(!!entry(kind).viewer && kind !== 'hex')
+  }
+  expect(viewerKinds).toEqual(kinds.filter((kind) => entry(kind).newTypes))
+  for (const kind of viewerKinds)
+    for (const type of entry(kind).newTypes!)
+      expect(newRoute(`new/${type}`)?.target?.category).toBe(kind)
+
+  // the loaders: page kinds in page-editors.ts, islands in editor-runtime.ts
+  expect(Object.keys(pageEditors).sort()).toEqual(
+    editorKinds.filter((kind) => kindBuild[kind].mount === 'page').sort(),
+  )
+  const runtime = readFileSync(new URL('../src/editor-runtime.ts', import.meta.url), 'utf8')
+  for (const kind of kinds.filter((kind) => kindBuild[kind].mount === 'island')) {
+    const source = kindBuild[kind].source
+      // the Design and Slides island's entry is the shell's own (artboard-island.ts)
+      .replace(/^\/apps\/web\/src\//, './')
+      .replace(/^\/apps\//, '../../')
+      .replace(/^\/packages\//, '../../../packages/')
+    expect(runtime).toContain(`'${source}'`)
+  }
+
+  // Home: every card opens an editor that makes documents, has its link, words and tile
+  const ids = homeCardRegistry.map(({ id }) => id)
+  expect(new Set(ids).size).toBe(ids.length)
+  expect(listHomeCategories(true, true, true).map(({ id }) => id)).toEqual(ids)
+  expect(listHomeCategories(false, false, false).map(({ id }) => id)).toEqual(
+    homeCardRegistry.filter((card) => !('feature' in card)).map(({ id }) => id),
+  )
+  expect(listHomeCards(true, true, true)).toEqual([...ids, 'viewers'])
+  const words = en as Record<string, string>
+  for (const card of homeCardRegistry) {
+    expect(kinds).toContain(card.kind)
+    expect(isViewer(card.kind)).toBe(false)
+    expect(newCardRoute(card.id as never)).toBe(`#/new/${card.newTypes[0]![0]}`)
+    for (const [type, format] of card.newTypes)
+      expect(newRoute(`new/${type}`, true, true, true)?.target).toEqual({
+        category: card.id,
+        ...(format ? { format } : {}),
+      })
+    if ('feature' in card)
+      expect(newRoute(`new/${card.newTypes[0]![0]}`, false, false, false)).toEqual({})
+    for (const key of [`label_${card.id}`, `action_${card.id}`, `description_${card.id}`])
+      expect(words[key], key).toBeTruthy()
+    expect(fileTile(card.id)).not.toContain('undefined')
+  }
+
+  // the build check reads each kind's budgets
+  const check = await import('../../../tools/check-web-build.mjs')
+  expect(Object.keys(check.FIRST_OPEN_REQUESTS)).toEqual(kinds)
+  for (const kind of kinds)
+    expect(check.VIEWER_FIRST_OPEN_BROTLI[kind]).toBe(
+      'firstOpenBrotli' in kindBuild[kind] ? kindBuild[kind].firstOpenBrotli : undefined,
+    )
+})

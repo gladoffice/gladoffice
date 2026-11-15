@@ -188,7 +188,7 @@ function meanOver(detail, width, x0, x1, y0, y1) {
  * @returns {Record<'left'|'right'|'top'|'bottom', { band: number }>}
  */
 export function sideDetail(detail, width, height) {
-  const out = {}
+  const out = /** @type {Record<'left'|'right'|'top'|'bottom', { band: number }>} */ ({})
   for (const side of ['left', 'right', 'top', 'bottom']) {
     const vertical = side === 'left' || side === 'right'
     const span = Math.max(1, Math.round((vertical ? width : height) * BAND[side]))

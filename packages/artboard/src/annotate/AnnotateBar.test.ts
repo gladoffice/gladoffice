@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
 // Annotate for AI in the editor (docs/spec/editors.md): the button, the bar and Send.
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import type { AgentLaunchRequest, Platform } from '@gladoffice/platform'
 import { fireEvent } from '@testing-library/svelte'
 import { flushSync, tick } from 'svelte'
@@ -272,6 +274,9 @@ it('the annotate bar sits beside the canvas, not over the page, and its pins scr
   await fireEvent.click($('[data-annotate-tool="pin"]')!, { detail: 0 })
   flushSync()
   // the pin notes scroll inside the bar instead of growing it
-  expect($('[data-annotate-pins]')!.className).toContain('overflow-y-auto')
+  expect($('[data-annotate-pins]')!.classList.contains('annotate-pins')).toBe(true)
+  const source = readFileSync(join(import.meta.dirname, 'AnnotateBar.svelte'), 'utf8')
+  const rule = source.slice(source.indexOf('  .annotate-pins {'))
+  expect(rule.slice(0, rule.indexOf('}'))).toContain('overflow-y: auto')
   handle.dispose()
 })

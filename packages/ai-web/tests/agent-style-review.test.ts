@@ -4,7 +4,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { fireEvent, within } from '@testing-library/dom'
 import { flushSync, mount, unmount } from 'svelte'
-vi.mock('@gladoffice/agent-core', () => import('../../agent-core/src/index'))
 const store = vi.hoisted(() => ({ get: vi.fn(), set: vi.fn() }))
 vi.mock('@gladoffice/platform', () => ({ platform: { settings: store } }))
 import type { AgentContext, AgentSurface, Reply, ToolExecution } from '@gladoffice/platform'

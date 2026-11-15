@@ -6,33 +6,40 @@
 // nothing: pictures are data URLs; GladOffice fonts come as data URLs from the CLI
 // (`gladofficeUseFonts`), other families are the machine's own.
 import { flushSync, mount, unmount } from 'svelte'
-import css from '../../artboard/src/styles.css?raw'
-import PageRenderer from '../../artboard/src/components/canvas/PageRenderer.svelte'
-import { hasChart, loadChartRenderer } from '../../artboard/src/chart/render'
-import type { ArtboardDocument } from '../../artboard/src/types'
-import { pageHeight } from '../../artboard/src/utils/pages'
+import resetCss from '@gladoffice/artboard/reset.css?raw'
+import themeCss from '@gladoffice/artboard/theme.css?raw'
+import editorCss from '@gladoffice/artboard/editor.css?raw'
+import PageRenderer from '@gladoffice/artboard/PageRenderer.svelte'
+import { hasChart, loadChartRenderer } from '@gladoffice/artboard/chart/render'
+import { registerArtboardCapabilities } from '@gladoffice/artboard/capabilities'
+import type { ArtboardDocument } from '@gladoffice/artboard/types'
+import { pageHeight } from '@gladoffice/artboard/utils/pages'
 import {
   documentFallbacks,
   documentFamilies,
   isGenericFamily,
-} from '../../artboard/src/fonts/loader'
-import { probeDeviceFonts } from '../../fonts/src/device'
-import { buildTimeline, pageContext } from '../../artboard/src/animation/timeline'
-import { artboardPlayer, type Player } from '../../artboard/src/animation/player'
-import { livePieces } from '../../artboard/src/animation/pieces'
-import { exportAnimationCss } from '../../artboard/src/animation/keyframes'
-import { renderPageMarkup } from '../../artboard/src/export/html/render'
-import { writeComposition, zipComposition } from '../../artboard/src/export/hyperframes/write'
-import { documentText } from '../../artboard/src/layout/direction'
-import { documentLanguage } from '../../templates/scripts/detect-lang.mjs'
-import { toBase64 } from '../../platform/src/base64'
-import { captionAt, captionStyle } from '../../artboard/src/video/captions'
-import { captionPage } from '../../artboard/src/export/video/captions'
-import { captionFontPage } from '../../artboard/src/export/hyperframes/captions'
-import { isVideo } from '../../artboard/src/video/model'
-import { sceneBlocks } from '../../artboard/src/video/rows'
-import { pretextMeasurer } from '../../artboard/src/keep/measure'
+} from '@gladoffice/artboard/fonts/loader'
+import { probeDeviceFonts } from '@gladoffice/fonts/device'
+import { buildTimeline, pageContext } from '@gladoffice/artboard/animation/timeline'
+import { artboardPlayer, type Player } from '@gladoffice/artboard/animation/player'
+import { livePieces } from '@gladoffice/artboard/animation/pieces'
+import { exportAnimationCss } from '@gladoffice/artboard/animation/keyframes'
+import { renderPageMarkup } from '@gladoffice/artboard/export/html/render'
+import { writeComposition, zipComposition } from '@gladoffice/artboard/export/hyperframes/write'
+import { documentText } from '@gladoffice/artboard/layout/direction'
+import { documentLanguage } from '@gladoffice/templates/detect-lang'
+import { toBase64 } from '@gladoffice/platform/base64'
+import { captionAt, captionStyle } from '@gladoffice/artboard/video/captions'
+import { captionPage } from '@gladoffice/artboard/export/video/captions'
+import { captionFontPage } from '@gladoffice/artboard/export/hyperframes/captions'
+import { isVideo } from '@gladoffice/artboard/video/model'
+import { sceneBlocks } from '@gladoffice/artboard/video/rows'
+import { pretextMeasurer } from '@gladoffice/artboard/keep/measure'
 import { fontStack } from '@gladoffice/fonts/fallback'
+
+// the chart renderer is the only capability these pages reach (docs/spec/architecture.md,
+// Artboard capabilities); the others would put whole editors into this script
+registerArtboardCapabilities({ pptxChart: () => import('@gladoffice/pptx-artboard/chart') })
 
 let shown: { apps: ReturnType<typeof mount>[]; host: HTMLElement; player?: Player } | undefined
 
@@ -44,8 +51,9 @@ async function renderPage(
   if (!document.getElementById('gladoffice-artboard-css')) {
     const style = document.createElement('style')
     style.id = 'gladoffice-artboard-css'
-    // the player's hidden state for elements waiting for their entrance (render --time)
-    style.textContent = css + exportAnimationCss()
+    // the sheets src/styles.css imports, in its order, then the player's hidden state for
+    // elements waiting for their entrance (render --time)
+    style.textContent = [resetCss, themeCss, editorCss].join('\n') + exportAnimationCss()
     document.head.append(style)
     document.body.style.margin = '0'
   }
@@ -99,7 +107,8 @@ function fontFamilies(doc: ArtboardDocument): string[] {
 async function useFonts(css: string, probe: string[]): Promise<string[]> {
   if (css) {
     const style = document.createElement('style')
-    style.textContent = css
+    // the sheets src/styles.css imports, in its order
+    style.textContent = [resetCss, themeCss, editorCss].join('\n')
     document.head.append(style)
   }
   return probeDeviceFonts(probe)

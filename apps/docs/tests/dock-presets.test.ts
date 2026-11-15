@@ -10,12 +10,11 @@ import type { AgentHostPort, AgentLaunchRequest, EditorContext } from '@gladoffi
 import { runtimeRoot } from './document-runtime-harness.svelte'
 import { createDocumentController } from '../src/renderer/document-controller.svelte'
 import { createDocsAgentMount } from '../src/renderer/ai/mount-controller.svelte'
-import { createAgentSession } from '../../../packages/ai-web/src/agent-session'
-import { createAgentPanelModel } from '../../../packages/ai-web/src/agent-panel'
-import { createAgentPanelLauncher } from '../../../packages/ai-web/src/agent-panel-launch'
-import { forgetConfiguration, setConfiguration } from '../../../packages/ai-web/src/settings'
+import { createAgentSession } from '@gladoffice/ai-web/agent-session'
+import { createAgentPanelModel } from '@gladoffice/ai-web/agent-panel'
+import { createAgentPanelLauncher } from '@gladoffice/ai-web/agent-panel-launch'
+import { forgetConfiguration, setConfiguration } from '@gladoffice/ai-web/settings'
 import { testHost } from './helpers/docs-host'
-vi.mock('@gladoffice/agent-core', () => import('../../../packages/agent-core/src/index'))
 const settings = vi.hoisted(() => ({ get: vi.fn(async () => null), set: vi.fn(async () => {}) }))
 vi.mock('@gladoffice/platform', () => ({ platform: { settings } }))
 

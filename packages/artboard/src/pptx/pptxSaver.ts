@@ -2,7 +2,7 @@
 // The page's side of the .pptx save worker (docs/spec/pptx-mapping.md, Saving onto the
 // original): a long save no longer freezes the editor. Where workers are missing, or the
 // worker fails, it saves on the page.
-import type { PptxBase } from '@gladoffice/pptx-artboard'
+import { pptx, type PptxBase } from '../host/capabilities'
 import type { ArtboardDocument } from '../types'
 
 export type Picture = { bytes: Uint8Array; ext: string } | null
@@ -28,13 +28,14 @@ interface PptxSaver {
 }
 
 /**
- * A saver that writes each save onto the previous one, in a worker when there is one.
+ * A saver that writes each save onto the previous one, in a worker when there is one
+ * (`createWorker`: pptx-artboard's `createPptxSaveWorker`, from the `pptx()` capability).
  * The worker starts with the first save, so a deck only read never loads it.
  */
 export function pptxSaver(
   base: PptxBase,
   loadImage: (src: string) => Promise<Picture>,
-  createWorker: () => Worker | null = defaultWorker,
+  createWorker: () => Worker | null,
 ): PptxSaver {
   // the page keeps the file too: should the worker fail, saves go on here
   const page = pageSaver(base, loadImage)
@@ -92,18 +93,6 @@ export function pptxSaver(
   }
 }
 
-function defaultWorker(): Worker | null {
-  if (typeof Worker === 'undefined') return null
-  try {
-    return new Worker(new URL('./pptxSave.worker.ts', import.meta.url), {
-      type: 'module',
-      name: 'gladoffice-pptx-save',
-    })
-  } catch {
-    return null
-  }
-}
-
 /** the same saves on the page */
 function pageSaver(base: PptxBase, loadImage: (src: string) => Promise<Picture>) {
   return {
@@ -112,7 +101,7 @@ function pageSaver(base: PptxBase, loadImage: (src: string) => Promise<Picture>)
       base = { ...base, snapshot }
     },
     save: async (doc: ArtboardDocument): Promise<SavedPptx> => {
-      const { savePptxOnto } = await import('@gladoffice/pptx-artboard')
+      const { savePptxOnto } = await pptx()
       const saved = await savePptxOnto(doc, base, { loadImage })
       base = { bytes: saved.bytes, source: saved.source, snapshot: doc }
       return { bytes: saved.bytes, skipped: saved.notice.length }

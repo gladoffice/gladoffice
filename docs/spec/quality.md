@@ -436,7 +436,7 @@ opens every page in headless Chromium:
   transform and opacity are sampled six times over 3 s; `idle-motion` lists what still moves
   with no running bounded animation of its own (a single long pass, a 14 s Ken Burns, is
   not listed) and what runs without end; `picture-box-moves` lists a picture whose own box
-  changes while it plays (its zoom must move the picture inside its frame, motion.md 2.4).
+  changes while it plays (its zoom must move the picture inside its frame, motion/effects.md 2.4).
   `parallax-static` (owner, 2026-11-03) lists an element the page's timeline gives a
   `scroll-parallax` whose picture (the part that pans in its frame, else the element) moves
   under 5 px per 100 px of scroll against the page: brought to 60 % of the viewport, left
@@ -542,9 +542,10 @@ Owner decision, 2026-11-12: E2E runs mainly on GitHub CI, sharded, with a nightl
 the local machine keeps focused runs during development.
 
 - **Every push to `main` and every pull request.**
-  - `ci.yml`: formatting, licences, theme, skill-version, hygiene and binary checks, lint,
-    `typecheck:all`, fixtures, the WASM build, dead code, `test:all` (both also for
-    `cutout`, which only `typecheck` and `test` list) and the sheets compatibility gate.
+  - `ci.yml`: formatting, licences, theme, core-env, file-size, skill-version, hygiene and
+    binary checks, lint, `typecheck:all`, fixtures, the WASM build, dead code, `test:all`
+    (both also for `cutout`, which only `typecheck` and `test` list) and the sheets
+    compatibility gate.
     The dead-code check (knip) runs with `NODE_OPTIONS=--max-old-space-size=8192`: on a full
     checkout it runs out of the default 4 GB heap.
   - `web.yml`: one build job (`GLADOFFICE_SPARSE_BUILD=1 bun run build:web`, the hosted
@@ -552,18 +553,20 @@ the local machine keeps focused runs during development.
     `check-web-build`) uploads `dist/` and the sheets fixtures; eight Chromium shards
     (`--shard i/8`) serve it with `vite preview` on 4174 and run every spec but those listed
     in `e2e/web/ci-specs.ts` (`GLADOFFICE_E2E_SET=push`: the specs that need the template
-    pictures, and those that need another server); a report job merges the shards' blob
+    pictures, those that need another server, and those that compare with baselines
+    recorded locally); a report job merges the shards' blob
     reports into one HTML report (`playwright-report-chromium`); Lighthouse runs on the same
     build.
   - `cross-platform.yml`: on macOS and Windows the build and the unit tests, and the desktop
     bundles on Linux, Windows and macOS.
 - **Nightly (02:00 UTC) and on demand** (`e2e-nightly.yml`): one build with every pack, then
-  `GLADOFFICE_E2E_SET=full` (all specs but those that need another server) on Chromium,
+  `GLADOFFICE_E2E_SET=full` (all specs but those that need another server or local
+  baselines) on Chromium,
   Firefox and WebKit on Linux in eight shards each, and on Chromium and WebKit on macOS and
   Chromium on Windows in eight shards each, all against the Linux build; one merged HTML
   report per OS. Each of the template-site, picture-site and font-site modes,
   flow-export and video-glyphs (with the artboard render harness) has its own job with its own build and
-  servers (AGENTS.md, Commands), and the style site its own build and run, each with its
+  servers (`docs/testing/e2e.md`), and the style site its own build and run, each with its
   HTML report.
 - **Reports and retries.** Every browser job keeps its traces of failed tests (`traces-*`).
   `retries` is 1 on CI (`CI` set) and 0 locally, so a test that passes on its retry shows as
@@ -584,8 +587,8 @@ the local machine keeps focused runs during development.
 - Shared setup: `.github/actions/web-setup` (Node, Bun, dependencies, zh-TW, and optionally
   the WASM build and the packs). Actions are pinned by full commit SHA with a version
   comment.
-- Acceptance: `a push run leaves out the picture and server specs, the nightly run only the
-server specs`, `the push workflow runs set push in as many shards as its matrix lists`,
+- Acceptance: `a push run leaves out the picture, server and baseline specs, the nightly run
+the server and baseline specs`, `the push workflow runs set push in as many shards as its matrix lists`,
   `the nightly workflow runs set full in its shards and every server spec in its own job`
   (`tools/tests/e2e-ci-specs.test.mjs`), `only the per-push E2E build builds sparse`
   (`tools/tests/check-web-build.test.mjs`), `fetches one group alone, and a tidied cache
@@ -634,7 +637,7 @@ keeps only its packs` (`tools/tests/packs.test.mjs`).
   The means:
   - Svelte's client runtime (`svelte/src/internal/client/`; not the mode flags in
     `internal/flags/`, which switch a mode on when imported) is one chunk
-    (`output.manualChunks`, `apps/web/vite.config.ts`), not a dozen tiny ones per editor;
+    (`output.manualChunks`, `apps/web/config/shared-library-chunk.ts`), not a dozen tiny ones per editor;
     the shell's language helpers (`@gladoffice/i18n`'s index), Vite's preload helper and
     the shared `scrollIntoViewGently` and `yieldToMain` helpers (Web platform, below; on
     their own one more request for Docs, PDF and Music, 2026-11-12) and the Trusted Types
@@ -712,7 +715,7 @@ none of the parts it loads on use` (`tools/tests/check-web-build.test.mjs`).
   - the ribbon tabs but Home, the dialogs and the side panels but Find (editors.md, Docs,
     First open), which the idle preload fetches for an open Docs tab (shell.md);
   - React, which only the editors written in it load: its own chunk (`react` in
-    `sharedLibraryChunk`, `apps/web/vite.config.ts`), and Docs imports `@gladoffice/ui`
+    `sharedLibraryChunk`, `apps/web/config/shared-library-chunk.ts`), and Docs imports `@gladoffice/ui`
     by subpath, never its index, which also re-exports React components;
     before, React and `@gladoffice/ui`'s shape gallery and shape clip paths sat in the
     chunk Docs and Sheets share (`fonts`), so Sheets now opens with React on its own and
@@ -758,7 +761,7 @@ fails the build check, except app icons and share pictures`.
   print, PDF export or AI render (2026-11-05: Sheets display fixes had taken first open to
   1,704,909 B, 973 B over; 1,699,700 B after, 4,236 B under). The workbook visuals
   (`WorkbookVisuals.tsx`) load when a workbook has charts, pictures, shapes or sparklines
-  (editors.md, Sheets chrome, First open; 2026-11-10: the shared zoom group, DBNum numerals
+  (editors/spreadsheet.md, Sheets chrome, First open; 2026-11-10: the shared zoom group, DBNum numerals
   and chart data tables had taken first open to 1,706,885 B, 2,949 B over; 1,684,133 B
   after, 19,803 B under; the visuals chunk is 24,800 B; with one Svelte runtime chunk,
   1,681,737 B). Checked by `tools/check-web-build.mjs`; acceptance:
@@ -861,7 +864,7 @@ across categories`, which checks that an All search fetches each category's own 
   the 26 shards were 55–84 KiB (1,788.5 KiB together), the category search files 1,520.5
   KiB together, Poster's 51.0 KiB and Presentation's 291.7 KiB. Acceptance: `loads the
 shards of the query's writing system`.
-- Stylepick picker (stylepick.md §7.1, editors.md › Style picker, Design panel): the picker
+- Stylepick picker (stylepick.md §7.1, editors/design-styles.md › Style picker, Design panel): the picker
   entry is code only, its chunk at most 20 KB gzip; per language its data files, served
   beside the template files (`stylepick/<hash>/picker/`), are at most 80 KB gzip for
   `browse-<lang>.json`, 320 KB for `search-<lang>.json` (owner decision, 2026-11-09: every
@@ -882,7 +885,7 @@ dialog stay out of the shell and the catalogue index`.
   (owner decision, 2026-11-04). Checks cover every language from the strings registry. Its bucket hash helper is shared outside the engine so prompting does not split or
   load engine code. It stays out of the initial JavaScript and the template catalogue index, covered by
   the same stylepick checks. Acceptance: `prompt chunks stay within their gzip budget`.
-- Image library (editors.md › Library pictures; packages/templates/IMAGES.md §12): the
+- Image library (editors/design-styles.md › Library pictures; packages/templates/IMAGES.md §12): the
   browser index is static files beside the template files (`library/index.json` and one shard
   per style group, plus the `extra-<n>` shards of the pictures that are not suggested and
   the `<shard>.text.json` sentence files, 2026-11-11), each at most **48 KB gzip** (level 9),
@@ -893,7 +896,7 @@ dialog stay out of the shell and the catalogue index`.
   catalogue index. `tools/check-web-build.mjs` fails a build over any of these, or without
   `library/index.json`. Acceptance: `picture index shards stay within their gzip budget`,
   `the picture library stays out of the shell and the catalogue index`.
-- Stylepick engine chunk (editors.md › Changing design items): `@gladoffice/stylepick/engine` is
+- Stylepick engine chunk (editors/design-styles.md › Changing design items): `@gladoffice/stylepick/engine` is
   code only (its style data is static files, stylepick.md 5.8.11) and loads on demand as one
   chunk (`apps/web/src/stylepick-engine.ts`) of at most **42 KB gzip** (40 KB until 2026-11-06; owner decision, after the
   entry reached 41,487 B with the navigation colours of `artboard/src/text/nav-state.ts`). The preview worker
@@ -937,19 +940,74 @@ preview worker, within its gzip budget`.
 
 - **KISS.** One way to do a thing. A file over about 800 lines or a component with many
   unrelated states is a smell; split it while you are working in it.
+- **File size** (architecture refactor, 2026-11-15). An own source file (`.ts`, `.tsx`,
+  `.js`, `.mjs`, `.cjs`, `.svelte`, `.astro`, `.css`, tracked in git under `apps/`,
+  `packages/`, `tools/` and `e2e/`) has at most 1,000 lines; a test file (`*.test.*`,
+  `*.spec.*`, anything in a `tests/`, `test/` or `__tests__/` folder, and all of `e2e/`) at
+  most 2,000. Tests count, with the higher ceiling: a giant test file is as hard to find
+  one's way in and as conflict-prone as a giant module, but tables of cases and fixtures
+  legitimately make tests longer. Not counted: the 11 engine packages (upstream code),
+  generated files (a `generated/` folder, `*.generated.*`, or a `Generated by`,
+  `@generated` or `Do not edit` comment, the comment starting with it, in the first six lines), vendored code
+  (`vendor/`), test snapshots (`snapshots/`, `__snapshots__/`), dictionaries (any
+  `i18n/`, `locales/` or `translations/` folder inside a workspace; the `packages/i18n`
+  workspace itself is code; such a folder holds dictionaries, so its few code files stay small) and every other extension (JSON and other data). The files that
+  were over when the rule came in are listed in `tools/file-size-allowlist.json` with their
+  line count: such a file may shrink but never grow past its count, and an entry whose file
+  is gone, no longer counted or back under its ceiling is stale and fails the check, so the
+  list only shrinks. `bun run check:file-size` (`tools/check-file-size.mjs`, in CI) reads
+  the files from `git ls-files`, so a file a sparse checkout leaves out is skipped and its
+  entry never stale. `--update` rewrites the list from the tree, lowering counts and
+  dropping stale entries (run it when merging branches that split files); only
+  `--update --add` adds a file or raises a count, and that needs the owner's reason in the
+  commit message. Acceptance (`tools/tests/check-file-size.test.mjs`):
+  `own source files stay under the ceiling or within their allow-listed count`,
+  `counts own source, tests and e2e, not engines, generated, vendored or dictionary files`,
+  `recognises a generator's header in the first lines only`,
+  `counts lines like wc -l plus a last line without a newline`,
+  `reports a file over the ceiling, a grown allow-listed file and stale entries`,
+  `skips a file the sparse checkout leaves out and never reports its entry stale`,
+  `update lowers counts and drops stale entries; only --add adds or raises`.
+- **One copy of each job** (owner, 2026-11-15; AGENTS.md, Search before you write a helper).
+  `bun run check:duplicates` (`tools/check-duplicates.mjs`, in CI) runs jscpd (`.jscpd.json`)
+  over `apps/` and `packages/` without the engine packages, generated files, dictionaries
+  (`i18n/`, `locales/`), tests, fixtures, vendored code and the template library. A clone is
+  15 lines and 80 tokens or more; files over 1,000 lines are not scanned (jscpd's default,
+  the file-size ceiling above). Two limits on the duplicated share of lines: **code** (every
+  format but CSS, the scripts and markup of Svelte files included) at most 0.25 %, and
+  **CSS** (stylesheets and Svelte `<style>` blocks) at most 3.0 %. The CSS limit sits just
+  above the figure the Tailwind removal left (2.8 %, 2026-11-15) and comes down to that
+  figure plus a small margin once the shared artboard classes are in (TODO). A failure
+  lists the largest clones. One scan takes about 2.5 minutes and 2.5 GB, inside Node's
+  default heap. Acceptance (`tools/tests/check-duplicates.test.mjs`):
+  `splits jscpd's figures into code and CSS`, `fails only past a limit and names it`,
+  `lists the largest clones first`.
 - **Delete promptly.** `bun run check:dead-code` (knip, configured in `knip.ts`) runs
   in CI and fails on unused files, exports, types and dependencies. The engine packages
-  are analysed for their imports but never reported. An export used only where knip
+  are analysed for their imports but never reported. knip reads no workspace tsconfig
+  (`--tsConfig` names a file that does not exist), so every workspace shares one TypeScript
+  program and the check fits Node's default heap (3.6 GB peak instead of 7.4 GB); the one
+  import alias, `@/*`, is a knip `paths` entry. An export used only where knip
   cannot follow (through a built bundle, or a `typeof import()` in a test) carries a
   `@public` tag with the reason; an intended second name for an export, `@alias`.
 - **Theme tokens only** in UI chrome: every stylesheet and Svelte `<style>` block under
   `apps/` and `packages/` except the engine packages (`check-theme-colors`, with a short
-  list of intended exceptions in the script). In the artboard editor's markup, a class
-  from Tailwind's default palette (`bg-red-600`, `text-white`, `bg-black/50`) counts as
-  a raw colour: its classes take the tokens of `packages/artboard/src/theme.css`
-  (`on-brand`, `scrim`/`on-scrim`, `danger`/`danger-strong`, `warning`, `success`, `note`,
-  `show`).
+  list of intended exceptions in the script). The artboard editor's components take the
+  tokens of `packages/artboard/src/theme.css` (`on-brand`, `scrim`/`on-scrim`,
+  `danger`/`danger-strong`, `warning`, `success`, `note`, `show`).
 - **English** in code and tracked docs (`check-english-comments`).
+- **Typed tools** (architecture refactor K2, 2026-11-15). Our own Node tools stay plain
+  JavaScript (`.mjs`) and are type-checked with JSDoc: `tsc` with `allowJs` and `checkJs`
+  under the strict base settings, except `noImplicitAny` (an untyped parameter stays
+  `any`; a type error elsewhere fails). The root `tools/*.mjs` are checked by
+  `bun run typecheck:tools` (`tsconfig.tools.json`, part of `typecheck:all`); the template
+  package's `scripts/` and `tools/` by its `typecheck` (`packages/templates/tsconfig.tools.json`).
+  A fix is a JSDoc type or cast, never a change of behaviour. The globals the tools use
+  in a browser page (the render harness's `window.__…` functions, an exported page's
+  `TIMELINE`) and `JSON.rawJSON` are declared in `packages/templates/tools/lib/globals.d.ts`.
+  A `.d.mts` beside a module is its type for TypeScript importers and lists every export
+  they use. A file another change is editing at the time may be left out of a check for
+  a while (`exclude`), never for good.
 - **Links to addresses** (owner decision, 2026-10-29). In the app and in the static pages
   we ship, every control whose action is to go to an address (a route such as `#/about`,
   `#/music-library` or `#/templates/<id>`, a site page, another site) is an `<a href>` to
@@ -1063,7 +1121,7 @@ position` (`packages/ui/tests/dropdown-css.test.ts`).
   (`apps/music/tests/ui2.test.ts`).
 - **Enter during IME composition** belongs to the input method: a key with `isComposing`
   or `keyCode` 229 (Safari, older Chromium) never commits, submits or cancels. Sheets'
-  shape text (`shapeTextKeyAction`, `apps/sheets/src/renderer/WorkbookVisuals.tsx`) follows
+  shape text (`shapeTextKeyAction`, `apps/sheets/src/renderer/workbook-visuals/install.tsx`) follows
   it. Acceptance: `Enter during IME composition picks the candidate and does not commit the
 shape text` (`apps/sheets/tests/shape-text-ime.test.ts`), `Enter while composing in a
 sheet's text box keeps editing; a plain Enter commits` (`e2e/web/sheets-shape-text-ime.spec.ts`).
@@ -1131,6 +1189,23 @@ sink goes through the one svelte-html policy, created once`, `script URLs pass o
 page origin or blob:`, `reports Trusted Types violations for the named policies without
 enforcing them yet`, `text and colours from the document cannot add markup to the chart
 SVG`.
+- **Base64 and data URLs have one helper.** Bytes become base64 with `toBase64` and back with
+  `fromBase64`, bytes become a `data:` URL with `bytesToDataUrl`, and a blob or file becomes
+  one with `blobToDataUrl` (`@gladoffice/platform/base64`; the browser's `FileReader`, which
+  rejects with the reader's error). Callers that must not fail keep their own fallback
+  around it (a dropped or pasted picture that cannot be read is skipped). Acceptance:
+  `bytesToDataUrl writes the type and the base64 of the bytes`, `blobToDataUrl resolves with
+the reader's data URL`, `blobToDataUrl rejects with the reader's error`
+  (`packages/platform/tests/base64.test.ts`).
+- **Markup escaping has one helper.** Text written into HTML, SVG or XML, as element content
+  or as a quoted attribute value, goes through `escapeMarkup` (`@gladoffice/platform/escape`):
+  `&`, `<`, `>`, `"` and `'` become `&amp;`, `&lt;`, `&gt;`, `&quot;` and `&#39;` (the
+  numeric reference is valid in HTML and in XML alike, where `&apos;` is not HTML 4's). The
+  former copies differed and some left `"` alone, which let an attribute value end early.
+  Escaping meant for another syntax stays where it is: CSS inside `<style>`, WebVTT cues,
+  Markdown, and the CLI, which does not depend on the platform package. Acceptance:
+  `escapeMarkup escapes the five markup characters`, `escapeMarkup keeps an attribute value
+inside its quotes`, `escapeMarkup takes numbers` (`packages/platform/tests/escape.test.ts`).
 
 ## Release process
 
@@ -1183,7 +1258,7 @@ SVG`.
      page once (the reload claimed in `sessionStorage`), and Present works after it.
 4. `--only <names>` runs some of the checks. Locally the script runs against a build
    made with the site variables and served by `vite preview` and
-   `tools/serve-static.mjs` (AGENTS.md, Commands), given the ports the build was made
+   `tools/serve-static.mjs` (`docs/testing/e2e.md`), given the ports the build was made
    for: `--main http://127.0.0.1:4180/ --tmpl http://127.0.0.1:4181/ --img
 http://127.0.0.1:4182/,http://127.0.0.1:4183/ --font http://127.0.0.1:4184/`. All 15
    checks passed so on 2026-10-25.
@@ -1272,9 +1347,8 @@ report`, `a report names the last uncaught error unless it is the one reported`,
 editor's Copy error details goes to the host's handler` (`packages/platform/tests/error-report.test.ts`);
   `an editor frame opens the issue page and copies a report with its kind and the last
 uncaught error, without its file name, and tells the shell`
-  (`apps/web/tests/editor-runtime-error-report.test.ts`); `a Docs error toast offers
-Report on GitHub` (`apps/docs/tests/toast-error-report.test.ts`); `a Sheets error
-toast offers Report on GitHub` (`apps/sheets/tests/toast-error-report.test.ts`); `a
+  (`apps/web/tests/editor-runtime-error-report.test.ts`); `an editor error toast offers
+Report on GitHub` (Docs and Sheets share the toast: `packages/ui/tests/toast-host.test.ts`); `a
 failed action's toast offers Report on GitHub` (`packages/artboard/src/components/overlays.test.ts`);
   `a failed import shows its error in the status line with Report on GitHub`
   (`apps/music/tests/import-export.test.ts`); `a failed Word export shows its error with

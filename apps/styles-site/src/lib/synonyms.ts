@@ -4,8 +4,8 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import type { Lexicon } from '../../../../packages/artboard/src/search/expand'
-import { CJK_RE } from '../../../../packages/artboard/src/search/lexicon-shards.mjs'
+import type { Lexicon } from '@gladoffice/artboard/search/expand'
+import { CJK_RE } from '@gladoffice/artboard/search/lexicon-shards.mjs'
 import { REPO } from './paths.mjs'
 import { fold, type Entry } from './search-core'
 

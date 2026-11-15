@@ -161,25 +161,18 @@
   const constraints = $derived<{ h: HConstraint; v: VConstraint }>(
     eff.layout?.constraints ?? { h: 'left', v: 'top' },
   )
-
-  const SECTION = 'mb-1.5 mt-3 text-[11px] font-semibold uppercase tracking-wide text-ink-400'
-  const ROW = 'flex min-h-8 items-center justify-between gap-2 text-xs text-ink-700'
-  const SELECT =
-    'h-7 rounded-lg border border-ink-200 bg-surface px-1.5 text-xs text-ink-700 focus:border-brand-400 focus:outline-none'
-  const TOGGLE =
-    'flex h-7 items-center gap-1 rounded-lg border px-2 text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:ring-brand-300'
 </script>
 
 {#snippet label(text: string, path?: FieldPath)}
-  <span class="flex items-center gap-1.5" data-overridden={path && own.has(path) ? '' : undefined}>
+  <span class="field-label" data-overridden={path && own.has(path) ? '' : undefined}>
     {#if path && own.has(path)}
-      <span class="h-1.5 w-1.5 rounded-full bg-brand-500" aria-hidden="true"></span>
+      <span class="override-dot" aria-hidden="true"></span>
     {/if}
     <span>{text}</span>
     {#if path && own.has(path) && bp !== 'desktop'}
       <button
         type="button"
-        class="rounded p-0.5 text-ink-400 hover:bg-ink-100 hover:text-ink-700"
+        class="reset-field"
         title={t('Reset {name}', { name: text })}
         aria-label={t('Reset {name}', { name: text })}
         onclick={() => resetLayoutField(el.id, bp, path)}
@@ -190,9 +183,9 @@
   </span>
 {/snippet}
 
-<div class="max-h-[min(560px,70vh)] overflow-y-auto p-3" data-layout-panel>
+<div class="layout-panel" data-layout-panel>
   {#if bp !== 'desktop'}
-    <p class="rounded-lg bg-brand-50 px-2 py-1.5 text-xs text-brand-700" data-layout-breakpoint>
+    <p class="layout-breakpoint" data-layout-breakpoint>
       {bp === 'phone'
         ? t('Editing the phone layout: changes apply below 640 px.')
         : preview.kind === 'app'
@@ -202,10 +195,8 @@
   {/if}
 
   {#if el.type === 'group'}
-    <div class="{ROW} mt-1">
-      <span class="text-[11px] font-semibold uppercase tracking-wide text-ink-400"
-        >{t('Auto layout')}</span
-      >
+    <div class="field-row auto-row">
+      <span class="auto-title">{t('Auto layout')}</span>
       {#if bp === 'desktop'}
         <Switch
           label={t('Auto layout')}
@@ -213,15 +204,15 @@
           onChange={(on) => toggleAutoLayout(el.id, on)}
         />
       {:else}
-        <span class="text-ink-400">{el.autoLayout ? t('On') : t('Off')}</span>
+        <span class="auto-state">{el.autoLayout ? t('On') : t('Off')}</span>
       {/if}
     </div>
     {#if bp !== 'desktop'}
-      <p class="text-[11px] text-ink-400">{t('Turn auto layout on or off at the design width.')}</p>
+      <p class="auto-hint">{t('Turn auto layout on or off at the design width.')}</p>
     {/if}
 
     {#if al}
-      <div class={ROW}>
+      <div class="field-row">
         {@render label(t('Direction'), 'autoLayout.direction')}
         <Segmented
           value={al.direction}
@@ -232,7 +223,7 @@
           onChange={(direction) => setAl({ direction })}
         />
       </div>
-      <div class={ROW}>
+      <div class="field-row">
         {@render label(t('Gap'), 'autoLayout.gap')}
         <NumberField
           value={al.gap}
@@ -242,9 +233,9 @@
           onCommit={(gap) => setAl({ gap })}
         />
       </div>
-      <div class={ROW}>
+      <div class="field-row">
         {@render label(t('Padding'), 'autoLayout.padding')}
-        <span class="flex items-center gap-1">
+        <span class="padding-controls">
           {#if !perSide}
             <NumberField
               value={al.padding.t}
@@ -257,15 +248,14 @@
           <button
             type="button"
             aria-pressed={perSide}
-            class="{TOGGLE} {perSide
-              ? 'border-brand-400 bg-brand-50 text-brand-700'
-              : 'border-ink-200 text-ink-600 hover:bg-ink-50'}"
+            class="toggle"
+            class:on={perSide}
             onclick={() => (perSide = !perSide)}>{t('Per side')}</button
           >
         </span>
       </div>
       {#if perSide}
-        <div class="grid grid-cols-2 gap-1.5 pb-1">
+        <div class="padding-grid">
           <NumberField
             label={t('Top')}
             value={al.padding.t}
@@ -297,14 +287,14 @@
         </div>
       {/if}
       {#if al.direction === 'row'}
-        <div class={ROW}>
+        <div class="field-row">
           {@render label(t('Wrap'), 'autoLayout.wrap')}
           <Switch label={t('Wrap')} on={!!al.wrap} onChange={(wrap) => setAl({ wrap })} />
         </div>
       {/if}
 
-      <div class="mt-1 flex items-start justify-between gap-3">
-        <div class="text-xs text-ink-700">
+      <div class="align-row">
+        <div class="align-label">
           {@render label(
             t('Alignment'),
             own.has('autoLayout.align') ? 'autoLayout.align' : 'autoLayout.justify',
@@ -314,7 +304,7 @@
           bind:this={grid}
           role="radiogroup"
           aria-label={t('Alignment')}
-          class="grid grid-cols-3 gap-0.5 rounded-lg bg-ink-100 p-1"
+          class="align-grid"
           data-align-grid
         >
           {#each cells as cell (`${cell.r}-${cell.c}`)}
@@ -326,25 +316,22 @@
               aria-label={t(CELL_NAMES[cell.r * 3 + cell.c]!)}
               tabindex={cell === focusCell ? 0 : -1}
               data-cell="{cell.r}-{cell.c}"
-              class="flex h-5 w-5 items-center justify-center rounded focus-visible:ring-2 focus-visible:ring-brand-300 {on
-                ? 'bg-surface'
-                : 'hover:bg-surface'}"
+              class="align-cell"
+              class:on
               onclick={() => choose(cell.main, cell.cross)}
               onkeydown={(e) => onGridKey(e, cell.r, cell.c)}
             >
-              <span class="block rounded-full {on ? 'h-2 w-2 bg-brand-600' : 'h-1 w-1 bg-ink-400'}"
-              ></span>
+              <span class="align-dot" class:on></span>
             </button>
           {/each}
         </div>
       </div>
-      <div class="mt-2 flex gap-1.5">
+      <div class="toggle-row">
         <button
           type="button"
           aria-pressed={al.justify === 'space-between'}
-          class="{TOGGLE} {al.justify === 'space-between'
-            ? 'border-brand-400 bg-brand-50 text-brand-700'
-            : 'border-ink-200 text-ink-600 hover:bg-ink-50'}"
+          class="toggle"
+          class:on={al.justify === 'space-between'}
           onclick={() =>
             setAl({
               justify: al!.justify === 'space-between' ? 'start' : 'space-between',
@@ -356,9 +343,8 @@
         <button
           type="button"
           aria-pressed={al.align === 'stretch'}
-          class="{TOGGLE} {al.align === 'stretch'
-            ? 'border-brand-400 bg-brand-50 text-brand-700'
-            : 'border-ink-200 text-ink-600 hover:bg-ink-50'}"
+          class="toggle"
+          class:on={al.align === 'stretch'}
           onclick={() => setAl({ align: al!.align === 'stretch' ? 'start' : 'stretch' })}
         >
           {t('Stretch')}
@@ -368,8 +354,8 @@
   {/if}
 
   {#if parentAuto && !eff.layout?.absolute}
-    <div class={SECTION}>{t('Sizing')}</div>
-    <div class={ROW}>
+    <div class="section-title">{t('Sizing')}</div>
+    <div class="field-row">
       {@render label(t('Width'), 'layout.width')}
       <Segmented
         value={width}
@@ -381,7 +367,7 @@
         onChange={(w) => setLayout({ width: w })}
       />
     </div>
-    <div class={ROW}>
+    <div class="field-row">
       {@render label(t('Height'), 'layout.height')}
       <Segmented
         value={height}
@@ -396,7 +382,7 @@
     </div>
   {/if}
   {#if parentAuto}
-    <div class={ROW}>
+    <div class="field-row">
       {@render label(t('Ignore auto layout'), 'layout.absolute')}
       <Switch
         label={t('Ignore auto layout')}
@@ -406,9 +392,9 @@
     </div>
   {/if}
 
-  <div class={SECTION}>{t('Fixed when scrolling')}</div>
+  <div class="section-title">{t('Fixed when scrolling')}</div>
   <div
-    class="{ROW} flex-wrap"
+    class="field-row wrap"
     title={t(
       'Pinned to the viewport while the page scrolls (top bars, tab bars, floating buttons)',
     )}
@@ -427,11 +413,11 @@
   </div>
 
   {#if absolute}
-    <div class={SECTION}>{t('Constraints')}</div>
-    <div class={ROW}>
+    <div class="section-title">{t('Constraints')}</div>
+    <div class="field-row">
       {@render label(t('Horizontal'), 'layout.constraints')}
       <select
-        class={SELECT}
+        class="field-select"
         aria-label={t('Horizontal')}
         value={constraints.h}
         onchange={(e) =>
@@ -442,10 +428,10 @@
         {#each H_OPTIONS as o (o.value)}<option value={o.value}>{t(o.label)}</option>{/each}
       </select>
     </div>
-    <div class={ROW}>
+    <div class="field-row">
       <span>{t('Vertical')}</span>
       <select
-        class={SELECT}
+        class="field-select"
         aria-label={t('Vertical')}
         value={constraints.v}
         onchange={(e) =>
@@ -461,8 +447,8 @@
   {#if bp !== 'desktop'}
     {#if el.type === 'text'}
       {@const text = eff as TextElement}
-      <div class={SECTION}>{t('Text')}</div>
-      <div class={ROW}>
+      <div class="section-title">{t('Text')}</div>
+      <div class="field-row">
         {@render label(t('Font size'), 'fontSize')}
         <NumberField
           value={text.fontSize}
@@ -473,7 +459,7 @@
           onCommit={(fontSize) => writeLayout(el.id, { fontSize })}
         />
       </div>
-      <div class={ROW}>
+      <div class="field-row">
         {@render label(t('Align'), 'align')}
         <Segmented
           value={text.align}
@@ -487,9 +473,9 @@
       </div>
     {/if}
 
-    <div class={SECTION}>{t('Mobile patterns')}</div>
+    <div class="section-title">{t('Mobile patterns')}</div>
     {#if al?.direction === 'row'}
-      <div class={ROW}>
+      <div class="field-row">
         {@render label(t('Swipe row'), 'autoLayout.swipe')}
         <Switch
           label={t('Swipe row')}
@@ -499,7 +485,7 @@
       </div>
     {/if}
     {#if al?.direction === 'column'}
-      <div class={ROW}>
+      <div class="field-row">
         {@render label(t('Accordion'), 'accordion')}
         <Switch
           label={t('Accordion')}
@@ -509,7 +495,7 @@
       </div>
     {/if}
     {#if el.type === 'image'}
-      <div class={ROW}>
+      <div class="field-row">
         {@render label(t('Crop ratio'), 'layout.ratio')}
         <Segmented
           value={ratioValue}
@@ -518,15 +504,14 @@
             writePattern({ layout: { ratio: RATIOS.find((r) => r.value === v)?.ratio } })}
         />
       </div>
-      <div class={ROW}>
+      <div class="field-row">
         <span>{t('Focal point')}</span>
         <button
           type="button"
           data-set-focal
           aria-pressed={preview.focalPick === el.id}
-          class="{TOGGLE} {preview.focalPick === el.id
-            ? 'border-brand-400 bg-brand-50 text-brand-700'
-            : 'border-ink-200 text-ink-600 hover:bg-ink-50'}"
+          class="toggle"
+          class:on={preview.focalPick === el.id}
           onclick={() => (preview.focalPick = preview.focalPick === el.id ? null : el.id)}
         >
           {t('Set focal point')}
@@ -534,7 +519,7 @@
       </div>
     {/if}
     {#if el.type === 'text'}
-      <div class={ROW}>
+      <div class="field-row">
         {@render label(t('Line height'), 'lineHeight')}
         <NumberField
           value={pattern.lineHeight ?? (eff as TextElement).lineHeight}
@@ -548,7 +533,7 @@
       </div>
     {/if}
     {#if bp === 'phone' && el.link}
-      <div class={ROW}>
+      <div class="field-row">
         <span>{t('Sticky call to action')}</span>
         <Switch
           label={t('Sticky call to action')}
@@ -558,9 +543,9 @@
       </div>
     {/if}
 
-    <div class={SECTION}>{t('This breakpoint')}</div>
+    <div class="section-title">{t('This breakpoint')}</div>
     {#if al}
-      <div class={ROW}>
+      <div class="field-row">
         {@render label(t('Collapse into a menu'), 'collapse')}
         <Switch
           label={t('Collapse into a menu')}
@@ -577,7 +562,7 @@
         />
       </div>
     {/if}
-    <div class={ROW}>
+    <div class="field-row">
       {@render label(bp === 'phone' ? t('Hide on phone') : t('Hide on tablet'), 'hidden')}
       <Switch
         label={bp === 'phone' ? t('Hide on phone') : t('Hide on tablet')}
@@ -586,12 +571,12 @@
       />
     </div>
     {#if parentAuto && !eff.layout?.absolute}
-      <div class={ROW}>
+      <div class="field-row">
         {@render label(t('Order'), 'order')}
-        <span class="flex gap-1">
+        <span class="order-buttons">
           <button
             type="button"
-            class="{TOGGLE} border-ink-200 text-ink-600 hover:bg-ink-50"
+            class="toggle"
             title={t('Move earlier')}
             aria-label={t('Move earlier')}
             onclick={() => moveInLayout(el.id, -1)}
@@ -600,7 +585,7 @@
           </button>
           <button
             type="button"
-            class="{TOGGLE} border-ink-200 text-ink-600 hover:bg-ink-50"
+            class="toggle"
             title={t('Move later')}
             aria-label={t('Move later')}
             onclick={() => moveInLayout(el.id, 1)}
@@ -614,7 +599,7 @@
       type="button"
       data-reset-breakpoint
       disabled={!el.responsive?.[bp]}
-      class="mt-2 flex w-full items-center justify-center gap-1.5 rounded-lg border border-ink-200 py-1.5 text-xs font-medium text-ink-600 transition-colors hover:bg-ink-50 disabled:hover:bg-transparent"
+      class="reset-breakpoint"
       onclick={() => resetLayoutElement(el.id, bp)}
     >
       <Icon icon={RotateCcw} size={12} />
@@ -626,3 +611,263 @@
     </button>
   {/if}
 </div>
+
+<style>
+  .field-label {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+  }
+
+  .override-dot {
+    height: 0.375rem;
+    width: 0.375rem;
+    border-radius: calc(infinity * 1px);
+    background-color: var(--color-brand-500);
+  }
+
+  .reset-field {
+    border-radius: 0.25rem;
+    padding: 0.125rem;
+    color: var(--color-ink-400);
+  }
+
+  @media (hover: hover) {
+    .reset-field:hover {
+      color: var(--color-ink-700);
+      background-color: var(--color-ink-100);
+    }
+  }
+
+  .layout-panel {
+    max-height: min(560px, 70vh);
+    overflow-y: auto;
+    padding: 0.75rem;
+  }
+
+  .layout-breakpoint {
+    border-radius: 0.5rem;
+    background-color: var(--color-brand-50);
+    padding-inline: 0.5rem;
+    padding-block: 0.375rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    color: var(--color-brand-700);
+  }
+
+  .auto-row {
+    margin-top: 0.25rem;
+  }
+
+  .auto-title {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.025em;
+    color: var(--color-ink-400);
+    text-transform: uppercase;
+  }
+
+  .auto-state {
+    color: var(--color-ink-400);
+  }
+
+  .auto-hint {
+    font-size: 11px;
+    color: var(--color-ink-400);
+  }
+
+  .padding-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  .padding-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.375rem;
+    padding-bottom: 0.25rem;
+  }
+
+  .align-row {
+    margin-top: 0.25rem;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .align-label {
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    color: var(--color-ink-700);
+  }
+
+  .align-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.125rem;
+    border-radius: 0.5rem;
+    background-color: var(--color-ink-100);
+    padding: 0.25rem;
+  }
+
+  .align-cell {
+    display: flex;
+    height: 1.25rem;
+    width: 1.25rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.25rem;
+  }
+
+  .align-cell:focus-visible {
+    box-shadow: 0 0 0 2px var(--color-brand-300);
+  }
+
+  .align-cell.on {
+    background-color: var(--color-surface);
+  }
+
+  @media (hover: hover) {
+    .align-cell:hover {
+      background-color: var(--color-surface);
+    }
+  }
+
+  .align-dot {
+    display: block;
+    height: 0.25rem;
+    width: 0.25rem;
+    border-radius: calc(infinity * 1px);
+    background-color: var(--color-ink-400);
+  }
+
+  .align-dot.on {
+    height: 0.5rem;
+    width: 0.5rem;
+    background-color: var(--color-brand-600);
+  }
+
+  .toggle-row {
+    margin-top: 0.5rem;
+    display: flex;
+    gap: 0.375rem;
+  }
+
+  .wrap {
+    flex-wrap: wrap;
+  }
+
+  .order-buttons {
+    display: flex;
+    gap: 0.25rem;
+  }
+
+  .reset-breakpoint {
+    margin-top: 0.5rem;
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    border-radius: 0.5rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    padding-block: 0.375rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    font-weight: 500;
+    color: var(--color-ink-600);
+    transition-property:
+      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+
+  @media (hover: hover) {
+    .reset-breakpoint:hover {
+      background-color: var(--color-ink-50);
+    }
+
+    .reset-breakpoint:hover:disabled {
+      background-color: transparent;
+    }
+  }
+
+  .field-row {
+    display: flex;
+    min-height: 2rem;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    color: var(--color-ink-700);
+  }
+
+  .toggle {
+    display: flex;
+    height: 1.75rem;
+    align-items: center;
+    gap: 0.25rem;
+    border-radius: 0.5rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    padding-inline: 0.5rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    font-weight: 500;
+    color: var(--color-ink-600);
+    transition-property:
+      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+
+  .toggle:focus-visible {
+    box-shadow: 0 0 0 2px var(--color-brand-300);
+  }
+
+  .toggle.on {
+    border-color: var(--color-brand-400);
+    background-color: var(--color-brand-50);
+    color: var(--color-brand-700);
+  }
+
+  @media (hover: hover) {
+    .toggle:not(.on):hover {
+      background-color: var(--color-ink-50);
+    }
+  }
+
+  .section-title {
+    margin-top: 0.75rem;
+    margin-bottom: 0.375rem;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.025em;
+    color: var(--color-ink-400);
+    text-transform: uppercase;
+  }
+
+  .field-select {
+    height: 1.75rem;
+    border-radius: 0.5rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    background-color: var(--color-surface);
+    padding-inline: 0.375rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    color: var(--color-ink-700);
+  }
+
+  .field-select:focus {
+    border-color: var(--color-brand-400);
+    outline-style: none;
+  }
+</style>

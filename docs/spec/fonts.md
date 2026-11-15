@@ -713,7 +713,7 @@ Acceptance:
 - `Persian and Urdu shape with joining and positioned marks` (shared PDF unit)
 - `Persian join controls retain their Unicode without drawing spaces` (shared PDF unit)
 - `bidi resolves mixed runs and wrapped lines without reversing numbers` (shared PDF unit)
-- `shaped RTL glyphs extract as the original Unicode text` (shared PDF unit)
+- `shaped RTL glyphs extract as the original Unicode text` (fonts unit, `packages/fonts/tests/pdf-text-rtl.test.ts`: it decodes the hosted WOFF2 faces)
 - `Slides PDF export preserves Arabic and Hebrew text in reading order` (E2E;
   exported PDF also rasterized for visual inspection)
 

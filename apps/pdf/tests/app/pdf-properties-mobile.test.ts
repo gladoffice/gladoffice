@@ -39,7 +39,7 @@ it('PDF narrow properties collapse preserves focus and viewing preferences', () 
   const body = view.getByTestId('properties-body');
   const toggle = view.getByTestId('properties-toggle');
   const preferences = localStorage.getItem('gladoffice-pdf-view-preferences');
-  expect(panel).toHaveClass('max-h-[40%]', 'sm:w-[240px]');
+  expect(panel).toHaveClass('properties');
   expect(toggle).toHaveAttribute('aria-expanded', 'true');
   toggle.focus();
   fireEvent.click(toggle);
@@ -47,7 +47,7 @@ it('PDF narrow properties collapse preserves focus and viewing preferences', () 
   expect(toggle).toHaveAccessibleName('Properties');
   expect(toggle).toHaveAttribute('aria-expanded', 'false');
   expect(toggle).toHaveFocus();
-  expect(body).toHaveClass('hidden', 'sm:block');
+  expect(body).toHaveClass('collapsed');
   expect(body).toBeInTheDocument();
   fireEvent.click(toggle);
   flushSync();

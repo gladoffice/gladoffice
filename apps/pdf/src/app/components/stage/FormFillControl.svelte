@@ -143,8 +143,6 @@
       rejected = false;
     },
   });
-  const base =
-    'absolute box-border bg-transparent text-transparent caret-black outline-none focus:bg-white focus:text-(--fill-color) focus:ring-2 focus:ring-blue-500';
 </script>
 
 {#if field.type === FIELD.SIGNATURE}
@@ -152,7 +150,7 @@
     bind:this={control}
     {...fillProps}
     type="button"
-    class={[base, 'cursor-pointer']}
+    class="control pressable"
     {style}
     aria-label={target
       ? `${t('quickSign.fillField')}: ${field.alternateName || field.name}`
@@ -176,7 +174,7 @@
     <textarea
       bind:this={control}
       {...fillProps}
-      class={[base, 'resize-none p-0.5']}
+      class="control multiline"
       style={`${style}; ${font}`}
       defaultValue={field.value}
       maxlength={field.maxLen || undefined}
@@ -188,7 +186,7 @@
       bind:this={control}
       {...fillProps}
       type={field.flags & (1 << 13) ? 'password' : 'text'}
-      class={[base, 'px-0.5']}
+      class="control padded"
       style={`${style}; ${font}`}
       defaultValue={field.value}
       maxlength={field.maxLen || undefined}
@@ -205,7 +203,7 @@
     {...fillProps}
     type="button"
     aria-pressed={field.checked}
-    class={[base, 'cursor-pointer']}
+    class="control pressable"
     {style}
     title={field.alternateName || field.name}
     onclick={() => commit(field.type === FIELD.RADIOBUTTON ? true : !field.checked)}
@@ -214,7 +212,7 @@
   <select
     bind:this={control}
     {...fillProps}
-    class={[base, 'appearance-none px-0.5']}
+    class="control dropdown"
     style={`${style}; ${font}`}
     {@attach (element) => untrack(() => setControlValue(element, field.value))}
     onchange={(e) => commit(e.currentTarget.value, e.currentTarget)}
@@ -232,7 +230,7 @@
     {...fillProps}
     multiple={multi}
     size={Math.max(2, field.options?.length ?? 2)}
-    class={[base, 'px-0.5']}
+    class="control padded"
     style={`${style}; ${font}`}
     {@attach (element) => {
       untrack(() => {
@@ -253,5 +251,44 @@
     {/each}
   </select>
 {:else}
-  <div class="absolute" {style} style:pointer-events="none"></div>
+  <div class="placeholder" {style} style:pointer-events="none"></div>
 {/if}
+
+<style>
+  .control {
+    position: absolute;
+    box-sizing: border-box;
+    background-color: transparent;
+    color: transparent;
+    caret-color: var(--color-black);
+    outline-style: none;
+  }
+
+  .control:focus {
+    background-color: var(--paper-white);
+    color: var(--fill-color);
+    box-shadow: 0 0 0 2px var(--accent);
+  }
+
+  .pressable {
+    cursor: pointer;
+  }
+
+  .multiline {
+    resize: none;
+    padding: 0.125rem;
+  }
+
+  .padded {
+    padding-inline: 0.125rem;
+  }
+
+  .dropdown {
+    appearance: none;
+    padding-inline: 0.125rem;
+  }
+
+  .placeholder {
+    position: absolute;
+  }
+</style>

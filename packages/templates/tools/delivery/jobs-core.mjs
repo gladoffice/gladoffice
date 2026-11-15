@@ -140,7 +140,7 @@ export function styleEvidence(t, ctx) {
     fullBleed: 0,
     circle: 0,
     rounded: 0,
-    masks: [],
+    masks: /** @type {unknown[]} */ ([]),
     small: 0,
     rotated: 0,
     bordered: 0,
@@ -503,7 +503,13 @@ export function nodeAt(root, path) {
  * insert it right after member `after` (or last), in the file's own spacing. An array value
  * is written like `like` (a member name of the same object) or the old value.
  */
-export function setMember(text, path, key, value, { after, like } = {}) {
+export function setMember(
+  text,
+  path,
+  key,
+  value,
+  { after, like } = /** @type {{ after?: string, like?: string }} */ ({}),
+) {
   const root = parseWithOffsets(text)
   const obj = nodeAt(root, path)
   if (!obj || obj.type !== 'object') throw new Error(`no object at ${path.join('.') || 'top'}`)
@@ -550,7 +556,9 @@ export function guardedEdit(text, edit, expected) {
  */
 export function setI18nMembers(text, entries) {
   const sets = Object.entries(entries).flatMap(([lang, members]) =>
-    Object.entries(members).map(([key, value]) => [lang, key, value]),
+    Object.entries(members).map(
+      ([key, value]) => /** @type {[string, string, unknown]} */ ([lang, key, value]),
+    ),
   )
   if (!sets.length) return text
   return guardedEdit(

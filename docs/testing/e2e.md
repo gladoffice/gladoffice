@@ -1,0 +1,75 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+
+# E2E and build modes
+
+The common commands and the E2E basics (a preview on port 4174, never the user's 4173) are in
+[`AGENTS.md`](../../AGENTS.md) › Commands. This page holds the rest: the site modes, sparse
+builds, CI shards, the render harness and this Linux box's own settings. Builds and E2E runs go
+through the shared locks (AGENTS.md › The easiest pitfalls).
+
+## Site modes, sparse builds, CI and the render harness
+
+- The template-site mode (`docs/spec/architecture.md` → Templates) needs its own
+  build and a second server on port 4175:
+
+  ```bash
+  GLADOFFICE_TEMPLATES_URL=http://127.0.0.1:4175/ bun run build:web
+  node tools/serve-static.mjs dist-tmpl 4175 &
+  GLADOFFICE_TEST_TEMPLATES_URL=http://127.0.0.1:4175/ GLADOFFICE_TEST_URL=http://127.0.0.1:4174 \
+    bunx playwright test -c e2e/web/playwright.config.ts e2e/web/template-site.spec.ts
+  ```
+
+- The font-site mode (`docs/spec/architecture.md` → Fonts site) works the same way,
+  with its own server on port 4176:
+
+  ```bash
+  GLADOFFICE_FONTS_URL=http://127.0.0.1:4176/ bun run build:web
+  node tools/serve-static.mjs dist-font 4176 &
+  GLADOFFICE_TEST_FONTS_URL=http://127.0.0.1:4176/ GLADOFFICE_TEST_URL=http://127.0.0.1:4174 \
+    bunx playwright test -c e2e/web/playwright.config.ts e2e/web/font-site.spec.ts
+  ```
+
+- The picture-site mode (`docs/spec/architecture.md` → Pictures site) works the same
+  way, with two picture sites on ports 4177 and 4178; set it together with the template
+  site, as a deploy does:
+
+  ```bash
+  GLADOFFICE_TEMPLATES_URL=http://127.0.0.1:4175/ \
+    GLADOFFICE_IMAGES_URL=http://127.0.0.1:4177/,http://127.0.0.1:4178/ bun run build:web
+  node tools/serve-static.mjs dist-tmpl 4175 &
+  node tools/serve-static.mjs dist-img 4177 &
+  node tools/serve-static.mjs dist-img1 4178 &
+  GLADOFFICE_TEST_TEMPLATES_URL=http://127.0.0.1:4175/ \
+    GLADOFFICE_TEST_IMAGES_URL=http://127.0.0.1:4177/,http://127.0.0.1:4178/ \
+    GLADOFFICE_TEST_URL=http://127.0.0.1:4174 \
+    bunx playwright test -c e2e/web/playwright.config.ts e2e/web/template-site.spec.ts
+  ```
+
+- A sparse worktree (template pictures under `packages/templates/assets/img/` and `src/`
+  not checked out) builds with `GLADOFFICE_SPARSE_BUILD=1 bun run build:web`; the build is
+  marked sparse, `check-web-build` skips only the template-picture checks, and `build:site`
+  refuses it. Never set it for a deploy; `bun run deploy` refuses a sparse dist/. The only CI job
+  that sets it is the per-push E2E build in `.github/workflows/web.yml`
+  (`docs/spec/quality.md` → CI).
+
+- CI runs E2E sharded (`docs/spec/quality.md` → CI): Chromium on every push to `main` and
+  on pull requests (a sparse build, without the specs listed in `e2e/web/ci-specs.ts`),
+  all three browsers and the site modes nightly. To repeat a push shard locally:
+  `GLADOFFICE_E2E_SET=push GLADOFFICE_TEST_URL=http://127.0.0.1:4174 bunx playwright test -c e2e/web/playwright.config.ts --project=chromium --shard 1/8`.
+
+- `e2e/web/flow-export*` and `e2e/web/video-glyphs.spec.ts` need the artboard render
+  harness (`packages/artboard/dev/render.html`) at `GLADOFFICE_RENDER_URL`:
+
+  ```bash
+  (cd packages/artboard && bunx vite --config dev/vite.config.ts --port 4400 --strictPort --host 127.0.0.1 &)
+  GLADOFFICE_RENDER_URL=http://127.0.0.1:4400/ GLADOFFICE_TEST_URL=http://127.0.0.1:4174 \
+    bunx playwright test -c e2e/web/playwright.config.ts e2e/web/flow-export.spec.ts
+  ```
+
+## This Linux box
+
+- WebKit on this Linux box needs
+  `LD_LIBRARY_PATH=~/.local/share/gladoffice-sysdeps/root/usr/lib/x86_64-linux-gnu`.
+- The OOXML schema checks in the pptx tests (`tools/ooxml-validate`) skip silently without
+  `xmllint`. On this Linux box run them with
+  `PATH=~/.local/share/gladoffice-sysdeps/root/usr/bin:$PATH` and the same `LD_LIBRARY_PATH`.

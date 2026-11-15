@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { ClipboardPaste, Plus, X } from 'lucide'
+  import { IS_MAC } from '@gladoffice/i18n'
   import { editor } from '../../store/editorStore.svelte'
   import type { ChartData, ChartElement } from '../../types'
   import { t } from '../../i18n'
@@ -68,7 +69,7 @@
       // no permission: the paste event needs none
       toast(
         t('Press {key} to paste', {
-          key: /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘V' : 'Ctrl+V',
+          key: IS_MAC ? '⌘V' : 'Ctrl+V',
         }),
       )
       return
@@ -95,21 +96,17 @@
 </script>
 
 <Modal {open} {onClose} title={t('Edit data')} width={640}>
-  <div class="max-h-[60vh] overflow-auto" data-chart-data onpaste={onGridPaste}>
-    <table class="w-full border-collapse text-xs">
+  <div class="chart-data" data-chart-data onpaste={onGridPaste}>
+    <table class="data-grid">
       <thead>
         <tr>
-          <th class="sticky top-0 bg-surface p-1 text-left font-semibold text-ink-500">
+          <th class="corner">
             {t('Categories')}
           </th>
           {#each draft.series as s, j (j)}
-            <th class="sticky top-0 bg-surface p-1">
-              <div class="flex items-center gap-1">
-                <input
-                  class="w-full min-w-16 rounded border border-ink-200 px-1.5 py-1 font-semibold"
-                  aria-label={t('Series name')}
-                  bind:value={s.name}
-                />
+            <th class="head">
+              <div class="cell-row">
+                <input class="series-name" aria-label={t('Series name')} bind:value={s.name} />
                 {#if !pie}
                   <ColorPickerPopover
                     label={t('Color')}
@@ -122,7 +119,7 @@
                 {#if draft.series.length > 1}
                   <button
                     type="button"
-                    class="rounded p-0.5 text-ink-400 hover:bg-ink-100 hover:text-ink-700"
+                    class="delete"
                     aria-label={t('Delete')}
                     title={t('Delete')}
                     onclick={() => draft.series.splice(j, 1)}><Icon icon={X} size={12} /></button
@@ -132,10 +129,10 @@
               {#if draft.type === 'combo'}
                 <!-- PowerPoint's Combo: each series columns or a line, on either axis -->
                 {@const layout = comboLayout(draft)[j]!}
-                <div class="mt-1 flex items-center gap-1.5 font-normal" data-combo-series={j}>
+                <div class="combo" data-combo-series={j}>
                   <select
                     aria-label={t('Chart type')}
-                    class="rounded border border-ink-200 bg-surface px-1 py-0.5"
+                    class="combo-type"
                     value={layout.line ? 'line' : 'column'}
                     onchange={(e) => {
                       const now = comboLayout(draft)
@@ -153,7 +150,7 @@
                     <option value="column">{t('Column')}</option>
                     <option value="line">{t('Line')}</option>
                   </select>
-                  <label class="flex items-center gap-1 text-[11px] text-ink-600"
+                  <label class="secondary"
                     ><input
                       type="checkbox"
                       checked={layout.secondary}
@@ -171,11 +168,11 @@
             </th>
           {/each}
           {#if !pie}
-            <th class="sticky top-0 bg-surface p-1">
+            <th class="head">
               <button
                 type="button"
                 data-add-series
-                class="flex items-center gap-1 whitespace-nowrap rounded px-1.5 py-1 text-brand-600 hover:bg-brand-50"
+                class="add-series"
                 onclick={() => resize(draft.categories.length, draft.series.length + 1)}
                 ><Icon icon={Plus} size={12} />{t('Add series')}</button
               >
@@ -186,10 +183,10 @@
       <tbody>
         {#each draft.categories as _, i (i)}
           <tr>
-            <td class="p-1">
-              <div class="flex items-center gap-1">
+            <td class="td">
+              <div class="cell-row">
                 <input
-                  class="w-full min-w-20 rounded border border-ink-200 px-1.5 py-1"
+                  class="category"
                   aria-label={t('Categories')}
                   bind:value={draft.categories[i]}
                 />
@@ -208,10 +205,10 @@
               </div>
             </td>
             {#each draft.series as s, j (j)}
-              <td class="p-1">
-                <div class="flex items-center gap-1">
+              <td class="td">
+                <div class="cell-row">
                   <input
-                    class="w-full min-w-14 rounded border border-ink-200 px-1.5 py-1 text-right tabular-nums"
+                    class="value"
                     inputmode="decimal"
                     aria-label="{s.name} · {draft.categories[i]}"
                     data-value="{i}:{j}"
@@ -232,11 +229,11 @@
                 </div>
               </td>
             {/each}
-            <td class="p-1">
+            <td class="td">
               {#if draft.categories.length > 1}
                 <button
                   type="button"
-                  class="rounded p-0.5 text-ink-400 hover:bg-ink-100 hover:text-ink-700"
+                  class="delete"
                   aria-label={t('Delete')}
                   title={t('Delete')}
                   onclick={() => removeRow(i)}><Icon icon={X} size={12} /></button
@@ -247,24 +244,21 @@
         {/each}
       </tbody>
     </table>
-    <div class="mt-1 flex gap-2">
+    <div class="add-row">
       <button
         type="button"
         data-add-category
-        class="flex items-center gap-1 rounded px-1.5 py-1 text-xs text-brand-600 hover:bg-brand-50"
+        class="add-category"
         onclick={() => resize(draft.categories.length + 1, draft.series.length)}
         ><Icon icon={Plus} size={12} />{t('Add category')}</button
       >
-      <button
-        type="button"
-        data-paste-chart-data
-        class="flex cursor-pointer items-center gap-1 rounded px-1.5 py-1 text-xs text-brand-600 hover:bg-brand-50"
-        onclick={pasteData}><Icon icon={ClipboardPaste} size={12} />{t('Paste data')}</button
+      <button type="button" data-paste-chart-data class="paste" onclick={pasteData}
+        ><Icon icon={ClipboardPaste} size={12} />{t('Paste data')}</button
       >
     </div>
   </div>
   {#if !pie}
-    <label class="mt-3 flex items-center gap-2 text-xs text-ink-700">
+    <label class="point-colors">
       <Switch
         on={pointColors}
         label={t('Color single values')}
@@ -273,17 +267,233 @@
       {t('Color single values')}
     </label>
   {/if}
-  <div class="mt-4 flex justify-end gap-2">
-    <button
-      type="button"
-      class="rounded-lg px-3 py-1.5 text-sm text-ink-600 hover:bg-ink-100"
-      onclick={onClose}>{t('Cancel')}</button
-    >
-    <button
-      type="button"
-      data-apply-chart-data
-      class="rounded-lg bg-brand-600 px-3 py-1.5 text-sm font-semibold text-on-brand hover:bg-brand-700"
-      onclick={apply}>{t('Apply')}</button
-    >
+  <div class="actions">
+    <button type="button" class="cancel" onclick={onClose}>{t('Cancel')}</button>
+    <button type="button" data-apply-chart-data class="apply" onclick={apply}>{t('Apply')}</button>
   </div>
 </Modal>
+
+<style>
+  .chart-data {
+    max-height: 60vh;
+    overflow: auto;
+  }
+
+  .data-grid {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+  }
+
+  .corner {
+    position: sticky;
+    top: 0;
+    background-color: var(--color-surface);
+    padding: 0.25rem;
+    text-align: left;
+    font-weight: 600;
+    color: var(--color-ink-500);
+  }
+
+  .head {
+    position: sticky;
+    top: 0;
+    background-color: var(--color-surface);
+    padding: 0.25rem;
+  }
+
+  .cell-row {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  .series-name {
+    width: 100%;
+    min-width: 4rem;
+    border-radius: 0.25rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    padding-inline: 0.375rem;
+    padding-block: 0.25rem;
+    font-weight: 600;
+  }
+
+  .delete {
+    border-radius: 0.25rem;
+    padding: 0.125rem;
+    color: var(--color-ink-400);
+  }
+
+  @media (hover: hover) {
+    .delete:hover {
+      color: var(--color-ink-700);
+      background-color: var(--color-ink-100);
+    }
+  }
+
+  .combo {
+    margin-top: 0.25rem;
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    font-weight: 400;
+  }
+
+  .combo-type {
+    border-radius: 0.25rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    background-color: var(--color-surface);
+    padding-inline: 0.25rem;
+    padding-block: 0.125rem;
+  }
+
+  .secondary {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: 11px;
+    color: var(--color-ink-600);
+  }
+
+  .add-series {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    border-radius: 0.25rem;
+    padding-inline: 0.375rem;
+    padding-block: 0.25rem;
+    white-space: nowrap;
+    color: var(--color-brand-600);
+  }
+
+  @media (hover: hover) {
+    .add-series:hover {
+      background-color: var(--color-brand-50);
+    }
+  }
+
+  .td {
+    padding: 0.25rem;
+  }
+
+  .category {
+    width: 100%;
+    min-width: 5rem;
+    border-radius: 0.25rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    padding-inline: 0.375rem;
+    padding-block: 0.25rem;
+  }
+
+  .value {
+    width: 100%;
+    min-width: 3.5rem;
+    border-radius: 0.25rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    padding-inline: 0.375rem;
+    padding-block: 0.25rem;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .add-row {
+    margin-top: 0.25rem;
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .add-category {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    border-radius: 0.25rem;
+    padding-inline: 0.375rem;
+    padding-block: 0.25rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    color: var(--color-brand-600);
+  }
+
+  @media (hover: hover) {
+    .add-category:hover {
+      background-color: var(--color-brand-50);
+    }
+  }
+
+  .paste {
+    display: flex;
+    cursor: pointer;
+    align-items: center;
+    gap: 0.25rem;
+    border-radius: 0.25rem;
+    padding-inline: 0.375rem;
+    padding-block: 0.25rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    color: var(--color-brand-600);
+  }
+
+  @media (hover: hover) {
+    .paste:hover {
+      background-color: var(--color-brand-50);
+    }
+  }
+
+  .point-colors {
+    margin-top: 0.75rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    color: var(--color-ink-700);
+  }
+
+  .actions {
+    margin-top: 1rem;
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+  }
+
+  .cancel {
+    border-radius: 0.5rem;
+    padding-inline: 0.75rem;
+    padding-block: 0.375rem;
+    font-size: 0.875rem;
+    line-height: calc(1.25 / 0.875);
+    color: var(--color-ink-600);
+  }
+
+  @media (hover: hover) {
+    .cancel:hover {
+      background-color: var(--color-ink-100);
+    }
+  }
+
+  .apply {
+    border-radius: 0.5rem;
+    background-color: var(--color-brand-600);
+    padding-inline: 0.75rem;
+    padding-block: 0.375rem;
+    font-size: 0.875rem;
+    line-height: calc(1.25 / 0.875);
+    font-weight: 600;
+    color: var(--color-on-brand);
+  }
+
+  @media (hover: hover) {
+    .apply:hover {
+      background-color: var(--color-brand-700);
+    }
+  }
+</style>

@@ -104,7 +104,7 @@ it('PDF find highlights follow semantic colours, the current hit and page zoom',
   annotationStore.getState().setFindHits(hits, 0);
   const props = createComponentProps({ pageIndex: 0, zoom: 1 });
   const view = renderSvelte(FindLayer, props);
-  const boxes = () => view.container.querySelectorAll<HTMLElement>('.rounded-sm');
+  const boxes = () => view.container.querySelectorAll<HTMLElement>('.match');
   expect(boxes()).toHaveLength(hits.length);
   expect(boxes()[0]!.style.outline).toBe('1px solid var(--pdf-search-hit-outline)');
   expect(boxes()[0]!.style.background).toBe('var(--pdf-search-hit-active)');
@@ -144,7 +144,7 @@ it('PDF text and redaction selections use semantic colours while markup keeps it
     pointer(layer, 'pointerdown', start.left + start.width / 2, start.top + start.height / 2);
     pointer(layer, 'pointermove', end.left + end.width / 2, end.top + end.height / 2);
     expect(annotationStore.getState().textSelection).toMatchObject({ start: 0, count: 5 });
-    const box = layer.querySelector<HTMLElement>('.pointer-events-none.absolute')!;
+    const box = layer.querySelector<HTMLElement>('.mark')!;
     expect(box).toHaveStyle({ background });
   }
 });

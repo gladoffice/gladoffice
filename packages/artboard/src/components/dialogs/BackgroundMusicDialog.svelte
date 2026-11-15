@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { onDestroy, untrack } from 'svelte'
+  import { blobToDataUrl as dataUrl } from '@gladoffice/platform/base64'
   import { LibraryFiles, queryLibrary, type LibraryResult } from '@gladoffice/music-library'
   import { PreviewPlayer } from '@gladoffice/music-library/view'
   import type { MusicDoc } from '@gladoffice/music-core'
@@ -170,14 +171,6 @@
     options = clampMusicOptions({ ...options, [key]: value }, duration)
   }
 
-  const dataUrl = (blob: Blob) =>
-    new Promise<string>((resolve, reject) => {
-      const reader = new FileReader()
-      reader.onload = () => resolve(reader.result as string)
-      reader.onerror = () => reject(reader.error)
-      reader.readAsDataURL(blob)
-    })
-
   /**
    * The clip's bytes: a score rendered by `renderMusicClip` (the Music tab's Save uses it
    * too), or the file, cut and faded as the options ask; the music record it gets, and its
@@ -261,8 +254,6 @@
     const whole = Math.max(0, Math.round(s))
     return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}`
   }
-  const FIELD =
-    'w-20 rounded border border-ink-200 bg-surface px-2 py-1 text-right text-sm text-ink-800'
 </script>
 
 <Modal
@@ -271,11 +262,11 @@
   title={onclip ? t('Add music to the video') : t('Add background music')}
   width={640}
 >
-  <div class="flex flex-col gap-3 text-sm" data-music-dialog>
-    <div class="flex items-center gap-2">
+  <div class="music-dialog" data-music-dialog>
+    <div class="line">
       <input
         type="search"
-        class="min-w-0 flex-1 rounded border border-ink-200 bg-surface px-2 py-1.5 text-ink-800"
+        class="search-input"
         placeholder={t('Search the music library')}
         aria-label={t('Search the music library')}
         data-music-search
@@ -283,7 +274,7 @@
       />
       <button
         type="button"
-        class="flex cursor-pointer items-center gap-1.5 rounded-lg border border-ink-200 px-3 py-1.5 font-semibold text-ink-600 hover:bg-ink-100"
+        class="music-upload"
         data-music-upload
         onclick={() => fileInput?.click()}
       >
@@ -292,7 +283,7 @@
       <input
         bind:this={fileInput}
         type="file"
-        class="hidden"
+        class="music-file"
         accept={mediaAccept('audio')}
         data-music-file
         onchange={(e) => {
@@ -304,31 +295,30 @@
     </div>
 
     <ul
-      class="overflow-y-auto rounded border border-ink-200"
+      class="music-results"
       style:height="clamp(7.5rem, calc(100dvh - 30rem), 14rem)"
       role="listbox"
       aria-label={t('Music library')}
       data-music-results
     >
       {#if loadError}
-        <li class="p-3 text-ink-500">{t('The music library could not be loaded.')}</li>
+        <li class="note">{t('The music library could not be loaded.')}</li>
       {:else if !results.length}
-        <li class="p-3 text-ink-500">{t('No music found')}</li>
+        <li class="note">{t('No music found')}</li>
       {/if}
       {#each results as piece (piece.id)}
         {@const selected = chosen?.kind === 'library' && chosen.piece.id === piece.id}
         {@const playing = player.current === piece.id && player.status !== 'idle'}
         <li
-          class="flex items-center gap-2 border-b border-ink-100 px-2 py-1.5 last:border-b-0 {selected
-            ? 'bg-brand-50'
-            : ''}"
+          class="piece"
+          class:selected
           role="option"
           aria-selected={selected}
           data-music-piece={piece.id}
         >
           <button
             type="button"
-            class="flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-full text-ink-600 hover:bg-ink-100"
+            class="preview"
             aria-label={playing ? t('Stop') : t('Play')}
             data-music-preview
             onclick={() => player.toggle(piece.id, () => files.piece(piece.id))}
@@ -336,38 +326,29 @@
           >
             <Icon icon={playing ? Pause : Play} size={14} />
           </button>
-          <button
-            type="button"
-            class="flex min-w-0 flex-1 cursor-pointer items-baseline gap-2 text-left"
-            data-music-choose
-            onclick={() => pickLibrary(piece)}
-          >
-            <span class="truncate font-semibold text-ink-800">{piece.name}</span>
-            <span class="truncate text-xs text-ink-500">{piece.styleName}</span>
-            <span class="ml-auto shrink-0 text-xs text-ink-500 tabular-nums"
-              >{clock(piece.seconds)}</span
-            >
+          <button type="button" class="choose" data-music-choose onclick={() => pickLibrary(piece)}>
+            <span class="name">{piece.name}</span>
+            <span class="piece-style">{piece.styleName}</span>
+            <span class="piece-time">{clock(piece.seconds)}</span>
           </button>
         </li>
       {/each}
     </ul>
 
     {#if chosen}
-      <div class="flex flex-col gap-2 rounded border border-ink-200 p-3" data-music-options>
-        <div class="flex items-center gap-2">
-          <span class="truncate font-semibold text-ink-800" data-music-chosen
-            >{chosenName(chosen)}</span
-          >
-          <span class="text-xs text-ink-500 tabular-nums">{clock(duration)}</span>
+      <div class="music-options" data-music-options>
+        <div class="line">
+          <span class="name" data-music-chosen>{chosenName(chosen)}</span>
+          <span class="chosen-time">{clock(duration)}</span>
           {#if upload}
-            <audio class="ml-auto h-8" controls src={upload.url}></audio>
+            <audio class="upload-player" controls src={upload.url}></audio>
           {/if}
         </div>
-        <div class="grid grid-cols-2 gap-x-4 gap-y-2">
-          <label class="flex items-center justify-between gap-2">
-            <span class="text-ink-700">{t('Start (s)')}</span>
+        <div class="options-grid">
+          <label class="option-field">
+            <span class="option-label">{t('Start (s)')}</span>
             <input
-              class={FIELD}
+              class="num"
               type="number"
               min="0"
               step="0.1"
@@ -376,10 +357,10 @@
               onchange={(e) => set('start', +e.currentTarget.value)}
             />
           </label>
-          <label class="flex items-center justify-between gap-2">
-            <span class="text-ink-700">{t('End (s)')}</span>
+          <label class="option-field">
+            <span class="option-label">{t('End (s)')}</span>
             <input
-              class={FIELD}
+              class="num"
               type="number"
               min="0"
               step="0.1"
@@ -388,10 +369,10 @@
               onchange={(e) => set('end', +e.currentTarget.value)}
             />
           </label>
-          <label class="flex items-center justify-between gap-2">
-            <span class="text-ink-700">{t('Fade in (s)')}</span>
+          <label class="option-field">
+            <span class="option-label">{t('Fade in (s)')}</span>
             <input
-              class={FIELD}
+              class="num"
               type="number"
               min="0"
               max={MAX_FADE}
@@ -401,10 +382,10 @@
               onchange={(e) => set('fadeIn', +e.currentTarget.value)}
             />
           </label>
-          <label class="flex items-center justify-between gap-2">
-            <span class="text-ink-700">{t('Fade out (s)')}</span>
+          <label class="option-field">
+            <span class="option-label">{t('Fade out (s)')}</span>
             <input
-              class={FIELD}
+              class="num"
               type="number"
               min="0"
               max={MAX_FADE}
@@ -414,10 +395,10 @@
               onchange={(e) => set('fadeOut', +e.currentTarget.value)}
             />
           </label>
-          <label class="flex items-center gap-2">
-            <span class="text-ink-700">{t('Volume')}</span>
+          <label class="line">
+            <span class="option-label">{t('Volume')}</span>
             <input
-              class="min-w-0 flex-1 cursor-pointer accent-brand-600"
+              class="music-volume"
               type="range"
               min="0"
               max="100"
@@ -425,52 +406,328 @@
               value={Math.round(options.volume * 100)}
               oninput={(e) => set('volume', +e.currentTarget.value / 100)}
             />
-            <span class="w-10 text-right text-xs text-ink-500 tabular-nums"
-              >{Math.round(options.volume * 100)}%</span
-            >
+            <span class="volume-value">{Math.round(options.volume * 100)}%</span>
           </label>
-          <label class="flex cursor-pointer items-center gap-2">
+          <label class="loop">
             <input
               type="checkbox"
-              class="cursor-pointer accent-brand-600"
+              class="music-loop"
               data-music-loop
               checked={options.loop}
               onchange={(e) => set('loop', e.currentTarget.checked)}
             />
-            <span class="text-ink-700">{t('Loop')}</span>
+            <span class="option-label">{t('Loop')}</span>
           </label>
         </div>
       </div>
     {:else}
-      <p class="text-xs text-ink-500">
+      <p class="hint">
         {t('Choose a piece from the library or upload an audio file.')}
       </p>
     {/if}
 
     {#if !onclip}
-      <p class="text-xs text-ink-400">
+      <p class="start-note">
         {t('The music starts with the page in Present and in the exported site.')}
       </p>
     {/if}
   </div>
   {#snippet footer()}
-    <div class="flex items-center justify-end gap-2 text-sm" data-music-actions>
-      <span role="status" class="min-w-0 flex-1 text-xs text-ink-500 tabular-nums" data-music-progress
-        >{progressText}</span
-      >
-      <button
-        type="button"
-        class="cursor-pointer rounded-lg px-3 py-1.5 text-ink-600 hover:bg-ink-100"
-        onclick={close}>{t('Cancel')}</button
-      >
+    <div class="music-actions" data-music-actions>
+      <span role="status" class="music-progress" data-music-progress>{progressText}</span>
+      <button type="button" class="cancel" onclick={close}>{t('Cancel')}</button>
       <button
         type="button"
         data-music-apply
         disabled={!chosen || busy}
         aria-busy={busy}
-        class="cursor-pointer rounded-lg bg-brand-600 px-3 py-1.5 font-semibold text-on-brand hover:bg-brand-700"
+        class="music-apply"
         onclick={() => void apply()}>{busy ? t('Rendering…') : t('Apply')}</button
       >
     </div>
   {/snippet}
 </Modal>
+
+<style>
+  .music-dialog {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    font-size: 0.875rem;
+    line-height: calc(1.25 / 0.875);
+  }
+
+  .line {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .search-input {
+    min-width: 0;
+    flex: 1;
+    border-radius: 0.25rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    background-color: var(--color-surface);
+    padding-inline: 0.5rem;
+    padding-block: 0.375rem;
+    color: var(--color-ink-800);
+  }
+
+  .music-upload {
+    display: flex;
+    cursor: pointer;
+    align-items: center;
+    gap: 0.375rem;
+    border-radius: 0.5rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    padding-inline: 0.75rem;
+    padding-block: 0.375rem;
+    font-weight: 600;
+    color: var(--color-ink-600);
+  }
+
+  @media (hover: hover) {
+    .music-upload:hover {
+      background-color: var(--color-ink-100);
+    }
+  }
+
+  .music-file {
+    display: none;
+  }
+
+  .music-results {
+    overflow-y: auto;
+    border-radius: 0.25rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+  }
+
+  .note {
+    padding: 0.75rem;
+    color: var(--color-ink-500);
+  }
+
+  .piece {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    border-bottom-style: solid;
+    border-bottom-width: 1px;
+    border-color: var(--color-ink-100);
+    padding-inline: 0.5rem;
+    padding-block: 0.375rem;
+  }
+
+  .piece:last-child {
+    border-bottom-width: 0;
+  }
+
+  .selected {
+    background-color: var(--color-brand-50);
+  }
+
+  .preview {
+    display: flex;
+    width: 1.75rem;
+    height: 1.75rem;
+    flex-shrink: 0;
+    cursor: pointer;
+    align-items: center;
+    justify-content: center;
+    border-radius: calc(infinity * 1px);
+    color: var(--color-ink-600);
+  }
+
+  @media (hover: hover) {
+    .preview:hover {
+      background-color: var(--color-ink-100);
+    }
+  }
+
+  .choose {
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    cursor: pointer;
+    align-items: baseline;
+    gap: 0.5rem;
+    text-align: left;
+  }
+
+  .name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 600;
+    color: var(--color-ink-800);
+  }
+
+  .piece-style {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    color: var(--color-ink-500);
+  }
+
+  .piece-time {
+    margin-left: auto;
+    flex-shrink: 0;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    color: var(--color-ink-500);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .music-options {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    border-radius: 0.25rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    padding: 0.75rem;
+  }
+
+  .chosen-time {
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    color: var(--color-ink-500);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .upload-player {
+    margin-left: auto;
+    height: 2rem;
+  }
+
+  .options-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 1rem;
+    row-gap: 0.5rem;
+  }
+
+  .option-field {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .option-label {
+    color: var(--color-ink-700);
+  }
+
+  .music-volume {
+    min-width: 0;
+    flex: 1;
+    cursor: pointer;
+    accent-color: var(--color-brand-600);
+  }
+
+  .volume-value {
+    width: 2.5rem;
+    text-align: right;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    color: var(--color-ink-500);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .loop {
+    display: flex;
+    cursor: pointer;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .music-loop {
+    cursor: pointer;
+    accent-color: var(--color-brand-600);
+  }
+
+  .hint {
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    color: var(--color-ink-500);
+  }
+
+  .start-note {
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    color: var(--color-ink-400);
+  }
+
+  .music-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    font-size: 0.875rem;
+    line-height: calc(1.25 / 0.875);
+  }
+
+  .music-progress {
+    min-width: 0;
+    flex: 1;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    color: var(--color-ink-500);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .cancel {
+    cursor: pointer;
+    border-radius: 0.5rem;
+    padding-inline: 0.75rem;
+    padding-block: 0.375rem;
+    color: var(--color-ink-600);
+  }
+
+  @media (hover: hover) {
+    .cancel:hover {
+      background-color: var(--color-ink-100);
+    }
+  }
+
+  .music-apply {
+    cursor: pointer;
+    border-radius: 0.5rem;
+    background-color: var(--color-brand-600);
+    padding-inline: 0.75rem;
+    padding-block: 0.375rem;
+    font-weight: 600;
+    color: var(--color-on-brand);
+  }
+
+  @media (hover: hover) {
+    .music-apply:hover {
+      background-color: var(--color-brand-700);
+    }
+  }
+
+  .num {
+    width: 5rem;
+    border-radius: 0.25rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    background-color: var(--color-surface);
+    padding-inline: 0.5rem;
+    padding-block: 0.25rem;
+    text-align: right;
+    font-size: 0.875rem;
+    line-height: calc(1.25 / 0.875);
+    color: var(--color-ink-800);
+  }
+</style>

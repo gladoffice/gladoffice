@@ -5,6 +5,7 @@ import { fireEvent, render } from '@testing-library/svelte'
 import { flushSync, tick } from 'svelte'
 import { afterEach, expect, it, vi } from 'vitest'
 import { editor } from '../../store/editorStore.svelte'
+import type { ElementAnimation } from '../../types'
 import { createDocument, createShape, createText } from '../../utils/factory'
 import { previewSound } from '../../sound/player'
 import { overlays } from '../overlays.svelte'
@@ -158,6 +159,111 @@ it('a parameter change is one undo step and a default is removed', async () => {
   expect(effect()?.params).toBeUndefined()
   await fireEvent.change(distance(), { target: { value: '24' } })
   expect(effect()?.params).toBeUndefined()
+  pane.unmount()
+})
+
+it('the Animate panel shows the words field for word swap', async () => {
+  recordAnimations()
+  const doc = { ...createDocument({ width: 1920, height: 1080 }), kind: 'deck' as const }
+  doc.pages[0]!.elements = [createText({ id: 'slot', text: 'Stories' })]
+  editor.loadDoc(doc)
+  editor.select(['slot'])
+  const pane = render(AnimatePanel)
+  await settled()
+  await fireEvent.click(
+    document.querySelector<HTMLButtonElement>('[data-pick-effect="word-swap"]')!,
+  )
+  await settled()
+  const words = document.querySelector<HTMLInputElement>(
+    '[data-motion-params="word-swap"] [data-param="words"] input[type="text"]',
+  )!
+  expect(words).not.toBeNull()
+  for (const key of ['swap', 'split', 'stagger'])
+    expect(
+      document.querySelector(`[data-motion-params="word-swap"] [data-param="${key}"]`),
+      key,
+    ).not.toBeNull()
+  await fireEvent.change(words, { target: { value: ' Ideas|Brands ' } })
+  expect(editor.page.elements[0]!.animation?.params).toEqual({ words: 'Ideas|Brands' })
+  pane.unmount()
+})
+
+/** a deck with one text element that has `animation`, selected */
+function textWith(animation: ElementAnimation) {
+  const doc = { ...createDocument({ width: 1920, height: 1080 }), kind: 'deck' as const }
+  doc.pages[0]!.elements = [{ ...createText({ id: 'slot', text: 'Stories' }), animation }]
+  editor.loadDoc(doc)
+  editor.select(['slot'])
+}
+const paramValue = (key: string) =>
+  document.querySelector(`[data-param="${key}"] .param-value`)?.textContent
+
+it('the words field is limited to 200 characters', async () => {
+  recordAnimations()
+  textWith({ effect: 'word-swap', duration: 2400, delay: 0, trigger: 'auto', order: 0 })
+  const pane = render(AnimatePanel)
+  await settled()
+  const words = document.querySelector<HTMLInputElement>('[data-param="words"] input')!
+  expect(words.maxLength).toBe(200)
+  pane.unmount()
+})
+
+it("stagger shows the split's default when absent", async () => {
+  recordAnimations()
+  textWith({ effect: 'text-rise', duration: 800, delay: 0, trigger: 'auto', order: 0 })
+  const pane = render(AnimatePanel)
+  await settled()
+  expect(paramValue('stagger')).toBe('90 ms')
+  for (const [split, ms] of [
+    ['word', '60 ms'],
+    ['grapheme', '24 ms'],
+  ] as const) {
+    editor.updateElements(['slot'], (el) => {
+      el.animation = { ...el.animation!, split }
+    })
+    flushSync()
+    expect(paramValue('stagger'), split).toBe(ms)
+  }
+  // the split's default is not stored: choosing it again removes the value
+  const stagger = document.querySelector<HTMLInputElement>('[data-param="stagger"] input')!
+  await fireEvent.change(stagger, { target: { value: '30' } })
+  expect(editor.page.elements[0]!.animation?.params).toEqual({ stagger: 30 })
+  await fireEvent.change(stagger, { target: { value: '24' } })
+  expect(editor.page.elements[0]!.animation?.params).toBeUndefined()
+  pane.unmount()
+})
+
+it('word swap edits its words, swap time and split, each as one undo step', async () => {
+  recordAnimations()
+  textWith({ effect: 'word-swap', duration: 2400, delay: 0, trigger: 'auto', order: 0 })
+  const pane = render(AnimatePanel)
+  await settled()
+  const params = () => editor.page.elements[0]!.animation?.params
+  await fireEvent.change(document.querySelector<HTMLInputElement>('[data-param="words"] input')!, {
+    target: { value: 'Ideas|Brands' },
+  })
+  await fireEvent.change(document.querySelector<HTMLInputElement>('[data-param="swap"] input')!, {
+    target: { value: '500' },
+  })
+  expect(paramValue('swap')).toBe('500 ms')
+  const split = document.querySelector<HTMLElement>('[data-param="split"]')!
+  expect(split.textContent).toContain('Whole word')
+  const letters = [...split.querySelectorAll<HTMLButtonElement>('button')].find((b) =>
+    b.textContent?.includes('Letter by letter'),
+  )!
+  await fireEvent.click(letters)
+  expect(params()).toEqual({ words: 'Ideas|Brands', swap: 500, split: 'grapheme' })
+  expect(paramValue('stagger')).toBe('24 ms')
+  editor.undo()
+  flushSync()
+  expect(params()).toEqual({ words: 'Ideas|Brands', swap: 500 })
+  editor.undo()
+  flushSync()
+  expect(params()).toEqual({ words: 'Ideas|Brands' })
+  editor.undo()
+  flushSync()
+  expect(params()).toBeUndefined()
+  expect(editor.page.elements[0]!.animation?.effect).toBe('word-swap')
   pane.unmount()
 })
 

@@ -8,11 +8,15 @@
  */
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { advanceLayouter, estimateLayouter, type TextLayouter } from '../../../artboard/src/agent/critic'
-import type { HostedFace, HostedFaces, HostedFamily } from '../../../fonts/src/hosted'
+import {
+  advanceLayouter,
+  estimateLayouter,
+  type TextLayouter,
+} from '@gladoffice/artboard/agent/critic'
+import type { HostedFace, HostedFaces, HostedFamily } from '@gladoffice/fonts/hosted'
 import { hostedFontsDir } from '../resources'
-import { woff2ToSfntWith } from '../../../fonts/src/woff2'
-import { loadFontkit } from '../../../pdf-text/src/faces'
+import { woff2ToSfntWith } from '@gladoffice/fonts/woff2'
+import { loadFontkit } from '@gladoffice/pdf-text/faces'
 import { parseRanges } from './design-fonts'
 
 interface Glyphs {
@@ -103,7 +107,11 @@ export async function fontLayouter(dir: string): Promise<TextLayouter> {
     for (const face of pool) {
       if (distance(face) !== best) continue
       if (face.cover && !face.cover.some(([lo, hi]) => cp >= lo && cp <= hi)) continue
-      const loaded = fontOf(family, face, Math.min(face.weight[1], Math.max(face.weight[0], weight)))
+      const loaded = fontOf(
+        family,
+        face,
+        Math.min(face.weight[1], Math.max(face.weight[0], weight)),
+      )
       if (!loaded || !loaded.font.hasGlyphForCodePoint(cp)) continue
       try {
         const id = loaded.font.glyphForCodePoint(cp).id

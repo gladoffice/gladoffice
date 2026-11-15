@@ -1,0 +1,529 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+
+# Editors: Website & App design
+
+Part of [editors.md](../editors.md).
+
+## Website & App design (`.glad`, kind `site` or `app`)
+
+- **Editor:** the same artboard editor, with website and mobile-app frames, templates
+  and components. Home's Website & App card opens it on a blank 1440 × 1024 website
+  (`homeCategories` in `apps/web/src/file-kind.ts`); mobile-app screens start from the
+  Mobile App templates or Resize.
+- **Form controls** (Alpha, owner decision, 2026-11-02): Elements has a Form controls
+  section on websites and apps: text input, email input, number input with the browser's
+  stepper, textarea, checkbox, radio, select and button. Each is one ordinary canvas
+  element (`type: 'form'`, `control` names the kind), with position, size, rotation,
+  opacity, selection, grouping, duplication, deletion and undo like other elements.
+  The canvas draws the labelled control without accepting form input; the toolbar edits
+  its label, field name, initial value, placeholder (text, email, number, textarea),
+  checked state (checkbox, radio), step (number, positive, default 1) and options (select,
+  one value per line). Radios with the same field name form one native group. A button's
+  label is its caption and it exports as `type="button"`. No submission setup, validation
+  settings, event handlers or form JavaScript are added.
+  Controls start with a 16 px font on website and app canvases; textarea's initial value
+  is edited as multiline text.
+  - The existing font picker, font size and colour pickers style the control's text.
+    Text fields, textarea, select and button also have fill, border, border width and
+    corner radius controls. Native checkboxes and radios use the text colour as their
+    accent. Labels sit above text fields, textarea and select, and beside checkboxes and
+    radios. The element's box includes its label.
+    These are document colours, independent of the editor's light/dark chrome.
+  - `.glad` saves the settings and look. The reader requires a known control kind and
+    string label; it resets malformed optional settings and style values using the
+    same plain-colour, plain-family and finite-number rules as the other elements.
+  - HTML exports (exact and responsive, website and app) contain real `input`,
+    `textarea`, `select`/`option` and `button` elements. Every field has an associated
+    visible `label` and a unique id based on its element id; buttons are named by their
+    caption. Initial values (including multiline textarea content), selected options,
+    checked states and number steps survive. A visitor can type, step, toggle and select
+    with JavaScript disabled. Content is
+    escaped as text/attributes. Fonts and the two exported colour schemes follow the
+    existing export paths. SVG draws a static representation of the controls.
+  - Acceptance (unit, `packages/artboard/src/form/controls.test.ts` and
+    `packages/artboard/src/components/panels/form-controls.test.ts`):
+    `website Elements insert every form control with undo and redo`,
+    `app Elements insert every form control with undo and redo`,
+    `the form toolbar edits labels, initial settings and styles on the canvas`,
+    `form controls save and reopen with their settings`,
+    `exact website HTML exports labelled native controls without JavaScript`,
+    `responsive website HTML exports labelled native controls without JavaScript`,
+    `exact app HTML exports labelled native controls without JavaScript`,
+    `responsive app HTML exports labelled native controls without JavaScript`,
+    `form labels, values and options are escaped in HTML`,
+    `form controls carry their fonts and colours through export`,
+    `SVG draws form controls with their labels and initial state`.
+- **Export:**
+  - HTML in either format described under HTML export formats above, from File › Export
+    design › HTML. Pages with auto layout export responsive (flexbox and media queries,
+    docs/spec/auto-layout.md); other pages, or every page with **Exact layout** ticked,
+    export pixel-accurate (absolute layout, CSS-scaled).
+  - **Website and app exports never use JavaScript for layout or scaling** (owner
+    decision, 2026-10-22). The page's scale is CSS, right from the first paint, so a page
+    never shows at its designed size and then jumps: the body is an inline-size container
+    and the frame's scale is `--artboard-k: tan(atan2(100cqw, <width>px))`, the container's width
+    (the window less a classic vertical scrollbar) over the page's width, a plain number.
+    A website fills the width; an app screen or a design never grows past its size (an app
+    fills a window up to 500 px wide; a design keeps 32 px each side). The frame's height
+    is the page's height times the scale, plus what its scroll pins add (`d` page px
+    each, times the scale, and `dv` viewports each, as `100vh`; none under reduced
+    motion, as the runtime drops pins then), so the scroll length is right before any
+    script runs. A browser without `atan2` or container units shows the page unscaled at
+    its own width, centred, and may scroll sideways; no script steps in. The runtime only
+    reads the scale back (the frame's width over the page's) for scroll reveals, scroll
+    effects and in-page links, on load and on resize. This scale is an interim step; a
+    reflowing, responsive website export replaces it later.
+    Acceptance (`packages/artboard/src/export/html/runtime.test.ts`): `a page export scales
+in CSS before first paint and no script sizes or scales it`, `a page export adds its
+pins' scroll length in CSS`, `the runtime reads the scale back from the laid-out frame`.
+  - With an AI key: "Generate semantic code" (Export › HTML, website or app) sends the
+    design's structured description (the HTML export's README: pages, texts, links,
+    colours, fonts) and a PNG of its first page to the user's provider through
+    `@gladoffice/ai-web`. The reply's HTML file opens in a new Code & Text tab. The button
+    carries `.gladoffice-ai`, so it is hidden until a provider is configured.
+    A failure is told in the UI language: provider failures with the AI panel's own
+    messages per failure kind (`agentPanelErrorKey`), never the provider's text.
+  - **Light and dark** (owner decision, 2026-10-28): a website's and an app's pages carry
+    both colour schemes, follow the visitor's system and have a small toggle (Light and dark
+    colours, above).
+  - **Semantic boxes and links** (owner decision, 2026-11-02;
+    `packages/artboard/src/export/html/semantic.ts`). The editor keeps editing a layout frame,
+    its ground shape and its texts (Layout frames, below; no template or data change); the
+    export of a page laid out by CSS (auto layout, without Exact layout) writes them as the
+    web writes buttons and cards. SVG is kept for what CSS cannot draw as well.
+    - **Plain shapes are CSS.** A shape whose outline CSS draws as the canvas does — a
+      rectangle, a rounded rectangle (round corners in px, `roundedRectRadius`: 12 % of its shorter side, or what its handle sets; never stretched with the box), a pill, a
+      circle or ellipse (also one written as the box's own two half arcs), a semicircle (the
+      box's upper half-ellipse, flipped when the shape is) — with a solid colour, a linear or radial gradient (its direction and
+      length as the canvas stretches it over the box) or a tiled texture, a solid border of any
+      width and a plain outer shadow, is a `div` with `background`, `border-radius` and
+      `box-shadow`: the border is a ring of two box shadows centred on the outline, as the
+      canvas strokes it (half inside, half outside, no change to the layout); the shadow is the
+      canvas's drop shadow (same offset, blur and colour). Its parts (a hover fill, tiles) stay
+      inside it. A straight line (at any angle: its element turns it), solid, with plain ends
+      and no arrowheads, is a `div` of the line's colour placed where the canvas draws the
+      stroke.
+      **Kept as SVG:** freeform and preset outlines (stars, blobs, tickets, arrows, crescents…), dashed or
+      dotted, hand-drawn, compound or gradient borders (a border of no width is no border:
+      its kind does not matter), bevels, patterns, inner and
+      perspective shadows, a stretched picture fill, a shape or line that morphs or draws on
+      (its stroke is what moves), arrowheads, connectors, and every picture cut to a shape.
+    - **A frame draws its own ground.** A layout frame whose ground (`groundOf`) is such a
+      plain shape carries the ground's look as CSS on its own element (fill, corner radius,
+      border, shadow; the ground's opacity as the colours' alpha); the ground's element is
+      left out. The ground's effects play on the frame (unless the frame has effects of its
+      own, which win), and the hover fill it drew for its label is drawn inside the frame,
+      under the label, in the frame's corners. Not for a frame that collapses into a menu or
+      shows as an accordion at a breakpoint, a ground with breakpoint overrides, links, a
+      texture or a rotation, or with opacity under 1 and a gradient or a shadow; those keep
+      the ground as its own element (a `div` when it is plain).
+    - **A button is one link.** A layout frame with a ground (its `groundOf`, a plain shape
+      behind its flow inset by at most 8 px and covering 80 % of it — a plate with a margin
+      round it — or a frame of its own as its one child that has one), at most 160 px tall, whose only
+      text is a link's (a label, or an icon, with the link; a link on the ground; or both, to the same place) is the
+      `<a>` itself: its whole
+      box is clickable, it is the one stop for the keyboard, and its label inside is a plain
+      element. A frame holding more texts (a card with a title and a "Read more" link) keeps
+      its link where it is. An external link opens in a new tab with `rel="noopener
+noreferrer"`. A link around links (motion/build-flagships.md, 9.21) keeps the inner links and is not
+      keyboard focusable itself (no nested interactive elements); it follows a click outside
+      the inner links.
+    - **A button's label is centred in it** (owner decision, 2026-11-02). In a one-link
+      button (and a button with no link, below) the label sits in the middle of the button's
+      height: the frame's top and bottom padding become their mean (so the button keeps its
+      height; at each breakpoint that sets padding too) and its content is centred down it
+      (`justify-content` of a column, `align-items` of a row). Across, the label is centred
+      when its text is centred (`text-align`) or its box sits in the middle of the design.
+      Converted templates often put the label at the top of a taller ground (top padding, none
+      below, the height from `minHeight`); the canvas still shows them so, the export centres
+      them.
+    - **A button with no link is a `<button>`** (owner decision, 2026-11-02). A frame drawn as
+      a button (a ground, at most 160 px tall) whose one flow child is a short call-to-action
+      label (role `cta`, one line, at most 40 characters) and that holds no link is
+      `<button type="button">`: focusable, with the button hover (`gl-hb`) and its label's
+      hover effects listening on it, looking as designed. A site's owner wires it up later.
+      Badges, chips and figures (other roles) stay plain elements.
+    - **A card with one destination is clickable as a whole** (owner decision, 2026-11-02).
+      A frame of a card's size (at most 720 × 900 px) with a picture (80 px or taller) or a
+      ground, whose text and picture links all lead to one place (a title and a picture
+      linking to the same page are one destination), keeps one `<a>`, the title (the picture
+      when no text links), and stretches it over the card: the card is `position:relative`
+      (`data-gl-card`), the link's `::after` covers it (`gl-stretch`, `position:absolute;
+inset:0`), the frames between them leave their positioning to the card (`gl-thru`).
+      The other links to that place become plain elements; a button, a run link or any other
+      control inside stays above the stretched link (`gl-above`, `position:relative;
+z-index`) and works on its own, so nothing interactive is nested. Hover effects inside
+      the card listen on its link; the card lifts as a whole (`gl-hc`, also while its link
+      has keyboard focus) unless it or what it holds has a hover of its own. A frame with a
+      hover effect of its own (a lift, a tilt, a fill; scan3 E3) is such a card too, picture or
+      not. A press (`tap-press`) on the link or on a frame between plays on the card (a
+      scaled link would hold its `::after` to its own box; scan3 E5). Not for a frame
+      whose frames between the card and the link hold pieces placed on them (absolute),
+      except a frame that covers the card (its ground drawn inside an outer frame): the link
+      is stretched over that frame.
+    - **Every link shows hover and focus, on itself.** A hover effect of a button, of its label
+      or of its ground listens on the button's `<a>` (its pointer and focus events), so the
+      whole button answers. A hover effect of a frame that is no card and holds links to one
+      place listens on that link (scan3 E3). A frame's empty box lets the pointer through
+      (`gl-pass`, `pointer-events:none`, what it holds `auto`): a frame with no ground and no
+      hover effect of its own, not a card or link (a menu's or an accordion's panel, which it
+      holds, keeps its box); so a link placed under the box of a later frame (a logo under the menu's row)
+      takes the pointer (scan3 E2). A link with no hover effect and no nav state of its own (a weight or colour state, which
+      may change nothing on hover, counts as none) gets a default by kind (`gl-ht`, `gl-hb`, `gl-hc`; `LINK_CSS`), shown on `:hover` and
+      `:focus-visible`, never lowering a text's contrast in either scheme: a text link (and a
+      mail or phone link) is underlined (0.07 em, 0.2 em below the baseline), and so is a link
+      on a run of text inside a sentence (`a[data-run]`, `gl-hr`, inline) unless its text has a
+      hover of its own; a button's fill
+      takes 12 % of white or black, whichever is opposite its label (`oklch(from <label>
+clamp(0, calc((0.56 - l) * 1000), 1) 0 h)`: a label that reads better on white, OKLCH
+      lightness under 0.56, lightens the fill, a lighter one darkens it), under the label. (Until
+      2026-11-06 it was `calc(1 - l)`, the label's own lightness mirrored: a mid-tone label got a
+      mid-grey tint that moved the fill towards the label, so a teal label on a cream button
+      fell from 4.9 to 4.2 : 1 on hover; QA scan 4, E4.) a picture or a card lifts 3 px (under reduced motion it brightens instead, without
+      moving). A collapsed menu's links are underlined too. The browser's own focus ring stays.
+      A link with a hover of its own also carries its kind's default as a still fallback
+      (`gl-oht`, `gl-ohr`, `gl-ohb`, `gl-ohc`), shown where its own hover does not play
+      (owner finding, 2026-11-03; docs/spec/motion/principles.md, 1.5): with no animation (`never`)
+      always, under reduced motion when the viewer's system decides, never under `always`.
+      Without motion nothing moves and nothing fades: the tint and the underline are there at
+      once, a card or picture brightens (`filter: brightness(1.08)`) instead of lifting.
+    - **A press is not a hover** (QA scan 3, E1, 2026-11-03). A press (`tap-press`, the apps'
+      buttons and tab bars) plays on pointer down only, so a link whose only effect is a press
+      still gets its kind's default hover. A press on a box holding links to one place (a
+      list row, a card) listens on that link, which is what a click there follows; a press
+      group's member outside a link and not holding it (the band under an app header's logo)
+      is not pressed by that link.
+    - Acceptance (`packages/artboard/src/export/html/semantic.test.ts`): `a plain rounded
+rectangle exports as a div with CSS and no SVG`, `a freeform shape keeps its SVG`, `a
+straight line exports as a div where the canvas draws it`, `a frame's plain ground is CSS on
+the frame and its element is left out`, `a gradient ground keeps the canvas's direction on a
+wide box`, `the ground's entrance plays on the frame`, `a button's label link becomes the
+frame's link`, `the button's hover effects listen on its link`, `a card with several texts
+keeps its inner link`, `a button's label is centred in it`, `a button with no link is a
+button element with the button hover`, `a card with one destination is clickable as a
+whole`, `a frame with a hover of its own round one destination is clickable as a whole`, `a
+frame's hover listens on the one link it holds`, `a button with a margin round its plate, or
+in a frame of its own, is one link`, `a press on a card's link plays on the card`, `a frame
+with nothing of its own to point at lets the pointer through to the link under it`, `a nav
+link whose state shows no change on hover gets its kind's default`, `a link without a hover of its own gets its kind's default`, `a link
+on a run of text gets the text-link hover, inline in its sentence`, `a link
+with a hover of its own gets no default`, `a link with a hover of its own keeps a still hover
+when motion is off`, `a press is not a hover: a pressed link keeps its default hover`, `a
+press on a box holding one link plays on that link`, `a header's band is not pressed by the
+logo link on it`, `no animation: a card brightens on hover instead of lifting`, `an external link opens a new tab without the
+referrer`; E2E (`e2e/web/semantic-export.spec.ts`, Chromium): `editing a button's label and
+ground colour exports one link that carries both, with no SVG`.
+  - **Still when idle** (owner decision, 2026-11-02; docs/spec/motion/principles.md, 1.5): entrances,
+    scroll effects and hovers play; once the page is still nothing keeps moving. A loop plays
+    a few periods and rests (motion/principles.md, 1.5, Loops are bounded); on a website a loop starts
+    when its element first comes into view. A long single pass (a 14 s Ken Burns) plays once
+    and rests, with no pause toggle; the toggle is only written for motion that never ends.
+    A picture's zoom moves the picture inside its frame, and a section's fading ground
+    picture fades to the colour designed behind it (motion/effects.md, 2.4).
+- **Present** (owner request, 2026-10-21; motion/camera-and-web.md §6.9). Present (the top bar,
+  Ctrl/⌘+Alt+P, the command palette, the canvas menu) on a website shows its HTML
+  export full screen, and it behaves as the exported files do in a browser: it scrolls,
+  plays scroll reveals and hovers (and whatever later runtime the export gains), and
+  follows links between the site's pages. Decks and designs keep the page-by-page show.
+  - **The same export.** The pages are the HTML export's own files
+    (`exportHtmlFiles`, the function the zip is made from; no second renderer). Each page
+    is turned into one self-contained document (`presentedExport`,
+    `packages/artboard/src/export/html/present.ts`): its stylesheets inline, its
+    pictures, clips and font files as data URLs, its scripts as they are. A file of
+    64 KB or more (a clip, a large picture) is not inlined: the page names it by a token
+    (`gladoffice-file:<n>:`) and goes to the frame with the file as a `Blob`
+    (`PresentedExport.files`); the frame makes a `blob:` URL of its own for each token
+    before it writes the page, so a site with big clips does not build and post a page
+    of tens of megabytes (2026-10-22 motion review). Nothing is
+    requested from the network: the document's pictures are already its own data
+    (Library pictures are inlined when a template opens), and the fonts are the ones the
+    export carries. Building the pages requests nothing either: each page is drawn
+    from the pictures' and clips' own data, and only the drawn copy, which loads
+    nothing, is pointed at the export's `assets/` files (a relative address on an
+    element of the editor's own document would be fetched from the editor's server).
+  - **The frame.** The page runs in a frame sandboxed to `allow-scripts` only (an opaque
+    origin, so it cannot reach the editor, its storage or the user's files). The frame is
+    our own static page `web-present.html` (`apps/web/public/`), which receives each page
+    by `postMessage`, turns its inline scripts into `blob:` scripts and writes it. A
+    `srcdoc` or `blob:` frame cannot be used: it inherits the app's CSP, which forbids
+    inline scripts, and the export's pages need theirs. `web-present.html` has its own
+    CSP (`apps/web/public/_headers`): `default-src 'none'`, scripts only its own
+    bootstrap (by hash) and `blob:`, styles inline, pictures, clips and fonts only
+    `data:` and `blob:`, no connections, no forms, framed only by our own pages. The
+    desktop app's single CSP already allows `blob:` scripts.
+  - **Links.** A link to another page of the site opens that page in the frame, from its
+    top, or at the element it names; a link to an element of the same page scrolls there
+    (docs/spec/motion/build-batches.md, 9.11, In-page links). A web, mail or phone link opens in a new tab, as in the export and the slide show
+    (`safeLinkUrl`); any other link goes nowhere (the frame never navigates itself).
+  - **Apps** present the same way, as the clickable prototype: the screen the editor is on,
+    in a phone-sized frame (the document's width and height), scaled to fit the window and
+    centred on the editor's own backdrop (chrome tokens, light or dark); a link hotspot
+    opens its screen. The screens keep their own colours in both themes.
+  - **Controls** (owner decision, 2026-11-09). A row in the bottom inline-end corner
+    (bottom right; bottom left in a right-to-left language, the order mirrored), always
+    shown over the page: for a website **[light/dark] [full screen/window] [Exit]**, Exit
+    last; an app has Exit only. Each is a round button on the scrim tokens with a tooltip,
+    an aria-label, a pointer cursor and a visible focus ring.
+    - **Light and dark.** Shown when the website has two colour schemes (the editor's
+      scheme, `editor.loadScheme()`, the one the export writes; see Light and dark colours):
+      the button switches the presented page between its light and dark look without
+      reloading it, by setting `data-theme` on the page's root (the frame page does it on
+      the editor's `gladoffice-present-theme` message). It starts as the page does, on the
+      system's scheme as the frame sees it (the frame's ready message says which), shows a
+      moon in light and a sun in dark, and keeps the chosen look on every page a link opens
+      (the page message carries it). The page's own light/dark toggle is left out of the
+      presented page, since this button does its job (owner decision, 2026-11-09;
+      `a presented page leaves out the page's own light/dark toggle`); a downloaded single
+      HTML file keeps it. The document never changes. A website without
+      a scheme has one look and no button.
+    - **Full screen and window.** Present starts full screen, as before: the browser's
+      Fullscreen API on the Present layer (where the browser grants none, the layer still
+      fills the window). The button's other state, **window**, leaves the browser's full
+      screen and shows the site in a frame centred in the window above the controls row,
+      1280 × 800 to start (at most what fits), on the editor's backdrop, with a visible
+      border. Its right edge, its bottom edge and the bottom-right corner are drag handles
+      (cursor `ew-resize`, `ns-resize`, `nwse-resize`); the frame stays centred, so an edge
+      changes the size by twice its travel and follows the pointer, as the editor's preview
+      handles do. The width and height stay from 320 px up to what fits in the window. The
+      two edges are focusable sliders (arrows step 10 px, Shift 100 px, Home and End the
+      limits); the corner is the pointer's alone. The current size ("1280 × 800") shows
+      in the controls row while windowed. The page inside sees the frame's size as its
+      viewport, so its breakpoints apply. The same button goes back to full screen. Below
+      640 px of window width the window button is hidden and Present is full screen. Esc
+      leaves Present in both states; in full screen the browser takes the first Esc to
+      leave its full screen, and that ends Present too, as before (leaving full screen
+      with the window button does not).
+  - **Starting and leaving.** It starts on the page the editor is on, with the keyboard in
+    the page (arrows, Page Down and Space scroll it). Esc (in the page or full screen's own
+    Esc) or the Exit presentation button in the bottom-right corner leaves; the editor then shows the
+    page last shown, as PowerPoint's slide show does (the page it was on when no link was
+    followed). Building waits for the export's fonts and charts; when
+    that takes longer than 200 ms the spinner shows (an opacity animation with a 200 ms
+    delay, so it appears even while the pages render on the main thread). A build that fails leaves Present
+    with "Export failed: …".
+  - Acceptance:
+    - Unit (`packages/artboard/src/export/html/present.test.ts`): `a presented page is the
+exported page with its stylesheets, fonts and pictures inline`, `a presented page keeps
+the export's scripts and names no file`, `presented pages are the export's files, page
+by page, for a website and an app`, `building the pages asks the editor's own address
+for no file`, `a file the export does not have is no page`.
+    - Unit (`packages/artboard/src/components/dialogs/WebPresent.test.ts`): `presenting a
+website starts on the current page and Esc in the page leaves on the same page`, `a
+link to another page opens it and a web link opens a new tab`, `leaving selects the
+page last shown`, `an app is shown
+phone-sized, centred and scaled to fit`, `the spinner shows only when building takes
+longer than 200 ms`, `a failed build leaves Present and says so`, `Esc on the exit
+button leaves too`, `the controls are theme, full screen and exit, in that order`, `the
+theme button switches the page's look without reloading and keeps it on the next page`,
+      `a website without two schemes has no theme button`, `the window button leaves full
+screen without leaving Present`, `the window's edges resize it by drag and by arrow keys
+within its limits`, `a phone-width window has no window button`.
+    - Unit (`apps/web/tests/static-headers.test.ts`): `the present frame runs only its
+own bootstrap and blob scripts and loads nothing`.
+    - E2E (`e2e/web/web-present.spec.ts`): `presenting a website shows its exported HTML
+full screen and Esc leaves`, `presenting an app shows its clickable prototype
+phone-sized`, `a presented website switches light and dark and resizes in a window`.
+- **Acceptance:**
+  - `web design exports a zip with index.html and assets`
+  - `semantic export opens the generated code in Code & Text (mocked provider)`
+  - `AI failures in Generate semantic code are told in the UI language, never the
+provider’s text`
+
+### Auto layout and breakpoints (websites)
+
+The editor side of [auto-layout.md](../auto-layout.md), which defines the model, the layout
+engine and the export; this section only says what the editor shows and writes. Offered
+in documents of kind `site` and `app`. Code: `packages/artboard/src/components/responsive/`.
+
+- **Apps.** The switch offers **Small phone** (360 × 780), **Phone** (390 × 844), **Large
+  phone** (430 × 932) and **Tablet** (768 × 1024). The stored design is the phone: below
+  600 px edits write it, from 600 px they write the `tablet` override
+  (`breakpointAt(width, 'app')`, auto-layout.md › Apps); the canvas resolves with
+  `kind: 'app'` and the frame's height as `viewportHeight`. The Layout popover and
+  constraints work as for websites; its texts say "from 600 px" and **Reset to the phone
+  design**. Make page responsive is websites only.
+
+- **Width preview.** The top bar of a website has a switch **Fit to screen / Desktop /
+  Laptop / Tablet / Phone** (the browser window's own width × height, kept within the
+  preview's 320–1920 × 320–2400, so the page is laid out as it would be on the user's screen
+  (owner decision, 2026-11-09; `a website's switch starts with the window's own size`); the
+  document's width × 900, 1024 × 768, 768 × 1024, 390 × 844) and shows the
+  preview's width (and height) in px; a button is pressed while the preview is its width. At the
+  document's width the canvas draws the stored geometry, as before. At any other width it
+  draws `resolveLayout(page, width)` (PageRenderer `boxes`): the page is that wide and as
+  tall as the layout. A handle on the page's right edge (`role="slider"`, "Preview width")
+  drags the width between 320 and 1920 px; Left and Right step 10 px (Shift: 100), Home
+  and End go to 320 and 1920, a double-click or Enter returns to the document's width. A
+  second handle on the frame's bottom edge (`role="slider"`, "Preview height") sets the
+  viewport's height (320–2400 px; a double-click or Enter: no frame, the whole page). With
+  a height, the frame outlines one screen and dims the page below it; a preset sets both
+  and fits the frame in the canvas. The
+  preview width is the editor's view, not the document's: it is not saved, not undone and
+  goes back to the document's width when another document opens. The switch shows the
+  breakpoint the width falls in (≥ 1024 desktop, ≥ 640 tablet, else phone). In a window
+  narrower than 640 px the switch is hidden, because the top bar has no room beside File,
+  Undo, Present and Export; the width handle stays (`web fits a phone and its File menu
+opens inside the window`).
+- **Selection at another width.** Outlines follow the resolved boxes; there are no resize
+  or rotate handles and a drag does not move anything (an element's place there is the
+  layout's), except a drag of an element in auto layout, which reorders it (Drag to
+  reorder, below). Geometry is changed with the Layout and Position fields, which write the
+  breakpoint's override (below). Text heights measured by the canvas at a preview width
+  feed the preview's layout and never the stored design.
+- **Menus.** A group collapsed into a menu at the preview width (`Resolved.menu`,
+  auto-layout.md › Nav) is drawn as a burger in its 44 px button, in the colour of its
+  first text. A click (or Enter) previews the open menu below it: its texts as a list on
+  the page's background; another click closes it. The open menu is the editor's view,
+  never saved. In the Layout popover at tablet or phone, **Collapse into a menu** (an
+  auto-layout group) writes `collapse` (off where nothing above collapses it removes it).
+- **Make page responsive.** With nothing selected, a website page without auto layout at
+  the desktop width shows **Make page responsive**: the converter (`convertPage`,
+  auto-layout.md › Converter) turns the page into auto layout, one undo step. A page it
+  cannot relay out within 2 px of its design stays as it is, and a message says so ("This
+  page could not be converted without moving its design.").
+- **Layout popover.** The context toolbar of a website has **Layout** (next to Position)
+  for one selected element. Its parts:
+  - **Auto layout** (a group): on/off. Turning it on converts the group with the converter
+    (`convertGroup(group, measure, { rtl })`, auto-layout.md › Converter); the stored
+    geometry is then relaid at the document's width, one undo step. Turning it off is
+    **Remove auto layout** (Layout frames, below): Fix positions, every child kept where it
+    is drawn at every width. On: **Direction** (row, column),
+    **Gap**, **Padding** (one value, or per side with the per-side toggle), **Wrap** (rows),
+    **Alignment**: a 3 × 3 grid (`role="radiogroup"`, arrows move, the main axis across
+    for a row and down for a column) setting `justify` and `align`, and **Space
+    between** and **Stretch** toggles (`justify: space-between`, `align: stretch`).
+  - **Sizing** (an element whose parent, group or page, has auto layout): **Width** and
+    **Height**, each Fixed, Fill or Hug (Hug for text and groups only), and Ratio for the
+    height of a picture, a shape or a group. **Ignore auto layout** makes it `absolute`.
+  - **Constraints** (an absolute element: the parent has no auto layout, or the element
+    is `absolute`): horizontal Left, Right, Left and right, Center, Scale; vertical Top,
+    Bottom, Top and bottom, Center, Scale.
+  - At tablet or phone also **Text** (font size and alignment of a text box) and **This
+    breakpoint**: **Hide on tablet/phone**, **Move earlier / Move later** among its
+    auto-layout siblings, and **Reset to desktop** (at phone: **Reset to tablet**), which
+    removes the element's whole override at this breakpoint.
+- **Fixed when scrolling** (any element, every width): Off, **Top**, **Bottom**, **In
+  place**, as Figma's "Fix position when scrolling", for top bars, tab bars and floating
+  buttons. They write `layout.pin` (`top`, `bottom`, `stay`;
+  auto-layout.md), for websites and apps alike. Like any `layout` field it is overridden per
+  breakpoint.
+- **Mobile patterns** (auto-layout.md › Mobile patterns), in the Layout popover at tablet
+  or phone, each an override of that breakpoint: **Swipe row** (a row: `autoLayout.swipe`),
+  **Accordion** (a column: `accordion`), **Crop ratio** of a picture (Original, 4:5, 1:1,
+  16:9: `layout.ratio`) and **Set focal point**: the next click on the picture sets its crop
+  pan (`cropX`, `cropY`, shared by every width) so that the point clicked stays in view in
+  any crop (`focalFromClick`), Esc cancels; **Line height** of a text (`lineHeight`); at
+  phone, **Sticky call to action** on an element with a link (the page's
+  `responsive.phone.ctaBar`). Picture first and quiet decoration are Move earlier and Hide.
+- **Editing at a breakpoint.** At a desktop width the panel writes the element's own
+  fields; after any document change the page is relaid at the document's width (only boxes
+  that moved change, in the same undo step as the change). At tablet or phone every
+  write goes through `setOverride(el, bp, patch)` (auto-layout fields as `autoLayout`,
+  sizing and constraints as `layout`, Position's X/Y/W/H as `x`/`y`/`width`/`height`,
+  `fontSize`, `align`, `hidden`, `order`), one undo step each; turning auto layout on or
+  off is desktop only ("Turn auto layout on or off at the design width."). A control whose value this breakpoint overrides shows a dot
+  (`data-overridden`, the brand tint) and a reset button ("Reset {name}") that removes just
+  that field. Other formatting (colours, fonts, effects) is shared by every width.
+- **Order.** Moving an element earlier or later at tablet or phone writes `order` for the
+  siblings whose place changed, and drops an `order` equal to what is inherited (the
+  array index, or tablet's for phone). At desktop it moves the element in its group's
+  list (layer order).
+- **Drag to reorder** (owner, 2026-11-01; as in Figma). A drag of one selected element
+  that its parent (a group or the page) lays out at the previewed width moves it within
+  the flow instead of moving its box (`components/canvas/flowDrag.ts`):
+  - While dragging, the element is drawn following the pointer (translucent) and an
+    **insertion line** (2 px, the brand colour, `data-flow-insert`) shows where it will
+    land: in a column, a horizontal line across the content box between the two children
+    the pointer falls between (in the middle of their gap); in a row, a vertical line from
+    the top to the bottom of the line of children; in a wrapping row, in the line under the
+    pointer (the nearest line above or below it); before the first or after the last child,
+    half a gap (at least 2 px) outside it. A right-to-left row runs right to left.
+    Children hidden at that width, absolute ones and the dragged one are skipped
+    (`dropTarget`).
+  - **Drop** moves it to that place, one undo step: at desktop in its group's list (the
+    layer order, as Move earlier / Move later), at tablet or phone as that breakpoint's
+    `order` (Order, below). A drop on its own place, or a click without a drag, changes
+    nothing.
+  - **Out of the frame** (desktop only): a drop with the pointer outside its parent
+    group's box takes it out of the group into the group's parent: into that parent's flow
+    at the insertion line when it lays out its children, else as an absolute child at the
+    drop point (its box where it was drawn when dropped). Its flow fields (margin, grow,
+    absolute, the breakpoints' `order`) go; everything else stays. At tablet or phone the
+    line stays inside the frame (a structural change is desktop only, as turning auto
+    layout on and off).
+  - **Ctrl/⌘ held at the drop** (Figma's modifier for "do not drop into auto layout")
+    places it absolute in its frame where it was dropped (**Ignore auto layout** on, its
+    box at the drop point; at tablet or phone written as that breakpoint's override,
+    `layout.absolute` with `x`/`y`); no insertion line is shown while it is held, and
+    snapping is off as for any Ctrl/⌘ drag. Alt still duplicates (the copies move freely).
+    A child already absolute drags freely, as any element (desktop).
+  - Several selected elements move as before (an auto-layout parent puts them back).
+- **Layout frames** (owner, 2026-11-01; UI only, no data change). A group with
+  `autoLayout` is a **Layout frame**; a group without one stays a **Group**.
+  - **Names.** The context toolbar starts with the selected group's kind ("Layout frame"
+    or "Group", `data-selection-kind`), and the canvas context menu of one group starts
+    with it as a heading. (The Layers panel shows the frame's own icon.)
+  - **Background.** A layout frame with a clear **ground** shows its ground's look in the
+    toolbar, after the kind: **Fill** (a shape: colour or gradient, as a shape's fill),
+    **Corner radius** (a rectangle or rounded rectangle: px, written as `rect` at 0 and as
+    `rounded-rect` with its adjust value otherwise; a picture: its `radius`), **Border**
+    (colour and width: a shape's `stroke`/`strokeWidth`, a picture's
+    `borderColor`/`borderWidth`) and, for a picture ground, **Replace image**. Each edit
+    writes the ground, one undo step (a colour drag as one gesture). The ground
+    (`groundOf`, `components/responsive/frame.ts`) is the frame's child that is a shape or a
+    picture, shown, taken out of the flow (`layout.absolute`), covering the frame's whole
+    stored box (within 1 px) and painted behind every child in the flow; with none, or
+    more than one, the frame has no clear ground and shows no Background controls.
+  - **Remove auto layout** (the toolbar, the context menu and the Layout popover's
+    switch, desktop only): `fixPositions` (Group and ungroup, above): the frame becomes a
+    plain group and every child stays where it is drawn at every width, one undo step.
+  - **Add auto layout** (a plain group in a website or an app, desktop: the toolbar and
+    the context menu, as the Layout popover's switch and Shift+A): the converter turns it
+    into a layout frame, nothing moving.
+  - **Ungroup** on a layout frame is labelled **Ungroup (keeps positions)**, with the
+    tooltip "Fixes the laid-out positions first, so nothing moves". On a menu or an
+    accordion (a group that collapses into a menu or shows as an accordion at a breakpoint,
+    or one inside it), Ungroup and Remove auto layout are disabled with the tooltip "A menu
+    or an accordion keeps its group and auto layout" (they did nothing).
+  - **Editing text in place** inside a layout frame resizes the frame as you type: each
+    measured height of the text is relaid at once (a hugging frame and its parents grow
+    and shrink, the siblings below move), without an undo step of its own.
+- **Keys.** Shift+A adds auto layout to the selection: one group is converted; several
+  elements are grouped first, in the same undo step. With one element inside auto layout
+  selected, the arrow keys move it earlier (Left, Up) or later (Right, Down) instead of
+  nudging it.
+- **Bundles.** The Layout popover and the width switch load when first shown (dynamic
+  imports); nothing is added to the initial JavaScript.
+- **Acceptance** (`packages/artboard/src/components/responsive/ops.test.ts`): `a desktop
+change writes the element's own fields`, `a tablet change writes only the changed fields
+through setOverride`, `resetting a field removes just that override`, `resetting an
+element removes its whole override at the breakpoint`, `hiding at a breakpoint writes
+hidden into its override`, `reordering at a breakpoint writes order for the moved
+siblings only`, `reordering at desktop moves the element in its group`, `turning auto
+layout on converts the group: its row stays a row at desktop`, `a stack of children
+becomes a column`, `turning auto
+layout off keeps the stored boxes`, `relayout after a change leaves untouched elements
+as they were`, `overridden fields are listed per breakpoint`, `a page's own auto layout is
+written like an element's`, `pinning is a layout field, overridable per breakpoint`, `a sticky call to action is the
+page's phone override`, `swipe, accordion and line height are written at a breakpoint
+only`, `a click on a picture sets its focal point`; (`preview.test.ts`)
+  `the preview width clamps to 320–1920 and names its breakpoint`, `an app offers its phone
+sizes and a tablet, whose override starts at 600 px`, `is offered for websites and apps
+only`; E2E (`e2e/web/responsive-editor.spec.ts`, one browser): `the width switch previews
+a website at tablet and phone` (with the burger opening its menu), `an app offers its
+phone sizes and a tablet`; (`components/canvas/flowDrag.test.ts`) `a column's insertion
+line sits in the gap between the children the pointer falls between`, `a row's insertion
+line spans the row's height`, `a wrapping row picks the line under the pointer`, `a
+right-to-left row counts from the right`, `hidden, absolute and dragged children are
+skipped`, `before the first and after the last child the line sits half a gap outside`;
+  (`components/responsive/ops.test.ts`) `dropping at an index reorders at desktop and writes
+order at a breakpoint`, `a drop on its own place changes nothing`, `ignoring auto layout
+places the child absolute at the drop point`, `moving out of a frame goes into the parent's
+flow or absolute at the drop point`; (`components/responsive/frame.test.ts`) `the ground is
+the one absolute shape or picture covering the frame behind the flow`, `no ground when
+none or two cover the frame`, `corner radius is written as rect or rounded-rect`,
+  `editing the ground through the frame writes the ground in one step`; E2E
+  (`e2e/web/layout-frames.spec.ts`, Chromium): `dragging a card to the first place in a row
+shows the insertion line and reorders`, `a layout frame's background is edited through the
+frame`, `remove auto layout keeps every child in place`, `editing text in a layout frame
+grows the frame as you type`.

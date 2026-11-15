@@ -64,15 +64,15 @@ const entries = import.meta.glob<EditorModule>([
   '../../docs/src/web/index.ts',
   '../../sheets/src/web/index.ts',
   '../../pdf/src/web/index.ts',
-  '../../../packages/artboard/src/island.ts',
+  './artboard-island.ts',
 ])
 const sources: Partial<Record<EditorKind, string>> = {
   docs: '../../docs/src/web/index.ts',
   sheets: '../../sheets/src/web/index.ts',
   // Slides is the artboard editor on a deck (docs/spec/editors.md)
-  slides: '../../../packages/artboard/src/island.ts',
+  slides: './artboard-island.ts',
   pdf: '../../pdf/src/web/index.ts',
-  design: '../../../packages/artboard/src/island.ts',
+  design: './artboard-island.ts',
 }
 const loaders = Object.fromEntries(
   Object.entries(sources).map(([kind, source]) => [

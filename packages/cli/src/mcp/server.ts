@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { DESIGN_RULES } from '../../../artboard/src/agent/design-rules'
+import { DESIGN_RULES } from '@gladoffice/artboard/agent/design-rules'
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js'
@@ -26,7 +26,7 @@ import { musicLibraryDir, pictureLibrary, templatesDir } from '../resources'
 import { buildArgv, resolveTools, toolShape, type ResolvedTool } from './tools'
 import { rivalParameters, strictInput, unknownParameters } from './strict'
 import { mcpEnvelope, mcpErrorTerms, mcpWording } from './wording'
-import { FEATURE_3D, FEATURE_SVG } from '../../../platform/src/features'
+import { FEATURE_3D, FEATURE_SVG } from '@gladoffice/platform/features'
 
 // the 3D parts of the instructions, only with the 3D switch on (docs/spec/scene3d.md, Feature switch)
 const ABOUT_3D = ' 3D scenes .glb,'

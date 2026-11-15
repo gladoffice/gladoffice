@@ -38,7 +38,6 @@ export const zh = {
   appSave: '保存',
   appUpdate: '更新',
   appInsert: '插入',
-  appNew: '新建',
   appReady: '就绪',
   appParagraph: '段落',
   // File / save status
@@ -86,7 +85,6 @@ export const zh = {
   appExportingPdfPage: '正在导出PDF…第{n}页，共{total}页',
   appExportingHtml: '正在导出HTML…',
   appExportPdf: '导出PDF',
-  appExportHtml: '导出HTML…',
   appExportHtmlSingle: 'HTML（单个文件）',
   appExportHtmlFolder: 'HTML（网站文件夹，.zip）',
   appExportHtmlFontUnavailable: '无法嵌入文档中的某种字体。请等待字体加载完成后重新导出。',

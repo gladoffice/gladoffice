@@ -3,7 +3,7 @@
 import { XMLParser } from 'fast-xml-parser'
 import type { PackageArchive } from '@gladoffice/pptx-engine'
 import { decodeMtx } from './mtx'
-import { partPath } from './part-path'
+import { partPath } from '@gladoffice/platform/part-path'
 
 export interface EmbeddedFont {
   family: string

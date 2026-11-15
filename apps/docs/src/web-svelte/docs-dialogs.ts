@@ -3,8 +3,8 @@ import { lazyPart } from './lazy-part.svelte'
 
 /**
  * Docs' dialogs, each loaded when it first opens (editors.md, Docs, First open). The
- * idle preload fetches them for an open Docs tab (`onUseAfterOpen` in
- * apps/web/vite.config.ts), so a first open finds them in the cache.
+ * idle preload fetches them for an open Docs tab (`onUseAfterOpen` of `kindBuild` in
+ * apps/web/src/shell-registry.ts), so a first open finds them in the cache.
  */
 export const docsDialogs = {
   shortcuts: lazyPart(() => import('./Shortcuts.svelte')),

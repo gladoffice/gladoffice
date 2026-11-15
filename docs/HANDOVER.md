@@ -262,7 +262,7 @@ bun install
 bun run assets:fetch && bun run assets:status   # pictures and hosted fonts: fetched and packed
 bun run typecheck:all
 bun run test:all                 # long; rerun a timed-out file alone
-bun run lint && bun run check:english-comments && bun run check:theme-colors
+bun run lint && bun run check:english-comments && bun run check:theme-colors && bun run check:duplicates
 bun run check:binaries --base next   # no pictures or fonts outside their folders
 node tools/format-changed.mjs --check
 bun run build:web && node tools/check-web-build.mjs

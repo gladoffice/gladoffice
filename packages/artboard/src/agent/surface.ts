@@ -8,7 +8,7 @@ import {
   SAVE_THROUGH_WORKSPACE,
   type HostedAgentSurface,
 } from '@gladoffice/platform/agent-surface'
-import type { TemplateLibrary } from '../components/config'
+import type { TemplateLibrary } from '../host/catalog-types'
 import { resolveKind } from '../export/html/kind'
 import { catalogCategories, loadCatalog, searchCatalog } from '../gallery/catalogSearch'
 import { locale, t } from '../i18n'
@@ -51,20 +51,20 @@ import {
 } from './content'
 import { readGuide } from '@gladoffice/platform/op-catalog'
 import { applyDesignOpsInPlace, describeDesign, loadedGroups, newErrors } from './design-ops'
-import type { ResolvedAudio } from './op-common'
 import { ui, type ExportPreset } from '../components/uiState.svelte'
 import { DESIGN_GUIDE } from './design-guide'
 import { DESIGN_RULES } from './design-rules'
 import { buildDesign, restyle } from './generate'
 import { measureText } from './measure-text'
 import { fitScriptFonts } from './script-fonts'
-import { locate } from './op-common'
+import { locate, type ResolvedAudio } from './op-common'
 import { designCheck, templatePictures } from './design-check'
 import { pageTexts } from './design-review'
 import { critiqueDesign, estimateLayouter } from './critic'
 import { convertPage } from '../layout/convert'
 import { storedMeasure } from '../components/responsive/measure'
 import { ARTBOARD_RENDER, renderArtboard } from './render'
+import { svgSamples } from '../host/capabilities'
 import { annotate as annotations, type AnnotateState } from '../annotate/state.svelte'
 import {
   ANNOTATIONS_READ,
@@ -913,7 +913,7 @@ export function createArtboardAgentSurface(
           const n = Number.isInteger(input.limit)
             ? Math.min(20, Math.max(1, input.limit as number))
             : 8
-          const { loadSvgAssets, searchSvgAssets } = await import('@gladoffice/svg/samples')
+          const { loadSvgAssets, searchSvgAssets } = await svgSamples()
           const hits = searchSvgAssets(await loadSvgAssets(locale.current), query)
             .slice(0, n)
             .map(({ id, name, tags, animated, width, height }) => ({
@@ -931,7 +931,7 @@ export function createArtboardAgentSurface(
         case 'svg_asset_insert': {
           const stopped = () =>
             rejected({ applied: false, error: 'the run was stopped: nothing changed' }, 'Stopped')
-          const { loadSvgAssets } = await import('@gladoffice/svg/samples')
+          const { loadSvgAssets } = await svgSamples()
           const asset = (await loadSvgAssets(locale.current)).find((a) => a.id === input.asset)
           if (!asset)
             return rejected(

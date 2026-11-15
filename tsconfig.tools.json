@@ -1,0 +1,19 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2023", "DOM", "DOM.Iterable", "DOM.AsyncIterable"],
+    "types": ["node"],
+    "allowJs": true,
+    "checkJs": true,
+    "noImplicitAny": false,
+    "allowImportingTsExtensions": true
+  },
+  "include": ["tools/*.mjs", "tools/check-web-build/*.mjs"],
+  "exclude": [
+    "tools/check-core-env.mjs",
+    "tools/check-file-size.mjs",
+    "tools/check-imports.mjs",
+    "tools/pack-packages.mjs",
+    "tools/test-affected.mjs"
+  ]
+}

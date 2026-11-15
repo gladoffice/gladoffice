@@ -367,8 +367,6 @@
     if (e.clientX < window.innerWidth * 0.3) back()
     else forward()
   }
-
-  const ROUND_BTN = 'flex h-8 w-8 items-center justify-center rounded-full hover:bg-on-scrim/15'
 </script>
 
 <svelte:head>
@@ -378,9 +376,8 @@
 <div
   bind:this={root}
   role="presentation"
-  class="fixed inset-0 z-[120] flex select-none justify-center bg-show {long
-    ? 'items-start overflow-y-auto overflow-x-hidden'
-    : 'items-center overflow-hidden'}"
+  class="present-mode"
+  class:long
   style:cursor={chrome ? 'default' : 'none'}
   onpointermove={poke}
   onclick={onClick}
@@ -449,20 +446,14 @@
 
   {#if rehearsing}
     <!-- Rehearse Timings: this slide's time so far -->
-    <div
-      data-rehearse-timer
-      class="absolute left-4 top-4 rounded-lg bg-scrim/90 px-3 py-1.5 text-sm tabular-nums text-on-scrim"
-    >
+    <div data-rehearse-timer class="rehearse-timer">
       {Math.floor(rehearsed / 60000)}:{String(Math.floor((rehearsed / 1000) % 60)).padStart(2, '0')}
     </div>
   {/if}
 
   {#if ended}
     <!-- PowerPoint's end of the show: black, one more click or key to leave -->
-    <div
-      data-show-ended
-      class="absolute inset-0 flex items-start justify-center bg-show pt-8 text-sm text-on-scrim/70"
-    >
+    <div data-show-ended class="show-ended">
       {t('End of slide show, click to exit.')}
     </div>
   {/if}
@@ -471,16 +462,16 @@
     <!-- PowerPoint's black (B) or white (W) screen -->
     <div
       data-show-screen={tools.screen}
-      class="absolute inset-0 {tools.screen === 'black' ? 'bg-show' : 'bg-show-white'}"
+      class="screen"
+      class:black={tools.screen === 'black'}
     ></div>
   {/if}
 
   <div
     role="toolbar"
     tabindex="-1"
-    class="absolute bottom-5 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-full bg-scrim/75 px-2 py-1 text-on-scrim shadow-lg backdrop-blur transition-opacity {chrome
-      ? 'opacity-100'
-      : 'opacity-0'}"
+    class="toolbar"
+    class:chrome
     onclick={(e) => e.stopPropagation()}
     onkeydown={(e) => e.stopPropagation()}
   >
@@ -489,11 +480,11 @@
       aria-label={t('Previous page')}
       onclick={back}
       disabled={prevIndex === index}
-      class={ROUND_BTN}
+      class="round-btn"
     >
       <Icon icon={ChevronLeft} size={18} />
     </button>
-    <span class="min-w-14 text-center text-xs font-semibold tabular-nums">
+    <span class="page-count">
       {index + 1} / {count}
     </span>
     <button
@@ -501,13 +492,13 @@
       aria-label={t('Next page')}
       onclick={forward}
       disabled={nextIndex === index && !hasBuilds}
-      class={ROUND_BTN}
+      class="round-btn"
     >
       <Icon icon={ChevronRight} size={18} />
     </button>
-    <span class="mx-1 h-4 w-px bg-on-scrim/25"></span>
-    <ShowToolButtons {tools} button={ROUND_BTN} pressed="bg-on-scrim/25" />
-    <span class="mx-1 h-4 w-px bg-on-scrim/25"></span>
+    <span class="separator"></span>
+    <ShowToolButtons {tools} button="round-btn" pressed="pressed" />
+    <span class="separator"></span>
     <button
       type="button"
       data-show-mute
@@ -515,7 +506,8 @@
       title={t('Mute sounds')}
       aria-pressed={muted}
       onclick={toggleMute}
-      class="{ROUND_BTN} cursor-pointer {muted ? 'bg-on-scrim/25' : ''}"
+      class="round-btn show-mute"
+      class:pressed={muted}
     >
       <Icon icon={muted ? VolumeX : Volume2} size={16} />
     </button>
@@ -524,7 +516,7 @@
       aria-label={t('Exit presentation')}
       title={t('Exit presentation (Esc)')}
       onclick={exit}
-      class={ROUND_BTN}
+      class="round-btn"
     >
       <Icon icon={X} size={16} />
     </button>
@@ -535,7 +527,7 @@
       role="menu"
       tabindex="-1"
       data-show-menu
-      class="fixed z-10 min-w-52 rounded-xl bg-scrim/95 py-1 text-sm text-on-scrim shadow-2xl"
+      class="show-menu"
       {@attach menuAt({ x: menu.x, y: menu.y })}
       onclick={(e) => e.stopPropagation()}
       oncontextmenu={(e) => e.preventDefault()}
@@ -547,7 +539,7 @@
           role="menuitem"
           disabled={item.disabled}
           onclick={pick(item.run)}
-          class="block w-full px-4 py-1.5 text-left hover:bg-on-scrim/10">{item.label}</button
+          class="menu-item">{item.label}</button
         >
       {/each}
     </div>
@@ -560,7 +552,7 @@
       role="dialog"
       tabindex="-1"
       aria-label={t('See All Slides')}
-      class="artboard-scroll absolute inset-0 z-10 grid auto-rows-min grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-4 overflow-y-auto bg-scrim/95 p-8"
+      class="artboard-scroll overview"
       onclick={(e) => e.stopPropagation()}
       onkeydown={(e) => e.stopPropagation()}
     >
@@ -573,9 +565,9 @@
             grid = false
             go(i)
           }}
-          class="rounded {i === index ? 'outline outline-2 outline-brand-400' : ''} {p.hidden
-            ? 'opacity-50'
-            : ''}"
+          class="thumb"
+          class:current={i === index}
+          class:hidden-slide={p.hidden}
         >
           <PageThumbnail
             page={p}
@@ -584,9 +576,197 @@
             targetWidth={200}
             number={i + 1}
           />
-          <span class="mt-1 block text-xs text-on-scrim/70">{i + 1}</span>
+          <span class="thumb-number">{i + 1}</span>
         </button>
       {/each}
     </div>
   {/if}
 </div>
+
+<style>
+  .present-mode {
+    position: fixed;
+    inset: 0;
+    z-index: 120;
+    display: flex;
+    justify-content: center;
+    background-color: var(--color-show);
+    -webkit-user-select: none;
+    user-select: none;
+    align-items: center;
+    overflow: hidden;
+  }
+
+  .long {
+    align-items: flex-start;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  .rehearse-timer {
+    position: absolute;
+    top: 1rem;
+    left: 1rem;
+    border-radius: 0.5rem;
+    background-color: color-mix(in oklab, var(--color-scrim) 90%, transparent);
+    padding-inline: 0.75rem;
+    padding-block: 0.375rem;
+    font-size: 0.875rem;
+    line-height: calc(1.25 / 0.875);
+    color: var(--color-on-scrim);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .show-ended {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    background-color: var(--color-show);
+    padding-top: 2rem;
+    font-size: 0.875rem;
+    line-height: calc(1.25 / 0.875);
+    color: color-mix(in oklab, var(--color-on-scrim) 70%, transparent);
+  }
+
+  .screen {
+    position: absolute;
+    inset: 0;
+    background-color: var(--color-show-white);
+  }
+
+  .black {
+    background-color: var(--color-show);
+  }
+
+  .toolbar {
+    position: absolute;
+    bottom: 1.25rem;
+    left: 50%;
+    display: flex;
+    translate: -50% 0;
+    align-items: center;
+    gap: 0.25rem;
+    border-radius: calc(infinity * 1px);
+    background-color: color-mix(in oklab, var(--color-scrim) 75%, transparent);
+    padding-inline: 0.5rem;
+    padding-block: 0.25rem;
+    color: var(--color-on-scrim);
+    box-shadow:
+      0 10px 15px -3px var(--ab-black-10),
+      0 4px 6px -4px var(--ab-black-10);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    opacity: 0%;
+    transition-property: opacity;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+
+  .chrome {
+    opacity: 100%;
+  }
+
+  /* the toolbar's round buttons; ShowToolButtons gets the same classes */
+  .toolbar :global(.round-btn) {
+    display: flex;
+    height: 2rem;
+    width: 2rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: calc(infinity * 1px);
+  }
+
+  .toolbar :global(.round-btn.pressed) {
+    background-color: color-mix(in oklab, var(--color-on-scrim) 25%, transparent);
+  }
+
+  @media (hover: hover) {
+    .toolbar :global(.round-btn:hover) {
+      background-color: color-mix(in oklab, var(--color-on-scrim) 15%, transparent);
+    }
+  }
+
+  .page-count {
+    min-width: 3.5rem;
+    text-align: center;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .separator {
+    margin-inline: 0.25rem;
+    height: 1rem;
+    width: 1px;
+    background-color: color-mix(in oklab, var(--color-on-scrim) 25%, transparent);
+  }
+
+  .show-mute {
+    cursor: pointer;
+  }
+
+  .show-menu {
+    position: fixed;
+    z-index: 10;
+    min-width: 13rem;
+    border-radius: 0.75rem;
+    background-color: color-mix(in oklab, var(--color-scrim) 95%, transparent);
+    padding-block: 0.25rem;
+    font-size: 0.875rem;
+    line-height: calc(1.25 / 0.875);
+    color: var(--color-on-scrim);
+    box-shadow: 0 25px 50px -12px var(--ab-black-25);
+  }
+
+  .menu-item {
+    display: block;
+    width: 100%;
+    padding-inline: 1rem;
+    padding-block: 0.375rem;
+    text-align: left;
+  }
+
+  @media (hover: hover) {
+    .menu-item:hover {
+      background-color: color-mix(in oklab, var(--color-on-scrim) 10%, transparent);
+    }
+  }
+
+  .overview {
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+    display: grid;
+    grid-auto-rows: min-content;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 1rem;
+    overflow-y: auto;
+    background-color: color-mix(in oklab, var(--color-scrim) 95%, transparent);
+    padding: 2rem;
+  }
+
+  .thumb {
+    border-radius: 0.25rem;
+  }
+
+  .current {
+    outline-style: solid;
+    outline-width: 2px;
+    outline-color: var(--color-brand-400);
+  }
+
+  .hidden-slide {
+    opacity: 50%;
+  }
+
+  .thumb-number {
+    margin-top: 0.25rem;
+    display: block;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    color: color-mix(in oklab, var(--color-on-scrim) 70%, transparent);
+  }
+</style>

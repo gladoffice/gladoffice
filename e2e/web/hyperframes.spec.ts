@@ -167,7 +167,7 @@ test('a composition imports as a new scene without running its script', async ({
   await expect(frame.getByText('Morning at the harbour').first()).toBeVisible()
   await expect(frame.getByText('Boats leave at seven').first()).toBeVisible()
   // the timeline names the rows by their text (or the composition's own ids), not by tag
-  const names = frame.locator('[data-element-row] button')
+  const names = frame.locator('[data-element-row] [data-row-name]')
   await expect(names).toHaveText(['Boats leave at seven', 'Morning at the harbour', 'band'])
   const ran = await page.evaluate(() =>
     [window, ...Array.from(document.querySelectorAll('iframe')).map((f) => f.contentWindow)].some(

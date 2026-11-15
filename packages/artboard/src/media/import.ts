@@ -1,16 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // A video or audio file as a media element (docs/spec/editors.md, Video and audio), with its
 // length (docs/spec/video.md, 11).
+import { blobToDataUrl } from '@gladoffice/platform/base64'
 import type { MediaElement } from '../types'
 import { createMedia, MEDIA_TYPES } from './media'
-
-const dataUrl = (file: Blob) =>
-  new Promise<string>((resolve, reject) => {
-    const reader = new FileReader()
-    reader.onload = () => resolve(reader.result as string)
-    reader.onerror = () => reject(reader.error)
-    reader.readAsDataURL(file)
-  })
 
 /** a media file's length, ms, from its metadata (undefined when it says none) */
 const lengthOf = (media: HTMLMediaElement) =>
@@ -94,7 +87,7 @@ export function mediaTypeOf(file: Pick<File, 'name' | 'type'>) {
 export async function mediaFromFile(file: File, pageWidth: number): Promise<MediaElement | null> {
   const type = mediaTypeOf(file)
   if (!type) return null
-  const src = await dataUrl(file)
+  const src = await blobToDataUrl(file)
   const name = file.name.replace(/\.[^.]+$/, '')
   if (type.kind === 'audio') {
     const audio = createMedia({

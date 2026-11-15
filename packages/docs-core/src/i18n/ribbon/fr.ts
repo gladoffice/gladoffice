@@ -33,8 +33,6 @@ export const fr = {
   ribbonNoOutline: 'Sans contour',
   ribbonRemoveBg: "Supprimer l'arrière-plan",
   ribbonEditPicture: "Modifier l'image",
-  ribbonRemoveBgTip:
-    "Supprimer l'arrière-plan : détourage par tolérance de couleur (remplacé par un PNG transparent)",
   ribbonCrop: 'Rogner',
   ribbonRotateRight: 'Rotation 90° à droite',
   ribbonRotateLeft: 'Rotation 90° à gauche',
@@ -53,13 +51,9 @@ export const fr = {
   ribbonGroupAdjust: 'Ajuster',
   ribbonGroupSize: 'Taille',
   ribbonApply: 'Appliquer',
-  ribbonProcessing: 'Traitement…',
   ribbonLoading: 'Chargement…',
   ribbonImageLoadFail: "Échec du chargement de l'image",
   ribbonImageProcessFail: "Échec du traitement de l'image",
-  ribbonCutoutTolerance: 'Tolérance',
-  ribbonCutoutHint:
-    "La couleur d'arrière-plan est échantillonnée automatiquement sur les bords de l'image ; plus la tolérance est élevée, plus les couleurs proches sont supprimées. Environ {pct} % des pixels ont été supprimés dans cet aperçu.",
   ribbonOk: 'OK',
   ribbonCancel: 'Annuler',
   ribbonClose: 'Fermer',
@@ -939,7 +933,6 @@ export const fr = {
   ribbonAltTitle: 'Titre',
   ribbonAltDescription: 'Description',
   ribbonAltTextHint: 'Décrivez le tableau pour les lecteurs qui ne peuvent pas le voir',
-  ribbonNotInTable: 'Placez d’abord le curseur dans un tableau',
   ribbonSelectCell: 'Sélectionner la cellule',
   ribbonRowHeightIs: 'La hauteur est',
   ribbonReadOnlyEdit:
@@ -957,7 +950,6 @@ export const fr = {
   ribbon3dModelTip: 'Insérer un modèle 3D à partir d’un fichier (GLB, glTF, OBJ ou STL)',
   ribbonGroup3dModel: 'Modèle 3D',
   ribbon3dTurn: 'Tourner',
-  ribbon3dView: 'Affichage',
   ribbon3dResetView: 'Réinitialiser la vue',
   ribbon3dFront: 'Face',
   ribbon3dLeft: 'Gauche',

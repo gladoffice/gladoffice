@@ -46,9 +46,9 @@
 
 <!-- Esc from the controls inside puts the pen down -->
 <!-- svelte-ignore a11y_no_static_element_interactions -->
-<div class="flex flex-col gap-3 px-3 pb-4" data-draw-panel onkeydown={onKeyDown}>
-  <div class="text-[11px] font-semibold uppercase tracking-wide text-ink-400">{t('Pens')}</div>
-  <div class="flex flex-wrap gap-2">
+<div class="draw-panel" data-draw-panel onkeydown={onKeyDown}>
+  <div class="section">{t('Pens')}</div>
+  <div class="pens">
     {#each pens as pen, i (i)}
       <button
         type="button"
@@ -57,12 +57,10 @@
         title={t(pen.kind === 'pen' ? 'Pen' : 'Highlighter')}
         aria-label={t(pen.kind === 'pen' ? 'Pen' : 'Highlighter')}
         onclick={() => pick(i)}
-        class="flex h-10 w-10 items-center justify-center rounded-lg border transition-colors {active ===
-        i
-          ? 'border-brand-500 bg-brand-50'
-          : 'border-ink-200 hover:border-brand-300'}"
+        class="pen"
+        class:on={active === i}
       >
-        <span style:color={pen.color} class="drop-shadow-sm">
+        <span style:color={pen.color} class="pen-icon">
           <Icon icon={pen.kind === 'pen' ? PenLine : Highlighter} size={20} />
         </span>
       </button>
@@ -77,18 +75,16 @@
         ui.pen = ui.pen === 'eraser' ? null : 'eraser'
         ui.drawShape = null
       }}
-      class="flex h-10 w-10 items-center justify-center rounded-lg border text-ink-600 transition-colors {ui.pen ===
-      'eraser'
-        ? 'border-brand-500 bg-brand-50'
-        : 'border-ink-200 hover:border-brand-300'}"
+      class="pen eraser"
+      class:on={ui.pen === 'eraser'}
     >
       <Icon icon={Eraser} size={20} />
     </button>
   </div>
 
   {#if current}
-    <div class="text-[11px] font-semibold uppercase tracking-wide text-ink-400">{t('Color')}</div>
-    <div class="grid grid-cols-5 gap-1.5">
+    <div class="section">{t('Color')}</div>
+    <div class="swatches">
       {#each PEN_COLORS as { color, name } (color)}
         <button
           type="button"
@@ -96,17 +92,16 @@
           aria-label={t(name)}
           aria-pressed={current.color === color}
           onclick={() => change({ color })}
-          class="h-7 rounded-md border {current.color === color
-            ? 'border-brand-500 ring-2 ring-brand-200'
-            : 'border-ink-200'}"
+          class="swatch"
+          class:on={current.color === color}
           style:background={color}
         ></button>
       {/each}
     </div>
-    <div class="text-[11px] font-semibold uppercase tracking-wide text-ink-400">
+    <div class="section">
       {t('Thickness')}
     </div>
-    <div class="flex gap-1.5">
+    <div class="widths">
       {#each current.kind === 'pen' ? PEN_WIDTHS : HIGHLIGHTER_WIDTHS as width (width)}
         <button
           type="button"
@@ -114,13 +109,11 @@
           aria-label={`${width}`}
           aria-pressed={current.width === width}
           onclick={() => change({ width })}
-          class="flex h-8 flex-1 items-center justify-center rounded-md border {current.width ===
-          width
-            ? 'border-brand-500 bg-brand-50'
-            : 'border-ink-200 hover:border-brand-300'}"
+          class="width"
+          class:on={current.width === width}
         >
           <span
-            class="block w-6 rounded-full bg-ink-700"
+            class="stroke"
             style:height="{Math.max(1, Math.min(10, width / (current.kind === 'pen' ? 1 : 3)))}px"
           ></span>
         </button>
@@ -128,15 +121,153 @@
     </div>
   {/if}
 
-  <p class="text-xs text-ink-500">{t('Draw on the slide. Esc puts the pen down.')}</p>
+  <p class="hint">{t('Draw on the slide. Esc puts the pen down.')}</p>
   <button
     type="button"
     data-erase-all
     disabled={!inkOnSlide.length}
     onclick={() => editor.deleteElements(inkOnSlide)}
-    class="flex items-center justify-center gap-2 rounded-lg border border-ink-200 py-2 text-xs font-semibold text-ink-600 transition-colors hover:border-brand-300 hover:bg-brand-50 hover:text-brand-600"
+    class="erase-all"
   >
     <Icon icon={Trash2} size={14} />
     {t('Erase all ink on the slide')}
   </button>
 </div>
+
+<style>
+  .draw-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding-inline: 0.75rem;
+    padding-bottom: 1rem;
+  }
+
+  .section {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.025em;
+    color: var(--color-ink-400);
+    text-transform: uppercase;
+  }
+
+  .pens {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .pen {
+    display: flex;
+    height: 2.5rem;
+    width: 2.5rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.5rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    transition-property:
+      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+
+  .eraser {
+    color: var(--color-ink-600);
+  }
+
+  .pen-icon {
+    filter: drop-shadow(0 1px 2px var(--ab-black-15));
+  }
+
+  .swatches {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.375rem;
+  }
+
+  .swatch {
+    height: 1.75rem;
+    border-radius: 0.375rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+  }
+
+  .swatch.on {
+    border-color: var(--color-brand-500);
+    box-shadow: 0 0 0 2px var(--color-brand-200);
+  }
+
+  .widths {
+    display: flex;
+    gap: 0.375rem;
+  }
+
+  .width {
+    display: flex;
+    height: 2rem;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.375rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+  }
+
+  .pen.on,
+  .width.on {
+    border-color: var(--color-brand-500);
+    background-color: var(--color-brand-50);
+  }
+
+  @media (hover: hover) {
+    .pen:not(.on):hover,
+    .width:not(.on):hover {
+      border-color: var(--color-brand-300);
+    }
+  }
+
+  .stroke {
+    display: block;
+    width: 1.5rem;
+    border-radius: calc(infinity * 1px);
+    background-color: var(--color-ink-700);
+  }
+
+  .hint {
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    color: var(--color-ink-500);
+  }
+
+  .erase-all {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 0.5rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    padding-block: 0.5rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    font-weight: 600;
+    color: var(--color-ink-600);
+    transition-property:
+      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+
+  @media (hover: hover) {
+    .erase-all:hover {
+      border-color: var(--color-brand-300);
+      color: var(--color-brand-600);
+      background-color: var(--color-brand-50);
+    }
+  }
+</style>

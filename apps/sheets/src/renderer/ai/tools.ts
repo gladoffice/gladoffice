@@ -1,32 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { z } from 'zod'
-import type { AgentToolCall, AgentToolDef } from '@gladoffice/agent-core'
-import {
-  copyTargetBounds,
-  describeOperationErrors,
-  workbookOperationSchema,
-  type WorkbookOperation,
-} from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
-import {
-  columnLabel,
-  parseAddress,
-  parseRange,
-  rangeCellCount,
-  formatAddress,
-  type RangeBounds,
-} from '@gladoffice/xlsx-gateway/domain/cell-address'
-import type {
-  ApplyOutcome,
-  CellFormatState,
-  CellScalar,
-  ChangePlan,
-} from '@gladoffice/xlsx-gateway/domain/workbook.types'
-import { t } from '../i18n/locale'
-import { formatRangeAggregate, type RangeAggregate } from './aggregate'
-import { guideTool, readGuide } from '@gladoffice/platform/op-catalog'
-import { GUIDE_TOPICS } from './guides'
-
 /**
  * The workbook DSL as an AgentSkill tool set: read-only context/reader tools
  * and one propose tool. Mirrors the docx skill's read-before-write discipline
@@ -35,708 +8,62 @@ import { GUIDE_TOPICS } from './guides'
  * and hands it to the SAME plan/apply path the manual flow uses, which now
  * auto-applies immediately (undo via ⌘Z / inline button covers everything;
  * the preview card only remains as a manual fallback when apply fails).
+ * The tool definitions, context types and formatters live in ai/tools/.
  */
-
-export interface SheetRef {
-  readonly id: string
-  readonly name: string
-  /** Data extent (from the xlsx dimension or known cells); may drift slightly
-   * after structural changes within the session */
-  readonly rows?: number
-  readonly columns?: number
-  /** Worksheet XML above the gateway save-patch cap: readable, never editable. */
-  readonly readOnlyOversized?: boolean
-}
-
-export interface ChartRef {
-  readonly path: string
-  readonly title: string
-  readonly types: string
-  readonly sheetId: string
-}
-
-/**
- * The user's selection captured when they sent the message. The grid selection
- * is live: users keep clicking around while the AI works, so reading it at
- * tool-call time would silently retarget "this column" mid-run.
- */
-export interface FrozenSelection {
-  /** A1 notation on the sheet it was taken from, clamped to the data extent so
-   *  a whole-column click is not reported as a million rows */
-  readonly a1: string
-  readonly sheetId: string
-  /** header names when the selection covers whole columns */
-  readonly columns?: readonly string[]
-}
-
-export interface ActiveSheetInfo {
-  readonly mode: 'demo' | 'lazy' | 'none'
-  /** lazy mode only: the file is too large for a full load — cached values
-   * stream in per viewport, and the live formula engine never sees the whole
-   * data (formula writes over the file's sheets are gated) */
-  readonly streaming?: boolean | undefined
-  readonly sheetId: string
-  readonly sheetName: string
-  /** demo mode only: current revision, needed for the CAS-checked plan() call */
-  readonly revision?: number
-  /** non-empty cell addresses known to the caller without an extra read */
-  readonly knownAddresses: readonly string[]
-  /** lazy mode only: the viewport-backed range currently present in Univer */
-  readonly loadedRange?: string | undefined
-  /** every sheet in the workbook, active one included */
-  readonly sheets: readonly SheetRef[]
-  /** the selection to interpret "this column / these rows" against, in A1
-   * notation (sheet-qualified when it is not the active sheet) */
-  readonly selection?: string | undefined
-  /** the selection above is the send-time snapshot rather than a live read */
-  readonly selectionFrozen?: boolean | undefined
-  /** header names of the columns the selection covers, when it covers whole
-   * ones — what the user means by "this column" */
-  readonly selectionColumns?: readonly string[] | undefined
-  /** merged ranges on the active sheet (A1 notation) */
-  readonly merges?: readonly string[] | undefined
-  /** charts in the workbook (imported files only) */
-  readonly charts?: readonly ChartRef[] | undefined
-}
-
-export interface FindCellsOptions {
-  /** empty only when errorsOnly is set */
-  readonly query: string
-  readonly regex: boolean
-  readonly lookIn: 'values' | 'formulas' | 'both'
-  readonly errorsOnly: boolean
-  readonly sheetId?: string | undefined
-  readonly maxResults: number
-}
-
-export interface FindCellsMatch {
-  readonly sheetName: string
-  readonly address: string
-  readonly value: CellScalar
-  readonly formula?: string | undefined
-}
-
-export interface FindCellsOutcome {
-  readonly matches: readonly FindCellsMatch[]
-  /** the scan stopped at maxResults or the scan budget; more matches may exist */
-  readonly truncated: boolean
-  /** sheets whose background indexing hasn't finished — results there may be partial */
-  readonly incompleteSheets: readonly string[]
-  readonly error?: string
-}
-
-export interface SelectRangeOutcome {
-  readonly ok: boolean
-  readonly sheetName?: string
-  readonly error?: string
-}
-
-export interface TraceCellSample {
-  readonly address: string
-  readonly value: CellScalar
-  readonly formula?: string | undefined
-}
-
-export interface TraceRefInfo {
-  /** display label like "B2:B9" or "Data!A1" */
-  readonly label: string
-  readonly cellCount: number
-  readonly samples: readonly TraceCellSample[]
-  /** some sampled value is a formula error (#REF!, #DIV/0!, …) */
-  readonly hasError: boolean
-  /** qualifier didn't match any sheet — external workbook or unresolvable */
-  readonly external?: boolean
-}
-
-export interface TracePrecedentsOutcome {
-  readonly formula?: string | undefined
-  readonly value?: CellScalar
-  readonly refs: readonly TraceRefInfo[]
-  /** the formula had more references than the tracer reports */
-  readonly truncatedRefs?: boolean
-  /** formula also uses defined names / identifiers the tracer cannot resolve */
-  readonly usesNames?: boolean
-  readonly error?: string
-}
-
-export interface TraceDependentInfo {
-  readonly sheetName: string
-  readonly address: string
-  readonly formula: string
-  readonly value: CellScalar
-}
-
-export interface TraceDependentsOutcome {
-  readonly dependents: readonly TraceDependentInfo[]
-  readonly truncated: boolean
-  readonly incompleteSheets: readonly string[]
-  readonly error?: string
-}
-
-export interface SheetsSkillDeps {
-  getActiveSheetInfo(): ActiveSheetInfo
-  /** Ensure a lazy workbook range is present in Univer before reading it. */
-  ensureRangeLoaded?(range: RangeBounds, sheetId?: string): boolean | Promise<boolean>
-  /** cell values/formulas; reads the active sheet unless sheetId targets another */
-  readCells(
-    addresses: readonly string[],
-    sheetId?: string,
-  ): Record<string, { value: CellScalar; formula?: string }>
-  /** per-cell explicit formatting; cells with no explicit format are omitted */
-  readFormats(addresses: readonly string[], sheetId?: string): Record<string, CellFormatState>
-  /** formatted report of a sheet's feature state (filters, CF, DV, names, visuals, …) */
-  readSheetFeatures(sheetId?: string): string
-  /** workbook-wide value/formula search (ai/workbook-search.ts) */
-  findCells(options: FindCellsOptions): FindCellsOutcome | Promise<FindCellsOutcome>
-  /** activate a sheet, select a range, and scroll it into view */
-  selectRange(
-    sheetId: string | undefined,
-    bounds: RangeBounds,
-  ): SelectRangeOutcome | Promise<SelectRangeOutcome>
-  /** formula audit: what a formula reads (ai/formula-audit.ts) */
-  tracePrecedents(
-    sheetId: string | undefined,
-    address: string,
-  ): TracePrecedentsOutcome | Promise<TracePrecedentsOutcome>
-  /** formula audit: which formulas read a cell (ai/formula-audit.ts) */
-  traceDependents(
-    sheetId: string | undefined,
-    address: string,
-  ): TraceDependentsOutcome | Promise<TraceDependentsOutcome>
-  /** Batched statistics over a large range (lazy mode streams it through the
-   * sidecar without loading the grid) — the supported path for distinct
-   * counts / frequency questions that must never become COUNTIF formulas. */
-  aggregateRange?(
-    sheetId: string | undefined,
-    range: RangeBounds,
-    /** Only rows whose cell in this zero-based column equals `equals`. */
-    where?: { column: number; equals: CellScalar },
-  ): Promise<{ ok: true; aggregate: RangeAggregate } | { ok: false; error: string }>
-  /** `applied` resolves with the real apply result (the lazy path applies async);
-   * the tool awaits it so the model never hears "applied" for a batch that failed */
-  proposeOperations(
-    operations: readonly WorkbookOperation[],
-    summary: string,
-  ): { ok: true; plan: ChangePlan; applied?: Promise<ApplyOutcome> } | { ok: false; error: string }
-}
-
-const MAX_READ_ADDRESSES = 100
-/** Max cells per streamed block; the App's ensureRangeLoaded enforces it too. */
-export const MAX_READ_RANGE_CELLS = 2000
-const MAX_AGGREGATE_CELLS = 1_000_000
-const MAX_AGGREGATE_TOP_VALUES = 50
-const DEFAULT_AGGREGATE_TOP_VALUES = 10
-/** Read-back after write: max number of formula cells whose results are read back */
-const MAX_READBACK_FORMULAS = 10
-/** Read-back after write: wait time (ms) for Univer's async formula recalc */
-const FORMULA_RECALC_DELAY_MS = 300
-const MAX_READ_FORMAT_CELLS = 200
-const MAX_FIND_RESULTS = 200
-const DEFAULT_FIND_RESULTS = 50
-
-export const WORKBOOK_TOOLS: AgentToolDef[] = [
-  {
-    name: 'get_workbook_context',
-    description:
-      'Get a workbook overview: all sheets (id/name/data-extent rows-columns), active sheet, current selection, known non-empty cell addresses. ' +
-      'For data-size questions (how many rows / how much data), answer from the data extent here instead of reading block by block; use read_range or read_cells when concrete values are needed.',
-    inputSchema: { type: 'object', properties: {}, required: [] },
-  },
-  {
-    name: 'read_range',
-    description:
-      'Read current values/formulas by rectangular range, returning a grid with row numbers and column letters. ' +
-      'The requested range is not the worksheet data extent: never infer total row or record count from its ending row; use get_workbook_context. ' +
-      'This is the preferred way to read data; max 2000 cells — read larger regions in multiple calls. ' +
-      "A leading ' marks a number stored as text ('210): SUM and SUMIF skip it; the ' is not part of the text.",
-    inputSchema: {
-      type: 'object',
-      properties: {
-        range: {
-          type: 'string',
-          description: 'Range like "A1:D20"; a single cell like "B2" is also accepted',
-        },
-        sheetId: {
-          type: 'string',
-          description:
-            'Sheet to read from (id from get_workbook_context); reads the active sheet when omitted',
-        },
-      },
-      required: ['range'],
-    },
-  },
-  {
-    name: 'aggregate_range',
-    description:
-      'Compute statistics for a range without reading or modifying it cell by cell: non-empty count, distinct-value count, ' +
-      'numeric sum/average/min/max, and the most frequent values. Handles very large ranges (up to 1,000,000 cells) efficiently. ' +
-      'ALWAYS use this for questions like "how many distinct suppliers/customers", value distributions, or column totals on large sheets — ' +
-      'never loop read_range over big data and never write COUNTIF/SUMPRODUCT distinct-count formulas (they are rejected as too expensive). ' +
-      'Aggregate one column at a time for meaningful distinct counts. ' +
-      'For a conditional total (SUMIF/COUNTIF/AVERAGEIF) pass where: only rows whose cell in where.column equals where.equals count — never copy or extract rows to compute it.',
-    inputSchema: {
-      type: 'object',
-      properties: {
-        where: {
-          type: 'object',
-          description:
-            'Criteria: {column: "D", equals: "North"} (text compared case-insensitively); range must then be one column',
-          properties: {
-            column: { type: 'string' },
-            equals: { type: ['string', 'number', 'boolean'] },
-          },
-          required: ['column', 'equals'],
-        },
-        range: {
-          type: 'string',
-          description: 'Range like "D2:D88588" (typically one column, excluding the header)',
-        },
-        sheetId: {
-          type: 'string',
-          description: 'Target sheet id; the active sheet when omitted',
-        },
-        topValues: {
-          type: 'number',
-          description: 'How many most-frequent values to return (0-50, default 10)',
-        },
-      },
-      required: ['range'],
-    },
-  },
-  guideTool(GUIDE_TOPICS),
-  {
-    name: 'read_formats',
-    description:
-      'Read explicit cell formats in a range (bold/italic/underline/colors/number format/alignment/borders); only formatted cells are returned. ' +
-      'Use when you need to "reuse the format from somewhere" or inspect current formatting; max 200 cells.',
-    inputSchema: {
-      type: 'object',
-      properties: {
-        range: { type: 'string', description: 'Range like "A1:D20"' },
-        sheetId: {
-          type: 'string',
-          description:
-            'Sheet to read from (id from get_workbook_context); reads the active sheet when omitted',
-        },
-      },
-      required: ['range'],
-    },
-  },
-  {
-    name: 'read_sheet_features',
-    description:
-      "Read a worksheet's feature state: AutoFilter (range and column criteria), conditional formatting rules, data validation rules, defined names, " +
-      'freeze panes, hidden/protected status, shapes and images, and page setup pending save this session. ' +
-      'Read the current state before modifying or clearing any of these existing settings — never change them blindly.',
-    inputSchema: {
-      type: 'object',
-      properties: {
-        sheetId: {
-          type: 'string',
-          description: 'Target sheet id; reads the active sheet when omitted',
-        },
-      },
-      required: [],
-    },
-  },
-  {
-    name: 'read_cells',
-    description:
-      'Read current values/formulas of specific scattered cells (use read_range for contiguous regions). Always read the affected cells before writing — never assume their contents. ' +
-      "A leading ' marks a number stored as text, as in read_range.",
-    inputSchema: {
-      type: 'object',
-      properties: {
-        addresses: {
-          type: 'array',
-          items: { type: 'string' },
-          description: 'List of cell addresses, e.g. ["A1","B2"], max 100',
-        },
-        sheetId: {
-          type: 'string',
-          description:
-            'Sheet to read from (id from get_workbook_context); reads the active sheet when omitted',
-        },
-      },
-      required: ['addresses'],
-    },
-  },
-  {
-    name: 'find_cells',
-    description:
-      'Search the whole workbook (or one sheet) for cells whose value or formula matches a query; returns Sheet!Address with the cell content. ' +
-      'Plain text matches as a case-insensitive substring; regex=true treats the query as a case-insensitive JavaScript regex; ' +
-      'errors_only=true finds formula error cells (#REF!, #DIV/0!, #VALUE!, #NAME?, #N/A, #NUM!, #NULL!) and query may then be omitted. ' +
-      'For formula cells the matched value is the last calculated value. Prefer this over paging read_range when locating data or auditing errors.',
-    inputSchema: {
-      type: 'object',
-      properties: {
-        query: {
-          type: 'string',
-          description: 'Text or regex to find; may be omitted only when errors_only=true',
-        },
-        regex: {
-          type: 'boolean',
-          description: 'Treat query as a JavaScript regex (default false)',
-        },
-        look_in: {
-          type: 'string',
-          enum: ['values', 'formulas', 'both'],
-          description: 'What to match against (default both)',
-        },
-        sheetId: {
-          type: 'string',
-          description: 'Restrict the search to one sheet; searches every sheet when omitted',
-        },
-        errors_only: {
-          type: 'boolean',
-          description: 'Find cells whose calculated value is a formula error (default false)',
-        },
-        max_results: {
-          type: 'integer',
-          description: `Maximum matches returned, default ${DEFAULT_FIND_RESULTS}, max ${MAX_FIND_RESULTS}`,
-        },
-      },
-      required: [],
-    },
-  },
-  {
-    name: 'select_range',
-    description:
-      "Select a range in the grid and scroll the user's view to it, activating its sheet. " +
-      'Pure view navigation — changes no data, but it does replace whatever the user had selected. ' +
-      'Use it only when they asked to be moved ("take me there", "select those rows"); to merely point at a ' +
-      'location, cite it as [C42](sheetnav://C42) in your reply and let them click.',
-    inputSchema: {
-      type: 'object',
-      properties: {
-        range: {
-          type: 'string',
-          description: 'Range like "A1:D20"; a single cell is also accepted',
-        },
-        sheetId: { type: 'string', description: 'Target sheet id; defaults to the active sheet' },
-      },
-      required: ['range'],
-    },
-  },
-  {
-    name: 'trace_precedents',
-    description:
-      'List the cells/ranges a formula reads (its precedents) with their current values, flagging any precedent that itself holds an error value — ' +
-      'the first step when diagnosing a broken formula ("why is C10 #DIV/0!?"). Depth 1; call again on a suspect precedent to walk further up the chain. ' +
-      'Defined names are not expanded — resolve them via read_sheet_features and trace their ranges directly.',
-    inputSchema: {
-      type: 'object',
-      properties: {
-        address: { type: 'string', description: 'Formula cell to audit, e.g. "C10"' },
-        sheetId: {
-          type: 'string',
-          description: 'Sheet the cell lives on; defaults to the active sheet',
-        },
-      },
-      required: ['address'],
-    },
-  },
-  {
-    name: 'trace_dependents',
-    description:
-      'Find every formula in the workbook (all sheets) that reads a given cell — its dependents. ' +
-      'Use before changing or deleting a cell to see what would break, or to follow how an error value propagates downstream. ' +
-      'Dependents that reach the cell only through a defined name are not detected.',
-    inputSchema: {
-      type: 'object',
-      properties: {
-        address: { type: 'string', description: 'Target cell, e.g. "B2"' },
-        sheetId: {
-          type: 'string',
-          description: 'Sheet the cell lives on; defaults to the active sheet',
-        },
-      },
-      required: ['address'],
-    },
-  },
-  {
-    name: 'propose_operations',
-    description:
-      'Submit a batch of change operations, applied to the workbook immediately (the user can roll back with the [Undo] button or ⌘Z). Basic operations: ' +
-      '{op:"set_cell",sheetId,address,value} | {op:"set_formula",sheetId,address,formula(starts with =)} | ' +
-      '{op:"clear_cell",sheetId,address} | {op:"rename_sheet",sheetId,name}. ' +
-      'Field definitions for the remaining operations live in the guides — read guide <topic> before using them: ' +
-      'writing(set_range/fill_range/copy_range/convert_to_values/clear_range/find_replace) | formatting(format_range/apply_cell_style/set_theme) | ' +
-      'layout(sort_range/merge_cells/unmerge_cells/set_row_height/set_col_width/set_rows_hidden/set_cols_hidden/group_rows/group_cols/set_freeze/set_page_setup) | ' +
-      'structure(insert_rows/delete_rows/insert_cols/delete_cols/insert_cells/delete_cells/add_sheet/delete_sheet/' +
-      'duplicate_sheet/set_sheet_hidden/move_sheet/protect_sheet/protect_workbook/set_allow_edit_ranges/set_tab_color) | ' +
-      'charts(add_chart/edit_chart/delete_visual/add_sparkline/add_shape/edit_shape/add_image) | ' +
-      'pivot(add_pivot/edit_pivot/refresh_pivot) | ' +
-      'table(add_table/add_table_row/add_table_column/delete_table_row/delete_table_column/delete_table) | ' +
-      'data(set_hyperlink/set_filter/clear_filter/set_filter_criteria/add_conditional_format/' +
-      'clear_conditional_formats/set_data_validation/set_note/add_defined_name/delete_defined_name/remove_duplicates/text_to_columns/subtotal/goal_seek/set_calculation_mode/calculate). ' +
-      'Limits: structural operations (row/column/cell insert-delete, subtotal, sheet add/delete/duplicate/move/hide) cannot share a batch with other classes; at most 2000 expanded cell changes — ' +
-      'except the range-level bulk ops fill_range / copy_range / convert_to_values / clear_range / find_replace / sort_range / format_range, which handle up to 200,000 cells in one op ' +
-      '(use fill_range to fill a formula or pattern down a whole column instead of huge set_range batches, ' +
-      'copy_range to duplicate a large block once (its paste/transpose fields are Paste Special), convert_to_values to freeze formulas into their computed values); ' +
-      'sheetId must be an id returned by get_workbook_context.',
-    inputSchema: {
-      type: 'object',
-      properties: {
-        operations: {
-          type: 'array',
-          items: { type: 'object' },
-          description: 'Array of operations in the workbook DSL discriminated-union format',
-        },
-        summary: { type: 'string', description: 'One-sentence summary of this batch of changes' },
-      },
-      required: ['operations', 'summary'],
-    },
-  },
-]
-
-export interface ToolExecution {
-  output: string
-  isError?: boolean
-  /** true when propose_operations auto-applied a batch of changes */
-  mutated: boolean
-  summary: string
-}
-
-const fail = (summary: string, output: string): ToolExecution => ({
-  output,
-  isError: true,
-  mutated: false,
-  summary,
-})
-
-/** Optional sheetId input shared by the read tools: validated against the
- * workbook's sheet list so a bad id fails with a clear message instead of
- * silently reading empty cells. */
-function parseReadSheetId(
-  input: Record<string, unknown>,
-  info: ActiveSheetInfo,
-  summary: string,
-): { sheetId: string | undefined } | { fail: ToolExecution } {
-  const raw = input.sheetId
-  if (raw === undefined || raw === null) return { sheetId: undefined }
-  if (typeof raw !== 'string' || !raw.trim()) {
-    return { fail: fail(summary, 'sheetId must be a non-empty string when given') }
-  }
-  const sheetId = raw.trim()
-  if (!info.sheets.some((sheet) => sheet.id === sheetId)) {
-    return {
-      fail: fail(summary, `Unknown sheet: ${sheetId} (use an id from get_workbook_context)`),
-    }
-  }
-  return { sheetId }
-}
-
-/** Clamp a range to the sheet's data extent before a streaming ensure; null
- * when the range lies entirely outside it (nothing to stream — cells there
- * are empty by definition). Sheets without a known extent pass through. */
-function clampToExtent(bounds: RangeBounds, sheet: SheetRef | undefined): RangeBounds | null {
-  if (sheet?.rows === undefined || sheet.columns === undefined) return bounds
-  const endRow = Math.min(bounds.endRow, sheet.rows - 1)
-  const endColumn = Math.min(bounds.endColumn, sheet.columns - 1)
-  if (endRow < bounds.startRow || endColumn < bounds.startColumn) return null
-  return { startRow: bounds.startRow, startColumn: bounds.startColumn, endRow, endColumn }
-}
-
-const RANGE_NOT_LOADED =
-  'The requested cells could not be fully loaded; retry after workbook indexing completes.'
-
-/** Shared input validation for the two formula-audit tools. */
-function parseAuditAddress(
-  input: Record<string, unknown>,
-  summary: string,
-): { address: string; sheetId: string | undefined } | { fail: ToolExecution } {
-  const raw = input.address
-  if (typeof raw !== 'string' || !raw.trim()) {
-    return { fail: fail(summary, 'address must be a non-empty string') }
-  }
-  const address = raw.trim().toUpperCase().replace(/\$/g, '')
-  if (!/^[A-Z]{1,3}[1-9][0-9]{0,6}$/.test(address)) {
-    return {
-      fail: fail(summary, `Cannot parse cell address: ${raw} (expected a single cell like "C10")`),
-    }
-  }
-  const sheetIdRaw = input.sheetId
-  return {
-    address,
-    sheetId: typeof sheetIdRaw === 'string' && sheetIdRaw.trim() ? sheetIdRaw.trim() : undefined,
-  }
-}
-
-export function buildWorkbookContext(deps: SheetsSkillDeps): string {
-  const info = deps.getActiveSheetInfo()
-  if (info.mode === 'none') return 'No workbook is currently open.'
-  const dims = (sheet: SheetRef): string => {
-    if (sheet.rows === undefined || sheet.columns === undefined) return ''
-    if (sheet.rows === 0 || sheet.columns === 0) return ', no data (empty sheet)'
-    return `, data extent about ${sheet.rows} rows × ${sheet.columns} columns`
-  }
-  const active = info.sheets.find((sheet) => sheet.id === info.sheetId)
-  const lines = [
-    `Active sheet: ${info.sheetName} (id=${info.sheetId}${active ? dims(active) : ''})`,
-    info.mode === 'demo'
-      ? `Mode: demo workbook, current revision=${info.revision}`
-      : info.streaming
-        ? 'Mode: imported file in LARGE-FILE STREAMING MODE — the file is too big for a full load, so the grid ' +
-          'materializes the viewed region on demand. Consequences: (1) formulas you write stay live — their ' +
-          'referenced file cells are loaded into the engine automatically — but only within a session budget of ' +
-          '~50,000 referenced cells; batches beyond it are rejected: compute with aggregate_range and write static ' +
-          'values instead; (2) to extract/split rows, use copy_range with filterColumn/filterValues (copies matching ' +
-          'rows as static values, reading the real file data) into a sheet created with add_sheet rows/columns sized ' +
-          'to the expected data (aggregate_range gives per-value counts) — never FILTER-formula spills; ' +
-          '(3) add_pivot, refresh_pivot, duplicate_sheet, and filter edits are unavailable on the ' +
-          "file's sheets; sort_range works, but ranges of 2000 cells or fewer must be read_range'd (loaded) first. " +
-          'Sheets added this session are fully live and exempt from all of this.'
-        : 'Mode: imported real xlsx file (some regions may still be streaming in)',
-  ]
-  if (active?.rows && active.columns) {
-    lines.push(
-      `Active sheet data area: A1:${columnLabel(active.columns - 1)}${active.rows}` +
-        ' (answer data-size questions directly from this — do not tally block by block with read_range)',
-    )
-  }
-  if (info.sheets.length > 1) {
-    lines.push(
-      `All sheets: ${info.sheets.map((sheet) => `${sheet.name} (id=${sheet.id}${dims(sheet)})`).join(', ')}`,
-    )
-  }
-  const oversized = info.sheets.filter((sheet) => sheet.readOnlyOversized)
-  if (oversized.length > 0) {
-    lines.push(
-      `READ-ONLY sheets: ${oversized.map((sheet) => sheet.name).join(', ')} — the worksheet XML is above ` +
-        'the save-patch limit, so edits there can never be saved and every mutating op on them is rejected. ' +
-        'Read them freely (read_range/aggregate_range/copy_range source) and write results to other sheets.',
-    )
-  }
-  if (info.selection) {
-    const named = info.selectionColumns ?? []
-    // The range alone leaves the model to re-derive which column the user meant
-    // from the header row; name it here so "this column" resolves by meaning.
-    const columns = named.length
-      ? ` (the whole ${named.map((name) => `"${name}"`).join(', ')} column${named.length > 1 ? 's' : ''})`
-      : ''
-    lines.push(
-      info.selectionFrozen
-        ? `User selection: ${info.selection}${columns} — captured when the user sent this message, so it is ` +
-            'what "this column / these rows / the selected part" refers to. It stays fixed for the ' +
-            'whole run even if the user clicks elsewhere while you work.'
-        : `Current selection: ${info.selection}${columns}`,
-    )
-  }
-  if (info.loadedRange) {
-    lines.push(`Currently loaded viewport: ${info.loadedRange} (not the worksheet data extent)`)
-  }
-  if (info.merges && info.merges.length > 0) {
-    lines.push(`Merged ranges on the active sheet: ${info.merges.slice(0, 50).join(', ')}`)
-  }
-  if (info.charts && info.charts.length > 0) {
-    lines.push(
-      'Charts in the workbook (use the path below with edit_chart to edit an existing chart; use add_chart to create one):',
-    )
-    for (const chart of info.charts) {
-      lines.push(
-        `- ${chart.path} | title: ${chart.title || '(none)'} | type: ${chart.types} | sheetId: ${chart.sheetId}`,
-      )
-    }
-  }
-  if (info.knownAddresses.length > 0) {
-    lines.push(
-      `Known non-empty cells (may be incomplete): ${info.knownAddresses.slice(0, 200).join(', ')}`,
-    )
-  } else {
-    lines.push(
-      'No known non-empty cell information yet; read on demand with read_range/read_cells.',
-    )
-  }
-  return lines.join('\n')
-}
-
-function describeFormatState(format: CellFormatState): string {
-  const parts: string[] = []
-  if (format.bold) parts.push('bold')
-  if (format.italic) parts.push('italic')
-  if (format.underline) parts.push('underline')
-  if (format.strikethrough) parts.push('strikethrough')
-  if (format.fontFamily) parts.push(`font ${format.fontFamily}`)
-  if (format.fontSize) parts.push(`size ${format.fontSize}`)
-  if (format.fontColor) parts.push(`font color ${format.fontColor}`)
-  if (format.fillColor) parts.push(`fill ${format.fillColor}`)
-  if (format.numberFormat) parts.push(`number format ${format.numberFormat}`)
-  if (format.horizontalAlign) parts.push(`align ${format.horizontalAlign}`)
-  if (format.verticalAlign) parts.push(`valign ${format.verticalAlign}`)
-  if (format.wrapText) parts.push('wrap')
-  if (format.border) {
-    parts.push(
-      `border ${format.border.type}${format.border.color ? ` ${format.border.color}` : ''}`,
-    )
-  }
-  return parts.join(', ') || '(none)'
-}
-
-// Cell text is emitted into tab/newline-delimited tool output (read_range grid,
-// read_cells lists, plan summaries), where raw control characters would tear the
-// line/column structure apart and scramble the model's view of the grid. Escape
-// them — and backslash itself, so the encoding stays unambiguous. Univer streams
-// in-cell paragraph breaks as \r (the file model uses \n; see edit-journal's
-// dataStream conversion), so CR/CRLF are normalized to \n first: the model sees
-// a single line-break representation, and echoing the same `\n` escape inside
-// JSON string values of write operations round-trips into real line breaks.
-function escapeCellText(text: string): string {
-  return text
-    .replace(/\\/g, '\\\\')
-    .replace(/\t/g, '\\t')
-    .replace(/\r\n?/g, '\n')
-    .replace(/\n/g, '\\n')
-}
-
-// Text that parses as a number: SUM/SUMIF skip it, so the model must tell it from a
-// real number (docs/spec/sheets-agent.md: a number stored as text reads `'210`).
-const NUMBER_TEXT = /^\s*[-+]?(?:\d{1,3}(?:,\d{3})+|\d+)?(?:\.\d+)?(?:[eE][-+]?\d+)?%?\s*$/
-const isNumberText = (value: CellScalar | undefined): boolean =>
-  typeof value === 'string' && /\d/.test(value) && NUMBER_TEXT.test(value)
-
-function formatCellScalar(cell: {
-  value: CellScalar
-  formula?: string | undefined
-  rawValue?: CellScalar | undefined
-}): string {
-  // Formula cells prefer the value (the AI reasons from computed values, with
-  // the formula as provenance); when the value isn't computed yet, give only the
-  // formula
-  if (cell.formula) {
-    return cell.value === null || cell.value === undefined
-      ? escapeCellText(cell.formula)
-      : `${escapeCellText(String(cell.value))} (${escapeCellText(cell.formula)})`
-  }
-  if (cell.value === null) return '(empty)'
-  const text = escapeCellText(String(cell.value))
-  // Streamed workbooks read the display text as value and the model value as rawValue
-  return isNumberText(cell.rawValue !== undefined ? cell.rawValue : cell.value) ? `'${text}` : text
-}
-
-function formatPlanSummary(plan: ChangePlan): string {
-  const parts: string[] = []
-  if (plan.structuralChanges.length > 0) {
-    parts.push(plan.structuralChanges.map((change) => change.label).join('; '))
-  }
-  if (plan.formatChanges.length > 0) {
-    parts.push(plan.formatChanges.map((change) => change.label).join('; '))
-  }
-  if (plan.cellChanges.length > 0) {
-    const shown = plan.cellChanges.slice(0, 20)
-    const rest = plan.cellChanges.length - shown.length
-    parts.push(
-      shown
-        .map((c) => `${c.address}: ${formatCellScalar(c.before)} → ${formatCellScalar(c.after)}`)
-        .join('; ') + (rest > 0 ? `; …${rest} more cells` : ''),
-    )
-  }
-  if (plan.sheetRenames.length > 0) {
-    parts.push(plan.sheetRenames.map((r) => `sheet ${r.before} → ${r.after}`).join('; '))
-  }
-  return parts.join(' | ') || '(no changes)'
-}
+import { z } from 'zod'
+import type { AgentToolCall } from '@gladoffice/agent-core'
+import {
+  workbookOperationSchema,
+  describeOperationErrors,
+  type WorkbookOperation,
+  copyTargetBounds,
+} from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
+import {
+  parseRange,
+  rangeCellCount,
+  columnLabel,
+  formatAddress,
+  parseAddress,
+  type RangeBounds,
+} from '@gladoffice/xlsx-gateway/domain/cell-address'
+import type { CellScalar } from '@gladoffice/xlsx-gateway/domain/workbook.types'
+import { t } from '../i18n/locale'
+import { formatRangeAggregate } from './aggregate'
+import { readGuide } from '@gladoffice/platform/op-catalog'
+import { GUIDE_TOPICS } from './guides'
+import type {
+  SheetsSkillDeps,
+  FindCellsOptions,
+  FindCellsOutcome,
+  SelectRangeOutcome,
+  TracePrecedentsOutcome,
+  TraceDependentsOutcome,
+} from './tools/types'
+import {
+  MAX_READ_RANGE_CELLS,
+  MAX_AGGREGATE_CELLS,
+  MAX_AGGREGATE_TOP_VALUES,
+  DEFAULT_AGGREGATE_TOP_VALUES,
+  MAX_READ_FORMAT_CELLS,
+  MAX_READ_ADDRESSES,
+  MAX_FIND_RESULTS,
+  DEFAULT_FIND_RESULTS,
+  FORMULA_RECALC_DELAY_MS,
+  MAX_READBACK_FORMULAS,
+} from './tools/definitions'
+import {
+  type ToolExecution,
+  buildWorkbookContext,
+  fail,
+  parseReadSheetId,
+  escapeCellText,
+  formatCellScalar,
+  describeFormatState,
+  clampToExtent,
+  RANGE_NOT_LOADED,
+  parseAuditAddress,
+  formatPlanSummary,
+} from './tools/format'
 
 export function executeWorkbookTool(
   call: AgentToolCall,
@@ -1353,3 +680,21 @@ export function executeWorkbookTool(
       return fail(call.name, `Unknown tool: ${call.name}`)
   }
 }
+
+export type {
+  FrozenSelection,
+  ActiveSheetInfo,
+  FindCellsOptions,
+  FindCellsMatch,
+  FindCellsOutcome,
+  SelectRangeOutcome,
+  TraceCellSample,
+  TraceRefInfo,
+  TracePrecedentsOutcome,
+  TraceDependentInfo,
+  TraceDependentsOutcome,
+  SheetsSkillDeps,
+} from './tools/types'
+export { MAX_READ_RANGE_CELLS, WORKBOOK_TOOLS } from './tools/definitions'
+export { buildWorkbookContext } from './tools/format'
+export type { ToolExecution } from './tools/format'

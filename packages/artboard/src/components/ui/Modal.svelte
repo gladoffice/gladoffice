@@ -63,9 +63,7 @@
     aria-modal="true"
     aria-labelledby={headingId}
     tabindex="-1"
-    class="artboard-modal artboard-pop rounded-2xl bg-surface shadow-2xl outline-none {footer
-      ? 'modal-fixed'
-      : 'max-h-[85vh] overflow-auto p-5 artboard-scroll'}"
+    class="artboard-modal artboard-pop {footer ? 'modal-fixed' : 'modal-plain artboard-scroll'}"
     style:width="{width}px"
     oncancel={(event) => {
       event.preventDefault()
@@ -76,15 +74,9 @@
       if (outside(event)) onClose()
     }}
   >
-    <div class="modal-heading mb-4 flex items-center justify-between">
-      <h2 id={headingId} class="text-base font-bold text-ink-900">{title}</h2>
-      <button
-        type="button"
-        data-close
-        onclick={onClose}
-        class="flex h-7 w-7 items-center justify-center rounded-lg text-ink-400 hover:bg-ink-100 hover:text-ink-700"
-        aria-label={t('Close')}
-      >
+    <div class="modal-heading">
+      <h2 id={headingId} class="modal-title">{title}</h2>
+      <button type="button" data-close onclick={onClose} class="close" aria-label={t('Close')}>
         ✕
       </button>
     </div>
@@ -98,9 +90,50 @@
 {/if}
 
 <style>
+  .modal-plain {
+    max-height: 85vh;
+    overflow: auto;
+    padding: 1.25rem;
+  }
+
+  .modal-heading {
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .modal-title {
+    font-size: 1rem;
+    line-height: 1.5;
+    font-weight: 700;
+    color: var(--color-ink-900);
+  }
+
+  .close {
+    display: flex;
+    height: 1.75rem;
+    width: 1.75rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.5rem;
+    color: var(--color-ink-400);
+  }
+
+  @media (hover: hover) {
+    .close:hover {
+      color: var(--color-ink-700);
+      background-color: var(--color-ink-100);
+    }
+  }
+
   /* the browser's dialog box, reset to the panel the editor draws; the old 16px margin of
      the scrim around it stays as the room to the window's edge */
   .artboard-modal {
+    border-radius: 1rem;
+    background-color: var(--color-surface);
+    box-shadow: 0 25px 50px -12px var(--ab-black-25);
+    outline-style: none;
     max-width: calc(100vw - 32px);
     margin: auto;
     border: 0;

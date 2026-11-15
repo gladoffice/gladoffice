@@ -2,7 +2,7 @@
 // Templates in this style, grouped (docs/spec/styles-site.md, Style page): by category, in a
 // fixed category order, the categories with one template together in a last group, each group
 // in the app gallery's default order.
-import { rankByLanguage } from '../../../../packages/artboard/src/utils/lang'
+import { rankByLanguage } from '@gladoffice/artboard/utils/lang'
 import type { SiteLang, TemplateCard } from './types'
 
 /** The name in the page language, else the catalogue's English base name. */

@@ -5,8 +5,8 @@
 import { expect, it, vi } from 'vitest'
 import type { EditorHandle } from '@gladoffice/platform'
 import { createEditorAgentEndpoint } from '../src/agent-endpoint'
-import { createLazyPictureAgentSurface } from '../../../packages/image-editor/src/agent/lazy'
-import { PictureDoc } from '../../../packages/image-editor/src/doc'
+import { createLazyPictureAgentSurface } from '@gladoffice/image-editor/agent/lazy'
+import { PictureDoc } from '@gladoffice/image-editor/doc'
 
 function pictureHandle(): EditorHandle {
   const doc = new PictureDoc(8, 8)

@@ -19,7 +19,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { MEASURE_VERSION } from './picture-measure.mjs'
-import { similarSubjects, subjectOf } from '../../stylepick/src/picker/subjects.ts'
+import { similarSubjects, subjectOf } from '@gladoffice/stylepick/picker/subjects'
 import { toTraditional } from '../../../tools/zh-tw.mjs'
 import { readStyleNames } from './style-names.mjs'
 import {
@@ -179,7 +179,7 @@ export async function buildLibrary(options = {}) {
 
   const remeasure = all || old.measure !== MEASURE_VERSION
   const stale = names.filter(
-    (name) => remeasure || old.pictures?.[name]?.sha256 !== hashes.get(name).sha256,
+    (name) => remeasure || old.pictures?.[name]?.sha256 !== hashes.get(name)?.sha256,
   )
   const staleSet = new Set(stale)
   const measured = new Map()
@@ -203,6 +203,7 @@ export async function buildLibrary(options = {}) {
   }
   lap('measure')
 
+  /** @type {Record<string, ReturnType<typeof libraryRecord>>} */
   const pictures = {}
   for (const name of names) {
     const asset = manifest[name]
@@ -210,7 +211,11 @@ export async function buildLibrary(options = {}) {
     const previous = old.pictures?.[name]
     if (!fresh && (!previous || staleSet.has(name))) continue // only in --check
     pictures[name] = libraryRecord(
-      { ...hashes.get(name), width: asset.width, height: asset.height },
+      {
+        .../** @type {{ sha256: string, bytes: number }} */ (hashes.get(name)),
+        width: asset.width,
+        height: asset.height,
+      },
       fresh ?? measuredOf(previous),
       derivedFields(name, asset, uses.get(name), sources),
     )
@@ -257,8 +262,12 @@ export function writeLibraryIndex(root = TEMPLATES_ROOT) {
         names[lang] = Object.fromEntries(Object.entries(table).map(([id, [label]]) => [id, label]))
     Object.assign(
       files,
-      libraryNames(files['index.json'], subjectData, names, NAME_LANGS, (lang, zh) =>
-        lang === 'zh-TW' && zh ? toTraditional(zh) : undefined,
+      libraryNames(
+        /** @type {{ subjects: string[], styles: string[] }} */ (files['index.json']),
+        subjectData,
+        names,
+        NAME_LANGS,
+        (lang, zh) => (lang === 'zh-TW' && zh ? toTraditional(zh) : undefined),
       ),
     )
   }

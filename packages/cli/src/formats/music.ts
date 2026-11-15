@@ -19,16 +19,16 @@ import {
   type MusicDoc,
   type StereoBuffer,
   type TimeSig,
-} from '../../../music-core/src/index'
-import { loadDataFor, setDataSource } from '../../../music-core/src/synth/load-data'
-import { encodeFlacAudio } from '../../../music-core/src/flac'
-import { starterScore } from '../../../../apps/music/src/starter'
+} from '@gladoffice/music-core'
+import { loadDataFor, setDataSource } from '@gladoffice/music-core/data'
+import { encodeFlacAudio } from '@gladoffice/music-core/flac'
+import { starterScore } from '@gladoffice/music/starter'
 import type {
   LibraryFiles,
   LibraryPiece,
   LibraryQuery,
   LibraryResult,
-} from '../../../music-library/src/index'
+} from '@gladoffice/music-library'
 import type { IssueDraft } from '../check'
 import { renderGroups, signatureFromSchema, withFingerprint, type OpCatalog } from '../op-catalog'
 import { bravuraPath, musicLibraryDir, musicModelsDir, mp3WasmPath } from '../resources'
@@ -423,8 +423,8 @@ export async function renderScoreFile(
   await ensureDom()
   const fontBytes = new Uint8Array(readFileSync(font))
   await measureTextWithoutCanvas(fontBytes)
-  const { exportScore } = await import('../../../../apps/music/src/score-export')
-  const { en } = await import('../../../../apps/music/src/strings')
+  const { exportScore } = await import('@gladoffice/music/score-export')
+  const { en } = await import('@gladoffice/music/strings')
   const svgOrPdf = await exportScore(doc, format === 'png' ? 'svg' : format, {
     lang: 'en',
     strings: en,
@@ -471,7 +471,7 @@ let measureFont: MeasureFont | undefined
  */
 async function measureTextWithoutCanvas(fontBytes: Uint8Array): Promise<void> {
   if (!measureFont) {
-    const { loadFontkit } = await import('../../../pdf-text/src/index')
+    const { loadFontkit } = await import('@gladoffice/pdf-text')
     const fontkit = await loadFontkit()
     measureFont = fontkit.create(fontBytes) as unknown as MeasureFont
   }
@@ -613,7 +613,7 @@ function libraryDir(env: NodeJS.ProcessEnv): string {
  * The library's code, loaded on first use: its strings module uses Vite's `import.meta.glob`
  * (build.mjs defines it for the bundle), so the other commands never evaluate it.
  */
-const libraryModule = () => import('../../../music-library/src/index')
+const libraryModule = () => import('@gladoffice/music-library')
 
 /** The library's files read from disk: the URLs the library builds map back to paths. */
 async function libraryFiles(env: NodeJS.ProcessEnv): Promise<{ dir: string; files: LibraryFiles }> {

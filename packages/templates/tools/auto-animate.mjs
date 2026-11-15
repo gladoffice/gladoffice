@@ -69,12 +69,7 @@ const categories = new Set([
   ...(presentations ? ['presentation'] : []),
   ...(categoryArg ? categoryArg.split(',').map((c) => c.trim()) : []),
 ])
-const ids = args.map((a) =>
-  a
-    .split(/[\\/]/)
-    .pop()
-    .replace(/\.json$/, ''),
-)
+const ids = args.map((a) => /** @type {string} */ (a.split(/[\\/]/).pop()).replace(/\.json$/, ''))
 if (!ids.length && !categories.size) {
   console.error(
     'usage: node tools/auto-animate.mjs <id…> [--all-video] [--presentations] [--category <a,b>] [--share <0–1>] [--exclude <list.json>] [--dry-run]',
@@ -118,16 +113,17 @@ const picked = new Set(
   ),
 )
 chosen = chosen.filter((c) => !excluded.has(c.t.id))
+/** @typedef {ReturnType<typeof planTemplate>} Plan */
 const plans = new Map(chosen.map((c) => [c, planTemplate(c.t)]))
-const skipped = chosen.filter((c) => plans.get(c).skip)
-const open = chosen.filter((c) => !plans.get(c).skip)
+const skipped = chosen.filter((c) => /** @type {Plan} */ (plans.get(c)).skip)
+const open = chosen.filter((c) => !(/** @type {Plan} */ (plans.get(c)).skip))
 const todo = open.filter((c) => picked.has(c.t))
 
 const catalog = loadCatalog()
 const counts = {}
 let invalid = 0
 for (const c of todo) {
-  const plan = plans.get(c)
+  const plan = /** @type {Plan} */ (plans.get(c))
   const out = writePlan(c.text, plan)
   const errors = validateTemplate(JSON.parse(out), c.file, catalog, [])
   if (errors.length) {
@@ -144,7 +140,9 @@ for (const c of todo) {
   if (!dry && out !== c.text) writeFileSync(join(DIR, c.file), out)
 }
 const reasons = {}
-for (const c of skipped) reasons[plans.get(c).skip] = (reasons[plans.get(c).skip] ?? 0) + 1
+for (const c of skipped)
+  reasons[/** @type {Plan} */ (plans.get(c)).skip] =
+    (reasons[/** @type {Plan} */ (plans.get(c)).skip] ?? 0) + 1
 console.log(
   `${dry ? 'would change' : 'changed'} ${todo.length - invalid} template(s) ${JSON.stringify(counts)}; ` +
     `skipped ${skipped.length} ${JSON.stringify(reasons)}; not picked ${open.length - todo.length}; ` +

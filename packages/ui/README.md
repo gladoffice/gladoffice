@@ -1,0 +1,39 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+
+# @gladoffice/ui
+
+Shared editor UI: the theme tokens, the shared File menu and Quick Access, Svelte menus,
+dropdowns and colour pickers, small DOM helpers, the bundled fallback fonts, and the React
+panels Sheets still uses. No editor and no shell (`apps/web`); editor-specific controls stay in their apps.
+
+## Public API
+
+Many subpath exports (see `package.json`); the ones that matter:
+
+- `./tokens.css`: the light and dark chrome colour tokens, including `--kind-<kind>*`.
+- `./FileMenu.svelte`, `./QuickAccess.svelte`, `./file-menu-host`: the shared File menu.
+- `./svelte/*`: `Dropdown`, `MenuSelect`, `EditableMenuSelect`, `ColorPicker`, `ColorDropdown`, `ZoomGroup`, `Icon`, `menu`.
+- Helpers: `./plain-click`, `./popover-dismiss`, `./menu-position`, `./screentip`,
+  `./safe-external-url`, `./wheel-zoom`, `./font-list`, `./shape-library`, `./color-palette`.
+- `.` (the root barrel): React components for Sheets. Svelte code never imports the root.
+
+## Layout
+
+- `src/`: one module per helper or style sheet; `src/svelte/`: the Svelte controls; `tests/`: unit tests.
+- `src/fonts/`: Carlito, Caladea, Liberation and Noto subsets, wordmark subsets (see `src/fonts/README.md`).
+
+## Test
+
+- `bun run --filter @gladoffice/ui test` and `bun run --filter @gladoffice/ui typecheck` (tsc and svelte-check)
+- `bun run check:theme-colors` (from the root: no raw colours in component CSS)
+
+## Rules
+
+- Partly from GenOffice (Apache-2.0); edited files carry `Modified by GladOffice.`
+- Chrome colours only from `src/tokens.css`; document content never uses these tokens.
+- The Svelte controls carry no strings: every label comes in as a prop, from the app's `@gladoffice/i18n` keys.
+- Subpaths listed in the spec stay free of React (`tests/react-free-subpaths.test.ts`).
+- Every button and dropdown shows the pointer cursor (`tests/pointer-cursor.test.ts`).
+
+Spec: [docs/spec/architecture.md](../../docs/spec/architecture.md) (React-free subpaths of `@gladoffice/ui`),
+[docs/spec/shell.md](../../docs/spec/shell.md) (Header: brand and kind colours; Shared editor File menu).

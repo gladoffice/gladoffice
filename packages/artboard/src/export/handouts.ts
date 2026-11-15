@@ -8,6 +8,7 @@
  */
 import type { CellBorder, SaveBlock, TableCell, TableParagraph } from '@gladoffice/docx-engine'
 import type { ArtboardDocument, Page } from '../types'
+import { toBase64 } from '@gladoffice/platform/base64'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import { pageHeight } from '../utils/pages'
 
@@ -108,11 +109,4 @@ function slideCell(
 function notesCell(notes: string | undefined): TableCell {
   const lines = (notes ?? '').split(/\r?\n/)
   return cell(lines.map((text) => ({ runs: text ? [{ text }] : [] })))
-}
-
-function toBase64(bytes: Uint8Array): string {
-  let binary = ''
-  for (let i = 0; i < bytes.length; i += 0x8000)
-    binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000))
-  return btoa(binary)
 }

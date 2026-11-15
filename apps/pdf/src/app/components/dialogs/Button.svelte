@@ -24,11 +24,59 @@
   {disabled}
   data-testid={testId}
   class={[
-    'max-w-full rounded-md px-3.5 py-1.5 text-[13px] font-medium break-words outline-none focus-visible:ring-2 focus-visible:ring-blue-500',
-    variant === 'primary' && 'shrink-0 bg-blue-600 text-white hover:bg-blue-700',
-    variant === 'secondary' && 'border border-slate-300 bg-white text-slate-800 hover:bg-slate-50',
-    variant === 'danger' && 'bg-red-600 text-(--pdf-on-accent) hover:bg-red-700',
+    'button',
+    variant === 'primary' && 'primary',
+    variant === 'secondary' && 'secondary',
+    variant === 'danger' && 'danger',
   ]}
 >
   {@render children()}
 </button>
+
+<style>
+  .button {
+    max-width: 100%;
+    border-radius: var(--radius-md);
+    padding-inline: 0.875rem;
+    padding-block: 0.375rem;
+    font-size: 13px;
+    font-weight: 500;
+    overflow-wrap: break-word;
+    outline-style: none;
+  }
+
+  .button:focus-visible {
+    box-shadow: 0 0 0 2px var(--accent);
+  }
+
+  .primary {
+    flex-shrink: 0;
+    background-color: var(--accent);
+    color: var(--surface);
+  }
+
+  @media (hover: hover) {
+    .primary:hover {
+      background-color: var(--accent-dark);
+    }
+  }
+
+  .secondary {
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--border-strong);
+    background-color: var(--surface);
+    color: var(--text);
+  }
+
+  @media (hover: hover) {
+    .secondary:hover {
+      background-color: var(--surface-subtle);
+    }
+  }
+
+  .danger {
+    background-color: var(--danger);
+    color: var(--pdf-on-accent);
+  }
+</style>

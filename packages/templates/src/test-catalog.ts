@@ -3,7 +3,7 @@
 import { readFileSync, readdirSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import type { TemplateMeta, SearchResources } from '@gladoffice/artboard'
+import type { TemplateMeta, SearchResources } from '@gladoffice/artboard/model'
 const here = dirname(fileURLToPath(import.meta.url))
 const read = (file: string) => JSON.parse(readFileSync(join(here, file), 'utf8'))
 export const TEST_INDEX = readdirSync(join(here, 'catalog'))

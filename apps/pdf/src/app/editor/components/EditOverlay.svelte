@@ -65,7 +65,7 @@
 {#if page && transform && editor.current.hasDocument}
   <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
   <div
-    class="absolute inset-0"
+    class="edit-overlay"
     style:pointer-events={tool === 'addText' ? 'auto' : 'none'}
     style:cursor={tool === 'addText' ? 'text' : undefined}
     onclick={pageClick}
@@ -130,3 +130,10 @@
     {/each}
   </div>
 {/if}
+
+<style>
+  .edit-overlay {
+    position: absolute;
+    inset: 0;
+  }
+</style>

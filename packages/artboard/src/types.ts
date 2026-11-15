@@ -224,6 +224,8 @@ export type AnimationEffect =
   | 'text-rise'
   | 'text-blur'
   | 'text-pop'
+  /** one text showing several words in turn (docs/spec/motion.md, 9.35) */
+  | 'word-swap'
   | 'track-in'
   | 'odometer'
   | 'flip-board'
@@ -507,6 +509,8 @@ export interface AudioClip {
   bpm?: number
   /** beats in a bar (1–16, absent 4): the meter's numerator */
   beatsPerBar?: number
+  /** ms into the piece where `src` begins (the music picker's start trim, absent 0): the beat grid's origin */
+  pieceStart?: number
 }
 
 /** a caption on a video's clock, ms (docs/spec/video.md, 10) */

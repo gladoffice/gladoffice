@@ -35,7 +35,6 @@ import { chromium } from 'playwright'
 import { ALLOW_FILE, dictionaries } from './i18n-untranslated.mjs'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
-
 const LANGS = [
   'en', 'fr', 'zh', 'zh-TW', 'de', 'es', 'ja', 'ko', 'pt', 'it', 'ru',
   'ar', 'hi', 'id', 'vi', 'th', 'nl', 'pl', 'cs', 'ms', 'he',
@@ -48,10 +47,12 @@ const VIEWPORTS = {
 }
 
 const args = Object.fromEntries(
-  process.argv
-    .slice(2)
-    .map((a, i, all) => (a.startsWith('--') ? [a.slice(2), all[i + 1]] : null))
-    .filter(Boolean),
+  /** @type {[string, string][]} */ (
+    process.argv
+      .slice(2)
+      .map((a, i, all) => (a.startsWith('--') ? [a.slice(2), all[i + 1]] : null))
+      .filter(Boolean)
+  ),
 )
 const BASE = (args.url ?? 'http://127.0.0.1:4240').replace(/\/$/, '')
 const OUT = resolve(args.out ?? 'i18n-matrix')
@@ -364,7 +365,7 @@ function inspect({ content, scope: scopeSelector }) {
     if (!t.width) continue
     const cs = getComputedStyle(el)
     const title = () => {
-      for (let a = el, i = 0; a && i < 4; a = a.parentElement, i++)
+      for (let a = /** @type {?HTMLElement} */ (el), i = 0; a && i < 4; a = a.parentElement, i++)
         if (a.getAttribute('title') || a.getAttribute('aria-label')) return true
       return false
     }
@@ -380,7 +381,11 @@ function inspect({ content, scope: scopeSelector }) {
     }
     // the nearest clipping box (itself or up to four ancestors, stopping at scrollers)
     let reported = false
-    for (let a = el, i = 0; a && i < 5 && a !== document.body; a = a.parentElement, i++) {
+    for (
+      let a = /** @type {?HTMLElement} */ (el), i = 0;
+      a && i < 5 && a !== document.body;
+      a = a.parentElement, i++
+    ) {
       const acs = getComputedStyle(a)
       if (scrolls(acs, 'x') || scrolls(acs, 'y')) break
       const r = a.getBoundingClientRect()
@@ -691,14 +696,15 @@ async function shoot(browser, lang, viewportName, name, screen) {
     Object.defineProperty(window, 'showSaveFilePicker', { value: undefined, configurable: true })
   }, lang)
   const page = await context.newPage()
-  const result = {
-    lang,
-    viewport: viewportName,
-    screen: name,
-    findings: [],
-    texts: [],
-    error: null,
-  }
+  const result =
+    /** @type {{ lang: string, viewport: string, screen: string, findings: object[], texts: object[], error: string | null, shot?: string, [field: string]: unknown }} */ ({
+      lang,
+      viewport: viewportName,
+      screen: name,
+      findings: [],
+      texts: [],
+      error: null,
+    })
   try {
     await screen.open(page)
     // language packs and panels load on demand: let them arrive before reading the strings
@@ -758,7 +764,7 @@ async function shoot(browser, lang, viewportName, name, screen) {
     result.shot = `shots/${lang}/${viewportName}-${name}.jpg`
     await page.screenshot({ path: join(OUT, result.shot), type: 'jpeg', quality: 60 })
   } catch (error) {
-    result.error = String(error?.message ?? error)
+    result.error = String(/** @type {Error | undefined} */ (error)?.message ?? error)
       .split('\n')[0]
       .slice(0, 300)
     try {

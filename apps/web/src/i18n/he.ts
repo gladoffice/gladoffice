@@ -409,7 +409,6 @@ export default {
   installMarkOffline: 'פועל ללא אינטרנט לאחר ההתקנה',
   installMarkOnUse: 'יורד בשימוש הראשון ואז פועל ללא אינטרנט',
   installWithSize: 'התקנה (כ-{size})',
-  installAboutSize: 'כ-{size}',
   installMacSoon: 'בקרוב ב-Beta',
   installWindowsNote: 'עדיין לא חתום: אם Windows מציג אזהרה, בחרו מידע נוסף › הפעל בכל זאת.',
   installMetered: 'החיבור הזה עשוי לגרור חיוב על נתונים. להוריד כ-{size} עכשיו?',

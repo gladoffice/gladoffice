@@ -34,7 +34,8 @@
     tip?: string | undefined
   } = $props()
 
-  const listId = `gs-dd-${Math.random().toString(36).slice(2)}`
+  const uid = $props.id()
+  const listId = `gs-dd-${uid}`
   let open = $state(false)
   let active = $state(0)
   let wrap: HTMLSpanElement | undefined = $state()

@@ -52,7 +52,7 @@ Owner decision, 2026-11-13 (Alpha scope): making new videos sits behind `FEATURE
   `start`), and an exit effect is unchanged. Only video documents read `time`; the other
   kinds ignore and keep it. `0 ≤ start < end`, at least 100 ms apart.
   - The clock that starts at `start`: each of the element's automatic steps starts `start`
-    ms after the moment the page's chain of delays gives it (motion.md, 1.9); every other
+    ms after the moment the page's chain of delays gives it (motion/principles.md, 1.9); every other
     step keeps its own start (the timeline builder places the steps by start and chains
     their delays again). A group's time holds for its children unless a child has its own.
     `end` does not move an exit; the element is simply not drawn from `end` on.
@@ -103,6 +103,10 @@ Owner decision, 2026-11-13 (Alpha scope): making new videos sits behind `FEATURE
     automatic, as a video plays it; a synced step keeps following) so each keeps its start;
     `toChain(page, { times })` removes every `at` and rewrites `order` and `delay` so each
     step keeps its start (`times: false`: element starts are not played, PowerPoint).
+    `toChain` and the absolute starts it uses (`autoSteps`, `timedElements`) live in
+    `animation/timeline-starts.ts`, imported only through `animation/timeline.ts` (so it
+    shares that module's chunk), which `video/retime.ts` re-exports: the PowerPoint export is
+    in Design's and Slides' first open, which carries no Video code (Feature switch).
   - Acceptance (`animation/timeline.test.ts`, `video/retime.test.ts`,
     `export/gladoffice-file.test.ts`, `packages/templates/src/motion-validate.test.ts`,
     `packages/pptx-artboard`): `a step with at starts at that time on the scene clock`, `at
@@ -464,11 +468,14 @@ fitted with the preview stage margin, so Play does not resize it`).
   stage or any edit returns to the editing canvas, which always shows the scene's whole
   layout. Reduced motion does not stop a preview the user started.
 - **Retiming is pure** (`video/retime.ts`): the timeline shows each automatic step's
-  absolute start (its `at`, else the chain of `delay`s, motion.md 1.9) and writing a new
+  absolute start (its `at`, else the chain of `delay`s, motion/principles.md 1.9) and writing a new
   start or duration for one step rewrites `order` and `delay`s so every other step keeps
   its absolute start, and writes `at` on the scene's automatic steps (`toAbsolute`, 1:
   the moved one at its new start, never before its element's start, every other at the
-  start it had), so no other step moves whatever followed the moved one. Snapping (on by default): to the playhead, to other bars' edges, to
+  start it had), so no other step moves whatever followed the moved one. Snapping (on by default; the choice is remembered in this
+  browser as the panel's fold and zoom are, `localStorage['artboard:timeline-snap']`, so a
+  blocked storage keeps it for the visit: `components/video/state.test.ts` `the snapping
+  choice is kept in this browser`): to the playhead, to other bars' edges, to
   scene ends, to 100 ms. Every drag is one undo step.
 - **Keyboard:** rows and clips are focusable; arrow keys move the selected bar by 100 ms
   (Shift 1 s), Alt+arrows trim; Home/End move the playhead; all controls have labels. The
@@ -496,7 +503,11 @@ fitted with the preview stage margin, so Play does not resize it`).
     (files made before) is looked up in the catalogue when the timeline opens; the
     catalogue is loaded only then, and only for such a clip. An uploaded or recorded clip
     has no tempo. The grid follows the earliest-starting Music clip with a tempo: beat 0 is
-    where its source starts (`start − offset`), so a trimmed piece keeps its beats; beats
+    where its piece starts (`start − offset − pieceStart`), so a trimmed piece keeps its
+    beats: a beat `b` ms into the piece plays at `start + (b − offset − pieceStart)`.
+    `AudioClip.pieceStart` (ms, absent 0) is where the clip's `src` begins in the piece:
+    the music picker renders a piece from its start trim, and writes that trim here (the
+    timeline's own start trim moves `offset` instead); an invalid one is dropped. Beats
     run across the whole video at `60000 / bpm` ms, a bar every `beatsPerBar` beats.
   - **Marks:** a bar mark is a full-height line in the ruler and a faint line behind the
     rows; a beat mark is a short tick in the ruler only. Marks closer than 6 px are left
@@ -504,9 +515,12 @@ fitted with the preview stage margin, so Play does not resize it`).
     tokens; the marks never take a pointer event.
   - **Control:** a "Beat grid" toggle in the transport bar, next to snapping, shown only
     when the video has a tempo (`aria-pressed`, a pointer cursor; on by default; the
-    choice is remembered in `localStorage` as the snapping choice is). With the grid on and
-    snapping on, every beat is a snap target for bars, edges, effect segments, keyframes,
-    clips, caption cues and scene edges, beside the existing targets.
+    choice is remembered in `localStorage` as the panel's fold and zoom are). With the grid
+    on and snapping on, every beat is a snap target for bars, edges, effect segments,
+    keyframes, clips, caption cues and scene edges, beside the existing targets: every drag
+    takes them from `timeline.beatSnaps(sceneStart)` (`components/video/state.svelte.ts`,
+    on the clock of the scene starting there; none when the grid, snapping or the tempo is
+    missing).
   - **Helpers** (`video/beats.ts`, pure, used by the timeline, the AI ops and the template
     tools): `beatGrid(doc, lookup?)` (the grid or null; `lookup` gives the tempo of a piece
     looked up in the catalogue), `beatsToMs(grid, beats)`, `msToBeats(grid, ms)`,
@@ -517,8 +531,7 @@ fitted with the preview stage margin, so Play does not resize it`).
     tempo. The catalogue lookup is `video/piece-tempo.ts` (`piecesWithoutTempo(doc)`,
     `loadPieceTempos(ids)`), which loads the catalogue only when called; the lane's `+`
     looks a piece's tempo up the same way before it adds the clip
-    (`components/video/addClip.ts`). A piece trimmed at its start by the music picker is rendered from its trim point, so its
-    beats are off by the trim until the clip records it (open).
+    (`components/video/addClip.ts`).
   - **Files and the AI:** the `.glad` parser keeps a valid `bpm` and `beatsPerBar` and drops
     an invalid one, keeping the clip; the CLI and the in-app agent write them for a piece
     added by `addAudioClip` or a template's music; `design read` shows the grid as
@@ -527,7 +540,7 @@ fitted with the preview stage margin, so Play does not resize it`).
     from `packages/templates/tools/lib/beats.mjs`.
   Acceptance (`video/beats.test.ts`, `components/video/Timeline.test.ts`): `a library piece
   added as music keeps its tempo and bar length`, `the grid starts where the music's source
-  starts`, `beatsToMs and msToBeats invert each other`, `a bar snaps to the nearest beat
+  starts`, `a piece trimmed at its start keeps its beats`, `beatsToMs and msToBeats invert each other`, `a bar snaps to the nearest beat
   when the grid and snapping are on`, `marks closer than 6 px are left out`, `the Beat grid
   toggle shows only when the video has a tempo`, `an uploaded clip gives no grid`.
 - **Keyframe lane** (owner decision 2026-11-14, pro-motion). The keyframes of an element's
@@ -555,7 +568,10 @@ fitted with the preview stage margin, so Play does not resize it`).
     (°), Opacity (%), Blur (px), Skew X and Skew Y (°), Clip (top, right, bottom, left, %)
     and Easing (the named easings of the Animate panel, plus Linear). A field left empty
     is a property the keyframe leaves out (interpolated, section 5); each field shows the
-    value the step has there as its placeholder. Esc or a click outside closes it.
+    value the step has there as its placeholder. Esc or a click outside closes it (Esc gives
+    the diamond its focus back). The click also selects the keyframe's element, as a
+    segment's click does, but leaves the side panel as it is: the popover is the editor here,
+    and the Animate panel does not open over it.
   - **Delete:** Delete or Backspace on a focused diamond, or Delete keyframe in the
     popover, removes it; removing a step's last keyframe removes the step.
   - **Undo:** every add, drag, field change (on commit) and delete is one undo step, through
@@ -740,7 +756,7 @@ export is described (no licence text needed for a format).
   - each scene a clip `div` (`data-start`, `data-duration`, track 0, `z-index` by order),
     its background and elements as absolutely placed HTML from the HTML export's
     renderer; an element with a time is a clip inside it;
-  - motion as CSS `@keyframes` sampled from our sampler (`sampleTimeline`, motion.md 1.7)
+  - motion as CSS `@keyframes` sampled from our sampler (`sampleTimeline`, motion/principles.md 1.7)
     at 30 keyframes a second for the fields CSS carries (opacity, transform, clip-path,
     filter), `animation-fill-mode: both`, delays local to the scene, finite iterations
     (a loop repeats the whole number of times that fits the scene); the root carries
@@ -853,7 +869,7 @@ loads only when a composition is opened`.
     keyframes with every property at its longest JSON form (25 characters a number, the
     longest easing) take about 33 000, so a file written by any tool fits with room. A
     step whose `kf` is longer, or any other parameter string over 200, is malformed and
-    dropped as other malformed steps are (motion.md, 1.9); the rest of the file is kept.
+    dropped as other malformed steps are (motion/principles.md, 1.9); the rest of the file is kept.
     The bound keeps a hostile file's parse cheap: at most 16 parameters a step, one of
     them long.
   - **Templates:** the validator accepts `keyframes` with a `params.kf` that is JSON text

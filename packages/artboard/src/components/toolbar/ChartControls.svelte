@@ -70,7 +70,7 @@
     </IconBtn>
   {/snippet}
   {#snippet children(close)}
-    <div class="grid grid-cols-4 gap-1 p-2">
+    <div class="types">
       {#each CHART_TYPES as type (type)}
         <button
           type="button"
@@ -82,18 +82,15 @@
             change((c) => changeChartType(c, type))
             close()
           }}
-          class="flex aspect-square items-center justify-center rounded-lg transition-colors {chart.type ===
-          type
-            ? 'bg-brand-50 text-brand-600'
-            : 'text-ink-500 hover:bg-ink-100'}"
+          class="type {chart.type === type ? 'type-on' : 'type-off'}"
         >
           <Icon icon={CHART_TYPE_UI[type].icon} size={20} />
         </button>
       {/each}
     </div>
     {#if has3D(chart)}
-      <div class="flex items-center justify-between border-t border-ink-100 px-3 py-2 text-xs">
-        <span class="text-ink-700">{t('3-D')}</span>
+      <div class="three-d">
+        <span class="switch-label">{t('3-D')}</span>
         <Switch
           on={!!chart.threeD}
           label={t('3-D')}
@@ -130,10 +127,10 @@
   aria-label={t('Edit data')}
   data-chart-edit-data
   onclick={() => (ui.chartData = el.id)}
-  class="flex h-8 shrink-0 items-center gap-1.5 rounded-lg px-2 text-xs font-medium text-ink-700 transition-colors hover:bg-ink-100"
+  class="edit-data"
 >
   <Icon icon={Sheet} size={15} />
-  <span class="hidden lg:inline">{t('Edit data')}</span>
+  <span class="edit-data-label">{t('Edit data')}</span>
 </button>
 <ChartDataDialog open={ui.chartData === el.id} onClose={() => (ui.chartData = null)} {el} />
 {#if !pie && chart.type !== 'scatter'}
@@ -148,11 +145,11 @@
     </IconBtn>
   {/snippet}
   {#snippet children()}
-    <div class="flex flex-col gap-3 p-3 text-xs">
-      <label class="flex flex-col gap-1">
-        <span class="text-ink-500">{t('Chart title')}</span>
+    <div class="options">
+      <label class="field">
+        <span class="field-label">{t('Chart title')}</span>
         <input
-          class="rounded border border-ink-200 px-2 py-1"
+          class="field-input"
           data-chart-title
           value={chart.title ?? ''}
           onchange={(e) => {
@@ -166,10 +163,10 @@
       </label>
       {#if !pie}
         {#each [['category', 'Category axis title'], ['value', 'Value axis title']] as const as [axis, label] (axis)}
-          <label class="flex flex-col gap-1">
-            <span class="text-ink-500">{t(label)}</span>
+          <label class="field">
+            <span class="field-label">{t(label)}</span>
             <input
-              class="rounded border border-ink-200 px-2 py-1"
+              class="field-input"
               value={chart.axisTitles?.[axis] ?? ''}
               onchange={(e) => {
                 const v = e.currentTarget.value.trim()
@@ -185,16 +182,16 @@
           </label>
         {/each}
       {/if}
-      <div class="flex flex-col gap-1">
-        <span class="text-ink-500">{t('Legend')}</span>
+      <div class="field">
+        <span class="field-label">{t('Legend')}</span>
         <Segmented
           options={LEGENDS.map((value) => ({ value, label: t(LEGEND_NAMES[value]) }))}
           value={chart.legend}
           onChange={(legend) => change((c) => (c.legend = legend))}
         />
       </div>
-      <div class="flex items-center justify-between">
-        <span class="text-ink-700">{t('Data labels')}</span>
+      <div class="switch-row">
+        <span class="switch-label">{t('Data labels')}</span>
         <Switch
           on={!!chart.dataLabels}
           label={t('Data labels')}
@@ -206,8 +203,8 @@
         />
       </div>
       {#if !pie && chart.type !== 'radar'}
-        <div class="flex items-center justify-between">
-          <span class="text-ink-700">{t('Gridlines')}</span>
+        <div class="switch-row">
+          <span class="switch-label">{t('Gridlines')}</span>
           <Switch
             on={!!chart.gridlines}
             label={t('Gridlines')}
@@ -229,7 +226,7 @@
     </IconBtn>
   {/snippet}
   {#snippet children(close)}
-    <div class="grid grid-cols-3 gap-2 p-2" data-chart-styles>
+    <div class="styles" data-chart-styles>
       {#each CHART_STYLES as _, i (i)}
         {@const styled = { ...el, chart: styledChart(i + 1) }}
         <button
@@ -241,9 +238,7 @@
             change((c) => applyChartStyle(c, i + 1))
             close()
           }}
-          class="overflow-hidden rounded-md border transition-colors {chart.style === i + 1
-            ? 'border-brand-500 ring-2 ring-brand-200'
-            : 'border-ink-200 hover:border-brand-300'}"
+          class="style {chart.style === i + 1 ? 'style-on' : 'style-off'}"
         >
           <!-- each style drawn with this chart's own data, scaled down -->
           <div class="artboard-chart-preview" style:aspect-ratio="{el.width} / {el.height}">
@@ -261,7 +256,7 @@
     </IconBtn>
   {/snippet}
   {#snippet children(close)}
-    <div class="flex flex-col gap-1 p-2">
+    <div class="palettes">
       {#each Object.keys(CHART_PALETTES) as ChartPalette[] as palette (palette)}
         <button
           type="button"
@@ -278,14 +273,11 @@
             })
             close()
           }}
-          class="flex items-center gap-2 rounded-md px-2 py-1.5 text-xs transition-colors hover:bg-ink-100 {(chart.palette ??
-            'office') === palette
-            ? 'bg-brand-50'
-            : ''}"
+          class="palette {(chart.palette ?? 'office') === palette ? 'palette-on' : ''}"
         >
-          <span class="flex">
+          <span class="swatches">
             {#each CHART_PALETTES[palette] as c (c)}
-              <span class="h-4 w-4" style:background={c}></span>
+              <span class="swatch" style:background={c}></span>
             {/each}
           </span>
           {t(PALETTE_NAMES[palette])}
@@ -294,3 +286,198 @@
     </div>
   {/snippet}
 </Popover>
+
+<style>
+  .types {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.25rem;
+    padding: 0.5rem;
+  }
+
+  .type {
+    display: flex;
+    aspect-ratio: 1 / 1;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.5rem;
+    transition-property:
+      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+
+  .type-on {
+    background-color: var(--color-brand-50);
+    color: var(--color-brand-600);
+  }
+
+  .type-off {
+    color: var(--color-ink-500);
+  }
+
+  @media (hover: hover) {
+    .type-off:hover {
+      background-color: var(--color-ink-100);
+    }
+  }
+
+  .three-d {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-top-style: solid;
+    border-top-width: 1px;
+    border-color: var(--color-ink-100);
+    padding-inline: 0.75rem;
+    padding-block: 0.5rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+  }
+
+  .switch-label {
+    color: var(--color-ink-700);
+  }
+
+  .edit-data {
+    display: flex;
+    height: 2rem;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.375rem;
+    border-radius: 0.5rem;
+    padding-inline: 0.5rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    font-weight: 500;
+    color: var(--color-ink-700);
+    transition-property:
+      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+
+  @media (hover: hover) {
+    .edit-data:hover {
+      background-color: var(--color-ink-100);
+    }
+  }
+
+  .edit-data-label {
+    display: none;
+  }
+
+  @media (width >= 64rem) {
+    .edit-data-label {
+      display: inline;
+    }
+  }
+
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 0.75rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .field-label {
+    color: var(--color-ink-500);
+  }
+
+  .field-input {
+    border-radius: 0.25rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    padding-inline: 0.5rem;
+    padding-block: 0.25rem;
+  }
+
+  .switch-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .styles {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem;
+    padding: 0.5rem;
+  }
+
+  .style {
+    overflow: hidden;
+    border-radius: 0.375rem;
+    border-style: solid;
+    border-width: 1px;
+    transition-property:
+      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+
+  .style-on {
+    border-color: var(--color-brand-500);
+    box-shadow: 0 0 0 2px var(--color-brand-200);
+  }
+
+  .style-off {
+    border-color: var(--color-ink-200);
+  }
+
+  @media (hover: hover) {
+    .style-off:hover {
+      border-color: var(--color-brand-300);
+    }
+  }
+
+  .palettes {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 0.5rem;
+  }
+
+  .palette {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    border-radius: 0.375rem;
+    padding-inline: 0.5rem;
+    padding-block: 0.375rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    transition-property:
+      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+
+  @media (hover: hover) {
+    .palette:hover {
+      background-color: var(--color-ink-100);
+    }
+  }
+
+  .palette-on {
+    background-color: var(--color-brand-50);
+  }
+
+  .swatches {
+    display: flex;
+  }
+
+  .swatch {
+    height: 1rem;
+    width: 1rem;
+  }
+</style>

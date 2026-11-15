@@ -91,7 +91,12 @@ export function insertManifestRecords(records, { root = ASSETS_ROOT } = {}) {
  */
 export async function encodeWebp(
   input,
-  { maxSide = 2400, quality = 0.86, mime = 'image/png', page: open } = {},
+  {
+    maxSide = 2400,
+    quality = 0.86,
+    mime = 'image/png',
+    page: open,
+  } = /** @type {{ maxSide?: number, quality?: number, mime?: string, page?: import('playwright').Page }} */ ({}),
 ) {
   const run = async (page) => {
     const b64 = await page.evaluate(
@@ -100,7 +105,13 @@ export async function encodeWebp(
         const bmp = await createImageBitmap(blob)
         const k = Math.min(1, maxSide / Math.max(bmp.width, bmp.height))
         const c = new OffscreenCanvas(Math.round(bmp.width * k), Math.round(bmp.height * k))
-        c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height)
+        ;/** @type {OffscreenCanvasRenderingContext2D} */ (c.getContext('2d')).drawImage(
+          bmp,
+          0,
+          0,
+          c.width,
+          c.height,
+        )
         let q = quality
         let out = await c.convertToBlob({ type: 'image/webp', quality: q })
         while (out.size > limit && q > 0.6) {
@@ -125,6 +136,7 @@ export async function encodeWebp(
 export const today = () => new Date().toISOString().slice(0, 10)
 
 export function parseArgs(argv) {
+  /** @type {{ _: string[] } & Record<string, any>} the arguments, then each --flag: its value, or true */
   const out = { _: [] }
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i]

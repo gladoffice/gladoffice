@@ -222,7 +222,7 @@ transition: PageTransition, reduced }`, effects from `AnimationEffect`, `reduced
   SVG or PNG data in the colour of `role` (no tint field is needed) and written to the
   page's `deco: 'texture'` element; kinds include paper, grain, halftone, linen, kraft,
   risograph dots and others. A tile repeats its marks one tile away on every side, so it
-  is seamless. (The editors' procedural fill textures, editors.md, Shades and procedural
+  is seamless. (The editors' procedural fill textures, editors/design-formatting.md, Shades and procedural
   textures, are separate: bitmaps made for one fill, not colour-role grounds.)
 - **Ornaments**: `{ pieces: { corner?, divider?, sticker?, edge?, frame? } }`, each piece
   either `{ shape, role }` (an artboard shape id in a colour role) or `{ svg, aspect }`: plain
@@ -319,7 +319,7 @@ one undo step in the editor:
 7. Decks: the colour and font items are also written to `doc.theme` (colour roles to the
    theme slots dk1, lt1, dk2, lt2, accent1–6, hyperlink; heading and body fonts to the
    major and minor fonts), so PPTX export carries a real theme
-   (`packages/pptx-artboard/src/theme.ts`). The existing Themes (editors.md › Themes) and
+   (`packages/pptx-artboard/src/theme.ts`). The existing Themes (editors/design-formatting.md › Themes) and
    Design's Recolor become presets on this path (a colour and font option each), not a
    second engine; `applyTheme` keeps working for documents without `style`.
 
@@ -380,7 +380,7 @@ custom?: string[] // top-level properties set by hand ('fill', 'stroke', 'stroke
 // 'fontFamily', 'color', 'animation', 'filter', 'radius', 'shadow'…); 'runs' for text runs
 
 // shapes and lines
-strokeKind?: StrokeKind // the 7 drawn kinds plus the 16 layered kinds (LAYERED_STROKE_KINDS, editors.md › Drawn and compound lines)
+strokeKind?: StrokeKind // the 7 drawn kinds plus the 16 layered kinds (LAYERED_STROKE_KINDS, editors/design-formatting.md › Drawn and compound lines)
 strokeParams?: { wobble: number; pressure: number; grain: number; taper: number; segment: number } // 0–1 each
 strokeCompound?: 'dbl' | 'thickThin' | 'thinThick' | 'tri' // now on lines too
 
@@ -701,7 +701,7 @@ blank) and no `composeStyle`:
 
 #### 5.8.13 Start blank in a style
 
-Owner decision, 2026-11-02 (editors.md, Start blank in a style): a new blank document from the
+Owner decision, 2026-11-02 (editors/design-styles.md, Start blank in a style): a new blank document from the
 style site starts in a whole style, texture and ornaments included. Whole styles stay retired
 for documents being edited (5.8.11); this is their one use.
 
@@ -825,7 +825,7 @@ designOf(doc)   // the record (an older file's style becomes design at .glad loa
 
 ### 5.10 Light and dark schemes (owner decision, 2026-10-28)
 
-Exported websites and apps carry both colour sets (editors.md, Light and dark colours). The
+Exported websites and apps carry both colour sets (editors/design-styles.md, Light and dark colours). The
 engine gives a document its scheme, `{ light, dark, shown }` with the eight roles of 4.2:
 
 ```ts
@@ -856,7 +856,7 @@ schemeContrast(doc, scheme) → failures                          // body text b
   mirrors it (ground L 0.985).
 - **The contrast check** looks at every text that does not lie on a picture, in both schemes
   (the other one by editors.md's swap, so what keeps its colours is checked as it stays): its
-  colour and its run colours against its backdrop (the backdrop of editors.md, Light and dark
+  colour and its run colours against its backdrop (the backdrop of editors/design-styles.md, Light and dark
   colours, else the page background). Below 4.5:1 is a failure, 3:1 for large text (24 px, or
   18.66 px from weight 700). A text or backdrop with alpha below 1 is blended over what lies
   under it; a translucent backdrop over a picture skips the text.
@@ -954,7 +954,7 @@ follow.
 the styles the templates in scope have, with their counts, and "Any style" (the default)
 clears it; the templates stay as designed. A style card shows the style's still life,
 landscape and, where it exists, its person picture. In the editors a document changes
-one design item at a time (editors.md, Design panel).
+one design item at a time (editors/design-styles.md, Design panel).
 
 **While editing** (Tom, 2026-10-20; supersedes the Style panel). A Design panel lists the
 eight design items, each with options previewed on the current page; choosing one changes only
@@ -1644,6 +1644,106 @@ record label).
   dark set. This is an exception to 4.2's "dark sets with colour", which was a restyling
   concern.
 - Samples (8 styles × 3 purposes) were shown to Tom and approved on 2026-10-20.
+
+### 8.2 Style bundles and the data subpaths (architecture refactor, 2026-11-15)
+
+A style can leave GladOffice whole: another project, or an AI working in one, takes a
+folder with the style's tokens, its DESIGN.md and links to its page and pictures, and needs
+nothing else from us. The folders are made from the single source in `data/` by rules, like
+the DESIGN.md (8.1); no AI, no network.
+
+**Command.** `bun run styles:bundle` (the package's `bundle` script,
+`packages/stylepick/tools/export/bundles.ts`) writes every style to `dist-style-bundles/`
+at the repository root (gitignored); `bun run styles:bundle -- risograph swiss` writes
+only those, `--out <dir>` writes elsewhere. The output is deterministic: the same data
+gives byte-identical files. The links are production addresses, fixed in the tool: the
+style site under `https://gladoffice.com/styles/`, the picture sites `img0` and `img1`, the
+font site `font0`. There is no zip: a folder is four small text files.
+
+**Shape.**
+
+```text
+dist-style-bundles/
+  index.json            [{ "id": "risograph", "name": "Risograph" }, …] in catalogue order
+  risograph/
+    DESIGN.md           the English DESIGN.md (8.1), its examples the style's pictures
+    tokens.css          every token as a CSS custom property
+    tokens.json         the same tokens as a W3C Design Tokens (DTCG 2025.10) file
+    links.json          the style page, its pictures and its fonts' stylesheets
+```
+
+- **Tokens.** `designTokens(promptData)` derives them by the DESIGN.md's rules (8.1,
+  sections 2-4), and the DESIGN.md is composed from the same record, so the two never
+  differ. Per scheme the colours
+  `--color-{bg, surface, text, text-muted, primary, secondary, accent, border, on-primary}`;
+  then `--font-heading`, `--font-body` (`--font-accent` when the style has an accent face);
+  `--text-{display, h1-h4, body, small, caption}` (px);
+  `--weight-{heading, body, bold}`;
+  `--leading-{heading, body, cjk}`;
+  `--space-1` to `--space-9`;
+  `--radius-{sm, md, lg, full}`;
+  `--border`, `--rule`, `--shadow-1`, `--shadow-2`.
+- **tokens.css.** One `:root` block with the leading scheme's colours and every other
+  token, then the other scheme's colours under `@media (prefers-color-scheme: …)`; a style
+  that is only light or only dark has no second block. A header comment names the style.
+- **tokens.json.** Groups:
+  `color.<scheme>.<token>` (`$type: color`,
+  `$value: { colorSpace: "srgb", components, hex }`);
+  `font.family.<role>` (`fontFamily`, the family then its generic);
+  `font.size.<level>`, `space.<n>` and `radius.<name>` (`dimension`,
+  `{ value, unit: "px" }`);
+  `font.weight.<role>` (`fontWeight`) and `font.leading.<role>` (`number`).
+  `--border`, `--rule` and the shadows are CSS shorthands whose colours follow the scheme
+  through `var(--color-*)`, which DTCG cannot say; they sit as CSS under
+  `$extensions["com.gladoffice.style"].css` with the style's id, name, schemes and type ratio:
+
+  ```json
+  {
+    "$description": "Risograph: GladOffice style tokens, generated from the style data",
+    "$extensions": { "com.gladoffice.style": { "id": "risograph", "name": "Risograph",
+      "schemes": ["light", "dark"], "ratio": 1.25,
+      "css": { "border": "none", "rule": "4px dotted var(--color-border)", "shadow-1": "none", "shadow-2": "none" } } },
+    "color": { "light": { "bg": { "$type": "color", "$value": { "colorSpace": "srgb",
+      "components": [1, 0.9765, 0.9412], "hex": "#fff9f0" } }, … }, "dark": { … } },
+    "font": { "family": { "heading": { "$type": "fontFamily", "$value": ["Anton", "sans-serif"] }, … },
+      "size": { "display": { "$type": "dimension", "$value": { "value": 49, "unit": "px" } }, … },
+      "weight": { … }, "leading": { … } },
+    "space": { "1": { "$type": "dimension", "$value": { "value": 4, "unit": "px" } }, … },
+    "radius": { … }
+  }
+  ```
+
+- **links.json.**
+  `{ id, name, page, pictures: [{ theme, url, thumb }], fonts: [{ family, roles, css }] }`:
+  the style's page on the style site
+  (`https://gladoffice.com/styles/<id>`), its showcase pictures (`stimuli/manifest.json`,
+  themes still, scene and person in that order, on the picture site their name says) with
+  their thumbnails, and each family's stylesheet on the font site with the roles it plays
+  (CJK faces included). Pictures are linked, never copied: they are not in the repository
+  (6, Image library).
+- **DESIGN.md.** `stylePrompt` with `kind: 'designmd'` in English, fonts from the GladOffice
+  font site, and the pictures as its examples (8.1, "Examples to study").
+
+**Data subpaths.** The style data, prompts, tokens and the bundle export do not need
+artboard; only the engine (applying a style to a document) does. So the package's subpaths
+are in two groups:
+
+- **data** (no `@gladoffice/artboard` in their import closure, type imports included): `.`
+  (the design core), `./prompt`, `./designmd`, `./picker`, `./tokens`, and the bundle export
+  `tools/export/bundles.ts`;
+- **engine** (import `@gladoffice/artboard/model`): `./engine`, `./engine/blank`,
+  `./designmd/import`.
+
+The two artboard types the item data named, `StrokeKind` and the motion effects, are spelled
+out in `src/items/`; a type test keeps them equal to artboard's.
+
+Acceptance (`packages/stylepick/tests/data-closure.test.ts`): `the style data subpath does not
+import artboard`, `the engine still reaches artboard, so the scan sees an import when there
+is one`, `the data's stroke kinds and motion effects are artboard's`;
+(`packages/stylepick/tests/bundles.test.ts`): `every style exports a complete bundle`,
+`bundle tokens match the style data`, `tokens.css says what the DESIGN.md says`, `the CSS
+variables parse`, `tokens.json is a DTCG file`, `links point at the style page, its pictures
+and its fonts`, `the export is deterministic`, `the command writes the folders and the index`.
 
 ## 9. Tests
 

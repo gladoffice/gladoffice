@@ -10,9 +10,9 @@ import {
   fileKind,
   homeCategories,
   viewerKinds,
-} from '../../../../web/src/file-kind'
-import { en as shell } from '../../../../web/src/i18n/en'
-import { newRoute } from '../../../../web/src/new-links'
+} from '@gladoffice/web/src/file-kind'
+import { en as shell } from '@gladoffice/web/src/i18n/en'
+import { newRoute } from '@gladoffice/web/src/new-links'
 
 export interface AppData {
   /** each kind's extensions, as file-kind lists them */

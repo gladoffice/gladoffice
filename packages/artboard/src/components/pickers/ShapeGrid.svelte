@@ -33,11 +33,11 @@
 {#each groups as group (group.id)}
   {#if group.shapes.length}
     {#if group.label}
-      <div class="px-3 pt-3 pb-1 text-[11px] font-semibold uppercase tracking-wide text-ink-400">
+      <div class="group-label">
         {t(group.label)}
       </div>
     {/if}
-    <div class="grid {ids ? 'grid-cols-5' : 'grid-cols-4'} gap-1 px-3">
+    <div class="shapes" class:ids>
       {#each group.shapes as def (def.id)}
         <button
           type="button"
@@ -48,16 +48,10 @@
           {draggable}
           ondragstart={draggable ? dragPayload({ kind: 'shape', shapeId: def.id }) : undefined}
           onclick={() => onPick(def.id)}
-          class="group aspect-square rounded-lg p-1.5 transition-colors hover:bg-brand-50 {current ===
-          def.id
-            ? 'bg-brand-50'
-            : ''}"
+          class="shape"
+          class:on={current === def.id}
         >
-          <svg
-            viewBox="0 0 100 100"
-            preserveAspectRatio="xMidYMid meet"
-            class="h-full w-full text-ink-400 transition-colors group-hover:text-brand-600"
-          >
+          <svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" class="preview">
             {#if def.preset}
               {@const g = preview(def.id)}
               {#if !def.outline}
@@ -93,3 +87,61 @@
     </div>
   {/if}
 {/each}
+
+<style>
+  .group-label {
+    padding-inline: 0.75rem;
+    padding-top: 0.75rem;
+    padding-bottom: 0.25rem;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.025em;
+    color: var(--color-ink-400);
+    text-transform: uppercase;
+  }
+
+  .shapes {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.25rem;
+    padding-inline: 0.75rem;
+  }
+
+  .shapes.ids {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .shape {
+    aspect-ratio: 1 / 1;
+    border-radius: 0.5rem;
+    padding: 0.375rem;
+    transition-property:
+      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+
+  .shape.on {
+    background-color: var(--color-brand-50);
+  }
+
+  .preview {
+    height: 100%;
+    width: 100%;
+    color: var(--color-ink-400);
+    transition-property:
+      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+
+  @media (hover: hover) {
+    .shape:hover {
+      background-color: var(--color-brand-50);
+    }
+
+    .shape:hover .preview {
+      color: var(--color-brand-600);
+    }
+  }
+</style>

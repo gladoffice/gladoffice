@@ -5,14 +5,8 @@ import { trustedHtml } from '@gladoffice/platform/trusted-types'
  * Heading 1 with its headings, paragraphs, lists, tables and pictures, through the
  * repository's Word writer (`@gladoffice/markdown-docx`), loaded on use.
  */
+import { bytesToDataUrl, toBase64 } from '@gladoffice/platform/base64'
 import type { Book } from '../book'
-
-function base64(bytes: Uint8Array): string {
-  let s = ''
-  for (let i = 0; i < bytes.length; i += 0x8000)
-    s += String.fromCharCode(...bytes.subarray(i, i + 0x8000))
-  return btoa(s)
-}
 
 /** one HTML body: every chapter under its title, pictures inline as data URLs */
 function bookHtml(book: Book, pictures = true): string {
@@ -24,7 +18,7 @@ function bookHtml(book: Book, pictures = true): string {
     for (const img of doc.querySelectorAll('img')) {
       const file = files.get(img.getAttribute('src') ?? '')
       if (pictures && file && /^image\/(png|jpeg|gif|webp|avif)$/.test(file.mediaType))
-        img.setAttribute('src', `data:${file.mediaType};base64,${base64(file.bytes)}`)
+        img.setAttribute('src', bytesToDataUrl(file.bytes, file.mediaType))
       else img.replaceWith(doc.createTextNode(img.getAttribute('alt') ?? ''))
     }
     for (const svg of doc.querySelectorAll('svg')) svg.remove()
@@ -71,7 +65,7 @@ async function inlineImage(src: string) {
     }
     bitmap.close()
     return {
-      base64: base64(bytes),
+      base64: toBase64(bytes),
       mime: mime as 'image/png' | 'image/jpeg' | 'image/gif',
       ...size,
     }

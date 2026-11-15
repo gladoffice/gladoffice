@@ -40,10 +40,6 @@
   const railed = $derived(resolveKind(editor.doc) === 'deck' && !narrow.current)
   const folded = $derived(railed ? ui.railCollapsed : ui.pagesFolded(isVideo(editor.doc)))
 
-  /** IconBtn's look at the status bar's size (docs/spec/editors.md, Status bar zoom group) */
-  const BUTTON =
-    'flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-ink-700 transition-colors hover:bg-ink-100 disabled:pointer-events-none'
-
   /** a tooltip with its shortcut, in this system's key names: "Fit width (Ctrl+Alt+0)" */
   const tip = (label: string, keys?: string) => ({
     title: keys ? `${label} (${platformShortcuts(keys, locale.current)})` : label,
@@ -52,9 +48,7 @@
   const scenes = $derived(isVideo(editor.doc))
 </script>
 
-<div
-  class="flex h-9 shrink-0 items-center gap-2 border-t border-ink-100 bg-surface px-3 text-xs text-ink-500"
->
+<div class="status-bar">
   <button
     type="button"
     onclick={() => (railed ? ui.toggleRail() : ui.togglePages(scenes))}
@@ -66,21 +60,20 @@
       : folded
         ? t('Show pages')
         : t('Hide pages')}
-    class="flex items-center gap-1.5 rounded-md px-1.5 py-1 font-medium transition-colors hover:bg-ink-100 {folded
-      ? 'text-ink-500'
-      : 'text-brand-600'}"
+    class="pages-toggle"
+    class:folded
   >
     <Icon icon={GalleryHorizontal} size={14} />
     {scenes
       ? t('Scene {n} / {total}', { n: editor.pageIndex + 1, total: editor.doc.pages.length })
       : t('Page {n} / {total}', { n: editor.pageIndex + 1, total: editor.doc.pages.length })}
   </button>
-  <span class="hidden text-ink-300 sm:inline">·</span>
-  <span class="hidden sm:inline">
+  <span class="dot">·</span>
+  <span class="page-size">
     {editor.doc.width} × {pageHeight(editor.doc, editor.page)} px
   </span>
 
-  <div class="ml-auto hidden items-center gap-1 sm:flex">
+  <div class="views">
     {#if resolveKind(editor.doc) === 'deck'}
       <IconBtn
         label={editor.masterView ? t('Close Master View') : t('Slide Master')}
@@ -90,9 +83,8 @@
           if (editor.masterView) editor.closeMasterView()
           else editor.enterMasterView()
         }}
-        class="h-7 w-7"
       >
-        <span data-slide-master-toggle class="contents"
+        <span data-slide-master-toggle class="icon-hook"
           ><Icon icon={PanelsTopLeft} size={14} /></span
         >
       </IconBtn>
@@ -103,9 +95,8 @@
           ui.sorter = false
           ui.outline = !ui.outline
         }}
-        class="h-7 w-7"
       >
-        <span data-outline-toggle class="contents"><Icon icon={ListTree} size={14} /></span>
+        <span data-outline-toggle class="icon-hook"><Icon icon={ListTree} size={14} /></span>
       </IconBtn>
       <IconBtn
         label={t('Reading View')}
@@ -113,9 +104,8 @@
           ui.reading = true
           ui.presenting = true
         }}
-        class="h-7 w-7"
       >
-        <span data-reading-view class="contents"><Icon icon={BookOpen} size={14} /></span>
+        <span data-reading-view class="icon-hook"><Icon icon={BookOpen} size={14} /></span>
       </IconBtn>
       <IconBtn
         label={ui.sorter ? t('Normal') : t('Slide Sorter')}
@@ -124,16 +114,11 @@
           ui.outline = false
           ui.sorter = !ui.sorter
         }}
-        class="h-7 w-7"
       >
         <Icon icon={LayoutGrid} size={14} />
       </IconBtn>
     {/if}
-    <IconBtn
-      label={t('Keyboard shortcuts (?)')}
-      onclick={() => (ui.dialog = 'shortcuts')}
-      class="h-7 w-7"
-    >
+    <IconBtn label={t('Keyboard shortcuts (?)')} onclick={() => (ui.dialog = 'shortcuts')}>
       <Icon icon={Keyboard} size={14} />
     </IconBtn>
   </div>
@@ -156,11 +141,11 @@
     onZoomIn={() => editor.zoomBy(1.2)}
     onFitWidth={() => fitCanvas('width')}
     onFitPage={() => fitCanvas('page')}
-    class="ml-auto flex items-center gap-0.5 sm:ml-0"
-    buttonClass={BUTTON}
-    sliderClass="hidden sm:flex"
-    percentClass="w-12 rounded-md py-1 text-center font-semibold tabular-nums text-ink-700 transition-colors hover:bg-ink-100"
-    fieldClass="w-12 rounded-md border border-ink-200 bg-surface py-0.5 text-center font-semibold tabular-nums text-ink-800 outline-none focus:border-brand-400"
+    class="zoom"
+    buttonClass="zoom-btn"
+    sliderClass="zoom-slider-wide"
+    percentClass="zoom-percent"
+    fieldClass="zoom-field"
   >
     {#snippet before()}
       <IconBtn
@@ -169,7 +154,7 @@
           ? t('Play full screen (Ctrl+Alt+P)')
           : t('Present full screen (Ctrl+Alt+P)')}
         onclick={() => (ui.presenting = true)}
-        class="hidden h-7 w-7 sm:flex"
+        class="present"
         data-status-present
       >
         <Icon icon={Play} size={14} />
@@ -177,3 +162,172 @@
     {/snippet}
   </ZoomGroup>
 </div>
+
+<style>
+  .status-bar {
+    display: flex;
+    height: 2.25rem;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.5rem;
+    border-top-style: solid;
+    border-top-width: 1px;
+    border-color: var(--color-ink-100);
+    background-color: var(--color-surface);
+    padding-inline: 0.75rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    color: var(--color-ink-500);
+  }
+
+  .pages-toggle {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    border-radius: 0.375rem;
+    padding-inline: 0.375rem;
+    padding-block: 0.25rem;
+    font-weight: 500;
+    color: var(--color-brand-600);
+    transition-property:
+      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+
+  .pages-toggle.folded {
+    color: var(--color-ink-500);
+  }
+
+  @media (hover: hover) {
+    .pages-toggle:hover {
+      background-color: var(--color-ink-100);
+    }
+  }
+
+  .dot,
+  .page-size {
+    display: none;
+  }
+
+  .dot {
+    color: var(--color-ink-300);
+  }
+
+  .views {
+    margin-left: auto;
+    display: none;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  @media (width >= 40rem) {
+    .dot,
+    .page-size {
+      display: inline;
+    }
+
+    .views {
+      display: flex;
+    }
+  }
+
+  .icon-hook {
+    display: contents;
+  }
+
+  /* Present (an IconBtn) and the zoom group (@gladoffice/ui ZoomGroup) take these classes
+     as props */
+  .status-bar :global(.present) {
+    display: none;
+  }
+
+  .status-bar :global(.zoom) {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 0.125rem;
+  }
+
+  .status-bar :global(.zoom-slider-wide) {
+    display: none;
+  }
+
+  @media (width >= 40rem) {
+    .status-bar :global(.present) {
+      display: flex;
+    }
+
+    .status-bar :global(.zoom) {
+      margin-left: 0;
+    }
+
+    .status-bar :global(.zoom-slider-wide) {
+      display: flex;
+    }
+  }
+
+  /* IconBtn's look at the status bar's size (docs/spec/editors.md, Status bar zoom group) */
+  .status-bar :global(.zoom-btn) {
+    display: flex;
+    height: 1.75rem;
+    width: 1.75rem;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.5rem;
+    color: var(--color-ink-700);
+    transition-property:
+      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+
+  .status-bar :global(.zoom-btn:disabled) {
+    pointer-events: none;
+  }
+
+  .status-bar :global(.zoom-percent) {
+    width: 3rem;
+    border-radius: 0.375rem;
+    padding-block: 0.25rem;
+    text-align: center;
+    font-weight: 600;
+    color: var(--color-ink-700);
+    font-variant-numeric: tabular-nums;
+    transition-property:
+      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+
+  @media (hover: hover) {
+    .status-bar :global(.zoom-btn:hover),
+    .status-bar :global(.zoom-percent:hover) {
+      background-color: var(--color-ink-100);
+    }
+  }
+
+  .status-bar :global(.zoom-field) {
+    width: 3rem;
+    border-radius: 0.375rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    background-color: var(--color-surface);
+    padding-block: 0.125rem;
+    text-align: center;
+    font-weight: 600;
+    color: var(--color-ink-800);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* the editor's keyboard-focus ring (editor.css) still wins while focused, as before */
+  .status-bar :global(.zoom-field:not(:focus-visible)) {
+    outline-style: none;
+  }
+
+  .status-bar :global(.zoom-field:focus) {
+    border-color: var(--color-brand-400);
+  }
+</style>

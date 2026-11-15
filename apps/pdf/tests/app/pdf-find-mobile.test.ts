@@ -10,6 +10,7 @@ import { createBlankDocument } from '@/engine/pdfium/create';
 import { annotationStore } from '@/app/stores/annotationStore';
 import { viewStore } from '@/app/stores/viewStore';
 import { initI18n, changeLanguage } from '@/app/i18n';
+import findBarSource from '@/app/components/FindBar.svelte?raw';
 
 let component: ReturnType<typeof mount>;
 beforeEach(async () => {
@@ -43,14 +44,14 @@ it('PDF Find wraps narrow controls and preserves keyboard search navigation', ()
   const view = render();
   const bar = view.getByTestId('find-bar');
   const input = view.getByTestId('find-input');
-  expect(bar).toHaveClass(
-    'min-w-0',
-    'flex-wrap',
-    'sm:flex-nowrap',
-    'max-h-[50%]',
-    'overflow-y-auto',
-  );
-  expect(input).toHaveClass('min-w-0', 'w-full', 'sm:w-56');
+  expect(bar).toHaveClass('find-bar');
+  expect(input).toHaveClass('find-input');
+  // narrow: the bar wraps and scrolls, the field takes a whole line (FindBar's styles)
+  const barRule = /\n  \.find-bar \{([^}]*)\}/.exec(findBarSource)![1];
+  expect(barRule).toContain('flex-wrap: wrap;');
+  expect(barRule).toContain('max-height: 50%;');
+  expect(barRule).toContain('overflow-y: auto;');
+  expect(findBarSource).toMatch(/\.find-input \{[^}]*width: 100%;[^}]*\}/);
   expect(input).toHaveFocus();
   fireEvent.input(input, { target: { value: 'Mobile' } });
   expect(annotationStore.getState().findQuery).toBe('Mobile');

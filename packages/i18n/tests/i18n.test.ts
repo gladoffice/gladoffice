@@ -6,6 +6,7 @@ import {
   format,
   htmlDir,
   htmlLang,
+  isApplePlatform,
   isLang,
   isRtlLang,
   joinList,
@@ -245,7 +246,7 @@ describe('shortcut rewrite order', () => {
 })
 
 describe('createI18n', () => {
-  const t = createI18n({
+  const dicts = {
     zh: { hello: '你好 {name}', plain: '文件' },
     en: { hello: 'Hello {name}', plain: 'Files' },
     ja: { hello: 'こんにちは {name}', plain: 'ファイル' },
@@ -267,7 +268,8 @@ describe('createI18n', () => {
     hi: { hello: 'नमस्ते {name}', plain: 'फ़ाइलें' },
     'zh-TW': { hello: '你好 {name}', plain: '檔案' },
     vi: { hello: 'Xin chao {name}', plain: 'Tep' },
-  })
+  }
+  const t = createI18n(dicts)
 
   it('translates per language with interpolation', () => {
     expect(t('zh', 'hello', { name: '世界' })).toBe('你好 世界')
@@ -282,6 +284,12 @@ describe('createI18n', () => {
     expect(t('he', 'plain')).toBe('קבצים')
     expect(t('cs', 'plain')).toBe('Soubory')
     expect(t('zh-TW', 'plain')).toBe('檔案')
+  })
+
+  it('a partial dictionary falls back to the English string', () => {
+    // a shard that predates a key: the type says complete, the runtime object is not
+    const partial = createI18n({ ...dicts, fr: {} as (typeof dicts)['fr'] })
+    expect(partial('fr', 'plain')).toBe('Files')
   })
 })
 
@@ -327,5 +335,35 @@ describe('joinList', () => {
     expect(joinList(['色', 'フォント'], 'ja')).toBe('色、フォント')
     expect(joinList(['الألوان', 'الخطوط'], 'ar')).toBe('الألوان والخطوط')
     expect(joinList(['one'], 'en')).toBe('one')
+  })
+})
+
+describe('isApplePlatform', () => {
+  it('counts every Apple keyboard platform', () => {
+    for (const platform of ['MacIntel', 'macOS', 'iPhone', 'iPad', 'iPod touch', 'iOS'])
+      expect(isApplePlatform(platform), platform).toBe(true)
+  })
+
+  it('leaves Windows, Linux, Android and ChromeOS on Ctrl', () => {
+    for (const platform of [
+      'Win32',
+      'Windows',
+      'Linux x86_64',
+      'Linux',
+      'Android',
+      'Chrome OS',
+      'CrOS',
+      '',
+    ])
+      expect(isApplePlatform(platform), platform).toBe(false)
+  })
+
+  it('prefers the user-agent data platform and falls back to navigator.platform, then Node', () => {
+    expect(isApplePlatform(undefined, 'MacIntel')).toBe(true)
+    expect(isApplePlatform('Windows', 'MacIntel')).toBe(false)
+    expect(isApplePlatform('', 'iPad')).toBe(true)
+    expect(isApplePlatform(undefined, undefined, 'darwin')).toBe(true)
+    expect(isApplePlatform(undefined, undefined, 'linux')).toBe(false)
+    expect(isApplePlatform()).toBe(false)
   })
 })

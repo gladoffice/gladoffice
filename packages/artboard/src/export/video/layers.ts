@@ -3,8 +3,10 @@
 // GIF export): the background and the still elements between animated ones, and each
 // animated element, paragraph, part or clip on its own, in paint order. Each layer is
 // rasterised once through the PNG export's path (the page as the exports render it,
-// captured by modern-screenshot with the page-picture fonts), cropped to what it draws; a
-// count up once per number, a boil once per frame. A layer whose effect canvas 2D cannot
+// captured by modern-screenshot with the page-picture fonts), over the part of its own box
+// the frames show, at the largest scale they show it (capture.ts), cropped to what it
+// draws; a count up once per number, a boil once per frame. A zoom deeper than the
+// pixel caps allow is captured as the player shows it for those frames. A layer whose effect canvas 2D cannot
 // draw from one picture (text segments, overlays, a computed style, a stroke drawn along
 // its length, an outline morph, a text mark) is captured as the player shows it, frame by
 // frame, while that effect plays: the page stays mounted for it until the export lets go.
@@ -19,12 +21,16 @@ import { boilId } from '../../animation/parts'
 import { pictureFonts, mountRenderedPage } from '../rasterize'
 import { decodeDataUrl } from '../html/assets'
 import type { LayerPictures, Picture } from './draw'
-import { IDENTITY, mul, translate, type Mat, type PageMeta } from './scene'
+import { IDENTITY, mul, pageOps, translate, type Mat, type PageMeta } from './scene'
+import { sampleTimeline } from '../../animation/sample'
+import { pageTexts } from './plan'
+import { extentOf, planCapture, type Rect } from './capture'
 import { allSteps, boxOf, splitLayers } from './split'
 import { glyphLayout, scaledGlyphs, type GlyphLayout } from './glyphs'
 import { model3dClip, modelBytes, type Model3dClip } from './model3d'
 import { cropGeometry } from '../../utils/crop'
 import { artworkFontCss, artworkFrameWithFonts } from '../../media/artwork'
+import { svgArtwork, type SvgArtworkModule } from '../../host/capabilities'
 
 /** a page ready to draw: its layers' pictures and the clips it plays */
 export interface CapturedPage {
@@ -73,8 +79,9 @@ function svgOf(src: string): string | null {
 
 /**
  * The animated SVG editor pictures of a page's layers (`LayerMeta.artwork`) as clips, at
- * `scale` output px per page px. The editor's sampler (`@gladoffice/svg/artwork`) is
- * loaded only when there is one; a picture it cannot open is left out (it shows still).
+ * `scale` output px per page px. The editor's sampler (`svgArtwork()`, the SVG editor's
+ * `@gladoffice/svg/artwork`) is loaded only when there is one; a picture it cannot open is
+ * left out (it shows still).
  */
 export async function openArtwork(
   page: Page,
@@ -82,13 +89,13 @@ export async function openArtwork(
   scale: number,
 ): Promise<ArtworkClip[]> {
   const out: ArtworkClip[] = []
-  let sampler: typeof import('@gladoffice/svg/artwork') | null = null
+  let sampler: SvgArtworkModule | null = null
   for (const layer of meta.layers) {
     if (!layer.artwork || !layer.media) continue
     const el = findElement(page.elements, layer.media)?.el
     const text = el?.type === 'image' ? svgOf(el.src) : null
     if (!el || el.type !== 'image' || text === null) continue
-    sampler ??= await import('@gladoffice/svg/artwork')
+    sampler ??= await svgArtwork()
     const clock = sampler.artworkClock(text)
     if (!clock) continue
     // its text's fonts, which an image cannot see on the page, go into every frame
@@ -208,7 +215,12 @@ async function crop(
   const image = await createImageBitmap(canvas, x0, y0, x1 - x0, y1 - y0)
   return {
     image,
-    rect: { x: x0 / scale, y: y0 / scale, w: (x1 - x0) / scale, h: (y1 - y0) / scale },
+    rect: {
+      x: x0 / scale,
+      y: y0 / scale,
+      w: (x1 - x0) / scale,
+      h: (y1 - y0) / scale,
+    },
   }
 }
 
@@ -274,6 +286,12 @@ export async function openPage(
     video?: boolean
     /** false: text effects are captured as the player shows them too (tests compare) */
     glyphs?: boolean
+    /**
+     * ms on the page's clock of every frame the export draws of it (plan.ts `pageFrames`):
+     * what each layer's picture covers and its scale follow from them (capture.ts); absent,
+     * each layer is captured where it rests on the page at the output size
+     */
+    times?: number[]
   },
 ): Promise<PageSession> {
   const clicks = opts.clicks ?? []
@@ -398,25 +416,90 @@ export async function openPage(
         if (n.isConnected) n.style.visibility = layer === 0 ? 'visible' : 'hidden'
     }
 
+    // what each layer's picture covers and at what scale (capture.ts): the frames' draw
+    // ops, and each layer's rendered boxes at rest
+    const rootBox = root.getBoundingClientRect()
+    const px = width / (rootBox.width || width)
+    const boxes: Rect[][] = units.map(() => [])
+    const measure = (i: number, node: Element) => {
+      for (const n of [node, ...node.querySelectorAll('*')]) {
+        const r = n.getBoundingClientRect()
+        boxes[i]!.push({
+          x: (r.left - rootBox.left) * px,
+          y: (r.top - rootBox.top) * px,
+          w: r.width * px,
+          h: r.height * px,
+        })
+      }
+    }
+    for (const [n, i] of layerOfEl) if (!groups.has(n)) measure(i, n)
+    for (const [n, i] of layerOfSub) measure(i, n)
+    const texts = pageTexts(page)
+    const frameOps = (opts.times ?? []).map((local) => ({
+      local,
+      ops: pageOps(meta, sampleTimeline(timeline, local, { clicks, texts }), new Map(), local),
+    }))
+    const copies = meta.layers.map((lm) => {
+      const last = lm.chain.at(-1)
+      const count = last ? counts.get(last) : undefined
+      return 1 + (count ? new Set(count.frames).size : 0) + (lm.boil?.length ?? 0)
+    })
+    const plan = planCapture(meta, frameOps, boxes.map(extentOf), opts.scale, copies)
+    plan.deep.forEach((windows, i) => {
+      if (windows.length) meta.layers[i]!.sampled = [...(meta.layers[i]!.sampled ?? []), ...windows]
+    })
+
     const options: Options & { autoDestruct: boolean } = {
       scale: opts.scale,
       font: await (opts.fonts ?? pictureFonts())(root),
       autoDestruct: false,
     }
     context = await shot.createContext(root, options)
-    const capture = async (whole = false) =>
-      crop(await shot.domToCanvas(context!), opts.scale, whole)
+    const pageRect: Rect = { x: 0, y: 0, w: width, h: height }
+    /**
+     * the shown nodes over `region` (page px) at `scale` output px per page px, cropped:
+     * the page's own box when the region is the page, else the page moved under it with
+     * nothing clipped at its edge
+     */
+    const capture = async (whole = false, region = pageRect, scale = opts.scale) => {
+      const c = context!
+      const atPage = region.x === 0 && region.y === 0 && region.w === width && region.h === height
+      c.scale = scale
+      // whole px: the canvas is the region's size at the scale, rounded up
+      c.width = atPage ? width : (Math.ceil(region.w * scale) + 0.01) / scale
+      c.height = atPage ? height : (Math.ceil(region.h * scale) + 0.01) / scale
+      c.style = atPage
+        ? null
+        : {
+            width: `${width}px`,
+            height: `${height}px`,
+            overflow: 'visible',
+            transform: `translate(${-region.x}px, ${-region.y}px)`,
+          }
+      const p = await crop(await shot.domToCanvas(c), scale, whole)
+      if (p && !atPage) {
+        p.rect.x += region.x
+        p.rect.y += region.y
+      }
+      return p
+    }
     // text cut into pieces is captured at twice the size: a piece scaled or moved by a
     // fraction of a pixel then looks as the player's text, drawn at that size and place
     const fine = async () => {
-      fineContext ??= await shot.createContext(root, { ...options, scale: opts.scale * 2 })
+      fineContext ??= await shot.createContext(root, {
+        ...options,
+        scale: opts.scale * 2,
+      })
       return crop(await shot.domToCanvas(fineContext), opts.scale * 2, false)
     }
 
     const layers: LayerPictures[] = []
     for (let i = 0; i < units.length; i++) {
       show(i)
-      const pictures: LayerPictures = { picture: await capture(i === 0) }
+      const { rect, scale } = plan.layers[i]!
+      const pictures: LayerPictures = {
+        picture: await capture(i === 0, rect, scale),
+      }
       const lm = meta.layers[i]!
       const last = lm.chain.at(-1)
       const node = last ? elNodes.get(last) : undefined
@@ -435,7 +518,7 @@ export async function openPage(
             textNode.data = original.slice(0, n) + frame + original.slice(n + count.number.length)
             const key =
               textEl.text.slice(0, at) + frame + textEl.text.slice(at + count.number.length)
-            const p = await capture()
+            const p = await capture(false, rect, scale)
             if (p) pictures.texts.set(key, p)
             keys.push(key)
           }
@@ -449,7 +532,7 @@ export async function openPage(
         pictures.boil = new Map()
         for (const k of lm.boil) {
           node.style.filter = `url(#${boilId(last, k)})`
-          const p = await capture()
+          const p = await capture(false, rect, scale)
           if (p) pictures.boil.set(k, p)
         }
         node.style.filter = was
@@ -522,7 +605,13 @@ export async function openPage(
         layouts.set(
           key,
           (layout = glyphLayout(
-            { root, width, scale: opts.scale, show: () => show(layer), capture: fine },
+            {
+              root,
+              width,
+              scale: opts.scale,
+              show: () => show(layer),
+              capture: fine,
+            },
             node,
             step,
           )),

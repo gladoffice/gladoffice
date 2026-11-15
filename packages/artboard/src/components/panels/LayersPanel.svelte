@@ -258,13 +258,10 @@
     if (i === undefined) return null
     return { top: (drop.place === 'below' ? i + 1 : i) * rowHeight, depth: rows[i]!.depth }
   })
-
-  const ROW_BTN =
-    'flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-ink-400 transition-all hover:bg-ink-100 hover:text-ink-700 pointer-coarse:h-9 pointer-coarse:w-9'
 </script>
 
 {#if !rows.length}
-  <div class="px-6 py-10 text-center text-xs text-ink-400">{t('No elements yet')}</div>
+  <div class="empty">{t('No elements yet')}</div>
 {:else}
   <div
     bind:this={list}
@@ -272,7 +269,7 @@
     aria-label={t('Layers')}
     aria-multiselectable="true"
     tabindex="-1"
-    class="relative my-2"
+    class="tree"
     style="height:{rows.length * rowHeight}px"
     ondragover={(e) => {
       if (drag) e.preventDefault()
@@ -301,29 +298,26 @@
         onfocus={() => (focusId = el.id)}
         onkeydown={(e) => onKeyDown(e, i)}
         onclick={(e) => pick(el.id, { range: e.shiftKey, toggle: e.ctrlKey || e.metaKey })}
-        class="group absolute inset-x-2 flex cursor-pointer items-center gap-1.5 rounded-lg pr-1 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-brand-500 {isSelected
-          ? 'bg-brand-50 ring-1 ring-brand-200'
-          : 'hover:bg-ink-50'} {el.hidden ? 'opacity-50' : ''}"
+        class="treeitem"
+        class:selected={isSelected}
+        class:is-hidden={el.hidden}
         style="top:{i * rowHeight}px;height:{rowHeight}px;padding-left:{4 + row.depth * INDENT}px"
       >
         <span
           role="presentation"
-          class="flex h-5 w-4 shrink-0 items-center justify-center text-ink-400 pointer-coarse:h-9 pointer-coarse:w-7 {row.branch
-            ? 'hover:text-ink-700'
-            : 'invisible'}"
+          class="expander"
+          class:branch={row.branch}
           onclick={(e) => {
             e.stopPropagation()
             if (row.branch) setExpanded(el.id, !row.expanded)
           }}
         >
-          <Icon
-            icon={ChevronRight}
-            size={12}
-            class="transition-transform {row.expanded ? 'rotate-90' : ''}"
-          />
+          <Icon icon={ChevronRight} size={12} class="caret {row.expanded ? 'open' : ''}" />
         </span>
         <span
-          class={isSelected ? 'text-brand-600' : frame ? 'text-ink-600' : 'text-ink-400'}
+          class="kind"
+          class:frame
+          class:selected={isSelected}
           title={frame ? t('Layout frame') : undefined}
           data-layout-frame={frame || undefined}
         >
@@ -342,12 +336,12 @@
               e.stopPropagation()
             }}
             onclick={(e) => e.stopPropagation()}
-            class="min-w-0 flex-1 rounded border border-brand-300 bg-surface px-1 py-0.5 text-xs text-ink-900 outline-none"
+            class="rename"
           />
         {:else}
           <span
             role="presentation"
-            class="min-w-0 flex-1 truncate text-xs text-ink-700"
+            class="name"
             ondblclick={(e) => {
               e.stopPropagation()
               renamingId = el.id
@@ -366,9 +360,8 @@
             e.stopPropagation()
             toggle(el.id, 'hidden')
           }}
-          class="{ROW_BTN} {el.hidden
-            ? ''
-            : 'opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 pointer-coarse:opacity-100'}"
+          class="row-btn"
+          class:reveal={!el.hidden}
         >
           <Icon icon={el.hidden ? EyeOff : Eye} size={13} />
         </button>
@@ -381,9 +374,8 @@
             e.stopPropagation()
             toggle(el.id, 'locked')
           }}
-          class="{ROW_BTN} {el.locked
-            ? ''
-            : 'opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 pointer-coarse:opacity-100'}"
+          class="row-btn"
+          class:reveal={!el.locked}
         >
           <Icon icon={el.locked ? Lock : LockOpen} size={13} />
         </button>
@@ -391,9 +383,196 @@
     {/each}
     {#if indicator}
       <div
-        class="pointer-events-none absolute right-2 h-0.5 -translate-y-px rounded-full bg-brand-500"
+        class="drop-line"
         style="top:{indicator.top}px;left:{8 + 4 + indicator.depth * INDENT}px"
       ></div>
     {/if}
   </div>
 {/if}
+
+<style>
+  .empty {
+    padding-inline: 1.5rem;
+    padding-block: 2.5rem;
+    text-align: center;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    color: var(--color-ink-400);
+  }
+
+  .tree {
+    position: relative;
+    margin-block: 0.5rem;
+  }
+
+  .treeitem {
+    position: absolute;
+    inset-inline: 0.5rem;
+    display: flex;
+    cursor: pointer;
+    align-items: center;
+    gap: 0.375rem;
+    border-radius: 0.5rem;
+    padding-right: 0.25rem;
+    transition-property:
+      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+    outline-style: none;
+  }
+
+  .treeitem.selected {
+    background-color: var(--color-brand-50);
+    box-shadow: 0 0 0 1px var(--color-brand-200);
+  }
+
+  .treeitem:focus-visible {
+    box-shadow: 0 0 0 2px var(--color-brand-500);
+  }
+
+  @media (hover: hover) {
+    .treeitem:not(.selected):hover {
+      background-color: var(--color-ink-50);
+    }
+  }
+
+  .treeitem.is-hidden {
+    opacity: 50%;
+  }
+
+  .expander {
+    display: flex;
+    height: 1.25rem;
+    width: 1rem;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-ink-400);
+  }
+
+  @media (pointer: coarse) {
+    .expander {
+      height: 2.25rem;
+      width: 1.75rem;
+    }
+  }
+
+  .expander:not(.branch) {
+    visibility: hidden;
+  }
+
+  @media (hover: hover) {
+    .expander.branch:hover {
+      color: var(--color-ink-700);
+    }
+  }
+
+  .expander :global(.caret) {
+    transition-property: transform, translate, scale, rotate;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+
+  .expander :global(.caret.open) {
+    rotate: 90deg;
+  }
+
+  .kind {
+    color: var(--color-ink-400);
+  }
+
+  .kind.frame {
+    color: var(--color-ink-600);
+  }
+
+  .kind.selected {
+    color: var(--color-brand-600);
+  }
+
+  .rename {
+    min-width: 0;
+    flex: 1;
+    border-radius: 0.25rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-brand-300);
+    background-color: var(--color-surface);
+    padding-inline: 0.25rem;
+    padding-block: 0.125rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    color: var(--color-ink-900);
+    outline-style: none;
+  }
+
+  .name {
+    min-width: 0;
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    color: var(--color-ink-700);
+  }
+
+  .row-btn {
+    display: flex;
+    height: 1.5rem;
+    width: 1.5rem;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.375rem;
+    color: var(--color-ink-400);
+    transition-property: all;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+
+  @media (pointer: coarse) {
+    .row-btn {
+      height: 2.25rem;
+      width: 2.25rem;
+    }
+  }
+
+  @media (hover: hover) {
+    .row-btn:hover {
+      color: var(--color-ink-700);
+      background-color: var(--color-ink-100);
+    }
+  }
+
+  /* Show/Hide and Lock show on the row's hover or focus while they are off; always on
+     touch screens */
+  .row-btn.reveal {
+    opacity: 0%;
+  }
+
+  .treeitem:focus-visible .row-btn.reveal {
+    opacity: 100%;
+  }
+
+  @media (pointer: coarse) {
+    .row-btn.reveal {
+      opacity: 100%;
+    }
+  }
+
+  @media (hover: hover) {
+    .treeitem:hover .row-btn.reveal {
+      opacity: 100%;
+    }
+  }
+
+  .drop-line {
+    pointer-events: none;
+    position: absolute;
+    right: 0.5rem;
+    height: 0.125rem;
+    translate: 0 -1px;
+    border-radius: calc(infinity * 1px);
+    background-color: var(--color-brand-500);
+  }
+</style>

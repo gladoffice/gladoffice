@@ -111,7 +111,6 @@ export const nl = {
   appHoleSize: 'Grootte van ringgat',
   appSelectDataSource: 'Gegevensbron selecteren',
   appSeriesNeedsValues: 'Reeks "{name}" heeft een waardenbereik nodig (bijv. B2:B13).',
-  appChartNoRepoint: 'Deze grafiek ondersteunt het opnieuw toewijzen van gegevensbereiken niet.',
   appKeepOneSeries: 'Behoud ten minste één reeks.',
   appNoCategoriesToSwitch: 'Geen categorieën om te wisselen.',
   appComboNoSelectData:

@@ -26,7 +26,7 @@ import { outsideApp, SURFACES, surfaceVariant, type Surface } from '../surface'
 import { stylepickDataDir } from '../resources'
 import { STYLE_PROMPT_CHOICES } from './guide'
 import { viewersGuide } from './viewers'
-import { createBriefs } from '../../../../apps/web/src/stylepick-brief'
+import { createBriefs } from '@gladoffice/stylepick/picker/brief'
 import { FILE_OPS, withFileOps } from '../formats/pptx-file-ops'
 import { closestStyles, styleIds } from '../formats/style-ids'
 import { DESIGN_MD_NOTE } from '../formats/design-md'
@@ -83,11 +83,11 @@ async function guide(args: ParsedArgs, ctx: CommandContext): Promise<CommandResu
     )
   }
   if (domain === 'design' && topic === 'design') {
-    const { DESIGN_GUIDE } = await import('../../../artboard/src/agent/design-guide')
+    const { DESIGN_GUIDE } = await import('@gladoffice/artboard/agent/design-guide')
     return { summary: DESIGN_GUIDE }
   }
   if (domain === 'design' && topic === 'check') {
-    const { CRITIC_GUIDE } = await import('../../../artboard/src/agent/critic')
+    const { CRITIC_GUIDE } = await import('@gladoffice/artboard/agent/critic')
     return { summary: CRITIC_GUIDE.replace(/overlay: true/, '--overlay <dir> (MCP overlay)') }
   }
   if (domain === '3d' && (topic === 'recipe' || topic === 'gallery')) {
@@ -283,7 +283,7 @@ export async function styleText(
   let text: string
   try {
     if (prompt) {
-      const { createPrompts } = await import('../../../../apps/web/src/stylepick-prompt')
+      const { createPrompts } = await import('@gladoffice/stylepick/prompt')
       text = await createPrompts(read)(style, {
         lang: locale,
         purpose: 'ai',

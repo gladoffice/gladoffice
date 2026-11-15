@@ -25,24 +25,50 @@
   }
 </script>
 
-<label class="flex shrink-0 items-center gap-1 text-xs text-ink-700">
+<label class="turn-field">
   <!-- a long translation is cut as the toolbar cuts long text, the whole of it in the tip -->
-  <span class="max-w-40 truncate text-ink-500" title={t('Turn speed (°/s)')}
-    >{t('Turn speed (°/s)')}</span
-  >
+  <span class="turn-label" title={t('Turn speed (°/s)')}>{t('Turn speed (°/s)')}</span>
   <input
     type="number"
     min="-360"
     max="360"
     step="5"
     value={el.turn ?? 0}
-    class="w-14 rounded border border-ink-200 bg-surface px-1"
+    class="turn-input"
     data-model3d-turn-speed
     onchange={(e) => void set(e.currentTarget)}
   />
 </label>
 
 <style>
+  .turn-field {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    color: var(--color-ink-700);
+  }
+
+  .turn-label {
+    max-width: 10rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--color-ink-500);
+  }
+
+  .turn-input {
+    width: 3.5rem;
+    border-radius: 0.25rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    background-color: var(--color-surface);
+    padding-inline: 0.25rem;
+  }
+
   /* 28 px high, as the clip fields */
   input {
     height: 28px;

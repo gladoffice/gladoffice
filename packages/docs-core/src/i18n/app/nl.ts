@@ -38,7 +38,6 @@ export const nl = {
   appSave: 'Opslaan',
   appUpdate: 'Bijwerken',
   appInsert: 'Invoegen',
-  appNew: 'Nieuw',
   appReady: 'Gereed',
   appParagraph: 'Alinea',
   appUntitledDocx: 'Naamloos.docx',
@@ -87,7 +86,6 @@ export const nl = {
   appExportingPdfPage: 'PDF exporteren… pagina {n} van {total}',
   appExportingHtml: 'HTML exporteren…',
   appExportPdf: 'PDF exporteren',
-  appExportHtml: 'HTML exporteren…',
   appExportHtmlSingle: 'HTML (één bestand)',
   appExportHtmlFolder: 'HTML (map met website .zip)',
   appExportHtmlFontUnavailable:

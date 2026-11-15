@@ -23,6 +23,6 @@ export type {
   PictureSlot,
   PictureSlotText,
   TemplateLibrary,
-} from './components/config'
+} from './host/catalog-types'
 export type { CanvasElement, Page, Template, TemplateMeta, UseNames } from './types'
 export type { SearchResources } from './search/templateSearch'

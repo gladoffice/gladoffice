@@ -44,12 +44,7 @@ const unsureFile = opt('--unsure')
 const decisionsFile = opt('--decisions')
 const decisions = decisionsFile ? JSON.parse(readFileSync(decisionsFile, 'utf8')) : {}
 const dir = join(TEMPLATES_ROOT, 'templates')
-const only = args.map((a) =>
-  a
-    .split('/')
-    .pop()
-    .replace(/\.json$/, ''),
-)
+const only = args.map((a) => /** @type {string} */ (a.split('/').pop()).replace(/\.json$/, ''))
 const files = readdirSync(dir)
   .filter((f) => f.endsWith('.json'))
   .filter((f) => !only.length || only.includes(f.replace(/\.json$/, '')))

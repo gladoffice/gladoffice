@@ -148,6 +148,25 @@ export function videoAt(plan: Pick<VideoPlan, 'pages'>, t: number): VideoMoment 
   return out
 }
 
+/**
+ * The ms on page `i`'s clock of every frame that draws it (`videoAt`: as the current page,
+ * or as the page before under a transition), in order
+ */
+export function pageFrames(plan: Pick<VideoPlan, 'pages'>, i: number, fps: number): number[] {
+  const page = plan.pages[i]
+  if (!page) return []
+  const end = page.start + page.duration + (plan.pages[i + 1]?.transition?.duration ?? 0)
+  const out: number[] = []
+  for (let n = Math.max(0, Math.floor((page.start * fps) / 1000)); ; n++) {
+    const t = frameTime(n, fps)
+    if (t >= end) break
+    const at = videoAt(plan, t)
+    if (at.current === i) out.push(at.local)
+    else if (at.previous?.index === i) out.push(at.previous.local)
+  }
+  return out
+}
+
 /** the text of each text element (a count up's number is replaced in it), by id */
 export function pageTexts(page: Page): Map<string, string> {
   const texts = new Map<string, string>()

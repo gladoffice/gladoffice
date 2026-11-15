@@ -10,10 +10,7 @@
   import { onMount, untrack, type Snippet } from 'svelte'
   import type { OccasionLinks, OccasionStrings } from '../lib/occasion.svelte'
   import OccasionMenu from './OccasionMenu.svelte'
-  import {
-    onStyleFavourites,
-    readStyleFavourites,
-  } from '../../../../packages/ui/src/style-favourites'
+  import { onStyleFavourites, readStyleFavourites } from '@gladoffice/ui/style-favourites'
   import {
     chooseOpen,
     favouriteRows,
@@ -34,7 +31,7 @@
     type Row,
   } from '../lib/browse'
   import { fold, matches, queryExpansion, type Entry } from '../lib/search-core'
-  import type { Expansion } from '../../../../packages/artboard/src/search/expand'
+  import type { Expansion } from '@gladoffice/artboard/search/expand'
   import {
     AXES,
     browseUrl,
@@ -187,7 +184,9 @@
   })
   const query = $derived(view.q?.trim() ? fold(view.q) : '')
   const matched = $derived.by(() => {
-    const filtered = view.favourites ? favouriteRows(rows, favourites, view) : filterRows(rows, view)
+    const filtered = view.favourites
+      ? favouriteRows(rows, favourites, view)
+      : filterRows(rows, view)
     if (!query) return filtered
     if (!entries) return []
     const keep = new Set(filtered.map((r) => r[0]))
@@ -216,9 +215,9 @@
       : subPage === 'favourites'
         ? 0
         : subPage.includes('/')
-        ? (tallied.get(subPage) ?? 0)
-        : subPage
-          ? (counts.get(subPage) ?? 0)
+          ? (tallied.get(subPage) ?? 0)
+          : subPage
+            ? (counts.get(subPage) ?? 0)
             : total,
   )
   const resultCount = $derived(

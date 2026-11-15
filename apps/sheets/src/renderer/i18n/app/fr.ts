@@ -114,7 +114,6 @@ export const fr = {
   appHoleSize: "Taille du trou de l'anneau",
   appSelectDataSource: 'Sélectionner la source de données',
   appSeriesNeedsValues: 'La série « {name} » requiert une plage de valeurs (p. ex. B2:B13).',
-  appChartNoRepoint: 'Ce graphique ne permet pas de redéfinir ses plages de données.',
   appKeepOneSeries: 'Conservez au moins une série.',
   appNoCategoriesToSwitch: 'Aucune catégorie à permuter.',
   appComboNoSelectData:

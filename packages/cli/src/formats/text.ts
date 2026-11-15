@@ -4,9 +4,9 @@ import {
   TEXT_GUIDE_INTRO,
   textOpCatalogBody,
   type TextFile,
-} from '../../../../apps/code/src/agent/text-ops'
+} from '@gladoffice/code/agent/text-ops'
 // the strict UTF-8 and UTF-16 decoder (fatal, BOM), bundled from source like text-ops
-import { decodeText as decodeBytes } from '../../../platform/src/text'
+import { decodeText as decodeBytes } from '@gladoffice/platform/text'
 import { renderGroups, withFingerprint, type OpCatalog } from '../op-catalog'
 import { CliError, EXIT } from '../result'
 

@@ -52,7 +52,7 @@
       "text": "Type formulas as in Excel, including dynamic arrays such as FILTER, SORT and UNIQUE. The Formulas tab has Insert Function, AutoSum, Name Manager, Trace Precedents, Trace Dependents and a Watch Window.",
       "src": [
         "docs/spec/editors.md › Spreadsheet › Dynamic-array marking on save",
-        "apps/sheets/src/chrome/commands.ts FORMULAS",
+        "apps/sheets/src/chrome/ribbon/layout-to-view.ts FORMULAS",
         "apps/sheets/src/renderer/i18n/app/en.ts appInsertFunction appAutoSum appNameManager appTracePrecedents appWatchWindow"
       ]
     },
@@ -61,7 +61,7 @@
       "title": "Charts and sparklines",
       "text": "Insert column, bar, line, area, pie, scatter, radar, doughnut and combo charts, or Recommended Charts from the selection. Sparklines draw a small line, column or win/loss chart in a cell.",
       "src": [
-        "apps/sheets/src/chrome/commands.ts CHART_GRID INSERT",
+        "apps/sheets/src/chrome/ribbon/home-insert.ts CHART_GRID INSERT",
         "apps/sheets/src/renderer/i18n/app/en.ts appRecommendedCharts appSparkLine"
       ]
     },
@@ -70,7 +70,7 @@
       "title": "Tables and PivotTables",
       "text": "Format a range as an Excel table, build a PivotTable or PivotChart from the selection, and filter it with slicers and timelines.",
       "src": [
-        "apps/sheets/src/chrome/commands.ts INSERT appGroupTables appGroupFilters",
+        "apps/sheets/src/chrome/ribbon/home-insert.ts INSERT appGroupTables appGroupFilters",
         "docs/spec/editors.md › Sheets chrome › Floating panels"
       ]
     },
@@ -79,7 +79,7 @@
       "title": "Formatting like Excel",
       "text": "Number formats, cell styles, borders, fills, merged cells, Format Painter and Conditional Formatting. Format Cells has the same tabs as Excel: Number, Alignment, Font, Border, Fill and Protection.",
       "src": [
-        "apps/sheets/src/chrome/commands.ts HOME",
+        "apps/sheets/src/chrome/ribbon/home-insert.ts HOME",
         "docs/spec/editors.md › Sheets chrome › Narrow windows"
       ]
     },
@@ -88,7 +88,7 @@
       "title": "Sort, filter and clean data",
       "text": "The Data tab has Sort, Custom Sort, Filter, Remove Duplicates, Text to Columns, Flash Fill, Data Validation, Consolidate, Subtotal and Goal Seek.",
       "src": [
-        "apps/sheets/src/chrome/commands.ts DATA",
+        "apps/sheets/src/chrome/ribbon/layout-to-view.ts DATA",
         "apps/sheets/src/renderer/i18n/app/en.ts appRemoveDuplicates appTextToColumns appFlashFill appGoalSeek"
       ]
     },
@@ -119,7 +119,7 @@
       "title": "Print and export PDF",
       "text": "Set the print area, print titles, margins, paper size and Scale to Fit on the Page Layout tab. The PDF has real, selectable text in the fonts the sheet uses.",
       "src": [
-        "apps/sheets/src/chrome/commands.ts PAGE_LAYOUT",
+        "apps/sheets/src/chrome/ribbon/layout-to-view.ts PAGE_LAYOUT",
         "docs/spec/editors.md › Spreadsheet › File › Export PDF"
       ]
     },
@@ -128,7 +128,7 @@
       "title": "Protect sheets and workbooks",
       "text": "Protect Sheet, Protect Workbook and Allow Edit Ranges are on the Review tab, with notes and comments.",
       "src": [
-        "apps/sheets/src/chrome/commands.ts REVIEW",
+        "apps/sheets/src/chrome/ribbon/layout-to-view.ts REVIEW",
         "apps/sheets/src/renderer/i18n/app/en.ts appProtectSheet appProtectWorkbook appAllowEditRanges"
       ]
     },
@@ -146,7 +146,7 @@
       "title": "AI with your own key",
       "text": "AI Check and AI Analyze on the Home tab and Translate on the Review tab appear only after you add your own AI provider.",
       "src": [
-        "apps/sheets/src/chrome/commands.ts appGroupAiAssistant",
+        "apps/sheets/src/chrome/ribbon/home-insert.ts appGroupAiAssistant",
         "apps/sheets/src/renderer/i18n/ai/en.ts aiCheckBtn aiAnalyzeBtn",
         "AGENTS.md › UI rules › AI"
       ]

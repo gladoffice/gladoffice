@@ -97,20 +97,17 @@
     { op: 'back', label: 'Send to back', icon: ChevronsDown },
   ]
 
-  const SECTION = 'mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-ink-400'
-  const DISTRIBUTE =
-    'flex items-center justify-center gap-1.5 rounded-lg border border-ink-200 py-1.5 text-xs font-medium text-ink-600 transition-colors hover:bg-ink-50'
+  const SECTION = 'section'
+  const DISTRIBUTE = 'distribute'
 </script>
 
-<div
-  class="artboard-scroll flex h-12 shrink-0 items-center gap-1.5 overflow-x-auto border-b border-ink-100 bg-surface px-3"
->
+<div class="artboard-scroll context-toolbar">
   {#if !first}
     <PageControls />
   {:else if els.some((e) => e.locked)}
     <!-- locked elements expose only the unlock affordance -->
-    <span class="shrink-0 text-xs font-semibold text-ink-400">{t('Locked — unlock to edit')}</span>
-    <div class="ml-auto">
+    <span class="locked">{t('Locked — unlock to edit')}</span>
+    <div class="unlock">
       <IconBtn
         label={t('Unlock')}
         active
@@ -160,7 +157,7 @@
           : first.autoLayout
             ? t('Fixes the laid-out positions first, so nothing moves')
             : t('Ungroup elements')}
-        class="{GHOST_BTN} disabled:hover:bg-transparent"
+        class="{GHOST_BTN} ungroup"
         disabled={kept}
         onclick={() => editor.ungroupSelection()}
       >
@@ -180,11 +177,11 @@
       </button>
     {/if}
 
-    <div class="ml-auto flex shrink-0 items-center gap-1.5">
+    <div class="actions">
       {#if !els.some((el) => el.type === 'form')}<LinkPopover {els} {ids} />{/if}
       <!-- Format Painter: click paints once, double-click keeps painting (Esc stops) -->
       <span
-        class="contents"
+        class="painter"
         data-format-painter
         ondblclick={() => {
           copyStyleAction()
@@ -216,7 +213,7 @@
           </IconBtn>
         {/snippet}
         {#snippet children()}
-          <div class="p-3">
+          <div class="panel">
             <SliderRow
               label={t('Opacity')}
               display="{Math.round(first.opacity * 100)}%"
@@ -238,7 +235,7 @@
               type="button"
               data-toolbar-layout
               title={t('Auto layout, sizing and breakpoints')}
-              class="{GHOST_BTN} {open ? 'ring-2 ring-brand-300' : ''}"
+              class="{GHOST_BTN} {open ? 'open' : ''}"
             >
               {t('Layout')}
             </button>
@@ -257,15 +254,15 @@
             type="button"
             data-toolbar-position
             title={t('Position, alignment & layer order')}
-            class="{GHOST_BTN} {open ? 'ring-2 ring-brand-300' : ''}"
+            class="{GHOST_BTN} {open ? 'open' : ''}"
           >
             {t('Position')}
           </button>
         {/snippet}
         {#snippet children()}
-          <div class="p-3">
+          <div class="panel">
             <div class={SECTION}>{single ? t('Align to page') : t('Align')}</div>
-            <div class="grid grid-cols-6 gap-1">
+            <div class="align-grid">
               {#each ALIGN_BUTTONS as b (b.op)}
                 <IconBtn label={t(b.label)} onclick={() => editor.alignSelection(b.op)}>
                   <Icon icon={b.icon} size={15} />
@@ -274,7 +271,7 @@
             </div>
 
             {#if ids.length >= 3}
-              <div class="mt-2 grid grid-cols-2 gap-1.5">
+              <div class="distribute-grid">
                 <button
                   type="button"
                   title={t('Distribute horizontally')}
@@ -296,8 +293,8 @@
               </div>
             {/if}
 
-            <div class="{SECTION} mt-3">{t('Layer order')}</div>
-            <div class="flex gap-1">
+            <div class="{SECTION} spaced">{t('Layer order')}</div>
+            <div class="order">
               {#each ORDER_BUTTONS as b (b.op)}
                 <IconBtn label={t(b.label)} onclick={() => editor.reorderElements(ids, b.op)}>
                   <Icon icon={b.icon} size={15} />
@@ -306,8 +303,8 @@
             </div>
 
             {#if single}
-              <div class="{SECTION} mt-3">{t('Transform')}</div>
-              <div class="grid grid-cols-2 gap-1.5">
+              <div class="{SECTION} spaced">{t('Transform')}</div>
+              <div class="transform-grid">
                 <NumberField
                   label="X"
                   value={shownBox!.x}
@@ -363,3 +360,120 @@
     </div>
   {/if}
 </div>
+
+<style>
+  .context-toolbar {
+    display: flex;
+    height: 3rem;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.375rem;
+    overflow-x: auto;
+    border-bottom-style: solid;
+    border-bottom-width: 1px;
+    border-color: var(--color-ink-100);
+    background-color: var(--color-surface);
+    padding-inline: 0.75rem;
+  }
+
+  .locked {
+    flex-shrink: 0;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    font-weight: 600;
+    color: var(--color-ink-400);
+  }
+
+  .unlock {
+    margin-left: auto;
+  }
+
+  @media (hover: hover) {
+    .ungroup:disabled:hover {
+      background-color: transparent;
+    }
+  }
+
+  .actions {
+    margin-left: auto;
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.375rem;
+  }
+
+  .painter {
+    display: contents;
+  }
+
+  .panel {
+    padding: 0.75rem;
+  }
+
+  .open {
+    box-shadow: 0 0 0 2px var(--color-brand-300);
+  }
+
+  .align-grid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 0.25rem;
+  }
+
+  .distribute-grid {
+    margin-top: 0.5rem;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.375rem;
+  }
+
+  .spaced {
+    margin-top: 0.75rem;
+  }
+
+  .order {
+    display: flex;
+    gap: 0.25rem;
+  }
+
+  .transform-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.375rem;
+  }
+
+  .section {
+    margin-bottom: 0.375rem;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.025em;
+    color: var(--color-ink-400);
+    text-transform: uppercase;
+  }
+
+  .distribute {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    border-radius: 0.5rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    padding-block: 0.375rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    font-weight: 500;
+    color: var(--color-ink-600);
+    transition-property:
+      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+
+  @media (hover: hover) {
+    .distribute:hover {
+      background-color: var(--color-ink-50);
+    }
+  }
+</style>

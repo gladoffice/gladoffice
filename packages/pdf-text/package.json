@@ -7,7 +7,8 @@
   "description": "Real, selectable text in PDFs made from laid-out HTML pages: words read from the DOM, drawn over a page picture in subset embedded fonts",
   "exports": {
     ".": "./src/index.ts",
-    "./subset": "./src/subset.ts"
+    "./subset": "./src/subset.ts",
+    "./faces": "./src/faces.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

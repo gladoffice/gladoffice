@@ -47,50 +47,38 @@
     raw = ''
     close()
   }
-
-  const CODE = 'rounded bg-surface px-1 py-0.5 text-xs text-brand-700'
 </script>
 
 <Modal open={ui.dialog === 'bulk'} onClose={close} title={t('Bulk create')} width={520}>
   {#if fields.length === 0}
-    <div class="rounded-xl bg-ink-50 p-4 text-sm leading-relaxed text-ink-600">
-      <p class="font-semibold text-ink-800">{t('Add fields to this page first')}</p>
-      <p class="mt-1">
+    <div class="empty-note">
+      <p class="empty-title">{t('Add fields to this page first')}</p>
+      <p class="empty-text">
         {t('Write field names in double curly braces in any text box, e.g.')}
-        <code class={CODE}>{'{{Name}}'}</code>
+        <code class="field-code">{'{{Name}}'}</code>
         {t('or')}
-        <code class={CODE}>{'{{Date}}'}</code>. {t(
+        <code class="field-code">{'{{Date}}'}</code>. {t(
           'Then come back here and paste your list — each row becomes its own page.',
         )}
       </p>
     </div>
   {:else}
-    <p class="text-xs leading-relaxed text-ink-500">
+    <p class="fields-note">
       <!-- one space after the label, none between the chips (they have a margin) -->
       {t('Fields on this page:')}
-      {#each fields as f (f)}<code
-          class="mr-1 rounded px-1 py-0.5 text-[11px] {matched.includes(f)
-            ? 'bg-success-soft text-success'
-            : 'bg-ink-100 text-ink-600'}">{`{{${f}}}`}</code
+      {#each fields as f (f)}<code class="field-tag" class:matched={matched.includes(f)}
+          >{`{{${f}}}`}</code
         >{/each}
     </p>
-    <p class="mt-1 text-xs text-ink-400">
+    <p class="data-hint">
       {t(
         'Paste rows copied from a spreadsheet, or load a CSV. The first row must name the columns.',
       )}
     </p>
-    <textarea
-      bind:value={raw}
-      {placeholder}
-      spellcheck="false"
-      class="artboard-scroll mt-2 h-36 w-full resize-none rounded-xl border border-ink-200 p-2.5 font-mono text-xs text-ink-800 outline-none focus:border-brand-400"
+    <textarea bind:value={raw} {placeholder} spellcheck="false" class="artboard-scroll data-input"
     ></textarea>
-    <div class="mt-2 flex items-center justify-between">
-      <button
-        type="button"
-        onclick={() => fileInput?.click()}
-        class="flex items-center gap-1.5 rounded-lg border border-ink-200 px-2.5 py-1.5 text-xs font-semibold text-ink-700 hover:bg-ink-50"
-      >
+    <div class="data-row">
+      <button type="button" onclick={() => fileInput?.click()} class="import">
         <Icon icon={FileSpreadsheet} size={14} />
         {t('Load CSV…')}
       </button>
@@ -106,7 +94,7 @@
           input.value = ''
         }}
       />
-      <span class="text-xs tabular-nums text-ink-500">
+      <span class="row-count">
         {data.records.length > MAX_ROWS
           ? t('{count} rows (first {max})', { count: data.records.length, max: MAX_ROWS })
           : t('{count} rows', { count: data.records.length })}
@@ -114,15 +102,15 @@
     </div>
 
     {#if raw.trim() && missing.length > 0}
-      <p class="mt-2 rounded-lg bg-warning-soft px-2.5 py-1.5 text-xs text-warning">
+      <p class="warning">
         {t('No column for:')}
         {missing.map((f) => `{{${f}}}`).join(', ')} —
         {t('those stay as they are.')}
       </p>
     {/if}
 
-    <label class="mt-3 flex cursor-pointer items-center gap-2 text-xs text-ink-700">
-      <input type="checkbox" bind:checked={keepOriginal} class="accent-brand-600" />
+    <label class="keep-original">
+      <input type="checkbox" bind:checked={keepOriginal} class="check" />
       {t('Keep the original page with the {{fields}}')}
     </label>
 
@@ -130,7 +118,7 @@
       type="button"
       disabled={!rows.length || !matched.length}
       onclick={create}
-      class="mt-4 w-full rounded-xl bg-brand-600 py-2.5 text-sm font-semibold text-on-brand transition-colors hover:bg-brand-700"
+      class="create"
     >
       {rows.length && matched.length
         ? t('Create {count} pages', { count: rows.length })
@@ -138,3 +126,168 @@
     </button>
   {/if}
 </Modal>
+
+<style>
+  .empty-note {
+    border-radius: 0.75rem;
+    background-color: var(--color-ink-50);
+    padding: 1rem;
+    font-size: 0.875rem;
+    line-height: 1.625;
+    color: var(--color-ink-600);
+  }
+
+  .empty-title {
+    font-weight: 600;
+    color: var(--color-ink-800);
+  }
+
+  .empty-text {
+    margin-top: 0.25rem;
+  }
+
+  .fields-note {
+    font-size: 0.75rem;
+    line-height: 1.625;
+    color: var(--color-ink-500);
+  }
+
+  .field-tag {
+    margin-right: 0.25rem;
+    border-radius: 0.25rem;
+    padding-inline: 0.25rem;
+    padding-block: 0.125rem;
+    font-size: 11px;
+    background-color: var(--color-ink-100);
+    color: var(--color-ink-600);
+  }
+
+  .matched {
+    background-color: var(--color-success-soft);
+    color: var(--color-success);
+  }
+
+  .data-hint {
+    margin-top: 0.25rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    color: var(--color-ink-400);
+  }
+
+  .data-input {
+    margin-top: 0.5rem;
+    height: 9rem;
+    width: 100%;
+    resize: none;
+    border-radius: 0.75rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    padding: 0.625rem;
+    font-family:
+      ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New',
+      monospace;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    color: var(--color-ink-800);
+    outline-style: none;
+  }
+
+  .data-input:focus {
+    border-color: var(--color-brand-400);
+  }
+
+  .data-row {
+    margin-top: 0.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .import {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    border-radius: 0.5rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    padding-inline: 0.625rem;
+    padding-block: 0.375rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    font-weight: 600;
+    color: var(--color-ink-700);
+  }
+
+  @media (hover: hover) {
+    .import:hover {
+      background-color: var(--color-ink-50);
+    }
+  }
+
+  .row-count {
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    color: var(--color-ink-500);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .warning {
+    margin-top: 0.5rem;
+    border-radius: 0.5rem;
+    background-color: var(--color-warning-soft);
+    padding-inline: 0.625rem;
+    padding-block: 0.375rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    color: var(--color-warning);
+  }
+
+  .keep-original {
+    margin-top: 0.75rem;
+    display: flex;
+    cursor: pointer;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    color: var(--color-ink-700);
+  }
+
+  .check {
+    accent-color: var(--color-brand-600);
+  }
+
+  .create {
+    margin-top: 1rem;
+    width: 100%;
+    border-radius: 0.75rem;
+    background-color: var(--color-brand-600);
+    padding-block: 0.625rem;
+    font-size: 0.875rem;
+    line-height: calc(1.25 / 0.875);
+    font-weight: 600;
+    color: var(--color-on-brand);
+    transition-property:
+      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+
+  @media (hover: hover) {
+    .create:hover {
+      background-color: var(--color-brand-700);
+    }
+  }
+
+  .field-code {
+    border-radius: 0.25rem;
+    background-color: var(--color-surface);
+    padding-inline: 0.25rem;
+    padding-block: 0.125rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    color: var(--color-brand-700);
+  }
+</style>

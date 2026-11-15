@@ -2405,7 +2405,6 @@
   "packages/docs-core/src/i18n/ribbon|ribbonCaptionLabel": ["nl", "id", "ms"],
   "packages/docs-core/src/i18n/ribbon|ribbonChartBar": ["ms"],
   "packages/docs-core/src/i18n/ribbon|ribbonColorOrange": ["fr", "de"],
-  "packages/docs-core/src/i18n/ribbon|ribbonCutoutTolerance": ["cs"],
   "packages/docs-core/src/i18n/ribbon|ribbonEditorBtn": [
     "de",
     "es",

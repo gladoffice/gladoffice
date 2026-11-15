@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { STYLE_PROMPT_KINDS } from '../../../artboard/src/stylepicker/types'
+import { STYLE_PROMPT_KINDS } from '@gladoffice/artboard/stylepicker/types'
 import type { CommandDef } from '../registry'
 
 /** `guide style --prompt --kind`: the app's prompt kinds and, outside the app, a DESIGN.md and a video */

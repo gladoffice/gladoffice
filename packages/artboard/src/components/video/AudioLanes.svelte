@@ -49,6 +49,7 @@
       ...lanes.flatMap((l) =>
         l.clips.filter((c) => c.id !== except).flatMap((c) => [c.start, c.start + c.duration]),
       ),
+      ...timeline.beatSnaps(),
     ],
     tolerance: msOf(6),
   })
@@ -119,16 +120,13 @@
 
 {#each lanes as lane (lane.track)}
   {@const meta = LANES[lane.track]}
-  <div class="flex" style:height="{HEIGHT}px" data-audio-lane={lane.track}>
-    <div
-      class="sticky left-0 z-[3] flex shrink-0 items-center gap-1.5 border-r border-b border-ink-100 bg-surface px-2 text-xs text-ink-600"
-      style:width="{label}px"
-    >
-      <Icon icon={meta.icon} size={13} class="shrink-0 opacity-70" />
-      <span class="flex-1 truncate">{t(meta.name)}</span>
+  <div class="lane" style:height="{HEIGHT}px" data-audio-lane={lane.track}>
+    <div class="lane-label" style:width="{label}px">
+      <Icon icon={meta.icon} size={13} class="lane-icon" />
+      <span class="lane-name">{t(meta.name)}</span>
       <button
         type="button"
-        class="flex h-6 w-6 items-center justify-center rounded text-ink-500 hover:bg-ink-50 hover:text-ink-800"
+        class="lane-add"
         title={t('Add to {lane}', { lane: t(meta.name) })}
         aria-label={t('Add to {lane}', { lane: t(meta.name) })}
         data-add-clip={lane.track}
@@ -137,13 +135,14 @@
         <Icon icon={Plus} size={13} />
       </button>
     </div>
-    <div class="relative flex-1 border-b border-ink-100">
+    <div class="lane-track">
       <!-- the longer clips first: a short clip that starts with a long one stays on top -->
       {#each clipStack(lane.clips) as { clip, overlaps } (clip.id)}
         {@const on = timeline.clip === clip.id}
         {@const w = Math.max(6, px(clip.duration))}
         <div
-          class="clip absolute top-1 bottom-1 overflow-hidden rounded {on ? 'on' : ''}"
+          class="clip"
+          class:on
           class:overlaps
           data-clip-overlaps={overlaps || undefined}
           style:left="{px(clip.start)}px"
@@ -161,22 +160,20 @@
           onpointerdown={(e) => onClipDown(e, clip)}
           onkeydown={(e) => onClipKey(e, clip)}
         >
-          <div class="absolute inset-0 flex items-center">
+          <div class="wave">
             <ClipWave {clip} width={w} height={HEIGHT - 10} />
           </div>
-          <span
-            class="pointer-events-none absolute top-0.5 left-1.5 flex max-w-[calc(100%-12px)] items-center gap-1 truncate rounded-sm bg-surface/90 px-1 text-[10px] font-medium text-ink-700"
-          >
+          <span class="clip-name">
             {#if clip.loop}<Icon icon={Repeat} size={10} />{/if}{clip.name}
           </span>
           <div
-            class="edge absolute top-0 bottom-0 left-0"
+            class="edge start"
             aria-hidden="true"
             data-clip-trim="start"
             onpointerdown={(e) => onTrimDown(e, clip, 'start')}
           ></div>
           <div
-            class="edge absolute top-0 right-0 bottom-0"
+            class="edge end"
             aria-hidden="true"
             data-clip-trim="end"
             onpointerdown={(e) => onTrimDown(e, clip, 'end')}
@@ -184,55 +181,55 @@
         </div>
         {#if on}
           <div
-            class="pop absolute z-[5] flex items-center gap-2 rounded-lg border border-ink-200 bg-surface px-2 py-1.5 text-xs text-ink-700 shadow-lg"
+            class="pop"
             style:left="{px(clip.start)}px"
             style:bottom="{HEIGHT - 2}px"
             role="group"
             aria-label={t('Clip settings')}
             data-clip-popover
           >
-            <label class="flex items-center gap-1">
-              <span class="text-ink-500">{t('Volume')}</span>
+            <label class="pop-field">
+              <span class="pop-label">{t('Volume')}</span>
               <input
                 type="range"
                 min="0"
                 max="100"
                 value={Math.round((clip.volume ?? 1) * 100)}
-                class="w-20"
+                class="volume"
                 aria-label={t('Volume')}
                 onchange={(e) =>
                   setAudioClip(clip.id, { volume: Number(e.currentTarget.value) / 100 })}
               />
             </label>
-            <label class="flex items-center gap-1">
-              <span class="text-ink-500">{t('Fade in (s)')}</span>
+            <label class="pop-field">
+              <span class="pop-label">{t('Fade in (s)')}</span>
               <input
                 type="number"
                 min="0"
                 step="0.1"
                 value={seconds(clip.fadeIn)}
-                class="w-12 rounded border border-ink-200 bg-surface px-1"
+                class="fade"
                 onchange={(e) =>
                   setAudioClip(clip.id, {
                     fadeIn: Math.max(0, Number(e.currentTarget.value) * 1000),
                   })}
               />
             </label>
-            <label class="flex items-center gap-1">
-              <span class="text-ink-500">{t('Fade out (s)')}</span>
+            <label class="pop-field">
+              <span class="pop-label">{t('Fade out (s)')}</span>
               <input
                 type="number"
                 min="0"
                 step="0.1"
                 value={seconds(clip.fadeOut)}
-                class="w-12 rounded border border-ink-200 bg-surface px-1"
+                class="fade"
                 onchange={(e) =>
                   setAudioClip(clip.id, {
                     fadeOut: Math.max(0, Number(e.currentTarget.value) * 1000),
                   })}
               />
             </label>
-            <label class="check flex items-center gap-1">
+            <label class="check pop-field">
               <input
                 type="checkbox"
                 checked={!!clip.loop}
@@ -242,7 +239,7 @@
             </label>
             <button
               type="button"
-              class="flex h-6 w-6 items-center justify-center rounded text-ink-500 hover:bg-ink-50 hover:text-danger"
+              class="clip-delete"
               title={t('Delete')}
               aria-label={t('Delete')}
               data-clip-delete
@@ -261,12 +258,176 @@
 {/each}
 
 <style>
+  .lane {
+    display: flex;
+  }
+
+  .lane-label {
+    position: sticky;
+    left: 0;
+    z-index: 3;
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.375rem;
+    border-right-style: solid;
+    border-right-width: 1px;
+    border-bottom-style: solid;
+    border-bottom-width: 1px;
+    border-color: var(--color-ink-100);
+    background-color: var(--color-surface);
+    padding-inline: 0.5rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    color: var(--color-ink-600);
+  }
+
+  .lane-label :global(.lane-icon) {
+    flex-shrink: 0;
+    opacity: 70%;
+  }
+
+  .lane-name {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .lane-add {
+    display: flex;
+    height: 1.5rem;
+    width: 1.5rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.25rem;
+    color: var(--color-ink-500);
+  }
+
+  @media (hover: hover) {
+    .lane-add:hover {
+      color: var(--color-ink-800);
+      background-color: var(--color-ink-50);
+    }
+  }
+
+  .lane-track {
+    position: relative;
+    flex: 1;
+    border-bottom-style: solid;
+    border-bottom-width: 1px;
+    border-color: var(--color-ink-100);
+  }
+
   .clip {
+    position: absolute;
+    top: 0.25rem;
+    bottom: 0.25rem;
+    overflow: hidden;
+    border-radius: 0.25rem;
     cursor: pointer;
     touch-action: none;
     background: color-mix(in srgb, var(--color-brand-500) 14%, var(--color-surface));
     border: 1px solid color-mix(in srgb, var(--color-brand-500) 40%, transparent);
   }
+
+  .wave {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+  }
+
+  .clip-name {
+    pointer-events: none;
+    position: absolute;
+    top: 0.125rem;
+    left: 0.375rem;
+    display: flex;
+    max-width: calc(100% - 12px);
+    align-items: center;
+    gap: 0.25rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    border-radius: 0.25rem;
+    background-color: color-mix(in oklab, var(--color-surface) 90%, transparent);
+    padding-inline: 0.25rem;
+    font-size: 10px;
+    font-weight: 500;
+    color: var(--color-ink-700);
+  }
+
+  .start {
+    left: 0;
+  }
+
+  .end {
+    right: 0;
+  }
+
+  .pop {
+    position: absolute;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    border-radius: 0.5rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    background-color: var(--color-surface);
+    padding-inline: 0.5rem;
+    padding-block: 0.375rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    color: var(--color-ink-700);
+    box-shadow:
+      0 10px 15px -3px var(--ab-black-10),
+      0 4px 6px -4px var(--ab-black-10);
+  }
+
+  .pop-field {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  .pop-label {
+    color: var(--color-ink-500);
+  }
+
+  .volume {
+    width: 5rem;
+  }
+
+  .fade {
+    width: 3rem;
+    border-radius: 0.25rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    background-color: var(--color-surface);
+    padding-inline: 0.25rem;
+  }
+
+  .clip-delete {
+    display: flex;
+    height: 1.5rem;
+    width: 1.5rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.25rem;
+    color: var(--color-ink-500);
+  }
+
+  @media (hover: hover) {
+    .clip-delete:hover {
+      color: var(--color-danger);
+      background-color: var(--color-ink-50);
+    }
+  }
+
   /* a clip over or under another: a solid edge in the surface colour keeps them apart */
   .clip.overlaps {
     border-color: var(--color-brand-500);
@@ -281,6 +442,9 @@
     outline-offset: 1px;
   }
   .edge {
+    position: absolute;
+    top: 0;
+    bottom: 0;
     cursor: ew-resize;
     touch-action: none;
     width: 10px;

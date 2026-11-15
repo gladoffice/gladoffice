@@ -40,12 +40,20 @@ await withRenderPage(async (page) => {
     try {
       out = await page.evaluate(([t, o]) => window.__convertSite(t, o), [t, { rtl, kind }])
     } catch (e) {
-      rows.push({ id: t.id, migrated: false, reason: `failed: ${String(e.message).slice(0, 160)}` })
+      rows.push({
+        id: t.id,
+        migrated: false,
+        reason: `failed: ${String(/** @type {Error} */ (e).message).slice(0, 160)}`,
+      })
       continue
     }
     const stuck = out.report.reduce((a, r) => a + r.stuck, 0)
     const drift = Math.max(...out.report.map((r) => r.drift))
-    const reason = stuck ? `${stuck} reading texts in scaled art` : drift > maxDrift ? `desktop moved ${drift} px` : ''
+    const reason = stuck
+      ? `${stuck} reading texts in scaled art`
+      : drift > maxDrift
+        ? `desktop moved ${drift} px`
+        : ''
     rows.push({
       id: t.id,
       migrated: !reason && write,
@@ -53,11 +61,16 @@ await withRenderPage(async (page) => {
       drift,
       stuck,
       // what moved most and what stayed in art, per page, for the hand pass
-      pages: out.report.filter((r) => r.drift > maxDrift || r.stuck).map((r) => ({ page: r.page, moved: r.moved, stuck: r.stuckIds })),
+      pages: out.report
+        .filter((r) => r.drift > maxDrift || r.stuck)
+        .map((r) => ({ page: r.page, moved: r.moved, stuck: r.stuckIds })),
     })
     if (reason || !write) continue
     // the converted pages; everything else of the template as it was
-    const next = { ...t, pages: out.doc.pages.map((p, i) => ({ ...p, height: p.height ?? t.pages[i].height })) }
+    const next = {
+      ...t,
+      pages: out.doc.pages.map((p, i) => ({ ...p, height: p.height ?? t.pages[i].height })),
+    }
     writeFileSync(join(DIR, f), `${JSON.stringify(next, null, 2)}\n`)
   }
 })
@@ -65,4 +78,6 @@ await withRenderPage(async (page) => {
 mkdirSync(dirname(report), { recursive: true })
 writeFileSync(report, `${JSON.stringify(rows, null, 1)}\n`)
 const done = rows.filter((r) => !r.reason).length
-console.log(`${rows.length} templates: ${done} convert cleanly${write ? ' (written)' : ''}, ${rows.length - done} for a hand pass (${report})`)
+console.log(
+  `${rows.length} templates: ${done} convert cleanly${write ? ' (written)' : ''}, ${rows.length - done} for a hand pass (${report})`,
+)

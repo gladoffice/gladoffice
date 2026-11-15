@@ -1,0 +1,351 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
+// Reading workbook metadata, pivots, notes and names, and diffing cells into a sheet plan and style edits (xlsx-dsl.ts).
+import {
+  parseAddress,
+  parseRange,
+  type RangeBounds,
+} from '@gladoffice/xlsx-gateway/domain/cell-address'
+import type { WorkbookSnapshot } from '@gladoffice/xlsx-gateway/domain/workbook.types'
+import type {
+  CellFormatPatch,
+  FillPatch,
+  StyleColorInput,
+} from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
+import {
+  normalizeStyleColor,
+  type FillSpec,
+  type StyleColor,
+} from '@gladoffice/xlsx-gateway/domain/style-color'
+import type { CellEdit } from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
+import {
+  parseRelationships,
+  parseSheetElements,
+  type SheetEditPlan,
+} from '@gladoffice/xlsx-gateway/gateway/xlsx-sheets'
+import type { DefinedNameEntry } from '@gladoffice/xlsx-gateway/gateway/xlsx-defined-names'
+import type { SheetNote } from '@gladoffice/xlsx-gateway/gateway/xlsx-notes'
+import type { WorkbookStyleEdit } from '@gladoffice/xlsx-gateway/shared/edit-schemas'
+import JSZip from 'jszip'
+import type { SheetFileState, SheetTabOps, WorkbookFileState } from './xlsx-gateway-ops'
+
+interface WorkbookMeta extends WorkbookFileState {
+  activeSheet: string | null
+  merges: Map<string, string[]>
+}
+
+/**
+ * What readBasicWorkbook does not surface but the payloads need: the active
+ * tab, merged ranges, and the per-sheet state the gateway rewrites as a whole
+ * (rules, filter, notes) so existing content is carried or the op refused.
+ */
+export async function readWorkbookMeta(source: Buffer): Promise<WorkbookMeta> {
+  const zip = await JSZip.loadAsync(source)
+  const workbook = (await zip.file('xl/workbook.xml')?.async('string')) ?? ''
+  const rels = (await zip.file('xl/_rels/workbook.xml.rels')?.async('string')) ?? ''
+  const targets = new Map(
+    parseRelationships(rels)
+      .filter((r) => r.id !== undefined && !r.external)
+      .map((r) => [r.id!, partPath(r.target)]),
+  )
+  const sheets = parseSheetElements(workbook).map((sheet) => ({
+    name: sheet.name,
+    path: sheet.relationshipId ? targets.get(sheet.relationshipId) : undefined,
+  }))
+  const active = Number(/<workbookView\b[^>]*\bactiveTab="(\d+)"/.exec(workbook)?.[1] ?? 0)
+  const merges = new Map<string, string[]>()
+  const states = new Map<string, SheetFileState>()
+  for (const sheet of sheets) {
+    if (!sheet.path) continue
+    const xml = await zip.file(sheet.path)?.async('string')
+    if (!xml) continue
+    const refs = [...xml.matchAll(/<mergeCell\b[^>]*\bref="([^"]+)"/g)].map((m) => m[1]!)
+    if (refs.length) merges.set(sheet.name, refs)
+    const filter = /<autoFilter\b[^>]*\bref="([^"]+)"[^>]*(\/>|>[\s\S]*?<\/autoFilter>)/.exec(xml)
+    states.set(sheet.name, {
+      conditionalFormats: (xml.match(/<conditionalFormatting\b/g) ?? []).length,
+      dataValidations: (xml.match(/<dataValidation\b/g) ?? []).length,
+      autoFilter: filter
+        ? { range: parseRange(filter[1]!), hasCriteria: /<filterColumn\b/.test(filter[2]!) }
+        : null,
+      hiddenRows: [...xml.matchAll(/<row\b[^>]*\br="(\d+)"[^>]*\bhidden="(?:1|true)"/g)].map(
+        (m) => Number(m[1]) - 1,
+      ),
+      notes: await readNotes(zip, sheet.path),
+      pivots: await readPivots(zip, sheet.path),
+    })
+  }
+  const tableNames: string[] = []
+  for (const path of Object.keys(zip.files).filter((f) => /^xl\/tables\/[^/]+\.xml$/.test(f))) {
+    const xml = await zip.file(path)!.async('string')
+    const name = /<table\b[^>]*\b(?:displayName|name)="([^"]+)"/.exec(xml)?.[1]
+    if (name) tableNames.push(unescapeXml(name))
+  }
+  return {
+    activeSheet: sheets[active]?.name ?? sheets[0]?.name ?? null,
+    merges,
+    order: sheets.map((s) => s.name),
+    definedNames: readDefinedNames(workbook),
+    tableNames,
+    sheets: states,
+  }
+}
+
+/** Name and output area of every pivot table anchored on the worksheet. */
+async function readPivots(
+  zip: JSZip,
+  sheetPath: string,
+): Promise<{ name: string; range: RangeBounds }[]> {
+  const relsPath = sheetPath.replace(/([^/]+)$/, '_rels/$1.rels')
+  const rels = await zip.file(relsPath)?.async('string')
+  if (!rels) return []
+  const out: { name: string; range: RangeBounds }[] = []
+  for (const rel of parseRelationships(rels)) {
+    if (!/\/pivotTable$/.test(rel.type) || rel.external) continue
+    const xml = await zip
+      .file(normalizePath(`${sheetPath.replace(/[^/]+$/, '')}${rel.target}`))
+      ?.async('string')
+    if (!xml) continue
+    const name = /<pivotTableDefinition\b[^>]*\bname="([^"]*)"/.exec(xml)?.[1]
+    const ref = /<location\b[^>]*\bref="([^"]+)"/.exec(xml)?.[1]
+    if (name && ref) out.push({ name: unescapeXml(name), range: parseRange(ref) })
+  }
+  return out
+}
+
+/** The comments part of a worksheet as gateway notes (the whole set is rewritten on save). */
+async function readNotes(zip: JSZip, sheetPath: string): Promise<SheetNote[]> {
+  const relsPath = sheetPath.replace(/([^/]+)$/, '_rels/$1.rels')
+  const rels = await zip.file(relsPath)?.async('string')
+  if (!rels) return []
+  const rel = parseRelationships(rels).find((r) => /\/comments$/.test(r.type))
+  if (!rel) return []
+  const dir = sheetPath.slice(0, sheetPath.lastIndexOf('/') + 1)
+  const target = rel.target.startsWith('/')
+    ? rel.target.slice(1)
+    : normalizePath(`${dir}${rel.target}`)
+  const xml = await zip.file(target)?.async('string')
+  if (!xml) return []
+  const authors = [...xml.matchAll(/<author>([\s\S]*?)<\/author>/g)].map((m) => unescapeXml(m[1]!))
+  const notes: SheetNote[] = []
+  for (const m of xml.matchAll(/<comment\b([^>]*)>([\s\S]*?)<\/comment>/g)) {
+    const ref = /\bref="([^"]+)"/.exec(m[1]!)?.[1]
+    if (!ref) continue
+    const authorId = /\bauthorId="(\d+)"/.exec(m[1]!)?.[1]
+    const { row, column } = parseAddress(ref)
+    const text = [...m[2]!.matchAll(/<t\b[^>]*>([\s\S]*?)<\/t>/g)]
+      .map((t) => unescapeXml(t[1]!))
+      .join('')
+    notes.push({ row, column, author: authors[Number(authorId ?? 0)] ?? '', text })
+  }
+  return notes
+}
+
+/** Modeled names only: Excel's `_xlnm.*` built-ins and hidden names stay in the file untouched. */
+function readDefinedNames(workbookXml: string): DefinedNameEntry[] {
+  const out: DefinedNameEntry[] = []
+  for (const m of workbookXml.matchAll(/<definedName\b([^>]*)>([\s\S]*?)<\/definedName>/g)) {
+    const attrs = m[1]!
+    const name = unescapeXml(/\bname="([^"]*)"/.exec(attrs)?.[1] ?? '')
+    if (!name || name.startsWith('_xlnm') || /\bhidden="(?:1|true)"/.test(attrs)) continue
+    const local = /\blocalSheetId="(\d+)"/.exec(attrs)?.[1]
+    out.push({
+      name,
+      formula: unescapeXml(m[2]!),
+      ...(local === undefined ? {} : { sheetIndex: Number(local) }),
+    })
+  }
+  return out
+}
+
+function normalizePath(path: string): string {
+  const parts: string[] = []
+  for (const seg of path.split('/')) {
+    if (seg === '..') parts.pop()
+    else if (seg !== '.' && seg !== '') parts.push(seg)
+  }
+  return parts.join('/')
+}
+
+function unescapeXml(text: string): string {
+  return text
+    .replaceAll('&lt;', '<')
+    .replaceAll('&gt;', '>')
+    .replaceAll('&quot;', '"')
+    .replaceAll('&apos;', "'")
+    .replaceAll('&amp;', '&')
+}
+
+/** Relationship targets come absolute ("/xl/…"), package-relative ("xl/…") or relative to xl/. */
+function partPath(target: string): string {
+  const t = target.replace(/^\.\//, '')
+  if (t.startsWith('/')) return t.slice(1)
+  return t.startsWith('xl/') ? t : `xl/${t}`
+}
+
+export function diffCells(
+  before: WorkbookSnapshot,
+  after: WorkbookSnapshot,
+  namesById: Map<string, string>,
+): CellEdit[] {
+  const out: CellEdit[] = []
+  const previous = new Map(before.sheets.map((s) => [s.id, s]))
+  for (const sheet of after.sheets) {
+    const sheetName = namesById.get(sheet.id) ?? sheet.name
+    const prior = previous.get(sheet.id)
+    const addresses = new Set([...Object.keys(sheet.cells), ...Object.keys(prior?.cells ?? {})])
+    for (const address of addresses) {
+      const a = sheet.cells[address]
+      const b = prior?.cells[address]
+      if (sameCell(a, b)) continue
+      const { row, column } = parseAddress(address)
+      out.push({
+        sheetName,
+        row,
+        column,
+        writeValue: true,
+        cell: a
+          ? { value: a.value, ...(a.formula ? { formula: a.formula } : {}) }
+          : { value: null },
+      })
+    }
+  }
+  return out
+}
+
+function sameCell(
+  a: { value: unknown; formula?: string | undefined } | undefined,
+  b: { value: unknown; formula?: string | undefined } | undefined,
+): boolean {
+  const av = a?.value ?? null
+  const bv = b?.value ?? null
+  return av === bv && (a?.formula ?? null) === (b?.formula ?? null)
+}
+
+export function buildSheetPlan(
+  before: WorkbookSnapshot,
+  after: WorkbookSnapshot,
+  renames: SheetEditPlan['renames'],
+  tabs: SheetTabOps,
+  fileOrder: string[],
+): SheetEditPlan | undefined {
+  const beforeIds = new Set(before.sheets.map((s) => s.id))
+  const afterIds = new Set(after.sheets.map((s) => s.id))
+  const additions = [
+    ...after.sheets.filter((s) => !beforeIds.has(s.id)).map((s) => ({ name: s.name })),
+    ...tabs.duplicates.map((d) => ({ name: d.name, sourceSheetName: d.source })),
+  ]
+  const removals = before.sheets.filter((s) => !afterIds.has(s.id)).map((s) => s.name)
+  if (
+    additions.length === 0 &&
+    removals.length === 0 &&
+    renames.length === 0 &&
+    tabs.moves.length === 0 &&
+    tabs.hidden.length === 0
+  ) {
+    return undefined
+  }
+  const renamed = new Map(renames.map((r) => [r.sheetName, r.newName]))
+  const finalName = (original: string) => renamed.get(original) ?? original
+  const order = [
+    ...fileOrder.filter((n) => !removals.includes(n)).map(finalName),
+    ...additions.map((a) => a.name),
+  ]
+  for (const move of tabs.moves) {
+    const current = finalName(move.name)
+    const at = order.indexOf(current)
+    if (at < 0) continue
+    order.splice(at, 1)
+    order.splice(Math.min(move.position - 1, order.length), 0, current)
+  }
+  return {
+    renames,
+    additions,
+    removals,
+    order,
+    ...(tabs.hidden.length
+      ? { hiddenChanges: tabs.hidden.map((h) => ({ sheetName: h.name, hidden: h.hidden })) }
+      : {}),
+    orderChanged: tabs.moves.length > 0,
+  }
+}
+
+/** DSL format patch → the gateway's style delta (the app does this via Univer's style model). */
+export function patchToStyleEdit(p: CellFormatPatch): WorkbookStyleEdit {
+  const out: Record<string, unknown> = {}
+  for (const k of ['bold', 'italic', 'underline', 'strikethrough', 'wrapText'] as const) {
+    if (p[k] !== undefined) out[k] = p[k] ?? false
+  }
+  if (p.fontFamily) out.fontFamily = p.fontFamily
+  if (typeof p.fontSize === 'number') out.fontSize = p.fontSize
+  if (p.fontColor !== undefined) out.fontColor = styleColor(p.fontColor)
+  if (p.fill !== undefined) out.fill = p.fill === null ? null : fillSpec(p.fill)
+  else if (p.fillColor !== undefined) out.fillColor = styleColor(p.fillColor)
+  if (p.numberFormat !== undefined) out.numberFormat = p.numberFormat ?? 'General'
+  if (p.horizontalAlign) out.horizontalAlignment = p.horizontalAlign
+  if (p.verticalAlign) out.verticalAlignment = p.verticalAlign
+  if (p.indent !== undefined) out.indent = p.indent ?? 0
+  if (p.textRotation !== undefined) {
+    const r = p.textRotation
+    // DSL: -90 (clockwise) … 90 (counterclockwise) or 'vertical'; OOXML: 0-90 ccw, 91-180 = clockwise + 90, 255 stacked
+    out.textRotation = r === null ? 0 : r === 'vertical' ? 255 : r >= 0 ? r : 90 - r
+  }
+  if (p.border) {
+    const edge =
+      p.border.type === 'none'
+        ? null
+        : {
+            style: 'thin' as const,
+            ...(p.border.color ? { color: normalizeStyleColor(p.border.color) } : {}),
+          }
+    const sides =
+      p.border.type === 'all' || p.border.type === 'none'
+        ? ['Top', 'Bottom', 'Left', 'Right']
+        : [p.border.type[0]!.toUpperCase() + p.border.type.slice(1)]
+    for (const side of sides) out[`border${side}`] = edge
+  }
+  return out as WorkbookStyleEdit
+}
+
+// fill and fillColor share one xf slot and the stylesheet prefers fill, so a later
+// patch must evict the other key instead of sitting beside it
+export function mergeStyleEdits(
+  base: WorkbookStyleEdit,
+  patch: WorkbookStyleEdit,
+): WorkbookStyleEdit {
+  const merged = { ...base, ...patch }
+  if (patch.fill !== undefined) delete merged.fillColor
+  else if (patch.fillColor !== undefined) delete merged.fill
+  return merged
+}
+
+function styleColor(color: StyleColorInput | null): StyleColor | null {
+  return color === null ? null : normalizeStyleColor(color)
+}
+
+function fillSpec(fill: FillPatch): FillSpec {
+  if ('gradient' in fill) {
+    return {
+      gradient: {
+        ...fill.gradient,
+        stops: fill.gradient.stops.map((stop) => ({
+          position: stop.position,
+          color: normalizeStyleColor(stop.color),
+        })),
+      },
+    }
+  }
+  return {
+    pattern: fill.pattern,
+    fg: normalizeStyleColor(fill.fg),
+    ...(fill.bg === undefined ? {} : { bg: normalizeStyleColor(fill.bg) }),
+  }
+}
+
+export function describeError(err: unknown): string {
+  if (err && typeof err === 'object' && 'issues' in err) {
+    const issues = (err as { issues: { path: (string | number)[]; message: string }[] }).issues
+    return issues.map((i) => `${i.path.join('.') || 'batch'}: ${i.message}`).join('; ')
+  }
+  return err instanceof Error ? err.message : String(err)
+}

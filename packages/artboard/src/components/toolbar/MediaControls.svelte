@@ -51,7 +51,7 @@
     <Icon icon={Zap} size={15} />
   </IconBtn>
 {/if}
-<span class="flex items-center gap-1 text-ink-500" title={t('Volume')}>
+<span class="volume" title={t('Volume')}>
   <Icon icon={Volume2} size={15} />
   <NumberField
     value={Math.round((el.volume ?? 1) * 100)}
@@ -86,3 +86,12 @@
     <fields.default {el} />
   {/await}
 {/if}
+
+<style>
+  .volume {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    color: var(--color-ink-500);
+  }
+</style>

@@ -43,7 +43,7 @@ let model
 try {
   model = cutoutModel(a.model)
 } catch (e) {
-  console.error(e.message)
+  console.error(/** @type {Error} */ (e).message)
   process.exit(2)
 }
 const manifest = JSON.parse(readFileSync(join(ASSETS_ROOT, 'manifest.json'), 'utf8')).assets
@@ -81,7 +81,7 @@ try {
     .trim()
     .split('\n')
     .pop()
-  const run = JSON.parse(line)
+  const run = JSON.parse(/** @type {string} */ (line))
   const png = PNG.sync.read(readFileSync(run.out))
   const { width, height } = png
   const alpha = new Uint8Array(width * height)
@@ -128,7 +128,7 @@ try {
       createdAt: today(),
       description: a.description,
     })
-    const size = imageSize(webp, name)
+    const size = /** @type {{ width: number, height: number }} */ (imageSize(webp, name))
     writeFileSync(join(ASSETS_ROOT, 'img', name), webp)
     insertManifestRecords([
       {

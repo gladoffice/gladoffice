@@ -350,11 +350,22 @@ let installed = false
 export function installDistributedRender(): void {
   if (installed) return
   installed = true
-  const fontProto = Font.prototype as any
-  for (const method of ['_renderText', '_renderDocuments']) {
+  type RenderFontMethod = (
+    this: unknown,
+    ctx: Ctx2D,
+    row: number,
+    col: number,
+    box: RenderBox,
+    overflow: unknown,
+  ) => unknown
+  const fontProto = Font.prototype as unknown as Record<
+    '_renderText' | '_renderDocuments',
+    RenderFontMethod
+  >
+  for (const method of ['_renderText', '_renderDocuments'] as const) {
     const render = fontProto[method]
-    fontProto[method] = function (ctx: any, row: number, col: number, box: any, overflow: unknown) {
-      const cache = box?.fontCache as FontCacheLike | undefined
+    fontProto[method] = function (ctx, row, col, box, overflow) {
+      const cache = box?.fontCache
       if (!distributedStyleOf(cache?.style)) return render.call(this, ctx, row, col, box, overflow)
       if (drawDistributedCell(ctx, box)) return undefined
       if (cache?.verticalAlign !== VT_DISTRIBUTED) {

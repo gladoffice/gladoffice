@@ -154,6 +154,67 @@ describe('validator: motion fields', () => {
   })
 })
 
+describe('validator: text parameters and word swap (docs/spec/motion.md, 9.35)', () => {
+  const text = (id: string, animation: Record<string, unknown>) => ({
+    id,
+    type: 'text',
+    text: 'Stories',
+    x: 100,
+    y: 100,
+    width: 600,
+    height: 120,
+    rotation: 0,
+    opacity: 1,
+    fontSize: 64,
+    fontFamily: 'Inter',
+    color: '#111111',
+    animation,
+  })
+  const motionErrors = (els: unknown[]) =>
+    errorsOf(doc(els)).filter((e) => /params|word-swap|invalid animation/.test(e))
+
+  it('the text parameters pass within their ranges and fail outside', () => {
+    expect(
+      motionErrors([
+        text('a', fx({ effect: 'text-rise', params: { stagger: 500, distance: 300, blur: 40 } })),
+        text(
+          'b',
+          fx({ effect: 'text-blur', params: { stagger: 0, distance: 0, blur: 0 }, order: 1 }),
+        ),
+        text('c', fx({ effect: 'text-pop', params: { stagger: 120 }, order: 2 })),
+      ]),
+    ).toEqual([])
+    expect(
+      motionErrors([
+        text('a', fx({ effect: 'text-rise', params: { stagger: 501 } })),
+        text('b', fx({ effect: 'text-blur', params: { distance: -1 }, order: 1 })),
+        text('c', fx({ effect: 'text-pop', params: { blur: 41 }, order: 2 })),
+      ]),
+    ).toHaveLength(3)
+  })
+
+  it('word swap is known and its words are checked', () => {
+    const swap = (params: Record<string, unknown>) =>
+      fx({ effect: 'word-swap', duration: 2400, params })
+    expect(
+      motionErrors([
+        text('a', swap({ words: 'Ideas|Brands', swap: 300, split: 'grapheme', stagger: 24 })),
+      ]),
+    ).toEqual([])
+    const many = Array.from({ length: 13 }, (_, i) => `w${i}`).join('|')
+    for (const params of [
+      { words: many },
+      { words: 'x'.repeat(201) },
+      { words: 'Ideas', swap: 50 },
+      { words: 'Ideas', split: 'word' },
+    ])
+      expect(motionErrors([text('a', swap(params))]), JSON.stringify(params)).toHaveLength(1)
+    expect(motionErrors([shape('s', { animation: swap({ words: 'Ideas' }) })])).toEqual([
+      expect.stringContaining('word-swap is for text boxes'),
+    ])
+  })
+})
+
 describe('validator: batch 1 motion (docs/spec/motion.md, 9.7)', () => {
   it('the batch 1 effects, camera moves and transitions pass', () => {
     const effects = [
@@ -614,7 +675,10 @@ describe('validator: batch 4 (docs/spec/motion.md, 9.14)', () => {
       'utf8',
     )
     const listed = /SHADER_PRESETS = \[([^\]]+)\]/.exec(presets)![1]!.match(/'[\w-]+'/g)!
-    const rules = readFileSync(new URL('../scripts/validate-rules.mjs', import.meta.url), 'utf8')
+    const rules = readFileSync(
+      new URL('../../artboard/src/template-rules/validate-rules.mjs', import.meta.url),
+      'utf8',
+    )
     const known = /const SHADER_PRESETS = new Set\(\[([^\]]+)\]\)/
       .exec(rules)![1]!
       .match(/'[\w-]+'/g)!
@@ -679,8 +743,11 @@ describe('validator: custom motion and absolute starts (docs/spec/video.md, 1 an
   })
 
   it('the validator keeps the parser’s kf limit', async () => {
-    const { KF_MAX_LENGTH } = await import('../../artboard/src/animation/effects/keyframes')
-    const rules = readFileSync(new URL('../scripts/validate-rules.mjs', import.meta.url), 'utf8')
+    const { KF_MAX_LENGTH } = await import('@gladoffice/artboard/animation/effects/keyframes')
+    const rules = readFileSync(
+      new URL('../../artboard/src/template-rules/validate-rules.mjs', import.meta.url),
+      'utf8',
+    )
     expect(Number(/const KF_MAX_LENGTH = ([\d_]+)/.exec(rules)![1]!.replace(/_/g, ''))).toBe(
       KF_MAX_LENGTH,
     )

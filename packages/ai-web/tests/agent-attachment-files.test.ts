@@ -4,7 +4,6 @@ import type { AgentSurface } from '@gladoffice/platform'
 import { createAgentAttachmentRegistry } from '../src/agent-attachments'
 import { createAgentSession, type AgentSession } from '../src/agent-session'
 import { forgetConfiguration, setConfiguration } from '../src/settings'
-vi.mock('@gladoffice/agent-core', () => import('../../agent-core/src/index'))
 const store = vi.hoisted(() => ({ get: vi.fn(), set: vi.fn() }))
 vi.mock('@gladoffice/platform', () => ({ platform: { settings: store } }))
 import { config, deferred, editor, response } from './agent-session-fixtures'

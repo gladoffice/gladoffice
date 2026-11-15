@@ -6,7 +6,8 @@
  * (`@gladoffice/ebook/epub-write`).
  */
 import { strToU8, zipSync, type Zippable } from 'fflate'
-import { escapeXml as x, type Book, type TocEntry } from './book'
+import { escapeMarkup as x } from '@gladoffice/platform/escape'
+import type { Book, TocEntry } from './book'
 
 export type { Book, BookChapter, BookFile, BookMetadata, TocEntry } from './book'
 export { xhtmlDocument } from './book'

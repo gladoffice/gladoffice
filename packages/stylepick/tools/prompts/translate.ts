@@ -21,8 +21,8 @@
  */
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
-import { DESIGN_GUIDE } from '../../../artboard/src/agent/design-guide'
-import { DESIGN_RULES } from '../../../artboard/src/agent/design-rules'
+import { DESIGN_GUIDE } from '@gladoffice/artboard/agent/design-guide'
+import { DESIGN_RULES } from '@gladoffice/artboard/agent/design-rules'
 import {
   GUIDE_KEYS,
   GUIDE_TITLES,
@@ -30,7 +30,7 @@ import {
   rulesText,
   type GuideKey,
   type GuideTranslation,
-} from '../../../../apps/styles-site/src/lib/guide-source'
+} from '../../src/prompt/guide-source'
 import { DATA_LANGS, DATA_ONLY_LANGS, type DataLang } from '../../src/core/i18n'
 import { headingsOf, requiredSections, type Fragment } from '../../src/core/fragments'
 import { ROOT, readJson } from '../lib/data'

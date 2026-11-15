@@ -1,0 +1,49 @@
+// SPDX-License-Identifier: Apache-2.0
+import { artboardShared, editorHelpers, sharedHelpers, uiShapes } from './shared-helpers'
+import { scene3dChunk } from './scene3d-chunks'
+
+/** The chunk of a library Rollup would otherwise cut into many tiny shared chunks. */
+export function sharedLibraryChunk(id: string): string | undefined {
+  const path = id.replaceAll('\\', '/')
+  // Svelte's client runtime and what it imports (not the mode flags, internal/flags/ but
+  // its index, which switch a mode on when imported, so they stay with their importers),
+  // with the shell's language helpers, Vite's preload helper and the shared scroll and
+  // yield helpers: the shell and every first open load them all
+  if (
+    svelteRuntime.test(path) ||
+    shellLanguage.test(path) ||
+    sharedHelpers.test(path) ||
+    path === preloadHelper
+  )
+    return 'svelte'
+  // what Docs and Code & Text load for work off the main thread: the Markdown converters
+  // they and the e-book viewer load on use share the diagram languages with it
+  if (offThread.test(path)) return 'off-thread'
+  // React's core, which only the editors written in React load: on its own, it stays out
+  // of the shared chunks Docs opens with (quality.md, Budgets)
+  if (reactCore.test(path)) return 'react'
+  // the shape gallery and its clip paths: one request for Sheets' opening (config/shared-helpers.ts)
+  if (uiShapes.test(path)) return 'shapes'
+  // the File menu, the quick-access group beside it with its icons and the icon component
+  // they draw with: every editor's opening loads them all, so one request instead of several;
+  // with the small helpers the editors share (config/shared-helpers.ts, editorHelpers)
+  if (fileMenuParts.test(path) || editorHelpers.test(path)) return 'FileMenu'
+  // the artboard's export fonts and the list markers they read: Design's and Slides' first
+  // open loads them, and the SVG editor's SVG export too, from outside the artboard; one
+  // chunk instead of two split off the artboard's; with the editor's capability registry and
+  // id helper (config/shared-helpers.ts, artboardShared)
+  if (exportFonts.test(path) || artboardShared.test(path)) return 'export-fonts'
+  // three.js (config/scene3d-chunks.ts)
+  return scene3dChunk(path)
+}
+const svelteRuntime =
+  /\/node_modules\/(?:svelte\/src\/(?:internal\/(?:client|shared)\/|internal\/flags\/index\.js|attachments\/|store\/|legacy\/legacy-client\.js|reactivity\/(?:create-subscriber|media-query|reactive-value)\.js|(?:constants|utils|escaping|index-client)\.js)|esm-env\/|clsx\/)/
+const preloadHelper = '\0vite/preload-helper.js'
+const reactCore =
+  /\/node_modules\/react\/(?:index|jsx-runtime|cjs\/react(?:-jsx-runtime)?\.production)\.js/
+const shellLanguage = /\/packages\/i18n\/src\/(?:index|key-names)\.ts$/
+const offThread =
+  /\/packages\/markdown-docx\/src\/(?:off-thread|markup-jobs|diagrams-core)\.ts$|\/packages\/platform\/src\/timed-worker\.ts$|\/node_modules\/w3c-keyname\//
+const exportFonts = /\/packages\/artboard\/src\/(?:fonts\/embed|text\/list)\.ts$/
+const fileMenuParts =
+  /\/packages\/ui\/src\/(?:FileMenu\.svelte|QuickAccess\.svelte|svelte\/Icon\.svelte|strings-file-menu\.ts|file-menu\.css)(?:\?|$)|\/node_modules\/lucide\/dist\/esm\/icons\/(?:save|undo-2|redo-2)\.mjs\?lucide-for=ui$/

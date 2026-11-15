@@ -1,6 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 // Dead-code check (`bun run check:dead-code`, docs/spec/quality.md → Code).
 // Entry points knip cannot find on its own are declared here, each with the reason.
+//
+// package.json runs knip with `--tsConfig knip-reads-no-tsconfig.json`, a file that does not
+// exist, so knip reads no workspace's tsconfig.json. Each tsconfig with `paths` would cost knip
+// a TypeScript program of its own (19 programs, 7.4 GB peak); without them all workspaces
+// share one (3.6 GB, inside Node's default heap). The only alias the imports need is
+// `@/*` (apps/pdf, e2e), declared below as knip `paths`; workspace packages resolve through
+// node_modules as in the build. Ambient `.d.ts` files, which tsc found through the tsconfig
+// `include`, are ignored below.
 import type { KnipConfig } from 'knip'
 
 // Engine packages are upstream code (AGENTS.md): they are analysed so that their
@@ -72,6 +80,10 @@ const config: KnipConfig = {
         'e2e/fixtures/conversion-matrix/make/*.ts',
       ],
       project: ['tools/**/*.{mjs,ts}', 'e2e/**/*.{ts,mjs}', '*.{ts,mjs}'],
+      // e2e/web/tsconfig.json's alias (the workspaces' tsconfig files are not read: see below)
+      paths: { '@/*': ['apps/pdf/src/*'] },
+      // tools/check-duplicates.mjs runs its CLI by path (the package exports no bin path)
+      ignoreDependencies: ['jscpd'],
     },
     'apps/desktop': {
       // the launch smoke test is run by hand against a built app (docs/spec/desktop.md)
@@ -95,6 +107,8 @@ const config: KnipConfig = {
         // Hand-run check of the print HTML (usage in the file).
         'tests/*.browser-check.mjs',
       ],
+      // tsconfig.json's alias (the workspaces' tsconfig files are not read: see below)
+      paths: { '@/*': ['src/*'] },
     },
     'apps/extension': {
       // Bundled by scripts/build.ts; the manifest names the outputs.
@@ -139,17 +153,11 @@ const config: KnipConfig = {
     },
     'packages/artboard': {
       entry: [
-        // Slides and Design, mounted by the web shell through import.meta.glob.
-        'src/island.ts',
-        // Design → Word, phase 1: converter without a menu entry yet (docs/spec/design-docx-export.md).
-        'src/export/docx.ts',
         // Render harness (dev/render.html) used by e2e and the template tools.
         'dev/src/*.ts',
-        // Generators run by hand or by build:css (usage in each file).
+        // Generators run by hand (usage in each file).
         'tools/*.mjs',
       ],
-      // build-css.mjs runs the Tailwind CLI from node_modules by path.
-      ignoreDependencies: ['@tailwindcss/cli', 'tailwindcss'],
     },
     'packages/cutout': {
       entry: [
@@ -186,16 +194,22 @@ const config: KnipConfig = {
     'packages/image-editor': { entry: ['bench/*.ts'] },
     'packages/templates': {
       entry: ['scripts/*.mjs', 'tools/**/*.{mjs,ts}'],
+      // The validator and the tools read packages/fonts/hosted by file path, not by import;
+      // the dependency keeps that link visible (and tools/test-affected.mjs runs the template
+      // tests when the fonts change).
+      ignoreDependencies: ['@gladoffice/fonts'],
     },
     ...engineWorkspaces,
   },
   ignore: [
     // Type declarations for sibling .mjs files; tsc picks them up by name.
     '**/*.d.mts',
-    // Stylesheets read as files: copied by the extension build, compiled by build-css.mjs.
+    // Ambient declarations (`declare module`, globals): tsc reads them through tsconfig `include`.
+    '**/*.d.ts',
+    // Stylesheets read as files: copied by the extension build; imported by
+    // packages/artboard/src/styles.css and read raw by packages/cli/src/design-page.ts.
     'apps/extension/src/popup.css',
-    'packages/artboard/src/{editor,theme}.css',
-    'packages/artboard/tools/tailwind.css',
+    'packages/artboard/src/{editor,theme,reset}.css',
     // Read by apps/web/config/site-pages.ts and imported by the style site's Astro layouts.
     'apps/web/site/{chrome,site}.css',
     // Vitest file snapshots (toMatchFileSnapshot in packages/stylepick/tests/profiles.test.ts).

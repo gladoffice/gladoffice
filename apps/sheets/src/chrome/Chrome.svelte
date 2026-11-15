@@ -20,7 +20,7 @@
   import { RibbonCollapse } from './ribbon-collapse.svelte'
   import RibbonItem from './RibbonItem.svelte'
   import StatusBar from './StatusBar.svelte'
-  import Toast from './Toast.svelte'
+  import ToastHost from '@gladoffice/ui/svelte/ToastHost.svelte'
 
   const chrome = getChrome()
   const s = $derived(chrome.snapshot)
@@ -313,4 +313,4 @@
     {t('appOpeningWorkbook')}
   </div>
 {/if}
-<Toast />
+<ToastHost copyErrorLabel={t('appCopyErrorDetails')} />

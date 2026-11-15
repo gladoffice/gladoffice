@@ -2,8 +2,12 @@
 // From the design editor (same author as GladOffice); see NOTICE.
 // Modified by GladOffice.
 import { trustedHtml } from '@gladoffice/platform/trusted-types'
-import { toBase64 } from '@gladoffice/platform/base64'
+import { blobToDataUrl, toBase64 } from '@gladoffice/platform/base64'
 import { isLottie, isSvgFile, svgDataUrl } from '../media/artwork'
+import { svgArtwork } from '../host/capabilities'
+
+// for the image toolbar, which imports it from here
+export { blobToDataUrl }
 
 const MAX_DIMENSION = 2048
 
@@ -81,18 +85,9 @@ export async function importLottieFile(
     return null
   }
   if (!isLottie(json)) return null
-  const { lottieToSvg } = await import('@gladoffice/svg/artwork')
+  const { lottieToSvg } = await svgArtwork()
   const { svg, warnings } = lottieToSvg(json)
   return { src: svgDataUrl(svg), aspect: json.w / json.h || 1, warnings: warnings.length }
-}
-
-export function blobToDataUrl(blob: Blob): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader()
-    reader.onload = () => resolve(reader.result as string)
-    reader.onerror = reject
-    reader.readAsDataURL(blob)
-  })
 }
 
 /**

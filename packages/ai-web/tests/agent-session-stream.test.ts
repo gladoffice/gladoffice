@@ -6,7 +6,6 @@ import { PROVIDER_PROBLEMS } from '../src/provider-problems'
 import { forgetConfiguration, setConfiguration } from '../src/settings'
 import { config, editor, response } from './agent-session-fixtures'
 
-vi.mock('@gladoffice/agent-core', () => import('../../agent-core/src/index'))
 const store = vi.hoisted(() => ({ get: vi.fn(), set: vi.fn() }))
 vi.mock('@gladoffice/platform', () => ({ platform: { settings: store } }))
 const sessions: AgentSession[] = []

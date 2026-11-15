@@ -2,14 +2,10 @@
 // A middle-button drag pans the canvas and never pastes (docs/spec/editors.md, Canvas
 // navigation). Linux browsers paste the primary selection on a middle click: the paste
 // that follows a middle press on the canvas is cancelled before any editor sees it.
+import { isEditableTarget } from '@gladoffice/ui/editable-target'
 
 /** how long after a middle release its paste may still arrive */
 export const MIDDLE_PASTE_MS = 600
-
-/** inputs and text being edited keep the browser's own middle click */
-export const isEditableTarget = (target: EventTarget | null): boolean =>
-  target instanceof Element &&
-  !!target.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"])')
 
 const isKeyboardPaste = (e: KeyboardEvent) =>
   ((e.ctrlKey || e.metaKey) && !e.altKey && e.code === 'KeyV') ||

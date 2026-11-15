@@ -4,7 +4,7 @@
   // and its synonyms, fetched once on first focus; the results are links to the style pages. In the top bar;
   // on a phone it is a magnifier until focused (CSS, site.css), and Esc leaves it.
   import { fold, matches, queryExpansion, type Entry } from '../lib/search-core'
-  import type { Expansion } from '../../../../packages/artboard/src/search/expand'
+  import type { Expansion } from '@gladoffice/artboard/search/expand'
 
   interface Props {
     lang: string
@@ -22,7 +22,8 @@
   let loading: Promise<void> | undefined
   let open = $state(false)
   let active = $state(0)
-  const id = `search-${Math.random().toString(36).slice(2, 8)}`
+  const uid = $props.id()
+  const id = `search-${uid}`
 
   function load() {
     loading ??= fetch(index)
@@ -41,7 +42,9 @@
         .catch(() => {})
   }
 
-  const results = $derived(query.trim() ? matches(entries, fold(query), expansion).slice(0, 12) : [])
+  const results = $derived(
+    query.trim() ? matches(entries, fold(query), expansion).slice(0, 12) : [],
+  )
   const count = $derived(
     query.trim()
       ? (new Intl.PluralRules(lang).select(results.length) === 'one'

@@ -18,7 +18,8 @@
   }
   const { lang, strings, links }: Props = $props()
 
-  const uid = `occasion-${Math.random().toString(36).slice(2, 8)}`
+  const propsId = $props.id()
+  const uid = `occasion-${propsId}`
   let open = $state(false)
   let root = $state<HTMLElement>()
   let link = $state<HTMLAnchorElement>()

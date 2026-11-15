@@ -1,0 +1,22 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2023", "DOM", "DOM.Iterable", "DOM.AsyncIterable"],
+    "types": ["node"],
+    "allowJs": true,
+    "checkJs": true,
+    "noImplicitAny": false,
+    "allowImportingTsExtensions": true
+  },
+  "include": [
+    "scripts/**/*.mjs",
+    "tools/**/*.mjs",
+    "tools/lib/globals.d.ts",
+    "../artboard/src/template-rules/*.mjs"
+  ],
+  "exclude": [
+    "**/*.test.mjs",
+    "../artboard/src/template-rules/validate-rules.mjs",
+    "tools/lib/beats.mjs"
+  ]
+}

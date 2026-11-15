@@ -2,6 +2,7 @@
 // From the design editor (same author as GladOffice); see NOTICE.
 import type { Pen } from '../utils/ink'
 import { NOTES, RAIL, shownSize, SIDE_PANEL } from './panels/paneSize'
+import { provideCanvasHost } from './canvas/host'
 /** Which editor dialogs / modes are open. Separate from the document store:
  * none of this is undoable or saved. */
 type EditorDialog =
@@ -118,6 +119,11 @@ class UiState {
   notesRoom = $state(Infinity)
   /** the speaker notes' measured height, px (NotesPane.svelte) */
   notesMeasured = $state(0)
+
+  constructor() {
+    provideCanvasHost({ ui: this }) // the canvas reads the show through its host
+  }
+
   /** the sizes the panes show: the sizes chosen, within that room */
   get railShown() {
     return shownSize(RAIL, this.railWidth, this.railRoom)

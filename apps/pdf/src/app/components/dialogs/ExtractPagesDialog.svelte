@@ -36,21 +36,50 @@
 </script>
 
 <Modal title={t('dialogs.extract.title')} testId="extract-dialog" {onClose}>
-  <div class="flex flex-col gap-3">
+  <div class="fields">
     <PageScopeField bind:value={scope} />
-    <label class="flex items-center gap-2 text-[13px] text-slate-700">
-      <input type="checkbox" bind:checked={separate} class="h-3.5 w-3.5" />
+    <label class="option">
+      <input type="checkbox" bind:checked={separate} class="checkbox" />
       {t('dialogs.extract.separate')}
     </label>
-    <label class="flex items-center gap-2 text-[13px] text-slate-700">
-      <input type="checkbox" bind:checked={remove} class="h-3.5 w-3.5" />
+    <label class="option">
+      <input type="checkbox" bind:checked={remove} class="checkbox" />
       {t('dialogs.extract.remove')}
     </label>
   </div>
-  <div class="mt-4 flex flex-wrap justify-end gap-2">
+  <div class="actions">
     <Button onclick={onClose}>{t('common.cancel')}</Button>
     <Button variant="primary" disabled={!pages?.length} onclick={submit}>
       {t('dialogs.extract.submit')}
     </Button>
   </div>
 </Modal>
+
+<style>
+  .fields {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .option {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 13px;
+    color: var(--text);
+  }
+
+  .checkbox {
+    height: 0.875rem;
+    width: 0.875rem;
+  }
+
+  .actions {
+    margin-top: 1rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.5rem;
+  }
+</style>

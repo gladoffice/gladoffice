@@ -37,7 +37,7 @@
 
 <!-- the File row (docs/spec/shell.md): its geometry is shared; buttons are 28 px (h-7); the
      2 px gap puts quick access where Docs has it (the right cluster keeps its own gaps) -->
-<header class="gladoffice-file-row shrink-0 gap-0.5 border-ink-100 bg-surface">
+<header class="gladoffice-file-row">
   {#if config.request}
     {@const request = config.request}
     <FileMenu
@@ -87,9 +87,7 @@
 
   <!-- right cluster: tighter on a phone, so a long File label (ファイル) leaves Export on screen;
        below 640 px it may shrink and slide in its own row, never the page (320 px) -->
-  <div
-    class="ml-auto flex min-w-0 items-center gap-1 overflow-x-auto sm:shrink-0 sm:gap-2 sm:overflow-x-visible"
-  >
+  <div class="cluster">
     {#if preview.offered}
       <!-- a website's preview width (loaded when first shown) -->
       {#await import('../responsive/WidthSwitch.svelte') then { default: WidthSwitch }}
@@ -100,13 +98,11 @@
       type="button"
       onclick={() => (ui.dialog = 'commands')}
       title={t('Search all commands (Ctrl+K)')}
-      class="hidden h-7 items-center gap-1.5 rounded-lg px-2 text-xs text-ink-400 transition-colors hover:bg-ink-50 hover:text-ink-700 md:flex"
+      class="commands"
     >
       <Icon icon={Command} size={14} />
-      <span class="hidden xl:inline">{t('Commands')}</span>
-      <kbd
-        class="hidden rounded border border-ink-200 px-1 text-[10px] font-semibold text-ink-400 xl:inline"
-      >
+      <span class="commands-label">{t('Commands')}</span>
+      <kbd class="commands-kbd">
         {platformShortcuts('⌘K', locale.current)}
       </kbd>
     </button>
@@ -118,11 +114,10 @@
         title={editor.dirty
           ? t('You have unsaved changes — click to save now')
           : t('All changes saved — click to save again')}
-        class="flex h-7 items-center gap-1.5 rounded-lg px-2 text-xs text-ink-400 transition-colors hover:bg-ink-50 hover:text-ink-600"
+        class="save-state"
       >
-        <span class="h-1.5 w-1.5 shrink-0 rounded-full {editor.dirty ? 'bg-warning' : 'bg-success'}"
-        ></span>
-        <span class="hidden sm:inline">{editor.dirty ? t('Unsaved changes') : t('Saved')}</span>
+        <span class="save-dot {editor.dirty ? 'dirty' : ''}"></span>
+        <span class="label-sm">{editor.dirty ? t('Unsaved changes') : t('Saved')}</span>
       </button>
     {/if}
 
@@ -136,12 +131,10 @@
         aria-pressed={annotate.active}
         data-annotate-open
         onclick={() => annotate.toggle()}
-        class="flex h-7 shrink-0 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-semibold transition-colors {annotate.active
-          ? 'border-brand-300 bg-brand-50 text-brand-700'
-          : 'border-ink-200 text-ink-700 hover:bg-ink-50'}"
+        class="annotate {annotate.active ? 'active' : ''}"
       >
         <Icon icon={SquarePen} size={14} />
-        <span class="hidden lg:inline">{t('Annotate for AI')}</span>
+        <span class="label-lg">{t('Annotate for AI')}</span>
       </button>
     {/if}
     {#if canResize(resolveKind(editor.doc))}
@@ -149,7 +142,7 @@
         type="button"
         title={isVideo(editor.doc) ? t('Resize video') : t('Resize design')}
         onclick={() => (ui.dialog = 'resize')}
-        class="hidden h-7 shrink-0 rounded-lg border border-ink-200 px-3 text-xs font-semibold text-ink-700 transition-colors hover:bg-ink-50 sm:block"
+        class="resize-btn"
       >
         {t('Resize')}
       </button>
@@ -162,13 +155,11 @@
         : t('Present full screen (Ctrl+Alt+P)')}
       aria-label={isVideo(editor.doc) ? t('Play full screen') : t('Present')}
       onclick={() => (ui.presenting = true)}
-      class="flex h-7 shrink-0 items-center gap-1.5 rounded-lg border border-ink-200 px-2.5 text-xs font-semibold text-ink-700 transition-colors hover:bg-ink-50"
+      class="present"
     >
       <Icon icon={Play} size={13} />
       <!-- a video plays full screen, not as a slide show (docs/spec/video.md, 2) -->
-      <span class="hidden lg:inline"
-        >{isVideo(editor.doc) ? t('Play full screen') : t('Present')}</span
-      >
+      <span class="label-lg">{isVideo(editor.doc) ? t('Play full screen') : t('Present')}</span>
     </button>
     {#if resolveKind(editor.doc) === 'deck'}
       <!-- Slide Show › Start: from the beginning, from here, or a custom show -->
@@ -179,11 +170,10 @@
           </IconBtn>
         {/snippet}
         {#snippet children(close)}
-          {@const item = 'block w-full rounded-md px-3 py-1.5 text-left text-xs hover:bg-ink-50'}
-          <div class="flex flex-col p-1 text-ink-700" data-start-show>
+          <div class="show-menu" data-start-show>
             <button
               type="button"
-              class={item}
+              class="show-item"
               onclick={() => {
                 close()
                 startShow('beginning')
@@ -191,7 +181,7 @@
             >
             <button
               type="button"
-              class={item}
+              class="show-item"
               onclick={() => {
                 close()
                 startShow('current')
@@ -200,7 +190,7 @@
             {#each editor.doc.customShows ?? [] as show (show.id)}
               <button
                 type="button"
-                class={item}
+                class="show-item"
                 data-play-show={show.name}
                 disabled={!show.pages.length}
                 onclick={() => {
@@ -210,10 +200,10 @@
                 }}>{show.name}</button
               >
             {/each}
-            <div class="my-1 border-t border-ink-100"></div>
+            <div class="menu-divider"></div>
             <button
               type="button"
-              class={item}
+              class="show-item"
               data-custom-shows-open
               onclick={() => {
                 close()
@@ -228,7 +218,7 @@
         title={t('Presenter view: notes and the next slide here, slides in a second window')}
         aria-label={t('Presenter view')}
         onclick={() => (ui.presenter = true)}
-        class="hidden h-7 shrink-0 items-center justify-center rounded-lg sm:flex border border-ink-200 px-2 text-ink-700 transition-colors hover:bg-ink-50"
+        class="presenter"
       >
         <Icon icon={Presentation} size={14} />
       </button>
@@ -239,10 +229,325 @@
       title={isVideo(editor.doc) ? t('Export video') : t('Export design')}
       aria-label={t('Export')}
       onclick={() => (ui.dialog = 'export')}
-      class="flex h-7 shrink-0 items-center gap-1.5 rounded-lg bg-brand-600 px-3 text-xs font-semibold text-on-brand transition-colors hover:bg-brand-700"
+      class="export"
     >
       <Icon icon={Download} size={14} />
-      <span class="hidden sm:inline">{t('Export')}</span>
+      <span class="label-sm">{t('Export')}</span>
     </button>
   </div>
 </header>
+
+<style>
+  .gladoffice-file-row {
+    flex-shrink: 0;
+    gap: 0.125rem;
+    border-color: var(--color-ink-100);
+    background-color: var(--color-surface);
+  }
+
+  .cluster {
+    margin-left: auto;
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 0.25rem;
+    overflow-x: auto;
+  }
+
+  @media (width >= 40rem) {
+    .cluster {
+      gap: 0.5rem;
+      overflow-x: visible;
+      flex-shrink: 0;
+    }
+  }
+
+  .commands {
+    display: none;
+    height: 1.75rem;
+    align-items: center;
+    gap: 0.375rem;
+    border-radius: 0.5rem;
+    padding-inline: 0.5rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    color: var(--color-ink-400);
+    transition-property:
+      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+
+  @media (width >= 48rem) {
+    .commands {
+      display: flex;
+    }
+  }
+
+  @media (hover: hover) {
+    .commands:hover {
+      color: var(--color-ink-700);
+      background-color: var(--color-ink-50);
+    }
+  }
+
+  .commands-label {
+    display: none;
+  }
+
+  @media (width >= 80rem) {
+    .commands-label {
+      display: inline;
+    }
+  }
+
+  .commands-kbd {
+    display: none;
+    border-radius: 0.25rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    padding-inline: 0.25rem;
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--color-ink-400);
+  }
+
+  @media (width >= 80rem) {
+    .commands-kbd {
+      display: inline;
+    }
+  }
+
+  .save-state {
+    display: flex;
+    height: 1.75rem;
+    align-items: center;
+    gap: 0.375rem;
+    border-radius: 0.5rem;
+    padding-inline: 0.5rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    color: var(--color-ink-400);
+    transition-property:
+      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+
+  @media (hover: hover) {
+    .save-state:hover {
+      color: var(--color-ink-600);
+      background-color: var(--color-ink-50);
+    }
+  }
+
+  .save-dot {
+    height: 0.375rem;
+    width: 0.375rem;
+    flex-shrink: 0;
+    border-radius: calc(infinity * 1px);
+    background-color: var(--color-success);
+  }
+
+  .dirty {
+    background-color: var(--color-warning);
+  }
+
+  .label-sm {
+    display: none;
+  }
+
+  @media (width >= 40rem) {
+    .label-sm {
+      display: inline;
+    }
+  }
+
+  .annotate {
+    display: flex;
+    height: 1.75rem;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.375rem;
+    border-radius: 0.5rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    padding-inline: 0.625rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    font-weight: 600;
+    color: var(--color-ink-700);
+    transition-property:
+      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+
+  .active {
+    border-color: var(--color-brand-300);
+    background-color: var(--color-brand-50);
+    color: var(--color-brand-700);
+  }
+
+  @media (hover: hover) {
+    .annotate:not(.active):hover {
+      background-color: var(--color-ink-50);
+    }
+  }
+
+  .label-lg {
+    display: none;
+  }
+
+  @media (width >= 64rem) {
+    .label-lg {
+      display: inline;
+    }
+  }
+
+  .resize-btn {
+    display: none;
+    height: 1.75rem;
+    flex-shrink: 0;
+    border-radius: 0.5rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    padding-inline: 0.75rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    font-weight: 600;
+    color: var(--color-ink-700);
+    transition-property:
+      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+
+  @media (width >= 40rem) {
+    .resize-btn {
+      display: block;
+    }
+  }
+
+  @media (hover: hover) {
+    .resize-btn:hover {
+      background-color: var(--color-ink-50);
+    }
+  }
+
+  .present {
+    display: flex;
+    height: 1.75rem;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.375rem;
+    border-radius: 0.5rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    padding-inline: 0.625rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    font-weight: 600;
+    color: var(--color-ink-700);
+    transition-property:
+      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+
+  @media (hover: hover) {
+    .present:hover {
+      background-color: var(--color-ink-50);
+    }
+  }
+
+  .show-menu {
+    display: flex;
+    flex-direction: column;
+    padding: 0.25rem;
+    color: var(--color-ink-700);
+  }
+
+  .show-item {
+    display: block;
+    width: 100%;
+    border-radius: 0.375rem;
+    padding-inline: 0.75rem;
+    padding-block: 0.375rem;
+    text-align: left;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+  }
+
+  @media (hover: hover) {
+    .show-item:hover {
+      background-color: var(--color-ink-50);
+    }
+  }
+
+  .menu-divider {
+    margin-block: 0.25rem;
+    border-top-style: solid;
+    border-top-width: 1px;
+    border-color: var(--color-ink-100);
+  }
+
+  .presenter {
+    display: none;
+    height: 1.75rem;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.5rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    padding-inline: 0.5rem;
+    color: var(--color-ink-700);
+    transition-property:
+      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+
+  @media (width >= 40rem) {
+    .presenter {
+      display: flex;
+    }
+  }
+
+  @media (hover: hover) {
+    .presenter:hover {
+      background-color: var(--color-ink-50);
+    }
+  }
+
+  .export {
+    display: flex;
+    height: 1.75rem;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.375rem;
+    border-radius: 0.5rem;
+    background-color: var(--color-brand-600);
+    padding-inline: 0.75rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    font-weight: 600;
+    color: var(--color-on-brand);
+    transition-property:
+      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+
+  @media (hover: hover) {
+    .export:hover {
+      background-color: var(--color-brand-700);
+    }
+  }
+</style>

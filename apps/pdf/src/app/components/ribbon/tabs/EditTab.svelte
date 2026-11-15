@@ -82,8 +82,8 @@
 </script>
 
 <RibbonGroup label={t('edit.groups.font')}>
-  <div class="flex flex-col gap-1 pt-0.5">
-    <div class="flex items-center gap-1">
+  <div class="font-group">
+    <div class="font-row">
       <FontFamilySelect
         value={ts.fontFamily}
         documentFamilies={c.documentFamilies}
@@ -94,7 +94,7 @@
       <select
         aria-label={t('edit.font.size')}
         data-testid="font-size"
-        class="h-6 w-[62px] rounded border border-slate-300 bg-white px-1 text-[12px]"
+        class="font-size"
         value={ts.mixed.fontSize || ts.fontSize === null
           ? ''
           : String(Math.round(ts.fontSize * 10) / 10)}
@@ -107,7 +107,7 @@
         {/each}
       </select>
     </div>
-    <div class="flex items-center gap-0.5">
+    <div class="format-row">
       <RibbonButton
         size="small"
         icon={Bold}
@@ -363,3 +363,36 @@
     testId="edit-delete"
   />
 </RibbonGroup>
+
+<style>
+  .font-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding-top: 0.125rem;
+  }
+
+  .font-row {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  .font-size {
+    height: 1.5rem;
+    width: 62px;
+    border-radius: 0.25rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--border-strong);
+    background-color: var(--surface);
+    padding-inline: 0.25rem;
+    font-size: 12px;
+  }
+
+  .format-row {
+    display: flex;
+    align-items: center;
+    gap: 0.125rem;
+  }
+</style>

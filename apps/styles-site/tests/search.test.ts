@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Search (docs/spec/styles-site.md, Search).
 import { expect, it } from 'vitest'
-import { queryExpansion } from '../../../packages/artboard/src/search/expand'
+import { queryExpansion } from '@gladoffice/artboard/search/expand'
 import { entryOf, fold, matches } from '../src/lib/search-core'
 import { styleSynonyms } from '../src/lib/synonyms'
 

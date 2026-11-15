@@ -1,0 +1,191 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * What the design editor reaches in other packages (docs/spec/architecture.md, Artboard
+ * capabilities): the template library, PowerPoint import and export, the SVG editor's
+ * samples, artwork sampler and asset picker, and the picture editor. Those packages
+ * depend on this one, so this one never imports them, not even their types: the host
+ * (the composition root of each realm) registers a lazy loader for each, a literal
+ * `import()`, before it mounts or renders anything; the getters below call it on use, so
+ * each module loads at the same moment as before. The interfaces are the parts this
+ * package uses; the host's loaders are type-checked against them.
+ */
+import type { Component } from 'svelte'
+import type { TemplateLibrary } from './catalog-types'
+import type { ArtboardDocument, ChartElement } from '../types'
+
+/** `@gladoffice/templates` */
+export interface TemplatesModule {
+  templateLibrary: TemplateLibrary
+}
+
+/** A picture as PowerPoint gets it. */
+export type PptxPicture = { bytes: Uint8Array; ext: string } | null
+export type PptxLoadImage = (src: string) => Promise<PptxPicture>
+
+/** A face a deck carries: a single-face sfnt and the deck's name and style for it. */
+export interface PptxEmbeddedFont {
+  family: string
+  bold: boolean
+  italic: boolean
+  bytes: Uint8Array
+}
+
+/** The file a deck was opened from, what each page came from, and the deck as loaded. */
+export interface PptxBase {
+  bytes: Uint8Array
+  /** opaque here: pptx-artboard's `PptxSource` */
+  source: unknown
+  snapshot: ArtboardDocument
+}
+
+/** `@gladoffice/pptx-artboard` */
+export interface PptxModule {
+  exportPptx(
+    doc: ArtboardDocument,
+    options?: { loadImage?: PptxLoadImage },
+  ): Promise<{ bytes: Uint8Array; notice: unknown[] }>
+  loadDataUrl: PptxLoadImage
+  importPptx(
+    bytes: Uint8Array,
+    options?: {
+      name?: string
+      rasterize?: (bytes: Uint8Array, ext: string) => Promise<string | null>
+      decodeFonts?: (files: PptxEmbeddedFont[]) => Promise<PptxEmbeddedFont[]>
+    },
+  ): Promise<{
+    doc: ArtboardDocument
+    report: {
+      compat: { code: string; slide: number }[]
+      items: { code: string; severity: 'info' | 'approx' | 'lost'; slide: number; count: number }[]
+    }
+    source: unknown
+    fonts: PptxEmbeddedFont[]
+  }>
+  savePptxOnto(
+    doc: ArtboardDocument,
+    base: PptxBase,
+    options?: { loadImage?: PptxLoadImage },
+  ): Promise<{ bytes: Uint8Array; notice: unknown[]; source: unknown }>
+  /** the worker that decodes a deck's embedded fonts; null where there are no workers */
+  createFontDecodeWorker(): Worker | null
+  /** the worker that saves a deck onto its .pptx; null where there are no workers */
+  createPptxSaveWorker(): Worker | null
+}
+
+/** `@gladoffice/pptx-artboard/embedded-fonts` */
+export interface PptxEmbeddedFontsModule {
+  decodeEmbeddedFonts(files: PptxEmbeddedFont[]): PptxEmbeddedFont[]
+}
+
+/** `@gladoffice/pptx-artboard/chart` */
+export interface PptxChartModule {
+  chartToSvg(data: ChartElement['chart'], width: number, height: number): string
+}
+
+/** One SVG asset as a picker shows it: names and tags in the reader's language. */
+export interface SvgAsset {
+  id: string
+  name: string
+  tags: string[]
+  width: number
+  height: number
+  animated: boolean
+  /** the `.svg` file */
+  url: string
+}
+
+/** `@gladoffice/svg/samples` */
+export interface SvgSamplesModule {
+  loadSvgAssets(lang?: string): Promise<SvgAsset[]>
+  searchSvgAssets(assets: readonly SvgAsset[], query: string): SvgAsset[]
+  fetchSvgAsset(
+    asset: Pick<SvgAsset, 'id' | 'name' | 'url'>,
+    fetcher?: typeof fetch,
+  ): Promise<{ name: string; bytes: Uint8Array }>
+}
+
+/** An animated SVG editor picture's clock. */
+export interface ArtworkClock {
+  /** One pass of the animation, in milliseconds. */
+  duration: number
+  /** true repeats the moment every `duration`; false holds the last frame */
+  loop: boolean
+  /** The still SVG of the drawing at `ms` on the artwork's own clock. */
+  frameAt(ms: number): string
+}
+
+/** `@gladoffice/svg/artwork` */
+export interface SvgArtworkModule {
+  artworkClock(svgText: string): ArtworkClock | null
+  lottieToSvg(json: unknown): { svg: string; warnings: string[] }
+}
+
+/** `@gladoffice/svg/asset-picker` */
+export interface SvgAssetPickerModule {
+  default: Component<{
+    lang: string
+    labels: { search: string; empty: string; failed: string; loading: string }
+    busy?: string | null
+    onpick: (asset: SvgAsset) => void
+  }>
+}
+
+/** `@gladoffice/image-editor` */
+export interface ImageEditorModule {
+  openImageEditor(options: {
+    src: string | Blob
+    lang: () => string
+    signal?: AbortSignal
+    target?: HTMLElement
+    openInTab?: string
+  }): Promise<{
+    blob: Blob
+    width: number
+    height: number
+    newTab?: boolean
+    unsaved?: boolean
+  } | null>
+}
+
+/** Each capability's loader: a literal `import()` in the host, so bundlers keep it lazy. */
+export interface ArtboardCapabilities {
+  templates: () => Promise<TemplatesModule>
+  pptx: () => Promise<PptxModule>
+  pptxEmbeddedFonts: () => Promise<PptxEmbeddedFontsModule>
+  pptxChart: () => Promise<PptxChartModule>
+  svgSamples: () => Promise<SvgSamplesModule>
+  svgArtwork: () => Promise<SvgArtworkModule>
+  svgAssetPicker: () => Promise<SvgAssetPickerModule>
+  imageEditor: () => Promise<ImageEditorModule>
+}
+
+const registered: Partial<ArtboardCapabilities> = {}
+
+/**
+ * The host's loaders, before it mounts or renders anything. A host that never reaches a
+ * capability may leave it out (the CLI's page renderer registers only the chart); a
+ * later call adds to or replaces the earlier ones.
+ */
+export function registerArtboardCapabilities(capabilities: Partial<ArtboardCapabilities>): void {
+  Object.assign(registered, capabilities)
+}
+
+function load<K extends keyof ArtboardCapabilities>(name: K): ReturnType<ArtboardCapabilities[K]> {
+  const loader = registered[name]
+  if (!loader)
+    return Promise.reject(
+      new Error(
+        `The artboard capability "${name}" is not registered: the host calls registerArtboardCapabilities() before mounting (docs/spec/architecture.md, Artboard capabilities).`,
+      ),
+    ) as ReturnType<ArtboardCapabilities[K]>
+  return loader() as ReturnType<ArtboardCapabilities[K]>
+}
+
+export const templates = (): Promise<TemplatesModule> => load('templates')
+export const pptx = (): Promise<PptxModule> => load('pptx')
+export const pptxEmbeddedFonts = (): Promise<PptxEmbeddedFontsModule> => load('pptxEmbeddedFonts')
+export const pptxChart = (): Promise<PptxChartModule> => load('pptxChart')
+export const svgSamples = (): Promise<SvgSamplesModule> => load('svgSamples')
+export const svgArtwork = (): Promise<SvgArtworkModule> => load('svgArtwork')
+export const svgAssetPicker = (): Promise<SvgAssetPickerModule> => load('svgAssetPicker')
+export const imageEditor = (): Promise<ImageEditorModule> => load('imageEditor')

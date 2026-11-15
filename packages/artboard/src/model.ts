@@ -4,6 +4,24 @@
 // reads (roles, look keys, Lucide line weights). No Svelte, so PPTX import and export,
 // the style engine and other tools can use it outside the editor.
 export * from './types'
+// the host's template catalog and picture library (`@gladoffice/templates` implements them)
+export type {
+  CategoryEntry,
+  CategoryGroup,
+  PictureBrowseOptions,
+  PictureBrowsePage,
+  PictureChoice,
+  PictureHit,
+  PictureKind,
+  PictureLibrary,
+  PictureOptions,
+  PictureSlot,
+  PictureSlotText,
+  TemplateCatalog,
+  TemplateLibrary,
+  TemplateSummary,
+} from './host/catalog-types'
+export type { SearchResources } from './search/templateSearch'
 export { parseGladOfficeFile, serializeDoc } from './export/gladoffice-file'
 export { normalizeText, resolveStyle, styleRange, textParagraphs } from './text/runs'
 export {
@@ -32,8 +50,7 @@ export { deriveTheme, mastersForExport, withMasters } from './masters/derive'
 export { sectionRanges } from './sections/sections'
 export { NUMBER_STYLES, paragraphMarkers } from './text/list'
 export { effectsOf, setEffects } from './animation/effects'
-export { buildTimeline, pageContext, paragraphBuild } from './animation/timeline'
-export { toChain } from './video/retime'
+export { buildTimeline, pageContext, paragraphBuild, toChain } from './animation/timeline'
 export { effectOf } from './animation/effects/index'
 export { slamSide } from './animation/effects/block-slam'
 export { TRANSITIONS } from './animation/effects/transitions'

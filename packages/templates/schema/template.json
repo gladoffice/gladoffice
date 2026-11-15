@@ -1,0 +1,307 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "SPDX-License-Identifier: MIT",
+  "title": "GladOffice template (packages/templates/templates/<id>.json)",
+  "description": "The shape of a template file: every field it may carry, their types and the limits that need no catalogue. The vocabularies (categories, styles, looks, uses, occasions, roles, fonts, shapes, assets) and the layout rules are checked by scripts/validate-core.mjs. docs/spec/template-semantics.md, JSON Schema.",
+  "type": "object",
+  "required": [
+    "id",
+    "created",
+    "name",
+    "category",
+    "tags",
+    "uses",
+    "width",
+    "height",
+    "palette",
+    "i18n",
+    "pages"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "description": "the file name without .json", "$ref": "#/$defs/slug" },
+    "created": {
+      "description": "when the file was first written, ISO 8601 UTC to the second",
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+    },
+    "name": { "type": "string", "minLength": 3 },
+    "category": { "description": "an id of src/categories.ts", "$ref": "#/$defs/slug" },
+    "tags": { "type": "array", "minItems": 3, "items": { "type": "string" } },
+    "width": { "type": "number", "minimum": 50 },
+    "height": { "type": "number", "minimum": 50 },
+    "palette": {
+      "description": "dominant colours, every colour its fills, strokes and text use",
+      "type": "array",
+      "minItems": 2,
+      "items": { "$ref": "#/$defs/color" }
+    },
+    "description": { "type": "string" },
+    "author": {
+      "description": "the model and effort that wrote it, e.g. \"GPT 6 Astra xhigh\" (AUTHORING.md)",
+      "type": "string",
+      "minLength": 2
+    },
+    "i18n": {
+      "description": "the metadata in other languages, by locale; zh and fr always",
+      "type": "object",
+      "required": ["zh", "fr"],
+      "properties": {
+        "zh": { "$ref": "#/$defs/i18nEntry" },
+        "fr": { "$ref": "#/$defs/i18nEntry" }
+      },
+      "additionalProperties": { "$ref": "#/$defs/i18nEntry" }
+    },
+    "lang": {
+      "description": "the language of the design's own text (ISO 639-1)",
+      "type": "string"
+    },
+    "styles": { "$ref": "#/$defs/ids" },
+    "looks": { "$ref": "#/$defs/ids" },
+    "occasions": { "type": "array", "$ref": "#/$defs/ids", "maxItems": 2 },
+    "uses": { "type": "array", "$ref": "#/$defs/ids", "maxItems": 3 },
+    "pages": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/page" } },
+    "motion": {
+      "description": "what auto-animate chose (docs/spec/motion.md, 1.9)",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "seed": { "type": "string" },
+        "family": { "type": "string" },
+        "palette": { "type": "array", "items": { "type": "string" } },
+        "version": { "type": "number" },
+        "policy": { "enum": ["never", "hover-only", "system", "always"] }
+      }
+    },
+    "colorScheme": {
+      "description": "a website's or app's two colour schemes (template-semantics.md, Light and dark)",
+      "type": "object",
+      "required": ["light", "dark"],
+      "additionalProperties": false,
+      "properties": {
+        "light": { "$ref": "#/$defs/schemeSet" },
+        "dark": { "$ref": "#/$defs/schemeSet" },
+        "shown": { "const": "dark" },
+        "map": {
+          "description": "page id → element id ('' the page) → text, fill or panel → shown #rrggbb → other #rrggbb",
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "minProperties": 1,
+              "propertyNames": { "enum": ["text", "fill", "panel"] },
+              "additionalProperties": {
+                "type": "object",
+                "minProperties": 1,
+                "propertyNames": { "$ref": "#/$defs/hex" },
+                "additionalProperties": { "$ref": "#/$defs/hex" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "audio": {
+      "description": "a video template's sound (template-semantics.md, Sound and captions)",
+      "type": "array",
+      "maxItems": 64,
+      "items": { "$ref": "#/$defs/audioClip" }
+    },
+    "captions": {
+      "description": "a video template's captions (docs/spec/video.md, 10)",
+      "type": "object",
+      "required": ["cues"],
+      "additionalProperties": false,
+      "properties": {
+        "cues": { "type": "array", "items": { "$ref": "#/$defs/captionCue" } },
+        "style": { "$ref": "#/$defs/captionStyle" }
+      }
+    },
+    "pageCount": { "description": "derived by the catalogue build, never in the file", "not": {} },
+    "scroll": { "description": "derived by the catalogue build, never in the file", "not": {} },
+    "photos": { "description": "derived by the catalogue build, never in the file", "not": {} },
+    "images": { "description": "derived by the catalogue build, never in the file", "not": {} },
+    "tr": { "description": "derived by the catalogue build, never in the file", "not": {} },
+    "thumb": { "description": "an SVG editor sample's field, never in a template file", "not": {} },
+    "artwork": {
+      "description": "an SVG editor sample's field, never in a template file",
+      "not": {}
+    }
+  },
+  "$defs": {
+    "slug": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+    "ids": { "type": "array", "uniqueItems": true, "items": { "type": "string" } },
+    "color": {
+      "type": "string",
+      "pattern": "^(#[0-9a-fA-F]{3,8}|rgba?\\([\\d.,\\s%]+\\)|transparent)$"
+    },
+    "hex": { "type": "string", "pattern": "^#[0-9a-f]{6}$" },
+    "number": { "type": "number" },
+    "i18nEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string", "minLength": 2 },
+        "tags": { "type": "array", "items": { "type": "string" } },
+        "description": { "type": "string" },
+        "source": {
+          "description": "the source hash of each field the entry was translated from (template-semantics.md, Translations, Source hashes)",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "name": { "type": "string" },
+            "description": { "type": "string" },
+            "tags": { "type": "string" }
+          }
+        }
+      }
+    },
+    "schemeSet": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ground", "surface", "text", "muted", "primary", "accent", "accent2", "line"],
+      "properties": {
+        "ground": { "$ref": "#/$defs/hex" },
+        "surface": { "$ref": "#/$defs/hex" },
+        "text": { "$ref": "#/$defs/hex" },
+        "muted": { "$ref": "#/$defs/hex" },
+        "primary": { "$ref": "#/$defs/hex" },
+        "accent": { "$ref": "#/$defs/hex" },
+        "accent2": { "$ref": "#/$defs/hex" },
+        "line": { "$ref": "#/$defs/hex" }
+      }
+    },
+    "audioClip": {
+      "type": "object",
+      "required": ["id", "track", "src", "name", "start", "duration"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "track": { "enum": ["music", "sfx", "voice"] },
+        "src": { "description": "a built-in sound's id, or \"\" with a piece", "type": "string" },
+        "name": { "type": "string" },
+        "start": { "type": "number", "minimum": 0 },
+        "duration": { "type": "number", "exclusiveMinimum": 0 },
+        "offset": { "type": "number", "minimum": 0 },
+        "volume": { "type": "number", "minimum": 0, "maximum": 1 },
+        "fadeIn": { "type": "number", "minimum": 0 },
+        "fadeOut": { "type": "number", "minimum": 0 },
+        "loop": { "type": "boolean" },
+        "piece": { "description": "a music library piece's id", "type": "string" },
+        "bpm": { "type": "number", "minimum": 20, "maximum": 300 },
+        "beatsPerBar": { "type": "integer", "minimum": 1, "maximum": 16 },
+        "pieceStart": {
+          "description": "ms into the piece where src begins (the music picker's start trim)",
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      }
+    },
+    "captionCue": {
+      "type": "object",
+      "required": ["id", "start", "end", "text"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "start": { "type": "number", "minimum": 0 },
+        "end": { "type": "number" },
+        "text": { "type": "string" }
+      }
+    },
+    "captionStyle": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "font": { "type": "string" },
+        "size": { "type": "number", "minimum": 0.02, "maximum": 0.12 },
+        "color": { "type": "string" },
+        "background": { "enum": ["plate", "outline", "none"] },
+        "position": { "enum": ["bottom", "top"] }
+      }
+    },
+    "page": {
+      "type": "object",
+      "required": ["id", "background", "elements"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "background": {
+          "description": "a colour, or a gradient {type, angle, stops}",
+          "type": ["string", "object"]
+        },
+        "elements": { "type": "array", "items": { "$ref": "#/$defs/element" } },
+        "height": {
+          "description": "a long web page's own height",
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "name": { "type": "string" },
+        "role": { "description": "template-semantics.md, Roles", "type": "string" },
+        "transition": { "type": "object" },
+        "transitionSound": { "type": ["string", "object"] },
+        "custom": { "description": "the user's own edits, never in a template", "not": {} },
+        "advanceAfter": { "type": "number", "minimum": 0 },
+        "camera": { "description": "docs/spec/motion.md, 5.1", "type": "object" },
+        "comments": { "type": "array" },
+        "backgroundImage": { "type": "object" },
+        "notes": { "type": "string" },
+        "hidden": { "type": "boolean" },
+        "layout": { "type": "string" },
+        "autoLayout": { "description": "docs/spec/auto-layout.md", "type": "object" },
+        "responsive": { "type": "object" }
+      }
+    },
+    "element": {
+      "description": "the fields every element type has; the fields of each type are left to the validator",
+      "type": "object",
+      "required": ["type", "id", "x", "y", "width", "height"],
+      "properties": {
+        "type": {
+          "enum": [
+            "text",
+            "image",
+            "shape",
+            "line",
+            "group",
+            "table",
+            "chart",
+            "media",
+            "embed",
+            "form",
+            "model3d"
+          ]
+        },
+        "id": { "type": "string", "minLength": 1 },
+        "x": { "$ref": "#/$defs/number" },
+        "y": { "$ref": "#/$defs/number" },
+        "width": { "$ref": "#/$defs/number" },
+        "height": { "$ref": "#/$defs/number" },
+        "rotation": { "$ref": "#/$defs/number" },
+        "opacity": { "type": "number", "minimum": 0, "maximum": 1 },
+        "locked": { "type": "boolean" },
+        "hidden": { "type": "boolean" },
+        "master": { "type": "boolean" },
+        "name": { "type": "string" },
+        "link": { "type": "object" },
+        "animation": { "type": "object" },
+        "animations": { "type": "array", "items": { "type": "object" } },
+        "depth": { "type": ["number", "null"] },
+        "role": { "description": "template-semantics.md, Roles", "type": "string" },
+        "section": { "type": "string" },
+        "deco": { "type": "string" },
+        "ornamentKind": { "type": "string" },
+        "custom": { "description": "the user's own edits, never in a template", "not": {} },
+        "layout": { "type": "object" },
+        "time": { "type": "object" },
+        "responsive": { "type": "object" },
+        "chrome": { "const": "status-bar" }
+      },
+      "if": { "properties": { "type": { "const": "group" } } },
+      "then": {
+        "required": ["children"],
+        "properties": { "children": { "type": "array", "items": { "$ref": "#/$defs/element" } } }
+      }
+    }
+  }
+}

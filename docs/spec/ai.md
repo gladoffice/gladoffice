@@ -585,7 +585,7 @@ Rust: `keychain_entries_round_trip_and_forgetting_twice_is_fine`,
 The user marks up the page they see and hands the marks to an AI in one step (owner
 request, 2026-10-23; the idea comes from `uilianks/pxl`, MIT, "Annotate mode in the live
 viewer"). The canvas editors on the artboard have it; PDF follows once its Svelte
-rewrite lands. The UI is in [editors.md](editors.md#annotate-for-ai-design-website--app-slides).
+rewrite lands. The UI is in [editors/design-editing.md](editors/design-editing.md#annotate-for-ai-design-website--app-slides).
 
 - **When.** Only while an AI is reachable: an in-app provider is configured, or an outside
   AI is connected through the browser bridge ([browser-bridge.md](browser-bridge.md)).
@@ -927,7 +927,7 @@ exist only in Design, Website & App and Slides tabs (shell kinds `design` and `s
 and, like every AI control, only while a provider is configured.
 
 - **Choose a style first.** The dock's **Style** button opens the existing style picker
-  (editors.md, Style picker; the same `StylePicker` the template gallery opens, with its
+  (editors/design-styles.md, Style picker; the same `StylePicker` the template gallery opens, with its
   pictures). The choice belongs to the tab's conversation: it stays until the user clears
   it, picks Any style or starts a New chat, and is never stored. While a style is chosen,
   every Send (and Retry) carries it: the model-facing text of the user's message ends with
@@ -1114,7 +1114,7 @@ label}`), items (`{heading, body, price}`: cards, features, steps, pricing tiers
     `design_apply` to add elements). `moved` stays the count.
   - **Fonts follow the script.** A written text whose family does not draw its script (a
     Latin-only display face for Chinese) takes the family the template translations take
-    for that language (`mapFont` in `packages/templates/scripts/translations-core.mjs`:
+    for that language (`mapFont` in `packages/artboard/src/template-rules/translation-fonts.mjs`:
     the family's own pairing, else one of its category, Chinese, Japanese and Korean by
     their characters), and for another script its script fallback
     ([fonts.md](fonts.md), Script fallback). Rich-text runs are checked the same way.
@@ -1365,7 +1365,7 @@ path goes into a deck with addPicture and into a design as an image src`).
     the music library, and `convert` between `.gladmusic`, MusicXML and MIDI; MCP
     `music_read`, `music_apply`, `music_check`, `create_music`, `music_render`,
     `music_harmonize`, `music_library_search`, `music_library_open` and
-    `guide("music", <group>)` (music.md › Command line and MCP).
+    `guide("music", <group>)` (music/cli-and-acceptance.md › Command line and MCP).
   - `audio read|apply|check|render` for WAV and FLAC files (Node has no other decoder;
     other inputs say so); MCP `audio_read`, `audio_apply`, `audio_check`,
     `audio_render` (WAV, FLAC, MP3) and `guide("audio", <group>)` (audio.md › AI).

@@ -4,13 +4,13 @@
 
 Owner request, 2026-10-23, before launch: slide transitions and animation effects can play a
 sound, as in PowerPoint. Every sound is made by GladOffice's own synthesizer
-(`packages/music-core`, docs/spec/music.md, Synthesizer) from a recipe: no audio file ships,
+(`packages/music-core`, docs/spec/music/synthesizer.md, Synthesizer) from a recipe: no audio file ships,
 nothing is fetched. A deck keeps its sounds through PowerPoint, the HTML export and `.glad`.
 
 ## Sounds
 
 22 sounds: the useful ones of PowerPoint's built-in list, a few modern interface sounds and
-three for the humour motion families (docs/spec/motion.md, 3.12). `id` is what files and the
+three for the humour motion families (docs/spec/motion/families-and-choreographies.md, 3.12). `id` is what files and the
 AI use; the label's artboard dictionary key is the label with the `|sound` context
 (`Push|sound`: "Push" is also a transition), listed in `sound/sounds.ts` `SOUND_LABELS`; the file name is the name
 written into a PowerPoint file (PowerPoint's own for its built-ins, so PowerPoint's Sound
@@ -252,7 +252,7 @@ interface ElementAnimation {
   Present, in the presenter view and in a video's preview (a scene and the next one). A
   show never renders every sound of a deck at once when it starts, so a page's first
   sound meets the 500 ms rule. A document without sounds loads none of it.
-- **Presenter view** (editors.md, Presentation › presenter view) plays the same sounds,
+- **Presenter view** (editors/presentation.md, Presentation › presenter view) plays the same sounds,
   each once: in the audience window while it is open (the `AudioContext` is made in that
   window), else in the presenter view, never in both; its toolbar has the same Mute
   toggle. Media play commands sound only in the audience window while it is open.
@@ -308,7 +308,7 @@ Mapping (ECMA-376 Part 1, 19.5.73 `snd`, 19.5.94 `sndAc`, 19.5.81 `subTnLst`, 19
 
 ## Video export
 
-The video export (WebCodecs through Mediabunny, docs/spec/editors.md, Video and animated GIF
+The video export (WebCodecs through Mediabunny, docs/spec/editors/design-animation.md, Video and animated GIF
 export) writes the sounds into the video's sound track as the show plays them
 (docs/spec/video.md, section 4):
 

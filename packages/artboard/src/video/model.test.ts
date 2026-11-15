@@ -313,20 +313,12 @@ describe('the video kind', () => {
     expect(modeForKind('video')).toBe('video')
   })
 
-  it('a video lists the video templates first, then the designs', () => {
+  it('a video lists only the video templates, a design none of them (owner, 2026-11-14)', () => {
     const all = ['poster', 'presentation', 'social-story', 'website', 'video'].map((c) => ({
       category: c,
     }))
-    expect(panelTemplates(all, 'video').map((m) => m.category)).toEqual([
-      'social-story',
-      'video',
-      'poster',
-    ])
-    expect(panelTemplates(all, 'design').map((m) => m.category)).toEqual([
-      'poster',
-      'social-story',
-      'video',
-    ])
+    expect(panelTemplates(all, 'video').map((m) => m.category)).toEqual(['social-story', 'video'])
+    expect(panelTemplates(all, 'design').map((m) => m.category)).toEqual(['poster'])
   })
 
   it('resize offers a video the video sizes', () => {

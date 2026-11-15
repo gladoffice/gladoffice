@@ -24,7 +24,12 @@ export const NON_LIBRARY_ROLES = Object.freeze(['logo', 'icon', 'qr', 'chart', '
 export const INDEX_VERSION = 1
 
 /** Bits of a browser index row's flags. */
-export const INDEX_FLAGS = Object.freeze({ cropSquareTight: 1, cutout: 2, thumb: 4, notSuggested: 8 })
+export const INDEX_FLAGS = Object.freeze({
+  cropSquareTight: 1,
+  cutout: 2,
+  thumb: 4,
+  notSuggested: 8,
+})
 
 /** What a picture is (`kind`), in the browser index's order. */
 export const PICTURE_KINDS = Object.freeze([
@@ -80,7 +85,7 @@ export function pictureUses(templates) {
           (use = { roles: new Set(), decos: new Set(), styles: new Set(), templates: new Set() }),
         )
       // a background or fill is no element's picture: it has no role
-      use.roles.add(field === 'image' ? (element.role ?? '') : '')
+      use.roles.add(field === 'image' ? (element?.role ?? '') : '')
       if (element?.deco) use.decos.add(element.deco)
       for (const style of template.styles ?? []) use.styles.add(style)
       use.templates.add(template.id)
@@ -97,7 +102,7 @@ const byCodePoint = (a, b) => (a < b ? -1 : a > b ? 1 : 0)
  * @param {string} name
  * @param {Record<string, any>} asset its manifest record
  * @param {ReturnType<typeof pictureUses> extends Map<string, infer U> ? U | undefined : never} use
- * @param {{ listed?: Record<string, string>, subjects?: Record<string, string>, subjectOf?: (sentence: string | undefined, name: string) => string | undefined }} [sources]
+ * @param {{ listed?: Record<string, string>, subjects?: Record<string, string>, subjectOf?: (sentence: string | undefined, name: string) => string | undefined, concepts?: Parameters<typeof keywordsOf>[1] }} [sources]
  */
 export function derivedFields(name, asset, use, sources = {}) {
   const own = asset.origin === 'stylepick'
@@ -221,7 +226,7 @@ export function keywordsOf(sentence, concepts) {
   const words = sentence.toLowerCase().match(/[\p{L}\p{N}]+(?:[-'][\p{L}\p{N}]+)*/gu) ?? []
   const out = []
   const add = (keyword) => out.includes(keyword) || out.push(keyword)
-  for (let i = 0; i < words.length; ) {
+  for (let i = 0; i < words.length;) {
     let taken = 0
     for (let n = Math.min(concepts.longest, words.length - i); n >= 2 && !taken; n--) {
       const phrase = words.slice(i, i + n).join(' ')
@@ -405,12 +410,14 @@ export function libraryIndex(pictures, styles, similarSubjects, options = {}) {
   shards.push(OTHER_SHARD)
   const shardOf = new Map(styles.map((s) => [s.id, shards.indexOf(s.group)]))
   const records = Object.values(pictures)
-  const subjects = [
-    ...new Set(records.flatMap((r) => (r.subject ? [r.subject] : []))),
-  ].sort(byCodePoint)
+  const subjects = [...new Set(records.flatMap((r) => (r.subject ? [r.subject] : [])))].sort(
+    byCodePoint,
+  )
   const keywords = [...new Set(records.flatMap((r) => r.keywords ?? []))].sort(byCodePoint)
   const keywordAt = new Map(keywords.map((k, i) => [k, i]))
+  /** @type {{ row: unknown[], text: string }[][]} */
   const rows = shards.map(() => [])
+  /** @type {{ row: unknown[], text: string }[]} */
   const extra = []
   for (const name of Object.keys(pictures).sort(byCodePoint)) {
     const record = pictures[name]
@@ -444,6 +451,7 @@ export function libraryIndex(pictures, styles, similarSubjects, options = {}) {
     const homes = own.length ? [...new Set(own.map((id) => shardOf.get(id)))] : [shards.length - 1]
     for (const shard of homes) rows[shard].push(entry)
   }
+  /** @type {Record<string, unknown>} */
   const files = {}
   const write = (stem, list) => {
     files[`${stem}.json`] = list.map((e) => e.row)
@@ -488,6 +496,10 @@ export function libraryIndex(pictures, styles, similarSubjects, options = {}) {
  * A shard's entries in as few parts of equal length (in order) as keep each part's rows and
  * sentences within the budget; one part without `size`.
  */
+/**
+ * @param {{ row: unknown[], text: string }[]} entries
+ * @param {{ size?: (text: string) => number, budget?: number }} options
+ */
 function splitRows(entries, { size, budget = Infinity }) {
   for (let count = 1; ; count++) {
     const length = Math.ceil(entries.length / count)
@@ -495,8 +507,10 @@ function splitRows(entries, { size, budget = Infinity }) {
       entries.slice(i * length, (i + 1) * length),
     )
     const fits = (list) =>
-      size(JSON.stringify(list.map((e) => e.row))) <= budget &&
-      size(JSON.stringify(list.map((e) => e.text))) <= budget
+      /** @type {(text: string) => number} */ (size)(JSON.stringify(list.map((e) => e.row))) <=
+        budget &&
+      /** @type {(text: string) => number} */ (size)(JSON.stringify(list.map((e) => e.text))) <=
+        budget
     if (!size || length <= 1 || parts.every(fits)) return parts
   }
 }
@@ -517,6 +531,7 @@ export function libraryNames(head, subjectData, styleNames, langs, generated) {
   const subjectNames = new Map(
     subjectData.groups.flatMap((g) => g.subjects.map((s) => [s.id, s.name])),
   )
+  /** @type {Record<string, unknown>} */
   const files = {}
   for (const lang of langs) {
     const name = (names, fallback) =>

@@ -42,12 +42,7 @@ const count = Number(opt('--frames') ?? 6)
 const thumb = Number(opt('--width') ?? 320)
 const html = flag('--html')
 const from = opt('--from') ?? join(TEMPLATES_ROOT, 'templates')
-const ids = args.map((a) =>
-  a
-    .split('/')
-    .pop()
-    .replace(/\.json$/, ''),
-)
+const ids = args.map((a) => /** @type {string} */ (a.split('/').pop()).replace(/\.json$/, ''))
 if (!out || !ids.length) {
   console.error(
     'usage: node tools/motion-frames.mjs <id…> --out <dir> [--frames 6] [--width 320] [--html]',

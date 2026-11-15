@@ -2,13 +2,15 @@
 <script lang="ts">
   import type { CatalogueRow, ParamSpec } from '../../../animation/catalogue'
   import { EFFECTS } from '../../../animation/effects/index'
-  import type { ParamValue } from '../../../animation/registry'
+  import { staggerDefault } from '../../../animation/effects/text-stagger'
+  import type { EffectContext, ParamValue } from '../../../animation/registry'
   import { t } from '../../../i18n'
   import Segmented from '../../ui/Segmented.svelte'
 
   /**
    * An effect's own parameters (docs/spec/editors.md, Animate panel): each with its control,
-   * showing the element's value, else the registry default (a page transition's: `defaults`).
+   * showing the element's value, else the registry default (a page transition's: `defaults`;
+   * a text effect's stagger: its split's, docs/spec/motion.md, 9.35).
    * A value equal to the default is removed (`onChange(key, undefined)`); every commit is
    * one undo step.
    */
@@ -16,15 +18,22 @@
     row,
     params,
     defaults: given,
+    split,
     onChange,
   }: {
     row: CatalogueRow
     params: Record<string, ParamValue> | undefined
     defaults?: Record<string, ParamValue>
+    /** the step's split (ElementAnimation.split) */
+    split?: EffectContext['split']
     onChange: (key: string, value: ParamValue | undefined) => void
   } = $props()
 
-  const defaults = $derived(given ?? EFFECTS[row.id]?.params ?? {})
+  const defaults = $derived.by(() => {
+    const own = given ?? EFFECTS[row.id]?.params ?? {}
+    const stagger = staggerDefault(row.id, split)
+    return stagger === undefined ? own : { ...own, stagger }
+  })
   const valueOf = (p: ParamSpec): ParamValue | undefined => params?.[p.key] ?? defaults[p.key]
   const commit = (p: ParamSpec, v: ParamValue) =>
     onChange(p.key, v === defaults[p.key] ? undefined : v)
@@ -37,19 +46,19 @@
   const HEX = /^#[0-9a-f]{6}$/i
 </script>
 
-<div class="space-y-2" data-motion-params={row.id}>
+<div class="motion-params" data-motion-params={row.id}>
   {#each row.params ?? [] as p (p.key)}
     {@const v = valueOf(p)}
     {#if p.control === 'range'}
       {@const n = dragging?.key === p.key ? dragging.value : Number(v)}
-      <label class="block space-y-1" data-param={p.key}>
-        <span class="flex items-center justify-between text-ink-600">
+      <label class="stacked" data-param={p.key}>
+        <span class="param-head">
           <span>{t(p.label)}</span>
-          <span class="tabular-nums text-ink-500">{shown(p, n)}{p.unit ? ` ${p.unit}` : ''}</span>
+          <span class="param-value">{shown(p, n)}{p.unit ? ` ${p.unit}` : ''}</span>
         </span>
         <input
           type="range"
-          class="w-full accent-brand-600"
+          class="range"
           min={p.min}
           max={p.max}
           step={p.step}
@@ -62,8 +71,8 @@
         />
       </label>
     {:else if p.control === 'choice'}
-      <div class="space-y-1" data-param={p.key}>
-        <span class="block text-ink-600">{t(p.label)}</span>
+      <div class="param" data-param={p.key}>
+        <span class="param-label">{t(p.label)}</span>
         {#if p.options.length <= 3}
           <Segmented
             value={String(v)}
@@ -72,7 +81,7 @@
           />
         {:else}
           <select
-            class="h-7 w-full rounded-md border border-ink-200 bg-surface px-1.5 text-ink-700"
+            class="select"
             aria-label={t(p.label)}
             value={String(v)}
             onchange={(e) => commit(p, e.currentTarget.value)}
@@ -84,32 +93,33 @@
         {/if}
       </div>
     {:else if p.control === 'toggle'}
-      <label class="flex items-center justify-between gap-2 text-ink-600" data-param={p.key}>
+      <label class="inline-param" data-param={p.key}>
         <span>{t(p.label)}</span>
         <input
           type="checkbox"
-          class="accent-brand-600"
+          class="check"
           checked={v === true}
           onchange={(e) => commit(p, e.currentTarget.checked)}
         />
       </label>
     {:else if p.control === 'color'}
-      <label class="flex items-center justify-between gap-2 text-ink-600" data-param={p.key}>
+      <label class="inline-param" data-param={p.key}>
         <span>{t(p.label)}</span>
         <input
           type="color"
-          class="h-6 w-10 rounded border border-ink-200 bg-surface"
+          class="colour"
           value={typeof v === 'string' && HEX.test(v) ? v : '#000000'}
           onchange={(e) => commit(p, e.currentTarget.value)}
         />
       </label>
     {:else}
-      <label class="block space-y-1" data-param={p.key}>
-        <span class="block text-ink-600">{t(p.label)}</span>
+      <label class="stacked" data-param={p.key}>
+        <span class="param-label">{t(p.label)}</span>
         <input
           type="text"
-          class="h-7 w-full rounded-md border border-ink-200 bg-surface px-1.5 text-ink-700"
+          class="select"
           placeholder={p.placeholder}
+          maxlength={p.max}
           value={String(v ?? '')}
           onchange={(e) => commit(p, e.currentTarget.value.trim())}
         />
@@ -117,3 +127,77 @@
     {/if}
   {/each}
 </div>
+
+<style>
+  .motion-params > :global(:not(:last-child)) {
+    margin-block-end: 0.5rem;
+  }
+
+  .stacked {
+    display: block;
+  }
+
+  .stacked > :global(:not(:last-child)) {
+    margin-block-end: 0.25rem;
+  }
+
+  .param-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: var(--color-ink-600);
+  }
+
+  .param-value {
+    color: var(--color-ink-500);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .range {
+    width: 100%;
+    accent-color: var(--color-brand-600);
+  }
+
+  .param > :global(:not(:last-child)) {
+    margin-block-end: 0.25rem;
+  }
+
+  .param-label {
+    display: block;
+    color: var(--color-ink-600);
+  }
+
+  .select {
+    height: 1.75rem;
+    width: 100%;
+    border-radius: 0.375rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    background-color: var(--color-surface);
+    padding-inline: 0.375rem;
+    color: var(--color-ink-700);
+  }
+
+  .inline-param {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    color: var(--color-ink-600);
+  }
+
+  .check {
+    accent-color: var(--color-brand-600);
+  }
+
+  .colour {
+    height: 1.5rem;
+    width: 2.5rem;
+    border-radius: 0.25rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    background-color: var(--color-surface);
+  }
+</style>

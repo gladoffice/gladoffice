@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // The CLI's text measure for the design critic (docs/spec/agent-editors.md, Design critic).
 import { describe, expect, it } from 'vitest'
-import { estimateLayouter } from '../../artboard/src/agent/critic'
-import { fontStack } from '../../fonts/src/fallback'
+import { estimateLayouter } from '@gladoffice/artboard/agent/critic'
+import { fontStack } from '@gladoffice/fonts/fallback'
 import { cliLayouter } from '../src/formats/font-layouter'
 
 const run = (text: string, family: string, size = 100, weight = 400) => [

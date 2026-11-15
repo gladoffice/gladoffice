@@ -360,7 +360,7 @@ beyond their names), 66–106 KB on the others (3,700–4,700 concepts), beside 
     link that opens GladOffice in a new tab (`target="_blank" rel="noopener noreferrer"`)
     with a new, unsaved blank document of that format dressed in the style: its palette,
     fonts, texture and ornaments, no AI (shell.md, Deep links:
-    `/new?format=<format>&style=<id>&lang=<page lang>`, same origin; editors.md, Start blank
+    `/new?format=<format>&style=<id>&lang=<page lang>`, same origin; editors/design-styles.md, Start blank
     in a style). Twelve formats, the same in the same order on every style page (owner
     decision, 2026-11-02; `FORMATS`, `apps/styles-site/src/lib/formats.ts`, ids of the app's
     `BLANK_FORMATS` and the categories of Home's strip): presentation, website, mobile app,
@@ -522,7 +522,7 @@ live web page, pictures and previews, the chosen kind's first, within eight line
       `packages/artboard/src/agent/design-guide.ts`; ai.md, Design rules) under the heading
       "Design guide", both in the prompt's language where translated, else in English
       (`stylePrompt` with `guide`; stylepick.md 8.1). The translations are
-      `src/guides/<lang>.json` (`src/lib/guide-source.ts`: the guide, the rules, their
+      `src/guides/<lang>.json` (`packages/stylepick/src/prompt/guide-source.ts`: the guide, the rules, their
       headings, the closing review request, and per item the hash of the English it was made from), one per language,
       each a dynamic import of its own; zh-TW is generated from zh (`tools/zh-tw.mjs`,
       git-ignored). A language without a file, or a text missing from it, gets the English
@@ -546,7 +546,7 @@ only once the prompt carries the guide, and an earlier edit is kept`. _Short des
       (`src/lib/prompt-guide.ts`), never in the page's initial script. The label
       (`promptShortGuide`) is translated with the guide (its hash in the guide file); until
       then a dictionary keeps "Short design guide (English)", which is what it gets. Either
-      text ends with one closing sentence (`REVIEW_REQUEST`, `src/lib/guide-source.ts`; owner
+      text ends with one closing sentence (`REVIEW_REQUEST`, `packages/stylepick/src/prompt/guide-source.ts`; owner
       decision, 2026-11-09; ai.md, Design review) that asks the receiving AI, once it has
       delivered, to render every page (or read its source when it cannot render), review the
       result against the user's words and the guide, write the one Review line and deliver the
@@ -615,7 +615,7 @@ language`, `the count follows the text as it is edited`.
 ### Browsing the styles
 
 Owner decision, 2026-10-31: Home is a search and filter over every style, like the app's
-style picker (editors.md, Style picker), with the same filters and the same names for them.
+style picker (editors/design-styles.md, Style picker), with the same filters and the same names for them.
 
 - **Filters.** Family (the tabs), sub-category (under its family, Layout), era, region, use, complexity ("up to n") and
   mood (the eight temperament axes, −2…2 each, "at least n towards a pole"), matched as the

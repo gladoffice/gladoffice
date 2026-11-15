@@ -1,0 +1,430 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+
+# Editors: Design
+
+Part of [editors.md](../editors.md).
+
+## Design (`.glad`)
+
+- **Source:** the owner's design editor, as `packages/artboard`. Its home, gallery and
+  document manager are folded into the GladOffice shell.
+- **No name field** (owner decision, 2026-11-10). The top bar of Design, Website & App
+  and Slides (`packages/artboard/src/components/toolbar/TopBar.svelte`) has no document
+  name: the document's name is its tab's, renamed there (docs/spec/shell.md, Header ›
+  Tabs › Names). The shell hands the name's stem to the editor (`EditorHandle.rename`),
+  which sets the document's `name` without an undo step or an unsaved change; a website's
+  exported `<title>` and the export file names keep using it. A separate site title is a
+  later decision. Acceptance: `the artboard top bar has no name field`
+  (`e2e/web/tab-names.spec.ts`), `rename names the document without an undo step`
+  (`packages/artboard/src/mount.test.ts`).
+- **Bulk create** (owner decision, 2026-11-09): offered in Design and Slides, never in
+  Website & App. It is always in the File menu and the command palette; the page toolbar
+  shows its button only while the page has `{{fields}}`, at the inline end (right in LTR,
+  left in RTL), after any Make page responsive control; on phones the bar scrolls
+  horizontally to reveal it (`the page toolbar shows Bulk create only on a design or deck
+page with fields`). Acceptance (Chromium, `e2e/web/bulk-create-alignment.spec.ts`):
+  `Design Bulk create is in the File menu and on the toolbar once the page has fields`,
+  `Slides Bulk create is in the File menu and on the toolbar once the page has fields`,
+  `Website has no Bulk create`.
+- **Storage:** documents are files (`.glad`), with recovery like every other editor.
+  The imported editor's own IndexedDB "My designs" store is removed.
+  - A save marks the document saved when the shell confirms the write (`saved(file)`),
+    and only if it did not change since it was captured (a `.pptx` is written in a
+    worker); a cancelled or failed save leaves it unsaved. An edit made meanwhile stays
+    unsaved and is reported to the shell again, so the tab stays unsaved. Edits stamp
+    `updatedAt` (each its own stamp); display-only changes (a measured text height) do
+    not, and are not edits. A recovery capture (`save({ background: true })`) never
+    marks it saved. Saving does not stamp the document, so an unchanged document
+    serializes to the same bytes. A PowerPoint tab's title keeps its own file's
+    extension (`.pptx`, `.pptm`, `.ppsx`). Acceptance: `an edit made while a pptx save is
+written stays unsaved and reaches the host`, `a background (recovery) capture leaves
+the design unsaved`, `a save the host never confirms leaves the design unsaved`, `a
+display-only change during a save does not keep the design unsaved`, `an unchanged
+design serializes the same bytes every time`, `a PowerPoint tab and Save As keep the
+extension of its own file`.
+  - `.glad` is the one file format of every artboard document: a design, a deck, a
+    website or an app. It is a JSON snapshot of the document model
+    (`packages/artboard/src/export/gladoffice-file.ts`), media type
+    `application/vnd.gladoffice+json`. The document's `kind` decides the editor it opens in:
+    a deck opens in Slides, every other kind in Design (Website & App is Design on a website
+    or app canvas).
+  - The format began as the imported editor's `.oab`; it was renamed before any release, so
+    `.oab` files are not read.
+  - A file is untrusted: what reaches markup is checked when it is read. Rotation,
+    opacity and stroke widths are finite numbers (a bad one takes its default), and a
+    picture's `src` is the file's own data (`data:image/…`), a `blob:` URL, a same-origin
+    path or empty, never another site (anything else becomes an empty frame); a source
+    with a control character (a tab or newline the URL parser drops) is not a path. Font
+    weights are integers from 1 to 1000 (else 400), font families plain names (letters,
+    digits, spaces, dots and hyphens, else Inter), picture filters finite numbers (else
+    neutral). Every colour (page and master backgrounds, text, run colour and highlight,
+    fills, outlines and gradient stops, shadows, borders, table text) is a plain colour
+    (hex, `rgb()`/`rgba()` or a name) or a gradient of them; a required one takes its
+    default (white page, transparent fill, black text), an optional one goes, so a
+    `url(…)` never reaches a style. What the canvas writes into a style attribute is a
+    known word or a finite number: text and table alignment and text transform, font
+    size, line height and letter spacing, shadow offsets and blur, picture corners and
+    crop; Set as Default Shape and ruler guides likewise, or they go. The SVG export writes weights and filters as numbers and the HTML export's
+    `tokens.css` leaves out a family that is not a plain name, whatever the document holds.
+  - Acceptance:
+    - `a .glad deck opens in Slides and every other kind in Design`
+    - `a .glad file reopens in the editor its kind names`
+    - `a crafted stroke width in a .glad file cannot inject markup into a connector`
+    - `a picture loads only from the file itself or our origin, never from another site`
+    - `a picture path with a tab or a newline cannot load from another site`
+    - `a crafted font weight in a .glad file cannot inject markup into the SVG export`
+    - `crafted picture filters in a .glad file cannot inject markup into the SVG export`
+    - `a crafted font family in a .glad file is not a family`
+    - `the SVG export writes font weights and picture filters as numbers`
+    - `a hostile font family cannot break out of tokens.css`
+    - `every colour from a .glad file is a plain colour: a url() never reaches a style`
+    - `crafted text metrics, alignment and picture corners in a .glad file cannot break out of a style`
+- **Exports:** PNG, JPG, SVG, PDF and HTML; a design also PowerPoint and Word, a deck
+  PowerPoint and handouts (Word); PNG or JPG of all pages is one ZIP
+  ([conversions.md](../conversions.md), 7. Slides and Design). A JPG (and every other export without
+  transparency: thumbnails, PDF page pictures) shows the page's own background; only
+  what the page leaves see-through is flattened onto white. Acceptance: `a JPG export
+shows the page's own background colour` (E2E, `e2e/web/design.spec.ts`). An export
+  that fails keeps the Export dialog open and says so in it ("Export failed: …" with
+  the reason) until the next try or another format is picked. Acceptance: `a failed
+export shows its error in the dialog` (`panels.test.ts`).
+- **Export shows its progress at once** (owner rule, 2026-11-12; shell.md, Long actions
+  give immediate, visible progress). Export marks its button busy ("Exporting…",
+  `aria-busy`) and waits for that frame to paint (`nextPaint`,
+  `@gladoffice/platform/yield-to-main`) before any work (fonts, rasterizing, PDF, SVG, HTML,
+  PowerPoint, Word). An export of several pages ("Exporting page n/total…") waits for a
+  painted frame after each page's progress, so every step shows: in the dialog's PNG and JPG
+  loop and in `exportPdf`, `exportDocx` and `exportHandouts` whenever they report progress.
+  Copy this page as an image paints the busy Export button before the page is drawn, still
+  inside the clipboard promise so Safari keeps the click's permission. Acceptance:
+  `Export design paints Exporting… before the page is drawn`, `Export design paints each
+page's progress before that page is drawn` (`panels.test.ts`), `each PDF page's progress
+paints before the next page is drawn` (`pdf.test.ts`), `each handout slide's progress
+paints before the next slide is drawn` (`handouts.test.ts`).
+- **HTML export language.** Every page of the HTML export (deck, website, app screens and
+  their overview, design pages) declares the language of the document's text, not the
+  interface's: `<html lang>` is the language its text is written in, detected without a
+  model (`documentLanguage` in `packages/artboard/src/template-rules/detect-lang.mjs`, the detection
+  the template catalogue uses), else the interface language when the text is too short to
+  tell; a detected language that the interface language narrows keeps the interface's
+  region or script (Chinese text with the interface in Traditional Chinese is `zh-TW`).
+  A right-to-left language (Arabic, Persian, Urdu, Hebrew …) adds `dir="rtl"`; the pages
+  themselves stay laid out as on the canvas (`dir="ltr"` on each page, each paragraph's own
+  direction). Designs carry no language field: one copied from a template would go stale
+  as the text is rewritten, translated or replaced keeping content, so the text decides.
+  Acceptance: `the HTML export declares the language of a Chinese, an Arabic and an
+English design`, `the HTML export falls back to the interface language when the text
+cannot tell` (`html.test.ts`), `a deck exported as HTML declares its text's language`
+  (E2E, `e2e/web/html-media-export.spec.ts`).
+- **HTML export formats** (owner, 2026-11-02). Every artboard kind (website, app,
+  design and slides) exports either **Website folder (.zip)** or **Single HTML file**.
+  The folder contains `index.html`, the other pages, shared `css/site.css`, per-page
+  CSS, `js/site.js`, `tokens.css`, and the used `fonts/` and `assets/` files. Relative
+  references work after extraction; fonts keep their licences. An SVG picture stays its
+  data URL in its `<img>` (where it runs no script) and is never a file of the folder: as
+  `assets/n.svg`, opened by its address, it would run its own script in the site's
+  origin. The README.md writes the document's names and text with `<`, `>` and `&` as
+  entities, so a code host that shows it as Markdown shows them as text. The single file
+  carries all styles, scripts, fonts, pictures, clips and slide sounds inline, including
+  large files. It reuses Present's inlining, while keeping live embeds as exports do.
+  Multiple website, app or design pages become sections of one HTML document, with
+  links to pages and elements rewritten to in-page links. Each section keeps its own
+  layout, colours and motion; external links retain their existing behaviour. A combined
+  app keeps viewport coverage when any screen reaches under the device's bars.
+  The export dialog has a two-way choice directly under its HTML tile, remembered
+  across openings and sessions. Until the user chooses, websites/apps default to the
+  folder and designs/slides to the single file. No additional controls are introduced.
+  Acceptance:
+  - `HTML website folders carry shared CSS and JavaScript plus page styles and assets`
+  - `single HTML exports inline fonts, pictures, large clips and slide sounds`
+  - `single HTML exports join pages with in-page links and independent page runtimes`
+  - `single HTML exports keep embeds live while Present keeps placeholders`
+  - `each page in a single HTML export plays its own motion and follows in-page links`
+  - `single HTML app links play their destination screen's arrival`
+  - `the HTML format choice uses kind defaults and exports the remembered choice: site`
+  - `the HTML format choice uses kind defaults and exports the remembered choice: app`
+  - `the HTML format choice uses kind defaults and exports the remembered choice: design`
+  - `the HTML format choice uses kind defaults and exports the remembered choice: deck`
+    (`packages/artboard/src/export/html/formats.test.ts`,
+    `packages/artboard/src/export/html/runtime.test.ts` and
+    `packages/artboard/src/components/panels/panels.test.ts`).
+- **Templates:** 11,688 templates in 31 categories (2026-11-12; the current count is
+  `packages/templates/src/counts.json`), searchable from Home and inside the
+  editor. Inside the editor, "Replace the whole design" never moves a document between
+  editors: a deck stays a deck (Slides) and a design, website or app stays in Design.
+  Acceptance: `replacing the whole design keeps a deck in Slides and a design out of
+it`. A template applied to a document with content keeps the content when the
+  template is of the document's kind: a presentation template on a deck, a design
+  template on a design, a website template on a website, an app template on an app
+  ([template-semantics.md](../template-semantics.md), Keeping content). The choices that
+  bring the template's own text in come with the template's Language list, as its
+  preview has (template-semantics.md, The template's language). Its Templates panel
+  then offers a "Preview: Template | My content" switch that draws those tiles with the
+  current page's own content; tiles show the template as it is until the user switches
+  (template-semantics.md, Preview).
+  - The editor's Templates panel offers each editor its own kinds of template, in
+    every language (no language filter or ranking):
+    - Slides: presentations. A size filter shows only when they come in more than one
+      size (today 1920 × 1080, 1600 × 900 and 1280 × 720).
+    - Website & App: websites and mobile-app screens, switched by a two-way control that
+      starts on the open document's kind. No size filter: each kind has one size.
+    - Design: every other category except the video ones, with a category menu and a
+      size menu (the open design's shape, all sizes, or one of the sizes ten or more
+      templates share).
+    - Video: only `video`, `mobile-video` and `social-story` (video.md, 1).
+    - Category controls follow catalogue counts, largest first, with their previous
+      order breaking ties (shell.md, Home, Category order). Website & App keeps the
+      open document's kind selected regardless of its position in the control.
+    - Acceptance: `each editor offers its own kinds of template`
+      (`panelTemplates.test.ts`), `the Slides Templates panel has no category, language
+or single-size filter` (`e2e/web/slides-layouts.spec.ts`).
+  - Search works in every UI language whatever the UI language is set to: a query word
+    maps to the English tags through a concept lexicon (`packages/templates/lexicon`).
+    The lexicon covers every tag at least two templates share, so a template's subject
+    (porcelain, salt marsh, a city, a festival) is found from any of the 21 UI
+    languages, not only its category or style. Every style of the style vocabulary is a
+    concept too, and so is every look (template-semantics.md, Styles and looks).
+    `scripts/build-lexicon.mjs` fails when a language covers less than 95 % of the
+    concepts, of the styles or of the looks. The lexicon comes one
+    language at a time (`searchCatalog`): the UI language's, those of the query's writing
+    systems, English's (style and look terms beyond their names, template-semantics.md) for
+    a query with a Latin letter, and every Latin-script language once a Latin word matches
+    nothing, so a word typed in another language than the UI's is still found. Acceptance: `loads
+the shards of the query's writing system`, `a Latin word that matches nothing loads
+the Latin-script shards` (`packages/artboard/src/gallery/catalogSearch.test.ts`).
+  - A search reads the search data of the categories in its scope only, one file per
+    category (`search/<category>.json`), and each file has its own budget (quality.md,
+    Budgets: per category, no ceiling over all of them). A search in Template library
+    reads every category's file, in parallel, and ranks them as one catalogue, so its
+    results are those of one index over every template.
+  - The catalogue derives search words from each template's pictures, by the kind the
+    asset manifest records: "illustrated" only for illustrations, "photo" only for
+    photographs, "with images" for any artwork, and "photo frames" for empty frames
+    the user fills. A photograph never makes a template "illustrated".
+  - A query matches every word it names, function words aside. When no template does,
+    results missing any one word are shown: the results missing each word take turns,
+    starting with those that keep a category the query names, so "flyer for a bakery"
+    lists flyers and bakery templates alternately, a flyer first. A word naming a style
+    that the searched templates have, in any language, is never the missing word: results
+    in another style would look like matches, so the Chinese for "blue watercolor wedding invitation" (no watercolor
+    wedding invitation exists) lists watercolor templates only. When nothing keeps the
+    style words and all but one other word, the style words alone are searched. A style
+    no searched template has, and a profession or literary style (`prof-*`, `lit-*`:
+    "Weddings", "Cafe", "Bakery", "Haiku"), is no condition: its words stay subject words.
+  - Acceptance: `a template's subject is found from every UI language`,
+    `keeps the named category when no template matches every word`,
+    `the results missing one word never miss a style word`,
+    `keep the style and drop the category when nothing in it has the style`,
+    `keep only the style words when nothing else matches with them`,
+    `a profession style names a subject, never a condition`
+    (`packages/artboard/src/search/templateSearch.test.ts`), `keep the style word`
+    (`packages/templates/src/search.multilingual.test.ts`),
+    `a photograph never makes a template illustrated` (`packages/templates/src/facets.test.ts`)
+  - The search index is built in the browser when a search first needs it, in chunks
+    that keep typing responsive (`lazyTemplateSearch`, `prepare`). Its radix tree
+    compares a word's first character with each child of a node in turn, so a node with
+    thousands of children makes indexing slow: the catalogue's CJK unigrams and bigrams
+    once gave the root 5,051 children, and indexing all 5,754 templates took 15 s in
+    JavaScriptCore (Bun; about 26 s to the first results in WebKit) and 4.5 s in V8
+    (2026-10-20). These rules keep the first search fast, and every result the same as
+    one full index would give:
+    - The index stores each CJK character as four characters of a 32-character
+      alphabet (U+0080–U+009F, which `tokenize` never leaves in a word): no node has
+      more than 32 CJK children, and a CJK word's coded length is four times its
+      length, so prefix weights stay those of the uncoded word.
+    - A query without CJK is answered by an index without the CJK words, half of the
+      catalogue's. They still count in its field lengths, so every other word scores as
+      in the full index, and a word without CJK can match no coded CJK word, by prefix
+      or with a typo. The first query with CJK adds the CJK words to that index, in
+      slices too, never indexing the other words again; the index then answers every
+      query.
+    - The index is built the way MiniSearch builds it, into the same structure, at a
+      fraction of the cost (`quickIndex`). MiniSearch adds each occurrence of a word on
+      its own, a walk down the radix tree and three map updates, 3.2 million times for
+      the catalogue, and counts each field's words in a set of its own. Instead each
+      word looks up a plain list of its occurrences once per occurrence (a word met again
+      in the same field adds to its last entry, which also counts the field's different
+      words), the CJK characters are counted by their codes without making a string of
+      each, and the words go into the tree once all documents are in, in the order they
+      first occurred, which gives the tree the same shape. A word's per-field document
+      map is built from its list when a search first looks it up, with its fields and
+      documents in MiniSearch's order: a search reads a few words, never most of the 2.9
+      million (word, field, document) entries. With the multilingual data loaded, CJK
+      words (one or two characters) are only ever looked up whole, so they stay in a
+      hash map keyed by their character codes beside the tree; a prefix lookup
+      (`unknownWords`) finds the word and the bigrams it starts. Without that data a CJK
+      word is a prefix whose matches score in the tree's order, so the words go into the
+      tree. Indexing runs in slices of 12 ms, each in a new task (a message, not a timer,
+      which browsers hold back 4 ms when nested).
+    - Measured 2026-11-10 on the whole catalogue (11,688 templates; about 3.2 million
+      index words, 1.35 million of them CJK) on an idle development machine (load
+      average 1.0–1.4), against the code before both changes, every result list the
+      same:
+      - Chromium page, the data already fetched, all categories, time to the results:
+        first Latin search ("resume", "invitación boda") 2.2 s → 0.75–0.79 s, first
+        CJK search (Chinese "poster" and "wedding invitation", Japanese "poster") 3.3–3.4 s → 1.0–1.1 s, a CJK search after a
+        Latin one 3.2–3.4 s → 0.28–0.30 s.
+      - Node CPU time, a fresh process, all categories with their lexicon shards: first
+        search for "resume" 2.63 s → 1.13 s, "invitación boda" 2.67 s → 1.15 s, Chinese "poster"
+        4.14 s → 1.57 s, Chinese "wedding invitation" 4.14 s → 1.69 s, Japanese "poster" 4.16 s → 1.69 s (data parsing
+        and module loading included).
+      - Node CPU time of the index alone, best of six in one process: Latin 2.21 s →
+        0.72 s, the CJK words added afterwards 3.51 s (a second full index) → 0.28 s.
+        Under the E2E load of the same day (load average 50–60) the browser had taken 37 s
+        for a first Chinese search and 5.8 s for a Latin one. Budget: a first search answers
+        within about 1 s of CPU time on an idle machine in any script, and the first CJK
+        search costs at most about 1.5 times the first Latin one.
+    - Rejected (2026-11-10): an index built in advance and shipped with the search data
+      (each category's words with their per-document counts) is 5,793 KiB Brotli over
+      all categories against the 3,730 KiB of today's search files, Presentation's alone
+      1,424 KiB, over its 1,024 KiB ceiling, and turning it into the index's maps still
+      cost 2.3–2.7 s, the maps being most of the cost; indexing each template's words
+      once instead of each occurrence leaves 2.9 of 3.3 million entries; a Web Worker
+      would only move the same work, and building it before the search would fetch the
+      search data on opening the gallery, which Template library forbids (quality.md).
+    - The lexicon shards a search needs (UI language, query's writing systems) are
+      fetched while the catalogue's search data loads and its index builds.
+  - With these, the index for a query without CJK takes 1.3 s in Bun and the full one
+    1.7 s. On the development machine (2026-10-20), the first results of a French
+    reader's search for "Atlas" in Template library, typed once the gallery has drawn its
+    cards, show after 1.9–2.0 s in WebKit, 2.1–2.5 s in Firefox and 1.4–1.5 s in
+    Chromium (before: 29–32 s, 13–15 s and 4.4–4.8 s). Typed at once, while the gallery
+    still draws its first cards, they take about 1.5–2 s longer in WebKit. A test run
+    is too noisy for a time limit; the structural tests below stand in for one, and the
+    E2E search (`e2e/web/template-translations.spec.ts`) keeps its time limits.
+    Acceptance:
+    `codes CJK words in 32 characters, one to one`, `answers every query like the full
+index`, `indexes no CJK word for a query without CJK`, `a query with CJK after one
+without adds only the CJK words`
+    (`packages/artboard/src/search/templateSearch.test.ts`), `no node of the
+catalogue's search index has more than 1,000 children`, `the index without CJK words
+answers every other query like the full index`, `a first search in any script answers
+like the full index` (prefixes and typos included)
+    (`packages/templates/src/search.multilingual.test.ts`), `fetches the lexicon shards
+while the index builds` (`packages/artboard/src/gallery/catalogSearch.test.ts`).
+  - A finished index looks each query word up once (`memoizeTerms`) and remembers its
+    documents and scores, the most recently used first, up to 200,000 documents over
+    all its words (12 bytes each). Finding a word's typos walks the radix tree of every
+    word in every language, and scoring a common word ("day", "de") reads thousands of
+    documents; together they were nearly all of a search's time, and the same words come
+    back: from each key typed, from the all-but-one-word retries, and from the lexicon's
+    concepts (every language's name for an occasion stands for the same English words).
+    The results are the same, in the same order. A word without CJK also looks for its
+    typos among the words without CJK only: a coded CJK word shares no character with
+    it, so it is at least the word's length away, more than a typo's edits. Over the
+    test catalogue's 10,800 occasion-name searches (2026-11-01, a loaded machine) a
+    search took 8.3 ms instead of 44 ms, with the same ranked list for every query.
+    Acceptance: `looks a query word up once and answers the same`, `looks for typos
+without walking the CJK words` (`packages/artboard/src/search/templateSearch.test.ts`).
+- **Mounting** (`@gladoffice/artboard/mount`): `mountEditor(container, context)` takes the
+  shared `EditorContext` plus `theme`, `request`, `templates` (the `templateLibrary` of
+  `@gladoffice/templates`), and, when there is no `file`, either `template` (a template id)
+  or `blank` (size, name, kind). One artboard editor is mounted at a time; mounting a
+  second one disposes the first. Disposing closes its dialogs, views (sorter, outline,
+  presenter view, the show) and modes (Find, pen, Format Painter, a shape to draw) and
+  stops a screen recording under way, dropping what it recorded, so nothing carries over
+  to the next document. Acceptance: `closing the editor leaves no view, mode or
+recording behind for the next document`. Its CSS is scoped under `.gladoffice-artboard`.
+- **Gallery** (`@gladoffice/artboard/gallery`): `TemplateStrip` and `TemplateGallery`
+  take the template library and an `onOpen` callback; the shell decides how a template
+  opens. `TemplateStrip` is one scrolling row of equal-height cards whose scroll arrows
+  show only when there is more to see that way, also after its cards change.
+  Acceptance: `the scroll arrows follow the cards, not only the row’s size`.
+- **Fonts:** the picker lists device fonts and GladOffice fonts ([fonts.md](../fonts.md)).
+  Templates use only GladOffice fonts, self-hosted in `packages/fonts` (written by
+  `packages/templates/tools/fonts/fetch.mjs`). Static CJK families ship one whole file per weight, limited to their
+  most used regular and bold weight; other weights render with the nearest one. Emoji
+  use the system font. HTML exports carry their font files; SVG exports embed them;
+  both carry a granted device font whose license allows it, and the export notice
+  names the fonts they cannot carry ([fonts.md](../fonts.md), Exports).
+- **AI (with a key):**
+  - "Describe a design" creates a document that follows the template JSON schema, and
+    it is validated before it opens.
+  - "Restyle" and "Fill content" are agent operations on the open design.
+- **Acceptance:**
+  - `a template opens as a design and saves as .glad`
+  - `a design exports as PNG and JPG at its size, and copies as an image` (E2E)
+  - `sizes every PDF page to that page's own height, at 144 px to the inch`
+  - `fonts load only from our origin`
+  - `AI design generation produces a schema-valid document (mocked provider)`
+
+### Rich text (phase 8a)
+
+Text boxes carry per-run styling, so one word can be bold or another colour. It is the
+text model of Design, Website & App and Slides (PPTX text runs map onto it).
+
+- **Model** (`TextElement`, `.glad` schema 3):
+  - The element keeps its base style (`fontFamily`, `fontSize`, `fontWeight`,
+    `fontStretch`, `italic`, `underline`, `strike`, `color`, `letterSpacing`, `baseline`,
+    `textTransform`) and its
+    box-level properties (`align`, `lineHeight`, `listStyle`, `shadow`, `backgroundColor`,
+    outline, `autoHeight`). Those stay where they are.
+  - `paragraphs?: { runs: TextRun[] }[]` holds the styled text. A run is `{ text, ...overrides }`;
+    an override is any of the base-style fields above and wins over the base for that
+    run. One paragraph is one line of `text` (lists number paragraphs).
+  - `text` stays: it is the plain text, always equal to the paragraphs' run texts joined
+    with `\n`. Search, layer names, bulk fields, the template validator and the CLI read it.
+  - **Canonical form** (written on every change and on save): adjacent runs with the same
+    overrides merge, an override equal to the base is dropped, empty runs go (an empty
+    paragraph keeps one empty run), and `paragraphs` is omitted when no run has an
+    override. Plain text is therefore stored exactly as before.
+- **Reading files:** runs arrived with schema 2; `.glad` files are schema 3 only
+  (`serializeDoc` writes it, `parseGladOfficeFile` reads nothing else: Schema 3 below).
+  Malformed run overrides are dropped. If the runs do not join to `text` (an outside tool
+  rewrote `text`), the runs are discarded and `text` wins. Template runs set at most a
+  font family, weight and width (a display face for the digits, a bolder word) and a
+  contact link (`mailto:`/`tel:`, template-semantics.md, Contact details are links), and
+  template paragraphs at most an alignment and a right-to-left direction (`rtl`, which also
+  reaches PowerPoint exports); a translation replaces the whole text and drops its runs,
+  except a link on words the translation carries unchanged;
+  `docFromTemplate` makes a schema 3 document. The template validator accepts templates
+  at schema 1 (plain) and 2 (with runs) and checks run fonts, colours, sizes and script
+  coverage, and that the runs join to `text`.
+- **Editing:**
+  - Double-click edits in place, in a `contenteditable` box with one block per paragraph
+    and one `span` per run. While editing, the DOM owns the text; every `input` is read
+    back into runs by a small serializer (`<div>`/`<p>`/`<br>` end a paragraph, a run's
+    style comes from its span) and stored without a new undo step.
+  - The DOM is rewritten from the model only for a style command, never while an IME
+    composition is open; the selection is restored by character offsets. Paste inserts
+    plain text in the style at the caret.
+  - With part of the text selected, the text toolbar (font, size, colour, bold, italic,
+    underline, strikethrough, letter spacing, uppercase) and Ctrl/Cmd+B/I/U style only the selection,
+    and the toolbar shows the selection's common style. Without a selection (or outside
+    editing) they style the whole box and clear that property's run overrides.
+    "Clear formatting" removes every run override.
+  - Ctrl/⌘+K in the box opens the Link popover for the selected text, as the text's
+    context menu shows.
+  - Inside the box, Ctrl/⌘+Z, Ctrl/⌘+Y and Ctrl/⌘+Shift+Z (and the browser's own Edit ›
+    Undo and Redo) step through the session in order: the typing since the last style
+    command is one step, each style command another. The browser's text history is not
+    used, as it knows only the typing. Each step restores the box's text, runs and selection.
+  - An edit session, including its style commands, is one undo step once it ends.
+- **Rendering and exports:** the canvas, thumbnails, PNG/JPG, PDF and HTML export use the
+  one `PageRenderer`, which renders runs as spans with only their overrides. SVG export
+  reads glyph positions from that renderer and writes one `tspan` per run segment with the
+  run's attributes. Exports embed every face the runs use. Box effects (outline, highlight,
+  shadow, lists, auto-height) apply to all runs; resizing and scaling a box scale run sizes
+  too, and recolouring maps run colours.
+- **Acceptance:**
+  - `a text box without runs loads with the same text`
+  - `per-run text styles survive save and export`
+  - `runs normalise: equal neighbours merge, base-equal overrides drop, plain text has no paragraphs`
+  - `runs that do not match the text are discarded`
+  - `the editor DOM serializes to runs and back`
+  - `styling a selection changes only its runs`
+  - `uppercase on a selection changes only its runs`
+  - `styling the whole box clears the property's run overrides`
+  - `scaling a text box scales run font sizes`
+  - `recolour maps run colours`
+  - `svg export writes a tspan per run`
+  - `html export renders run spans`
+  - `fonts of every run are embedded`
+  - `template runs set only fonts, weights and widths, paragraphs only alignment and direction`
+  - `a text edit session with style commands is one undo step`
+  - `undo inside a text box steps back through its typing and style commands in order`,
+    `undo in a text box takes back typing and Ctrl+B in order` (`e2e/web/slides-text.spec.ts`)
+  - `Ctrl+K in a text box opens the Link popover and Ctrl+P the Print dialog`
+    (`e2e/web/slides-text.spec.ts`), `Ctrl+P opens the Print dialog from a text field too,
+never the browser print`
+  - `a link or highlight every run shares stays on the runs`

@@ -106,17 +106,13 @@
 
   <Popover width={264}>
     {#snippet trigger(open)}
-      <button
-        type="button"
-        title={t('Image filters')}
-        class="{GHOST_BTN} {open ? 'ring-2 ring-brand-300' : ''}"
-      >
+      <button type="button" title={t('Image filters')} class="{GHOST_BTN} {open ? 'open' : ''}">
         <Icon icon={SlidersHorizontal} size={14} />
         {t('Filters')}
       </button>
     {/snippet}
     {#snippet children()}
-      <div class="p-3">
+      <div class="panel">
         {#each FILTER_ROWS as f (f.key)}
           <SliderRow
             label={t(f.label)}
@@ -131,7 +127,7 @@
         <button
           type="button"
           title={t('Reset all filters')}
-          class="mt-1 w-full rounded-lg border border-ink-200 py-1.5 text-xs font-semibold text-ink-600 transition-colors hover:bg-ink-50"
+          class="reset-filters"
           onclick={() => update((el) => (el.filters = { ...NEUTRAL_FILTERS }))}
         >
           {t('Reset')}
@@ -159,17 +155,13 @@
       </IconBtn>
     {/snippet}
     {#snippet children(close)}
-      <div class="pb-3" data-crop-to-shape-menu>
-        <div class="px-3 pt-3 pb-1">
+      <div class="shape-menu" data-crop-to-shape-menu>
+        <div class="no-shape">
           <button
             type="button"
             data-shape="none"
             aria-pressed={!maskChoice(img)}
-            class="w-full rounded-lg border border-ink-200 py-1.5 text-xs font-semibold text-ink-600 transition-colors hover:bg-ink-50 {maskChoice(
-              img,
-            )
-              ? ''
-              : 'bg-brand-50'}"
+            class="menu-btn {maskChoice(img) ? '' : 'no-mask'}"
             onclick={() => {
               cropToShape(null)
               close()
@@ -197,7 +189,7 @@
         <button
           type="button"
           title={img.src ? t('Replace image') : t('Upload image')}
-          class="{GHOST_BTN} {open ? 'ring-2 ring-brand-300' : ''}"
+          class="{GHOST_BTN} {open ? 'open' : ''}"
           data-replace-picture
         >
           <Icon icon={ImagePlus} size={14} />
@@ -205,10 +197,10 @@
         </button>
       {/snippet}
       {#snippet children(close)}
-        <div class="p-3" data-replace-menu>
+        <div class="panel" data-replace-menu>
           <button
             type="button"
-            class="w-full rounded-lg border border-ink-200 py-1.5 text-xs font-semibold text-ink-600 transition-colors hover:bg-ink-50"
+            class="menu-btn"
             onclick={() => {
               close()
               fileInput?.click()
@@ -241,7 +233,7 @@
     bind:this={fileInput}
     type="file"
     accept="image/*"
-    class="hidden"
+    class="file-input"
     onchange={(e) => {
       const file = e.currentTarget.files?.[0]
       if (file) void replaceImageFromFile(ids, file)
@@ -271,7 +263,7 @@
     type="button"
     data-zoom-return-toggle
     aria-pressed={!!img.zoom.return}
-    class="{GHOST_BTN} {img.zoom.return ? 'text-brand-700' : ''}"
+    class={GHOST_BTN}
     onclick={() =>
       editor.updateElements([img.id], (el) => {
         if (el.type !== 'image' || !el.zoom) return
@@ -282,3 +274,78 @@
     {t('Return to zoom')}
   </button>
 {/if}
+
+<style>
+  .open {
+    box-shadow: 0 0 0 2px var(--color-brand-300);
+  }
+
+  .panel {
+    padding: 0.75rem;
+  }
+
+  .reset-filters {
+    margin-top: 0.25rem;
+    width: 100%;
+    border-radius: 0.5rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    padding-block: 0.375rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    font-weight: 600;
+    color: var(--color-ink-600);
+    transition-property:
+      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+
+  @media (hover: hover) {
+    .reset-filters:hover {
+      background-color: var(--color-ink-50);
+    }
+  }
+
+  .shape-menu {
+    padding-bottom: 0.75rem;
+  }
+
+  .no-shape {
+    padding-inline: 0.75rem;
+    padding-top: 0.75rem;
+    padding-bottom: 0.25rem;
+  }
+
+  .menu-btn {
+    width: 100%;
+    border-radius: 0.5rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    padding-block: 0.375rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    font-weight: 600;
+    color: var(--color-ink-600);
+    transition-property:
+      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+
+  @media (hover: hover) {
+    .menu-btn:hover {
+      background-color: var(--color-ink-50);
+    }
+  }
+
+  .no-mask {
+    background-color: var(--color-brand-50);
+  }
+
+  .file-input {
+    display: none;
+  }
+</style>

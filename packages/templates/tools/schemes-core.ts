@@ -6,9 +6,9 @@
  * with its other set's colour map (`schemeColourMap`). Pure and deterministic: the same
  * template always gives the same text.
  */
-import { schemeColourMap } from '../../artboard/src/utils/scheme'
-import type { ArtboardDocument, ColorScheme, Template } from '../../artboard/src/types'
-import { schemeOf } from '../../stylepick/src/engine/dark'
+import { schemeColourMap } from '@gladoffice/artboard/utils/scheme'
+import type { ArtboardDocument, ColorScheme, Template } from '@gladoffice/artboard/types'
+import { schemeOf } from '@gladoffice/stylepick/engine/dark'
 import { jsonSpans } from './images/shape-pictures-core.mjs'
 
 /** the categories whose templates carry both schemes */

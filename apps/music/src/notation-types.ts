@@ -1,0 +1,118 @@
+// SPDX-License-Identifier: Apache-2.0
+// The score drawing's specs and drawn positions (notation.ts): bars, staves, systems, events.
+import type { KeyInfo, TimeSig, VoiceNo } from '@gladoffice/music-core'
+import type { Clef, OttavaLine, StaffEvent } from './staff-events'
+import type { BarMarks, RampSpan } from './layout'
+
+export interface BarSpec {
+  section: string
+  /** 1-based bar of the section */
+  bar: number
+  /** the bar's events on each staff, in the order of `SystemSpec.staves` */
+  events: StaffEvent[][]
+  /** x and width in the system */
+  x: number
+  width: number
+  clefAndKey: boolean
+  time: boolean
+  /** a double bar line after it (a section ends), a final one after the last bar */
+  end: 'single' | 'double' | 'final'
+  key?: KeyInfo
+  previousKey?: string
+  timeSig?: TimeSig
+  ticks?: number
+  partial?: boolean
+  marks?: BarMarks
+  ramp?: RampSpan
+  endingStart?: boolean
+  endingEnd?: boolean
+}
+export interface StaffSpec {
+  /** the track a click on this staff belongs to ("drums" for the merged kit) */
+  track: string
+  clef: Clef
+  /** the previous system's last note on this staff is tied into this one */
+  tieIn: boolean
+  tieInVoices?: VoiceNo[]
+  hairpinIn?: 'cresc' | 'dim'
+  /** the running hairpin is written as words: plain, or with a dashed line */
+  hairpinTextIn?: 'plain' | 'dashes'
+  /** slur numbers open at the system's start */
+  slurIn?: number[]
+  /** an ottava line running on into the system */
+  ottavaIn?: OttavaLine
+  /** voices whose trill line runs on into the system over a tie */
+  trillIn?: VoiceNo[]
+  /** the staff's own id when it is not the track's (the kit, a grand staff's lower half) */
+  staff?: string
+  /** false: no name at the system's start (a grand staff's lower half) */
+  label?: false
+  /** the lower half of a grand staff: braced to the staff above */
+  grandLower?: true
+  /** accompaniment: drawn in the lighter document ink */
+  light?: true
+}
+export interface SystemSpec {
+  width: number
+  /**
+   * Each stave's y and the system's height: the layout's spacing from the content
+   * (layout.ts, staffSpacing) or print spacing (score-export.ts); without them, the fixed
+   * STAVE_Y and STAFF_GAP
+   */
+  staffTops?: number[]
+  height?: number
+  bars: BarSpec[]
+  key: KeyInfo
+  timeSig: [number, number]
+  staves: StaffSpec[]
+}
+
+export interface DrawnEvent {
+  note: number
+  voice: VoiceNo
+  /** The event's start in schema 2 ticks from the bar's start. */
+  start: number
+  ticks: number
+  /** notehead x and the box of the drawn note */
+  x: number
+  /** the notehead's centre x, where a syllable is centred (Lyrics entry) */
+  mid: number
+  box: { x: number; y: number; w: number; h: number }
+  rest: boolean
+  /** y of each notehead (a rest's glyph), in the order of the event's ascending pitches */
+  heads: number[]
+  /** the stem's x and its ends, when the note has one: a click there takes the whole chord */
+  stem?: { x: number; top: number; bottom: number }
+}
+export interface DrawnStaff {
+  track: string
+  /** the staff's id: the track's, or StaffSpec.staff */
+  staff: string
+  clef: Clef
+  /** y of the top and bottom staff lines */
+  top: number
+  bottom: number
+  events: DrawnEvent[]
+  /** where `drawLyrics` puts this staff's words: verse lines from `base`, the verses drawn */
+  lyrics?: { base: number; line: number; size: number; verses: number[] }
+}
+export interface DrawnBar {
+  section: string
+  bar: number
+  x: number
+  width: number
+  /** x where the notes start (after clef, key and time) */
+  notesX: number
+  ticks: number
+  timeSig: TimeSig
+  key: KeyInfo
+  staves: DrawnStaff[]
+}
+
+/** A drawn mark's box, y down. */
+export interface Rect {
+  x0: number
+  x1: number
+  y0: number
+  y1: number
+}

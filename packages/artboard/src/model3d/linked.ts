@@ -8,7 +8,8 @@
 import type { EditorContext, OfficeFile } from '@gladoffice/platform'
 import { editor, findElement } from '../store/editorStore.svelte'
 import { t } from '../i18n'
-import { dataUrlOf, elementById } from '../media/linked'
+import { bytesToDataUrl } from '@gladoffice/platform/base64'
+import { elementById } from '../media/linked'
 import type { Model3dElement } from '../types'
 import { MODEL3D_MIME } from './camera'
 import { glbBounds, glbBytes, glbJson } from './glb'
@@ -40,7 +41,7 @@ export function openLinkedModel3d(openLinked: OpenLinked, id: string): void {
       if (!model3dById(id)) return 'gone'
       // only a GLB comes back into the element
       if (!glbJson(saved.bytes)) return 'saved'
-      const src = dataUrlOf(saved.bytes, MODEL3D_MIME)
+      const src = bytesToDataUrl(saved.bytes, MODEL3D_MIME)
       editor.mapDocument((doc) => {
         for (const page of doc.pages) {
           const target = findElement(page, id)

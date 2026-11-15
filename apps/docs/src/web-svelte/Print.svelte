@@ -5,7 +5,7 @@
   import type { Lang } from '@gladoffice/i18n'
   import { translate, type StringKey } from '@gladoffice/docs-core/i18n/locale'
   import { parsePrintRange } from '../renderer/print-range'
-  import { showToast } from '@gladoffice/docs-core/components/toast-bus'
+  import { showToast } from '@gladoffice/ui/toast-bus'
   import Dialog from './Dialog.svelte'
 
   let {

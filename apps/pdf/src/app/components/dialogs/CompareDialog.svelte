@@ -90,8 +90,8 @@
 </script>
 
 <Modal {onClose} title={t('compare.title')} width="lg" testId="compare-dialog">
-  <div class="space-y-3">
-    <div class="flex flex-wrap items-center gap-2">
+  <div class="body">
+    <div class="source">
       <Button onclick={pick} disabled={running}>{file?.name ?? t('compare.choose')}</Button>
       <input
         class={input}
@@ -109,18 +109,18 @@
       <p role="status">{progress}</p>
     {/if}
     {#if error}
-      <p role="alert" class="text-[12px] text-red-700">{error}</p>
+      <p role="alert" class="error">{error}</p>
     {/if}
     {#if reports.length}
-      <p class="text-[12px]">
+      <p class="summary">
         {t('compare.summary', {
           changed: reports.filter((r) => r.status !== 'same').length,
           total: reports.length,
         })}
       </p>
-      <div class="grid grid-cols-2 gap-3">
+      <div class="pair">
         <label class={field}>
-          <span class="mb-1 block">{t('compare.page')} </span>
+          <span class="caption">{t('compare.page')} </span>
           <select
             class={input}
             value={String(preview?.page ?? 0)}
@@ -134,7 +134,7 @@
           </select>
         </label>
         <label class={field}>
-          <span class="mb-1 block">{t('compare.view')} </span>
+          <span class="caption">{t('compare.view')} </span>
           <select class={input} bind:value={mode}>
             {#each ['difference', 'sideBySide', 'text'] as v}
               <option value={v}>
@@ -144,21 +144,16 @@
           </select>
         </label>
       </div>
-      <p class="text-[11px] text-slate-500">{t('compare.legend')}</p>
+      <p class="legend">{t('compare.legend')}</p>
       {#if mode === 'text'}
-        <div class="grid max-h-[380px] grid-cols-2 gap-3 overflow-auto text-[12px]">
-          <pre class="whitespace-pre-wrap">{preview?.textBefore}
+        <div class="texts">
+          <pre class="page-text">{preview?.textBefore}
 </pre>
-          <pre class="whitespace-pre-wrap">{preview?.textAfter}
+          <pre class="page-text">{preview?.textAfter}
 </pre>
         </div>
       {:else}
-        <div
-          class={[
-            'max-h-[420px] overflow-auto rounded border bg-slate-100 p-2',
-            mode === 'sideBySide' && 'grid grid-cols-2 gap-2',
-          ]}
-        >
+        <div class={['pictures', mode === 'sideBySide' && 'side-by-side']}>
           {#if mode === 'sideBySide'}
             <BitmapCanvas bitmap={preview?.before} label={t('compare.before')} />
             <BitmapCanvas bitmap={preview?.after} label={t('compare.after')} />
@@ -169,7 +164,83 @@
       {/if}
     {/if}
   </div>
-  <div class="mt-4 flex flex-wrap justify-end gap-2">
+  <div class="actions">
     <Button onclick={onClose}>{t('common.close')}</Button>
   </div>
 </Modal>
+
+<style>
+  :where(.body > :global(:not(:last-child))) {
+    margin-block-start: 0;
+    margin-block-end: 0.75rem;
+  }
+
+  .source {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .error {
+    font-size: 12px;
+    color: var(--danger);
+  }
+
+  .summary {
+    font-size: 12px;
+  }
+
+  .pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+
+  .caption {
+    margin-bottom: 0.25rem;
+    display: block;
+  }
+
+  .legend {
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  .texts {
+    display: grid;
+    max-height: 380px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+    overflow: auto;
+    font-size: 12px;
+  }
+
+  .page-text {
+    white-space: pre-wrap;
+  }
+
+  .pictures {
+    max-height: 420px;
+    overflow: auto;
+    border-radius: 0.25rem;
+    border-style: solid;
+    border-width: 1px;
+    background-color: var(--bg-hover-subtle);
+    padding: 0.5rem;
+  }
+
+  .side-by-side {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+
+  .actions {
+    margin-top: 1rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.5rem;
+  }
+</style>

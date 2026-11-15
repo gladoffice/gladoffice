@@ -95,7 +95,7 @@ it('PDF page panel applies context actions to the selection and reorders dragged
     }),
   );
   flushSync();
-  expect(last).toHaveClass('after:bg-blue-600');
+  expect(last).toHaveClass('drop-after');
   fireEvent(
     last,
     Object.assign(new MouseEvent('drop', { bubbles: true, cancelable: true, clientY: 10 }), {

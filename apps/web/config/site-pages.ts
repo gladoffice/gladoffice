@@ -38,6 +38,8 @@ import shellPl from '../src/i18n/pl'
 import shellCs from '../src/i18n/cs'
 import shellMs from '../src/i18n/ms'
 import shellHe from '../src/i18n/he'
+import { decorateExternalLinks, fileHref, headTags, link, linkCredits } from './site-page-html'
+import { escapeMarkup } from '../../../packages/platform/src/escape'
 import { knowledgeSitePath, sitePagePath, type SitePage } from '../src/site-links'
 import { GITHUB_REPO, siteFooterLinks, type FooterTarget } from '../src/site-footer'
 
@@ -170,192 +172,7 @@ interface SiteOptions {
 export function siteLangs(dictionaries = SITE_DICTIONARIES): Lang[] {
   return LANGS.filter((lang) => dictionaries[lang])
 }
-
-const escape = (text: string) =>
-  text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
-const fileHref = (href: string) => ` data-file-href="${escape(href)}"`
-const link = (href: string, text: string) => {
-  const attrs = /^(https:|mailto:)/.test(href)
-    ? ' target="_blank" rel="noopener noreferrer"'
-    : /(?:about|privacy|licenses|connector)$/.test(href)
-      ? fileHref(`${href}.html`)
-      : ''
-  return `<a href="${escape(href)}"${attrs}>${escape(text)}</a>`
-}
-
-/** Apply the site link treatment after translated placeholders and credit links render. */
-export function decorateExternalLinks(html: string, strings: SiteStrings, siteUrl: string): string {
-  const origin = new URL(siteUrl).origin
-  const externalIcon =
-    '<svg class="site-external-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3h7v7m0-7L10 14M10 3H3v18h18v-7"/></svg>'
-  return html
-    .replace(/<main\b[^>]*>[\s\S]*?<\/main>/g, (main) =>
-      main.replace(
-        /<a\b([^>]*\bhref="([^"]*)"[^>]*)>([\s\S]*?)<\/a>/g,
-        (anchor, attrs: string, href: string, content: string) => {
-          const url = new URL(href, siteUrl)
-          if (!/^https?:$/.test(url.protocol) || url.origin === origin) return anchor
-          const kept = attrs.replace(/\s(?:target|rel)="[^"]*"/g, '')
-          return `<a${kept} target="_blank" rel="noopener noreferrer" aria-describedby="site-external-link-hint">${content}${externalIcon}</a>`
-        },
-      ),
-    )
-    .replace(
-      '</body>',
-      `<span class="site-link-hint" id="site-external-link-hint">${escape(strings.opensInNewTab)}</span>\n</body>`,
-    )
-}
-
-// Official homepages and sources from installed package metadata, NOTICE and upstream sites.
-const CREDIT_LINKS: Record<string, string> = {
-  Svelte: 'https://svelte.dev/',
-  GenOffice: 'https://github.com/genspark-ai/genoffice',
-  'Mainfunc, Inc.': 'https://mainfunc.ai/',
-  Genspark: 'https://www.genspark.ai/',
-  Tiptap: 'https://tiptap.dev/',
-  ProseMirror: 'https://prosemirror.net/',
-  Univer: 'https://univer.ai/',
-  React: 'https://react.dev/',
-  IronCalc: 'https://github.com/ironcalc/ironcalc/',
-  Calamine: 'https://github.com/tafia/calamine',
-  PDFium: 'https://pdfium.googlesource.com/pdfium/',
-  'PDF.js': 'https://mozilla.github.io/pdf.js/',
-  'pdf-lib': 'https://pdf-lib.js.org/',
-  Tesseract: 'https://tesseract-ocr.github.io/',
-  QuickJS: 'https://bellard.org/quickjs/',
-  CodeMirror: 'https://codemirror.net/',
-  marked: 'https://marked.js.org/',
-  KaTeX: 'https://katex.org/',
-  Mermaid: 'https://mermaid.js.org/',
-  VexFlow: 'https://vexflow.com/',
-  tonal: 'https://github.com/tonaljs/tonal',
-  Pretext: 'https://github.com/chenglou/pretext',
-  'opentype.js': 'https://github.com/opentypejs/opentype.js',
-  HarfBuzz: 'https://harfbuzz.github.io/',
-  Mediabunny: 'https://github.com/Vanilagy/mediabunny',
-  'ONNX Runtime': 'https://onnxruntime.ai/',
-  'U²-Net': 'https://github.com/xuebinqin/U-2-Net',
-  LibreOffice: 'https://www.libreoffice.org/',
-  'MicroType Express': 'https://github.com/umanwizard/libeot',
-  MTX: 'https://github.com/umanwizard/libeot',
-  'Phosphor Icons': 'https://phosphoricons.com/',
-  OpenScore: 'https://github.com/OpenScore',
-  PDMX: 'https://github.com/pnlong/PDMX',
-  Mutopia: 'https://www.mutopiaproject.org/',
-  MIT: 'https://opensource.org/license/mit/',
-  'Apache License 2.0': 'https://www.apache.org/licenses/LICENSE-2.0',
-  'Apache 2.0': 'https://www.apache.org/licenses/LICENSE-2.0',
-  'Apache-2.0': 'https://www.apache.org/licenses/LICENSE-2.0',
-  'SIL Open Font License': 'https://openfontlicense.org/',
-  OFL: 'https://openfontlicense.org/',
-  'CC0 1.0': 'https://creativecommons.org/publicdomain/zero/1.0/',
-  CC0: 'https://creativecommons.org/publicdomain/zero/1.0/',
-  'Mozilla Public License 2.0': 'https://www.mozilla.org/MPL/2.0/',
-  'MPL 2.0': 'https://www.mozilla.org/MPL/2.0/',
-  'MPL-2.0': 'https://www.mozilla.org/MPL/2.0/',
-  BSD: 'https://opensource.org/license/bsd-3-clause/',
-  GPL: 'https://www.gnu.org/licenses/gpl-3.0.html',
-  AGPL: 'https://www.gnu.org/licenses/agpl-3.0.html',
-  LGPL: 'https://www.gnu.org/licenses/lgpl-3.0.html',
-  Microsoft: 'https://www.microsoft.com/',
-  Adobe: 'https://www.adobe.com/',
-}
-const creditNames = new RegExp(
-  `(?<!\\w)(?:${Object.keys(CREDIT_LINKS)
-    .sort((a, b) => b.length - a.length)
-    .map((name) => name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
-    .join('|')})(?!\\w)`,
-  'g',
-)
-
-/** Link escaped body text, leaving trusted markup and existing anchors intact. */
-function linkCredits(html: string): string {
-  return html.replace(/<(p|li|h[1-6])\b[^>]*>[\s\S]*?<\/\1>/g, (block) => {
-    const linked = new Set<string>()
-    return block.replace(/<a\b[^>]*>[\s\S]*?<\/a>|<[^>]+>|[^<]+/g, (part: string) => {
-      if (part.startsWith('<')) return part
-      return part.replace(creditNames, (name) => {
-        const url = CREDIT_LINKS[name]!
-        if (linked.has(url)) return name
-        linked.add(url)
-        return `<a href="${url}" target="_blank" rel="noopener noreferrer">${name}</a>`
-      })
-    })
-  })
-}
-
-// hreflang: the region-neutral code, except the two Chinese scripts
-export const hreflang = (lang: Lang) => (lang === 'zh' ? 'zh-CN' : lang)
-
-/** the social picture in `public/`; it shows the wordmark, so its text holds in every language */
-export const OG_IMAGE = {
-  url: (siteUrl: string) => `${siteUrl}og-image.png`,
-  width: 1200,
-  height: 630,
-  alt: 'GladOffice',
-} as const
-
-/** Open Graph's locale: the page's region tag with an underscore (`zh_CN`, `ja_JP`) */
-const ogLocale = (lang: Lang) => htmlLang(lang).replace('-', '_')
-
-/**
- * The search and social head tags of an indexed page (docs/spec/architecture.md, Site
- * metadata › Head tags): description, canonical, `hreflang` alternates when the page has
- * one address per language, Open Graph and Twitter.
- */
-export function headTags(options: {
-  siteUrl: string
-  /** the page's path below the site URL ('' for the app) */
-  path: string
-  title: string
-  description: string
-  lang: Lang
-  /** every language the page is in; the others become `og:locale:alternate` */
-  langs: readonly Lang[]
-  /** the page's path in another language, for `hreflang`; none when one address serves all */
-  alternate?: (lang: Lang) => string
-  /** the `x-default` path */
-  xDefault?: string
-}): string {
-  const { siteUrl, path, lang, langs, alternate } = options
-  const url = siteUrl + path
-  const title = escape(options.title)
-  const description = escape(options.description)
-  const image = escape(OG_IMAGE.url(siteUrl))
-  const meta = (attribute: 'name' | 'property', key: string, content: string | number) =>
-    `<meta ${attribute}="${key}" content="${content}">`
-  return [
-    meta('name', 'description', description),
-    `<link rel="canonical" href="${escape(url)}">`,
-    ...(alternate
-      ? [
-          ...langs.map(
-            (other) =>
-              `<link rel="alternate" hreflang="${hreflang(other)}" href="${escape(siteUrl + alternate(other))}">`,
-          ),
-          `<link rel="alternate" hreflang="x-default" href="${escape(siteUrl + (options.xDefault ?? path))}">`,
-        ]
-      : []),
-    meta('property', 'og:type', 'website'),
-    meta('property', 'og:site_name', 'GladOffice'),
-    meta('property', 'og:title', title),
-    meta('property', 'og:description', description),
-    meta('property', 'og:url', escape(url)),
-    meta('property', 'og:locale', ogLocale(lang)),
-    ...langs
-      .filter((other) => other !== lang)
-      .map((other) => meta('property', 'og:locale:alternate', ogLocale(other))),
-    meta('property', 'og:image', image),
-    meta('property', 'og:image:width', OG_IMAGE.width),
-    meta('property', 'og:image:height', OG_IMAGE.height),
-    meta('property', 'og:image:alt', escape(OG_IMAGE.alt)),
-    meta('name', 'twitter:card', 'summary_large_image'),
-    meta('name', 'twitter:title', title),
-    meta('name', 'twitter:description', description),
-    meta('name', 'twitter:image', image),
-    meta('name', 'twitter:image:alt', escape(OG_IMAGE.alt)),
-  ].join('\n')
-}
+export { decorateExternalLinks, headTags, hreflang, OG_IMAGE } from './site-page-html'
 
 /** The app's About dialog, rendered closed, with links resolved from this page. */
 function aboutDialog(
@@ -557,7 +374,7 @@ function renderPage(
   const here = (target: SitePage, other = lang) => root + sitePagePath(target, other, langs)
   /** dictionary text, escaped, with its {placeholders} filled by trusted HTML */
   const text = (key: SiteKey, params: Record<string, string> = {}) =>
-    format(escape(strings[key]), params)
+    format(escapeMarkup(strings[key]), params)
   const email = link(`mailto:${CONTACT}`, CONTACT)
   const license = link(`${root}licenses/LICENSE`, strings.licenseLink)
   const notice = link(`${root}licenses/NOTICE`, strings.noticeLink)
@@ -568,7 +385,7 @@ function renderPage(
     `<p${className ? ` class="${className}"` : ''}>${body}</p>`
   const h2 = (key: SiteKey) => `<h2>${text(key)}</h2>`
   const command = (code: string) =>
-    `<div class="site-command"><code dir="ltr">${escape(code)}</code><button type="button" data-copy="${escape(code)}" data-copied="${escape(strings.copied)}" hidden>${escape(strings.copy)}</button></div>`
+    `<div class="site-command"><code dir="ltr">${escapeMarkup(code)}</code><button type="button" data-copy="${escapeMarkup(code)}" data-copied="${escapeMarkup(strings.copied)}" hidden>${escapeMarkup(strings.copy)}</button></div>`
   const list = (keys: SiteKey[]) =>
     `<ul>${keys.map((key) => `<li>${text(key)}</li>`).join('')}</ul>`
 
@@ -586,7 +403,7 @@ function renderPage(
           list(['aboutNoAccount', 'aboutOffline', 'aboutLocal', 'aboutFormats', 'aboutAi']),
           h2('versionHeading'),
           // the version reads left to right inside Arabic and Hebrew text
-          p(text('version', { version: `<bdi dir="ltr">${escape(options.version)}</bdi>` })),
+          p(text('version', { version: `<bdi dir="ltr">${escapeMarkup(options.version)}</bdi>` })),
           p(text('licensesPointer', { licenses: link(here('licenses'), strings.licensesTitle) })),
           p(
             text('connectorPointer', {
@@ -658,7 +475,7 @@ function renderPage(
               p(text('questionsText', { github, email })),
               p(
                 text('updated', {
-                  date: `<time datetime="${PRIVACY_UPDATED}">${escape(date)}</time>`,
+                  date: `<time datetime="${PRIVACY_UPDATED}">${escapeMarkup(date)}</time>`,
                 }),
                 'site-updated',
               ),
@@ -737,7 +554,7 @@ function renderPage(
 ${theme}
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<title>${escape(title)}</title>
+<title>${escapeMarkup(title)}</title>
 ${headTags({
   siteUrl: options.siteUrl,
   path,
@@ -781,7 +598,7 @@ function renderNotFound(
   script: string,
 ): string {
   const root = lang === 'en' ? '' : '../'
-  const home = `<a href="/"${fileHref(`${root}index.html`)}>${escape(brandText(strings.openApp))}</a>`
+  const home = `<a href="/"${fileHref(`${root}index.html`)}>${escapeMarkup(brandText(strings.openApp))}</a>`
   return `<!doctype html>
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <html lang="${htmlLang(lang)}" dir="${htmlDir(lang)}">
@@ -791,7 +608,7 @@ ${theme}
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <meta name="robots" content="noindex">
-<title>${escape(strings.notFoundTitle)} · GladOffice</title>
+<title>${escapeMarkup(strings.notFoundTitle)} · GladOffice</title>
 <link rel="icon" href="/favicon.svg"${fileHref(`${root}favicon.svg`)} type="image/svg+xml">
 <style>
 ${css}
@@ -800,8 +617,8 @@ ${css}
 <body>
 ${topbar(components.TopBar, { page: '404', lang, langs, version, links: strings, languages: pageLanguages('404', lang, langs) })}
 <main>
-<h1>${escape(strings.notFoundTitle)}</h1>
-<p class="site-lead">${escape(strings.notFoundText)}</p>
+<h1>${escapeMarkup(strings.notFoundTitle)}</h1>
+<p class="site-lead">${escapeMarkup(strings.notFoundText)}</p>
 <p>${home}</p>
 </main>
 ${footer(components.SiteFooter, { page: '404', lang, langs, links: strings })}
@@ -935,7 +752,7 @@ export async function siteChrome(options: {
       topbar: bar(false),
       home: bar(true),
       about: aboutDialog(components.AboutDialog, 'styles', lang, pageLangs, options.version),
-      hint: `<span class="site-link-hint" id="site-external-link-hint">${escape(links.opensInNewTab)}</span>`,
+      hint: `<span class="site-link-hint" id="site-external-link-hint">${escapeMarkup(links.opensInNewTab)}</span>`,
       footer: footer(components.SiteFooter, { page: 'styles', lang, langs: pageLangs, links }),
     }
   }
@@ -999,7 +816,7 @@ export async function knowledgeChrome(options: {
       topbar: bar(false),
       hub: bar(true),
       about: aboutDialog(components.AboutDialog, 'knowledge', lang, pageLangs, options.version),
-      hint: `<span class="site-link-hint" id="site-external-link-hint">${escape(links.opensInNewTab)}</span>`,
+      hint: `<span class="site-link-hint" id="site-external-link-hint">${escapeMarkup(links.opensInNewTab)}</span>`,
       footer: footer(components.SiteFooter, { page: 'knowledge', lang, langs: pageLangs, links }),
     }
   }

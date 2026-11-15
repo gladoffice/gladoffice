@@ -186,7 +186,8 @@ Home, About, AI settings and the install guide` (`e2e/web/site-pages.spec.ts`).
   just a word in a sentence. Acceptance: `the brand wordmark markup is the same in Svelte and
   in HTML strings`, `brand strings keep the {brand} placeholder in every language`, `the
   static pages and the sites use the brand wordmark in the listed places`
-  (`apps/web/tests/wordmark.test.ts`), `the brand wordmark matches the logo's wordmark in
+  (`apps/web/tests/wordmark.test.ts`), `the Knowledge intro keeps the {brand} placeholder in
+  every language` (`apps/styles-site/tests/knowledge-brand.test.ts`), `the brand wordmark matches the logo's wordmark in
   both themes` (`e2e/web/site-pages.spec.ts`).
 
 - **Kind colours** (owner decision 2026-10-20). Each kind of document has one hue, used
@@ -333,17 +334,17 @@ its accent and tells the host` (`packages/artboard/src/mount.test.ts`). Acceptan
   buttons, split buttons, dropdown triggers, selects, menu items, options, tabs, ribbon
   tiles and toggle buttons in the shell and in every editor, whether the control is
   `disabled` or `aria-disabled="true"`. One rule in `packages/ui/src/tokens.css`, outside
-  the cascade layers so it wins over Tailwind's utilities, dims the whole control to
+  the cascade layers so it wins over the layered base styles, dims the whole control to
   `--disabled-opacity` (0.4), so its label, its icon and any picture in it grey together
   against the theme's own surface; components keep no opacity of their own for the
   disabled state (the artboard editors restate the token in `packages/artboard/src/editor.css`,
-  above Tailwind's reset). Hover and pressed backgrounds apply to enabled controls only
+  above its reset). Hover and pressed backgrounds apply to enabled controls only
   (`:hover:not(:disabled)`). Disabled controls are exempt from WCAG contrast, but at 0.4
   the label stays legible in both themes. A control that does nothing in the current
   state is marked disabled rather than left clickable.
   A disabled control shows the not-allowed cursor, by one shared rule in the first
   cascade layer of `packages/ui/src/tokens.css` stated `!important`, so no component
-  cursor (an own `button { cursor: pointer }`, a ribbon class, a Tailwind utility) beats
+  cursor (an own `button { cursor: pointer }`, a ribbon class, a component rule) beats
   it; components keep no disabled cursor of their own (owner report 2026-11-12: disabled
   Save, Undo and Redo showed the hourglass). A control that is disabled because it is
   busy (its work is running) is marked `aria-busy="true"` and shows `wait`, by the same
@@ -657,7 +658,7 @@ chip is a link to its category's address` (`apps/web/tests/components/template-s
   section heading, in this order: Document, Spreadsheet, Presentation, Design, Web & App,
   Video ([video.md](video.md), 2; Beta), PDF, Image ([image-editor.md](image-editor.md);
   kind id `image`; owner decisions, 2026-11-11), SVG Vector ([svg-editor.md](svg-editor.md); kind id `svg`; named on 2026-11-14), Code & Text,
-  Music ([music.md](music.md)), Audio ([audio.md](audio.md)),
+  Music ([music/interchange.md](music/interchange.md)), Audio ([audio.md](audio.md)),
   3D ([scene3d.md](scene3d.md)) and, last, Other viewers
   ([viewers.md](viewers.md), Shell; owner decision, 2026-11-11; Image and SVG Vector before
   Code & Text, owner decision, 2026-11-14). Video, SVG and 3D are there
@@ -677,7 +678,7 @@ chip is a link to its category's address` (`apps/web/tests/components/template-s
   class), because `video` is the Video viewer's kind; a design tab holding a video
   (`docKind` `video`) takes that tile (`tileKind`). The card's Hide and Move buttons, format bubbles and count
   are its siblings, never inside the link.
-  - **PDF card drop** (owner decision, 2026-11-02; editors.md, PDF ribbon and adding
+  - **PDF card drop** (owner decision, 2026-11-02; editors/pdf.md, PDF ribbon and adding
     pages). Files dropped on the PDF card open one new PDF tab made from them: the tab's
     `initialize` message and its `EditorContext.sources` carry them as `OfficeFile`s. They
     are read without being stored, so they never become recent files, and they do not
@@ -1504,7 +1505,7 @@ for two seconds`, `Home format bubbles share their hovered card border colour`.
   document never scrolls and nothing follows the footer. Acceptance:
   `Home scrolls only in its panel and ends with the footer` (`e2e/web/home-layout.spec.ts`),
   `the app links the style site in the
-interface language or else in English` (`apps/web/tests/site-links.test.ts`), `the Home panel's footer links all four pages
+interface language or else in English` (`apps/styles-site/tests/site-links.test.ts`), `the Home panel's footer links all four pages
 in the interface language` (`e2e/web/site-pages.spec.ts`).
 - Dropping files anywhere opens them. Supported types and the editor that opens each:
 
@@ -1604,7 +1605,8 @@ is fetched once`.
       an editor loads on first use, never at its opening, that the user very likely
       reaches soon (Docs' ribbon tabs other than Home, its dialogs and panels; editors.md,
       Docs, First open). They are listed per editor with their reason (`onUseAfterOpen`
-      in `apps/web/vite.config.ts`, written to `editor-preload.json` → `onUse`), are kept
+      in its `kindBuild` entry, `apps/web/src/shell-registry.ts`, written to
+      `editor-preload.json` → `onUse`), are kept
       for offline use like the likely parts, and follow every rule of the idle preload:
       unmetered only, low priority, after 10 s idle, paused by user activity (`the idle
 preload fetches the on-use parts of open editors first`, `an editor's on-use files
@@ -1621,8 +1623,8 @@ are prefetched for offline use and not part of its opening`).
     the Home tab uses at once). Rare or heavy parts (OCR, the office converter, AI,
     other interface languages, rare dialogs) load on first use, so offline they need a
     first use online. The likely parts are listed per editor in one place, each with
-    its reason (`likelyAfterOpen` in `apps/web/vite.config.ts`, written to
-    `editor-preload.json` → `likely`); `tools/check-web-build.mjs` checks that they are
+    its reason (`likelyAfterOpen` in its `kindBuild` entry, `apps/web/src/shell-registry.ts`,
+    written to `editor-preload.json` → `likely`); `tools/check-web-build.mjs` checks that they are
     in the editor's offline list and not in its opening (`an editor's likely files are
 prefetched for offline use and not part of its opening`).
   - Measured 2026-11-10 (production build, Chromium, cold cache, unmetered, 40 Mbit/s,
@@ -1760,7 +1762,7 @@ of New links); the static site pages (About, Privacy, …) do not read them.
 - **`?format=<format>&style=<id>`: Start blank in a style** (owner decision, 2026-11-02; the
   style site's Start blank in this style, styles-site.md, Style page). A new, unsaved blank
   document of that format, opened over Home once the session is back, as a New link's is, and
-  dressed in the style as its editor opens it (editors.md, Start blank in a style). The
+  dressed in the style as its editor opens it (editors/design-styles.md, Start blank in a style). The
   formats (`BLANK_FORMATS`, `apps/web/src/blank-formats.ts`), each the size most of the
   catalogue's templates of that kind have: `presentation` (Slides, 1920 × 1080),
   `website` (a website, 1440 × 1024, as Home's card), `poster` (1296 × 1728), `social-post`
@@ -2001,7 +2003,7 @@ file is written`, `Save As preselects the format the editor's title names`. Save
     never clears its unsaved state.
   - Exceptions, which are not exports: PDF's "edit image in another app" keeps a live
     file handle to watch the user's edits (Chromium only).
-- **Office files to PDF** (`EditorContext.convertToPdf`; editors.md, PDF ribbon and
+- **Office files to PDF** (`EditorContext.convertToPdf`; editors/pdf.md, PDF ribbon and
   adding pages). An island editor asks for a Word, Excel or PowerPoint file (any format
   Docs, Sheets or Slides opens) as a PDF. The island runtime loads `office-pdf.ts` on
   first use; it adds an `editor.html` frame inside the asking frame, laid out at a real
@@ -2112,7 +2114,7 @@ tab's Save to `link.save` (Save As stays a file save). It shows the "Linked to <
 chip, tells the linked tab when the host closes (the link is dropped), asks before closing a
 host whose linked tabs have unsaved changes, and shows the host's notice after a save.
 What `save` writes back is part of the host document and is saved with it: the picture,
-or the music's clip with its edited score (editors.md, Background music). Links
+or the music's clip with its edited score (editors/design-objects.md, Background music). Links
 live in memory only: after a reload the restored tab is an ordinary one. Everything stays
 in the page: no storage, no messages between windows.
 
@@ -2676,7 +2678,7 @@ it starts with Open and Open with.
    A document of a format with one editor, and a new document, shows no Open with.
 
 The editors per format, the first being the default, are one list,
-`editorChoices` in `apps/web/src/file-kind.ts` (editors.md, Code & Text › Editor choice):
+`editorChoices` in `apps/web/src/file-kind.ts` (editors/code-text.md, Code & Text › Editor choice):
 
 | Format                          | Editors                                                       |
 | ------------------------------- | ------------------------------------------------------------- |

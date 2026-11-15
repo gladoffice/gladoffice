@@ -34,7 +34,7 @@ function ownFiles(): string[] {
 
 it('a disabled control is dimmed by one shared rule', () => {
   expect(css).toMatch(/--disabled-opacity: 0\.4;/)
-  // outside the cascade layers, so it wins over Tailwind's layered utilities
+  // outside the cascade layers, so it wins over the layered base styles (and resets)
   const rule =
     /\n(:where\([^{]*\):is\(:disabled, \[aria-disabled='true'\]\)) \{\s*opacity: var\(--disabled-opacity\);/.exec(
       css,
@@ -53,12 +53,10 @@ it('a disabled control is dimmed by one shared rule', () => {
   expect(css.indexOf(rule![1])).toBeGreaterThan(layerEnd)
 
   // Components keep no disabled opacity of their own: one look everywhere (the artboard
-  // restates the token above Tailwind's reset).
+  // restates the token above its reset).
   const own: string[] = []
   for (const file of ownFiles()) {
     const source = readFileSync(resolve(root, file), 'utf8')
-    if (/\b(?:aria-)?disabled:opacity-/.test(source))
-      own.push(`${file}: Tailwind disabled:opacity-*`)
     for (const [, selector, body] of source.matchAll(/([^{}]*)\{([^{}]*)\}/g)) {
       const last = selector!.split(',').map((part) => part.trim())
       if (
@@ -97,8 +95,6 @@ it('a disabled control shows not-allowed by one shared rule, a busy one wait', (
   for (const file of ownFiles()) {
     if (file === 'packages/ui/src/tokens.css') continue // the shared rule itself
     const source = readFileSync(resolve(root, file), 'utf8')
-    for (const [utility] of source.matchAll(/\b(?:aria-)?disabled:cursor-[\w-]+/g))
-      own.push(`${file}: Tailwind ${utility}`)
     for (const [, selector, body] of source.matchAll(/([^{}]*)\{([^{}]*)\}/g)) {
       const parts = selector!
         .replace(/\/\*[\s\S]*?\*\//g, '')

@@ -86,7 +86,10 @@ export function placeObject(el, box, imgW, imgH) {
  * The record's generator: rembg's version and the steps (the model cutout.py ran, or the
  * picture's own transparency; open, smooth, fade). `run` is cutout.py's line for the picture.
  */
-export function cutoutGenerator(run, { open, smooth, fade } = {}) {
+export function cutoutGenerator(
+  run,
+  { open, smooth, fade } = /** @type {{ open?: unknown, smooth?: unknown, fade?: unknown }} */ ({}),
+) {
   const steps = [
     run.model === 'existing alpha' ? "the picture's own transparency" : run.model,
     Number(open) ? `open ${open}` : '',

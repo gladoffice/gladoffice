@@ -50,19 +50,19 @@
   }
 </script>
 
-<div class="flex flex-col gap-3 px-3 pb-4 text-xs" data-comments-panel>
+<div class="comments-panel" data-comments-panel>
   {#if !comments.length}
-    <p class="text-ink-400">{t('No comments on this slide.')}</p>
+    <p class="muted">{t('No comments on this slide.')}</p>
   {/if}
-  <ol class="flex flex-col gap-2">
+  <ol class="list">
     {#each comments as c (c.id)}
-      <li class="rounded-lg border border-ink-100 p-2" data-comment>
-        <div class="flex items-center gap-2">
-          <span class="font-semibold text-ink-800">{c.author}</span>
-          <span class="text-ink-400">{when(c.at)}</span>
+      <li class="comment" data-comment>
+        <div class="comment-head">
+          <span class="author">{c.author}</span>
+          <span class="muted">{when(c.at)}</span>
           <button
             type="button"
-            class="ms-auto rounded p-1 text-ink-400 hover:bg-ink-100 hover:text-danger"
+            class="delete"
             aria-label={t('Delete comment')}
             title={t('Delete comment')}
             onclick={() => editor.deleteComment(c.id)}
@@ -70,18 +70,18 @@
             <Icon icon={Trash2} size={12} />
           </button>
         </div>
-        <p class="mt-1 whitespace-pre-wrap text-ink-700">{c.text}</p>
+        <p class="comment-text">{c.text}</p>
       </li>
     {/each}
   </ol>
-  <div class="flex flex-col gap-2 border-t border-ink-100 pt-3">
+  <div class="compose">
     {#if !stored()}
       <input
         bind:value={author}
         placeholder={t('Your name')}
         aria-label={t('Your name')}
         data-comment-author
-        class="h-8 rounded-lg border border-ink-200 bg-surface px-2"
+        class="comment-author"
       />
     {/if}
     <textarea
@@ -91,7 +91,7 @@
       placeholder={t('Start a conversation')}
       aria-label={t('New comment')}
       data-comment-text
-      class="rounded-lg border border-ink-200 bg-surface p-2"
+      class="comment-input"
       onkeydown={(e) => {
         e.stopPropagation()
         if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
@@ -104,8 +104,113 @@
       data-comment-post
       disabled={!text.trim() || !author.trim()}
       onclick={post}
-      class="self-end rounded-lg bg-brand-600 px-3 py-1.5 font-semibold text-on-brand hover:bg-brand-700"
-      >{t('Post')}</button
+      class="comment-post">{t('Post')}</button
     >
   </div>
 </div>
+
+<style>
+  .comments-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding-inline: 0.75rem;
+    padding-bottom: 1rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+  }
+
+  .muted {
+    color: var(--color-ink-400);
+  }
+
+  .list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .comment {
+    border-radius: 0.5rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-100);
+    padding: 0.5rem;
+  }
+
+  .comment-head {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .author {
+    font-weight: 600;
+    color: var(--color-ink-800);
+  }
+
+  .delete {
+    margin-inline-start: auto;
+    border-radius: 0.25rem;
+    padding: 0.25rem;
+    color: var(--color-ink-400);
+  }
+
+  @media (hover: hover) {
+    .delete:hover {
+      color: var(--color-danger);
+      background-color: var(--color-ink-100);
+    }
+  }
+
+  .comment-text {
+    margin-top: 0.25rem;
+    white-space: pre-wrap;
+    color: var(--color-ink-700);
+  }
+
+  .compose {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    border-top-style: solid;
+    border-top-width: 1px;
+    border-color: var(--color-ink-100);
+    padding-top: 0.75rem;
+  }
+
+  .comment-author {
+    height: 2rem;
+    border-radius: 0.5rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    background-color: var(--color-surface);
+    padding-inline: 0.5rem;
+  }
+
+  .comment-input {
+    border-radius: 0.5rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    background-color: var(--color-surface);
+    padding: 0.5rem;
+  }
+
+  .comment-post {
+    align-self: flex-end;
+    border-radius: 0.5rem;
+    background-color: var(--color-brand-600);
+    padding-inline: 0.75rem;
+    padding-block: 0.375rem;
+    font-weight: 600;
+    color: var(--color-on-brand);
+  }
+
+  @media (hover: hover) {
+    .comment-post:hover {
+      background-color: var(--color-brand-700);
+    }
+  }
+</style>

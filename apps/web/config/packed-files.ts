@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { existsSync, readFileSync, statSync } from 'node:fs'
 import { resolve } from 'node:path'
+import type { Plugin } from 'vite'
 import { isOptional } from '../../../tools/packs/optional.mjs'
 
 /** a sparse worktree leaves these out (docs/spec/architecture.md, Sparse worktrees) */
@@ -50,4 +51,19 @@ export function assertPackedFiles(repoRoot: string, { sparse = false } = {}): vo
         'run `bun run assets:fetch` (with `--replace` after a pull that changed them), ' +
         'or `bun run assets:pack` for your own new files.',
     )
+}
+
+/** the template pictures and hosted fonts come from release packs: fail before bundling */
+export function packedFiles(repoRoot: string, sparse: boolean): Plugin {
+  return {
+    name: 'gladoffice-packed-files',
+    apply: 'build',
+    buildStart: () => {
+      assertPackedFiles(repoRoot, { sparse })
+      if (sparse)
+        console.warn(
+          'GLADOFFICE_SPARSE_BUILD=1: a build without the template pictures, marked sparse in gladoffice-build.json; never deploy it.',
+        )
+    },
+  }
 }

@@ -11,7 +11,7 @@ import {
   UNPLACED_HINT,
   unplacedReport,
   writeContent,
-} from '../../../artboard/src/agent/content'
+} from '@gladoffice/artboard/agent/content'
 import {
   hitOf,
   ONE_PAGE_HINT_CLI,
@@ -20,26 +20,22 @@ import {
   templateHits,
   type TemplateHit,
   type TemplateQuery,
-} from '../../../artboard/src/agent/templates'
-import { keepContent, type KeepResult } from '../../../artboard/src/keep/apply'
-import { estimateMeasurer } from '../../../artboard/src/keep/fit'
-import { resolveKind } from '../../../artboard/src/export/html/kind'
-import {
-  searchCatalog,
-  loadCatalog,
-  catalogCategories,
-} from '../../../artboard/src/gallery/catalogSearch'
-import type { TemplateCatalog } from '../../../artboard/src/components/config'
-import type { ArtboardDocument, AudioClip } from '../../../artboard/src/types'
-import { templateMusicFor } from '../../../artboard/src/utils/template-sound'
-import { categoryOfKind, docKindFor, kindFamily } from '../../../artboard/src/utils/pages'
+} from '@gladoffice/artboard/agent/templates'
+import { keepContent, type KeepResult } from '@gladoffice/artboard/keep/apply'
+import { estimateMeasurer } from '@gladoffice/artboard/keep/fit'
+import { resolveKind } from '@gladoffice/artboard/export/html/kind'
+import { searchCatalog, loadCatalog, catalogCategories } from '@gladoffice/artboard/template-search'
+import type { TemplateCatalog } from '@gladoffice/artboard/model'
+import type { ArtboardDocument, AudioClip } from '@gladoffice/artboard/types'
+import { templateMusicFor } from '@gladoffice/artboard/utils/template-sound'
+import { categoryOfKind, docKindFor, kindFamily } from '@gladoffice/artboard/utils/pages'
 import {
   holdsContent,
   keepInTemplate,
   keepsContent,
   takeTemplate,
-} from '../../../artboard/src/utils/take-template'
-import { CATEGORY_SYNONYMS } from '../../../templates/src/category-synonyms'
+} from '@gladoffice/artboard/utils/take-template'
+import { CATEGORY_SYNONYMS } from '@gladoffice/templates/category-synonyms'
 import { templatesDir } from '../resources'
 import { CliError, EXIT } from '../result'
 import { designFromTemplate, type LoadedTemplate } from './design'

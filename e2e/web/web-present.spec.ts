@@ -25,7 +25,7 @@ async function fromTemplate(page: Page, query: string, category?: RegExp) {
   if (category) await frame.getByRole('button', { name: category }).click()
   await search.fill(query)
   await expect(frame.getByText('Searching…', { exact: true })).toHaveCount(0)
-  await frame.locator('button.group[title]').first().click()
+  await frame.locator('button.template-tile[title]').first().click()
   await expect(frame.locator('[data-page-thumb][data-page-index="1"]')).toBeVisible()
   return frame
 }

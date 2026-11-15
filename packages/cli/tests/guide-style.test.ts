@@ -5,8 +5,8 @@ import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { promptPath } from '@gladoffice/stylepick/prompt'
-import { promptData } from '../../stylepick/tools/prompts/data'
-import { briefPath } from '../../../apps/web/src/stylepick-brief'
+import { promptData } from '@gladoffice/stylepick/tools/prompts/data'
+import { briefPath } from '@gladoffice/stylepick/picker/brief'
 import { run, tempDir } from './helpers'
 
 function setup() {

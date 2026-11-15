@@ -140,6 +140,40 @@ extension is left alone and listed`, `a form field’s sample value is not a con
 appears in it`; in `packages/artboard/src/export/html/html.test.ts`, `a run link is an inline
 anchor around its own words`.
 
+## JSON Schema
+
+Architecture refactor K1, 2026-11-15: the shape of a template file is a JSON Schema
+(2020-12), `packages/templates/schema/template.json`, exported as
+`@gladoffice/templates/schema/template.json` for editors and outside tools.
+
+- **What it checks.** Every top-level field a template file may carry and nothing else; the
+  page fields; the fields every element type has, the element types and a group's
+  `children`; `i18n` (with `zh` and `fr`), `motion`, `colorScheme`, `audio` and `captions`
+  in full; the limits that need no catalogue (`created`'s form, at least 3 tags, 2 palette
+  colours, 0-3 uses, 0-2 occasions, sizes of at least 50). The fields the catalogue build
+  derives (`pageCount`, `scroll`, `photos`, `images`, `tr`) and `custom` (page and element)
+  are listed as never present. The fields of each element type, the vocabularies
+  (categories, styles, looks, uses, occasions, roles, fonts, shapes, assets) and the layout
+  rules stay in the validator (`scripts/validate-core.mjs`).
+- **Made from the types.** No schema generator is a dependency, so the schema is written by
+  hand and tied to the TypeScript types the templates follow (`packages/artboard/src/types.ts`:
+  `Template`, `Page`, `CanvasElement`, `DocMotion`, `ColorScheme`, `AudioClip`, `CaptionCue`,
+  `CaptionStyle`): the test lists each type's keys, a type-level check fails `typecheck` when
+  a list and its type differ, and the test fails when the schema's properties and a list
+  differ. Two fields the files carry are missing from the types: `Template.motion` and the
+  i18n entry's `source` (the source hashes, Translations).
+- **Every template passes it**, except a short list of known ones (`KNOWN` in the test), each
+  waiting for a decision (TODO.md); the list only shrinks. The validator does not run the
+  schema yet: it adds about 13 s to a full run and would fail the known templates; it joins
+  the validator once the list is empty.
+- **`.glad` files** have their own schema, made from the reader's gate
+  (architecture.md, Site metadata: `gladSchema()`, published as `schema/glad.json`); a
+  template is not a `.glad` file, so the two stay apart.
+
+Acceptance (`packages/templates/src/template-schema.test.ts`): `the schema lists exactly the
+fields of the templates' types`, `every template in the catalogue passes the schema`, `the
+schema rejects what a template never carries`.
+
 ## Creation time
 
 Owner decisions, 2026-10-29: every template has a creation time, and the Template library
@@ -276,8 +310,8 @@ style's keywords`, `packages/artboard/src/search/templateSearch.test.ts`).
   aliases there, names English speakers use for the same style; none for the rest). Tests: `a look's or a style's name in any language
 finds templates with it`, `English and Chinese search terms beyond the names find the
 style or look`, `a style's alias finds templates with the style` (`packages/templates/src/search.multilingual.test.ts`),
-`a style's keywords find its templates below a template that names the word`
-(`packages/artboard/src/search/templateSearch.test.ts`), `a Latin query
+  `a style's keywords find its templates below a template that names the word`
+  (`packages/artboard/src/search/templateSearch.test.ts`), `a Latin query
 loads the English shard of style and look terms`
   (`packages/artboard/src/gallery/catalogSearch.test.ts`).
 - **Synonym groups** (owner decision, 2026-11-10; 125 groups drafted in English and Chinese, the funny group with "humor" and "humour" added).
@@ -296,7 +330,7 @@ loads the English shard of style and look terms`
     Chinese generated);
   - the English words of the group are terms of every concept of the group they name (a tag, a
     style, a look, an occasion or a use) in `lexicon/en.json` (`{ "<concept>": ["English
-    synonym", …] }`, the same `en` shard as the English search terms above, which needs no
+synonym", …] }`, the same `en` shard as the English search terms above, which needs no
     coverage and whose keys need not be in `concepts.json`): "humor" and "hilarious" find the
     templates that say "funny", and "funny" finds those that say "humorous";
   - a group that is a template category (Presentation, Poster) is the category's synonyms
@@ -317,14 +351,15 @@ loads the English shard of style and look terms`
   (`slotQuery` in `packages/artboard/src/search/templateSearch.ts`; prefixes still match),
   so no concept word reaches another one a letter away.
   Tests: `English words reach the concept the others share: "humor" finds "funny"`, `a word that
-  names a concept reaches the other concepts of its group`, `Chinese words of a group reach its
-  concepts, also those only another word named`, `words that are no synonyms of a group stay out
-  of it` (`packages/templates/src/lexicon-synonyms.test.ts`), `a synonym of a word finds the
-  templates that say only the other word`, `the words of a concept match as written, and "adult"
-  is no word for "mature"` (`packages/templates/src/search.multilingual.test.ts`), `a concept's
-  words match as written, not within a typo` (`packages/artboard/src/search/templateSearch.test.ts`),
+names a concept reaches the other concepts of its group`, `Chinese words of a group reach its
+concepts, also those only another word named`, `words that are no synonyms of a group stay out
+of it` (`packages/templates/src/lexicon-synonyms.test.ts`), `a synonym of a word finds the
+templates that say only the other word`, `the words of a concept match as written, and "adult"
+is no word for "mature"` (`packages/templates/src/search.multilingual.test.ts`), `a concept's
+words match as written, not within a typo` (`packages/artboard/src/search/templateSearch.test.ts`),
   `an English synonym finds a style whose words say only another word for it`
   (`apps/styles-site/tests/style-words.test.ts`).
+
 - **In the gallery** (shell.md, Home › Templates › Gallery filters): a Style filter (the
   picker, listing the styles of the templates in scope) and a Looks filter (the looks in
   scope, several at a time). The look names come from `search/looks.<lang>.json`
@@ -539,7 +574,7 @@ style taxonomy, a definition and names in every lexicon language`, `a relabellin
 last of occasions, looks and styles in the file's own formatting`, `apply rejects unknown
 templates and ids and more than three uses`, `merged use cases are gone and the validator
 rejects them: <merge>` for each merge
-(`packages/templates/src/uses.test.ts`), `a use
+  (`packages/templates/src/uses.test.ts`), `a use
 case's name in any language finds its templates` (`packages/templates/src/search.multilingual.test.ts`),
   `the catalogue carries uses and the gallery's use names per language`
   (`packages/templates/src/catalog.test.ts`).
@@ -549,8 +584,8 @@ case's name in any language finds its templates` (`packages/templates/src/search
 Owner decision, 2026-10-20 (the stylepick plan, step 3): a pure engine
 (`packages/stylepick`, its own spec) rewrites element values by their role or decoration
 kind. Since the later decision of 2026-10-20 the editors change **one design item at a
-time** (editors.md, Changing design items) rather than a whole style. These are the
-fields the engine reads and writes; the renderers draw them (editors.md, Drawn and
+time** (editors/design-styles.md, Changing design items) rather than a whole style. These are the
+fields the engine reads and writes; the renderers draw them (editors/design-formatting.md, Drawn and
 compound lines).
 
 - **Document field `design`** (optional): `{ items, version, photoColour? }`, the option
@@ -570,7 +605,7 @@ compound lines).
   was made from (`docFromTemplate`), or whose design it last took whole (Use the
   template's sample content, Apply to every page keeping content, the AI's
   `apply_template`); a template applied to one page or added as pages leaves it. The
-  Design panel's "Back to the template's design" re-applies it (editors.md, Changing
+  Design panel's "Back to the template's design" re-applies it (editors/design-styles.md, Changing
   design items). A `.glad` file
   keeps it and drops one that is not a non-empty string; PPTX export leaves it out.
 - **Decoration kinds:** an element without a `role` may say what decoration it is with
@@ -587,7 +622,7 @@ compound lines).
   texture is painted into a picture (paper grain or pencil strokes inside an
   illustration, a frame around an empty middle, a texture or ornament drawn as a
   picture) is listed in `packages/templates/partly-restylable.json` (template id →
-  reason, in id order). Changing its design items (colour, fonts, lines…; editors.md,
+  reason, in id order). Changing its design items (colour, fonts, lines…; editors/design-styles.md,
   Changing design items) changes its elements, never what is in the picture, so that
   part keeps its look. Whole-style restyling is gone: the mark says only that. Two
   sources fill it: the "not fully restylable" list of a Dot delivery report (its Chinese
@@ -610,8 +645,8 @@ templates, each with a reason`, `a template with a decoration picture must be ma
   `beads`, `chain`, `zipper`) with `strokeParams` (`wobble`, `pressure`, `grain`,
   `taper`, `segment`, each 0–1); dash patterns stay in `strokeStyle` (the realistic
   kinds ignore them and the compound type; the validator warns). How each kind looks, what each parameter does and how the exports draw
-  them: editors.md, Drawn and compound lines. Lines take `strokeCompound` as shapes do
-  (editors.md, Shape outline), and PowerPoint's `cmpd` on a line's `a:ln` exports and
+  them: editors/design-formatting.md, Drawn and compound lines. Lines take `strokeCompound` as shapes do
+  (editors/design-formatting.md, Shape outline), and PowerPoint's `cmpd` on a line's `a:ln` exports and
   imports as it.
 - **Custom properties:** `custom` lists the top-level properties of an element the user
   set by hand (`fill`, `stroke`, `strokeWidth`, `fontFamily`, `color`, `animation`,
@@ -689,7 +724,7 @@ transitions from PowerPoint count as set by hand`
 
 ### Light and dark (owner decisions, 2026-10-28 and 2026-11-01)
 
-Website and mobile-app templates export a light and a dark scheme (editors.md, Light and dark
+Website and mobile-app templates export a light and a dark scheme (editors/design-styles.md, Light and dark
 colours). The engine reads a template's roles from the colours its elements use by role and
 decoration (stylepick.md 5.10), so a text's `role` and a panel's `deco` decide which colour
 of the other set it takes. Since 2026-11-01 every website and app template stores both
@@ -780,8 +815,9 @@ templates gets its `deco` kind, proposed by rules and checked by a reviewer wher
 are unsure; PowerPoint imports and older documents get the confident ones when opened.
 
 - **`inferDeco(page, context) → Map<id, { deco, ornamentKind?, confidence, reason }>`**
-  (`packages/templates/tools/infer-deco-core.mjs`, pure, no Node or DOM, so artboard
-  imports it as it imports `validate-rules.mjs`). `context` gives the page's width and
+  (`packages/artboard/src/template-rules/infer-deco-core.mjs`, pure, no Node or DOM: the
+  design editor's model with the validator; the template tools reach it through
+  `tools/infer-deco-core.mjs`). `context` gives the page's width and
   height and, for templates, what the manifest says about an `asset:` picture (its kind,
   prompt and description). It looks at elements with neither `role` nor `deco`; a
   `confidence` of 0.7 or more is confident. In page order (later is in front), the
@@ -933,7 +969,7 @@ design brings the template's text in the chosen language` (E2E,
   carried from the user's page.
 - **Groups left empty:** a template group whose slots all went (unused sample text) goes
   too, innermost first: a group needs children (`a group whose sample texts all went
-  goes too`; websites written with `write_content` had 9–11 such schema errors). A group
+goes too`; websites written with `write_content` had 9–11 such schema errors). A group
   that held text or pictures and is left with only its decoration (a section's
   background band, a card's fill, divider lines) goes too, while a group that never held
   any stays (`a group left with only its background goes too`; a website written with
@@ -946,7 +982,7 @@ design brings the template's text in the chosen language` (E2E,
   number; PowerPoint's `dt`, `ftr` and `sldNum` placeholders import as them) are not
   content: no slot takes them, and the redesigned page keeps the source page's boxes in
   place of the template page's own (`Header and Footer boxes are not content: they stay
-  on the page, the template keeps none`). Before (2026-11-05) an imported deck's footer
+on the page, the template keeps none`). Before (2026-11-05) an imported deck's footer
   text was matched as a label or subtitle, took a heading's or body's slot and pushed the
   body text into a small one.
 - **Content of a page:** its elements with a role, in reading order (top to bottom,
@@ -1032,7 +1068,7 @@ design brings the template's text in the chosen language` (E2E,
   characters or more, it goes to a new page right after the page it came from (less
   made junk pages of one line, 2026-11-05: it stays in the notes and is reported as
   `unplaced`, for the AI to place or name; `a design's content goes into a design
-  template; a little overflow is reported, not a page`). The new page: the template page's background, one text box with the text in reading
+template; a little overflow is reported, not a page`). The new page: the template page's background, one text box with the text in reading
   order (one paragraph per line of it) in the style of the template page's first body
   text (else its first text), inside a margin of 6 % of the width. A website's page grows
   from the window height to hold it; a fixed page (a design, an app screen) keeps its size and the box
@@ -1216,10 +1252,10 @@ groups included`). `texts` holds every text a reader reads: every text element
   at the frame, so they have no box: no `fonts`, `sizes` or fit check for them (the
   caption's own font stack draws every script, video.md, 10).
   Acceptance (`src/translations.test.ts`): `a template opens with its caption cues in the
-  reader's language, a cue without a translation in English`, `the translation jobs carry
-  the caption cues and apply them`, `shipped translations name existing caption cues`
+reader's language, a cue without a translation in English`, `the translation jobs carry
+the caption cues and apply them`, `shipped translations name existing caption cues`
   (`captionProblems`); (`src/translation-sources.test.ts`) `a changed caption cue is
-  stale`.
+stale`.
   `name` (optional) is the template's name in that language where the template's own
   `i18n` has none (Spanish, Japanese, Korean; templates carry `i18n` names for French
   and Chinese only); opening the template names the document with it. Card titles in

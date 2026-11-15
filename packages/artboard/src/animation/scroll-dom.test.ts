@@ -7,7 +7,8 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { createImage, createPage, createText } from '../utils/factory'
 import type { CanvasElement, ElementAnimation, GroupElement, Page } from '../types'
 import { artboardPlayer } from './player'
-import { artboardScroll, scrollMath } from './scroll'
+import { scrollMath } from './scroll'
+import { artboardScroll } from './scroll-dom'
 import { buildTimeline } from './timeline'
 
 const fx = (effect: ElementAnimation['effect'], params?: ElementAnimation['params']) =>

@@ -119,7 +119,7 @@ const violations = []
 const seen = new Set()
 const queue = workspaces.map((dir) => [dir, readJson(join(dir, 'package.json'))])
 while (queue.length) {
-  const [dir, pkg] = queue.pop()
+  const [dir, pkg] = /** @type {[string, unknown]} */ (queue.pop())
   for (const name of runtime(pkg)) {
     if (local.has(name)) continue
     const found = resolve(name, dir)

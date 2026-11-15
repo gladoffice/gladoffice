@@ -13,9 +13,10 @@ behaviour it describes, and phrase acceptance criteria as test names.
 | Spec                                           | Covers                                                                                                          |
 | ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
 | [architecture.md](architecture.md)             | Repository layout, editor contract, build, hosting, packaging                                                   |
+| [map.md](map.md)                               | Where to change X: common changes and the files each one touches                                                |
 | [shell.md](shell.md)                           | Home, tabs, files, theme, language, command palette, agent dock                                                 |
-| [editors.md](editors.md)                       | Each editor category: scope, sources, acceptance                                                                |
-| [music.md](music.md)                           | The music editor: score model, `.gladmusic`, ops, synthesizer, editor                                           |
+| [editors.md](editors.md)                       | Each editor category: scope, sources, acceptance (index; parts in `editors/`)                                  |
+| [music.md](music.md)                           | The music editor: score model, `.gladmusic`, ops, synthesizer, editor (index; parts in `music/`)                |
 | [image-editor.md](image-editor.md)         | The picture editor: layers, tools, patch, Edit image, the Image kind                                        |
 | [viewers.md](viewers.md)                       | Viewers (e-book, archive, font, email, calendar, notebook, video, 3D), the Other viewers page, more formats     |
 | [conversions.md](conversions.md)               | Conversion gaps: text encodings, unknown files and hex, data and subtitle formats, picture, Sheets, Slides, PDF |
@@ -29,7 +30,7 @@ behaviour it describes, and phrase acceptance criteria as test names.
 | [scene3d-embed.md](scene3d-embed.md)           | 3D models in Slides and Design: the model3d element, poster, orbit, PowerPoint, AI ops                          |
 | [docs-model3d.md](docs-model3d.md)             | 3D models in Docs: a picture with its model beside it, Word's am3d, Turn, ops                                   |
 | [music-library.md](music-library.md)           | The music library: import, served files, facets, search, preview, view                                          |
-| [motion.md](motion.md)                         | Motion language: effects, style signatures, choreographies, auto-animate                                        |
+| [motion.md](motion.md)                         | Motion language: effects, style signatures, choreographies, auto-animate (index; parts in `motion/`)            |
 | [sound-effects.md](sound-effects.md)           | Synthesized sounds on slide transitions and effects; PPTX, HTML, AI                                             |
 | [template-semantics.md](template-semantics.md) | Template roles, keeping content on a new template, translations                                                 |
 | [auto-layout.md](auto-layout.md)               | Auto layout, sizing, constraints and breakpoints for websites                                                   |
@@ -142,7 +143,7 @@ One line each; the details are in the spec named, and the open questions are in
   or no-restriction only.
 - 2026-10-24: classical pieces only from CC0 or public-domain scores, never arranged or
   written by AI; an OMR misreading may be corrected to the same print after two
-  independent readings ([music.md](music.md) → Classical and public-domain imports).
+  independent readings ([music/interchange.md](music/interchange.md) → Classical and public-domain imports).
 - 2026-10-24: MP3 export uses rusty_mp3; the music master gets gentle compression by
   default, and imports get a default ensemble mix ([music.md](music.md)).
 - 2026-10-24: the template catalogue's per-category cap is 500 KB, not split; a second
@@ -155,7 +156,7 @@ One line each; the details are in the spec named, and the open questions are in
   public-domain piano version ([music.md](music.md)).
 - 2026-10-25: Beta release: a singing voice (no CC-BY-SA dictionaries), `.gladsound`
   documents ([sound-effects.md](sound-effects.md)), MuseScore `.mscz`, clean-room
-  ([music.md](music.md) → Beta release).
+  ([music/cli-and-acceptance.md](music/cli-and-acceptance.md) → Beta release).
 - 2026-10-25: owner decisions on the open questions: auto-animate never touches manual
   transitions; chart reveal delay keeps counting from the last category (as PowerPoint);
   g1238 is fixed locally; the 10 flagship websites stay; the 973-template motion re-flow
@@ -216,13 +217,13 @@ One line each; the details are in the spec named, and the open questions are in
   page follows the visitor's system and has a small toggle that remembers the choice.
   Only colours switch, pictures never. Other kinds export one scheme; in the editor any
   document can preview the other scheme and be turned dark or light in one step
-  ([editors.md](editors.md), Light and dark colours; [stylepick.md](stylepick.md) 5.10).
+  ([editors/design-styles.md](editors/design-styles.md), Light and dark colours; [stylepick.md](stylepick.md) 5.10).
 
 - 2026-10-28: every style of the picker has a two-to-three-sentence description (what it
   looks like, where it comes from, what it suits) in English, French, Simplified Chinese,
   German, Spanish, Japanese, Korean, Portuguese and Italian, zh-TW generated; the template
   gallery's style window shows it for the style under the pointer or focus and in the
-  lightbox; other languages show none ([stylepick.md](stylepick.md) 7.2, [editors.md](editors.md),
+  lightbox; other languages show none ([stylepick.md](stylepick.md) 7.2, [editors/design-styles.md](editors/design-styles.md),
   Style picker).
 
 - 2026-10-31: a template committed with English `EN: ` placeholders in its French and
