@@ -548,6 +548,7 @@ export default {
   // ── template categories
   'Social Post': 'Postingan Media Sosial',
   Story: 'Cerita',
+  'Vertical Post': 'Postingan Vertikal',
   Presentation: 'Presentasi',
   Poster: 'Poster',
   Flyer: 'Selebaran',
