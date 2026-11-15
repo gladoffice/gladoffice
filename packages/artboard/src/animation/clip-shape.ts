@@ -14,6 +14,14 @@ export type ClipShape =
 
 export type BlendMode = (typeof BLEND_MODES)[number]
 
+/** an element's own mask and blend (every element type: types.ts ElementBase) */
+export interface ElementComposite {
+  /** one shape in its box; on a group it clips every child, which moves under it */
+  clipShape?: ClipShape
+  /** how it mixes with what lies below (not on groups); absent: normal */
+  blend?: BlendMode
+}
+
 /** a clipShape as the reader keeps it: well formed, else undefined */
 export function cleanClipShape(raw: unknown): ClipShape | undefined {
   if (clipShapeProblem(raw)) return undefined
@@ -59,4 +67,14 @@ export function frameClip(f: MotionFrame): ClipShape | null {
   if (f.circle) return { circle: f.circle }
   if (f.inset) return f.round ? { inset: f.inset, round: f.round } : { inset: f.inset }
   return null
+}
+
+/** a file's element as the reader keeps it: its clipShape and blend well formed, else gone */
+export function sanitizeComposite(el: { type: string } & ElementComposite): void {
+  if (el.clipShape !== undefined) {
+    const clip = cleanClipShape(el.clipShape)
+    if (clip) el.clipShape = clip
+    else delete el.clipShape
+  }
+  if (el.blend !== undefined && !isBlend(el.blend, el.type)) delete el.blend
 }

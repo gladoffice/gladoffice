@@ -1188,3 +1188,43 @@ describe('long keyframes and absolute starts (docs/spec/video.md, 1 and 5)', () 
     ])
   })
 })
+
+describe('element masks and blends in the file (docs/spec/motion/masks-blend.md, 10.6)', () => {
+  it('clipShape and blend survive save and reopen; malformed ones are dropped', () => {
+    const doc = createDocument({ width: 800, height: 600 })
+    const group = {
+      id: 'g',
+      type: 'group' as const,
+      x: 0,
+      y: 0,
+      width: 400,
+      height: 300,
+      rotation: 0,
+      opacity: 1,
+      children: [createShape({ id: 'in' })],
+      clipShape: { circle: [30, 20, 80] as [number, number, number] },
+      blend: 'screen' as const,
+    }
+    doc.pages[0].elements.push(
+      createShape({ id: 'a', clipShape: { inset: [0, 10, 0, 10], round: 12 }, blend: 'multiply' }),
+      createShape({ id: 'b', clipShape: { polygon: [0, 0, 60, 0, 40, 100, 0, 100] } }),
+      createShape({ id: 'c', clipShape: { circle: [30, 50] } as never, blend: 'plus' as never }),
+      createShape({ id: 'd', clipShape: { ellipse: [10, 10, 50, 50], extra: 1 } as never }),
+      group as never,
+    )
+    const back = parseGladOfficeFile(serializeDoc(doc)).pages[0].elements
+    const by = (id: string) => back.find((el) => el.id === id)!
+    expect(by('a')).toMatchObject({
+      clipShape: { inset: [0, 10, 0, 10], round: 12 },
+      blend: 'multiply',
+    })
+    expect(by('b').clipShape).toEqual({ polygon: [0, 0, 60, 0, 40, 100, 0, 100] })
+    // a malformed shape or an unknown blend goes, the element stays
+    expect(by('c').clipShape).toBeUndefined()
+    expect(by('c').blend).toBeUndefined()
+    expect(by('d').clipShape).toBeUndefined()
+    // a group keeps its clip and drops a blend
+    expect(by('g').clipShape).toEqual({ circle: [30, 20, 80] })
+    expect(by('g').blend).toBeUndefined()
+  })
+})
