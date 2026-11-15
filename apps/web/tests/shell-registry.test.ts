@@ -27,7 +27,7 @@ const entry = (kind: EditorKind) =>
     viewer?: true
   }
 
-it('every document kind is one registry entry read by the routes, Home and the build checks', () => {
+it('every document kind is one registry entry read by the routes, Home and the build checks', async () => {
   // one entry per kind, in the editors' order, with its build data
   expect(Object.keys(kindBuild)).toEqual(kinds)
   expect(listEditorKinds(true, true)).toEqual(kinds)
@@ -86,4 +86,12 @@ it('every document kind is one registry entry read by the routes, Home and the b
       expect(words[key], key).toBeTruthy()
     expect(fileTile(card.id)).not.toContain('undefined')
   }
+
+  // the build check reads each kind's budgets
+  const check = await import('../../../tools/check-web-build.mjs')
+  expect(Object.keys(check.FIRST_OPEN_REQUESTS)).toEqual(kinds)
+  for (const kind of kinds)
+    expect(check.VIEWER_FIRST_OPEN_BROTLI[kind]).toBe(
+      'firstOpenBrotli' in kindBuild[kind] ? kindBuild[kind].firstOpenBrotli : undefined,
+    )
 })
