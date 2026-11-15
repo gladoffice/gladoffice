@@ -5,7 +5,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { ArtboardDocument, ColorScheme, DocKind, ShapeElement, TextElement } from '../../types'
 import { createDocument, createShape, createText } from '../../utils/factory'
 import { exportHtmlFiles } from './bundle'
-import { SCHEME_KEY, SchemeVars, schemeExport, schemeMarkup } from './scheme'
+import { SCHEME_KEY, SchemeVars, schemeExport, schemeMarkup, schemeShaders } from './scheme'
+import { buildTimeline, pageContext } from '../../animation/timeline'
+import { hexRgb, presetColors } from '../../animation/shader-presets'
 import { pageInScheme, roleOfColour, schemePairs, useScheme } from '../../utils/scheme'
 import { contrastRatio } from '../../utils/color'
 import { textureFill } from '../../textures/procedural'
@@ -208,6 +210,31 @@ describe('web export in light and dark', () => {
     expect(css).toContain(':root[data-theme="light"] [data-gc-set="dark"]{display:none}')
     expect(css).toContain(':root:not([data-theme="light"]) [data-gc-set="light"]{display:none}')
     expect(css).toContain(':root[data-theme="dark"] [data-gc-set="light"]{display:none}')
+  })
+
+  it("a shader background carries the other scheme's colours in its plan", async () => {
+    const doc = site()
+    const sky = doc.pages[0]!.elements[0] as ShapeElement
+    sky.deco = 'ground'
+    sky.fill = '#ffffff'
+    sky.animations = [
+      { effect: 'shader-bg', duration: 20000, delay: 0, trigger: 'loop', order: 0, params: { preset: 'aurora', colors: '#ffffff,#2255cc,#ffffff,#2255cc' } },
+    ]
+    const p = doc.pages[0]!
+    const timeline = buildTimeline(p, pageContext(doc, p))
+    const plan = () => timeline.loops!.find((s) => s.id === sky.id)!.gl!
+    const shown = plan().c
+    schemeShaders(timeline, p, pageInScheme(p, scheme, 'dark'), 'dark')
+    // the shown colours stay; the dark ones (the fill and its pair, the surface) beside them
+    expect(plan().c).toEqual(shown)
+    expect(plan().o).toEqual(presetColors('aurora', '#101418,#1c2128,#101418,#1c2128').flatMap(hexRgb))
+    expect(plan().od).toBe(true)
+    // nothing to add when the other scheme draws it the same
+    const same = buildTimeline(p, pageContext(doc, p))
+    schemeShaders(same, p, p, 'dark')
+    expect(same.loops![0]!.gl!.o).toBeUndefined()
+    // the export writes it into the page's plan
+    expect((await page(doc))!).toContain('"od":true')
   })
 
   it('the toggle keeps the choice and survives a storage that throws', () => {

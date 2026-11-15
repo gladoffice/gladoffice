@@ -12,6 +12,7 @@ import {
   shownSet,
   tileColour,
   useScheme,
+  wcagScale,
   type ArtboardDocument,
   type BackgroundImage,
   type CanvasElement,
@@ -241,9 +242,12 @@ function textColours(el: TextElement): string[] {
   return [...out]
 }
 
-/** A large text: 24 px, or 18.66 px from weight 700 (WCAG). */
-export const isLarge = (el: TextElement) => {
-  const size = el.fontSize * (el.fontScale ?? 1)
+/**
+ * A large text: 24 px, or 18.66 px from weight 700 (WCAG), its size times `scale` (the
+ * document's `wcagScale`: as WCAG reads it, 5.10).
+ */
+export const isLarge = (el: TextElement, scale = 1) => {
+  const size = el.fontSize * (el.fontScale ?? 1) * scale
   return size >= 24 || (size >= 18.66 && el.fontWeight >= 700)
 }
 
@@ -276,7 +280,7 @@ function behind(all: Placed[], index: number, base: string | null): string | nul
   return painted && textured(painted, b.fillImage, opacity)
 }
 
-function pageFailures(page: Page, index: number, set: SetName) {
+function pageFailures(page: Page, index: number, set: SetName, scale: number) {
   const out: ContrastFailure[] = []
   const all = placedElements(page.elements)
   const base = textured(hexOf(firstColour(page.background)) ?? '#ffffff', page.backgroundImage)
@@ -285,7 +289,7 @@ function pageFailures(page: Page, index: number, set: SetName) {
     let backdrop = behind(all, i, base)
     if (!backdrop) return
     if (el.backgroundColor) backdrop = over(el.backgroundColor, backdrop) ?? backdrop
-    const need = isLarge(el) ? 3 : 4.5
+    const need = isLarge(el, scale) ? 3 : 4.5
     for (const c of textColours(el)) {
       const colour = over(c, backdrop)
       if (!colour) continue
@@ -311,7 +315,7 @@ export function schemeContrast(doc: ArtboardDocument, scheme: ColorScheme): Cont
   const out: ContrastFailure[] = []
   for (const set of ['light', 'dark'] as const) {
     const shown = set === shownSet(scheme) ? doc : useScheme(doc, set, scheme)
-    shown.pages.forEach((p, i) => out.push(...pageFailures(p, i, set)))
+    shown.pages.forEach((p, i) => out.push(...pageFailures(p, i, set, wcagScale(doc))))
   }
   return out
 }

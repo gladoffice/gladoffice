@@ -6,8 +6,10 @@
 import {
   firstColour,
   placedElements,
+  SHADER_PAIR,
+  shaderColours,
+  shaderLoop,
   type CanvasElement,
-  type ElementAnimation,
   type Page,
   type Placed,
   type ShapeElement,
@@ -22,7 +24,7 @@ const hexOf = (c: string) => parseColour(c)?.hex ?? null
 const fillOf = (el: CanvasElement) => (el.type === 'shape' ? hexOf(firstColour(el.fill)) : null)
 
 /** Each shape's fill as hex, read before any write. */
-export type Before = Map<CanvasElement, string>
+type Before = Map<CanvasElement, string>
 
 export function fillsBefore(page: Page): Before {
   const out: Before = new Map()
@@ -91,12 +93,6 @@ export function standApart(el: ShapeElement, page: Page, before: Before, ctx: Wr
   if (role !== 'primary') fillWith(el, role, ctx)
 }
 
-const shaderOf = (el: CanvasElement): ElementAnimation | undefined =>
-  el.animations?.find((a) => a.effect === 'shader-bg' && typeof a.params?.colors === 'string')
-
-/** The role a deco writes its fill with, and the pair a shader's other colours take. */
-const PAIRED: Partial<Record<string, ColourRole>> = { ground: 'surface', card: 'ground' }
-
 /**
  * A shader background is part of its shape's fill: the colour that was the fill becomes the
  * new fill, every other colour the fill's pair (a ground's surface, a card's ground), which the
@@ -108,17 +104,11 @@ export function writeShader(
   was: string | undefined,
   roles: Roles,
 ): string | null {
-  const shader = shaderOf(el)
+  const shader = shaderLoop(el)
   const now = fillOf(el)
   if (!shader || !now) return null
-  const pair = el.deco && PAIRED[el.deco] ? roles[PAIRED[el.deco]!] : now
-  const colors = String(shader.params!.colors)
-    .split(',')
-    .map((c) => {
-      const hex = hexOf(c.trim())
-      return !hex ? c.trim() : hex === was ? now : pair
-    })
-    .join(',')
+  const role = el.deco ? SHADER_PAIR[el.deco] : undefined
+  const colors = shaderColours(String(shader.params!.colors), was, now, role ? roles[role] : now)
   if (colors === shader.params!.colors) return null
   shader.params = { ...shader.params, colors }
   return colors
@@ -130,7 +120,7 @@ export function paintShaders(pages: Page[], colours: Map<string, string>): void 
   for (const page of pages)
     for (const { el } of placedElements(page.elements)) {
       const next = colours.get(`${page.id}\u0000${el.id}`)
-      const shader = next ? shaderOf(el) : undefined
+      const shader = next ? shaderLoop(el) : undefined
       if (shader) shader.params = { ...shader.params, colors: next! }
     }
 }

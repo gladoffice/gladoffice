@@ -83,9 +83,10 @@ export default {
   looksLike: '{name} parece un archivo {format}; abierto con {app}',
   label_viewers: 'Otros visores',
   description_viewers:
-    'Libros electrónicos, archivos comprimidos, fuentes, correo electrónico, calendarios, cuadernos, vídeo y modelos 3D',
+    'Libros electrónicos, archivos comprimidos, fuentes, correo electrónico, calendarios, cuadernos, vídeo, modelos 3D y cualquier archivo en hexadecimal',
   backToHome: 'Volver al inicio',
   viewersBatchPictures: 'Convertir imágenes por lotes',
+  viewersOpenAsHex: 'Abrir un archivo en hexadecimal',
   musicLibrary: 'Biblioteca de música',
   musicLibraryLoadFailed: 'No se pudo cargar la biblioteca de música: {error}',
   untitled_docs: 'Documento sin título',

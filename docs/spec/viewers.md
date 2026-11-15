@@ -143,13 +143,18 @@ Acceptance (`packages/viewer-kit/tests/viewer-kit.test.ts`):
 - **Home card.** Home keeps one balanced grid of cards (owner decision, 2026-11-11): after
   Image comes **Audio** (`#/new/audio`, audio.md) and last one card **Other viewers**:
   the same card shape, icon (`lucide` `eye`) and description ("E-books, archives, fonts,
-  email, calendars, notebooks, video and 3D models"), a link to `#/viewers`. It has no
+  email, calendars, notebooks, video, 3D models and any file as hex"), a link to `#/viewers`. It has no
   format bubbles, no template count, and Hide and Move like the other cards.
 - **Other viewers page** (`#/viewers`). A shell page like the gallery's route: a heading
-  "Other viewers", a Back to Home link, and a grid of the ten viewers in the table's
+  "Other viewers", a Back to Home link, and a grid of the eleven viewers in the table's
   order, each a button with its tile, its name and the extensions it opens (lower case,
   as on the format bubbles). Choosing one asks for a file with that viewer's extensions
-  and opens it in that viewer's tab. After the grid one tool button, **Batch convert
+  and opens it in that viewer's tab. The last is the read-only hex viewer (conversions.md,
+  Unknown files; owner decision, 2026-11-15): it has no extensions, so its button reads
+  "Open a file as hex" in their place, its picker takes any file, and each file picked
+  opens in the hex viewer whatever its type. It has no new link. The page lists every kind
+  with `viewer: true` in `kindRegistry` (`apps/web/src/shell-registry.ts`); `newTypes`
+  gives the new links, which the hex viewer leaves out. After the grid one tool button, **Batch convert
   images**, opens the Image editor's Batch convert dialog in a modal over the page
   (conversions.md, 4; loaded on the click, no Picture tab). Nothing else is on the page.
   It is keyboard reachable in order, works from 320 px wide, and follows the theme and the
@@ -185,9 +190,11 @@ Acceptance:
 - `an OOXML, EPUB, FBZ or CBZ file is never routed to the archive viewer` (same file)
 - `Home shows Audio and one Other viewers card after Picture` (`apps/web/tests/components/home.test.ts`)
 - `the Other viewers card is a link to the viewers page and has no format bubbles` (same file)
-- `the Other viewers page lists the ten viewers with their names and extensions`
+- `the Other viewers page lists the eleven viewers with their names and extensions`
   (`apps/web/tests/components/viewers-page.test.ts`)
 - `choosing a viewer asks for a file of its formats and opens it in that viewer` (same file)
+- `choosing Hex asks for any file and opens it as hex whatever its type`
+  (`apps/web/tests/workspace-viewers.test.ts`)
 - `a viewer's Save As keeps the tab on the original file` (`apps/web/tests/workspace-viewers.test.ts`)
 - E2E (`e2e/web/viewers.spec.ts`): `Home's Other viewers card opens the viewers page`,
   `a dropped zip opens in the Archive viewer without the viewers page`,

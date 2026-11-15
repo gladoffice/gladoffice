@@ -4,7 +4,7 @@
   // The Other viewers page (docs/spec/viewers.md, Shell): loaded the first time it opens,
   // shown in Home's place. Choosing a viewer asks for a file of its formats.
   import { plainClick } from '@gladoffice/ui/plain-click'
-  import { editors, viewerKinds } from '../file-kind'
+  import { editors, pageViewers } from '../file-kind'
   import { fileTile } from '../icons'
   import { currentLang, t } from '../i18n/runtime.svelte'
   import { ui } from '../lib/ui.svelte'
@@ -29,12 +29,16 @@
     <a class="viewers-back" href="#/home" onclick={home}>{t('backToHome')}</a>
     <h1 id="viewers-page-title">{t('label_viewers')}</h1>
     <div class="viewers-grid">
-      {#each viewerKinds as kind (kind)}
+      {#each pageViewers as kind (kind)}
+        {@const extensions = editors[kind].extensions}
         <button type="button" class="viewer-choice {kind}" onclick={() => void openFilesIn(kind)}>
           <span class="viewer-tile">{@html trustedHtml(fileTile(kind))}</span>
           <span class="viewer-name">{t(`label_${kind}`)}</span>
+          <!-- the hex viewer has no formats of its own: it opens any file -->
           <span class="viewer-formats"
-            >{editors[kind].extensions.map((extension) => `.${extension}`).join(' ')}</span
+            >{extensions.length
+              ? extensions.map((extension) => `.${extension}`).join(' ')
+              : t('viewersOpenAsHex')}</span
           >
         </button>
       {/each}

@@ -83,9 +83,10 @@ export default {
   looksLike: '{name} lijkt op een {format}-bestand; geopend met {app}',
   label_viewers: 'Andere viewers',
   description_viewers:
-    'E-books, archieven, lettertypen, e-mail, agenda’s, notebooks, video en 3D-modellen',
+    'E-books, archieven, lettertypen, e-mail, agenda’s, notebooks, video, 3D-modellen en elk bestand als hex',
   backToHome: 'Terug naar Start',
   viewersBatchPictures: 'Afbeeldingen in bulk converteren',
+  viewersOpenAsHex: 'Bestand als hex openen',
   musicLibrary: 'Muziekbibliotheek',
   musicLibraryLoadFailed: 'De muziekbibliotheek kan niet worden geladen: {error}',
   untitled_docs: 'Naamloos document',

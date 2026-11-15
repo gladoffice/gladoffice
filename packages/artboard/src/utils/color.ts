@@ -129,6 +129,10 @@ export function formatColor({ r, g, b, a }: Rgba): string {
 }
 
 /** Opaque identity of a color (#rrggbb) — translucent variants share it */
+/** a fill's first colour (a gradient's first stop) */
+export const firstColour = (fill: Fill | undefined): string =>
+  fill === undefined ? '' : typeof fill === 'string' ? fill : (fill.stops[0]?.color ?? '')
+
 export function colorKey(input: string): string | null {
   const c = parseColor(input)
   return c ? formatColor({ ...c, a: 1 }) : null

@@ -83,9 +83,10 @@ export default {
   looksLike: '{name} wygląda jak plik {format}; otwarto w aplikacji {app}',
   label_viewers: 'Inne przeglądarki',
   description_viewers:
-    'E-booki, archiwa, czcionki, poczta, kalendarze, notatniki, wideo i modele 3D',
+    'E-booki, archiwa, czcionki, poczta, kalendarze, notatniki, wideo, modele 3D i dowolny plik jako hex',
   backToHome: 'Wróć do strony głównej',
   viewersBatchPictures: 'Konwertuj obrazy zbiorczo',
+  viewersOpenAsHex: 'Otwórz plik jako hex',
   musicLibrary: 'Biblioteka muzyki',
   musicLibraryLoadFailed: 'Nie udało się wczytać biblioteki muzyki: {error}',
   untitled_docs: 'Dokument bez tytułu',

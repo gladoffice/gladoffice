@@ -82,9 +82,11 @@ export default {
   label_cad: 'CAD ड्रॉइंग',
   looksLike: '{name} एक {format} फ़ाइल जैसी लगती है; {app} में खोली गई',
   label_viewers: 'अन्य व्यूअर',
-  description_viewers: 'ई-बुक, आर्काइव, फ़ॉन्ट, ईमेल, कैलेंडर, नोटबुक, वीडियो और 3D मॉडल',
+  description_viewers:
+    'ई-बुक, आर्काइव, फ़ॉन्ट, ईमेल, कैलेंडर, नोटबुक, वीडियो, 3D मॉडल और कोई भी फ़ाइल हेक्स में',
   backToHome: 'होम पर वापस जाएँ',
   viewersBatchPictures: 'इमेज का बैच रूपांतरण',
+  viewersOpenAsHex: 'फ़ाइल को हेक्स में खोलें',
   musicLibrary: 'संगीत लाइब्रेरी',
   musicLibraryLoadFailed: 'संगीत लाइब्रेरी लोड नहीं हो सकी: {error}',
   untitled_docs: 'बिना शीर्षक का दस्तावेज़',

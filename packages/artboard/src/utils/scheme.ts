@@ -18,13 +18,15 @@ import type {
   SchemeRole,
   TextElement,
 } from '../types'
-import { colorKey, contrastRatio, formatColor, mixColors, parseColor } from './color'
-import { SCHEME_ROLES as SCHEME_ROLE_LIST } from '../types'
+import { SCHEME_ROLES } from '../types'
+import { colorKey, contrastRatio, firstColour, formatColor, mixColors, parseColor } from './color'
 import { refreshGenerated } from './generated'
 import { hexToOklch, oklchToHex } from './ramp'
 import { retintTile } from '../textures/tile'
 import { tileColour } from '../textures/procedural'
 import { navFill, navInk } from '../text/nav-state'
+import { followFill } from '../animation/shader-fill'
+import { placedElements, type Placed } from './placed'
 
 export const shownSet = (scheme: ColorScheme): SchemeName => scheme.shown ?? 'light'
 const otherSet = (set: SchemeName): SchemeName => (set === 'light' ? 'dark' : 'light')
@@ -70,18 +72,20 @@ export function roleOfColour(scheme: ColorScheme, set: SchemeName = shownSet(sch
 
 /**
  * Role colours of one set (`#rrggbb`) → the same roles' colours of the other; `curve` the
- * colour every other colour becomes (Every other colour), absent: it stays.
+ * colour every other colour becomes (Every other colour), absent: it stays; `to` the set
+ * swapped to (a shader background's pair colours, `followFill`).
  */
 type SchemeMaps = Record<PaintKind, Map<string, string>> & {
   curve?: (c: string) => string
   /** the curve all the way, for a gradient's stops that would split it (`oneSided`) */
   full?: (c: string) => string
+  to?: ColorScheme[SchemeName]
 }
 
 /** each role colour of `from` → the same role's colour in `to`, for inks and for fills */
 export function schemeMap(scheme: ColorScheme, from: SchemeName, to: SchemeName): SchemeMaps {
   const roles = roleOfColour(scheme, from)
-  return byKind((kind) => {
+  const maps = byKind((kind) => {
     const out = new Map<string, string>()
     for (const [key, role] of roles[kind]) {
       const target = colorKey(scheme[to][role])
@@ -89,6 +93,7 @@ export function schemeMap(scheme: ColorScheme, from: SchemeName, to: SchemeName)
     }
     return out
   })
+  return { ...maps, to: scheme[to] }
 }
 
 const isEmpty = (maps: SchemeMaps) => KINDS.every((k) => !maps[k].size)
@@ -155,7 +160,7 @@ export function otherColour(
     return Math.min(1, Math.max(0, y0 + ((l - x0) * (y1 - y0)) / (x1 - x0)))
   }
   // a role's colour where it stands for no role (a band in the text colour) stays itself
-  const roles = new Set(SCHEME_ROLE_LIST.map((r) => colorKey(scheme[from][r])))
+  const roles = new Set(SCHEME_ROLES.map((r) => colorKey(scheme[from][r])))
   return (value: string) => {
     const c = parseColor(value)
     const key = c && formatColor({ ...c, a: 1 })
@@ -238,25 +243,8 @@ function walk<T>(value: T, maps: SchemeMaps, kind: PaintKind, shadow = false, st
   return value
 }
 
-/** an element where it is drawn on the page (groups' children offset by the group) */
-export interface Placed {
-  el: CanvasElement
-  x: number
-  y: number
-}
-
-/** every element in paint order, groups before their children */
-export function placedElements(els: CanvasElement[], dx = 0, dy = 0, out: Placed[] = []) {
-  for (const el of els) {
-    out.push({ el, x: dx + el.x, y: dy + el.y })
-    if (el.type === 'group') placedElements(el.children, dx + el.x, dy + el.y, out)
-  }
-  return out
-}
-
-/** a fill's first colour (a gradient's first stop) */
-export const firstColour = (fill: Fill | undefined): string =>
-  fill === undefined ? '' : typeof fill === 'string' ? fill : (fill.stops[0]?.color ?? '')
+export { firstColour } from './color'
+export { placedElements, type Placed } from './placed'
 
 /** the fill's least alpha */
 const fillAlpha = (fill: Fill): number =>
@@ -427,10 +415,6 @@ const retextured = <T extends object>(
   return copy as T
 }
 
-/**
- * A gradient whose stops were all light (or all dark) and would come out split, some
- * flipped and some left as they were (a role the same in both sets): those take the full curve, so the gradient stays on one side and what lies on it can read.
- */
 /** `c` dark (or light) enough for the other side's text: 4.5 with white (or black) */
 const sideOf = (c: string, dark: boolean): string => {
   const end = dark ? '#ffffff' : '#000000'
@@ -439,6 +423,10 @@ const sideOf = (c: string, dark: boolean): string => {
     : (towards(c, dark ? 0 : 1, (x) => contrastRatio(x, end) >= 4.5, false) ?? (dark ? '#000000' : '#ffffff'))
 }
 
+/**
+ * A gradient whose stops were all light (or all dark) and would come out split, some
+ * flipped and some left as they were (a role the same in both sets): those take the full curve, so the gradient stays on one side and what lies on it can read.
+ */
 function oneSided(
   before: Fill,
   after: Fill,
@@ -485,6 +473,7 @@ function swapElement(el: CanvasElement, maps: SchemeMaps, kept: Set<string>): Ca
     const fill = oneSided(el.fill, out.fill, maps.full, maps[kind])
     if (fill !== out.fill) out = { ...out, fill }
     out = retextured(out, 'fillImage', el.fill, out.fill, maps[kind])
+    out = followFill(out, firstColour(el.fill), firstColour(out.fill), maps.to)
   }
   if (out !== el && out.type === 'image' && out.generated) {
     // the icon's picture is drawn from its recipe
@@ -1090,9 +1079,9 @@ export function setSchemeColour(
   if (set !== shownSet(scheme) || !old || old === key) return { ...doc, colorScheme: next }
   // the role's own colour, as an ink and as a fill where it stands for this role
   const roles = roleOfColour(scheme, set)
-  const maps: SchemeMaps = byKind((kind) =>
+  const maps: SchemeMaps = Object.assign(byKind((kind) =>
     roles[kind].get(old) === role ? new Map([[old, key]]) : new Map<string, string>(),
-  )
+  ), { to: next[set] })
   const swap = <P extends Page>(p: P) => swapPage(p, maps, keptElements(p, scheme, set))
   return {
     ...doc,

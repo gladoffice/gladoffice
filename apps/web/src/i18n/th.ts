@@ -81,9 +81,11 @@ export default {
   label_cad: 'ภาพวาด CAD',
   looksLike: '{name} น่าจะเป็นไฟล์ {format} เปิดด้วย {app}',
   label_viewers: 'ตัวแสดงอื่น ๆ',
-  description_viewers: 'อีบุ๊ก ไฟล์เก็บถาวร แบบอักษร อีเมล ปฏิทิน สมุดบันทึก วิดีโอ และโมเดล 3D',
+  description_viewers:
+    'อีบุ๊ก ไฟล์เก็บถาวร แบบอักษร อีเมล ปฏิทิน สมุดบันทึก วิดีโอ โมเดล 3D และไฟล์ใดก็ได้เป็นเลขฐานสิบหก',
   backToHome: 'กลับไปหน้าแรก',
   viewersBatchPictures: 'แปลงรูปภาพเป็นชุด',
+  viewersOpenAsHex: 'เปิดไฟล์เป็นเลขฐานสิบหก',
   musicLibrary: 'คลังเพลง',
   musicLibraryLoadFailed: 'ไม่สามารถโหลดคลังเพลงได้: {error}',
   untitled_docs: 'เอกสารไม่มีชื่อ',

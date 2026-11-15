@@ -11,6 +11,12 @@ export interface ShaderPlan {
   f: string
   /** four colours as twelve numbers 0–1 */
   c: number[]
+  /**
+   * a website's: the colours in its other scheme (`od`: the dark one), drawn while the page
+   * shows that scheme (docs/spec/editors/design-styles.md, Light and dark colours)
+   */
+  o?: number[]
+  od?: boolean
   /** intensity 0–1, speed 0.25–4 */
   i: number
   s: number
@@ -65,6 +71,18 @@ export function artboardShader(): ShaderRuntime {
   let shared: { c: HTMLCanvasElement; gl: GL } | null = null
 
   const phase = (plan: ShaderPlan, t: number) => ((((plan.st + t) / plan.d) % 1) + 1) % 1
+  let system: MediaQueryList | null | undefined
+  /** the page shows dark: the visitor's `data-theme`, else the system's, as the page's CSS */
+  const dark = () => {
+    const t = document.documentElement.getAttribute('data-theme')
+    if (t) return t === 'dark'
+    if (system === undefined)
+      system = typeof matchMedia === 'function' ? matchMedia('(prefers-color-scheme: dark)') : null
+    return !!system && system.matches
+  }
+  /** the colours of the scheme the page shows */
+  const colours = (plan: ShaderPlan) =>
+    plan.o && typeof document !== 'undefined' && dark() === !!plan.od ? plan.o : plan.c
   /** a context let go at once: browsers keep few and lose the oldest live one */
   const lose = (gl: GL) => {
     const x = gl.getExtension && gl.getExtension('WEBGL_lose_context')
@@ -135,7 +153,8 @@ export function artboardShader(): ShaderRuntime {
     gl.uniform2f(u.uRes!, w, h)
     gl.uniform1f(u.uPhase!, ph)
     gl.uniform2f(u.uSeed!, plan.sd[0], plan.sd[1])
-    for (let i = 0; i < 4; i++) gl.uniform3fv(u['uC' + i]!, plan.c.slice(i * 3, i * 3 + 3))
+    const c = colours(plan)
+    for (let i = 0; i < 4; i++) gl.uniform3fv(u['uC' + i]!, c.slice(i * 3, i * 3 + 3))
     gl.uniform1f(u.uInt!, plan.i)
     gl.uniform1f(u.uSpeed!, plan.s)
     // film grain's frames: 12 a second, a whole number a period
@@ -182,6 +201,7 @@ export function artboardShader(): ShaderRuntime {
       size()
       let seen = true
       let last = NaN
+      let drawn = colours(plan)
       let at = -Infinity
       let raf = 0
       let dead = false
@@ -212,10 +232,12 @@ export function artboardShader(): ShaderRuntime {
         const n = local + Number(t)
         // at most 30 frames a second, none off screen or in a hidden tab
         const hidden = typeof document !== 'undefined' && document.hidden
-        if (seen && !hidden && n !== last && now - at >= 33) {
+        // a new time, or the visitor switched the scheme
+        if (seen && !hidden && (n !== last || colours(plan) !== drawn) && now - at >= 33) {
           if (gl.isContextLost()) return stop()
           draw(gl, g, plan, W, H, phase(plan, n))
           last = n
+          drawn = colours(plan)
           at = now
         }
         raf = requestAnimationFrame(frame)
@@ -246,7 +268,7 @@ export function artboardShader(): ShaderRuntime {
       const H = q(h)
       const key = [
         plan.p,
-        plan.c.join(),
+        colours(plan).join(),
         plan.i,
         plan.s,
         plan.st,

@@ -83,9 +83,11 @@ export default {
   label_cad: 'Disegno CAD',
   looksLike: '{name} sembra un file {format}; aperto con {app}',
   label_viewers: 'Altri visualizzatori',
-  description_viewers: 'E-book, archivi, caratteri, email, calendari, notebook, video e modelli 3D',
+  description_viewers:
+    'E-book, archivi, caratteri, email, calendari, notebook, video, modelli 3D e qualsiasi file in esadecimale',
   backToHome: 'Torna alla Home',
   viewersBatchPictures: 'Converti immagini in batch',
+  viewersOpenAsHex: 'Apri un file in esadecimale',
   musicLibrary: 'Libreria musicale',
   musicLibraryLoadFailed: 'Impossibile caricare la libreria musicale: {error}',
   untitled_docs: 'Documento senza titolo',

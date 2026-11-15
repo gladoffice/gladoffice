@@ -36,10 +36,10 @@ function context(opened: OfficeFile): EditorContext {
 
 let container: HTMLElement
 afterEach(() => container?.remove())
-async function open(bytes: Uint8Array) {
+async function open(bytes: Uint8Array, chosen = false) {
   container = document.createElement('div')
   document.body.append(container)
-  const handle = await mountEditor(container, context(file(bytes)))
+  const handle = await mountEditor(container, { ...context(file(bytes)), chosen })
   for (let i = 0; i < 5; i++) await tick()
   return handle
 }
@@ -99,6 +99,16 @@ describe('viewer', () => {
     const unknown = container.querySelector('[data-hex-notice]')!.textContent!
     expect(unknown).toContain('3 byte')
     expect(unknown).toContain('Type: Unknown')
+  })
+
+  test('a file the user chose to open as hex shows only its size and type', async () => {
+    const png = new Uint8Array(2048)
+    png.set([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])
+    await open(png, true)
+    const notice = container.querySelector('[data-hex-notice]')!.textContent!
+    expect(notice).not.toContain('cannot be opened')
+    expect(notice).toContain('2.0 kB')
+    expect(notice).toContain('Type: PNG')
   })
 
   test('the hex viewer offers no Save As formats', async () => {
