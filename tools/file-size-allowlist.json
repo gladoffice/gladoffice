@@ -25,7 +25,6 @@
   "packages/artboard/src/animation/catalogue.ts": 1589,
   "packages/artboard/src/animation/choreograph.ts": 1986,
   "packages/artboard/src/animation/showcase/index.ts": 1426,
-  "packages/artboard/src/animation/timeline.ts": 1455,
   "packages/artboard/src/components/canvas/CanvasViewport.svelte": 1209,
   "packages/artboard/src/components/panels/AnimatePanel.svelte": 1136,
   "packages/artboard/src/data/shapes.ts": 1047,
