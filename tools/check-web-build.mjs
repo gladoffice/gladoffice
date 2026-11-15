@@ -8,6 +8,7 @@ import { categoryFileBudget } from '../packages/templates/scripts/catalog-files.
 import { pictureSite } from '../packages/templates/scripts/picture-sites.mjs'
 import { libraryBudget, musicLibraryErrors } from '../packages/music-library/scripts/budgets.mjs'
 import { misroutedFiles, readSiteWorkers } from '../apps/web/config/site-workers.ts'
+import { kindBuild, kindsWith } from '../apps/web/src/shell-registry.ts'
 
 export { musicLibraryErrors }
 
@@ -25,39 +26,11 @@ export const DOCS_FIRST_OPEN_BROTLI = 946 * 1024
 
 /**
  * quality.md (Budgets): the files an editor's first open downloads, one request each
- * (`editor-preload.json` → `opening`, the editor's own files after the shell and the
- * editor bootstrap). Set on 2026-11-10 at the measured count plus one or two; a new
- * chunk that pushes an editor over is merged or deferred, never budgeted in.
+ * (`firstOpenRequests` of each kind in apps/web/src/shell-registry.ts).
  */
-export const FIRST_OPEN_REQUESTS = {
-  docs: 70,
-  sheets: 34,
-  slides: 128,
-  design: 128,
-  pdf: 42,
-  code: 21,
-  music: 25,
-  image: 20,
-  // the SVG editor (svg-editor.md, Shell): measured 13 on 2026-11-12, plus one
-  svg: 14,
-  // the viewers and Audio (viewers.md, Budgets): measured 2026-11-12 plus two, at most 12
-  audio: 12,
-  ebook: 10,
-  archive: 11,
-  font: 11,
-  email: 12,
-  calendar: 11,
-  notebook: 12,
-  video: 10,
-  model: 10,
-  // the Beta viewers (viewers.md, Budgets): measured 8 each on 2026-11-12, plus two
-  paged: 10,
-  cad: 10,
-  // the 3D editor (scene3d.md, Budgets): measured 12 on 2026-11-12
-  scene3d: 12,
-  // the hex viewer (conversions.md, Budgets)
-  hex: 20,
-}
+export const FIRST_OPEN_REQUESTS = Object.fromEntries(
+  Object.entries(kindBuild).map(([kind, { firstOpenRequests }]) => [kind, firstOpenRequests]),
+)
 
 /**
  * What Docs loads on use, never at its opening (editors.md, Docs, First open; quality.md,
@@ -72,7 +45,7 @@ const docsOtherLanguage =
   /packages\/docs-core\/src\/i18n\/(?:ai|app|ribbon)\/(?!en\.ts$)[\w-]+\.ts$/
 
 const sheetsDeferred =
-  /@univerjs\/sheets-formula\/lib\/(?:es|cjs)\/locale\/en-US\.js|apps\/sheets\/src\/renderer\/(?:plan-operations|op-executor|print-html|print-visuals|table-export|WorkbookVisuals|ai\/(?:app-agent|shared-agent|tools|workbook-skill|workbook-readers|workbook-search|formula-audit|aggregate-range))\.tsx?$|apps\/sheets\/src\/shared\/json-table\.ts$/
+  /@univerjs\/sheets-formula\/lib\/(?:es|cjs)\/locale\/en-US\.js|apps\/sheets\/src\/renderer\/(?:plan-operations|op-executor|print-html|print-visuals|table-export|WorkbookVisuals|workbook-visuals\/[\w-]+|ai\/(?:app-agent|shared-agent|tools|workbook-skill|workbook-readers|workbook-search|formula-audit|aggregate-range))\.tsx?$|apps\/sheets\/src\/shared\/json-table\.ts$/
 
 /**
  * Each static-assets Worker's folder (`dist`, `dist-styles`, `dist-knowledge`): Cloudflare
@@ -529,26 +502,14 @@ export function pdfPictureDecoderErrors(report) {
 
 /**
  * The viewers and Audio (viewers.md and audio.md, Budgets): each kind's own code, three.js
- * and foliate-js with theirs; the frame every viewer shares.
+ * and foliate-js with theirs (`ownCode` in apps/web/src/shell-registry.ts); the frame every
+ * viewer shares.
  */
-const viewerCode = {
-  ebook: /packages\/ebook\/src\//,
-  archive: /packages\/viewer-archive\/src\//,
-  font: /packages\/viewer-font\/src\//,
-  email: /packages\/viewer-email\/src\//,
-  calendar: /packages\/viewer-calendar\/src\//,
-  notebook: /packages\/viewer-notebook\/src\//,
-  video: /packages\/viewer-video\/src\//,
-  model: /packages\/viewer-model\/src\//,
-  // Beta: DjVu & XPS with the DjVu decoder, CAD drawing (viewers.md, Budgets)
-  paged: /packages\/viewer-paged\/src\/|packages\/djvu\/src\//,
-  cad: /packages\/viewer-cad\/src\//,
-  audio: /apps\/audio\/src\/|packages\/audio-core\/src\//,
-  scene3d:
-    /apps\/scene3d\/src\/|packages\/scene3d-core\/src\/(?:doc|recipe|render|anim|agent|mesh)\/|packages\/model-library\/|node_modules\/three-(?:bvh-csg|mesh-bvh)\//,
-  // the hex viewer (conversions.md, Budgets)
-  hex: /packages\/viewer-hex\/src\//,
-}
+const viewerCode = Object.fromEntries(
+  Object.entries(kindBuild).flatMap(([kind, build]) =>
+    'ownCode' in build ? [[kind, build.ownCode]] : [],
+  ),
+)
 const viewerKit = /packages\/viewer-kit\/src\//
 /**
  * What the 3D viewer and the 3D editor share (scene3d.md, Budgets): three.js and core's
@@ -556,23 +517,15 @@ const viewerKit = /packages\/viewer-kit\/src\//
  */
 const shared3d = /node_modules\/three\/|packages\/scene3d-core\/src\/(?:io|view)\//
 const sharing3d = new Set(['model', 'scene3d'])
-/** first-open code of each kind, Brotli: its own chunks (viewers.md, Budgets) */
-export const VIEWER_FIRST_OPEN_BROTLI = {
-  ebook: 250 * 1024,
-  archive: 60 * 1024,
-  font: 60 * 1024,
-  email: 60 * 1024,
-  calendar: 60 * 1024,
-  notebook: 60 * 1024,
-  video: 60 * 1024,
-  model: 250 * 1024,
-  paged: 60 * 1024,
-  cad: 60 * 1024,
-  audio: 150 * 1024,
-  // measured 189.8 KiB on 2026-11-12 (scene3d.md, Budgets)
-  scene3d: 200 * 1024,
-  hex: 20 * 1024,
-}
+/**
+ * first-open code of each kind, Brotli: its own chunks (viewers.md, Budgets;
+ * `firstOpenBrotli` in apps/web/src/shell-registry.ts)
+ */
+export const VIEWER_FIRST_OPEN_BROTLI = Object.fromEntries(
+  Object.entries(kindBuild).flatMap(([kind, build]) =>
+    'firstOpenBrotli' in build ? [[kind, build.firstOpenBrotli]] : [],
+  ),
+)
 /**
  * the parts each loads on the action that needs it: the 7z reader, the KF8, EPUB and PDF
  * writers and the other converters, the three.js exporters, the video muxers and GIF
@@ -1391,15 +1344,12 @@ async function main() {
       .map(([kind, size]) => `${kind} ${(size / 1024).toFixed(1)} KiB`)
       .join(', ')} Brotli.`,
   )
-  for (const kind of [
-    ...['docs', 'sheets', 'slides', 'pdf', 'design', 'code', 'music', 'image'],
-    // the SVG editor only in a build with SVG on (architecture.md, Feature switches)
-    ...(report.featureSvg === false ? [] : ['svg']),
-    // the 3D editor only in a build with 3D on (architecture.md, Feature switches)
-    ...['audio', ...(report.feature3d === false ? [] : ['scene3d'])],
-    ...['ebook', 'archive', 'font', 'email', 'calendar', 'notebook', 'video', 'model'],
-    ...['paged', 'cad'],
-  ]) {
+  // every kind of the build: the SVG and 3D editors only with their switches on
+  // (architecture.md, Feature switches)
+  for (const kind of kindsWith({
+    '3d': report.feature3d !== false,
+    svg: report.featureSvg !== false,
+  })) {
     if (!report.editors[kind]?.some((file) => file.endsWith('.js')))
       errors.push(`No lazy bundle recorded for ${kind}`)
     if (!report.firstOpen?.[kind]?.some((file) => file.endsWith('.js')))
