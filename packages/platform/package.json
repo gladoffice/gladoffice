@@ -16,6 +16,7 @@
     "./error-report": "./src/error-report.ts",
     "./timed-worker": "./src/timed-worker.ts",
     "./zip-parts": "./src/zip-parts.ts",
+    "./part-path": "./src/part-path.ts",
     "./unzip-capped": "./src/unzip-capped.ts",
     "./base64": "./src/base64.ts",
     "./text": "./src/text.ts",

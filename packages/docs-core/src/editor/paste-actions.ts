@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import { blobToDataUrl } from '@gladoffice/platform/base64'
 import { trustedHtml } from '@gladoffice/platform/trusted-types'
 /**
  * Clipboard pastes started from the UI (ribbon Paste, its split menu, Paste
@@ -69,14 +70,14 @@ function htmlText(html: string): string {
   }
 }
 
+/** an unreadable picture pastes nothing */
 function insertBlobImage(editor: Editor, blob: Blob, canApply: () => boolean): void {
-  const reader = new FileReader()
-  reader.onload = () => {
-    if (typeof reader.result === 'string' && canApply()) {
-      void insertImageFromDataUrl(editor, reader.result, 'Image (pasted)', canApply)
-    }
-  }
-  reader.readAsDataURL(blob)
+  void blobToDataUrl(blob).then(
+    (dataUrl) => {
+      if (canApply()) void insertImageFromDataUrl(editor, dataUrl, 'Image (pasted)', canApply)
+    },
+    () => {},
+  )
 }
 
 /**

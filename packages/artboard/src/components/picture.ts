@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // A picture file the user picks for a page background or a shape's fill
 // (docs/spec/editors.md, Format Background; Picture and texture fill).
+import { blobToDataUrl } from '@gladoffice/platform/base64'
 import { t } from '../i18n'
 import type { BackgroundImage } from '../types'
 import { toast } from './overlays.svelte'
@@ -15,12 +16,7 @@ export async function readPicture(file: File | undefined): Promise<string | null
     toast(t('That file is not an image'))
     return null
   }
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader()
-    reader.onload = () => resolve(reader.result as string)
-    reader.onerror = () => reject(reader.error)
-    reader.readAsDataURL(file)
-  })
+  return blobToDataUrl(file)
 }
 
 /** Ask for a picture file (the browser's file dialog) and hand over its data URL. */

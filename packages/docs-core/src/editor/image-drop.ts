@@ -3,6 +3,7 @@
 import type { Editor } from '@tiptap/core'
 import { TextSelection } from '@tiptap/pm/state'
 import type { Node as PmNode } from '@tiptap/pm/model'
+import { blobToDataUrl } from '@gladoffice/platform/base64'
 import { insertImageFromDataUrl } from './image-actions'
 import { t } from '../i18n/locale'
 
@@ -76,14 +77,8 @@ export function insertImageFilesAtCoords(
   return true
 }
 
-function readImageDataUrl(file: File, mime: string): Promise<string | null> {
-  return new Promise((resolve) => {
-    const reader = new FileReader()
-    reader.onload = () => {
-      const payload = typeof reader.result === 'string' ? reader.result.split(',')[1] : undefined
-      resolve(payload ? `data:${mime};base64,${payload}` : null)
-    }
-    reader.onerror = () => resolve(null)
-    reader.readAsDataURL(file)
-  })
+/** the file as a data URL of `mime`; null when it cannot be read or is empty */
+async function readImageDataUrl(file: File, mime: string): Promise<string | null> {
+  const payload = (await blobToDataUrl(file).catch(() => null))?.split(',')[1]
+  return payload ? `data:${mime};base64,${payload}` : null
 }

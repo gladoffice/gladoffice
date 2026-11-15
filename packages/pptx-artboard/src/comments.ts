@@ -13,7 +13,7 @@ import {
   type PackageArchive,
 } from '@gladoffice/pptx-engine'
 import { EMU_PER_PX } from './units'
-import { partPath } from './part-path'
+import { partPath } from '@gladoffice/platform/part-path'
 
 /** a comment's place in the file: PowerPoint's author id and index */
 export interface CommentRef {

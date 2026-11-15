@@ -7,6 +7,7 @@
  * Markdown, LaTeX as source and plain text. JavaScript and widget outputs are never run:
  * their plain-text form shows, if they have one.
  */
+import { toBase64 } from '@gladoffice/platform/base64'
 import { ansiHtml, escapeHtml } from './ansi'
 import { highlighter } from './highlight'
 import type { Cell, MimeBundle, Notebook, Output } from './nbformat'
@@ -67,14 +68,6 @@ function frameHeight(html: string): number {
   return Math.min(480, Math.max(48, 26 * (lines + 1)))
 }
 
-function utf8Base64(text: string): string {
-  const bytes = new TextEncoder().encode(text)
-  let binary = ''
-  for (let i = 0; i < bytes.length; i += 0x8000)
-    binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000))
-  return btoa(binary)
-}
-
 async function dataHtml(
   data: MimeBundle,
   tools: Tools,
@@ -85,7 +78,7 @@ async function dataHtml(
     if (data[mime] !== undefined && BASE64.test(data[mime]))
       return `<img class="nb-picture" alt="" src="data:${mime};base64,${data[mime].replace(/\s/g, '')}">`
   if (data['image/svg+xml'] !== undefined)
-    return `<img class="nb-picture" alt="" src="data:image/svg+xml;base64,${utf8Base64(data['image/svg+xml'])}">`
+    return `<img class="nb-picture" alt="" src="data:image/svg+xml;base64,${toBase64(new TextEncoder().encode(data['image/svg+xml']))}">`
   if (data['text/html'] !== undefined) {
     if (mode === 'export')
       return `<div class="nb-html">${await tools.sanitize(data['text/html'])}</div>`

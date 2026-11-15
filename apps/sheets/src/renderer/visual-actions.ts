@@ -52,6 +52,7 @@ import {
 import type { LazyWorkbookState, UniverRuntime } from './univer-state'
 import type { ChartEditData, ChartVectorRead, ShapeEditChanges } from './WorkbookVisuals'
 import { clearVisualSelection } from './visual-state'
+import { blobToDataUrl } from '@gladoffice/platform/base64'
 
 /** The App refs/state the visual-insert actions need; built fresh per call. */
 export interface VisualActionContext {
@@ -697,25 +698,26 @@ export function handleInsertPictureFile(
     return
   }
   const mediaType = pictureMediaType(file.type)
-  const reader = new FileReader()
-  reader.onload = () => {
-    const dataUrl = typeof reader.result === 'string' ? reader.result : null
-    if (!dataUrl) return
-    const image = new Image()
-    image.onload = () =>
-      insertPictureVisual(
-        ctx,
-        dataUrl,
-        mediaType,
-        file.name,
-        image.naturalWidth,
-        image.naturalHeight,
-        anchor,
-      )
-    image.onerror = () => insertPictureVisual(ctx, dataUrl, mediaType, file.name, 480, 320, anchor)
-    image.src = dataUrl
-  }
-  reader.readAsDataURL(file)
+  // an unreadable file inserts nothing
+  void blobToDataUrl(file).then(
+    (dataUrl) => {
+      const image = new Image()
+      image.onload = () =>
+        insertPictureVisual(
+          ctx,
+          dataUrl,
+          mediaType,
+          file.name,
+          image.naturalWidth,
+          image.naturalHeight,
+          anchor,
+        )
+      image.onerror = () =>
+        insertPictureVisual(ctx, dataUrl, mediaType, file.name, 480, 320, anchor)
+      image.src = dataUrl
+    },
+    () => {},
+  )
 }
 
 /// Grid cell under a viewport point (drop target), mirroring Univer's own

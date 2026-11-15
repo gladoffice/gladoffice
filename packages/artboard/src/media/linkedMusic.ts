@@ -11,7 +11,7 @@ import type { MusicDoc } from '@gladoffice/music-core'
 import { editor, findElement } from '../store/editorStore.svelte'
 import type { CanvasElement, MediaElement } from '../types'
 import { backgroundMusicScore, renderMusicClip } from './backgroundMusic'
-import { dataUrlOf } from './linked'
+import { bytesToDataUrl } from '@gladoffice/platform/base64'
 
 const MUSIC_FILE = 'application/vnd.gladoffice.music+json'
 
@@ -54,7 +54,7 @@ export async function openLinkedMusic(
         } finally {
           player.dispose()
         }
-        const score = dataUrlOf(file.bytes, MUSIC_FILE)
+        const score = bytesToDataUrl(file.bytes, MUSIC_FILE)
         if (!clipById(id)) return 'gone'
         // the clip, the score it was rendered from and its trim change together, one undo step
         editor.mapDocument((draft) => {
