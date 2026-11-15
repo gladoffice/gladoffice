@@ -14,7 +14,7 @@ import { newLinks } from './config/new-links'
 import { localSites } from './config/local-sites'
 import { DEFAULT_SITE_URL, siteLangs, sitePages } from './config/site-pages'
 import { siteMeta } from './config/site-meta'
-import { assertPackedFiles } from './config/packed-files'
+import { packedFiles } from './config/packed-files'
 import { trimPreloads } from './config/preload-deps'
 import { sharedLibraryChunk } from './config/shared-library-chunk'
 import { workspaceAliases } from './config/workspace-aliases'
@@ -58,17 +58,7 @@ export default defineConfig(({ command }) => ({
   publicDir: resolve(appRoot, 'public'),
   plugins: [
     // the template pictures and hosted fonts come from release packs: fail before bundling
-    {
-      name: 'gladoffice-packed-files',
-      apply: 'build',
-      buildStart: () => {
-        assertPackedFiles(repoRoot, { sparse })
-        if (sparse)
-          console.warn(
-            'GLADOFFICE_SPARSE_BUILD=1: a build without the template pictures, marked sparse in gladoffice-build.json; never deploy it.',
-          )
-      },
-    },
+    packedFiles(repoRoot, sparse),
     // the style and Knowledge sites from dist-styles/ and dist-knowledge/ on the paths a deploy
     // routes to their Workers (docs/spec/styles-site.md, Local review)
     localSites(repoRoot),
