@@ -1976,7 +1976,7 @@ environment-free subpaths, whose own module is checked by the same rule:
 timed-worker, features, text, text-legacy, escape, part-path}` (base64's `blobToDataUrl`
 alone uses the browser's `FileReader`) and the React-free `@gladoffice/ui` subpaths
 `font-list`, `pasted-html`, `safe-external-url`, `scroll-into-view`, `shape-clip`,
-`wordart-presets` and `toast-bus`. A relative import stays in the package or reaches another core
+`shape-path`, `wordart-presets` and `toast-bus`. A relative import stays in the package or reaches another core
 package. A browser global (`window`, `document`, `navigator`, `localStorage`, `DOMParser`,
 `requestAnimationFrame`, `OffscreenCanvas`, `Worker`, …; also as `globalThis.x` or
 `self.x`) is used only where a `typeof` test of the bare global says it exists: the branch
@@ -2044,6 +2044,7 @@ everything it imports, is free of React and of the barrel
 | `@gladoffice/ui/color-palette`                               | `THEME_COLORS`, `THEME_COLOR_SHADES`, `STANDARD_COLORS`                               |
 | `@gladoffice/ui/shape-library`                               | `SHAPE_GALLERY_GROUPS`, `shapePreviewPath`, `shapePreviewBox`                         |
 | `@gladoffice/ui/shape-clip`                                  | `shapeClipCss`, `resolveDrawRect` (Docs and Sheets shape draw)                        |
+| `@gladoffice/ui/shape-path`                                  | Preset shape path data shared by the gallery and Docs shapes (`primitiveShapePathD`)  |
 | `@gladoffice/ui/symbol-fonts`                                | `isSymbolFontFamily`                                                                  |
 | `@gladoffice/ui/wheel-zoom`                                  | Wheel zoom and paging classifiers                                                     |
 | `@gladoffice/ui/font-list`, `@gladoffice/ui/wordart-presets` | Font lists, WordArt presets                                                           |

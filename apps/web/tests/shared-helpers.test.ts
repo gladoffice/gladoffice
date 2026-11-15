@@ -46,6 +46,8 @@ describe("the editors' shared helpers", () => {
       // artboard editor) that reports to it: each a chunk of its own otherwise
       'packages/ui/src/toast-bus.ts',
       'packages/ui/src/svelte/lazy-part.svelte.ts',
+      // the preset shape path data Docs' shapes (first open) and the shapes chunk share
+      'packages/ui/src/shape-path.ts',
     ]
     for (const file of files) {
       expect(editorHelpers.test(`/repo/${file}`)).toBe(true)

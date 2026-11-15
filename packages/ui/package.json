@@ -35,6 +35,7 @@
     "./shape-clip": "./src/shape-clip.ts",
     "./shell-language": "./src/shell-language.ts",
     "./shape-library": "./src/shape-library.ts",
+    "./shape-path": "./src/shape-path.ts",
     "./strings-image-viewer": "./src/strings-image-viewer.ts",
     "./style-favourites": "./src/style-favourites.ts",
     "./svelte/ColorDropdown.svelte": "./src/svelte/ColorDropdown.svelte",
