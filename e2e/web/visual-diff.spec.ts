@@ -270,6 +270,8 @@ async function preview(page: Page, category: string, { settled = false } = {}) {
   await cards.first().click()
   const use = page.locator('.template-preview').getByRole('button', { name: 'Use this template' })
   await expect(use).toBeVisible()
+  // the pointer rests away from the cards: a hovered website card renders its whole page
+  await page.mouse.move(0, 0)
   return use
 }
 

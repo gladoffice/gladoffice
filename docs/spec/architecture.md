@@ -115,19 +115,21 @@ given switches has): no `import()`, no imports but types, so the shell's initial
 
 - **`kindRegistry`**, one entry per kind in the order of `listEditorKinds`: its extensions
   (`typical`, `saves`, `openOnly`, `aliases`, as Home's format bubbles read them), its MIME
-  types, whether it is a `viewer`, where it mounts (`island`: an editor frame, loaded by
-  `editor-runtime.ts`; `page`: in the shell page, loaded by `page-editors.ts`), the feature
-  switch that removes it (`3d`, `svg`; [Feature switches](#feature-switches)) and, for a
-  viewer, its new-link types (`#/new/<type>`; the hex view has none).
+  types, whether it is a `viewer`, the feature switch that removes it (`3d`, `svg`;
+  [Feature switches](#feature-switches)) and, for a viewer, its new-link types
+  (`#/new/<type>`; the hex view has none). Only what the shell reads at run time: it is in
+  the initial bundle.
 - **`homeCardRegistry`**, Home's create cards in their default order: the card id, the
   kind it opens, the blank it opens on (Website & App and Video are the design editor on a
   site or video), its exports bubble, its new-link types with their formats, and its switch
   (`3d`, `svg`, `video`). A card's label, action and description are the dictionary keys
   `label_<id>`, `action_<id>` and `description_<id>`; its tile is `fileTile(<id>)` in
   `icons.ts`.
-- **`kindBuild`**, what the build and its check need of each kind: the entry module whose
-  chunk is the kind's editor (`editorSources` in `apps/web/config/build-env.ts`), its first-open request
-  budget (`FIRST_OPEN_REQUESTS`), and for the viewers, Audio, the 3D editor and the hex view
+- **`kindBuild`**, what the build, its check and the E2E helpers need of each kind: the
+  entry module whose chunk is the kind's editor (`editorSources` in
+  `apps/web/config/build-env.ts`), where it mounts (`island`: an editor frame, loaded by
+  `editor-runtime.ts`; `page`: in the shell page, loaded by `page-editors.ts`), its
+  first-open request budget (`FIRST_OPEN_REQUESTS`), and for the viewers, Audio, the 3D editor and the hex view
   its own code and first-open Brotli budget (`viewerCode`, `VIEWER_FIRST_OPEN_BROTLI`;
   [quality.md](quality.md), Budgets), and for the editors the lazy parts an opened editor
   fetches while idle and those it loads on first use (`likelyAfterOpen`, `onUseAfterOpen`;
@@ -1862,8 +1864,9 @@ registration rejects with an error naming the capability. The roots:
   every capability, then `@gladoffice/artboard/island`), and in the shell, which draws
   artboard pages but reaches only charts, the template shelf (`TemplateShelf.svelte`) and
   file thumbnails (`apps/web/src/artboard-thumbnail.ts`) with `pptxChart` alone. The
-  registry itself joins the `svelte` chunk (`apps/web/config/shared-helpers.ts`), so it
-  adds no request to a first open;
+  registry and artboard's id helper join the `export-fonts` chunk, which Design's and
+  Slides' openings load anyway (`artboardShared`, `apps/web/config/shared-helpers.ts`), so
+  they add no request to a first open and nothing to the shell's initial JavaScript;
 - the artboard dev harness (`packages/artboard/dev/src/capabilities.ts`, also the render
   page of the template tools), which artboard's unit tests load as a Vitest setup file;
 - the CLI's page renderer (`packages/cli/src/design-page.ts`, the chart only).

@@ -4,12 +4,14 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
 const created = vi.hoisted(() => ({ tabs: [] as { id: string; saveAsFirst?: boolean }[] }))
-vi.mock('../../src/lib/workspace.svelte', () => ({
+vi.mock('../../src/lib/workspace/tabs', () => ({
   createTab: vi.fn((kind: string, file: { name: string; bytes: Uint8Array }) => {
     const tab = { id: `tab-${created.tabs.length}`, kind, file }
     created.tabs.push(tab)
     return tab
   }),
+}))
+vi.mock('../../src/lib/workspace/state.svelte', () => ({
   activate: vi.fn((id: string) => history.pushState(null, '', `#/${id}`)),
 }))
 
