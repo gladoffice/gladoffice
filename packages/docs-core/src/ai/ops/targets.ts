@@ -1,0 +1,146 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
+import type { Node as PmDocNode } from '@tiptap/pm/model'
+import type { Transaction } from '@tiptap/pm/state'
+import { liveText } from '../doc-utils'
+import type { Target, Op, OpContext, SelRange } from '../ops'
+
+/** the changed-block highlight belongs to AI edits only */
+export const wantsAiMark = (ctx: OpContext): boolean => ctx.markAi ?? ctx.source !== 'ui'
+
+// ---- target matching ----
+
+export interface TopBlock {
+  index: number
+  pos: number
+  node: PmDocNode
+  /** absolute range of the selected characters inside this block (partial selection); run-level ops stay inside it */
+  clip?: SelRange
+}
+
+export function topLevelBlocks(doc: PmDocNode): TopBlock[] {
+  const out: TopBlock[] = []
+  let index = 0
+  doc.forEach((node, offset) => {
+    out.push({ index, pos: offset, node })
+    index++
+  })
+  return out
+}
+
+export function blockText(node: PmDocNode): string {
+  if (node.type.name === 'docProtected') {
+    return [node.attrs.label, node.attrs.previewText].filter(Boolean).join(' ')
+  }
+  // match against current content only, or targets would hit already-deleted revision text
+  return liveText(node)
+}
+
+export function matchTarget(doc: PmDocNode, target: Target, sel: SelRange): TopBlock[] {
+  return topLevelBlocks(doc).filter((b) => {
+    if (target.blockIndexes && !target.blockIndexes.includes(b.index)) return false
+    if (target.nodeType === 'image') {
+      if (b.node.type.name !== 'docProtected' || b.node.attrs.blockType !== 'image') return false
+    } else if (target.nodeType === 'table') {
+      if (b.node.type.name !== 'docTable') return false
+    } else if (target.nodeType && b.node.type.name !== target.nodeType) {
+      return false
+    }
+    if (target.headingLevel !== undefined) {
+      if (b.node.type.name !== 'docHeading') return false
+      if (Number(b.node.attrs.level) !== target.headingLevel) return false
+    }
+    if (target.containsText) {
+      const text = blockText(b.node)
+      const hit =
+        target.matchCase === false
+          ? text.toLowerCase().includes(target.containsText.toLowerCase())
+          : text.includes(target.containsText)
+      if (!hit) return false
+    }
+    const scoped = scopedRange(target, sel)
+    if (scoped) {
+      const from = b.pos
+      const to = b.pos + b.node.nodeSize
+      const overlaps = to > scoped.from && from < scoped.to
+      const caretInside = scoped.from === scoped.to && scoped.from >= from && scoped.from <= to
+      if (!overlaps && !caretInside) return false
+      if (overlaps && scoped.from < scoped.to && b.node.isTextblock) {
+        const contentFrom = from + 1
+        const contentTo = contentFrom + b.node.content.size
+        const clipFrom = Math.max(scoped.from, contentFrom)
+        const clipTo = Math.min(scoped.to, contentTo)
+        if (clipFrom > contentFrom || clipTo < contentTo) b.clip = { from: clipFrom, to: clipTo }
+      }
+    }
+    return true
+  })
+}
+
+/** the range a selection-style target resolves against: an explicit range, else the (frozen or live) selection */
+export function scopedRange(target: Target, sel: SelRange): SelRange | null {
+  if (target.range) return target.range
+  return target.scope === 'selection' ? sel : null
+}
+
+const PARAGRAPH_TYPES = new Set(['docParagraph', 'docHeading', 'docListItem'])
+
+interface ParagraphHit {
+  node: PmDocNode
+  pos: number
+}
+
+/**
+ * Paragraph-like nodes an op formats inside a matched block: the block itself
+ * when it is a text block; for containers (tables) the nested paragraphs, kept
+ * to the scoped range when the target is selection-based — the ribbon's
+ * "align" inside a table cell must reach that cell's paragraph only.
+ */
+export function paragraphsIn(b: TopBlock, scoped: SelRange | null): ParagraphHit[] {
+  if (b.node.type.name === 'docProtected') return []
+  if (b.node.isTextblock) return [{ node: b.node, pos: b.pos }]
+  const hits: ParagraphHit[] = []
+  b.node.descendants((node, offset) => {
+    if (!PARAGRAPH_TYPES.has(node.type.name)) return true
+    const pos = b.pos + 1 + offset
+    const end = pos + node.nodeSize
+    if (scoped) {
+      const overlaps = end > scoped.from && pos < scoped.to
+      const caretInside = scoped.from === scoped.to && scoped.from >= pos && scoped.from <= end
+      if (!overlaps && !caretInside) return false
+    }
+    hits.push({ node, pos })
+    return false
+  })
+  return hits
+}
+
+/** true when [from, to) lies inside the block's selected span (no clip = whole block is fair game) */
+export function insideClip(b: TopBlock, from: number, to: number): boolean {
+  return !b.clip || (from >= b.clip.from && to <= b.clip.to)
+}
+
+export const targetOf = (op: Op): Target => op.target as Target
+
+// ---- executors (each reads tr.doc fresh, so sequential ops compose) ----
+
+export const BOOL_MARK_TYPES: Record<string, string> = {
+  bold: 'bold',
+  italic: 'italic',
+  underline: 'underline',
+  strike: 'strike',
+}
+
+/** attrs for a block the op changed: the AI highlight rides along unless the caller opted out */
+export function changedAttrs(
+  ctx: OpContext,
+  attrs: Record<string, unknown>,
+): Record<string, unknown> {
+  return wantsAiMark(ctx) ? { ...attrs, aiChanged: true } : attrs
+}
+
+export function markChanged(tr: Transaction, pos: number, ctx: OpContext): void {
+  if (!wantsAiMark(ctx)) return
+  const node = tr.doc.nodeAt(pos)
+  if (node) tr.setNodeMarkup(pos, undefined, { ...node.attrs, aiChanged: true })
+}
