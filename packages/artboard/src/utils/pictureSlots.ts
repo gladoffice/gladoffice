@@ -2,7 +2,7 @@
 // Picture slots for the picture library (docs/spec/editors.md, Library pictures): the
 // library pictures of a template or document as slots, where its text sits on each, and
 // the pictures the library chose put in. Pure, no DOM.
-import type { PictureChoice, PictureSlot, PictureSlotText } from '../components/config'
+import type { PictureChoice, PictureSlot, PictureSlotText } from '../host/catalog-types'
 import { coverCrop } from '../keep/fill'
 import type { CanvasElement, ImageElement, Page } from '../types'
 

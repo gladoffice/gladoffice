@@ -8,7 +8,7 @@ import type {
   TemplateLibrary,
   TemplateMeta,
   UseNames,
-} from '@gladoffice/artboard'
+} from '@gladoffice/artboard/model'
 import { catalogCategories } from '@gladoffice/artboard/template-search'
 import metas from './index.json'
 import featured from './featured.json'

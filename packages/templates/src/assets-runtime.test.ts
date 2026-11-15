@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // From the design editor (MIT, same author as GladOffice); see NOTICE.
 import { describe, expect, it } from 'vitest'
-import type { Page } from '@gladoffice/artboard'
+import type { Page } from '@gladoffice/artboard/model'
 import { resolveAssetRefs } from './assets'
 
 /** loose view of an element for assertions */
@@ -50,9 +50,15 @@ describe('resolveAssetRefs', () => {
             {
               id: 'g',
               type: 'group',
-              children: [{ id: 'b', type: 'shape', fillImage: { src: 'asset:gone.webp', mode: 'tile' } }],
+              children: [
+                { id: 'b', type: 'shape', fillImage: { src: 'asset:gone.webp', mode: 'tile' } },
+              ],
             },
-            { id: 'c', type: 'shape', fillImage: { src: 'data:image/png;base64,AA', mode: 'tile' } },
+            {
+              id: 'c',
+              type: 'shape',
+              fillImage: { src: 'data:image/png;base64,AA', mode: 'tile' },
+            },
           ],
         },
         {

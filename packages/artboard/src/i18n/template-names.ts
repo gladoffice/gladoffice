@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { SvelteMap } from 'svelte/reactivity'
-import type { TemplateCatalog } from '../components/config'
+import type { TemplateCatalog } from '../host/catalog-types'
 
 /**
  * Template names the catalogue keeps outside the metadata (one small file per category

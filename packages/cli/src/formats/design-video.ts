@@ -5,13 +5,13 @@
  * adds: an element time outside its scene, clips past the video's end, a media clip past its
  * source's end, a long silent video.
  */
-import { captionHints } from '../../../artboard/src/agent/video-captions'
-import { clipsPastSource } from '../../../artboard/src/agent/video-clips'
-import { resizePresets } from '../../../artboard/src/data/presets'
-import { isVideo, sceneLength, videoLength } from '../../../artboard/src/video/model'
-import { sceneBlocks } from '../../../artboard/src/video/rows'
-import { documentSounds } from '../../../artboard/src/sound/sounds'
-import type { ArtboardDocument, CanvasElement } from '../../../artboard/src/types'
+import { captionHints } from '@gladoffice/artboard/agent/video-captions'
+import { clipsPastSource } from '@gladoffice/artboard/agent/video-clips'
+import { resizePresets } from '@gladoffice/artboard/data/presets'
+import { isVideo, sceneLength, videoLength } from '@gladoffice/artboard/video/model'
+import { sceneBlocks } from '@gladoffice/artboard/video/rows'
+import { documentSounds } from '@gladoffice/artboard/sound/sounds'
+import type { ArtboardDocument, CanvasElement } from '@gladoffice/artboard/types'
 import type { IssueDraft } from '../check'
 import { CliError, EXIT } from '../result'
 

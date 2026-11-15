@@ -49,7 +49,7 @@ import {
   storedPairs,
   withStoredPairs,
 } from '../../utils/scheme'
-import { documentLanguage } from '../../../../templates/scripts/detect-lang.mjs'
+import { documentLanguage } from '../../template-rules/detect-lang.mjs'
 import { documentText } from '../../layout/direction'
 import { sfxWav } from '@gladoffice/music-core/sfx'
 import { dataUrlBytes, documentSounds, soundKey } from '../../sound/sounds'

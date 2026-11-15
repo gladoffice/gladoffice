@@ -199,7 +199,7 @@ rendering, the browser's own animations alike.
    PowerPoint, video) and its acceptance names.
 2. An element effect's id goes into `AnimationEffect` (`types.ts`), the `.glad` parser's
    `EFFECTS` (`export/gladoffice-file.ts`) and the validator's `ANIMATION_EFFECTS`
-   (`packages/templates/scripts/validate-rules.mjs`); a camera move into `PageCamera.move`
+   (`packages/artboard/src/template-rules/validate-rules.mjs`); a camera move into `PageCamera.move`
    (the same three places).
 3. `effects/<id>.ts` exports a `MotionEffect` and `effects/index.ts` lists it:
    - `keyframes(ctx)`: frames relative to the element at rest; a property missing at 0

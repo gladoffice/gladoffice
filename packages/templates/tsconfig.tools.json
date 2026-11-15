@@ -8,6 +8,15 @@
     "noImplicitAny": false,
     "allowImportingTsExtensions": true
   },
-  "include": ["scripts/**/*.mjs", "tools/**/*.mjs", "tools/lib/globals.d.ts"],
-  "exclude": ["**/*.test.mjs", "scripts/validate-rules.mjs", "tools/lib/beats.mjs"]
+  "include": [
+    "scripts/**/*.mjs",
+    "tools/**/*.mjs",
+    "tools/lib/globals.d.ts",
+    "../artboard/src/template-rules/*.mjs"
+  ],
+  "exclude": [
+    "**/*.test.mjs",
+    "../artboard/src/template-rules/validate-rules.mjs",
+    "tools/lib/beats.mjs"
+  ]
 }

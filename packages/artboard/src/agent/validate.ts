@@ -6,10 +6,10 @@ import {
   SYSTEM_FONTS,
   validateDocument,
   type ValidationCatalog,
-} from '../../../templates/scripts/validate-rules.mjs'
+} from '../template-rules/validate-rules.mjs'
 
 /**
- * The template validator CI runs (packages/templates/scripts/validate-rules.mjs) with
+ * The template validator CI runs (template-rules/validate-rules.mjs) with
  * the catalog the editor itself has: the GladOffice fonts and its shape library.
  * Template assets do not exist in a document, so an `asset:` image is reported.
  */

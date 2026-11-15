@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import type { CategoryEntry, TemplateCatalog, TemplateLibrary } from '../components/config'
+import type { CategoryEntry, TemplateCatalog, TemplateLibrary } from '../host/catalog-types'
 import { trackCategories } from '../i18n/template-names'
 import type { Lexicon } from '../search/expand'
 import { lexiconQueryShards } from '../search/lexicon-shards.mjs'
@@ -183,10 +183,7 @@ async function addLexicons(
 ) {
   let done = extended.get(pending)
   if (!done) extended.set(pending, (done = new Set()))
-  const [engine, tables] = await Promise.all([
-    pending,
-    lexiconTables(library, langs, query, done),
-  ])
+  const [engine, tables] = await Promise.all([pending, lexiconTables(library, langs, query, done)])
   for (const table of tables) engine.extend(table)
   return engine
 }
@@ -211,12 +208,7 @@ export async function searchCatalog(
     return (await pending).search(query)
   }
   const [engine] = await Promise.all([
-    addLexicons(
-      library,
-      pending,
-      queryLangs(query, lang),
-      query,
-    ),
+    addLexicons(library, pending, queryLangs(query, lang), query),
     indexed,
   ])
   if (engine.unknownWords(query).some((word) => LATIN.test(word)))

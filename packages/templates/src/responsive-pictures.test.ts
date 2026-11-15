@@ -4,9 +4,9 @@
 // Owner bug report, 2026-10-31.
 import { readFileSync, readdirSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { estimateTextHeight } from '../../artboard/src/layout/cut'
-import { resolveLayout } from '../../artboard/src/layout/resolve'
-import type { CanvasElement, Template } from '../../artboard/src/types'
+import { estimateTextHeight } from '@gladoffice/artboard/layout/cut'
+import { resolveLayout } from '@gladoffice/artboard/layout/resolve'
+import type { CanvasElement, Template } from '@gladoffice/artboard/types'
 
 const DIR = new URL('../templates/', import.meta.url)
 const WIDTHS = [672, 390]
@@ -19,7 +19,8 @@ function collapsedPictures(t: Template): string[] {
     const pictures: CanvasElement[] = []
     const walk = (els: CanvasElement[]) => {
       for (const e of els) {
-        if ((e.type === 'image' || e.type === 'media') && e.width > 0 && e.height > 0) pictures.push(e)
+        if ((e.type === 'image' || e.type === 'media') && e.width > 0 && e.height > 0)
+          pictures.push(e)
         if (e.type === 'group') walk(e.children)
       }
     }
@@ -29,7 +30,8 @@ function collapsedPictures(t: Template): string[] {
       const { boxes } = resolveLayout(page, width, estimateTextHeight, { designWidth: t.width })
       for (const p of pictures) {
         const b = boxes.get(p.id)
-        if (b && !b.hidden && (b.width < 1 || b.height < 1)) out.push(`${page.id}/${p.id} at ${width}px`)
+        if (b && !b.hidden && (b.width < 1 || b.height < 1))
+          out.push(`${page.id}/${p.id} at ${width}px`)
       }
     }
   }
@@ -39,7 +41,9 @@ function collapsedPictures(t: Template): string[] {
 describe('responsive pictures', () => {
   it('no website picture collapses at tablet or phone widths', () => {
     const bad: string[] = []
-    for (const f of readdirSync(DIR).filter((n) => n.startsWith('website-') && n.endsWith('.json'))) {
+    for (const f of readdirSync(DIR).filter(
+      (n) => n.startsWith('website-') && n.endsWith('.json'),
+    )) {
       const id = f.slice(0, -5)
       const t = JSON.parse(readFileSync(new URL(f, DIR), 'utf8')) as Template
       for (const c of collapsedPictures(t)) bad.push(`${id} ${c}`)
