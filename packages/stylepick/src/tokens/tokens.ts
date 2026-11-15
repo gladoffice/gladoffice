@@ -63,7 +63,7 @@ const FALLBACK: PromptDesign = {
 }
 
 /** The style's own design facts, or the plain fallback for data without them. */
-export const designFacts = (d: StylePromptData): PromptDesign => d.design ?? FALLBACK
+export const factsOf = (d: StylePromptData): PromptDesign => d.design ?? FALLBACK
 
 /** a px length, `0` bare */
 export const px = (n: number) => (n === 0 ? '0' : `${n}px`)
@@ -120,7 +120,7 @@ export interface DesignTokens {
 
 /** A style's design tokens, by the rules of its DESIGN.md (8.1). */
 export function designTokens(d: StylePromptData): DesignTokens {
-  const g = designFacts(d)
+  const g = factsOf(d)
 
   // colour: each scheme, the leading one first
   const other: Scheme = d.lead === 'dark' ? 'light' : 'dark'

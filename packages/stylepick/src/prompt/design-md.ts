@@ -9,8 +9,8 @@ import { contrast } from '../core/color'
 import {
   AA,
   colourCss,
-  designFacts,
   designTokens,
+  factsOf,
   LEVELS,
   px,
   shapeCss,
@@ -58,7 +58,7 @@ export function composeDesignMd(
 ): string {
   const t = s.designmd
   const { colon, stop, space, open, close } = s.punct
-  const g = designFacts(d)
+  const g = factsOf(d)
   const k = designTokens(d)
   const out: string[] = []
   const section = (title: string, ...lines: string[]) => out.push(`## ${title}`, '', ...lines, '')
@@ -79,7 +79,10 @@ export function composeDesignMd(
   const schemes = k.schemes
   const other = schemes[1]
   const colours = k.colour as Record<Scheme, Record<ColourToken, string>>
-  const tokens = Object.keys(t.tokens) as ColourToken[]
+  // the strings name exactly the colour tokens: a type error either way otherwise
+  const tokens: ColourToken[] = Object.keys(
+    t.tokens satisfies Record<ColourToken, string>,
+  ) as (keyof typeof t.tokens)[]
   const schemeName = (sc: Scheme) => (sc === 'light' ? t.lightScheme : t.darkScheme)
   const pass: string[] = []
   const fail: string[] = []

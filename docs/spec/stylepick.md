@@ -1674,18 +1674,25 @@ dist-style-bundles/
 
 - **Tokens.** `designTokens(promptData)` derives them by the DESIGN.md's rules (8.1,
   sections 2-4), and the DESIGN.md is composed from the same record, so the two never
-  differ: `--color-{bg, surface, text, text-muted, primary, secondary, accent, border,
-on-primary}` per scheme; `--font-heading`, `--font-body` (`--font-accent` when the style
-  has an accent face); `--text-{display, h1-h4, body, small, caption}` (px); `--weight-
-{heading, body, bold}`; `--leading-{heading, body, cjk}`; `--space-1` to `--space-9`;
-  `--radius-{sm, md, lg, full}`; `--border`, `--rule`, `--shadow-1`, `--shadow-2`.
+  differ. Per scheme the colours
+  `--color-{bg, surface, text, text-muted, primary, secondary, accent, border, on-primary}`;
+  then `--font-heading`, `--font-body` (`--font-accent` when the style has an accent face);
+  `--text-{display, h1-h4, body, small, caption}` (px);
+  `--weight-{heading, body, bold}`;
+  `--leading-{heading, body, cjk}`;
+  `--space-1` to `--space-9`;
+  `--radius-{sm, md, lg, full}`;
+  `--border`, `--rule`, `--shadow-1`, `--shadow-2`.
 - **tokens.css.** One `:root` block with the leading scheme's colours and every other
   token, then the other scheme's colours under `@media (prefers-color-scheme: …)`; a style
   that is only light or only dark has no second block. A header comment names the style.
-- **tokens.json.** Groups `color.<scheme>.<token>` (`$type: color`, `$value: { colorSpace:
-"srgb", components, hex }`), `font.family.<role>` (`fontFamily`, the family then its
-  generic), `font.size.<level>`, `space.<n>` and `radius.<name>` (`dimension`, `{ value,
-unit: "px" }`), `font.weight.<role>` (`fontWeight`) and `font.leading.<role>` (`number`).
+- **tokens.json.** Groups:
+  `color.<scheme>.<token>` (`$type: color`,
+  `$value: { colorSpace: "srgb", components, hex }`);
+  `font.family.<role>` (`fontFamily`, the family then its generic);
+  `font.size.<level>`, `space.<n>` and `radius.<name>` (`dimension`,
+  `{ value, unit: "px" }`);
+  `font.weight.<role>` (`fontWeight`) and `font.leading.<role>` (`number`).
   `--border`, `--rule` and the shadows are CSS shorthands whose colours follow the scheme
   through `var(--color-*)`, which DTCG cannot say; they sit as CSS under
   `$extensions["com.gladoffice.style"].css` with the style's id, name, schemes and type ratio:
@@ -1706,8 +1713,9 @@ unit: "px" }`), `font.weight.<role>` (`fontWeight`) and `font.leading.<role>` (`
   }
   ```
 
-- **links.json.** `{ id, name, page, pictures: [{ theme, url, thumb }],
-fonts: [{ family, roles, css }] }`: the style's page on the style site
+- **links.json.**
+  `{ id, name, page, pictures: [{ theme, url, thumb }], fonts: [{ family, roles, css }] }`:
+  the style's page on the style site
   (`https://gladoffice.com/styles/<id>`), its showcase pictures (`stimuli/manifest.json`,
   themes still, scene and person in that order, on the picture site their name says) with
   their thumbnails, and each family's stylesheet on the font site with the roles it plays

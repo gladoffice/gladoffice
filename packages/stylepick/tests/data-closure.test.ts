@@ -33,10 +33,17 @@ function resolveFile(from: string, spec: string): string | undefined {
   )
 }
 
-/** each module the entry reaches, with the first chain that reaches artboard */
-function closure(entry: string): { files: Set<string>; artboard: string[] | undefined } {
+/** the `@gladoffice/*` packages the data closure may import (none today) */
+const ALLOWED: readonly string[] = []
+
+/**
+ * each module the entry reaches, and what breaks the rule with the chain that reaches it: a
+ * `@gladoffice/*` import off `ALLOWED` (artboard among them), a module inside artboard, or a
+ * relative import the scan cannot resolve
+ */
+function closure(entry: string): { files: Set<string>; problems: string[] } {
   const files = new Set<string>()
-  let artboard: string[] | undefined
+  const problems: string[] = []
   const visit = (file: string, chain: string[]) => {
     if (files.has(file)) return
     files.add(file)
@@ -44,28 +51,38 @@ function closure(entry: string): { files: Set<string>; artboard: string[] | unde
     for (const m of text.matchAll(SPECIFIER)) {
       const spec = (m[1] ?? m[2])!
       const here = [...chain, relative(PKG, file)]
-      if (spec.startsWith('@gladoffice/artboard')) artboard ??= [...here, spec]
-      if (!spec.startsWith('.')) continue
+      if (spec.startsWith('@gladoffice/')) {
+        const name = spec.split('/').slice(0, 2).join('/')
+        if (!ALLOWED.includes(name)) problems.push([...here, spec].join(' > '))
+        continue
+      }
+      if (!spec.startsWith('.') || spec.endsWith('.json')) continue
       const next = resolveFile(file, spec)
-      if (!next) continue
-      if (next.includes(`${sep}packages${sep}artboard${sep}`)) artboard ??= [...here, next]
+      if (!next) {
+        problems.push(`unresolved: ${[...here, spec].join(' > ')}`)
+        continue
+      }
+      if (next.includes(`${sep}packages${sep}artboard${sep}`))
+        problems.push([...here, next].join(' > '))
       visit(next, here)
     }
   }
   visit(join(PKG, entry), [])
-  return { files, artboard }
+  return { files, problems }
 }
 
 it('the style data subpath does not import artboard', () => {
   for (const entry of ENTRIES) {
-    const { files, artboard } = closure(entry)
+    const { files, problems } = closure(entry)
     expect(files.size, entry).toBeGreaterThan(1)
-    expect(artboard, `${entry} reaches artboard: ${artboard?.join(' > ')}`).toBeUndefined()
+    expect(problems, entry).toEqual([])
   }
 })
 
 it('the engine still reaches artboard, so the scan sees an import when there is one', () => {
-  expect(closure('src/engine/index.ts').artboard).toBeDefined()
+  expect(
+    closure('src/engine/index.ts').problems.some((p) => p.endsWith('@gladoffice/artboard/model')),
+  ).toBe(true)
 })
 
 it("the data's stroke kinds and motion effects are artboard's", () => {
