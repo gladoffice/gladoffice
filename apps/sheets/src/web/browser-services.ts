@@ -6,8 +6,8 @@ import { toBase64 } from '@gladoffice/platform/base64'
 
 export function createBrowserServices(context: EditorContext) {
   const events = new EventTarget()
-  const subscribe = (name: string, callback: (detail: any) => void) => {
-    const handler = (event: Event) => callback((event as CustomEvent).detail)
+  const subscribe = <T,>(name: string, callback: (detail: T) => void) => {
+    const handler = (event: Event) => callback((event as CustomEvent<T>).detail)
     events.addEventListener(name, handler)
     return () => events.removeEventListener(name, handler)
   }
@@ -30,8 +30,10 @@ export function createBrowserServices(context: EditorContext) {
   const api = {
     // a switch reaches the controller once its dictionaries have loaded
     onLanguageChanged: onLanguageReady,
-    onThemeChanged: (handler: (theme: any) => void) => {
-      queueMicrotask(() => handler(document.documentElement.dataset.theme ?? 'system'))
+    onThemeChanged: (handler: (theme: 'light' | 'dark' | 'system') => void) => {
+      queueMicrotask(() =>
+        handler((document.documentElement.dataset.theme as 'light' | 'dark' | undefined) ?? 'system'),
+      )
       return subscribe('theme', handler)
     },
     getAiPanelPrefs: () => context.platform.settings.get('aiPanelPrefs', defaults),
