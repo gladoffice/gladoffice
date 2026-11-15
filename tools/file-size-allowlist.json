@@ -62,7 +62,6 @@
   "packages/music-core/src/file.ts": 1006,
   "packages/music-core/src/interchange/abc-read.ts": 1256,
   "packages/music-core/src/interchange/musicxml-import.ts": 1002,
-  "packages/music-core/src/ops.ts": 2330,
   "packages/music-core/tools/lilypond/events-to-musicxml.ts": 1575,
   "packages/music-library/src/MusicLibrary.svelte": 1338,
   "packages/scene3d-core/src/doc/doc.ts": 1138,
