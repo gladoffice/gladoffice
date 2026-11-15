@@ -33,13 +33,26 @@ function resolveFile(from: string, spec: string): string | undefined {
   )
 }
 
-/** the `@gladoffice/*` packages the data closure may import (none today) */
-const ALLOWED: readonly string[] = []
+/** the `@gladoffice/*` subpaths the data closure may import; the scan follows them too */
+const ALLOWED: readonly string[] = ['@gladoffice/fonts/face-rule', '@gladoffice/fonts/hosted']
+
+/** an allowed `@gladoffice/<pkg>/<sub>` as the file its package `exports` names */
+function exportFile(spec: string): string | undefined {
+  const [, name, ...sub] = spec.split('/')
+  const dir = join(PKG, '..', name!)
+  const exports = (
+    JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8')) as {
+      exports?: Record<string, unknown>
+    }
+  ).exports
+  const target = exports?.[['.', ...sub].join('/')]
+  return typeof target === 'string' ? join(dir, target) : undefined
+}
 
 /**
  * each module the entry reaches, and what breaks the rule with the chain that reaches it: a
  * `@gladoffice/*` import off `ALLOWED` (artboard among them), a module inside artboard, or a
- * relative import the scan cannot resolve
+ * relative import the scan cannot resolve (docs/spec/stylepick.md 8.2, Data subpaths)
  */
 function closure(entry: string): { files: Set<string>; problems: string[] } {
   const files = new Set<string>()
@@ -52,8 +65,9 @@ function closure(entry: string): { files: Set<string>; problems: string[] } {
       const spec = (m[1] ?? m[2])!
       const here = [...chain, relative(PKG, file)]
       if (spec.startsWith('@gladoffice/')) {
-        const name = spec.split('/').slice(0, 2).join('/')
-        if (!ALLOWED.includes(name)) problems.push([...here, spec].join(' > '))
+        const file = ALLOWED.includes(spec) ? exportFile(spec) : undefined
+        if (file) visit(file, [...here, spec])
+        else problems.push([...here, spec].join(' > '))
         continue
       }
       if (!spec.startsWith('.') || spec.endsWith('.json')) continue
