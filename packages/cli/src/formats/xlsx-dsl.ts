@@ -5,34 +5,16 @@ import {
   parseAddress,
   parseRange,
   rangeAddresses,
-  type RangeBounds,
 } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { InMemoryWorkbookAdapter } from '@gladoffice/xlsx-gateway/domain/in-memory-workbook'
 import type { ChangePlan, WorkbookSnapshot } from '@gladoffice/xlsx-gateway/domain/workbook.types'
-import type {
-  CellFormatPatch,
-  FillPatch,
-  StyleColorInput,
-} from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
-import {
-  normalizeStyleColor,
-  type FillSpec,
-  type StyleColor,
-} from '@gladoffice/xlsx-gateway/domain/style-color'
 import {
   readBasicWorkbook,
   type CellEdit,
   type SheetStructuralOps,
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
-import {
-  parseRelationships,
-  parseSheetElements,
-  type SheetEditPlan,
-} from '@gladoffice/xlsx-gateway/gateway/xlsx-sheets'
+import type { SheetEditPlan } from '@gladoffice/xlsx-gateway/gateway/xlsx-sheets'
 import type { StructuralOp } from '@gladoffice/xlsx-gateway/gateway/xlsx-structure'
-import type { DefinedNameEntry } from '@gladoffice/xlsx-gateway/gateway/xlsx-defined-names'
-import type { SheetNote } from '@gladoffice/xlsx-gateway/gateway/xlsx-notes'
-import type { WorkbookStyleEdit } from '@gladoffice/xlsx-gateway/shared/edit-schemas'
 import {
   expandToPrimitiveOps,
   isLayoutOp,
@@ -41,17 +23,41 @@ import {
   workbookOperationSchema,
   type WorkbookOperation,
 } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
-import JSZip from 'jszip'
 import type { PathContext } from '../fs'
 import { classifyOpError } from '../op-errors'
 import { CliError, EXIT, type ErrorHints, type ErrorReason } from '../result'
-import { formulaSyntaxError } from './formula-syntax'
 import { didYouMean, sheetNotFoundHints } from '../suggest'
 import { chartPathsById, computedValues } from './xlsx'
-import { sortWithFormulas } from './xlsx-sort'
-import { unknownOpField } from './xlsx-catalog'
+import {
+  assertDuplicateSourceUntouched,
+  assertPayloadsFollowShifts,
+  REPLAYED_OPS,
+  replayStructure,
+  shiftBounds,
+  shiftsAfter,
+  type BatchOp,
+} from './xlsx-batch-order'
+import { buildGatewayPayloads, GATEWAY_DSL_OPS, type GatewayPayloads } from './xlsx-gateway-ops'
+import {
+  payloadFileSheets,
+  expandConvertToValues,
+  expandFormulaSort,
+  idByName_,
+  mergePlans,
+  type NormalizedOp,
+  normalizeOp,
+} from './xlsx-dsl-expand'
+import {
+  readWorkbookMeta,
+  diffCells,
+  buildSheetPlan,
+  patchToStyleEdit,
+  mergeStyleEdits,
+  describeError,
+} from './xlsx-dsl-read'
+export { patchToStyleEdit } from './xlsx-dsl-read'
 
-const OP_REJECTED: ErrorHints = {
+export const OP_REJECTED: ErrorHints = {
   reason: 'op_rejected',
   suggestion: 'fix the op against `gladoffice guide sheets`, then resend the whole batch',
 }
@@ -90,7 +96,7 @@ async function resolveChartIds(
 }
 
 /** Pins a rejection to one op so a non-atomic `sheet apply` can drop that op and rerun the rest. */
-function pinned(
+export function pinned(
   index: number,
   op: string,
   message: string,
@@ -102,12 +108,12 @@ function pinned(
   return { failures: [failure], ...extra }
 }
 /** The closest op on the failure itself, as the other domains put it. */
-function withGuess(detail: Record<string, unknown>, guess: string | undefined) {
+export function withGuess(detail: Record<string, unknown>, guess: string | undefined) {
   const [failure] = detail.failures as Record<string, unknown>[]
   if (guess && failure) failure.did_you_mean = guess
   return detail
 }
-function unknownOpSuggestion(op: string): string {
+export function unknownOpSuggestion(op: string): string {
   const guess = didYouMean(op, SUPPORTED_DSL_OPS)
   return guess
     ? `did you mean "${guess}"? (\`gladoffice guide sheets\` lists every op), then resend the whole batch`
@@ -117,26 +123,6 @@ const TWO_BATCHES: ErrorHints = {
   reason: 'op_rejected',
   suggestion: 'split the ops into two `sheet apply` calls',
 }
-import {
-  assertDuplicateSourceUntouched,
-  assertPayloadsFollowShifts,
-  REPLAYED_OPS,
-  replayStructure,
-  shiftBounds,
-  shiftsAfter,
-  type BatchOp,
-} from './xlsx-batch-order'
-import {
-  buildGatewayPayloads,
-  editedCells,
-  GATEWAY_DSL_OPS,
-  REFUSED_DSL_OPS,
-  refusedOpVariant,
-  type GatewayPayloads,
-  type SheetFileState,
-  type SheetTabOps,
-  type WorkbookFileState,
-} from './xlsx-gateway-ops'
 
 /**
  * The sheets AI DSL, headless. The app validates and expands a batch with the
@@ -205,7 +191,7 @@ const ROW_COL = new Set([
   'set_cols_hidden',
 ])
 /** Ops without a worksheet of their own. */
-const NO_SHEET = new Set([
+export const NO_SHEET = new Set([
   'add_sheet',
   'add_defined_name',
   'delete_defined_name',
@@ -624,682 +610,4 @@ export async function runWorkbookDsl(
     plan: labels,
     warnings: [...deletedSheetWarnings, ...convertWarnings, ...plan.warnings, ...gateway.warnings],
   }
-}
-
-/**
- * The per-sheet state a payload op extends. Payload ops follow every shift of
- * their sheet, so the file's filter range and notes are moved along with the
- * grid the gateway's structural pass produces; a sheet deleted in the batch
- * leaves nothing behind for one recreated under its name.
- */
-function payloadFileSheets(
-  fileSheets: ReadonlyMap<string, SheetFileState>,
-  ops: readonly BatchOp[],
-  namesById: ReadonlyMap<string, string>,
-  beforeNames: ReadonlyMap<string, string>,
-): Map<string, SheetFileState> {
-  const out = new Map<string, SheetFileState>()
-  for (const [id, fileName] of namesById) {
-    const state = beforeNames.has(id) ? fileSheets.get(fileName) : undefined
-    if (!state) continue
-    const specs = shiftsAfter(ops, -1, id)
-    if (!specs.length) {
-      out.set(fileName, state)
-      continue
-    }
-    const cell = (row: number, column: number) =>
-      shiftBounds({ startRow: row, endRow: row, startColumn: column, endColumn: column }, specs)
-    const filterRange = state.autoFilter ? shiftBounds(state.autoFilter.range, specs) : null
-    out.set(fileName, {
-      ...state,
-      autoFilter: filterRange ? { ...state.autoFilter!, range: filterRange } : null,
-      hiddenRows: state.hiddenRows.flatMap((row) => cell(row, 0)?.startRow ?? []),
-      notes: state.notes.flatMap((note) => {
-        const moved = cell(note.row, note.column)
-        return moved ? [{ ...note, row: moved.startRow, column: moved.startColumn }] : []
-      }),
-    })
-  }
-  return out
-}
-
-/**
- * The adapter's snapshot holds formulas, not their results, so convert_to_values
- * is rewritten into set_cell ops with the values the workbook engine computes
- * from the file on disk; error results keep their formula. The engine sees none
- * of this batch's cell edits, and precedents can sit anywhere, so any cell edited
- * by an earlier op disqualifies (same rule as add_pivot), except cells an earlier
- * convert froze and nothing rewrote since: those hold the engine's own results.
- */
-async function expandConvertToValues(
-  op: NormalizedOp,
-  before: WorkbookSnapshot,
-  current: WorkbookSnapshot,
-  namesById: Record<string, string>,
-  sourcePath: string | undefined,
-  warnings: string[],
-  frozen: Map<string, unknown>,
-): Promise<NormalizedOp[]> {
-  const index = op.__index
-  const parsed = workbookOperationSchema.safeParse(op)
-  if (!parsed.success || parsed.data.op !== 'convert_to_values') {
-    const message = parsed.success ? 'invalid op' : describeError(parsed.error)
-    throw new CliError(
-      EXIT.usage,
-      `ops[${index}] (${op.op}) rejected: ${message}`,
-      pinned(index, op.op, message),
-      OP_REJECTED,
-    )
-  }
-  const { sheetId, range } = parsed.data
-  const sheetName = namesById[sheetId] ?? sheetId
-  const bounds = parseRange(range)
-  const cells = current.sheets.find((s) => s.id === sheetId)?.cells ?? {}
-  const formulaCells = rangeAddresses(bounds).filter((address) => cells[address]?.formula)
-  if (formulaCells.length === 0) {
-    warnings.push(`ops[${index}] (convert_to_values): no formulas in ${sheetName}!${range}`)
-    return []
-  }
-  const reject = (message: string): never => {
-    throw new CliError(
-      EXIT.usage,
-      `ops[${index}] (convert_to_values): ${message}`,
-      pinned(index, op.op, message),
-      OP_REJECTED,
-    )
-  }
-  const stillFrozen = (cell: string): boolean => {
-    if (!frozen.has(cell)) return false
-    const [sheet, address] = cell.split('!') as [string, string]
-    const id = Object.entries(namesById).find(([, name]) => name === sheet)?.[0] ?? sheet
-    const now = current.sheets.find((s) => s.id === id)?.cells[address]
-    return now?.formula === undefined && (now?.value ?? null) === frozen.get(cell)
-  }
-  const edited = editedCells(before, current, (id) => namesById[id] ?? id).filter(
-    (cell) => !stillFrozen(cell),
-  )
-  if (edited.length) {
-    reject(
-      `earlier ops in this batch edit cells (${edited.slice(0, 5).join(', ')}), which the formula engine cannot see; apply the edits in a previous batch, then convert`,
-    )
-  }
-  if (sourcePath === undefined) reject('needs the workbook file on disk')
-  const values = await computedValues(sourcePath!, sheetName, bounds)
-  const replacements: NormalizedOp[] = []
-  const errors: string[] = []
-  for (const address of formulaCells) {
-    const { row, column } = parseAddress(address)
-    const computed = values.get(`${row}|${column}`)
-    if (!computed || computed.isError) {
-      errors.push(address)
-      continue
-    }
-    replacements.push({ op: 'set_cell', sheetId, address, value: computed.value, __index: index })
-    frozen.set(`${sheetName}!${address}`, computed.value)
-  }
-  if (errors.length) {
-    warnings.push(
-      `ops[${index}] (convert_to_values): ${errors.length} formula(s) evaluate to an error and keep their formula (${errors.slice(0, 5).join(', ')})`,
-    )
-  }
-  return replacements
-}
-
-/**
- * A sort over rows with formulas, which the gateway refuses, becomes the cell writes of
- * the sorted block when every formula stays in its own row (xlsx-sort.ts). A block
- * without formulas is the gateway's own sort_range. Formula keys are the values the
- * engine computes from the file, so cells an earlier op of the batch edited disqualify.
- */
-async function expandFormulaSort(
-  op: NormalizedOp,
-  before: WorkbookSnapshot,
-  current: WorkbookSnapshot,
-  namesById: Record<string, string>,
-  sourcePath: string | undefined,
-): Promise<NormalizedOp[]> {
-  const index = op.__index
-  const parsed = workbookOperationSchema.safeParse(op)
-  if (!parsed.success || parsed.data.op !== 'sort_range') return [op]
-  const { sheetId, range, byColumn, order, hasHeader } = parsed.data
-  let bounds
-  try {
-    bounds = parseRange(range)
-  } catch {
-    return [op]
-  }
-  const cells = current.sheets.find((s) => s.id === sheetId)?.cells ?? {}
-  if (!rangeAddresses(bounds).some((address) => cells[address]?.formula)) return [op]
-  const sheetName =
-    current.sheets.find((s) => s.id === sheetId)?.name ?? namesById[sheetId] ?? sheetId
-  const reject = (message: string): never => {
-    throw new CliError(
-      EXIT.usage,
-      `ops[${index}] (sort_range) rejected: ${message}`,
-      pinned(index, op.op, message),
-      OP_REJECTED,
-    )
-  }
-  let values: Map<string, { value: unknown; isError: boolean }> | undefined
-  const keyColumn = parseAddress(`${byColumn}1`).column
-  const formulaKeys = rangeAddresses(bounds).some(
-    (address) => cells[address]?.formula && parseAddress(address).column === keyColumn,
-  )
-  if (formulaKeys) {
-    const edited = editedCells(before, current, (id) => namesById[id] ?? id)
-    if (edited.length) {
-      reject(
-        `the sort key ${byColumn} holds formulas and earlier ops in this batch edit cells (${edited.slice(0, 5).join(', ')}), which the formula engine cannot see; apply the edits in a previous batch, then sort`,
-      )
-    }
-    if (sourcePath === undefined) reject('needs the workbook file on disk')
-    values = await computedValues(sourcePath!, namesById[sheetId] ?? sheetName, bounds)
-  }
-  try {
-    const writes = sortWithFormulas(
-      { range, byColumn, order, hasHeader },
-      sheetName,
-      (address) => cells[address] ?? { value: null },
-      (address) => {
-        const { row, column } = parseAddress(address)
-        const v = values?.get(`${row}|${column}`)
-        return v && !v.isError ? (v.value as string | number | boolean | null) : null
-      },
-    )
-    return writes.map((w) =>
-      'formula' in w
-        ? { op: 'set_formula', sheetId, address: w.address, formula: w.formula, __index: index }
-        : { op: 'set_cell', sheetId, address: w.address, value: w.value, __index: index },
-    )
-  } catch (err) {
-    return reject(describeError(err))
-  }
-}
-
-function idByName_(idByName: Map<string, string>, id: string): string {
-  return [...idByName].find(([, v]) => v === id)?.[0] ?? id
-}
-
-function mergePlans(plans: ChangePlan[]): ChangePlan {
-  return {
-    transactionId: plans[0]?.transactionId ?? '',
-    baseRevision: plans[0]?.baseRevision ?? 0,
-    cellChanges: plans.flatMap((p) => p.cellChanges),
-    formatChanges: plans.flatMap((p) => p.formatChanges),
-    structuralChanges: plans.flatMap((p) => p.structuralChanges),
-    sheetRenames: plans.flatMap((p) => p.sheetRenames),
-    warnings: plans.flatMap((p) => p.warnings),
-  }
-}
-
-/** Accepts `sheet` (a name) as well as the DSL's `sheetId`; a missing sheet means the default one. */
-type NormalizedOp = Record<string, unknown> & { op: string; __index: number }
-
-function normalizeOp(
-  raw: unknown,
-  index: number,
-  idByName: Map<string, string>,
-  fallbackId: string | undefined,
-): NormalizedOp {
-  if (!raw || typeof raw !== 'object' || typeof (raw as { op?: unknown }).op !== 'string') {
-    throw new CliError(
-      EXIT.usage,
-      `ops[${index}]: each op must be an object with an "op" name`,
-      pinned(index, '', 'each op must be an object with an "op" name', 'invalid_argument'),
-      { reason: 'invalid_argument' },
-    )
-  }
-  const op = { ...(raw as Record<string, unknown>), __index: index } as NormalizedOp
-  if (!(SUPPORTED_DSL_OPS as readonly string[]).includes(op.op)) {
-    const reason = Object.hasOwn(REFUSED_DSL_OPS, op.op) ? REFUSED_DSL_OPS[op.op] : undefined
-    const message = reason
-      ? `"${op.op}" is not available headless (${reason}); use the GladOffice app`
-      : `unknown op "${op.op}"`
-    throw new CliError(
-      EXIT.usage,
-      `ops[${index}]: ${message}`,
-      withGuess(
-        pinned(index, op.op, message, reason ? 'unsupported' : 'unknown_op', {
-          supported: [...SUPPORTED_DSL_OPS],
-          not_available: Object.keys(REFUSED_DSL_OPS),
-        }),
-        reason ? undefined : didYouMean(op.op, SUPPORTED_DSL_OPS),
-      ),
-      {
-        reason: reason ? 'unsupported' : 'unknown_op',
-        suggestion: reason
-          ? 'open the workbook in GladOffice for this edit'
-          : unknownOpSuggestion(op.op),
-      },
-    )
-  }
-  const variant = refusedOpVariant(op)
-  if (variant) {
-    const message = `"${op.op}" with ${variant.variant} is not available headless (${variant.reason}); use the GladOffice app`
-    throw new CliError(
-      EXIT.usage,
-      `ops[${index}]: ${message}`,
-      pinned(index, op.op, message, 'unsupported'),
-      { reason: 'unsupported', suggestion: 'open the workbook in GladOffice for this edit' },
-    )
-  }
-  // same convention as set_range and --cells: a value starting with "=" is a formula,
-  // unless type: "text" says the string is literal cell text
-  const literal = op.op === 'set_cell' && op.type === 'text'
-  if (op.op === 'set_cell') delete op.type
-  if (
-    !literal &&
-    op.op === 'set_cell' &&
-    typeof op.value === 'string' &&
-    op.value.startsWith('=')
-  ) {
-    op.op = 'set_formula'
-    op.formula = op.value
-    delete op.value
-  }
-  rejectMalformedFormulas(op, index)
-  const resolve = (wanted: string): string => {
-    const id =
-      idByName.get(wanted) ?? ([...idByName.values()].includes(wanted) ? wanted : undefined)
-    if (!id) {
-      throw new CliError(
-        EXIT.usage,
-        `ops[${index}]: sheet not found: ${wanted}`,
-        pinned(index, op.op, `sheet not found: ${wanted}`, 'sheet_not_found', {
-          sheets: [...idByName.keys()],
-        }),
-        sheetNotFoundHints(wanted, [...idByName.keys()]),
-      )
-    }
-    return id
-  }
-  const nameToId = (holder: Record<string, unknown>, nameKey: string, idKey: string) => {
-    const wanted = typeof holder[nameKey] === 'string' ? holder[nameKey] : holder[idKey]
-    delete holder[nameKey]
-    if (typeof wanted === 'string') holder[idKey] = resolve(wanted)
-  }
-  nameToId(op, 'sourceSheet', 'sourceSheetId')
-  nameToId(op, 'targetSheet', 'targetSheetId')
-  if (!NO_SHEET.has(op.op)) {
-    nameToId(op, 'sheet', 'sheetId')
-    if (op.sheetId === undefined) op.sheetId = fallbackId
-  }
-  rejectUnknownField(op, index)
-  return op
-}
-
-/** A formula no spreadsheet parses (`=SUM(B2:B3`) is refused before anything is written. */
-function rejectMalformedFormulas(op: NormalizedOp, index: number): void {
-  const formulas: string[] = []
-  if (op.op === 'set_formula' && typeof op.formula === 'string') formulas.push(op.formula)
-  if (op.op === 'set_range' && Array.isArray(op.values))
-    for (const row of op.values as unknown[])
-      if (Array.isArray(row))
-        for (const v of row) if (typeof v === 'string' && v.startsWith('=')) formulas.push(v)
-  for (const formula of formulas) {
-    const problem = formulaSyntaxError(formula)
-    if (!problem) continue
-    const message = `formula "${formula}" cannot be parsed: ${problem}`
-    throw new CliError(
-      EXIT.usage,
-      `ops[${index}] (${op.op}) rejected: ${message}`,
-      pinned(index, op.op, message, 'op_rejected'),
-      { reason: 'op_rejected', suggestion: 'fix the formula and resend the whole batch' },
-    )
-  }
-}
-
-/** A misspelt field (colour for color) is refused with the closest one, as design apply does. */
-function rejectUnknownField(op: NormalizedOp, index: number): void {
-  const { __index: _index, ...fields } = op
-  const hit = unknownOpField(fields)
-  if (!hit) return
-  const known = hit.known
-    .map((k) =>
-      k === 'sheetId'
-        ? 'sheet'
-        : k === 'sourceSheetId'
-          ? 'sourceSheet'
-          : k === 'targetSheetId'
-            ? 'targetSheet'
-            : k,
-    )
-    .filter((k) => k !== 'op')
-  const where = hit.path ? `${hit.path}.` : ''
-  const guess = didYouMean(hit.field, known)
-  const message = `unknown field "${where}${hit.field}"${guess ? ` (did you mean "${where}${guess}"?)` : ''}; ${hit.path ? hit.path : op.op} takes ${known.join(', ')}`
-  throw new CliError(
-    EXIT.usage,
-    `ops[${index}] (${op.op}) rejected: ${message}`,
-    {
-      failures: [
-        {
-          ...classifyOpError(index, op.op, message),
-          ...(guess ? { did_you_mean: guess } : {}),
-        },
-      ],
-    },
-    {
-      reason: 'op_rejected',
-      suggestion: `${guess ? `use "${guess}"` : `use one of the fields guide("sheets", "${op.op}") lists`}, then resend the whole batch`,
-    },
-  )
-}
-
-interface WorkbookMeta extends WorkbookFileState {
-  activeSheet: string | null
-  merges: Map<string, string[]>
-}
-
-/**
- * What readBasicWorkbook does not surface but the payloads need: the active
- * tab, merged ranges, and the per-sheet state the gateway rewrites as a whole
- * (rules, filter, notes) so existing content is carried or the op refused.
- */
-async function readWorkbookMeta(source: Buffer): Promise<WorkbookMeta> {
-  const zip = await JSZip.loadAsync(source)
-  const workbook = (await zip.file('xl/workbook.xml')?.async('string')) ?? ''
-  const rels = (await zip.file('xl/_rels/workbook.xml.rels')?.async('string')) ?? ''
-  const targets = new Map(
-    parseRelationships(rels)
-      .filter((r) => r.id !== undefined && !r.external)
-      .map((r) => [r.id!, partPath(r.target)]),
-  )
-  const sheets = parseSheetElements(workbook).map((sheet) => ({
-    name: sheet.name,
-    path: sheet.relationshipId ? targets.get(sheet.relationshipId) : undefined,
-  }))
-  const active = Number(/<workbookView\b[^>]*\bactiveTab="(\d+)"/.exec(workbook)?.[1] ?? 0)
-  const merges = new Map<string, string[]>()
-  const states = new Map<string, SheetFileState>()
-  for (const sheet of sheets) {
-    if (!sheet.path) continue
-    const xml = await zip.file(sheet.path)?.async('string')
-    if (!xml) continue
-    const refs = [...xml.matchAll(/<mergeCell\b[^>]*\bref="([^"]+)"/g)].map((m) => m[1]!)
-    if (refs.length) merges.set(sheet.name, refs)
-    const filter = /<autoFilter\b[^>]*\bref="([^"]+)"[^>]*(\/>|>[\s\S]*?<\/autoFilter>)/.exec(xml)
-    states.set(sheet.name, {
-      conditionalFormats: (xml.match(/<conditionalFormatting\b/g) ?? []).length,
-      dataValidations: (xml.match(/<dataValidation\b/g) ?? []).length,
-      autoFilter: filter
-        ? { range: parseRange(filter[1]!), hasCriteria: /<filterColumn\b/.test(filter[2]!) }
-        : null,
-      hiddenRows: [...xml.matchAll(/<row\b[^>]*\br="(\d+)"[^>]*\bhidden="(?:1|true)"/g)].map(
-        (m) => Number(m[1]) - 1,
-      ),
-      notes: await readNotes(zip, sheet.path),
-      pivots: await readPivots(zip, sheet.path),
-    })
-  }
-  const tableNames: string[] = []
-  for (const path of Object.keys(zip.files).filter((f) => /^xl\/tables\/[^/]+\.xml$/.test(f))) {
-    const xml = await zip.file(path)!.async('string')
-    const name = /<table\b[^>]*\b(?:displayName|name)="([^"]+)"/.exec(xml)?.[1]
-    if (name) tableNames.push(unescapeXml(name))
-  }
-  return {
-    activeSheet: sheets[active]?.name ?? sheets[0]?.name ?? null,
-    merges,
-    order: sheets.map((s) => s.name),
-    definedNames: readDefinedNames(workbook),
-    tableNames,
-    sheets: states,
-  }
-}
-
-/** Name and output area of every pivot table anchored on the worksheet. */
-async function readPivots(
-  zip: JSZip,
-  sheetPath: string,
-): Promise<{ name: string; range: RangeBounds }[]> {
-  const relsPath = sheetPath.replace(/([^/]+)$/, '_rels/$1.rels')
-  const rels = await zip.file(relsPath)?.async('string')
-  if (!rels) return []
-  const out: { name: string; range: RangeBounds }[] = []
-  for (const rel of parseRelationships(rels)) {
-    if (!/\/pivotTable$/.test(rel.type) || rel.external) continue
-    const xml = await zip
-      .file(normalizePath(`${sheetPath.replace(/[^/]+$/, '')}${rel.target}`))
-      ?.async('string')
-    if (!xml) continue
-    const name = /<pivotTableDefinition\b[^>]*\bname="([^"]*)"/.exec(xml)?.[1]
-    const ref = /<location\b[^>]*\bref="([^"]+)"/.exec(xml)?.[1]
-    if (name && ref) out.push({ name: unescapeXml(name), range: parseRange(ref) })
-  }
-  return out
-}
-
-/** The comments part of a worksheet as gateway notes (the whole set is rewritten on save). */
-async function readNotes(zip: JSZip, sheetPath: string): Promise<SheetNote[]> {
-  const relsPath = sheetPath.replace(/([^/]+)$/, '_rels/$1.rels')
-  const rels = await zip.file(relsPath)?.async('string')
-  if (!rels) return []
-  const rel = parseRelationships(rels).find((r) => /\/comments$/.test(r.type))
-  if (!rel) return []
-  const dir = sheetPath.slice(0, sheetPath.lastIndexOf('/') + 1)
-  const target = rel.target.startsWith('/')
-    ? rel.target.slice(1)
-    : normalizePath(`${dir}${rel.target}`)
-  const xml = await zip.file(target)?.async('string')
-  if (!xml) return []
-  const authors = [...xml.matchAll(/<author>([\s\S]*?)<\/author>/g)].map((m) => unescapeXml(m[1]!))
-  const notes: SheetNote[] = []
-  for (const m of xml.matchAll(/<comment\b([^>]*)>([\s\S]*?)<\/comment>/g)) {
-    const ref = /\bref="([^"]+)"/.exec(m[1]!)?.[1]
-    if (!ref) continue
-    const authorId = /\bauthorId="(\d+)"/.exec(m[1]!)?.[1]
-    const { row, column } = parseAddress(ref)
-    const text = [...m[2]!.matchAll(/<t\b[^>]*>([\s\S]*?)<\/t>/g)]
-      .map((t) => unescapeXml(t[1]!))
-      .join('')
-    notes.push({ row, column, author: authors[Number(authorId ?? 0)] ?? '', text })
-  }
-  return notes
-}
-
-/** Modeled names only: Excel's `_xlnm.*` built-ins and hidden names stay in the file untouched. */
-function readDefinedNames(workbookXml: string): DefinedNameEntry[] {
-  const out: DefinedNameEntry[] = []
-  for (const m of workbookXml.matchAll(/<definedName\b([^>]*)>([\s\S]*?)<\/definedName>/g)) {
-    const attrs = m[1]!
-    const name = unescapeXml(/\bname="([^"]*)"/.exec(attrs)?.[1] ?? '')
-    if (!name || name.startsWith('_xlnm') || /\bhidden="(?:1|true)"/.test(attrs)) continue
-    const local = /\blocalSheetId="(\d+)"/.exec(attrs)?.[1]
-    out.push({
-      name,
-      formula: unescapeXml(m[2]!),
-      ...(local === undefined ? {} : { sheetIndex: Number(local) }),
-    })
-  }
-  return out
-}
-
-function normalizePath(path: string): string {
-  const parts: string[] = []
-  for (const seg of path.split('/')) {
-    if (seg === '..') parts.pop()
-    else if (seg !== '.' && seg !== '') parts.push(seg)
-  }
-  return parts.join('/')
-}
-
-function unescapeXml(text: string): string {
-  return text
-    .replaceAll('&lt;', '<')
-    .replaceAll('&gt;', '>')
-    .replaceAll('&quot;', '"')
-    .replaceAll('&apos;', "'")
-    .replaceAll('&amp;', '&')
-}
-
-/** Relationship targets come absolute ("/xl/…"), package-relative ("xl/…") or relative to xl/. */
-function partPath(target: string): string {
-  const t = target.replace(/^\.\//, '')
-  if (t.startsWith('/')) return t.slice(1)
-  return t.startsWith('xl/') ? t : `xl/${t}`
-}
-
-function diffCells(
-  before: WorkbookSnapshot,
-  after: WorkbookSnapshot,
-  namesById: Map<string, string>,
-): CellEdit[] {
-  const out: CellEdit[] = []
-  const previous = new Map(before.sheets.map((s) => [s.id, s]))
-  for (const sheet of after.sheets) {
-    const sheetName = namesById.get(sheet.id) ?? sheet.name
-    const prior = previous.get(sheet.id)
-    const addresses = new Set([...Object.keys(sheet.cells), ...Object.keys(prior?.cells ?? {})])
-    for (const address of addresses) {
-      const a = sheet.cells[address]
-      const b = prior?.cells[address]
-      if (sameCell(a, b)) continue
-      const { row, column } = parseAddress(address)
-      out.push({
-        sheetName,
-        row,
-        column,
-        writeValue: true,
-        cell: a
-          ? { value: a.value, ...(a.formula ? { formula: a.formula } : {}) }
-          : { value: null },
-      })
-    }
-  }
-  return out
-}
-
-function sameCell(
-  a: { value: unknown; formula?: string | undefined } | undefined,
-  b: { value: unknown; formula?: string | undefined } | undefined,
-): boolean {
-  const av = a?.value ?? null
-  const bv = b?.value ?? null
-  return av === bv && (a?.formula ?? null) === (b?.formula ?? null)
-}
-
-function buildSheetPlan(
-  before: WorkbookSnapshot,
-  after: WorkbookSnapshot,
-  renames: SheetEditPlan['renames'],
-  tabs: SheetTabOps,
-  fileOrder: string[],
-): SheetEditPlan | undefined {
-  const beforeIds = new Set(before.sheets.map((s) => s.id))
-  const afterIds = new Set(after.sheets.map((s) => s.id))
-  const additions = [
-    ...after.sheets.filter((s) => !beforeIds.has(s.id)).map((s) => ({ name: s.name })),
-    ...tabs.duplicates.map((d) => ({ name: d.name, sourceSheetName: d.source })),
-  ]
-  const removals = before.sheets.filter((s) => !afterIds.has(s.id)).map((s) => s.name)
-  if (
-    additions.length === 0 &&
-    removals.length === 0 &&
-    renames.length === 0 &&
-    tabs.moves.length === 0 &&
-    tabs.hidden.length === 0
-  ) {
-    return undefined
-  }
-  const renamed = new Map(renames.map((r) => [r.sheetName, r.newName]))
-  const finalName = (original: string) => renamed.get(original) ?? original
-  const order = [
-    ...fileOrder.filter((n) => !removals.includes(n)).map(finalName),
-    ...additions.map((a) => a.name),
-  ]
-  for (const move of tabs.moves) {
-    const current = finalName(move.name)
-    const at = order.indexOf(current)
-    if (at < 0) continue
-    order.splice(at, 1)
-    order.splice(Math.min(move.position - 1, order.length), 0, current)
-  }
-  return {
-    renames,
-    additions,
-    removals,
-    order,
-    ...(tabs.hidden.length
-      ? { hiddenChanges: tabs.hidden.map((h) => ({ sheetName: h.name, hidden: h.hidden })) }
-      : {}),
-    orderChanged: tabs.moves.length > 0,
-  }
-}
-
-/** DSL format patch → the gateway's style delta (the app does this via Univer's style model). */
-export function patchToStyleEdit(p: CellFormatPatch): WorkbookStyleEdit {
-  const out: Record<string, unknown> = {}
-  for (const k of ['bold', 'italic', 'underline', 'strikethrough', 'wrapText'] as const) {
-    if (p[k] !== undefined) out[k] = p[k] ?? false
-  }
-  if (p.fontFamily) out.fontFamily = p.fontFamily
-  if (typeof p.fontSize === 'number') out.fontSize = p.fontSize
-  if (p.fontColor !== undefined) out.fontColor = styleColor(p.fontColor)
-  if (p.fill !== undefined) out.fill = p.fill === null ? null : fillSpec(p.fill)
-  else if (p.fillColor !== undefined) out.fillColor = styleColor(p.fillColor)
-  if (p.numberFormat !== undefined) out.numberFormat = p.numberFormat ?? 'General'
-  if (p.horizontalAlign) out.horizontalAlignment = p.horizontalAlign
-  if (p.verticalAlign) out.verticalAlignment = p.verticalAlign
-  if (p.indent !== undefined) out.indent = p.indent ?? 0
-  if (p.textRotation !== undefined) {
-    const r = p.textRotation
-    // DSL: -90 (clockwise) … 90 (counterclockwise) or 'vertical'; OOXML: 0-90 ccw, 91-180 = clockwise + 90, 255 stacked
-    out.textRotation = r === null ? 0 : r === 'vertical' ? 255 : r >= 0 ? r : 90 - r
-  }
-  if (p.border) {
-    const edge =
-      p.border.type === 'none'
-        ? null
-        : {
-            style: 'thin' as const,
-            ...(p.border.color ? { color: normalizeStyleColor(p.border.color) } : {}),
-          }
-    const sides =
-      p.border.type === 'all' || p.border.type === 'none'
-        ? ['Top', 'Bottom', 'Left', 'Right']
-        : [p.border.type[0]!.toUpperCase() + p.border.type.slice(1)]
-    for (const side of sides) out[`border${side}`] = edge
-  }
-  return out as WorkbookStyleEdit
-}
-
-// fill and fillColor share one xf slot and the stylesheet prefers fill, so a later
-// patch must evict the other key instead of sitting beside it
-function mergeStyleEdits(base: WorkbookStyleEdit, patch: WorkbookStyleEdit): WorkbookStyleEdit {
-  const merged = { ...base, ...patch }
-  if (patch.fill !== undefined) delete merged.fillColor
-  else if (patch.fillColor !== undefined) delete merged.fill
-  return merged
-}
-
-function styleColor(color: StyleColorInput | null): StyleColor | null {
-  return color === null ? null : normalizeStyleColor(color)
-}
-
-function fillSpec(fill: FillPatch): FillSpec {
-  if ('gradient' in fill) {
-    return {
-      gradient: {
-        ...fill.gradient,
-        stops: fill.gradient.stops.map((stop) => ({
-          position: stop.position,
-          color: normalizeStyleColor(stop.color),
-        })),
-      },
-    }
-  }
-  return {
-    pattern: fill.pattern,
-    fg: normalizeStyleColor(fill.fg),
-    ...(fill.bg === undefined ? {} : { bg: normalizeStyleColor(fill.bg) }),
-  }
-}
-
-function describeError(err: unknown): string {
-  if (err && typeof err === 'object' && 'issues' in err) {
-    const issues = (err as { issues: { path: (string | number)[]; message: string }[] }).issues
-    return issues.map((i) => `${i.path.join('.') || 'batch'}: ${i.message}`).join('; ')
-  }
-  return err instanceof Error ? err.message : String(err)
 }

@@ -1,0 +1,234 @@
+// SPDX-License-Identifier: Apache-2.0
+// The score drawing's constants and VexFlow notes (notation.ts): durations, ornaments, stems, placed notes.
+import {
+  Annotation,
+  Articulation,
+  Fraction,
+  GraceNote,
+  Modifier,
+  Ornament,
+  Dot,
+  Stave,
+  StaveNote,
+  Stroke,
+} from 'vexflow/core'
+import {
+  TICKS_PER_WHOLE,
+  durationTicks,
+  spell,
+  type KeyInfo,
+  type OrnamentType,
+  type VoiceNo,
+  type WrittenAlter,
+} from '@gladoffice/music-core'
+import { isRest, type Clef, type StaffEvent } from './staff-events'
+
+/** Accompaniment notes: a lighter document ink, the same in both themes and in exports. */
+export const LIGHT_INK = '#5c5c5c'
+
+/** The first stave's top in the system: room above for chord symbols and high notes. */
+export const STAVE_Y = 144
+/** From one staff's top to the next one's, with room for ledger lines between them. */
+export const STAFF_GAP = 152
+/** Lyrics: the words' size, a verse's line height, and their baseline below the staff. */
+export const LYRIC_SIZE = 12
+export const LYRIC_LINE = 20
+export const LYRIC_GAP = 26
+/** below the dynamics and hairpins a staff has, and below its pedal marks */
+export const LYRIC_BELOW_DYNAMICS = 50
+export const LYRIC_BELOW_PEDAL = 80
+/** Below the last stave: low notes and their stems. */
+const BELOW = 152
+
+export const systemHeight = (staves: number) => STAVE_Y + (staves - 1) * STAFF_GAP + BELOW
+
+const DURATIONS: Record<number, string> = {
+  1: 'w',
+  2: 'h',
+  4: 'q',
+  8: '8',
+  16: '16',
+  32: '32',
+  64: '64',
+}
+/** Where a rest sits: a whole rest hangs from the fourth line, others centre on the third. */
+const REST_KEYS: Record<Clef, { whole: string; other: string }> = {
+  treble: { whole: 'd/5', other: 'b/4' },
+  bass: { whole: 'f/3', other: 'd/3' },
+  alto: { whole: 'e/4', other: 'c/4' },
+  tenor: { whole: 'c/4', other: 'a/3' },
+  percussion: { whole: 'd/5', other: 'b/4' },
+}
+
+function keyOf(midi: number, key: KeyInfo): string {
+  const s = spell(midi, key)
+  const accidental = s.alt > 0 ? '#'.repeat(s.alt) : s.alt < 0 ? 'b'.repeat(-s.alt) : ''
+  return `${'cdefgab'[s.letter]}${accidental}/${s.octave}`
+}
+
+/**
+ * VexFlow's ornament names. Its `mordent` is the short trill (an inverted mordent, upper
+ * auxiliary) and its `mordentInverted` the mordent with the stroke (lower auxiliary).
+ */
+const ORNAMENT_CODES: Record<OrnamentType, string> = {
+  trill: 'tr',
+  turn: 'turn',
+  delayedTurn: 'turn',
+  invertedTurn: 'turnInverted',
+  delayedInvertedTurn: 'turnInverted',
+  mordent: 'mordentInverted',
+  invertedMordent: 'mordent',
+}
+const ACCIDENTAL_CODES: Record<WrittenAlter, string> = {
+  [-2]: 'bb',
+  [-1]: 'b',
+  0: 'n',
+  1: '#',
+  2: '##',
+}
+
+/** Indexes of the events drawn at twice their value: both notes of a two-note tremolo. */
+function tremoloPairs(events: StaffEvent[]): Set<number> {
+  const doubled = new Set<number>()
+  events.forEach((e, i) => {
+    if (!e.trem?.pair || e.grace) return
+    const next = events.findIndex((other, j) => j > i && !other.grace)
+    if (next < 0) return
+    doubled.add(i)
+    doubled.add(next)
+  })
+  return doubled
+}
+
+/** A drawn stem: its x and its two ends, top first. */
+export function stemOf(note: StaveNote): { x: number; top: number; bottom: number } {
+  const { topY, baseY } = note.getStemExtents()
+  return { x: note.getStemX(), top: Math.min(topY, baseY), bottom: Math.max(topY, baseY) }
+}
+
+/**
+ * One bar of one staff as VexFlow notes; a bar that is one rest is a whole-measure rest.
+ * `shifts` moves each event's drawn pitches by semitones (an ottava line over it).
+ */
+export function staveNotes(
+  events: StaffEvent[],
+  clef: Clef,
+  key: KeyInfo,
+  barTicks: number,
+  partial = false,
+  shifts: number[] = [],
+): StaveNote[] {
+  const fullRest =
+    !partial &&
+    events.length === 1 &&
+    isRest(events[0]!) &&
+    durationTicks(events[0]!.dur) === barTicks
+  const lines = clef === 'percussion' ? 'treble' : clef
+  const doubled = tremoloPairs(events)
+  return events.map((event, i) => {
+    const rest = isRest(event)
+    // A two-note tremolo is drawn at twice its value; the formatter keeps its own ticks.
+    const twice = doubled.has(i) && event.dur.base > 1
+    const base = twice ? event.dur.base / 2 : event.dur.base
+    const keys = fullRest
+      ? [REST_KEYS[clef].whole]
+      : rest
+        ? [event.dur.base === 1 ? REST_KEYS[clef].whole : REST_KEYS[clef].other]
+        : event.perc?.length
+          ? event.perc
+          : event.pitches!.map((p) => keyOf(p + (shifts[i] ?? 0), key))
+    const options = {
+      autoStem: true,
+      keys,
+      duration: fullRest ? 'wr' : `${DURATIONS[base]}${rest ? 'r' : ''}`,
+      dots: fullRest ? 0 : (event.dur.dots ?? 0),
+      clef: lines,
+      alignCenter: fullRest,
+      ...(fullRest ? { durationOverride: new Fraction(barTicks, TICKS_PER_WHOLE) } : {}),
+      ...(twice
+        ? { durationOverride: new Fraction(durationTicks(event.dur), TICKS_PER_WHOLE) }
+        : {}),
+    }
+    const note = event.grace
+      ? new GraceNote({ ...options, slash: event.grace === 'acciaccatura' })
+      : new StaveNote(options)
+    for (let d = 0; d < (fullRest ? 0 : (event.dur.dots ?? 0)); d++)
+      Dot.buildAndAttach([note], { all: true })
+    const arts = {
+      staccato: '\ue4a2',
+      accent: '\ue4a0',
+      tenuto: '\ue4a4',
+      fermata: '\ue4c0',
+      staccatissimo: '\ue4a6',
+      marcato: '\ue4ac',
+    }
+    for (const art of event.art ?? [])
+      note.addModifier(new Articulation(arts[art]).setPosition(Modifier.Position.ABOVE), 0)
+    // A rolled chord: a wavy line before it, ending in a downward arrowhead for `down`.
+    if (event.arp && !rest && !event.perc?.length && keys.length > 1)
+      note.addModifier(
+        new Stroke(
+          event.arp === 'down' ? Stroke.Type.ROLL_UP : Stroke.Type.ARPEGGIO_DIRECTIONLESS,
+          { allVoices: false },
+        ),
+        0,
+      )
+    if (event.orn && !rest) {
+      const ornament = new Ornament(ORNAMENT_CODES[event.orn.type])
+      if (event.orn.type === 'delayedTurn' || event.orn.type === 'delayedInvertedTurn')
+        ornament.setDelayed(true)
+      if (event.orn.accUpper !== undefined)
+        ornament.setUpperAccidental(ACCIDENTAL_CODES[event.orn.accUpper])
+      if (event.orn.accLower !== undefined)
+        ornament.setLowerAccidental(ACCIDENTAL_CODES[event.orn.accLower])
+      note.addModifier(ornament, 0)
+    }
+    if (event.dyn)
+      note.addModifier(
+        new Annotation(event.dyn)
+          .setFont('serif', 14, 'bold', 'italic')
+          .setVerticalJustification(Annotation.VerticalJustify.BOTTOM),
+        0,
+      )
+    return note
+  })
+}
+
+export type Placed = {
+  note: StaveNote
+  event: StaffEvent
+  start: number
+  ticks: number
+  index: number
+  voice: VoiceNo
+  stave: Stave
+  /** the bar's length in ticks */
+  barTicks: number
+  /** the bar has several voices on this staff: stems follow the voice */
+  multi: boolean
+}
+
+export const near = (p: Placed, x0: number, x1: number) => {
+  const x = p.note.getAbsoluteX()
+  return x + 14 >= x0 && x - 4 <= x1
+}
+
+/**
+ * The x of a tick inside p's bar: between the staff's neighbouring onsets (any voice),
+ * in proportion to time, as the playback cursor; the bar's end closes the grid.
+ */
+export const timeX = (line: Placed[], p: Placed, tick: number) => {
+  const at = new Map<number, number>()
+  for (const q of line)
+    if (q.stave === p.stave && !q.event.grace && q.ticks > 0 && q.ticks < q.barTicks)
+      at.set(q.start, Math.min(at.get(q.start) ?? Infinity, q.note.getAbsoluteX()))
+  at.set(p.start, p.note.getAbsoluteX())
+  at.set(p.barTicks, p.stave.getX() + p.stave.getWidth())
+  const grid = [...at.entries()].filter(([t]) => t >= p.start).sort((a, b) => a[0] - b[0])
+  for (let i = 0; i < grid.length - 1; i++) {
+    const [t0, x0] = grid[i]!,
+      [t1, x1] = grid[i + 1]!
+    if (tick < t1) return x0 + ((tick - t0) / (t1 - t0)) * (x1 - x0)
+  }
+  return grid.at(-1)![1]
+}

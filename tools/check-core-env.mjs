@@ -85,6 +85,8 @@ const ALLOWED_SUBPATHS = new Set([
   '@gladoffice/platform/features',
   '@gladoffice/platform/text',
   '@gladoffice/platform/text-legacy',
+  '@gladoffice/platform/escape',
+  '@gladoffice/platform/part-path',
   // the React-free subpaths of @gladoffice/ui (React-free subpaths of `@gladoffice/ui`)
   '@gladoffice/ui/font-list',
   '@gladoffice/ui/pasted-html',
@@ -92,6 +94,7 @@ const ALLOWED_SUBPATHS = new Set([
   '@gladoffice/ui/scroll-into-view',
   '@gladoffice/ui/shape-clip',
   '@gladoffice/ui/wordart-presets',
+  '@gladoffice/ui/toast-bus',
   // the artboard model's font fallbacks, script tables and hosted-font list, and the
   // yield helper
   '@gladoffice/fonts/fallback',
@@ -170,7 +173,6 @@ const ALLOWED = {
         'HTMLElement',
         'DOMParser',
         'Image',
-        'FileReader',
         'getComputedStyle',
         'requestAnimationFrame',
         'cancelAnimationFrame',
@@ -192,7 +194,11 @@ const ALLOWED = {
       names: ['Node', 'DOMParser'],
       reason: `reads HTML into the document: ${EDITOR_DOM}`,
     },
-    { path: 'src/ai/tools/tool-helpers.ts', names: ['Image'], reason: `reads a picture's size: ${EDITOR_DOM}` },
+    {
+      path: 'src/ai/tools/tool-helpers.ts',
+      names: ['Image'],
+      reason: `reads a picture's size: ${EDITOR_DOM}`,
+    },
     { path: 'src/dom-range.ts', names: ['document'], reason: `probe ranges: ${EDITOR_DOM}` },
     {
       path: 'src/font-check.ts',
@@ -296,6 +302,14 @@ const ALLOWED = {
       path: 'src/agent/script-fonts.ts',
       names: ['../../../fonts/src/scripts.mjs'],
       reason: "the fonts' script table shared with the build tools: plain JavaScript",
+    },
+  ],
+  platform: [
+    {
+      path: 'src/base64.ts',
+      names: ['FileReader'],
+      reason:
+        "blobToDataUrl reads a Blob with the browser's FileReader (pages and workers); the byte helpers need none",
     },
   ],
   ui: [
