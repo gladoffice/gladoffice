@@ -1,21 +1,20 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * The static site pages' HTML helpers, split out of site-pages.ts: escaping, links, credit
+ * The static site pages' HTML helpers, split out of site-pages.ts: links, credit
  * links, the external-link treatment and the search and social head tags.
  */
 import { htmlLang, type Lang } from '../../../packages/i18n/src/index'
 import type { SiteStrings } from '../site'
+import { escapeMarkup } from '../../../packages/platform/src/escape'
 
-export const escape = (text: string) =>
-  text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
-export const fileHref = (href: string) => ` data-file-href="${escape(href)}"`
+export const fileHref = (href: string) => ` data-file-href="${escapeMarkup(href)}"`
 export const link = (href: string, text: string) => {
   const attrs = /^(https:|mailto:)/.test(href)
     ? ' target="_blank" rel="noopener noreferrer"'
     : /(?:about|privacy|licenses|connector)$/.test(href)
       ? fileHref(`${href}.html`)
       : ''
-  return `<a href="${escape(href)}"${attrs}>${escape(text)}</a>`
+  return `<a href="${escapeMarkup(href)}"${attrs}>${escapeMarkup(text)}</a>`
 }
 
 /** Apply the site link treatment after translated placeholders and credit links render. */
@@ -37,7 +36,7 @@ export function decorateExternalLinks(html: string, strings: SiteStrings, siteUr
     )
     .replace(
       '</body>',
-      `<span class="site-link-hint" id="site-external-link-hint">${escape(strings.opensInNewTab)}</span>\n</body>`,
+      `<span class="site-link-hint" id="site-external-link-hint">${escapeMarkup(strings.opensInNewTab)}</span>\n</body>`,
     )
 }
 
@@ -154,28 +153,28 @@ export function headTags(options: {
 }): string {
   const { siteUrl, path, lang, langs, alternate } = options
   const url = siteUrl + path
-  const title = escape(options.title)
-  const description = escape(options.description)
-  const image = escape(OG_IMAGE.url(siteUrl))
+  const title = escapeMarkup(options.title)
+  const description = escapeMarkup(options.description)
+  const image = escapeMarkup(OG_IMAGE.url(siteUrl))
   const meta = (attribute: 'name' | 'property', key: string, content: string | number) =>
     `<meta ${attribute}="${key}" content="${content}">`
   return [
     meta('name', 'description', description),
-    `<link rel="canonical" href="${escape(url)}">`,
+    `<link rel="canonical" href="${escapeMarkup(url)}">`,
     ...(alternate
       ? [
           ...langs.map(
             (other) =>
-              `<link rel="alternate" hreflang="${hreflang(other)}" href="${escape(siteUrl + alternate(other))}">`,
+              `<link rel="alternate" hreflang="${hreflang(other)}" href="${escapeMarkup(siteUrl + alternate(other))}">`,
           ),
-          `<link rel="alternate" hreflang="x-default" href="${escape(siteUrl + (options.xDefault ?? path))}">`,
+          `<link rel="alternate" hreflang="x-default" href="${escapeMarkup(siteUrl + (options.xDefault ?? path))}">`,
         ]
       : []),
     meta('property', 'og:type', 'website'),
     meta('property', 'og:site_name', 'GladOffice'),
     meta('property', 'og:title', title),
     meta('property', 'og:description', description),
-    meta('property', 'og:url', escape(url)),
+    meta('property', 'og:url', escapeMarkup(url)),
     meta('property', 'og:locale', ogLocale(lang)),
     ...langs
       .filter((other) => other !== lang)
@@ -183,11 +182,11 @@ export function headTags(options: {
     meta('property', 'og:image', image),
     meta('property', 'og:image:width', OG_IMAGE.width),
     meta('property', 'og:image:height', OG_IMAGE.height),
-    meta('property', 'og:image:alt', escape(OG_IMAGE.alt)),
+    meta('property', 'og:image:alt', escapeMarkup(OG_IMAGE.alt)),
     meta('name', 'twitter:card', 'summary_large_image'),
     meta('name', 'twitter:title', title),
     meta('name', 'twitter:description', description),
     meta('name', 'twitter:image', image),
-    meta('name', 'twitter:image:alt', escape(OG_IMAGE.alt)),
+    meta('name', 'twitter:image:alt', escapeMarkup(OG_IMAGE.alt)),
   ].join('\n')
 }

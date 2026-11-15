@@ -47,6 +47,7 @@ import { drawnGeometry, drawnSvg } from '../utils/drawn'
 import { embedPlaceholderSvg } from '../embed/embed'
 import { createText } from '../utils/factory'
 import { imageFilterCss } from '../utils/image-filters'
+import { escapeMarkup } from '@gladoffice/platform/escape'
 
 /**
  * Editable vector SVG of a page: shapes are real paths, text is real <text> (Google Fonts
@@ -86,9 +87,6 @@ interface SvgOptions {
 
 const n = (v: number) => String(Math.round(v * 100) / 100)
 
-const ESC: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }
-const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ESC[c])
-
 // ───────────────────────────────────────────── paths
 
 export { scalePath } from '../utils/pathCommands'
@@ -114,7 +112,7 @@ class Defs {
 function gradientDef(defs: Defs, fill: GradientFill, box?: { w: number; h: number }): string {
   const id = defs.id()
   const stops = gradientSvgStops(fill)
-    .map((s) => `<stop offset="${s.offset}" stop-color="${esc(s.color)}"/>`)
+    .map((s) => `<stop offset="${s.offset}" stop-color="${escapeMarkup(s.color)}"/>`)
     .join('')
   if (box) {
     // page backgrounds follow CSS gradients (the angle is in pixels, not in the box)
@@ -146,14 +144,14 @@ function gradientDef(defs: Defs, fill: GradientFill, box?: { w: number; h: numbe
 }
 
 function paint(defs: Defs, fill: Fill, box?: { w: number; h: number }): string {
-  return isGradient(fill) ? gradientDef(defs, fill, box) : esc(fill)
+  return isGradient(fill) ? gradientDef(defs, fill, box) : escapeMarkup(fill)
 }
 
 function shadowFilter(defs: Defs, shadow?: Shadow): string {
   if (!shadow) return ''
   const id = defs.id()
   defs.add(
-    `<filter id="${id}" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="${n(shadow.x)}" dy="${n(shadow.y)}" stdDeviation="${n(shadow.blur / 2)}" flood-color="${esc(shadow.color)}"/></filter>`,
+    `<filter id="${id}" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="${n(shadow.x)}" dy="${n(shadow.y)}" stdDeviation="${n(shadow.blur / 2)}" flood-color="${escapeMarkup(shadow.color)}"/></filter>`,
   )
   return ` filter="url(#${id})"`
 }
@@ -177,7 +175,7 @@ function shadowLayers(
   defs.add(
     `<filter id="${blur}" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="${n(shadow.blur / 2)}"/></filter>`,
   )
-  const color = esc(shadow.color)
+  const color = escapeMarkup(shadow.color)
   if (!shadow.inner)
     return {
       filter: '',
@@ -211,7 +209,7 @@ function pictureFill(defs: Defs, image: BackgroundImage, w: number, h: number): 
   const size = `width="${n(tile.width)}" height="${n(tile.height)}"`
   const opacity = image.transparency ? ` opacity="${n(1 - image.transparency)}"` : ''
   defs.add(
-    `<pattern id="${id}" patternUnits="userSpaceOnUse" ${size}><image href="${esc(image.src)}" ${size} preserveAspectRatio="none"${opacity}/></pattern>`,
+    `<pattern id="${id}" patternUnits="userSpaceOnUse" ${size}><image href="${escapeMarkup(image.src)}" ${size} preserveAspectRatio="none"${opacity}/></pattern>`,
   )
   return `url(#${id})`
 }
@@ -220,7 +218,7 @@ function pictureFill(defs: Defs, image: BackgroundImage, w: number, h: number): 
 function patternFill(defs: Defs, pattern: PatternFill): string {
   const id = defs.id()
   defs.add(
-    `<pattern id="${id}" patternUnits="userSpaceOnUse" width="${PATTERN_CELL}" height="${PATTERN_CELL}" viewBox="0 0 8 8"><rect width="8" height="8" fill="${esc(pattern.bg)}"/><path d="${patternPath(pattern.preset)}" fill="${esc(pattern.fg)}" shape-rendering="crispEdges"/></pattern>`,
+    `<pattern id="${id}" patternUnits="userSpaceOnUse" width="${PATTERN_CELL}" height="${PATTERN_CELL}" viewBox="0 0 8 8"><rect width="8" height="8" fill="${escapeMarkup(pattern.bg)}"/><path d="${patternPath(pattern.preset)}" fill="${escapeMarkup(pattern.fg)}" shape-rendering="crispEdges"/></pattern>`,
   )
   return `url(#${id})`
 }
@@ -258,7 +256,7 @@ function shapeSvg(el: ShapeElement, defs: Defs): string {
     el.strokeWidth > 0 && !drawn
       ? el.strokeGradient
         ? gradientDef(defs, el.strokeGradient)
-        : esc(el.stroke ?? '#000')
+        : escapeMarkup(el.stroke ?? '#000')
       : ''
   const bands = el.strokeWidth > 0 && !drawn ? compoundBands(el.strokeCompound) : []
   const stroke = strokePaint && !bands.length ? line(strokePaint, el.strokeWidth) : ''
@@ -347,18 +345,18 @@ function imageSvg(el: ImageElement, defs: Defs): string {
       recolor = ` filter="url(#${id})"`
     }
     // an animated SVG picture is its un-animated drawing (a still file, the same everywhere)
-    body = `<g${flip(el)}><image href="${esc(artworkStill(el.src))}" x="${n(left)}" y="${n(top)}" width="${n(imgW)}" height="${n(imgH)}" preserveAspectRatio="none"${recolor}${filterCss(el)}/></g>`
+    body = `<g${flip(el)}><image href="${escapeMarkup(artworkStill(el.src))}" x="${n(left)}" y="${n(top)}" width="${n(imgW)}" height="${n(imgH)}" preserveAspectRatio="none"${recolor}${filterCss(el)}/></g>`
   } else body = `<rect width="${n(el.width)}" height="${n(el.height)}" fill="#eef0f4"/>`
   let border = ''
   if (el.borderWidth && el.borderColor && outline) {
     // along the shape, inside it: a stroke twice the border's width, clipped
-    body += `<path d="${outline.d}"${rule} fill="none" stroke="${esc(el.borderColor)}" stroke-width="${n(el.borderWidth * 2)}" stroke-linejoin="round"/>`
+    body += `<path d="${outline.d}"${rule} fill="none" stroke="${escapeMarkup(el.borderColor)}" stroke-width="${n(el.borderWidth * 2)}" stroke-linejoin="round"/>`
   } else if (el.borderWidth && el.borderColor) {
     const b = el.borderWidth
     border =
       el.radius === 'circle'
-        ? `<ellipse cx="${n(el.width / 2)}" cy="${n(el.height / 2)}" rx="${n((el.width - b) / 2)}" ry="${n((el.height - b) / 2)}" fill="none" stroke="${esc(el.borderColor)}" stroke-width="${n(b)}"/>`
-        : `<rect x="${n(b / 2)}" y="${n(b / 2)}" width="${n(el.width - b)}" height="${n(el.height - b)}"${el.radius ? ` rx="${n(Math.max(0, el.radius - b / 2))}"` : ''} fill="none" stroke="${esc(el.borderColor)}" stroke-width="${n(b)}"/>`
+        ? `<ellipse cx="${n(el.width / 2)}" cy="${n(el.height / 2)}" rx="${n((el.width - b) / 2)}" ry="${n((el.height - b) / 2)}" fill="none" stroke="${escapeMarkup(el.borderColor)}" stroke-width="${n(b)}"/>`
+        : `<rect x="${n(b / 2)}" y="${n(b / 2)}" width="${n(el.width - b)}" height="${n(el.height - b)}"${el.radius ? ` rx="${n(Math.max(0, el.radius - b / 2))}"` : ''} fill="none" stroke="${escapeMarkup(el.borderColor)}" stroke-width="${n(b)}"/>`
   }
   return `${shadow.under}<g${shadow.filter}><g clip-path="url(#${clip})">${body}</g>${border}</g>${shadow.over}`
 }
@@ -369,7 +367,7 @@ function lineSvg(el: LineElement, defs: Defs): string {
   const y = h / 2
   const sw = el.strokeWidth
   const s = Math.max(sw * 3, 10)
-  const stroke = esc(el.stroke)
+  const stroke = escapeMarkup(el.stroke)
   const dash = el.strokeDash
     ? el.strokeDash.values.map((v) => v * el.strokeWidth).join(' ')
     : el.strokeStyle === 'dashed'
@@ -534,7 +532,7 @@ function axesAttrs(
     variation && `font-variation-settings:${variationSettings(variation)}`,
     root && 'font-optical-sizing:none',
   ].filter(Boolean)
-  return `${stretch}${css.length ? ` style="${esc(css.join(';'))}"` : ''}`
+  return `${stretch}${css.length ? ` style="${escapeMarkup(css.join(';'))}"` : ''}`
 }
 
 /** the attributes a run's tspan needs on top of the <text> element's base attributes */
@@ -549,13 +547,13 @@ function runAttrs(el: TextElement, style: TextRunStyle | undefined): string {
     (s.letterSpacing !== 0 || el.letterSpacing !== 0)
   const script = s.baseline !== 'none'
   return [
-    style.fontFamily !== undefined && `font-family="${esc(fontStack(s.fontFamily))}"`,
+    style.fontFamily !== undefined && `font-family="${escapeMarkup(fontStack(s.fontFamily))}"`,
     (style.fontSize !== undefined || script) &&
       `font-size="${n(script ? s.fontSize * SCRIPT_SIZE : s.fontSize)}"`,
     style.fontWeight !== undefined && `font-weight="${n(s.fontWeight)}"`,
     style.fontStretch !== undefined && `font-stretch="${n(s.fontStretch)}%"`,
     style.italic !== undefined && `font-style="${s.italic ? 'italic' : 'normal'}"`,
-    style.color !== undefined && `fill="${esc(s.color)}"`,
+    style.color !== undefined && `fill="${escapeMarkup(s.color)}"`,
     spacing && `letter-spacing="${n(s.letterSpacing * s.fontSize)}"`,
     deco && `text-decoration="${deco}"`,
   ]
@@ -574,27 +572,27 @@ function warpSvg(el: TextElement, defs: Defs, d: string): string {
         .filter((r) => r.text)
         .map(
           (r, j) =>
-            `<tspan${runAttrs(el, r)}>${esc((i > 0 && j === 0 ? ' ' : '') + transformText(r.text, resolveStyle(el, r).textTransform))}</tspan>`,
+            `<tspan${runAttrs(el, r)}>${escapeMarkup((i > 0 && j === 0 ? ' ' : '') + transformText(r.text, resolveStyle(el, r).textTransform))}</tspan>`,
         ),
     )
     .join('')
   const stroke =
     el.strokeWidth && el.strokeColor
-      ? ` stroke="${esc(el.strokeColor)}" stroke-width="${n(el.strokeWidth)}" paint-order="stroke"`
+      ? ` stroke="${escapeMarkup(el.strokeColor)}" stroke-width="${n(el.strokeWidth)}" paint-order="stroke"`
       : ''
-  return `<text font-family="${esc(fontStack(el.fontFamily))}" font-size="${n(el.fontSize)}" font-weight="${n(el.fontWeight)}"${el.italic ? ' font-style="italic"' : ''}${axesAttrs(el, true)} fill="${esc(el.color)}"${stroke}${shadowFilter(defs, el.shadow)}><textPath href="#${id}" textLength="${n(warpLength(el) * 0.98)}" lengthAdjust="spacingAndGlyphs">${spans}</textPath></text>`
+  return `<text font-family="${escapeMarkup(fontStack(el.fontFamily))}" font-size="${n(el.fontSize)}" font-weight="${n(el.fontWeight)}"${el.italic ? ' font-style="italic"' : ''}${axesAttrs(el, true)} fill="${escapeMarkup(el.color)}"${stroke}${shadowFilter(defs, el.shadow)}><textPath href="#${id}" textLength="${n(warpLength(el) * 0.98)}" lengthAdjust="spacingAndGlyphs">${spans}</textPath></text>`
 }
 
 /** WordArt envelope warp: each glyph stretched between the preset's lines */
 function envelopeSvg(el: TextElement, defs: Defs, glyphs: WarpGlyph[]): string {
   const stroke =
     el.strokeWidth && el.strokeColor
-      ? ` stroke="${esc(el.strokeColor)}" stroke-width="${n(el.strokeWidth)}" paint-order="stroke"`
+      ? ` stroke="${escapeMarkup(el.strokeColor)}" stroke-width="${n(el.strokeWidth)}" paint-order="stroke"`
       : ''
   return `<g${shadowFilter(defs, el.shadow)}>${glyphs
     .map(
       (g) =>
-        `<text transform="matrix(${g.matrix.join(' ')})" font-family="${esc(fontStack(g.style.fontFamily))}" font-size="${n(g.style.fontSize)}" font-weight="${n(g.style.fontWeight)}"${g.style.italic ? ' font-style="italic"' : ''}${axesAttrs({ fontStretch: g.style.fontStretch, fontVariation: el.fontVariation }, true)} fill="${esc(g.style.color)}"${stroke}>${esc(g.char)}</text>`,
+        `<text transform="matrix(${g.matrix.join(' ')})" font-family="${escapeMarkup(fontStack(g.style.fontFamily))}" font-size="${n(g.style.fontSize)}" font-weight="${n(g.style.fontWeight)}"${g.style.italic ? ' font-style="italic"' : ''}${axesAttrs({ fontStretch: g.style.fontStretch, fontVariation: el.fontVariation }, true)} fill="${escapeMarkup(g.style.color)}"${stroke}>${escapeMarkup(g.char)}</text>`,
     )
     .join('')}</g>`
 }
@@ -618,17 +616,17 @@ function textSvg(box: TextElement, defs: Defs, measure?: MeasureText): string {
     ? ''
     : [el.underline ? 'underline' : '', el.strike ? 'line-through' : ''].filter(Boolean).join(' ')
   const attrs = [
-    `font-family="${esc(fontStack(el.fontFamily))}"`,
+    `font-family="${escapeMarkup(fontStack(el.fontFamily))}"`,
     `font-size="${n(el.fontSize)}"`,
     `font-weight="${n(el.fontWeight)}"`,
     el.italic ? 'font-style="italic"' : '',
     axesAttrs(el, true).trim(),
-    `fill="${esc(el.color)}"`,
+    `fill="${escapeMarkup(el.color)}"`,
     el.letterSpacing ? `letter-spacing="${n(el.letterSpacing * el.fontSize)}"` : '',
     anchor !== 'start' ? `text-anchor="${anchor}"` : '',
     deco ? `text-decoration="${deco}"` : '',
     el.strokeWidth && el.strokeColor
-      ? `stroke="${esc(el.strokeColor)}" stroke-width="${n(el.strokeWidth)}"`
+      ? `stroke="${escapeMarkup(el.strokeColor)}" stroke-width="${n(el.strokeWidth)}"`
       : '',
   ]
     .filter(Boolean)
@@ -639,12 +637,12 @@ function textSvg(box: TextElement, defs: Defs, measure?: MeasureText): string {
         .filter((s) => s.text.length > 0)
         .map(
           (s) =>
-            `<tspan${s.flow ? '' : ` x="${n(s.x)}" y="${n(line.y + scriptShift(el, s.style))}"${line.anchor ? ` text-anchor="${line.anchor}"` : ''}`}${runAttrs(el, s.style)}>${esc(transformText(s.text, resolveStyle(el, s.style ?? {}).textTransform))}</tspan>`,
+            `<tspan${s.flow ? '' : ` x="${n(s.x)}" y="${n(line.y + scriptShift(el, s.style))}"${line.anchor ? ` text-anchor="${line.anchor}"` : ''}`}${runAttrs(el, s.style)}>${escapeMarkup(transformText(s.text, resolveStyle(el, s.style ?? {}).textTransform))}</tspan>`,
         ),
     )
     .join('')
   const bg = el.backgroundColor
-    ? `<rect width="${n(el.width)}" height="${n(el.height)}" fill="${esc(el.backgroundColor)}"/>`
+    ? `<rect width="${n(el.width)}" height="${n(el.height)}" fill="${escapeMarkup(el.backgroundColor)}"/>`
     : ''
   const images = lines
     .flatMap((line) =>
@@ -652,7 +650,7 @@ function textSvg(box: TextElement, defs: Defs, measure?: MeasureText): string {
         .filter((s) => s.image)
         .map(
           (s) =>
-            `<image href="${esc(s.image!)}" x="${n(s.x)}" y="${n(line.y - s.height!)}" width="${n(s.width!)}" height="${n(s.height!)}"/>`,
+            `<image href="${escapeMarkup(s.image!)}" x="${n(s.x)}" y="${n(line.y - s.height!)}" width="${n(s.width!)}" height="${n(s.height!)}"/>`,
         ),
     )
     .join('')
@@ -689,7 +687,7 @@ function tableSvg(el: TableElement, defs: Defs, opts: SvgOptions): string {
       .filter(([s]) => s.width > 0)
       .map(
         ([s, x1, y1, x2, y2]) =>
-          `<line x1="${n(x1)}" y1="${n(y1)}" x2="${n(x2)}" y2="${n(y2)}" stroke="${esc(s.color)}" stroke-width="${n(s.width)}"${s.strokeDash ? ` stroke-dasharray="${strokeDash({ strokeWidth: s.width, strokeDash: s.strokeDash })}"` : ''}/>`,
+          `<line x1="${n(x1)}" y1="${n(y1)}" x2="${n(x2)}" y2="${n(y2)}" stroke="${escapeMarkup(s.color)}" stroke-width="${n(s.width)}"${s.strokeDash ? ` stroke-dasharray="${strokeDash({ strokeWidth: s.width, strokeDash: s.strokeDash })}"` : ''}/>`,
       )
   })
   return [...fills, ...texts, ...lines].join('')
@@ -737,11 +735,11 @@ function formSvg(el: FormControlElement, defs: Defs, opts: SvgOptions): string {
     const mark = !el.checked
       ? ''
       : el.control === 'radio'
-        ? `<circle cx="${n(size / 2)}" cy="${n(el.height / 2)}" r="${n(size / 4)}" fill="${esc(el.color)}"/>`
-        : `<path d="M${n(size * 0.2)} ${n(y + size * 0.5)}l${n(size * 0.2)} ${n(size * 0.2)}l${n(size * 0.4)} ${n(-size * 0.45)}" fill="none" stroke="${esc(el.color)}" stroke-width="${n(size / 8)}"/>`
-    return `${outline} fill="${esc(el.fill)}" stroke="${esc(el.stroke)}" stroke-width="${n(el.strokeWidth)}"/>${mark}${label(el.label, size + gap, (el.height - labelHeight) / 2, Math.max(0, el.width - size - gap), labelHeight)}`
+        ? `<circle cx="${n(size / 2)}" cy="${n(el.height / 2)}" r="${n(size / 4)}" fill="${escapeMarkup(el.color)}"/>`
+        : `<path d="M${n(size * 0.2)} ${n(y + size * 0.5)}l${n(size * 0.2)} ${n(size * 0.2)}l${n(size * 0.4)} ${n(-size * 0.45)}" fill="none" stroke="${escapeMarkup(el.color)}" stroke-width="${n(size / 8)}"/>`
+    return `${outline} fill="${escapeMarkup(el.fill)}" stroke="${escapeMarkup(el.stroke)}" stroke-width="${n(el.strokeWidth)}"/>${mark}${label(el.label, size + gap, (el.height - labelHeight) / 2, Math.max(0, el.width - size - gap), labelHeight)}`
   }
-  const box = `<rect y="${n(top)}" width="${n(el.width)}" height="${n(fieldHeight)}" rx="${n(el.radius)}" fill="${esc(el.fill)}" stroke="${esc(el.stroke)}" stroke-width="${n(el.strokeWidth)}"/>`
+  const box = `<rect y="${n(top)}" width="${n(el.width)}" height="${n(fieldHeight)}" rx="${n(el.radius)}" fill="${escapeMarkup(el.fill)}" stroke="${escapeMarkup(el.stroke)}" stroke-width="${n(el.strokeWidth)}"/>`
   const content = button
     ? el.label
     : el.control === 'select'
@@ -769,7 +767,7 @@ function formSvg(el: FormControlElement, defs: Defs, opts: SvgOptions): string {
       el.control === 'number'
         ? `M${n(x - size / 4)} ${n(y - size / 4)}l${n(size / 4)} ${n(-size / 4)}l${n(size / 4)} ${n(size / 4)}`
         : ''
-    body += `<path d="${down}${up}" fill="none" stroke="${esc(el.color)}" stroke-width="1.5"/>`
+    body += `<path d="${down}${up}" fill="none" stroke="${escapeMarkup(el.color)}" stroke-width="1.5"/>`
   }
   return body
 }
@@ -788,11 +786,11 @@ function elementSvg(el: CanvasElement, defs: Defs, opts: SvgOptions): string {
   else if (el.type === 'embed') body = embedPlaceholderSvg(el, undefined, true)
   // a 3D model is its poster (docs/spec/scene3d-embed.md)
   else if (el.type === 'model3d' && el.poster)
-    body = `<image href="${esc(el.poster)}" width="${n(el.width)}" height="${n(el.height)}" preserveAspectRatio="none"/>`
+    body = `<image href="${escapeMarkup(el.poster)}" width="${n(el.width)}" height="${n(el.height)}" preserveAspectRatio="none"/>`
   else if (el.type === 'form') body = formSvg(el, defs, opts)
   const transform = `translate(${n(el.x)} ${n(el.y)})${el.rotation ? ` rotate(${n(el.rotation)} ${n(el.width / 2)} ${n(el.height / 2)})` : ''}`
   const opacity = el.opacity !== undefined && el.opacity < 1 ? ` opacity="${n(el.opacity)}"` : ''
-  return `<g transform="${transform}"${opacity} data-el-id="${esc(el.id)}">${body}</g>`
+  return `<g transform="${transform}"${opacity} data-el-id="${escapeMarkup(el.id)}">${body}</g>`
 }
 
 /** the page's background picture: stretched, or a pattern of tiles */
@@ -804,7 +802,7 @@ function backgroundImageSvg(
 ): string {
   if (!image) return ''
   const opacity = image.transparency ? ` opacity="${n(1 - image.transparency)}"` : ''
-  const href = esc(image.src)
+  const href = escapeMarkup(image.src)
   if (image.mode === 'stretch' || !image.tile)
     return `<image href="${href}" width="${n(w)}" height="${n(h)}" preserveAspectRatio="none"${opacity}/>`
   const id = defs.id()

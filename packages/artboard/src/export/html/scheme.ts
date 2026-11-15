@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { escapeMarkup } from '@gladoffice/platform/escape'
 import { trustedHtml } from '@gladoffice/platform/trusted-types'
 /**
  * Light and dark in the web export (docs/spec/editors.md, Light and dark colours): each role
@@ -401,7 +402,7 @@ export function schemeExport(scheme: ColorScheme, label: string): SchemeExport {
     `.gc-scheme:focus-visible{outline:2px solid currentColor;outline-offset:2px}` +
     `.gc-scheme .gc-sun{display:none}@media print{.gc-scheme-row{display:none}}` +
     TILE_SETS
-  const text = label.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
+  const text = escapeMarkup(label)
   return {
     scheme,
     roles: roleOfColour(scheme),

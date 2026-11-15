@@ -1183,6 +1183,15 @@ SVG`.
   `bytesToDataUrl writes the type and the base64 of the bytes`, `blobToDataUrl resolves with
 the reader's data URL`, `blobToDataUrl rejects with the reader's error`
   (`packages/platform/tests/base64.test.ts`).
+- **Markup escaping has one helper.** Text written into HTML, SVG or XML, as element content
+  or as a quoted attribute value, goes through `escapeMarkup` (`@gladoffice/platform/escape`):
+  `&`, `<`, `>`, `"` and `'` become `&amp;`, `&lt;`, `&gt;`, `&quot;` and `&#39;` (the
+  numeric reference is valid in HTML and in XML alike, where `&apos;` is not HTML 4's). The
+  former copies differed and some left `"` alone, which let an attribute value end early.
+  Escaping meant for another syntax stays where it is: CSS inside `<style>`, WebVTT cues,
+  Markdown, and the CLI, which does not depend on the platform package. Acceptance:
+  `escapeMarkup escapes the five markup characters`, `escapeMarkup keeps an attribute value
+inside its quotes`, `escapeMarkup takes numbers` (`packages/platform/tests/escape.test.ts`).
 
 ## Release process
 

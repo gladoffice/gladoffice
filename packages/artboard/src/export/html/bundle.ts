@@ -54,6 +54,7 @@ import { documentText } from '../../layout/direction'
 import { sfxWav } from '@gladoffice/music-core/sfx'
 import { dataUrlBytes, documentSounds, soundKey } from '../../sound/sounds'
 import type { EffectSound } from '../../types'
+import { escapeMarkup } from '@gladoffice/platform/escape'
 
 export { resolveKind }
 
@@ -611,7 +612,7 @@ export function folderHtmlFiles(
       let index = scripts.indexOf(text)
       if (index < 0) index = scripts.push(text) - 1
       const attrs = [...script.attributes]
-        .map((a) => ` ${a.name}="${a.value.replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"`)
+        .map((a) => ` ${a.name}="${escapeMarkup(a.value)}"`)
         .join('')
       script.replaceWith(doc.createComment(`${mark}${refs.length}`))
       refs.push(`<script${attrs} src="js/site.js" data-script="${index}"></script>`)

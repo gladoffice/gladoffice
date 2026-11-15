@@ -5,6 +5,7 @@
 // strings and bytes: no DOM, no rendering. Moved from packages/pptx-artboard.
 import { XMLParser } from 'fast-xml-parser'
 import { partPath } from '@gladoffice/platform/part-path'
+import { escapeMarkup } from '@gladoffice/platform/escape'
 
 export const AM3D_NS = 'http://schemas.microsoft.com/office/drawing/2017/model3d'
 export const MODEL3D_REL_TYPE = 'http://schemas.microsoft.com/office/2017/06/relationships/model3d'
@@ -374,13 +375,6 @@ export function readModel3d(
 }
 
 // ── writing ───────────────────────────────────────────────────────────
-
-const esc = (s: string): string =>
-  s
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
 const i = (n: number): string => String(Math.round(n))
 const pt = (tag: string, v: Vec3) => `<am3d:${tag} x="${i(v[0])}" y="${i(v[1])}" z="${i(v[2])}"/>`
 const vec = (tag: string, v: Vec3) =>
@@ -394,7 +388,7 @@ function colorXml(c: Model3dColor): string {
     c.type === 'scrgb'
       ? `<a:scrgbClr r="${i(c.r)}" g="${i(c.g)}" b="${i(c.b)}"/>`
       : c.type === 'srgb'
-        ? `<a:srgbClr val="${esc(c.val)}"/>`
+        ? `<a:srgbClr val="${escapeMarkup(c.val)}"/>`
         : c.xml
   return `<am3d:clr>${body}</am3d:clr>`
 }
@@ -481,7 +475,7 @@ export function model3dXml(m: Model3d, glbRId: string, rasterRId: string): strin
       ? `<am3d:perspective fov="${i(c.projection.fov)}"/>`
       : `<am3d:orthographic>${rat('sz', c.projection.size)}</am3d:orthographic>`
   const raster = m.raster
-    ? `<am3d:raster rName="${esc(m.raster.rName)}" rVer="${esc(m.raster.rVer)}"><am3d:blip r:embed="${rasterRId}"/></am3d:raster>`
+    ? `<am3d:raster rName="${escapeMarkup(m.raster.rName)}" rVer="${escapeMarkup(m.raster.rVer)}"><am3d:blip r:embed="${rasterRId}"/></am3d:raster>`
     : ''
   return (
     `<am3d:model3d r:embed="${glbRId}">` +
@@ -515,8 +509,8 @@ export function model3dSlideXml(
   rasterRId = pictureRId,
 ): string {
   const cNvPr =
-    `<p:cNvPr id="${i(m.id)}" name="${esc(m.name)}"` +
-    (m.descr !== undefined ? ` descr="${esc(m.descr)}"` : '') +
+    `<p:cNvPr id="${i(m.id)}" name="${escapeMarkup(m.name)}"` +
+    (m.descr !== undefined ? ` descr="${escapeMarkup(m.descr)}"` : '') +
     '/>'
   return (
     `<mc:AlternateContent xmlns:mc="${MC_NS}">` +
@@ -694,7 +688,7 @@ export function addModel3dToPackage(
     slideXml.slice(0, at) + written.slideXmlFragment + slideXml.slice(at),
   )
   const rels = written.relationships
-    .map((r) => `<Relationship Id="${r.id}" Type="${r.type}" Target="${esc(r.target)}"/>`)
+    .map((r) => `<Relationship Id="${r.id}" Type="${r.type}" Target="${escapeMarkup(r.target)}"/>`)
     .join('')
   files[relsPath] = enc.encode(relsXml.replace('</Relationships>', `${rels}</Relationships>`))
   let types = dec.decode(files['[Content_Types].xml']!)

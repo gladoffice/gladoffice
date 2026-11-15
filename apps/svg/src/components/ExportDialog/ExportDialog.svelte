@@ -20,6 +20,7 @@
   import type { Project } from '../../model/types'
   import { getEditor } from '../../store/editor.svelte'
   import { firstFamily } from '../../utils/text-fonts'
+  import { escapeMarkup } from '@gladoffice/platform/escape'
 
   /** Formats rendered frame by frame (docs/spec/svg-editor.md, Export). */
   type MediaFormat = 'mp4' | 'webm' | 'gif' | 'frames'
@@ -106,10 +107,6 @@
     return `${stem}${format === 'animated-svg' ? ANIMATED_SUFFIX : ''}${FORMAT_DETAILS[format].extension}`
   }
 
-  function escapeHtml(value: string): string {
-    return value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
-  }
-
   interface PreviewColors {
     scheme: 'light' | 'dark'
     text: string
@@ -118,7 +115,7 @@
 
   /** The JSON source preview is chrome: it takes the editor's theme tokens. */
   function jsonPreview(contents: string, colors: PreviewColors): string {
-    return `<!doctype html><html><head><meta charset="utf-8"><style>html{color-scheme:${colors.scheme}}body{margin:0;padding:20px;color:${colors.text};background:${colors.background};font:12px/1.55 ui-monospace,monospace;white-space:pre-wrap}pre{margin:0}</style></head><body><pre>${escapeHtml(contents)}</pre></body></html>`
+    return `<!doctype html><html><head><meta charset="utf-8"><style>html{color-scheme:${colors.scheme}}body{margin:0;padding:20px;color:${colors.text};background:${colors.background};font:12px/1.55 ui-monospace,monospace;white-space:pre-wrap}pre{margin:0}</style></head><body><pre>${escapeMarkup(contents)}</pre></body></html>`
   }
 
   function svgPreview(contents: string): string {

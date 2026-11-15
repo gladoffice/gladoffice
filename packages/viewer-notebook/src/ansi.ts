@@ -4,11 +4,9 @@
  * classes (`ansi-red`, `ansi-bg-green`, `ansi-bold`) the page styles with theme tokens; every
  * other escape sequence is dropped. DOM-free.
  */
+import { escapeMarkup } from '@gladoffice/platform/escape'
 
 const NAMES = ['black', 'red', 'green', 'yellow', 'blue', 'magenta', 'cyan', 'white']
-
-export const escapeHtml = (text: string) =>
-  text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 
 // eslint-disable-next-line no-control-regex
 const ESCAPES = /\x1b\[([0-9;]*)([A-Za-z])|\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)|\x1b[@-Z\\-_]/g
@@ -25,7 +23,7 @@ export function ansiHtml(text: string): string {
   const emit = (chunk: string) => {
     if (!chunk) return
     const classes = [fg && `ansi-${fg}`, bg && `ansi-bg-${bg}`, bold && 'ansi-bold'].filter(Boolean)
-    const html = escapeHtml(chunk)
+    const html = escapeMarkup(chunk)
     out += classes.length ? `<span class="${classes.join(' ')}">${html}</span>` : html
   }
   for (const match of text.matchAll(ESCAPES)) {

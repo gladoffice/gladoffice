@@ -5,6 +5,7 @@ import { trustedHtml } from '@gladoffice/platform/trusted-types'
 import { fromBase64, toBase64 } from '@gladoffice/platform/base64'
 import { readImageBytes } from '../web/image-bytes'
 import { builtInStyleId, type StyleMap } from './style-gallery'
+import { escapeMarkup } from '@gladoffice/platform/escape'
 
 /** The same serialized document and resources, inline or laid out as a website folder. */
 export async function htmlExportFiles(
@@ -254,10 +255,6 @@ const PASSTHROUGH_TAGS = new Set(['svg', 'math'])
 
 const VOID_TAGS = new Set(['br', 'img', 'hr', 'col'])
 
-const ESC: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }
-const escHtml = (s: string) => s.replace(/[&<>"]/g, (c) => ESC[c])
-const escText = (s: string) => s.replace(/[&<>]/g, (c) => ESC[c])
-
 const isZero = (v: string) => v === '0px' || v === '0' || v === ''
 const isTransparent = (v: string) => v === 'rgba(0, 0, 0, 0)' || v === 'transparent' || v === ''
 
@@ -478,7 +475,7 @@ function serializeDocument(root: HTMLElement, opts: HtmlExportOptions): string {
     serializeNode(child, rootCs, win, body, styleElement)
   const width =
     opts.textWidthPx && opts.textWidthPx > 0 ? `${Math.round(opts.textWidthPx)}px` : '8.5in'
-  const lang = opts.lang ? ` lang="${escHtml(opts.lang)}"` : ''
+  const lang = opts.lang ? ` lang="${escapeMarkup(opts.lang)}"` : ''
   const rtl = rootCs.direction === 'rtl'
   const dir = rtl || opts.dir === 'rtl' ? ' dir="rtl"' : ''
   // a right-to-left language laid out left to right in the editor stays so
@@ -486,7 +483,7 @@ function serializeDocument(root: HTMLElement, opts: HtmlExportOptions): string {
   return (
     `<!DOCTYPE html>\n<html${lang}${dir}>\n<head>\n<meta charset="utf-8">\n` +
     `<meta name="viewport" content="width=device-width, initial-scale=1">\n` +
-    `<title>${escText(opts.title)}</title>\n` +
+    `<title>${escapeMarkup(opts.title)}</title>\n` +
     `<style>\nbody{margin:0;background:#fff}\n` +
     `p,h1,h2,h3,h4,h5,h6,ul,ol,li,table,td,th,div,span,blockquote,pre{margin:0;padding:0}\n` +
     `pre,code{font:inherit;white-space:inherit}\nem,cite{font-style:inherit}\nstrong{font-weight:inherit}\n` +
@@ -496,7 +493,7 @@ function serializeDocument(root: HTMLElement, opts: HtmlExportOptions): string {
     `.doc{max-width:${width};margin:0 auto;padding:48px 40px;box-sizing:content-box}\n` +
     `img{max-width:100%;height:auto}\ntable{border-collapse:collapse;border-spacing:0}\n` +
     `@media print{.doc{max-width:none;padding:0}}\n</style>\n</head>\n<body>\n` +
-    `<div class="doc"${docDir} style="${escHtml(rootDecls.join(';'))}">${body.join('')}</div>\n</body>\n</html>\n`
+    `<div class="doc"${docDir} style="${escapeMarkup(rootDecls.join(';'))}">${body.join('')}</div>\n</body>\n</html>\n`
   )
 }
 
@@ -510,7 +507,7 @@ function serializeNode(
   styleElement: StyleElement,
 ): void {
   if (node.nodeType === Node.TEXT_NODE) {
-    out.push(escText(node.nodeValue ?? ''))
+    out.push(escapeMarkup(node.nodeValue ?? ''))
     return
   }
   if (node.nodeType !== Node.ELEMENT_NODE) return
@@ -558,7 +555,7 @@ function serializeNode(
   const attrs: string[] = []
   for (const a of KEEP_ATTRS) {
     const v = el.getAttribute(a)
-    if (v !== null && v !== '') attrs.push(` ${a}="${escHtml(v)}"`)
+    if (v !== null && v !== '') attrs.push(` ${a}="${escapeMarkup(v)}"`)
   }
   if (tag === 'a' && !el.getAttribute('href')) attrs.length = 0
   if (semantic?.className) attrs.push(` class="${semantic.className}"`)
@@ -570,7 +567,7 @@ function serializeNode(
     const box = el.parentElement?.clientWidth ?? 0
     if (box > 0 && w > box + 1) decls.push('max-width:none')
   }
-  const style = decls.length ? ` style="${escHtml(decls.join(';'))}"` : ''
+  const style = decls.length ? ` style="${escapeMarkup(decls.join(';'))}"` : ''
   if (VOID_TAGS.has(tag)) {
     out.push(`<${tag}${attrs.join('')}${style}>`)
     return
@@ -603,6 +600,6 @@ function pseudo(
     skipBorders: false,
     positioned: false,
   })
-  const style = decls.length ? ` style="${escHtml(decls.join(';'))}"` : ''
-  return `<span${style}>${escText(text)}</span>`
+  const style = decls.length ? ` style="${escapeMarkup(decls.join(';'))}"` : ''
+  return `<span${style}>${escapeMarkup(text)}</span>`
 }
