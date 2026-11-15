@@ -8,6 +8,8 @@ Basée sur GenOffice de Mainfunc, Inc., sous licence Apache-2.0. L'historique d'
 
 ## Préparation de l'environnement de développement
 
+Pour un clone rapide, `git clone --filter=blob:none https://github.com/gladoffice/gladoffice` ne télécharge les fichiers des commits plus anciens que lorsqu'une commande en a besoin.
+
 Après le clonage, puis de nouveau après chaque pull, exécutez les deux commandes à la racine du dépôt :
 
     bun install            # dependencies

@@ -8,6 +8,8 @@ Oparty na GenOffice firmy Mainfunc, Inc., na licencji Apache-2.0. Oryginalna his
 
 ## Konfiguracja środowiska deweloperskiego
 
+Aby szybko sklonować repozytorium, użyj `git clone --filter=blob:none https://github.com/gladoffice/gladoffice`; pliki starszych commitów są pobierane dopiero wtedy, gdy potrzebuje ich jakieś polecenie.
+
 Po sklonowaniu i ponownie po każdym pull uruchom oba polecenia w katalogu głównym repozytorium:
 
     bun install            # dependencies
