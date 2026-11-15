@@ -184,6 +184,22 @@ describe('the sampler', () => {
     expect(isRest(samplePage(p, 900, SIZE).get(text.id)!)).toBe(true)
   })
 
+  it('an element with an entrance is hidden until it, whatever effect starts before it', () => {
+    // a keyframes drift from the page start and a text entrance at 700 ms (a video title)
+    const text = {
+      ...createText(),
+      animation: anim({ effect: 'keyframes', duration: 3000, order: 0, at: 0 }),
+      animations: [anim({ effect: 'text-rise', duration: 600, order: 1, at: 700 })],
+    }
+    const p = page([text])
+    expect(samplePage(p, 0, SIZE).get(text.id)!.visible).toBe(false)
+    expect(samplePage(p, 600, SIZE).get(text.id)!.visible).toBe(false)
+    expect(samplePage(p, 800, SIZE).get(text.id)!.visible).toBe(true)
+    // an emphasis alone plays on a shown element
+    const plain = { ...createText(), animation: anim({ effect: 'pulse', delay: 500 }) }
+    expect(samplePage(page([plain]), 0, SIZE).get(plain.id)!.visible).toBe(true)
+  })
+
   it('a click step waits for its click; an exit leaves its element hidden', () => {
     const shape = {
       ...createShape(),

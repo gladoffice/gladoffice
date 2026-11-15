@@ -14,9 +14,15 @@ Part of [editors.md](../editors.md).
 - **Several effects on one element (Add Animation):** `animation` is the first effect;
   `animations` holds the others, each with its own trigger, order, delay and duration.
   `effectsOf(el)` lists them all; every consumer (timeline, PowerPoint, HTML) uses it.
-- **Playing:** an element starts hidden when its first effect in play order is an
-  entrance. An emphasis plays and returns to the element as it is; an exit plays and
-  leaves the element hidden. Grow/Shrink returns to its size at the end (PowerPoint
+- **Playing:** an element starts hidden when its first entrance or exit in play order is
+  an entrance; an emphasis, a loop or a motion path that starts before that entrance plays
+  on the hidden element (2026-11-15: before, any first effect that was not an entrance
+  showed it from the start, so a video title with a keyframes drift from the scene start
+  was drawn in full before its letters rose). The end state after `finish` follows the
+  last entrance or exit the same way. An emphasis plays and returns to the element as it
+  is; an exit plays and leaves the element hidden. Acceptance (`animation/motion.test.ts`,
+  `animation/player.test.ts`): `an element with an entrance is hidden until it, whatever
+  effect starts before it`. Grow/Shrink returns to its size at the end (PowerPoint
   keeps the grown size; approx). The player finds an element by comparing its id, so an
   id from a file never becomes part of a selector. Every effect is a module of the motion
   engine (docs/spec/motion/build-foundation.md, 9.6): the timeline compiles it into keyframes and the

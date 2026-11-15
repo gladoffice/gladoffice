@@ -226,6 +226,24 @@ function run(make: typeof artboardPlayer) {
     expect(e.classList.contains('artboard-anim-hidden')).toBe(true)
   })
 
+  it('an element with an entrance is hidden until it, whatever effect starts before it', () => {
+    vi.useFakeTimers()
+    const root = document.createElement('div')
+    root.innerHTML = '<div data-el-id="e">e</div>'
+    const e = root.firstElementChild as HTMLElement
+    const player = make(root, {
+      auto: [],
+      clicks: [[step('e', 'pulse', { duration: 300 })], [step('e', 'fade', { duration: 300 })]],
+    })
+    player.reset()
+    expect(e.classList.contains('artboard-anim-hidden')).toBe(true)
+    player.next()
+    vi.advanceTimersByTime(300)
+    expect(e.classList.contains('artboard-anim-hidden')).toBe(true)
+    player.next()
+    expect(e.classList.contains('artboard-anim-hidden')).toBe(false)
+  })
+
   it('finish shows the end state immediately', () => {
     const { root, timeline, el } = setup()
     const p = make(root, timeline)

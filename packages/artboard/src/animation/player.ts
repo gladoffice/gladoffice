@@ -74,12 +74,12 @@ export function artboardPlayer(
   function target(s: { id: string; paragraph?: number }): string {
     return s.paragraph == null ? s.id : s.id + '#' + s.paragraph
   }
-  /** a target's first or last effect that moves it (media commands do not) */
+  /** a target's first or last entrance or exit (an emphasis, a loop, a path do not count) */
   function edgeKind(of: { id: string; paragraph?: number }, last: boolean): string | null {
     let found: string | null = null
     for (const s of all) {
       const kind = s.kind || 'entrance'
-      if (target(s) !== target(of) || kind === 'media') continue
+      if (target(s) !== target(of) || (kind !== 'entrance' && kind !== 'exit')) continue
       if (!last) return kind
       found = kind
     }

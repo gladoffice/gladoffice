@@ -116,10 +116,14 @@ export function sampleTimeline(
     }
     return st
   }
-  // before anything plays: hidden until its entrance (media commands do not count)
+  // before anything plays: hidden when its first entrance or exit is an entrance (an
+  // emphasis, a loop or a path before it plays on the hidden element; media commands and
+  // the rest do not count)
   const first = new Map<string, string>()
-  for (const s of all)
-    if (s.kind !== 'media' && !first.has(keyOf(s))) first.set(keyOf(s), s.kind ?? 'entrance')
+  for (const s of all) {
+    const kind = s.kind ?? 'entrance'
+    if ((kind === 'entrance' || kind === 'exit') && !first.has(keyOf(s))) first.set(keyOf(s), kind)
+  }
   for (const s of [
     ...all,
     ...(timeline.camera ?? []),
