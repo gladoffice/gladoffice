@@ -5,12 +5,23 @@
  * the style's prompt data by rules: colour, type, space, shape and depth tokens, components with
  * their states, layout and breakpoints, pictures, other materials and what never to do.
  */
-import { contrast, luminance } from '../core/color'
+import { contrast } from '../core/color'
+import {
+  AA,
+  colourCss,
+  designFacts,
+  designTokens,
+  LEVELS,
+  px,
+  shapeCss,
+  typeCss,
+  type ColourToken,
+  type Scheme,
+} from '../tokens/tokens'
 import {
   examplesSection,
   fontLines,
   guideSection,
-  type PromptDesign,
   type PromptExample,
   type PromptFontOptions,
   type PromptGuide,
@@ -18,23 +29,6 @@ import {
   type StylePromptData,
 } from './style-prompt'
 
-type Scheme = 'light' | 'dark'
-type ColourToken = keyof PromptStrings['designmd']['tokens']
-
-/** each colour token and the palette role it takes its colour from */
-const TOKEN_ROLE: [ColourToken, string][] = [
-  ['bg', 'ground'],
-  ['surface', 'surface'],
-  ['text', 'text'],
-  ['text-muted', 'muted'],
-  ['primary', 'primary'],
-  ['secondary', 'accent'],
-  ['accent', 'accent2'],
-  ['border', 'line'],
-]
-const ROLE_TOKEN: Record<string, ColourToken> = Object.fromEntries(
-  TOKEN_ROLE.map(([token, role]) => [role, token]),
-)
 /** the text pairs checked against AA, foreground first */
 const PAIRS: [ColourToken, ColourToken][] = [
   ['text', 'bg'],
@@ -46,60 +40,15 @@ const PAIRS: [ColourToken, ColourToken][] = [
   ['accent', 'bg'],
   ['on-primary', 'primary'],
 ]
-const AA = 4.5
-/** the type scale's ratio per density (dense 1.2, medium 1.25, airy 1.333) */
-const RATIO: Record<PromptDesign['density'], number> = { dense: 1.2, medium: 1.25, sparse: 1.333 }
-/** each level's step on the scale from a 16 px body */
-const LEVELS = [
-  ['display', 5],
-  ['h1', 4],
-  ['h2', 3],
-  ['h3', 2],
-  ['h4', 1],
-  ['body', 0],
-  ['small', -1],
-  ['caption', -2],
-] as const
-const SPACE = [4, 8, 12, 16, 24, 32, 48, 64, 96]
-const WHITE = '#FFFFFF'
-const FALLBACK: PromptDesign = {
-  density: 'medium',
-  weights: { heading: 700, body: 400 },
-  shape: { radius: 0 },
-}
 
 const fill = (text: string, values: Record<string, string | number>) =>
   text.replace(/\{(\w+)\}/g, (all, key: string) => (key in values ? String(values[key]) : all))
-const px = (n: number) => (n === 0 ? '0' : `${n}px`)
 const rem = (n: number) => `${+(n / 16).toFixed(3)} rem`
 /** a contrast ratio, rounded down so a pair shown at 4.5 really reaches it */
 const ratioText = (r: number) => (Math.floor(r * 10) / 10).toFixed(1)
 const code = (css: string) => `\`${css}\``
 const cssBlock = (lines: string[]) => ['```css', ...lines, '```']
-
-/** a palette role as a CSS colour: its token, mixed with transparency below full alpha */
-function roleColour(role: string, alpha = 1): string {
-  const token = `var(--color-${ROLE_TOKEN[role] ?? 'text'})`
-  return alpha >= 1
-    ? token
-    : `color-mix(in srgb, ${token} ${Math.round(alpha * 100)}%, transparent)`
-}
-
-/** the scheme's colour tokens, with on-primary: white or the dark text, whichever reaches 4.5:1 */
-function schemeColours(d: StylePromptData, scheme: Scheme): Record<ColourToken, string> {
-  const set = d.palette[scheme]
-  const out = Object.fromEntries(
-    TOKEN_ROLE.map(([token, role]) => [token, set[role] ?? set.text!]),
-  ) as Record<ColourToken, string>
-  const darkText = [d.palette.light.text!, d.palette.dark.ground!].reduce((a, b) =>
-    luminance(b) < luminance(a) ? b : a,
-  )
-  const primary = out.primary
-  const white = contrast(WHITE, primary)
-  const dark = contrast(darkText, primary)
-  out['on-primary'] = white >= AA || white >= dark ? WHITE : darkText
-  return out
-}
+const indent = (lines: string[], pad: string) => lines.map((l) => pad + l)
 
 /** The DESIGN.md of one style in one language. */
 export function composeDesignMd(
@@ -109,7 +58,8 @@ export function composeDesignMd(
 ): string {
   const t = s.designmd
   const { colon, stop, space, open, close } = s.punct
-  const g = d.design ?? FALLBACK
+  const g = designFacts(d)
+  const k = designTokens(d)
   const out: string[] = []
   const section = (title: string, ...lines: string[]) => out.push(`## ${title}`, '', ...lines, '')
   const bold = (label: string, value: string) => `- **${label}**${colon}${value}`
@@ -126,12 +76,9 @@ export function composeDesignMd(
   )
 
   // 2. colour tokens, each scheme, its CSS and its AA pairs
-  const other: Scheme = d.lead === 'dark' ? 'light' : 'dark'
-  const schemes: Scheme[] = d.only ? [d.lead] : [d.lead, other]
-  const colours = Object.fromEntries(schemes.map((sc) => [sc, schemeColours(d, sc)])) as Record<
-    Scheme,
-    Record<ColourToken, string>
-  >
+  const schemes = k.schemes
+  const other = schemes[1]
+  const colours = k.colour as Record<Scheme, Record<ColourToken, string>>
   const tokens = Object.keys(t.tokens) as ColourToken[]
   const schemeName = (sc: Scheme) => (sc === 'light' ? t.lightScheme : t.darkScheme)
   const pass: string[] = []
@@ -152,8 +99,6 @@ export function composeDesignMd(
     if (ok.length)
       pass.push(...(pass.length ? [''] : []), `${schemeName(sc)}${colon.trimEnd()}`, ...ok)
   }
-  const colourCss = (c: Record<ColourToken, string>, indent: string) =>
-    tokens.map((tk) => `${indent}--color-${tk}: ${c[tk]};`)
   section(
     t.colours,
     ...schemes.flatMap((sc) => [
@@ -167,14 +112,14 @@ export function composeDesignMd(
     '',
     ...cssBlock([
       ':root {',
-      ...colourCss(colours[d.lead], '  '),
+      ...indent(colourCss(colours[d.lead], tokens), '  '),
       '}',
-      ...(d.only
+      ...(!other
         ? []
         : [
             `@media (prefers-color-scheme: ${other}) {`,
             '  :root {',
-            ...colourCss(colours[other], '    '),
+            ...indent(colourCss(colours[other], tokens), '    '),
             '  }',
             '}',
           ]),
@@ -186,25 +131,11 @@ export function composeDesignMd(
   )
 
   // 3. typography: families, fonts, the scale from the density's ratio, weights, line heights
-  const ratio = RATIO[g.density]
-  const size = (step: number) => Math.round(16 * ratio ** step)
-  const sizes = Object.fromEntries(LEVELS.map(([level, step]) => [level, size(step)])) as Record<
-    (typeof LEVELS)[number][0],
-    number
-  >
+  const ratio = k.ratio
+  const sizes = k.text
   const fonts = fontLines(d, s, o.fonts ?? { source: 'gladoffice' })
-  const families = (d.fonts.faces ?? []).filter((f) => f.roles.some((r) => !r.includes('-')))
-  const familyOf = (role: string) => families.find((f) => f.roles.includes(role as 'heading'))
-  const stack = (role: string) => {
-    const f = familyOf(role)
-    return f ? `'${f.family}', ${f.generic}` : 'sans-serif'
-  }
-  const leading = {
-    heading: { dense: 1.1, medium: 1.15, sparse: 1.2 }[g.density],
-    body: { dense: 1.5, medium: 1.55, sparse: 1.6 }[g.density],
-    cjk: 1.7,
-  }
-  const strong = g.weights.bold ?? g.weights.body
+  const leading = k.leading
+  const strong = k.weight.bold
   section(
     t.typography,
     t.families,
@@ -226,71 +157,28 @@ export function composeDesignMd(
     ...(g.weights.accent ? [fill(t.accentWeight, { accent: g.weights.accent })] : []),
     fill(t.leading, leading),
     '',
-    ...cssBlock([
-      ':root {',
-      `  --font-heading: ${stack('heading')};`,
-      `  --font-body: ${stack('body')};`,
-      ...(d.fonts.accent ? [`  --font-accent: ${stack('accent')};`] : []),
-      ...LEVELS.map(([level]) => `  --text-${level}: ${sizes[level]}px;`),
-      `  --weight-heading: ${g.weights.heading};`,
-      `  --weight-body: ${g.weights.body};`,
-      `  --weight-bold: ${strong};`,
-      `  --leading-heading: ${leading.heading};`,
-      `  --leading-body: ${leading.body};`,
-      `  --leading-cjk: ${leading.cjk};`,
-      '}',
-    ]),
+    ...cssBlock([':root {', ...indent(typeCss(k), '  '), '}']),
   )
 
   // 4. space, shape and depth from the style's shape and lines
   const shape = g.shape
   const dense = g.density === 'dense'
-  const md =
-    shape.radius === 0
-      ? 0
-      : shape.pill || shape.radius >= 0.5
-        ? 20
-        : Math.min(32, Math.max(1, Math.round(shape.radius * 160)))
+  const md = k.radius.md
   const radii = {
-    sm: px(md && Math.max(1, Math.round(md / 2))),
-    md: px(md),
-    lg: px(md && Math.min(48, Math.round(md * 1.5))),
-    full: md ? '9999px' : '0',
+    sm: px(k.radius.sm),
+    md: px(k.radius.md),
+    lg: px(k.radius.lg),
+    full: px(k.radius.full),
   }
-  const border = shape.outline
-    ? `${Math.max(1, Math.round(shape.outline.width))}px ${shape.outline.style ?? 'solid'} ${roleColour(shape.outline.role, shape.outline.alpha)}`
-    : 'none'
+  const border = k.border
   const sh = shape.shadow
-  const shadow = (k: number) =>
-    sh
-      ? `${sh.inner ? 'inset ' : ''}${[sh.x, sh.y, sh.blur].map((n) => px(Math.round(n * k))).join(' ')} ${roleColour(sh.role, sh.alpha)}`
-      : shape.glow
-        ? `0 0 ${px(Math.round(shape.glow.size * k))} ${roleColour(shape.glow.role)}`
-        : 'none'
-  // a hard shadow grows by half for dialogs, a soft one doubles
-  const shadows = [shadow(1), shadow(sh && sh.blur === 0 ? 1.5 : 2)]
+  const shadows = k.shadow
   const lines = d.lines
-  const ruleWidth = lines.compound
-    ? Math.max(3, Math.round(lines.px))
-    : Math.max(1, Math.round(lines.px))
-  const rule = `${ruleWidth}px ${lines.compound ? 'double' : (lines.dash ?? 'solid')} var(--color-border)`
   section(
     t.space,
     fill(t.spacing, { base: dense ? 4 : 8 }),
     '',
-    ...cssBlock([
-      ':root {',
-      ...SPACE.map((n, i) => `  --space-${i + 1}: ${n}px;`),
-      `  --radius-sm: ${radii.sm};`,
-      `  --radius-md: ${radii.md};`,
-      `  --radius-lg: ${radii.lg};`,
-      `  --radius-full: ${radii.full};`,
-      `  --border: ${border};`,
-      `  --rule: ${rule};`,
-      `  --shadow-1: ${shadows[0]};`,
-      `  --shadow-2: ${shadows[1]};`,
-      '}',
-    ]),
+    ...cssBlock([':root {', ...indent(shapeCss(k), '  '), '}']),
     '',
     `- ${fill(t.corners, radii)}`,
     ...(shape.pill ? [`- ${t.pillCorners}`] : []),

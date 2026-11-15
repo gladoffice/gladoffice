@@ -19,6 +19,7 @@ const ENTRIES = [
   'src/prompt/index.ts',
   'src/designmd/index.ts',
   'src/picker/index.ts',
+  'src/tokens/index.ts',
 ]
 const SPECIFIER =
   /(?:^|[\s;}])(?:import|export)\s(?:[^'"`;]*?\sfrom\s)?['"]([^'"]+)['"]|import\(\s*['"]([^'"]+)['"]\s*\)/g
