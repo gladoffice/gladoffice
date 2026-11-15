@@ -36,6 +36,7 @@ import {
   schemeMarkup,
   schemeRow,
   schemeRowStyle,
+  schemeShaders,
   schemeTextures,
   type SchemeExport,
 } from './scheme'
@@ -270,12 +271,13 @@ export function buildHtmlFiles(
       const kept = both ? keptElements(p, both) : new Set<string>()
       // the other set's colours as written out in the scheme (`map`), over those worked out
       // now (a colour the map does not hold: an element added or recoloured since)
+      const other = both && (shownSet(both) === 'light' ? 'dark' : 'light')
+      const there = both && other ? pageInScheme(p, both, other) : undefined
       const pairs = both
-        ? withStoredPairs(
-            storedPairs(both.map?.[p.id]),
-            schemePairs(p, pageInScheme(p, both, shownSet(both) === 'light' ? 'dark' : 'light')),
-          )
+        ? withStoredPairs(storedPairs(both.map?.[p.id]), schemePairs(p, there!))
         : undefined
+      // a shader background draws on a canvas: its plan carries the other scheme's colours
+      if (there && other) schemeShaders(timelines[i]!, p, there, other)
       const panels = panelIds(p)
       // auto layout exports as flexbox; other pages, behind the flag, through the prototype
       if (!exact && (kind === 'site' || kind === 'app') && p.autoLayout) {

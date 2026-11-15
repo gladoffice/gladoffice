@@ -297,6 +297,16 @@ replaces, and only colours switch.
   gradient whose stops were all light (or all dark) and would come out split, because some
   stops stayed as they were (a role the same in both sets), stays on one side: those stops
   take the curve all the way, whatever their chroma.
+- **Shader backgrounds** (owner decision, 2026-11-15; the same fault stylepick.md 5.8.5 fixed
+  for colour options: a `shader-bg` loop kept its colours over the new fill): a shape's
+  `shader-bg` loop (motion.md 9.14) is part of its fill. When the swap changes the shape's fill
+  (its first colour), the loop's `colors` follow it by stylepick's rule: the colour that was
+  the fill becomes the new fill, every other colour the fill's pair in the new set (a ground's
+  `surface`, a card's `ground`; any other shape: the new fill again), so the text on it reads
+  as it does on the fill. `preset`, `speed`, `intensity` and `still` stay; unparsable entries
+  stay; a shape that keeps its colours keeps its loop's. One helper does it for both
+  (`shaderColours`, `packages/artboard/src/animation/shader-fill.ts`). Unlike the rest of the
+  swap this is not a round trip: back in the first set the other colours are that set's pair.
 - **Readable in both** (`readableTexts`, `utils/scheme.ts`): after the swap, every text that
   does not keep its colours is checked against the colour behind it (its backdrop's fill
   and texture over what lies under that, as the design critic measures, stylepick.md
@@ -376,7 +386,11 @@ replaces, and only colours switch.
   Without a scheme (the editor's service could not work one out) the page is written as
   before. Decks, designs and an app's overview page carry no scheme. `exportHtmlFiles(doc,
 kind, { scheme })`: the editor passes the document's scheme or the one the service works
-  out. A text that keeps its colours for the picture it lies on, at a breakpoint where that
+  out. A shader background (above) draws live on a canvas, where variables do not reach: its
+  step's plan carries the other set's colours as well (`o`, with `od` set when that set is the
+  dark one; `schemeShaders`, `export/html/scheme.ts`), and the shader runtime draws whichever
+  set the page shows, by `data-theme`, else `prefers-color-scheme`, as the CSS does, redrawing
+  when the visitor switches. A text that keeps its colours for the picture it lies on, at a breakpoint where that
   picture is hidden or placed in flow (a hero photo above its text on a phone), is on the
   page's ground there: from that breakpoint its colour is written as its role's variable, so
   the other scheme draws it as the page draws its text (QA scan 4, E10; `flow.test.ts`: `a text
@@ -393,20 +407,21 @@ a picture fill keeps its colours`, `the colour map written out is what the expor
 the same every time, and is dropped when the sets change`, `a .glad file keeps a colour map
 of #rrggbb pairs and drops the rest`, `a neutral colour outside the roles follows the lightness
 curve and a vivid one stays`, `a text that met AA in the shown set meets it in the other`,
-  `a gradient stays on one side and the text on it reads against every stop`, `a .glad file keeps its scheme, drops a malformed one and opens without one`. (`packages/artboard/src/export/html/scheme.test.ts`): `a website export
+  `a gradient stays on one side and the text on it reads against every stop`, `a shader background's colours follow its fill in the other scheme`, `a .glad file keeps its scheme, drops a malformed one and opens without one`. (`packages/artboard/src/export/html/scheme.test.ts`): `a website export
 writes role colours as variables with both sets`, `the dark set applies by
 prefers-color-scheme and by data-theme, and a light choice wins over a dark system`, `SVG
 paint attributes become styles that use the variables`, `colours not tied to a role follow
 the lightness curve as variables`, `nav-state accents, hover fills and borders take the other
 scheme's colours`, `a written colour map is used in place of the live conversion`, `the toggle is a 44 px button in a row after the page, in the footer's
-colours`, `a texture is written in both schemes and each shows only in its own`, `the toggle keeps the choice and survives a storage that throws`, `decks and
+colours`, `a texture is written in both schemes and each shows only in its own`, `a shader background carries the other scheme's colours in its plan`, `the toggle keeps the choice and survives a storage that throws`, `decks and
 designs export without a scheme or toggle`. (`DesignPanel.test.ts`): `previewing dark shows
 the dark colours without changing the document`, `a swatch edited while previewing dark
 changes only the dark set in one undo step`, `use these colors rewrites the document in one
 undo step`. End to end (`e2e/web/export-color-scheme.spec.ts`, Chromium): `an exported
 website follows the system scheme and its toggle switches and remembers it`, `an exported
 website's page texture switches with the scheme`. (`textures/procedural.test.ts`): `a
-retinted tile is the tile the generator makes for the new colours`.
+retinted tile is the tile the generator makes for the new colours`. (`animation/batch4.test.ts`): `the shader runtime draws
+the colours of the scheme the page shows`.
 
 ### Style picker (template gallery)
 

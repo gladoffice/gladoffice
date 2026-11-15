@@ -623,7 +623,9 @@ is part of its fill, since it is drawn over the fill and is what the text really
 other colour the fill's pair (a ground's `surface`, a card's `ground`; any other shape: the new
 fill again), both of which the set's text reads on. Only the colours change (`preset`, `speed`,
 `intensity` and `still` are kept), wherever the loop is still there after the write (a full
-style, which owns motion, drops it unless the user set it by hand, 5.8.8). Acceptance
+style, which owns motion, drops it unless the user set it by hand, 5.8.8). The rule is
+artboard's `shaderColours` (`animation/shader-fill.ts`), which the light and dark swap uses too
+(editors/design-styles.md, Light and dark colours). Acceptance
 (`engine-stacks.test.ts`): `a shader background takes the colours of its fill`.
 
 #### 5.8.6 Ornaments
