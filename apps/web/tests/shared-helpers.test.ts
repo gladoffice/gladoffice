@@ -21,6 +21,9 @@ describe('shared helpers in the svelte chunk', () => {
       // the design editor's capability registry (type imports only): here it adds no request
       // to Design's and Slides' first opens (architecture.md, Artboard capabilities)
       'packages/artboard/src/host/capabilities.ts',
+      // the design editor's id helper: on its own once the island's entry imports the chart
+      // renderer, one request more in Design's and Slides' openings
+      'packages/artboard/src/utils/id.ts',
     ]
     for (const file of files) {
       expect(sharedHelpers.test(`/repo/${file}`)).toBe(true)
