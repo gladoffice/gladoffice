@@ -82,7 +82,7 @@ function posFromAnchor(view: Editor['view'], anchor: LineAnchor): number | undef
 const BOOKMARK_NAME_RE = /<w:bookmarkStart\b[^>]*\bw:name="([^"]+)"/g
 
 /** What the print view's page-gap build reads from mountPagination and its pass. */
-export interface PrintGapsInput {
+interface PrintGapsInput {
   doc: DocState
   section: SectionSettings
   editor: Editor

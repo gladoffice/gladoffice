@@ -13,7 +13,7 @@ import {
 } from '@gladoffice/docs-core/pagination'
 
 /** The pass's values the snapshot shows. */
-export interface PageDebugInput {
+interface PageDebugInput {
   slices: PageSlice[]
   fastPasses: number
   fastReject: string
