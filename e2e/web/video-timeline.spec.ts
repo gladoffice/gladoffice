@@ -168,9 +168,11 @@ test.describe('video timeline', () => {
 
   test('a video with library music shows a beat grid and bars snap to beats', async ({ page }) => {
     const doc = video()
-    // a 3 s first scene, the square from 0.5 s to 0.9 s
+    // a 3 s first scene, the square from 0.5 s to 0.9 s, without its fade (whose segment
+    // would cover the whole bar and take the drag)
     doc.pages[0]!.advanceAfter = 3000
     doc.pages[0]!.elements[1]!.time = { start: 500, end: 900 }
+    delete doc.pages[0]!.elements[1]!.animation
     // a library piece at 130 bpm: beats at 0, 462, 923, 1385 … ms, off the 100 ms grid
     doc.audio!.push({
       id: 'song',
@@ -189,17 +191,19 @@ test.describe('video timeline', () => {
     await expect(toggle).toHaveAttribute('aria-pressed', 'true')
     await expect(timeline.locator('[data-bar-mark]').first()).toBeAttached()
     await expect(timeline.locator('[data-bar-line]').first()).toBeAttached()
-    // 37 px at the default 80 px a second: 460 ms, to 0.96 s, which snaps to the beat at 0.923 s
+    // 66 px at the default 80 px a second: 825 ms, to 1.325 s, which snaps to the beat at
+    // 1.385 s (the end, at 1.725 s, is too far from a beat to snap)
     const bar = timeline.locator('[data-time-bar="timed"]')
-    await dragBy(page, bar, 37)
-    await expect(bar).toHaveAttribute('aria-label', /from 0\.9 s to 1\.3 s/)
+    await dragBy(page, bar, 66)
+    await expect(bar).toHaveAttribute('aria-label', /from 1\.4 s to 1\.8 s/)
     await page.keyboard.press('ControlOrMeta+z')
     // the grid off: the same drag lands on the 100 ms grid
     await toggle.click()
     await expect(toggle).toHaveAttribute('aria-pressed', 'false')
     await expect(timeline.locator('[data-beat-mark]')).toHaveCount(0)
-    await dragBy(page, bar, 37)
-    await expect(bar).toHaveAttribute('aria-label', /from 1\.0 s to 1\.4 s/)
+    await expect(bar).toHaveAttribute('aria-label', /from 0\.5 s to 0\.9 s/)
+    await dragBy(page, bar, 66)
+    await expect(bar).toHaveAttribute('aria-label', /from 1\.3 s to 1\.7 s/)
   })
 
   test('the timeline is not loaded in a design', async ({ page }) => {
