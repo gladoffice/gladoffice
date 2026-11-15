@@ -26,6 +26,9 @@ describe('shared helpers in the svelte chunk', () => {
       'packages/platform/src/base64.ts',
       'packages/platform/src/lazy-agent-surface.ts',
       'packages/ui/src/editable-target.ts',
+      // the toast bus Docs and Sheets open with: shared with the loader of first-use parts,
+      // it became a chunk of its own, one request more in both
+      'packages/ui/src/toast-bus.ts',
     ]
     for (const file of files) {
       expect(sharedHelpers.test(`/repo/${file}`)).toBe(true)
@@ -43,6 +46,17 @@ describe('shared helpers in the svelte chunk', () => {
         ),
       ].map((match) => match[1]),
     ).toEqual(['./index'])
+    // the loader of first-use parts (Docs, the artboard editor) imports only Svelte and the
+    // toast bus, both in that chunk
+    const lazyPart = 'packages/ui/src/svelte/lazy-part.svelte.ts'
+    expect(sharedHelpers.test(`/repo/${lazyPart}`)).toBe(true)
+    expect(
+      [
+        ...readFileSync(resolve(repo, lazyPart), 'utf8').matchAll(
+          /^\s*import\s(?!type\s)[^'"]*['"]([^'"]+)['"]/gm,
+        ),
+      ].map((match) => match[1]),
+    ).toEqual(['@gladoffice/ui/toast-bus'])
     // the package part path loads on use only (PowerPoint and 3D import)
     expect(sharedHelpers.test('/repo/packages/platform/src/part-path.ts')).toBe(false)
     expect(sharedHelpers.test('/repo/packages/platform/src/trusted-types.test.ts')).toBe(false)

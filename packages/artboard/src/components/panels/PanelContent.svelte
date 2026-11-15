@@ -4,7 +4,6 @@
   import { editor, type PanelId } from '../../store/editorStore.svelte'
   import { t } from '../../i18n'
   import Icon from '../ui/Icon.svelte'
-  import AnimatePanel from './AnimatePanel.svelte'
   import TemplatesPanel from './TemplatesPanel.svelte'
   import LazyPart from '../LazyPart.svelte'
   import { lazyParts } from '../lazy-parts'
@@ -13,13 +12,9 @@
   /** The open panel with its header (the rail's drawer, or the phone's sheet). */
   let { id }: { id: PanelId } = $props()
 
-  // Templates (Design opens on it) and Animate come with the editor; the others load when
-  // they first open (lazy-parts.ts)
-  const PANELS = {
-    templates: TemplatesPanel,
-    animate: AnimatePanel,
-  }
-  const Panel = $derived(id === 'templates' || id === 'animate' ? PANELS[id] : undefined)
+  // Templates comes with the editor (Design opens on it); the others load when they first
+  // open (lazy-parts.ts)
+  const lazy = $derived(id === 'templates' ? undefined : lazyParts[id])
 </script>
 
 <div class="header">
@@ -37,7 +32,7 @@
   </button>
 </div>
 <div class="artboard-scroll body">
-  {#if Panel}<Panel />{:else}<LazyPart part={lazyParts[id as Exclude<PanelId, 'templates' | 'animate'>]} />{/if}
+  {#if lazy}<LazyPart part={lazy} />{:else}<TemplatesPanel />{/if}
 </div>
 
 <style>

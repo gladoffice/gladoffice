@@ -53,6 +53,7 @@ export default defineConfig({
         '@gladoffice/ui/svelte/component-props': local(
           '../../packages/ui/src/svelte/component-props.svelte.ts',
         ),
+        '@gladoffice/ui/svelte/lazy-part': local('../../packages/ui/src/svelte/lazy-part.svelte.ts'),
         '@gladoffice/ui': local('../../packages/ui/src/index.ts'),
       }).map(([find, replacement]) => ({ find, replacement })),
     ],

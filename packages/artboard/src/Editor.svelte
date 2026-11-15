@@ -18,10 +18,6 @@
   import Splitter from './components/panels/Splitter.svelte'
   import { t } from './i18n'
   import { CANVAS_MIN_HEIGHT, ICON_RAIL, RAIL, rowRoom } from './components/panels/paneSize'
-  import MasterViewBar from './components/canvas/MasterViewBar.svelte'
-  import FindBar from './components/find/FindBar.svelte'
-  import PenChip from './components/canvas/PenChip.svelte'
-  import AnnotateBar from './annotate/AnnotateBar.svelte'
   import { annotate } from './annotate/state.svelte'
   import PanelRail from './components/panels/PanelRail.svelte'
   import PanelSheet from './components/panels/PanelSheet.svelte'
@@ -140,21 +136,21 @@
           data-rail-resize
         />{/if}
       <div class="main">
-        {#if editor.masterView}<MasterViewBar />{/if}
+        {#if editor.masterView}<LazyPart part={lazyParts.masterView} />{/if}
         <!-- the annotate bar sits beside the canvas (below it on a phone): never over the page -->
         <div class="stage" class:narrow={narrow.current}>
           <div class="canvas-area" data-canvas-area bind:clientHeight={canvasHeight}>
             {#if deck && ui.sorter}<LazyPart part={lazyParts.sorter} />{:else if deck && ui.outline}<LazyPart
                 part={lazyParts.outline}
               />{:else}<CanvasViewport />{/if}
-            {#if ui.find}<FindBar />{/if}
-            {#if ui.pen}<PenChip />{/if}
+            {#if ui.find}<LazyPart part={lazyParts.find} />{/if}
+            {#if ui.pen}<LazyPart part={lazyParts.pen} />{/if}
             <!-- a video's preview stage over the canvas (loaded only for a video) -->
             {#if kind === 'video'}
               {#await import('./components/video/index') then video}<video.StageHost />{/await}
             {/if}
           </div>
-          {#if annotate.active}<AnnotateBar side={!narrow.current} />{/if}
+          {#if annotate.active}<LazyPart part={lazyParts.annotate} side={!narrow.current} />{/if}
         </div>
         <!-- a video's timeline (docs/spec/video.md, 3): loaded only for a video document -->
         {#if kind === 'video' && !editor.masterView}

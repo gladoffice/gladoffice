@@ -15,7 +15,8 @@
   import Icon from '../ui/Icon.svelte'
   import Segmented from '../ui/Segmented.svelte'
   import TemplateTile from './TemplateTile.svelte'
-  import MyTemplates from './MyTemplates.svelte'
+  import LazyPart from '../LazyPart.svelte'
+  import { lazyParts } from '../lazy-parts'
 
   /**
    * Template gallery: searchable, lazily-rendered thumbnails. Each editor offers its own
@@ -192,7 +193,7 @@
   </div>
 {/if}
 <!-- Slides: the user's own templates first (Save as template) -->
-{#if kind === 'deck'}<MyTemplates {withContent} />{/if}
+{#if kind === 'deck'}<LazyPart part={lazyParts.myTemplates} {withContent} />{/if}
 {#if !summaries.length || !loadTemplate}
   <div class="artboard-panel-empty">{t('No templates available.')}</div>
 {:else}

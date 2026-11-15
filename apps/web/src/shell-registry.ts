@@ -547,8 +547,8 @@ export interface AfterOpenRule {
 const artboardOnUse: AfterOpenRule[] = [
   {
     module:
-      /\/packages\/artboard\/src\/components\/(?:dialogs\/(?:Export|HeaderFooter|CustomShows|Zoom|Equation|RemoveBackground|Resize|BulkCreate|Shortcuts)Dialog|dialogs\/(?:RecordingBar|CommandPalette|PresentMode|WebPresent|PresenterView)|print\/PrintDialog|canvas\/(?:SlideSorter|OutlineView)|toolbar\/ChartDataDialog|panels\/(?:Design|Elements|Text|Uploads|Draw|Layers|Comments)Panel)\.svelte$/,
-    why: 'the dialogs, the show, the sorter and outline views and the side panels but Templates',
+      /\/packages\/artboard\/src\/components\/(?:dialogs\/(?:Export|HeaderFooter|CustomShows|Zoom|Equation|RemoveBackground|Resize|BulkCreate|Shortcuts)Dialog|dialogs\/(?:RecordingBar|CommandPalette|PresentMode|WebPresent|PresenterView)|print\/PrintDialog|canvas\/(?:SlideSorter|OutlineView)|toolbar\/ChartDataDialog|panels\/(?:(?:Design|Elements|Text|Uploads|Draw|Layers|Comments|Animate)Panel|MyTemplates)|canvas\/(?:MasterViewBar|PenChip)|find\/FindBar|pickers\/ColorPicker)\.svelte$|\/packages\/artboard\/src\/annotate\/AnnotateBar\.svelte$/,
+    why: 'the dialogs, the show, the sorter and outline views, the side panels but Templates, the bars of a mode and the colour picker',
   },
 ]
 

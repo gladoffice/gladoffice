@@ -17,6 +17,10 @@ import {
   saveMyTemplate,
   templateFromDeck,
 } from './myTemplates.svelte'
+import { loadLazyParts } from '../lazy-parts'
+
+// the dialogs, panels and mode bars load when first shown; the app's idle preload fetches them early
+beforeAll(() => loadLazyParts())
 
 const stored = new Map<string, unknown>()
 const storage = {

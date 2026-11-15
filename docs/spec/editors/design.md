@@ -34,9 +34,11 @@ page with fields`). Acceptance (Chromium, `e2e/web/bulk-create-alignment.spec.ts
   Header & Footer, Custom Shows, Zoom, Equation, Remove Background, Resize, Bulk create,
   the command palette, Shortcuts, Insert table, Embed, Chart data), the recording bar,
   the show (Present, the web presentation, Presenter view), the slide sorter and outline
-  views, the side panels but Templates, and the colour, texture, layout, shape, warp and
-  WordArt pickers in their popovers. While one loads nothing shows; a failed load is
-  reported as an error toast and can be tried again. Once loaded, a part stays mounted,
+  views, the side panels but Templates (and My templates in it, which only a deck shows),
+  the bars of a mode (Slide Master view, Find, the pen, Annotate) and the colour picker in
+  its popover. While one loads nothing shows (a popover that opened empty is placed again
+  once its content arrives); a failed load is reported as an error toast and can be tried
+  again. Once loaded, a part stays mounted,
   so a dialog keeps its choices between openings as before. They are among the artboard
   editor's on-use parts, which the idle preload fetches for an open tab (shell.md, Idle
   preload of the main editors). Acceptance: `a lazy part loads once when first shown and

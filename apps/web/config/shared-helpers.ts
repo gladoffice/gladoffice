@@ -10,11 +10,13 @@
  * (`@gladoffice/platform/escape`, `/base64`), the lazy agent surface, the "does the user
  * type here" check (`@gladoffice/ui/editable-target`) and the viewers' lazy dictionaries
  * (`@gladoffice/i18n/lazy-strings`, whose one import, `@gladoffice/i18n`, is in that chunk
- * already). None takes anything else into that chunk. No editor code: that chunk is in the
+ * already), and the loader of parts used on first use (`@gladoffice/ui/svelte/lazy-part`,
+ * Docs and the artboard editor) with the toast bus it reports to (`@gladoffice/ui/toast-bus`,
+ * which Docs and Sheets also open with). None takes anything else into that chunk. No editor code: that chunk is in the
  * shell's initial JavaScript.
  */
 export const sharedHelpers =
-  /\/packages\/(?:ui\/src\/(?:scroll-into-view|menu-position|editable-target)|platform\/src\/(?:yield-to-main|trusted-types|worker-task|escape|base64|lazy-agent-surface)|i18n\/src\/lazy-strings)\.ts$/
+  /\/packages\/(?:ui\/src\/(?:scroll-into-view|menu-position|editable-target|toast-bus|svelte\/lazy-part\.svelte)|platform\/src\/(?:yield-to-main|trusted-types|worker-task|escape|base64|lazy-agent-surface)|i18n\/src\/lazy-strings)\.ts$/
 
 /**
  * The design editor's capability registry (about 1 KB, docs/spec/architecture.md, Artboard

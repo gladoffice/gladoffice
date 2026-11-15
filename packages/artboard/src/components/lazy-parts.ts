@@ -26,8 +26,15 @@ export const lazyParts = {
   sorter: lazyPart(() => import('./canvas/SlideSorter.svelte')),
   outline: lazyPart(() => import('./canvas/OutlineView.svelte')),
   chartData: lazyPart(() => import('./toolbar/ChartDataDialog.svelte')),
-  // the side panels but Templates, which Design opens on, and Animate, which stays as it is
-  // until the motion work lands
+  // the bars of a mode: Slide Master view, Find, the pen, Annotate
+  masterView: lazyPart(() => import('./canvas/MasterViewBar.svelte')),
+  find: lazyPart(() => import('./find/FindBar.svelte')),
+  pen: lazyPart(() => import('./canvas/PenChip.svelte')),
+  annotate: lazyPart(() => import('../annotate/AnnotateBar.svelte')),
+  // the colour picker in its popover (ColorPickerPopover)
+  colorPicker: lazyPart(() => import('./pickers/ColorPicker.svelte')),
+  // the side panels but Templates, which Design opens on; My templates, which only a deck shows
+  animate: lazyPart(() => import('./panels/AnimatePanel.svelte')),
   design: lazyPart(() => import('./panels/DesignPanel.svelte')),
   elements: lazyPart(() => import('./panels/ElementsPanel.svelte')),
   text: lazyPart(() => import('./panels/TextPanel.svelte')),
@@ -35,6 +42,7 @@ export const lazyParts = {
   draw: lazyPart(() => import('./panels/DrawPanel.svelte')),
   layers: lazyPart(() => import('./panels/LayersPanel.svelte')),
   comments: lazyPart(() => import('./panels/CommentsPanel.svelte')),
+  myTemplates: lazyPart(() => import('./panels/MyTemplates.svelte')),
 }
 
 /** Load every part: for a test that drives the whole editor, as the idle preload does. */
