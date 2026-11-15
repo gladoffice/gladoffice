@@ -1,0 +1,220 @@
+// SPDX-License-Identifier: Apache-2.0
+// The static distribution after the bundle (docs/spec/architecture.md, Build and hosting):
+// editor-preload.json, the asset sites, pdf.js's data, the licenses, the service worker with
+// the build version, gladoffice-build.json and the files written last.
+import { createHash } from 'node:crypto'
+import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { dirname, relative, resolve, sep } from 'node:path'
+import { brotliCompressSync, gzipSync, constants } from 'node:zlib'
+import type { Plugin } from 'vite'
+import type { OutputChunk } from 'rollup'
+import { findSourceChunk } from './chunk-graph'
+import { serviceWorkerSource } from './service-worker'
+import { converterFolders } from './convert-files'
+import { writeOfflinePlan } from './offline-plan'
+import { chunksFor, walk } from './bundle-files'
+import { moduleProvenance, workerModuleGraph } from './capture-worker-graph'
+import { editorPreload } from './editor-preload'
+import { writeAssetSites, writeLastFiles } from './asset-sites'
+import { writeLicenses } from './licenses-output'
+import { tessdataFolder } from '../../pdf/vite.gladoffice'
+import { cutoutFolder } from '../../../packages/cutout/files'
+import {
+  feature3d,
+  featureSvg,
+  featureVideo,
+  fontsUrl,
+  imagesUrls,
+  musicUrl,
+  outDir,
+  ownFonts,
+  ownTemplates,
+  repoRoot,
+  sparse,
+  templatesUrl,
+} from './build-env'
+
+export function staticOutput(): Plugin {
+  let initialAssets: string[] = []
+  let runtimeAssets: string[] = []
+  let homeAssets: string[] = []
+  let moduleGraph: Record<string, string[]> = {}
+  let editorAssets: Record<string, string[]> = {}
+  let firstOpenAssets: Record<string, string[]> = {}
+  let bundleWritten = false
+  return {
+    name: 'gladoffice-static-output',
+    // Run after Vite's own generateBundle cleanup: vite:css-post deletes the
+    // JS shells of CSS-only chunks there, and naming one of those here would
+    // put a missing file in the preload manifest and the shell precache.
+    generateBundle: {
+      order: 'post',
+      handler(_options, bundle) {
+        const chunks = Object.values(bundle).filter(
+          (entry): entry is OutputChunk => entry.type === 'chunk',
+        )
+        const shell = chunks.find((chunk) => chunk.facadeModuleId?.endsWith('/index.html'))
+        if (!shell) this.error('The initial shell entry is missing.')
+        initialAssets = [...chunksFor(bundle, shell.fileName)]
+        const runtime = chunks.find((chunk) => chunk.facadeModuleId?.endsWith('/editor.html'))
+        if (!runtime) this.error('The isolated editor bootstrap entry is missing.')
+        runtimeAssets = [...chunksFor(bundle, runtime.fileName)]
+        const shelf = findSourceChunk(chunks, '/apps/web/src/components/TemplateShelf.svelte')
+        if (!shelf) this.error('The lazy template shelf entry is missing.')
+        homeAssets = [...chunksFor(bundle, shelf.fileName)].filter((file) =>
+          /\.(?:js|css)$/.test(file),
+        )
+        moduleGraph = {
+          ...workerModuleGraph,
+          ...Object.fromEntries(
+            chunks.map((chunk) => [
+              chunk.fileName,
+              Object.keys(chunk.modules).map(moduleProvenance),
+            ]),
+          ),
+        }
+        // each editor's files and editor-preload.json (config/editor-preload.ts)
+        const preload = editorPreload(bundle, chunks, initialAssets, this.error.bind(this))
+        editorAssets = preload.editorAssets
+        firstOpenAssets = preload.firstOpenAssets
+        this.emitFile({
+          type: 'asset',
+          fileName: 'editor-preload.json',
+          source: preload.source,
+        })
+      },
+    },
+    writeBundle() {
+      bundleWritten = true
+    },
+    async closeBundle() {
+      if (!bundleWritten || !initialAssets.length) return
+      writeAssetSites()
+      const pdfRoot = resolve(repoRoot, 'node_modules/pdfjs-dist')
+      if (existsSync(resolve(pdfRoot, 'package.json'))) {
+        const version = JSON.parse(readFileSync(resolve(pdfRoot, 'package.json'), 'utf8')).version
+        for (const directory of ['cmaps', 'standard_fonts', 'wasm']) {
+          const source = resolve(pdfRoot, directory)
+          if (existsSync(source)) {
+            const destination = resolve(outDir, 'pdfjs', version, directory)
+            mkdirSync(dirname(destination), { recursive: true })
+            cpSync(source, destination, {
+              recursive: true,
+              filter: (path) => !/(?:^|[/\\])quickjs-eval\.(?:wasm|js)$/.test(path),
+            })
+          }
+        }
+      }
+      await writeLicenses(moduleGraph)
+      const styleSite = resolve(outDir, 'styles') + sep
+      const files = walk(outDir).filter(
+        (file) =>
+          // the style site, merged in after this build (docs/spec/styles-site.md), is never
+          // precached or hashed into the version
+          !file.startsWith(styleSite) &&
+          !file.endsWith('.br') &&
+          !file.endsWith('.gz') &&
+          !file.endsWith('/sw.js') &&
+          !file.endsWith('/gladoffice-build.json'),
+      )
+      const version = createHash('sha256')
+      for (const file of files.sort())
+        version.update(relative(outDir, file)).update(readFileSync(file))
+      const hash = version.digest('hex').slice(0, 16)
+      const shellFiles = [
+        ...new Set([
+          'index.html',
+          'editor.html',
+          'favicon.svg',
+          'manifest.webmanifest',
+          'icon-192.png',
+          'editor-preload.json',
+          ...initialAssets,
+          // Fetching editor.html alone does not fetch its module script. Cache
+          // the lightweight bootstrap too so prefetched editors can start offline.
+          ...runtimeAssets,
+          // Home may load the shelf before the first worker controls the page.
+          ...homeAssets,
+        ]),
+      ]
+      const allAssets = files
+        .map((file) => relative(outDir, file).replaceAll('\\', '/'))
+        .filter((file) => !file.startsWith('.') && !file.endsWith('.map'))
+      writeFileSync(
+        resolve(outDir, 'sw.js'),
+        serviceWorkerSource(
+          hash,
+          shellFiles,
+          allAssets,
+          templatesUrl ?? ownTemplates,
+          fontsUrl ?? ownFonts,
+          // the music library's own origin shares the template cache with the picture sites
+          [...(imagesUrls ?? []), ...(musicUrl ? [musicUrl] : [])],
+          {
+            converter: converterFolders(process.env.GLADOFFICE_CONVERT_DIR),
+            ocr: tessdataFolder(),
+            cutout: cutoutFolder(),
+          },
+        ),
+      )
+      const sizes = files
+        .filter((file) => /\.(?:js|css|wasm|html|json|svg)$/.test(file))
+        .map((file) => {
+          const bytes = readFileSync(file)
+          const brotli = brotliCompressSync(bytes, {
+            params: { [constants.BROTLI_PARAM_QUALITY]: 11 },
+          })
+          // Measured only: Cloudflare Pages compresses responses itself, and
+          // compressed copies would double the deployed file count.
+          const gzip = gzipSync(bytes, { level: 9 })
+          return {
+            file: relative(outDir, file),
+            raw: bytes.length,
+            gzip: gzip.length,
+            brotli: brotli.length,
+          }
+        })
+      const initialJavaScript = sizes.filter(
+        (entry) => initialAssets.includes(entry.file) && entry.file.endsWith('.js'),
+      )
+      const report = {
+        license: 'SPDX-License-Identifier: Apache-2.0',
+        version: hash,
+        templateSite: templatesUrl ?? null,
+        fontSite: fontsUrl ?? null,
+        pictureSites: imagesUrls ?? null,
+        sparse,
+        feature3d,
+        featureSvg,
+        featureVideo,
+        musicSite: musicUrl ?? null,
+        initialJavaScript,
+        initialJavaScriptBrotli: initialJavaScript.reduce(
+          (total, entry) => total + entry.brotli,
+          0,
+        ),
+        editors: editorAssets,
+        firstOpen: firstOpenAssets,
+        sizes,
+        modules: moduleGraph,
+      }
+      writeFileSync(resolve(outDir, 'gladoffice-build.json'), JSON.stringify(report, null, 2))
+      if (report.initialJavaScriptBrotli > 150 * 1024)
+        throw new Error(
+          `Initial JavaScript exceeds 150 KB Brotli: ${report.initialJavaScriptBrotli} bytes`,
+        )
+      console.log(
+        `\nGladOffice shell: ${(report.initialJavaScriptBrotli / 1024).toFixed(1)} KB Brotli JS. Static output: ${outDir}`,
+      )
+      writeLastFiles()
+      // What the installed web app keeps, light and full, for the Install dialog's sizes
+      // and the full offline download (config/offline-plan.ts): written last, never precached.
+      const plan = writeOfflinePlan(outDir, {
+        light: [...shellFiles, ...Object.values(editorAssets).flat()],
+        ocr: tessdataFolder(),
+        cutout: cutoutFolder(),
+      })
+      console.log(`Offline plan: light ${plan.light} bytes, full adds ${plan.files.length} files`)
+    },
+  }
+}
