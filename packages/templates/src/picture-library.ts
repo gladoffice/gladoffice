@@ -6,11 +6,11 @@
 // the ranking over them; for the picture editor's library browser every shard, the names
 // of the interface language, the sentence files and the template search lexicon. Loaded on
 // first use, never with the catalogue index.
-import type { PictureLibrary, PictureOptions, PictureSlot } from '@gladoffice/artboard'
+import type { PictureLibrary, PictureOptions, PictureSlot } from '@gladoffice/artboard/model'
 import type { IndexHead, IndexNames, IndexRow } from '../scripts/picture-records.mjs'
 import { orientationOf } from '../scripts/picture-records.mjs'
-import { queryExpansion, type Lexicon } from '../../artboard/src/search/expand'
-import { foldDiacritics, lexiconQueryShards } from '../../artboard/src/search/lexicon-shards.mjs'
+import { queryExpansion, type Lexicon } from '@gladoffice/artboard/search/expand'
+import { foldDiacritics, lexiconQueryShards } from '@gladoffice/artboard/search/lexicon-shards.mjs'
 import lexiconShards from './lexicon-shards.json'
 import { filesBase, pictureUrl } from './pictures'
 import { choosePictures, rankPictures, type PictureEntry, type RankSlot } from './picture-rank'
@@ -133,7 +133,10 @@ const allPictures = (extra = false) => everything[extra ? 1 : 0]!()
 
 async function readAll(extra: boolean): Promise<LibraryEntry[]> {
   const index = await head()
-  const names = [...(index.parts ?? index.shards.map((s) => [s])).flat(), ...(extra ? index.extra ?? [] : [])]
+  const names = [
+    ...(index.parts ?? index.shards.map((s) => [s])).flat(),
+    ...(extra ? (index.extra ?? []) : []),
+  ]
   const out = new Map<string, LibraryEntry>()
   const lists = await Promise.all(names.map((name) => shardFile(name, index)))
   lists.forEach((list, at) =>
@@ -234,7 +237,10 @@ async function querySlots(query: string, lang: string) {
 }
 
 const lower = (text: string) => foldDiacritics(text.toLowerCase())
-const wordsOf = (text: string) => lower(text).split(/[^\p{L}\p{N}]+/u).filter(Boolean)
+const wordsOf = (text: string) =>
+  lower(text)
+    .split(/[^\p{L}\p{N}]+/u)
+    .filter(Boolean)
 /** a plural's singular: textures → texture */
 const single = (word: string) => (word.length > 3 && word.endsWith('s') ? word.slice(0, -1) : word)
 
@@ -258,13 +264,25 @@ async function searchables(lang: string) {
     index.subjects.map((id, i) => {
       const group = id.split('/')[0]!
       const names = [en.subjects[i]!, own.subjects[i]!, en.groups[group]!, own.groups[group]!]
-      return [id, { words: new Set([...wordsOf(id), ...names.flatMap((n) => wordsOf(n ?? ''))]), text: text([id, ...names]) }]
+      return [
+        id,
+        {
+          words: new Set([...wordsOf(id), ...names.flatMap((n) => wordsOf(n ?? ''))]),
+          text: text([id, ...names]),
+        },
+      ]
     }),
   )
   const styleOf = new Map(
     index.styles.map((id, i) => {
       const names = [en.styles[i]!, own.styles[i]!]
-      return [id, { words: new Set([...wordsOf(id), ...names.flatMap((n) => wordsOf(n ?? ''))]), text: text([id, ...names]) }]
+      return [
+        id,
+        {
+          words: new Set([...wordsOf(id), ...names.flatMap((n) => wordsOf(n ?? ''))]),
+          text: text([id, ...names]),
+        },
+      ]
     }),
   )
   const cache = new Map<string, Searchable>()

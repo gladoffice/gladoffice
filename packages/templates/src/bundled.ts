@@ -4,7 +4,7 @@
 // The package's own template files for dev servers and unit tests, which have no built
 // templates folder. Reached only through import() behind a build-time constant, so no
 // build includes it (docs/spec/architecture.md, Templates; check-web-build).
-import type { Template } from '@gladoffice/artboard'
+import type { Template } from '@gladoffice/artboard/model'
 import { resolveAssetRefs } from './assets'
 import type { TemplateTranslation } from '../scripts/translations-core.mjs'
 
