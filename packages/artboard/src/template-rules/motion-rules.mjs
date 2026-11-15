@@ -161,7 +161,8 @@ const EXTRA_LIMITS = {
 }
 
 /** a range problem of `params[field]`, or null */
-const outOfRange = (params, field, [lo, hi], integer = false) => {
+const outOfRange = (params, field, range, integer = false) => {
+  const [lo, hi] = range
   const v = params[field]
   if (v === undefined) return null
   return Number.isFinite(v) && v >= lo && v <= hi && (!integer || Number.isInteger(v))
