@@ -1,0 +1,425 @@
+// SPDX-License-Identifier: Apache-2.0
+// PPTX export: animations, the timing tree and slide transitions (export.ts).
+import {
+  buildTimeline,
+  effectOf,
+  slamSide,
+  effectsOf,
+  toChain,
+  TRANSITIONS,
+  paragraphBuild,
+  type CanvasElement,
+  type EffectSound,
+  type ElementAnimation,
+  type Page,
+} from '@gladoffice/artboard/model'
+import {
+  elementSpid,
+  setSlideAnimations,
+  setSlideTransition,
+  type OpenedPptx,
+  type SlideAnimation,
+  type SlideElement,
+} from '@gladoffice/pptx-engine'
+import { NATIVE_TRANSITIONS, P14, P15 } from './transitions'
+import { patchMediaTimingXml, readMediaTiming } from './media-timing'
+import { writeEffectSounds, writeTransitionSound } from './sounds'
+import { EMU_PER_PX } from './units'
+import type { ExportNotice } from './export-paint'
+
+/** a zoom's picture is named as PowerPoint names its zooms, which is how it comes back */
+export const zoomName = (el: CanvasElement, n: number) =>
+  el.type === 'image' && el.zoom
+    ? `${el.zoom.kind === 'section' ? 'Section' : 'Slide'} Zoom ${n + 1}`
+    : el.type === 'image' && el.equation !== undefined
+      ? `Equation ${n + 1}`
+      : undefined
+
+/** an effect as PowerPoint's preset (the effect registry's mapping), or null when it has none */
+const animationPreset = (effect: string) => {
+  const pptx = effectOf(effect).pptx
+  return pptx
+    ? {
+        effect: pptx.effect as SlideAnimation['effect'],
+        ...(pptx.direction ? { direction: pptx.direction } : {}),
+        ...(pptx.lossy ? { lossy: true } : {}),
+      }
+    : null
+}
+
+const MEDIA_COMMANDS = new Set(['play', 'pause', 'stop'])
+
+/** an animated element as the timing writer takes it (a clip says what it is) */
+type Animated = {
+  spid: number
+  animation: ElementAnimation
+  media?: 'video' | 'audio'
+  /** a By Paragraph build: the paragraphs it plays, in order */
+  paragraphs?: number[]
+  /** a chart: its type and number of categories (chart builds, docs/spec/motion.md, 9.7) */
+  chart?: { type: string; categories: number }
+  /** its box on the slide (a block slams from its nearest edge) */
+  box?: { x: number; y: number; width: number; height: number }
+}
+
+export const animatedOf = (spid: number, el: CanvasElement): Animated[] =>
+  effectsOf(el).map((animation) => {
+    const paragraphs = paragraphBuild(el, animation)
+    return {
+      spid,
+      animation,
+      box: { x: el.x, y: el.y, width: el.width, height: el.height },
+      ...(el.type === 'media' ? { media: el.kind } : {}),
+      ...(paragraphs.length ? { paragraphs } : {}),
+      ...(el.type === 'chart'
+        ? { chart: { type: el.chart.type, categories: el.chart.categories.length } }
+        : {}),
+    }
+  })
+
+/**
+ * Chart grow as PowerPoint's chart build by category (docs/spec/motion.md, 9.7): the
+ * background (axes, gridlines, legend), then each category 60 ms after the one before;
+ * columns wipe up, bars and lines from the left, pie wedges fade in.
+ */
+function chartBuild(
+  first: SlideAnimation,
+  chart: { type: string; categories: number },
+  stagger = 60,
+): SlideAnimation[] {
+  const pie = chart.type === 'pie' || chart.type === 'doughnut'
+  const look: Pick<SlideAnimation, 'effect' | 'direction'> = pie
+    ? { effect: 'fade' }
+    : {
+        effect: 'wipe',
+        direction: chart.type === 'column' || chart.type === 'area' ? 'bottom' : 'left',
+      }
+  const n = chart.categories
+  const duration = Math.max(Math.round(first.durationMs / 2), first.durationMs - stagger * (n - 1))
+  const { direction: _side, ...base } = first
+  return [
+    { ...base, ...look, durationMs: duration, chart: { step: 'gridLegend' } },
+    ...Array.from({ length: n }, (_, i): SlideAnimation => ({
+      ...base,
+      ...look,
+      trigger: 'withPrev',
+      delayMs: i ? stagger : 0,
+      durationMs: duration,
+      chart: { step: 'category', index: i },
+    })),
+  ]
+}
+
+/**
+ * The page camera as PowerPoint motion paths (docs/spec/motion.md, 5.4): each element off
+ * the page plane travels its layer's path, starting with the slide, when the slide has
+ * three depth layers or fewer. An element touching the slide's edge stays (PowerPoint
+ * cannot keep its edge out of view); what is left out is in the notice.
+ */
+export function cameraAnimated(
+  page: Page,
+  ctx: { width: number; height: number; seed: string },
+  targets: { spid: number; top: string }[],
+  note: (effect: string) => void,
+): Animated[] {
+  const move = page.camera?.move
+  // the slide's own camera only (a parallax push is its transition); push in and pull out
+  // are left out (docs/spec/motion.md, 5.4)
+  const camera = (buildTimeline(page, ctx).camera ?? []).filter((s) => s.effect === move)
+  if (!move || !camera.length) return []
+  if (move === 'push-in' || move === 'pull-out') {
+    note(move)
+    return []
+  }
+  const box = new Map(page.elements.map((el) => [el.id, el]))
+  const edge = (id: string) => {
+    const el = box.get(id)
+    return (
+      !el ||
+      el.x <= 1 ||
+      el.y <= 1 ||
+      el.x + el.width >= ctx.width - 1 ||
+      el.y + el.height >= ctx.height - 1
+    )
+  }
+  const moving = camera.filter((s) => !edge(s.id))
+  const end = (s: (typeof camera)[number]) => s.kf?.at(-1) ?? { x: 0, y: 0 }
+  const layers = new Set(moving.map((s) => `${end(s).x ?? 0} ${end(s).y ?? 0}`))
+  if (layers.size > 3) {
+    note(move)
+    return []
+  }
+  if (moving.length < camera.length) note(move)
+  return moving.flatMap((s) => {
+    const { x = 0, y = 0 } = end(s)
+    const animation: ElementAnimation = {
+      effect: 'path',
+      path: `M0 0 L${x} ${y}`,
+      duration: s.duration,
+      delay: 0,
+      trigger: 'auto',
+      // with the slide, before its own entrances
+      order: Number.MIN_SAFE_INTEGER,
+    }
+    return targets.filter((t) => t.top === s.id).map((t) => ({ spid: t.spid, animation }))
+  })
+}
+
+/** a path in page px as PowerPoint's: fractions of the slide (x over its width, y its height) */
+function slidePath(path: string, width: number, height: number): string {
+  let i = 0
+  return path.replace(/-?\d*\.?\d+(?:e-?\d+)?/gi, (n) => {
+    const v = Number(n) / (i++ % 2 === 0 ? width : height)
+    return String(Math.round(v * 1e5) / 1e5)
+  })
+}
+
+/**
+ * The page's timeline as PowerPoint's main sequence. Artboard delays count from the
+ * start of the step before in the same group, as the engine's `withPrev` delays do (it
+ * writes PowerPoint's starts from the click, or the slide, itself).
+ */
+function timing(
+  animated: Animated[],
+  note: (effect: string) => void,
+  size: { width: number; height: number },
+): { anims: SlideAnimation[]; sounds: (EffectSound | undefined)[] } {
+  // what PowerPoint has: effects with a preset that play with the slide or on a click
+  // (loops, hover and scroll steps are left out, and listed in the notice)
+  const played = animated.filter(({ animation: a }) => {
+    const ok = (a.trigger === 'auto' || a.trigger === 'click') && animationPreset(a.effect) !== null
+    if (!ok) note(a.effect)
+    return ok
+  })
+  const sorted = played
+    .map((item, index) => ({ ...item, index }))
+    .sort(
+      (a, b) =>
+        (a.animation.trigger === 'click' ? 1 : 0) - (b.animation.trigger === 'click' ? 1 : 0) ||
+        a.animation.order - b.animation.order ||
+        a.index - b.index,
+    )
+  const out: SlideAnimation[] = []
+  /** the sound of each effect written, by its place in `out` (its first part only) */
+  const sounds = new Map<SlideAnimation, EffectSound>()
+  /** the later paragraphs of By Paragraph builds, written after their group */
+  const pending: SlideAnimation[] = []
+  let group: string | null = null
+  /** the effect written last: a group's one step comes again for each of its children */
+  let last: ElementAnimation | null = null
+  for (const { spid, animation, media, paragraphs, chart, box } of sorted) {
+    const key = animation.trigger === 'click' ? `click ${animation.order}` : 'auto'
+    const first = key !== group
+    if (first) out.push(...pending.splice(0))
+    group = key
+    // a group's step on its next child plays with the one before, not its delay later
+    const again = animation === last
+    last = animation
+    const preset = animationPreset(animation.effect)!
+    // effects PowerPoint plays as another one; a group's wipe clips each child on its own
+    if (preset.lossy || (again && (preset.effect === 'wipe' || preset.effect === 'wipeOut')))
+      note(animation.effect)
+    // a wipe or a fly from the side the element names (docs/spec/motion.md, 2.1, 9.7 and 9.9),
+    // a wipe out towards it; so are a dragged window's fly and an annotation's wipe (9.8)
+    const sided =
+      preset.effect === 'wipe' ||
+      preset.effect === 'flyIn' ||
+      ['window-drag', 'annotate'].includes(animation.effect)
+    // a wipe's side is always written: PowerPoint's own default is the bottom, ours the left
+    // a block slams from its nearest edge, a grid slide along its axis (2.2, 2.7)
+    const own =
+      animation.effect === 'block-slam' && box
+        ? slamSide({
+            box: { ...box, rotation: 0 },
+            page: size,
+            params: animation.params ?? {},
+          } as Parameters<typeof slamSide>[0])
+        : animation.effect === 'grid-slide'
+          ? animation.params?.axis === 'y'
+            ? 'top'
+            : 'left'
+          : undefined
+    const from = sided
+      ? (animation.params?.from ?? own ?? (animation.effect === 'wipe' ? 'left' : undefined))
+      : preset.effect === 'wipeOut'
+        ? (animation.params?.to ?? 'left')
+        : undefined
+    const direction =
+      from === 'left' || from === 'right' || from === 'top' || from === 'bottom'
+        ? from
+        : preset.direction
+    const effect: SlideAnimation = {
+      spid,
+      effect: preset.effect,
+      ...(direction ? { direction } : {}),
+      ...(animation.effect === 'path' && animation.path
+        ? { motionPath: slidePath(animation.path, size.width, size.height) }
+        : {}),
+      trigger: !first ? 'withPrev' : key === 'auto' ? 'afterPrev' : 'onClick',
+      durationMs: animation.duration,
+      delayMs: again ? 0 : animation.delay,
+      ...(media && MEDIA_COMMANDS.has(animation.effect) ? { mediaKind: media } : {}),
+    }
+    if (animation.effect === 'chart-grow' && chart && chart.categories > 0) {
+      const build = chartBuild(effect, chart, Number(animation.params?.stagger ?? 60) || 0)
+      if (animation.sound !== undefined) sounds.set(build[0]!, animation.sound)
+      out.push(...build)
+      continue
+    }
+    const [head, ...rest] = paragraphs ?? []
+    const lead = head === undefined ? effect : { ...effect, paragraph: head }
+    if (animation.sound !== undefined) sounds.set(lead, animation.sound)
+    out.push(lead)
+    for (const paragraph of rest)
+      pending.push({
+        ...effect,
+        paragraph,
+        trigger: key === 'auto' ? 'afterPrev' : 'onClick',
+        delayMs: 0,
+      })
+  }
+  out.push(...pending)
+  return { anims: out, sounds: out.map((a) => sounds.get(a)) }
+}
+
+/** PowerPoint's three transition speeds, nearest to the duration */
+const speed = (ms: number) => (ms <= 600 ? 'fast' : ms <= 875 ? 'med' : 'slow')
+
+/** The slide's main sequence from these animated shapes (an empty list clears it). */
+export function writeTiming(
+  opened: OpenedPptx,
+  index: number,
+  animated: Animated[],
+  notice: ExportNotice[],
+): void {
+  const slide = opened.deck.slides[index]!
+  const targets = new Set<number>()
+  const collect = (elements: SlideElement[]) => {
+    for (const element of elements) {
+      const spid = elementSpid(element)
+      if (spid != null) targets.add(spid)
+      if (element.type === 'group') collect(element.children)
+    }
+  }
+  collect(slide.elements)
+  const media = readMediaTiming(slide.bodySuffix, { preserveXml: true }).filter((m) =>
+    targets.has(m.spid),
+  )
+  const { anims, sounds } = timing(
+    animated,
+    (effect) => notice.push({ page: index, kind: 'animation-effect', element: effect }),
+    {
+      width: opened.deck.size.cx / EMU_PER_PX,
+      height: opened.deck.size.cy / EMU_PER_PX,
+    },
+  )
+  setSlideAnimations(slide, anims)
+  // The engine can rebuild unfamiliar timing roots; clip loops still belong to
+  // their surviving shapes even when that rebuild replaces the original tree.
+  slide.bodySuffix = patchMediaTimingXml(slide.bodySuffix, media)
+  // the effects' sounds, in the engine's effect order (docs/spec/sound-effects.md)
+  writeEffectSounds(opened, slide, sounds)
+}
+
+/** PowerPoint's move for each side a page comes from */
+const AWAY: Record<string, string> = { left: 'r', right: 'l', top: 'd', bottom: 'u' }
+
+/** each sided transition's own side when `from` is not set (its played keyframes') */
+const OWN_SIDE: Record<string, string> = {
+  wipe: 'left',
+  push: 'right',
+  cover: 'right',
+  uncover: 'right',
+}
+
+/** a plain transition's effect options as PowerPoint's attributes, or null */
+function transitionOptions(t: NonNullable<Page['transition']>): string | null {
+  if (t.effect === 'fade') return t.params?.through === 'black' ? ' thruBlk="1"' : null
+  const own = OWN_SIDE[t.effect]
+  if (!own) return null
+  const from = String(t.params?.from ?? own)
+  return ` dir="${AWAY[from] ?? AWAY[own]}"`
+}
+
+/**
+ * The page transition with its speed, or none. A transition the engine does not write
+ * (the kitsch family's, docs/spec/motion.md, 9.8; batch 1's and batch 2's, 9.7 and 9.10)
+ * becomes its nearest one, `note`d when PowerPoint plays another; a batch-2 transition
+ * PowerPoint 2010 or 2013 has is written as its own, with the nearest as the fallback.
+ */
+export function writeTransition(
+  opened: OpenedPptx,
+  index: number,
+  transition: Page['transition'],
+  note: (effect: string) => void = () => undefined,
+  sound?: EffectSound,
+): void {
+  const live = opened.deck.slides[index]!
+  const effect = transition?.effect
+  const nearest = effect ? TRANSITIONS[effect]?.pptx : undefined
+  const native = effect ? NATIVE_TRANSITIONS[effect] : undefined
+  if (effect && nearest?.lossy) note(effect)
+  type Kind = Parameters<typeof setSlideTransition>[1]
+  setSlideTransition(
+    live,
+    effect === 'uncover'
+      ? 'pull'
+      : nearest?.lossy || native
+        ? (nearest!.effect as Kind)
+        : ((effect ?? 'none') as Kind),
+  )
+  // the effect options PowerPoint has: a side (its dir is the way the move goes, away from
+  // the side the new page comes from) and a fade through black
+  const options = effect && !nearest?.lossy && !native ? transitionOptions(transition!) : null
+  if (options)
+    live.bodySuffix = live.bodySuffix.replace(
+      /(<p:transition\b[^>]*>)<p:(fade|wipe|push|cover|pull)\b[^>]*\/>/,
+      (_m, open: string, kind: string) => `${open}<p:${kind}${options}/>`,
+    )
+  // p14:dur is an unsigned int of ms
+  const ms = transition ? Math.max(0, Math.round(transition.duration)) : 0
+  if (native && transition) {
+    const spd = speed(transition.duration)
+    live.bodySuffix = live.bodySuffix.replace(
+      /<p:transition\b([^>]*)>([\s\S]*?)<\/p:transition>/,
+      (_m, attrs: string, inner: string) =>
+        '<mc:AlternateContent xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006">' +
+        `<mc:Choice xmlns:${native.ns}="${native.ns === 'p14' ? P14 : P15}" Requires="${native.ns}">` +
+        `<p:transition${attrs} xmlns:p14="${P14}" spd="${spd}" p14:dur="${ms}">${native.xml}</p:transition>` +
+        `</mc:Choice><mc:Fallback><p:transition${attrs} spd="${spd}">${inner}</p:transition></mc:Fallback>` +
+        '</mc:AlternateContent>',
+    )
+  }
+  if (effect === 'morph' && transition)
+    // PowerPoint's p159 namespace (2015/09), and the morph's own duration
+    live.bodySuffix = live.bodySuffix
+      .replace(
+        'xmlns:p159="http://schemas.microsoft.com/office/powerpoint/2015/main"',
+        'xmlns:p159="http://schemas.microsoft.com/office/powerpoint/2015/09/main"',
+      )
+      .replace(/(<p:transition\b[^>]*\bp14:dur=")\d+"/, `$1${ms}"`)
+  if (transition)
+    live.bodySuffix = live.bodySuffix.replace(
+      /<p:transition\b(?![^>]*\bspd=)/,
+      `<p:transition spd="${speed(transition.duration)}"`,
+    )
+  // the page's sound, also without a transition (docs/spec/sound-effects.md)
+  writeTransitionSound(opened, live, sound)
+}
+
+/**
+ * A page whose automatic steps start at absolute times (`at`, docs/spec/video.md, 1) as a
+ * copy whose steps are a chain, which PowerPoint plays; any other page as it is
+ */
+export function chained(page: Page): Page {
+  const timed = (els: readonly CanvasElement[]): boolean =>
+    els.some(
+      (el) =>
+        effectsOf(el).some((a) => a.at !== undefined) ||
+        (el.type === 'group' && timed(el.children)),
+    )
+  if (!timed(page.elements)) return page
+  const copy = JSON.parse(JSON.stringify(page)) as Page
+  toChain(copy, { times: false })
+  return copy
+}
