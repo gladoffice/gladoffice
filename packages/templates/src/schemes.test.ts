@@ -6,7 +6,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { colorSchemeProblems } from '../scripts/validate-core.mjs'
 import { formatScheme, sameScheme, storedScheme, withScheme } from '../tools/schemes-core'
-import type { ColorScheme, Template } from '../../artboard/src/types'
+import type { ColorScheme, Template } from '@gladoffice/artboard/types'
 
 const DIR = join(__dirname, '..', 'templates')
 const files = readdirSync(DIR)

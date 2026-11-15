@@ -4,34 +4,34 @@
 
 ## Repository layout (target)
 
-| Path                       | What                                                                                                                                                                               | License          |
-| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- |
-| `apps/web`                 | Svelte 5 shell, static build, service worker, PWA manifest                                                                                                                         | Apache-2.0              |
-| `apps/docs`                | Word editor UI. React island now, Svelte UI in phase 6b. Its core is `packages/docs-core`                                                                                          | Apache-2.0 + MIT |
-| `apps/sheets`              | Spreadsheet editor. Univer (React) + `xlsx-gateway`/`xlsx-wasm`; Svelte chrome in phase 7                                                                                          | Apache-2.0 + MIT |
-| `apps/pdf`                 | The owner's PDF editor, Svelte 5 UI in an editor frame                                                                                                                             | Apache-2.0              |
-| `apps/music`               | Music editor (Svelte 5): VexFlow notation, Worker synthesis, agent surface ([music.md](music.md))                                                                                  | Apache-2.0              |
-| `apps/svg`                 | SVG editor (Svelte 5), behind `FEATURE_SVG` ([svg-editor.md](svg-editor.md))                                                                                                       | Apache-2.0              |
-| `packages/music-core`      | DOM-free score model, `.gladmusic` format, op catalog, arranger, synthesizer, WAV ([music.md](music.md))                                                                           | Apache-2.0              |
-| `apps/code`                | Code & Text editor, CodeMirror 6                                                                                                                                                   | Apache-2.0              |
-| `packages/docs-core`       | Framework-free Docs core: Tiptap schema and extensions, DOCX glue, pagination, the DOCX op catalog, docs strings                                                                   | Apache-2.0 + MIT |
-| `packages/artboard`        | The owner's design editor (Svelte 5): Design, Website & App and Slides canvas                                                                                                      | Apache-2.0              |
-| `packages/templates`       | The design editor's template library, validator, search index                                                                                                                      | MIT              |
+| Path                       | What                                                                                                                                                                                                               | License          |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------- |
+| `apps/web`                 | Svelte 5 shell, static build, service worker, PWA manifest                                                                                                                                                         | Apache-2.0              |
+| `apps/docs`                | Word editor UI. React island now, Svelte UI in phase 6b. Its core is `packages/docs-core`                                                                                                                          | Apache-2.0 + MIT |
+| `apps/sheets`              | Spreadsheet editor. Univer (React) + `xlsx-gateway`/`xlsx-wasm`; Svelte chrome in phase 7                                                                                                                          | Apache-2.0 + MIT |
+| `apps/pdf`                 | The owner's PDF editor, Svelte 5 UI in an editor frame                                                                                                                                                             | Apache-2.0              |
+| `apps/music`               | Music editor (Svelte 5): VexFlow notation, Worker synthesis, agent surface ([music.md](music.md))                                                                                                                  | Apache-2.0              |
+| `apps/svg`                 | SVG editor (Svelte 5), behind `FEATURE_SVG` ([svg-editor.md](svg-editor.md))                                                                                                                                       | Apache-2.0              |
+| `packages/music-core`      | DOM-free score model, `.gladmusic` format, op catalog, arranger, synthesizer, WAV ([music.md](music.md))                                                                                                           | Apache-2.0              |
+| `apps/code`                | Code & Text editor, CodeMirror 6                                                                                                                                                                                   | Apache-2.0              |
+| `packages/docs-core`       | Framework-free Docs core: Tiptap schema and extensions, DOCX glue, pagination, the DOCX op catalog, docs strings                                                                                                   | Apache-2.0 + MIT |
+| `packages/artboard`        | The owner's design editor (Svelte 5): Design, Website & App and Slides canvas                                                                                                                                      | Apache-2.0              |
+| `packages/templates`       | The design editor's template library, validator, search index                                                                                                                                                      | MIT              |
 | `packages/stylepick`       | Visual styles: catalogue, item libraries, prompts and DESIGN.md, tokens and style bundles (data subpaths, no artboard), and the engine that applies a style to an artboard document ([stylepick.md](stylepick.md)) | Apache-2.0              |
-| `packages/platform`        | Files, recent list, recovery, settings, dialogs; the only browser boundary                                                                                                         | Apache-2.0              |
-| `packages/ui`              | Tokens, shared Svelte components, the File menu used by the React islands                                                                                                          | Apache-2.0 + MIT |
-| `packages/i18n`            | Language list, formatting, shortcut notation                                                                                                                                       | Apache-2.0       |
-| `packages/office-convert`  | doc/rtf/odt, ppt/odp, xls/ods to and from OOXML through LibreOffice (WebAssembly, one module per family, loaded on use); `ConverterUnavailableError` until deployed                | Apache-2.0              |
-| `packages/pdf-text`        | Real text in PDFs made from laid-out pages: words read from the DOM, drawn over a page picture in hb-subset fonts (Sheets and Docs Export PDF)                                     | Apache-2.0              |
-| `packages/fonts`           | One font system for every editor: GladOffice fonts (files, catalogue, loader), device fonts, `sfntBytes`, the shared `FontPicker` ([fonts.md](fonts.md))                           | Apache-2.0              |
-| `packages/ai-web`          | BYOK provider settings and transport                                                                                                                                               | Apache-2.0              |
-| `packages/agent-core`      | ReAct agent loop                                                                                                                                                                   | Apache-2.0       |
-| `packages/cli`             | `gladoffice` npm package and the agent connector: Node CLI, MCP server and browser relay for outside agents ([agent-connector.md](agent-connector.md))                             | Apache-2.0 + MIT |
-| `packages/bridge-protocol` | Browser bridge protocol v1 shared by the page, the extension and the CLI: messages, framing, chunking, endpoint discovery ([browser-bridge.md](browser-bridge.md))                 | Apache-2.0              |
-| `packages/markdown-docx`   | Markdown ↔ HTML ↔ Word through a headless Tiptap editor; used by the CLI and Code & Text                                                                                           | Apache-2.0       |
-| Engines                    | `docx-engine`, `pptx-engine`, `pptx-render`, `pptx-ops`, `xlsx-gateway`, `xlsx-wasm`, `pdf2docx`, `html2docx`, `file-parse`, `font-metrics`, `zip-gate`. Upstream code, kept as is | Apache-2.0       |
-| `apps/styles-site`         | The style site gladoffice.com/styles: Astro, static, a page per style in 21 languages ([styles-site.md](styles-site.md))                                                           | Apache-2.0              |
-| `apps/desktop`             | Tauri 2 shell around the static build (phase 10)                                                                                                                                   | Apache-2.0              |
+| `packages/platform`        | Files, recent list, recovery, settings, dialogs; the only browser boundary                                                                                                                                         | Apache-2.0              |
+| `packages/ui`              | Tokens, shared Svelte components, the File menu used by the React islands                                                                                                                                          | Apache-2.0 + MIT |
+| `packages/i18n`            | Language list, formatting, shortcut notation                                                                                                                                                                       | Apache-2.0       |
+| `packages/office-convert`  | doc/rtf/odt, ppt/odp, xls/ods to and from OOXML through LibreOffice (WebAssembly, one module per family, loaded on use); `ConverterUnavailableError` until deployed                                                | Apache-2.0              |
+| `packages/pdf-text`        | Real text in PDFs made from laid-out pages: words read from the DOM, drawn over a page picture in hb-subset fonts (Sheets and Docs Export PDF)                                                                     | Apache-2.0              |
+| `packages/fonts`           | One font system for every editor: GladOffice fonts (files, catalogue, loader), device fonts, `sfntBytes`, the shared `FontPicker` ([fonts.md](fonts.md))                                                           | Apache-2.0              |
+| `packages/ai-web`          | BYOK provider settings and transport                                                                                                                                                                               | Apache-2.0              |
+| `packages/agent-core`      | ReAct agent loop                                                                                                                                                                                                   | Apache-2.0       |
+| `packages/cli`             | `gladoffice` npm package and the agent connector: Node CLI, MCP server and browser relay for outside agents ([agent-connector.md](agent-connector.md))                                                             | Apache-2.0 + MIT |
+| `packages/bridge-protocol` | Browser bridge protocol v1 shared by the page, the extension and the CLI: messages, framing, chunking, endpoint discovery ([browser-bridge.md](browser-bridge.md))                                                 | Apache-2.0              |
+| `packages/markdown-docx`   | Markdown ↔ HTML ↔ Word through a headless Tiptap editor; used by the CLI and Code & Text                                                                                                                           | Apache-2.0       |
+| Engines                    | `docx-engine`, `pptx-engine`, `pptx-render`, `pptx-ops`, `xlsx-gateway`, `xlsx-wasm`, `pdf2docx`, `html2docx`, `file-parse`, `font-metrics`, `zip-gate`. Upstream code, kept as is                                 | Apache-2.0       |
+| `apps/styles-site`         | The style site gladoffice.com/styles: Astro, static, a page per style in 21 languages ([styles-site.md](styles-site.md))                                                                                           | Apache-2.0              |
+| `apps/desktop`             | Tauri 2 shell around the static build (phase 10)                                                                                                                                                                   | Apache-2.0              |
 
 Removed:
 
@@ -965,7 +965,7 @@ cannot add markup to the chart SVG`, `packages/pptx-artboard/tests/chart.test.ts
       | (a) Svelte `{@html}`              | 97    | apps/web 54, apps/sheets 16, packages/artboard 13, apps/docs 8, packages/ui 4, apps/music 1, packages/viewer-notebook 1                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | all through `trustedHtml`                                                                                                                                            |
       | (b) our code, HTML                | 62    | packages/docs-core 16 (extensions, hf-dom, margin-annotations, script-fonts, table-handle, protocol, paste-actions, paste-options, paste-text, paste-web-html, sanitize-markdown-html), packages/artboard 16 (export/html render, flow, responsive/emit, scheme, semantic, bundle, present; slides/paste-table), apps/docs 10 (document-controller, html-export, html-import, docs-formats, docx-crypto, save-as), packages/ebook 10 (convert/docx, convert/model, convert/pdf, html-epub, reader), apps/code 3 (CodeEditor print and preview `srcdoc`, convert/xml), packages/viewer-email 2 (EmailView `srcdoc`, sanitize), apps/pdf 1 (convert/html `srcdoc`), apps/sheets 1 (print-pages `srcdoc`), apps/web 1 (html2docx-host), packages/ai-web 1 (panel's shadow root), packages/ui 1 (pasted-html)                                                                                                                                                               | 57 wrapped; 5 removed (`replaceChildren` for an emptied table view and two copied headings, text nodes for two scripts written into Present's inert export document) |
       | (b) our code, DOMPurify instances | 4     | apps/code inert-html, apps/pdf convert/html/sanitize, packages/viewer-email sanitize, packages/markdown-docx diagrams                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | given `svelte-html`                                                                                                                                                  |
-      | (b) our code, script URLs         | 20    | `new Worker(new URL(…, import.meta.url))` in apps/pdf 3, apps/music 3, packages/artboard 3, apps/web 2, packages/image-editor 2, apps/docs, apps/audio, packages/ai-web, packages/markdown-docx, packages/music-library, packages/cutout 1 each; the service worker registration (apps/web service-worker)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | registration through `trustedScriptUrl`; the workers left (below)                                                                                                    |
+      | (b) our code, script URLs         | 20    | `new Worker(new URL(…, import.meta.url))` in apps/pdf 3, apps/music 3, packages/pptx-artboard 2, apps/web 2, packages/image-editor 2, packages/artboard, apps/docs, apps/audio, packages/ai-web, packages/markdown-docx, packages/music-library, packages/cutout 1 each; the service worker registration (apps/web service-worker)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | registration through `trustedScriptUrl`; the workers left (below)                                                                                                    |
       | (c) engines                       | 1     | packages/xlsx-wasm worker                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | left                                                                                                                                                                 |
       | (c) libraries                     | —     | pdf.js (`new Worker(workerSrc)`, DOMParser; no Trusted Types support), tesseract.js (worker, `importScripts`; none), Mermaid (`innerHTML` of its SVG; uses DOMPurify), KaTeX (`innerHTML` in `render`; none, we use `renderToString`), Univer (`innerHTML`, DOMParser, `createContextualFragment`; none), react-dom (`dangerouslySetInnerHTML`; none), prosemirror-view (own policy `ProseMirrorClipboard`), tiptap core (`innerHTML`, DOMParser; none), DOMPurify (own policy `dompurify`, or `TRUSTED_TYPES_POLICY`), Svelte (own policy `svelte-trusted-html`, `{@html}` takes a TrustedHTML), three.js (loaders: DOMParser, workers; none), modern-screenshot and html2canvas (`srcdoc`, `insertAdjacentHTML`, workers; none), onnxruntime-web, mediabunny, @jsquash/avif, ag-psd (workers; none), WaveDrom (`innerHTML`; none), vendored foliate-js (DOMParser for every chapter, `innerHTML`; none), the LibreOffice converter (Emscripten pthread workers; none) | left                                                                                                                                                                 |
 
@@ -1792,7 +1792,11 @@ release versions and keep their own numbers.
   `?url` suffixes. `bun run check:imports` (`tools/check-imports.mjs`, in CI) refuses the
   rest; its `ALLOWED` list names each exception with its reason, grouped by what it
   reaches:
-  - imports from and into `packages/artboard` and `apps/pdf`, until the Tailwind merge;
+  - imports from `packages/artboard` and `apps/pdf`, until the Tailwind merge;
+  - into `packages/artboard`, only the template scripts and tools Node runs as they are
+    (they import a module file by its path, with its extension) and tests that reach
+    artboard modules no export offers (the gallery's components, i18n, the editor store);
+    every other workspace uses its exports ([Artboard layers](#artboard-layers));
   - the internals of the upstream engines: their `exports` stay exactly as upstream has
     them, so a file they do not export is reached by relative path;
   - test helpers and fixtures of another workspace (its `tests/` helpers, sample pieces,
@@ -1801,8 +1805,9 @@ release versions and keep their own numbers.
   - the places whose tooling needs a path: the shell's Vite config and the `config/`
     modules it bundles (Node loads a package import there and needs file extensions),
     the patterns of `import.meta.glob()`, which takes relative or root paths only (an
-    entry may allow a file's glob patterns and nothing else), and the CLI page bundle's
-    `?raw` files.
+    entry may allow a file's glob patterns and nothing else).
+
+  An entry may cover test files only.
 
   Acceptance (`tools/tests/check-imports.test.mjs`):
   `a relative import that leaves its workspace is refused`,
@@ -1813,7 +1818,8 @@ release versions and keep their own numbers.
   `a stylesheet @import that leaves its workspace is refused`,
   `an allow-listed import is reported as allowed with its reason`,
   `an allow-listed folder covers an import of the folder itself`,
-  `only the glob patterns of a glob-only entry are allowed`.
+  `only the glob patterns of a glob-only entry are allowed`,
+  `an allow-list entry for tests covers test files only`.
 
 - Packages form no dependency cycles in the code they ship: the value imports (static and
   dynamic, by package name or by an allow-listed relative path) of everything but tests and
@@ -1822,11 +1828,13 @@ release versions and keep their own numbers.
   through a package export ships too, with what it imports. Imports from tests and tools,
   `import type` and `devDependencies` may point anywhere. `bun run check:cycles`
   (`tools/check-imports.mjs --cycles`) prints every such cycle and fails on one with an edge
-  that is not in its temporary `KNOWN_CYCLE_EDGES` list, so a new cycle needs a new edge;
+  that is not in its `KNOWN_CYCLE_EDGES` list, so a new cycle needs a new edge;
   `--types` adds the cycles that also need type imports and `--manifest` those of the
-  `package.json` dependencies, both for information. The list holds the edges around
-  `@gladoffice/artboard` and is emptied when the artboard inversion lands; then
-  `check:cycles` joins CI. Acceptance (`tools/tests/check-imports.test.mjs`):
+  `package.json` dependencies, both for information. The list is empty (2026-11-15): the
+  artboard inversion removed the edges to pptx-artboard, SVG and the picture editor
+  (Artboard capabilities), and the template rules artboard imported from the template
+  scripts moved into it ([Artboard layers](#artboard-layers)), so `check:cycles` (in CI)
+  allows no cycle. Acceptance (`tools/tests/check-imports.test.mjs`):
   `a package cycle is reported`,
   `a cycle only through tests, tools or build configs is not a package cycle`,
   `a cycle only through type imports is reported apart`,
@@ -1835,6 +1843,112 @@ release versions and keep their own numbers.
   `an acyclic package graph has no cycles`,
   `a cycle through known edges only is known, one with a new edge is not`,
   `every elementary cycle of a component is listed once`.
+
+### Artboard capabilities
+
+`@gladoffice/templates`, `@gladoffice/pptx-artboard`, `@gladoffice/svg` and
+`@gladoffice/image-editor` depend on `@gladoffice/artboard`, so **artboard never imports
+them**, not even their types. What the design editor needs from them it reaches through
+`packages/artboard/src/host/capabilities.ts` (`@gladoffice/artboard/capabilities`): one
+getter each (`templates()`, `pptx()`, `pptxEmbeddedFonts()`, `pptxChart()`,
+`svgSamples()`, `svgArtwork()`, `svgAssetPicker()`, `imageEditor()`) returning the loaded
+module typed by an interface declared there (the parts artboard uses). The composition
+root of every realm that runs artboard code calls `registerArtboardCapabilities({...})`
+with a literal `import()` per capability before it mounts or renders, so each module
+still loads lazily, in its own chunk, at the moment it did before; a getter called before
+registration rejects with an error naming the capability. The roots:
+
+- the web build: the Design and Slides island's entry (`apps/web/src/artboard-island.ts`,
+  every capability, then `@gladoffice/artboard/island`), and in the shell, which draws
+  artboard pages but reaches only charts, the template shelf (`TemplateShelf.svelte`) and
+  file thumbnails (`apps/web/src/artboard-thumbnail.ts`) with `pptxChart` alone. The
+  registry itself joins the `svelte` chunk (`apps/web/config/shared-helpers.ts`), so it
+  adds no request to a first open;
+- the artboard dev harness (`packages/artboard/dev/src/capabilities.ts`, also the render
+  page of the template tools), which artboard's unit tests load as a Vitest setup file;
+- the CLI's page renderer (`packages/cli/src/design-page.ts`, the chart only).
+
+The PowerPoint workers (embedded-font decoding, saving onto the original) run in realms
+of their own, so their entries live in pptx-artboard (`src/fontDecode.worker.ts`,
+`src/pptxSave.worker.ts`) and `pptx()` creates them (`createFontDecodeWorker`,
+`createPptxSaveWorker`). Test files may import these packages directly (a dev edge);
+non-test code may not, and none of the four is in artboard's `dependencies` (they are
+`devDependencies`, for the dev harness and the tests). Acceptance (`packages/artboard/tests/capabilities.test.ts`):
+`artboard reaches templates, PowerPoint, SVG and the picture editor only through registered capabilities`,
+`a capability used before registration names itself`,
+`a registered capability loads on its first use, not at registration`.
+
+### Artboard layers
+
+`@gladoffice/artboard` is one package in three layers, defined by what its modules import
+rather than by folders (no file moves; the shell's chunk rules name artboard paths):
+
+- **model**: the document, its operations and the agent tools without Svelte or a browser
+  (`./model`, `./types` and the modules `check:core-env` follows from its model entries,
+  [Environment-free core packages](#environment-free-core-packages));
+- **runtime**: what draws and exports documents outside the editor: the Svelte page
+  renderer (`./PageRenderer.svelte`), thumbnails, HTML, SVG and video export, the
+  animation player. It may use Svelte and the DOM, never the editor's state;
+- **UI**: the editor. Its roots are `Editor.svelte`, `mount.ts`, `index.ts`, `island.ts`,
+  `store/editorStore.svelte.ts`, `components/{uiState,overlays,host}.svelte.ts`,
+  `annotate/state.svelte.ts`, `components/responsive/preview.svelte.ts` and
+  `components/video/state.svelte.ts`; a module that reaches one of them is UI.
+
+The renderer reads the editor through `components/canvas/host.ts` (`canvasHost`): the
+selection, `select`, the document, the zoom, `mapDocument`, the crop and text-edit state
+and whether a show is running. The editor store and the UI state provide their parts in
+their constructors (never a bare top-level call, which a bundler may drop); until then the
+host answers as a fresh editor would (nothing selected, an empty 1080 × 1080 design at
+zoom 1, no show), so a thumbnail, an export or the CLI's page renderer draws exactly as
+before without loading the editor. The host's catalog and picture-library types
+(`TemplateLibrary`, `PictureLibrary`, `TemplateCatalog`, …) live in
+`host/catalog-types.ts` and are exported by `./model`.
+
+The template rules the model shares with the template tools live in
+`src/template-rules/` as plain JavaScript Node runs as it is: the validator
+(`validate-rules.mjs` with `decorative.mjs`, `fill-full-width-core.mjs` and
+`no-negative-text-gap-core.mjs`), the decoration inference (`infer-deco-core.mjs`), the
+picture sources (`picture-sources.mjs`), the language detection (`detect-lang.mjs`:
+`detectLanguage`, `documentLanguage`) and the translation font table
+(`translation-fonts.mjs`: `FONT_MAP`, `LATIN_LANGS`, `needsFont`, `mapFont`). They moved
+from `packages/templates/scripts/` and `tools/`, whose old paths re-export them, so artboard
+never imports the template library and the two packages form no cycle.
+
+The package's `exports` name the lower layers explicitly: single modules (`./model`,
+`./types`, `./capabilities`, `./thumbnail`, `./PageRenderer.svelte`, `./video-encoder`,
+`./export-fonts`, `./template-search`, `./style-service`, `./style-previews`,
+`./motion-showcase`, `./pptx-saver`, `./stylepicker/types`, `./gallery/galleryUrl`, two
+`.mjs` tables and the three stylesheets the CLI's page reads) and one pattern per lower
+folder (`./<folder>/*` → `./src/<folder>/*.ts` for `agent`, `animation`, `chart`, `data`,
+`export`, `fonts`, `keep`, `layout`, `media`, `restyle`, `search`, `sound`, `utils`,
+`video`). The UI exports are `.`, `./mount`, `./island`, `./gallery`, `./gallery/home`,
+`./style-picker` and `./styles.css`, for the shell only.
+
+The consumers (`packages/{templates,pptx-artboard,stylepick,image-editor,cli}`,
+`apps/{svg,styles-site}`) import artboard only through lower exports. The CLI never
+imports `@gladoffice/web`: what both need lives in a package (stylepick's brief and
+prompt readers, `createBriefs` in `@gladoffice/stylepick/picker/brief` and
+`createPrompts` in `@gladoffice/stylepick/prompt`).
+
+`bun run check:layers` (`tools/check-imports.mjs --layers`, in CI) holds this. It fails
+when an export of the package is in neither layer list (`ARTBOARD_LAYERS`), when the value
+imports (static and `import()`, followed inside the package) of a single-module lower
+export, or of any module behind a lower folder pattern, reach a UI root (it prints the
+chain), when a consumer imports an export that is not lower, when a lower module a consumer imports, by export or by an allow-listed
+relative path, reaches a UI root, and on an import `FORBIDDEN_IMPORTS` lists (the CLI's
+of `@gladoffice/web`, tests included). A consumer's test may reach UI modules: it is
+reported, not refused. A module in a lower folder that uses the editor's state is UI and
+listed in `ARTBOARD_LAYERS.uiModules` (today `agent/lazy.ts`, `agent/surface.ts`,
+`media/linked.ts`, `media/linkedAudio.ts`, `media/linkedMusic.ts`, `media/svgAssets.ts`,
+`video/ops.ts`): no consumer may import it through the pattern, and the check fails on a
+listed module that no longer reaches a UI root. A new lower export goes into `exports` and
+into `ARTBOARD_LAYERS.lower`; a new UI root into `ARTBOARD_LAYERS.ui`. Acceptance
+(`tools/tests/check-imports.test.mjs`):
+`a lower export whose value imports reach a UI root is refused with the chain`,
+`a consumer imports only lower exports; a test is reported instead`,
+`every module behind a lower folder pattern is checked unless listed as UI`,
+`an export in no layer and a forbidden package import are refused`,
+`the artboard layers and the forbidden imports hold in this repository`.
 
 ### Environment-free core packages
 
@@ -1877,9 +1991,22 @@ there and a one-line reason. The allowed uses are of three kinds:
   page-side half of `html2docx` (its browser comes from the injected `BrowserDriver`);
 - defaults a host can replace: `xlsx-wasm`'s worker when no `workerFactory` is given.
 
+The model layer of `@gladoffice/artboard` ([Artboard layers](#artboard-layers)) keeps the
+same rule from its entries (`src/model.ts`, `src/export/video/encoder.ts`,
+`src/agent/{design-ops,tools,critic,validate}.ts`, `src/layout/resolve.ts`,
+`src/keep/fit.ts`, `src/video/rows.ts`): every module their value imports reach inside the
+package, statically or through `import()`, is checked, and a stylesheet import is refused
+too. It may also use `@gladoffice/fonts/{fallback, scripts, hosted/manifest.json}` and
+`@gladoffice/platform/yield-to-main`. Its allow-list holds the fonts' script table that
+`src/agent/script-fonts.ts` imports by path (`fonts/src/scripts.mjs`, plain JavaScript
+shared with the build tools) and, until the scroll runtime moves to
+`animation/scroll-dom.ts`, `artboardScroll`'s `document` and `requestAnimationFrame` in
+`animation/scroll.ts`.
+
 `bun run check:core-env` (`tools/check-core-env.mjs`, in CI) parses each core package's
-source files with the TypeScript parser, follows no imports, and fails on a use the rule
-and the allow-list do not permit, and on an allowed name nothing uses any more.
+source files with the TypeScript parser, follows no imports (but those of a model layer's
+entries), and fails on a use the rule and the allow-list do not permit, and on an allowed
+name nothing uses any more.
 Acceptance (`tools/tests/check-core-env.test.mjs`):
 `core packages use no browser global or UI package outside the allow-list`,
 `reports a free browser global but not a local, a property, a type or a guarded use`,
@@ -1887,7 +2014,8 @@ Acceptance (`tools/tests/check-core-env.test.mjs`):
 `reports a relative import that leaves the package for a non-core package`,
 `accepts a typeof guard only where it holds that the global exists`,
 `finds a global reached through globalThis or self and a template-literal import`,
-`skips tests, allows listed uses and reports allowed names nobody uses`.
+`skips tests, allows listed uses and reports allowed names nobody uses`,
+`a model entry is checked with every file its value imports reach in the package`.
 
 ### React-free subpaths of `@gladoffice/ui`
 

@@ -4,7 +4,8 @@
  * goes into the document without an undo step, on whichever page holds the element, and
  * only while the element still shows the model and the view it was drawn for.
  */
-import { editor, findElement } from '../store/editorStore.svelte'
+import { canvasHost } from '../components/canvas/host'
+import { findElement } from '../utils/pages'
 import type { Model3dElement } from '../types'
 import { isPosterStale, posterKey } from './camera'
 import { renderPoster, type DrawPoster } from './poster'
@@ -18,7 +19,7 @@ export async function refreshPoster(el: Model3dElement, draw?: DrawPoster): Prom
   pending.add(job)
   try {
     const { poster, posterOf } = await renderPoster(el, draw ? { draw } : {})
-    editor.mapDocument(
+    canvasHost.mapDocument(
       (doc) => {
         for (const page of doc.pages) {
           const target = findElement(page, el.id)

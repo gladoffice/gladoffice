@@ -1114,7 +1114,7 @@ label}`), items (`{heading, body, price}`: cards, features, steps, pricing tiers
     `design_apply` to add elements). `moved` stays the count.
   - **Fonts follow the script.** A written text whose family does not draw its script (a
     Latin-only display face for Chinese) takes the family the template translations take
-    for that language (`mapFont` in `packages/templates/scripts/translations-core.mjs`:
+    for that language (`mapFont` in `packages/artboard/src/template-rules/translation-fonts.mjs`:
     the family's own pairing, else one of its category, Chinese, Japanese and Korean by
     their characters), and for another script its script fallback
     ([fonts.md](fonts.md), Script fallback). Rich-text runs are checked the same way.

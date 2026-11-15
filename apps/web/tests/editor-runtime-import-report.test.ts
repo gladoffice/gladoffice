@@ -5,7 +5,7 @@
 import { MessageChannel } from 'node:worker_threads'
 import { expect, it, vi } from 'vitest'
 
-vi.mock('../../../packages/artboard/src/island.ts', () => ({
+vi.mock('../src/artboard-island.ts', () => ({
   mountEditor: (
     _root: HTMLElement,
     context: { onImportReport?(summary: Record<string, unknown>): void },

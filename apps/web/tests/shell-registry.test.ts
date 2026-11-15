@@ -57,6 +57,8 @@ it('every document kind is one registry entry read by the routes, Home and the b
   const runtime = readFileSync(new URL('../src/editor-runtime.ts', import.meta.url), 'utf8')
   for (const kind of kinds.filter((kind) => kindRegistry[kind].mount === 'island')) {
     const source = kindBuild[kind].source
+      // the Design and Slides island's entry is the shell's own (artboard-island.ts)
+      .replace(/^\/apps\/web\/src\//, './')
       .replace(/^\/apps\//, '../../')
       .replace(/^\/packages\//, '../../../packages/')
     expect(runtime).toContain(`'${source}'`)

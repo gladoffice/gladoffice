@@ -436,7 +436,7 @@ opens every page in headless Chromium:
   transform and opacity are sampled six times over 3 s; `idle-motion` lists what still moves
   with no running bounded animation of its own (a single long pass, a 14 s Ken Burns, is
   not listed) and what runs without end; `picture-box-moves` lists a picture whose own box
-  changes while it plays (its zoom must move the picture inside its frame, motion.md 2.4).
+  changes while it plays (its zoom must move the picture inside its frame, motion/effects.md 2.4).
   `parallax-static` (owner, 2026-11-03) lists an element the page's timeline gives a
   `scroll-parallax` whose picture (the part that pans in its frame, else the element) moves
   under 5 px per 100 px of scroll against the page: brought to 60 % of the viewport, left
@@ -970,7 +970,10 @@ preview worker, within its gzip budget`.
   `update lowers counts and drops stale entries; only --add adds or raises`.
 - **Delete promptly.** `bun run check:dead-code` (knip, configured in `knip.ts`) runs
   in CI and fails on unused files, exports, types and dependencies. The engine packages
-  are analysed for their imports but never reported. An export used only where knip
+  are analysed for their imports but never reported. knip reads no workspace tsconfig
+  (`--tsConfig` names a file that does not exist), so every workspace shares one TypeScript
+  program and the check fits Node's default heap (3.6 GB peak instead of 7.4 GB); the one
+  import alias, `@/*`, is a knip `paths` entry. An export used only where knip
   cannot follow (through a built bundle, or a `typeof import()` in a test) carries a
   `@public` tag with the reason; an intended second name for an export, `@alias`.
 - **Theme tokens only** in UI chrome: every stylesheet and Svelte `<style>` block under

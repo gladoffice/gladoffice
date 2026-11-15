@@ -22,7 +22,7 @@ editor yet" state disappears for these editors because the handle now has a surf
   `packages/platform/src/op-catalog.ts`, a subpath export that the shell index does
   not re-export.
 - The template validator's pure rules live in
-  `packages/templates/scripts/validate-rules.mjs`; `validate-core.mjs` adds the Node
+  `packages/artboard/src/template-rules/validate-rules.mjs`; `validate-core.mjs` adds the Node
   catalog loader and template-asset checks. The browser catalog takes the
   GladOffice font manifest and the shape library; `asset:` images are not
   available in a document and are reported.
@@ -316,20 +316,20 @@ names the texts a new element hides`; "make this deck look more modern" put card
   where the element is and, on the given page, the ids of the elements that look like it
   (same type, and the same box, name or text: the copy `addPage` with `duplicate` made)
   as `available`, the closest as `did_you_mean`: `element "num" is on page 0, not page
-  2; on page 2 the element like it is "k3f9a2" (a duplicated page's copies have new
-  ids: see addPage's copies)`. Before, ops without a `page` field dropped it and edited
+2; on page 2 the element like it is "k3f9a2" (a duplicated page's copies have new
+ids: see addPage's copies)`. Before, ops without a `page` field dropped it and edited
   the element where it was (a video built scene 1, duplicated it three times and set
   each step's number with the page-0 id and `page` 1–3, so page 0 got step 4 and the
   copies kept step 1, real-model evaluation 2026-11-13), while `setFill` with both
   refused (`an op given a page its element is not on is refused with the look-alike on
-  that page`). `addPage` with `duplicate` returns `copies`, each original element id
+that page`). `addPage` with `duplicate` returns `copies`, each original element id
   with its copy's id (`addPage with duplicate returns the ids of the copies`).
   `resizeDocument {width, height, scaleContent?}` is Resize › Resize this design: the
   document's page size, its content re-laid-out as the dialog does (`scaleContent`,
   default true, uniform scale and edge anchoring); refused on a website or app, which
   has no Resize (editors.md, Resize by kind). A deck takes any size, as Slide Size's
   custom size does (`design_apply resizeDocument changes the document and undo run
-  restores it`; asked for a vertical 1080×1920 video the model said its tools could not
+restores it`; asked for a vertical 1080×1920 video the model said its tools could not
   change the size, 2026-11-13).
   The op schemas take plain colours only (fills, gradient stops, text and run colours).
   Optional rendering styles, picture fills and nested table/chart styles are checked
@@ -349,7 +349,7 @@ stroke`); text style and list fields; shape, line and
   Filters sliders do, and `design_read` shows the ones that change the picture (owner
   decision #28, 2026-11-14: "make a black-and-white version" had no op;
   `design_apply updateElement sets a picture's filters, keeping the ones it does not name
-  changes the document and undo run restores it`). The CLI and MCP `design_apply` run the
+changes the document and undo run restores it`). The CLI and MCP `design_apply` run the
   same op list.
   `text` and a shape's `fill` go through the editor's setters (runs cleared, picture
   and pattern fills replaced). Everything else is refused with the op that writes it:
@@ -442,13 +442,13 @@ keeps the flow order`).
     Media effects are for clips, `byParagraph` for text boxes, a motion path needs
     its path data. An effect's `params` keep their stored names: a wipe out's `to` is the
     side its edge starts from (`to: left` covers the element from the left, the
-    Animate panel's From left; motion.md 2.1). `addAnimation` and `setAnimation` also
+    Animate panel's From left; motion/effects.md 2.1). `addAnimation` and `setAnimation` also
     take the text effects (`text-rise`, `text-blur`, `text-pop`, `word-swap`, text boxes
     only) and Custom motion (`keyframes`), `params` (they replace the effect's others,
     `{}` removes them; checked by the `.glad` parser's own rule, `animation/params.ts`,
     so a keyframes effect's `kf` may be long) and `at` (an automatic step's absolute
     start, video.md 1, Absolute starts; `null` removes it). `guide animation` lists the
-    text parameters, the word swap's words and the keyframes' fields (motion.md 9.35;
+    text parameters, the word swap's words and the keyframes' fields (motion/build-policy-and-hovers.md 9.35;
     test `animation ops write effect params and an absolute start`).
   - Slides and document: `setSlideLayout` (Change Layout), `moveSlide`, `setHidden`,
     `setBackground` (Format Background: reset, fill, picture, hide background
@@ -631,7 +631,7 @@ that match it` (`packages/artboard/src/agent/surface-styles.test.ts`).
   folder: `briefPath(id, lang)` = `<hash>/brief/<lang>/<NN>.json`, each `{ [styleId]:
 text }`, read by `styleBrief(file, id, lang)`; six languages (`en`, `zh`, `fr`, `es`,
   `ja`, `ko`) have their own text, any other reads English with "Answer in the user's
-  language." `apps/web/src/stylepick-brief.ts` is the one adapter (`createBriefs(read)`).
+  language." `createBriefs(read)` in `@gladoffice/stylepick/picker/brief` is the one adapter.
   `gladoffice guide style <style-id> [--lang <lang>]` prints that style's brief (useful for
   prompts); `--lang` (default `en`) is the user's language. The CLI reads stylepick's data
   in a built checkout (`packages/stylepick/dist/static`) or the folder
@@ -639,7 +639,7 @@ text }`, read by `styleBrief(file, id, lang)`; six languages (`en`, `zh`, `fr`, 
   message saying so; an id the data does not know at all is refused with the closest
   ids it does know (`detail.closest`), not with a hint that the data is missing.
 - Acceptance (`packages/artboard/src/agent/surface-styles.test.ts`,
-  `packages/cli/tests/guide-style.test.ts`, `apps/web/tests/stylepick-brief.test.ts`):
+  `packages/cli/tests/guide-style.test.ts`, `packages/stylepick/tests/brief-adapter.test.ts`):
   `restyle_design with items changes them in one undo step`, `restyle_design with items is
 rejected without a design service`, `an unknown option is rejected with the item's options`,
   `an unknown item is rejected with the list of items`, `design_read shows the recorded
@@ -665,13 +665,13 @@ helpers live in `@gladoffice/platform/agent-render` (`renderTool`, `renderScale`
 `svgCanvas`). Each editor's renderer is the one its exports use; every executor is
 its own file.
 
-| Editor                        | Input                                                                  | Drawn by                                                                                                                                                                                                                                                                                                                                                                     |
-| ----------------------------- | ---------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Design, Website & App, Slides | `pages`: 0-based, up to 4 (default the current page)                   | `rasterizePageToCanvas` (the image export's `PageRenderer` capture), `packages/artboard/src/agent/render.ts`                                                                                                                                                                                                                                                                 |
-| PDF                           | `pages`: one-based, up to 4 (default the page in view)                 | PDFium `renderPage` with annotations and forms; needs the copy permission like `pdf_read_pages` (`apps/pdf/src/app/ai/render-executor.ts`)                                                                                                                                                                                                                                   |
-| Docs                          | `pages`: one-based, up to 4 (default the first page in view)           | the pagination preview's sheets through the PDF export's picture pipeline with their text (`sheetPictures`); a closed preview opens for the render and closes again (`apps/docs/src/renderer/ai/render.ts`)                                                                                                                                                                  |
+| Editor                        | Input                                                                  | Drawn by                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| ----------------------------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Design, Website & App, Slides | `pages`: 0-based, up to 4 (default the current page)                   | `rasterizePageToCanvas` (the image export's `PageRenderer` capture), `packages/artboard/src/agent/render.ts`                                                                                                                                                                                                                                                                                                                                                 |
+| PDF                           | `pages`: one-based, up to 4 (default the page in view)                 | PDFium `renderPage` with annotations and forms; needs the copy permission like `pdf_read_pages` (`apps/pdf/src/app/ai/render-executor.ts`)                                                                                                                                                                                                                                                                                                                   |
+| Docs                          | `pages`: one-based, up to 4 (default the first page in view)           | the pagination preview's sheets through the PDF export's picture pipeline with their text (`sheetPictures`); a closed preview opens for the render and closes again (`apps/docs/src/renderer/ai/render.ts`)                                                                                                                                                                                                                                                  |
 | Sheets                        | nothing: the visible grid; `range` (A1 on the active sheet) or `print` | the grid: Univer's canvas with the floating charts and pictures drawn over it (WebKit taints that canvas: there the visible cells are laid out as printed instead; a background tab, whose grid has no size, lays the active sheet out as printed); `range`/`print`: the Print/Export PDF layout in a frame of its own (`preparePictureFrame`; the user's print frame is never used or removed), its first 4 pages (`apps/sheets/src/renderer/ai/render.ts`) |
-| Code & Text                   | nothing                                                                | the preview pane in view (Markdown, HTML, CSV: the frame through modern-screenshot's foreignObject SVG decoded in the editor's document; SVG: the picture). Offered only for a file type with a preview (`apps/code/src/agent/render.ts`)                                                                                                                                    |
+| Code & Text                   | nothing                                                                | the preview pane in view (Markdown, HTML, CSV: the frame through modern-screenshot's foreignObject SVG decoded in the editor's document; SVG: the picture). Offered only for a file type with a preview (`apps/code/src/agent/render.ts`)                                                                                                                                                                                                                    |
 
 **The command line and MCP** (`gladoffice render`, the MCP `render`; 2026-10-28, MCP test
 pass: an outside agent could not see its own decks and designs). A PDF is rasterized with
@@ -916,7 +916,7 @@ fix}`, `n` numbered from 1 in severity order (error, warn, info), page px; at mo
     or 18.7 px bold, at the reference size below). Below the ratio warn, below 2
     error; a busy ground (luminance spread over 0.12) is warn. Text at under 35 %
     opacity (watermarks) is skipped. A nav link on its own page (an active nav state,
-    `motion.md` 9.30) is measured in the colour its state draws it in (the accent, or the
+    `motion/build-policy-and-hovers.md` 9.30) is measured in the colour its state draws it in (the accent, or the
     readable colour on a filled chip), against the ground with its device but without its
     glyphs (2026-11-01). The same finding on several texts of a page (one
     colour on one ground; `small-text`: one size) is one finding naming them all.

@@ -23,3 +23,35 @@ export function styleBrief(file: Record<string, string>, id: string, lang: strin
   const text = file[id] ?? ''
   return briefLang(lang) === lang || !text ? text : `${text}\n\n${NOTE}`
 }
+
+/** Reads a file of stylepick's static data folder by its path there (JSON, parsed). */
+export type ReadData = (path: string) => Promise<unknown>
+
+/** one brief bucket: style id → brief text */
+type BriefFile = Record<string, string>
+
+/** a style's brief for a user of `lang` (any language) */
+type StyleBriefs = (style: string, lang: string) => Promise<string>
+
+/**
+ * The briefs over `read` (stylepick's static data folder), each bucket read once (a failed
+ * read is tried again next time); rejects when a brief is missing.
+ */
+export function createBriefs(read: ReadData): StyleBriefs {
+  const files = new Map<string, Promise<BriefFile>>()
+  const get = (path: string) => {
+    let pending = files.get(path)
+    if (!pending) {
+      pending = read(path) as Promise<BriefFile>
+      files.set(path, pending)
+      pending.catch(() => files.delete(path))
+    }
+    return pending
+  }
+  return async (style, lang) => {
+    const path = briefPath(style, lang)
+    const text = styleBrief(await get(path), style, lang)
+    if (!text) throw new Error(`${path}: no brief for ${style}`)
+    return text
+  }
+}

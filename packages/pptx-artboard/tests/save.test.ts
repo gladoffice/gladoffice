@@ -17,7 +17,7 @@ import {
   openPptx,
   type TextElement as PptxShape,
 } from '@gladoffice/pptx-engine'
-import { resizePageContent } from '../../artboard/src/utils/resize'
+import { resizePageContent } from '@gladoffice/artboard/utils/resize'
 import { exportPptx, importPptx, savePptxOnto, type PptxBase } from '../src/index'
 
 const repo = resolve(import.meta.dirname, '../../..')

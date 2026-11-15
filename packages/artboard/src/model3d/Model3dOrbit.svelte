@@ -2,7 +2,8 @@
 <script lang="ts">
   import { untrack } from 'svelte'
   import type { Model3dCamera, Model3dElement } from '../types'
-  import { editor, findElement } from '../store/editorStore.svelte'
+  import { canvasHost } from '../components/canvas/host'
+  import { findElement } from '../utils/pages'
   import { stopOrbit } from './ui.svelte'
   import type { LiveView } from './live'
 
@@ -25,7 +26,7 @@
     if (!box) return
     let gone = false
     let made: LiveView | null = null
-    const ratio = (globalThis.devicePixelRatio || 1) * untrack(() => editor.zoom)
+    const ratio = (globalThis.devicePixelRatio || 1) * untrack(() => canvasHost.zoom())
     void import('./live')
       .then(({ liveView, clampCamera: clamp }) => {
         clampCamera = clamp
@@ -53,7 +54,7 @@
   /** the camera into the document, one undo step, when it changed */
   function commit() {
     const next = camera
-    editor.mapDocument((doc) => {
+    canvasHost.mapDocument((doc) => {
       for (const page of doc.pages) {
         const target = findElement(page, id)
         if (target?.type !== 'model3d') continue

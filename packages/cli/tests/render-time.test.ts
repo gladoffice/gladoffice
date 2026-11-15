@@ -5,8 +5,12 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { PNG } from 'pngjs'
-import { createDocument, createText } from '../../artboard/src/utils/factory'
-import type { AnimationEffect, ArtboardDocument, ElementAnimation } from '../../artboard/src/types'
+import { createDocument, createText } from '@gladoffice/artboard/utils/factory'
+import type {
+  AnimationEffect,
+  ArtboardDocument,
+  ElementAnimation,
+} from '@gladoffice/artboard/types'
 import { findBrowser } from '../src/formats/diagrams'
 import { serializeDesign } from '../src/formats/design'
 import { run, tempDir } from './helpers'

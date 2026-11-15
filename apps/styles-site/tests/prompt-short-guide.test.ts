@@ -4,9 +4,8 @@
 // (English)" option
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/svelte'
 import { afterEach, expect, it, vi } from 'vitest'
-// TODO(arch): use @gladoffice/artboard exports after the Tailwind merge (check-imports)
-import { DESIGN_GUIDE } from '../../../packages/artboard/src/agent/design-guide'
-import { DESIGN_RULES } from '../../../packages/artboard/src/agent/design-rules'
+import { DESIGN_GUIDE } from '@gladoffice/artboard/agent/design-guide'
+import { DESIGN_RULES } from '@gladoffice/artboard/agent/design-rules'
 import { stylePrompt } from '@gladoffice/stylepick/prompt'
 import { PROMPT_FR } from '@gladoffice/stylepick/prompt/strings-fr'
 import { promptData } from '@gladoffice/stylepick/tools/prompts/data'

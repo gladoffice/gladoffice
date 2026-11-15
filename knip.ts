@@ -1,6 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 // Dead-code check (`bun run check:dead-code`, docs/spec/quality.md → Code).
 // Entry points knip cannot find on its own are declared here, each with the reason.
+//
+// package.json runs knip with `--tsConfig knip-reads-no-tsconfig.json`, a file that does not
+// exist, so knip reads no workspace's tsconfig.json. Each tsconfig with `paths` would cost knip
+// a TypeScript program of its own (19 programs, 7.4 GB peak); without them all workspaces
+// share one (3.6 GB, inside Node's default heap). The only alias the imports need is
+// `@/*` (apps/pdf, e2e), declared below as knip `paths`; workspace packages resolve through
+// node_modules as in the build. Ambient `.d.ts` files, which tsc found through the tsconfig
+// `include`, are ignored below.
 import type { KnipConfig } from 'knip'
 
 // Engine packages are upstream code (AGENTS.md): they are analysed so that their
@@ -72,6 +80,8 @@ const config: KnipConfig = {
         'e2e/fixtures/conversion-matrix/make/*.ts',
       ],
       project: ['tools/**/*.{mjs,ts}', 'e2e/**/*.{ts,mjs}', '*.{ts,mjs}'],
+      // e2e/web/tsconfig.json's alias (the workspaces' tsconfig files are not read: see below)
+      paths: { '@/*': ['apps/pdf/src/*'] },
     },
     'apps/desktop': {
       // the launch smoke test is run by hand against a built app (docs/spec/desktop.md)
@@ -95,6 +105,8 @@ const config: KnipConfig = {
         // Hand-run check of the print HTML (usage in the file).
         'tests/*.browser-check.mjs',
       ],
+      // tsconfig.json's alias (the workspaces' tsconfig files are not read: see below)
+      paths: { '@/*': ['src/*'] },
     },
     'apps/extension': {
       // Bundled by scripts/build.ts; the manifest names the outputs.
@@ -139,8 +151,6 @@ const config: KnipConfig = {
     },
     'packages/artboard': {
       entry: [
-        // Slides and Design, mounted by the web shell through import.meta.glob.
-        'src/island.ts',
         // Design → Word, phase 1: converter without a menu entry yet (docs/spec/design-docx-export.md).
         'src/export/docx.ts',
         // Render harness (dev/render.html) used by e2e and the template tools.
@@ -190,6 +200,8 @@ const config: KnipConfig = {
   ignore: [
     // Type declarations for sibling .mjs files; tsc picks them up by name.
     '**/*.d.mts',
+    // Ambient declarations (`declare module`, globals): tsc reads them through tsconfig `include`.
+    '**/*.d.ts',
     // Stylesheets read as files: copied by the extension build; imported by
     // packages/artboard/src/styles.css and read raw by packages/cli/src/design-page.ts.
     'apps/extension/src/popup.css',

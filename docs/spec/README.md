@@ -30,7 +30,7 @@ behaviour it describes, and phrase acceptance criteria as test names.
 | [scene3d-embed.md](scene3d-embed.md)           | 3D models in Slides and Design: the model3d element, poster, orbit, PowerPoint, AI ops                          |
 | [docs-model3d.md](docs-model3d.md)             | 3D models in Docs: a picture with its model beside it, Word's am3d, Turn, ops                                   |
 | [music-library.md](music-library.md)           | The music library: import, served files, facets, search, preview, view                                          |
-| [motion.md](motion.md)                         | Motion language: effects, style signatures, choreographies, auto-animate                                        |
+| [motion.md](motion.md)                         | Motion language: effects, style signatures, choreographies, auto-animate (index; parts in `motion/`)            |
 | [sound-effects.md](sound-effects.md)           | Synthesized sounds on slide transitions and effects; PPTX, HTML, AI                                             |
 | [template-semantics.md](template-semantics.md) | Template roles, keeping content on a new template, translations                                                 |
 | [auto-layout.md](auto-layout.md)               | Auto layout, sizing, constraints and breakpoints for websites                                                   |

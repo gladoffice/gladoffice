@@ -3,8 +3,7 @@
   import { Box } from 'lucide'
   import type { Model3dElement } from '../types'
   import Icon from '../components/ui/Icon.svelte'
-  import { ui } from '../components/uiState.svelte'
-  import { editor } from '../store/editorStore.svelte'
+  import { canvasHost } from '../components/canvas/host'
   import { mediaIsStill } from '../media/playing.svelte'
   import { embedPlace } from '../embed/preview.svelte'
   import { model3dUi, stopOrbit } from './ui.svelte'
@@ -18,7 +17,7 @@
   let { el }: { el: Model3dElement } = $props()
 
   const canvas = !mediaIsStill() && embedPlace() === 'canvas'
-  const orbiting = $derived(canvas && !ui.presenting && model3dUi.orbiting === el.id)
+  const orbiting = $derived(canvas && !canvasHost.presenting() && model3dUi.orbiting === el.id)
 
   // whether the poster is stale needs core's camera maths: they load on use, with the
   // drawing, so a page that only shows posters loads nothing of core (scene3d-embed.md, Budgets)
@@ -31,7 +30,7 @@
   })
   // orbit mode ends when another element is selected
   $effect(() => {
-    if (orbiting && !editor.selection.includes(el.id)) stopOrbit()
+    if (orbiting && !canvasHost.selection().includes(el.id)) stopOrbit()
   })
 </script>
 

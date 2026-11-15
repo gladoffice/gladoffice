@@ -104,7 +104,7 @@ paints before the next slide is drawn` (`handouts.test.ts`).
 - **HTML export language.** Every page of the HTML export (deck, website, app screens and
   their overview, design pages) declares the language of the document's text, not the
   interface's: `<html lang>` is the language its text is written in, detected without a
-  model (`documentLanguage` in `packages/templates/scripts/detect-lang.mjs`, the detection
+  model (`documentLanguage` in `packages/artboard/src/template-rules/detect-lang.mjs`, the detection
   the template catalogue uses), else the interface language when the text is too short to
   tell; a detected language that the interface language narrows keeps the interface's
   region or script (Chinese text with the interface in Traditional Chinese is `zh-TW`).

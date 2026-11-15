@@ -3,11 +3,14 @@
 // editor keeps its state in module-level stores, so each document needs its own
 // JavaScript realm. The template library loads with it, never with the shell; the
 // design-item service and picker data come from the host (apps/web/src/style-service.ts).
+// The template library and PowerPoint come through the capabilities the host registers
+// first (apps/web/src/artboard-island.ts; docs/spec/architecture.md, Artboard capabilities).
 import type { agentPanelErrorKey } from '@gladoffice/ai-web/agent-panel'
 import type { EditorContext } from '@gladoffice/platform'
 import { toBase64 } from '@gladoffice/platform/base64'
 import { FEATURE_3D } from '@gladoffice/platform/features'
 import type { SemanticRequest } from './export/semantic'
+import { pptx, templates } from './host/capabilities'
 import type { ArtboardDocument } from './types'
 import type { ArtboardEditorContext, ArtboardEditorHandle, PptxImport } from './mount'
 
@@ -17,7 +20,7 @@ export async function mountEditor(
 ): Promise<ArtboardEditorHandle> {
   const [{ mountEditor: mount }, { templateLibrary }] = await Promise.all([
     import('./mount'),
-    import('@gladoffice/templates'),
+    templates(),
   ])
   return mount(container, {
     ...context,
@@ -84,7 +87,7 @@ let pictures = new Map<string, Promise<Picture>>()
  */
 async function toPptx(doc: ArtboardDocument) {
   const [{ exportPptx }, { withShaderStills }] = await Promise.all([
-    import('@gladoffice/pptx-artboard'),
+    pptx(),
     import('./animation/shader-still'),
   ])
   const previous = pictures
@@ -137,7 +140,7 @@ async function officeRepaired(bytes: Uint8Array): Promise<Uint8Array> {
  * (pptx-artboard writes an SVG's own markup beside its PNG, as asvg:svgBlip). */
 async function loadPicture(src: string): Promise<Picture> {
   if (src.startsWith('data:image/svg+xml')) return rasterizeSvg(src)
-  const { loadDataUrl } = await import('@gladoffice/pptx-artboard')
+  const { loadDataUrl } = await pptx()
   const image = await loadDataUrl(src)
   if (image?.ext !== 'webp') return image
   const bitmap = await createImageBitmap(new Blob([image.bytes.slice()], { type: 'image/webp' }))
@@ -151,14 +154,14 @@ async function loadPicture(src: string): Promise<Picture> {
 /** A .pptx as a deck; metafiles are drawn by the Docs engine's converter. */
 async function fromPptx(bytes: Uint8Array, name: string): Promise<PptxImport> {
   const [
-    { importPptx },
+    { importPptx, createFontDecodeWorker, createPptxSaveWorker },
     { pptxSaver },
     { unavailableFamilies },
     { registerDeckFonts },
     { decodeFontsOffPage },
     { fillDeco },
   ] = await Promise.all([
-    import('@gladoffice/pptx-artboard'),
+    pptx(),
     import('./pptx/pptxSaver'),
     import('./fonts/loader'),
     import('./fonts/deck-fonts'),
@@ -168,14 +171,14 @@ async function fromPptx(bytes: Uint8Array, name: string): Promise<PptxImport> {
   const { doc, report, source, fonts } = await importPptx(bytes, {
     name,
     rasterize: rasterizeMetafile,
-    decodeFonts: decodeFontsOffPage(),
+    decodeFonts: decodeFontsOffPage(createFontDecodeWorker),
   })
   // decoration kinds where the inference is sure, so a visual style can restyle the deck
   fillDeco(doc)
   // the deck's own fonts, before anything draws (and before the missing-font list)
   await registerDeckFonts(fonts)
   // each save writes onto the previous one, in a worker so a large deck does not freeze
-  const saver = pptxSaver({ bytes, source, snapshot: doc }, loadPicture)
+  const saver = pptxSaver({ bytes, source, snapshot: doc }, loadPicture, createPptxSaveWorker)
   return {
     doc,
     loaded: (loaded) => saver.loaded(loaded),

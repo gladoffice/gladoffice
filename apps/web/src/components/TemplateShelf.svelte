@@ -1,4 +1,12 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
+<script lang="ts" module>
+  import { registerArtboardCapabilities } from '@gladoffice/artboard/capabilities'
+
+  // the gallery's pages draw their charts through the one capability the shelf reaches
+  // (docs/spec/architecture.md, Artboard capabilities)
+  registerArtboardCapabilities({ pptxChart: () => import('@gladoffice/pptx-artboard/chart') })
+</script>
+
 <script lang="ts">
   import { trustedHtml } from '@gladoffice/platform/trusted-types'
   // Loaded after first paint: the template catalogue and gallery never weigh on

@@ -101,7 +101,7 @@ export async function loadTypedSchemas(): Promise<TypedSchemas> {
 export async function computeTypedSchemas(): Promise<TypedSchemas> {
   const [{ loadCatalog }, { WRITE_CONTENT_INPUT }] = await Promise.all([
     import('../commands/guide-run'),
-    import('../../../artboard/src/agent/content'),
+    import('@gladoffice/artboard/agent/content'),
   ])
   const [docs, sheets, slides, design, text, music, scene, svg, audio, image] = await Promise.all(
     (
