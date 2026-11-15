@@ -48,6 +48,8 @@ describe("the editors' shared helpers", () => {
       'packages/ui/src/svelte/lazy-part.svelte.ts',
       // the preset shape path data Docs' shapes (first open) and the shapes chunk share
       'packages/ui/src/shape-path.ts',
+      // the linked-tab opener Docs' and Sheets' pictures load on use
+      'packages/ui/src/linked-picture.ts',
     ]
     for (const file of files) {
       expect(editorHelpers.test(`/repo/${file}`)).toBe(true)
