@@ -18,9 +18,12 @@ export type ViewportName = keyof typeof VIEWPORTS
 
 /**
  * Per-pixel colour distance (0..1, Playwright's `threshold`) and the number of pixels that
- * may differ. See the measurement at the top of visual-diff.spec.ts.
+ * may differ. Measured 2026-11-14 by comparing one build with itself: the only noise is
+ * anti-aliasing on transform-scaled page thumbnails and the text inside them (up to a few
+ * hundred pixels per state, at most 41 of 255 on one channel, YIQ distance 0.122). 0.15
+ * absorbs it; a real colour change still fails the exact computed-style comparison.
  */
-export const SCREENSHOT_TOLERANCE = { threshold: 0, maxDiffPixels: 0 }
+const SCREENSHOT_TOLERANCE = { threshold: 0.15, maxDiffPixels: 0 }
 
 /** The computed properties compared for every element and every ::before / ::after. */
 const PROPS = [
@@ -355,7 +358,7 @@ export async function preparePage(page: Page, theme: Theme): Promise<void> {
  * artboard's page thumbnails and template tiles on screen: they draw a few elements per
  * idle period and stay `visibility: hidden` until whole (PageThumbnail.svelte).
  */
-export async function settle(page: Page): Promise<void> {
+async function settle(page: Page): Promise<void> {
   const state = inflight.get(page)
   const quiet = async () => {
     if (state)

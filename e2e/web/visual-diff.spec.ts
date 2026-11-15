@@ -22,7 +22,8 @@
 //   differs; also attached to the HTML report). `--grep pdf`, `--grep "slides dark phone"`
 //   and the like run a part.
 //
-// Tolerance: TODO(measure) see SCREENSHOT_TOLERANCE in visual-diff-helpers.ts.
+// Tolerance: threshold 0.15 per pixel, no pixel over it; computed styles exact (the measured
+// noise and the reason are at SCREENSHOT_TOLERANCE in visual-diff-helpers.ts).
 import {
   expect,
   test,
