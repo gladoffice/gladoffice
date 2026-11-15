@@ -271,7 +271,7 @@ export default {
   untitled_web: 'बिना शीर्षक की वेबसाइट',
   label_movie: 'वीडियो',
   action_movie: 'नया वीडियो',
-  description_movie: 'टाइमलाइन और ध्वनि के साथ एनिमेटेड वीडियो',
+  description_movie: 'टाइमलाइन और ध्वनि के साथ एनिमेटेड वीडियो और मोशन ग्राफ़िक्स',
   untitled_movie: 'बिना शीर्षक का वीडियो',
   templates: 'टेम्पलेट',
   templateCount: '{n} टेम्पलेट',

@@ -266,7 +266,7 @@ export default {
   untitled_web: 'אתר ללא שם',
   label_movie: 'וידאו',
   action_movie: 'וידאו חדש',
-  description_movie: 'סרטוני וידאו מונפשים עם ציר זמן וצליל',
+  description_movie: 'סרטוני וידאו מונפשים ומושן גרפיקס עם ציר זמן וצליל',
   untitled_movie: 'וידאו ללא שם',
   templates: 'תבניות',
   templateCount: '{n} תבניות',

@@ -276,7 +276,7 @@ export default {
   untitled_web: 'Sito web senza titolo',
   label_movie: 'Video',
   action_movie: 'Nuovo video',
-  description_movie: 'Video animati con timeline e audio',
+  description_movie: 'Video animati e motion graphics, con timeline e audio',
   untitled_movie: 'Video senza titolo',
   templates: 'Modelli',
   templateCount: '{n} modelli',

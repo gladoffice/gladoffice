@@ -274,7 +274,7 @@ export default {
   untitled_web: 'Laman web tanpa tajuk',
   label_movie: 'Video',
   action_movie: 'Video baharu',
-  description_movie: 'Video animasi dengan garis masa dan bunyi',
+  description_movie: 'Video animasi dan motion graphics dengan garis masa dan bunyi',
   untitled_movie: 'Video tanpa tajuk',
   templates: 'Templat',
   templateCount: '{n} templat',

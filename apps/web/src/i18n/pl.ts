@@ -276,7 +276,7 @@ export default {
   untitled_web: 'Strona internetowa bez tytułu',
   label_movie: 'Wideo',
   action_movie: 'Nowe wideo',
-  description_movie: 'Animowane wideo z osią czasu i dźwiękiem',
+  description_movie: 'Animowane wideo i motion graphics z osią czasu i dźwiękiem',
   untitled_movie: 'Wideo bez tytułu',
   templates: 'Szablony',
   templateCount: 'Szablony: {n}',

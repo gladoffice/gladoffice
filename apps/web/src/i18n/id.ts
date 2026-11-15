@@ -273,7 +273,7 @@ export default {
   untitled_web: 'Situs web tanpa judul',
   label_movie: 'Video',
   action_movie: 'Video baru',
-  description_movie: 'Video animasi dengan lini masa dan suara',
+  description_movie: 'Video animasi dan motion graphic dengan lini masa dan suara',
   untitled_movie: 'Video tanpa judul',
   templates: 'Template',
   templateCount: '{n} template',
