@@ -8,7 +8,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { choreograph } from '../../artboard/src/animation/choreograph'
+import { choreograph } from '@gladoffice/artboard/animation/choreograph'
 import { loadMotionContext, planTemplateV2 } from '../tools/auto-animate-core.mjs'
 
 /** family → its flagship deck (geometric-ornament has none: its website) */

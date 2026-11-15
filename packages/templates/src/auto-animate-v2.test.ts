@@ -15,10 +15,10 @@ import {
   isRegistered,
   type ChoreoInput,
   type ChoreoPlan,
-} from '../../artboard/src/animation/choreograph'
-import { PARALLAX_MIN_RATE, parallaxRates } from '../../artboard/src/animation/parallax-rate.mjs'
-import { buildTimeline } from '../../artboard/src/animation/timeline'
-import type { CanvasElement, ElementAnimation, Page } from '../../artboard/src/types'
+} from '@gladoffice/artboard/animation/choreograph'
+import { PARALLAX_MIN_RATE, parallaxRates } from '@gladoffice/artboard/animation/parallax-rate.mjs'
+import { buildTimeline } from '@gladoffice/artboard/animation/timeline'
+import type { CanvasElement, ElementAnimation, Page } from '@gladoffice/artboard/types'
 import {
   loadMotionContext,
   parallaxSet,

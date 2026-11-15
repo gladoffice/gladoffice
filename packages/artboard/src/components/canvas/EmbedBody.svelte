@@ -5,8 +5,7 @@
   import type { EmbedElement } from '../../types'
   import { t } from '../../i18n'
   import Icon from '../ui/Icon.svelte'
-  import { ui } from '../uiState.svelte'
-  import { editor } from '../../store/editorStore.svelte'
+  import { canvasHost } from './host'
   import { mediaIsStill } from '../../media/playing.svelte'
   import { EMBED_REFERRER, embedOf, embedPlaceholderSvg } from '../../embed/embed'
   import { canPreviewEmbeds, embedPlace, embedUi } from '../../embed/preview.svelte'
@@ -20,7 +19,9 @@
 
   const place = mediaIsStill() ? undefined : embedPlace()
   /** the canvas draws under the show: only the one in front previews */
-  const here = $derived(place === 'show' ? ui.presenting : place === 'canvas' && !ui.presenting)
+  const here = $derived(
+    place === 'show' ? canvasHost.presenting() : place === 'canvas' && !canvasHost.presenting(),
+  )
   const parsed = $derived(place ? embedOf(el) : null)
   const previewing = $derived(here && !!parsed && embedUi.previewing === el.id)
   const supported = canPreviewEmbeds()
@@ -29,7 +30,7 @@
 
   // on the canvas the preview ends when another element is selected
   $effect(() => {
-    if (previewing && place === 'canvas' && !editor.selection.includes(el.id))
+    if (previewing && place === 'canvas' && !canvasHost.selection().includes(el.id))
       embedUi.previewing = null
   })
   // and when this element leaves the screen (another slide, the editor closed)
@@ -40,7 +41,7 @@
   const keep = (e: Event) => e.stopPropagation()
   const preview = (e: Event) => {
     keep(e)
-    if (place === 'canvas') editor.select([el.id])
+    if (place === 'canvas') canvasHost.select([el.id])
     embedUi.previewing = el.id
   }
 

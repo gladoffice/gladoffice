@@ -3,7 +3,7 @@
 // Outside agents): decoding the browser index's rows and ranking pictures for a query. Pure, no
 // DOM and no fetch: the in-app agent runs it on the index the browser loads, the CLI and MCP
 // server on the checkout's files.
-import type { PictureChoice, PictureHit } from '@gladoffice/artboard'
+import type { PictureChoice, PictureHit } from '@gladoffice/artboard/model'
 import {
   INDEX_FLAGS,
   type ColourName,

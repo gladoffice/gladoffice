@@ -31,7 +31,7 @@ type Source = { src: string }
 
 /**
  * Calls `fn` with every picture source: images, page backgrounds and shape fills
- * (packages/templates/scripts/picture-sources.mjs), and `drop` to remove a background
+ * (template-rules/picture-sources.mjs), and `drop` to remove a background
  * or fill whose picture failed.
  */
 function visit(pages: Page[], fn: (source: Source, drop?: () => void) => void) {

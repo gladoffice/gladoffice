@@ -6,9 +6,9 @@
 // usage: bun tools/responsive-report.ts [--apps] [--json out.json]
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { estimateTextHeight, responsiveLayout, type RNode } from '../../artboard/src/layout/cut'
-import { convertPage } from '../../artboard/src/layout/convert'
-import type { CanvasElement, Page } from '../../artboard/src/types'
+import { estimateTextHeight, responsiveLayout, type RNode } from '@gladoffice/artboard/layout/cut'
+import { convertPage } from '@gladoffice/artboard/layout/convert'
+import type { CanvasElement, Page } from '@gladoffice/artboard/types'
 
 const DIR = process.env.TEMPLATES_DIR ?? join(import.meta.dir, '..', 'templates')
 const RTL = /[\u0590-\u08ff]/
@@ -36,15 +36,41 @@ function canvases(n: RNode | null, out: RNode[] = []): RNode[] {
 }
 
 /** the texts a reader reads (layout/cut.ts, READING) */
-const READING = new Set(['title', 'heading', 'subtitle', 'body', 'list', 'quote', 'cta', 'nav', 'eyebrow', 'stat', 'caption', 'price', 'contact'])
+const READING = new Set([
+  'title',
+  'heading',
+  'subtitle',
+  'body',
+  'list',
+  'quote',
+  'cta',
+  'nav',
+  'eyebrow',
+  'stat',
+  'caption',
+  'price',
+  'contact',
+])
 
 /** a stored auto-layout page: its outermost scaleContent groups and the reading texts in them */
-function storedArt(els: CanvasElement[], art: CanvasElement[] = [], stuck: string[] = [], inArt = false) {
+function storedArt(
+  els: CanvasElement[],
+  art: CanvasElement[] = [],
+  stuck: string[] = [],
+  inArt = false,
+) {
   for (const e of els) {
     if (e.type === 'group') {
       if (e.scaleContent && !inArt) art.push(e)
       storedArt(e.children, art, stuck, inArt || !!e.scaleContent)
-    } else if (inArt && e.type === 'text' && !e.hidden && (!e.role || READING.has(e.role)) && e.text.trim()) stuck.push(e.id)
+    } else if (
+      inArt &&
+      e.type === 'text' &&
+      !e.hidden &&
+      (!e.role || READING.has(e.role)) &&
+      e.text.trim()
+    )
+      stuck.push(e.id)
   }
   return { art, stuck }
 }
@@ -56,7 +82,9 @@ const APPS = process.argv.includes('--apps')
 const prefix = APPS ? 'mobile-app-' : 'website-'
 for (const f of readdirSync(DIR).filter((f) => f.startsWith(prefix) && f.endsWith('.json'))) {
   const t = JSON.parse(readFileSync(join(DIR, f), 'utf8'))
-  const rtl = t.lang ? ['ar', 'he', 'fa', 'ur'].includes(t.lang) : RTL.test(JSON.stringify(t.pages).slice(0, 20000))
+  const rtl = t.lang
+    ? ['ar', 'he', 'fa', 'ur'].includes(t.lang)
+    : RTL.test(JSON.stringify(t.pages).slice(0, 20000))
   let stuck = 0
   let count = 0
   let widest = 0
@@ -73,12 +101,22 @@ for (const f of readdirSync(DIR).filter((f) => f.startsWith(prefix) && f.endsWit
       continue
     }
     try {
-      const c = convertPage({ ...p, height: p.height ?? t.height }, t.width, (el, w, size) => estimateTextHeight(el, w, size), { rtl, ...(APPS ? { kind: 'app' as const } : {}) })
+      const c = convertPage(
+        { ...p, height: p.height ?? t.height },
+        t.width,
+        (el, w, size) => estimateTextHeight(el, w, size),
+        { rtl, ...(APPS ? { kind: 'app' as const } : {}) },
+      )
       drift = Math.max(drift, c.drift)
     } catch (e) {
       failed = `${p.id}: ${(e as Error).message}`
     }
-    const r = responsiveLayout({ ...p, height: p.height ?? t.height }, t.width, p.height ?? t.height, { rtl })
+    const r = responsiveLayout(
+      { ...p, height: p.height ?? t.height },
+      t.width,
+      p.height ?? t.height,
+      { rtl },
+    )
     stuck += r.stuck.length
     for (const s of r.sections)
       for (const c of canvases(s.content)) {
@@ -86,7 +124,16 @@ for (const f of readdirSync(DIR).filter((f) => f.startsWith(prefix) && f.endsWit
         widest = Math.max(widest, c.box.w / t.width)
       }
   }
-  rows.push({ id: t.id, pages: t.pages.length, clean: stuck === 0, stuck, canvases: count, widest, drift, ...(failed ? { failed } : {}) })
+  rows.push({
+    id: t.id,
+    pages: t.pages.length,
+    clean: stuck === 0,
+    stuck,
+    canvases: count,
+    widest,
+    drift,
+    ...(failed ? { failed } : {}),
+  })
 }
 
 const n = rows.length
@@ -97,7 +144,9 @@ console.log(`${APPS ? 'app' : 'website'} templates: ${n}`)
 console.log(`clean (no reading text in a canvas): ${clean} (${pct(clean)})`)
 console.log(`1–3 texts in canvases (a small hand pass): ${few} (${pct(few)})`)
 console.log(`more (a real hand pass): ${n - clean - few} (${pct(n - clean - few)})`)
-console.log(`templates with a canvas wider than half the page: ${rows.filter((r) => r.widest > 0.5).length}`)
+console.log(
+  `templates with a canvas wider than half the page: ${rows.filter((r) => r.widest > 0.5).length}`,
+)
 const hist = [0, 1, 2, 3, 5, 10, 20, Infinity]
 for (let i = 0; i < hist.length - 1; i++) {
   const k = rows.filter((r) => r.stuck >= hist[i]! && r.stuck < hist[i + 1]!).length
@@ -105,7 +154,9 @@ for (let i = 0; i < hist.length - 1; i++) {
 }
 // auto layout: clean, and the converted desktop within a few px of the design
 const exact = (d: number) => rows.filter((r) => r.clean && !r.failed && r.drift <= d).length
-console.log(`auto layout, clean and desktop within 4 px: ${exact(4)} (${pct(exact(4))}); within 16 px: ${exact(16)} (${pct(exact(16))})`)
+console.log(
+  `auto layout, clean and desktop within 4 px: ${exact(4)} (${pct(exact(4))}); within 16 px: ${exact(16)} (${pct(exact(16))})`,
+)
 console.log(`pages already in auto layout (measured as stored): ${stored}`)
 console.log(`converter failures: ${rows.filter((r) => r.failed).length}`)
 const out = process.argv.indexOf('--json')

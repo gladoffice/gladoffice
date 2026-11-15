@@ -675,7 +675,10 @@ describe('validator: batch 4 (docs/spec/motion.md, 9.14)', () => {
       'utf8',
     )
     const listed = /SHADER_PRESETS = \[([^\]]+)\]/.exec(presets)![1]!.match(/'[\w-]+'/g)!
-    const rules = readFileSync(new URL('../scripts/validate-rules.mjs', import.meta.url), 'utf8')
+    const rules = readFileSync(
+      new URL('../../artboard/src/template-rules/validate-rules.mjs', import.meta.url),
+      'utf8',
+    )
     const known = /const SHADER_PRESETS = new Set\(\[([^\]]+)\]\)/
       .exec(rules)![1]!
       .match(/'[\w-]+'/g)!
@@ -740,8 +743,11 @@ describe('validator: custom motion and absolute starts (docs/spec/video.md, 1 an
   })
 
   it('the validator keeps the parser’s kf limit', async () => {
-    const { KF_MAX_LENGTH } = await import('../../artboard/src/animation/effects/keyframes')
-    const rules = readFileSync(new URL('../scripts/validate-rules.mjs', import.meta.url), 'utf8')
+    const { KF_MAX_LENGTH } = await import('@gladoffice/artboard/animation/effects/keyframes')
+    const rules = readFileSync(
+      new URL('../../artboard/src/template-rules/validate-rules.mjs', import.meta.url),
+      'utf8',
+    )
     expect(Number(/const KF_MAX_LENGTH = ([\d_]+)/.exec(rules)![1]!.replace(/_/g, ''))).toBe(
       KF_MAX_LENGTH,
     )

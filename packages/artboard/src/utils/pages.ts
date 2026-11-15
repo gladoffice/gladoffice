@@ -81,6 +81,21 @@ export function remapSync(els: CanvasElement[], ids: Map<string, string>): void 
   })
 }
 
+/** Find an element by id anywhere in a page (including inside groups) */
+export function findElement(page: Page, id: string): CanvasElement | undefined {
+  const visit = (els: CanvasElement[]): CanvasElement | undefined => {
+    for (const el of els) {
+      if (el.id === id) return el
+      if (el.type === 'group') {
+        const hit = visit(el.children)
+        if (hit) return hit
+      }
+    }
+    return undefined
+  }
+  return visit(page.elements)
+}
+
 /** every element of a page, including group children */
 export function forEachElement(page: Page, fn: (el: CanvasElement) => void): void {
   visit(page.elements, fn)

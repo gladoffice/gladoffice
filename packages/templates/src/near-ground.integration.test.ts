@@ -2,9 +2,9 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { resolveAssetRefs } from './assets'
-import { docFromTemplate } from '../../artboard/src/utils/factory'
-import { parseGladOfficeFile, serializeDoc } from '../../artboard/src/export/gladoffice-file'
-import type { ImageElement, Template } from '../../artboard/src/types'
+import { docFromTemplate } from '@gladoffice/artboard/utils/factory'
+import { parseGladOfficeFile, serializeDoc } from '@gladoffice/artboard/export/gladoffice-file'
+import type { ImageElement, Template } from '@gladoffice/artboard/types'
 
 const cases = [
   [

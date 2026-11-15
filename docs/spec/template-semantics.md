@@ -310,8 +310,8 @@ style's keywords`, `packages/artboard/src/search/templateSearch.test.ts`).
   aliases there, names English speakers use for the same style; none for the rest). Tests: `a look's or a style's name in any language
 finds templates with it`, `English and Chinese search terms beyond the names find the
 style or look`, `a style's alias finds templates with the style` (`packages/templates/src/search.multilingual.test.ts`),
-`a style's keywords find its templates below a template that names the word`
-(`packages/artboard/src/search/templateSearch.test.ts`), `a Latin query
+  `a style's keywords find its templates below a template that names the word`
+  (`packages/artboard/src/search/templateSearch.test.ts`), `a Latin query
 loads the English shard of style and look terms`
   (`packages/artboard/src/gallery/catalogSearch.test.ts`).
 - **Synonym groups** (owner decision, 2026-11-10; 125 groups drafted in English and Chinese, the funny group with "humor" and "humour" added).
@@ -330,7 +330,7 @@ loads the English shard of style and look terms`
     Chinese generated);
   - the English words of the group are terms of every concept of the group they name (a tag, a
     style, a look, an occasion or a use) in `lexicon/en.json` (`{ "<concept>": ["English
-    synonym", …] }`, the same `en` shard as the English search terms above, which needs no
+synonym", …] }`, the same `en` shard as the English search terms above, which needs no
     coverage and whose keys need not be in `concepts.json`): "humor" and "hilarious" find the
     templates that say "funny", and "funny" finds those that say "humorous";
   - a group that is a template category (Presentation, Poster) is the category's synonyms
@@ -351,14 +351,15 @@ loads the English shard of style and look terms`
   (`slotQuery` in `packages/artboard/src/search/templateSearch.ts`; prefixes still match),
   so no concept word reaches another one a letter away.
   Tests: `English words reach the concept the others share: "humor" finds "funny"`, `a word that
-  names a concept reaches the other concepts of its group`, `Chinese words of a group reach its
-  concepts, also those only another word named`, `words that are no synonyms of a group stay out
-  of it` (`packages/templates/src/lexicon-synonyms.test.ts`), `a synonym of a word finds the
-  templates that say only the other word`, `the words of a concept match as written, and "adult"
-  is no word for "mature"` (`packages/templates/src/search.multilingual.test.ts`), `a concept's
-  words match as written, not within a typo` (`packages/artboard/src/search/templateSearch.test.ts`),
+names a concept reaches the other concepts of its group`, `Chinese words of a group reach its
+concepts, also those only another word named`, `words that are no synonyms of a group stay out
+of it` (`packages/templates/src/lexicon-synonyms.test.ts`), `a synonym of a word finds the
+templates that say only the other word`, `the words of a concept match as written, and "adult"
+is no word for "mature"` (`packages/templates/src/search.multilingual.test.ts`), `a concept's
+words match as written, not within a typo` (`packages/artboard/src/search/templateSearch.test.ts`),
   `an English synonym finds a style whose words say only another word for it`
   (`apps/styles-site/tests/style-words.test.ts`).
+
 - **In the gallery** (shell.md, Home › Templates › Gallery filters): a Style filter (the
   picker, listing the styles of the templates in scope) and a Looks filter (the looks in
   scope, several at a time). The look names come from `search/looks.<lang>.json`
@@ -573,7 +574,7 @@ style taxonomy, a definition and names in every lexicon language`, `a relabellin
 last of occasions, looks and styles in the file's own formatting`, `apply rejects unknown
 templates and ids and more than three uses`, `merged use cases are gone and the validator
 rejects them: <merge>` for each merge
-(`packages/templates/src/uses.test.ts`), `a use
+  (`packages/templates/src/uses.test.ts`), `a use
 case's name in any language finds its templates` (`packages/templates/src/search.multilingual.test.ts`),
   `the catalogue carries uses and the gallery's use names per language`
   (`packages/templates/src/catalog.test.ts`).
@@ -814,8 +815,9 @@ templates gets its `deco` kind, proposed by rules and checked by a reviewer wher
 are unsure; PowerPoint imports and older documents get the confident ones when opened.
 
 - **`inferDeco(page, context) → Map<id, { deco, ornamentKind?, confidence, reason }>`**
-  (`packages/templates/tools/infer-deco-core.mjs`, pure, no Node or DOM, so artboard
-  imports it as it imports `validate-rules.mjs`). `context` gives the page's width and
+  (`packages/artboard/src/template-rules/infer-deco-core.mjs`, pure, no Node or DOM: the
+  design editor's model with the validator; the template tools reach it through
+  `tools/infer-deco-core.mjs`). `context` gives the page's width and
   height and, for templates, what the manifest says about an `asset:` picture (its kind,
   prompt and description). It looks at elements with neither `role` nor `deco`; a
   `confidence` of 0.7 or more is confident. In page order (later is in front), the
@@ -967,7 +969,7 @@ design brings the template's text in the chosen language` (E2E,
   carried from the user's page.
 - **Groups left empty:** a template group whose slots all went (unused sample text) goes
   too, innermost first: a group needs children (`a group whose sample texts all went
-  goes too`; websites written with `write_content` had 9–11 such schema errors). A group
+goes too`; websites written with `write_content` had 9–11 such schema errors). A group
   that held text or pictures and is left with only its decoration (a section's
   background band, a card's fill, divider lines) goes too, while a group that never held
   any stays (`a group left with only its background goes too`; a website written with
@@ -980,7 +982,7 @@ design brings the template's text in the chosen language` (E2E,
   number; PowerPoint's `dt`, `ftr` and `sldNum` placeholders import as them) are not
   content: no slot takes them, and the redesigned page keeps the source page's boxes in
   place of the template page's own (`Header and Footer boxes are not content: they stay
-  on the page, the template keeps none`). Before (2026-11-05) an imported deck's footer
+on the page, the template keeps none`). Before (2026-11-05) an imported deck's footer
   text was matched as a label or subtitle, took a heading's or body's slot and pushed the
   body text into a small one.
 - **Content of a page:** its elements with a role, in reading order (top to bottom,
@@ -1066,7 +1068,7 @@ design brings the template's text in the chosen language` (E2E,
   characters or more, it goes to a new page right after the page it came from (less
   made junk pages of one line, 2026-11-05: it stays in the notes and is reported as
   `unplaced`, for the AI to place or name; `a design's content goes into a design
-  template; a little overflow is reported, not a page`). The new page: the template page's background, one text box with the text in reading
+template; a little overflow is reported, not a page`). The new page: the template page's background, one text box with the text in reading
   order (one paragraph per line of it) in the style of the template page's first body
   text (else its first text), inside a margin of 6 % of the width. A website's page grows
   from the window height to hold it; a fixed page (a design, an app screen) keeps its size and the box
@@ -1250,10 +1252,10 @@ groups included`). `texts` holds every text a reader reads: every text element
   at the frame, so they have no box: no `fonts`, `sizes` or fit check for them (the
   caption's own font stack draws every script, video.md, 10).
   Acceptance (`src/translations.test.ts`): `a template opens with its caption cues in the
-  reader's language, a cue without a translation in English`, `the translation jobs carry
-  the caption cues and apply them`, `shipped translations name existing caption cues`
+reader's language, a cue without a translation in English`, `the translation jobs carry
+the caption cues and apply them`, `shipped translations name existing caption cues`
   (`captionProblems`); (`src/translation-sources.test.ts`) `a changed caption cue is
-  stale`.
+stale`.
   `name` (optional) is the template's name in that language where the template's own
   `i18n` has none (Spanish, Japanese, Korean; templates carry `i18n` names for French
   and Chinese only); opening the template names the document with it. Card titles in

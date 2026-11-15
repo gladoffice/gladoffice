@@ -5,8 +5,8 @@
  */
 import { readFileSync } from 'node:fs'
 import { extname, isAbsolute, resolve } from 'node:path'
-import { subtitleRequests } from '../../../artboard/src/agent/video-captions'
-import { readSubtitles } from '../../../artboard/src/video/subtitles'
+import { subtitleRequests } from '@gladoffice/artboard/agent/video-captions'
+import { readSubtitles } from '@gladoffice/artboard/video/subtitles'
 import { assertAllowed, type PathContext } from '../fs'
 
 /** the largest subtitle file read, bytes */

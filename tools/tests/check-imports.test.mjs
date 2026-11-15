@@ -5,6 +5,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import {
+  checkLayers,
   findCycles,
   findViolations,
   isKnownCycle,
@@ -271,4 +272,151 @@ test('a comment marker inside a string hides no import', () => {
     ['a', 'b'],
   )
   assert.equal(stripComments("a('x/*') /* c */ b"), "a('x/*')         b")
+})
+
+test('an allow-list entry for tests covers test files only', () => {
+  const allow = [{ target: 'packages/core/', test: true, reason: 'test' }]
+  const { violations, exempt } = check(
+    {
+      'apps/site/src/page.ts': "import x from '../../../packages/core/src/index'\n",
+      'apps/site/src/page.test.ts': "import x from '../../../packages/core/src/index'\n",
+    },
+    { allow },
+  )
+  assert.deepEqual(
+    violations.map((v) => v.file),
+    ['apps/site/src/page.ts'],
+  )
+  assert.deepEqual(
+    exempt.map((e) => e.file),
+    ['apps/site/src/page.test.ts'],
+  )
+})
+
+/** A repository with a layered package `@x/board` and the consumer `apps/site`. */
+function layered(files) {
+  return repo({
+    'packages/board/package.json': JSON.stringify({
+      name: '@x/board',
+      exports: {
+        '.': './src/index.ts',
+        './model': './src/model.ts',
+        './view': './src/view.ts',
+        './lib/*': './src/lib/*.ts',
+      },
+    }),
+    'packages/board/src/index.ts': "export * from './store.svelte'\n",
+    'packages/board/src/store.svelte.ts': 'export const store = $state({})\n',
+    'packages/board/src/model.ts': "import type { S } from './store.svelte'\nexport const m = 1\n",
+    'packages/board/src/view.ts': "export const v = () => import('./lib/draw')\n",
+    'packages/board/src/lib/draw.ts': "import { store } from '../store.svelte'\nexport { store }\n",
+    'packages/board/src/lib/pure.ts': 'export const p = 1\n',
+    'packages/web/package.json': JSON.stringify({ name: '@x/web' }),
+    ...files,
+  })
+}
+
+const LAYERS = {
+  dir: 'packages/board',
+  ui: ['src/index.ts', 'src/store.svelte.ts'],
+  uiExports: ['.'],
+  lower: ['./model', './view', './lib/*'],
+  uiModules: ['src/lib/draw.ts'],
+  consumers: ['apps/site'],
+}
+
+function layers(files, forbidden = []) {
+  const root = layered(files)
+  try {
+    return checkLayers(root, { layers: LAYERS, forbidden })
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+}
+
+test('a lower export whose value imports reach a UI root is refused with the chain', () => {
+  const { problems } = layers({})
+  assert.deepEqual(problems, [
+    'export ./view reaches the UI: packages/board/src/view.ts -> packages/board/src/lib/draw.ts -> packages/board/src/store.svelte.ts',
+  ])
+})
+
+test('every module behind a lower folder pattern is checked unless listed as UI', () => {
+  const files = {
+    'packages/board/src/view.ts': 'export const v = 1\n',
+    'packages/board/src/lib/deep/edit.ts':
+      "import { store } from '../../store.svelte'\nexport { store }\n",
+  }
+  // deep/edit.ts reaches the store and no list names it (draw.ts is listed as UI)
+  assert.deepEqual(layers(files).problems, [
+    'packages/board/src/lib/deep/edit.ts (export ./lib/*) reaches the UI: packages/board/src/lib/deep/edit.ts -> packages/board/src/store.svelte.ts',
+  ])
+  const root = layered({
+    ...files,
+    'apps/site/src/a.ts': "import { store } from '@x/board/lib/draw'\n",
+  })
+  try {
+    const listed = {
+      ...LAYERS,
+      uiModules: ['src/lib/draw.ts', 'src/lib/deep/edit.ts', 'src/lib/pure.ts'],
+    }
+    assert.deepEqual(checkLayers(root, { layers: listed, forbidden: [] }).problems, [
+      'packages/board/src/lib/pure.ts reaches no UI root: remove it from ARTBOARD_LAYERS.uiModules',
+      'apps/site/src/a.ts:1: @x/board/lib/draw is not a lower export of @x/board',
+    ])
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test('a consumer imports only lower exports; a test is reported instead', () => {
+  const { problems, reported } = layers({
+    'packages/board/src/view.ts': 'export const v = 1\n',
+    'apps/site/src/a.ts': [
+      "import { m } from '@x/board/model'",
+      "import { p } from '@x/board/lib/pure'",
+      "import { store } from '@x/board'",
+      "import { store as s2 } from '@x/board/lib/draw'",
+      "import { store as s3 } from '../../../packages/board/src/lib/draw'",
+      "import type { S } from '../../../packages/board/src/store.svelte'",
+    ].join('\n'),
+    'apps/site/tests/a.test.ts': "import { store } from '@x/board'\n",
+  })
+  assert.deepEqual(problems, [
+    'apps/site/src/a.ts:3: @x/board is not a lower export of @x/board',
+    'apps/site/src/a.ts:4: @x/board/lib/draw is not a lower export of @x/board',
+    'apps/site/src/a.ts:5: ../../../packages/board/src/lib/draw reaches the UI: packages/board/src/lib/draw.ts -> packages/board/src/store.svelte.ts',
+  ])
+  assert.deepEqual(reported, [
+    'apps/site/tests/a.test.ts:1: @x/board is not a lower export of @x/board',
+  ])
+})
+
+test('an export in no layer and a forbidden package import are refused', () => {
+  const { problems } = layers(
+    {
+      'packages/board/src/view.ts': 'export const v = 1\n',
+      'packages/board/package.json': JSON.stringify({
+        name: '@x/board',
+        exports: {
+          '.': './src/index.ts',
+          './model': './src/model.ts',
+          './view': './src/view.ts',
+          './lib/*': './src/lib/*.ts',
+          './extra': './src/model.ts',
+        },
+      }),
+      'apps/site/tests/b.test.ts': "import { w } from '@x/web/src/thing'\n",
+    },
+    [{ from: 'apps/site/', to: '@x/web', reason: 'never' }],
+  )
+  assert.deepEqual(problems, [
+    'packages/board/package.json: export ./extra is in no layer (ARTBOARD_LAYERS)',
+    'apps/site/tests/b.test.ts:1: @x/web/src/thing (never)',
+  ])
+})
+
+test('the artboard layers and the forbidden imports hold in this repository', () => {
+  const { problems } = checkLayers(join(import.meta.dirname, '..', '..'))
+  assert.deepEqual(problems, [])
 })
