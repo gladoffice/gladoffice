@@ -87,9 +87,11 @@ the layout.
   the sheets, never your transcript or the JSON; it writes notes as `time · where · problem →
   change`, worst first, and you fix only what it names. A scene that would pass as a slide (a layout
   of text and pictures with no acting subject) is redone, not polished.
-- **Photo films:** a photo cut-out never travels across a photo as if it moved by itself
-  (owner, 2026-11-15: it reads as a sticker); it moves only as a depth layer with the camera,
-  breathes in scale, or wipes. Real object motion needs footage slots or a drawn subject.
+- **Photo cut-outs:** a design gesture works (depth parallax with the camera, text behind the
+  subject, wipe or mask, a gentle breathe or pop, breaking out of the frame, a chosen collage or
+  sticker look on a flat ground, a product on a clean ground); a fake physical event does not (a
+  boat sailing with no wake or bob, a duplicate showing, mismatched light or grain, halos).
+  Fake physics needs footage or a drawn subject (AUTHORING.md recipe 12).
 - **Drawn subjects:** name the illustration style before drawing (editorial line art,
   technical/isometric, naive children's only when chosen) and follow AUTHORING.md recipe 28
   (stroke-weight hierarchy, proportions and view, detail, no wobbly primitives).

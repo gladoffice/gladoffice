@@ -1123,14 +1123,19 @@ plate, and 9 px already shows a doubled edge. Prefer scale-only parallax centred
 subject. Over the photo, the camera's total scale stays under about 1.15: library photos are 1536 px wide (already 1.25 at
 1080p) and go soft past about 1.2.
 
-**12. Cut-out transplant (withdrawn).** Moving a cut-out across another photo's plate was tried
-in trial C and rejected. A photo cut-out never travels as if it moved by itself (owner verdict on Golden Coast v2,
-2026-11-15: a cut-out boat sliding across a photo reads as a sticker, with no wake, no bob, no
-contact with its surroundings). A cut-out may only move as a depth layer with the camera
-(parallax of a few percent), breathe in scale, or act as a mask or wipe. Real object motion in
-a photo film needs real footage (a footage slot) or a drawn subject. `design check` warns
-`cutout-travel` when a cut-out travels more than about 3 % of the frame diagonal against its
-plate.
+**12. Cut-out: design gesture, not fake physics.** Photo cut-outs: a design gesture works, a fake physical event does not (owner, 2026-11-15,
+after the Golden Coast v2 boat). The test: does the move read as a design gesture or as a fake
+physical event? Good: depth layers whose parallax moves with the camera; text behind the
+subject; the subject as a wipe or mask; a gentle scale breathe or pop; the subject breaking
+out of its frame or photo border; a cut-out on a flat colour, graphic or illustrated ground
+(collage, sticker or magazine style, chosen on purpose); a cut-out product on a clean ground.
+Bad: a cut-out pretending to move physically in its own photo world (a boat sailing, a car
+driving, a person walking) with no wake, bob, shadow or motion blur; a cut-out moved off its
+plate so that the original subject or a duplicate shows; a cut-out transplanted onto a photo
+whose light, perspective or grain does not match; halo or jagged edges. Fake physics needs
+footage or a drawn subject. `design check` warns `cutout-travel` (a warning, never an error)
+when a cut-out travels more than about 3 % of the frame diagonal against its plate: look at it
+with this test.
 
 **13. Matte window and the dive through it.** Cut a foreground photo's openings transparent (an
 arcade, a doorway, a window: a matte cut-out) and lay it over the next place's photo. Push the
