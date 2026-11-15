@@ -32,11 +32,12 @@ export function insertFromLibrary(ctx: ToolContext): void {
 
 /**
  * Open from picture library: the browser in `open` (the editor's dialog), then the chosen
- * picture's file handed to `openFile` (a new picture document in a new tab, at its own size).
+ * picture's file handed to `openFile` (a new picture document in a new tab, at its own size,
+ * or the new tab's own image: `#/new/image?library`).
  */
 export function openFromLibrary(
   open: ToolContext['dialog'],
-  openFile: (file: OfficeFile) => void,
+  openFile: (file: OfficeFile) => void | Promise<void>,
 ): void {
   open(LibraryBrowser, {
     command: 'libraryOpen',
@@ -44,7 +45,7 @@ export function openFromLibrary(
       const response = await fetch(url)
       if (!response.ok) throw new Error(`${name}: HTTP ${response.status}`)
       const blob = await response.blob()
-      openFile({
+      await openFile({
         id: crypto.randomUUID(),
         name,
         bytes: new Uint8Array(await blob.arrayBuffer()),

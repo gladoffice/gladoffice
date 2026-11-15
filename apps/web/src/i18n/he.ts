@@ -530,4 +530,7 @@ export default {
   svgAssetsFailed: 'לא ניתן לטעון את משאבי SVG',
   svgAssetsLoading: 'טוען משאבי SVG…',
   svgAssetOpenFailed: 'לא ניתן לפתוח את {name}.',
+  // Home's Image card count (docs/spec/shell.md, Library count buttons)
+  imageCount: '{n} תמונות',
+  openImageLibrary: 'פתיחת ספריית התמונות',
 } satisfies ShellStrings

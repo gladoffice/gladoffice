@@ -553,4 +553,7 @@ export default {
   svgAssetsFailed: 'SVG grafiky se nepodařilo načíst',
   svgAssetsLoading: 'Načítají se SVG grafiky…',
   svgAssetOpenFailed: 'Nelze otevřít {name}.',
+  // Home's Image card count (docs/spec/shell.md, Library count buttons)
+  imageCount: 'Obrázky: {n}',
+  openImageLibrary: 'Otevřít knihovnu obrázků',
 } satisfies ShellStrings

@@ -560,4 +560,7 @@ export default {
   svgAssetsFailed: 'Не удалось загрузить ресурсы SVG',
   svgAssetsLoading: 'Загрузка ресурсов SVG…',
   svgAssetOpenFailed: 'Не удалось открыть {name}.',
+  // Home's Image card count (docs/spec/shell.md, Library count buttons)
+  imageCount: 'Изображений: {n}',
+  openImageLibrary: 'Открыть библиотеку изображений',
 } satisfies ShellStrings

@@ -537,4 +537,7 @@ export default {
   svgAssetsFailed: 'ไม่สามารถโหลดแอสเซ็ต SVG ได้',
   svgAssetsLoading: 'กำลังโหลดแอสเซ็ต SVG…',
   svgAssetOpenFailed: 'เปิด {name} ไม่ได้',
+  // Home's Image card count (docs/spec/shell.md, Library count buttons)
+  imageCount: '{n} รูปภาพ',
+  openImageLibrary: 'เปิดคลังรูปภาพ',
 } satisfies ShellStrings

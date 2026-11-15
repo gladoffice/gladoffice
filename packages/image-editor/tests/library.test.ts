@@ -242,4 +242,42 @@ describe('insert and open', () => {
     handle.dispose()
     container.remove()
   })
+
+  it('a new image with the library template opens the browser and the choice becomes its image', async () => {
+    const bytes = new Uint8Array([82, 73, 70, 70, 1, 2, 3, 4])
+    vi.stubGlobal('fetch', async () => ({ ok: true, blob: async () => new Blob([bytes], { type: 'image/webp' }) }))
+    for (const name of ['showPopover', 'hidePopover'] as const)
+      Object.defineProperty(HTMLElement.prototype, name, { configurable: true, value() {} })
+    const openNew = vi.fn()
+    const titles: string[] = []
+    const dirty: boolean[] = []
+    const { mountEditor: mountTab, LIBRARY_TEMPLATE } = await import('../src/shell.svelte')
+    expect(LIBRARY_TEMPLATE).toBe('library')
+    const container = document.createElement('div')
+    document.body.append(container)
+    const handle = await mountTab(container, {
+      lang: 'en',
+      platform: {} as never,
+      template: LIBRARY_TEMPLATE,
+      onDirty: (value) => dirty.push(value),
+      onTitle: (title) => titles.push(title),
+      request() {},
+      openNew,
+      exportFile: async () => false,
+    })
+    const $ = (selector: string) => container.querySelector<HTMLElement>(selector)
+    // the browser opens by itself, in its Open mode
+    await vi.waitFor(() => expect($('[data-pe-library-item]')).toBeTruthy())
+    expect($('[data-pe-library] h3')!.textContent).toBe('Open from image library')
+    await fireEvent.click($('[data-pe-library-item="p002.webp"]')!)
+    await vi.waitFor(() => expect($('[data-pe-library]')).toBeNull())
+    // this tab's image now: at its own size, named after it, unsaved; no new tab, no start card
+    expect(openNew).not.toHaveBeenCalled()
+    // a WebP only where the browser writes it, else beside it as PNG (jsdom writes none)
+    expect(titles.at(-1)).toBe('p002.png')
+    expect(dirty.at(-1)).toBe(true)
+    await vi.waitFor(() => expect($('[data-pe-start]')).toBeNull())
+    handle.dispose()
+    container.remove()
+  })
 })

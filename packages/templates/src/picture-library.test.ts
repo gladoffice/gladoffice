@@ -585,6 +585,15 @@ describe('every picture of the package index', () => {
     expect(plain.every((hit) => hit.kind === undefined)).toBe(true)
   })
 
+  it("the picture count is the image library's", async () => {
+    const { CATALOGUE_COUNTS } = await import('./index')
+    const { default: counts } = await import('./counts.json')
+    const records = JSON.parse(readFileSync(join(__dirname, '..', 'assets', 'library.json'), 'utf8'))
+      .pictures as Record<string, LibraryRecord>
+    expect(counts.pictures).toBe(Object.keys(records).length)
+    expect(CATALOGUE_COUNTS.pictures).toBe(counts.pictures)
+  })
+
   it('browse filters by kind, orientation, colour and cut-out and pages in a fixed order', async () => {
     const { browsePictures } = await import('./picture-library')
     const first = await browsePictures({ offset: 0, n: 60 })

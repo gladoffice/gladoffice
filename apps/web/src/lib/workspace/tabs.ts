@@ -10,6 +10,7 @@ import {
 import { FEATURE_SVG } from '@gladoffice/platform/features'
 import {
   NEW_DECK,
+  IMAGE_LIBRARY,
   SCENE_LIST,
   editorChoiceFor,
   gladKind,
@@ -375,8 +376,9 @@ export function createTab(
   if (tab.blank?.name && !saved) tab.title = tab.blank.name
   tab.docKind = tab.blank?.kind ?? (kind === 'design' && file ? gladKind(file.bytes) : undefined)
   // an opened file or a template has a real name; a blank document keeps "Untitled …", as
-  // does the 3D editor's scene list until a scene is chosen
-  tab.named = (!!file || (!!template && template !== SCENE_LIST)) && !saved
+  // do the 3D editor's scene list and the Image editor's library until one is chosen
+  tab.named =
+    (!!file || (!!template && template !== SCENE_LIST && template !== IMAGE_LIBRARY)) && !saved
   tab.fromFile = !!file && !template
   if (file && !saved)
     tab.openedAs = {
