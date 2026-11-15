@@ -1201,10 +1201,11 @@ of a few words names what happened.
 
 **22. The user's material.** Video templates leave room for the user's own footage,
 screenshots and words. Footage is the hero: give it the frame and keep type and shapes off its
-subject. A template cannot ship an empty video slot today (a `media` element needs its own data
-URL, and an empty picture frame fails validation), so hold the clip's place with a picture of
-the right subject at the clip's size, named for the clip it stands for, and make the shot work
-with any clip: the motion lives around it. Around it:
+subject. Leave the clip's place as a slot: an empty image (`"src": ""`) with `"slot": "video"`
+(or `"picture"`, `"screenshot"`) and a `name` for what goes in it ("Product clip"); the editor
+shows "Drop your video here" and the user's file becomes a clip in that box, keeping its
+effects and time (docs/spec/video.md 11, Slots; video templates only). Make the shot work with
+any clip: the motion lives around it. Around it:
 - **Lower third**: a bar and a name with a role in the bottom third, inside the safe area; the
   bar wipes in from the left (keyframes `inset` from `[0, 100, 0, 0]` to `[0, 0, 0, 0]`,
   `reveal`, 400-500 ms), the words follow 120 ms later, everything leaves together in 250 ms;
