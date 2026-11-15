@@ -9,11 +9,10 @@ import {
 import { isModalOpen, resolveGlobalShortcut } from '../renderer/global-shortcuts'
 import { isChromeShortcut } from '../renderer/chrome-key-route'
 import type { SheetsChrome } from './store.svelte'
+import { IS_MAC } from '@gladoffice/i18n'
 
 const isAutoSumKey = (event: KeyboardEvent): boolean =>
   event.code === 'Equal' && event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey
-
-const IS_MAC = typeof navigator !== 'undefined' && navigator.platform.toLowerCase().includes('mac')
 
 /**
  * Installs the Excel shortcuts (global-shortcuts.ts decides which key does what

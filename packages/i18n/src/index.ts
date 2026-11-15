@@ -176,14 +176,33 @@ export function macShortcutsToWin(text: string, lang: Lang = 'en'): string {
     .replace(/[⌫⌦⏎↩␣⎋]/g, (glyph) => KEY_NAMES[lang][MAC_KEY_NAMES[glyph]!])
 }
 
-/** Whether this runs on a Mac, where shortcuts use ⌘ and some keys differ */
+/**
+ * Whether a platform has Apple's keyboard, where shortcuts use ⌘ (macOS, iPadOS and iOS):
+ * the user-agent data platform first, then `navigator.platform`, then Node's `process.platform`
+ * where there is no navigator.
+ */
+export function isApplePlatform(
+  agentPlatform?: string,
+  navigatorPlatform?: string,
+  nodePlatform?: string,
+): boolean {
+  const platform = agentPlatform || navigatorPlatform
+  if (platform) return /^(mac|iphone|ipad|ipod|ios)/i.test(platform)
+  return nodePlatform === 'darwin'
+}
+
+/** Whether this runs on an Apple platform, where shortcuts use ⌘ and some keys differ */
 export const IS_MAC = (() => {
   const g = globalThis as {
-    navigator?: { platform?: string }
+    navigator?: { platform?: string; userAgentData?: { platform?: string } }
     process?: { platform?: string }
   }
-  if (g.navigator?.platform) return /mac/i.test(g.navigator.platform)
-  return g.process?.platform === 'darwin'
+  // Node's platform only without a navigator: a browser (or jsdom) never reports its host's
+  return isApplePlatform(
+    g.navigator?.userAgentData?.platform,
+    g.navigator?.platform,
+    g.navigator ? undefined : g.process?.platform,
+  )
 })()
 
 /** Platform-aware shortcut display; macOS keeps its modifier glyphs. */
