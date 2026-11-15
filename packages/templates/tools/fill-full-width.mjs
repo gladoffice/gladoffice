@@ -21,7 +21,7 @@ const flag = (k) => {
 const dry = flag('--dry') !== undefined
 const reportFile = flag('--report')
 const ids = args.length
-  ? args.map((a) => a.split('/').pop().replace(/\.json$/, ''))
+  ? args.map((a) => /** @type {string} */ (a.split('/').pop()).replace(/\.json$/, ''))
   : readdirSync(ROOT)
       .filter((f) => /^(website|mobile-app)-.*\.json$/.test(f))
       .map((f) => f.slice(0, -5))

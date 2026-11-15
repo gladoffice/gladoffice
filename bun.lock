@@ -1115,6 +1115,7 @@
         "@gladoffice/stylepick": "*",
         "@sveltejs/vite-plugin-svelte": "^6.2.4",
         "@testing-library/svelte": "^5.4.2",
+        "ajv": "8.20.0",
         "gladoffice": "*",
         "jsdom": "^28.1.0",
         "minisearch": "^7.2.0",

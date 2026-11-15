@@ -19,7 +19,7 @@ const opt = (k) => {
 const overlayDir = opt('--overlay')
 const jsonOut = opt('--json')
 const sample = opt('--sample')
-let slugs = args.map((a) => a.split('/').pop().replace(/\.json$/, ''))
+let slugs = args.map((a) => /** @type {string} */ (a.split('/').pop()).replace(/\.json$/, ''))
 if (sample) {
   const all = readdirSync(join(TEMPLATES_ROOT, 'templates'))
     .filter((f) => f.endsWith('.json'))

@@ -252,11 +252,13 @@ async function main() {
       errors.push(`Service worker cache allowlist guard missing: ${requirement}`)
   const distFiles = siteFiles(dist)
   const pictureSites = report.pictureSites ?? []
-  const ownSites = [
-    !report.templateSite && 'templates/',
-    !report.templateSite && !pictureSites.length && 'templates/img/',
-    !report.fontSite && 'fonts/',
-  ].filter(Boolean)
+  const ownSites = /** @type {string[]} */ (
+    [
+      !report.templateSite && 'templates/',
+      !report.templateSite && !pictureSites.length && 'templates/img/',
+      !report.fontSite && 'fonts/',
+    ].filter(Boolean)
+  )
   // each Worker's folder on its own: the app's, and the style and Knowledge sites built beside it
   const workers = readSiteWorkers(root)
   const counts = {}

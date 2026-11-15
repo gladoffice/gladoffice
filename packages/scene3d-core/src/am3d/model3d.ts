@@ -119,10 +119,22 @@ const int = (v: unknown, fallback = 0): number => {
 }
 const bool = (v: unknown): boolean | undefined =>
   v === undefined ? undefined : v === '1' || v === 'true'
-const first = (v: any): any => (Array.isArray(v) ? v[0] : v)
-const point = (n: any): Vec3 => [int(n?.['@_x']), int(n?.['@_y']), int(n?.['@_z'])]
-const vector = (n: any): Vec3 => [int(n?.['@_dx']), int(n?.['@_dy']), int(n?.['@_dz'])]
-const ratio = (n: any): Ratio => ({ n: int(n?.['@_n']), d: int(n?.['@_d'], 1) })
+/**
+ * A node of the parser's tree: attributes (`@_name`) and child elements by name. An attribute
+ * is a string at run time; the readers here only pass it through `int`, `bool` or `String`.
+ */
+interface XmlNode {
+  readonly [name: string]: XmlNode | undefined
+}
+const first = (v: XmlNode | XmlNode[] | undefined): XmlNode | undefined =>
+  Array.isArray(v) ? v[0] : v
+const point = (n: XmlNode | undefined): Vec3 => [int(n?.['@_x']), int(n?.['@_y']), int(n?.['@_z'])]
+const vector = (n: XmlNode | undefined): Vec3 => [
+  int(n?.['@_dx']),
+  int(n?.['@_dy']),
+  int(n?.['@_dz']),
+]
+const ratio = (n: XmlNode | undefined): Ratio => ({ n: int(n?.['@_n']), d: int(n?.['@_d'], 1) })
 
 /** The element `<tag …>…</tag>` or `<tag …/>` at the first match of `tag` in xml, verbatim. */
 function element(xml: string, tag: string, from = 0): { xml: string; start: number } | null {
@@ -218,7 +230,7 @@ export function readRelationships(relsXml: string, fromPart: string): Map<string
   return out
 }
 
-function frameOf(xfrm: any): Model3d['frame'] {
+function frameOf(xfrm: XmlNode | undefined): Model3d['frame'] {
   const off = xfrm?.['a:off']
   const ext = xfrm?.['a:ext']
   const rot = int(xfrm?.['@_rot'])

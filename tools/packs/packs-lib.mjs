@@ -134,7 +134,9 @@ function sha256File(path) {
  * are `optionalMissing`. With `hash: false` only names are compared.
  */
 export function status(root, lock, { hash = true, groups = GROUPS } = {}) {
-  const onDisk = managedOnDisk(root).filter((rel) => groups.includes(groupOf(rel)))
+  const onDisk = managedOnDisk(root).filter((rel) =>
+    groups.includes(/** @type {string} */ (groupOf(rel))),
+  )
   const unpacked = []
   const changed = []
   for (const rel of onDisk) {
@@ -147,9 +149,9 @@ export function status(root, lock, { hash = true, groups = GROUPS } = {}) {
   }
   const present = new Set(onDisk)
   const absent = Object.keys(lock.files)
-    .filter((rel) => groups.includes(groupOf(rel)) && !present.has(rel))
+    .filter((rel) => groups.includes(/** @type {string} */ (groupOf(rel))) && !present.has(rel))
     .sort()
-  const optional = (rel) => OPTIONAL_GROUPS.includes(groupOf(rel))
+  const optional = (rel) => OPTIONAL_GROUPS.includes(/** @type {string} */ (groupOf(rel)))
   const missing = absent.filter((rel) => !optional(rel))
   const optionalMissing = absent.filter(optional)
   return { unpacked, changed, missing, optionalMissing }
@@ -404,7 +406,13 @@ export function userCacheDir(env = process.env, platform = process.platform) {
  * downloads (`<dir>/<tag>/<name>`), or over HTTPS. With a token and a GitHub
  * source, the release API is used, which also serves private repositories.
  */
-async function obtainPack(source, lock, name, dest, { token } = {}) {
+async function obtainPack(
+  source,
+  lock,
+  name,
+  dest,
+  { token } = /** @type {{ token?: string }} */ ({}),
+) {
   const { tag, sha256, bytes } = lock.packs[name]
   mkdirSync(dirname(dest), { recursive: true })
   if (!/^https?:\/\//.test(source)) {
@@ -416,6 +424,7 @@ async function obtainPack(source, lock, name, dest, { token } = {}) {
   }
   const base = source.replace(/\/+$/, '')
   let url = `${base}/${tag}/${name}`
+  /** @type {Record<string, string>} */
   const headers = {}
   if (token && base === defaultSource(lock)) {
     const api = `https://api.github.com/repos/${lock.repo}/releases/tags/${tag}`
@@ -475,7 +484,7 @@ export async function fetchPacks(
   }
   const byPack = new Map()
   for (const [rel, [sha256, size, packName]] of Object.entries(lock.files)) {
-    if (!groups.includes(groupOf(rel))) continue
+    if (!groups.includes(/** @type {string} */ (groupOf(rel)))) continue
     if (present.has(rel) && (!replace || current(rel, sha256, size))) continue
     if (!byPack.has(packName)) byPack.set(packName, new Map())
     byPack.get(packName).set(rel, { dest: join(root, rel), sha256, size })
@@ -488,7 +497,9 @@ export async function fetchPacks(
     const { bytes, sha256 } = lock.packs[name]
     const cached =
       keep && existsSync(dest) && statSync(dest).size === bytes && sha256File(dest) === sha256
-    const optional = [...want.keys()].every((rel) => OPTIONAL_GROUPS.includes(groupOf(rel)))
+    const optional = [...want.keys()].every((rel) =>
+      OPTIONAL_GROUPS.includes(/** @type {string} */ (groupOf(rel))),
+    )
     let path = dest
     if (!cached)
       try {
@@ -522,7 +533,7 @@ export async function fetchPacks(
   if (keep && tidy && existsSync(cacheDir)) {
     const needed = new Set(
       Object.entries(lock.files)
-        .filter(([rel]) => groups.includes(groupOf(rel)))
+        .filter(([rel]) => groups.includes(/** @type {string} */ (groupOf(rel))))
         .map(([, pin]) => pin[2]),
     )
     for (const file of readdirSync(cacheDir))
