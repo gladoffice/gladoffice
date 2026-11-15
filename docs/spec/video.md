@@ -857,7 +857,8 @@ loads only when a composition is opened`.
   skew 0, `inset` 0 0 0 0); its first frame shows before it plays and its last stays after
   (as `animation-fill-mode: both`). Clip shapes beyond `inset` (`circle`, `ellipse`,
   `polygon`, a rounded inset's `round`) and the elements' own `clipShape` and `blend`:
-  motion/masks-blend.md. At most 64 keyframes; offsets clamped and sorted,
+  motion/masks-blend.md. A pivot (`origin`), seeded noise and additive steps (`noise`,
+  `add`), `rx`, `ry`, `sx` and `sy`: motion/custom-motion-extras.md. At most 64 keyframes; offsets clamped and sorted,
   values clamped, unknown easings dropped. Reduced motion jumps to its end; PowerPoint gets
   a motion path, listed as lossy. Every renderer carries the new properties: the player
   and the HTML export (blur in the filter, skew after the element's own rotation, inset as
