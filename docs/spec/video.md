@@ -1416,15 +1416,20 @@ fadeIn?: number; fadeOut?: number }`: ms into the source where playing starts (a
     URL; in the CLI a local `.mp4`, `.m4v`, `.webm` or `.mov` path) turns any image into a
     video element in place as above.
   - Acceptance (`media/slot.test.ts`, `components/canvas/ImageBody.test.ts`,
-    `export/gladoffice-file.test.ts`, `packages/templates/src/assets-validate.test.ts`,
-    `agent/critic.test.ts`, `agent/video-ops.test.ts`, `export/video/composite.test.ts`,
-    `packages/cli/tests/design-pictures.test.ts`): `a video filling a slot keeps its box,
+    `components/canvas/placeholders.test.ts`, `export/gladoffice-file.test.ts`,
+    `packages/templates/src/assets-validate.test.ts`, `agent/critic.test.ts`,
+    `agent/video-ops.test.ts`, `export/video/composite.test.ts`,
+    `packages/cli/tests/design-video.test.ts`): `a video filling a slot keeps its box,
     effects, time and clip`, `a slot's corner radius becomes the video's clip shape`, `a
-    slot shows its label only on the editing canvas`, `the reader keeps a slot only on an
-    empty frame`, `a video template may leave a named slot for the user's material`, `a
-    slot outside a video template fails validation`, `a slot is not an empty frame`,
-    `design read lists a slot and a video src fills it in place`, `a cover clip fills its
-    box in the video export`, `a video file path in src is embedded`.
+    slot shows its label only on the editing canvas`, `a video dropped on a slot becomes a
+    video element in place in one undo step`, `the reader keeps a slot only on an empty
+    frame`, `a video template may leave a named slot for the user's material`, `a slot
+    outside a video template fails validation`, `a slot is not an empty frame`, `design
+    read lists a slot and a video src fills it in place`, `a cover clip fills its box in
+    the video export`, `a video file path in src is embedded and fills a slot as a video`.
+  - Not yet: a video's own mask from a library shape (a slot's `mask` is dropped when a
+    video fills it), effects that work on a picture only (`shader-bg`) on a video slot, and
+    applying a template to kept content still drops an unused slot (`keep/fill.ts`).
 - Not here: transitions between two clips on one scene, time-stretching that keeps the
   pitch, reverse playback, cropping and colour correction of video (the Format panel's
   existing picture tools apply where they already do), proxies for large files.
