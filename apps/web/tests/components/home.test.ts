@@ -952,7 +952,7 @@ it('the Other viewers card is a link to the viewers page and has no format bubbl
   expect(card.getAttribute('href')).toBe('#/viewers')
   expect(card.textContent).toContain('Other viewers')
   expect(card.textContent).toContain(
-    'E-books, archives, fonts, email, calendars, notebooks, video and 3D models',
+    'E-books, archives, fonts, email, calendars, notebooks, video, 3D models and any file as hex',
   )
   expect(card.querySelector('.file-icon svg.viewers')).not.toBeNull()
   const slot = card.closest('.create-slot')!

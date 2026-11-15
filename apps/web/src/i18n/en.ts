@@ -81,9 +81,11 @@ export const en = {
   label_cad: 'CAD drawing',
   looksLike: '{name} looks like a {format} file; opened with {app}',
   label_viewers: 'Other viewers',
-  description_viewers: 'E-books, archives, fonts, email, calendars, notebooks, video and 3D models',
+  description_viewers:
+    'E-books, archives, fonts, email, calendars, notebooks, video, 3D models and any file as hex',
   backToHome: 'Back to Home',
   viewersBatchPictures: 'Batch convert images',
+  viewersOpenAsHex: 'Open a file as hex',
   musicLibrary: 'Music library',
   musicLibraryLoadFailed: 'The music library could not load: {error}',
   untitled_docs: 'Untitled document',

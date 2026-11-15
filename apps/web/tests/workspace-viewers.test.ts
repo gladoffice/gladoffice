@@ -193,6 +193,19 @@ it('choosing a viewer asks for a file of its formats; cancelling leaves things a
   ])
 })
 
+it('choosing Hex asks for any file and opens it as hex whatever its type', async () => {
+  // a PNG and a text file: Image and Code & Text would open them, the choice was hex
+  const png: OfficeFile = { ...book, id: 'png', name: 'shot.png', mimeType: 'image/png' }
+  const notes: OfficeFile = { ...book, id: 'notes', name: 'notes.txt', mimeType: 'text/plain' }
+  f.files.open.mockResolvedValueOnce([png, notes])
+  await workspace.openFilesIn('hex')
+  expect(f.files.open).toHaveBeenCalledWith({ accept: [], multiple: true })
+  expect(workspace.workspace.tabs.map((tab) => [tab.kind, tab.file?.id])).toEqual([
+    ['hex', 'png'],
+    ['hex', 'notes'],
+  ])
+})
+
 it("a viewer's new link asks for a file of its formats and makes no document", async () => {
   const { openNewLink } = await import('../src/lib/new-link.svelte')
   f.files.open.mockRejectedValueOnce(new DOMException('canceled', 'AbortError'))

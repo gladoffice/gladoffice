@@ -2,7 +2,12 @@
 // Opening files: picked, dropped or recent, with their recovery copies.
 import { type CompositionNote, asComposition, isComposition } from '../../hyperframes'
 import { FEATURE_VIDEO } from '@gladoffice/platform/features'
-import { type OfficeFile, isPlatformCancellation, platform } from '@gladoffice/platform'
+import {
+  type EditorKind,
+  type OfficeFile,
+  isPlatformCancellation,
+  platform,
+} from '@gladoffice/platform'
 import { Tab, activate, workspace } from './state.svelte'
 import {
   type ViewerKind,
@@ -70,17 +75,19 @@ export function notifyComposition(name: string, notes: CompositionNote[]): void 
 /** Open a file in a tab, or show the tab it is in; `background` leaves the active tab. */
 export async function openFile(
   opened: OfficeFile,
-  options: { background?: boolean } = {},
+  /** `kind`: open it there as it is, whatever its type (Open a file as hex, viewers.md) */
+  options: { background?: boolean; kind?: EditorKind } = {},
 ): Promise<Tab | undefined> {
   const show = !options.background
+  const chosen = options.kind
   // a template opens as a new, unnamed document; so does a HyperFrames composition, as a
   // new video (docs/spec/video.md, 5, Import)
-  let template = isTemplate(opened.name)
+  let template = !chosen && isTemplate(opened.name)
   let file = opened
   try {
     if (template) file = await fromTemplate(opened)
     // a composition opens as a new video only with Video on (video.md, Feature switch)
-    else if (FEATURE_VIDEO && (await isComposition(opened))) {
+    else if (!chosen && FEATURE_VIDEO && (await isComposition(opened))) {
       template = true
       // the design editor imports it as it opens and reports what it left out
       file = asComposition(opened)
@@ -91,11 +98,11 @@ export async function openFile(
     return
   }
   const existing = await findOpenTab(file)
-  if (existing) {
+  if (existing && (!chosen || existing.kind === chosen)) {
     if (show) activate(existing.id)
     return existing
   }
-  const route = await routeFile(file)
+  const route = chosen ? { kind: chosen } : await routeFile(file)
   if (!route) {
     notify(() => t('unsupportedType', { name: file.name }), true)
     return
@@ -168,12 +175,15 @@ export async function openFilesIn(kind: ViewerKind): Promise<void> {
   if (opening) return
   opening = true
   try {
+    // a viewer with no formats of its own (the hex viewer) takes any file, as it is
+    const any = !editors[kind].extensions.length
     const files = await platform.files.open({
       accept: editors[kind].extensions.map((extension) => `.${extension}`),
       multiple: true,
     })
     for (const file of files)
-      if (editorChoiceFor(file.name)?.editors.includes(kind)) await openFileWith(file, kind)
+      if (any) await openFile(file, { kind })
+      else if (editorChoiceFor(file.name)?.editors.includes(kind)) await openFileWith(file, kind)
       else await openFile(file)
     await refreshRecent()
   } catch (error) {

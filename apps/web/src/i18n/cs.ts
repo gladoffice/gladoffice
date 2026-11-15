@@ -82,9 +82,11 @@ export default {
   label_cad: 'Výkres CAD',
   looksLike: '{name} vypadá jako soubor {format}; otevřeno v aplikaci {app}',
   label_viewers: 'Další prohlížeče',
-  description_viewers: 'E-knihy, archivy, písma, e-maily, kalendáře, notebooky, videa a 3D modely',
+  description_viewers:
+    'E-knihy, archivy, písma, e-maily, kalendáře, notebooky, videa, 3D modely a libovolný soubor jako hex',
   backToHome: 'Zpět domů',
   viewersBatchPictures: 'Hromadně převést obrázky',
+  viewersOpenAsHex: 'Otevřít soubor jako hex',
   musicLibrary: 'Hudební knihovna',
   musicLibraryLoadFailed: 'Hudební knihovnu se nepodařilo načíst: {error}',
   untitled_docs: 'Dokument bez názvu',

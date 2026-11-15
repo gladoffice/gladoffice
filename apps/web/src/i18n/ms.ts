@@ -82,9 +82,11 @@ export default {
   label_cad: 'Lukisan CAD',
   looksLike: '{name} nampaknya fail {format}; dibuka dengan {app}',
   label_viewers: 'Pemapar lain',
-  description_viewers: 'E-buku, arkib, fon, email, kalendar, buku nota, video dan model 3D',
+  description_viewers:
+    'E-buku, arkib, fon, email, kalendar, buku nota, video, model 3D dan mana-mana fail sebagai hex',
   backToHome: 'Kembali ke Laman Utama',
   viewersBatchPictures: 'Tukar imej secara kelompok',
+  viewersOpenAsHex: 'Buka fail sebagai hex',
   musicLibrary: 'Pustaka muzik',
   musicLibraryLoadFailed: 'Pustaka muzik tidak dapat dimuatkan: {error}',
   untitled_docs: 'Dokumen tanpa tajuk',

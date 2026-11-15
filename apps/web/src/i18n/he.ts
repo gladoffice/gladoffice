@@ -82,9 +82,10 @@ export default {
   looksLike: 'נראה ש-{name} הוא קובץ {format}; נפתח באמצעות {app}',
   label_viewers: 'מציגים נוספים',
   description_viewers:
-    'ספרים אלקטרוניים, ארכיונים, גופנים, אימייל, לוחות שנה, מחברות, וידאו ומודלים תלת-ממדיים',
+    'ספרים אלקטרוניים, ארכיונים, גופנים, אימייל, לוחות שנה, מחברות, וידאו, מודלים תלת-ממדיים וכל קובץ בהקסדצימלי',
   backToHome: 'חזרה לבית',
   viewersBatchPictures: 'המרת תמונות בכמות',
+  viewersOpenAsHex: 'פתיחת קובץ בהקסדצימלי',
   musicLibrary: 'ספריית מוזיקה',
   musicLibraryLoadFailed: 'לא ניתן לטעון את ספריית המוזיקה: {error}',
   untitled_docs: 'מסמך ללא שם',

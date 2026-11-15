@@ -82,9 +82,11 @@ export default {
   label_cad: 'Gambar teknik CAD',
   looksLike: '{name} tampaknya file {format}; dibuka dengan {app}',
   label_viewers: 'Penampil lain',
-  description_viewers: 'E-book, arsip, font, email, kalender, notebook, video, dan model 3D',
+  description_viewers:
+    'E-book, arsip, font, email, kalender, notebook, video, model 3D, dan file apa pun sebagai hex',
   backToHome: 'Kembali ke Beranda',
   viewersBatchPictures: 'Konversi gambar secara massal',
+  viewersOpenAsHex: 'Buka file sebagai hex',
   musicLibrary: 'Pustaka musik',
   musicLibraryLoadFailed: 'Pustaka musik gagal dimuat: {error}',
   untitled_docs: 'Dokumen tanpa judul',

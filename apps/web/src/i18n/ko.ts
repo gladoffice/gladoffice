@@ -81,9 +81,11 @@ export default {
   label_cad: 'CAD 도면',
   looksLike: '{name}은(는) {format} 파일처럼 보입니다. {app}(으)로 열었습니다',
   label_viewers: '기타 뷰어',
-  description_viewers: '전자책, 압축 파일, 글꼴, 이메일, 캘린더, 노트북, 동영상, 3D 모델',
+  description_viewers:
+    '전자책, 압축 파일, 글꼴, 이메일, 캘린더, 노트북, 동영상, 3D 모델, 모든 파일의 16진수 보기',
   backToHome: '홈으로 돌아가기',
   viewersBatchPictures: '이미지 일괄 변환',
+  viewersOpenAsHex: '파일을 16진수로 열기',
   musicLibrary: '음악 라이브러리',
   musicLibraryLoadFailed: '음악 라이브러리를 불러올 수 없습니다: {error}',
   untitled_docs: '제목 없는 문서',

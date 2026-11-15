@@ -183,8 +183,12 @@ A file no editor or viewer claims is never just refused.
   `.` for the rest), monospace, **virtualised**: only the visible rows are in the DOM, so
   a 64 MiB file scrolls smoothly. Keyboard: arrow keys, Page Up/Down, Home/End scroll.
   No Save As formats (the File menu's Save As is disabled and the shell's Save As does
-  nothing), no editing (an editable hex editor is Beta), no Home card, not on
-  the Other viewers page, and no New link. It is an `EditorKind` so tabs, recent files and
+  nothing), no editing (an editable hex editor is Beta), no Home card of its own and no New
+  link (a blank hex file cannot be made). Since 2026-11-15 (owner decision) it is on the
+  Other viewers page like the other viewers, last, as **Hex** with "Open a file as hex" where
+  the others list their extensions: choosing it asks for any file (no type filter) and opens
+  each file picked in the hex viewer whatever its type, never routed elsewhere; Home's Other
+  viewers card names it too (viewers.md, Shell). It is an `EditorKind` so tabs, recent files and
   recovery of open tabs work; its tile has its own colour (owner-delegated, 2026-11-12):
   base `#f0b7cf` with the lucide `binary` glyph in `#651537` (a dark glyph on a soft tile,
   like every viewer's), accent light `#c22869` (hover `#a01f56`), accent dark `#f0b7cf` (hover

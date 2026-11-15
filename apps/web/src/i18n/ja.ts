@@ -82,9 +82,10 @@ export default {
   looksLike: '{name}は{format}ファイルのようです。{app}で開きました',
   label_viewers: 'その他のビューアー',
   description_viewers:
-    '電子書籍、アーカイブ、フォント、メール、カレンダー、ノートブック、ビデオ、3Dモデル',
+    '電子書籍、アーカイブ、フォント、メール、カレンダー、ノートブック、ビデオ、3Dモデル、任意のファイルの16進表示',
   backToHome: 'ホームに戻る',
   viewersBatchPictures: '画像を一括変換',
+  viewersOpenAsHex: 'ファイルを16進で開く',
   musicLibrary: '音楽ライブラリ',
   musicLibraryLoadFailed: '音楽ライブラリを読み込めませんでした：{error}',
   untitled_docs: '無題のドキュメント',
