@@ -109,6 +109,8 @@ const ELEMENT_KEYS = [
   'time',
   'responsive',
   'chrome',
+  'clipShape',
+  'blend',
 ] as const
 const MOTION_KEYS = ['seed', 'family', 'palette', 'version', 'policy'] as const
 const SCHEME_KEYS = ['light', 'dark', 'shown', 'map'] as const

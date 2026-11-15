@@ -46,7 +46,7 @@ const LISTS = {
 /** a rounded inset's corner radius, page px */
 export const ROUND_MAX = 10000
 
-const within = (n, [lo, hi]) => Number.isFinite(n) && n >= lo && n <= hi
+const within = (n, r) => Number.isFinite(n) && n >= r[0] && n <= r[1]
 
 /** what is wrong with one clip field's value (`circle`, `ellipse`, `inset`, `polygon`, `round`), or null */
 export function clipFieldProblem(field, v) {

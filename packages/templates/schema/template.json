@@ -295,7 +295,27 @@
         "layout": { "type": "object" },
         "time": { "type": "object" },
         "responsive": { "type": "object" },
-        "chrome": { "const": "status-bar" }
+        "chrome": { "const": "status-bar" },
+        "clipShape": { "type": "object" },
+        "blend": {
+          "enum": [
+            "multiply",
+            "screen",
+            "overlay",
+            "soft-light",
+            "hard-light",
+            "darken",
+            "lighten",
+            "color-dodge",
+            "color-burn",
+            "difference",
+            "exclusion",
+            "hue",
+            "saturation",
+            "color",
+            "luminosity"
+          ]
+        }
       },
       "if": { "properties": { "type": { "const": "group" } } },
       "then": {
