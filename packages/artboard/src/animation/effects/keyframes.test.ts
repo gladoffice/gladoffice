@@ -132,6 +132,23 @@ describe('the keyframes effect', () => {
     expect(at(500).inset).toEqual([5, 5, 5, 5])
   })
 
+  it('the keyframes effect samples brightness and saturate', () => {
+    // a dip to dark and colour draining out (docs/spec/motion/film-post.md, 10.4)
+    const list = cleanKeyframes([
+      { offset: 0, brightness: 1, saturate: 1.6 },
+      { offset: 1, brightness: 0.2, saturate: 0 },
+      { offset: 0.5, brightness: 9, saturate: -1 },
+    ])
+    expect(list[1]).toEqual({ offset: 0.5, brightness: 4, saturate: 0 })
+    const mid = keyframesAt(cleanKeyframes([{ offset: 1, brightness: 0.2, saturate: 0 }]), 0.5)
+    expect(mid.bright).toBe(0.6)
+    expect(mid.saturate).toBe(0.5)
+    expect('brightness' in mid).toBe(false)
+    // the player and the HTML export: in the CSS filter
+    expect(frameCss(mid).filter).toContain('brightness(0.6)')
+    expect(frameCss(mid).filter).toContain('saturate(0.5)')
+  })
+
   it('a property missing at an end is at rest', () => {
     const list = cleanKeyframes([{ offset: 0.5, blur: 10, skewX: 20, inset: [20, 20, 20, 20] }])
     for (const p of [0, 1]) {
@@ -170,6 +187,8 @@ describe('the keyframes effect', () => {
       blur: 0.0000012345678901234567,
       skewX: long,
       skewY: long,
+      brightness: 0.0000012345678901234567,
+      saturate: 0.0000012345678901234567,
       inset: [
         0.0000012345678901234567, 0.0000012345678901234567, 0.0000012345678901234567,
         0.0000012345678901234567,
@@ -179,7 +198,8 @@ describe('the keyframes effect', () => {
     const list = Array.from({ length: MAX_KEYFRAMES }, () => worst)
     expect(cleanKeyframes(list)).toEqual(list)
     const text = keyframesParam(list)
-    // about 33 000 characters: the limit leaves room for any tool's spelling of them
+    // about 36 500 characters with the grade (33 000 before it): the limit leaves room for
+    // any tool's spelling of them
     expect(text.length).toBeGreaterThan(30000)
     expect(text.length).toBeLessThan(KF_MAX_LENGTH * 0.75)
   })

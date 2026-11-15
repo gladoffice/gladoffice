@@ -115,6 +115,9 @@ Owner decision, 2026-11-13 (Alpha scope): making new videos sits behind `FEATURE
     survives save and reopen`, `a malformed at or one on another trigger is dropped and the
     step kept`, `the validator accepts at on auto steps`, `toAbsolute and toChain keep
     every start`, `PowerPoint gets at steps as a chain`.
+- **Film post** (2026-11-15). `ArtboardDocument.film` (motion blur in the MP4 and WebM
+  export, on by default; one grade, vignette and grain over every frame) and
+  `ElementBase.motionBlur: false`: [motion/film-post.md](motion/film-post.md).
 - **Audio tracks.** `ArtboardDocument.audio?: AudioClip[]`, on the video's clock (across
   scenes):
 
@@ -849,7 +852,8 @@ loads only when a composition is opened`.
   `emphasis`, label "Custom motion"): plays a list of keyframes (`offset` 0–1, `x`, `y`
   px, `scale`, `rotate` deg, `opacity`, `blur` px 0–200, `skewX` and `skewY` deg −89–89,
   `inset` a clip `[top, right, bottom, left]` in % of the box, each 0–100, as
-  MotionFrame's `inset`, and an easing id) kept in `params.kf` as JSON; shown in the
+  MotionFrame's `inset`, `brightness` and `saturate` 0–4 (the element's own grade, rest 1;
+  motion/film-post.md, 10.4), and an easing id) kept in `params.kf` as JSON; shown in the
   Animate panel with its duration only. The HyperFrames import, templates and the AI write
   it. A keyframe's easing eases the segment that starts at it (as in CSS); a property a
   keyframe leaves out is interpolated between the keyframes naming it (numbers linearly,
@@ -867,7 +871,7 @@ loads only when a composition is opened`.
   - **Length** (2026-11-14): the `.glad` parser keeps a parameter string up to 200
     characters, except `kf`, which may be up to `KF_MAX_LENGTH` (49 152) characters: 64
     keyframes with every property at its longest JSON form (25 characters a number, the
-    longest easing) take about 33 000, so a file written by any tool fits with room. A
+    longest easing) take about 36 500, so a file written by any tool fits with room. A
     step whose `kf` is longer, or any other parameter string over 200, is malformed and
     dropped as other malformed steps are (motion/principles.md, 1.9); the rest of the file is kept.
     The bound keeps a hostile file's parse cheap: at most 16 parameters a step, one of
