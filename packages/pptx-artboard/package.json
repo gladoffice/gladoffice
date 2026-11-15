@@ -11,7 +11,8 @@
     "./embedded-fonts": "./src/embedded-fonts.ts",
     "./model3d": "./src/model3d.ts",
     "./model3d-camera": "./src/model3d-camera.ts",
-    "./import": "./src/import.ts"
+    "./import": "./src/import.ts",
+    "./save-host": "./src/pptxSaveHost.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

@@ -10,7 +10,9 @@ export default defineConfig({
   // a test's first import of a big module (charts, icons, the style picker) is transformed
   // inside the test; on a loaded machine that alone passes the 5 s default
   test: {
-    setupFiles: ['../ui/tests/setup-popover.ts'],
+    // the capabilities the dev harness registers (docs/spec/architecture.md, Artboard
+    // capabilities); a test's vi.mock of one of those packages still applies
+    setupFiles: ['../ui/tests/setup-popover.ts', './dev/src/capabilities.ts'],
     testTimeout: 30_000,
     // the icon chunks import Phosphor's SVG files with ?raw. The Svelte plugin lists the
     // dependencies of a Svelte package that depends on this one (@gladoffice/svg) as external,

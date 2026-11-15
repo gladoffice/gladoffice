@@ -2,9 +2,9 @@
 // The worker's side of saving a deck onto its .pptx (docs/spec/pptx-mapping.md, Saving
 // onto the original): it keeps the file the last save wrote, and asks the page for the
 // pictures it needs (the page can draw SVG; a worker cannot).
-import { savePptxOnto, type PptxBase } from '@gladoffice/pptx-artboard'
-import type { ArtboardDocument } from '../types'
-import type { FromSaver, Picture, ToSaver } from './pptxSaver'
+import type { ArtboardDocument } from '@gladoffice/artboard/model'
+import type { FromSaver, Picture, ToSaver } from '@gladoffice/artboard/pptx-saver'
+import { savePptxOnto, type PptxBase } from './save'
 
 /** the message handler of a save worker that posts its replies with `post` */
 export function saveHost(post: (message: FromSaver, transfer?: Transferable[]) => void) {
@@ -34,7 +34,8 @@ export function saveHost(post: (message: FromSaver, transfer?: Transferable[]) =
   }
 
   return (message: ToSaver) => {
-    if (message.kind === 'open') base = message.base
+    // the page's base is the one this package's import made (artboard holds it opaque)
+    if (message.kind === 'open') base = message.base as PptxBase
     else if (message.kind === 'loaded') {
       if (base) base = { ...base, snapshot: message.snapshot }
     } else if (message.kind === 'picture') {

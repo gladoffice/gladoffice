@@ -31,6 +31,7 @@
     "@gladoffice/office-convert": "*",
     "@gladoffice/image-editor": "*",
     "@gladoffice/platform": "*",
+    "@gladoffice/pptx-artboard": "*",
     "@gladoffice/pptx-engine": "*",
     "@gladoffice/stylepick": "*",
     "@gladoffice/svg": "*",
