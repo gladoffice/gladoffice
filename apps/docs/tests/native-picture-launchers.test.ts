@@ -9,7 +9,7 @@ import {
   TINY_PNG_BASE64,
 } from '../../../packages/docx-engine/tests/helpers/build-docx'
 import { nativeRetirementDocs } from './helpers/native-retirement-docs'
-import '../../../packages/cutout/src/RemoveBackgroundDialog.svelte'
+import '@gladoffice/cutout/RemoveBackgroundDialog.svelte'
 
 vi.mock('react', () => {
   throw new Error('Native picture launchers must not load React')

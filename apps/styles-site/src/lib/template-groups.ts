@@ -2,6 +2,7 @@
 // Templates in this style, grouped (docs/spec/styles-site.md, Style page): by category, in a
 // fixed category order, the categories with one template together in a last group, each group
 // in the app gallery's default order.
+// TODO(arch): use @gladoffice/artboard exports after the Tailwind merge (check-imports)
 import { rankByLanguage } from '../../../../packages/artboard/src/utils/lang'
 import type { SiteLang, TemplateCard } from './types'
 

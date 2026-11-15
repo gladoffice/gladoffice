@@ -3,8 +3,8 @@
 import { readFile } from 'node:fs/promises'
 import { renderScore, type MusicDoc, type StereoBuffer } from '@gladoffice/music-core'
 import { loadDataFor, setDataSource } from '@gladoffice/music-core/data'
-import { applyMaster, compressorFor } from '../../music-core/src/synth/master'
-import { mulberry32 } from '../../music-core/src/synth/prng'
+import { applyMaster, compressorFor } from '@gladoffice/music-core/synth/master'
+import { mulberry32 } from '@gladoffice/music-core/synth/prng'
 
 setDataSource(
   async (file) =>

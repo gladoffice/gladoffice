@@ -7,8 +7,8 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { PNG } from 'pngjs'
 import { beforeAll, describe, expect, it } from 'vitest'
-import { ADJUSTMENTS } from '../../image-editor/src/adjust/registry'
-import { filters } from '../../image-editor/src/packs/filters'
+import { ADJUSTMENTS } from '@gladoffice/image-editor/adjust/registry'
+import { filters } from '@gladoffice/image-editor/packs/filters'
 import { tempDir } from './helpers'
 
 const here = resolve(__dirname, '..')

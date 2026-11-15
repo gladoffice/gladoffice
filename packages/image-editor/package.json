@@ -9,7 +9,18 @@
     ".": "./src/index.ts",
     "./shell": "./src/shell.svelte.ts",
     "./codec": "./src/convert.ts",
-    "./batch": "./src/batch/open.ts"
+    "./batch": "./src/batch/open.ts",
+    "./agent/lazy": "./src/agent/lazy.ts",
+    "./doc": "./src/doc.ts",
+    "./agent": "./src/agent/index.ts",
+    "./pixels": "./src/pixels.ts",
+    "./formats/tiff": "./src/formats/tiff.ts",
+    "./formats/tga": "./src/formats/tga.ts",
+    "./formats/psd": "./src/formats/psd.ts",
+    "./layers/psd": "./src/layers/psd.ts",
+    "./formats/bmp": "./src/formats/bmp.ts",
+    "./adjust/registry": "./src/adjust/registry.ts",
+    "./packs/filters": "./src/packs/filters.ts"
   },
   "scripts": {
     "typecheck": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",

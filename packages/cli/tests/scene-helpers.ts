@@ -2,7 +2,7 @@
 // Stand-ins for `@gladoffice/scene3d-core/recipe` in the scene tests (docs/spec/scene3d.md,
 // AI and outside agents): until its branch is merged, recipes build as a box of their sizes.
 import { BoxGeometry, Group, Mesh, MeshStandardMaterial } from 'three'
-import type { Recipe } from '../../scene3d-core/src/doc/index'
+import type { Recipe } from '@gladoffice/scene3d-core/doc'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { newScene, sceneLibrary, sceneRecipes } from '../src/formats/scene'

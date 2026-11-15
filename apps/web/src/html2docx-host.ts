@@ -20,7 +20,7 @@ import {
   type Viewport,
 } from '@gladoffice/html2docx'
 import { extractIR, installHelpers } from 'virtual:html2docx-extractor'
-import { inertHtml } from '../../code/src/inert-html'
+import { inertHtml } from '@gladoffice/code/inert-html'
 
 export interface Html2DocxRequest {
   html: string

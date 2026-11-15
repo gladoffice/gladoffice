@@ -8,7 +8,7 @@
  */
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { schemeOf } from '../../../stylepick/src/engine/dark'
+import { schemeOf } from '@gladoffice/stylepick/engine/dark'
 
 const dir = join(import.meta.dir, '..', '..', 'templates')
 const out: Record<string, unknown> = {}

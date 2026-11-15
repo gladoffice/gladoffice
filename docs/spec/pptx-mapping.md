@@ -1027,11 +1027,24 @@ packages/pptx-artboard/src/
   units.ts          EMU_PER_PX = 6350, pt↔px, colours, angles
   svg-path.ts       SVG d → absolute M/L/C/Q/Z (arcs as cubics) → CustGeomPath
   import.ts         openPptx + render tree → ArtboardDocument + ImportReport
+    import-context.ts   the report, source, options and per-slide context
+    import-fill.ts      fills, picture fills, shadows, strokes, effects
+    import-text.ts      text boxes and their runs
+    import-nodes.ts     render nodes → elements (shapes, lines, pictures, groups, tables)
+    import-motion.ts    animations and transitions
   export.ts         ArtboardDocument → .pptx bytes + ExportNotice
+    export-paint.ts     picture loading, fills, backgrounds
+    export-shapes.ts    shapes, geometry, effects, lines, connectors
+    export-text.ts      text boxes and paragraphs
+    export-timing.ts    animations, the timing tree, transitions
+  save.ts           savePptxOnto: changed parts only onto the original
+    save-slides.ts      slide order, layouts, placeholders, new pages, masters
+    save-elements.ts    element comparison and in-place patches
   index.ts          importPptx(bytes, opts), exportPptx(doc, opts)
 ```
 
-One file per direction while each stays readable; split one when it no longer does.
+One entry file per direction (`import.ts`, `export.ts`, `save.ts`), split by
+responsibility into the modules listed under it once it no longer stays readable.
 The compatibility check (`compatReasons`) joins in step 5.
 
 A fixed-height body (autofit `none` or `shrink`) keeps its anchor as

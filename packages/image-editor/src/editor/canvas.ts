@@ -1,0 +1,202 @@
+// SPDX-License-Identifier: Apache-2.0
+// The picture editor's canvas (docs/spec/image-editor.md, Code layout): the flattened picture,
+// the marching ants and what is drawn over the picture.
+import { bounds, outlinePaths } from '../selection'
+import { edgeHandles, type Box, type Point } from '../transform'
+import type { EditorState } from './state.svelte'
+
+export function recomposite(ed: EditorState, box: Box = [0, 0, ed.doc.width, ed.doc.height]) {
+  const { doc } = ed
+  const x0 = Math.max(0, Math.floor(box[0]))
+  const y0 = Math.max(0, Math.floor(box[1]))
+  const x1 = Math.min(doc.width, Math.ceil(box[2]))
+  const y1 = Math.min(doc.height, Math.ceil(box[3]))
+  if (x0 >= x1 || y0 >= y1) return
+  const part = doc.flattenBox([x0, y0, x1, y1])
+  ed.compositeCtx.putImageData(new ImageData(part.data as Uint8ClampedArray<ArrayBuffer>, part.width, part.height), x0, y0)
+  draw(ed)
+}
+
+/** the document's `onChange` */
+export function docChanged(ed: EditorState) {
+  const { doc, composite } = ed
+  ed.version++
+  // the start card goes for good at the first edit
+  if (ed.starting && doc.history.steps.length) ed.starting = false
+  // a step that changed the picture's size (Crop, or its undo)
+  if (composite.width !== doc.width || composite.height !== doc.height) {
+    composite.width = doc.width
+    composite.height = doc.height
+    if (ed.vw && ed.vh) ed.view = ed.fit(doc.width, doc.height, ed.vw, ed.vh)
+    rebuildAnts(ed)
+  } else if (doc.selection !== ed.antsOf) rebuildAnts(ed) // a step that turned the selection, or its undo
+  recomposite(ed)
+  ed.host.onChange()
+}
+
+// ---- drawing ----
+export function rebuildAnts(ed: EditorState) {
+  const { doc } = ed
+  ed.selectionVersion++
+  ed.antsOf = doc.selection
+  if (!doc.selection) return void (ed.ants = null)
+  const path = new Path2D()
+  for (const line of outlinePaths(doc.selection, doc.width, doc.height)) {
+    path.moveTo(line[0]!, line[1]!)
+    for (let i = 2; i < line.length; i += 2) path.lineTo(line[i]!, line[i + 1]!)
+  }
+  ed.ants = path
+}
+
+export function draw(ed: EditorState) {
+  if (ed.frame) return
+  ed.frame = requestAnimationFrame(() => {
+    ed.frame = 0
+    ed.ticks++
+    paint(ed)
+  })
+}
+
+function paint(ed: EditorState) {
+  const { canvas, vw, vh, doc, patchDrag, ants, antsOffset, marquee, lasso, moving, handler, tool, pointer, held, brush } = ed
+  if (!canvas || !vw || !vh) return
+  const dpr = window.devicePixelRatio || 1
+  if (canvas.width !== Math.round(vw * dpr) || canvas.height !== Math.round(vh * dpr)) {
+    canvas.width = Math.round(vw * dpr)
+    canvas.height = Math.round(vh * dpr)
+  }
+  const ctx = canvas.getContext('2d')!
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+  ctx.clearRect(0, 0, vw, vh)
+  const { zoom, x, y } = ed.view
+  const w = doc.width * zoom
+  const h = doc.height * zoom
+  // the checkerboard behind transparent pixels (picture content, not chrome)
+  ctx.save()
+  ctx.beginPath()
+  ctx.rect(x, y, w, h)
+  ctx.clip()
+  const cell = 8
+  ctx.fillStyle = '#ffffff'
+  ctx.fillRect(x, y, w, h)
+  ctx.fillStyle = '#d9d9d9'
+  for (let cy = Math.max(0, Math.floor(-y / cell)); cy * cell + y < Math.min(vh, y + h); cy++)
+    for (let cx = Math.max(0, Math.floor(-x / cell)); cx * cell + x < Math.min(vw, x + w); cx++)
+      if ((cx + cy) % 2) ctx.fillRect(x + cx * cell, y + cy * cell, cell, cell)
+  ctx.restore()
+  ctx.imageSmoothingEnabled = zoom < 2
+  ctx.drawImage(ed.composite, x, y, w, h)
+  if (patchDrag) drawPatchPreview(ed, ctx)
+  // marching ants (with Patch, they follow the pointer to the source)
+  if (ants) {
+    ctx.save()
+    ctx.translate(x + (patchDrag ? patchDrag.d[0] * zoom : 0), y + (patchDrag ? patchDrag.d[1] * zoom : 0))
+    ctx.scale(zoom, zoom)
+    ctx.lineWidth = 1 / zoom
+    ctx.strokeStyle = '#000'
+    ctx.setLineDash([4 / zoom, 4 / zoom])
+    ctx.lineDashOffset = -antsOffset / zoom
+    ctx.stroke(ants)
+    ctx.strokeStyle = '#fff'
+    ctx.lineDashOffset = (4 - antsOffset) / zoom
+    ctx.stroke(ants)
+    ctx.restore()
+  }
+  // the rectangle or outline being drawn
+  const shape = marquee ? marqueeQuad(ed, marquee) : lasso?.points
+  if (shape && shape.length > 1) {
+    ctx.save()
+    ctx.beginPath()
+    shape.forEach(([px, py], i) => (i ? ctx.lineTo(x + px * zoom, y + py * zoom) : ctx.moveTo(x + px * zoom, y + py * zoom)))
+    if (marquee) ctx.closePath()
+    ctx.lineWidth = 1
+    ctx.strokeStyle = '#000'
+    ctx.setLineDash([4, 4])
+    ctx.stroke()
+    ctx.strokeStyle = '#fff'
+    ctx.lineDashOffset = 4
+    ctx.stroke()
+    ctx.restore()
+  }
+  // the transform frame, with its handles while the free transform is pending
+  if (moving) {
+    const q = moving.quad.map(([px, py]) => [x + px * zoom, y + py * zoom])
+    ctx.save()
+    ctx.strokeStyle = '#1c7ed6'
+    ctx.lineWidth = 1.5
+    ctx.beginPath()
+    q.forEach(([px, py], i) => (i ? ctx.lineTo(px!, py!) : ctx.moveTo(px!, py!)))
+    ctx.closePath()
+    ctx.stroke()
+    ctx.fillStyle = '#fff'
+    const handles = moving.framed ? [...moving.quad, ...edgeHandles(moving.quad)] : []
+    for (const [px, py] of handles.map(([px, py]) => [x + px * zoom, y + py * zoom])) {
+      ctx.fillRect(px! - 5, py! - 5, 10, 10)
+      ctx.strokeRect(px! - 5, py! - 5, 10, 10)
+    }
+    ctx.restore()
+  }
+  // a tool's own drawing (a frame, a line, a source mark)
+  if (handler?.overlay) {
+    ctx.save()
+    handler.overlay(ctx)
+    ctx.restore()
+  }
+  // the brush outline
+  const outlined = handler ? handler.brushOutline : tool === 'brush' || tool === 'eraser' || tool === 'smudge'
+  if (pointer && outlined && !held) {
+    ctx.save()
+    ctx.globalCompositeOperation = 'difference'
+    ctx.beginPath()
+    ctx.arc(x + pointer[0] * zoom, y + pointer[1] * zoom, Math.max(1, (brush.size / 2) * zoom), 0, Math.PI * 2)
+    ctx.strokeStyle = '#fff'
+    ctx.stroke()
+    ctx.restore()
+  }
+}
+
+/** the marquee's corners; Shift while dragging keeps it square */
+export function marqueeQuad(ed: EditorState, m: NonNullable<EditorState['marquee']>): Point[] {
+  const [ax, ay] = m.from
+  let [bx, by] = m.to
+  if (ed.squareMarquee) {
+    const side = Math.max(Math.abs(bx - ax), Math.abs(by - ay))
+    bx = ax + Math.sign(bx - ax || 1) * side
+    by = ay + Math.sign(by - ay || 1) * side
+  }
+  return [
+    [ax, ay],
+    [bx, ay],
+    [bx, by],
+    [ax, by],
+  ]
+}
+
+// Patch's preview: the selected area shows the pixels the outline is over, unblended
+function drawPatchPreview(ed: EditorState, ctx: CanvasRenderingContext2D) {
+  const { doc, patchDrag, preview, view } = ed
+  const box = doc.selection && bounds(doc.selection, doc.width, doc.height)
+  if (!box || !patchDrag) return
+  const [x0, y0, x1, y1] = box
+  const w = x1 - x0
+  const h = y1 - y0
+  const dx = Math.round(patchDrag.d[0])
+  const dy = Math.round(patchDrag.d[1])
+  const { data, width, height } = doc.layer.pixels
+  const out = new ImageData(w, h)
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) {
+      const m = doc.selection![(y0 + y) * width + x0 + x]!
+      if (!m) continue
+      const sx = Math.min(width - 1, Math.max(0, x0 + x + dx))
+      const sy = Math.min(height - 1, Math.max(0, y0 + y + dy))
+      const from = (sy * width + sx) * 4
+      const to = (y * w + x) * 4
+      out.data.set(data.subarray(from, from + 3), to)
+      out.data[to + 3] = (data[from + 3]! * m) / 255
+    }
+  preview.width = w
+  preview.height = h
+  preview.getContext('2d')!.putImageData(out, 0, 0)
+  ctx.drawImage(preview, view.x + x0 * view.zoom, view.y + y0 * view.zoom, w * view.zoom, h * view.zoom)
+}

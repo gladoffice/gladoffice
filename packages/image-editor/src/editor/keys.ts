@@ -1,0 +1,228 @@
+// SPDX-License-Identifier: Apache-2.0
+// The picture editor's keys: what each row of the key table does, Enter and Escape
+// (docs/spec/image-editor.md, Code layout).
+import { eventKey, findRow, type KeyRow } from '../keys'
+import { zoomAbout } from '../view'
+import { contentAwareFill, newLayer } from './actions'
+import { draw } from './canvas'
+import {
+  choose,
+  exitMode,
+  redo,
+  resetColors,
+  setAmount,
+  sizeStep,
+  startMode,
+  swapColors,
+  undo,
+  zoomBy,
+} from './commands'
+import { closeDialog, runCommand } from './context'
+import { closePopups, popupKey } from './popups'
+import { deleteSelected, deselect, fillWith, invert, layerViaCopy, reselect, selectAll } from './select'
+import type { EditorState } from './state.svelte'
+import { dropText } from './text.svelte'
+import { cancelTransform, commitTransform, nudge, startTransform } from './transform'
+
+/** Enter: what is under way is finished */
+export function commitKey(ed: EditorState): boolean {
+  // a long action is under way: Enter waits for it (Escape stops it)
+  if (ed.busy) return true
+  if (ed.mode) {
+    ed.mode.handler.commit?.()
+    exitMode(ed)
+    return true
+  }
+  if (ed.handler?.commit?.()) return true
+  if (ed.moving) {
+    commitTransform(ed)
+    return true
+  }
+  if (ed.tool === 'contentAwareFill' && ed.doc.selection) {
+    void contentAwareFill(ed)
+    return true
+  }
+  return false
+}
+
+/** what each row of the key table does; false: nothing to do, the key goes on */
+function keyActions(ed: EditorState): Record<string, (e: KeyboardEvent) => unknown> {
+  const { brush, doc } = ed
+  return {
+    brushSize: (e) => {
+      const up = eventKey(e) === ']'
+      brush.size = Math.min(300, Math.max(1, brush.size + (up ? 1 : -1) * sizeStep(up ? brush.size : brush.size - 1)))
+    },
+    hardness: (e) => {
+      brush.hardness = Math.min(100, Math.max(0, brush.hardness + (eventKey(e) === ']' ? 25 : -25)))
+    },
+    amount: (e) => setAmount(ed, Number(eventKey(e)) * 10 || 100),
+    commit: () => commitKey(ed),
+    cancel: () => escape(ed),
+    swapColors: () => swapColors(ed),
+    resetColors: () => resetColors(ed),
+    fillForeground: () => fillWith(ed, 'foreground'),
+    fillBackground: () => fillWith(ed, 'background'),
+    selectAll: () => selectAll(ed),
+    deselect: () => deselect(ed),
+    reselect: () => reselect(ed),
+    invert: () => invert(ed),
+    deleteSelected: () => deleteSelected(ed),
+    nudge: (e) => nudge(ed, e, 1),
+    nudgeMore: (e) => nudge(ed, e, 10),
+    freeTransform: () => {
+      void choose(ed, 'move').then(() => ed.moving || startTransform(ed))
+    },
+    layerViaCopy: () => layerViaCopy(ed),
+    mergeDown: () => doc.mergeDown(),
+    newLayer: () => newLayer(ed),
+    fit: () => {
+      ed.view = ed.fit(doc.width, doc.height, ed.vw, ed.vh)
+    },
+    actualSize: () => {
+      ed.view = zoomAbout(ed.view, 1, ed.vw / 2, ed.vh / 2)
+    },
+    zoomIn: () => zoomBy(ed, 1),
+    zoomOut: () => zoomBy(ed, -1),
+    holdHand: () => {
+      ed.held = 'hand'
+    },
+    holdZoom: () => {
+      ed.held = 'zoom'
+    },
+    shortcuts: () => {
+      ed.shortcutsOpen = true
+    },
+    undo: () => undo(ed),
+    redo: () => redo(ed),
+    stepBackward: () => undo(ed),
+    repeatFilter: () => {
+      if (!ed.lastFilter) return false
+      // a long action is under way: the filter waits (the key is still used)
+      if (!ed.busy) void ed.lastFilter(ed.ctx)
+    },
+  }
+}
+
+function act(ed: EditorState, actions: Record<string, (e: KeyboardEvent) => unknown>, row: KeyRow, e: KeyboardEvent): boolean {
+  const { rail, modes, commands } = ed
+  if (row.id.startsWith('tool:')) {
+    const g = rail.find((x) => `tool:${x.group.id}` === row.id)!
+    void choose(ed, ed.shownTool(g).id)
+    return true
+  }
+  if (row.id === 'toolNext') {
+    const g = rail.find((x) => x.group.letter === eventKey(e))!
+    const tools = g.tools
+    void choose(ed, tools[(tools.indexOf(ed.shownTool(g)) + 1) % tools.length]!.id)
+    return true
+  }
+  if (row.id.startsWith('mode:')) {
+    void startMode(ed, modes.find((m) => `mode:${m.id}` === row.id)!)
+    return true
+  }
+  if (row.id.startsWith('command:')) {
+    const command = commands.find((c) => `command:${c.id}` === row.id)!
+    runCommand(ed, command)
+    return true
+  }
+  return actions[row.id]?.(e) !== false
+}
+
+/** the window's keydown (capture phase) and keyup */
+export function keyHandlers(ed: EditorState) {
+  const actions = keyActions(ed)
+  function onKey(e: KeyboardEvent) {
+    // a Picture tab in the background stays mounted, hidden: the keys are the visible one's
+    if (!ed.root || ed.root.closest('[hidden]')) return
+    const target = e.target instanceof Element ? e.target : null
+    if (target?.closest('input, textarea, select, [contenteditable]')) return
+    const used = () => {
+      e.preventDefault()
+      e.stopImmediatePropagation()
+    }
+    if (ed.flyout || ed.menu) {
+      if (popupKey(ed, e)) used()
+      return
+    }
+    if (ed.shortcutsOpen) {
+      if (e.key === 'Escape') {
+        ed.shortcutsOpen = false
+        used()
+      }
+      return
+    }
+    // a focused button takes its own Enter; but a button of the options bar that is not a
+    // Cancel or a menu (Flip, Rotate, Swap sides) leaves Enter to what is under way: Enter
+    // applies it, as the hint says (usability review, 2026-11-13)
+    if (e.key === 'Enter' && target?.closest('button, a')) {
+      const own = !target.closest('.pe-options') || target.closest('[aria-haspopup], [data-pe-cancel]')
+      if (!own && !ed.dialog && !e.repeat && commitKey(ed)) {
+        draw(ed)
+        used()
+      }
+      return
+    }
+    if (ed.dialog) {
+      if (e.key === 'Enter' || e.key === 'Escape') {
+        closeDialog(ed, e.key === 'Enter' ? 'ok' : 'cancel')
+        used()
+      }
+      return
+    }
+    if (e.key === 'Alt') ed.altDown = true
+    if (ed.handler?.key?.(e)) return used()
+    const row = findRow(ed.keyRows, e)
+    if (!row || row.passive || !act(ed, actions, row, e)) return
+    used()
+  }
+  function onKeyUp(e: KeyboardEvent) {
+    if (e.key === ' ') ed.held = null
+    if (e.key === 'Alt') ed.altDown = false
+  }
+  return { onKey, onKeyUp }
+}
+
+/** what the host's Escape should do first: true when the editor used it */
+export function escape(ed: EditorState): boolean {
+  // a long job that can be stopped (a content-aware fill, a spot heal)
+  if (ed.longJob) {
+    ed.longJob.abort()
+    return true
+  }
+  if (ed.shortcutsOpen) {
+    ed.shortcutsOpen = false
+    return true
+  }
+  if (ed.flyout || ed.menu) {
+    closePopups(ed)
+    return true
+  }
+  if (ed.dialog) {
+    closeDialog(ed, 'cancel')
+    return true
+  }
+  if (ed.mode) {
+    ed.mode.handler.cancel?.()
+    exitMode(ed)
+    return true
+  }
+  if (ed.handler?.cancel?.()) {
+    draw(ed)
+    return true
+  }
+  if (ed.patchDrag || ed.marquee || ed.lasso) {
+    ed.patchDrag = ed.marquee = ed.lasso = null
+    draw(ed)
+    return true
+  }
+  if (ed.text) {
+    dropText(ed)
+    return true
+  }
+  if (ed.moving) {
+    cancelTransform(ed)
+    return true
+  }
+  return false
+}

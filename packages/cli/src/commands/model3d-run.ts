@@ -11,7 +11,7 @@ import {
   sceneRecipes,
   cliLibrary,
 } from '../formats/scene'
-import type { SceneDoc } from '../../../scene3d-core/src/doc/index'
+import type { SceneDoc } from '@gladoffice/scene3d-core/doc'
 import {
   applyOps,
   LIBRARY_NOT_INSTALLED,
@@ -23,7 +23,7 @@ import {
   type ReadExtent,
   type ReadNode,
   type SceneRead,
-} from '../../../scene3d-core/src/agent/index'
+} from '@gladoffice/scene3d-core/agent'
 import { extension, readInput, resolveInput, resolveOutput, writeChecked } from '../fs'
 import { opSuggestion } from '../op-errors'
 import { parseOpsArray, readOpsInput } from '../ops-input'

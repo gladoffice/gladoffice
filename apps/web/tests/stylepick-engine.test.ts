@@ -4,7 +4,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import type { ArtboardDocument } from '@gladoffice/artboard/model'
 import { applyItems, DATA_HASH, optionPath } from '@gladoffice/stylepick/engine'
-import { optionValues, resolveStyle } from '../../../packages/stylepick/src/engine/resolve'
+import { optionValues, resolveStyle } from '@gladoffice/stylepick/engine/resolve'
 import { createEngine, type ReadData } from '../src/stylepick-engine'
 
 /** the files the build writes (tools/engine/build-static.ts), from the full data */
