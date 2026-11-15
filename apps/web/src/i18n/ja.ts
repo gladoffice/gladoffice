@@ -553,4 +553,7 @@ export default {
   svgAssetsFailed: 'SVG素材を読み込めませんでした',
   svgAssetsLoading: 'SVG素材を読み込み中…',
   svgAssetOpenFailed: '{name}を開けませんでした。',
+  // Home's Image card count (docs/spec/shell.md, Library count buttons)
+  imageCount: '画像{n}件',
+  openImageLibrary: '画像ライブラリを開く',
 } satisfies ShellStrings

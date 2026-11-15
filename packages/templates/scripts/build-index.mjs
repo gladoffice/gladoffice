@@ -259,15 +259,26 @@ for (const { t } of sources) {
 }
 
 writeCatalog(join(here, '..'), metas, search, buildLexicon(), names)
-// the counts Home's template strip names (docs/spec/shell.md, Home › Templates): every
-// template, and every style of the vocabulary the style picker offers
-writeFileSync(
-  join(here, '..', 'src', 'counts.json'),
-  `${JSON.stringify({ templates: metas.length, styles: readStyles().length }, null, 2)}\n`,
-)
 writeLookLabels(join(here, '..'))
 writeUseLabels(join(here, '..'))
 console.log(`✓ indexed ${metas.length} templates`)
 // the picture library's records and its browser index (IMAGES.md §12)
 await buildLibrary({ templates, log: (line) => console.log(`✓ ${line}`) })
 console.log(`✓ picture index: ${writeLibraryIndex().length} files`)
+// the counts Home names (docs/spec/shell.md, Home › Templates and Library count buttons):
+// every template, every style of the vocabulary the style picker offers, and every picture
+// of the image library (its browser lists them all)
+writeFileSync(
+  join(here, '..', 'src', 'counts.json'),
+  `${JSON.stringify(
+    {
+      templates: metas.length,
+      styles: readStyles().length,
+      pictures: Object.keys(
+        JSON.parse(readFileSync(join(here, '..', 'assets', 'library.json'), 'utf8')).pictures,
+      ).length,
+    },
+    null,
+    2,
+  )}\n`,
+)

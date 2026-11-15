@@ -546,4 +546,7 @@ export default {
   svgAssetsFailed: 'SVG एसेट लोड नहीं हो सके',
   svgAssetsLoading: 'SVG एसेट लोड हो रहे हैं…',
   svgAssetOpenFailed: '{name} नहीं खुल सका।',
+  // Home's Image card count (docs/spec/shell.md, Library count buttons)
+  imageCount: '{n} इमेज',
+  openImageLibrary: 'इमेज लाइब्रेरी खोलें',
 } satisfies ShellStrings

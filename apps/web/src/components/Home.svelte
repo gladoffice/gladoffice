@@ -35,7 +35,10 @@
   } from '../file-kind'
   import { plainClick } from '@gladoffice/ui/plain-click'
   import { fileTile, icon } from '../icons'
-  import { newCardRoute, newRoute, SVG_ASSETS_ROUTE } from '../new-links'
+  import { IMAGE_LIBRARY_ROUTE, newCardRoute, newRoute, SVG_ASSETS_ROUTE } from '../new-links'
+  // the image library's picture count, a number the catalogue build writes: the library
+  // itself never loads on Home (docs/spec/shell.md, Library count buttons)
+  import catalogueCounts from '@gladoffice/templates/counts'
   import { templateCounts } from '../template-counts'
   import { orderRecent } from '../recent-order'
   import { designThumbnails, hasThumbnail } from '../thumbnails'
@@ -55,7 +58,12 @@
   import FormatBubble from './FormatBubble.svelte'
   import TabMenu, { type TabMenuItem } from './TabMenu.svelte'
   import { newLibraryFiles, openMusicLibrary } from '../lib/music-library.svelte'
-  import { createNew, createNewFrom, openSceneList } from '../lib/new-link.svelte'
+  import {
+    createNew,
+    createNewFrom,
+    openImageLibrary,
+    openSceneList,
+  } from '../lib/new-link.svelte'
   import { install, installHintShown } from '../lib/install.svelte'
   import { openViewersPage, ui, VIEWERS_ROUTE } from '../lib/ui.svelte'
 
@@ -478,6 +486,14 @@
                       n: number.format(counts[id]),
                     })
                   : t('templateGallery')}</a
+              >
+            {:else if id === 'image'}
+              <a
+                class="card-templates image"
+                href={IMAGE_LIBRARY_ROUTE}
+                title={t('openImageLibrary')}
+                onclick={(event) => follow(event, openImageLibrary)}
+                >{t('imageCount', { n: number.format(catalogueCounts.pictures) })}</a
               >
             {:else if id === 'music'}
               <button

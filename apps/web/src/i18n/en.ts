@@ -539,6 +539,9 @@ export const en = {
   svgAssetsFailed: 'Could not load SVG assets',
   svgAssetsLoading: 'Loading SVG assets…',
   svgAssetOpenFailed: 'Could not open {name}.',
+  // Home's Image card count (docs/spec/shell.md, Library count buttons)
+  imageCount: '{n} images',
+  openImageLibrary: 'Open the image library',
 }
 
 export type ShellKey = keyof typeof en

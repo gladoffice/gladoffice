@@ -8,6 +8,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./pictures": "./src/pictures.ts",
+    "./counts": "./src/counts.json",
     "./picture-library": "./src/picture-library.ts",
     "./detect-lang": "./scripts/detect-lang.mjs",
     "./build-translations": "./scripts/build-translations.mjs",

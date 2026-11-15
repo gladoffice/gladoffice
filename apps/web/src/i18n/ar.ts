@@ -540,4 +540,7 @@ export default {
   svgAssetsFailed: 'تعذّر تحميل موارد SVG',
   svgAssetsLoading: 'جارٍ تحميل موارد SVG…',
   svgAssetOpenFailed: 'تعذّر فتح {name}.',
+  // Home's Image card count (docs/spec/shell.md, Library count buttons)
+  imageCount: 'صور: {n}',
+  openImageLibrary: 'فتح مكتبة الصور',
 } satisfies ShellStrings

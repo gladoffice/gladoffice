@@ -3,7 +3,7 @@
  * The Picture editor kind (docs/spec/image-editor.md): opens and saves local pictures in
  * a normal tab, with the shared File menu and Quick access.
  */
-import { mount, unmount } from 'svelte'
+import { mount, tick, unmount } from 'svelte'
 import {
   BrowserLimitError,
   EditorNotReadyError,
@@ -128,6 +128,12 @@ function pickPicture(options: DecodeOptions) {
   })
 }
 
+/**
+ * The shell's template for a new image with the image library browser open (Home's Image
+ * card count, `#/new/image?library`; docs/spec/image-editor.md, Image library)
+ */
+export const LIBRARY_TEMPLATE = 'library'
+
 export async function mountEditor(
   container: HTMLElement,
   context: EditorContext,
@@ -188,12 +194,29 @@ export async function mountEditor(
     ...(original ? {} : { start: { open: () => context.request?.('open') } }),
   })
   // Open from picture library (docs/spec/image-editor.md, Picture library): the library
-  // browser and its module load on first use; the picture opens in a new tab
-  async function openFromLibrary() {
+  // browser and its module load on first use; the picture opens in a new tab, or, on the
+  // new image `#/new/image?library` made, as this tab's image while it has no edit yet
+  async function openFromLibrary(here = false) {
     const editor = props.editor
     if (!editor) return
     const { openFromLibrary: browse } = await import('./library/actions')
-    browse(editor.openDialog, (file) => context.openNew?.(file))
+    browse(editor.openDialog, (file) =>
+      here && !doc.history.steps.length ? openHere(file) : context.openNew?.(file),
+    )
+  }
+  /** a library picture as this new tab's image: its own size, named after it, unsaved */
+  async function openHere(file: OfficeFile) {
+    const { pixels } = await open(
+      new File([file.bytes.slice()], file.name, { type: file.mimeType }),
+      context.lang,
+    )
+    doc.restart(pixels)
+    props.start = undefined
+    name = saves(file.name) ? file.name : `${file.name.replace(/\.[^.]+$/, '')}.png`
+    converted = true
+    // unsaved first: the shell names a new tab after its picture only then
+    props.onChange()
+    context.onTitle(name)
   }
   // Export frames… (docs/spec/image-editor.md, Full picture editor → Formats): the layers
   // as PNGs in one ZIP, through the shell's export; the module and fflate load on use
@@ -246,6 +269,7 @@ export async function mountEditor(
   }
   void fileItems(context.lang)
   const app = mount(ImageTab, { target: container, props })
+  if (!original && context.template === LIBRARY_TEMPLATE) void tick().then(() => openFromLibrary(true))
 
   // The assistant (docs/spec/image-editor.md, AI): only for a shell-minted mount session; the
   // surface itself loads when the assistant first talks to the tab. Not in the Edit picture modal.

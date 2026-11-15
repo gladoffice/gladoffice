@@ -647,7 +647,8 @@ without scrolling on a laptop window` (`e2e/web/layout.spec.ts`).
   templates side these are links: each create card (to its New link, `#/new/<type>`), the
   template count on Presentation, Design, Website & App and Video (to the gallery on its
   category), the SVG Vector card's asset count (to `#/new/svg?assets`, the SVG assets
-  dialog; svg-editor.md, SVG assets), the category chips and See all (to the gallery's addresses), every template
+  dialog; svg-editor.md, SVG assets), the Image card's image count (to `#/new/image?library`,
+  the Image editor with the image library browser open; image-editor.md, Image library), the category chips and See all (to the gallery's addresses), every template
   card (to `#/templates/<id>`), the gallery's category list, and the preview's size,
   author and tags (Links, below). Acceptance: `a plain primary click is the only click an
 app link handles` (`packages/ui/tests/plain-click.test.ts`), `each Home card has a new
@@ -796,6 +797,18 @@ extension after resizing and in right-to-left`,
     title "Open the SVG assets"), a link to `#/new/svg?assets` that opens the SVG assets
     dialog (owner decision, 2026-11-14; svg-editor.md, SVG assets; acceptance `the svg card
 counts assets`, `apps/web/tests/components/home.test.ts`).
+    The Image card counts the pictures of the image library: "{n} images" (`imageCount`,
+    title "Open the image library", `openImageLibrary`), a link to `#/new/image?library`
+    that opens a new Image tab with the image library browser open in its Open mode; the
+    chosen picture becomes that tab's image (owner decision, 2026-11-15; image-editor.md,
+    Image library). The count costs Home nothing: it is a number the catalogue build writes
+    (`CATALOGUE_COUNTS.pictures`, `packages/templates/src/counts.json`, read through
+    `@gladoffice/templates/counts`), the entries of `packages/templates/assets/library.json`,
+    so Home never loads the library or its index, and it shows from the first paint.
+    Acceptance: `the image card counts the image library and links to it`
+    (`apps/web/tests/components/home.test.ts`), `the picture count is the image library's`
+    (`packages/templates/src/picture-library.test.ts`), `Home's image count opens the Image
+editor with the image library` (`e2e/web/image-editor-library.spec.ts`).
     Acceptance: `each create card names its file types in two bubbles, and the template
 editors count their templates`, `Home count buttons open their libraries and return with Back`
     (`e2e/web/shell.spec.ts`), `template counts follow the editor each template opens in`,
