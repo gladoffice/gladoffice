@@ -12,7 +12,7 @@ import { MATERIAL_SOURCE } from './material'
 import { PIECES_SOURCE } from './pieces'
 import { PLAYER_SOURCE } from './player'
 import { REDUCE_SOURCE } from './reduce'
-import { SCROLL_SOURCE } from './scroll'
+import { SCROLL_SOURCE } from './scroll-dom'
 import { SEGMENT_SOURCE } from './segment'
 
 /** the runtime budget, gzip bytes */

@@ -127,7 +127,7 @@ as scroll parallax does without scroll-driven animations; the math (`scrollMath`
 (`opts.view`: the viewport's top and height in page px) and the runtime share, so a frame at
 any scroll position is testable without a browser.
 
-**The runtime module** (`animation/scroll.ts`, `artboardScroll`): self-contained like the
+**The runtime module** (`animation/scroll-dom.ts`, `artboardScroll`): self-contained like the
 player and serialised with `toString()`, in an exported page only when one of its steps
 uses it. On load and resize it measures once (the frame's place, the viewport), grows the
 page by its pins and places what is below them lower; on each scroll, one scroll read a

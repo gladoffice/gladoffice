@@ -195,6 +195,7 @@ says what the code does and why.
 | `data/motion-effects.json` | Every effect id of section 2 as v2 sees it: kind, default duration, and its live fallback (its PowerPoint column); transitions under `t:<id>`                                                                |
 | `families.ts`              | `familyOf(template, categoryOf)` (3.1), `styleFamily`, `familySlots` (member variant and professional tier on top)                                                                                           |
 | `choreograph.ts`           | `choreograph(template, options)`: the plan; `applyPlan(doc, plan)`; `existingMotion` (7.8); `resolveEffect` (fallbacks); `levelOf` and `gateHash` (7.6); `timeLabel` (4.18)                                  |
+| `choreo/*.ts`              | The choreographer's parts, which `choreograph.ts` re-exports: `levels`, `effects` (the catalogue, `resolveEffect`), `existing` (7.8), `geometry`, `types` (the plan), `suits`, `timing`, `scenes`, `apply`   |
 | `auto.ts`                  | v1, unchanged in what it writes; an optional `notes` map tells v2 what each animated element is in its unit (`block`, `part`: rail, node, label, card, deco, figure, caption, mark; `large`; `node`; `flat`) |
 
 The template tool (`packages/templates/tools/auto-animate.mjs --v2`, its core in
