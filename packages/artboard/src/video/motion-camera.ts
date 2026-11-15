@@ -46,7 +46,9 @@ export function cameraMoves(film: Film, scene: FilmScene): CameraMove[] {
       for (let i = start; i <= end; i++) {
         const lo = Math.max(start, i - r)
         const hi = Math.min(end, i + r)
-        speeds.push(hi > lo ? (cornerMove(track[hi]!.corners, track[lo]!.corners) * film.fps) / (hi - lo) : 0)
+        speeds.push(
+          hi > lo ? (cornerMove(track[hi]!.corners, track[lo]!.corners) * film.fps) / (hi - lo) : 0,
+        )
       }
       const curve = smooth(speeds, r)
       const cuts = [start, ...speedShape(curve).valleys.map((v) => start + v), end]
@@ -80,7 +82,9 @@ export function cameraMoves(film: Film, scene: FilmScene): CameraMove[] {
       const a = track[Math.max(0, i - r)]
       const b = track[Math.min(track.length - 1, i + r - 1)]
       const moving =
-        !!a && !!b && (cornerMove(a.corners, b.corners) >= step || Math.abs(a.blur - b.blur) >= 0.01)
+        !!a &&
+        !!b &&
+        (cornerMove(a.corners, b.corners) >= step || Math.abs(a.blur - b.blur) >= 0.01)
       if (moving) {
         if (from < 0) from = i - 1
         quiet = 0
@@ -187,7 +191,10 @@ export function slowPush(film: Film, scene: FilmScene, moves: readonly CameraMov
   if (groups.length !== 1) return undefined
   // the move of the layer that travels or scales the most stands for the group
   const m = [...groups[0]!].sort(
-    (a, b) => Math.abs(Math.log(b.scale)) + b.travel / film.width - (Math.abs(Math.log(a.scale)) + a.travel / film.width),
+    (a, b) =>
+      Math.abs(Math.log(b.scale)) +
+      b.travel / film.width -
+      (Math.abs(Math.log(a.scale)) + a.travel / film.width),
   )[0]!
   // its slow eased ends step a pixel now and then: the layer's moves too small to count are its tails
   const tails = moves.filter((o) => o.id === m.id && !o.kind)
@@ -201,7 +208,9 @@ export function slowPush(film: Film, scene: FilmScene, moves: readonly CameraMov
     m.travel <= L.pushTravel * film.width &&
     m.humps <= 1 &&
     !groups[0]!.some((g) => speedChanges(scene, g))
-  return uniform ? { move: { ...m, from, to }, ids: [...new Set(groups[0]!.map((g) => g.id))] } : undefined
+  return uniform
+    ? { move: { ...m, from, to }, ids: [...new Set(groups[0]!.map((g) => g.id))] }
+    : undefined
 }
 
 /** keyframe properties of a camera move */
@@ -212,16 +221,20 @@ const MOVE_PROPS = ['x', 'y', 'scale', 'rotate'] as const
  * segments whose speeds differ by more than twice, or that move a property the other way
  * (a written keyframe list of up to 12; a longer one is a sampled curve the humps judge).
  */
-export function speedChanges(scene: FilmScene, m: { id: string; from: number; to: number }): boolean {
+export function speedChanges(
+  scene: FilmScene,
+  m: { id: string; from: number; to: number },
+): boolean {
   const el = scene.elements.get(m.id)?.el
   for (const { s, at } of scene.runs) {
     if (s.id !== m.id || at + s.duration < m.from || at > m.to) continue
     // the keyframes as written: per-keyframe easings compile into a sampled list
-    const written = s.effect === 'keyframes' && el ? writtenKeyframes(effectsOf(el)[s.index ?? 0]) : undefined
+    const written =
+      s.effect === 'keyframes' && el ? writtenKeyframes(effectsOf(el)[s.index ?? 0]) : undefined
     const kf = written ?? (s.kf && s.kf.length <= 12 ? s.kf : undefined)
     if (!kf || kf.length < 3) continue
-    const value = (f: Partial<Record<(typeof MOVE_PROPS)[number], number>>, k: (typeof MOVE_PROPS)[number]) =>
-      f[k] ?? (k === 'scale' ? 1 : 0)
+    const value = (f: object, k: (typeof MOVE_PROPS)[number]) =>
+      (f as Partial<Record<string, number>>)[k] ?? (k === 'scale' ? 1 : 0)
     const segs: { speed: number; dirs: number[] }[] = []
     for (let i = 1; i < kf.length; i++) {
       const a = kf[i - 1]!
@@ -274,7 +287,13 @@ export function ownMovers(film: Film, scene: FilmScene): string[] {
   // a move in the scene's first or last 800 ms that starts or ends with it is the cut's
   const edge = Math.min(800, 0.3 * scene.length)
   for (const { s, at } of scene.runs) {
-    if (s.win || s.effect === 'time' || s.kind === 'camera' || s.kind === 'media' || s.kind === 'loop')
+    if (
+      s.win ||
+      s.effect === 'time' ||
+      s.kind === 'camera' ||
+      s.kind === 'media' ||
+      s.kind === 'loop'
+    )
       continue
     if (s.kind === 'exit' || scene.cameras.has(s.id) || texty(s.id)) continue
     if (at >= scene.length - edge && at + s.duration >= scene.length - 50) continue
@@ -337,7 +356,11 @@ export function seamKind(film: Film, i: number): SeamKind {
         if (speed >= 1.2 * film.width) return 'whip'
       }
     for (let j = 0; j < out.leaves.length; j++)
-      if (b.alpha[j]! > 0.5 && boxArea(b.corners, j * 8) >= 0.9 * area && boxArea(a.corners, j * 8) < 0.6 * area)
+      if (
+        b.alpha[j]! > 0.5 &&
+        boxArea(b.corners, j * 8) >= 0.9 * area &&
+        boxArea(a.corners, j * 8) < 0.6 * area
+      )
         return 'flood'
   }
   const edge = Math.max(2, Math.round(0.1 * film.fps))
@@ -388,7 +411,10 @@ export function frameChanges(film: Film, scene: FilmScene): boolean[] {
     const p = scene.frames[k - 1]!
     for (let j = 0; j < scene.leaves.length; j++) {
       if (f.alpha[j]! < 0.02 && p.alpha[j]! < 0.02) continue
-      if (!onScreen(f.corners, j * 8, film.width, film.height) && !onScreen(p.corners, j * 8, film.width, film.height))
+      if (
+        !onScreen(f.corners, j * 8, film.width, film.height) &&
+        !onScreen(p.corners, j * 8, film.width, film.height)
+      )
         continue
       if (
         cornerMove(f.corners, p.corners, j * 8) >= px ||
