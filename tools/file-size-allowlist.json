@@ -17,7 +17,6 @@
   "apps/pdf/src/engine/text/commands/editTextHelpers.ts": 1756,
   "apps/pdf/src/engine/text/commands/partialEdit.ts": 1737,
   "apps/sheets/src/chrome/commands.ts": 1583,
-  "apps/sheets/src/renderer/App.tsx": 1376,
   "apps/sheets/src/renderer/app/univer-mount.ts": 1037,
   "apps/sheets/src/renderer/edit-journal.ts": 2266,
   "apps/sheets/src/renderer/print-html.ts": 1125,
