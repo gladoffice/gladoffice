@@ -1,0 +1,420 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
+// The edit journal's cell values, number formats, styles and rich text, and its size (edit-journal.ts).
+import { CellValueType } from '@univerjs/core'
+import type { WorkbookCellEdit, WorkbookRichRun, WorkbookStyleEdit } from '../shared/desktop-api'
+import type { SharedFormulaResolver } from './shared-formula-journal'
+import {
+  type JournalEntry,
+  type EditJournal,
+  type CellRange,
+  isSheetRemoved,
+  sheetOpCount,
+} from './edit-journal'
+import { unescapeCssLeadingDigit, toNeutralStyle } from './edit-journal-styles'
+
+/// Ingests a `sheet.mutation.set-range-values` payload. Returns the entries
+/// that were recorded. `resolveSharedFormula` materializes shared-formula
+/// followers (`si` with no `f` — tiled paste / fill) into a concrete formula
+/// string; without it such cells journal as plain values and the follow-up
+/// recalc mutation can wipe them entirely.
+export function recordSetRangeValues(
+  journal: EditJournal,
+  sheetId: string,
+  cellValue: unknown,
+  resolveSharedFormula?: SharedFormulaResolver,
+): JournalEntry[] {
+  if (typeof cellValue !== 'object' || cellValue === null) return []
+  const recorded: JournalEntry[] = []
+  for (const [rowKey, rowValue] of Object.entries(cellValue)) {
+    const row = Number(rowKey)
+    if (!Number.isInteger(row) || row < 0) continue
+    if (typeof rowValue !== 'object' || rowValue === null) continue
+    for (const [columnKey, cell] of Object.entries(rowValue as Record<string, unknown>)) {
+      const column = Number(columnKey)
+      if (!Number.isInteger(column) || column < 0) continue
+      let ingest = cell
+      if (resolveSharedFormula && typeof cell === 'object' && cell !== null) {
+        const data = cell as { f?: unknown; si?: unknown }
+        const hasFormula = typeof data.f === 'string' && data.f.length > 0
+        if (!hasFormula && typeof data.si === 'string' && data.si.length > 0) {
+          const materialized = resolveSharedFormula(row, column, data.si)
+          if (materialized) ingest = { ...cell, f: materialized }
+        }
+      }
+      const entry = mergeIntoJournal(journal, sheetId, row, column, ingest)
+      if (entry) recorded.push(entry)
+    }
+  }
+  return recorded
+}
+
+/// Ingests a `sheet.mutation.set.numfmt` payload
+/// (`{refMap: {key: {pattern}}, values: {key: {ranges}}}`).
+export function recordSetNumfmt(
+  journal: EditJournal,
+  sheetId: string,
+  params: unknown,
+): JournalEntry[] {
+  if (typeof params !== 'object' || params === null) return []
+  const { refMap, values } = params as { refMap?: unknown; values?: unknown }
+  if (
+    typeof refMap !== 'object' ||
+    refMap === null ||
+    typeof values !== 'object' ||
+    values === null
+  ) {
+    return []
+  }
+  const recorded: JournalEntry[] = []
+  for (const [key, group] of Object.entries(values as Record<string, unknown>)) {
+    const pattern = (refMap as Record<string, { pattern?: unknown } | undefined>)[key]?.pattern
+    if (typeof pattern !== 'string' || pattern.length === 0) continue
+    const ranges = (group as { ranges?: unknown }).ranges
+    if (!Array.isArray(ranges)) continue
+    for (const range of ranges) {
+      if (typeof range !== 'object' || range === null) continue
+      const { startRow, endRow, startColumn, endColumn } = range as Record<string, unknown>
+      if (![startRow, endRow, startColumn, endColumn].every(isBoundedIndex)) continue
+      for (let row = startRow as number; row <= (endRow as number); row += 1) {
+        for (let column = startColumn as number; column <= (endColumn as number); column += 1) {
+          const entry = mergeIntoJournal(journal, sheetId, row, column, {
+            s: { n: { pattern } },
+          })
+          if (entry) recorded.push(entry)
+        }
+      }
+    }
+  }
+  return recorded
+}
+
+/// Guards the numfmt range expansion: a malformed huge range must not spin.
+function isBoundedIndex(value: unknown): boolean {
+  return typeof value === 'number' && Number.isInteger(value) && value >= 0 && value < 1_048_576
+}
+
+/// Journals a neutral style delta directly — for attributes Univer cannot
+/// represent (cell protection). They save to the file but have no on-screen
+/// rendering and no undo entry.
+export function recordNeutralStyleEdit(
+  journal: EditJournal,
+  sheetId: string,
+  row: number,
+  column: number,
+  delta: WorkbookStyleEdit,
+): void {
+  let sheetEntries = journal.cells.get(sheetId)
+  const previous = sheetEntries?.get(`${row}:${column}`)
+  const entry: JournalEntry = previous
+    ? { ...previous, style: { ...previous.style, ...delta } }
+    : { row, column, hasValue: false, value: null, style: delta }
+  if (!sheetEntries) {
+    sheetEntries = new Map()
+    journal.cells.set(sheetId, sheetEntries)
+  }
+  sheetEntries.set(`${row}:${column}`, entry)
+}
+
+function mergeIntoJournal(
+  journal: EditJournal,
+  sheetId: string,
+  row: number,
+  column: number,
+  cell: unknown,
+): JournalEntry | null {
+  let sheetEntries = journal.cells.get(sheetId)
+  const previous = sheetEntries?.get(`${row}:${column}`)
+  const entry = mergeCellIntoEntry(previous, row, column, cell)
+  if (!entry) return null
+  if (!sheetEntries) {
+    sheetEntries = new Map()
+    journal.cells.set(sheetId, sheetEntries)
+  }
+  sheetEntries.set(`${row}:${column}`, entry)
+  return entry
+}
+
+function mergeCellIntoEntry(
+  previous: JournalEntry | undefined,
+  row: number,
+  column: number,
+  cell: unknown,
+): JournalEntry | null {
+  // A null cell is a full delete: content cleared, style reset to default.
+  if (cell === null || cell === undefined) {
+    return { row, column, hasValue: true, value: null, styleReset: true }
+  }
+  if (typeof cell !== 'object') return null
+  const data = cell as Record<string, unknown>
+
+  const styleDelta =
+    typeof data.s === 'object' && data.s !== null
+      ? toNeutralStyle(data.s as Record<string, unknown>)
+      : undefined
+  let style = styleDelta ? { ...previous?.style, ...styleDelta } : previous?.style
+  let styleReset = previous?.styleReset === true
+  // Clear Formats sends an explicit `s: null`: earlier deltas are pre-reset
+  // and drop; later deltas stack on the default style.
+  if ('s' in data && data.s === null) {
+    styleReset = true
+    style = undefined
+  }
+
+  let hasValue = previous?.hasValue ?? false
+  let value: JournalEntry['value'] = previous?.value ?? null
+  let formula = previous?.formula
+  const formulaText =
+    typeof data.f === 'string' && data.f.length > 0
+      ? data.f.startsWith('=')
+        ? data.f
+        : `=${data.f}`
+      : undefined
+  let rich = previous?.rich
+  const richText = extractRichText(data.p)
+  if (formulaText) {
+    hasValue = true
+    value = null
+    formula = formulaText
+    rich = undefined
+  } else if (richText !== undefined) {
+    hasValue = true
+    value = richText.text
+    formula = undefined
+    rich = richText.runs
+  } else if ('v' in data) {
+    // The formula engine writes calculation results as bare `{v}` mutations;
+    // only an explicit `f: null` (editor overwrite) clears a journaled
+    // formula — otherwise the value is just the formula's cached result.
+    const isCalculationResult = previous?.formula !== undefined && !('f' in data)
+    const raw = plainCellValue(data.v, data.t)
+    if (isCalculationResult) {
+      // keep the journaled formula; the file stores <f> and Excel recalcs
+    } else if (raw === null || raw === undefined) {
+      hasValue = true
+      value = null
+      formula = undefined
+      rich = undefined
+    } else if (
+      typeof raw === 'string' ||
+      typeof raw === 'boolean' ||
+      (typeof raw === 'number' && Number.isFinite(raw))
+    ) {
+      hasValue = true
+      value = raw
+      formula = undefined
+      rich = undefined
+    }
+  }
+
+  if (!hasValue && !style && !styleReset) return null
+  return {
+    row,
+    column,
+    hasValue,
+    value,
+    ...(formula === undefined ? {} : { formula }),
+    ...(style === undefined ? {} : { style }),
+    ...(rich === undefined ? {} : { rich }),
+    ...(styleReset ? { styleReset: true } : {}),
+  }
+}
+
+/// Univer keeps booleans as `{v: 0|1, t: BOOLEAN}` (set-range-values
+/// normalizes a bare `true` the same way); the file model needs a real
+/// boolean or the save writes a number where Excel had TRUE/FALSE.
+export function plainCellValue(v: unknown, t: unknown): unknown {
+  if (t !== CellValueType.BOOLEAN) return v
+  if (typeof v === 'number') return v !== 0
+  if (typeof v === 'string') return v === '1' || v.toUpperCase() === 'TRUE'
+  return v
+}
+
+function extractRichText(p: unknown): { text: string; runs?: WorkbookRichRun[] } | undefined {
+  if (typeof p !== 'object' || p === null) return undefined
+  const body = (p as Record<string, unknown>).body
+  if (typeof body !== 'object' || body === null) return undefined
+  const dataStream = (body as Record<string, unknown>).dataStream
+  if (typeof dataStream !== 'string') return undefined
+  // Univer streams paragraph breaks as \r; the file model (and xlsx) use \n.
+  const text = dataStream
+    .replace(/\r?\n$/, '')
+    .replace(/\r$/, '')
+    .replace(/\r/g, '\n')
+  const runs = extractRichRuns(text, (body as Record<string, unknown>).textRuns)
+  return runs === undefined ? { text } : { text, runs }
+}
+
+/// Univer text runs → neutral per-run styling covering the whole text
+/// (gaps become unstyled runs). Undefined when nothing carries styling.
+function extractRichRuns(text: string, textRuns: unknown): WorkbookRichRun[] | undefined {
+  if (!Array.isArray(textRuns) || text.length === 0) return undefined
+  const runs: WorkbookRichRun[] = []
+  let cursor = 0
+  let anyStyled = false
+  const plain = (segment: string): WorkbookRichRun => ({
+    text: segment,
+    bold: false,
+    italic: false,
+    underline: false,
+    strikethrough: false,
+  })
+  for (const raw of textRuns) {
+    if (typeof raw !== 'object' || raw === null) continue
+    const { st, ed, ts } = raw as { st?: unknown; ed?: unknown; ts?: unknown }
+    if (typeof st !== 'number' || typeof ed !== 'number' || st < cursor || ed <= st) continue
+    const start = Math.min(st, text.length)
+    const end = Math.min(ed, text.length)
+    if (start > cursor) runs.push(plain(text.slice(cursor, start)))
+    const style = (typeof ts === 'object' && ts !== null ? ts : {}) as Record<string, unknown>
+    const color = (style.cl as { rgb?: unknown } | undefined)?.rgb
+    const run: WorkbookRichRun = {
+      text: text.slice(start, end),
+      bold: style.bl === 1,
+      italic: style.it === 1,
+      underline: (style.ul as { s?: unknown } | undefined)?.s === 1,
+      strikethrough: (style.st as { s?: unknown } | undefined)?.s === 1,
+      ...(typeof color === 'string' ? { color } : {}),
+      ...(typeof style.fs === 'number' ? { size: style.fs } : {}),
+      ...(typeof style.ff === 'string' ? { family: unescapeCssLeadingDigit(style.ff) } : {}),
+      // BaselineOffset: 2 = SUBSCRIPT, 3 = SUPERSCRIPT.
+      ...(style.va === 2
+        ? { vertAlign: 'subscript' as const }
+        : style.va === 3
+          ? { vertAlign: 'superscript' as const }
+          : {}),
+    }
+    if (
+      run.bold ||
+      run.italic ||
+      run.underline ||
+      run.strikethrough ||
+      run.color !== undefined ||
+      run.size !== undefined ||
+      run.family !== undefined ||
+      run.vertAlign !== undefined
+    ) {
+      anyStyled = true
+    }
+    runs.push(run)
+    cursor = end
+  }
+  if (!anyStyled) return undefined
+  if (cursor < text.length) runs.push(plain(text.slice(cursor)))
+  return runs.filter((run) => run.text.length > 0)
+}
+
+export function journalEntriesInRange(
+  journal: EditJournal,
+  sheetId: string,
+  range: CellRange,
+): JournalEntry[] {
+  const sheetEntries = journal.cells.get(sheetId)
+  if (!sheetEntries) return []
+  const matches: JournalEntry[] = []
+  for (const entry of sheetEntries.values()) {
+    if (
+      entry.row >= range.startRow &&
+      entry.row <= range.endRow &&
+      entry.column >= range.startColumn &&
+      entry.column <= range.endColumn
+    ) {
+      matches.push(entry)
+    }
+  }
+  return matches
+}
+
+/// Counts what a save would actually write, so entries on removed sheets
+/// don't inflate the pending-edit badge.
+export function journalSize(journal: EditJournal): number {
+  let total = journal.chartEdits.size + sheetOpCount(journal)
+  for (const visual of journal.visualAdds) {
+    if (!isSheetRemoved(journal, visual.sheetId)) total += 1
+  }
+  for (const edit of journal.visualEdits.values()) {
+    if (!isSheetRemoved(journal, edit.sheetId)) total += 1
+  }
+  for (const table of journal.tableAdds) {
+    if (!isSheetRemoved(journal, table.sheetId)) total += 1
+  }
+  for (const pivot of journal.pivotAdds) {
+    if (!isSheetRemoved(journal, pivot.sheetId) && !isSheetRemoved(journal, pivot.sourceSheetId)) {
+      total += 1
+    }
+  }
+  for (const sparkline of journal.sparklineAdds) {
+    if (!isSheetRemoved(journal, sparkline.sheetId)) total += 1
+  }
+  for (const sheetId of journal.filterDirty) {
+    if (!isSheetRemoved(journal, sheetId)) total += 1
+  }
+  for (const sheetId of journal.cfDirty) {
+    if (!isSheetRemoved(journal, sheetId)) total += 1
+  }
+  for (const sheetId of journal.dvDirty) {
+    if (!isSheetRemoved(journal, sheetId)) total += 1
+  }
+  for (const sheetId of journal.sheetProtection.keys()) {
+    if (!isSheetRemoved(journal, sheetId)) total += 1
+  }
+  if (journal.definedNames.dirty) total += 1
+  if (journal.workbookProtection.desired !== null) total += 1
+  for (const sheetId of journal.protectedRangesDirty) {
+    if (!isSheetRemoved(journal, sheetId)) total += 1
+  }
+  if (journal.theme.colors !== undefined) total += 1
+  if (journal.theme.fonts !== undefined) total += 1
+  for (const [sheetId, state] of journal.pageSetup) {
+    if (!isSheetRemoved(journal, sheetId) && Object.keys(state).length > 0) total += 1
+  }
+  for (const sheetId of journal.noteDirty) {
+    if (!isSheetRemoved(journal, sheetId)) total += 1
+  }
+  total += journal.pivotCacheRefresh.size
+  for (const [sheetId, links] of journal.hyperlinks) {
+    if (!isSheetRemoved(journal, sheetId)) total += links.size
+  }
+  for (const [sheetId, ops] of journal.structuralOps) {
+    if (!isSheetRemoved(journal, sheetId)) total += ops.length
+  }
+  for (const [sheetId, sheetEntries] of journal.cells) {
+    if (!isSheetRemoved(journal, sheetId)) total += sheetEntries.size
+  }
+  for (const [sheetId, fills] of journal.bulkConstantFills) {
+    if (!isSheetRemoved(journal, sheetId)) total += fills.length
+  }
+  return total
+}
+
+/// User input for the recalc engine: formulas verbatim, booleans
+/// as TRUE/FALSE, and text guarded against reinterpretation as a formula.
+export function toRecalcUserInput(entry: JournalEntry): string {
+  if (entry.formula) return entry.formula
+  const { value } = entry
+  if (value === null) return ''
+  if (typeof value === 'boolean') return value ? 'TRUE' : 'FALSE'
+  if (typeof value === 'number') return String(value)
+  return value.startsWith('=') || value.startsWith("'") ? `'${value}` : value
+}
+
+export function toSaveEdits(journal: EditJournal): WorkbookCellEdit[] {
+  const edits: WorkbookCellEdit[] = []
+  for (const [sheetId, sheetEntries] of journal.cells) {
+    if (isSheetRemoved(journal, sheetId)) continue
+    for (const entry of sheetEntries.values()) {
+      edits.push({
+        sheetId,
+        row: entry.row,
+        column: entry.column,
+        writeValue: entry.hasValue,
+        value: entry.value,
+        ...(entry.formula === undefined ? {} : { formula: entry.formula }),
+        ...(entry.style === undefined ? {} : { style: entry.style }),
+        ...(entry.rich === undefined ? {} : { rich: [...entry.rich] }),
+        ...(entry.styleReset ? { styleReset: true } : {}),
+      })
+    }
+  }
+  return edits
+}
