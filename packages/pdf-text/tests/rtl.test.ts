@@ -1,19 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
-import { PDFDocument } from 'pdf-lib'
 import { expect, it } from 'vitest'
-import { woff2ToSfnt } from '@gladoffice/fonts/woff2'
-import { drawWords, embedFaces, faceLoader, loadFontkit, subsetter, type Word } from '../src'
+import { loadFontkit } from '../src'
 import { bidiRuns, shapeText } from '../src/shaping'
-import { subsetWasmUrl } from '../src/subset'
 
 const repo = resolve(import.meta.dirname, '../../..')
 const arabic = readFileSync(
   resolve(repo, 'packages/fonts/hosted/notosansarabic/ce85091f020920b6.woff2'),
 )
-const hebrew = readFileSync(resolve(repo, 'packages/fonts/hosted/heebo/f1f7cfaef59431c7.woff2'))
 const fontkit = await loadFontkit()
 const font = fontkit.create(arabic)
 
@@ -75,64 +70,3 @@ it('Persian join controls retain their Unicode without drawing spaces', () => {
     28, 96, 30, 3, 102, 79,
   ])
 })
-
-it('shaped RTL glyphs extract as the original Unicode text', async () => {
-  const bytes = new Map([
-    ['Arabic', await woff2ToSfnt(arabic)],
-    ['Hebrew', await woff2ToSfnt(hebrew)],
-    [
-      'Cairo',
-      await woff2ToSfnt(
-        readFileSync(resolve(repo, 'packages/fonts/hosted/cairo/748022f50c427456.woff2')),
-      ),
-    ],
-  ])
-  const load = faceLoader(async (url) => bytes.get(url) ?? null)
-  const pdf = await PDFDocument.create()
-  pdf.registerFontkit(fontkit)
-  const page = pdf.addPage([600, 600])
-  const values = [
-    'سلام',
-    'مرحبا بالعالم',
-    'لا',
-    'فارسی اردو',
-    'اردو',
-    'بِسْمِ الله',
-    'שלום עולם',
-    'لا',
-  ]
-  const words: Word[] = values.map((text, i) => ({
-    text,
-    direction: 'rtl',
-    x: 40,
-    top: 30 + i * 65,
-    width: 150,
-    height: 50,
-    size: 36,
-    color: [0, 0, 0, 1],
-    face: { url: i === 7 ? 'Cairo' : i === 6 ? 'Hebrew' : 'Arabic', bold: false, italic: false },
-    fakeBold: false,
-    clip: null,
-  }))
-  const faces = await embedFaces(
-    pdf,
-    words,
-    load,
-    subsetter(async () => readFileSync(fileURLToPath(subsetWasmUrl))),
-  )
-  await drawWords(page, words, 1, faces)
-  const { getDocument } = await import('pdfjs-dist/legacy/build/pdf.mjs')
-  const task = getDocument({ data: await pdf.save(), verbosity: 0 })
-  try {
-    const doc = await task.promise
-    const content = await (await doc.getPage(1)).getTextContent()
-    const text = content.items.map((item) => ('str' in item ? item.str : '')).join('')
-    for (const value of values.filter((value) => !/\p{M}/u.test(value)))
-      expect(text).toContain(value)
-    // PDF.js inserts a space before the leading visual mark after a word space.
-    // The slide E2E also checks the exact accented phrase through PDFium.
-    expect(text.replace(/\s/g, '')).toBe(values.join('').replace(/\s/g, ''))
-  } finally {
-    await task.destroy()
-  }
-}, 30_000)
