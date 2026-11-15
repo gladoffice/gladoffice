@@ -276,8 +276,7 @@ export const PROMPT_EN: PromptStrings = {
     entrance: '{part} arrive: {effect}, {ms} ms ({frames} frames)',
     stagger:
       'Stagger {ms} ms ({frames} frames), outward from what caused the move; each element starts when the one before is a third done.',
-    exit:
-      'Exits {min}–{max} ms, 40–50 % shorter than the arrival and accelerating, or leaving with the camera; never a fade after a hold.',
+    exit: 'Exits {min}–{max} ms, 40–50 % shorter than the arrival and accelerating, or leaving with the camera; never a fade after a hold.',
     emphasis: 'Emphasis: {effect}, once, on the key number or call to action.',
     noEmphasis: 'Emphasis by size and colour, not by motion.',
     transition:
@@ -310,8 +309,7 @@ export const PROMPT_EN: PromptStrings = {
       'Frame: 16:9 (1920 × 1080) or 9:16 (1080 × 1920), 30 fps. Keep text and faces in the safe area, 5 % in from every edge; in 9:16 also clear the top 15 % and the bottom 20 %, where apps put their buttons.',
     shots:
       'Shots of {min}–{max} s around one carrier object the eye follows across the cuts; each shot says what that object does (a verb: "appears" is not one). Vary the layouts above from shot to shot.',
-    cuts:
-      'Every cut has a cause on screen (an object passes the lens, grows past the frame or is pushed through); 3–5 kinds of transition, at most a third of them plain cuts, no cross-fade.',
+    cuts: 'Every cut has a cause on screen (an object passes the lens, grows past the frame or is pushed through); 3–5 kinds of transition, at most a third of them plain cuts, no cross-fade.',
     density:
       'One hero move per shot, at most a third of the elements moving at once; nothing still for over 1.5 s but the final frame; a landed title stays still.',
     read: 'After a line lands, hold it 0.5 s plus 0.3 s per word; in Chinese, Japanese or Korean, 1.5 s plus 1 s per 4.5 characters.',

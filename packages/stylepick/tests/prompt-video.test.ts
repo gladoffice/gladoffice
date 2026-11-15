@@ -184,7 +184,11 @@ describe('video prompts', () => {
     const fr = videoWords(own)
     expect(fr === own || fr === PROMPT_EN.video).toBe(true)
     const d = { 'photo-golden-hour': promptData('photo-golden-hour', 'fr') }
-    const text = await stylePrompt(d, 'photo-golden-hour', { lang: 'fr', purpose: 'ai', kind: 'video' })
+    const text = await stylePrompt(d, 'photo-golden-hour', {
+      lang: 'fr',
+      purpose: 'ai',
+      kind: 'video',
+    })
     expect(text).not.toContain('undefined')
   })
 
