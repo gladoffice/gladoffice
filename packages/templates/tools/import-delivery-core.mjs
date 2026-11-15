@@ -4,6 +4,7 @@
  * notes, the delivery's own SHA-256 list, what may be copied, the author format, the
  * delivery report's sections and the checks that tell an old-standard template from a
  * restylable one. No file system access here, so the tests can drive every rule.
+ * Types: @import { CopyPlan, Cutout, Fragments } from './import-delivery-core.types'
  */
 import { createHash } from 'node:crypto'
 import { parseWithOffsets } from './infer-roles-core.mjs'
@@ -201,11 +202,10 @@ export function finalVersions(deliveries) {
 /**
  * The json-additions.json of several deliveries as one, key by key, a later delivery's
  * value overriding an earlier one's (never a whole file).
- * @param {Record<string, { field: string | null, entries: Record<string, unknown> }>[]} list
+ * @param {Fragments[]} list
  */
 export function combineFragments(list) {
-  /** @type {Record<string, { field: string | null, entries: Record<string, unknown> }>} */
-  const out = {}
+  const out = /** @type {Fragments} */ ({})
   for (const additions of list)
     for (const [rel, fragment] of Object.entries(additions)) {
       const field = fragment.field ?? null
@@ -265,8 +265,7 @@ export function verifyKeys(additions, keys) {
  * @param {(rel: string) => string | null} existing SHA-256 of the repository's file, or null
  */
 export function planCopy(incoming, existing) {
-  /** @type {{ new: string[], same: string[], collision: string[] }} */
-  const plan = { new: [], same: [], collision: [] }
+  const plan = /** @type {CopyPlan} */ ({ new: [], same: [], collision: [] })
   for (const [rel, sha] of Object.entries(incoming).sort(([a], [b]) => a.localeCompare(b))) {
     const have = existing(rel)
     if (have === null) plan.new.push(rel)
@@ -423,12 +422,9 @@ const PICTURE_NAME = /\.(webp|png|jpe?g|avif|svg)$/i
  * @param {{ ids?: Set<string>, assets?: Set<string> }} [known] restrict to these names
  */
 export function parseReportSections(text, known = {}) {
-  /** @type {[string, string][]} */
-  const subjects = []
-  /** @type {[string, string][]} */
-  const notRestylable = []
-  /** @type {{ template: string, page: string | null, element: string | null, picture: string | null, line: string }[]} */
-  const cutouts = []
+  const subjects = /** @type {[string, string][]} */ ([])
+  const notRestylable = /** @type {[string, string][]} */ ([])
+  const cutouts = /** @type {Cutout[]} */ ([])
   let section = null
   // entries read in the current section: an introductory sentence before the first one
   // does not end a "not fully restylable" section (D01)
@@ -1217,15 +1213,13 @@ export function deliveredTranslation(template, tr, lang, templateLang, families)
  * @returns {Record<string, Record<string, string>>}
  */
 export function deliveredI18nSources(template, ours = null) {
-  /** @type {Record<string, Record<string, string>>} */
-  const out = {}
+  const out = /** @type {Record<string, Record<string, string>>} */ ({})
   for (const lang of i18nLangs(template)) {
     const entry = template.i18n[lang]
     if (entry.source) continue
     const current = currentI18nSource(template, lang)
     const our = ours?.i18n?.[lang]
-    /** @type {Record<string, string>} */
-    const source = {}
+    const source = /** @type {Record<string, string>} */ ({})
     for (const key of i18nKeys(entry)) {
       const same = our && JSON.stringify(our[key]) === JSON.stringify(entry[key])
       source[key] = same && typeof our.source?.[key] === 'string' ? our.source[key] : current[key]

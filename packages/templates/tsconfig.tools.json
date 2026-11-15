@@ -6,6 +6,7 @@
     "allowJs": true,
     "checkJs": true,
     "noImplicitAny": false,
+    "useUnknownInCatchVariables": false,
     "allowImportingTsExtensions": true
   },
   "include": [

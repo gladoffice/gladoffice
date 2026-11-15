@@ -872,9 +872,7 @@ function merge(kind, flags) {
             (text) => setRole(text, c.page, c.element, c.role),
             (x) => {
               const p = x.pages.find((pp, i) => pp.id === c.page || i + 1 === Number(c.page))
-              const e = /** @type {{ el: Record<string, unknown> }} */ (
-                flatElements(p.elements).find((n) => n.el.id === c.element)
-              ).el
+              const e = flatElements(p.elements).filter((n) => n.el.id === c.element)[0].el
               if (c.role === null) delete e.role
               else e.role = c.role
               return x
@@ -966,40 +964,38 @@ async function checkTr(flags) {
   if (langs.includes('zh')) langs.push('zh-TW')
   const summary = join(checks, `${tag}-summary.txt`)
   const run = (lang) =>
-    /** @type {Promise<void>} */ (
-      new Promise((done) => {
-        const ids = idsOf(lang === 'zh-TW' ? 'zh' : lang)
-        const report = join(checks, `${tag}-${lang}.json`)
-        const log = join(checks, `${tag}-${lang}.log`)
-        const child = spawn(
-          'node',
-          [
-            join(ROOT, 'tools', 'translations.mjs'),
-            'check',
-            ...ids,
-            '--lang',
-            lang,
-            '--fix-sizes',
-            '--report',
-            report,
-          ],
-          {
-            cwd: ROOT,
-            env: { ...process.env, TMPDIR: RENDER_TMP },
-          },
-        )
-        let out = ''
-        child.stdout.on('data', (d) => (out += d))
-        child.stderr.on('data', (d) => (out += d))
-        child.on('close', (code) => {
-          writeFileSync(log, out)
-          const line = `${lang}: exit=${code} ${out.trim().split('\n').pop()}`
-          writeFileSync(summary, `${line}\n`, { flag: 'a' })
-          console.log(line)
-          done()
-        })
+    new Promise((done) => {
+      const ids = idsOf(lang === 'zh-TW' ? 'zh' : lang)
+      const report = join(checks, `${tag}-${lang}.json`)
+      const log = join(checks, `${tag}-${lang}.log`)
+      const child = spawn(
+        'node',
+        [
+          join(ROOT, 'tools', 'translations.mjs'),
+          'check',
+          ...ids,
+          '--lang',
+          lang,
+          '--fix-sizes',
+          '--report',
+          report,
+        ],
+        {
+          cwd: ROOT,
+          env: { ...process.env, TMPDIR: RENDER_TMP },
+        },
+      )
+      let out = ''
+      child.stdout.on('data', (d) => (out += d))
+      child.stderr.on('data', (d) => (out += d))
+      child.on('close', (code) => {
+        writeFileSync(log, out)
+        const line = `${lang}: exit=${code} ${out.trim().split('\n').pop()}`
+        writeFileSync(summary, `${line}\n`, { flag: 'a' })
+        console.log(line)
+        done(undefined)
       })
-    )
+    })
   mkdirSync(RENDER_TMP, { recursive: true })
   // translations.mjs: run at most two checks at once
   const queue = [...langs]

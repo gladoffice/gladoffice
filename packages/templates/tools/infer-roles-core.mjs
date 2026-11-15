@@ -4,7 +4,7 @@
  * category (docs/spec/template-semantics.md, Roles), and writes them into the template's
  * JSON text without reformatting it. Used by tools/infer-roles.mjs and the tests.
  * Deterministic: the same template always gets the same roles. A role an author set is
- * kept as it is.
+ * kept as it is. Types: @import { FlatNode, Flatten, Hint, NameRole } from './infer-roles-core.types'
  */
 
 // ───────────────────────── text patterns (every script the templates use)
@@ -317,10 +317,7 @@ const SMALL_ROLES = new Set([
 
 // ───────────────────────── id and name hints
 
-/**
- * words in an element's id and name that say what it is
- * @type {[string[], string | null][]}
- */
+/** words in an element's id and name that say what it is @type {Hint[]} */
 const HINTS = [
   [['statusbar', 'battery', 'signal', 'wifi', 'notch', 'homebar'], null],
   [['pagenum', 'pageno', 'folio', 'slidenum', 'pagination'], 'page-number'],
@@ -511,22 +508,7 @@ function hintOf(el, onBar = false) {
 
 // ───────────────────────── geometry and text measures
 
-/**
- * @typedef {{ text: string, paras: string[], size: number, bold: boolean, chars: number, lines: number,
- *   digits: number, numberish: number, letters: number, upper: boolean, prominence: number }} TextInfo
- * @typedef {{ el: Record<string, any>, path: number[], parent: FlatNode | null, x: number, y: number,
- *   w: number, h: number, order: number, info: TextInfo, hint?: string | null, skip?: boolean,
- *   strongHint?: boolean }} FlatNode a text's `info`, `hint`, `skip` and `strongHint` are set once
- *   it is read
- */
-
-/**
- * every element with its page-space box, in drawing order
- * @param {number[]} [path]
- * @param {FlatNode | null} [parent]
- * @param {FlatNode[]} [out]
- * @returns {FlatNode[]}
- */
+/** @type {Flatten} every element with its page-space box, in drawing order */
 function flatten(elements, ox = 0, oy = 0, path = [], parent = null, out = []) {
   elements.forEach((el, i) => {
     const node = /** @type {FlatNode} */ ({
@@ -778,8 +760,7 @@ const anyOf =
   (s) =>
     res.some((re) => re.test(s))
 
-/** @type {[string, (s: string) => boolean][]} */
-const DECK_NAME_ROLES = [
+const DECK_NAME_ROLES = /** @type {NameRole[]} */ ([
   [
     'title',
     anyOf(
@@ -1158,7 +1139,7 @@ const DECK_NAME_ROLES = [
     ),
   ],
   ['two-content', anyOf(lex(['two columns', 'two column', 'two content', 'side by side']))],
-]
+])
 
 const SITE_NAME_ROLES = [
   [
@@ -2716,9 +2697,7 @@ export function inferRoles(t) {
 function teamTitle(page) {
   const texts = flatten(page.elements ?? []).filter((n) => n.el.type === 'text')
   const top = texts.sort((a, b) => (b.el.fontSize ?? 0) - (a.el.fontSize ?? 0))[0]
-  const team = /** @type {[string, (s: string) => boolean]} */ (
-    DECK_NAME_ROLES.find(([r]) => r === 'team')
-  )[1]
+  const team = /** @type {NameRole} */ (DECK_NAME_ROLES.find(([r]) => r === 'team'))[1]
   return (
     (!!top && team(String(top.el.text ?? ''))) ||
     texts.some((n) => String(n.el.text ?? '').length <= 30 && team(String(n.el.text ?? '')))

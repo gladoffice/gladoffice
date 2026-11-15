@@ -166,8 +166,7 @@ const opts = {
 const inputs = argv
 
 class Stop extends Error {}
-/** A hard failure: the step is marked failed and the run stops with this message. */
-/** @type {(message: string) => never} */
+/** A hard failure: the step is marked failed and the run stops with this message. @type {(message: string) => never} */
 const stop = (message) => {
   throw new Stop(message)
 }
@@ -300,13 +299,11 @@ const steps = {
         mkdirSync(dirname(zip), { recursive: true })
         const outStream = createWriteStream(zip)
         for (const part of d.parts)
-          await /** @type {Promise<void>} */ (
-            new Promise((done, fail) => {
-              const rs = createReadStream(part)
-              rs.on('error', fail).on('end', done)
-              rs.pipe(outStream, { end: false })
-            })
-          )
+          await new Promise((done, fail) => {
+            const rs = createReadStream(part)
+            rs.on('error', fail).on('end', () => done(undefined))
+            rs.pipe(outStream, { end: false })
+          })
         outStream.end()
         await /** @type {Promise<void>} */ (new Promise((r) => outStream.on('close', r)))
         if (statSync(zip).size !== note.size || sha256File(zip) !== note.sha256)
@@ -465,10 +462,8 @@ const steps = {
 
   copy(state) {
     // later deliveries replace what earlier ones of the batch delivered (Dot's corrections)
-    /** @type {Record<string, string>} */
-    const incoming = {}
-    /** @type {Record<string, string>} */
-    const from = {}
+    const incoming = /** @type {Record<string, string>} */ ({})
+    const from = /** @type {Record<string, string>} */ ({})
     for (const d of state.deliveries) {
       for (const [rel, sha] of Object.entries(d.entries)) {
         incoming[rel] = sha
@@ -1405,9 +1400,7 @@ async function main() {
       }
       saveState(state.work, state)
       console.log('FAILED')
-      console.error(
-        `\n${name}: ${err instanceof Stop ? err.message : /** @type {Error} */ (err).stack}`,
-      )
+      console.error(`\n${name}: ${err instanceof Stop ? err.message : err.stack}`)
       console.error(
         `\nFix the cause, then rerun the same command (done steps are skipped). See IMPORT.md › ${name}.`,
       )
