@@ -186,7 +186,7 @@ const ALLOWED = {
       reason: `pointer targets: ${EDITOR_DOM}`,
     },
     {
-      path: 'src/pagination-lines.ts',
+      path: 'src/pagination-lines/',
       names: ['document', 'Element', 'getComputedStyle'],
       reason: `pagination: ${EDITOR_DOM}`,
     },

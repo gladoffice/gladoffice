@@ -52,7 +52,6 @@
   "packages/docs-core/src/ai/table-ops.ts": 1097,
   "packages/docs-core/src/editor/decoration-extensions.ts": 1257,
   "packages/docs-core/src/editor/revisions.ts": 1170,
-  "packages/docs-core/src/pagination-lines.ts": 1311,
   "packages/music-core/src/arrange.ts": 1110,
   "packages/music-core/src/file.ts": 1006,
   "packages/music-core/src/interchange/abc-read.ts": 1256,
