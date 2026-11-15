@@ -170,7 +170,7 @@
 
     <label class="scale-option">
       <input type="checkbox" class="sr-only" bind:checked={scaleContent} />
-      <span aria-hidden="true" class="checkbox" class:on={scaleContent}>
+      <span aria-hidden="true" class="artboard-checkbox" class:on={scaleContent}>
         <Icon icon={Check} size={12} strokeWidth={3} />
       </span>
       <span class="scale-label">{t('Re-lay-out elements to fit (no stretching)')}</span>
@@ -301,43 +301,6 @@
     gap: 0.5rem;
     -webkit-user-select: none;
     user-select: none;
-  }
-
-  /* visually hidden; the class name also keeps it out of the E2E reachability checks */
-  .sr-only {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-    border-width: 0;
-  }
-
-  .checkbox {
-    display: flex;
-    height: 18px;
-    width: 18px;
-    align-items: center;
-    justify-content: center;
-    border-radius: 0.375rem;
-    border-style: solid;
-    border-width: 1px;
-    border-color: var(--color-ink-300);
-    background-color: var(--color-surface);
-    color: transparent;
-    transition-property:
-      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
-    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-    transition-duration: 150ms;
-  }
-
-  .checkbox.on {
-    border-color: var(--color-brand-600);
-    background-color: var(--color-brand-600);
-    color: var(--color-on-brand);
   }
 
   .scale-label {
