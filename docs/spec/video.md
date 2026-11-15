@@ -104,8 +104,9 @@ Owner decision, 2026-11-13 (Alpha scope): making new videos sits behind `FEATURE
     `toChain(page, { times })` removes every `at` and rewrites `order` and `delay` so each
     step keeps its start (`times: false`: element starts are not played, PowerPoint).
     `toChain` and the absolute starts it uses (`autoSteps`, `timedElements`) live in
-    `animation/timeline.ts`, which `video/retime.ts` re-exports: the PowerPoint export is in
-    Design's and Slides' first open, which carries no Video code (Feature switch).
+    `animation/timeline-starts.ts`, imported only through `animation/timeline.ts` (so it
+    shares that module's chunk), which `video/retime.ts` re-exports: the PowerPoint export is
+    in Design's and Slides' first open, which carries no Video code (Feature switch).
   - Acceptance (`animation/timeline.test.ts`, `video/retime.test.ts`,
     `export/gladoffice-file.test.ts`, `packages/templates/src/motion-validate.test.ts`,
     `packages/pptx-artboard`): `a step with at starts at that time on the scene clock`, `at
