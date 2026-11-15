@@ -1,0 +1,92 @@
+// SPDX-License-Identifier: Apache-2.0
+// Home's Recent files: the list, stars and order.
+import { type OfficeFile, platform } from '@gladoffice/platform'
+import { type RecentSort, keptStars } from '../../recent-order'
+import { askConfirm } from '../dialogs.svelte'
+import { messageForError } from '../error-message'
+import { notify } from '../notices.svelte'
+import { recent, workspace } from './state.svelte'
+import { t } from '../../i18n/runtime.svelte'
+
+let recentPrefsLoaded = false
+export async function refreshRecent(): Promise<void> {
+  try {
+    const files = await platform.files.recent()
+    if (!recentPrefsLoaded) {
+      recentPrefsLoaded = true
+      const [starred, sort] = await Promise.all([
+        platform.settings.get<string[]>('shell.starred', []),
+        platform.settings.get<RecentSort>('shell.recentSort', 'date'),
+      ])
+      recent.starred = starred
+      recent.sort = sort === 'name' ? 'name' : 'date'
+    }
+    recent.files = files
+    recent.unavailable = false
+    const kept = keptStars(recent.starred, files)
+    if (kept.length !== recent.starred.length) await saveStars(kept)
+  } catch (error) {
+    recent.unavailable = true
+    notify(() => t('storageUnavailable', { error: messageForError(error) }), true)
+  } finally {
+    recent.loaded = true
+  }
+}
+
+/**
+ * Clear history (docs/spec/shell.md, Recent files): after the reader confirms, forget
+ * every recent file except those an open tab shows, which reopen from them.
+ */
+export async function clearRecent(): Promise<void> {
+  const keep = new Set([...workspace.tabs.map((tab) => tab.file?.id), ...recent.starred])
+  const ids = recent.files.map((file) => file.id).filter((id) => !keep.has(id))
+  if (!ids.length) return
+  const confirmed = await askConfirm({
+    title: t('clearHistoryTitle'),
+    message: t('clearHistoryText'),
+    confirm: t('clearHistory'),
+  })
+  if (!confirmed) return
+  try {
+    await platform.files.forget(ids)
+  } catch (error) {
+    notify(() => t('storageUnavailable', { error: messageForError(error) }), true)
+  }
+  await refreshRecent()
+}
+
+function saveStars(starred: string[]): Promise<void> {
+  recent.starred = starred
+  return platform.settings
+    .set('shell.starred', starred)
+    .catch((error) =>
+      notify(() => t('storageUnavailable', { error: messageForError(error) }), true),
+    )
+}
+
+/** Star a recent file, or take its star away (docs/spec/shell.md, Recent files). */
+export function toggleStar(file: OfficeFile): Promise<void> {
+  return saveStars(
+    recent.starred.includes(file.id)
+      ? recent.starred.filter((id) => id !== file.id)
+      : [...recent.starred, file.id],
+  )
+}
+
+/** Remove one file from Recent files, with the copy kept of it; the file itself stays. */
+export async function forgetRecent(file: OfficeFile): Promise<void> {
+  if (workspace.tabs.some((tab) => tab.file?.id === file.id)) return
+  try {
+    await platform.files.forget([file.id])
+  } catch (error) {
+    notify(() => t('storageUnavailable', { error: messageForError(error) }), true)
+  }
+  await refreshRecent()
+}
+
+export function setRecentSort(sort: RecentSort): void {
+  recent.sort = sort
+  void platform.settings.set('shell.recentSort', sort).catch(() => {
+    /* The order is a convenience; it is not worth a notice. */
+  })
+}
