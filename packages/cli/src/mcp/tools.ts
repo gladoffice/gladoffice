@@ -6,7 +6,7 @@ import type { CommandRegistry, OptionDef } from '../registry'
 import type { McpMode } from './run'
 import type { JsonSchema } from '../op-catalog'
 import type { TypedSchemas } from './op-schemas'
-import { FEATURE_3D, FEATURE_SVG } from '../../../platform/src/features'
+import { FEATURE_3D, FEATURE_SVG } from '@gladoffice/platform/features'
 import {
   GUIDE_DOMAIN_3D,
   GUIDE_DOMAIN_SVG,

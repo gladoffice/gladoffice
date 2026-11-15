@@ -1,0 +1,372 @@
+// SPDX-License-Identifier: Apache-2.0
+// Captures, recovery copies, exports and saving a tab.
+import { BackgroundCaptureDeferred } from '../../capture-state'
+import {
+  type EditorCapture,
+  type EditorKind,
+  type ExportMethod,
+  type OfficeFile,
+  type SaveFormat,
+  type SaveOptions,
+  SavePersistenceError,
+  type SaveResult,
+  isPlatformCancellation,
+  platform,
+} from '@gladoffice/platform'
+import { Tab, linkedTabs, requests, scheduleSession } from './state.svelte'
+import { askGesture, askSaveFormat, askSaveGesture } from '../dialogs.svelte'
+import { currentSaveFormat, needsFreshSaveGesture, needsSaveFormatChoice } from '../../save-intent'
+import { fileNameFor } from '../../doc-name'
+import { isViewer } from '../../file-kind'
+import { messageForError } from '../error-message'
+import { nextPaint } from '@gladoffice/platform/yield-to-main'
+import { notify } from '../notices.svelte'
+import { persistentStorageRequest } from '../../recovery'
+import { refreshRecent } from './recent'
+import { reopenTab } from './tabs'
+import { t } from '../../i18n/runtime.svelte'
+
+/** A capture fails after 120 s without an answer or a progress report from the editor. */
+export function armCaptureTimeout(requestId: string): void {
+  const request = requests.get(requestId)
+  if (!request) return
+  clearTimeout(request.timer)
+  request.timer = window.setTimeout(() => {
+    requests.delete(requestId)
+    request.reject(new Error(t('editorTimeout')))
+  }, 120_000)
+}
+
+/** One capture at a time per tab: recovery copies queue, and a save pauses that queue. */
+export function serialize(
+  tab: Tab,
+  background = false,
+  format?: string,
+  agent = false,
+): Promise<OfficeFile> {
+  if (!tab.mounted || !tab.channel || tab.closed)
+    return Promise.reject(new Error(t('editorNotReady')))
+  const requestId = crypto.randomUUID()
+  return new Promise<OfficeFile>((resolve, reject) => {
+    requests.set(requestId, { tabId: tab.id, resolve, reject, timer: 0, background })
+    armCaptureTimeout(requestId)
+    tab.send({
+      type: 'serialize',
+      requestId,
+      background,
+      ...(format ? { format } : {}),
+      ...(agent ? { agent } : {}),
+    })
+  })
+}
+
+/**
+ * The tab shows its recovery copy: that copy is its last one, so it is captured again only
+ * after an edit (docs/spec/quality.md, Recovery copies).
+ */
+export function restoredFrom(tab: Tab, recovery: OfficeFile): void {
+  tab.recoveryFile = recovery
+  tab.copiedGeneration = tab.generation
+}
+
+const keepStorage = persistentStorageRequest(globalThis.navigator?.storage)
+
+/** @public tests reach it through `typeof import()` */
+export function autosave(tab: Tab): Promise<void> {
+  // a viewer never edits its file: nothing to recover (docs/spec/viewers.md)
+  if (tab.closed || tab.closing || !tab.mounted || tab.saveRunning || isViewer(tab.kind))
+    return Promise.resolve()
+  return tab.recovery.run(() => persistRecovery(tab))
+}
+
+async function persistRecovery(tab: Tab): Promise<void> {
+  try {
+    const generation = tab.generation
+    const file = await serialize(tab, true)
+    if (tab.closed) return
+    await platform.autosave.put(file)
+    tab.recoveryFile = file
+    tab.copiedGeneration = generation
+    void keepStorage()
+    tab.file = file
+    tab.lastAutosaveError = undefined
+    scheduleSession()
+  } catch (error) {
+    // an editor that cannot capture now (busy, or edits still landing) is asked again later
+    if (error instanceof BackgroundCaptureDeferred || isPlatformCancellation(error)) return
+    const message = messageForError(error)
+    if (message !== tab.lastAutosaveError)
+      notify(() => t('recoveryFailed', { name: tab.title, error: message }), true)
+    tab.lastAutosaveError = message
+  }
+}
+
+/** What a finished save says: written, downloaded, or downloaded because the picker failed. */
+function savedNotice(result: SaveResult | undefined, name: string): string {
+  if (result?.pickerFailed) return t('pickerFailedDownload', { name })
+  return result?.method === 'download'
+    ? t('downloadStartedFor', { name })
+    : t('savedName', { name })
+}
+
+function saveWithUserGesture(
+  file: OfficeFile,
+  options: SaveOptions,
+  signal?: AbortSignal,
+): Promise<OfficeFile> {
+  const nativePicker =
+    typeof (window as Window & { showSaveFilePicker?: unknown }).showSaveFilePicker === 'function'
+  if (!needsFreshSaveGesture(nativePicker, navigator.userActivation))
+    return platform.files.save(file, options)
+  // the "ready to save" prompt waits for the user, as the picker does
+  options.onPick?.()
+  return askSaveGesture(file, options, signal)
+}
+
+function exportWithUserGesture(file: OfficeFile, signal?: AbortSignal): Promise<ExportMethod> {
+  const nativePicker =
+    typeof (window as Window & { showSaveFilePicker?: unknown }).showSaveFilePicker === 'function'
+  if (!needsFreshSaveGesture(nativePicker, navigator.userActivation))
+    return platform.files.export(file)
+  return askGesture(file.name, () => platform.files.export(file), signal)
+}
+
+/**
+ * An editor's export, written by the shell (docs/spec/shell.md, Exports): true when
+ * written, false when the user closed the dialog; never a save or a recent file.
+ * `signal` closes the "ready to save" prompt (an AI export the user stopped).
+ */
+export async function exportFromEditor(file: OfficeFile, signal?: AbortSignal): Promise<boolean> {
+  try {
+    const method = await exportWithUserGesture(file, signal)
+    notify(
+      method === 'picker-failed'
+        ? t('pickerFailedDownload', { name: file.name })
+        : method === 'download'
+          ? t('downloadStartedFor', { name: file.name })
+          : t('savedName', { name: file.name }),
+    )
+    return true
+  } catch (error) {
+    if (isPlatformCancellation(error)) return false
+    // in the UI language, as an island's export failure (a wrong extension, a denied write)
+    throw new Error(messageForError(error), { cause: error })
+  }
+}
+
+/** An island's export: the shell writes it and tells the editor how it went. */
+export async function exportForTab(tab: Tab, requestId: string, file: OfficeFile): Promise<void> {
+  try {
+    const saved = await exportFromEditor(file)
+    tab.send({ type: 'exported', requestId, outcome: saved ? 'saved' : 'canceled' })
+  } catch (error) {
+    tab.send({ type: 'exported', requestId, outcome: 'failed', message: messageForError(error) })
+  }
+}
+
+/**
+ * Remove the recovery copy this tab wrote or opened, only while it is still that copy:
+ * another window may have replaced it with newer work. A failure is reported, never thrown.
+ */
+export async function removeOwnRecovery(tab: Tab): Promise<void> {
+  const own = tab.recoveryFile
+  if (!own) return
+  try {
+    await platform.autosave.remove(own.id, own)
+    if (tab.recoveryFile === own) tab.recoveryFile = undefined
+  } catch (error) {
+    notify(() => t('removeRecoveryFailed', { error: messageForError(error) }), true)
+  }
+}
+
+/** kinds whose Save As in another format writes a copy (owner decision, 2026-11-13) */
+const KEEPS_DOCUMENT = new Set<EditorKind>(['image', 'audio', 'music'])
+
+/** The tab's Save As format now: its file's, else the editor's first (default) one. */
+export function currentTabFormat(tab: Tab): SaveFormat | undefined {
+  // an unsaved document is in the editor's first (default) format; an editor that
+  // opened its file as a copy in another format (Sheets' .xlsx of an .xls) names it
+  return (
+    tab.saveFormats &&
+    (currentSaveFormat(tab.saveFormats, tab.title) ??
+      currentSaveFormat(tab.saveFormats, tab.file?.name) ??
+      tab.saveFormats[0])
+  )
+}
+
+/**
+ * Save the tab. `format` (a Save As format id) is chosen without the type dialog and
+ * `signal` closes a "ready to save" prompt: both for the workspace control
+ * (docs/spec/agent-rpc.md, Workspace control).
+ */
+export async function saveTab(
+  tab: Tab,
+  saveAs = false,
+  options: { format?: string; signal?: AbortSignal; agent?: boolean } = {},
+): Promise<boolean> {
+  if (tab.closed || tab.closing || !tab.mounted || tab.saveRunning) return false
+  // a linked tab's Save writes back into its host (docs/spec/shell.md, Linked tabs)
+  if (tab.link && !saveAs) return (await linkedTabs()).saveLinked(tab)
+  // a viewer's Save is Save As: it only converts (docs/spec/viewers.md, The viewer frame)
+  const viewer = isViewer(tab.kind)
+  if (viewer) saveAs = true
+  // a viewer with no format to convert to (the hex viewer) has nothing to save
+  if (viewer && !tab.saveFormats?.length) return false
+  // the user chooses (no ring) or the shell works (the ring); either blocks another save
+  const choosing = (open: boolean) => {
+    tab.saveOpen = open
+    tab.saving = !open
+  }
+  choosing(true)
+  let reopen: OfficeFile | undefined
+  try {
+    // Save As › Save as type: chosen before the editor serializes (docs/spec/shell.md)
+    const current = currentTabFormat(tab)
+    const format = options.format
+      ? tab.saveFormats?.find((entry) => entry.id === options.format)
+      : viewer || needsSaveFormatChoice(saveAs, tab.saveFormats)
+        ? await askSaveFormat(tab.title, tab.saveFormats!, current, tab.kind)
+        : undefined
+    // waits for a recovery capture in flight
+    await tab.recovery.pause()
+    choosing(false)
+    // the tab's busy ring paints before the editor starts its capture
+    await nextPaint()
+    const generation = tab.generation
+    // what a Save As in another format changed, in the user's language; not file data
+    const {
+      notices = [],
+      saveAsFormat,
+      ...file
+    } = (await serialize(tab, false, format?.id, options.agent)) as EditorCapture
+    // A loss warning inside the editor can choose another advertised format.
+    const target = saveAsFormat
+      ? tab.saveFormats?.find((entry) => entry.id === saveAsFormat)
+      : format
+    const changedFormat = target && current && target.id !== current.id
+    // Image, Audio and Music keep their document: another format is written as a copy,
+    // unless the tab has no file of its own yet (docs/spec/shell.md, Save as type)
+    const keeps = changedFormat && KEEPS_DOCUMENT.has(tab.kind)
+    // a tab seeded with a file it never saved (a library piece, a template, a duplicate)
+    // has nothing to keep yet
+    const copy = viewer || target?.export || (keeps && tab.file && !tab.saveAsFirst)
+    // a copy is stored under its own id, never over the tab's file (docs/spec/shell.md)
+    const written = copy ? { ...file, id: crypto.randomUUID() } : file
+    const saved = await saveWithUserGesture(
+      // a tab the user named saves under its name (docs/spec/shell.md, Tabs › Names)
+      tab.renamed ? { ...written, name: fileNameFor(tab.title, file.name, tab.named) } : written,
+      {
+        saveAs: saveAs || tab.saveAsFirst || !!changedFormat,
+        ...(target ? { extensions: target.extensions } : {}),
+        onPick: () => choosing(true),
+        onWrite: () => choosing(false),
+      },
+      options.signal,
+    )
+    if (copy) {
+      // the converted file is written like a cross-format Save As, and the tab stays on
+      // the file it opened (a viewer's; an export format's, such as an icon too small to
+      // hold the picture: docs/spec/image-editor.md, ICO out; a media editor's copy)
+      const result = platform.files.lastSaveResult(saved.id)
+      notify(savedNotice(result, saved.name))
+      for (const notice of notices) notify(notice)
+      void refreshRecent()
+      return true
+    }
+    tab.saveAsFirst = false
+    // This tab's recovery copies predate this save (the queue is paused), so its last
+    // one may not come back over the saved file; an edit made since is copied again in
+    // `finally`. A copy another window wrote since is newer work and stays.
+    if (tab.generation === generation) await removeOwnRecovery(tab)
+    // another format: the tab now edits the saved file, reopened in its place
+    if (changedFormat && !keeps) {
+      if (tab.generation === generation) reopen = saved
+      else tab.saveAsFirst = true
+    }
+    tab.file = saved
+    tab.title = saved.name
+    tab.named = true
+    // the app saved it somewhere of its own: the outside tool's path is not this file's now
+    tab.agentPath = undefined
+    if (tab.generation === generation) tab.dirty = false
+    const result = platform.files.lastSaveResult(saved.id)
+    tab.saveMethod = result?.method
+    tab.send({ type: 'saved', file: saved, result, clean: !tab.dirty })
+    notify(savedNotice(result, saved.name))
+    for (const notice of notices) notify(notice)
+    scheduleSession()
+    void refreshRecent()
+    return true
+  } catch (error) {
+    if (error instanceof SavePersistenceError) {
+      const { method } = error.result
+      notify(
+        () =>
+          t(method === 'download' ? 'downloadedButNoRecovery' : 'savedButNoRecovery', {
+            error: messageForError(error),
+          }),
+        true,
+      )
+    } else if (!isPlatformCancellation(error))
+      notify(() => t('saveFailed', { name: tab.title, error: messageForError(error) }), true)
+    return false
+  } finally {
+    tab.saveOpen = false
+    tab.saving = false
+    tab.recovery.resume()
+    if (tab.dirty && !tab.closed) void autosave(tab)
+    if (reopen) void reopenTab(tab, tab.kind, reopen, true)
+  }
+}
+
+/**
+ * The tab's content in a Save As format, written nowhere (a conversion, or bytes for an
+ * outside AI tool): the tab's file and saved state stay as they are.
+ */
+export async function captureTab(tab: Tab, format?: string, agent = false): Promise<EditorCapture> {
+  if (tab.closed || tab.closing || !tab.mounted || tab.saveRunning)
+    throw new Error(t('editorNotReady'))
+  await tab.recovery.pause()
+  try {
+    return (await serialize(tab, false, format, agent)) as EditorCapture
+  } finally {
+    tab.recovery.resume()
+  }
+}
+
+/**
+ * A save an outside AI tool made (docs/spec/agent-rpc.md, Workspace control): it took the
+ * tab's content when the tab's change counter was `generation` and wrote `file` where it
+ * chose. The tab takes the file as its saved state, as a recent file with no file handle
+ * (the browser cannot write that place, so the next Save in the app asks where), and is
+ * clean unless it was edited since.
+ */
+export async function markTabSaved(tab: Tab, file: OfficeFile, generation: number): Promise<void> {
+  if (tab.closed || tab.closing || !tab.mounted || tab.saveRunning)
+    throw new Error(t('editorNotReady'))
+  tab.saving = true
+  try {
+    await tab.recovery.pause()
+    const stored = await platform.files.fromFile(
+      new File([file.bytes as Uint8Array<ArrayBuffer>], file.name, { type: file.mimeType }),
+    )
+    const unchanged = tab.generation === generation
+    if (unchanged) await removeOwnRecovery(tab)
+    const previous = tab.outsideFileId
+    tab.outsideFileId = stored.id
+    tab.file = stored
+    tab.title = stored.name
+    tab.named = true
+    if (unchanged) tab.dirty = false
+    tab.saveMethod = 'file-system'
+    tab.send({ type: 'saved', file: stored, clean: !tab.dirty })
+    notify(t('savedName', { name: stored.name }))
+    if (previous && previous !== stored.id) void platform.files.forget([previous])
+    scheduleSession()
+    void refreshRecent()
+  } finally {
+    tab.saving = false
+    tab.recovery.resume()
+    if (tab.dirty && !tab.closed) void autosave(tab)
+  }
+}

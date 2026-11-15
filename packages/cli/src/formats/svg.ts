@@ -12,11 +12,11 @@ import {
   svgChanges,
   svgGuideTopics,
   svgOpCatalogBody,
-} from '../../../../apps/svg/src/agent/svg-ops'
-import { describeSvgObject, UnknownIdError } from '../../../../apps/svg/src/agent/describe'
-import { translate } from '../../../../apps/svg/src/i18n'
-import { createBlankProject } from '../../../../apps/svg/src/model/factories'
-import type { Project } from '../../../../apps/svg/src/model/types'
+} from '@gladoffice/svg/agent-ops'
+import { describeSvgObject, UnknownIdError } from '@gladoffice/svg/agent/describe'
+import { translate } from '@gladoffice/svg/i18n'
+import { createBlankProject } from '@gladoffice/svg/model/factories'
+import type { Project } from '@gladoffice/svg/model/types'
 import { ensureDom } from '../dom'
 import { renderGroups, withFingerprint, type OpCatalog } from '../op-catalog'
 import { CliError, EXIT } from '../result'
@@ -52,7 +52,7 @@ export async function openDrawing(bytes: Uint8Array, path: string): Promise<Open
       suggestion: 'pass an SVG file',
     })
   await ensureDom()
-  const { readSvgFile } = await import('../../../../apps/svg/src/io/svg-file')
+  const { readSvgFile } = await import('@gladoffice/svg/io/svg-file')
   try {
     const opened = readSvgFile(text, basename(path))
     return {
@@ -75,7 +75,7 @@ export async function openDrawing(bytes: Uint8Array, path: string): Promise<Open
 /** The file the editor saves: the artwork (animated when it has tracks or bones) plus its model. */
 export async function drawingFile(project: Project): Promise<string> {
   await ensureDom()
-  const { serializeSvgFile } = await import('../../../../apps/svg/src/io/svg-file')
+  const { serializeSvgFile } = await import('@gladoffice/svg/io/svg-file')
   return serializeSvgFile(project)
 }
 

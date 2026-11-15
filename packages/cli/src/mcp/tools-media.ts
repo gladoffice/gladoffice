@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { LIBRARY_SORTS } from '../../../music-library/src/sort'
+import { LIBRARY_SORTS } from '@gladoffice/music-library/sort'
 import { OPS_JSON, READ_THEN_APPLY, type ToolSpec } from './tool-spec'
 
 /** The table's media tools: music, image, 3D, SVG and audio (in table order). */

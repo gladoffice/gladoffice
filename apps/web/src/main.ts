@@ -7,7 +7,7 @@ import './zod-jitless'
 import { mount } from 'svelte'
 // Own the shared converter runner before any editor iframe imports it.
 import '@gladoffice/office-convert'
-import '../../../packages/ui/src/tokens.css'
+import '@gladoffice/ui/tokens.css'
 import './topbar.css'
 import './site-footer.css'
 import './dialog.css'

@@ -9,7 +9,7 @@ import {
   readStyleFavourites,
   toggledFavourites,
   writeStyleFavourites,
-} from '../../../../packages/ui/src/style-favourites'
+} from '@gladoffice/ui/style-favourites'
 
 const STAR = 'button[data-fav]'
 

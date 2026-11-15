@@ -8,9 +8,9 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
 import { describe, expect, it, vi } from 'vitest'
 import { AGENT_TOOLS as DOCS_APP_TOOLS } from '@gladoffice/docs-core/ai/tools'
-import { textTools } from '../../../apps/code/src/agent/tools'
-import { musicTools } from '../../../apps/music/src/agent/surface'
-import { audioTools } from '../../../apps/audio/src/agent/surface'
+import { textTools } from '@gladoffice/code/agent/tools'
+import { musicTools } from '@gladoffice/music/agent/surface'
+import { audioTools } from '@gladoffice/audio/agent/surface'
 import { artboardTools } from '../../artboard/src/agent/tools'
 import { defaultRegistry } from '../src/cli'
 import { loadCatalog } from '../src/commands/guide-run'
@@ -22,7 +22,7 @@ import { tempDir } from './helpers'
 
 // the skill describes the release build (docs/spec/agent-connector.md#the-skill): checked with
 // the Alpha switches, 3D off, SVG and Video on (docs/spec/architecture.md, Feature switches)
-vi.mock('../../platform/src/features', () => ({ FEATURE_3D: false, FEATURE_SVG: true, FEATURE_VIDEO: true }))
+vi.mock('@gladoffice/platform/features', () => ({ FEATURE_3D: false, FEATURE_SVG: true, FEATURE_VIDEO: true }))
 
 const REPO = resolve(__dirname, '../../..')
 const SKILL = readFileSync(join(REPO, 'skills/gladoffice/SKILL.md'), 'utf8')

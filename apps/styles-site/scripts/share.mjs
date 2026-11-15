@@ -12,7 +12,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { gladofficeLogo } from '../../web/src/logo.ts'
+import { gladofficeLogo } from '@gladoffice/web/src/logo.ts'
 import { orderStyles } from '../src/lib/order.ts'
 import { CACHE, REPO, TEMPLATES } from '../src/lib/paths.mjs'
 import {

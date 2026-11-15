@@ -4,7 +4,7 @@
  * pure functions over what `website-qa-page.mjs` measures in the browser and over the
  * screenshots' pixels. `website-qa.mjs` drives the browser.
  */
-import { CONTRAST, contrast, rgbToHex } from '../../stylepick/src/core/color.ts'
+import { CONTRAST, contrast, rgbToHex } from '@gladoffice/stylepick/core/color'
 import { overrideAt } from '../../artboard/src/layout/breakpoints.ts'
 
 /** a pixel counts as ink where the shot with the text and the one without differ this much */

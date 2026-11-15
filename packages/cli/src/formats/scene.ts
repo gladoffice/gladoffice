@@ -6,7 +6,7 @@
  */
 import { existsSync, readFileSync } from 'node:fs'
 import { basename, join } from 'node:path'
-import { SceneDoc, type RecipeBuilder } from '../../../scene3d-core/src/doc/index'
+import { SceneDoc, type RecipeBuilder } from '@gladoffice/scene3d-core/doc'
 import {
   checkScene,
   galleryGuideText,
@@ -21,8 +21,8 @@ import {
   type ModelLibraryHit,
   type RecipeLoader,
   type SceneIssue,
-} from '../../../scene3d-core/src/agent/index'
-import { dracoFiles } from '../../../scene3d-core/src/io/decoders'
+} from '@gladoffice/scene3d-core/agent'
+import { dracoFiles } from '@gladoffice/scene3d-core/io/decoders'
 import type { IssueDraft } from '../check'
 import { withFingerprint, type OpCatalog } from '../op-catalog'
 import { dracoDecoderFiles, modelLibraryDir } from '../resources'
@@ -48,7 +48,7 @@ export const sceneLibrary: { dir?: string } = {}
 export function cliLibrary(): ModelLibrary | undefined {
   const dir = sceneLibrary.dir ?? modelLibraryDir()
   if (!dir || !existsSync(join(dir, 'models'))) return undefined
-  const library = () => import('../../../model-library/src/index')
+  const library = () => import('@gladoffice/model-library')
   return {
     async search(query, options = {}) {
       const { loadCatalogue, search, MODEL_CATEGORIES } = await library()

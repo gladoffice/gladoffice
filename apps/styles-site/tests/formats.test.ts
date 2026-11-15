@@ -2,7 +2,7 @@
 // Start blank in this style (docs/spec/styles-site.md, Style page): the formats and their order.
 import { expect, it } from 'vitest'
 import { FORMATS, startBlankLink } from '../src/lib/formats'
-import { isBlankFormat } from '../../web/src/blank-formats'
+import { isBlankFormat } from '@gladoffice/web/src/blank-formats'
 import { formatStrings } from '../src/lib/strings'
 import en from '../src/i18n/en'
 

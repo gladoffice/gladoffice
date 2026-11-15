@@ -8,7 +8,7 @@
  */
 import { schemeColourMap } from '../../artboard/src/utils/scheme'
 import type { ArtboardDocument, ColorScheme, Template } from '../../artboard/src/types'
-import { schemeOf } from '../../stylepick/src/engine/dark'
+import { schemeOf } from '@gladoffice/stylepick/engine/dark'
 import { jsonSpans } from './images/shape-pictures-core.mjs'
 
 /** the categories whose templates carry both schemes */

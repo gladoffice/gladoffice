@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { CommandDef } from '../registry'
-import { LIBRARY_SORTS } from '../../../music-library/src/sort'
+import { LIBRARY_SORTS } from '@gladoffice/music-library/sort'
 
 export const MUSIC_STYLES = ['pop', 'ballad', 'ambient', 'piano'] as const
 export type MusicStyle = (typeof MUSIC_STYLES)[number]
