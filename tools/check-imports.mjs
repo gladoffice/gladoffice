@@ -136,16 +136,13 @@ export const ALLOWED = [
 ]
 
 // The package edges ("a -> b") on today's cycles in shipped source; a cycle made only of
-// these is known, so a new cycle needs a new edge. All of them go with the artboard
-// inversion, which empties this list for good (docs/spec/architecture.md -> Dependency rules).
+// these is known, so a new cycle needs a new edge. The artboard inversion removed the
+// pptx-artboard, SVG and picture-editor ones (Artboard capabilities); what is left is
+// artboard's relative imports of the template scripts (templates/scripts, templates/tools),
+// which move out of templates next, emptying this list for good
+// (docs/spec/architecture.md -> Dependency rules).
 export const KNOWN_CYCLE_EDGES = [
-  '@gladoffice/artboard -> @gladoffice/image-editor',
-  '@gladoffice/artboard -> @gladoffice/pptx-artboard',
-  '@gladoffice/artboard -> @gladoffice/svg',
   '@gladoffice/artboard -> @gladoffice/templates',
-  '@gladoffice/image-editor -> @gladoffice/templates',
-  '@gladoffice/pptx-artboard -> @gladoffice/artboard',
-  '@gladoffice/svg -> @gladoffice/artboard',
   '@gladoffice/templates -> @gladoffice/artboard',
 ]
 

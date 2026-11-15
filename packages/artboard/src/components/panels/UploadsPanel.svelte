@@ -19,6 +19,7 @@
   import type { ImportNote } from '../../export/hyperframes/read'
   import Icon from '../ui/Icon.svelte'
   import { DRAG_MIME } from './dragData'
+  import { svgAssetPicker } from '../../host/capabilities'
 
   /**
    * User uploads, kept in the host's storage (this session only without one): pictures,
@@ -147,8 +148,7 @@
    */
   let assetsOpen = $state(false)
   let placingAsset = $state<string | null>(null)
-  const loadAssets = () =>
-    Promise.all([import('@gladoffice/svg/asset-picker'), import('../../media/svgAssets')])
+  const loadAssets = () => Promise.all([svgAssetPicker(), import('../../media/svgAssets')])
   let assetsSource = $state<ReturnType<typeof loadAssets>>()
   const toggleAssets = () => {
     assetsOpen = !assetsOpen

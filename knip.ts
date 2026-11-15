@@ -139,8 +139,6 @@ const config: KnipConfig = {
     },
     'packages/artboard': {
       entry: [
-        // Slides and Design, mounted by the web shell through import.meta.glob.
-        'src/island.ts',
         // Design → Word, phase 1: converter without a menu entry yet (docs/spec/design-docx-export.md).
         'src/export/docx.ts',
         // Render harness (dev/render.html) used by e2e and the template tools.
