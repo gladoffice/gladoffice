@@ -11,6 +11,7 @@ import {
   frameTime,
   outputSize,
   placementIn,
+  pageFrames,
   pageTiming,
   planVideo,
   videoAt,
@@ -113,6 +114,38 @@ describe('planVideo', () => {
     expect(videoAt(plan, 0)).toEqual({ current: 0, local: 0 })
     // the very end shows the last page
     expect(videoAt(plan, 11000).current).toBe(2)
+  })
+
+  it('the last frame before a cut shows the scene at its end', () => {
+    // 2880 ms then 1000 ms, a hard cut: at 30 fps the last frame of the first page is at
+    // 2866.7 ms, which shows its end; the page after a transition runs on under it
+    const plan = planVideo(
+      deck([pageWith([], { advanceAfter: 2880 }), pageWith([], { advanceAfter: 1000 })]),
+      { pages: [0, 1], perPage: 1000 },
+    )
+    const frame = 1000 / 30
+    const last = videoAt(plan, frameTime(86, 30), frame)
+    expect(last.current).toBe(0)
+    expect(last.local).toBeGreaterThan(2880 - 0.01)
+    expect(last.local).toBeLessThan(2880)
+    // the frames before it and after the cut keep their own times
+    expect(videoAt(plan, frameTime(85, 30), frame).local).toBeCloseTo(2833.33, 1)
+    expect(videoAt(plan, frameTime(87, 30), frame)).toEqual({ current: 1, local: 20 })
+    // the video's own last frame shows its end too
+    expect(videoAt(plan, frameTime(frameCount(plan, 30) - 1, 30), frame).local).toBeGreaterThan(
+      1000 - 0.01,
+    )
+    // pageFrames draws the same moments
+    expect(pageFrames(plan, 0, 30).at(-1)).toBe(last.local)
+    // under a transition the page before runs on: no change
+    const faded = planVideo(
+      deck([
+        pageWith([], { advanceAfter: 2880 }),
+        pageWith([], { advanceAfter: 1000, transition: { effect: 'fade', duration: 500 } }),
+      ]),
+      { pages: [0, 1], perPage: 1000 },
+    )
+    expect(videoAt(faded, frameTime(86, 30), frame).local).toBeCloseTo(2866.67, 1)
   })
 
   it('exports the current page alone, without its transition', () => {

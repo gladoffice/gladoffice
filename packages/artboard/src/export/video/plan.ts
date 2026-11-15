@@ -133,12 +133,27 @@ interface VideoMoment {
   }
 }
 
-/** what shows at `t` ms on the video's clock */
-export function videoAt(plan: Pick<VideoPlan, 'pages'>, t: number): VideoMoment {
+/** ms before a page's end its last frame before a cut shows (inside its time windows) */
+const LAST = 1e-3
+
+/**
+ * What shows at `t` ms on the video's clock. With `frame` (ms a frame lasts), a page's last
+ * frame before a cut, or the video's last frame, shows the page at its end rather than up
+ * to a frame before it (a dive's full cover, a step that lands as the scene ends); a page
+ * that a transition follows runs on under it as before.
+ */
+export function videoAt(plan: Pick<VideoPlan, 'pages'>, t: number, frame = 0): VideoMoment {
   let current = 0
   for (let i = 1; i < plan.pages.length; i++) if (plan.pages[i]!.start <= t) current = i
   const page = plan.pages[current]!
-  const local = t - page.start
+  let local = t - page.start
+  if (frame > 0) {
+    const next = plan.pages[current + 1]
+    const end = page.start + page.duration
+    // where this page's frames stop: the next page's start, or the video's last frame
+    const stop = next ? next.start : Math.max(1, Math.round(end / frame)) * frame
+    if (!next?.transition && t + frame >= stop - 1e-6) local = Math.max(local, page.duration - LAST)
+  }
   const out: VideoMoment = { current, local }
   const tr = page.transition
   if (tr && current > 0 && local < tr.duration) {
@@ -160,7 +175,7 @@ export function pageFrames(plan: Pick<VideoPlan, 'pages'>, i: number, fps: numbe
   for (let n = Math.max(0, Math.floor((page.start * fps) / 1000)); ; n++) {
     const t = frameTime(n, fps)
     if (t >= end) break
-    const at = videoAt(plan, t)
+    const at = videoAt(plan, t, 1000 / fps)
     if (at.current === i) out.push(at.local)
     else if (at.previous?.index === i) out.push(at.previous.local)
   }

@@ -312,7 +312,7 @@ describe('pageFrames', () => {
     const want: number[][] = [[], []]
     const total = Math.round((plan.duration * fps) / 1000)
     for (let n = 0; n < total; n++) {
-      const at = videoAt(plan, frameTime(n, fps))
+      const at = videoAt(plan, frameTime(n, fps), 1000 / fps)
       want[at.current]!.push(at.local)
       if (at.previous) want[at.previous.index]!.push(at.previous.local)
     }

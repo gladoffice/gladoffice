@@ -522,8 +522,10 @@ export function frameScene(
   plan: VideoPlan,
   t: number,
   input: (planIndex: number) => PageInput,
+  /** ms a frame lasts: a page's last frame before a cut shows its end (plan.ts `videoAt`) */
+  frame = 0,
 ): PageDraw[] {
-  const at = videoAt(plan, t)
+  const at = videoAt(plan, t, frame)
   const out: PageDraw[] = []
   if (at.previous)
     out.push(sampleAt(plan, at.previous.index, input(at.previous.index), at.previous.local))

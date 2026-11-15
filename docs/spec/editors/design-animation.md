@@ -362,6 +362,12 @@ the show plays.
   page exported plays no transition. Loops, the camera and count ups play as in the
   show; the frame for time `t` is a function of `t` alone (`samplePage` and
   `sampleTimeline`, motion/principles.md 1.7), so the same document always gives the same frames.
+  A page's last frame before a cut, and the video's last frame, show the page at its end
+  (1 µs before it, inside its elements' time windows) rather than up to a frame before it,
+  so a dive that covers the frame as the scene ends covers the frame that is shown
+  (2026-11-15; before, a 2,880 ms scene at 30 fps ended on its 2,867 ms state). A page
+  that a transition follows runs on under it as before. Acceptance
+  (`export/video/plan.test.ts`): `the last frame before a cut shows the scene at its end`.
 - **Reduced motion does not apply:** the exported video is the full motion whatever the
   Motion setting or the system preference (motion/principles.md 1.5); a viewer's player is in
   charge of a video, not ours.

@@ -145,8 +145,9 @@ describe('3D clips in the video export', () => {
       onProgress() {},
       onNote: (n) => notes.push(n),
     })
-    // frames every 250 ms: none before 500 ms, then the seconds on its clock
-    expect(state.drawn).toEqual([-1, -1, 0, 0.25, 0.5, 0.75, 1, 1.25])
+    // frames every 250 ms: none before 500 ms, then the seconds on its clock; the last
+    // frame shows the scene at its end
+    expect(state.drawn).toEqual([-1, -1, 0, 0.25, 0.5, 0.75, 1, 1.499999])
     expect(state.opened).toEqual([{ width: 160, height: 90, turn: 30 }])
     expect(state.disposed).toBeGreaterThan(0)
     expect(notes).toEqual([])
