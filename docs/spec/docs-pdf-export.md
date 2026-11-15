@@ -299,7 +299,7 @@ initial bundle and there are no third-party requests.
 
 ## Code path
 
-`file-actions.ts` renders every sheet of the preview not marked `pv-print-skip`, each
+`file-export.ts` renders every sheet of the preview not marked `pv-print-skip`, each
 at its own size, in one pass (`web/pdf-export/render.ts`), so each face is embedded
 once. The PDF bytes go straight to the host's `exportFile`; Export Pages as Images
 takes the same bytes in memory, draws the PNGs and hands one PNG or ZIP to
