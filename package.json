@@ -28,7 +28,7 @@
     "check:imports": "node tools/check-imports.mjs",
     "check:cycles": "node tools/check-imports.mjs --cycles",
     "check:binaries": "node tools/check-binaries.mjs",
-    "check:dead-code": "knip --no-progress",
+    "check:dead-code": "knip --no-progress --tsConfig knip-reads-no-tsconfig.json",
     "test:affected": "node tools/test-affected.mjs",
     "stylepick:vocabulary": "bun packages/stylepick/tools/vocabulary.ts",
     "styles:bundle": "bun packages/stylepick/tools/export/bundles.ts",

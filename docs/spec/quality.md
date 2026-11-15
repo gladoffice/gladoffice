@@ -970,7 +970,10 @@ preview worker, within its gzip budget`.
   `update lowers counts and drops stale entries; only --add adds or raises`.
 - **Delete promptly.** `bun run check:dead-code` (knip, configured in `knip.ts`) runs
   in CI and fails on unused files, exports, types and dependencies. The engine packages
-  are analysed for their imports but never reported. An export used only where knip
+  are analysed for their imports but never reported. knip reads no workspace tsconfig
+  (`--tsConfig` names a file that does not exist), so every workspace shares one TypeScript
+  program and the check fits Node's default heap (3.6 GB peak instead of 7.4 GB); the one
+  import alias, `@/*`, is a knip `paths` entry. An export used only where knip
   cannot follow (through a built bundle, or a `typeof import()` in a test) carries a
   `@public` tag with the reason; an intended second name for an export, `@alias`.
 - **Theme tokens only** in UI chrome: every stylesheet and Svelte `<style>` block under
