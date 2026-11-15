@@ -496,8 +496,9 @@ describe('head tags', () => {
       expect(html, file).toContain(
         `<meta name="description" content="${strings[`${page}Description`].replace(/&/g, '&amp;').replace(/"/g, '&quot;')}">`,
       )
+      // titles name the brand through {brand}; the page's head text carries the plain name
       expect(meta(html, 'og:title')[0], file).toContain(
-        strings[`${page}Title`].replace(/&/g, '&amp;'),
+        strings[`${page}Title`].replace('{brand}', 'GladOffice').replace(/&/g, '&amp;'),
       )
       expect(meta(html, 'og:locale:alternate'), file).toEqual(
         langs.filter((other) => other !== lang).map(ogLocale),
