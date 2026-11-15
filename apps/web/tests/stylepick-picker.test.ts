@@ -8,7 +8,7 @@ import {
   searchPath,
   styleNamesPath,
 } from '@gladoffice/stylepick/picker'
-import { staticFiles } from '@gladoffice/stylepick/tools/engine/build-static'
+import { staticFiles } from '../../../packages/stylepick/tools/engine/build-static'
 import { categoryId, filterCards } from '../../../packages/artboard/src/stylepicker/filter'
 import { buildStyleSearch } from '../../../packages/artboard/src/stylepicker/search'
 import { queryExpansion } from '../../../packages/artboard/src/search/expand'

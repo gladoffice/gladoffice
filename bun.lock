@@ -416,7 +416,6 @@
         "@gladoffice/audio": "*",
         "@gladoffice/bridge-protocol": "*",
         "@gladoffice/code": "*",
-        "@gladoffice/docs": "*",
         "@gladoffice/docs-core": "*",
         "@gladoffice/ebook": "*",
         "@gladoffice/fonts": "*",
@@ -427,11 +426,9 @@
         "@gladoffice/music": "*",
         "@gladoffice/music-library": "*",
         "@gladoffice/office-convert": "*",
-        "@gladoffice/pdf": "*",
         "@gladoffice/platform": "*",
         "@gladoffice/pptx-engine": "*",
         "@gladoffice/scene3d": "*",
-        "@gladoffice/sheets": "*",
         "@gladoffice/stylepick": "*",
         "@gladoffice/svg": "*",
         "@gladoffice/templates": "*",
@@ -482,7 +479,6 @@
       "version": "0.1.0",
       "dependencies": {
         "@gladoffice/agent-core": "*",
-        "@gladoffice/file-parse": "*",
         "@gladoffice/i18n": "*",
         "@gladoffice/platform": "*",
         "@gladoffice/xlsx-wasm": "*",
@@ -492,7 +488,6 @@
         "tesseract.js-core": "^7.0.0",
       },
       "devDependencies": {
-        "@gladoffice/web": "*",
         "@sveltejs/vite-plugin-svelte": "^6.2.4",
         "@testing-library/dom": "^10.4.2",
         "jsdom": "^28.1.0",
@@ -590,7 +585,6 @@
       },
       "devDependencies": {
         "@embedpdf/pdfium": "*",
-        "@gladoffice/artboard": "*",
         "@gladoffice/audio": "*",
         "@gladoffice/audio-core": "*",
         "@gladoffice/bridge-protocol": "*",

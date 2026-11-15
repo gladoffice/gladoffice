@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { afterEach, expect, it, vi } from 'vitest'
 import { availableFormats, encode } from '../src/formats'
-import { expectEmptyOggOpus, stubOpusEncoder } from '@gladoffice/audio-core/tests/opus-fake'
+import { expectEmptyOggOpus, stubOpusEncoder } from '../../../packages/audio-core/tests/opus-fake'
 
 afterEach(() => vi.unstubAllGlobals())
 

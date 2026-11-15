@@ -12,7 +12,6 @@
     "./preview": "./src/preview.svelte.ts",
     "./composers": "./src/load-composers.ts",
     "./instrument-names": "./scripts/instrument-names.ts",
-    "./library/pieces/classical-pachelbel-canon.gladmusic": "./library/pieces/classical-pachelbel-canon.gladmusic",
     "./sort": "./src/sort.ts"
   },
   "scripts": {

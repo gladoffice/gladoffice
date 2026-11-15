@@ -35,7 +35,7 @@ import { documentRules, pageCss, pagePictures, selectorKeys } from '../src/web/p
 import { isStrutFace, pictureFace, pictureFaces } from '../src/web/pdf-export/picture-fonts'
 import { ommlToMathML } from '@gladoffice/docx-engine'
 import { HIDDEN_TEXT } from '@gladoffice/pdf-text'
-import { serveOwnOrigin, weightClass } from '@gladoffice/fonts/tests/helpers'
+import { serveOwnOrigin, weightClass } from '../../../packages/fonts/tests/helpers'
 
 const fontkit =
   (fontkitModule as unknown as { default?: typeof fontkitModule }).default ?? fontkitModule

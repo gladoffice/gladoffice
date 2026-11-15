@@ -44,7 +44,6 @@
   },
   "devDependencies": {
     "@embedpdf/pdfium": "*",
-    "@gladoffice/artboard": "*",
     "@gladoffice/audio": "*",
     "@gladoffice/audio-core": "*",
     "@gladoffice/bridge-protocol": "*",

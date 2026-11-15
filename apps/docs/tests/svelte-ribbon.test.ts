@@ -15,7 +15,7 @@ import { createComponentProps } from '@gladoffice/ui/svelte/component-props'
 import { ribbonProps } from './helpers/ribbon-props'
 import { createDocumentCommands } from '../src/renderer/document-commands'
 import type { PickImageResult } from '@gladoffice/docs-core/shared/ipc'
-import { installCutoutCanvas, cutoutPng } from '@gladoffice/cutout/tests/canvas'
+import { installCutoutCanvas, cutoutPng } from '../../../packages/cutout/tests/canvas'
 
 vi.mock('react', () => {
   throw new Error('The complete Svelte Ribbon must not import React')

@@ -14,7 +14,6 @@
     "./ops": "./src/ops.ts",
     "./inspect": "./src/inspect.ts",
     "./flac-decode": "./src/flac-decode.ts",
-    "./tests/opus-fake": "./tests/opus-fake.ts",
     "./wav": "./src/wav.ts"
   },
   "scripts": {

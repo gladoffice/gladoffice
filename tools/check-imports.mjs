@@ -14,11 +14,11 @@
 // KNOWN_CYCLE_EDGES fails the check. --types adds the cycles that also need type-only
 // imports, --manifest those of the package.json dependencies; both only inform.
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
-import { dirname, join, relative, resolve, sep } from 'node:path'
+import { dirname, join, posix, relative, resolve, sep } from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 
-const SOURCE = /\.(ts|tsx|mts|cts|js|mjs|cjs|svelte|astro)$/
+const SOURCE = /\.(ts|tsx|mts|cts|js|mjs|cjs|svelte|astro|css)$/
 const SKIP_DIRS = new Set([
   'node_modules',
   'dist',
@@ -34,6 +34,8 @@ const SKIP_DIRS = new Set([
 // importing file and of the file it reaches; an entry with both needs both to match.
 const TAILWIND = 'after the Tailwind merge'
 const ENGINE = 'engine internals; no export edits to upstream'
+const GLOB_ONLY = 'import.meta.glob() takes no package names'
+const TEST_HELPER = 'a test helper or fixture, not package API'
 const VITE_CONFIG = 'loaded by the Vite config, which bundles only relative imports'
 
 export const ALLOWED = [
@@ -68,6 +70,11 @@ export const ALLOWED = [
   { target: 'packages/artboard/src/video/', reason: TAILWIND },
   // the upstream engines keep their exports as GenOffice has them
   { from: 'packages/pdf2docx/', reason: ENGINE },
+  {
+    from: 'packages/ai-web/src/agent-attachments-office.ts',
+    target: 'packages/file-parse/src/',
+    reason: ENGINE,
+  },
   { target: 'packages/docx-engine/tests/helpers/', reason: ENGINE },
   { target: 'packages/pdf2docx/src/ocr-vision', reason: ENGINE },
   { target: 'packages/xlsx-wasm/generated/', reason: ENGINE },
@@ -76,8 +83,35 @@ export const ALLOWED = [
   { from: 'apps/web/vite.config.ts', reason: VITE_CONFIG },
   { from: 'apps/web/config/', reason: VITE_CONFIG },
   { from: 'packages/ai-web/tests/browser/vite.config.ts', reason: VITE_CONFIG },
-  // import.meta.glob takes relative or root paths only, not package names
-  { from: 'apps/web/src/editor-runtime.ts', reason: 'import.meta.glob takes no package names' },
+  // import.meta.glob() takes relative or root paths only, never a package name
+  { from: 'apps/web/src/editor-runtime.ts', glob: true, reason: GLOB_ONLY },
+  {
+    from: 'apps/music/src/render-worker.ts',
+    target: 'packages/music-core/models/',
+    glob: true,
+    reason: GLOB_ONLY,
+  },
+  {
+    from: 'packages/music-library/src/data-source.ts',
+    target: 'packages/music-core/models/',
+    glob: true,
+    reason: GLOB_ONLY,
+  },
+  {
+    from: 'apps/scene3d/tests/editmode.test.ts',
+    target: 'packages/scene3d-core/src/',
+    glob: true,
+    reason: GLOB_ONLY,
+  },
+  // test helpers and fixtures of another workspace stay relative: they are no package API
+  { target: 'packages/audio-core/tests/', reason: TEST_HELPER },
+  { target: 'packages/cutout/tests/', reason: TEST_HELPER },
+  { target: 'packages/fonts/tests/', reason: TEST_HELPER },
+  { target: 'packages/scene3d-core/tests/', reason: TEST_HELPER },
+  { target: 'packages/music-library/library/pieces/', reason: TEST_HELPER },
+  { target: 'packages/stylepick/tools/prompts/translate', reason: TEST_HELPER },
+  { target: 'packages/stylepick/tools/prompts/translate-core', reason: TEST_HELPER },
+  { target: 'packages/stylepick/tools/engine/build-static', reason: TEST_HELPER },
   // the CLI's esbuild raw-text plugin reads a ?raw path relative to the importing file
   {
     from: 'packages/cli/src/design-page.ts',
@@ -172,11 +206,41 @@ function sourceFiles(root, dir) {
   return out
 }
 
-/** Comments out, string contents kept: block comments and whole-line // comments. */
-function stripComments(text) {
-  return text
-    .replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' '))
-    .replace(/^\s*\/\/.*$/gm, '')
+/**
+ * Comments blanked out (newlines kept), strings and template literals left alone, so a
+ * `/*` or `//` inside a string ('image/*', 'https://…') starts no comment. A quote string
+ * ends at its line; a regular expression literal is not recognised, which is fine for
+ * import statements.
+ */
+export function stripComments(text) {
+  let out = ''
+  let i = 0
+  while (i < text.length) {
+    const c = text[i]
+    const next = text[i + 1]
+    if (c === '/' && next === '*') {
+      const end = text.indexOf('*/', i + 2)
+      const stop = end < 0 ? text.length : end + 2
+      out += text.slice(i, stop).replace(/[^\n]/g, ' ')
+      i = stop
+    } else if (c === '/' && next === '/') {
+      const end = text.indexOf('\n', i)
+      const stop = end < 0 ? text.length : end
+      out += ' '.repeat(stop - i)
+      i = stop
+    } else if (c === "'" || c === '"' || c === '`') {
+      let j = i + 1
+      while (j < text.length && text[j] !== c && (c === '`' || text[j] !== '\n')) {
+        j += text[j] === '\\' ? 2 : 1
+      }
+      out += text.slice(i, j + 1)
+      i = j + 1
+    } else {
+      out += c
+      i++
+    }
+  }
+  return out
 }
 
 const STRING = String.raw`(['"\x60])([^'"\x60\n]+)\1`
@@ -185,6 +249,7 @@ const PATTERNS = [
   new RegExp(String.raw`\bimport\s*${STRING}`, 'g'),
   new RegExp(String.raw`\bimport\s*\(\s*${STRING}`, 'g'),
   new RegExp(String.raw`\brequire\s*\(\s*${STRING}`, 'g'),
+  new RegExp(String.raw`@import\s+url\(\s*${STRING}`, 'g'),
   new RegExp(
     String.raw`\bvi\.(?:mock|doMock|unmock|importActual|importMock)\s*\(\s*${STRING}`,
     'g',
@@ -245,8 +310,8 @@ const matches = (prefix, path) =>
   path === prefix ||
   (prefix.endsWith('/') && (path.startsWith(prefix) || path === prefix.slice(0, -1)))
 
-function allowed(file, target, allow) {
-  return allow.find((a) => matches(a.from, file) && matches(a.target, target))
+function allowed(file, target, glob, allow) {
+  return allow.find((a) => matches(a.from, file) && matches(a.target, target) && (!a.glob || glob))
 }
 
 /** Relative specifiers that resolve outside the importing file's workspace. */
@@ -264,7 +329,7 @@ export function findViolations(root, { allow = ALLOWED } = {}) {
         const target = resolve(dirname(join(root, file)), path)
         if (target === wsAbs || target.startsWith(wsAbs + sep)) continue
         const hit = { file, line, spec, target: toPosix(relative(root, target)) }
-        const rule = allowed(file, hit.target, allow)
+        const rule = allowed(file, hit.target, glob, allow)
         if (rule) exempt.push({ ...hit, reason: rule.reason })
         else violations.push(hit)
       }
@@ -276,35 +341,88 @@ export function findViolations(root, { allow = ALLOWED } = {}) {
 const DEP_FIELDS = ['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies']
 
 /** Edges between workspace packages: from import statements and from package.json. */
+const EXTENSIONS = ['', '.ts', '.tsx', '.mts', '.js', '.mjs', '.svelte', '/index.ts', '/index.js']
+
+/** The file (repository-relative) a relative specifier names, or undefined. */
+function resolveFile(root, from, spec) {
+  const base = toPosix(
+    relative(root, resolve(dirname(join(root, from)), spec.replace(/[?#].*$/, ''))),
+  )
+  return EXTENSIONS.map((e) => base + e).find((f) => existsSync(join(root, f)) && SOURCE.test(f))
+}
+
+/** The file a package specifier (`name` or `name/sub`) reaches through the package's exports. */
+function resolveExport(ws, spec) {
+  const sub = '.' + spec.slice(ws.name.length).replace(/[?#].*$/, '')
+  const exp = typeof ws.json.exports === 'string' ? { '.': ws.json.exports } : ws.json.exports
+  if (!exp) return `${ws.dir}/${sub.slice(2)}`
+  for (const [key, value] of Object.entries(exp)) {
+    const v = typeof value === 'string' ? value : (value?.default ?? value?.import)
+    if (typeof v !== 'string') continue
+    const [kp, ks = ''] = key.split('*')
+    if (key === sub) return posix.join(ws.dir, v)
+    if (key.includes('*') && sub.startsWith(kp) && sub.endsWith(ks)) {
+      return posix.join(ws.dir, v.replace('*', sub.slice(kp.length, sub.length - ks.length)))
+    }
+  }
+  return undefined
+}
+
+/**
+ * Edges between workspace packages. `imports`: the value imports of shipped source, by
+ * package name or by a relative path into another workspace. Shipped source is what
+ * isShippedSource accepts, plus any file under scripts/ or tools/ that shipped code reaches
+ * through a package export, and what that file imports in turn. `types` adds the type-only
+ * imports; `manifests` holds the package.json dependencies.
+ */
 export function packageGraphs(root) {
   const workspaces = listWorkspaces(root)
-  const names = new Set(workspaces.map((w) => w.name))
+  const byName = new Map(workspaces.map((w) => [w.name, w]))
+  const owner = (path) => workspaces.find((w) => path.startsWith(`${w.dir}/`))
+  const values = new Map(workspaces.map((w) => [w.name, new Set()]))
+  const typeOnly = new Map(workspaces.map((w) => [w.name, new Set()]))
+  const queue = workspaces.flatMap((ws) =>
+    sourceFiles(root, ws.dir).filter((f) => isShippedSource(f.slice(ws.dir.length + 1))),
+  )
+  const seen = new Set(queue)
+  const reach = (file) => {
+    if (file && !seen.has(file) && existsSync(join(root, file))) {
+      seen.add(file)
+      queue.push(file)
+    }
+  }
+  while (queue.length) {
+    const file = queue.pop()
+    const ws = owner(file)
+    for (const { spec, type, glob } of specifiers(readFileSync(join(root, file), 'utf8'))) {
+      if (glob) continue
+      const m = /^(@[^/]+\/[^/?#]+|[^@./][^/?#]*)/.exec(spec)
+      let target
+      if (m && byName.has(m[1])) {
+        target = byName.get(m[1])
+        if (!type) reach(resolveExport(target, spec))
+      } else if (spec.startsWith('.')) {
+        const path = resolveFile(root, file, spec)
+        target = path ? owner(path) : undefined
+        // follow relative imports only from files reached through an export
+        if (!type && path && !isShippedSource(file.slice(ws.dir.length + 1))) reach(path)
+        // an allow-listed relative import into another workspace is an edge too
+        if (target && target !== ws && !type) reach(path)
+      }
+      if (target && target !== ws) (type ? typeOnly : values).get(ws.name).add(target.name)
+    }
+  }
   const imports = new Map()
   const types = new Map()
   const manifests = new Map()
   for (const ws of workspaces) {
-    const values = new Set()
-    const typeOnly = new Set()
-    for (const file of sourceFiles(root, ws.dir)) {
-      if (!isShippedSource(file.slice(ws.dir.length + 1))) continue
-      for (const { spec, type } of specifiers(readFileSync(join(root, file), 'utf8'))) {
-        const m = /^(@[^/]+\/[^/?#]+|[^@./][^/?#]*)/.exec(spec)
-        let target = m && names.has(m[1]) ? m[1] : undefined
-        if (spec.startsWith('../')) {
-          // an allow-listed relative import into another workspace is an edge too
-          const path = toPosix(relative(root, resolve(dirname(join(root, file)), spec)))
-          target = workspaces.find((w) => path.startsWith(`${w.dir}/`))?.name
-        }
-        if (target && target !== ws.name) (type ? typeOnly : values).add(target)
-      }
-    }
-    imports.set(ws.name, values)
+    imports.set(ws.name, values.get(ws.name))
     // the value edges plus the type-only ones
-    types.set(ws.name, new Set([...values, ...typeOnly]))
+    types.set(ws.name, new Set([...values.get(ws.name), ...typeOnly.get(ws.name)]))
     const fromManifest = new Set()
     for (const field of DEP_FIELDS) {
       for (const dep of Object.keys(ws.json[field] ?? {})) {
-        if (names.has(dep) && dep !== ws.name) fromManifest.add(dep)
+        if (byName.has(dep) && dep !== ws.name) fromManifest.add(dep)
       }
     }
     manifests.set(ws.name, fromManifest)

@@ -21,9 +21,7 @@
     "./embed/file": "./src/embed/file.ts",
     "./embed/clip": "./src/embed/clip.ts",
     "./am3d": "./src/am3d/index.ts",
-    "./tests/anim-helpers": "./tests/anim-helpers.ts",
-    "./io/decoders": "./src/io/decoders.ts",
-    "./tests/io-node-helpers": "./tests/io-node-helpers.ts"
+    "./io/decoders": "./src/io/decoders.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit -p tsconfig.json",

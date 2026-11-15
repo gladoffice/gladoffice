@@ -265,7 +265,7 @@ describe('timeline', () => {
   })
 
   it('clip toggle and trim from the clip row', async () => {
-    const { animatedModel } = await import('@gladoffice/scene3d-core/tests/anim-helpers')
+    const { animatedModel } = await import('../../../packages/scene3d-core/tests/anim-helpers')
     const { doc, state, $$, settle, pointer } = await setup()
     const asset = await doc.addAsset(await animatedModel(), 'arm.glb')
     await doc.apply([{ op: 'add', id: 'm', node: { kind: 'model', asset, name: 'Arm' } }])

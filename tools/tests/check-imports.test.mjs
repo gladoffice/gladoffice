@@ -11,6 +11,7 @@ import {
   isShippedSource,
   packageGraphs,
   specifiers,
+  stripComments,
 } from '../check-imports.mjs'
 
 /** A throw-away repository (no .git, so the check walks the files). */
@@ -150,6 +151,28 @@ test('a cycle only through tests, tools or build configs is not a package cycle'
   }
 })
 
+test('a script reached through a package export ships with the code that imports it', () => {
+  const root = repo({
+    'apps/site/package.json': JSON.stringify({
+      name: '@x/site',
+      exports: { './page': './src/page.ts' },
+    }),
+    'apps/site/src/page.ts': "import { a } from '@x/core/lang'\n",
+    'packages/core/package.json': JSON.stringify({
+      name: '@x/core',
+      exports: { './lang': './scripts/lang.mjs' },
+    }),
+    'packages/core/scripts/lang.mjs': "export { a } from './lang-core.mjs'\n",
+    'packages/core/scripts/lang-core.mjs':
+      "import { page } from '@x/site/page'\nexport const a = page\n",
+  })
+  try {
+    assert.deepEqual(findCycles(packageGraphs(root).imports), ['@x/core -> @x/site -> @x/core'])
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
 test('a cycle only through type imports is reported apart', () => {
   const root = repo({
     'apps/site/src/page.ts': "import { a } from '@x/core'\n",
@@ -213,4 +236,39 @@ test('an allow-listed folder covers an import of the folder itself', () => {
     { allow: [{ target: 'packages/core/src/', reason: 'test' }] },
   )
   assert.deepEqual(violations, [])
+})
+
+test('a stylesheet @import that leaves its workspace is refused', () => {
+  const { violations } = check({
+    'apps/site/src/site.css':
+      "@import '../../../packages/core/src/tokens.css';\n@import url('./local.css');\n",
+  })
+  assert.deepEqual(
+    violations.map((v) => v.spec),
+    ['../../../packages/core/src/tokens.css'],
+  )
+})
+
+test('only the glob patterns of a glob-only entry are allowed', () => {
+  const { violations } = check(
+    {
+      'apps/site/src/page.ts':
+        "const all = import.meta.glob('../../../packages/core/src/*.ts')\nimport x from '../../../packages/core/src/index'\n",
+    },
+    { allow: [{ from: 'apps/site/src/page.ts', glob: true, reason: 'test' }] },
+  )
+  assert.deepEqual(
+    violations.map((v) => v.line),
+    [2],
+  )
+})
+
+test('a comment marker inside a string hides no import', () => {
+  const text =
+    "const kinds = 'image/*'\nimport a from 'a'\nconst url = 'https://x'\nimport b from 'b' // c\n"
+  assert.deepEqual(
+    specifiers(text).map((s) => s.spec),
+    ['a', 'b'],
+  )
+  assert.equal(stripComments("a('x/*') /* c */ b"), "a('x/*')         b")
 })

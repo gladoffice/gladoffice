@@ -3,7 +3,7 @@
 // from its language bucket in stylepick's static data, the files the build writes
 // (tools/engine/build-static.ts).
 import { describe, expect, it, vi } from 'vitest'
-import { staticFiles } from '@gladoffice/stylepick/tools/engine/build-static'
+import { staticFiles } from '../../../packages/stylepick/tools/engine/build-static'
 import { briefPath, createBriefs } from '../src/stylepick-brief'
 
 const files = staticFiles()

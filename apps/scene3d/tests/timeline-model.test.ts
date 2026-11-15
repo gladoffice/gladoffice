@@ -4,7 +4,7 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { SceneDoc } from '@gladoffice/scene3d-core/doc'
 import { TimelineState } from '../src/timeline/model.svelte'
-import { animatedModel } from '@gladoffice/scene3d-core/tests/anim-helpers'
+import { animatedModel } from '../../../packages/scene3d-core/tests/anim-helpers'
 
 let state: TimelineState | undefined
 afterEach(() => {
