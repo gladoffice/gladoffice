@@ -52,6 +52,8 @@ export const LIFT_MAX: number
 export const TILT_MAX: number
 export function movingHover(a: unknown): boolean
 export function largeCard(el: unknown): boolean
+/** what is wrong with a document's or template's `film` (docs/spec/motion/film-post.md) */
+export function filmProblems(film: unknown): string[]
 export function hoverMotionProblems(t: Record<string, unknown>): string[]
 export function scrollFadeProblems(t: Record<string, unknown>): string[]
 /** reading texts in scaled art of a website or app template (docs/spec/auto-layout.md, Template validator) */
