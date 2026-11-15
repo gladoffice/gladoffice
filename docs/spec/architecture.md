@@ -1948,6 +1948,7 @@ everything it imports, is free of React and of the barrel
 | `@gladoffice/ui/symbol-fonts`                                | `isSymbolFontFamily`                                                                  |
 | `@gladoffice/ui/wheel-zoom`                                  | Wheel zoom and paging classifiers                                                     |
 | `@gladoffice/ui/font-list`, `@gladoffice/ui/wordart-presets` | Font lists, WordArt presets                                                           |
+| `@gladoffice/ui/editable-target`                             | `isEditableTarget`: a target (or text node) where the user types; shortcuts skip it   |
 
 The Svelte controls carry no strings and no app context: every label comes in as a
 prop. `Dropdown` and `ColorPicker` are styled by the shared `@gladoffice/ui/dropdown.css`

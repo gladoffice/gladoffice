@@ -18,6 +18,7 @@
     "./color-picker.css": "./src/color-picker.css",
     "./dialog-tab": "./src/dialog-tab.ts",
     "./dropdown.css": "./src/dropdown.css",
+    "./editable-target": "./src/editable-target.ts",
     "./font-list": "./src/font-list.ts",
     "./fonts/*": "./src/fonts/*",
     "./image-viewer.css": "./src/image-viewer.css",

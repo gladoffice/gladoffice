@@ -18,7 +18,7 @@ import {
 } from '../store/editor-actions'
 import { toggleMode } from '../store/mode'
 import { pictureFileOf, placeDomFile } from '../store/place-image'
-import { isEditableTarget } from '../utils/dom'
+import { isEditableTarget } from '@gladoffice/ui/editable-target'
 import { handleNodeEditKeyDown } from './useNodeEditing'
 
 function isAnimationSurface(target: EventTarget | null): boolean {
