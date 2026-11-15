@@ -138,9 +138,9 @@ function recorder(name: string, log: string[]) {
     clip() {},
     clearRect() {},
     fillRect() {},
-    drawImage(image: { name?: string }) {
+    drawImage(image: { name?: string }, ...at: number[]) {
       log.push(
-        `${name} ${image.name} ${this.globalCompositeOperation} ${this.globalAlpha} ${this.filter}`,
+        `${name} ${image.name} ${this.globalCompositeOperation} ${this.globalAlpha} ${this.filter} ${at.join(',')}`,
       )
     },
   }
@@ -188,10 +188,11 @@ describe('drawing a motion-blurred layer', () => {
       () => ({ canvas: blurCanvas, ctx: blur }),
     )
     expect(log).toEqual([
-      'blur picture lighter 0.25 none',
-      'blur picture lighter 0.25 none',
-      'blur picture lighter 0.125 none',
-      'frame blur-canvas source-over 1 blur(3px)',
+      'blur picture lighter 0.25 none 0,0,50,50',
+      'blur picture lighter 0.25 none 0,0,50,50',
+      'blur picture lighter 0.125 none 0,0,50,50',
+      // only the box the samples cover (x 5-65, y 0-50), with room for the smear
+      'frame blur-canvas source-over 1 blur(3px) 0,0,76,61,0,0,76,61',
     ])
   })
 })

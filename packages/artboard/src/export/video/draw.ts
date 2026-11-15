@@ -288,8 +288,54 @@ function drawTrail(
   ctx.setTransform(1, 0, 0, 1, 0, 0)
   ctx.globalAlpha = 1
   if (trail.smear) ctx.filter = `blur(${num(trail.smear)}px)`
-  ctx.drawImage(b.canvas, 0, 0)
+  // only the box the samples cover goes through the filter (a frame-wide blur is slow
+  // where the browser draws without a GPU)
+  const box = trailBox(trail, page, placed(page.placement, shake), width, height)
+  if (box) ctx.drawImage(b.canvas, box[0], box[1], box[2], box[3], box[0], box[1], box[2], box[3])
+  else ctx.drawImage(b.canvas, 0, 0)
   ctx.restore()
+}
+
+/**
+ * The output px box a trail's samples cover, with room for its smear; null where a filter
+ * (a shadow, a glow) may draw past the layer's picture, or the box is the whole frame
+ */
+function trailBox(
+  trail: NonNullable<DrawOp['trail']>,
+  page: DrawnPage,
+  at: Mat,
+  width: number,
+  height: number,
+): [number, number, number, number] | null {
+  let x0 = Infinity
+  let y0 = Infinity
+  let x1 = -Infinity
+  let y1 = -Infinity
+  for (const op of trail.ops) {
+    const r = page.meta.layers[op.layer]?.rect
+    if (!r || op.filters?.length) return null
+    const m = mul(at, op.matrix)
+    for (const [x, y] of [
+      [r.x, r.y],
+      [r.x + r.w, r.y],
+      [r.x, r.y + r.h],
+      [r.x + r.w, r.y + r.h],
+    ] as const) {
+      const px = m[0] * x + m[2] * y + m[4]
+      const py = m[1] * x + m[3] * y + m[5]
+      x0 = Math.min(x0, px)
+      y0 = Math.min(y0, py)
+      x1 = Math.max(x1, px)
+      y1 = Math.max(y1, py)
+    }
+  }
+  const pad = 2 + (trail.smear ?? 0) * 3
+  const left = Math.max(0, Math.floor(x0 - pad))
+  const top = Math.max(0, Math.floor(y0 - pad))
+  const right = Math.min(width, Math.ceil(x1 + pad))
+  const bottom = Math.min(height, Math.ceil(y1 + pad))
+  if (right <= left || bottom <= top) return null
+  return [left, top, right - left, bottom - top]
 }
 
 function drawOp(

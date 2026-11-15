@@ -132,7 +132,18 @@ temperature?, grain?, vignette?, sharp?}` in the video op group (`agent/video-fi
   frames with fast moves.
 - The look is three to five full-frame canvas operations per frame; with none set it costs
   nothing. The grain tile is made once per export (256 × 256).
-- Measured (10.7) on this machine: see the as-built note.
+- A blurred layer's averaged picture goes through the smear blur only inside the box its
+  samples cover, not the whole frame.
+- Measured (2026-11-15, Chromium, a 1920 × 1080 OffscreenCanvas in a worker, ms a frame
+  over a plain frame): with the GPU (Intel Iris Xe) the grade filter 3, the wash 1, the
+  vignette 2, the grain 4 (the whole look about 10), a layer blurred from 8 samples 3 to 5;
+  without a GPU (headless software drawing, the CI case) the grade 62, the wash 28, the
+  vignette 26, the grain 96, a blurred layer 31 (110 with a frame-wide smear, before the
+  box above). A JavaScript pass over the pixels instead of canvas operations measured 50 to
+  80 either way, so the look stays on canvas operations. A real export (4 s, 1080p30, the
+  check films below) without a GPU: no blur and no look about 7 s, blur on 9 s, blur and
+  the full look 12 to 17 s on a loaded machine. Grain also makes the file larger (the
+  encoder keeps it: 3 MB against 0.1 MB for the flat 4 s check film).
 
 ### 10.7 Acceptance
 
