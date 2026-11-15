@@ -47,6 +47,7 @@
     "./svelte/ToastHost.svelte": "./src/svelte/ToastHost.svelte",
     "./svelte/ZoomGroup.svelte": "./src/svelte/ZoomGroup.svelte",
     "./svelte/component-props": "./src/svelte/component-props.svelte.ts",
+    "./svelte/lazy-part": "./src/svelte/lazy-part.svelte.ts",
     "./svelte/menu": "./src/svelte/menu.ts",
     "./symbol-fonts": "./src/symbol-fonts.ts",
     "./toast-bus": "./src/toast-bus.ts",

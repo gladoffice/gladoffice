@@ -540,6 +540,18 @@ export interface AfterOpenRule {
   why: string
 }
 
+/**
+ * the artboard editor's parts that load when first shown (`onUseAfterOpen`;
+ * docs/spec/editors/design.md, First open; packages/artboard/src/components/lazy-parts.ts)
+ */
+const artboardOnUse: AfterOpenRule[] = [
+  {
+    module:
+      /\/packages\/artboard\/src\/components\/(?:dialogs\/(?:Export|HeaderFooter|CustomShows|Zoom|Equation|RemoveBackground|Resize|BulkCreate|Shortcuts)Dialog|dialogs\/(?:RecordingBar|CommandPalette|PresentMode|WebPresent|PresenterView)|print\/PrintDialog|canvas\/(?:SlideSorter|OutlineView)|toolbar\/ChartDataDialog|panels\/(?:Design|Elements|Text|Uploads|Draw|Layers|Comments)Panel)\.svelte$/,
+    why: 'the dialogs, the show, the sorter and outline views and the side panels but Templates',
+  },
+]
+
 /** the lazy parts that write an exported PDF (`likelyAfterOpen`) */
 const pdfOutput: AfterOpenRule[] = [
   { module: /\/node_modules\/pdf-lib\//, why: 'writes the PDF of Print and Export as PDF' },
@@ -620,6 +632,7 @@ export const kindBuild = {
       },
       ...pdfOutput,
     ],
+    onUseAfterOpen: artboardOnUse,
   },
   pdf: {
     source: '/apps/pdf/src/web/index.ts',
@@ -643,6 +656,7 @@ export const kindBuild = {
       },
       ...pdfOutput,
     ],
+    onUseAfterOpen: artboardOnUse,
   },
   // Code & Text saves plain text, which needs nothing more
   code: {

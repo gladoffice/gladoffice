@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { lazyPart } from './lazy-part.svelte'
+import { lazyPart } from '@gladoffice/ui/svelte/lazy-part'
 
 /**
  * Docs' dialogs, each loaded when it first opens (editors.md, Docs, First open). The

@@ -7,6 +7,10 @@ import { parseGladOfficeFile } from '../../export/gladoffice-file'
 import { mountEditor, type ArtboardEditorContext } from '../../mount'
 import { editor } from '../../store/editorStore.svelte'
 import { overlays } from '../overlays.svelte'
+import { loadLazyParts } from '../lazy-parts'
+
+// the dialogs and panels load when first shown; the app's idle preload fetches them early
+beforeAll(() => loadLazyParts())
 
 beforeAll(() => {
   globalThis.IntersectionObserver = class {

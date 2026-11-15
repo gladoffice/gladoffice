@@ -11,6 +11,10 @@ import { createDocument, createImage, createShape, createText } from '../../util
 import { insertElements } from '../actions'
 import { ui } from '../uiState.svelte'
 import { openCanvasMenu } from '../canvas/contextMenu'
+import { loadLazyParts } from '../lazy-parts'
+
+// the dialogs and panels load when first shown; the app's idle preload fetches them early
+beforeAll(() => loadLazyParts())
 
 // jsdom cannot decode images; an upload becomes this data URL.
 vi.mock('../../export/images', async (original) => ({

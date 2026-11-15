@@ -28,7 +28,7 @@
   import ContextMenu from './ContextMenu.svelte'
   import type { MarkdownInsertRequest } from '../renderer/markdown-tools'
   import { docsDialogs } from './docs-dialogs'
-  import type { LazyPart } from './lazy-part.svelte'
+  import type { LazyPart } from '@gladoffice/ui/svelte/lazy-part'
   /** the dialogs, the context menu and the image viewer of Docs.svelte, at the end of its root */
   let {
     vm,

@@ -10,6 +10,10 @@ import { fakeDesignService } from '../../restyle/test-engine'
 import { testPickerService } from '../../stylepicker/test-picker'
 import { createText } from '../../utils/factory'
 import { DESIGN_ITEMS, type Template, type TextElement } from '../../types'
+import { loadLazyParts } from '../lazy-parts'
+
+// the dialogs and panels load when first shown; the app's idle preload fetches them early
+beforeAll(() => loadLazyParts())
 
 beforeAll(() => {
   globalThis.IntersectionObserver = class {

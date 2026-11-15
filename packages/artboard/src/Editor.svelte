@@ -11,28 +11,13 @@
   import { ui } from './components/uiState.svelte'
   import OverlayHost from './components/OverlayHost.svelte'
   import CanvasViewport from './components/canvas/CanvasViewport.svelte'
-  import BulkCreateDialog from './components/dialogs/BulkCreateDialog.svelte'
-  import CommandPalette from './components/dialogs/CommandPalette.svelte'
-  import ExportDialog from './components/dialogs/ExportDialog.svelte'
-  import PrintDialog from './components/print/PrintDialog.svelte'
-  import HeaderFooterDialog from './components/dialogs/HeaderFooterDialog.svelte'
-  import CustomShowsDialog from './components/dialogs/CustomShowsDialog.svelte'
-  import ZoomDialog from './components/dialogs/ZoomDialog.svelte'
-  import EquationDialog from './components/dialogs/EquationDialog.svelte'
-  import RemoveBackgroundDialog from './components/dialogs/RemoveBackgroundDialog.svelte'
-  import RecordingBar from './components/dialogs/RecordingBar.svelte'
-  import PresentMode from './components/dialogs/PresentMode.svelte'
-  import WebPresent from './components/dialogs/WebPresent.svelte'
-  import PresenterView from './components/dialogs/PresenterView.svelte'
-  import ResizeDialog from './components/dialogs/ResizeDialog.svelte'
-  import ShortcutsDialog from './components/dialogs/ShortcutsDialog.svelte'
+  import LazyPart from './components/LazyPart.svelte'
+  import { lazyParts } from './components/lazy-parts'
   import NotesPane from './components/panels/NotesPane.svelte'
   import PagesBar from './components/panels/PagesBar.svelte'
   import Splitter from './components/panels/Splitter.svelte'
   import { t } from './i18n'
   import { CANVAS_MIN_HEIGHT, ICON_RAIL, RAIL, rowRoom } from './components/panels/paneSize'
-  import SlideSorter from './components/canvas/SlideSorter.svelte'
-  import OutlineView from './components/canvas/OutlineView.svelte'
   import MasterViewBar from './components/canvas/MasterViewBar.svelte'
   import FindBar from './components/find/FindBar.svelte'
   import PenChip from './components/canvas/PenChip.svelte'
@@ -159,7 +144,8 @@
         <!-- the annotate bar sits beside the canvas (below it on a phone): never over the page -->
         <div class="stage" class:narrow={narrow.current}>
           <div class="canvas-area" data-canvas-area bind:clientHeight={canvasHeight}>
-            {#if deck && ui.sorter}<SlideSorter />{:else if deck && ui.outline}<OutlineView
+            {#if deck && ui.sorter}<LazyPart part={lazyParts.sorter} />{:else if deck && ui.outline}<LazyPart
+                part={lazyParts.outline}
               />{:else}<CanvasViewport />{/if}
             {#if ui.find}<FindBar />{/if}
             {#if ui.pen}<PenChip />{/if}
@@ -187,30 +173,38 @@
     </div>
     {#if narrow.current}<PanelTabs />{/if}
 
-    <ExportDialog />
-    <PrintDialog />
-    <HeaderFooterDialog />
-    <CustomShowsDialog />
-    <ZoomDialog />
-    <EquationDialog />
-    <RemoveBackgroundDialog />
-    <RecordingBar />
+    <!-- the dialogs load when they first open (lazy-parts.ts), then stay mounted -->
+    <LazyPart part={lazyParts.export} when={ui.dialog === 'export' || !!ui.exportPreset} />
+    <LazyPart part={lazyParts.print} when={ui.dialog === 'print'} />
+    <LazyPart part={lazyParts.headerFooter} when={ui.dialog === 'footer'} />
+    <LazyPart part={lazyParts.customShows} when={ui.dialog === 'custom-shows'} />
+    <LazyPart
+      part={lazyParts.zoom}
+      when={ui.dialog === 'zoom-slide' || ui.dialog === 'zoom-section'}
+    />
+    <LazyPart part={lazyParts.equation} when={ui.dialog === 'equation'} />
+    <LazyPart
+      part={lazyParts.removeBackground}
+      when={ui.dialog === 'remove-background' || ui.dialog === 'edit-picture'}
+    />
+    <LazyPart part={lazyParts.recording} when={!!ui.recording} />
     <!-- loaded on first open: it brings the music library and its synthesizer Worker -->
     {#if ui.dialog === 'background-music'}
       {#await import('./components/dialogs/BackgroundMusicDialog.svelte') then dialog}
         <dialog.default />
       {/await}
     {/if}
-    <ResizeDialog />
-    <BulkCreateDialog />
-    {#if ui.dialog === 'commands'}<CommandPalette />{/if}
-    <ShortcutsDialog />
+    <LazyPart part={lazyParts.resize} when={ui.dialog === 'resize'} />
+    <LazyPart part={lazyParts.bulk} when={ui.dialog === 'bulk'} />
+    {#if ui.dialog === 'commands'}<LazyPart part={lazyParts.commands} />{/if}
+    <LazyPart part={lazyParts.shortcuts} when={ui.dialog === 'shortcuts'} />
     <!-- a website or an app presents its HTML export; decks and designs page by page -->
     <!-- a video plays full screen instead (docs/spec/video.md, 2), loaded only for a video -->
-    {#if ui.presenting}{#if kind === 'site' || kind === 'app'}<WebPresent
+    {#if ui.presenting}{#if kind === 'site' || kind === 'app'}<LazyPart
+          part={lazyParts.webPresent}
         />{:else if kind === 'video'}{#await import('./components/video/index') then video}<video.PlayFullScreen
-          />{/await}{:else}<PresentMode />{/if}{/if}
-    {#if ui.presenter}<PresenterView />{/if}
+          />{/await}{:else}<LazyPart part={lazyParts.present} />{/if}{/if}
+    {#if ui.presenter}<LazyPart part={lazyParts.presenter} />{/if}
     <!-- toasts, confirmations and context menus -->
     <OverlayHost />
   </div>

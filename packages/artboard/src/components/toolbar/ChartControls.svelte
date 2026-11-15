@@ -23,7 +23,8 @@
   import Segmented from '../ui/Segmented.svelte'
   import Switch from '../ui/Switch.svelte'
   import ToolbarDivider from '../ui/ToolbarDivider.svelte'
-  import ChartDataDialog from './ChartDataDialog.svelte'
+  import LazyPart from '../LazyPart.svelte'
+  import { lazyParts } from '../lazy-parts'
   import { ui } from '../uiState.svelte'
 
   /**
@@ -132,7 +133,13 @@
   <Icon icon={Sheet} size={15} />
   <span class="edit-data-label">{t('Edit data')}</span>
 </button>
-<ChartDataDialog open={ui.chartData === el.id} onClose={() => (ui.chartData = null)} {el} />
+<LazyPart
+  part={lazyParts.chartData}
+  when={ui.chartData === el.id}
+  open={ui.chartData === el.id}
+  onClose={() => (ui.chartData = null)}
+  {el}
+/>
 {#if !pie && chart.type !== 'scatter'}
   <IconBtn label={t('Switch Row/Column')} onclick={() => change(switchRowColumn)}>
     <Icon icon={ArrowLeftRight} size={15} />
