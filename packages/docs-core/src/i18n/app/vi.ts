@@ -38,7 +38,6 @@ export const vi = {
   appSave: 'Lưu',
   appUpdate: 'Cập nhật',
   appInsert: 'Chèn',
-  appNew: 'Mới',
   appReady: 'Sẵn sàng',
   appParagraph: 'Đoạn văn',
   appUntitledDocx: 'Tài liệu không tên.docx',
@@ -83,7 +82,6 @@ export const vi = {
   appExportingPdfPage: 'Đang xuất PDF… trang {n} / {total}',
   appExportingHtml: 'Đang xuất HTML…',
   appExportPdf: 'Xuất PDF',
-  appExportHtml: 'Xuất HTML…',
   appExportHtmlSingle: 'HTML (một tệp)',
   appExportHtmlFolder: 'HTML (thư mục trang web .zip)',
   appExportHtmlFontUnavailable:

@@ -38,7 +38,6 @@ export const cs = {
   appSave: 'Uložit',
   appUpdate: 'Aktualizovat',
   appInsert: 'Vložit',
-  appNew: 'Nový',
   appReady: 'Připraveno',
   appParagraph: 'Odstavec',
   appUntitledDocx: 'Bez názvu.docx',
@@ -83,7 +82,6 @@ export const cs = {
   appExportingPdfPage: 'Exportování PDF… stránka {n} z {total}',
   appExportingHtml: 'Exportování HTML…',
   appExportPdf: 'Exportovat PDF',
-  appExportHtml: 'Exportovat HTML…',
   appExportHtmlSingle: 'HTML (jeden soubor)',
   appExportHtmlFolder: 'HTML (složka webu .zip)',
   appExportHtmlFontUnavailable:

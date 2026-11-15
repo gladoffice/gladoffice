@@ -124,7 +124,6 @@ html {
   --bg-hover: #f5f5f5;
   --bg-hover-subtle: #f0f2f5;
   --bg-hover-strong: #e8eaee;
-  --bg-hover-accent: #e0e4ea;
   --bg-content: #fafafa;
   --icon-muted: #b9bfc7;
   --danger: #d13438;
@@ -139,7 +138,6 @@ html {
   --danger-border: #f0c8c9;
   --success: #107c41;
   --success-bg: #eaf7ef;
-  --success-border: #c8e8d4;
   --warning: #92400e;
   /* Home's library count buttons light up in vivid yellow on hover. */
   --count-highlight: #ffd60a;
@@ -185,7 +183,6 @@ html {
   --color-border-strong: #d0d3d8;
   --color-border-brand: #0284c7;
   --color-error: #ef4444;
-  --color-error-hover: #dc2626;
 
   /* GladOffice brand (the logo kit). Sky and Coral are for graphics and accents, never
      text; text in the brand colour is Navy. Chrome only, never document content. */
@@ -358,7 +355,6 @@ html {
   --bg-hover: #333;
   --bg-hover-subtle: #333;
   --bg-hover-strong: #444;
-  --bg-hover-accent: #444;
   --bg-content: #1a1a1a;
   --icon-muted: #666;
   --danger: #d13438;
@@ -370,7 +366,6 @@ html {
   --danger-border: #5a3030;
   --success: #52c082;
   --success-bg: #20342a;
-  --success-border: #33543f;
   --warning: #fbbf24;
   --count-highlight: #ffd60a;
   --count-highlight-sheen: #fff3a0;
@@ -506,7 +501,6 @@ html {
     --bg-hover: #333;
     --bg-hover-subtle: #333;
     --bg-hover-strong: #444;
-    --bg-hover-accent: #444;
     --bg-content: #1a1a1a;
     --icon-muted: #666;
     --danger: #d13438;
@@ -518,7 +512,6 @@ html {
     --danger-border: #5a3030;
     --success: #52c082;
     --success-bg: #20342a;
-    --success-border: #33543f;
     --warning: #fbbf24;
     --count-highlight: #ffd60a;
     --count-highlight-sheen: #fff3a0;

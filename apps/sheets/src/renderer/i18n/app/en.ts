@@ -108,7 +108,6 @@ export const en = {
   appHoleSize: 'Doughnut Hole Size',
   appSelectDataSource: 'Select Data Source',
   appSeriesNeedsValues: 'Series "{name}" needs a values range (e.g. B2:B13).',
-  appChartNoRepoint: 'This chart does not support repointing its data ranges.',
   appKeepOneSeries: 'Keep at least one series.',
   appNoCategoriesToSwitch: 'No categories to switch.',
   appComboNoSelectData: 'Changing the data source of a combo chart is not supported yet.',

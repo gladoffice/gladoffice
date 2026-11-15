@@ -38,7 +38,6 @@ export const ru = {
   appSave: 'Сохранить',
   appUpdate: 'Обновить',
   appInsert: 'Вставить',
-  appNew: 'Создать',
   appReady: 'Готово',
   appParagraph: 'Абзац',
   appUntitledDocx: 'Документ без названия.docx',
@@ -86,7 +85,6 @@ export const ru = {
   appExportingPdfPage: 'Экспорт PDF… страница {n} из {total}',
   appExportingHtml: 'Экспорт HTML…',
   appExportPdf: 'Экспорт в PDF',
-  appExportHtml: 'Экспорт в HTML…',
   appExportHtmlSingle: 'HTML (один файл)',
   appExportHtmlFolder: 'HTML (папка сайта .zip)',
   appExportHtmlFontUnavailable:

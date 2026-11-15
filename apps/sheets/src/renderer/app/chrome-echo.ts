@@ -13,7 +13,7 @@ import type { WorkbookVisualObject } from '../../shared/desktop-api'
 import type { ChartDialogKind } from '../WorkbookVisuals'
 import { convertibleType } from '../visual-state'
 
-export interface SelectedChartEchoDeps {
+interface SelectedChartEchoDeps {
   readonly selectedVisual: WorkbookVisualObject | null
   readonly lazyWorkbookRef: RefObject<LazyWorkbookState | null>
   readonly adapterRef: RefObject<InMemoryWorkbookAdapter>
@@ -61,7 +61,7 @@ export function selectedChartEcho(deps: SelectedChartEchoDeps) {
   })()
 }
 
-export interface ActivePageLayoutEchoDeps {
+interface ActivePageLayoutEchoDeps {
   readonly univerRef: RefObject<UniverRuntime | null>
   readonly lazyWorkbookRef: RefObject<LazyWorkbookState | null>
   readonly pageBreakPreviewSheets: ReadonlySet<string>
@@ -88,7 +88,7 @@ export function activePageLayoutEcho(deps: ActivePageLayoutEchoDeps) {
   })()
 }
 
-export interface ChartDialogTargetEchoDeps {
+interface ChartDialogTargetEchoDeps {
   readonly chartDialog: { kind: ChartDialogKind; editKey: string } | null
   readonly lazyWorkbookRef: RefObject<LazyWorkbookState | null>
   readonly adapterRef: RefObject<InMemoryWorkbookAdapter>

@@ -110,7 +110,6 @@ export const id = {
   appHoleSize: 'Ukuran Lubang Donat',
   appSelectDataSource: 'Pilih Sumber Data',
   appSeriesNeedsValues: 'Seri "{name}" memerlukan rentang nilai (mis. B2:B13).',
-  appChartNoRepoint: 'Bagan ini tidak mendukung penetapan ulang rentang datanya.',
   appKeepOneSeries: 'Pertahankan setidaknya satu seri.',
   appNoCategoriesToSwitch: 'Tidak ada kategori untuk ditukar.',
   appComboNoSelectData: 'Mengubah sumber data bagan kombinasi belum didukung.',

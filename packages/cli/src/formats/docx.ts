@@ -29,7 +29,7 @@ import { ensureDom } from '../dom'
 import { applySectionEdits } from './docx-sections'
 export { documentHtml, notesHtml, notesMarkdown, fillFromHtml } from './docx-html'
 export { importDesignMdDocx, applyDocOps } from './docx-apply'
-export type { DocOpResult, DocOpsOutcome } from './docx-apply'
+export type { DocOpsOutcome } from './docx-apply'
 export {
   listNotes,
   listFields,

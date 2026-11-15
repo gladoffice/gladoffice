@@ -105,7 +105,6 @@ export const he = {
   appHoleSize: 'גודל חור הטבעת',
   appSelectDataSource: 'בחירת מקור נתונים',
   appSeriesNeedsValues: 'הסדרה "{name}" זקוקה לטווח ערכים (לדוגמה B2:B13).',
-  appChartNoRepoint: 'תרשים זה אינו תומך בהגדרה מחדש של טווחי הנתונים שלו.',
   appKeepOneSeries: 'השאר לפחות סדרה אחת.',
   appNoCategoriesToSwitch: 'אין קטגוריות להחלפה.',
   appComboNoSelectData: 'שינוי מקור הנתונים של תרשים משולב אינו נתמך עדיין.',

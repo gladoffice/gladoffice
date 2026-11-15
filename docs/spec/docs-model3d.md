@@ -195,7 +195,7 @@ other ops; the checks and changes in `model3d-ops.ts`):
 English in `packages/docs-core/src/i18n/ribbon/en.ts`; the other dictionaries fall back to
 English until the translators run (as for every new key on `beta`): `ribbon3dModel`
 ("3D model"), `ribbon3dModelTip`, `ribbonGroup3dModel` ("3D model"), `ribbon3dTurn`
-("Turn"), `ribbon3dView` ("View"), `ribbon3dResetView` ("Reset view"), `ribbon3dFront`
+("Turn"), `ribbon3dResetView` ("Reset view"), `ribbon3dFront`
 ("Front"), `ribbon3dLeft` ("Left"), `ribbon3dTop` ("Top"), `ribbon3dThreeQuarter`
 ("Three-quarter"), `ribbon3dReplace` ("Replace model"), `ribbon3dEdit` ("Edit in 3D
 editor"), `ribbon3dDone` ("Done"), `ribbon3dImportFailed` ("Could not import {name}").
