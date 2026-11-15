@@ -91,6 +91,7 @@ GLADOFFICE_TEST_URL=http://127.0.0.1:4174 bunx playwright test -c e2e/web/playwr
   --project=chromium --max-failures 3
 ```
 
+- A new worktree has no template pictures, hosted fonts or model files (git does not hold them): run `bun run assets:fetch` in it before a full build or a render (it reuses the packs already downloaded on this machine). Worktrees no longer need a sparse checkout.
 - Every other test mode: the template, font and picture sites, sparse builds, CI shards, the
   render harness, and WebKit and `xmllint` on this Linux box are in
   [`docs/testing/e2e.md`](docs/testing/e2e.md).
