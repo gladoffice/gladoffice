@@ -71,7 +71,6 @@
   "packages/docs-core/src/ai/ops.ts": 1928,
   "packages/docs-core/src/ai/protocol.ts": 1422,
   "packages/docs-core/src/ai/table-ops.ts": 1097,
-  "packages/docs-core/src/ai/tools.ts": 2106,
   "packages/docs-core/src/editor/decoration-extensions.ts": 1257,
   "packages/docs-core/src/editor/hf-dom.ts": 1469,
   "packages/docs-core/src/editor/pagination-gaps.ts": 1641,
