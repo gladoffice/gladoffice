@@ -41,7 +41,7 @@ import {
 import type { BlockIndex } from '@gladoffice/docs-core/pagination-index'
 
 /** What the block patches read from the pass; `gaps` takes the split floating tables' gap spacers. */
-export interface BlockPatchesInput {
+interface BlockPatchesInput {
   blocks: BlockBox[]
   blockIndex: BlockIndex
   editor: Editor
@@ -161,7 +161,7 @@ export function applyBlockPatches(input: BlockPatchesInput): void {
 }
 
 /** What the per-block layout specs read from mountPagination and its pass. */
-export interface LayoutSpecsInput {
+interface LayoutSpecsInput {
   blocks: BlockBox[]
   slices: PageSlice[]
   secList: SectionInfo[] | null
