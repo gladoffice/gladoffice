@@ -25,6 +25,7 @@ const layers = (still = new Set<number>(), scale = 1): BlurLayers => ({
   rect: () => ({ x: 0, y: 0, w: 100, h: 50 }),
   still: (_page, layer) => still.has(layer),
   scale: () => scale,
+  size: () => [1920, 1080],
 })
 
 // 30 fps, a 180-degree shutter: open for half of 33.3 ms
@@ -136,6 +137,34 @@ describe('motion blur', () => {
     const split = apart(800)
     blurScene(split, 800, opts, apart, layers())
     expect(split[0]!.ops.flatMap((op) => (op.trail ? [op.trail.count] : []))).toEqual([5, 1, 6, 1])
+  })
+
+  it('a turning or scaling run takes as many copies as fit the copy budget', () => {
+    // a full-frame camera zooming in fast: 4 copies of 1080p, the smear covers the gaps
+    const zoom = (t: number): PageDraw[] => {
+      const k = 1 + t / 200
+      return [
+        {
+          page: 0,
+          ops: [
+            { layer: 0, alpha: 1, matrix: [k, 0, 0, k, -960 * (k - 1), -540 * (k - 1)], clips: [] },
+          ],
+        },
+      ]
+    }
+    const full: BlurLayers = { ...layers(), rect: () => ({ x: 0, y: 0, w: 1920, h: 1080 }) }
+    const scene = zoom(500)
+    blurScene(scene, 500, opts, zoom, full)
+    const trail = scene[0]!.ops[0]!.trail!
+    expect(trail.moves).toHaveLength(4)
+    expect(trail.smear).toBeGreaterThan(4)
+    // a small zooming badge keeps every sample; so does a full-frame slide
+    const badge = zoom(500)
+    blurScene(badge, 500, opts, zoom, { ...full, rect: () => ({ x: 900, y: 500, w: 120, h: 80 }) })
+    expect(badge[0]!.ops[0]!.trail!.moves.length).toBeGreaterThan(4)
+    const pan = sceneAt(12)(500)
+    blurScene(pan, 500, opts, sceneAt(12), full)
+    expect(pan[0]!.ops[1]!.trail!.moves).toHaveLength(8)
   })
 
   it('an op not drawn at an end of the shutter stays where the frame has it there', () => {
@@ -250,5 +279,36 @@ describe('drawing a motion-blurred run', () => {
     expect(count('blur run-canvas')).toBe(8)
     expect(count('frame blur-canvas')).toBe(1)
     expect(log).toHaveLength(21)
+  })
+
+  it('a slide is copied at whole pixels', () => {
+    const at: number[][] = []
+    const log: string[] = []
+    const made = new Map<string, { canvas: CanvasImageSource; ctx: Ctx2D }>()
+    const scratch = (name: string) => {
+      if (!made.has(name)) {
+        const ctx = recorder(name, log)
+        if (name === 'blur') ctx.setTransform = ((...m: number[]) => void at.push(m)) as never
+        made.set(name, { canvas: { name } as unknown as CanvasImageSource, ctx })
+      }
+      return made.get(name)!
+    }
+    const op: DrawOp = {
+      layer: 0,
+      alpha: 1,
+      matrix: IDENTITY,
+      clips: [],
+      trail: {
+        count: 1,
+        moves: [translate(-2.4, 0.3), translate(2.6, 0), [1.01, 0, 0, 1.01, 0, 0]],
+      },
+    }
+    drawFrame(recorder('frame', log), [{ page: 0, ops: [op] }], () => page(1), scratch)
+    const copies = at.filter((m) => m[0] !== 1 || m[4] !== 0 || m[5] !== 0)
+    expect(copies).toEqual([
+      [1, 0, 0, 1, -2, 0],
+      [1, 0, 0, 1, 3, 0],
+      [1.01, 0, 0, 1.01, 0, 0],
+    ])
   })
 })

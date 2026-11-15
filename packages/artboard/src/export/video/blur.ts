@@ -13,6 +13,12 @@ export const MIN_TRAVEL = 2
 const SAMPLE_STEP = 2
 /** samples further apart than this (output px) are merged by a soft blur of half the gap */
 const SMEAR_GAP = 4
+/**
+ * the most output px a run's copies may cover when its move turns or scales (each copy is
+ * resampled): four 1080p frames; a move that only slides is copied at whole pixels, which
+ * costs next to nothing, and keeps every sample
+ */
+export const COPY_BUDGET = 4 * 1920 * 1080
 
 export interface BlurOptions {
   /** ms the shutter is open, centred on the frame's time */
@@ -29,33 +35,14 @@ export interface BlurLayers {
   still(page: number, layer: number): boolean
   /** page px → output px */
   scale(page: number): number
+  /** the page's size, page px */
+  size(page: number): [number, number]
 }
 
 const apply = (m: Mat, x: number, y: number): [number, number] => [
   m[0] * x + m[2] * y + m[4],
   m[1] * x + m[3] * y + m[5],
 ]
-
-/** the farthest a corner of `rect` moves from matrix `a` to `b`, in output px */
-export function travel(
-  a: Mat,
-  b: Mat,
-  rect: { x: number; y: number; w: number; h: number },
-  scale: number,
-): number {
-  let most = 0
-  for (const [x, y] of [
-    [rect.x, rect.y],
-    [rect.x + rect.w, rect.y],
-    [rect.x, rect.y + rect.h],
-    [rect.x + rect.w, rect.y + rect.h],
-  ] as const) {
-    const [ax, ay] = apply(a, x, y)
-    const [bx, by] = apply(b, x, y)
-    most = Math.max(most, Math.hypot(bx - ax, by - ay))
-  }
-  return most * scale
-}
 
 /** how many samples a layer travelling `px` output px takes (0: drawn once) */
 export function sampleCount(px: number, cap: number): number {
@@ -85,6 +72,13 @@ function apart(a: Mat, b: Mat, pts: [number, number][]): number {
   }
   return most
 }
+
+/** whether a move only slides (no turn, no scale) */
+export const slides = (m: Mat) =>
+  Math.abs(m[0] - 1) < 1e-6 &&
+  Math.abs(m[1]) < 1e-6 &&
+  Math.abs(m[2]) < 1e-6 &&
+  Math.abs(m[3] - 1) < 1e-6
 
 const lerp = (a: Mat, b: Mat, k: number): Mat => a.map((v, i) => v + (b[i]! - v) * k) as Mat
 
@@ -155,7 +149,28 @@ export function blurScene(
         if (off * scale >= 1) break
         most = Math.max(most, apart(m.open, m.close, m.pts) * scale)
       }
-      const count = sampleCount(most, opts.samples)
+      let count = sampleCount(most, opts.samples)
+      if (!slides(first.open) || !slides(first.close)) {
+        // the copies are resampled: as many as fit the budget over the run's box
+        const [pw, ph] = layers.size(draw.page)
+        let x0 = pw
+        let y0 = ph
+        let x1 = 0
+        let y1 = 0
+        for (let k = i; k < j; k++)
+          for (const [x, y] of moveOf(ops[k]!)!.pts) {
+            x0 = Math.min(x0, x)
+            y0 = Math.min(y0, y)
+            x1 = Math.max(x1, x)
+            y1 = Math.max(y1, y)
+          }
+        const area =
+          Math.max(0, Math.min(pw, x1) - Math.max(0, x0)) *
+          Math.max(0, Math.min(ph, y1) - Math.max(0, y0)) *
+          scale *
+          scale
+        count = Math.max(2, Math.min(count, Math.floor(COPY_BUDGET / Math.max(1, area))))
+      }
       // straight from the open to the frame's moment, then on to the close
       const moves: Mat[] = []
       for (let k = 0; k < count; k++) {

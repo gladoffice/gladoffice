@@ -24,6 +24,7 @@ import {
   type PieceOp,
   type SoftMask,
 } from './scene'
+import { slides } from './blur'
 
 export type Ctx2D = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D
 
@@ -59,10 +60,10 @@ export interface DrawnPage {
 
 /**
  * canvases of the frame's size for the work between layers: `page`, `layer`, `mask`, `run`,
- * `blur` and `half` (a motion-blurred run, its copies and a smear at half size) and `film`
+ * `blur` (a motion-blurred run and its copies) and `film`
  * (the frame before its grade, look.ts)
  */
-export type Scratch = (name: 'page' | 'layer' | 'mask' | 'blur' | 'run' | 'half' | 'film') => {
+export type Scratch = (name: 'page' | 'layer' | 'mask' | 'blur' | 'run' | 'film') => {
   canvas: CanvasImageSource
   ctx: Ctx2D
 }
@@ -267,9 +268,6 @@ function paintPiece(ctx: Ctx2D, p: PieceOp, page: DrawnPage, at: Mat) {
   ctx.restore()
 }
 
-/** a box of an area past which a smear is blurred at half size (a quarter of the work) */
-const HALF_SMEAR = 250_000
-
 /**
  * A run of ops that move together (blur.ts): drawn once on the `run` canvas, that picture
  * added on the `blur` canvas once per sample, moved as the sample's move (`lighter` at 1/n
@@ -306,7 +304,10 @@ function drawRun(
   b.ctx.globalAlpha = 1 / trail.moves.length
   const back = invert(at)
   for (const move of trail.moves) {
-    b.ctx.setTransform(...mul(mul(at, move), back))
+    const m = mul(mul(at, move), back)
+    // a slide is copied at whole pixels: no resampling (blur.ts COPY_BUDGET)
+    if (slides(m)) b.ctx.setTransform(1, 0, 0, 1, Math.round(m[4]), Math.round(m[5]))
+    else b.ctx.setTransform(...m)
     b.ctx.drawImage(r.canvas, x, y, w, h, x, y, w, h)
   }
   b.ctx.setTransform(1, 0, 0, 1, 0, 0)
@@ -316,24 +317,8 @@ function drawRun(
   ctx.setTransform(1, 0, 0, 1, 0, 0)
   ctx.globalAlpha = 1
   ctx.globalCompositeOperation = 'source-over'
-  if (!trail.smear) ctx.drawImage(b.canvas, x, y, w, h, x, y, w, h)
-  else if (w * h <= HALF_SMEAR) {
-    ctx.filter = `blur(${num(trail.smear)}px)`
-    ctx.drawImage(b.canvas, x, y, w, h, x, y, w, h)
-  } else {
-    // a large box: blurred at half size, then drawn back at full size
-    const half = scratch('half')
-    const hw = Math.ceil(w / 2)
-    const hh = Math.ceil(h / 2)
-    half.ctx.setTransform(1, 0, 0, 1, 0, 0)
-    half.ctx.globalAlpha = 1
-    half.ctx.globalCompositeOperation = 'copy'
-    half.ctx.filter = `blur(${num(trail.smear / 2)}px)`
-    half.ctx.drawImage(b.canvas, x, y, w, h, 0, 0, hw, hh)
-    half.ctx.filter = 'none'
-    half.ctx.globalCompositeOperation = 'source-over'
-    ctx.drawImage(half.canvas, 0, 0, hw, hh, x, y, w, h)
-  }
+  if (trail.smear) ctx.filter = `blur(${num(trail.smear)}px)`
+  ctx.drawImage(b.canvas, x, y, w, h, x, y, w, h)
   ctx.restore()
 }
 
