@@ -13,8 +13,16 @@
 // build configs; no `import type`). Every cycle is printed; a cycle with an edge not in
 // KNOWN_CYCLE_EDGES fails the check. --types adds the cycles that also need type-only
 // imports, --manifest those of the package.json dependencies; both only inform.
+//
+// --layers: the artboard's layers (ARTBOARD_LAYERS; docs/spec/architecture.md -> Artboard
+// layers). Every export of @gladoffice/artboard is a UI or a lower (model or runtime) one;
+// a lower export's value imports inside the package, static or import(), never reach a UI
+// root; the consumers import only lower exports, and their relative imports into the
+// package reach no UI root either (a test's are reported, not refused). FORBIDDEN_IMPORTS
+// lists package imports a workspace never makes, tests included.
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { dirname, join, posix, relative, resolve, sep } from 'node:path'
+const relative_ = relative
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 
@@ -31,43 +39,34 @@ const SKIP_DIRS = new Set([
 
 // Relative imports that may leave their workspace, grouped by what they reach. `from`
 // and `target` are repository-relative prefixes (a directory ends in '/') of the
-// importing file and of the file it reaches; an entry with both needs both to match.
+// importing file and of the file it reaches; an entry with both needs both to match, and
+// one with `test` covers test files only.
 const TAILWIND = 'after the Tailwind merge'
 const ENGINE = 'engine internals; no export edits to upstream'
 const GLOB_ONLY = 'import.meta.glob() takes no package names'
 const TEST_HELPER = 'a test helper or fixture, not package API'
 const VITE_CONFIG = 'loaded by the Vite config, which bundles only relative imports'
+const NODE_SCRIPT = 'a script Node runs as it is imports a module file by its path'
 
 export const ALLOWED = [
-  // packages/artboard and apps/pdf change in the Tailwind merge; their imports and the
-  // artboard files others reach move to package exports after it (one entry per folder)
+  // packages/artboard and apps/pdf change in the Tailwind merge; their own imports move to
+  // package exports after it
   { from: 'packages/artboard/', reason: TAILWIND },
   { from: 'apps/pdf/', reason: TAILWIND },
-  { target: 'packages/artboard/src/agent/', reason: TAILWIND },
-  { target: 'packages/artboard/src/animation/', reason: TAILWIND },
-  { target: 'packages/artboard/src/chart/', reason: TAILWIND },
-  { target: 'packages/artboard/src/components/', reason: TAILWIND },
-  { target: 'packages/artboard/src/data/', reason: TAILWIND },
-  { target: 'packages/artboard/src/export/', reason: TAILWIND },
-  { target: 'packages/artboard/src/fonts/', reason: TAILWIND },
-  { target: 'packages/artboard/src/gallery/', reason: TAILWIND },
-  { target: 'packages/artboard/src/i18n/', reason: TAILWIND },
-  { target: 'packages/artboard/src/island.ts', reason: TAILWIND },
-  { target: 'packages/artboard/src/keep/', reason: TAILWIND },
-  { target: 'packages/artboard/src/layout/', reason: TAILWIND },
-  { target: 'packages/artboard/src/layouts/', reason: TAILWIND },
-  { target: 'packages/artboard/src/masters/', reason: TAILWIND },
-  { target: 'packages/artboard/src/media/', reason: TAILWIND },
-  { target: 'packages/artboard/src/restyle/', reason: TAILWIND },
-  { target: 'packages/artboard/src/roles', reason: TAILWIND },
-  { target: 'packages/artboard/src/search/', reason: TAILWIND },
-  { target: 'packages/artboard/src/sound/', reason: TAILWIND },
-  { target: 'packages/artboard/src/store/', reason: TAILWIND },
-  { target: 'packages/artboard/src/stylepicker/', reason: TAILWIND },
-  { target: 'packages/artboard/src/text/', reason: TAILWIND },
-  { target: 'packages/artboard/src/types', reason: TAILWIND },
-  { target: 'packages/artboard/src/utils/', reason: TAILWIND },
-  { target: 'packages/artboard/src/video/', reason: TAILWIND },
+  // the other workspaces reach artboard modules through its lower exports (--layers); what
+  // stays relative is a Node script's import of a file by path and tests of modules no
+  // export offers (the gallery's components, i18n, shelves, the editor store)
+  { from: 'packages/templates/scripts/', target: 'packages/artboard/src/', reason: NODE_SCRIPT },
+  { from: 'packages/templates/tools/', target: 'packages/artboard/src/', reason: NODE_SCRIPT },
+  {
+    from: 'packages/templates/src/',
+    target: 'packages/artboard/src/',
+    test: true,
+    reason: TEST_HELPER,
+  },
+  { from: 'packages/stylepick/tests/', target: 'packages/artboard/src/', reason: TEST_HELPER },
+  { from: 'packages/pptx-artboard/tests/', target: 'packages/artboard/src/', reason: TEST_HELPER },
+  { from: 'apps/web/tests/', target: 'packages/artboard/src/', reason: TEST_HELPER },
   // the upstream engines keep their exports as GenOffice has them
   { from: 'packages/pdf2docx/', reason: ENGINE },
   {
@@ -112,12 +111,6 @@ export const ALLOWED = [
   { target: 'packages/stylepick/tools/prompts/translate', reason: TEST_HELPER },
   { target: 'packages/stylepick/tools/prompts/translate-core', reason: TEST_HELPER },
   { target: 'packages/stylepick/tools/engine/build-static', reason: TEST_HELPER },
-  // the CLI's esbuild raw-text plugin reads a ?raw path relative to the importing file
-  {
-    from: 'packages/cli/src/design-page.ts',
-    target: 'packages/artboard/src/styles.css',
-    reason: 'the CLI page bundle reads ?raw files by relative path',
-  },
   // repository-level tools and fixtures: not workspaces, so they have no package to import
   { target: 'tools/', reason: 'repository-level tool, not a workspace' },
   { target: 'fixtures/', reason: 'repository-level fixture, not a workspace' },
@@ -137,6 +130,92 @@ export const KNOWN_CYCLE_EDGES = [
   '@gladoffice/pptx-artboard -> @gladoffice/artboard',
   '@gladoffice/svg -> @gladoffice/artboard',
   '@gladoffice/templates -> @gladoffice/artboard',
+]
+
+/**
+ * The layers of @gladoffice/artboard. `ui`: the editor's entry modules and stores (files of
+ * the package); what reaches one of them is UI. `uiExports`: the package exports that are
+ * UI. `lower`: the model and runtime exports (the renderer is Svelte and may use the DOM,
+ * but never the editor's state); a folder pattern exports every module of that folder.
+ * `consumers`: the workspaces that may use only the lower layer.
+ */
+export const ARTBOARD_LAYERS = {
+  dir: 'packages/artboard',
+  ui: [
+    'src/Editor.svelte',
+    'src/mount.ts',
+    'src/index.ts',
+    'src/island.ts',
+    'src/store/editorStore.svelte.ts',
+    'src/components/uiState.svelte.ts',
+    'src/components/overlays.svelte.ts',
+    'src/components/host.svelte.ts',
+    'src/annotate/state.svelte.ts',
+    'src/components/responsive/preview.svelte.ts',
+    'src/components/video/state.svelte.ts',
+  ],
+  uiExports: [
+    '.',
+    './mount',
+    './island',
+    './gallery',
+    './gallery/home',
+    './style-picker',
+    './styles.css',
+  ],
+  lower: [
+    './model',
+    './types',
+    './capabilities',
+    './thumbnail',
+    './PageRenderer.svelte',
+    './video-encoder',
+    './export-fonts',
+    './template-search',
+    './style-service',
+    './style-previews',
+    './motion-showcase',
+    './pptx-saver',
+    './stylepicker/types',
+    './gallery/galleryUrl',
+    './search/lexicon-shards.mjs',
+    './animation/parallax-rate.mjs',
+    './agent/*',
+    './animation/*',
+    './chart/*',
+    './data/*',
+    './export/*',
+    './fonts/*',
+    './keep/*',
+    './layout/*',
+    './media/*',
+    './restyle/*',
+    './search/*',
+    './sound/*',
+    './utils/*',
+    './video/*',
+    './reset.css',
+    './theme.css',
+    './editor.css',
+  ],
+  consumers: [
+    'packages/templates',
+    'packages/pptx-artboard',
+    'packages/stylepick',
+    'packages/image-editor',
+    'packages/cli',
+    'apps/svg',
+    'apps/styles-site',
+  ],
+}
+
+/** Package imports a workspace never makes (`from` a folder prefix, `to` a package name). */
+export const FORBIDDEN_IMPORTS = [
+  {
+    from: 'packages/cli/',
+    to: '@gladoffice/web',
+    reason: 'the CLI reuses packages, never the web app (a shared module goes into a package)',
+  },
 ]
 
 /** True when every edge of a cycle ("a -> b -> a") is in `knownEdges`. */
@@ -311,7 +390,13 @@ const matches = (prefix, path) =>
   (prefix.endsWith('/') && (path.startsWith(prefix) || path === prefix.slice(0, -1)))
 
 function allowed(file, target, glob, allow) {
-  return allow.find((a) => matches(a.from, file) && matches(a.target, target) && (!a.glob || glob))
+  return allow.find(
+    (a) =>
+      matches(a.from, file) &&
+      matches(a.target, target) &&
+      (!a.glob || glob) &&
+      (!a.test || isTestFile(file)),
+  )
 }
 
 /** Relative specifiers that resolve outside the importing file's workspace. */
@@ -493,9 +578,156 @@ export function findCycles(graph, limit = 10000) {
   return cycles.sort()
 }
 
+const isTestFile = (path) => /(^|\/)(tests?|__tests__|e2e)\/|\.(test|spec)\.[a-z]+$/.test(path)
+
+/** The export key of `exports` that `sub` ('.' or './x/y') matches, or undefined. */
+function exportKey(exportsField, sub) {
+  if (!exportsField) return undefined
+  if (sub in exportsField) return sub
+  return Object.keys(exportsField)
+    .filter((key) => {
+      const [kp, ks = ''] = key.split('*')
+      return (
+        key.includes('*') && sub.startsWith(kp) && sub.endsWith(ks) && sub.length >= key.length - 1
+      )
+    })
+    .sort((a, b) => b.indexOf('*') - a.indexOf('*') || b.length - a.length)[0]
+}
+
+/**
+ * The first UI root the value imports of `start` reach inside the package, as a chain of
+ * files from `start` to it, or undefined. Relative imports only, static and import().
+ */
+function uiChain(root, start, uiRoots, cache) {
+  if (cache.has(start)) return cache.get(start)
+  const parent = new Map([[start, null]])
+  const queue = [start]
+  let found
+  while (queue.length && !found) {
+    const file = queue.shift()
+    if (uiRoots.has(file)) {
+      found = file
+      break
+    }
+    if (!/\.(ts|js|mjs|svelte)$/.test(file)) continue
+    for (const { spec, type, glob } of specifiers(readFileSync(join(root, file), 'utf8'))) {
+      if (type || glob || !spec.startsWith('.')) continue
+      const next = resolveFile(root, file, spec)
+      if (next && !parent.has(next) && next.startsWith(`${uiRoots.dir}/`)) {
+        parent.set(next, file)
+        queue.push(next)
+      }
+    }
+  }
+  let chain
+  if (found) {
+    chain = []
+    for (let f = found; f; f = parent.get(f)) chain.unshift(f)
+  }
+  cache.set(start, chain)
+  return chain
+}
+
+/** Findings of the layer rules: `problems` fail, `reported` (tests) only inform. */
+export function checkLayers(
+  root,
+  { layers = ARTBOARD_LAYERS, forbidden = FORBIDDEN_IMPORTS } = {},
+) {
+  const problems = []
+  const reported = []
+  const workspaces = listWorkspaces(root)
+  const ws = workspaces.find((w) => w.dir === layers.dir)
+  const uiRoots = new Set(layers.ui.map((f) => `${layers.dir}/${f}`))
+  uiRoots.dir = layers.dir
+  for (const f of uiRoots) if (!existsSync(join(root, f))) problems.push(`${f}: UI root is missing`)
+  const exp = typeof ws.json.exports === 'string' ? { '.': ws.json.exports } : ws.json.exports
+  const lower = new Set(layers.lower)
+  const ui = new Set(layers.uiExports)
+  for (const key of Object.keys(exp)) {
+    if (!lower.has(key) && !ui.has(key)) {
+      problems.push(`${layers.dir}/package.json: export ${key} is in no layer (ARTBOARD_LAYERS)`)
+    }
+  }
+  for (const key of lower) if (!(key in exp)) problems.push(`lower export ${key} is not exported`)
+  const cache = new Map()
+  const chainText = (chain) => chain.join(' -> ')
+  // each lower export that names one file
+  for (const key of lower) {
+    if (!(key in exp) || key.includes('*')) continue
+    const file = posix.join(ws.dir, exp[key])
+    const chain = uiChain(root, file, uiRoots, cache)
+    if (chain) problems.push(`export ${key} reaches the UI: ${chainText(chain)}`)
+  }
+  for (const dir of layers.consumers) {
+    for (const file of sourceFiles(root, dir)) {
+      const test = isTestFile(file.slice(dir.length + 1))
+      const text = readFileSync(join(root, file), 'utf8')
+      for (const { line, spec, type, glob } of specifiers(text)) {
+        if (glob) continue
+        const at = `${file}:${line}`
+        let target
+        if (spec === ws.name || spec.startsWith(`${ws.name}/`)) {
+          const sub = '.' + spec.slice(ws.name.length).replace(/[?#].*$/, '')
+          const key = exportKey(exp, sub)
+          if (!key || !lower.has(key)) {
+            const hit = `${at}: ${spec} is not a lower export of ${ws.name}`
+            ;(test ? reported : problems).push(hit)
+            continue
+          }
+          target = resolveExport(ws, spec)
+        } else if (spec.startsWith('.')) {
+          target = resolveFile(root, file, spec)
+          if (!target?.startsWith(`${layers.dir}/`)) continue
+        } else continue
+        if (type || !target) continue
+        const chain = uiChain(root, target, uiRoots, cache)
+        if (chain) {
+          const hit = `${at}: ${spec} reaches the UI: ${chainText(chain)}`
+          ;(test ? reported : problems).push(hit)
+        }
+      }
+    }
+  }
+  for (const rule of forbidden) {
+    for (const w of workspaces) {
+      if (!`${w.dir}/`.startsWith(rule.from) && !rule.from.startsWith(`${w.dir}/`)) continue
+      for (const file of sourceFiles(root, w.dir)) {
+        if (!file.startsWith(rule.from)) continue
+        const target = workspaces.find((t) => t.name === rule.to)
+        for (const { line, spec } of specifiers(readFileSync(join(root, file), 'utf8'))) {
+          const named = spec === rule.to || spec.startsWith(`${rule.to}/`)
+          const relative =
+            spec.startsWith('.') &&
+            target &&
+            toPosix(relative_(root, resolve(dirname(join(root, file)), spec))).startsWith(
+              `${target.dir}/`,
+            )
+          if (named || relative) problems.push(`${file}:${line}: ${spec} (${rule.reason})`)
+        }
+      }
+    }
+  }
+  return { problems, reported }
+}
+
 function main(argv) {
   const root =
     process.env.GLADOFFICE_CHECK_ROOT ?? resolve(dirname(fileURLToPath(import.meta.url)), '..')
+  if (argv.includes('--layers')) {
+    const { problems, reported } = checkLayers(root)
+    for (const r of reported) console.log(`test helper: ${r}`)
+    if (problems.length) {
+      for (const p of problems) console.error(p)
+      console.error(
+        `check:layers: ${problems.length} import(s) break the layers (docs/spec/architecture.md -> Artboard layers).`,
+      )
+      process.exit(1)
+    }
+    console.log(
+      `check:layers: the artboard's lower exports reach no UI root; its consumers use only them (${reported.length} test import(s) reported).`,
+    )
+    return
+  }
   if (argv.includes('--cycles')) {
     const { imports, types, manifests } = packageGraphs(root)
     const known = new Set(KNOWN_CYCLE_EDGES)

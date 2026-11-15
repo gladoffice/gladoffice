@@ -1792,7 +1792,11 @@ release versions and keep their own numbers.
   `?url` suffixes. `bun run check:imports` (`tools/check-imports.mjs`, in CI) refuses the
   rest; its `ALLOWED` list names each exception with its reason, grouped by what it
   reaches:
-  - imports from and into `packages/artboard` and `apps/pdf`, until the Tailwind merge;
+  - imports from `packages/artboard` and `apps/pdf`, until the Tailwind merge;
+  - into `packages/artboard`, only the template scripts and tools Node runs as they are
+    (they import a module file by its path, with its extension) and tests that reach
+    artboard modules no export offers (the gallery's components, i18n, the editor store);
+    every other workspace uses its exports ([Artboard layers](#artboard-layers));
   - the internals of the upstream engines: their `exports` stay exactly as upstream has
     them, so a file they do not export is reached by relative path;
   - test helpers and fixtures of another workspace (its `tests/` helpers, sample pieces,
@@ -1801,8 +1805,9 @@ release versions and keep their own numbers.
   - the places whose tooling needs a path: the shell's Vite config and the `config/`
     modules it bundles (Node loads a package import there and needs file extensions),
     the patterns of `import.meta.glob()`, which takes relative or root paths only (an
-    entry may allow a file's glob patterns and nothing else), and the CLI page bundle's
-    `?raw` files.
+    entry may allow a file's glob patterns and nothing else).
+
+  An entry may cover test files only.
 
   Acceptance (`tools/tests/check-imports.test.mjs`):
   `a relative import that leaves its workspace is refused`,
@@ -1813,7 +1818,8 @@ release versions and keep their own numbers.
   `a stylesheet @import that leaves its workspace is refused`,
   `an allow-listed import is reported as allowed with its reason`,
   `an allow-listed folder covers an import of the folder itself`,
-  `only the glob patterns of a glob-only entry are allowed`.
+  `only the glob patterns of a glob-only entry are allowed`,
+  `an allow-list entry for tests covers test files only`.
 
 - Packages form no dependency cycles in the code they ship: the value imports (static and
   dynamic, by package name or by an allow-listed relative path) of everything but tests and
@@ -1875,6 +1881,63 @@ stay in artboard's `dependencies`; then those two call `svgAssetPicker()` and
 `a capability used before registration names itself`,
 `a registered capability loads on its first use, not at registration`.
 
+### Artboard layers
+
+`@gladoffice/artboard` is one package in three layers, defined by what its modules import
+rather than by folders (no file moves; the shell's chunk rules name artboard paths):
+
+- **model**: the document, its operations and the agent tools without Svelte or a browser
+  (`./model`, `./types` and the modules `check:core-env` follows from its model entries,
+  [Environment-free core packages](#environment-free-core-packages));
+- **runtime**: what draws and exports documents outside the editor: the Svelte page
+  renderer (`./PageRenderer.svelte`), thumbnails, HTML, SVG and video export, the
+  animation player. It may use Svelte and the DOM, never the editor's state;
+- **UI**: the editor. Its roots are `Editor.svelte`, `mount.ts`, `index.ts`, `island.ts`,
+  `store/editorStore.svelte.ts`, `components/{uiState,overlays,host}.svelte.ts`,
+  `annotate/state.svelte.ts`, `components/responsive/preview.svelte.ts` and
+  `components/video/state.svelte.ts`; a module that reaches one of them is UI.
+
+The renderer reads the editor through `components/canvas/host.ts` (`canvasHost`): the
+selection, `select`, the document, the zoom, `mapDocument`, the crop and text-edit state
+and whether a show is running. The editor store and the UI state provide their parts in
+their constructors (never a bare top-level call, which a bundler may drop); until then the
+host answers as a fresh editor would (nothing selected, an empty 1080 × 1080 design at
+zoom 1, no show), so a thumbnail, an export or the CLI's page renderer draws exactly as
+before without loading the editor. The host's catalog and picture-library types
+(`TemplateLibrary`, `PictureLibrary`, `TemplateCatalog`, …) live in
+`host/catalog-types.ts` and are exported by `./model`.
+
+The package's `exports` name the lower layers explicitly: single modules (`./model`,
+`./types`, `./capabilities`, `./thumbnail`, `./PageRenderer.svelte`, `./video-encoder`,
+`./export-fonts`, `./template-search`, `./style-service`, `./style-previews`,
+`./motion-showcase`, `./pptx-saver`, `./stylepicker/types`, `./gallery/galleryUrl`, two
+`.mjs` tables and the three stylesheets the CLI's page reads) and one pattern per lower
+folder (`./<folder>/*` → `./src/<folder>/*.ts` for `agent`, `animation`, `chart`, `data`,
+`export`, `fonts`, `keep`, `layout`, `media`, `restyle`, `search`, `sound`, `utils`,
+`video`). The UI exports are `.`, `./mount`, `./island`, `./gallery`, `./gallery/home`,
+`./style-picker` and `./styles.css`, for the shell only.
+
+The consumers (`packages/{templates,pptx-artboard,stylepick,image-editor,cli}`,
+`apps/{svg,styles-site}`) import artboard only through lower exports. The CLI never
+imports `@gladoffice/web`: what both need lives in a package (stylepick's brief and
+prompt readers, `createBriefs` in `@gladoffice/stylepick/picker/brief` and
+`createPrompts` in `@gladoffice/stylepick/prompt`).
+
+`bun run check:layers` (`tools/check-imports.mjs --layers`, in CI) holds this. It fails
+when an export of the package is in neither layer list (`ARTBOARD_LAYERS`), when the value
+imports (static and `import()`, followed inside the package) of a single-module lower
+export reach a UI root (it prints the chain), when a consumer imports an export that is
+not lower, when a lower module a consumer imports, by export or by an allow-listed
+relative path, reaches a UI root, and on an import `FORBIDDEN_IMPORTS` lists (the CLI's
+of `@gladoffice/web`, tests included). A consumer's test may reach UI modules: it is
+reported, not refused. A new lower export goes into `exports` and into
+`ARTBOARD_LAYERS.lower`; a new UI root into `ARTBOARD_LAYERS.ui`. Acceptance
+(`tools/tests/check-imports.test.mjs`):
+`a lower export whose value imports reach a UI root is refused with the chain`,
+`a consumer imports only lower exports; a test is reported instead`,
+`an export in no layer and a forbidden package import are refused`,
+`the artboard layers and the forbidden imports hold in this repository`.
+
 ### Environment-free core packages
 
 The code shared by the web app, the desktop app, the npm packages and the CLI lives in
@@ -1916,7 +1979,7 @@ there and a one-line reason. The allowed uses are of three kinds:
   page-side half of `html2docx` (its browser comes from the injected `BrowserDriver`);
 - defaults a host can replace: `xlsx-wasm`'s worker when no `workerFactory` is given.
 
-The model layer of `@gladoffice/artboard` (Artboard layers) keeps the
+The model layer of `@gladoffice/artboard` ([Artboard layers](#artboard-layers)) keeps the
 same rule from its entries (`src/model.ts`, `src/export/video/encoder.ts`,
 `src/agent/{design-ops,tools,critic,validate}.ts`, `src/layout/resolve.ts`,
 `src/keep/fit.ts`, `src/video/rows.ts`): every module their value imports reach inside the
