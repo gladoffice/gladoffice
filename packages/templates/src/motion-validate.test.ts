@@ -808,7 +808,7 @@ describe('validator: film post (docs/spec/motion/film-post.md, 10.5)', () => {
     expect(film(errorsOf(doc([shape('a', { animation: graded })])))).toEqual([])
     const over = kf([{ offset: 1, saturate: 5 }])
     expect(film(errorsOf(doc([shape('a', { animation: over })])))).toEqual([
-      'page 0: a: keyframes params.kf keyframe 0: saturate must be a number in 0–4',
+      'page0#a: keyframes params.kf keyframe 0: saturate must be a number in 0–4',
     ])
   })
 })
