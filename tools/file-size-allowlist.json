@@ -74,7 +74,6 @@
   "packages/docs-core/src/ai/tools.ts": 2106,
   "packages/docs-core/src/editor/convert.ts": 3833,
   "packages/docs-core/src/editor/decoration-extensions.ts": 1257,
-  "packages/docs-core/src/editor/extensions/tables.ts": 1096,
   "packages/docs-core/src/editor/hf-dom.ts": 1469,
   "packages/docs-core/src/editor/pagination-gaps.ts": 1641,
   "packages/docs-core/src/editor/protected-render.ts": 2473,
