@@ -1695,10 +1695,10 @@ unit: "px" }`), `font.weight.<role>` (`fontWeight`) and `font.leading.<role>` (`
     "$description": "Risograph: GladOffice style tokens, generated from the style data",
     "$extensions": { "com.gladoffice.style": { "id": "risograph", "name": "Risograph",
       "schemes": ["light", "dark"], "ratio": 1.25,
-      "css": { "border": "none", "rule": "2px solid var(--color-border)", "shadow-1": "none", "shadow-2": "none" } } },
+      "css": { "border": "none", "rule": "4px dotted var(--color-border)", "shadow-1": "none", "shadow-2": "none" } } },
     "color": { "light": { "bg": { "$type": "color", "$value": { "colorSpace": "srgb",
-      "components": [0.9608, 0.9451, 0.9137], "hex": "#f5f1e9" } }, … }, "dark": { … } },
-    "font": { "family": { "heading": { "$type": "fontFamily", "$value": ["Archivo Black", "sans-serif"] }, … },
+      "components": [1, 0.9765, 0.9412], "hex": "#fff9f0" } }, … }, "dark": { … } },
+    "font": { "family": { "heading": { "$type": "fontFamily", "$value": ["Anton", "sans-serif"] }, … },
       "size": { "display": { "$type": "dimension", "$value": { "value": 49, "unit": "px" } }, … },
       "weight": { … }, "leading": { … } },
     "space": { "1": { "$type": "dimension", "$value": { "value": 4, "unit": "px" } }, … },
@@ -1706,11 +1706,13 @@ unit: "px" }`), `font.weight.<role>` (`fontWeight`) and `font.leading.<role>` (`
   }
   ```
 
-- **links.json.** `{ id, name, page, pictures: [{ theme, url, thumb }], fonts: [{ family,
-css }] }`: the style's page on the style site (`<site>styles/<id>`), its showcase pictures
-  (`stimuli/manifest.json`, themes still, scene and person in that order, on the picture
-  site their name says) with their thumbnails, and each family's stylesheet on the font site.
-  Pictures are linked, never copied: they are not in the repository (6, Image library).
+- **links.json.** `{ id, name, page, pictures: [{ theme, url, thumb }],
+fonts: [{ family, roles, css }] }`: the style's page on the style site
+  (`https://gladoffice.com/styles/<id>`), its showcase pictures (`stimuli/manifest.json`,
+  themes still, scene and person in that order, on the picture site their name says) with
+  their thumbnails, and each family's stylesheet on the font site with the roles it plays
+  (CJK faces included). Pictures are linked, never copied: they are not in the repository
+  (6, Image library).
 - **DESIGN.md.** `stylePrompt` with `kind: 'designmd'` in English, fonts from the GladOffice
   font site, and the pictures as its examples (8.1, "Examples to study").
 

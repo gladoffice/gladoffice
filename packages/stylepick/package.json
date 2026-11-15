@@ -18,7 +18,8 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "validate": "bun tools/validate.ts"
+    "validate": "bun tools/validate.ts",
+    "bundle": "bun tools/export/bundles.ts"
   },
   "dependencies": {
     "@gladoffice/artboard": "*",

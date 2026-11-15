@@ -20,6 +20,7 @@ const ENTRIES = [
   'src/designmd/index.ts',
   'src/picker/index.ts',
   'src/tokens/index.ts',
+  'tools/export/bundles.ts',
 ]
 const SPECIFIER =
   /(?:^|[\s;}])(?:import|export)\s(?:[^'"`;]*?\sfrom\s)?['"]([^'"]+)['"]|import\(\s*['"]([^'"]+)['"]\s*\)/g

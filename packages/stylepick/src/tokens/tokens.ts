@@ -203,7 +203,7 @@ export function designTokens(d: StylePromptData): DesignTokens {
 }
 
 /** a font stack as CSS: every family quoted, the generic last */
-export const fontStack = (list: readonly string[]) =>
+const fontStack = (list: readonly string[]) =>
   list.map((f, i) => (i < list.length - 1 ? `'${f}'` : f)).join(', ')
 
 /** The colour declarations of one scheme, in token order. */
