@@ -1316,9 +1316,8 @@ report`, `a report names the last uncaught error unless it is the one reported`,
 editor's Copy error details goes to the host's handler` (`packages/platform/tests/error-report.test.ts`);
   `an editor frame opens the issue page and copies a report with its kind and the last
 uncaught error, without its file name, and tells the shell`
-  (`apps/web/tests/editor-runtime-error-report.test.ts`); `a Docs error toast offers
-Report on GitHub` (`apps/docs/tests/toast-error-report.test.ts`); `a Sheets error
-toast offers Report on GitHub` (`apps/sheets/tests/toast-error-report.test.ts`); `a
+  (`apps/web/tests/editor-runtime-error-report.test.ts`); `an editor error toast offers
+Report on GitHub` (Docs and Sheets share the toast: `packages/ui/tests/toast-host.test.ts`); `a
 failed action's toast offers Report on GitHub` (`packages/artboard/src/components/overlays.test.ts`);
   `a failed import shows its error in the status line with Report on GitHub`
   (`apps/music/tests/import-export.test.ts`); `a failed Word export shows its error with

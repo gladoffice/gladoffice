@@ -31,7 +31,7 @@ import {
 import { distributeSelectedColumns } from '@gladoffice/docs-core/editor/table-sizing'
 import { updateSelectedTableAttrs } from '@gladoffice/docs-core/editor/table-properties'
 import { overlayLiveRowFlags } from '@gladoffice/docs-core/pagination-lines'
-import { setToastEmitter } from '@gladoffice/docs-core/components/toast-bus'
+import { setToastEmitter } from '@gladoffice/ui/toast-bus'
 import { rowPatchFor } from '../src/renderer/table-dialog-values'
 
 ;(globalThis as { CSS?: unknown }).CSS ??= { escape: (s: string) => s }

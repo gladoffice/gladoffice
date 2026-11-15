@@ -1940,6 +1940,8 @@ everything it imports, is free of React and of the barrel
 | `@gladoffice/ui/svelte/ColorPicker.svelte`                   | Word-style palette (`gcp-` classes, `color-picker.css`); labels and palette are props |
 | `@gladoffice/ui/svelte/ColorDropdown.svelte`                 | Colour tool or well with the palette, optionally an Excel split button                |
 | `@gladoffice/ui/svelte/menu`                                 | `MenuOption`, `EditableMenuOption`, the caret SVG, option index helpers               |
+| `@gladoffice/ui/svelte/ToastHost.svelte`                     | The editors' toast (Docs, Sheets); label as prop, `--app-toast-*` colours             |
+| `@gladoffice/ui/toast-bus`                                   | `showToast` (success, error, info), `setToastEmitter`; per editor frame               |
 | `@gladoffice/ui/FileMenu.svelte`                             | The shared File menu                                                                  |
 | `@gladoffice/ui/popover-dismiss`                             | `installPopoverDismiss`, `dismissPopover`, `closeOnEscape`                            |
 | `@gladoffice/ui/color-palette`                               | `THEME_COLORS`, `THEME_COLOR_SHADES`, `STANDARD_COLORS`                               |
