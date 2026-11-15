@@ -87,6 +87,11 @@ the layout.
   the sheets, never your transcript or the JSON; it writes notes as `time · where · problem →
   change`, worst first, and you fix only what it names. A scene that would pass as a slide (a layout
   of text and pictures with no acting subject) is redone, not polished.
+- **Variety across a batch:** the recipes are a vocabulary, not a formula. Vary the subject,
+  camera language, transition kinds, palette and pacing per film and per style; no two
+  templates in a batch share a shot sequence or a signature move (compare the shot tables before
+  building). The cold reviewer also flags a film that "looks like the reference demo" (the
+  screenshot + cursor software demo) or like another template of the batch.
 
 ## Batches
 

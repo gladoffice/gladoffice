@@ -23,7 +23,7 @@ const dataUrl = (svg: string) => `data:image/svg+xml;base64,${btoa(svg)}`
 export const ARROW_POINTER_SRC = dataUrl(POINTER(ARROW_POINTER_PATH))
 export const HAND_POINTER_SRC = dataUrl(POINTER(HAND_POINTER_PATH))
 
-export const VIDEO_MOTION_GUIDE = `Motion for a video: read this before you make or rework a video's motion. A video moves like a film when a camera travels through one world and every cut has a cause; it reads as slides when each scene is a layout that fills, holds and gets replaced. Ops and fields: guide video and guide animation.
+export const VIDEO_MOTION_GUIDE = `Motion for a video: read this before you make or rework a video's motion. A video moves like a film when a camera travels through one world and every cut has a cause; it reads as slides when each scene is a layout that fills, holds and gets replaced. The recipes below are a vocabulary to mix, not a formula: pick the subject, camera language, transitions, palette and pacing from this video's own style and brief. Ops and fields: guide video and guide animation.
 
 ### 1. Treatment, before any op
 

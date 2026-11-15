@@ -776,6 +776,11 @@ photo travel promo carried by a sail (recipes 11-20). Every snippet below comes 
 template that passes the validator and was checked frame by frame with `render --time` or in
 the MP4. The sizes are for a 1920 × 1080 video at 122 bpm (a beat is 492 ms).
 
+The recipes are a vocabulary to mix, not a formula: each film picks its own subject, camera
+language, transition kinds, palette and pacing from its style and brief. No two templates in a
+batch share a shot sequence or a signature move; the software demo of recipe 21 (owner-approved
+reference, 2026-11-15) is one example among several, not a template to copy.
+
 Plan before any JSON (TASTE.md 15, Plan): the treatment, the shot table with its lint and the
 beat map. The recipes serve the plan; a film made of recipes without one is a slideshow with
 better animation. Five rules from the Remotion study (TASTE.md 15, rules 10-14) decide most of
