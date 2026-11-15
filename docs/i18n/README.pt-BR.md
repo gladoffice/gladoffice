@@ -8,6 +8,8 @@ Baseada no GenOffice da Mainfunc, Inc., sob Apache-2.0. O histórico original é
 
 ## Configurar o ambiente de desenvolvimento
 
+Para um clone rápido, `git clone --filter=blob:none https://github.com/gladoffice/gladoffice` baixa os arquivos de commits mais antigos apenas quando um comando precisa deles.
+
 Depois de clonar, e de novo após cada pull, execute os dois comandos na raiz do repositório:
 
     bun install            # dependencies
