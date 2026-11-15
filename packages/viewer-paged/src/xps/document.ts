@@ -5,6 +5,7 @@
  * ones restored first) and released with the document, its pictures taken only from the
  * package. Save As draws the same SVG, with its fonts and pictures inline, onto a canvas.
  */
+import { bytesToDataUrl } from '@gladoffice/platform/base64'
 import { trustedHtml } from '@gladoffice/platform/trusted-types'
 import { PagedError, type PagedDocument, type Raster } from '../paged'
 import { encodePng } from '../png'
@@ -23,15 +24,6 @@ import { pageReferences, renderPage, type PageResources, type PictureSource } fr
 /** Save As draws XPS pages at 150 dpi */
 const RASTER_DPI = 150
 let documents = 0
-
-function base64(bytes: Uint8Array): string {
-  let binary = ''
-  for (let i = 0; i < bytes.length; i += 0x8000)
-    binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000))
-  return btoa(binary)
-}
-
-const dataUrl = (bytes: Uint8Array, type: string) => `data:${type};base64,${base64(bytes)}`
 
 interface LoadedPicture {
   bytes: Uint8Array
@@ -168,7 +160,7 @@ export async function openXpsDocument(bytes: Uint8Array): Promise<PagedDocument>
         if (!picture) return null
         let url: string
         if (inline || typeof URL.createObjectURL !== 'function')
-          url = dataUrl(picture.bytes, picture.type)
+          url = bytesToDataUrl(picture.bytes, picture.type)
         else {
           picture.url ??= URL.createObjectURL(
             new Blob([picture.bytes as Uint8Array<ArrayBuffer>], { type: picture.type }),
@@ -201,7 +193,8 @@ export async function openXpsDocument(bytes: Uint8Array): Promise<PagedDocument>
       const faces = [...used.values()]
         .filter((f): f is { family: string; bytes: Uint8Array } => !!f)
         .map(
-          (f) => `@font-face{font-family:"${f.family}";src:url(${dataUrl(f.bytes, 'font/ttf')})}`,
+          (f) =>
+            `@font-face{font-family:"${f.family}";src:url(${bytesToDataUrl(f.bytes, 'font/ttf')})}`,
         )
       if (faces.length) {
         const style = document.createElementNS('http://www.w3.org/2000/svg', 'style')

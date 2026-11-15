@@ -32,6 +32,7 @@ import {
   fillMissingRunFonts,
   isForeignPasteHtml,
 } from '@gladoffice/docs-core/editor/paste-web-html'
+import { blobToDataUrl } from '@gladoffice/platform/base64'
 import { trustedHtml } from '@gladoffice/platform/trusted-types'
 import { insertImageFromDataUrl } from '@gladoffice/docs-core/editor/image-actions'
 import {
@@ -298,14 +299,14 @@ export function createDocumentEditor(
           // image-only copies keep the bitmap even when text/plain carries the
           // source URL (browser "Copy image" does that) — Word pastes the picture
           if (imageFile && (!text.trim() || imageOnlyHtml)) {
-            const reader = new FileReader()
-            reader.onload = () => {
-              const ed = editorRef.current
-              if (ed && typeof reader.result === 'string') {
-                void insertImageFromDataUrl(ed, reader.result, 'Image (pasted)')
-              }
-            }
-            reader.readAsDataURL(imageFile)
+            // an unreadable picture pastes nothing
+            void blobToDataUrl(imageFile).then(
+              (dataUrl) => {
+                const ed = editorRef.current
+                if (ed) void insertImageFromDataUrl(ed, dataUrl, 'Image (pasted)')
+              },
+              () => {},
+            )
             return true
           }
           // a bitmap-less web image copy is never fetched (no third-party

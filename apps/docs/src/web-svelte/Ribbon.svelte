@@ -28,6 +28,7 @@
   import { pickModelFile } from './model3d-pick'
   import { loadModel3dActions } from './model3d-load'
   import { FEATURE_3D } from '@gladoffice/platform/features'
+  import { blobToDataUrl } from '@gladoffice/platform/base64'
   import type { Model3dCommand } from '../renderer/picture-tab-actions'
   import { createRibbonLayout } from './ribbon-layout.svelte'
   import DocumentMenu from './DocumentMenu.svelte'
@@ -584,14 +585,6 @@
         }),
       )
       .catch(report)
-  }
-  function blobToDataUrl(blob: Blob): Promise<string> {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader()
-      reader.onload = () => resolve(reader.result as string)
-      reader.onerror = () => reject(reader.error)
-      reader.readAsDataURL(blob)
-    })
   }
   async function applyPicture(dataUrl: string) {
     const session = pictureSession

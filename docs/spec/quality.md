@@ -1160,6 +1160,14 @@ sink goes through the one svelte-html policy, created once`, `script URLs pass o
 page origin or blob:`, `reports Trusted Types violations for the named policies without
 enforcing them yet`, `text and colours from the document cannot add markup to the chart
 SVG`.
+- **Base64 and data URLs have one helper.** Bytes become base64 with `toBase64` and back with
+  `fromBase64`, bytes become a `data:` URL with `bytesToDataUrl`, and a blob or file becomes
+  one with `blobToDataUrl` (`@gladoffice/platform/base64`; the browser's `FileReader`, which
+  rejects with the reader's error). Callers that must not fail keep their own fallback
+  around it (a dropped or pasted picture that cannot be read is skipped). Acceptance:
+  `bytesToDataUrl writes the type and the base64 of the bytes`, `blobToDataUrl resolves with
+the reader's data URL`, `blobToDataUrl rejects with the reader's error`
+  (`packages/platform/tests/base64.test.ts`).
 
 ## Release process
 
