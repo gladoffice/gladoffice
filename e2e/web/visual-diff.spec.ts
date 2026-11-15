@@ -177,6 +177,16 @@ test.describe('pdf', () => {
       },
     ],
     [
+      'dialog page numbers',
+      async (page) => {
+        const frame = await samplePdfOpen(page)
+        await pdfTab(frame, 'pages')
+        const numbers = frame.getByRole('button', { name: 'Page numbers', exact: true })
+        await ribbonCommand(frame, numbers, /^Header, footer/)
+        await expect(frame.getByTestId('page-numbers-submit')).toBeVisible()
+      },
+    ],
+    [
       'menu zoom',
       async (page) => {
         const frame = await samplePdfOpen(page)
@@ -312,6 +322,99 @@ async function selectText(frame: FrameLocator) {
   return element
 }
 
+/** a command from the command palette (Commands in the top bar) */
+async function paletteCommand(frame: FrameLocator, label: string) {
+  await frame.getByTitle('Search all commands (Ctrl+K)').click()
+  await frame.getByRole('textbox', { name: 'Search commands' }).fill(label)
+  await frame.getByRole('dialog', { name: 'Commands' }).getByText(label, { exact: true }).click()
+}
+
+/** a File menu item */
+async function fileMenuItem(frame: FrameLocator, label: string) {
+  await frame.locator('.gladoffice-file-menu-trigger').click()
+  await frame.getByRole('menuitem', { name: label, exact: true }).click()
+}
+
+/**
+ * The dialogs and views the artboard editor loads when first shown (editors/design.md, First
+ * open), each in its open state: Slides only and desktop only (a phone reaches them through
+ * other menus; the components are the same), kept short for run time.
+ */
+const loadedOnUse: [string, (frame: FrameLocator) => Promise<void>][] = [
+  [
+    'dialog export',
+    async (frame) => {
+      await fileMenuItem(frame, 'Export design')
+      await expect(frame.getByRole('dialog', { name: 'Export' })).toBeVisible()
+    },
+  ],
+  [
+    'dialog print',
+    async (frame) => {
+      await fileMenuItem(frame, 'Print…')
+      await expect(frame.getByRole('dialog', { name: 'Print' })).toBeVisible()
+    },
+  ],
+  [
+    'dialog commands',
+    async (frame) => {
+      await frame.getByTitle('Search all commands (Ctrl+K)').click()
+      await expect(frame.getByRole('dialog', { name: 'Commands' })).toBeVisible()
+    },
+  ],
+  [
+    'dialog shortcuts',
+    async (frame) => {
+      await paletteCommand(frame, 'Keyboard shortcuts')
+      await expect(frame.getByRole('dialog', { name: /shortcuts/i })).toBeVisible()
+    },
+  ],
+  [
+    'dialog custom shows',
+    async (frame) => {
+      await paletteCommand(frame, 'Custom slide show…')
+      await expect(frame.getByRole('dialog', { name: 'Custom Shows' })).toBeVisible()
+    },
+  ],
+  [
+    'dialog bulk',
+    async (frame) => {
+      await paletteCommand(frame, 'Bulk create from spreadsheet…')
+      await expect(frame.getByRole('dialog', { name: 'Bulk create' })).toBeVisible()
+    },
+  ],
+  [
+    'dialog header footer',
+    async (frame) => {
+      await railPanel(frame, 'Text')
+      await frame.getByRole('button', { name: /Header & Footer/ }).click()
+      await expect(frame.getByRole('dialog', { name: 'Header & Footer' })).toBeVisible()
+    },
+  ],
+  [
+    'dialog equation',
+    async (frame) => {
+      await railPanel(frame, 'Elements')
+      await frame.getByRole('button', { name: 'Equation', exact: true }).click()
+      await expect(frame.getByRole('dialog', { name: 'Equation' })).toBeVisible()
+    },
+  ],
+  [
+    'view sorter',
+    async (frame) => {
+      await frame.getByRole('button', { name: 'Slide Sorter' }).click()
+      await expect(frame.getByRole('button', { name: 'Normal' }).first()).toBeVisible()
+    },
+  ],
+  [
+    'view outline',
+    async (frame) => {
+      await frame.getByRole('button', { name: 'Outline view' }).click()
+      await expect(frame.getByRole('button', { name: 'Normal' }).first()).toBeVisible()
+    },
+  ],
+]
+
 /**
  * The left rail's panels (phones: bottom tabs). Slides opens every one; the other kinds only
  * those whose content depends on the kind, as the rest are the same components (kept short
@@ -365,6 +468,15 @@ for (const kind of kinds)
           await expect(frame.getByRole('menuitem').first()).toBeVisible()
         },
       ],
+      ...(kind.name !== 'slides'
+        ? []
+        : loadedOnUse.map(([name, open]): [string, Step] => [
+            name,
+            async (page, at) => {
+              test.skip(at.phone, 'desktop only')
+              await open(await template(page, kind.category))
+            },
+          ])),
       // a rail button hovered and focused: the same in every kind, so Slides only
       ...(kind.name !== 'slides'
         ? []
