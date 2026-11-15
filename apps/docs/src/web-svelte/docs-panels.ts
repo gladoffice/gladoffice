@@ -4,7 +4,7 @@ import { lazyPart } from './lazy-part.svelte'
 /**
  * Docs' side panels, each loaded when it first opens (editors.md, Docs, First open);
  * Find stays in the first open. The idle preload fetches them for an open Docs tab
- * (`onUseAfterOpen` in apps/web/vite.config.ts).
+ * (`onUseAfterOpen` of `kindBuild` in apps/web/src/shell-registry.ts).
  */
 export const docsPanels = {
   navigation: lazyPart(() => import('./NavigationPane.svelte')),

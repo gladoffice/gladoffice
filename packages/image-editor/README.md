@@ -19,6 +19,7 @@ on RGBA buffers, tested without a browser. Remove Background's dialog is `@glado
 ## Layout
 
 - `src/ImageEditor.svelte`, `src/ImageModal.svelte`, `src/ImageTab.svelte`, `src/shell.svelte.ts`: the UI.
+- `src/editor/`: the editor's state, logic and child components (`ImageEditor.svelte` is the frame).
 - `src/tools/`: the tool registry and handlers; `src/packs/`: packs that add tools, commands and panels.
 - `src/layers/`, `src/adjust/`, `src/filters/`, `src/text/`, `src/size/`: layers, adjustments, filters, text, image size.
 - `src/formats/`: format readers and writers (PSD, TIFF, GIF, AVIF, HEIC, ICO, BMP, TGA, PDF page), loaded on use.

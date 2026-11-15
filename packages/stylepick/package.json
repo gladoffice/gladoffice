@@ -12,12 +12,14 @@
     "./designmd": "./src/designmd/index.ts",
     "./designmd/import": "./src/designmd/import.ts",
     "./picker": "./src/picker/index.ts",
-    "./prompt": "./src/prompt/index.ts"
+    "./prompt": "./src/prompt/index.ts",
+    "./tokens": "./src/tokens/index.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "validate": "bun tools/validate.ts"
+    "validate": "bun tools/validate.ts",
+    "bundle": "bun tools/export/bundles.ts"
   },
   "dependencies": {
     "@gladoffice/artboard": "*",

@@ -1604,7 +1604,8 @@ is fetched once`.
       an editor loads on first use, never at its opening, that the user very likely
       reaches soon (Docs' ribbon tabs other than Home, its dialogs and panels; editors.md,
       Docs, First open). They are listed per editor with their reason (`onUseAfterOpen`
-      in `apps/web/vite.config.ts`, written to `editor-preload.json` → `onUse`), are kept
+      in its `kindBuild` entry, `apps/web/src/shell-registry.ts`, written to
+      `editor-preload.json` → `onUse`), are kept
       for offline use like the likely parts, and follow every rule of the idle preload:
       unmetered only, low priority, after 10 s idle, paused by user activity (`the idle
 preload fetches the on-use parts of open editors first`, `an editor's on-use files
@@ -1621,8 +1622,8 @@ are prefetched for offline use and not part of its opening`).
     the Home tab uses at once). Rare or heavy parts (OCR, the office converter, AI,
     other interface languages, rare dialogs) load on first use, so offline they need a
     first use online. The likely parts are listed per editor in one place, each with
-    its reason (`likelyAfterOpen` in `apps/web/vite.config.ts`, written to
-    `editor-preload.json` → `likely`); `tools/check-web-build.mjs` checks that they are
+    its reason (`likelyAfterOpen` in its `kindBuild` entry, `apps/web/src/shell-registry.ts`,
+    written to `editor-preload.json` → `likely`); `tools/check-web-build.mjs` checks that they are
     in the editor's offline list and not in its opening (`an editor's likely files are
 prefetched for offline use and not part of its opening`).
   - Measured 2026-11-10 (production build, Chromium, cold cache, unmetered, 40 Mbit/s,

@@ -112,11 +112,15 @@ describe('the ribbon renders every tab from the command registry', () => {
 })
 
 describe('every registry command is handled by the chrome or the dispatcher', () => {
-  // The dispatcher (ribbon-actions.ts) and the controller's own cases (App.tsx,
-  // the page-layout and pivot actions) name every command they handle.
+  // The dispatcher (ribbon-actions.ts and its parts) and the controller's own cases
+  // (App.tsx and app/ribbon-dispatch.ts, the page-layout and pivot actions) name every
+  // command they handle.
   const dispatcher = [
     'renderer/ribbon-actions.ts',
+    'renderer/ribbon-actions/view-insert-commands.ts',
+    'renderer/ribbon-actions/style-commands.ts',
     'renderer/App.tsx',
+    'renderer/app/ribbon-dispatch.ts',
     'renderer/page-layout-actions.ts',
     'renderer/app-constants.ts',
   ]

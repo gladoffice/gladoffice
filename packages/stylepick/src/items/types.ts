@@ -1,6 +1,35 @@
 // SPDX-License-Identifier: Apache-2.0
 /** The item libraries (docs/spec/stylepick.md section 4). */
-import type { StrokeKind } from '@gladoffice/artboard/model'
+
+/**
+ * The drawn line kinds, as artboard's `StrokeKind` names them. Spelled out here so the style
+ * data needs no artboard import (docs/spec/stylepick.md 8.2); `tests/data-closure.test.ts`
+ * keeps the two types equal.
+ */
+export type StrokeKind =
+  | 'hand-drawn'
+  | 'yarn'
+  | 'stitch'
+  | 'chalk'
+  | 'woodcut'
+  | 'brush'
+  | 'crayon'
+  | 'machine-stitch'
+  | 'sashiko'
+  | 'back-stitch'
+  | 'darning'
+  | 'topstitch'
+  | 'saddle-stitch'
+  | 'stem-stitch'
+  | 'cross-stitch'
+  | 'blanket-stitch'
+  | 'jute'
+  | 'cotton-cord'
+  | 'braid'
+  | 'wire'
+  | 'beads'
+  | 'chain'
+  | 'zipper'
 
 export const ITEMS = [
   'colour',

@@ -1,0 +1,85 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
+import type { RefObject, Dispatch, SetStateAction } from 'react'
+import { showToast } from '../toast-bus'
+import type { UniverRuntime } from '../univer-state'
+import { ILayoutService } from '@univerjs/ui'
+import type { WorkbookFile } from '../../shared/desktop-api'
+import { t } from '../i18n/locale'
+
+export interface InspectWorkbookDeps {
+  readonly univerRef: RefObject<UniverRuntime | null>
+  readonly workbookOpeningRef: RefObject<boolean>
+  readonly setOpeningWorkbook: Dispatch<SetStateAction<boolean>>
+  readonly setMessage: Dispatch<SetStateAction<string>>
+  readonly openLazyWorkbook: (
+    opened: WorkbookFile,
+    opts?: { onInitialRangeLoaded?: () => void },
+  ) => Promise<boolean>
+  readonly setNeedsSave: Dispatch<SetStateAction<boolean>>
+}
+
+/// File › Open through the shell picker, and the grid focus handed back after a load; the
+/// App controller delegates here with the values it reads at call time.
+export function inspectWorkbook(deps: InspectWorkbookDeps) {
+  const {
+    univerRef,
+    workbookOpeningRef,
+    setOpeningWorkbook,
+    setMessage,
+    openLazyWorkbook,
+    setNeedsSave,
+  } = deps
+  // A workbook loaded into an already-mounted view (the prewarmed spare) can
+  // leave document focus on a node Univer no longer reads keys from; hand it
+  // back to the cell editor unless chrome (AI composer, dialogs) holds it.
+  function focusSheetGrid(): void {
+    const runtime = univerRef.current
+    if (!runtime || !document.hasFocus()) return
+    const active = document.activeElement
+    const chromeHoldsFocus =
+      active !== null &&
+      active !== document.body &&
+      active.isConnected &&
+      !active.closest('#univer-container')
+    if (chromeHoldsFocus) return
+    runtime.univer.__getInjector().get(ILayoutService).focus()
+  }
+
+  async function handleInspectWorkbook(): Promise<void> {
+    if (workbookOpeningRef.current) return
+    workbookOpeningRef.current = true
+    setOpeningWorkbook(true)
+    const finishOpening = (): void => {
+      workbookOpeningRef.current = false
+      setOpeningWorkbook(false)
+      focusSheetGrid()
+    }
+    try {
+      if (!window.desktopApi) {
+        throw new Error(t('appBridgeUnavailable'))
+      }
+      const selected = await window.desktopApi.selectWorkbook()
+      if (!selected) {
+        setMessage(t('appOpenCanceled'))
+        finishOpening()
+        return
+      }
+      if (!(await openLazyWorkbook(selected, { onInitialRangeLoaded: finishOpening }))) {
+        finishOpening()
+        setMessage(t('appOpenFailed'))
+        return
+      }
+      // A new workbook is blank (unsavedNew): nothing to save until its first edit, so
+      // Save stays disabled (docs/spec/shell.md, Quick access); an opened file is saved.
+      setNeedsSave(false)
+      setMessage(t('appOpened', { name: selected.name }))
+      // a CSV larger than a sheet: say what was left out, as Excel does
+      if (selected.truncatedRows || selected.truncatedColumns) showToast(t('appCsvCut'), 'error')
+    } catch (error: unknown) {
+      setMessage(error instanceof Error ? error.message : t('appOpenFailed'))
+      finishOpening()
+    }
+  }
+  return { focusSheetGrid, handleInspectWorkbook }
+}
