@@ -92,7 +92,11 @@
     width: 36px;
     height: 36px;
   }
-  /* the pressed tool's look is in ImageEditor.svelte, after the shared hover rule it outranks */
+  .pe-rail button[aria-pressed='true'] {
+    background: var(--bg-selected, var(--bg-hover));
+    color: var(--accent, var(--color-btn-primary));
+    border-color: var(--border-strong);
+  }
   /* the small arrow in the corner of a group with more tools */
   .pe-rail .pe-more {
     position: absolute;

@@ -459,6 +459,13 @@
     border-radius: var(--radius-6, 6px);
     background: none;
   }
+  /* a popup's rows (src/editor/PopupMenus.svelte): they outrank the shared button rule above */
+  .pe-root :global(.pe-popup button) {
+    justify-content: flex-start;
+    gap: 8px;
+    width: 100%;
+    white-space: nowrap;
+  }
   .pe-root :global(button:hover:not(:disabled)) {
     background: var(--bg-hover);
   }
@@ -475,16 +482,6 @@
   }
   .pe-root :global(.pe-primary:hover:not(:disabled)) {
     background: var(--color-btn-primary-hover);
-  }
-  /* the pressed tool (src/editor/ToolRail.svelte) and the checked row of a popup
-     (src/editor/PopupMenus.svelte): here, after the hover rule they outrank, as specific as it */
-  .pe-root :global(.pe-rail button[aria-pressed='true']) {
-    background: var(--bg-selected, var(--bg-hover));
-    color: var(--accent, var(--color-btn-primary));
-    border-color: var(--border-strong);
-  }
-  .pe-root :global(.pe-popup button[aria-checked='true']) {
-    background: var(--bg-selected, var(--bg-hover));
   }
   .pe-body {
     flex: 1;

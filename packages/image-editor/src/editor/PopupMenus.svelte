@@ -108,13 +108,10 @@
     background: var(--surface);
     box-shadow: var(--shadow-menu);
   }
-  .pe-popup button {
-    justify-content: flex-start;
-    gap: 8px;
-    width: 100%;
-    white-space: nowrap;
+  /* a row's layout is in ImageEditor.svelte, after the shared button rule it outranks */
+  .pe-popup button[aria-checked='true'] {
+    background: var(--bg-selected, var(--bg-hover));
   }
-  /* the checked row's look is in ImageEditor.svelte, after the shared hover rule it outranks */
   .pe-popup kbd {
     margin-inline-start: auto;
     padding-inline-start: 16px;
