@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Dev harness: what the GladOffice shell will do with the artboard editor, by hand.
+import './capabilities'
 import { LANGS } from '@gladoffice/i18n'
 import type { OfficeFile, Platform } from '@gladoffice/platform'
 import { mount, unmount } from 'svelte'

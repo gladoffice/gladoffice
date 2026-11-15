@@ -4,6 +4,7 @@
 import { trustedHtml } from '@gladoffice/platform/trusted-types'
 import { toBase64 } from '@gladoffice/platform/base64'
 import { isLottie, isSvgFile, svgDataUrl } from '../media/artwork'
+import { svgArtwork } from '../host/capabilities'
 
 const MAX_DIMENSION = 2048
 
@@ -81,7 +82,7 @@ export async function importLottieFile(
     return null
   }
   if (!isLottie(json)) return null
-  const { lottieToSvg } = await import('@gladoffice/svg/artwork')
+  const { lottieToSvg } = await svgArtwork()
   const { svg, warnings } = lottieToSvg(json)
   return { src: svgDataUrl(svg), aspect: json.w / json.h || 1, warnings: warnings.length }
 }

@@ -1,27 +1,18 @@
 // SPDX-License-Identifier: Apache-2.0
 // A large compressed embedded font takes seconds to decode, and the editor frame shares
 // the tab's thread: decode in a worker, or on the page where there is none.
-import type { EmbeddedFont } from '@gladoffice/pptx-artboard/embedded-fonts'
-
-function defaultWorker(): Worker | null {
-  if (typeof Worker === 'undefined') return null
-  try {
-    return new Worker(new URL('./fontDecode.worker.ts', import.meta.url), {
-      type: 'module',
-      name: 'gladoffice-font-decode',
-    })
-  } catch {
-    return null
-  }
-}
+import { pptxEmbeddedFonts, type PptxEmbeddedFont as EmbeddedFont } from '../host/capabilities'
 
 async function onPage(files: EmbeddedFont[]): Promise<EmbeddedFont[]> {
-  const { decodeEmbeddedFonts } = await import('@gladoffice/pptx-artboard/embedded-fonts')
+  const { decodeEmbeddedFonts } = await pptxEmbeddedFonts()
   return decodeEmbeddedFonts(files)
 }
 
-/** The decoder an import takes (`ImportOptions.decodeFonts`). */
-export function decodeFontsOffPage(createWorker: () => Worker | null = defaultWorker) {
+/**
+ * The decoder an import takes (`ImportOptions.decodeFonts`); `createWorker` is
+ * pptx-artboard's `createFontDecodeWorker`, from the `pptx()` capability.
+ */
+export function decodeFontsOffPage(createWorker: () => Worker | null) {
   return (files: EmbeddedFont[]): Promise<EmbeddedFont[]> => {
     if (!files.length) return Promise.resolve([])
     const worker = createWorker()

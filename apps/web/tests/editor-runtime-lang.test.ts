@@ -10,7 +10,7 @@ const state = vi.hoisted(() => ({
   contextLang: undefined as string | undefined,
   finish: undefined as (() => void) | undefined,
 }))
-vi.mock('../../../packages/artboard/src/island.ts', () => ({
+vi.mock('../src/artboard-island.ts', () => ({
   mountEditor: (_root: HTMLElement, context: { lang: string }) => {
     state.contextLang = context.lang
     // the deck is still opening

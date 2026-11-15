@@ -52,8 +52,8 @@ specification.
 A large compressed (MTX) face takes seconds to decode, and an editor frame shares the
 tab's thread. So the import takes an optional `decodeFonts`, which receives the faces as
 stored and returns the decoded ones; Slides passes one that decodes in a worker
-(`packages/artboard/src/pptx/decodeFonts.ts`) and on the page where there is none or it
-fails. The stored bytes are copied to the worker, never transferred, because they may
+(`packages/artboard/src/pptx/decodeFonts.ts`, the worker `packages/pptx-artboard/src/fontDecode.worker.ts`)
+and on the page where there is none or it fails. The stored bytes are copied to the worker, never transferred, because they may
 share the package's buffer.
 
 **Drawing with them** (`packages/artboard/src/fonts/deck-fonts.ts`): when the new
