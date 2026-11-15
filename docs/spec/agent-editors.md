@@ -442,13 +442,13 @@ keeps the flow order`).
     Media effects are for clips, `byParagraph` for text boxes, a motion path needs
     its path data. An effect's `params` keep their stored names: a wipe out's `to` is the
     side its edge starts from (`to: left` covers the element from the left, the
-    Animate panel's From left; motion.md 2.1). `addAnimation` and `setAnimation` also
+    Animate panel's From left; motion/effects.md 2.1). `addAnimation` and `setAnimation` also
     take the text effects (`text-rise`, `text-blur`, `text-pop`, `word-swap`, text boxes
     only) and Custom motion (`keyframes`), `params` (they replace the effect's others,
     `{}` removes them; checked by the `.glad` parser's own rule, `animation/params.ts`,
     so a keyframes effect's `kf` may be long) and `at` (an automatic step's absolute
     start, video.md 1, Absolute starts; `null` removes it). `guide animation` lists the
-    text parameters, the word swap's words and the keyframes' fields (motion.md 9.35;
+    text parameters, the word swap's words and the keyframes' fields (motion/build-policy-and-hovers.md 9.35;
     test `animation ops write effect params and an absolute start`).
   - Slides and document: `setSlideLayout` (Change Layout), `moveSlide`, `setHidden`,
     `setBackground` (Format Background: reset, fill, picture, hide background
@@ -916,7 +916,7 @@ fix}`, `n` numbered from 1 in severity order (error, warn, info), page px; at mo
     or 18.7 px bold, at the reference size below). Below the ratio warn, below 2
     error; a busy ground (luminance spread over 0.12) is warn. Text at under 35 %
     opacity (watermarks) is skipped. A nav link on its own page (an active nav state,
-    `motion.md` 9.30) is measured in the colour its state draws it in (the accent, or the
+    `motion/build-policy-and-hovers.md` 9.30) is measured in the colour its state draws it in (the accent, or the
     readable colour on a filled chip), against the ground with its device but without its
     glyphs (2026-11-01). The same finding on several texts of a page (one
     colour on one ground; `small-text`: one size) is one finding naming them all.

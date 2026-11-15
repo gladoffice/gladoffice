@@ -52,7 +52,7 @@ Owner decision, 2026-11-13 (Alpha scope): making new videos sits behind `FEATURE
   `start`), and an exit effect is unchanged. Only video documents read `time`; the other
   kinds ignore and keep it. `0 ≤ start < end`, at least 100 ms apart.
   - The clock that starts at `start`: each of the element's automatic steps starts `start`
-    ms after the moment the page's chain of delays gives it (motion.md, 1.9); every other
+    ms after the moment the page's chain of delays gives it (motion/principles.md, 1.9); every other
     step keeps its own start (the timeline builder places the steps by start and chains
     their delays again). A group's time holds for its children unless a child has its own.
     `end` does not move an exit; the element is simply not drawn from `end` on.
@@ -464,7 +464,7 @@ fitted with the preview stage margin, so Play does not resize it`).
   stage or any edit returns to the editing canvas, which always shows the scene's whole
   layout. Reduced motion does not stop a preview the user started.
 - **Retiming is pure** (`video/retime.ts`): the timeline shows each automatic step's
-  absolute start (its `at`, else the chain of `delay`s, motion.md 1.9) and writing a new
+  absolute start (its `at`, else the chain of `delay`s, motion/principles.md 1.9) and writing a new
   start or duration for one step rewrites `order` and `delay`s so every other step keeps
   its absolute start, and writes `at` on the scene's automatic steps (`toAbsolute`, 1:
   the moved one at its new start, never before its element's start, every other at the
@@ -740,7 +740,7 @@ export is described (no licence text needed for a format).
   - each scene a clip `div` (`data-start`, `data-duration`, track 0, `z-index` by order),
     its background and elements as absolutely placed HTML from the HTML export's
     renderer; an element with a time is a clip inside it;
-  - motion as CSS `@keyframes` sampled from our sampler (`sampleTimeline`, motion.md 1.7)
+  - motion as CSS `@keyframes` sampled from our sampler (`sampleTimeline`, motion/principles.md 1.7)
     at 30 keyframes a second for the fields CSS carries (opacity, transform, clip-path,
     filter), `animation-fill-mode: both`, delays local to the scene, finite iterations
     (a loop repeats the whole number of times that fits the scene); the root carries
@@ -853,7 +853,7 @@ loads only when a composition is opened`.
     keyframes with every property at its longest JSON form (25 characters a number, the
     longest easing) take about 33 000, so a file written by any tool fits with room. A
     step whose `kf` is longer, or any other parameter string over 200, is malformed and
-    dropped as other malformed steps are (motion.md, 1.9); the rest of the file is kept.
+    dropped as other malformed steps are (motion/principles.md, 1.9); the rest of the file is kept.
     The bound keeps a hostile file's parse cheap: at most 16 parameters a step, one of
     them long.
   - **Templates:** the validator accepts `keyframes` with a `params.kf` that is JSON text

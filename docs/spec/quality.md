@@ -436,7 +436,7 @@ opens every page in headless Chromium:
   transform and opacity are sampled six times over 3 s; `idle-motion` lists what still moves
   with no running bounded animation of its own (a single long pass, a 14 s Ken Burns, is
   not listed) and what runs without end; `picture-box-moves` lists a picture whose own box
-  changes while it plays (its zoom must move the picture inside its frame, motion.md 2.4).
+  changes while it plays (its zoom must move the picture inside its frame, motion/effects.md 2.4).
   `parallax-static` (owner, 2026-11-03) lists an element the page's timeline gives a
   `scroll-parallax` whose picture (the part that pans in its frame, else the element) moves
   under 5 px per 100 px of scroll against the page: brought to 60 % of the viewport, left
