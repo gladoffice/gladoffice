@@ -10,6 +10,7 @@
     "./features": "./src/features.ts",
     "./op-catalog": "./src/op-catalog.ts",
     "./agent-surface": "./src/agent-surface.ts",
+    "./lazy-agent-surface": "./src/lazy-agent-surface.ts",
     "./agent-render": "./src/agent-render.ts",
     "./rulers": "./src/rulers.ts",
     "./error-report": "./src/error-report.ts",
