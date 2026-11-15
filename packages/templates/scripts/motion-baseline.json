@@ -1,0 +1,3809 @@
+{
+ "version": 1,
+ "templates": {
+  "bengaluru-balcony-compost-astra150": {
+   "hash": "56d418b9d04cf58a",
+   "fails": [
+    "still"
+   ]
+  },
+  "busan-chuseok-gifts-astra150": {
+   "hash": "d0e803ef7bc99f4f",
+   "fails": []
+  },
+  "fukuoka-bento-colours-astra150": {
+   "hash": "680b2a9f3b623105",
+   "fails": []
+  },
+  "hangzhou-project-resume-astra150": {
+   "hash": "e67d6b5eece58e6a",
+   "fails": [
+    "still"
+   ]
+  },
+  "limoges-pinch-pot-astra150": {
+   "hash": "eb43e21df7452824",
+   "fails": [
+    "still"
+   ]
+  },
+  "marseille-sailing-sunset-astra150": {
+   "hash": "174c98be7de48480",
+   "fails": []
+  },
+  "mobile-video-aanya-mehndi-workbook-g11298": {
+   "hash": "f4569f78272ce9bd",
+   "fails": []
+  },
+  "mobile-video-afterimage-speedrun-relay-astra40": {
+   "hash": "47c53e36f25b4792",
+   "fails": [
+    "still"
+   ]
+  },
+  "mobile-video-afterimage-three-growth-g11051": {
+   "hash": "fdb1d3091db1be84",
+   "fails": [
+    "still"
+   ]
+  },
+  "mobile-video-airlock-departure-drop-g9200": {
+   "hash": "867888d6029b09f2",
+   "fails": []
+  },
+  "mobile-video-akar-laut-clear-water-g5334": {
+   "hash": "88db63550e2c5950",
+   "fails": []
+  },
+  "mobile-video-alley-kitchen-braised-pork-tile-reel-g7343": {
+   "hash": "c1b6d65bcc433221",
+   "fails": []
+  },
+  "mobile-video-anchor-oak-pantry-g13077": {
+   "hash": "a7b7411da92a3e18",
+   "fails": []
+  },
+  "mobile-video-aomori-linen-specimen-g9032": {
+   "hash": "46cbf474878eaa22",
+   "fails": []
+  },
+  "mobile-video-apexshine-reflection-route-g7110": {
+   "hash": "93dbb23f8829bc58",
+   "fails": []
+  },
+  "mobile-video-apia-tatau-living-practice-g7365": {
+   "hash": "aa50ee0b9be78493",
+   "fails": []
+  },
+  "mobile-video-arcade-growth-levels-g9066": {
+   "hash": "9917936682c1155f",
+   "fails": []
+  },
+  "mobile-video-atelier-lumiere-evening-workbench-g7333": {
+   "hash": "8b253dac5ff571b2",
+   "fails": []
+  },
+  "mobile-video-attar-rose-oud-box-g13099": {
+   "hash": "44d15d60226b698a",
+   "fails": []
+  },
+  "mobile-video-baitoey-coffee-crossing-g5133": {
+   "hash": "6c6ce80aeeeabadf",
+   "fails": [
+    "still"
+   ]
+  },
+  "mobile-video-bali-canopy-horizon-g11364": {
+   "hash": "cbc359ec0db9fe19",
+   "fails": []
+  },
+  "mobile-video-bandung-game-map-loom-g7374": {
+   "hash": "1ab4311612e71dad",
+   "fails": [
+    "crossfade",
+    "still"
+   ]
+  },
+  "mobile-video-bangkok-paper-fish-play-g3120": {
+   "hash": "c8b5bf7efaee0913",
+   "fails": []
+  },
+  "mobile-video-bangkok-wok-print-cut-g7369": {
+   "hash": "4c003f102f566aa3",
+   "fails": []
+  },
+  "mobile-video-batuque-shadow-stage-g13346": {
+   "hash": "559e7a661dd7139c",
+   "fails": []
+  },
+  "mobile-video-bay-sample-journey-g32977": {
+   "hash": "d385b01bc5e02569",
+   "fails": [
+    "still"
+   ]
+  },
+  "mobile-video-before-after-garden-g34320": {
+   "hash": "de1843b06050083d",
+   "fails": [
+    "crossfade",
+    "still"
+   ]
+  },
+  "mobile-video-beirut-cycle-toolcheck-g5339": {
+   "hash": "52e3ea027be1c3eb",
+   "fails": [
+    "crossfade"
+   ]
+  },
+  "mobile-video-bengaluru-compost-specimen-g5304": {
+   "hash": "cc0ba1693aa4860d",
+   "fails": [
+    "still"
+   ]
+  },
+  "mobile-video-bennett-nashville-boot-stitch-g3305": {
+   "hash": "3280c2c8f2c91cdc",
+   "fails": []
+  },
+  "mobile-video-biei-little-world-g33055": {
+   "hash": "849f32ed1a700226",
+   "fails": [
+    "still"
+   ]
+  },
+  "mobile-video-bitter-beats-g33048": {
+   "hash": "fc8af9ff7408a468",
+   "fails": [
+    "still"
+   ]
+  },
+  "mobile-video-blitzgedanken-five-minute-dial-g9022": {
+   "hash": "2fb6f9a8fa9811d5",
+   "fails": []
+  },
+  "mobile-video-bowl-together-g33322": {
+   "hash": "7b5ed94cbd7ec60e",
+   "fails": [
+    "slow-push",
+    "still"
+   ]
+  },
+  "mobile-video-bristol-cat-soft-corner-g7100": {
+   "hash": "a6c454e9586b9b37",
+   "fails": [
+    "still"
+   ]
+  },
+  "mobile-video-brothers-moving-specimen-g3097": {
+   "hash": "c5a0097175bb1c71",
+   "fails": []
+  },
+  "mobile-video-bun-cha-charcoal-setlist-g11065": {
+   "hash": "c20ae695cd8b3b0b",
+   "fails": [
+    "still"
+   ]
+  },
+  "mobile-video-camp-twelve-sunrises-g11368": {
+   "hash": "305ba009d70fa92a",
+   "fails": []
+  },
+  "mobile-video-cangfeng-skyline-g5021": {
+   "hash": "3278e23cfd408709",
+   "fails": []
+  },
+  "mobile-video-cardamome-saffron-kitchen-reel-g7258": {
+   "hash": "40ba522a9b57cc9a",
+   "fails": []
+  },
+  "mobile-video-carta-tactile-crossing-g11342": {
+   "hash": "0cfa55ffcf69c605",
+   "fails": [
+    "still"
+   ]
+  },
+  "mobile-video-cascade-ceramic-sequence-g5247": {
+   "hash": "f4fcfaef5834664c",
+   "fails": []
+  },
+  "mobile-video-cat-bowl-helpdesk-g32316": {
+   "hash": "5af20dad10fd3d94",
+   "fails": [
+    "still"
+   ]
+  },
+  "mobile-video-catrina-fiesta-score-g5286": {
+   "hash": "6ae4d007cb93da56",
+   "fails": []
+  },
+  "mobile-video-charoenkrung-living-line-g7027": {
+   "hash": "d772d2094ac806b0",
+   "fails": []
+  },
+  "mobile-video-chilli-garden-mukbang-g3019": {
+   "hash": "5d3bdf4d73221f40",
+   "fails": []
+  },
+  "mobile-video-class-intro-teacher-g34326": {
+   "hash": "babfa6d574dbed84",
+   "fails": [
+    "crossfade",
+    "end-hold"
+   ]
+  },
+  "mobile-video-clayframe-nine-second-thread-g3334": {
+   "hash": "32fae98a1f069a1b",
+   "fails": [
+    "slow-push"
+   ]
+  },
+  "mobile-video-clemence-paris-balcony-g5295": {
+   "hash": "4f898eff5abefeb0",
+   "fails": []
+  },
+  "mobile-video-colheita-field-sign-g3039": {
+   "hash": "82b06da7c9d03699",
+   "fails": []
+  },
+  "mobile-video-copper-lark-night-service-g7072": {
+   "hash": "03f8e13d0dda56d9",
+   "fails": [
+    "still"
+   ]
+  },
+  "mobile-video-coppersmith-chalk-study-g3346": {
+   "hash": "b507101d19cc90fd",
+   "fails": []
+  },
+  "mobile-video-courtyard-laurel-pin-g33159": {
+   "hash": "76b4315a605d656c",
+   "fails": [
+    "slow-push",
+    "still"
+   ]
+  },
+  "mobile-video-courtyard-letters-g33028": {
+   "hash": "71b150a0db5f5c59",
+   "fails": [
+    "crossfade",
+    "still"
+   ]
+  },
+  "mobile-video-creek-sail-hour-g5260": {
+   "hash": "42de777b879488ed",
+   "fails": []
+  },
+  "mobile-video-crete-table-itinerary-g7028": {
+   "hash": "503017e19ab58846",
+   "fails": [
+    "crossfade"
+   ]
+  },
+  "mobile-video-crumb-darkroom-study-g9287": {
+   "hash": "75d3511537b04ec6",
+   "fails": [
+    "still"
+   ]
+  },
+  "mobile-video-cumbia-gaitero-woven-rhythm-g7218": {
+   "hash": "ce71c68108e1c36b",
+   "fails": [
+    "slow-push"
+   ]
+  },
+  "mobile-video-da-nang-firelight-dial-g11378": {
+   "hash": "296babce45968f73",
+   "fails": []
+  },
+  "mobile-video-dahab-oud-press-sheet-g11309": {
+   "hash": "d5cce8c44c6ca51f",
+   "fails": []
+  },
+  "mobile-video-danang-wallet-collage-g3064": {
+   "hash": "3ff2e3021494230f",
+   "fails": [
+    "crossfade",
+    "slow-push",
+    "still"
+   ]
+  },
+  "mobile-video-dani-marathon-split-workshop-g7361": {
+   "hash": "9954146236685ec3",
+   "fails": [
+    "still"
+   ]
+  },
+  "mobile-video-dastak-ten-minute-sky-g11188": {
+   "hash": "7a0a1fdaf31d3dbf",
+   "fails": []
+  },
+  "mobile-video-delacroix-garden-gouache-g9313": {
+   "hash": "4b212faa4aac7176",
+   "fails": []
+  },
+  "mobile-video-diwali-record-sleeve-g11016": {
+   "hash": "45c386744046c94d",
+   "fails": []
+  },
+  "mobile-video-diwali-windowlight-g13328": {
+   "hash": "aa2331b7e5cd4e65",
+   "fails": []
+  },
+  "mobile-video-dot-bastille-day-fete-reel-g9342": {
+   "hash": "c5f27a7b45e899ce",
+   "fails": []
+  },
+  "mobile-video-dot-book-author-art-house-g9348": {
+   "hash": "4d173109f78e10d5",
+   "fails": []
+  },
+  "mobile-video-dot-eid-ramadan-80s-neon-g9352": {
+   "hash": "763a43112d816de9",
+   "fails": []
+  },
+  "mobile-video-dot-music-promo-aurora-gradient-g9356": {
+   "hash": "06339381c0eac838",
+   "fails": []
+  },
+  "mobile-video-dot-qixi-valentine-reel-g9360": {
+   "hash": "651b230e94d2d7ab",
+   "fails": []
+  },
+  "mobile-video-dot-travel-destination-art-deco-g9364": {
+   "hash": "1d82401e87fbe7aa",
+   "fails": []
+  },
+  "mobile-video-dot-yoga-wellness-kawaii-pastel-g9368": {
+   "hash": "a7989ed9221092ff",
+   "fails": []
+  },
+  "mobile-video-dot-zh-tw-night-market-food-walk-g9372": {
+   "hash": "e281d03f3401b250",
+   "fails": []
+  },
+  "mobile-video-drift-audio-sleeve-g9270": {
+   "hash": "8c276eef8ec9b920",
+   "fails": [
+    "slow-push"
+   ]
+  },
+  "mobile-video-drift-north-ink-coast-g3327": {
+   "hash": "8348352b7c1721e8",
+   "fails": []
+  },
+  "mobile-video-eid-kindness-atlas-g5104": {
+   "hash": "c284e503d0c0184d",
+   "fails": []
+  },
+  "mobile-video-ember-salt-noodle-soundstage-g11382": {
+   "hash": "7d397ff0897ee58b",
+   "fails": []
+  },
+  "mobile-video-episode-drift-lines-g9320": {
+   "hash": "076349f79fa5c28d",
+   "fails": []
+  },
+  "mobile-video-epure-garden-drop-g7064": {
+   "hash": "2cd925f707feb3de",
+   "fails": []
+  },
+  "mobile-video-ev-charging-launch-g1001": {
+   "hash": "e4c795ec94c351c8",
+   "fails": []
+  },
+  "mobile-video-flash-sale-nordic-noir-g221": {
+   "hash": "3c5c9fc1e098c445",
+   "fails": []
+  },
+  "mobile-video-full-body-training-kit-g9296": {
+   "hash": "faf0f16c2a2ffbb2",
+   "fails": [
+    "still"
+   ]
+  },
+  "mobile-video-futuro-tropical-light-study-g9111": {
+   "hash": "e83853374b22cd76",
+   "fails": []
+  },
+  "mobile-video-golden-jubilee-zine-g13313": {
+   "hash": "fcf71109c9eef69a",
+   "fails": []
+  },
+  "mobile-video-great-meeting-same-mess-g32314": {
+   "hash": "74a9c281dc447b0a",
+   "fails": [
+    "still"
+   ]
+  },
+  "mobile-video-greenline-garden-section-reveal-g7349": {
+   "hash": "bfebcc470327aa33",
+   "fails": []
+  },
+  "mobile-video-grounds-grace-pour-sheet-g3259": {
+   "hash": "ef4d56cb6a647484",
+   "fails": []
+  },
+  "mobile-video-gyeol-letter-play-g9055": {
+   "hash": "0cf2894e4cc6ae39",
+   "fails": []
+  },
+  "mobile-video-ha-giang-water-horizon-g13042": {
+   "hash": "3389fbb4e071e7f5",
+   "fails": []
+  },
+  "mobile-video-halbach-winter-route-g3203": {
+   "hash": "d811dbdb183c0396",
+   "fails": []
+  },
+  "mobile-video-halden-home-zine-g7002": {
+   "hash": "107ac5b8cf571585",
+   "fails": []
+  },
+  "mobile-video-hanakoyomi-plant-stage-g5152": {
+   "hash": "47a742679a7528de",
+   "fails": []
+  },
+  "mobile-video-hanoi-coffee-window-g5176": {
+   "hash": "93c185e5c3051773",
+   "fails": []
+  },
+  "mobile-video-hanoi-egg-coffee-tile-g11017": {
+   "hash": "abf7bdf948e7e1b5",
+   "fails": []
+  },
+  "mobile-video-hanoi-night-quest-g33296": {
+   "hash": "aefb7fb6b225edc8",
+   "fails": [
+    "slow-push",
+    "still"
+   ]
+  },
+  "mobile-video-harajuku-textile-haul-g7243": {
+   "hash": "fe406d6b33d60739",
+   "fails": []
+  },
+  "mobile-video-hartley-quinn-last-track-g5086": {
+   "hash": "38b902d3158631ce",
+   "fails": []
+  },
+  "mobile-video-hayama-soil-cycle-g9139": {
+   "hash": "698a6584cef772cf",
+   "fails": []
+  },
+  "mobile-video-heartbyte-score-love-g9334": {
+   "hash": "3485cfe2ab9f424e",
+   "fails": []
+  },
+  "mobile-video-heavy-rotation-g2270": {
+   "hash": "872efa11044ab7dc",
+   "fails": [
+    "still"
+   ]
+  },
+  "mobile-video-herevoices-community-captain-g11332": {
+   "hash": "3ee500350ab7570c",
+   "fails": []
+  },
+  "mobile-video-hollis-grill-route-g3351": {
+   "hash": "4df9766396c9e000",
+   "fails": []
+  },
+  "mobile-video-hollowpine-cabin-measure-g3271": {
+   "hash": "d1f687011fe3df57",
+   "fails": []
+  },
+  "mobile-video-honey-glaze-new-year-g11374": {
+   "hash": "5e0d856e3b5847ee",
+   "fails": []
+  },
+  "mobile-video-hook-lab-tape-edit-g11075": {
+   "hash": "1a78431800c25a48",
+   "fails": []
+  },
+  "mobile-video-ironforge-dawn-lane-g9046": {
+   "hash": "492e04c61919792d",
+   "fails": [
+    "still"
+   ]
+  },
+  "mobile-video-ironpulse-floor-session-g5320": {
+   "hash": "9863c2ce0695d73f",
+   "fails": []
+  },
+  "mobile-video-jaipur-boundary-session-g5341": {
+   "hash": "98c1083b6203197f",
+   "fails": [
+    "crossfade",
+    "still"
+   ]
+  },
+  "mobile-video-jeonyeokkok-badminton-club-astra": {
+   "hash": "9200e86e71060fcc",
+   "fails": [
+    "still"
+   ]
+  },
+  "mobile-video-jeonyeokkok-chalk-court-g13201": {
+   "hash": "9502d0d93366c43c",
+   "fails": [
+    "crossfade",
+    "still"
+   ]
+  },
+  "mobile-video-jingye-tea-side-g5023": {
+   "hash": "e8556e20ec4e5cbe",
+   "fails": [
+    "slow-push"
+   ]
+  },
+  "mobile-video-jiqing-rain-garden-sign-g9214": {
+   "hash": "540b010c8c985055",
+   "fails": [
+    "still"
+   ]
+  },
+  "mobile-video-kefalonia-oil-market-g9034": {
+   "hash": "a48f12f3f8684915",
+   "fails": []
+  },
+  "mobile-video-kiln-quiet-growth-g13230": {
+   "hash": "71083f94fc0ddd73",
+   "fails": []
+  },
+  "mobile-video-kkori-spa-way-g11008": {
+   "hash": "f505bc17c6bb0e75",
+   "fails": []
+  },
+  "mobile-video-kokyu-breath-ticket-g3089": {
+   "hash": "e4f03895e64b8c7d",
+   "fails": []
+  },
+  "mobile-video-kpop-shadow-stage-g9327": {
+   "hash": "8ade0d37b9736c71",
+   "fails": []
+  },
+  "mobile-video-kreuzberg-market-crate-g3286": {
+   "hash": "cf1ae2422a68fba7",
+   "fails": []
+  },
+  "mobile-video-lacquer-sample-kit-g9053": {
+   "hash": "1885864e471d1a83",
+   "fails": []
+  },
+  "mobile-video-laneway-glazed-wall-g3166": {
+   "hash": "2000248f97a1b615",
+   "fails": [
+    "still"
+   ]
+  },
+  "mobile-video-laoxiang-birthday-brocade-g11111": {
+   "hash": "a71105693befc012",
+   "fails": []
+  },
+  "mobile-video-lapa-rhythm-circle-g5327": {
+   "hash": "69a584a66647aeb3",
+   "fails": []
+  },
+  "mobile-video-last-bell-walk-g33044": {
+   "hash": "8f06fff4e0f2df2f",
+   "fails": [
+    "crossfade",
+    "end-hold",
+    "still"
+   ]
+  },
+  "mobile-video-last-over-scorebook-g7068": {
+   "hash": "b7ce5f39de993609",
+   "fails": []
+  },
+  "mobile-video-liberty-wayfinding-freedom-g3219": {
+   "hash": "23a4c31a29203bbd",
+   "fails": []
+  },
+  "mobile-video-limoges-handmade-bowl-g11034": {
+   "hash": "29c4f7b09d7d5a64",
+   "fails": [
+    "still"
+   ]
+  },
+  "mobile-video-liquid-chrome-tutorial-unboxed-g11389": {
+   "hash": "102f42fbb3b94056",
+   "fails": [
+    "still"
+   ]
+  },
+  "mobile-video-lisbon-morning-connection-g7158": {
+   "hash": "f38e8632689b4455",
+   "fails": []
+  },
+  "mobile-video-little-spark-supper-g33240": {
+   "hash": "a7175f2b7557331c",
+   "fails": [
+    "slow-push",
+    "still"
+   ]
+  },
+  "mobile-video-liv-beauty-study-g13332": {
+   "hash": "cad232aefb6a565a",
+   "fails": []
+  },
+  "mobile-video-local1000-ca-phe-sua-da-recipe-g20403": {
+   "hash": "43bf09c3deefd38e",
+   "fails": []
+  },
+  "mobile-video-local1000-cleaning-service-deep-clean-reel-g20546": {
+   "hash": "f2ab7e631bbbd79e",
+   "fails": [
+    "still"
+   ]
+  },
+  "mobile-video-local1000-cloud-security-webinar-g20559": {
+   "hash": "636db0acd1695fc4",
+   "fails": []
+  },
+  "mobile-video-local1000-command-palette-notes-g20012": {
+   "hash": "34b98190fe4777de",
+   "fails": []
+  },
+  "mobile-video-local1000-corporate-business-neo-brutalist-g20554": {
+   "hash": "0edba9b93b9d14b1",
+   "fails": []
+  },
+  "mobile-video-local1000-corporate-business-watercolor-wash-g20435": {
+   "hash": "763121ea03e76197",
+   "fails": []
+  },
+  "mobile-video-local1000-crypto-explained-brutalist-g20430": {
+   "hash": "21ca63e757565276",
+   "fails": []
+  },
+  "mobile-video-local1000-diwali-rangoli-sweets-g20257": {
+   "hash": "e983736120f477b7",
+   "fails": []
+  },
+  "mobile-video-local1000-education-course-monoline-line-g20431": {
+   "hash": "c04cb5bcfe29ae46",
+   "fails": []
+  },
+  "mobile-video-local1000-farewell-goingaway-reel-g20660": {
+   "hash": "b299cb9629e51989",
+   "fails": [
+    "still"
+   ]
+  },
+  "mobile-video-local1000-finance-investing-hand-drawn-g20673": {
+   "hash": "d8a51df2dc81bab5",
+   "fails": []
+  },
+  "mobile-video-local1000-fitness-reel-streetwear-graffiti-g20123": {
+   "hash": "ad29db43875afadf",
+   "fails": []
+  },
+  "mobile-video-local1000-french-patisserie-elegant-g20668": {
+   "hash": "b1fa4c8945eda436",
+   "fails": []
+  },
+  "mobile-video-local1000-fukuoka-bento-colours-astra150-g20440": {
+   "hash": "486268311a14264e",
+   "fails": [
+    "still"
+   ]
+  },
+  "mobile-video-local1000-glow-kbeauty-g20549": {
+   "hash": "f49285580847271d",
+   "fails": []
+  },
+  "mobile-video-local1000-grand-opening-pop-art-g20934": {
+   "hash": "639fc5d287ed34cd",
+   "fails": []
+  },
+  "mobile-video-local1000-hangzhou-project-resume-astra150-g20229": {
+   "hash": "ce465f6ba54517ba",
+   "fails": [
+    "still"
+   ]
+  },
+  "mobile-video-local1000-hanoi-rescue-dog-homecoming-g20556": {
+   "hash": "64d48619a0e2974b",
+   "fails": []
+  },
+  "mobile-video-local1000-indie-game-devlog-pixel-g20106": {
+   "hash": "a523b401a7e50421",
+   "fails": []
+  },
+  "mobile-video-local1000-kaiseki-omakase-jp-g20545": {
+   "hash": "cb919d892b9882b7",
+   "fails": []
+  },
+  "mobile-video-local1000-kyoto-pixel-lighthouse-release-g20923": {
+   "hash": "144333a507d4d430",
+   "fails": []
+  },
+  "mobile-video-local1000-language-learning-g20091": {
+   "hash": "b8e94d14f45ae7fe",
+   "fails": []
+  },
+  "mobile-video-local1000-mangwon-market-zero-waste-run-g20780": {
+   "hash": "fbbf9dc9159b7092",
+   "fails": []
+  },
+  "mobile-video-local1000-marathon-charity-bauhaus-g20101": {
+   "hash": "3ef9875e117d9067",
+   "fails": []
+  },
+  "mobile-video-local1000-motivation-quote-flat-geometric-g20787": {
+   "hash": "6d18efc55c66817a",
+   "fails": []
+  },
+  "mobile-video-local1000-motivation-quote-retro-70s-g20788": {
+   "hash": "4c94f5227a6e5a08",
+   "fails": [
+    "slow-push"
+   ]
+  },
+  "mobile-video-local1000-newyear-resolution-checklist-reel-g20663": {
+   "hash": "643fedc90425c17a",
+   "fails": []
+  },
+  "mobile-video-local1000-pet-animals-glassmorphism-g20254": {
+   "hash": "0c1676cfaf133342",
+   "fails": [
+    "still"
+   ]
+  },
+  "mobile-video-local1000-pet-grooming-spa-reel-g20186": {
+   "hash": "3d8511bba9981e70",
+   "fails": []
+  },
+  "mobile-video-local1000-photography-folk-traditional-g20670": {
+   "hash": "9a9619016be06dfb",
+   "fails": []
+  },
+  "mobile-video-local1000-photography-warm-sunset-g20665": {
+   "hash": "956668598651a91e",
+   "fails": []
+  },
+  "mobile-video-local1000-plumber-emergency-reel-g20894": {
+   "hash": "03eb9c0837c7e143",
+   "fails": [
+    "still"
+   ]
+  },
+  "mobile-video-local1000-quito-cloud-notebook-astra150-g20790": {
+   "hash": "e37134ca7c923b62",
+   "fails": [
+    "still"
+   ]
+  },
+  "mobile-video-local1000-salvador-rhythm-notes-astra150-g20773": {
+   "hash": "5479d8a2e9d88d26",
+   "fails": [
+    "still"
+   ]
+  },
+  "mobile-video-local1000-shiori-weekend-bookshop-astra40-g20789": {
+   "hash": "bde2988eb1855456",
+   "fails": [
+    "crossfade",
+    "still"
+   ]
+  },
+  "mobile-video-local1000-skincare-routine-clinical-g20104": {
+   "hash": "9a1de32e546c5062",
+   "fails": []
+  },
+  "mobile-video-local1000-study-tips-aesthetic-g20895": {
+   "hash": "d043cee270286abc",
+   "fails": []
+  },
+  "mobile-video-local1000-tattoo-flash-blackwork-g20896": {
+   "hash": "e410afeb6a2eba1a",
+   "fails": []
+  },
+  "mobile-video-local1000-teacher-appreciation-reel-g20378": {
+   "hash": "94ea70deeea0e7f6",
+   "fails": []
+  },
+  "mobile-video-local1000-tutoring-sat-prep-reel-g20897": {
+   "hash": "d4483c7d66989c48",
+   "fails": []
+  },
+  "mobile-video-local1000-vector-database-explainer-g20255": {
+   "hash": "e9d5f649eb438f0d",
+   "fails": []
+  },
+  "mobile-video-local1000-veterinary-clinic-checkup-reel-g20262": {
+   "hash": "1b9f522b57310d9e",
+   "fails": []
+  },
+  "mobile-video-loose-thread-careers-g33315": {
+   "hash": "dfcdfd0277f0604f",
+   "fails": [
+    "slow-push",
+    "still"
+   ]
+  },
+  "mobile-video-loud-cloud-coffee-g9174": {
+   "hash": "9ed535d52e676b7a",
+   "fails": []
+  },
+  "mobile-video-luna-vieja-agave-ink-reel-g7353": {
+   "hash": "507a936eef84569b",
+   "fails": []
+  },
+  "mobile-video-lunch-in-colour-g33164": {
+   "hash": "5ca2e9ad66b051c3",
+   "fails": [
+    "end-hold",
+    "slow-push",
+    "still"
+   ]
+  },
+  "mobile-video-maguey-room-materials-g3320": {
+   "hash": "95719b718b485d87",
+   "fails": []
+  },
+  "mobile-video-margin-society-g33083": {
+   "hash": "e1de9464c22339d0",
+   "fails": [
+    "crossfade",
+    "slow-push",
+    "still"
+   ]
+  },
+  "mobile-video-market-day-countdown-g34313": {
+   "hash": "7352f5f2018825ed",
+   "fails": []
+  },
+  "mobile-video-market-table-baby-reveal-g11370": {
+   "hash": "3a7d60dfd5fc7b9d",
+   "fails": []
+  },
+  "mobile-video-marlowe-family-matinee-g5203": {
+   "hash": "a4329097718fcbf4",
+   "fails": []
+  },
+  "mobile-video-maya-theo-coastal-chart-g11022": {
+   "hash": "00f91a479f5df17a",
+   "fails": []
+  },
+  "mobile-video-meridian-forum-departures-g3231": {
+   "hash": "b67bbeca6732b7d0",
+   "fails": []
+  },
+  "mobile-video-meridian-frame-ticket-g11287": {
+   "hash": "f350d15021bb0ade",
+   "fails": []
+  },
+  "mobile-video-mia-sixteen-tidal-light-g9304": {
+   "hash": "c86bced4b6871737",
+   "fails": []
+  },
+  "mobile-video-mia-thirty-cake-table-g3355": {
+   "hash": "05b375bf09c3b10d",
+   "fails": []
+  },
+  "mobile-video-milan-slow-postcard-g33223": {
+   "hash": "51e6e8edef6bec9c",
+   "fails": [
+    "slow-push",
+    "still"
+   ]
+  },
+  "mobile-video-mile-high-air-manuscript-g11258": {
+   "hash": "0bbb88bb6332a799",
+   "fails": []
+  },
+  "mobile-video-milonga-garden-step-g5232": {
+   "hash": "e8e91fab71cc5ea4",
+   "fails": []
+  },
+  "mobile-video-mithila-ink-garden-g13257": {
+   "hash": "336c91d90eff4c79",
+   "fails": []
+  },
+  "mobile-video-monday-mosaic-fund-g33307": {
+   "hash": "1c5d5f6a0afa2ff5",
+   "fails": [
+    "slow-push",
+    "still"
+   ]
+  },
+  "mobile-video-monstera-potting-notebook-g3341": {
+   "hash": "b60831acaea34215",
+   "fails": []
+  },
+  "mobile-video-move-in-mega-gala-g32313": {
+   "hash": "16ee28d3bdbd86e8",
+   "fails": [
+    "still"
+   ]
+  },
+  "mobile-video-munich-one-bag-route-g13279": {
+   "hash": "06d8efadd317dfd8",
+   "fails": [
+    "crossfade",
+    "still"
+   ]
+  },
+  "mobile-video-musubido-awaji-loop-g9147": {
+   "hash": "087120298d3722a5",
+   "fails": [
+    "still"
+   ]
+  },
+  "mobile-video-muttrah-morning-sleeve-g13011": {
+   "hash": "731c3be492dbd6df",
+   "fails": []
+  },
+  "mobile-video-neighbour-bench-g33061": {
+   "hash": "4224a97fc341bdf8",
+   "fails": [
+    "still"
+   ]
+  },
+  "mobile-video-neon-stack-route-build-g9189": {
+   "hash": "06c263e615290835",
+   "fails": []
+  },
+  "mobile-video-niche-house-seochon-g33287": {
+   "hash": "15210d42b10ab027",
+   "fails": [
+    "slow-push",
+    "still"
+   ]
+  },
+  "mobile-video-night-current-city-parcel-g7230": {
+   "hash": "50af2c49c056e611",
+   "fails": []
+  },
+  "mobile-video-night-reading-tide-g13007": {
+   "hash": "bd1f48b3d50d94c5",
+   "fails": [
+    "slow-push"
+   ]
+  },
+  "mobile-video-niloofar-tea-stamp-g7147": {
+   "hash": "d92844a9bd4d332a",
+   "fails": []
+  },
+  "mobile-video-noa-itamar-table-horizon-g3135": {
+   "hash": "9eb02867a98f9ad9",
+   "fails": []
+  },
+  "mobile-video-noah-growing-home-g9070": {
+   "hash": "98967ef2f4c45b5a",
+   "fails": []
+  },
+  "mobile-video-noel-korean-paperframe-g13339": {
+   "hash": "5de4f7d4758bcf6e",
+   "fails": []
+  },
+  "mobile-video-noon-root-atlas-g13100": {
+   "hash": "307f0b6c1ffceea6",
+   "fails": [
+    "still"
+   ]
+  },
+  "mobile-video-noor-bakhsh-qawwali-notebook-g7324": {
+   "hash": "19e3818687c85ebb",
+   "fails": []
+  },
+  "mobile-video-noor-home-material-g3095": {
+   "hash": "bafdc60ee29cc6c9",
+   "fails": []
+  },
+  "mobile-video-noor-lentil-soup-evening-reel-g7309": {
+   "hash": "6ee46b523a46b044",
+   "fails": []
+  },
+  "mobile-video-nord-open-platform-g7020": {
+   "hash": "b4b77413977b30e1",
+   "fails": []
+  },
+  "mobile-video-nordic-noir-winter-herbarium-g7203": {
+   "hash": "5be70db49451cf26",
+   "fails": []
+  },
+  "mobile-video-northpenny-subscription-receipt-g13045": {
+   "hash": "6ea18298b85486f7",
+   "fails": []
+  },
+  "mobile-video-nova-rehearsal-cutouts-g11338": {
+   "hash": "f58c55b89247709d",
+   "fails": []
+  },
+  "mobile-video-oak-hollow-parts-wrap-g13067": {
+   "hash": "2af0a775f4c7bd0f",
+   "fails": []
+  },
+  "mobile-video-ocean-pour-workshop-g13336": {
+   "hash": "21c954f476576cc5",
+   "fails": []
+  },
+  "mobile-video-office-mvp-tier-g32315": {
+   "hash": "951419ccd5090240",
+   "fails": [
+    "still"
+   ]
+  },
+  "mobile-video-olive-six-month-sign-g3078": {
+   "hash": "ba7e587004a9a534",
+   "fails": []
+  },
+  "mobile-video-one-more-chair-g33166": {
+   "hash": "e4c75f612143f32a",
+   "fails": [
+    "still"
+   ]
+  },
+  "mobile-video-one-more-mile-g33266": {
+   "hash": "cd207ce9d18a7977",
+   "fails": [
+    "still"
+   ]
+  },
+  "mobile-video-open-roof-club-g33155": {
+   "hash": "7876b9bf5eb6afb5",
+   "fails": [
+    "slow-push",
+    "still"
+   ]
+  },
+  "mobile-video-orbita-sport-percolator-g11242": {
+   "hash": "03eb84a1953b2b5e",
+   "fails": []
+  },
+  "mobile-video-parcel-pop-evidence-g11203": {
+   "hash": "4d2a1fe80bc6ff76",
+   "fails": []
+  },
+  "mobile-video-petal-circuit-glow-g33115": {
+   "hash": "cd12c6678440c6e5",
+   "fails": [
+    "slow-push",
+    "still"
+   ]
+  },
+  "mobile-video-petal-plum-pencil-case-g11217": {
+   "hash": "c39d4561267bbcb4",
+   "fails": [
+    "slow-push"
+   ]
+  },
+  "mobile-video-pocket-afterhours-g33264": {
+   "hash": "d496f5a718f9efc9",
+   "fails": [
+    "still"
+   ]
+  },
+  "mobile-video-pocket-wings-g32909": {
+   "hash": "982e374d3bab6dc9",
+   "fails": [
+    "crossfade",
+    "still"
+   ]
+  },
+  "mobile-video-pride-loud-ribbon-g9229": {
+   "hash": "d9eeb23978fb0ecf",
+   "fails": []
+  },
+  "mobile-video-prompt-dojo-vermilion-manuscript-g7370": {
+   "hash": "63d306f409802493",
+   "fails": [
+    "crossfade",
+    "slow-push",
+    "still"
+   ]
+  },
+  "mobile-video-puglia-rooftop-zine-g11315": {
+   "hash": "3bc73c96ab004e23",
+   "fails": [
+    "still"
+   ]
+  },
+  "mobile-video-quadra-aberta-futsal-astra40": {
+   "hash": "8484725da5091056",
+   "fails": [
+    "still"
+   ]
+  },
+  "mobile-video-quadra-court-type-g7021": {
+   "hash": "87f588d2325f9d33",
+   "fails": []
+  },
+  "mobile-video-questions-market-microphone-g11347": {
+   "hash": "d05cfe16838836d6",
+   "fails": []
+  },
+  "mobile-video-quiet-hustle-wayfinder-g11324": {
+   "hash": "eb2d8e2f97205b22",
+   "fails": []
+  },
+  "mobile-video-ragi-chilla-kitchen-tools-g11386": {
+   "hash": "09ffadc2b7d24579",
+   "fails": [
+    "still"
+   ]
+  },
+  "mobile-video-rahi-karakoram-road-lettering-g7298": {
+   "hash": "6413666c863bf4ef",
+   "fails": []
+  },
+  "mobile-video-rantau-rain-glaze-g11229": {
+   "hash": "0fe1aa5efc4b44bd",
+   "fails": []
+  },
+  "mobile-video-recoltes-market-atlas-g7120": {
+   "hash": "aaaaee5e4cb71d47",
+   "fails": []
+  },
+  "mobile-video-room-for-siesta-g32921": {
+   "hash": "f58d5cc236fb144d",
+   "fails": [
+    "slow-push",
+    "still"
+   ]
+  },
+  "mobile-video-room-in-motion-g33049": {
+   "hash": "9396066a40fd0de8",
+   "fails": [
+    "crossfade",
+    "slow-push",
+    "still"
+   ]
+  },
+  "mobile-video-root-renew-earth-dial-g3296": {
+   "hash": "ff19c54ec01d8372",
+   "fails": []
+  },
+  "mobile-video-roundhouse-arcade-relay-g33194": {
+   "hash": "13e5da532790854e",
+   "fails": [
+    "slow-push",
+    "still"
+   ]
+  },
+  "mobile-video-rumbon-salsa-step-board-g7357": {
+   "hash": "533616b8be6006bb",
+   "fails": [
+    "still"
+   ]
+  },
+  "mobile-video-salt-tongue-storm-jacket-g7270": {
+   "hash": "faddfac63cfe3b4e",
+   "fails": []
+  },
+  "mobile-video-saturday-breakfast-g33181": {
+   "hash": "acb026ee35ed7a1d",
+   "fails": [
+    "still"
+   ]
+  },
+  "mobile-video-scenic-route-anniversary-g33034": {
+   "hash": "1dba6f4b68331cf0",
+   "fails": [
+    "crossfade",
+    "slow-push",
+    "still"
+   ]
+  },
+  "mobile-video-screen-safari-rainbows-g33197": {
+   "hash": "e0036c026d3c2b88",
+   "fails": [
+    "crossfade",
+    "still"
+   ]
+  },
+  "mobile-video-second-grain-circle-g33045": {
+   "hash": "6798d56a947c8cac",
+   "fails": [
+    "slow-push",
+    "still"
+   ]
+  },
+  "mobile-video-seoul-journal-intermission-g11081": {
+   "hash": "4a36dccd8d57d909",
+   "fails": []
+  },
+  "mobile-video-seoul-rooftop-lattice-g13324": {
+   "hash": "41fa56ed2b5fa895",
+   "fails": [
+    "slow-push"
+   ]
+  },
+  "mobile-video-severin-furnace-flower-g5272": {
+   "hash": "6f5d33a07418760e",
+   "fails": [
+    "slow-push",
+    "still"
+   ]
+  },
+  "mobile-video-shen-first-harvest-g13215": {
+   "hash": "924d96e72ddd066d",
+   "fails": []
+  },
+  "mobile-video-shiguang-bowl-stage-g13041": {
+   "hash": "1adf2cca4cf0fa3b",
+   "fails": [
+    "still"
+   ]
+  },
+  "mobile-video-shiori-weekend-bookshop-astra40": {
+   "hash": "31eb1a43f12b94d7",
+   "fails": [
+    "still"
+   ]
+  },
+  "mobile-video-sichuan-river-pot-g11356": {
+   "hash": "44beb5fcf768f30d",
+   "fails": []
+  },
+  "mobile-video-skillet-noodle-sign-g13268": {
+   "hash": "e4a5834845f227d4",
+   "fails": []
+  },
+  "mobile-video-slow-is-served-g33199": {
+   "hash": "6b511972eedf5a15",
+   "fails": [
+    "crossfade",
+    "slow-push",
+    "still"
+   ]
+  },
+  "mobile-video-slow-signal-tidal-pause-g5313": {
+   "hash": "85cd95ef6c65d7e7",
+   "fails": []
+  },
+  "mobile-video-soap-bar-promo-g34329": {
+   "hash": "236d2bd6d1c40aef",
+   "fails": [
+    "crossfade",
+    "still"
+   ]
+  },
+  "mobile-video-sofia-waterlight-g13320": {
+   "hash": "4bc26dab111b1014",
+   "fails": []
+  },
+  "mobile-video-sorichae-batchim-block-g7128": {
+   "hash": "2b9b4802d92ab20e",
+   "fails": []
+  },
+  "mobile-video-sparheld-monthly-savings-score-g7315": {
+   "hash": "385478178a0d3333",
+   "fails": []
+  },
+  "mobile-video-steinadler-start-line-g7174": {
+   "hash": "14fd9733e99b78ca",
+   "fails": []
+  },
+  "mobile-video-still-in-rotation-g32948": {
+   "hash": "8d640b97dcd6d187",
+   "fails": [
+    "still"
+   ]
+  },
+  "mobile-video-stone-keeps-memory-g33000": {
+   "hash": "65f2dfa74086ba55",
+   "fails": [
+    "crossfade",
+    "still"
+   ]
+  },
+  "mobile-video-summit-ridge-shingle-horizon-g5156": {
+   "hash": "1da8286883e94be2",
+   "fails": []
+  },
+  "mobile-video-sunday-by-kilo-g33303": {
+   "hash": "45a2c4f14b25f8c9",
+   "fails": [
+    "still"
+   ]
+  },
+  "mobile-video-tea-after-dark-g33032": {
+   "hash": "7ee844d2859ef6d5",
+   "fails": [
+    "crossfade",
+    "slow-push",
+    "still"
+   ]
+  },
+  "mobile-video-thahab-stage-metals-g11352": {
+   "hash": "f63699e303bb2ec7",
+   "fails": []
+  },
+  "mobile-video-threadline-bookmark-workshop-g33218": {
+   "hash": "3a35a8c203bef18b",
+   "fails": [
+    "slow-push",
+    "still"
+   ]
+  },
+  "mobile-video-three-step-flatbread-g34317": {
+   "hash": "396af51f5c9e0954",
+   "fails": [
+    "end-hold",
+    "still"
+   ]
+  },
+  "mobile-video-three-things-old-town-g34318": {
+   "hash": "4c31e4ec51bc0369",
+   "fails": [
+    "crossfade",
+    "still"
+   ]
+  },
+  "mobile-video-thrift-stitch-eleven-g11176": {
+   "hash": "1e17fe46fc95e9da",
+   "fails": []
+  },
+  "mobile-video-tiny-island-manicure-g33174": {
+   "hash": "0b5c2a8925e0d920",
+   "fails": [
+    "crossfade",
+    "slow-push",
+    "still"
+   ]
+  },
+  "mobile-video-tiny-jungle-g33118": {
+   "hash": "bba513182708061c",
+   "fails": [
+    "end-hold",
+    "still"
+   ]
+  },
+  "mobile-video-tiny-tail-social-g33293": {
+   "hash": "12fb6609e4fb3b0f",
+   "fails": [
+    "slow-push",
+    "still"
+   ]
+  },
+  "mobile-video-tokyo-diary-brush-route-g9025": {
+   "hash": "db1813922e78ba2c",
+   "fails": []
+  },
+  "mobile-video-tomato-legroom-g33033": {
+   "hash": "79036bee9c2750eb",
+   "fails": [
+    "still"
+   ]
+  },
+  "mobile-video-tonight-gig-g34319": {
+   "hash": "dc370dabc5e1144b",
+   "fails": [
+    "end-hold",
+    "still"
+   ]
+  },
+  "mobile-video-torino-cat-sketchbook-g13243": {
+   "hash": "9920d60d9606cd45",
+   "fails": [
+    "crossfade",
+    "still"
+   ]
+  },
+  "mobile-video-transsib-window-journal-g3339": {
+   "hash": "655395f6827002bd",
+   "fails": []
+  },
+  "mobile-video-triana-sky-compas-g9123": {
+   "hash": "cf641bcd6daa358c",
+   "fails": []
+  },
+  "mobile-video-trompada-botanical-counter-g13340": {
+   "hash": "72a5f9d700cca413",
+   "fails": []
+  },
+  "mobile-video-tsukuri-woodgrain-score-g13343": {
+   "hash": "abc2cbbe384ed777",
+   "fails": []
+  },
+  "mobile-video-umuzi-theatre-wall-g13304": {
+   "hash": "a1184dd359939a59",
+   "fails": []
+  },
+  "mobile-video-useful-already-g32978": {
+   "hash": "94749ec175974648",
+   "fails": [
+    "crossfade",
+    "still"
+   ]
+  },
+  "mobile-video-valentine-vaporwave-synthwave-g214": {
+   "hash": "027df3d960900c04",
+   "fails": []
+  },
+  "mobile-video-vectora-engineering-growth-g9241": {
+   "hash": "b9b5ed141356f0bf",
+   "fails": []
+  },
+  "mobile-video-vektor-folded-package-g11127": {
+   "hash": "5107bab3850ab386",
+   "fails": []
+  },
+  "mobile-video-velvet-valentine-sleeve-g13175": {
+   "hash": "c49102a718b0c59f",
+   "fails": []
+  },
+  "mobile-video-verde-raiz-coffee-route-g9035": {
+   "hash": "4495b408dd5d1e92",
+   "fails": []
+  },
+  "mobile-video-volt-last-stop-g9071": {
+   "hash": "6952777807975e59",
+   "fails": []
+  },
+  "mobile-video-volt-thirty-kitchen-g13295": {
+   "hash": "6bd41af40b0963f8",
+   "fails": []
+  },
+  "mobile-video-voltage-tape-sale-g11269": {
+   "hash": "352e2b1ae1d1723d",
+   "fails": []
+  },
+  "mobile-video-voltaqui-garden-charge-g9258": {
+   "hash": "1fcee1a653fa9db1",
+   "fails": []
+  },
+  "mobile-video-voltbench-thirty-day-field-test-g7287": {
+   "hash": "ad80a5ec5f4b0cc9",
+   "fails": []
+  },
+  "mobile-video-wastra-market-mosaic-g13286": {
+   "hash": "59191d4329b7f53a",
+   "fails": []
+  },
+  "mobile-video-wave-glazed-stage-g3038": {
+   "hash": "af8d8e8835a9c903",
+   "fails": []
+  },
+  "mobile-video-wildcraft-field-record-g11360": {
+   "hash": "9ad3dfb869cc8efe",
+   "fails": [
+    "still"
+   ]
+  },
+  "mobile-video-yeonnam-botanical-baby-g3313": {
+   "hash": "e6bf8a9cf0efe2cb",
+   "fails": []
+  },
+  "mobile-video-yuanyuan-lantern-garden-g3245": {
+   "hash": "09b201a56398d0a9",
+   "fails": []
+  },
+  "munich-light-travel-astra150": {
+   "hash": "236e85cb26e0d0d3",
+   "fails": [
+    "still"
+   ]
+  },
+  "quito-cloud-notebook-astra150": {
+   "hash": "4515035a7e4749a7",
+   "fails": [
+    "still"
+   ]
+  },
+  "salvador-rhythm-notes-astra150": {
+   "hash": "4c15d435c7e99a89",
+   "fails": [
+    "still"
+   ]
+  },
+  "social-story-carnaval-tropical": {
+   "hash": "abb5297c21897fbc",
+   "fails": []
+  },
+  "social-story-japan-travel-torii": {
+   "hash": "054d3fc7bd33316b",
+   "fails": []
+  },
+  "story-a-little-care-o145": {
+   "hash": "c7bdc78eab5e0c32",
+   "fails": []
+  },
+  "story-aanya-diwali-homeward-lights-g11372": {
+   "hash": "3647d61b40c563d4",
+   "fails": []
+  },
+  "story-ahmedabad-kite-workbook-g3359": {
+   "hash": "bd9eabd4309c8155",
+   "fails": [
+    "still"
+   ]
+  },
+  "story-ama-felix-winter-n106": {
+   "hash": "e10f7a4afe288518",
+   "fails": []
+  },
+  "story-anchor-final-big-screen-n345": {
+   "hash": "230606297778b659",
+   "fails": []
+  },
+  "story-aoi-sale-contour-g9017": {
+   "hash": "b88efff9d885a916",
+   "fails": []
+  },
+  "story-arde-linen-weather-drop-g7260": {
+   "hash": "98975668758ffd14",
+   "fails": []
+  },
+  "story-arraia-glaze-party-g9106": {
+   "hash": "389f2efcadf3bfaf",
+   "fails": []
+  },
+  "story-arunoday-river-herbarium-g11120": {
+   "hash": "031eae3940d49f21",
+   "fails": []
+  },
+  "story-asagiri-market-counter-g11020": {
+   "hash": "b37db348184efbd1",
+   "fails": [
+    "slow-push"
+   ]
+  },
+  "story-atelier-bloom-backstage-g11365": {
+   "hash": "3f5b1c6289e10ec1",
+   "fails": []
+  },
+  "story-athens-clay-islands-g5109": {
+   "hash": "7c51148744692eed",
+   "fails": [
+    "still"
+   ]
+  },
+  "story-athinios-race-board-g11041": {
+   "hash": "bc04ab6f8c96d8df",
+   "fails": [
+    "crossfade",
+    "still"
+   ]
+  },
+  "story-aurora-sunrise-balance-g5358": {
+   "hash": "67bb8bb7e6a187f7",
+   "fails": []
+  },
+  "story-az-oz-wardrobe-route-g3336": {
+   "hash": "f7b24be148f72289",
+   "fails": []
+  },
+  "story-bad-sentence-club-g33136": {
+   "hash": "ba8b8a77a22d3a38",
+   "fails": [
+    "slow-push",
+    "still"
+   ]
+  },
+  "story-bangkok-diwali-lamp-bench-g7393": {
+   "hash": "fbc455a133359de8",
+   "fails": []
+  },
+  "story-belvedere-chalk-fireworks-g11123": {
+   "hash": "1237fc0ff007bbde",
+   "fails": []
+  },
+  "story-berlin-diwali-playlight-g3181": {
+   "hash": "19f3fa29fefbc637",
+   "fails": []
+  },
+  "story-berlin-eid-lantern-stage-g3378": {
+   "hash": "5a7037a421c31107",
+   "fails": [
+    "slow-push"
+   ]
+  },
+  "story-beurre-noisette-fig-sections-g5093": {
+   "hash": "b1dde9093ef1133b",
+   "fails": []
+  },
+  "story-birthday-boardgame-post-g11353": {
+   "hash": "42e40479b65a5b10",
+   "fails": []
+  },
+  "story-bloc-line-workbench-g13003": {
+   "hash": "ae821f0d1037c200",
+   "fails": []
+  },
+  "story-bloom-woven-giveaway-g3045": {
+   "hash": "98795ab718565bd8",
+   "fails": []
+  },
+  "story-blue-door-sniffari-g33247": {
+   "hash": "c439e60b5a5a0243",
+   "fails": [
+    "crossfade",
+    "still"
+   ]
+  },
+  "story-bologna-arcade-box-g11156": {
+   "hash": "844855dca000569d",
+   "fails": []
+  },
+  "story-bolsillo-bravo-street-programme-g7390": {
+   "hash": "ec00bc5f2fef6b28",
+   "fails": []
+  },
+  "story-boreumbang-halfmoon-sign-g13068": {
+   "hash": "ddf414c4e319de18",
+   "fails": []
+  },
+  "story-borgund-timber-playhouse-g3376": {
+   "hash": "0d8fb53391161227",
+   "fails": []
+  },
+  "story-brigada-street-counter-g13245": {
+   "hash": "0b7877d724244dda",
+   "fails": []
+  },
+  "story-brightpath-pencil-specimen-g3061": {
+   "hash": "5d0bef0924a109fc",
+   "fails": [
+    "slow-push"
+   ]
+  },
+  "story-brightwater-double-route-g3372": {
+   "hash": "cda568a4b8da93ea",
+   "fails": []
+  },
+  "story-bucharest-play-tape-g9115": {
+   "hash": "3b0ccba472adbebe",
+   "fails": [
+    "still"
+   ]
+  },
+  "story-bucket-list-woven-four-g9156": {
+   "hash": "5074ceaba6665eb5",
+   "fails": []
+  },
+  "story-cadence-night-puzzle-g11121": {
+   "hash": "515dcaf459f0b210",
+   "fails": []
+  },
+  "story-cairo-open-shelf-specimen-story-g7325": {
+   "hash": "60c1520a198d89c3",
+   "fails": []
+  },
+  "story-calafate-ice-imprint-g9329": {
+   "hash": "26e14017bce3b743",
+   "fails": []
+  },
+  "story-career-takes-shape-g33317": {
+   "hash": "99f9ef71ef566e5f",
+   "fails": [
+    "crossfade",
+    "still"
+   ]
+  },
+  "story-carnaval-drum-team-g11361": {
+   "hash": "faebafe1ba000531",
+   "fails": []
+  },
+  "story-casa-dourada-nightline-g9087": {
+   "hash": "cd054987d1764205",
+   "fails": []
+  },
+  "story-cat-breakfast-admin-g32304": {
+   "hash": "d717f4ee40103351",
+   "fails": [
+    "still"
+   ]
+  },
+  "story-cercle-capital-abacus-g5136": {
+   "hash": "bf537fc1c900936b",
+   "fails": []
+  },
+  "story-chao-phraya-floating-baskets-g5354": {
+   "hash": "2e037f60a84fdfb5",
+   "fails": []
+  },
+  "story-chaohui-eleven-workbook-g5234": {
+   "hash": "7fb99061fdab4613",
+   "fails": []
+  },
+  "story-chen-first-moon-wayfinder-g5106": {
+   "hash": "05d4c473aabf5061",
+   "fails": [
+    "slow-push"
+   ]
+  },
+  "story-citrus-after-dark-g33065": {
+   "hash": "5c4d072d2e015ad6",
+   "fails": [
+    "crossfade",
+    "still"
+   ]
+  },
+  "story-clay-studio-night-sign-g13321": {
+   "hash": "fadc68b09382330e",
+   "fails": []
+  },
+  "story-clearview-focus-grid-g5039": {
+   "hash": "d8239e973d4184e3",
+   "fails": []
+  },
+  "story-codigo-woven-logic-g13139": {
+   "hash": "82efc431a3b482bb",
+   "fails": []
+  },
+  "story-copenhagen-book-play-g3307": {
+   "hash": "d606de116537300a",
+   "fails": []
+  },
+  "story-courtyard-harvest-g32906": {
+   "hash": "0272ac008523fd38",
+   "fails": [
+    "still"
+   ]
+  },
+  "story-courtyard-slow-corner-g33165": {
+   "hash": "29391defd7770d1d",
+   "fails": [
+    "crossfade",
+    "still"
+   ]
+  },
+  "story-dakar-cinema-play-frame-g3288": {
+   "hash": "bd3d247ccabc81c8",
+   "fails": []
+  },
+  "story-dalbit-seollal-garden-glyph-g7367": {
+   "hash": "56a5ecaa4e42f1ce",
+   "fails": [
+    "still"
+   ]
+  },
+  "story-daniela-lisbon-farewell-setlist-g11384": {
+   "hash": "ff54dd7db06f96a0",
+   "fails": []
+  },
+  "story-darb-yasmin-book-domino-g5077": {
+   "hash": "cc40e937047634bb",
+   "fails": [
+    "still"
+   ]
+  },
+  "story-dayward-clear-days-n029": {
+   "hash": "ca471d9a5626f658",
+   "fails": [
+    "still"
+   ]
+  },
+  "story-delacroix-pattern-dial-g9080": {
+   "hash": "a7328876a5fc0282",
+   "fails": []
+  },
+  "story-delhi-desk-courtyard-g33064": {
+   "hash": "366a9eb07fae8dcf",
+   "fails": [
+    "slow-push",
+    "still"
+   ]
+  },
+  "story-desert-balcony-night-garden-g13069": {
+   "hash": "ff91917c2385ca4e",
+   "fails": []
+  },
+  "story-dewa-forest-restoration-route-g5305": {
+   "hash": "c0aa9e28df7b5ac0",
+   "fails": []
+  },
+  "story-dha-tsen-field-map-g5274": {
+   "hash": "4584fe3d13f166ae",
+   "fails": [
+    "still"
+   ]
+  },
+  "story-dink-after-dark-g33003": {
+   "hash": "e4eeae8d29d6bedd",
+   "fails": [
+    "crossfade",
+    "still"
+   ]
+  },
+  "story-dot-art-exhibition-corporate-confident-g9344": {
+   "hash": "0518b20b771f2b35",
+   "fails": []
+  },
+  "story-dot-auto-detailing-ceramic-shine-g9350": {
+   "hash": "6fa6bc7594826cec",
+   "fails": []
+  },
+  "story-dot-baby-shower-swiss-international-g9354": {
+   "hash": "df32de08f752af8a",
+   "fails": []
+  },
+  "story-dot-before-after-art-deco-g9358": {
+   "hash": "8ba89c153d094f9b",
+   "fails": []
+  },
+  "story-dot-bubble-tea-new-flavor-taiwan-g9362": {
+   "hash": "4cc13c85a07795f3",
+   "fails": []
+  },
+  "story-dot-eid-ramadan-liquid-blob-g9366": {
+   "hash": "fd432d2d0025cf10",
+   "fails": []
+  },
+  "story-dot-gaming-esports-90s-grunge-g9370": {
+   "hash": "0aae313dcf3fdbd5",
+   "fails": []
+  },
+  "story-dot-gym-membership-january-deal-g9374": {
+   "hash": "275803be0d3c5040",
+   "fails": []
+  },
+  "story-dot-halloween-maximalist-layered-g9377": {
+   "hash": "fa7184a080c98dec",
+   "fails": []
+  },
+  "story-dot-indie-game-launch-g9380": {
+   "hash": "f5240276995baa8a",
+   "fails": []
+  },
+  "story-dot-new-drop-watercolor-wash-g9383": {
+   "hash": "dadc1f4d9a5a9a46",
+   "fails": [
+    "slow-push"
+   ]
+  },
+  "story-dot-poll-question-corporate-confident-g9386": {
+   "hash": "d957bd199e1da86e",
+   "fails": []
+  },
+  "story-dot-qixi-magpie-bridge-ink-g9389": {
+   "hash": "1e84e23230e7e47b",
+   "fails": []
+  },
+  "story-dot-rosh-hashanah-papercut-g9391": {
+   "hash": "672b483c40d7762e",
+   "fails": [
+    "slow-push"
+   ]
+  },
+  "story-dragon-year-festival-postmark-g11380": {
+   "hash": "b6c9e34601fa1e6a",
+   "fails": [
+    "slow-push"
+   ]
+  },
+  "story-drawer-for-the-day-g33205": {
+   "hash": "f078b030289d2483",
+   "fails": [
+    "slow-push",
+    "still"
+   ]
+  },
+  "story-dreamwave-ink-rooftop-g11219": {
+   "hash": "530d0c158bcb58ff",
+   "fails": []
+  },
+  "story-dust-groove-tidal-forty-g13153": {
+   "hash": "c79a135d753743d1",
+   "fails": [
+    "still"
+   ]
+  },
+  "story-eid-courtyard-lanterns-g11348": {
+   "hash": "b1ef338cf0cbe813",
+   "fails": []
+  },
+  "story-eighth-frame-animation-book-g3347": {
+   "hash": "7c3c2097aa7a817c",
+   "fails": []
+  },
+  "story-ember-oak-glazed-platter-g7396": {
+   "hash": "8aef5fa745c60c54",
+   "fails": []
+  },
+  "story-entre-rios-cloud-ronda-g11087": {
+   "hash": "1d38900f99b01519",
+   "fails": []
+  },
+  "story-extra-crispy-birthday-g32305": {
+   "hash": "34070b422fa2e9b0",
+   "fails": [
+    "still"
+   ]
+  },
+  "story-falcon-cup-score-notebook-g5095": {
+   "hash": "e11e63d4eb51b2d9",
+   "fails": []
+  },
+  "story-far-meridian-coastal-sleeve-g11129": {
+   "hash": "91ed44645c8d8e87",
+   "fails": []
+  },
+  "story-fifty-classroom-keepsake-g13351": {
+   "hash": "2b5c95c4c902de68",
+   "fails": []
+  },
+  "story-filo-floral-arrival-g7012": {
+   "hash": "be01e8b1871b4e4a",
+   "fails": []
+  },
+  "story-first-home-open-door-g5342": {
+   "hash": "e6ea1452be4954a8",
+   "fails": []
+  },
+  "story-firstlight-city-awakens-g11183": {
+   "hash": "be81e227e05af23a",
+   "fails": []
+  },
+  "story-five-minutes-left-g32306": {
+   "hash": "c7d6fb5f63a3a02a",
+   "fails": [
+    "still"
+   ]
+  },
+  "story-formline-tide-countdown-g3247": {
+   "hash": "25e7b95d2c91592d",
+   "fails": []
+  },
+  "story-forty-years-tandem-g32902": {
+   "hash": "4dc4adf8bfe33c04",
+   "fails": [
+    "still"
+   ]
+  },
+  "story-freedom-day-marquee-g7232": {
+   "hash": "939d47ed9629e58a",
+   "fails": []
+  },
+  "story-fresh-air-formula-g33122": {
+   "hash": "7ee7b499c3c3f4b5",
+   "fails": [
+    "end-hold",
+    "still"
+   ]
+  },
+  "story-gece-match-night-g7052": {
+   "hash": "ca1fdb83af7b7afc",
+   "fails": []
+  },
+  "story-gilded-hour-stage-model-g3273": {
+   "hash": "bd09ff316dab1a25",
+   "fails": []
+  },
+  "story-giongo-sound-sleeves-g13033": {
+   "hash": "2f8111f634434b43",
+   "fails": []
+  },
+  "story-glacier-scoreboard-snow-g11317": {
+   "hash": "351d5d9dda170ced",
+   "fails": []
+  },
+  "story-glossbloom-sale-express-g7076": {
+   "hash": "08cbfb5f17bede4c",
+   "fails": []
+  },
+  "story-golden-double-act-g33249": {
+   "hash": "75dfc1c304a917c4",
+   "fails": [
+    "slow-push",
+    "still"
+   ]
+  },
+  "story-good-things-travel-g33256": {
+   "hash": "e784fe4c334728aa",
+   "fails": [
+    "slow-push",
+    "still"
+   ]
+  },
+  "story-granite-works-chalk-border-g9271": {
+   "hash": "e049271c0e8983a5",
+   "fails": []
+  },
+  "story-green-gable-careers-g32917": {
+   "hash": "b3ece23943239bb3",
+   "fails": [
+    "still"
+   ]
+  },
+  "story-halcyon-sold-horizon-g3322": {
+   "hash": "f930ad4e930a3441",
+   "fails": [
+    "still"
+   ]
+  },
+  "story-hanoi-light-shadow-screening-g7355": {
+   "hash": "d16cab2b7a294fbc",
+   "fails": []
+  },
+  "story-harborlight-book-of-giving-g3370": {
+   "hash": "54007d0a65923759",
+   "fails": []
+  },
+  "story-harborline-shelter-ticket-g11300": {
+   "hash": "eafb525870fe7455",
+   "fails": []
+  },
+  "story-hatchet-midnight-glaze-g3204": {
+   "hash": "56247b062c957cc5",
+   "fails": []
+  },
+  "story-hatua-sunrise-run-g9135": {
+   "hash": "5a13723ce0b014d0",
+   "fails": []
+  },
+  "story-hearthstone-glaze-sale-g7175": {
+   "hash": "e63c555fc398680d",
+   "fails": []
+  },
+  "story-hearthstone-saturday-loaf-route-g11376": {
+   "hash": "83dfeeb7c93282a0",
+   "fails": [
+    "still"
+   ]
+  },
+  "story-herstory-voices-growing-together-g7334": {
+   "hash": "92e31cbef6b1f5e6",
+   "fails": []
+  },
+  "story-hoi-an-half-marathon-plan-tl008": {
+   "hash": "a831b248a2feb2f6",
+   "fails": [
+    "still"
+   ]
+  },
+  "story-hoi-an-lantern-foldbook-g3368": {
+   "hash": "60a04769419270de",
+   "fails": []
+  },
+  "story-hollow-hour-moth-study-g3329": {
+   "hash": "860cc120844e359b",
+   "fails": []
+  },
+  "story-hue-lotus-listening-g11357": {
+   "hash": "ea2944e9d0ec1fd5",
+   "fails": [
+    "still"
+   ]
+  },
+  "story-indlu-heritage-paintwork-g9242": {
+   "hash": "2c4143db52842624",
+   "fails": []
+  },
+  "story-inkwell-reading-meter-g11043": {
+   "hash": "cb7d7ec84d4dc028",
+   "fails": [
+    "still"
+   ]
+  },
+  "story-inti-raymi-sun-route-g13096": {
+   "hash": "fa0f6aa9d5ce3da1",
+   "fails": [
+    "still"
+   ]
+  },
+  "story-jaffna-basket-ride-g33119": {
+   "hash": "f203c85337d46255",
+   "fails": [
+    "crossfade",
+    "slow-push",
+    "still"
+   ]
+  },
+  "story-jeju-haenyeo-sea-ticket-g7399": {
+   "hash": "fbcbe27af979c6ac",
+   "fails": []
+  },
+  "story-jeonju-quiet-waves-g32961": {
+   "hash": "c7ba4b5f231df7e8",
+   "fails": [
+    "crossfade",
+    "still"
+   ]
+  },
+  "story-jinjiang-lantern-dial-g13109": {
+   "hash": "ced16de06f1cff11",
+   "fails": []
+  },
+  "story-khaleeji-savings-horizon-g3365": {
+   "hash": "100a40535c76c77b",
+   "fails": [
+    "still"
+   ]
+  },
+  "story-khayt-casablanca-caftan-atelier-astra": {
+   "hash": "45c09a7ed70c0a62",
+   "fails": [
+    "still"
+   ]
+  },
+  "story-khayt-luminous-fold-g13105": {
+   "hash": "6efc65b8dc498c2b",
+   "fails": [
+    "slow-push"
+   ]
+  },
+  "story-kipos-borrow-afternoon-g33250": {
+   "hash": "748ad00a1212c718",
+   "fails": [
+    "still"
+   ]
+  },
+  "story-kitchen-recipe-play-g13325": {
+   "hash": "c7702e7d8ac8de20",
+   "fails": [
+    "still"
+   ]
+  },
+  "story-kohaku-ink-pause-g3352": {
+   "hash": "faac8c6e04074335",
+   "fails": []
+  },
+  "story-kopi-senja-opening-script-g11205": {
+   "hash": "da9ba8851af2a76f",
+   "fails": []
+  },
+  "story-krafthalle-pressure-dial-night-g7359": {
+   "hash": "985aebfe12c2db12",
+   "fails": []
+  },
+  "story-krathong-market-water-g13137": {
+   "hash": "6f657f97daa20efb",
+   "fails": []
+  },
+  "story-kreuzberg-record-hunt-night-g7345": {
+   "hash": "e6bd2d3a2d2dbc91",
+   "fails": []
+  },
+  "story-kube-specimen-night-g9202": {
+   "hash": "1c7e7976489c2a8c",
+   "fails": []
+  },
+  "story-kusato-botanical-serum-dial-g7272": {
+   "hash": "1327f787351cb7a9",
+   "fails": []
+  },
+  "story-kyoto-gate-fieldbook-g11334": {
+   "hash": "ae399eae3ec79276",
+   "fails": []
+  },
+  "story-lacquer-sleeve-studies-g11244": {
+   "hash": "51b2caedee74c26d",
+   "fails": []
+  },
+  "story-lakeside-step-quest-n389": {
+   "hash": "756378e8466ed6db",
+   "fails": []
+  },
+  "story-lantern-lane-coop-g32916": {
+   "hash": "a4b23f8b6e17eca2",
+   "fails": [
+    "still"
+   ]
+  },
+  "story-last-kilometre-diary-g33261": {
+   "hash": "62425642b73ca468",
+   "fails": [
+    "still"
+   ]
+  },
+  "story-latte-ink-vote-g3004": {
+   "hash": "09a3a6d973491dc0",
+   "fails": [
+    "still"
+   ]
+  },
+  "story-laut-cleanup-ticket-g9075": {
+   "hash": "078135b2bc12416e",
+   "fails": [
+    "still"
+   ]
+  },
+  "story-leiyun-night-network-g3298": {
+   "hash": "90ff0f2be1bf2d18",
+   "fails": []
+  },
+  "story-lena-disco-wish-n047": {
+   "hash": "899b33925197db39",
+   "fails": []
+  },
+  "story-lila-sweet-sixteen-dial-g13337": {
+   "hash": "54eb792824a310c8",
+   "fails": []
+  },
+  "story-lilas-neighbourhood-matinee-g5249": {
+   "hash": "595c8a04554c7ce8",
+   "fails": []
+  },
+  "story-linen-light-opening-week-o064": {
+   "hash": "2f22288b969a0de8",
+   "fails": []
+  },
+  "story-little-light-hunters-g33255": {
+   "hash": "720df635f5cad4b8",
+   "fails": [
+    "crossfade",
+    "slow-push",
+    "still"
+   ]
+  },
+  "story-little-loop-lab-g33219": {
+   "hash": "5537c167a6f39ed4",
+   "fails": [
+    "slow-push",
+    "still"
+   ]
+  },
+  "story-little-one-arriving-o197": {
+   "hash": "2c5dc98ac704d7ae",
+   "fails": []
+  },
+  "story-little-relief-athens-g33056": {
+   "hash": "0f6f70fd7fc00e16",
+   "fails": [
+    "still"
+   ]
+  },
+  "story-little-span-lab-g33116": {
+   "hash": "fb264718306900d3",
+   "fails": [
+    "still"
+   ]
+  },
+  "story-local1000-aomori-nebuta-night-g20676": {
+   "hash": "bb40fd76a119cb25",
+   "fails": []
+  },
+  "story-local1000-barcelona-shared-budget-astra150-g20567": {
+   "hash": "608ae554a958ede6",
+   "fails": []
+  },
+  "story-local1000-bauhaus-pottery-workshop-g20677": {
+   "hash": "f531f1d17f78b75c",
+   "fails": []
+  },
+  "story-local1000-cleaning-service-sparkle-g20076": {
+   "hash": "f1c31a81251984dc",
+   "fails": [
+    "still"
+   ]
+  },
+  "story-local1000-corporate-business-hand-drawn-g20686": {
+   "hash": "3023776742e0a7b0",
+   "fails": []
+  },
+  "story-local1000-corporate-business-luxe-gold-g20238": {
+   "hash": "f28d2e9be7abc98a",
+   "fails": []
+  },
+  "story-local1000-cybersecurity-tips-phishing-g20681": {
+   "hash": "9fbca7813635ab63",
+   "fails": []
+  },
+  "story-local1000-daily-motivation-sunrise-g20239": {
+   "hash": "122435182381d255",
+   "fails": []
+  },
+  "story-local1000-dentist-clinic-smile-checkup-g20111": {
+   "hash": "9a36e62c88c73f42",
+   "fails": []
+  },
+  "story-local1000-diwali-scandinavian-calm-g20536": {
+   "hash": "569d36c7562c7323",
+   "fails": [
+    "still"
+   ]
+  },
+  "story-local1000-education-course-botanical-illustrative-g20792": {
+   "hash": "0a6ce027efd80dc8",
+   "fails": []
+  },
+  "story-local1000-fitness-challenge-day1-g20236": {
+   "hash": "f5017ab9b24ffee4",
+   "fails": [
+    "still"
+   ]
+  },
+  "story-local1000-fitness-gym-editorial-magazine-g20237": {
+   "hash": "75e6831edb123c41",
+   "fails": []
+  },
+  "story-local1000-fitness-gym-watercolor-wash-g20390": {
+   "hash": "a2637c7f002b1eb6",
+   "fails": []
+  },
+  "story-local1000-french-idioms-class-g20054": {
+   "hash": "90cfb39d1812d1fd",
+   "fails": []
+  },
+  "story-local1000-grandparents-day-scrapbook-g20391": {
+   "hash": "ba22d78cff0153d6",
+   "fails": []
+  },
+  "story-local1000-hanoi-book-street-weekend-swap-g20394": {
+   "hash": "59f5139c3a8a3010",
+   "fails": []
+  },
+  "story-local1000-indie-bookclub-meetup-g20037": {
+   "hash": "8c2024d580fe6045",
+   "fails": []
+  },
+  "story-local1000-jaipur-holi-colour-astra150-g20666": {
+   "hash": "266106f3a0d61e55",
+   "fails": []
+  },
+  "story-local1000-kids-family-liquid-blob-g20389": {
+   "hash": "917ed925ddf86f48",
+   "fails": []
+  },
+  "story-local1000-kpop-dance-workshop-g20799": {
+   "hash": "c4ff446f4e31353a",
+   "fails": []
+  },
+  "story-local1000-landscaping-spring-cleanup-g20802": {
+   "hash": "6e79003238a1da07",
+   "fails": []
+  },
+  "story-local1000-language-school-enroll-now-g20791": {
+   "hash": "40fcc4252e108537",
+   "fails": []
+  },
+  "story-local1000-mental-health-check-in-soft-g20398": {
+   "hash": "2b6ba28710b7b15f",
+   "fails": []
+  },
+  "story-local1000-moving-company-box-stack-g20077": {
+   "hash": "9f071ab0504e28c5",
+   "fails": []
+  },
+  "story-local1000-nail-salon-spring-design-g20234": {
+   "hash": "0ada57e9cfeb6dad",
+   "fails": []
+  },
+  "story-local1000-new-year-resolution-kanban-g20800": {
+   "hash": "7f26930ecdf1c99c",
+   "fails": []
+  },
+  "story-local1000-petrykivka-ukraine-folk-g20387": {
+   "hash": "b1d7e6cc4abcd604",
+   "fails": []
+  },
+  "story-local1000-pt-carnaval-samba-ensaio-g20801": {
+   "hash": "2d92b726421099a1",
+   "fails": []
+  },
+  "story-local1000-quote-of-the-day-minimal-g20912": {
+   "hash": "ca6433675b9355f8",
+   "fails": [
+    "slow-push"
+   ]
+  },
+  "story-local1000-real-estate-nordic-noir-g20935": {
+   "hash": "ae28aedcd9ac51af",
+   "fails": []
+  },
+  "story-local1000-real-estate-open-house-g20938": {
+   "hash": "10228b5778a49a23",
+   "fails": [
+    "slow-push"
+   ]
+  },
+  "story-local1000-santorini-sailing-route-g20913": {
+   "hash": "40d51e0f78da2e1c",
+   "fails": []
+  },
+  "story-local1000-seasonal-sale-warm-sunset-g20939": {
+   "hash": "e93a48e785f99480",
+   "fails": []
+  },
+  "story-local1000-silent-book-club-g20516": {
+   "hash": "ca254faaa49ed92c",
+   "fails": []
+  },
+  "story-local1000-social-story-essaouira-morning-riad-astra40-g20679": {
+   "hash": "f576086ea626f81b",
+   "fails": []
+  },
+  "story-local1000-social-story-may-pet-spa-tet-astra40-g20122": {
+   "hash": "ba752544d1aeb567",
+   "fails": []
+  },
+  "story-local1000-tax-accountant-refund-season-g20910": {
+   "hash": "65cb8bef90e73386",
+   "fails": []
+  },
+  "story-local1000-teacher-appreciation-chalkboard-g20517": {
+   "hash": "0cfed4d2604a3faa",
+   "fails": []
+  },
+  "story-local1000-travel-destination-brutalist-raw-g20520": {
+   "hash": "20b6d8e435634bf5",
+   "fails": [
+    "still"
+   ]
+  },
+  "story-local1000-vet-pet-grooming-pawprint-g20247": {
+   "hash": "98412b41e1be5d07",
+   "fails": []
+  },
+  "story-local1000-yoga-wellness-aurora-gradient-g20515": {
+   "hash": "728180f659871907",
+   "fails": []
+  },
+  "story-loose-ends-club-g33201": {
+   "hash": "5144435955b87981",
+   "fails": [
+    "crossfade",
+    "still"
+   ]
+  },
+  "story-love-on-repeat-g33260": {
+   "hash": "c757034b4fadc8e0",
+   "fails": [
+    "slow-push",
+    "still"
+   ]
+  },
+  "story-lumen-rooftop-print-g7001": {
+   "hash": "98df45187f615162",
+   "fails": []
+  },
+  "story-lumiere-glass-bench-g9297": {
+   "hash": "dad6f233b6422ba8",
+   "fails": []
+  },
+  "story-lyon-canut-silk-direction-g7381": {
+   "hash": "22b6e686f26f9988",
+   "fails": []
+  },
+  "story-malva-cloud-archive-g13203": {
+   "hash": "717e9349a2054c4d",
+   "fails": []
+  },
+  "story-mare-chrome-classroom-g13329": {
+   "hash": "9f61eecc37d803ad",
+   "fails": []
+  },
+  "story-maren-morning-shutter-g11144": {
+   "hash": "400ef382fb89f831",
+   "fails": []
+  },
+  "story-margaux-wayfinder-g5013": {
+   "hash": "7275145c2ff8e653",
+   "fails": []
+  },
+  "story-margin-botanical-press-g9216": {
+   "hash": "60e6dc856c83251b",
+   "fails": []
+  },
+  "story-marseille-sail-specimen-g3157": {
+   "hash": "6fcbb021a74c50e3",
+   "fails": []
+  },
+  "story-matariki-dawn-table-g11231": {
+   "hash": "8f16a48c3da50c85",
+   "fails": []
+  },
+  "story-mateo-glass-procession-g13111": {
+   "hash": "3be8e83ea68a6b60",
+   "fails": []
+  },
+  "story-maya-make-wish-n079": {
+   "hash": "2c9337d328d35d84",
+   "fails": []
+  },
+  "story-meridian-coffee-weather-report-g7219": {
+   "hash": "ef6ae5d197e16e75",
+   "fails": []
+  },
+  "story-meridian-solstice-herbarium-g5085": {
+   "hash": "7664033c8d400ae0",
+   "fails": []
+  },
+  "story-meridienne-time-specimen-g13357": {
+   "hash": "cdc198cb12c86ff9",
+   "fails": []
+  },
+  "story-merri-flats-team-table-g5205": {
+   "hash": "11c405cb8ee2efd0",
+   "fails": []
+  },
+  "story-midnight-snack-stage-g9336": {
+   "hash": "651b505ce789b8a7",
+   "fails": []
+  },
+  "story-milo-tropical-birthday-n063": {
+   "hash": "cb5ad4158fbab0cf",
+   "fails": []
+  },
+  "story-monsoon-book-sign-g3342": {
+   "hash": "7c765ae9b0f873a0",
+   "fails": []
+  },
+  "story-moon-gate-woven-hanfu-g7378": {
+   "hash": "a7a523b49203f0ed",
+   "fails": []
+  },
+  "story-moonlight-book-rescue-g33280": {
+   "hash": "0592fc91fabbb37b",
+   "fails": [
+    "crossfade",
+    "slow-push",
+    "still"
+   ]
+  },
+  "story-moye-snow-tea-zine-g11260": {
+   "hash": "3e3ec301a01d323a",
+   "fails": [
+    "still"
+   ]
+  },
+  "story-mu-cang-chai-golden-crossing-g3374": {
+   "hash": "616b95a43159c5db",
+   "fails": []
+  },
+  "story-mudlark-field-specimen-g11177": {
+   "hash": "29a67fdb08db0f26",
+   "fails": []
+  },
+  "story-mugi-midnight-dirt-g33308": {
+   "hash": "a19552da3dffeed5",
+   "fails": [
+    "still"
+   ]
+  },
+  "story-nan-road-trip-tl029": {
+   "hash": "0fcd02f624975c2b",
+   "fails": []
+  },
+  "story-neon-thread-hourglass-g13145": {
+   "hash": "4e5d66e34a0f9fec",
+   "fails": []
+  },
+  "story-neve-midnight-map-g13305": {
+   "hash": "211178cb6e1228a0",
+   "fails": []
+  },
+  "story-night-market-compass-route-g7245": {
+   "hash": "d808b397f68175c7",
+   "fails": []
+  },
+  "story-noa-shakshuka-scoreboard-g3088": {
+   "hash": "97e382ff99dcc06c",
+   "fails": []
+  },
+  "story-noeulbit-summer-sound-tide-g7300": {
+   "hash": "66e271570b34421c",
+   "fails": [
+    "slow-push"
+   ]
+  },
+  "story-north-seam-harvest-g33025": {
+   "hash": "f2f8621ad562ee34",
+   "fails": [
+    "still"
+   ]
+  },
+  "story-north-wool-winter-measure-g13217": {
+   "hash": "29a862b891220412",
+   "fails": []
+  },
+  "story-northlight-learning-route-g13040": {
+   "hash": "9a63f0456378ab0f",
+   "fails": [
+    "still"
+   ]
+  },
+  "story-northlight-lens-study-g3026": {
+   "hash": "94ccfa8c864ae54b",
+   "fails": []
+  },
+  "story-northstar-cool-horizon-g9024": {
+   "hash": "4e210adb846090b2",
+   "fails": []
+  },
+  "story-nova-circuit-finals-crate-g7363": {
+   "hash": "9806ba240922b61a",
+   "fails": []
+  },
+  "story-nova-print-market-g7146": {
+   "hash": "458250997d3c62fa",
+   "fails": []
+  },
+  "story-nuancuo-pour-over-study-g13177": {
+   "hash": "78d6235b76d0d271",
+   "fails": []
+  },
+  "story-okafor-surprise-sleeve-g5361": {
+   "hash": "7f19c5092595b879",
+   "fails": []
+  },
+  "story-okinawa-drum-scroll-g11271": {
+   "hash": "bc1d68c7be72093f",
+   "fails": []
+  },
+  "story-ondo-matcha-matinee-g5178": {
+   "hash": "6493cd7451e2f10c",
+   "fails": []
+  },
+  "story-orbita-team-letterpress-g7375": {
+   "hash": "4370fd25b340337e",
+   "fails": []
+  },
+  "story-osaka-two-ink-tide-g11066": {
+   "hash": "8ff7f4349e8b4931",
+   "fails": []
+  },
+  "story-oud-soundhole-night-g11343": {
+   "hash": "61f551762ba71211",
+   "fails": []
+  },
+  "story-pantry-gala-g32303": {
+   "hash": "4915a7ed307ed119",
+   "fails": [
+    "still"
+   ]
+  },
+  "story-paperback-special-g33195": {
+   "hash": "43ab407535e08110",
+   "fails": [
+    "slow-push",
+    "still"
+   ]
+  },
+  "story-paris-loft-puzzle-g3362": {
+   "hash": "6396f9f85e244694",
+   "fails": []
+  },
+  "story-patas-first-lessons-g11038": {
+   "hash": "93c5d6c942d59987",
+   "fails": []
+  },
+  "story-paw-orbit-memories-g33015": {
+   "hash": "fa6e1f3a199c2065",
+   "fails": [
+    "crossfade",
+    "still"
+   ]
+  },
+  "story-peri-dawn-canopy-g3046": {
+   "hash": "8ec3414631aee760",
+   "fails": []
+  },
+  "story-phuket-first-connection-g32983": {
+   "hash": "f7356e888f8c12b2",
+   "fails": [
+    "still"
+   ]
+  },
+  "story-ping-river-metalcut-g9315": {
+   "hash": "550ea2468efde169",
+   "fails": []
+  },
+  "story-pixel-grade-three-stops-g3315": {
+   "hash": "e365259bd119faee",
+   "fails": []
+  },
+  "story-pixel-quest-world-page-g5296": {
+   "hash": "7c94ead4c055bd19",
+   "fails": []
+  },
+  "story-pocket-pause-napoli-g33041": {
+   "hash": "f83998c2c6958b73",
+   "fails": [
+    "still"
+   ]
+  },
+  "story-pocket-suns-brooch-lab-g33150": {
+   "hash": "8651f1e1034ca316",
+   "fails": [
+    "still"
+   ]
+  },
+  "story-pocket-weather-g33105": {
+   "hash": "10934a7b3c64aaa2",
+   "fails": [
+    "crossfade",
+    "still"
+   ]
+  },
+  "story-potion-panic-bulletin-g32307": {
+   "hash": "2499ba667ac5d33c",
+   "fails": [
+    "still"
+   ]
+  },
+  "story-prism-woven-sound-g7081": {
+   "hash": "8ebcb409e8893c43",
+   "fails": []
+  },
+  "story-priya-vegas-pink-hour-g13270": {
+   "hash": "8258015baf291965",
+   "fails": []
+  },
+  "story-product-teaser-court-sketch-g7204": {
+   "hash": "f7edfbe298a9b19c",
+   "fails": []
+  },
+  "story-promptforge-workshop-proof-g3164": {
+   "hash": "efeb6a18c2908418",
+   "fails": []
+  },
+  "story-puppy-first-year-tl020": {
+   "hash": "ce360ae662543611",
+   "fails": []
+  },
+  "story-quay-rain-perfume-g32996": {
+   "hash": "42247bb7233991a3",
+   "fails": [
+    "still"
+   ]
+  },
+  "story-quiet-hours-type-g13296": {
+   "hash": "f3c0c85594f8b0fa",
+   "fails": []
+  },
+  "story-quiet-latitudes-saltwater-sleeve-g7316": {
+   "hash": "3a196c2f3d298f8b",
+   "fails": []
+  },
+  "story-quote-of-the-day-minimal": {
+   "hash": "ab843f2eb4e8905d",
+   "fails": [
+    "still"
+   ]
+  },
+  "story-raon-baby-woven-star-g5287": {
+   "hash": "b94a539de4fabbe7",
+   "fails": []
+  },
+  "story-rapidflow-waterline-g9259": {
+   "hash": "efe68051a3717b77",
+   "fails": []
+  },
+  "story-real-estate-nordic-noir-g175": {
+   "hash": "48a9fa7fada81d67",
+   "fails": []
+  },
+  "story-recipe-ultra-minimalist-g113": {
+   "hash": "bb7e028ca61904b7",
+   "fails": [
+    "still"
+   ]
+  },
+  "story-rigatoni-tablecloth-g13314": {
+   "hash": "de0a8f6862369538",
+   "fails": []
+  },
+  "story-riverbend-leaf-weave-g9091": {
+   "hash": "7c558188872eb0b1",
+   "fails": []
+  },
+  "story-riverside-harvest-ticket-g5315": {
+   "hash": "d4c95bc77ee584c8",
+   "fails": []
+  },
+  "story-rolling-meeple-woven-game-g3081": {
+   "hash": "663d6cad879b9b73",
+   "fails": []
+  },
+  "story-rose-apartment-salon-g33141": {
+   "hash": "9a68db010fad2ae5",
+   "fails": [
+    "crossfade",
+    "still"
+   ]
+  },
+  "story-roshni-sweet-arch-g5262": {
+   "hash": "8134ca91e2e2becb",
+   "fails": []
+  },
+  "story-run-log-seven-n377": {
+   "hash": "72b5393a08994596",
+   "fails": [
+    "still"
+   ]
+  },
+  "story-sabor-coastal-bowl-g3145": {
+   "hash": "8a029a436035ebf2",
+   "fails": []
+  },
+  "story-saengfai-market-tray-g11326": {
+   "hash": "477a76e77595eaf3",
+   "fails": []
+  },
+  "story-saltmarsh-sing-loud-n361": {
+   "hash": "5aeaa4104ea34dc6",
+   "fails": []
+  },
+  "story-santorini-ferry-routes-g1926": {
+   "hash": "7482028aa805fab2",
+   "fails": [
+    "still"
+   ]
+  },
+  "story-sauna-night-jetty-g9011": {
+   "hash": "0adbd6f6570e173f",
+   "fails": []
+  },
+  "story-scenic-step-g32957": {
+   "hash": "717688e6c80d3ef5",
+   "fails": [
+    "still"
+   ]
+  },
+  "story-school-game-night-g5009": {
+   "hash": "040d676a64be6923",
+   "fails": []
+  },
+  "story-seed-pocket-ritual-g32918": {
+   "hash": "3baa94a6f0eee443",
+   "fails": [
+    "crossfade",
+    "still"
+   ]
+  },
+  "story-semilla-energy-play-g13232": {
+   "hash": "2184e3d5d27397e3",
+   "fails": []
+  },
+  "story-sendero-altimeter-g13080": {
+   "hash": "06320b6ed216a49c",
+   "fails": []
+  },
+  "story-serena-craft-rituals-g13341": {
+   "hash": "7c155728ebcb0d00",
+   "fails": [
+    "still"
+   ]
+  },
+  "story-shade-assembly-g33131": {
+   "hash": "91c0bf8761644a19",
+   "fails": [
+    "slow-push",
+    "still"
+   ]
+  },
+  "story-shahi-eid-painted-box-g13259": {
+   "hash": "61d14e47aed036ac",
+   "fails": [
+    "still"
+   ]
+  },
+  "story-shanhai-countdown-game-g9305": {
+   "hash": "a9a75038d0df946f",
+   "fails": [
+    "still"
+   ]
+  },
+  "story-shiki-maple-manuscript-g3058": {
+   "hash": "ae9566eee69edc15",
+   "fails": []
+  },
+  "story-shore-notes-bird-horizon-g5322": {
+   "hash": "675a2d6a5cbe37cd",
+   "fails": []
+  },
+  "story-sienna-sixteen-room-g5350": {
+   "hash": "8734b38d3cb7f1b7",
+   "fails": [
+    "slow-push"
+   ]
+  },
+  "story-slow-morning-edit-g33097": {
+   "hash": "61edd04c5b301560",
+   "fails": [
+    "still"
+   ]
+  },
+  "story-small-pieces-rotterdam-g33123": {
+   "hash": "e9cc7db5543d3032",
+   "fails": [
+    "slow-push",
+    "still"
+   ]
+  },
+  "story-small-seat-big-bloom-g33263": {
+   "hash": "6d7785e91e74388a",
+   "fails": [
+    "crossfade",
+    "slow-push",
+    "still"
+   ]
+  },
+  "story-sodam-chuseok-gift-route-g5346": {
+   "hash": "691dc0f0be975f47",
+   "fails": [
+    "slow-push"
+   ]
+  },
+  "story-sofia-liam-one-line-n094": {
+   "hash": "d99e28b1cf1c15d2",
+   "fails": []
+  },
+  "story-solara-three-day-stage-g9230": {
+   "hash": "3c8cf359b4a4a18f",
+   "fails": []
+  },
+  "story-solene-sun-architecture-g3233": {
+   "hash": "fda4d53043b76af3",
+   "fails": [
+    "still"
+   ]
+  },
+  "story-songkran-water-sleeve-g3356": {
+   "hash": "c38a816d024e70ab",
+   "fails": []
+  },
+  "story-sonidero-woven-sound-g13103": {
+   "hash": "84f9738a93595b18",
+   "fails": []
+  },
+  "story-soundwave-night-weave-g9175": {
+   "hash": "3b16dd87a91be5c6",
+   "fails": []
+  },
+  "story-splash-songkran-water-score-g7384": {
+   "hash": "3c85e3ea0b4c9906",
+   "fails": []
+  },
+  "story-spoons-after-dark-g33001": {
+   "hash": "076732d25bc3f76a",
+   "fails": [
+    "still"
+   ]
+  },
+  "story-spreebogen-brush-harvest-g13349": {
+   "hash": "7ab6526b7fffcfff",
+   "fails": []
+  },
+  "story-spring-botanical-screen-g13344": {
+   "hash": "0dfed54ea3ad4360",
+   "fails": []
+  },
+  "story-static-route-workshop-g13355": {
+   "hash": "da450f484735983e",
+   "fails": []
+  },
+  "story-summer-sound-sleeve-border-g11076": {
+   "hash": "b8e6929d32ac2e3f",
+   "fails": []
+  },
+  "story-summit-weather-window-g7016": {
+   "hash": "5acb995ee0e4c023",
+   "fails": []
+  },
+  "story-sunday-reading-nook-g33134": {
+   "hash": "9b0285f0f39530b6",
+   "fails": [
+    "still"
+   ]
+  },
+  "story-suriyan-supper-book-g9288": {
+   "hash": "71a68ae66a13bdc7",
+   "fails": []
+  },
+  "story-tabriz-seen-slowly-g33269": {
+   "hash": "7add6e7395eefe33",
+   "fails": [
+    "crossfade",
+    "slow-push",
+    "still"
+   ]
+  },
+  "story-tainan-night-mix-g3002": {
+   "hash": "180b1e5a24b83ef6",
+   "fails": []
+  },
+  "story-taitung-glazed-dawn-g5071": {
+   "hash": "a1bd43b83b73f36f",
+   "fails": []
+  },
+  "story-talavera-brush-sun-g9322": {
+   "hash": "fc102c386a941647",
+   "fails": []
+  },
+  "story-tally-filing-track-g11142": {
+   "hash": "4c585bee4168c57f",
+   "fails": []
+  },
+  "story-teacup-kingdom-lightlab-g33029": {
+   "hash": "a6fb7224468d4bdd",
+   "fails": [
+    "crossfade",
+    "slow-push",
+    "still"
+   ]
+  },
+  "story-tenun-senja-botanical-batik-g11117": {
+   "hash": "6c4f60cfa7b897bd",
+   "fails": []
+  },
+  "story-theo-cloud-window-g9078": {
+   "hash": "d93029bebe3b2e44",
+   "fails": []
+  },
+  "story-tlaloc-room-horizon-g7371": {
+   "hash": "8b34d1824ac9b936",
+   "fails": []
+  },
+  "story-tokyo-drop-measure-g11369": {
+   "hash": "7cc09837f2e28890",
+   "fails": [
+    "still"
+   ]
+  },
+  "story-tqaniya-garden-routing-g3261": {
+   "hash": "9e1a5d924e240a1d",
+   "fails": [
+    "still"
+   ]
+  },
+  "story-tsuchi-camellia-cloth-g7007": {
+   "hash": "173c89cf1d6d8806",
+   "fails": []
+  },
+  "story-tumbuh-glaze-study-g13353": {
+   "hash": "c273623fc324204f",
+   "fails": []
+  },
+  "story-tunjung-gong-resonance-g5329": {
+   "hash": "c78eab342b5ffed8",
+   "fails": []
+  },
+  "story-ujjvala-rangoli-kit-g11289": {
+   "hash": "2431ad997eb87f99",
+   "fails": []
+  },
+  "story-valley-voltage-g33026": {
+   "hash": "48e56e94aa9182b4",
+   "fails": [
+    "still"
+   ]
+  },
+  "story-velvet-glazed-rhythm-g3102": {
+   "hash": "af09c65f0c1881d2",
+   "fails": [
+    "still"
+   ]
+  },
+  "story-vetro-notes-night-garden-g7351": {
+   "hash": "77f4013f49c94f26",
+   "fails": []
+  },
+  "story-violet-crown-marble-game-g7387": {
+   "hash": "7adc1a58118b09cf",
+   "fails": []
+  },
+  "story-violet-hour-tea-g33052": {
+   "hash": "e6bf52fb9e4d912a",
+   "fails": [
+    "still"
+   ]
+  },
+  "story-wanderlight-bali-weather-g5336": {
+   "hash": "f21eca5da6ecd1cf",
+   "fails": []
+  },
+  "story-werkhalle-woven-chair-g13347": {
+   "hash": "01cafad0efb3dd5e",
+   "fails": []
+  },
+  "story-westbrook-frozen-matchday-n010": {
+   "hash": "1d09c5fe77aa79ae",
+   "fails": []
+  },
+  "story-wildstem-open-wrapper-g7031": {
+   "hash": "adb7a0bb77545c7f",
+   "fails": []
+  },
+  "story-willowbrook-biscuit-knit-g11143": {
+   "hash": "e6b9c7e528e2175b",
+   "fails": []
+  },
+  "story-winter-reserve-garden-g33233": {
+   "hash": "8543bc25345f8316",
+   "fails": [
+    "still"
+   ]
+  },
+  "story-woven-harvest-loop-g32910": {
+   "hash": "f8bbb1371fa7511e",
+   "fails": [
+    "still"
+   ]
+  },
+  "story-yatai-ramen-midnight-playbill-g7289": {
+   "hash": "525fed7692c277de",
+   "fails": []
+  },
+  "story-yuanxiao-riddle-ticket-g13333": {
+   "hash": "9aa05cfe9b31daf8",
+   "fails": []
+  },
+  "story-yuki-ben-shoreline-n117": {
+   "hash": "7abaa0a31fc6a789",
+   "fails": []
+  },
+  "story-yunling-birthday-garden-g13287": {
+   "hash": "02c3b1d2210d9f58",
+   "fails": []
+  },
+  "turin-pet-portrait-astra150": {
+   "hash": "c0b04206b077da20",
+   "fails": [
+    "still"
+   ]
+  },
+  "video-a-bowl-your-way-g10181": {
+   "hash": "4a34e2e820d28c09",
+   "fails": [
+    "crossfade",
+    "still"
+   ]
+  },
+  "video-arus-woven-current-g32196": {
+   "hash": "9e235f2e7dae6158",
+   "fails": [
+    "crossfade",
+    "still"
+   ]
+  },
+  "video-bam-rehearsal-jeonju-g10343": {
+   "hash": "6efb3d8b4be085f0",
+   "fails": [
+    "still"
+   ]
+  },
+  "video-bandung-path-marker-opener-g4142": {
+   "hash": "0cb64f51d26d1cb9",
+   "fails": []
+  },
+  "video-bangkok-together-again-g12551": {
+   "hash": "e0b97b273a69f252",
+   "fails": [
+    "crossfade"
+   ]
+  },
+  "video-berlin-walking-print-story-g6704": {
+   "hash": "684183b9661679a9",
+   "fails": [
+    "still"
+   ]
+  },
+  "video-bogota-family-wayfinding-storyboard-g4641": {
+   "hash": "7dfbb549e0a74cc6",
+   "fails": [
+    "still"
+   ]
+  },
+  "video-christmas-barefoot-ohope-g30358": {
+   "hash": "37adc3ea678d3f1b",
+   "fails": [
+    "still"
+   ]
+  },
+  "video-close-shop-calm-g10391": {
+   "hash": "92c1562b83d87ec6",
+   "fails": [
+    "crossfade",
+    "still"
+   ]
+  },
+  "video-cloud-becomes-rain-g31064": {
+   "hash": "9cbc63fee7c3fbb4",
+   "fails": [
+    "crossfade",
+    "still"
+   ]
+  },
+  "video-coast-road-slideshow-g34327": {
+   "hash": "4133953fe3c821e1",
+   "fails": [
+    "crossfade",
+    "slow-push"
+   ]
+  },
+  "video-cuentas-sin-vueltas-g12025": {
+   "hash": "a40443bdcbf290c9",
+   "fails": []
+  },
+  "video-dakar-clear-game-video-notes-g4529": {
+   "hash": "8955be81ac8a7f6a",
+   "fails": [
+    "slow-push",
+    "still"
+   ]
+  },
+  "video-dakar-measure-table-storyboard-g6132": {
+   "hash": "56e18d18f543a863",
+   "fails": [
+    "slow-push",
+    "still"
+   ]
+  },
+  "video-doors-open-countdown-g34312": {
+   "hash": "36be236d8cb5e4eb",
+   "fails": []
+  },
+  "video-fanta-friday-close-g31630": {
+   "hash": "0e3901785c762b10",
+   "fails": [
+    "still"
+   ]
+  },
+  "video-farol-five-mayo-g13028": {
+   "hash": "d163b0bf35ee77b0",
+   "fails": [
+    "slow-push"
+   ]
+  },
+  "video-first-song-night-g12499": {
+   "hash": "c6bc294f758c5b32",
+   "fails": []
+  },
+  "video-five-points-compost-g34324": {
+   "hash": "739569cafd9cc68d",
+   "fails": [
+    "still"
+   ]
+  },
+  "video-handwoven-release-g6181": {
+   "hash": "9276d3873d8b04de",
+   "fails": [
+    "slow-push"
+   ]
+  },
+  "video-harbin-window-study-story-g6547": {
+   "hash": "71aa4e5aaa136c75",
+   "fails": [
+    "still"
+   ]
+  },
+  "video-hokkaido-anniversary-reel-g8132": {
+   "hash": "2771771f17374610",
+   "fails": [
+    "still"
+   ]
+  },
+  "video-hokkaido-material-minute-g4195": {
+   "hash": "ee3b1f3ddbae20a7",
+   "fails": [
+    "still"
+   ]
+  },
+  "video-home-stops-g12080": {
+   "hash": "a79bc5ed101856e6",
+   "fails": []
+  },
+  "video-hong-kong-room-sequence-g6597": {
+   "hash": "326d563998eec599",
+   "fails": [
+    "slow-push",
+    "still"
+   ]
+  },
+  "video-hyperblue-botanical-mixtape-g3116": {
+   "hash": "59cfb0889d7a24de",
+   "fails": [
+    "still"
+   ]
+  },
+  "video-india-harbour-sessions-video-titles-g4582": {
+   "hash": "7f0bd1e2132bf986",
+   "fails": [
+    "slow-push"
+   ]
+  },
+  "video-jamaica-open-pace-programme-storyboard-g6080": {
+   "hash": "f6e6c2264b39ccf0",
+   "fails": [
+    "slow-push",
+    "still"
+   ]
+  },
+  "video-jeju-room-study-video-boards-g4419": {
+   "hash": "07a32454b08f83bd",
+   "fails": [
+    "still"
+   ]
+  },
+  "video-jiangwan-screen-g12238": {
+   "hash": "3d4c145ba5b70d56",
+   "fails": []
+  },
+  "video-kenya-nature-reference-scenes-g6025": {
+   "hash": "c5dd6125eeb21a18",
+   "fails": [
+    "still"
+   ]
+  },
+  "video-kilbrack-tidy-village-g31772": {
+   "hash": "f7d4cf8c8cd395fd",
+   "fails": [
+    "still"
+   ]
+  },
+  "video-kiln-mug-product-promo-g34316": {
+   "hash": "7cb6f09d57aa1a40",
+   "fails": [
+    "still"
+   ]
+  },
+  "video-kit-repair-open-day-g8495": {
+   "hash": "ac2808dddbfa6df9",
+   "fails": []
+  },
+  "video-kitchen-cloth-film-g8080": {
+   "hash": "535a0d73e1ee499b",
+   "fails": [
+    "crossfade",
+    "still"
+   ]
+  },
+  "video-la-estrella-reopens-g31204": {
+   "hash": "7e45f385ea828675",
+   "fails": [
+    "still"
+   ]
+  },
+  "video-lagoon-notes-video-g8025": {
+   "hash": "24787fef13738ec6",
+   "fails": [
+    "slow-push",
+    "still"
+   ]
+  },
+  "video-lantern-lane-care-g31488": {
+   "hash": "c5e5b5d829184731",
+   "fails": [
+    "crossfade",
+    "still"
+   ]
+  },
+  "video-leaf-little-world-g10237": {
+   "hash": "b4c335865ad83443",
+   "fails": []
+  },
+  "video-lindenstich-favourite-again-g30214": {
+   "hash": "a5c2cd31f82036b0",
+   "fails": [
+    "crossfade",
+    "still"
+   ]
+  },
+  "video-listening-room-session-g6391": {
+   "hash": "14e9f57f78e20491",
+   "fails": []
+  },
+  "video-local1000-bauhaus-design-fest-bumper-g20185": {
+   "hash": "a75bce8e5ffc9b1c",
+   "fails": []
+  },
+  "video-local1000-earth-day-broadcast-bumper-riso-g20182": {
+   "hash": "9c85ca43284a4112",
+   "fails": [
+    "still"
+   ]
+  },
+  "video-local1000-event-countdown-screen-g20345": {
+   "hash": "93e2ed745a75bf2a",
+   "fails": [
+    "slow-push"
+   ]
+  },
+  "video-local1000-kdrama-episode-title-g20348": {
+   "hash": "72e16282042465cf",
+   "fails": []
+  },
+  "video-local1000-lantern-festival-livestream-opener-g20178": {
+   "hash": "13f27b25321fc2ef",
+   "fails": []
+  },
+  "video-local1000-lower-third-news-g20349": {
+   "hash": "ac4f2d7eb45835d3",
+   "fails": []
+  },
+  "video-local1000-pinto-thai-kitchen-title-g20352": {
+   "hash": "c3a9eba758792852",
+   "fails": []
+  },
+  "video-local1000-quote-motion-card-g20341": {
+   "hash": "4fea38820d1697ed",
+   "fails": []
+  },
+  "video-local1000-thai-muaythai-fight-card-g20344": {
+   "hash": "55620e4f16ad09f8",
+   "fails": []
+  },
+  "video-local1000-vet-clinic-explainer-intro-midcentury-g20159": {
+   "hash": "933b5de412471770",
+   "fails": [
+    "still"
+   ]
+  },
+  "video-local1000-wedding-title-elegant-g20174": {
+   "hash": "0343a79357c9caec",
+   "fails": []
+  },
+  "video-local1000-youtube-intro-gaming-g20495": {
+   "hash": "e65f1454053a3b8b",
+   "fails": []
+  },
+  "video-local1000-youtube-outro-subscribe-g20181": {
+   "hash": "d4d023a928873dec",
+   "fails": []
+  },
+  "video-lower-third-pack-bold-g34315": {
+   "hash": "b562f42d21eb1b21",
+   "fails": [
+    "still"
+   ]
+  },
+  "video-lower-third-pack-clean-g34314": {
+   "hash": "48120069649ce4f2",
+   "fails": [
+    "still"
+   ]
+  },
+  "video-luanda-woven-note-orientation-g4360": {
+   "hash": "94b112a48d5b4046",
+   "fails": [
+    "still"
+   ]
+  },
+  "video-market-ledger-film-g8181": {
+   "hash": "e3f757d64b0d3d2d",
+   "fails": [
+    "still"
+   ]
+  },
+  "video-marrakech-colour-waymarks-g4083": {
+   "hash": "8aa0e4bdf2ea05ab",
+   "fails": [
+    "still"
+   ]
+  },
+  "video-marrakech-welcome-film-g6492": {
+   "hash": "147704b4457ad22a",
+   "fails": [
+    "crossfade",
+    "slow-push",
+    "still"
+   ]
+  },
+  "video-melbourne-threshold-film-g8445": {
+   "hash": "2545bb973e05d90c",
+   "fails": [
+    "still"
+   ]
+  },
+  "video-milano-room-in-bloom-g10497": {
+   "hash": "b89915ac14c7735f",
+   "fails": [
+    "still"
+   ]
+  },
+  "video-munich-sound-film-g8600": {
+   "hash": "59ea4b063a6c9f78",
+   "fails": [
+    "still"
+   ]
+  },
+  "video-museum-minute-g34325": {
+   "hash": "dc34a09ac9ce92f6",
+   "fails": [
+    "crossfade",
+    "slow-push",
+    "still"
+   ]
+  },
+  "video-neighbour-print-video-g6649": {
+   "hash": "f07965f5c8ee0d4b",
+   "fails": [
+    "still"
+   ]
+  },
+  "video-new-hours-square-g34323": {
+   "hash": "0181870bee89298c",
+   "fails": [
+    "crossfade",
+    "still"
+   ]
+  },
+  "video-nigeria-activity-ticket-video-boards-g4698": {
+   "hash": "ff11750704acaca2",
+   "fails": [
+    "crossfade",
+    "still"
+   ]
+  },
+  "video-northlight-street-reel-o198": {
+   "hash": "0978be5eeeb91db8",
+   "fails": [
+    "still"
+   ]
+  },
+  "video-northwind-system-blocks-g5141": {
+   "hash": "dd267e50c486def6",
+   "fails": []
+  },
+  "video-oat-and-ink-film-g12182": {
+   "hash": "2addc169f7fa5c11",
+   "fails": [
+    "crossfade",
+    "slow-push",
+    "still"
+   ]
+  },
+  "video-oaxaca-trail-print-film-g8287": {
+   "hash": "5d01cc818bbe0518",
+   "fails": [
+    "still"
+   ]
+  },
+  "video-old-beams-new-mornings-g30496": {
+   "hash": "1b19a4c34958b90a",
+   "fails": [
+    "still"
+   ]
+  },
+  "video-one-good-turn-motion-g10446": {
+   "hash": "8ca7e7d77a4117cc",
+   "fails": [
+    "slow-push",
+    "still"
+   ]
+  },
+  "video-osaka-spinner-video-g12712": {
+   "hash": "d990f8f789fb4d0c",
+   "fails": []
+  },
+  "video-our-family-day-nz-g10709": {
+   "hash": "acc6d9cef5c12473",
+   "fails": [
+    "slow-push",
+    "still"
+   ]
+  },
+  "video-palermo-kitchen-stage-boards-g4305": {
+   "hash": "3bad532c05c6a126",
+   "fails": [
+    "crossfade",
+    "still"
+   ]
+  },
+  "video-paper-makers-film-g8237": {
+   "hash": "170d09f0d1a175a5",
+   "fails": [
+    "still"
+   ]
+  },
+  "video-pausa-que-mexe-g12447": {
+   "hash": "fc5de668bb466b34",
+   "fails": [
+    "still"
+   ]
+  },
+  "video-petrykivka-market-horizon-g3075": {
+   "hash": "c73c9445c567480f",
+   "fails": [
+    "slow-push"
+   ]
+  },
+  "video-play-a-little-film-g10654": {
+   "hash": "833af53ae61a68be",
+   "fails": []
+  },
+  "video-prairie-evening-game-gathering-g6442": {
+   "hash": "1bcf1a70faf9e808",
+   "fails": [
+    "crossfade",
+    "still"
+   ]
+  },
+  "video-prairie-paper-market-g4250": {
+   "hash": "e7222af562b54a14",
+   "fails": [
+    "still"
+   ]
+  },
+  "video-price-drop-square-g34322": {
+   "hash": "0dc84c628d82d62f",
+   "fails": [
+    "still"
+   ]
+  },
+  "video-puddle-lab-look-g10080": {
+   "hash": "71784d0a800eb26a",
+   "fails": []
+  },
+  "video-pune-lantern-leaf-video-g12290": {
+   "hash": "faf63c65d77255b6",
+   "fails": [
+    "still"
+   ]
+  },
+  "video-quintal-festival-film-g10025": {
+   "hash": "6ad983507a256c6b",
+   "fails": [
+    "still"
+   ]
+  },
+  "video-quote-motion-card": {
+   "hash": "39ee3b6d172a225f",
+   "fails": []
+  },
+  "video-quote-square-kinetic-g34321": {
+   "hash": "e41cab49af1bc4d1",
+   "fails": [
+    "end-hold",
+    "still"
+   ]
+  },
+  "video-rest-stop-muscat-film-g8547": {
+   "hash": "e4738f5bfe2a2178",
+   "fails": [
+    "still"
+   ]
+  },
+  "video-saigon-rain-leaf-g12394": {
+   "hash": "dffd6799b92c3679",
+   "fails": [
+    "still"
+   ]
+  },
+  "video-seoul-evening-bearings-g31348": {
+   "hash": "6efbfa226e5e2189",
+   "fails": [
+    "crossfade",
+    "still"
+   ]
+  },
+  "video-seoul-open-seat-film-g12343": {
+   "hash": "782c9476763054c1",
+   "fails": [
+    "still"
+   ]
+  },
+  "video-shop-records-session-g6237": {
+   "hash": "4528c05e998ba1df",
+   "fails": [
+    "still"
+   ]
+  },
+  "video-silent-clock-case-g30920": {
+   "hash": "158869c8e902026d",
+   "fails": [
+    "crossfade",
+    "still"
+   ]
+  },
+  "video-slide-rule-brand-intro-g34311": {
+   "hash": "dab5ee6945f63926",
+   "fails": [
+    "still"
+   ]
+  },
+  "video-small-tall-tales-g8707": {
+   "hash": "96c331d492f8f595",
+   "fails": []
+  },
+  "video-stamp-brand-intro-g34310": {
+   "hash": "696a388aa63143cc",
+   "fails": [
+    "still"
+   ]
+  },
+  "video-still-hour-winter-g30780": {
+   "hash": "de39c9d2d5ccb9a8",
+   "fails": [
+    "still"
+   ]
+  },
+  "video-street-fair-3d-intro-g34330": {
+   "hash": "9f992e5879fc8621",
+   "fails": [
+    "end-hold"
+   ]
+  },
+  "video-supper-workshop-reel-g6338": {
+   "hash": "ba6dd5496165e6ab",
+   "fails": [
+    "slow-push"
+   ]
+  },
+  "video-tea-minute-film-g10132": {
+   "hash": "92986833417b6c85",
+   "fails": [
+    "crossfade",
+    "still"
+   ]
+  },
+  "video-threadside-one-repair-g8652": {
+   "hash": "8aa64670c9635b9f",
+   "fails": [
+    "still"
+   ]
+  },
+  "video-three-colours-sail-g30072": {
+   "hash": "b529ca0c6501bfed",
+   "fails": [
+    "crossfade",
+    "still"
+   ]
+  },
+  "video-three-stages-brussels-film-g8391": {
+   "hash": "912363013f53a93a",
+   "fails": [
+    "slow-push",
+    "still"
+   ]
+  },
+  "video-three-words-one-stitch-g10288": {
+   "hash": "07c8224f7208a91f",
+   "fails": [
+    "still"
+   ]
+  },
+  "video-three-wrong-turns-g30638": {
+   "hash": "1d6f20e6417cc3e6",
+   "fails": [
+    "crossfade",
+    "still"
+   ]
+  },
+  "video-tiny-harbour-adventure-g32054": {
+   "hash": "4f389fe2e9d4ae7e",
+   "fails": [
+    "still"
+   ]
+  },
+  "video-tunis-night-stroll-g10602": {
+   "hash": "9d54af669261c020",
+   "fails": []
+  },
+  "video-tunis-workshop-walk-g12134": {
+   "hash": "a726399bce14550c",
+   "fails": []
+  },
+  "video-weekend-weather-lab-g6287": {
+   "hash": "ec346713ab00ea9b",
+   "fails": [
+    "crossfade",
+    "still"
+   ]
+  },
+  "video-willow-wedding-prologue-g31910": {
+   "hash": "aa34f36b17615643",
+   "fails": [
+    "crossfade",
+    "still"
+   ]
+  },
+  "video-woven-courtyard-evening-g8341": {
+   "hash": "ce4a7c347e5fac13",
+   "fails": [
+    "still"
+   ]
+  },
+  "video-xian-jiaobu-feng-g10548": {
+   "hash": "88f9800b8fc3c8ac",
+   "fails": [
+    "still"
+   ]
+  },
+  "video-xian-play-route-g4026": {
+   "hash": "e01f6b6841292fdc",
+   "fails": []
+  },
+  "video-year-in-pictures-slideshow-g34328": {
+   "hash": "7b609304a9e586a5",
+   "fails": [
+    "end-hold",
+    "still"
+   ]
+  },
+  "video-zurich-listening-festival-video-titles-g4474": {
+   "hash": "4b4f76c86069a9f1",
+   "fails": [
+    "still"
+   ]
+  }
+ }
+}
