@@ -14,4 +14,4 @@ export const { stringsFor, text } = lazyStrings<Strings>(
   import.meta.glob<{ default: Strings }>(['./locales/*.ts', '!./locales/en.ts']),
 )
 
-export { en, uiLang }
+export { uiLang }

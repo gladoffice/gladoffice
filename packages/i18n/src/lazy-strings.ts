@@ -43,7 +43,7 @@ export function lazyStrings<S extends Record<string, string>>(
 
   /** a string in `lang` from `strings`, its `{placeholders}` filled; English for a missing key */
   function text(strings: S, lang: Lang, key: keyof S, params?: Params): string {
-    return format(strings[key] ?? en[key], params, lang)
+    return format(strings[key] ?? en[key] ?? String(key), params, lang)
   }
 
   return { stringsFor, text }
