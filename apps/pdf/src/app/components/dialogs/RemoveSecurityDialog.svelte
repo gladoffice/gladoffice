@@ -37,7 +37,7 @@
       }}
     >
       <label class={field}>
-        <span class="label">{t('dialogs.removeSecurity.ownerPassword')}</span>
+        <span class="pdf-label">{t('dialogs.removeSecurity.ownerPassword')}</span>
         <!-- svelte-ignore a11y_autofocus -->
         <input
           type="password"
@@ -49,7 +49,7 @@
       </label>
     </form>
   {/if}
-  <div class="actions">
+  <div class="pdf-actions">
     <Button onclick={onClose}>{t('common.cancel')}</Button>
     <Button
       variant="primary"
@@ -61,18 +61,3 @@
     </Button>
   </div>
 </Modal>
-
-<style>
-  .label {
-    margin-bottom: 0.25rem;
-    display: block;
-  }
-
-  .actions {
-    margin-top: 1rem;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    gap: 0.5rem;
-  }
-</style>

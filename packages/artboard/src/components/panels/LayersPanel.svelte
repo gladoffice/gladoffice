@@ -261,7 +261,7 @@
 </script>
 
 {#if !rows.length}
-  <div class="empty">{t('No elements yet')}</div>
+  <div class="artboard-panel-empty">{t('No elements yet')}</div>
 {:else}
   <div
     bind:this={list}
@@ -391,15 +391,6 @@
 {/if}
 
 <style>
-  .empty {
-    padding-inline: 1.5rem;
-    padding-block: 2.5rem;
-    text-align: center;
-    font-size: 0.75rem;
-    line-height: calc(1 / 0.75);
-    color: var(--color-ink-400);
-  }
-
   .tree {
     position: relative;
     margin-block: 0.5rem;

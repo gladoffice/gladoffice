@@ -13,6 +13,7 @@ import {
   FIRST_OPEN_REQUESTS,
   firstOpenRequestErrors,
   preloadErrors,
+  slidesCssErrors,
 } from './check-web-build/graph.mjs'
 import {
   brotli11,
@@ -70,6 +71,8 @@ export {
   WORKER_FILES,
   checkModuleGraph,
   preloadErrors,
+  SLIDES_FIRST_OPEN_CSS_BROTLI,
+  slidesCssErrors,
   feature3dOffErrors,
   featureSvgOffErrors,
   firstOpenRequestErrors,
@@ -223,6 +226,8 @@ async function main() {
       return existsSync(path) ? statSync(path).size : undefined
     }),
   )
+  const brotliOf = new Map(report.sizes.map((entry) => [entry.file, entry.brotli]))
+  errors.push(...slidesCssErrors(preload, (file) => brotliOf.get(file)))
   for (const kind of Object.keys(preload.editors))
     if (!preload.opening?.[kind]?.length) errors.push(`No opening list recorded for ${kind}`)
   errors.push(...firstOpenRequestErrors(preload))

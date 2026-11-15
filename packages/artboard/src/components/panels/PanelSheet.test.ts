@@ -4,11 +4,15 @@
 // (docs/spec/editors.md, Draw tab).
 import { fireEvent, render } from '@testing-library/svelte'
 import { flushSync } from 'svelte'
-import { afterEach, expect, it } from 'vitest'
+import { afterEach, beforeAll, expect, it } from 'vitest'
 import { editor } from '../../store/editorStore.svelte'
 import { createDocument, createShape } from '../../utils/factory'
 import { ui } from '../uiState.svelte'
 import PanelSheet from './PanelSheet.svelte'
+import { loadLazyParts } from '../lazy-parts'
+
+// the dialogs and panels load when first shown; the app's idle preload fetches them early
+beforeAll(() => loadLazyParts())
 
 afterEach(() => {
   ui.pen = null

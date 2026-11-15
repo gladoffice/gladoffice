@@ -45,6 +45,8 @@ import {
   PICKER_SEARCH_GZIP,
   preloadErrors,
   SHEETS_FIRST_OPEN_BROTLI,
+  SLIDES_FIRST_OPEN_CSS_BROTLI,
+  slidesCssErrors,
   siteLimitErrors,
   templatePictureErrors,
   styleSiteOwnFolders,
@@ -230,6 +232,22 @@ test('Docs first open stays within its Brotli budget', () => {
     checkModuleGraph(docs(DOCS_FIRST_OPEN_BROTLI)).join(),
     /Docs first open is \d+ bytes Brotli/,
   )
+})
+
+test('Slides first-open CSS stays within its Brotli budget', () => {
+  const preload = {
+    opening: { slides: ['assets/mount.css', 'assets/mount.js', 'assets/index.css'] },
+  }
+  const sizes = (css) =>
+    new Map([
+      ['assets/mount.css', css],
+      ['assets/index.css', 1024],
+      // its JavaScript does not count
+      ['assets/mount.js', 10 * SLIDES_FIRST_OPEN_CSS_BROTLI],
+    ])
+  const check = (css) => slidesCssErrors(preload, (file) => sizes(css).get(file))
+  assert.deepEqual(check(SLIDES_FIRST_OPEN_CSS_BROTLI - 1024), [])
+  assert.match(check(SLIDES_FIRST_OPEN_CSS_BROTLI - 1023).join(), /Slides first-open CSS is \d+ bytes/)
 })
 
 test("Docs first open holds no other language's dictionaries", () => {

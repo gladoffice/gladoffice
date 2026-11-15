@@ -53,7 +53,7 @@
           disabled={busy}
           title={t('Check spelling or translate this slide with your AI provider')}
           aria-label={t('Spelling and translation (AI)')}
-          class="trigger {open ? 'open' : ''}"
+          class="artboard-tool-btn {open ? 'open' : ''}"
         >
           <Icon icon={SpellCheck} size={14} />
           {busy ? t('Working…') : t('AI review')}
@@ -102,33 +102,6 @@
 <style>
   .gladoffice-ai {
     display: contents;
-  }
-
-  .trigger {
-    display: flex;
-    height: 2rem;
-    flex-shrink: 0;
-    align-items: center;
-    gap: 0.375rem;
-    border-radius: 0.5rem;
-    border-style: solid;
-    border-width: 1px;
-    border-color: var(--color-ink-200);
-    padding-inline: 0.625rem;
-    font-size: 0.75rem;
-    line-height: calc(1 / 0.75);
-    font-weight: 600;
-    color: var(--color-ink-700);
-    transition-property:
-      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
-    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-    transition-duration: 150ms;
-  }
-
-  @media (hover: hover) {
-    .trigger:hover {
-      background-color: var(--color-ink-50);
-    }
   }
 
   .open {

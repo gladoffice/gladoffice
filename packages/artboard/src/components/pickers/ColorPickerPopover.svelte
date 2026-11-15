@@ -4,7 +4,8 @@
   import { fillToCss } from '../../utils/fills'
   import type { BackgroundImage, Fill, PatternFill } from '../../types'
   import Popover from '../ui/Popover.svelte'
-  import ColorPicker from './ColorPicker.svelte'
+  import LazyPart from '../LazyPart.svelte'
+  import { lazyParts } from '../lazy-parts'
 
   let {
     value,
@@ -42,7 +43,16 @@
     ></button>
   {/snippet}
   {#snippet children()}
-    <ColorPicker {value} {onChange} {allowGradient} {pattern} {onPattern} {texture} {onTexture} />
+    <LazyPart
+      part={lazyParts.colorPicker}
+      {value}
+      {onChange}
+      {allowGradient}
+      {pattern}
+      {onPattern}
+      {texture}
+      {onTexture}
+    />
   {/snippet}
 </Popover>
 

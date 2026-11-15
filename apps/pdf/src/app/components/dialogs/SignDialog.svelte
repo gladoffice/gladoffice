@@ -108,7 +108,7 @@
   width="md"
   testId="sign-dialog"
 >
-  <div class="fields">
+  <div class="pdf-fields">
     <div class="identity">
       <div class="heading">{t('dialogs.sign.digitalId')}</div>
       {#if id}
@@ -170,7 +170,7 @@
     </label>
     {#if timestamp}
       <label class={field}>
-        <span class="label">{t('signatures.timestampServer')} </span>
+        <span class="pdf-label">{t('signatures.timestampServer')} </span>
         <input class={input} bind:value={timestampUrl} placeholder="https://" />
         <p class="server-help">{t('signatures.timestampHelp')}</p>
       </label>
@@ -197,13 +197,13 @@
     {#if id && loadError}
       <p role="alert" class="error">{loadError}</p>
     {/if}
-    <div class="pair">
+    <div class="pdf-pair">
       <label class={[field, 'cell']}>
-        <span class="label">{t('dialogs.sign.reason')} </span>
+        <span class="pdf-label">{t('dialogs.sign.reason')} </span>
         <input class={input} bind:value={reason} data-testid="sign-reason" />
       </label>
       <label class={[field, 'cell']}>
-        <span class="label">{t('dialogs.sign.location')} </span>
+        <span class="pdf-label">{t('dialogs.sign.location')} </span>
         <input class={input} bind:value={location} />
       </label>
     </div>
@@ -215,7 +215,7 @@
         </label>
         {#if certify}
           <label class={field}>
-            <span class="label">{t('dialogs.sign.allowed')} </span>
+            <span class="pdf-label">{t('dialogs.sign.allowed')} </span>
             <select class={input} bind:value={level}>
               {#each ['1', '2', '3'] as v}
                 <option value={v}>
@@ -233,7 +233,7 @@
       <p class="warning">{t('dialogs.sign.locked')}</p>
     {/if}
   </div>
-  <div class="actions">
+  <div class="pdf-actions">
     <Button onclick={onClose}>{t('common.cancel')}</Button>
     <Button
       variant="primary"
@@ -250,12 +250,6 @@
   /* flex: 1 from the old classes; no effect in the grid, kept for identical computed styles */
   .cell {
     flex: 1;
-  }
-
-  .fields {
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
   }
 
   .identity {
@@ -351,11 +345,6 @@
     width: 0.875rem;
   }
 
-  .label {
-    margin-bottom: 0.25rem;
-    display: block;
-  }
-
   .server-help {
     margin-top: 0.25rem;
     font-size: 11px;
@@ -374,18 +363,6 @@
     color: var(--text-muted);
   }
 
-  .pair {
-    display: grid;
-    grid-template-columns: repeat(1, minmax(0, 1fr));
-    gap: 0.75rem;
-  }
-
-  @media (width >= 480px) {
-    .pair {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-
   .muted {
     font-size: 12px;
     color: var(--text-muted);
@@ -394,13 +371,5 @@
   .warning {
     font-size: 12px;
     color: var(--warning);
-  }
-
-  .actions {
-    margin-top: 1rem;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    gap: 0.5rem;
   }
 </style>

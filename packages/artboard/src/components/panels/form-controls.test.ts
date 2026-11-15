@@ -6,6 +6,10 @@ import { mountEditor, type ArtboardEditorContext } from '../../mount'
 import { editor } from '../../store/editorStore.svelte'
 import type { FormControlElement } from '../../types'
 import { createDocument } from '../../utils/factory'
+import { loadLazyParts } from '../lazy-parts'
+
+// the dialogs and panels load when first shown; the app's idle preload fetches them early
+beforeAll(() => loadLazyParts())
 
 beforeAll(() => {
   Object.defineProperty(document, 'fonts', {

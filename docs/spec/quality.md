@@ -727,6 +727,18 @@ are one chunk, and nothing else joins it`;
     index brought in: Docs takes `imageSizeFromBytes` from `@gladoffice/pptx-render/image-dpi`;
   - the language detector of the HTML and EPUB exports (`@gladoffice/templates/detect-lang`).
     The editor and table dictionaries of Chinese stay bundled (editors.md, Docs, First open).
+- Slides first-open CSS (coordinator, 2026-11-15): the CSS files of `opening.slides` in
+  `editor-preload.json` (the artboard editor's opening, which Design and Website & App
+  share) are at most 17,760 B Brotli together (`SLIDES_FIRST_OPEN_CSS_BROTLI`: the measured
+  size plus about 3 %), Brotli quality 11 as in `gladoffice-build.json` → `sizes`.
+  Removing Tailwind (2026-11-15) gave every component its own scoped rules and took this
+  list to 26,833 B (the editor's own `mount-*.css` 178,063 B raw, 17,284 B
+  Brotli). Loading what the opening does not show when it is first shown (editors/design.md,
+  First open) and one shared class for each repeated rule set (`editor.css`) took it to
+  17,245 B (`mount-*.css` 65,255 B raw, 7,381 B Brotli). Measured in the page as
+  well (every CSS response of `/new/pptx` in Chromium, the shell's Home CSS included):
+  26,703 B before Tailwind was removed, 35,712 B after, 26,124 B now. Acceptance: `Slides
+first-open CSS stays within its Brotli budget` (`tools/tests/check-web-build.test.mjs`).
 - Fonts the browser draws are WOFF2 (owner decision, 2026-11-10; fonts.md, Bundled
   metric-compatible faces): no `@font-face` rule in the built CSS names a TrueType or
   OpenType file. TrueType files are downloaded only by an export that embeds them.
@@ -975,9 +987,8 @@ preview worker, within its gzip budget`.
   15 lines and 80 tokens or more; files over 1,000 lines are not scanned (jscpd's default,
   the file-size ceiling above). Two limits on the duplicated share of lines: **code** (every
   format but CSS, the scripts and markup of Svelte files included) at most 0.25 %, and
-  **CSS** (stylesheets and Svelte `<style>` blocks) at most 3.0 %. The CSS limit sits just
-  above the figure the Tailwind removal left (2.8 %, 2026-11-15) and comes down to that
-  figure plus a small margin once the shared artboard classes are in (TODO). A failure
+  **CSS** (stylesheets and Svelte `<style>` blocks) at most 2.0 %: the Tailwind removal left
+  2.8 %, and the shared artboard and PDF classes took it to 1.7 % (2026-11-15). A failure
   lists the largest clones. One scan takes about 2.5 minutes and 2.5 GB, inside Node's
   default heap. Acceptance (`tools/tests/check-duplicates.test.mjs`):
   `splits jscpd's figures into code and CSS`, `fails only past a limit and names it`,

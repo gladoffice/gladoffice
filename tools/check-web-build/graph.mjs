@@ -14,6 +14,23 @@ const editorCode =
 export const SHEETS_FIRST_OPEN_BROTLI = 1664 * 1024
 /** quality.md (Budgets): Docs first-open JavaScript and CSS, measured 918 KiB plus 3 %. */
 export const DOCS_FIRST_OPEN_BROTLI = 946 * 1024
+/**
+ * quality.md (Budgets): the CSS of the artboard editor's opening (Slides, Design, Website &
+ * App), `editor-preload.json` → `opening.slides`, Brotli: the measured size plus about 3 %.
+ */
+export const SLIDES_FIRST_OPEN_CSS_BROTLI = 17_760
+
+/**
+ * The Slides first-open CSS budget: the Brotli sizes (`sizeOf`, from gladoffice-build.json)
+ * of the CSS files in `opening.slides` of editor-preload.json, together.
+ */
+export function slidesCssErrors(preload, sizeOf) {
+  const css = (preload.opening?.slides ?? []).filter((file) => file.endsWith('.css'))
+  const brotli = css.reduce((total, file) => total + (sizeOf(file) ?? 0), 0)
+  return brotli > SLIDES_FIRST_OPEN_CSS_BROTLI
+    ? [`Slides first-open CSS is ${brotli} bytes Brotli, over ${SLIDES_FIRST_OPEN_CSS_BROTLI}.`]
+    : []
+}
 
 /**
  * quality.md (Budgets): the files an editor's first open downloads, one request each

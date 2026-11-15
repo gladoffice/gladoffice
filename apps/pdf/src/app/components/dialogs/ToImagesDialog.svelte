@@ -19,7 +19,7 @@
 </script>
 
 <Modal title={t('dialogs.toImages.title')} testId="to-images-dialog" {onClose}>
-  <div class="fields">
+  <div class="pdf-fields">
     <div class="formats">
       {#each ['png', 'jpeg'] as value}
         <label class="choice">
@@ -29,7 +29,7 @@
       {/each}
     </div>
     <label class={field}>
-      <span class="label">{t('dialogs.toImages.resolution')}</span>
+      <span class="pdf-label">{t('dialogs.toImages.resolution')}</span>
       <select class={input} bind:value={dpi}>
         <option value="72">{t('dialogs.toImages.dpi', { dpi: 72 })}</option>
         <option value="150">{t('dialogs.toImages.dpi', { dpi: 150 })}</option>
@@ -38,7 +38,7 @@
     </label>
     <PageScopeField bind:value={scope} />
   </div>
-  <div class="actions">
+  <div class="pdf-actions">
     <Button onclick={onClose}>{t('common.cancel')}</Button>
     <Button variant="primary" disabled={!pages?.length} onclick={submit} testId="to-images-submit">
       {t('dialogs.toImages.submit')}
@@ -47,12 +47,6 @@
 </Modal>
 
 <style>
-  .fields {
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-  }
-
   .formats {
     display: flex;
     gap: 1rem;
@@ -69,18 +63,5 @@
   .radio {
     height: 0.875rem;
     width: 0.875rem;
-  }
-
-  .label {
-    margin-bottom: 0.25rem;
-    display: block;
-  }
-
-  .actions {
-    margin-top: 1rem;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    gap: 0.5rem;
   }
 </style>

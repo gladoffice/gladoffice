@@ -20,7 +20,7 @@
   {#if pages && pages.length >= pageCount}
     <p class="warning">{t('dialogs.delete.keepOne')}</p>
   {/if}
-  <div class="actions">
+  <div class="pdf-actions">
     <Button onclick={onClose}>{t('common.cancel')}</Button>
     <Button
       variant="danger"
@@ -40,13 +40,5 @@
     margin-top: 0.5rem;
     font-size: 12px;
     color: var(--danger);
-  }
-
-  .actions {
-    margin-top: 1rem;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    gap: 0.5rem;
   }
 </style>

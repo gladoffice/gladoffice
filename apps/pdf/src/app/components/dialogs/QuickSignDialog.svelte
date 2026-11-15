@@ -318,7 +318,7 @@
     {#if tab === 'type'}
       <div class="typed">
         <label class={field}>
-          <span class="label">{t('quickSign.typeLabel')} </span>
+          <span class="pdf-label">{t('quickSign.typeLabel')} </span>
           <!-- svelte-ignore a11y_autofocus -->
           <input
             class={input}
@@ -405,7 +405,7 @@
   {#if failed}
     <p role="alert">{t('imageTools.unavailable')}</p>
   {/if}
-  <div class="actions">
+  <div class="pdf-actions">
     <Button onclick={close}>{t('common.cancel')}</Button>
     <Button
       variant="primary"
@@ -500,11 +500,6 @@
     gap: 0.5rem;
   }
 
-  .label {
-    margin-bottom: 0.25rem;
-    display: block;
-  }
-
   .preview {
     display: flex;
     min-height: 90px;
@@ -587,13 +582,5 @@
     .saved-item:hover .remove {
       display: block;
     }
-  }
-
-  .actions {
-    margin-top: 1rem;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    gap: 0.5rem;
   }
 </style>

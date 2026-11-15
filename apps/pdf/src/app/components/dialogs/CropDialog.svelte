@@ -42,8 +42,8 @@
 </script>
 
 <Modal title={t('dialogs.crop.title')} width="md" {onClose}>
-  <div class="fields">
-    <div class="pair">
+  <div class="pdf-fields">
+    <div class="pdf-pair">
       <label class={field}>
         <span class="caption">{t('dialogs.crop.unit')}</span>
         <select class={input} bind:value={unit}>
@@ -71,7 +71,7 @@
     </div>
     <PageScopeField bind:value={scope} />
   </div>
-  <div class="actions">
+  <div class="pdf-actions">
     <Button onclick={reset}>{t('dialogs.crop.reset')}</Button>
     <Button onclick={onClose}>{t('common.cancel')}</Button>
     <Button variant="primary" disabled={!valid} onclick={apply} testId="crop-submit">
@@ -81,24 +81,6 @@
 </Modal>
 
 <style>
-  .fields {
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-  }
-
-  .pair {
-    display: grid;
-    grid-template-columns: repeat(1, minmax(0, 1fr));
-    gap: 0.75rem;
-  }
-
-  @media (width >= 480px) {
-    .pair {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-
   .caption {
     margin-bottom: 0.25rem;
     display: block;
@@ -120,13 +102,5 @@
     .margins {
       grid-template-columns: repeat(4, minmax(0, 1fr));
     }
-  }
-
-  .actions {
-    margin-top: 1rem;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    gap: 0.5rem;
   }
 </style>

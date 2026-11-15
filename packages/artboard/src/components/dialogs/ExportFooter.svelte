@@ -43,7 +43,7 @@
       max={frames.total || 1}
       value={frames.done}
     ></progress>
-    <div class="option-row wide-gap">
+    <div class="artboard-option-row wide-gap">
       <span class="frame-count">
         {frames.realtime
           ? t('Recording in real time, frame {n} of {total}', {
@@ -182,12 +182,6 @@
     .copy-image:hover {
       background-color: var(--color-ink-50);
     }
-  }
-
-  .option-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
   }
 
   /* the video's native progress bar, drawn in the editor's tokens */

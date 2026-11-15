@@ -49,10 +49,10 @@
 </script>
 
 <Modal title={t('dialogs.pageNumbers.title')} width="md" {onClose}>
-  <div class="fields">
-    <div class="pair">
+  <div class="pdf-fields">
+    <div class="pdf-pair">
       <label class={field}>
-        <span class="label">{t('dialogs.pageNumbers.position')}</span>
+        <span class="pdf-label">{t('dialogs.pageNumbers.position')}</span>
         <select class={input} bind:value={position}>
           {#each positions as option}
             <option value={option}>
@@ -62,21 +62,21 @@
         </select>
       </label>
       <label class={field}>
-        <span class="label">{t('dialogs.pageNumbers.format')}</span>
+        <span class="pdf-label">{t('dialogs.pageNumbers.format')}</span>
         <input list="page-number-formats" class={input} bind:value={format} />
         <datalist id="page-number-formats">
           {#each FORMATS as f (f)}
             <option value={f}></option>
           {/each}
         </datalist>
-        <span class="hint">
+        <span class="pdf-hint">
           {t('dialogs.headerFooter.macros')}
         </span>
       </label>
     </div>
     <div class="look">
       <label class={[field, 'wide']}>
-        <span class="label">{t('dialogs.text.font')}</span>
+        <span class="pdf-label">{t('dialogs.text.font')}</span>
         <select class={input} bind:value={font}>
           {#each BASE14_OPTIONS as option (option.value)}
             <option value={option.value}>
@@ -86,27 +86,27 @@
         </select>
       </label>
       <label class={field}>
-        <span class="label">{t('dialogs.text.size')}</span>
+        <span class="pdf-label">{t('dialogs.text.size')}</span>
         <NumberInput min={4} max={72} bind:value={size} />
       </label>
       <label class={field}>
-        <span class="label">{t('dialogs.text.color')}</span>
+        <span class="pdf-label">{t('dialogs.text.color')}</span>
         <input type="color" bind:value={color} class="color" />
       </label>
       <label class={field}>
-        <span class="label">{t('dialogs.headerFooter.margin')}</span>
+        <span class="pdf-label">{t('dialogs.headerFooter.margin')}</span>
         <NumberInput min={0} max={200} bind:value={margin} />
       </label>
     </div>
-    <div class="pair">
+    <div class="pdf-pair">
       <label class={field}>
-        <span class="label">{t('dialogs.headerFooter.start')}</span>
+        <span class="pdf-label">{t('dialogs.headerFooter.start')}</span>
         <NumberInput min={0} bind:value={() => start, (n) => (start = Math.round(n))} />
       </label>
     </div>
     <PageScopeField bind:value={scope} />
   </div>
-  <div class="actions">
+  <div class="pdf-actions">
     <Button onclick={onClose}>{t('common.cancel')}</Button>
     <Button
       variant="primary"
@@ -120,36 +120,6 @@
 </Modal>
 
 <style>
-  .fields {
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-  }
-
-  .pair {
-    display: grid;
-    grid-template-columns: repeat(1, minmax(0, 1fr));
-    gap: 0.75rem;
-  }
-
-  @media (width >= 480px) {
-    .pair {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-
-  .label {
-    margin-bottom: 0.25rem;
-    display: block;
-  }
-
-  .hint {
-    margin-top: 0.25rem;
-    display: block;
-    font-size: 11px;
-    color: var(--text-tertiary);
-  }
-
   .look {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -176,13 +146,5 @@
     border-color: var(--border-strong);
     background-color: var(--surface);
     padding: 0.125rem;
-  }
-
-  .actions {
-    margin-top: 1rem;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    gap: 0.5rem;
   }
 </style>

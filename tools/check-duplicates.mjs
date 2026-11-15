@@ -9,8 +9,8 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-/** Most duplicated lines allowed, in percent. CSS comes down after the artboard CSS dedupe. */
-export const LIMITS = { code: 0.25, css: 3.0 }
+/** Most duplicated lines allowed, in percent (2026-11-15: code 0.11 %, CSS 1.73 %). */
+export const LIMITS = { code: 0.25, css: 2.0 }
 
 const round = (n) => Math.round(n * 100) / 100
 

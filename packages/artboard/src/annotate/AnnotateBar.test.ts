@@ -13,6 +13,10 @@ import { annotate } from './state.svelte'
 import { annotationImages } from './draw'
 import { preview } from '../components/responsive/preview.svelte'
 import { createDocument, createShape } from '../utils/factory'
+import { loadLazyParts } from '../components/lazy-parts'
+
+// the dialogs, panels and mode bars load when first shown; the app's idle preload fetches them early
+beforeAll(() => loadLazyParts())
 
 // drawing the page needs a browser: the pictures are stand-ins here
 vi.mock('./draw', () => ({

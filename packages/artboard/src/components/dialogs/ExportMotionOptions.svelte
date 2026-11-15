@@ -65,8 +65,8 @@
 
 <div class="motion-options">
   {#if format === 'video'}
-    <div class="option-row">
-      <span class="option-label">{t('Export as')}</span>
+    <div class="artboard-option-row">
+      <span class="artboard-option-label">{t('Export as')}</span>
       <Segmented
         options={[
           { value: 'mp4', label: 'MP4' },
@@ -76,8 +76,8 @@
         onChange={(c) => (container = c)}
       />
     </div>
-    <div class="option-row">
-      <span class="option-label">{t('Resolution')}</span>
+    <div class="artboard-option-row">
+      <span class="artboard-option-label">{t('Resolution')}</span>
       <Segmented
         options={[
           { value: '720' as const, label: '720p', title: sizeTitle(720) },
@@ -90,8 +90,8 @@
         onChange={(r) => (videoRes = r)}
       />
     </div>
-    <div class="option-row">
-      <span class="option-label">{t('Frame rate')}</span>
+    <div class="artboard-option-row">
+      <span class="artboard-option-label">{t('Frame rate')}</span>
       <Segmented
         options={(['30', '60'] as const).map((f) => ({
           value: f,
@@ -102,8 +102,8 @@
       />
     </div>
   {:else}
-    <div class="option-row">
-      <span class="option-label">{t('Export as')}</span>
+    <div class="artboard-option-row">
+      <span class="artboard-option-label">{t('Export as')}</span>
       <Segmented
         options={[
           { value: 'gif' as const, label: 'GIF' },
@@ -114,8 +114,8 @@
         onChange={(f) => (imageFormat = f)}
       />
     </div>
-    <div class="option-row">
-      <span class="option-label">{t('Resolution')}</span>
+    <div class="artboard-option-row">
+      <span class="artboard-option-label">{t('Resolution')}</span>
       <Segmented
         options={(['360', '480', '720'] as const).map((r) => ({
           value: r,
@@ -126,8 +126,8 @@
         onChange={(r) => (gifRes = r)}
       />
     </div>
-    <div class="option-row">
-      <span class="option-label">{t('Frame rate')}</span>
+    <div class="artboard-option-row">
+      <span class="artboard-option-label">{t('Frame rate')}</span>
       <Segmented
         options={(['10', '15'] as const).map((f) => ({
           value: f,
@@ -140,8 +140,8 @@
   {/if}
   <!-- a video document's scenes have their own lengths (export/video/plan.ts) -->
   {#if !videoDoc}
-    <div class="option-row">
-      <span class="option-label">{t('Seconds per page')}</span>
+    <div class="artboard-option-row">
+      <span class="artboard-option-label">{t('Seconds per page')}</span>
       <Segmented
         options={(['3', '5', '8', '10'] as const).map((s) => ({
           value: s,
@@ -153,8 +153,8 @@
     </div>
   {/if}
   {#if format === 'video'}
-    <label class="toggle-row">
-      <span class="option-label">{t('Sound')}</span>
+    <label class="artboard-toggle-row">
+      <span class="artboard-option-label">{t('Sound')}</span>
       <input
         type="checkbox"
         class="sr-only"
@@ -162,14 +162,14 @@
         onchange={(e) => onSound(e.currentTarget.checked)}
         data-testid="export-sound"
       />
-      <span aria-hidden="true" class="checkbox" class:on={soundOn}>
+      <span aria-hidden="true" class="artboard-checkbox" class:on={soundOn}>
         <Icon icon={Check} size={12} strokeWidth={3} />
       </span>
     </label>
   {/if}
   {#if hasCaptions}
-    <label class="toggle-row">
-      <span class="option-label">{t('Captions')}</span>
+    <label class="artboard-toggle-row">
+      <span class="artboard-option-label">{t('Captions')}</span>
       <input
         type="checkbox"
         class="sr-only"
@@ -177,20 +177,20 @@
         onchange={(e) => onCaptions(e.currentTarget.checked)}
         data-testid="export-captions"
       />
-      <span aria-hidden="true" class="checkbox" class:on={captionsOn}>
+      <span aria-hidden="true" class="artboard-checkbox" class:on={captionsOn}>
         <Icon icon={Check} size={12} strokeWidth={3} />
       </span>
     </label>
     {#if format === 'video'}
-      <label class="toggle-row">
-        <span class="option-label">{t('Subtitle file (.srt)')}</span>
+      <label class="artboard-toggle-row">
+        <span class="artboard-option-label">{t('Subtitle file (.srt)')}</span>
         <input
           type="checkbox"
           class="sr-only"
           bind:checked={subtitleFile}
           data-testid="export-subtitles"
         />
-        <span aria-hidden="true" class="checkbox" class:on={subtitleFile}>
+        <span aria-hidden="true" class="artboard-checkbox" class:on={subtitleFile}>
           <Icon icon={Check} size={12} strokeWidth={3} />
         </span>
       </label>
@@ -227,68 +227,10 @@
     margin-block-end: 0.75rem;
   }
 
-  .toggle-row {
-    display: flex;
-    cursor: pointer;
-    align-items: center;
-    justify-content: space-between;
-    -webkit-user-select: none;
-    user-select: none;
-  }
-
-  /* visually hidden; the class name also keeps it out of the E2E reachability checks */
-  .sr-only {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-    border-width: 0;
-  }
-
-  .checkbox {
-    display: flex;
-    height: 18px;
-    width: 18px;
-    align-items: center;
-    justify-content: center;
-    border-radius: 0.375rem;
-    border-style: solid;
-    border-width: 1px;
-    border-color: var(--color-ink-300);
-    background-color: var(--color-surface);
-    color: transparent;
-    transition-property:
-      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
-    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-    transition-duration: 150ms;
-  }
-
-  .checkbox.on {
-    border-color: var(--color-brand-600);
-    background-color: var(--color-brand-600);
-    color: var(--color-on-brand);
-  }
-
   .video-note {
     font-size: 11px;
     line-height: 1.625;
     color: var(--color-ink-600);
   }
 
-  .option-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-  }
-
-  .option-label {
-    font-size: 0.75rem;
-    line-height: calc(1 / 0.75);
-    font-weight: 500;
-    color: var(--color-ink-700);
-  }
 </style>

@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import './form.css';
   import { t } from '@/web-svelte/reactive';
   import Button from './Button.svelte';
   import Modal from './Modal.svelte';
@@ -40,7 +41,7 @@
       <p class="hint">{t('dialogs.applyRedactions.rasterizeHint')}</p>
     </div>
   {/if}
-  <div class="actions">
+  <div class="pdf-actions">
     <Button onclick={onClose}>{t('common.cancel')}</Button>
     <Button
       variant="danger"
@@ -88,13 +89,5 @@
   .hint {
     font-size: 12px;
     color: var(--text-muted);
-  }
-
-  .actions {
-    margin-top: 1rem;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    gap: 0.5rem;
   }
 </style>

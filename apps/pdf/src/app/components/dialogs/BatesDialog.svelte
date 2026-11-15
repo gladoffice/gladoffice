@@ -50,7 +50,7 @@
 
 <Modal title={t('bates.title')} width="md" testId="bates-dialog" {onClose}>
   <div class="body">
-    <div class="pair">
+    <div class="pdf-pair">
       <label class={field}>
         <span class="caption">{t('bates.prefix')}</span>
         <input class={input} bind:value={prefix} />
@@ -60,7 +60,7 @@
         <input class={input} bind:value={suffix} />
       </label>
     </div>
-    <div class="pair">
+    <div class="pdf-pair">
       <label class={field}>
         <span class="caption">{t('bates.start')}</span>
         <NumberInput min={0} step={1} bind:value={start} />
@@ -70,7 +70,7 @@
         <NumberInput min={1} max={15} step={1} bind:value={digits} />
       </label>
     </div>
-    <div class="pair">
+    <div class="pdf-pair">
       <label class={field}>
         <span class="caption">{t('dialogs.pageNumbers.position')}</span>
         <select class={input} bind:value={position}>
@@ -95,7 +95,7 @@
       {preview.first} → {preview.last}
     </p>
   </div>
-  <div class="actions">
+  <div class="pdf-actions">
     <Button onclick={onClose}>{t('common.cancel')}</Button>
     <Button
       variant="primary"
@@ -114,18 +114,6 @@
     margin-block-end: 0.75rem;
   }
 
-  .pair {
-    display: grid;
-    grid-template-columns: repeat(1, minmax(0, 1fr));
-    gap: 0.75rem;
-  }
-
-  @media (width >= 480px) {
-    .pair {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-
   .caption {
     margin-bottom: 0.25rem;
     display: block;
@@ -139,13 +127,5 @@
       ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New',
       monospace;
     font-size: 13px;
-  }
-
-  .actions {
-    margin-top: 1rem;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    gap: 0.5rem;
   }
 </style>

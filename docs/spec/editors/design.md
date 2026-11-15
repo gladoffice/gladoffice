@@ -26,6 +26,25 @@ page with fields`). Acceptance (Chromium, `e2e/web/bulk-create-alignment.spec.ts
   `Design Bulk create is in the File menu and on the toolbar once the page has fields`,
   `Slides Bulk create is in the File menu and on the toolbar once the page has fields`,
   `Website has no Bulk create`.
+- **First open** (coordinator decision, 2026-11-15: the Slides first-open CSS budget,
+  quality.md, Budgets). Design, Slides and Website & App open without the code and the
+  styles of what the opening does not show. These load when they are first shown
+  (`packages/artboard/src/components/lazy-parts.ts`, `lazyPart` from
+  `@gladoffice/ui/svelte/lazy-part`, the helper Docs uses): the dialogs (Export, Print,
+  Header & Footer, Custom Shows, Zoom, Equation, Remove Background, Resize, Bulk create,
+  the command palette, Shortcuts, Insert table, Embed, Chart data), the recording bar,
+  the show (Present, the web presentation, Presenter view), the slide sorter and outline
+  views, the side panels but Templates (and My templates in it, which only a deck shows),
+  the bars of a mode (Slide Master view, Find, the pen, Annotate) and the colour picker in
+  its popover. While one loads nothing shows (a popover that opened empty is placed again
+  once its content arrives); a failed load is reported as an error toast and can be tried
+  again. Once loaded, a part stays mounted,
+  so a dialog keeps its choices between openings as before. They are among the artboard
+  editor's on-use parts, which the idle preload fetches for an open tab (shell.md, Idle
+  preload of the main editors). Acceptance: `a lazy part loads once when first shown and
+stays mounted`, `a failed load is reported and tried again`
+  (`packages/artboard/src/components/LazyPart.test.ts`), `no first-open artboard module
+imports a lazy part statically` (`packages/artboard/src/components/lazy-parts.test.ts`).
 - **Storage:** documents are files (`.glad`), with recovery like every other editor.
   The imported editor's own IndexedDB "My designs" store is removed.
   - A save marks the document saved when the shell confirms the write (`saved(file)`),
