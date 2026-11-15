@@ -26,7 +26,7 @@ describe('slots', () => {
     const frame = slot({
       opacity: 0.8,
       time: { start: 500, end: 3000 },
-      animations: [{ effect: 'fade-in', duration: 400, delay: 0, trigger: 'auto', order: 0 }],
+      animations: [{ effect: 'fade', duration: 400, delay: 0, trigger: 'auto', order: 0 }],
       clipShape: { circle: [40, 50, 50] },
       blend: 'screen',
       filters: { ...createImage().filters, grayscale: 100 },

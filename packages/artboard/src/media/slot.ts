@@ -7,8 +7,9 @@ export type SlotKind = NonNullable<ImageElement['slot']>
 const KINDS = new Set<unknown>(['picture', 'video', 'screenshot'] satisfies SlotKind[])
 
 /** an empty frame left for the user's material */
-export const isSlot = (el: CanvasElement | null | undefined): el is ImageElement =>
-  el?.type === 'image' && !el.src && KINDS.has(el.slot)
+export const isSlot = (
+  el: CanvasElement | null | undefined,
+): el is ImageElement & { slot: SlotKind } => el?.type === 'image' && !el.src && KINDS.has(el.slot)
 
 /** the reader's rule: a slot only on an empty frame, of a known kind; a fit only 'cover' */
 export function sanitizeSlot(el: CanvasElement): void {
@@ -63,7 +64,8 @@ export function becomeVideo(frame: ImageElement, video: VideoSource): MediaEleme
   if (video.duration) media.duration = video.duration
   media.fit = 'cover'
   if (!media.clipShape && radius === 'circle') media.clipShape = { ellipse: [50, 50, 50, 50] }
-  else if (!media.clipShape && radius) media.clipShape = { inset: [0, 0, 0, 0], round: radius }
+  else if (!media.clipShape && typeof radius === 'number' && radius > 0)
+    media.clipShape = { inset: [0, 0, 0, 0], round: radius }
   return media
 }
 

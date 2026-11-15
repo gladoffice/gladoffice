@@ -1265,7 +1265,7 @@ describe('element masks and blends in the file (docs/spec/motion/masks-blend.md,
       { ...video, id: 'fill', fit: 'fill' as never },
     )
     const back = parseGladOfficeFile(serializeDoc(doc)).pages[0].elements
-    const by = (id: string) => back.find((el) => el.id === id) as Record<string, unknown>
+    const by = (id: string) => back.find((el) => el.id === id) as unknown as Record<string, unknown>
     expect(by('slot').slot).toBe('screenshot')
     expect(by('full')).not.toHaveProperty('slot')
     expect(by('odd')).not.toHaveProperty('slot')

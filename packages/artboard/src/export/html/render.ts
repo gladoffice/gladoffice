@@ -164,7 +164,7 @@ export function renderPageMarkup(
     }
     player.setAttribute(
       'style',
-      `width:100%;height:100%${el.kind === 'video' ? ';object-fit:contain' : ''}`,
+      `width:100%;height:100%${el.kind === 'video' ? `;object-fit:${el.fit ?? 'contain'}` : ''}`,
     )
     box.replaceChildren(player)
   }
