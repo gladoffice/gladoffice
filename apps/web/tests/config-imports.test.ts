@@ -27,6 +27,16 @@ function valueImports(source: string): string[] {
   return found
 }
 
+/** the file a bare @gladoffice/* specifier resolves to through its package `exports` */
+function packageFileOf(specifier: string): string | undefined {
+  const [scope, name, ...rest] = specifier.split('/')
+  const dir = resolve(appRoot, '../../node_modules', scope!, name!)
+  if (!existsSync(resolve(dir, 'package.json'))) return undefined
+  const exports = JSON.parse(readFileSync(resolve(dir, 'package.json'), 'utf8')).exports ?? {}
+  const target = exports[rest.length ? `./${rest.join('/')}` : '.']
+  return typeof target === 'string' ? resolve(dir, target) : undefined
+}
+
 describe('the build configuration', () => {
   // Vite bundles the config with its relative imports but leaves packages to Node, which
   // cannot load a workspace package's TypeScript source: a bare @gladoffice/* import
@@ -34,16 +44,29 @@ describe('the build configuration', () => {
   it('reaches no bare @gladoffice/* import through its relative imports', () => {
     const seen = new Set<string>()
     const bare: string[] = []
+    /** files Node loads itself (a package's plain-JavaScript export and what it imports) */
+    const nodeLoaded = new Set<string>()
     const queue = [resolve(appRoot, 'vite.config.ts')]
     while (queue.length) {
       const file = queue.pop()!
       if (seen.has(file)) continue
       seen.add(file)
       for (const specifier of valueImports(readFileSync(file, 'utf8'))) {
-        if (specifier.startsWith('@gladoffice/')) bare.push(`${file}: ${specifier}`)
-        else if (specifier.startsWith('.')) {
+        if (specifier.startsWith('@gladoffice/')) {
+          // Node loads a package export that is plain JavaScript; only TypeScript sources break
+          const target = packageFileOf(specifier)
+          if (target && /\.m?js$/.test(target)) {
+            nodeLoaded.add(target)
+            queue.push(target)
+          } else bare.push(`${file}: ${specifier}`)
+        } else if (specifier.startsWith('.')) {
           const next = fileOf(file, specifier)
-          if (next && /\.(?:ts|mts|mjs|js)$/.test(next)) queue.push(next)
+          if (!next || !/\.(?:ts|mts|mjs|js)$/.test(next)) continue
+          if (nodeLoaded.has(file)) {
+            if (/\.m?ts$/.test(next)) bare.push(`${file}: ${specifier}`)
+            else nodeLoaded.add(next)
+          }
+          queue.push(next)
         }
       }
     }
