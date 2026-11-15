@@ -1,30 +1,16 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { untrack } from 'svelte'
-import { captureDocumentSaveSnapshot } from './document-save-snapshot'
 import type { Lang } from '@gladoffice/i18n'
 import type { DocsHost } from '../web/host'
-import { applyParagraphStyle } from './style-actions'
-import { setParaAttrs, clearParagraphFormatting } from './paragraph-actions'
-type CSSProperties = Record<string, string | number | undefined>
 import { TextSelection } from '@tiptap/pm/state'
-import { toggleAllFieldCodes } from '@gladoffice/docs-core/editor/field-codes'
-import { type Block, type SectionSettings } from '@gladoffice/docx-engine'
-import { paperWidthPx, pageLeftPx, sectionPageBox } from '@gladoffice/docs-core/pagination'
-import { pageMargins } from '@gladoffice/docs-core/page-margins'
+import { type Block } from '@gladoffice/docx-engine'
 import { type MarginHandlers } from '@gladoffice/docs-core/editor/margin-annotations'
-import { applyCase, nextCaseMode, selectionText } from '@gladoffice/docs-core/editor/case-transform'
-import { stepParagraphIndent } from '@gladoffice/docs-core/editor/indent'
-import { getActiveSubEditor } from '@gladoffice/docs-core/editor/active-editor'
-import { setSelectionAlign } from '@gladoffice/docs-core/editor/direction'
 import { TRACK_IGNORE } from '@gladoffice/docs-core/editor/revisions'
-import { createSettingsEditReporter } from './settings-edits'
 import {
   exportFile as exportFileImpl,
   type DocsExportFormat,
   type ExportProgress,
 } from './file-actions'
-import { twipsToPx } from './units'
 import { createDocumentState } from './document-state.svelte'
 import { createDocumentEditor } from './document-editor.svelte'
 import { createDocumentHf } from './document-hf.svelte'
@@ -37,6 +23,8 @@ import { createDocumentLifecycle } from './document-lifecycle.svelte'
 import { createDocumentEvents } from './document-events.svelte'
 import { createDocumentRibbonActions } from './document-ribbon-actions.svelte'
 import { createDocumentPanels } from './document-panels.svelte'
+import { createDocumentEffects } from './document-effects.svelte'
+import { createDocumentView, type DocumentView } from './document-view.svelte'
 const IS_MAC = navigator.platform.toLowerCase().includes('mac')
 export const EMPTY_BLOCKS: Block[] = []
 export interface DocumentControllerOptions {
@@ -49,7 +37,8 @@ export interface DocumentControllerOptions {
 /**
  * One open document's state and actions. The parts live in document-*.svelte.ts and are
  * created here in their original order (state, panels, editor, headers and footers, file,
- * sections, actions, layout, lifecycle, events, styles and agent, ribbon actions); a part
+ * sections, actions, layout, lifecycle, the window effects, events, styles and agent, ribbon
+ * actions, the view: document-effects.svelte.ts and document-view.svelte.ts); a part
  * reads what a later part creates through its `late` getters, only when it runs.
  */
 export function createDocumentController(options: DocumentControllerOptions) {
@@ -86,8 +75,6 @@ export function createDocumentController(options: DocumentControllerOptions) {
     },
   })
   const {
-    host,
-    ownsKeyboardEvent,
     protectionActions,
     setDocLoading,
     setModifyPwdPrompt,
@@ -99,10 +86,8 @@ export function createDocumentController(options: DocumentControllerOptions) {
     setPgNumModal,
     setHfEditing,
     edgeHfTarget,
-    setDocVersion,
     hfEditorRef,
     setHfAreaEditRequest,
-    setShowMarks,
     setShowNav,
     setViewMode,
     setSplitView,
@@ -220,317 +205,30 @@ export function createDocumentController(options: DocumentControllerOptions) {
     serializeDocument,
     adoptSavedFile,
   } = life
-  // each settings change outside the body text is an edit for the shell's recovery copy
-  const reportSettingsEdit = createSettingsEditReporter(() => host.onDirty(true))
-  $effect(() => {
-    const { owner, values } = captureDocumentSaveSnapshot(fileCtxRef.current)
-    const dirty = life.hasUnsavedChanges
-    untrack(() => reportSettingsEdit(owner, values, dirty))
-  })
-
-  $effect(() => {
-    void [editor, st.doc, st.docLoading]
-    return untrack(() => {
-      if (!editor || !st.doc || st.docLoading) return
-      return host.ready()
-    })
-  })
-
-  $effect(() => {
-    void [
-      editor,
-      st.doc,
-      sect.updateFields,
-      life.openStats,
-      startNewComment,
-      actions.insertNote,
-      sect.insertField,
-      life.runAiProofread,
-      file.trackChangesForced,
-    ]
-    return untrack(() => {
-      // editing shortcuts only fire when focus is in an editor surface (main
-      // ProseMirror, textbox sub-editor, in-place table cell) or nowhere at all —
-      // never while typing in the find box, AI input or other form fields
-      const focusInEditor = () => {
-        const el = document.activeElement
-        if (!el || el === document.body) return true
-        return !!(el as HTMLElement).closest('.ProseMirror, td[contenteditable]')
-      }
-      // Dialog shortcuts run before ProseMirror's platform editing keymap.
-      const dialogShortcut = (e: KeyboardEvent) => {
-        if (
-          !ownsKeyboardEvent(e) ||
-          !st.doc ||
-          !editor?.isEditable ||
-          !focusInEditor() ||
-          !(e.metaKey || e.ctrlKey) ||
-          e.shiftKey
-        )
-          return
-        const open =
-          !e.altKey && e.key === 'd'
-            ? () => setShowFontDialog(true)
-            : e.altKey && e.code === 'KeyM'
-              ? () => setShowParaDialog(true)
-              : !e.altKey && e.key === 'k'
-                ? () => setShowLinkModal(true)
-                : null
-        if (!open) return
-        e.preventDefault()
-        e.stopPropagation()
-        open()
-      }
-      const handler = (e: KeyboardEvent) => {
-        if (!ownsKeyboardEvent(e)) return
-        const canEdit = !!editor?.isEditable && focusInEditor()
-        // Ctrl+Alt+F is Insert Footnote
-        if ((e.metaKey || e.ctrlKey) && !e.altKey && e.key === 'f') {
-          e.preventDefault()
-          if (st.doc) {
-            // bump even when the panel is already open: focus returns to the find box
-            setShowFind(true)
-            setFindFocusInput((n) => n + 1)
-          }
-        }
-        // Word's replace: Ctrl+H everywhere (macOS Cmd+H is the system hide role,
-        // which never reaches the renderer, so this branch is Ctrl+H there too)
-        if ((e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey && e.key === 'h') {
-          e.preventDefault()
-          if (st.doc) {
-            setShowFind(true)
-            setFindFocusReplace((n) => n + 1)
-          }
-        }
-        // Go To: ⌥⌘G on the Mac (Word for Mac), Ctrl+G elsewhere (⇧⌘G stays Word Count)
-        if (
-          (e.metaKey || e.ctrlKey) &&
-          !e.shiftKey &&
-          e.altKey === IS_MAC &&
-          e.code === 'KeyG' &&
-          st.doc
-        ) {
-          e.preventDefault()
-          setShowFind(true)
-          setFindFocusGoTo((n) => n + 1)
-        }
-        if (e.key === 'F9' && e.altKey && st.doc && editor) {
-          e.preventDefault()
-          toggleAllFieldCodes(editor.view)
-        } else if (e.key === 'F9' && st.doc && editor?.isEditable) {
-          e.preventDefault()
-          sect.updateFields()
-        }
-        // Word alignment shortcuts
-        const ALIGN_KEYS: Record<string, 'left' | 'center' | 'right' | 'justify'> = {
-          l: 'left',
-          e: 'center',
-          r: 'right',
-          j: 'justify',
-        }
-        if (
-          (e.metaKey || e.ctrlKey) &&
-          !e.shiftKey &&
-          !e.altKey &&
-          e.key in ALIGN_KEYS &&
-          editor &&
-          canEdit
-        ) {
-          e.preventDefault()
-          // route into a focused textbox sub-editor, like the ribbon does
-          const target = getActiveSubEditor() ?? editor
-          setSelectionAlign(target, ALIGN_KEYS[e.key])
-        }
-        // Word line-spacing shortcuts ⌘1 / ⌘2 / ⌘5; e.code because shifted-digit
-        // layouts (AZERTY) make e.key unreliable
-        const SPACING_KEYS: Record<string, number> = { Digit1: 1, Digit2: 2, Digit5: 1.5 }
-        if (
-          (e.metaKey || e.ctrlKey) &&
-          !e.shiftKey &&
-          !e.altKey &&
-          e.code in SPACING_KEYS &&
-          editor &&
-          canEdit
-        ) {
-          e.preventDefault()
-          const attrs = { lineSpacing: SPACING_KEYS[e.code], lineRule: null, lineRawTwips: null }
-          setParaAttrs(getActiveSubEditor() ?? editor, attrs)
-        }
-        // Paragraph styles ⌥⌘0 Normal / ⌥⌘1..3 headings (Ctrl+Shift+N is taken by New Window)
-        const STYLE_KEYS: Record<string, 'p' | 'h1' | 'h2' | 'h3'> = {
-          Digit0: 'p',
-          Digit1: 'h1',
-          Digit2: 'h2',
-          Digit3: 'h3',
-        }
-        if (
-          (e.metaKey || e.ctrlKey) &&
-          e.altKey &&
-          !e.shiftKey &&
-          e.code in STYLE_KEYS &&
-          editor &&
-          canEdit
-        ) {
-          e.preventDefault()
-          // textboxes have no heading nodes — same gate as the ribbon style gallery
-          if (!getActiveSubEditor())
-            applyParagraphStyle(editor, STYLE_KEYS[e.code], ribbonStylesRef.current, (up) =>
-              agent.upsertStyleDef(up),
-            )
-        }
-        // Word grow/shrink font ⇧⌘. / ⇧⌘, — via the ribbon closure so bursts stay coalesced
-        if (
-          (e.metaKey || e.ctrlKey) &&
-          e.shiftKey &&
-          !e.altKey &&
-          (e.code === 'Period' || e.code === 'Comma') &&
-          editor &&
-          canEdit
-        ) {
-          e.preventDefault()
-          ribbonActionsRef.current.stepFontSize?.(e.code === 'Period' ? 1 : -1)
-        }
-        // Word's one-point nudge ⌘] / ⌘[
-        if (
-          (e.metaKey || e.ctrlKey) &&
-          !e.shiftKey &&
-          !e.altKey &&
-          (e.code === 'BracketRight' || e.code === 'BracketLeft') &&
-          editor &&
-          canEdit
-        ) {
-          e.preventDefault()
-          ribbonActionsRef.current.nudgeFontSize?.(e.code === 'BracketRight' ? 1 : -1)
-        }
-        // Superscript / subscript. Word's own ⌘= / ⇧⌘= collide with the zoom
-        // accelerators for the "=" half only, so the unshifted pair is on ⌘. / ⌘,
-        // (the same keys the shifted grow/shrink pair uses).
-        const vertAlign = e.shiftKey
-          ? e.code === 'Equal'
-            ? 'superscript'
-            : null
-          : e.code === 'Period'
-            ? 'superscript'
-            : e.code === 'Comma'
-              ? 'subscript'
-              : null
-        if ((e.metaKey || e.ctrlKey) && !e.altKey && vertAlign && editor && canEdit) {
-          e.preventDefault()
-          const target = getActiveSubEditor() ?? editor
-          const current = target.getAttributes('docTextStyle').vertAlign
-          target
-            .chain()
-            .focus()
-            .setMark('docTextStyle', { vertAlign: current === vertAlign ? null : vertAlign })
-            .run()
-        }
-        // Word's Shift+F3 case ring
-        if (e.shiftKey && e.key === 'F3' && editor && canEdit) {
-          e.preventDefault()
-          const target = getActiveSubEditor() ?? editor
-          applyCase(target, nextCaseMode(selectionText(target)))
-        }
-        // Clear character formatting ⌃␣ (Word uses Ctrl+Space on both platforms)
-        if (e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey && e.code === 'Space' && canEdit) {
-          e.preventDefault()
-          ;(getActiveSubEditor() ?? editor)?.chain().focus().unsetAllMarks().run()
-        }
-        // Indent ⌃M / outdent ⌃⇧M. Ctrl-only on both
-        // platforms: ⌘M minimizes the window, and indenting a paragraph on the way
-        // out would be a silent edit.
-        if (e.ctrlKey && !e.metaKey && !e.altKey && e.code === 'KeyM' && editor && canEdit) {
-          e.preventDefault()
-          if (!getActiveSubEditor()) stepParagraphIndent(editor, e.shiftKey ? -1 : 1)
-        }
-        // Clear paragraph formatting — Word's Ctrl+Q (⌘Q quits on macOS)
-        if (e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey && e.code === 'KeyQ' && canEdit) {
-          e.preventDefault()
-          if (editor && !getActiveSubEditor()) clearParagraphFormatting(editor)
-        }
-        // Formatting marks: ⌘8 in Word for Mac, Ctrl+Shift+8 on Windows
-        if ((e.metaKey || e.ctrlKey) && !e.altKey && e.code === 'Digit8' && st.doc) {
-          e.preventDefault()
-          setShowMarks((v) => !v)
-        }
-        // Track changes ⇧⌘E; forced by an editing restriction it cannot be turned off
-        if ((e.metaKey || e.ctrlKey) && e.shiftKey && !e.altKey && e.code === 'KeyE' && st.doc) {
-          e.preventDefault()
-          if (!file.trackChangesForced) setTrackChanges((v) => !v)
-        }
-        // Word count ⇧⌘G
-        if ((e.metaKey || e.ctrlKey) && e.shiftKey && !e.altKey && e.code === 'KeyG' && st.doc) {
-          e.preventDefault()
-          life.openStats()
-        }
-        // New comment ⌥⌘A (Word for Mac; Windows Word's Ctrl+Alt+M stays on the
-        // Paragraph dialog here)
-        if ((e.metaKey || e.ctrlKey) && e.altKey && e.code === 'KeyA' && st.doc && canEdit) {
-          e.preventDefault()
-          setShowComments(true)
-          startNewComment()
-        }
-        // Footnote ⌥⌘F, endnote ⌥⌘E on the Mac / Ctrl+Alt+D on Windows. The
-        // endnote key is platform-exclusive: ⌥⌘D belongs to the macOS Dock.
-        if ((e.metaKey || e.ctrlKey) && e.altKey && st.doc && canEdit) {
-          const endnoteCode = IS_MAC ? 'KeyE' : 'KeyD'
-          const note = e.code === 'KeyF' ? 'footnote' : e.code === endnoteCode ? 'endnote' : null
-          if (note) {
-            e.preventDefault()
-            actions.insertNote(note)
-          }
-        }
-        // Date / time fields ⌥⇧D / ⌥⇧T
-        if (e.altKey && e.shiftKey && !e.metaKey && !e.ctrlKey && st.doc && canEdit) {
-          const instr = e.code === 'KeyD' ? 'DATE' : e.code === 'KeyT' ? 'TIME' : null
-          if (instr) {
-            e.preventDefault()
-            sect.insertField(instr)
-          }
-        }
-        // Proofread F7 (Word's spelling & grammar check)
-        if (e.key === 'F7' && !e.shiftKey && st.doc && canEdit) {
-          e.preventDefault()
-          life.runAiProofread()
-        }
-      }
-      window.addEventListener('keydown', dialogShortcut, true)
-      window.addEventListener('keydown', handler)
-      return () => {
-        window.removeEventListener('keydown', dialogShortcut, true)
-        window.removeEventListener('keydown', handler)
-      }
-    })
-  })
-
-  $effect(() => {
-    void [editor, st.doc]
-    return untrack(() => {
-      const handler = (e: Event) => {
-        const detail = (e as CustomEvent<{ pos: number; latex: string; kind?: 'inline' | 'block' }>)
-          .detail
-        if (editor && st.doc && detail) setEqEditTarget({ kind: 'inline', ...detail })
-      }
-      window.addEventListener('ai-docs-edit-inline-math', handler)
-      return () => window.removeEventListener('ai-docs-edit-inline-math', handler)
-    })
-  })
+  createDocumentEffects(
+    st,
+    panels,
+    ed,
+    file,
+    sect,
+    actions,
+    life,
+    {
+      get agent() {
+        return agent
+      },
+      get ribbonStylesRef() {
+        return ribbonStylesRef
+      },
+    },
+    IS_MAC,
+  )
 
   const events = createDocumentEvents(options, st, panels, file, ed, hf, sect, actions)
   const { hfSectionLabel } = events
 
   const agent = createDocumentStylesAgent(options, st, panels, ed, file, actions, hf)
-  const {
-    ribbonStylesRef,
-    queueAdd,
-    queueUpdate,
-    queueRemove,
-    queueClear,
-    queueConsume,
-    setAgentLauncher,
-    launchAgent,
-    askSendNow,
-    agentStores,
-  } = agent
+  const { ribbonStylesRef, launchAgent } = agent
 
   const ribbon = createDocumentRibbonActions(
     sect,
@@ -567,133 +265,8 @@ export function createDocumentController(options: DocumentControllerOptions) {
     },
   }
 
-  const hasDoc = $derived(!!st.doc)
-
-  let histState = $state.raw({ canUndo: false, canRedo: false })
-  const setHistState = (
-    value: typeof histState | ((previous: typeof histState) => typeof histState),
-  ): void => {
-    histState =
-      typeof value === 'function'
-        ? (value as (previous: typeof histState) => typeof histState)(histState)
-        : value
-  }
-
-  $effect(() => {
-    void [editor, st.doc?.parsed]
-    return untrack(() => {
-      if (!editor) return
-      const refresh = ({ transaction }: { transaction?: { docChanged: boolean } } = {}) => {
-        setHistState({ canUndo: editor.can().undo(), canRedo: editor.can().redo() })
-        if (transaction?.docChanged) setDocVersion((v) => v + 1)
-      }
-      refresh()
-      editor.on('transaction', refresh)
-      return () => {
-        editor.off('transaction', refresh)
-      }
-    })
-  })
-
-  const paperW = $derived(layout.canvasBox ? paperWidthPx(st.sections, layout.canvasSection) : 0)
-
-  const pageLeftOf = (set: SectionSettings) => pageLeftPx(set, paperW)
-
-  const mixedPaper = $derived(
-    st.viewMode === 'print' &&
-      !st.readMode &&
-      st.sections.some((s) => pageLeftOf(s.settings) > 0.5),
-  )
-
-  const lastSection = $derived(st.sections[st.sections.length - 1]?.settings ?? st.section)
-
-  const lastBox = $derived(lastSection ? sectionPageBox(lastSection) : null)
-
-  const firstPageMargins = $derived(
-    layout.canvasSection
-      ? pageMargins(layout.canvasSection, st.sections[0]?.pageNumberStart ?? 1, st.mirrorMargins)
-      : null,
-  )
-
-  const lastPageMargins = $derived(
-    lastSection ? pageMargins(lastSection, st.lastPageNo?.num ?? 1, st.mirrorMargins) : null,
-  )
-
-  const edgeFooterStyle = $derived(
-    lastBox &&
-      layout.canvasBox &&
-      lastPageMargins &&
-      (paperW - lastBox.width > 0.5 ||
-        Math.abs(lastBox.contentWidth - layout.canvasBox.contentWidth) > 0.5 ||
-        st.mirrorMargins)
-      ? {
-          width: `${lastBox.contentWidth}px`,
-          left: `${pageLeftOf(lastSection!) + twipsToPx(lastPageMargins.left)}px`,
-          transform: 'none',
-          bottom: `${lastBox.footerDist}px`,
-        }
-      : undefined,
-  )
-
-  const edgeHeaderStyle = $derived(
-    layout.canvasBox &&
-      layout.canvasSection &&
-      firstPageMargins &&
-      (paperW - layout.canvasBox.width > 0.5 || st.mirrorMargins)
-      ? {
-          width: `${layout.canvasBox.contentWidth}px`,
-          left: `${pageLeftOf(layout.canvasSection) + twipsToPx(firstPageMargins.left)}px`,
-          transform: 'none',
-        }
-      : undefined,
-  )
-
-  const rulerBase = $derived(st.sections[st.activeSection]?.settings ?? st.section)
-
-  const rulerSwap = $derived(st.mirrorMargins && st.caretPageNo % 2 === 0)
-
-  const rulerSection = $derived(
-    rulerBase && rulerSwap
-      ? { ...rulerBase, marginLeft: rulerBase.marginRight, marginRight: rulerBase.marginLeft }
-      : rulerBase,
-  )
-
-  const docZoomStyle = $derived({
-    zoom: st.zoom / 100,
-    '--page-w': layout.canvasBox ? `${paperW}px` : undefined,
-    '--page-h': layout.canvasBox ? `${layout.canvasBox.height}px` : undefined,
-    '--section-content-w': layout.canvasBox ? `${layout.canvasBox.contentWidth}px` : undefined,
-    '--page-pad': layout.canvasSection
-      ? `${layout.canvasTop}px ${twipsToPx(layout.canvasSection.marginRight)}px ${layout.canvasBottom}px ${twipsToPx(layout.canvasSection.marginLeft)}px`
-      : undefined,
-    '--header-dist': layout.canvasBox ? `${layout.canvasBox.headerDist}px` : undefined,
-    '--footer-dist': layout.canvasBox ? `${layout.canvasBox.footerDist}px` : undefined,
-    '--page-bg': st.pageColor ? `#${st.pageColor}` : undefined,
-    // end-of-document footnote area sits on the last page's sheet
-    '--last-page-w': mixedPaper && lastBox ? `${lastBox.width}px` : undefined,
-    '--last-page-x': mixedPaper && lastSection ? `${pageLeftOf(lastSection)}px` : undefined,
-  } as CSSProperties)
-
-  const workspaceClass = $derived(
-    [
-      'workspace',
-      st.darkPage && !st.pageColor ? 'page-dark' : '',
-      st.darkPage && !st.themeDark ? 'workspace-dark' : '',
-    ]
-      .filter(Boolean)
-      .join(' '),
-  )
-
-  const docZoomClass = $derived(
-    [
-      'doc-zoom',
-      st.showMarks ? 'show-marks' : '',
-      `view-${st.viewMode}`,
-      st.showGrid ? 'show-grid' : '',
-      panels.tableGridlines ? 'show-table-gridlines' : '',
-    ].join(' '),
-  )
-  return {
+  const view = createDocumentView(st, panels, ed, layout, agent, ribbon)
+  const own = {
     serializeDocument,
     captureSaveReceipt,
     /** File › Export's file for the workspace control (docs/spec/agent-rpc.md). */
@@ -1400,96 +973,9 @@ export function createDocumentController(options: DocumentControllerOptions) {
     get onDocDoubleClick() {
       return events.onDocDoubleClick
     },
-    get formatState() {
-      return agent.formatState
-    },
-    get ribbonStyles() {
-      return agent.ribbonStyles
-    },
-    get getQueueItem() {
-      return agent.getQueueItem
-    },
-    get queueAdd() {
-      return queueAdd
-    },
-    get queueUpdate() {
-      return queueUpdate
-    },
-    get queueRemove() {
-      return queueRemove
-    },
-    get queueClear() {
-      return queueClear
-    },
-    get queueConsume() {
-      return queueConsume
-    },
-    get askSendNow() {
-      return askSendNow
-    },
-    get launchAgent() {
-      return launchAgent
-    },
-    get setAgentLauncher() {
-      return setAgentLauncher
-    },
-    get agentStores() {
-      return agentStores
-    },
-    get upsertStyleDef() {
-      return agent.upsertStyleDef
-    },
-    get ribbonActions() {
-      return ribbon.ribbonActions
-    },
-    get closeCommentsPanel() {
-      return ribbon.closeCommentsPanel
-    },
-    get hasDoc() {
-      return hasDoc
-    },
-    get histState() {
-      return histState
-    },
-    get paperW() {
-      return paperW
-    },
-    get mixedPaper() {
-      return mixedPaper
-    },
-    get lastSection() {
-      return lastSection
-    },
-    get lastBox() {
-      return lastBox
-    },
-    get firstPageMargins() {
-      return firstPageMargins
-    },
-    get lastPageMargins() {
-      return lastPageMargins
-    },
-    get edgeFooterStyle() {
-      return edgeFooterStyle
-    },
-    get edgeHeaderStyle() {
-      return edgeHeaderStyle
-    },
-    get rulerSwap() {
-      return rulerSwap
-    },
-    get rulerSection() {
-      return rulerSection
-    },
-    get docZoomStyle() {
-      return docZoomStyle
-    },
-    get workspaceClass() {
-      return workspaceClass
-    },
-    get docZoomClass() {
-      return docZoomClass
-    },
   }
+  // the view part keeps its live getters: copy its property descriptors, not its values
+  return Object.defineProperties(own, Object.getOwnPropertyDescriptors(view)) as typeof own &
+    DocumentView
 }
 export type DocumentController = ReturnType<typeof createDocumentController>
