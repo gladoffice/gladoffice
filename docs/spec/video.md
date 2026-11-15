@@ -855,7 +855,9 @@ loads only when a composition is opened`.
   keyframe leaves out is interpolated between the keyframes naming it (numbers linearly,
   `inset` per side) and is at rest at the run's ends where none names it there (`blur` 0,
   skew 0, `inset` 0 0 0 0); its first frame shows before it plays and its last stays after
-  (as `animation-fill-mode: both`). At most 64 keyframes; offsets clamped and sorted,
+  (as `animation-fill-mode: both`). Clip shapes beyond `inset` (`circle`, `ellipse`,
+  `polygon`, a rounded inset's `round`) and the elements' own `clipShape` and `blend`:
+  motion/masks-blend.md. At most 64 keyframes; offsets clamped and sorted,
   values clamped, unknown easings dropped. Reduced motion jumps to its end; PowerPoint gets
   a motion path, listed as lossy. Every renderer carries the new properties: the player
   and the HTML export (blur in the filter, skew after the element's own rotation, inset as
@@ -865,9 +867,9 @@ loads only when a composition is opened`.
   as the player does); the Remotion writer lists an element that blurs, skews or clips as
   lost, as it does every motion beyond opacity, position, scale and rotation (13).
   - **Length** (2026-11-14): the `.glad` parser keeps a parameter string up to 200
-    characters, except `kf`, which may be up to `KF_MAX_LENGTH` (49 152) characters: 64
-    keyframes with every property at its longest JSON form (25 characters a number, the
-    longest easing) take about 33 000, so a file written by any tool fits with room. A
+    characters, except `kf`, which may be up to `KF_MAX_LENGTH` (131 072 since 2026-11-15,
+    motion/masks-blend.md 10.3) characters: 64 keyframes with every property at its longest
+    JSON form (25 characters a number, the longest easing, a 16-point polygon) fit with room. A
     step whose `kf` is longer, or any other parameter string over 200, is malformed and
     dropped as other malformed steps are (motion/principles.md, 1.9); the rest of the file is kept.
     The bound keeps a hostile file's parse cheap: at most 16 parameters a step, one of

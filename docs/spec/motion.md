@@ -188,3 +188,5 @@ heading and its acceptance test names; the anchors below keep old links to this 
   - <a id="934-scroll-fade-on-decoration-only-owner-decision-2026-11-03"></a>[9.34 Scroll fade on decoration only (owner decision, 2026-11-03)](motion/build-policy-and-hovers.md#934-scroll-fade-on-decoration-only-owner-decision-2026-11-03)
   - <a id="935-professional-motion-text-parameters-and-word-swap-owner-decision-2026-11-14"></a>[9.35 Professional motion: text parameters and word swap (owner decision, 2026-11-14)](motion/build-policy-and-hovers.md#935-professional-motion-text-parameters-and-word-swap-owner-decision-2026-11-14)
   - <a id="936-nothing-shows-before-an-entrance-starts-2026-11-14"></a>[9.36 Nothing shows before an entrance starts (2026-11-14)](motion/build-policy-and-hovers.md#936-nothing-shows-before-an-entrance-starts-2026-11-14)
+- [Motion: element masks and blend modes](motion/masks-blend.md)
+  - <a id="10-element-masks-and-blend-modes"></a>[10. Element masks and blend modes](motion/masks-blend.md#10-element-masks-and-blend-modes)
