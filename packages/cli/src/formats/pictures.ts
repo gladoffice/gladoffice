@@ -186,6 +186,11 @@ const MIME: Record<string, string> = {
   gif: 'image/gif',
   webp: 'image/webp',
   svg: 'image/svg+xml',
+  // a video fills a slot (docs/spec/video.md, 11, Slots)
+  mp4: 'video/mp4',
+  m4v: 'video/mp4',
+  webm: 'video/webm',
+  mov: 'video/quicktime',
 }
 
 /** An op whose `src` names no image file and no library picture. */
@@ -196,7 +201,7 @@ export class PictureSourceError extends Error {
     readonly src: string,
   ) {
     super(
-      `src "${src}" is not a data URL, an image file (png, jpg, gif, webp, svg) or a library picture id`,
+      `src "${src}" is not a data URL, an image file (png, jpg, gif, webp, svg), a video file (mp4, m4v, webm, mov) or a library picture id`,
     )
   }
 }
@@ -212,7 +217,7 @@ export function inlinePictureSources(
   files: PictureLibraryFiles | null,
 ): unknown[] {
   const fileOf = (src: string): string | undefined => {
-    const ext = /\.([a-z]+)$/i.exec(src)?.[1]?.toLowerCase()
+    const ext = /\.([a-z0-9]+)$/i.exec(src)?.[1]?.toLowerCase()
     if (!ext || !MIME[ext]) return undefined
     const local = isAbsolute(src) ? src : resolve(ctx.cwd, src)
     // checked before it is probed, so a file outside the roots and a missing one answer alike
