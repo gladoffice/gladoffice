@@ -4,7 +4,6 @@
   "apps/docs/src/renderer/fonts/fonts.css": 1742,
   "apps/docs/src/renderer/pagination-controller.ts": 1820,
   "apps/docs/src/renderer/styles.css": 11063,
-  "apps/docs/src/web-svelte/Docs.svelte": 1010,
   "apps/docs/tests/pagination.test.ts": 5841,
   "apps/music/src/MusicEditor.svelte": 2152,
   "apps/music/src/ScoreView.svelte": 1453,
