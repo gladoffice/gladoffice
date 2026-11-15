@@ -50,7 +50,6 @@
   "packages/cli/src/formats/xlsx-dsl.ts": 1305,
   "packages/cli/src/formats/xlsx.ts": 1602,
   "packages/docs-core/src/ai/table-ops.ts": 1097,
-  "packages/docs-core/src/editor/decoration-extensions.ts": 1257,
   "packages/docs-core/src/editor/revisions.ts": 1170,
   "packages/music-core/src/arrange.ts": 1110,
   "packages/music-core/src/file.ts": 1006,
