@@ -542,9 +542,10 @@ Owner decision, 2026-11-12: E2E runs mainly on GitHub CI, sharded, with a nightl
 the local machine keeps focused runs during development.
 
 - **Every push to `main` and every pull request.**
-  - `ci.yml`: formatting, licences, theme, skill-version, hygiene and binary checks, lint,
-    `typecheck:all`, fixtures, the WASM build, dead code, `test:all` (both also for
-    `cutout`, which only `typecheck` and `test` list) and the sheets compatibility gate.
+  - `ci.yml`: formatting, licences, theme, core-env, file-size, skill-version, hygiene and
+    binary checks, lint, `typecheck:all`, fixtures, the WASM build, dead code, `test:all`
+    (both also for `cutout`, which only `typecheck` and `test` list) and the sheets
+    compatibility gate.
     The dead-code check (knip) runs with `NODE_OPTIONS=--max-old-space-size=8192`: on a full
     checkout it runs out of the default 4 GB heap.
   - `web.yml`: one build job (`GLADOFFICE_SPARSE_BUILD=1 bun run build:web`, the hosted
@@ -758,7 +759,7 @@ fails the build check, except app icons and share pictures`.
   print, PDF export or AI render (2026-11-05: Sheets display fixes had taken first open to
   1,704,909 B, 973 B over; 1,699,700 B after, 4,236 B under). The workbook visuals
   (`WorkbookVisuals.tsx`) load when a workbook has charts, pictures, shapes or sparklines
-  (editors.md, Sheets chrome, First open; 2026-11-10: the shared zoom group, DBNum numerals
+  (editors/spreadsheet.md, Sheets chrome, First open; 2026-11-10: the shared zoom group, DBNum numerals
   and chart data tables had taken first open to 1,706,885 B, 2,949 B over; 1,684,133 B
   after, 19,803 B under; the visuals chunk is 24,800 B; with one Svelte runtime chunk,
   1,681,737 B). Checked by `tools/check-web-build.mjs`; acceptance:
@@ -861,7 +862,7 @@ across categories`, which checks that an All search fetches each category's own 
   the 26 shards were 55–84 KiB (1,788.5 KiB together), the category search files 1,520.5
   KiB together, Poster's 51.0 KiB and Presentation's 291.7 KiB. Acceptance: `loads the
 shards of the query's writing system`.
-- Stylepick picker (stylepick.md §7.1, editors.md › Style picker, Design panel): the picker
+- Stylepick picker (stylepick.md §7.1, editors/design-styles.md › Style picker, Design panel): the picker
   entry is code only, its chunk at most 20 KB gzip; per language its data files, served
   beside the template files (`stylepick/<hash>/picker/`), are at most 80 KB gzip for
   `browse-<lang>.json`, 320 KB for `search-<lang>.json` (owner decision, 2026-11-09: every
@@ -882,7 +883,7 @@ dialog stay out of the shell and the catalogue index`.
   (owner decision, 2026-11-04). Checks cover every language from the strings registry. Its bucket hash helper is shared outside the engine so prompting does not split or
   load engine code. It stays out of the initial JavaScript and the template catalogue index, covered by
   the same stylepick checks. Acceptance: `prompt chunks stay within their gzip budget`.
-- Image library (editors.md › Library pictures; packages/templates/IMAGES.md §12): the
+- Image library (editors/design-styles.md › Library pictures; packages/templates/IMAGES.md §12): the
   browser index is static files beside the template files (`library/index.json` and one shard
   per style group, plus the `extra-<n>` shards of the pictures that are not suggested and
   the `<shard>.text.json` sentence files, 2026-11-11), each at most **48 KB gzip** (level 9),
@@ -893,7 +894,7 @@ dialog stay out of the shell and the catalogue index`.
   catalogue index. `tools/check-web-build.mjs` fails a build over any of these, or without
   `library/index.json`. Acceptance: `picture index shards stay within their gzip budget`,
   `the picture library stays out of the shell and the catalogue index`.
-- Stylepick engine chunk (editors.md › Changing design items): `@gladoffice/stylepick/engine` is
+- Stylepick engine chunk (editors/design-styles.md › Changing design items): `@gladoffice/stylepick/engine` is
   code only (its style data is static files, stylepick.md 5.8.11) and loads on demand as one
   chunk (`apps/web/src/stylepick-engine.ts`) of at most **42 KB gzip** (40 KB until 2026-11-06; owner decision, after the
   entry reached 41,487 B with the navigation colours of `artboard/src/text/nav-state.ts`). The preview worker
@@ -937,6 +938,34 @@ preview worker, within its gzip budget`.
 
 - **KISS.** One way to do a thing. A file over about 800 lines or a component with many
   unrelated states is a smell; split it while you are working in it.
+- **File size** (architecture refactor, 2026-11-15). An own source file (`.ts`, `.tsx`,
+  `.js`, `.mjs`, `.cjs`, `.svelte`, `.astro`, `.css`, tracked in git under `apps/`,
+  `packages/`, `tools/` and `e2e/`) has at most 1,000 lines; a test file (`*.test.*`,
+  `*.spec.*`, anything in a `tests/`, `test/` or `__tests__/` folder, and all of `e2e/`) at
+  most 2,000. Tests count, with the higher ceiling: a giant test file is as hard to find
+  one's way in and as conflict-prone as a giant module, but tables of cases and fixtures
+  legitimately make tests longer. Not counted: the 11 engine packages (upstream code),
+  generated files (a `generated/` folder, `*.generated.*`, or a `Generated by`,
+  `@generated` or `Do not edit` comment, the comment starting with it, in the first six lines), vendored code
+  (`vendor/`), test snapshots (`snapshots/`, `__snapshots__/`), dictionaries (any
+  `i18n/`, `locales/` or `translations/` folder inside a workspace; the `packages/i18n`
+  workspace itself is code; such a folder holds dictionaries, so its few code files stay small) and every other extension (JSON and other data). The files that
+  were over when the rule came in are listed in `tools/file-size-allowlist.json` with their
+  line count: such a file may shrink but never grow past its count, and an entry whose file
+  is gone, no longer counted or back under its ceiling is stale and fails the check, so the
+  list only shrinks. `bun run check:file-size` (`tools/check-file-size.mjs`, in CI) reads
+  the files from `git ls-files`, so a file a sparse checkout leaves out is skipped and its
+  entry never stale. `--update` rewrites the list from the tree, lowering counts and
+  dropping stale entries (run it when merging branches that split files); only
+  `--update --add` adds a file or raises a count, and that needs the owner's reason in the
+  commit message. Acceptance (`tools/tests/check-file-size.test.mjs`):
+  `own source files stay under the ceiling or within their allow-listed count`,
+  `counts own source, tests and e2e, not engines, generated, vendored or dictionary files`,
+  `recognises a generator's header in the first lines only`,
+  `counts lines like wc -l plus a last line without a newline`,
+  `reports a file over the ceiling, a grown allow-listed file and stale entries`,
+  `skips a file the sparse checkout leaves out and never reports its entry stale`,
+  `update lowers counts and drops stale entries; only --add adds or raises`.
 - **Delete promptly.** `bun run check:dead-code` (knip, configured in `knip.ts`) runs
   in CI and fails on unused files, exports, types and dependencies. The engine packages
   are analysed for their imports but never reported. An export used only where knip

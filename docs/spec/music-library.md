@@ -168,7 +168,7 @@ record, the file `meta.source.record` links to. Ids start with `classical-`
   identical apart from the names (`classical tracks are named by their parts, never by
 the instrument that plays them`, `every classical track name is a part name, and only
 names changed (owner, 2026-11-02)`). The editor shows the standard part names in the
-  interface language (music.md, Tracks in the panel).
+  interface language (music/editor.md, Tracks in the panel).
 - **Names (owner, 2026-10-27).** Every classical piece uses its best-known name.
   A famous popular name comes first, followed by an em dash and the formal work:
   "Ode to Joy — Symphony No. 9, Op. 125, IV", "Air on the G String — Orchestral
@@ -677,7 +677,7 @@ of an mbira or gamelan piece ("Kushaura — warm electric tines", "Kendang pulse
 "Middle bell / balungan"), a rhythm pattern ("Son clave"), a clap ("Palm clap",
 "Handclap snare"); and another track named as context ("Fiddle beside the whistle",
 "joining the duet") is not the track's own instrument. The new name is
-short and one the editor translates (music.md, Tracks in the panel): "Bass" for a bass
+short and one the editor translates (music/editor.md, Tracks in the panel): "Bass" for a bass
 instrument or a part the name calls a bass, else the preset's own label ("Cajón",
 "Congas", "Shaker", "Choir", "Marimba", "Electric piano", "String section"), "Guitar"
 for the guitars, "Kick", "Snare" and "Hat" for the acoustic kit. Tracks renamed alike in
@@ -697,7 +697,7 @@ Acceptance (`packages/music-library/tests/instrument-names.test.ts`):
 
 ## Re-balance for the compressed master
 
-Owner decision, 2026-10-25: the master's gentle compressor ([music.md](music.md) → Master
+Owner decision, 2026-10-25: the master's gentle compressor ([music/score-model.md](music/score-model.md) → Master
 compression) is on by default, so the library pieces, balanced with the old chain to
 −16.5 dBFS RMS, are balanced again with it. `bun scripts/rebalance.ts [--write]
 [--workers 1..3]` renders every library piece except the source-tagged classical imports
