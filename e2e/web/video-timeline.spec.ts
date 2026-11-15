@@ -206,6 +206,36 @@ test.describe('video timeline', () => {
     await expect(bar).toHaveAttribute('aria-label', /from 1\.3 s to 1\.7 s/)
   })
 
+  test('a piece trimmed at its start keeps its beats on the grid', async ({ page }) => {
+    const doc = video()
+    // the picker rendered a 120 bpm piece from 1.25 s in: its beats play at 0.25 s, 0.75 s …
+    // on the video's clock (the piece's beats 3, 4, 5: the second starts its bar 2)
+    doc.audio!.push({
+      id: 'song',
+      track: 'music',
+      src: 'applause',
+      name: 'Song',
+      piece: 'song',
+      start: 0,
+      duration: 2500,
+      bpm: 120,
+      beatsPerBar: 4,
+      pieceStart: 1250,
+    })
+    const frame = await open(page, doc)
+    const marks = frame.locator('[data-video-timeline] [data-ruler] [data-beat-mark]')
+    await expect(marks.first()).toBeAttached()
+    const lefts = await marks.evaluateAll((els) =>
+      els.slice(0, 3).map((el) => parseFloat((el as HTMLElement).style.left)),
+    )
+    const beat = lefts[1]! - lefts[0]!
+    expect(lefts[2]! - lefts[1]!).toBeCloseTo(beat, 1)
+    // a quarter of a second in (half a beat), not at 0 as an untrimmed piece's grid would be
+    expect(lefts[0]!).toBeCloseTo(beat / 2, 1)
+    await expect(marks.first()).not.toHaveAttribute('data-bar-mark')
+    await expect(marks.nth(1)).toHaveAttribute('data-bar-mark', '')
+  })
+
   test('the timeline is not loaded in a design', async ({ page }) => {
     const scripts: string[] = []
     page.on('response', async (r) => {

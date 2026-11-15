@@ -181,18 +181,25 @@ export const validBpm = (v: unknown): v is number => finite(v) && v >= BPM_MIN &
 export const validBeatsPerBar = (v: unknown): v is number =>
   Number.isInteger(v) && (v as number) >= 1 && (v as number) <= BEATS_PER_BAR_MAX
 
-/** `clip` without a malformed `bpm` or `beatsPerBar` (the clip itself when both are fine) */
+const validPieceStart = (v: unknown): v is number => finite(v) && v > 0
+
+/**
+ * `clip` without a malformed `bpm`, `beatsPerBar` or `pieceStart` (the clip itself when all
+ * are fine; a `pieceStart` of 0 is left out)
+ */
 export function fitTempo<C extends AudioClip>(clip: C): C {
   if (
     (clip.bpm === undefined || validBpm(clip.bpm)) &&
-    (clip.beatsPerBar === undefined || validBeatsPerBar(clip.beatsPerBar))
+    (clip.beatsPerBar === undefined || validBeatsPerBar(clip.beatsPerBar)) &&
+    (clip.pieceStart === undefined || validPieceStart(clip.pieceStart))
   )
     return clip
-  const { bpm, beatsPerBar, ...rest } = clip
+  const { bpm, beatsPerBar, pieceStart, ...rest } = clip
   return {
     ...rest,
     ...(validBpm(bpm) ? { bpm } : {}),
     ...(validBeatsPerBar(beatsPerBar) ? { beatsPerBar } : {}),
+    ...(validPieceStart(pieceStart) ? { pieceStart } : {}),
   } as C
 }
 

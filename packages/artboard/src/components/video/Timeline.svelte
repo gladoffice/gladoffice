@@ -450,7 +450,7 @@
       aria-label={t('Snapping')}
       aria-pressed={timeline.snap}
       data-snap
-      onclick={() => (timeline.snap = !timeline.snap)}
+      onclick={() => timeline.toggleSnap()}
     >
       <Icon icon={Magnet} size={15} />
     </button>

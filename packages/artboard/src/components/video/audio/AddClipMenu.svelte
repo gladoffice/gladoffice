@@ -79,7 +79,7 @@
     src: string
     mimeType: string
     source: { piece?: string; name: string }
-    options: { volume: number; loop: boolean }
+    options: { volume: number; loop: boolean; start: number }
     seconds: number
   }) {
     const made = clipFromPiece(editor.doc, {
@@ -89,6 +89,8 @@
       seconds: m.seconds,
       volume: m.options.volume,
       loop: m.options.loop,
+      // the piece is rendered from its start trim: the beat grid counts from the piece's start
+      pieceStart: m.options.start * 1000,
       at,
       end: videoLength(editor.doc),
     })
