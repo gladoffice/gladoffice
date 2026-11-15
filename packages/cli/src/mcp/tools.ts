@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { LIBRARY_SORTS } from '../../../music-library/src/sort'
+import { LIBRARY_SORTS } from '@gladoffice/music-library/sort'
 import { STYLE_PROMPT_CHOICES } from '../commands/guide'
 import { VIEWER_TOOLS } from '../commands/viewers'
 import { z } from 'zod'
@@ -9,7 +9,7 @@ import type { McpMode } from './run'
 import { READ_UNITS } from '../length-units'
 import type { JsonSchema } from '../op-catalog'
 import type { TypedKey, TypedSchemas } from './op-schemas'
-import { FEATURE_3D, FEATURE_SVG } from '../../../platform/src/features'
+import { FEATURE_3D, FEATURE_SVG } from '@gladoffice/platform/features'
 import { KINDS } from '../commands/design'
 
 /**
