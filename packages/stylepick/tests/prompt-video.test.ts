@@ -1,12 +1,16 @@
 // SPDX-License-Identifier: Apache-2.0
 // Video prompts (docs/spec/stylepick.md 8.1, Video).
 import { createHash } from 'node:crypto'
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { ownPromptStrings, PROMPT_LANGS, stylePrompt, videoWords } from '../src/prompt'
+import { familyIn, ownPromptStrings, PROMPT_LANGS, stylePrompt, videoWords } from '../src/prompt'
+import { FAMILY_STYLES } from '../src/prompt/families'
+import { familiesSource } from '../tools/prompts/families'
 import { PROMPT_EN } from '../src/prompt/strings'
 import {
   composePrompt,
   type PromptPurpose,
+  type PromptFamily,
   type PromptStrings,
   type StylePromptData,
   type VideoStrings,
@@ -172,24 +176,32 @@ describe('video prompts', () => {
     expect(text).toContain('nothing still for over 1.5 s')
   })
 
-  it("a video prompt names the style's acting subject and bans the slide stack before the end", () => {
-    const jp = sections(promptData('jp-modernist', 'en'), PROMPT_EN)
-    expect(promptData('jp-modernist', 'en').family).toBe('design')
+  it("a video prompt names the style's acting subject and bans the slide stack before the end", async () => {
+    const ai = (id: string) =>
+      stylePrompt({ [id]: promptData(id, 'en') }, id, { lang: 'en', purpose: 'ai', kind: 'video' })
+    const jp = await ai('jp-modernist')
     expect(jp).toContain(
       'Film a subject, not a page: one geometric object that behaves like a thing',
     )
     expect(jp).toContain('something turns in at least half the shots')
     expect(jp).toContain('no headline with a subline before the end card')
     expect(jp).toContain('the end card keeps moving')
-    expect(sections(promptData('photo-golden-hour', 'en'), PROMPT_EN)).toContain(
-      'a cut-out of one real thing from the photos',
-    )
-    // every family in the style data has its subject words
+    expect(await ai('photo-golden-hour')).toContain('a cut-out of one real thing from the photos')
+    // the family comes from one shared table, never from the per-style prompt data
+    expect(promptData('jp-modernist', 'en').family).toBeUndefined()
+    expect(familyIn(FAMILY_STYLES, 'jp-modernist')).toBe('design')
+    expect(familyIn(FAMILY_STYLES, 'no-such-style')).toBeUndefined()
     const families = readJson<{ id: string }[]>('data/families.json').map((f) => f.id)
-    for (const f of families)
-      expect(PROMPT_EN.video!.subjects[f as keyof typeof PROMPT_EN.video.subjects], f).toBeTruthy()
-    for (const id of Object.keys(DEFAULTS).slice(0, 200))
-      expect(families, id).toContain(promptData(id, 'en').family)
+    for (const f of families) expect(PROMPT_EN.video!.subjects[f as PromptFamily], f).toBeTruthy()
+  })
+
+  it('the shared family table is the style data, as tools/prompts/families.ts writes it', () => {
+    // fails after a change to data/styles.json: run bun tools/prompts/families.ts
+    expect(readFileSync(new URL('../src/prompt/families.ts', import.meta.url), 'utf8')).toBe(
+      familiesSource(),
+    )
+    for (const s of readJson<{ id: string; family: string }[]>('data/styles.json'))
+      expect(familyIn(FAMILY_STYLES, s.id), s.id).toBe(s.family)
   })
 
   it('a language whose video words lack a key falls back to the English video words', async () => {

@@ -161,7 +161,8 @@ export interface StylePromptData {
   design?: PromptDesign
   /** the style's motion, for a video prompt (8.1, Video) */
   motion?: PromptMotion
-  /** the style's family (data/styles.json), for a video's subject (8.1, Video) */
+  /** the style's family (data/styles.json), for a video's subject: set by `stylePrompt` from
+   * the shared table `families.ts`, never stored in the prompt data (8.1, Video) */
   family?: PromptFamily
 }
 

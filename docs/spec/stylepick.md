@@ -1297,8 +1297,10 @@ in GladOffice's Video editor. The same words serve all three: durations in ms wi
   Video editor's captions; in 9:16 also clear of the top 15 % and the bottom 20 %); shots of
   the style's length around one carrier object the eye follows across the cuts, each shot
   saying what the subject does (a verb), layouts varied from shot to shot; "Film a subject, not
-  a page": the style's subject (`video.subjects` by `StylePromptData.family`, the style's
-  family in `data/styles.json`: a cut-out of one real thing from the photos for photo styles,
+  a page": the style's subject (`video.subjects` by the style's family in `data/styles.json`,
+  looked up in one shared table, `src/prompt/families.ts`, written by
+  `tools/prompts/families.ts` and loaded with the first video prompt; `stylePrompt` sets
+  `StylePromptData.family` from it, so the per-style prompt data does not grow: a cut-out of one real thing from the photos for photo styles,
   one geometric object that behaves like a thing for design styles, one brushed object for
   East Asian ones, and so on for the 15 families) acts in every shot and carries the eye across
   the cuts, and something turns in at least half the shots; one phrase of 1–5 words at a time,
@@ -1319,9 +1321,7 @@ in GladOffice's Video editor. The same words serve all three: durations in ms wi
   once the last text is read; a clip under 15 s for a social feed loops (its last frame leads
   into its first), a longer video ends on a final frame held at least 2 s.
 - **Length.** In English the Motion and Video sections together stay within **3,200
-  characters** for every style; in every translated language within 5,800. The family makes
-  the largest English prompt data bucket just over 200 KB; its cap is 210 KB (translated
-  buckets stay under 400 KB).
+  characters** for every style; in every translated language within 5,800.
 - **Strings.** One `PromptStrings.video` block: the intro, the two headings, the personality
   sentences, the part names, line patterns with `{part}`, `{effect}`, `{ms}`, `{frames}`,
   `{min}` and `{max}`, the words for each entrance, emphasis and transition effect the
@@ -1345,7 +1345,8 @@ personality's energy`, `a video prompt without motion data keeps the Video rules
 prompt plans shots around a carrier with caused cuts and never a cross-fade`, `exits are 40-50 %
 shorter than the style's title arrival`, `a video prompt carries the reading formula, the photo
 rules and the realism rules`, `a video prompt names the style's acting subject and bans the
-slide stack before the end`, `a language whose video words lack a key falls back to the English
+slide stack before the end`, `the shared family table is the style data, as
+tools/prompts/families.ts writes it`, `a language whose video words lack a key falls back to the English
 video words`, `every motion effect and transition in the data has words`, `the Motion and Video
 sections stay within their character budget`, `video prompt output stays stable in all six
 languages`; CLI (`packages/cli/tests/guide-style.test.ts`): `guide style --kind video prints the
