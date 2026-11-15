@@ -28,10 +28,21 @@ const STEPS_EASING = /^steps\([1-9]\d?\)$/
 // and a custom curve `cubic-bezier(x1, y1, x2, y2)`, x1 and x2 in 0-1 as CSS takes them
 const N = '\\s*(-?(?:\\d+\\.?\\d*|\\.\\d+))\\s*'
 const BEZIER_EASING = new RegExp(`^cubic-bezier\\(${N},${N},${N},${N}\\)$`)
+// and the custom spring, back and elastic forms with their ranges (easing.ts SHAPED;
+// docs/spec/motion/custom-motion-extras.md, 11.6)
+const SHAPED = { spring: [[0.05, 4], [1, 100]], back: [[0, 10]], elastic: [[0.5, 20]] }
+const SHAPED_EASING = new RegExp(`^(spring|back|elastic)\\(${N}(?:,${N})?\\)$`)
+const shapedEasing = (e) => {
+  const m = e.length <= 80 ? SHAPED_EASING.exec(e) : null
+  if (!m) return false
+  const n = [m[2], m[3]].filter((v) => v !== undefined).map(Number)
+  const ranges = SHAPED[m[1]]
+  return n.length === ranges.length && n.every((v, i) => v >= ranges[i][0] && v <= ranges[i][1])
+}
 /** whether a step's own `easing` is one it plays (isEasingId) */
 export const stepEasing = (e) => {
   if (typeof e !== 'string') return false
-  if (EASINGS.has(e) || STEPS_EASING.test(e)) return true
+  if (EASINGS.has(e) || STEPS_EASING.test(e) || shapedEasing(e)) return true
   const m = e.length <= 80 ? BEZIER_EASING.exec(e) : null
   return !!m && +m[1] >= 0 && +m[1] <= 1 && +m[3] >= 0 && +m[3] <= 1
 }
@@ -49,6 +60,11 @@ const KEYFRAME_LIMITS = {
   blur: [0, 200],
   skewX: [-89, 89],
   skewY: [-89, 89],
+  // custom-motion-extras.md, 11.5
+  rx: [-3600, 3600],
+  ry: [-3600, 3600],
+  sx: [0, 100],
+  sy: [0, 100],
 }
 // a CSS easing a keyframe may name besides the named ones (keyframes.ts CSS_EASE)
 const CSS_EASE =
@@ -84,7 +100,7 @@ export function keyframesProblem(kf) {
         if (
           typeof v !== 'string' ||
           v.length >= 80 ||
-          !(EASINGS.has(v) || STEPS_EASING.test(v) || CSS_EASE.test(v))
+          !(EASINGS.has(v) || STEPS_EASING.test(v) || CSS_EASE.test(v) || shapedEasing(v))
         )
           return `${at} unknown ease "${v}"`
       } else return `${at} unknown field "${field}"`
@@ -122,4 +138,55 @@ export function keyframesSlide(kf) {
     )
     .join('; ')
   return `${at} slide from rest from offset 0; name them at keyframe 0 to hold them`
+}
+
+/** the fields an additive Custom motion step may name (custom-motion-extras.md, 11.3) */
+const ADDITIVE = new Set(['offset', 'x', 'y', 'rotate', 'scale', 'ease'])
+/** a Custom motion step's own numbers and their ranges (11.2, 11.3) */
+const EXTRA_LIMITS = {
+  noise: [0, 1000],
+  noiseTurn: [0, 180],
+  noiseHz: [0.05, 10],
+  seed: [0, 4294967295],
+}
+
+/** a range problem of `params[field]`, or null */
+const outOfRange = (params, field, [lo, hi], integer = false) => {
+  const v = params[field]
+  if (v === undefined) return null
+  return Number.isFinite(v) && v >= lo && v <= hi && (!integer || Number.isInteger(v))
+    ? null
+    : `params.${field} must be ${integer ? 'an integer' : 'a number'} in ${lo}–${hi}`
+}
+
+/**
+ * What is wrong with a valid keyframes step's pivot, noise and additive params, or null
+ * (docs/spec/motion/custom-motion-extras.md, 11.7)
+ */
+export function keyframesExtrasProblem(params) {
+  const o = params.origin
+  if (o !== undefined) {
+    const n = typeof o === 'string' ? o.trim().split(/\s+/).map(Number) : []
+    if (n.length !== 2 || !n.every((v) => Number.isFinite(v) && v >= -1000 && v <= 1000))
+      return 'params.origin must be "x y", two numbers in % of the box, each −1000–1000'
+  }
+  for (const [field, range] of Object.entries(EXTRA_LIMITS)) {
+    const problem = outOfRange(params, field, range, field === 'seed')
+    if (problem) return problem
+  }
+  if (params.add === undefined) return null
+  if (typeof params.add !== 'boolean') return 'params.add must be true or false'
+  if (!params.add) return null
+  for (const [i, k] of JSON.parse(params.kf).entries())
+    for (const field of Object.keys(k))
+      if (!ADDITIVE.has(field))
+        return `params.kf keyframe ${i}: an additive step (params.add) moves only x, y, rotate and scale, not ${field}`
+  return null
+}
+
+/** what is wrong with a motion path's orient params, or null (11.4) */
+export function pathExtrasProblem(params = {}) {
+  if (params.orient !== undefined && typeof params.orient !== 'boolean')
+    return 'params.orient must be true or false'
+  return outOfRange(params, 'facing', [-360, 360])
 }

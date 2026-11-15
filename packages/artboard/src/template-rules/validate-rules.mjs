@@ -13,7 +13,13 @@ import { fullWidthFindings } from './fill-full-width-core.mjs'
 import { textOverlapFindings } from './no-negative-text-gap-core.mjs'
 import { PARALLAX_MIN_RATE, parallaxRates } from '../animation/parallax-rate.mjs'
 import { elementKind, isDecorative } from './decorative.mjs'
-import { keyframesProblem, keyframesSlide, stepEasing } from './motion-rules.mjs'
+import {
+  keyframesExtrasProblem,
+  keyframesProblem,
+  keyframesSlide,
+  pathExtrasProblem,
+  stepEasing,
+} from './motion-rules.mjs'
 import * as composite from './composite-rules.mjs'
 
 const COLOR_RE = /^(#[0-9a-fA-F]{3,8}|rgba?\([\d.,\s%]+\)|transparent)$/
@@ -1020,12 +1026,13 @@ function checkElement(errors, el, W, H, path, cat) {
     )
       errors.push(`${where}: invalid animation ${JSON.stringify(a)}`)
     else if (a.effect === 'keyframes') {
-      const problem = keyframesProblem(a.params?.kf)
+      const problem = keyframesProblem(a.params?.kf) ?? keyframesExtrasProblem(a.params)
       const slide = !problem && keyframesSlide(a.params.kf)
       if (problem) errors.push(`${where}: keyframes ${problem}`)
       else if (slide) cat.warnings.push({ code: 'motion', message: `${where}: keyframes ${slide}` })
     } else {
-      const problem = textMotionProblem(a, el.type)
+      const problem =
+        textMotionProblem(a, el.type) ?? (a.effect === 'path' && pathExtrasProblem(a.params))
       if (problem) errors.push(`${where}: ${problem}`)
     }
     // an absolute start on the scene's clock (docs/spec/video.md, 1, Absolute starts)

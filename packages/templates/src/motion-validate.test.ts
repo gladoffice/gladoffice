@@ -926,3 +926,55 @@ describe('validator: element masks and blends (docs/spec/motion/masks-blend.md, 
     expect(warned.warnings.some((w: { code: string }) => w.code === 'blend')).toBe(true)
   })
 })
+
+// docs/spec/motion/custom-motion-extras.md, 11.7
+describe('validator: Custom motion extras', () => {
+  it('the validator checks the Custom motion extras', () => {
+    const kf = (list: object[], params: Record<string, unknown> = {}, extra = {}) =>
+      fx({ effect: 'keyframes', params: { kf: JSON.stringify(list), ...params }, ...extra })
+    const path = (params: Record<string, unknown>) =>
+      fx({ effect: 'path', path: 'M0 0 L200 100', params })
+    const good = [
+      kf([{ offset: 0, rotate: -8, ease: 'spring(0.5,12)' }, { offset: 1 }], { origin: '0 100' }),
+      kf([{ offset: 0 }], { add: true, noise: 6, noiseTurn: 0.6, noiseHz: 0.5, seed: 7 }),
+      kf([{ offset: 0, x: 0, scale: 1 }, { offset: 1, x: 20, rotate: 3, scale: 1.02 }], {
+        add: true,
+      }),
+      kf([
+        { offset: 0, rx: 0, ry: 0, sx: 1, sy: 1, ease: 'back(1.7)' },
+        { offset: 0.5, ry: 180, sx: 1.2, sy: 0.8, ease: 'elastic(3)' },
+        { offset: 1, rx: 0, ry: 0, sx: 1, sy: 1 },
+      ]),
+      kf([{ offset: 0 }], {}, { easing: 'back(2)' }),
+      path({ orient: true, facing: -90 }),
+    ]
+    expect(
+      errorsOf(doc(good.map((a, i) => shape(`g${i}`, { animation: a })))),
+      'good',
+    ).toEqual([])
+    const bad = [
+      kf([{ offset: 0 }], { origin: '50' }),
+      kf([{ offset: 0 }], { origin: '50 2000' }),
+      kf([{ offset: 0 }], { noise: -1 }),
+      kf([{ offset: 0 }], { noiseTurn: 'big' }),
+      kf([{ offset: 0 }], { noiseHz: 50 }),
+      kf([{ offset: 0 }], { seed: 1.5 }),
+      kf([{ offset: 0 }], { add: 'yes' }),
+      kf([{ offset: 0, opacity: 0.5 }], { add: true }),
+      kf([{ offset: 0, ry: 5000 }]),
+      kf([{ offset: 0, sx: -1 }]),
+      kf([{ offset: 0, ease: 'spring(0,10)' }]),
+      kf([{ offset: 0 }], {}, { easing: 'elastic(99)' }),
+      path({ orient: 'yes' }),
+      path({ orient: true, facing: 1000 }),
+    ]
+    const errors = errorsOf(doc(bad.map((a, i) => shape(`b${i}`, { animation: a }))))
+    for (let i = 0; i < bad.length; i++)
+      expect(
+        errors.some((e) => new RegExp(`\\bb${i}\\b`).test(e)),
+        `b${i}: ${JSON.stringify(bad[i])}`,
+      ).toBe(true)
+    expect(errors.find((e) => /\bb0\b/.test(e))).toMatch(/origin/)
+    expect(errors.find((e) => /\bb7\b/.test(e))).toMatch(/opacity/)
+  })
+})

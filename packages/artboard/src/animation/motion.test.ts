@@ -185,6 +185,40 @@ describe("a step's own easing", () => {
     const p = page([text])
     expect(samplePage(p, 500, SIZE).get(text.id)!.y).toBeGreaterThan(100)
   })
+  // docs/spec/motion/custom-motion-extras.md, 11.6
+  it('spring, back and elastic easings are accepted and shaped', () => {
+    for (const id of ['spring(0.45,10)', 'spring(1, 20)', 'back(1.70158)', 'elastic(3)'])
+      expect(isEasingId(id), id).toBe(true)
+    for (const id of ['spring(0,10)', 'spring(0.5)', 'spring(0.5,500)', 'back(-1)', 'back(11)', 'elastic(0)', 'elastic(x)', 'bounce(2)'])
+      expect(isEasingId(id), id).toBe(false)
+    // spring(0.45,10) is spring-bouncy
+    const custom = easing('spring(0.45,10)')
+    const named = easing('spring-bouncy')
+    for (const p of [0, 0.1, 0.3, 0.5, 0.8, 1]) expect(custom(p)).toBeCloseTo(named(p), 6)
+    // back overshoots by about 10 % and lands
+    const back = easing('back(1.70158)')
+    const peak = Math.max(...Array.from({ length: 101 }, (_, i) => back(i / 100)))
+    expect(peak).toBeGreaterThan(1.09)
+    expect(peak).toBeLessThan(1.11)
+    expect(back(0)).toBeCloseTo(0, 6)
+    expect(back(1)).toBe(1)
+    // elastic wobbles about 1 and ends there
+    const el = easing('elastic(3)')
+    expect(el(0)).toBeCloseTo(0, 6)
+    expect(el(1)).toBe(1)
+    const values = Array.from({ length: 200 }, (_, i) => el(i / 200))
+    expect(values.some((v) => v > 1.01)).toBe(true)
+    expect(values.some((v, i) => i > 50 && v < 0.99)).toBe(true)
+    // CSS has none: the browser samples them
+    expect(cssEasing('back(2)')).toBeNull()
+    expect(cssEasing('spring(0.5,12)')).toBeNull()
+    // a step plays them
+    const text = {
+      ...createText(),
+      animation: anim({ effect: 'fly-up', duration: 1000, easing: 'back(3)' }),
+    }
+    expect(samplePage(page([text]), 600, SIZE).get(text.id)!.y).toBeLessThan(0)
+  })
 })
 
 describe('the sampler', () => {
