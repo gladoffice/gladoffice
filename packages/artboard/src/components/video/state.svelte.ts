@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // The timeline's view state (docs/spec/video.md, 3): the playhead on the video's clock,
 // playing, the preview stage, zoom, snapping, the beat grid, the panel's fold, the selected
-// clip. None of it is saved in the document; the fold, the zoom and the beat grid's toggle
-// are kept in this browser.
+// clip. None of it is saved in the document; the fold, the zoom, snapping and the beat
+// grid's toggle are kept in this browser.
 import { beatGrid, beatTargets } from '../../video/beats'
 import type { PaneSize } from '../panels/paneSize'
 
@@ -25,6 +25,7 @@ const ZOOM_DEFAULT = 80
 const FOLD_KEY = 'artboard:timeline-collapsed'
 const ZOOM_KEY = 'artboard:timeline-zoom'
 const BEATS_KEY = 'artboard:timeline-beats'
+const SNAP_KEY = 'artboard:timeline-snap'
 
 function read(key: string): string | null {
   try {
@@ -82,7 +83,8 @@ class TimelineState {
   fullscreen = $state(false)
   /** px a second */
   zoom = $state(clampZoom(Number(read(ZOOM_KEY) ?? ZOOM_DEFAULT)))
-  snap = $state(true)
+  /** snapping: on by default */
+  snap = $state(read(SNAP_KEY) !== '0')
   /** the Beat grid toggle (docs/spec/video.md, 3, Beat grid): on by default */
   beats = $state(read(BEATS_KEY) !== '0')
   /** the video's beat grid, with the tempos looked up for it (the panel keeps it current) */
@@ -104,6 +106,10 @@ class TimelineState {
   setZoom(z: number) {
     this.zoom = clampZoom(z)
     write(ZOOM_KEY, String(Math.round(this.zoom * 10) / 10))
+  }
+  toggleSnap() {
+    this.snap = !this.snap
+    write(SNAP_KEY, this.snap ? '1' : '0')
   }
   toggleBeats() {
     this.beats = !this.beats

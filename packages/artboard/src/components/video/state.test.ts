@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
 // The timeline's view state (docs/spec/video.md, 3).
-import { expect, it } from 'vitest'
+import { expect, it, vi } from 'vitest'
 import { rulerLabel, timeline, timelineRoom, VIDEO_CANVAS_MIN } from './state.svelte'
 
 it('the timeline zooms out to half a pixel a second', () => {
@@ -26,4 +26,34 @@ it('the timeline leaves the canvas at least 240 px', () => {
   expect(timelineRoom(400, 304)).toBe(464)
   // not measured yet: no limit
   expect(timelineRoom(0, 304)).toBe(Infinity)
+})
+
+it('the snapping choice is kept in this browser', async () => {
+  localStorage.removeItem('artboard:timeline-snap')
+  expect(timeline.snap).toBe(true)
+  timeline.toggleSnap()
+  expect(timeline.snap).toBe(false)
+  expect(localStorage.getItem('artboard:timeline-snap')).toBe('0')
+  timeline.toggleSnap()
+  expect(localStorage.getItem('artboard:timeline-snap')).toBe('1')
+  // a new visit reads it back
+  localStorage.setItem('artboard:timeline-snap', '0')
+  vi.resetModules()
+  const fresh = await import('./state.svelte')
+  expect(fresh.timeline.snap).toBe(false)
+  // blocked storage: on by default, and a toggle still works for the visit
+  const get = vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+    throw new Error('blocked')
+  })
+  const set = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+    throw new Error('blocked')
+  })
+  vi.resetModules()
+  const blocked = (await import('./state.svelte')).timeline
+  expect(blocked.snap).toBe(true)
+  blocked.toggleSnap()
+  expect(blocked.snap).toBe(false)
+  get.mockRestore()
+  set.mockRestore()
+  localStorage.removeItem('artboard:timeline-snap')
 })

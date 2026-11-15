@@ -190,7 +190,12 @@
         "loop": { "type": "boolean" },
         "piece": { "description": "a music library piece's id", "type": "string" },
         "bpm": { "type": "number", "minimum": 20, "maximum": 300 },
-        "beatsPerBar": { "type": "integer", "minimum": 1, "maximum": 16 }
+        "beatsPerBar": { "type": "integer", "minimum": 1, "maximum": 16 },
+        "pieceStart": {
+          "description": "ms into the piece where src begins (the music picker's start trim)",
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
       }
     },
     "captionCue": {

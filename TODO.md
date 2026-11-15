@@ -581,6 +581,8 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Not started
 
+- [ ] Video MP4 export: a skewed element is captured frame by frame, which makes such exports slow; draw skew in the fast path instead (pro-motion follow-up, 2026-11-15) — spec: docs/spec/editors/design-animation.md (Capture extent and scale)
+- [ ] HyperFrames import: map skew, blur and inset (clip) to the matching motion properties instead of refusing them (pro-motion follow-up, 2026-11-15) — spec: docs/spec/video.md (5. HyperFrames)
 - [ ] Mobile shell (owner, 2026-11-14): wrap the web app as an installable Android (and later iOS, which needs a Mac) app with Tauri Mobile or Capacitor, using the platform layer's mobile part; needs a real phone to test and the owner's store accounts; the web app and PWA already work on phones
 - [ ] Image editor: text layers stay editable after saving and reopening (owner, 2026-11-14): today a text layer keeps its source only while the picture is open (image-editor.md, Text stays editable) and every format saves pixels; write the text source into PSD type layers (TySh) and/or a GladOffice image document format so a reopened picture's texts are editable again; spec first
 - [ ] Grow the SVG assets library (icons, illustrations, animated stickers; owner, 2026-11-14)
