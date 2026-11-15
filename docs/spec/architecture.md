@@ -1973,9 +1973,10 @@ The rule: a core package's source (its `src/`, without tests, `.d.ts`, `vendor/`
 `generated/` folders) imports no UI framework (Svelte, React, Preact, Vue), no `.svelte` file and no GladOffice package that is not core, except these
 environment-free subpaths, whose own module is checked by the same rule:
 `@gladoffice/platform/{op-catalog, agent-surface, base64, zip-parts, trusted-types,
-timed-worker, features, text, text-legacy}` and the React-free `@gladoffice/ui` subpaths
-`font-list`, `pasted-html`, `safe-external-url`, `scroll-into-view`, `shape-clip` and
-`wordart-presets`. A relative import stays in the package or reaches another core
+timed-worker, features, text, text-legacy, escape, part-path}` (base64's `blobToDataUrl`
+alone uses the browser's `FileReader`) and the React-free `@gladoffice/ui` subpaths
+`font-list`, `pasted-html`, `safe-external-url`, `scroll-into-view`, `shape-clip`,
+`wordart-presets` and `toast-bus`. A relative import stays in the package or reaches another core
 package. A browser global (`window`, `document`, `navigator`, `localStorage`, `DOMParser`,
 `requestAnimationFrame`, `OffscreenCanvas`, `Worker`, …; also as `globalThis.x` or
 `self.x`) is used only where a `typeof` test of the bare global says it exists: the branch

@@ -565,7 +565,7 @@
       {/if}
       {#if row?.params?.length}
         {#await motionUi then m}
-          <m.MotionParams {row} params={anim.params} onChange={setParam} />
+          <m.MotionParams {row} params={anim.params} split={anim.split} onChange={setParam} />
         {/await}
       {/if}
       <button type="button" onclick={() => preview(ids, anim)} class="preview">
