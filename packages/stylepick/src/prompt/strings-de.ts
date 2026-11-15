@@ -290,11 +290,14 @@ export const PROMPT_DE: PromptStrings = {
       picture: 'Bilder',
       other: 'Symbole, Diagramme und Formen',
     },
-    entrance: '{part}: {effect}, {ms} ms ({frames} Frames)',
-    stagger: 'Nacheinander in Leserichtung, mit {ms} ms ({frames} Frames) Abstand.',
+    entrance: '{part} erscheinen: {effect}, {ms} ms ({frames} Frames)',
+    stagger:
+      'Versatz {ms} ms ({frames} Frames), vom Auslöser der Bewegung nach außen; jedes Element startet, wenn das vorherige zu einem Drittel fertig ist.',
+    exit: 'Abgänge {min}–{max} ms, 40–50 % kürzer als das Erscheinen und beschleunigend, oder sie verlassen das Bild mit der Kamera; nie ein Ausblenden nach einer Haltephase.',
     emphasis: 'Hervorhebung: {effect}, einmalig, auf der Kernzahl oder dem Call-to-Action.',
     noEmphasis: 'Hervorhebung durch Größe und Farbe, nicht durch Bewegung.',
-    transition: 'Zwischen den Szenen: {effect}, {ms} ms ({frames} Frames).',
+    transition:
+      'Signatur-Übergang aus dem eigenen Medium des Stils (Papier faltet sich oder reißt, Tinte verläuft, ein Foto öffnet sich durch einen Gegenstand darin): {effect}, {ms} ms ({frames} Frames), am wichtigsten Schnitt.',
     effects: {
       fade: 'einblenden',
       'fly-up': 'von unten an den Platz steigen',
@@ -308,22 +311,32 @@ export const PROMPT_DE: PromptStrings = {
       spin: 'eine volle Drehung',
     },
     transitions: {
-      fade: 'Überblendung',
-      dissolve: 'Auflösung',
-      push: 'die neue Szene schiebt die alte hinaus',
-      wipe: 'Wischblende',
-      zoom: 'Zoom in die nächste Szene',
-      cover: 'die neue Szene schiebt sich über die alte',
-      uncover: 'die alte Szene gleitet weg und gibt die neue frei',
-      split: 'von der Mitte aus auseinandergehen',
-      morph: 'Morphing, gemeinsame Elemente wandern an ihre neuen Plätze',
-      circle: 'ein Kreis, der sich von der Mitte aus öffnet',
+      fade: 'die Hintergrundfarbe flutet aus einem Objekt im Bild und weicht dann der nächsten Einstellung',
+      dissolve: 'ein Match Cut auf eine Form oder Farbe, die beide Einstellungen teilen',
+      push: 'die nächste Einstellung schiebt die alte in die Richtung hinaus, in die sich die Dinge ohnehin bewegen',
+      wipe: 'eine Wischblende durch eine Form aus der Bildwelt (eine Seitenkante, ein Strich, ein Objekt, das durchs Bild läuft)',
+      zoom: 'die Kamera fährt durch ein Objekt (ein Fenster, einen Buchstaben, einen Punkt) in die nächste Einstellung',
+      cover:
+        'die nächste Einstellung schiebt sich im Gefolge eines Objekts, das durchs Bild läuft, über die alte',
+      uncover:
+        'die alte Einstellung gleitet wie eine Seite oder Karte weg und gibt die nächste frei',
+      split: 'das Bild öffnet sich entlang einer Linie im Motiv',
+      morph: 'gemeinsame Elemente wandern an ihre neuen Plätze',
+      circle:
+        'eine Irisblende, die sich von einem Objekt im Bild aus öffnet (eine Sonne, ein Punkt, eine Linse)',
     },
     frame:
       'Bildformat: 16:9 (1920 × 1080) oder 9:16 (1080 × 1920), 30 fps. Halten Sie Text und Gesichter im sicheren Bereich, 5 % von jedem Rand entfernt; in 9:16 lassen Sie außerdem oben 15 % und unten 20 % frei, wo Apps ihre Schaltflächen platzieren.',
-    scenes:
-      'Eine Idee pro Szene, je {min}–{max} s; wechseln Sie die Layouts oben von Szene zu Szene ab.',
-    read: 'Lassen Sie jeden Text so lange im Bild, dass man ihn zweimal lesen kann: mindestens 2 s plus 1 s pro 15 Zeichen (pro 6 bei Chinesisch, Japanisch oder Koreanisch).',
+    shots:
+      'Einstellungen von {min}–{max} s um ein Trägerobjekt, dem das Auge über die Schnitte hinweg folgt; jede Einstellung sagt, was dieses Objekt tut (mit einem Tätigkeitsverb: „erscheint“ ist keins). Wechseln Sie die Layouts oben von Einstellung zu Einstellung ab.',
+    cuts: 'Jeder Schnitt hat einen Grund im Bild (ein Objekt streift das Objektiv, wächst über den Bildrand hinaus oder wird durchfahren); 3–5 Arten von Übergängen, höchstens ein Drittel davon harte Schnitte, keine Überblendung.',
+    density:
+      'Eine Hauptbewegung pro Einstellung, höchstens ein Drittel der Elemente bewegt sich gleichzeitig; nichts steht länger als 1.5 s still, außer dem letzten Bild; ein gelandeter Titel bleibt ruhig.',
+    read: 'Halten Sie eine Zeile nach dem Landen 0.5 s plus 0.3 s pro Wort; bei Chinesisch, Japanisch oder Koreanisch 1.5 s plus 1 s pro 4.5 Zeichen.',
+    photos:
+      'Fotos: ein Ort zum Betreten, keine Folie zum Heranzoomen: schieben Sie auf das Detail zu, das der Text nennt, gleiten Sie, um etwas zu enthüllen, oder fahren Sie durch ein Fenster im Foto. Ein langsamer Zoom (Ken Burns) ist Textur, nie die Idee einer Einstellung, und bleibt unter etwa 1.15×. Ein Titel darf hinter dem Motiv stehen, unter einem Freisteller davon, der sich gegenüber seinem Foto höchstens 3–4 px bewegt.',
+    realism:
+      'Realismus: eine Farbkorrektur und ein Korn für den ganzen Film; keine scharfe Vektorform über einem weichen Foto; schwere Dinge bewegen sich langsam; eine schnelle Bewegung braucht Bewegungsunschärfe.',
     captions:
       'Untertitel: unten mittig im sicheren Bereich, höchstens zwei Zeilen, nie schneller als 25 Zeichen pro Sekunde; über einem unruhigen Bild auf einer dunklen, durchscheinenden Platte. Setzen Sie sie nur dann nach oben, wenn der untere Bereich frei bleiben muss.',
     beat: 'Mit Musik schneiden Sie auf den Beat und legen wichtige Einblendungen darauf; ohne Musik schneiden Sie, sobald der letzte Text gelesen wurde.',

@@ -86,6 +86,10 @@ async function guide(args: ParsedArgs, ctx: CommandContext): Promise<CommandResu
     const { DESIGN_GUIDE } = await import('@gladoffice/artboard/agent/design-guide')
     return { summary: DESIGN_GUIDE }
   }
+  if (domain === 'design' && topic === 'video-motion') {
+    const { VIDEO_MOTION_GUIDE } = await import('@gladoffice/artboard/agent/video-motion-guide')
+    return { summary: VIDEO_MOTION_GUIDE }
+  }
   if (domain === 'design' && topic === 'check') {
     const { CRITIC_GUIDE } = await import('@gladoffice/artboard/agent/critic')
     return { summary: CRITIC_GUIDE.replace(/overlay: true/, '--overlay <dir> (MCP overlay)') }

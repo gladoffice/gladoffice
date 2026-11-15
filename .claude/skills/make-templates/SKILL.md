@@ -63,14 +63,26 @@ All commands run from `packages/templates/` (workspace `@gladoffice/templates`).
 
 ## Video templates (`video`, `mobile-video`, `social-story`)
 
-Motion is designed, not generated. Read TASTE.md §15 (principles, anti-patterns) and
-AUTHORING.md "Motion recipes for video" before the layout. Add to the brief, per scene: the
-signature move, the camera, the cause of the cut and the beat map from the music's bpm. Write
-the template from a script: `at` on every step, times from `beatsToMs`
-(`tools/lib/beats.mjs`), the recipes' camera, dive, wipe and word-swap patterns. Never run
-auto-animate on it. In step 4, also review frame strips every 300-500 ms and around each cut
-(`node tools/render.mjs <slug> --time <ms,…> --pages <n>`) against §15, then the still at
-rest, then one MP4 export for the final check (AUTHORING.md, Review: frame by frame).
+Motion is designed, not generated. Read TASTE.md §15 (plan, principles, density, photos,
+realism, anti-patterns) and AUTHORING.md "Motion recipes for video" (recipes and traps) before
+the layout.
+
+- **Brief, before any JSON** (TASTE.md §15, Plan): the treatment (subject, world, carrier,
+  signature shot, ending that echoes the opening); the shot table (per shot: beats, object,
+  verb, camera, words, cause of the cut out), linted (shots 1.5-4 s, camera kinds, text-led
+  share, 3-5 kinds of transition, no crossfade); the beat map from the music's bpm with one
+  acceleration and one breath. Plan room for the user's own footage, screenshots, lower thirds
+  and captions where the template is about their material (recipe 22).
+- **Build** from a script: `at` on every step, times from `beatsToMs` (`tools/lib/beats.mjs`),
+  the recipes' camera, dive, wipe, cut-out, montage and word-swap patterns, and the traps'
+  workarounds. Never run auto-animate on it.
+- **Review** in step 4, against the plan: frame strips every 300-500 ms and from 0.2 s before
+  to 0.2 s after every cut (`node tools/render.mjs <slug> --time <ms,…> --pages <n>`), the
+  still at rest, `gladoffice design check <file.glad>` (it reports motion problems for videos),
+  then one MP4 export for the final check (AUTHORING.md, Review: frame by frame). The
+  reviewer is a fresh subagent that sees only the plan (treatment, shot table, beat map) and
+  the sheets, never your transcript or the JSON; it writes notes as `time · where · problem →
+  change`, worst first, and you fix only what it names.
 
 ## Batches
 
