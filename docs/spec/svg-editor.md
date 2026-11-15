@@ -549,7 +549,7 @@ artboard's first chunk; no new dependency.
   - The video export (`export/video/split.ts`, `layers.ts`, `run.ts`) captures a picture
     once as part of a still layer: an animated SVG is frozen. Only video clips
     (`MediaElement`, decoded per frame by `clipReader`) and sampled steps change per frame.
-  - `choreograph.ts` `isSvg` tests `src` for an `.svg` name, which a data URL never has.
+  - `choreo/timing.ts` `isSvg` (used by `choreograph.ts`) tests `src` for an `.svg` name, which a data URL never has.
   - A Lottie `.json` dropped on the canvas goes on to the window and opens as text.
 - **Placing:** `importImageFile` takes an SVG (`image/svg+xml`, or an `.svg` name) as it
   is: its bytes unchanged as a base64 data URL (no rasterising, no downscaling; the
