@@ -27,7 +27,7 @@
   "packages/artboard/src/agent/design-ops.ts": 1409,
   "packages/artboard/src/agent/surface.ts": 1602,
   "packages/artboard/src/animation/catalogue.ts": 1589,
-  "packages/artboard/src/animation/choreograph.ts": 2990,
+  "packages/artboard/src/animation/choreograph.ts": 1986,
   "packages/artboard/src/animation/showcase/index.ts": 1426,
   "packages/artboard/src/animation/timeline.ts": 1455,
   "packages/artboard/src/components/canvas/CanvasViewport.svelte": 1209,
