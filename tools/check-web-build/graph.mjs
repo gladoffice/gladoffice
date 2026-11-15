@@ -1,0 +1,205 @@
+// SPDX-License-Identifier: Apache-2.0
+// The module graph rules of quality.md (Budgets) and the patterns and budgets they share, split out of
+// tools/check-web-build.mjs.
+import { kindBuild } from '../../apps/web/src/shell-registry.ts'
+
+const banned =
+  /(?:^|[/\\])(?:ee|electron|electron-updater|electron-vite)(?:[/\\]|$)|[/\\]src[/\\](?:main|preload)[/\\]|__vite-browser-external|node:/
+// editor code: the apps (the SVG editor among them), the Design and Slides editor with its pptx engines, the font
+// catalogue, and the editors' large dependencies
+const editorCode =
+  /apps\/(?:docs|sheets|pdf|code|music|svg)\/src\/|packages\/(?:docs-core|artboard|fonts|music-core|music-library|pptx-[\w-]+)\/src\/|node_modules\/(?:react|react-dom|pdfjs-dist|@codemirror|@univerjs|vexflow|@vexflow-fonts|@tonaljs)\//
+
+/** quality.md (Budgets): Sheets first-open JavaScript and CSS, the engine WASM excluded. */
+export const SHEETS_FIRST_OPEN_BROTLI = 1664 * 1024
+/** quality.md (Budgets): Docs first-open JavaScript and CSS, measured 918 KiB plus 3 %. */
+export const DOCS_FIRST_OPEN_BROTLI = 946 * 1024
+
+/**
+ * quality.md (Budgets): the files an editor's first open downloads, one request each
+ * (`firstOpenRequests` of each kind in apps/web/src/shell-registry.ts).
+ */
+export const FIRST_OPEN_REQUESTS = Object.fromEntries(
+  Object.entries(kindBuild).map(([kind, { firstOpenRequests }]) => [kind, firstOpenRequests]),
+)
+
+/**
+ * What Docs loads on use, never at its opening (editors.md, Docs, First open; quality.md,
+ * Budgets): the picture decoders, the ribbon tabs but Home, the dialogs, the side panels,
+ * React, the pptx writer and the language detector of the exports.
+ */
+const docsOnUse =
+  /packages\/docx-engine\/src\/(?:metafile|tiff)\.ts$|packages\/docx-engine\/src\/vendor\/emf-converter\/|node_modules\/utif2\/|apps\/docs\/src\/web-svelte\/(?:Insert|Draw|Design|Layout|References|Review|View|HeaderFooterTools|TableDesign|TableLayout|PictureTab|ShapeFormatTab|Shortcuts|InsertDialog|FieldDialog|Zoom|InsertEquation|ImageViewer|FontDialog|ParagraphDialog|TablePropertiesDialog|TableCellsDialog|DefineBulletDialog|DefineNumberFormatDialog|DefineMultilevelDialog|SetNumberingValueDialog|AdjustListIndentsDialog|PromptModal|PagePreview|Print|WordCount|AutoCorrect|Preferences|ProtectDialog|PasswordDialog|PageNumberFormat|PasteSpecial|StyleDialog|CropDialog|NavigationPane|MarkdownTools|CommentsPanel|StylesPane|ComparePanel)\.svelte$|node_modules\/react\/|packages\/pptx-engine\/src\/generate\.ts$|packages\/templates\/scripts\/detect-lang\.mjs$/
+
+/** Docs dictionaries of another language than English (editors.md, Docs, First open). */
+const docsOtherLanguage =
+  /packages\/docs-core\/src\/i18n\/(?:ai|app|ribbon)\/(?!en\.ts$)[\w-]+\.ts$/
+
+const sheetsDeferred =
+  /@univerjs\/sheets-formula\/lib\/(?:es|cjs)\/locale\/en-US\.js|apps\/sheets\/src\/renderer\/(?:plan-operations|plan-operations\/[\w-]+|op-executor|op-executor\/[\w-]+|print-html|print-visuals|table-export|WorkbookVisuals|workbook-visuals\/[\w-]+|ai\/(?:app-agent|shared-agent|tools|tools\/[\w-]+|workbook-skill|workbook-readers|workbook-search|formula-audit|aggregate-range))\.tsx?$|apps\/sheets\/src\/shared\/json-table\.ts$/
+
+/**
+ * Each static-assets Worker's folder (`dist`, `dist-styles`, `dist-knowledge`): Cloudflare
+ * allows 100,000 files a version, checked against 99,000 per folder, never combined
+ * (docs/spec/architecture.md, Build and hosting).
+ */
+export const WORKER_FILES = 99_000
+/** each asset site (templates, pictures, fonts, thumbnails, previews): a free Pages project */
+export const HOST_FILES = 20_000
+/** both hosts serve at most 25 MiB a file */
+export const HOST_FILE_BYTES = 25 * 1024 * 1024
+// template content: every build serves it as files (docs/spec/architecture.md, Templates)
+const templateContent =
+  /packages\/templates\/(?:templates\/|assets\/img\/|generated\/|src\/(?:bundled\.ts|catalog-bundled\.ts|catalog\/|search\/|library\/))/
+
+// music library content: every build serves it as files beside the templates
+// (docs/spec/music-library.md, Served files)
+const musicLibraryContent = /packages\/music-library\/(?:library|translations)\//
+
+// hosted font files other than the catalogue: every build serves them as files
+// (docs/spec/architecture.md, Fonts site)
+const hostedFontFile = /packages\/fonts\/hosted\/(?!manifest\.json(?:$|\?))/
+
+/** The module graph rules of quality.md (Budgets) for an gladoffice-build.json report. */
+export function checkModuleGraph(report) {
+  const errors = []
+  if (report.initialJavaScriptBrotli > 150 * 1024)
+    errors.push(`Initial JS is ${report.initialJavaScriptBrotli} bytes Brotli, over 150 KiB.`)
+  if (report.firstOpen?.sheets) {
+    for (const file of report.firstOpen.sheets)
+      for (const id of report.modules[file] ?? [])
+        if (sheetsDeferred.test(id.replaceAll('\\', '/')))
+          errors.push(`Deferred module entered Sheets first open: ${id}`)
+    const brotli = new Map(report.sizes.map((entry) => [entry.file, entry.brotli]))
+    const sheets = report.firstOpen.sheets
+      .filter((file) => /\.(?:js|css)$/.test(file))
+      .reduce((total, file) => total + (brotli.get(file) ?? 0), 0)
+    if (sheets > SHEETS_FIRST_OPEN_BROTLI)
+      errors.push(
+        `Sheets first open is ${sheets} bytes Brotli, over ${SHEETS_FIRST_OPEN_BROTLI / 1024} KiB.`,
+      )
+  }
+  if (report.firstOpen?.docs) {
+    const brotli = new Map((report.sizes ?? []).map((entry) => [entry.file, entry.brotli]))
+    const docs = [...new Set(report.firstOpen.docs)]
+      .filter((file) => /\.(?:js|css)$/.test(file))
+      .reduce((total, file) => total + (brotli.get(file) ?? 0), 0)
+    if (docs > DOCS_FIRST_OPEN_BROTLI)
+      errors.push(
+        `Docs first open is ${docs} bytes Brotli, over ${DOCS_FIRST_OPEN_BROTLI / 1024} KiB.`,
+      )
+  }
+  for (const file of report.firstOpen?.docs ?? []) {
+    if (/(?:^|\/)harfbuzz-subset[^/]*\.wasm$/.test(file))
+      errors.push(`The font subsetter's WASM entered Docs first open: ${file}`)
+    for (const id of report.modules[file] ?? []) {
+      const path = id.replaceAll('\\', '/')
+      if (docsOtherLanguage.test(path))
+        errors.push(`Another language's dictionary entered Docs first open: ${id}`)
+      if (docsOnUse.test(path.split('?')[0]))
+        errors.push(`A part Docs loads on use entered Docs first open: ${id}`)
+      if (path.endsWith('packages/pdf-text/src/subset.ts'))
+        errors.push(`The font subsetter entered Docs first open: ${id}`)
+    }
+  }
+  for (const [chunk, modules] of Object.entries(report.modules)) {
+    for (const id of modules) {
+      if (banned.test(id)) errors.push(`${chunk} contains forbidden module ${id}`)
+      if (templateContent.test(id.replaceAll('\\', '/')))
+        errors.push(`${chunk} has template content ${id}; templates are served as files`)
+      if (musicLibraryContent.test(id.replaceAll('\\', '/')))
+        errors.push(`${chunk} has music library content ${id}; the library is served as files`)
+      if (hostedFontFile.test(id.replaceAll('\\', '/')))
+        errors.push(`${chunk} has font file ${id}; fonts are served as files`)
+    }
+  }
+  for (const initial of report.initialJavaScript) {
+    for (const id of report.modules[initial.file] ?? [])
+      if (editorCode.test(id.replaceAll('\\', '/')))
+        errors.push(`Editor dependency entered the initial shell: ${id}`)
+  }
+  return errors
+}
+
+/**
+ * editor-preload.json (architecture.md, Build and hosting): every file exists, its recorded
+ * size is the file's (the shell's download progress counts against it), and an editor's
+ * opening files are among its prefetched ones, and so are its likely and on-use files
+ * (shell.md, No editor before the first open), which its opening does not download.
+ * `sizeOf` gives a file's size, or undefined.
+ */
+export function preloadErrors(preload, sizeOf) {
+  const errors = []
+  for (const [kind, files] of Object.entries(preload.editors))
+    for (const file of files) {
+      const size = sizeOf(file)
+      if (size === undefined) errors.push(`Preload for ${kind} names missing ${file}`)
+      else if (preload.sizes?.[file] !== size)
+        errors.push(`${file} is ${size} bytes, recorded as ${preload.sizes?.[file]}`)
+    }
+  for (const [kind, files] of Object.entries(preload.opening ?? {}))
+    for (const file of files)
+      if (!preload.editors[kind]?.includes(file))
+        errors.push(`The opening of ${kind} names ${file}, which its prefetch does not list`)
+  // what an opened editor fetches while idle, and the on-use parts the idle preload
+  // fetches for it: kept for offline use, never part of its opening
+  for (const [list, name] of [
+    [preload.likely, 'likely'],
+    [preload.onUse, 'on-use'],
+  ])
+    for (const [kind, files] of Object.entries(list ?? {}))
+      for (const file of files)
+        if (!preload.editors[kind]?.includes(file))
+          errors.push(`The ${name} list of ${kind} names ${file}, which its prefetch does not list`)
+        else if (preload.opening?.[kind]?.includes(file))
+          errors.push(`The ${name} list of ${kind} names ${file}, which its opening downloads`)
+  return errors
+}
+
+/** the 3D editor's own code: in no chunk of a build with 3D off (architecture.md, Feature switches) */
+const feature3dOnly = /apps\/scene3d\/src\/|packages\/model-library\//
+
+/** A build with 3D off (`feature3d: false`) emits no chunk holding the 3D editor or its library. */
+export function feature3dOffErrors(report) {
+  if (report.feature3d !== false) return []
+  const errors = []
+  for (const [file, ids] of Object.entries(report.modules ?? {}))
+    for (const id of ids)
+      if (feature3dOnly.test(id.replaceAll('\\', '/')))
+        errors.push(`3D is off but ${file} holds ${id}.`)
+  return errors
+}
+
+/**
+ * the SVG editor's own code (its entry, mount and components) and the shell's way to open
+ * an SVG asset in it: in no chunk of a build with SVG off; the artwork reader Design and Video
+ * share and the SVG assets source (its manifest and picker) stay (architecture.md, Feature
+ * switches; svg-editor.md, SVG assets)
+ */
+const featureSvgOnly =
+  /apps\/svg\/src\/(?:index\.ts|mount\.ts|App\.svelte|components\/)|apps\/web\/src\/(?:svg-assets\.ts|components\/SvgAssetsDialog\.svelte)/
+
+/** A build with SVG off (`featureSvg: false`) emits no chunk holding the SVG editor. */
+export function featureSvgOffErrors(report) {
+  if (report.featureSvg !== false) return []
+  const errors = []
+  for (const [file, ids] of Object.entries(report.modules ?? {}))
+    for (const id of ids)
+      if (featureSvgOnly.test(id.replaceAll('\\', '/')))
+        errors.push(`SVG is off but ${file} holds ${id}.`)
+  return errors
+}
+
+/**
+ * Each editor's first open within its request budget (quality.md, Budgets): the distinct
+ * files of its opening list.
+ */
+export function firstOpenRequestErrors(preload, budgets = FIRST_OPEN_REQUESTS) {
+  const errors = []
+  for (const [kind, budget] of Object.entries(budgets)) {
+    const files = new Set(preload.opening?.[kind] ?? [])
+    if (files.size > budget)
+      errors.push(`${kind} first open downloads ${files.size} files, over ${budget} requests.`)
+  }
+  return errors
+}

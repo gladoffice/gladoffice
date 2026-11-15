@@ -366,11 +366,7 @@ function inspect({ content, scope: scopeSelector }) {
     if (!t.width) continue
     const cs = getComputedStyle(el)
     const title = () => {
-      for (
-        let a = /** @type {HTMLElement | null} */ (el), i = 0;
-        a && i < 4;
-        a = a.parentElement, i++
-      )
+      for (let a = /** @type {?HTMLElement} */ (el), i = 0; a && i < 4; a = a.parentElement, i++)
         if (a.getAttribute('title') || a.getAttribute('aria-label')) return true
       return false
     }
@@ -387,7 +383,7 @@ function inspect({ content, scope: scopeSelector }) {
     // the nearest clipping box (itself or up to four ancestors, stopping at scrollers)
     let reported = false
     for (
-      let a = /** @type {HTMLElement | null} */ (el), i = 0;
+      let a = /** @type {?HTMLElement} */ (el), i = 0;
       a && i < 5 && a !== document.body;
       a = a.parentElement, i++
     ) {
@@ -701,15 +697,15 @@ async function shoot(browser, lang, viewportName, name, screen) {
     Object.defineProperty(window, 'showSaveFilePicker', { value: undefined, configurable: true })
   }, lang)
   const page = await context.newPage()
-  /** @type {{ lang: string, viewport: string, screen: string, findings: object[], texts: object[], error: string | null, shot?: string, [field: string]: unknown }} */
-  const result = {
-    lang,
-    viewport: viewportName,
-    screen: name,
-    findings: [],
-    texts: [],
-    error: null,
-  }
+  const result =
+    /** @type {{ lang: string, viewport: string, screen: string, findings: object[], texts: object[], error: string | null, shot?: string, [field: string]: unknown }} */ ({
+      lang,
+      viewport: viewportName,
+      screen: name,
+      findings: [],
+      texts: [],
+      error: null,
+    })
   try {
     await screen.open(page)
     // language packs and panels load on demand: let them arrive before reading the strings

@@ -3,8 +3,8 @@ import { lazyPart } from './lazy-part.svelte'
 
 /**
  * The ribbon tabs other than Home, each loaded on its first use (editors.md, Docs, First
- * open). The idle preload fetches them first for an open Docs tab (`onUseAfterOpen` in
- * apps/web/vite.config.ts), so a first click finds them in the cache.
+ * open). The idle preload fetches them first for an open Docs tab (`onUseAfterOpen` of
+ * `kindBuild` in apps/web/src/shell-registry.ts), so a first click finds them in the cache.
  */
 export const ribbonTabs = {
   insert: lazyPart(() => import('./Insert.svelte')),

@@ -4,7 +4,7 @@ import {
   opNamesArray,
   schemaOpsArray,
   shortDescription,
-} from '../../../platform/src/op-catalog'
+} from '@gladoffice/platform/op-catalog'
 import { readFileSync } from 'node:fs'
 import type { JsonSchema } from '../op-catalog'
 import { mcpSchemasPath } from '../resources'

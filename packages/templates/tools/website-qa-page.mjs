@@ -220,7 +220,8 @@ export function layoutOf() {
       const m = measure.measureText(t.trim())
       const fa = m.fontBoundingBoxAscent
       const fd = m.fontBoundingBoxDescent
-      const ok = cs.writingMode.startsWith('horizontal') && Number.isFinite(fa) && fa + fd > 0
+      const ok =
+        cs.writingMode.startsWith('horizontal') && Number.isFinite(fa) && fa + fd > 0
       for (const b of rects) {
         if (out.length >= 80) break
         const box = page(b)
@@ -724,9 +725,7 @@ export function structureOf() {
     return r.width > 1 && r.height > 1 && n.checkVisibility({ visibilityProperty: true })
   }
   const nodesOf = (id) =>
-    [...document.querySelectorAll('[data-el-id]')].filter(
-      (n) => n.getAttribute('data-el-id') === id,
-    )
+    [...document.querySelectorAll('[data-el-id]')].filter((n) => n.getAttribute('data-el-id') === id)
   const T = (typeof TIMELINE === 'object' && TIMELINE) || {}
   const steps = [
     ...(T.auto || []),
@@ -738,9 +737,7 @@ export function structureOf() {
   ]
   // what an effect draws on (a stroke drawn on, an outline morphing) keeps its SVG
   const drawing = new Set(
-    steps
-      .filter((s) => s.gl || (s.parts || []).some((p) => p.part !== 'hover-fill'))
-      .map((s) => s.id),
+    steps.filter((s) => s.gl || (s.parts || []).some((p) => p.part !== 'hover-fill')).map((s) => s.id),
   )
 
   // an SVG that draws only what CSS draws
@@ -752,29 +749,23 @@ export function structureOf() {
     if (/^M[HVZ]{1,4}$/.test(letters) && letters.length >= 4) return 'rect'
     const nums = (s.getAttribute('d') || '').match(/-?[\d.]+(?:e-?\d+)?/gi)?.map(Number) ?? []
     // a level or upright line (a slanted one needs SVG)
-    if (
-      /^M(H|V)$/.test(letters) ||
-      (letters === 'ML' && (nums[0] === nums[2] || nums[1] === nums[3]))
-    )
+    if (/^M(H|V)$/.test(letters) || (letters === 'ML' && (nums[0] === nums[2] || nums[1] === nums[3])))
       return 'line'
     if (letters === 'MHQVQHQVQZ') return 'rounded-rect'
     if (letters === 'MHAHAZ' || letters === 'MAVAZ') return 'pill'
     // arcs of one radius only (a crescent's two radii need SVG)
-    const arcs = [...(s.getAttribute('d') || '').matchAll(/A\s*(-?[\d.]+)[\s,]+(-?[\d.]+)/gi)].map(
-      (m) => `${m[1]},${m[2]}`,
-    )
+    const arcs = [...(s.getAttribute('d') || '').matchAll(/A\s*(-?[\d.]+)[\s,]+(-?[\d.]+)/gi)].map((m) => `${m[1]},${m[2]}`)
     if (/^MA{1,2}Z$/.test(letters) && new Set(arcs).size === 1) return 'circle'
     return null
   }
   const seenSvg = new Set()
   for (const svg of document.querySelectorAll('[data-el-id] svg')) {
     const id = idOf(svg)
-    if (!id || drawing.has(id) || seenSvg.has(id) || svg.closest('[data-motion-part],.gc-scheme'))
-      continue
+    if (!id || drawing.has(id) || seenSvg.has(id) || svg.closest('[data-motion-part],.gc-scheme')) continue
     if (svg.querySelector('image,marker,mask,pattern,[data-drawn],[data-bevel]')) continue
-    const drawn = [
-      ...svg.querySelectorAll('path,rect,circle,ellipse,line,polyline,polygon'),
-    ].filter((n) => !n.closest('defs,mask,clipPath,pattern,marker,filter'))
+    const drawn = [...svg.querySelectorAll('path,rect,circle,ellipse,line,polyline,polygon')].filter(
+      (n) => !n.closest('defs,mask,clipPath,pattern,marker,filter'),
+    )
     if (drawn.length !== 1) continue
     const s = drawn[0]
     const dash = s.getAttribute('stroke-dasharray')
@@ -807,8 +798,7 @@ export function structureOf() {
   /** where the links in `n` lead */
   const places = (n) => new Set(linksIn(n).map((a) => a.href ?? a.getAttribute('data-href')))
   /** the width of the page (an app screen's artboard, else the window) */
-  const pageW = (n) =>
-    n.closest('[data-artboard-page]')?.getBoundingClientRect().width || innerWidth
+  const pageW = (n) => n.closest('[data-artboard-page]')?.getBoundingClientRect().width || innerWidth
   links.forEach((l, i) => {
     l.setAttribute('data-qa-l', String(i))
     if (!l.getAttribute('data-el-id')) return
@@ -834,24 +824,17 @@ export function structureOf() {
       }
     // a button's size, not a section's or a card's; a bar holding other links (a tab bar, a
     // header) or as wide as the page is no link's button
-    const bar =
-      linksIn(p).some((o) => o !== l && !l.contains(o) && !o.contains(l)) || v?.w >= 0.9 * pageW(p)
+    const bar = linksIn(p).some((o) => o !== l && !l.contains(o) && !o.contains(l)) || v?.w >= 0.9 * pageW(p)
     if (v && !bar && inside(v) && v.h <= 140 && v.w <= 720 && area(lb) < 0.6 * area(v))
-      out.push({
-        kind: 'link-smaller-than-button',
-        id,
-        share: Math.round((area(lb) / area(v)) * 100) / 100,
-        box: v,
-      })
+      out.push({ kind: 'link-smaller-than-button', id, share: Math.round((area(lb) / area(v)) * 100) / 100, box: v })
   })
 
   // hover effects listen on the link and move nothing outside it
   const seenHover = new Set()
   for (const s of T.hover || []) {
-    const moved = [
-      ...nodesOf(s.id),
-      ...document.querySelectorAll(`[data-for="${CSS.escape(s.id)}"]`),
-    ].filter((m) => !m.closest('.al-cta-bar,.al-menu,.al-acc'))
+    const moved = [...nodesOf(s.id), ...document.querySelectorAll(`[data-for="${CSS.escape(s.id)}"]`)].filter(
+      (m) => !m.closest('.al-cta-bar,.al-menu,.al-acc'),
+    )
     for (const bid of s.on || [s.id])
       for (const n of nodesOf(bid)) {
         if (n.closest('.al-cta-bar,.al-menu,.al-acc') || !shown(n)) continue
@@ -871,12 +854,10 @@ export function structureOf() {
           }
           const own = (m) =>
             (m.contains(link) && places(m).size === 1) ||
-            (link.getAttribute('data-el-id') !== s.id &&
-              places(frame(m) ?? document.body).size === 1)
+            (link.getAttribute('data-el-id') !== s.id && places(frame(m) ?? document.body).size === 1)
           // a press (pointer down only) may press the box holding its link (a row, a button)
           const press = s.effect === 'tap-press'
-          if (moved.some((m) => !scope.contains(m) && !own(m) && !(press && m.contains(link))))
-            why = 'moves-outside-link'
+          if (moved.some((m) => !scope.contains(m) && !own(m) && !(press && m.contains(link)))) why = 'moves-outside-link'
         } else {
           const nb = box(n)
           const near = links.find((l) => {
@@ -889,14 +870,7 @@ export function structureOf() {
         const key = `${s.id}|${bid}|${why}`
         if (why && !seenHover.has(key)) {
           seenHover.add(key)
-          out.push({
-            kind: 'hover-off-link',
-            id: s.id,
-            on: bid,
-            effect: s.effect,
-            why,
-            box: box(n),
-          })
+          out.push({ kind: 'hover-off-link', id: s.id, on: bid, effect: s.effect, why, box: box(n) })
         }
       }
   }
@@ -929,19 +903,13 @@ export function structureOf() {
         const xb = box(x)
         return (
           overlap(xb, pb) >= 0.95 * area(pb) &&
-          (painted(x) ||
-            [...x.querySelectorAll('*')].some((d) => d.tagName === 'svg' || painted(d)))
+          (painted(x) || [...x.querySelectorAll('*')].some((d) => d.tagName === 'svg' || painted(d)))
         )
       })
       if (grounded) continue
       let a = /** @type {Element | null} */ (p)
       while (a && a !== document.body && !painted(a)) a = a.parentElement
-      if (
-        !a ||
-        a === document.body ||
-        a.matches('.artboard-frame,.artboard-scale,[data-artboard-page]') ||
-        a === document.documentElement
-      )
+      if (!a || a === document.body || a.matches('.artboard-frame,.artboard-scale,[data-artboard-page]') || a === document.documentElement)
         out.push({ kind: 'fade-reveals-page', id, box: pb })
     }
 
@@ -953,23 +921,12 @@ export function structureOf() {
     if (!rs.length) return null
     const x = Math.min(...rs.map((q) => q.left))
     const y = Math.min(...rs.map((q) => q.top))
-    return {
-      x: x + scrollX,
-      y: y + scrollY,
-      w: Math.max(...rs.map((q) => q.right)) - x,
-      h: Math.max(...rs.map((q) => q.bottom)) - y,
-    }
+    return { x: x + scrollX, y: y + scrollY, w: Math.max(...rs.map((q) => q.right)) - x, h: Math.max(...rs.map((q) => q.bottom)) - y }
   }
   for (const b of document.querySelectorAll('a[href][data-el-id],button[data-el-id]')) {
     if (b.closest('.al-cta-bar,.al-menu,.al-acc') || !shown(b)) continue
     const id = b.getAttribute('data-el-id')
-    if (b.tagName === 'BUTTON')
-      out.push({
-        kind: 'button-without-link',
-        id,
-        text: b.textContent.trim().slice(0, 60),
-        box: box(b),
-      })
+    if (b.tagName === 'BUTTON') out.push({ kind: 'button-without-link', id, text: b.textContent.trim().slice(0, 60), box: box(b) })
     const bb = box(b)
     if (bb.h > 160 || !paints(b)) continue
     const texts = [...b.querySelectorAll('[data-el-type="text"]')].filter(shown)
@@ -977,18 +934,10 @@ export function structureOf() {
     const tb = textBox(texts[0])
     if (!tb) continue
     const dy = tb.y + tb.h / 2 - (bb.y + bb.h / 2)
-    const centred =
-      getComputedStyle(texts[0].querySelector('[style*="text-align"]') ?? texts[0]).textAlign ===
-      'center'
+    const centred = getComputedStyle(texts[0].querySelector('[style*="text-align"]') ?? texts[0]).textAlign === 'center'
     const dx = centred ? tb.x + tb.w / 2 - (bb.x + bb.w / 2) : 0
     if (Math.abs(dy) > 3 || Math.abs(dx) > 3)
-      out.push({
-        kind: 'button-label-off-centre',
-        id,
-        dy: Math.round(dy),
-        dx: Math.round(dx),
-        box: bb,
-      })
+      out.push({ kind: 'button-label-off-centre', id, dy: Math.round(dy), dx: Math.round(dx), box: bb })
   }
 
   // a card (a frame of a picture and texts, a card's size) whose links all lead to one place
@@ -1010,8 +959,7 @@ export function structureOf() {
     const p = a.parentElement?.closest('[data-el-id]')
     return !!p && plate(p) && linksIn(p).length === 1
   }
-  const pictured = (g) =>
-    [...g.querySelectorAll('[data-el-type="image"]')].some((p) => shown(p) && box(p).h >= 80)
+  const pictured = (g) => [...g.querySelectorAll('[data-el-type="image"]')].some((p) => shown(p) && box(p).h >= 80)
   /** a frame of a card's size with a picture and texts whose text links all lead to one place */
   const card = (c) => {
     if (c.closest(LINK) || c.closest('.al-cta-bar,.al-menu,.al-acc') || !shown(c)) return null
@@ -1019,9 +967,7 @@ export function structureOf() {
     if (cb.w > 720 || cb.h > 900 || cb.w < 80 || cb.h < 80) return null
     if (!pictured(c) || !c.querySelector('[data-el-type="text"]')) return null
     // buttons left out: a section with only a call to action is no card
-    const dest = [...c.querySelectorAll('a[href]')].filter(
-      (a) => !a.hasAttribute('data-run') && shown(a) && !button(a),
-    )
+    const dest = [...c.querySelectorAll('a[href]')].filter((a) => !a.hasAttribute('data-run') && shown(a) && !button(a))
     if (!dest.length || new Set(dest.map((a) => a.href)).size !== 1) return null
     // a frame holding several cards (each with its picture and link) is a collection
     if (c.querySelector('[data-gl-card]')) return null
@@ -1053,27 +999,16 @@ export function structureOf() {
         if (a && /** @type {HTMLAnchorElement} */ (a).href === href) hit++
       }
     if (all && hit / all < 0.6)
-      out.push({
-        kind: 'card-partly-linked',
-        id: idOf(c),
-        share: Math.round((hit / all) * 100) / 100,
-        box: cb,
-      })
+      out.push({ kind: 'card-partly-linked', id: idOf(c), share: Math.round((hit / all) * 100) / 100, box: cb })
   }
   scrollTo(0, 0)
 
   // interactive elements inside interactive elements
-  const INTERACTIVE =
-    'a[href],button,[role=link],[role=button],summary,[tabindex]:not([tabindex="-1"])'
+  const INTERACTIVE = 'a[href],button,[role=link],[role=button],summary,[tabindex]:not([tabindex="-1"])'
   for (const n of document.querySelectorAll(INTERACTIVE)) {
     const outer = n.parentElement?.closest(INTERACTIVE)
     if (!outer || (outer.tagName === 'SUMMARY' && n.tagName === 'DETAILS')) continue
-    out.push({
-      kind: 'nested-interactive',
-      id: idOf(n),
-      outer: idOf(outer) ?? outer.tagName.toLowerCase(),
-      box: box(n),
-    })
+    out.push({ kind: 'nested-interactive', id: idOf(n), outer: idOf(outer) ?? outer.tagName.toLowerCase(), box: box(n) })
   }
   return { findings: out, links: links.length }
 }
@@ -1107,13 +1042,10 @@ export function linkState([i, on]) {
     'clip-path',
     'font-weight',
   ]
-  const id =
-    l.getAttribute('data-el-id') ?? `${l.closest('[data-el-id]')?.getAttribute('data-el-id')}@run`
+  const id = l.getAttribute('data-el-id') ?? `${l.closest('[data-el-id]')?.getAttribute('data-el-id')}@run`
   const T = (typeof TIMELINE === 'object' && TIMELINE) || {}
   const parts = [...document.querySelectorAll('[data-for]')].filter((p) =>
-    (T.hover || []).some(
-      (s) => p.getAttribute('data-for') === s.id && (s.on || [s.id]).includes(id),
-    ),
+    (T.hover || []).some((s) => p.getAttribute('data-for') === s.id && (s.on || [s.id]).includes(id)),
   )
   // what a hover listening on this link plays on (a card or row around it, a ground)
   const listened = new Set(
@@ -1142,24 +1074,11 @@ export function motionSample() {
   const out = {}
   const r2 = (n) => Math.round(n * 2) / 2
   for (const n of document.querySelectorAll('[data-el-id],[data-motion-part]')) {
-    const id =
-      n.getAttribute('data-el-id') ??
-      `${n.closest('[data-el-id]')?.getAttribute('data-el-id')}:${n.getAttribute('data-motion-part')}`
+    const id = n.getAttribute('data-el-id') ?? `${n.closest('[data-el-id]')?.getAttribute('data-el-id')}:${n.getAttribute('data-motion-part')}`
     if (out[id]) continue
     const b = n.getBoundingClientRect()
     const c = getComputedStyle(n)
-    out[id] = [
-      r2(b.left + scrollX),
-      r2(b.top + scrollY),
-      r2(b.width),
-      r2(b.height),
-      c.transform,
-      c.translate,
-      c.rotate,
-      c.scale,
-      Math.round(parseFloat(c.opacity) * 100),
-      c.clipPath,
-    ].join('|')
+    out[id] = [r2(b.left + scrollX), r2(b.top + scrollY), r2(b.width), r2(b.height), c.transform, c.translate, c.rotate, c.scale, Math.round(parseFloat(c.opacity) * 100), c.clipPath].join('|')
   }
   // what a bounded animation still moves (a long single pass is not idle motion)
   const busy = document
@@ -1178,12 +1097,7 @@ export function motionSample() {
     const id = n.getAttribute('data-el-id')
     if (boxes[id] !== undefined) continue
     const b = n.getBoundingClientRect()
-    boxes[id] = [
-      Math.round(b.left),
-      Math.round(b.top + scrollY),
-      Math.round(b.width),
-      Math.round(b.height),
-    ].join('|')
+    boxes[id] = [Math.round(b.left), Math.round(b.top + scrollY), Math.round(b.width), Math.round(b.height)].join('|')
   }
   const endless = document
     .getAnimations()
@@ -1199,9 +1113,7 @@ export function motionSample() {
 
 /** the collapsed-nav menu buttons drawn now: their index among every menu button */
 export function menuToggles() {
-  const all = Array.from(
-    document.querySelectorAll('details.al-menu>summary,details.r-menu>summary'),
-  )
+  const all = Array.from(document.querySelectorAll('details.al-menu>summary,details.r-menu>summary'))
   return all
     .map((s, i) => {
       const r = s.getBoundingClientRect()
@@ -1225,15 +1137,7 @@ export function menuPanel(i) {
     if (!m) return null
     const p = m[1].split(/[\s,/]+/).filter(Boolean)
     const a = p.length > 3 ? parseFloat(p[3]) * (p[3].endsWith('%') ? 0.01 : 1) : 1
-    return {
-      hex:
-        '#' +
-        p
-          .slice(0, 3)
-          .map((v) => Math.round(Number(v)).toString(16).padStart(2, '0'))
-          .join(''),
-      a,
-    }
+    return { hex: '#' + p.slice(0, 3).map((v) => Math.round(Number(v)).toString(16).padStart(2, '0')).join(''), a }
   }
   const groundOf = (el) => {
     for (let n = el; n; n = n.parentElement) {
@@ -1250,10 +1154,7 @@ export function menuPanel(i) {
     const r = a.getBoundingClientRect()
     const cx = r.left + r.width / 2
     const cy = r.top + Math.min(r.height / 2, 20)
-    const hit =
-      cx >= 0 && cy >= 0 && cx < de.clientWidth && cy < innerHeight
-        ? document.elementFromPoint(cx, cy)
-        : null
+    const hit = cx >= 0 && cy >= 0 && cx < de.clientWidth && cy < innerHeight ? document.elementFromPoint(cx, cy) : null
     return {
       text: (a.textContent ?? '').trim().slice(0, 60),
       box: box(r),
@@ -1282,52 +1183,33 @@ export function sectionBlocks() {
   const root = document.querySelector('.al-page') ?? document.querySelector('[data-artboard-page]')
   if (!root) return []
   const sy = scrollY
-  const sections = Array.from(
-    root.querySelectorAll(':scope>[data-el-id],:scope>.al-pin>[data-el-id]'),
-  )
+  const sections = Array.from(root.querySelectorAll(':scope>[data-el-id],:scope>.al-pin>[data-el-id]'))
   const drawn = (el) => {
     const r = el.getBoundingClientRect()
     if (r.width < 2 || r.height < 2) return null
     for (let n = el; n && n !== root; n = n.parentElement) {
       const cs = getComputedStyle(n)
-      if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) < 0.05)
-        return null
+      if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) < 0.05) return null
     }
     return r
   }
   return sections.map((sec) => {
     const sr = sec.getBoundingClientRect()
     const blocks = []
-    for (const el of sec.querySelectorAll(
-      '[data-el-type="text"],[data-el-type="image"],[data-el-type="media"],a,button',
-    )) {
+    for (const el of sec.querySelectorAll('[data-el-type="text"],[data-el-type="image"],[data-el-type="media"],a,button')) {
       if (el.closest('.al-menu,.al-acc,.al-cta-bar')) continue
       // a text inside a link or button counts once, as the control
-      if (
-        el.matches('[data-el-type="text"]') &&
-        el.parentElement?.closest('a,button') &&
-        sec.contains(el.parentElement.closest('a,button'))
-      )
-        continue
+      if (el.matches('[data-el-type="text"]') && el.parentElement?.closest('a,button') && sec.contains(el.parentElement.closest('a,button'))) continue
       const r = drawn(el)
       if (!r) continue
       const type = el.matches('a,button') ? 'control' : el.getAttribute('data-el-type')
-      if (
-        type !== 'text' &&
-        type !== 'control' &&
-        r.width >= sr.width * 0.9 &&
-        r.height >= sr.height * 0.6
-      )
-        continue
+      if (type !== 'text' && type !== 'control' && r.width >= sr.width * 0.9 && r.height >= sr.height * 0.6) continue
       blocks.push({
         id: el.getAttribute('data-el-id'),
         type,
         y: r.top + sy,
         h: r.height,
-        fontSize:
-          type === 'text'
-            ? parseFloat(getComputedStyle(el.querySelector('[style*="font-size"]') ?? el).fontSize)
-            : 0,
+        fontSize: type === 'text' ? parseFloat(getComputedStyle(el.querySelector('[style*="font-size"]') ?? el).fontSize) : 0,
       })
     }
     return { id: sec.getAttribute('data-el-id'), y: sr.top + sy, h: sr.height, blocks }

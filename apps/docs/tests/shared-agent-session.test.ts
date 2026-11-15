@@ -6,9 +6,8 @@ import { createDocsAgentSurface } from '../src/renderer/ai/agent-surface'
 import { createDocsAgentQueue } from '../src/renderer/ai/agent-queue'
 import { removeQueueAnchors } from '@gladoffice/docs-core/editor/ai-queue-anchors'
 import type { DocsEditQueueItem } from '@gladoffice/docs-core/ai/edit-queue'
-import { createAgentSession } from '../../../packages/ai-web/src/agent-session'
-import { forgetConfiguration, setConfiguration } from '../../../packages/ai-web/src/settings'
-vi.mock('@gladoffice/agent-core', () => import('../../../packages/agent-core/src/index'))
+import { createAgentSession } from '@gladoffice/ai-web/agent-session'
+import { forgetConfiguration, setConfiguration } from '@gladoffice/ai-web/settings'
 const settings = vi.hoisted(() => ({ get: vi.fn(async () => null), set: vi.fn(async () => {}) }))
 vi.mock('@gladoffice/platform', () => ({ platform: { settings } }))
 const disposals: Array<() => void | Promise<void>> = []

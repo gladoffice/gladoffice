@@ -6,19 +6,16 @@
     agentFinalSummary,
     agentPanelBusy,
     agentPanelErrorKey,
-    agentStepLabel,
     CONFIRM_KEYS,
     CONFIRM_NAMED_KEYS,
     CONFIRM_UNIT_KEYS,
     type AgentPanelProps,
     type AgentPanelSnapshot,
   } from './agent-panel'
-  import {
-    agentMarkdown,
-    stripBidiControls,
-    type AgentInline,
-    type AgentList,
-  } from './agent-panel-markdown'
+  import { stripBidiControls } from './agent-panel-markdown'
+  import AgentActivity from './AgentActivity.svelte'
+  import AgentComposer from './AgentComposer.svelte'
+  import AgentMarkdown from './AgentMarkdown.svelte'
   import type { AgentPanelKey } from './agent-panel-strings'
   import type { AgentPanelQueueKey } from './agent-panel-queue-strings'
   import { agentAttachmentEnglish } from './agent-attachments-strings'
@@ -43,7 +40,6 @@
   let snapshot = $state.raw<AgentPanelSnapshot>(untrack(() => model.snapshot))
   let panel: HTMLElement | undefined = $state()
   let composer: HTMLTextAreaElement | undefined = $state()
-  let picker: HTMLInputElement | undefined = $state()
   let transcript: HTMLElement | undefined = $state()
   let followEnd = $state(true)
   let queueInput: HTMLInputElement | undefined = $state()
@@ -85,24 +81,11 @@
   const primaryDisabled = $derived(
     stopping ? snapshot.queueCanceled || snapshot.session.status === 'stopping' : !canSend,
   )
-  const undoDisabled = $derived(
-    busy ||
-      snapshot.submitting ||
-      snapshot.undoPending ||
-      snapshot.queuePending ||
-      snapshot.disposed ||
-      snapshot.session.status === 'disposed',
-  )
   const selected = $derived(snapshot.queue.find((item) => item.id === snapshot.activeId))
   // the selected item shows once, as the scope chip; the queue lists the others
   const waiting = $derived(snapshot.queue.filter((item) => item.id !== snapshot.activeId))
-  const groups = $derived(snapshot.session.runs)
   const messages = $derived(snapshot.session.displayMessages ?? [])
   const number = (value: number) => new Intl.NumberFormat(lang).format(value)
-  // the activity of the current or last run: one line until the user opens it
-  const failedSteps = $derived(
-    snapshot.session.tools.filter((tool) => tool.execution?.isError).length,
-  )
   const lastFailed = $derived.by(() => {
     for (let i = messages.length - 1; i >= 0; i--) {
       const entry = messages[i]!
@@ -319,79 +302,7 @@
       if (alive && copiedIndex === index) copiedIndex = null
     }, 1200)
   }
-  function paste(event: ClipboardEvent) {
-    const files = Array.from(event.clipboardData?.files ?? [])
-    if (!files.length || !snapshot.canAttach) return
-    event.preventDefault()
-    void model.prepareAttachments(files)
-  }
-  function fileChange(event: Event) {
-    const input = event.currentTarget as HTMLInputElement
-    void model.prepareAttachments(Array.from(input.files ?? []))
-    input.value = ''
-  }
 </script>
-
-{#snippet inline(
-  nodes: AgentInline[],
-)}{#each nodes as node, part (part)}{#if node.kind === 'text'}{node.text}{:else if node.kind === 'code'}<code
-        >{node.text}</code
-      >{:else if node.kind === 'strong'}<strong>{@render inline(node.children)}</strong
-      >{:else if node.kind === 'em'}<em>{@render inline(node.children)}</em
-      >{:else if node.kind === 'link'}{#if onNavigate}<button
-          type="button"
-          class="citation"
-          onclick={() => onNavigate(node.href)}><bdi>{node.label}</bdi></button
-        >{:else}<bdi>{node.label}</bdi>{/if}{/if}{/each}{/snippet}
-
-{#snippet list(block: AgentList)}
-  {#if block.ordered}
-    <ol start={block.start}>
-      {#each block.items as item, row (row)}<li
-        ><span class="md-item">{@render inline(item.content)}</span
-        >{#if item.list}{@render list(item.list)}{/if}</li
-      >{/each}
-    </ol>
-  {:else}
-    <ul>
-      {#each block.items as item, row (row)}<li
-        ><span class="md-item">{@render inline(item.content)}</span
-        >{#if item.list}{@render list(item.list)}{/if}</li
-      >{/each}
-    </ul>
-  {/if}
-{/snippet}
-
-{#snippet markdown(text: string)}
-  {#each agentMarkdown(text) as block, part (part)}
-    {#if block.kind === 'heading'}
-      <p class="md-heading md-h{block.level}">{@render inline(block.children)}</p>
-    {:else if block.kind === 'paragraph'}
-      <p>{@render inline(block.children)}</p>
-    {:else if block.kind === 'code'}
-      <pre dir="ltr"><code>{block.text}</code></pre>
-    {:else if block.kind === 'list'}
-      {@render list(block)}
-    {:else}
-      <div class="md-table">
-        <table>
-          <thead>
-            <tr>
-              {#each block.header as cell, column (column)}<th>{@render inline(cell)}</th>{/each}
-            </tr>
-          </thead>
-          <tbody>
-            {#each block.rows as cells, row (row)}
-              <tr>
-                {#each cells as cell, column (column)}<td>{@render inline(cell)}</td>{/each}
-              </tr>
-            {/each}
-          </tbody>
-        </table>
-      </div>
-    {/if}
-  {/each}
-{/snippet}
 
 {#if visible}
   <!-- Escape stops a run wherever the focus is in the panel (the Stop button too) -->
@@ -460,7 +371,7 @@
             <h3>{t(message.role === 'user' ? 'you' : 'assistant')}</h3>
             {#if message.role === 'assistant'}
               <div class="message answer" dir="auto">
-                {@render markdown(message.text)}
+                <AgentMarkdown text={message.text} {onNavigate} />
               </div>
               <button
                 type="button"
@@ -491,7 +402,9 @@
         <!-- busy while it streams: the finished answer is announced once, as a new entry -->
         <article data-streaming="true" aria-busy="true">
           <h3>{t('assistant')}</h3>
-          <div class="message answer" dir="auto">{@render markdown(snapshot.session.text)}</div>
+          <div class="message answer" dir="auto">
+            <AgentMarkdown text={snapshot.session.text} {onNavigate} />
+          </div>
         </article>
       {/if}
       {#if snapshot.session.incomplete && available && !busy}
@@ -507,74 +420,7 @@
         </div>
       {/if}
     </div>
-    {#if snapshot.session.tools.length}
-      <details class="activity">
-        <summary
-          >{failedSteps
-            ? t('stepsFailed', {
-                count: number(snapshot.session.tools.length),
-                failed: number(failedSteps),
-              })
-            : t('steps', {
-                count: number(snapshot.session.tools.length),
-              })}{#if busy && snapshot.session.tools.at(-1) && !snapshot.session.tools.at(-1)?.execution}
-            · {agentStepLabel(snapshot.session.tools.at(-1)!, t, number)}{/if}</summary
-        >
-        <ol aria-label={t('tools')}>
-          {#each snapshot.session.tools as tool, index (index)}
-            {#if tool.execution}
-              <li>
-                <details>
-                  <summary dir="auto"
-                    >{agentStepLabel(
-                      tool,
-                      t,
-                      number,
-                    )}{#if tool.execution.isError && agentStepLabel(tool, t, number) !== t('toolFailed')}
-                      · {t('toolFailed')}{/if}</summary
-                  >
-                  <pre dir="auto">{stripBidiControls(tool.execution.output)}</pre>
-                  {#if tool.execution.display?.kind === 'text'}<p class="message" dir="auto">
-                      {stripBidiControls(tool.execution.display.text ?? '')}
-                    </p>{/if}
-                </details>
-              </li>
-            {:else}
-              <!-- a long step reports how far it has come: it is still working -->
-              <li role="status">{agentStepLabel(tool, t, number)}</li>
-            {/if}
-          {/each}
-        </ol>
-      </details>
-    {/if}
-    {#if groups.length}
-      <section class="changes" aria-label={t('changes')}>
-        {#each groups as group, index (group.runId)}
-          {@const newest = index === groups.length - 1}
-          <div class="run" class:older={!newest} data-run-id={group.runId}>
-            <div class="row">
-              <strong>{t('changeCount', { count: number(group.changes.length) })}</strong>
-              {#if group.undone}
-                <span class="muted">{t(group.partial ? 'partlyUndone' : 'undone')}</span>
-              {:else}
-                <button
-                  type="button"
-                  disabled={undoDisabled}
-                  onclick={() => model.undo(group.runId)}>{t('undoRun')}</button
-                >
-              {/if}
-            </div>
-            {#if newest}
-              {#each group.changes as change, changeIndex (changeIndex)}
-                <div class="receipt" data-change-index={changeIndex}>
-                  <p dir="auto">{stripBidiControls(change)}</p>
-                </div>
-              {/each}
-            {/if}
-          </div>
-        {/each}
-      </section>
-    {/if}
+    <AgentActivity {model} {snapshot} {t} {number} {busy} />
     {#if snapshot.fileHint}
       <p class="muted file-hint" role="note">{t('fileHint')}</p>
     {/if}
@@ -721,136 +567,23 @@
             >{/each}
         </div>
       {/if}
-      <form
-        onsubmit={(event) => {
-          event.preventDefault()
-          if (canSend) void model.send()
-        }}
-      >
-        {#if selected}
-          <div class="scope" aria-label={t('selection')}>
-            <span dir="auto">{selected.summary}</span>
-            <button
-              type="button"
-              onclick={() => model.clearSelection()}
-              aria-label={t('clearSelection')}>×</button
-            >
-          </div>
-        {/if}
-        {#if snapshot.attachments.length}
-          <ul class="attachments" aria-label={t('attachments')}>
-            {#each snapshot.attachments as attachment (attachment.id)}
-              <li>
-                <span dir="auto">{attachment.name || attachment.id}</span><button
-                  type="button"
-                  onclick={() => model.removeAttachment(attachment.id)}
-                  aria-label={t('removeAttachment', { name: attachment.name || attachment.id })}
-                  >×</button
-                >
-              </li>
-            {/each}
-          </ul>
-          {#if !pictures && snapshot.attachments.some((attachment) => attachment.image)}
-            <p class="muted" role="note">{t('picturesUnsupported')}</p>
-          {/if}
-        {/if}
-        <label for={`${id}-prompt`}>{t('prompt')}</label>
-        <textarea
-          bind:this={composer}
-          id={`${id}-prompt`}
-          rows="3"
-          dir="auto"
-          {spellcheck}
-          placeholder={t('placeholder')}
-          value={snapshot.draft}
-          oninput={(event) => model.setDraft(event.currentTarget.value)}
-          onkeydown={keydown}
-          onpaste={paste}
-          aria-describedby={`${id}-hint`}></textarea>
-        {#if snapshot.track}
-          <label class="ocr-toggle">
-            <input
-              type="checkbox"
-              checked={snapshot.track.track}
-              disabled={snapshot.track.forced}
-              onchange={(event) => model.setTrack(event.currentTarget.checked)}
-            />
-            <span>{t('trackRevisions')}</span>
-          </label>
-        {/if}
-        {#if snapshot.review !== null}
-          <label class="ocr-toggle">
-            <input
-              type="checkbox"
-              checked={snapshot.review}
-              onchange={(event) => model.setReview(event.currentTarget.checked)}
-            />
-            <span>{t('reviewToggle')}</span>
-          </label>
-        {/if}
-        {#if snapshot.canAttach && snapshot.canOcr}
-          <label class="ocr-toggle">
-            <input
-              type="checkbox"
-              checked={snapshot.ocrEnabled}
-              disabled={snapshot.preparingAttachments}
-              onchange={(event) => model.setOcr(event.currentTarget.checked)}
-            />
-            <span>{attachmentStrings.ocrToggle}</span>
-          </label>
-        {/if}
-        <div class="row composer-actions">
-          {#if snapshot.canAttach}
-            <input bind:this={picker} type="file" multiple hidden onchange={fileChange} />
-            <button
-              type="button"
-              disabled={snapshot.preparingAttachments}
-              onclick={() => picker?.click()}>{t('attach')}</button
-            >
-          {/if}
-          {#if onChooseStyle && snapshot.review !== null}
-            <span class="style-choice">
-              <button
-                type="button"
-                title={t('styleHint')}
-                disabled={busy || snapshot.submitting}
-                onclick={() => onChooseStyle()}
-                ><bdi
-                  >{snapshot.style
-                    ? t('styleChosen', { name: stripBidiControls(snapshot.style.name) })
-                    : t('style')}</bdi
-                ></button
-              >{#if snapshot.style}<button
-                  type="button"
-                  class="style-clear"
-                  disabled={busy || snapshot.submitting}
-                  aria-label={t('clearStyle', { name: stripBidiControls(snapshot.style.name) })}
-                  title={t('clearStyle', { name: stripBidiControls(snapshot.style.name) })}
-                  onclick={() => model.setStyle(null)}>×</button
-                >{/if}
-            </span>
-          {/if}
-          {#if snapshot.hasLastRequest}<button
-              type="button"
-              disabled={busy || snapshot.submitting}
-              onclick={() => model.restoreLastRequest()}>{t('restorePrompt')}</button
-            >{/if}
-          <!-- one button for Send and Stop, so focus stays on it when it changes -->
-          <button
-            class="primary"
-            type={stopping ? 'button' : 'submit'}
-            aria-disabled={primaryDisabled}
-            onclick={(event) => {
-              if (primaryDisabled) event.preventDefault()
-              else if (stopping) {
-                event.preventDefault()
-                void model.stop()
-              }
-            }}>{t(stopping ? 'stop' : 'send')}</button
-          >
-        </div>
-        <p class="muted" id={`${id}-hint`}>{t('keyboardHint')}</p>
-      </form>
+      <AgentComposer
+        bind:composer
+        {model}
+        {snapshot}
+        {t}
+        {id}
+        {selected}
+        {pictures}
+        {attachmentStrings}
+        {spellcheck}
+        {onChooseStyle}
+        {busy}
+        {stopping}
+        {primaryDisabled}
+        {canSend}
+        {keydown}
+      />
       <p class="muted no-save">{t('noSaveNote')}</p>
     {:else if snapshot.session.status !== 'disposed'}
       <p class="muted">{t('providerUnavailable')}</p>
@@ -878,151 +611,151 @@
     box-sizing: border-box;
     min-inline-size: 0;
   }
-  header,
-  .row,
-  .scope,
-  .receipt,
-  .attachments li {
+  :global(.agent-panel header),
+  :global(.agent-panel .row),
+  :global(.agent-panel .scope),
+  :global(.agent-panel .receipt),
+  :global(.agent-panel .attachments li) {
     display: flex;
     align-items: center;
     gap: var(--space-2);
   }
-  header,
-  .row,
-  .scope,
-  .receipt {
+  :global(.agent-panel header),
+  :global(.agent-panel .row),
+  :global(.agent-panel .scope),
+  :global(.agent-panel .receipt) {
     justify-content: space-between;
   }
-  .row,
-  .receipt,
-  .presets {
+  :global(.agent-panel .row),
+  :global(.agent-panel .receipt),
+  :global(.agent-panel .presets) {
     flex-wrap: wrap;
   }
-  h2,
-  h3,
-  p {
+  :global(.agent-panel h2),
+  :global(.agent-panel h3),
+  :global(.agent-panel p) {
     margin: 0;
     overflow-wrap: anywhere;
   }
-  h2 {
+  :global(.agent-panel h2) {
     font-size: var(--text-lg);
   }
-  h3 {
+  :global(.agent-panel h3) {
     font-size: inherit;
     margin-block-end: var(--space-1);
   }
-  button,
-  textarea,
-  .queue-instruction {
+  :global(.agent-panel button),
+  :global(.agent-panel textarea),
+  :global(.agent-panel .queue-instruction) {
     font: inherit;
     color: inherit;
     border: 1px solid var(--border);
     border-radius: var(--radius-md);
     background: var(--surface);
   }
-  button {
+  :global(.agent-panel button) {
     min-block-size: var(--control-height);
     max-inline-size: 100%;
     padding: var(--space-1) var(--space-3);
     overflow-wrap: anywhere;
     cursor: pointer;
   }
-  button:hover:enabled:not([aria-disabled='true']) {
+  :global(.agent-panel button:hover:enabled:not([aria-disabled='true'])) {
     background: var(--hover);
   }
-  button:focus-visible,
-  textarea:focus-visible,
-  .queue-instruction:focus-visible,
-  summary:focus-visible {
+  :global(.agent-panel button:focus-visible),
+  :global(.agent-panel textarea:focus-visible),
+  :global(.agent-panel .queue-instruction:focus-visible),
+  :global(.agent-panel summary:focus-visible) {
     outline: 2px solid var(--color-border-brand);
     outline-offset: 2px;
   }
-  .primary {
+  :global(.agent-panel .primary) {
     color: var(--color-ai-action-text);
     background: var(--color-ai-action);
     margin-inline-start: auto;
   }
-  .primary:hover:enabled:not([aria-disabled='true']) {
+  :global(.agent-panel .primary:hover:enabled:not([aria-disabled='true'])) {
     background: var(--color-ai-action-hover);
   }
-  .transcript {
+  :global(.agent-panel .transcript) {
     flex: 1 0 6rem;
     overflow: auto;
     min-block-size: 6rem;
   }
   /* model text never reorders what is around it */
-  .message,
-  .answer :global(bdi),
-  .receipt p {
+  :global(.agent-panel .message),
+  :global(.agent-panel .answer bdi),
+  :global(.agent-panel .receipt p) {
     unicode-bidi: isolate;
   }
-  .answer {
+  :global(.agent-panel .answer) {
     white-space: normal;
   }
-  .answer > :global(*) {
+  :global(.agent-panel .answer > *) {
     margin-block: 0 var(--space-2);
   }
-  .answer :global(p),
-  .answer :global(.md-item) {
+  :global(.agent-panel .answer p),
+  :global(.agent-panel .answer .md-item) {
     white-space: pre-wrap;
   }
-  .answer :global(ul),
-  .answer :global(ol) {
+  :global(.agent-panel .answer ul),
+  :global(.agent-panel .answer ol) {
     padding-inline-start: var(--space-5);
   }
-  .answer :global(.md-heading) {
+  :global(.agent-panel .answer .md-heading) {
     font-weight: 600;
   }
-  .answer :global(.md-h1) {
+  :global(.agent-panel .answer .md-h1) {
     font-size: var(--text-lg);
   }
-  .answer :global(code) {
+  :global(.agent-panel .answer code) {
     font-family: monospace;
     font-size: var(--text-sm);
     background: var(--surface-subtle);
     border-radius: var(--radius-sm);
     padding-inline: 0.2em;
   }
-  .answer :global(pre code) {
+  :global(.agent-panel .answer pre code) {
     padding: 0;
     background: transparent;
   }
-  .answer :global(pre) {
+  :global(.agent-panel .answer pre) {
     padding: var(--space-2);
     background: var(--surface-subtle);
     border-radius: var(--radius-md);
   }
-  .answer :global(.md-table) {
+  :global(.agent-panel .answer .md-table) {
     overflow-x: auto;
   }
-  .answer :global(table) {
+  :global(.agent-panel .answer table) {
     border-collapse: collapse;
     font-size: var(--text-sm);
   }
-  .answer :global(th),
-  .answer :global(td) {
+  :global(.agent-panel .answer th),
+  :global(.agent-panel .answer td) {
     border: 1px solid var(--border);
     padding: var(--space-1) var(--space-2);
     text-align: start;
     vertical-align: top;
   }
-  .note {
+  :global(.agent-panel .note) {
     margin-block-end: var(--space-3);
     color: var(--text-secondary);
     font-size: var(--text-sm);
   }
-  .note.failed {
+  :global(.agent-panel .note.failed) {
     padding: var(--space-2) var(--space-3);
     border: 1px solid var(--danger-border);
     border-radius: var(--radius-md);
     background: var(--danger-bg);
     color: var(--text-primary);
   }
-  .activity > summary {
+  :global(.agent-panel .activity > summary) {
     color: var(--text-secondary);
     font-size: var(--text-sm);
   }
-  .activity ol {
+  :global(.agent-panel .activity ol) {
     margin: var(--space-2) 0 0;
     /* room for two- and three-digit step numbers: the scroller clips list markers */
     padding-inline-start: calc(var(--space-5) + 2ch);
@@ -1031,16 +764,16 @@
     max-block-size: 12rem;
     overflow: auto;
   }
-  .run.older {
+  :global(.agent-panel .run.older) {
     padding-block: var(--space-1);
     font-size: var(--text-sm);
   }
-  article {
+  :global(.agent-panel article) {
     margin-block-end: var(--space-4);
     padding: var(--space-3);
     border-radius: var(--radius-md);
   }
-  .citation {
+  :global(.agent-panel .citation) {
     min-block-size: 0;
     padding: 0;
     border: 0;
@@ -1048,60 +781,60 @@
     color: var(--color-border-brand);
     text-decoration: underline;
   }
-  .citation:hover:enabled {
+  :global(.agent-panel .citation:hover:enabled) {
     background: transparent;
   }
-  .copy {
+  :global(.agent-panel .copy) {
     margin-block-start: var(--space-2);
     min-block-size: 0;
     padding: 0 var(--space-2);
     font-size: var(--text-sm);
     color: var(--text-secondary);
   }
-  .from-user,
-  .scope,
-  .attachments li {
+  :global(.agent-panel .from-user),
+  :global(.agent-panel .scope),
+  :global(.agent-panel .attachments li) {
     background: var(--surface-subtle);
   }
-  .message,
-  pre {
+  :global(.agent-panel .message),
+  :global(.agent-panel pre) {
     white-space: pre-wrap;
     overflow-wrap: anywhere;
   }
-  pre {
+  :global(.agent-panel pre) {
     max-block-size: 10rem;
     overflow: auto;
     font-size: var(--text-sm);
   }
-  .muted {
+  :global(.agent-panel .muted) {
     color: var(--text-secondary);
     font-size: var(--text-sm);
   }
-  .changes,
-  .queue,
-  .edit-queue {
+  :global(.agent-panel .changes),
+  :global(.agent-panel .queue),
+  :global(.agent-panel .edit-queue) {
     display: grid;
     gap: var(--space-2);
     max-block-size: 13rem;
     overflow: auto;
   }
-  .activity {
+  :global(.agent-panel .activity) {
     flex: 0 0 auto;
   }
-  .run {
+  :global(.agent-panel .run) {
     border-block-start: 1px solid var(--border);
     padding-block: var(--space-2);
   }
-  .receipt {
+  :global(.agent-panel .receipt) {
     padding-block: var(--space-2);
   }
-  .receipt p {
+  :global(.agent-panel .receipt p) {
     flex: 1 1 8rem;
   }
-  .status:empty {
+  :global(.agent-panel .status:empty) {
     display: none;
   }
-  .confirm {
+  :global(.agent-panel .confirm) {
     display: grid;
     gap: var(--space-2);
     padding: var(--space-3);
@@ -1109,50 +842,50 @@
     border-radius: var(--radius-md);
     background: var(--danger-bg);
   }
-  .confirm .row {
+  :global(.agent-panel .confirm .row) {
     justify-content: flex-start;
   }
-  .presets {
+  :global(.agent-panel .presets) {
     display: flex;
     gap: var(--space-2);
   }
-  .queue-item {
+  :global(.agent-panel .queue-item) {
     flex: 1 1 8rem;
     text-align: start;
   }
-  form {
+  :global(.agent-panel form) {
     display: grid;
     gap: var(--space-2);
   }
-  textarea {
+  :global(.agent-panel textarea) {
     inline-size: 100%;
     min-block-size: 5rem;
     max-block-size: 12rem;
     resize: vertical;
     padding: var(--space-3);
   }
-  .scope {
+  :global(.agent-panel .scope) {
     padding: var(--space-2);
     border-radius: var(--radius-md);
   }
-  .scope span {
+  :global(.agent-panel .scope span) {
     overflow-wrap: anywhere;
   }
-  .attachments {
+  :global(.agent-panel .attachments) {
     list-style: none;
     margin: 0;
     padding: 0;
     display: grid;
     gap: var(--space-2);
   }
-  .attachments li {
+  :global(.agent-panel .attachments li) {
     justify-content: space-between;
     padding-inline-start: var(--space-2);
   }
-  .attachments span {
+  :global(.agent-panel .attachments span) {
     overflow-wrap: anywhere;
   }
-  .ocr-toggle {
+  :global(.agent-panel .ocr-toggle) {
     display: flex;
     cursor: pointer;
     align-items: flex-start;
@@ -1161,63 +894,63 @@
     font-size: var(--text-sm);
     overflow-wrap: anywhere;
   }
-  .ocr-toggle input {
+  :global(.agent-panel .ocr-toggle input) {
     margin-block-start: 0.2em;
     accent-color: var(--color-border-brand);
   }
-  .composer-actions {
+  :global(.agent-panel .composer-actions) {
     justify-content: flex-start;
   }
   /* the chosen style and its clear control read as one */
-  .style-choice {
+  :global(.agent-panel .style-choice) {
     display: inline-flex;
     max-inline-size: 100%;
   }
-  .style-choice > button:first-child:not(:last-child) {
+  :global(.agent-panel .style-choice > button:first-child:not(:last-child)) {
     border-start-end-radius: 0;
     border-end-end-radius: 0;
   }
-  .style-clear {
+  :global(.agent-panel .style-clear) {
     padding-inline: var(--space-2);
     border-inline-start: 0;
     border-start-start-radius: 0;
     border-end-start-radius: 0;
   }
-  summary {
+  :global(.agent-panel summary) {
     cursor: pointer;
     overflow-wrap: anywhere;
   }
-  .edit-queue-list {
+  :global(.agent-panel .edit-queue-list) {
     margin: 0;
     padding-inline-start: var(--space-5);
   }
-  .edit-queue-list li {
+  :global(.agent-panel .edit-queue-list li) {
     display: grid;
     gap: var(--space-2);
     margin-block-end: var(--space-3);
   }
-  .queue-instruction {
+  :global(.agent-panel .queue-instruction) {
     inline-size: 100%;
     padding: var(--space-2);
   }
-  .no-save {
+  :global(.agent-panel .no-save) {
     padding-block-end: var(--space-1);
   }
   /* touch: every control is at least 44 px tall and wide */
   @media (pointer: coarse) {
-    button,
-    summary {
+    :global(.agent-panel button),
+    :global(.agent-panel summary) {
       min-block-size: 44px;
     }
-    button {
+    :global(.agent-panel button) {
       min-inline-size: 44px;
     }
-    .citation {
+    :global(.agent-panel .citation) {
       min-block-size: 0;
       min-inline-size: 0;
       padding-block: var(--space-2);
     }
-    .ocr-toggle input {
+    :global(.agent-panel .ocr-toggle input) {
       inline-size: 24px;
       block-size: 24px;
     }
@@ -1226,7 +959,7 @@
     .agent-panel {
       padding: var(--space-3);
     }
-    .composer-actions button {
+    :global(.agent-panel .composer-actions button) {
       flex-grow: 1;
     }
   }

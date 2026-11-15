@@ -9,10 +9,10 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { advanceLayouter, estimateLayouter, type TextLayouter } from '../../../artboard/src/agent/critic'
-import type { HostedFace, HostedFaces, HostedFamily } from '../../../fonts/src/hosted'
+import type { HostedFace, HostedFaces, HostedFamily } from '@gladoffice/fonts/hosted'
 import { hostedFontsDir } from '../resources'
-import { woff2ToSfntWith } from '../../../fonts/src/woff2'
-import { loadFontkit } from '../../../pdf-text/src/faces'
+import { woff2ToSfntWith } from '@gladoffice/fonts/woff2'
+import { loadFontkit } from '@gladoffice/pdf-text/faces'
 import { parseRanges } from './design-fonts'
 
 interface Glyphs {

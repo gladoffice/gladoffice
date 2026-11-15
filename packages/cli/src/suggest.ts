@@ -1,6 +1,6 @@
 import type { ErrorHints } from './result'
 // The typo suggestion is shared with the in-app agent (packages/platform/src/op-catalog.ts).
-import { didYouMean } from '../../platform/src/op-catalog'
+import { didYouMean } from '@gladoffice/platform/op-catalog'
 
 export { didYouMean }
 

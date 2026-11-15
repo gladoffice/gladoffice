@@ -1645,6 +1645,106 @@ record label).
   concern.
 - Samples (8 styles × 3 purposes) were shown to Tom and approved on 2026-10-20.
 
+### 8.2 Style bundles and the data subpaths (architecture refactor, 2026-11-15)
+
+A style can leave GladOffice whole: another project, or an AI working in one, takes a
+folder with the style's tokens, its DESIGN.md and links to its page and pictures, and needs
+nothing else from us. The folders are made from the single source in `data/` by rules, like
+the DESIGN.md (8.1); no AI, no network.
+
+**Command.** `bun run styles:bundle` (the package's `bundle` script,
+`packages/stylepick/tools/export/bundles.ts`) writes every style to `dist-style-bundles/`
+at the repository root (gitignored); `bun run styles:bundle -- risograph swiss` writes
+only those, `--out <dir>` writes elsewhere. The output is deterministic: the same data
+gives byte-identical files. The links are production addresses, fixed in the tool: the
+style site under `https://gladoffice.com/styles/`, the picture sites `img0` and `img1`, the
+font site `font0`. There is no zip: a folder is four small text files.
+
+**Shape.**
+
+```text
+dist-style-bundles/
+  index.json            [{ "id": "risograph", "name": "Risograph" }, …] in catalogue order
+  risograph/
+    DESIGN.md           the English DESIGN.md (8.1), its examples the style's pictures
+    tokens.css          every token as a CSS custom property
+    tokens.json         the same tokens as a W3C Design Tokens (DTCG 2025.10) file
+    links.json          the style page, its pictures and its fonts' stylesheets
+```
+
+- **Tokens.** `designTokens(promptData)` derives them by the DESIGN.md's rules (8.1,
+  sections 2-4), and the DESIGN.md is composed from the same record, so the two never
+  differ. Per scheme the colours
+  `--color-{bg, surface, text, text-muted, primary, secondary, accent, border, on-primary}`;
+  then `--font-heading`, `--font-body` (`--font-accent` when the style has an accent face);
+  `--text-{display, h1-h4, body, small, caption}` (px);
+  `--weight-{heading, body, bold}`;
+  `--leading-{heading, body, cjk}`;
+  `--space-1` to `--space-9`;
+  `--radius-{sm, md, lg, full}`;
+  `--border`, `--rule`, `--shadow-1`, `--shadow-2`.
+- **tokens.css.** One `:root` block with the leading scheme's colours and every other
+  token, then the other scheme's colours under `@media (prefers-color-scheme: …)`; a style
+  that is only light or only dark has no second block. A header comment names the style.
+- **tokens.json.** Groups:
+  `color.<scheme>.<token>` (`$type: color`,
+  `$value: { colorSpace: "srgb", components, hex }`);
+  `font.family.<role>` (`fontFamily`, the family then its generic);
+  `font.size.<level>`, `space.<n>` and `radius.<name>` (`dimension`,
+  `{ value, unit: "px" }`);
+  `font.weight.<role>` (`fontWeight`) and `font.leading.<role>` (`number`).
+  `--border`, `--rule` and the shadows are CSS shorthands whose colours follow the scheme
+  through `var(--color-*)`, which DTCG cannot say; they sit as CSS under
+  `$extensions["com.gladoffice.style"].css` with the style's id, name, schemes and type ratio:
+
+  ```json
+  {
+    "$description": "Risograph: GladOffice style tokens, generated from the style data",
+    "$extensions": { "com.gladoffice.style": { "id": "risograph", "name": "Risograph",
+      "schemes": ["light", "dark"], "ratio": 1.25,
+      "css": { "border": "none", "rule": "4px dotted var(--color-border)", "shadow-1": "none", "shadow-2": "none" } } },
+    "color": { "light": { "bg": { "$type": "color", "$value": { "colorSpace": "srgb",
+      "components": [1, 0.9765, 0.9412], "hex": "#fff9f0" } }, … }, "dark": { … } },
+    "font": { "family": { "heading": { "$type": "fontFamily", "$value": ["Anton", "sans-serif"] }, … },
+      "size": { "display": { "$type": "dimension", "$value": { "value": 49, "unit": "px" } }, … },
+      "weight": { … }, "leading": { … } },
+    "space": { "1": { "$type": "dimension", "$value": { "value": 4, "unit": "px" } }, … },
+    "radius": { … }
+  }
+  ```
+
+- **links.json.**
+  `{ id, name, page, pictures: [{ theme, url, thumb }], fonts: [{ family, roles, css }] }`:
+  the style's page on the style site
+  (`https://gladoffice.com/styles/<id>`), its showcase pictures (`stimuli/manifest.json`,
+  themes still, scene and person in that order, on the picture site their name says) with
+  their thumbnails, and each family's stylesheet on the font site with the roles it plays
+  (CJK faces included). Pictures are linked, never copied: they are not in the repository
+  (6, Image library).
+- **DESIGN.md.** `stylePrompt` with `kind: 'designmd'` in English, fonts from the GladOffice
+  font site, and the pictures as its examples (8.1, "Examples to study").
+
+**Data subpaths.** The style data, prompts, tokens and the bundle export do not need
+artboard; only the engine (applying a style to a document) does. So the package's subpaths
+are in two groups:
+
+- **data** (no `@gladoffice/artboard` in their import closure, type imports included): `.`
+  (the design core), `./prompt`, `./designmd`, `./picker`, `./tokens`, and the bundle export
+  `tools/export/bundles.ts`;
+- **engine** (import `@gladoffice/artboard/model`): `./engine`, `./engine/blank`,
+  `./designmd/import`.
+
+The two artboard types the item data named, `StrokeKind` and the motion effects, are spelled
+out in `src/items/`; a type test keeps them equal to artboard's.
+
+Acceptance (`packages/stylepick/tests/data-closure.test.ts`): `the style data subpath does not
+import artboard`, `the engine still reaches artboard, so the scan sees an import when there
+is one`, `the data's stroke kinds and motion effects are artboard's`;
+(`packages/stylepick/tests/bundles.test.ts`): `every style exports a complete bundle`,
+`bundle tokens match the style data`, `tokens.css says what the DESIGN.md says`, `the CSS
+variables parse`, `tokens.json is a DTCG file`, `links point at the style page, its pictures
+and its fonts`, `the export is deterministic`, `the command writes the folders and the index`.
+
 ## 9. Tests
 
 - **Data**: every style has a category, all facets and defaults for all eleven items; every

@@ -19,7 +19,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { MEASURE_VERSION } from './picture-measure.mjs'
-import { similarSubjects, subjectOf } from '../../stylepick/src/picker/subjects.ts'
+import { similarSubjects, subjectOf } from '@gladoffice/stylepick/picker/subjects'
 import { toTraditional } from '../../../tools/zh-tw.mjs'
 import { readStyleNames } from './style-names.mjs'
 import {

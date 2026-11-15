@@ -5,12 +5,12 @@
 // About dialog and scripts.
 import '../styles/knowledge.css'
 import '../../styles/bar.css'
-import '../../../../web/src/topbar.css'
-import '../../../../web/src/dialog.css'
-import '../../../../web/site/chrome.css'
-import '../../../../../packages/ui/src/wordmark.css'
-import '../../../../web/src/site-footer.css'
-import { htmlDir } from '../../../../../packages/i18n/src/index'
+import '@gladoffice/web/src/topbar.css'
+import '@gladoffice/web/src/dialog.css'
+import '@gladoffice/web/site/chrome.css'
+import '@gladoffice/ui/wordmark.css'
+import '@gladoffice/web/src/site-footer.css'
+import { htmlDir } from '@gladoffice/i18n'
 import { hreflangOf, ogLocale } from '../../lib/seo'
 import { LANGS, type KnowledgeLang } from '../lib/content'
 import { iconSheet } from '../lib/format-icon'
@@ -22,8 +22,8 @@ import { CHROME, CHROME_SCRIPT_SRC, FONT_FACES, OG_IMAGE, TODAY_HEAD, absolute }
 import { knowledgeStrings } from '../i18n/strings'
 // the brand wordmark's fonts, hashed under _knowledge/ and preloaded (docs/spec/shell.md,
 // Brand wordmark)
-import wordmarkGlad from '../../../../../packages/ui/src/fonts/wordmark-glad.woff2?url'
-import wordmarkOffice from '../../../../../packages/ui/src/fonts/wordmark-office.woff2?url'
+import wordmarkGlad from '@gladoffice/ui/fonts/wordmark-glad.woff2?url'
+import wordmarkOffice from '@gladoffice/ui/fonts/wordmark-office.woff2?url'
 
 interface Props {
   lang: KnowledgeLang

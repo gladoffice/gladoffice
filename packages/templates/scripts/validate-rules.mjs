@@ -8,7 +8,7 @@
  * CATEGORIES, ASSETS, checkAsset? }) instead of reading files; without
  * `checkAsset`, an `asset:` image is reported as unavailable.
  */
-import { SCRIPTS, scriptRuns } from '../../fonts/src/scripts.mjs'
+import { SCRIPTS, scriptRuns } from '@gladoffice/fonts/scripts'
 import { fullWidthFindings } from '../tools/fill-full-width-core.mjs'
 import { textOverlapFindings } from '../tools/no-negative-text-gap-core.mjs'
 import { PARALLAX_MIN_RATE, parallaxRates } from '../../artboard/src/animation/parallax-rate.mjs'

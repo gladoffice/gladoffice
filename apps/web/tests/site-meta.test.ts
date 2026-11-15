@@ -15,7 +15,7 @@ import {
 import { checkDesign } from '../../../packages/artboard/src/agent/validate'
 import { SHAPES } from '../../../packages/artboard/src/data/shapes'
 import { docKindFor } from '../../../packages/artboard/src/utils/pages'
-import fontManifest from '../../../packages/fonts/hosted/manifest.json'
+import fontManifest from '@gladoffice/fonts/hosted/manifest.json'
 import { headersForPath, parseStaticHeaders } from '../config/static-headers'
 import {
   DEFAULT_SITE_URL,

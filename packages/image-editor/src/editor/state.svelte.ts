@@ -1,0 +1,290 @@
+// SPDX-License-Identifier: Apache-2.0
+// The picture editor's state (docs/spec/image-editor.md, Code layout): what `ImageEditor.svelte`
+// keeps for its life, created once by the component. The modules beside it act on it.
+import { untrack, type Component } from 'svelte'
+import { IS_MAC } from '@gladoffice/i18n'
+import { fontFamiliesFor } from '@gladoffice/ui/font-list'
+import type { PictureDoc } from '../doc'
+import type { Step, TileEdit } from '../history'
+import { en, text as phrase, uiLang, type Key, type Strings } from '../i18n'
+import { formatCombo, keyTable } from '../keys'
+import type { Adjustments } from '../pending'
+import type { Smoother, Stroke } from '../paint'
+import type { Layer, Pixels } from '../pixels'
+import { bounds, type SelectMode } from '../selection'
+import type { TextBox } from '../text/commit'
+import type {
+  CommandDef,
+  DialogExports,
+  DialogProps,
+  ExtraOptionsProps,
+  ModeDef,
+  OptionsDef,
+  Pack,
+  ToolContext,
+  ToolHandler,
+} from '../tools/context'
+import { BUILTIN, railGroups, type GroupId, type RailGroup, type ToolDef, type ToolId } from '../tools/registry'
+import type { Box, Point, Quad } from '../transform'
+import { fit as fitTo, type Fingers, type View } from '../view'
+
+/** what the editor reads from its props, as they are when read */
+interface Host {
+  doc: PictureDoc
+  packs: readonly Pack[]
+  lang: () => string
+  onChange: () => void
+  openPicture: (() => Promise<Pixels | null>) | undefined
+  zoomUpTo: number
+}
+
+type DialogComponent = Component<DialogProps & Record<string, unknown>, DialogExports>
+type LayersPanelComponent = Component<{ ctx: ToolContext; onSelect: (index: number, target: 'pixels' | 'mask') => void }>
+export type MenuId = 'edit' | 'select' | 'image' | 'filter' | 'adjustment'
+
+export class EditorState {
+  readonly host: Host
+  /** the picture and the packs stay the same for the editor's life */
+  readonly doc: PictureDoc
+  readonly added: readonly Pack[]
+
+  code = $derived.by(() => uiLang(this.host.lang()))
+  strings = $state.raw<Strings>(en)
+
+  // ---- tools, commands, panels and keys ----
+  readonly rail: RailGroup[]
+  readonly toolDefs: Map<ToolId, ToolDef>
+  readonly commands: CommandDef[]
+  readonly panels: Pack['panels']
+  readonly modes: ModeDef[]
+  readonly extraOptions: OptionsDef[]
+  readonly hasFilters: boolean
+  readonly keyRows: ReturnType<typeof keyTable>
+
+  tool = $state<ToolId>('brush')
+  /** each group's tool used last, which its rail button shows */
+  lastUsed = $state<Partial<Record<GroupId, ToolId>>>({})
+  /** the active tool's handler when it is not one of the editor's own */
+  handler = $state.raw<ToolHandler | null>(null)
+  readonly handlers = new Map<ToolId, ToolHandler>()
+
+  colors = $state({ foreground: '#000000', background: '#ffffff' })
+  brush = $state({ size: 16, opacity: 100, hardness: 70, smoothing: 40, strength: 60 })
+  tolerance = $state(15)
+  contiguous = $state(true)
+  featherRadius = $state(4)
+  font = $state('Arial')
+  fontSize = $state(48)
+  bold = $state(false)
+  busy = $state(false)
+  notice = $state('')
+  /** the running long job's Cancel (the notice's Cancel and Escape), while it can be stopped */
+  longJob = $state<AbortController | null>(null)
+
+  /** bumps whenever the document changes, so the template reads fresh values */
+  version = $state(0)
+  selectionVersion = $state(0)
+  fonts = $derived(fontFamiliesFor(this.code))
+
+  root = $state<HTMLDivElement>()
+  viewport = $state<HTMLDivElement>()
+  canvas = $state<HTMLCanvasElement>()
+  view = $state<View>({ zoom: 1, x: 0, y: 0 })
+  vw = $state(0)
+  vh = $state(0)
+
+  // the flattened picture, redrawn in the boxes that change
+  readonly composite: HTMLCanvasElement
+  readonly compositeCtx: CanvasRenderingContext2D
+
+  // ---- drawing ----
+  ants: Path2D | null = null
+  /** the selection `ants` outlines */
+  antsOf: Uint8Array | null = null
+  antsOffset = 0
+
+  pointer: [number, number] | null = null
+  /** Rectangle select's drag, in picture pixels */
+  marquee: { mode: SelectMode; from: Point; to: Point } | null = null
+  /** the outline Lasso, Patch and Content-aware fill are drawing */
+  lasso: { mode: SelectMode; points: Point[] } | null = null
+  /** Patch's drag from the selection to its source, and the offset so far */
+  patchDrag: { from: Point; d: Point } | null = null
+  frame = 0
+  /** bumps at every redraw: what a tool has pending is read again then (Undo and Redo) */
+  ticks = $state(0)
+  /** the marquee's corners; Shift while dragging keeps it square */
+  squareMarquee = false
+  // Patch's preview: the selected area shows the pixels the outline is over, unblended
+  readonly preview: HTMLCanvasElement
+
+  // ---- selection ----
+  /** what Deselect or a replacing selection dropped last (Reselect) */
+  dropped = $state.raw<Uint8Array | null>(null)
+
+  // ---- the context tools, commands and panels get ----
+  dialog = $state.raw<{ component: DialogComponent; props: Record<string, unknown> } | null>(null)
+  dialogApi = $state<DialogExports>()
+  /** the dialog sits in the middle of the canvas (a save's questions) instead of beside it */
+  dialogCentred = $state(false)
+  /** set by the component right after the state is made (`makeContext`) */
+  ctx!: ToolContext
+
+  // ---- input ----
+  /** a tool held by a key: Space the hand, Ctrl+Space the zoom */
+  held = $state<'hand' | 'zoom' | null>(null)
+  altDown = $state(false)
+  pan: { x: number; y: number; vx: number; vy: number } | null = null
+  stroke: { stroke: Stroke; edit: TileEdit; smoother: Smoother } | null = null
+  /** the handler that got the pointer down, which gets its move and up */
+  pointerTool: ToolHandler | null = null
+  lastDown = { time: 0, x: 0, y: 0, clicks: 0 }
+  /** the touch points down on the canvas, in viewport pixels */
+  readonly touches = new Map<number, [number, number]>()
+  /** a two-finger pinch under way (its start), or 'ending' until the last finger lifts */
+  pinching: (Fingers & { view: View }) | 'ending' | null = null
+  cursor = $state('crosshair')
+
+  // ---- text ----
+  text = $state<{ x: number; y: number; value: string } | null>(null)
+  /** the text layer the open box edits again (Text stays editable); plain, not a state proxy */
+  textLayer: Layer | null = null
+  textArea = $state<HTMLTextAreaElement>()
+  /** what a pack's Text options add (src/text/commit.ts) */
+  textBox = $state<TextBox>({ extra: {}, css: '' })
+
+  // ---- transform (the Move tool) ----
+  /**
+   * The pixels being moved: a Move drag (applied on release) or the pending free transform
+   * (`framed`: its frame and handles show until it is applied). `base` keeps the original
+   * pixels and `quad` the accumulated corners, so every redraw, and the result, is resampled
+   * once from the original; `steps` holds the corners after each adjustment (Ctrl/⌘+Z).
+   */
+  moving = $state.raw<{
+    box: Box
+    quad: Quad
+    base: Uint8ClampedArray
+    mask: Uint8Array | null
+    edit: TileEdit
+    framed: boolean
+    steps: Adjustments<Quad>
+  } | null>(null)
+  grab: { corner: number; edge: number; from: Point; quad: Quad; shift: boolean } | null = null
+  /** the last arrow-key nudge of the Move tool: when, and its undo step */
+  nudged: { time: number; step: Step | null } = { time: -Infinity, step: null }
+  /** the last nudge of the free transform's frame (a run of them is one adjustment) */
+  frameNudged = -Infinity
+
+  // ---- modes (Liquify's full-canvas mode, Move's Warp) ----
+  /** the mode under way, which has taken the canvas from the tool's own handler */
+  mode = $state.raw<{ handler: ToolHandler; saved: ToolHandler | null } | null>(null)
+  /** the last filter applied, which Ctrl/⌘+Alt+F runs again */
+  lastFilter: ((ctx: ToolContext) => void | Promise<void>) | null = null
+
+  // ---- the layer model (src/layers/, loaded when a document first needs it) ----
+  LayersPanel = $state.raw<LayersPanelComponent | null>(null)
+  /** the adjustments for the New adjustment layer menu (loaded with it) */
+  adjustments = $state.raw<readonly { id: string; name: Key }[]>([])
+
+  // ---- commands ----
+  settling = false
+
+  // ---- the rail's flyouts and the options bar's menus ----
+  flyout = $state.raw<{ group: RailGroup; x: number; y: number } | null>(null)
+  menu = $state.raw<{ id: MenuId; x: number; y: number } | null>(null)
+  popup = $state<HTMLDivElement>()
+  shortcutsOpen = $state(false)
+  /** on a phone, the Layers and History column as a sheet over the canvas (Look › On a phone) */
+  layersOpen = $state(false)
+
+  // ---- the start card of a new image (Start card and canvas size) ----
+  starting = $state(false)
+  press: { timer: ReturnType<typeof setTimeout>; fired: boolean } | null = null
+
+  /** the extra options packs add to the active tool, loaded when it is first chosen */
+  extras = $state.raw(new Map<OptionsDef, Component<ExtraOptionsProps>>())
+
+  layersTopFirst = $derived.by(() => {
+    void this.version
+    return this.doc.layers.map((layer, index) => ({ layer, index })).reverse()
+  })
+  active = $derived.by(() => {
+    void this.version
+    return this.doc.active
+  })
+  advanced = $derived.by(() => {
+    void this.version
+    return this.doc.advanced
+  })
+  /** the active layer's fields (read here: the layers are plain objects) */
+  activeLayer = $derived.by(() => {
+    void this.version
+    const layer = this.doc.layers[this.doc.active]
+    return { blend: layer?.blend, group: layer?.kind === 'group', mask: Boolean(layer?.mask) }
+  })
+  activeOpacity = $derived.by(() => {
+    void this.version
+    return Math.round((this.doc.layers[this.doc.active]?.opacity ?? 1) * 100)
+  })
+  size = $derived.by(() => {
+    void this.version
+    return { width: this.doc.width, height: this.doc.height }
+  })
+  hasSelection = $derived.by(() => Boolean(this.selectionVersion && this.doc.selection))
+  /** the commands that cannot run now */
+  commandsOff = $derived.by(() => {
+    void [this.version, this.selectionVersion]
+    return new Set(this.commands.filter((c) => c.enabled && !c.enabled(this.ctx)).map((c) => c.id))
+  })
+  activeDef = $derived.by(() => this.toolDefs.get(this.tool)!)
+  activeGroup = $derived(this.activeDef.group)
+  zoomPercent = $derived(Math.round(this.view.zoom * 100))
+  /** the selection's bounds, while there is one (the status bar) */
+  selectionSize = $derived.by(() => {
+    if (!this.selectionVersion || !this.doc.selection) return null
+    const box = bounds(this.doc.selection, this.doc.width, this.doc.height)
+    return box && { width: box[2] - box[0], height: box[3] - box[1] }
+  })
+  textStyle = $derived(
+    this.text
+      ? `left:${this.view.x + this.text.x * this.view.zoom}px;top:${this.view.y + this.text.y * this.view.zoom}px;font:${this.bold ? 'bold ' : ''}${this.fontSize * this.view.zoom}px "${this.font}";color:${this.colors.foreground};${this.textBox.css}`
+      : '',
+  )
+
+  constructor(host: Host, starting: boolean) {
+    this.host = host
+    this.doc = untrack(() => host.doc)
+    this.added = untrack(() => host.packs)
+    const added = this.added
+    this.rail = railGroups([...BUILTIN, ...added.flatMap((pack) => pack.tools)])
+    this.toolDefs = new Map<ToolId, ToolDef>(this.rail.flatMap((g) => g.tools.map((def) => [def.id, def] as const)))
+    this.commands = added.flatMap((pack) => pack.commands)
+    this.panels = added.flatMap((pack) => pack.panels)
+    this.modes = added.flatMap((pack) => pack.modes ?? [])
+    this.extraOptions = added.flatMap((pack) => pack.options ?? [])
+    this.hasFilters = this.commands.some((c) => c.menu === 'filter')
+    this.keyRows = keyTable(this.rail, this.commands, this.modes)
+    this.composite = document.createElement('canvas')
+    this.composite.width = this.doc.width
+    this.composite.height = this.doc.height
+    this.compositeCtx = this.composite.getContext('2d')!
+    this.preview = document.createElement('canvas')
+    this.starting = starting
+  }
+
+  /** the picture fitted in the viewport, a small one zoomed in (Zoom and pan) */
+  fit = (width: number, height: number, vw: number, vh: number) => fitTo(width, height, vw, vh, 24, this.host.zoomUpTo)
+  /** a share as a percentage in the UI language's number format */
+  percent = (share: number) => new Intl.NumberFormat(this.code, { style: 'percent', maximumFractionDigits: 0 }).format(share)
+  t = (key: Key, params?: Record<string, string | number>) => phrase(this.strings, this.code, key, params)
+  /** a row's first key as this platform writes it, for tooltips and menus */
+  keyHint = (id: string) => {
+    const row = this.keyRows.find((r) => r.id === id)
+    return row ? formatCombo(row.keys[0]!, IS_MAC) : ''
+  }
+  shownTool = (g: RailGroup): ToolDef => g.tools.find((def) => def.id === this.lastUsed[g.group.id]) ?? g.tools[0]!
+  cancellable = (): AbortSignal => {
+    this.longJob = new AbortController()
+    return this.longJob.signal
+  }
+}

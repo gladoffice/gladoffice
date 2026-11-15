@@ -158,7 +158,7 @@ Today, with no engine change:
   on the slide change and the slide is written again.
 - **Moved, resized or turned frame:** the engine patches only the branch it modelled
   (the Fallback), which would leave PowerPoint 365 showing the model in its old place.
-  `save.ts` (`moveFrame`) now writes such a block with `setModel3dFrame` instead: both
+  `save-elements.ts` (`moveFrame`) now writes such a block with `setModel3dFrame` instead: both
   branches' frames and `am3d:spPr`'s size, everything else as it was.
 - **Deleted:** the engine's resource cleanup drops the block's relationships and the
   GLB and picture parts.

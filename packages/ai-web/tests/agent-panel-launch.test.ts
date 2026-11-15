@@ -5,7 +5,6 @@ import { createAgentSession, type AgentSession } from '../src/agent-session'
 import { createAgentPanelModel, type AgentPanelModel } from '../src/agent-panel'
 import { createAgentPanelLauncher } from '../src/agent-panel-launch'
 import { forgetConfiguration, setConfiguration } from '../src/settings'
-vi.mock('@gladoffice/agent-core', () => import('../../agent-core/src/index'))
 const store = vi.hoisted(() => ({ get: vi.fn(), set: vi.fn() }))
 vi.mock('@gladoffice/platform', () => ({ platform: { settings: store } }))
 import { config, deferred, editor, response } from './agent-session-fixtures'
