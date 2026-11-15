@@ -118,9 +118,7 @@ export const EASING_IDS = [
  * `cubic-bezier(x1, y1, x2, y2)` (1.4)
  */
 export type EasingId =
-  | (typeof EASING_IDS)[number]
-  | `steps(${number})`
-  | `cubic-bezier(${number},${string})`
+  (typeof EASING_IDS)[number] | `steps(${number})` | `cubic-bezier(${number},${string})`
 
 const NUM = '\\s*(-?(?:\\d+\\.?\\d*|\\.\\d+))\\s*'
 const BEZIER = new RegExp(`^cubic-bezier\\(${NUM},${NUM},${NUM},${NUM}\\)$`)
