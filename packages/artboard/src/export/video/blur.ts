@@ -8,7 +8,7 @@
 import { IDENTITY, invert, mul, type DrawOp, type Mat, type PageDraw } from './scene'
 
 /** under this many output px of travel a layer is not blurred */
-export const MIN_TRAVEL = 2
+const MIN_TRAVEL = 2
 /** about one sample per this many output px of travel */
 const SAMPLE_STEP = 2
 /** samples further apart than this (output px) are merged by a soft blur of half the gap */
@@ -18,7 +18,7 @@ const SMEAR_GAP = 4
  * resampled): four 1080p frames; a move that only slides is copied at whole pixels, which
  * costs next to nothing, and keeps every sample
  */
-export const COPY_BUDGET = 4 * 1920 * 1080
+const COPY_BUDGET = 4 * 1920 * 1080
 
 export interface BlurOptions {
   /** ms the shutter is open, centred on the frame's time */
