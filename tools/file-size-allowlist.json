@@ -90,7 +90,6 @@
   "packages/templates/tools/infer-roles-core.mjs": 2912,
   "packages/templates/tools/translations.mjs": 1398,
   "packages/templates/tools/website-qa-page.mjs": 1182,
-  "tools/check-web-build.mjs": 1655,
   "tools/fuzz-smoke.mjs": 1515,
   "tools/tests/check-web-build.test.mjs": 2123
 }
