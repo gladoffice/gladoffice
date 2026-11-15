@@ -68,7 +68,6 @@
   "packages/cli/src/formats/xlsx-gateway-ops.ts": 1154,
   "packages/cli/src/formats/xlsx.ts": 1602,
   "packages/cli/src/mcp/tools.ts": 1278,
-  "packages/docs-core/src/ai/ops.ts": 1928,
   "packages/docs-core/src/ai/protocol.ts": 1422,
   "packages/docs-core/src/ai/table-ops.ts": 1097,
   "packages/docs-core/src/editor/decoration-extensions.ts": 1257,
