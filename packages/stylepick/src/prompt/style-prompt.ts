@@ -419,7 +419,8 @@ export interface PromptFontOptions {
   scripts?: readonly PromptScript[]
 }
 
-const FONT_SITE = 'https://font0.gladoffice.com/'
+/** the GladOffice font site, the default source of a prompt's fonts */
+export const FONT_SITE = 'https://font0.gladoffice.com/'
 
 /** a family's stylesheet on the font site */
 const fontCssUrl = (slug: string, base = FONT_SITE) => `${base}${slug}/font.css`
