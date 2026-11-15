@@ -22,10 +22,58 @@ import { redoEditorOp, undoEditorOp } from '@/app/document/runDocumentOp';
 
 type AlignMode = 'left' | 'center-h' | 'right' | 'top' | 'middle-v' | 'bottom';
 
+type MoveCommand = MoveTextRunCommand | SetImageTransformCommand;
+interface MovableItem {
+  kind: 'run' | 'image';
+  id: string;
+  bounds: { x: number; y: number; width: number; height: number };
+}
+
+interface MovableItemSource {
+  id: string;
+  locked?: boolean;
+  bounds: MovableItem['bounds'];
+}
+
+/**
+ * The selected objects of a page that Align and Distribute may move. Locked objects stay
+ * selectable but are never moved, the same rule every other bulk path applies.
+ */
+function movableItems(
+  page: { runs: readonly MovableItemSource[]; images: readonly MovableItemSource[] },
+  runIds: ReadonlySet<string>,
+  imageIds: ReadonlySet<string>,
+): MovableItem[] {
+  const items: MovableItem[] = [];
+  for (const r of page.runs)
+    if (runIds.has(r.id) && !r.locked) items.push({ kind: 'run', id: r.id, bounds: r.bounds });
+  for (const im of page.images)
+    if (imageIds.has(im.id) && !im.locked)
+      items.push({ kind: 'image', id: im.id, bounds: im.bounds });
+  return items;
+}
+
+/** A text run moves by an offset; a picture gets its moved bounds. */
+function moveCommand(pageIndex: number, item: MovableItem, dx: number, dy: number): MoveCommand {
+  const b = item.bounds;
+  return item.kind === 'run'
+    ? new MoveTextRunCommand({ pageIndex, runId: item.id, dx, dy })
+    : new SetImageTransformCommand({
+        pageIndex,
+        imageId: item.id,
+        nextBounds: { x: b.x + dx, y: b.y + dy, width: b.width, height: b.height },
+      });
+}
+
 // Everything the contextual `Toolbar` needs, derived from the shared
 // `EditorStore`.
 export function toolbarController(store: EditorStore) {
   const sel = selectionActions(store);
+  /** One gesture is one undo step, not one per object. */
+  const dispatchMoves = (moves: MoveCommand[]) => {
+    if (moves.length === 1) store.dispatch(moves[0]);
+    else if (moves.length > 1) store.dispatch(new CompositeCommand(moves));
+  };
   const state = store.getState();
   const selection = store.selection.value;
   const documentCanUndo = historyStore.getState().past.length > 0;
@@ -121,23 +169,9 @@ export function toolbarController(store: EditorStore) {
     }
     if (selRuns.size + selImages.size < 2) return;
     // One gesture must be one undo step, not one per object.
-    const moves: Array<MoveTextRunCommand | SetImageTransformCommand> = [];
+    const moves: MoveCommand[] = [];
     for (const p of doc.loadedPages()) {
-      const items: Array<{
-        kind: 'run' | 'image';
-        id: string;
-        bounds: { x: number; y: number; width: number; height: number };
-      }> = [];
-      // Locked objects stay selectable but must never be moved, the
-      // same rule every other bulk path applies.
-      for (const r of p.runs) {
-        if (!selRuns.has(r.id) || r.locked) continue;
-        items.push({ kind: 'run', id: r.id, bounds: r.bounds });
-      }
-      for (const im of p.images) {
-        if (!selImages.has(im.id) || im.locked) continue;
-        items.push({ kind: 'image', id: im.id, bounds: im.bounds });
-      }
+      const items = movableItems(p, selRuns, selImages);
       if (items.length < 2) continue;
       const lefts = items.map((it) => it.bounds.x);
       const rights = items.map((it) => it.bounds.x + it.bounds.width);
@@ -174,33 +208,10 @@ export function toolbarController(store: EditorStore) {
             break;
         }
         if (Math.abs(dx) < 0.01 && Math.abs(dy) < 0.01) continue;
-        if (it.kind === 'run') {
-          moves.push(
-            new MoveTextRunCommand({
-              pageIndex: p.index,
-              runId: it.id,
-              dx,
-              dy,
-            }),
-          );
-        } else {
-          moves.push(
-            new SetImageTransformCommand({
-              pageIndex: p.index,
-              imageId: it.id,
-              nextBounds: {
-                x: b.x + dx,
-                y: b.y + dy,
-                width: b.width,
-                height: b.height,
-              },
-            }),
-          );
-        }
+        moves.push(moveCommand(p.index, it, dx, dy));
       }
     }
-    if (moves.length === 1) store.dispatch(moves[0]);
-    else if (moves.length > 1) store.dispatch(new CompositeCommand(moves));
+    dispatchMoves(moves);
   };
 
   const onDistribute = (axis: 'horizontal' | 'vertical') => {
@@ -210,23 +221,9 @@ export function toolbarController(store: EditorStore) {
     const selImages = new Set(store.selection.value.imageIds);
     if (selRuns.size + selImages.size < 3) return;
     // One gesture must be one undo step, not one per object.
-    const moves: Array<MoveTextRunCommand | SetImageTransformCommand> = [];
+    const moves: MoveCommand[] = [];
     for (const p of doc.loadedPages()) {
-      const items: Array<{
-        kind: 'run' | 'image';
-        id: string;
-        bounds: { x: number; y: number; width: number; height: number };
-      }> = [];
-      // Locked objects stay selectable but must never be moved, the
-      // same rule every other bulk path applies.
-      for (const r of p.runs) {
-        if (!selRuns.has(r.id) || r.locked) continue;
-        items.push({ kind: 'run', id: r.id, bounds: r.bounds });
-      }
-      for (const im of p.images) {
-        if (!selImages.has(im.id) || im.locked) continue;
-        items.push({ kind: 'image', id: im.id, bounds: im.bounds });
-      }
+      const items = movableItems(p, selRuns, selImages);
       if (items.length < 3) continue;
       items.sort((a, b) =>
         axis === 'horizontal' ? a.bounds.x - b.bounds.x : a.bounds.y - b.bounds.y,
@@ -255,33 +252,10 @@ export function toolbarController(store: EditorStore) {
           cursor += b.height + gap;
         }
         if (Math.abs(dx) < 0.01 && Math.abs(dy) < 0.01) continue;
-        if (it.kind === 'run') {
-          moves.push(
-            new MoveTextRunCommand({
-              pageIndex: p.index,
-              runId: it.id,
-              dx,
-              dy,
-            }),
-          );
-        } else {
-          moves.push(
-            new SetImageTransformCommand({
-              pageIndex: p.index,
-              imageId: it.id,
-              nextBounds: {
-                x: b.x + dx,
-                y: b.y + dy,
-                width: b.width,
-                height: b.height,
-              },
-            }),
-          );
-        }
+        moves.push(moveCommand(p.index, it, dx, dy));
       }
     }
-    if (moves.length === 1) store.dispatch(moves[0]);
-    else if (moves.length > 1) store.dispatch(new CompositeCommand(moves));
+    dispatchMoves(moves);
   };
 
   const onTransformImage = (mode: ImageTransformMode) => {
