@@ -4,8 +4,8 @@
 // .cache/chrome.json. Run with Bun, by scripts/data.ts.
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { buildVersion } from '../../web/config/build-version'
-import { siteChrome } from '../../web/config/site-pages'
+import { buildVersion } from '@gladoffice/web/config/build-version'
+import { siteChrome } from '@gladoffice/web/config/site-pages'
 import type { Strings } from '../src/i18n/types'
 import { CACHE, REPO } from '../src/lib/paths.mjs'
 import { SITE_LANGS } from '../src/lib/types'

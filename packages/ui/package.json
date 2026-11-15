@@ -49,7 +49,8 @@
     "./symbol-fonts": "./src/symbol-fonts.ts",
     "./tokens.css": "./src/tokens.css",
     "./wheel-zoom": "./src/wheel-zoom.ts",
-    "./wordart-presets": "./src/wordart-presets.ts"
+    "./wordart-presets": "./src/wordart-presets.ts",
+    "./wordmark.css": "./src/wordmark.css"
   },
   "scripts": {
     "typecheck": "tsc --noEmit && svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",

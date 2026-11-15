@@ -3,7 +3,7 @@
 // docs/spec/styles-site.md, Prompt, Size: the prompt box's size and token estimate
 import { cleanup, fireEvent, render, waitFor } from '@testing-library/svelte'
 import { afterEach, expect, it, vi } from 'vitest'
-import { promptData } from '../../../packages/stylepick/tools/prompts/data'
+import { promptData } from '@gladoffice/stylepick/tools/prompts/data'
 import StylePromptBox from '../src/components/StylePromptBox.svelte'
 import en from '../src/i18n/en'
 import { estimateTokens, promptSizeLabel, utf8Bytes } from '../src/lib/prompt-size'

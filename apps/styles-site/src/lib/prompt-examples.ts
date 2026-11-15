@@ -2,11 +2,7 @@
 // The example links of a style's prompt (docs/spec/styles-site.md, Style page, Prompt): the
 // style's live web page, its showcase pictures and previews of its templates, as absolute
 // addresses on our own sites, for each choice of Made for.
-import type {
-  PageKind,
-  PromptExample,
-  PromptKind,
-} from '../../../../packages/stylepick/src/prompt/index'
+import type { PageKind, PromptExample, PromptKind } from '@gladoffice/stylepick/prompt'
 import type { Style, TemplateCard } from './types'
 
 type ExampleChoice = PromptKind | 'any'

@@ -2,8 +2,8 @@
 import { basename, extname } from 'node:path'
 import { flagBool, flagString, type ParsedArgs } from '../args'
 import { checkResult } from '../check'
-import { describeAudio } from '../../../audio-core/src/inspect'
-import { applyAudioOps } from '../../../audio-core/src/ops'
+import { describeAudio } from '@gladoffice/audio-core/inspect'
+import { applyAudioOps } from '@gladoffice/audio-core/ops'
 import {
   AUDIO_CHECKS,
   audioIssueDrafts,

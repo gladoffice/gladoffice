@@ -6,7 +6,7 @@ import { MessageChannel } from 'node:worker_threads'
 import { expect, it, vi } from 'vitest'
 import type {} from '@gladoffice/ui/file-menu-host'
 
-vi.mock('../../docs/src/web/index.ts', () => ({
+vi.mock('@gladoffice/docs/src/web/index.ts', () => ({
   mountEditor: async () => ({ save: vi.fn(), dispose: vi.fn() }),
 }))
 vi.mock('../src/focus-guard', () => ({

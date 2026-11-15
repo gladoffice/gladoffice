@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { LIBRARY_SORTS, type LibrarySort } from '../../../music-library/src/sort'
+import { LIBRARY_SORTS, type LibrarySort } from '@gladoffice/music-library/sort'
 import { basename, extname } from 'node:path'
 import { flagBool, flagString, type ParsedArgs } from '../args'
 import { checkResult } from '../check'
@@ -25,7 +25,7 @@ import {
   suggestChords,
   type MusicDoc,
   type VoiceNo,
-} from '../../../music-core/src/index'
+} from '@gladoffice/music-core'
 import { readInput, resolveInput, resolveOutput, writeChecked } from '../fs'
 import { opSuggestion } from '../op-errors'
 import { parseOpsArray, readOpsInput } from '../ops-input'

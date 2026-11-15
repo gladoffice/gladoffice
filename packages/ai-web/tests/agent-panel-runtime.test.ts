@@ -11,7 +11,6 @@ import { agentPanelQueueEnglish } from '../src/agent-panel-queue-strings'
 import { forgetConfiguration, setConfiguration } from '../src/settings'
 import PanelHost from './agent-panel-host/PanelHost.svelte'
 
-vi.mock('@gladoffice/agent-core', () => import('../../agent-core/src/index'))
 const store = vi.hoisted(() => ({ get: vi.fn(), set: vi.fn() }))
 vi.mock('@gladoffice/platform', () => ({ platform: { settings: store } }))
 const config = {

@@ -2,7 +2,7 @@
 import { afterEach, expect, it, vi } from 'vitest'
 import { Editor } from '@tiptap/core'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
-import { installFocusGuard } from '../../web/src/focus-guard'
+import { installFocusGuard } from '@gladoffice/web/src/focus-guard'
 import { keepDocumentFocus } from '../src/renderer/ribbon-focus'
 
 vi.mock('react', () => {

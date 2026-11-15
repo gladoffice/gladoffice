@@ -3,14 +3,13 @@
 // at once and survive a failure, a stopped or silent run says so, a Continue joins the
 // run it continues, and compaction never shows its summary as the user's message.
 import { afterEach, expect, it, vi } from 'vitest'
-import { FAILED_NOTE, STOPPED_NOTE } from '../../agent-core/src/index'
+import { FAILED_NOTE, STOPPED_NOTE } from '@gladoffice/agent-core'
 import {
   REPLY_LANGUAGE_DIRECTIVE,
   createAgentSession,
   type AgentSession,
 } from '../src/agent-session'
 import { forgetConfiguration, setConfiguration } from '../src/settings'
-vi.mock('@gladoffice/agent-core', () => import('../../agent-core/src/index'))
 const store = vi.hoisted(() => ({ get: vi.fn(), set: vi.fn() }))
 vi.mock('@gladoffice/platform', () => ({ platform: { settings: store } }))
 import { config, deferred, editor, response } from './agent-session-fixtures'

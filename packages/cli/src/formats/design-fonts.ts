@@ -6,8 +6,8 @@
  */
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { fontFaceRule } from '../../../fonts/src/face-rule'
-import type { HostedFaces, HostedFamily } from '../../../fonts/src/hosted'
+import { fontFaceRule } from '@gladoffice/fonts/face-rule'
+import type { HostedFaces, HostedFamily } from '@gladoffice/fonts/hosted'
 import type { Warning } from '../result'
 
 /** The family a missing one is drawn in (`fontStack`'s last resort). */

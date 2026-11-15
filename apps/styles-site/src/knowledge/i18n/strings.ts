@@ -3,7 +3,7 @@
 // for every key it lacks (docs/spec/knowledge-site.md, Languages). No language but English has
 // a dictionary yet: translation is a later step; a translated `<lang>.ts` (`satisfies
 // Partial<Record<KnowledgeKey, string>>`) is added to DICTIONARIES.
-import { format } from '../../../../../packages/i18n/src/index'
+import { format } from '@gladoffice/i18n'
 import en from './en'
 
 export type KnowledgeKey = keyof typeof en
