@@ -44,6 +44,8 @@ describe('the build configuration', () => {
   it('reaches no bare @gladoffice/* import through its relative imports', () => {
     const seen = new Set<string>()
     const bare: string[] = []
+    /** files Node loads itself (a package's plain-JavaScript export and what it imports) */
+    const nodeLoaded = new Set<string>()
     const queue = [resolve(appRoot, 'vite.config.ts')]
     while (queue.length) {
       const file = queue.pop()!
@@ -53,11 +55,18 @@ describe('the build configuration', () => {
         if (specifier.startsWith('@gladoffice/')) {
           // Node loads a package export that is plain JavaScript; only TypeScript sources break
           const target = packageFileOf(specifier)
-          if (target && /\.m?js$/.test(target)) queue.push(target)
-          else bare.push(`${file}: ${specifier}`)
+          if (target && /\.m?js$/.test(target)) {
+            nodeLoaded.add(target)
+            queue.push(target)
+          } else bare.push(`${file}: ${specifier}`)
         } else if (specifier.startsWith('.')) {
           const next = fileOf(file, specifier)
-          if (next && /\.(?:ts|mts|mjs|js)$/.test(next)) queue.push(next)
+          if (!next || !/\.(?:ts|mts|mjs|js)$/.test(next)) continue
+          if (nodeLoaded.has(file)) {
+            if (/\.m?ts$/.test(next)) bare.push(`${file}: ${specifier}`)
+            else nodeLoaded.add(next)
+          }
+          queue.push(next)
         }
       }
     }
