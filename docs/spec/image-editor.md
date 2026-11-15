@@ -581,7 +581,16 @@ new layer and undoes in one step`; `a selection copied with Ctrl+C pastes back a
   view, the colours, the shared brush options, `select`, `recomposite`, `draw`, `notice`,
   `t`) and implements `down`, `move`, `up`, and optionally `key`, `cancel`, `commit`,
   `overlay` (what it draws over the canvas) and `options` (its Svelte component for the
-  options bar). The tools from before 2026-11-11 stay in `ImageEditor.svelte`.
+  options bar). The tools from before 2026-11-11 stay built into the editor (`src/editor/`).
+- `ImageEditor.svelte` is the frame: its props, exports and effects, the canvas area and the
+  styles shared by the whole editor. Its state is one `EditorState` (`src/editor/state.svelte.ts`)
+  made once per editor; the modules beside it act on that state (`canvas.ts` drawing,
+  `pointer.ts` input, `transform.ts` the Move tool, `select.ts`, `text.svelte.ts`,
+  `commands.ts` pending operations, Undo, modes and tool choice, `actions.ts` long actions and
+  the clipboard, `keys.ts`, `popups.ts`, `context.ts` the tools' context), and the options bar,
+  the tool rail, the Layers column, the status bar and the popup menus are child components
+  there, each with the styles of its own elements (architecture refactor, 2026-11-15). No file
+  of the editor is over about 800 lines.
 - Tools, menu commands and panels are registered in packs (`src/packs/select.ts`,
   `paint.ts`, `retouch.ts`, `adjust.ts`), so a pack is added without touching the editor
   component. A group shows the tools that are registered.
