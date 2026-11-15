@@ -101,13 +101,14 @@ export function stepRuns(
   timeline: Timeline,
   clicks?: readonly number[],
   t = Infinity,
-): { s: Step; at: number }[] {
-  const runs: { s: Step; at: number }[] = []
-  const group = (steps: Step[] | undefined, at: number) => {
+): { s: Step; at: number; g: number }[] {
+  const runs: { s: Step; at: number; g: number }[] = []
+  // `g`: the group the player makes it with (0: the page's start, k + 1: click k)
+  const group = (steps: Step[] | undefined, at: number, g = 0) => {
     let start = 0
     for (const s of steps ?? []) {
       start += s.delay
-      runs.push({ s, at: at + start })
+      runs.push({ s, at: at + start, g })
     }
   }
   group(timeline.auto, 0)
@@ -115,7 +116,7 @@ export function stepRuns(
   group(timeline.loops, groupEnd(timeline.auto))
   timeline.clicks.forEach((steps, k) => {
     const at = clicks?.[k]
-    if (at !== undefined && at <= t) group(steps, at)
+    if (at !== undefined && at <= t) group(steps, at, k + 1)
   })
   return runs
 }
@@ -164,8 +165,12 @@ export function sampleTimeline(
 
   // what has started, in the order the player starts it
   const runs = stepRuns(timeline, opts.clicks, t)
-  // what plays under the elements' other effects is made first (loops, the camera's clip; 9.26)
-  runs.sort((a, b) => +!a.s.under - +!b.s.under)
+  // what plays under the elements' other effects is made first (loops, the camera's clip;
+  // 9.26), an additive Custom motion step after the others of its group (motion/
+  // custom-motion-extras.md, 12.3)
+  const rank = (r: { s: Step; g: number }) =>
+    r.s.under ? -1 : r.g * 2 + +(!!r.s.add && r.s.kind === 'emphasis' && !r.s.win)
+  runs.sort((a, b) => rank(a) - rank(b))
 
   const frames = new Map<string, { frame: MotionFrame; add?: boolean }[]>()
   const push = (s: Step, frame: MotionFrame, key = keyOf(s)) => {

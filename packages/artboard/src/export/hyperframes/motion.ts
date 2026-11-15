@@ -24,6 +24,8 @@ const CARRIED = new Set<string>([
   'yp',
   'scale',
   'squash',
+  'sx',
+  'sy',
   'rotate',
   'rx',
   'ry',

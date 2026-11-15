@@ -831,6 +831,12 @@ drifts and parallax. `params.kf` is JSON text of a list of 1-64 keyframes:
   keyframe's state: start at `opacity` 0 or `scale` 0, or give the element a `time.start`.
 - Scale and turn are around the element's centre; a group with keyframes moves its children
   as one (a camera).
+- **Extras** (docs/spec/motion/custom-motion-extras.md): `params.origin` (`"x y"` in % of the
+  box) is the pivot (`"0 100"` a lid's hinge, `"50 -40"` a swing's hook); `rx`, `ry`, `sx`,
+  `sy` keyframes flip and squash; `params.add: true` with `noise` (px), `noiseTurn` (degrees),
+  `noiseHz` adds a seeded handheld drift on top of the other steps (an end card that stays
+  alive); a `path` with `params.orient: true` (and `facing`) faces its flight; eases
+  `spring(ζ,ω)`, `back(s)`, `elastic(n)` for the few landings that bounce.
 - **Masks and blends** (docs/spec/motion/masks-blend.md): a keyframes list may animate one clip
   shape, `circle` `[r, cx, cy]`, `ellipse` `[rx, ry, cx, cy]`, `polygon` `[x, y, …]` (3-16
   points, the same count in every keyframe) or `inset` with `round` (corner px), all in % of

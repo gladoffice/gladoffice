@@ -260,6 +260,7 @@ export function compileEffect(
   if (period) out.duration = period
   if (effect.holds) out.hold = true
   if (effect.drag) out.drag = true
+  if (effect.adds?.(ectx)) out.add = true
   // a loop that stops after `stop` ms plays the whole periods that fit (docs/spec/motion.md, 9.8)
   const stop = Number(ectx.params.stop)
   if (effect.params && 'stop' in effect.params && stop > 0 && a.duration > 0)
