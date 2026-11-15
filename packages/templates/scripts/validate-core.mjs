@@ -24,6 +24,7 @@ import { paletteGaps } from '../tools/import-delivery-core.mjs'
 import { createdProblem } from '../tools/lib/created.mjs'
 import {
   checkColor,
+  filmProblems,
   navStateProblems,
   hoverMotionProblems,
   scaledTextProblems,
@@ -264,6 +265,10 @@ export function validateTemplate(t, fname, cat, notes = []) {
   errors.push(...colorSchemeProblems(t))
   errors.push(...embeddedPictureProblems(t))
   errors.push(...soundProblems(t, cat))
+  // a video template's film look (docs/spec/motion/film-post.md, 10.1)
+  if (t.film !== undefined && !VIDEO_CATEGORIES.includes(t.category))
+    errors.push('film: only templates of the video categories carry film settings')
+  else errors.push(...filmProblems(t.film))
   let assetBytes = 0
   for (const name of usedAssets) assetBytes += cat.ASSETS?.files.get(name)?.bytes ?? 0
   if (assetBytes > ASSET_LIMITS.templateBytes)

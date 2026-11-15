@@ -767,3 +767,48 @@ describe('validator: custom motion and absolute starts (docs/spec/video.md, 1 an
     expect(errors).toHaveLength(5)
   })
 })
+
+describe('validator: film post (docs/spec/motion/film-post.md, 10.5)', () => {
+  const film = (errors: string[]) => errors.filter((e) => /film|motionBlur|keyframes/.test(e))
+
+  it('the validator accepts film settings and rejects unknown or out-of-range ones', () => {
+    const good = {
+      motionBlur: true,
+      shutter: 180,
+      samples: 8,
+      brightness: 1.05,
+      contrast: 1.1,
+      saturation: 0.9,
+      temperature: 0.2,
+      grain: 0.3,
+      vignette: 0.3,
+    }
+    expect(film(errorsOf(doc([shape('a')], {}, { kind: 'video', film: good })))).toEqual([])
+    expect(
+      film(
+        errorsOf(
+          doc([shape('a')], {}, { film: { grain: 2, samples: 3.5, glow: 1, motionBlur: 'no' } }),
+        ),
+      ),
+    ).toEqual([
+      'film.grain must be a number in 0–1',
+      'film.samples must be a number in 2–16',
+      'film: unknown field "glow"',
+      'film.motionBlur must be true or false',
+    ])
+    expect(film(errorsOf(doc([shape('a')], {}, { film: 'grainy' })))).toHaveLength(1)
+    // an element kept sharp takes only false
+    expect(film(errorsOf(doc([shape('a', { motionBlur: false })])))).toEqual([])
+    expect(film(errorsOf(doc([shape('a', { motionBlur: true })])))).toEqual([
+      'page0#a: motionBlur takes only false (kept sharp)',
+    ])
+    // the keyframes' own grade
+    const kf = (list: unknown) => fx({ effect: 'keyframes', params: { kf: JSON.stringify(list) } })
+    const graded = kf([{ offset: 0, brightness: 1 }, { offset: 1, brightness: 0.3, saturate: 0 }])
+    expect(film(errorsOf(doc([shape('a', { animation: graded })])))).toEqual([])
+    const over = kf([{ offset: 1, saturate: 5 }])
+    expect(film(errorsOf(doc([shape('a', { animation: over })])))).toEqual([
+      'page 0: a: keyframes params.kf keyframe 0: saturate must be a number in 0–4',
+    ])
+  })
+})

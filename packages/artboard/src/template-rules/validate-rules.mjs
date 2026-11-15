@@ -13,6 +13,8 @@ import { fullWidthFindings } from './fill-full-width-core.mjs'
 import { textOverlapFindings } from './no-negative-text-gap-core.mjs'
 import { PARALLAX_MIN_RATE, parallaxRates } from '../animation/parallax-rate.mjs'
 import { elementKind, isDecorative } from './decorative.mjs'
+import { filmProblems, textMotionProblem } from './motion-rules.mjs'
+export { filmProblems } from './motion-rules.mjs'
 
 const COLOR_RE = /^(#[0-9a-fA-F]{3,8}|rgba?\([\d.,\s%]+\)|transparent)$/
 const CAPS = new Set(['none', 'arrow', 'triangle', 'circle', 'square', 'bar'])
@@ -320,36 +322,12 @@ const KEYFRAME_LIMITS = {
   blur: [0, 200],
   skewX: [-89, 89],
   skewY: [-89, 89],
+  brightness: [0, 4],
+  saturate: [0, 4],
 }
 // a CSS easing a keyframe may name besides the named ones (keyframes.ts CSS_EASE)
 const CSS_EASE =
   /^(cubic-bezier\(\s*-?[\d.]+(\s*,\s*-?[\d.]+){3}\s*\)|steps\(\d{1,3}(\s*,\s*(start|end|jump-start|jump-end))?\)|ease|ease-in|ease-out|ease-in-out|linear)$/
-
-/** the text effects' parameters and their ranges (docs/spec/motion.md, 9.35) */
-const TEXT_PARAM_RANGES = { stagger: [0, 500], distance: [0, 300], blur: [0, 40] }
-
-/** what is wrong with a text effect's parameters, or with a word swap, or null (9.35) */
-function textMotionProblem(a, type) {
-  const p = a.params ?? {}
-  const inRange = (v, lo, hi) => v === undefined || (Number.isFinite(v) && v >= lo && v <= hi)
-  if (a.effect === 'text-rise' || a.effect === 'text-blur' || a.effect === 'text-pop') {
-    for (const [k, [lo, hi]] of Object.entries(TEXT_PARAM_RANGES))
-      if (!inRange(p[k], lo, hi)) return `${a.effect} params.${k} must be a number in ${lo}–${hi}`
-    return null
-  }
-  if (a.effect !== 'word-swap') return null
-  if (type !== 'text') return 'word-swap is for text boxes'
-  if (p.words !== undefined) {
-    if (typeof p.words !== 'string') return 'word-swap params.words must be text'
-    if (p.words.split('|').filter((w) => w.trim()).length > 12)
-      return 'word-swap params.words: at most 12 words, separated by |'
-  }
-  if (!inRange(p.swap, 100, 1000)) return 'word-swap params.swap must be ms in 100–1000'
-  if (!inRange(p.stagger, 0, 500)) return 'word-swap params.stagger must be ms in 0–500'
-  if (p.split !== undefined && p.split !== 'none' && p.split !== 'grapheme')
-    return 'word-swap params.split must be none or grapheme'
-  return null
-}
 
 /** what is wrong with a keyframes effect's `params.kf`, or null */
 function keyframesProblem(kf) {
@@ -1122,6 +1100,9 @@ function checkElement(errors, el, W, H, path, cat) {
     !(el.depth === null || (Number.isFinite(el.depth) && el.depth >= -1 && el.depth <= 1))
   )
     errors.push(`${where}: depth must be a number in −1–1 or null`)
+  // kept sharp in a video's motion blur (docs/spec/motion/film-post.md, 10.1)
+  if (el.motionBlur !== undefined && el.motionBlur !== false)
+    errors.push(`${where}: motionBlur takes only false (kept sharp)`)
 
   // a picture cut to a shape: a shape of the library, on pictures only (AUTHORING.md)
   if (el.mask !== undefined) {
@@ -1946,6 +1927,7 @@ export function validateDocument(doc, cat) {
     errors.push(
       'motion needs a seed, family and version of the right types, a list palette and a policy of never, hover-only, system or always',
     )
+  errors.push(...filmProblems(doc?.film))
   // a document may use device fonts and an imported deck its author's (warnings);
   // only templates are held to the GladOffice fonts
   const pages = validatePages(doc ?? {}, cat, { minElements: 0, fallbackFonts: true })
