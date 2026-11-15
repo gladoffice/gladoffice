@@ -84,6 +84,8 @@ let platform: Platform
 let disk: string
 let duringWrite: (() => void) | undefined
 let workspace: typeof import('../src/lib/workspace.svelte')
+/** every shell this file loaded: the tabs one of them left open are closed after its test */
+const loaded: (typeof import('../src/lib/workspace.svelte'))[] = []
 
 /** Mount a tab whose editor serializes whatever `content()` returns. */
 async function mount(
@@ -133,8 +135,18 @@ beforeEach(async () => {
   platform = createPlatform({ storage, pickers: () => ({}) })
   f.platform = platform
   workspace = await import('../src/lib/workspace.svelte')
+  loaded.push(workspace)
 })
-afterEach(() => vi.unstubAllGlobals())
+afterEach(() => {
+  // A tab left open keeps its real timers (a recovery copy 1.2 s after an edit), and the
+  // platform mock points at the next test's storage: closed, it writes nothing there.
+  for (const shell of loaded.splice(0))
+    for (const tab of shell.workspace.tabs) {
+      tab.closed = true
+      clearTimeout(tab.autosaveTimer)
+    }
+  vi.unstubAllGlobals()
+})
 
 it.each([
   ['a Home hash navigation during session recovery stays on Home', false],
@@ -181,6 +193,7 @@ it('session recovery follows the startup route or saved active tab without navig
   ] as const) {
     vi.resetModules()
     workspace = await import('../src/lib/workspace.svelte')
+    loaded.push(workspace)
     await platform.settings.set('shell.session', {
       tabs: [
         { id: 'report-tab', kind: 'docs', fileId: 'report', title: 'Report.docx', dirty: false },
@@ -256,6 +269,7 @@ it('a successful save removes an older recovery copy so a reload opens the saved
   })
   vi.resetModules()
   workspace = await import('../src/lib/workspace.svelte')
+  loaded.push(workspace)
   await workspace.restoreSession('home')
   const restored = workspace.workspace.tabs[0]!
   expect(text(restored.file)).toBe('v2')
@@ -299,6 +313,7 @@ it.each([
 
   vi.resetModules()
   workspace = await import('../src/lib/workspace.svelte')
+  loaded.push(workspace)
   await workspace.restoreSession('home')
   expect(notified()).not.toContain('recoveryAvailable')
 })
@@ -317,6 +332,7 @@ async function reload(tabs: { id: string; kind: string; fileId: string; dirty: b
   })
   vi.resetModules()
   workspace = await import('../src/lib/workspace.svelte')
+  loaded.push(workspace)
   await workspace.restoreSession('home')
 }
 
@@ -470,6 +486,7 @@ it('a declined recovery copy is not restored after a reload', async () => {
   f.platform = platform
   vi.resetModules()
   workspace = await import('../src/lib/workspace.svelte')
+  loaded.push(workspace)
   await platform.autosave.put(officeFile('report', 'Report.docx', 'declined work'))
   await workspace.openFile((await platform.files.get('report'))!)
   expect(declined).toHaveBeenCalled()
@@ -529,6 +546,7 @@ it('recovery copies no tab claims are offered in one notice, to restore or disca
   vi.resetModules()
   vi.clearAllMocks()
   workspace = await import('../src/lib/workspace.svelte')
+  loaded.push(workspace)
   await workspace.restoreSession('home')
   const [, discardAll] = offer()
   await platform.autosave.put(officeFile('b', 'Untitled.md', 'newer'))
@@ -541,6 +559,7 @@ it('recovery copies no tab claims are offered in one notice, to restore or disca
   vi.resetModules()
   vi.clearAllMocks()
   workspace = await import('../src/lib/workspace.svelte')
+  loaded.push(workspace)
   await workspace.restoreSession('home')
   expect(f.notify.mock.calls.map(([m]: unknown[]) => (m as () => string)())).toContain(
     'recoveryAvailable',
@@ -750,6 +769,7 @@ it('an unsaved new document comes back after a crash', async () => {
   // a crash: no unload handler, no last capture; the next start reads what is stored
   vi.resetModules()
   workspace = await import('../src/lib/workspace.svelte')
+  loaded.push(workspace)
   await workspace.restoreSession('home')
   const restored = workspace.workspace.tabs[0]!
   expect(restored.kind).toBe('code')
@@ -784,6 +804,7 @@ it('in Safari the restore notices say copies last 7 days unless installed', asyn
     vi.resetModules()
     f.notify.mockClear()
     workspace = await import('../src/lib/workspace.svelte')
+    loaded.push(workspace)
     const { install } = await import('../src/lib/install.svelte')
     install.copiesExpire = safari
     await workspace.restoreSession('home')

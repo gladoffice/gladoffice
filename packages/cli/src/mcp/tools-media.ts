@@ -1,0 +1,387 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
+import { LIBRARY_SORTS } from '@gladoffice/music-library/sort'
+import { OPS_JSON, READ_THEN_APPLY, type ToolSpec } from './tool-spec'
+
+/** The table's media tools: music, image, 3D, SVG and audio (in table order). */
+export const MEDIA_TOOLS: ToolSpec[] = [
+  {
+    name: 'music_read',
+    command: 'music',
+    verb: 'read',
+    readOnly: true,
+    description:
+      "A .gladmusic score: a summary and the score as text (the music editor AI's view): tracks, then each section bar by bar, chords as symbol@beat, notes as pitch/duration (r rest, ~ tie). music_apply targets its section ids and 1-based bars and notes.",
+    positionals: [{ key: 'file', description: 'path of the .gladmusic' }],
+    options: [{ key: 'section', description: 'only this section id' }],
+  },
+  {
+    name: 'music_apply',
+    command: 'music',
+    verb: 'apply',
+    description:
+      'Edit a .gladmusic score with a batch of ops, listed by name: read guide("music", <group>) for their fields first. ' +
+      READ_THEN_APPLY +
+      'Atomic: a rejected op writes nothing. detail.check counts the checker findings.',
+    positionals: [{ key: 'file', description: 'path of the .gladmusic' }],
+    options: [
+      {
+        key: 'ops',
+        kind: OPS_JSON,
+        typed: 'music-ops',
+        description: 'JSON array of music ops, every entry with "op"',
+        required: true,
+      },
+      'dry-run',
+      'out',
+      'force',
+    ],
+  },
+  {
+    name: 'image_read',
+    command: 'image',
+    verb: 'read',
+    readOnly: true,
+    description:
+      'A picture (PNG, PSD, TIFF, TGA) as text: size, layers top first with their index from the bottom, the selection and history; section pixels: the main colours.',
+    positionals: [{ key: 'file', description: 'path of the picture' }],
+    options: [{ key: 'section', choices: ['layers', 'selection', 'history', 'pixels'] }],
+  },
+  {
+    name: 'image_apply',
+    command: 'image',
+    verb: 'apply',
+    description:
+      'Edit a picture with a batch of ops, listed by name: read guide("image", <group>) for their fields first. Atomic: a rejected op writes nothing. Ops needing a browser or a model are refused here.',
+    positionals: [{ key: 'file', description: 'path of the picture' }],
+    options: [
+      {
+        key: 'ops',
+        kind: OPS_JSON,
+        typed: 'image-ops',
+        description: 'JSON array of image ops',
+        required: true,
+      },
+      'dry-run',
+      'out',
+      'force',
+    ],
+  },
+  {
+    name: 'music_check',
+    command: 'music',
+    verb: 'check',
+    readOnly: true,
+    description:
+      'Check a .gladmusic score: bars not full, notes out of range, unknown chords or keys, values out of range, open slurs and hairpins; each finding with section, bar, note and track.',
+    positionals: [{ key: 'file', description: 'path of the .gladmusic' }],
+  },
+  {
+    name: 'create_music',
+    command: 'music',
+    verb: 'create',
+    description:
+      'Create a song (.gladmusic) from the starter: chords with pad, arpeggio, bass and drums playing and an empty melody track to write with music_apply; or from ABC notation (abc). Ready-made music: music_library_search.',
+    options: [
+      { key: 'out', description: 'output .gladmusic path (required)', required: true },
+      'title',
+      { key: 'key', description: '"D major", "A minor" (default C major)' },
+      { key: 'bpm', kind: 'number', description: 'tempo (default by style)' },
+      { key: 'meter', description: '3/4, 6/8 (default 4/4)' },
+      {
+        key: 'chords',
+        description:
+          '"C G Am F" one bar each, or bars split by | ("C | G | Am F"); default C G Am F twice',
+      },
+      {
+        key: 'style',
+        choices: ['pop', 'ballad', 'ambient', 'piano'],
+        description: 'the band (default pop)',
+      },
+      {
+        key: 'abc',
+        kind: 'inline-abc',
+        description:
+          'the song as ABC notation (its first tune) instead of the starter; then only title applies',
+      },
+      'force',
+    ],
+  },
+  {
+    name: 'music_render',
+    command: 'music',
+    verb: 'render',
+    readOnly: true,
+    description:
+      "Render a .gladmusic score to WAV, MP3 or FLAC with the music editor's synthesizer (detail has seconds, peak and RMS dBFS and silent), or its notation to PDF, SVG or PNG as the editor prints it (PNG needs a local Chrome, Chromium or Edge). Ogg is not available here.",
+    positionals: [{ key: 'file', description: 'path of the .gladmusic' }],
+    options: [
+      {
+        key: 'out',
+        description: 'output .wav, .mp3, .flac, .pdf, .svg or .png path (required)',
+        required: true,
+      },
+      {
+        key: 'format',
+        choices: ['wav', 'mp3', 'flac', 'pdf', 'svg', 'png'],
+        description: 'default: the out extension',
+      },
+      {
+        key: 'no_accompaniment',
+        option: 'no-accompaniment',
+        kind: 'boolean',
+        description: 'pdf, svg, png: the notes tracks only',
+      },
+      { key: 'bits', kind: 'integer', description: 'WAV 16 or 24 (default 16); FLAC (default 24)' },
+      { key: 'start', kind: 'number', description: 'seconds' },
+      { key: 'end', kind: 'number', description: 'seconds' },
+      'force',
+    ],
+  },
+  {
+    name: 'music_harmonize',
+    command: 'music',
+    verb: 'harmonize',
+    readOnly: true,
+    description:
+      'Chords suggested from the melody of a section: per slot bar, beat, degree, score and alternatives. Changes nothing; the harmonize or set_chord ops apply them.',
+    positionals: [{ key: 'file', description: 'path of the .gladmusic' }],
+    options: [
+      { key: 'section', description: 'section id', required: true },
+      { key: 'bar', kind: 'integer', description: 'first bar' },
+      { key: 'to_bar', option: 'to-bar', kind: 'integer', description: 'last bar' },
+      { key: 'track', description: 'melody track' },
+      { key: 'voice', kind: 'integer', description: '1-8' },
+    ],
+  },
+  {
+    name: 'music_library_search',
+    command: 'music',
+    verb: 'search',
+    readOnly: true,
+    description:
+      'Search the GladOffice music library (about 1,100 instrumental pieces for videos, slides, podcasts, games…) by words (names, styles, countries, moods, uses, instruments) and filters; each filter is a comma-separated list, any value matching. Then music_library_open.',
+    positionals: [{ key: 'query', description: 'words, any language', optional: true }],
+    options: [
+      { key: 'style', description: 'style ids, groups or regions' },
+      {
+        key: 'mood',
+        description: 'calm, happy, playful, epic… (no match lists the moods there are)',
+      },
+      { key: 'use', description: 'video, podcast, game…' },
+      { key: 'instrument', description: 'piano, guitar…' },
+      { key: 'place', description: 'china, ireland…' },
+      { key: 'tempo', description: 'slow, medium, fast' },
+      { key: 'length', description: 'short, medium, long, extended' },
+      { key: 'loop', description: 'only seamless loops' },
+      { key: 'sort', choices: LIBRARY_SORTS },
+      'limit',
+      { key: 'lang', description: 'names in this language' },
+    ],
+  },
+  {
+    name: 'music_library_open',
+    command: 'music',
+    verb: 'open',
+    description: 'Copy a music library piece into a new .gladmusic file.',
+    positionals: [{ key: 'id', description: 'a piece id from music_library_search' }],
+    options: [
+      { key: 'out', description: 'output .gladmusic path (required)', required: true },
+      'force',
+    ],
+  },
+  {
+    name: 'model3d_read',
+    command: 'model3d',
+    verb: 'read',
+    readOnly: true,
+    description:
+      'A 3D scene (.glb; also reads .gltf, .obj, .stl): settings, node count and triangles, the node tree (id, kind, name, transform in metres and degrees unless default, shape or recipe and params, material, light or camera) and any animation (duration, fps, model clips, tracks with key counts). model3d_apply targets its ids.',
+    positionals: [{ key: 'file', description: 'path of the .glb' }],
+    options: [
+      'node',
+      { key: 'keys', description: "one node's animation keys in full" },
+      { key: 'limit', description: 'list at most this many nodes, the rest counted (default 200)' },
+    ],
+  },
+  {
+    name: 'model3d_apply',
+    command: 'model3d',
+    verb: 'apply',
+    description:
+      'Edit a 3D scene (.glb) with a batch of ops, listed by name: read guide("3d", <group>) for their fields first (gallery, recipe: parametric objects; animation: keys and clips). ' +
+      READ_THEN_APPLY +
+      'Atomic: a rejected op writes nothing. Writes GLB; detail.check counts checker findings.',
+    positionals: [{ key: 'file', description: 'path of the .glb' }],
+    options: [
+      {
+        key: 'ops',
+        kind: OPS_JSON,
+        typed: 'model3d-ops',
+        description: 'JSON array of ops, each with "op"',
+        required: true,
+      },
+      'dry-run',
+      { key: 'out', description: 'write this .glb instead of in place' },
+      'force',
+    ],
+  },
+  {
+    name: 'model3d_check',
+    command: 'model3d',
+    verb: 'check',
+    readOnly: true,
+    description:
+      'Check a 3D scene: objects below the ground, identical objects stacked, no light or camera, a scene too heavy for the editor; findings name their node ids.',
+    positionals: [{ key: 'file', description: 'path of the .glb' }],
+  },
+  {
+    name: 'model3d_library_search',
+    command: 'model3d',
+    verb: 'search',
+    readOnly: true,
+    description:
+      'Search the CC0 model library: ids, names, categories, sizes in metres and triangles. Add a result with {"op":"add","node":{"kind":"model","library":"<id>"}} in model3d_apply. Says so when the library is not installed.',
+    positionals: [
+      { key: 'query', description: 'words of the name or tags, such as "office chair"' },
+    ],
+    options: [
+      {
+        key: 'category',
+        description:
+          'furniture, office, electronics, kitchen, food, buildings, street, nature, vehicles, space, people, animals, props or shapes',
+      },
+      { key: 'limit', kind: 'integer', description: 'results at most (default 20)' },
+    ],
+  },
+  {
+    name: 'model3d_create',
+    command: 'model3d',
+    verb: 'create',
+    description:
+      'Create a 3D scene (.glb), empty or with a first batch of model3d_apply ops; a rejected op writes nothing.',
+    options: [
+      { key: 'out', description: 'output .glb path (required)', required: true },
+      {
+        key: 'ops',
+        kind: OPS_JSON,
+        typed: 'model3d-ops',
+        description: 'JSON array of ops, each with "op"',
+      },
+      'force',
+    ],
+  },
+  {
+    name: 'svg_read',
+    command: 'svg',
+    verb: 'read',
+    readOnly: true,
+    description:
+      'An SVG drawing (.svg) as JSON: artboard, layer tree (geometry, style, transform, bone), bones, IK and tracks (keys [time, value, easing]); long path data is cut unless in ids. svg_apply targets its ids.',
+    positionals: [{ key: 'file', description: 'path of the .svg' }],
+    options: [
+      {
+        key: 'ids',
+        kind: 'list',
+        description: 'only these layers, path data in full',
+      },
+      { key: 'time', kind: 'number', description: 'values at this ms' },
+    ],
+  },
+  {
+    name: 'svg_apply',
+    command: 'svg',
+    verb: 'apply',
+    description:
+      'Edit an SVG drawing (.svg) with a batch of ops, listed by name: read guide("svg", <group>) for their fields first. ' +
+      READ_THEN_APPLY +
+      "Atomic: a rejected op writes nothing. Writes an SVG any browser plays, the editor's model inside.",
+    positionals: [{ key: 'file', description: 'path of the .svg' }],
+    options: [
+      {
+        key: 'ops',
+        kind: OPS_JSON,
+        typed: 'svg-ops',
+        description: 'JSON array of ops, each with "op"',
+        required: true,
+      },
+      'dry-run',
+      { key: 'out', description: 'write this .svg instead of in place' },
+      'force',
+    ],
+  },
+  {
+    name: 'svg_create',
+    command: 'svg',
+    verb: 'create',
+    description: 'Create an empty SVG drawing (.svg) to fill with svg_apply.',
+    options: [
+      { key: 'out', description: 'output .svg path (required)', required: true },
+      { key: 'width', kind: 'number', description: 'px', required: true },
+      { key: 'height', kind: 'number', description: 'px', required: true },
+      { key: 'background', description: '#rrggbb' },
+      'force',
+    ],
+  },
+  {
+    name: 'audio_read',
+    command: 'audio',
+    verb: 'read',
+    readOnly: true,
+    description:
+      'A WAV or FLAC file as the Audio editor AI sees it: rate, channels, length, and per track its id, clips, loudness (LUFS), peak, quiet stretches and sections (consecutive parts of similar level: from, to, rmsDb, peakDb, clicks). Never the samples.',
+    positionals: [{ key: 'file', description: 'path of the .wav or .flac' }],
+  },
+  {
+    name: 'audio_apply',
+    command: 'audio',
+    verb: 'apply',
+    description:
+      'Edit a WAV or FLAC file with a batch of ops (seconds), listed by name: read guide("audio", <group>) for their fields first. ' +
+      READ_THEN_APPLY +
+      'Atomic: a rejected op writes nothing. Saves the mix.',
+    positionals: [{ key: 'file', description: 'path of the .wav or .flac' }],
+    options: [
+      {
+        key: 'ops',
+        kind: OPS_JSON,
+        typed: 'audio-ops',
+        description: 'JSON array of audio ops, every entry with "op"',
+        required: true,
+      },
+      'dry-run',
+      { key: 'out', description: '.wav or .flac path (default: in place)' },
+      { key: 'bits', kind: 'integer', description: '16 or 24 (default: the source)' },
+      'force',
+    ],
+  },
+  {
+    name: 'audio_check',
+    command: 'audio',
+    verb: 'check',
+    readOnly: true,
+    description:
+      'Check a WAV or FLAC file: clipping, loudness against a target, silence at the start or end, DC offset.',
+    positionals: [{ key: 'file', description: 'path of the .wav or .flac' }],
+    options: [{ key: 'target', kind: 'number', description: 'LUFS (default -16)' }],
+  },
+  {
+    name: 'audio_render',
+    command: 'audio',
+    verb: 'render',
+    readOnly: true,
+    description: 'Write the mix of a WAV or FLAC file as WAV, FLAC or MP3.',
+    positionals: [{ key: 'file', description: 'path of the .wav or .flac' }],
+    options: [
+      { key: 'out', description: 'output .wav, .flac or .mp3 path (required)', required: true },
+      { key: 'format', choices: ['wav', 'flac', 'mp3'], description: 'default: the out extension' },
+      { key: 'bits', kind: 'integer', description: 'WAV or FLAC 16 or 24 (default: the source)' },
+      {
+        key: 'bitrate',
+        kind: 'integer',
+        description: 'MP3 kbit/s (default 192)',
+      },
+      'force',
+    ],
+  },
+]

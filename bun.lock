@@ -26,6 +26,7 @@
         "@tiptap/core": "^3.31.0",
         "@univerjs/sheets-formula": "^0.25.1",
         "@xmldom/xmldom": "^0.9.12",
+        "esbuild": "^0.25.12",
         "eslint": "^10.8.0",
         "eslint-plugin-react-hooks": "^7.1.1",
         "eslint-plugin-svelte": "^3.23.0",
@@ -43,6 +44,7 @@
         "prettier": "^3.9.6",
         "prettier-plugin-svelte": "^4.1.1",
         "three": "0.187.0",
+        "typescript": "^5.9.3",
         "typescript-eslint": "^8.65.0",
         "vite": "^7.3.7",
         "vitest": "^4.1.12",
@@ -985,11 +987,11 @@
       "version": "0.1.0",
       "dependencies": {
         "@gladoffice/agent-core": "*",
+        "fflate": "^0.8.3",
       },
       "devDependencies": {
         "@playwright/test": "^1.61.1",
         "fake-indexeddb": "^6.2.4",
-        "fflate": "^0.8.3",
         "typescript": "^5.9.3",
         "vite": "^7.3.7",
         "vitest": "^4.1.12",

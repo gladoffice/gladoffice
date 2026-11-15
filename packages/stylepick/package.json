@@ -23,12 +23,14 @@
     "./engine/dark": "./src/engine/dark.ts",
     "./prompt/strings-fr": "./src/prompt/strings-fr.ts",
     "./engine/resolve": "./src/engine/resolve.ts",
-    "./picker/subjects": "./src/picker/subjects.ts"
+    "./picker/subjects": "./src/picker/subjects.ts",
+    "./tokens": "./src/tokens/index.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "validate": "bun tools/validate.ts"
+    "validate": "bun tools/validate.ts",
+    "bundle": "bun tools/export/bundles.ts"
   },
   "dependencies": {
     "@gladoffice/artboard": "*",

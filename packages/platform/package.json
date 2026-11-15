@@ -20,6 +20,7 @@
     "./text": "./src/text.ts",
     "./text-legacy": "./src/text-legacy.ts",
     "./magic": "./src/magic.ts",
+    "./mobile": "./src/mobile.ts",
     "./yield-to-main": "./src/yield-to-main.ts",
     "./worker-task": "./src/worker-task.ts",
     "./trusted-types": "./src/trusted-types.ts",
@@ -34,7 +35,6 @@
     "test:browser": "playwright test --config tests/browser/playwright.config.ts"
   },
   "devDependencies": {
-    "fflate": "^0.8.3",
     "typescript": "^5.9.3",
     "vitest": "^4.1.12",
     "fake-indexeddb": "^6.2.4",
@@ -43,6 +43,7 @@
   },
   "gladofficeNotice": "SPDX-License-Identifier: Apache-2.0",
   "dependencies": {
-    "@gladoffice/agent-core": "*"
+    "@gladoffice/agent-core": "*",
+    "fflate": "^0.8.3"
   }
 }

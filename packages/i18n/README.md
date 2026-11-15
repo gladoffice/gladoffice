@@ -16,7 +16,7 @@ One entry, `.` (`src/index.ts`). The parts that matter:
 - `format(template, params, lang)`: placeholders and `{n, plural, …}` via `Intl.PluralRules`.
 - `platformShortcuts`, `macShortcutsToWin`, `IS_MAC`, `joinList`.
 - `createI18n`, `defineStrings`, `LangDicts`: typed dictionaries (used by `packages/docs-core`).
-- `getUiLang`, `setUiLang`, `onUiLangChange`; the font-name exports of `src/font-names.ts`.
+- The font-name exports of `src/font-names.ts`.
 
 ## Layout
 

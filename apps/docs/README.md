@@ -11,7 +11,7 @@ agent dock needs it too.
 ## Public API
 
 No `exports`: the shell loads `src/web/index.ts` (`mountEditor`; named in
-`apps/web/vite.config.ts`). `save()` only serializes (`src/web/README.md`).
+`kindBuild` in `apps/web/src/shell-registry.ts`, read by `apps/web/config/build-env.ts`). `save()` only serializes (`src/web/README.md`).
 
 ## Layout
 
