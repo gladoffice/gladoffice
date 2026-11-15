@@ -7,8 +7,9 @@ import { makeFixture } from '../engine/helpers/fixtures';
 import { initI18n, changeLanguage } from '@/app/i18n';
 import WatermarkDialog from '@/app/components/dialogs/WatermarkDialog.svelte';
 import HeaderFooterDialog from '@/app/components/dialogs/HeaderFooterDialog.svelte';
+import PageNumbersDialog from '@/app/components/dialogs/PageNumbersDialog.svelte';
 import { decorationActions, type DecorationActionGuard } from '@/app/document/decoration-actions';
-import type { WatermarkSpec, HeaderFooterSpec } from '@/engine/pdfium/decorations';
+import type { WatermarkSpec, HeaderFooterSpec, PageNumberSpec } from '@/engine/pdfium/decorations';
 import { documentStore } from '@/app/stores/documentStore';
 
 const mounted: ReturnType<typeof mount>[] = [];
@@ -25,7 +26,12 @@ afterEach(async () => {
   vi.restoreAllMocks();
   documentStore.getState().close();
 });
-for (const kind of ['watermark', 'headerFooter'] as const) {
+const dialogs = {
+  watermark: WatermarkDialog,
+  headerFooter: HeaderFooterDialog,
+  pageNumbers: PageNumbersDialog,
+};
+for (const kind of ['watermark', 'headerFooter', 'pageNumbers'] as const) {
   it.each(['cancel', 'dispose', 'document'] as const)(
     `PDF ${kind} insertion captures its source and aborts pending ${kind} on %s`,
     async (reason) => {
@@ -34,7 +40,10 @@ for (const kind of ['watermark', 'headerFooter'] as const) {
       const submit = vi
         .spyOn(decorationActions, kind)
         .mockImplementation(
-          (_spec: WatermarkSpec | HeaderFooterSpec, current?: DecorationActionGuard) => {
+          (
+            _spec: WatermarkSpec | HeaderFooterSpec | PageNumberSpec,
+            current?: DecorationActionGuard,
+          ) => {
             guard = current;
             return new Promise<boolean>((done) => {
               resolve = done;
@@ -42,7 +51,7 @@ for (const kind of ['watermark', 'headerFooter'] as const) {
           },
         );
       const onClose = vi.fn();
-      const view = mount(kind === 'watermark' ? WatermarkDialog : HeaderFooterDialog, {
+      const view = mount(dialogs[kind], {
         target: document.body,
         props: { onClose },
       });
