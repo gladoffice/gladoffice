@@ -152,6 +152,8 @@ export class Tab {
    * created here: its dock warns once that a file's text can carry instructions.
    */
   fromFile = false
+  /** the user chose this kind for the file (Open a file as hex): `EditorContext.chosen` */
+  chosen = false
   /** the canvas of a new blank design (Home's Website & App card) */
   blank?: DesignBlank
   /**

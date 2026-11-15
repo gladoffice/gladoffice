@@ -137,6 +137,7 @@ export async function openFile(
       await platform.autosave.remove(file.id, recovery)
     }
     const tab = createTab(kind, file, undefined, show)
+    if (chosen) tab.chosen = true
     if (template) {
       tab.named = false
       tab.saveAsFirst = true

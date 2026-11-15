@@ -204,6 +204,8 @@ it('choosing Hex asks for any file and opens it as hex whatever its type', async
     ['hex', 'png'],
     ['hex', 'notes'],
   ])
+  // the viewer is told the user chose it, so it says nothing of a format it cannot open
+  expect(workspace.workspace.tabs.every((tab) => tab.chosen)).toBe(true)
 })
 
 it("a viewer's new link asks for a file of its formats and makes no document", async () => {

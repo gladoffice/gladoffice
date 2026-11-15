@@ -179,6 +179,9 @@ A file no editor or viewer claims is never just refused.
 - **Hex viewer** (kind `hex`, `packages/viewer-hex`, on `@gladoffice/viewer-kit`; Apache-2.0, own
   code). Read-only. Above the dump one notice line: "This format cannot be opened; shown
   as hex", the file size and the detected type ("Unknown" when the table has no match).
+  When the user chose the hex viewer for the file (Open a file as hex, below) the line holds
+  only the size and the type: the shell passes `EditorContext.chosen`, and the old sentence
+  stays for the automatic fallback (owner decision, 2026-11-15). Not kept across a reload.
   The dump is the classic three columns (offset, 16 bytes in hex, the bytes as ASCII with
   `.` for the rest), monospace, **virtualised**: only the visible rows are in the DOM, so
   a 64 MiB file scrolls smoothly. Keyboard: arrow keys, Page Up/Down, Home/End scroll.
@@ -213,6 +216,7 @@ Acceptance (`packages/viewer-hex/tests/hex.test.ts`):
 - `only the visible rows are rendered for a large file`
 - `the notice shows the size and the detected type`
 - `the hex viewer offers no Save As formats`
+- `a file the user chose to open as hex shows only its size and type`
 
 E2E (`e2e/web/unknown-file.spec.ts`): `a binary file with an unknown extension opens as
 hex with the notice`, `a text file with a binary extension opens in Code & Text`,
