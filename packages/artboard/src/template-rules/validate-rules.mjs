@@ -13,6 +13,7 @@ import { fullWidthFindings } from './fill-full-width-core.mjs'
 import { textOverlapFindings } from './no-negative-text-gap-core.mjs'
 import { PARALLAX_MIN_RATE, parallaxRates } from '../animation/parallax-rate.mjs'
 import { elementKind, isDecorative } from './decorative.mjs'
+import * as composite from './composite-rules.mjs'
 
 const COLOR_RE = /^(#[0-9a-fA-F]{3,8}|rgba?\([\d.,\s%]+\)|transparent)$/
 const CAPS = new Set(['none', 'arrow', 'triangle', 'circle', 'square', 'bar'])
@@ -308,7 +309,7 @@ const validParams = (v) =>
 
 // the keyframes effect's list (KF_MAX_LENGTH, MAX_KEYFRAMES and the limits in
 // packages/artboard/src/animation/effects/keyframes.ts; docs/spec/video.md, 5)
-const KF_MAX_LENGTH = 49152
+const KF_MAX_LENGTH = 131072
 const MAX_KEYFRAMES = 64
 const KEYFRAME_LIMITS = {
   offset: [0, 1],
@@ -374,13 +375,9 @@ function keyframesProblem(kf) {
       if (range) {
         if (!(Number.isFinite(v) && v >= range[0] && v <= range[1]))
           return `${at} ${field} must be a number in ${range[0]}–${range[1]}`
-      } else if (field === 'inset') {
-        if (
-          !Array.isArray(v) ||
-          v.length !== 4 ||
-          !v.every((n) => Number.isFinite(n) && n >= 0 && n <= 100)
-        )
-          return `${at} inset must be [top, right, bottom, left], each 0–100 (%)`
+      } else if (composite.CLIP_FIELDS.has(field)) {
+        const problem = composite.clipFieldProblem(field, v)
+        if (problem) return `${at} ${problem}`
       } else if (field === 'ease') {
         if (
           typeof v !== 'string' ||
@@ -391,7 +388,7 @@ function keyframesProblem(kf) {
       } else return `${at} unknown field "${field}"`
     }
   }
-  return null
+  return composite.keyframeClipsProblem(list)
 }
 
 // every page transition the editor plays (TransitionEffect in packages/artboard/src/types.ts)
@@ -1122,6 +1119,7 @@ function checkElement(errors, el, W, H, path, cat) {
     !(el.depth === null || (Number.isFinite(el.depth) && el.depth >= -1 && el.depth <= 1))
   )
     errors.push(`${where}: depth must be a number in −1–1 or null`)
+  composite.checkComposite(el, where, errors, cat.warnings) // own mask and blend (masks-blend.md)
 
   // a picture cut to a shape: a shape of the library, on pictures only (AUTHORING.md)
   if (el.mask !== undefined) {

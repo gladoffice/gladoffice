@@ -94,7 +94,8 @@ export function blendProblem(v, type) {
 }
 
 /** the clip kind a keyframe names, if any */
-const kindOf = (k) => CLIP_KINDS.find((c) => k[c] !== undefined) ?? (k.round !== undefined ? 'inset' : undefined)
+const kindOf = (k) =>
+  CLIP_KINDS.find((c) => k[c] !== undefined) ?? (k.round !== undefined ? 'inset' : undefined)
 
 /**
  * What is wrong with a keyframe list's clips as a whole (each field already in range), or

@@ -732,7 +732,7 @@ describe('validator: custom motion and absolute starts (docs/spec/video.md, 1 an
       kf([{ offset: 0, ease: 'bounce' }]),
       kf([{ offset: 0, inset: [1, 2, 3] }]),
       // longer than the limit
-      fx({ effect: 'keyframes', params: { kf: `[${' '.repeat(50000)}{"offset":0}]` } }),
+      fx({ effect: 'keyframes', params: { kf: `[${' '.repeat(140000)}{"offset":0}]` } }),
     ]
     const errors = invalid(doc(bad.map((a, i) => shape(`k${i}`, { animation: a }))))
     expect(errors).toHaveLength(bad.length)
@@ -765,5 +765,88 @@ describe('validator: custom motion and absolute starts (docs/spec/video.md, 1 an
       ]),
     )
     expect(errors).toHaveLength(5)
+  })
+})
+
+describe('validator: element masks and blends (docs/spec/motion/masks-blend.md, 10.6)', () => {
+  const kf = (list: unknown) => fx({ effect: 'keyframes', params: { kf: JSON.stringify(list) } })
+  const group = (id: string, children: unknown[], extra: Record<string, unknown> = {}) => ({
+    id,
+    type: 'group',
+    x: 0,
+    y: 0,
+    width: 800,
+    height: 400,
+    rotation: 0,
+    opacity: 1,
+    children,
+    ...extra,
+  })
+
+  it('the validator checks clipShape, blend and keyframe clip shapes', () => {
+    const good = doc([
+      shape('a', { clipShape: { circle: [40, 50, 50] }, blend: 'screen' }),
+      shape('b', { clipShape: { inset: [0, 10, 0, 10], round: 24 }, blend: 'multiply' }),
+      shape('c', { clipShape: { polygon: [0, 0, 60, 0, 40, 100, 0, 100] } }),
+      group('g', [shape('g1')], {
+        clipShape: { ellipse: [50, 40, 50, 50] },
+        animation: kf([
+          { offset: 0, ellipse: [0, 0, 20, 80] },
+          { offset: 1, ellipse: [80, 80, 50, 50] },
+        ]),
+      }),
+      shape('d', {
+        animation: kf([
+          { offset: 0, polygon: [0, 0, 50, 0, 50, 100, 0, 100], ease: 'glide' },
+          { offset: 1, polygon: [0, 0, 100, 0, 100, 100, 0, 100] },
+        ]),
+      }),
+      shape('e', {
+        animation: kf([
+          { offset: 0, inset: [40, 40, 40, 40], round: 400 },
+          { offset: 1, inset: [0, 0, 0, 0], round: 0 },
+        ]),
+      }),
+    ])
+    expect(errorsOf(good)).toEqual([])
+    const bad = doc([
+      shape('k0', { clipShape: { circle: [40, 50] } }),
+      shape('k1', { clipShape: { circle: [40, 50, 50], inset: [0, 0, 0, 0] } }),
+      shape('k2', { clipShape: { polygon: [0, 0, 100, 0] } }),
+      shape('k3', { clipShape: { ellipse: [10, 10, 50, 50], round: 4 } }),
+      shape('k4', { blend: 'normal' }),
+      group('k5', [shape('k5a')], { blend: 'screen' }),
+      shape('k6', { animation: kf([{ offset: 0, circle: [300, 50, 50] }]) }),
+      shape('k7', {
+        animation: kf([
+          { offset: 0, circle: [10, 50, 50] },
+          { offset: 1, ellipse: [10, 10, 50, 50] },
+        ]),
+      }),
+      shape('k8', {
+        animation: kf([
+          { offset: 0, polygon: [0, 0, 100, 0, 50, 100] },
+          { offset: 1, polygon: [0, 0, 100, 0, 100, 100, 0, 100] },
+        ]),
+      }),
+    ])
+    const errors = errorsOf(bad)
+    for (let i = 0; i <= 8; i++)
+      expect(
+        errors.some((e) => e.includes(`k${i}`)),
+        `k${i}`,
+      ).toBe(true)
+    expect(errors.find((e) => e.includes('k5'))).toMatch(/group takes no blend/)
+    expect(errors.find((e) => e.includes('k7'))).toMatch(/one clip shape/)
+    expect(errors.find((e) => e.includes('k8'))).toMatch(/as many points/)
+    // a blended element inside a clipped or animated group: a warning
+    const warned = validateDocument(
+      doc([
+        group('w', [shape('w1', { blend: 'screen' })], { clipShape: { circle: [50, 50, 50] } }),
+      ]),
+      cat,
+    )
+    expect(warned.errors).toEqual([])
+    expect(warned.warnings.some((w: { code: string }) => w.code === 'blend')).toBe(true)
   })
 })

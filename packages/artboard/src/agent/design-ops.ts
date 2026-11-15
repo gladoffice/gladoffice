@@ -577,7 +577,7 @@ function writeFields(el: CanvasElement, set: Record<string, unknown>): void {
   if (filters !== undefined && el.type === 'image')
     el.filters = { ...el.filters, ...(filters as Partial<typeof el.filters>) }
   // a picture's mask is a shape id, an element's clip a shape, its blend a mode; null: none
-  for (const k of NULLS) if (set[k] === null) delete (el as Record<string, unknown>)[k]
+  for (const k of NULLS) if (set[k] === null) delete (el as unknown as Record<string, unknown>)[k]
   // another source is no longer the library picture it showed (editors.md, Library pictures)
   if (set.src !== undefined && el.type === 'image') {
     delete el.picture

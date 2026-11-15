@@ -57,8 +57,9 @@ The `keyframes` effect (docs/spec/video.md, 5, Keyframes effect) animates the cl
   `round` (px, with `inset`). `MotionFrame` carries `ellipse` (`[rx, ry, cx, cy]`) and `round`
   beside its `inset`, `circle` and `polygon`.
 - One clip kind per list: `inset` (with or without `round`), `circle`, `ellipse` or
-  `polygon`. Keyframes that name another kind lose it (cleaned); polygons keep only the
-  keyframes with as many points as the first polygon.
+  `polygon`. The cleaner keeps the first kind it reads and drops the others' fields; a polygon
+  with another point count than the first is dropped; numbers are clamped to their ranges, as
+  every keyframe value. The validator reports each of these as an error instead.
 - `circle`, `ellipse`, `polygon` and `round` hold their nearest keyframe before the first and
   after the last keyframe that names them (no rest value); `inset` keeps its rest (0 0 0 0).
 - A keyframes step that clips replaces the element's `clipShape` (CSS: the animation's
@@ -67,7 +68,8 @@ The `keyframes` effect (docs/spec/video.md, 5, Keyframes effect) animates the cl
 - Every clip writer takes the new fields alike: `frameCss`, the player, the sampler's
   `combine` (one clip property: a later clip replaces every earlier kind) and the compositor.
 - `KF_MAX_LENGTH` becomes 131 072 characters: 64 keyframes with every field at its longest
-  JSON form and a 16-point polygon fit with room.
+  JSON form and a 16-point polygon take about 77 000.
+- The HyperFrames writer carries `ellipse` and `round` (frameCss writes them).
 
 ### 10.4 AI ops
 

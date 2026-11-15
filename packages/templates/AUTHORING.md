@@ -815,6 +815,15 @@ drifts and parallax. `params.kf` is JSON text of a list of 1-64 keyframes:
   keyframe's state: start at `opacity` 0 or `scale` 0, or give the element a `time.start`.
 - Scale and turn are around the element's centre; a group with keyframes moves its children
   as one (a camera).
+- **Masks and blends** (docs/spec/motion/masks-blend.md): a keyframes list may animate one clip
+  shape, `circle` `[r, cx, cy]`, `ellipse` `[rx, ry, cx, cy]`, `polygon` `[x, y, …]` (3-16
+  points, the same count in every keyframe) or `inset` with `round` (corner px), all in % of
+  the box. On a full-frame group holding the next scene, a `circle` growing from `r` 0 to 142
+  is an iris from any point; moving `cx`, `cy` slides a window over a still scene; a
+  `polygon` with a slanted edge is a split screen. A still mask is the element's
+  `clipShape` (the same shapes). `blend` (`screen` for light leaks and glows, `multiply` for
+  duotones, `overlay`, `soft-light` …) goes on an element, not a group, and never inside a
+  clipped or animated group (the validator warns).
 - **One entrance per element.** A second entrance waits at its first frame, which is usually
   invisible: the element disappears until that entrance starts. (A `light-sweep` after a
   `blur-in` hid a product for a second.) Do the extra motion with keyframes, or put the second
