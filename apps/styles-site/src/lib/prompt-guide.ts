@@ -17,8 +17,6 @@ export async function promptGuide(short: boolean, lang = 'en'): Promise<PromptGu
   return guideFrom(await TRANSLATIONS[`../guides/${lang}.json`]?.(), short)
 }
 
-// TODO(arch): import the guides through @gladoffice/artboard exports after the Tailwind merge
-// (tools/check-imports.mjs ALLOWED)
 /** the text from a language's translation where it has it, else the English with its English heading */
 export async function guideFrom(
   own: GuideTranslation | undefined,
@@ -28,10 +26,10 @@ export async function guideFrom(
   const ending = (text: string) => `${text.trim()}\n\n${review}`
   if (!short) {
     if (own?.guide) return { title: own.guideTitle || GUIDE_TITLES.guide, text: ending(own.guide) }
-    const { DESIGN_GUIDE } = await import('../../../../packages/artboard/src/agent/design-guide')
+    const { DESIGN_GUIDE } = await import('@gladoffice/artboard/agent/design-guide')
     return { title: GUIDE_TITLES.guide, text: ending(DESIGN_GUIDE) }
   }
   if (own?.rules) return { title: own.rulesTitle || GUIDE_TITLES.rules, text: ending(own.rules) }
-  const { DESIGN_RULES } = await import('../../../../packages/artboard/src/agent/design-rules')
+  const { DESIGN_RULES } = await import('@gladoffice/artboard/agent/design-rules')
   return { title: GUIDE_TITLES.rules, text: ending(rulesText(DESIGN_RULES)) }
 }

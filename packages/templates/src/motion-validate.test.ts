@@ -740,7 +740,7 @@ describe('validator: custom motion and absolute starts (docs/spec/video.md, 1 an
   })
 
   it('the validator keeps the parser’s kf limit', async () => {
-    const { KF_MAX_LENGTH } = await import('../../artboard/src/animation/effects/keyframes')
+    const { KF_MAX_LENGTH } = await import('@gladoffice/artboard/animation/effects/keyframes')
     const rules = readFileSync(new URL('../scripts/validate-rules.mjs', import.meta.url), 'utf8')
     expect(Number(/const KF_MAX_LENGTH = ([\d_]+)/.exec(rules)![1]!.replace(/_/g, ''))).toBe(
       KF_MAX_LENGTH,

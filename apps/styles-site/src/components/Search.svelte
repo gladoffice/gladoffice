@@ -4,8 +4,7 @@
   // and its synonyms, fetched once on first focus; the results are links to the style pages. In the top bar;
   // on a phone it is a magnifier until focused (CSS, site.css), and Esc leaves it.
   import { fold, matches, queryExpansion, type Entry } from '../lib/search-core'
-  // TODO(arch): use @gladoffice/artboard exports after the Tailwind merge (check-imports)
-  import type { Expansion } from '../../../../packages/artboard/src/search/expand'
+  import type { Expansion } from '@gladoffice/artboard/search/expand'
 
   interface Props {
     lang: string
@@ -42,7 +41,9 @@
         .catch(() => {})
   }
 
-  const results = $derived(query.trim() ? matches(entries, fold(query), expansion).slice(0, 12) : [])
+  const results = $derived(
+    query.trim() ? matches(entries, fold(query), expansion).slice(0, 12) : [],
+  )
   const count = $derived(
     query.trim()
       ? (new Intl.PluralRules(lang).select(results.length) === 'one'

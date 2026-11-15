@@ -21,8 +21,8 @@
  */
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
-import { DESIGN_GUIDE } from '../../../artboard/src/agent/design-guide'
-import { DESIGN_RULES } from '../../../artboard/src/agent/design-rules'
+import { DESIGN_GUIDE } from '@gladoffice/artboard/agent/design-guide'
+import { DESIGN_RULES } from '@gladoffice/artboard/agent/design-rules'
 import {
   GUIDE_KEYS,
   GUIDE_TITLES,

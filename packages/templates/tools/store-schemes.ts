@@ -8,7 +8,7 @@
 // usage: bun tools/store-schemes.ts [--check] [ids...]
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import type { Template } from '../../artboard/src/types'
+import type { Template } from '@gladoffice/artboard/types'
 import { SCHEME_CATEGORIES, sameScheme, storedScheme, withScheme } from './schemes-core'
 
 const DIR = join(import.meta.dir, '..', 'templates')
@@ -16,7 +16,9 @@ const args = process.argv.slice(2)
 const check = args.includes('--check')
 const unknown = args.filter((a) => a.startsWith('--') && a !== '--check')
 if (unknown.length) {
-  console.error(`unknown option ${unknown.join(' ')}; usage: bun tools/store-schemes.ts [--check] [ids...]`)
+  console.error(
+    `unknown option ${unknown.join(' ')}; usage: bun tools/store-schemes.ts [--check] [ids...]`,
+  )
   process.exit(2)
 }
 const only = args
