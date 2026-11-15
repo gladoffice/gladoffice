@@ -967,7 +967,13 @@ export function headerFileErrors(source, site = 'dist') {
  * file's limits, and no file at an address another Worker's route answers
  * (`misrouted(paths)`, apps/web/config/site-workers.ts).
  */
-export function workerSiteErrors(site, files, headers, ownSites = [], misrouted = () => []) {
+export function workerSiteErrors(
+  site,
+  files,
+  headers,
+  ownSites = [],
+  misrouted = /** @type {(paths: string[]) => string[]} */ (() => []),
+) {
   const misplaced = misrouted(files.map(({ path }) => path))
   return [
     ...siteLimitErrors(files, ownSites, site),
@@ -1028,11 +1034,15 @@ function siteOfFile(path, deepestFirst, base = 'dist') {
  */
 export function siteLimitErrors(files, ownSites, base = 'dist') {
   const deepestFirst = [...ownSites].sort((a, b) => b.length - a.length)
+  /** @type {Map<string, { path: string, size: number }[]>} */
   const sites = new Map([[base, []]])
   for (const file of files) {
     const { site, folder } = siteOfFile(file.path, deepestFirst, base)
     if (!sites.has(site)) sites.set(site, [])
-    sites.get(site).push({ ...file, path: file.path.slice(folder.length) })
+    ;/** @type {{ path: string, size: number }[]} */ (sites.get(site)).push({
+      ...file,
+      path: file.path.slice(folder.length),
+    })
   }
   return [...sites].flatMap(([site, list]) =>
     hostLimitErrors(site, list, site === base ? WORKER_FILES : HOST_FILES),
@@ -1452,11 +1462,13 @@ async function main() {
       errors.push(`Service worker cache allowlist guard missing: ${requirement}`)
   const distFiles = siteFiles(dist)
   const pictureSites = report.pictureSites ?? []
-  const ownSites = [
-    !report.templateSite && 'templates/',
-    !report.templateSite && !pictureSites.length && 'templates/img/',
-    !report.fontSite && 'fonts/',
-  ].filter(Boolean)
+  const ownSites = /** @type {string[]} */ (
+    [
+      !report.templateSite && 'templates/',
+      !report.templateSite && !pictureSites.length && 'templates/img/',
+      !report.fontSite && 'fonts/',
+    ].filter(Boolean)
+  )
   // each Worker's folder on its own: the app's, and the style and Knowledge sites built beside it
   const workers = readSiteWorkers(root)
   const counts = {}
