@@ -25,7 +25,7 @@ function block(selector: string): Record<string, string> {
   return props
 }
 
-const light = block('@theme {')
+const light = block('.gladoffice-artboard {')
 const themes = { light, dark: { ...light, ...block(".gladoffice-artboard[data-theme='dark'] {") } }
 
 it("the chosen segment's border reaches 3:1 against the track in both themes", () => {
