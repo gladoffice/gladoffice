@@ -57,8 +57,11 @@ export interface DrawnPage {
   samples?: Map<number, Picture | null>
 }
 
-/** canvases of the frame's size for the work between layers: `page`, `layer`, `mask` */
-export type Scratch = (name: 'page' | 'layer' | 'mask') => {
+/**
+ * canvases of the frame's size for the work between layers: `page`, `layer`, `mask`, `blur`
+ * (a motion-blurred layer's samples) and `film` (the grade, look.ts)
+ */
+export type Scratch = (name: 'page' | 'layer' | 'mask' | 'blur' | 'film') => {
   canvas: CanvasImageSource
   ctx: Ctx2D
 }
@@ -258,6 +261,37 @@ function paintPiece(ctx: Ctx2D, p: PieceOp, page: DrawnPage, at: Mat) {
   ctx.restore()
 }
 
+/**
+ * A motion-blurred layer (blur.ts): its samples added on the `blur` canvas at 1/n opacity
+ * each (`lighter`: the average of their premultiplied colours), then drawn on the frame as
+ * one picture, through a soft blur where the samples lie far apart
+ */
+function drawTrail(
+  ctx: Ctx2D,
+  trail: NonNullable<DrawOp['trail']>,
+  page: DrawnPage,
+  scratch: Scratch,
+  shake?: [number, number],
+) {
+  const b = scratch('blur')
+  const { width, height } = b.ctx.canvas
+  b.ctx.setTransform(1, 0, 0, 1, 0, 0)
+  b.ctx.globalAlpha = 1
+  b.ctx.filter = 'none'
+  b.ctx.globalCompositeOperation = 'source-over'
+  b.ctx.clearRect(0, 0, width, height)
+  b.ctx.globalCompositeOperation = 'lighter'
+  for (const s of trail.ops)
+    drawOp(b.ctx, { ...s, alpha: s.alpha / trail.n, pieces: undefined }, page, scratch, shake)
+  b.ctx.globalCompositeOperation = 'source-over'
+  ctx.save()
+  ctx.setTransform(1, 0, 0, 1, 0, 0)
+  ctx.globalAlpha = 1
+  if (trail.smear) ctx.filter = `blur(${num(trail.smear)}px)`
+  ctx.drawImage(b.canvas, 0, 0)
+  ctx.restore()
+}
+
 function drawOp(
   ctx: Ctx2D,
   op: DrawOp,
@@ -266,7 +300,8 @@ function drawOp(
   shake?: [number, number],
 ) {
   const at = placed(page.placement, shake)
-  if (op.alpha > 0) {
+  if (op.trail) drawTrail(ctx, op.trail, page, scratch, shake)
+  else if (op.alpha > 0) {
     if (!op.masks?.length) paintLayer(ctx, op, page, at, op.alpha)
     else {
       // masked: the layer on its own canvas, each mask cut out of it, then on the frame

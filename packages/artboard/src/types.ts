@@ -12,6 +12,8 @@
 import type { ElementRole, PageRole, SectionKind } from './roles'
 import type { EasingId } from './animation/easing'
 import type { SfxId } from '@gladoffice/music-core/sfx-ids'
+import type { DocMotion, FilmSettings } from './types-motion'
+export type { DocMotion, FilmSettings, MotionPolicy } from './types-motion'
 
 export type Fill = string | GradientFill
 
@@ -399,29 +401,6 @@ export interface PageCamera {
   direction?: 'right' | 'left' | 'up' | 'down'
 }
 
-/** what auto-animate chose for the document, and its motion seed (docs/spec/motion.md, 1.9) */
-export interface DocMotion {
-  /** seeds every effect's randomness; absent: the template id, else the document id */
-  seed?: string
-  /** the motion family (docs/spec/motion.md, 3) */
-  family?: string
-  /** the effects the document draws from (docs/spec/motion.md, 7.5) */
-  palette?: string[]
-  version?: number
-  /**
-   * how a published website or app treats motion (docs/spec/motion.md, 9.27); absent:
-   * `system`. Decks and designs ignore it
-   */
-  policy?: MotionPolicy
-}
-
-/**
- * A website's or app's motion for its visitors: none, none but the hover effects, the
- * visitor's system setting (`prefers-reduced-motion`), or full motion whatever the system
- * asks (docs/spec/motion.md, 9.27)
- */
-export type MotionPolicy = 'never' | 'hover-only' | 'system' | 'always'
-
 /** PowerPoint's slide transitions the show plays (`random` picks one each time) */
 export type TransitionEffect =
   | 'fade'
@@ -736,6 +715,8 @@ interface ElementBase {
    * from `start` (absent: 0) until `end` (absent: the scene's end); other kinds keep it
    */
   time?: ElementTime
+  /** false: never motion-blurred in a video's export (docs/spec/motion/film-post.md, 10.1) */
+  motionBlur?: false
   /** what the tablet and phone widths change (websites; docs/spec/auto-layout.md) */
   responsive?: Responsive
   /**
@@ -1762,6 +1743,8 @@ export interface ArtboardDocument {
   template?: string
   /** the motion seed and what auto-animate chose (docs/spec/motion.md, 1.9) */
   motion?: DocMotion
+  /** a video's motion blur, grade and grain (docs/spec/motion/film-post.md, 10.1) */
+  film?: FilmSettings
   /** shades made from colours (docs/spec/editors.md, Shades), at most 8 */
   ramps?: ColorRamp[]
   /**

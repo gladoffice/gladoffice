@@ -101,6 +101,8 @@ export interface LayerMeta {
   glyphs?: { from: number; to: number; step: number }[]
   /** a hand-drawn boil's frames, each captured once */
   boil?: number[]
+  /** never motion-blurred: an element opted out (docs/spec/motion/film-post.md, 10.1) */
+  still?: true
 }
 
 export interface PageMeta {
@@ -180,6 +182,11 @@ export interface DrawOp {
   boil?: number
   /** pieces drawn right after the layer */
   pieces?: PieceOp[]
+  /**
+   * motion blur (blur.ts): the layer drawn as the average of these `n` sub-frame ops (an op
+   * missing: not drawn then), then through a blur of `smear` output px
+   */
+  trail?: { ops: DrawOp[]; n: number; smear?: number }
 }
 
 const pct = (n: number, of: number) => (n / 100) * of
