@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { tick, untrack } from 'svelte'
+  import { isEditableTarget as typing } from '@gladoffice/ui/editable-target'
   import {
     ChevronDown,
     ChevronUp,
@@ -217,10 +218,6 @@
       timeline.clip = null
   })
 
-  const typing = (target: EventTarget | null) => {
-    const el = target as HTMLElement | null
-    return !!el && (el.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName))
-  }
   const toggle = () => (timeline.playing ? timeline.pause() : timeline.play())
   /** Space on a button, or on a block or edge reached with the keyboard, is its own; a block
    *  focused by a press (drag.ts) leaves Space to Play */

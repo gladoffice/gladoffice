@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { sharedHelpers, uiShapes } from '../config/shared-helpers'
+import { editorHelpers, sharedHelpers, uiShapes } from '../config/shared-helpers'
 import { sharedLibraryChunk } from '../config/shared-library-chunk'
 
 const repo = resolve(__dirname, '../../..')
@@ -19,13 +19,6 @@ describe('shared helpers in the svelte chunk', () => {
       // the menu placement every right-click menu uses: its own 3 KB chunk put Slides,
       // Design and Music one request over their budgets (and cost the shell a request)
       'packages/ui/src/menu-position.ts',
-      // the reuse audit's helpers that several first opens share: each was a chunk of its
-      // own, one request more in Docs, Sheets, Code, Music, Audio, PDF, SVG, Image and the
-      // viewers' openings
-      'packages/platform/src/escape.ts',
-      'packages/platform/src/base64.ts',
-      'packages/platform/src/lazy-agent-surface.ts',
-      'packages/ui/src/editable-target.ts',
     ]
     for (const file of files) {
       expect(sharedHelpers.test(`/repo/${file}`)).toBe(true)
@@ -33,21 +26,38 @@ describe('shared helpers in the svelte chunk', () => {
         /^\s*import\s(?!type\s)[^'"]*['"]/m,
       )
     }
-    // the viewers' lazy dictionaries import only `@gladoffice/i18n`, which is in that chunk
-    const lazyStrings = 'packages/i18n/src/lazy-strings.ts'
-    expect(sharedHelpers.test(`/repo/${lazyStrings}`)).toBe(true)
-    expect(
-      [
-        ...readFileSync(resolve(repo, lazyStrings), 'utf8').matchAll(
-          /^\s*import\s(?!type\s)[^'"]*['"]([^'"]+)['"]/gm,
-        ),
-      ].map((match) => match[1]),
-    ).toEqual(['./index'])
-    // the package part path loads on use only (PowerPoint and 3D import)
-    expect(sharedHelpers.test('/repo/packages/platform/src/part-path.ts')).toBe(false)
     expect(sharedHelpers.test('/repo/packages/platform/src/trusted-types.test.ts')).toBe(false)
     expect(sharedHelpers.test('/repo/packages/platform/src/timed-worker.ts')).toBe(false)
     expect(sharedHelpers.test('/repo/packages/ui/tests/menu-position.test.ts')).toBe(false)
+  })
+})
+
+describe("the editors' shared helpers", () => {
+  it("join the FileMenu chunk the editors open with, not the shell's initial svelte chunk", () => {
+    // the reuse audit's helpers: each was a chunk of its own (one request more in many
+    // first opens), and in the svelte chunk they cost the shell's first load 0.7 KB Brotli
+    const files = [
+      'packages/platform/src/escape.ts',
+      'packages/platform/src/base64.ts',
+      'packages/platform/src/lazy-agent-surface.ts',
+      'packages/ui/src/editable-target.ts',
+      'packages/i18n/src/lazy-strings.ts',
+    ]
+    for (const file of files) {
+      expect(editorHelpers.test(`/repo/${file}`)).toBe(true)
+      expect(sharedHelpers.test(`/repo/${file}`)).toBe(false)
+      expect(sharedLibraryChunk(`/repo/${file}`)).toBe('FileMenu')
+      // nothing outside @gladoffice/i18n, which is in the svelte chunk
+      const imports = [
+        ...readFileSync(resolve(repo, file), 'utf8').matchAll(
+          /^\s*import\s(?!type\s)[^'"]*['"]([^'"]+)['"]/gm,
+        ),
+      ].map((match) => match[1])
+      expect(imports.every((name) => name === './index')).toBe(true)
+    }
+    // the package part path loads on use only (PowerPoint and 3D import)
+    expect(editorHelpers.test('/repo/packages/platform/src/part-path.ts')).toBe(false)
+    expect(editorHelpers.test('/repo/packages/platform/tests/escape.test.ts')).toBe(false)
   })
 })
 

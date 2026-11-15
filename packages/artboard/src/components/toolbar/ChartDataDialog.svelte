@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { ClipboardPaste, Plus, X } from 'lucide'
+  import { IS_MAC } from '@gladoffice/i18n'
   import { editor } from '../../store/editorStore.svelte'
   import type { ChartData, ChartElement } from '../../types'
   import { t } from '../../i18n'
@@ -68,7 +69,7 @@
       // no permission: the paste event needs none
       toast(
         t('Press {key} to paste', {
-          key: /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘V' : 'Ctrl+V',
+          key: IS_MAC ? '⌘V' : 'Ctrl+V',
         }),
       )
       return
