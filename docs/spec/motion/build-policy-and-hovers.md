@@ -508,7 +508,8 @@ and PowerPoint are unchanged. The blur is the filter cost `text-blur` already ha
 of 12 blurred segments at once applies to all three). In the video export blurred segments are drawn by
 the player frame by frame, as `text-blur`'s always were; unblurred ones stay cut from glyph
 pictures. The stagger's default depends on the split, so the registry holds none for it:
-the Animate panel shows the split's default.
+the Animate panel shows the split's default (`effects/text-stagger.ts`, from the effects' own
+numbers) and follows a change of the split; a stagger set back to it is removed.
 
 **Word swap** (`word-swap`, entrance, label "Word swap", group text). One text element
 shows several words in turn in the same place, each leaving upwards through a mask while
@@ -529,14 +530,17 @@ the next rises in, and ends on the element's own text.
   fly in of the element's own text (lossy, listed); video: exact.
 - The Animate panel shows `words` as a text field ("Words before the text, separated by a
   vertical bar": a `|` in a dictionary key marks its context, i18n.md), `swap` as a range and the split choice; the field is a new `text` parameter control
-  (`ParamSpec` `control: 'text'`, at most 200 characters).
+  (`ParamSpec` `control: 'text'`; its `max`, 200, is the field's `maxlength`). Each change
+  of the words, the swap time or the split is one undo step.
 
 Acceptance (`animation/effects/text-params.test.ts`, `animation/effects/word-swap.test.ts`,
 `components/panels` tests): `stagger sets the time between segments`, `distance sets how
 far a segment rises`, `blur starts each segment blurred and ends sharp`, `absent parameters
 keep today's look`, `word swap shows each word in turn and ends on the element's text`,
 `word swap with no words is a text rise`, `a static export shows the element's own text`,
-`the Animate panel shows the words field for word swap`.
+`the Animate panel shows the words field for word swap`, `the panel's stagger default is the
+split's`, `the words field is limited to 200 characters`, `stagger shows the split's default
+when absent`, `word swap edits its words, swap time and split, each as one undo step`.
 
 ### 9.36 Nothing shows before an entrance starts (2026-11-14)
 

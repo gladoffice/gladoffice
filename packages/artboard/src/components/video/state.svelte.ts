@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // The timeline's view state (docs/spec/video.md, 3): the playhead on the video's clock,
-// playing, the preview stage, zoom, snapping, the panel's fold, the selected clip. None
-// of it is saved in the document; the fold and the zoom are kept in this browser.
+// playing, the preview stage, zoom, snapping, the beat grid, the panel's fold, the selected
+// clip. None of it is saved in the document; the fold, the zoom and the beat grid's toggle
+// are kept in this browser.
+import { beatGrid, beatTargets } from '../../video/beats'
 import type { PaneSize } from '../panels/paneSize'
 
 /** the panel's height, transport bar included (Splitter keeps it per document kind); by
@@ -22,6 +24,7 @@ const ZOOM_DEFAULT = 80
 
 const FOLD_KEY = 'artboard:timeline-collapsed'
 const ZOOM_KEY = 'artboard:timeline-zoom'
+const BEATS_KEY = 'artboard:timeline-beats'
 
 function read(key: string): string | null {
   try {
@@ -80,6 +83,12 @@ class TimelineState {
   /** px a second */
   zoom = $state(clampZoom(Number(read(ZOOM_KEY) ?? ZOOM_DEFAULT)))
   snap = $state(true)
+  /** the Beat grid toggle (docs/spec/video.md, 3, Beat grid): on by default */
+  beats = $state(read(BEATS_KEY) !== '0')
+  /** the video's beat grid, with the tempos looked up for it (the panel keeps it current) */
+  grid = $state.raw<ReturnType<typeof beatGrid>>(null)
+  /** ms on the video's clock the tracks reach (the panel keeps it current) */
+  reach = $state(0)
   collapsed = $state(read(FOLD_KEY) === '1')
   height = $state(TIMELINE.default)
   /** the audio clip selected (its popover, Delete) */
@@ -95,6 +104,19 @@ class TimelineState {
   setZoom(z: number) {
     this.zoom = clampZoom(z)
     write(ZOOM_KEY, String(Math.round(this.zoom * 10) / 10))
+  }
+  toggleBeats() {
+    this.beats = !this.beats
+    write(BEATS_KEY, this.beats ? '1' : '0')
+  }
+  /**
+   * The beats every timeline drag snaps to beside its other targets, ms on the clock of a
+   * scene starting at `sceneStart` (0: the video's clock): none unless snapping and the
+   * beat grid are on and the video has a tempo.
+   */
+  beatSnaps(sceneStart = 0): number[] {
+    if (!this.snap || !this.beats || !this.grid) return []
+    return beatTargets(this.grid, -sceneStart, this.reach - sceneStart, sceneStart)
   }
   toggleCollapsed() {
     this.collapsed = !this.collapsed

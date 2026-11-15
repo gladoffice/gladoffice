@@ -12,14 +12,30 @@ import {
 
 const docs = motionShowcase(NO_NAMES)
 
-/** errors the page or an editor frame reports */
-function collectErrors(page: Page): string[] {
+const NOT_FOUND = 'Failed to load resource: the server responded with a status of 404 (Not Found)'
+
+/**
+ * Errors the page or an editor frame reports. The design editor opens with its Templates
+ * panel, whose previews show template pictures; a sparse build has none
+ * (e2e/web/ci-specs.ts) and the showcase does not test them, so a 404 for a template picture
+ * is left out. (The service worker fetches them, past any route; console messages carry no
+ * URL, so the responses are counted.)
+ */
+function collectErrors(page: Page): () => string[] {
   const errors: string[] = []
+  let missingPictures = 0
   page.on('pageerror', (error) => errors.push(error.message))
   page.on('console', (m) => {
     if (m.type() === 'error' && !isReportOnlyNotice(m.text())) errors.push(m.text())
   })
-  return errors
+  page.on('response', (r) => {
+    if (r.status() === 404 && new URL(r.url()).pathname.startsWith('/templates/img/'))
+      missingPictures++
+  })
+  return () => {
+    let skip = missingPictures
+    return errors.filter((e) => !(e === NOT_FOUND && skip-- > 0))
+  }
 }
 
 test.describe.configure({ timeout: 180_000 })
@@ -77,7 +93,7 @@ for (const key of SHOWCASE_KEYS) {
       await expect(ended).toBeVisible()
       await page.keyboard.press('ArrowRight')
     }
-    expect(errors).toEqual([])
+    expect(errors()).toEqual([])
   })
 }
 
