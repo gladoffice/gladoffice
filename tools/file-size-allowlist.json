@@ -49,7 +49,7 @@
   "packages/artboard/src/export/gladoffice-file.ts": 1546,
   "packages/artboard/src/export/html/flow.ts": 1399,
   "packages/artboard/src/layout/convert.ts": 1449,
-  "packages/artboard/src/store/editorStore.svelte.ts": 1644,
+  "packages/artboard/src/store/editorStore.svelte.ts": 1636,
   "packages/artboard/src/types.ts": 1864,
   "packages/artboard/src/utils/drawn.ts": 1115,
   "packages/artboard/src/utils/drawnReal.ts": 1604,
