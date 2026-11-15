@@ -45,7 +45,6 @@
   "packages/artboard/src/utils/drawn.ts": 1115,
   "packages/artboard/src/utils/drawnReal.ts": 1604,
   "packages/artboard/src/utils/scheme.ts": 1103,
-  "packages/cli/src/formats/docx.ts": 1617,
   "packages/cli/src/formats/xlsx-dsl.ts": 1305,
   "packages/cli/src/formats/xlsx.ts": 1602,
   "packages/docs-core/src/ai/table-ops.ts": 1097,
