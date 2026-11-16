@@ -3,7 +3,7 @@
   "description": "GIF is the old image format for small animations, limited to 256 colours. Learn its limits and make or convert GIF free in your browser, no upload.",
   "h1": "GIF",
   "name": "Graphics Interchange Format",
-  "lead": "GIF is an image format from the 1980s that is still used for short, looping animations. Each frame has at most 256 colours.",
+  "lead": "GIF is an image format from the 1980s that is still used for short, looping animations.",
   "facts": [
     {
       "label": "Extension",

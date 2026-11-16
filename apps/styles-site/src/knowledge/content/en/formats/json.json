@@ -100,7 +100,7 @@
   "apps": [
     {
       "app": "text",
-      "text": "Opens it by default with highlighting, and converts it to YAML, TOML, XML or CSV through File › Save As….",
+      "text": "Opens it by default, with highlighting.",
       "src": [
         "apps/web/src/file-kind.ts editors code",
         "docs/spec/conversions.md §5"
@@ -108,7 +108,7 @@
     },
     {
       "app": "sheet",
-      "text": "Through File › Open with › Spreadsheet: shows a list of records as a sheet and saves it back as JSON.",
+      "text": "Shows a list of records as a sheet and saves it back as JSON.",
       "src": [
         "docs/spec/conversions.md §6",
         "apps/web/src/file-kind.ts editorChoices json"

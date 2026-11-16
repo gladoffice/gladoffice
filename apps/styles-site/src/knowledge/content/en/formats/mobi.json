@@ -93,7 +93,7 @@
   "apps": [
     {
       "app": "ebook",
-      "text": "Reads the book with contents, bookmarks, highlights and notes, and saves it as EPUB, AZW3, PDF or DOCX.",
+      "text": "Reads it with contents, bookmarks, highlights and notes, and saves it as EPUB, AZW3, PDF or DOCX.",
       "src": [
         "docs/spec/viewers.md › E-book",
         "docs/spec/viewers.md › Kinds"

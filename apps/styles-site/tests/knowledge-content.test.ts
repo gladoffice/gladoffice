@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { makeContent } from '../src/knowledge/lib/content'
 import { CONTENT } from '../src/knowledge/lib/content-files'
 import { questionIssues } from '../src/knowledge/lib/questions'
-import { formatIssue, validatePage, type Faq } from '../src/knowledge/lib/schema'
+import { formatIssue, repeatedSentences, validatePage, type Faq } from '../src/knowledge/lib/schema'
 
 /** every object in a file, with its JSON path */
 function* objects(value: unknown, path = ''): Generator<[Record<string, unknown>, string]> {
@@ -39,6 +39,57 @@ describe('knowledge content', () => {
           missing.push(`${page.id}: ${path || '(page)'}`)
       }
     expect(missing).toEqual([])
+  })
+
+  it('every app page follows the app page structure', () => {
+    const headings = (id: string, h2s: string[]) =>
+      validatePage(
+        'apps',
+        {
+          ...CONTENT.byId.get(id)!.en,
+          sections: h2s.map((h2) => ({ h2, paragraphs: ['A fact.'], src: ['x'] })),
+        },
+        { file: 'f', english: true },
+      ).map((i) => `${i.field}: ${i.reason}`)
+    expect(
+      headings('apps/slides', [
+        'Opening PowerPoint files',
+        'Saving and exporting',
+        'With other apps',
+        'Browser support',
+        'Limits',
+      ]),
+    ).toEqual([])
+    expect(headings('apps/slides', ['Limits'])).toEqual([])
+    // the owner's example: a fonts section of its own, and a section out of order
+    expect(headings('apps/slides', ['Fonts']).join()).toContain('is not a section of an app page')
+    expect(headings('apps/slides', ['Limits', 'Saving and exporting']).join()).toContain(
+      'comes after',
+    )
+    expect(headings('apps/slides', ['Limits', 'Limits']).join()).toContain('comes after')
+    // and every page does
+    expect(CONTENT.issues.filter((i) => i.field.startsWith('sections')).map(formatIssue)).toEqual([])
+  })
+
+  it('no sentence is said twice on a page or on two app or format pages', () => {
+    expect(
+      repeatedSentences([
+        ['apps/a', { lead: 'The file stays on your own device. It opens fast.', glance: [{ label: 'X', text: 'The file stays on your own device.' }] }],
+        ['apps/b', { lead: 'Saving ends with a check that fixes what Excel would refuse.' }],
+        ['formats/c', { faq: [{ q: 'Q?', a: 'Saving ends with a check that fixes what Excel would refuse.' }] }],
+        // short sentences, meta fields and table cells may repeat
+        ['formats/d', { title: 'The file stays on your device.', lead: 'It opens fast.', compare: { rows: [{ label: 'a', cells: ['Every browser and program, everywhere', 'Every browser and program, everywhere'] }] } }],
+      ]),
+    ).toEqual([
+      'apps/a: "the file stays on your own device" twice (lead, glance[0].text)',
+      'apps/b, formats/c: "saving ends with a check that fixes what excel would refuse"',
+    ])
+    expect(
+      repeatedSentences([
+        ['pages.json', CONTENT.index.en],
+        ...CONTENT.pages.map((p) => [p.id, p.en] as [string, unknown]),
+      ]),
+    ).toEqual([])
   })
 
   it('the validator names the file, the field and the reason', () => {
@@ -149,7 +200,7 @@ describe('knowledge content', () => {
     ).toContain('the steps')
     const glance = CONTENT.byId.get('apps/text')!.en as { glance: { text: string }[] }
     expect(
-      withFaq('apps/text', [q('Which encodings?', glance.glance[3]!.text), ...own(1)]).join(),
+      withFaq('apps/text', [q('Which languages?', glance.glance[0]!.text), ...own(1)]).join(),
     ).toContain("restates the page's hero, glance or facts")
     expect(reasons('repeats')).toEqual([])
     expect(reasons('restates')).toEqual([])

@@ -2,7 +2,7 @@
   "title": "Free design app for posters, social posts and flyers | GladOffice",
   "description": "Design social posts, flyers, posters, resumes and invitations from templates in your browser. Export PNG, JPG, PDF, SVG or video. No upload, no account.",
   "h1": "Design posts, posters and flyers in your browser",
-  "lead": "Start from a template or a blank page, place text, images, shapes and charts, and export an image, a PDF, an SVG or a video. Everything runs on your device.",
+  "lead": "Start from a template or a blank page, place text, images, shapes and charts, and export an image, a PDF, an SVG or a video.",
   "fan": [
     "svg",
     "png",
@@ -124,32 +124,34 @@
     {
       "glyph": "file-code",
       "title": "Editable SVG export",
-      "text": "SVG export writes shapes as paths and text as real text, with the fonts it needs embedded.",
+      "text": "SVG export writes shapes as paths and text as real text.",
       "src": [
         "packages/artboard/src/export/svg.ts",
         "docs/spec/fonts.md › Exports (HTML and SVG)"
+      ]
+    },
+    {
+      "glyph": "type",
+      "title": "Fonts on every computer",
+      "text": "The font list has the GladOffice fonts, which are served from our own site, and the fonts on your device. Templates use only GladOffice fonts, so a design looks the same on every computer.",
+      "src": [
+        "docs/spec/editors.md › Design › Fonts",
+        "docs/spec/fonts.md › Exports"
       ]
     }
   ],
   "sections": [
     {
-      "h2": "Fonts",
+      "h2": "Saving and exporting",
       "paragraphs": [
-        "The font list has the GladOffice fonts, which are served from our own site, and the fonts on your device. Templates use only GladOffice fonts, so a design looks the same on every computer. HTML and SVG exports embed the font files they need."
-      ],
-      "src": [
-        "docs/spec/editors.md › Design › Fonts",
-        "docs/spec/fonts.md › Exports"
-      ]
-    },
-    {
-      "h2": "What a PDF export contains",
-      "paragraphs": [
-        "Each page becomes one PDF page, sized at 144 pixels to the inch. Text is real, selectable text in its own font when the font can be embedded; otherwise it is part of the page image, and the notice names the font. Links stay clickable."
+        "Each page becomes one PDF page, sized at 144 pixels to the inch. Text is real, selectable text in its own font when the font can be embedded; otherwise it is part of the page image, and the notice names the font. Links stay clickable.",
+        "HTML and SVG exports embed the font files they need."
       ],
       "src": [
         "packages/artboard/src/export/pdf.ts exportPdf, PX_TO_PT",
-        "docs/spec/editors.md › Design › Acceptance (sizes every PDF page at 144 px to the inch)"
+        "docs/spec/editors.md › Design › Acceptance (sizes every PDF page at 144 px to the inch)",
+        "docs/spec/editors.md › Design › Fonts",
+        "docs/spec/fonts.md › Exports"
       ]
     }
   ],

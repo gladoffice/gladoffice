@@ -55,20 +55,6 @@
           ]
         },
         {
-          "text": "Matches and closes brackets, indents with the Tab key, and offers Find and Replace with regular expressions and Go to line.",
-          "src": [
-            "apps/code/src/CodeEditor.svelte bracketMatching, closeBrackets, indentWithTab",
-            "apps/code/src/strings.ts searchRegexp, goToLine"
-          ]
-        },
-        {
-          "text": "Keeps the line endings and the encoding of a UTF-8 or UTF-16 file; a file in an older encoding is saved as UTF-8 unless you pick its encoding under Save with encoding. An unchanged file is saved byte for byte.",
-          "src": [
-            "docs/spec/conversions.md §1",
-            "docs/spec/editors.md › Code & Text › Saving"
-          ]
-        },
-        {
           "text": "Refuses a `.ts` file that is not text, such as a transport stream video, with the message that it is not a text file.",
           "src": [
             "apps/code/src/strings.ts notText",

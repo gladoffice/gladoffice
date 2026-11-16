@@ -3,7 +3,7 @@
   "description": "PDF keeps a page's layout the same everywhere. Learn what is inside, edit, fill and sign PDFs free in your browser, and convert them to Word or Excel.",
   "h1": "PDF",
   "name": "Portable Document Format",
-  "lead": "A PDF holds finished pages that look the same on every screen and printer. You can read, edit, fill, sign and convert PDFs in the PDF app without uploading them.",
+  "lead": "A PDF holds finished pages that look the same on every screen and printer. You can read, edit, fill, sign and convert PDFs in the PDF app.",
   "facts": [
     {
       "label": "Extension",
@@ -204,21 +204,6 @@
       "src": [
         "apps/pdf/src/locales/en.json quickSign.hint, ribbon.protect.sign, ribbon.protect.validate",
         "general: ISO 32000, digital signatures"
-      ]
-    },
-    {
-      "q": "Can GladOffice save a PDF as PDF/A?",
-      "a": "No. The PDF app opens PDF/A files and can edit them, but it cannot convert a file to PDF/A or check a file against the standard.",
-      "src": [
-        "docs/spec/parity/pdf.md › Convert PDF/A convert + validate"
-      ]
-    },
-    {
-      "q": "Can I open a PDF that has a password?",
-      "a": "Yes. The PDF app asks for the password when it opens the file, and the PDF keeps its password when you save it.",
-      "src": [
-        "apps/pdf/src/locales/en.json dialogs.password.body",
-        "docs/spec/editors.md › PDF Acceptance pdf password protection survives save and rejects a wrong password"
       ]
     }
   ],

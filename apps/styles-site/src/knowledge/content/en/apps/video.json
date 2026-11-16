@@ -2,7 +2,7 @@
   "title": "Play and convert video: MP4, WebM or GIF, no upload | GladOffice",
   "description": "Play MP4, WebM, MOV and M4V in your browser. Cut a part, save a frame as PNG, and convert to WebM, MP4 or an animated GIF. Free, no upload, no account.",
   "h1": "Play, cut and convert video in your browser",
-  "lead": "Open a video, step through it frame by frame, mark the part you need and save it as WebM, MP4 or an animated GIF. The video stays on your device.",
+  "lead": "Open a video, step through it frame by frame, mark the part you need and save it as WebM, MP4 or an animated GIF.",
   "fan": [
     "mov",
     "webm",
@@ -11,30 +11,6 @@
     "m4v"
   ],
   "glance": [
-    {
-      "label": "WebM and MP4",
-      "text": "Offered in File › Save As only when your browser can encode them; checked when the video opens",
-      "src": [
-        "docs/spec/viewers.md › Video",
-        "packages/viewer-video/src/formats.ts videoFormats, browserEnv"
-      ]
-    },
-    {
-      "label": "Animated GIF",
-      "text": "Always offered; at most 480 px wide and 15 frames a second, without sound",
-      "src": [
-        "packages/viewer-video/src/gif.ts GIF_MAX_FPS, GIF_MAX_WIDTH",
-        "apps/web/src/i18n/en.ts saveFormat_video_gif"
-      ]
-    },
-    {
-      "label": "Frame grab",
-      "text": "The frame on screen as a PNG at the video's full size",
-      "src": [
-        "packages/viewer-video/src/encode.ts grabFrame",
-        "packages/viewer-video/src/locales/en.ts saveFrame"
-      ]
-    },
     {
       "label": "New document",
       "text": "None. The Video app opens a file; its link asks you for one",
@@ -98,7 +74,7 @@
     {
       "glyph": "film",
       "title": "Convert to WebM or MP4",
-      "text": "File › Save As writes the video or the marked part as WebM or MP4, when your browser can encode that format.",
+      "text": "File › Save As writes the video or the marked part as WebM or MP4.",
       "src": [
         "docs/spec/viewers.md › Video",
         "packages/viewer-video/src/formats.ts videoFormats",
@@ -128,23 +104,10 @@
   ],
   "sections": [
     {
-      "h2": "What your browser decides",
-      "paragraphs": [
-        "The Video app plays a file with your browser's own video player. Which codecs play depends on the browser and the device. A file the browser cannot decode shows \"This video cannot be played in this browser\".",
-        "WebM and MP4 are written in one of two ways. Where the browser has WebCodecs, the video is converted as fast as your device allows. Elsewhere the browser records the part while a hidden copy plays it, so saving takes as long as the part lasts. A format the browser can write in neither way is left out of Save As. GIF is always offered."
-      ],
-      "src": [
-        "docs/spec/viewers.md › Video",
-        "packages/viewer-video/src/locales/en.ts cannotPlay",
-        "packages/viewer-video/src/formats.ts videoFormats",
-        "packages/viewer-video/src/encode.ts convert, record"
-      ]
-    },
-    {
-      "h2": "What a WebM or MP4 keeps",
+      "h2": "Saving and exporting",
       "list": [
         {
-          "text": "The image size of the video.",
+          "text": "A WebM or MP4 keeps the image size of the video.",
           "src": [
             "packages/viewer-video/src/encode.ts convert (no size option)",
             "node_modules/mediabunny/src/conversion.ts needsTranscode width, height"
@@ -177,29 +140,31 @@
           "src": [
             "node_modules/mediabunny/src/conversion.ts alpha default discard"
           ]
+        },
+        {
+          "text": "An animated GIF takes a frame every 1/15 of a second, so it has at most 15 frames a second. A video wider than 480 px is scaled down to 480 px wide; a smaller one keeps its size. Each frame gets its own palette of up to 256 colours, frames that do not change are merged into one longer frame, and the GIF loops forever. A GIF has no sound. There is no length limit, so mark a short part to keep the file small.",
+          "src": [
+            "packages/viewer-video/src/gif.ts gifTimes, gifSize, writeGif quantize 256, same, repeat: 0",
+            "packages/viewer-video/tests/gif.test.ts a GIF is at most 480 px wide and 15 frames a second"
+          ]
         }
       ]
     },
     {
-      "h2": "What an animated GIF gets",
+      "h2": "Browser support",
       "paragraphs": [
-        "A frame is taken every 1/15 of a second, so a GIF has at most 15 frames a second. A video wider than 480 px is scaled down to 480 px wide; a smaller one keeps its size. Each frame gets its own palette of up to 256 colours, frames that do not change are merged into one longer frame, and the GIF loops forever. A GIF has no sound. There is no length limit, so mark a short part to keep the file small."
+        "The Video app plays a file with your browser's own video player. Which codecs play depends on the browser and the device. A file the browser cannot decode shows \"This video cannot be played in this browser\". A MOV from a phone or a camera can use a codec your browser does not have.",
+        "WebM and MP4 are written in one of two ways. Where the browser has WebCodecs, the video is converted as fast as your device allows. Elsewhere the browser records the part while a hidden copy plays it, so saving takes as long as the part lasts. A format the browser can write in neither way is left out of Save As."
       ],
       "src": [
-        "packages/viewer-video/src/gif.ts gifTimes, gifSize, writeGif quantize 256, same, repeat: 0",
-        "packages/viewer-video/tests/gif.test.ts a GIF is at most 480 px wide and 15 frames a second"
+        "docs/spec/viewers.md › Video",
+        "packages/viewer-video/src/locales/en.ts cannotPlay",
+        "packages/viewer-video/src/formats.ts videoFormats",
+        "packages/viewer-video/src/encode.ts convert, record"
       ]
     }
   ],
   "faq": [
-    {
-      "q": "Why does my video not play?",
-      "a": "The Video app uses your browser's own player, so it plays only the codecs your browser and device decode. A MOV from a phone or a camera can use a codec your browser does not have. The tab then says \"This video cannot be played in this browser\".",
-      "src": [
-        "docs/spec/viewers.md › Video",
-        "packages/viewer-video/src/locales/en.ts cannotPlay"
-      ]
-    },
     {
       "q": "Can I add text, music or transitions to a video?",
       "a": "Not in this app. It plays and converts a file and never changes it: its File menu has Open, Open with and Save As, and no Save. To make a video with text, music and transitions, use [Video](apps/movie), which builds a new video from scenes and can hold your clip.",

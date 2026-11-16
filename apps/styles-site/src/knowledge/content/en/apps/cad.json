@@ -11,15 +11,6 @@
   ],
   "glance": [
     {
-      "label": "Saves as",
-      "text": "SVG, PNG (4096 px on the longer side) and PDF (one vector page), from File › Save As",
-      "src": [
-        "docs/spec/viewers.md › CAD drawing (Save As)",
-        "packages/viewer-cad/src/viewer.svelte.ts converters svg, png, pdf",
-        "packages/viewer-cad/src/png.ts PNG_SIDE"
-      ]
-    },
-    {
       "label": "Reads",
       "text": "ASCII and binary DXF, from R12 to 2018",
       "src": [
@@ -92,7 +83,7 @@
     {
       "glyph": "file-output",
       "title": "Save as SVG, PNG or PDF",
-      "text": "Save As writes the layers you can see, on the background you chose, with the real line colours. The PDF is one A3-sized vector page.",
+      "text": "Save As writes the layers you can see, on the background you chose, with the real line colours. The PDF is one A3-sized vector page. The PNG is 4096 px on the longer side.",
       "src": [
         "docs/spec/viewers.md › CAD drawing (Save As, As built)",
         "packages/viewer-cad/tests/convert.test.ts"
@@ -101,7 +92,7 @@
   ],
   "sections": [
     {
-      "h2": "What is not shown",
+      "h2": "Limits",
       "list": [
         {
           "text": "Only model space; paper-space layouts are not shown.",

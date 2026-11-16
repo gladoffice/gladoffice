@@ -50,7 +50,7 @@
       "h2": "M4V in GladOffice",
       "paragraphs": [
         "The [Video app](apps/video) hands an M4V to your browser as an MP4, so it plays wherever your browser plays the codec inside. A protected M4V does not play: the app says \"This video cannot be played in this browser\".",
-        "An M4V that plays can be saved as MP4, WebM or an animated GIF. Saving the whole video as MP4 copies the image and sound without re-encoding."
+        "Saving the whole video as MP4 copies the image and sound without re-encoding."
       ],
       "src": [
         "packages/viewer-video/src/viewer.svelte.ts TYPES m4v video/mp4",

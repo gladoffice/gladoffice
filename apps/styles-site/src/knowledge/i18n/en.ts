@@ -80,13 +80,13 @@ export default {
   appPageLine: 'The {app} app',
   conversionLine: '{from} to {to}',
 
-  // the end call of each page type
+  // the end call of each page type; the suite's promises are the intro's alone (No repeats)
   endApp: 'Ready when you are',
-  endAppText: 'No download needed to start. Open a file and it stays on your device.',
+  endAppText: 'Open a file or start a new one.',
   endFormat: 'Open {format} files',
-  endFormatText: 'It opens in your browser and stays on your device.',
+  endFormatText: 'Open a file to see what is inside.',
   endConvert: 'Convert your file',
-  endConvertText: 'It opens in your browser and the result is saved on your device.',
+  endConvertText: 'Open your file, then save it in the new format.',
 
   // index pages and the hub
   editors: 'Editors',
@@ -102,6 +102,12 @@ export default {
   allConversions: 'All conversions',
   waysIn: 'Three ways in',
   common: 'Common pages',
+  // the /formats filter (Page templates › Index pages); {count} of {total} formats shown
+  filterFind: 'Find a format',
+  filterCategory: 'Category',
+  filterAll: 'All categories',
+  filterCount: '{count} of {total} formats',
+  filterNone: 'No format matches.',
   convertFrom: 'From {category}',
   // the conversion diagrams (Conversion diagrams); {list} is the formats' names, comma-separated
   mapHeading: 'What converts to what',

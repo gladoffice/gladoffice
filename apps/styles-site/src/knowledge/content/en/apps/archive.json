@@ -2,7 +2,7 @@
   "title": "Open ZIP, 7z, TAR and GZ files online, no upload | GladOffice",
   "description": "Look inside ZIP, 7z, TAR, GZ and TGZ archives in your browser, open files in their app, extract folders and save as ZIP. Free, no upload, no account.",
   "h1": "Open and extract ZIP, 7z, TAR and GZ archives in your browser",
-  "lead": "See every file in an archive, open one in its app with a double click, extract a few files or all of them, and turn a 7z or TAR into a ZIP. The archive stays on your device.",
+  "lead": "See every file in an archive, open one in its app with a double click, extract a few files or all of them, and turn a 7z or TAR into a ZIP.",
   "fan": [
     "tar",
     "7z",
@@ -19,17 +19,8 @@
       ]
     },
     {
-      "label": "Does not open",
-      "text": "RAR, encrypted archives, `.tar.bz2` and `.tar.xz`",
-      "src": [
-        "packages/viewer-archive/src/archive.ts readArchive",
-        "packages/viewer-archive/src/locales/en.ts rar, encrypted",
-        "apps/web/src/file-kind.ts binaryExtensions"
-      ]
-    },
-    {
-      "label": "Limits",
-      "text": "500 MB for one file and 2 GB in total, unpacked",
+      "label": "Unpacks at most",
+      "text": "500 MB a file and 2 GB in total",
       "src": [
         "packages/viewer-archive/src/archive.ts ENTRY_LIMIT, TOTAL_LIMIT"
       ]
@@ -67,10 +58,13 @@
     {
       "glyph": "file-down",
       "title": "Download in any browser",
-      "text": "In a browser that cannot write to a folder, one file downloads as itself and several files download together as one ZIP named after the archive.",
+      "text": "Writing into a folder needs Chrome or Edge on a computer. In Firefox and Safari one file downloads as itself, and several files download together as one ZIP named after the archive, which keeps their folder paths.",
       "src": [
         "packages/viewer-archive/src/viewer.svelte.ts extract",
-        "packages/viewer-archive/tests/viewer.test.ts without a folder picker, Extract all downloads one zip"
+        "packages/viewer-archive/tests/viewer.test.ts without a folder picker, Extract all downloads one zip",
+        "packages/viewer-archive/src/extract.ts folderPicker",
+        "general: File System Access API showDirectoryPicker browser support, MDN",
+        "packages/viewer-archive/src/extract.ts extractTo, zipOf"
       ]
     },
     {
@@ -97,7 +91,7 @@
     {
       "glyph": "shield-check",
       "title": "Guard against zip bombs",
-      "text": "A file that would unpack to more than 500 MB, and every file that would take the total past 2 GB, is listed as **Too large to unpack** and never unpacked. Files unpack into a buffer of their stated size, so a false size cannot grow it.",
+      "text": "A file that would unpack past the limit, and every file that would take the total past it, is listed as **Too large to unpack** and never unpacked; the others still open and extract. Files unpack into a buffer of their stated size, so a false size cannot grow it.",
       "src": [
         "docs/spec/viewers.md › Archive",
         "packages/viewer-archive/src/archive.ts applyLimits",
@@ -133,7 +127,7 @@
   ],
   "sections": [
     {
-      "h2": "What the Archive app cannot open",
+      "h2": "Limits",
       "list": [
         {
           "text": "RAR archives. The app says \"RAR archives are not supported.\" Comic books in RAR (`.cbr`) are not opened either.",
@@ -164,39 +158,29 @@
             "packages/viewer-archive/src/zip.ts unpack",
             "packages/viewer-archive/src/locales/en.ts method"
           ]
+        },
+        {
+          "text": "A `.tar.gz` or `.tgz` that unpacks to more than 2 GB is refused with \"This archive is too large to open.\"",
+          "src": [
+            "packages/viewer-archive/src/archive.ts ENTRY_LIMIT, TOTAL_LIMIT, applyLimits",
+            "packages/viewer-archive/src/gzip.ts readGzip",
+            "packages/viewer-archive/src/locales/en.ts tooLarge, tooLargeArchive",
+            "packages/viewer-archive/src/sevenzip.ts read7z blocked"
+          ]
+        },
+        {
+          "text": "In a solid 7z, files are packed together in blocks. A block that unpacks to more than 2 GB keeps every file in it from being unpacked.",
+          "src": [
+            "packages/viewer-archive/src/archive.ts ENTRY_LIMIT, TOTAL_LIMIT, applyLimits",
+            "packages/viewer-archive/src/gzip.ts readGzip",
+            "packages/viewer-archive/src/locales/en.ts tooLarge, tooLargeArchive",
+            "packages/viewer-archive/src/sevenzip.ts read7z blocked"
+          ]
         }
-      ]
-    },
-    {
-      "h2": "Sizes and memory",
-      "paragraphs": [
-        "One file may unpack to at most 500 MB and all files together to 2 GB. Files over the limit stay in the list, marked **Too large to unpack**, and the others still open and extract. A `.tar.gz` or `.tgz` that unpacks to more than 2 GB is refused with \"This archive is too large to open.\"",
-        "In a solid 7z, files are packed together in blocks. A block that unpacks to more than 2 GB keeps every file in it from being unpacked."
-      ],
-      "src": [
-        "packages/viewer-archive/src/archive.ts ENTRY_LIMIT, TOTAL_LIMIT, applyLimits",
-        "packages/viewer-archive/src/gzip.ts readGzip",
-        "packages/viewer-archive/src/locales/en.ts tooLarge, tooLargeArchive",
-        "packages/viewer-archive/src/sevenzip.ts read7z blocked"
       ]
     }
   ],
   "faq": [
-    {
-      "q": "Does extracting keep the folders?",
-      "a": "Yes. When you extract into a folder, each file is written at its path inside the archive, with its subfolders. Several files downloaded together come as one ZIP that also keeps the paths.",
-      "src": [
-        "packages/viewer-archive/src/extract.ts extractTo, zipOf"
-      ]
-    },
-    {
-      "q": "Why can I not choose a folder when I extract?",
-      "a": "Writing into a folder needs the browser's File System Access API. Chrome and Edge on a computer have it; Firefox and Safari do not. There the files download instead.",
-      "src": [
-        "packages/viewer-archive/src/extract.ts folderPicker",
-        "general: File System Access API showDirectoryPicker browser support, MDN"
-      ]
-    },
     {
       "q": "Why do some file names show strange characters?",
       "a": "A ZIP that does not mark its names as UTF-8 is read as UTF-8 when the bytes allow it, and as Latin-1 otherwise. Names written in another code page, for example by older Windows tools in Chinese or Russian, can then show the wrong characters.",

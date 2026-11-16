@@ -114,7 +114,7 @@
     },
     {
       "app": "image",
-      "text": "Draws the SVG as an image to retouch and saves it as PNG, JPEG, WebP, AVIF, TIFF, PSD, GIF, TGA, BMP or ICO.",
+      "text": "Draws the SVG as an image to retouch.",
       "src": [
         "docs/spec/image-editor.md › Formats",
         "packages/image-editor/src/shell.svelte.ts FORMATS"

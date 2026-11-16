@@ -103,7 +103,7 @@
   ],
   "sections": [
     {
-      "h2": "How the sound is written",
+      "h2": "Saving and exporting",
       "paragraphs": [
         "The export mixes every clip, effect sound and music track into one audio track. Your browser encodes it: AAC in an MP4 where it can, else Opus. Where the browser can encode no audio, the video is saved without sound and a notice says so. An animated GIF never has sound."
       ],
@@ -156,13 +156,6 @@
       "src": [
         "docs/spec/video.md › 11. Video and audio elements as clips",
         "apps/web/src/file-kind.ts editors.video (the MP4 opens in the viewer)"
-      ]
-    },
-    {
-      "q": "Why did my video export without sound?",
-      "a": "Your browser could not encode any audio format, so the video was written without sound and the notice said so. Sound is also left out of an animated GIF, APNG or WebP.",
-      "src": [
-        "docs/spec/video.md › 4. Sound in the preview and in the export (Encode)"
       ]
     }
   ],

@@ -125,7 +125,7 @@
   ],
   "sections": [
     {
-      "h2": "What the saved file holds",
+      "h2": "Saving and exporting",
       "paragraphs": [
         "Save writes a plain `.svg`. Its animation is CSS, so a browser, a web page or an `<img>` plays it without any script. The editor's own model, with keyframes, easing, layer names and bones, rides along inside the file's metadata.",
         "If another program changes the drawing, the SVG Vector editor notices that the artwork no longer matches its model. It then reads the drawing as it is now and says so when timeline animation had to be dropped."
@@ -135,7 +135,7 @@
       ]
     },
     {
-      "h2": "With Design and Video",
+      "h2": "With other apps",
       "paragraphs": [
         "An SVG drawing can be placed in a [Design](apps/design) or [Video](apps/movie) document as a picture, and its animation plays there. Right-click it and choose **Edit in the SVG Vector editor** to change it in a tab of its own."
       ],
@@ -145,7 +145,7 @@
       ]
     },
     {
-      "h2": "What it does not do yet",
+      "h2": "Limits",
       "list": [
         {
           "text": "One artboard per file; several artboards and exporting only the selection are planned.",

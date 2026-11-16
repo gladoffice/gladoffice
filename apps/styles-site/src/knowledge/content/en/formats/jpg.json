@@ -92,7 +92,7 @@
       "h2": "What the Image app does with JPG",
       "paragraphs": [
         "The Image app opens JPG with the browser's own decoder. File › Save As JPEG asks for a quality from 1 to 100 and shows the size of the file it makes; it starts at 90. A plain Save of a JPG keeps the quality you chose last for it, or 92 if you have not chosen one. JPEG has no transparency, so transparent areas are saved on white.",
-        "When you save a changed image, only the pixels are written: EXIF data such as the date, camera and location is removed. If you have not changed the image, Save keeps the original file. Images larger than 4096 px on the longer side are scaled down when they open."
+        "When you save a changed image, only the pixels are written: EXIF data such as the date, camera and location is removed. If you have not changed the image, Save keeps the original file."
       ],
       "src": [
         "packages/image-editor/src/codec.ts encode QUALITY_START",

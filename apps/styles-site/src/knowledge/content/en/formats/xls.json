@@ -65,8 +65,7 @@
     {
       "h2": "How GladOffice opens XLS",
       "paragraphs": [
-        "The Spreadsheet app opens `.xls` through the document converter, a build of LibreOffice that runs in your browser. Styles, merged cells and column widths come along. The converter is about 35 MB; it downloads the first time you open such a file, or with the full offline install, and works offline after that. A box over the sheet shows the download and conversion with a Cancel button.",
-        "The workbook stays an `.xls`: Save writes it back as `.xls`. Where the converter cannot run, the file opens as a new `.xlsx` copy with values, formulas and date formats only."
+        "The Spreadsheet app opens `.xls` through the document converter, a build of LibreOffice that runs in your browser; a box over the sheet shows the download and the conversion, with a Cancel button. Styles, merged cells and column widths come along, and Save writes the workbook back as `.xls`."
       ],
       "src": [
         "docs/spec/editors.md › Spreadsheet › Through the office converter",
@@ -78,12 +77,6 @@
     {
       "h2": "Limits of the format",
       "list": [
-        {
-          "text": "A sheet holds at most 65,536 rows and 256 columns.",
-          "src": [
-            "general: Excel 97-2003 specifications and limits, Microsoft documentation"
-          ]
-        },
         {
           "text": "Newer Excel features, such as dynamic-array formulas, do not exist in the format.",
           "src": [

@@ -2,7 +2,7 @@
   "title": "Free image editor with layers, in your browser | GladOffice",
   "description": "Edit photos with layers, selections, brushes, retouch tools and curves. Opens PSD, HEIC, TIFF and AVIF. Free, no upload, no account, works offline.",
   "h1": "Edit photos and images in your browser, with layers",
-  "lead": "Open a photo, a screenshot or a Photoshop file, edit it with layers, selections, brushes and retouch tools, and save it as PNG, JPEG, WebP, AVIF, TIFF, PSD, GIF, TGA, BMP or ICO. The image stays on your device.",
+  "lead": "Open a photo, a screenshot or a Photoshop file, edit it with layers, selections, brushes and retouch tools, and save it as PNG, JPEG, WebP, AVIF, TIFF, PSD, GIF, TGA, BMP or ICO.",
   "fan": [
     "webp",
     "png",
@@ -43,14 +43,6 @@
       "text": "White, 1200 × 800 px.",
       "src": [
         "packages/image-editor/src/shell.svelte.ts blankDoc"
-      ]
-    },
-    {
-      "label": "Undo",
-      "text": "The last 100 steps, each listed by name in the History panel.",
-      "src": [
-        "packages/image-editor/src/history.ts maxSteps = 100",
-        "docs/spec/image-editor.md › History panel"
       ]
     },
     {
@@ -175,15 +167,16 @@
     {
       "glyph": "history",
       "title": "History panel",
-      "text": "Every change is a named step. Click a step to go back to it.",
+      "text": "Every change is a named step, and the last 100 are kept. Click a step to go back to it.",
       "src": [
-        "docs/spec/image-editor.md › History panel"
+        "docs/spec/image-editor.md › History panel",
+        "packages/image-editor/src/history.ts maxSteps = 100"
       ]
     },
     {
       "glyph": "maximize-2",
       "title": "Image size and quality",
-      "text": "Image › Image size… sets the width and height in pixels or as a percent, with Keep proportions, and resizes every layer in one step. Save As JPEG, WebP and AVIF has a quality slider that shows the file size.",
+      "text": "Image › Image size… sets the width and height in pixels or as a percent, with Keep proportions, and resizes every layer in one step.",
       "src": [
         "packages/image-editor/src/packs/size.ts",
         "packages/image-editor/src/size/ImageSize.svelte",
@@ -195,7 +188,7 @@
   ],
   "sections": [
     {
-      "h2": "What each format keeps",
+      "h2": "Saving and exporting",
       "list": [
         {
           "text": "[PNG](formats/png) keeps transparency and loses nothing.",
@@ -204,7 +197,7 @@
           ]
         },
         {
-          "text": "[JPEG](formats/jpg) is written on a white background, because JPEG has no transparency, at the quality you choose in Save As (90 to start).",
+          "text": "[JPEG](formats/jpg) is written on a white background, because JPEG has no transparency, at the quality you choose in Save As.",
           "src": [
             "packages/image-editor/src/codec.ts encode",
             "packages/image-editor/src/codec.ts QUALITY_START",
@@ -212,7 +205,7 @@
           ]
         },
         {
-          "text": "[WebP](formats/webp) is written with the browser's own encoder, which Chrome, Edge and Firefox have. Safari has none, so there the file gets PNG data under the `.webp` name. [AVIF](formats/avif) is written with GladOffice's own encoder in every browser. Both take a quality from the slider: WebP starts at 90, AVIF at 60.",
+          "text": "[AVIF](formats/avif) is written with GladOffice's own encoder in every browser, [WebP](formats/webp) with the browser's own.",
           "src": [
             "packages/image-editor/src/codec.ts encode",
             "packages/image-editor/src/formats/avif-encode.ts avifBytes",
@@ -221,19 +214,20 @@
           ]
         },
         {
-          "text": "[PSD](formats/psd) keeps the layers. Every other format saves the image as you see it, with the layers flattened.",
+          "text": "Every format but [PSD](formats/psd) saves the image as you see it, with the layers flattened.",
           "src": [
             "packages/image-editor/src/codec.ts encodeLayers"
           ]
         },
         {
-          "text": "[GIF](formats/gif) turns each visible layer into a frame of an animation, 100 ms apart. An animated GIF you open comes in with one layer per frame, and File › Export frames… saves every layer as a PNG in one ZIP.",
+          "text": "[GIF](formats/gif) turns each visible layer into a frame of a looping animation, from the bottom up, 100 ms apart. File › Export frames… saves every layer as a PNG in one ZIP.",
           "src": [
             "packages/image-editor/src/formats/gif.ts encodeGif",
             "docs/spec/image-editor.md › Formats GIF out",
             "packages/image-editor/src/formats/gif-frames.ts gifFrames",
             "packages/image-editor/src/formats/frames.ts framesZip",
-            "packages/image-editor/src/locales/en.ts exportFrames"
+            "packages/image-editor/src/locales/en.ts exportFrames",
+            "apps/web/src/i18n/en.ts saveFormat_gif"
           ]
         },
         {
@@ -254,6 +248,35 @@
       ]
     },
     {
+      "h2": "Browser support",
+      "list": [
+        {
+          "text": "HEIC opens in Safari, and in Chrome or Edge on Windows or macOS. Firefox and most Linux browsers cannot open it.",
+          "src": [
+            "docs/spec/image-editor.md › Formats HEIC in",
+            "packages/image-editor/src/locales/en.ts heicUnsupported"
+          ]
+        },
+        {
+          "text": "WebP is written with the browser's own encoder, which Chrome, Edge and Firefox have. Safari has none, so there the file gets PNG data under the `.webp` name.",
+          "src": [
+            "packages/image-editor/src/codec.ts encode",
+            "packages/image-editor/src/formats/avif-encode.ts avifBytes",
+            "packages/image-editor/src/codec.ts QUALITY_START",
+            "general: canvas encoding falls back to PNG for a type the browser cannot encode, HTML Living Standard (toBlob, convertToBlob); WebP canvas encoding in Chrome, Edge and Firefox but not Safari, MDN browser compatibility data"
+          ]
+        },
+        {
+          "text": "JPEG XL opens only where the browser decodes it, which today means Safari.",
+          "src": [
+            "docs/spec/image-editor.md › Full picture editor › Formats",
+            "packages/image-editor/src/formats/raw-preview.ts",
+            "packages/image-editor/src/locales/en.ts rawPreview jxlUnsupported"
+          ]
+        }
+      ]
+    },
+    {
       "h2": "Limits",
       "list": [
         {
@@ -264,10 +287,11 @@
           ]
         },
         {
-          "text": "A changed image is saved with its pixels only. Camera data, location and colour profiles are not written.",
+          "text": "A changed image is saved with its pixels only. Camera data, location and colour profiles are not written. An image you have not changed is saved as the original file was.",
           "src": [
             "packages/image-editor/src/codec.ts encode",
-            "packages/image-editor/src/codec.ts encodeLayers"
+            "packages/image-editor/src/codec.ts encodeLayers",
+            "packages/image-editor/src/shell.svelte.ts save"
           ]
         },
         {
@@ -279,14 +303,7 @@
           ]
         },
         {
-          "text": "HEIC opens in Safari, and in Chrome or Edge on Windows or macOS. Firefox and most Linux browsers cannot open it.",
-          "src": [
-            "docs/spec/image-editor.md › Formats HEIC in",
-            "packages/image-editor/src/locales/en.ts heicUnsupported"
-          ]
-        },
-        {
-          "text": "A camera RAW file opens as the preview image the camera stored in it, not the full RAW data, and the editor says so. JPEG XL opens only where the browser decodes it, which today means Safari.",
+          "text": "A camera RAW file opens as the preview image the camera stored in it, not the full RAW data, and the editor says so.",
           "src": [
             "docs/spec/image-editor.md › Full picture editor › Formats",
             "packages/image-editor/src/formats/raw-preview.ts",
@@ -310,25 +327,6 @@
         "docs/spec/image-editor.md › Full picture editor › Formats"
       ],
       "coming": true
-    }
-  ],
-  "faq": [
-    {
-      "q": "Does saving keep the date and location of a photo?",
-      "a": "No. When you change an image, the saved file holds the pixels only, so camera data and location are removed. If you have not changed it, Save keeps the original file as it was.",
-      "src": [
-        "packages/image-editor/src/codec.ts encode",
-        "packages/image-editor/src/shell.svelte.ts save"
-      ]
-    },
-    {
-      "q": "Can I make an animated GIF?",
-      "a": "Yes. Put each frame on its own layer and save as GIF: every visible layer becomes a frame, from the bottom up, 100 ms apart, and the animation loops. An animated GIF you open comes in with one layer per frame.",
-      "src": [
-        "packages/image-editor/src/formats/gif.ts encodeGif",
-        "apps/web/src/i18n/en.ts saveFormat_gif",
-        "packages/image-editor/src/formats/gif-frames.ts gifFrames"
-      ]
     }
   ],
   "related": ["apps/design", "apps/pdf", "apps/svg"]

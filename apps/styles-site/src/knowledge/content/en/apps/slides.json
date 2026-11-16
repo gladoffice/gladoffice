@@ -2,7 +2,7 @@
   "title": "Edit PowerPoint files free in your browser, offline | GladOffice",
   "description": "Open, edit and present PPTX, PPT, ODP and Keynote files in your browser. Speaker notes, presenter view, animations, PDF and video export. No upload.",
   "h1": "Make, edit and present slides in your browser",
-  "lead": "Open PowerPoint, OpenDocument and Keynote files, edit them, present with your notes, and export PDF, images, video or a web page. Your files stay on your device.",
+  "lead": "Open PowerPoint, OpenDocument and Keynote files, edit them, present with your notes, and export PDF, images, video or a web page.",
   "fan": [
     "key",
     "ppt",
@@ -160,7 +160,7 @@
   ],
   "sections": [
     {
-      "h2": "Opening a PowerPoint file",
+      "h2": "Opening PowerPoint files",
       "paragraphs": [
         "A `.pptx` opens straight into the editor. When something looks a little different after import, a strip above the slides says so, and **Details** lists what changed, by slide. Fonts the app has no face for are named there too. Calibri, Cambria, Arial, Times New Roman and Courier New draw in faces with the same measurements.",
         "Objects the editor cannot edit yet, such as some charts, SmartArt without a stored drawing and embedded objects, show as their stored image and are kept byte for byte when you save."
@@ -171,7 +171,7 @@
       ]
     },
     {
-      "h2": "Two file formats",
+      "h2": "Saving and exporting",
       "paragraphs": [
         "A new presentation saves as `.glad`, the GladOffice format that keeps everything the editor can do. A presentation you opened from PowerPoint saves as PowerPoint. You can always export the other one: PowerPoint from File › Export design, or **Project file** for `.glad`.",
         "Some things exist only in `.glad`: for example font weights other than regular and bold, and the typewriter animation, which becomes a wipe in PowerPoint. The export tells you how many elements it could not write."

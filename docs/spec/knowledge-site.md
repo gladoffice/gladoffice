@@ -210,7 +210,8 @@ interface AppPage extends Meta {
   glance: { label: string; text: T; src: string[] }[]
   /** 6–12 things the app does; `glyph` is a Lucide name from the icon data */
   features: { glyph: string; title: string; text: T; src: string[]; coming?: boolean }[]
-  /** free sections after the features (limits, how it compares, browser support) */
+  /** free sections after the features, only the kinds of the app page structure, in its
+   *  order (Page templates › App page structure) */
   sections?: Section[]
   /** conversions planned but not built; the built ones are listed from the conversion pages */
   comingConversions?: Fact[]
@@ -281,6 +282,18 @@ run it on every content file.
   general statement.
 - Titles are what people search for: "Convert HEIC to JPG free, in your browser, no upload |
   GladOffice", "DOCX file: what it is and how to open or convert it | GladOffice".
+- **No repeats** (owner, 2026-11-16): pages are written for search but concise. A fact is
+  said once on a page, in the one place the page structure gives it (lead, glance or facts
+  box, a card, a section, a question), never again in another. The suite's promises (nothing
+  leaves your device, no account or tracking, offline use, AI only when you connect it) are
+  said by the GladOffice intro alone: no lead, card, section, question or end call repeats
+  them; a page's `title` and `description` may name them, because they are what people search
+  for. A sentence that would be the same on several pages belongs once in the page it is
+  about (a converter fact on the app's page, not on every format it opens). The test
+  `no sentence is said twice on a page or on two app or format pages` refuses a sentence of
+  30 characters or more twice in one page's text (`title`, `description`, `h1`, headings,
+  labels, questions and table cells aside) and a sentence of 40 or more on two app or format
+  pages (a facts box's values aside: two formats may share a standard).
 - Every page differs in substance from its neighbours: `png-to-jpg` and `webp-to-jpg` share a
   shape but each says what is particular to its source format (transparency, animation,
   metadata, colour depth).
@@ -345,7 +358,16 @@ take the daily palette.
   end call.
 - **Index pages.** `/apps`: the editors (twelve with 3D off), then the ten viewers, each tile with its name
   and one line (the page's `description` shortened by the template to the `lead`'s first
-  sentence). `/formats`: formats by category, each an icon and its name. `/convert`:
+  sentence). `/formats`: formats by category, each an icon and its name, and above the
+  lists a filter (owner, 2026-11-16): one search field ("Find a format", `type="search"`, with
+  its label) and a category menu ("Category", a `<select>`: all categories, then each one).
+  Typing narrows the list as you type; a format stays when every word of the search is in its
+  name (`FormatPage.name`), its extension, another spelling of it (`ALIASES`: `jpeg` finds
+  JPG) or its category's name in the page's language, a leading dot ignored and case ignored
+  (`formatMatches`, `lib/format-filter.js`); the menu keeps only that category. A category
+  with no format left is hidden, and a polite live line says "12 of 90 formats" or "No format
+  matches.". The script is small, inline and on this page only; without it the filter stays
+  hidden and the page is the whole list. `/convert`:
   conversions by the source format's category, as icon pairs, after the conversion map; after
   the map ("What converts to what") and before the first list ("From Documents") a row of jump
   links (owner, 2026-11-16; before, under the h1), one per category in the map's order and
@@ -367,6 +389,34 @@ take the daily palette.
   The validator refuses another kind in an app or format page's `related`.
 - **Buttons in the dark theme** are the kind's solid light-theme fill (`--kf-l`) with white
   text, which reaches 4.5:1 by construction (`kindTheme`), not a pale tint with dark text.
+
+**App page structure** (owner, 2026-11-16). Every app page has the same parts in the same
+order, and each kind of fact has one place:
+
+- `lead`: what the app is for, in one or two sentences.
+- `glance` ("At a glance", after the generated Opens and Saves rows): short facts with a
+  value, one line each: the formats it writes besides those rows, which formats need the
+  document converter, sizes and limits as numbers, what a new document is, whether it edits
+  (a viewer says it does not), what it needs from the browser.
+- `features` ("What you can do"), one capability a card, the title naming what you do or the
+  tool you use. A safety fact of this app alone (Code & Text's previews run no scripts) is one
+  card. Not in a card: how files from other programs open, what a format keeps when the app
+  writes it, what depends on the browser, and what the app cannot do; those are sections.
+- `sections`, only these kinds, each at most once, in this order, each only when the app has
+  such facts (`APP_SECTIONS`, `lib/schema.ts`):
+  1. "Opening <kind> files" ("Opening Word files", "Opening other notation files"): how
+     files made elsewhere are read: fidelity, fonts and their stand-ins, conversion reports,
+     where a file opens.
+  2. "Saving and exporting": what each format keeps when the app writes it, and which format
+     a saved file gets.
+  3. "With other apps": working on the same file or picture in another GladOffice app.
+  4. "Browser support": what the reader's browser decides (decoders, encoders, folder
+     access).
+  5. "Limits": what the app does not do or open, and the limits behind the glance numbers.
+- conversions (generated), `faq` (Questions), `related` ("Related apps"), end call.
+
+The validator refuses another heading or another order in an English app page (`every app
+page follows the app page structure`).
 
 **App hero** (owner, 2026-11-13). The two columns end at the same height on a desktop
 screen (1280–1440 px), the picture band under the text taking up the difference, and the
@@ -603,6 +653,9 @@ Unit (`apps/styles-site/tests/knowledge*.test.ts`):
 - `each icon is drawn once per page and every reference has its symbol`
 - `the top bar and the site footer have a Knowledge link after Styles`
 - `an app page relates apps only and a format page formats only`
+- `every app page follows the app page structure`
+- `no sentence is said twice on a page or on two app or format pages`
+- `a format matches its name, extensions and category`
 
 End to end (`e2e/styles-site/knowledge.spec.ts`, against `dist-knowledge` on a port from
 4900 to 4929):
@@ -621,6 +674,7 @@ End to end (`e2e/styles-site/knowledge.spec.ts`, against `dist-knowledge` on a p
 - `the GladOffice intro collapses to one line and remembers it`
 - `a format hero fits a 1440 x 900 screen and a conversion's glance lines up with its pair`
 - `long pages have jump links to their sections`
+- `the formats index filters by name, extension and category`
 - `the knowledge pages follow the theme switch`
 - `no knowledge page scrolls sideways at 390 px`
 - `the language menu opens the same page in another language`

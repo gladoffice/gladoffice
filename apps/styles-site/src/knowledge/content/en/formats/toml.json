@@ -82,7 +82,7 @@
   "apps": [
     {
       "app": "text",
-      "text": "Opens and saves it as plain text, and converts it to JSON, YAML or XML through File › Save As….",
+      "text": "Opens and saves it as plain text.",
       "src": [
         "apps/web/src/file-kind.ts editors code",
         "docs/spec/conversions.md §5"
