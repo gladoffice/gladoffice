@@ -1,0 +1,467 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+
+# SVG asset library: rigged, recolourable SVG assets
+
+Owner decision, 2026-11-16: a library of about 1,200 SVG assets (people and characters,
+animals, objects, vehicles, buildings and scenes, nature, decorations and symbols) in four
+styles, drawn by the owner's outside agent (Dot) to this file's format and checked by
+`tools/svg-assets/check.mjs`. Characters stand on one of two **standard rigs** (humanoid,
+quadruped), so the shared motions (idle, walk, run, wave, sit, jump, talk…) work on every
+one of them. Every asset carries **named swatches**, so one swatch recolours every use.
+
+The library succeeds the SVG assets of [svg-editor.md](svg-editor.md) (SVG assets,
+Samples); the bones are those of [svg-bones.md](svg-bones.md). This file is the contract
+between the drawers, the checker and the editors.
+
+## 1. The asset file
+
+One asset is one hand-authorable SVG file, `<id>.svg`. It is valid, self-contained SVG
+that every browser draws as it is (no editor needed), plus a small JSON block of metadata.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" width="1000" height="1000">
+  <metadata><gladoffice:asset xmlns:gladoffice="https://gladoffice.com/ns/svg-asset/1">{ …JSON… }</gladoffice:asset></metadata>
+  <defs> …linear gradients, shaded-game style only… </defs>
+  <g data-gladoffice-bone="thigh-l"> …the far leg's thigh shapes… </g>
+  <g data-gladoffice-bone="chest"> …torso shapes… </g>
+  <g data-gladoffice-bone="thigh-r"> …the near leg's thigh shapes… </g>
+  …
+</svg>
+```
+
+- **Root:** `xmlns="http://www.w3.org/2000/svg"`, `viewBox="0 0 W H"` with `width="W"`
+  and `height="H"`; W and H whole numbers, the longer side exactly 1000, the shorter 250–1000.
+  No other root attribute.
+- **Metadata first:** the root's first child is one `<metadata>` holding one
+  `<gladoffice:asset>` element (namespace `https://gladoffice.com/ns/svg-asset/1`) whose
+  text is the JSON of section 2. Nothing else is in `<metadata>`.
+- **Draw order is document order.** Back parts first.
+- **Coordinates are absolute.** No `transform` attribute anywhere; numbers have at most
+  one decimal.
+- **Parts are bone groups.** A part is a `<g data-gladoffice-bone="<bone id>">`; every
+  shape in it moves rigidly with that bone (svg-bones.md, rigid binding). Several groups
+  may name the same bone (a sleeve behind the torso and a cuff in front). A bone group
+  never contains another bone group: the bone tree lives in the metadata, the draw order
+  in the markup, so a far arm can be behind the torso and a near arm in front while both
+  hang from the chest (svg-bones.md: bones are a tree, draw order is not).
+- This is the existing `data-gladoffice-bone` wrapper of svg-bones.md (Save and export)
+  in its setup-pose form: the editor's own saved file nests one wrapper per bone of the
+  chain with transforms that compose to the identity in the setup pose; an asset writes
+  only the innermost wrapper, without transforms. Opening an asset as a plain SVG drops
+  the wrappers and keeps every shape where it is drawn (svg-import, `isBoneWrapper`), so
+  an asset already opens correctly in today's editor; section 7 adds the rig.
+- **Allowed elements:** `svg`, `metadata`, `gladoffice:asset`, `defs`,
+  `linearGradient`, `stop`, `g`, `path`, `circle`, `ellipse`, `rect`, `line`,
+  `polygon`, `polyline`. Nothing else: no `text`, `tspan`, `image`, `use`, `symbol`,
+  `clipPath`, `mask`, `filter`, `pattern`, `radialGradient`, `style`, `script`,
+  `foreignObject`, `a`, `font`, comments with tooling notes.
+- **Allowed attributes:** `id`; geometry (`d`, `cx`, `cy`, `r`, `rx`, `ry`, `x`, `y`,
+  `width`, `height`, `x1`, `y1`, `x2`, `y2`, `points`); paint (`fill`, `stroke`,
+  `stroke-width`, `stroke-linecap`, `stroke-linejoin`, `stroke-miterlimit`,
+  `stroke-dasharray`, `opacity`, `fill-opacity`, `stroke-opacity`, `fill-rule`); on
+  `<stop>`: `offset`, `stop-color`, `stop-opacity`; on `<linearGradient>`: `id`, `x1`,
+  `y1`, `x2`, `y2`, `gradientUnits="userSpaceOnUse"` (required; no `gradientTransform`,
+  no `href` chains); `data-gladoffice-bone`, `data-gladoffice-swatch`. No `style`,
+  `class`, `on*`, `href`, `xlink:*`.
+- **Colours:** `#rrggbb` only (lower or upper case), `none`, or `url(#id)` of a gradient
+  in the same file. No `currentColor`, no CSS variables, no named colours.
+- **Every colour is a swatch** (section 3): every element with a colour in `fill`,
+  `stroke` or `stop-color` has `data-gladoffice-swatch`, and the colour is that swatch's
+  value. An element with both a coloured fill and a coloured stroke names the fill's swatch
+  and its stroke must be the `outline` swatch (or the same swatch).
+- **Ids** are unique, lower-case kebab-case; only gradients need one.
+- **No text, no external references, no fonts.** Words, numbers and logos are drawn as
+  shapes, never as letters a user would expect to edit; no real brand, logo, flag of a
+  real organisation or person's likeness.
+- **Size:** at most 40 KB (40,960 bytes) per file; shaded-game style at most 80 KB;
+  category `buildings` (scenes) at most 1.5 times that. Aim for half.
+- **Licence:** original work for GladOffice, Apache-2.0 like the repository; nothing traced or
+  copied, no third-party asset, font or code.
+
+## 2. Metadata
+
+```json
+{
+  "format": 1,
+  "id": "people-office-worker-flat-cut",
+  "name": "Office worker",
+  "tags": ["person", "office", "worker", "adult", "walk"],
+  "category": "people",
+  "style": "flat-cut",
+  "view": "side",
+  "rig": "humanoid-v1",
+  "ground": 940,
+  "size": { "class": "person-adult", "height": 1720 },
+  "swatches": [
+    { "id": "skin", "color": "#E9A77F", "tones": { "shade": "#BE795E" } },
+    { "id": "hair", "color": "#183E37" },
+    { "id": "primary", "color": "#2F6B57", "tones": { "shade": "#183E37" } },
+    { "id": "secondary", "color": "#ADB7D6", "tones": { "shade": "#72849A" } },
+    { "id": "accent", "color": "#E47869" }
+  ],
+  "bones": {
+    "root": { "pivot": [500, 940] },
+    "hips": { "pivot": [500, 560] },
+    "head": { "pivot": [505, 275], "tip": [505, 165] }
+  },
+  "poses": { "walk-contact": {}, "walk-passing": { "shin-l": 50 } },
+  "author": "GPT-6 Astra xhigh"
+}
+```
+
+- `format`: `1`.
+- `id`: `<category>-<subject>-<style>`, lower-case letters, digits and single `-`, at most
+  64 characters, unique in the library, never changed; the file is `<id>.svg`.
+- `name`: English, sentence case, at most 40 characters. `tags`: 3–8 English search words,
+  lower case, each at most 24 characters, no repeats (what a user types to find it).
+  Names and tags are translated later (Sonnet), never by the drawer.
+- `category`: `people`, `animals`, `objects`, `vehicles`, `buildings`, `nature`,
+  `symbols` (section 5). `style`: `flat-cut`, `mono-line`, `rounded-cartoon`,
+  `shaded-game` (section 4).
+- `view`: `side` (side elevation; a character faces right, toward +x), `front` (faces
+  the viewer), `three-quarter`, `top` (plan view, symbols and maps), `icon` (no
+  perspective: symbols and badges). A left-facing variant is never drawn: hosts mirror.
+- `rig`: `humanoid-v1`, `quadruped-v1` (section 6), `parts` (the asset's own bones:
+  doors, wheels, leaves, wings) or `none` (a still with no moving parts).
+- `ground`: the y of the ground line for a subject that stands (the lowest painted point
+  lies on it), else `null`. Characters on a standard rig: `ground` is `H − 60`.
+- `size`: `class` from the scale chart (section 5) and `height`, the real height in mm of
+  what is drawn (for a person, standing height), or `null` for symbols and icon views.
+  Hosts use it to place assets in scale.
+- `swatches`: section 3.
+- `bones`: every bone the file uses. For a standard rig, the rig's bones by id with
+  `pivot` (absolute viewBox coordinates) and, for bones the rig marks `tip`, the `tip`;
+  `parent` comes from the rig and is not written. Extra bones (hair, scarf, tail of a
+  coat, a held prop, wings) have ids that start with `x-` and give `parent` (any bone),
+  `pivot` and `tip`. For `parts`, every bone gives `parent` (a bone id or `null`),
+  `pivot`, optionally `tip`, and optionally `hint`: what the part does, in a few words
+  (`"rotate -30..30"`, `"spin"`, `"scaleX 1..0.2 (door opens)"`, `"fade in"`). For
+  `none`, `{}`.
+- `poses`: the key poses the asset ships with, by id (section 6), each `{}` (the rig's
+  standard values) or the bones whose angle this character needs different (degrees,
+  section 6). A side-view humanoid ships `walk-contact` and `walk-passing` and may add
+  one more; a side-view quadruped ships `trot-reach` and `trot-passing`. Front views ship
+  `wave` (humanoid). Others ship none (`{}`).
+- `author`: the model and effort that drew it.
+- No other field. Later formats add fields (section 8) and raise `format` only when an
+  old reader would draw an asset wrongly.
+
+## 3. Swatches
+
+Each asset has **4–6 named swatches**. A swatch has an `id`, a base `color` and at most
+three `tones` (named variants of the same material: `shade`, `deep`, `light`, `rim`).
+An element names its colour as `data-gladoffice-swatch="<id>"` (the base) or
+`"<id>.<tone>"`; the colour written in the attribute is exactly that value, so the file
+draws correctly anywhere without any tooling.
+
+- Swatch ids: the roles `skin`, `hair`, `primary`, `secondary`, `accent`, `outline`,
+  `metal`, `glass`, `wood`, `foliage`, `ground`, `light` (the bright paper or highlight
+  colour), or another lower-case kebab id when none fits. One material, one swatch: skin
+  and its shadow are one swatch with a `shade` tone, never two swatches.
+- `outline` is the swatch of every outline stroke (mono-line and rounded-cartoon) and of
+  dark linework.
+- **Recolouring** (editors, section 7): setting a swatch's base colour rewrites every
+  element that names it; each tone keeps its offset from the base in HSL (hue turned by
+  the same angle, saturation and lightness moved by the same amount, clamped), so a
+  shadow stays a shadow of the new colour. A tone can then be set by hand. One recolour is
+  one undo step.
+- A ground shadow under a subject uses the `outline` swatch (or `ground`) with
+  `opacity`, never pure black.
+
+## 4. Styles
+
+Four styles; one asset is in exactly one. Every style follows the drawing craft of
+packages/templates/AUTHORING.md (recipe 28): real proportions, one view per drawing,
+verticals vertical, the two or three features that make a subject recognisable drawn so
+they read at 240 px, clean arcs and smooth Béziers, every line landing on another line or
+an edge. Stroke widths are in viewBox units (longer side 1000).
+
+- **`flat-cut` — flat cut-paper.** Solid filled shapes with crisp edges, no outlines
+  around filled shapes (a stroke only where a thin line is the object: a bicycle tube, a
+  stem, a cord, a spoke), no gradients, at most one flat darker tone for a fold or an
+  underside. At most three stroke widths (14, 8, 4 for tubes, inner lines, details).
+  Adult proportions. Reference: the five Astra pilot assets (the package's
+  `reference/astra/`) and the Larkspur look. Do: big quiet shapes, two or three tones
+  per material. Don't: outlines, textures, more than one shading tone, tiny details
+  that vanish at 240 px.
+- **`mono-line` — mono-line.** One stroke weight for the whole drawing (8 in a 1000
+  box; 6 for a busy scene), round caps and joins, all lines in the `outline` swatch; fill
+  little or none: at most two flat fill swatches as colour patches behind the lines.
+  Do: continuous confident lines, open ends, the same weight for big and small things.
+  Don't: two weights, hatching, a fill under every shape, gradients.
+- **`rounded-cartoon` — rounded cartoon.** A thick dark outline (`outline` swatch, 14–18
+  for the silhouette, 8–10 inside), round shapes, bright saturated fills, one flat shade
+  tone, big expressive heads and eyes; characters 3–4.5 heads tall. Do: squash-friendly
+  round volumes, clear silhouettes, cheerful colour. Don't: thin lines, realistic
+  anatomy, gradients, sharp corners.
+- **`shaded-game` — shaded game style (trial).** The look of a Spine-rigged 2D game
+  character in vector: base colours with `linearGradient` shading
+  (`gradientUnits="userSpaceOnUse"`), highlight shapes (a lighter tone, `opacity`),
+  core-shadow shapes (a darker tone) and a rim light on the edge away from the light
+  (light from the upper left), an optional dark outline (`outline` swatch, 4–8). Each
+  gradient stop names a swatch tone. Characters 5–7 heads tall, heroic; creatures with
+  readable silhouettes. Do: one light direction for every part, shading drawn per part so
+  it rotates with the part, rim light on the far side. Don't: blur, filters, glows,
+  radial gradients, more than three tones per material, shading that crosses a joint.
+  Trial in the pilot (5–10 assets, characters and creatures); the owner decides after the
+  pilot whether it becomes a family of 100–200.
+
+## 5. Categories and the scale chart
+
+Categories (about 1,200 in all): `people` (people and characters, ~250), `animals`
+(~100), `objects` (objects and props, ~380), `vehicles` (~80), `buildings` (buildings and
+scenes, ~150), `nature` (~120), `symbols` (decorations and symbols, ~120).
+
+**Scale.** A humanoid on the standard rig is drawn at **2 mm per viewBox unit** in a
+1000 × 1000 box with the ground at 940, so every person in the library has the same scale
+(an adult of 1,720 mm stands 860 units tall). Other assets fill their box (the subject
+within 20 units of the edges or closer) and say their real height in `size`. Proportions
+between things drawn in one asset (a person and a bike, a door in a house) follow the
+chart.
+
+The chart is `tools/svg-assets/scale-chart.json` (`class`: real height range in mm). The
+checker refuses a `size.height` outside its class's range and an unknown class. A
+subject with no fitting class takes the nearest one; new classes are added to the chart,
+never invented in an asset. The classes:
+
+| Class           | Height (mm) | Class           | Height (mm)       |
+| --------------- | ----------- | --------------- | ----------------- |
+| person-adult    | 1,550–1,950 | kitchenware     | 30–400            |
+| person-child    | 900–1,450   | instrument      | 200–1,900         |
+| person-toddler  | 700–950     | sports-ball     | 60–300            |
+| character-small | 600–1,300   | food            | 10–300            |
+| character-large | 2,000–4,000 | plant-pot       | 300–1,800         |
+| dog-small       | 250–450     | clock           | 200–400           |
+| dog-medium      | 450–850     | camera          | 60–150            |
+| dog-large       | 800–1,100   | headphones      | 150–250           |
+| cat             | 230–450     | key             | 40–100            |
+| horse           | 1,600–2,500 | gift            | 100–500           |
+| cow             | 1,300–1,900 | trophy          | 200–500           |
+| rabbit          | 150–400     | sign            | 400–3,000         |
+| fox             | 350–550     | bicycle         | 950–1,150         |
+| wolf            | 650–1,000   | cargo-bike      | 1,000–1,250       |
+| bear            | 900–1,600   | scooter         | 1,000–1,300       |
+| bird-small      | 100–250     | motorbike       | 1,050–1,400       |
+| bird-large      | 300–1,200   | car             | 1,350–1,700       |
+| fish            | 50–600      | van             | 1,800–2,500       |
+| insect          | 5–120       | truck           | 2,800–4,200       |
+| creature-small  | 150–900     | bus             | 2,800–3,300       |
+| creature-large  | 900–6,000   | tram            | 3,200–3,800       |
+| cup             | 80–130      | train           | 3,500–4,500       |
+| mug             | 80–120      | boat            | 800–6,000         |
+| bottle          | 180–350     | ship            | 8,000–40,000      |
+| phone           | 120–170     | plane-small     | 2,000–4,000       |
+| tablet          | 180–280     | airliner        | 10,000–20,000     |
+| laptop          | 200–260     | helicopter      | 3,000–4,500       |
+| monitor         | 350–600     | rocket          | 10,000–110,000    |
+| book            | 150–300     | balloon         | 15,000–25,000     |
+| bag             | 250–500     | house           | 5,000–10,000      |
+| backpack        | 400–550     | shopfront       | 3,000–5,500       |
+| suitcase        | 500–800     | building-tall   | 15,000–120,000    |
+| chair           | 750–1,100   | tower           | 20,000–330,000    |
+| office-chair    | 900–1,250   | tent            | 1,000–2,500       |
+| table           | 700–780     | bridge          | 5,000–80,000      |
+| desk            | 700–780     | scene-street    | 3,000–20,000      |
+| sofa            | 700–950     | scene-interior  | 2,400–4,000       |
+| bed             | 500–1,100   | scene-landscape | 10,000–9,000,000  |
+| lamp-desk       | 350–600     | tree            | 3,000–25,000      |
+| lamp-floor      | 1,400–1,900 | bush            | 400–2,500         |
+| door            | 1,950–2,400 | flower          | 150–1,000         |
+| window          | 900–1,800   | cactus          | 150–3,000         |
+| umbrella        | 800–1,100   | potted-plant    | 300–1,800         |
+| box             | 100–800     | rock            | 100–3,000         |
+| chest           | 350–700     | mountain        | 300,000–9,000,000 |
+| tool-hand       | 150–450     | cloud           | 200,000–2,000,000 |
+
+The height is the overall height of what is drawn (an animal standing, head up; a car
+to its roof). `size` is `null` for symbols and icon views, which have no real size; a
+sun, moon or weather symbol is a `symbols` asset.
+
+Human proportions by style (head height ÷ standing height): `flat-cut` and `mono-line`
+0.12–0.155 (6.5–8 heads, adults), `shaded-game` 0.14–0.2, `rounded-cartoon` 0.22–0.33;
+children +0.04 to +0.08. The checker warns outside these ranges.
+
+## 6. Standard rigs
+
+The rig files are `tools/svg-assets/rigs/humanoid-v1.json` and `quadruped-v1.json`.
+They are the single source for the checker, the editor's import and the motion library.
+
+Angles are degrees, clockwise as SVG (y down), measured from +x: 0 points right (the
+facing direction in a side view), 90 down, −90 up. A bone points from its pivot to its
+**end**: the pivot of the child the rig names as its `next`, or its own `tip`. A rig gives
+each bone its **setup direction** and a tolerance; the asset's drawn setup pose must match
+within it, so a motion written once (rotations relative to the setup pose) fits every
+character on that rig whatever its proportions.
+
+### humanoid-v1
+
+Side view facing right, or front view facing the viewer. The character's **right** side
+(`-r`) is the near side in a side view (drawn in front), and on the viewer's left in a
+front view.
+
+| Bone                | Parent        | Pivot at                          | Points to       | Setup dir (side / front) | Tol.    |
+| ------------------- | ------------- | --------------------------------- | --------------- | ------------------------ | ------- |
+| `root`              | —             | ground under the hips             | — (0 length)    | —                        | —       |
+| `hips`              | `root`        | pelvis centre, hip-joint height   | `spine`         | −90 / −90                | 20      |
+| `spine`             | `hips`        | waist                             | `chest`         | −90 / −90                | 20      |
+| `chest`             | `spine`       | ribcage centre                    | `neck`          | −90 / −90                | 20      |
+| `neck`              | `chest`       | base of the neck                  | `head`          | −90 / −90                | 30      |
+| `head`              | `neck`        | top of the neck (under the skull) | tip: crown      | −90 / −90                | 30      |
+| `upper-arm-l`, `-r` | `chest`       | shoulder joint                    | `forearm-*`     | 90 / 90                  | 25      |
+| `forearm-l`, `-r`   | `upper-arm-*` | elbow                             | `hand-*`        | 90 / 90                  | 30      |
+| `hand-l`, `-r`      | `forearm-*`   | wrist                             | tip: fingertips | 90 / 90                  | 35      |
+| `thigh-l`, `-r`     | `hips`        | hip joint                         | `shin-*`        | 90 / 90                  | 15      |
+| `shin-l`, `-r`      | `thigh-*`     | knee                              | `foot-*`        | 90 / 90                  | 15      |
+| `foot-l`, `-r`      | `shin-*`      | ankle                             | tip: toe        | 0 / 90                   | 30 / 45 |
+
+- Every bone above is required. Parts are required on `chest`, `head`, both arms' three
+  bones and both legs' three bones; `root`, `hips`, `spine` and `neck` may have none.
+- **IK** (made by the importer, never written by the drawer): legs `[thigh, shin]` with a
+  target at the ankle, knee bending forward; arms `[upper-arm, forearm]` with a target at
+  the wrist, elbow bending back. Targets are zero-length root bones
+  `foot-l-target`… `hand-r-target` (svg-bones.md, Add IK).
+- **Joints must survive the walk poses:** limbs are drawn as shaped segments (a thigh
+  wider at the hip, a calf, a knee, an ankle; an upper arm, an elbow, a forearm, a hand),
+  each segment overlapping the next with a round end around the joint pivot, so a turn of
+  ±60° at the knee and elbow and ±40° at the hip, shoulder and ankle shows no gap. Never
+  draw a whole leg as one slab.
+- Left and right limbs have the same lengths within 12 %; pivots of a pair coincide in a
+  side view within 40 units (the far hip and shoulder may sit a little behind).
+
+### quadruped-v1
+
+Side view facing right; the right legs (`-r`) are the near legs.
+
+| Bone                    | Parent          | Pivot at                     | Points to       | Setup dir | Tol. |
+| ----------------------- | --------------- | ---------------------------- | --------------- | --------- | ---- |
+| `root`                  | —               | ground under the body centre | —               | —         | —    |
+| `body`                  | `root`          | centre of the torso          | `neck`          | 0         | 25   |
+| `neck`                  | `body`          | base of the neck (withers)   | `head`          | −45       | 40   |
+| `head`                  | `neck`          | skull base                   | tip: nose       | 0         | 45   |
+| `jaw` (opt.)            | `head`          | jaw hinge                    | tip: chin       | 0         | 45   |
+| `ear-l`, `ear-r` (opt.) | `head`          | ear base                     | tip: ear tip    | any       | —    |
+| `tail-1` (opt.)         | `body`          | tail base                    | `tail-2` or tip | any       | —    |
+| `tail-2` (opt.)         | `tail-1`        | middle of the tail           | tip: tail end   | any       | —    |
+| `upper-front-l`, `-r`   | `body`          | shoulder                     | `lower-front-*` | 90        | 25   |
+| `lower-front-l`, `-r`   | `upper-front-*` | elbow                        | `paw-front-*`   | 90        | 25   |
+| `paw-front-l`, `-r`     | `lower-front-*` | wrist                        | tip: toe        | 0         | 40   |
+| `upper-hind-l`, `-r`    | `body`          | hip                          | `lower-hind-*`  | 90        | 35   |
+| `lower-hind-l`, `-r`    | `upper-hind-*`  | knee                         | `paw-hind-*`    | 90        | 35   |
+| `paw-hind-l`, `-r`      | `lower-hind-*`  | hock                         | tip: toe        | 0         | 40   |
+
+- Required: `root`, `body`, `neck`, `head` and all twelve leg bones; parts are required
+  on `body`, `head` and every leg bone. Optional bones (`jaw`, ears, tail) are used by a
+  motion when present and skipped when not. `tail-2` needs `tail-1`.
+- IK: each leg `[upper, lower]` with a target at the paw's pivot.
+- The trotting dog sample (`apps/svg/samples/files/svg-character-dog-trot.svg`) is the
+  reference: its `spine`, `neck`, `ear-1/2`, `tail-1/2`, `upper/lower-front/hind-l/r`
+  bones map one to one (`spine` → `body`; ears are one chain there, two optional bones
+  here).
+
+### Extra bones and other creatures
+
+- Extra bones (`x-…`) hang from any bone: hair, a ponytail, a cape, a scarf, a sword, wings
+  on a quadruped dragon. Motions leave them at rest; the editor lets a user key them.
+- A creature that fits neither rig (a bird, a fish, a snake, a slime) uses `rig: "parts"`
+  with its own bones and hints.
+
+### Poses
+
+A pose is `{ "<bone>": <degrees> }`: rotations relative to the setup pose, in the parent
+bone's space (svg-bones.md), plus `"hips.y"` (humanoid) or `"body.y"` (quadruped) as a
+fraction of the leg length (hip pivot to ground; negative is up). A pose may give
+`bonesFront`, the values for the front view (a raised arm turns the other way there). Bones not named stay at
+setup. The standard poses are in the rig files (`poses`); an asset's `poses` entry lists
+the ones it ships and overrides single values when its build needs it. The checker's
+`--pose <id>` writes the posed drawing for review. The motion library (later in this
+line) is made of these poses as keys; mirrored keys swap `-l` and `-r`.
+
+- humanoid-v1: `walk-contact` (heel strike, near leg forward), `walk-down`,
+  `walk-passing`, `wave` (near arm raised, front or side), `sit`.
+- quadruped-v1: `trot-reach` (near front and far hind legs forward), `trot-passing`,
+  `sit`.
+
+## 7. Where the files live, and how the editors use them
+
+- **Files:** assets are delivered in batches, checked, and kept in a release pack
+  (`svg-library`, like the template pictures: docs/spec/architecture.md, Large files
+  outside git), fetched by `bun run assets:fetch`, and served from the template site
+  beside the SVG samples (`https://tmpl0.gladoffice.com/svg-lib/<id>.svg`, a thumbnail
+  `thumbs/<id>.webp`, and one manifest built from the files' metadata). No third-party
+  host. Hosts load the manifest, a thumbnail or a file only when the user opens the asset
+  source; nothing of the library enters an initial bundle or a first open
+  (`tools/check-web-build.mjs`).
+- **SVG Vector editor:** opening an asset builds the rig: one bone per metadata bone
+  (setup pose from the pivots), each bone group's shapes attached to its bone, the IK of
+  the standard rig, and the swatches; the standard motions of its rig are offered to apply
+  (keys written as one undo step). Saving writes the editor's own file (svg-editor.md,
+  File format), which keeps the swatches and `data-gladoffice-swatch`.
+- **Swatch panel** (SVG Vector editor; a later branch): the asset's swatches as chips;
+  changing one recolours every element that names it (section 3), undoable.
+- **Design, Slides, Website & App and Video:** today an asset is placed as one SVG picture
+  (svg-editor.md, SVG assets). Later (a separate branch) it is inserted as native vector
+  groups, one group per bone group, so recolour by swatch and per-part motion work there
+  too.
+
+## 8. Later, without breaking assets (Beta)
+
+- **Swappable parts** (expressions, mouth shapes, hands): a bone group may carry
+  `data-gladoffice-slot="<slot>"` and `data-gladoffice-skin="<name>"`; the groups of one
+  slot are alternatives, the first visible by default. Assets without slots are unchanged.
+- **Mesh deformation:** a part may later carry weights for several bones in the
+  metadata (`weights`), keyed by element id; readers that do not know it bind the part
+  rigidly to its bone group, as today.
+- Both are additive (new attributes and metadata fields); `format` stays 1 unless an old
+  reader would draw an asset wrongly.
+
+## 9. The checker
+
+`node tools/svg-assets/check.mjs <file.svg | folder> [--json] [--report <file.md>]
+[--pose <pose id> --out <file.svg>]` — Node 20 or later, no dependencies, no network. It
+checks each asset against sections 1–6 and prints one short report per asset: `PASS`,
+`PASS with warnings` or `FAIL`, then the problems, each with the rule and where. The exit
+code is 1 when any asset fails. `--pose` writes the asset in a standard pose (its
+overrides applied) for review in a browser.
+
+Errors: the root and viewBox, the metadata and every field of section 2, unknown or
+forbidden elements and attributes, transforms, text and external references, colour
+formats, a colour without its swatch or not equal to it, the swatch count and ids, bone
+groups (unknown bone, nested bone groups, painted shapes outside a bone group in a
+standard rig), the rig's bones and parents, pivots and tips present, setup directions
+within tolerance, pivots on the drawing (inside the parts of the bone or its parent),
+parts on the required bones, extra bones' ids and parents, poses known, sizes, more than
+one decimal, the ground line, the scale class and range, a humanoid's drawn height against
+2 mm per unit, the style's stroke rules (mono-line one width, flat-cut no outline on
+filled shapes beyond three widths, no gradients outside shaded-game).
+
+Warnings: proportions by style (head ÷ height, legs ÷ height), limb pair lengths, a
+file over half its size limit, a subject far from the edges.
+
+## Acceptance
+
+`tools/svg-assets/tests/check.test.mjs` (`node --test`):
+
+- `a valid flat-cut humanoid asset passes`
+- `a valid parts asset and a still pass`
+- `the Astra pilot person, re-rigged to humanoid-v1, passes`
+- `a file without metadata fails with the rule name`
+- `forbidden elements, attributes, transforms and external references fail`
+- `a colour without its swatch, or different from it, fails`
+- `fewer than four or more than six swatches fail`
+- `a nested bone group and an unknown bone fail`
+- `a missing required bone or a wrong parent fails`
+- `a limb drawn far from its setup direction fails`
+- `a pivot outside its parts fails`
+- `a size outside the scale class fails`
+- `a humanoid not drawn at 2 mm per unit fails`
+- `mono-line with two stroke widths fails`
+- `gradients outside shaded-game fail`
+- `a file over its size limit fails`
+- `posing an asset rotates each bone group about its pivot down the chain`
+- `a folder report lists every asset with its verdict`
+- `the rig files are consistent: parents exist, no cycles, poses name known bones`
+
+Later in this line (each with its tests): the importer (`opening an asset builds its
+rig, IK and swatches`), the motion library (`a standard walk applies to every humanoid in
+the pilot`), the swatch panel (`changing a swatch recolours every use in one undo step`),
+native insert (`an asset inserts as one group per bone group`).
