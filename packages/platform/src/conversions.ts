@@ -30,6 +30,14 @@ export interface ConversionTarget {
   /** a browser capability the target depends on, probed at run time */
   needs?: 'webp' | 'aac' | 'opus' | 'office-converter' | 'video-encoder'
   notice?: 'macros' | 'lossy' | 'converter'
+  /**
+   * the options this target's Save As asks for, with the editor's own start values: the
+   * Picture editor's quality (JPEG, WebP, AVIF), Audio's bitrate in kbit/s (MP3, Ogg)
+   */
+  settings?: {
+    quality?: { start: number }
+    bitrate?: { choices: number[]; start: number }
+  }
 }
 
 export interface KindConversions {

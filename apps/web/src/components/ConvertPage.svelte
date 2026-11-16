@@ -4,13 +4,12 @@
   // loaded the first time it opens, shown in Home's place. Files of any kind, one target for
   // all or one per category, converted one at a time by the runner (./convert/), loaded with
   // the page; the result goes to the shell's export.
+  import { untrack } from 'svelte'
   import { trustedHtml } from '@gladoffice/platform/trusted-types'
   import type { OfficeFile } from '@gladoffice/platform'
   import { allTargetExtensions, conversions } from '@gladoffice/platform/conversions'
   import type { ConversionCategory } from '@gladoffice/platform/conversions'
   import { nextPaint } from '@gladoffice/platform/yield-to-main'
-  import { PICTURE_FORMATS, QUALITY_START } from '@gladoffice/image-editor/codec'
-  import { BITRATES } from '@gladoffice/audio/formats'
   import { plainClick } from '@gladoffice/ui/plain-click'
   import { gladKind } from '../file-kind'
   import { icon } from '../icons'
@@ -97,9 +96,7 @@
   const jobs = $derived(jobsOf(files, mode, allTarget, typeTargets))
   const options = $derived(optionsOf(jobs.map((job) => job.choice)))
 
-  // the options, with the editors' own start values (conversions.md, 10.2)
-  const qualityStart = (ext: string | undefined) =>
-    QUALITY_START[PICTURE_FORMATS[ext === 'jpg' ? 'jpeg' : (ext as 'webp' | 'avif')]] ?? 90
+  // the options, with the editors' own start values from the table (conversions.md, 10.1)
   let quality = $state<number>()
   let resizeMode = $state<'none' | 'percent' | 'fit'>('none')
   let percent = $state(50)
@@ -108,14 +105,15 @@
   let pageSize = $state<'fit' | 'a4' | 'letter'>(PDF_PICTURE_START.pageSize)
   let margin = $state<number>(PDF_PICTURE_START.margin)
   let bitrate = $state<number>()
-  const bitrates = $derived(options.bitrate ? BITRATES[options.bitrate] : undefined)
+  const bitrates = $derived(options.bitrate)
   // a new target starts from its own values, as its Save As does
-  const qualityTarget = $derived(options.quality)
+  const qualityTarget = $derived(options.quality?.ext)
+  const bitrateTarget = $derived(options.bitrate?.ext)
   $effect(() => {
-    quality = qualityStart(qualityTarget)
+    if (qualityTarget) quality = untrack(() => options.quality?.start)
   })
   $effect(() => {
-    bitrate = bitrates?.start
+    if (bitrateTarget) bitrate = untrack(() => options.bitrate?.start)
   })
 
   let running = $state(false)

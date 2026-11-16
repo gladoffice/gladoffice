@@ -106,30 +106,26 @@ export function jobsOf(
   })
 }
 
-/** the options the chosen targets take (conversions.md, 10.2) */
+/** the options the chosen targets take (conversions.md, 10.2), with the start values the table gives */
 interface Options {
-  /** a picture target with a quality: its extension (jpg, webp, avif) */
-  quality?: string
+  /** a picture target with a quality (JPEG, WebP, AVIF) */
+  quality?: { ext: string; start: number }
   /** a picture target: Resize */
   resize: boolean
   /** pictures to PDF: Page size and Margin */
   pdfPage: boolean
   /** Audio's MP3 or Ogg: its Bitrate */
-  bitrate?: 'mp3' | 'ogg'
+  bitrate?: { ext: string; choices: number[]; start: number }
 }
-
-const QUALITY_TARGETS = ['jpg', 'webp', 'avif']
 
 export function optionsOf(jobs: readonly Choice[]): Options {
   const options: Options = { resize: false, pdfPage: false }
-  for (const { kind, target } of jobs) {
-    if (target.via === 'picture-batch') {
-      options.resize = true
-      if (QUALITY_TARGETS.includes(target.ext)) options.quality = target.ext
-    }
+  for (const { target } of jobs) {
+    if (target.via === 'picture-batch') options.resize = true
     if (target.via === 'pictures-to-pdf') options.pdfPage = true
-    if (kind === 'audio' && (target.ext === 'mp3' || target.ext === 'ogg'))
-      options.bitrate = target.ext
+    const { quality, bitrate } = target.settings ?? {}
+    if (quality) options.quality = { ext: target.ext, ...quality }
+    if (bitrate) options.bitrate = { ext: target.ext, ...bitrate }
   }
   return options
 }
