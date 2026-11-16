@@ -107,7 +107,7 @@ export function jobsOf(
 }
 
 /** the options the chosen targets take (conversions.md, 10.2) */
-export interface Options {
+interface Options {
   /** a picture target with a quality: its extension (jpg, webp, avif) */
   quality?: string
   /** a picture target: Resize */
@@ -141,7 +141,7 @@ export function acceptOf(from: readonly string[]): string {
 }
 
 /** every extension a kind of this build opens */
-export const opened = (): string[] =>
+const opened = (): string[] =>
   [...new Set(conversions.flatMap((entry) => entry.opens))].filter((ext) =>
     categoryOf(`file.${ext}`),
   )

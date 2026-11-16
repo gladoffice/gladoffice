@@ -7,7 +7,7 @@
  */
 
 /** what the route asks for: a target extension for all, and the source extensions to accept */
-export interface ConvertRoute {
+interface ConvertRoute {
   to?: string
   from: string[]
 }
