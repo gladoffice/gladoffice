@@ -18,7 +18,7 @@ import { ui } from '../../src/lib/ui.svelte'
 let component: ReturnType<typeof mount> | undefined
 beforeEach(() => {
   vi.clearAllMocks()
-  ui.viewers = true
+  ui.page = 'viewers'
 })
 afterEach(async () => {
   if (component) await unmount(component)
@@ -65,7 +65,7 @@ it('the Other viewers page lists the eleven viewers with their names and extensi
   expect(activate).not.toHaveBeenCalled()
   fireEvent.click(back)
   expect(activate).toHaveBeenCalledWith('home')
-  expect(ui.viewers).toBe(false)
+  expect(ui.page).toBeUndefined()
 })
 
 it('choosing a viewer asks for a file of its formats and opens it in that viewer', () => {
@@ -77,5 +77,12 @@ it('choosing a viewer asks for a file of its formats and opens it in that viewer
   fireEvent.click(within(target).getByRole('button', { name: /^Hex/ }))
   expect(openFilesIn).toHaveBeenLastCalledWith('hex')
   // the page stays until a file opens (cancelling leaves it as it was)
-  expect(ui.viewers).toBe(true)
+  expect(ui.page).toBe('viewers')
+})
+
+it('the Other viewers page has no Batch convert button', () => {
+  // batch conversion is its own Home card and page (docs/spec/viewers.md, Shell)
+  const target = show()
+  expect(within(target).queryByRole('button', { name: /batch|convert/i })).toBeNull()
+  expect(target.querySelector('.viewers-tool')).toBeNull()
 })

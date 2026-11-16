@@ -82,6 +82,10 @@ export function commandToCall(command: string, tools: ResolvedTool[]): McpCall |
   for (let i = 0; i < rest.length; i++) {
     const word = rest[i]!
     if (!word.startsWith('--')) {
+      if (positionals[0]?.list) {
+        ;((args[positionals[0].key] ??= []) as string[]).push(word)
+        continue
+      }
       const p = positionals.shift()
       if (p) args[p.key] = word
       else unknown.push(word)

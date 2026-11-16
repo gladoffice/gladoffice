@@ -11,6 +11,7 @@ import type { BatchFile, BatchTarget, Resize } from '@gladoffice/image-editor/ba
 import { HiddenEditorError, openHidden, type HiddenEditor } from '../hidden-editor'
 import { currentLang, t } from '../i18n/runtime.svelte'
 import { pageEditors } from '../page-editors'
+import { PDF_PICTURE_START } from '../convert-plan'
 import type { targetsFor } from '@gladoffice/platform/conversions'
 
 /** one kind and target `targetsFor` gives for a file */
@@ -56,9 +57,6 @@ interface ConvertOptions {
   mountTimeoutMs?: number
   idleMs?: number
 }
-
-/** pictures → PDF: the PDF editor's Add files defaults (apps/pdf/src/app/add-files/model.ts) */
-export const PDF_DEFAULTS: NonNullable<ConvertSettings['pdf']> = { pageSize: 'fit', margin: 10 }
 
 /** A target the editor does not offer for this file. */
 class NotOffered extends Error {}
@@ -160,11 +158,12 @@ async function convertOne(
   const bytes = new Uint8Array(await file.arrayBuffer())
   if (target.via === 'pictures-to-pdf') {
     const { pictureToPdf } = await import('@gladoffice/pdf/picture-pdf')
-    const pdf = await pictureToPdf({ name: file.name, bytes }, settings.pdf ?? PDF_DEFAULTS).catch(
-      () => {
-        throw new Error(t('convertReasonOpenFailed'))
-      },
-    )
+    const pdf = await pictureToPdf(
+      { name: file.name, bytes },
+      settings.pdf ?? PDF_PICTURE_START,
+    ).catch(() => {
+      throw new Error(t('convertReasonOpenFailed'))
+    })
     return { bytes: pdf, mimeType: 'application/pdf' }
   }
   const pageEditor = pageEditors[kind]

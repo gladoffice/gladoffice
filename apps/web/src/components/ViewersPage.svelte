@@ -13,7 +13,7 @@
   function home(event: MouseEvent): void {
     if (!plainClick(event)) return
     event.preventDefault()
-    ui.viewers = false
+    ui.page = undefined
     activate('home')
   }
 </script>

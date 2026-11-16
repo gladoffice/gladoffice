@@ -36,15 +36,35 @@ import { CliError, EXIT } from '../result'
 import { describeRoutes, ROUTES } from './convert'
 import { escapeHtml } from '../escape-html'
 import { convertViewer, isViewerRoute } from '../formats/viewer-convert'
+import { isBatch, runBatch } from './convert-batch'
 
 export const run: CommandDef['run'] = async (args, ctx) => {
+  // several inputs, globs, a target per category or an --out folder: a batch
+  // (docs/spec/conversions.md, Batch convert in the CLI and MCP)
+  if (isBatch(args, ctx)) return runBatch(args, ctx, convertFile)
   const input = resolveInput(args.positionals[0], ctx, 'any')
-  const from = extension(input)
   const to = flagString(args, 'to')?.toLowerCase()
   if (!to)
     throw new CliError(EXIT.usage, 'missing --to <format>', undefined, {
       reason: 'missing_argument',
     })
+  const { output, detail } = await convertFile(input, to, flagString(args, 'out'), args, ctx)
+  return {
+    summary: `converted ${basename(input)} → ${basename(output)}`,
+    outputPath: output,
+    detail,
+  }
+}
+
+/** One file by its route: refused when there is none, else written to `out` (default: beside it). */
+async function convertFile(
+  input: string,
+  to: string,
+  out: string | undefined,
+  args: ParsedArgs,
+  ctx: CommandContext,
+): Promise<{ output: string; detail: Record<string, unknown> }> {
+  const from = extension(input)
   const targets = ROUTES[from]
   if (!targets?.includes(to)) {
     throw new CliError(
@@ -60,18 +80,14 @@ export const run: CommandDef['run'] = async (args, ctx) => {
     )
   }
   // resolved before produce(): the legacy-workbook route writes the output itself
-  const output = resolveOutput(flagString(args, 'out'), ctx, {
+  const output = resolveOutput(out, ctx, {
     fallback: join(dirname(input), `${basename(input, extname(input))}.${to}`),
     force: flagBool(args, 'force'),
     fresh: true,
   })
   const result = await produce(input, from, to, output, args, ctx)
   if (result.bytes) await writeChecked(output, result.bytes)
-  return {
-    summary: `converted ${basename(input)} → ${basename(output)}`,
-    outputPath: output,
-    detail: result.detail,
-  }
+  return { output, detail: result.detail }
 }
 
 /** What to do instead of a route `convert` does not make: another command when one makes it. */

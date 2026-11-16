@@ -1,0 +1,210 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * `gladoffice convert` on several files (docs/spec/conversions.md, Batch convert in the CLI
+ * and MCP): paths and globs the CLI expands itself, `--to <ext>` for all or `--to
+ * <category>=<ext>` per category, one file at a time through the single-file route, into the
+ * `--out` folder. A file with no route is skipped with the refusal's reason.
+ */
+import { existsSync, mkdirSync, readdirSync, statSync } from 'node:fs'
+import { basename, extname, join, relative, resolve, sep } from 'node:path'
+import { categoryOf, conversions } from '@gladoffice/platform/conversions'
+import { flagString, flagStrings, type ParsedArgs } from '../args'
+import { assertAllowed, resolveInput } from '../fs'
+import type { CommandContext } from '../registry'
+import { CliError, EXIT, type CommandResult, type ErrorReason } from '../result'
+
+type ConvertFile = (
+  input: string,
+  to: string,
+  out: string | undefined,
+  args: ParsedArgs,
+  ctx: CommandContext,
+) => Promise<{ output: string; detail: Record<string, unknown> }>
+
+const GLOB = /[*?]/
+const isFolder = (path: string) => existsSync(path) && statSync(path).isDirectory()
+
+/** whether this call is a batch; one input with a file --out (or none) is the single-file route */
+export function isBatch(args: ParsedArgs, ctx: CommandContext): boolean {
+  const out = flagString(args, 'out')
+  return (
+    args.positionals.length > 1 ||
+    args.positionals.some((p) => GLOB.test(p)) ||
+    flagStrings(args, 'to').some((to) => /[=,]/.test(to)) ||
+    (!!out && (/[\\/]$/.test(out) || isFolder(resolve(ctx.cwd, out))))
+  )
+}
+
+/** a glob as a regular expression over a `/`-separated relative path: `**`, `*` and `?` */
+function globRegExp(pattern: string): RegExp {
+  let source = ''
+  for (let i = 0; i < pattern.length; i++) {
+    const c = pattern[i]!
+    if (c === '*' && pattern[i + 1] === '*') {
+      const slash = pattern[i + 2] === '/'
+      source += slash ? '(?:.*/)?' : '.*'
+      i += slash ? 2 : 1
+    } else if (c === '*') source += '[^/]*'
+    else if (c === '?') source += '[^/]'
+    else source += c.replace(/[.+^${}()|[\]\\]/g, '\\$&')
+  }
+  return new RegExp(`^${source}$`, process.platform === 'win32' ? 'i' : '')
+}
+
+function walk(dir: string, deep: boolean, found: string[]): void {
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const path = join(dir, entry.name)
+    if (entry.isFile()) found.push(path)
+    else if (deep && entry.isDirectory() && !entry.isSymbolicLink()) walk(path, deep, found)
+  }
+}
+
+/** the files a pattern names, sorted; the CLI expands it itself so it works on every shell */
+export function expandGlob(pattern: string, cwd: string): string[] {
+  // Windows takes either separator; a pattern is matched with `/`
+  const slashed = process.platform === 'win32' ? pattern.replaceAll('\\', '/') : pattern
+  const parts = slashed.split('/')
+  const first = parts.findIndex((part) => GLOB.test(part))
+  const base = resolve(cwd, parts.slice(0, first).join('/') || '.')
+  const rest = parts.slice(first).join('/')
+  if (!isFolder(base)) return []
+  const matcher = globRegExp(rest)
+  const found: string[] = []
+  walk(base, rest.includes('**') || rest.includes('/'), found)
+  return found.filter((path) => matcher.test(relative(base, path).split(sep).join('/'))).sort()
+}
+
+/** `--to pdf`, `--to docs=pdf --to sheets=csv` or `--to docs=pdf,sheets=csv` */
+function parseTargets(values: string[]): { all?: string; byCategory: Map<string, string> } {
+  const categories = new Set(conversions.map((entry) => entry.category))
+  const byCategory = new Map<string, string>()
+  let all: string | undefined
+  for (const item of values.flatMap((value) => value.split(','))) {
+    const [left, right] = item
+      .split('=')
+      .map((part) => part.trim().toLowerCase().replace(/^\./, ''))
+    if (right === undefined) {
+      if (left) all = left
+      continue
+    }
+    if (!categories.has(left as never) || !right)
+      throw new CliError(
+        EXIT.usage,
+        `--to ${item}: ${right ? `unknown category ${left}` : 'missing format'}`,
+        { categories: [...categories] },
+        {
+          reason: 'invalid_argument',
+          suggestion: 'name a category from detail.categories, as in --to docs=pdf',
+        },
+      )
+    byCategory.set(left!, right)
+  }
+  return { ...(all ? { all } : {}), byCategory }
+}
+
+interface Skipped {
+  input: string
+  reason: string
+  error?: ErrorReason
+  suggestion?: string
+}
+
+export async function runBatch(
+  args: ParsedArgs,
+  ctx: CommandContext,
+  convertFile: ConvertFile,
+): Promise<CommandResult> {
+  const targets = parseTargets(flagStrings(args, 'to'))
+  if (!targets.all && !targets.byCategory.size)
+    throw new CliError(EXIT.usage, 'missing --to <format>', undefined, {
+      reason: 'missing_argument',
+    })
+  const outSpec = flagString(args, 'out')
+  if (!outSpec)
+    throw new CliError(EXIT.usage, 'missing --out <folder> for several files', undefined, {
+      reason: 'missing_argument',
+      suggestion: 'pass --out <folder>; it is created when missing',
+    })
+  const outDir = resolve(ctx.cwd, outSpec)
+  assertAllowed(outDir, ctx.env, 'write')
+  if (existsSync(outDir) && !isFolder(outDir))
+    throw new CliError(
+      EXIT.usage,
+      `--out must be a folder for several files: ${outDir}`,
+      undefined,
+      {
+        reason: 'invalid_argument',
+      },
+    )
+  mkdirSync(outDir, { recursive: true })
+
+  const skipped: Skipped[] = []
+  const inputs: string[] = []
+  for (const spec of args.positionals) {
+    const matches = GLOB.test(spec) ? expandGlob(spec, ctx.cwd) : [resolve(ctx.cwd, spec)]
+    if (!matches.length)
+      skipped.push({ input: spec, reason: 'no file matches', error: 'file_not_found' })
+    for (const path of matches) if (!inputs.includes(path)) inputs.push(path)
+  }
+  if (!inputs.length && !skipped.length)
+    throw new CliError(EXIT.usage, 'missing <file> argument', undefined, {
+      reason: 'missing_argument',
+    })
+
+  const converted: { input: string; output: string }[] = []
+  const taken = new Set<string>()
+  let first: CliError | undefined
+  for (const [index, input] of inputs.entries()) {
+    const category = categoryOf(basename(input))
+    const to = (category && targets.byCategory.get(category)) ?? targets.all
+    if (!to) {
+      skipped.push({
+        input,
+        reason: category ? `no --to for its category ${category}` : 'no GladOffice kind opens it',
+        error: 'unsupported',
+      })
+      continue
+    }
+    // unique names in the folder: a.pdf, a-2.pdf
+    const stem = basename(input, extname(input))
+    let name = `${stem}.${to}`
+    for (let n = 2; taken.has(name.toLowerCase()); n++) name = `${stem}-${n}.${to}`
+    taken.add(name.toLowerCase())
+    ctx.log(`${index + 1} of ${inputs.length}: ${basename(input)}`)
+    try {
+      const file = resolveInput(input, ctx, 'any')
+      const { output } = await convertFile(file, to, join(outDir, name), args, ctx)
+      converted.push({ input, output })
+    } catch (error) {
+      const failure =
+        error instanceof CliError
+          ? error
+          : new CliError(EXIT.conversion, error instanceof Error ? error.message : String(error))
+      first ??= failure
+      skipped.push({
+        input,
+        reason: failure.message,
+        error: failure.reason,
+        ...(failure.suggestion ? { suggestion: failure.suggestion } : {}),
+      })
+    }
+  }
+  const detail = { converted, skipped }
+  if (!converted.length) {
+    const code = first?.code ?? EXIT.usage
+    throw new CliError(code, `nothing converted: ${skipped.length} file(s) skipped`, detail, {
+      reason: first?.reason ?? 'unsupported',
+      suggestion: 'see detail.skipped for the reason of each file',
+    })
+  }
+  if (skipped.length)
+    ctx.warn({
+      code: 'files_skipped',
+      message: `${skipped.length} file(s) were skipped (detail.skipped)`,
+    })
+  return {
+    summary: `converted ${converted.length} file(s) into ${outDir}${skipped.length ? `, skipped ${skipped.length}` : ''}`,
+    outputPath: outDir,
+    detail,
+  }
+}
