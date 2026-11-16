@@ -60,7 +60,7 @@ const ALPHA = { '3d': false, svg: true, video: true } as const
  * formats Open with gives it) to each target its lists allow for that source. Export "images"
  * (Docs' and PDF's pages as pictures) writes one PNG, or a ZIP of them, so it counts as PNG too.
  */
-export function readCapabilities(): Capability[] {
+function readCapabilities(): Capability[] {
   const out: Capability[] = []
   const seen = new Set<string>()
   // the default editor of a format first: Open with's order, then the kinds in table order
