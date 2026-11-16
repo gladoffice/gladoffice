@@ -986,9 +986,11 @@ preview worker, within its gzip budget`.
   (`i18n/`, `locales/`), tests, fixtures, vendored code and the template library. A clone is
   15 lines and 80 tokens or more; files over 1,000 lines are not scanned (jscpd's default,
   the file-size ceiling above). Two limits on the duplicated share of lines: **code** (every
-  format but CSS, the scripts and markup of Svelte files included) at most 0.25 %, and
-  **CSS** (stylesheets and Svelte `<style>` blocks) at most 2.0 %: the Tailwind removal left
-  2.8 %, and the shared artboard and PDF classes took it to 1.7 % (2026-11-15). A failure
+  format but CSS, the scripts and markup of Svelte files included) at most 0.08 %, and
+  **CSS** (stylesheets and Svelte `<style>` blocks) at most 1.83 %: the Tailwind removal left
+  2.8 %, and the shared artboard and PDF classes took it to 1.7 % (2026-11-15); the reuse
+  audit's third wave measured code 0.06 % and CSS 1.73 %, and the limits sit just above
+  (2026-11-16). A failure
   lists the largest clones. One scan takes about 2.5 minutes and 2.5 GB, inside Node's
   default heap. Acceptance (`tools/tests/check-duplicates.test.mjs`):
   `splits jscpd's figures into code and CSS`, `fails only past a limit and names it`,
