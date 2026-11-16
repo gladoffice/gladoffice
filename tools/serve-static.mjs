@@ -108,6 +108,7 @@ const server = createServer((request, response) => {
   if (request.headers['if-none-match'] === etag) response.writeHead(304).end()
   else response.writeHead(found.status).end(request.method === 'HEAD' ? undefined : body)
 })
-server.listen(Number(port), '127.0.0.1', () =>
-  console.log(`${root} on http://127.0.0.1:${server.address().port}`),
-)
+server.listen(Number(port), '127.0.0.1', () => {
+  const address = /** @type {import('node:net').AddressInfo} */ (server.address())
+  console.log(`${root} on http://127.0.0.1:${address.port}`)
+})
