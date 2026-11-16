@@ -604,6 +604,8 @@ export default {
   'bones.motion.sit': 'นั่ง',
   'bones.motion.jump': 'กระโดด',
   'bones.motion.talk': 'พูด',
+  // Swatch panel (docs/spec/svg-asset-library.md, 12)
+  'swatches.panel': 'ตัวอย่างสี',
   'bones.load.malformedBones': 'ข้าม “project.bones” ที่รูปแบบไม่ถูกต้อง',
   'bones.load.malformedBone': 'ข้ามกระดูก “{id}” ที่รูปแบบไม่ถูกต้อง',
   'bones.load.malformedIk': 'ข้าม “project.ik” ที่รูปแบบไม่ถูกต้อง',

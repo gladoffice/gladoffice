@@ -626,6 +626,8 @@ export default {
   'bones.motion.sit': '座る',
   'bones.motion.jump': 'ジャンプ',
   'bones.motion.talk': '話す',
+  // Swatch panel (docs/spec/svg-asset-library.md, 12)
+  'swatches.panel': 'スウォッチ',
   'bones.load.malformedBones': '不正な「project.bones」を無視しました。',
   'bones.load.malformedBone': '不正なボーン「{id}」を無視しました。',
   'bones.load.malformedIk': '不正な「project.ik」を無視しました。',

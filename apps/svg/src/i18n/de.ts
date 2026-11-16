@@ -647,6 +647,8 @@ export default {
   'bones.motion.sit': 'Sitzen',
   'bones.motion.jump': 'Springen',
   'bones.motion.talk': 'Sprechen',
+  // Swatch panel (docs/spec/svg-asset-library.md, 12)
+  'swatches.panel': 'Farbfelder',
   'bones.load.malformedBones': 'Fehlerhaftes „project.bones“ ignoriert.',
   'bones.load.malformedBone': 'Fehlerhafter Knochen „{id}“ ignoriert.',
   'bones.load.malformedIk': 'Fehlerhaftes „project.ik“ ignoriert.',

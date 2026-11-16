@@ -631,6 +631,8 @@ export default {
   'bones.motion.sit': 'Сидение',
   'bones.motion.jump': 'Прыжок',
   'bones.motion.talk': 'Разговор',
+  // Swatch panel (docs/spec/svg-asset-library.md, 12)
+  'swatches.panel': 'Образцы',
   'bones.load.malformedBones': 'Некорректный «project.bones» проигнорирован.',
   'bones.load.malformedBone': 'Некорректная кость «{id}» проигнорирована.',
   'bones.load.malformedIk': 'Некорректный «project.ik» проигнорирован.',

@@ -644,6 +644,8 @@ export default {
   'bones.motion.sit': 'Sedersi',
   'bones.motion.jump': 'Saltare',
   'bones.motion.talk': 'Parlare',
+  // Swatch panel (docs/spec/svg-asset-library.md, 12)
+  'swatches.panel': 'Campioni',
   'bones.load.malformedBones': '“project.bones” non valido ignorato.',
   'bones.load.malformedBone': 'Osso “{id}” non valido ignorato.',
   'bones.load.malformedIk': '“project.ik” non valido ignorato.',

@@ -604,6 +604,8 @@ export default {
   'bones.motion.sit': 'ישיבה',
   'bones.motion.jump': 'קפיצה',
   'bones.motion.talk': 'דיבור',
+  // Swatch panel (docs/spec/svg-asset-library.md, 12)
+  'swatches.panel': 'דוגמיות צבע',
   'bones.load.malformedBones': 'התעלמות מ-“project.bones” פגום.',
   'bones.load.malformedBone': 'התעלמות מעצם פגומה “{id}”.',
   'bones.load.malformedIk': 'התעלמות מ-“project.ik” פגום.',

@@ -626,6 +626,8 @@ export default {
   'bones.motion.sit': 'बैठना',
   'bones.motion.jump': 'कूदना',
   'bones.motion.talk': 'बोलना',
+  // Swatch panel (docs/spec/svg-asset-library.md, 12)
+  'swatches.panel': 'स्वैच',
   'bones.load.malformedBones': 'गलत ढंग से बना “project.bones” अनदेखा किया गया।',
   'bones.load.malformedBone': 'गलत ढंग से बना बोन “{id}” अनदेखा किया गया।',
   'bones.load.malformedIk': 'गलत ढंग से बना “project.ik” अनदेखा किया गया।',

@@ -637,6 +637,8 @@ export default {
   'bones.motion.sit': 'Sentarse',
   'bones.motion.jump': 'Saltar',
   'bones.motion.talk': 'Hablar',
+  // Swatch panel (docs/spec/svg-asset-library.md, 12)
+  'swatches.panel': 'Muestras',
   'bones.load.malformedBones': 'Se ignoró «project.bones» con formato incorrecto.',
   'bones.load.malformedBone': 'Se ignoró el hueso «{id}» con formato incorrecto.',
   'bones.load.malformedIk': 'Se ignoró «project.ik» con formato incorrecto.',

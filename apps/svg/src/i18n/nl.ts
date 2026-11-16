@@ -638,6 +638,8 @@ export default {
   'bones.motion.sit': 'Zitten',
   'bones.motion.jump': 'Springen',
   'bones.motion.talk': 'Praten',
+  // Swatch panel (docs/spec/svg-asset-library.md, 12)
+  'swatches.panel': 'Kleurstalen',
   'bones.load.malformedBones': 'Onjuist opgemaakte “project.bones” is genegeerd.',
   'bones.load.malformedBone': 'Onjuist opgemaakt bot “{id}” is genegeerd.',
   'bones.load.malformedIk': 'Onjuist opgemaakte “project.ik” is genegeerd.',

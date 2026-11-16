@@ -642,6 +642,8 @@ export default {
   'bones.motion.sit': 'Siadanie',
   'bones.motion.jump': 'Skok',
   'bones.motion.talk': 'Mówienie',
+  // Swatch panel (docs/spec/svg-asset-library.md, 12)
+  'swatches.panel': 'Próbki',
   'bones.load.malformedBones': 'Pominięto nieprawidłowy „project.bones”.',
   'bones.load.malformedBone': 'Pominięto nieprawidłową kość „{id}”.',
   'bones.load.malformedIk': 'Pominięto nieprawidłowy „project.ik”.',

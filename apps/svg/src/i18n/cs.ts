@@ -633,6 +633,8 @@ export default {
   'bones.motion.sit': 'Sezení',
   'bones.motion.jump': 'Skok',
   'bones.motion.talk': 'Mluvení',
+  // Swatch panel (docs/spec/svg-asset-library.md, 12)
+  'swatches.panel': 'Vzorníky',
   'bones.load.malformedBones': 'Chybně utvořené „project.bones“ bylo ignorováno.',
   'bones.load.malformedBone': 'Chybně utvořená kost „{id}“ byla ignorována.',
   'bones.load.malformedIk': 'Chybně utvořené „project.ik“ bylo ignorováno.',

@@ -612,6 +612,8 @@ export default {
   'bones.motion.sit': 'جلوس',
   'bones.motion.jump': 'قفز',
   'bones.motion.talk': 'تحدّث',
+  // Swatch panel (docs/spec/svg-asset-library.md, 12)
+  'swatches.panel': 'عينات الألوان',
   'bones.load.malformedBones': 'تم تجاهل “project.bones” غير صالح.',
   'bones.load.malformedBone': 'تم تجاهل عظمة غير صالحة “{id}”.',
   'bones.load.malformedIk': 'تم تجاهل “project.ik” غير صالح.',

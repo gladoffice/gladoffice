@@ -633,6 +633,8 @@ export default {
   'bones.motion.sit': 'Ngồi',
   'bones.motion.jump': 'Nhảy',
   'bones.motion.talk': 'Nói',
+  // Swatch panel (docs/spec/svg-asset-library.md, 12)
+  'swatches.panel': 'Bảng màu mẫu',
   'bones.load.malformedBones': 'Đã bỏ qua “project.bones” sai định dạng.',
   'bones.load.malformedBone': 'Đã bỏ qua xương “{id}” sai định dạng.',
   'bones.load.malformedIk': 'Đã bỏ qua “project.ik” sai định dạng.',

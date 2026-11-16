@@ -627,6 +627,8 @@ export default {
   'bones.motion.sit': 'Duduk',
   'bones.motion.jump': 'Melompat',
   'bones.motion.talk': 'Berbicara',
+  // Swatch panel (docs/spec/svg-asset-library.md, 12)
+  'swatches.panel': 'Swatch',
   'bones.load.malformedBones': '“project.bones” yang tidak valid diabaikan.',
   'bones.load.malformedBone': 'Tulang “{id}” yang tidak valid diabaikan.',
   'bones.load.malformedIk': '“project.ik” yang tidak valid diabaikan.',

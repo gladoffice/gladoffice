@@ -589,6 +589,8 @@ export default {
   'bones.motion.sit': '坐下',
   'bones.motion.jump': '跳跃',
   'bones.motion.talk': '说话',
+  // Swatch panel (docs/spec/svg-asset-library.md, 12)
+  'swatches.panel': '色板',
   'bones.load.malformedBones': '已忽略格式错误的“project.bones”。',
   'bones.load.malformedBone': '已忽略格式错误的骨骼“{id}”。',
   'bones.load.malformedIk': '已忽略格式错误的“project.ik”。',

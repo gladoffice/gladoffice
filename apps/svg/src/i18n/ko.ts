@@ -620,6 +620,8 @@ export default {
   'bones.motion.sit': '앉기',
   'bones.motion.jump': '점프',
   'bones.motion.talk': '말하기',
+  // Swatch panel (docs/spec/svg-asset-library.md, 12)
+  'swatches.panel': '색상 견본',
   'bones.load.malformedBones': '“project.bones”: 잘못된 형식이어서 무시했습니다.',
   'bones.load.malformedBone': '본 “{id}”: 잘못된 형식이어서 무시했습니다.',
   'bones.load.malformedIk': '“project.ik”: 잘못된 형식이어서 무시했습니다.',

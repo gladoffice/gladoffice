@@ -640,6 +640,8 @@ export default {
   'bones.motion.sit': 'Sentar',
   'bones.motion.jump': 'Pular',
   'bones.motion.talk': 'Falar',
+  // Swatch panel (docs/spec/svg-asset-library.md, 12)
+  'swatches.panel': 'Amostras',
   'bones.load.malformedBones': 'Um “project.bones” malformado foi ignorado.',
   'bones.load.malformedBone': 'Um osso “{id}” malformado foi ignorado.',
   'bones.load.malformedIk': 'Um “project.ik” malformado foi ignorado.',
