@@ -898,7 +898,11 @@ published, so no redirects).
   Card, Invitation, Infographic, Photo Collage, YouTube Thumbnail, Vertical Post): the
   share of shared words in the on-canvas text (Jaccard of the word sets) and the shared
   pictures. 0.5 or more of the words, or a shared picture with 0.3 or more, is a likely
-  duplicate, listed for the owner and not converted in the mass run.
+  duplicate. Of a likely duplicate pair one is kept (owner, 2026-11-16): the remake when one
+  is a remake of the other (`remakes.json`, `remakes/`), else the more complete one (more
+  pages, then more pictures, elements and text); the other is not converted and leaves the
+  Video library like the rest. A pair whose designs clearly differ may keep both by the
+  owner's call (the two "We do not remember days" quote cards).
 - **The tool.** `node tools/video-to-design.mjs <source id…> [--out <dir>] [--report
 <file>]` writes the templates (default `templates/`) and their translation files, and a
   JSON report per template: the moment of each page, the elements left out, the pages

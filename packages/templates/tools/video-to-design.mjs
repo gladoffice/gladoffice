@@ -65,21 +65,21 @@ const candidates = readdirSync(join(ROOT, 'templates'))
 
 const reports = []
 /** @type {any[]} the templates written */
-const converted = []
+const written = []
 let failed = 0
 for (const id of ids) {
   try {
     const source = read(templatePath(ROOT, id))
-    const converted = convertTemplate(source, { exists })
-    if (converted.skip) {
-      reports.push(converted.report)
-      console.log(`– ${id}: skipped, ${converted.skip}`)
+    const result = convertTemplate(source, { exists })
+    if (result.skip) {
+      reports.push(result.report)
+      console.log(`– ${id}: skipped, ${result.skip}`)
       continue
     }
-    const { template, keep, report } = converted
+    const { template, keep, report } = result
     mkdirSync(join(out, 'templates'), { recursive: true })
     writeFileSync(templatePath(out, template.id), templateText(template))
-    converted.push(template)
+    written.push(template)
     const translated = []
     for (const lang of langs) {
       const file = join(ROOT, 'translations', lang, `${id}.json`)
@@ -112,10 +112,10 @@ for (const id of ids) {
 }
 // a converted template with a painted frame, texture or ornament is partly restylable, as
 // its source was (template-semantics.md, Visual styles)
-if (out === ROOT && converted.length) {
+if (out === ROOT && written.length) {
   const marksFile = join(ROOT, 'partly-restylable.json')
   const exclusions = read(join(ROOT, 'assets', 'library-exclude.json'))
-  const marks = decorationPictureMarks(converted, exclusions)
+  const marks = decorationPictureMarks(written, exclusions)
   const next = addMarks(read(marksFile), Object.entries(marks))
   if (next.added) writeFileSync(marksFile, serializeMarks(next.marks))
 }
