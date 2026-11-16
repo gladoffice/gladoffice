@@ -1,7 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // The conversion table's reader (docs/spec/conversions.md, 10.1).
 import { describe, expect, it } from 'vitest'
-import { allTargetExtensions, categoryOf, conversions, targetsFor } from '../src/conversions'
+import {
+  allTargetExtensions,
+  categoryOf,
+  conversions,
+  openWith,
+  targetsFor,
+} from '../src/conversions'
 
 const exts = (name: string, on?: Parameters<typeof targetsFor>[1]) =>
   targetsFor(name, on).map(({ kind, target }) => `${kind}:${target.ext}`)
@@ -65,6 +71,13 @@ describe('the conversion table', () => {
     expect(exts('chair.gltf', { '3d': false })).toEqual(['model:glb', 'model:obj', 'model:stl'])
     expect(categoryOf('logo.svg', { svg: false })).toBe('code')
     expect(conversions.find((entry) => entry.kind === 'scene3d')?.feature).toBe('3d')
+  })
+
+  it('openWith lists each shared format once, its default editor first', () => {
+    const svg = openWith.find((entry) => entry.extensions.includes('svg'))
+    expect(svg?.editors[0]).toBe('svg')
+    const all = openWith.flatMap((entry) => entry.extensions)
+    expect(new Set(all).size).toBe(all.length)
   })
 
   it('pictures and drawings are one category', () => {
