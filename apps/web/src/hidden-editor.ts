@@ -30,7 +30,7 @@ interface EditorModule {
   mountEditor(container: HTMLElement, context: EditorContext): Promise<EditorHandle>
 }
 
-export interface HiddenOptions {
+interface HiddenOptions {
   /** the interface language of the editor */
   lang: Lang
   /** aborting rejects what is running with an `AbortError` and disposes the editor */

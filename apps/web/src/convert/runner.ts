@@ -13,14 +13,14 @@ import { currentLang, t } from '../i18n/runtime.svelte'
 import { pageEditors } from '../page-editors'
 import type { ConversionChoice } from './conversion-types'
 
-export interface ConvertJob {
+interface ConvertJob {
   file: File
   /** the chosen kind and target (`targetsFor`); none when no kind opens the file */
   choice?: ConversionChoice
 }
 
 /** the options the page asked for; everything else takes the editors' defaults */
-export interface ConvertSettings {
+interface ConvertSettings {
   /** 1–100: the picture batch's JPEG, WebP and AVIF, and an editor's Save As quality */
   quality?: number
   /** pictures through the picture batch; none by default */
@@ -31,12 +31,12 @@ export interface ConvertSettings {
   bitrate?: number
 }
 
-export interface ConvertedFile extends BatchFile {
+interface ConvertedFile extends BatchFile {
   /** what the editor said about it: a lossy format, fallback fonts, an alert */
   notes?: string[]
 }
 
-export interface ConvertResult {
+interface ConvertResult {
   files: ConvertedFile[]
   skipped: { name: string; reason: string }[]
   /** Cancel was pressed: nothing is to be exported */
