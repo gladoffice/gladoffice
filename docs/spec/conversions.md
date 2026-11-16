@@ -694,7 +694,10 @@ nobody keeps a second copy.
   `{ kind, target }`; `convertedOutput(files)` → the one file or `converted.zip`
   (`batchOutput` of the picture batch, with its `uniqueName`). Its outputs carry the
   editor's notes (alerts, `notices`). A target an editor writes only through its own dialog
-  (`via: 'ui'`) or no longer offers is skipped as "{format} is not offered for this file".
+  (`via: 'ui'`) or does not offer is skipped as "{format} is not offered for this file". An
+  export is asked for at once, without checking the export list first (the host asks again
+  while the editor is not ready or busy; `unsupported` means not offered); a Save As is
+  checked against the editor's Save As list only once that list has come.
 - Pictures → PDF runs in the shell page: `@gladoffice/pdf/picture-pdf` (`pictureToPdf`, the
   PDF editor's Add files decoding and `imagesToPdf`; PDFium's WebAssembly from the build's
   own file, as the Image editor's PDF pages), loaded on use.

@@ -178,6 +178,37 @@ it('an island kind mounts in a hidden frame and talks only to its caller', async
   port.postMessage({ type: 'serialized', requestId: second.requestId, file: out('Data.csv') })
   expect((await saving).name).toBe('Data.csv')
 
+  // the export list is asked with the control's empty request; an export still opening is
+  // asked again, and one the editor does not offer is `unsupported`
+  const agentRequests = () => received.filter((message) => message.type === 'agent-request')
+  const listing = editor.exportFormats()
+  await vi.waitFor(() => expect(agentRequests()).toHaveLength(1))
+  const list = agentRequests()[0]!
+  expect(list).toMatchObject({ method: 'exportFormats', args: {} })
+  port.postMessage({
+    type: 'agent-response',
+    sessionId: initialize.agentSessionId,
+    requestId: list.requestId,
+    reply: { ok: true, value: [{ id: 'pdf', extensions: ['pdf'], mimeType: 'application/pdf' }] },
+  })
+  expect((await listing).map((format) => format.id)).toEqual(['pdf'])
+  const exporting = editor.exportAs('xlsx').catch((error: unknown) => error)
+  await vi.waitFor(() => expect(agentRequests()).toHaveLength(2))
+  port.postMessage({
+    type: 'agent-response',
+    sessionId: initialize.agentSessionId,
+    requestId: agentRequests()[1]!.requestId,
+    reply: { ok: false, code: 'stale', message: 'Still opening.' },
+  })
+  await vi.waitFor(() => expect(agentRequests()).toHaveLength(3))
+  port.postMessage({
+    type: 'agent-response',
+    sessionId: initialize.agentSessionId,
+    requestId: agentRequests()[2]!.requestId,
+    reply: { ok: false, code: 'unsupported', message: 'This editor cannot do that yet.' },
+  })
+  expect(await exporting).toMatchObject({ reason: 'unsupported' })
+
   await editor.dispose()
   // gone when dispose settles
   expect(document.querySelector('iframe')).toBeNull()
