@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Text copies (shadows, outlines) in real templates when content is kept
 // (docs/spec/template-semantics.md, Keeping content, Text copies).
-import { readFileSync, readdirSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
@@ -11,6 +11,7 @@ import { estimateMeasurer } from '@gladoffice/artboard/keep/fit'
 import type { CanvasElement, Page, Template, TextElement } from '@gladoffice/artboard/types'
 import { docFromTemplate } from '@gladoffice/artboard/utils/factory'
 import { copyPages } from '@gladoffice/artboard/utils/resize'
+import { readTemplates } from '../scripts/build-library.mjs'
 
 const templatesDir = join(dirname(fileURLToPath(import.meta.url)), '..', 'templates')
 const load = (id: string) =>
@@ -86,8 +87,7 @@ describe('text copies in real templates', () => {
       Math.max(0, Math.min(a.y + a.el.height, b.y + b.el.height) - Math.max(a.y, b.y))
     let copies = 0
     const missed: string[] = []
-    for (const file of readdirSync(templatesDir).filter((f) => f.endsWith('.json'))) {
-      const t = JSON.parse(readFileSync(join(templatesDir, file), 'utf8')) as Template
+    for (const t of readTemplates() as unknown as Template[]) {
       t.pages.forEach((page, i) => {
         const all = texts(page).filter((p) => !p.el.hidden && /[\p{L}\p{N}]/u.test(p.el.text))
         const found = textCopies(page, { width: t.width, height: t.height })
@@ -107,5 +107,5 @@ describe('text copies in real templates', () => {
     }
     expect(missed).toEqual([])
     expect(copies).toBeGreaterThan(0)
-  })
+  }, 120_000) // reads every template in the catalogue: under machine load 30 s is not enough
 })
