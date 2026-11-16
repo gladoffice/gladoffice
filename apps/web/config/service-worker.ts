@@ -213,6 +213,11 @@ self.addEventListener('fetch', event => {
       event.respondWith(Response.redirect(SCOPE.href + url.search + (link[1] ? '#/new/' + link[1] : ''), 302));
       return;
     }
+    // the Other viewers page's path (shell.md, Batch convert page); /convert is the Knowledge site's
+    if (path === SCOPE.href + 'viewers') {
+      event.respondWith(Response.redirect(SCOPE.href + url.search + '#/viewers', 302));
+      return;
+    }
     if (url.search && path === SCOPE.href) {
       shellPage(event, 'index.html');
       return;

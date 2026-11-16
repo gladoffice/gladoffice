@@ -4,7 +4,7 @@
 // presentation, code-xml, folder-open, sun, moon, astroid), lucide 1.53.0
 // (app-window, arrow-left-right, arrow-up-right, volume-2, list, check, cloud-check, minus, square,
 // copy, book-open, file-archive, type, mail, calendar-days, notebook-text, film, box,
-// audio-lines, eye, pen-tool, clapperboard, binary, book-copy, drafting-compass) and lucide-static 1.41.0
+// audio-lines, eye, files, pen-tool, clapperboard, binary, book-copy, drafting-compass) and lucide-static 1.41.0
 // (languages, palette, music); only these are vendored, not the package. moon derives
 // from Feather (MIT, also in ./LICENSE).
 
@@ -257,6 +257,12 @@ export const Eye: IconNode = [
     },
   ],
   ['circle', { cx: '12', cy: '12', r: '3' }],
+]
+
+export const Files: IconNode = [
+  ['path', { d: 'M15 2h-4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V8' }],
+  ['path', { d: 'M16.706 2.706A2.4 2.4 0 0 0 15 2v5a1 1 0 0 0 1 1h5a2.4 2.4 0 0 0-.706-1.706z' }],
+  ['path', { d: 'M5 7a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h8a2 2 0 0 0 1.732-1' }],
 ]
 
 export const PenTool: IconNode = [

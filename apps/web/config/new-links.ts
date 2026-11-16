@@ -1,17 +1,20 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * New links (docs/spec/shell.md, New links): `/new/<type>` is the app's hash route
- * `/#/new/<type>`. The shipped `_redirects` does this on Cloudflare Pages; this plugin
- * does it for `vite dev` and `vite preview`.
+ * `/#/new/<type>`, and `/viewers` is `/#/viewers`. The shipped `_redirects` does this on
+ * Cloudflare Pages; this plugin does it for `vite dev` and `vite preview`.
  */
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import type { Plugin } from 'vite'
 
 /**
- * Where a path goes: `/new/<type>` to `/#/new/<type>`, `/new` to `/`; otherwise undefined.
- * The query goes with it (`/new?template=<id>` to `/?template=<id>`; shell.md, Deep links).
+ * Where a path goes: `/new/<type>` to `/#/new/<type>`, `/new` to `/`, `/viewers` to
+ * `/#/viewers` (shell.md, Batch convert page; never `/convert`, the Knowledge site's
+ * conversions index); otherwise undefined. The query goes with it (`/new?template=<id>` to
+ * `/?template=<id>`; shell.md, Deep links).
  */
 export function newLinkLocation(pathname: string, search = ''): string | undefined {
+  if (pathname === '/viewers') return `/${search}#/viewers`
   const match = /^\/new(?:\/(.*))?$/i.exec(pathname)
   if (!match) return undefined
   return match[1] ? `/${search}#/new/${match[1]}` : `/${search}`

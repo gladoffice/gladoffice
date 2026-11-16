@@ -262,7 +262,14 @@ const CHECKS = {
       response.status >= 300 && response.status < 400 && /#\/new\/doc$/.test(location),
       `/new/doc answered ${response.status} ${location}`,
     )
-    return `/new/doc → ${response.status} ${location}`
+    // the Other viewers page's path (docs/spec/shell.md, Batch convert page)
+    const viewers = (await get(new URL('viewers', sites.main), { redirect: 'manual' })).response
+    const viewersAt = viewers.headers.get('location') ?? ''
+    expect(
+      viewers.status >= 300 && viewers.status < 400 && /#\/viewers$/.test(viewersAt),
+      `/viewers answered ${viewers.status} ${viewersAt}`,
+    )
+    return `/new/doc → ${response.status} ${location}; /viewers → ${viewers.status} ${viewersAt}`
   },
 
   async 'site-metadata'() {

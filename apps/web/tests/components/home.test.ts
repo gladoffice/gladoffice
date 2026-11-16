@@ -50,6 +50,7 @@ vi.mock('@gladoffice/svg/samples', () => svgAssets)
 import Home from '../../src/components/Home.svelte'
 import { homeCategories } from '../../src/file-kind'
 import { homeCards, readHomeLayout } from '../../src/home-layout'
+import { homePageCards } from '../../src/shell-registry'
 import { setLanguage, t } from '../../src/i18n/runtime.svelte'
 import { en } from '../../src/i18n/en'
 import { musicLibrary } from '../../src/lib/music-library.svelte'
@@ -82,7 +83,7 @@ beforeEach(() => {
   workspace.active = 'home'
   musicLibrary.open = false
   ui.templateLink = undefined
-  ui.viewers = false
+  ui.page = undefined
   history.replaceState(null, '', '#/home')
   idle = undefined
   vi.stubGlobal(
@@ -234,6 +235,7 @@ it('Home create cards and template counts are links to their routes', async () =
         '3d',
       ].map((type) => `#/new/${type}`),
       '#/viewers',
+      '#/convert',
     ].map((href) => ['A', href]),
   )
   // the card's actions are its siblings, never inside the link
@@ -301,7 +303,9 @@ it("Home's 3D card counts the sample scenes", async () => {
   document.body.replaceChildren()
   const empty = showHome()
   runIdle()
-  await vi.waitFor(() => expect(empty.querySelectorAll('a.card-templates:not(.image)')).toHaveLength(4))
+  await vi.waitFor(() =>
+    expect(empty.querySelectorAll('a.card-templates:not(.image)')).toHaveLength(4),
+  )
   expect(empty.querySelector('.create-slot:has(.create-card.scene3d) a.card-templates')).toBeNull()
 })
 
@@ -661,7 +665,7 @@ it('Home hides every card in one menu and restores the saved layout after remoun
     .getByRole('button', { name: /^Hidden \(/ })
     .focus()
   flushSync()
-  expect(within(target).getAllByRole('group')).toHaveLength(14)
+  expect(within(target).getAllByRole('group')).toHaveLength(homeCards.length)
   fireEvent.click(
     within(within(target).getByRole('group', { name: 'Document' })).getByRole('button', {
       name: 'Restore',
@@ -902,11 +906,13 @@ it('Home shows SVG Vector, Audio and one Other viewers card after Image', () => 
     (card) => card.dataset.kind,
   )
   // Image and SVG before Code & Text (owner, 2026-11-14)
-  expect(ids.slice(-7)).toEqual(['image', 'svg', 'code', 'music', 'audio', 'scene3d', 'viewers'])
-  // one balanced grid: every card counts
+  expect(ids.slice(-8)).toEqual([
+    ...['image', 'svg', 'code', 'music', 'audio', 'scene3d', 'viewers', 'convert'],
+  ])
+  // one balanced grid: every card counts (fifteen here with 3D on: three rows of five)
   expect(
     target.querySelector<HTMLElement>('.create-grid')!.style.getPropertyValue('--columns-7'),
-  ).toBe('7')
+  ).toBe(String(Math.ceil(ids.length / Math.ceil(ids.length / 7))))
   // the SVG Vector editor (svg-editor.md, Shell): its card, tile and bubble
   const svg = target.querySelector<HTMLAnchorElement>('.create-card.svg')!
   expect(svg.getAttribute('aria-label')).toBe('New SVG Vector')
@@ -1003,16 +1009,44 @@ it('the Other viewers card is a link to the viewers page and has no format bubbl
   const ctrl = new MouseEvent('click', { bubbles: true, cancelable: true, ctrlKey: true })
   card.dispatchEvent(ctrl)
   expect(ctrl.defaultPrevented).toBe(false)
-  expect(ui.viewers).toBe(false)
+  expect(ui.page).toBeUndefined()
   fireEvent.click(card)
-  expect(ui.viewers).toBe(true)
+  expect(ui.page).toBe('viewers')
   expect(location.hash).toBe('#/viewers')
+  expect(createTab).not.toHaveBeenCalled()
+})
+
+it('Home ends with Other viewers and Batch convert, both page cards from the registry', () => {
+  const target = showHome()
+  const cards = [...target.querySelectorAll<HTMLAnchorElement>('.create-card')]
+  expect(cards.slice(-2).map((card) => card.dataset.kind)).toEqual(
+    homePageCards.map(({ id }) => id),
+  )
+  const card = target.querySelector<HTMLAnchorElement>('.create-card.convert')!
+  expect(card.getAttribute('href')).toBe('#/convert')
+  expect(card.querySelector('.card-title')?.textContent).toBe('Batch convert')
+  expect(card.textContent).toContain(
+    'Convert many files at once: documents, sheets, pictures, sound and more',
+  )
+  expect(card.querySelector('.file-icon svg.convert')).not.toBeNull()
+  const slot = card.closest('.create-slot') as HTMLElement
+  // no format bubbles, no template count; Hide and Move like the other cards
+  expect(slot.querySelector('.card-formats, .card-templates')).toBeNull()
+  expect(within(slot).getByRole('button', { name: 'Hide Batch convert' })).toBeTruthy()
+  expect(slot.querySelector('.card-move-left')).not.toBeNull()
+  // a plain click opens the page in Home's place; a modified one is the browser's
+  const ctrl = new MouseEvent('click', { bubbles: true, cancelable: true, ctrlKey: true })
+  card.dispatchEvent(ctrl)
+  expect(ctrl.defaultPrevented).toBe(false)
+  fireEvent.click(card)
+  expect(ui.page).toBe('convert')
+  expect(location.hash).toBe('#/convert')
   expect(createTab).not.toHaveBeenCalled()
 })
 
 it('a Home layout saved before Audio, SVG, 3D and Video gets them in place and Other viewers last', () => {
   const before = homeCards.filter(
-    (id) => !['movie', 'svg', 'audio', 'scene3d', 'viewers'].includes(id),
+    (id) => !['movie', 'svg', 'audio', 'scene3d', 'viewers', 'convert'].includes(id),
   )
   const moved = [before[1]!, before[0]!, ...before.slice(2)]
   localStorage.setItem(
@@ -1036,6 +1070,7 @@ it('a Home layout saved before Audio, SVG, 3D and Video gets them in place and O
       'audio',
       'scene3d',
       'viewers',
+      'convert',
     ],
   })
 })
@@ -1117,7 +1152,7 @@ it('Home uses its default layout when stored choices are invalid', async () => {
   ]) {
     localStorage.setItem('gladoffice-home-layout', saved)
     const target = showHome()
-    expect(target.querySelectorAll('.create-card')).toHaveLength(14)
+    expect(target.querySelectorAll('.create-card')).toHaveLength(homeCards.length)
     expect(within(target).getByRole('heading', { name: 'Recent files' })).toBeTruthy()
     expect(within(target).queryByRole('button', { name: /^Hidden \(/ })).toBeNull()
     await unmount(component!)
@@ -1174,13 +1209,13 @@ it('Home cards reorder adjacent visible cards and restore hidden cards to their 
     flushSync()
   }
   expect(within(target).queryByRole('button', { name: 'Move Document left' })).toBeNull()
-  expect(within(target).queryByRole('button', { name: 'Move Other viewers right' })).toBeNull()
-  expect(within(target).getAllByRole('button', { name: /^Move .* left$/ })).toHaveLength(13)
-  expect(within(target).getAllByRole('button', { name: /^Move .* right$/ })).toHaveLength(13)
+  expect(within(target).queryByRole('button', { name: 'Move Batch convert right' })).toBeNull()
+  expect(within(target).getAllByRole('button', { name: /^Move .* left$/ })).toHaveLength(14)
+  expect(within(target).getAllByRole('button', { name: /^Move .* right$/ })).toHaveLength(14)
   click('Move Code & Text left')
   expect(order()).toEqual([
     ...['docs', 'sheets', 'slides', 'design', 'web', 'movie', 'pdf', 'image', 'code', 'svg'],
-    ...['music', 'audio', 'scene3d', 'viewers'],
+    ...['music', 'audio', 'scene3d', 'viewers', 'convert'],
   ])
   click('Hide Code & Text')
   click('Move Music & Scores left')
@@ -1188,7 +1223,7 @@ it('Home cards reorder adjacent visible cards and restore hidden cards to their 
   click('Restore')
   expect(order()).toEqual([
     ...['docs', 'sheets', 'slides', 'design', 'web', 'movie', 'pdf', 'image', 'code', 'music'],
-    ...['svg', 'audio', 'scene3d', 'viewers'],
+    ...['svg', 'audio', 'scene3d', 'viewers', 'convert'],
   ])
   click('Hide Document')
   expect(within(target).queryByRole('button', { name: 'Move Spreadsheet left' })).toBeNull()
@@ -1198,13 +1233,13 @@ it('Home cards reorder adjacent visible cards and restore hidden cards to their 
   target = showHome()
   expect(order()).toEqual([
     ...['sheets', 'slides', 'design', 'web', 'movie', 'pdf', 'image', 'code', 'music'],
-    ...['svg', 'audio', 'scene3d', 'viewers'],
+    ...['svg', 'audio', 'scene3d', 'viewers', 'convert'],
   ])
   click('Hidden (1)')
   click('Restore')
   expect(order()).toEqual([
     ...['docs', 'sheets', 'slides', 'design', 'web', 'movie', 'pdf', 'image', 'code', 'music'],
-    ...['svg', 'audio', 'scene3d', 'viewers'],
+    ...['svg', 'audio', 'scene3d', 'viewers', 'convert'],
   ])
 })
 

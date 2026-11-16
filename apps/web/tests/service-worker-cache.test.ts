@@ -174,6 +174,18 @@ describe('service worker across a release', () => {
     expect(await next.get('new/doc')).toBeUndefined()
   })
 
+  it('redirects /viewers to its hash route offline, and leaves /convert alone', async () => {
+    // docs/spec/shell.md, Batch convert page: /convert is the Knowledge site's
+    const next = worker('v2', [], new Map())
+    await next.install()
+    next.network.mockRejectedValue(new TypeError('Failed to fetch'))
+    const response = await next.navigate('viewers?lang=fr')
+    expect(response?.status).toBe(302)
+    expect(response!.headers.get('Location')).toBe(`${SCOPE}?lang=fr#/viewers`)
+    expect(await next.navigate('convert')).toBeUndefined()
+    expect(await next.navigate('viewers/x')).toBeUndefined()
+  })
+
   it('leaves the style site to the network', async () => {
     // even a style-site file the build listed (it never should) is not answered
     const next = worker('v2', ['styles/index.html', 'styles/_astro/site.css'], new Map())

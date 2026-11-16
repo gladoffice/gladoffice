@@ -290,8 +290,8 @@ export function activate(id: string, updateRoute = true): void {
   // A hash navigation already changed the address, but still takes priority over recovery.
   navigationVersion += 1
   if (id !== 'home' && !findTab(id)) id = 'home'
-  // the Other viewers page shows only over Home and only from its own address
-  if (id !== 'home' || updateRoute) ui.viewers = false
+  // a page card's page shows only over Home and only from its own address
+  if (id !== 'home' || updateRoute) ui.page = undefined
   if (workspace.active !== id) {
     const previous = activeTab()
     if (previous) dropAgentLaunch(previous)
