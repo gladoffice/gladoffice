@@ -879,7 +879,8 @@ published, so no redirects).
   factor. The converter reports every reading text (a text with a role, or any text not
   marked `deco`) that ends up below 14 px.
 - **Identity.** A new id: the category prefix (`vertical-post-`, `youtube-`, `presentation-`) and the source
-  id without its own prefix (`story-`, `mobile-video-`, `video-`); an existing id is an
+  id without its own prefix (`story-`, `mobile-video-`, `video-`, or its category's id, such as
+  `social-story-`; a few old ids have none); an existing id is an
   error, never overwritten. `from` (after `id`) holds the source template's id. The English
   name loses a trailing video word (`Reel`, `Video`, `Clip`, `Story`, `Short`, `Shorts`,
   `Intro`, `Opener`, `Teaser`, `Trailer`, `Prologue`) so it reads as a design; the English

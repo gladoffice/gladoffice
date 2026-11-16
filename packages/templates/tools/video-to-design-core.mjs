@@ -141,8 +141,9 @@ const round2 = (v) => Math.round(v * 100) / 100
 /** The converted template's id: the target prefix and the source id without its own. */
 export function newId(source, target = TARGETS[source.category]) {
   if (!target) throw new Error(`${source.id}: not a video template (${source.category})`)
-  const rest = source.id.startsWith(target.from) ? source.id.slice(target.from.length) : source.id
-  return target.prefix + rest
+  // the source's own prefix goes (a few old ids carry the category's id, or none)
+  const own = [target.from, `${source.category}-`].find((p) => source.id.startsWith(p))
+  return target.prefix + (own ? source.id.slice(own.length) : source.id)
 }
 
 /**

@@ -435,6 +435,13 @@ describe('video to design', () => {
   test('an existing id is never overwritten', () => {
     const src = video('social-story', 'story-taken-g10', [page([text('t1'), shape('bg')])])
     expect(newId(src)).toBe('vertical-post-taken-g10')
+    // an old id with the category's own id as its prefix, or no prefix at all
+    expect(newId({ ...src, id: 'social-story-carnaval-tropical' })).toBe(
+      'vertical-post-carnaval-tropical',
+    )
+    expect(newId({ ...src, id: 'busan-chuseok-gifts-astra150' })).toBe(
+      'vertical-post-busan-chuseok-gifts-astra150',
+    )
     expect(() =>
       convertTemplate(src, { exists: (id) => id === 'vertical-post-taken-g10' }),
     ).toThrow(/vertical-post-taken-g10 exists/)
