@@ -24,6 +24,8 @@ test('hidden Home items open and restore from one persistent dropdown', async ({
   await expect(trigger).toHaveCount(0)
   for (const id of homeCards) {
     const slot = page.locator(`.create-card.${id}`).locator('../..')
+    // WebKit keeps the old :hover after the grid reflows until the pointer moves
+    await page.mouse.move(1, 1)
     await slot.hover()
     await slot.getByRole('button', { name: /^Hide / }).click()
     await expect(slot).toHaveCount(0)
@@ -227,27 +229,34 @@ test('Home card hover stays stable at format bubble bottom edges for two seconds
     const bounds = (await bubble.boundingBox())!
     const before = (await slot.boundingBox())!
     await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height - 1)
+    // lifted first: headless WebKit advances the lift's transition only when it paints
+    await expect(slot.locator('.create-surface')).toHaveCSS(
+      'transform',
+      'matrix(1, 0, 0, 1, 0, -3)',
+    )
     const samples = await slot.evaluate(async (element) => {
       const surface = element.querySelector('.create-surface')!
       const started = performance.now()
-      const values: { hovered: boolean; lift: number }[] = []
+      const values: { at: number; hovered: boolean; lift: number }[] = []
       await new Promise<void>((resolve) => {
         const sample = () => {
           const elapsed = performance.now() - started
-          if (elapsed >= 200)
-            values.push({
-              hovered: element.matches(':hover'),
-              lift: new DOMMatrixReadOnly(getComputedStyle(surface).transform).m42,
-            })
-          if (elapsed < 2200) requestAnimationFrame(sample)
+          values.push({
+            at: Math.round(elapsed),
+            hovered: element.matches(':hover'),
+            lift: new DOMMatrixReadOnly(getComputedStyle(surface).transform).m42,
+          })
+          if (elapsed < 2000) setTimeout(sample, 16)
           else resolve()
         }
-        requestAnimationFrame(sample)
+        setTimeout(sample, 16)
       })
       return values
     })
-    expect(samples.length).toBeGreaterThan(20)
-    expect(samples.every(({ hovered, lift }) => hovered && lift === -3)).toBe(true)
+    // a timer, not requestAnimationFrame: headless WebKit runs frames rarely and may slow
+    // timers to about ten a second when nothing repaints
+    expect(samples.length).toBeGreaterThanOrEqual(10)
+    expect(samples.filter(({ hovered, lift }) => !hovered || lift !== -3)).toEqual([])
     expect(before.y + before.height).toBeGreaterThanOrEqual(bounds.y + bounds.height)
     expect(await slot.boundingBox()).toEqual(before)
   }
@@ -356,7 +365,8 @@ test('Home Open quickly closes its folder then slowly opens once on hover and fo
   const checkSequence = async () => {
     await expect(flap).toHaveCSS('animation-duration', '0.64s')
     await expect(flap).toHaveCSS('animation-iteration-count', '1')
-    expect((await shape(0)).tilt).toBeCloseTo(open.tilt, 3)
+    // Firefox lands within 1 % of the resting tilt at the keyframes' ends
+    expect((await shape(0)).tilt).toBeCloseTo(open.tilt, 2)
     const closing = await shape(60)
     const closed = await shape(120)
     expect(Math.abs(closed.tilt)).toBeLessThan(0.01)
@@ -371,7 +381,7 @@ test('Home Open quickly closes its folder then slowly opens once on hover and fo
     expect(later.tilt).toBeLessThan(open.tilt)
     // Ease-out covers more distance in the first half of the slow opening.
     expect((await shape(380)).tilt).toBeGreaterThan(open.tilt * 0.6)
-    expect((await shape(640)).tilt).toBeCloseTo(open.tilt, 3)
+    expect((await shape(640)).tilt).toBeCloseTo(open.tilt, 2)
     await flap.evaluate((element) =>
       element.getAnimations().forEach((animation) => animation.finish()),
     )
@@ -392,6 +402,9 @@ test('Home Open quickly closes its folder then slowly opens once on hover and fo
   await expect(flap).toHaveAttribute('data-plays', '1')
   expect(await flap.evaluate((element) => element.getAnimations().length)).toBe(0)
   await page.mouse.move(1, 1)
+  // the hover is over before focus comes: WebKit may otherwise apply both in one style pass,
+  // see the same animation name and keep the finished animation instead of starting one
+  await expect(button).toHaveCSS('background-color', initial)
   // keyboard focus from the next control: WebKit restarts Tab at the top after blur()
   await page.locator('.create-card.docs').focus()
   await page.keyboard.press('Shift+Tab')
