@@ -4,32 +4,32 @@
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { descendants, parseXml } from './xml.mjs'
-import { angleDiff, direction, emptyBox, isEmptyBox, shapeBox, unionBox } from './geometry.mjs'
+import {
+  angleDiff,
+  direction,
+  emptyBox,
+  isEmptyBox,
+  shapeBox,
+  shapePoints,
+  unionBox,
+} from './geometry.mjs'
+import { checkJointsAndPoses } from './joints.mjs'
+import { RIGS, boneTree } from './rig.mjs'
+
+export { RIGS, boneTree }
 
 const NAMESPACE = 'https://gladoffice.com/ns/svg-asset/1'
 const readJson = (relative) =>
   JSON.parse(readFileSync(fileURLToPath(new URL(relative, import.meta.url)), 'utf8'))
 
-/** The standard rigs by id (one copy, the SVG Vector editor's), and the scale chart. */
-const RIG_FOLDER = '../../../apps/svg/src/library/rigs/'
-export const RIGS = {
-  'humanoid-v1': readJson(`${RIG_FOLDER}humanoid-v1.json`),
-  'quadruped-v1': readJson(`${RIG_FOLDER}quadruped-v1.json`),
-}
 const SCALE_CHART = readJson('../scale-chart.json')
 
-const CATEGORIES = [
-  'people',
-  'animals',
-  'objects',
-  'vehicles',
-  'buildings',
-  'nature',
-  'symbols',
-]
+const CATEGORIES = ['people', 'animals', 'objects', 'vehicles', 'buildings', 'nature', 'symbols']
 const STYLES = ['flat-cut', 'mono-line', 'rounded-cartoon', 'shaded-game']
 const VIEWS = ['side', 'front', 'three-quarter', 'top', 'icon']
 const RIG_IDS = [...Object.keys(RIGS), 'parts', 'none']
+/** Padding (1): a drawing without a standard rig spans this share of its box on one axis. */
+const FILL = 0.8
 const TONES = ['shade', 'deep', 'light', 'rim']
 const FIELDS = [
   'format',
@@ -254,6 +254,7 @@ export function checkAsset(text, file = 'asset.svg') {
   let gradientCount = 0
   let filledAndStroked = 0
   let unbound = 0
+  const shapes = []
   const bodyChildren = root.children.slice(meta || first?.name === 'metadata' ? 1 : 0)
   const all = []
   for (const child of bodyChildren) {
@@ -352,6 +353,7 @@ export function checkAsset(text, file = 'asset.svg') {
     if (swatch !== undefined && swatchColours.has(swatch)) {
       swatchUse.set(swatch.split('.')[0], (swatchUse.get(swatch.split('.')[0]) ?? 0) + 1)
       const expected = swatchColours.get(swatch)
+      const gradientFill = /^url\(/.test(at('fill') ?? '')
       const [fillColour, strokeColour] = [
         colours.find((c) => c[0] !== 'stroke'),
         colours.find((c) => c[0] === 'stroke'),
@@ -367,7 +369,7 @@ export function checkAsset(text, file = 'asset.svg') {
           .filter(([k]) => k === 'outline' || k.startsWith('outline.'))
           .map(([, v]) => v)
         if (
-          fillColour
+          fillColour || gradientFill
             ? !(strokeColour[1] === expected || outline.includes(strokeColour[1]))
             : strokeColour[1] !== expected
         )
@@ -378,7 +380,8 @@ export function checkAsset(text, file = 'asset.svg') {
           )
       }
       if (fillColour && fillColour[0] === 'fill') fillSwatches.add(swatch.split('.')[0])
-      if (strokeColour) strokeSwatches.add(fillColour ? 'outline' : swatch.split('.')[0])
+      if (strokeColour)
+        strokeSwatches.add(fillColour || gradientFill ? 'outline' : swatch.split('.')[0])
     }
     if (el.name === 'g' && el.attrs.has('data-gladoffice-bone')) {
       for (let p = el.parent; p; p = p.parent) {
@@ -431,6 +434,21 @@ export function checkAsset(text, file = 'asset.svg') {
         bone = p.attrs.get('data-gladoffice-bone')
         break
       }
+    }
+    const swatchRef = el.attrs.get('data-gladoffice-swatch') ?? null
+    try {
+      const pad = stroked ? width / 2 : 0
+      shapes.push({
+        el,
+        bone,
+        swatch: swatchRef,
+        stroked,
+        filled: fill !== undefined && fill !== 'none',
+        pad,
+        points: shapePoints(el),
+      })
+    } catch {
+      // geometry errors are reported above
     }
     if (bone === null) unbound++
     else {
@@ -519,15 +537,17 @@ export function checkAsset(text, file = 'asset.svg') {
         'ground',
         `the lowest painted point is at y ${overall.maxY.toFixed(1)}, not on the ground line ${m.ground}`,
       )
-    if (!rig && overall.maxX - overall.minX < 0.7 * W && overall.maxY - overall.minY < 0.7 * H)
-      warn(
-        'bounds',
-        `the subject fills little of its box (${fmtBox(overall)}); fit it within about 20 units of the edges`,
+    if (!rig && overall.maxX - overall.minX < FILL * W && overall.maxY - overall.minY < FILL * H)
+      error(
+        'padding',
+        `the drawing spans ${(overall.maxX - overall.minX).toFixed(0)} × ${(overall.maxY - overall.minY).toFixed(0)} of ${W} × ${H}; on at least one axis it spans ${FILL * 100} % or more (fit the box to the subject)`,
       )
   } else error('empty', 'nothing is drawn')
 
   // Rig (2, 6).
   if (meta) checkRig({ m, rig, boneBoxes, overall, unbound, error, warn, W, H, style })
+  if (meta && rig) checkJointsAndPoses({ m, rig, shapes, error, warn })
+  result.shapes = shapes
   return result
 }
 
@@ -598,23 +618,6 @@ function checkFields(m, file, error, warn) {
 
 const isPoint = (p) =>
   Array.isArray(p) && p.length === 2 && p.every((v) => typeof v === 'number' && Number.isFinite(v))
-
-/** The asset's bone tree: `{ id: { parent, pivot, tip, next, def } }`, or null. */
-export function boneTree(m) {
-  const rig = RIGS[m.rig]
-  const bones = {}
-  for (const [id, b] of Object.entries(m.bones ?? {})) {
-    const def = rig?.bones[id]
-    bones[id] = {
-      parent: def ? def.parent : (b?.parent ?? null),
-      pivot: b?.pivot,
-      tip: b?.tip,
-      next: def?.next,
-      def,
-    }
-  }
-  return bones
-}
 
 function checkRig({ m, rig, boneBoxes, overall, unbound, error, warn, W, H, style }) {
   const declared = m.bones && typeof m.bones === 'object' ? m.bones : {}

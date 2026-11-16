@@ -4,7 +4,8 @@
 // from the setup pose to the pose, down the chain.
 
 import { IDENTITY, multiply, rotateAbout, translate } from './geometry.mjs'
-import { RIGS, boneTree } from './rules.mjs'
+import { groundShift } from './joints.mjs'
+import { RIGS, boneTree } from './rig.mjs'
 
 /** The pose's rotations for this asset: the rig's values, then the asset's overrides. */
 export function poseValues(meta, poseId) {
@@ -46,9 +47,18 @@ export function poseMatrices(meta, values) {
 
 const fmt = (n) => String(Math.round(n * 10000) / 10000)
 
-/** The asset's text with each bone group transformed into the pose. */
-export function posedSvg(text, meta, poseId) {
-  const matrices = poseMatrices(meta, poseValues(meta, poseId))
+/**
+ * The asset's text with each bone group transformed into the pose; with the asset's
+ * `shapes` (from the check), the pose stands on the ground on its lowest foot, as the
+ * motion library plants it.
+ */
+export function posedSvg(text, meta, poseId, shapes = null) {
+  let matrices = poseMatrices(meta, poseValues(meta, poseId))
+  const shift = shapes ? groundShift(meta, matrices, shapes) : null
+  if (shift)
+    matrices = Object.fromEntries(
+      Object.entries(matrices).map(([id, m]) => [id, multiply(translate(0, shift), m)]),
+    )
   return text.replace(
     /<g(\s[^>]*?)data-gladoffice-bone="([^"]+)"([^>]*)>/g,
     (whole, before, bone, after) => {

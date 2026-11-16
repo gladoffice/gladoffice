@@ -68,7 +68,9 @@ that every browser draws as it is (no editor needed), plus a small JSON block of
 - **Every colour is a swatch** (section 3): every element with a colour in `fill`,
   `stroke` or `stop-color` has `data-gladoffice-swatch`, and the colour is that swatch's
   value. An element with both a coloured fill and a coloured stroke names the fill's swatch
-  and its stroke must be the `outline` swatch (or the same swatch).
+  and its stroke must be the `outline` swatch (or the same swatch). An element filled with
+  a gradient (its stops name their own swatches) names its stroke's swatch, or may stroke
+  in an `outline` tone under any swatch name (P1 review, 2026-11-16).
 - **Ids** are unique, lower-case kebab-case; only gradients need one.
 - **No text, no external references, no fonts.** Words, numbers and logos are drawn as
   shapes, never as letters a user would expect to edit; no real brand, logo, flag of a
@@ -215,8 +217,12 @@ scenes, ~150), `nature` (~120), `symbols` (decorations and symbols, ~120).
 
 **Scale.** A humanoid on the standard rig is drawn at **2 mm per viewBox unit** in a
 1000 × 1000 box with the ground at 940, so every person in the library has the same scale
-(an adult of 1,720 mm stands 860 units tall). Other assets fill their box (the subject
-within 20 units of the edges or closer) and say their real height in `size`. Proportions
+(an adult of 1,720 mm stands 860 units tall). **Padding** (one rule, the checker's
+`padding` error; P1 review, 2026-11-16): an asset without a standard rig is framed tightly,
+its drawing spanning at least 80 % of the box on at least one axis (the box is fitted to
+the subject; the other axis may keep room, a pin's shadow or a car's road line); assets on a
+standard rig keep room for their poses and the humanoid scale, so the rule does not apply
+to them. Every asset says its real height in `size`. Proportions
 between things drawn in one asset (a person and a bike, a door in a house) follow the
 chart.
 
@@ -341,6 +347,17 @@ front view.
   each segment overlapping the next with a round end around the joint pivot, so a turn of
   ±60° at the knee and elbow and ±40° at the hip, shoulder and ankle shows no gap. Never
   draw a whole leg as one slab.
+- **No exposed joint caps** (P1 review, 2026-11-16: the mono-line presenter, the cartoon
+  cat and the goblin looked like jointed mannequins): the seam of a joint is hidden. The
+  child segment's rounded end is tucked under the parent segment (drawn before it, inside
+  its fill), and an outline follows only the limb's outer sides, never round the joint: in
+  outlined styles stroke the outer edges as open side lines (or let the parent's fill cover
+  the child's outlined end); in mono-line, where nothing is filled, the side lines of the
+  two segments meet without a closing arc at the joint. No circle, ring or contrasting
+  disc on a joint. The checker measures how many degrees of visible outline (not covered
+  by a filled shape drawn later) ring each limb joint within 12–40 units of its pivot:
+  300° or more is an error (`joint`), 270° or more a warning; the two side lines of a
+  well-drawn joint show about 120–180°. The pose sheet stays the final judge.
 - Left and right limbs have the same lengths within 12 %; pivots of a pair coincide in a
   side view within 40 units (the far hip and shoulder may sit a little behind).
 
@@ -395,8 +412,12 @@ seat). A pose may give
 `bonesFront`, the values for the front view (a raised arm turns the other way there). Bones not named stay at
 setup. The standard poses are in the rig files (`poses`); an asset's `poses` entry lists
 the ones it ships and overrides single values when its build needs it. The checker's
-`--pose <id>` writes the posed drawing for review (forward kinematics only: its paws and
-feet are not held on the ground, which the motion library does). The motion library
+`--pose <id>` writes the posed drawing for review, standing on its lowest foot or paw as
+the motion library plants it (forward kinematics, then the whole pose moved so the lowest
+foot touches the ground; P1 review: previews no longer float). **Feet on the ground in
+every shipped pose** (checker `pose-ground`): once the lowest foot or paw stands on the
+ground, no other part of the drawing (a tail, a sword, a cape, the body of a sitting
+figure) goes more than 3 units below it; fix the drawing or give the pose an override. The motion library
 (section 10) is made of these poses as keys; mirrored keys swap `-l` and `-r`.
 
 - humanoid-v1: `walk-contact` (heel strike, near leg forward), `walk-down` (the support
@@ -454,10 +475,12 @@ within tolerance, pivots on the drawing (inside the parts of the bone or its par
 parts on the required bones, extra bones' ids and parents, poses known, sizes, more than
 one decimal, the ground line, the scale class and range, a humanoid's drawn height against
 2 mm per unit, the style's stroke rules (mono-line one width, flat-cut no outline on
-filled shapes beyond three widths, no gradients outside shaded-game).
+filled shapes beyond three widths, no gradients outside shaded-game), padding (section 5),
+exposed joint caps (section 6, 300° or more), parts below the ground in a shipped pose
+(section 6, Poses).
 
 Warnings: proportions by style (head ÷ height, legs ÷ height), limb pair lengths, a
-file over half its size limit, a subject far from the edges.
+file over half its size limit, a joint ring of 270–299°.
 
 ## 10. Motion library
 
@@ -675,6 +698,11 @@ document opened from an asset (section 11):
 - `mono-line with two stroke widths fails`
 - `gradients outside shaded-game fail`
 - `a file over its size limit fails`
+- `an outline that rings a limb joint fails as an exposed joint cap`
+- `in a shipped pose nothing but a foot goes below the ground`
+- `a posed preview stands on its lowest foot`
+- `a gradient-filled shape may have an outline stroke`
+- `a drawing that spans less than 80 % of its box on both axes fails`
 - `posing an asset rotates each bone group about its pivot down the chain`
 - `a folder report lists every asset with its verdict`
 - `the rig files are consistent: parents exist, no cycles, poses name known bones`

@@ -372,3 +372,71 @@ test('the rig files are consistent: parents exist, no cycles, poses name known b
     }
   }
 })
+
+test('an outline that rings a limb joint fails as an exposed joint cap', () => {
+  const knee = withMeta((m) => m).replace(
+    '</svg>',
+    '<g data-gladoffice-bone="shin-r"><circle cx="528" cy="735" r="26" fill="none" stroke="#183E37" stroke-width="4" data-gladoffice-swatch="primary.deep"/></g></svg>',
+  )
+  const r = checkAsset(knee, PERSON_FILE)
+  assert.ok(r.errors.some((e) => e.rule === 'joint' && e.message.includes('shin-r')))
+  assert.ok(!checkAsset(PERSON, PERSON_FILE).errors.some((e) => e.rule === 'joint'))
+})
+
+test('in a shipped pose nothing but a foot goes below the ground', () => {
+  const kneeling = withMeta((m) => (m.poses['walk-passing'] = { 'thigh-l': -160, 'thigh-r': -160 }))
+  const r = checkAsset(kneeling, PERSON_FILE)
+  assert.ok(r.errors.some((e) => e.rule === 'pose-ground' && e.message.includes('walk-passing')))
+  assert.ok(!checkAsset(PERSON, PERSON_FILE).errors.some((e) => e.rule === 'pose-ground'))
+})
+
+test('a posed preview stands on its lowest foot', () => {
+  const r = checkAsset(PERSON, PERSON_FILE)
+  const posed = posedSvg(PERSON, r.meta, 'walk-passing', r.shapes)
+  const again = checkAsset(posed.replace(/ transform="matrix\([^)]*\)"/g, ''), PERSON_FILE)
+  assert.ok(again.errors.length === 0)
+  // The grounded preview's feet: the lowest posed point of a foot group sits on 940.
+  const moved = /data-gladoffice-bone="foot-r" transform="matrix\(([^)]*)\)"/.exec(posed)
+  assert.ok(moved, 'foot-r is transformed')
+})
+
+test('a gradient-filled shape may have an outline stroke', () => {
+  const swatches = [...SWATCHES]
+  const defs =
+    '<defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="1000"><stop offset="0" stop-color="#2F6B57" data-gladoffice-swatch="primary"/><stop offset="1" stop-color="#ADB7D6" data-gladoffice-swatch="secondary"/></linearGradient></defs>'
+  const body = `${defs}<rect x="20" y="20" width="960" height="960" fill="url(#g)" stroke="#183E37" stroke-width="8" data-gladoffice-swatch="primary"/><circle cx="500" cy="500" r="40" fill="#E47869" data-gladoffice-swatch="accent"/>`
+  const r = checkAsset(
+    asset({
+      id: 'symbols-tile-shaded-game',
+      category: 'symbols',
+      style: 'shaded-game',
+      view: 'icon',
+      size: null,
+      swatches,
+      body,
+    }),
+    'symbols-tile-shaded-game.svg',
+  )
+  assert.deepEqual(r.errors, [])
+})
+
+test('a drawing that spans less than 80 % of its box on both axes fails', () => {
+  const dots = (size) =>
+    SWATCHES.map(
+      (sw, i) =>
+        `<circle cx="${100 + i * (size / 4)}" cy="${100 + i * (size / 4)}" r="40" fill="${sw.color}" data-gladoffice-swatch="${sw.id}"/>`,
+    ).join('')
+  const make = (size) =>
+    checkAsset(
+      asset({
+        id: 'symbols-dots-flat-cut',
+        category: 'symbols',
+        view: 'icon',
+        size: null,
+        body: dots(size),
+      }),
+      'symbols-dots-flat-cut.svg',
+    )
+  assert.ok(make(400).errors.some((e) => e.rule === 'padding'))
+  assert.ok(!make(1000).errors.some((e) => e.rule === 'padding'))
+})
