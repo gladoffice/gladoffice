@@ -6,6 +6,7 @@
 import { mount, unmount } from 'svelte'
 import type { EditorContext, OfficeFile } from '@gladoffice/platform'
 import type { Converter, Viewer } from '@gladoffice/viewer-kit'
+import { PAGED_FORMATS } from './formats'
 import { stringsFor, text, uiLang, type Key, type Strings } from './i18n'
 import { openPaged, PagedError, type PagedDocument } from './paged'
 import type { PageView } from './view'
@@ -45,18 +46,14 @@ export async function openPagedViewer(file: OfficeFile, context: EditorContext):
 
   const converters: Converter[] = [
     {
-      id: 'pdf',
-      extensions: ['pdf'],
-      mimeType: 'application/pdf',
+      ...PAGED_FORMATS.pdf,
       async convert({ onProgress }) {
         const { pagesPdf } = await import('./convert')
         return { bytes: await pagesPdf(doc, onProgress), notices: [t('pdfNoText')] }
       },
     },
     {
-      id: 'png',
-      extensions: ['png'],
-      mimeType: 'image/png',
+      ...PAGED_FORMATS.png,
       async convert() {
         const { pagePng } = await import('./convert')
         return pagePng(doc, ui.page - 1)

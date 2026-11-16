@@ -10,7 +10,6 @@ import {
   type EditorHandle,
   type EditorSaveOptions,
   type OfficeFile,
-  type SaveFormat,
 } from '@gladoffice/platform'
 import {
   hasDocsStrings,
@@ -40,7 +39,6 @@ import {
   signal,
 } from './shared'
 import type { DocsHost } from './host'
-import type { DocsExportFormat } from '../renderer/file-actions'
 import { createMarkdownSession, type MarkdownSaveReceipt } from './markdown-session'
 import { createTextFormatAdapter } from './text-format-adapter'
 import { installEditState } from './edit-state'
@@ -68,21 +66,12 @@ import { readDocxPartBase64, setAltChunkHtmlConverter } from '@gladoffice/docx-e
 import { htmlToDocxBytes } from '../renderer/html-import'
 import { createDocsConverter } from './docs-converter'
 import { showConversionProgress, type ConversionProgress } from './convert-progress'
-import { docsSaveFormats, encodeDocsAs, savedName } from './save-as'
+import { DOCS_EXPORT_FORMATS, docsSaveFormats, encodeDocsAs, savedName } from './save-as'
 import type { DecryptedDocx } from './docx-crypto'
 
 /** An OLE compound file: for a Word name, an encrypted package (or a misnamed .doc). */
 const isCompoundFile = (bytes: Uint8Array) =>
   [0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1].every((value, index) => bytes[index] === value)
-
-/** File › Export's formats beyond Save As (docs/spec/agent-rpc.md, Workspace control). */
-const DOCS_EXPORT_FORMATS: readonly (SaveFormat & { id: DocsExportFormat })[] = [
-  { id: 'pdf', extensions: ['pdf'], mimeType: 'application/pdf' },
-  // every page as a PNG in a ZIP; one PNG for a one-page document
-  { id: 'images', extensions: ['zip', 'png'], mimeType: 'application/zip' },
-  // a standalone page that looks like the document (Save As html writes its structure)
-  { id: 'html', extensions: ['html'], mimeType: 'text/html' },
-]
 
 interface DocsFormatOptions {
   converter?: DocsLegacyConverter

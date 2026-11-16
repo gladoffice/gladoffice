@@ -22,6 +22,7 @@
     "format": "node tools/format-changed.mjs --write",
     "format:check": "node tools/format-changed.mjs --check",
     "check:theme-colors": "node tools/check-theme-colors.mjs",
+    "gen:conversions": "bun tools/gen-conversions.ts",
     "check:core-env": "node tools/check-core-env.mjs",
     "check:file-size": "node tools/check-file-size.mjs",
     "check:english-comments": "node tools/check-english-comments.mjs",
