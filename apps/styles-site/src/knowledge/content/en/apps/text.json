@@ -170,8 +170,8 @@
     },
     {
       "glyph": "sparkles",
-      "title": "AI edits with your own key",
-      "text": "With your own AI provider set up, the assistant reads and edits the open file. Its edits are ordinary edits you can undo. Without a key, no AI control is shown.",
+      "title": "AI reads and edits the file",
+      "text": "Once you add an AI provider, the assistant reads and edits the open file. Its edits are ordinary edits you can undo.",
       "src": [
         "docs/spec/agent-editors.md › Code & Text",
         "apps/code/src/agent/tools.ts textTools",

@@ -332,6 +332,11 @@ describe('knowledge site', () => {
       'See <a href="https://example.org/a?b=1&amp;c=2" target="_blank" rel="noopener noreferrer">the spec</a>.',
     )
     expect(renderText('[Privacy](/privacy)', { page })).toBe('<a href="/privacy">Privacy</a>')
+    // an app route of the main site (the intro's Install link)
+    expect(renderText('[Install it](/#/install)', { page })).toBe(
+      '<a href="/#/install">Install it</a>',
+    )
+    expect(() => renderText('[x](/#/a b)', { page })).toThrow(TextError)
     // HTML is text; a missing page is its label; _italic_ and # are plain
     expect(renderText('<script>x</script> _a_ # b', { page })).toBe(
       '&lt;script&gt;x&lt;/script&gt; _a_ # b',

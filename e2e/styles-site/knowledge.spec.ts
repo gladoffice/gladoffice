@@ -202,37 +202,47 @@ test('on a phone the conversion map lists the targets under the chosen box and d
   await context.close()
 })
 
-test('the GladOffice intro is compact under the hero on a desktop and at the end on a phone', async ({
+test('the GladOffice intro shows its four points under the hero on a desktop and at the end on a phone', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
   for (const path of ['/knowledge', '/apps', '/convert', '/formats/pdf']) {
     await page.goto(path)
     const glad = page.locator('.glad')
-    const box = (await glad.boundingBox())!
-    expect(box.height, path).toBeLessThanOrEqual(160)
+    expect((await glad.boundingBox())!.height, path).toBeLessThanOrEqual(360)
     // right under the hero
     expect(
       await glad.evaluate((g) => g.previousElementSibling?.classList.contains('hero')),
       path,
     ).toBe(true)
+    // open by default: every card's line is on screen, the four in one row
+    const lines = page.locator('.glad-cards li span')
+    await expect(lines).toHaveCount(4)
+    const tops = new Set<number>()
+    for (const box of await lines.evaluateAll((els) =>
+      els.map((e) => {
+        const r = e.closest('li')!.getBoundingClientRect()
+        return { h: e.getBoundingClientRect().height, top: Math.round(r.top) }
+      }),
+    )) {
+      expect(box.h, path).toBeGreaterThan(20)
+      tops.add(box.top)
+    }
+    expect(tops.size, path).toBe(1)
   }
   // the hub opens on its three ways in, beside the h1
   await page.goto('/knowledge')
   await expect(page.locator('.hero .ways a')).toHaveCount(3)
-  expect((await page.locator('#common-h').boundingBox())!.y).toBeLessThan(900)
-  // a card's line on hover, word for word
-  const first = page.locator('.glad-cards li').first()
-  const line = first.locator('span')
-  await expect(line).toHaveText(
+  // the words, word for word; "Works offline" links to the app's Install page
+  await expect(page.locator('.glad-cards li span').first()).toHaveText(
     'Frontend-only, just static files: the whole app runs on your device, so no server ever sees your documents. Everything is local and not uploaded.',
   )
-  expect((await line.boundingBox())?.height ?? 0).toBeLessThanOrEqual(1)
-  await first.hover()
-  expect((await line.boundingBox())!.height).toBeGreaterThan(20)
-  await page.mouse.move(0, 0)
-  await first.focus()
-  expect((await line.boundingBox())!.height).toBeGreaterThan(20)
+  await expect(page.locator('.glad-cards li').nth(2).locator('a')).toHaveAttribute(
+    'href',
+    '/#/install',
+  )
+  await expect(page.locator('.glad-cards li').nth(3)).toContainText('AI only when you connect it')
+  await expect(page.locator('.glad-cards li').nth(3)).toContainText('MCP')
   // a phone: after the content, before the end call, with the lines shown
   await page.setViewportSize({ width: 390, height: 844 })
   for (const path of ['/convert/heic-to-jpg', '/apps/text', '/formats']) {
@@ -252,6 +262,49 @@ test('the GladOffice intro is compact under the hero on a desktop and at the end
       (await page.locator('.glad-cards li span').first().boundingBox())!.height,
     ).toBeGreaterThan(20)
   }
+})
+
+test('the GladOffice intro collapses to one line and remembers it', async ({ page, browser }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/apps/pdf')
+  const toggle = page.locator('.glad-toggle')
+  const cards = page.locator('#glad-cards')
+  await expect(toggle).toBeVisible()
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true')
+  await expect(toggle).toHaveAttribute('aria-controls', 'glad-cards')
+  await expect(toggle).toHaveAccessibleName('Show or hide the details')
+  expect(await toggle.evaluate((b) => getComputedStyle(b).cursor)).toBe('pointer')
+  // folded: the lead line alone
+  await toggle.click()
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false')
+  await expect(cards).toBeHidden()
+  expect((await page.locator('.glad').boundingBox())!.height).toBeLessThanOrEqual(100)
+  expect(await page.evaluate(() => localStorage.getItem('gladoffice-knowledge-intro'))).toBe(
+    'closed',
+  )
+  // remembered on the next page, folded before the first paint
+  await page.goto('/formats/epub')
+  expect(await page.evaluate(() => document.documentElement.classList.contains('glad-min'))).toBe(
+    true,
+  )
+  await expect(page.locator('#glad-cards')).toBeHidden()
+  await expect(page.locator('.glad-toggle')).toHaveAttribute('aria-expanded', 'false')
+  // by keyboard: a real button, with a visible focus
+  await page.locator('.glad-toggle').focus()
+  expect(
+    await page.locator('.glad-toggle').evaluate((b) => getComputedStyle(b).outlineStyle),
+  ).not.toBe('none')
+  await page.keyboard.press('Enter')
+  await expect(page.locator('#glad-cards')).toBeVisible()
+  await expect(page.locator('.glad-toggle')).toHaveAttribute('aria-expanded', 'true')
+  expect(await page.evaluate(() => localStorage.getItem('gladoffice-knowledge-intro'))).toBe('open')
+  // without script: open, and no button that cannot work
+  const context = await browser.newContext({ javaScriptEnabled: false })
+  const plain = await context.newPage()
+  await plain.goto('/apps/pdf')
+  await expect(plain.locator('#glad-cards li').first()).toBeVisible()
+  await expect(plain.locator('.glad-toggle')).toBeHidden()
+  await context.close()
 })
 
 test("a format hero fits a 1440 x 900 screen and a conversion's glance lines up with its pair", async ({

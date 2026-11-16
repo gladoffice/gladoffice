@@ -150,7 +150,7 @@
     },
     {
       "glyph": "sparkles",
-      "title": "AI edits with your own key",
+      "title": "AI reads and edits the score",
       "text": "With an AI provider configured, the assistant can read, write and check the score. Each AI change is one step you can undo.",
       "src": [
         "docs/spec/music.md › Agent surface",

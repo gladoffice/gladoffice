@@ -153,8 +153,8 @@
     },
     {
       "glyph": "sparkles",
-      "title": "AI only with your own key",
-      "text": "AI writing and translation stay hidden until you add your own AI provider. AI edits can be undone like your own edits.",
+      "title": "AI writing and translation",
+      "text": "Once you add an AI provider, the assistant writes and translates in the document. AI edits can be undone like your own edits.",
       "src": [
         "AGENTS.md › UI rules › AI",
         "packages/docs-core/src/i18n/ribbon/en.ts ribbonTranslate"

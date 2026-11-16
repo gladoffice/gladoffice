@@ -41,32 +41,44 @@ visual reference; this spec is what the built site must do.
   conversion the app cannot do today has no page.
 - **The GladOffice intro** is on every page (owner, 2026-11-13): one lead
   sentence, "GladOffice is a free and open-source office suite that runs in your browser.", and
-  a row of four cards, each a Lucide glyph, a short title and one line:
+  four cards, each a Lucide glyph, a short title and one line:
   1. "Nothing leaves your device": "Frontend-only, just static files: the whole app runs on
      your device, so no server ever sees your documents. Everything is local and not
      uploaded."
   2. "No account, no tracking": "Open it and start. There's no sign-up, and nothing counts what
      you do."
-  3. "Works offline": "Install it from your browser or as a desktop app, then use it without a
-     connection."
-  4. "AI only with your key": "AI stays off until you add your own provider's key, and then it
-     talks only to that provider."
+  3. "Works offline": "[Install it](/#/install) from your browser or as a desktop app, then use
+     it without a connection." The link goes to the app's Install page (`/#/install`, shell.md;
+     owner, 2026-11-16).
+  4. "AI only when you connect it": "AI stays off until you connect it: add your own provider's
+     key, or let an agent on your own AI subscription, such as Claude Code or Codex, work in
+     GladOffice through MCP or the command line. GladOffice has no AI server." (owner,
+     2026-11-16, replacing "AI only with your key": AI works with the user's own key in the app
+     or through the user's own harness over MCP or the CLI; ai.md, agent-connector.md.)
 
   In the lead sentence the name is the brand wordmark (shell.md, Brand wordmark; owner,
   2026-11-14): the string has `{brand}` where the name goes, in every language, and
   `GladLine.astro` fills it with `brandHtml`. The wordmark's two font files are hashed assets
   under `_knowledge/`, preloaded in the head, as are "Open GladOffice"'s in the top bar.
   The words are site-wide strings (`introLead`, `intro<Card>` and `intro<Card>Text` in
-  `src/knowledge/i18n/en.ts`) and the glyphs one list in `components/GladLine.astro`; the
-  intro is the only place the suite's promises are stated. Where it sits and how much it shows
-  (owner, 2026-11-13, after the design review): wider than 760 px it stays right under the
-  hero but compact, the lead sentence on one line and the four cards as small items in a row,
-  each its glyph and title only; a card's line shows in a small box under the item while the
-  pointer is over it or it has the focus (each item is focusable, and the line is always in
-  the accessibility tree), word for word as above. At 760 px and narrower it moves to the end
-  of the page, just before the end call, and shows the four cards with their lines in one
-  column. The page is rendered once; the move is CSS alone (`main` becomes a flex column and
-  the intro takes a later `order`), in the theme tokens. An app
+  `src/knowledge/i18n/en.ts`, rendered with the text marks) and the glyphs one list in
+  `components/GladLine.astro`; the intro is the only place the suite's promises are stated:
+  no app or format page repeats them in a card, a section or a question (Writing rules,
+  No repeats).
+
+  How it shows (owner, 2026-11-16, replacing the compact row with a line on hover): the four
+  cards are open by default, on every screen, each its glyph, title and line; wider than
+  760 px they sit in a row of four (two by two from 761 to 1100 px) right under the hero. A
+  chevron button at the end of the lead line ("Show or hide the details", `introToggle`,
+  `aria-expanded`, `aria-controls` the cards) folds the intro to the lead line alone and opens
+  it again; the chevron points up while open, down while folded. The choice is remembered per
+  viewer in `localStorage['gladoffice-knowledge-intro']` (`closed` or `open`), every access in
+  a `try`; a small inline script in the head sets the class `glad-min` on `<html>` before the
+  first paint, so a folded intro never flashes open. Without script, or without storage, the
+  page shows the intro open and the button stays hidden. At 760 px and narrower it moves to
+  the end of the page, just before the end call, the four cards in one column. The page is
+  rendered once; the move is CSS alone (`main` becomes a flex column and the intro takes a
+  later `order`), in the theme tokens. An app
   page has no promise badges and no privacy section of its own, and a conversion page no
   privacy block (owner, 2026-11-13); a privacy fact that holds
   only for one app (Code & Text's previews run no scripts and load nothing from other sites)
@@ -141,7 +153,8 @@ A text field is plain text with three inline marks and nothing else:
 - `` `code` `` for an extension, a file name or a menu path's literal
 - `[label](target)` for a link. `target` is a page id (`apps/pdf`, `formats/epub`,
   `convert/heic-to-jpg`, `knowledge`, `apps`, `formats`, `convert`), a path of the main site
-  (`/styles/`, `/privacy`, `/licenses`) or an `https://` address. Page ids are resolved to the
+  (`/styles/`, `/privacy`, `/licenses`, or an app route such as `/#/install`) or an
+  `https://` address. Page ids are resolved to the
   page's address in the reader's language; a page id that names no page fails the build.
 
 Menu paths are written with the app's own menu words and a `›` (File › Save As). No HTML, no
@@ -601,7 +614,8 @@ End to end (`e2e/styles-site/knowledge.spec.ts`, against `dist-knowledge` on a p
 - `a format page draws its conversions as linked icons`
 - `the conversion map keeps dimmed chips opaque and draws no arrow inside a box`
 - `on a phone the conversion map lists the targets under the chosen box and draws no arrows`
-- `the GladOffice intro is compact under the hero on a desktop and at the end on a phone`
+- `the GladOffice intro shows its four points under the hero on a desktop and at the end on a phone`
+- `the GladOffice intro collapses to one line and remembers it`
 - `a format hero fits a 1440 x 900 screen and a conversion's glance lines up with its pair`
 - `long pages have jump links to their sections`
 - `the knowledge pages follow the theme switch`

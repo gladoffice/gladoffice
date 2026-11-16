@@ -84,6 +84,13 @@ const sheet = iconSheet(body)
     <meta charset="utf-8" />
     <script is:inline set:html={CHROME.theme} />
     {TODAY_HEAD && <script is:inline set:html={TODAY_HEAD} />}
+    {/* the GladOffice intro folded before the first paint when the viewer folded it (GladLine) */}
+    <script is:inline>
+      try {
+        if (localStorage.getItem('gladoffice-knowledge-intro') === 'closed')
+          document.documentElement.classList.add('glad-min')
+      } catch (e) {}
+    </script>
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
     <title>{title}</title>
