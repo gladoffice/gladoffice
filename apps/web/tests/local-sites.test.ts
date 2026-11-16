@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
-import { cpSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
+import { chmodSync, cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { localSiteFolder, sitePageFile } from '../config/local-sites'
+import { localSiteFolder, localSites, sitePageFile } from '../config/local-sites'
 
 const REPO = resolve(__dirname, '..', '..', '..')
 
@@ -38,7 +38,17 @@ describe('local sites', () => {
     const knowledge = join(root, 'dist-knowledge')
     for (const path of ['/styles', '/styles/zh/shoujo', '/sitemap-styles-zh.xml'])
       expect(localSiteFolder(root, path), path).toBe(styles)
-    for (const path of ['/knowledge', '/apps/pdf', '/de/convert/docx-to-pdf', '/_knowledge/a.css'])
+    for (const path of [
+      '/knowledge',
+      '/convert',
+      '/apps/pdf',
+      '/apps/slides',
+      '/formats/odt',
+      '/de/apps/pdf',
+      '/de/convert/docx-to-pdf',
+      '/_knowledge/a.css',
+      '/sitemap-knowledge-en.xml',
+    ])
       expect(localSiteFolder(root, path), path).toBe(knowledge)
     // the app's own paths, its converter files under /convert/ among them
     for (const path of [
@@ -47,6 +57,8 @@ describe('local sites', () => {
       '/stylesheet.css',
       '/sitemap.xml',
       '/convert/writer.1/runner.html',
+      '/convert/manifest.json',
+      '/convert/writer.1a2b3c/',
     ])
       expect(localSiteFolder(root, path), path).toBeUndefined()
 
@@ -61,5 +73,51 @@ describe('local sites', () => {
     expect(at(styles, '/styles/../../etc/passwd')).toBeUndefined()
     expect(at(knowledge, '/de/convert/docx-to-pdf')).toEqual(['/de/convert/docx-to-pdf.html', 200])
     expect(at(knowledge, '/apps/none')).toBeUndefined()
+  })
+
+  it('the local servers answer 404 and keep running when a page or _headers vanishes during a rebuild', () => {
+    const root = mkdtempSync(join(tmpdir(), 'sites-'))
+    for (const file of ['wrangler.toml', 'wrangler.styles.toml', 'wrangler.knowledge.toml'])
+      cpSync(join(REPO, file), join(root, file))
+    const knowledge = join(root, 'dist-knowledge')
+    mkdirSync(join(knowledge, 'apps'), { recursive: true })
+    writeFileSync(join(knowledge, '_headers'), '/*\n  X-A: b\n')
+    writeFileSync(join(knowledge, 'apps', 'pdf.html'), 'pdf')
+    writeFileSync(join(knowledge, 'apps', 'gone.html'), 'gone')
+    let handler: ((req: unknown, res: unknown, next: () => void) => void) | undefined
+    const plugin = localSites(root) as unknown as {
+      configurePreviewServer: (server: unknown) => void
+    }
+    plugin.configurePreviewServer({ middlewares: { use: (fn: typeof handler) => (handler = fn) } })
+    const request = (url: string) => {
+      const res = {
+        statusCode: 200,
+        headers: {} as Record<string, unknown>,
+        body: undefined as unknown,
+        setHeader(name: string, value: unknown) {
+          this.headers[name] = value
+        },
+        end(body?: unknown) {
+          this.body = body
+        },
+      }
+      handler!({ url, method: 'GET', headers: {} }, res, () => (res.statusCode = -1))
+      return res
+    }
+    expect(request('/apps/pdf').statusCode).toBe(200)
+    expect(request('/apps/pdf').headers['X-A']).toBe('b')
+    // a page the lookup finds but that cannot be read any more (removed mid-request)
+    chmodSync(join(knowledge, 'apps', 'gone.html'), 0)
+    expect(request('/apps/gone').statusCode).toBe(404)
+    // a page removed outright, and _headers removed mid-rebuild: the path is the app's until
+    // the new build writes _headers again (a vanished _headers mid-request has no rules:
+    // static-headers.test.ts), never a crash
+    rmSync(join(knowledge, 'apps', 'gone.html'), { force: true })
+    expect(request('/apps/gone').statusCode).toBe(404)
+    rmSync(join(knowledge, '_headers'))
+    expect(request('/apps/pdf').statusCode).toBe(-1)
+    writeFileSync(join(knowledge, '_headers'), '/*\n  X-A: c\n')
+    expect(request('/apps/pdf').headers['X-A']).toBe('c')
+    rmSync(root, { recursive: true, force: true })
   })
 })

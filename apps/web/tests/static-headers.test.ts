@@ -258,4 +258,19 @@ describe('the preview reads _headers again after a rebuild', () => {
       rmSync(dir, { recursive: true, force: true })
     }
   })
+
+  it('has no rules while _headers is missing and reads it again once it is back', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'gladoffice-headers-'))
+    try {
+      const path = join(dir, '_headers')
+      const rules = staticHeadersFile(path)
+      expect(rules()).toEqual([])
+      writeFileSync(path, '/*\n  X-A: b\n')
+      expect(headersForPath(rules(), '/a')['X-A']).toBe('b')
+      rmSync(path)
+      expect(rules()).toEqual([])
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
+  })
 })

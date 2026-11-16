@@ -588,6 +588,13 @@ address is never deployed`, `the deploy script runs the check before wrangler`.
 paths from dist-styles and dist-knowledge`). Nothing is merged and nothing is refused: a
   local `dist-styles/` with its thumbnails and previews, or built with `--local-assets`,
   serves there too.
+  A rebuild never stops a local server: while a site's `_headers` is missing it has no
+  header rules (the folder counts as built again once the file is back), and a page or file
+  that vanishes between the lookup and the read is a 404 (`local-sites.test.ts`: `the local
+servers answer 404 and keep running when a page or _headers vanishes during a rebuild`).
+  `tools/serve-static.mjs` behaves the same and starts without a `_headers` file
+  (`tools/tests/serve-static.test.mjs`: `serve-static answers 404 and keeps running when a
+file or _headers is missing`).
 - **Asset sites** stay on their subdomains (`tmpl0`, `font0`, `img0`, `img1`, `thumb0`,
   `preview0`), each a free Pages project under 20,000 files; a site that grows splits again
   (`img2`, …).
