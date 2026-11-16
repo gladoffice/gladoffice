@@ -1785,16 +1785,18 @@ opens a new document`, `/new/xlsx saves as .xlsx`, `/new/pptx saves as .pptx`,
 - **Prefilled route.** `#/convert?to=<ext>&from=<ext>[,<ext>…]` (conversions.md, 10.4):
   `to` preselects One format for all with that target, `from` limits Add files. Knowledge
   pages link to it.
-- **Path redirects on the main site** (as New links): the exact path `/convert` goes to
-  `/#/convert` and `/viewers` to `/#/viewers`, 302, keeping the query (`/convert?to=pdf`
-  reaches the page with `to=pdf`: the app reads the query from the hash or, as a host may
-  leave it, from the search). Never `/convert/*`: the converter's files live under
-  `/convert/manifest.json` and `/convert/<module>.<hash>/`. The same under each language
-  prefix the main site serves (as the Knowledge and styles pages' language paths do), if
-  any. `apps/web/public/_redirects` holds the rules; `vite dev`, `vite preview`
-  (`config/new-links.ts`), the static server used for previews and the 4179 routing, the
-  deploy check, and the service worker's offline navigation do the same
-  (`apps/web/STATIC-HOSTING.md`).
+- **Path redirects on the main site** (as New links; owner, 2026-11-16): the exact path
+  `/convert` goes to `/#/convert` and `/viewers` to `/#/viewers`, 302, keeping the query
+  (`/convert?to=pdf` reaches the page with `to=pdf`: the app reads the query from the hash
+  or, as a host may leave it, from the search). Never `/convert/*`: the converter's files
+  live under `/convert/manifest.json` and `/convert/<module>.<hash>/`. The Knowledge site's
+  conversion pages moved from `/convert` to `/conversions` so that `/convert` is the app's
+  (knowledge-site.md). The app itself has no language paths (a deep link takes `?lang=`),
+  so no redirect is repeated under a language prefix. `apps/web/public/_redirects` holds the
+  rules; `vite dev`, `vite preview` (`config/new-links.ts`), the static server used for
+  previews and the 4179 routing (`tools/serve-static.mjs`, which reads `_redirects` with
+  exact-path matching), the deploy check and the service worker's offline navigation do the
+  same (`apps/web/STATIC-HOSTING.md`).
 - **Other viewers page.** Its Batch convert images button is gone (viewers.md, Shell).
 - Tests: `Home ends with Other viewers and Batch convert, both page cards from the
   registry` (`apps/web/tests/components/home.test.ts`), `the page cards are registry
@@ -2088,7 +2090,9 @@ file is written`, `Save As preselects the format the editor's title names`. Save
   export arrives, fails, times out or the signal aborts. That editor talks only to the
   asking frame, never to the shell: it opens no tab and leaves no recent file or
   recovery copy. Failures reject with an `Error` already in the user's language; an
-  abort rejects with an `AbortError`. Acceptance: `shell converts an Office file to PDF
+  abort rejects with an `AbortError`. The hidden frame is `apps/web/src/hidden-editor.ts`
+  (`openHidden`), shared with Batch convert (conversions.md 10.3), which also mounts page
+  kinds in a hidden container of the shell page. Acceptance: `shell converts an Office file to PDF
 in a hidden editor` (`apps/web/tests/components/office-pdf.test.ts`), `a Word document becomes a
 PDF through the PDF editor's platform` (`e2e/web/pdf-office-convert.spec.ts`).
 - **Capture timeout.** A capture fails after 120 s without an answer. An editor whose

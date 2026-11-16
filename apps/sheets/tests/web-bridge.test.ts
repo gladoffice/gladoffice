@@ -679,6 +679,31 @@ describe('delimited saves', () => {
     bridge.dispose()
   })
 
+  it('Save As CSV with agent asks nothing', async () => {
+    const order: string[] = []
+    const hooks = {
+      ...delimited(true, 'cancel'),
+      // an agent's save waits for the full load first
+      fullLoad: vi.fn(async () => void order.push('full load')),
+    }
+    hooks.request.mockImplementation((format: 'csv' | 'tsv') => {
+      order.push(`request ${format}`)
+      return { fileName: `Data.${format}`, content: 'a,b\r\n' }
+    })
+    const { bridge } = await mount({ file: book('Data.xlsx'), delimited: hooks })
+    for (const format of ['csv', 'tsv'] as const) {
+      const saved = await bridge.save({ format, agent: true })
+      expect(saved.name).toBe(`Data.${format}`)
+      expect(hooks.request).toHaveBeenLastCalledWith(format)
+    }
+    expect(hooks.choose).not.toHaveBeenCalled()
+    expect(order).toEqual(['full load', 'request csv', 'full load', 'request tsv'])
+    // a user's Save As starts no full load
+    await bridge.save({ format: 'csv' }).catch(() => {})
+    expect(hooks.fullLoad).toHaveBeenCalledTimes(2)
+    bridge.dispose()
+  })
+
   it('delimited recovery captures preserve workbook features as xlsx', async () => {
     const hooks = delimited(true)
     const { bridge } = await mount({ file: book('Data.tsv'), delimited: hooks })

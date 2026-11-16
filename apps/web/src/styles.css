@@ -526,7 +526,7 @@ h2 {
   --file-on: var(--kind-scene3d-on-accent);
 }
 /* the viewers: a soft tile with a dark glyph and their own accent (viewers, owner
-   2026-11-12); the Other viewers card stays neutral (docs/spec/viewers.md, Kinds) */
+   2026-11-12); the page cards (Other viewers, Batch convert) stay neutral (viewers.md, Kinds) */
 .ebook {
   --file-color: var(--kind-ebook-accent);
   --file-tile: var(--kind-ebook);
@@ -593,7 +593,8 @@ h2 {
   --file-on: var(--kind-cad-on-accent);
   --gladoffice-tile-glyph: var(--kind-cad-ink);
 }
-.viewers {
+.viewers,
+.convert {
   --file-color: var(--text-secondary);
   --file-tile: var(--text-secondary);
   --file-on: var(--surface);

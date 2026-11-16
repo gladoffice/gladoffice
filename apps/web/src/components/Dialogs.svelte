@@ -1,8 +1,9 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { t } from '../i18n/runtime.svelte'
+  import { saveFormatLabel } from '../save-format-label'
   import type { SaveFormat } from '@gladoffice/platform'
-  import { en, type ShellKey } from '../i18n/en'
+  import type { ShellKey } from '../i18n/en'
   import { dialogs, type CloseAnswer } from '../lib/dialogs.svelte'
 
   let closeDialog = $state<HTMLDialogElement>()
@@ -42,15 +43,8 @@
   const chosenFormat = $derived(
     dialogs.saveFormat?.formats.find((format) => format.id === dialogs.saveFormat?.selected),
   )
-  // Shell labels name the types editors write today, a kind's own first (the Video viewer's
-  // animated GIF is not the picture editor's layered one); another type shows its extension.
-  const formatLabel = (format: SaveFormat) => {
-    const own = `saveFormat_${dialogs.saveFormat?.kind}_${format.id}`
-    if (own in en) return t(own as ShellKey)
-    return `saveFormat_${format.id}` in en
-      ? t(`saveFormat_${format.id}` as ShellKey)
-      : `.${format.extensions[0]}`
-  }
+  const formatLabel = (format: SaveFormat) =>
+    saveFormatLabel(dialogs.saveFormat?.kind, format.id, format.extensions[0] ?? format.id)
   const notices = {
     macros: 'saveFormatNoticeMacros',
     lossy: 'saveFormatNoticeLossy',

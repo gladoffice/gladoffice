@@ -758,20 +758,35 @@
           "id": "jpeg",
           "ext": "jpg",
           "via": "picture-batch",
-          "notice": "lossy"
+          "notice": "lossy",
+          "settings": {
+            "quality": {
+              "start": 90
+            }
+          }
         },
         {
           "id": "webp",
           "ext": "webp",
           "via": "picture-batch",
           "needs": "webp",
-          "notice": "lossy"
+          "notice": "lossy",
+          "settings": {
+            "quality": {
+              "start": 90
+            }
+          }
         },
         {
           "id": "avif",
           "ext": "avif",
           "via": "picture-batch",
-          "notice": "lossy"
+          "notice": "lossy",
+          "settings": {
+            "quality": {
+              "start": 60
+            }
+          }
         },
         {
           "id": "tiff",
@@ -829,20 +844,35 @@
           "id": "jpeg",
           "ext": "jpg",
           "via": "picture-batch",
-          "notice": "lossy"
+          "notice": "lossy",
+          "settings": {
+            "quality": {
+              "start": 90
+            }
+          }
         },
         {
           "id": "webp",
           "ext": "webp",
           "via": "picture-batch",
           "needs": "webp",
-          "notice": "lossy"
+          "notice": "lossy",
+          "settings": {
+            "quality": {
+              "start": 90
+            }
+          }
         },
         {
           "id": "avif",
           "ext": "avif",
           "via": "picture-batch",
-          "notice": "lossy"
+          "notice": "lossy",
+          "settings": {
+            "quality": {
+              "start": 60
+            }
+          }
         },
         {
           "id": "tiff",
@@ -919,7 +949,20 @@
           "id": "mp3",
           "ext": "mp3",
           "via": "save",
-          "notice": "lossy"
+          "notice": "lossy",
+          "settings": {
+            "bitrate": {
+              "choices": [
+                96,
+                128,
+                160,
+                192,
+                256,
+                320
+              ],
+              "start": 192
+            }
+          }
         },
         {
           "id": "m4a",
@@ -933,7 +976,20 @@
           "ext": "ogg",
           "via": "save",
           "needs": "opus",
-          "notice": "lossy"
+          "notice": "lossy",
+          "settings": {
+            "bitrate": {
+              "choices": [
+                64,
+                96,
+                128,
+                160,
+                192,
+                256
+              ],
+              "start": 160
+            }
+          }
         }
       ]
     },

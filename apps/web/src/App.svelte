@@ -29,7 +29,9 @@
   import AboutDialog from './components/AboutDialog.svelte'
   import DropOverlay from './components/DropOverlay.svelte'
   import CommandPalette from './components/CommandPalette.svelte'
-  import { followDialogRoute, ui } from './lib/ui.svelte'
+  import { followDialogRoute, homePageRoute, ui } from './lib/ui.svelte'
+  import type { HomePageId } from './shell-registry'
+  import { addressWithoutConvertQuery, convertQuery } from './convert-route'
   import { followMusicLibraryRoute, musicLibrary } from './lib/music-library.svelte'
   import { pageBridge } from './lib/page-bridge.svelte'
   import type { ShellToEditor } from './protocol'
@@ -69,17 +71,24 @@
       })
   })
 
-  // The Other viewers page loads the first time it opens (docs/spec/viewers.md, Shell).
-  let ViewersPage = $state<Component>()
+  // A page card's page, Other viewers or Batch convert, loads the first time it opens
+  // (docs/spec/viewers.md, Shell; shell.md, Batch convert page).
+  const pageLoaders: Record<HomePageId, () => Promise<{ default: unknown }>> = {
+    viewers: () => import('./components/ViewersPage.svelte'),
+    convert: () => import('./components/ConvertPage.svelte'),
+  }
+  let pages = $state<Partial<Record<HomePageId, Component<{ query?: string }>>>>({})
   $effect(() => {
-    if (!ui.viewers || ViewersPage) return
-    import('./components/ViewersPage.svelte')
-      .then((module) => (ViewersPage = module.default))
+    const id = ui.page
+    if (!id || pages[id]) return
+    pageLoaders[id]()
+      .then((module) => (pages[id] = module.default as Component<{ query?: string }>))
       .catch((error) => {
-        ui.viewers = false
+        ui.page = undefined
         notify(() => t('openFailed', { error: messageForError(error) }), true)
       })
   })
+  const HomePage = $derived(ui.page && pages[ui.page])
 
   // The music library loads the first time it opens (docs/spec/music-library.md, Shell).
   // the SVG assets dialog (svg-editor.md, SVG assets), loaded when it first opens
@@ -152,13 +161,17 @@
       activate('home', false)
       return
     }
-    // the Other viewers page shows in Home's place (docs/spec/viewers.md, Shell)
-    if (route === 'viewers') {
+    // a page card's page shows in Home's place (docs/spec/shell.md, Batch convert page)
+    const page = homePageRoute(route)
+    if (page) {
       activate('home', false)
-      ui.viewers = true
+      ui.page = page
+      ui.pageQuery = convertQuery(location.hash, location.search)
+      const plain = addressWithoutConvertQuery(location.href)
+      if (plain !== undefined) history.replaceState(history.state, '', plain)
       return
     }
-    ui.viewers = false
+    ui.page = undefined
     // the music library shows over whatever is in front (docs/spec/music-library.md, Shell)
     if (followMusicLibraryRoute(location.hash, `#/${workspace.active}`)) return
     // the motion showcase's address opens its documents (docs/spec/motion.md, 9.15)
@@ -213,7 +226,7 @@
   <main id="panels">
     <!-- docs/spec/quality.md, Bug reports: a broken Home never takes the editors with it -->
     <CrashBoundary hidden={workspace.active !== 'home'}><Home /></CrashBoundary>
-    {#if ViewersPage && ui.viewers && workspace.active === 'home'}<ViewersPage />{/if}
+    {#if HomePage && workspace.active === 'home'}<HomePage query={ui.pageQuery} />{/if}
     <!-- in the order tabs were opened: a moved frame would reload its editor -->
     {#each panelOrder() as tab (tab.id)}
       <EditorPanel {tab} />

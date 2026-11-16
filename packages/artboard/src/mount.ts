@@ -14,12 +14,7 @@ import type { EditorConfig, TemplateLibrary } from './components/config'
 import type { DesignService } from './restyle/service'
 import type { StylePickerService } from './stylepicker/types'
 import { setTheme } from './components/host.svelte'
-import {
-  confirmExportFonts,
-  closeOverlays,
-  missingPictures,
-  toast,
-} from './components/overlays.svelte'
+import { closeOverlays, missingPictures, toast } from './components/overlays.svelte'
 import { ui } from './components/uiState.svelte'
 import { annotate } from './annotate/state.svelte'
 import { parseGladOfficeFile, safeFileName, serializeDoc } from './export/gladoffice-file'
@@ -49,7 +44,7 @@ import { linkHost } from './media/link-host'
 import { model3dHost } from './model3d/host'
 // the 3D model library for the island's host context, loaded on use (model3d/host.ts)
 export { pickFromLibrary } from './model3d/host'
-import { ensureDocumentFonts } from './fonts/loader'
+import { ensureDocumentFonts, retryDocumentFonts } from './fonts/loader'
 import { loadTextFonts } from './keep/measure'
 
 /** Media type of `.glad` files (a JSON snapshot of the design). */
@@ -647,8 +642,11 @@ export async function mountEditor(
       const name = safeFileName(doc.name)
       let blob: Blob
       let file = `${name}.${format}`
-      if (['pdf', 'png', 'zip', 'handouts'].includes(format) && !(await confirmExportFonts(doc)))
-        throw new DOMException('Export cancelled', 'AbortError')
+      // asked by an AI or a batch: no font choice, the fallback fonts and a notice
+      // (conversions.md 10.3)
+      const failedFonts = ['pdf', 'png', 'zip', 'handouts'].includes(format)
+        ? await retryDocumentFonts(doc)
+        : []
       // a long deck reports each page, which keeps the workspace control's request alive
       const onProgress = (done: number, total: number) => options?.onProgress?.({ done, total })
       if (format === 'pdf')
@@ -700,6 +698,15 @@ export async function mountEditor(
         bytes: new Uint8Array(await blob.arrayBuffer()),
         mimeType: blob.type || 'application/octet-stream',
         lastModified: Date.now(),
+        ...(failedFonts.length
+          ? {
+              notices: [
+                t('Some fonts could not be downloaded: {fonts}. Exported with fallback fonts.', {
+                  fonts: failedFonts.join(', '),
+                }),
+              ],
+            }
+          : {}),
       }
     },
     dispose,

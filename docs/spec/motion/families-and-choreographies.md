@@ -431,6 +431,12 @@ Video, mobile video and story pages are timed; every page gets `advanceAfter`:
 7. Transitions: the family's `X` between pages, `X2` at chapter changes (a page whose
    title style or layout differs from the previous one); a cut (no transition) every third
    page in `photo-cinematic`, `meme` and `neo-brutal` reels.
+8. Hand-made video templates (`video`, `mobile-video`, `social-story`; no `motion.version`)
+   set their own times: every page is timed and lasts at least 0.4 s, the motion checker's
+   shot-length floor (checker.md, `shot-length`), so short montage shots are allowed; the
+   first auto entrance starts within 1 s. Other hand-made timed templates keep pages over
+   2 s. Acceptance (`flagship-motion-crafts.test.ts`):
+   `<id> times every page and opens with motion in its first second`.
 
 ### 4.19 Story (social story, by the video rules)
 

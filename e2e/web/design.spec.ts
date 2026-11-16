@@ -430,6 +430,7 @@ test('home lists the categories in order', async ({ page }) => {
     audio: 'Audio',
     scene3d: '3D',
     viewers: 'Other viewers',
+    convert: 'Batch convert',
   }
   // the spec's order (owner, 2026-11-14: Image and SVG before Code & Text)
   const switches: Record<string, boolean> = {
