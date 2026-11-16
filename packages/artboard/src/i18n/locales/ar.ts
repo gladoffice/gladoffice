@@ -546,6 +546,7 @@ export default {
   // ── template categories
   'Social Post': 'منشور اجتماعي',
   Story: 'قصة',
+  'Vertical Post': 'منشور عمودي',
   Presentation: 'عرض تقديمي',
   Poster: 'ملصق',
   Flyer: 'نشرة',

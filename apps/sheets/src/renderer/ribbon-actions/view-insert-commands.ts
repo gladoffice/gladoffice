@@ -6,6 +6,7 @@ import { IRenderManagerService, SHEET_VIEWPORT_KEY } from '@univerjs/engine-rend
 import { SheetSkeletonManagerService } from '@univerjs/preset-sheets-core'
 import { columnLabel } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import type { WorkbookOperation } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
+import { afterFullLoad } from '../after-full-load'
 import { beginUndoBatch } from '../undo-batch'
 import {
   handleFormatAsTable,
@@ -15,7 +16,7 @@ import {
 import { CELL_STYLE_PRESETS } from '@gladoffice/xlsx-gateway/domain/cell-styles'
 import { isSheetRemoved, recordPageSetup, journalSize } from '../edit-journal'
 import { formulaViewSheets, applyShowFormulasView } from '../formula-view'
-import { t, getLang } from '../i18n/locale'
+import { t, getLang, type StringKey } from '../i18n/locale'
 import { formatNumber } from '../i18n/numbers'
 import { requestCellsAction } from '../insert-delete-cells'
 import { handleOpenSlicerPicker, handleOpenTimelinePicker } from '../pivot-actions'
@@ -524,24 +525,17 @@ export function handleViewInsertCommand(
     ctx.handlePageLayoutCommand(command.slice('page-layout:'.length))
     return
   }
-  if (command === 'export-pdf') {
-    void ctx.handleExportPdf()
-    return
+  // an export asked for during the full load follows it (after-full-load.ts)
+  const exports: Record<string, [StringKey, () => Promise<unknown>]> = {
+    'export-pdf': ['appPdfNeedsFullLoad', () => ctx.handleExportPdf()],
+    print: ['appPrintNeedsFullLoad', () => ctx.handlePrint()],
+    'export-csv': ['appCsvExportNeedsFullLoad', () => ctx.handleExportCsv()],
+    'export-tsv': ['appTsvExportNeedsFullLoad', () => ctx.handleExportCsv('tsv')],
+    'export-html': ['appHtmlExportNeedsFullLoad', () => ctx.handleExportHtml()],
   }
-  if (command === 'print') {
-    void ctx.handlePrint()
-    return
-  }
-  if (command === 'export-csv') {
-    void ctx.handleExportCsv()
-    return
-  }
-  if (command === 'export-tsv') {
-    void ctx.handleExportCsv('tsv')
-    return
-  }
-  if (command === 'export-html') {
-    void ctx.handleExportHtml()
+  const exported = exports[command]
+  if (exported) {
+    void afterFullLoad(ctx, t(exported[0]), exported[1])
     return
   }
   if (command === 'insert-screenshot') {

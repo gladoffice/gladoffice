@@ -7,10 +7,21 @@ import { dropFile, editor } from './helpers'
 /** `marked` takes tens of seconds on this 60 KB emphasis run (quadratic). */
 const EMPHASIS = Buffer.from(`${'*a '.repeat(20000)}\n`)
 
-/** The page answers a script within a second while the parse runs elsewhere. */
+/**
+ * The page answers a script within a second while the parse runs elsewhere: a task round
+ * trip, which a blocked main thread delays (a frame callback would not do: headless WebKit
+ * paints rarely when nothing changes, so it waits seconds for an idle page's next frame).
+ */
 async function responsive(page: Page): Promise<void> {
   const started = Date.now()
-  await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(resolve)))
+  await page.evaluate(
+    () =>
+      new Promise((resolve) => {
+        const channel = new MessageChannel()
+        channel.port1.onmessage = resolve
+        channel.port2.postMessage(null)
+      }),
+  )
   expect(Date.now() - started).toBeLessThan(1000)
 }
 

@@ -9,14 +9,18 @@ import {
   type TemplateSearch,
 } from '../search/templateSearch'
 
-/** Catalogue counts set display order; stable sorting keeps the previous order for ties. */
+/**
+ * Catalogue counts set display order; stable sorting keeps the previous order for ties. A
+ * category without templates is left out (it has no catalogue file to load).
+ */
 export function catalogCategories(
   library: Pick<TemplateCatalog, 'index' | 'categories'>,
 ): string[] {
   const counts = new Map<string, number>()
   for (const { category } of library.index) counts.set(category, (counts.get(category) ?? 0) + 1)
-  const categories = library.categories ?? [...counts.keys()]
-  return [...categories].sort((a, b) => (counts.get(b) ?? 0) - (counts.get(a) ?? 0))
+  // a category without templates has no catalogue file: it stays out until it has some
+  const categories = (library.categories ?? [...counts.keys()]).filter((c) => counts.has(c))
+  return categories.sort((a, b) => (counts.get(b) ?? 0) - (counts.get(a) ?? 0))
 }
 
 type GroupedCatalog = Pick<TemplateLibrary, 'index' | 'categories' | 'categoryGroups'>

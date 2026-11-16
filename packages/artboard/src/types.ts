@@ -1818,6 +1818,11 @@ export interface UseNames {
 
 export interface Template extends TemplateMeta {
   /**
+   * the id of the video template this static design was made from
+   * (docs/spec/template-semantics.md, Static designs from video templates)
+   */
+  from?: string
+  /**
    * when the template file was first written, ISO 8601 UTC to the second; the catalogue's
    * order only, never shown and left out of the catalogue metadata
    * (docs/spec/template-semantics.md, Creation time)

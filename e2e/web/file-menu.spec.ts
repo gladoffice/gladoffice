@@ -343,15 +343,17 @@ for (const [width, height] of [
         'music',
         'svg',
       ] as const) {
-        await page.goto('/')
+        // Home, not a reload: a reload reopens every earlier tab's editor at once (session
+        // restore), which made the next editor's load race those under load; the brand is
+        // Home in every language
+        await page.locator('.brand').click()
         await page.locator(`.create-card[data-kind="${kind}"]`).click()
         const frameKind = kind === 'web' ? 'design' : kind
         const root = await editor(page, frameKind)
         let offset = { x: 0, y: 0 }
         if (kind !== 'code' && kind !== 'music' && kind !== 'svg')
           offset = await page
-            .locator(`iframe[data-editor-kind="${frameKind}"]`)
-            .last()
+            .locator(`.editor-panel:not([hidden]) iframe[data-editor-kind="${frameKind}"]`)
             .evaluate((el) => {
               const box = el.getBoundingClientRect()
               return { x: box.left + el.clientLeft, y: box.top + el.clientTop }
