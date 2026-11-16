@@ -893,7 +893,7 @@ published, so no redirects).
   up to date, as for any fixed English. Motion words left in the name, description or tags
   (`animated`, `plays`, `loop`, …) are listed for the same pass.
 - **Duplicates.** Each converted template is compared with the Design templates of its
-  category and the nearby ones (Social Post, Poster, Flyer, Announcement, Quote, Banner,
+  category and the nearby ones (Presentation, Social Post, Poster, Flyer, Announcement, Quote, Banner,
   Card, Invitation, Infographic, Photo Collage, YouTube Thumbnail, Vertical Post): the
   share of shared words in the on-canvas text (Jaccard of the word sets) and the shared
   pictures. 0.5 or more of the words, or a shared picture with 0.3 or more, is a likely

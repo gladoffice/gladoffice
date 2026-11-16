@@ -440,7 +440,13 @@ export function convertTranslation(tr, { keep, scale = 1 }) {
 }
 
 /** the on-canvas words: spaced words of 4+ characters (marks included), CJK as character pairs; no numbers */
+const wordCache = new WeakMap()
 function words(t) {
+  let out = wordCache.get(t)
+  if (!out) wordCache.set(t, (out = wordsOf(t)))
+  return out
+}
+function wordsOf(t) {
   const out = new Set()
   for (const page of t.pages ?? [])
     for (const el of walk(page.elements ?? [])) {
@@ -460,7 +466,13 @@ function words(t) {
 }
 
 /** the pictures a template draws (`src` of its images) */
+const pictureCache = new WeakMap()
 function pictures(t) {
+  let out = pictureCache.get(t)
+  if (!out) pictureCache.set(t, (out = picturesOf(t)))
+  return out
+}
+function picturesOf(t) {
   const out = new Set()
   for (const page of t.pages ?? [])
     for (const el of walk(page.elements ?? [])) if (el.type === 'image' && el.src) out.add(el.src)
@@ -482,6 +494,7 @@ export function similarity(a, b) {
 
 /** the Design categories a converted template is compared with */
 export const NEARBY_CATEGORIES = [
+  'presentation',
   'vertical-post',
   'youtube-thumbnail',
   'social-post',
