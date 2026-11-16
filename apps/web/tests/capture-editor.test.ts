@@ -81,3 +81,14 @@ it('editor capture forwards an AI save', async () => {
     [{ background: false }],
   ])
 })
+
+it('editor capture forwards the settings a batch chose', async () => {
+  const handle = { save: vi.fn(async () => file) }
+  await captureEditor(handle, { format: 'mp3', agent: true, settings: { bitrate: 128 } })
+  expect(handle.save).toHaveBeenCalledExactlyOnceWith({
+    background: undefined,
+    format: 'mp3',
+    agent: true,
+    settings: { bitrate: 128 },
+  })
+})
