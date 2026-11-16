@@ -374,6 +374,17 @@ alike, while the template's own timeline had them right.
 | `eraser-wipe`   | a clip with the eraser's rounded strokes sweeps from the left while a smudge (opacity) clears (`glide`, 800)                                                                                                | wipe (listed) |
 | `grid-push`     | six columns rise into place one after another, 60 ms apart (`settle`, 800)                                                                                                                                  | push (listed) |
 
+The MP4 and WebM export draws these transitions from the same keyframes the show plays as CSS
+(`transitionFrame`): the new page inside the clip polygon, filled nonzero, at the keyframes'
+opacity, over the old page standing still. `eraser-wipe`'s smudge is that opacity: the wiped
+part shows the new page at 0.55, 0.85 at 70 % and 1 at the end, so a light page over a dark one
+reads as a grey veil until the wipe ends, in the editor's preview and the show as in the MP4.
+`grid-push` on two pages with the same ground reads as blocks of the old page vanishing column
+by column. Tests: `transitions-export.test.ts` (each transition draws the show's clip polygon
+and opacity over the page before, cell by cell through `planVideo`, `frameScene` and
+`drawFrame`; 2026-11-16, after the video v3 reports of a broken `grid-push` and a grey ghost
+in `eraser-wipe`, which compared equal with the preview frame by frame).
+
 **Websites: scroll reveal** (6.1, `animation/reveal.ts` `revealPlan`, the site runtime in
 `export/html/shells.ts`). The runtime has no IntersectionObserver any more: one scroll read
 a frame against the elements' places (measured on load and resize). An element starts when
