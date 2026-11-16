@@ -142,7 +142,7 @@
       ],
       "src": [
         "docs/spec/pdf-office-ocr.md",
-        "apps/pdf/src/engine/ocr/languages.ts officeOcrLanguages",
+        "packages/i18n/src/ocr-languages.ts ocrLanguagesFor",
         "apps/pdf/src/locales/en.json dialogs.ocr.language"
       ]
     }

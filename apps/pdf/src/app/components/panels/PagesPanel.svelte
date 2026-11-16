@@ -6,7 +6,7 @@
   import { pageActions } from '@/app/document/pageActions';
   import { t, watch } from '@/web-svelte/reactive';
   import ActionMenu from '@/web-svelte/ActionMenu.svelte';
-  import Icon from '@/web-svelte/Icon.svelte';
+  import Icon from '@gladoffice/ui/svelte/Icon.svelte';
   import { Plus } from 'lucide';
   import { addFilesActions } from '@/app/add-files/actions';
   import { positionAtGap } from '@/app/add-files/model';

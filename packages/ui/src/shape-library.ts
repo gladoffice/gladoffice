@@ -12,6 +12,7 @@
 // Deep import: preset-geometry is dependency-free, keeping the heavy render/engine
 // sources out of every consumer app's type graph
 import { isPillPreset, presetPath, presetPolygon } from '@gladoffice/pptx-render/preset-geometry'
+import { R, arrowHeadD, polygonPathD, primitiveShapePathD } from './shape-path'
 
 export interface ShapeGalleryShape {
   prst: string
@@ -173,37 +174,6 @@ export const SHAPE_GALLERY_GROUPS: ShapeGalleryGroup[] = [
   },
 ]
 
-const R = (v: number) => Math.round(v * 100) / 100
-
-function polygonPathD(pts: number[]): string {
-  const parts: string[] = []
-  for (let i = 0; i < pts.length; i += 2) {
-    parts.push(`${i === 0 ? 'M' : 'L'} ${R(pts[i]!)} ${R(pts[i + 1]!)}`)
-  }
-  return parts.join(' ') + ' Z'
-}
-
-function roundRectPathD(w: number, h: number, r: number): string {
-  return (
-    `M ${R(r)} 0 L ${R(w - r)} 0 A ${R(r)} ${R(r)} 0 0 1 ${R(w)} ${R(r)} L ${R(w)} ${R(h - r)} ` +
-    `A ${R(r)} ${R(r)} 0 0 1 ${R(w - r)} ${R(h)} L ${R(r)} ${R(h)} A ${R(r)} ${R(r)} 0 0 1 0 ${R(h - r)} ` +
-    `L 0 ${R(r)} A ${R(r)} ${R(r)} 0 0 1 ${R(r)} 0 Z`
-  )
-}
-
-/** Open V arrowhead stroke at (x2,y2), pointing away from (x1,y1). */
-function arrowHeadD(x1: number, y1: number, x2: number, y2: number, len: number): string {
-  const dx = x2 - x1
-  const dy = y2 - y1
-  const l = Math.hypot(dx, dy) || 1
-  const ux = dx / l
-  const uy = dy / l
-  const bx = x2 - ux * len
-  const by = y2 - uy * len
-  const wl = len * 0.6
-  return `M ${R(bx - uy * wl)} ${R(by + ux * wl)} L ${R(x2)} ${R(y2)} L ${R(bx + uy * wl)} ${R(by - ux * wl)}`
-}
-
 /**
  * Preset name → SVG path data (local w×h box), same resolution order as the
  * slides canvas renderer: polygon channel → path channel → pill → native
@@ -229,18 +199,7 @@ export function shapePreviewPath(prst: string, w: number, h: number): string | n
   if (poly) return polygonPathD(poly)
   const path = presetPath(prst, w, h)
   if (path) return [path.path, path.fillPath, path.strokePath].filter(Boolean).join(' ')
-  // Alternate Process is a rounded rectangle, not a pill like Terminator
-  if (prst === 'roundRect' || prst === 'flowChartAlternateProcess')
-    return roundRectPathD(w, h, Math.min(w, h) * 0.16667)
-  if (isPillPreset(prst)) return roundRectPathD(w, h, Math.min(w, h) / 2)
-  if (prst === 'ellipse') {
-    const rx = w / 2
-    const ry = h / 2
-    return `M 0 ${R(ry)} A ${R(rx)} ${R(ry)} 0 1 1 ${R(w)} ${R(ry)} A ${R(rx)} ${R(ry)} 0 1 1 0 ${R(ry)} Z`
-  }
-  if (prst === 'rect' || prst === 'flowChartProcess')
-    return `M 0 0 L ${R(w)} 0 L ${R(w)} ${R(h)} L 0 ${R(h)} Z`
-  return null
+  return primitiveShapePathD(prst, w, h, isPillPreset(prst))
 }
 
 /** Preview box for a prst: flowchart nodes are flat (also disambiguates them from diamond/ellipse). */

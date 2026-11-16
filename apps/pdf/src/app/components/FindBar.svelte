@@ -5,7 +5,7 @@
   import { documentStore } from '@/app/stores/documentStore';
   import { annotationStore } from '@/app/stores/annotationStore';
   import { viewStore } from '@/app/stores/viewStore';
-  import Icon from '@/web-svelte/Icon.svelte';
+  import Icon from '@gladoffice/ui/svelte/Icon.svelte';
   import { t, watch } from '@/web-svelte/reactive';
 
   const annotation = watch(annotationStore);

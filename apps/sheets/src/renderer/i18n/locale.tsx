@@ -30,31 +30,6 @@ export const setModuleLang = (lang: Lang): void => {
 /** module-level translator — components should prefer useI18n().t so they re-render on switch */
 export const t: TFunc = (key, params) => translate(moduleLang, key, params)
 
-/** BCP-47 locale per UI language, for date/number formatting */
-const DATE_LOCALES: Record<Lang, string> = {
-  zh: 'zh-CN',
-  en: 'en-US',
-  ja: 'ja-JP',
-  ko: 'ko-KR',
-  fr: 'fr-FR',
-  de: 'de-DE',
-  es: 'es-ES',
-  th: 'th-TH',
-  id: 'id-ID',
-  ru: 'ru-RU',
-  ar: 'ar-SA',
-  pt: 'pt-BR',
-  it: 'it-IT',
-  pl: 'pl-PL',
-  cs: 'cs-CZ',
-  nl: 'nl-NL',
-  ms: 'ms-MY',
-  he: 'he-IL',
-  hi: 'hi-IN',
-  'zh-TW': 'zh-TW',
-  vi: 'vi-VN',
-}
-
 const LocaleContext = createContext<Lang>('zh')
 
 export function LocaleProvider({ initial, children }: { initial: Lang; children: ReactNode }) {
@@ -84,6 +59,6 @@ export function useI18n(): I18n {
   return {
     lang,
     t: (key, params) => translate(lang, key, params),
-    dateLocale: DATE_LOCALES[lang],
+    dateLocale: htmlLang(lang),
   }
 }

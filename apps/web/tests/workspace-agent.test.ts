@@ -403,7 +403,7 @@ it('workspace releases the selection of a dropped launch', async () => {
 })
 
 it('workspace OCR is off by default and set per session with the UI language', async () => {
-  const { ocrLanguagesFor } = await import('../src/workspace-agent')
+  const { ocrLanguagesFor } = await import('@gladoffice/i18n/ocr-languages')
   expect(ocrLanguagesFor('en')).toEqual(['eng'])
   expect(ocrLanguagesFor('zh-TW')).toEqual(['chi_tra', 'eng'])
   expect(ocrLanguagesFor('ms')).toEqual(['msa', 'eng'])

@@ -11,6 +11,15 @@ export function hexColor(value: unknown): string | null {
   return typeof value === 'string' && /^[0-9A-Fa-f]{6}$/.test(value) ? value : null
 }
 
+/** CSS colour of six hex digits (no '#') with an optional alpha 0-1: `rgba()` when
+ *  translucent, else `#rrggbb` (text outlines and glows) */
+export function hexAlphaCss(hex: string, alpha: number | undefined): string {
+  const n = parseInt(hex, 16)
+  return alpha !== undefined && alpha < 1
+    ? `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${alpha})`
+    : `#${hex}`
+}
+
 /** CSS color value for a modeled run/style colour (hex without '#', or 'auto');
  *  anything else draws in the automatic ink */
 export function textColorValue(color: string): string {

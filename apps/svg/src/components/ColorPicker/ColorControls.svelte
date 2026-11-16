@@ -2,7 +2,8 @@
 <script lang="ts">
   import { getEditor } from '../../store/editor.svelte'
 
-  import { clamp, hexColor, hsvToRgb, parseColor, rgbaString, rgbToHsv } from './color'
+  import { hsvToRgb, rgbToHsv } from '@gladoffice/ui/color'
+  import { clamp, hexColor, parseColor, rgbaString } from './color'
   const editor = getEditor()
   const { t } = editor
 
@@ -32,8 +33,8 @@
   ]
 
   const rgba = $derived(parseColor(color))
-  const hsv = $derived(rgbToHsv(rgba))
-  const pureHue = $derived(rgbaString(hsvToRgb({ h: hsv.h, s: 1, v: 1 }, 1)))
+  const hsv = $derived(rgbToHsv(rgba.r, rgba.g, rgba.b))
+  const pureHue = $derived(rgbaString({ ...hsvToRgb({ h: hsv.h, s: 1, v: 1 }), a: 1 }))
   // Writable: a half-typed hex value stays until the colour itself changes.
   let hexValue = $derived(hexColor(rgba))
   let area = $state<HTMLDivElement>()
@@ -47,7 +48,7 @@
       s: clamp((event.clientX - bounds.left) / bounds.width),
       v: clamp(1 - (event.clientY - bounds.top) / bounds.height),
     }
-    onChange(rgbaString({ ...hsvToRgb(next, 1), a: 1 }), alpha)
+    onChange(rgbaString({ ...hsvToRgb(next), a: 1 }), alpha)
   }
 </script>
 
@@ -84,7 +85,7 @@
     onpointerdown={beginEdit}
     oninput={(event) =>
       onChange(
-        rgbaString({ ...hsvToRgb({ ...hsv, h: Number(event.currentTarget.value) }, 1), a: 1 }),
+        rgbaString({ ...hsvToRgb({ ...hsv, h: Number(event.currentTarget.value) }), a: 1 }),
         alpha,
       )}
   />
