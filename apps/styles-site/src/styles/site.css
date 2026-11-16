@@ -261,9 +261,8 @@ code {
 .fav-btn[hidden] {
   display: none;
 }
-/* no round background (owner, 2026-11-13): a tight dark edge, a light halo outside it and a
-   soft shadow, so it reads on light, dark and busy pictures and on a ground of its own colour,
-   in both themes; one rule for every star, the style page's included (owner, 2026-11-17) */
+/* no round background (owner, 2026-11-13): dark edge, light halo, soft shadow, so it reads on
+   any picture or ground in both themes; one rule for every star (owner, 2026-11-17) */
 .fav-btn svg {
   width: 20px;
   height: 20px;
