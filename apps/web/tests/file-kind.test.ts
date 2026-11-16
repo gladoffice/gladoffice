@@ -331,7 +331,7 @@ describe('Home categories', () => {
       design: '.glad',
       web: '.glad',
       movie: '.glad',
-      music: '.musicxml .gladmusic .mid .mxl .abc',
+      music: '.musicxml .gladmusic .mid .abc',
       image: '.png .jpg .webp .gif .avif .tif .psd .bmp .ico .tga',
       svg: '.svg',
       audio: '.mp3 .wav .m4a .flac .ogg .opus',

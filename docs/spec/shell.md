@@ -721,8 +721,9 @@ and keeps focus and its link` (`e2e/web/home-card-move.spec.ts`).
       `.docx .docm .dotx .dotm .doc .odt .rtf`; Spreadsheet `.xlsx .xlsm .csv .tsv .xls .ods`;
       Presentation `.pptx .glad .pptm .ppsx .ppt .odp` (a new deck saves as `.glad`);
       Design, Website & App and Video `.glad`; PDF `.pdf`; Code & Text `.md .txt .html` and the
-      other text formats it lists; Music `.musicxml .gladmusic .mid .mxl .abc` (owner
-      decision, 2026-10-26).
+      other text formats it lists; Music `.musicxml .gladmusic .mid .abc` (owner
+      decision, 2026-10-26; `.mxl` left out on 2026-11-16: Music opens it but its Export
+      writes plain `.musicxml`, so it is `openOnly`).
     - **End bubble, exports only**: formats the editor writes but does not open, true to its export menus
       and Save As (`exports` on `homeCategories`): Document `.pdf .html .png`; Spreadsheet
       `.pdf`; Presentation `.pdf .html .mp4 .png`; Design `.png .jpg .pdf .svg`; Website &
