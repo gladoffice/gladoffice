@@ -259,7 +259,7 @@ const LEARNING =
 export const LANGUAGE_SUBJECTS = new Set([
   'certificate-local1000-korea-hanji-minhwa-calligraphy-g20857',
   'logo-local1000-hieut-modular-g20429',
-  'mobile-video-gyeol-letter-play-g9055',
+  'vertical-post-gyeol-letter-play-g9055',
   'presentation-dar-al-harf-ink-review-g7124',
   'quote-hangul-spring-bloom',
   'quote-literary-quote-kawaii-pastel-g697',
