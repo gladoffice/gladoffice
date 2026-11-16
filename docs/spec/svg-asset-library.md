@@ -116,7 +116,8 @@ that every browser draws as it is (no editor needed), plus a small JSON block of
   64 characters, unique in the library, never changed; the file is `<id>.svg`.
 - `name`: English, sentence case, at most 40 characters. `tags`: 3–8 English search words,
   lower case, each at most 24 characters, no repeats (what a user types to find it).
-  Names and tags are translated later (Sonnet), never by the drawer.
+  Names and tags are translated later by Codex `gpt-6.1-sol` at xhigh (Sonnet only if Codex
+  refuses; owner decision, 2026-11-17), never by the drawer.
 - `category`: `people`, `animals`, `objects`, `vehicles`, `buildings`, `nature`,
   `symbols` (section 5). `style`: `flat-cut`, `mono-line`, `rounded-cartoon`,
   `shaded-game` (section 4).
