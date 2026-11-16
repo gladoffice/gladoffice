@@ -1,17 +1,24 @@
 // SPDX-License-Identifier: Apache-2.0
 // Motion blur for the video export (docs/spec/motion/film-post.md, 11.2): the frame's scene
-// sampled again at the shutter's open and close; a layer whose picture travels 2 output px
-// or more between them is drawn as the average of sub-frame samples (`DrawOp.trail`), about
-// one every 2 px, capped. Still and slow layers, opted-out ones and layers the player draws
-// (`sampled`) are drawn once, as without blur. Pure: draw.ts paints the trails.
-import type { DrawOp, Mat, PageDraw } from './scene'
+// sampled again at the shutter's open and close; a run of layers that move together (a
+// camera group and what is in it, or one layer) and travel 2 output px or more is drawn
+// once and averaged over copies moved along the shutter (`DrawOp.trail`), about one every
+// 2 px, capped. Still and slow layers, opted-out ones, blended ones and layers the player
+// draws (`sampled`) are drawn once, as without blur. Pure: draw.ts paints the trails.
+import { IDENTITY, invert, mul, type DrawOp, type Mat, type PageDraw } from './scene'
 
 /** under this many output px of travel a layer is not blurred */
-export const MIN_TRAVEL = 2
+const MIN_TRAVEL = 2
 /** about one sample per this many output px of travel */
 const SAMPLE_STEP = 2
 /** samples further apart than this (output px) are merged by a soft blur of half the gap */
 const SMEAR_GAP = 4
+/**
+ * the most output px a run's copies may cover when its move turns or scales (each copy is
+ * resampled): four 1080p frames; a move that only slides is copied at whole pixels, which
+ * costs next to nothing, and keeps every sample
+ */
+const COPY_BUDGET = 4 * 1920 * 1080
 
 export interface BlurOptions {
   /** ms the shutter is open, centred on the frame's time */
@@ -28,6 +35,8 @@ export interface BlurLayers {
   still(page: number, layer: number): boolean
   /** page px → output px */
   scale(page: number): number
+  /** the page's size, page px */
+  size(page: number): [number, number]
 }
 
 const apply = (m: Mat, x: number, y: number): [number, number] => [
@@ -35,37 +44,60 @@ const apply = (m: Mat, x: number, y: number): [number, number] => [
   m[1] * x + m[3] * y + m[5],
 ]
 
-/** the farthest a corner of `rect` moves from matrix `a` to `b`, in output px */
-export function travel(
-  a: Mat,
-  b: Mat,
-  rect: { x: number; y: number; w: number; h: number },
-  scale: number,
-): number {
-  let most = 0
-  for (const [x, y] of [
-    [rect.x, rect.y],
-    [rect.x + rect.w, rect.y],
-    [rect.x, rect.y + rect.h],
-    [rect.x + rect.w, rect.y + rect.h],
-  ] as const) {
-    const [ax, ay] = apply(a, x, y)
-    const [bx, by] = apply(b, x, y)
-    most = Math.max(most, Math.hypot(bx - ax, by - ay))
-  }
-  return most * scale
-}
-
 /** how many samples a layer travelling `px` output px takes (0: drawn once) */
 export function sampleCount(px: number, cap: number): number {
   if (!(px >= MIN_TRAVEL)) return 0
   return Math.max(2, Math.min(cap, Math.ceil(px / SAMPLE_STEP) + 1))
 }
 
+/** where a layer's picture's corners sit under `m`, page px */
+function corners(rect: { x: number; y: number; w: number; h: number }, m: Mat) {
+  return (
+    [
+      [rect.x, rect.y],
+      [rect.x + rect.w, rect.y],
+      [rect.x, rect.y + rect.h],
+      [rect.x + rect.w, rect.y + rect.h],
+    ] as const
+  ).map(([x, y]) => apply(m, x, y))
+}
+
+/** how far `a` and `b` move the points `pts` apart, at most (page px) */
+function apart(a: Mat, b: Mat, pts: [number, number][]): number {
+  let most = 0
+  for (const [x, y] of pts) {
+    const [ax, ay] = apply(a, x, y)
+    const [bx, by] = apply(b, x, y)
+    most = Math.max(most, Math.hypot(bx - ax, by - ay))
+  }
+  return most
+}
+
+/** whether a move only slides (no turn, no scale) */
+export const slides = (m: Mat) =>
+  Math.abs(m[0] - 1) < 1e-6 &&
+  Math.abs(m[1]) < 1e-6 &&
+  Math.abs(m[2]) < 1e-6 &&
+  Math.abs(m[3] - 1) < 1e-6
+
+const lerp = (a: Mat, b: Mat, k: number): Mat => a.map((v, i) => v + (b[i]! - v) * k) as Mat
+
+/** one op's move across the shutter: page px → page px at its open and its close */
+interface Move {
+  open: Mat
+  close: Mat
+  /** its picture's corners at the frame's moment, page px */
+  pts: [number, number][]
+}
+
 /**
- * Sets `trail` on each op of `scene` (the frame at `t` ms) whose layer moves while the
- * shutter is open; `at` is the scene at another moment (null: not ready, the frame's own op
- * stands in). Returns how many layers are blurred.
+ * Sets `trail` on the first op of each run of consecutive ops of `scene` (the frame at `t`
+ * ms) that move together while the shutter is open, fast enough to show it: a camera group
+ * and everything in it are one run, drawn once and copied along the move (draw.ts). `at` is
+ * the scene at another moment (null: not ready, the frame's own ops stand in). The motion
+ * between the shutter's open, the frame and its close is taken as straight lines, so the
+ * timeline is sampled twice a frame however many copies are drawn. Returns how many runs are
+ * blurred.
  */
 export function blurScene(
   scene: PageDraw[],
@@ -75,35 +107,83 @@ export function blurScene(
   layers: BlurLayers,
 ): number {
   if (opts.open <= 0) return 0
-  const scenes = new Map<number, PageDraw[] | null>()
-  const sceneAt = (s: number) => {
-    if (!scenes.has(s)) scenes.set(s, at(s))
-    return scenes.get(s)!
-  }
+  const before = at(t - opts.open / 2)
+  const after = at(t + opts.open / 2)
   let blurred = 0
-  for (const draw of scene)
-    for (const op of draw.ops) {
-      if (op.sample !== undefined || layers.still(draw.page, op.layer)) continue
+  for (const draw of scene) {
+    const scale = layers.scale(draw.page)
+    const pageOf = (s: PageDraw[] | null) => s?.find((d) => d.page === draw.page)
+    const open = pageOf(before)
+    const close = pageOf(after)
+    /** the op's move across the shutter, or null: not blurred (drawn as it is) */
+    const moveOf = (op: DrawOp): Move | null => {
+      if (op.sample !== undefined || op.blend || layers.still(draw.page, op.layer)) return null
       const rect = layers.rect(draw.page, op.layer)
-      if (!rect) continue
-      /** the op at `s`: the frame's own where its page is not on screen then; null: not drawn */
-      const opAt = (s: number): DrawOp | null => {
-        const page = sceneAt(s)?.find((d) => d.page === draw.page)
-        return page ? (page.ops.find((o) => o.layer === op.layer) ?? null) : op
+      const m = op.matrix
+      if (!rect || Math.abs(m[0] * m[3] - m[1] * m[2]) < 1e-6) return null
+      const back = invert(m)
+      // an op not drawn at an end (an entrance starting) stays where the frame has it
+      const end = (p: PageDraw | undefined) => {
+        const o = p?.ops.find((x) => x.layer === op.layer)
+        return o ? mul(o.matrix, back) : IDENTITY
       }
-      const open = opAt(t - opts.open / 2) ?? op
-      const close = opAt(t + opts.open / 2) ?? op
-      const px = travel(open.matrix, close.matrix, rect, layers.scale(draw.page))
-      const n = sampleCount(px, opts.samples)
-      if (!n) continue
-      const ops: DrawOp[] = []
-      for (let k = 0; k < n; k++) {
-        const o = opAt(t + ((k + 0.5) / n - 0.5) * opts.open)
-        if (o) ops.push(o)
-      }
-      const gap = px / n
-      op.trail = { ops, n, ...(gap > SMEAR_GAP ? { smear: gap / 2 } : {}) }
-      blurred++
+      return { open: end(open), close: end(close), pts: corners(rect, m) }
     }
+    const ops = draw.ops
+    for (let i = 0; i < ops.length;) {
+      const first = moveOf(ops[i]!)
+      // in output px: the relative moves scale as the page does
+      const px = first ? apart(first.open, first.close, first.pts) * scale : 0
+      const n = sampleCount(px, opts.samples)
+      if (!first || !n) {
+        i++
+        continue
+      }
+      // the ops after it that move the same way (within 1 output px at both ends) join it
+      let j = i + 1
+      let most = px
+      for (; j < ops.length; j++) {
+        const m = moveOf(ops[j]!)
+        if (!m) break
+        const off = Math.max(apart(m.open, first.open, m.pts), apart(m.close, first.close, m.pts))
+        if (off * scale >= 1) break
+        most = Math.max(most, apart(m.open, m.close, m.pts) * scale)
+      }
+      let count = sampleCount(most, opts.samples)
+      if (!slides(first.open) || !slides(first.close)) {
+        // the copies are resampled: as many as fit the budget over the run's box
+        const [pw, ph] = layers.size(draw.page)
+        let x0 = pw
+        let y0 = ph
+        let x1 = 0
+        let y1 = 0
+        for (let k = i; k < j; k++)
+          for (const [x, y] of moveOf(ops[k]!)!.pts) {
+            x0 = Math.min(x0, x)
+            y0 = Math.min(y0, y)
+            x1 = Math.max(x1, x)
+            y1 = Math.max(y1, y)
+          }
+        const area =
+          Math.max(0, Math.min(pw, x1) - Math.max(0, x0)) *
+          Math.max(0, Math.min(ph, y1) - Math.max(0, y0)) *
+          scale *
+          scale
+        count = Math.max(2, Math.min(count, Math.floor(COPY_BUDGET / Math.max(1, area))))
+      }
+      // straight from the open to the frame's moment, then on to the close
+      const moves: Mat[] = []
+      for (let k = 0; k < count; k++) {
+        const s = (k + 0.5) / count
+        moves.push(
+          s < 0.5 ? lerp(first.open, IDENTITY, s * 2) : lerp(IDENTITY, first.close, s * 2 - 1),
+        )
+      }
+      const gap = most / count
+      ops[i]!.trail = { count: j - i, moves, ...(gap > SMEAR_GAP ? { smear: gap / 2 } : {}) }
+      blurred++
+      i = j
+    }
+  }
   return blurred
 }

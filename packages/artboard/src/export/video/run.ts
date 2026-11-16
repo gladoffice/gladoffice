@@ -20,8 +20,8 @@ import { captionFrames, drawCaption, type CaptionSpan } from './caption-frames'
 import { yieldToMain } from '@gladoffice/platform/yield-to-main'
 import { model3dReader } from './model3d'
 import { blurScene, type BlurOptions } from './blur'
-import { drawLook, grainTile } from './look'
-import type { Film } from '../../video/film'
+import { drawLook, gradedCanvas, grainTile } from './look'
+import { grainCell, type Film } from '../../video/film'
 
 export interface VideoJob {
   plan: VideoPlan
@@ -262,7 +262,10 @@ export async function runFrames(
       : null
   const total = frameCount(job.plan, job.fps)
   const film = job.film
-  const tile = film?.look && film.grain && film.look.grain > 0 ? grainTile() : null
+  const tile =
+    film?.look && film.grain && film.look.grain > 0
+      ? grainTile(grainCell(Math.min(job.width, job.height)))
+      : null
   /** the scene at `s` ms (inside the video), or null while one of its pages is not loaded */
   const sceneAt = (s: number) => {
     const inside = Math.min(Math.max(0, s), job.plan.duration - 0.001)
@@ -274,6 +277,10 @@ export async function runFrames(
     rect: (i: number, layer: number) => loaded.get(i)?.drawn.meta.layers[layer]?.rect,
     still: (i: number, layer: number) => !!loaded.get(i)?.drawn.meta.layers[layer]?.still,
     scale: (i: number) => job.placements[i]!.scale,
+    size: (i: number): [number, number] => {
+      const meta = loaded.get(i)?.drawn.meta
+      return meta ? [meta.width, meta.height] : [0, 0]
+    },
   }
   let since = performance.now()
   try {
@@ -310,8 +317,10 @@ export async function runFrames(
           page.drawn.clips!.set(id, frame)
         }
       }
-      drawFrame(ctx, scene, (i) => loaded.get(i)!.drawn, scratch)
-      if (film?.look) drawLook(ctx, film.look, n, scratch, tile)
+      // with a grade the frame is drawn aside and comes onto the frame through it (look.ts)
+      const graded = gradedCanvas(film?.look, scratch)
+      drawFrame(graded?.ctx ?? ctx, scene, (i) => loaded.get(i)!.drawn, scratch)
+      if (film?.look) drawLook(ctx, film.look, n, tile, graded?.canvas)
       const caption = await captions?.at(t)
       if (caption) drawCaption(ctx, caption)
       await sink.add(n)

@@ -2,6 +2,7 @@
 import type { CanvasElement, Page, TableElement, TextElement } from '@gladoffice/artboard/model'
 import { describe, expect, it } from 'vitest'
 import { createDocument } from '@gladoffice/artboard/utils/factory'
+import { ensureContrast } from '../src/core/color'
 import { resolveStyle, restyle } from '../src/engine/resolve'
 import { ROLE_TABLE } from '../src/engine/roles'
 import { onAccent, rolesOf } from '../src/engine/scheme'
@@ -164,7 +165,8 @@ describe('text', () => {
     ])
     const e = text({ paragraphs: [{ runs: [{ text: 'Harbour lights', color: '#ff0000' }] }] })
     write(e, 'eyebrow')
-    expect(e.paragraphs![0]!.runs[0]!.color).toBe(roles.accent)
+    // the accent, made to read on the white page as large text (5.8.1)
+    expect(e.paragraphs![0]!.runs[0]!.color).toBe(ensureContrast(roles.accent, '#ffffff', 3))
   })
 
   it('leaves what the user set', () => {

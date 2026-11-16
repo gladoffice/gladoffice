@@ -54,6 +54,7 @@ import { isEasingId } from '../animation/easing'
 import { sanitizeComposite } from '../animation/clip-shape'
 import { AT_MAX, validParams } from '../animation/params'
 import { refreshEmbed } from '../embed/embed'
+import { sanitizeSlot } from '../media/slot'
 import { model3dProblem, sanitizeModel3d } from '../model3d/glad'
 import { sanitizeAudio, sanitizeCaptions, sanitizeMediaClip, validTime } from '../video/model'
 import { isEffectSound } from '../sound/sounds'
@@ -863,7 +864,18 @@ function sanitizeBasics(el: CanvasElement) {
       if (g.accent !== undefined && !isPlainColor(g.accent)) delete g.accent
       if (g.viewBox !== undefined && !isViewBox(g.viewBox)) delete g.viewBox
     }
+    if (!(el.radius === 'circle' || (isFiniteNumber(el.radius) && el.radius >= 0))) el.radius = 0
+    // a mask is a shape of the library, or nothing (utils/mask.ts)
+    if (e.mask !== undefined && !isShapeId(e.mask)) delete e.mask
+    // a library picture's file name, or nothing (editors.md, Library pictures)
+    for (const key of ['picture', 'pictureOrigin'])
+      if (e[key] !== undefined && !(typeof e[key] === 'string' && PICTURE_NAME.test(e[key])))
+        delete e[key]
+    if (!isFiniteNumber(el.cropX)) el.cropX = 0.5
+    if (!isFiniteNumber(el.cropY)) el.cropY = 0.5
+    if (!(isFiniteNumber(el.cropScale) && el.cropScale > 0)) el.cropScale = 1
   }
+  sanitizeSlot(el) // a slot is an empty frame's, a fit a video's (docs/spec/video.md, 11, Slots)
   // text that reaches markup: a weight is a number, a family a plain name
   if (el.type === 'text' || el.type === 'table') {
     if (!isFontWeight(el.fontWeight)) el.fontWeight = 400
@@ -888,18 +900,6 @@ function sanitizeBasics(el: CanvasElement) {
     const variation = el.fontVariation === undefined ? undefined : cleanVariation(el.fontVariation)
     if (variation) el.fontVariation = variation
     else delete el.fontVariation
-  }
-  if (el.type === 'image') {
-    if (!(el.radius === 'circle' || (isFiniteNumber(el.radius) && el.radius >= 0))) el.radius = 0
-    // a mask is a shape of the library, or nothing (utils/mask.ts)
-    if (e.mask !== undefined && !isShapeId(e.mask)) delete e.mask
-    // a library picture's file name, or nothing (editors.md, Library pictures)
-    for (const key of ['picture', 'pictureOrigin'])
-      if (e[key] !== undefined && !(typeof e[key] === 'string' && PICTURE_NAME.test(e[key])))
-        delete e[key]
-    if (!isFiniteNumber(el.cropX)) el.cropX = 0.5
-    if (!isFiniteNumber(el.cropY)) el.cropY = 0.5
-    if (!(isFiniteNumber(el.cropScale) && el.cropScale > 0)) el.cropScale = 1
   }
 }
 

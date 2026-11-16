@@ -23,8 +23,10 @@ design guide's rule, docs/spec/ai.md, No empty picture frames). `scripts/validat
 one. Fill the frame with a library picture of the template's subject and style (the picture
 library, `picture_search`), cropped to the frame; a QR frame gets a generated QR code
 (`generated.kind: "qr"`); where the design means a shape (a badge, a coloured block), make it
-that shape. There is no intended-empty exception: a user who wants an empty frame makes one in
-the editor. The rule is the template validator's only (`validateTemplate`): a saved design
+that shape. The one intended-empty exception is a video template's slot for the user's own
+material (`"slot"` with a `name`, best with a sample picture as its `src`; docs/spec/video.md
+11, Slots); otherwise a user who wants an
+empty frame makes one in the editor. The rule is the template validator's only (`validateTemplate`): a saved design
 (`validateDocument`, the design agent's and `gladoffice design check`'s verdict) may hold an empty
 frame, which the design critic reports as a defect (docs/spec/ai.md, No empty picture frames).
 Acceptance: `a template with an empty picture frame fails validation`

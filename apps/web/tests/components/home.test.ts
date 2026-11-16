@@ -953,7 +953,7 @@ it('Home has a Video card that opens a 16:9 video document', () => {
   // no Preview label: Video ships in Alpha (architecture.md, Feature switches)
   expect(video.querySelector('.card-heading')?.textContent?.trim()).toBe('Video')
   expect(target.querySelector('.preview-label')).toBeNull()
-  expect(video.textContent).toContain('Animated videos with a timeline and sound')
+  expect(video.textContent).toContain('Animated and motion-graphics videos, with a timeline and sound')
   // its own tile, never the Video viewer's
   expect(video.querySelector('.file-icon svg.movie')).not.toBeNull()
   expect(video.querySelector('.file-icon svg.video')).toBeNull()
@@ -981,7 +981,7 @@ it('the Other viewers card is a link to the viewers page and has no format bubbl
   expect(card.getAttribute('href')).toBe('#/viewers')
   expect(card.textContent).toContain('Other viewers')
   expect(card.textContent).toContain(
-    'E-books, archives, fonts, email, calendars, notebooks, video and 3D models',
+    'E-books, archives, fonts, email, calendars, notebooks, video, 3D models and any file as hex',
   )
   expect(card.querySelector('.file-icon svg.viewers')).not.toBeNull()
   const slot = card.closest('.create-slot')!

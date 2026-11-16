@@ -288,6 +288,31 @@ describe('shader-bg', () => {
       expect(el.querySelector('canvas')).toBeNull()
     })
 
+    it('the shader runtime draws the colours of the scheme the page shows', () => {
+      const plan = compileEffect({ effect: 'shader-bg', duration: 20000 }, backdrop(), CTX).gl!
+      const other = Array.from({ length: 12 }, (_, i) => i / 12)
+      const dark = { matches: false }
+      vi.stubGlobal('matchMedia', () => dark)
+      const el = document.createElement('div')
+      const m = artboardShader().mount(el, { ...plan, o: other, od: true }, 0, false)
+      // a light system: the shown colours
+      expect(fake.draws.at(-1)!.uC0).toEqual(plan.c.slice(0, 3))
+      // the visitor's toggle picks dark: the next frame draws the other set, even on the same time
+      document.documentElement.setAttribute('data-theme', 'dark')
+      frames.shift()!(1000)
+      expect(fake.draws.at(-1)!.uC0).toEqual(other.slice(0, 3))
+      // back to light by the toggle over a dark system
+      dark.matches = true
+      document.documentElement.setAttribute('data-theme', 'light')
+      frames.shift()!(2000)
+      expect(fake.draws.at(-1)!.uC0).toEqual(plan.c.slice(0, 3))
+      // no choice: the system's dark
+      document.documentElement.removeAttribute('data-theme')
+      frames.shift()!(3000)
+      expect(fake.draws.at(-1)!.uC0).toEqual(other.slice(0, 3))
+      m.u()
+    })
+
     it('a still frame is drawn once per preset, parameters, seed and size', () => {
       const plan = compileEffect({ effect: 'shader-bg', duration: 20000 }, backdrop(), CTX).gl!
       const rt = artboardShader()

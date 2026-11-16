@@ -23,11 +23,11 @@ const dataUrl = (svg: string) => `data:image/svg+xml;base64,${btoa(svg)}`
 export const ARROW_POINTER_SRC = dataUrl(POINTER(ARROW_POINTER_PATH))
 export const HAND_POINTER_SRC = dataUrl(POINTER(HAND_POINTER_PATH))
 
-export const VIDEO_MOTION_GUIDE = `Motion for a video: read this before you make or rework a video's motion. A video moves like a film when a camera travels through one world and every cut has a cause; it reads as slides when each scene is a layout that fills, holds and gets replaced. Ops and fields: guide video and guide animation.
+export const VIDEO_MOTION_GUIDE = `Motion for a video: read this before you make or rework a video's motion. A video moves like a film when a camera travels through one world and every cut has a cause; it reads as slides when each scene is a layout that fills, holds and gets replaced. The recipes below are a vocabulary to mix, not a formula: pick the subject, camera language, transitions, palette and pacing from this video's own style and brief. Ops and fields: guide video and guide animation.
 
 ### 1. Treatment, before any op
 
-Write five lines: the subject; the world it happens in; the carrier (one object or shape the eye follows across the cuts: a sail, a pan, a cursor, a sun disc); the signature shot (the one move people remember); how the ending echoes the opening.
+Write five lines: the subject; the world it happens in; the carrier (one object or shape the eye follows across the cuts: a pan, a cursor, a drawn drop, a sun disc); the signature shot (the one move people remember); how the ending echoes the opening.
 
 Four rules decide whether it reads as a film:
 - **Film a subject, not a page.** Every shot names its subject (a drawn object, a cut-out, a pictogram, a product: one per video, the carrier) and its verb (flies, tips, fills, pours, stacks, spins). A shot without an acting subject is a slide.
@@ -56,6 +56,7 @@ In keyframes (addAnimation effect keyframes, params.kf), ease eases the segment 
 - overshoot or spring-gentle: a small object landing (a dot, a pin, a cursor click), never a block of text, opacity or colour;
 - linear: only where constant speed is the point (a ticker, a line drawing itself).
 Mirror the eases at a cut (leave out of one shot, reveal into the next) so the speed matches.
+Keyframes extras (guide animation): params.origin turns a lid, a sign or a seesaw about its hinge; an additive step (params.add, noise 4-8, noiseTurn 0.5-1) keeps a held subject or end card alive; a path with params.orient points a rocket or an arrow where it flies; spring(z,w), back(s) and elastic(n) only for the few landings that bounce.
 
 ### 5. Density
 
@@ -82,13 +83,14 @@ Name every property a keyframes step animates in its first keyframe: one named l
 
 - A photo is a place to enter, not a slide to zoom: push to the detail the words name, glide to reveal, or dive through a window or doorway in it. A slow zoom over the whole shot (Ken Burns) is texture, never the shot's idea.
 - Keep a photo's scale under about 1.15 times its frame: library photos are 1536 px wide and go soft past it. Dive into a shape or a drawing, not into photo pixels.
-- With a cut-out of the subject (a transparent picture aligned with its photo), stack photo, title, cut-out: the title sits behind the subject. Never move the cut-out more than 3-4 px against its own photo.
+- With a cut-out of the subject (a transparent picture aligned with its photo), stack photo, title, cut-out: the title sits behind the subject. Never move the cut-out more than 3-4 px against its own photo. A cut-out move must read as a design gesture, not a fake physical event: good are depth parallax with the camera, text behind the subject, a wipe or mask, a gentle breathe or pop, breaking out of the frame, a chosen collage or sticker look on a flat ground, a product on a clean ground; bad is a boat sailing or a person walking with no wake, bob, shadow or blur, a duplicate of the subject showing, a photo whose light or grain does not match, halos. Fake physics needs the user's footage or a drawn subject.
 - One grade and grain for the whole film: setFilm (contrast 1.05-1.15, saturation 0.85-1.1, temperature ±0.1-0.3, vignette 0.2-0.4, grain 0.15-0.4), not filters photo by photo. Motion blur is on in the export: fast moves smear, so a whip needs no blur keyframes; setFilm sharp keeps text crisp. No crisp flat shape over a soft photo (draw it soft or leave it out). Heavy things move slowly; nothing rushes in faster than its weight.
+- A drawn subject must look drawn by an illustrator, not a child, unless a naive style is the choice: name its style (editorial line art, technical or isometric at 45°/30°, naive), use at most three stroke weights (silhouette heaviest, details lightest), real proportions in one view, the two or three features that make each part recognisable, clean arcs and smooth curves (no lumpy circles), and draw silhouette first, details last.
 - Be honest about text and photos: at best they make well-paced animated slides. Real motion comes from a subject that moves (a line drawing whose parts move or come apart with keyframes) or from real footage, so ask the user for footage when the subject has it.
 
 ### 9. The user's material
 
-- **Footage** is the hero: give it the frame and keep type and shapes off its subject. Trim with setMediaClip (offset, rate, fades) and cut with splitElement; a clip plays by itself while it shows.
+- **Footage** is the hero: give it the frame and keep type and shapes off its subject. Trim with setMediaClip (offset, rate, fades) and cut with splitElement; a clip plays by itself while it shows. A slot (design read: "(video slot, sample: …)" or "(empty video slot)") waits for the user's own material: fill it with updateElement src (their picture or video file), never another stand-in.
 - **Lower third**: a bar and a name with a role, in the bottom third inside the safe area; the bar wipes in from the left (keyframes inset from [0, 100, 0, 0] to [0, 0, 0, 0], reveal, 400-500 ms), the words follow 120 ms later, all leave together in 250 ms; on screen 3-5 s.
 - **Callout**: a ring or a short line pointing at one part of a picture or clip, with a label of a few words; one at a time, each gone before the next.
 - **Captions**: setCaptions or addCaption, never typed into text boxes.

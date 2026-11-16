@@ -94,11 +94,11 @@ export async function importLottieFile(
  * Open the system file chooser for a single image. Resolves null when the user
  * cancels. Must be called from a user gesture (click, double-click).
  */
-export function pickImageFile(): Promise<File | null> {
+export function pickImageFile(accept = 'image/*'): Promise<File | null> {
   return new Promise((resolve) => {
     const input = document.createElement('input')
     input.type = 'file'
-    input.accept = 'image/*'
+    input.accept = accept
     input.addEventListener('change', () => resolve(input.files?.[0] ?? null), { once: true })
     input.addEventListener('cancel', () => resolve(null), { once: true })
     input.click()

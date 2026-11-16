@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
-// Motion blur in the video export (docs/spec/motion/film-post.md, 11.2).
+// Motion blur in the video export (docs/spec/motion/film-post.md, 11.2 and 11.6).
 import { describe, expect, it } from 'vitest'
-import { blurScene, sampleCount, travel, type BlurLayers } from './blur'
+import { blurScene, sampleCount, type BlurLayers } from './blur'
 import { drawFrame, type Ctx2D, type DrawnPage } from './draw'
 import { splitLayers } from './split'
 import { planVideo } from './plan'
 import { createDocument, createPage, createShape } from '../../utils/factory'
 import type { ArtboardDocument, Page } from '../../types'
-import { IDENTITY, translate, type DrawOp, type PageDraw } from './scene'
+import { IDENTITY, translate, type DrawOp, type Mat, type PageDraw } from './scene'
 
 /** layer 0 stands still, layer 1 moves `speed` page px a ms to the right */
 const sceneAt =
@@ -25,10 +25,12 @@ const layers = (still = new Set<number>(), scale = 1): BlurLayers => ({
   rect: () => ({ x: 0, y: 0, w: 100, h: 50 }),
   still: (_page, layer) => still.has(layer),
   scale: () => scale,
+  size: () => [1920, 1080],
 })
 
 // 30 fps, a 180-degree shutter: open for half of 33.3 ms
 const opts = { open: 1000 / 30 / 2, samples: 8 }
+const dx = (m: Mat) => m[4]
 
 describe('motion blur', () => {
   it('a still layer gets no motion blur samples', () => {
@@ -45,25 +47,21 @@ describe('motion blur', () => {
     expect(sampleCount(2, 8)).toBe(2)
     expect(sampleCount(9, 8)).toBe(6)
     expect(sampleCount(500, 8)).toBe(8)
-    expect(sampleCount(500, 16)).toBe(16)
-    expect(travel(IDENTITY, translate(3, 4), { x: 0, y: 0, w: 10, h: 10 }, 2)).toBeCloseTo(10)
-
     // 0.6 px a ms over 16.7 ms: 10 px, 6 samples; output at half the page's px: 5 px, 4
     const scene = sceneAt(0.6)(500)
     expect(blurScene(scene, 500, opts, sceneAt(0.6), layers())).toBe(1)
     const [still, moving] = scene[0]!.ops
     expect(still!.trail).toBeUndefined()
-    expect(moving!.trail!.n).toBe(6)
-    expect(moving!.trail!.ops).toHaveLength(6)
+    expect(moving!.trail!.moves).toHaveLength(6)
+    expect(moving!.trail!.count).toBe(1)
     expect(moving!.trail!.smear).toBeUndefined()
     const half = sceneAt(0.6)(500)
     blurScene(half, 500, opts, sceneAt(0.6), layers(new Set(), 0.5))
-    expect(half[0]!.ops[1]!.trail!.n).toBe(4)
-
+    expect(half[0]!.ops[1]!.trail!.moves).toHaveLength(4)
     // a whip: 8 samples, and a soft blur of half the gap between them
     const fast = sceneAt(12)(500)
     blurScene(fast, 500, opts, sceneAt(12), layers())
-    expect(fast[0]!.ops[1]!.trail!.n).toBe(8)
+    expect(fast[0]!.ops[1]!.trail!.moves).toHaveLength(8)
     expect(fast[0]!.ops[1]!.trail!.smear).toBeCloseTo((12 * opts.open) / 8 / 2)
   })
 
@@ -81,31 +79,96 @@ describe('motion blur', () => {
     const p = planVideo(doc, { pages: [0], perPage: 2000 }).pages[0]!
     const { meta } = splitLayers(page, 960, 540, p.timeline, p.clicks)
     expect(meta.layers.map((l) => !!l.still)).toEqual([false, true, false])
-
     const scene = sceneAt(5)(500)
     expect(blurScene(scene, 500, opts, sceneAt(5), layers(new Set([1])))).toBe(0)
-    // nor a layer the player draws (its moves are in its picture)
+    // nor a layer the player draws (its moves are in its picture), nor a blended one
     const sampled = sceneAt(5)(500)
     sampled[0]!.ops[1]!.sample = 500
     expect(blurScene(sampled, 500, opts, sceneAt(5), layers())).toBe(0)
+    const blended = sceneAt(5)(500)
+    blended[0]!.ops[1]!.blend = 'screen'
+    expect(blurScene(blended, 500, opts, sceneAt(5), layers())).toBe(0)
   })
 
   it('the shutter is centred on the frame time', () => {
     const seen: number[] = []
     const scene = sceneAt(1)(1000)
     blurScene(scene, 1000, opts, sceneAt(1, seen), layers())
-    const times = [...new Set(seen)].sort((a, b) => a - b)
-    expect(times[0]).toBeCloseTo(1000 - opts.open / 2)
-    expect(times.at(-1)).toBeCloseTo(1000 + opts.open / 2)
-    const xs = scene[0]!.ops[1]!.trail!.ops.map((op) => op.matrix[4])
-    const mean = xs.reduce((a, b) => a + b, 0) / xs.length
-    expect(mean).toBeCloseTo(1000)
-    expect(xs[0]).toBeLessThan(1000)
-    expect(xs.at(-1)).toBeGreaterThan(1000)
+    // the timeline is sampled at the shutter's open and close only
+    expect(seen).toHaveLength(2)
+    expect(seen[0]).toBeCloseTo(1000 - opts.open / 2)
+    expect(seen[1]).toBeCloseTo(1000 + opts.open / 2)
+    const xs = scene[0]!.ops[1]!.trail!.moves.map(dx)
+    expect(xs.reduce((a, b) => a + b, 0) / xs.length).toBeCloseTo(0)
+    expect(xs[0]).toBeLessThan(0)
+    expect(xs.at(-1)).toBeGreaterThan(0)
+    expect(Math.max(...xs) - Math.min(...xs)).toBeLessThan(opts.open)
   })
 
-  it('a sample where the layer is not drawn adds nothing; one across a cut keeps the frame', () => {
-    // the layer appears at 1000: the samples before are left out, the count stays
+  it('layers that move together are one run, drawn once', () => {
+    // a camera: twelve layers all panning 3 px a ms, then one still layer, then one of its own
+    const camera = (t: number): PageDraw[] => [
+      {
+        page: 0,
+        ops: [
+          ...Array.from({ length: 12 }, (_, i) => ({
+            layer: i,
+            alpha: 1,
+            matrix: translate(3 * t, 0),
+            clips: [],
+          })),
+          { layer: 12, alpha: 1, matrix: IDENTITY, clips: [] },
+          { layer: 13, alpha: 1, matrix: translate(0, -2 * t), clips: [] },
+        ],
+      },
+    ]
+    const scene = camera(800)
+    expect(blurScene(scene, 800, opts, camera, layers())).toBe(2)
+    const ops = scene[0]!.ops
+    expect(ops[0]!.trail!.count).toBe(12)
+    expect(ops.slice(1, 13).every((op) => !op.trail)).toBe(true)
+    expect(ops[13]!.trail!.count).toBe(1)
+    // a layer moving another way inside the camera breaks the run
+    const apart = (t: number): PageDraw[] => {
+      const s = camera(t)
+      s[0]!.ops[5]!.matrix = translate(3 * t, t)
+      return s
+    }
+    const split = apart(800)
+    blurScene(split, 800, opts, apart, layers())
+    expect(split[0]!.ops.flatMap((op) => (op.trail ? [op.trail.count] : []))).toEqual([5, 1, 6, 1])
+  })
+
+  it('a turning or scaling run takes as many copies as fit the copy budget', () => {
+    // a full-frame camera zooming in fast: 4 copies of 1080p, the smear covers the gaps
+    const zoom = (t: number): PageDraw[] => {
+      const k = 1 + t / 200
+      return [
+        {
+          page: 0,
+          ops: [
+            { layer: 0, alpha: 1, matrix: [k, 0, 0, k, -960 * (k - 1), -540 * (k - 1)], clips: [] },
+          ],
+        },
+      ]
+    }
+    const full: BlurLayers = { ...layers(), rect: () => ({ x: 0, y: 0, w: 1920, h: 1080 }) }
+    const scene = zoom(500)
+    blurScene(scene, 500, opts, zoom, full)
+    const trail = scene[0]!.ops[0]!.trail!
+    expect(trail.moves).toHaveLength(4)
+    expect(trail.smear).toBeGreaterThan(4)
+    // a small zooming badge keeps every sample; so does a full-frame slide
+    const badge = zoom(500)
+    blurScene(badge, 500, opts, zoom, { ...full, rect: () => ({ x: 900, y: 500, w: 120, h: 80 }) })
+    expect(badge[0]!.ops[0]!.trail!.moves.length).toBeGreaterThan(4)
+    const pan = sceneAt(12)(500)
+    blurScene(pan, 500, opts, sceneAt(12), full)
+    expect(pan[0]!.ops[1]!.trail!.moves).toHaveLength(8)
+  })
+
+  it('an op not drawn at an end of the shutter stays where the frame has it there', () => {
+    // the layer appears at 1000: from the open to the frame it does not move
     const appearing = (t: number): PageDraw[] => {
       const all = sceneAt(1)(t)
       if (t < 1000) all[0]!.ops.pop()
@@ -113,12 +176,12 @@ describe('motion blur', () => {
     }
     const scene = sceneAt(1)(1000)
     blurScene(scene, 1000, opts, appearing, layers())
-    const trail = scene[0]!.ops[1]!.trail!
-    expect(trail.ops.length).toBeLessThan(trail.n)
-    // a page not on screen then: the frame's own op stands in
+    const xs = scene[0]!.ops[1]!.trail!.moves.map(dx)
+    expect(Math.min(...xs)).toBeGreaterThanOrEqual(0)
+    // a page not on screen then: the same
     const cut = sceneAt(1)(1000)
     blurScene(cut, 1000, opts, (t) => (t < 1000 ? [] : sceneAt(1)(t)), layers())
-    expect(cut[0]!.ops[1]!.trail!.ops.length).toBe(cut[0]!.ops[1]!.trail!.n)
+    expect(Math.min(...cut[0]!.ops[1]!.trail!.moves.map(dx))).toBeGreaterThanOrEqual(0)
   })
 })
 
@@ -147,52 +210,105 @@ function recorder(name: string, log: string[]) {
   return ctx as unknown as Ctx2D
 }
 
-describe('drawing a motion-blurred layer', () => {
+describe('drawing a motion-blurred run', () => {
+  const page = (n: number): DrawnPage => ({
+    meta: {
+      width: 200,
+      height: 100,
+      targets: {},
+      layers: Array.from({ length: n }, () => ({ chain: [], rect: { x: 0, y: 0, w: 50, h: 50 } })),
+    },
+    layers: Array.from({ length: n }, (_, i) => ({
+      picture: {
+        image: { name: `picture${i}` } as unknown as CanvasImageSource,
+        rect: { x: 0, y: 0, w: 50, h: 50 },
+      },
+    })),
+    placement: { scale: 1, x: 0, y: 0 },
+  })
+  const canvases = (log: string[]) => {
+    const made = new Map<string, { canvas: CanvasImageSource; ctx: Ctx2D }>()
+    return (name: string) => {
+      if (!made.has(name))
+        made.set(name, {
+          canvas: { name: `${name}-canvas` } as unknown as CanvasImageSource,
+          ctx: recorder(name, log),
+        })
+      return made.get(name)!
+    }
+  }
+
   it('a blurred layer is drawn as the average of its samples', () => {
     const log: string[] = []
     const frame = recorder('frame', log)
-    const blur = recorder('blur', log)
-    const blurCanvas = { name: 'blur-canvas' } as unknown as CanvasImageSource
-    const page: DrawnPage = {
-      meta: {
-        width: 200,
-        height: 100,
-        targets: {},
-        layers: [{ chain: [], rect: { x: 0, y: 0, w: 50, h: 50 } }],
-      },
-      layers: [
-        {
-          picture: {
-            image: { name: 'picture' } as unknown as CanvasImageSource,
-            rect: { x: 0, y: 0, w: 50, h: 50 },
-          },
-        },
-      ],
-      placement: { scale: 1, x: 0, y: 0 },
-    }
-    const sample = (x: number, alpha = 1): DrawOp => ({
-      layer: 0,
-      alpha,
-      matrix: translate(x, 0),
-      clips: [],
-    })
-    // four slices of the shutter; the layer was not drawn in the first
     const op: DrawOp = {
-      ...sample(10),
-      trail: { ops: [sample(5), sample(10), sample(15, 0.5)], n: 4, smear: 3 },
+      layer: 0,
+      alpha: 1,
+      matrix: translate(10, 0),
+      clips: [],
+      trail: {
+        count: 1,
+        moves: [translate(-5, 0), IDENTITY, translate(5, 0), translate(8, 0)],
+        smear: 3,
+      },
     }
-    drawFrame(
-      frame,
-      [{ page: 0, ops: [op] }],
-      () => page,
-      () => ({ canvas: blurCanvas, ctx: blur }),
-    )
+    drawFrame(frame, [{ page: 0, ops: [op] }], () => page(1), canvases(log))
     expect(log).toEqual([
-      'blur picture lighter 0.25 none 0,0,50,50',
-      'blur picture lighter 0.25 none 0,0,50,50',
-      'blur picture lighter 0.125 none 0,0,50,50',
-      // only the box the samples cover (x 5-65, y 0-50), with room for the smear
-      'frame blur-canvas source-over 1 blur(3px) 0,0,76,61,0,0,76,61',
+      // the layer once, as the frame has it
+      'run picture0 source-over 1 none 0,0,50,50',
+      // four copies of its box (x 5-68 with room for the smear), each at a quarter
+      ...Array.from({ length: 4 }, () => 'blur run-canvas lighter 0.25 none 0,0,79,61,0,0,79,61'),
+      // their average on the frame, through the smear
+      'frame blur-canvas source-over 1 blur(3px) 0,0,79,61,0,0,79,61',
+    ])
+  })
+
+  it('a camera run of twelve layers draws each layer once and the run once per sample', () => {
+    // the export's cost budget (11.6): counted, not timed
+    const log: string[] = []
+    const ops: DrawOp[] = Array.from({ length: 12 }, (_, i) => ({
+      layer: i,
+      alpha: 1,
+      matrix: IDENTITY,
+      clips: [],
+    }))
+    ops[0]!.trail = { count: 12, moves: Array.from({ length: 8 }, (_, k) => translate(k, 0)) }
+    drawFrame(recorder('frame', log), [{ page: 0, ops }], () => page(12), canvases(log))
+    const count = (prefix: string) => log.filter((l) => l.startsWith(prefix)).length
+    expect(count('run picture')).toBe(12)
+    expect(count('blur run-canvas')).toBe(8)
+    expect(count('frame blur-canvas')).toBe(1)
+    expect(log).toHaveLength(21)
+  })
+
+  it('a slide is copied at whole pixels', () => {
+    const at: number[][] = []
+    const log: string[] = []
+    const made = new Map<string, { canvas: CanvasImageSource; ctx: Ctx2D }>()
+    const scratch = (name: string) => {
+      if (!made.has(name)) {
+        const ctx = recorder(name, log)
+        if (name === 'blur') ctx.setTransform = ((...m: number[]) => void at.push(m)) as never
+        made.set(name, { canvas: { name } as unknown as CanvasImageSource, ctx })
+      }
+      return made.get(name)!
+    }
+    const op: DrawOp = {
+      layer: 0,
+      alpha: 1,
+      matrix: IDENTITY,
+      clips: [],
+      trail: {
+        count: 1,
+        moves: [translate(-2.4, 0.3), translate(2.6, 0), [1.01, 0, 0, 1.01, 0, 0]],
+      },
+    }
+    drawFrame(recorder('frame', log), [{ page: 0, ops: [op] }], () => page(1), scratch)
+    const copies = at.filter((m) => m[0] !== 1 || m[4] !== 0 || m[5] !== 0)
+    expect(copies).toEqual([
+      [1, 0, 0, 1, -2, 0],
+      [1, 0, 0, 1, 3, 0],
+      [1.01, 0, 0, 1.01, 0, 0],
     ])
   })
 })

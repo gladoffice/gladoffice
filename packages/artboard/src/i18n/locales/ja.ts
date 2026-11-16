@@ -2743,4 +2743,9 @@ export default {
     'テキストを追加するか、ビデオをここにドロップしてください。シーンは順番に再生され、長さはタイムラインで設定できます。',
   'Play full screen': '全画面で再生',
   'Play full screen (Ctrl+Alt+P)': '全画面で再生(Ctrl+Alt+P)',
+  // ── slots for the user's material (docs/spec/video.md, 11, Slots)
+  'Drop your picture here': '画像をここにドロップ',
+  'Drop your video here': 'ビデオをここにドロップ',
+  'Drop your screenshot here': 'スクリーンショットをここにドロップ',
+  'Upload video': 'ビデオをアップロード',
 } satisfies Record<MessageKey, string>

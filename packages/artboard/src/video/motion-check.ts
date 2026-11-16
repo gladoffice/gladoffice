@@ -295,7 +295,7 @@ export function motionCheck(
       ...readTimes(film, scene),
       ...movers(film, scene),
       ...pictureFindings(film, scene, opts),
-      ...plateSlips(film, scene),
+      ...cutoutTravel(film, scene),
     )
   }
   findings.push(...stepFindings(film), ...beatFindings(film, doc, opts.tempo))
@@ -568,57 +568,115 @@ const sameCrop = (a: ImageElement, b: ImageElement) =>
   Math.abs((a.cropX ?? 0.5) - (b.cropX ?? 0.5)) < 0.01 &&
   Math.abs((a.cropY ?? 0.5) - (b.cropY ?? 0.5)) < 0.01
 
-/** a cut-out over its own plate (the same box at rest) that slides against it */
-function plateSlips(film: Film, scene: FilmScene): MotionFinding[] {
+/** a drawing, not a photo: an SVG picture or one the editor generated */
+const isDrawing = (el: CanvasElement) =>
+  el.type === 'image' && (!!el.generated || /^data:image\/svg|\.svg(\?|$)/i.test(el.src ?? ''))
+
+/** a point of a box (its corners at `at`) in that box's own frame, px of its box at rest */
+function inFrame(c: ArrayLike<number>, at: number, w: number, h: number, px: number, py: number) {
+  const ox = c[at]!
+  const oy = c[at + 1]!
+  // the box's axes on screen per px of the box
+  const ax = (c[at + 2]! - ox) / w
+  const ay = (c[at + 3]! - oy) / w
+  const bx = (c[at + 6]! - ox) / h
+  const by = (c[at + 7]! - oy) / h
+  const det = ax * by - bx * ay
+  if (!det) return undefined
+  const dx = px - ox
+  const dy = py - oy
+  return { u: (dx * by - bx * dy) / det, v: (ax * dy - dx * ay) / det, scale: Math.hypot(ax, ay) }
+}
+
+/**
+ * A cut-out travelling against the photo it stands on (docs/spec/motion/checker.md,
+ * cutout-travel): its own plate (the same box and crop at rest) by more than 4 px, or the
+ * photo behind it by more than 3 % of the diagonal, measured in the photo's own frame (the
+ * camera and a group carrying both are not travel; scaling about its centre is breathing);
+ * frames of its wipe or a dive through it (1.15× its own size against the photo) left out, and a
+ * subject breaking out of a framed photo, or standing on a drawing or a flat ground, not
+ * checked. A warning to look at, never a fail: photo cut-outs are allowed.
+ */
+function cutoutTravel(film: Film, scene: FilmScene): MotionFinding[] {
   const out: MotionFinding[] = []
-  const images = scene.leaves
+  const pictures = scene.leaves
     .map((leaf, j) => ({ leaf, j }))
-    .filter(({ leaf }) => leaf.el.type === 'image' && leaf.picture)
-  const first = scene.frames[0]
-  if (!first) return out
-  for (const cut of images) {
-    const el = cut.leaf.el as ImageElement
-    if (!isCutout(el)) continue
-    // its plate: another picture whose box sits where the cut-out's does at rest
-    const box = (e: CanvasElement, groups: string[]) => {
-      let x = e.x
-      let y = e.y
-      for (const g of groups) {
-        const p = scene.elements.get(g)!.el
-        x += p.x
-        y += p.y
-      }
-      return [x, y, e.width, e.height]
+    .filter(({ leaf }) => leaf.picture && (leaf.el.type === 'image' || leaf.el.type === 'media'))
+  const place = (e: CanvasElement, groups: string[]) => {
+    let x = e.x
+    let y = e.y
+    for (const g of groups) {
+      const p = scene.elements.get(g)!.el
+      x += p.x
+      y += p.y
     }
-    const mine = box(el, cut.leaf.groups)
-    const plate = images.find(
+    return [x, y, e.width, e.height]
+  }
+  const reach = L.cutoutTravel * Math.hypot(film.width, film.height)
+  for (const cut of pictures) {
+    const el = cut.leaf.el
+    if (!isCutout(el)) continue
+    const mine = place(el, cut.leaf.groups)
+    const ownPlate = pictures.find(
       (o) =>
         o !== cut &&
-        !isCutout(o.leaf.el as ImageElement) &&
-        sameCrop(o.leaf.el as ImageElement, el) &&
-        box(o.leaf.el, o.leaf.groups).every((v, k) => Math.abs(v - mine[k]!) <= 2),
+        !isCutout(o.leaf.el) &&
+        o.leaf.el.type === 'image' &&
+        sameCrop(o.leaf.el, el as ImageElement) &&
+        place(o.leaf.el, o.leaf.groups).every((v, k) => Math.abs(v - mine[k]!) <= 2),
     )
-    if (!plate) continue
+    // a framed photo (not covering the frame) the subject breaks out of is a design gesture
+    const framed =
+      ownPlate &&
+      !(
+        ownPlate.leaf.el.width >= 0.95 * film.width && ownPlate.leaf.el.height >= 0.95 * film.height
+      )
+    if (framed) continue
+    const own = ownPlate
+    let plate = own
+    let ref: { u: number; v: number; size: number } | undefined
     let worst = { v: 0, at: 0 }
     for (const f of scene.frames) {
-      if (f.alpha[cut.j]! < 0.1 || f.alpha[plate.j]! < 0.1) continue
-      const slip = cornerMove(
-        f.corners.subarray(cut.j * 8, cut.j * 8 + 8),
-        f.corners.subarray(plate.j * 8, plate.j * 8 + 8),
-      )
-      if (slip > worst.v) worst = { v: slip, at: f.t }
-    }
-    if (worst.v > L.plateSlip)
-      out.push({
-        check: 'cutout-plate',
-        level: 'warn',
-        scene: scene.index,
-        at: Math.round(worst.at),
-        time: Math.round(scene.start + worst.at),
-        ids: [cut.leaf.id, plate.leaf.id],
-        message: `cut-out ${cut.leaf.id} slides ${Math.round(worst.v)} px against its own plate ${plate.leaf.id}: the subject shows twice`,
-        fix: 'move the cut-out and its plate together (scale-driven parallax about the subject), or set it on another photo',
+      if (f.alpha[cut.j]! < 0.1) continue
+      const c = f.corners
+      const cx = (c[cut.j * 8]! + c[cut.j * 8 + 4]!) / 2
+      const cy = (c[cut.j * 8 + 1]! + c[cut.j * 8 + 5]!) / 2
+      // the photo behind it: the topmost picture drawn before it under its centre (a transplant)
+      plate ??= [...pictures].reverse().find((o) => {
+        // a photo: not a cut-out, not a drawing (SVG) on a graphic or illustrated ground
+        if (o.j >= cut.j || isCutout(o.leaf.el) || f.alpha[o.j]! < 0.5 || isDrawing(o.leaf.el))
+          return false
+        const p = inFrame(c, o.j * 8, o.leaf.el.width, o.leaf.el.height, cx, cy)
+        return !!p && p.u >= 0 && p.v >= 0 && p.u <= o.leaf.el.width && p.v <= o.leaf.el.height
       })
+      if (!plate || f.alpha[plate.j]! < 0.1) continue
+      const p = inFrame(c, plate.j * 8, plate.leaf.el.width, plate.leaf.el.height, cx, cy)
+      if (!p) continue
+      const size =
+        Math.hypot(c[cut.j * 8 + 2]! - c[cut.j * 8]!, c[cut.j * 8 + 3]! - c[cut.j * 8 + 1]!) /
+        p.scale
+      // its wipe or a dive through it: grown past its own size against the photo (a zoom
+      // about an off-centre subject shifts the box; breathing stays under this)
+      if (size >= L.cutoutGrown * el.width) continue
+      ref ??= { u: p.u, v: p.v, size }
+      const travel = Math.hypot(p.u - ref.u, p.v - ref.v) * p.scale
+      if (travel > worst.v) worst = { v: travel, at: f.t }
+    }
+    const limit = plate === own ? L.plateSlip : reach
+    if (!plate || worst.v <= limit) continue
+    out.push({
+      check: 'cutout-travel',
+      level: 'warn',
+      scene: scene.index,
+      at: Math.round(worst.at),
+      time: Math.round(scene.start + worst.at),
+      ids: [cut.leaf.id, plate.leaf.id],
+      message:
+        plate === own
+          ? `cut-out ${cut.leaf.id} slides ${Math.round(worst.v)} px against its own plate ${plate.leaf.id}: look for the subject showing twice`
+          : `cut-out ${cut.leaf.id} travels ${Math.round(worst.v)} px across the photo ${plate.leaf.id}: does the move read as a design gesture or as a fake physical event?`,
+      fix: 'fake physics (a boat sailing with no wake, bob, shadow or blur, a duplicate showing, mismatched light) needs footage or a drawn subject; a design gesture (a depth layer, breathing, a wipe) can stay',
+    })
   }
   return out
 }

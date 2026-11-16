@@ -200,4 +200,56 @@ describe('masks and blends in the video export (masks-blend.md 10.5)', () => {
     expect(calls).toContain('ellipse(200,100,200,50,0,0,6)')
     expect(calls).toContain('roundRect(0,0,400,200,20)')
   })
+
+  // docs/spec/video.md, 11, Slots: a filled slot's clip covers its box
+  it('a cover clip fills its box in the video export', () => {
+    const video = (id: string, fit?: 'cover') =>
+      ({
+        id,
+        type: 'media',
+        kind: 'video',
+        src: 'data:video/mp4;base64,AAAA',
+        mimeType: 'video/mp4',
+        x: 0,
+        y: 0,
+        width: 400,
+        height: 200,
+        rotation: 0,
+        opacity: 1,
+        ...(fit ? { fit } : {}),
+      }) as CanvasElement
+    const draws = (el: CanvasElement) => {
+      const { meta, at } = planned([el])
+      expect(meta.layers.find((l) => l.media === el.id)).toBeDefined()
+      const calls: string[] = []
+      const ctx = new Proxy({ canvas: { width: 1000, height: 500 } } as Record<string, unknown>, {
+        get: (t, key) =>
+          key in t
+            ? t[key as string]
+            : (...args: unknown[]) =>
+                calls.push(
+                  `${String(key)}(${args.filter((a) => typeof a === 'number').join(',')})`,
+                ),
+        set: (t, key, v) => ((t[key as string] = v), true),
+      }) as unknown as Ctx2D
+      const page: DrawnPage = {
+        meta,
+        layers: meta.layers.map(() => ({ picture })),
+        placement: { scale: 1, x: 0, y: 0 },
+        clips: new Map([[el.id, { width: 100, height: 100 } as never]]),
+      }
+      drawFrame(
+        ctx,
+        [{ page: 0, ops: at(500).ops }],
+        () => page,
+        () => ({ canvas: {} as never, ctx }),
+      )
+      return calls
+    }
+    // contained: 200 x 200 in the middle; covered: 400 x 400, cut to the box
+    expect(draws(video('c'))).toContain('drawImage(100,0,200,200)')
+    const cover = draws(video('v', 'cover'))
+    expect(cover).toContain('drawImage(0,-100,400,400)')
+    expect(cover).toContain('rect(0,0,400,200)')
+  })
 })

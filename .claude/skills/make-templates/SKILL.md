@@ -87,6 +87,19 @@ the layout.
   the sheets, never your transcript or the JSON; it writes notes as `time · where · problem →
   change`, worst first, and you fix only what it names. A scene that would pass as a slide (a layout
   of text and pictures with no acting subject) is redone, not polished.
+- **Photo cut-outs:** a design gesture works (depth parallax with the camera, text behind the
+  subject, wipe or mask, a gentle breathe or pop, breaking out of the frame, a chosen collage or
+  sticker look on a flat ground, a product on a clean ground); a fake physical event does not (a
+  boat sailing with no wake or bob, a duplicate showing, mismatched light or grain, halos).
+  Fake physics needs footage or a drawn subject (AUTHORING.md recipe 12).
+- **Drawn subjects:** name the illustration style before drawing (editorial line art,
+  technical/isometric, naive children's only when chosen) and follow AUTHORING.md recipe 28
+  (stroke-weight hierarchy, proportions and view, detail, no wobbly primitives).
+- **Variety across a batch:** the recipes are a vocabulary, not a formula. Vary the subject,
+  camera language, transition kinds, palette and pacing per film and per style; no two
+  templates in a batch share a shot sequence or a signature move (compare the shot tables before
+  building). The cold reviewer also flags a film that "looks like the reference demo" (the
+  screenshot + cursor software demo) or like another template of the batch.
 
 ## Batches
 

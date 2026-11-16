@@ -2700,4 +2700,9 @@ export default {
     'أضف نصًا أو أفلت فيديو. تُشغَّل المشاهد واحدًا تلو الآخر؛ اضبط مدة كل منها على الخط الزمني.',
   'Play full screen': 'تشغيل بملء الشاشة',
   'Play full screen (Ctrl+Alt+P)': 'تشغيل بملء الشاشة (Ctrl+Alt+P)',
+  // ── slots for the user's material (docs/spec/video.md, 11, Slots)
+  'Drop your picture here': 'أفلت صورتك هنا',
+  'Drop your video here': 'أفلت فيديوك هنا',
+  'Drop your screenshot here': 'أفلت لقطة شاشتك هنا',
+  'Upload video': 'رفع فيديو',
 } satisfies Record<MessageKey, string>

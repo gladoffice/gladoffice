@@ -30,15 +30,20 @@ export const listEditorKinds = (with3d = FEATURE_3D, withSvg = FEATURE_SVG): Edi
   kindsWith({ '3d': with3d, svg: withSvg })
 export const editorKinds: readonly EditorKind[] = listEditorKinds()
 
-// `hex` is a viewer too, though no page or link lists it (docs/spec/conversions.md, Unknown files)
+// `hex` is a viewer too, on the Other viewers page but with no new link (conversions.md, Unknown files)
 export type ViewerKind = ViewerKindOf
 /**
- * The viewers, in the Other viewers page's order (docs/spec/viewers.md, Kinds): kinds that
- * open a file and convert it through Save As, with no new document and no Save.
+ * The viewers with new links, in the Other viewers page's order (docs/spec/viewers.md,
+ * Kinds): kinds that open a file and convert it through Save As, with no new document and
+ * no Save.
  */
 export const viewerKinds = (Object.keys(editors) as EditorKind[]).filter(
   (kind) => editors[kind].viewer && editors[kind].newTypes,
 ) as Exclude<ViewerKind, 'hex'>[]
+/** the Other viewers page's viewers, in its order: every viewer, the hex viewer last */
+export const pageViewers = (Object.keys(editors) as EditorKind[]).filter(
+  (kind) => editors[kind].viewer,
+) as ViewerKind[]
 export const isViewer = (kind: string): kind is ViewerKind =>
   Object.hasOwn(editors, kind) && !!editors[kind as EditorKind].viewer
 /** the kinds that make documents of their own: every kind but the viewers */

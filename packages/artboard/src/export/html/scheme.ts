@@ -9,6 +9,9 @@ import { trustedHtml } from '@gladoffice/platform/trusted-types'
  */
 import type { CanvasElement, ColorScheme, Page, SchemeName, SchemeRole } from '../../types'
 import { SCHEME_ROLES } from '../../types'
+import type { Timeline } from '../../animation/timeline-types'
+import { shaderLoop } from '../../animation/shader-fill'
+import { hexRgb, presetColors, presetOf } from '../../animation/shader-presets'
 import { colorKey, contrastRatio, formatColor, parseColor } from '../../utils/color'
 import {
   backdropOf,
@@ -59,6 +62,31 @@ export function otherColourOf(
       }
     const role = roles[kind].get(key)
     return role ? scheme[other][role] : colour
+  }
+}
+
+/**
+ * Each shader background's step in `timeline` (of `page`) carries its colours in the other
+ * scheme (`there`: the page in `other`, `pageInScheme`) when they differ, so the runtime draws
+ * the scheme the page shows (shader.ts `o`, `od`); the timeline is changed in place.
+ */
+export function schemeShaders(timeline: Timeline, page: Page, there: Page, other: SchemeName) {
+  const colours = new Map<string, string>()
+  for (const { el } of placedElements(there.elements)) {
+    const loop = shaderLoop(el)
+    if (loop) colours.set(el.id, String(loop.params!.colors))
+  }
+  const shown = new Map(placedElements(page.elements).map(({ el }) => [el.id, el]))
+  const { auto, clicks, camera, loops, hover, scroll, scrub } = timeline
+  for (const step of [auto, ...clicks, camera, loops, hover, scroll, scrub].flatMap(
+    (g) => g ?? [],
+  )) {
+    const el = step.gl && shown.get(step.id)
+    const loop = el && shaderLoop(el)
+    const to = colours.get(step.id)
+    if (!step.gl || !loop || to === undefined || to === loop.params!.colors) continue
+    const o = presetColors(presetOf(loop.params!.preset), to).flatMap(hexRgb)
+    step.gl = { ...step.gl, o, od: other === 'dark' }
   }
 }
 
