@@ -2646,7 +2646,11 @@ Editor wrappers supply commands only. Only the trigger's background colours vary
 The shared component owns the font, size, padding, radius, border, text colour,
 hover/active/focus effects, transitions, opening and closing motion, positioning,
 menu width, item height, separators, checked items and keyboard behaviour. No editor
-overrides these styles. Menu command lists may differ. File menus and submenus are
+overrides these styles. Every `file-menu.css` rule that sets an element's margin, padding
+or border has at least two classes' specificity, so an editor's scoped reset
+(`.gladoffice-artboard *` sets them to zero) cannot tie with it and win by load order.
+Acceptance: `the File menu's box rules outrank an editor's scoped reset`
+(`packages/ui/tests/file-menu.test.ts`). Menu command lists may differ. File menus and submenus are
 implemented in this shared component. Docs' File › Export
 submenu contains the two HTML formats; PDF and page-image exports keep their File entries
 ([docs-export-lifecycle.md](docs-export-lifecycle.md)). Opening with a click or the
