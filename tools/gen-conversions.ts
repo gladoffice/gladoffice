@@ -22,6 +22,7 @@ import { docsFormatForName } from '../apps/docs/src/web/docs-formats'
 import { sheetsSaveFormats } from '../apps/sheets/src/web/sheets-converter'
 import { SHEETS_EXPORT_FORMATS } from '../apps/sheets/src/web/control-hooks'
 import { PDF_EXPORT_FORMATS } from '../apps/pdf/src/web/export-formats'
+import { ALL_EXTENSIONS as PDF_ADD_FILES } from '../apps/pdf/src/app/add-files/sources'
 import { exportFormats, pptxSaveFormats } from '../packages/artboard/src/export/formats'
 import type { DocKind } from '../packages/artboard/src/types'
 import {
@@ -124,6 +125,17 @@ const UI = {
   glad: ui('glad', 'glad', 'application/vnd.gladoffice+json'),
   lottie: ui('lottie', 'json', 'application/json'),
   dotlottie: ui('dotlottie', 'lottie', 'application/zip'),
+}
+/**
+ * The PDF editor's Home › Combine files (Create PDF, apps/pdf add-files): a new PDF from
+ * pictures, office files, HTML and Markdown. Its sources are files it does not open as a tab,
+ * so the target names them (`from`); a dialog, so the batch leaves it to its own path.
+ */
+const combineFiles: ConversionTarget = {
+  id: 'pdf',
+  ext: 'pdf',
+  via: 'ui',
+  from: PDF_ADD_FILES.filter((ext) => ext !== 'pdf'),
 }
 const ARTBOARD_DIALOG = [UI.jpeg, UI.svg, UI.html, UI.mp4, UI.webm, UI.gif]
 
@@ -319,7 +331,7 @@ async function generateConversions(): Promise<ConversionTable> {
       category: kind === 'image' || kind === 'svg' ? 'images' : kind,
       ...(feature ? { feature } : {}),
       opens: [...extensions],
-      targets: merge(sourcesOf(kind), lists[kind]),
+      targets: [...merge(sourcesOf(kind), lists[kind]), ...(kind === 'pdf' ? [combineFiles] : [])],
     }
   })
   return {
