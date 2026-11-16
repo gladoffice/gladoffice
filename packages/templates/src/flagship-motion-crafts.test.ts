@@ -10,6 +10,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { choreograph } from '@gladoffice/artboard/animation/choreograph'
 import { loadMotionContext, planTemplateV2 } from '../tools/auto-animate-core.mjs'
+import { VIDEO_CATEGORIES } from '../scripts/validate-core.mjs'
 
 /** family → its flagship deck (geometric-ornament has none: its website) */
 const FLAGSHIPS: Record<string, string> = {
@@ -146,8 +147,12 @@ describe('hand-made flagship motion: video, short-form and apps', () => {
   for (const [, id] of VIDEO_FLAGSHIPS)
     it(`${id} times every page and opens with motion in its first second`, () => {
       const t = JSON.parse(readFileSync(join(dir, `${id}.json`), 'utf8'))
+      // video templates may cut short montage shots, down to the motion checker's
+      // shot-length floor (families-and-choreographies.md 4.18, item 8; checker.md)
+      const video = VIDEO_CATEGORIES.includes(t.category)
       for (const p of t.pages) {
-        expect(p.advanceAfter).toBeGreaterThan(2000)
+        if (video) expect(p.advanceAfter).toBeGreaterThanOrEqual(400)
+        else expect(p.advanceAfter).toBeGreaterThan(2000)
         const auto = p.elements.flatMap(
           (e: { animation?: { trigger: string; delay: number; order: number } }) =>
             e.animation?.trigger === 'auto' ? [e.animation] : [],

@@ -43,7 +43,7 @@ export default {
   description_docs: 'Laporan, surat, makalah, dan lainnya, kompatibel dengan Word',
   description_sheets: 'Data, rumus, dan bagan, kompatibel dengan Excel',
   description_slides: 'Slide, template, dan animasi, kompatibel dengan PowerPoint',
-  description_pdf: 'Baca, edit, konversi, beri anotasi, tanda tangani, dan lainnya',
+  description_pdf: 'Baca, edit, konversi, anotasi, tanda tangan, dll.',
   label_code: 'Kode & Teks',
   action_code: 'Teks baru',
   description_code: 'Teks biasa, Markdown, dan kode lainnya',
@@ -51,7 +51,7 @@ export default {
   label_music: 'Musik & partitur',
   action_music: 'Partitur baru',
   description_music:
-    'Komposisi, aransemen, iringan otomatis, dan pemutaran musik, atau mendengarkan mahakarya klasik',
+    'Komposisi, aransemen, iringan otomatis, pemutaran musik, atau mendengarkan klasik',
   untitled_music: 'Lagu tanpa judul',
   label_image: 'Gambar',
   action_image: 'Gambar baru',

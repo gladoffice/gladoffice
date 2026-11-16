@@ -82,7 +82,7 @@ export default {
   looksLike: '{name}은(는) {format} 파일처럼 보입니다. {app}(으)로 열었습니다',
   label_viewers: '기타 뷰어',
   description_viewers:
-    '전자책, 압축 파일, 글꼴, 이메일, 캘린더, 노트북, 동영상, 3D 모델, 모든 파일의 16진수 보기',
+    '전자책, 압축 파일, 글꼴, 이메일, 캘린더, 노트북, 동영상, 3D 모델, 모든 파일 16진수 보기',
   backToHome: '홈으로 돌아가기',
   viewersOpenAsHex: '파일을 16진수로 열기',
   label_convert: '일괄 변환',

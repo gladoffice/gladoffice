@@ -81,7 +81,7 @@ export default {
   looksLike: '{name}看起来是{format}文件，已用{app}打开',
   label_viewers: '其他查看器',
   description_viewers:
-    '电子书、压缩包、字体、电子邮件、日历、Notebook、视频、3D模型和任意文件的十六进制视图',
+    '电子书、压缩包、字体、邮件、日历、Notebook、视频、3D模型和任意文件的十六进制视图',
   backToHome: '返回主页',
   viewersOpenAsHex: '以十六进制打开文件',
   label_convert: '批量转换',
