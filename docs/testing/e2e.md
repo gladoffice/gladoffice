@@ -66,6 +66,14 @@ through the shared locks (AGENTS.md › The easiest pitfalls).
     bunx playwright test -c e2e/web/playwright.config.ts e2e/web/flow-export.spec.ts
   ```
 
+## Firefox under Playwright
+
+- Playwright's Firefox keeps WebAssembly at its baseline compiler (its debugger is attached;
+  turning the baseline compiler off leaves "no WebAssembly compiler available"), so long WASM
+  jobs run 5 to 10 times slower than in a plain Firefox. The MP3 encoder takes about 2 s
+  per second of audio there against 0.25 s in a plain Firefox of the same build (2026-11-16),
+  so a spec that encodes minutes of audio skips Firefox; Chromium and WebKit cover it.
+
 ## This Linux box
 
 - WebKit on this Linux box needs
