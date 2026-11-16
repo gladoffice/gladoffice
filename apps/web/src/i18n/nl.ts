@@ -43,7 +43,7 @@ export default {
   description_docs: 'Rapporten, brieven, papers en meer, compatibel met Word',
   description_sheets: 'Gegevens, formules en grafieken, compatibel met Excel',
   description_slides: 'Dia’s, sjablonen en animaties, compatibel met PowerPoint',
-  description_pdf: 'Lezen, bewerken, converteren, annoteren, ondertekenen en meer',
+  description_pdf: 'Lezen, bewerken, converteren, annoteren, ondertekenen',
   label_code: 'Code en tekst',
   action_code: 'Nieuwe tekst',
   description_code: 'Platte tekst, Markdown en andere code',

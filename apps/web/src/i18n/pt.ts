@@ -83,7 +83,7 @@ export default {
   looksLike: '{name} parece um arquivo {format}; aberto com {app}',
   label_viewers: 'Outros visualizadores',
   description_viewers:
-    'E-books, arquivos compactados, fontes, e-mail, agendas, notebooks, vídeo, modelos 3D e qualquer arquivo em hexadecimal',
+    'E-books, arquivos compactados, fontes, e-mail, agendas, notebooks, vídeo, modelos 3D e qualquer arquivo em hex',
   backToHome: 'Voltar ao Início',
   viewersBatchPictures: 'Converter imagens em lote',
   viewersOpenAsHex: 'Abrir um arquivo em hexadecimal',

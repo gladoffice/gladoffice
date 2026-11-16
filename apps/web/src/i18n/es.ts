@@ -46,7 +46,7 @@ export default {
   description_pdf: 'Leer, editar, convertir, anotar, firmar y más',
   label_code: 'Código y texto',
   action_code: 'Nuevo texto',
-  description_code: 'Texto sin formato, Markdown y otros tipos de código',
+  description_code: 'Texto sin formato, Markdown y otro código',
   untitled_code: 'Texto sin título',
   label_music: 'Música y partituras',
   action_music: 'Nueva partitura',
@@ -83,7 +83,7 @@ export default {
   looksLike: '{name} parece un archivo {format}; abierto con {app}',
   label_viewers: 'Otros visores',
   description_viewers:
-    'Libros electrónicos, archivos comprimidos, fuentes, correo electrónico, calendarios, cuadernos, vídeo, modelos 3D y cualquier archivo en hexadecimal',
+    'E-books, archivos comprimidos, fuentes, correo, calendarios, cuadernos, vídeo, modelos 3D y archivos en hex',
   backToHome: 'Volver al inicio',
   viewersBatchPictures: 'Convertir imágenes por lotes',
   viewersOpenAsHex: 'Abrir un archivo en hexadecimal',
