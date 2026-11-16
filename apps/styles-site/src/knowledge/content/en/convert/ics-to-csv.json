@@ -2,7 +2,7 @@
   "title": "Convert ICS to CSV free, one row per event | GladOffice",
   "description": "Export the events of an ICS calendar to a CSV file: title, start, end, all day, location, description and repeat rule. Free, in your browser, no upload.",
   "h1": "Convert ICS to CSV",
-  "lead": "Turn a calendar file into a table with one row per event, ready for a spreadsheet or a script. The calendar is read and the CSV written on your device.",
+  "lead": "Turn a calendar file into a table with one row per event, ready for a spreadsheet or a script.",
   "app": "calendar",
   "why": {
     "h2": "Why convert ICS to CSV",

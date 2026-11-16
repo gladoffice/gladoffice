@@ -2,7 +2,7 @@
   "title": "Convert WOFF to TTF free, in your browser, no upload | GladOffice",
   "description": "Unpack a WOFF web font into the TTF or OTF inside it, ready to install. Each table is inflated back to its original bytes. Free, no upload, no account.",
   "h1": "Convert WOFF to TTF",
-  "lead": "Get the desktop font back out of a WOFF web font. The browser inflates each table on your device and GladOffice rebuilds the font from them.",
+  "lead": "Get the desktop font back out of a WOFF web font. The browser inflates each table and GladOffice rebuilds the font from them.",
   "app": "font",
   "why": {
     "h2": "Why convert WOFF to TTF",

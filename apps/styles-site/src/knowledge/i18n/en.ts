@@ -52,8 +52,6 @@ export default {
   glanceUploadsNone: 'None',
   features: 'What you can do',
   conversions: 'Conversions',
-  conversionsIntro:
-    'Each conversion runs in your browser. Converting a file creates a new file; your original is not changed.',
   conversionsFrom: '{format} to other formats',
   conversionsTo: 'Other formats to {format}',
   comingTag: 'coming',

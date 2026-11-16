@@ -32,7 +32,7 @@
     },
     {
       "title": "Export",
-      "text": "Press **Export** and choose where to save the PDF. Your `.pptx` is not changed.",
+      "text": "Press **Export** and choose where to save the PDF.",
       "src": [
         "packages/artboard/src/components/dialogs/ExportDialog.svelte handleExport",
         "docs/spec/shell.md › Exports (an export never changes the tab's file)"

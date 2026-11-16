@@ -2,7 +2,7 @@
   "title": "Convert OTF to WOFF2 free, CFF outlines kept | GladOffice",
   "description": "Turn an OpenType OTF font into a WOFF2 web font in your browser. CFF outlines, features and variable axes are kept as they are. Free, no upload, no account.",
   "h1": "Convert OTF to WOFF2",
-  "lead": "Make a web font from an OpenType font with PostScript (CFF) outlines. The outlines go into the WOFF2 unchanged, and the font stays on your device.",
+  "lead": "Make a web font from an OpenType font with PostScript (CFF) outlines. The outlines go into the WOFF2 unchanged.",
   "app": "font",
   "why": {
     "h2": "Why convert OTF to WOFF2",

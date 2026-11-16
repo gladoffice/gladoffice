@@ -2,7 +2,7 @@
   "title": "Convert Word DOCX to Markdown free, in your browser | GladOffice",
   "description": "Save a Word document as a Markdown file with headings, lists, tables and code blocks. For READMEs, wikis, static sites and AI tools. No upload.",
   "h1": "Convert DOCX to Markdown",
-  "lead": "Turn a Word document into clean Markdown for a README, a wiki or a static site. The Document app writes it in your browser.",
+  "lead": "Turn a Word document into clean Markdown for a README, a wiki or a static site.",
   "app": "doc",
   "why": {
     "h2": "Why convert DOCX to Markdown",
@@ -29,9 +29,11 @@
     },
     {
       "title": "Read the notes",
-      "text": "After saving, a notice lists what Markdown could not hold. The tab now edits the `.md` file.",
+      "text": "After saving, a notice lists what Markdown could not hold. The Markdown file is a copy; the tab stays on your Word document.",
       "src": [
-        "docs/spec/docs-format-entry.md (EditorCapture.notices, cross-format Save As reopens the tab)"
+        "docs/spec/docs-format-entry.md (EditorCapture.notices, cross-format Save As reopens the tab)",
+        "apps/docs/src/web/save-as.ts docsSaveFormats (txt, md and html are export: a copy)",
+        "docs/spec/shell.md › Save as type (A lossy Save As writes a copy)"
       ]
     }
   ],
@@ -87,12 +89,6 @@
       "text": "An image the Markdown cannot embed becomes its alt text, and the notes say so.",
       "src": [
         "apps/docs/src/renderer/markdown-files.ts exportBlock unsupported-image-source"
-      ]
-    },
-    {
-      "text": "Undo history ends at the Save As, because the tab reopens on the Markdown file.",
-      "src": [
-        "docs/spec/docs-format-entry.md"
       ]
     }
   ],

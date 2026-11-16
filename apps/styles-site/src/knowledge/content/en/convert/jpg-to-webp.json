@@ -2,7 +2,7 @@
   "title": "Convert JPG to WebP free, for faster web pages | GladOffice",
   "description": "Convert JPG photos to WebP for your website on your own device. Usually smaller at a similar look, quality you choose. Free, no upload, no account. Answers.",
   "h1": "Convert JPG to WebP",
-  "lead": "Make WebP versions of your photos for a website or a shop. The Image app converts them in your browser, so nothing is uploaded.",
+  "lead": "Make WebP versions of your photos for a website or a shop.",
   "app": "image",
   "why": {
     "h2": "Why convert JPG to WebP",
@@ -24,7 +24,7 @@
     },
     {
       "title": "Save as WebP",
-      "text": "Choose File › Save As… and pick **WebP Image (.webp)** under **Save as type**. A **Quality** dialog shows a slider from 1 to 100, starting at 90, with the size of the file it makes. Press **OK**, then choose where to save it. The JPG is not changed.",
+      "text": "Choose File › Save As… and pick **WebP Image (.webp)** under **Save as type**. A **Quality** dialog shows a slider from 1 to 100, starting at 90, with the size of the file it makes. Press **OK**, then choose where to save it.",
       "src": [
         "packages/ui/src/strings-file-menu.ts saveAs",
         "apps/web/src/i18n/en.ts saveFormat_webp",

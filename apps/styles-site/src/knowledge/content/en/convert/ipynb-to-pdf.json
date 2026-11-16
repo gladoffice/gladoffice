@@ -2,7 +2,7 @@
   "title": "Convert IPYNB to PDF free, without Jupyter or LaTeX | GladOffice",
   "description": "Save a Jupyter notebook as a PDF in your browser: text, code, printed output and PNG or JPEG charts on A4 pages. No LaTeX, no Python, no upload.",
   "h1": "Convert IPYNB to PDF",
-  "lead": "Save a Jupyter notebook as a PDF for printing or sending. You do not need Jupyter, Python or LaTeX, and the file stays on your device.",
+  "lead": "Save a Jupyter notebook as a PDF for printing or sending. You do not need Jupyter, Python or LaTeX.",
   "app": "notebook",
   "why": {
     "h2": "Why convert a notebook to PDF",
@@ -30,7 +30,7 @@
     },
     {
       "title": "Pick where to save",
-      "text": "The PDF is named after the notebook, and the notebook's file name becomes the PDF's document title. The notebook is not changed.",
+      "text": "The PDF is named after the notebook, and the notebook's file name becomes the PDF's document title.",
       "src": [
         "packages/viewer-notebook/src/pdf.ts notebookPdf",
         "packages/viewer-notebook/tests/notebook.test.ts Save As PDF writes the cells"

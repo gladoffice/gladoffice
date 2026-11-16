@@ -32,7 +32,7 @@
     },
     {
       "title": "Choose where to save",
-      "text": "Save the DOCX. The EPUB stays open and unchanged.",
+      "text": "Save the DOCX.",
       "src": [
         "docs/spec/viewers.md › The viewer frame"
       ]

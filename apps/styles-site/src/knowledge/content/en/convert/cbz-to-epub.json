@@ -30,7 +30,7 @@
     },
     {
       "title": "Choose where to save",
-      "text": "Save the EPUB. The CBZ stays open and unchanged.",
+      "text": "Save the EPUB.",
       "src": [
         "docs/spec/viewers.md › The viewer frame"
       ]

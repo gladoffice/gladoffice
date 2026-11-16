@@ -30,7 +30,7 @@
     },
     {
       "title": "Export CSV",
-      "text": "Choose File › Export CSV… and pick where to save. The `.ods` is not changed.",
+      "text": "Choose File › Export CSV… and pick where to save.",
       "src": [
         "apps/sheets/src/renderer/i18n/app/en.ts appMenuExportCsv",
         "docs/spec/editors.md › Spreadsheet › File › Export CSV"

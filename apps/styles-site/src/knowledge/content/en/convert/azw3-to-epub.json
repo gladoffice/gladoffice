@@ -2,7 +2,7 @@
   "title": "Convert AZW3 to EPUB free, no upload, no account | GladOffice",
   "description": "Convert Kindle AZW3 and AZW books without DRM to EPUB in your browser. Chapters, contents, cover, images and embedded fonts kept. Free, no upload.",
   "h1": "Convert AZW3 to EPUB",
-  "lead": "Turn a Kindle AZW3 or AZW book into an EPUB for any other e-reader. The book is read and written in your browser and never uploaded.",
+  "lead": "Turn a Kindle AZW3 or AZW book into an EPUB for any other e-reader.",
   "app": "ebook",
   "why": {
     "h2": "Why convert AZW3 to EPUB",
@@ -31,7 +31,7 @@
     },
     {
       "title": "Choose where to save",
-      "text": "Save the EPUB. The AZW3 stays open and unchanged.",
+      "text": "Save the EPUB.",
       "src": [
         "docs/spec/viewers.md › The viewer frame"
       ]

@@ -32,10 +32,10 @@
     },
     {
       "title": "Pick where to save",
-      "text": "The tab then shows the new CSV file. Your JSON file is not changed.",
+      "text": "The CSV is written as a new file; the tab stays on your JSON.",
       "src": [
-        "docs/spec/shell.md › Save as type (a save in another format reopens the tab on the saved file)",
-        "docs/spec/conversions.md › 5. Data and subtitle conversions (Code & Text Save As)"
+        "apps/code/src/save-formats.ts codeSaveFormats (every conversion but JSON to YAML is export: a copy)",
+        "docs/spec/conversions.md › 5 (A lossy conversion writes a copy)"
       ]
     }
   ],

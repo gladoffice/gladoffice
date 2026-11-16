@@ -2,7 +2,7 @@
   "title": "Convert Word DOCX to plain text TXT free, UTF-8 | GladOffice",
   "description": "Save the text of a Word document as a UTF-8 .txt file: one line per paragraph, table cells separated by tabs, deletions left out. In your browser.",
   "h1": "Convert DOCX to TXT",
-  "lead": "Take only the words out of a Word document. The Document app writes a plain UTF-8 text file in your browser.",
+  "lead": "Take only the words out of a Word document. The Document app writes a plain UTF-8 text file.",
   "app": "doc",
   "why": {
     "h2": "Why convert DOCX to TXT",
@@ -29,9 +29,11 @@
     },
     {
       "title": "Choose where to save",
-      "text": "Pick a folder and a name. The tab then edits the `.txt` file, and the Word file stays as it was.",
+      "text": "Pick where to save. The text file is written as a copy; the tab stays on your Word document.",
       "src": [
-        "docs/spec/docs-format-entry.md"
+        "docs/spec/docs-format-entry.md",
+        "apps/docs/src/web/save-as.ts docsSaveFormats (txt, md and html are export: a copy)",
+        "docs/spec/shell.md › Save as type (A lossy Save As writes a copy)"
       ]
     }
   ],

@@ -2,7 +2,7 @@
   "title": "Convert BMP to PNG free, lossless, in your browser | GladOffice",
   "description": "Convert BMP bitmaps to much smaller lossless PNG files on your own device. Free, no upload, no account. What is kept, what changes, and answers.",
   "h1": "Convert BMP to PNG",
-  "lead": "Shrink old Windows bitmaps into PNG without losing a pixel. The Image app opens the BMP in your browser and saves it as PNG.",
+  "lead": "Shrink old Windows bitmaps into PNG without losing a pixel. The Image app opens the BMP and saves it as PNG.",
   "app": "image",
   "why": {
     "h2": "Why convert BMP to PNG",
@@ -14,7 +14,7 @@
   "steps": [
     {
       "title": "Open the BMP",
-      "text": "Press **Open Image** on this page, then choose File › Open… and pick the `.bmp` file. Your browser's own decoder reads it.",
+      "text": "Press **Open Image** on this page, then choose File › Open… and pick the `.bmp` file.",
       "src": [
         "docs/spec/shell.md › New links",
         "apps/web/src/new-links.ts picture (aliases image, photo)",
@@ -34,7 +34,7 @@
     },
     {
       "title": "Choose where it goes",
-      "text": "Pick a place and name where your browser lets GladOffice write files; otherwise the PNG is downloaded. The BMP is not changed.",
+      "text": "Pick a place and name where your browser lets GladOffice write files; otherwise the PNG is downloaded.",
       "src": [
         "docs/spec/shell.md › Files, Saving"
       ]

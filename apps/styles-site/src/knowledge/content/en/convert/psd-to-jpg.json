@@ -2,7 +2,7 @@
   "title": "Convert PSD to JPG free, without Photoshop | GladOffice",
   "description": "Convert a Photoshop PSD to a JPG preview you can email or post, on your own device. Layers flattened on white, quality you choose. Free, no account. Answers.",
   "h1": "Convert PSD to JPG",
-  "lead": "Make a small JPG from a Photoshop file to send for review or post online. The Image app opens the PSD in your browser, without Photoshop.",
+  "lead": "Make a small JPG from a Photoshop file to send for review or post online. The Image app opens the PSD, without Photoshop.",
   "app": "image",
   "why": {
     "h2": "Why convert PSD to JPG",
@@ -24,7 +24,7 @@
     },
     {
       "title": "Save as JPEG",
-      "text": "Choose File › Save As… and pick **JPEG Image (.jpg)** under **Save as type**. A **Quality** dialog shows a slider from 1 to 100, starting at 90, with the size of the file it makes. Press **OK**, then choose where to save it. The PSD is not changed.",
+      "text": "Choose File › Save As… and pick **JPEG Image (.jpg)** under **Save as type**. A **Quality** dialog shows a slider from 1 to 100, starting at 90, with the size of the file it makes. Press **OK**, then choose where to save it.",
       "src": [
         "packages/ui/src/strings-file-menu.ts saveAs",
         "apps/web/src/i18n/en.ts saveFormat_jpeg",

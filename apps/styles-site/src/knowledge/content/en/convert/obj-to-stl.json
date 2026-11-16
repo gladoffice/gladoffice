@@ -2,7 +2,7 @@
   "title": "Convert OBJ to STL free for 3D printing, no upload | GladOffice",
   "description": "Turn an OBJ model into a binary STL for your slicer, on your own device. Faces split into triangles, all objects merged. Free, no upload, no account.",
   "h1": "Convert OBJ to STL",
-  "lead": "Make a printable STL from a Wavefront OBJ. The 3D Model app converts it in your browser, so the model stays on your device.",
+  "lead": "Make a printable STL from a Wavefront OBJ.",
   "app": "model",
   "why": {
     "h2": "Why convert OBJ to STL",

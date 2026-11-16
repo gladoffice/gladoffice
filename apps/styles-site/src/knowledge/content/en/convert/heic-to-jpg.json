@@ -2,7 +2,7 @@
   "title": "Convert HEIC to JPG free, in your browser, no upload | GladOffice",
   "description": "Convert iPhone HEIC photos to JPG on your own device. Free, no upload, no account. Full resolution kept. Steps, browser support and answers.",
   "h1": "Convert HEIC to JPG",
-  "lead": "**Convert images.** Turn iPhone photos into JPG files that open everywhere: Windows, websites, email and older apps. The photo is converted on your device and never uploaded.",
+  "lead": "**Convert images.** Turn iPhone photos into JPG files that open everywhere: Windows, websites, email and older apps.",
   "app": "image",
   "why": {
     "h2": "Why convert HEIC?",
@@ -36,7 +36,7 @@
     },
     {
       "title": "Choose where to save",
-      "text": "Your browser asks for a folder (or downloads the file). The original HEIC is not changed.",
+      "text": "Your browser asks for a folder (or downloads the file).",
       "src": [
         "docs/spec/image-editor.md › Formats"
       ]

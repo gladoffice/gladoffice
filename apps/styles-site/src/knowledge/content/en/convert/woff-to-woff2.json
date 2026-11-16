@@ -2,7 +2,7 @@
   "title": "Convert WOFF to WOFF2 free, update old web fonts | GladOffice",
   "description": "Turn a WOFF web font into WOFF2 in your browser: tables unpacked from zlib and packed again with Brotli. Free, no upload, no account, works offline.",
   "h1": "Convert WOFF to WOFF2",
-  "lead": "Move an older web font to the format browsers prefer today. The font is unpacked and packed again on your device, with every table unchanged.",
+  "lead": "Move an older web font to the format browsers prefer today. The font is unpacked and packed again, with every table unchanged.",
   "app": "font",
   "why": {
     "h2": "Why convert WOFF to WOFF2",

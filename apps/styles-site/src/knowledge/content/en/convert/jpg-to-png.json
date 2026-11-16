@@ -2,7 +2,7 @@
   "title": "Convert JPG to PNG free, lossless, in your browser | GladOffice",
   "description": "Convert JPG photos to lossless PNG on your own device, so later edits lose nothing more. Free, no upload, no account. What changes, steps and answers.",
   "h1": "Convert JPG to PNG",
-  "lead": "Save a JPG as a PNG so that further edits do not add more compression. The Image app does it in your browser, on your device.",
+  "lead": "Save a JPG as a PNG so that further edits do not add more compression.",
   "app": "image",
   "why": {
     "h2": "Why convert JPG to PNG",
@@ -32,7 +32,7 @@
     },
     {
       "title": "Save as PNG",
-      "text": "Choose File › Save As…, pick **PNG Image (.png)** under **Save as type**, and choose where to save it. The JPG is not changed.",
+      "text": "Choose File › Save As…, pick **PNG Image (.png)** under **Save as type**, and choose where to save it.",
       "src": [
         "packages/ui/src/strings-file-menu.ts saveAs",
         "apps/web/src/i18n/en.ts saveFormat_png",

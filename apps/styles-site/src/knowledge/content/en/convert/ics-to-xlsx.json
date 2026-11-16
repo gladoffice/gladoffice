@@ -2,7 +2,7 @@
   "title": "Convert ICS to Excel (XLSX) free, in your browser | GladOffice",
   "description": "Export ICS calendar events to an Excel workbook: one sheet, bold headings, one row per event, times in your time zone. Free, no upload, no account.",
   "h1": "Convert ICS to Excel",
-  "lead": "Turn a calendar file into an Excel workbook with one row per event. GladOffice writes the workbook in your browser with its own small writer.",
+  "lead": "Turn a calendar file into an Excel workbook with one row per event. GladOffice writes the workbook with its own small writer.",
   "app": "calendar",
   "why": {
     "h2": "Why convert ICS to Excel",

@@ -24,7 +24,7 @@
     },
     {
       "title": "Save as PNG",
-      "text": "Choose File › Save As…, pick **PNG Image (.png)** under **Save as type**, and choose where to save it. The TIFF is not changed.",
+      "text": "Choose File › Save As…, pick **PNG Image (.png)** under **Save as type**, and choose where to save it.",
       "src": [
         "packages/ui/src/strings-file-menu.ts saveAs",
         "apps/web/src/i18n/en.ts saveFormat_png",

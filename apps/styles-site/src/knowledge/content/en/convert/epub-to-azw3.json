@@ -6,7 +6,7 @@
   "app": "ebook",
   "why": {
     "h2": "Why convert EPUB to AZW3",
-    "text": "Kindle devices do not read EPUB files copied to them by cable, but they do read AZW3. Converting the book in your browser means it never has to leave your device.",
+    "text": "Kindle devices do not read EPUB files copied to them by cable, but they do read AZW3.",
     "src": [
       "docs/spec/viewers.md › E-book › Save As › AZW3",
       "docs/spec/viewers.md › Rules for every viewer"
@@ -32,7 +32,7 @@
     },
     {
       "title": "Copy it to the Kindle",
-      "text": "Save the file, connect the Kindle to your computer by USB and copy the `.azw3` to it. The EPUB stays open and unchanged.",
+      "text": "Save the file, connect the Kindle to your computer by USB and copy the `.azw3` to it.",
       "src": [
         "docs/spec/viewers.md › The viewer frame",
         "docs/spec/viewers.md › E-book › Save As › AZW3"

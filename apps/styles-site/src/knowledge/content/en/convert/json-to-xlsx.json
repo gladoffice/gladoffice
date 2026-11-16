@@ -2,7 +2,7 @@
   "title": "Convert JSON to Excel XLSX free, in your browser | GladOffice",
   "description": "Open a JSON list of records as a spreadsheet and save it as an Excel workbook. Header row from the keys, numbers typed. Free, no upload and no account.",
   "h1": "Convert JSON to XLSX",
-  "lead": "Open a JSON array of records as a sheet, check it, and save it as an Excel workbook. Everything runs in your browser.",
+  "lead": "Open a JSON array of records as a sheet, check it, and save it as an Excel workbook.",
   "app": "sheet",
   "why": {
     "h2": "Why convert JSON to XLSX",
@@ -32,7 +32,7 @@
     },
     {
       "title": "Save as XLSX",
-      "text": "Choose File › Save As… and pick **Excel Workbook (.xlsx)** in the Save as type list. Your JSON file is not changed.",
+      "text": "Choose File › Save As… and pick **Excel Workbook (.xlsx)** in the Save as type list.",
       "src": [
         "packages/ui/src/strings-file-menu.ts saveAs",
         "apps/sheets/src/web/sheets-converter.ts sheetsSaveFormats",

@@ -2,7 +2,7 @@
   "title": "Convert CSV to TSV free, commas to tabs, no upload | GladOffice",
   "description": "Turn a comma or semicolon CSV into a tab-separated TSV in your browser. Quoted fields are unpacked correctly, UTF-8 output. Free, no upload, no account.",
   "h1": "Convert CSV to TSV",
-  "lead": "Make a tab-separated copy of a CSV file, for tools that expect tabs or for data full of commas. Everything happens in your browser.",
+  "lead": "Make a tab-separated copy of a CSV file, for tools that expect tabs or for data full of commas.",
   "app": "sheet",
   "why": {
     "h2": "Why convert CSV to TSV",
@@ -30,7 +30,7 @@
     },
     {
       "title": "Export TSV",
-      "text": "Choose File › Export TSV… and pick where to save `<name>.tsv`. The CSV is not changed.",
+      "text": "Choose File › Export TSV… and pick where to save `<name>.tsv`.",
       "src": [
         "apps/sheets/src/renderer/i18n/app/en.ts appMenuExportTsv",
         "docs/spec/editors.md › Spreadsheet › File › Export TSV"

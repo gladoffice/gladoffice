@@ -2,7 +2,7 @@
   "title": "Convert HEIC to PNG free, in your browser, no upload | GladOffice",
   "description": "Convert iPhone HEIC photos to lossless PNG on your own device. Free, no upload, no account. Orientation applied, location data left out. Steps and answers.",
   "h1": "Convert HEIC to PNG",
-  "lead": "Turn iPhone HEIC photos into PNG files with no further quality loss. The photo is decoded and saved in your browser, so it stays on your device.",
+  "lead": "Turn iPhone HEIC photos into PNG files with no further quality loss.",
   "app": "image",
   "why": {
     "h2": "Why convert HEIC to PNG",
@@ -35,7 +35,7 @@
     },
     {
       "title": "Choose where it goes",
-      "text": "Where your browser lets GladOffice write files, you pick the place and name. Otherwise the PNG is downloaded. The HEIC file is not changed.",
+      "text": "Where your browser lets GladOffice write files, you pick the place and name. Otherwise the PNG is downloaded.",
       "src": [
         "docs/spec/shell.md › Files, Saving"
       ]

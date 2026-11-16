@@ -2,7 +2,7 @@
   "title": "Convert MIDI to PDF sheet music free, no upload | GladOffice",
   "description": "Make printable sheet music from a MIDI file in your browser. Notes are placed on staves, then laid out on A4 or Letter pages as a vector PDF. No upload.",
   "h1": "Convert MIDI to PDF sheet music",
-  "lead": "Turn a MIDI file into a score you can print. GladOffice writes the notes on staves, lets you correct them, and lays them out as a PDF on your device.",
+  "lead": "Turn a MIDI file into a score you can print. GladOffice writes the notes on staves, lets you correct them, and lays them out as a PDF.",
   "app": "music",
   "why": {
     "h2": "Why make sheet music from MIDI",

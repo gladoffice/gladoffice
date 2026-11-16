@@ -2,7 +2,7 @@
   "title": "Convert PNG to TIFF free, lossless, in your browser | GladOffice",
   "description": "Convert PNG to an uncompressed TIFF for print and archives, on your own device. Lossless, transparency kept, no upload, no account. File size and answers.",
   "h1": "Convert PNG to TIFF",
-  "lead": "Make a TIFF from a PNG when a printer, publisher or archive asks for TIFF. The Image app writes it in your browser, without loss.",
+  "lead": "Make a TIFF from a PNG when a printer, publisher or archive asks for TIFF. The Image app writes it without loss.",
   "app": "image",
   "why": {
     "h2": "Why convert PNG to TIFF",
@@ -23,7 +23,7 @@
     },
     {
       "title": "Save as TIFF",
-      "text": "Choose File › Save As…, pick **TIFF Image (.tif)** under **Save as type**, and choose where to save it. The TIFF module loads the first time. The PNG is not changed.",
+      "text": "Choose File › Save As…, pick **TIFF Image (.tif)** under **Save as type**, and choose where to save it. The TIFF module loads the first time.",
       "src": [
         "packages/ui/src/strings-file-menu.ts saveAs",
         "apps/web/src/i18n/en.ts saveFormat_tiff",

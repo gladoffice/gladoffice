@@ -143,7 +143,6 @@ const category =
     (conversions.length > 0 || (data.comingConversions ?? []).length > 0) && (
       <section aria-labelledby="conv-h" class="sec">
         <h2 id="conv-h">{s.conversions}</h2>
-        <p class="intro">{s.conversionsIntro}</p>
         {conversions.length > 0 && (
           <>
             <ConvertMap lang={lang} groups={MODEL.conversionMap({ app: slug })} nested />

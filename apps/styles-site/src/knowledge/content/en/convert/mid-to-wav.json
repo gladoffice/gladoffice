@@ -2,7 +2,7 @@
   "title": "Convert MIDI to WAV free, 16 or 24-bit, no upload | GladOffice",
   "description": "Render a MIDI file to an uncompressed WAV in your browser, at 16 or 24 bits. Good for editing, mixing or burning to CD. Free, no upload, no account.",
   "h1": "Convert MIDI to WAV",
-  "lead": "Render the notes of a MIDI file into uncompressed audio. GladOffice plays them with its own instruments on your device and writes a 16-bit or 24-bit WAV file.",
+  "lead": "Render the notes of a MIDI file into uncompressed audio. GladOffice plays them with its own instruments and writes a 16-bit or 24-bit WAV file.",
   "app": "music",
   "why": {
     "h2": "Why convert MIDI to WAV",

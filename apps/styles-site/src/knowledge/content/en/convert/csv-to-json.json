@@ -33,9 +33,10 @@
     },
     {
       "title": "Pick where to save",
-      "text": "The tab then shows the saved `.json` file. Your CSV file is not changed.",
+      "text": "The JSON is written as a new file; the tab stays on your CSV.",
       "src": [
-        "docs/spec/shell.md › Save as type (a save in another format reopens the tab on the saved file)"
+        "apps/sheets/src/web/sheets-converter.ts sheetsSaveFormats (json, csv, tsv are export: a copy)",
+        "docs/spec/shell.md › Save as type (A lossy Save As writes a copy)"
       ]
     }
   ],

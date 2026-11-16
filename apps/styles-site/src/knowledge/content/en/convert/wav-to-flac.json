@@ -2,7 +2,7 @@
   "title": "Convert WAV to FLAC free, lossless, no upload | GladOffice",
   "description": "Compress WAV to lossless FLAC on your own device, about half the size, every sample kept. 16 or 24-bit, up to 8 channels. Free, no upload, no account.",
   "h1": "Convert WAV to FLAC",
-  "lead": "Shrink WAV recordings to about half their size without losing a single sample. The Audio app has its own FLAC encoder and runs it in your browser.",
+  "lead": "Shrink WAV recordings to about half their size without losing a single sample.",
   "app": "audio",
   "why": {
     "h2": "Why convert WAV to FLAC",

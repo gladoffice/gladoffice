@@ -2,7 +2,7 @@
   "title": "Convert TSV to XLSX free, tab-separated to Excel | GladOffice",
   "description": "Turn a tab-separated TSV file into an Excel workbook in your browser. Tabs always split the columns, IDs keep their leading zeros. Free and no upload.",
   "h1": "Convert TSV to XLSX",
-  "lead": "Open a tab-separated export as a sheet, format it, and save it as an Excel workbook. Your data stays on your device.",
+  "lead": "Open a tab-separated export as a sheet, format it, and save it as an Excel workbook.",
   "app": "sheet",
   "why": {
     "h2": "Why convert TSV to XLSX",
@@ -30,7 +30,7 @@
     },
     {
       "title": "Go on in the workbook",
-      "text": "The tab reopens on the `.xlsx`, so formatting and formulas you add from now on are kept. The `.tsv` is not changed.",
+      "text": "The tab reopens on the `.xlsx`, so formatting and formulas you add from now on are kept.",
       "src": [
         "docs/spec/shell.md › Save as type"
       ]

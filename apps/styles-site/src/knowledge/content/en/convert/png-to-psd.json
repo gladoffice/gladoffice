@@ -2,7 +2,7 @@
   "title": "Convert PNG to PSD free, with layers, no upload | GladOffice",
   "description": "Turn PNG images into a layered Photoshop PSD on your own device. Add images as layers, keep transparency. Free, no upload, no account. Steps and answers.",
   "h1": "Convert PNG to PSD",
-  "lead": "Make a Photoshop file from one or more PNG images, each on its own layer. The Image app builds and saves the PSD in your browser.",
+  "lead": "Make a Photoshop file from one or more PNG images, each on its own layer.",
   "app": "image",
   "why": {
     "h2": "Why convert PNG to PSD",
@@ -33,7 +33,7 @@
     },
     {
       "title": "Save as PSD",
-      "text": "Choose File › Save As…, pick **Photoshop Image with Layers (.psd)** under **Save as type**, and choose where to save it. The PNG is not changed.",
+      "text": "Choose File › Save As…, pick **Photoshop Image with Layers (.psd)** under **Save as type**, and choose where to save it.",
       "src": [
         "packages/ui/src/strings-file-menu.ts saveAs",
         "apps/web/src/i18n/en.ts saveFormat_psd",

@@ -32,7 +32,7 @@
     },
     {
       "title": "Save the new file",
-      "text": "Pick where to save. The tab reopens on the `.xlsx`, and later saves keep that format. The `.xls` stays as it was.",
+      "text": "Pick where to save. The tab reopens on the `.xlsx`, and later saves keep that format.",
       "src": [
         "docs/spec/shell.md › Save as type",
         "docs/spec/editors.md › Spreadsheet › Through the office converter"

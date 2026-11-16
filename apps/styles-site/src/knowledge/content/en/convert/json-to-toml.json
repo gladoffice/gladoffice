@@ -2,7 +2,7 @@
   "title": "JSON to TOML converter: free, in your browser | GladOffice",
   "description": "Turn JSON into TOML with tables and arrays of tables. Free, no upload. What happens to null, to whole-number floats and to the order of keys and tables.",
   "h1": "Convert JSON to TOML",
-  "lead": "Turn a JSON object into TOML for a settings file such as `pyproject.toml`, `Cargo.toml` or a static site's configuration. The conversion runs on your device.",
+  "lead": "Turn a JSON object into TOML for a settings file such as `pyproject.toml`, `Cargo.toml` or a static site's configuration.",
   "app": "text",
   "why": {
     "h2": "Why convert JSON to TOML",
@@ -30,9 +30,10 @@
     },
     {
       "title": "Pick where to save",
-      "text": "The tab then shows the new TOML file. Your JSON file is not changed.",
+      "text": "The TOML is written as a new file; the tab stays on your JSON.",
       "src": [
-        "docs/spec/conversions.md › 5 \"the shell reopens the tab on the saved file\""
+        "apps/code/src/save-formats.ts codeSaveFormats (every conversion but JSON to YAML is export: a copy)",
+        "docs/spec/conversions.md › 5 (A lossy conversion writes a copy)"
       ]
     }
   ],
@@ -106,10 +107,10 @@
   "faq": [
     {
       "q": "Can I add comments to the TOML?",
-      "a": "Yes. After the conversion the tab shows the TOML file. Add `#` comments there and save.",
+      "a": "Yes. Open the saved `.toml` file and add `#` comments there.",
       "src": [
-        "docs/spec/conversions.md › 5 \"the shell reopens the tab on the saved file\"",
-        "general: TOML comment syntax, toml.io"
+        "apps/code/src/save-formats.ts codeSaveFormats (every conversion but JSON to YAML is export: a copy)",
+        "docs/spec/conversions.md › 5 (A lossy conversion writes a copy)"
       ]
     },
     {

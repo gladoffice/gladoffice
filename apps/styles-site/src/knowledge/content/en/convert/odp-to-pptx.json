@@ -32,7 +32,7 @@
     },
     {
       "title": "Choose where to save",
-      "text": "Pick a folder and a name. The tab now edits the PPTX; your `.odp` stays as it was.",
+      "text": "The tab now edits the PPTX; your `.odp` stays as it was.",
       "src": [
         "docs/spec/shell.md › Save as type"
       ]

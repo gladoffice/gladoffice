@@ -30,7 +30,7 @@
     },
     {
       "title": "Save the workbook",
-      "text": "Choose where to save `<name>.xlsx`. Your PDF is not changed.",
+      "text": "Choose where to save `<name>.xlsx`.",
       "src": [
         "apps/pdf/src/app/convert/convertActions.ts toOffice"
       ]

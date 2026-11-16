@@ -2,7 +2,7 @@
   "title": "Convert CSV to Excel XLSX free, leading zeros kept | GladOffice",
   "description": "Turn a CSV file into an Excel workbook in your browser. Detects the delimiter and character set, keeps codes with leading zeros, opens a million rows.",
   "h1": "Convert CSV to XLSX",
-  "lead": "Open a CSV file as a sheet, add formulas, formatting and charts, and save it as an Excel workbook. Nothing leaves your device.",
+  "lead": "Open a CSV file as a sheet, add formulas, formatting and charts, and save it as an Excel workbook.",
   "app": "sheet",
   "why": {
     "h2": "Why convert CSV to XLSX",
@@ -32,7 +32,7 @@
     },
     {
       "title": "Save the workbook",
-      "text": "Pick where to save. The tab reopens on the new `.xlsx`, and later saves go there. The CSV file is not changed.",
+      "text": "Pick where to save. The tab reopens on the new `.xlsx`, and later saves go there.",
       "src": [
         "docs/spec/shell.md › Save as type"
       ]

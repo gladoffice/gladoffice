@@ -32,7 +32,7 @@
     },
     {
       "title": "Choose where to save",
-      "text": "Pick a folder and a name. The tab now edits the new `.docx`, and the `.doc` file stays as it was.",
+      "text": "The tab now edits the new `.docx`.",
       "src": [
         "docs/spec/docs-format-entry.md (cross-format Save As reopens the tab on the saved file)"
       ]

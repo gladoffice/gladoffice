@@ -30,7 +30,7 @@
     },
     {
       "title": "Save the PPTX",
-      "text": "Press **Export** and choose where to save. The `.ppsx` is not changed.",
+      "text": "Press **Export** and choose where to save.",
       "src": [
         "packages/artboard/src/components/dialogs/ExportDialog.svelte handleExport",
         "docs/spec/shell.md › Exports"

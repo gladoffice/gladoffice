@@ -31,7 +31,7 @@
     },
     {
       "title": "Choose where to save",
-      "text": "Save the PDF. The CBZ stays open and unchanged.",
+      "text": "Save the PDF.",
       "src": [
         "docs/spec/viewers.md › The viewer frame"
       ]

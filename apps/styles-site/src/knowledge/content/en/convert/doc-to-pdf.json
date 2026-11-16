@@ -34,7 +34,7 @@
     },
     {
       "title": "Export PDF",
-      "text": "Choose File › Export PDF and pick where to save. The `.doc` file is not changed.",
+      "text": "Choose File › Export PDF and pick where to save.",
       "src": [
         "packages/docs-core/src/i18n/app/en.ts appExportPdf",
         "docs/spec/docs-pdf-export.md"

@@ -2,7 +2,7 @@
   "title": "Convert WOFF2 to TTF free, then install the font | GladOffice",
   "description": "Turn a WOFF2 web font back into a TTF (or OTF) you can install on Windows, macOS or Linux. Decoded in your browser. Free, no upload, no account.",
   "h1": "Convert WOFF2 to TTF",
-  "lead": "Unpack a WOFF2 web font into the desktop font inside it, so you can install it and use it in other programs. The font is decoded on your device.",
+  "lead": "Unpack a WOFF2 web font into the desktop font inside it, so you can install it and use it in other programs.",
   "app": "font",
   "why": {
     "h2": "Why convert WOFF2 to TTF",

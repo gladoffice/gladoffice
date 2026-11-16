@@ -32,11 +32,12 @@
     },
     {
       "title": "Confirm and save",
-      "text": "If the workbook has formulas, formatting or other sheets, a dialog asks first: press **Save as JSON**. Then pick where to save. The tab shows the JSON file, and your `.xlsx` file is not changed.",
+      "text": "If the workbook has formulas, formatting or other sheets, a dialog asks first: press **Save as JSON**. Then pick where to save. The JSON is written as a new file; the tab stays on your workbook.",
       "src": [
         "apps/sheets/src/renderer/i18n/app/en.ts appDelimitedSaveTitle appDelimitedSaveBody appDelimitedSaveKeep",
         "apps/sheets/src/web/bridge.ts save",
-        "docs/spec/shell.md › Save as type (a save in another format reopens the tab on the saved file)"
+        "apps/sheets/src/web/sheets-converter.ts sheetsSaveFormats (json, csv, tsv are export: a copy)",
+        "docs/spec/shell.md › Save as type (A lossy Save As writes a copy)"
       ]
     }
   ],
@@ -115,10 +116,10 @@
     },
     {
       "q": "Can I edit the JSON as a table and save it again?",
-      "a": "Yes. After the save the tab shows the `.json` file as a sheet, and Save writes JSON again.",
+      "a": "Yes. Open the `.json` file with File › Open with › Spreadsheet; it opens as a sheet, and Save writes JSON again.",
       "src": [
-        "docs/spec/shell.md › Save as type (a save in another format reopens the tab on the saved file)",
-        "docs/spec/conversions.md › 6. Sheets: JSON and HTML"
+        "apps/web/src/file-kind.ts editorChoices json (Code & Text, Spreadsheet)",
+        "docs/spec/conversions.md › 6. Sheets: JSON and HTML (Save writes it back as JSON)"
       ]
     },
     {

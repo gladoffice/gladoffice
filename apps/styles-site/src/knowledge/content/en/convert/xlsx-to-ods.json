@@ -2,7 +2,7 @@
   "title": "Convert XLSX to ODS free, OpenDocument, no upload | GladOffice",
   "description": "Save an Excel workbook as an OpenDocument spreadsheet (.ods) for LibreOffice or an ODF requirement. Runs in your browser through LibreOffice, no upload.",
   "h1": "Convert XLSX to ODS",
-  "lead": "Save an Excel workbook in the open OpenDocument format. LibreOffice, built to run in your browser, writes the `.ods` file.",
+  "lead": "Save an Excel workbook in the open OpenDocument format. LibreOffice, built for the web, writes the `.ods` file.",
   "app": "sheet",
   "why": {
     "h2": "Why convert XLSX to ODS",

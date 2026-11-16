@@ -2,7 +2,7 @@
   "title": "Convert XLSX to XLS free, for old Excel versions | GladOffice",
   "description": "Save an Excel workbook as an Excel 97-2003 .xls file for old software that cannot read .xlsx. Runs in your browser through LibreOffice. Free, no upload.",
   "h1": "Convert XLSX to XLS",
-  "lead": "Save a workbook in the old Excel 97–2003 format for programs and systems that only accept `.xls`. LibreOffice, running in your browser, writes the file.",
+  "lead": "Save a workbook in the old Excel 97–2003 format for programs and systems that only accept `.xls`. LibreOffice, built for the web, writes the file.",
   "app": "sheet",
   "why": {
     "h2": "Why convert XLSX to XLS",

@@ -2,7 +2,7 @@
   "title": "Convert BMP to JPG free, small files, no upload | GladOffice",
   "description": "Convert large BMP bitmaps and scans to small JPG files on your own device. Quality you choose, transparency on white. Free, no account. Steps and answers.",
   "h1": "Convert BMP to JPG",
-  "lead": "Turn a large BMP photo or scan into a small JPG you can email or upload. The Image app converts it in your browser, on your device.",
+  "lead": "Turn a large BMP photo or scan into a small JPG you can email or upload.",
   "app": "image",
   "why": {
     "h2": "Why convert BMP to JPG",
@@ -14,7 +14,7 @@
   "steps": [
     {
       "title": "Open the BMP",
-      "text": "Press **Open Image** on this page, then choose File › Open… and pick the `.bmp` file. Your browser's own decoder reads it.",
+      "text": "Press **Open Image** on this page, then choose File › Open… and pick the `.bmp` file.",
       "src": [
         "docs/spec/shell.md › New links",
         "apps/web/src/new-links.ts picture (aliases image, photo)",
@@ -37,7 +37,7 @@
     },
     {
       "title": "Choose where it goes",
-      "text": "Pick a place and name, or let the browser download it. The BMP is not changed.",
+      "text": "Pick a place and name, or let the browser download it.",
       "src": [
         "docs/spec/shell.md › Files, Saving"
       ]

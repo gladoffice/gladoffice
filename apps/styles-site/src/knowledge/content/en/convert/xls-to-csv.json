@@ -2,7 +2,7 @@
   "title": "Convert XLS to CSV free, old Excel files to CSV | GladOffice",
   "description": "Export a sheet of an old Excel 97-2003 .xls workbook to CSV in your browser. Values as shown, UTF-8 with a byte-order mark. Free, no upload, no account.",
   "h1": "Convert XLS to CSV",
-  "lead": "Get the data out of an old `.xls` workbook as a CSV file that current tools import. The workbook is read and exported in your browser.",
+  "lead": "Get the data out of an old `.xls` workbook as a CSV file that current tools import.",
   "app": "sheet",
   "why": {
     "h2": "Why convert XLS to CSV",
@@ -30,7 +30,7 @@
     },
     {
       "title": "Export CSV",
-      "text": "Choose File › Export CSV… and pick where to save. The `.xls` is not changed.",
+      "text": "Choose File › Export CSV… and pick where to save.",
       "src": [
         "apps/sheets/src/renderer/i18n/app/en.ts appMenuExportCsv",
         "docs/spec/editors.md › Spreadsheet › File › Export CSV"

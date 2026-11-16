@@ -29,7 +29,7 @@
     },
     {
       "title": "Save the PDF",
-      "text": "Pick where to save it. Your Word document stays as it was.",
+      "text": "Pick where to save it.",
       "src": [
         "docs/spec/docs-pdf-export.md"
       ]

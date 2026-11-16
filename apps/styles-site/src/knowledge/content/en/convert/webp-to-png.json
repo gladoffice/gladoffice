@@ -2,7 +2,7 @@
   "title": "Convert WebP to PNG free and keep transparency | GladOffice",
   "description": "Convert WebP to PNG on your own device and keep the transparent background. Lossless output, free, no account. What changes, animation and answers.",
   "h1": "Convert WebP to PNG",
-  "lead": "Turn a WebP into a PNG that keeps its transparent background and loses nothing more. The Image app converts it in your browser, on your device.",
+  "lead": "Turn a WebP into a PNG that keeps its transparent background and loses nothing more.",
   "app": "image",
   "why": {
     "h2": "Why convert WebP to PNG",
@@ -24,7 +24,7 @@
     },
     {
       "title": "Save as PNG",
-      "text": "Choose File › Save As…, pick **PNG Image (.png)** under **Save as type**, and choose where to save it. The WebP file is not changed.",
+      "text": "Choose File › Save As…, pick **PNG Image (.png)** under **Save as type**, and choose where to save it.",
       "src": [
         "packages/ui/src/strings-file-menu.ts saveAs",
         "apps/web/src/i18n/en.ts saveFormat_png",

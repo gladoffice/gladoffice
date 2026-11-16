@@ -30,7 +30,7 @@
     },
     {
       "title": "Save the deck",
-      "text": "Choose where to save `<name>.pptx`. Your PDF is not changed.",
+      "text": "Choose where to save `<name>.pptx`.",
       "src": [
         "apps/pdf/src/app/convert/convertActions.ts toOffice"
       ]

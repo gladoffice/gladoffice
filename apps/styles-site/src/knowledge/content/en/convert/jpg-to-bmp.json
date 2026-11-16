@@ -2,7 +2,7 @@
   "title": "Convert JPG to BMP free, in your browser, no upload | GladOffice",
   "description": "Convert JPG photos to BMP bitmaps on your own device, for old programs and devices that need BMP. Free, no upload, no account. What changes and answers.",
   "h1": "Convert JPG to BMP",
-  "lead": "Make a BMP from a JPG photo when a program or a device reads only Windows bitmaps. The Image app converts it in your browser, on your device.",
+  "lead": "Make a BMP from a JPG photo when a program or a device reads only Windows bitmaps.",
   "app": "image",
   "why": {
     "h2": "Why convert JPG to BMP",
@@ -26,7 +26,7 @@
     },
     {
       "title": "Save as BMP",
-      "text": "Choose File › Save As…, pick **BMP Image (.bmp)** under **Save as type**, and choose where to save it. The JPG is not changed.",
+      "text": "Choose File › Save As…, pick **BMP Image (.bmp)** under **Save as type**, and choose where to save it.",
       "src": [
         "packages/ui/src/strings-file-menu.ts saveAs",
         "apps/web/src/i18n/en.ts saveFormat_bmp",

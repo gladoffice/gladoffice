@@ -2,7 +2,7 @@
   "title": "Convert MSG to EML free, attachments kept, no upload | GladOffice",
   "description": "Turn an Outlook MSG file into a standard EML that Thunderbird, Apple Mail and other programs open. Attachments and images kept. Free, in your browser.",
   "h1": "Convert MSG to EML",
-  "lead": "Turn an Outlook message into a standard email file that any mail program opens. The message is converted in your browser, with its attachments.",
+  "lead": "Turn an Outlook message into a standard email file that any mail program opens. The message is converted, with its attachments.",
   "app": "email",
   "why": {
     "h2": "Why convert MSG to EML",

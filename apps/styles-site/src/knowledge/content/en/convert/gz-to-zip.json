@@ -2,7 +2,7 @@
   "title": "Convert TAR.GZ, TGZ and GZ to ZIP free, no upload | GladOffice",
   "description": "Convert .tar.gz, .tgz and .gz files to ZIP in your browser. Every file and folder of the TAR kept, with its dates. Free, no upload, no install.",
   "h1": "Convert TAR.GZ and GZ to ZIP",
-  "lead": "Turn a `.tar.gz` or `.tgz` archive, or a single `.gz` file, into a ZIP that opens on any computer. The file is unpacked in your browser.",
+  "lead": "Turn a `.tar.gz` or `.tgz` archive, or a single `.gz` file, into a ZIP that opens on any computer.",
   "app": "archive",
   "why": {
     "h2": "Why convert TAR.GZ to ZIP",

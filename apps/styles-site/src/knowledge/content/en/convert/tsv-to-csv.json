@@ -2,7 +2,7 @@
   "title": "Convert TSV to CSV free, tabs to commas, no upload | GladOffice",
   "description": "Turn a tab-separated file into a comma-separated CSV in your browser. Fields with commas are quoted correctly, UTF-8 output. Free, no upload, no account.",
   "h1": "Convert TSV to CSV",
-  "lead": "Change the tabs between fields into commas, with the quoting a CSV needs. The file never leaves your device.",
+  "lead": "Change the tabs between fields into commas, with the quoting a CSV needs.",
   "app": "sheet",
   "why": {
     "h2": "Why convert TSV to CSV",

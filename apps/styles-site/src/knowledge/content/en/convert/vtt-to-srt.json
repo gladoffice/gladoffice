@@ -31,9 +31,10 @@
     },
     {
       "title": "Pick where to save",
-      "text": "The tab then shows the new SRT file. Your VTT file is not changed.",
+      "text": "The SRT is written as a new file; the tab stays on your VTT.",
       "src": [
-        "docs/spec/conversions.md › 5 \"the shell reopens the tab on the saved file\""
+        "apps/code/src/save-formats.ts codeSaveFormats (every conversion but JSON to YAML is export: a copy)",
+        "docs/spec/conversions.md › 5 (A lossy conversion writes a copy)"
       ]
     }
   ],
