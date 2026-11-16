@@ -279,7 +279,7 @@ export default {
   untitled_web: 'Naamloze website',
   label_movie: 'Video',
   action_movie: 'Nieuwe video',
-  description_movie: 'Geanimeerde video’s met tijdlijn en geluid',
+  description_movie: 'Geanimeerde video’s en motion graphics, met tijdlijn en geluid',
   untitled_movie: 'Naamloze video',
   templates: 'Sjablonen',
   templateCount: '{n} sjablonen',

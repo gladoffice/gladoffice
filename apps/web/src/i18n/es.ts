@@ -280,7 +280,7 @@ export default {
   untitled_web: 'Sitio web sin título',
   label_movie: 'Vídeo',
   action_movie: 'Nuevo vídeo',
-  description_movie: 'Vídeos animados con línea de tiempo y sonido',
+  description_movie: 'Vídeos animados y motion graphics, con línea de tiempo y sonido',
   untitled_movie: 'Vídeo sin título',
   templates: 'Plantillas',
   templateCount: '{n} plantillas',

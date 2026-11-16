@@ -274,7 +274,7 @@ export default {
   untitled_web: '제목 없는 웹사이트',
   label_movie: '동영상',
   action_movie: '새 동영상',
-  description_movie: '타임라인과 사운드를 갖춘 애니메이션 동영상',
+  description_movie: '타임라인과 사운드를 갖춘 애니메이션 및 모션 그래픽 동영상',
   untitled_movie: '제목 없는 동영상',
   templates: '템플릿',
   templateCount: '템플릿 {n}개',
