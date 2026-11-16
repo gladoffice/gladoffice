@@ -709,8 +709,9 @@ in **One format for all** with that target; `&from=<ext>[,<ext>…]` limits Add 
 those extensions. `to` and `from` are lower-cased, a leading dot is dropped, and an
 unknown value is ignored. The same query on the address's search (`/?to=pdf#/convert`, as
 a host redirect may leave it) is read the same way and then removed from the address.
-The main site redirects the path `/convert` to `/#/convert` with its query (shell.md,
-Batch convert page).
+The main site redirects the exact path `/convert` to `/#/convert` with its query, never
+`/convert/*`, where the converter's files live; the Knowledge site's conversion pages are at
+`/conversions` (shell.md, Batch convert page).
 
 ### 10.5 Acceptance
 
