@@ -579,6 +579,11 @@ test('an animated deck exports to APNG and animated WebP of the planned length',
   expect(await decoded(webp, 'image/webp')).toBe(anmf)
 })
 
+// a 3 × 3 grid over the 720 × 1280 frame
+const SPOTS: [number, number][] = [180, 360, 540].flatMap((x) =>
+  [320, 640, 960].map((y): [number, number] => [x, y]),
+)
+
 test('a mobile-video template exports to video', async ({ page }, testInfo) => {
   test.setTimeout(240_000)
   const id = 'mobile-video-hollis-grill-route-g3351'
@@ -597,15 +602,18 @@ test('a mobile-video template exports to video', async ({ page }, testInfo) => {
   const bytes = await exportFile(page, dialog, testInfo)
   const plan = planVideo(doc, { pages: [0], perPage: 5000 })
   const got = await readBack(page, bytes, [
-    { t: 0, at: [[360, 640]] },
-    { t: plan.duration - 100, at: [[360, 640]] },
+    { t: 0, at: SPOTS },
+    { t: plan.duration - 100, at: SPOTS },
   ])
   expect([got.width, got.height]).toEqual([720, 1280])
   expect(got.frames).toBe(frameCount(plan, 30))
   expect(Math.abs(got.duration - plan.duration / 1000)).toBeLessThan(1 / 30 + 1e-6)
-  // it moved: the first frame is not the last
-  const [first, last] = [got.pixels[0]![0]!, got.pixels[1]![0]!]
-  expect(Math.max(...first.map((v, i) => Math.abs(v - last[i]!)))).toBeGreaterThan(10)
+  // it moved: the first frame is not the last at one of the spots (the centre alone can
+  // stay still once an all-zero inset clips to its box, as the preview does)
+  const moved = got.pixels[0]!.map((first, k) =>
+    Math.max(...first.map((v, i) => Math.abs(v - got.pixels[1]![k]![i]!))),
+  )
+  expect(Math.max(...moved)).toBeGreaterThan(10)
 })
 
 test('a deck exports to video in Linux WebKit', async ({ page }, testInfo) => {
