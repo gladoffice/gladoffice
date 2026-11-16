@@ -28,9 +28,11 @@ visual reference; this spec is what the built site must do.
   Targets are at least 44 px on a coarse pointer; theme tokens only; nothing scrolls sideways
   at 390 px. The markup comes from the shell's `TopBar.svelte` (a site link's `menu`,
   `apps/web/src/topbar.ts`; `knowledgeChrome`'s `menu` option, filled by
-  `apps/styles-site/scripts/knowledge-data.ts`); the behaviour is a few lines of the shared page
-  script (`apps/web/site/language-menu.js`), which acts only where a bar has such a menu. The
-  app's static pages and the style site pass no menu and are unchanged.
+  `apps/styles-site/scripts/knowledge-data.ts`); the behaviour is a few lines
+  (`apps/web/site/site-menu.js`) that only the Knowledge pages' script carries (the cached
+  `/_knowledge/site.<hash>.js`), so the static pages' inline script, whose hash their CSP
+  names, is unchanged. The app's static pages and the style site pass no menu and are
+  unchanged.
 - **One Astro project.** The site is built inside `apps/styles-site`: the same top bar, About
   dialog, footer, theme switch, language menu and daily palette as the styles site
   (`.cache/chrome.json`, `todayHeadScript`). It has its own Astro configuration

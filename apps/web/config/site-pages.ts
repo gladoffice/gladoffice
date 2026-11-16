@@ -128,7 +128,7 @@ const wordmarkStyle = () =>
   )
 const inlineScript = (source: string) => `<script>\n${source}\n</script>`
 /** The language menu and the About dialog, which opens on the app's own `plainClick`. */
-async function pageScript(): Promise<string> {
+async function pageScript(...extras: string[]): Promise<string> {
   const plainClick = readFileSync(
     resolve(appRoot, '../../packages/ui/src/plain-click.ts'),
     'utf8',
@@ -139,7 +139,10 @@ async function pageScript(): Promise<string> {
     'site-about.ts',
     { loader: 'ts', target: 'es2022' },
   )
-  return inlineScript(`${code}${readFileSync(resolve(appRoot, 'site/language-menu.js'), 'utf8')}`)
+  const parts = ['language-menu.js', ...extras].map((file) =>
+    readFileSync(resolve(appRoot, 'site', file), 'utf8'),
+  )
+  return inlineScript(`${code}${parts.join('')}`)
 }
 
 /** Inline the same reveal function Home imports, without loading an app runtime. */
@@ -826,7 +829,9 @@ export async function knowledgeChrome(options: {
       footer: footer(components.SiteFooter, { page: 'knowledge', lang, langs: pageLangs, links }),
     }
   }
-  return { theme: await themeScript(), script: await pageScript(), bars }
+  // the Knowledge menu's few lines go only into the Knowledge pages' script, a file of its own
+  // there, so the static pages' inline script keeps the hash their CSP names
+  return { theme: await themeScript(), script: await pageScript('site-menu.js'), bars }
 }
 
 /** Emits the pages into the build and serves them from the dev server. */
