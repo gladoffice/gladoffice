@@ -7,6 +7,7 @@ import type { JSONContent } from '@tiptap/core'
 import type { SaveFormat } from '@gladoffice/platform'
 import { exportMarkdownFile, type MarkdownDiagnostic } from '../renderer/markdown-files'
 import type { StyleMap } from '../renderer/style-gallery'
+import type { DocsExportFormat } from '../renderer/file-export'
 import {
   DocsFormatError,
   docsMainContentType,
@@ -79,6 +80,15 @@ export function docsSaveFormats(
       }
     })
 }
+
+/** File › Export's formats beyond Save As (docs/spec/agent-rpc.md, Workspace control). */
+export const DOCS_EXPORT_FORMATS: readonly (SaveFormat & { id: DocsExportFormat })[] = [
+  { id: 'pdf', extensions: ['pdf'], mimeType: 'application/pdf' },
+  // every page as a PNG in a ZIP; one PNG for a one-page document
+  { id: 'images', extensions: ['zip', 'png'], mimeType: 'application/zip' },
+  // a standalone page that looks like the document (Save As html writes its structure)
+  { id: 'html', extensions: ['html'], mimeType: 'text/html' },
+]
 
 /** The file name in another format: the known document extension is replaced. */
 export function savedName(name: string, format: DocsFormat): string {

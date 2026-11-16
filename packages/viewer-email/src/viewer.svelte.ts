@@ -3,6 +3,7 @@
 import { mount, unmount } from 'svelte'
 import type { EditorContext, OfficeFile } from '@gladoffice/platform'
 import type { Converter, Viewer } from '@gladoffice/viewer-kit'
+import { EMAIL_FORMATS } from './formats'
 import { en, stringsFor, text, uiLang, type Strings } from './i18n'
 import type { Attachment, Message } from './message'
 import { parseEml } from './mime'
@@ -64,18 +65,14 @@ export async function openEmail(file: OfficeFile, context: EditorContext): Promi
 
   const converters: Converter[] = [
     {
-      id: 'pdf',
-      extensions: ['pdf'],
-      mimeType: 'application/pdf',
+      ...EMAIL_FORMATS.pdf,
       async convert() {
         const { emailPdf } = await import('./email-pdf')
         return emailPdf(message, state.strings, formatDate(message, state.lang))
       },
     },
     {
-      id: 'eml',
-      extensions: ['eml'],
-      mimeType: 'message/rfc822',
+      ...EMAIL_FORMATS.eml,
       async convert() {
         if (/\.eml$/i.test(file.name)) return file.bytes.slice()
         const { writeEml } = await import('./eml-write')

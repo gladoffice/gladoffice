@@ -4,31 +4,16 @@
  * the Convert tab's Word, Excel and PowerPoint, its page images and text, each through
  * the same action as its button, the file handed back instead of saved.
  */
-import {
-  mimeTypeForName,
-  type AgentCallOptions,
-  type OfficeFile,
-  type SaveFormat,
-} from '@gladoffice/platform';
+import { mimeTypeForName, type AgentCallOptions, type OfficeFile } from '@gladoffice/platform';
 import { AgentSurfaceError } from '@gladoffice/platform/agent-surface';
 import { convertActions, type Deliver } from '@/app/convert/convertActions';
 import { documentStore } from '@/app/stores/documentStore';
 import { uiStore } from '@/app/stores/uiStore';
 import { viewStore } from '@/app/stores/viewStore';
+import { PDF_EXPORT_FORMATS } from './export-formats';
 
 /** Convert › To Images' default resolution. */
 const IMAGE_DPI = 150;
-
-export const PDF_EXPORT_FORMATS: readonly SaveFormat[] = [
-  { id: 'docx', extensions: ['docx'], mimeType: mimeTypeForName('a.docx'), notice: 'converter' },
-  { id: 'xlsx', extensions: ['xlsx'], mimeType: mimeTypeForName('a.xlsx'), notice: 'converter' },
-  { id: 'pptx', extensions: ['pptx'], mimeType: mimeTypeForName('a.pptx'), notice: 'converter' },
-  // every page as a PNG in a ZIP; one PNG for a one-page document
-  { id: 'images', extensions: ['zip', 'png'], mimeType: 'application/zip' },
-  // the current page
-  { id: 'png', extensions: ['png'], mimeType: 'image/png' },
-  { id: 'txt', extensions: ['txt'], mimeType: 'text/plain' },
-];
 
 export async function exportPdfAs(format: string, options?: AgentCallOptions): Promise<OfficeFile> {
   if (!PDF_EXPORT_FORMATS.some((entry) => entry.id === format))
