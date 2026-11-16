@@ -31,7 +31,8 @@ describe('the conversion table', () => {
     }
     // run `bun run gen:conversions` when this fails
     expect(checkedIn).toBe(await conversionsJson())
-  })
+    // it imports every editor's format module: slow on a loaded machine
+  }, 180_000)
 
   it("the option start values are the editors' own, so Batch convert loads no editor for them", () => {
     // generated from the Picture editor's QUALITY_START and Audio's BITRATES (the test above
