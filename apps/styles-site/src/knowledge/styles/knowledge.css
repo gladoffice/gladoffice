@@ -502,6 +502,10 @@ main .cmap-box h3 a:hover {
 .cmap-nested .cmap-hint {
   margin-top: 0;
 }
+/* a format GladOffice opens but never writes */
+.cmap-only > :first-child {
+  border-style: dashed;
+}
 /* the line to the app's Batch convert tool */
 .batch-line {
   margin: 16px 0 0;

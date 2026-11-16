@@ -25,9 +25,20 @@ visual reference; this spec is what the built site must do.
   never needs the styles site's renders, so it builds in minutes.
 - **Never disagrees with the app.** Which app opens and saves which extension comes from
   `apps/web/src/file-kind.ts` (`editors`, `homeCategories`, `viewerKinds`) at build time, not
-  from the page texts. Which conversions a format or an app page lists comes from the
-  conversion pages that exist. App names come from the shell dictionary (`label_<kind>`, the
-  Home card titles).
+  from the page texts. Which conversions the app does comes from the conversion table,
+  `@gladoffice/platform/conversions` (conversions.md, 10.1), generated from the shell registry
+  and every editor's and viewer's own lists: `scripts/knowledge-data.ts` reads it into
+  `.cache/knowledge.json` as pairs (`readCapabilities`, `lib/app-data.ts`: each kind's sources,
+  that is what it opens, what Open with gives it and what a target names in `from`, to each
+  target its lists allow for that source; the Alpha switches, 3D off; Export "images" counts as
+  PNG; pictures to PDF is the PDF editor's). The conversion maps and an app's Saves row (its
+  Home card formats, then every format the table says it writes) come from it; the lists under
+  the maps are the conversion pages. Every conversion page's pair is in the table, done by the
+  page's app (`appDoes`, `lib/apps.ts`: Presentation also does a `.glad` deck's), and a format
+  that some app opens but none writes, its own file included, is open-only (`isOpenOnly`). App
+  names come from the shell dictionary (`label_<kind>`, the Home card titles). Tests: `every
+  conversion page's pair is a real capability`, `an open-only format is never a target and the
+  map marks it`.
 - **Verified facts only.** Every statement about GladOffice in a page is backed by a spec, the
   code or a test, and the English content file records where (`src`, below). What the specs
   plan but the app does not do yet is either left out or marked **coming**; a page never says
@@ -388,12 +399,19 @@ top of the pair under the h1, not with the h1.
 ### Conversion diagrams
 
 Owner decision, 2026-11-13: conversions are also drawn, with the site's own format icons,
-arrows and dashed boxes per kind, in the kind colours and the theme tokens. Everything is
-generated from the conversion pages (`MODEL.conversionMap`, `conversionsFrom`,
-`conversionsTo`); there is no hand list.
+arrows and dashed boxes per kind, in the kind colours and the theme tokens. Owner, 2026-11-16:
+the maps draw what the app really does (Never disagrees with the app), not only the
+conversions that have a page: every conversion of the table between two formats that have a
+format page, and every conversion page (`MODEL.conversionMap`); there is no hand list. A
+conversion with its own page links to it; one without a page links to the app that does it
+(the default editor of its source; on an app page, that app), by the app's new link
+(`/#/new/<link>`, as the page's button: no app route opens an editor's file picker, and a
+viewer's new link asks for a file; shell.md, New links). A format some app opens but none
+writes is drawn with a dashed border and a title, the hint says what that means
+(`mapOpenOnly`), and it is never a target.
 
 - **The conversion map** on `/conversions`, between the GladOffice intro and the lists: every
-  format that a conversion page starts or ends at, in one dashed box per kind (the icon
+  format a drawn conversion starts or ends at, in one dashed box per kind (the icon
   module's categories, in their order), each box tinted with its kind's colour. A format that
   converts to something is a button (`aria-pressed`); choosing it (click, tap, Enter or Space)
   highlights the formats it converts to with a 2 px ring, draws an arrow from it to each of
@@ -613,7 +631,9 @@ Unit (`apps/styles-site/tests/knowledge*.test.ts`):
 - `a format page's apps are the editors that open its extension`
 - `a format page lists the conversions that have a page`
 - `an app's Opens row shows six common formats and the rest behind +N more`
-- `the conversion map lists every format of every conversion page once, in its kind's box`
+- `the conversion map draws every conversion the app does between formats with a page, each format once`
+- `every conversion page's pair is a real capability`
+- `an open-only format is never a target and the map marks it`
 - `every format with a page has an icon category`
 - `every glyph a page names is in the icon data`
 - `a conversion page names two formats and an app that exist`

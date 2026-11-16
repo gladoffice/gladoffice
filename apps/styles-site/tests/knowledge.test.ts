@@ -16,6 +16,7 @@ import {
   makeApps,
 } from '../src/knowledge/lib/apps'
 import { conversionFormats, makeContent, pagesOf } from '../src/knowledge/lib/content'
+import { appDoes, type AppSlug } from '../src/knowledge/lib/apps'
 import { CONTENT } from '../src/knowledge/lib/content-files'
 import { GLYPHS } from '../src/knowledge/lib/format-icon-data'
 import {
@@ -175,23 +176,30 @@ describe('knowledge site', () => {
     ])
   })
 
-  it("the conversion map lists every format of every conversion page once, in its kind's box", () => {
+  it('the conversion map draws every conversion the app does between formats with a page, each format once', () => {
     const groups = MODEL.conversionMap()
     const all = groups.flatMap((g) => g.formats.map((f) => f.ext))
     expect(new Set(all).size).toBe(all.length)
-    const pairs = MODEL.conversions.map((p) => conversionFormats(p.key))
-    expect(new Set(all)).toEqual(new Set(pairs.flatMap((p) => [p.from, p.to])))
     for (const g of groups)
       for (const f of g.formats) expect(categoryOf(f.ext), f.ext).toBe(g.category)
-    // each format's targets are exactly the conversion pages that start at it
-    const targets = groups.flatMap((g) =>
-      g.formats.flatMap((f) => f.targets.map((t) => `${f.ext}>${t.to}>${t.page}`)),
-    )
-    expect(targets.sort()).toEqual(
-      MODEL.conversions
-        .map((p) => `${conversionFormats(p.key).from}>${conversionFormats(p.key).to}>${p.id}`)
-        .sort(),
-    )
+    const targets = groups.flatMap((g) => g.formats.flatMap((f) => f.targets))
+    // every conversion page, linked to its page
+    for (const p of MODEL.conversions) {
+      const { from, to } = conversionFormats(p.key)
+      expect(targets.find((t) => t.from === from && t.to === to)?.page, p.id).toBe(p.id)
+    }
+    // every other conversion the app does between two formats with a page, once, opening its app
+    const caps = APPS.data.conversions.map((c) => `${canonical(c.from)}>${canonical(c.to)}`)
+    const hasPage = (ext: string) => CONTENT.byId.has(`formats/${ext}`)
+    for (const key of new Set(caps)) {
+      const [from, to] = key.split('>') as [string, string]
+      if (from === to || !hasPage(from) || !hasPage(to)) continue
+      expect(targets.filter((t) => t.from === from && t.to === to), key).toHaveLength(1)
+    }
+    for (const t of targets.filter((t) => !t.page)) {
+      expect(caps, `${t.from}>${t.to}`).toContain(`${t.from}>${t.to}`)
+      expect(t.apps).toContain(t.app)
+    }
     // a format's own map: what converts to it and what it converts to, nothing else
     const own = MODEL.conversionMap({ format: 'heic' }).flatMap((g) => g.formats.flatMap((f) => f.targets))
     expect(own.length).toBeGreaterThan(0)
@@ -200,6 +208,29 @@ describe('knowledge site', () => {
     const image = MODEL.conversionMap({ app: 'image' }).flatMap((g) => g.formats.flatMap((f) => f.targets))
     expect(image.length).toBeGreaterThan(0)
     for (const t of image) expect(t.app).toBe('image')
+  })
+
+  it("every conversion page's pair is a real capability", () => {
+    // the capability table (@gladoffice/platform/conversions): the pair, done by the page's app
+    const caps = APPS.data.conversions.map((c) => ({ ...c, from: canonical(c.from), to: canonical(c.to) }))
+    const missing = MODEL.conversions.filter((page) => {
+      const { from, to } = MODEL.pair(page)
+      return !caps.some((c) => c.from === from && c.to === to && appDoes(page.en.app as AppSlug, c))
+    })
+    expect(missing.map((p) => `${p.key} (${p.en.app})`)).toEqual([])
+  })
+
+  it('an open-only format is never a target and the map marks it', () => {
+    const targets = new Set(MODEL.pairs.map((p) => p.to))
+    const only = MODEL.formats.map((f) => f.key).filter(MODEL.isOpenOnly)
+    expect(only).toContain('heic')
+    for (const ext of only) expect(targets.has(ext), ext).toBe(false)
+    // a format written back to its own file is not open-only (a macro workbook)
+    expect(MODEL.isOpenOnly('xlsm')).toBe(false)
+    // a conversion without a page opens the app that does it
+    const heic = MODEL.pairs.find((p) => p.from === 'heic' && p.to === 'webp')
+    expect(heic).toMatchObject({ app: 'image' })
+    expect(heic?.page).toBeUndefined()
   })
 
   it("a format page's apps are the editors that open its extension", () => {

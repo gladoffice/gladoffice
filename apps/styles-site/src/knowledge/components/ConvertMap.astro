@@ -11,7 +11,7 @@ import { cachedScriptPath } from '../lib/chrome-files.mjs'
 import { formatIconUse } from '../lib/format-icon'
 import type { MapPair } from '../lib/model'
 import { conversionName } from '../lib/parts'
-import { APPS, pathOf } from '../lib/site'
+import { APPS, MODEL, pathOf } from '../lib/site'
 import { categoryTheme } from '../lib/theme'
 import { fill, knowledgeStrings, type KnowledgeKey } from '../i18n/strings'
 
@@ -47,6 +47,8 @@ const data = {
 const json = JSON.stringify(data).replace(/</g, '\\u003c')
 const catName = (category: string) => s[`cat_${category}` as KnowledgeKey] ?? category
 const Tag = nested ? 'div' : 'section'
+/** opened by some app, written by none: marked, and never a target (Conversion diagrams) */
+const openOnly = new Set(groups.flatMap((g) => g.formats.map((f) => f.ext)).filter(MODEL.isOpenOnly))
 ---
 
 <Tag
@@ -57,7 +59,10 @@ const Tag = nested ? 'div' : 'section'
   hidden
 >
   {!nested && <h2 id="map-h">{s.mapHeading}</h2>}
-  <p class="cmap-hint">{nested ? s.mapHintPage : s.mapHint}</p>
+  <p class="cmap-hint">
+    {s.mapHint}
+    {openOnly.size > 0 && ` ${s.mapOpenOnly}`}
+  </p>
   <div class="cmap">
     <svg class="cmap-arrows" aria-hidden="true" focusable="false">
       <defs>
@@ -79,7 +84,11 @@ const Tag = nested ? 'div' : 'section'
           </h3>
           <ul>
             {g.formats.map((f) => (
-              <li class="cmap-node" data-ext={f.ext}>
+              <li
+                class={openOnly.has(f.ext) ? 'cmap-node cmap-only' : 'cmap-node'}
+                data-ext={f.ext}
+                title={openOnly.has(f.ext) ? s.mapOpenOnly : undefined}
+              >
                 {f.targets.length ? (
                   <button type="button" data-ext={f.ext} aria-pressed="false">
                     <Fragment set:html={formatIconUse({ ext: f.ext, size: 28, label: false })} />.{f.ext}
