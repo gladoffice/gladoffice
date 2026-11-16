@@ -10,9 +10,10 @@
  * Adding an effect: one row here, its English keys in i18n/en.ts and English placeholders
  * in i18n/locales/*.ts (catalogue.test.ts fails while a registered id has no row).
  */
-import type { ArtboardDocument, ElementAnimation, ElementType } from '../types'
+import type { ElementAnimation, ElementType } from '../types'
 import { EFFECTS } from './effects/index'
 import { KITSCH_TRANSITIONS, TRANSITIONS } from './effects/transitions'
+import type { MotionCategory } from './motion-category'
 import type { MotionKind } from './registry'
 
 /** where the picker lists an entry */
@@ -32,7 +33,8 @@ export type MotionGroup =
   | 'transition'
 
 /** what a document is for, as far as motion goes */
-export type MotionCategory = 'presentation' | 'website' | 'app' | 'video' | 'design' | 'print'
+export type { MotionCategory } from './motion-category'
+export { motionCategory } from './motion-category'
 
 export type Trigger = ElementAnimation['trigger']
 
@@ -1491,48 +1493,6 @@ export function registeredIds(): { effects: string[]; camera: string[]; transiti
 }
 
 // ── scope
-
-/** the motion category of each template category; every other one is print-first */
-const TEMPLATE_CATEGORIES: Readonly<Record<string, MotionCategory>> = {
-  presentation: 'presentation',
-  website: 'website',
-  'mobile-app': 'app',
-  video: 'video',
-  'mobile-video': 'video',
-  'social-story': 'video',
-  'social-post': 'design',
-  'vertical-post': 'design',
-  banner: 'design',
-  invitation: 'design',
-  card: 'design',
-  announcement: 'design',
-  // every design shown on screens moves (docs/spec/motion.md, 7.13)
-  quote: 'design',
-  poster: 'design',
-  flyer: 'design',
-  infographic: 'design',
-  'photo-collage': 'design',
-  'youtube-thumbnail': 'design',
-  logo: 'design',
-}
-
-/**
- * The document's motion category: a video document's is always video
- * (docs/spec/video.md, 1); else its template's gallery category when known, else its
- * kind (a design with timed pages is a video).
- */
-export function motionCategory(
-  doc: Pick<ArtboardDocument, 'kind' | 'pages' | 'width' | 'height'>,
-  templateCategory?: string,
-): MotionCategory {
-  if (doc.kind === 'video') return 'video'
-  if (templateCategory) return TEMPLATE_CATEGORIES[templateCategory] ?? 'print'
-  const kind = doc.kind ?? (doc.pages.length > 1 && doc.width > doc.height ? 'deck' : 'design')
-  if (kind === 'deck') return 'presentation'
-  if (kind === 'site') return 'website'
-  if (kind === 'app') return 'app'
-  return doc.pages.some((p) => p.advanceAfter !== undefined) ? 'video' : 'design'
-}
 
 /** the element effects to list for a category, a trigger and the selection's element types */
 export function effectsFor(opts: {
