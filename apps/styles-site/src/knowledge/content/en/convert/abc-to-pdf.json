@@ -140,7 +140,7 @@
     },
     {
       "q": "Can I add a chord accompaniment to the printout?",
-      "a": "Yes. Add a Pad or Bass line track in the **Tracks** tab. It plays from the chord symbols and prints in lighter ink while File › Export › Include accompaniment tracks is ticked. Untick it to print only the tune.",
+      "a": "Yes. Add a Pad or Bass line track in the **Tracks** tab. It plays from the chord symbols and prints in lighter ink while File › Export › **Score exports include accompaniment** is ticked. Untick it to print only the tune.",
       "src": [
         "docs/spec/music.md › Tracks in the panel",
         "docs/spec/music.md › Score PDF and image"

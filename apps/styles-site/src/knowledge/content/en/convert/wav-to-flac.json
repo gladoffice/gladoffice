@@ -39,7 +39,7 @@
     },
     {
       "title": "Save as FLAC",
-      "text": "Choose File › Save As, pick **FLAC Audio, Lossless (.flac)** under Save as type, and save. The new file keeps the name with the new extension.",
+      "text": "Choose File › Save As, pick **FLAC Audio, 16-bit (.flac)** under Save as type, and save. The new file keeps the name with the new extension.",
       "src": [
         "packages/ui/src/strings-file-menu.ts en.saveAs",
         "apps/web/src/i18n/en.ts saveFormatLabel, saveFormat_flac",

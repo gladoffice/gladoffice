@@ -38,7 +38,7 @@
     },
     {
       "title": "Choose what to print",
-      "text": "In the File menu, tick or untick **Include accompaniment tracks**. The drums of a MIDI file are accompaniment tracks.",
+      "text": "In the File menu, tick or untick **Score exports include accompaniment**. The drums of a MIDI file are accompaniment tracks.",
       "src": [
         "apps/music/src/strings.ts exportAccompaniment",
         "docs/spec/music.md › MIDI"
@@ -132,7 +132,7 @@
     },
     {
       "q": "Can I print only the melody?",
-      "a": "Yes. Untick **Include accompaniment tracks** to leave the drums out. To leave out a notes track, delete it in the **Tracks** tab before you export; undo brings it back.",
+      "a": "Yes. Untick **Score exports include accompaniment** to leave the drums out. To leave out a notes track, delete it in the **Tracks** tab before you export; undo brings it back.",
       "src": [
         "docs/spec/music.md › Score PDF and image",
         "docs/spec/music.md › Tracks in the panel"
