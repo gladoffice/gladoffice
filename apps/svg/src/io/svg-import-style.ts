@@ -95,6 +95,11 @@ export const XML_NAME = /^[A-Za-z_][\w.-]*$/
  */
 export interface SvgImportOptions {
   measureBBox?(markup: string, element?: Element): SvgRect | null
+  /**
+   * Keep each `data-gladoffice-bone` group as a group attached to that bone (a library
+   * asset, docs/spec/svg-asset-library.md, 11) instead of dropping the wrapper.
+   */
+  boneGroups?: boolean
 }
 
 export interface WarningList {
@@ -163,6 +168,7 @@ export interface ImportContext {
   viewport: { width: number; height: number }
   foreignCount: number
   hoistedCount: number
+  boneGroups: boolean
 }
 
 export const DEFAULT_STYLE: StyleState = {

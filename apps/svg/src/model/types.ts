@@ -202,6 +202,25 @@ export interface IkConstraint {
   bend: 1 | -1
 }
 
+/** A named colour of a library asset (docs/spec/svg-asset-library.md, 3). */
+export interface Swatch {
+  id: string
+  color: string
+  /** named variants of the same material: shade, deep, light, rim */
+  tones?: Record<string, string>
+}
+
+/** What an opened library asset was (docs/spec/svg-asset-library.md, 11). */
+export interface AssetInfo {
+  id: string
+  /** `humanoid-v1`, `quadruped-v1`, `parts` or `none` */
+  rig: string
+  /** `side`, `front`, `three-quarter`, `top` or `icon` */
+  view: string
+  /** the asset's own values for the rig's standard poses */
+  poses?: Record<string, Record<string, number>>
+}
+
 export interface Project {
   version: 1
   id: string
@@ -221,4 +240,7 @@ export interface Project {
   /** root bones and each bone's children are ordered by this list (display order) */
   boneOrder?: BoneId[]
   ik?: IkConstraint[]
+  /** the swatches of an opened library asset; elements name them in `data-gladoffice-swatch` */
+  swatches?: Swatch[]
+  asset?: AssetInfo
 }
