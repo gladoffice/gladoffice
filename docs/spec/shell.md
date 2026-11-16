@@ -1764,6 +1764,51 @@ opens a new document`, `/new/xlsx saves as .xlsx`, `/new/pptx saves as .pptx`,
   `/new/md saves as .md`, `/new/music opens a new song`, `an unknown /new type opens Home`,
   `/new opens Home`.
 
+## Batch convert page (owner, 2026-11-16, Alpha)
+
+- **Home card.** The last create card, after Other viewers: **Batch convert** (`label_convert`,
+  `description_convert` "Convert many files at once: documents, sheets, pictures, sound and
+  more", `lucide` `files` icon, neutral like Other viewers), a link to `#/convert`. No format
+  bubbles, no template count; Hide and Move like the other cards; a layout saved before it
+  existed gets it after Other viewers. Other viewers and Batch convert are the two **page
+  cards**: each is one entry of `homePageCards` in `apps/web/src/shell-registry.ts` (`id`,
+  `route`, `icon`), which Home, its hidden-items list, the layout's card list
+  (`home-layout.ts`) and the command palette read; nothing else names them one by one.
+- **Command palette.** "Batch convert" (`label_convert`) after the New entries goes to
+  `#/convert`. (The command palette list above gains it.)
+- **The page** (`#/convert`; conversions.md, 10): shown in Home's place like the Other viewers
+  page, with a Back to Home link and the heading "Batch convert"; its component, runner and
+  data load the first time it opens. Its address follows the links-to-routes rule: the card
+  and the palette entry are `<a href="#/convert">` handled in-app only for an unmodified
+  primary click (`plainClick`).
+- **Prefilled route.** `#/convert?to=<ext>&from=<ext>[,<ext>…]` (conversions.md, 10.4):
+  `to` preselects One format for all with that target, `from` limits Add files. Knowledge
+  pages link to it.
+- **Path redirects on the main site** (as New links; owner, 2026-11-16): the exact path
+  `/convert` goes to `/#/convert` and `/viewers` to `/#/viewers`, 302, keeping the query
+  (`/convert?to=pdf` reaches the page with `to=pdf`: the app reads the query from the hash
+  or, as a host may leave it, from the search). Never `/convert/*`: the converter's files
+  live under `/convert/manifest.json` and `/convert/<module>.<hash>/`. The Knowledge site's
+  conversion pages moved from `/convert` to `/conversions` so that `/convert` is the app's
+  (knowledge-site.md). The app itself has no language paths (a deep link takes `?lang=`),
+  so no redirect is repeated under a language prefix. `apps/web/public/_redirects` holds the
+  rules; `vite dev`, `vite preview` (`config/new-links.ts`), the static server used for
+  previews and the 4179 routing (`tools/serve-static.mjs`, which reads `_redirects` with
+  exact-path matching), the deploy check and the service worker's offline navigation do the
+  same (`apps/web/STATIC-HOSTING.md`).
+- **Other viewers page.** Its Batch convert images button is gone (viewers.md, Shell).
+- Tests: `Home ends with Other viewers and Batch convert, both page cards from the
+  registry` (`apps/web/tests/components/home.test.ts`), `the page cards are registry
+  entries` (`apps/web/tests/shell-registry.test.ts`), `a layout saved before Batch convert
+  gets it after Other viewers` (`apps/web/tests/home-layout.test.ts`), `the command palette
+  offers Batch convert` (`apps/web/tests/components/command-palette.test.ts`), `the convert
+  route reads to and from from the hash or the search` (`apps/web/tests/convert-route.test.ts`),
+  `/convert and /viewers redirect to their hash routes with the query, /convert/ files do
+  not` (`apps/web/tests/new-link-redirect.test.ts`), `the dev and preview servers redirect
+  /convert and /viewers` and the service worker's offline redirect
+  (`apps/web/tests/service-worker-cache.test.ts`); E2E `e2e/web/batch-convert.spec.ts`
+  (conversions.md, 10.5) and `/convert?to=pdf opens Batch convert with PDF chosen`.
+
 ## Deep links (owner decisions, 2026-10-28)
 
 Other sites of ours (the style site, `docs/spec/styles-site.md`) link into the app with two
@@ -2041,7 +2086,9 @@ file is written`, `Save As preselects the format the editor's title names`. Save
   export arrives, fails, times out or the signal aborts. That editor talks only to the
   asking frame, never to the shell: it opens no tab and leaves no recent file or
   recovery copy. Failures reject with an `Error` already in the user's language; an
-  abort rejects with an `AbortError`. Acceptance: `shell converts an Office file to PDF
+  abort rejects with an `AbortError`. The hidden frame is `apps/web/src/hidden-editor.ts`
+  (`openHidden`), shared with Batch convert (conversions.md 10.3), which also mounts page
+  kinds in a hidden container of the shell page. Acceptance: `shell converts an Office file to PDF
 in a hidden editor` (`apps/web/tests/components/office-pdf.test.ts`), `a Word document becomes a
 PDF through the PDF editor's platform` (`e2e/web/pdf-office-convert.spec.ts`).
 - **Capture timeout.** A capture fails after 120 s without an answer. An editor whose
@@ -2548,7 +2595,7 @@ Ctrl/⌘K opens the palette, unless the focused editor has its own Ctrl/⌘K (Do
 Sheets insert a link, Design opens its own commands): the editor's meaning wins, as
 in the desktop suites, and the palette opens from any editor that leaves the key
 unused. It offers: a new document for each of Home's create cards, in Home's order, with the
-card's name and action (`homeCategories`, `createNew`: New Website opens a blank website as the
+card's name and action, then Batch convert (Batch convert page, above) (`homeCategories`, `createNew`: New Website opens a blank website as the
 Website & App card does, New Video a blank video; owner decision, 2026-11-14), open file (any, or a PDF), About GladOffice, Install
 app (see Install), save and save as (while an editor tab is active), Home, switch tab, theme, language, AI
 settings, and opening or closing the AI assistant (while a provider is configured
@@ -2646,7 +2693,14 @@ Editor wrappers supply commands only. Only the trigger's background colours vary
 The shared component owns the font, size, padding, radius, border, text colour,
 hover/active/focus effects, transitions, opening and closing motion, positioning,
 menu width, item height, separators, checked items and keyboard behaviour. No editor
-overrides these styles. Menu command lists may differ. File menus and submenus are
+overrides these styles. Every `file-menu.css` rule that sets an element's margin, padding
+or border has at least two classes' specificity, so an editor's scoped reset
+(`.gladoffice-artboard *` sets them to zero) cannot tie with it and win by load order;
+every focus rule that sets an outline outranks an editor's keyboard focus rule (Artboard's
+`.gladoffice-artboard .artboard-root :where(button, …):focus-visible`, three classes' weight).
+Acceptance: `the File menu's box rules outrank an editor's scoped reset` and `the File
+menu's focus rings outrank an editor's keyboard focus rule`
+(`packages/ui/tests/file-menu.test.ts`). Menu command lists may differ. File menus and submenus are
 implemented in this shared component. Docs' File › Export
 submenu contains the two HTML formats; PDF and page-image exports keep their File entries
 ([docs-export-lifecycle.md](docs-export-lifecycle.md)). Opening with a click or the

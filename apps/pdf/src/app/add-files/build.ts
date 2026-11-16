@@ -9,8 +9,7 @@ import { A4, LETTER, createBlankDocument } from '@/engine/pdfium/create';
 import { PdfDocument } from '@/engine/pdfium/document';
 import { deletePages, importPages, insertBlankPage } from '@/engine/pdfium/pages';
 import { isPdfError } from '@/engine/errors';
-import { imagesToPdf, jpegSize, pictureToImage, type ImageInput } from '@/engine/convert';
-import { decodeImageForEmbed } from '@/engine/text/util/imagePicking';
+import { pictureToPdf } from '@/picture-pdf';
 import { getPlatform } from '@/platform';
 import { UserFacingError, errorMessage } from '@/app/error-message';
 import {
@@ -29,38 +28,6 @@ export type Piece =
 
 const HTML_MARGIN = 36;
 const MAX_TEXT_BYTES = 5 * 1024 * 1024;
-const MM = 72 / 25.4;
-
-function mimeFor(name: string): string {
-  const ext = name.split('.').pop()?.toLowerCase() ?? '';
-  if (ext === 'jpg' || ext === 'jpeg') return 'image/jpeg';
-  return ['png', 'gif', 'webp', 'bmp'].includes(ext) ? `image/${ext}` : 'application/octet-stream';
-}
-
-/** Decode a picture file into an engine image (JPEGs pass through). */
-async function decodeImageInput(file: { name: string; bytes: Uint8Array }): Promise<ImageInput> {
-  const size = jpegSize(file.bytes);
-  const blob = new File([file.bytes as BlobPart], file.name, { type: mimeFor(file.name) });
-  const { decoded, jpegBytes } = await decodeImageForEmbed(blob);
-  return {
-    name: file.name,
-    width: decoded.width,
-    height: decoded.height,
-    rgba: decoded.rgba,
-    jpeg: jpegBytes,
-    dpi: size?.dpi,
-  };
-}
-
-/**
- * The picture editor's decoder (docs/spec/conversions.md, 8. PDF), loaded only for the
- * pictures the browser does not draw. The package exports no `decode`, so its codec
- * module is imported by path.
- */
-async function loadPictureDecoder() {
-  const { decode } = await import('../../../../../packages/image-editor/src/codec');
-  return async (picture: Blob) => (await decode(picture)).pixels;
-}
 
 function text(entry: FileEntry): string {
   if (entry.bytes.length > MAX_TEXT_BYTES) throw new UserFacingError(t('html.tooLarge'));
@@ -78,10 +45,7 @@ async function toPdf(
     case 'pdf':
       return entry.bytes;
     case 'image':
-      return imagesToPdf([await pictureToImage(entry, decodeImageInput, loadPictureDecoder)], {
-        pageSize: options.imagePage,
-        margin: options.imageMargin * MM,
-      });
+      return pictureToPdf(entry, { pageSize: options.imagePage, margin: options.imageMargin });
     case 'html':
     case 'markdown': {
       let html = text(entry);

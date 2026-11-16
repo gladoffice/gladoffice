@@ -2784,4 +2784,6 @@ export default {
   'Drop your video here': 'Sleep je video hierheen',
   'Drop your screenshot here': 'Sleep je schermafbeelding hierheen',
   'Upload video': 'Video uploaden',
+  'Some fonts could not be downloaded: {fonts}. Exported with fallback fonts.':
+    'Sommige lettertypen konden niet worden gedownload: {fonts}. Geëxporteerd met vervangende lettertypen.',
 } satisfies Record<MessageKey, string>

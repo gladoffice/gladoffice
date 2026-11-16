@@ -1,0 +1,219 @@
+// SPDX-License-Identifier: Apache-2.0
+// @vitest-environment jsdom
+// The Batch convert page (docs/spec/conversions.md, 10.2 and 10.5; shell.md, Batch convert page).
+import { afterEach, beforeEach, expect, it, vi, type Mock } from 'vitest'
+import type { OfficeFile } from '@gladoffice/platform'
+import { flushSync, mount, unmount } from 'svelte'
+import { fireEvent, within } from '@testing-library/dom'
+
+vi.mock('../../src/lib/workspace.svelte', () => ({
+  activate: vi.fn(),
+  exportFromEditor: vi.fn(async () => true),
+}))
+vi.mock('@gladoffice/platform/yield-to-main', () => ({ nextPaint: async () => {} }))
+
+import ConvertPage from '../../src/components/ConvertPage.svelte'
+import type { ConvertEngine } from '../../src/convert-engine'
+import { setLanguage } from '../../src/i18n/runtime.svelte'
+import { ui } from '../../src/lib/ui.svelte'
+
+let component: ReturnType<typeof mount> | undefined
+let engine: ConvertEngine
+let exportFile: Mock<(file: OfficeFile) => Promise<boolean>>
+beforeEach(() => {
+  ui.page = 'convert'
+  exportFile = vi.fn(async () => true)
+  engine = {
+    convertFiles: vi.fn<ConvertEngine['convertFiles']>(async (jobs, { progress }) => {
+      for (const [index, job] of jobs.entries()) progress?.(index + 1, jobs.length, job.file.name)
+      return {
+        files: jobs.map((job) => ({
+          name: job.file.name.replace(/\.\w+$/, `.${job.choice!.target.ext}`),
+          bytes: new Uint8Array([1]),
+          mimeType: 'application/octet-stream',
+        })),
+        skipped: [],
+        canceled: false,
+      }
+    }),
+    convertedOutput: vi.fn<ConvertEngine['convertedOutput']>(async (files) =>
+      files[0] ? { id: 'out', lastModified: 0, ...files[0] } : null,
+    ),
+  }
+})
+afterEach(async () => {
+  if (component) await unmount(component)
+  component = undefined
+  document.body.replaceChildren()
+  await setLanguage('en')
+})
+
+function show(query = ''): HTMLElement {
+  const target = document.createElement('div')
+  document.body.append(target)
+  component = mount(ConvertPage, {
+    target,
+    props: { query, engine: async () => engine, exportFile },
+  })
+  flushSync()
+  return target
+}
+
+async function add(target: HTMLElement, ...names: string[]): Promise<void> {
+  const input = target.querySelector<HTMLInputElement>('[data-convert-input]')!
+  const before = target.querySelectorAll('[data-convert-files] li').length
+  const files = names.map((name) => new File([new Uint8Array([0])], name))
+  Object.defineProperty(input, 'files', { configurable: true, value: files })
+  fireEvent.change(input)
+  await vi.waitFor(() =>
+    expect(target.querySelectorAll('[data-convert-files] li')).toHaveLength(before + names.length),
+  )
+  flushSync()
+}
+
+const rows = (target: HTMLElement) =>
+  [...target.querySelectorAll<HTMLElement>('[data-convert-files] li')].map((row) =>
+    [...row.querySelectorAll('span')].map((span) => span.textContent!.trim()),
+  )
+const values = (select: HTMLSelectElement) => [...select.options].map((option) => option.value)
+
+it('one format for all marks the files that cannot be written in it', async () => {
+  const target = show('to=pdf')
+  await add(target, 'report.docx', 'song.mp3', 'blob.bin')
+  // the route chose One format for all, PDF
+  expect(target.querySelector<HTMLInputElement>('[data-convert-mode="all"]')!.checked).toBe(true)
+  expect(target.querySelector<HTMLSelectElement>('[data-convert-all-target]')!.value).toBe('pdf')
+  expect(rows(target)).toEqual([
+    ['report.docx', 'Document', 'PDF Document (.pdf)'],
+    ['song.mp3', 'Audio', 'Cannot be converted to PDF Document (.pdf)'],
+    ['blob.bin', '', 'Cannot be converted'],
+  ])
+  // the run converts only the file that can be written, and lists the others with their reasons
+  fireEvent.click(target.querySelector('[data-convert-run]')!)
+  await vi.waitFor(() => expect(exportFile).toHaveBeenCalledTimes(1))
+  const [jobs] = vi.mocked(engine.convertFiles).mock.calls[0]!
+  expect(jobs.map((job) => [job.file.name, job.choice!.kind, job.choice!.target.ext])).toEqual([
+    ['report.docx', 'docs', 'pdf'],
+  ])
+  expect(exportFile.mock.calls[0]![0]).toMatchObject({ name: 'report.pdf' })
+  flushSync()
+  const skipped = target.querySelector<HTMLElement>('[data-convert-skipped]')!
+  expect(skipped.textContent).toContain('song.mp3')
+  expect(skipped.textContent).toContain('Cannot be converted to PDF Document (.pdf)')
+  expect(skipped.textContent).toContain('blob.bin')
+})
+
+it('a format per type offers only each category’s real targets', async () => {
+  const target = show()
+  await add(target, 'report.docx', 'photo.png', 'song.mp3')
+  // two or more categories: a format per type, one menu per category present
+  expect(target.querySelector<HTMLInputElement>('[data-convert-mode="per-type"]')!.checked).toBe(
+    true,
+  )
+  const menu = (category: string) =>
+    target.querySelector<HTMLSelectElement>(`[data-convert-target="${category}"]`)!
+  expect(target.querySelectorAll('[data-convert-target]')).toHaveLength(3)
+  expect(values(menu('audio'))).toEqual(['wav', 'flac', 'mp3', 'm4a', 'ogg'])
+  expect(values(menu('images'))).toContain('webp')
+  expect(values(menu('images'))).not.toContain('docx')
+  expect(values(menu('docs'))).toContain('pdf')
+  expect(values(menu('docs'))).not.toContain('mp3')
+  // each starts at its first target that is not the files' own format
+  expect(menu('audio').value).toBe('wav')
+  expect(menu('images').value).not.toBe('png')
+  expect(menu('docs').value).not.toBe('docx')
+  // the label names the type as Save As does
+  expect(menu('audio').selectedOptions[0]!.textContent).toBe('WAV Audio, 16-bit (.wav)')
+  // the chosen targets go to the runner
+  menu('images').value = 'webp'
+  fireEvent.change(menu('images'))
+  flushSync()
+  fireEvent.click(target.querySelector('[data-convert-run]')!)
+  await vi.waitFor(() => expect(engine.convertFiles).toHaveBeenCalled())
+  const [jobs] = vi.mocked(engine.convertFiles).mock.calls[0]!
+  expect(jobs.map((job) => job.choice!.target.ext)).toEqual([menu('docs').value, 'webp', 'wav'])
+})
+
+it('options show only for chosen targets that have them', async () => {
+  const target = show()
+  await add(target, 'report.docx', 'photo.png', 'song.wav')
+  const menu = (category: string) =>
+    target.querySelector<HTMLSelectElement>(`[data-convert-target="${category}"]`)!
+  const choose = (category: string, ext: string) => {
+    menu(category).value = ext
+    fireEvent.change(menu(category))
+    flushSync()
+  }
+  const has = (selector: string) => target.querySelector(selector) !== null
+  choose('docs', 'pdf')
+  choose('audio', 'flac')
+  choose('images', 'png')
+  // PNG has no quality, but Resize; no bitrate for FLAC, no page for a Docs PDF
+  expect(has('[data-convert-quality]')).toBe(false)
+  expect(has('[data-convert-resize]')).toBe(true)
+  expect(has('[data-convert-bitrate]')).toBe(false)
+  expect(has('[data-convert-page-size]')).toBe(false)
+  // WebP: the Image editor's start quality
+  choose('images', 'webp')
+  expect(target.querySelector<HTMLInputElement>('[data-convert-quality]')!.value).toBe('90')
+  // MP3: Audio's bitrates and default
+  choose('audio', 'mp3')
+  const bitrate = target.querySelector<HTMLSelectElement>('[data-convert-bitrate]')!
+  expect(values(bitrate)).toEqual(['96', '128', '160', '192', '256', '320'])
+  expect(bitrate.value).toBe('192')
+  // pictures to PDF: page size, and a margin on A4 and Letter only
+  choose('images', 'pdf')
+  expect(has('[data-convert-quality]')).toBe(false)
+  expect(has('[data-convert-resize]')).toBe(false)
+  const page = target.querySelector<HTMLSelectElement>('[data-convert-page-size]')!
+  expect(page.value).toBe('fit')
+  expect(has('[data-convert-margin]')).toBe(false)
+  page.value = 'a4'
+  fireEvent.change(page)
+  flushSync()
+  expect(target.querySelector<HTMLInputElement>('[data-convert-margin]')!.value).toBe('10')
+  // the run takes them
+  fireEvent.click(target.querySelector('[data-convert-run]')!)
+  await vi.waitFor(() => expect(engine.convertFiles).toHaveBeenCalled())
+  expect(vi.mocked(engine.convertFiles).mock.calls[0]![1].settings).toEqual({
+    pdf: { pageSize: 'a4', margin: 10 },
+    bitrate: 192,
+  })
+})
+
+it("the route's to and from preselect the target and the accepted types", async () => {
+  let target = show('to=.PDF&from=docx,.MD,nope')
+  const input = () => target.querySelector<HTMLInputElement>('[data-convert-input]')!
+  expect(input().accept).toBe('.docx,.md')
+  expect(target.querySelector<HTMLInputElement>('[data-convert-mode="all"]')!.checked).toBe(true)
+  expect(target.querySelector<HTMLSelectElement>('[data-convert-all-target]')!.value).toBe('pdf')
+  await unmount(component!)
+  target.remove()
+  // unknown values are ignored: no preselection, every opened type accepted
+  target = show('to=nope&from=nope')
+  expect(target.querySelector('[data-convert-all-target]')).toBeNull()
+  expect(input().accept.split(',')).toEqual(expect.arrayContaining(['.docx', '.png', '.mp3']))
+})
+
+it('the page shows progress at once, and Cancel exports nothing', async () => {
+  let release: () => void = () => {}
+  engine.convertFiles = vi.fn<ConvertEngine['convertFiles']>(
+    (_jobs, { signal }) =>
+      new Promise((resolve) => {
+        release = () => resolve({ files: [], skipped: [], canceled: !!signal?.aborted })
+      }),
+  )
+  const target = show('to=pdf')
+  await add(target, 'a.docx', 'b.docx')
+  fireEvent.click(target.querySelector('[data-convert-run]')!)
+  await vi.waitFor(() =>
+    expect(target.querySelector('[data-convert-progress]')?.textContent?.trim()).toBe(
+      '1 of 2: a.docx',
+    ),
+  )
+  fireEvent.click(target.querySelector('[data-convert-cancel]')!)
+  release()
+  await vi.waitFor(() => expect(target.querySelector('[data-convert-cancel]')).toBeNull())
+  expect(target.textContent).toContain('Canceled: nothing was exported.')
+  expect(exportFile).not.toHaveBeenCalled()
+})

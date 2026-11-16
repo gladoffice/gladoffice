@@ -174,6 +174,24 @@ describe('service worker across a release', () => {
     expect(await next.get('new/doc')).toBeUndefined()
   })
 
+  it('redirects /convert and /viewers to their hash routes offline, never /convert/ files', async () => {
+    // docs/spec/shell.md, Batch convert page
+    const next = worker('v2', [], new Map())
+    await next.install()
+    // the converter's files and other paths are no redirect
+    for (const path of ['convert/', 'convert/manifest.json', 'viewers/x'])
+      expect((await next.navigate(path))?.status, path).not.toBe(302)
+    next.network.mockRejectedValue(new TypeError('Failed to fetch'))
+    for (const [path, location] of [
+      ['convert?to=pdf', `${SCOPE}?to=pdf#/convert`],
+      ['viewers?lang=fr', `${SCOPE}?lang=fr#/viewers`],
+    ]) {
+      const response = await next.navigate(path!)
+      expect(response?.status, path).toBe(302)
+      expect(response!.headers.get('Location')).toBe(location)
+    }
+  })
+
   it('leaves the style site to the network', async () => {
     // even a style-site file the build listed (it never should) is not answered
     const next = worker('v2', ['styles/index.html', 'styles/_astro/site.css'], new Map())
@@ -520,8 +538,9 @@ describe('service worker across a release', () => {
       const stores = new Map<string, MemoryCache>()
       const next = release('v2', stores)
       await next.activate()
+      // the bare /convert is the app's Batch convert page now (shell.md, Batch convert page)
       for (const path of [
-        'convert',
+        'conversions',
         'convert/docx-to-pdf',
         'convert/7z-to-zip',
         'de/convert/a-to-b',

@@ -87,6 +87,7 @@ describe('TSV', () => {
       handleRibbonCommand(
         {
           univerRef: { current: { univerAPI: { getActiveWorkbook: () => null } } },
+          lazyWorkbookRef: { current: null },
           handleExportCsv: handleExport,
         } as never,
         'export-tsv',
@@ -180,6 +181,7 @@ describe('Export CSV wiring', () => {
     const handleExportCsv = vi.fn(async () => {})
     const ctx = {
       univerRef: { current: { univerAPI: { getActiveWorkbook: () => null } } },
+      lazyWorkbookRef: { current: null },
       handleExportCsv,
     }
     handleRibbonCommand(ctx as never, 'export-csv')

@@ -89,6 +89,31 @@ it('the command palette offers New for every Home card and New Website opens a w
   )
 })
 
+it('the command palette offers Batch convert', () => {
+  stubDialog()
+  component = mount(PaletteHarness, { target: document.body })
+  flushSync()
+  const view = within(document.body)
+  fireEvent.click(view.getByRole('button', { name: 'Open commands' }))
+  flushSync()
+  // right after the New entries (docs/spec/shell.md, Command palette)
+  const ids = view.getAllByRole('option').map((option) => option.id)
+  expect(ids.indexOf('command-page-convert')).toBe(homeCategories.length)
+  expect(ids).not.toContain('command-page-viewers')
+  const search = view.getByRole('searchbox', { name: 'Type a command' })
+  fireEvent.input(search, { target: { value: 'Batch convert' } })
+  flushSync()
+  expect(view.getAllByRole('option').map((option) => option.textContent?.trim())).toEqual([
+    'Batch convert',
+  ])
+  fireEvent.keyDown(search, { key: 'Enter' })
+  flushSync()
+  expect(ui.page).toBe('convert')
+  expect(location.hash).toBe('#/convert')
+  ui.page = undefined
+  history.replaceState(null, '', '#/home')
+})
+
 it('the command palette builds commands when opened and runs the chosen command', () => {
   Object.defineProperties(HTMLDialogElement.prototype, {
     showModal: {

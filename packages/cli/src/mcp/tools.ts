@@ -162,7 +162,7 @@ export function toolShape(
   const shape: ZodShape = {}
   for (const p of tool.positionals ?? []) {
     const note = remote && PATH_KEYS.has(p.key) ? REMOTE_PATH_NOTE : ''
-    const s = z.string().describe(p.description + note)
+    const s = (p.list ? z.array(z.string()) : z.string()).describe(p.description + note)
     shape[p.key] = p.optional ? s.optional() : s
   }
   for (const p of tool.params) {
@@ -235,7 +235,8 @@ export function buildArgv(tool: ResolvedTool, args: Record<string, unknown>): Bu
       if (!p.optional) throw new Error(`missing ${p.key}`)
       continue
     }
-    argv.push(String(v))
+    if (Array.isArray(v)) argv.push(...v.map(String))
+    else argv.push(String(v))
   }
   const inline: InlineFile[] = []
   for (const p of tool.params) {

@@ -18,7 +18,11 @@ import { tempDir, writeMinimalPdf } from './helpers'
 import { FAKE_TOOLS, liveEnv, shortHome, startFakeApp } from './live-helpers'
 
 // every tool, the 3D ones too, with the 3D switch on (docs/spec/scene3d.md, Feature switch)
-vi.mock('@gladoffice/platform/features', () => ({ FEATURE_3D: true, FEATURE_SVG: true, FEATURE_VIDEO: true }))
+vi.mock('@gladoffice/platform/features', () => ({
+  FEATURE_3D: true,
+  FEATURE_SVG: true,
+  FEATURE_VIDEO: true,
+}))
 
 const REPO = resolve(__dirname, '../../..')
 const DOCX = join(REPO, 'apps/docs/tests/pagination-corpus/docx/01-simple-english.docx')
@@ -208,6 +212,26 @@ describe('tools first covered here', () => {
     expect(strict.isError).toBe(true)
     expect(strict.text).toContain('amount')
   })
+
+  it('convert takes files and an out folder: one file at a time, a file with no route skipped', async () => {
+    writeFileSync(join(dir, 'batch-a.md'), '# A\n')
+    writeFileSync(join(dir, 'batch-b.txt'), 'no route')
+    const out = join(dir, 'batch')
+    const r = await ok('convert', {
+      files: [join(dir, 'batch-*.md'), join(dir, 'batch-b.txt')],
+      to: 'html',
+      out,
+    })
+    expect(r.detail.converted).toEqual([
+      { input: join(dir, 'batch-a.md'), output: join(out, 'batch-a.html') },
+    ])
+    expect(r.detail.skipped).toEqual([
+      expect.objectContaining({ reason: 'cannot convert .txt to .html', error: 'unsupported' }),
+    ])
+    // nothing converted: the refusal
+    const none = await call('convert', { files: [join(dir, 'batch-b.txt')], to: 'html', out })
+    expect(none.isError).toBe(true)
+  }, 120_000)
 
   it('slides_check checks an outline and a page; slides_replace rebuilds one slide', async () => {
     const deck = join(dir, 'deck')

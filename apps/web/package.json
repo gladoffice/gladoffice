@@ -30,6 +30,7 @@
     "@gladoffice/music-library": "*",
     "@gladoffice/office-convert": "*",
     "@gladoffice/image-editor": "*",
+    "@gladoffice/pdf": "*",
     "@gladoffice/platform": "*",
     "@gladoffice/pptx-artboard": "*",
     "@gladoffice/pptx-engine": "*",

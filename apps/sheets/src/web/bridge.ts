@@ -198,6 +198,8 @@ export interface SheetsBridgeOptions {
     request(
       format: TextFormat,
     ): WorkbookExportCsvRequest | string | null | Promise<WorkbookExportCsvRequest | string | null>
+    /** a partly loaded workbook loads in full; an AI's or a batch's Save As waits for it */
+    fullLoad?(): Promise<void>
   }
 }
 
@@ -658,12 +660,14 @@ export async function createSheetsBridge(
         else {
           if (!delimited) throw new Error(t('appSaveFailed'))
           const loss = await delimited.prepare()
-          const choice = loss ? await delimited.choose(target) : 'keep'
+          // an AI's or a batch's save asks nothing: the text keeps what it can (agent-rpc.md)
+          const choice = loss && !options?.agent ? await delimited.choose(target) : 'keep'
           if (choice === 'cancel') throw new DOMException('', 'AbortError')
           if (choice === 'xlsx') {
             target = 'xlsx'
             switchToXlsx = true
           } else {
+            if (options?.agent) await delimited.fullLoad?.()
             const request = await delimited.request(target)
             if (typeof request === 'string') throw new Error(request)
             if (!request) throw new Error(t('appSaveFailed'))
