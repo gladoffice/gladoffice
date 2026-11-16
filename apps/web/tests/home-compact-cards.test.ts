@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Compact create cards on short windows (docs/spec/shell.md, Home).
+// Compact create cards on short windows and one create card height (docs/spec/shell.md, Home).
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { expect, it } from 'vitest'
@@ -30,7 +30,7 @@ function rule(body: string, selector: string): string {
 it('the stylesheet makes the create cards compact on short desktop windows', () => {
   const compact = media('@media (min-width: 1051px) and (max-height: 760px)')
   // the description is visually hidden, not removed from the accessibility tree
-  const description = rule(compact, '.card-description')
+  const description = rule(compact, '.create-card .card-description')
   expect(description).toMatch(/position:\s*absolute/)
   expect(description).toMatch(/clip-path:\s*inset\(50%\)/)
   expect(description).not.toMatch(/display:\s*none/)
@@ -40,4 +40,13 @@ it('the stylesheet makes the create cards compact on short desktop windows', () 
   const grid = rule(compact, '.create-grid')
   expect(grid).toMatch(/row-gap:/)
   expect(grid).not.toMatch(/--(room|rows|columns|cards):/)
+})
+
+it('every create card has one height: two description lines, ellipsis, equal rows', () => {
+  // outside any media block: the first top-level rule of each selector
+  const description = rule(css, '.create-card .card-description')
+  expect(description).toMatch(/-webkit-line-clamp:\s*2/)
+  expect(description).toMatch(/overflow:\s*hidden/)
+  expect(description).toMatch(/height:\s*calc\(2em \* 1\.45\)/)
+  expect(rule(css, '.create-grid')).toMatch(/grid-auto-rows:\s*1fr/)
 })

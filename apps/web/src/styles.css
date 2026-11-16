@@ -401,6 +401,9 @@ h2 {
   --columns: var(--columns-1, 1);
   display: grid;
   grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  /* every row as tall as the tallest, so all cards share one height even where a long
+     name wraps (docs/spec/shell.md, Home › Create card height) */
+  grid-auto-rows: 1fr;
   /* rows leave room for the format bubbles below a card and the template count above
      the next one */
   gap: calc(var(--bubble-reach) + 20px) var(--column-gap);
@@ -748,6 +751,17 @@ a.create-card.drop-target {
   color: var(--text-tertiary);
   line-height: 1.45;
 }
+/* One card height whatever the description's length (docs/spec/shell.md, Home › Create
+   card height): the description always takes exactly two lines, a longer one ends in an
+   ellipsis and its full text is the description's title. */
+.create-card .card-description {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  height: calc(2em * 1.45);
+}
 /* Compact cards on a short desktop window, so the Templates heading stays above the fold
    (docs/spec/shell.md, Home › Compact create cards on short windows): the description is
    visually hidden but stays in the accessibility tree; the format bubbles and the
@@ -760,7 +774,7 @@ a.create-card.drop-target {
   .create-card {
     --card-padding: 10px;
   }
-  .card-description {
+  .create-card .card-description {
     position: absolute;
     width: 1px;
     height: 1px;
