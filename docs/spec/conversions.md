@@ -562,7 +562,9 @@ nobody keeps a second copy.
   `apps/sheets/src/web/sheets-converter.ts`, `apps/audio/src/formats.ts`,
   `packages/ebook/src/convert/index.ts`; where a list is still built inside a mount or an
   `open()`, it moves to such a module first and the mount uses it), so the editor and the
-  table cannot drift. Runtime probes (WebP writing, WebCodecs AAC and Opus, the office
+  table cannot drift. The option start values the Batch convert page shows (`settings`) come
+  from the same modules, so the page loads no editor code for them (a static import of Audio's
+  `formats.ts` split Audio's own chunks and broke its first-open budget, 2026-11-16). Runtime probes (WebP writing, WebCodecs AAC and Opus, the office
   converter's legacy formats) are recorded as a `needs` flag on the target, not decided
   at generation time.
 - `packages/platform/src/conversions.ts` is the typed reader (data only, no browser
@@ -585,6 +587,12 @@ nobody keeps a second copy.
     /** a browser capability the target depends on, probed at run time */
     needs?: 'webp' | 'aac' | 'opus' | 'office-converter' | 'video-encoder'
     notice?: 'macros' | 'lossy' | 'converter'
+    /** what its Save As asks for, with the editor's start values (the Picture editor's
+     *  QUALITY_START for JPEG, WebP and AVIF; Audio's BITRATES for MP3 and Ogg) */
+    settings?: {
+      quality?: { start: number }
+      bitrate?: { choices: number[]; start: number }
+    }
   }
   interface KindConversions {
     kind: EditorKind

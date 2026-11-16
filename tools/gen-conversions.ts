@@ -30,7 +30,8 @@ import {
 } from '../apps/music/src/formats'
 import { FORMATS as PICTURE_FORMATS } from '../packages/image-editor/src/save-formats'
 import { BATCH_TARGETS } from '../packages/image-editor/src/batch/batch'
-import { FORMATS as AUDIO_FORMATS } from '../apps/audio/src/formats'
+import { QUALITY_START } from '../packages/image-editor/src/codec'
+import { BITRATES, FORMATS as AUDIO_FORMATS } from '../apps/audio/src/formats'
 import { EXPORTS as SCENE_EXPORTS, FORMATS as SCENE_FORMATS } from '../apps/scene3d/src/formats'
 import { bookConverters } from '../packages/ebook/src/convert/index'
 import { videoFormats } from '../packages/viewer-video/src/formats'
@@ -309,6 +310,30 @@ const sourcesOf = (kind: EditorKind): string[] => [
   ]),
 ]
 
+/**
+ * the options a target's Save As asks for, with the editor's start values (conversions.md,
+ * 10.1): the Batch convert page shows them without loading any editor
+ */
+function withSettings(kind: EditorKind, target: ConversionTarget): ConversionTarget {
+  const mime = PICTURE_FORMATS.find((format) => format.id === target.id)?.mimeType
+  const quality =
+    target.via === 'picture-batch' && mime
+      ? QUALITY_START[mime as keyof typeof QUALITY_START]
+      : undefined
+  const bitrate =
+    kind === 'audio' && target.via === 'save'
+      ? BITRATES[target.id as keyof typeof BITRATES]
+      : undefined
+  if (quality === undefined && !bitrate) return target
+  return {
+    ...target,
+    settings: {
+      ...(quality !== undefined ? { quality: { start: quality } } : {}),
+      ...(bitrate ? { bitrate: { choices: [...bitrate.choices], start: bitrate.start } } : {}),
+    },
+  }
+}
+
 async function generateConversions(): Promise<ConversionTable> {
   const lists = await kindLists()
   const registry = kindRegistry as Record<EditorKind, KindEntry>
@@ -319,7 +344,7 @@ async function generateConversions(): Promise<ConversionTable> {
       category: kind === 'image' || kind === 'svg' ? 'images' : kind,
       ...(feature ? { feature } : {}),
       opens: [...extensions],
-      targets: merge(sourcesOf(kind), lists[kind]),
+      targets: merge(sourcesOf(kind), lists[kind]).map((target) => withSettings(kind, target)),
     }
   })
   return {

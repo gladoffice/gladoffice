@@ -33,6 +33,28 @@ describe('the conversion table', () => {
     expect(checkedIn).toBe(await conversionsJson())
   })
 
+  it("the option start values are the editors' own, so Batch convert loads no editor for them", () => {
+    // generated from the Picture editor's QUALITY_START and Audio's BITRATES (the test above
+    // keeps them equal); only the targets whose Save As asks for them carry them
+    const withSettings = conversions.flatMap(({ kind, targets }) =>
+      targets.flatMap((target) =>
+        target.settings ? [[kind, target.ext, target.settings] as const] : [],
+      ),
+    )
+    expect(withSettings.map(([kind, ext]) => `${kind}:${ext}`)).toEqual([
+      ...['image:jpg', 'image:webp', 'image:avif', 'svg:jpg', 'svg:webp', 'svg:avif'],
+      ...['audio:mp3', 'audio:ogg'],
+    ])
+    const audio = conversions.find((entry) => entry.kind === 'audio')!.targets
+    expect(audio.find((target) => target.ext === 'mp3')!.settings!.bitrate!.start).toBe(192)
+    // the page itself imports no editor module for them
+    const page = readFileSync(
+      new URL('../src/components/ConvertPage.svelte', import.meta.url),
+      'utf8',
+    )
+    expect(page).not.toMatch(/@gladoffice\/(audio|image-editor)/)
+  })
+
   it('every target extension has a Save as type label', () => {
     const missing = conversions.flatMap(({ kind, targets }) =>
       targets
