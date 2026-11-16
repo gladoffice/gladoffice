@@ -18,6 +18,7 @@ export const CATEGORY_MODES: Readonly<Record<string, AnimateMode>> = {
   website: 'web',
   'mobile-app': 'app',
   'social-post': 'intro',
+  'vertical-post': 'intro',
   banner: 'intro',
   invitation: 'intro',
   card: 'intro',
