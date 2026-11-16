@@ -1498,13 +1498,19 @@ rel="canonical">` (the production URL from `GLADOFFICE_SITE_URL`); `og:type`
     routes), so it has no `hreflang`; its locale is `en_US` with the 21 interface
     languages as alternates, its title is `index.html`'s `<title>`, and its description
     comes from `site-meta.ts`. Pages not meant for search say `<meta name="robots"
-content="noindex">` and have no canonical or social tags: the 404 pages, the editor
-    frame (`editor.html`), the HTML-to-Word host (`html2docx.html`) and the present
-    frame (`web-present.html`). The connector page is a public guide and is indexed.
+content="noindex">` and have no canonical or social tags and are in no sitemap: the 404
+    pages and every helper page the build emits, that is every HTML entry of the build
+    (`vite.config.ts` `rollupOptions.input`) but the app page, every page in `public/`, and
+    the converter frame (`tools/lo-wasm/runtime/runner.html`, copied to
+    `convert/<module>.<hash>/runner.html`): today the editor frame (`editor.html`), the
+    HTML-to-Word host (`html2docx.html`), the present frame (`web-present.html`), the embed
+    frame (`embed-frame.html`) and the converter frame (2026-11-16). A new helper page is
+    covered by the test as soon as it is an entry. The connector page is a public guide and is
+    indexed.
     Acceptance (`apps/web/tests/site-meta.test.ts`): `the app page has description,
 canonical and social tags`, `every static page has canonical, hreflang, Open Graph and
-Twitter tags in its language`, `404 pages are not indexed`, `utility pages are not
-indexed`, `the social image is 1200 x 630 and absolute from the site URL`.
+Twitter tags in its language`, `404 pages are not indexed`, `every helper page of the
+build is noindex and in no sitemap`, `the social image is 1200 x 630 and absolute from the site URL`.
   - `apps/web/config/site-meta.ts` makes the JSON-LD, the sitemap and the schema files,
     and the dev server serves them at the same paths. No `window.gladoffice` page API yet
     (it needs a security review first).
