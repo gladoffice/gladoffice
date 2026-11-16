@@ -59,7 +59,7 @@ function inside(points, x, y) {
  * closed outlined shape whose round end shows at the joint rings it (the mannequin look);
  * the two side lines of a well-tucked joint cover about 120–180°.
  */
-export function visibleRing(pivot, shapes) {
+function visibleRing(pivot, shapes) {
   const bins = new Set()
   shapes.forEach((s, index) => {
     if (!s.stroked || !s.bone || s.points.length < 2) return
