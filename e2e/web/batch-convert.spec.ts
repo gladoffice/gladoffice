@@ -94,12 +94,12 @@ test('Batch convert turns a DOCX, an XLSX, a PNG and an MP3 into one ZIP and rep
     const all = (window as unknown as { convertHeap: { at: string; heap: number }[] }).convertHeap
     return [...all, { at: 'end', heap: heap?.usedJSHeapSize ?? 0 }]
   })
-  test.info().annotations.push({
-    type: 'heap',
-    description: samples
-      .map(({ at, heap }) => `${at}: ${(heap / 2 ** 20).toFixed(1)} MB`)
-      .join('; '),
-  })
+  const heapLine = samples
+    .map(({ at, heap }) => `${at}: ${(heap / 2 ** 20).toFixed(1)} MB`)
+    .join('; ')
+  test.info().annotations.push({ type: 'heap', description: heapLine })
+  // the measured memory per file goes into the run's log (TODO.md records it)
+  console.log(`heap: ${heapLine}`)
   if (samples[0]!.heap)
     expect
       .soft(samples.at(-1)!.heap - samples[0]!.heap, 'heap growth after the batch')
