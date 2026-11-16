@@ -19,6 +19,8 @@ import { fileURLToPath } from 'node:url'
 
 const { NEARBY_CATEGORIES, convertTemplate, convertTranslation, likelyDuplicates } =
   await import('./video-to-design-core.mjs')
+const { addMarks, decorationPictureMarks, serializeMarks } =
+  await import('../scripts/partly-restylable.mjs')
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const args = process.argv.slice(2)
@@ -62,6 +64,8 @@ const candidates = readdirSync(join(ROOT, 'templates'))
   .filter((t) => nearby.has(t.category))
 
 const reports = []
+/** @type {any[]} the templates written */
+const converted = []
 let failed = 0
 for (const id of ids) {
   try {
@@ -75,6 +79,7 @@ for (const id of ids) {
     const { template, keep, report } = converted
     mkdirSync(join(out, 'templates'), { recursive: true })
     writeFileSync(templatePath(out, template.id), templateText(template))
+    converted.push(template)
     const translated = []
     for (const lang of langs) {
       const file = join(ROOT, 'translations', lang, `${id}.json`)
@@ -104,6 +109,15 @@ for (const id of ids) {
     reports.push({ from: id, error: String(error?.message ?? error) })
     console.error(`✗ ${id}: ${error?.message ?? error}`)
   }
+}
+// a converted template with a painted frame, texture or ornament is partly restylable, as
+// its source was (template-semantics.md, Visual styles)
+if (out === ROOT && converted.length) {
+  const marksFile = join(ROOT, 'partly-restylable.json')
+  const exclusions = read(join(ROOT, 'assets', 'library-exclude.json'))
+  const marks = decorationPictureMarks(converted, exclusions)
+  const next = addMarks(read(marksFile), Object.entries(marks))
+  if (next.added) writeFileSync(marksFile, serializeMarks(next.marks))
 }
 if (reportFile) writeFileSync(reportFile, JSON.stringify(reports, null, 2) + '\n')
 if (failed) process.exit(1)

@@ -903,7 +903,8 @@ published, so no redirects).
   JSON report per template: the moment of each page, the elements left out, the pages
   dropped, the entrances kept, the small texts, the motion words and the closest Design
   templates, or the reason it was skipped. The pure functions are in
-  `tools/video-to-design-core.mjs`.
+  `tools/video-to-design-core.mjs`. A run into the package marks the converted templates that use a painted frame, texture or
+  ornament picture as partly restylable (`partly-restylable.json`), as their sources were.
 
 Acceptance (`packages/templates/tools/video-to-design.test.mjs`): `a vertical video becomes
 a Vertical Post with a from link and no video motion`, `a 16:9 video with 2 or more
