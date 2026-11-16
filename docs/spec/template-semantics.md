@@ -816,7 +816,7 @@ conversion is programmatic and cheap: a template is never redone by hand. A 20-t
 pilot comes first; the Video library stays as it is until the owner approves the mass run.
 
 - **Where they go.** The 9:16 videos (`mobile-video-*`, `story-*`) go to a new Design
-  category, **Vertical Post** (`vertical-post`, 1080×1920; zh 竖版社交图), apart from Social
+  category, **Vertical Post** (`vertical-post`, 1080×1920), apart from Social
   Post and from the Video editor's Story; it is not a video category, so its templates open
   in Design (`apps/web/src/template-counts.ts`, the artboard's `utils/pages.ts`). The 16:9
   videos (`video-*`) go to YouTube Thumbnail (1280×720, the same aspect).
