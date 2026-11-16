@@ -575,8 +575,9 @@ nobody keeps a second copy.
     id: string
     /** the written file's extension, without the dot; what `?to=` and the target menus name */
     ext: string
-    /** Save As (`save({ format })`), Export (`exportAs(format)`) or a dedicated converter */
-    via: 'save' | 'export' | DedicatedId
+    /** Save As (`save({ format })`), Export (`exportAs(format)`), a dedicated converter, or
+     * `ui`: written only through an editor's own dialog, which nothing can drive */
+    via: 'save' | 'export' | DedicatedId | 'ui'
     /** only for these source extensions (Code & Text's data formats, Slides' native pptm…) */
     from?: string[]
     /** only for this document kind of a .glad (deck, design, site, video) */
@@ -601,6 +602,16 @@ nobody keeps a second copy.
   export function categoryOf(name: string): ConversionCategory | undefined
   ```
 
+- Formats written only through a dialog no `EditorHandle` exposes are targets with `via:
+  'ui'`, so the Knowledge site's diagrams show everything each kind writes (the artboard's
+  Export dialog: JPEG, SVG, HTML, MP4, WebM, GIF and a deck's Project file; the SVG editor's
+  Lottie, dotLottie, MP4, WebM and GIF; Code & Text's Export to Word for Markdown and HTML and
+  to EPUB for Markdown; Docs' Export EPUB; the PDF editor's To Images › JPEG). The generator
+  lists them by hand, naming each dialog; the batch skips them, and `targetsFor` gives one only
+  where no kind writes that extension otherwise, after the others. A per-source limit is a
+  `from` (a comic has no DOCX, a font writes TTF or OTF by its outlines, xlsm, pptm and ppsx
+  only themselves). `targetsFor`, `allTargetExtensions` and `categoryOf` take the build's
+  feature switches, or the switches given as a last argument (tests).
 - Dedicated converters: `picture-batch` (section 4's `convertPictures`: PNG, JPEG, WebP,
   AVIF, TIFF, BMP, ICO from every picture the Image editor opens and from SVG), and
   `pictures-to-pdf` (the PDF editor's Images → PDF, `imagesToPdf` behind its add-files

@@ -3,6 +3,7 @@
 import { mount, unmount } from 'svelte'
 import type { EditorContext, OfficeFile } from '@gladoffice/platform'
 import type { Viewer } from '@gladoffice/viewer-kit'
+import { ARCHIVE_FORMATS } from './formats'
 import { ArchiveError, readArchive, safePath, type Entry, type Reason } from './archive'
 import ArchiveView from './ArchiveView.svelte'
 import { extractTo, folderPicker, officeFile, saveAsZip, zipOf } from './extract'
@@ -113,9 +114,7 @@ export async function openArchive(file: OfficeFile, context: EditorContext): Pro
     },
     converters: [
       {
-        id: 'zip',
-        extensions: ['zip'],
-        mimeType: 'application/zip',
+        ...ARCHIVE_FORMATS.zip,
         // entries that cannot be unpacked are left out; the shell names them once saved
         convert: async () => {
           const { bytes, skipped } = await saveAsZip(archive, file.bytes)

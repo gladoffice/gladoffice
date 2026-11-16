@@ -3,6 +3,7 @@
 import { mount, unmount } from 'svelte'
 import type { EditorContext, OfficeFile } from '@gladoffice/platform'
 import { baseName, type Converter, type Viewer } from '@gladoffice/viewer-kit'
+import { NOTEBOOK_FORMATS } from './formats'
 import { stringsFor, text, uiLang, type Strings } from './i18n'
 import { parseNotebook, type Notebook } from './nbformat'
 import { cellsHtml, loadTools } from './render'
@@ -36,27 +37,21 @@ export async function openNotebook(file: OfficeFile, context: EditorContext): Pr
 
   const converters: Converter[] = [
     {
-      id: 'html',
-      extensions: ['html'],
-      mimeType: 'text/html',
+      ...NOTEBOOK_FORMATS.html,
       async convert() {
         const { notebookPage } = await import('./render')
         return new TextEncoder().encode(await notebookPage(notebook, title, tools))
       },
     },
     {
-      id: 'pdf',
-      extensions: ['pdf'],
-      mimeType: 'application/pdf',
+      ...NOTEBOOK_FORMATS.pdf,
       async convert() {
         const { notebookPdf } = await import('./pdf')
         return notebookPdf(notebook, title, tools)
       },
     },
     {
-      id: 'py',
-      extensions: ['py'],
-      mimeType: 'text/x-python',
+      ...NOTEBOOK_FORMATS.py,
       async convert() {
         const { notebookPy } = await import('./py')
         return new TextEncoder().encode(notebookPy(notebook))

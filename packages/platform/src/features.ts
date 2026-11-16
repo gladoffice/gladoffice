@@ -10,6 +10,9 @@
  * identifier, not `import.meta.env`, so CommonJS loaders (Playwright's specs) read it too.
  */
 
+/** a build-time switch that removes a part (architecture.md, Feature switches) */
+export type FeatureSwitch = '3d' | 'svg' | 'video'
+
 declare const __GLADOFFICE_FEATURE_3D__: string | undefined
 declare const __GLADOFFICE_FEATURE_SVG__: string | undefined
 declare const __GLADOFFICE_FEATURE_VIDEO__: string | undefined

@@ -19,7 +19,6 @@ import {
   type EditorContext,
   type EditorHandle,
   type OfficeFile,
-  type SaveFormat,
 } from '@gladoffice/platform'
 import { LibraryFiles } from '@gladoffice/music-library/files'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
@@ -31,26 +30,9 @@ import { isSilent, starterScore } from './starter'
 import { MusicController } from './controller.svelte'
 import { Player } from './player.svelte'
 import { dropFinalStop, loadStrings, translate, type MusicMessage } from './strings'
+import { AUDIO_EXPORTS, EXPORT_FORMATS, SAVE_FORMATS } from './formats'
 import './music.css'
 
-const SAVE_FORMATS: SaveFormat[] = [
-  { id: MUSIC_EXTENSION, extensions: [MUSIC_EXTENSION], mimeType: MUSIC_MIME },
-]
-const EXPORT_FORMATS: SaveFormat[] = [
-  { id: 'musicxml', extensions: ['musicxml'], mimeType: 'application/vnd.recordare.musicxml+xml' },
-  { id: 'mid', extensions: ['mid'], mimeType: 'audio/midi' },
-  { id: 'midi', extensions: ['midi'], mimeType: 'audio/midi' },
-  { id: 'abc', extensions: ['abc'], mimeType: 'text/vnd.abc' },
-  { id: 'wav', extensions: ['wav'], mimeType: 'audio/wav' },
-  { id: 'mp3', extensions: ['mp3'], mimeType: 'audio/mpeg' },
-  { id: 'ogg', extensions: ['ogg'], mimeType: 'audio/ogg' },
-  { id: 'm4a', extensions: ['m4a'], mimeType: 'audio/mp4' },
-  { id: 'flac', extensions: ['flac'], mimeType: 'audio/flac' },
-  { id: 'pdf', extensions: ['pdf'], mimeType: 'application/pdf' },
-  { id: 'svg', extensions: ['svg'], mimeType: 'image/svg+xml' },
-  { id: 'png', extensions: ['png'], mimeType: 'image/png' },
-]
-const AUDIO_EXPORTS = new Set(['mp3', 'ogg', 'm4a', 'flac'])
 const SCORE_EXPORTS = new Set(['pdf', 'svg', 'png'])
 const IMPORT_TYPES = ['.musicxml', '.xml', '.mxl', '.mid', '.midi', '.abc']
 const sourceBase = (name: string) => name.replace(/\.[^.]+$/, '')

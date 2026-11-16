@@ -31,6 +31,15 @@ import { templateApplied, templateMusic } from './utils/template-sound'
 import { createDocument, docFromTemplate, UNTITLED_DESIGN } from './utils/factory'
 import { pageHeight } from './utils/pages'
 import { resolveKind } from './export/html/kind'
+import {
+  CONVERTED_TYPES,
+  PPTX_MIME,
+  exportFormats,
+  exportsToSlides,
+  pptxSaveFormats,
+  pptxType,
+  type ConvertedFormat,
+} from './export/formats'
 import { inlineTemplateImages } from './utils/inlineImages'
 import { createLazyArtboardAgentSurface } from './agent/lazy'
 import { showConversionProgress, type ConversionProgress } from './pptx/conversionProgress'
@@ -44,10 +53,7 @@ import { loadTextFonts } from './keep/measure'
 
 /** Media type of `.glad` files (a JSON snapshot of the design). */
 export const GLADOFFICE_MIME = 'application/vnd.gladoffice+json'
-const PPTX_MIME = 'application/vnd.openxmlformats-officedocument.presentationml.presentation'
-const DOCX_MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
-/** decks and designs export to PowerPoint; websites and apps do not */
-const toSlides = (doc: ArtboardDocument) => ['deck', 'design'].includes(resolveKind(doc))
+const toSlides = (doc: ArtboardDocument) => exportsToSlides(resolveKind(doc))
 
 /** What `fromPptx` returns: the deck, what its import found, and how to save it onto
  * the file it came from (pptx-mapping.md, Saving onto the original). */
@@ -63,11 +69,6 @@ export interface PptxImport {
 
 /** PowerPoint files Slides opens: a deck, a macro-enabled deck, a show */
 const isPptx = (file: OfficeFile) => /\.(pptx|pptm|ppsx)$/i.test(file.name)
-const PPTX_TYPES: Record<string, string> = {
-  pptm: 'application/vnd.ms-powerpoint.presentation.macroEnabled.12',
-  ppsx: 'application/vnd.openxmlformats-officedocument.presentationml.slideshow',
-}
-const pptxType = (name: string) => PPTX_TYPES[name.split('.').pop()!.toLowerCase()] ?? PPTX_MIME
 /**
  * PowerPoint 97 and OpenDocument presentations, and Keynote, which only opens
  * (docs/spec/viewers.md, More formats): each through the office converter
@@ -98,12 +99,6 @@ const CONVERTER_UNAVAILABLE =
 const CONVERSION_CANCELLED = 'The presentation conversion was cancelled.'
 /** A part over the XML part limit (docs/spec/quality.md, Malformed files) */
 const PART_TOO_LARGE = 'This file cannot be opened: one of its parts is larger than {limit} MB.'
-/** Save as type through the converter (docs/spec/editors.md, Save as type) */
-const CONVERTED_TYPES = {
-  ppt: 'application/vnd.ms-powerpoint',
-  odp: 'application/vnd.oasis.opendocument.presentation',
-} as const
-type ConvertedFormat = keyof typeof CONVERTED_TYPES
 /** How long the mount waits for the converter's answers before listing the formats. */
 const PROBE_MS = 5_000
 
@@ -612,17 +607,7 @@ export async function mountEditor(
       }
     },
     saveFormats() {
-      if (!source) return []
-      const native = /\.(pptm|ppsx)$/i.exec(fileName!)?.[1]?.toLowerCase() ?? 'pptx'
-      return [
-        { id: native, extensions: [native], mimeType: pptxType(fileName!) },
-        ...convertible.map((id) => ({
-          id,
-          extensions: [id],
-          mimeType: CONVERTED_TYPES[id],
-          notice: 'converter' as const,
-        })),
-      ]
+      return source ? pptxSaveFormats(fileName!, convertible) : []
     },
     saved(file) {
       fileId = file.id
@@ -654,23 +639,8 @@ export async function mountEditor(
       editor.setPageIndex(page - 1)
       return true
     },
-    // the Export dialog's formats, written nowhere: PDF (all pages), PNG (the current
-    // page), ZIP (every page as PNG), a deck's handouts (Word), PowerPoint (a deck or a
-    // design, when the host can write it), Word (a design)
-    exportFormats: () => [
-      { id: 'pdf', extensions: ['pdf'], mimeType: 'application/pdf' },
-      { id: 'png', extensions: ['png'], mimeType: 'image/png' },
-      { id: 'zip', extensions: ['zip'], mimeType: 'application/zip' },
-      ...(resolveKind(editor.documentNow) === 'deck'
-        ? [{ id: 'handouts', extensions: ['docx'], mimeType: DOCX_MIME }]
-        : []),
-      ...(toPptx && toSlides(editor.documentNow)
-        ? [{ id: 'pptx', extensions: ['pptx'], mimeType: PPTX_MIME }]
-        : []),
-      ...(resolveKind(editor.documentNow) === 'design'
-        ? [{ id: 'docx', extensions: ['docx'], mimeType: DOCX_MIME }]
-        : []),
-    ],
+    // the Export dialog's formats, written nowhere (export/formats.ts)
+    exportFormats: () => exportFormats(resolveKind(editor.documentNow), !!toPptx),
     async exportAs(format, options) {
       const doc = editor.documentNow
       const name = safeFileName(doc.name)
