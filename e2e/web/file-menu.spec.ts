@@ -350,8 +350,7 @@ for (const [width, height] of [
         let offset = { x: 0, y: 0 }
         if (kind !== 'code' && kind !== 'music' && kind !== 'svg')
           offset = await page
-            .locator(`iframe[data-editor-kind="${frameKind}"]`)
-            .last()
+            .locator(`.editor-panel:not([hidden]) iframe[data-editor-kind="${frameKind}"]`)
             .evaluate((el) => {
               const box = el.getBoundingClientRect()
               return { x: box.left + el.clientLeft, y: box.top + el.clientTop }
