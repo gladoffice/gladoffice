@@ -43,7 +43,7 @@ export default {
   description_docs: 'Relazioni, lettere, articoli e altro, compatibili con Word',
   description_sheets: 'Dati, formule e grafici, compatibili con Excel',
   description_slides: 'Diapositive, modelli e animazioni, compatibili con PowerPoint',
-  description_pdf: 'Leggere, modificare, convertire, annotare, firmare e altro',
+  description_pdf: 'Leggi, modifica, converti, annota, firma e altro',
   label_code: 'Codice e testo',
   action_code: 'Nuovo testo',
   description_code: 'Testo normale, Markdown e altro codice',
@@ -67,8 +67,7 @@ export default {
   untitled_audio: 'Audio senza titolo',
   label_scene3d: '3D',
   action_scene3d: 'Nuova scena 3D',
-  description_scene3d:
-    'Posiziona modelli, forme, luci e fotocamere ed esegui il render di immagini',
+  description_scene3d: 'Posiziona modelli, forme, luci e fotocamere, poi esegui il render',
   untitled_scene3d: 'Scena 3D senza titolo',
   label_ebook: 'E-book',
   label_archive: 'Archivio',
