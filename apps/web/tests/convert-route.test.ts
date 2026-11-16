@@ -31,3 +31,10 @@ it('the convert route reads to and from from the hash or the search', () => {
   )
   expect(addressWithoutConvertQuery('https://gladoffice.com/#/convert?to=pdf')).toBeUndefined()
 })
+
+it('the convert route takes another name of a target as that target', () => {
+  expect(parseConvertQuery('to=JPEG').to).toBe('jpg')
+  expect(parseConvertQuery('to=.tiff').to).toBe('tif')
+  expect(parseConvertQuery('to=midi').to).toBe('mid')
+  expect(parseConvertQuery('to=pdf').to).toBe('pdf')
+})

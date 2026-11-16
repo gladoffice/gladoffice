@@ -14,6 +14,15 @@ export interface ConvertRoute {
 
 const NAMES = ['to', 'from'] as const
 
+/** another name of a target the writers name otherwise (conversions.md, 10.4) */
+const TARGET_ALIASES: Record<string, string> = {
+  jpeg: 'jpg',
+  tiff: 'tif',
+  htm: 'html',
+  midi: 'mid',
+  markdown: 'md',
+}
+
 const extension = (value: string) => value.trim().toLowerCase().replace(/^\./, '')
 
 /** the page's query: the hash's own, else the search's `to` and `from` */
@@ -29,7 +38,8 @@ export function convertQuery(hash: string, search = ''): string {
 /** `to=PDF&from=.png,jpg` → `{ to: 'pdf', from: ['png', 'jpg'] }` */
 export function parseConvertQuery(query: string): ConvertRoute {
   const params = new URLSearchParams(query)
-  const to = extension(params.get('to') ?? '')
+  const named = extension(params.get('to') ?? '')
+  const to = TARGET_ALIASES[named] ?? named
   const from = [
     ...new Set(params.getAll('from').flatMap((list) => list.split(',').map(extension))),
   ].filter(Boolean)
