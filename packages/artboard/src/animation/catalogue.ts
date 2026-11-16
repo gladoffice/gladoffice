@@ -1501,7 +1501,6 @@ const TEMPLATE_CATEGORIES: Readonly<Record<string, MotionCategory>> = {
   'mobile-video': 'video',
   'social-story': 'video',
   'social-post': 'design',
-  'vertical-post': 'design',
   banner: 'design',
   invitation: 'design',
   card: 'design',
