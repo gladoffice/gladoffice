@@ -438,6 +438,61 @@ filled shapes beyond three widths, no gradients outside shaded-game).
 Warnings: proportions by style (head ÷ height, legs ÷ height), limb pair lengths, a
 file over half its size limit, a subject far from the edges.
 
+## 10. Swatch panel (SVG Vector editor)
+
+- A document with swatches (an opened asset, section 7; the project model's optional
+  `swatches`, saved in the editor's metadata) shows a **Swatches** tab beside Layers and
+  Bones. A document without swatches has no such tab; nothing else in the editor changes.
+- The tab lists each swatch as a row: a chip of its base colour, its id (the role name, as
+  written), and a smaller chip per tone. Clicking a chip opens the editor's existing colour
+  picker for it.
+- **Changing a base colour** recolours every element whose `data-gladoffice-swatch` names
+  the swatch or one of its tones: the base takes the new colour, each tone the colour
+  `recolourSwatch` (`@gladoffice/ui/swatches`) gives it (section 3), and every fill, stroke
+  and gradient stop that names them changes with it. **Changing a tone** sets that tone only,
+  and the elements that name it. Each change is one undo step; a drag in the picker is one
+  step when released.
+- A colour set by hand on an element (Properties) keeps its swatch reference only while it
+  equals the swatch's colour; setting another colour removes the element's
+  `data-gladoffice-swatch`, so later swatch changes leave it alone.
+- Saved files keep the swatches and the references; the animated export and every other
+  export draw the colours, as they do today.
+
+## 11. Native insert (Design, Slides, Website & App, Video)
+
+- An asset in this format (it has `<gladoffice:asset>` metadata) chosen from the SVG assets
+  source, or dropped or uploaded as a file, is inserted as **native elements**, not as one
+  SVG picture: one group element named after the asset, holding one group per bone group
+  of the file, in the file's draw order, each named after its bone (`thigh-r`); inside, one
+  freeform shape (`ShapeElement` with `path`, the outline in its own box, `fillRule` kept)
+  per SVG shape, with its fill (solid, or a linear gradient approximated in the shape's box:
+  angle from the gradient line, stops and opacities kept), stroke, stroke width (scaled
+  with the asset), caps and joins, and opacity. Circles, ellipses, rects, lines, polygons
+  and polylines become paths. A `none` rig asset is one group of shapes.
+- Placed as a picture would be: into the selected empty placeholder, else centred on the
+  page at the source's width; the whole insert is one undo step. The SVG assets that are
+  the SVG Vector editor's own files (the current samples) are still placed as SVG
+  pictures, as today (svg-editor.md, SVG assets).
+- **Recolour:** every shape keeps its swatch reference (`swatch`), and the asset group keeps
+  the asset's swatches (`assetSwatches`). With the asset group (or anything inside it)
+  selected, the properties panel shows the same swatch rows as the SVG Vector editor's
+  Swatches tab (section 10, the same `recolourSwatch`), and a change recolours every shape
+  of that group that names the swatch, one undo step. A shape recoloured by hand drops its
+  reference, as in section 10. No other new control.
+- **Per-part motion:** each part group keeps its bone's pivot (`pivot`, in the group's own
+  box, 0–100 %), and a Custom motion step on a part turns it about that pivot (the
+  keyframes' `origin` defaults to it). The asset group keeps the rig (`assetRig`: the rig
+  id and each bone's parent, pivot and end), so the motion library (section 6 and the
+  Motion library) can later be applied there as keyframes per part, the chain baked by
+  forward kinematics; that step is not part of this branch.
+- The converter is pure (no DOM): it parses the asset's markup with the checker's rules
+  (`tools/svg-assets/lib`'s format, re-implemented or shared through a package export, never
+  imported across workspaces by path) and builds the elements; artboard reaches it, like
+  the SVG assets source, through its host capabilities (architecture.md, Artboard
+  capabilities), and it loads only when an asset is inserted.
+- Every export draws the elements as it draws shapes and groups today (PowerPoint gets
+  freeforms in a group).
+
 ## Acceptance
 
 `tools/svg-assets/tests/check.test.mjs` (`node --test`):
@@ -466,3 +521,20 @@ Later in this line (each with its tests): the importer (`opening an asset builds
 rig, IK and swatches`), the motion library (`a standard walk applies to every humanoid in
 the pilot`), the swatch panel (`changing a swatch recolours every use in one undo step`),
 native insert (`an asset inserts as one group per bone group`).
+
+Swatch panel (`apps/svg`): `a document with swatches shows the Swatches tab and one without
+does not`, `changing a swatch recolours every use in one undo step`, `changing a base colour
+moves its tones by the same HSL offset`, `changing a tone recolours only the elements that
+name it`, `a colour set by hand drops the element's swatch reference`, `swatches survive save
+and reopen`; (`packages/ui/tests/swatches.test.ts`) `recolouring a swatch keeps each tone
+offset from the base in HSL`, `a reference names a base or a tone`.
+
+Native insert (`packages/artboard` and the host): `an asset inserts as one group with a group
+per bone group in draw order`, `every SVG shape becomes a freeform shape with its fill,
+stroke and opacity`, `a linear gradient is approximated in the shape's box`, `an asset fills
+the selected placeholder as one undo step`, `an editor-file SVG asset is still placed as a
+picture`, `recolouring a swatch in the properties panel recolours every shape that names
+it`, `a part keeps its pivot and a Custom motion step turns it about the pivot`, `the
+converter loads only when an asset is inserted` (check-web-build budgets unchanged); E2E
+`e2e/web/svg-assets.spec.ts`: `a library asset inserts as native shapes and recolours by
+swatch`.
