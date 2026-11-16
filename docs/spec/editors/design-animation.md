@@ -470,12 +470,52 @@ the show plays.
     captured once`, `the frame times of a page are the ones the export draws`.
 
   What one picture cannot carry (text segments and character strips, overlays, a style
-  moved to its own value, a stroke drawn along its length, an outline morph, a text mark,
+  moved to its own value, a stroke drawn along its length that the compositor does not
+  stroke itself (below), an outline morph, a text mark,
   any frame field the compositor does not know) is drawn as the live player shows it: while
   such an effect plays, its layer is captured frame by frame from the mounted page with the
   player's `seek` at that time (the planned clicks played on its clock), so it looks as the
   show does. No wall clock is involved; the page transitions are drawn from their own
   keyframes (`transitionFrame`, origin included), Morph alone as a fade.
+
+  **Strokes drawn on natively** (`export/video/stroke-plan.ts`, `export/video/
+  stroke-draw.ts`; motion craft round 2, 2026-11-16). A Draw on or Route draw step on a
+  plain shape is no longer captured frame by frame: the compositor strokes its outline
+  itself. Before, every frame of a drawing stroke was a DOM capture, about 80 % of the
+  export of a line-drawing explainer (6 s a frame under load). The shape's geometry and
+  paint are read once from the model (`LayerMeta.vector`): its outline in its box's px
+  (`strokeRoute`, the flips applied by the compositor), or, for an outline of several
+  pieces, each piece (motion.md 9.7, Stroke length); each stroked path's length is the one
+  the player cuts its dash by (`StepPart.len`); the stroke colour, width, cap and join, the
+  fill colour and rule, the element's opacity. Each frame the layer's picture is replaced
+  by one drawn on a canvas of the same size and place as the picture captured at rest
+  (so the capture's scale and extent rules hold): the fill at the `fill` part's opacity,
+  then each path stroked with the player's dash (`len`, `2 × len`, offset
+  `1.01 × len × (1 − draw)`) and miter limit 4, then the element's opacity over the whole.
+  The layer's moves, opacity, clips, filters, masks and motion blur are drawn as for any
+  layer. While none of the parts plays (before the step, after it), the captured picture
+  is drawn.
+  - **What qualifies:** a shape (not a line or connector) with a solid colour stroke or
+    none and a solid colour fill or none, no drawn line kind (`strokeKind`), compound
+    line, gradient outline, preset line of its own (brackets, cube edges), shaded parts,
+    bevel, picture, pattern or shader fill, shadow, glow, soft edge or reflection, no
+    effect that draws parts inside it (tape, sheen, hover fill, boil, carve; Route draw's
+    follower is a layer of its own and is fine), not the ground of a button's hover fill,
+    and not inside a group with a draw scale. The step's parts other than the compositor's
+    own are `stroke` (only `draw`), `fill` (only `fill`) and `piece-k` (only `draw`), each
+    stroked part with its length.
+  - **Still captured frame by frame:** everything else above, lines and connectors (their
+    arrowheads and connector routes are drawn by their own renderer), Draw on of any
+    other element (a wipe, drawn natively as an inset clip already), and a layer in a
+    deep zoom (its `sampled` windows win).
+  - **Tolerance:** the native and the captured frames of the same moments agree to SSIM
+    ≥ 0.98 over the drawing (E2E with the render harness, Chromium): canvas 2D and SVG
+    rasterise the same path, width, caps, joins and dash with the same antialiasing
+    model, but not bit for bit (the edge coverage of a curve flattened differently differs
+    by under one grey level on most edge pixels, and the dash's cut end can fall a
+    fraction of a pixel apart).
+  - **Cost:** a frame of a drawing stroke is one clear and one path draw on a canvas the
+    size of its picture, instead of a seek and a capture of the mounted page.
 
 - **Video and audio elements:** a video clip with a Play command shows its own frames from
   that moment (decoded with WebCodecs; Pause holds the frame, Stop goes back to the
@@ -532,4 +572,12 @@ from its keyframes`, `an effect one picture cannot carry is captured as the play
   them`, `pieces of text are captured in groups whose pieces never meet`, `text rise by
   line drawn from its glyphs matches the frames captured as the player shows it` and the
   same for text rise by word, text pop by word and tracking in (E2E with the render
-  harness, `e2e/web/video-glyphs.spec.ts`: SSIM ≥ 0.99 over the text at five moments).
+  harness, `e2e/web/video-glyphs.spec.ts`: SSIM ≥ 0.99 over the text at five moments),
+  `a plain shape's drawing stroke is drawn by the compositor, not captured`, `a stroke the
+  compositor cannot draw stays captured as the player shows it`, `a drawing stroke's draw
+  op carries each part's draw and the fill`, `a drawing stroke is painted with the
+  player's dash at its length, its fill at the fill's opacity` (`export/video/
+  stroke-draw.test.ts`) and `a plain shape's stroke drawn on natively matches the frames
+  captured as the player shows it` for an open curve (also at half its page size), a
+  closed filled outline, an outline of several pieces, a flipped and turned shape and a Route draw (E2E with the render
+  harness, `e2e/web/video-strokes.spec.ts`: SSIM ≥ 0.98 at five moments).

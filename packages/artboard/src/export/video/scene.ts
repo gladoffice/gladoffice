@@ -109,6 +109,45 @@ export interface LayerMeta {
   boil?: number[]
   /** never motion-blurred: an element opted out (docs/spec/motion/film-post.md, 11.1) */
   still?: true
+  /**
+   * a plain shape whose stroke draws on: while its parts play, the compositor strokes it
+   * itself in place of its picture (split.ts `vectorOf`, stroke-draw.ts)
+   */
+  vector?: VectorShape
+}
+
+/**
+ * A shape as the compositor strokes it (docs/spec/editors/design-animation.md, Strokes
+ * drawn on natively): its paths in its own box's px, flipped in that box as ShapeBody
+ * flips it, and its paint.
+ */
+export interface VectorShape {
+  /** the element: its parts are `id@stroke`, `id@fill`, `id@piece-k` */
+  id: string
+  /** its box's size */
+  w: number
+  h: number
+  flipH?: true
+  flipV?: true
+  /** the outline, filled with `fill` when it has one */
+  d: string
+  fill?: string
+  fillRule?: 'evenodd'
+  /** the paths stroked: the outline, or each of its pieces, with the length its dash is cut by */
+  strokes: { part: string; d: string; len: number }[]
+  /** the stroke's colour; absent: none */
+  stroke?: string
+  width: number
+  cap: 'butt' | 'round' | 'square'
+  join: 'round' | 'bevel' | 'miter'
+  /** the element's own opacity */
+  alpha: number
+}
+
+/** how far a drawing stroke is drawn: each stroked path's draw (null: whole), the fill's opacity */
+export interface VectorState {
+  draw: (number | null)[]
+  fill?: number
 }
 
 export interface PageMeta {
@@ -188,6 +227,8 @@ export interface DrawOp {
   glyphs?: number
   /** a hand-drawn boil's frame (LayerMeta.boil) */
   boil?: number
+  /** its picture: its shape stroked as far as it is drawn (LayerMeta.vector) */
+  vector?: VectorState
   /** pieces drawn right after the layer */
   pieces?: PieceOp[]
   /**
@@ -363,6 +404,16 @@ const sampledAt = (windows: LayerMeta['sampled'], t: number): number | undefined
   return w ? (w.at ?? t) : undefined
 }
 
+/** a drawing stroke's parts as the sampler has them now; null when none of them plays */
+function vectorState(v: VectorShape, states: Map<string, ElementState>): VectorState | null {
+  const fill = states.get(`${v.id}@fill`)
+  const parts = v.strokes.map((s) => states.get(`${v.id}@${s.part}`))
+  if (!fill && !parts.some(Boolean)) return null
+  const out: VectorState = { draw: parts.map((st) => st?.draw ?? null) }
+  if (fill?.fill !== undefined) out.fill = fill.fill
+  return out
+}
+
 /**
  * The draw list of one page at one moment (states from the sampler, `local` ms on the
  * page's clock): each layer with its targets' moves, clips, filters and soft masks
@@ -446,6 +497,8 @@ export function pageOps(
     if (text !== undefined && layer.texts) op.text = text
     if (boil !== undefined && layer.boil?.includes(boil)) op.boil = boil
     if (layer.glyphs?.some((w) => local >= w.from && local < w.to)) op.glyphs = local
+    const vector = layer.vector && vectorState(layer.vector, states)
+    if (vector) op.vector = vector
     const clip = layer.media ? clips.get(layer.media) : undefined
     const g = layer.media ? meta.targets[layer.media] : undefined
     if (clip != null && g) {

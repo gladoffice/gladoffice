@@ -76,7 +76,8 @@ declare global {
     /**
      * the video export's frames of a one-page document at `times` (ms), each the RGBA of
      * `area` (output px) on a frame of `width` × `height`; `glyphs` false draws text
-     * effects as the player shows them, frame by frame (e2e/web/video-glyphs.spec.ts)
+     * effects as the player shows them, frame by frame (e2e/web/video-glyphs.spec.ts),
+     * `strokes` false drawing strokes (e2e/web/video-strokes.spec.ts)
      */
     __videoFrames: (
       doc: ArtboardDocument,
@@ -86,6 +87,7 @@ declare global {
         times: number[]
         area: [number, number, number, number]
         glyphs: boolean
+        strokes?: boolean
       },
     ) => Promise<{ frames: number[][]; ms: number }>
   }
@@ -522,6 +524,7 @@ window.__videoFrames = async (doc, opts) => {
     scale: placement.scale,
     clicks: plan.pages[0]!.clicks,
     glyphs: opts.glyphs,
+    strokes: opts.strokes,
     times: pageFrames(plan, 0, 30),
   })
   const canvas = document.createElement('canvas')
