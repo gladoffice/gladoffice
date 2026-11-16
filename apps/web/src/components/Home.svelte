@@ -452,7 +452,9 @@
                 ><span class="file-icon">{@html trustedHtml(fileTile(id))}</span><span
                   class="card-title">{t(`label_${id}`)}</span
                 ></span
-              ><span class="card-description">{t(`description_${id}`)}</span></a
+              ><span class="card-description" title={t(`description_${id}`)}
+                >{t(`description_${id}`)}</span
+              ></a
             >
             {#if id === 'slides' || id === 'design' || id === 'web' || id === 'movie' || (id === 'svg' && counts.svg) || (id === 'scene3d' && counts.scene3d)}
               <a

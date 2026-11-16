@@ -678,6 +678,18 @@ chip is a link to its category's address` (`apps/web/tests/components/template-s
   class), because `video` is the Video viewer's kind; a design tab holding a video
   (`docKind` `video`) takes that tile (`tileKind`). The card's Hide and Move buttons, format bubbles and count
   are its siblings, never inside the link.
+  - **Create card height** (2026-11-16, after the longer Video description made a moving
+    card change height). Every create card has one height, whatever the length of its
+    description or name and the language: the description always takes exactly two lines
+    (a shorter one leaves the second line empty, a longer one is clamped to two lines
+    with an ellipsis and its full text is the description's `title`), and every grid row
+    is as tall as the tallest (`grid-auto-rows: 1fr`), so a name that wraps in one card
+    lengthens every row alike. Pure CSS; the compact short-window cards keep their
+    hidden description. Acceptance: `every create card has one height: two description
+lines, ellipsis, equal rows` (`apps/web/tests/home-compact-cards.test.ts`),
+    `Home has a Video card that opens a 16:9 video document` (the titles,
+    `apps/web/tests/components/home.test.ts`), `a moved Home card glides to its new place
+and keeps focus and its link` (`e2e/web/home-card-move.spec.ts`).
   - **PDF card drop** (owner decision, 2026-11-02; editors/pdf.md, PDF ribbon and adding
     pages). Files dropped on the PDF card open one new PDF tab made from them: the tab's
     `initialize` message and its `EditorContext.sources` carry them as `OfficeFile`s. They
