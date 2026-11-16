@@ -10,7 +10,6 @@ import { getAgentAccess, instructionsPrompt } from '@gladoffice/ai-web/settings'
 import type { AgentSession, AgentSessionWorkspace } from '@gladoffice/ai-web/agent-session'
 import type { AgentAttachmentRegistry } from '@gladoffice/ai-web/agent-attachments'
 import { normalizeLang, type Lang } from '@gladoffice/i18n'
-import { ocrLanguagesFor } from '@gladoffice/i18n/ocr-languages'
 import type { AgentWriterHost } from './agent-writer-host'
 import { isWriterRequest, unavailableWriterEvent } from './agent-writer-rpc'
 import { createRemoteEditQueue, type RemoteEditQueue } from './agent-queue-rpc'
@@ -121,18 +120,20 @@ export function createWorkspaceAgentMount(options: {
   const server = createAgentHostServer({ sessionId: options.sessionId, host, send: options.send })
   function createSession() {
     if (loading || session || disposed || !ready) return
-    // The attachment registry and the writer host (with the Docs writer helpers) load
-    // lazily with the session.
+    // The attachment registry, the OCR language map and the writer host (with the Docs
+    // writer helpers) load lazily with the session.
     loading = Promise.all([
       import('@gladoffice/ai-web/agent-session'),
       import('@gladoffice/ai-web/agent-attachments'),
       import('./agent-writer-host'),
+      import('@gladoffice/i18n/ocr-languages'),
     ])
       .then(
         ([
           { createAgentSession },
           { createAgentAttachmentRegistry },
           { createAgentWriterHost },
+          { ocrLanguagesFor },
         ]) => {
           if (disposed || !options.alive() || !ready) return
           // Sampled at registration (images) and at Send; languages follow the shell.

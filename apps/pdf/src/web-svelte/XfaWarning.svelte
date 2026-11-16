@@ -1,7 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { modal } from '@gladoffice/ui/modal';
   import type { XfaWarningLabels, XfaWarningState } from '@/app/forms/xfa-warning';
 
   let {
@@ -13,16 +12,31 @@
     labels: XfaWarningLabels;
     onRespond(state: XfaWarningState, accepted: boolean): void;
   } = $props();
+  let dialog: HTMLDialogElement;
   const id = $props.id();
 
-  // a native modal dialog (@gladoffice/ui/modal); closing it any way declines
-  onMount(() => () => onRespond(state, false));
+  onMount(() => {
+    const owner = dialog.ownerDocument;
+    const launcher = owner.activeElement as HTMLElement | null;
+    dialog.showModal();
+    dialog.querySelector('button')?.focus({ preventScroll: true });
+    return () => {
+      const restore = dialog.contains(owner.activeElement) || owner.activeElement === owner.body;
+      dialog.close();
+      onRespond(state, false);
+      if (restore && launcher?.isConnected) launcher.focus({ preventScroll: true });
+    };
+  });
 </script>
 
 <dialog
-  use:modal={() => onRespond(state, false)}
+  bind:this={dialog}
   aria-labelledby={`${id}-title`}
   aria-describedby={`${id}-message`}
+  oncancel={(event) => {
+    event.preventDefault();
+    onRespond(state, false);
+  }}
 >
   <h2 id={`${id}-title`}>{state.kind === 'save' ? labels.saveTitle : labels.title}</h2>
   <p id={`${id}-message`}>{state.kind === 'save' ? labels.saveMessage : labels.openMessage}</p>

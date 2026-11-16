@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * Numbers written as Roman numerals or letters, for list markers (the design editor), note
- * marks, page numbers and SEQ fields (Docs). Decimal digits for anything a scheme cannot
+ * Numbers written as Roman numerals or letters, for note marks, page numbers and SEQ fields
+ * (Docs). Decimal digits for anything a scheme cannot
  * write, so a number read from a file never builds an unbounded string.
  */
 

@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url'
 
 /**
  * Most duplicated lines allowed, in percent, a little above the measured share so a new copy
- * fails (2026-11-16, after the reuse audit's third wave: code 0.06 %, CSS 1.73 %).
+ * fails (2026-11-16, after the reuse audit's third wave: code 0.07 %, CSS 1.73 %).
  */
 export const LIMITS = { code: 0.08, css: 1.83 }
 

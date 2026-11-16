@@ -18,22 +18,15 @@ export const sharedHelpers =
  * the user type here" check (`@gladoffice/ui/editable-target`), the viewers' lazy
  * dictionaries (`@gladoffice/i18n/lazy-strings`), and the loader of parts used on first
  * use (`@gladoffice/ui/svelte/lazy-part`, Docs and the artboard editor) with the toast bus
- * it reports to (`@gladoffice/ui/toast-bus`, which Docs and Sheets open with), and the
- * preset shape path data (`@gladoffice/ui/shape-path`) that Docs' shapes and the Sheets
- * shape gallery share, and the linked-tab opener of Docs' and Sheets' pictures
- * (`@gladoffice/ui/linked-picture`, on use), and the Roman and letter numbering
- * (`@gladoffice/i18n/numbering`) that Docs and the design editor open with, and the modal
- * dialog action (`@gladoffice/ui/modal`, with the Tab wrap it uses) every editor's
- * dialogs share, the hex and HSL colour helpers (`@gladoffice/ui/color`), and the face
- * loader from font bytes (`@gladoffice/fonts/face`, Docs and the PDF editor). Each was, or would be, a tiny chunk of its own (one request more in many
- * first opens); in the `svelte` chunk they cost the shell's first load 0.7 KB Brotli it
- * does not use. They join the `FileMenu` chunk, which every first open but
+ * it reports to (`@gladoffice/ui/toast-bus`, which Docs and Sheets open with). Each was a tiny chunk of its own (one
+ * request more in many first opens); in the `svelte` chunk they cost the shell's first load
+ * 0.7 KB Brotli it does not use. They join the `FileMenu` chunk, which every first open but
  * Design's and Slides' loads anyway and the shell does not (config/shared-library-chunk.ts).
  * Design and Slides load the chunk too since the loader of first-use parts joined. None
- * imports anything but Svelte, `@gladoffice/i18n`, the toast bus and the Tab wrap.
+ * imports anything but Svelte, `@gladoffice/i18n` and the toast bus.
  */
 export const editorHelpers =
-  /\/packages\/(?:ui\/src\/(?:editable-target|toast-bus|shape-path|linked-picture|modal|dialog-tab|color|svelte\/lazy-part\.svelte)|platform\/src\/(?:escape|base64|lazy-agent-surface)|i18n\/src\/(?:lazy-strings|numbering)|fonts\/src\/face)\.ts$/
+  /\/packages\/(?:ui\/src\/(?:editable-target|toast-bus|svelte\/lazy-part\.svelte)|platform\/src\/(?:escape|base64|lazy-agent-surface)|i18n\/src\/lazy-strings)\.ts$/
 
 /**
  * The design editor's capability registry (about 1 KB, docs/spec/architecture.md, Artboard

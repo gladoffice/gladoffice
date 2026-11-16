@@ -989,7 +989,7 @@ preview worker, within its gzip budget`.
   format but CSS, the scripts and markup of Svelte files included) at most 0.08 %, and
   **CSS** (stylesheets and Svelte `<style>` blocks) at most 1.83 %: the Tailwind removal left
   2.8 %, and the shared artboard and PDF classes took it to 1.7 % (2026-11-15); the reuse
-  audit's third wave measured code 0.06 % and CSS 1.73 %, and the limits sit just above
+  audit's third wave measured code 0.07 % and CSS 1.73 %, and the limits sit just above
   (2026-11-16). A failure
   lists the largest clones. One scan takes about 2.5 minutes and 2.5 GB, inside Node's
   default heap. Acceptance (`tools/tests/check-duplicates.test.mjs`):
@@ -1121,22 +1121,25 @@ editor frame` (`e2e/web/artboard-modal-frame.spec.ts`), `Sheets dialogs are nati
 Escape (cancel) closes and focus returns to the opener`, `Escape in a search field that has
 text closes the dialog`, `a click on the Sheets backdrop cancels; one on the card or its padding does
 not` (`apps/sheets/tests/modal-dialog.test.ts`).
-- **One modal action** does all of the above for the editors' dialogs: `modal` in
-  `@gladoffice/ui/modal` (from the Sheets one, reuse audit 2026-11-15), with `onBackdrop` for
-  the backdrop press. It listens for keys after the dialog's controls, Svelte's delegated
+- **One modal action** does all of the above for the dialogs the editors open on use: `modal`
+  in `@gladoffice/ui/modal` (from the Sheets one, reuse audit 2026-11-15), with `onBackdrop`
+  for the backdrop press. It listens for keys after the dialog's controls, Svelte's delegated
   handlers included, so a picker inside closes on Escape alone; it keeps Escape and Tab
   from the editor's shortcuts; the first focus is a control the dialog focused itself, else
-  `[data-autofocus]`, else the first control that is not a `[data-close]` button (the PDF
-  dialogs no longer start on their close button); the opener gets the focus back unless
-  the user moved it elsewhere. The Docs, Sheets, PDF and artboard shells, the artboard
-  choice dialog and the PDF XFA warning and CJK region dialogs use it. The shell's own
-  dialogs (`apps/web`, always mounted and closed through `close()`), the picture editor's
-  batch dialog and the music library (their own chunks), Docs' image viewer (its own keys)
-  and Paste Special (moved after it opens) and the PDF busy overlay (reopens itself) keep
-  their own. Acceptance (`packages/ui/tests/modal.test.ts`): `opens modal and focuses its
-  first control, not the close button`, `Escape closes it once, also from a search field
-  with text; not while composing or handled`, `gives the focus back to the opener on
-  close, unless the user moved it elsewhere`.
+  `[data-autofocus]`, else the first control that is not a `[data-close]` button; the opener
+  gets the focus back unless the user moved it elsewhere. The Docs and Sheets dialog shells
+  and the artboard `Modal.svelte` use it. The PDF editor's `Modal.svelte`, XFA warning and
+  CJK region dialogs and the artboard choice dialog keep their own code: they are in their
+  editors' first open, where the action would add a request and bytes (2026-11-16); the PDF
+  modal focuses its first control, its close button (`PDF modal focuses its first control
+  and returns focus to the launcher on close`). The shell's own dialogs (`apps/web`, always
+  mounted and closed through `close()`), the picture editor's batch dialog and the music
+  library (their own chunks), Docs' image viewer (its own keys) and Paste Special (moved
+  after it opens) and the PDF busy overlay (reopens itself) keep their own too. Acceptance
+  (`packages/ui/tests/modal.test.ts`): `opens modal and focuses its first control, not the
+  close button`, `Escape closes it once, also from a search field with text; not while
+  composing or handled`, `gives the focus back to the opener on close, unless the user moved
+  it elsewhere`.
 - **Anchored lists fall back to a plain position**: the shared dropdown list
   (`.gs-dd-pop`, `packages/ui/src/dropdown.css`) and the Sheets ribbon lists and colour
   panels (`.menu-select-drop`, `.sheets-color-pop`, `apps/sheets/src/renderer/styles.css`)

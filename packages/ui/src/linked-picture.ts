@@ -2,8 +2,7 @@
 /**
  * Linked tab (docs/spec/image-editor.md, Linked tab): a host's picture opened in a Picture
  * tab whose Save the host writes back (Docs by the picture's place, Sheets by the visual's
- * id). No imports but types: it rides the FileMenu chunk the editors open with
- * (apps/web/config/shared-helpers.ts, editorHelpers).
+ * id). Loaded on use, when a picture is opened in a tab.
  */
 import type { EditorContext, EditorLink, OfficeFile } from '@gladoffice/platform'
 

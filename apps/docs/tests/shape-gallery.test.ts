@@ -2,8 +2,8 @@
 // Modified by GladOffice.
 import { describe, expect, it } from 'vitest'
 
-import { SHAPE_GALLERY_GROUPS, shapePreviewPath } from '@gladoffice/ui/shape-library'
-import { shapeBackgroundCss } from '@gladoffice/docs-core/editor/shape-svg'
+import { SHAPE_GALLERY_GROUPS } from '@gladoffice/ui/shape-library'
+import { shapeBackgroundCss, shapePreviewPathD } from '@gladoffice/docs-core/editor/shape-svg'
 
 // The Docs Insert › Shapes gallery is the full shared set, Lines included
 const galleryPrsts = SHAPE_GALLERY_GROUPS.flatMap((group) =>
@@ -14,7 +14,7 @@ describe('shape gallery', () => {
   it('every gallery prst has preview and background geometry', () => {
     const missing = galleryPrsts.filter(
       (prst) =>
-        !shapePreviewPath(prst, 20, 20) || !shapeBackgroundCss(prst, 189, 113, '4472C4', '2F5496'),
+        !shapePreviewPathD(prst, 20, 20) || !shapeBackgroundCss(prst, 189, 113, '4472C4', '2F5496'),
     )
     expect(missing).toEqual([])
   })
