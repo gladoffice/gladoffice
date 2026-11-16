@@ -2,14 +2,15 @@
 // Batch convert (docs/spec/conversions.md, 10; shell.md, Batch convert page): files of every
 // kind converted one at a time through each editor's own Save As or Export into one ZIP.
 import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { expect, test, type Page } from '@playwright/test'
 import { unzipSync } from 'fflate'
-import { fallbackFileApis } from './helpers'
+import { fallbackFileApis, repoRoot } from './helpers'
 
 test.setTimeout(300_000)
 
 const fixture = (name: string) =>
-  readFileSync(new URL(`../fixtures/conversion-matrix/${name}`, import.meta.url))
+  readFileSync(resolve(repoRoot, 'e2e/fixtures/conversion-matrix', name))
 
 test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)
