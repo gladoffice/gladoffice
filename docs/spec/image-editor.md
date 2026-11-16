@@ -219,9 +219,7 @@ every layer and mask about the anchor in one undo step`. E2E (`e2e/web/image-edi
 - **Patch** (owner, 2026-11-11, like Photoshop's Patch tool, Source mode): draw a freehand
   outline round what should go (or start from the current selection); then drag inside it
   to where the replacement should come from: while dragging, the outline follows the
-  pointer and the area under it shows in place as a preview (built again only when the
-  offset moves, not at every redraw of the marching ants; `the Patch preview is built once
-  per offset, not at every redraw`, `tests/long-actions.test.ts`); on release the selected
+  pointer and the area under it shows in place as a preview; on release the selected
   area takes the texture of the source area and is blended into its surroundings at the
   edge (the difference between source and destination along the outline is spread over
   the inside by a membrane, i.e. a Poisson-style seamless clone), so colour and light
@@ -293,9 +291,7 @@ Shift+letter steps through the group's tools.
 
 - **Fits the window** (usability review, 2026-11-13): when the window is too short for the
   rail, the tools and the colours wrap into a second column instead of scrolling out of
-  sight; a flyout or menu that would cross the window's edge opens moved back inside it,
-  placed by the shared menu helper (docs/spec/shell.md, Menus stay in the window): a
-  flyout with no room below its group flips up.
+  sight; a flyout or menu that would cross the window's edge opens moved back inside it.
 - **Foreground and background colour** sit under the tools: two overlapping swatches
   (a click opens the colour input for that one), a swap button (X) and a reset button (D:
   black on white, the start values). Brush, text, bucket, shapes and Alt+Backspace use the

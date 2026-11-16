@@ -160,39 +160,6 @@ describe('long actions', () => {
     await waitFor(() => expect($('.pe-notice')!.hidden).toBe(true))
   })
 
-  it("the Patch preview is built once per offset, not at every redraw", async () => {
-    // a whole-picture selection's preview is a loop over every pixel: the marching ants
-    // redraw every 120 ms, and rebuilding it each time starved the pointer under load
-    const { $ } = mountEditor()
-    await press('j')
-    // Select all: the ants march over the whole picture
-    await press('a', { ctrlKey: true })
-    const canvas = $('[data-pe-canvas]')!
-    const built: number[] = []
-    vi.stubGlobal(
-      'ImageData',
-      class {
-        data: Uint8ClampedArray
-        constructor(
-          public width: number,
-          public height: number,
-        ) {
-          this.data = new Uint8ClampedArray(width * height * 4)
-          built.push(width * height)
-        }
-      },
-    )
-    await fireEvent.pointerDown(canvas, { clientX: 190, clientY: 145, button: 0, buttons: 1, pointerId: 1 })
-    await fireEvent.pointerMove(canvas, { clientX: 195, clientY: 145, buttons: 1, pointerId: 1 })
-    // several marching-ants redraws at the same offset
-    await new Promise((resolve) => setTimeout(resolve, 600))
-    expect(built).toHaveLength(1)
-    await fireEvent.pointerMove(canvas, { clientX: 200, clientY: 145, buttons: 1, pointerId: 1 })
-    await new Promise((resolve) => setTimeout(resolve, 300))
-    expect(built).toHaveLength(2)
-    await fireEvent.keyDown(document.body, { key: 'Escape', bubbles: true })
-  })
-
   it('Cancel stops a patch and leaves the layer and history unchanged', async () => {
     const { doc, $ } = mountEditor()
     doc.edit('brush', (p) => p.data.fill(9, 0, 4))

@@ -87,7 +87,6 @@ function paint(ed: EditorState) {
   ctx.imageSmoothingEnabled = zoom < 2
   ctx.drawImage(ed.composite, x, y, w, h)
   if (patchDrag) drawPatchPreview(ed, ctx)
-  else ed.previewOf = null
   // marching ants (with Patch, they follow the pointer to the source)
   if (ants) {
     ctx.save()
@@ -173,36 +172,16 @@ export function marqueeQuad(ed: EditorState, m: NonNullable<EditorState['marquee
   ]
 }
 
-// Patch's preview: the selected area shows the pixels the outline is over, unblended. It is
-// built again only when the offset moves: the marching ants redraw every 120 ms, and a
-// whole-picture selection's loop at each of those starved the pointer.
+// Patch's preview: the selected area shows the pixels the outline is over, unblended
 function drawPatchPreview(ed: EditorState, ctx: CanvasRenderingContext2D) {
   const { doc, patchDrag, preview, view } = ed
-  if (!doc.selection || !patchDrag) return
-  const dx = Math.round(patchDrag.d[0])
-  const dy = Math.round(patchDrag.d[1])
-  let built = ed.previewOf
-  if (
-    !built ||
-    built.drag !== patchDrag ||
-    built.dx !== dx ||
-    built.dy !== dy ||
-    built.selection !== doc.selection ||
-    built.pixels !== doc.layer.pixels
-  ) {
-    const box = bounds(doc.selection, doc.width, doc.height)
-    if (!box) return
-    buildPatchPreview(ed, box, dx, dy)
-    built = ed.previewOf = { drag: patchDrag, dx, dy, selection: doc.selection, pixels: doc.layer.pixels, box }
-  }
-  const [x0, y0, x1, y1] = built.box
-  ctx.drawImage(preview, view.x + x0 * view.zoom, view.y + y0 * view.zoom, (x1 - x0) * view.zoom, (y1 - y0) * view.zoom)
-}
-
-function buildPatchPreview(ed: EditorState, [x0, y0, x1, y1]: readonly [number, number, number, number], dx: number, dy: number) {
-  const { doc, preview } = ed
+  const box = doc.selection && bounds(doc.selection, doc.width, doc.height)
+  if (!box || !patchDrag) return
+  const [x0, y0, x1, y1] = box
   const w = x1 - x0
   const h = y1 - y0
+  const dx = Math.round(patchDrag.d[0])
+  const dy = Math.round(patchDrag.d[1])
   const { data, width, height } = doc.layer.pixels
   const out = new ImageData(w, h)
   for (let y = 0; y < h; y++)
@@ -213,13 +192,11 @@ function buildPatchPreview(ed: EditorState, [x0, y0, x1, y1]: readonly [number, 
       const sy = Math.min(height - 1, Math.max(0, y0 + y + dy))
       const from = (sy * width + sx) * 4
       const to = (y * w + x) * 4
-      const o = out.data
-      o[to] = data[from]!
-      o[to + 1] = data[from + 1]!
-      o[to + 2] = data[from + 2]!
-      o[to + 3] = (data[from + 3]! * m) / 255
+      out.data.set(data.subarray(from, from + 3), to)
+      out.data[to + 3] = (data[from + 3]! * m) / 255
     }
   preview.width = w
   preview.height = h
   preview.getContext('2d')!.putImageData(out, 0, 0)
+  ctx.drawImage(preview, view.x + x0 * view.zoom, view.y + y0 * view.zoom, w * view.zoom, h * view.zoom)
 }

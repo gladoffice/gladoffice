@@ -159,8 +159,7 @@
   color: var(--text-dim);
   font: 400 12px/normal var(--file-menu-font);
 }
-/* Doubled classes outrank an editor's scoped reset (`.gladoffice-artboard *`). */
-.gladoffice-file-menu-separator.gladoffice-file-menu-separator {
+.gladoffice-file-menu-separator {
   height: 1px;
   margin: 4px 6px;
   background: var(--border);
@@ -169,7 +168,7 @@
   display: inline-block;
   width: 1.25em;
 }
-.gladoffice-file-menu-arrow.gladoffice-file-menu-arrow {
+.gladoffice-file-menu-arrow {
   flex: 0 0 auto;
   margin-inline-start: auto;
 }
@@ -254,7 +253,7 @@
   display: block;
   flex: 0 0 auto;
 }
-.gladoffice-quick-access-separator.gladoffice-quick-access-separator {
+.gladoffice-quick-access-separator {
   flex: 0 0 auto;
   width: 1px;
   height: 16px;
