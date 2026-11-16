@@ -23,11 +23,11 @@ it('the Knowledge link has a menu of Apps, File formats and Conversions on Knowl
     const group = /<span class="site-nav-group">([\s\S]*?)<\/ul><\/span>/.exec(bar)?.[1]
     expect(group).toBeDefined()
     // the hub link first, then the disclosure button, then the menu it controls
-    expect(group).toMatch(/^<a href="\/de\/knowledge"[^>]*data-label="Knowledge"/)
+    expect(group).toMatch(/^<a href="\/de\/knowledge"[^>]*data-label="Wissen"/)
     const button = /<button[^>]*class="site-nav-more"[^>]*>/.exec(group!)?.[0] ?? ''
     expect(button).toContain('type="button"')
     expect(button).toContain('aria-expanded="false"')
-    expect(button).toContain('aria-label="Knowledge"')
+    expect(button).toContain('aria-label="Wissen"')
     const controls = /aria-controls="([^"]+)"/.exec(button)?.[1]
     expect(group).toContain(`<ul class="site-nav-sub" id="${controls}">`)
     expect(

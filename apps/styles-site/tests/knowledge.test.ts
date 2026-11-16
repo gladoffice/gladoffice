@@ -590,7 +590,7 @@ describe('knowledge site', () => {
     for (const bar of [styles.de!.topbar, knowledge.de!.topbar]) {
       const list = links(bar)
       const i = list.findIndex(([label]) => label === 'Stile')
-      expect(list[i + 1]?.slice(0, 2)).toEqual(['Knowledge', '/de/knowledge'])
+      expect(list[i + 1]?.slice(0, 2)).toEqual(['Wissen', '/de/knowledge'])
       expect(list.at(-1)?.[2]).toBe('site-nav-open')
     }
     // on a Knowledge page: "/ Knowledge" to the hub, the Knowledge link current, no search
@@ -605,7 +605,7 @@ describe('knowledge site', () => {
     for (const footer of [styles.de!.footer, knowledge.de!.footer]) {
       const list = footerLinks(footer)
       const i = list.findIndex(([label]) => label === 'Stile')
-      expect(list[i + 1]).toEqual(['Knowledge', '/de/knowledge'])
+      expect(list[i + 1]).toEqual(['Wissen', '/de/knowledge'])
     }
     expect(knowledge.en!.footer).toMatch(/href="\/knowledge"[^>]*aria-current="page"/)
     expect(styles.en!.footer).not.toMatch(/href="\/knowledge"[^>]*aria-current/)
