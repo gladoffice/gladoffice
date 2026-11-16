@@ -160,12 +160,25 @@ test('fewer than four or more than six swatches fail, and mono-line takes two to
   assert.ok(rules(checkAsset(few, PERSON_FILE)).includes('swatches'))
   const many = withMeta((m) => m.swatches.push({ id: 'metal', color: '#999999' }))
   assert.ok(rules(checkAsset(many, PERSON_FILE)).includes('swatches'))
-  const body = '<path d="M20 20 L980 980" fill="none" stroke="#183E37" stroke-width="8" data-gladoffice-swatch="outline"/><circle cx="500" cy="500" r="100" fill="#E47869" data-gladoffice-swatch="accent"/>'
+  const body =
+    '<path d="M20 20 L980 980" fill="none" stroke="#183E37" stroke-width="8" data-gladoffice-swatch="outline"/><circle cx="500" cy="500" r="100" fill="#E47869" data-gladoffice-swatch="accent"/>'
   const two = [SWATCHES[3], SWATCHES[2]]
-  const mono = (swatches) => checkAsset(asset({ id: 'symbols-dot-mono-line', category: 'symbols', style: 'mono-line', view: 'icon', size: null, swatches, body }), 'symbols-dot-mono-line.svg')
+  const mono = (swatches) =>
+    checkAsset(
+      asset({
+        id: 'symbols-dot-mono-line',
+        category: 'symbols',
+        style: 'mono-line',
+        view: 'icon',
+        size: null,
+        swatches,
+        body,
+      }),
+      'symbols-dot-mono-line.svg',
+    )
   assert.deepEqual(mono(two).errors, [])
   assert.ok(rules(mono([SWATCHES[3]])).includes('swatches'))
-}
+})
 
 test('a nested bone group and an unknown bone fail', () => {
   const nested = PERSON.replace(
