@@ -176,6 +176,26 @@ describe('knowledge site', () => {
           expect(id, page.id).toMatch(page.kind === 'apps' ? /^apps\// : /^formats\//)
   })
 
+  it('a format matches its name, extensions and category', async () => {
+    const { formatMatches, formatSearchText } = await import('../src/knowledge/lib/format-filter.js')
+    const jpg = formatSearchText({
+      ext: 'jpg',
+      aliases: ['jpeg'],
+      name: 'JPEG image',
+      category: 'Images',
+    })
+    for (const q of ['', 'jpg', '.JPG', 'jpeg', '.jpeg', 'JPEG image', 'image', 'images', '  jp  '])
+      expect(formatMatches(jpg, q), q).toBe(true)
+    for (const q of ['png', 'jpg png', 'document']) expect(formatMatches(jpg, q), q).toBe(false)
+    // in the page's language: the category's name is the translated one
+    expect(
+      formatMatches(
+        formatSearchText({ ext: 'pdf', aliases: [], name: 'Portable Document Format', category: 'PDF' }),
+        'portable',
+      ),
+    ).toBe(true)
+  })
+
   it("the conversion map lists every format of every conversion page once, in its kind's box", () => {
     const groups = MODEL.conversionMap()
     const all = groups.flatMap((g) => g.formats.map((f) => f.ext))

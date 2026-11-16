@@ -391,6 +391,48 @@ test('long pages have jump links to their sections', async ({ page }) => {
     expect(href).toMatch(/^\/apps\//)
 })
 
+test('the formats index filters by name, extension and category', async ({ page, browser }) => {
+  await page.goto('/formats')
+  const search = page.getByRole('searchbox', { name: 'Find a format' })
+  const category = page.getByRole('combobox', { name: 'Category' })
+  const shown = page.locator('.rel li:visible')
+  const all = await page.locator('.rel li').count()
+  await expect(shown).toHaveCount(all)
+  // by extension, with another spelling and a dot
+  await search.fill('.jpeg')
+  await expect(shown).toHaveCount(1)
+  await expect(shown.first().locator('a')).toHaveAttribute('href', '/formats/jpg')
+  await expect(page.locator('.ffilter-count')).toHaveText(`1 of ${all} formats`)
+  // by name
+  await search.fill('office open xml')
+  expect(await shown.count()).toBeGreaterThanOrEqual(2)
+  await expect(page.locator('.rel li:visible a[href="/formats/docx"]')).toHaveCount(1)
+  // by the category's name; empty categories hide
+  await search.fill('e-books')
+  await expect(page.locator('.rel li:visible a[href="/formats/epub"]')).toHaveCount(1)
+  await expect(page.locator('section:has(#c-picture)')).toBeHidden()
+  await search.fill('nothing like this')
+  await expect(shown).toHaveCount(0)
+  await expect(page.locator('.ffilter-count')).toHaveText('No format matches.')
+  // the category menu, alone and with a search
+  await search.fill('')
+  await category.selectOption('audio')
+  await expect(page.locator('.rel li:visible a[href="/formats/mp3"]')).toHaveCount(1)
+  await expect(page.locator('.rel li:visible a[href="/formats/pdf"]')).toHaveCount(0)
+  await search.fill('flac')
+  await expect(shown).toHaveCount(1)
+  await category.selectOption('')
+  await search.fill('')
+  await expect(shown).toHaveCount(all)
+  // without script: the whole list, no filter
+  const context = await browser.newContext({ javaScriptEnabled: false })
+  const plain = await context.newPage()
+  await plain.goto('/formats')
+  await expect(plain.locator('.ffilter')).toBeHidden()
+  await expect(plain.locator('.rel li')).toHaveCount(all)
+  await context.close()
+})
+
 test('without script the conversion map is hidden and the lists remain', async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false })
   const page = await context.newPage()
