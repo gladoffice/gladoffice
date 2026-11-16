@@ -164,3 +164,7 @@ export function relatedCard(id: string, lang: KnowledgeLang, from: string): stri
   const line = page ? lineOf(page, lang) : ''
   return `<li><a href="${href}">${icon}<b>${titleHtml ?? escapeHtml(title)}</b><span>${escapeHtml(line)}</span></a></li>`
 }
+
+/** the questions of a page, as HTML; none when it has no `faq` (Questions) */
+export const faqItems = (items: readonly Faq[] | undefined, lang: KnowledgeLang, from: string) =>
+  (items ?? []).map((item) => ({ q: item.q, a: html(item.a, lang, from), plain: item.a }))

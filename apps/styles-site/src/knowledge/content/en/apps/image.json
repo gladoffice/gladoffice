@@ -315,13 +315,6 @@
   ],
   "comingConversions": [
     {
-      "text": "Batch convert, which turns many images into another format in one ZIP, is coming.",
-      "src": [
-        "docs/spec/conversions.md › 4. Batch pictures"
-      ],
-      "coming": true
-    },
-    {
       "text": "Opening OpenEXR and Radiance HDR images is coming.",
       "src": [
         "docs/spec/image-editor.md › Full picture editor › Formats"

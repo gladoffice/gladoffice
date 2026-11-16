@@ -94,7 +94,7 @@ export type PageData = AppPage | FormatPage | ConvertPage
  * structure): opening files from elsewhere, saving and exporting, other apps, the browser,
  * limits.
  */
-export const APP_SECTIONS: readonly RegExp[] = [
+const APP_SECTIONS: readonly RegExp[] = [
   /^Opening .+ files$/,
   /^Saving and exporting$/,
   /^With other apps$/,
