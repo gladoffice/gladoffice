@@ -12,6 +12,8 @@ import type { ElementComposite } from './animation/clip-shape'
 import type { SfxId } from '@gladoffice/music-core/sfx-ids'
 import type { DocMotion, FilmSettings } from './types-motion'
 export type { DocMotion, FilmSettings, MotionPolicy } from './types-motion'
+import type { AssetRig, AssetSwatch, SwatchRefs } from './types-asset'
+export type { AssetBone, AssetRig, AssetSwatch, SwatchRefs } from './types-asset'
 
 export type Fill = string | GradientFill
 
@@ -1200,6 +1202,8 @@ export interface ShapeElement extends ElementBase, Effects {
   shadow?: Shadow
   flipH?: boolean
   flipV?: boolean
+  /** a native SVG asset's shape: the swatches its colours name (svg-asset-library.md, 11) */
+  swatch?: SwatchRefs
 }
 
 /** PowerPoint's Slide Zoom and Section Zoom (`section`: the section's id) */
@@ -1282,6 +1286,10 @@ export interface GroupElement extends ElementBase {
   scaleContent?: true
   /** drawn only (layout/render.ts, never stored): the factor its content is drawn at */
   drawScale?: number
+  /** a native SVG asset (svg-asset-library.md, 11): its swatches and rig; a part's bone pivot (% of its box) */
+  assetSwatches?: AssetSwatch[]
+  assetRig?: AssetRig
+  pivot?: [number, number]
 }
 
 export interface CellBorder {

@@ -54,6 +54,7 @@
     fillPlaceholder,
     isImagePlaceholder,
     pickAndFillImage,
+    placeAssetFile,
     selectedPlaceholderId,
   } from './placeholders'
   import { DRAG_MIME } from '../panels/dragData'
@@ -821,7 +822,9 @@
     const isVideo = (f: File) => mediaTypeOf(f)?.kind === 'video'
     const fill =
       placeholderId && dropped.find((f) => isVideo(f) || (isPicture(f) && !mediaTypeOf(f)))
-    if (fill && (await fillPlaceholder(placeholderId, fill))) editor.select([placeholderId])
+    // (an SVG library asset takes the frame's place and selects itself: svg-asset-library.md, 11)
+    const filled = fill && (await fillPlaceholder(placeholderId, fill))
+    if (filled && findElement(editor.page, placeholderId)) editor.select([placeholderId])
     // video and audio go in as Insert › Video and Audio make them (docs/spec/editors.md)
     for (const file of dropped.filter((f) => mediaTypeOf(f) && f !== fill)) {
       const media = await mediaFromFile(file, editor.doc.width).catch(() => null)
@@ -839,6 +842,7 @@
     const placed: { src: string; aspect: number }[] = []
     for (const picture of lotties.values()) if (picture) placed.push(picture)
     for (const file of files) {
+      if (await placeAssetFile(file, { placeholderId: null, at: point })) continue
       const picture = await pictureOf(file)
       if (picture) placed.push(picture)
     }
