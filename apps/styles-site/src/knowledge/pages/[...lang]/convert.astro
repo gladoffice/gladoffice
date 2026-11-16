@@ -48,20 +48,20 @@ const catName = (category: string) => s[`cat_${category}` as KnowledgeKey] ?? ca
     <div class="hero-text">
       <h1>{meta.h1}</h1>
       <p class="lead" set:html={html(meta.lead, lang, 'convert')} />
-      {/* jump links, one per category in the map's order and colours (Page templates › Index pages) */}
-      <nav class="jumps" aria-label={s.onThisPage}>
-        <ul>
-          {groups.map((g) => (
-            <li class="kind" style={categoryTheme(g.category)}>
-              <a href={`#c-${g.category}`}>{catName(g.category)}</a>
-            </li>
-          ))}
-        </ul>
-      </nav>
     </div>
   </div>
   <GladLine lang={lang} />
   <ConvertMap lang={lang} />
+  {/* jump links after the map, one per category in its order and colours (Page templates › Index pages) */}
+  <nav class="jumps" aria-label={s.onThisPage}>
+    <ul>
+      {groups.map((g) => (
+        <li class="kind" style={categoryTheme(g.category)}>
+          <a href={`#c-${g.category}`}>{catName(g.category)}</a>
+        </li>
+      ))}
+    </ul>
+  </nav>
   {
     groups.map((g) => (
       <section aria-labelledby={`c-${g.category}`} class="sec">

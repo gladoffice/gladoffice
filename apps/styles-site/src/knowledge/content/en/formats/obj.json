@@ -143,13 +143,7 @@
       "general: Wavefront OBJ and MTL; STL, 3D Systems; glTF 2.0, Khronos Group"
     ]
   },
-  "related": [
-    "formats/stl",
-    "formats/glb",
-    "formats/gltf",
-    "convert/obj-to-stl",
-    "apps/model"
-  ],
+  "related": ["formats/stl", "formats/glb", "formats/gltf"],
   "faq": [
     {
       "q": "What units does an OBJ use?",

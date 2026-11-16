@@ -31,11 +31,16 @@ export default {
   introAccount: 'No account, no tracking',
   introAccountText: "Open it and start. There's no sign-up, and nothing counts what you do.",
   introOffline: 'Works offline',
+  // the link is the app's Install page (shell.md; owner, 2026-11-16)
   introOfflineText:
-    'Install it from your browser or as a desktop app, then use it without a connection.',
-  introAi: 'AI only with your key',
+    '[Install it](/#/install) from your browser or as a desktop app, then use it without a connection.',
+  // a key in the app, or the user's own harness over MCP or the CLI (docs/spec/ai.md,
+  // docs/spec/agent-connector.md; owner, 2026-11-16)
+  introAi: 'AI only when you connect it',
   introAiText:
-    "AI stays off until you add your own provider's key, and then it talks only to that provider.",
+    "AI stays off until you connect it: add your own provider's key, or let an agent on your own AI subscription, such as Claude Code or Codex, work in GladOffice through MCP or the command line. GladOffice has no AI server.",
+  // the chevron button that folds the intro to its lead line and opens it again
+  introToggle: 'Show or hide the details',
 
   // headings of the templates
   atAGlance: 'At a glance',
@@ -66,7 +71,6 @@ export default {
   kept: 'Kept',
   changes: 'Changes',
   questions: 'Questions',
-  related: 'Related',
   relatedApps: 'Related apps',
   relatedFormats: 'Related formats',
   relatedConversions: 'Related conversions',
@@ -76,13 +80,13 @@ export default {
   appPageLine: 'The {app} app',
   conversionLine: '{from} to {to}',
 
-  // the end call of each page type
+  // the end call of each page type; the suite's promises are the intro's alone (No repeats)
   endApp: 'Ready when you are',
-  endAppText: 'No download needed to start. Open a file and it stays on your device.',
+  endAppText: 'Open a file or start a new one.',
   endFormat: 'Open {format} files',
-  endFormatText: 'It opens in your browser and stays on your device.',
+  endFormatText: 'Open a file to see what is inside.',
   endConvert: 'Convert your file',
-  endConvertText: 'It opens in your browser and the result is saved on your device.',
+  endConvertText: 'Open your file, then save it in the new format.',
 
   // index pages and the hub
   editors: 'Editors',
@@ -98,6 +102,12 @@ export default {
   allConversions: 'All conversions',
   waysIn: 'Three ways in',
   common: 'Common pages',
+  // the /formats filter (Page templates › Index pages); {count} of {total} formats shown
+  filterFind: 'Find a format',
+  filterCategory: 'Category',
+  filterAll: 'All categories',
+  filterCount: '{count} of {total} formats',
+  filterNone: 'No format matches.',
   convertFrom: 'From {category}',
   // the conversion diagrams (Conversion diagrams); {list} is the formats' names, comma-separated
   mapHeading: 'What converts to what',

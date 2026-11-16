@@ -190,12 +190,5 @@
       ]
     }
   ],
-  "related": [
-    "formats/css",
-    "formats/js",
-    "formats/md",
-    "formats/xml",
-    "apps/text",
-    "apps/site"
-  ]
+  "related": ["formats/css", "formats/js", "formats/md", "formats/xml"]
 }

@@ -197,12 +197,5 @@
       ]
     }
   ],
-  "related": [
-    "formats/svg",
-    "formats/pptx",
-    "formats/pdf",
-    "apps/design",
-    "apps/slides",
-    "apps/movie"
-  ]
+  "related": ["formats/svg", "formats/pptx", "formats/pdf"]
 }

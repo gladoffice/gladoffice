@@ -152,27 +152,48 @@ describe('knowledge site', () => {
     expect(shortChips(['png', 'jpg'], [], 'en')).not.toContain('<details>')
   })
 
-  it('related pages are grouped by kind', async () => {
-    const { relatedGroups } = await import('../src/knowledge/lib/parts')
-    // a format page's own order mixes kinds (formats/heic: format, format, conversion, conversion, app)
-    const groups = relatedGroups(
-      ['formats/jpg', 'convert/heic-to-jpg', 'apps/image', 'formats/avif', 'convert/heic-to-png'],
-      'en',
-    )
-    expect(groups.map((g) => g.heading)).toEqual([
-      'Related formats',
-      'Related conversions',
-      'Related apps',
-    ])
-    expect(groups.map((g) => g.ids)).toEqual([
-      ['formats/jpg', 'formats/avif'],
-      ['convert/heic-to-jpg', 'convert/heic-to-png'],
-      ['apps/image'],
-    ])
-    // the index pages go with their kind; one kind is one group
-    expect(relatedGroups(['apps/pdf', 'apps'], 'en')).toEqual([
-      { kind: 'apps', heading: 'Related apps', ids: ['apps/pdf', 'apps'] },
-    ])
+  it('an app page relates apps only and a format page formats only', async () => {
+    const { validatePage } = await import('../src/knowledge/lib/schema')
+    const related = (id: string, ids: string[]) => {
+      const page = CONTENT.byId.get(id)!
+      return validatePage(
+        page.kind,
+        { ...page.en, related: ids },
+        { file: 'f', english: true },
+      ).filter((i) => i.field.startsWith('related'))
+    }
+    expect(related('apps/pdf', ['apps/doc', 'apps/sheet', 'apps/image'])).toEqual([])
+    expect(related('apps/pdf', ['apps/doc', 'apps/sheet', 'formats/pdf']).length).toBe(1)
+    expect(related('apps/pdf', ['apps/doc', 'apps/sheet', 'convert/pdf-to-docx']).length).toBe(1)
+    expect(related('apps/pdf', ['apps/doc']).map((i) => i.reason)).toContain('needs at least 3 items')
+    expect(related('formats/epub', ['formats/mobi', 'formats/azw3', 'formats/pdf'])).toEqual([])
+    expect(related('formats/epub', ['formats/mobi', 'formats/azw3', 'apps/ebook']).length).toBe(1)
+    expect(related('formats/epub', ['formats/mobi', 'formats/azw3', 'mobi']).length).toBe(1)
+    // and every page follows it
+    for (const page of CONTENT.pages)
+      if (page.kind !== 'convert')
+        for (const id of (page.en as { related: string[] }).related)
+          expect(id, page.id).toMatch(page.kind === 'apps' ? /^apps\// : /^formats\//)
+  })
+
+  it('a format matches its name, extensions and category', async () => {
+    const { formatMatches, formatSearchText } = await import('../src/knowledge/lib/format-filter.js')
+    const jpg = formatSearchText({
+      ext: 'jpg',
+      aliases: ['jpeg'],
+      name: 'JPEG image',
+      category: 'Images',
+    })
+    for (const q of ['', 'jpg', '.JPG', 'jpeg', '.jpeg', 'JPEG image', 'image', 'images', '  jp  '])
+      expect(formatMatches(jpg, q), q).toBe(true)
+    for (const q of ['png', 'jpg png', 'document']) expect(formatMatches(jpg, q), q).toBe(false)
+    // in the page's language: the category's name is the translated one
+    expect(
+      formatMatches(
+        formatSearchText({ ext: 'pdf', aliases: [], name: 'Portable Document Format', category: 'PDF' }),
+        'portable',
+      ),
+    ).toBe(true)
   })
 
   it("the conversion map lists every format of every conversion page once, in its kind's box", () => {
@@ -332,6 +353,11 @@ describe('knowledge site', () => {
       'See <a href="https://example.org/a?b=1&amp;c=2" target="_blank" rel="noopener noreferrer">the spec</a>.',
     )
     expect(renderText('[Privacy](/privacy)', { page })).toBe('<a href="/privacy">Privacy</a>')
+    // an app route of the main site (the intro's Install link)
+    expect(renderText('[Install it](/#/install)', { page })).toBe(
+      '<a href="/#/install">Install it</a>',
+    )
+    expect(() => renderText('[x](/#/a b)', { page })).toThrow(TextError)
     // HTML is text; a missing page is its label; _italic_ and # are plain
     expect(renderText('<script>x</script> _a_ # b', { page })).toBe(
       '&lt;script&gt;x&lt;/script&gt; _a_ # b',

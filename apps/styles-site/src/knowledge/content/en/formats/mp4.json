@@ -85,7 +85,7 @@
     {
       "h2": "MP4 in GladOffice",
       "paragraphs": [
-        "The [Video app](apps/video) plays an MP4 with your browser's own player, so it plays the codecs your browser decodes. You can cut a part, grab a frame as PNG and save the video as WebM, MP4 or an animated GIF.",
+        "The [Video app](apps/video) plays an MP4 with your browser's own player, so it plays the codecs your browser decodes.",
         "Saving as MP4 needs an H.264 encoder in your browser. When there is none, MP4 is left out of File › Save As. An MP4 written through your browser's WebCodecs has its index at the start."
       ],
       "src": [
@@ -175,12 +175,5 @@
       ]
     }
   ],
-  "related": [
-    "formats/webm",
-    "formats/mov",
-    "formats/m4v",
-    "formats/gif",
-    "apps/video",
-    "apps/movie"
-  ]
+  "related": ["formats/webm", "formats/mov", "formats/m4v", "formats/gif"]
 }

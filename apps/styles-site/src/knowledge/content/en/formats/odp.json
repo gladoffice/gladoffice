@@ -130,12 +130,7 @@
       "general: presentation file formats, OASIS, ECMA and Apple documentation"
     ]
   },
-  "related": [
-    "formats/pptx",
-    "formats/ppt",
-    "formats/key",
-    "apps/slides"
-  ],
+  "related": ["formats/pptx", "formats/ppt", "formats/key"],
   "faq": [
     {
       "q": "Does an ODP keep everything when I edit it in GladOffice?",

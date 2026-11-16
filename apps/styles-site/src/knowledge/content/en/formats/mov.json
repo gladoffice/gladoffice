@@ -79,7 +79,7 @@
     },
     {
       "app": "audio",
-      "text": "Opens its sound through File › Open with › Audio, where your browser decodes it.",
+      "text": "Its sound opens in the Audio app through File › Open with › Audio, where your browser decodes it.",
       "src": [
         "apps/web/src/file-kind.ts editorChoices video",
         "apps/audio/src/decode.ts decodeAudioData"
@@ -141,11 +141,5 @@
       ]
     }
   ],
-  "related": [
-    "formats/mp4",
-    "formats/m4v",
-    "formats/webm",
-    "convert/mov-to-mp4",
-    "apps/video"
-  ]
+  "related": ["formats/mp4", "formats/m4v", "formats/webm"]
 }

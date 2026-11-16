@@ -13,26 +13,10 @@
   "glance": [
     {
       "label": "Edits or sends mail",
-      "text": "No. The Email app is a viewer: it shows a saved message and converts it through File › Save As.",
+      "text": "No. The Email app is a viewer.",
       "src": [
         "docs/spec/viewers.md › The viewer frame",
         "docs/spec/shell.md › Shared editor File menu"
-      ]
-    },
-    {
-      "label": "Saves messages as",
-      "text": "PDF (headers and text) and EML (with the attachments)",
-      "src": [
-        "docs/spec/viewers.md › Email",
-        "packages/viewer-email/src/viewer.svelte.ts converters"
-      ]
-    },
-    {
-      "label": "Remote images",
-      "text": "Never loaded. Images carried inside the message are shown.",
-      "src": [
-        "docs/spec/viewers.md › Rules for every viewer",
-        "packages/viewer-email/src/sanitize.ts sanitizeHtml"
       ]
     }
   ],
@@ -149,23 +133,11 @@
             "docs/spec/viewers.md › Email",
             "packages/viewer-email/src/email-pdf.ts"
           ]
-        },
-        {
-          "text": "You cannot reply, forward or send. The Email app reads saved message files only.",
-          "src": [
-            "docs/spec/viewers.md › The viewer frame"
-          ]
         }
       ]
     }
   ],
-  "related": [
-    "formats/eml",
-    "formats/msg",
-    "convert/msg-to-eml",
-    "convert/eml-to-pdf",
-    "apps/calendar"
-  ],
+  "related": ["apps/calendar", "apps/pdf", "apps/text"],
   "faq": [
     {
       "q": "Does it open a whole mailbox (.mbox or .pst)?",

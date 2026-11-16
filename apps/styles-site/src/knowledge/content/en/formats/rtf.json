@@ -137,11 +137,5 @@
       "general: Rich Text Format, Office Open XML and plain text"
     ]
   },
-  "related": [
-    "formats/docx",
-    "formats/doc",
-    "formats/txt",
-    "convert/rtf-to-docx",
-    "convert/rtf-to-pdf"
-  ]
+  "related": ["formats/docx", "formats/doc", "formats/txt"]
 }

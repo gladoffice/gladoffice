@@ -173,12 +173,5 @@
       "general: PowerPoint file types, ECMA-376 and Microsoft documentation"
     ]
   },
-  "related": [
-    "formats/ppt",
-    "formats/pptm",
-    "formats/ppsx",
-    "formats/potx",
-    "formats/odp",
-    "apps/slides"
-  ]
+  "related": ["formats/ppt", "formats/pptm", "formats/ppsx", "formats/potx", "formats/odp"]
 }

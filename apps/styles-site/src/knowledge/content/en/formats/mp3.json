@@ -170,12 +170,5 @@
       ]
     }
   ],
-  "related": [
-    "formats/wav",
-    "formats/m4a",
-    "formats/flac",
-    "convert/mp3-to-wav",
-    "convert/wav-to-mp3",
-    "apps/audio"
-  ]
+  "related": ["formats/wav", "formats/m4a", "formats/flac"]
 }

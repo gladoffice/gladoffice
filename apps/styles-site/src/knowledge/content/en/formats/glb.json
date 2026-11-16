@@ -156,11 +156,5 @@
       "general: glTF 2.0 specification; Wavefront OBJ and MTL; STL format, 3D Systems"
     ]
   },
-  "related": [
-    "formats/gltf",
-    "formats/obj",
-    "formats/stl",
-    "convert/glb-to-stl",
-    "apps/model"
-  ]
+  "related": ["formats/gltf", "formats/obj", "formats/stl"]
 }

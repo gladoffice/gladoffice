@@ -98,11 +98,5 @@
       ]
     }
   ],
-  "related": [
-    "formats/csv",
-    "formats/json",
-    "formats/txt",
-    "apps/text",
-    "apps/sheet"
-  ]
+  "related": ["formats/csv", "formats/json", "formats/txt"]
 }

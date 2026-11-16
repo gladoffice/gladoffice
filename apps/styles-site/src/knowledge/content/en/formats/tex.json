@@ -108,10 +108,5 @@
       ]
     }
   ],
-  "related": [
-    "formats/md",
-    "formats/pdf",
-    "formats/txt",
-    "apps/text"
-  ]
+  "related": ["formats/md", "formats/pdf", "formats/txt"]
 }

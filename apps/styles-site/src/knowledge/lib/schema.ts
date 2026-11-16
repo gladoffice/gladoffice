@@ -44,7 +44,7 @@ export interface AppPage extends Meta {
   comingConversions?: Fact[]
   /** the page's own questions, or left out (Questions) */
   faq?: Faq[]
-  /** 3–6 page ids */
+  /** 3–6 app page ids: "Related apps" */
   related: string[]
 }
 
@@ -59,7 +59,7 @@ export interface FormatPage extends Meta {
   compare?: { columns: string[]; rows: { label: string; cells: string[] }[]; src: string[] }
   /** the page's own questions, or left out (Questions) */
   faq?: Faq[]
-  /** 3–6 format ids or page ids */
+  /** 3–6 format page ids: "Related formats" */
   related: string[]
 }
 
@@ -88,6 +88,19 @@ export interface IndexPages {
 
 export type PageKind = 'apps' | 'formats' | 'convert'
 export type PageData = AppPage | FormatPage | ConvertPage
+
+/**
+ * The free sections an app page may have, in their order (Page templates › App page
+ * structure): opening files from elsewhere, saving and exporting, other apps, the browser,
+ * limits.
+ */
+const APP_SECTIONS: readonly RegExp[] = [
+  /^Opening .+ files$/,
+  /^Saving and exporting$/,
+  /^With other apps$/,
+  /^Browser support$/,
+  /^Limits$/,
+]
 
 /** One finding: the file, the field (a JSON path) and why. */
 export interface Issue {
@@ -203,16 +216,17 @@ function validator(ctx: Ctx) {
     if (typeof v !== 'string' || !/^(?:knowledge|apps|formats|convert)(?:\/[a-z0-9-]+)?$/.test(v))
       fail(path, 'must be a page id such as apps/pdf, formats/epub or convert/heic-to-jpg')
   }
-  const relatedId: Check = (v, path) => {
-    // a format page's related list may name bare format ids
-    if (
-      typeof v === 'string' &&
-      /^[a-z0-9]+$/.test(v) &&
-      !['knowledge', 'apps', 'formats', 'convert'].includes(v)
-    )
-      return
-    pageId(v, path)
-  }
+  /** a related list: 3–6 pages of one kind (Page templates › Related) */
+  const relatedOf =
+    (kind: 'apps' | 'formats'): Check =>
+    (v, path) => {
+      const id: Check = (x, at) => {
+        if (typeof x !== 'string' || !new RegExp(`^${kind}/[a-z0-9]+$`).test(x))
+          fail(at, `must be a ${kind === 'apps' ? 'app' : 'format'} page id such as ${kind === 'apps' ? 'apps/pdf' : 'formats/jpg'}`)
+      }
+      list(id, 3)(v, path)
+      if (Array.isArray(v) && v.length > 6) fail(path, 'has at most 6 page ids')
+    }
   const meta = {
     title: (v: unknown, path: string) => {
       plain(v, path)
@@ -229,6 +243,22 @@ function validator(ctx: Ctx) {
   }
   const slug: Check = (v, path) => {
     if (typeof v !== 'string' || !/^[a-z]+$/.test(v)) fail(path, 'must be an app slug')
+  }
+
+  /** an app page's sections: only APP_SECTIONS, in their order (Page templates › App page structure) */
+  const appSections: Check = (v, path) => {
+    list(section)(v, path)
+    if (!ctx.english || !Array.isArray(v)) return
+    let last = -1
+    v.forEach((sec, i) => {
+      const h2 = isObject(sec) && typeof sec.h2 === 'string' ? sec.h2 : ''
+      const kind = APP_SECTIONS.findIndex((re) => re.test(h2))
+      if (kind < 0)
+        fail(`${path}[${i}].h2`, `"${h2}" is not a section of an app page (APP_SECTIONS)`)
+      else if (kind <= last)
+        fail(`${path}[${i}].h2`, `"${h2}" comes after a section that follows it (APP_SECTIONS)`)
+      else last = kind
+    })
   }
 
   return {
@@ -255,10 +285,10 @@ function validator(ctx: Ctx) {
         ),
         ctx.english ? 1 : 0,
       ),
-      'sections?': list(section),
+      'sections?': appSections,
       'comingConversions?': list(fact),
       'faq?': faq,
-      related: list(pageId),
+      related: relatedOf('apps'),
     }),
     formats: obj({
       ...meta,
@@ -285,7 +315,7 @@ function validator(ctx: Ctx) {
         },
       ),
       'faq?': faq,
-      related: list(relatedId),
+      related: relatedOf('formats'),
     }),
     convert: obj({
       ...meta,
@@ -337,4 +367,51 @@ export function lengthNotes(data: Meta, file: string): Issue[] {
       reason: `${data.description.length} characters (guide 120–160)`,
     })
   return notes
+}
+
+// --- no repeats (Writing rules) -----------------------------------------------------------
+
+/** fields that are not the page's text: meta, headings, labels, questions and table cells */
+const NOT_TEXT = new Set(['src', 'related', 'fan', 'glyph', 'app', 'title', 'description', 'h1', 'h2', 'label', 'q', 'name', 'columns', 'cells'])
+
+function* textsOf(value: unknown, path = ''): Generator<[string, string]> {
+  if (typeof value === 'string') yield [path, value]
+  else if (Array.isArray(value))
+    for (const [i, v] of value.entries()) yield* textsOf(v, `${path}[${i}]`)
+  else if (isObject(value))
+    for (const [k, v] of Object.entries(value))
+      if (!NOT_TEXT.has(k)) yield* textsOf(v, path ? `${path}.${k}` : k)
+}
+
+/** a text's sentences, its marks removed, lower-case, without the closing stop */
+const sentencesOf = (text: string) =>
+  text
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/\*\*|`/g, '')
+    .split(/(?<=[.!?:;])\s+/)
+    .map((x) => x.trim().replace(/\.$/, '').toLowerCase())
+
+/**
+ * Sentences said twice (Writing rules, No repeats): one of 30 characters or more twice in a
+ * page's text, and one of 40 or more on two app or format pages. Each finding names the
+ * page(s) and the sentence.
+ */
+export function repeatedSentences(pages: readonly [id: string, data: unknown][]): string[] {
+  const found: string[] = []
+  const across = new Map<string, Set<string>>()
+  for (const [id, data] of pages) {
+    const seen = new Map<string, string[]>()
+    for (const [path, text] of textsOf(data))
+      for (const sentence of sentencesOf(text)) {
+        if (sentence.length >= 30) seen.set(sentence, [...(seen.get(sentence) ?? []), path])
+        // a facts box's values are data two formats may share ("glTF 2.0")
+        if (sentence.length >= 40 && /^(?:apps|formats)\//.test(id) && !/^facts\[\d+\]\.value$/.test(path))
+          across.set(sentence, (across.get(sentence) ?? new Set()).add(id))
+      }
+    for (const [sentence, paths] of seen)
+      if (paths.length > 1) found.push(`${id}: "${sentence}" twice (${paths.join(', ')})`)
+  }
+  for (const [sentence, ids] of across)
+    if (ids.size > 1) found.push(`${[...ids].join(', ')}: "${sentence}"`)
+  return found
 }

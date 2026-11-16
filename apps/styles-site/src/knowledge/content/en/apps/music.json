@@ -2,7 +2,7 @@
   "title": "Free sheet music and notation editor, no upload | GladOffice",
   "description": "Write and play sheet music in your browser. Open MusicXML, MIDI and ABC, add chords and accompaniment, and export MP3, WAV, FLAC or a PDF score.",
   "h1": "Write, play and convert sheet music in your browser",
-  "lead": "Write notes on a staff, add chord symbols and a backing band, and hear the result at once. Open MusicXML, MIDI and ABC files and export audio or a printable score, all on your device.",
+  "lead": "Write notes on a staff, add chord symbols and a backing band, and hear the result at once. Open MusicXML, MIDI and ABC files and export audio or a printable score.",
   "fan": [
     "musicxml",
     "abc",
@@ -26,14 +26,6 @@
       "src": [
         "apps/music/src/mount.svelte.ts SAVE_FORMATS",
         "docs/spec/music.md › Editor wiring"
-      ]
-    },
-    {
-      "label": "Instruments",
-      "text": "85 voices, from grand piano and strings to guitars, winds, world instruments, synthesizers and drums.",
-      "src": [
-        "apps/music/src/strings.ts preset_*",
-        "packages/music-core/src/model.ts PRESETS"
       ]
     },
     {
@@ -150,7 +142,7 @@
     },
     {
       "glyph": "sparkles",
-      "title": "AI edits with your own key",
+      "title": "AI reads and edits the score",
       "text": "With an AI provider configured, the assistant can read, write and check the score. Each AI change is one step you can undo.",
       "src": [
         "docs/spec/music.md › Agent surface",
@@ -160,18 +152,7 @@
   ],
   "sections": [
     {
-      "h2": "What the app does not do yet",
-      "paragraphs": [
-        "The app does not open audio files: MP3, WAV and the other audio formats open in the [Audio app](apps/audio). It does not turn a recording into notes.",
-        "Lyrics are kept and printed, but the voices do not sing them. For a MuseScore `.mscz` file, export MusicXML from MuseScore and open that."
-      ],
-      "src": [
-        "docs/spec/music.md › Audio",
-        "docs/spec/music.md › Beta release"
-      ]
-    },
-    {
-      "h2": "How opening other notation files works",
+      "h2": "Opening other notation files",
       "paragraphs": [
         "When you open a MusicXML, MIDI or ABC file, the app converts it into its own score and shows a **Conversion report** of everything it could not carry over exactly, by part and measure. Notes are never invented or corrected.",
         "A plain `.xml` file opens in the Code & Text app from Home. To open a MusicXML file saved as `.xml`, use File › Import… in the Music & Scores app."
@@ -180,6 +161,17 @@
         "docs/spec/music.md › Interchange",
         "docs/spec/music.md › Editor wiring",
         "apps/music/src/strings.ts interchangeReport"
+      ]
+    },
+    {
+      "h2": "Limits",
+      "paragraphs": [
+        "The app does not open audio files: MP3, WAV and the other audio formats open in the [Audio app](apps/audio). It does not turn a recording into notes.",
+        "Lyrics are kept and printed, but the voices do not sing them. For a MuseScore `.mscz` file, export MusicXML from MuseScore and open that."
+      ],
+      "src": [
+        "docs/spec/music.md › Audio",
+        "docs/spec/music.md › Beta release"
       ]
     }
   ],
@@ -202,18 +194,12 @@
     },
     {
       "q": "Does it have accompaniment like a backing track?",
-      "a": "Yes. A new song starts with eight bars of chords and a pad, arpeggio, bass and drum band already playing, so you only write the melody. Change the chord symbols and the band follows.",
+      "a": "Yes. A new song starts with eight bars of chords and a pad, arpeggio, bass and drum band already playing, so you only write the melody.",
       "src": [
         "docs/spec/music.md › New song",
         "docs/spec/music.md › One score"
       ]
     }
   ],
-  "related": [
-    "apps/audio",
-    "formats/musicxml",
-    "formats/mid",
-    "formats/abc",
-    "formats/gladmusic"
-  ]
+  "related": ["apps/audio", "apps/movie", "apps/text"]
 }

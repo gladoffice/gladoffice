@@ -196,14 +196,7 @@
       "general: Markdown, HTML and Office Open XML format descriptions"
     ]
   },
-  "related": [
-    "formats/html",
-    "formats/txt",
-    "formats/docx",
-    "formats/epub",
-    "apps/text",
-    "convert/md-to-html"
-  ],
+  "related": ["formats/html", "formats/txt", "formats/docx", "formats/epub"],
   "faq": [
     {
       "q": "Are .md and .markdown the same?",

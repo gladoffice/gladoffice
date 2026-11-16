@@ -142,11 +142,5 @@
       "general: RFC 7845; RFC 3533; ISO/IEC 14496-14; ISO/IEC 11172-3"
     ]
   },
-  "related": [
-    "formats/ogg",
-    "formats/mp3",
-    "convert/opus-to-mp3",
-    "convert/mp3-to-ogg",
-    "apps/audio"
-  ]
+  "related": ["formats/ogg", "formats/mp3", "formats/aac"]
 }
