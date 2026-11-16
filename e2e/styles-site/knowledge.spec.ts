@@ -377,9 +377,18 @@ test('long pages have jump links to their sections', async ({ page }) => {
   await expect(page.locator('.cdia.cdia-one')).toHaveCount(1)
   const w = await page.locator('.cdia-box').evaluate((b) => b.getBoundingClientRect().width)
   expect(w).toBeLessThan(500)
-  // related, grouped by kind
-  const heads = await page.locator('.rel-groups h3').allTextContents()
-  expect(heads).toEqual(['Related formats', 'Related conversions', 'Related apps'])
+  // related: formats only on a format page, apps only on an app page (owner, 2026-11-16)
+  await expect(page.locator('#rel-h')).toHaveText('Related formats')
+  for (const href of await page
+    .locator('#rel-h + .rel a')
+    .evaluateAll((a) => a.map((x) => x.getAttribute('href')!)))
+    expect(href).toMatch(/^\/formats\//)
+  await page.goto('/apps/pdf')
+  await expect(page.locator('#rel-h')).toHaveText('Related apps')
+  for (const href of await page
+    .locator('#rel-h + .rel a')
+    .evaluateAll((a) => a.map((x) => x.getAttribute('href')!)))
+    expect(href).toMatch(/^\/apps\//)
 })
 
 test('without script the conversion map is hidden and the lists remain', async ({ browser }) => {

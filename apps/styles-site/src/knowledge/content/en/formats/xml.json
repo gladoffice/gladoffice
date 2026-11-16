@@ -142,14 +142,7 @@
       "general: XML 1.0 (W3C); RFC 8259; YAML 1.2 specification; WHATWG HTML Living Standard"
     ]
   },
-  "related": [
-    "formats/json",
-    "formats/yaml",
-    "formats/html",
-    "formats/svg",
-    "formats/musicxml",
-    "apps/text"
-  ],
+  "related": ["formats/json", "formats/yaml", "formats/html", "formats/svg", "formats/musicxml"],
   "faq": [
     {
       "q": "Can I open an SVG or MusicXML file here?",

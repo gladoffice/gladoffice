@@ -212,11 +212,5 @@
       ]
     }
   ],
-  "related": [
-    "formats/zip",
-    "formats/7z",
-    "formats/tar",
-    "formats/gz",
-    "apps/ebook"
-  ]
+  "related": ["apps/ebook", "apps/doc", "apps/image"]
 }

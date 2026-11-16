@@ -154,11 +154,5 @@
       ]
     }
   ],
-  "related": [
-    "formats/webp",
-    "formats/heic",
-    "formats/jpg",
-    "convert/avif-to-jpg",
-    "apps/image"
-  ]
+  "related": ["formats/webp", "formats/heic", "formats/jpg"]
 }

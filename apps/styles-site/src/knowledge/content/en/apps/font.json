@@ -182,11 +182,5 @@
       ]
     }
   ],
-  "related": [
-    "formats/woff2",
-    "formats/ttf",
-    "formats/otf",
-    "convert/ttf-to-woff2",
-    "convert/woff2-to-ttf"
-  ]
+  "related": ["apps/design", "apps/site", "apps/text"]
 }

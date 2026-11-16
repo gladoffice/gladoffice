@@ -150,14 +150,7 @@
       "general: YAML 1.2.2; RFC 8259; TOML v1.0.0; INI file conventions"
     ]
   },
-  "related": [
-    "formats/json",
-    "formats/toml",
-    "formats/xml",
-    "formats/ini",
-    "apps/text",
-    "convert/toml-to-yaml"
-  ],
+  "related": ["formats/json", "formats/toml", "formats/xml", "formats/ini"],
   "faq": [
     {
       "q": "Does Code & Text check my YAML while I type?",

@@ -192,12 +192,5 @@
       ]
     }
   ],
-  "related": [
-    "formats/ics",
-    "formats/vcf",
-    "convert/ics-to-csv",
-    "convert/vcf-to-csv",
-    "apps/sheet",
-    "apps/email"
-  ]
+  "related": ["apps/sheet", "apps/email", "apps/text"]
 }

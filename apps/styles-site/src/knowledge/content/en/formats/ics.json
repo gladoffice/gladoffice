@@ -151,12 +151,5 @@
       ]
     }
   ],
-  "related": [
-    "formats/vcf",
-    "formats/csv",
-    "formats/xlsx",
-    "convert/ics-to-csv",
-    "convert/ics-to-xlsx",
-    "apps/calendar"
-  ]
+  "related": ["formats/vcf", "formats/csv", "formats/xlsx"]
 }

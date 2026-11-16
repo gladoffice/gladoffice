@@ -125,11 +125,5 @@
       ]
     }
   ],
-  "related": [
-    "formats/epub",
-    "apps/doc",
-    "apps/pdf",
-    "apps/text",
-    "apps/archive"
-  ]
+  "related": ["apps/doc", "apps/pdf", "apps/text", "apps/archive"]
 }

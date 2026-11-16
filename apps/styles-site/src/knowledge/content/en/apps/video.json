@@ -210,11 +210,5 @@
       ]
     }
   ],
-  "related": [
-    "apps/audio",
-    "apps/image",
-    "formats/mp4",
-    "formats/webm",
-    "convert/mp4-to-gif"
-  ]
+  "related": ["apps/audio", "apps/image", "apps/movie"]
 }

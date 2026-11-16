@@ -184,13 +184,7 @@
       ]
     }
   ],
-  "related": [
-    "formats/docx",
-    "convert/docx-to-pdf",
-    "apps/pdf",
-    "apps/text",
-    "apps/ebook"
-  ],
+  "related": ["apps/pdf", "apps/text", "apps/ebook", "apps/sheet", "apps/slides"],
   "faq": [
     {
       "q": "Can I open a password-protected Word file?",

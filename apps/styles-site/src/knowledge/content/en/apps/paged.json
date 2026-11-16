@@ -156,10 +156,5 @@
       ]
     }
   ],
-  "related": [
-    "apps/pdf",
-    "formats/pdf",
-    "apps/ebook",
-    "apps/cad"
-  ]
+  "related": ["apps/pdf", "apps/ebook", "apps/cad"]
 }

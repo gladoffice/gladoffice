@@ -209,11 +209,5 @@
       ]
     }
   ],
-  "related": [
-    "apps/audio",
-    "formats/musicxml",
-    "formats/mid",
-    "formats/abc",
-    "formats/gladmusic"
-  ]
+  "related": ["apps/audio", "apps/movie", "apps/text"]
 }

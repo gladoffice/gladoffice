@@ -138,10 +138,5 @@
       "packages/artboard/src/mount.ts saveFormats"
     ]
   },
-  "related": [
-    "formats/pptx",
-    "formats/odp",
-    "formats/ppt",
-    "apps/slides"
-  ]
+  "related": ["formats/pptx", "formats/odp", "formats/ppt"]
 }

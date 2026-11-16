@@ -200,11 +200,5 @@
       ]
     }
   ],
-  "related": [
-    "formats/glb",
-    "formats/stl",
-    "formats/obj",
-    "convert/stl-to-glb",
-    "apps/video"
-  ]
+  "related": ["apps/video", "apps/image", "apps/design"]
 }

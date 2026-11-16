@@ -178,14 +178,7 @@
       "general: spreadsheet file formats, ECMA-376, OASIS OpenDocument, RFC 4180"
     ]
   },
-  "related": [
-    "formats/xls",
-    "formats/xlsm",
-    "formats/ods",
-    "formats/csv",
-    "convert/xlsx-to-pdf",
-    "convert/xlsx-to-csv"
-  ],
+  "related": ["formats/xls", "formats/xlsm", "formats/ods", "formats/csv"],
   "faq": [
     {
       "q": "Why does my XLSX file open as a ZIP archive?",

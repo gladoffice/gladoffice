@@ -225,12 +225,5 @@
       ]
     }
   ],
-  "related": [
-    "formats/md",
-    "formats/html",
-    "formats/json",
-    "apps/doc",
-    "apps/sheet",
-    "convert/md-to-docx"
-  ]
+  "related": ["apps/doc", "apps/sheet", "apps/notebook", "apps/site"]
 }

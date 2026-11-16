@@ -153,12 +153,5 @@
       "general: WebM container guidelines; Matroska specification; ISO/IEC 14496-14"
     ]
   },
-  "related": [
-    "formats/mp4",
-    "formats/gif",
-    "formats/mov",
-    "convert/webm-to-mp4",
-    "apps/video",
-    "apps/movie"
-  ]
+  "related": ["formats/mp4", "formats/gif", "formats/mov"]
 }

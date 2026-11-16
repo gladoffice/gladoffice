@@ -98,14 +98,7 @@
       ]
     }
   ],
-  "related": [
-    "formats/ipynb",
-    "formats/toml",
-    "formats/sh",
-    "formats/js",
-    "apps/text",
-    "apps/notebook"
-  ],
+  "related": ["formats/ipynb", "formats/toml", "formats/sh", "formats/js"],
   "faq": [
     {
       "q": "Why does my Python code break after editing?",

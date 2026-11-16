@@ -229,11 +229,5 @@
       ]
     }
   ],
-  "related": [
-    "apps/music",
-    "apps/video",
-    "formats/mp3",
-    "formats/wav",
-    "formats/flac"
-  ]
+  "related": ["apps/music", "apps/video", "apps/movie"]
 }

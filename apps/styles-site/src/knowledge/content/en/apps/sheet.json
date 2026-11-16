@@ -241,12 +241,5 @@
       ]
     }
   ],
-  "related": [
-    "apps/doc",
-    "apps/slides",
-    "apps/pdf",
-    "apps/text",
-    "formats/xlsx",
-    "formats/csv"
-  ]
+  "related": ["apps/doc", "apps/slides", "apps/pdf", "apps/text"]
 }

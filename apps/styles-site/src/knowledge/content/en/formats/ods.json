@@ -113,12 +113,5 @@
       "general: OASIS OpenDocument Format; ECMA-376; RFC 4180"
     ]
   },
-  "related": [
-    "formats/xlsx",
-    "formats/odt",
-    "formats/odp",
-    "formats/csv",
-    "convert/ods-to-xlsx",
-    "convert/xlsx-to-ods"
-  ]
+  "related": ["formats/xlsx", "formats/odt", "formats/odp", "formats/csv"]
 }

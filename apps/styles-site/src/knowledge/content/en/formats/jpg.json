@@ -201,12 +201,5 @@
       ]
     }
   ],
-  "related": [
-    "formats/png",
-    "formats/webp",
-    "formats/heic",
-    "convert/jpg-to-png",
-    "convert/jpg-to-webp",
-    "convert/jpg-to-pdf"
-  ]
+  "related": ["formats/png", "formats/webp", "formats/heic"]
 }

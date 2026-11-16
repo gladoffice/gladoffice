@@ -164,11 +164,5 @@
       ]
     }
   ],
-  "related": [
-    "apps/design",
-    "formats/html",
-    "formats/glad",
-    "convert/glad-to-html",
-    "apps/text"
-  ]
+  "related": ["apps/design", "apps/text", "apps/svg"]
 }

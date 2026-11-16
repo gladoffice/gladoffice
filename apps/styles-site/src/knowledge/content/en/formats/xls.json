@@ -149,11 +149,5 @@
       "general: Excel specifications and limits, Microsoft documentation"
     ]
   },
-  "related": [
-    "formats/xlsx",
-    "formats/xlsb",
-    "formats/ods",
-    "convert/xls-to-xlsx",
-    "convert/xls-to-csv"
-  ]
+  "related": ["formats/xlsx", "formats/xlsb", "formats/ods"]
 }

@@ -157,10 +157,5 @@
       ]
     }
   ],
-  "related": [
-    "apps/svg",
-    "formats/svg",
-    "formats/pdf",
-    "apps/paged"
-  ]
+  "related": ["apps/svg", "apps/paged", "apps/pdf"]
 }

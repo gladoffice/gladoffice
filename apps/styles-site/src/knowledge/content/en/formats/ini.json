@@ -99,10 +99,5 @@
       ]
     }
   ],
-  "related": [
-    "formats/toml",
-    "formats/yaml",
-    "formats/txt",
-    "apps/text"
-  ]
+  "related": ["formats/toml", "formats/yaml", "formats/txt"]
 }

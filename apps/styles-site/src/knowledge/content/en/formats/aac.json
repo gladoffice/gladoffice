@@ -155,11 +155,5 @@
       ]
     }
   ],
-  "related": [
-    "formats/m4a",
-    "formats/mp3",
-    "convert/aac-to-mp3",
-    "convert/m4a-to-mp3",
-    "apps/audio"
-  ]
+  "related": ["formats/m4a", "formats/mp3", "formats/opus"]
 }

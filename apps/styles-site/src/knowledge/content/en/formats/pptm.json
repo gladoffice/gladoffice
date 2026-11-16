@@ -126,10 +126,5 @@
       ]
     }
   ],
-  "related": [
-    "formats/pptx",
-    "formats/ppsx",
-    "formats/potx",
-    "apps/slides"
-  ]
+  "related": ["formats/pptx", "formats/ppsx", "formats/potx"]
 }

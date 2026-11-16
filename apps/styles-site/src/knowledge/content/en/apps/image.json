@@ -331,11 +331,5 @@
       ]
     }
   ],
-  "related": [
-    "apps/design",
-    "apps/pdf",
-    "formats/psd",
-    "formats/heic",
-    "convert/heic-to-jpg"
-  ]
+  "related": ["apps/design", "apps/pdf", "apps/svg"]
 }

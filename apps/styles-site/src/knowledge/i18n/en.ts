@@ -71,7 +71,6 @@ export default {
   kept: 'Kept',
   changes: 'Changes',
   questions: 'Questions',
-  related: 'Related',
   relatedApps: 'Related apps',
   relatedFormats: 'Related formats',
   relatedConversions: 'Related conversions',

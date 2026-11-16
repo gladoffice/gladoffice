@@ -108,10 +108,5 @@
       "docs/spec/music.md › Beta release"
     ]
   },
-  "related": [
-    "formats/musicxml",
-    "formats/mid",
-    "formats/zip",
-    "apps/music"
-  ]
+  "related": ["formats/musicxml", "formats/mid", "formats/zip"]
 }

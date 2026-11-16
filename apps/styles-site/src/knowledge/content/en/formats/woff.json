@@ -112,14 +112,7 @@
       "general: W3C WOFF 1.0 and WOFF 2.0 Recommendations"
     ]
   },
-  "related": [
-    "formats/woff2",
-    "formats/ttf",
-    "formats/otf",
-    "convert/woff-to-woff2",
-    "convert/woff-to-ttf",
-    "apps/font"
-  ],
+  "related": ["formats/woff2", "formats/ttf", "formats/otf"],
   "faq": [
     {
       "q": "What happens to the WOFF metadata block?",

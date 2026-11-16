@@ -44,7 +44,7 @@ export interface AppPage extends Meta {
   comingConversions?: Fact[]
   /** the page's own questions, or left out (Questions) */
   faq?: Faq[]
-  /** 3–6 page ids */
+  /** 3–6 app page ids: "Related apps" */
   related: string[]
 }
 
@@ -59,7 +59,7 @@ export interface FormatPage extends Meta {
   compare?: { columns: string[]; rows: { label: string; cells: string[] }[]; src: string[] }
   /** the page's own questions, or left out (Questions) */
   faq?: Faq[]
-  /** 3–6 format ids or page ids */
+  /** 3–6 format page ids: "Related formats" */
   related: string[]
 }
 
@@ -203,16 +203,17 @@ function validator(ctx: Ctx) {
     if (typeof v !== 'string' || !/^(?:knowledge|apps|formats|convert)(?:\/[a-z0-9-]+)?$/.test(v))
       fail(path, 'must be a page id such as apps/pdf, formats/epub or convert/heic-to-jpg')
   }
-  const relatedId: Check = (v, path) => {
-    // a format page's related list may name bare format ids
-    if (
-      typeof v === 'string' &&
-      /^[a-z0-9]+$/.test(v) &&
-      !['knowledge', 'apps', 'formats', 'convert'].includes(v)
-    )
-      return
-    pageId(v, path)
-  }
+  /** a related list: 3–6 pages of one kind (Page templates › Related) */
+  const relatedOf =
+    (kind: 'apps' | 'formats'): Check =>
+    (v, path) => {
+      const id: Check = (x, at) => {
+        if (typeof x !== 'string' || !new RegExp(`^${kind}/[a-z0-9]+$`).test(x))
+          fail(at, `must be a ${kind === 'apps' ? 'app' : 'format'} page id such as ${kind === 'apps' ? 'apps/pdf' : 'formats/jpg'}`)
+      }
+      list(id, 3)(v, path)
+      if (Array.isArray(v) && v.length > 6) fail(path, 'has at most 6 page ids')
+    }
   const meta = {
     title: (v: unknown, path: string) => {
       plain(v, path)
@@ -258,7 +259,7 @@ function validator(ctx: Ctx) {
       'sections?': list(section),
       'comingConversions?': list(fact),
       'faq?': faq,
-      related: list(pageId),
+      related: relatedOf('apps'),
     }),
     formats: obj({
       ...meta,
@@ -285,7 +286,7 @@ function validator(ctx: Ctx) {
         },
       ),
       'faq?': faq,
-      related: list(relatedId),
+      related: relatedOf('formats'),
     }),
     convert: obj({
       ...meta,

@@ -134,12 +134,5 @@
       "general: TOML v1.0.0; INI file conventions; YAML 1.2.2; RFC 8259"
     ]
   },
-  "related": [
-    "formats/json",
-    "formats/yaml",
-    "formats/ini",
-    "formats/py",
-    "apps/text",
-    "convert/toml-to-yaml"
-  ]
+  "related": ["formats/json", "formats/yaml", "formats/ini", "formats/py"]
 }

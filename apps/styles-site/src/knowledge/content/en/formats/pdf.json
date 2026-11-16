@@ -222,12 +222,5 @@
       ]
     }
   ],
-  "related": [
-    "apps/pdf",
-    "convert/pdf-to-docx",
-    "convert/jpg-to-pdf",
-    "formats/docx",
-    "formats/epub",
-    "convert/docx-to-pdf"
-  ]
+  "related": ["formats/docx", "formats/epub", "formats/xlsx", "formats/pptx", "formats/jpg"]
 }

@@ -216,7 +216,7 @@ interface AppPage extends Meta {
   comingConversions?: Fact[]
   /** the page's own questions, or left out (Questions) */
   faq?: Faq[]
-  /** 3–6 page ids */
+  /** 3–6 app page ids (`apps/pdf`): the "Related apps" list */
   related: string[]
 }
 
@@ -234,7 +234,7 @@ interface FormatPage extends Meta {
   compare?: { columns: string[]; rows: { label: string; cells: string[] }[]; src: string[] }
   /** the page's own questions, or left out (Questions) */
   faq?: Faq[]
-  /** 3–6 format ids or page ids */
+  /** 3–6 format page ids (`formats/jpg`): the "Related formats" list */
   related: string[]
 }
 
@@ -328,7 +328,7 @@ take the daily palette.
   the "At a glance" box with the generated Opens and Saves rows and the page's own rows); the GladOffice intro;
   features grid; free sections; conversions (generated: every conversion page whose `app` is
   this app, as icon pairs; then the coming ones as text); questions (left out
-  when the page has none, Questions); related; end
+  when the page has none, Questions); "Related apps"; end
   call with the button.
 - **Format** (`formats-epub.html`): breadcrumb; hero (icon pile, h1 the extension in capitals
   with the full name, lead, button into the first app that opens it; facts box); the
@@ -336,7 +336,7 @@ take the daily palette.
   order (`onThisPage`); sections; apps that open it (generated from `editors` and the File › Open with
   choices, `editorChoiceFor`, the default app first; tiles with the page's line for
   each); conversions from and to it (generated from the conversion pages); comparison table;
-  questions (when there are any); related, grouped by kind; end call.
+  questions (when there are any); "Related formats"; end call.
 - **Conversion** (`convert-heic-to-jpg.html`, `convert-docx-to-pdf.html`): breadcrumb; hero
   (h1, the pair large under it, lead, button, the same source's other conversions; Conversion
   diagrams); the GladOffice intro;
@@ -360,9 +360,11 @@ take the daily palette.
   diagram (features, steps, kept and changes, conversions, related) has its heading full width
   above it; a section of prose or a table (free sections, why, apps that open it, comparison,
   questions) has its heading in the left rail (`sec-split`).
-- **Related** is grouped by kind: formats, conversions, apps, each group under its own heading
-  ("Related formats", "Related conversions", "Related apps"); a list of one kind has that
-  kind's heading only (`relatedGroups`, `lib/parts.ts`).
+- **Related** is one kind per page (owner, 2026-11-16, replacing the lists grouped by kind):
+  an app page ends with "Related apps" (its `related`, app pages only), a format page with
+  "Related formats" (format pages only), a conversion page with "Related conversions"; an app
+  or format page's own conversions are in its conversions section, never in a related list.
+  The validator refuses another kind in an app or format page's `related`.
 - **Buttons in the dark theme** are the kind's solid light-theme fill (`--kf-l`) with white
   text, which reaches 4.5:1 by construction (`kindTheme`), not a pale tint with dark text.
 
@@ -600,7 +602,7 @@ Unit (`apps/styles-site/tests/knowledge*.test.ts`):
 - `a knowledge page stays under its weight budget`
 - `each icon is drawn once per page and every reference has its symbol`
 - `the top bar and the site footer have a Knowledge link after Styles`
-- `related pages are grouped by kind`
+- `an app page relates apps only and a format page formats only`
 
 End to end (`e2e/styles-site/knowledge.spec.ts`, against `dist-knowledge` on a port from
 4900 to 4929):

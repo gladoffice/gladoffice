@@ -147,13 +147,7 @@
       "general: codec comparison; Vorbis I specification; RFC 6716; ISO/IEC 14496-3"
     ]
   },
-  "related": [
-    "formats/opus",
-    "formats/mp3",
-    "convert/ogg-to-mp3",
-    "convert/ogg-to-wav",
-    "apps/audio"
-  ],
+  "related": ["formats/opus", "formats/mp3", "formats/flac"],
   "faq": [
     {
       "q": "Are the tags kept?",

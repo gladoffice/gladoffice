@@ -194,11 +194,5 @@
       ]
     }
   ],
-  "related": [
-    "formats/ipynb",
-    "convert/ipynb-to-html",
-    "convert/ipynb-to-pdf",
-    "convert/ipynb-to-py",
-    "apps/text"
-  ]
+  "related": ["apps/text", "apps/pdf", "apps/doc"]
 }

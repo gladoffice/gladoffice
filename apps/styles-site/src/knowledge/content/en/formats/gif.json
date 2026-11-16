@@ -150,13 +150,7 @@
       "general: GIF, PNG and WebP feature comparison, format specifications"
     ]
   },
-  "related": [
-    "formats/png",
-    "formats/webp",
-    "formats/mp4",
-    "convert/gif-to-png",
-    "apps/image"
-  ],
+  "related": ["formats/png", "formats/webp", "formats/mp4"],
   "faq": [
     {
       "q": "Can I change the speed of the animation?",

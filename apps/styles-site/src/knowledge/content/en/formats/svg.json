@@ -176,12 +176,5 @@
       ]
     }
   ],
-  "related": [
-    "formats/png",
-    "formats/glad",
-    "formats/html",
-    "apps/svg",
-    "apps/text",
-    "apps/image"
-  ]
+  "related": ["formats/png", "formats/glad", "formats/html"]
 }

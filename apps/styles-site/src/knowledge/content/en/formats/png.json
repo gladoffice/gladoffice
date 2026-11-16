@@ -161,14 +161,7 @@
       "general: PNG, JPEG, WebP and GIF feature comparison, format specifications"
     ]
   },
-  "related": [
-    "formats/jpg",
-    "formats/webp",
-    "formats/gif",
-    "convert/png-to-jpg",
-    "convert/png-to-webp",
-    "apps/image"
-  ],
+  "related": ["formats/jpg", "formats/webp", "formats/gif"],
   "faq": [
     {
       "q": "Can I make a PNG background transparent?",

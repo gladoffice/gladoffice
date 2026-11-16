@@ -115,12 +115,7 @@
       "general: M4V format and FairPlay, Apple; ISO/IEC 14496-14; QuickTime File Format"
     ]
   },
-  "related": [
-    "formats/mp4",
-    "formats/mov",
-    "convert/mov-to-mp4",
-    "apps/video"
-  ],
+  "related": ["formats/mp4", "formats/mov", "formats/webm"],
   "faq": [
     {
       "q": "Can I rename an M4V file to MP4?",

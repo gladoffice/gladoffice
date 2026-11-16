@@ -146,12 +146,5 @@
       "packages/ebook/src/drm.ts refusal kfx"
     ]
   },
-  "related": [
-    "formats/azw3",
-    "formats/epub",
-    "formats/fb2",
-    "convert/mobi-to-epub",
-    "convert/mobi-to-azw3",
-    "apps/ebook"
-  ]
+  "related": ["formats/azw3", "formats/epub", "formats/fb2"]
 }

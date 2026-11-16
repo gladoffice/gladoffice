@@ -1520,14 +1520,6 @@ main .cgroup > summary h2 {
   margin-bottom: -6px;
   rotate: -135deg;
 }
-/* related, grouped by kind */
-.rel-groups h3 {
-  font-size: 19px;
-  margin: 0 0 8px;
-}
-.rel-groups .rel + h3 {
-  margin-top: 32px;
-}
 .grid2 > div > h3 {
   margin-bottom: 16px;
 }

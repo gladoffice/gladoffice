@@ -185,11 +185,5 @@
       ]
     }
   ],
-  "related": [
-    "formats/svg",
-    "apps/design",
-    "apps/movie",
-    "apps/image",
-    "convert/svg-to-png"
-  ]
+  "related": ["apps/design", "apps/movie", "apps/image"]
 }

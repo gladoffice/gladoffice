@@ -200,12 +200,5 @@
       ]
     }
   ],
-  "related": [
-    "formats/pptx",
-    "convert/pptx-to-pdf",
-    "apps/design",
-    "apps/pdf",
-    "apps/doc",
-    "convert/pptx-to-docx"
-  ]
+  "related": ["apps/design", "apps/pdf", "apps/doc"]
 }

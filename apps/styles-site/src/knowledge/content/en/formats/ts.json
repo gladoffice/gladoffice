@@ -105,11 +105,5 @@
       ]
     }
   ],
-  "related": [
-    "formats/js",
-    "formats/json",
-    "formats/html",
-    "formats/mp4",
-    "apps/text"
-  ]
+  "related": ["formats/js", "formats/json", "formats/html", "formats/mp4"]
 }

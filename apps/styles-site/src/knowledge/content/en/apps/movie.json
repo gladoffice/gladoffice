@@ -166,12 +166,5 @@
       ]
     }
   ],
-  "related": [
-    "apps/video",
-    "apps/design",
-    "apps/svg",
-    "formats/mp4",
-    "formats/glad",
-    "formats/srt"
-  ]
+  "related": ["apps/video", "apps/design", "apps/svg", "apps/audio"]
 }

@@ -159,13 +159,7 @@
       ]
     }
   ],
-  "related": [
-    "formats/eml",
-    "formats/msg",
-    "convert/msg-to-eml",
-    "convert/eml-to-pdf",
-    "apps/calendar"
-  ],
+  "related": ["apps/calendar", "apps/pdf", "apps/text"],
   "faq": [
     {
       "q": "Does it open a whole mailbox (.mbox or .pst)?",

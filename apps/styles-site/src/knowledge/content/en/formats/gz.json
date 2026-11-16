@@ -145,11 +145,5 @@
       "apps/web/src/file-kind.ts binaryExtensions"
     ]
   },
-  "related": [
-    "formats/tar",
-    "formats/zip",
-    "formats/7z",
-    "convert/gz-to-zip",
-    "apps/archive"
-  ]
+  "related": ["formats/tar", "formats/zip", "formats/7z"]
 }
