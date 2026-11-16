@@ -2749,5 +2749,5 @@ export default {
   'Drop your screenshot here': 'Thả ảnh chụp màn hình của bạn vào đây',
   'Upload video': 'Tải video lên',
   'Some fonts could not be downloaded: {fonts}. Exported with fallback fonts.':
-    'Some fonts could not be downloaded: {fonts}. Exported with fallback fonts.',
+    'Không tải được một số phông chữ: {fonts}. Đã xuất bằng phông thay thế.',
 } satisfies Record<MessageKey, string>

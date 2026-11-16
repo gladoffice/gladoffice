@@ -2706,5 +2706,5 @@ export default {
   'Drop your screenshot here': 'أفلت لقطة شاشتك هنا',
   'Upload video': 'رفع فيديو',
   'Some fonts could not be downloaded: {fonts}. Exported with fallback fonts.':
-    'Some fonts could not be downloaded: {fonts}. Exported with fallback fonts.',
+    'تعذّر تنزيل بعض الخطوط: {fonts}. تم التصدير بخطوط بديلة.',
 } satisfies Record<MessageKey, string>

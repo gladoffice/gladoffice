@@ -2756,5 +2756,5 @@ export default {
   'Drop your screenshot here': 'अपना स्क्रीनशॉट यहाँ छोड़ें',
   'Upload video': 'वीडियो अपलोड करें',
   'Some fonts could not be downloaded: {fonts}. Exported with fallback fonts.':
-    'Some fonts could not be downloaded: {fonts}. Exported with fallback fonts.',
+    'कुछ फ़ॉन्ट डाउनलोड नहीं हो सके: {fonts}। वैकल्पिक फ़ॉन्ट के साथ निर्यात किया गया।',
 } satisfies Record<MessageKey, string>

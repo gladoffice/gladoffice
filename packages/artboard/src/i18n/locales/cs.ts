@@ -2761,5 +2761,5 @@ export default {
   'Drop your screenshot here': 'Přetáhněte sem svůj snímek obrazovky',
   'Upload video': 'Nahrát video',
   'Some fonts could not be downloaded: {fonts}. Exported with fallback fonts.':
-    'Some fonts could not be downloaded: {fonts}. Exported with fallback fonts.',
+    'Některá písma se nepodařilo stáhnout: {fonts}. Exportováno s náhradními písmy.',
 } satisfies Record<MessageKey, string>

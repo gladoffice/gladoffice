@@ -2806,5 +2806,5 @@ export default {
   'Drop your screenshot here': 'Déposez votre capture d’écran ici',
   'Upload video': 'Importer une vidéo',
   'Some fonts could not be downloaded: {fonts}. Exported with fallback fonts.':
-    'Some fonts could not be downloaded: {fonts}. Exported with fallback fonts.',
+    'Certaines polices n’ont pas pu être téléchargées : {fonts}. Exporté avec des polices de remplacement.',
 } satisfies Record<MessageKey, string>
