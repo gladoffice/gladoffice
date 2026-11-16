@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { expect, it } from 'vitest'
 
-const css = readFileSync(fileURLToPath(new URL('../src/styles.css', import.meta.url)), 'utf8')
+const css = readFileSync(fileURLToPath(new URL('../src/home.css', import.meta.url)), 'utf8')
 
 /** the body of the media block that starts with `query`, braces balanced */
 function media(query: string): string {

@@ -165,7 +165,7 @@ it('Home sets the column count for every room as custom properties', () => {
 })
 
 it('the stylesheet picks the columns for every room up to seven and no wider', () => {
-  const css = readFileSync(fileURLToPath(new URL('../src/styles.css', import.meta.url)), 'utf8')
+  const css = readFileSync(fileURLToPath(new URL('../src/home.css', import.meta.url)), 'utf8')
   const query = (m: number) => `@container create (min-width: ${m * cardMinimum + (m - 1) * 12}px)`
   for (let m = 2; m <= maxColumns; m++) {
     const start = css.indexOf(query(m))

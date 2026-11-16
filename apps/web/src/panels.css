@@ -1,0 +1,804 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* Editor panels, loading, notices, dialogs, the template strip, install and Home's layout controls (after home.css, main.ts) */
+.editor-panel,
+.editor-frame,
+.editor-page {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  margin: 0;
+}
+.editor-page {
+  overflow: hidden;
+  contain: strict;
+}
+.editor-panel {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+}
+.editor-panel > .editor-frame,
+.editor-panel > .editor-page {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: auto;
+}
+.import-strip {
+  flex: none;
+  border-bottom: 1px solid var(--border);
+  background: var(--accent-soft);
+  color: var(--text);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.import-strip-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px 4px 14px;
+}
+.import-strip-row > p {
+  flex: 1;
+  margin: 0;
+  min-width: 0;
+}
+.import-strip-icon {
+  display: inline-flex;
+  color: var(--accent);
+}
+.import-strip-row > .quiet-button {
+  flex: none;
+}
+.import-strip-details {
+  margin: 0;
+  padding: 0 14px 8px 42px;
+  list-style: none;
+}
+.import-strip-details li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+.import-strip-slides {
+  color: var(--text-secondary);
+}
+@media (max-width: 640px) {
+  .import-strip-row {
+    flex-wrap: wrap;
+  }
+  .import-strip-row > p {
+    flex-basis: calc(100% - 64px);
+  }
+}
+.editor-loading {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 18px;
+  background: var(--surface);
+  font-size: 13px;
+  color: var(--text-secondary);
+  text-align: center;
+  padding: 35px;
+}
+.editor-loading-status {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+}
+.editor-download {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  inline-size: min(320px, 100%);
+}
+/* a determinate bar; the fill grows from the inline start, so RTL mirrors it */
+.download-track {
+  display: block;
+  block-size: 6px;
+  border-radius: 3px;
+  background: var(--border);
+  overflow: hidden;
+}
+.download-fill {
+  display: block;
+  block-size: 100%;
+  background: var(--accent);
+  transition: inline-size 0.2s linear;
+}
+/* the loading screen's bar: a native <progress>, drawn like the track above */
+.download-bar {
+  display: block;
+  inline-size: 100%;
+  block-size: 6px;
+  border: 0;
+  border-radius: 3px;
+  overflow: hidden;
+  appearance: none;
+  background: var(--border);
+  color: var(--accent);
+}
+.download-bar::-webkit-progress-bar {
+  background: var(--border);
+}
+.download-bar::-webkit-progress-value {
+  background: var(--accent);
+  transition: inline-size 0.2s linear;
+}
+.download-bar::-moz-progress-bar {
+  background: var(--accent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .download-fill,
+  .download-bar::-webkit-progress-value {
+    transition: none;
+  }
+}
+/* the tab's own line, drawn over its bottom border: the strip never moves */
+.tab-download {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: -2px;
+  block-size: 2px;
+  border-radius: 0;
+}
+.editor-error h2 {
+  color: var(--text);
+  font-size: 20px;
+}
+.editor-error p {
+  max-width: 650px;
+  line-height: 1.6;
+}
+.spinner {
+  width: 23px;
+  height: 23px;
+  border: 2px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.notices {
+  position: fixed;
+  bottom: 20px;
+  inset-inline-end: 22px;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: min(520px, calc(100vw - 32px));
+}
+.notice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px 10px 17px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: var(--shadow-menu);
+  font-size: 12px;
+  line-height: 1.6;
+}
+.notice-error {
+  border-color: var(--danger-border);
+  background: var(--danger-bg);
+}
+.notice > .icon-button {
+  flex-shrink: 0;
+}
+.notice > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.connection {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+.bridge-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 2px 2px 2px 8px;
+  border-radius: 8px;
+  background: var(--accent-soft);
+  font-size: 12.5px;
+}
+.bridge-status > .icon {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  color: var(--accent);
+}
+.bridge-status-text {
+  max-inline-size: 16rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.shell-tools .bridge-status .quiet-button {
+  padding: 4px 8px;
+  gap: 4px;
+  font-size: 12.5px;
+}
+@media (max-width: 650px) {
+  /* phones: the icon and Disconnect; the text stays for screen readers and the tooltip */
+  .bridge-status {
+    gap: 2px;
+    padding-inline-start: 6px;
+  }
+  .bridge-status-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .shell-tools .bridge-status .quiet-button {
+    padding: 4px;
+  }
+  /* room for the indicator: the GitHub link comes back after Disconnect */
+  .shell-tools:has(.bridge-status) #github-link {
+    display: none;
+  }
+}
+.drop-overlay {
+  display: grid;
+  place-items: center;
+  position: fixed;
+  inset: 10px;
+  z-index: 100;
+  border: 2px dashed var(--accent);
+  border-radius: 16px;
+  background: var(--accent-soft);
+  text-align: center;
+}
+.drop-overlay .icon {
+  width: 60px;
+  height: 60px;
+  color: var(--accent);
+  margin-bottom: 20px;
+}
+.drop-overlay h2 {
+  font-size: 25px;
+}
+.drop-overlay p {
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+.dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+}
+.dialog-actions .primary-button {
+  padding: 9px 18px;
+}
+.save-format-field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  margin-top: 15px;
+  font-size: 13px;
+}
+.save-format-field select {
+  font: inherit;
+  min-width: 0;
+  max-width: 100%;
+  text-overflow: ellipsis;
+  min-height: 36px;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+}
+.save-format-field select:focus-visible {
+  outline: 2px solid var(--gladoffice-focus);
+  outline-offset: 2px;
+}
+.shell-dialog p.save-format-notice {
+  min-height: 1.7em;
+  margin: 10px 0 20px;
+}
+.ai-dialog {
+  width: 650px;
+  max-width: calc(100vw - 32px);
+  max-height: calc(100dvh - 40px);
+  overflow: auto;
+  padding: 20px;
+}
+#ai-panel {
+  font-size: 13px;
+}
+@media (min-width: 1500px) {
+  .home-panel {
+    padding-top: 48px;
+  }
+}
+@media (max-width: 1050px) {
+  .home-panel {
+    --home-gutter: 30px;
+    padding: 30px 0 22px;
+  }
+  .shell-tools .quiet-button span {
+    display: none;
+  }
+}
+@media (max-width: 650px) {
+  .shell-tools .quiet-button {
+    border: 0;
+    padding: 8px;
+  }
+  .home-panel {
+    --home-gutter: 19px;
+    padding: 26px 0 20px;
+  }
+  .home-heading {
+    display: block;
+    margin-bottom: 24px;
+  }
+  .home-heading .primary-button {
+    margin-top: 20px;
+  }
+  .create-grid {
+    --column-gap: 10px;
+  }
+  .create-card {
+    --card-padding: 12px;
+  }
+  .recent-section {
+    margin-top: 30px;
+  }
+  .search-field input {
+    width: 116px;
+    font-size: 13px;
+  }
+  .recent-file {
+    grid-template-columns: 34px 1fr 52px;
+    gap: 10px;
+    padding-block: 15px;
+    padding-inline: 13px 4px;
+  }
+  .recent-thumbnail {
+    width: 34px;
+    height: 26px;
+  }
+  .recent-actions {
+    padding-inline-end: 6px;
+  }
+  .recent-tools {
+    gap: 8px;
+    justify-content: flex-start;
+  }
+  .recent-file-meta {
+    display: none;
+  }
+  /* A strip between the header and the editor, never over it: an editor's dialogs live
+     inside its frame and cannot move out of a notice's way (docs/spec/shell.md). */
+  .notices {
+    position: static;
+    /* A flex item (of #app) with a z-index stacks even when static; the strip would
+       then cover the header's menus. */
+    z-index: auto;
+    flex-shrink: 0;
+    max-width: none;
+    max-height: 25dvh;
+    overflow-y: auto;
+    gap: 6px;
+    padding-inline: 12px;
+  }
+  /* the buttons (Copy error details, Dismiss) wrap below a message they would squeeze */
+  .notice {
+    flex-wrap: wrap;
+    row-gap: 4px;
+  }
+  .notice > span {
+    flex: 1 1 14em;
+  }
+  .notice:first-child {
+    margin-top: 8px;
+  }
+  .notice:last-child {
+    margin-bottom: 8px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation-duration: 2s !important;
+  }
+}
+
+.editor-frame {
+  display: block;
+}
+.templates-section {
+  margin-top: 28px;
+}
+/* The template strip's height (a 28 px heading, the chips and a row of cards) until it
+   loads; its heading tools wrap under the heading on a phone (docs/spec/shell.md). */
+.templates-placeholder {
+  margin-top: 28px;
+  min-height: 312px;
+}
+@media (max-width: 480px) {
+  .templates-placeholder {
+    min-height: 348px;
+  }
+}
+/* Home's Music section until its strip loads: its heading row and one row of items */
+.music-placeholder {
+  margin-top: 28px;
+  min-height: 126px;
+}
+.template-dialog {
+  width: min(1600px, calc(100vw - 32px));
+  max-width: none;
+  height: min(1000px, calc(100vh - 48px));
+  padding: 0;
+}
+.template-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+.template-gallery-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 20px;
+}
+.template-dialog-close {
+  position: absolute;
+  top: 12px;
+  inset-inline-end: 12px;
+  z-index: 1;
+  background: var(--surface);
+}
+/* Keyboard shortcuts mean nothing on touch screens; there is no hover to reveal a
+   recent file's star and remove buttons. */
+@media (hover: none) and (pointer: coarse) {
+  .keyboard-hint {
+    display: none;
+  }
+  .recent-actions .icon-button {
+    opacity: 1;
+  }
+}
+/* Read by screen readers, never shown. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.tab.is-dragged {
+  background: var(--surface-subtle);
+  box-shadow: var(--shadow-menu);
+  cursor: grabbing;
+}
+.about-install {
+  margin-top: 18px;
+}
+.shell-dialog p.about-offline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  margin: 16px 0 0;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+.shell-dialog.install-dialog {
+  width: 680px;
+  max-width: calc(100vw - 32px);
+}
+@media (max-width: 600px), (max-height: 720px) {
+  .shell-dialog.install-dialog {
+    --shell-dialog-padding: 18px;
+  }
+}
+@media (max-height: 720px) {
+  .shell-dialog.install-dialog {
+    max-height: calc(100dvh - 16px);
+  }
+  .install-dialog .ai-dialog-heading {
+    margin-bottom: 8px;
+  }
+  .install-dialog h2 {
+    font-size: 17px;
+  }
+  .install-dialog .shell-dialog-body > p {
+    margin-bottom: 0;
+    line-height: 1.5;
+  }
+}
+.install-guide {
+  margin-top: 18px;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-subtle);
+}
+.install-guide h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+.shell-dialog .install-guide p {
+  margin: 6px 0 0;
+  color: var(--text);
+}
+.install-others summary {
+  cursor: pointer;
+  font-size: 14px;
+  color: var(--accent);
+}
+.install-others dl {
+  margin: 10px 0 0;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.install-others dt {
+  margin-top: 10px;
+  font-weight: 600;
+}
+.install-others dd {
+  margin: 2px 0 0;
+  color: var(--text-secondary);
+}
+.install-hint {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-top: 16px;
+  padding-block: 8px;
+  padding-inline: 16px 8px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+.install-hint > .icon {
+  width: 18px;
+  height: 18px;
+  color: var(--text-tertiary);
+}
+.install-hint-text {
+  flex: 1;
+  min-width: 0;
+}
+.install-hint > .icon,
+.install-hint > button {
+  flex-shrink: 0;
+}
+@media (max-width: 480px) {
+  .install-hint > .icon {
+    display: none;
+  }
+}
+.template-search,
+.music-search {
+  min-width: 0;
+}
+/* the template search sits in the template strip's scope, which sets its type; the music
+   search takes the same (docs/spec/shell.md, Home › Music) */
+.music-search {
+  font:
+    16px/1.5 system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    'Helvetica Neue',
+    sans-serif;
+}
+.music-search input,
+.music-search button {
+  font: inherit;
+}
+.music-search .search-field input {
+  color: var(--text-secondary);
+}
+.music-search ::placeholder {
+  opacity: 1;
+  color: color-mix(in oklab, currentcolor 50%, transparent);
+}
+.home-panel .search-field {
+  position: relative;
+  border-bottom: 1px solid var(--border);
+}
+.home-panel .search-field:focus-within {
+  border-color: var(--accent);
+}
+.home-panel .search-field input {
+  min-width: 0;
+  padding-inline-end: 34px;
+}
+.template-search .search-field input,
+.music-search .search-field input {
+  width: 200px;
+}
+.recent-tools .search-field > .icon {
+  position: absolute;
+  inset-inline-end: 8px;
+  pointer-events: none;
+}
+.template-search .search-field button,
+.music-search .search-field button {
+  position: absolute;
+  inset-inline-end: 0;
+  width: 30px;
+  height: 30px;
+  cursor: pointer;
+}
+
+/* Home layout controls share the shell's theme and focus treatment. */
+.home-layout-bar {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: -18px;
+  margin-bottom: 8px;
+}
+.hidden-home-items {
+  position: relative;
+  z-index: 60;
+}
+.hidden-items-trigger {
+  position: relative;
+  width: auto;
+  height: 30px;
+  display: inline-flex;
+  gap: 6px;
+  padding-inline: 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 550;
+  cursor: pointer;
+}
+/* The hover bridge keeps the pointer inside the control across the 4 px gap to the
+   open menu (docs/spec/shell.md, Home choices), as under the language button. */
+.hidden-items-trigger[aria-expanded='true']::after {
+  content: '';
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 8px;
+}
+.hidden-items-trigger .icon {
+  width: 16px;
+  height: 16px;
+}
+.hidden-items-dropdown {
+  position: absolute;
+  inset-inline-end: 0;
+  top: calc(100% + 4px);
+  width: min(380px, calc(100vw - 38px));
+  max-height: min(500px, 65dvh);
+  overflow-y: auto;
+  padding: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: var(--shadow-menu);
+}
+.hidden-items-title {
+  display: block;
+  padding: 4px 6px 10px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+.hidden-home-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  font-size: 13px;
+}
+.hidden-home-item > span {
+  overflow-wrap: anywhere;
+}
+.hidden-home-item .quiet-button,
+.hidden-items-footer .quiet-button {
+  padding: 6px 8px;
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+/* Restore keeps its column when a row has no Open (Recent files) */
+.hidden-item-restore {
+  grid-column: 3;
+}
+.hidden-items-footer {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 6px;
+  padding: 8px 4px 0;
+  border-top: 1px solid var(--border);
+}
+/* Hiding and restoring morph the item to and from the hidden pill while the rest slides
+   (docs/spec/shell.md, Hide motion; home-motion.ts, which skips it for reduced motion). */
+:root.home-motion::view-transition-group(*),
+:root.home-motion::view-transition-old(*),
+:root.home-motion::view-transition-new(*) {
+  animation-duration: 350ms;
+  animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+.card-actions {
+  position: absolute;
+  top: -12px;
+  inset-inline-start: -11px;
+  display: flex;
+}
+.card-actions .icon-button {
+  flex: 0 0 24px;
+  width: 24px;
+  height: 24px;
+  opacity: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  cursor: pointer;
+}
+.card-actions .icon {
+  width: 16px;
+  height: 16px;
+}
+.create-slot:hover .card-actions .icon-button,
+.create-slot:focus-within .card-actions .icon-button {
+  opacity: 1;
+}
+[dir='rtl'] .directional-icon {
+  transform: scaleX(-1);
+}
+.home-section-title,
+.home-section-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.home-section-tools {
+  gap: 0;
+}
+.home-section-tools .icon-button {
+  width: 27px;
+  height: 30px;
+  color: var(--text-tertiary);
+}
+@media (max-width: 650px), (pointer: coarse) {
+  .card-actions .icon-button {
+    opacity: 1;
+  }
+}
+/* a tab's name being edited (docs/spec/shell.md, Header › Tabs › Names) */
+.tab.tab-rename {
+  min-width: 0;
+  max-width: 40vw;
+  color: var(--text);
+  background: var(--surface);
+  border-bottom-color: var(--accent);
+  outline: 1px solid var(--accent);
+  outline-offset: -1px;
+  font: inherit;
+  font-size: 14px;
+  cursor: text;
+}
