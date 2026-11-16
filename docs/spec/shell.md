@@ -1784,16 +1784,17 @@ opens a new document`, `/new/xlsx saves as .xlsx`, `/new/pptx saves as .pptx`,
 - **Prefilled route.** `#/convert?to=<ext>&from=<ext>[,<ext>…]` (conversions.md, 10.4):
   `to` preselects One format for all with that target, `from` limits Add files. Knowledge
   pages link to it.
-- **Path redirects on the main site** (as New links): the exact path `/convert` goes to
-  `/#/convert` and `/viewers` to `/#/viewers`, 302, keeping the query (`/convert?to=pdf`
-  reaches the page with `to=pdf`: the app reads the query from the hash or, as a host may
-  leave it, from the search). Never `/convert/*`: the converter's files live under
-  `/convert/manifest.json` and `/convert/<module>.<hash>/`. The same under each language
-  prefix the main site serves (as the Knowledge and styles pages' language paths do), if
-  any. `apps/web/public/_redirects` holds the rules; `vite dev`, `vite preview`
-  (`config/new-links.ts`), the static server used for previews and the 4179 routing, the
-  deploy check, and the service worker's offline navigation do the same
-  (`apps/web/STATIC-HOSTING.md`).
+- **Path redirect on the main site** (as New links): the exact path `/viewers` goes to
+  `/#/viewers`, 302, keeping the query. `/convert` gets no redirect: it is the Knowledge
+  site's conversions index (`/convert`, `/<lang>/convert`, knowledge-site.md, Build and
+  hosting), and the converter's files live under `/convert/manifest.json` and
+  `/convert/<module>.<hash>/`; Knowledge pages link to the app as `/#/convert?to=…`. The app
+  itself has no language paths (a deep link takes `?lang=`), so no redirect is repeated
+  under a language prefix. `apps/web/public/_redirects` holds the rule; `vite dev`, `vite
+  preview` (`config/new-links.ts`), the static server used for previews and the 4179
+  routing (`tools/serve-static.mjs`, which reads `_redirects`), and the service worker's
+  offline navigation do the same (`apps/web/STATIC-HOSTING.md`). The app also reads the
+  page's query from the search (`/?to=pdf#/convert`), as a host may leave it there.
 - **Other viewers page.** Its Batch convert images button is gone (viewers.md, Shell).
 - Tests: `Home ends with Other viewers and Batch convert, both page cards from the
   registry` (`apps/web/tests/components/home.test.ts`), `the page cards are registry
@@ -1801,11 +1802,11 @@ opens a new document`, `/new/xlsx saves as .xlsx`, `/new/pptx saves as .pptx`,
   gets it after Other viewers` (`apps/web/tests/home-layout.test.ts`), `the command palette
   offers Batch convert` (`apps/web/tests/components/command-palette.test.ts`), `the convert
   route reads to and from from the hash or the search` (`apps/web/tests/convert-route.test.ts`),
-  `/convert and /viewers redirect to their hash routes with the query, /convert/ files do
-  not` (`apps/web/tests/new-link-redirect.test.ts`), `the dev and preview servers redirect
-  /convert and /viewers` and the service worker's offline redirect
+  `/viewers redirects to its hash route with the query, /convert does not`
+  (`apps/web/tests/new-link-redirect.test.ts`), `the dev and preview servers redirect
+  /viewers` and the service worker's offline redirect
   (`apps/web/tests/service-worker-cache.test.ts`); E2E `e2e/web/batch-convert.spec.ts`
-  (conversions.md, 10.5) and `/convert?to=pdf opens Batch convert with PDF chosen`.
+  (conversions.md, 10.5).
 
 ## Deep links (owner decisions, 2026-10-28)
 
