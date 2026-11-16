@@ -1,7 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 // One grade and grain for the whole film (docs/spec/motion/film-post.md, 11.3).
 import { describe, expect, it } from 'vitest'
-import { FILM_DEFAULTS, filmCss, grainOffset, grainPixels, wash, type Film } from '../../video/film'
+import {
+  FILM_DEFAULTS,
+  filmCss,
+  grainCell,
+  grainOffset,
+  grainPixels,
+  wash,
+  type Film,
+} from '../../video/film'
 import { drawLook, filmJob, gradedCanvas } from './look'
 import type { Ctx2D, Scratch } from './draw'
 
@@ -102,12 +110,14 @@ describe('the film look', () => {
     const { ctx, calls } = recorder()
     drawLook(ctx, f, 5, {} as CanvasImageSource)
     const [ox, oy] = grainOffset(5)
-    // 1080 lines: a 2 px cell (round(1080 / 720)), the tile made at that cell, whole pixels
-    expect(calls).toContain(`transform 1,0,0,1,${-ox * 2},${-oy * 2}`)
-    expect(calls).toContain(`fill overlay 0.3 ${ox * 2},${oy * 2},1920,1080`)
+    // 1080 lines: a 3 px cell (round(1080 / 360)), the tile made at that cell, whole pixels
+    expect(calls).toContain(`transform 1,0,0,1,${-ox * 3},${-oy * 3}`)
+    expect(calls).toContain(`fill overlay 0.3 ${ox * 3},${oy * 3},1920,1080`)
+    // coarse enough to read as film at a low amount (film-post.md 11.6)
+    expect([360, 720, 1080, 2160].map(grainCell)).toEqual([1, 2, 3, 6])
     // the preview's CSS: the same tile, cell and offset
     const css = filmCss(f, 5, 1920, 1080, 'tile.png').layers[0]!
-    expect(css).toContain(`background-position:${-ox * 2}px ${-oy * 2}px`)
+    expect(css).toContain(`background-position:${-ox * 3}px ${-oy * 3}px`)
     expect(css).toContain('mix-blend-mode:overlay')
   })
 })

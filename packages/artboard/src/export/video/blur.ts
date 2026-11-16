@@ -15,10 +15,10 @@ const SAMPLE_STEP = 2
 const SMEAR_GAP = 4
 /**
  * the most output px a run's copies may cover when its move turns or scales (each copy is
- * resampled): four 1080p frames; a move that only slides is copied at whole pixels, which
+ * resampled): two 1080p frames (2026-11-16, was four); a move that only slides is copied at whole pixels, which
  * costs next to nothing, and keeps every sample
  */
-const COPY_BUDGET = 4 * 1920 * 1080
+const COPY_BUDGET = 2 * 1920 * 1080
 
 export interface BlurOptions {
   /** ms the shutter is open, centred on the frame's time */

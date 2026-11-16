@@ -520,6 +520,9 @@ follows the existing agent surface and the `*_read` / `*_apply` / `guide` conven
   `@media (max-width: 720px)` block, before the coarse-pointer block.
 - **Language:** every string has a key in `apps/svg/src/i18n`, in all 21 languages; English
   is in the editor chunk, the others load on demand, switching is live. zh-TW is generated.
+  The editor's root names the language with the region tag the shell's page uses
+  (`htmlLang`, `@gladoffice/i18n`: `zh-CN`, `ar-SA`), so the browser picks the same face for
+  a script as the shell does.
 - **No third-party requests:** text uses GladOffice fonts and device fonts only.
 
 ## Artwork in Design and Video
