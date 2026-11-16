@@ -110,8 +110,11 @@ export function grainOffset(n: number): [number, number] {
   return [h % GRAIN_TILE, (h >>> 8) % GRAIN_TILE]
 }
 
-/** the grain's cell, output px: 1 up to 1080 lines, then larger with the frame */
-export const grainCell = (shortSide: number): number => Math.max(1, Math.round(shortSide / 720))
+/**
+ * the grain's cell, output px: 3 at 1080 lines, 2 at 720 (one in 360 lines, 2026-11-16; was one
+ * in 720): a coarser grain reads as film at a lower amount (film-post.md 11.6)
+ */
+export const grainCell = (shortSide: number): number => Math.max(1, Math.round(shortSide / 360))
 
 /** the preview's grain frame at `ms` (the export counts its own frames) */
 export const previewGrainFrame = (ms: number): number => Math.floor((Math.max(0, ms) * 30) / 1000)

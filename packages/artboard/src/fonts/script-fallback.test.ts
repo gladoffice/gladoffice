@@ -46,9 +46,12 @@ describe('script fallback', { timeout: 30_000 }, () => {
     expect(textCss({ ...el, fontFamily: 'Calibri' })).toContain(
       "font-family:'Calibri', sans-serif;",
     )
-    expect(pageToSvg(design(['Noto Sans SC', '春 ١٤']), 0)).toContain(
-      `font-family="${fontStack('Noto Sans SC')}"`,
+    // compared as parsed: the export writes the stack's apostrophes as &#39; (escapeMarkup)
+    const svg = new DOMParser().parseFromString(
+      pageToSvg(design(['Noto Sans SC', '春 ١٤']), 0),
+      'image/svg+xml',
     )
+    expect(svg.querySelector('text')?.getAttribute('font-family')).toBe(fontStack('Noto Sans SC'))
   })
 
   it('the fallback is declared only for text that needs it', async () => {

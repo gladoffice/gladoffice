@@ -222,7 +222,13 @@ describe('the effects the player must show', () => {
         animation: fx('text-rise', { delay: 500 }),
       }),
       createShape({ id: 'still', x: 600 }),
-      createShape({ id: 'drawn', x: 900, animation: fx('draw-on', { delay: 200 }) }),
+      // a bevelled shape: its stroke is not one the compositor strokes (stroke-draw.test.ts)
+      createShape({
+        id: 'drawn',
+        x: 900,
+        bevel: { width: 4, height: 4, preset: 'circle' },
+        animation: fx('draw-on', { delay: 200 }),
+      }),
     ])
     const title = meta.layers.findIndex((l) => l.chain.at(-1) === 'title')
     expect(meta.layers[title]!.sampled).toEqual([

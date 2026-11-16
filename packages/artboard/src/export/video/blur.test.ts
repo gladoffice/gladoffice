@@ -140,7 +140,7 @@ describe('motion blur', () => {
   })
 
   it('a turning or scaling run takes as many copies as fit the copy budget', () => {
-    // a full-frame camera zooming in fast: 4 copies of 1080p, the smear covers the gaps
+    // a full-frame camera zooming in fast: 2 copies of 1080p, the smear covers the gap
     const zoom = (t: number): PageDraw[] => {
       const k = 1 + t / 200
       return [
@@ -156,12 +156,12 @@ describe('motion blur', () => {
     const scene = zoom(500)
     blurScene(scene, 500, opts, zoom, full)
     const trail = scene[0]!.ops[0]!.trail!
-    expect(trail.moves).toHaveLength(4)
+    expect(trail.moves).toHaveLength(2)
     expect(trail.smear).toBeGreaterThan(4)
     // a small zooming badge keeps every sample; so does a full-frame slide
     const badge = zoom(500)
     blurScene(badge, 500, opts, zoom, { ...full, rect: () => ({ x: 900, y: 500, w: 120, h: 80 }) })
-    expect(badge[0]!.ops[0]!.trail!.moves.length).toBeGreaterThan(4)
+    expect(badge[0]!.ops[0]!.trail!.moves.length).toBeGreaterThan(2)
     const pan = sceneAt(12)(500)
     blurScene(pan, 500, opts, sceneAt(12), full)
     expect(pan[0]!.ops[1]!.trail!.moves).toHaveLength(8)

@@ -1,0 +1,108 @@
+// SPDX-License-Identifier: Apache-2.0
+// A plain shape's drawing stroke painted by the video compositor (docs/spec/editors/
+// design-animation.md, Video and animated GIF export › Strokes drawn on natively): its fill
+// at the fill's opacity, each path stroked with the dash the player cuts it by, on a canvas
+// the size and place of the layer's captured picture, which it replaces for the frame.
+import type { Ctx2D, Picture } from './draw'
+import { mul, type Mat, type VectorShape, type VectorState } from './scene'
+
+/** Path2D objects by path data (made once per export, in the page or the worker) */
+const paths = new Map<string, Path2D>()
+function path(d: string): Path2D {
+  let p = paths.get(d)
+  if (!p) {
+    if (paths.size > 256) paths.clear()
+    p = new Path2D(d)
+    paths.set(d, p)
+  }
+  return p
+}
+
+/**
+ * `v` on `ctx` in its box's px (the current transform maps them), as far as `state` has
+ * it drawn: the fill at the fill part's opacity, then each path stroked with the player's
+ * dash (player.ts: `len 2·len`, offset `1.01·len·(1 − draw)`; null: whole), then the
+ * element's opacity over all of it as CSS applies it to the element.
+ */
+export function paintVector(ctx: Ctx2D, v: VectorShape, state: VectorState): void {
+  ctx.save()
+  // ShapeBody flips its outline in its box
+  if (v.flipH || v.flipV)
+    ctx.transform(v.flipH ? -1 : 1, 0, 0, v.flipV ? -1 : 1, v.flipH ? v.w : 0, v.flipV ? v.h : 0)
+  const fill = state.fill ?? 1
+  if (v.fill && fill > 0) {
+    ctx.globalAlpha = Math.min(1, fill)
+    ctx.fillStyle = v.fill
+    ctx.fill(path(v.d), v.fillRule ?? 'nonzero')
+  }
+  if (v.stroke && v.width > 0) {
+    ctx.globalAlpha = 1
+    ctx.strokeStyle = v.stroke
+    ctx.lineWidth = v.width
+    ctx.lineCap = v.cap
+    ctx.lineJoin = v.join
+    // SVG's default, canvas's is 10
+    ctx.miterLimit = 4
+    v.strokes.forEach((s, i) => {
+      const draw = state.draw[i] ?? null
+      if (draw !== null && draw <= 0) return
+      if (draw === null) {
+        ctx.setLineDash([])
+        ctx.lineDashOffset = 0
+      } else {
+        ctx.setLineDash([s.len, s.len * 2])
+        ctx.lineDashOffset = s.len * 1.01 * (1 - draw)
+      }
+      ctx.stroke(path(s.d))
+    })
+  }
+  ctx.restore()
+  if (v.alpha < 1) {
+    ctx.save()
+    ctx.setTransform(1, 0, 0, 1, 0, 0)
+    ctx.globalAlpha = 1
+    ctx.globalCompositeOperation = 'destination-in'
+    ctx.fillStyle = `rgba(0,0,0,${Math.max(0, v.alpha)})`
+    ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height)
+    ctx.restore()
+  }
+}
+
+/** the canvas each layer's stroke is painted on, by its captured picture */
+const canvases = new WeakMap<Picture, { canvas: OffscreenCanvas | HTMLCanvasElement; ctx: Ctx2D }>()
+
+/**
+ * The layer's picture for this frame: `v` in its box (`box`: box px → page px at rest)
+ * painted as `state` has it, at the size and place of the captured picture `rest`
+ */
+export function vectorPicture(
+  v: VectorShape,
+  box: Mat,
+  rest: Picture,
+  state: VectorState,
+): Picture | null {
+  const { width, height } = rest.image as { width: number; height: number }
+  let c = canvases.get(rest)
+  if (!c) {
+    const canvas =
+      typeof OffscreenCanvas !== 'undefined'
+        ? new OffscreenCanvas(width, height)
+        : Object.assign(document.createElement('canvas'), { width, height })
+    const ctx = canvas.getContext('2d') as Ctx2D | null
+    if (!ctx) return null
+    c = { canvas, ctx }
+    canvases.set(rest, c)
+  }
+  const { ctx } = c
+  const { x, y, w, h } = rest.rect
+  ctx.setTransform(1, 0, 0, 1, 0, 0)
+  ctx.globalAlpha = 1
+  ctx.globalCompositeOperation = 'source-over'
+  ctx.clearRect(0, 0, width, height)
+  // page px → the picture's px, then the box
+  const sx = width / Math.max(1e-6, w)
+  const sy = height / Math.max(1e-6, h)
+  ctx.setTransform(...mul([sx, 0, 0, sy, -x * sx, -y * sy], box))
+  paintVector(ctx, v, state)
+  return { image: c.canvas, rect: rest.rect }
+}
