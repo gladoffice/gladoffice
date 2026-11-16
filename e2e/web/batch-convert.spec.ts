@@ -30,22 +30,40 @@ const writesWebp = (page: Page) =>
 
 test('Batch convert turns a DOCX, an XLSX, a PNG and an MP3 into one ZIP and reports a skipped file', async ({
   page,
+  browserName,
 }) => {
   await page.goto('/#/convert')
   const webp = await writesWebp(page)
   const picture = webp ? 'webp' : 'png'
-  // the JS heap before the batch and as each file starts (Chromium only; conversions.md, 10.3)
-  await page.evaluate(() => {
-    const heap = () =>
-      (performance as Performance & { memory?: { usedJSHeapSize: number } }).memory
-        ?.usedJSHeapSize ?? 0
-    const samples: { at: string; heap: number }[] = [{ at: 'start', heap: heap() }]
-    Object.assign(window, { convertHeap: samples })
-    new MutationObserver(() => {
-      const line = document.querySelector('[data-convert-progress]')?.textContent?.trim()
-      if (line && samples.at(-1)!.at !== line) samples.push({ at: line, heap: heap() })
-    }).observe(document.body, { subtree: true, childList: true, characterData: true })
-  })
+  // the JS heap (main page and its same-site hidden frames share one isolate) before the
+  // batch, while each file converts, and after it with a garbage collection: Chromium's
+  // DevTools metrics, precise where performance.memory is bucketed (conversions.md, 10.3)
+  const cdp = browserName === 'chromium' ? await page.context().newCDPSession(page) : undefined
+  const heap = async () => {
+    if (!cdp) return 0
+    const { metrics } = (await cdp.send('Performance.getMetrics')) as {
+      metrics: { name: string; value: number }[]
+    }
+    return metrics.find((metric) => metric.name === 'JSHeapUsedSize')?.value ?? 0
+  }
+  if (cdp) {
+    await cdp.send('Performance.enable')
+    await cdp.send('HeapProfiler.collectGarbage')
+  }
+  const samples: { at: string; heap: number }[] = [{ at: 'start', heap: await heap() }]
+  let sampling = true
+  const sampler = (async () => {
+    while (sampling && cdp) {
+      const line = await page
+        .evaluate(() => document.querySelector('[data-convert-progress]')?.textContent?.trim())
+        .catch(() => undefined)
+      const value = await heap()
+      const last = samples.at(-1)!
+      if (line && last.at !== line) samples.push({ at: line, heap: value })
+      else if (line && value > last.heap) last.heap = value
+      await page.waitForTimeout(100)
+    }
+  })()
 
   await page.locator('[data-convert-input]').setInputFiles([
     { name: 'matrix.docx', mimeType: '', buffer: fixture('matrix.docx') },
@@ -89,13 +107,12 @@ test('Batch convert turns a DOCX, an XLSX, a PNG and an MP3 into one ZIP and rep
   await expect(
     page.locator('iframe[aria-hidden="true"][inert], [inert][aria-hidden="true"]'),
   ).toHaveCount(0)
-  const samples = await page.evaluate(() => {
-    const heap = (performance as Performance & { memory?: { usedJSHeapSize: number } }).memory
-    const all = (window as unknown as { convertHeap: { at: string; heap: number }[] }).convertHeap
-    return [...all, { at: 'end', heap: heap?.usedJSHeapSize ?? 0 }]
-  })
+  sampling = false
+  await sampler
+  if (cdp) await cdp.send('HeapProfiler.collectGarbage')
+  samples.push({ at: 'end', heap: await heap() })
   const heapLine = samples
-    .map(({ at, heap }) => `${at}: ${(heap / 2 ** 20).toFixed(1)} MB`)
+    .map(({ at, heap: value }) => `${at}: ${(value / 2 ** 20).toFixed(1)} MB (peak)`)
     .join('; ')
   test.info().annotations.push({ type: 'heap', description: heapLine })
   // the measured memory per file goes into the run's log (TODO.md records it)
