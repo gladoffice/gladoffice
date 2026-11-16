@@ -123,7 +123,10 @@ const COMPRESSED = new Set(
 )
 
 function reasonFor(error: unknown, choice: ConversionChoice): string {
-  if (error instanceof NotOffered)
+  if (
+    error instanceof NotOffered ||
+    (error instanceof HiddenEditorError && error.reason === 'unsupported')
+  )
     return t('convertReasonNotOffered', { format: choice.target.ext.toUpperCase() })
   if (error instanceof HiddenEditorError)
     return error.reason === 'timeout'
@@ -186,7 +189,10 @@ async function convertOne(
   try {
     let out: EditorCapture
     if (target.via === 'save') {
-      if (!editor.saveFormats().some((format) => format.id === target.id)) throw new NotOffered()
+      // the list an island sends once mounted; asked anyway while it has not come
+      const formats = editor.saveFormats()
+      if (formats.length && !formats.some((format) => format.id === target.id))
+        throw new NotOffered()
       const { quality, bitrate } = settings
       const given = {
         ...(quality !== undefined ? { quality } : {}),
@@ -194,8 +200,8 @@ async function convertOne(
       }
       out = await editor.save(target.id, Object.keys(given).length ? given : undefined)
     } else {
-      if (!(await editor.exportFormats()).some((format) => format.id === target.id))
-        throw new NotOffered()
+      // asked straight away: the host waits while the editor is not ready or busy, and an
+      // export it does not offer comes back `unsupported`
       out = await editor.exportAs(target.id)
     }
     const notes = [...editor.notes, ...(out.notices ?? [])]

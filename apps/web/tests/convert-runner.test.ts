@@ -211,7 +211,7 @@ it('a Save As target calls save with agent and the chosen settings', async () =>
   expect(hosts[0]!.save).toHaveBeenCalledWith('mp3', { quality: 80, bitrate: 128 })
   expect(result.files[0]).toMatchObject({ name: 'voice.mp3', notes: ['an alert'] })
   // the editor no longer offers it: skipped with its reason
-  behaviour.saveFormats = []
+  behaviour.saveFormats = [format('wav')]
   expect((await convertFiles([job('voice.wav', choice)])).skipped).toEqual([
     { name: 'voice.wav', reason: 'MP3 is not offered for this file' },
   ])
@@ -228,6 +228,35 @@ it('an Export target calls exportAs', async () => {
     notes: ['an alert', 'Some fonts could not be downloaded'],
   })
   expect(new TextDecoder().decode(result.files[0]!.bytes)).toBe('deck.pptx→pdf')
+})
+
+it('an Export target is asked for at once, whatever the export list says while opening', async () => {
+  // an island's list may not have come yet: the export is not checked against it
+  behaviour.exportFormats = []
+  const result = await convertFiles([job('matrix.docx', docsPdf)])
+  expect(hosts[0]!.exportAs).toHaveBeenCalledWith('pdf')
+  expect(result.files.map((file) => file.name)).toEqual(['matrix.pdf'])
+  // an export the editor does not offer comes back unsupported: skipped with that reason
+  const { HiddenEditorError } = await import('../src/hidden-editor')
+  openHidden.mockImplementationOnce(async () => ({
+    notes: [],
+    saveFormats: () => [],
+    exportFormats: async () => [],
+    exportAs: async () => {
+      throw new HiddenEditorError('unsupported', 'This editor cannot do that yet.')
+    },
+    save: vi.fn(),
+    dispose: async () => {},
+  }))
+  expect((await convertFiles([job('matrix.docx', docsPdf)])).skipped).toEqual([
+    { name: 'matrix.docx', reason: 'PDF is not offered for this file' },
+  ])
+  // a Save As list not sent yet: the save is asked for anyway
+  behaviour.saveFormats = []
+  const csv = { kind: 'sheets' as const, target: target({ id: 'csv', via: 'save' }) }
+  expect((await convertFiles([job('matrix.xlsx', csv)])).files[0]).toMatchObject({
+    name: 'matrix.csv',
+  })
 })
 
 it('pictures go to the picture batch with quality and resize', async () => {

@@ -388,6 +388,13 @@ passes the strict metadata check`.
       it waits, then runs once the load ends`, `an export with no full load running runs
       at once (and refuses with its own message)`, `a workbook replaced during the wait
       drops the export`.
+    - An export through the workspace control and an AI's or a batch's Save As CSV, TSV
+      or JSON (`agent: true`; conversions.md 10.3) never refuse a partly loaded workbook:
+      they start the full load when none runs (Load entire workbook, `fullLoad` in the
+      chrome actions), wait for it, then run. Acceptance: `an export through the
+      workspace control waits for the full load` (`apps/sheets/tests/control-hooks.test.ts`),
+      `Save As CSV with agent asks nothing` (`apps/sheets/tests/web-bridge.test.ts`; it
+      waits for the full load first).
     - File › Print and Ctrl/⌘P lay the active sheet out with `print-html.ts` (print
       area, print titles, scaling and fit-to-page, headers and footers with their
       pictures, gridlines, headings, charts and pictures), then cut it into fixed

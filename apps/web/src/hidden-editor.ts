@@ -47,10 +47,13 @@ interface HiddenOptions {
   retryMs?: number
 }
 
-/** Why the hidden editor gave up: `timeout` (too slow) or `failed` (the editor's own message, maybe empty). */
+/**
+ * Why the hidden editor gave up: `timeout` (too slow), `unsupported` (it does not export
+ * that) or `failed` (the editor's own message, maybe empty).
+ */
 export class HiddenEditorError extends Error {
   constructor(
-    readonly reason: 'timeout' | 'failed',
+    readonly reason: 'timeout' | 'unsupported' | 'failed',
     message = '',
   ) {
     super(message)
@@ -215,7 +218,12 @@ export async function openHidden(
         if (reply.ok) return reply.value as EditorCapture
         // still opening, or another export of its own running: ask again
         if (reply.code === 'stale' || reply.code === 'busy') return undefined
-        throw reply.code === 'timeout' ? timeout() : failed(reply.message)
+        throw reply.code === 'timeout'
+          ? timeout()
+          : new HiddenEditorError(
+              reply.code === 'unsupported' ? 'unsupported' : 'failed',
+              reply.message,
+            )
       }),
     dispose,
   }
@@ -267,7 +275,7 @@ function mountIsland(
         } satisfies ShellToEditor)
       }),
     exportAs: (format, onProgress) => rpc.control.exportAs({ format }, { onProgress }),
-    exportFormats: () => rpc.control.exportFormats(undefined as never),
+    exportFormats: () => rpc.control.exportFormats({}),
     saveFormats: () => formats,
   }
   // Only what the caller needs is read; a tab's messages (title, dirty, export,
@@ -428,7 +436,7 @@ function mountPage(
         if (openFailure !== undefined) return Promise.reject(failed(openFailure))
         return control.exportAs({ format }, { onProgress })
       },
-      exportFormats: () => control.exportFormats(undefined as never),
+      exportFormats: () => control.exportFormats({}),
       saveFormats: () => opened.saveFormats?.() ?? [],
     }
   })()
