@@ -2,34 +2,64 @@
   "version": 1,
   "templates": {
     "mobile-video-hollis-grill-route-g3351": {
-      "hash": "4df9766396c9e000",
+      "hash": "4ff21af692da6965",
       "fails": []
     },
     "mobile-video-salt-tongue-storm-jacket-g7270": {
-      "hash": "faddfac63cfe3b4e",
+      "hash": "5b4f0776d6e97e0e",
       "fails": []
     },
     "story-merri-flats-team-table-g5205": {
-      "hash": "11c405cb8ee2efd0",
+      "hash": "c6b22cbbbea7c248",
       "fails": []
     },
     "story-northstar-cool-horizon-g9024": {
-      "hash": "4e210adb846090b2",
+      "hash": "5f360b6d00b18167",
+      "fails": []
+    },
+    "video-ferro-light-launch-g34337": {
+      "hash": "449db5e68e8c5aec",
+      "fails": []
+    },
+    "video-golden-coast-journey-g34339": {
+      "hash": "a58db4cf6b566264",
+      "fails": []
+    },
+    "video-heating-bill-explainer-g34336": {
+      "hash": "958c5ac390e74506",
       "fails": []
     },
     "video-kit-repair-open-day-g8495": {
-      "hash": "ac2808dddbfa6df9",
-      "fails": [
-        "text-stack"
-      ]
+      "hash": "dbdd6dcfc9c5ad33",
+      "fails": []
+    },
+    "video-larch-street-house-tour-g34334": {
+      "hash": "31b2e96e4c3e9203",
+      "fails": []
+    },
+    "video-northvale-water-report-g34338": {
+      "hash": "5038b4b7da99775f",
+      "fails": []
     },
     "video-our-family-day-nz-g10709": {
-      "hash": "acc6d9cef5c12473",
-      "fails": [
-        "slow-push",
-        "still",
-        "text-stack"
-      ]
+      "hash": "4d78717d26086e36",
+      "fails": []
+    },
+    "video-pan-and-pantry-channel-intro-g34331": {
+      "hash": "665dc05dc9b98701",
+      "fails": []
+    },
+    "video-riverside-night-market-recap-g34333": {
+      "hash": "1e103f4f0a4b599a",
+      "fails": []
+    },
+    "video-teacher-retirement-tribute-g34335": {
+      "hash": "139c2ce7f1aee503",
+      "fails": []
+    },
+    "video-tern-daypack-promo-g34332": {
+      "hash": "444f10c49952831c",
+      "fails": []
     }
   }
 }
