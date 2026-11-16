@@ -94,6 +94,15 @@ No new ops (the MCP schema lists ops by name; the guide gives the fields):
   player shows them (sampled) carry the blend too.
 - `ClipShape` gains an ellipse and a rounded rectangle (`rect` with `r`), drawn with
   `ctx.ellipse` and `roundRect`. `ellipse` and `round` join `NATIVE_FIELDS`.
+- An `inset` clips whatever its values, `inset: [0, 0, 0, 0]` without `round` too: as CSS
+  `inset(0)` in the editor and the player, it clips to the element's box, so a window group's
+  photo or camera that reaches past the window stays inside it, and a still child of that
+  window (a gradient scrim over the photo) keeps the window's edges instead of showing its own
+  rectangle against the spilling photo (fixed 2026-11-16; templates written before the fix
+  carry `round: 1` as a workaround, which still clips the same).
+- Gradient fills (linear or radial, rgba stops) are not painted by the compositor: the layer
+  picture is the page's own rendering of the shape, so the MP4 has the editor's angle, stop
+  positions and stop alpha.
 - Captures (layers.ts): the pictures at rest are taken with `clip-path` and
   `mix-blend-mode` off on the elements that carry `clipShape` or `blend` (the compositor draws
   them); the player's pictures keep the clip and drop the blend.
@@ -129,8 +138,10 @@ one clip kind and one polygon size`, `64 maximal keyframes fit the kf limit`.
 - `animation/composite-css.test.ts`: `frameCss and the player write ellipse and a rounded
 inset alike`, `a later clip of another kind replaces an earlier one`.
 - `export/video/composite.test.ts`: `a group's clipShape clips its moving children in place`,
-`a keyframes clip replaces the static clip`, `a blended element is its own layer and draws
-with its blend`, `the compositor draws ellipse and rounded rect clips`.
+  `a keyframes clip replaces the static clip`, `a blended element is its own layer and draws
+with its blend`, `the compositor draws ellipse and rounded rect clips`, `an all-zero inset
+clips to the box as CSS inset(0) does`, `a window group's inset(0) keeps its moving photo and
+its still scrim inside the window`.
 - `export/gladoffice-file.test.ts`: `clipShape and blend survive save and reopen; malformed
 ones are dropped`.
 - `agent/composite-ops.test.ts`: `updateElement sets clipShape and blend, null removes them,
