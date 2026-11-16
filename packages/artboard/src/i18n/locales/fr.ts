@@ -551,6 +551,7 @@ export default {
   // ── template categories
   'Social Post': 'Publication sur les réseaux sociaux',
   Story: 'Story',
+  'Vertical Post': 'Publication verticale',
   Presentation: 'Présentation',
   Poster: 'Affiche',
   Flyer: 'Flyer',
