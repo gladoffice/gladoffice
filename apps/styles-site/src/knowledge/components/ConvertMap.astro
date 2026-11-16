@@ -1,13 +1,13 @@
 ---
 // SPDX-License-Identifier: Apache-2.0
-// The conversion map on /convert (docs/spec/knowledge-site.md, Conversion diagrams): every
+// The conversion map on /conversions (docs/spec/knowledge-site.md, Conversion diagrams): every
 // format of every conversion page in a dashed box per kind; the inline script makes a format
 // a choice that highlights and links what it converts to. Hidden until that script runs.
 import type { KnowledgeLang } from '../lib/content'
 import SCRIPT from '../lib/convert-map.client.js?raw'
 import { formatIconUse } from '../lib/format-icon'
 import { conversionName } from '../lib/parts'
-import { MODEL } from '../lib/site'
+import { MODEL, pathOf } from '../lib/site'
 import { categoryTheme } from '../lib/theme'
 import { knowledgeStrings, type KnowledgeKey } from '../i18n/strings'
 
@@ -19,14 +19,13 @@ const s = knowledgeStrings(lang)
 const groups = MODEL.conversionMap()
 /** the categories with a list on the page, which a box heading links to */
 const listed = new Set(MODEL.conversionsByCategory().map((g) => g.category))
-const prefix = lang === 'en' ? '' : `/${lang}`
 const data = {
   t: { chosen: s.mapChosen, cleared: s.mapCleared },
   to: Object.fromEntries(
     groups.flatMap((g) =>
       g.formats
         .filter((f) => f.targets.length)
-        .map((f) => [f.ext, f.targets.map((t) => [t.to, `${prefix}/${t.id}`, conversionName(t.id.slice(8), lang)])]),
+        .map((f) => [f.ext, f.targets.map((t) => [t.to, pathOf(t.id, lang), conversionName(t.id.slice(8), lang)])]),
     ),
   ),
 }

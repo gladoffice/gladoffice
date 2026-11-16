@@ -92,10 +92,18 @@ visual reference; this spec is what the built site must do.
 | An app          | `/apps/<slug>`            | `/<lang>/apps/<slug>`            |
 | All formats     | `/formats`                | `/<lang>/formats`                |
 | A format        | `/formats/<ext>`          | `/<lang>/formats/<ext>`          |
-| All conversions | `/convert`                | `/<lang>/convert`                |
-| A conversion    | `/convert/<from>-to-<to>` | `/<lang>/convert/<from>-to-<to>` |
+| All conversions | `/conversions`                | `/<lang>/conversions`                |
+| A conversion    | `/conversions/<from>-to-<to>` | `/<lang>/conversions/<from>-to-<to>` |
 
 - The language segment is the main site's (`/<lang>/about`), not the styles site's.
+- **`/conversions`, not `/convert`** (owner, 2026-11-16): `/convert` is the app's (the Batch
+  convert tool, `/#/convert`; the app answers the bare `/convert` too), so no Knowledge page
+  lives at or links to `/convert…`. Inside the site a conversion keeps its page id
+  `convert/<from>-to-<to>`, its content folder `content/<lang>/convert/` and the index id
+  `convert`; only the address changes, in one place (`pathOf`, `lib/links.ts`), which every
+  link, canonical, hreflang, sitemap entry, breadcrumb and JSON-LD address goes through.
+  Nothing was published under `/convert`, so there are no redirects. Test: `conversion pages
+  live under /conversions and nothing links to /convert`.
 - **App slugs** are the app's new-link slugs: `doc`, `sheet`, `slides`, `pdf`, `design`,
   `site`, `movie`, `text`, `music`, `image`, `svg`, `audio`; viewers by kind id: `ebook`,
   `archive`, `font`, `email`, `calendar`, `notebook`, `video`, `model`, `paged`, `cad`. The
@@ -332,7 +340,7 @@ take the daily palette.
   end call.
 - **Index pages.** `/apps`: the editors (twelve with 3D off), then the ten viewers, each tile with its name
   and one line (the page's `description` shortened by the template to the `lead`'s first
-  sentence). `/formats`: formats by category, each an icon and its name. `/convert`:
+  sentence). `/formats`: formats by category, each an icon and its name. `/conversions`:
   conversions by the source format's category, as icon pairs, after the conversion map; under
   the h1 a row of jump links, one per category in the map's order and colours, each to its
   "From <category>" heading, and each map box's heading links there too. Each category's list
@@ -374,7 +382,7 @@ arrows and dashed boxes per kind, in the kind colours and the theme tokens. Ever
 generated from the conversion pages (`MODEL.conversionMap`, `conversionsFrom`,
 `conversionsTo`); there is no hand list.
 
-- **The conversion map** on `/convert`, between the GladOffice intro and the lists: every
+- **The conversion map** on `/conversions`, between the GladOffice intro and the lists: every
   format that a conversion page starts or ends at, in one dashed box per kind (the icon
   module's categories, in their order), each box tinted with its kind's colour. A format that
   converts to something is a button (`aria-pressed`); choosing it (click, tap, Enter or Space)
@@ -475,11 +483,10 @@ dir="ltr"`; its canonical address is the English page; it has no `hreflang` line
   `_redirects` lines for the alias spellings). It deploys as it is, as a static-assets Worker
   of its own, `gladoffice-knowledge` (`wrangler.knowledge.toml`; owner decision, 2026-11-13;
   `docs/spec/architecture.md` › Build and hosting › Hosting): routes `/knowledge`, `/apps`,
-  `/apps/*`, `/formats`, `/formats/*`, `/convert` and `/convert/*` at the root and under each
-  other language's code, `/_knowledge/*` and `/sitemap-knowledge-*`, beside the app's and the
-  style site's Workers on gladoffice.com. The app keeps its converter files under `/convert/`
-  (`convert/manifest.json`, `convert/<module>.<hash>/`) by more specific routes, which no conversion
-  slug (`<a>-to-<b>`) can match; the deploy check fails a file another Worker would answer. `bun run build:site` builds it, and `dist/sitemap.xml` lists its
+  `/apps/*`, `/formats`, `/formats/*`, `/conversions` and `/conversions/*` at the root and
+  under each other language's code, `/_knowledge/*` and `/sitemap-knowledge-*`, beside the
+  app's and the style site's Workers on gladoffice.com (`/convert` and its converter files stay
+  the app's); the deploy check fails a file another Worker would answer. `bun run build:site` builds it, and `dist/sitemap.xml` lists its
   sitemaps (`tools/sitemap-index.mjs`).
 - **Not found.** A missing page under the Worker's routes answers with `dist-knowledge/404.html`
   and status 404 (`not_found_handling = "404-page"`): the site's own layout (top bar, footer),
@@ -497,7 +504,7 @@ dir="ltr"`; its canonical address is the English page; it has no `hreflang` line
   count and a test refuses more than 9,000.
 - **Page weight.** Landing pages stay light: the typical (median) English format and
   conversion page under 60 KB of HTML and none over 100 KB (a format that is a hub, such as
-  PDF, lists dozens of conversions), the conversions index (`/convert`)
+  PDF, lists dozens of conversions), the conversions index (`/conversions`)
   under 400 KB, and `dist-knowledge/` under 400 MB. The build prints the sizes and the largest
   pages and fails over these numbers; the test `a knowledge page stays under its weight
 budget` checks the built site when it is there. The target for the whole site is 250 MB:
@@ -574,6 +581,7 @@ Unit (`apps/styles-site/tests/knowledge*.test.ts`):
 - `every format with a page has an icon category`
 - `every glyph a page names is in the icon data`
 - `a conversion page names two formats and an app that exist`
+- `conversion pages live under /conversions and nothing links to /convert`
 - `app names are the shell's names`
 - `no page text names an internal project or the former product name`
 - `a fallback page has the English canonical and no hreflang of its own`

@@ -6,7 +6,7 @@ import type { AppSlug } from './apps'
 import { conversionFormats, type KnowledgeLang, type PageEntry } from './content'
 import { appTileUse, formatIconUse, glyphUse } from './format-icon'
 import type { Faq } from './schema'
-import { APPS, CONTENT, appHref, hrefOf, html, lineOf } from './site'
+import { APPS, CONTENT, appHref, hrefOf, html, lineOf, pathOf } from './site'
 import { escapeHtml } from './text'
 import { fill, knowledgeStrings } from '../i18n/strings'
 
@@ -102,7 +102,7 @@ export function conversionRow(
 ): string {
   const { from, to } = conversionFormats(page.key)
   const name = escapeHtml(conversionName(page.key, lang))
-  const href = `${lang === 'en' ? '' : `/${lang}`}/${page.id}`
+  const href = pathOf(page.id, lang)
   const link = page.id === current ? `<b>${name}</b>` : `<a href="${href}">${name}</a>`
   return `<li>${icons ? pair(from, to, 40) : ''}<span class="what">${link}<span class="how">${escapeHtml(lineOf(page, lang))}</span></span></li>`
 }
@@ -119,7 +119,7 @@ export function iconLinks(
   return `<ul class="ilinks">${pages
     .map((page) => {
       const ext = conversionFormats(page.key)[side]
-      const href = `${lang === 'en' ? '' : `/${lang}`}/${page.id}`
+      const href = pathOf(page.id, lang)
       const name = escapeHtml(conversionName(page.key, lang))
       // the lists' own icon symbol (ki-fs-…), so a page draws each format once
       return `<li><a href="${href}" aria-label="${name}">${formatIconUse({ ext, size: 32 })}.${escapeHtml(ext)}</a></li>`

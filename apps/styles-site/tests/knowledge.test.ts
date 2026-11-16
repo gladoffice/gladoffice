@@ -30,7 +30,7 @@ import {
 } from '../src/knowledge/lib/format-icon'
 import en from '../src/knowledge/i18n/en'
 import { headLinks } from '../src/knowledge/lib/head'
-import { INDEX_IDS, allowMissing, makeLinks } from '../src/knowledge/lib/links'
+import { INDEX_IDS, allowMissing, makeLinks, pathOf } from '../src/knowledge/lib/links'
 import { makeModel } from '../src/knowledge/lib/model'
 import { appNameHtml } from '../src/knowledge/lib/parts'
 import { knowledgeSitemap, sitemapLanguages } from '../src/knowledge/lib/sitemap'
@@ -313,14 +313,28 @@ describe('knowledge site', () => {
     expect(sitemapLanguages(content)).toEqual(['en', 'fr'])
     const fr = knowledgeSitemap('fr', 'https://gladoffice.com/', content)
     expect(fr).toContain('<loc>https://gladoffice.com/fr/formats/epub</loc>')
-    expect(fr).not.toContain('<loc>https://gladoffice.com/fr/convert/heic-to-jpg</loc>')
+    expect(fr).not.toContain('<loc>https://gladoffice.com/fr/conversions/heic-to-jpg</loc>')
     expect(fr).not.toContain('<loc>https://gladoffice.com/fr/knowledge</loc>')
     expect(fr).toContain('hreflang="x-default" href="https://gladoffice.com/formats/epub"')
     const enMap = knowledgeSitemap('en', 'https://gladoffice.com/', content)
     expect(enMap).toContain('<loc>https://gladoffice.com/knowledge</loc>')
-    expect(enMap).toContain('<loc>https://gladoffice.com/convert/heic-to-jpg</loc>')
+    expect(enMap).toContain('<loc>https://gladoffice.com/conversions/heic-to-jpg</loc>')
     // the English entry of a page names only its translated alternates
-    expect(enMap).not.toContain('https://gladoffice.com/fr/convert/heic-to-jpg')
+    expect(enMap).not.toContain('https://gladoffice.com/fr/conversions/heic-to-jpg')
+  })
+
+  it('conversion pages live under /conversions and nothing links to /convert', () => {
+    expect(pathOf('convert', 'en')).toBe('/conversions')
+    expect(pathOf('convert/heic-to-jpg', 'en')).toBe('/conversions/heic-to-jpg')
+    expect(pathOf('convert/xls-to-xlsx', 'de')).toBe('/de/conversions/xls-to-xlsx')
+    expect(pathOf('formats/convert', 'en')).toBe('/formats/convert')
+    // the built site: no page and no link at /convert, which is the app's (URLs)
+    const out = join(REPO, 'dist-knowledge')
+    if (!existsSync(out)) return
+    expect(existsSync(join(out, 'convert.html'))).toBe(false)
+    expect(existsSync(join(out, 'convert'))).toBe(false)
+    const html = readFileSync(join(out, 'conversions', 'heic-to-jpg.html'), 'utf8')
+    expect(html).not.toMatch(/href="(?:\/[a-z]{2}(?:-[A-Z]{2})?)?\/convert[/"]/)
   })
 
   it('the text marks render links, bold and code and nothing else', () => {
@@ -378,8 +392,8 @@ describe('knowledge site', () => {
     for (const file of [
       'apps/pdf.html',
       'formats/epub.html',
-      'convert/heic-to-jpg.html',
-      'convert.html',
+      'conversions/heic-to-jpg.html',
+      'conversions.html',
     ]) {
       const html = readFileSync(join(out, file), 'utf8')
       const refs = new Set([...html.matchAll(/<use href="#(ki-[^"]+)"/g)].map((m) => m[1]))
@@ -424,7 +438,7 @@ describe('knowledge site', () => {
     // the built pages: one wordmark path each, the script as a file beside them
     const out = join(REPO, 'dist-knowledge')
     if (!existsSync(out)) return
-    const html = readFileSync(join(out, 'convert', 'heic-to-jpg.html'), 'utf8')
+    const html = readFileSync(join(out, 'conversions', 'heic-to-jpg.html'), 'utf8')
     expect(html.match(/<path id="gl-logo-word"/g)).toHaveLength(1)
     expect(html.match(/<path class="gladoffice-logo-word"/g)).toBeNull()
     const src = /<script src="(\/_knowledge\/site\.[0-9a-f]{10}\.js)" defer><\/script>/.exec(html)?.[1]
