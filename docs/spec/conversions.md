@@ -646,8 +646,15 @@ nobody keeps a second copy.
     skipped in it.
   - **A format per type** (the default once files of two or more categories are listed):
     one menu per category present, each offering only that category's real targets for its
-    listed files (documents → PDF, pictures → WebP, sound → MP3, sheets → CSV …). The
-    first target in each menu is the first that is not the files' own format.
+    listed files (documents → PDF, pictures → WebP, sound → MP3, sheets → CSV …). Each
+    menu starts at its category's most useful common target, from a short preference
+    order kept as data (`START_ORDER` in `apps/web/src/convert-plan.ts`): documents,
+    presentations, designs, e-mail, scanned pages and drawings → PDF; sheets → XLSX (an
+    XLSX list → PDF); pictures → PNG (a PNG list → JPG); sound and music → MP3; e-books →
+    EPUB; PDF → DOCX; fonts → WOFF2; video → MP4. A preferred target is passed over when
+    it is not a real target (an editor-dialog-only `ui` target) or every listed file of
+    the category is already in it; with none left, the menu starts at its first real
+    target that is not every file's own format.
 - **Options**, only for chosen targets that have them, with the editors' own defaults:
   - pictures (picture batch): Quality for JPEG, WebP and AVIF (the Image editor's Save As
     start values) and Resize (None; Percent; Fit within width × height, never enlarges),
@@ -742,6 +749,8 @@ The main site redirects the exact path `/convert` to `/#/convert` with its query
 
 ### 10.5 Acceptance
 
+- Unit (`apps/web/tests/convert-plan.test.ts`): `each type starts at its most useful common
+  target`.
 - Unit (`apps/web/tests/convert-runner.test.ts`): `files convert one at a time with "3 of 20"
   progress`, `a file no kind opens is skipped with its reason`, `Cancel stops after the
   current file and exports nothing`, `a single result is exported as itself and several as
