@@ -314,3 +314,55 @@ it("saving the linked svg replaces the picture's SVG and PNG as one undo step", 
   expect(editor.commands.undo()).toBe(true)
   expect(editor.getJSON()).toEqual(before)
 })
+
+it('saving the linked svg works while the Docs tab is hidden and its frame has no selection', async () => {
+  // Firefox gives a display:none frame no Selection while its editor keeps the focus
+  const editor = editorOf({
+    type: 'doc',
+    content: [
+      {
+        type: 'docProtected',
+        attrs: {
+          blockType: 'image',
+          docxIndex: 2,
+          imageDataUrl: 'data:image/png;base64,AAAA',
+          imageSvg: svgDataUrl(ICON),
+          imageWidthPx: 200,
+          imageHeightPx: 100,
+        },
+      },
+      { type: 'docParagraph', content: [{ type: 'text', text: 'After' }] },
+    ],
+  })
+  const opened: EditorLink[] = []
+  const { pos, attrs } = pictureAt(editor)!
+  await openLinkedSvgPicture({
+    openLinked: (_file, link) => void opened.push(link),
+    editor,
+    position: pos,
+    svg: String(attrs.imageSvg),
+    name: 'Picture',
+    canEdit: () => true,
+    rasterize,
+  })
+  editor.view.dispatch(editor.state.tr.setSelection(NodeSelection.create(editor.state.doc, pos)))
+  editor.view.focus()
+  expect(editor.view.hasFocus()).toBe(true)
+  const noSelection = vi.spyOn(document, 'getSelection').mockReturnValue(null)
+  try {
+    const red = ICON.replace('#1030e0', '#e01030')
+    const saved = opened[0]!.save({
+      id: 'f',
+      name: 'Picture.svg',
+      mimeType: 'image/svg+xml',
+      lastModified: 0,
+      bytes: new TextEncoder().encode(red),
+    })
+    expect(await saved).toBe('saved')
+    expect(svgTextOf(String(pictureAt(editor)!.attrs.imageSvg))).toBe(red)
+  } finally {
+    noSelection.mockRestore()
+  }
+  expect(editor.commands.undo()).toBe(true)
+  expect(svgTextOf(String(pictureAt(editor)!.attrs.imageSvg))).toBe(ICON)
+})
