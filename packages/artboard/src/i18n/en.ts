@@ -936,7 +936,6 @@ export const en = {
   // ── template categories
   'Social Post': 'Social Post',
   Story: 'Story',
-  'Vertical Post': 'Vertical Post',
   Presentation: 'Presentation',
   Poster: 'Poster',
   Flyer: 'Flyer',

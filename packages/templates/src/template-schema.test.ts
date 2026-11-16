@@ -34,7 +34,6 @@ type I18nEntry = NonNullable<Template['i18n']>[string]
 // (template-semantics.md, Translations, Source hashes)
 const TEMPLATE_KEYS = [
   'id',
-  'from',
   'created',
   'name',
   'category',

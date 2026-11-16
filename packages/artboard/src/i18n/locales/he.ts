@@ -545,7 +545,6 @@ export default {
   // ── template categories
   'Social Post': 'פוסט לרשתות חברתיות',
   Story: 'סטורי',
-  'Vertical Post': 'פוסט אנכי',
   Presentation: 'מצגת',
   Poster: 'פוסטר',
   Flyer: 'פלייר',

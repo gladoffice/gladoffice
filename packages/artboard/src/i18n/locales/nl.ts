@@ -552,7 +552,6 @@ export default {
   // ── template categories
   'Social Post': 'Socialemediabericht',
   Story: 'Story',
-  'Vertical Post': 'Verticaal bericht',
   Presentation: 'Presentatie',
   Poster: 'Poster',
   Flyer: 'Flyer',
