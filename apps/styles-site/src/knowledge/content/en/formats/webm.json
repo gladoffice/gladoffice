@@ -100,7 +100,7 @@
   "apps": [
     {
       "app": "video",
-      "text": "Plays it, saves a frame as PNG, cuts a part and saves it as WebM, MP4 or an animated GIF.",
+      "text": "Plays it, saves a frame as PNG, and saves a marked part as WebM, MP4 or an animated GIF.",
       "src": [
         "docs/spec/viewers.md › Video",
         "packages/viewer-video/src/formats.ts videoFormats"
@@ -153,12 +153,5 @@
       "general: WebM container guidelines; Matroska specification; ISO/IEC 14496-14"
     ]
   },
-  "related": [
-    "formats/mp4",
-    "formats/gif",
-    "formats/mov",
-    "convert/webm-to-mp4",
-    "apps/video",
-    "apps/movie"
-  ]
+  "related": ["formats/mp4", "formats/gif", "formats/mov"]
 }

@@ -12,14 +12,6 @@
   ],
   "glance": [
     {
-      "label": "Saves as",
-      "text": "PDF (every page) and PNG (the current page), from File › Save As",
-      "src": [
-        "docs/spec/viewers.md › Fixed-page documents (Save As)",
-        "packages/viewer-paged/src/viewer.svelte.ts converters pdf, png"
-      ]
-    },
-    {
       "label": "Does not open",
       "text": "A DjVu whose pages are kept in separate files, and a protected XPS",
       "src": [
@@ -101,7 +93,7 @@
   ],
   "sections": [
     {
-      "h2": "What the viewer leaves out",
+      "h2": "Limits",
       "list": [
         {
           "text": "No thumbnails, no search, no text selection and no rotation.",
@@ -133,7 +125,7 @@
   "faq": [
     {
       "q": "Can I select or search the text of the PDF I save?",
-      "a": "No. The PDF holds pictures of the pages, and a notice says so when you save. The hidden text layer of a DjVu is not carried over.",
+      "a": "No. The hidden text layer of a DjVu is not carried over into the pictures of the pages, and a notice says so when you save.",
       "src": [
         "docs/spec/viewers.md › Fixed-page documents (Save As)",
         "packages/viewer-paged/src/locales/en.ts pdfNoText"
@@ -156,10 +148,5 @@
       ]
     }
   ],
-  "related": [
-    "apps/pdf",
-    "formats/pdf",
-    "apps/ebook",
-    "apps/cad"
-  ]
+  "related": ["apps/pdf", "apps/ebook", "apps/cad"]
 }

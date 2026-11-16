@@ -180,12 +180,5 @@
       ]
     }
   ],
-  "related": [
-    "formats/tsv",
-    "formats/xlsx",
-    "formats/json",
-    "convert/csv-to-xlsx",
-    "convert/xlsx-to-csv",
-    "convert/csv-to-pdf"
-  ]
+  "related": ["formats/tsv", "formats/xlsx", "formats/json"]
 }

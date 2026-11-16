@@ -63,13 +63,6 @@
           ]
         },
         {
-          "text": "Keeps the LF or CRLF line endings and the encoding of a UTF-8 or UTF-16 file; a file in an older encoding is saved as UTF-8 unless you pick its encoding under Save with encoding. An unchanged file is saved byte for byte.",
-          "src": [
-            "docs/spec/conversions.md §1",
-            "docs/spec/editors.md › Code & Text › Saving"
-          ]
-        },
-        {
           "text": "A new file whose first line is a `# comment` is named after it as a Markdown file; choose File › Save As… to give it a `.py` name.",
           "src": [
             "docs/spec/editors.md › Code & Text › Naming a new document"
@@ -98,14 +91,7 @@
       ]
     }
   ],
-  "related": [
-    "formats/ipynb",
-    "formats/toml",
-    "formats/sh",
-    "formats/js",
-    "apps/text",
-    "apps/notebook"
-  ],
+  "related": ["formats/ipynb", "formats/toml", "formats/sh", "formats/js"],
   "faq": [
     {
       "q": "Why does my Python code break after editing?",

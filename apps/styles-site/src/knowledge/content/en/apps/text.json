@@ -2,7 +2,7 @@
   "title": "Free online text and code editor, Markdown preview | GladOffice",
   "description": "Edit Markdown, HTML, JSON, YAML, Python and other text files in your browser. Live preview, Word and EPUB export, any encoding. No upload, no account.",
   "h1": "Edit text, Markdown and code in your browser",
-  "lead": "Open any text file, see Markdown and HTML rendered beside the source, and export Markdown to Word or EPUB. The file stays on your device.",
+  "lead": "Open any text file, see Markdown and HTML rendered beside the source, and export Markdown to Word or EPUB.",
   "fan": [
     "html",
     "txt",
@@ -12,35 +12,11 @@
   ],
   "glance": [
     {
-      "label": "Previews",
-      "text": "Markdown, HTML, SVG, and CSV or TSV as a table, beside the source",
-      "src": [
-        "docs/spec/editors.md › Code & Text › Preview",
-        "apps/code/src/preview.ts previewKindFor"
-      ]
-    },
-    {
-      "label": "Exports",
-      "text": "Markdown to Word (`.docx`) and EPUB, HTML to Word, and any file to PDF through File › Print",
-      "src": [
-        "docs/spec/editors.md › Code & Text › Export as Word, Export as EPUB, Print",
-        "apps/code/src/strings.ts exportWord, exportEpub, print"
-      ]
-    },
-    {
       "label": "Highlights",
       "text": "28 languages, from Markdown, HTML, JSON and Python to C, Go, Rust, SQL and LaTeX, plus `Dockerfile` and `Makefile` by name",
       "src": [
         "apps/code/src/languages.ts syntaxNames",
         "docs/spec/viewers.md › More formats in the existing editors"
-      ]
-    },
-    {
-      "label": "Encodings",
-      "text": "UTF-8, UTF-16, GBK, Big5, Shift-JIS, EUC-KR and Western (Windows-1252); LF or CRLF line endings",
-      "src": [
-        "docs/spec/conversions.md §1",
-        "packages/platform/src/text.ts TEXT_ENCODING_LABELS"
       ]
     },
     {
@@ -105,12 +81,14 @@
     },
     {
       "glyph": "file-down",
-      "title": "Markdown to Word and EPUB",
-      "text": "File › Export as Word… turns Markdown into a `.docx` with editable equations, and diagrams as images. File › Export as EPUB… makes an e-book from the same file.",
+      "title": "Markdown and HTML to Word, Markdown to EPUB",
+      "text": "File › Export as Word… turns Markdown or HTML into a `.docx` with editable equations, and diagrams as images. File › Export as EPUB… makes an e-book from the same file.",
       "src": [
         "docs/spec/editors.md › Code & Text › Export as Word, Export as EPUB",
         "apps/code/src/strings.ts exportWord, exportEpub",
-        "apps/code/tests/chrome.test.ts File › Export as EPUB hands an .epub of a Markdown file to the shell export"
+        "apps/code/tests/chrome.test.ts File › Export as EPUB hands an .epub of a Markdown file to the shell export",
+        "docs/spec/editors.md › Code & Text › Export as Word, Export as EPUB, Print",
+        "apps/code/src/strings.ts exportWord, exportEpub, print"
       ]
     },
     {
@@ -170,8 +148,8 @@
     },
     {
       "glyph": "sparkles",
-      "title": "AI edits with your own key",
-      "text": "With your own AI provider set up, the assistant reads and edits the open file. Its edits are ordinary edits you can undo. Without a key, no AI control is shown.",
+      "title": "AI reads and edits the file",
+      "text": "Once you add an AI provider, the assistant reads and edits the open file. Its edits are ordinary edits you can undo.",
       "src": [
         "docs/spec/agent-editors.md › Code & Text",
         "apps/code/src/agent/tools.ts textTools",
@@ -181,7 +159,7 @@
   ],
   "sections": [
     {
-      "h2": "Two apps for some formats",
+      "h2": "With other apps",
       "paragraphs": [
         "Markdown and HTML files open here first. File › Open with › Document opens the same file in the [Document app](apps/doc) instead, where Markdown is edited as a formatted document and saved back as Markdown. CSV and TSV files open in the [Spreadsheet app](apps/sheet) first, and Open with › Code & Text shows their text. GladOffice remembers your choice for each format.",
         "Plain text files, JSON, code and the other text formats open only here."
@@ -225,12 +203,5 @@
       ]
     }
   ],
-  "related": [
-    "formats/md",
-    "formats/html",
-    "formats/json",
-    "apps/doc",
-    "apps/sheet",
-    "convert/md-to-docx"
-  ]
+  "related": ["apps/doc", "apps/sheet", "apps/notebook", "apps/site"]
 }

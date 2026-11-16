@@ -180,11 +180,5 @@
       ]
     }
   ],
-  "related": [
-    "apps/notebook",
-    "formats/py",
-    "formats/json",
-    "formats/md",
-    "convert/ipynb-to-py"
-  ]
+  "related": ["formats/py", "formats/json", "formats/md"]
 }

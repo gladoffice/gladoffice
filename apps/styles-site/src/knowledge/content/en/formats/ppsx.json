@@ -107,12 +107,7 @@
       "general: PowerPoint file types, Microsoft documentation"
     ]
   },
-  "related": [
-    "formats/pptx",
-    "formats/pptm",
-    "formats/potx",
-    "apps/slides"
-  ],
+  "related": ["formats/pptx", "formats/pptm", "formats/potx"],
   "faq": [
     {
       "q": "Can I rename a .ppsx to .pptx?",

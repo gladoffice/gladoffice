@@ -12,7 +12,7 @@ import KnowledgePage from '../../../layouts/KnowledgePage.astro'
 import { LANGS, languagesOf, pageIn, type KnowledgeLang, type PageEntry } from '../../../lib/content'
 import { ALIASES, appTileUse, formatIconUse } from '../../../lib/format-icon'
 import { faqPage, techArticle } from '../../../lib/jsonld'
-import { appLink, conversionRow, faqItems, relatedIds, upper } from '../../../lib/parts'
+import { appLink, conversionRow, faqItems, relatedCard, upper } from '../../../lib/parts'
 import { APPS, CONTENT, MODEL, absolute, html, langParam, pathOf } from '../../../lib/site'
 import { escapeHtml, plainText } from '../../../lib/text'
 import { formatTheme } from '../../../lib/theme'
@@ -52,7 +52,6 @@ const facts = [
 const toOthers = MODEL.conversionsFrom(ext)
 const toThis = MODEL.conversionsTo(ext)
 const faq = faqItems(data.faq, lang, from)
-const related = relatedIds(data.related)
 /** a conversion list, one per line (Conversion diagrams) */
 const convList = (pages: typeof toOthers) =>
   `<ul class="conv conv-1">${pages.map((c) => conversionRow(c, lang, undefined, false)).join('')}</ul>`
@@ -229,7 +228,7 @@ const rowLabel = (label: string) => {
   }
 
   {faq.length > 0 && <Faq heading={s.questions} items={faq} />}
-  <Related ids={related} lang={lang} from={from} />
+  <Related heading={s.relatedFormats} cards={data.related.map((id) => relatedCard(id, lang, from))} />
   {
     button && (
       <EndCall

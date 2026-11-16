@@ -172,11 +172,5 @@
       ]
     }
   ],
-  "related": [
-    "formats/zip",
-    "formats/tar",
-    "formats/gz",
-    "convert/7z-to-zip",
-    "apps/archive"
-  ]
+  "related": ["formats/zip", "formats/tar", "formats/gz"]
 }

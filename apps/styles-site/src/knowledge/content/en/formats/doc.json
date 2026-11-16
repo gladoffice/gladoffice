@@ -147,11 +147,5 @@
       "apps/web/src/file-kind.ts editors.docs"
     ]
   },
-  "related": [
-    "formats/docx",
-    "formats/rtf",
-    "formats/odt",
-    "convert/doc-to-docx",
-    "convert/doc-to-pdf"
-  ]
+  "related": ["formats/docx", "formats/rtf", "formats/odt"]
 }

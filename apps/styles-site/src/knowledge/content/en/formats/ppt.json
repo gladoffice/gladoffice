@@ -129,10 +129,5 @@
       "general: presentation file formats, Microsoft documentation and OASIS OpenDocument"
     ]
   },
-  "related": [
-    "formats/pptx",
-    "formats/odp",
-    "formats/key",
-    "apps/slides"
-  ]
+  "related": ["formats/pptx", "formats/odp", "formats/key"]
 }

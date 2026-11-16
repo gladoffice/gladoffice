@@ -156,12 +156,5 @@
       "general: WebP, JPEG, PNG and AVIF feature comparison, format specifications"
     ]
   },
-  "related": [
-    "formats/jpg",
-    "formats/png",
-    "formats/avif",
-    "convert/webp-to-jpg",
-    "convert/webp-to-png",
-    "apps/image"
-  ]
+  "related": ["formats/jpg", "formats/png", "formats/avif"]
 }
