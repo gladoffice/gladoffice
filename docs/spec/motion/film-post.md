@@ -20,17 +20,17 @@ field is optional; absent means the default. The reader (`video/film.ts`, `filmO
 clamps every number to its range and ignores a field of the wrong type, so a malformed file
 never breaks an export.
 
-| Field         | Range           | Default | What it does                                                                     |
-| ------------- | --------------- | ------- | -------------------------------------------------------------------------------- |
-| `motionBlur`  | boolean         | `true`  | motion blur in the MP4 and WebM export (11.2); `false` turns it off              |
-| `shutter`     | 1–360 (degrees) | 180     | how long the shutter is open, as a share of a frame (180: half a frame)          |
-| `samples`     | 2–16 (integer)  | 8       | the most sub-frame pictures a moving layer is averaged from                      |
-| `brightness`  | 0.5–1.5         | 1       | the grade: CSS `brightness()` over the whole frame                               |
-| `contrast`    | 0.5–1.5         | 1       | the grade: CSS `contrast()`                                                      |
-| `saturation`  | 0–2             | 1       | the grade: CSS `saturate()`                                                      |
-| `temperature` | −1–1            | 0       | warm (+) or cool (−) light: channel gains multiplied over the frame (11.3)        |
-| `vignette`    | 0–1             | 0       | darker corners: black at `vignette × 0.7` in the far corners, none inside 45 %   |
-| `grain`       | 0–1             | 0       | film grain over every frame, a new pattern each frame (11.3)                     |
+| Field         | Range           | Default | What it does                                                                   |
+| ------------- | --------------- | ------- | ------------------------------------------------------------------------------ |
+| `motionBlur`  | boolean         | `true`  | motion blur in the MP4 and WebM export (11.2); `false` turns it off            |
+| `shutter`     | 1–360 (degrees) | 180     | how long the shutter is open, as a share of a frame (180: half a frame)        |
+| `samples`     | 2–16 (integer)  | 8       | the most sub-frame pictures a moving layer is averaged from                    |
+| `brightness`  | 0.5–1.5         | 1       | the grade: CSS `brightness()` over the whole frame                             |
+| `contrast`    | 0.5–1.5         | 1       | the grade: CSS `contrast()`                                                    |
+| `saturation`  | 0–2             | 1       | the grade: CSS `saturate()`                                                    |
+| `temperature` | −1–1            | 0       | warm (+) or cool (−) light: channel gains multiplied over the frame (11.3)     |
+| `vignette`    | 0–1             | 0       | darker corners: black at `vignette × 0.7` in the far corners, none inside 45 % |
+| `grain`       | 0–1             | 0       | film grain over every frame, a new pattern each frame (11.3)                   |
 
 **Default: motion blur is on for every video** (absent `motionBlur`), new or old: the rule
 is that fast moves need blur, still and slow layers cost nothing (11.2), and an author who
@@ -66,7 +66,7 @@ Owner rule: blur by on-screen speed, only for moving layers.
   the shutter; the move is straight from the open to the frame's moment and on to the
   close (two straight pieces, which follows an ease or a curve within a frame closely). A
   run whose move turns or scales (a zoom, a spin) has its copies resampled: it takes at most
-  as many as fit `COPY_BUDGET` (four 1080p frames of pixels) over its box on the frame, at
+  as many as fit `COPY_BUDGET` (two 1080p frames of pixels, 2026-11-16; was four) over its box on the frame, at
   least 2; the smear below covers the wider gaps. A move that only slides keeps every
   sample: its copies are drawn at whole pixels (rounded; samples lie 2 px apart or more),
   which costs next to nothing.
@@ -107,7 +107,7 @@ the burned-in captions, which stay crisp and ungraded:
    canvas of the frame's size and laid over each frame.
 4. **Grain:** a 256 px monochrome noise tile (seeded, the same on every machine; values
    around mid grey) drawn as a repeating pattern with `overlay` at `grain` opacity, its
-   cell `max(1, round(short side / 720))` output px, shifted each frame by an offset from
+   cell `max(1, round(short side / 360))` output px (3 at 1080p; 2026-11-16, was one in 720), shifted each frame by an offset from
    the frame number (frame `n` of the export, `floor(ms × 30 / 1000)` in the preview), so
    the grain moves every frame and is the same in every export of the same film. The
    export makes the tile once at its cell size and draws it at whole-pixel offsets (no
@@ -146,24 +146,45 @@ temperature?, grain?, vignette?, sharp?}` in the video op group (`agent/video-fi
 
 ### 11.6 Performance
 
-- A frame without any layer travelling 2 px or more costs two extra samplings of the
-  timeline (numbers only, no drawing).
-- A blurred layer costs `n` draws and one frame-sized composite; the export grows only on
-  frames with fast moves.
-- The look is three to five full-frame canvas operations per frame; with none set it costs
-  nothing. The grain tile is made once per export (256 × 256).
-- A blurred layer's averaged picture goes through the smear blur only inside the box its
-  samples cover, not the whole frame.
-- Measured (2026-11-15, Chromium, a 1920 × 1080 OffscreenCanvas in a worker, ms a frame
-  over a plain frame): with the GPU (Intel Iris Xe) the grade filter 3, the wash 1, the
-  vignette 2, the grain 4 (the whole look about 10), a layer blurred from 8 samples 3 to 5;
-  without a GPU (headless software drawing, the CI case) the grade 62, the wash 28, the
-  vignette 26, the grain 96, a blurred layer 31 (110 with a frame-wide smear, before the
-  box above). A JavaScript pass over the pixels instead of canvas operations measured 50 to
-  80 either way, so the look stays on canvas operations. A real export (4 s, 1080p30, the
-  check films below) without a GPU: no blur and no look about 7 s, blur on 9 s, blur and
-  the full look 12 to 17 s on a loaded machine. Grain also makes the file larger (the
-  encoder keeps it: 3 MB against 0.1 MB for the flat 4 s check film).
+Budgets (2026-11-16, after the 20 s trial demo took over 40 minutes to export; the budget
+tests count operations, so they do not depend on the machine):
+
+- **Timeline:** two extra samplings a frame with blur on (open and close), however many
+  copies are drawn (`the shutter is centred on the frame time`).
+- **Blur:** a run of layers that move together draws each of its layers once and its
+  picture once per sample, plus one composite: a camera group of twelve layers with 8
+  samples is 21 picture draws, not 96 (`a camera run of twelve layers draws each layer once
+and the run once per sample`). A slide is copied at whole pixels (`a slide is copied at
+whole pixels`); a turn or a scale at most `COPY_BUDGET` px of copies (`a turning or
+scaling run takes as many copies as fit the copy budget`). Only the box the copies cover
+  is cleared, copied and smeared.
+- **Look:** the grade one filtered copy of the frame (drawn aside), the temperature one
+  multiply fill, the vignette one copy of a picture made once an export, the grain one
+  pattern fill at whole pixels from a tile made once at its cell.
+- **Grain and the encoder.** Grain that changes every frame is noise the encoder must keep:
+  at 1080p30 on a flat vector frame any visible grain (amount 0.03 to 0.35, cell 2 to 4,
+  even a pattern held for 2 to 3 frames) took the H.264 encoder 2 to 3 times as long as
+  the same frames without grain and filled the bitrate (2.9 MB for 2 s against 0.17 MB);
+  a held pattern reads as dirt on the lens, so the grain stays new every frame. No amount
+  that still shows keeps the encoder within 1.5 times. The trade-off: the look is off by
+  default; when grain is on, the guide recommends 0.04 to 0.1 (was 0.15 to 0.4) with the
+  coarser cell, which reads as film at the lower amount; on frames with photos and texture
+  the encoder's extra cost is small (the trial demo: 28 s → 29 s of encoding on 150 frames),
+  on flat vector frames it is the largest (the explainer: 4.7 s → 32 s).
+- **What dominates** (the trial films, 5 s clips, 150 frames at 1080p30, headless without a
+  GPU on a loaded machine, seconds over the clip, before → after this section): explainer
+  with blur and look: player samples 939 → 861, encoder 34 → 32, look 26.7 → 2.8, frame
+  drawing 8.6 → 11.9, timeline 5.7 → 2.1; demo with blur and look after: player samples 86,
+  frame drawing with blur 34 (1.3 without), encoder 29, look 8. Three quarters of an export
+  of these films is the layers the player draws frame by frame (draw-on strokes, text
+  segments: `sampled`), which the film post does not touch; drawing draw-on in the
+  compositor is its own work (motion/native-draw-on).
+- **Canvas operations** (a 1920 × 1080 OffscreenCanvas in a worker, ms an operation, without
+  a GPU, with the GPU (Intel Iris Xe) in brackets): grade filter 26 (4.6); soft-light fill
+  12 (1.9), multiply fill 1.8 (2); radial gradient 10 (2), a precomputed picture 0.7;
+  overlay pattern scaled 2× 41 (2.7), at whole pixels 15; full-frame `blur(3px)` 37 (3.4);
+  a full-frame copy moved by a fraction of a pixel 8.5, by whole pixels 0.2, scaled 9 to 11;
+  a JavaScript pass over the pixels 21 to 32 (32 with the GPU: it reads the frame back).
 
 ### 11.7 Acceptance
 
@@ -175,6 +196,11 @@ Unit tests (`export/video/blur.test.ts`, `export/video/look.test.ts`, `video/fil
 - `film settings clamp out-of-range numbers and ignore wrong types`
 - `a still layer gets no motion blur samples`
 - `a layer moving 2 px or more gets samples in proportion to its travel, capped`
+- `layers that move together are one run, drawn once`
+- `a turning or scaling run takes as many copies as fit the copy budget`
+- `an op not drawn at an end of the shutter stays where the frame has it there`
+- `a camera run of twelve layers draws each layer once and the run once per sample`
+- `a slide is copied at whole pixels`
 - `an opted-out element is never blurred`
 - `the shutter is centred on the frame time`
 - `a blurred layer is drawn as the average of its samples`
