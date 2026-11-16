@@ -85,7 +85,8 @@
   filter: none;
   transform: none;
 }
-.gladoffice-file-menu > .gladoffice-file-menu-trigger:focus-visible {
+/* Doubled class outranks an editor's keyboard focus rule (Artboard's is (0,3,0)). */
+.gladoffice-file-menu > .gladoffice-file-menu-trigger.gladoffice-file-menu-trigger:focus-visible {
   outline: revert;
   outline-offset: 0;
   box-shadow: none;

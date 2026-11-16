@@ -2648,8 +2648,11 @@ hover/active/focus effects, transitions, opening and closing motion, positioning
 menu width, item height, separators, checked items and keyboard behaviour. No editor
 overrides these styles. Every `file-menu.css` rule that sets an element's margin, padding
 or border has at least two classes' specificity, so an editor's scoped reset
-(`.gladoffice-artboard *` sets them to zero) cannot tie with it and win by load order.
-Acceptance: `the File menu's box rules outrank an editor's scoped reset`
+(`.gladoffice-artboard *` sets them to zero) cannot tie with it and win by load order;
+every focus rule that sets an outline outranks an editor's keyboard focus rule (Artboard's
+`.gladoffice-artboard .artboard-root :where(button, …):focus-visible`, three classes' weight).
+Acceptance: `the File menu's box rules outrank an editor's scoped reset` and `the File
+menu's focus rings outrank an editor's keyboard focus rule`
 (`packages/ui/tests/file-menu.test.ts`). Menu command lists may differ. File menus and submenus are
 implemented in this shared component. Docs' File › Export
 submenu contains the two HTML formats; PDF and page-image exports keep their File entries
