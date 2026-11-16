@@ -38,6 +38,8 @@ export interface PositionalSpec {
   key: string
   description: string
   optional?: boolean
+  /** several values, each its own positional (convert's `files`) */
+  list?: boolean
 }
 
 export interface ToolSpec {

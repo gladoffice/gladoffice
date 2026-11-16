@@ -238,7 +238,12 @@ covered: an editor's code, a template, its pictures, a font and the converter.
   fragment changes no request). If any still fail, name the families and ask
   the user to check the connection and retry or explicitly export with fallback fonts.
   Cancel leaves the document and export dialog open. The new warning stays English
-  until the translation pass.
+  until the translation pass. An export through the workspace control (an AI's, or
+  Batch convert's; conversions.md 10.3) asks nothing: it exports with the fallback fonts
+  and the returned file's `notices` name the families ("Some fonts could not be
+  downloaded: {fonts}. Exported with fallback fonts."). Acceptance: `an export through
+  the workspace control never asks about missing fonts`
+  (`packages/artboard/src/mount.test.ts`).
 - **Try again recovers.** Once the connection is back, Try again in the failure panel
   opens the editor, the template or the converted file; a reopened document loads its
   fonts.

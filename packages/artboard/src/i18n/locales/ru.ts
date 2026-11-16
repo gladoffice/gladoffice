@@ -2775,4 +2775,6 @@ export default {
   'Drop your video here': 'Перетащите сюда своё видео',
   'Drop your screenshot here': 'Перетащите сюда свой снимок экрана',
   'Upload video': 'Загрузить видео',
+  'Some fonts could not be downloaded: {fonts}. Exported with fallback fonts.':
+    'Не удалось скачать некоторые шрифты: {fonts}. Экспорт выполнен с заменой шрифтов.',
 } satisfies Record<MessageKey, string>

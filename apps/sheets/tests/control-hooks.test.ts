@@ -40,6 +40,8 @@ function appActions(f: ReturnType<typeof workbookFixture>): ChromeActions {
     pdfExportRequest: () => activeSheetPdfRequest(layout),
     csvExportRequest: (format) => activeSheetCsvRequest(f.refs, format),
     htmlExportRequest: async () => workbookHtmlRequest(f.refs),
+    // the fixture is loaded or not as it was made; a test may load it in full
+    fullLoad: async () => {},
   } as ChromeActions
 }
 const writer: SheetsExportWriter = {
@@ -208,6 +210,33 @@ describe('Sheets workspace control hooks', () => {
       expect(failure).toMatchObject({ code: format === 'pdf' ? 'stale' : 'invalid' })
       expect((failure as Error).message).toMatch(/load/i)
     }
+  })
+
+  it('an export through the workspace control waits for the full load', async () => {
+    const f = fixture(false)
+    let loaded!: () => void
+    const fullLoad = vi.fn(
+      () =>
+        new Promise<void>((resolve) => {
+          loaded = () => {
+            f.state.flags.preloadComplete = true
+            resolve()
+          }
+        }),
+    )
+    const hooks = sheetsControlHooks(
+      () => ({ ...appActions(f), fullLoad }),
+      writer,
+      () => false,
+    )
+    let csv: unknown
+    const exporting = hooks.exportAs('csv').then((file) => (csv = file))
+    await vi.waitFor(() => expect(fullLoad).toHaveBeenCalledOnce())
+    await new Promise((resolve) => setTimeout(resolve, 20))
+    expect(csv).toBeUndefined()
+    loaded()
+    await exporting
+    expect(csv).toMatchObject({ mimeType: 'text/csv' })
   })
 
   it('a PDF asked for before the workbook has a sheet can be asked for again', async () => {

@@ -2547,6 +2547,8 @@ export const en = {
     'This file cannot be opened: one of its parts is larger than {limit} MB.',
   'Some fonts could not be downloaded: {fonts}. Check your connection and try again, or export with fallback fonts.':
     'Some fonts could not be downloaded: {fonts}. Check your connection and try again, or export with fallback fonts.',
+  'Some fonts could not be downloaded: {fonts}. Exported with fallback fonts.':
+    'Some fonts could not be downloaded: {fonts}. Exported with fallback fonts.',
   // ── light and dark colours (docs/spec/editors.md, Light and dark colours)
   'Light and dark': 'Light and dark',
   'Light|color scheme': 'Light|color scheme',

@@ -12,17 +12,7 @@ import { SceneController } from './controller.svelte'
 import { agentRecipes, createDoc, exportModel, openDoc, type SceneDocLike } from './core'
 import { stringsFor, text, uiLang } from './i18n'
 import Scene3dEditor from './Scene3dEditor.svelte'
-
-const GLB: SaveFormat = { id: 'glb', extensions: ['glb'], mimeType: 'model/gltf-binary' }
-/**
- * a scene written as plain geometry: names, lights, cameras and parameters are lost, so
- * Save As writes them as a copy and the tab keeps its scene (scene3d.md, Save As and Export)
- */
-const EXPORTS: SaveFormat[] = [
-  { id: 'obj', extensions: ['obj'], mimeType: 'model/obj', notice: 'lossy', export: true },
-  { id: 'stl', extensions: ['stl'], mimeType: 'model/stl', notice: 'lossy', export: true },
-]
-const FORMATS = [GLB, ...EXPORTS]
+import { EXPORTS, FORMATS, GLB } from './formats'
 
 const base = (name: string) => name.replace(/\.[^.]+$/, '')
 /** the template a new tab opens with to show the sample scenes (scene3d.md, New from template) */

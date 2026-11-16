@@ -118,12 +118,12 @@ describe('kind colours', () => {
       // the accent reads as text on the editor's grey panel too
       expect(contrast(light[`--kind-${kind}-accent`]!, '#f6f7f9'), kind).toBeGreaterThanOrEqual(4.5)
     }
-    // the shell's tiles take the dark glyph; the Other viewers card stays neutral
+    // the shell's tiles take the dark glyph; the page cards (Other viewers, Batch convert) stay neutral
     for (const kind of Object.keys(viewers))
       expect(block(shellCss, `.${kind} {`)['--gladoffice-tile-glyph'], kind).toBe(
         `var(--kind-${kind}-ink)`,
       )
-    expect(block(shellCss, '.viewers {')['--file-tile']).toBe('var(--text-secondary)')
+    expect(block(shellCss, '.viewers,\n.convert {')['--file-tile']).toBe('var(--text-secondary)')
   })
 
   it("Audio's teal reads as text on the editor's grey panel", () => {

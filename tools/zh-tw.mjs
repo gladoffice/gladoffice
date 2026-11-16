@@ -115,6 +115,7 @@ export const PRESENTATION_KEYS = {
     'action_slides',
     'untitled_slides',
     'saveFormat_pptx',
+    'saveFormat_pptm',
     'saveFormat_ppt',
     'saveFormat_odp',
   ],

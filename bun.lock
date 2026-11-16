@@ -427,6 +427,7 @@
         "@gladoffice/music": "*",
         "@gladoffice/music-library": "*",
         "@gladoffice/office-convert": "*",
+        "@gladoffice/pdf": "*",
         "@gladoffice/platform": "*",
         "@gladoffice/pptx-artboard": "*",
         "@gladoffice/pptx-engine": "*",
