@@ -377,6 +377,17 @@ passes the strict metadata check`.
       `File › Export TSV shows its status and paints it before the sheet is read`,
       `File › Export HTML shows its status and paints it before the sheet is read`,
       `Save As CSV, TSV or JSON shows its status and paints it before the sheet is read`.
+    - Export PDF, Print, Export CSV, Export TSV and Export HTML asked for while the
+      workbook is still loading in full (the full load a small workbook starts at open,
+      or Load entire workbook) wait for that load and then run; meanwhile the status says
+      the export needs the fully loaded workbook. Before, they refused with that message
+      and the load's own "Workbook fully loaded" replaced it at once, so the export
+      seemed to do nothing (WebKit, whose load is slower, 2026-11-16). With no full load
+      running they refuse as before. Acceptance (unit,
+      `apps/sheets/tests/after-full-load.test.ts`): `an export during the full load says
+      it waits, then runs once the load ends`, `an export with no full load running runs
+      at once (and refuses with its own message)`, `a workbook replaced during the wait
+      drops the export`.
     - File › Print and Ctrl/⌘P lay the active sheet out with `print-html.ts` (print
       area, print titles, scaling and fit-to-page, headers and footers with their
       pictures, gridlines, headings, charts and pictures), then cut it into fixed
