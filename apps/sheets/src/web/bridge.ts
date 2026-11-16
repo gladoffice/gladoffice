@@ -198,6 +198,8 @@ export interface SheetsBridgeOptions {
     request(
       format: TextFormat,
     ): WorkbookExportCsvRequest | string | null | Promise<WorkbookExportCsvRequest | string | null>
+    /** a partly loaded workbook loads in full; an AI's or a batch's Save As waits for it */
+    fullLoad?(): Promise<void>
   }
 }
 
@@ -665,6 +667,7 @@ export async function createSheetsBridge(
             target = 'xlsx'
             switchToXlsx = true
           } else {
+            if (options?.agent) await delimited.fullLoad?.()
             const request = await delimited.request(target)
             if (typeof request === 'string') throw new Error(request)
             if (!request) throw new Error(t('appSaveFailed'))

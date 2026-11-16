@@ -48,6 +48,10 @@ export function sheetsControlHooks(
       SHEETS_EXPORT_FORMATS.map((format) => ({ ...format, extensions: [...format.extensions] })),
     async exportAs(format, options) {
       if (closed()) throw new AgentSurfaceError('disposed', 'The workbook was closed.')
+      // asked by an AI or a batch: a partly loaded workbook loads in full first, as the
+      // File menu's exports wait for a running full load (spreadsheet.md, Sheets output)
+      await actions().fullLoad()
+      if (closed()) throw new AgentSurfaceError('disposed', 'The workbook was closed.')
       if (format === 'pdf') {
         const request = await actions().pdfExportRequest()
         if (!request) throw opening()
