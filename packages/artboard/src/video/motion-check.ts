@@ -197,6 +197,21 @@ export function motionCheck(
         fix: 'name the transition',
       })
   })
+  // grid-push between scenes with the same ground reads as the old page breaking up (warn)
+  film.scenes.slice(1).forEach((scene, k) => {
+    if (scene.transition?.effect !== 'grid-push') return
+    const before = groundOf(film.scenes[k]!.page)
+    if (!before || before !== groundOf(scene.page)) return
+    add({
+      check: 'same-ground-grid-push',
+      level: 'warn',
+      scene: scene.index,
+      at: 0,
+      time: Math.round(scene.start),
+      message: `scene ${scene.index} enters with grid-push from a scene with the same ground (${before}): the columns read as the old page breaking up`,
+      fix: 'give the two scenes different grounds, or pick another transition',
+    })
+  })
   const kinds = new Set(seams)
   const hardCuts = seams.filter((k) => k === 'cut').length
   if (seams.length >= 2) {
@@ -333,6 +348,14 @@ export function motionCheck(
  * leaving out the last scene's tail from its last arrival (the end hold) and stretches
  * inside a marked breath of at most `breathMax`.
  */
+/** a page's ground colour: its ground element's fill, else its background (lower case) */
+function groundOf(page: FilmScene['page']): string | undefined {
+  const ground = page.elements.find((e) => e.deco === 'ground')
+  const fill = ground && 'fill' in ground ? ground.fill : undefined
+  const colour = typeof fill === 'string' ? fill : ground ? undefined : page.background
+  return typeof colour === 'string' ? colour.toLowerCase() : undefined
+}
+
 function stillStretches(film: Film, arrival: number) {
   const out: { scene: FilmScene; at: number; ms: number }[] = []
   const frame = 1000 / film.fps
