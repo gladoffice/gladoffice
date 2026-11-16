@@ -8,6 +8,7 @@
  * TypeScript).
  */
 import { animationKind } from '../../artboard/src/animation/effects.ts'
+import { DECK_PAGE_ROLES } from '../../artboard/src/roles.ts'
 import { sampleTimeline } from '../../artboard/src/animation/sample.ts'
 import { planVideo } from '../../artboard/src/export/video/plan.ts'
 import { resizeDocument } from '../../artboard/src/utils/resize.ts'
@@ -26,6 +27,18 @@ export const TARGETS = {
     width: 1280,
     height: 720,
   },
+}
+/** a 16:9 video that reads as a sequence of slides: a Presentation at its own size */
+const SLIDES = { from: 'video-', category: 'presentation', prefix: 'presentation-' }
+const DECK_ROLES = new Set(DECK_PAGE_ROLES)
+
+/**
+ * Whether a 16:9 video becomes a Presentation (template-semantics.md, Design templates from
+ * video templates; owner, 2026-11-16): 2 or more good pages, whatever its content. With one
+ * good page it is a YouTube Thumbnail, which is always a single page.
+ */
+export function presentationLike(source, pages) {
+  return source.category === 'video' && pages.length >= 2
 }
 
 /** what only a video has, by level */
@@ -126,8 +139,7 @@ const SMALL_TEXT = 14
 const round2 = (v) => Math.round(v * 100) / 100
 
 /** The converted template's id: the target prefix and the source id without its own. */
-export function newId(source) {
-  const target = TARGETS[source.category]
+export function newId(source, target = TARGETS[source.category]) {
   if (!target) throw new Error(`${source.id}: not a video template (${source.category})`)
   const rest = source.id.startsWith(target.from) ? source.id.slice(target.from.length) : source.id
   return target.prefix + rest
@@ -307,11 +319,9 @@ function motionWords(t) {
  * @param {{ exists?: (id: string) => boolean }} [opts]
  */
 export function convertTemplate(source, { exists = () => false } = {}) {
-  const target = TARGETS[source.category]
+  let target = TARGETS[source.category]
   if (!target) throw new Error(`${source.id}: not a video template (${source.category})`)
-  const id = newId(source)
-  if (exists(id)) throw new Error(`${id} exists: never overwritten`)
-  const skipped = (skip) => ({ skip, report: { id, from: source.id, skip } })
+  const skipped = (skip) => ({ skip, report: { from: source.id, skip } })
   const named = [source.id, source.name, ...(source.tags ?? [])].join(' ')
   if (ASSET_PACK.test(named)) return skipped('an asset pack (lower thirds, caption bars, packs)')
   const moments = sceneMoments(source)
@@ -319,29 +329,37 @@ export function convertTemplate(source, { exists = () => false } = {}) {
   const reportPages = []
   const droppedPages = []
   const area = source.width * source.height
-  for (const [n, { index, moment, drawn, starts }] of moments.entries()) {
+  /** @type {Set<string>} pages whose source had a transition */
+  const withTransition = new Set()
+  for (const { index, moment, drawn, starts } of moments) {
     const page = structuredClone(source.pages[index])
+    if (page.transition) withTransition.add(page.id)
     for (const key of VIDEO_PAGE_KEYS) delete page[key]
     /** @type {any[]} */
     const dropped = []
     page.elements = staticElements(page.elements, drawn, dropped)
-    // top-level elements, as the validator counts them (a group is one)
-    const left = page.elements.length
-    if (n === 0) {
-      const lost = dropped.find((el) => (el.width * el.height) / area >= BIG_LOSS)
-      if (left < 2 || lost)
-        return skipped(
-          `the first page is nearly empty (${lost ? `${lost.id} left out` : `${left} element left`})`,
-        )
-    }
     reportPages.push({ id: page.id, moment, dropped: dropped.map((el) => el.id) })
-    if (left < 2) {
+    // a good page: 2 or more top-level elements (a group is one, as the validator counts
+    // them) and nothing large left out
+    const lost = dropped.some((el) => (el.width * el.height) / area >= BIG_LOSS)
+    if (page.elements.length < 2 || lost) {
       droppedPages.push(page.id)
       continue
     }
     staggerEntrances(page.elements, starts)
     pages.push(page)
   }
+  if (!pages.length) return skipped('no good page remains')
+  if (presentationLike(source, pages)) {
+    target = SLIDES
+    pages.forEach((page, i) => {
+      if (!DECK_ROLES.has(page.role))
+        page.role = i === 0 ? 'title' : i === pages.length - 1 ? 'closing' : 'content'
+      if (withTransition.has(page.id)) page.transition = { effect: 'fade', duration: 600 }
+    })
+  }
+  const id = newId(source, target)
+  if (exists(id)) throw new Error(`${id} exists: never overwritten`)
   const doc = { width: source.width, height: source.height, pages }
   const scale = target.width ? target.width / source.width : 1
   if (target.width) {

@@ -242,13 +242,15 @@ describe('video to design', () => {
     expect(report.droppedPages).toEqual(['p2'])
   })
 
-  test('a nearly empty first page or an asset pack skips the template', () => {
+  test('an empty first page is dropped and the rest kept', () => {
     const lonely = video('mobile-video', 'mobile-video-lonely-g16', [
       page([text('t1')]),
       page([text('t2'), shape('bg')], { id: 'p2' }),
     ])
-    expect(convertTemplate(lonely).skip).toMatch(/first page/)
-    // a left-out element that covered 40 % of the first page or more
+    const kept = convertTemplate(lonely)
+    expect(kept.template.pages.map((p) => p.id)).toEqual(['p2'])
+    expect(kept.report.droppedPages).toEqual(['p1'])
+    // a left-out element that covered 40 % of a page or more makes it a page to drop
     const big = video('video', 'video-3d-g17', [
       page([
         { ...shape('street', { width: 1920, height: 1080 }), type: 'model3d' },
@@ -256,8 +258,17 @@ describe('video to design', () => {
         text('t2'),
         shape('bg'),
       ]),
+      page([text('t3'), shape('bg3')], { id: 'p2' }),
     ])
-    expect(convertTemplate(big).skip).toMatch(/first page/)
+    expect(convertTemplate(big).template.pages.map((p) => p.id)).toEqual(['p2'])
+  })
+
+  test('a template without a good page or an asset pack is skipped', () => {
+    const empty = video('mobile-video', 'mobile-video-empty-g19', [
+      page([text('t1')]),
+      page([text('t2')], { id: 'p2' }),
+    ])
+    expect(convertTemplate(empty).skip).toMatch(/no good page/)
     const pack = video(
       'video',
       'video-lower-third-pack-bold-g18',
@@ -268,6 +279,61 @@ describe('video to design', () => {
     )
     expect(convertTemplate(pack).skip).toMatch(/asset pack/)
     expect(convertTemplate(pack).template).toBeUndefined()
+  })
+
+  test('a 16:9 video with 2 or more good pages becomes a Presentation with deck page roles and plain transitions', () => {
+    const pages = [
+      page([text('t1', { animation: rise(0) }), shape('bg')], { role: 'other' }),
+      page([text('t2'), shape('bg')], { id: 'p2', role: 'stats' }),
+      page([text('t3'), shape('bg')], { id: 'p3', transition: undefined }),
+      page([text('t4'), shape('bg')], { id: 'p4' }),
+    ]
+    const { template, report } = convertTemplate(video('video', 'video-heating-g20', pages))
+    expect(template.id).toBe('presentation-heating-g20')
+    expect(template.category).toBe('presentation')
+    expect([template.width, template.height]).toEqual([1920, 1080])
+    expect(template.tags[0]).toBe('presentation')
+    expect(template.pages.map((p) => p.role)).toEqual(['title', 'stats', 'content', 'closing'])
+    expect(template.pages.map((p) => p.transition)).toEqual([
+      { effect: 'fade', duration: 600 },
+      { effect: 'fade', duration: 600 },
+      undefined,
+      { effect: 'fade', duration: 600 },
+    ])
+    for (const p of template.pages) expect(p).not.toHaveProperty('notes')
+    expect(template.pages[0].elements[0].animation).toEqual({
+      effect: 'rise',
+      duration: 600,
+      delay: 0,
+      trigger: 'auto',
+      order: 0,
+    })
+    expect(report.scale).toBe(1)
+    // two good pages are enough, whatever the content
+    const two = video('video', 'video-promo-g21', [
+      page([text('t1'), shape('bg')]),
+      page([text('t2'), shape('bg')], { id: 'p2' }),
+    ])
+    expect(convertTemplate(two).template.category).toBe('presentation')
+  })
+
+  test('a 16:9 video with one good page is a single-page YouTube Thumbnail', () => {
+    // two pages, one of them left without content
+    const src = video('video', 'video-hero-g22', [
+      page([text('t1'), shape('bg')]),
+      page([text('t2')], { id: 'p2' }),
+    ])
+    const { template, report } = convertTemplate(src)
+    expect(template.category).toBe('youtube-thumbnail')
+    expect(template.pages.map((p) => p.id)).toEqual(['p1'])
+    expect(report.droppedPages).toEqual(['p2'])
+    // 9:16 never becomes slides
+    const tall = video('mobile-video', 'mobile-video-steps-g24', [
+      page([text('t1'), shape('bg')]),
+      page([text('t2'), shape('bg')], { id: 'p2' }),
+      page([text('t3'), shape('bg')], { id: 'p3' }),
+    ])
+    expect(convertTemplate(tall).template.category).toBe('vertical-post')
   })
 
   test('an element outside its time at the moment is left out', () => {

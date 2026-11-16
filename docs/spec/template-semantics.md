@@ -814,14 +814,22 @@ The video templates made before the motion guidance (TASTE.md §15) become ordin
 templates with light motion (2026-11-16: the Design editor has the Animate panel,
 auto-animate and video and GIF export, and most Design templates carry entrance
 animations); the Video library later keeps only templates made under the new guidance. The
-conversion is programmatic and cheap: a template is never redone by hand. A 20-template
-pilot comes first; the Video library stays as it is until the owner approves the mass run.
+conversion is programmatic and cheap: a template is never redone by hand. After a
+20-template pilot the owner approved the run over every old video template (2026-11-16),
+some of them becoming slides. The 15 step-6 templates (redone or made under the new
+guidance, `tmpl/video-v2-int`) and later new-standard ones are not converted and stay in
+Video. Once the converted templates are on `next`, the old ids leave the video categories
+(their files are removed; each converted template's `from` names its old id; nothing was
+published, so no redirects).
 
 - **Where they go.** The 9:16 videos (`mobile-video-*`, `story-*`) go to a new Design
   category, **Vertical Post** (`vertical-post`, 1080×1920; its Chinese name is the owner's, in the artboard `zh` dictionary), apart from Social
   Post and from the Video editor's Story; it is not a video category, so its templates open
   in Design (`apps/web/src/template-counts.ts`, the artboard's `utils/pages.ts`). The 16:9
-  videos (`video-*`) go to YouTube Thumbnail (1280×720, the same aspect). A category without templates (Vertical Post until the conversion runs) has no catalogue file: the gallery and Home leave it out (`catalogCategories`, `packages/artboard/src/gallery/catalogSearch.ts`). Acceptance (`catalogSearch.test.ts`): `leaves out a category without templates, so All never loads its missing catalogue`.
+  videos (`video-*`) with 2 or more good pages (below) become **Presentation** templates in
+  Slides at 1920×1080, whatever their content (owner, 2026-11-16); one left with exactly one
+  good page goes to YouTube Thumbnail (1280×720, the same aspect) as that single page, like
+  every YouTube Thumbnail template (`presentationLike` in the tool). A category without templates (Vertical Post until the conversion runs) has no catalogue file: the gallery and Home leave it out (`catalogCategories`, `packages/artboard/src/gallery/catalogSearch.ts`). Acceptance (`catalogSearch.test.ts`): `leaves out a category without templates, so All never loads its missing catalogue`.
 - **The moment.** Each page becomes the frame in which every element has arrived and the
   composition is complete: the motion checker's last arrival of the scene (`lastArrival`,
   `video/motion-check.ts`: the end of the last entrance, or the last element's time start),
@@ -850,12 +858,17 @@ pilot comes first; the Video library stays as it is until the owner approves the
   template's `motion` other than its family, `film`, `audio` and `captions` (music, sound
   and caption tracks), and the captions in its translations; `model3d` elements (3D) and
   short-lived particles (elements left out at the moment).
-- **Pages and skips.** A page left with fewer than 2 elements is dropped. The template is
-  skipped (not converted, listed with the reason) when its first page is nearly empty
-  (fewer than 2 top-level elements left, a group counting as one, as the validator counts
-  them, or an element left out covered 40 % of the page or more)
-  or when it is an asset pack: its id, name or tags name lower thirds, caption bars or a
-  transition, title or overlay pack.
+- **Pages and skips.** A page is good when it keeps at least 2 top-level elements (a group
+  counting as one, as the validator counts them) and no element left out covered 40 % of
+  the page or more; every other page is dropped, the first one too (2026-11-16: the rest
+  is kept when at least one good page remains). The template is skipped (not converted,
+  listed with the reason) when no good page remains, or when it is an asset pack: its id,
+  name or tags name lower thirds, caption bars or a transition, title or overlay pack.
+- **Slides.** A Presentation keeps 1920×1080 (no scaling). Its entrances are the same
+  presets (a deck's automatic entrances). Each page gets a deck page role: its own when it
+  is one (`DECK_PAGE_ROLES`), else `title` for the first page, `closing` for the last and
+  `content` between. A page whose source had a transition gets a plain `fade` of 600 ms,
+  the others none. Notes are left out (they held beat marks).
 - **What stays.** Text, pictures, colours, element and page roles, `palette`, `styles`,
   `looks`, `uses`, `occasions`, `lang`, `created` and `author` (the design was made then,
   by that model), the `i18n` entries and the translation files (`translations/<lang>/`),
@@ -865,7 +878,7 @@ pilot comes first; the Video library stays as it is until the owner approves the
   shadows, runs and groups' children by 2/3); translation `sizes` are scaled by the same
   factor. The converter reports every reading text (a text with a role, or any text not
   marked `deco`) that ends up below 14 px.
-- **Identity.** A new id: the category prefix (`vertical-post-`, `youtube-`) and the source
+- **Identity.** A new id: the category prefix (`vertical-post-`, `youtube-`, `presentation-`) and the source
   id without its own prefix (`story-`, `mobile-video-`, `video-`); an existing id is an
   error, never overwritten. `from` (after `id`) holds the source template's id. The English
   name loses a trailing video word (`Reel`, `Video`, `Clip`, `Story`, `Short`, `Shorts`,
@@ -893,9 +906,11 @@ pilot comes first; the Video library stays as it is until the owner approves the
   `tools/video-to-design-core.mjs`.
 
 Acceptance (`packages/templates/tools/video-to-design.test.mjs`): `a vertical video becomes
-a Vertical Post with a from link and no video motion`, `entrances become staggered Design
-presets`, `a page with fewer than 2 elements is dropped`, `a nearly empty first page or an
-asset pack skips the template`, `a landscape video becomes a YouTube
+a Vertical Post with a from link and no video motion`, `a 16:9 video with 2 or more
+good pages becomes a Presentation with deck page roles and plain transitions`, `a 16:9 video
+with one good page is a single-page YouTube Thumbnail`, `an empty first page is dropped and the rest kept`, `entrances become staggered Design
+presets`, `a page with fewer than 2 elements is dropped`, `a template without a good page or an
+asset pack is skipped`, `a landscape video becomes a YouTube
 Thumbnail scaled by two thirds`, `an element outside its time at the moment is left out`,
 `an element after its exit is left out`, `the name, description and tags read as a design`,
 `translations follow the template, without left-out elements or captions`, `an existing id
