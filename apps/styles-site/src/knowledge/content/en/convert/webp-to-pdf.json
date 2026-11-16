@@ -13,16 +13,10 @@
   },
   "steps": [
     {
-      "title": "Open the PDF app",
-      "text": "Press **Open PDF** on this page.",
+      "title": "Open Combine files",
+      "text": "Press **Open PDF** on this page, then choose Home › Combine files. The Combine files into a PDF dialog opens. Remove the open PDF from the list if you do not want it.",
       "src": [
-        "docs/spec/shell.md › New links (PDF)"
-      ]
-    },
-    {
-      "title": "Choose Home › Combine files",
-      "text": "The Combine files into a PDF dialog opens. Remove the open PDF from the list if you do not want it.",
-      "src": [
+        "docs/spec/shell.md › New links (PDF)",
         "apps/pdf/src/locales/en.json ribbon.home.combine, addFiles.titleCreate, addFiles.remove"
       ]
     },

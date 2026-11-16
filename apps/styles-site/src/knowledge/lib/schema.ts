@@ -67,7 +67,7 @@ export interface ConvertPage extends Meta {
   /** the app that does it (slug); its name is on the button */
   app: string
   why: { h2: string; text: T; src: string[] }
-  /** 3–5 steps with the app's real menu words */
+  /** 2–5 steps with the app's real menu words */
   steps: { title: string; text: T; src: string[] }[]
   kept: Fact[]
   changes: Fact[]
@@ -291,7 +291,7 @@ function validator(ctx: Ctx) {
       ...meta,
       app: slug,
       why: obj({ h2: plain, text, src }),
-      steps: list(obj({ title: plain, text, src }), ctx.english ? 3 : 0),
+      steps: list(obj({ title: plain, text, src }), ctx.english ? 2 : 0),
       kept: list(fact, ctx.english ? 1 : 0),
       changes: list(fact, ctx.english ? 1 : 0),
       'sections?': list(section),

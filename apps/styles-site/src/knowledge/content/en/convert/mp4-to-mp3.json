@@ -13,17 +13,11 @@
   },
   "steps": [
     {
-      "title": "Open the Audio app",
-      "text": "Press **Open Audio** on this page. A new, empty audio document opens.",
+      "title": "Import the video's sound",
+      "text": "Press **Open Audio** on this page, then press **Import audio** and choose your `.mp4`. Its sound becomes a track with a waveform.",
       "src": [
         "docs/spec/audio.md › Formats (a new document is empty stereo at 48 kHz)",
-        "docs/spec/shell.md › New links"
-      ]
-    },
-    {
-      "title": "Import the video's sound",
-      "text": "Press **Import audio** and choose your `.mp4`. Its sound becomes a track with a waveform.",
-      "src": [
+        "docs/spec/shell.md › New links",
         "apps/audio/src/locales/en.ts importAudio",
         "apps/audio/src/formats.ts ACCEPT .mp4",
         "apps/audio/src/controller.svelte.ts importAudio"

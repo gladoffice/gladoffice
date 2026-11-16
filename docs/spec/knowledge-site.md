@@ -237,7 +237,7 @@ interface ConvertPage extends Meta {
   /** the app that does it (slug); its name is on the button */
   app: string
   why: { h2: string; text: T; src: string[] }
-  /** 3–5 steps with the app's real menu words */
+  /** 2–5 steps with the app's real menu words; the first opens the file, starting from the page's button (no step of its own for "Open the app") */
   steps: { title: string; text: T; src: string[] }[]
   /** what survives the conversion */
   kept: Fact[]
@@ -279,6 +279,14 @@ run it on every content file.
 - Every page differs in substance from its neighbours: `png-to-jpg` and `webp-to-jpg` share a
   shape but each says what is particular to its source format (transparency, animation,
   metadata, colour depth).
+- **No boilerplate** (owner, 2026-11-16: no repeated content; concise). A sentence or step that
+  would fit every page of its kind is left out: the GladOffice intro states the promises once
+  ("the conversion runs in your browser"), and generic Save As or editor behaviour ("the new
+  file keeps the name with the new extension", "each change can be undone", an optional "edit
+  it if you like" step) says nothing about the pair. A conversion's first step opens the file
+  and starts from the page's button ("Press **Open Audio** on this page, then choose File ›
+  Open… and pick the `.mp3` file"), with no step of its own for opening the app. Test:
+  `no conversion page repeats a boilerplate sentence`.
 
 ### Questions
 
@@ -582,6 +590,7 @@ Unit (`apps/styles-site/tests/knowledge*.test.ts`):
 - `every glyph a page names is in the icon data`
 - `a conversion page names two formats and an app that exist`
 - `conversion pages live under /conversions and nothing links to /convert`
+- `no conversion page repeats a boilerplate sentence`
 - `app names are the shell's names`
 - `no page text names an internal project or the former product name`
 - `a fallback page has the English canonical and no hreflang of its own`

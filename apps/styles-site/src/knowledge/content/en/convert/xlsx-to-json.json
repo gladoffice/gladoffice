@@ -2,7 +2,7 @@
   "title": "Convert Excel XLSX to JSON free, in your browser | GladOffice",
   "description": "Save an Excel sheet as a JSON array of records keyed by the first row. Formula results and typed numbers, no upload, no account. Steps, limits and answers.",
   "h1": "Convert XLSX to JSON",
-  "lead": "Turn a sheet of an Excel workbook into a JSON array with one object per row, ready for a web app or a script. The conversion runs in your browser.",
+  "lead": "Turn a sheet of an Excel workbook into a JSON array with one object per row, ready for a web app or a script.",
   "app": "sheet",
   "why": {
     "h2": "Why convert XLSX to JSON",
@@ -13,16 +13,10 @@
   },
   "steps": [
     {
-      "title": "Open the Spreadsheet app",
-      "text": "Press **Open Spreadsheet** on this page.",
-      "src": [
-        "docs/spec/shell.md › New links"
-      ]
-    },
-    {
       "title": "Open your workbook",
-      "text": "Choose File › Open… or drop the `.xlsx` file on the window, then click the tab of the sheet you want. JSON holds one sheet, the active one.",
+      "text": "Press **Open Spreadsheet** on this page, then choose File › Open… or drop the `.xlsx` file on the window, then click the tab of the sheet you want. JSON holds one sheet, the active one.",
       "src": [
+        "docs/spec/shell.md › New links",
         "packages/ui/src/strings-file-menu.ts open",
         "apps/sheets/src/renderer/table-export.ts activeSheetJsonRequest"
       ]

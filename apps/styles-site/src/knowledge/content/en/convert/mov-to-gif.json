@@ -14,7 +14,7 @@
   },
   "steps": [
     {
-      "title": "Open the Video app",
+      "title": "Open your video",
       "text": "Press **Open Video** on this page and choose your `.mov` file.",
       "src": [
         "docs/spec/viewers.md › The viewer frame",

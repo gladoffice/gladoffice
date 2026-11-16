@@ -14,16 +14,10 @@
   },
   "steps": [
     {
-      "title": "Open the Document app",
-      "text": "Press **Open Document** on this page.",
-      "src": [
-        "docs/spec/shell.md › New links"
-      ]
-    },
-    {
       "title": "Open the .odt file",
-      "text": "Choose File › Open…, or drop the `.odt` file on the window. The document converter, LibreOffice built for WebAssembly, reads it; the first time it downloads about 35 MB.",
+      "text": "Press **Open Document** on this page, then choose File › Open…, or drop the `.odt` file on the window. The document converter, LibreOffice built for WebAssembly, reads it; the first time it downloads about 35 MB.",
       "src": [
+        "docs/spec/shell.md › New links",
         "docs/spec/shell.md › Dropping files anywhere opens them",
         "docs/spec/architecture.md › The converter",
         "docs/spec/architecture.md › Heavy files on use"

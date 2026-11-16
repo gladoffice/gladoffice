@@ -2,7 +2,7 @@
   "title": "Convert DOC to DOCX free, in your browser, no upload | GladOffice",
   "description": "Turn old Word 97-2003 .doc files into .docx on your own device. The converter runs in your browser, so nothing is uploaded. Free, no account.",
   "h1": "Convert DOC to DOCX",
-  "lead": "Bring an old Word 97-2003 document into the current Word format. The conversion runs in your browser, so the file stays on your device.",
+  "lead": "Bring an old Word 97-2003 document into the current Word format.",
   "app": "doc",
   "why": {
     "h2": "Why convert DOC to DOCX",
@@ -13,16 +13,10 @@
   },
   "steps": [
     {
-      "title": "Open the Document app",
-      "text": "Press **Open Document** on this page.",
-      "src": [
-        "docs/spec/shell.md › New links"
-      ]
-    },
-    {
       "title": "Open the .doc file",
-      "text": "Choose File › Open…, or drop the `.doc` file on the window. The first time, the app downloads the document converter, about 35 MB, and shows its progress with a Cancel button.",
+      "text": "Press **Open Document** on this page, then choose File › Open…, or drop the `.doc` file on the window. The first time, the app downloads the document converter, about 35 MB, and shows its progress with a Cancel button.",
       "src": [
+        "docs/spec/shell.md › New links",
         "docs/spec/shell.md › Dropping files anywhere opens them",
         "docs/spec/docs-format-entry.md",
         "docs/spec/architecture.md › Heavy files on use"

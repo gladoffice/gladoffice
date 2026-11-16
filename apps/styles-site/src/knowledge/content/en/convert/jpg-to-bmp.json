@@ -13,17 +13,11 @@
   },
   "steps": [
     {
-      "title": "Open the Image app",
-      "text": "Press **Open Image** on this page. A new, blank image opens.",
+      "title": "Open the JPG",
+      "text": "Press **Open Image** on this page, then choose File › Open… and pick the `.jpg` or `.jpeg` file. If the device has a small screen, choose Image › Image size… to make the image fit it.",
       "src": [
         "docs/spec/shell.md › New links",
-        "apps/web/src/new-links.ts picture (aliases image, photo)"
-      ]
-    },
-    {
-      "title": "Open the JPG",
-      "text": "Choose File › Open… and pick the `.jpg` or `.jpeg` file. If the device has a small screen, choose Image › Image size… to make the image fit it.",
-      "src": [
+        "apps/web/src/new-links.ts picture (aliases image, photo)",
         "packages/ui/src/strings-file-menu.ts open",
         "apps/web/src/file-kind.ts picture (jpg, jpeg)",
         "packages/image-editor/src/packs/size.ts",

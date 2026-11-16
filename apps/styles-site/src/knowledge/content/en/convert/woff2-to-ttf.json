@@ -13,17 +13,11 @@
   },
   "steps": [
     {
-      "title": "Open the Font app",
-      "text": "Press **Open Font** on this page. The app asks for a font file.",
+      "title": "Open your WOFF2",
+      "text": "Press **Open Font** on this page, then choose the `.woff2` file. GladOffice's WOFF2 decoder loads with it, then the font's Info view opens.",
       "src": [
         "docs/spec/viewers.md › The viewer frame",
-        "apps/web/src/new-links.ts viewerKinds"
-      ]
-    },
-    {
-      "title": "Open your WOFF2",
-      "text": "Choose the `.woff2` file. GladOffice's WOFF2 decoder loads with it, then the font's Info view opens.",
-      "src": [
+        "apps/web/src/new-links.ts viewerKinds",
         "packages/viewer-font/src/load.ts fontFile",
         "docs/spec/viewers.md › Font"
       ]

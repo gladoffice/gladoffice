@@ -13,16 +13,10 @@
   },
   "steps": [
     {
-      "title": "Open the Audio app",
-      "text": "Press **Open Audio** on this page. It opens an empty audio document.",
-      "src": [
-        "docs/spec/shell.md › Home, Create (#/new/audio)"
-      ]
-    },
-    {
       "title": "Open your OGG file",
-      "text": "Choose File › Open… and pick the `.ogg` file. Its waveform appears in a track. Both Ogg Vorbis and Ogg Opus open where your browser decodes them.",
+      "text": "Press **Open Audio** on this page, then choose File › Open… and pick the `.ogg` file. Both Ogg Vorbis and Ogg Opus open where your browser decodes them.",
       "src": [
+        "docs/spec/shell.md › Home, Create (#/new/audio)",
         "packages/ui/src/strings-file-menu.ts en.open",
         "apps/audio/src/formats.ts ACCEPT",
         "apps/audio/src/decode.ts decodeAudio",
@@ -30,16 +24,8 @@
       ]
     },
     {
-      "title": "Edit it if you like",
-      "text": "Select a part and press Trim to keep only that part, or use Effects › Normalize or Loudness match. Each change can be undone.",
-      "src": [
-        "docs/spec/audio.md › Editor",
-        "apps/audio/src/locales/en.ts trim, effects"
-      ]
-    },
-    {
       "title": "Save as MP3",
-      "text": "Choose File › Save As, pick **MP3 Audio (.mp3)** under Save as type, and save. The new file keeps the name with the new extension.",
+      "text": "Choose File › Save As, pick **MP3 Audio (.mp3)** under Save as type, and save.",
       "src": [
         "packages/ui/src/strings-file-menu.ts en.saveAs",
         "apps/web/src/i18n/en.ts saveFormatLabel, saveFormat_mp3",

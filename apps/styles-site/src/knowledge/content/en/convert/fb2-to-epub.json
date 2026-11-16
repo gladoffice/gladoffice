@@ -2,7 +2,7 @@
   "title": "Convert FB2 to EPUB free, in your browser, no upload | GladOffice",
   "description": "Convert FictionBook (FB2) e-books to EPUB on your own device. Sections become chapters, notes and images are kept, Cyrillic code pages handled. Free.",
   "h1": "Convert FB2 to EPUB",
-  "lead": "Turn a FictionBook file into an EPUB that Apple Books, Kobo and most reading apps open. The conversion runs in your browser.",
+  "lead": "Turn a FictionBook file into an EPUB that Apple Books, Kobo and most reading apps open.",
   "app": "ebook",
   "why": {
     "h2": "Why convert FB2 to EPUB",
@@ -13,16 +13,10 @@
   },
   "steps": [
     {
-      "title": "Open the E-book app",
-      "text": "Press **Open E-book** on this page. GladOffice asks for a book.",
-      "src": [
-        "docs/spec/viewers.md › The viewer frame"
-      ]
-    },
-    {
       "title": "Choose your FB2",
-      "text": "Pick the `.fb2` file, or drop it on the GladOffice window. A `.fb2.zip` must be unzipped first; the [Archive app](apps/archive) can do it.",
+      "text": "Press **Open E-book** on this page, then pick the `.fb2` file, or drop it on the GladOffice window. A `.fb2.zip` must be unzipped first; the [Archive app](apps/archive) can do it.",
       "src": [
+        "docs/spec/viewers.md › The viewer frame",
         "apps/web/src/file-kind.ts ebook, archive"
       ]
     },

@@ -13,17 +13,11 @@
   },
   "steps": [
     {
-      "title": "Open the Email app",
-      "text": "Press **Open Email** on this page. The app asks for a message file.",
+      "title": "Open your EML",
+      "text": "Press **Open Email** on this page, then choose the `.eml` file. The message opens with its headers, body and attachments.",
       "src": [
         "docs/spec/viewers.md › The viewer frame",
-        "apps/web/src/new-links.ts viewerKinds"
-      ]
-    },
-    {
-      "title": "Open your EML",
-      "text": "Choose the `.eml` file. The message opens with its headers, body and attachments.",
-      "src": [
+        "apps/web/src/new-links.ts viewerKinds",
         "packages/viewer-email/tests/viewer.test.ts an eml opens with its headers, a sandboxed body and its attachments"
       ]
     },

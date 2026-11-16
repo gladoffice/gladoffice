@@ -13,17 +13,11 @@
   },
   "steps": [
     {
-      "title": "Open the Image app",
-      "text": "Press **Open Image** on this page. A new, blank image opens.",
+      "title": "Open the PSD",
+      "text": "Press **Open Image** on this page, then choose File › Open… and pick the `.psd` file. Its layers, groups and masks open in the layer list.",
       "src": [
         "docs/spec/shell.md › New links",
-        "apps/web/src/new-links.ts picture (aliases image, photo)"
-      ]
-    },
-    {
-      "title": "Open the PSD",
-      "text": "Choose File › Open… and pick the `.psd` file. Its layers, groups and masks open in the layer list.",
-      "src": [
+        "apps/web/src/new-links.ts picture (aliases image, photo)",
         "packages/ui/src/strings-file-menu.ts open",
         "packages/image-editor/src/formats/psd.ts decodePsd"
       ]

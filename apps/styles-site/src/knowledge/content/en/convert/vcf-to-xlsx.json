@@ -13,17 +13,11 @@
   },
   "steps": [
     {
-      "title": "Open the Calendar & Contacts app",
-      "text": "Press **Open Calendar & Contacts** on this page. The app asks for a calendar or contacts file.",
+      "title": "Open your VCF",
+      "text": "Press **Open Calendar & Contacts** on this page, then choose the `.vcf` file exported from your phone or contacts program.",
       "src": [
         "docs/spec/viewers.md › The viewer frame",
-        "apps/web/src/new-links.ts viewerKinds"
-      ]
-    },
-    {
-      "title": "Open your VCF",
-      "text": "Choose the `.vcf` file exported from your phone or contacts program.",
-      "src": [
+        "apps/web/src/new-links.ts viewerKinds",
         "apps/web/src/file-kind.ts calendar",
         "docs/spec/viewers.md › Calendar and contacts"
       ]

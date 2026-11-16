@@ -13,17 +13,11 @@
   },
   "steps": [
     {
-      "title": "Open the Calendar & Contacts app",
-      "text": "Press **Open Calendar & Contacts** on this page. The app asks for a calendar or contacts file.",
+      "title": "Open your VCF",
+      "text": "Press **Open Calendar & Contacts** on this page, then choose the `.vcf` file. Every card appears in a list; choose one to check its details.",
       "src": [
         "docs/spec/viewers.md › The viewer frame",
-        "apps/web/src/new-links.ts viewerKinds"
-      ]
-    },
-    {
-      "title": "Open your VCF",
-      "text": "Choose the `.vcf` file. Every card appears in a list; choose one to check its details.",
-      "src": [
+        "apps/web/src/new-links.ts viewerKinds",
         "packages/viewer-calendar/tests/viewer.test.ts a vcf opens as a list of contacts with details"
       ]
     },

@@ -13,16 +13,10 @@
   },
   "steps": [
     {
-      "title": "Open the Spreadsheet app",
-      "text": "Press **Open Spreadsheet** on this page.",
-      "src": [
-        "docs/spec/shell.md › New links"
-      ]
-    },
-    {
       "title": "Open the TSV file",
-      "text": "Choose File › Open… or drop the `.tsv` file on the window.",
+      "text": "Press **Open Spreadsheet** on this page, then choose File › Open… or drop the `.tsv` file on the window.",
       "src": [
+        "docs/spec/shell.md › New links",
         "docs/spec/shell.md › Files › Opening"
       ]
     },

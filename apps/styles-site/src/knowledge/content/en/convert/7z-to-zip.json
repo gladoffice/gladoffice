@@ -13,16 +13,10 @@
   },
   "steps": [
     {
-      "title": "Open the Archive app",
-      "text": "Press **Open Archive** on this page. GladOffice asks for an archive.",
-      "src": [
-        "docs/spec/viewers.md › The viewer frame"
-      ]
-    },
-    {
       "title": "Choose your 7z",
-      "text": "Pick the `.7z` file, or drop it on the GladOffice window. Its files are listed as a tree.",
+      "text": "Press **Open Archive** on this page, then pick the `.7z` file, or drop it on the GladOffice window. Its files are listed as a tree.",
       "src": [
+        "docs/spec/viewers.md › The viewer frame",
         "apps/web/src/file-kind.ts archive",
         "docs/spec/viewers.md › Archive"
       ]

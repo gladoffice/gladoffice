@@ -14,17 +14,11 @@
   },
   "steps": [
     {
-      "title": "Open the Video app",
-      "text": "Press **Open Video** on this page. GladOffice asks you for a video file.",
+      "title": "Choose your MP4",
+      "text": "Press **Open Video** on this page, then pick the `.mp4` file. It opens and plays in the Video app.",
       "src": [
         "docs/spec/viewers.md › The viewer frame",
-        "apps/web/src/new-links.ts viewerKinds"
-      ]
-    },
-    {
-      "title": "Choose your MP4",
-      "text": "Pick the `.mp4` file. It opens and plays in the Video app.",
-      "src": [
+        "apps/web/src/new-links.ts viewerKinds",
         "apps/web/src/file-kind.ts video"
       ]
     },

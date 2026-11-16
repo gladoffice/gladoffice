@@ -14,16 +14,10 @@
   },
   "steps": [
     {
-      "title": "Open the PDF app",
-      "text": "Press **Open PDF** on this page.",
-      "src": [
-        "docs/spec/shell.md › New links (PDF)"
-      ]
-    },
-    {
       "title": "Open your PDF",
-      "text": "Choose **Open PDF**, or drop the `.pdf` file on the window. A protected PDF asks for its password first.",
+      "text": "Press **Open PDF** on this page, then choose **Open PDF**, or drop the `.pdf` file on the window. A protected PDF asks for its password first.",
       "src": [
+        "docs/spec/shell.md › New links (PDF)",
         "apps/pdf/src/locales/en.json welcome.open, welcome.dropHint, dialogs.password.body"
       ]
     },

@@ -13,16 +13,10 @@
   },
   "steps": [
     {
-      "title": "Open the Presentation app",
-      "text": "Press **Open Presentation** on this page.",
-      "src": [
-        "docs/spec/shell.md › New links"
-      ]
-    },
-    {
       "title": "Open your deck",
-      "text": "Choose File › Open… and pick the `.pptx` file, or drop it on the window.",
+      "text": "Press **Open Presentation** on this page, then choose File › Open… and pick the `.pptx` file, or drop it on the window.",
       "src": [
+        "docs/spec/shell.md › New links",
         "packages/ui/src/strings-file-menu.ts open",
         "docs/spec/editors.md › Presentation › Opening PowerPoint files"
       ]

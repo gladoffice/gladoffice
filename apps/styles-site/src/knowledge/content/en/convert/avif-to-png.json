@@ -2,7 +2,7 @@
   "title": "Convert AVIF to PNG free and keep transparency | GladOffice",
   "description": "Convert AVIF to lossless PNG on your own device and keep the transparent background. Free, no account. Browser support, HDR and what else changes.",
   "h1": "Convert AVIF to PNG",
-  "lead": "Turn an AVIF image into a PNG that keeps its transparency and opens almost everywhere. The conversion runs in your browser, on your device.",
+  "lead": "Turn an AVIF image into a PNG that keeps its transparency and opens almost everywhere.",
   "app": "image",
   "why": {
     "h2": "Why convert AVIF to PNG",
@@ -13,17 +13,11 @@
   },
   "steps": [
     {
-      "title": "Open the Image app",
-      "text": "Press **Open Image** on this page. A new, blank image opens.",
+      "title": "Open the AVIF file",
+      "text": "Press **Open Image** on this page, then choose File › Open… and pick the `.avif` file. Transparent areas show on a checkerboard.",
       "src": [
         "docs/spec/shell.md › New links",
-        "apps/web/src/new-links.ts picture (aliases image, photo)"
-      ]
-    },
-    {
-      "title": "Open the AVIF file",
-      "text": "Choose File › Open… and pick the `.avif` file. Transparent areas show on a checkerboard.",
-      "src": [
+        "apps/web/src/new-links.ts picture (aliases image, photo)",
         "packages/ui/src/strings-file-menu.ts open",
         "docs/spec/image-editor.md › Look (the canvas on a checkerboard)"
       ]

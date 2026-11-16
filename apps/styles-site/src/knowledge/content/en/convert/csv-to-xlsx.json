@@ -14,16 +14,10 @@
   },
   "steps": [
     {
-      "title": "Open the Spreadsheet app",
-      "text": "Press **Open Spreadsheet** on this page.",
-      "src": [
-        "docs/spec/shell.md › New links"
-      ]
-    },
-    {
       "title": "Open your CSV",
-      "text": "Choose File › Open… or drop the `.csv` file on the window. The delimiter and the character set are detected for you.",
+      "text": "Press **Open Spreadsheet** on this page, then choose File › Open… or drop the `.csv` file on the window. The delimiter and the character set are detected for you.",
       "src": [
+        "docs/spec/shell.md › New links",
         "docs/spec/shell.md › Files › Opening",
         "docs/spec/editors.md › Spreadsheet › Large CSVs"
       ]

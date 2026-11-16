@@ -13,17 +13,11 @@
   },
   "steps": [
     {
-      "title": "Open the Image app",
-      "text": "Press **Open Image** on this page. A new, blank image opens.",
+      "title": "Open the PSD",
+      "text": "Press **Open Image** on this page, then choose File › Open… and pick the `.psd` file. Its layers appear in the layer list with their names.",
       "src": [
         "docs/spec/shell.md › New links",
-        "apps/web/src/new-links.ts picture (aliases image, photo)"
-      ]
-    },
-    {
-      "title": "Open the PSD",
-      "text": "Choose File › Open… and pick the `.psd` file. Its layers appear in the layer list with their names.",
-      "src": [
+        "apps/web/src/new-links.ts picture (aliases image, photo)",
         "packages/ui/src/strings-file-menu.ts open",
         "e2e/web/image-editor.spec.ts a PSD opens with its layers and saves as TIFF",
         "docs/spec/image-editor.md › Formats (PSD)"

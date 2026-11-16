@@ -2,7 +2,7 @@
   "title": "Convert JSON to CSV free, in your browser, no upload | GladOffice",
   "description": "Turn a JSON list of records into a CSV table with a header row of every key. Nested values kept as JSON text. Free, on your device, no upload, no account.",
   "h1": "Convert JSON to CSV",
-  "lead": "Turn a JSON array of objects into a CSV file that spreadsheets, databases and mailing tools can import. The conversion runs in your browser.",
+  "lead": "Turn a JSON array of objects into a CSV file that spreadsheets, databases and mailing tools can import.",
   "app": "text",
   "why": {
     "h2": "Why convert JSON to CSV",
@@ -13,16 +13,10 @@
   },
   "steps": [
     {
-      "title": "Open the Code & Text app",
-      "text": "Press **Open Code & Text** on this page.",
-      "src": [
-        "docs/spec/shell.md › New links"
-      ]
-    },
-    {
       "title": "Open your JSON file",
-      "text": "Choose File › Open… and pick the `.json` file, or drop it on the window.",
+      "text": "Press **Open Code & Text** on this page, then choose File › Open… and pick the `.json` file, or drop it on the window.",
       "src": [
+        "docs/spec/shell.md › New links",
         "packages/ui/src/strings-file-menu.ts open",
         "apps/web/src/file-kind.ts editorChoices json"
       ]

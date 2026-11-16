@@ -155,6 +155,31 @@ describe('knowledge content', () => {
     expect(reasons('restates')).toEqual([])
   })
 
+  it('no conversion page repeats a boilerplate sentence', () => {
+    // what would fit every page: the intro's promises and generic Save As or editor behaviour
+    // (Writing rules › No boilerplate)
+    const boilerplate = [
+      /the conversion runs in your browser/i,
+      /the new file keeps the name with the new extension/i,
+      /each change can be undone/i,
+      /its waveform appears in a track/i,
+    ]
+    const found: string[] = []
+    for (const page of CONTENT.pages) {
+      if (page.kind !== 'convert') continue
+      const text = JSON.stringify(page.en, (k, v) => (k === 'src' ? undefined : v))
+      for (const re of boilerplate) if (re.test(text)) found.push(`${page.id}: ${re.source}`)
+      const steps = (page.en as { steps: { title: string; text: string }[] }).steps
+      // no step of its own for opening the app: the first step opens the file
+      if (
+        /^Open (?:the )?[\w &]+ app$/.test(steps[0]!.title) ||
+        /^Press \*\*Open [^*]+\*\* on this page\./.test(steps[0]!.text)
+      )
+        found.push(`${page.id}: a step only opens the app`)
+    }
+    expect(found).toEqual([])
+  })
+
   it('a fact marked coming says so in words', () => {
     const page = structuredClone(CONTENT.byId.get('convert/heic-to-jpg')!.en) as unknown as {
       changes: { text: string; coming?: boolean }[]

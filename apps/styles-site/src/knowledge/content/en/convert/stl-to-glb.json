@@ -14,17 +14,11 @@
   },
   "steps": [
     {
-      "title": "Open the 3D Model app",
-      "text": "Press **Open 3D Model** on this page. GladOffice asks you for a model file.",
+      "title": "Choose your STL",
+      "text": "Press **Open 3D Model** on this page, then pick the `.stl` file, binary or text. Turn it around and check the size and triangle count under it.",
       "src": [
         "docs/spec/viewers.md › The viewer frame",
-        "apps/web/src/new-links.ts viewerKinds"
-      ]
-    },
-    {
-      "title": "Choose your STL",
-      "text": "Pick the `.stl` file, binary or text. Turn it around and check the size and triangle count under it.",
-      "src": [
+        "apps/web/src/new-links.ts viewerKinds",
         "packages/viewer-model/src/load.ts STLLoader",
         "packages/viewer-model/src/stats.ts modelStats"
       ]

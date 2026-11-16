@@ -13,17 +13,11 @@
   },
   "steps": [
     {
-      "title": "Open the Presentation app",
-      "text": "Press **Open Presentation** on this page, or open GladOffice and drop the `.ppt` file on Home.",
+      "title": "Open the PPT",
+      "text": "Press **Open Presentation** on this page, then choose File › Open and pick the `.ppt`. The first time, the office converter downloads (about 35 MB); the progress shows with a Cancel button.",
       "src": [
         "docs/spec/shell.md › New links",
-        "apps/web/src/file-kind.ts editors.slides"
-      ]
-    },
-    {
-      "title": "Open the PPT",
-      "text": "Choose File › Open and pick the `.ppt`. The first time, the office converter downloads (about 35 MB); the progress shows with a Cancel button.",
-      "src": [
+        "apps/web/src/file-kind.ts editors.slides",
         "docs/spec/editors.md › Presentation › .ppt and .odp",
         "docs/spec/architecture.md › Heavy files on use"
       ]

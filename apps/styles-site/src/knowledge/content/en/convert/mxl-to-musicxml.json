@@ -13,16 +13,10 @@
   },
   "steps": [
     {
-      "title": "Open the Music & Scores app",
-      "text": "Press **Open Music & Scores** on this page.",
-      "src": [
-        "docs/spec/shell.md › New links"
-      ]
-    },
-    {
       "title": "Open the MXL file",
-      "text": "Choose File › Open… and pick the `.mxl` file. The app unpacks it and reads the score named in its `container.xml`.",
+      "text": "Press **Open Music & Scores** on this page, then choose File › Open… and pick the `.mxl` file. The app unpacks it and reads the score named in its `container.xml`.",
       "src": [
+        "docs/spec/shell.md › New links",
         "apps/web/src/file-kind.ts music",
         "packages/music-core/src/interchange/musicxml-xml.ts musicXmlText"
       ]

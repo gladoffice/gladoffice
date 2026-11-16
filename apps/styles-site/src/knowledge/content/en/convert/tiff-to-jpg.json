@@ -13,17 +13,11 @@
   },
   "steps": [
     {
-      "title": "Open the Image app",
-      "text": "Press **Open Image** on this page. A new, blank image opens.",
+      "title": "Open the TIFF",
+      "text": "Press **Open Image** on this page, then choose File › Open… and pick the `.tif` or `.tiff` file. If you installed GladOffice as an app, you can also open TIFF files from your computer's file manager.",
       "src": [
         "docs/spec/shell.md › New links",
-        "apps/web/src/new-links.ts picture (aliases image, photo)"
-      ]
-    },
-    {
-      "title": "Open the TIFF",
-      "text": "Choose File › Open… and pick the `.tif` or `.tiff` file. If you installed GladOffice as an app, you can also open TIFF files from your computer's file manager.",
-      "src": [
+        "apps/web/src/new-links.ts picture (aliases image, photo)",
         "packages/ui/src/strings-file-menu.ts open",
         "packages/image-editor/src/shell.svelte.ts ACCEPT",
         "docs/spec/image-editor.md › Formats (From the system)",

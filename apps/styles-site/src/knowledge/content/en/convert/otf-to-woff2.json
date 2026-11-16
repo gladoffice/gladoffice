@@ -13,17 +13,11 @@
   },
   "steps": [
     {
-      "title": "Open the Font app",
-      "text": "Press **Open Font** on this page. The app asks for a font file.",
+      "title": "Open your OTF",
+      "text": "Press **Open Font** on this page, then choose the `.otf` file. Use the Sample view to check it at sizes from 12 to 96 px, with a slider per axis for a variable font.",
       "src": [
         "docs/spec/viewers.md › The viewer frame",
-        "apps/web/src/new-links.ts viewerKinds"
-      ]
-    },
-    {
-      "title": "Open your OTF",
-      "text": "Choose the `.otf` file. Use the Sample view to check it at sizes from 12 to 96 px, with a slider per axis for a variable font.",
-      "src": [
+        "apps/web/src/new-links.ts viewerKinds",
         "packages/viewer-font/src/FontView.svelte SIZES vf-axis",
         "apps/web/src/file-kind.ts font"
       ]

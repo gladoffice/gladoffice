@@ -2,7 +2,7 @@
   "title": "Convert EPUB to AZW3 for Kindle free, no upload | GladOffice",
   "description": "Convert EPUB books to AZW3 in your browser and copy them to your Kindle by cable. Free, no upload, no account. Chapters, contents and cover kept.",
   "h1": "Convert EPUB to AZW3 for Kindle",
-  "lead": "Turn an EPUB into an AZW3 file that a Kindle opens when you copy it over by cable. The conversion runs in your browser, so the book stays on your device.",
+  "lead": "Turn an EPUB into an AZW3 file that a Kindle opens when you copy it over by cable.",
   "app": "ebook",
   "why": {
     "h2": "Why convert EPUB to AZW3",
@@ -14,16 +14,10 @@
   },
   "steps": [
     {
-      "title": "Open the E-book app",
-      "text": "Press **Open E-book** on this page. GladOffice asks for a book.",
-      "src": [
-        "docs/spec/viewers.md › The viewer frame"
-      ]
-    },
-    {
       "title": "Choose your EPUB",
-      "text": "Pick the `.epub` file, or drop it on the GladOffice window. The book opens for reading.",
+      "text": "Press **Open E-book** on this page, then pick the `.epub` file, or drop it on the GladOffice window. The book opens for reading.",
       "src": [
+        "docs/spec/viewers.md › The viewer frame",
         "docs/spec/viewers.md › Shell",
         "apps/web/src/file-kind.ts ebook"
       ]

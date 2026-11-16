@@ -2,7 +2,7 @@
   "title": "Convert PDF to PowerPoint free, no upload, editable | GladOffice",
   "description": "Turn each PDF page into an editable PowerPoint slide on your own device. Text boxes, tables and shapes stay editable. Free, in your browser, no upload.",
   "h1": "Convert PDF to PowerPoint",
-  "lead": "Make a `.pptx` deck from a PDF, one slide per page, with text you can edit. The conversion runs in your browser.",
+  "lead": "Make a `.pptx` deck from a PDF, one slide per page, with text you can edit.",
   "app": "pdf",
   "why": {
     "h2": "Why convert PDF to PowerPoint",
@@ -13,16 +13,10 @@
   },
   "steps": [
     {
-      "title": "Open the PDF app",
-      "text": "Press **Open PDF** on this page.",
-      "src": [
-        "docs/spec/shell.md › New links (PDF)"
-      ]
-    },
-    {
       "title": "Open your PDF",
-      "text": "Choose **Open PDF**, or drop the `.pdf` file on the window.",
+      "text": "Press **Open PDF** on this page, then choose **Open PDF**, or drop the `.pdf` file on the window.",
       "src": [
+        "docs/spec/shell.md › New links (PDF)",
         "apps/pdf/src/locales/en.json welcome.open, welcome.dropHint"
       ]
     },

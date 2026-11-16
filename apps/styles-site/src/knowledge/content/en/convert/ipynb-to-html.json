@@ -13,16 +13,10 @@
   },
   "steps": [
     {
-      "title": "Open the Notebook app",
-      "text": "Press **Open Notebook** on this page. It asks for a notebook file.",
-      "src": [
-        "docs/spec/viewers.md › The viewer frame \"#/new/<viewer> asks for a file\""
-      ]
-    },
-    {
       "title": "Choose your notebook",
-      "text": "Pick the `.ipynb` file. You can also drop it on the GladOffice window at any time.",
+      "text": "Press **Open Notebook** on this page, then pick the `.ipynb` file. You can also drop it on the GladOffice window at any time.",
       "src": [
+        "docs/spec/viewers.md › The viewer frame \"#/new/<viewer> asks for a file\"",
         "docs/spec/viewers.md › Shell \"Routing\""
       ]
     },

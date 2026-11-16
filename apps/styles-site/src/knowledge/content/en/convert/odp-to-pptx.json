@@ -2,7 +2,7 @@
   "title": "Convert ODP to PPTX free, LibreOffice to PowerPoint | GladOffice",
   "description": "Convert OpenDocument ODP presentations to PowerPoint PPTX in your browser. No LibreOffice or PowerPoint needed, no upload, no account. Steps and answers.",
   "h1": "Convert ODP to PPTX",
-  "lead": "Turn a LibreOffice Impress presentation into a PowerPoint file. The conversion runs in your browser with a built-in copy of LibreOffice's converter.",
+  "lead": "Turn a LibreOffice Impress presentation into a PowerPoint file. The conversion uses a built-in copy of LibreOffice's converter.",
   "app": "slides",
   "why": {
     "h2": "Why convert ODP to PPTX",
@@ -13,17 +13,11 @@
   },
   "steps": [
     {
-      "title": "Open the Presentation app",
-      "text": "Press **Open Presentation** on this page, or open GladOffice and drop the `.odp` on Home.",
+      "title": "Open the ODP",
+      "text": "Press **Open Presentation** on this page, then choose File › Open and pick the file. The office converter turns it into PowerPoint XML for the editor; the first time it downloads, about 35 MB.",
       "src": [
         "docs/spec/shell.md › New links",
-        "apps/web/src/file-kind.ts editors.slides"
-      ]
-    },
-    {
-      "title": "Open the ODP",
-      "text": "Choose File › Open and pick the file. The office converter turns it into PowerPoint XML for the editor; the first time it downloads, about 35 MB.",
-      "src": [
+        "apps/web/src/file-kind.ts editors.slides",
         "docs/spec/editors.md › Presentation › .ppt and .odp",
         "docs/spec/architecture.md › The converter"
       ]

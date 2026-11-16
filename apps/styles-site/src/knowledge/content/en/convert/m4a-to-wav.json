@@ -13,16 +13,10 @@
   },
   "steps": [
     {
-      "title": "Open the Audio app",
-      "text": "Press **Open Audio** on this page. It opens an empty audio document.",
-      "src": [
-        "docs/spec/shell.md › Home, Create (#/new/audio)"
-      ]
-    },
-    {
       "title": "Open your M4A file",
-      "text": "Choose File › Open… and pick the `.m4a` file. Its waveform appears in a track. The Audio app decodes it with your browser.",
+      "text": "Press **Open Audio** on this page, then choose File › Open… and pick the `.m4a` file.",
       "src": [
+        "docs/spec/shell.md › Home, Create (#/new/audio)",
         "packages/ui/src/strings-file-menu.ts en.open",
         "apps/audio/src/formats.ts ACCEPT",
         "apps/audio/src/decode.ts decodeAudio",
@@ -31,7 +25,7 @@
     },
     {
       "title": "Save as WAV",
-      "text": "Choose File › Save As, pick **WAV Audio, 16-bit (.wav)** under Save as type, and save. The new file keeps the name with the new extension. Pick **WAV Audio, 24-bit (.wav)** for a 24-bit Apple Lossless file.",
+      "text": "Choose File › Save As, pick **WAV Audio, 16-bit (.wav)** under Save as type, and save. Pick **WAV Audio, 24-bit (.wav)** for a 24-bit Apple Lossless file.",
       "src": [
         "packages/ui/src/strings-file-menu.ts en.saveAs",
         "apps/web/src/i18n/en.ts saveFormatLabel, saveFormat_wav",

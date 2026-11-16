@@ -14,17 +14,11 @@
   },
   "steps": [
     {
-      "title": "Open the 3D Model app",
-      "text": "Press **Open 3D Model** on this page. GladOffice asks you for a model file.",
+      "title": "Choose your GLB",
+      "text": "Press **Open 3D Model** on this page, then pick the `.glb` file, or a self-contained `.gltf`. Check its size line: those numbers will be millimetres in your slicer.",
       "src": [
         "docs/spec/viewers.md › The viewer frame",
-        "apps/web/src/new-links.ts viewerKinds"
-      ]
-    },
-    {
-      "title": "Choose your GLB",
-      "text": "Pick the `.glb` file, or a self-contained `.gltf`. Check its size line: those numbers will be millimetres in your slicer.",
-      "src": [
+        "apps/web/src/new-links.ts viewerKinds",
         "apps/web/src/file-kind.ts model",
         "packages/viewer-model/src/stats.ts modelStats"
       ]

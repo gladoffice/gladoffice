@@ -13,16 +13,10 @@
   },
   "steps": [
     {
-      "title": "Open the Spreadsheet app",
-      "text": "Press **Open Spreadsheet** on this page.",
-      "src": [
-        "docs/spec/shell.md › New links"
-      ]
-    },
-    {
       "title": "Open the CSV",
-      "text": "Choose File › Open… or drop the `.csv` file on the window. Commas, semicolons or tabs are detected, and quoted fields are unpacked.",
+      "text": "Press **Open Spreadsheet** on this page, then choose File › Open… or drop the `.csv` file on the window. Commas, semicolons or tabs are detected, and quoted fields are unpacked.",
       "src": [
+        "docs/spec/shell.md › New links",
         "docs/spec/shell.md › Files › Opening",
         "packages/xlsx-gateway/src/gateway/csv-import.ts DELIMITERS"
       ]

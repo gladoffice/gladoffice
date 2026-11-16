@@ -13,17 +13,11 @@
   },
   "steps": [
     {
-      "title": "Open the Image app",
-      "text": "Press **Open Image** on this page. It opens in your browser; nothing to install.",
+      "title": "Open your HEIC photo",
+      "text": "Press **Open Image** on this page, then choose **File › Open**, or drop the `.heic` file onto the page. You can rotate, crop or touch it up first if you like.",
       "src": [
         "docs/spec/shell.md › New links",
-        "apps/web/src/new-links.ts picture image"
-      ]
-    },
-    {
-      "title": "Open your HEIC photo",
-      "text": "Choose **File › Open**, or drop the `.heic` file onto the page. You can rotate, crop or touch it up first if you like.",
-      "src": [
+        "apps/web/src/new-links.ts picture image",
         "docs/spec/image-editor.md › Formats"
       ]
     },

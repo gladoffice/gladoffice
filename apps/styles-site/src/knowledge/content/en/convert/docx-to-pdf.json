@@ -2,7 +2,7 @@
   "title": "Convert Word to PDF free, no upload, works offline | GladOffice",
   "description": "Convert DOCX, DOC, ODT or RTF to PDF in your browser. Free, no upload, no account. Keeps page sizes, headers, tables and links, with real selectable text.",
   "h1": "Convert Word to PDF",
-  "lead": "**Convert documents.** Turn a DOCX into a PDF that looks the same on every device, with selectable text and working links. The conversion runs in your browser; the document is never uploaded.",
+  "lead": "**Convert documents.** Turn a DOCX into a PDF that looks the same on every device, with selectable text and working links.",
   "app": "doc",
   "why": {
     "h2": "Why send a PDF instead of a Word file?",
@@ -13,16 +13,10 @@
   },
   "steps": [
     {
-      "title": "Open the Document app",
-      "text": "Press **Open Document** on this page. It opens in your browser; there is nothing to install or sign up for.",
-      "src": [
-        "docs/spec/shell.md › New links"
-      ]
-    },
-    {
       "title": "Open your Word document",
-      "text": "Choose **File › Open**, or drop the `.docx` file onto the page. It opens laid out in pages as it will print. Make any last changes now.",
+      "text": "Press **Open Document** on this page, then choose **File › Open**, or drop the `.docx` file onto the page. It opens laid out in pages as it will print. Make any last changes now.",
       "src": [
+        "docs/spec/shell.md › New links",
         "docs/spec/docs-pdf-export.md › Pages"
       ]
     },

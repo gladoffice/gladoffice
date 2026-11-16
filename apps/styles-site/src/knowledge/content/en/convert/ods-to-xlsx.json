@@ -13,16 +13,10 @@
   },
   "steps": [
     {
-      "title": "Open the Spreadsheet app",
-      "text": "Press **Open Spreadsheet** on this page.",
-      "src": [
-        "docs/spec/shell.md › New links"
-      ]
-    },
-    {
       "title": "Open the ODS file",
-      "text": "Choose File › Open… or drop the `.ods` file on the window. The first time, the spreadsheet converter downloads (about 35 MB).",
+      "text": "Press **Open Spreadsheet** on this page, then choose File › Open… or drop the `.ods` file on the window. The first time, the spreadsheet converter downloads (about 35 MB).",
       "src": [
+        "docs/spec/shell.md › New links",
         "docs/spec/editors.md › Spreadsheet › Through the office converter",
         "docs/spec/architecture.md › Heavy files on use"
       ]

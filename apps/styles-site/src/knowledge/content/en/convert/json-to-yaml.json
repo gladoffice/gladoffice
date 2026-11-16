@@ -13,16 +13,10 @@
   },
   "steps": [
     {
-      "title": "Open the Code & Text app",
-      "text": "Press **Open Code & Text** on this page.",
-      "src": [
-        "docs/spec/shell.md › New links"
-      ]
-    },
-    {
       "title": "Open your JSON file",
-      "text": "Choose File › Open… and pick the `.json` file, or drop it on the window.",
+      "text": "Press **Open Code & Text** on this page, then choose File › Open… and pick the `.json` file, or drop it on the window.",
       "src": [
+        "docs/spec/shell.md › New links",
         "apps/web/src/file-kind.ts code json"
       ]
     },

@@ -13,16 +13,10 @@
   },
   "steps": [
     {
-      "title": "Open the Music & Scores app",
-      "text": "Press **Open Music & Scores** on this page.",
-      "src": [
-        "docs/spec/shell.md › New links"
-      ]
-    },
-    {
       "title": "Open the MIDI file",
-      "text": "Choose File › Open… and pick the `.mid` or `.midi` file. The **Conversion report** lists notes that were moved to the grid.",
+      "text": "Press **Open Music & Scores** on this page, then choose File › Open… and pick the `.mid` or `.midi` file. The **Conversion report** lists notes that were moved to the grid.",
       "src": [
+        "docs/spec/shell.md › New links",
         "docs/spec/music.md › MIDI",
         "docs/spec/music.md › Editor wiring"
       ]

@@ -13,16 +13,10 @@
   },
   "steps": [
     {
-      "title": "Open the Spreadsheet app",
-      "text": "Press **Open Spreadsheet** on this page.",
-      "src": [
-        "docs/spec/shell.md › New links"
-      ]
-    },
-    {
       "title": "Open your JSON file",
-      "text": "Choose File › Open… and pick the `.json` file. JSON files open in Code & Text first.",
+      "text": "Press **Open Spreadsheet** on this page, then choose File › Open… and pick the `.json` file. JSON files open in Code & Text first.",
       "src": [
+        "docs/spec/shell.md › New links",
         "packages/ui/src/strings-file-menu.ts open",
         "apps/web/src/file-kind.ts editorChoices json"
       ]

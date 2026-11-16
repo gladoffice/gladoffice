@@ -13,16 +13,10 @@
   },
   "steps": [
     {
-      "title": "Open GladOffice",
-      "text": "Press **Open Document** on this page.",
-      "src": [
-        "docs/spec/shell.md › New links (doc)"
-      ]
-    },
-    {
       "title": "Open your Markdown file",
-      "text": "Choose File › Open… and pick the `.md` file. Markdown opens in the Code & Text app, which shows its source.",
+      "text": "Press **Open Document** on this page, then choose File › Open… and pick the `.md` file. Markdown opens in the Code & Text app, which shows its source.",
       "src": [
+        "docs/spec/shell.md › New links (doc)",
         "docs/spec/shell.md › New and Open with (.md: Code & Text, Docs)",
         "apps/web/src/file-kind.ts markdownEditors"
       ]

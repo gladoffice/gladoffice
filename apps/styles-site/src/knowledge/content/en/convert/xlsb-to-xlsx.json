@@ -13,16 +13,10 @@
   },
   "steps": [
     {
-      "title": "Open the Spreadsheet app",
-      "text": "Press **Open Spreadsheet** on this page.",
-      "src": [
-        "docs/spec/shell.md › New links"
-      ]
-    },
-    {
       "title": "Open the XLSB file",
-      "text": "Choose File › Open… or drop the `.xlsb` file on the window. It opens as a new workbook with the same name and `.xlsx`.",
+      "text": "Press **Open Spreadsheet** on this page, then choose File › Open… or drop the `.xlsb` file on the window. It opens as a new workbook with the same name and `.xlsx`.",
       "src": [
+        "docs/spec/shell.md › New links",
         "docs/spec/editors.md › Spreadsheet › Formats and output",
         "docs/spec/shell.md › Save as type"
       ]
