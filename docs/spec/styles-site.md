@@ -723,6 +723,9 @@ the style site). A style favourited in the app's gallery is one here and the oth
   2026-11-13): it keeps the theme's colours (the text colour as an outline when not a
   favourite, the accent fill when one) and draws its own dark edge and light halo
   (`--on-picture-edge`, `--on-picture-halo`) so it reads on any picture, light, dark or busy;
+  every star toggle on the site, the one beside the style page's name included, draws that
+  same edge and halo from one shared rule, so a star on a ground of its own colour stays
+  visible (owner, 2026-11-17);
   its hit target stays 38 px (44 px on a coarse pointer): a `<button>` with `aria-pressed` and the
   name "Add to favourites" / "Remove from favourites" (`favouriteAdd`, `favouriteRemove`, the
   style's name in it), filled when the style is a favourite. It sits beside the card's link,
