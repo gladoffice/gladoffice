@@ -33,11 +33,6 @@ export interface SiteLink {
   current?: boolean
   /** `site-nav-open` on "Open GladOffice": its pill look (topbar.css) */
   className?: string
-  /**
-   * a dropdown of pages under the link, a disclosure beside it (the Knowledge pages' menu,
-   * docs/spec/knowledge-site.md, Rules › Knowledge menu)
-   */
-  menu?: { label: string; href: string }[]
 }
 export interface TopBarProps {
   labels: TopBarLabels

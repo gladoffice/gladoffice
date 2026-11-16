@@ -26,9 +26,11 @@ visual reference; this spec is what the built site must do.
   button; a press outside or focus leaving the group closes it. In the phone menu (1050 px and
   narrower) the three links are listed indented under "Knowledge" and the button is hidden.
   Targets are at least 44 px on a coarse pointer; theme tokens only; nothing scrolls sideways
-  at 390 px. The markup comes from the shell's `TopBar.svelte` (a site link's `menu`,
-  `apps/web/src/topbar.ts`; `knowledgeChrome`'s `menu` option, filled by
-  `apps/styles-site/scripts/knowledge-data.ts`); the behaviour is a few lines
+  at 390 px. The markup is added to the rendered bar at build time
+  (`withKnowledgeMenu` in `apps/web/config/site-pages.ts`, from `knowledgeChrome`'s `menu`
+  option, filled by `apps/styles-site/scripts/knowledge-data.ts`), so the app's own top bar,
+  `TopBar.svelte`, and its first-load bundle carry none of it; the classes' CSS lives with the
+  bar (`apps/web/src/topbar.css`). The behaviour is a few lines
   (`apps/web/site/site-menu.js`) that only the Knowledge pages' script carries (the cached
   `/_knowledge/site.<hash>.js`), so the static pages' inline script, whose hash their CSP
   names, is unchanged. The app's static pages and the style site pass no menu and are
