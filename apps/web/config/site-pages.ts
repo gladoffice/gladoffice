@@ -15,7 +15,7 @@ import { SITE_DICTIONARIES, type SiteKey, type SiteStrings } from '../site'
 import { render } from 'svelte/server'
 import { loadShellComponents, type ShellComponents } from './topbar-renderer'
 import { createRawSnippet, type Component } from 'svelte'
-import { topBarLabels, type TopBarProps } from '../src/topbar'
+import { topBarLabels, type SiteLink, type TopBarProps } from '../src/topbar'
 import { brandText, WORDMARK_HTML } from '../src/wordmark'
 import { en as shellEn } from '../src/i18n/en'
 import shellZh from '../src/i18n/zh'
@@ -223,6 +223,8 @@ interface BarOptions {
   search?: TopBarProps['search']
   /** a style page's own buttons, before the language menu */
   tools?: TopBarProps['tools']
+  /** the Knowledge link's dropdown, on the Knowledge pages (knowledge-site.md, Knowledge menu) */
+  knowledgeMenu?: SiteLink['menu']
 }
 
 /**
@@ -275,6 +277,7 @@ function topbar(component: Component<TopBarProps>, options: BarOptions): string 
           href: `${base}${knowledgeSitePath(lang)}`,
           fileHref: `${root}${knowledgeSitePath(lang)}.html`,
           current: page === 'knowledge',
+          menu: options.knowledgeMenu,
         },
         {
           label: links.openApp,
@@ -790,6 +793,8 @@ export async function knowledgeChrome(options: {
   labels: (lang: Lang) => NavLabels
   /** the accessible name of the logo and "/ Knowledge" link, "GladOffice Knowledge" */
   sectionName: (lang: Lang) => string
+  /** the Knowledge link's dropdown in a language: Apps, File formats, Conversions */
+  menu?: (lang: Lang) => SiteLink['menu']
 }): Promise<KnowledgeChrome> {
   const components = await loadShellComponents()
   const pageLangs = siteLangs()
@@ -811,6 +816,7 @@ export async function knowledgeChrome(options: {
           fileHref: `${lang === 'en' ? '' : '../'}${knowledgeSitePath(lang)}.html`,
           current: hub,
         },
+        knowledgeMenu: options.menu?.(lang),
       })
     bars[lang] = {
       topbar: bar(false),

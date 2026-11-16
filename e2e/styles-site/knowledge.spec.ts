@@ -395,6 +395,70 @@ test('the language menu opens the same page in another language', async ({ page 
   await expect(page.locator('#about-dialog')).toBeVisible()
 })
 
+test('the Knowledge menu opens on hover, focus, keyboard and tap', async ({ page, browser }) => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.goto('/de/formats/epub')
+  const group = page.locator('.site-nav-group')
+  const hub = group.locator('a').first()
+  const more = group.locator('.site-nav-more')
+  const menu = group.locator('.site-nav-sub')
+  await expect(hub).toHaveAttribute('href', '/de/knowledge')
+  await expect(more).toHaveAttribute('aria-controls', (await menu.getAttribute('id'))!)
+  await expect(menu).toBeHidden()
+  const items = menu.locator('a')
+  await expect(items.nth(0)).toHaveAttribute('href', '/de/apps')
+  await expect(items.nth(1)).toHaveAttribute('href', '/de/formats')
+  await expect(items.nth(2)).toHaveAttribute('href', /^\/de\/conver/)
+  // hover
+  await hub.hover()
+  await expect(menu).toBeVisible()
+  await page.mouse.move(640, 600)
+  await expect(menu).toBeHidden()
+  // focus: Tab from the hub link reaches the button, then the menu's links
+  await hub.focus()
+  await expect(menu).toBeVisible()
+  await page.keyboard.press('Tab')
+  await expect(more).toBeFocused()
+  await page.keyboard.press('Tab')
+  await expect(items.nth(0)).toBeFocused()
+  // Escape closes it and returns focus to the button; Enter opens it again
+  await page.keyboard.press('Escape')
+  await expect(menu).toBeHidden()
+  await expect(more).toBeFocused()
+  await expect(more).toHaveAttribute('aria-expanded', 'false')
+  await page.keyboard.press('Enter')
+  await expect(menu).toBeVisible()
+  await expect(more).toHaveAttribute('aria-expanded', 'true')
+  await page.keyboard.press('Space')
+  await expect(menu).toBeHidden()
+  // a tap opens it, a tap outside closes it, and its targets are touch-sized
+  const touch = await browser.newContext({ hasTouch: true, viewport: { width: 1280, height: 800 } })
+  try {
+    const tablet = await touch.newPage()
+    await tablet.goto(page.url())
+    const tapMenu = tablet.locator('.site-nav-sub')
+    await tablet.locator('.site-nav-more').tap()
+    await expect(tapMenu).toBeVisible()
+    await expect(tablet.locator('.site-nav-more')).toHaveAttribute('aria-expanded', 'true')
+    for (const box of [
+      await tablet.locator('.site-nav-more').boundingBox(),
+      await tapMenu.locator('a').first().boundingBox(),
+    ])
+      expect(box!.height).toBeGreaterThanOrEqual(44)
+    await tablet.locator('main').tap({ position: { x: 5, y: 5 } })
+    await expect(tapMenu).toBeHidden()
+  } finally {
+    await touch.close()
+  }
+  // the phone menu lists the three pages under Knowledge, without the button
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.locator('.site-navigation-button').click()
+  await expect(items.nth(2)).toBeVisible()
+  await expect(more).toBeHidden()
+  const wide = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
+  expect(wide).toBeLessThanOrEqual(0)
+})
+
 test('a knowledge page makes no request to another origin', async ({ page }) => {
   const foreign = await guard(page)
   for (const path of ['/knowledge', '/apps/pdf', '/formats/epub', '/convert/docx-to-pdf']) {

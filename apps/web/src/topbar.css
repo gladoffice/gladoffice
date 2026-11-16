@@ -653,3 +653,117 @@ summary.language-button::-webkit-details-marker {
   -webkit-app-region: no-drag;
   app-region: no-drag;
 }
+
+/* A site link's dropdown, the Knowledge pages' menu (docs/spec/knowledge-site.md, Rules ›
+   Knowledge menu): hovering the group or focus inside it opens it, the chevron button sets
+   aria-expanded, and Escape marks the group data-closed until the pointer or focus leaves. */
+.site-nav-group {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+.site-nav-more {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+.site-nav-more .icon {
+  width: 14px;
+  height: 14px;
+  transition: transform 0.15s ease;
+}
+.site-nav-more:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+.site-nav-sub {
+  display: none;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.site-nav .site-nav-sub a {
+  display: flex;
+  align-items: center;
+  border-radius: 6px;
+  color: var(--text);
+}
+.site-nav .site-nav-sub a::after {
+  content: none;
+}
+@media (min-width: 1050.02px) {
+  .site-nav-sub {
+    position: absolute;
+    top: 100%;
+    inset-inline-start: 0;
+    z-index: 40;
+    min-width: 180px;
+    /* the gap under the link stays inside the group, so hovering across it keeps it open */
+    margin-top: 0;
+    padding: 6px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface);
+    box-shadow: var(--shadow-menu);
+  }
+  .site-nav-group:not([data-closed]):is(:hover, :focus-within) > .site-nav-sub,
+  .site-nav-more[aria-expanded='true'] + .site-nav-sub {
+    display: grid;
+    gap: 2px;
+  }
+  .site-nav-group:not([data-closed]):is(:hover, :focus-within) .site-nav-more .icon,
+  .site-nav-more[aria-expanded='true'] .icon {
+    transform: rotate(180deg);
+  }
+  .site-nav .site-nav-sub a {
+    padding: 8px 12px;
+    white-space: nowrap;
+  }
+  .site-nav .site-nav-sub a:is(:hover, :focus-visible) {
+    background: var(--hover);
+    color: var(--text);
+  }
+}
+/* the phone menu lists the pages under the link, indented; no button */
+@media (max-width: 1050px) {
+  .site-nav-group {
+    display: contents;
+  }
+  .site-nav-more {
+    display: none;
+  }
+  .site-nav-sub {
+    display: grid;
+    gap: 2px;
+  }
+  .site-nav .site-nav-sub a {
+    padding-inline-start: 26px;
+    color: var(--text-secondary);
+  }
+}
+@media (max-width: 650px) {
+  .site-nav .site-nav-sub a {
+    min-height: 44px;
+  }
+}
+@media (pointer: coarse) {
+  .site-nav-more {
+    width: 44px;
+    height: 44px;
+  }
+  .site-nav .site-nav-sub a {
+    min-height: 44px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-nav-more .icon {
+    transition: none;
+  }
+}
