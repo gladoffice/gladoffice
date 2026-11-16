@@ -18,7 +18,7 @@ const WHAT: Record<FilmNumber, string> = {
   contrast: 'the grade',
   saturation: 'the grade (0 black and white)',
   temperature: 'warm (+) or cool (-) light',
-  grain: 'film grain, new every frame (0.15-0.4 subtle)',
+  grain: 'film grain, new every frame (0.04-0.1; more costs export time)',
   vignette: 'darker corners',
 }
 
@@ -92,5 +92,5 @@ export function filmSummary(doc: ArtboardDocument) {
 }
 
 export const FILM_NOTES = [
-  'setFilm: one look for the whole film so photos and drawn shapes sit in one world: a light grade (contrast 1.05-1.15, saturation 0.85-1.1, temperature ±0.1-0.3), vignette 0.2-0.4, grain 0.15-0.4. Motion blur is on by default (fast moves smear as on film); an element that must stay crisp goes in sharp.',
+  'setFilm: one look for the whole film so photos and drawn shapes sit in one world: a light grade (contrast 1.05-1.15, saturation 0.85-1.1, temperature ±0.1-0.3), vignette 0.2-0.4, grain 0.04-0.1. Motion blur is on by default (fast moves smear as on film); an element that must stay crisp goes in sharp.',
 ]

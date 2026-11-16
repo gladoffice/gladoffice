@@ -1292,7 +1292,7 @@ or turns 1-3°, or the ground shifts, so nothing is still for more than about 1.
 - **One grade and grain for the whole film; fast moves blur** (motion/film-post.md 11). A
   template's top-level `film` sets the look over every frame so photos and drawn shapes sit in
   one world: a light grade (`contrast` 1.05-1.15, `saturation` 0.85-1.1, `temperature`
-  ±0.1-0.3), `vignette` 0.2-0.4, `grain` 0.15-0.4 (more on photo films, less on clean
+  ±0.1-0.3), `vignette` 0.2-0.4, `grain` 0.04-0.1 (more on photo films, less on clean
   vector explainers). Motion blur is on by default in the MP4 and WebM export (shutter 180°,
   8 samples): a whip or a fast slide smears, slow moves stay crisp; give an element
   `"motionBlur": false` to keep it sharp (a ticker, UI text). `render --time` and the preview
