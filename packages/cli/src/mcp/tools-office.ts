@@ -18,8 +18,11 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     name: 'convert',
     command: 'convert',
     description:
-      'Convert a document to another format with the GladOffice engines (pdf, docx, xlsx, pptx, md, html, csv, a .glad video to a HyperFrames zip; the `to` description lists the routes). PDF output is not available outside the GladOffice app. Output defaults to the input name with the new extension.',
-    positionals: [{ key: 'file', description: 'path of the source document' }],
+      'Convert documents with the GladOffice engines (routes in `to`; no PDF output outside the app). One file: output beside it by default. Several: `files` and an `out` folder; a file with no route is skipped with its reason.',
+    positionals: [
+      { key: 'file', description: 'path of the source document', optional: true },
+      { key: 'files', description: 'paths or globs (*, **, ?)', optional: true, list: true },
+    ],
     options: ['to', 'out', 'force', 'password', 'sheet'],
   },
   {
@@ -204,7 +207,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     verb: 'read',
     readOnly: true,
     description:
-      'Text layer of a PDF page by page (1-based page, width_pt/height_pt, text cut at 4000 characters with truncated: true) plus page count, encrypted flag and title/author/producer metadata; read locally with pdfium, no app process. Reads pages 1-20 by default and says how to get the rest: page or range narrows, full reads every page uncapped. Scanned pages come back with empty text (convert to docx runs OCR).',
+      'Text layer of a PDF page by page (1-based page, width_pt/height_pt, text cut at 4000 characters with truncated: true) plus page count, encryption and title/author/producer; read locally. Pages 1-20 by default, the result says how to get the rest: page or range narrows, full reads all. Scanned pages come back with empty text (convert to docx runs OCR).',
     positionals: [{ key: 'file', description: 'path of the .pdf' }],
     options: ['page', 'range', 'password', 'full', 'max-chars'],
   },
@@ -341,7 +344,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     readOnly: true,
     images: true,
     description:
-      "One PNG per page, written to a directory and returned as images, to check your output: a PDF via PDFium, a PowerPoint deck (.pptx) or a GladOffice design (.glad) drawn by the editor's renderer in a local Chrome, Chromium or Edge (the machine's fonts). Large pictures come back smaller than the PNGs on disk. Word and Excel files cannot be rendered outside the GladOffice app. page renders one page, time one .glad frame; grid adds a contact sheet of every page.",
+      "One PNG per page, written to a directory and returned as images: a PDF via PDFium, a PowerPoint deck (.pptx) or a GladOffice design (.glad) drawn by its renderer in a local Chrome, Chromium or Edge (the machine's fonts). Returned images may be downscaled. Word and Excel files cannot be rendered outside the GladOffice app. page renders one page, time one .glad frame; grid adds a contact sheet of every page.",
     positionals: [{ key: 'file', description: 'path of the .pdf, .pptx or .glad' }],
     options: [
       { key: 'out', description: 'directory for the PNGs (required)', required: true },

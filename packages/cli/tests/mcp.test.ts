@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { copyFileSync, existsSync, readFileSync } from 'node:fs'
+import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
@@ -505,7 +505,9 @@ describe('mcp server', () => {
     // (2026-11-13): 82,544 bytes over the cap, 80,655 after the beta tool texts were trimmed
     // and the apply tools share one shorter wording (an atomic batch writes nothing). With
     // the 3D switch off (docs/spec/scene3d.md, Feature switch) the five model3d_* tools and
-    // the guide's 3D domain drop out: 76,284 bytes off, 80,765 on (2026-11-13).
+    // the guide's 3D domain drop out: 76,284 bytes off, 80,765 on (2026-11-13). convert's batch
+    // (`files`, a `to` per category) with pdf_read's and render's texts trimmed: 76,369 off,
+    // 80,850 on (2026-11-16).
     expect(bytes).toBeLessThanOrEqual(79 * 1024)
     expect(with3d).toBeLessThanOrEqual(79 * 1024)
     expect(bytes).toBeLessThan(with3d)
@@ -717,6 +719,33 @@ describe('mcp server', () => {
     expect(clean.isError).toBe(false)
     expect(clean.content).toHaveLength(1)
   })
+
+  it('the convert tool converts a batch', async () => {
+    const batch = join(dir, 'batch-in')
+    mkdirSync(join(batch, 'more'), { recursive: true })
+    writeFileSync(join(batch, 'a.md'), '# A\n')
+    writeFileSync(join(batch, 'more', 'b.md'), '# B\n')
+    writeFileSync(join(batch, 'c.csv'), 'x,y\n1,2\n')
+    const { tools } = await client.listTools()
+    const props = tools.find((t) => t.name === 'convert')!.inputSchema.properties as Record<
+      string,
+      { type?: string }
+    >
+    expect(props.files!.type).toBe('array')
+    const out = join(dir, 'batch-out')
+    const r = await call('convert', {
+      files: [join(batch, '**', '*.md'), join(batch, 'c.csv')],
+      to: 'code=html',
+      out,
+    })
+    expect(r.isError, r.text).toBe(false)
+    const { detail } = r.json()
+    expect(detail.converted).toHaveLength(2)
+    expect(detail.skipped).toEqual([
+      expect.objectContaining({ reason: 'no --to for its category sheets' }),
+    ])
+    expect(readFileSync(join(out, 'b.html'), 'utf8')).toContain('<h1')
+  }, 120_000)
 
   it('mcp music tools: create, apply, check, render and convert over the protocol', async () => {
     const instructions = client.getInstructions() ?? ''

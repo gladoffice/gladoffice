@@ -51,10 +51,20 @@ export function describeRoutes(): string {
 export const convertCommand: CommandDef = {
   name: 'convert',
   summary: 'Convert a document to another format using the GladOffice engines.',
-  usage: 'convert <file> --to <format> [--out <path>] [--force] [--password <pw>] [--sheet <name>]',
+  usage:
+    'convert <file|glob>... --to <format>|<category>=<format> [--out <path|folder>] [--force] [--password <pw>] [--sheet <name>]',
   options: [
-    { name: 'to', value: 'format', description: 'target format: ' + describeRoutes() },
-    { name: 'out', value: 'path', description: 'output file (default: same name, new extension)' },
+    {
+      name: 'to',
+      value: 'format',
+      description:
+        'target, or <category>=<format> per category (docs=pdf,sheets=csv): ' + describeRoutes(),
+    },
+    {
+      name: 'out',
+      value: 'path',
+      description: 'output file, or the folder for several (default: beside it, new extension)',
+    },
     { name: 'force', description: 'overwrite an existing output file' },
     { name: 'password', value: 'pw', description: 'password for an encrypted PDF' },
     {
