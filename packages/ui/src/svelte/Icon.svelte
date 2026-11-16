@@ -1,19 +1,14 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- A lucide icon from its plain data (`import { Globe } from 'lucide'`), drawn as lucide draws
-     it: 24 × 24, stroke 2, round caps. The editors' status bars, the PDF editor and the design
-     editor use it. -->
+     it: 24 × 24, stroke 2, round caps. Docs and Sheets status bars use it. -->
 <script lang="ts">
   let {
     icon,
     size = 14,
-    strokeWidth = 2,
-    class: className,
   }: {
     /** lucide's `IconNode`: [tag, attributes] pairs */
     icon: readonly (readonly [string, Record<string, string | number | undefined>])[]
     size?: number
-    strokeWidth?: number
-    class?: string
   } = $props()
 </script>
 
@@ -24,10 +19,9 @@
   viewBox="0 0 24 24"
   fill="none"
   stroke="currentColor"
-  stroke-width={strokeWidth}
+  stroke-width="2"
   stroke-linecap="round"
   stroke-linejoin="round"
-  class={className}
   aria-hidden="true"
 >
   {#each icon as [tag, attrs], i (i)}

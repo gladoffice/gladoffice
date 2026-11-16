@@ -7,7 +7,7 @@ import { flushSync, mount, unmount } from 'svelte'
 import { afterEach, expect, it } from 'vitest'
 import MenuSelect from '@gladoffice/ui/svelte/MenuSelect.svelte'
 import Dialogs from '../src/chrome/dialogs/Dialogs.svelte'
-import { modal } from '@gladoffice/ui/modal'
+import { modal } from '../src/chrome/modal'
 import { click, dialogCard, keydown, mountChromePart, type Mounted } from './chrome-harness'
 
 let mounted: Mounted | undefined

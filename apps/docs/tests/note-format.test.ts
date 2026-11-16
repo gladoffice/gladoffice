@@ -2,8 +2,12 @@
 // Modified by GladOffice.
 import { describe, expect, it, vi } from 'vitest'
 import { Editor } from '@tiptap/core'
-import { formatNoteNumber, noteMarkText, setNoteNumFmts } from '@gladoffice/docs-core/note-format'
-import { toRoman } from '@gladoffice/i18n/numbering'
+import {
+  formatNoteNumber,
+  noteMarkText,
+  setNoteNumFmts,
+  toRoman,
+} from '@gladoffice/docs-core/note-format'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'

@@ -9,8 +9,6 @@
     STANDARD_COLORS,
     THEME_COLORS,
     THEME_COLOR_SHADES,
-    normalizeSwatchHex,
-    swatchGridMove,
     type ColorSwatch,
   } from '../color-palette'
 
@@ -54,7 +52,8 @@
     hex: string
     title: string
   }
-  const current = $derived(value ? normalizeSwatchHex(value) : null)
+  const normalize = (hex: string): string => `#${hex.replace(/^#/, '').toUpperCase()}`
+  const current = $derived(value ? normalize(value) : null)
   const rows: Cell[][] = $derived([
     themeSwatches.map((swatch) => ({ hex: swatch.hex, title: swatch.name })),
     ...themeShades.map((shades) => shades.map((hex) => ({ hex, title: `#${hex}` }))),
@@ -71,15 +70,42 @@
   const activePos = $derived(focusPos ?? selectedPos)
 
   function move(event: KeyboardEvent, r: number, c: number): void {
-    const next = swatchGridMove(
-      event.key,
-      r,
-      c,
-      rows.map((row) => row.length),
-    )
-    if (!next) return
+    const len = (i: number): number => rows[i]?.length ?? 0
+    let nr = r
+    let nc = c
+    switch (event.key) {
+      case 'ArrowRight':
+        nc += 1
+        if (nc >= len(r)) {
+          nr = (r + 1) % rows.length
+          nc = 0
+        }
+        break
+      case 'ArrowLeft':
+        nc -= 1
+        if (nc < 0) {
+          nr = (r + rows.length - 1) % rows.length
+          nc = len(nr) - 1
+        }
+        break
+      case 'ArrowDown':
+        nr = (r + 1) % rows.length
+        break
+      case 'ArrowUp':
+        nr = (r + rows.length - 1) % rows.length
+        break
+      case 'Home':
+        nc = 0
+        break
+      case 'End':
+        nc = len(r) - 1
+        break
+      default:
+        return
+    }
     event.preventDefault()
-    focusPos = `${next[0]}-${next[1]}`
+    nc = Math.min(nc, len(nr) - 1)
+    focusPos = `${nr}-${nc}`
     root?.querySelector<HTMLElement>(`[data-pos="${focusPos}"]`)?.focus()
   }
 </script>
@@ -156,7 +182,7 @@
         value={(current ?? '#4472C4').toLowerCase()}
         oninput={(event) => onMoreInput?.(event.currentTarget.value)}
         onchange={(event) => {
-          if (!onMoreInput) onPick(normalizeSwatchHex(event.currentTarget.value))
+          if (!onMoreInput) onPick(normalize(event.currentTarget.value))
         }}
       />
     </label>

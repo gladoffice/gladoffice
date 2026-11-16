@@ -2950,7 +2950,7 @@ textarea:focus {
   cursor: pointer;
 }
 
-/* Format Cells dialog (⌘1): a native modal <dialog> (@gladoffice/ui/modal) over a dimmed
+/* Format Cells dialog (⌘1): a native modal <dialog> (chrome/modal.ts) over a dimmed
    backdrop; a dialog still loading shows the same backdrop as a plain layer */
 .dialog-backdrop {
   position: fixed;

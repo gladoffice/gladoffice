@@ -1,7 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 — From the design editor (same author as GladOffice); see NOTICE. -->
 <script lang="ts">
   import { untrack } from 'svelte'
-  import { hsvToRgb, rgbToHsv } from '@gladoffice/ui/color'
   import { formatColor, parseColor } from '../../utils/color'
   import { clamp } from '../../utils/geometry'
   import { t } from '../../i18n'
@@ -20,19 +19,28 @@
     a: number
   }
 
-  // saturation and value 0-100 here, 0-1 in the shared conversions
   function toHsva(hex: string): Hsva {
     const { r, g, b, a } = parseColor(hex) ?? { r: 0, g: 0, b: 0, a: 1 }
-    const { h, s, v } = rgbToHsv(r, g, b)
-    return { h, s: s * 100, v: v * 100, a }
+    const max = Math.max(r, g, b)
+    const d = max - Math.min(r, g, b)
+    const hh = d ? (max === r ? (g - b) / d : max === g ? 2 + (b - r) / d : 4 + (r - g) / d) : 0
+    return { h: 60 * (hh < 0 ? hh + 6 : hh), s: max ? (d / max) * 100 : 0, v: (max / 255) * 100, a }
   }
 
   function toHex({ h, s, v, a }: Hsva): string {
-    const { r, g, b } = hsvToRgb({ h, s: s / 100, v: v / 100 })
+    const hh = (h / 360) * 6
+    const sv = s / 100
+    const vv = v / 100
+    const i = Math.floor(hh)
+    const p = vv * (1 - sv)
+    const q = vv * (1 - (hh - i) * sv)
+    const t = vv * (1 - (1 - hh + i) * sv)
+    const m = i % 6
+    const ch = (arr: number[]) => Math.round(255 * arr[m])
     return formatColor({
-      r: Math.round(r),
-      g: Math.round(g),
-      b: Math.round(b),
+      r: ch([vv, q, p, p, t, vv]),
+      g: ch([t, vv, vv, q, p, p]),
+      b: ch([p, p, t, vv, vv, q]),
       a: Math.round(a * 100) / 100,
     })
   }

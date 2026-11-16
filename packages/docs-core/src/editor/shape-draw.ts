@@ -9,7 +9,7 @@
  * same floating-object posOffset attrs the move handle uses.
  */
 import type { Editor } from '@tiptap/core'
-import { resolveDrawRect, shapeClipCss, type DrawRectPx } from '@gladoffice/ui/shape-clip'
+import { shapeClipCss } from '@gladoffice/ui/shape-clip'
 import { LINE_KINDS } from '@gladoffice/docx-engine'
 import { isStraightLineKind, shapeBackgroundImage } from './shape-svg'
 
@@ -18,6 +18,39 @@ const EMU_PER_PX = 9525
 export const DEFAULT_SHAPE_EMU = 914400
 /** Screen-px distance under which a gesture counts as a click, not a drag. */
 const CLICK_THRESHOLD_PX = 3
+
+export interface DrawRectPx {
+  x: number
+  y: number
+  w: number
+  h: number
+}
+
+/**
+ * Resolve a drag (viewport px) into the rectangle to draw. Shift locks a
+ * square on the larger delta, growing in the drag direction.
+ */
+export function resolveDrawRect(
+  x1: number,
+  y1: number,
+  x2: number,
+  y2: number,
+  shift: boolean,
+): DrawRectPx {
+  let dx = x2 - x1
+  let dy = y2 - y1
+  if (shift) {
+    const side = Math.max(Math.abs(dx), Math.abs(dy))
+    dx = dx < 0 ? -side : side
+    dy = dy < 0 ? -side : side
+  }
+  return {
+    x: Math.min(x1, x1 + dx),
+    y: Math.min(y1, y1 + dy),
+    w: Math.abs(dx),
+    h: Math.abs(dy),
+  }
+}
 
 /**
  * Viewport y where the inserted box's top edge should land. Straight lines

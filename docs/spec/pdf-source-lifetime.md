@@ -83,13 +83,6 @@ either holds a step.
   removing metadata; protecting with a password and removing security (the step
   keeps the password that opens its bytes); bookmarks, attachments, document
   properties, compression and OCR.
-- The Watermark, Header & Footer and Page Numbers dialogs apply to the document they
-  were opened on: Cancel, closing the dialog and another document abort a pending
-  apply, and Apply is off while one runs. Header & Footer and Page Numbers share their
-  text, margin, first-number and page fields (`DecorationStyleFields.svelte`).
-  Acceptance (`apps/pdf/tests/app/decoration-dialogs.test.ts`): `PDF pageNumbers
-  insertion captures its source and aborts pending pageNumbers on cancel`, and the same
-  for `watermark` and `headerFooter`.
 - Text and image edits in edit mode (typing, formatting, moving, image tools,
   inserting text and images) are the editor's commands. They are not a document
   step until a document operation runs: the operation then records them as their

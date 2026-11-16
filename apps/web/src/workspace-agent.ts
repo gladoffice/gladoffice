@@ -18,6 +18,38 @@ import { createRemoteTrack, isAgentTrackEvent } from './agent-view-rpc'
 import { createAgentHostServer } from './agent-host-rpc'
 import type { EditorToShell, ShellToEditor } from './protocol'
 
+/**
+ * OCR languages for a UI language: its bundled tessdata code first, then English
+ * (the PDF editor ships tessdata for all 21 languages under pdf/tessdata).
+ */
+const OCR_FOR_LANG: Record<Lang, string> = {
+  en: 'eng',
+  zh: 'chi_sim',
+  'zh-TW': 'chi_tra',
+  ja: 'jpn',
+  ko: 'kor',
+  fr: 'fra',
+  de: 'deu',
+  es: 'spa',
+  pt: 'por',
+  it: 'ita',
+  nl: 'nld',
+  pl: 'pol',
+  cs: 'ces',
+  ru: 'rus',
+  ar: 'ara',
+  he: 'heb',
+  hi: 'hin',
+  th: 'tha',
+  vi: 'vie',
+  id: 'ind',
+  ms: 'msa',
+}
+export function ocrLanguagesFor(lang: Lang): string[] {
+  const code = OCR_FOR_LANG[lang] ?? 'eng'
+  return code === 'eng' ? ['eng'] : [code, 'eng']
+}
+
 export interface WorkspaceAgentMount {
   readonly sessionId: string
   readonly host: AgentHostPort
@@ -120,20 +152,18 @@ export function createWorkspaceAgentMount(options: {
   const server = createAgentHostServer({ sessionId: options.sessionId, host, send: options.send })
   function createSession() {
     if (loading || session || disposed || !ready) return
-    // The attachment registry, the OCR language map and the writer host (with the Docs
-    // writer helpers) load lazily with the session.
+    // The attachment registry and the writer host (with the Docs writer helpers) load
+    // lazily with the session.
     loading = Promise.all([
       import('@gladoffice/ai-web/agent-session'),
       import('@gladoffice/ai-web/agent-attachments'),
       import('./agent-writer-host'),
-      import('@gladoffice/i18n/ocr-languages'),
     ])
       .then(
         ([
           { createAgentSession },
           { createAgentAttachmentRegistry },
           { createAgentWriterHost },
-          { ocrLanguagesFor },
         ]) => {
           if (disposed || !options.alive() || !ready) return
           // Sampled at registration (images) and at Send; languages follow the shell.

@@ -4,7 +4,7 @@ import { flushSync } from 'svelte'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import Dialogs from '../src/chrome/dialogs/Dialogs.svelte'
-import { modal } from '@gladoffice/ui/modal'
+import { modal } from '../src/chrome/modal'
 import { dialogCard, keydown, mountChromePart, type Mounted } from './chrome-harness'
 
 let mounted: Mounted | null = null

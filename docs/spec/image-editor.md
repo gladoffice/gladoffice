@@ -1039,11 +1039,6 @@ Save writes back into the host document (shell.md, Linked tabs).
   not depend on the host being shown (Firefox gives a hidden frame no text selection, so
   the hidden Docs editor gives up the focus before the change is applied).
 - Closing the host with a linked tab that has unsaved changes asks first, naming the tab.
-- Docs and Sheets open the tab through one helper, `openLinkedPicture` in
-  `@gladoffice/ui/linked-picture`: `<picture>.jpg` for a JPEG, `<picture>.png` otherwise, a
-  data URL read without a fetch; each host passes its own Save. Acceptance: `opens a data URL
-  picture as a PNG file named after the picture, without fetching it`
-  (`packages/ui/tests/linked-picture.test.ts`).
 - **Edit in the Music editor** (Design, Website & App, Slides: on a page's background
   music, editors/design-objects.md, Background music) opens the piece in a linked Music tab the same way;
   Save renders the piece and replaces the page's clip in one undo step, keeping the

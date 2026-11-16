@@ -8,7 +8,7 @@
   import { viewStore } from '@/app/stores/viewStore';
   import { formStore } from '@/app/forms/formActions';
   import { t, watch } from '@/web-svelte/reactive';
-  import Icon from '@gladoffice/ui/svelte/Icon.svelte';
+  import Icon from '@/web-svelte/Icon.svelte';
   import AnnotationProperties from './AnnotationProperties.svelte';
   import FieldProperties from './FieldProperties.svelte';
 
