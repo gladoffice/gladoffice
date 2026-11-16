@@ -20,10 +20,6 @@
   "additionalProperties": false,
   "properties": {
     "id": { "description": "the file name without .json", "$ref": "#/$defs/slug" },
-    "from": {
-      "description": "the video template this static design was made from (template-semantics.md, Static designs from video templates)",
-      "$ref": "#/$defs/slug"
-    },
     "created": {
       "description": "when the file was first written, ISO 8601 UTC to the second",
       "type": "string",

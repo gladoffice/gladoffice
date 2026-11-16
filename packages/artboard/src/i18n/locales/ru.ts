@@ -550,7 +550,6 @@ export default {
   // ── template categories
   'Social Post': 'Пост для соцсетей',
   Story: 'История',
-  'Vertical Post': 'Вертикальный пост',
   Presentation: 'Презентация',
   Poster: 'Плакат',
   Flyer: 'Флаер',
