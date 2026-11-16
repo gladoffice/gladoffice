@@ -581,7 +581,7 @@ test('an animated deck exports to APNG and animated WebP of the planned length',
 
 test('a mobile-video template exports to video', async ({ page }, testInfo) => {
   test.setTimeout(240_000)
-  const id = 'mobile-video-epure-garden-drop-g7064'
+  const id = 'mobile-video-hollis-grill-route-g3351'
   const template = JSON.parse(
     readFileSync(join(repoRoot, 'packages/templates/templates', `${id}.json`), 'utf8'),
   )

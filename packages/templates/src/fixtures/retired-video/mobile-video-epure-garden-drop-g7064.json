@@ -1,0 +1,368 @@
+{
+  "id": "mobile-video-epure-garden-drop-g7064",
+  "created": "2026-10-13T00:40:07Z",
+  "name": "Epure Garden Drop Countdown",
+  "category": "mobile-video",
+  "author": "GPT 6 Astra xhigh",
+  "lang": "fr",
+  "tags": [
+    "mobile-video",
+    "fashion",
+    "spring collection",
+    "countdown",
+    "linen",
+    "rose",
+    "jacket",
+    "clothing",
+    "fashion drop",
+    "product launch",
+    "boutique",
+    "flowering branch",
+    "dusty pink",
+    "elegant",
+    "minimalist"
+  ],
+  "styles": [
+    "photo-editorial"
+  ],
+  "looks": [
+    "split-layout"
+  ],
+  "uses": [
+    "fashion-brand",
+    "product-launch"
+  ],
+  "width": 1080,
+  "height": 1920,
+  "palette": ["#a94b66", "#d9bdc4", "#e8e9dd", "#3f5350"],
+  "description": "A rose garden split surrounds a sculptural linen garment and an unmistakable fashion-drop countdown.",
+  "i18n": {
+    "zh": {
+      "name": "Ligne Épure 花园上新倒计时",
+      "tags": [
+        "竖屏视频",
+        "时尚",
+        "春季系列",
+        "倒计时",
+        "亚麻",
+        "玫瑰",
+        "夹克",
+        "服装",
+        "新品发布",
+        "精品店",
+        "花枝",
+        "灰粉色",
+        "优雅",
+        "极简"
+      ],
+      "description": "玫瑰花园分区衬托雕塑感亚麻服装与醒目的时尚上新倒计时。",
+      "source": {"name":"d66aac6b","description":"360da9c5","tags":"85a92c3b"}
+    },
+    "fr": {
+      "name": "Ligne Épure, compte à rebours au jardin",
+      "tags": [
+        "vidéo mobile",
+        "mode",
+        "collection de printemps",
+        "compte à rebours",
+        "lin",
+        "rose",
+        "veste",
+        "vêtement",
+        "lancement de produit",
+        "boutique",
+        "branche fleurie",
+        "rose poudré",
+        "élégant",
+        "minimaliste"
+      ],
+      "description": "Une composition partagée de jardin de roses entoure un vêtement en lin sculptural et un compte à rebours de lancement bien visible.",
+      "source": {"name":"d66aac6b","description":"360da9c5","tags":"85a92c3b"}
+    }
+  },
+  "pages": [
+    {
+      "id": "p1",
+      "background": "#a94b66",
+      "elements": [
+        {
+          "id": "image1",
+          "role": "picture",
+          "type": "image",
+          "x": 0,
+          "y": 601,
+          "width": 1080,
+          "height": 1114,
+          "rotation": 0,
+          "opacity": 1,
+          "src": "asset:w2-fashion-batch3.webp",
+          "naturalAspect": 1.0,
+          "cropX": 0.5,
+          "cropY": 0.5,
+          "cropScale": 1,
+          "radius": 0,
+          "flipH": false,
+          "flipV": false,
+          "filters": {
+            "brightness": 100,
+            "contrast": 100,
+            "saturate": 100,
+            "blur": 0,
+            "grayscale": 0,
+            "sepia": 0,
+            "hueRotate": 0
+          },
+          "animation": {
+            "effect": "focus-in",
+            "duration": 900,
+            "delay": 0,
+            "trigger": "auto",
+            "order": 0
+          },
+          "animations": [
+            {
+              "effect": "ken-burns",
+              "duration": 14000,
+              "delay": 0,
+              "trigger": "loop",
+              "order": 7
+            }
+          ],
+          "depth": -1
+        },
+        {
+          "id": "shape2",
+          "deco": "card",
+          "type": "shape",
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 760,
+          "rotation": 0,
+          "opacity": 1,
+          "shapeId": "rect",
+          "fill": "#a94b66",
+          "strokeWidth": 0
+        },
+        {
+          "id": "text3",
+          "role": "eyebrow",
+          "type": "text",
+          "x": 72,
+          "y": 253,
+          "width": 940,
+          "height": 49.0,
+          "rotation": 0,
+          "opacity": 1,
+          "text": "Atelier Neuf",
+          "fontFamily": "Source Sans 3",
+          "fontSize": 35,
+          "fontWeight": 400,
+          "italic": false,
+          "underline": false,
+          "strike": false,
+          "align": "left",
+          "lineHeight": 1.16,
+          "letterSpacing": 0,
+          "color": "#e8e9dd",
+          "autoHeight": true,
+          "animation": {
+            "effect": "track-in",
+            "duration": 500,
+            "delay": 300,
+            "trigger": "auto",
+            "order": 1
+          }
+        },
+        {
+          "id": "text4",
+          "role": "title",
+          "type": "text",
+          "x": 60,
+          "y": 355,
+          "width": 966,
+          "height": 363.8,
+          "rotation": 0,
+          "opacity": 1,
+          "text": "Ligne\nÉpure",
+          "fontFamily": "Smooch Sans",
+          "fontSize": 170,
+          "fontWeight": 600,
+          "italic": false,
+          "underline": false,
+          "strike": false,
+          "align": "left",
+          "lineHeight": 0.95,
+          "letterSpacing": -0.02,
+          "color": "#e8e9dd",
+          "autoHeight": true,
+          "animation": {
+            "effect": "text-rise",
+            "duration": 1000,
+            "delay": 150,
+            "trigger": "auto",
+            "order": 2,
+            "split": "word"
+          }
+        },
+        {
+          "id": "shape5",
+          "deco": "card",
+          "type": "shape",
+          "x": 0,
+          "y": 1320,
+          "width": 1080,
+          "height": 600,
+          "rotation": 0,
+          "opacity": 1,
+          "shapeId": "rect",
+          "fill": "#a94b66",
+          "strokeWidth": 0
+        },
+        {
+          "id": "text6",
+          "role": "heading",
+          "type": "text",
+          "x": 70,
+          "y": 1360,
+          "width": 940,
+          "height": 96.6,
+          "rotation": 0,
+          "opacity": 1,
+          "text": "Encore 3 jours",
+          "fontFamily": "Smooch Sans",
+          "fontSize": 69,
+          "fontWeight": 600,
+          "italic": false,
+          "underline": false,
+          "strike": false,
+          "align": "left",
+          "lineHeight": 1.16,
+          "letterSpacing": -0.02,
+          "color": "#e8e9dd",
+          "autoHeight": true,
+          "animation": {
+            "effect": "track-in",
+            "duration": 500,
+            "delay": 250,
+            "trigger": "auto",
+            "order": 3
+          },
+          "depth": 0.3
+        },
+        {
+          "id": "text7",
+          "role": "label",
+          "type": "text",
+          "x": 70,
+          "y": 1450,
+          "width": 940,
+          "height": 43.4,
+          "rotation": 0,
+          "opacity": 1,
+          "text": "Collection printemps",
+          "fontFamily": "Source Sans 3",
+          "fontSize": 31,
+          "fontWeight": 400,
+          "italic": false,
+          "underline": false,
+          "strike": false,
+          "align": "left",
+          "lineHeight": 1.16,
+          "letterSpacing": 0,
+          "color": "#e8e9dd",
+          "autoHeight": true,
+          "animation": {
+            "effect": "track-in",
+            "duration": 500,
+            "delay": 120,
+            "trigger": "auto",
+            "order": 4
+          },
+          "depth": 0.3
+        },
+        {
+          "id": "text8",
+          "role": "date",
+          "type": "text",
+          "x": 70,
+          "y": 1500,
+          "width": 940,
+          "height": 61.6,
+          "rotation": 0,
+          "opacity": 1,
+          "text": "Vendredi, 19 h",
+          "fontFamily": "Smooch Sans",
+          "fontSize": 44,
+          "fontWeight": 600,
+          "italic": false,
+          "underline": false,
+          "strike": false,
+          "align": "left",
+          "lineHeight": 1.16,
+          "letterSpacing": 0,
+          "color": "#e8e9dd",
+          "autoHeight": true,
+          "animation": {
+            "effect": "track-in",
+            "duration": 500,
+            "delay": 150,
+            "trigger": "auto",
+            "order": 5
+          },
+          "depth": 0.3
+        },
+        {
+          "id": "text9",
+          "role": "contact",
+          "type": "text",
+          "x": 70,
+          "y": 1568,
+          "width": 940,
+          "height": 37.8,
+          "rotation": 0,
+          "opacity": 1,
+          "text": "@atelier.neuf",
+          "fontFamily": "Source Sans 3",
+          "fontSize": 27,
+          "fontWeight": 400,
+          "italic": false,
+          "underline": false,
+          "strike": false,
+          "align": "left",
+          "lineHeight": 1.16,
+          "letterSpacing": 0,
+          "color": "#e8e9dd",
+          "autoHeight": true,
+          "animation": {
+            "effect": "track-in",
+            "duration": 500,
+            "delay": 150,
+            "trigger": "auto",
+            "order": 6
+          },
+          "depth": 0.3
+        }
+      ],
+      "transition": {
+        "effect": "fade",
+        "duration": 900
+      },
+      "advanceAfter": 5900,
+      "camera": {
+        "move": "depth-parallax"
+      }
+    }
+  ],
+  "motion": {
+    "family": "photo-editorial",
+    "palette": [
+      "track-in",
+      "depth-parallax",
+      "focus-in",
+      "ken-burns",
+      "text-rise"
+    ],
+    "version": 3
+  }
+}
