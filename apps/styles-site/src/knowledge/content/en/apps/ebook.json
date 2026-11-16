@@ -12,6 +12,14 @@
   ],
   "glance": [
     {
+      "label": "Comics (CBZ)",
+      "text": "Save as EPUB, AZW3 or PDF, not DOCX",
+      "src": [
+        "docs/spec/viewers.md › Kinds, E-book",
+        "packages/ebook/src/convert/index.ts"
+      ]
+    },
+    {
       "label": "Does not open",
       "text": "DRM-protected books, KFX, CBR",
       "src": [
