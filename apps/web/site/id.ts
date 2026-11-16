@@ -8,7 +8,7 @@ export default {
   navPrivacy: 'Privasi',
   navLicenses: 'Lisensi',
   navStyles: 'Gaya',
-  navKnowledge: 'Knowledge',
+  navKnowledge: 'Panduan',
   opensInNewTab: 'terbuka di tab baru',
 
   // Not found (404.html)

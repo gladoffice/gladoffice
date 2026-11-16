@@ -387,7 +387,7 @@ export default {
   footerAbout: 'حول',
   footerLicenses: 'التراخيص',
   footerStyles: 'الأنماط',
-  footerKnowledge: 'Knowledge',
+  footerKnowledge: 'المعرفة',
   opensInNewTab: 'يفتح في علامة تبويب جديدة',
   offlineFiles: 'ملفات دون اتصال للتنسيقات القديمة والتعرّف على النص وإزالة الخلفية: {size}',
   removeOfflineFiles: 'إزالة',

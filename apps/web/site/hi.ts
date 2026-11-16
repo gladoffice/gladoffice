@@ -8,7 +8,7 @@ export default {
   navPrivacy: 'गोपनीयता',
   navLicenses: 'लाइसेंस',
   navStyles: 'स्टाइल',
-  navKnowledge: 'Knowledge',
+  navKnowledge: 'गाइड',
   opensInNewTab: 'नए टैब में खुलता है',
 
   // Not found (404.html)

@@ -397,7 +397,7 @@ export default {
   footerAbout: 'Perihal',
   footerLicenses: 'Lesen',
   footerStyles: 'Gaya',
-  footerKnowledge: 'Knowledge',
+  footerKnowledge: 'Panduan',
   opensInNewTab: 'dibuka dalam tab baharu',
   offlineFiles:
     'Fail luar talian untuk format lama, pengecaman teks dan pengalihan keluar latar belakang: {size}',

@@ -213,7 +213,7 @@ export default {
   navAbout: '소개',
   navPrivacy: '개인정보 보호',
   navStyles: '스타일',
-  navKnowledge: 'Knowledge',
+  navKnowledge: '가이드',
   language: '언어',
   themeToLight: '라이트 테마로 전환',
   themeToDark: '다크 테마로 전환',

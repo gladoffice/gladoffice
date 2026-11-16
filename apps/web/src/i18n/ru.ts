@@ -396,7 +396,7 @@ export default {
   footerAbout: 'О программе',
   footerLicenses: 'Лицензии',
   footerStyles: 'Стили',
-  footerKnowledge: 'Knowledge',
+  footerKnowledge: 'База знаний',
   opensInNewTab: 'откроется в новой вкладке',
   offlineFiles:
     'Файлы для старых форматов, распознавания текста и удаления фона без интернета: {size}',
