@@ -4,7 +4,9 @@ import {
   homeCardRegistry,
   kindRegistry,
   kindsWith,
+  openWithChoices,
   type FeatureSwitch,
+  type OpenWithChoice,
   type HomeCardEntry,
   type KindEntry,
   type ViewerKindOf,
@@ -176,36 +178,19 @@ export function fileKind(name: string, mimeType = ''): EditorKind | undefined {
  * Pictures and PDF open in their own editor only: Code & Text never takes a binary format,
  * and nothing opens a PDF in Docs.
  */
-export const markdownEditors: EditorKind[] = ['code', 'docs']
-
 export const isMarkdown = (name: string) => /\.(?:md|markdown)$/i.test(name)
 
-interface EditorChoice {
-  id: 'markdown' | 'delimited' | 'html' | 'svg' | 'video' | 'json' | 'model' | 'text'
+interface EditorChoice extends Omit<OpenWithChoice, 'editors'> {
   test: (name: string) => boolean
   editors: EditorKind[]
 }
-const editorChoices: EditorChoice[] = [
-  { id: 'markdown', test: isMarkdown, editors: markdownEditors },
-  { id: 'delimited', test: (name) => /\.[ct]sv$/i.test(name), editors: ['sheets', 'code'] },
-  { id: 'html', test: (name) => /\.html?$/i.test(name), editors: ['code', 'docs'] },
-  { id: 'svg', test: (name) => /\.svg$/i.test(name), editors: ['svg', 'code', 'image'] },
-  // Docs reads plain text (docs/spec/conversions.md, 8. PDF)
-  { id: 'text', test: (name) => /\.txt$/i.test(name), editors: ['code', 'docs'] },
-  // the Video viewer plays it; Audio opens its sound (docs/spec/audio.md, Formats)
-  {
-    id: 'video',
-    test: (name) => /\.(?:mp4|webm|mov|m4v)$/i.test(name),
-    editors: ['video', 'audio'],
-  },
-  { id: 'json', test: (name) => /\.json$/i.test(name), editors: ['code', 'sheets'] },
-  // the viewer shows it; the 3D editor edits it (docs/spec/scene3d.md)
-  {
-    id: 'model',
-    test: (name) => /\.(?:glb|gltf|obj|stl)$/i.test(name),
-    editors: ['model', 'scene3d'],
-  },
-]
+/** the registry's choices (shell-registry.ts, `openWithChoices`), each tested by extension */
+const editorChoices: EditorChoice[] = openWithChoices.map((choice) => ({
+  ...choice,
+  editors: [...choice.editors],
+  test: (name) => choice.extensions.includes(/\.([^./\\]+)$/.exec(name)?.[1]?.toLowerCase() ?? ''),
+}))
+export const markdownEditors: EditorKind[] = editorChoices.find((c) => c.id === 'markdown')!.editors
 /**
  * `.svg` with SVG off: Code & Text, then Image, as before the SVG editor came
  * (svg-editor.md, Feature switch)

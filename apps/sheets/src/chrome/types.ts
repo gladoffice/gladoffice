@@ -229,6 +229,9 @@ export interface ChromeActions {
   insertChart(kind: RecommendedKind): void
   /// Streams the rest of the workbook in (the filter gate's offer).
   loadEntireWorkbook(): void
+  /// A partly loaded workbook loads in full (started when none runs); resolves once that
+  /// ends. An AI's or a batch's export or Save As waits for it (spreadsheet.md, Sheets output).
+  fullLoad(): Promise<void>
   // ---- Find and Replace ----
   findWorkbook(): Workbook | null
   /// Selects a Find All result.

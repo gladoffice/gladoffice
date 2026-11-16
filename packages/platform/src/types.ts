@@ -210,6 +210,12 @@ export interface EditorSaveOptions {
    */
   agent?: boolean
   /**
+   * The values a Save As dialog would ask for, chosen beforehand (Batch convert;
+   * docs/spec/conversions.md 10.3): the picture quality (1–100) or the sound bitrate in
+   * kbit/s. The editor uses a value its format has and ignores the rest.
+   */
+  settings?: { quality?: number; bitrate?: number }
+  /**
    * A slow step (a format conversion downloading, starting or running) is still moving;
    * each call restarts the shell's capture timeout, so only a stalled save times out.
    */

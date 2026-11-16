@@ -5,7 +5,8 @@ import { expect, it, vi } from 'vitest'
 import type { EditorContext } from '@gladoffice/platform'
 
 const state = vi.hoisted(() => ({ context: undefined as EditorContext | undefined }))
-vi.mock('@gladoffice/pdf/src/web/index.ts', () => ({
+// the module editor-runtime.ts loads for a PDF tab
+vi.mock('@gladoffice/pdf/web', () => ({
   mountEditor: async (_root: HTMLElement, context: EditorContext) => {
     state.context = context
     return { save: vi.fn(), dispose: vi.fn() }

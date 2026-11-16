@@ -3,6 +3,7 @@
 import { mount, unmount } from 'svelte'
 import type { EditorContext, OfficeFile } from '@gladoffice/platform'
 import type { Converter, Viewer } from '@gladoffice/viewer-kit'
+import { FONT_FORMATS } from './formats'
 import FontView from './FontView.svelte'
 import { stringsFor, text, uiLang } from './i18n'
 import { fontFile } from './load'
@@ -40,15 +41,11 @@ export async function openFont(file: OfficeFile, context: EditorContext): Promis
   const props = $state({ info, family, lang, strings })
   const converters: Converter[] = [
     {
-      ...(info.cff
-        ? { id: 'otf', extensions: ['otf'], mimeType: 'font/otf' }
-        : { id: 'ttf', extensions: ['ttf'], mimeType: 'font/ttf' }),
+      ...(info.cff ? FONT_FORMATS.otf : FONT_FORMATS.ttf),
       convert: async () => sfnt,
     },
     {
-      id: 'woff2',
-      extensions: ['woff2'],
-      mimeType: 'font/woff2',
+      ...FONT_FORMATS.woff2,
       async convert({ onProgress }) {
         if (format === 'woff2') return file.bytes
         // the WOFF2 writer and its Brotli compressor load on first use

@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import { expect, it } from 'vitest'
 import type { EditorKind } from '@gladoffice/platform'
 import { FEATURE_3D, FEATURE_SVG } from '@gladoffice/platform/features'
-import { homeCardRegistry, kindBuild, kindRegistry } from '../src/shell-registry'
+import { homeCardRegistry, homePageCards, kindBuild, kindRegistry } from '../src/shell-registry'
 import {
   editorKinds,
   fileKind,
@@ -71,7 +71,7 @@ it('every document kind is one registry entry read by the routes, Home and the b
   expect(listHomeCategories(false, false, false).map(({ id }) => id)).toEqual(
     homeCardRegistry.filter((card) => !('feature' in card)).map(({ id }) => id),
   )
-  expect(listHomeCards(true, true, true)).toEqual([...ids, 'viewers'])
+  expect(listHomeCards(true, true, true)).toEqual([...ids, 'viewers', 'convert'])
   const words = en as Record<string, string>
   for (const card of homeCardRegistry) {
     expect(kinds).toContain(card.kind)
@@ -96,4 +96,33 @@ it('every document kind is one registry entry read by the routes, Home and the b
     expect(check.VIEWER_FIRST_OPEN_BROTLI[kind]).toBe(
       'firstOpenBrotli' in kindBuild[kind] ? kindBuild[kind].firstOpenBrotli : undefined,
     )
+})
+
+it('the page cards are registry entries', async () => {
+  // docs/spec/shell.md, Batch convert page: Other viewers, then Batch convert
+  expect(homePageCards.map(({ id, route, icon }) => [id, route, icon])).toEqual([
+    ['viewers', '#/viewers', 'eye'],
+    ['convert', '#/convert', 'files'],
+  ])
+  const words = en as Record<string, string>
+  for (const card of homePageCards) {
+    for (const key of [`label_${card.id}`, `description_${card.id}`])
+      expect(words[key], key).toBeTruthy()
+    expect(fileTile(card.id)).toContain(`file-tile ${card.id}`)
+    expect(fileTile(card.id)).not.toContain('undefined')
+    // the cards close Home's list, after every editor's
+    expect(listHomeCards(true, true, true).slice(-homePageCards.length)).toEqual(
+      homePageCards.map(({ id }) => id),
+    )
+  }
+  // nothing else names them one by one: Home, the layout, the palette and the shell read the list
+  for (const file of [
+    'components/Home.svelte',
+    'home-layout.ts',
+    'components/CommandPalette.svelte',
+    'App.svelte',
+  ]) {
+    const source = readFileSync(new URL(`../src/${file}`, import.meta.url), 'utf8')
+    expect(source, file).not.toMatch(/['"]viewers['"]|VIEWERS_ROUTE|openViewersPage/)
+  }
 })

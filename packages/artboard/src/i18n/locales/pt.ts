@@ -2790,4 +2790,6 @@ export default {
   'Drop your video here': 'Solte seu vídeo aqui',
   'Drop your screenshot here': 'Solte sua captura de tela aqui',
   'Upload video': 'Enviar vídeo',
+  'Some fonts could not be downloaded: {fonts}. Exported with fallback fonts.':
+    'Não foi possível baixar algumas fontes: {fonts}. Exportado com fontes de substituição.',
 } satisfies Record<MessageKey, string>
