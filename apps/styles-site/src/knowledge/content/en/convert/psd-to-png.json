@@ -63,13 +63,6 @@
       "src": [
         "packages/image-editor/tests/formats.test.ts PSD keeps the layers, their names, visibility and opacity (a layer at an offset lands there)"
       ]
-    },
-    {
-      "text": "The pixel size, up to 4096 pixels on the longer side.",
-      "src": [
-        "packages/image-editor/src/doc.ts MAX_SIDE",
-        "packages/image-editor/src/codec.ts decode (PSD)"
-      ]
     }
   ],
   "changes": [

@@ -47,13 +47,6 @@
   ],
   "kept": [
     {
-      "text": "The pixel size, up to 4096 pixels on the longer side.",
-      "src": [
-        "packages/image-editor/src/doc.ts MAX_SIDE",
-        "packages/image-editor/src/codec.ts decode"
-      ]
-    },
-    {
       "text": "The colours of every opaque pixel, apart from the small changes JPEG compression makes.",
       "src": [
         "packages/image-editor/src/codec.ts encode (image/jpeg)",

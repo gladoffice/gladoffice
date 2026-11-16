@@ -40,12 +40,6 @@
   ],
   "kept": [
     {
-      "text": "The pixel size, up to 4096 pixels on the longer side.",
-      "src": [
-        "packages/image-editor/src/doc.ts MAX_SIDE"
-      ]
-    },
-    {
       "text": "The image as your browser shows it, written at the JPEG quality you choose.",
       "src": [
         "packages/image-editor/src/codec.ts decode",

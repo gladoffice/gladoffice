@@ -49,12 +49,6 @@
       ]
     },
     {
-      "text": "The pixel size, up to 4096 pixels on the longer side.",
-      "src": [
-        "packages/image-editor/src/doc.ts MAX_SIDE"
-      ]
-    },
-    {
       "text": "Transparency you add in the Image app, such as an erased or removed background.",
       "src": [
         "packages/image-editor/src/codec.ts encode (image/png keeps alpha)",

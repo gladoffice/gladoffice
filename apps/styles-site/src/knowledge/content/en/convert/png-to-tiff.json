@@ -45,12 +45,6 @@
       "src": [
         "packages/image-editor/src/formats/tiff.ts encodeTiff (RGBA)"
       ]
-    },
-    {
-      "text": "The pixel size, up to 4096 pixels on the longer side.",
-      "src": [
-        "packages/image-editor/src/doc.ts MAX_SIDE"
-      ]
     }
   ],
   "changes": [

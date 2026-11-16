@@ -312,7 +312,10 @@ run it on every content file.
   `no sentence is said twice on a page or on two app or format pages` refuses a sentence of
   30 characters or more twice in one page's text (`title`, `description`, `h1`, headings,
   labels, questions and table cells aside) and a sentence of 40 or more on two app or format
-  pages (a facts box's values aside: two formats may share a standard).
+  pages (a facts box's values aside: two formats may share a standard), and a sentence of 40
+  or more on four conversion pages outside their steps (steps share the app's menu words by
+  design: two pages into JPG both pick JPEG Image (.jpg); the Image app's 4096-pixel limit is
+  said on its app page, not on every picture conversion).
 - Every page differs in substance from its neighbours: `png-to-jpg` and `webp-to-jpg` share a
   shape but each says what is particular to its source format (transparency, animation,
   metadata, colour depth).

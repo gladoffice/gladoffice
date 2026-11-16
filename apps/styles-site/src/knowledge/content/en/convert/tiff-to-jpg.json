@@ -48,13 +48,6 @@
       ]
     },
     {
-      "text": "The pixel size, up to 4096 pixels on the longer side.",
-      "src": [
-        "packages/image-editor/src/doc.ts MAX_SIDE",
-        "packages/image-editor/src/codec.ts decode (capSize)"
-      ]
-    },
-    {
       "text": "Uncompressed and LZW-compressed TIFFs from other programs open, including those written by ImageMagick.",
       "src": [
         "packages/image-editor/tests/formats.test.ts TIFF round-trips the pixels (tiny-lzw.tif)"

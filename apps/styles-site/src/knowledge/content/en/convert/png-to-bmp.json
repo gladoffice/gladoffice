@@ -42,12 +42,6 @@
       ]
     },
     {
-      "text": "The pixel size, up to 4096 pixels on the longer side.",
-      "src": [
-        "packages/image-editor/src/doc.ts MAX_SIDE"
-      ]
-    },
-    {
       "text": "Transparency, stored in the BMP's alpha channel.",
       "src": [
         "packages/image-editor/src/formats/bmp.ts encodeBmp (BGRA, alpha mask)"

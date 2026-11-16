@@ -54,12 +54,6 @@
         "packages/image-editor/src/codec.ts decode (createImageBitmap)",
         "packages/image-editor/src/codec.ts encode (image/png, no white fill)"
       ]
-    },
-    {
-      "text": "The pixel size, up to 4096 pixels on the longer side.",
-      "src": [
-        "packages/image-editor/src/doc.ts MAX_SIDE"
-      ]
     }
   ],
   "changes": [

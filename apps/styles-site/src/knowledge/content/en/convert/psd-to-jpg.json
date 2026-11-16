@@ -46,12 +46,6 @@
       ]
     },
     {
-      "text": "The pixel size, up to 4096 pixels on the longer side.",
-      "src": [
-        "packages/image-editor/src/doc.ts MAX_SIDE"
-      ]
-    },
-    {
       "text": "Edits you make in the Image app before saving, such as a crop or added text.",
       "src": [
         "packages/image-editor/src/codec.ts encodeLayers"

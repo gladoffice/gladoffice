@@ -45,12 +45,6 @@
       ]
     },
     {
-      "text": "The pixel size, up to 4096 pixels on the longer side.",
-      "src": [
-        "packages/image-editor/src/doc.ts MAX_SIDE"
-      ]
-    },
-    {
       "text": "Any crop, resize or retouching you did before saving.",
       "src": [
         "packages/image-editor/src/codec.ts encodeLayers (flattened)"

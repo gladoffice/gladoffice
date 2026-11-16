@@ -45,12 +45,6 @@
         "packages/image-editor/src/codec.ts encode (image/png)",
         "general: PNG lossless compression"
       ]
-    },
-    {
-      "text": "The pixel size, up to 4096 pixels on the longer side.",
-      "src": [
-        "packages/image-editor/src/doc.ts MAX_SIDE"
-      ]
     }
   ],
   "changes": [

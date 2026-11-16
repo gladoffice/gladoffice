@@ -79,10 +79,16 @@ describe('knowledge content', () => {
         ['formats/c', { faq: [{ q: 'Q?', a: 'Saving ends with a check that fixes what Excel would refuse.' }] }],
         // short sentences, meta fields and table cells may repeat
         ['formats/d', { title: 'The file stays on your device.', lead: 'It opens fast.', compare: { rows: [{ label: 'a', cells: ['Every browser and program, everywhere', 'Every browser and program, everywhere'] }] } }],
+        // a sentence on four conversion pages, outside the steps, is boilerplate
+        ...['a', 'b', 'c', 'd'].map((k): [string, unknown] => [`convert/${k}-to-x`, { kept: [{ text: 'The pixel size, up to 4096 pixels on the longer side.' }] }]),
+        // three, or in the steps, is not
+        ...['e', 'f', 'g'].map((k): [string, unknown] => [`convert/${k}-to-x`, { kept: [{ text: 'Mono stays mono and stereo stays stereo, always.' }] }]),
+        ...['h', 'i', 'j', 'k'].map((k): [string, unknown] => [`convert/${k}-to-x`, { steps: [{ text: 'Choose File › Save As… and pick JPEG Image (.jpg).' }] }]),
       ]),
     ).toEqual([
       'apps/a: "the file stays on your own device" twice (lead, glance[0].text)',
       'apps/b, formats/c: "saving ends with a check that fixes what excel would refuse"',
+      'convert/a-to-x, convert/b-to-x, convert/c-to-x, convert/d-to-x: "the pixel size, up to 4096 pixels on the longer side"',
     ])
     expect(
       repeatedSentences([

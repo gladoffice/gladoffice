@@ -383,6 +383,9 @@ function* textsOf(value: unknown, path = ''): Generator<[string, string]> {
       if (!NOT_TEXT.has(k)) yield* textsOf(v, path ? `${path}.${k}` : k)
 }
 
+/** a sentence on this many conversion pages is boilerplate (Writing rules, No boilerplate) */
+const CONVERSION_REPEATS = 4
+
 /** a text's sentences, its marks removed, lower-case, without the closing stop */
 const sentencesOf = (text: string) =>
   text
@@ -393,12 +396,14 @@ const sentencesOf = (text: string) =>
 
 /**
  * Sentences said twice (Writing rules, No repeats): one of 30 characters or more twice in a
- * page's text, and one of 40 or more on two app or format pages. Each finding names the
- * page(s) and the sentence.
+ * page's text, one of 40 or more on two app or format pages, and one of 40 or more outside
+ * the steps on CONVERSION_REPEATS conversion pages (their steps share the app's menu words by
+ * design). Each finding names the page(s) and the sentence.
  */
 export function repeatedSentences(pages: readonly [id: string, data: unknown][]): string[] {
   const found: string[] = []
   const across = new Map<string, Set<string>>()
+  const conversions = new Map<string, Set<string>>()
   for (const [id, data] of pages) {
     const seen = new Map<string, string[]>()
     for (const [path, text] of textsOf(data))
@@ -407,11 +412,15 @@ export function repeatedSentences(pages: readonly [id: string, data: unknown][])
         // a facts box's values are data two formats may share ("glTF 2.0")
         if (sentence.length >= 40 && /^(?:apps|formats)\//.test(id) && !/^facts\[\d+\]\.value$/.test(path))
           across.set(sentence, (across.get(sentence) ?? new Set()).add(id))
+        if (sentence.length >= 40 && id.startsWith('convert/') && !path.startsWith('steps'))
+          conversions.set(sentence, (conversions.get(sentence) ?? new Set()).add(id))
       }
     for (const [sentence, paths] of seen)
       if (paths.length > 1) found.push(`${id}: "${sentence}" twice (${paths.join(', ')})`)
   }
   for (const [sentence, ids] of across)
     if (ids.size > 1) found.push(`${[...ids].join(', ')}: "${sentence}"`)
+  for (const [sentence, ids] of conversions)
+    if (ids.size >= CONVERSION_REPEATS) found.push(`${[...ids].join(', ')}: "${sentence}"`)
   return found
 }
