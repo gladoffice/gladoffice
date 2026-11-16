@@ -284,7 +284,7 @@ export default {
   untitled_web: 'Site web sans titre',
   label_movie: 'Vidéo',
   action_movie: 'Nouvelle vidéo',
-  description_movie: 'Vidéos animées et motion design, avec chronologie et son',
+  description_movie: 'Vidéos animées avec chronologie et son',
   untitled_movie: 'Vidéo sans titre',
   templates: 'Modèles',
   templateCount: '{n} modèles',

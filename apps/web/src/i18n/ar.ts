@@ -270,7 +270,7 @@ export default {
   untitled_web: 'موقع بلا عنوان',
   label_movie: 'فيديو',
   action_movie: 'فيديو جديد',
-  description_movie: 'فيديوهات متحركة وموشن جرافيك مع خط زمني وصوت',
+  description_movie: 'فيديوهات متحركة مع خط زمني وصوت',
   untitled_movie: 'فيديو بلا عنوان',
   templates: 'قوالب',
   templateCount: '{n} قالب',

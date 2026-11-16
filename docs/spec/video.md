@@ -266,7 +266,7 @@ video template's library music into the file` (`packages/cli/tests/design-video.
   count, like File › New from template… in a video tab, opens the gallery on Landscape
   Video (`category=video`; shell.md, Home › Create).
 - **Names.** Kind name and card title "Video" (`label_movie`), New "New Video"
-  (`action_movie`), description "Animated and motion-graphics videos, with a timeline and sound"
+  (`action_movie`), description "Animated videos with a timeline and sound"
   (`description_movie`), a new one "Untitled video" (`untitled_movie`). A design tab
   holding a video shows Video's tile (`tileKind` gives `movie`), as a deck shows Slides'.
 - **Words.** A video's pages are its scenes, and the editor says so where a design says

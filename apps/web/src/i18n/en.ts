@@ -298,7 +298,7 @@ export const en = {
   untitled_web: 'Untitled website',
   label_movie: 'Video',
   action_movie: 'New Video',
-  description_movie: 'Animated and motion-graphics videos, with a timeline and sound',
+  description_movie: 'Animated videos with a timeline and sound',
   untitled_movie: 'Untitled video',
   templates: 'Templates',
   templateCount: '{n} templates',

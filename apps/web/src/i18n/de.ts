@@ -282,7 +282,7 @@ export default {
   untitled_web: 'Unbenannte Website',
   label_movie: 'Video',
   action_movie: 'Neues Video',
-  description_movie: 'Animierte Videos und Motion Graphics mit Zeitleiste und Ton',
+  description_movie: 'Animierte Videos mit Zeitleiste und Ton',
   untitled_movie: 'Unbenanntes Video',
   templates: 'Vorlagen',
   templateCount: '{n} Vorlagen',

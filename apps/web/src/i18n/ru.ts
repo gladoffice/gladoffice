@@ -277,7 +277,7 @@ export default {
   untitled_web: 'Сайт без названия',
   label_movie: 'Видео',
   action_movie: 'Новое видео',
-  description_movie: 'Анимированные видео и моушн-графика с таймлайном и звуком',
+  description_movie: 'Анимированные видео с таймлайном и звуком',
   untitled_movie: 'Видео без названия',
   templates: 'Шаблоны',
   templateCount: 'Шаблонов: {n}',

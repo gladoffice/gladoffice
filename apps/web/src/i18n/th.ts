@@ -271,7 +271,7 @@ export default {
   untitled_web: 'เว็บไซต์ไม่มีชื่อ',
   label_movie: 'วิดีโอ',
   action_movie: 'วิดีโอใหม่',
-  description_movie: 'วิดีโอแอนิเมชันและโมชันกราฟิก พร้อมไทม์ไลน์และเสียง',
+  description_movie: 'วิดีโอแอนิเมชันพร้อมไทม์ไลน์และเสียง',
   untitled_movie: 'วิดีโอไม่มีชื่อ',
   templates: 'เทมเพลต',
   templateCount: '{n} เทมเพลต',

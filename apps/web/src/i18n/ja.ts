@@ -276,7 +276,7 @@ export default {
   untitled_web: '無題のウェブサイト',
   label_movie: 'ビデオ',
   action_movie: '新しいビデオ',
-  description_movie: 'タイムラインとサウンドを備えた、アニメーションやモーショングラフィックスのビデオ',
+  description_movie: 'タイムラインとサウンドを備えたアニメーションビデオ',
   untitled_movie: '無題のビデオ',
   templates: 'テンプレート',
   templateCount: 'テンプレート{n}件',

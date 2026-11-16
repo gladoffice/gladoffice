@@ -273,7 +273,7 @@ export default {
   untitled_web: 'Trang web chưa đặt tên',
   label_movie: 'Video',
   action_movie: 'Video mới',
-  description_movie: 'Video hoạt hình và đồ họa chuyển động, với dòng thời gian và âm thanh',
+  description_movie: 'Video hoạt hình với dòng thời gian và âm thanh',
   untitled_movie: 'Video chưa đặt tên',
   templates: 'Mẫu',
   templateCount: '{n} mẫu',
