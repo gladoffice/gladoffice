@@ -321,7 +321,10 @@ export function parseOrigin(origin: string, w: number, h: number): [number, numb
   return [x, y]
 }
 
-/** a frame's clip in its target's box (CSS: a circle's % radius is of the box's diagonal / √2) */
+/**
+ * a frame's clip in its target's box (CSS: a circle's % radius is of the box's diagonal / √2;
+ * `inset(0)` clips to the box, as the editor and the player draw it: a window's photo stays in)
+ */
 export function clipOf(f: MotionFrame, w: number, h: number): ClipShape | null {
   if (f.polygon && f.polygon.length >= 6)
     return { poly: f.polygon.map((v, i) => pct(v, i % 2 ? h : w)) }
@@ -333,7 +336,7 @@ export function clipOf(f: MotionFrame, w: number, h: number): ClipShape | null {
     const [r, cx, cy] = f.circle
     return { circle: [pct(cx, w), pct(cy, h), pct(r, Math.hypot(w, h) / Math.SQRT2)] }
   }
-  if (f.inset && (f.inset.some((n) => n !== 0) || f.round)) {
+  if (f.inset) {
     const [top, right, bottom, left] = f.inset
     const x = pct(left, w)
     const y = pct(top, h)
