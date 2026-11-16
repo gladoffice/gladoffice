@@ -819,7 +819,7 @@ pilot comes first; the Video library stays as it is until the owner approves the
   category, **Vertical Post** (`vertical-post`, 1080×1920; its Chinese name is the owner's, in the artboard `zh` dictionary), apart from Social
   Post and from the Video editor's Story; it is not a video category, so its templates open
   in Design (`apps/web/src/template-counts.ts`, the artboard's `utils/pages.ts`). The 16:9
-  videos (`video-*`) go to YouTube Thumbnail (1280×720, the same aspect).
+  videos (`video-*`) go to YouTube Thumbnail (1280×720, the same aspect). A category without templates (Vertical Post until the conversion runs) has no catalogue file: the gallery and Home leave it out (`catalogCategories`, `packages/artboard/src/gallery/catalogSearch.ts`). Acceptance (`catalogSearch.test.ts`): `leaves out a category without templates, so All never loads its missing catalogue`.
 - **The moment.** Each page becomes the frame in which every element has arrived and the
   composition is complete: the motion checker's last arrival of the scene (`lastArrival`,
   `video/motion-check.ts`: the end of the last entrance, or the last element's time start),
