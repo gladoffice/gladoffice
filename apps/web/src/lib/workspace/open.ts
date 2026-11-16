@@ -64,12 +64,18 @@ export function notifyComposition(name: string, notes: CompositionNote[]): void 
             : n.kind === 'cut'
               ? t('compositionRepeats', { name: n.name })
               : `${n.name}: ${n.what}`
-  notify(() => {
-    const items = [...new Set(notes.map(text))]
-    return items.length
-      ? t('compositionLeftOut', { name, items: items.join(', ') })
-      : t('compositionOpened', { name })
-  })
+  // what was left out is shown until dismissed: a slow opening could outlast the timer
+  notify(
+    () => {
+      const items = [...new Set(notes.map(text))]
+      return items.length
+        ? t('compositionLeftOut', { name, items: items.join(', ') })
+        : t('compositionOpened', { name })
+    },
+    false,
+    undefined,
+    { stay: notes.length > 0 },
+  )
 }
 
 /** Open a file in a tab, or show the tab it is in; `background` leaves the active tab. */

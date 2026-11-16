@@ -10,7 +10,7 @@
  */
 import { BooleanNumber } from '@univerjs/core'
 import { IRenderManagerService, SHEET_VIEWPORT_KEY } from '@univerjs/engine-render'
-import { shapeClipCss } from '@gladoffice/ui'
+import { resolveDrawRect, shapeClipCss, type DrawRectPx } from '@gladoffice/ui/shape-clip'
 import type { UniverRuntime } from './univer-state'
 import { EMU_PER_PIXEL, walkMarker, type AnchorMarker } from './visual-state'
 import type { WorkbookVisualObject } from '../shared/desktop-api'
@@ -20,36 +20,6 @@ const DEFAULT_SHAPE_PX = 96
 const CLICK_THRESHOLD_PX = 3
 const XLSX_MAX_COLUMN = 16383
 const XLSX_MAX_ROW = 1048575
-
-interface DrawRectPx {
-  x: number
-  y: number
-  w: number
-  h: number
-}
-
-/** Drag rectangle in viewport px; Shift locks a square grown in the drag direction. */
-function resolveDrawRect(
-  x1: number,
-  y1: number,
-  x2: number,
-  y2: number,
-  shift: boolean,
-): DrawRectPx {
-  let dx = x2 - x1
-  let dy = y2 - y1
-  if (shift) {
-    const side = Math.max(Math.abs(dx), Math.abs(dy))
-    dx = dx < 0 ? -side : side
-    dy = dy < 0 ? -side : side
-  }
-  return {
-    x: Math.min(x1, x1 + dx),
-    y: Math.min(y1, y1 + dy),
-    w: Math.abs(dx),
-    h: Math.abs(dy),
-  }
-}
 
 /** Marker pair → xlsx twoCellAnchor fields. */
 function anchorFromMarkers(

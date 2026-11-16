@@ -4,7 +4,7 @@
   import { format, isLang, type Params } from '@gladoffice/i18n';
   import { closeOnEscape } from '@gladoffice/ui/popover-dismiss';
   import FontPicker from '@gladoffice/fonts/FontPicker.svelte';
-  import Icon from '@/web-svelte/Icon.svelte';
+  import Icon from '@gladoffice/ui/svelte/Icon.svelte';
   import { positionPopover } from '@/web-svelte/ActionMenu.svelte';
   import { t, lang } from '@/web-svelte/reactive';
   import { familyOf } from '@/engine/text/util/fontFamily';

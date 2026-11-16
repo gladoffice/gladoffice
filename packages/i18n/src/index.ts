@@ -96,7 +96,8 @@ const HTML_LANGS: Record<Lang, string> = {
   vi: 'vi-VN',
 }
 
-/** BCP-47 tag for document.documentElement.lang (drives CSS :lang() and Chromium's per-language font fallback) */
+/** BCP-47 tag for document.documentElement.lang (drives CSS :lang() and Chromium's per-language
+ *  font fallback), and the locale the editors format dates, numbers and sorting in */
 export function htmlLang(lang: Lang): string {
   return HTML_LANGS[lang]
 }

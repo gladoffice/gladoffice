@@ -1,11 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * Linked tab (docs/spec/image-editor.md, Linked tab): a picture of the workbook opened in a
- * Picture tab whose Save replaces it, by the visual's id, through the same undoable
- * replacement Edit picture's Apply makes. Loaded when first used.
+ * Linked tab (docs/spec/image-editor.md, Linked tab): a host's picture opened in a Picture
+ * tab whose Save the host writes back (Docs by the picture's place, Sheets by the visual's
+ * id). Loaded on use, when a picture is opened in a tab.
  */
-import type { EditorContext, OfficeFile } from '@gladoffice/platform'
-import { bytesToDataUrl } from '@gladoffice/platform/base64'
+import type { EditorContext, EditorLink, OfficeFile } from '@gladoffice/platform'
 
 /** a picture's bytes from its data, blob or same-origin URL (a data URL is read here, not fetched) */
 async function blobOf(src: string): Promise<Blob> {
@@ -15,16 +14,20 @@ async function blobOf(src: string): Promise<Blob> {
   return new Blob([Uint8Array.from(text, (c) => c.charCodeAt(0))], { type: data[1] || 'image/png' })
 }
 
+/**
+ * Open a picture in a linked tab: as it is (`src`), or `from` the Edit picture modal with the
+ * changes made there. The file is `<name>.jpg` for a JPEG and `<name>.png` otherwise.
+ */
 export async function openLinkedPicture(options: {
   openLinked: NonNullable<EditorContext['openLinked']>
-  /** the picture as it is in the workbook */
+  /** the picture as it is in the document */
   src: string
   /** the file's name without its extension */
   name: string
   /** the picture from the Edit picture modal, with the changes made there */
   from?: { blob: Blob; unsaved?: boolean }
-  /** replaces the picture as one undo step; false when it is no longer there */
-  replace(dataUrl: string): boolean
+  /** writes the saved picture back as one undo step; 'gone' when it is no longer there */
+  save: EditorLink['save']
 }): Promise<void> {
   const blob = options.from?.blob ?? (await blobOf(options.src))
   const jpeg = blob.type === 'image/jpeg'
@@ -39,10 +42,6 @@ export async function openLinkedPicture(options: {
   options.openLinked(file, {
     label: name,
     ...(options.from?.unsaved ? { unsaved: true } : {}),
-    async save(saved) {
-      return options.replace(bytesToDataUrl(saved.bytes, saved.mimeType || 'image/png'))
-        ? 'saved'
-        : 'gone'
-    },
+    save: options.save,
   })
 }
