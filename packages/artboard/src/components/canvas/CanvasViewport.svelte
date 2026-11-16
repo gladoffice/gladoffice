@@ -14,8 +14,8 @@
   import { clickTarget, doubleClick, enteredGroup } from '../../utils/deep-select'
   import { IS_MAC } from '@gladoffice/i18n'
   import { cancelAllDrags, startDrag } from '../../utils/drag'
-  import { importImageFile, importLottieFile } from '../../export/images'
-  import { isJsonFile, isSvgFile } from '../../media/artwork'
+  import { isJsonFile } from '../../media/artwork'
+  import { isPicture, lottieOf, pictureOf } from './dropFiles'
   import type { CanvasElement } from '../../types'
   import { pageHeight } from '../../utils/pages'
   import { resolveKind } from '../../export/html/kind'
@@ -26,7 +26,7 @@
   import { alignText, indentText, stepFont, toggleText } from '../toolbar/textStyle'
   import { clickToolbar, openCanvasMenu, openTextMenu } from './contextMenu'
   import { insertElements, nextPlaceholder, withDefaultShape } from '../actions'
-  import { errorToast, toast } from '../overlays.svelte'
+  import { errorToast } from '../overlays.svelte'
   import { mediaFromFile, mediaTypeOf } from '../../media/import'
   import { getEditorConfig } from '../config'
   import { ui } from '../uiState.svelte'
@@ -728,36 +728,6 @@
     const types = e.dataTransfer?.types ?? []
     const carriesImage = types.includes('Files') || types.includes(IMAGE_DRAG_MIME)
     dropTargetId = carriesImage ? placeholderAt(e.target) : null
-  }
-
-  /** a picture file: an image type, or an SVG known by its name */
-  const isPicture = (file: File) => file.type.startsWith('image/') || isSvgFile(file)
-
-  /** the file as a picture, or null after the could-not-import toast */
-  const pictureOf = async (file: File) => {
-    try {
-      return await importImageFile(file)
-    } catch (error) {
-      errorToast(t('Could not import {name}', { name: file.name }), error)
-      return null
-    }
-  }
-
-  /**
-   * a `.json` file as a Lottie animation's picture (docs/spec/svg-editor.md, Lottie): null
-   * when it is none, false after the could-not-import toast; what the import left out is
-   * told once
-   */
-  const lottieOf = async (file: File) => {
-    try {
-      const picture = await importLottieFile(file)
-      if (picture?.warnings)
-        toast(t('Some parts of {name} could not be imported.', { name: file.name }))
-      return picture
-    } catch (error) {
-      errorToast(t('Could not import {name}', { name: file.name }), error)
-      return false
-    }
   }
 
   const onDrop = async (e: DragEvent) => {

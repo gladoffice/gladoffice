@@ -191,10 +191,8 @@
   pointer-events: all;
 }
 
-/*
- * Node tool overlay: everything is drawn in world space with sizes divided by
- * the zoom, so the stroke widths and radii come from the components inline.
- */
+/* Node tool overlay: everything is drawn in world space with sizes divided by
+ * the zoom, so the stroke widths and radii come from the components inline. */
 .gladoffice-svg .node-edit-outline {
   fill: none;
   stroke: var(--svg-select);
