@@ -6,6 +6,7 @@
   "description": "PDF editor, Svelte 5 UI in the GladOffice editor frame",
   "license": "Apache-2.0",
   "exports": {
+    "./web": "./src/web/index.ts",
     "./picture-pdf": {
       "types": "./src/picture-pdf-api.d.ts",
       "default": "./src/picture-pdf.ts"
