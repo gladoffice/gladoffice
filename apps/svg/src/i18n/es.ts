@@ -627,6 +627,16 @@ export default {
   'bones.ikDrivenTrack':
     'Resuelto por IK: esta pista de rotación se ignora mientras exista la restricción',
   'bones.showBones': 'Mostrar huesos',
+  // Motion library (docs/spec/svg-asset-library.md, 10 and 11)
+  'bones.motion': 'Movimiento',
+  'bones.motionHint': 'Movimiento: anima el personaje desde el cabezal de reproducción',
+  'bones.motion.idle': 'Reposo',
+  'bones.motion.walk': 'Caminar',
+  'bones.motion.run': 'Correr',
+  'bones.motion.wave': 'Saludar',
+  'bones.motion.sit': 'Sentarse',
+  'bones.motion.jump': 'Saltar',
+  'bones.motion.talk': 'Hablar',
   'bones.load.malformedBones': 'Se ignoró «project.bones» con formato incorrecto.',
   'bones.load.malformedBone': 'Se ignoró el hueso «{id}» con formato incorrecto.',
   'bones.load.malformedIk': 'Se ignoró «project.ik» con formato incorrecto.',

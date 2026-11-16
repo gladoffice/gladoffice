@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url'
 import { descendants, parseXml } from './xml.mjs'
 import { angleDiff, direction, emptyBox, isEmptyBox, shapeBox, unionBox } from './geometry.mjs'
 
-export const NAMESPACE = 'https://gladoffice.com/ns/svg-asset/1'
+const NAMESPACE = 'https://gladoffice.com/ns/svg-asset/1'
 const readJson = (relative) =>
   JSON.parse(readFileSync(fileURLToPath(new URL(relative, import.meta.url)), 'utf8'))
 
@@ -16,9 +16,9 @@ export const RIGS = {
   'humanoid-v1': readJson(`${RIG_FOLDER}humanoid-v1.json`),
   'quadruped-v1': readJson(`${RIG_FOLDER}quadruped-v1.json`),
 }
-export const SCALE_CHART = readJson('../scale-chart.json')
+const SCALE_CHART = readJson('../scale-chart.json')
 
-export const CATEGORIES = [
+const CATEGORIES = [
   'people',
   'animals',
   'objects',
@@ -27,9 +27,9 @@ export const CATEGORIES = [
   'nature',
   'symbols',
 ]
-export const STYLES = ['flat-cut', 'mono-line', 'rounded-cartoon', 'shaded-game']
-export const VIEWS = ['side', 'front', 'three-quarter', 'top', 'icon']
-export const RIG_IDS = [...Object.keys(RIGS), 'parts', 'none']
+const STYLES = ['flat-cut', 'mono-line', 'rounded-cartoon', 'shaded-game']
+const VIEWS = ['side', 'front', 'three-quarter', 'top', 'icon']
+const RIG_IDS = [...Object.keys(RIGS), 'parts', 'none']
 const TONES = ['shade', 'deep', 'light', 'rim']
 const FIELDS = [
   'format',
@@ -112,7 +112,7 @@ const HEX = /^#[0-9a-fA-F]{6}$/
 const TOO_PRECISE = /\d\.\d{2,}/
 
 /** Size limit in bytes for an asset of this style and category. */
-export function sizeLimit(style, category) {
+function sizeLimit(style, category) {
   const base = style === 'shaded-game' ? 81920 : 40960
   return category === 'buildings' ? Math.round(base * 1.5) : base
 }

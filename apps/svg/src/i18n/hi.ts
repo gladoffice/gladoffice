@@ -616,6 +616,16 @@ export default {
   'bones.ikDrivenTrack':
     'IK द्वारा हल किया गया: जब तक कंस्ट्रेंट मौजूद है, यह रोटेशन ट्रैक अनदेखा किया जाता है',
   'bones.showBones': 'बोन दिखाएँ',
+  // Motion library (docs/spec/svg-asset-library.md, 10 and 11)
+  'bones.motion': 'मोशन',
+  'bones.motionHint': 'मोशन: प्लेहेड से किरदार को ऐनिमेट करें',
+  'bones.motion.idle': 'खड़े रहना',
+  'bones.motion.walk': 'चलना',
+  'bones.motion.run': 'दौड़ना',
+  'bones.motion.wave': 'हाथ हिलाना',
+  'bones.motion.sit': 'बैठना',
+  'bones.motion.jump': 'कूदना',
+  'bones.motion.talk': 'बोलना',
   'bones.load.malformedBones': 'गलत ढंग से बना “project.bones” अनदेखा किया गया।',
   'bones.load.malformedBone': 'गलत ढंग से बना बोन “{id}” अनदेखा किया गया।',
   'bones.load.malformedIk': 'गलत ढंग से बना “project.ik” अनदेखा किया गया।',
