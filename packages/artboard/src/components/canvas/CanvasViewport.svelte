@@ -51,7 +51,7 @@
   import { GLAD_CLIPBOARD, pasteRoute } from '../../slides/paste-route'
   import {
     IMAGE_DRAG_MIME,
-    fillImageFromFile,
+    fillPlaceholder,
     isImagePlaceholder,
     pickAndFillImage,
     selectedPlaceholderId,
@@ -759,17 +759,6 @@
     }
   }
 
-  /** the placeholder filled with the file; false after the could-not-import toast */
-  const fillPlaceholder = async (id: string, file: File) => {
-    try {
-      await fillImageFromFile(id, file)
-      return true
-    } catch (error) {
-      errorToast(t('Could not import {name}', { name: file.name }), error)
-      return false
-    }
-  }
-
   const onDrop = async (e: DragEvent) => {
     e.preventDefault()
     dropTargetId = null
@@ -828,8 +817,13 @@
         new DragEvent('drop', { dataTransfer: rest, bubbles: true, cancelable: true }),
       )
     }
+    // the first picture or video fills an empty frame under the pointer (video.md, 11, Slots)
+    const isVideo = (f: File) => mediaTypeOf(f)?.kind === 'video'
+    const fill =
+      placeholderId && dropped.find((f) => isVideo(f) || (isPicture(f) && !mediaTypeOf(f)))
+    if (fill && (await fillPlaceholder(placeholderId, fill))) editor.select([placeholderId])
     // video and audio go in as Insert › Video and Audio make them (docs/spec/editors.md)
-    for (const file of dropped.filter((f) => mediaTypeOf(f))) {
+    for (const file of dropped.filter((f) => mediaTypeOf(f) && f !== fill)) {
       const media = await mediaFromFile(file, editor.doc.width).catch(() => null)
       if (!media) {
         errorToast(t('Could not import {name}', { name: file.name }))
@@ -841,11 +835,7 @@
       media.y = Math.round(point.y - media.height / 2)
       editor.addElements([media])
     }
-    const files = dropped.filter((f) => isPicture(f) && !mediaTypeOf(f))
-    if (placeholderId && files.length) {
-      // the first image fills the frame; any extras land as new images
-      if (await fillPlaceholder(placeholderId, files.shift()!)) editor.select([placeholderId])
-    }
+    const files = dropped.filter((f) => isPicture(f) && !mediaTypeOf(f) && f !== fill)
     const placed: { src: string; aspect: number }[] = []
     for (const picture of lotties.values()) if (picture) placed.push(picture)
     for (const file of files) {
@@ -903,6 +893,8 @@
       for (const clip of files) {
         if (clip && mediaTypeOf(clip)) {
           e?.preventDefault()
+          const frame = mediaTypeOf(clip)?.kind === 'video' && selectedPlaceholderId()
+          if (frame) return void (await fillPlaceholder(frame, clip))
           const media = await mediaFromFile(clip, editor.doc.width).catch(() => null)
           if (media) {
             if (!editor.soundToLane?.(media)) insertElements([media])

@@ -37,6 +37,7 @@ import { setShapeFill } from '../utils/fills'
 import { cellBoxes } from '../utils/table'
 import { themeOf } from '../utils/theme'
 import { MASKS } from '../utils/mask'
+import { isSlot, newImageSource, slotSummary } from '../media/slot'
 import { lookSnapshot, markChanges } from '../utils/custom'
 import { setBackgroundFill } from '../utils/background'
 import { addRamp } from '../utils/ramp'
@@ -223,7 +224,7 @@ function summarize(el: CanvasElement): ElementSummary {
       out.stroke = el.stroke
       break
     case 'image': {
-      out.src = srcSummary(el.src)
+      out.src = isSlot(el) ? slotSummary(el, srcSummary(el.src)) : srcSummary(el.src)
       // only the filters that change the picture
       const filters = Object.entries(el.filters ?? {}).filter(
         ([key, value]) => value !== NEUTRAL_FILTERS[key as keyof typeof NEUTRAL_FILTERS],
@@ -432,8 +433,8 @@ const SETTABLE = {
   // images
   src: z
     .string()
-    .regex(/^(data:image\/(png|jpeg|webp|gif|svg\+xml|bmp);.*)?$/is)
-    .describe('an embedded data:image URL, or "" for a placeholder'),
+    .regex(/^(data:(image\/(png|jpeg|webp|gif|svg\+xml|bmp)|video\/(mp4|webm|quicktime));.*)?$/is)
+    .describe('an embedded data:image URL, "" for a placeholder, or a data:video URL (a video)'),
   radius: z.union([z.number().min(0), z.literal('circle')]),
   mask: z
     .string()
@@ -578,11 +579,8 @@ function writeFields(el: CanvasElement, set: Record<string, unknown>): void {
     el.filters = { ...el.filters, ...(filters as Partial<typeof el.filters>) }
   // a picture's mask is a shape id, an element's clip a shape, its blend a mode; null: none
   for (const k of NULLS) if (set[k] === null) delete (el as unknown as Record<string, unknown>)[k]
-  // another source is no longer the library picture it showed (editors.md, Library pictures)
-  if (set.src !== undefined && el.type === 'image') {
-    delete el.picture
-    delete el.pictureOrigin
-  }
+  // not the library picture it showed nor a slot; a video makes it a video (video.md 11)
+  if (set.src !== undefined && el.type === 'image') newImageSource(el)
   if (text !== undefined && el.type === 'text') setPlainText(el, text as string)
   // an imported paragraph's own marker wins over the box's bullet colour: recolour it too
   const bulletColor = set.bulletColor

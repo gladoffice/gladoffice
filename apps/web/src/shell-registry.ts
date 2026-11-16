@@ -39,7 +39,10 @@ export interface KindEntry {
   mimeTypes: string[]
   /** the switch that leaves it out of a build */
   feature?: Exclude<FeatureSwitch, 'video'>
-  /** a viewer's new-link types (`#/new/<type>`, docs/spec/viewers.md, The viewer frame) */
+  /**
+   * a viewer's new-link types (`#/new/<type>`, docs/spec/viewers.md, The viewer frame);
+   * every viewer is on the Other viewers page, with or without them
+   */
   newTypes?: string[]
 }
 
@@ -265,7 +268,7 @@ export const kindRegistry = {
     ],
   },
   // the viewers (docs/spec/viewers.md, Kinds), never on a Home card, in the Other viewers
-  // page's order
+  // page's order (the page lists every `viewer: true` kind)
   ebook: {
     extensions: ['epub', 'mobi', 'azw3', 'azw', 'fb2', 'fbz', 'cbz'],
     typical: 1,
@@ -365,8 +368,9 @@ export const kindRegistry = {
     mimeTypes: [],
     feature: '3d',
   },
-  // what nothing else opens (apps/web/src/unknown-file.ts); no extensions of its own, and
-  // a viewer no page or link lists (docs/spec/conversions.md, Unknown files)
+  // what nothing else opens (apps/web/src/unknown-file.ts); no extensions of its own: last on
+  // the Other viewers page, where it opens any file picked, and no new link (no newTypes:
+  // a blank hex file cannot be made; docs/spec/conversions.md, Unknown files)
   hex: { extensions: [], typical: 0, viewer: true, mimeTypes: [] },
 } satisfies Record<EditorKind, KindEntry>
 

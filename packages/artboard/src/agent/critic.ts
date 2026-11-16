@@ -22,7 +22,7 @@ import type {
   TextElement,
   TextureSpec,
 } from '../types'
-import { designScaleOf, pageHeight } from '../utils/pages'
+import { designScaleOf, pageHeight, wcagScale } from '../utils/pages'
 import { leftoverIn } from './design-review'
 import { LEVELS, texturePalette } from '../textures/tile'
 import { absoluteCommands } from '../utils/pathCommands'
@@ -498,11 +498,7 @@ function minimumSize(c: Ctx, role: string | undefined): number {
 }
 
 /** a size as WCAG reads it (CSS px on a laptop screen) */
-function wcagSize(c: Ctx, size: number): number {
-  if (c.kind === 'deck') return size * (1280 / c.W)
-  if (c.kind === 'design' || c.kind === 'video') return size / designScaleOf(c.doc)
-  return size
-}
+const wcagSize = (c: Ctx, size: number): number => size * wcagScale(c.doc)
 
 const MEASURED = new Set<CriticCheck>(['overflow', 'off-page', 'overlap', 'crossing', 'orphan'])
 
@@ -1856,8 +1852,8 @@ function checkPictures(c: Ctx): void {
   for (const it of c.items) {
     if (it.el.type !== 'image') continue
     const el = it.el as ImageElement
-    // owner decision, 2026-11-09: an empty frame reads as unfinished (ai.md, Design rules)
-    if (!el.src && !el.generated && !el.equation)
+    // owner decision, 2026-11-09: an empty frame reads as unfinished (ai.md); a slot is meant
+    if (!el.src && !el.generated && !el.equation && !el.slot)
       push(c, {
         check: 'empty-frame',
         severity: 'warn',

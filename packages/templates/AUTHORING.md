@@ -776,6 +776,11 @@ photo travel promo carried by a sail (recipes 11-20). Every snippet below comes 
 template that passes the validator and was checked frame by frame with `render --time` or in
 the MP4. The sizes are for a 1920 × 1080 video at 122 bpm (a beat is 492 ms).
 
+The recipes are a vocabulary to mix, not a formula: each film picks its own subject, camera
+language, transition kinds, palette and pacing from its style and brief. No two templates in a
+batch share a shot sequence or a signature move; the software demo of recipe 21 (owner-approved
+reference, 2026-11-15) is one example among several, not a template to copy.
+
 Plan before any JSON (TASTE.md 15, Plan): the treatment, the shot table with its lint and the
 beat map. The recipes serve the plan; a film made of recipes without one is a slideshow with
 better animation. Five rules from the Remotion study (TASTE.md 15, rules 10-14) decide most of
@@ -826,6 +831,12 @@ drifts and parallax. `params.kf` is JSON text of a list of 1-64 keyframes:
   keyframe's state: start at `opacity` 0 or `scale` 0, or give the element a `time.start`.
 - Scale and turn are around the element's centre; a group with keyframes moves its children
   as one (a camera).
+- **Extras** (docs/spec/motion/custom-motion-extras.md): `params.origin` (`"x y"` in % of the
+  box) is the pivot (`"0 100"` a lid's hinge, `"50 -40"` a swing's hook); `rx`, `ry`, `sx`,
+  `sy` keyframes flip and squash; `params.add: true` with `noise` (px), `noiseTurn` (degrees),
+  `noiseHz` adds a seeded handheld drift on top of the other steps (an end card that stays
+  alive); a `path` with `params.orient: true` (and `facing`) faces its flight; eases
+  `spring(ζ,ω)`, `back(s)`, `elastic(n)` for the few landings that bounce.
 - **Masks and blends** (docs/spec/motion/masks-blend.md): a keyframes list may animate one clip
   shape, `circle` `[r, cx, cy]`, `ellipse` `[rx, ry, cx, cy]`, `polygon` `[x, y, …]` (3-16
   points, the same count in every keyframe) or `inset` with `round` (corner px), all in % of
@@ -1118,9 +1129,19 @@ plate, and 9 px already shows a doubled edge. Prefer scale-only parallax centred
 subject. Over the photo, the camera's total scale stays under about 1.15: library photos are 1536 px wide (already 1.25 at
 1080p) and go soft past about 1.2.
 
-**12. Cut-out transplant.** To move a subject freely, put its cut-out on another photo's empty
-plate with the same light (a sail cut from Marseille on the open sea of another photo): the
-plate has no ghost, so the cut-out can sail, cross the frame or come at the lens.
+**12. Cut-out: design gesture, not fake physics.** Photo cut-outs: a design gesture works, a fake physical event does not (owner, 2026-11-15,
+after the Golden Coast v2 boat). The test: does the move read as a design gesture or as a fake
+physical event? Good: depth layers whose parallax moves with the camera; text behind the
+subject; the subject as a wipe or mask; a gentle scale breathe or pop; the subject breaking
+out of its frame or photo border; a cut-out on a flat colour, graphic or illustrated ground
+(collage, sticker or magazine style, chosen on purpose); a cut-out product on a clean ground.
+Bad: a cut-out pretending to move physically in its own photo world (a boat sailing, a car
+driving, a person walking) with no wake, bob, shadow or motion blur; a cut-out moved off its
+plate so that the original subject or a duplicate shows; a cut-out transplanted onto a photo
+whose light, perspective or grain does not match; halo or jagged edges. Fake physics needs
+footage or a drawn subject. `design check` warns `cutout-travel` (a warning, never an error)
+when a cut-out travels more than about 3 % of the frame diagonal against its plate: look at it
+with this test.
 
 **13. Matte window and the dive through it.** Cut a foreground photo's openings transparent (an
 arcade, a doorway, a window: a matte cut-out) and lay it over the next place's photo. Push the
@@ -1206,10 +1227,13 @@ of a few words names what happened.
 
 **22. The user's material.** Video templates leave room for the user's own footage,
 screenshots and words. Footage is the hero: give it the frame and keep type and shapes off its
-subject. A template cannot ship an empty video slot today (a `media` element needs its own data
-URL, and an empty picture frame fails validation), so hold the clip's place with a picture of
-the right subject at the clip's size, named for the clip it stands for, and make the shot work
-with any clip: the motion lives around it. Around it:
+subject. Leave the clip's place as a slot: an image with `"slot": "video"` (or `"picture"`,
+`"screenshot"`), a `name` for what goes in it ("Product clip") and, preferably, a sample: a
+library picture of the right subject as its `src` (an empty slot, `"src": ""`, exports as a
+blank panel); the editor badges it "Drop your video here" and the user's file replaces the
+sample in place as a clip, keeping its effects and time (docs/spec/video.md 11, Slots;
+video templates only). Make the shot work with
+any clip: the motion lives around it. Around it:
 - **Lower third**: a bar and a name with a role in the bottom third, inside the safe area; the
   bar wipes in from the left (keyframes `inset` from `[0, 100, 0, 0]` to `[0, 0, 0, 0]`,
   `reveal`, 400-500 ms), the words follow 120 ms later, everything leaves together in 250 ms;
@@ -1265,6 +1289,26 @@ lands, with `overshoot`, `spring-bouncy` or explicit keys (`scale` 0, 1.12 at 0.
 **27. A living end card.** The end card may carry a headline and a subline, held at least 2 s,
 but it never freezes: the subject drifts 1-2 % (`scale` 1 to 1.015 with `glide` over the hold)
 or turns 1-3°, or the ground shifts, so nothing is still for more than about 1.2 s.
+
+**28. Drawing craft for a drawn subject.** A subject drawn as SVG lines must read as a drawn
+object, not a child's sketch (owner verdict on the water-cycle trial, 2026-11-15), unless a
+naive or children's style is the deliberate choice. Name the illustration style first
+(editorial line art, technical or isometric, naive children's, the style's own medium) and
+hold it for the whole film.
+- **Stroke weights:** one hierarchy, at most three weights: the silhouette heaviest, inner
+  edges lighter, details and hatching lightest; the same weight for the same role everywhere.
+- **Proportion and view:** draw from real proportions; one view for the film (front, side,
+  or isometric at azimuth 45° and elevation 30°, a 2:1 projection); verticals stay vertical;
+  every line lands on another line or ends on a real edge, none stops in mid-air.
+- **Enough detail to read:** name the two or three features that make each part recognisable
+  (a cloud's lobes and flat base, a mountain's ridge line and one shadow crease) and draw
+  those; leave out the rest. It must still read at 240 px wide.
+- **No wobbly primitives** (lumpy circles, uneven freehand curves) unless the style asks for
+  them; build curves from clean arcs and smooth Béziers, round the corners deliberately.
+- **One highlight:** the stroke itself carries the drawing; at most one accent colour on the
+  part that acts; no fills, glows or text inside the figure unless the style has them.
+- **Draw-on order:** silhouette first, then inner edges, then details; the most important
+  stroke is the slowest; lines draw at an even speed (`linear`), everything else on one ease.
 
 <!-- prettier-ignore-end -->
 

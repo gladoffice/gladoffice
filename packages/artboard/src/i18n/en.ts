@@ -2770,6 +2770,11 @@ export const en = {
     'Add text or drop a video. Scenes play one after the other; set their length on the timeline.',
   'Play full screen': 'Play full screen',
   'Play full screen (Ctrl+Alt+P)': 'Play full screen (Ctrl+Alt+P)',
+  // ── slots for the user's material (docs/spec/video.md, 11, Slots)
+  'Drop your picture here': 'Drop your picture here',
+  'Drop your video here': 'Drop your video here',
+  'Drop your screenshot here': 'Drop your screenshot here',
+  'Upload video': 'Upload video',
 }
 
 export type MessageKey = keyof typeof en

@@ -7,7 +7,12 @@ import { describe, expect, it } from 'vitest'
 import { unzipSync, strFromU8 } from 'fflate'
 import { PNG } from 'pngjs'
 import { writeWav } from '@gladoffice/audio-core/wav'
-import { createDocument, createShape, createText } from '@gladoffice/artboard/utils/factory'
+import {
+  createDocument,
+  createImage,
+  createShape,
+  createText,
+} from '@gladoffice/artboard/utils/factory'
 import type { ArtboardDocument } from '@gladoffice/artboard/types'
 import { createMedia } from '@gladoffice/artboard/media/media'
 import { findBrowser } from '../src/formats/diagrams'
@@ -448,4 +453,26 @@ describe('gladoffice design: video', () => {
     },
     120_000,
   )
+
+  // docs/spec/video.md, 11, Slots
+  it('a video file path in src is embedded and fills a slot as a video', async () => {
+    const dir = tempDir()
+    const doc: ArtboardDocument = {
+      ...createDocument({ width: 1920, height: 1080 }),
+      kind: 'video',
+    }
+    doc.pages[0]!.elements = [createImage({ id: 'slot', slot: 'video', name: 'Product clip' })]
+    const file = join(dir, 'slot.glad')
+    writeFileSync(file, serializeDesign(doc))
+    const read = await run(['design', 'read', file])
+    expect(read.stdout).toContain('(empty video slot)')
+    writeFileSync(join(dir, 'clip.mp4'), new Uint8Array([0, 0, 0, 24, 102, 116, 121, 112]))
+    const r = await apply(file, [
+      { op: 'updateElement', id: 'slot', set: { src: join(dir, 'clip.mp4') } },
+    ])
+    expect(r.code, r.stdout).toBe(0)
+    const back = JSON.parse(readFileSync(file, 'utf8')).pages[0].elements[0]
+    expect(back).toMatchObject({ id: 'slot', type: 'media', kind: 'video', fit: 'cover' })
+    expect(back.src).toMatch(/^data:video\/mp4;base64,/)
+  })
 })

@@ -21,6 +21,7 @@ export async function openHex(file: OfficeFile, context: EditorContext): Promise
         props: {
           bytes,
           format,
+          chosen: !!context.chosen,
           get lang() {
             return props.lang
           },

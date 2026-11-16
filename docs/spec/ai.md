@@ -821,7 +821,8 @@ fill 4, hierarchy 4, variety 3, world 4, text 5; facts: 2 removed, 1 added; fixe
   user's picture or left out, and the user is told. `DESIGN_RULES`
   says the same in short; the review sheet counts an empty or placeholder picture frame as a
   defect (fill it or remove it and carry the page with type, colour or pattern), and the
-  critic's `empty-frame` check reports one (agent-editors.md, Design critic). Within the
+  critic's `empty-frame` check reports one (agent-editors.md, Design critic); a slot for the
+  user's own material (`slot`, video.md 11, Slots) is meant and not reported. Within the
   manifest budget, the guide dropped the standard ratios for empty frames and the label
   example.
 - **Notes to the maker are leftovers** (owner decision, 2026-11-09: blind reviewers punished

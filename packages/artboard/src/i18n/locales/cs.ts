@@ -2755,4 +2755,9 @@ export default {
     'Přidejte text nebo sem přetáhněte video. Scény se přehrávají jedna po druhé; jejich délku nastavíte na časové ose.',
   'Play full screen': 'Přehrát na celou obrazovku',
   'Play full screen (Ctrl+Alt+P)': 'Přehrát na celou obrazovku (Ctrl+Alt+P)',
+  // ── slots for the user's material (docs/spec/video.md, 11, Slots)
+  'Drop your picture here': 'Přetáhněte sem svůj obrázek',
+  'Drop your video here': 'Přetáhněte sem své video',
+  'Drop your screenshot here': 'Přetáhněte sem svůj snímek obrazovky',
+  'Upload video': 'Nahrát video',
 } satisfies Record<MessageKey, string>

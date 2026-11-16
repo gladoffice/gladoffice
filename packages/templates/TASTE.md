@@ -441,7 +441,7 @@ to build it. It applies to `video`, `mobile-video` and `social-story` templates.
 **Plan** (written in the brief before any JSON)
 
 1. **Treatment**, five lines: the subject; the world it happens in; the carrier (one object or
-   shape the eye follows across the cuts: a sail, a pan, a sun disc); the signature shot (the
+   shape the eye follows across the cuts: a pan, a cursor, a sun disc); the signature shot (the
    one move people remember); how the ending echoes the opening.
 2. **Shot table**: per shot its time in beats, the object (a noun you can point at, never
    "title" or "background"), what it does (a verb; "appears" and "fades in" are not verbs),
@@ -515,12 +515,30 @@ to build it. It applies to `video`, `mobile-video` and `social-story` templates.
   to reveal, dive through a window or doorway in it, or let a cut-out of it act (it lifts off,
   becomes the next shot's foreground or wipes the frame).
 - Text behind the subject: plate, title, aligned cut-out. The cut-out never moves more than
-  3-4 px against its own plate (the subject is still in the plate); to move it freely,
-  transplant it onto another photo's empty plate with the same light.
+  3-4 px against its own plate (the subject is still in the plate).
+- Photo cut-outs: a design gesture works, a fake physical event does not (owner, 2026-11-15,
+  after the Golden Coast v2 boat). The test: does the move read as a design gesture or as a fake
+  physical event? Good: depth layers whose parallax moves with the camera; text behind the
+  subject; the subject as a wipe or mask; a gentle scale breathe or pop; the subject breaking
+  out of its frame or photo border; a cut-out on a flat colour, graphic or illustrated ground
+  (collage, sticker or magazine style, chosen on purpose); a cut-out product on a clean ground.
+  Bad: a cut-out pretending to move physically in its own photo world (a boat sailing, a car
+  driving, a person walking) with no wake, bob, shadow or motion blur; a cut-out moved off its
+  plate so that the original subject or a duplicate shows; a cut-out transplanted onto a photo
+  whose light, perspective or grain does not match; halo or jagged edges. Fake physics needs
+  footage or a drawn subject. `design check` warns `cutout-travel` (a warning, never an error)
+  when a cut-out travels more than about 3 % of the frame diagonal against its plate: look at it
+  with this test.
 - Montage grammar: on rhythmic music one photo per strong beat in a burst, neighbours
   conflicting in direction or light; on calm music longer shots, each with a real move.
 - Resolution honesty: library photos are 1536 px wide; keep a photo's scale under about 1.15
   and dive into shapes, cut-outs and mattes, not into photo pixels.
+
+**Drawn subjects** (owner verdict on the water-cycle trial, 2026-11-15: line drawings that look
+like a child drew them): name the illustration style (editorial line art, technical or
+isometric, naive children's) and hold it; one stroke-weight hierarchy; real proportions in one
+view; enough detail to read as the object; no wobbly primitives unless the style asks for them
+(AUTHORING.md recipe 28).
 
 **Realism** (owner feedback on the trial travel film, 2026-11-15: a low-resolution photo next to
 a crisp vector sun, a boat rushing in too fast)
@@ -547,5 +565,6 @@ a crisp vector sun, a boat rushing in too fast)
 - Floating, bobbing or pulsing titles; loops on type.
 - Every scene the same length, or cuts that ignore the music.
 - A blur or overshoot on everything, so it stops meaning speed or impact.
-- A cut-out sliding against its own photo; a photo zoomed past its pixels.
+- A cut-out faking a physical move in its photo (a duplicate showing, no wake or shadow); a photo
+  zoomed past its pixels.
 - Auto-animate's output shipped as the video's motion (AUTHORING.md, Motion recipes for video).

@@ -350,6 +350,7 @@ export async function mountInPage(
       file: tab.file,
       ...(tab.template && !tab.file ? { template: tab.template } : {}),
       ...(tab.file && (tab.saveAsFirst || tab.dirty) ? { unsaved: true } : {}),
+      ...(tab.chosen ? { chosen: true } : {}),
       platform,
       lang: currentLang(),
       onDirty: (dirty) => receiveMounted({ type: 'dirty', dirty }),

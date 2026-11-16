@@ -86,6 +86,8 @@ export interface LayerMeta {
   texts?: string[]
   /** a video clip played from its Play command, or a 3D clip (element id) */
   media?: string
+  /** the clip covers its box, cut at its edges (`MediaElement.fit`); else contained */
+  cover?: true
   /** a 3D clip (docs/spec/video.md, 12) or an artwork: ms into the page its clock starts */
   clock?: number
   /** an animated SVG editor picture: its frames are drawn on the page (svg-editor.md) */
@@ -175,7 +177,7 @@ export interface DrawOp {
   text?: string
   /** a playing clip: seconds into it (its picture replaces the poster), and its box */
   clip?: number
-  clipBox?: { matrix: Mat; w: number; h: number }
+  clipBox?: { matrix: Mat; w: number; h: number; cover?: true }
   /** CSS filters, outermost first */
   filters?: FilterFn[]
   /** soft masks, outermost first */
@@ -189,10 +191,11 @@ export interface DrawOp {
   /** pieces drawn right after the layer */
   pieces?: PieceOp[]
   /**
-   * motion blur (blur.ts): the layer drawn as the average of these `n` sub-frame ops (an op
-   * missing: not drawn then), then through a blur of `smear` output px
+   * motion blur (blur.ts): this op and the `count - 1` after it move together; they are
+   * drawn once and averaged over `moves` (page px → page px, one per sample across the
+   * shutter), then through a blur of `smear` output px
    */
-  trail?: { ops: DrawOp[]; n: number; smear?: number }
+  trail?: { count: number; moves: Mat[]; smear?: number }
   /** how it mixes with what is below (its chain's innermost blend; masks-blend.md 10.5) */
   blend?: BlendMode
 }
@@ -448,6 +451,7 @@ export function pageOps(
     if (clip != null && g) {
       op.clip = clip
       op.clipBox = { matrix: mul(matrix, g.box), w: g.w, h: g.h }
+      if (layer.cover) op.clipBox.cover = true
     }
     ops.push(op)
   })

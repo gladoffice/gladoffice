@@ -907,14 +907,14 @@ class EditorStore {
   }
 
   /**
-   * swap the picture inside image elements (fills placeholders), re-centering the crop;
+   * swap the picture inside image elements (fills placeholders and slots), re-centering the crop;
    * `picture` names a library picture the user chose (editors.md, Library pictures),
    * marked as chosen by hand. Without it the picture is the user's own.
    */
   setImageSource(ids: string[], src: string, aspect: number, picture?: string) {
     this.updateElements(ids, (el) => {
       if (el.type !== 'image') return
-      el.generated = undefined
+      el.generated = el.slot = undefined
       el.src = src
       if (picture) {
         el.picture = picture
