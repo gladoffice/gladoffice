@@ -516,6 +516,24 @@ describe('audio editor', () => {
     expect(encodeMp3.mock.calls.at(-1)).toContain(128)
   })
 
+  it('Save As MP3 takes the given bitrate', async () => {
+    stubOpusEncoder()
+    await open(wavFile())
+    const dialog = () => host.querySelector<HTMLElement>('[role="dialog"]')
+    encodeMp3.mockClear()
+    await expect(
+      handle!.save({ format: 'mp3', agent: true, settings: { bitrate: 256 } }),
+    ).resolves.toMatchObject({ name: 'voice.mp3' })
+    expect(dialog()).toBeNull()
+    expect(encodeMp3.mock.calls.at(-1)).toContain(256)
+    await handle!.save({ format: 'ogg', agent: true, settings: { bitrate: 96 } })
+    expect(encodeOpus.mock.calls.at(-1)).toContain(96000)
+    // a rate the format does not offer is not taken: the default
+    encodeMp3.mockClear()
+    await handle!.save({ format: 'mp3', agent: true, settings: { bitrate: 7 } })
+    expect(encodeMp3.mock.calls.at(-1)).toContain(192)
+  })
+
   it('a save says how many muted tracks were left out of the file', async () => {
     await open(wavFile())
     // an empty track counts for nothing, muted or not
