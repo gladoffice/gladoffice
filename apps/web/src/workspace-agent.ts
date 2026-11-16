@@ -10,6 +10,7 @@ import { getAgentAccess, instructionsPrompt } from '@gladoffice/ai-web/settings'
 import type { AgentSession, AgentSessionWorkspace } from '@gladoffice/ai-web/agent-session'
 import type { AgentAttachmentRegistry } from '@gladoffice/ai-web/agent-attachments'
 import { normalizeLang, type Lang } from '@gladoffice/i18n'
+import { ocrLanguagesFor } from '@gladoffice/i18n/ocr-languages'
 import type { AgentWriterHost } from './agent-writer-host'
 import { isWriterRequest, unavailableWriterEvent } from './agent-writer-rpc'
 import { createRemoteEditQueue, type RemoteEditQueue } from './agent-queue-rpc'
@@ -17,38 +18,6 @@ import type { AgentEditQueuePort, AgentTrackPort } from '@gladoffice/platform'
 import { createRemoteTrack, isAgentTrackEvent } from './agent-view-rpc'
 import { createAgentHostServer } from './agent-host-rpc'
 import type { EditorToShell, ShellToEditor } from './protocol'
-
-/**
- * OCR languages for a UI language: its bundled tessdata code first, then English
- * (the PDF editor ships tessdata for all 21 languages under pdf/tessdata).
- */
-const OCR_FOR_LANG: Record<Lang, string> = {
-  en: 'eng',
-  zh: 'chi_sim',
-  'zh-TW': 'chi_tra',
-  ja: 'jpn',
-  ko: 'kor',
-  fr: 'fra',
-  de: 'deu',
-  es: 'spa',
-  pt: 'por',
-  it: 'ita',
-  nl: 'nld',
-  pl: 'pol',
-  cs: 'ces',
-  ru: 'rus',
-  ar: 'ara',
-  he: 'heb',
-  hi: 'hin',
-  th: 'tha',
-  vi: 'vie',
-  id: 'ind',
-  ms: 'msa',
-}
-export function ocrLanguagesFor(lang: Lang): string[] {
-  const code = OCR_FOR_LANG[lang] ?? 'eng'
-  return code === 'eng' ? ['eng'] : [code, 'eng']
-}
 
 export interface WorkspaceAgentMount {
   readonly sessionId: string

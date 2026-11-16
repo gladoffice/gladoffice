@@ -3,7 +3,7 @@
   import { Bookmark, FileStack, MessageSquare, Paperclip, ShieldCheck } from 'lucide';
   import { viewStore, type LeftPanel as LeftPanelId } from '@/app/stores/viewStore';
   import { lang, t, watch } from '@/web-svelte/reactive';
-  import Icon from '@/web-svelte/Icon.svelte';
+  import Icon from '@gladoffice/ui/svelte/Icon.svelte';
   import SidebarResize from '@/web-svelte/SidebarResize.svelte';
   import PagesPanel from './PagesPanel.svelte';
   import BookmarksPanel from './BookmarksPanel.svelte';

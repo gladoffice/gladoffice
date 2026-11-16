@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { ScanText, X } from 'lucide';
-  import Icon from '@/web-svelte/Icon.svelte';
+  import Icon from '@gladoffice/ui/svelte/Icon.svelte';
   import { t, watch } from '@/web-svelte/reactive';
   import { documentStore } from '@/app/stores/documentStore';
   import { uiStore } from '@/app/stores/uiStore';

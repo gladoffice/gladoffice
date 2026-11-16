@@ -1975,8 +1975,8 @@ environment-free subpaths, whose own module is checked by the same rule:
 `@gladoffice/platform/{op-catalog, agent-surface, base64, zip-parts, trusted-types,
 timed-worker, features, text, text-legacy, escape, part-path}` (base64's `blobToDataUrl`
 alone uses the browser's `FileReader`) and the React-free `@gladoffice/ui` subpaths
-`font-list`, `pasted-html`, `safe-external-url`, `scroll-into-view`, `shape-clip`,
-`wordart-presets` and `toast-bus`. A relative import stays in the package or reaches another core
+`color`, `font-list`, `pasted-html`, `safe-external-url`, `scroll-into-view`, `shape-clip`,
+`shape-path`, `wordart-presets` and `toast-bus`. A relative import stays in the package or reaches another core
 package. A browser global (`window`, `document`, `navigator`, `localStorage`, `DOMParser`,
 `requestAnimationFrame`, `OffscreenCanvas`, `Worker`, …; also as `globalThis.x` or
 `self.x`) is used only where a `typeof` test of the bare global says it exists: the branch
@@ -2031,6 +2031,8 @@ everything it imports, is free of React and of the barrel
 | Subpath                                                      | Contents                                                                              |
 | ------------------------------------------------------------ | ------------------------------------------------------------------------------------- |
 | `@gladoffice/ui/svelte/Dropdown.svelte`                      | Themed select (`gs-dd` classes, `dropdown.css`)                                       |
+| `@gladoffice/ui/svelte/Icon.svelte`                          | A lucide icon from its data (status bars, the PDF and design editors)                 |
+| `@gladoffice/ui/modal`                                       | `modal` action (native modal `<dialog>`: Tab wrap, Escape, focus) and `onBackdrop`    |
 | `@gladoffice/ui/svelte/MenuSelect.svelte`                    | Ribbon dropdown anchored below its trigger (`menu-select` classes)                    |
 | `@gladoffice/ui/svelte/EditableMenuSelect.svelte`            | Font name and size box; Enter or clicking away commits, Escape reverts                |
 | `@gladoffice/ui/svelte/ColorPicker.svelte`                   | Word-style palette (`gcp-` classes, `color-picker.css`); labels and palette are props |
@@ -2041,9 +2043,12 @@ everything it imports, is free of React and of the barrel
 | `@gladoffice/ui/toast-bus`                                   | `showToast` (success, error, info), `setToastEmitter`; per editor frame               |
 | `@gladoffice/ui/FileMenu.svelte`                             | The shared File menu                                                                  |
 | `@gladoffice/ui/popover-dismiss`                             | `installPopoverDismiss`, `dismissPopover`, `closeOnEscape`                            |
-| `@gladoffice/ui/color-palette`                               | `THEME_COLORS`, `THEME_COLOR_SHADES`, `STANDARD_COLORS`                               |
+| `@gladoffice/ui/color`                                       | `parseHexColor`, `formatHex`, HSL and HSV conversions (the editors' colour maths)     |
+| `@gladoffice/ui/color-palette`                               | The Word palette rows, `swatchGridMove` (its arrow keys), `normalizeSwatchHex`        |
 | `@gladoffice/ui/shape-library`                               | `SHAPE_GALLERY_GROUPS`, `shapePreviewPath`, `shapePreviewBox`                         |
-| `@gladoffice/ui/shape-clip`                                  | `shapeClipCss`                                                                        |
+| `@gladoffice/ui/shape-clip`                                  | `shapeClipCss`, `resolveDrawRect` (Docs and Sheets shape draw)                        |
+| `@gladoffice/ui/shape-path`                                  | Preset shape path data shared by the gallery and Docs shapes (`primitiveShapePathD`)  |
+| `@gladoffice/ui/linked-picture`                              | `openLinkedPicture`: a Docs or Sheets picture in a linked Picture tab                 |
 | `@gladoffice/ui/symbol-fonts`                                | `isSymbolFontFamily`                                                                  |
 | `@gladoffice/ui/wheel-zoom`                                  | Wheel zoom and paging classifiers                                                     |
 | `@gladoffice/ui/font-list`, `@gladoffice/ui/wordart-presets` | Font lists, WordArt presets                                                           |

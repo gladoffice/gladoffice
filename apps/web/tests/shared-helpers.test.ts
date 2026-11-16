@@ -46,24 +46,55 @@ describe("the editors' shared helpers", () => {
       // artboard editor) that reports to it: each a chunk of its own otherwise
       'packages/ui/src/toast-bus.ts',
       'packages/ui/src/svelte/lazy-part.svelte.ts',
+      // the preset shape path data Docs' shapes (first open) and the shapes chunk share
+      'packages/ui/src/shape-path.ts',
+      // the linked-tab opener Docs' and Sheets' pictures load on use
+      'packages/ui/src/linked-picture.ts',
+      // the Roman and letter numbering Docs (notes, page numbers) and the design editor's
+      // list markers open with
+      'packages/i18n/src/numbering.ts',
+      // the modal dialog action every editor's dialogs use, and its Tab wrap
+      'packages/ui/src/modal.ts',
+      'packages/ui/src/dialog-tab.ts',
+      // the hex, HSL and HSV colour helpers of Sheets, the PDF, SVG, Music and design editors
+      'packages/ui/src/color.ts',
+      // the face loader from font bytes Docs and the PDF editor open documents with
+      'packages/fonts/src/face.ts',
     ]
     for (const file of files) {
       expect(editorHelpers.test(`/repo/${file}`)).toBe(true)
       expect(sharedHelpers.test(`/repo/${file}`)).toBe(false)
       expect(sharedLibraryChunk(`/repo/${file}`)).toBe('FileMenu')
-      // nothing outside @gladoffice/i18n, which is in the svelte chunk
+      // nothing outside @gladoffice/i18n and Svelte, which are in the svelte chunk, and the
+      // Tab wrap, which is in this one
       const imports = [
         ...readFileSync(resolve(repo, file), 'utf8').matchAll(
           /^\s*import\s(?!type\s)[^'"]*['"]([^'"]+)['"]/gm,
         ),
       ].map((match) => match[1])
       expect(
-        imports.every((name) => name === './index' || name === '@gladoffice/ui/toast-bus'),
+        imports.every((name) =>
+          ['./index', '@gladoffice/ui/toast-bus', './dialog-tab', 'svelte/events'].includes(name!),
+        ),
       ).toBe(true)
     }
     // the package part path loads on use only (PowerPoint and 3D import)
     expect(editorHelpers.test('/repo/packages/platform/src/part-path.ts')).toBe(false)
     expect(editorHelpers.test('/repo/packages/platform/tests/escape.test.ts')).toBe(false)
+  })
+})
+
+describe("the shell's language helpers", () => {
+  it('the OCR language map joins the svelte chunk with the i18n core it imports', () => {
+    expect(sharedLibraryChunk('/repo/packages/i18n/src/ocr-languages.ts')).toBe('svelte')
+    expect(sharedLibraryChunk('/repo/packages/i18n/src/index.ts')).toBe('svelte')
+    const imports = [
+      ...readFileSync(resolve(repo, 'packages/i18n/src/ocr-languages.ts'), 'utf8').matchAll(
+        /^\s*import\s(?!type\s)[^'"]*['"]([^'"]+)['"]/gm,
+      ),
+    ].map((match) => match[1])
+    expect(imports).toEqual(['./index'])
+    expect(sharedLibraryChunk('/repo/packages/i18n/tests/ocr-languages.test.ts')).not.toBe('svelte')
   })
 })
 

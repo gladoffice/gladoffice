@@ -2,6 +2,7 @@
 // Portions Copyright (c) Stirling PDF contributors. Licensed under the MIT License.
 // Derived from frontend/editor/src/core/tools/pdfTextEditor of https://github.com/Stirling-Tools/stirling-pdf (commit 21b53c2).
 import type { WrappedPdfiumModule } from '@embedpdf/pdfium';
+import { loadFontFace } from '@gladoffice/fonts/face';
 import { browserFont } from '@/engine/fonts/browserFont';
 
 // The overlay used to collapse every document font to one of three generic CSS
@@ -34,26 +35,22 @@ export function registerEmbeddedFace(m: WrappedPdfiumModule, fontPtr: number): v
   const bornAt = generation;
   faceBytesHeld += held;
 
-  let face: FontFace;
-  try {
-    face = new FontFace(embeddedFaceFamily(fontPtr), bytes);
-  } catch {
+  const loading = loadFontFace(embeddedFaceFamily(fontPtr), bytes);
+  if (!loading) {
     faceBytesHeld -= held;
     return;
   }
-  faces.set(fontPtr, face);
-  void face
-    .load()
-    .then(() => {
-      if (bornAt !== generation) return;
-      document.fonts.add(face);
-      loaded.add(fontPtr);
-      notifyFaceLoaded();
-    })
-    .catch(() => {
-      faces.delete(fontPtr);
-      if (bornAt === generation) faceBytesHeld -= held;
-    });
+  void loading.then((face) => {
+    if (bornAt !== generation) return;
+    if (!face) {
+      faceBytesHeld -= held;
+      return;
+    }
+    faces.set(fontPtr, face);
+    document.fonts.add(face);
+    loaded.add(fontPtr);
+    notifyFaceLoaded();
+  });
 }
 
 export function isEmbeddedFaceReady(fontPtr: number): boolean {

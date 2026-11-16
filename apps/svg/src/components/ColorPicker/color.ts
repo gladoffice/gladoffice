@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { parseHexColor } from '@gladoffice/ui/color'
 import type { Paint } from '../../model/types'
 
 /** Colour conversions behind the colour picker. */
@@ -8,11 +9,6 @@ interface RGBA {
   g: number
   b: number
   a: number
-}
-interface HSV {
-  h: number
-  s: number
-  v: number
 }
 
 export function clamp(value: number, min = 0, max = 1): number {
@@ -26,22 +22,8 @@ function byte(value: number): string {
 }
 
 export function parseColor(color: string): RGBA {
-  const hex = color.trim().match(/^#([\da-f]{3}|[\da-f]{6})$/i)
-  if (hex) {
-    const value =
-      hex[1].length === 3
-        ? hex[1]
-            .split('')
-            .map((part) => part + part)
-            .join('')
-        : hex[1]
-    return {
-      r: Number.parseInt(value.slice(0, 2), 16),
-      g: Number.parseInt(value.slice(2, 4), 16),
-      b: Number.parseInt(value.slice(4, 6), 16),
-      a: 1,
-    }
-  }
+  const hex = parseHexColor(color)
+  if (hex) return hex
   const rgb = color.match(
     /^rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)(?:\s*,\s*([\d.]+))?\s*\)$/i,
   )
@@ -60,37 +42,6 @@ export function rgbaString(color: RGBA): string {
   return color.a >= 0.999
     ? hexColor(color)
     : `rgba(${Math.round(color.r)},${Math.round(color.g)},${Math.round(color.b)},${Number(color.a.toFixed(3))})`
-}
-
-export function rgbToHsv(color: RGBA): HSV {
-  const r = color.r / 255
-  const g = color.g / 255
-  const b = color.b / 255
-  const max = Math.max(r, g, b)
-  const min = Math.min(r, g, b)
-  const delta = max - min
-  let h = 0
-  if (delta !== 0) {
-    if (max === r) h = 60 * (((g - b) / delta) % 6)
-    else if (max === g) h = 60 * ((b - r) / delta + 2)
-    else h = 60 * ((r - g) / delta + 4)
-  }
-  return { h: h < 0 ? h + 360 : h, s: max === 0 ? 0 : delta / max, v: max }
-}
-
-export function hsvToRgb(hsv: HSV, alpha: number): RGBA {
-  const chroma = hsv.v * hsv.s
-  const section = hsv.h / 60
-  const x = chroma * (1 - Math.abs((section % 2) - 1))
-  const m = hsv.v - chroma
-  let rgb: [number, number, number]
-  if (section < 1) rgb = [chroma, x, 0]
-  else if (section < 2) rgb = [x, chroma, 0]
-  else if (section < 3) rgb = [0, chroma, x]
-  else if (section < 4) rgb = [0, x, chroma]
-  else if (section < 5) rgb = [x, 0, chroma]
-  else rgb = [chroma, 0, x]
-  return { r: (rgb[0] + m) * 255, g: (rgb[1] + m) * 255, b: (rgb[2] + m) * 255, a: alpha }
 }
 
 export function paintPreview(paint: Paint): string {

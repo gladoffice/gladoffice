@@ -4,6 +4,7 @@
  * pdf-lib: the SVG VexFlow drew (music glyphs already outlined) becomes vector paths,
  * its words real text in subset Source Serif 4 with the GladOffice script fallback.
  */
+import { parseHexColor } from '@gladoffice/ui/color'
 import type { PDFDocument, PDFFont, PDFPage } from 'pdf-lib'
 import type { PrintedSystem, ScoreMeta } from './score-export'
 
@@ -226,15 +227,8 @@ export function parseColor(value: string | null): [number, number, number] | nul
   if (!value || value === 'none' || value === 'transparent') return null
   const v = value.trim().toLowerCase()
   if (v === 'white') return [1, 1, 1]
-  let hex = /^#([0-9a-f]{3,8})$/.exec(v)?.[1]
-  if (hex) {
-    if (hex.length <= 4) hex = [...hex.slice(0, 3)].map((c) => c + c).join('')
-    return [0, 2, 4].map((at) => parseInt(hex!.slice(at, at + 2), 16) / 255) as [
-      number,
-      number,
-      number,
-    ]
-  }
+  const hex = parseHexColor(v)
+  if (hex) return [hex.r / 255, hex.g / 255, hex.b / 255]
   const rgb = /^rgba?\(([^)]*)\)/.exec(v)?.[1]
   if (rgb) {
     const parts = rgb

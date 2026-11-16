@@ -116,6 +116,37 @@ export function findPivotAtSelection(ctx: PivotActionContext): FoundPivot | null
   })
 }
 
+/**
+ * A rebuilt definition (grown by a refresh, or re-filtered by a slicer) and its new output
+ * area take over: later refreshes, edit protection and the sheet's pivot range follow them.
+ */
+function adoptPivotOutput(
+  state: LazyWorkbookState,
+  sheetMeta: WorkbookFile['sheets'][number],
+  pivot: FoundPivot['pivot'],
+  definition: object,
+  bounds: ReturnType<typeof parseRange>,
+  newOutputRef: string,
+): void {
+  state.pivotDefinitions.set(pivot.path, {
+    ...definition,
+    outputRef: newOutputRef,
+  } as WorkbookPivotDefinition)
+  const newBounds = parseRange(newOutputRef)
+  const staleRange = sheetMeta.pivotRanges.find(
+    (range) =>
+      range.startRow === bounds.startRow &&
+      range.startColumn === bounds.startColumn &&
+      range.endRow === bounds.endRow &&
+      range.endColumn === bounds.endColumn,
+  )
+  if (staleRange) {
+    staleRange.endRow = newBounds.endRow
+    staleRange.endColumn = newBounds.endColumn
+  }
+  pivot.outputRef = newOutputRef
+}
+
 /// Recomputes every pivot table on the sheet from fresh source values and
 /// writes the data area back (journaled like manual edits). The layout is
 /// the file's own — drift fails closed inside the engine.
@@ -183,25 +214,7 @@ export function refreshPivotTables(ctx: PivotActionContext, sheetId: string): nu
         // pivot-engine TODO).
         recordPivotRefreshUpdate(state.editJournal, pivot.cachePath, sheetId, newOutputRef)
       }
-      // The grown definition (with the new outputRef) takes over subsequent
-      // refreshes and edit protection.
-      state.pivotDefinitions.set(pivot.path, {
-        ...grown,
-        outputRef: newOutputRef,
-      } as WorkbookPivotDefinition)
-      const newBounds = parseRange(newOutputRef)
-      const staleRange = sheetMeta.pivotRanges.find(
-        (range) =>
-          range.startRow === bounds.startRow &&
-          range.startColumn === bounds.startColumn &&
-          range.endRow === bounds.endRow &&
-          range.endColumn === bounds.endColumn,
-      )
-      if (staleRange) {
-        staleRange.endRow = newBounds.endRow
-        staleRange.endColumn = newBounds.endColumn
-      }
-      pivot.outputRef = newOutputRef
+      adoptPivotOutput(state, sheetMeta, pivot, grown, bounds, newOutputRef)
     }
     if (pivot.cachePath !== null) {
       recordPivotCacheRefresh(state.editJournal, pivot.cachePath)
@@ -508,34 +521,48 @@ function fieldsWithFilterPanel(ctx: PivotActionContext, pivotPath: string): Set<
   return taken
 }
 
-/// Insert slicer: when the cursor hits a pivot, open the field picker
-/// (row/column/report-filter dimension fields).
-export function handleOpenSlicerPicker(ctx: PivotActionContext): void {
-  const state = ctx.lazyWorkbookRef.current
-  if (!state) {
+/** The pivot at the selection for a field picker, or null once the user is told why not. */
+function pickerPivot(
+  ctx: PivotActionContext,
+): { found: FoundPivot; definition: WorkbookPivotDefinition; taken: Set<number> } | null {
+  if (!ctx.lazyWorkbookRef.current) {
     ctx.setMessage(t('appSlicerNeedsFile'))
-    return
+    return null
   }
   const found = findPivotAtSelection(ctx)
   if (!found) {
     ctx.setMessage(t('appCursorNotInPivot'))
-    return
+    return null
   }
   if (!found.definition) {
     ctx.setMessage(t('appPivotDefNotLoaded'))
-    return
+    return null
   }
-  const definition = found.definition
-  const taken = fieldsWithFilterPanel(ctx, found.pivot.path)
-  const seen = new Set<number>()
-  const fields: { field: number; name: string }[] = []
-  for (const field of [
+  return {
+    found,
+    definition: found.definition,
+    taken: fieldsWithFilterPanel(ctx, found.pivot.path),
+  }
+}
+
+/** The pivot's row, column and report-filter fields, each once. */
+function dimensionFields(definition: WorkbookPivotDefinition): number[] {
+  const fields = [
     ...definition.rowFields,
     ...definition.colFields,
     ...definition.pageFields.map((page) => page.field),
-  ]) {
-    if (field < 0 || seen.has(field)) continue
-    seen.add(field)
+  ]
+  return [...new Set(fields.filter((field) => field >= 0))]
+}
+
+/// Insert slicer: when the cursor hits a pivot, open the field picker
+/// (row/column/report-filter dimension fields).
+export function handleOpenSlicerPicker(ctx: PivotActionContext): void {
+  const picked = pickerPivot(ctx)
+  if (!picked) return
+  const { found, definition, taken } = picked
+  const fields: { field: number; name: string }[] = []
+  for (const field of dimensionFields(definition)) {
     fields.push({
       field,
       name: definition.fields[field]?.name ?? t('appFieldN', { n: field + 1 }),
@@ -642,23 +669,7 @@ function applySlicerSelection(
       recordPivotRefreshUpdate(state.editJournal, pivot.cachePath, slicer.sheetId, newOutputRef)
       recordPivotCacheRefresh(state.editJournal, pivot.cachePath)
     }
-    state.pivotDefinitions.set(pivot.path, {
-      ...next,
-      outputRef: newOutputRef,
-    } as WorkbookPivotDefinition)
-    const newBounds = parseRange(newOutputRef)
-    const staleRange = sheetMeta.pivotRanges.find(
-      (range) =>
-        range.startRow === bounds.startRow &&
-        range.startColumn === bounds.startColumn &&
-        range.endRow === bounds.endRow &&
-        range.endColumn === bounds.endColumn,
-    )
-    if (staleRange) {
-      staleRange.endRow = newBounds.endRow
-      staleRange.endColumn = newBounds.endColumn
-    }
-    pivot.outputRef = newOutputRef
+    adoptPivotOutput(state, sheetMeta, pivot, next, bounds, newOutputRef)
     ctx.setPendingEdits(journalSize(state.editJournal))
     return null
   } catch (error) {
@@ -724,31 +735,11 @@ export function handleRemoveSlicer(ctx: PivotActionContext, slicerId: string): v
 /// Insert timeline: like the slicer picker, but only ungrouped fields whose
 /// non-blank cache items all parse as dates qualify.
 export function handleOpenTimelinePicker(ctx: PivotActionContext): void {
-  const state = ctx.lazyWorkbookRef.current
-  if (!state) {
-    ctx.setMessage(t('appSlicerNeedsFile'))
-    return
-  }
-  const found = findPivotAtSelection(ctx)
-  if (!found) {
-    ctx.setMessage(t('appCursorNotInPivot'))
-    return
-  }
-  if (!found.definition) {
-    ctx.setMessage(t('appPivotDefNotLoaded'))
-    return
-  }
-  const definition = found.definition
-  const taken = fieldsWithFilterPanel(ctx, found.pivot.path)
-  const seen = new Set<number>()
+  const picked = pickerPivot(ctx)
+  if (!picked) return
+  const { found, definition, taken } = picked
   const fields: { field: number; name: string }[] = []
-  for (const field of [
-    ...definition.rowFields,
-    ...definition.colFields,
-    ...definition.pageFields.map((page) => page.field),
-  ]) {
-    if (field < 0 || seen.has(field)) continue
-    seen.add(field)
+  for (const field of dimensionFields(definition)) {
     const meta = definition.fields[field]
     if (!meta || meta.grouping !== undefined) continue
     if (timelineDomainOf(meta.sharedItems, definition.fieldItems[field] ?? []) === null) continue
