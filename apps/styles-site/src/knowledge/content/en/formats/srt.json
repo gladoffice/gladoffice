@@ -146,11 +146,5 @@
       ]
     }
   ],
-  "related": [
-    "formats/vtt",
-    "formats/mp4",
-    "formats/txt",
-    "apps/video",
-    "apps/text"
-  ]
+  "related": ["formats/vtt", "formats/mp4", "formats/txt"]
 }

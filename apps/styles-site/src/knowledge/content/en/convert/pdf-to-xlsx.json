@@ -2,7 +2,7 @@
   "title": "Convert PDF to Excel free in your browser, no upload | GladOffice",
   "description": "Turn the tables in a PDF into Excel cells on your own device. Numbers, percentages and currency become real numbers. Free, in your browser, no upload.",
   "h1": "Convert PDF to Excel",
-  "lead": "Get the tables out of a PDF and into an `.xlsx` workbook you can sort and calculate with. The conversion runs in your browser.",
+  "lead": "Get the tables out of a PDF and into an `.xlsx` workbook you can sort and calculate with.",
   "app": "pdf",
   "why": {
     "h2": "Why convert PDF to Excel",
@@ -13,16 +13,10 @@
   },
   "steps": [
     {
-      "title": "Open the PDF app",
-      "text": "Press **Open PDF** on this page.",
-      "src": [
-        "docs/spec/shell.md › New links (PDF)"
-      ]
-    },
-    {
       "title": "Open your PDF",
-      "text": "Choose **Open PDF**, or drop the `.pdf` file on the window.",
+      "text": "Press **Open PDF** on this page, then choose **Open PDF**, or drop the `.pdf` file on the window.",
       "src": [
+        "docs/spec/shell.md › New links (PDF)",
         "apps/pdf/src/locales/en.json welcome.open, welcome.dropHint"
       ]
     },
@@ -36,7 +30,7 @@
     },
     {
       "title": "Save the workbook",
-      "text": "Choose where to save `<name>.xlsx`. Your PDF is not changed.",
+      "text": "Choose where to save `<name>.xlsx`.",
       "src": [
         "apps/pdf/src/app/convert/convertActions.ts toOffice"
       ]

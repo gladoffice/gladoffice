@@ -430,7 +430,7 @@ export default {
   footerAbout: 'Tentang',
   footerLicenses: 'Lisensi',
   footerStyles: 'Gaya',
-  footerKnowledge: 'Knowledge',
+  footerKnowledge: 'Panduan',
   opensInNewTab: 'terbuka di tab baru',
   offlineFiles:
     'File offline untuk format lama, pengenalan teks, dan penghapusan latar belakang: {size}',

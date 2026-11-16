@@ -13,16 +13,10 @@
   },
   "steps": [
     {
-      "title": "Open the Document app",
-      "text": "Press **Open Document** on this page.",
-      "src": [
-        "docs/spec/shell.md › New links"
-      ]
-    },
-    {
       "title": "Open the Word file",
-      "text": "Choose File › Open…, or drop the `.docx` file on the window.",
+      "text": "Press **Open Document** on this page, then choose File › Open…, or drop the `.docx` file on the window.",
       "src": [
+        "docs/spec/shell.md › New links",
         "docs/spec/shell.md › Dropping files anywhere opens them"
       ]
     },
@@ -36,7 +30,7 @@
     },
     {
       "title": "Save the file",
-      "text": "Pick where to save. The Word document is not changed.",
+      "text": "Pick where to save.",
       "src": [
         "docs/spec/editors.md › Docs UI (exports use EditorContext.exportFile)"
       ]
@@ -99,11 +93,13 @@
     {
       "h2": "Clean HTML for editing",
       "paragraphs": [
-        "The export keeps the look of the document. If you want plain, semantic HTML to paste into a website builder or edit by hand, choose File › Save As… › Web Page (.html) instead. That page keeps the text and basic structure only, and the tab then edits the HTML file."
+        "The export keeps the look of the document. If you want plain, semantic HTML to paste into a website builder or edit by hand, choose File › Save As… › Web Page (.html) instead. That page keeps the text and basic structure only."
       ],
       "src": [
         "apps/web/src/i18n/en.ts saveFormat_html, saveFormatNoticeLossy",
-        "docs/spec/docs-format-entry.md"
+        "docs/spec/docs-format-entry.md",
+        "apps/docs/src/web/save-as.ts docsSaveFormats (txt, md and html are export: a copy)",
+        "docs/spec/shell.md › Save as type (A lossy Save As writes a copy)"
       ]
     }
   ],

@@ -2,7 +2,7 @@
   "title": "Convert JPG to PNG free, lossless, in your browser | GladOffice",
   "description": "Convert JPG photos to lossless PNG on your own device, so later edits lose nothing more. Free, no upload, no account. What changes, steps and answers.",
   "h1": "Convert JPG to PNG",
-  "lead": "Save a JPG as a PNG so that further edits do not add more compression. The Image app does it in your browser, on your device.",
+  "lead": "Save a JPG as a PNG so that further edits do not add more compression.",
   "app": "image",
   "why": {
     "h2": "Why convert JPG to PNG",
@@ -13,17 +13,11 @@
   },
   "steps": [
     {
-      "title": "Open the Image app",
-      "text": "Press **Open Image** on this page. A new, blank image opens.",
+      "title": "Open the JPG",
+      "text": "Press **Open Image** on this page, then choose File › Open… and pick the `.jpg` or `.jpeg` file.",
       "src": [
         "docs/spec/shell.md › New links",
-        "apps/web/src/new-links.ts picture (aliases image, photo)"
-      ]
-    },
-    {
-      "title": "Open the JPG",
-      "text": "Choose File › Open… and pick the `.jpg` or `.jpeg` file.",
-      "src": [
+        "apps/web/src/new-links.ts picture (aliases image, photo)",
         "packages/ui/src/strings-file-menu.ts open",
         "apps/web/src/file-kind.ts picture (jpg, jpeg)"
       ]
@@ -38,7 +32,7 @@
     },
     {
       "title": "Save as PNG",
-      "text": "Choose File › Save As…, pick **PNG Image (.png)** under **Save as type**, and choose where to save it. The JPG is not changed.",
+      "text": "Choose File › Save As…, pick **PNG Image (.png)** under **Save as type**, and choose where to save it.",
       "src": [
         "packages/ui/src/strings-file-menu.ts saveAs",
         "apps/web/src/i18n/en.ts saveFormat_png",
@@ -52,12 +46,6 @@
       "src": [
         "packages/image-editor/src/codec.ts encode (image/png)",
         "general: PNG lossless compression, W3C PNG specification"
-      ]
-    },
-    {
-      "text": "The pixel size, up to 4096 pixels on the longer side.",
-      "src": [
-        "packages/image-editor/src/doc.ts MAX_SIDE"
       ]
     },
     {

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // A text field → safe HTML (docs/spec/knowledge-site.md, Text): `**bold**`, `` `code` `` and
 // `[label](target)`, nothing else; every other character is text. A target is a page id
-// (resolved by the caller), a path of the main site (`/privacy`) or an `https://` address,
+// (resolved by the caller), a path of the main site (`/privacy`, `/#/install`) or an `https://` address,
 // which opens in a new tab.
 
 export const escapeHtml = (s: string) =>
@@ -17,7 +17,8 @@ export class TextError extends Error {}
 /** the kind of a link target */
 export function targetKind(target: string): 'external' | 'site' | 'page' | undefined {
   if (/^https:\/\/[^\s"<>]+$/.test(target)) return 'external'
-  if (/^\/[a-z0-9/_.-]*$/i.test(target)) return 'site'
+  // a main-site path, or an app route of the main site (`/#/install`)
+  if (/^\/[a-z0-9/_.-]*(?:#[a-z0-9/_-]*)?$/i.test(target)) return 'site'
   if (/^[a-z]+(?:\/[a-z0-9-]+)?$/.test(target)) return 'page'
   return undefined
 }

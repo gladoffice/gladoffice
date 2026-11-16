@@ -721,8 +721,9 @@ and keeps focus and its link` (`e2e/web/home-card-move.spec.ts`).
       `.docx .docm .dotx .dotm .doc .odt .rtf`; Spreadsheet `.xlsx .xlsm .csv .tsv .xls .ods`;
       Presentation `.pptx .glad .pptm .ppsx .ppt .odp` (a new deck saves as `.glad`);
       Design, Website & App and Video `.glad`; PDF `.pdf`; Code & Text `.md .txt .html` and the
-      other text formats it lists; Music `.musicxml .gladmusic .mid .mxl .abc` (owner
-      decision, 2026-10-26).
+      other text formats it lists; Music `.musicxml .gladmusic .mid .abc` (owner
+      decision, 2026-10-26; `.mxl` left out on 2026-11-16: Music opens it but its Export
+      writes plain `.musicxml`, so it is `openOnly`).
     - **End bubble, exports only**: formats the editor writes but does not open, true to its export menus
       and Save As (`exports` on `homeCategories`): Document `.pdf .html .png`; Spreadsheet
       `.pdf`; Presentation `.pdf .html .mp4 .png`; Design `.png .jpg .pdf .svg`; Website &
@@ -1854,6 +1855,9 @@ of New links); the static site pages (About, Privacy, …) do not read them.
   `tools/serve-static.mjs`, which follows the build's `_redirects`; nginx needs
   `$is_args$args`; `apps/web/STATIC-HOSTING.md`). The service worker answers the same redirect
   offline and serves the cached shell for a navigation to the app's own address with a query.
+- **`/#/install`** opens the Install dialog over Home, from any page or site of ours
+  (Install › Address); unlike the parameters above it stays in the address while the dialog
+  is open.
 - **Used once.** Before the first render the app removes `lang`, `template`, `format` and `style` from the address
   with `history.replaceState`, keeping the hash route and any other parameter, so a reload or
   Back never switches the language again or makes a second document; the new document's tab then
@@ -2349,6 +2353,19 @@ dialog, without ever blocking the page (owner decision, 2026-11-10: it replaces 
   iOS), the hint is gone and the About and palette entries read **Offline use** and open
   the same dialog in its installed state. Installing (`appinstalled`) switches them at
   once.
+- **Address** (owner decision, 2026-11-16). The dialog has a fixed, linkable hash route,
+  `#/install` (`INSTALL_ROUTE`, `apps/web/src/install.ts`), so other pages can link to it
+  (the Knowledge site's "Works offline" card links to `/#/install`). Opening that address
+  (a cold load, an edited address, Back or Forward) shows the dialog over Home; closing it
+  leaves Home's address. Every entry that opens the dialog sets the address too: About's
+  **Install** (or **Offline use**, or the desktop app's **Updates and storage**) and the
+  hint's **How to install** are `<a href="#/install">` links that handle only an unmodified
+  primary click in place (`plainClick`, Links to routes), over whatever is in front, with a
+  history entry of their own, so Back or closing returns to the address it was opened over;
+  a modified click opens the address in a new tab. The palette's entry and the hidden-items
+  dropdown's Open do the same through `openInstall`. Any other address closes the dialog.
+  The music library's address works the same way (`apps/web/src/lib/hash-overlay.ts`).
+  In the desktop app the address opens Updates and storage, the dialog in its place.
 - **The hint** has a close button; closing it puts it in Home's hidden-items dropdown
   and stores the choice with the Home layout. Restore returns the hint; Open shows the
   dialog. It never shows where the browser cannot install (desktop Firefox outside
@@ -2495,7 +2512,8 @@ dialog, without ever blocking the page (owner decision, 2026-11-10: it replaces 
   the choice lives in one place, `markIcon` in `InstallDialog.svelte`). Each mark cell
   carries its meaning as its accessible label and title. Colours come from the theme
   tokens; every button and link has the pointer cursor.
-- Tests (`apps/web/tests/install.test.ts`): `detects the browser and system from client
+- Tests (`apps/web/tests/install.test.ts`): `the install route names the Install dialog and
+nothing else`, `detects the browser and system from client
 hints, else the user agent`, `an iPad asking for the desktop page gets the iOS steps`,
   `each browser and system gets its own steps first`, `an installed app or the desktop
 app shows no install entry`, `the hint hides once dismissed and where installing is
@@ -2509,7 +2527,10 @@ downloads deletes every cache but the shell's and nothing else`, `clearing all d
 every cache, database and storage of the origin and unregisters the worker`;
   (`apps/web/tests/offline-plan.test.ts`) `the offline plan lists the converter, every OCR
 language and the cut-out's WebAssembly build with their sizes`. Home storage acceptance:
-  `Home choices remain usable when browser storage is blocked` (`apps/web/tests/components/home.test.ts`). Acceptance
+  `Home choices remain usable when browser storage is blocked` (`apps/web/tests/components/home.test.ts`);
+  (`apps/web/tests/components/install-route.test.ts`) `opening Install adds #/install, and
+closing it returns to the address it was opened over`, `the #/install address opens Install
+over Home, and closing it leaves Home`. Acceptance
   (`e2e/web/install-guide.spec.ts`, Chromium): `the About dialog's Install opens the
 comparison with the reader's system first`, `without an install prompt the install
 buttons show the reader's steps`, `without an install prompt the install buttons show the
@@ -2517,7 +2538,9 @@ reader's steps (Safari emulated)`, `the Install dialog keeps its title and close
 visible while its content scrolls`, `clearing offline downloads keeps a recovery copy`, `clearing all data
 removes the recovery copy after the confirmation`, `the full web app downloads every feature with
 progress and Cancel`, `the installed app shows the full and light switch`, `the Home
-install hint opens the dialog and stays dismissed after a reload`.
+install hint opens the dialog and stays dismissed after a reload`, `the #/install address
+opens the Install dialog over Home from a cold load and closing it leaves Home`, `About's
+Install is a link to #/install and Back closes the dialog`.
 
 ## Focus
 

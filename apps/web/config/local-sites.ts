@@ -29,7 +29,7 @@ const TYPES: Record<string, string> = {
   '.woff2': 'font/woff2',
 }
 
-const isFile = (path: string) => existsSync(path) && statSync(path).isFile()
+const isFile = (path: string) => statSync(path, { throwIfNoEntry: false })?.isFile() ?? false
 
 /**
  * The file a path of a site's folder `root` is served from, as the host finds it: the file
@@ -77,12 +77,16 @@ function sitesMiddleware(repoRoot: string): Connect.NextHandleFunction {
     const found = sitePageFile(root, pathname)
     for (const [name, value] of Object.entries(headersForPath(rules.get(root)!(), pathname)))
       response.setHeader(name, value)
-    if (!found) {
+    // a file a rebuild removed after the lookup is a 404 too, never a crash
+    let body: Buffer | undefined
+    try {
+      body = found && readFileSync(found.file)
+    } catch {}
+    if (!found || !body) {
       response.statusCode = 404
       response.end()
       return
     }
-    const body = readFileSync(found.file)
     const etag = `"${createHash('sha1').update(body).digest('hex')}"`
     response.setHeader('ETag', etag)
     response.setHeader('Content-Type', TYPES[extname(found.file)] ?? 'application/octet-stream')

@@ -59,7 +59,8 @@
   import TabMenu, { type TabMenuItem } from './TabMenu.svelte'
   import { newLibraryFiles, openMusicLibrary } from '../lib/music-library.svelte'
   import { createNew, createNewFrom, openImageLibrary, openSceneList } from '../lib/new-link.svelte'
-  import { install, installHintShown } from '../lib/install.svelte'
+  import { INSTALL_ROUTE } from '../install'
+  import { install, installHintShown, openInstall } from '../lib/install.svelte'
   import { openHomePage, ui } from '../lib/ui.svelte'
   import { homePageCards } from '../shell-registry'
 
@@ -266,7 +267,7 @@
     // Music and Templates open their libraries (the Music card shares the section's id)
     if (id === 'music') return openMusicLibrary()
     if (id === 'templates') ui.templateLink = templateRoute(readHashRoute(galleryRoute()))
-    else if (id === 'install') install.open = true
+    else if (id === 'install') openInstall()
     else {
       const page = homePageCards.find((card) => card.id === id)
       if (page) return openHomePage(page.id)
@@ -723,8 +724,11 @@
         >{t('installHint')}{#if install.copiesExpire}
           {t('safariKeepsCopies')}{/if}</span
       >
-      <button class="quiet-button" id="install-hint-open" onclick={() => (install.open = true)}
-        >{t('installHintAction')}</button
+      <a
+        class="quiet-button"
+        id="install-hint-open"
+        href={INSTALL_ROUTE}
+        onclick={(event) => follow(event, openInstall)}>{t('installHintAction')}</a
       >
       <button
         class="icon-button"

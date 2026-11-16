@@ -206,7 +206,7 @@ export default {
   navAbout: 'О GladOffice',
   navPrivacy: 'Конфиденциальность',
   navStyles: 'Стили',
-  navKnowledge: 'Knowledge',
+  navKnowledge: 'База знаний',
   language: 'Язык',
   themeToLight: 'Переключить на светлую тему',
   themeToDark: 'Переключить на тёмную тему',

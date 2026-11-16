@@ -2,7 +2,7 @@
   "title": "Convert OBJ to GLB free, in your browser, no upload | GladOffice",
   "description": "Pack an OBJ model into one GLB file for the web, AR or a game engine, on your own device. Shapes, names and vertex colours kept. Free, no upload, no account.",
   "h1": "Convert OBJ to GLB",
-  "lead": "Turn a Wavefront OBJ into a single GLB file that web viewers and game engines load. The conversion runs in your browser.",
+  "lead": "Turn a Wavefront OBJ into a single GLB file that web viewers and game engines load.",
   "app": "model",
   "why": {
     "h2": "Why convert OBJ to GLB",
@@ -14,17 +14,11 @@
   },
   "steps": [
     {
-      "title": "Open the 3D Model app",
-      "text": "Press **Open 3D Model** on this page. GladOffice asks you for a model file.",
+      "title": "Choose your OBJ",
+      "text": "Press **Open 3D Model** on this page, then pick the `.obj` file. If it names an `.mtl` file, the viewer lists it under the model as not loaded.",
       "src": [
         "docs/spec/viewers.md › The viewer frame",
-        "apps/web/src/new-links.ts viewerKinds"
-      ]
-    },
-    {
-      "title": "Choose your OBJ",
-      "text": "Pick the `.obj` file. If it names an `.mtl` file, the viewer lists it under the model as not loaded.",
-      "src": [
+        "apps/web/src/new-links.ts viewerKinds",
         "packages/viewer-model/src/load.ts mtllib",
         "packages/viewer-model/src/locales/en.ts missing"
       ]

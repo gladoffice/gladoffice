@@ -2,7 +2,7 @@
   "title": "Convert DOCX to RTF free, Word to Rich Text online | GladOffice",
   "description": "Save a Word DOCX as Rich Text Format for older programs, WordPad or systems that only accept RTF. In your browser, no upload, no account.",
   "h1": "Convert DOCX to RTF",
-  "lead": "Save a Word document as Rich Text Format, which almost every word processor and many older systems accept. The file is written in your browser.",
+  "lead": "Save a Word document as Rich Text Format, which almost every word processor and many older systems accept.",
   "app": "doc",
   "why": {
     "h2": "Why convert DOCX to RTF",
@@ -13,16 +13,10 @@
   },
   "steps": [
     {
-      "title": "Open the Document app",
-      "text": "Press **Open Document** on this page.",
-      "src": [
-        "docs/spec/shell.md › New links"
-      ]
-    },
-    {
       "title": "Open the Word file",
-      "text": "Choose File › Open…, or drop the `.docx` file on the window.",
+      "text": "Press **Open Document** on this page, then choose File › Open…, or drop the `.docx` file on the window.",
       "src": [
+        "docs/spec/shell.md › New links",
         "docs/spec/shell.md › Dropping files anywhere opens them"
       ]
     },

@@ -2,7 +2,7 @@
   "title": "Convert CSV to TSV free, commas to tabs, no upload | GladOffice",
   "description": "Turn a comma or semicolon CSV into a tab-separated TSV in your browser. Quoted fields are unpacked correctly, UTF-8 output. Free, no upload, no account.",
   "h1": "Convert CSV to TSV",
-  "lead": "Make a tab-separated copy of a CSV file, for tools that expect tabs or for data full of commas. Everything happens in your browser.",
+  "lead": "Make a tab-separated copy of a CSV file, for tools that expect tabs or for data full of commas.",
   "app": "sheet",
   "why": {
     "h2": "Why convert CSV to TSV",
@@ -13,16 +13,10 @@
   },
   "steps": [
     {
-      "title": "Open the Spreadsheet app",
-      "text": "Press **Open Spreadsheet** on this page.",
-      "src": [
-        "docs/spec/shell.md › New links"
-      ]
-    },
-    {
       "title": "Open the CSV",
-      "text": "Choose File › Open… or drop the `.csv` file on the window. Commas, semicolons or tabs are detected, and quoted fields are unpacked.",
+      "text": "Press **Open Spreadsheet** on this page, then choose File › Open… or drop the `.csv` file on the window. Commas, semicolons or tabs are detected, and quoted fields are unpacked.",
       "src": [
+        "docs/spec/shell.md › New links",
         "docs/spec/shell.md › Files › Opening",
         "packages/xlsx-gateway/src/gateway/csv-import.ts DELIMITERS"
       ]
@@ -36,7 +30,7 @@
     },
     {
       "title": "Export TSV",
-      "text": "Choose File › Export TSV… and pick where to save `<name>.tsv`. The CSV is not changed.",
+      "text": "Choose File › Export TSV… and pick where to save `<name>.tsv`.",
       "src": [
         "apps/sheets/src/renderer/i18n/app/en.ts appMenuExportTsv",
         "docs/spec/editors.md › Spreadsheet › File › Export TSV"

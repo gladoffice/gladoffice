@@ -9,7 +9,9 @@ import {
   guides,
   installEntryVisible,
   installHintVisible,
+  isInstallRoute,
   isStandalone,
+  INSTALL_ROUTE,
 } from '../src/install'
 
 const ua = {
@@ -169,5 +171,14 @@ describe('install entry and hint', () => {
     expect(copiesExpire({ app: 'desktop', standalone: false, browser: 'safari' })).toBe(false)
     for (const other of [ua.chromeWin, ua.firefoxMac, ua.chromeIphone, ua.chromeAndroid])
       expect(copiesExpire({ ...tab, browser: browser(other) })).toBe(false)
+  })
+})
+
+describe('the Install address', () => {
+  it('the install route names the Install dialog and nothing else', () => {
+    expect(INSTALL_ROUTE).toBe('#/install')
+    for (const hash of ['#/install', '#install', '#/install/']) expect(isInstallRoute(hash)).toBe(true)
+    for (const hash of ['', '#/', '#/home', '#/installs', '#/install?x=1', '#/about', '#/convert'])
+      expect(isInstallRoute(hash), hash).toBe(false)
   })
 })

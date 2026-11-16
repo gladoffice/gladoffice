@@ -8,7 +8,7 @@ export default {
   navPrivacy: 'Soukromí',
   navLicenses: 'Licence',
   navStyles: 'Styly',
-  navKnowledge: 'Knowledge',
+  navKnowledge: 'Znalostní báze',
   opensInNewTab: 'otevře se na nové kartě',
 
   // Not found (404.html)

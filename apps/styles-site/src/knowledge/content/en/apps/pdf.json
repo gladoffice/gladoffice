@@ -2,7 +2,7 @@
   "title": "Free PDF editor that works offline, with no upload | GladOffice",
   "description": "Edit PDF text, fill and sign forms, merge, split, compress, recognize scanned text and convert to Word, Excel or PowerPoint. Runs in your browser.",
   "h1": "Edit, sign and convert PDFs without uploading them",
-  "lead": "**Free PDF editor.** Change text, fill and sign forms, add comments, merge and split files, recognize scanned text and convert to Word, Excel or PowerPoint. All in your browser, on your device.",
+  "lead": "**Free PDF editor.** Change text, fill and sign forms, add comments, merge and split files, recognize scanned text and convert to Word, Excel or PowerPoint.",
   "fan": [
     "docx",
     "xlsx",
@@ -138,7 +138,7 @@
     },
     {
       "q": "Is redaction safe?",
-      "a": "Yes. Redaction removes the text and images underneath the black box from the file itself, not just covers them. You can check by searching the saved PDF for the removed words. **Remove metadata** clears the author and other hidden document details.",
+      "a": "Yes. Redaction removes the text and images underneath the black box from the file itself, not just covers them. You can check by searching the saved PDF for the removed words.",
       "src": [
         "docs/spec/editors.md › PDF acceptance redaction removes content",
         "apps/pdf/src/locales/en.json ribbon.protect"
@@ -146,18 +146,12 @@
     },
     {
       "q": "Does it open password-protected PDFs?",
-      "a": "Yes, after you type the password. The password stays on the file when you save, and you can add, change or remove a password under **Protect**.",
+      "a": "Yes, after you type the password. The password stays on the file when you save.",
       "src": [
         "docs/spec/editors.md › PDF acceptance",
         "apps/pdf/src/locales/en.json ribbon.protect"
       ]
     }
   ],
-  "related": [
-    "apps/doc",
-    "apps/sheet",
-    "apps/slides",
-    "apps/image",
-    "apps/ebook"
-  ]
+  "related": ["apps/doc", "apps/sheet", "apps/slides", "apps/image", "apps/ebook"]
 }

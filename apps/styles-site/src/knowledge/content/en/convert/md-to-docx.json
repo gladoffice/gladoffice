@@ -2,7 +2,7 @@
   "title": "Convert Markdown to Word DOCX free, with equations | GladOffice",
   "description": "Turn a Markdown file into a Word document in your browser. Headings, tables, code, LaTeX formulas and Mermaid diagrams come across. No upload.",
   "h1": "Convert Markdown to DOCX",
-  "lead": "Turn a Markdown file into a Word document with real headings, tables and equations. The conversion runs in your browser.",
+  "lead": "Turn a Markdown file into a Word document with real headings, tables and equations.",
   "app": "text",
   "why": {
     "h2": "Why convert Markdown to DOCX",
@@ -13,16 +13,10 @@
   },
   "steps": [
     {
-      "title": "Open Code & Text",
-      "text": "Press **Open Code & Text** on this page.",
-      "src": [
-        "docs/spec/shell.md › New links"
-      ]
-    },
-    {
       "title": "Open the Markdown file",
-      "text": "Choose File › Open…, or drop the `.md` file on the window. You can also paste Markdown into a new document.",
+      "text": "Press **Open Code & Text** on this page, then choose File › Open…, or drop the `.md` file on the window. You can also paste Markdown into a new document.",
       "src": [
+        "docs/spec/shell.md › New links",
         "apps/web/src/file-kind.ts markdownEditors",
         "docs/spec/editors.md › Code & Text › Naming a new document"
       ]

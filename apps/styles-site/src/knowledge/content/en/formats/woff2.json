@@ -125,14 +125,7 @@
       "general: W3C WOFF 1.0 and WOFF 2.0 Recommendations"
     ]
   },
-  "related": [
-    "formats/woff",
-    "formats/ttf",
-    "formats/otf",
-    "convert/woff2-to-ttf",
-    "convert/ttf-to-woff2",
-    "apps/font"
-  ],
+  "related": ["formats/woff", "formats/ttf", "formats/otf"],
   "faq": [
     {
       "q": "Is the font I get from a WOFF2 the same as the original?",

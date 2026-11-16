@@ -97,8 +97,8 @@ test('each path of gladoffice.com goes to the Worker whose folder holds it', () 
     '/apps',
     '/apps/pdf',
     '/formats/docx',
-    '/convert',
-    '/convert/docx-to-pdf',
+    '/conversions',
+    '/conversions/docx-to-pdf',
     '/_knowledge/theme.css',
     '/sitemap-knowledge-en.xml',
   ])
@@ -111,12 +111,16 @@ test('each path of gladoffice.com goes to the Worker whose folder holds it', () 
       'apps/pdf',
       'formats',
       'formats/docx',
-      'convert',
-      'convert/a-to-b',
+      'conversions',
+      'conversions/a-to-b',
     ])
       assert.equal(at(`/${lang}/${path}`), 'knowledge', `/${lang}/${path}`)
-  // the app's converter files under /convert/ stay the app's (more specific routes)
+  // /convert is the app's: Batch convert and the converter's files (the Knowledge site's
+  // conversions are under /conversions, owner decision 2026-11-16)
   for (const path of [
+    '/convert',
+    '/de/convert',
+    '/convert/docx-to-pdf',
     '/convert/manifest.json',
     '/convert/writer.0a1b2c3d/runner.html',
     '/convert/impress.0a1b2c3d/parts.json',
@@ -163,9 +167,20 @@ test('a file another Worker would answer fails the deploy check', () => {
   assert.deepEqual(
     misroutedFiles(
       site('knowledge'),
-      ['knowledge.html', 'de/apps/pdf.html', '_knowledge/a.css', 'de/about.html'],
+      [
+        'knowledge.html',
+        'de/apps/pdf.html',
+        'conversions/a-to-b.html',
+        '_knowledge/a.css',
+        'de/about.html',
+        'convert/a-to-b.html',
+      ],
       workers,
     ),
-    ['de/about.html'],
+    ['de/about.html', 'convert/a-to-b.html'],
   )
+  // and the app's converter and Batch convert never sit on the Knowledge site's paths
+  assert.deepEqual(misroutedFiles(site('app'), ['conversions/x.html', 'convert.html'], workers), [
+    'conversions/x.html',
+  ])
 })

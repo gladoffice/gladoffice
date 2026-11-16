@@ -205,7 +205,7 @@ export default {
   navAbout: 'O aplikaci',
   navPrivacy: 'Soukromí',
   navStyles: 'Styly',
-  navKnowledge: 'Knowledge',
+  navKnowledge: 'Znalostní báze',
   language: 'Jazyk',
   themeToLight: 'Přepnout na světlý motiv',
   themeToDark: 'Přepnout na tmavý motiv',

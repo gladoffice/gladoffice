@@ -2,7 +2,7 @@
   "title": "Convert STL to GLB free, in your browser, no upload | GladOffice",
   "description": "Turn an STL mesh into a GLB for the web, AR or a game engine, on your own device. See the model first, keep every triangle. Free, no upload, no account.",
   "h1": "Convert STL to GLB",
-  "lead": "Make a GLB from a 3D printing file so web pages, AR viewers and game engines can show it. The model stays on your device.",
+  "lead": "Make a GLB from a 3D printing file so web pages, AR viewers and game engines can show it.",
   "app": "model",
   "why": {
     "h2": "Why convert STL to GLB",
@@ -14,17 +14,11 @@
   },
   "steps": [
     {
-      "title": "Open the 3D Model app",
-      "text": "Press **Open 3D Model** on this page. GladOffice asks you for a model file.",
+      "title": "Choose your STL",
+      "text": "Press **Open 3D Model** on this page, then pick the `.stl` file, binary or text. Turn it around and check the size and triangle count under it.",
       "src": [
         "docs/spec/viewers.md › The viewer frame",
-        "apps/web/src/new-links.ts viewerKinds"
-      ]
-    },
-    {
-      "title": "Choose your STL",
-      "text": "Pick the `.stl` file, binary or text. Turn it around and check the size and triangle count under it.",
-      "src": [
+        "apps/web/src/new-links.ts viewerKinds",
         "packages/viewer-model/src/load.ts STLLoader",
         "packages/viewer-model/src/stats.ts modelStats"
       ]

@@ -587,7 +587,7 @@
   min-width: 0;
 }
 .install-hint > .icon,
-.install-hint > button {
+.install-hint > :is(button, a) {
   flex-shrink: 0;
 }
 @media (max-width: 480px) {

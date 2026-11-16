@@ -14,16 +14,10 @@
   },
   "steps": [
     {
-      "title": "Open the E-book app",
-      "text": "Press **Open E-book** on this page. GladOffice asks for a book.",
-      "src": [
-        "docs/spec/viewers.md › The viewer frame"
-      ]
-    },
-    {
       "title": "Choose your CBZ",
-      "text": "Pick the `.cbz` file, or drop it on the GladOffice window.",
+      "text": "Press **Open E-book** on this page, then pick the `.cbz` file, or drop it on the GladOffice window.",
       "src": [
+        "docs/spec/viewers.md › The viewer frame",
         "apps/web/src/file-kind.ts ebook"
       ]
     },

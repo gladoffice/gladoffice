@@ -120,12 +120,5 @@
       "general: BMP, PNG and JPEG feature comparison, format specifications"
     ]
   },
-  "related": [
-    "formats/png",
-    "formats/ico",
-    "formats/jpg",
-    "convert/bmp-to-png",
-    "apps/image",
-    "convert/png-to-bmp"
-  ]
+  "related": ["formats/png", "formats/ico", "formats/jpg"]
 }

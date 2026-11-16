@@ -2,7 +2,7 @@
   "title": "Convert PNG to ICO free, favicon in your browser | GladOffice",
   "description": "Make a Windows icon or favicon (ICO) from a PNG on your own device, with 16, 32, 48 and 256 px sizes and transparency. Free, no upload, no account.",
   "h1": "Convert PNG to ICO",
-  "lead": "Turn a logo or an image into an `.ico` file for a website favicon or a Windows icon. The Image app makes it in your browser, so the image stays on your device.",
+  "lead": "Turn a logo or an image into an `.ico` file for a website favicon or a Windows icon.",
   "app": "image",
   "why": {
     "h2": "Why convert PNG to ICO",
@@ -13,17 +13,11 @@
   },
   "steps": [
     {
-      "title": "Open the Image app",
-      "text": "Press **Open Image** on this page. A new, blank image opens.",
+      "title": "Open the PNG",
+      "text": "Press **Open Image** on this page, then choose File › Open… and pick the `.png` file.",
       "src": [
         "docs/spec/shell.md › New links",
-        "apps/web/src/new-links.ts picture (aliases image, photo)"
-      ]
-    },
-    {
-      "title": "Open the PNG",
-      "text": "Choose File › Open… and pick the `.png` file.",
-      "src": [
+        "apps/web/src/new-links.ts picture (aliases image, photo)",
         "packages/ui/src/strings-file-menu.ts open"
       ]
     },
@@ -38,7 +32,7 @@
     },
     {
       "title": "Save as ICO",
-      "text": "Choose File › Save As…, pick **Windows Icon (.ico)** under **Save as type**, and choose where to save it. The PNG is not changed.",
+      "text": "Choose File › Save As…, pick **Windows Icon (.ico)** under **Save as type**, and choose where to save it.",
       "src": [
         "packages/ui/src/strings-file-menu.ts saveAs",
         "apps/web/src/i18n/en.ts saveFormat_ico",

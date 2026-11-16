@@ -2,7 +2,7 @@
   "title": "Convert MIDI to PDF sheet music free, no upload | GladOffice",
   "description": "Make printable sheet music from a MIDI file in your browser. Notes are placed on staves, then laid out on A4 or Letter pages as a vector PDF. No upload.",
   "h1": "Convert MIDI to PDF sheet music",
-  "lead": "Turn a MIDI file into a score you can print. GladOffice writes the notes on staves, lets you correct them, and lays them out as a PDF on your device.",
+  "lead": "Turn a MIDI file into a score you can print. GladOffice writes the notes on staves, lets you correct them, and lays them out as a PDF.",
   "app": "music",
   "why": {
     "h2": "Why make sheet music from MIDI",
@@ -13,16 +13,10 @@
   },
   "steps": [
     {
-      "title": "Open the Music & Scores app",
-      "text": "Press **Open Music & Scores** on this page.",
-      "src": [
-        "docs/spec/shell.md › New links"
-      ]
-    },
-    {
       "title": "Open the MIDI file",
-      "text": "Choose File › Open… and pick the `.mid` or `.midi` file. The **Conversion report** lists notes that were moved to the grid.",
+      "text": "Press **Open Music & Scores** on this page, then choose File › Open… and pick the `.mid` or `.midi` file. The **Conversion report** lists notes that were moved to the grid.",
       "src": [
+        "docs/spec/shell.md › New links",
         "docs/spec/music.md › MIDI",
         "docs/spec/music.md › Editor wiring"
       ]
@@ -38,7 +32,7 @@
     },
     {
       "title": "Choose what to print",
-      "text": "In the File menu, tick or untick **Include accompaniment tracks**. The drums of a MIDI file are accompaniment tracks.",
+      "text": "In the File menu, tick or untick **Score exports include accompaniment**. The drums of a MIDI file are accompaniment tracks.",
       "src": [
         "apps/music/src/strings.ts exportAccompaniment",
         "docs/spec/music.md › MIDI"
@@ -132,7 +126,7 @@
     },
     {
       "q": "Can I print only the melody?",
-      "a": "Yes. Untick **Include accompaniment tracks** to leave the drums out. To leave out a notes track, delete it in the **Tracks** tab before you export; undo brings it back.",
+      "a": "Yes. Untick **Score exports include accompaniment** to leave the drums out. To leave out a notes track, delete it in the **Tracks** tab before you export; undo brings it back.",
       "src": [
         "docs/spec/music.md › Score PDF and image",
         "docs/spec/music.md › Tracks in the panel"

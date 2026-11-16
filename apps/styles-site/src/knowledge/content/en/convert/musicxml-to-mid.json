@@ -2,7 +2,7 @@
   "title": "Convert MusicXML to MIDI free, in your browser | GladOffice",
   "description": "Turn a MusicXML or MXL score into a MIDI file for a keyboard, sequencer or DAW. Repeats, dynamics and pedal are played out. Runs on your device, no upload.",
   "h1": "Convert MusicXML to MIDI",
-  "lead": "Turn a written score into a MIDI performance. GladOffice plays out the repeats, dynamics and ornaments of the score and writes them as MIDI events in your browser.",
+  "lead": "Turn a written score into a MIDI performance. GladOffice plays out the repeats, dynamics and ornaments of the score and writes them as MIDI events.",
   "app": "music",
   "why": {
     "h2": "Why convert MusicXML to MIDI",
@@ -13,16 +13,10 @@
   },
   "steps": [
     {
-      "title": "Open the Music & Scores app",
-      "text": "Press **Open Music & Scores** on this page.",
-      "src": [
-        "docs/spec/shell.md › New links"
-      ]
-    },
-    {
       "title": "Open the score",
-      "text": "Choose File › Open… and pick the `.musicxml` or `.mxl` file. For a MusicXML file named `.xml`, use File › Import….",
+      "text": "Press **Open Music & Scores** on this page, then choose File › Open… and pick the `.musicxml` or `.mxl` file. For a MusicXML file named `.xml`, use File › Import….",
       "src": [
+        "docs/spec/shell.md › New links",
         "apps/web/src/file-kind.ts music",
         "docs/spec/music.md › Editor wiring"
       ]

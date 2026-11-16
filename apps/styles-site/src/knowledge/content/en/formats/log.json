@@ -106,10 +106,5 @@
       ]
     }
   ],
-  "related": [
-    "formats/txt",
-    "formats/csv",
-    "formats/tsv",
-    "apps/text"
-  ]
+  "related": ["formats/txt", "formats/csv", "formats/tsv"]
 }

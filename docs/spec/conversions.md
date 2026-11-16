@@ -603,6 +603,8 @@ nobody keeps a second copy.
   }
   type DedicatedId = 'picture-batch' | 'pictures-to-pdf'
   export const conversions: readonly KindConversions[]
+  /** the formats several editors open, the default editor first (File › Open with) */
+  export const openWith: { extensions: string[]; editors: EditorKind[] }[]
   /** the real targets for one source file name (its kind, then its Open with choices) */
   export function targetsFor(name: string): { kind: EditorKind; target: ConversionTarget }[]
   /** every target extension any opened format reaches, for "one format for all" and `?to=` */
@@ -620,6 +622,11 @@ nobody keeps a second copy.
   `from` (a comic has no DOCX, a font writes TTF or OTF by its outlines, xlsm, pptm and ppsx
   only themselves). `targetsFor`, `allTargetExtensions` and `categoryOf` take the build's
   feature switches, or the switches given as a last argument (tests).
+- The PDF editor's **Combine files** (Create PDF: a new PDF from pictures, office files,
+  HTML and Markdown) is a `ui` target of the `pdf` kind whose `from` names those sources,
+  files the PDF editor does not open as a tab (`apps/pdf/src/app/add-files/sources.ts`).
+  `targetsFor` reaches a kind's targets only through what it opens, so the batch never
+  sees it; the Knowledge site counts it (knowledge-site.md, Never disagrees with the app).
 - Dedicated converters: `picture-batch` (section 4's `convertPictures`: PNG, JPEG, WebP,
   AVIF, TIFF, BMP, ICO from every picture the Image editor opens and from SVG), and
   `pictures-to-pdf` (the PDF editor's Images → PDF, `imagesToPdf` behind its add-files

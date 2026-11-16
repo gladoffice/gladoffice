@@ -139,7 +139,7 @@
   "faq": [
     {
       "q": "Why can I not open an AVIF image?",
-      "a": "The Image app uses your browser's AVIF decoder. Older browsers, such as Safari before version 16, have none. Update the browser or use a current Chrome, Edge or Firefox.",
+      "a": "Older browsers, such as Safari before version 16, have no AVIF decoder. Update the browser or use a current Chrome, Edge or Firefox.",
       "src": [
         "packages/image-editor/src/codec.ts decode",
         "packages/image-editor/src/locales/en.ts cannotOpen",
@@ -154,11 +154,5 @@
       ]
     }
   ],
-  "related": [
-    "formats/webp",
-    "formats/heic",
-    "formats/jpg",
-    "convert/avif-to-jpg",
-    "apps/image"
-  ]
+  "related": ["formats/webp", "formats/heic", "formats/jpg"]
 }

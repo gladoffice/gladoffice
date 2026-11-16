@@ -2,7 +2,7 @@
   "title": "Convert Keynote to PowerPoint free, without a Mac | GladOffice",
   "description": "Convert Apple Keynote KEY files to PowerPoint PPTX on Windows, Linux or a Chromebook, in your browser. No Mac, no upload, no account. Steps and limits.",
   "h1": "Convert Keynote to PowerPoint",
-  "lead": "Open an Apple Keynote file on a computer without a Mac and save it as a PowerPoint deck. The conversion runs in your browser.",
+  "lead": "Open an Apple Keynote file on a computer without a Mac and save it as a PowerPoint deck.",
   "app": "slides",
   "why": {
     "h2": "Why convert Keynote to PowerPoint",
@@ -13,17 +13,11 @@
   },
   "steps": [
     {
-      "title": "Open the Presentation app",
-      "text": "Press **Open Presentation** on this page, or open GladOffice and drop the `.key` file on Home.",
+      "title": "Open the Keynote file",
+      "text": "Press **Open Presentation** on this page, then choose File › Open and pick the `.key`. The office converter reads it and opens a PowerPoint copy named like the file, ending in `.pptx`.",
       "src": [
         "docs/spec/shell.md › New links",
-        "apps/web/src/file-kind.ts editors.slides"
-      ]
-    },
-    {
-      "title": "Open the Keynote file",
-      "text": "Choose File › Open and pick the `.key`. The office converter reads it and opens a PowerPoint copy named like the file, ending in `.pptx`.",
-      "src": [
+        "apps/web/src/file-kind.ts editors.slides",
         "docs/spec/viewers.md › More formats › Apple Keynote",
         "packages/artboard/src/mount.ts openDocument (always for a .key a new file)"
       ]

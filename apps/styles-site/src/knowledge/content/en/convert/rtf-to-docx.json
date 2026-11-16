@@ -2,7 +2,7 @@
   "title": "Convert RTF to DOCX free, Rich Text to Word online | GladOffice",
   "description": "Convert Rich Text Format files from WordPad, TextEdit or other programs to Word DOCX in your browser. Free, no upload and no account.",
   "h1": "Convert RTF to DOCX",
-  "lead": "Turn a Rich Text Format file into a Word document. The conversion runs in your browser, so the file is never uploaded.",
+  "lead": "Turn a Rich Text Format file into a Word document.",
   "app": "doc",
   "why": {
     "h2": "Why convert RTF to DOCX",
@@ -13,16 +13,10 @@
   },
   "steps": [
     {
-      "title": "Open the Document app",
-      "text": "Press **Open Document** on this page.",
-      "src": [
-        "docs/spec/shell.md › New links"
-      ]
-    },
-    {
       "title": "Open the .rtf file",
-      "text": "Choose File › Open…, or drop the `.rtf` file on the window. It opens through the document converter, which downloads about 35 MB the first time.",
+      "text": "Press **Open Document** on this page, then choose File › Open…, or drop the `.rtf` file on the window. It opens through the document converter, which downloads about 35 MB the first time.",
       "src": [
+        "docs/spec/shell.md › New links",
         "docs/spec/shell.md › Dropping files anywhere opens them",
         "docs/spec/docs-format-entry.md",
         "docs/spec/architecture.md › Heavy files on use"

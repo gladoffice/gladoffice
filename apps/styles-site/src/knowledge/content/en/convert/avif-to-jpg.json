@@ -2,7 +2,7 @@
   "title": "Convert AVIF to JPG free, in your browser, no upload | GladOffice",
   "description": "Convert AVIF images to JPG that every program opens, on your own device. Free, no account. Which browsers open AVIF, what happens to HDR and transparency.",
   "h1": "Convert AVIF to JPG",
-  "lead": "AVIF is a newer image format that many programs still do not open. Convert it to JPG in your browser, on your device.",
+  "lead": "AVIF is a newer image format that many programs still do not open. Convert it to JPG.",
   "app": "image",
   "why": {
     "h2": "Why convert AVIF to JPG",
@@ -13,17 +13,11 @@
   },
   "steps": [
     {
-      "title": "Open the Image app",
-      "text": "Press **Open Image** on this page. A new, blank image opens.",
+      "title": "Open the AVIF file",
+      "text": "Press **Open Image** on this page, then choose File › Open… and pick the `.avif` file. Your browser decodes it.",
       "src": [
         "docs/spec/shell.md › New links",
-        "apps/web/src/new-links.ts picture (aliases image, photo)"
-      ]
-    },
-    {
-      "title": "Open the AVIF file",
-      "text": "Choose File › Open… and pick the `.avif` file. Your browser decodes it.",
-      "src": [
+        "apps/web/src/new-links.ts picture (aliases image, photo)",
         "packages/ui/src/strings-file-menu.ts open",
         "docs/spec/image-editor.md › Formats (In: AVIF, what the browser decodes)",
         "packages/image-editor/src/codec.ts sniff (avif left to the browser)"
@@ -31,7 +25,7 @@
     },
     {
       "title": "Save as JPEG",
-      "text": "Choose File › Save As… and pick **JPEG Image (.jpg)** under **Save as type**. A **Quality** dialog shows a slider from 1 to 100, starting at 90, with the size of the file it makes. Press **OK**, then choose where to save it. The AVIF is not changed.",
+      "text": "Choose File › Save As… and pick **JPEG Image (.jpg)** under **Save as type**. A **Quality** dialog shows a slider from 1 to 100, starting at 90, with the size of the file it makes. Press **OK**, then choose where to save it.",
       "src": [
         "packages/ui/src/strings-file-menu.ts saveAs",
         "apps/web/src/i18n/en.ts saveFormat_jpeg",
@@ -45,12 +39,6 @@
     }
   ],
   "kept": [
-    {
-      "text": "The pixel size, up to 4096 pixels on the longer side.",
-      "src": [
-        "packages/image-editor/src/doc.ts MAX_SIDE"
-      ]
-    },
     {
       "text": "The image as your browser shows it, written at the JPEG quality you choose.",
       "src": [

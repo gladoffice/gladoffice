@@ -127,10 +127,5 @@
       "general: Excel file formats, Microsoft documentation"
     ]
   },
-  "related": [
-    "formats/xlsx",
-    "formats/xlsb",
-    "formats/xls",
-    "apps/sheet"
-  ]
+  "related": ["formats/xlsx", "formats/xlsb", "formats/xls"]
 }

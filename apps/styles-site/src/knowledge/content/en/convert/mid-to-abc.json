@@ -2,7 +2,7 @@
   "title": "Convert MIDI to ABC notation free, in your browser | GladOffice",
   "description": "Turn a MIDI file into ABC notation text. Notes are quantised to a 16th-note grid, every moved note is reported, and nothing is uploaded. Free.",
   "h1": "Convert MIDI to ABC",
-  "lead": "Turn the notes of a MIDI file into ABC notation, a plain-text score you can read, edit and share. The conversion runs in your browser and reports every note it had to move.",
+  "lead": "Turn the notes of a MIDI file into ABC notation, a plain-text score you can read, edit and share. The conversion reports every note it had to move.",
   "app": "music",
   "why": {
     "h2": "Why convert MIDI to ABC",
@@ -13,16 +13,10 @@
   },
   "steps": [
     {
-      "title": "Open the Music & Scores app",
-      "text": "Press **Open Music & Scores** on this page.",
-      "src": [
-        "docs/spec/shell.md › New links"
-      ]
-    },
-    {
       "title": "Open the MIDI file",
-      "text": "Choose File › Open… and pick the `.mid` or `.midi` file. The notes appear on staves, one staff per track and channel.",
+      "text": "Press **Open Music & Scores** on this page, then choose File › Open… and pick the `.mid` or `.midi` file. The notes appear on staves, one staff per track and channel.",
       "src": [
+        "docs/spec/shell.md › New links",
         "docs/spec/music.md › MIDI",
         "docs/spec/music.md › Editor wiring"
       ]

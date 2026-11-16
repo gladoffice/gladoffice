@@ -2,7 +2,7 @@
   "title": "Convert PPT to PDF free, in your browser, no upload | GladOffice",
   "description": "Convert old PowerPoint 97-2003 PPT files to PDF in your browser. No upload, no account, no PowerPoint needed. One page per slide with selectable text.",
   "h1": "Convert PPT to PDF",
-  "lead": "Make a PDF from an old PowerPoint 97-2003 deck. GladOffice reads the PPT with a converter that runs in your browser, so the file never leaves your computer.",
+  "lead": "Make a PDF from an old PowerPoint 97-2003 deck. GladOffice reads the PPT with its built-in converter.",
   "app": "slides",
   "why": {
     "h2": "Why convert PPT to PDF",
@@ -13,17 +13,11 @@
   },
   "steps": [
     {
-      "title": "Open the Presentation app",
-      "text": "Press **Open Presentation** on this page, or open GladOffice and drop the `.ppt` file on Home.",
+      "title": "Open the PPT",
+      "text": "Press **Open Presentation** on this page, then choose File › Open and pick the `.ppt`. The first time, the office converter downloads (about 35 MB); the progress shows with a Cancel button.",
       "src": [
         "docs/spec/shell.md › New links",
-        "apps/web/src/file-kind.ts editors.slides"
-      ]
-    },
-    {
-      "title": "Open the PPT",
-      "text": "Choose File › Open and pick the `.ppt`. The first time, the office converter downloads (about 35 MB); the progress shows with a Cancel button.",
-      "src": [
+        "apps/web/src/file-kind.ts editors.slides",
         "docs/spec/editors.md › Presentation › .ppt and .odp",
         "docs/spec/architecture.md › Heavy files on use"
       ]
@@ -37,7 +31,7 @@
     },
     {
       "title": "Export as PDF",
-      "text": "Choose File › Export design, pick **PDF** and press **Export**. The `.ppt` is not changed.",
+      "text": "Choose File › Export design, pick **PDF** and press **Export**.",
       "src": [
         "packages/artboard/src/components/dialogs/ExportDialog.svelte pdf",
         "docs/spec/shell.md › Exports"

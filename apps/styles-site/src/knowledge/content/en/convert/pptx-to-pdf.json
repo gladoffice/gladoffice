@@ -2,7 +2,7 @@
   "title": "Convert PowerPoint to PDF free, no upload, offline | GladOffice",
   "description": "Convert PPTX slides to PDF in your browser. Free, no upload, no account. One PDF page per slide, selectable text and working links. Steps and answers.",
   "h1": "Convert PowerPoint to PDF",
-  "lead": "Turn a PowerPoint deck into a PDF that looks the same on every device. The conversion runs in your browser, so the deck stays on your computer.",
+  "lead": "Turn a PowerPoint deck into a PDF that looks the same on every device.",
   "app": "slides",
   "why": {
     "h2": "Why convert PowerPoint to PDF",
@@ -13,17 +13,11 @@
   },
   "steps": [
     {
-      "title": "Open the Presentation app",
-      "text": "Press **Open Presentation** on this page, or open GladOffice and drop the `.pptx` file on Home.",
+      "title": "Open your deck",
+      "text": "Press **Open Presentation** on this page, then choose File › Open and pick the `.pptx`. It opens in the editor, where you can still change it.",
       "src": [
         "docs/spec/shell.md › New links",
-        "apps/web/src/file-kind.ts kindForFile"
-      ]
-    },
-    {
-      "title": "Open your deck",
-      "text": "Choose File › Open and pick the `.pptx`. It opens in the editor, where you can still change it.",
-      "src": [
+        "apps/web/src/file-kind.ts kindForFile",
         "packages/artboard/src/components/toolbar/TopBar.svelte FileMenu onOpen",
         "docs/spec/editors.md › Presentation › Opening PowerPoint files"
       ]
@@ -38,7 +32,7 @@
     },
     {
       "title": "Export",
-      "text": "Press **Export** and choose where to save the PDF. Your `.pptx` is not changed.",
+      "text": "Press **Export** and choose where to save the PDF.",
       "src": [
         "packages/artboard/src/components/dialogs/ExportDialog.svelte handleExport",
         "docs/spec/shell.md › Exports (an export never changes the tab's file)"

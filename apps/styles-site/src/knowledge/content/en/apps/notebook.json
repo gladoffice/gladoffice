@@ -2,7 +2,7 @@
   "title": "Jupyter notebook viewer: open IPYNB in your browser | GladOffice",
   "description": "Read Jupyter notebooks with their outputs, charts and tables, without Python or a server. Save as HTML, PDF or a Python script. Free, offline, no upload.",
   "h1": "Read Jupyter notebooks without installing Jupyter",
-  "lead": "Open an `.ipynb` file and see its Markdown, highlighted code and saved outputs, including charts and tables. Save it as a web page, a PDF or a Python script. Nothing runs and nothing is uploaded.",
+  "lead": "Open an `.ipynb` file and see its Markdown, highlighted code and saved outputs, including charts and tables. Save it as a web page, a PDF or a Python script.",
   "fan": [
     "md",
     "html",
@@ -13,17 +13,10 @@
   "glance": [
     {
       "label": "Runs code",
-      "text": "No. The viewer is read only: it shows the outputs saved in the file and never runs a cell.",
+      "text": "No. The viewer shows the outputs saved in the file.",
       "src": [
         "docs/spec/viewers.md › Notebook \"Read only\"",
         "packages/viewer-notebook/src/index.ts"
-      ]
-    },
-    {
-      "label": "Highlights",
-      "text": "Python, JavaScript and TypeScript notebooks. Code in other languages shows as plain text.",
-      "src": [
-        "packages/viewer-notebook/src/highlight.ts parserFor"
       ]
     },
     {
@@ -57,7 +50,7 @@
     {
       "glyph": "code",
       "title": "Highlighted code",
-      "text": "Python, JavaScript and TypeScript code is coloured with the same parsers the Code & Text app uses.",
+      "text": "Python, JavaScript and TypeScript code is coloured with the same parsers the Code & Text app uses. Code in other languages shows as plain text.",
       "src": [
         "packages/viewer-notebook/src/highlight.ts",
         "docs/spec/viewers.md › Notebook"
@@ -128,10 +121,20 @@
   ],
   "sections": [
     {
-      "h2": "What the viewer does not do",
+      "h2": "Opening notebook files",
+      "paragraphs": [
+        "Drop the `.ipynb` file on the GladOffice window, or choose File › Open. The file goes straight to the Notebook app. You can also choose **Other viewers** on the Home page and then **Notebook**."
+      ],
+      "src": [
+        "docs/spec/viewers.md › Shell",
+        "apps/web/src/file-kind.ts notebook"
+      ]
+    },
+    {
+      "h2": "Limits",
       "list": [
         {
-          "text": "It does not run cells or connect to a kernel. To run a notebook, you need Jupyter, VS Code or another notebook program.",
+          "text": "There is no kernel. To run a notebook, you need Jupyter, VS Code or another notebook program.",
           "src": [
             "docs/spec/viewers.md › Notebook \"Read only\""
           ]
@@ -151,12 +154,6 @@
           ]
         },
         {
-          "text": "Interactive widgets and JavaScript charts do not work. Only the static output saved with them shows.",
-          "src": [
-            "docs/spec/viewers.md › Notebook \"JavaScript and widget outputs are never run\""
-          ]
-        },
-        {
           "text": "Images that a Markdown cell links from the web are not loaded. Links open in a new tab when you click them.",
           "src": [
             "docs/spec/viewers.md › Rules for every viewer",
@@ -164,22 +161,12 @@
           ]
         }
       ]
-    },
-    {
-      "h2": "How to open a notebook",
-      "paragraphs": [
-        "Drop the `.ipynb` file on the GladOffice window, or choose File › Open. The file goes straight to the Notebook app. You can also choose **Other viewers** on the Home page and then **Notebook**."
-      ],
-      "src": [
-        "docs/spec/viewers.md › Shell",
-        "apps/web/src/file-kind.ts notebook"
-      ]
     }
   ],
   "faq": [
     {
       "q": "Why are some outputs missing?",
-      "a": "The viewer shows only what is saved in the file. If the notebook was saved without outputs, there are none to show. Widgets and JavaScript outputs show only their plain-text form, if they have one.",
+      "a": "If the notebook was saved without outputs, there are none to show.",
       "src": [
         "packages/viewer-notebook/src/render.ts dataHtml",
         "docs/spec/viewers.md › Notebook"
@@ -187,18 +174,12 @@
     },
     {
       "q": "Does it open notebooks made with R or Julia?",
-      "a": "Yes, any notebook in the standard format opens with its Markdown and outputs. The code shows as plain text, because only Python, JavaScript and TypeScript are highlighted.",
+      "a": "Yes. Any notebook in the standard format opens with its Markdown and outputs.",
       "src": [
         "packages/viewer-notebook/src/highlight.ts parserFor",
         "packages/viewer-notebook/src/nbformat.ts parseNotebook"
       ]
     }
   ],
-  "related": [
-    "formats/ipynb",
-    "convert/ipynb-to-html",
-    "convert/ipynb-to-pdf",
-    "convert/ipynb-to-py",
-    "apps/text"
-  ]
+  "related": ["apps/text", "apps/pdf", "apps/doc"]
 }

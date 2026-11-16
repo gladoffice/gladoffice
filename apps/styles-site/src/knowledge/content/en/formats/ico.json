@@ -118,14 +118,7 @@
       "general: ICO, PNG and SVG icon use, MDN and Microsoft documentation"
     ]
   },
-  "related": [
-    "formats/png",
-    "formats/bmp",
-    "formats/svg",
-    "convert/ico-to-png",
-    "apps/image",
-    "convert/png-to-ico"
-  ],
+  "related": ["formats/png", "formats/bmp", "formats/svg"],
   "faq": [
     {
       "q": "Can I edit an icon pixel by pixel?",

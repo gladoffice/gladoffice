@@ -31,7 +31,7 @@ import {
   writeFileSync,
 } from 'node:fs'
 import { join, relative } from 'node:path'
-import { chromeScriptPath } from '../src/knowledge/lib/chrome-files.mjs'
+import { MAP_SCRIPT, cachedScriptPath, chromeScriptPath } from '../src/knowledge/lib/chrome-files.mjs'
 import { REPO, SITE_ROOT } from '../src/lib/paths.mjs'
 import { pageWeights } from './knowledge-weight.mjs'
 import { siteHeaderRule } from './site-headers.mjs'
@@ -78,6 +78,9 @@ if (existsSync(MISSING)) {
 {
   const { script } = JSON.parse(readFileSync(join(SITE_ROOT, '.cache', 'knowledge.json'), 'utf8')).chrome
   writeFileSync(join(OUT, chromeScriptPath(script).slice(1)), script)
+  // the conversion maps' script, one cached file for every page with a map
+  const map = readFileSync(join(SITE_ROOT, MAP_SCRIPT), 'utf8')
+  writeFileSync(join(OUT, cachedScriptPath('cmap', map).slice(1)), map)
 }
 
 // _redirects: Astro does not write a page whose name starts with `_`

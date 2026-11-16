@@ -11,6 +11,7 @@ import {
   homeCategories,
   viewerKinds,
 } from '@gladoffice/web/src/file-kind'
+import { conversions, openWith } from '@gladoffice/platform/conversions'
 import { en as shell } from '@gladoffice/web/src/i18n/en'
 import { newRoute } from '@gladoffice/web/src/new-links'
 
@@ -34,6 +35,75 @@ export interface AppData {
   newLinks: Record<string, string>
   /** an extension → the kinds that open it, the default first (fileKind, editorChoiceFor) */
   opensIn: Record<string, string[]>
+  /**
+   * every conversion the app does in the Alpha build (3D off; @gladoffice/platform/conversions):
+   * a source extension, a written one and the kind that does it, the default editor first
+   */
+  conversions: Capability[]
+  /** every format some kind writes, its own file's format included (Alpha switches) */
+  writes: string[]
+}
+
+/** one conversion of the capability table (raw extensions; `docKind`: only for that .glad kind) */
+export interface Capability {
+  from: string
+  to: string
+  kind: string
+  docKind?: string[]
+}
+
+/** the Alpha build's switches (architecture.md, Feature switches) */
+const ALPHA = { '3d': false, svg: true, video: true } as const
+
+/**
+ * The conversion table as pairs (Conversion diagrams): each kind's sources (what it opens and the
+ * formats Open with gives it) to each target its lists allow for that source. Export "images"
+ * (Docs' and PDF's pages as pictures) writes one PNG, or a ZIP of them, so it counts as PNG too.
+ */
+function readCapabilities(): Capability[] {
+  const out: Capability[] = []
+  const seen = new Set<string>()
+  // the default editor of a format first: Open with's order, then the kinds in table order
+  // a kind's sources: what it opens, what Open with gives it, and what a target names beyond
+  // those (the PDF editor's Combine files takes office files and pictures)
+  const opened = (entry: (typeof conversions)[number]) => [
+    ...entry.opens,
+    ...openWith.filter((c) => c.editors.includes(entry.kind)).flatMap((c) => c.extensions),
+  ]
+  const sources = (entry: (typeof conversions)[number]) => [
+    ...opened(entry),
+    ...entry.targets.flatMap((t) => t.from ?? []),
+  ]
+  const rank = (ext: string, kind: string) => {
+    const choice = openWith.find((c) => c.extensions.includes(ext))
+    return choice ? Math.max(0, choice.editors.indexOf(kind as never)) : 0
+  }
+  const all: [number, Capability][] = []
+  for (const entry of conversions) {
+    if (entry.feature && !ALPHA[entry.feature]) continue
+    const own = new Set(opened(entry))
+    for (const from of new Set(sources(entry)))
+      for (const t of entry.targets) {
+        // a file the kind does not open reaches only the targets that name it
+        if (t.from ? !t.from.includes(from) : !own.has(from)) continue
+        // pictures to PDF is the PDF editor's converter, whichever editor lists it
+        const kind = t.via === 'pictures-to-pdf' ? 'pdf' : entry.kind
+        for (const to of t.id === 'images' ? [t.ext, 'png'] : [t.ext]) {
+          if (to === from) continue
+          all.push([
+            rank(from, kind),
+            { from, to, kind, ...(t.docKind ? { docKind: [...t.docKind] } : {}) },
+          ])
+        }
+      }
+  }
+  for (const [, c] of all.sort((a, b) => a[0] - b[0])) {
+    const key = `${c.from}>${c.to}>${c.kind}>${c.docKind?.join() ?? ''}`
+    if (seen.has(key)) continue
+    seen.add(key)
+    out.push(c)
+  }
+  return out
 }
 
 export function readAppData(newLinkTypes: readonly string[]): AppData {
@@ -64,5 +134,13 @@ export function readAppData(newLinkTypes: readonly string[]): AppData {
     labels,
     newLinks,
     opensIn,
+    conversions: readCapabilities(),
+    writes: [
+      ...new Set(
+        conversions
+          .filter((entry) => !entry.feature || ALPHA[entry.feature])
+          .flatMap((entry) => entry.targets.map((t) => t.ext)),
+      ),
+    ],
   }
 }
