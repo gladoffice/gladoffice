@@ -8,12 +8,6 @@ compatibility_date = "2026-11-01"
 workers_dev = false
 routes = [
   { pattern = "gladoffice.com/*", zone_name = "gladoffice.com" },
-  # the office-format converter's files (architecture.md, Deploying the converter), under the
-  # Knowledge site's /convert* pages: more specific, so they stay the app's
-  { pattern = "gladoffice.com/convert/manifest.json", zone_name = "gladoffice.com" },
-  { pattern = "gladoffice.com/convert/writer.*", zone_name = "gladoffice.com" },
-  { pattern = "gladoffice.com/convert/impress.*", zone_name = "gladoffice.com" },
-  { pattern = "gladoffice.com/convert/calc.*", zone_name = "gladoffice.com" },
 ]
 
 [assets]

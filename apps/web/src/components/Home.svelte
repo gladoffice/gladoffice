@@ -64,7 +64,8 @@
     openImageLibrary,
     openSceneList,
   } from '../lib/new-link.svelte'
-  import { install, installHintShown } from '../lib/install.svelte'
+  import { INSTALL_ROUTE } from '../install'
+  import { install, installHintShown, openInstall } from '../lib/install.svelte'
   import { openViewersPage, ui, VIEWERS_ROUTE } from '../lib/ui.svelte'
 
   const openShortcut = $derived(platformShortcuts('⌘O', currentLang()))
@@ -268,7 +269,7 @@
     // Music and Templates open their libraries (the Music card shares the section's id)
     if (id === 'music') return openMusicLibrary()
     if (id === 'templates') ui.templateLink = templateRoute(readHashRoute(galleryRoute()))
-    else if (id === 'install') install.open = true
+    else if (id === 'install') openInstall()
     else if (id === 'viewers') openViewersPage()
     else {
       const card = homeCategories.find((category) => category.id === id)
@@ -722,8 +723,11 @@
         >{t('installHint')}{#if install.copiesExpire}
           {t('safariKeepsCopies')}{/if}</span
       >
-      <button class="quiet-button" id="install-hint-open" onclick={() => (install.open = true)}
-        >{t('installHintAction')}</button
+      <a
+        class="quiet-button"
+        id="install-hint-open"
+        href={INSTALL_ROUTE}
+        onclick={(event) => follow(event, openInstall)}>{t('installHintAction')}</a
       >
       <button
         class="icon-button"

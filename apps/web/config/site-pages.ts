@@ -15,7 +15,7 @@ import { SITE_DICTIONARIES, type SiteKey, type SiteStrings } from '../site'
 import { render } from 'svelte/server'
 import { loadShellComponents, type ShellComponents } from './topbar-renderer'
 import { createRawSnippet, type Component } from 'svelte'
-import { topBarLabels, type TopBarProps } from '../src/topbar'
+import { topBarLabels, type SiteLink, type TopBarProps } from '../src/topbar'
 import { brandText, WORDMARK_HTML } from '../src/wordmark'
 import { en as shellEn } from '../src/i18n/en'
 import shellZh from '../src/i18n/zh'
@@ -128,7 +128,7 @@ const wordmarkStyle = () =>
   )
 const inlineScript = (source: string) => `<script>\n${source}\n</script>`
 /** The language menu and the About dialog, which opens on the app's own `plainClick`. */
-async function pageScript(): Promise<string> {
+async function pageScript(...extras: string[]): Promise<string> {
   const plainClick = readFileSync(
     resolve(appRoot, '../../packages/ui/src/plain-click.ts'),
     'utf8',
@@ -139,7 +139,10 @@ async function pageScript(): Promise<string> {
     'site-about.ts',
     { loader: 'ts', target: 'es2022' },
   )
-  return inlineScript(`${code}${readFileSync(resolve(appRoot, 'site/language-menu.js'), 'utf8')}`)
+  const parts = ['language-menu.js', ...extras].map((file) =>
+    readFileSync(resolve(appRoot, 'site', file), 'utf8'),
+  )
+  return inlineScript(`${code}${parts.join('')}`)
 }
 
 /** Inline the same reveal function Home imports, without loading an app runtime. */
@@ -223,6 +226,8 @@ interface BarOptions {
   search?: TopBarProps['search']
   /** a style page's own buttons, before the language menu */
   tools?: TopBarProps['tools']
+  /** the Knowledge link's dropdown, on the Knowledge pages (knowledge-site.md, Knowledge menu) */
+  knowledgeMenu?: SiteLink['menu']
 }
 
 /**
@@ -275,6 +280,7 @@ function topbar(component: Component<TopBarProps>, options: BarOptions): string 
           href: `${base}${knowledgeSitePath(lang)}`,
           fileHref: `${root}${knowledgeSitePath(lang)}.html`,
           current: page === 'knowledge',
+          menu: options.knowledgeMenu,
         },
         {
           label: links.openApp,
@@ -790,6 +796,8 @@ export async function knowledgeChrome(options: {
   labels: (lang: Lang) => NavLabels
   /** the accessible name of the logo and "/ Knowledge" link, "GladOffice Knowledge" */
   sectionName: (lang: Lang) => string
+  /** the Knowledge link's dropdown in a language: Apps, File formats, Conversions */
+  menu?: (lang: Lang) => SiteLink['menu']
 }): Promise<KnowledgeChrome> {
   const components = await loadShellComponents()
   const pageLangs = siteLangs()
@@ -811,6 +819,7 @@ export async function knowledgeChrome(options: {
           fileHref: `${lang === 'en' ? '' : '../'}${knowledgeSitePath(lang)}.html`,
           current: hub,
         },
+        knowledgeMenu: options.menu?.(lang),
       })
     bars[lang] = {
       topbar: bar(false),
@@ -820,7 +829,9 @@ export async function knowledgeChrome(options: {
       footer: footer(components.SiteFooter, { page: 'knowledge', lang, langs: pageLangs, links }),
     }
   }
-  return { theme: await themeScript(), script: await pageScript(), bars }
+  // the Knowledge menu's few lines go only into the Knowledge pages' script, a file of its own
+  // there, so the static pages' inline script keeps the hash their CSP names
+  return { theme: await themeScript(), script: await pageScript('site-menu.js'), bars }
 }
 
 /** Emits the pages into the build and serves them from the dev server. */

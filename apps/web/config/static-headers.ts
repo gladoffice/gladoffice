@@ -36,16 +36,23 @@ export function parseStaticHeaders(source: string): HeaderRule[] {
 /**
  * The rules of the `_headers` file at `path`, read again whenever the file changes: a
  * preview server left running across a rebuild serves the new build's headers, not the
- * ones it started with (a stale Present-frame CSP hash blocks its bootstrap script).
+ * ones it started with (a stale Present-frame CSP hash blocks its bootstrap script). While
+ * the file is missing (not built yet, or removed mid-rebuild) there are no rules, and the
+ * server keeps running.
  */
 export function staticHeadersFile(path: string): () => HeaderRule[] {
   let stamp = -1
   let rules: HeaderRule[] = []
   return () => {
-    const changed = statSync(path).mtimeMs
-    if (changed !== stamp) {
-      rules = parseStaticHeaders(readFileSync(path, 'utf8'))
-      stamp = changed
+    try {
+      const changed = statSync(path).mtimeMs
+      if (changed !== stamp) {
+        rules = parseStaticHeaders(readFileSync(path, 'utf8'))
+        stamp = changed
+      }
+    } catch {
+      stamp = -1
+      rules = []
     }
     return rules
   }

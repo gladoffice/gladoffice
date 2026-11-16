@@ -108,16 +108,46 @@
       </details>
       <!-- beside the disclosure, not inside it: docs/spec/shell.md -->
       <nav class="site-nav" id="site-navigation-list">
-        {#each siteLinks as link (link.href)}
-          <a
-            class={link.className}
-            href={link.href}
-            data-file-href={link.fileHref}
-            data-label={brandText(link.label)}
-            aria-current={link.current ? 'page' : undefined}
-            ><!-- one grid item: the link is an inline grid with its hidden bold copy
-            --><span><BrandText text={link.label} /></span></a
-          >
+        {#each siteLinks as link, index (link.href)}
+          {#snippet siteLink()}
+            <a
+              class={link.className}
+              href={link.href}
+              data-file-href={link.fileHref}
+              data-label={brandText(link.label)}
+              aria-current={link.current ? 'page' : undefined}
+              ><!-- one grid item: the link is an inline grid with its hidden bold copy
+              --><span><BrandText text={link.label} /></span></a
+            >
+          {/snippet}
+          {#if link.menu}
+            <!-- the WAI disclosure-navigation pattern: the link stays a link, the button beside
+                 it opens its pages (knowledge-site.md, Rules › Knowledge menu); CSS opens it
+                 on hover and focus, the page script adds the button and Escape -->
+            <span class="site-nav-group"
+              >{@render siteLink()}<button
+                type="button"
+                class="site-nav-more"
+                aria-expanded="false"
+                aria-controls="site-nav-menu-{index}"
+                aria-label={brandText(link.label)}
+                ><svg
+                  class="icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg
+                ></button
+              ><ul class="site-nav-sub" id="site-nav-menu-{index}">
+                {#each link.menu as item (item.href)}<li><a href={item.href}>{item.label}</a></li>{/each}
+              </ul></span
+            >
+          {:else}
+            {@render siteLink()}
+          {/if}
         {/each}
         <!-- on a phone the bar's About, theme switch and GitHub link move into this menu
              (shell.md, Top bar); the bar's own controls are hidden there by CSS -->

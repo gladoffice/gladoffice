@@ -14,6 +14,25 @@ visual reference; this spec is what the built site must do.
   and on the Knowledge pages. On a Knowledge page the bar's section reads "/ Knowledge" and
   links to the hub. The site footer has a "Knowledge" link right after "Styles" too, wherever
   it is shown (shell.md, Site footer; owner decision, 2026-11-12).
+- **Knowledge menu** (owner decision, 2026-11-16). On the Knowledge pages only, the top bar's
+  "Knowledge" link has a dropdown with "Apps", "File formats" and "Conversions" (the
+  Knowledge strings `wayApps`, `wayFormats`, `crumbConvert`), linking to the three index pages
+  in the page's language (`/<lang>/apps`…, English at the root). It follows the WAI
+  disclosure-navigation pattern: "Knowledge" stays a link to the hub; a small chevron button
+  beside it (`aria-expanded`, `aria-controls`, named "Knowledge") opens and closes the menu on a
+  click, a tap, Enter or Space. Hovering the link or the button opens it, and so does focus
+  anywhere in the group (CSS `:hover` and `:focus-within`, so it works without script: the hub
+  link still works and Tab reaches the menu's links). Escape closes it and returns focus to the
+  button; a press outside or focus leaving the group closes it. In the phone menu (1050 px and
+  narrower) the three links are listed indented under "Knowledge" and the button is hidden.
+  Targets are at least 44 px on a coarse pointer; theme tokens only; nothing scrolls sideways
+  at 390 px. The markup comes from the shell's `TopBar.svelte` (a site link's `menu`,
+  `apps/web/src/topbar.ts`; `knowledgeChrome`'s `menu` option, filled by
+  `apps/styles-site/scripts/knowledge-data.ts`); the behaviour is a few lines
+  (`apps/web/site/site-menu.js`) that only the Knowledge pages' script carries (the cached
+  `/_knowledge/site.<hash>.js`), so the static pages' inline script, whose hash their CSP
+  names, is unchanged. The app's static pages and the style site pass no menu and are
+  unchanged.
 - **One Astro project.** The site is built inside `apps/styles-site`: the same top bar, About
   dialog, footer, theme switch, language menu and daily palette as the styles site
   (`.cache/chrome.json`, `todayHeadScript`). It has its own Astro configuration
@@ -475,11 +494,13 @@ dir="ltr"`; its canonical address is the English page; it has no `hreflang` line
   `_redirects` lines for the alias spellings). It deploys as it is, as a static-assets Worker
   of its own, `gladoffice-knowledge` (`wrangler.knowledge.toml`; owner decision, 2026-11-13;
   `docs/spec/architecture.md` › Build and hosting › Hosting): routes `/knowledge`, `/apps`,
-  `/apps/*`, `/formats`, `/formats/*`, `/convert` and `/convert/*` at the root and under each
-  other language's code, `/_knowledge/*` and `/sitemap-knowledge-*`, beside the app's and the
-  style site's Workers on gladoffice.com. The app keeps its converter files under `/convert/`
-  (`convert/manifest.json`, `convert/<module>.<hash>/`) by more specific routes, which no conversion
-  slug (`<a>-to-<b>`) can match; the deploy check fails a file another Worker would answer. `bun run build:site` builds it, and `dist/sitemap.xml` lists its
+  `/apps/*`, `/formats`, `/formats/*`, `/conversions` and `/conversions/*` at the root and under
+  each other language's code, `/_knowledge/*` and `/sitemap-knowledge-*`, beside the app's and
+  the style site's Workers on gladoffice.com. `/convert` and everything under it are the app's
+  (Batch convert and the converter's files, `convert/manifest.json`, `convert/<module>.<hash>/`;
+  owner decision, 2026-11-16: the conversion pages moved to `/conversions`, nothing was
+  published under the old address, so there are no redirects); the deploy check fails a file
+  another Worker would answer. `bun run build:site` builds it, and `dist/sitemap.xml` lists its
   sitemaps (`tools/sitemap-index.mjs`).
 - **Not found.** A missing page under the Worker's routes answers with `dist-knowledge/404.html`
   and status 404 (`not_found_handling = "404-page"`): the site's own layout (top bar, footer),
@@ -586,6 +607,8 @@ Unit (`apps/styles-site/tests/knowledge*.test.ts`):
 - `a knowledge page stays under its weight budget`
 - `each icon is drawn once per page and every reference has its symbol`
 - `the top bar and the site footer have a Knowledge link after Styles`
+- `the Knowledge link has a menu of Apps, File formats and Conversions on Knowledge pages only`
+  (`knowledge-chrome.test.ts`)
 - `related pages are grouped by kind`
 
 End to end (`e2e/styles-site/knowledge.spec.ts`, against `dist-knowledge` on a port from
@@ -609,3 +632,4 @@ End to end (`e2e/styles-site/knowledge.spec.ts`, against `dist-knowledge` on a p
 - `the language menu opens the same page in another language`
 - `a knowledge page makes no request to another origin`
 - `the JSON-LD of each page type parses and names its type`
+- `the Knowledge menu opens on hover, focus, keyboard and tap`

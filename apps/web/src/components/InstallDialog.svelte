@@ -19,7 +19,7 @@
     type DesktopSystem,
     type OfflineMode,
   } from '../install-offer'
-  import { install, promptInstall } from '../lib/install.svelte'
+  import { install, installClosed, promptInstall } from '../lib/install.svelte'
   import { clearAllData, clearOfflineDownloads, offlineDownloadsSize } from '../lib/offline-files'
   import StorageSection, { type StorageStore } from './StorageSection.svelte'
   import {
@@ -54,7 +54,7 @@
     if (install.open && dialog && !dialog.open) {
       dialog.showModal()
       void loadPlan()
-    }
+    } else if (!install.open && dialog?.open) dialog.close()
   })
 
   /** Storage (docs/spec/shell.md, Install › Storage): the browser's caches */
@@ -128,7 +128,7 @@
   class="shell-dialog install-dialog"
   aria-labelledby="install-title"
   bind:this={dialog}
-  onclose={() => (install.open = false)}
+  onclose={installClosed}
 >
   <div class="ai-dialog-heading">
     <h2 id="install-title">{t('installTitle')}</h2>

@@ -34,7 +34,7 @@
   import { pageBridge } from './lib/page-bridge.svelte'
   import type { ShellToEditor } from './protocol'
   import { notify } from './lib/notices.svelte'
-  import { install } from './lib/install.svelte'
+  import { followInstallRoute, install, installClosed } from './lib/install.svelte'
   import { platform } from '@gladoffice/platform'
   import type {} from '@gladoffice/ui/file-menu-host'
   import type { Component } from 'svelte'
@@ -64,7 +64,7 @@
     )
       .then((module) => (InstallDialog = module.default))
       .catch((error) => {
-        install.open = false
+        installClosed()
         notify(() => t('installLoadFailed', { error: messageForError(error) }), true)
       })
   })
@@ -147,7 +147,8 @@
   /** Back, Forward or an edited address: a tab, Home, or a template link on Home. */
   function followHash(): void {
     const route = readHashRoute(location.hash)
-    if (followDialogRoute(route)) {
+    // the Install dialog shows over Home; any other address closes it (shell.md, Install › Address)
+    if (followInstallRoute(location.hash) || followDialogRoute(route)) {
       activate('home', false)
       return
     }
