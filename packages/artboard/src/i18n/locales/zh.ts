@@ -2651,4 +2651,6 @@ export default {
   'Drop your video here': '把你的视频拖到这里',
   'Drop your screenshot here': '把你的截图拖到这里',
   'Upload video': '上传视频',
+  'Some fonts could not be downloaded: {fonts}. Exported with fallback fonts.':
+    'Some fonts could not be downloaded: {fonts}. Exported with fallback fonts.',
 } satisfies Record<MessageKey, string>

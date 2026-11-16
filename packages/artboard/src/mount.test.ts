@@ -25,6 +25,13 @@ vi.mock('./export/pdf', () => ({
   exportPdf: vi.fn(async () => new Blob(['%PDF'], { type: 'application/pdf' })),
 }))
 
+// a font that cannot be downloaded, when a test says so
+const retryDocumentFonts = vi.hoisted(() => vi.fn(async (): Promise<string[]> => []))
+vi.mock('./fonts/loader', async (original) => ({
+  ...(await original<typeof import('./fonts/loader')>()),
+  retryDocumentFonts,
+}))
+
 // the dialogs and panels load when first shown; the app's idle preload fetches them early
 beforeAll(() => loadLazyParts())
 
@@ -530,6 +537,18 @@ describe('mountEditor', () => {
     ])
     expect(new TextDecoder().decode(pdf.bytes)).toBe('%PDF')
     await expect(handle.exportAs!('xlsx')).rejects.toThrow()
+    handle.dispose()
+  })
+
+  it('an export through the workspace control never asks about missing fonts', async () => {
+    const handle = await mountEditor(container(), context())
+    retryDocumentFonts.mockResolvedValueOnce(['Lora'])
+    const pdf = (await handle.exportAs!('pdf')) as OfficeFile & { notices?: string[] }
+    expect(overlays.dialog).toBeNull()
+    expect(pdf.mimeType).toBe('application/pdf')
+    expect(pdf.notices).toEqual([expect.stringContaining('Lora')])
+    // with every font there is nothing to say
+    expect(((await handle.exportAs!('pdf')) as { notices?: string[] }).notices).toBeUndefined()
     handle.dispose()
   })
 

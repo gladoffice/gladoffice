@@ -1,13 +1,12 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- Batch convert… (docs/spec/conversions.md, 4): several chosen pictures converted,
      resized and compressed one at a time into one ZIP, handed to the shell's export.
-     Opened beside the canvas from the Picture tab's File menu, and in a modal from the
-     Other viewers page (./open.ts); loaded on use with ./batch.ts. -->
+     Opened beside the canvas from the Picture tab's File menu; loaded on use with
+     ./batch.ts, which the shell's Batch convert runs too (conversions.md 10). -->
 <script lang="ts">
   import type { OfficeFile } from '@gladoffice/platform'
   import { canEncode, QUALITY_START, PICTURE_FORMATS } from '../convert'
   import Icon from '../Icon.svelte'
-  import type { Key } from '../i18n'
   import type { ToolContext } from '../tools/context'
   import { X } from '../vendor/lucide/icons'
   import {
@@ -17,6 +16,7 @@
     convertPictures,
     hasQuality,
     pictureCodec,
+    pictureReasonKey,
     type BatchTarget,
     type Resize,
   } from './batch'
@@ -40,12 +40,6 @@
     tiff: 'TIFF',
     bmp: 'BMP',
     ico: 'ICO',
-  }
-  /** the messages of formats the browser cannot open, as the editor says them */
-  const REASONS: Record<string, Key> = {
-    HeicUnsupported: 'heicUnsupported',
-    JxlUnsupported: 'jxlUnsupported',
-    RawNoPreview: 'rawNoPreview',
   }
 
   let files = $state.raw<File[]>([])
@@ -82,10 +76,7 @@
     input.value = ''
   }
 
-  function reason(error: unknown): string {
-    const key = REASONS[(error as Error)?.name]
-    return ctx.t(key ?? 'batchUnreadable')
-  }
+  const reason = (error: unknown): string => ctx.t(pictureReasonKey(error))
 
   const whole = (n: number, min: number, max: number) =>
     Math.min(max, Math.max(min, Math.round(Number(n) || min)))

@@ -9,7 +9,7 @@
     ".": "./src/index.ts",
     "./shell": "./src/shell.svelte.ts",
     "./codec": "./src/convert.ts",
-    "./batch": "./src/batch/open.ts",
+    "./batch": "./src/batch/batch.ts",
     "./agent/lazy": "./src/agent/lazy.ts",
     "./doc": "./src/doc.ts",
     "./agent": "./src/agent/index.ts",

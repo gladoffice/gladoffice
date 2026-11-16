@@ -252,8 +252,9 @@ the same `convertPictures` with the same options.
 
 As built (2026-11-12), in `packages/image-editor/src/batch/`: `batch.ts` (the plan and
 the run, with the codecs passed in: the editor's own from `@gladoffice/image-editor/codec`
-in the app), `BatchDialog.svelte`, and `open.ts` with `BatchModal.svelte`
-(`@gladoffice/image-editor/batch`) for use outside the editor.
+in the app; `uniqueName`, `pictureReasons` and `batchOutput` shared with Batch convert,
+section 10) and `BatchDialog.svelte`. `@gladoffice/image-editor/batch` is `batch.ts`, for
+the shell's Batch convert runner; `open.ts` and `BatchModal.svelte` are deleted (2026-11-16).
 
 - The dialog: Add images… (several at once; the picker accepts what the Image editor
   opens), the chosen files with a Remove button each, Format (Keep, PNG, JPEG, WebP, AVIF,
@@ -273,8 +274,8 @@ in the app), `BatchDialog.svelte`, and `open.ts` with `BatchModal.svelte`
 - In the Image tab the dialog opens beside the canvas like Image size and hands the result
   to the shell's export. (Until 2026-11-16 the Other viewers page opened it in a modal as
   **Batch convert images**; that button is gone, replaced by the Batch convert card and
-  page, section 10; `@gladoffice/image-editor/batch` and `BatchModal` are deleted with it
-  unless section 10 uses them.) The dialog, `batch.ts` and `fflate` load on use
+  page, section 10; `open.ts` and `BatchModal` are deleted with it, and
+  `@gladoffice/image-editor/batch` is now `batch.ts`.) The dialog, `batch.ts` and `fflate` load on use
   (`pictureBatchErrors` in `tools/check-web-build.mjs`).
 
 Acceptance (`packages/image-editor/tests/batch.test.ts`):
@@ -286,8 +287,7 @@ Acceptance (`packages/image-editor/tests/batch.test.ts`):
 
 The dialog (`packages/image-editor/tests/batch-dialog.test.ts`): `the batch dialog lists
 the chosen files and hands one ZIP to the export`, `WebP is not offered where the browser
-cannot write it`, `the batch dialog opens outside the editor in a modal and closes on
-Escape`, `the batch Convert shows each file's progress before that file is read`; the Other viewers page no longer has the tool (`apps/web/tests/components/viewers-page.test.ts`: `the
+cannot write it`, `the batch Convert shows each file's progress before that file is read`; the Other viewers page no longer has the tool (`apps/web/tests/components/viewers-page.test.ts`: `the
 Other viewers page has no Batch convert button`).
 
 E2E (`e2e/web/image-batch.spec.ts`): `Batch convert turns two PNG files into a ZIP of
@@ -681,8 +681,23 @@ nobody keeps a second copy.
   transparent, inert, `aria-hidden`, behind everything, initialized like a tab (light
   theme, the UI language, no AI, a new agent session id) but talking only to the runner:
   no tab, no recent file, no recovery copy, no notice. A page kind gets a platform whose
-  `dialogs` record an alert as the file's note and answer a confirm with its default, and
-  whose `files`, `settings` and `autosave` write nothing.
+  `dialogs` record an alert as the file's note and answer a confirm with its default (OK),
+  and whose `files`, `settings` and `autosave` write nothing (settings are still read).
+  API: `openHidden(file, kind, { lang, signal?, pageEditor?, mountTimeoutMs?, idleMs? })` →
+  `{ save(format, settings?), exportAs(format, onProgress?), saveFormats(), exportFormats(),
+  notes, dispose() }`; a failure is a `HiddenEditorError` (`timeout`, or `failed` with the
+  editor's own message), an abort an `AbortError`; `dispose()` settles once the frame or
+  container is gone. An island's Save As goes as the `serialize` message with `agent: true`
+  and `settings`; exports go through the workspace control's `exportAs` for both.
+- The runner (`apps/web/src/convert/runner.ts`): `convertFiles(jobs, { signal, progress,
+  settings })` → `{ files, skipped, canceled }`, each job a `File` and its chosen
+  `{ kind, target }`; `convertedOutput(files)` → the one file or `converted.zip`
+  (`batchOutput` of the picture batch, with its `uniqueName`). Its outputs carry the
+  editor's notes (alerts, `notices`). A target an editor writes only through its own dialog
+  (`via: 'ui'`) or no longer offers is skipped as "{format} is not offered for this file".
+- Pictures → PDF runs in the shell page: `@gladoffice/pdf/picture-pdf` (`pictureToPdf`, the
+  PDF editor's Add files decoding and `imagesToPdf`; PDFium's WebAssembly from the build's
+  own file, as the Image editor's PDF pages), loaded on use.
 - Once the editor has mounted, the runner calls `save({ format, agent: true, settings })`
   for a `save` target or the workspace control's `exportAs(format)` for an `export`
   target, waiting while the editor answers that it is not ready or busy (as
@@ -743,8 +758,11 @@ The main site redirects the exact path `/convert` to `/#/convert` with its query
 
 The page, the runner, the hidden host, the capability table and `fflate` load when the page
 opens; nothing enters the shell's initial JavaScript or any editor's first open
-(`convertErrors` in `tools/check-web-build.mjs`). Each editor loads only when a file needs
-it, and is released after it. No budget is raised.
+(`convertErrors` in `tools/check-web-build.mjs`; `fflate` only stays out of the initial shell,
+since Design, Slides, PDF and Music already zip in their first open). Each editor loads only
+when a file needs it, and is released after it. No budget is raised. Acceptance
+(`tools/tests/check-web-build-lazy.test.mjs`): `Batch convert loads with its page, never in
+the shell or a first open`.
 
 ## CLI matrix
 

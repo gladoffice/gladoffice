@@ -2789,4 +2789,6 @@ export default {
   'Drop your video here': 'Lepaskan video anda di sini',
   'Drop your screenshot here': 'Lepaskan tangkapan skrin anda di sini',
   'Upload video': 'Muat naik video',
+  'Some fonts could not be downloaded: {fonts}. Exported with fallback fonts.':
+    'Some fonts could not be downloaded: {fonts}. Exported with fallback fonts.',
 } satisfies Record<MessageKey, string>

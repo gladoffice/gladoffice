@@ -5,6 +5,7 @@ import type {
   AgentRpcResponse,
   DesignBlank,
   EditorKind,
+  EditorSaveOptions,
   CompositionImportNote,
   ImportSummary,
   OfficeFile,
@@ -56,6 +57,8 @@ export type ShellToEditor =
       format?: string
       /** an AI's save or export: the editor asks nothing (agent-rpc.md) */
       agent?: boolean
+      /** what a Save As dialog would ask, chosen beforehand (Batch convert; conversions.md 10.3) */
+      settings?: EditorSaveOptions['settings']
     }
   | { type: 'saved'; file: OfficeFile; result?: SaveResult; clean: boolean }
   /**

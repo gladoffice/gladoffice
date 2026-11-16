@@ -34,7 +34,6 @@ vi.mock('../src/convert', async (original) => ({
 import BatchDialog from '../src/batch/BatchDialog.svelte'
 import { BATCH_ACCEPT } from '../src/batch/batch'
 import { en } from '../src/i18n'
-import { openBatch } from '../src/batch/open'
 import { ACCEPT } from '../src/shell.svelte'
 
 afterEach(() => {
@@ -129,22 +128,6 @@ describe('batch dialog', () => {
     )
     expect(options).toEqual(['Keep', 'PNG', 'JPEG', 'AVIF', 'TIFF', 'BMP', 'ICO'])
   })
-  it('the batch dialog opens outside the editor in a modal and closes on Escape', async () => {
-    // jsdom has no modal dialogs
-    HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
-      this.open = true
-    }
-    openBatch({ lang: () => 'en', exportFile: async () => true })
-    await waitFor(() =>
-      expect(document.querySelector('dialog[data-pe-batch-modal]')).not.toBeNull(),
-    )
-    const dialog = document.querySelector<HTMLDialogElement>('dialog[data-pe-batch-modal]')!
-    expect(dialog.open).toBe(true)
-    expect(dialog.querySelector('h3')!.textContent).toBe('Batch convert')
-    await fireEvent(dialog, new Event('cancel', { cancelable: true }))
-    await waitFor(() => expect(document.querySelector('[data-pe-batch-modal]')).toBeNull())
-  })
-
   it("the batch Convert shows each file's progress before that file is read", async () => {
     const exportFile = vi.fn(async () => true)
     const { container } = render(BatchDialog, { props: { ctx, close: vi.fn(), exportFile } })

@@ -13,6 +13,7 @@ import {
   slidesConversionErrors,
   pdfPictureDecoderErrors,
   pictureBatchErrors,
+  convertErrors,
   pictureFirstOpen,
   imageEditorChecks,
   PICTURE_FIRST_OPEN_BROTLI,
@@ -981,7 +982,7 @@ test('the picture batch dialog loads only on Batch convert', () => {
         '/r/packages/image-editor/src/batch/BatchDialog.svelte',
         '/r/packages/image-editor/src/batch/batch.ts',
       ],
-      'assets/batch-open.js': ['/r/packages/image-editor/src/batch/open.ts'],
+      'assets/batch-run.js': ['/r/packages/image-editor/src/batch/batch.ts'],
     },
     firstOpen: { image: ['assets/picture.js'] },
   }
@@ -991,10 +992,42 @@ test('the picture batch dialog loads only on Batch convert', () => {
   })
   assert.match(inPicture.join('\n'), /image first open: .*src\/batch\/BatchDialog\.svelte/)
   report.firstOpen.image.push('assets/batch.js')
-  report.initialJavaScript.push({ file: 'assets/batch-open.js' })
+  report.initialJavaScript.push({ file: 'assets/batch-run.js' })
   const errors = pictureBatchErrors(report)
   assert.equal(errors.length, 2)
-  assert.match(errors.join('\n'), /initial shell: .*src\/batch\/open\.ts/)
+  assert.match(errors.join('\n'), /initial shell: .*src\/batch\/batch\.ts/)
+})
+
+test('Batch convert loads with its page, never in the shell or a first open', () => {
+  const report = {
+    initialJavaScript: [{ file: 'assets/index.js' }],
+    modules: {
+      'assets/index.js': ['/r/apps/web/src/main.ts'],
+      'assets/convert.js': [
+        '/r/apps/web/src/convert/runner.ts',
+        '/r/apps/web/src/hidden-editor.ts',
+        '/r/packages/platform/src/conversions.json',
+      ],
+      'assets/office-pdf.js': ['/r/apps/web/src/office-pdf.ts', '/r/apps/web/src/hidden-editor.ts'],
+      'assets/browser.js': ['/r/node_modules/fflate/esm/browser.js'],
+      'assets/docs.js': ['/r/apps/docs/src/web/index.ts'],
+    },
+    // an editor that zips in its first open (Design, Slides) may hold fflate
+    firstOpen: { docs: ['assets/docs.js'], slides: ['assets/browser.js'] },
+  }
+  assert.deepEqual(convertErrors(report, { onUse: { docs: ['assets/office-pdf.js'] } }), [])
+  const inDocs = convertErrors(report, {
+    opening: { docs: ['assets/docs.js', 'assets/convert.js'] },
+  })
+  assert.equal(inDocs.length, 3)
+  assert.match(inDocs.join('\n'), /runner entered the docs first open: .*convert\/runner\.ts/)
+  assert.match(inDocs.join('\n'), /conversion table entered the docs first open/)
+  report.initialJavaScript.push({ file: 'assets/browser.js' }, { file: 'assets/office-pdf.js' })
+  const errors = convertErrors(report)
+  assert.deepEqual(errors, [
+    'The hidden editor host entered the initial shell: /r/apps/web/src/hidden-editor.ts',
+    'fflate entered the initial shell: /r/node_modules/fflate/esm/browser.js',
+  ])
 })
 
 test('the DESIGN.md parser stays out of every first open', async () => {

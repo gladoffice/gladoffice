@@ -1,0 +1,283 @@
+// SPDX-License-Identifier: Apache-2.0
+import { unzipSync } from 'fflate'
+import { beforeEach, expect, it, vi } from 'vitest'
+import type { EditorKind, SaveFormat } from '@gladoffice/platform'
+import type { ConversionTarget, targetsFor } from '@gladoffice/platform/conversions'
+
+type ConversionChoice = ReturnType<typeof targetsFor>[number]
+
+/** what happened, in order: the runner's painted progress, hosts opened and removed */
+const events: string[] = []
+// the shell's English words (its rune module needs the Svelte compiler)
+vi.mock('../src/i18n/runtime.svelte', async () => {
+  const { en } = await import('../src/i18n/en')
+  return {
+    currentLang: () => 'en',
+    t: (key: keyof typeof en, params: Record<string, string> = {}) =>
+      en[key].replace(/\{(\w+)\}/g, (_, name: string) => params[name] ?? ''),
+  }
+})
+const nextPaint = vi.hoisted(() => vi.fn(async () => {}))
+vi.mock('@gladoffice/platform/yield-to-main', () => ({ nextPaint }))
+
+interface FakeHost {
+  name: string
+  kind: EditorKind
+  pageEditor: boolean
+  save: ReturnType<typeof vi.fn>
+  exportAs: ReturnType<typeof vi.fn>
+}
+const hosts: FakeHost[] = []
+/** how a fake editor answers; each test may change it */
+let behaviour: {
+  saveFormats: SaveFormat[]
+  exportFormats: SaveFormat[]
+  save?: (format: string) => Promise<unknown>
+} = { saveFormats: [], exportFormats: [] }
+const format = (id: string): SaveFormat => ({ id, extensions: [id], mimeType: 'x/y' })
+const openHidden = vi.hoisted(() => vi.fn())
+vi.mock('../src/hidden-editor', async (original) => ({
+  ...(await original<typeof import('../src/hidden-editor')>()),
+  openHidden,
+}))
+vi.mock('../src/page-editors', () => ({
+  pageEditors: { audio: async () => ({ mountEditor: vi.fn() }) },
+}))
+const convertPictures = vi.hoisted(() => vi.fn())
+vi.mock('@gladoffice/image-editor/batch', async (original) => ({
+  ...(await original<typeof import('@gladoffice/image-editor/batch')>()),
+  convertPictures,
+  pictureReasons: async () => () => 'unreadable',
+}))
+const pictureToPdf = vi.hoisted(() => vi.fn(async () => new TextEncoder().encode('%PDF-1.7')))
+vi.mock('@gladoffice/pdf/picture-pdf', () => ({ pictureToPdf }))
+
+const { convertFiles, convertedOutput } = await import('../src/convert/runner')
+
+const target = (over: Partial<ConversionTarget> & { id: string }): ConversionTarget => ({
+  ext: over.id,
+  via: 'export',
+  ...over,
+})
+const job = (name: string, choice?: ConversionChoice) => ({
+  file: new File([new Uint8Array([1, 2])], name),
+  ...(choice ? { choice } : {}),
+})
+const docsPdf: ConversionChoice = { kind: 'docs', target: target({ id: 'pdf' }) }
+
+beforeEach(() => {
+  events.length = 0
+  hosts.length = 0
+  vi.clearAllMocks()
+  behaviour = { saveFormats: [], exportFormats: [format('pdf')] }
+  nextPaint.mockImplementation(async () => void events.push('paint'))
+  openHidden.mockImplementation(
+    async (
+      file: { name: string },
+      kind: EditorKind,
+      options: { pageEditor?: unknown; lang: string },
+    ) => {
+      events.push(`open ${file.name}`)
+      const host: FakeHost = {
+        name: file.name,
+        kind,
+        pageEditor: !!options.pageEditor,
+        save: vi.fn(
+          async (id: string) =>
+            (await behaviour.save?.(id)) ?? {
+              id: 'x',
+              name: `out.${id}`,
+              bytes: new Uint8Array([7]),
+              mimeType: 'audio/mpeg',
+              lastModified: 1,
+            },
+        ),
+        exportAs: vi.fn(async (id: string) => ({
+          id: 'x',
+          name: `out.${id}`,
+          bytes: new TextEncoder().encode(`${file.name}→${id}`),
+          mimeType: 'application/pdf',
+          lastModified: 1,
+          notices: ['Some fonts could not be downloaded'],
+        })),
+      }
+      hosts.push(host)
+      return {
+        notes: ['an alert'],
+        save: host.save,
+        exportAs: host.exportAs,
+        saveFormats: () => behaviour.saveFormats,
+        exportFormats: async () => behaviour.exportFormats,
+        dispose: async () => {
+          await new Promise((wait) => setTimeout(wait, 5))
+          events.push(`removed ${file.name}`)
+        },
+      }
+    },
+  )
+})
+
+it('files convert one at a time with "3 of 20" progress', async () => {
+  const progress = vi.fn((current: number, total: number, name: string) =>
+    events.push(`progress ${current} of ${total} ${name}`),
+  )
+  const jobs = Array.from({ length: 20 }, (_, i) => job(`f${i + 1}.docx`, docsPdf))
+  const result = await convertFiles(jobs, { progress })
+  expect(result.files).toHaveLength(20)
+  expect(result.skipped).toEqual([])
+  expect(progress).toHaveBeenCalledWith(3, 20, 'f3.docx')
+  // the progress paints before that file is read
+  const third = events.indexOf('progress 3 of 20 f3.docx')
+  expect(events.slice(third, third + 3)).toEqual([
+    'progress 3 of 20 f3.docx',
+    'paint',
+    'open f3.docx',
+  ])
+})
+
+it('a file no kind opens is skipped with its reason', async () => {
+  const result = await convertFiles([job('data.bin'), job('a.docx', docsPdf)])
+  expect(result.skipped).toEqual([{ name: 'data.bin', reason: 'Cannot be converted' }])
+  expect(result.files.map((file) => file.name)).toEqual(['a.pdf'])
+  expect(openHidden).toHaveBeenCalledTimes(1)
+})
+
+it('Cancel stops after the current file and exports nothing', async () => {
+  const cancel = new AbortController()
+  let opened = 0
+  const progress = () => {
+    // Cancel pressed while the second file converts
+    if (++opened === 2) queueMicrotask(() => cancel.abort())
+  }
+  const jobs = ['a', 'b', 'c', 'd'].map((stem) => job(`${stem}.docx`, docsPdf))
+  const result = await convertFiles(jobs, { signal: cancel.signal, progress })
+  expect(result.canceled).toBe(true)
+  // the current file finished; no other started
+  expect(openHidden).toHaveBeenCalledTimes(2)
+  expect(events).toContain('removed b.docx')
+})
+
+it('a single result is exported as itself and several as converted.zip', async () => {
+  expect(await convertedOutput([])).toBeNull()
+  const single = await convertedOutput([
+    { name: 'a.pdf', bytes: new Uint8Array([1]), mimeType: 'application/pdf' },
+  ])
+  expect(single).toMatchObject({ name: 'a.pdf', mimeType: 'application/pdf' })
+  const csv = new TextEncoder().encode('a,b\r\n'.repeat(200))
+  const zip = await convertedOutput([
+    { name: 'a.pdf', bytes: new Uint8Array([1, 2, 3]), mimeType: 'application/pdf' },
+    { name: 'b.csv', bytes: csv, mimeType: 'text/csv' },
+  ])
+  expect(zip).toMatchObject({ name: 'converted.zip', mimeType: 'application/zip' })
+  const methods: Record<string, number> = {}
+  const entries = unzipSync(zip!.bytes, {
+    filter: (entry) => {
+      methods[entry.name] = entry.compression
+      return true
+    },
+  })
+  expect(Object.keys(entries)).toEqual(['a.pdf', 'b.csv'])
+  expect(entries['b.csv']).toEqual(csv)
+  // already-compressed outputs are stored, others deflated
+  expect(methods).toEqual({ 'a.pdf': 0, 'b.csv': 8 })
+})
+
+it('output names are unique', async () => {
+  const result = await convertFiles([
+    job('a.docx', docsPdf),
+    job('A.doc', docsPdf),
+    job('a.md', docsPdf),
+  ])
+  expect(result.files.map((file) => file.name)).toEqual(['a.pdf', 'A-2.pdf', 'a-3.pdf'])
+})
+
+it("each file's hidden host is removed before the next one opens", async () => {
+  await convertFiles([job('a.docx', docsPdf), job('b.docx', docsPdf)])
+  expect(events.filter((event) => !event.startsWith('paint'))).toEqual([
+    'open a.docx',
+    'removed a.docx',
+    'open b.docx',
+    'removed b.docx',
+  ])
+})
+
+it('a Save As target calls save with agent and the chosen settings', async () => {
+  behaviour.saveFormats = [format('mp3')]
+  const choice = { kind: 'audio' as const, target: target({ id: 'mp3', via: 'save' }) }
+  const result = await convertFiles([job('voice.wav', choice)], {
+    settings: { bitrate: 128, quality: 80 },
+  })
+  expect(hosts[0]).toMatchObject({ kind: 'audio', pageEditor: true })
+  expect(hosts[0]!.save).toHaveBeenCalledWith('mp3', { quality: 80, bitrate: 128 })
+  expect(result.files[0]).toMatchObject({ name: 'voice.mp3', notes: ['an alert'] })
+  // the editor no longer offers it: skipped with its reason
+  behaviour.saveFormats = []
+  expect((await convertFiles([job('voice.wav', choice)])).skipped).toEqual([
+    { name: 'voice.wav', reason: 'MP3 is not offered for this file' },
+  ])
+})
+
+it('an Export target calls exportAs', async () => {
+  const choice = { kind: 'slides' as const, target: target({ id: 'pdf' }) }
+  const result = await convertFiles([job('deck.pptx', choice)])
+  expect(hosts[0]).toMatchObject({ kind: 'slides', pageEditor: false })
+  expect(hosts[0]!.exportAs).toHaveBeenCalledWith('pdf')
+  expect(hosts[0]!.save).not.toHaveBeenCalled()
+  expect(result.files[0]).toMatchObject({
+    name: 'deck.pdf',
+    notes: ['an alert', 'Some fonts could not be downloaded'],
+  })
+  expect(new TextDecoder().decode(result.files[0]!.bytes)).toBe('deck.pptx→pdf')
+})
+
+it('pictures go to the picture batch with quality and resize', async () => {
+  convertPictures.mockImplementation(async (files: File[]) => ({
+    files: [{ name: 'ignored.webp', bytes: new Uint8Array([5]), mimeType: 'image/webp' }],
+    skipped: [],
+    canceled: false,
+  }))
+  const resize = { mode: 'fit' as const, width: 800, height: 600 }
+  const choice = { kind: 'image' as const, target: target({ id: 'webp', via: 'picture-batch' }) }
+  const result = await convertFiles([job('photo.png', choice)], {
+    settings: { quality: 70, resize },
+  })
+  const [files, options] = convertPictures.mock.calls[0]!
+  expect((files as File[]).map((file) => file.name)).toEqual(['photo.png'])
+  expect(options).toMatchObject({ target: 'webp', quality: 70, resize })
+  expect(result.files[0]).toMatchObject({ name: 'photo.webp', mimeType: 'image/webp' })
+  expect(openHidden).not.toHaveBeenCalled()
+  // a picture the batch cannot read is skipped with its reason
+  convertPictures.mockResolvedValueOnce({
+    files: [],
+    skipped: [{ name: 'photo.png', reason: 'unreadable' }],
+    canceled: false,
+  })
+  expect((await convertFiles([job('photo.png', choice)])).skipped).toEqual([
+    { name: 'photo.png', reason: 'unreadable' },
+  ])
+})
+
+it('pictures to PDF go to the PDF editor with the page size and margin', async () => {
+  const choice = { kind: 'image' as const, target: target({ id: 'pdf', via: 'pictures-to-pdf' }) }
+  const result = await convertFiles([job('scan.jpg', choice)], {
+    settings: { pdf: { pageSize: 'a4', margin: 15 } },
+  })
+  expect(pictureToPdf).toHaveBeenCalledWith(expect.objectContaining({ name: 'scan.jpg' }), {
+    pageSize: 'a4',
+    margin: 15,
+  })
+  expect(result.files[0]).toMatchObject({ name: 'scan.pdf', mimeType: 'application/pdf' })
+})
+
+it('a conversion that takes too long is skipped with that reason', async () => {
+  const { HiddenEditorError } = await import('../src/hidden-editor')
+  openHidden.mockRejectedValueOnce(new HiddenEditorError('timeout'))
+  openHidden.mockRejectedValueOnce(new HiddenEditorError('failed', 'The file is damaged.'))
+  openHidden.mockRejectedValueOnce(new HiddenEditorError('failed'))
+  const result = await convertFiles(['a', 'b', 'c'].map((stem) => job(`${stem}.docx`, docsPdf)))
+  expect(result.skipped.map((entry) => entry.reason)).toEqual([
+    'The conversion took too long',
+    'The file is damaged.',
+    'This file could not be opened',
+  ])
+})

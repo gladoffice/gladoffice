@@ -679,6 +679,18 @@ describe('delimited saves', () => {
     bridge.dispose()
   })
 
+  it('Save As CSV with agent asks nothing', async () => {
+    const hooks = delimited(true, 'cancel')
+    const { bridge } = await mount({ file: book('Data.xlsx'), delimited: hooks })
+    for (const format of ['csv', 'tsv'] as const) {
+      const saved = await bridge.save({ format, agent: true })
+      expect(saved.name).toBe(`Data.${format}`)
+      expect(hooks.request).toHaveBeenLastCalledWith(format)
+    }
+    expect(hooks.choose).not.toHaveBeenCalled()
+    bridge.dispose()
+  })
+
   it('delimited recovery captures preserve workbook features as xlsx', async () => {
     const hooks = delimited(true)
     const { bridge } = await mount({ file: book('Data.tsv'), delimited: hooks })

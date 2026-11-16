@@ -658,7 +658,8 @@ export async function createSheetsBridge(
         else {
           if (!delimited) throw new Error(t('appSaveFailed'))
           const loss = await delimited.prepare()
-          const choice = loss ? await delimited.choose(target) : 'keep'
+          // an AI's or a batch's save asks nothing: the text keeps what it can (agent-rpc.md)
+          const choice = loss && !options?.agent ? await delimited.choose(target) : 'keep'
           if (choice === 'cancel') throw new DOMException('', 'AbortError')
           if (choice === 'xlsx') {
             target = 'xlsx'

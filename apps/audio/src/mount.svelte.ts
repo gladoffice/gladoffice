@@ -259,7 +259,12 @@ export async function mountEditor(
         if (kbps === null) throw new DOMException('Save canceled', 'AbortError')
         bitrates[chosen.id] = kbps
       }
-      const kbps = bitrateOf(savingFormat)
+      // a batch's chosen rate when the format offers it (conversions.md 10.3)
+      const given = options?.settings?.bitrate
+      const kbps =
+        given !== undefined && BITRATES[savingFormat]?.choices.includes(given)
+          ? given
+          : bitrateOf(savingFormat)
       // a recovery copy is written quietly, with no status
       const bytes = options?.background
         ? await encode(savingFormat, mix(doc), doc.sampleRate, { kbps })

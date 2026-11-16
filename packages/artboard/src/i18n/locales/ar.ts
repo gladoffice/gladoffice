@@ -2705,4 +2705,6 @@ export default {
   'Drop your video here': 'أفلت فيديوك هنا',
   'Drop your screenshot here': 'أفلت لقطة شاشتك هنا',
   'Upload video': 'رفع فيديو',
+  'Some fonts could not be downloaded: {fonts}. Exported with fallback fonts.':
+    'Some fonts could not be downloaded: {fonts}. Exported with fallback fonts.',
 } satisfies Record<MessageKey, string>

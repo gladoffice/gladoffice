@@ -2086,7 +2086,9 @@ file is written`, `Save As preselects the format the editor's title names`. Save
   export arrives, fails, times out or the signal aborts. That editor talks only to the
   asking frame, never to the shell: it opens no tab and leaves no recent file or
   recovery copy. Failures reject with an `Error` already in the user's language; an
-  abort rejects with an `AbortError`. Acceptance: `shell converts an Office file to PDF
+  abort rejects with an `AbortError`. The hidden frame is `apps/web/src/hidden-editor.ts`
+  (`openHidden`), shared with Batch convert (conversions.md 10.3), which also mounts page
+  kinds in a hidden container of the shell page. Acceptance: `shell converts an Office file to PDF
 in a hidden editor` (`apps/web/tests/components/office-pdf.test.ts`), `a Word document becomes a
 PDF through the PDF editor's platform` (`e2e/web/pdf-office-convert.spec.ts`).
 - **Capture timeout.** A capture fails after 120 s without an answer. An editor whose
