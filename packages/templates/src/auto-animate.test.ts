@@ -7,7 +7,14 @@ import type { Page } from '@gladoffice/artboard/types'
 import { hasAnimations, pickShare, planTemplate, writePlan } from '../tools/auto-animate-core.mjs'
 
 const dir = join(import.meta.dirname, '..', 'templates')
-const read = (id: string) => readFileSync(join(dir, `${id}.json`), 'utf8')
+/**
+ * old video templates retired from the library (template-semantics.md, Design templates from
+ * video templates), kept here as fixtures for the tests that exercised their motion
+ */
+const retired = join(import.meta.dirname, 'fixtures', 'retired-video')
+const RETIRED = new Set(['video-a-bowl-your-way-g10181'])
+const read = (id: string) =>
+  readFileSync(join(RETIRED.has(id) ? retired : dir, `${id}.json`), 'utf8')
 const REFERENCE = 'presentation-tidal-marsh-restoration-report-g2262'
 
 /** a template without its element animations */

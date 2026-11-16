@@ -220,7 +220,7 @@
 <svelte:window onkeydown={keydown} onhashchange={followHash} />
 
 <Header onAiSettings={() => (ui.aiOpen = true)} onAbout={() => (ui.aboutOpen = true)} />
-<!-- After the header: on phones the notices are a strip above the editor (styles.css) -->
+<!-- After the header: on phones the notices are a strip above the editor (panels.css) -->
 <Notices />
 <div class="workspace-body">
   <main id="panels">

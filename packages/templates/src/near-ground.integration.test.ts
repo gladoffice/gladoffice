@@ -85,10 +85,12 @@ describe('accepted near-ground cut-outs of the bulk run', () => {
   const byTemplate = new Map<string, typeof bulk>()
   for (const row of bulk) byTemplate.set(row[0], [...(byTemplate.get(row[0]) ?? []), row])
 
-  it('lists the 439 accepted placements on 433 pages of 394 templates', () => {
-    expect(bulk).toHaveLength(439)
-    expect(new Set(bulk.map(([id, page]) => `${id}#${page}`)).size).toBe(433)
-    expect(byTemplate.size).toBe(394)
+  // The retired video templates' placements were dropped (2026-11-16); 439 on 433 pages of
+  // 394 templates before.
+  it('lists the 403 accepted placements on 397 pages of 360 templates', () => {
+    expect(bulk).toHaveLength(403)
+    expect(new Set(bulk.map(([id, page]) => `${id}#${page}`)).size).toBe(397)
+    expect(byTemplate.size).toBe(360)
   })
 
   it('opening an accepted near-ground template keeps its cut-out and placement through save and reopen: bulk run', () => {

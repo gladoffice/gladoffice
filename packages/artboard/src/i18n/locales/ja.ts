@@ -549,6 +549,7 @@ export default {
   // ── template categories
   'Social Post': 'SNS投稿',
   Story: 'ストーリーズ',
+  'Vertical Post': '縦長投稿',
   Presentation: 'プレゼンテーション',
   Poster: 'ポスター',
   Flyer: 'チラシ',

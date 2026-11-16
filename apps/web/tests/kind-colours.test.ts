@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest'
 
 const read = (path: string) => readFileSync(fileURLToPath(new URL(path, import.meta.url)), 'utf8')
 const tokensCss = read('../../../packages/ui/src/tokens.css')
-const shellCss = read('../src/styles.css')
+const shellCss = ['styles', 'home', 'panels'].map((name) => read(`../src/${name}.css`)).join('\n')
 const artboardCss = read('../../../packages/artboard/src/theme.css')
 
 /** the custom properties of the first rule whose selector starts with `selector` */

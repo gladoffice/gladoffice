@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 // docs/spec/template-semantics.md, Visual styles › Partly restylable templates
-import { readFileSync, readdirSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import {
   addMarks,
@@ -8,6 +8,7 @@ import {
   decorationPictureMarks,
   serializeMarks,
 } from '../scripts/partly-restylable.mjs'
+import { readTemplates } from '../scripts/build-library.mjs'
 
 const picture = (id: string, src: string) => ({
   id,
@@ -80,10 +81,7 @@ describe('partly restylable templates', () => {
   })
 
   it('the tracked marks pass their checks', () => {
-    const dir = new URL('../templates/', import.meta.url)
-    const templates = readdirSync(dir)
-      .filter((file) => file.endsWith('.json'))
-      .map((file) => JSON.parse(readFileSync(new URL(file, dir), 'utf8')))
+    const templates = readTemplates()
     const marks = JSON.parse(
       readFileSync(new URL('../partly-restylable.json', import.meta.url), 'utf8'),
     )
@@ -92,5 +90,5 @@ describe('partly restylable templates', () => {
     )
     expect(checkPartlyRestylable(marks, templates, excluded)).toEqual([])
     expect(Object.keys(marks).length).toBeGreaterThan(138)
-  })
+  }, 120_000) // reads every template in the catalogue: under machine load 30 s is not enough
 })

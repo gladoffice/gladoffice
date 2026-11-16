@@ -9,6 +9,9 @@ export const TEMPLATE_CATEGORIES = [
     height: 1080,
   },
   { id: 'social-story', label: 'Story', width: 1080, height: 1920 },
+  // a still 9:16 design, apart from Social Post and the Video editor's Story
+  // (docs/spec/template-semantics.md, Design templates from video templates)
+  { id: 'vertical-post', label: 'Vertical Post', width: 1080, height: 1920 },
   {
     id: 'presentation',
     label: 'Presentation',

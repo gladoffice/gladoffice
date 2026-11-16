@@ -164,6 +164,9 @@ render, and the document measures above separate films from slideshows where pix
 text-stack` takes that check's fails into the entries of templates whose motion is
     unchanged since they were listed (their recorded state); a changed or new template must
     pass it. Without `--record` no fail is taken in.
+  - **After the retirement** of the old video templates (2026-11-16) the baseline lists the 15
+    video templates that remain (the redone ones and the four stories and mobile videos kept), all
+    passing with no listed fail.
   - the music's tempo from the music library's catalogue (`video/beats.ts`
     `tempoLookup`), a template picture (`asset:…`) taken as the library's 1,536 px on its
     long side at its recorded aspect (`assets/library.json`).

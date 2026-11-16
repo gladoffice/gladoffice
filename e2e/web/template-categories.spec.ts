@@ -48,8 +48,17 @@ test('category lists follow catalogue counts on Home, in the gallery, in Design 
   const gallery = page.locator('#template-gallery')
   // every category under the editor that opens it (shell.md, Category groups); the SVG
   // Vector editor's samples are SVG assets, not a gallery category (svg-editor.md, SVG assets)
-  const categoryLabels = galleryLabels(ordered(TEMPLATE_CATEGORIES.map((category) => category.id)))
+  // a category without templates yet is left out until it has some (template-semantics.md,
+  // Design templates from video templates: Vertical Post before the conversion)
+  const categoryLabels = galleryLabels(
+    ordered(TEMPLATE_CATEGORIES.map((category) => category.id).filter((id) => counts.has(id))),
+  )
   await expect(gallery.locator('aside nav a')).toHaveText(['All', ...categoryLabels])
+  const verticalPost = gallery.locator('aside nav').getByRole('link', {
+    name: 'Vertical Post',
+    exact: true,
+  })
+  await expect(verticalPost).toHaveCount(counts.has('vertical-post') ? 1 : 0)
   await expect(gallery.getByTestId('template-count')).toHaveText(
     `${counts.get('social-story')} templates`,
   )

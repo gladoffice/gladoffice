@@ -683,6 +683,8 @@ in the template gallery (`#/templates`, Home's template shelf, the gallery's cou
 are a picture source of the editors that place pictures, and the SVG Vector editor opens
 them as new documents. The files, manifest, translations and checks are the samples
 contract below (Samples, (a)–(f)), unchanged but for the manifest's `animated` field.
+The larger library of rigged, recolourable assets drawn from 2026-11-16 has its own
+format: [svg-asset-library.md](svg-asset-library.md).
 
 - **The source** (`@gladoffice/svg/samples`): `loadSvgAssets(lang)` gives each asset with
   its name and tags in the reader's language (English where a translation is missing),

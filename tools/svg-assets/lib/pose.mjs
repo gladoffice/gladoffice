@@ -1,0 +1,56 @@
+// SPDX-License-Identifier: Apache-2.0
+// Writes an asset in a standard pose (docs/spec/svg-asset-library.md, 6, Poses) so the
+// drawer can look at its joints: every bone group gets the matrix that carries its bone
+// from the setup pose to the pose, down the chain.
+
+import { IDENTITY, multiply, rotateAbout, translate } from './geometry.mjs'
+import { RIGS, boneTree } from './rules.mjs'
+
+/** The pose's rotations for this asset: the rig's values, then the asset's overrides. */
+export function poseValues(meta, poseId) {
+  const rig = RIGS[meta.rig]
+  const standard = rig?.poses?.[poseId]
+  if (rig && !standard) throw new Error(`${poseId} is not a pose of ${meta.rig}`)
+  const base = standard
+    ? { ...(meta.view === 'front' && standard.bonesFront ? standard.bonesFront : standard.bones) }
+    : {}
+  for (const key of ['hips.y', 'body.y']) if (standard && key in standard) base[key] = standard[key]
+  return { ...base, ...(meta.poses?.[poseId] ?? {}) }
+}
+
+/** The matrix of each bone in a pose: D = D(parent) · rotation about its own pivot. */
+export function poseMatrices(meta, values) {
+  const tree = boneTree(meta)
+  const ground = typeof meta.ground === 'number' ? meta.ground : null
+  const out = {}
+  const visit = (id) => {
+    if (out[id]) return out[id]
+    const b = tree[id]
+    let m = b.parent && tree[b.parent] ? visit(b.parent) : IDENTITY
+    const lift = values[`${id}.y`]
+    if (typeof lift === 'number' && ground !== null)
+      m = multiply(m, translate(0, lift * (ground - b.pivot[1])))
+    const deg = values[id]
+    if (typeof deg === 'number' && deg !== 0)
+      m = multiply(m, rotateAbout(deg, b.pivot[0], b.pivot[1]))
+    out[id] = m
+    return m
+  }
+  for (const id of Object.keys(tree)) visit(id)
+  return out
+}
+
+const fmt = (n) => String(Math.round(n * 10000) / 10000)
+
+/** The asset's text with each bone group transformed into the pose. */
+export function posedSvg(text, meta, poseId) {
+  const matrices = poseMatrices(meta, poseValues(meta, poseId))
+  return text.replace(
+    /<g(\s[^>]*?)data-gladoffice-bone="([^"]+)"([^>]*)>/g,
+    (whole, before, bone, after) => {
+      const m = matrices[bone]
+      if (!m) return whole
+      return `<g${before}data-gladoffice-bone="${bone}"${after} transform="matrix(${m.map(fmt).join(' ')})">`
+    },
+  )
+}
