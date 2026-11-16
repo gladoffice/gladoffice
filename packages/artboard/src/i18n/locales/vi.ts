@@ -2748,4 +2748,6 @@ export default {
   'Drop your video here': 'Thả video của bạn vào đây',
   'Drop your screenshot here': 'Thả ảnh chụp màn hình của bạn vào đây',
   'Upload video': 'Tải video lên',
+  'Some fonts could not be downloaded: {fonts}. Exported with fallback fonts.':
+    'Some fonts could not be downloaded: {fonts}. Exported with fallback fonts.',
 } satisfies Record<MessageKey, string>

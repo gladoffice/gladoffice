@@ -2788,4 +2788,6 @@ export default {
   'Drop your video here': 'Upuść tutaj swoje wideo',
   'Drop your screenshot here': 'Upuść tutaj swój zrzut ekranu',
   'Upload video': 'Prześlij wideo',
+  'Some fonts could not be downloaded: {fonts}. Exported with fallback fonts.':
+    'Some fonts could not be downloaded: {fonts}. Exported with fallback fonts.',
 } satisfies Record<MessageKey, string>

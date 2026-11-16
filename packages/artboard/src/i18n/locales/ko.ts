@@ -2747,4 +2747,6 @@ export default {
   'Drop your video here': '비디오를 여기에 끌어다 놓으세요',
   'Drop your screenshot here': '스크린샷을 여기에 끌어다 놓으세요',
   'Upload video': '비디오 업로드',
+  'Some fonts could not be downloaded: {fonts}. Exported with fallback fonts.':
+    'Some fonts could not be downloaded: {fonts}. Exported with fallback fonts.',
 } satisfies Record<MessageKey, string>

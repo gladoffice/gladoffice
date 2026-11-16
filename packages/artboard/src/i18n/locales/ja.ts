@@ -2748,4 +2748,6 @@ export default {
   'Drop your video here': 'ビデオをここにドロップ',
   'Drop your screenshot here': 'スクリーンショットをここにドロップ',
   'Upload video': 'ビデオをアップロード',
+  'Some fonts could not be downloaded: {fonts}. Exported with fallback fonts.':
+    'Some fonts could not be downloaded: {fonts}. Exported with fallback fonts.',
 } satisfies Record<MessageKey, string>

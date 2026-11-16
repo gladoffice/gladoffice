@@ -2688,4 +2688,6 @@ export default {
   'Drop your video here': 'גרור לכאן את הוידאו שלך',
   'Drop your screenshot here': 'גרור לכאן את צילום המסך שלך',
   'Upload video': 'העלאת וידאו',
+  'Some fonts could not be downloaded: {fonts}. Exported with fallback fonts.':
+    'Some fonts could not be downloaded: {fonts}. Exported with fallback fonts.',
 } satisfies Record<MessageKey, string>

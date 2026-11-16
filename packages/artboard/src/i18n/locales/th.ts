@@ -2713,4 +2713,6 @@ export default {
   'Drop your video here': 'วางวิดีโอของคุณที่นี่',
   'Drop your screenshot here': 'วางภาพหน้าจอของคุณที่นี่',
   'Upload video': 'อัปโหลดวิดีโอ',
+  'Some fonts could not be downloaded: {fonts}. Exported with fallback fonts.':
+    'Some fonts could not be downloaded: {fonts}. Exported with fallback fonts.',
 } satisfies Record<MessageKey, string>
