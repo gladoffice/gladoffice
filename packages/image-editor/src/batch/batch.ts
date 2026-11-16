@@ -14,6 +14,7 @@ import {
   type PictureFormat,
   type Pixels,
 } from '../convert'
+import type { Key } from '../i18n'
 
 /**
  * what the file picker accepts: what the Picture editor opens (its `ACCEPT` in
@@ -78,16 +79,38 @@ function ownFormat(name: string, type: string): PictureFormat | null {
   )
 }
 
+/** `stem.ext`, or `stem-2.ext`, `stem-3.ext`… when `taken` has it (any case); then taken */
+export function uniqueName(stem: string, ext: string, taken: Set<string>): string {
+  let candidate = `${stem}.${ext}`
+  for (let n = 2; taken.has(candidate.toLowerCase()); n++) candidate = `${stem}-${n}.${ext}`
+  taken.add(candidate.toLowerCase())
+  return candidate
+}
+
 /** `name` written as `format`: its own extension when that is one of the format's, else the format's; unique in `taken` */
 function outputName(name: string, format: PictureFormat, taken: Set<string>): string {
   const ext = EXTENSIONS[format].includes(extension(name))
     ? name.slice(name.lastIndexOf('.') + 1)
     : EXTENSIONS[format][0]!
-  const stem = base(name)
-  let candidate = `${stem}.${ext}`
-  for (let n = 2; taken.has(candidate.toLowerCase()); n++) candidate = `${stem}-${n}.${ext}`
-  taken.add(candidate.toLowerCase())
-  return candidate
+  return uniqueName(base(name), ext, taken)
+}
+
+/** the messages of formats the browser cannot open, as the editor says them */
+const REASONS: Record<string, Key> = {
+  HeicUnsupported: 'heicUnsupported',
+  JxlUnsupported: 'jxlUnsupported',
+  RawNoPreview: 'rawNoPreview',
+}
+
+/** why a picture was skipped: the editor's own message, else "cannot be read as an image" */
+export const pictureReasonKey = (error: unknown): Key =>
+  REASONS[(error as Error | undefined)?.name ?? ''] ?? 'batchUnreadable'
+
+/** `pictureReasonKey` worded in `lang`, the editor's dictionaries loaded on use */
+export async function pictureReasons(lang: string): Promise<(error: unknown) => string> {
+  const { stringsFor, text, uiLang } = await import('../i18n')
+  const strings = await stringsFor(lang)
+  return (error) => text(strings, uiLang(lang), pictureReasonKey(error))
 }
 
 /** the codecs a batch runs through */
@@ -112,7 +135,7 @@ interface BatchOptions {
   reason?: ((error: unknown) => string) | undefined
 }
 
-interface BatchFile {
+export interface BatchFile {
   name: string
   bytes: Uint8Array
   mimeType: string
@@ -171,16 +194,24 @@ export async function convertPictures(
   return result
 }
 
-/** what is exported: one ZIP `images.zip` (stored: images are compressed already), one file as itself, or nothing */
-export async function batchOutput(files: readonly BatchFile[]): Promise<BatchFile | null> {
+/**
+ * what is exported: one ZIP (`images.zip` by default), one file as itself, or nothing.
+ * An entry `stored(file)` says is compressed already is stored, the others deflated;
+ * all are stored by default (pictures are compressed already).
+ */
+export async function batchOutput(
+  files: readonly BatchFile[],
+  zip: { name?: string; stored?: (file: BatchFile) => boolean } = {},
+): Promise<BatchFile | null> {
   if (files.length === 0) return null
   if (files.length === 1) return files[0]!
   const { zipSync } = await import('fflate')
-  const entries: Record<string, Uint8Array> = {}
-  for (const f of files) entries[f.name] = f.bytes
+  const stored = zip.stored ?? (() => true)
+  const entries: Record<string, [Uint8Array, { level: 0 | 6 }]> = {}
+  for (const f of files) entries[f.name] = [f.bytes, { level: stored(f) ? 0 : 6 }]
   return {
-    name: 'images.zip',
-    bytes: zipSync(entries, { level: 0 }),
+    name: zip.name ?? 'images.zip',
+    bytes: zipSync(entries),
     mimeType: 'application/zip',
   }
 }
@@ -190,4 +221,13 @@ export const pictureCodec: BatchCodec = {
   decode: (file) => decode(file),
   resize: resizePixels,
   encode: encodeAs,
+}
+
+/**
+ * Batch convert images… outside the editor, in a modal (`./open.ts`), loaded on use. Kept
+ * while the Other viewers page still opens it; it goes with that button
+ * (docs/spec/conversions.md, 4 and 10).
+ */
+export function openBatch(options: Parameters<typeof import('./open').openBatch>[0]): void {
+  void import('./open').then(({ openBatch: open }) => open(options))
 }
