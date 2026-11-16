@@ -59,6 +59,9 @@ import { ui } from '../../src/lib/ui.svelte'
 
 const catalogue = await readFile('../../packages/music-library/library/catalog.json', 'utf8')
 const pieceCount = JSON.parse(catalogue).pieces.length as number
+const pictureCount = Object.keys(
+  JSON.parse(await readFile('../../packages/templates/assets/library.json', 'utf8')).pictures,
+).length
 let component: ReturnType<typeof mount> | undefined
 let idle: IdleRequestCallback | undefined
 
@@ -236,7 +239,8 @@ it('Home create cards and template counts are links to their routes', async () =
   // the card's actions are its siblings, never inside the link
   for (const card of cards) expect(card.querySelector('a, button')).toBeNull()
   const counts = await vi.waitFor(() => {
-    const found = [...target.querySelectorAll<HTMLAnchorElement>('a.card-templates')]
+    // the template counts; the image count has its own test
+    const found = [...target.querySelectorAll<HTMLAnchorElement>('a.card-templates:not(.image)')]
     expect(found).toHaveLength(4)
     return found
   })
@@ -297,7 +301,7 @@ it("Home's 3D card counts the sample scenes", async () => {
   document.body.replaceChildren()
   const empty = showHome()
   runIdle()
-  await vi.waitFor(() => expect(empty.querySelectorAll('a.card-templates')).toHaveLength(4))
+  await vi.waitFor(() => expect(empty.querySelectorAll('a.card-templates:not(.image)')).toHaveLength(4))
   expect(empty.querySelector('.create-slot:has(.create-card.scene3d) a.card-templates')).toBeNull()
 })
 
@@ -333,6 +337,31 @@ it('the svg card counts assets', async () => {
     svgAssets.SAMPLES = []
     ui.svgAssets = false
   }
+})
+
+it('the image card counts the image library and links to it', async () => {
+  const target = showHome()
+  // from the first paint: a number the catalogue build wrote, no request
+  const link = target.querySelector<HTMLAnchorElement>(
+    '.create-slot:has(.create-card.image) a.card-templates',
+  )!
+  expect(link).not.toBeNull()
+  expect(link.textContent).toBe(`${pictureCount.toLocaleString('en')} images`)
+  expect(link.getAttribute('href')).toBe('#/new/image?library')
+  expect(link.title).toBe('Open the image library')
+  expect(link.closest('.create-card')).toBeNull()
+  // a modified click is the browser's; a plain one opens a new Image tab on the library
+  const ctrl = new MouseEvent('click', { bubbles: true, cancelable: true, ctrlKey: true })
+  link.dispatchEvent(ctrl)
+  expect(ctrl.defaultPrevented).toBe(false)
+  expect(createTab).not.toHaveBeenCalled()
+  await fireEvent.click(link)
+  expect(createTab).toHaveBeenCalledWith('image', undefined, undefined, true, 'library')
+  expect(ui.templateLink).toBeUndefined()
+  // the locale's number format
+  await setLanguage('de')
+  flushSync()
+  expect(link.textContent).toContain(pictureCount.toLocaleString('de'))
 })
 
 it('a failed music count request leaves the library button working without a false count', async () => {
@@ -924,7 +953,7 @@ it('Home has a Video card that opens a 16:9 video document', () => {
   // no Preview label: Video ships in Alpha (architecture.md, Feature switches)
   expect(video.querySelector('.card-heading')?.textContent?.trim()).toBe('Video')
   expect(target.querySelector('.preview-label')).toBeNull()
-  expect(video.textContent).toContain('Animated videos with a timeline and sound')
+  expect(video.textContent).toContain('Animated and motion-graphics videos, with a timeline and sound')
   // its own tile, never the Video viewer's
   expect(video.querySelector('.file-icon svg.movie')).not.toBeNull()
   expect(video.querySelector('.file-icon svg.video')).toBeNull()
@@ -952,7 +981,7 @@ it('the Other viewers card is a link to the viewers page and has no format bubbl
   expect(card.getAttribute('href')).toBe('#/viewers')
   expect(card.textContent).toContain('Other viewers')
   expect(card.textContent).toContain(
-    'E-books, archives, fonts, email, calendars, notebooks, video and 3D models',
+    'E-books, archives, fonts, email, calendars, notebooks, video, 3D models and any file as hex',
   )
   expect(card.querySelector('.file-icon svg.viewers')).not.toBeNull()
   const slot = card.closest('.create-slot')!

@@ -13,7 +13,14 @@ import { fullWidthFindings } from './fill-full-width-core.mjs'
 import { textOverlapFindings } from './no-negative-text-gap-core.mjs'
 import { PARALLAX_MIN_RATE, parallaxRates } from '../animation/parallax-rate.mjs'
 import { elementKind, isDecorative } from './decorative.mjs'
-import { filmProblems, keyframesProblem, keyframesSlide, stepEasing } from './motion-rules.mjs'
+import {
+  filmProblems,
+  keyframesExtrasProblem,
+  keyframesProblem,
+  keyframesSlide,
+  pathExtrasProblem,
+  stepEasing,
+} from './motion-rules.mjs'
 export { filmProblems } from './motion-rules.mjs'
 import * as composite from './composite-rules.mjs'
 
@@ -1023,12 +1030,13 @@ function checkElement(errors, el, W, H, path, cat) {
     )
       errors.push(`${where}: invalid animation ${JSON.stringify(a)}`)
     else if (a.effect === 'keyframes') {
-      const problem = keyframesProblem(a.params?.kf)
+      const problem = keyframesProblem(a.params?.kf) ?? keyframesExtrasProblem(a.params)
       const slide = !problem && keyframesSlide(a.params.kf)
       if (problem) errors.push(`${where}: keyframes ${problem}`)
       else if (slide) cat.warnings.push({ code: 'motion', message: `${where}: keyframes ${slide}` })
     } else {
-      const problem = textMotionProblem(a, el.type)
+      const problem =
+        textMotionProblem(a, el.type) ?? (a.effect === 'path' && pathExtrasProblem(a.params))
       if (problem) errors.push(`${where}: ${problem}`)
     }
     // an absolute start on the scene's clock (docs/spec/video.md, 1, Absolute starts)
@@ -1188,12 +1196,8 @@ function checkElement(errors, el, W, H, path, cat) {
       // owner decision, 2026-11-10: a template's empty frame renders as a checkerboard
       // (IMAGES.md, No empty frames); a user's design may hold one
       else if (el.src === '') {
-        // a slot for the user's material (docs/spec/video.md, 11, Slots): the one exception
-        if (cat.noEmptyFrames && el.slot !== undefined && !cat.slots)
-          errors.push(`${where}: a slot for the user's material belongs in a video template only`)
-        else if (cat.noEmptyFrames && el.slot !== undefined && !el.name?.trim?.())
-          errors.push(`${where}: a slot needs a name that says what goes in it ("Product clip")`)
-        else if (cat.noEmptyFrames && el.slot === undefined)
+        // a slot for the user's material is the one exception (docs/spec/video.md, 11, Slots)
+        if (cat.noEmptyFrames && el.slot === undefined)
           errors.push(
             `${where}: empty picture frame (src ""): put in a library picture ("asset:<file>"), a generated QR code, or make it the shape the design means`,
           )
@@ -1208,10 +1212,13 @@ function checkElement(errors, el, W, H, path, cat) {
         errors.push(
           `${where}: image src must be "asset:<file>" or a data URL — no remote/relative URLs`,
         )
+      // a slot, empty or with a sample picture (docs/spec/video.md, 11, Slots)
       if (el.slot !== undefined && !SLOT_KINDS.has(el.slot))
         errors.push(`${where}: slot must be picture, video or screenshot`)
-      else if (el.slot !== undefined && el.src)
-        errors.push(`${where}: a slot is an empty frame: src "" or no slot`)
+      else if (cat.noEmptyFrames && el.slot !== undefined && !cat.slots)
+        errors.push(`${where}: a slot for the user's material belongs in a video template only`)
+      else if (cat.noEmptyFrames && el.slot !== undefined && !el.name?.trim?.())
+        errors.push(`${where}: a slot needs a name that says what goes in it ("Product clip")`)
       for (const k of ['cropX', 'cropY', 'cropScale']) {
         if (typeof el[k] !== 'number') errors.push(`${where}: ${k} must be number`)
       }

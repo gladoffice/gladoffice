@@ -81,9 +81,11 @@ export default {
   label_cad: 'ภาพวาด CAD',
   looksLike: '{name} น่าจะเป็นไฟล์ {format} เปิดด้วย {app}',
   label_viewers: 'ตัวแสดงอื่น ๆ',
-  description_viewers: 'อีบุ๊ก ไฟล์เก็บถาวร แบบอักษร อีเมล ปฏิทิน สมุดบันทึก วิดีโอ และโมเดล 3D',
+  description_viewers:
+    'อีบุ๊ก ไฟล์เก็บถาวร แบบอักษร อีเมล ปฏิทิน สมุดบันทึก วิดีโอ โมเดล 3D และไฟล์ใดก็ได้เป็นเลขฐานสิบหก',
   backToHome: 'กลับไปหน้าแรก',
   viewersBatchPictures: 'แปลงรูปภาพเป็นชุด',
+  viewersOpenAsHex: 'เปิดไฟล์เป็นเลขฐานสิบหก',
   musicLibrary: 'คลังเพลง',
   musicLibraryLoadFailed: 'ไม่สามารถโหลดคลังเพลงได้: {error}',
   untitled_docs: 'เอกสารไม่มีชื่อ',
@@ -269,7 +271,7 @@ export default {
   untitled_web: 'เว็บไซต์ไม่มีชื่อ',
   label_movie: 'วิดีโอ',
   action_movie: 'วิดีโอใหม่',
-  description_movie: 'วิดีโอแอนิเมชันพร้อมไทม์ไลน์และเสียง',
+  description_movie: 'วิดีโอแอนิเมชันและโมชันกราฟิก พร้อมไทม์ไลน์และเสียง',
   untitled_movie: 'วิดีโอไม่มีชื่อ',
   templates: 'เทมเพลต',
   templateCount: '{n} เทมเพลต',
@@ -537,4 +539,7 @@ export default {
   svgAssetsFailed: 'ไม่สามารถโหลดแอสเซ็ต SVG ได้',
   svgAssetsLoading: 'กำลังโหลดแอสเซ็ต SVG…',
   svgAssetOpenFailed: 'เปิด {name} ไม่ได้',
+  // Home's Image card count (docs/spec/shell.md, Library count buttons)
+  imageCount: '{n} รูปภาพ',
+  openImageLibrary: 'เปิดคลังรูปภาพ',
 } satisfies ShellStrings

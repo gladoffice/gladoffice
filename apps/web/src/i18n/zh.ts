@@ -80,9 +80,11 @@ export default {
   label_cad: 'CAD图纸',
   looksLike: '{name}看起来是{format}文件，已用{app}打开',
   label_viewers: '其他查看器',
-  description_viewers: '电子书、压缩包、字体、电子邮件、日历、Notebook、视频和3D模型',
+  description_viewers:
+    '电子书、压缩包、字体、电子邮件、日历、Notebook、视频、3D模型和任意文件的十六进制视图',
   backToHome: '返回主页',
   viewersBatchPictures: '批量转换图片',
+  viewersOpenAsHex: '以十六进制打开文件',
   musicLibrary: '音乐库',
   musicLibraryLoadFailed: '音乐库加载失败：{error}',
   untitled_docs: '未命名文档',
@@ -258,7 +260,7 @@ export default {
   untitled_web: '未命名网站',
   label_movie: '视频',
   action_movie: '新建视频',
-  description_movie: '带时间轴和声音的动画视频',
+  description_movie: '动画和动效视频，带时间轴和声音',
   untitled_movie: '未命名视频',
   templates: '模板',
   templateCount: '{n}个模板',
@@ -512,4 +514,7 @@ export default {
   svgAssetsFailed: '无法加载SVG素材',
   svgAssetsLoading: '正在加载SVG素材…',
   svgAssetOpenFailed: '无法打开{name}。',
+  // Home's Image card count (docs/spec/shell.md, Library count buttons)
+  imageCount: '{n}张图片',
+  openImageLibrary: '打开图片库',
 } satisfies ShellStrings

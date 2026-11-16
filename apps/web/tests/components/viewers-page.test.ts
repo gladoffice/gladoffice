@@ -38,7 +38,7 @@ function show(): HTMLElement {
   return target
 }
 
-it('the Other viewers page lists the ten viewers with their names and extensions', () => {
+it('the Other viewers page lists the eleven viewers with their names and extensions', () => {
   const target = show()
   expect(within(target).getByRole('heading', { name: 'Other viewers' })).toBeTruthy()
   const back = within(target).getByRole('link', { name: 'Back to Home' })
@@ -55,10 +55,12 @@ it('the Other viewers page lists the ten viewers with their names and extensions
     '3D Model .glb .gltf .obj .stl',
     'DjVu & XPS .djvu .djv .xps .oxps',
     'CAD drawing .dxf',
+    // no formats of its own: any file opens as hex (conversions.md, Unknown files)
+    'Hex Open a file as hex',
   ])
   // each with its tile; nothing else on the page but the Batch convert images tool
   for (const button of buttons) expect(button.querySelector('svg.file-tile')).not.toBeNull()
-  expect(target.querySelectorAll('a, button, input, select, textarea')).toHaveLength(12)
+  expect(target.querySelectorAll('a, button, input, select, textarea')).toHaveLength(13)
   expect(within(target).getAllByRole('button').at(-1)!.textContent!.trim()).toBe(
     'Batch convert images',
   )
@@ -78,6 +80,8 @@ it('choosing a viewer asks for a file of its formats and opens it in that viewer
   expect(openFilesIn).toHaveBeenCalledExactlyOnceWith('ebook')
   fireEvent.click(within(target).getByRole('button', { name: /^3D Model/ }))
   expect(openFilesIn).toHaveBeenLastCalledWith('model')
+  fireEvent.click(within(target).getByRole('button', { name: /^Hex/ }))
+  expect(openFilesIn).toHaveBeenLastCalledWith('hex')
   // the page stays until a file opens (cancelling leaves it as it was)
   expect(ui.viewers).toBe(true)
 })

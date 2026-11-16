@@ -96,6 +96,11 @@ export interface EditorContext {
    * already counts as unsaved. Quick access's Save starts enabled (docs/spec/shell.md).
    */
   unsaved?: boolean
+  /**
+   * The user chose this editor or viewer for the file themselves (Open a file as hex), so
+   * it is no fallback for a format nothing else opens (docs/spec/conversions.md, Unknown files).
+   */
+  chosen?: boolean
   /** Ask the shell to run a file command (the File menu of an in-page editor). */
   request?(
     command:

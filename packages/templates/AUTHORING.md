@@ -831,6 +831,12 @@ drifts and parallax. `params.kf` is JSON text of a list of 1-64 keyframes:
   keyframe's state: start at `opacity` 0 or `scale` 0, or give the element a `time.start`.
 - Scale and turn are around the element's centre; a group with keyframes moves its children
   as one (a camera).
+- **Extras** (docs/spec/motion/custom-motion-extras.md): `params.origin` (`"x y"` in % of the
+  box) is the pivot (`"0 100"` a lid's hinge, `"50 -40"` a swing's hook); `rx`, `ry`, `sx`,
+  `sy` keyframes flip and squash; `params.add: true` with `noise` (px), `noiseTurn` (degrees),
+  `noiseHz` adds a seeded handheld drift on top of the other steps (an end card that stays
+  alive); a `path` with `params.orient: true` (and `facing`) faces its flight; eases
+  `spring(ζ,ω)`, `back(s)`, `elastic(n)` for the few landings that bounce.
 - **Masks and blends** (docs/spec/motion/masks-blend.md): a keyframes list may animate one clip
   shape, `circle` `[r, cx, cy]`, `ellipse` `[rx, ry, cx, cy]`, `polygon` `[x, y, …]` (3-16
   points, the same count in every keyframe) or `inset` with `round` (corner px), all in % of
@@ -1221,10 +1227,12 @@ of a few words names what happened.
 
 **22. The user's material.** Video templates leave room for the user's own footage,
 screenshots and words. Footage is the hero: give it the frame and keep type and shapes off its
-subject. Leave the clip's place as a slot: an empty image (`"src": ""`) with `"slot": "video"`
-(or `"picture"`, `"screenshot"`) and a `name` for what goes in it ("Product clip"); the editor
-shows "Drop your video here" and the user's file becomes a clip in that box, keeping its
-effects and time (docs/spec/video.md 11, Slots; video templates only). Make the shot work with
+subject. Leave the clip's place as a slot: an image with `"slot": "video"` (or `"picture"`,
+`"screenshot"`), a `name` for what goes in it ("Product clip") and, preferably, a sample: a
+library picture of the right subject as its `src` (an empty slot, `"src": ""`, exports as a
+blank panel); the editor badges it "Drop your video here" and the user's file replaces the
+sample in place as a clip, keeping its effects and time (docs/spec/video.md 11, Slots;
+video templates only). Make the shot work with
 any clip: the motion lives around it. Around it:
 - **Lower third**: a bar and a name with a role in the bottom third, inside the safe area; the
   bar wipes in from the left (keyframes `inset` from `[0, 100, 0, 0]` to `[0, 0, 0, 0]`,

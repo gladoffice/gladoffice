@@ -83,9 +83,11 @@ export default {
   label_cad: 'Disegno CAD',
   looksLike: '{name} sembra un file {format}; aperto con {app}',
   label_viewers: 'Altri visualizzatori',
-  description_viewers: 'E-book, archivi, caratteri, email, calendari, notebook, video e modelli 3D',
+  description_viewers:
+    'E-book, archivi, caratteri, email, calendari, notebook, video, modelli 3D e qualsiasi file in esadecimale',
   backToHome: 'Torna alla Home',
   viewersBatchPictures: 'Converti immagini in batch',
+  viewersOpenAsHex: 'Apri un file in esadecimale',
   musicLibrary: 'Libreria musicale',
   musicLibraryLoadFailed: 'Impossibile caricare la libreria musicale: {error}',
   untitled_docs: 'Documento senza titolo',
@@ -276,7 +278,7 @@ export default {
   untitled_web: 'Sito web senza titolo',
   label_movie: 'Video',
   action_movie: 'Nuovo video',
-  description_movie: 'Video animati con timeline e audio',
+  description_movie: 'Video animati e motion graphics, con timeline e audio',
   untitled_movie: 'Video senza titolo',
   templates: 'Modelli',
   templateCount: '{n} modelli',
@@ -560,4 +562,7 @@ export default {
   svgAssetsFailed: 'Impossibile caricare le risorse SVG',
   svgAssetsLoading: 'Caricamento risorse SVG…',
   svgAssetOpenFailed: 'Impossibile aprire {name}.',
+  // Home's Image card count (docs/spec/shell.md, Library count buttons)
+  imageCount: '{n} immagini',
+  openImageLibrary: 'Apri la libreria di immagini',
 } satisfies ShellStrings

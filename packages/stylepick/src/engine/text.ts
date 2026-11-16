@@ -1,23 +1,28 @@
 // SPDX-License-Identifier: Apache-2.0
 /** Text and table write maps (docs/spec/stylepick.md 5.8.4). */
-import type {
-  CanvasElement,
-  Page,
-  TableElement,
-  TextElement,
-  TextParagraph,
+import {
+  firstColour,
+  type CanvasElement,
+  type Page,
+  type TableElement,
+  type TextElement,
+  type TextParagraph,
 } from '@gladoffice/artboard/model'
 import type { ColourRole, Face, Script } from '../items/types'
 import type { ResolvedStyle } from './types'
 import type { RoleRule } from './roles'
-import type { ColourValues } from '../items/colour'
+import { mix, type ColourValues } from '../items/colour'
+import { contrast, CONTRAST, ensureContrast } from '../core/color'
+import { isLarge } from './dark'
 import {
+  backdropElement,
   backdropOf,
-  onAccent,
+  onAccentOf,
   paint,
   parseColour,
   alphaHex,
   rolesOf,
+  shareOutside,
   textSet,
   type Roles,
 } from './scheme'
@@ -32,6 +37,8 @@ export interface WriteCtx {
   lineScale: number
   /** the colour option the document had (rule 1 of 5.8.3) */
   previous?: ColourValues
+  /** the document's px as WCAG reads a text size (`wcagScale`, 5.10); absent: 1 */
+  textScale?: number
 }
 
 const SCRIPT_LETTERS: [Script | 'latin' | 'cjk', RegExp][] = [
@@ -118,6 +125,36 @@ function writeRuns(
   return changed
 }
 
+/** A text with this share of its box off the photo it is on reads on the ground as well. */
+const OUTSIDE = 0.25
+
+/**
+ * The colour `el` lies on as written: its backdrop's fill (5.8.2), a translucent one over the
+ * page's colour, else the page's colour; null when that is no plain colour. Only roles and
+ * geometry are read (the round trip, 5.8.12).
+ */
+function groundOf(el: TextElement, page: Page): string | null {
+  const base = parseColour(firstColour(page.background))?.hex ?? null
+  const under = backdropElement(el, page)
+  if (!under) return base
+  if (under.type !== 'shape') return null
+  const fill = parseColour(firstColour(under.fill))
+  const share = fill ? fill.alpha * (under.opacity ?? 1) : 0
+  if (share >= 1) return fill!.hex
+  return base && (fill ? mix(base, fill.hex, share) : base)
+}
+
+/**
+ * A role's colour as `el`'s ink: moved in lightness, hue kept, until it reads on what the text
+ * lies on at AA (3:1 for large text); muted and the accents are promised only 3:1 on the
+ * ground, being fill colours too (5.8.1).
+ */
+function readable(el: TextElement, hex: string, ctx: WriteCtx): string {
+  const ground = groundOf(el, ctx.page)
+  const need = isLarge(el, ctx.textScale) ? CONTRAST.large : CONTRAST.body
+  return ground ? ensureContrast(hex, ground, need) : hex
+}
+
 /** Writes a text by its rule; true when a family or the weight changed (refit). */
 export function writeText(el: TextElement, rule: RoleRule, ctx: WriteCtx): boolean {
   const { roles, style, skip } = ctx
@@ -140,10 +177,17 @@ export function writeText(el: TextElement, rule: RoleRule, ctx: WriteCtx): boole
   else if (!skip(el, 'color')) {
     // on a photo: light text stays light and dark stays dark, in the new style's text colours
     const colour = style.values.colour
-    el.color = colourOver(rolesOf(colour, textSet(el.color, colour, ctx.previous)).text, el.color)
+    let hex = rolesOf(colour, textSet(el.color, colour, ctx.previous)).text
+    // a text reaching well past the photo onto the ground has to read there too (5.8.2)
+    const photo = backdropElement(el, ctx.page)!
+    const need = isLarge(el, ctx.textScale) ? CONTRAST.large : CONTRAST.body
+    if (shareOutside(el, photo, ctx.page) >= OUTSIDE && contrast(hex, roles.ground) < need)
+      hex = roles.text
+    el.color = colourOver(hex, el.color)
   }
   if (base) {
-    const hex = base === 'on-accent' ? onAccent(roles) : roles[base]
+    const hex =
+      base === 'on-accent' ? onAccentOf(el, ctx.page, roles) : readable(el, roles[base], ctx)
     if (!skip(el, 'color')) el.color = colourOver(hex, el.color)
     if (el.bulletColor !== undefined && !skip(el, 'bulletColor'))
       el.bulletColor = paint(roles, 'primary', el.bulletColor)
@@ -155,8 +199,8 @@ export function writeText(el: TextElement, rule: RoleRule, ctx: WriteCtx): boole
       base === null
         ? null
         : base === 'on-accent'
-          ? onAccent(roles)
-          : roles[base === 'primary' ? 'accent' : 'primary']
+          ? onAccentOf(el, ctx.page, roles)
+          : readable(el, roles[base === 'primary' ? 'accent' : 'primary'], ctx)
     const colour = runHex ? (old: string) => colourOver(runHex, old) : null
     changed = writeRuns(el.paragraphs, colour, runFamily(style, script, face.family)) || changed
   }
@@ -197,7 +241,7 @@ export function writeTable(el: TableElement, ctx: WriteCtx): boolean {
   }
   const backdrop = backdropOf(el, ctx.page)
   if (backdrop === 'picture') return changed
-  const text = backdrop === 'accent' ? onAccent(roles) : roles.text
+  const text = backdrop === 'accent' ? onAccentOf(el, ctx.page, roles) : roles.text
   if (!skip(el, 'color')) el.color = colourOver(text, el.color)
   if (!skip(el, 'borderColor')) el.borderColor = paint(roles, 'line', el.borderColor)
   if (skip(el, 'rows')) return changed

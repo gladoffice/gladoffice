@@ -64,9 +64,11 @@ test('each create card names its file types in two bubbles, and the template edi
   // the SVG and 3D cards count their samples (svg-editor.md, Samples; scene3d.md)
   for (const id of feature3d ? ['svg', 'scene3d'] : ['svg'])
     await expect(slot(id).locator('.card-templates')).toHaveCount(1)
+  // and the Image card its image library (shell.md, Library count buttons)
+  await expect(slot('image').locator('.card-templates')).toHaveText(/^[\d,]+ images$/)
   await expect(
     page.locator('.create-slot:not(:has(.create-card.music)) .card-templates'),
-  ).toHaveCount(5 + cards3d)
+  ).toHaveCount(6 + cards3d)
 })
 
 /** Layout problems of every Home format bubble (docs/spec/shell.md, Format bubbles). */

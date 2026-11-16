@@ -7,7 +7,8 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { embedLiveContext } from '../../embed/preview.svelte'
 import { STILL } from '../../media/playing.svelte'
 import type { ImageElement } from '../../types'
-import { createImage } from '../../utils/factory'
+import { createDocument, createImage } from '../../utils/factory'
+import { editor } from '../../store/editorStore.svelte'
 import ImageBody from './ImageBody.svelte'
 
 const apps: ReturnType<typeof mount>[] = []
@@ -52,6 +53,27 @@ describe('slots', () => {
     const small = draw({ ...slot, width: 60, height: 60 }, embedLiveContext('canvas'))
     expect(small.textContent).not.toContain('Drop your')
     expect(small.querySelector('svg')).not.toBeNull()
+  })
+
+  it('a sample slot draws its picture and shows its badge in the editor', () => {
+    const PNG = 'data:image/png;base64,AA'
+    const doc = createDocument({ width: 800, height: 600 })
+    const slot = createImage({ id: 'sample', src: PNG, slot: 'video', width: 640, height: 360 })
+    doc.pages[0]!.elements = [slot]
+    editor.loadDoc(doc)
+    const canvas = draw(slot, embedLiveContext('canvas'))
+    expect(canvas.querySelector('img')!.getAttribute('src')).toBe(PNG)
+    const badge = canvas.querySelector('[data-slot-badge="video"]')!
+    expect(badge.textContent).toContain('Drop your video here')
+    expect(badge.hasAttribute('data-open')).toBe(false)
+    editor.select(['sample'])
+    flushSync()
+    expect(badge.hasAttribute('data-open')).toBe(true)
+    // every picture of the page: the sample itself, no badge
+    for (const out of [draw(slot), draw(slot, new Map<unknown, unknown>([[STILL, true]]))]) {
+      expect(out.querySelector('img')!.getAttribute('src')).toBe(PNG)
+      expect(out.querySelector('[data-slot-badge]')).toBeNull()
+    }
   })
 
   it('a plain empty frame keeps its checkerboard everywhere', () => {

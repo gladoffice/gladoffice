@@ -111,6 +111,25 @@ describe('light and dark colours', () => {
     expect(back.colorScheme).toEqual(scheme)
   })
 
+  it("a shader background's colours follow its fill in the other scheme", () => {
+    const doc = sample()
+    const loop = (colors: string) => [
+      { effect: 'shader-bg' as const, duration: 20000, delay: 0, trigger: 'loop' as const, order: 0, params: { preset: 'aurora', colors, speed: 2 } },
+    ]
+    doc.pages[0]!.elements = [
+      // a ground: the fill's colour takes the new fill, the others its pair (surface)
+      { ...createShape({ id: 'ground', fill: '#ffffff', width: 800, height: 600 }), deco: 'ground', animations: loop('#ffffff,#2255cc,#abcdef,nope') },
+      // any other shape: every colour the new fill
+      { ...createShape({ id: 'band', fill: '#2255cc', x: 100, y: 100 }), animations: loop('#2255cc,#ffffff') },
+    ]
+    const [ground, band] = pageInScheme(doc.pages[0]!, scheme, 'dark').elements as ShapeElement[]
+    expect(ground!.fill).toBe('#101418')
+    expect(ground!.animations![0]!.params).toEqual({ preset: 'aurora', colors: '#101418,#1c2128,#1c2128,nope', speed: 2 })
+    expect(band!.animations![0]!.params!.colors).toBe('#88aaff,#88aaff')
+    // the shown page is untouched
+    expect((doc.pages[0]!.elements[1] as ShapeElement).animations![0]!.params!.colors).toBe('#2255cc,#ffffff')
+  })
+
   it('pictures and QR codes keep their colours', () => {
     const doc = sample()
     const icon = createIconImage({ name: 'star', markup: '<path d="M0 0"/>', color: '#2255cc', strokeWidth: 2 })

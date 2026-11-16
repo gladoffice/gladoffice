@@ -82,9 +82,10 @@ export default {
   looksLike: '{name} có vẻ là tệp {format}; đã mở bằng {app}',
   label_viewers: 'Trình xem khác',
   description_viewers:
-    'Sách điện tử, tệp nén, phông chữ, email, lịch, notebook, video và mô hình 3D',
+    'Sách điện tử, tệp nén, phông chữ, email, lịch, notebook, video, mô hình 3D và mọi tệp dưới dạng hex',
   backToHome: 'Quay lại Trang chủ',
   viewersBatchPictures: 'Chuyển đổi hàng loạt ảnh',
+  viewersOpenAsHex: 'Mở tệp dưới dạng hex',
   musicLibrary: 'Thư viện nhạc',
   musicLibraryLoadFailed: 'Không tải được thư viện nhạc: {error}',
   untitled_docs: 'Tài liệu chưa đặt tên',
@@ -272,7 +273,7 @@ export default {
   untitled_web: 'Trang web chưa đặt tên',
   label_movie: 'Video',
   action_movie: 'Video mới',
-  description_movie: 'Video hoạt hình với dòng thời gian và âm thanh',
+  description_movie: 'Video hoạt hình và đồ họa chuyển động, với dòng thời gian và âm thanh',
   untitled_movie: 'Video chưa đặt tên',
   templates: 'Mẫu',
   templateCount: '{n} mẫu',
@@ -547,4 +548,7 @@ export default {
   svgAssetsFailed: 'Không thể tải tài nguyên SVG',
   svgAssetsLoading: 'Đang tải tài nguyên SVG…',
   svgAssetOpenFailed: 'Không mở được {name}.',
+  // Home's Image card count (docs/spec/shell.md, Library count buttons)
+  imageCount: '{n} ảnh',
+  openImageLibrary: 'Mở thư viện ảnh',
 } satisfies ShellStrings

@@ -83,9 +83,10 @@ export default {
   looksLike: '{name} parece un archivo {format}; abierto con {app}',
   label_viewers: 'Otros visores',
   description_viewers:
-    'Libros electrónicos, archivos comprimidos, fuentes, correo electrónico, calendarios, cuadernos, vídeo y modelos 3D',
+    'Libros electrónicos, archivos comprimidos, fuentes, correo electrónico, calendarios, cuadernos, vídeo, modelos 3D y cualquier archivo en hexadecimal',
   backToHome: 'Volver al inicio',
   viewersBatchPictures: 'Convertir imágenes por lotes',
+  viewersOpenAsHex: 'Abrir un archivo en hexadecimal',
   musicLibrary: 'Biblioteca de música',
   musicLibraryLoadFailed: 'No se pudo cargar la biblioteca de música: {error}',
   untitled_docs: 'Documento sin título',
@@ -279,7 +280,7 @@ export default {
   untitled_web: 'Sitio web sin título',
   label_movie: 'Vídeo',
   action_movie: 'Nuevo vídeo',
-  description_movie: 'Vídeos animados con línea de tiempo y sonido',
+  description_movie: 'Vídeos animados y motion graphics, con línea de tiempo y sonido',
   untitled_movie: 'Vídeo sin título',
   templates: 'Plantillas',
   templateCount: '{n} plantillas',
@@ -563,4 +564,7 @@ export default {
   svgAssetsFailed: 'No se pudieron cargar los recursos SVG',
   svgAssetsLoading: 'Cargando recursos SVG…',
   svgAssetOpenFailed: 'No se pudo abrir {name}.',
+  // Home's Image card count (docs/spec/shell.md, Library count buttons)
+  imageCount: '{n} imágenes',
+  openImageLibrary: 'Abrir la biblioteca de imágenes',
 } satisfies ShellStrings

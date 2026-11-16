@@ -56,6 +56,7 @@ In keyframes (addAnimation effect keyframes, params.kf), ease eases the segment 
 - overshoot or spring-gentle: a small object landing (a dot, a pin, a cursor click), never a block of text, opacity or colour;
 - linear: only where constant speed is the point (a ticker, a line drawing itself).
 Mirror the eases at a cut (leave out of one shot, reveal into the next) so the speed matches.
+Keyframes extras (guide animation): params.origin turns a lid, a sign or a seesaw about its hinge; an additive step (params.add, noise 4-8, noiseTurn 0.5-1) keeps a held subject or end card alive; a path with params.orient points a rocket or an arrow where it flies; spring(z,w), back(s) and elastic(n) only for the few landings that bounce.
 
 ### 5. Density
 
@@ -89,7 +90,7 @@ Name every property a keyframes step animates in its first keyframe: one named l
 
 ### 9. The user's material
 
-- **Footage** is the hero: give it the frame and keep type and shapes off its subject. Trim with setMediaClip (offset, rate, fades) and cut with splitElement; a clip plays by itself while it shows. A slot (design read: "(empty video slot)") waits for the user's own material: fill it with updateElement src (their picture or video file), never a stand-in.
+- **Footage** is the hero: give it the frame and keep type and shapes off its subject. Trim with setMediaClip (offset, rate, fades) and cut with splitElement; a clip plays by itself while it shows. A slot (design read: "(video slot, sample: …)" or "(empty video slot)") waits for the user's own material: fill it with updateElement src (their picture or video file), never another stand-in.
 - **Lower third**: a bar and a name with a role, in the bottom third inside the safe area; the bar wipes in from the left (keyframes inset from [0, 100, 0, 0] to [0, 0, 0, 0], reveal, 400-500 ms), the words follow 120 ms later, all leave together in 250 ms; on screen 3-5 s.
 - **Callout**: a ring or a short line pointing at one part of a picture or clip, with a label of a few words; one at a time, each gone before the next.
 - **Captions**: setCaptions or addCaption, never typed into text boxes.

@@ -266,7 +266,7 @@ video template's library music into the file` (`packages/cli/tests/design-video.
   count, like File › New from template… in a video tab, opens the gallery on Landscape
   Video (`category=video`; shell.md, Home › Create).
 - **Names.** Kind name and card title "Video" (`label_movie`), New "New Video"
-  (`action_movie`), description "Animated videos with a timeline and sound"
+  (`action_movie`), description "Animated and motion-graphics videos, with a timeline and sound"
   (`description_movie`), a new one "Untitled video" (`untitled_movie`). A design tab
   holding a video shows Video's tile (`tileKind` gives `movie`), as a deck shows Slides'.
 - **Words.** A video's pages are its scenes, and the editor says so where a design says
@@ -861,7 +861,8 @@ loads only when a composition is opened`.
   skew 0, `inset` 0 0 0 0); its first frame shows before it plays and its last stays after
   (as `animation-fill-mode: both`). Clip shapes beyond `inset` (`circle`, `ellipse`,
   `polygon`, a rounded inset's `round`) and the elements' own `clipShape` and `blend`:
-  motion/masks-blend.md. At most 64 keyframes; offsets clamped and sorted,
+  motion/masks-blend.md. A pivot (`origin`), seeded noise and additive steps (`noise`,
+  `add`), `rx`, `ry`, `sx` and `sy`: motion/custom-motion-extras.md. At most 64 keyframes; offsets clamped and sorted,
   values clamped, unknown easings dropped. Reduced motion jumps to its end; PowerPoint gets
   a motion path, listed as lossy. Every renderer carries the new properties: the player
   and the HTML export (blur in the filter, skew after the element's own rotation, inset as
@@ -1395,17 +1396,28 @@ fadeIn?: number; fadeOut?: number }`: ms into the source where playing starts (a
   existing empty picture frame (`src: ""`, `components/canvas/placeholders.ts`), marked as
   meant: `ImageElement.slot?: 'picture' | 'video' | 'screenshot'`. The kind picks the
   frame's label and icon only; every slot takes a picture or a video.
-  - **Editor.** On the editing canvas a slot shows the empty frame's checkerboard, an icon
-    of its kind and its label: "Drop your picture here", "Drop your video here", "Drop your
-    screenshot here" (the label scales with the frame and is left out below 80 px). Its
-    Upload button and double-click open a file chooser for pictures and videos.
+  - **Sample content** (lead decision, 2026-11-15: empty slots made slot-heavy templates
+    look unfinished in the gallery, previews and review films). A slot may hold a sample
+    picture: a `slot` on an image with a `src` (a library picture in a template). It draws
+    and exports as that picture everywhere; it is replaced in place exactly as an empty
+    slot is filled. Templates should prefer a sample; an empty slot stays valid. A sample
+    video is not in this step (a video element has no `slot`).
+  - **Editor.** On the editing canvas an empty slot shows the empty frame's checkerboard, an
+    icon of its kind and its label: "Drop your picture here", "Drop your video here", "Drop
+    your screenshot here" (the label scales with the frame and is left out below 80 px). A
+    sample slot shows its picture with a small icon of its kind in its top-left corner at
+    rest, and the label beside the icon while it is selected or hovered. A slot's Upload
+    button (shown while it is selected, a sample slot's too) and an empty slot's
+    double-click open a file chooser for pictures and videos; a sample slot's double-click
+    crops its picture, as any picture's does.
   - **Everywhere else** (thumbnails, the gallery card, the show, PNG, PDF, print, the HTML
-    export, the MP4 export, `gladoffice render`, SVG): a quiet neutral frame (`#eef0f4`, the
-    SVG export's empty frame) with no icon and no text. UI words never reach an export.
+    export, the MP4 export, `gladoffice render`, SVG): an empty slot is a quiet neutral frame
+    (`#eef0f4`, the SVG export's empty frame) with no icon and no text, a sample slot its
+    picture. UI words never reach an export.
   - **Filling.** A picture or a video dropped on the frame, pasted while it is selected,
     placed from Uploads or chosen with its Upload button fills it in one undo step, the
-    same for any empty frame. A picture: Replace's own path (`setImageSource`), and the
-    `slot` goes. A video: the frame becomes a video element in place, keeping its id, box,
+    same for any empty frame and for a sample slot (its sample goes). A picture: Replace's
+    own path (`setImageSource`), and the `slot` goes: the user's own material is in. A video: the frame becomes a video element in place, keeping its id, box,
     rotation, opacity, name, role, effects (keyframes included), `time`, layout and its own
     `clipShape` and `blend`; a corner radius becomes a `clipShape` (an inset with that
     round, a circle an ellipse), and the clip fills its box: `MediaElement.fit: 'cover'`
@@ -1413,12 +1425,13 @@ fadeIn?: number; fadeOut?: number }`: ms into the source where playing starts (a
     Remotion exports and the MP4 export. The picture's own fields go (crop, filters,
     flips, border, shadow, a library mask). In a video it keeps the slot's time instead of
     being placed at the playhead. Audio dropped on a slot goes where audio always goes.
-  - **File and checks.** The reader keeps `slot` only on an empty frame with a known kind,
+  - **File and checks.** The reader keeps `slot` only on an image, with a known kind,
     and `fit` only as `'cover'`. `design check` takes a slot in any design; the design
     critic does not count it as an empty frame. A template may hold a slot only in a video
-    template, and each one names what goes in it (`name`, "Product clip"); IMAGES.md, No
-    empty frames, has this one exception.
-  - **AI.** `design read` shows a slot's src as `(empty video slot)` (its kind). No new
+    template, and each one, sample or empty, names what goes in it (`name`, "Product
+    clip"); IMAGES.md, No empty frames, has this one exception.
+  - **AI.** `design read` shows a slot's src as `(empty video slot)` or `(video slot,
+    sample: <name>)` (its kind; the library picture's name, else the src summary). No new
     ops: `updateElement` with a picture `src` fills it; a video `src` (a `data:video/…`
     URL; in the CLI a local `.mp4`, `.m4v`, `.webm` or `.mov` path) turns any image into a
     video element in place as above.
@@ -1429,8 +1442,9 @@ fadeIn?: number; fadeOut?: number }`: ms into the source where playing starts (a
     `packages/cli/tests/design-video.test.ts`): `a video filling a slot keeps its box,
     effects, time and clip`, `a slot's corner radius becomes the video's clip shape`, `a
     slot shows its label only on the editing canvas`, `a video dropped on a slot becomes a
-    video element in place in one undo step`, `the reader keeps a slot only on an empty
-    frame`, `a video template may leave a named slot for the user's material`, `a slot
+    video element in place in one undo step`, `the reader keeps a slot only on an image`,
+    `a sample slot draws its picture and shows its badge in the editor`, `a sample slot is
+    replaced in place`, `a video template may hold a named sample slot`, `a video template may leave a named slot for the user's material`, `a slot
     outside a video template fails validation`, `a slot is not an empty frame`, `design
     read lists a slot and a video src fills it in place`, `a cover clip fills its box in
     the video export`, `a video file path in src is embedded and fills a slot as a video`.

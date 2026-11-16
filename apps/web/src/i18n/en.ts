@@ -81,9 +81,11 @@ export const en = {
   label_cad: 'CAD drawing',
   looksLike: '{name} looks like a {format} file; opened with {app}',
   label_viewers: 'Other viewers',
-  description_viewers: 'E-books, archives, fonts, email, calendars, notebooks, video and 3D models',
+  description_viewers:
+    'E-books, archives, fonts, email, calendars, notebooks, video, 3D models and any file as hex',
   backToHome: 'Back to Home',
   viewersBatchPictures: 'Batch convert images',
+  viewersOpenAsHex: 'Open a file as hex',
   musicLibrary: 'Music library',
   musicLibraryLoadFailed: 'The music library could not load: {error}',
   untitled_docs: 'Untitled document',
@@ -296,7 +298,7 @@ export const en = {
   untitled_web: 'Untitled website',
   label_movie: 'Video',
   action_movie: 'New Video',
-  description_movie: 'Animated videos with a timeline and sound',
+  description_movie: 'Animated and motion-graphics videos, with a timeline and sound',
   untitled_movie: 'Untitled video',
   templates: 'Templates',
   templateCount: '{n} templates',
@@ -539,6 +541,9 @@ export const en = {
   svgAssetsFailed: 'Could not load SVG assets',
   svgAssetsLoading: 'Loading SVG assets…',
   svgAssetOpenFailed: 'Could not open {name}.',
+  // Home's Image card count (docs/spec/shell.md, Library count buttons)
+  imageCount: '{n} images',
+  openImageLibrary: 'Open the image library',
 }
 
 export type ShellKey = keyof typeof en

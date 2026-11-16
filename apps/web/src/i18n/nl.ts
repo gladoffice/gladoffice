@@ -83,9 +83,10 @@ export default {
   looksLike: '{name} lijkt op een {format}-bestand; geopend met {app}',
   label_viewers: 'Andere viewers',
   description_viewers:
-    'E-books, archieven, lettertypen, e-mail, agenda’s, notebooks, video en 3D-modellen',
+    'E-books, archieven, lettertypen, e-mail, agenda’s, notebooks, video, 3D-modellen en elk bestand als hex',
   backToHome: 'Terug naar Start',
   viewersBatchPictures: 'Afbeeldingen in bulk converteren',
+  viewersOpenAsHex: 'Bestand als hex openen',
   musicLibrary: 'Muziekbibliotheek',
   musicLibraryLoadFailed: 'De muziekbibliotheek kan niet worden geladen: {error}',
   untitled_docs: 'Naamloos document',
@@ -278,7 +279,7 @@ export default {
   untitled_web: 'Naamloze website',
   label_movie: 'Video',
   action_movie: 'Nieuwe video',
-  description_movie: 'Geanimeerde video’s met tijdlijn en geluid',
+  description_movie: 'Geanimeerde video’s en motion graphics, met tijdlijn en geluid',
   untitled_movie: 'Naamloze video',
   templates: 'Sjablonen',
   templateCount: '{n} sjablonen',
@@ -563,4 +564,7 @@ export default {
   svgAssetsFailed: 'De SVG-assets konden niet worden geladen',
   svgAssetsLoading: 'SVG-assets laden…',
   svgAssetOpenFailed: '{name} kan niet worden geopend.',
+  // Home's Image card count (docs/spec/shell.md, Library count buttons)
+  imageCount: '{n} afbeeldingen',
+  openImageLibrary: 'Afbeeldingenbibliotheek openen',
 } satisfies ShellStrings

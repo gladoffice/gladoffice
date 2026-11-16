@@ -2,7 +2,7 @@
 // New links (docs/spec/shell.md, New links).
 import { expect, it } from 'vitest'
 import { listHomeCategories, readHashRoute, SCENE_LIST_ROUTE, viewerKinds } from '../src/file-kind'
-import { musicPieceRoute, newCardRoute, newRoute, SVG_ASSETS_ROUTE } from '../src/new-links'
+import { IMAGE_LIBRARY_ROUTE, musicPieceRoute, newCardRoute, newRoute, SVG_ASSETS_ROUTE } from '../src/new-links'
 
 // with 3D on: every link (scene3d.md, Feature switch)
 const route = (hash: string, with3d = true) => newRoute(readHashRoute(hash), with3d)
@@ -130,6 +130,15 @@ it('an SVG new link may ask for the SVG assets (svg-editor.md, SVG assets)', () 
   // only the SVG Vector editor takes it; with SVG off it falls back like an unknown type
   expect(route('#/new/doc?assets')).toEqual({ target: { category: 'docs' } })
   expect(newRoute(readHashRoute(SVG_ASSETS_ROUTE), true, false)).toEqual({})
+})
+
+it('the library new link makes an Image tab with the library template', () => {
+  expect(IMAGE_LIBRARY_ROUTE).toBe('#/new/image?library')
+  expect(route(IMAGE_LIBRARY_ROUTE)).toEqual({ target: { category: 'image', library: true } })
+  expect(route('#/new/photo?library=1')).toEqual({ target: { category: 'image', library: true } })
+  // only the Image editor takes it
+  expect(route('#/new/doc?library')).toEqual({ target: { category: 'docs' } })
+  expect(route('#/new/image')).toEqual({ target: { category: 'image' } })
 })
 
 it('with 3D off its links fall back like an unknown type (scene3d.md, Feature switch)', () => {

@@ -82,9 +82,11 @@ export default {
   label_cad: 'Výkres CAD',
   looksLike: '{name} vypadá jako soubor {format}; otevřeno v aplikaci {app}',
   label_viewers: 'Další prohlížeče',
-  description_viewers: 'E-knihy, archivy, písma, e-maily, kalendáře, notebooky, videa a 3D modely',
+  description_viewers:
+    'E-knihy, archivy, písma, e-maily, kalendáře, notebooky, videa, 3D modely a libovolný soubor jako hex',
   backToHome: 'Zpět domů',
   viewersBatchPictures: 'Hromadně převést obrázky',
+  viewersOpenAsHex: 'Otevřít soubor jako hex',
   musicLibrary: 'Hudební knihovna',
   musicLibraryLoadFailed: 'Hudební knihovnu se nepodařilo načíst: {error}',
   untitled_docs: 'Dokument bez názvu',
@@ -275,7 +277,7 @@ export default {
   untitled_web: 'Web bez názvu',
   label_movie: 'Video',
   action_movie: 'Nové video',
-  description_movie: 'Animovaná videa s časovou osou a zvukem',
+  description_movie: 'Animovaná videa a motion graphics s časovou osou a zvukem',
   untitled_movie: 'Video bez názvu',
   templates: 'Šablony',
   templateCount: 'Šablon: {n}',
@@ -553,4 +555,7 @@ export default {
   svgAssetsFailed: 'SVG grafiky se nepodařilo načíst',
   svgAssetsLoading: 'Načítají se SVG grafiky…',
   svgAssetOpenFailed: 'Nelze otevřít {name}.',
+  // Home's Image card count (docs/spec/shell.md, Library count buttons)
+  imageCount: 'Obrázky: {n}',
+  openImageLibrary: 'Otevřít knihovnu obrázků',
 } satisfies ShellStrings

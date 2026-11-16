@@ -179,12 +179,19 @@ A file no editor or viewer claims is never just refused.
 - **Hex viewer** (kind `hex`, `packages/viewer-hex`, on `@gladoffice/viewer-kit`; Apache-2.0, own
   code). Read-only. Above the dump one notice line: "This format cannot be opened; shown
   as hex", the file size and the detected type ("Unknown" when the table has no match).
+  When the user chose the hex viewer for the file (Open a file as hex, below) the line holds
+  only the size and the type: the shell passes `EditorContext.chosen`, and the old sentence
+  stays for the automatic fallback (owner decision, 2026-11-15). Not kept across a reload.
   The dump is the classic three columns (offset, 16 bytes in hex, the bytes as ASCII with
   `.` for the rest), monospace, **virtualised**: only the visible rows are in the DOM, so
   a 64 MiB file scrolls smoothly. Keyboard: arrow keys, Page Up/Down, Home/End scroll.
   No Save As formats (the File menu's Save As is disabled and the shell's Save As does
-  nothing), no editing (an editable hex editor is Beta), no Home card, not on
-  the Other viewers page, and no New link. It is an `EditorKind` so tabs, recent files and
+  nothing), no editing (an editable hex editor is Beta), no Home card of its own and no New
+  link (a blank hex file cannot be made). Since 2026-11-15 (owner decision) it is on the
+  Other viewers page like the other viewers, last, as **Hex** with "Open a file as hex" where
+  the others list their extensions: choosing it asks for any file (no type filter) and opens
+  each file picked in the hex viewer whatever its type, never routed elsewhere; Home's Other
+  viewers card names it too (viewers.md, Shell). It is an `EditorKind` so tabs, recent files and
   recovery of open tabs work; its tile has its own colour (owner-delegated, 2026-11-12):
   base `#f0b7cf` with the lucide `binary` glyph in `#651537` (a dark glyph on a soft tile,
   like every viewer's), accent light `#c22869` (hover `#a01f56`), accent dark `#f0b7cf` (hover
@@ -209,6 +216,7 @@ Acceptance (`packages/viewer-hex/tests/hex.test.ts`):
 - `only the visible rows are rendered for a large file`
 - `the notice shows the size and the detected type`
 - `the hex viewer offers no Save As formats`
+- `a file the user chose to open as hex shows only its size and type`
 
 E2E (`e2e/web/unknown-file.spec.ts`): `a binary file with an unknown extension opens as
 hex with the notice`, `a text file with a binary extension opens in Code & Text`,

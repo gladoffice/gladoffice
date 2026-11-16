@@ -118,7 +118,12 @@ export const EASING_IDS = [
  * `cubic-bezier(x1, y1, x2, y2)` (1.4)
  */
 export type EasingId =
-  (typeof EASING_IDS)[number] | `steps(${number})` | `cubic-bezier(${number},${string})`
+  | (typeof EASING_IDS)[number]
+  | `steps(${number})`
+  | `cubic-bezier(${number},${string})`
+  | `spring(${number},${string})`
+  | `back(${number})`
+  | `elastic(${number})`
 
 const NUM = '\\s*(-?(?:\\d+\\.?\\d*|\\.\\d+))\\s*'
 const BEZIER = new RegExp(`^cubic-bezier\\(${NUM},${NUM},${NUM},${NUM}\\)$`)
@@ -132,11 +137,37 @@ const isCubicBezier = (id: string): boolean => {
   return x1 >= 0 && x1 <= 1 && x2 >= 0 && x2 <= 1
 }
 
+/**
+ * the custom forms of motion/custom-motion-extras.md 12.6 and their ranges:
+ * `spring(ζ,ω)`, `back(s)`, `elastic(n)` (template-rules/motion-rules.mjs has the same)
+ */
+const SHAPED: Record<string, [number, number][]> = {
+  spring: [
+    [0.05, 4],
+    [1, 100],
+  ],
+  back: [[0, 10]],
+  elastic: [[0.5, 20]],
+}
+const SHAPED_RE = new RegExp(`^(spring|back|elastic)\\(${NUM}(?:,${NUM})?\\)$`)
+
+/** a custom spring, back or elastic easing's name and numbers, or null */
+function shaped(id: string): { name: string; n: number[] } | null {
+  const m = id.length <= 80 ? SHAPED_RE.exec(id) : null
+  if (!m) return null
+  const n = [m[2], m[3]].filter((v) => v !== undefined).map(Number)
+  const ranges = SHAPED[m[1]!]!
+  return n.length === ranges.length && n.every((v, i) => v >= ranges[i]![0] && v <= ranges[i]![1])
+    ? { name: m[1]!, n }
+    : null
+}
+
 /** whether an element's `easing` may name `id` (docs/spec/motion.md, 1.4) */
 export const isEasingId = (id: string): id is EasingId =>
   (EASING_IDS as readonly string[]).includes(id) ||
   /^steps\([1-9]\d?\)$/.test(id) ||
-  isCubicBezier(id)
+  isCubicBezier(id) ||
+  shaped(id) !== null
 
 /**
  * `flicker` for a run of `duration` ms over the effect's own easing `base`: the easing's
@@ -172,6 +203,8 @@ function makeEasing(spec: string | undefined): Ease {
     const total = springDuration(spring) / 1000
     return (p) => (p >= 1 ? 1 : springAt(spring, p * total))
   }
+  const custom = shaped(spec)
+  if (custom) return shapedEasing(custom.name, custom.n)
   const bezier = /^cubic-bezier\(([^)]*)\)$/.exec(spec)
   if (bezier) {
     const [a = 0, b = 0, c = 1, d = 1] = bezier[1]!.split(',').map(Number)
@@ -182,6 +215,17 @@ function makeEasing(spec: string | undefined): Ease {
   const flicker = /^flicker(?:\((\d+),(\d+),(.+)\))?$/.exec(spec)
   if (flicker) return flickered(Number(flicker[1] ?? 2), Number(flicker[2] ?? 0), flicker[3])
   return (p) => Math.min(1, Math.max(0, p))
+}
+
+/** a custom spring over its settle time, back or elastic (custom-motion-extras.md 12.6) */
+function shapedEasing(name: string, [a = 0, b = 0]: number[]): Ease {
+  if (name === 'spring') {
+    const spring = { damping: a, omega: b }
+    const total = springDuration(spring) / 1000
+    return (p) => (p >= 1 ? 1 : springAt(spring, p * total))
+  }
+  if (name === 'back') return (p) => (p >= 1 ? 1 : 1 + (a + 1) * (p - 1) ** 3 + a * (p - 1) ** 2)
+  return (p) => (p >= 1 ? 1 : 1 - 2 ** (-10 * p) * Math.cos(2 * Math.PI * a * p))
 }
 
 /**

@@ -63,7 +63,7 @@ export function strokeSet(
 }
 
 /** Fill with a role: solid or gradient fill, and a pattern's colours when there is one. */
-function fillWith(el: ShapeElement, role: ColourRole, ctx: WriteCtx): void {
+export function fillWith(el: ShapeElement, role: ColourRole, ctx: WriteCtx): void {
   put(el, { fill: paintFill(ctx.roles, role, el.fill) }, ctx)
   if (el.fillPattern) put(el, { fillPattern: paintPattern(ctx.roles, role, el.fillPattern) }, ctx)
 }

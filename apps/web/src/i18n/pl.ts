@@ -83,9 +83,10 @@ export default {
   looksLike: '{name} wygląda jak plik {format}; otwarto w aplikacji {app}',
   label_viewers: 'Inne przeglądarki',
   description_viewers:
-    'E-booki, archiwa, czcionki, poczta, kalendarze, notatniki, wideo i modele 3D',
+    'E-booki, archiwa, czcionki, poczta, kalendarze, notatniki, wideo, modele 3D i dowolny plik jako hex',
   backToHome: 'Wróć do strony głównej',
   viewersBatchPictures: 'Konwertuj obrazy zbiorczo',
+  viewersOpenAsHex: 'Otwórz plik jako hex',
   musicLibrary: 'Biblioteka muzyki',
   musicLibraryLoadFailed: 'Nie udało się wczytać biblioteki muzyki: {error}',
   untitled_docs: 'Dokument bez tytułu',
@@ -276,7 +277,7 @@ export default {
   untitled_web: 'Strona internetowa bez tytułu',
   label_movie: 'Wideo',
   action_movie: 'Nowe wideo',
-  description_movie: 'Animowane wideo z osią czasu i dźwiękiem',
+  description_movie: 'Animowane wideo i motion graphics z osią czasu i dźwiękiem',
   untitled_movie: 'Wideo bez tytułu',
   templates: 'Szablony',
   templateCount: 'Szablony: {n}',
@@ -559,4 +560,7 @@ export default {
   svgAssetsFailed: 'Nie można wczytać zasobów SVG',
   svgAssetsLoading: 'Wczytywanie zasobów SVG…',
   svgAssetOpenFailed: 'Nie można otworzyć: {name}.',
+  // Home's Image card count (docs/spec/shell.md, Library count buttons)
+  imageCount: 'Obrazy: {n}',
+  openImageLibrary: 'Otwórz bibliotekę obrazów',
 } satisfies ShellStrings

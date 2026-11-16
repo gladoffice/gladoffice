@@ -472,6 +472,19 @@ stay bold, and no weight depends on an earlier style). A quote takes the accent 
 without an accent the heading face's ("kept" would let an earlier style's accent weight survive);
 in other scripts it takes the script's heading family and its weight is never written.
 
+**Text reads on what it lies on** (owner decision, 2026-11-15; the Cape Town trail poster's
+eyebrow, `primary` on the dark ground, read at 3.0:1 under 1,125 of the 1,543 colour options):
+an option's `muted`, `primary`, `accent` and `accent2` are also fill colours and are promised
+only 3:1 on the ground (4.2, WCAG's figure for large text and graphics), so a small text in one
+of them can fall below AA. The colour a text takes from its row's role (and the colour of its
+coloured runs) is measured against the opaque colour behind it as the contrast check of 5.10
+reads it, after the shapes under it are written; below 4.5:1 (3:1 for large text, its size as
+WCAG reads it, `wcagScale`, 5.10) it is moved in lightness, hue kept, until it reads
+(`ensureContrast`). The role's own colour, and every fill in it, stay. On an accent (on-accent)
+and over a picture the rules of 5.8.2 apply instead. It reads only roles and geometry, so the
+round trip (5.8.12) holds. Acceptance (`engine-text-contrast.test.ts`): `every colour option's
+text roles read on their grounds`.
+
 #### 5.8.2 Conventions
 
 - **Colour** `c(role)`: the role's hex in the page's set (5.8.3), lowercase. If the replaced value has
@@ -496,8 +509,13 @@ in other scripts it takes the script's heading family and its weight is never wr
   Over a picture its base colour keeps the template's light or dark text in the new style:
   the new `text` of the set that colour stands for (rule 1 of 5.8.3 against the `text` roles, else
   luminance ≥ 0.179 → the dark set's text); runs, bullets and `transparent` stay (the template
-  chose light or dark text for the photo, the engine cannot see it); over an accent it takes **on-accent**: whichever of `c('ground')`, `c('text')` contrasts
-  more with `c('primary')`. Both read only roles, decos and geometry, which the engine never changes.
+  chose light or dark text for the photo, the engine cannot see it). A text with a quarter of its
+  box or more outside that picture also lies on the ground: when the photo's colour reads there
+  below 4.5:1 (3:1 for large text, 5.10) it takes `c('text')` instead (2026-11-15: the Forward
+  poster's wide title box, its centre just on the photo, went light on a light ground). Acceptance
+  (`engine-stacks.test.ts`): `a text reaching well past the photo onto the ground reads on the
+  ground`. Over an accent it takes **on-accent**: whichever of `c('ground')`, `c('text')` contrasts
+  more with `c('primary')`, or with the colour that accent was written with (5.8.5). Both read only roles, decos and geometry, which the engine never changes.
 
 #### 5.8.3 Light and dark
 
@@ -596,6 +614,32 @@ depends only on the item, never on the element's old width, so the round trip ho
 `drawing` (part of an illustration: chart strokes, icon strokes, seams drawn as lines): never written,
 neither stroke kind nor colour, so a style never restyles half a drawing. Other element types with
 these kinds are untouched. Ornaments: 5.8.6; texture: 5.8.7.
+
+**Accent on accent** (2026-11-15; the motion round's trials found a poster's mountains vanishing
+into their sky, both `accent`): an accent shape whose backdrop (5.8.2) is an accent shape of
+another colour in the template stays apart from it. It takes the first of `primary`, `accent`,
+`accent2`, `surface`, `ground`, `text` (in its set) whose colour reaches 3:1 (WCAG's for
+graphics) against every accent shape painted before it that its box overlaps (as just written;
+a mountain over a far one and the sky); when none does, the one whose least contrast with them
+is highest. An accent on an accent of the same colour takes that accent's new colour (a gradient: in every stop, each keeping its alpha). Only
+whether it and its backdrop differ is read from the colours, the rest is geometry, so the round
+trip (5.9) holds. A text on an accent reads against the colour
+that accent was written with (on-accent: whichever of `c('ground')`, `c('text')` contrasts more
+with it). A whole picture made of shapes is still a `drawing`; this keeps chips, badges and
+bands that sit on an accent visible. Acceptance (`engine-stacks.test.ts`): `an accent on an
+accent of another colour stays apart from it`, `text on a shifted accent reads on its colour`.
+
+**Shader backgrounds** (2026-11-15; the Forward poster's subtitle became unreadable on a
+`shader-bg` that kept the template's red): a written shape's `shader-bg` loop (motion.md 9.14)
+is part of its fill, since it is drawn over the fill and is what the text really lies on. Its
+`colors` follow the fill: the colour that was the shape's fill becomes the new fill, every
+other colour the fill's pair (a ground's `surface`, a card's `ground`; any other shape: the new
+fill again), both of which the set's text reads on. Only the colours change (`preset`, `speed`,
+`intensity` and `still` are kept), wherever the loop is still there after the write (a full
+style, which owns motion, drops it unless the user set it by hand, 5.8.8). The rule is
+artboard's `shaderColours` (`animation/shader-fill.ts`), which the light and dark swap uses too
+(editors/design-styles.md, Light and dark colours). Acceptance
+(`engine-stacks.test.ts`): `a shader background takes the colours of its fill`.
 
 #### 5.8.6 Ornaments
 
@@ -858,7 +902,9 @@ schemeContrast(doc, scheme) → failures                          // body text b
   (the other one by editors.md's swap, so what keeps its colours is checked as it stays): its
   colour and its run colours against its backdrop (the backdrop of editors/design-styles.md, Light and dark
   colours, else the page background). Below 4.5:1 is a failure, 3:1 for large text (24 px, or
-  18.66 px from weight 700). A text or backdrop with alpha below 1 is blended over what lies
+  18.66 px from weight 700, the size as WCAG reads it on a laptop screen: a deck's slide shown
+  1280 px wide, a design or video at its design scale, a website or app as it is; `wcagScale`
+  in `packages/artboard/src/utils/pages.ts`, as the design critic reads it, 2026-11-15). A text or backdrop with alpha below 1 is blended over what lies
   under it; a translucent backdrop over a picture skips the text.
   A texture is part of its backdrop (owner decision, 2026-10-28): the page's or the shape's
   texture tile counts as its mean colour (`tileColour`, the PNG's pixels averaged; a tile is

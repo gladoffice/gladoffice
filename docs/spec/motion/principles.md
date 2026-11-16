@@ -100,7 +100,8 @@ without a word). The file reader drops an easing it cannot play and keeps the st
 drops a bad `at`; the template validator reports it as an invalid animation. Acceptance
 (`animation/motion.test.ts`, `export/gladoffice-file.test.ts`,
 `templates/src/motion-validate.test.ts`): `a step's easing may be a cubic-bezier, as a
-keyframe's`.
+keyframe's`. Custom springs `spring(ζ,ω)`, `back(s)` and `elastic(n)` are accepted the same
+way (motion/custom-motion-extras.md, 12.6).
 
 **Springs** are closed form, never simulated step by step, so any frame can be computed on
 its own: `x(t) = 1 − e^(−ζωt) · (cos(ω_d t) + (ζω / ω_d) · sin(ω_d t))`, `ω_d = ω·√(1 − ζ²)`;

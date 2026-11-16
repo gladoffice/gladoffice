@@ -6,13 +6,14 @@
   import { text, type Strings } from './i18n'
 
   /**
-   * The hex dump (docs/spec/conversions.md, Unknown files): one notice line, then offset,
-   * hex and ASCII columns. Only the rows on screen are in the DOM: a spacer has the full
+   * The hex dump (docs/spec/conversions.md, Unknown files): one notice line (size and type
+   * only when the user chose hex), then offset, hex and ASCII columns. Only the rows on screen are in the DOM: a spacer has the full
    * height and the rendered block follows the scroll position.
    */
   let {
     bytes,
     format,
+    chosen,
     lang,
     strings,
     ready,
@@ -20,6 +21,8 @@
     bytes: Uint8Array
     /** the detected type's own name, if the table knows it */
     format: string | undefined
+    /** the user chose to see the file as hex: no word of a format that cannot be opened */
+    chosen: boolean
     lang: Lang
     strings: Strings
     /** hands the shell a way to focus the dump */
@@ -81,7 +84,7 @@
 
 <div class="hex">
   <p class="hex-notice" data-hex-notice>
-    <span>{text(strings, lang, 'notice')}</span>
+    {#if !chosen}<span>{text(strings, lang, 'notice')}</span>{/if}
     <span>{text(strings, lang, 'size', { size })}</span>
     <span>{text(strings, lang, 'type', { type: format ?? text(strings, lang, 'unknown') })}</span>
   </p>
