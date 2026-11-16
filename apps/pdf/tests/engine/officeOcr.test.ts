@@ -6,7 +6,6 @@ import { rasterizePage } from '@/engine/pdfium/redact';
 import { extractPageText } from '@/engine/pdfium/text';
 import { createTextObject, insertObject, generateContent } from '@/engine/pdfium/objects';
 import { prepareOfficePdf } from '@/engine/convert/officeOcr';
-import { officeOcrLanguages } from '@/engine/ocr/languages';
 import { createBlankDocument } from '@/engine/pdfium/create';
 import { makeFixture } from './helpers/fixtures';
 
@@ -51,15 +50,6 @@ it('leaves even short existing text and blank pages unchanged', async () => {
   } finally {
     source.dispose();
   }
-});
-
-it('uses English plus the interface language for Office OCR', () => {
-  expect(officeOcrLanguages('en-US')).toEqual(['eng']);
-  expect(officeOcrLanguages('fr-FR')).toEqual(['eng', 'fra']);
-  expect(officeOcrLanguages('zh-CN')).toEqual(['eng', 'chi_sim']);
-  expect(officeOcrLanguages('zh-TW')).toEqual(['eng', 'chi_tra']);
-  expect(officeOcrLanguages('ja')).toEqual(['eng', 'jpn']);
-  expect(officeOcrLanguages('he')).toEqual(['eng', 'heb']);
 });
 
 it('keeps image content when OCR finds no words', async () => {

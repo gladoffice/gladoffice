@@ -6,8 +6,8 @@ import {
   commitSizeEmu,
   commitTargetY,
   drawRectToEmu,
-  resolveDrawRect,
 } from '@gladoffice/docs-core/editor/shape-draw'
+import { resolveDrawRect } from '@gladoffice/ui/shape-clip'
 
 describe('resolveDrawRect', () => {
   it('free drag down-right maps to the dragged rectangle', () => {

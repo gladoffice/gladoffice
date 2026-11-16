@@ -4,12 +4,8 @@
   import { untrack } from 'svelte'
   import { getMarkRange } from '@tiptap/core'
   import type { ChartDisplay, NewChart } from '@gladoffice/docx-engine'
-  import {
-    DATE_LOCALES,
-    translate,
-    type TFunc,
-    type StringKey,
-  } from '@gladoffice/docs-core/i18n/locale'
+  import { htmlLang } from '@gladoffice/i18n'
+  import { translate, type TFunc, type StringKey } from '@gladoffice/docs-core/i18n/locale'
   import { parseLocaleNumber } from '../renderer/locale-number'
   import {
     insertTableAt,
@@ -96,8 +92,7 @@
   let chartKind = $state<NewChart['kind']>('bar')
   let title = $state(untrack(() => t('ribbonChartTitlePh')))
   let categories = $state(untrack(() => [1, 2, 3].map((n) => t('ribbonCategoryN', { n }))))
-  const chartValues = (values: string[]) =>
-    values.map((text) => ({ text, locale: DATE_LOCALES[lang] }))
+  const chartValues = (values: string[]) => values.map((text) => ({ text, locale: htmlLang(lang) }))
   let series = $state(
     untrack(() => [
       { name: t('ribbonSeriesN', { n: 1 }), values: chartValues(['4', '6', '5']) },
@@ -404,7 +399,7 @@
                     aria-label={`${row.name}: ${categories[column]}`}
                     inputmode="decimal"
                     bind:value={value.text}
-                    oninput={() => (value.locale = DATE_LOCALES[lang])}
+                    oninput={() => (value.locale = htmlLang(lang))}
                   /></td
                 >{/each}</tr
             >{/each}</tbody

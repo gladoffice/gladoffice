@@ -20,7 +20,6 @@ import {
 import { errorMessage } from '@/app/error-message';
 import { uiStore } from '@/app/stores/uiStore';
 import i18n, { t } from 'i18next';
-import { officeOcrLanguages } from '@/engine/ocr/languages';
 import type { OfficeConversionOptions, OfficeTarget } from '@/engine/convert/office';
 
 const ZIP_FILTER = { name: 'ZIP', extensions: ['zip'] };
@@ -105,8 +104,12 @@ export const convertActions = {
     // An unencrypted copy: the converter never needs the document password.
     const bytes = await readDocument('toOffice', (doc) => doc.saveWithoutSecurity());
     if (!bytes || !source.isCurrent()) return false;
-    // Loaded on first use: the converter and its worker stay out of the editor's first download.
-    const { pdfToOffice } = await import('@/engine/convert/office');
+    // Loaded on first use: the converter and its worker, and the OCR language map, stay out of
+    // the editor's first download.
+    const [{ pdfToOffice }, { ocrLanguagesFor }] = await Promise.all([
+      import('@/engine/convert/office'),
+      import('@gladoffice/i18n/ocr-languages'),
+    ]);
     if (!source.isCurrent()) return false;
     const result = await withCancellableBusy('toOffice', (options) =>
       pdfToOffice(bytes, target, {
@@ -115,7 +118,7 @@ export const convertActions = {
           options.onProgress?.(page, total);
           dest.onProgress?.(page, total);
         },
-        ocrLangs: officeOcrLanguages(i18n.language),
+        ocrLangs: ocrLanguagesFor(i18n.language),
       }),
     );
     if (!result || !source.isCurrent()) return false;

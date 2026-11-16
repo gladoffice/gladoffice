@@ -2,7 +2,8 @@
 // Modified by GladOffice.
 import type { Editor } from '@tiptap/core'
 import type { Node as ProseMirrorNode } from '@tiptap/pm/model'
-import { DATE_LOCALES, getLang, t, type StringKey } from '../i18n/locale'
+import { htmlLang } from '@gladoffice/i18n'
+import { getLang, t, type StringKey } from '../i18n/locale'
 import type { PmNode } from './convert'
 
 /** hidden bookmarks that let "Remove Current Cover Page" find a gallery cover after a save/reopen */
@@ -46,7 +47,7 @@ const SUBTITLE = () => t('editorCoverSubtitle')
 const AUTHOR = () => t('editorCoverAuthor')
 
 function today(): string {
-  return new Date().toLocaleDateString(DATE_LOCALES[getLang()], {
+  return new Date().toLocaleDateString(htmlLang(getLang()), {
     year: 'numeric',
     month: 'long',
     day: 'numeric',

@@ -7,7 +7,7 @@
   import { isEncrypted } from '@/engine/pdfium/security';
   import { documentStore } from '@/app/stores/documentStore';
   import { MAX_ZOOM, MIN_ZOOM, viewStore } from '@/app/stores/viewStore';
-  import Icon from '@/web-svelte/Icon.svelte';
+  import Icon from '@gladoffice/ui/svelte/Icon.svelte';
   import { lang, t, watch } from '@/web-svelte/reactive';
 
   const document = watch(documentStore);
