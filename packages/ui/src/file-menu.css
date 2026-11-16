@@ -85,7 +85,8 @@
   filter: none;
   transform: none;
 }
-.gladoffice-file-menu > .gladoffice-file-menu-trigger:focus-visible {
+/* Doubled class outranks an editor's keyboard focus rule (Artboard's is (0,3,0)). */
+.gladoffice-file-menu > .gladoffice-file-menu-trigger.gladoffice-file-menu-trigger:focus-visible {
   outline: revert;
   outline-offset: 0;
   box-shadow: none;
@@ -159,7 +160,8 @@
   color: var(--text-dim);
   font: 400 12px/normal var(--file-menu-font);
 }
-.gladoffice-file-menu-separator {
+/* Doubled classes outrank an editor's scoped reset (`.gladoffice-artboard *`). */
+.gladoffice-file-menu-separator.gladoffice-file-menu-separator {
   height: 1px;
   margin: 4px 6px;
   background: var(--border);
@@ -168,7 +170,7 @@
   display: inline-block;
   width: 1.25em;
 }
-.gladoffice-file-menu-arrow {
+.gladoffice-file-menu-arrow.gladoffice-file-menu-arrow {
   flex: 0 0 auto;
   margin-inline-start: auto;
 }
@@ -253,7 +255,7 @@
   display: block;
   flex: 0 0 auto;
 }
-.gladoffice-quick-access-separator {
+.gladoffice-quick-access-separator.gladoffice-quick-access-separator {
   flex: 0 0 auto;
   width: 1px;
   height: 16px;

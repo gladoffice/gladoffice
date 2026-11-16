@@ -25,6 +25,7 @@ import {
 import { readModelFile } from '@gladoffice/scene3d-core/embed/file'
 import type { Model3dCommand } from '../renderer/picture-tab-actions'
 import { drawModel3d } from '../renderer/model3d-draw'
+import { dispatchToHidden } from './hidden-dispatch'
 import Model3dTurn from './Model3dTurn.svelte'
 
 /** the largest 3D picture Insert makes, CSS px (4:3) */
@@ -220,7 +221,8 @@ export function openLinkedModel3d(
       }
       // the poster is stale now: Model3dPictures draws it again
       delete next.posterOf
-      editor.view.dispatch(
+      dispatchToHidden(
+        editor,
         closeHistory(editor.state.tr).setNodeMarkup(at, undefined, {
           ...current.attrs,
           model3d: next,

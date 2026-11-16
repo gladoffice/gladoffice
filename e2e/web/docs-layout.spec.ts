@@ -179,13 +179,18 @@ async function walkFold(page: Page, frame: FrameLocator, launcher: Locator) {
   )
   const visited = new Set<number>()
   for (let index = 0; index < count; index++) {
+    // one round trip per command: the focused command's place and its index in the group
+    let focusedIndex = -1
     await check
-      .poll(() =>
-        group.evaluate((element) => {
+      .poll(async () => {
+        const seen = await group.evaluate((element) => {
           const document = element.ownerDocument,
             active = document.activeElement
+          const at = [
+            ...element.querySelectorAll('button, input, select, textarea, a[href], [tabindex]'),
+          ].indexOf(active!)
           if (!(active instanceof HTMLElement) || !element.contains(active))
-            return ['focus left the open group']
+            return { at, issues: ['focus left the open group'] }
           const box = active.getBoundingClientRect(),
             view = document.defaultView!
           const issues: string[] = []
@@ -200,15 +205,12 @@ async function walkFold(page: Page, frame: FrameLocator, launcher: Locator) {
             issues.push('focused command is outside the viewport')
           const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2)
           if (!hit || !active.contains(hit)) issues.push('focused command is clipped or covered')
-          return issues
-        }),
-      )
+          return { at, issues }
+        })
+        focusedIndex = seen.at
+        return seen.issues
+      })
       .toEqual([])
-    const focusedIndex = await group.evaluate((element) =>
-      [...element.querySelectorAll('button, input, select, textarea, a[href], [tabindex]')].indexOf(
-        element.ownerDocument.activeElement!,
-      ),
-    )
     check(focusedIndex).toBeGreaterThanOrEqual(0)
     check(visited.has(focusedIndex), 'Tab must reach another command rather than cycle early').toBe(
       false,
@@ -271,10 +273,16 @@ for (const viewport of viewports) {
     test.describe.configure({ timeout: 55_000, mode: 'parallel' })
     test.use({ viewport: { width: viewport.width, height: viewport.height }, actionTimeout })
     for (const lang of LANGS) {
-      test(`Docs ribbon fits every tab and reaches folded groups in ${lang}`, async ({ page }) => {
+      test(`Docs ribbon fits every tab and reaches folded groups in ${lang}`, async ({
+        page,
+        browserName,
+      }) => {
         // The phone walk opens every folded group of eight tabs and checks each command:
         // 21-46 s per language with one worker, up to 66 s when workers share the machine.
         test.slow(viewport.name === 'phone', 'phone ribbon walks every folded group')
+        // Firefox's frame round trips are slower: cs and ms, whose long words fold more groups,
+        // ran out of the tripled 165 s alone with every layout check passing (2026-11-16).
+        if (viewport.name === 'phone' && browserName === 'firefox') test.setTimeout(240_000)
         const { frame, ribbon } = await openDocs(page, lang)
         for (const tab of tabs) {
           await test.step(`${tab} layout and folded controls`, async () => {
