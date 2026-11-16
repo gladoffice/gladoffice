@@ -148,7 +148,8 @@ that every browser draws as it is (no editor needed), plus a small JSON block of
 
 ## 3. Swatches
 
-Each asset has **4–6 named swatches**. A swatch has an `id`, a base `color` and at most
+Each asset has **4–6 named swatches** (mono-line, which has one line colour and at most
+two fills, has 2–4). A swatch has an `id`, a base `color` and at most
 three `tones` (named variants of the same material: `shade`, `deep`, `light`, `rim`).
 An element names its colour as `data-gladoffice-swatch="<id>"` (the base) or
 `"<id>.<tone>"`; the colour written in the attribute is exactly that value, so the file
@@ -447,7 +448,7 @@ file over half its size limit, a subject far from the edges.
 - `a file without metadata fails with the rule name`
 - `forbidden elements, attributes, transforms and external references fail`
 - `a colour without its swatch, or different from it, fails`
-- `fewer than four or more than six swatches fail`
+- `fewer than four or more than six swatches fail, and mono-line takes two to four`
 - `a nested bone group and an unknown bone fail`
 - `a missing required bone or a wrong parent fails`
 - `a limb drawn far from its setup direction fails`

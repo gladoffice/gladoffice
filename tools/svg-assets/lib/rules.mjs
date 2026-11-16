@@ -209,8 +209,14 @@ export function checkAsset(text, file = 'asset.svg') {
   if (meta) {
     const swatches = Array.isArray(m.swatches) ? m.swatches : []
     if (!Array.isArray(m.swatches)) error('swatches', 'swatches must be a list')
-    else if (swatches.length < 4 || swatches.length > 6)
-      error('swatches', `${swatches.length} swatches; an asset has 4 to 6`)
+    else {
+      const [lo, hi] = m.style === 'mono-line' ? [2, 4] : [4, 6]
+      if (swatches.length < lo || swatches.length > hi)
+        error(
+          'swatches',
+          `${swatches.length} swatches; ${m.style === 'mono-line' ? 'a mono-line asset has 2 to 4' : 'an asset has 4 to 6'}`,
+        )
+    }
     for (const s of swatches) {
       if (!s || typeof s.id !== 'string' || !KEBAB.test(s.id)) {
         error('swatches', `a swatch needs a lower-case kebab-case id (${JSON.stringify(s?.id)})`)
