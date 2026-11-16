@@ -53,12 +53,14 @@ export const hasLook = (f: Film): boolean =>
   f.vignette > 0 ||
   f.grain > 0
 
-// ── the look (10.3): shared by the export's canvas (export/video/look.ts) and the preview's CSS
+// ── the look (11.3): shared by the export's canvas (export/video/look.ts) and the preview's CSS
 
-/** the wash colours of a warm and a cool temperature, at abs(temperature) × WASH opacity */
-export const WARM = '#ff8a00'
-export const COOL = '#0080ff'
-const WASH = 0.5
+/**
+ * the temperature as channel gains (a white balance), multiplied over the frame: warm keeps
+ * red and takes blue down by up to 40 % and green by 15 %, cool the other way round
+ */
+const GAIN_FAR = 0.4
+const GAIN_MID = 0.15
 /** the vignette: clear to VIGNETTE_INNER of the way to a corner, black at vignette × 0.7 there */
 export const VIGNETTE_INNER = 0.45
 const VIGNETTE_DARK = 0.7
@@ -74,10 +76,13 @@ export function gradeFilter(f: Film): string {
   return parts.join(' ')
 }
 
-/** the temperature's wash colour and opacity, or null */
-export function wash(f: Film): { color: string; alpha: number } | null {
+/** the temperature's colour to multiply the frame by (CSS `rgb()`), or null */
+export function wash(f: Film): string | null {
   if (!f.temperature) return null
-  return { color: f.temperature > 0 ? WARM : COOL, alpha: Math.abs(f.temperature) * WASH }
+  const k = Math.abs(f.temperature)
+  const far = Math.round(255 * (1 - GAIN_FAR * k))
+  const mid = Math.round(255 * (1 - GAIN_MID * k))
+  return f.temperature > 0 ? `rgb(255,${mid},${far})` : `rgb(${far},${mid},255)`
 }
 
 /** the vignette's corner darkness (0: none) */
@@ -126,7 +131,7 @@ export function filmCss(
   const box = 'position:absolute;inset:0;pointer-events:none;'
   const layers: string[] = []
   const w = wash(f)
-  if (w) layers.push(`${box}background:${w.color};opacity:${w.alpha};mix-blend-mode:soft-light`)
+  if (w) layers.push(`${box}background:${w};mix-blend-mode:multiply`)
   const v = vignetteAlpha(f)
   if (v > 0)
     layers.push(

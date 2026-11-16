@@ -28,7 +28,7 @@ never breaks an export.
 | `brightness`  | 0.5–1.5         | 1       | the grade: CSS `brightness()` over the whole frame                               |
 | `contrast`    | 0.5–1.5         | 1       | the grade: CSS `contrast()`                                                      |
 | `saturation`  | 0–2             | 1       | the grade: CSS `saturate()`                                                      |
-| `temperature` | −1–1            | 0       | warm (+, orange) or cool (−, blue) light: a soft-light wash, `abs × 0.5` opacity |
+| `temperature` | −1–1            | 0       | warm (+) or cool (−) light: channel gains multiplied over the frame (11.3)        |
 | `vignette`    | 0–1             | 0       | darker corners: black at `vignette × 0.7` in the far corners, none inside 45 %   |
 | `grain`       | 0–1             | 0       | film grain over every frame, a new pattern each frame (11.3)                     |
 
@@ -49,24 +49,36 @@ Owner rule: blur by on-screen speed, only for moving layers.
   `t + s/2`, where `s = shutter / 360 × 1000 / fps` (a centred shutter, so a layer's average
   position is where the frame's moment puts it, and the first and last frames do not drift).
   Times are clamped to the video.
-- **Which layers.** The frame's scene is sampled again at the shutter's open and close
-  (`frameScene`, the same sampler numbers). A layer's **travel** is the farthest any corner
-  of its picture's rectangle moves between the two, in output px (moves, turns, scales and
-  every target in its chain, the camera's included). Under 2 px the layer is drawn once, as
-  without blur. A layer drawn as the player shows it (`sampled`), and an opted-out element's
-  layer, are never blurred.
+- **Which layers** (2026-11-15, export speed). The frame's scene is sampled again at the
+  shutter's open and close only (`frameScene`, the same sampler numbers): twice a frame,
+  however many copies are drawn. Each op's **move** is its matrix at an end times the
+  inverse of its matrix at the frame (page px → page px). Consecutive ops whose moves agree
+  within 1 output px over their pictures' corners at both ends form a **run**: a camera
+  group and everything in it that does not move against it is one run, a single layer
+  with a move of its own is a run of one. A run's **travel** is the farthest any corner of
+  its pictures moves from the open to the close, in output px. Under 2 px the run is drawn
+  as without blur. A layer drawn as the player shows it (`sampled`), a blended layer
+  (`blend`) and an opted-out element's layer never join a run and are never blurred; an
+  op not drawn at an end (an entrance starting, a page across a cut) stays where the frame
+  has it at that end.
 - **How many samples.** `n = min(samples, ceil(travel / 2) + 1)`, at least 2: about one
   sample every 2 output px, capped. The samples sit in the middle of `n` equal slices of
-  the shutter.
-- **Averaging.** The layer's `n` pictures (each with the sample's own matrix, opacity,
-  clips, filters and masks) are added on a frame-sized scratch canvas with `lighter` at
-  `1/n` opacity each (the average of premultiplied colours), then drawn on the frame as one
-  picture. A sample where the layer is not drawn (an entrance not yet started) adds
-  nothing; a sample whose page is not on screen (across a cut) uses the frame's own op.
-  When the slices are still more than 4 px apart (a whip faster than `2 × samples` px a
-  shutter), the averaged picture is drawn through a `blur()` of half a slice, so the copies
-  merge instead of strobing. The layer's generated pieces are drawn once, at the frame's
-  moment.
+  the shutter; the move is straight from the open to the frame's moment and on to the
+  close (two straight pieces, which follows an ease or a curve within a frame closely). A
+  run whose move turns or scales (a zoom, a spin) has its copies resampled: it takes at most
+  as many as fit `COPY_BUDGET` (four 1080p frames of pixels) over its box on the frame, at
+  least 2; the smear below covers the wider gaps. A move that only slides keeps every
+  sample: its copies are drawn at whole pixels (rounded; samples lie 2 px apart or more),
+  which costs next to nothing.
+- **Averaging.** The run is drawn once, as the frame has it (its ops' opacity, clips,
+  filters, masks and pieces), on a frame-sized scratch canvas (`run`); that picture is
+  copied `n` times onto a second one (`blur`), each copy moved by its sample's move, with
+  `lighter` at `1/n` opacity (the average of premultiplied colours), and the average is
+  drawn on the frame as one picture. Only the box the copies cover (with room for the
+  smear, inside the frame) is cleared, copied and composited. When the slices are still
+  more than 4 px apart, the average is drawn through a `blur()` of half a slice, so the
+  copies merge instead of strobing. Within one frame the run's opacity, clips and filters
+  are the frame's (a fade within 17 ms does not show).
 - **What is not blurred.** Page transitions (their own blur stays in `whip-pan`,
   `smear-in`, `crash-zoom`), what moves inside a sampled layer's picture, a playing clip's
   own content (its frame is the frame's).
@@ -83,20 +95,28 @@ Applied once per frame to the finished frame (every scene, transition and layer)
 the burned-in captions, which stay crisp and ungraded:
 
 1. **Grade:** `brightness(b) contrast(c) saturate(s)` as one canvas filter, skipped when
-   all three are 1.
-2. **Temperature:** a full-frame fill of `#ff8a00` (warm) or `#0080ff` (cool) with
-   `soft-light` at `abs(temperature) × 0.5`.
+   all three are 1. With a grade the frame is drawn on a canvas aside and comes onto the
+   frame through the filter in one copy.
+2. **Temperature** (2026-11-15, was a soft-light wash): channel gains, a white balance,
+   multiplied over the frame (`multiply`, one fill): with `k = abs(temperature)`, warm
+   `rgb(255, 255 × (1 − 0.15k), 255 × (1 − 0.4k))`, cool the same with red and blue
+   swapped. Cheap everywhere (a multiply is a tenth of a soft-light without a GPU) and closer
+   to what a warmer or cooler light does.
 3. **Vignette:** an elliptical radial gradient over the frame (CSS `ellipse farthest-corner`),
-   transparent to 45 %, black at `vignette × 0.7` at the corners.
+   transparent to 45 %, black at `vignette × 0.7` at the corners; drawn once an export on a
+   canvas of the frame's size and laid over each frame.
 4. **Grain:** a 256 px monochrome noise tile (seeded, the same on every machine; values
    around mid grey) drawn as a repeating pattern with `overlay` at `grain` opacity, its
    cell `max(1, round(short side / 720))` output px, shifted each frame by an offset from
    the frame number (frame `n` of the export, `floor(ms × 30 / 1000)` in the preview), so
-   the grain moves every frame and is the same in every export of the same film.
+   the grain moves every frame and is the same in every export of the same film. The
+   export makes the tile once at its cell size and draws it at whole-pixel offsets (no
+   resampling).
 
 GIF, APNG and animated WebP get the grade, temperature and vignette but no grain (grain
 defeats their compression). The preview stage draws the same look with CSS: the scenes in a
-wrapper with the grade as its `filter`, then the wash, the vignette and the grain tile (as a
+wrapper with the grade as its `filter`, then the temperature (`mix-blend-mode: multiply`),
+the vignette and the grain tile (as a
 data URL) as `mix-blend-mode` layers over them, the captions above. `render --time` draws
 the same CSS look over its frame. The HTML, HyperFrames and Remotion exports do not carry
 the look (listed as left out; a later step can write the same CSS).
