@@ -128,3 +128,11 @@ test('#/convert?to=pdf preselects PDF for all', async ({ page }) => {
   await expect(page.locator('[data-convert-all-target]')).toHaveValue('pdf')
   await expect.poll(() => new URL(page.url()).search).toBe('')
 })
+
+test('/convert?to=pdf opens Batch convert with PDF chosen', async ({ page }) => {
+  // the host's redirect keeps the query on the search; the app reads it, then drops it
+  await page.goto('/convert?to=pdf')
+  await expect(page).toHaveURL(/#\/convert$/)
+  await expect(page.locator('[data-convert-all-target]')).toHaveValue('pdf')
+  await expect.poll(() => new URL(page.url()).search).toBe('')
+})

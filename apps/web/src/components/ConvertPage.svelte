@@ -95,7 +95,7 @@
   )
 
   const jobs = $derived(jobsOf(files, mode, allTarget, typeTargets))
-  const options = $derived(optionsOf(jobs))
+  const options = $derived(optionsOf(jobs.map((job) => job.choice)))
 
   // the options, with the editors' own start values (conversions.md, 10.2)
   const qualityStart = (ext: string | undefined) =>
@@ -201,7 +201,7 @@
                 }
               : { mode: 'none' },
       }),
-      ...(options.pdfPage && { pageSize, margin: Math.max(0, Number(margin) || 0) }),
+      ...(options.pdfPage && { pdf: { pageSize, margin: Math.max(0, Number(margin) || 0) } }),
       ...(options.bitrate && bitrate && { bitrate }),
     }
   }
@@ -231,9 +231,8 @@
         status = t('convertCanceled')
         return
       }
-      const out = await runner.convertOutput(result.files)
-      if (out && !signal.aborted)
-        await exportFile({ id: crypto.randomUUID(), lastModified: Date.now(), ...out })
+      const out = await runner.convertedOutput(result.files)
+      if (out && !signal.aborted) await exportFile(out)
     } catch (error) {
       status = t('convertFailed', { error: error instanceof Error ? error.message : String(error) })
     } finally {

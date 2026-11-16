@@ -2,6 +2,7 @@
 # on its hash route, which creates the document. Other hosts: STATIC-HOSTING.md.
 /new/* /#/new/:splat 302
 /new / 302
-# The Other viewers page (shell.md, Batch convert page). Never /convert: that is the
-# Knowledge site's conversions index.
+# Batch convert and the Other viewers page (shell.md, Batch convert page): exact paths only,
+# never /convert/*, where the converter's files live.
+/convert /#/convert 302
 /viewers /#/viewers 302

@@ -4,13 +4,13 @@
  * interface, so the page's tests pass a fake and the page loads the real runner
  * (`./convert/`) only when it opens.
  */
-import type { EditorKind } from '@gladoffice/platform'
+import type { EditorKind, OfficeFile } from '@gladoffice/platform'
 import type { ConversionTarget } from '@gladoffice/platform/conversions'
 
 export interface ConvertJob {
   file: File
-  kind: EditorKind
-  target: ConversionTarget
+  /** the chosen kind and target (`targetsFor`) */
+  choice?: { kind: EditorKind; target: ConversionTarget }
 }
 
 /** the chosen options (10.2); a target that takes none ignores them */
@@ -23,8 +23,7 @@ export interface ConvertSettings {
     | { mode: 'percent'; percent: number }
     | { mode: 'fit'; width: number; height: number }
   /** pictures to PDF: the page, and its margin in millimetres on A4 and Letter */
-  pageSize?: 'fit' | 'a4' | 'letter'
-  margin?: number
+  pdf?: { pageSize: 'fit' | 'a4' | 'letter'; margin: number }
   /** kbit/s, Audio's MP3 and Ogg */
   bitrate?: number
 }
@@ -40,9 +39,9 @@ export interface ConvertEngine {
   convertFiles(
     jobs: readonly ConvertJob[],
     options: {
-      signal: AbortSignal
-      settings: ConvertSettings
-      progress(current: number, total: number, name: string): void
+      signal?: AbortSignal
+      settings?: ConvertSettings
+      progress?: (current: number, total: number, name: string) => void
     },
   ): Promise<{
     files: ConvertedFile[]
@@ -50,8 +49,8 @@ export interface ConvertEngine {
     canceled: boolean
   }>
   /** one result as itself, several as `converted.zip`, none as null */
-  convertOutput(files: readonly ConvertedFile[]): Promise<ConvertedFile | null>
+  convertedOutput(files: readonly ConvertedFile[]): Promise<OfficeFile | null>
 }
 
-/** the real runner, loaded with the page */
-export const loadConvertEngine = (): Promise<ConvertEngine> => import('./convert')
+/** the real runner (bc/engine's apps/web/src/convert/runner.ts), loaded with the page */
+export const loadConvertEngine = (): Promise<ConvertEngine> => import('./convert/runner')

@@ -98,11 +98,11 @@ export function jobsOf(
   mode: Mode,
   all: string,
   perType: Partial<Record<ConversionCategory, string>>,
-): ({ file: File } & Choice)[] {
+): { file: File; choice: Choice }[] {
   return files.flatMap((listed) => {
     const extension = chosenExtension(listed, mode, all, perType)
     const choice = extension ? choiceFor(listed, extension) : undefined
-    return choice ? [{ file: listed.file, ...choice }] : []
+    return choice ? [{ file: listed.file, choice }] : []
   })
 }
 

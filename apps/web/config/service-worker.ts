@@ -213,9 +213,11 @@ self.addEventListener('fetch', event => {
       event.respondWith(Response.redirect(SCOPE.href + url.search + (link[1] ? '#/new/' + link[1] : ''), 302));
       return;
     }
-    // the Other viewers page's path (shell.md, Batch convert page); /convert is the Knowledge site's
-    if (path === SCOPE.href + 'viewers') {
-      event.respondWith(Response.redirect(SCOPE.href + url.search + '#/viewers', 302));
+    // Batch convert's and the Other viewers page's paths (shell.md, Batch convert page): exact
+    // paths only, never /convert/*, the converter's files
+    const page = path.startsWith(SCOPE.href) && /^(convert|viewers)$/.exec(path.slice(SCOPE.href.length));
+    if (page) {
+      event.respondWith(Response.redirect(SCOPE.href + url.search + '#/' + page[1], 302));
       return;
     }
     if (url.search && path === SCOPE.href) {

@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
 // The Batch convert page (docs/spec/conversions.md, 10.2 and 10.5; shell.md, Batch convert page).
-import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, expect, it, vi, type Mock } from 'vitest'
+import type { OfficeFile } from '@gladoffice/platform'
 import { flushSync, mount, unmount } from 'svelte'
 import { fireEvent, within } from '@testing-library/dom'
 
@@ -18,16 +19,16 @@ import { ui } from '../../src/lib/ui.svelte'
 
 let component: ReturnType<typeof mount> | undefined
 let engine: ConvertEngine
-let exportFile: ReturnType<typeof vi.fn>
+let exportFile: Mock<(file: OfficeFile) => Promise<boolean>>
 beforeEach(() => {
   ui.page = 'convert'
   exportFile = vi.fn(async () => true)
   engine = {
-    convertFiles: vi.fn(async (jobs, { progress }) => {
-      for (const [index, job] of jobs.entries()) progress(index + 1, jobs.length, job.file.name)
+    convertFiles: vi.fn<ConvertEngine['convertFiles']>(async (jobs, { progress }) => {
+      for (const [index, job] of jobs.entries()) progress?.(index + 1, jobs.length, job.file.name)
       return {
         files: jobs.map((job) => ({
-          name: job.file.name.replace(/\.\w+$/, `.${job.target.ext}`),
+          name: job.file.name.replace(/\.\w+$/, `.${job.choice!.target.ext}`),
           bytes: new Uint8Array([1]),
           mimeType: 'application/octet-stream',
         })),
@@ -35,7 +36,9 @@ beforeEach(() => {
         canceled: false,
       }
     }),
-    convertOutput: vi.fn(async (files) => files[0] ?? null),
+    convertedOutput: vi.fn<ConvertEngine['convertedOutput']>(async (files) =>
+      files[0] ? { id: 'out', lastModified: 0, ...files[0] } : null,
+    ),
   }
 })
 afterEach(async () => {
@@ -89,7 +92,7 @@ it('one format for all marks the files that cannot be written in it', async () =
   fireEvent.click(target.querySelector('[data-convert-run]')!)
   await vi.waitFor(() => expect(exportFile).toHaveBeenCalledTimes(1))
   const [jobs] = vi.mocked(engine.convertFiles).mock.calls[0]!
-  expect(jobs.map((job) => [job.file.name, job.kind, job.target.ext])).toEqual([
+  expect(jobs.map((job) => [job.file.name, job.choice!.kind, job.choice!.target.ext])).toEqual([
     ['report.docx', 'docs', 'pdf'],
   ])
   expect(exportFile.mock.calls[0]![0]).toMatchObject({ name: 'report.pdf' })
@@ -128,7 +131,7 @@ it('a format per type offers only each category’s real targets', async () => {
   fireEvent.click(target.querySelector('[data-convert-run]')!)
   await vi.waitFor(() => expect(engine.convertFiles).toHaveBeenCalled())
   const [jobs] = vi.mocked(engine.convertFiles).mock.calls[0]!
-  expect(jobs.map((job) => job.target.ext)).toEqual([menu('docs').value, 'webp', 'wav'])
+  expect(jobs.map((job) => job.choice!.target.ext)).toEqual([menu('docs').value, 'webp', 'wav'])
 })
 
 it('options show only for chosen targets that have them', async () => {
@@ -173,8 +176,7 @@ it('options show only for chosen targets that have them', async () => {
   fireEvent.click(target.querySelector('[data-convert-run]')!)
   await vi.waitFor(() => expect(engine.convertFiles).toHaveBeenCalled())
   expect(vi.mocked(engine.convertFiles).mock.calls[0]![1].settings).toEqual({
-    pageSize: 'a4',
-    margin: 10,
+    pdf: { pageSize: 'a4', margin: 10 },
     bitrate: 192,
   })
 })
@@ -195,10 +197,10 @@ it("the route's to and from preselect the target and the accepted types", async 
 
 it('the page shows progress at once, and Cancel exports nothing', async () => {
   let release: () => void = () => {}
-  engine.convertFiles = vi.fn(
+  engine.convertFiles = vi.fn<ConvertEngine['convertFiles']>(
     (_jobs, { signal }) =>
       new Promise((resolve) => {
-        release = () => resolve({ files: [], skipped: [], canceled: signal.aborted })
+        release = () => resolve({ files: [], skipped: [], canceled: !!signal?.aborted })
       }),
   )
   const target = show('to=pdf')
