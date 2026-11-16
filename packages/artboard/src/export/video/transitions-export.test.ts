@@ -195,12 +195,14 @@ describe('page transitions in the video export (build-foundation.md, Transitions
     expect(at(W - W / 12, 5)).toBe(0)
   })
 
-  it('eraser-wipe: the wiped part shows the new page faded over the old one, the rest the old', () => {
+  it('eraser-wipe: the wiped part shows the new page fully, the rest the old one', () => {
     const { plan } = twoPages('eraser-wipe')
+    // an eraser reveals the new page fully: only the clip moves (owner decision, 2026-11-16)
+    for (const local of [0, 200, 400, 600]) {
+      expect(transitionFrame('eraser-wipe', TR, local).opacity ?? 1).toBe(1)
+    }
     const { at } = rasterise('eraser-wipe', plan.pages[1]!.start + 400)
-    // the keyframes fade the incoming page from 0.55 to 1 as it is wiped in (by design)
-    expect(at(5, H / 2)).toBeGreaterThan(0.55)
-    expect(at(5, H / 2)).toBeLessThan(1)
+    expect(at(5, H / 2)).toBe(1)
     expect(at(W - 5, H / 2)).toBe(0)
   })
 })
