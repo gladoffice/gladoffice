@@ -100,7 +100,7 @@ describe('captions in the video export', () => {
     }
     drawn.calls = []
     await runFrames(
-      { plan, fps: 10, width: 64, height: 36, placements: [], texts: [[], []], captions: spans },
+      { plan, fps: 10, width: 64, height: 36, placements: [], captions: spans },
       source,
       canvas,
       {

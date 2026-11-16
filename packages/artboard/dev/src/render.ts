@@ -60,7 +60,10 @@ declare global {
      * glyphs' own outlines: [top, bottom, left, right]), page px, on the page rendered by
      * __renderPage (tools/no-negative-text-gap.mjs)
      */
-    __inkBoxes: () => Record<string, { box: [number, number, number, number]; lines: [number, number, number, number][] }>
+    __inkBoxes: () => Record<
+      string,
+      { box: [number, number, number, number]; lines: [number, number, number, number][] }
+    >
     /** the in-app design_check on a template (docs/spec/agent-editors.md, Design critic) */
     __critique: (
       t: Template,
@@ -324,7 +327,9 @@ window.__inkBoxes = () => {
     }
     return f
   }
-  for (const node of document.querySelectorAll<HTMLElement>('#artboard-page [data-el-type="text"]')) {
+  for (const node of document.querySelectorAll<HTMLElement>(
+    '#artboard-page [data-el-type="text"]',
+  )) {
     const r = node.getBoundingClientRect()
     // a line: the characters that share a baseline (inline boxes of lines set tighter than
     // their font overlap, baselines do not)
@@ -510,9 +515,8 @@ window.__resolveBoxes = async (t, pageIndex, width, opts = {}) => {
 }
 
 window.__videoFrames = async (doc, opts) => {
-  const { planVideo, placementIn, pageTexts, frameTime, pageFrames } = await import(
-    '../../src/export/video/plan'
-  )
+  const { planVideo, placementIn, frameTime, pageFrames } =
+    await import('../../src/export/video/plan')
   const { openPage } = await import('../../src/export/video/layers')
   const { runFrames } = await import('../../src/export/video/run')
   await ensureDocumentFonts(doc as unknown as Template)
@@ -531,9 +535,7 @@ window.__videoFrames = async (doc, opts) => {
   canvas.width = opts.width
   canvas.height = opts.height
   const ctx = canvas.getContext('2d', { willReadFrequently: true })!
-  const wanted = new Map(
-    opts.times.map((t) => [Math.round((t * 30) / 1000), t] as const),
-  )
+  const wanted = new Map(opts.times.map((t) => [Math.round((t * 30) / 1000), t] as const))
   const frames: number[][] = opts.times.map(() => [])
   try {
     await runFrames(
@@ -543,7 +545,6 @@ window.__videoFrames = async (doc, opts) => {
         width: opts.width,
         height: opts.height,
         placements: [placement],
-        texts: [[...pageTexts(page)]],
       },
       {
         page: async () => session.page,

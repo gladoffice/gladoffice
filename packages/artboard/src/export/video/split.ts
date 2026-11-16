@@ -104,7 +104,8 @@ const SEGMENT_FIELDS = new Set([...MOVE_FIELDS, 'scale', 'rotate'])
 /**
  * A text effect drawn from pictures of the text taken once (layers.ts, `glyphs`): its
  * segments (lines, words or graphemes) each moved by its own frame, or its graphemes set
- * where the letter spacing of the moment lays them out (tracking in).
+ * where the letter spacing of the moment lays them out (tracking in), or where the
+ * browser lays out the number of the moment (a count up).
  */
 export const glyphStep = (s: Step, scaled = true): boolean =>
   s.paragraph == null &&
@@ -112,19 +113,21 @@ export const glyphStep = (s: Step, scaled = true): boolean =>
   !s.parts?.length &&
   !s.mask &&
   fieldsOf(s.kf).every((k) => NATIVE_FIELDS.has(k)) &&
-  (s.seg
-    ? !s.sty &&
-      !!s.seg.kf &&
-      !s.seg.per &&
-      !s.seg.caret &&
-      !s.seg.co &&
-      s.seg.by !== 'parts' &&
-      fieldsOf(s.seg.kf).every((k) => (scaled ? SEGMENT_FIELDS : MOVE_FIELDS).has(k))
-    : s.sty?.p === 'letterSpacing')
+  (s.count
+    ? !s.seg && !s.sty
+    : s.seg
+      ? !s.sty &&
+        !!s.seg.kf &&
+        !s.seg.per &&
+        !s.seg.caret &&
+        !s.seg.co &&
+        s.seg.by !== 'parts' &&
+        fieldsOf(s.seg.kf).every((k) => (scaled ? SEGMENT_FIELDS : MOVE_FIELDS).has(k))
+      : s.sty?.p === 'letterSpacing')
 
 /**
  * A step canvas 2D cannot draw from its layer's picture: the player shows it, captured
- * frame by frame (text segments, overlays, a computed style, parts drawn along a stroke,
+ * frame by frame (text segments, a count up, overlays, a computed style, parts drawn along a stroke,
  * an outline, a text mark or a fill, a picture moving in a frame that is not plain).
  * `framed` says which elements' pictures sit in a plain frame, `lettered` which are
  * unturned text whose `glyphStep`s are drawn from pictures of the text (absent: none),
@@ -139,7 +142,7 @@ export const sampledStep = (
   vectors: Framed = noFrames,
 ): boolean =>
   !(lettered(s.id) && glyphStep(s, scaled)) &&
-  (!!(s.seg || s.ov || s.sty) ||
+  (!!(s.seg || s.ov || s.sty || s.count) ||
     (s.parts ?? []).length >
       nativeParts(s, framed).length + (vectors(s.id) ? vectorParts(s).length : 0) ||
     fieldsOf(s.kf).some((k) => !NATIVE_FIELDS.has(k) && k !== 'boil'))
