@@ -1450,8 +1450,9 @@ main .toc h2 {
   flex-wrap: wrap;
   gap: 8px;
 }
-.jumps ul {
-  margin-top: 24px;
+/* /convert: after the map, before the lists */
+nav.jumps {
+  padding: 8px 0 32px;
 }
 /* a phone: the categories in one row that scrolls sideways on its own */
 @media (max-width: 760px) {

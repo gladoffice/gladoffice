@@ -346,9 +346,10 @@ take the daily palette.
 - **Index pages.** `/apps`: the editors (twelve with 3D off), then the ten viewers, each tile with its name
   and one line (the page's `description` shortened by the template to the `lead`'s first
   sentence). `/formats`: formats by category, each an icon and its name. `/convert`:
-  conversions by the source format's category, as icon pairs, after the conversion map; under
-  the h1 a row of jump links, one per category in the map's order and colours, each to its
-  "From <category>" heading, and each map box's heading links there too. Each category's list
+  conversions by the source format's category, as icon pairs, after the conversion map; after
+  the map ("What converts to what") and before the first list ("From Documents") a row of jump
+  links (owner, 2026-11-16; before, under the h1), one per category in the map's order and
+  colours, each to its "From <category>" heading, and each map box's heading links there too. Each category's list
   is a `<details>` whose summary is its heading, open in the HTML (so the page is whole
   without script); at 760 px and narrower the page's script closes all but the first, and
   opens a closed one when a jump link leads into it. `/knowledge`: the hub: a short

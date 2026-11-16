@@ -333,8 +333,19 @@ test("a format hero fits a 1440 x 900 screen and a conversion's glance lines up 
 test('long pages have jump links to their sections', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto('/convert')
-  const jumps = page.locator('.hero .jumps a')
+  const jumps = page.locator('nav.jumps a')
   expect(await jumps.count()).toBeGreaterThan(10)
+  // after the map, before the first list (owner, 2026-11-16)
+  expect(
+    await page.evaluate(() => {
+      const nav = document.querySelector('nav.jumps')!
+      const map = document.querySelector('[data-cmap]')!
+      const list = document.querySelector('details.cgroup')!
+      const after = (a: Element, b: Element) =>
+        Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING)
+      return after(map, nav) && after(nav, list) && !nav.closest('.hero')
+    }),
+  ).toBe(true)
   for (const href of await jumps.evaluateAll((a) => a.map((x) => x.getAttribute('href')!)))
     await expect(page.locator(href), href).toHaveCount(1)
   // the map's box headings lead to the same lists
@@ -343,7 +354,7 @@ test('long pages have jump links to their sections', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/convert')
   await expect(page.locator('details.cgroup[open]')).toHaveCount(1)
-  await page.locator('.hero .jumps a[href="#c-picture"]').click()
+  await page.locator('nav.jumps a[href="#c-picture"]').click()
   await expect(page.locator('details.cgroup:has(#c-picture)')).toHaveAttribute('open', '')
   // a format page: its sections in order; a long list shows eight and the rest on demand
   await page.setViewportSize({ width: 1440, height: 900 })
