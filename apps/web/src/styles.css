@@ -260,17 +260,6 @@ input:focus-visible {
   background: var(--hover);
   border-color: var(--border-hover);
 }
-/* a link to a route looks like the button actions beside it (a notice's action, About's and
-   Home's Install) */
-a.quiet-button {
-  color: inherit;
-  text-decoration: none;
-  cursor: pointer;
-}
-a.quiet-button:focus-visible {
-  outline: 2px solid var(--gladoffice-focus);
-  outline-offset: 3px;
-}
 .quiet-button .icon {
   width: 16px;
   height: 16px;
