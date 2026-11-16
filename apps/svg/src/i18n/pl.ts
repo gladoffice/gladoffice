@@ -632,6 +632,16 @@ export default {
   'bones.ikDrivenTrack':
     'Rozwiązywane przez IK: ta ścieżka obrotu jest ignorowana, dopóki istnieje ograniczenie',
   'bones.showBones': 'Pokaż kości',
+  // Motion library (docs/spec/svg-asset-library.md, 10 and 11)
+  'bones.motion': 'Ruch',
+  'bones.motionHint': 'Ruch: animuj postać od głowicy odtwarzania',
+  'bones.motion.idle': 'Spoczynek',
+  'bones.motion.walk': 'Chodzenie',
+  'bones.motion.run': 'Bieg',
+  'bones.motion.wave': 'Machanie',
+  'bones.motion.sit': 'Siadanie',
+  'bones.motion.jump': 'Skok',
+  'bones.motion.talk': 'Mówienie',
   'bones.load.malformedBones': 'Pominięto nieprawidłowy „project.bones”.',
   'bones.load.malformedBone': 'Pominięto nieprawidłową kość „{id}”.',
   'bones.load.malformedIk': 'Pominięto nieprawidłowy „project.ik”.',
