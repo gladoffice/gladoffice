@@ -37,6 +37,7 @@ export const CATEGORY_ORDER: readonly string[] = [
   'certificate',
   'social-post',
   'social-story',
+  'vertical-post',
   // then other social and video formats
   'youtube-thumbnail',
   'mobile-video',

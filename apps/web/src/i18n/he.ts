@@ -417,7 +417,7 @@ export default {
   footerAbout: 'אודות',
   footerLicenses: 'רישיונות',
   footerStyles: 'סגנונות',
-  footerKnowledge: 'Knowledge',
+  footerKnowledge: 'ידע',
   opensInNewTab: 'נפתח בכרטיסייה חדשה',
   offlineFiles: 'קבצים לא מקוונים לפורמטים ישנים, לזיהוי טקסט ולהסרת רקע: {size}',
   removeOfflineFiles: 'הסרה',

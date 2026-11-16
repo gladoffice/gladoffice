@@ -2,7 +2,7 @@
   "title": "Convert VCF to CSV free, contacts as a table | GladOffice",
   "description": "Export vCard contacts to CSV: name, organization, job title, phones, emails, addresses, birthday and note, one row per contact. Free, in your browser.",
   "h1": "Convert VCF to CSV",
-  "lead": "Turn a vCard file from a phone or address book into a table with one row per contact. Your contacts are read and written on your device, never uploaded.",
+  "lead": "Turn a vCard file from a phone or address book into a table with one row per contact.",
   "app": "calendar",
   "why": {
     "h2": "Why convert VCF to CSV",
@@ -13,17 +13,11 @@
   },
   "steps": [
     {
-      "title": "Open the Calendar & Contacts app",
-      "text": "Press **Open Calendar & Contacts** on this page. The app asks for a calendar or contacts file.",
+      "title": "Open your VCF",
+      "text": "Press **Open Calendar & Contacts** on this page, then choose the `.vcf` file. Every card appears in a list; choose one to check its details.",
       "src": [
         "docs/spec/viewers.md › The viewer frame",
-        "apps/web/src/new-links.ts viewerKinds"
-      ]
-    },
-    {
-      "title": "Open your VCF",
-      "text": "Choose the `.vcf` file. Every card appears in a list; choose one to check its details.",
-      "src": [
+        "apps/web/src/new-links.ts viewerKinds",
         "packages/viewer-calendar/tests/viewer.test.ts a vcf opens as a list of contacts with details"
       ]
     },

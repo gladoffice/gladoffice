@@ -2,7 +2,7 @@
   "title": "Convert PNG to JPG free, in your browser, no upload | GladOffice",
   "description": "Convert PNG images to smaller JPG files on your own device. Transparent areas turn white, quality you choose. Free, no upload, no account. Steps and answers.",
   "h1": "Convert PNG to JPG",
-  "lead": "Make a smaller JPG from a PNG screenshot, scan or photo. The Image app converts it in your browser, so the image never leaves your device.",
+  "lead": "Make a smaller JPG from a PNG screenshot, scan or photo.",
   "app": "image",
   "why": {
     "h2": "Why convert PNG to JPG",
@@ -13,17 +13,11 @@
   },
   "steps": [
     {
-      "title": "Open the Image app",
-      "text": "Press **Open Image** on this page. A new, blank image opens.",
+      "title": "Open the PNG",
+      "text": "Press **Open Image** on this page, then choose File › Open… and pick the `.png` file. You can crop it or paint over parts before you convert.",
       "src": [
         "docs/spec/shell.md › New links",
-        "apps/web/src/new-links.ts picture (aliases image, photo)"
-      ]
-    },
-    {
-      "title": "Open the PNG",
-      "text": "Choose File › Open… and pick the `.png` file. You can crop it or paint over parts before you convert.",
-      "src": [
+        "apps/web/src/new-links.ts picture (aliases image, photo)",
         "packages/ui/src/strings-file-menu.ts open",
         "packages/image-editor/src/locales/en.ts crop",
         "docs/spec/image-editor.md › Tools"
@@ -45,20 +39,13 @@
     },
     {
       "title": "Keep working on the JPG",
-      "text": "The tab now shows the new `.jpg` file, and its next Save writes there. Your PNG is not changed.",
+      "text": "The tab now shows the new `.jpg` file, and its next Save writes there.",
       "src": [
         "docs/spec/shell.md › Files, Save as type (a save in another format reopens the tab on the saved file)"
       ]
     }
   ],
   "kept": [
-    {
-      "text": "The pixel size, up to 4096 pixels on the longer side.",
-      "src": [
-        "packages/image-editor/src/doc.ts MAX_SIDE",
-        "packages/image-editor/src/codec.ts decode"
-      ]
-    },
     {
       "text": "The colours of every opaque pixel, apart from the small changes JPEG compression makes.",
       "src": [

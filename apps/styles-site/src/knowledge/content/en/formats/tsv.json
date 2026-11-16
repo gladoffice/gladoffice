@@ -141,13 +141,7 @@
       "general: RFC 4180; IANA text/tab-separated-values"
     ]
   },
-  "related": [
-    "formats/csv",
-    "formats/xlsx",
-    "formats/txt",
-    "convert/tsv-to-csv",
-    "convert/tsv-to-xlsx"
-  ],
+  "related": ["formats/csv", "formats/xlsx", "formats/txt"],
   "faq": [
     {
       "q": "My TSV file has a .txt extension. Can I open it as a table?",

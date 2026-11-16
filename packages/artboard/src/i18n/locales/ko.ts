@@ -548,6 +548,7 @@ export default {
   // ── template categories
   'Social Post': '소셜 미디어 게시물',
   Story: '스토리',
+  'Vertical Post': '세로형 게시물',
   Presentation: '프레젠테이션',
   Poster: '포스터',
   Flyer: '전단지',

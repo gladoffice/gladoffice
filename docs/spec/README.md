@@ -25,6 +25,7 @@ behaviour it describes, and phrase acceptance criteria as test names.
 | [video.md](video.md)                           | The Video kind (Beta): scenes, element times, audio tracks, timeline, sound, HyperFrames                        |
 | [svg-editor.md](svg-editor.md)                 | The SVG editor (Beta, `beta` branch): shell, file format, animation, exports, look                              |
 | [svg-bones.md](svg-bones.md)                   | SVG editor: 2D bone animation (Beta): bones, binding, IK, exports                                               |
+| [svg-asset-library.md](svg-asset-library.md)   | SVG asset library: rigged, recolourable assets, standard rigs, swatches, styles, checker                        |
 | [scene3d.md](scene3d.md)                       | The 3D editor (Beta): scene document, operations, recipes, model library, rendering                             |
 | [pptx-3d.md](pptx-3d.md)                       | PowerPoint 365 3D models: am3d:model3d, the GLB part, open and save, camera mapping                             |
 | [scene3d-embed.md](scene3d-embed.md)           | 3D models in Slides and Design: the model3d element, poster, orbit, PowerPoint, AI ops                          |

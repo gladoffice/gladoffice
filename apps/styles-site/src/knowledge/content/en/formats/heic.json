@@ -178,11 +178,5 @@
       ]
     }
   ],
-  "related": [
-    "formats/jpg",
-    "formats/avif",
-    "convert/heic-to-jpg",
-    "convert/heic-to-png",
-    "apps/image"
-  ]
+  "related": ["formats/jpg", "formats/avif", "formats/png"]
 }

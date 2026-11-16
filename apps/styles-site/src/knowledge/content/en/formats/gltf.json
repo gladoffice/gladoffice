@@ -133,13 +133,7 @@
       "packages/viewer-model/src/load.ts loadGltf"
     ]
   },
-  "related": [
-    "formats/glb",
-    "formats/obj",
-    "formats/stl",
-    "convert/glb-to-obj",
-    "apps/model"
-  ],
+  "related": ["formats/glb", "formats/obj", "formats/stl"],
   "faq": [
     {
       "q": "Why does my .gltf file not open?",

@@ -27,13 +27,28 @@ it('orders catalogue categories by count and keeps ties in their previous order'
     id: String(i),
     category,
   }))
-  const categories = ['resume', 'flyer', 'poster', 'logo']
-  expect(catalogCategories({ index, categories })).toEqual(['flyer', 'poster', 'resume', 'logo'])
-  expect(categories).toEqual(['resume', 'flyer', 'poster', 'logo'])
+  const categories = ['resume', 'flyer', 'poster']
+  expect(catalogCategories({ index, categories })).toEqual(['flyer', 'poster', 'resume'])
+  expect(categories).toEqual(['resume', 'flyer', 'poster'])
   expect(catalogCategories({ index })).toEqual(['poster', 'flyer', 'resume'])
   // New catalogue entries change the order without changing the category definitions.
   index.push({ id: '5', category: 'resume' }, { id: '6', category: 'resume' })
-  expect(catalogCategories({ index, categories })).toEqual(['resume', 'flyer', 'poster', 'logo'])
+  expect(catalogCategories({ index, categories })).toEqual(['resume', 'flyer', 'poster'])
+})
+
+it('leaves out a category without templates, so All never loads its missing catalogue', async () => {
+  // a category defined before any template is in it (template-semantics.md, Static designs
+  // from video templates: Vertical Post) has no catalogue file
+  const index = [{ id: 'a', category: 'poster' }]
+  const categories = ['poster', 'vertical-post']
+  expect(catalogCategories({ index, categories })).toEqual(['poster'])
+  const loadCategory = vi.fn(async (category: string) => {
+    if (category !== 'poster') throw new Error(`catalog/${category}.json: not found`)
+    return [{ ...meta, category: 'poster' }]
+  })
+  const metas = await loadCatalog({ index, categories, loadCategory } as never)
+  expect(metas.map((m) => m.id)).toEqual(['a'])
+  expect(loadCategory).toHaveBeenCalledTimes(1)
 })
 
 // docs/spec/shell.md, Category groups

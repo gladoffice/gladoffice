@@ -2,7 +2,7 @@
   "title": "Convert CBZ to PDF free, comics in your browser | GladOffice",
   "description": "Convert CBZ comic books to PDF on your own device, one page per image, in name order. Free, no upload, no account. Steps, limits and answers.",
   "h1": "Convert CBZ to PDF",
-  "lead": "Turn a CBZ comic into a PDF with one page per image, which opens in any PDF reader and prints. The conversion runs in your browser.",
+  "lead": "Turn a CBZ comic into a PDF with one page per image, which opens in any PDF reader and prints.",
   "app": "ebook",
   "why": {
     "h2": "Why convert CBZ to PDF",
@@ -13,16 +13,10 @@
   },
   "steps": [
     {
-      "title": "Open the E-book app",
-      "text": "Press **Open E-book** on this page. GladOffice asks for a book.",
-      "src": [
-        "docs/spec/viewers.md › The viewer frame"
-      ]
-    },
-    {
       "title": "Choose your CBZ",
-      "text": "Pick the `.cbz` file, or drop it on the GladOffice window. Page through it to check the order.",
+      "text": "Press **Open E-book** on this page, then pick the `.cbz` file, or drop it on the GladOffice window. Page through it to check the order.",
       "src": [
+        "docs/spec/viewers.md › The viewer frame",
         "apps/web/src/file-kind.ts ebook",
         "docs/spec/viewers.md › E-book"
       ]
@@ -37,7 +31,7 @@
     },
     {
       "title": "Choose where to save",
-      "text": "Save the PDF. The CBZ stays open and unchanged.",
+      "text": "Save the PDF.",
       "src": [
         "docs/spec/viewers.md › The viewer frame"
       ]

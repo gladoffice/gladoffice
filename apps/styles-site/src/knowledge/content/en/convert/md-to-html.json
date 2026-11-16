@@ -2,7 +2,7 @@
   "title": "Convert Markdown to HTML free, no upload, no account | GladOffice",
   "description": "Turn a Markdown file into a plain, standalone HTML page with headings, lists, tables and links. Free, in your browser, no upload, no account.",
   "h1": "Convert Markdown to HTML",
-  "lead": "Turn a `.md` file into an HTML page you can open in any browser or paste into a website. The page holds clean structure without styling, and your file stays on your device.",
+  "lead": "Turn a `.md` file into an HTML page you can open in any browser or paste into a website. The page holds clean structure without styling.",
   "app": "doc",
   "why": {
     "h2": "Why convert Markdown to HTML",
@@ -38,9 +38,10 @@
     },
     {
       "title": "Pick where to save",
-      "text": "The tab then shows the HTML file. Your Markdown file is not changed.",
+      "text": "The HTML is written as a new file; the tab stays on your Markdown.",
       "src": [
-        "docs/spec/docs-format-entry.md \"the shell reopens the tab on the saved file\""
+        "apps/docs/src/web/save-as.ts docsSaveFormats (txt, md and html are export: a copy)",
+        "docs/spec/shell.md › Save as type (A lossy Save As writes a copy)"
       ]
     }
   ],

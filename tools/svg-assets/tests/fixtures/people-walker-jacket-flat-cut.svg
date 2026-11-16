@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" width="1000" height="1000">
+  <metadata><gladoffice:asset xmlns:gladoffice="https://gladoffice.com/ns/svg-asset/1">{"format":1,"id":"people-walker-jacket-flat-cut","name":"Walker in a jacket","tags":["person","adult","walk","casual","jacket"],"category":"people","style":"flat-cut","view":"side","rig":"humanoid-v1","ground":940,"size":{"class":"person-adult","height":1570},"swatches":[{"id":"skin","color":"#E9A77F","tones":{"shade":"#BE795E"}},{"id":"hair","color":"#183E37"},{"id":"primary","color":"#2F6B57","tones":{"deep":"#183E37"}},{"id":"secondary","color":"#ADB7D6","tones":{"shade":"#72849A"}},{"id":"light","color":"#F3F5E9"},{"id":"accent","color":"#E47869","tones":{"light":"#E8B74C"}}],"bones":{"root":{"pivot":[500,940]},"hips":{"pivot":[494,556]},"spine":{"pivot":[494,500]},"chest":{"pivot":[494,420]},"neck":{"pivot":[500,285]},"head":{"pivot":[503,252],"tip":[505,160]},"upper-arm-l":{"pivot":[475,314]},"forearm-l":{"pivot":[459,421]},"hand-l":{"pivot":[434,512],"tip":[425,555]},"upper-arm-r":{"pivot":[486,315]},"forearm-r":{"pivot":[506,421]},"hand-r":{"pivot":[538,513],"tip":[548,560]},"thigh-l":{"pivot":[479,559]},"shin-l":{"pivot":[453,735]},"foot-l":{"pivot":[440,901],"tip":[512,930]},"thigh-r":{"pivot":[508,560]},"shin-r":{"pivot":[528,735]},"foot-r":{"pivot":[525,901],"tip":[606,930]}},"poses":{"walk-contact":{},"walk-passing":{}},"author":"GPT-6 Astra xhigh (drawing), Opus 5.5 (rig)"}</gladoffice:asset></metadata>
+  <g data-gladoffice-bone="thigh-l">
+    <path d="M 444 555 C 447 531 469 522 487 528 C 510 535 516 552 510 577 L 481 735 C 478 754 466 766 450 763 C 433 761 423 747 426 729 Z" fill="#72849A" data-gladoffice-swatch="secondary.shade" />
+  </g>
+  <g data-gladoffice-bone="shin-l">
+    <path d="M 426 731 C 428 714 441 706 456 707 C 474 709 483 722 481 739 L 461 901 Q 458 919 440 919 Q 419 917 418 900 Z" fill="#72849A" data-gladoffice-swatch="secondary.shade" />
+    <path d="M 420 872 L 464 877 L 461 897 L 418 894 Z" fill="#183E37" data-gladoffice-swatch="primary.deep" />
+  </g>
+  <g data-gladoffice-bone="foot-l">
+    <circle cx="440" cy="900" r="18" fill="#ADB7D6" data-gladoffice-swatch="secondary" />
+    <path d="M 419 892 L 457 893 Q 466 904 483 908 L 501 914 Q 512 918 513 929 L 512 936 L 414 936 L 414 909 Q 414 899 419 892 Z" fill="#ADB7D6" data-gladoffice-swatch="secondary" />
+    <path d="M 414 927 L 513 927 L 513 934 Q 513 940 506 940 L 421 940 Q 414 940 414 934 Z" fill="#183E37" data-gladoffice-swatch="primary.deep" />
+    <path d="M 460 903 L 481 909 L 474 916 L 453 910 Z" fill="#F3F5E9" data-gladoffice-swatch="light" />
+  </g>
+  <g data-gladoffice-bone="upper-arm-l">
+    <path d="M 449 307 C 453 288 474 282 490 292 C 502 299 507 313 502 329 L 482 426 Q 476 448 456 445 Q 435 440 436 419 Z" fill="#183E37" data-gladoffice-swatch="primary.deep" />
+  </g>
+  <g data-gladoffice-bone="forearm-l">
+    <path d="M 437 415 C 442 401 455 395 468 400 C 482 405 487 418 482 432 L 453 512 L 421 501 Z" fill="#183E37" data-gladoffice-swatch="primary.deep" />
+    <path d="M 425 491 L 456 502 L 449 520 L 419 509 Z" fill="#72849A" data-gladoffice-swatch="secondary.shade" />
+  </g>
+  <g data-gladoffice-bone="hand-l">
+    <path d="M 422 508 L 446 516 L 442 533 Q 449 545 440 550 Q 432 552 429 542 L 426 550 Q 422 560 414 555 Q 407 551 410 542 Z" fill="#BE795E" data-gladoffice-swatch="skin.shade" />
+  </g>
+  <g data-gladoffice-bone="hips">
+    <path d="M 450 506 L 536 506 L 540 568 Q 515 594 481 591 L 443 579 Z" fill="#ADB7D6" data-gladoffice-swatch="secondary" />
+  </g>
+  <g data-gladoffice-bone="chest">
+    <path d="M 486 274 C 505 272 524 285 535 305 C 550 333 549 370 546 401 L 541 528 Q 505 541 443 529 L 447 448 C 450 414 433 367 442 326 Q 451 290 486 274 Z" fill="#2F6B57" data-gladoffice-swatch="primary" />
+    <path d="M 500 277 L 520 285 L 533 318 L 518 339 L 504 307 L 486 287 Z" fill="#F3F5E9" data-gladoffice-swatch="light" />
+    <path d="M 480 278 L 497 274 L 511 307 L 495 321 L 474 291 Z" fill="#183E37" data-gladoffice-swatch="primary.deep" />
+    <path d="M 520 317 L 531 315 L 541 528 L 530 531 Z" fill="#183E37" data-gladoffice-swatch="primary.deep" />
+    <path d="M 511 434 L 537 429 L 536 470 Q 525 481 514 475 Z" fill="#183E37" data-gladoffice-swatch="primary.deep" />
+    <line x1="512" y1="433" x2="538" y2="428" stroke="#E8B74C" stroke-width="4" stroke-linecap="round" data-gladoffice-swatch="accent.light" />
+    <circle cx="532" cy="365" r="3" fill="#E8B74C" data-gladoffice-swatch="accent.light" />
+    <circle cx="535" cy="409" r="3" fill="#E8B74C" data-gladoffice-swatch="accent.light" />
+    <circle cx="537" cy="498" r="3" fill="#E8B74C" data-gladoffice-swatch="accent.light" />
+  </g>
+  <g data-gladoffice-bone="neck">
+    <path d="M 481 239 L 521 240 L 520 279 Q 509 294 495 290 L 482 280 Z" fill="#E9A77F" data-gladoffice-swatch="skin" />
+  </g>
+  <g data-gladoffice-bone="head">
+    <path d="M 482 239 L 515 251 L 492 271 L 482 267 Z" fill="#BE795E" data-gladoffice-swatch="skin.shade" />
+    <path d="M 479 174 C 500 156 530 164 539 184 Q 546 196 543 208 L 555 225 Q 560 233 548 235 L 546 248 Q 542 264 527 265 L 502 260 C 480 252 467 233 467 211 Q 466 187 479 174 Z" fill="#E9A77F" data-gladoffice-swatch="skin" />
+    <path d="M 464 215 C 453 198 459 176 475 166 C 491 156 509 156 525 161 Q 544 163 548 179 Q 551 190 541 193 L 516 190 Q 505 191 501 204 L 495 224 L 483 233 L 469 226 Z" fill="#183E37" data-gladoffice-swatch="hair" />
+    <ellipse cx="494" cy="220" rx="9" ry="13" fill="#E9A77F" data-gladoffice-swatch="skin" />
+    <path d="M 493 213 Q 503 215 497 225 L 492 226 Z" fill="#BE795E" data-gladoffice-swatch="skin.shade" />
+    <circle cx="536" cy="209" r="3" fill="#183E37" data-gladoffice-swatch="hair" />
+    <path d="M 530 199 Q 536 196 542 200 L 541 203 L 531 203 Z" fill="#183E37" data-gladoffice-swatch="hair" />
+    <path d="M 535 242 L 547 240 L 546 244 L 539 246 Z" fill="#BE795E" data-gladoffice-swatch="skin.shade" />
+  </g>
+  <g data-gladoffice-bone="thigh-r">
+    <path d="M 476 557 C 477 538 490 527 509 527 C 528 527 543 542 542 561 L 556 728 Q 559 750 541 761 Q 521 770 506 753 Q 498 744 498 731 Z" fill="#ADB7D6" data-gladoffice-swatch="secondary" />
+  </g>
+  <g data-gladoffice-bone="shin-r">
+    <path d="M 499 734 C 498 716 512 705 528 705 C 546 705 557 718 557 735 L 547 900 Q 546 920 524 920 Q 504 920 503 900 Z" fill="#ADB7D6" data-gladoffice-swatch="secondary" />
+    <path d="M 503 873 L 549 875 L 548 895 L 503 895 Z" fill="#72849A" data-gladoffice-swatch="secondary.shade" />
+  </g>
+  <g data-gladoffice-bone="foot-r">
+    <circle cx="525" cy="900" r="19" fill="#F3F5E9" data-gladoffice-swatch="light" />
+    <path d="M 504 891 L 544 892 Q 550 902 570 908 L 590 914 Q 606 919 607 932 L 604 936 L 499 936 L 499 911 Q 499 897 504 891 Z" fill="#F3F5E9" data-gladoffice-swatch="light" />
+    <path d="M 499 927 L 607 927 L 607 933 Q 607 940 600 940 L 505 940 Q 499 940 499 934 Z" fill="#183E37" data-gladoffice-swatch="primary.deep" />
+    <path d="M 543 903 L 567 910 L 559 917 L 538 910 Z" fill="#E47869" data-gladoffice-swatch="accent" />
+    <line x1="552" y1="907" x2="547" y2="913" stroke="#183E37" stroke-width="4" stroke-linecap="round" data-gladoffice-swatch="primary.deep" />
+    <line x1="562" y1="910" x2="557" y2="916" stroke="#183E37" stroke-width="4" stroke-linecap="round" data-gladoffice-swatch="primary.deep" />
+  </g>
+  <g data-gladoffice-bone="upper-arm-r">
+    <path d="M 458 318 C 454 296 470 283 487 283 C 505 283 518 295 519 313 L 531 417 Q 533 439 511 445 Q 488 451 481 429 Z" fill="#2F6B57" data-gladoffice-swatch="primary" />
+  </g>
+  <g data-gladoffice-bone="forearm-r">
+    <path d="M 483 427 C 480 410 489 398 502 397 C 518 394 530 405 533 420 L 552 510 L 518 520 Z" fill="#2F6B57" data-gladoffice-swatch="primary" />
+    <path d="M 516 499 L 550 490 L 555 510 L 521 519 Z" fill="#183E37" data-gladoffice-swatch="primary.deep" />
+  </g>
+  <g data-gladoffice-bone="hand-r">
+    <path d="M 524 516 L 549 509 L 555 528 Q 564 538 559 546 Q 553 551 548 541 L 551 553 Q 552 562 544 563 Q 535 563 531 551 Z" fill="#E9A77F" data-gladoffice-swatch="skin" />
+  </g>
+</svg>

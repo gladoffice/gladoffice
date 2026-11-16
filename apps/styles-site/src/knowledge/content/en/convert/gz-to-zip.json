@@ -2,7 +2,7 @@
   "title": "Convert TAR.GZ, TGZ and GZ to ZIP free, no upload | GladOffice",
   "description": "Convert .tar.gz, .tgz and .gz files to ZIP in your browser. Every file and folder of the TAR kept, with its dates. Free, no upload, no install.",
   "h1": "Convert TAR.GZ and GZ to ZIP",
-  "lead": "Turn a `.tar.gz` or `.tgz` archive, or a single `.gz` file, into a ZIP that opens on any computer. The file is unpacked in your browser.",
+  "lead": "Turn a `.tar.gz` or `.tgz` archive, or a single `.gz` file, into a ZIP that opens on any computer.",
   "app": "archive",
   "why": {
     "h2": "Why convert TAR.GZ to ZIP",
@@ -13,16 +13,10 @@
   },
   "steps": [
     {
-      "title": "Open the Archive app",
-      "text": "Press **Open Archive** on this page. GladOffice asks for an archive.",
-      "src": [
-        "docs/spec/viewers.md › The viewer frame"
-      ]
-    },
-    {
       "title": "Choose your file",
-      "text": "Pick the `.tar.gz`, `.tgz` or `.gz` file, or drop it on the GladOffice window. A TAR inside is listed as its files and folders.",
+      "text": "Press **Open Archive** on this page, then pick the `.tar.gz`, `.tgz` or `.gz` file, or drop it on the GladOffice window. A TAR inside is listed as its files and folders.",
       "src": [
+        "docs/spec/viewers.md › The viewer frame",
         "apps/web/src/file-kind.ts archive",
         "packages/viewer-archive/src/gzip.ts readGzip"
       ]

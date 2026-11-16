@@ -93,7 +93,7 @@
   "apps": [
     {
       "app": "ebook",
-      "text": "Reads the book with contents, bookmarks, highlights and notes, and saves it as EPUB, AZW3, PDF or DOCX.",
+      "text": "Reads it with contents, bookmarks, highlights and notes, and saves it as EPUB, AZW3, PDF or DOCX.",
       "src": [
         "docs/spec/viewers.md › E-book",
         "docs/spec/viewers.md › Kinds"
@@ -146,12 +146,5 @@
       "packages/ebook/src/drm.ts refusal kfx"
     ]
   },
-  "related": [
-    "formats/azw3",
-    "formats/epub",
-    "formats/fb2",
-    "convert/mobi-to-epub",
-    "convert/mobi-to-azw3",
-    "apps/ebook"
-  ]
+  "related": ["formats/azw3", "formats/epub", "formats/fb2"]
 }

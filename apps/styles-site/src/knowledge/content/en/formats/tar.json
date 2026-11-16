@@ -132,11 +132,5 @@
       "general: tar, gzip and ZIP format documentation"
     ]
   },
-  "related": [
-    "formats/gz",
-    "formats/zip",
-    "formats/7z",
-    "convert/tar-to-zip",
-    "apps/archive"
-  ]
+  "related": ["formats/gz", "formats/zip", "formats/7z"]
 }

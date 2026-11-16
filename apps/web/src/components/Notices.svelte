@@ -48,16 +48,3 @@
     </div>
   {/each}
 </div>
-
-<style>
-  /* a link action looks like the button actions beside it */
-  a.quiet-button {
-    color: inherit;
-    text-decoration: none;
-    cursor: pointer;
-  }
-  a.quiet-button:focus-visible {
-    outline: 2px solid var(--gladoffice-focus);
-    outline-offset: 3px;
-  }
-</style>

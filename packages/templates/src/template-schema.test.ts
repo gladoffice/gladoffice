@@ -34,6 +34,7 @@ type I18nEntry = NonNullable<Template['i18n']>[string]
 // (template-semantics.md, Translations, Source hashes)
 const TEMPLATE_KEYS = [
   'id',
+  'from',
   'created',
   'name',
   'category',
@@ -167,8 +168,6 @@ const KNOWN: Record<string, string> = {
   'presentation-shanghai-three-lines-at-dusk-g31020.json': 'notes array',
   'presentation-yunnan-dialogue-with-room-g31031.json': 'notes array',
   'presentation-yunnan-three-tastes-evening-g31021.json': 'notes array',
-  // a page `duration` (ms): no such page field (the page's time is `advanceAfter`)
-  'video-melbourne-threshold-film-g8445.json': 'page duration',
   // a page `slug`: no such page field (the page's name names its file)
   'website-dieye-writing-house-g31420.json': 'page slug',
   'website-fold-field-g31481.json': 'page slug',

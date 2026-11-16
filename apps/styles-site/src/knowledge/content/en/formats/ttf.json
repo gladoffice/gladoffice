@@ -149,13 +149,7 @@
       "general: OpenType specification; W3C WOFF 2.0 Recommendation"
     ]
   },
-  "related": [
-    "formats/otf",
-    "formats/woff2",
-    "formats/woff",
-    "convert/ttf-to-woff2",
-    "apps/font"
-  ],
+  "related": ["formats/otf", "formats/woff2", "formats/woff"],
   "faq": [
     {
       "q": "Why does my TTF file not open?",

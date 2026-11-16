@@ -6,7 +6,7 @@ import type { AppSlug } from './apps'
 import { conversionFormats, type KnowledgeLang, type PageEntry } from './content'
 import { appTileUse, formatIconUse, glyphUse } from './format-icon'
 import type { Faq } from './schema'
-import { APPS, CONTENT, appHref, hrefOf, html, lineOf } from './site'
+import { APPS, CONTENT, appHref, hrefOf, html, lineOf, pathOf } from './site'
 import { escapeHtml } from './text'
 import { fill, knowledgeStrings } from '../i18n/strings'
 
@@ -102,7 +102,7 @@ export function conversionRow(
 ): string {
   const { from, to } = conversionFormats(page.key)
   const name = escapeHtml(conversionName(page.key, lang))
-  const href = `${lang === 'en' ? '' : `/${lang}`}/${page.id}`
+  const href = pathOf(page.id, lang)
   const link = page.id === current ? `<b>${name}</b>` : `<a href="${href}">${name}</a>`
   return `<li>${icons ? pair(from, to, 40) : ''}<span class="what">${link}<span class="how">${escapeHtml(lineOf(page, lang))}</span></span></li>`
 }
@@ -119,7 +119,7 @@ export function iconLinks(
   return `<ul class="ilinks">${pages
     .map((page) => {
       const ext = conversionFormats(page.key)[side]
-      const href = `${lang === 'en' ? '' : `/${lang}`}/${page.id}`
+      const href = pathOf(page.id, lang)
       const name = escapeHtml(conversionName(page.key, lang))
       // the lists' own icon symbol (ki-fs-…), so a page draws each format once
       return `<li><a href="${href}" aria-label="${name}">${formatIconUse({ ext, size: 32 })}.${escapeHtml(ext)}</a></li>`
@@ -163,40 +163,6 @@ export function relatedCard(id: string, lang: KnowledgeLang, from: string): stri
   }
   const line = page ? lineOf(page, lang) : ''
   return `<li><a href="${href}">${icon}<b>${titleHtml ?? escapeHtml(title)}</b><span>${escapeHtml(line)}</span></a></li>`
-}
-
-/** a related list's ids: a format page may name bare format ids */
-export const relatedIds = (ids: readonly string[]) =>
-  ids.map((id) =>
-    id.includes('/') || ['knowledge', 'apps', 'formats', 'convert'].includes(id)
-      ? id
-      : `formats/${id}`,
-  )
-
-/** the kinds a related list is grouped by, in their order, with their headings (Page templates › Related) */
-const RELATED_KINDS = [
-  ['formats', 'relatedFormats'],
-  ['convert', 'relatedConversions'],
-  ['apps', 'relatedApps'],
-] as const
-
-/**
- * A related list grouped by kind: formats, conversions, apps (an index page goes with its
- * kind), each with its heading; kinds with no page are left out.
- */
-export function relatedGroups(ids: readonly string[], lang: KnowledgeLang) {
-  const s = knowledgeStrings(lang)
-  const kindOf = (id: string) => id.split('/')[0]
-  const known: readonly string[] = RELATED_KINDS.map(([kind]) => kind)
-  return [
-    ...RELATED_KINDS.map(([kind, key]) => ({
-      kind,
-      heading: s[key],
-      ids: ids.filter((id) => kindOf(id) === kind),
-    })),
-    // the hub
-    { kind: 'other', heading: s.related, ids: ids.filter((id) => !known.includes(kindOf(id)!)) },
-  ].filter((g) => g.ids.length)
 }
 
 /** the questions of a page, as HTML; none when it has no `faq` (Questions) */

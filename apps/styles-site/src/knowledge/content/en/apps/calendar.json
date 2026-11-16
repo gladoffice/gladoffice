@@ -13,7 +13,7 @@
   "glance": [
     {
       "label": "Edits events or contacts",
-      "text": "No. The Calendar & Contacts app is a viewer: File › Save As writes a CSV or XLSX copy.",
+      "text": "No. The Calendar & Contacts app is a viewer.",
       "src": [
         "docs/spec/viewers.md › The viewer frame",
         "docs/spec/viewers.md › Calendar and contacts"
@@ -127,7 +127,7 @@
   ],
   "sections": [
     {
-      "h2": "What reaches the spreadsheet",
+      "h2": "Saving and exporting",
       "paragraphs": [
         "Events get the columns Title, Start, End, All day, Location, Description and Repeats. Contacts get Name, Organization, Job title, Phones, Emails, Addresses, Birthday and Note; several phones or emails share one cell, separated by semicolons."
       ],
@@ -192,12 +192,5 @@
       ]
     }
   ],
-  "related": [
-    "formats/ics",
-    "formats/vcf",
-    "convert/ics-to-csv",
-    "convert/vcf-to-csv",
-    "apps/sheet",
-    "apps/email"
-  ]
+  "related": ["apps/sheet", "apps/email", "apps/text"]
 }

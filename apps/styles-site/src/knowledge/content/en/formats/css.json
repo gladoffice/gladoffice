@@ -121,11 +121,5 @@
       ]
     }
   ],
-  "related": [
-    "formats/html",
-    "formats/js",
-    "formats/ts",
-    "apps/text",
-    "apps/site"
-  ]
+  "related": ["formats/html", "formats/js", "formats/ts"]
 }

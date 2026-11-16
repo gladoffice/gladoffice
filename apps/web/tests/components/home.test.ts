@@ -1294,7 +1294,7 @@ it("the hidden-items dropdown shares the language menu's pop motion", async () =
   expect(language).toContain('class="language-list menu-pop"')
   // The motion's numbers live in the shared rule only, never in either popup's own.
   const css =
-    (await readFile('src/topbar.css', 'utf8')) + (await readFile('src/styles.css', 'utf8'))
+    (await readFile('src/topbar.css', 'utf8')) + (await readFile('src/panels.css', 'utf8'))
   const rules = [...css.matchAll(/([^{}]*)\{([^{}]*)\}/g)]
   const motion = rules.filter(([, , body]) => /cubic-bezier\(0\.24|scale\(0\.8\)/.test(body!))
   expect(motion.length).toBeGreaterThanOrEqual(3)

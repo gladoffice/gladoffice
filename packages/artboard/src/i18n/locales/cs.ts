@@ -549,6 +549,7 @@ export default {
   // ── template categories
   'Social Post': 'Příspěvek na sociální sítě',
   Story: 'Příběh',
+  'Vertical Post': 'Příspěvek na výšku',
   Presentation: 'Prezentace',
   Poster: 'Plakát',
   Flyer: 'Leták',

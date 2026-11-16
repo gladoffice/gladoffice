@@ -208,7 +208,7 @@ export default {
   navAbout: 'Tentang',
   navPrivacy: 'Privasi',
   navStyles: 'Gaya',
-  navKnowledge: 'Knowledge',
+  navKnowledge: 'Panduan',
   language: 'Bahasa',
   themeToLight: 'Beralih ke tema terang',
   themeToDark: 'Beralih ke tema gelap',

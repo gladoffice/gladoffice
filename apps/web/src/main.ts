@@ -12,6 +12,8 @@ import './topbar.css'
 import './site-footer.css'
 import './dialog.css'
 import './styles.css'
+import './home.css'
+import './panels.css'
 import App from './App.svelte'
 import { musicLibraryParams, readHashRoute, showcaseRoute, templateRoute } from './file-kind'
 import { newRoute } from './new-links'
@@ -23,7 +25,7 @@ import { notify } from './lib/notices.svelte'
 import { followDialogRoute, homePageRoute, ui } from './lib/ui.svelte'
 import { addressWithoutConvertQuery, convertQuery } from './convert-route'
 import { followMusicLibraryRoute } from './lib/music-library.svelte'
-import { install, watchInstall } from './lib/install.svelte'
+import { followInstallRoute, install, watchInstall } from './lib/install.svelte'
 import { startErrorReports } from './lib/bug-report'
 import {
   activeTab,
@@ -66,7 +68,8 @@ if (plainAddress !== undefined) history.replaceState(history.state, '', plainAdd
 // saved as a choice in the language menu is (blocked storage still uses it for this visit)
 if (deepLink.lang) storeLanguage(deepLink.lang)
 const startupRoute = readHashRoute(location.hash)
-const startupDialog = followDialogRoute(startupRoute)
+// `#/install` opens the Install dialog over Home (shell.md, Install › Address)
+const startupDialog = followInstallRoute(location.hash) || followDialogRoute(startupRoute)
 // a template link opens on Home, whatever tab the session had in front
 const startupLink = templateRoute(startupRoute)
 // the motion showcase's address opens its documents once the session is back (motion.md, 9.15)

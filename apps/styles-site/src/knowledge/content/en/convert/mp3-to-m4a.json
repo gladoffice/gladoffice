@@ -2,7 +2,7 @@
   "title": "Convert MP3 to M4A (AAC) free, in your browser | GladOffice",
   "description": "Convert MP3 to M4A with AAC at 192 kbit/s on your own device, in browsers that encode AAC. Free, no upload. Which browsers, and what changes.",
   "h1": "Convert MP3 to M4A",
-  "lead": "Make an M4A copy of an MP3 for an Apple device or a program that asks for AAC. Your browser does the AAC encoding, so the file stays on your device.",
+  "lead": "Make an M4A copy of an MP3 for an Apple device or a program that asks for AAC. Your browser does the AAC encoding.",
   "app": "audio",
   "why": {
     "h2": "Why convert MP3 to M4A",
@@ -13,16 +13,10 @@
   },
   "steps": [
     {
-      "title": "Open the Audio app",
-      "text": "Press **Open Audio** on this page. It opens an empty audio document.",
-      "src": [
-        "docs/spec/shell.md › Home, Create (#/new/audio)"
-      ]
-    },
-    {
       "title": "Open your MP3 file",
-      "text": "Choose File › Open… and pick the `.mp3` file. Its waveform appears in a track.",
+      "text": "Press **Open Audio** on this page, then choose File › Open… and pick the `.mp3` file.",
       "src": [
+        "docs/spec/shell.md › Home, Create (#/new/audio)",
         "packages/ui/src/strings-file-menu.ts en.open",
         "apps/audio/src/formats.ts ACCEPT",
         "apps/audio/src/decode.ts decodeAudio",
@@ -30,16 +24,8 @@
       ]
     },
     {
-      "title": "Edit it if you like",
-      "text": "Select a part and press Trim to keep only that part, or use Effects › Normalize or Loudness match. Each change can be undone.",
-      "src": [
-        "docs/spec/audio.md › Editor",
-        "apps/audio/src/locales/en.ts trim, effects"
-      ]
-    },
-    {
       "title": "Save as M4A",
-      "text": "Choose File › Save As, pick **M4A Audio, AAC (.m4a)** under Save as type, and save. The new file keeps the name with the new extension. If M4A is not in the list, your browser cannot encode AAC.",
+      "text": "Choose File › Save As, pick **M4A Audio, AAC (.m4a)** under Save as type, and save. If M4A is not in the list, your browser cannot encode AAC.",
       "src": [
         "packages/ui/src/strings-file-menu.ts en.saveAs",
         "apps/web/src/i18n/en.ts saveFormatLabel, saveFormat_m4a",

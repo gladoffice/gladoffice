@@ -6,11 +6,14 @@ import {
   copiesExpire,
   detectPlatform,
   guideFor,
+  INSTALL_ROUTE,
   installHintVisible,
+  isInstallRoute,
   isStandalone,
   type Browser,
   type Guide,
 } from '../install'
+import { hashOverlay } from './hash-overlay'
 
 /** Chromium's `beforeinstallprompt` event: not in the DOM typings. */
 interface InstallPromptEvent extends Event {
@@ -88,4 +91,38 @@ export async function promptInstall(): Promise<boolean> {
   await prompt.prompt()
   const { outcome } = await prompt.userChoice
   return outcome === 'accepted'
+}
+
+const address = hashOverlay(isInstallRoute)
+
+/**
+ * An entry opened the dialog (About, Home's hint, the palette): over whatever is in front,
+ * with `#/install` in the address and a history entry of its own (shell.md, Install › Address).
+ */
+export function openInstall(): void {
+  install.open = true
+  address.pushed(INSTALL_ROUTE)
+}
+
+/** The dialog closed: back to the address it was opened over (Home's when opened by address). */
+export function installClosed(): void {
+  install.open = false
+  address.closed()
+}
+
+/**
+ * A raw hash on load, Back, Forward or an edited address: true when it names the dialog, which
+ * then shows over Home; any other address closes it.
+ */
+export function followInstallRoute(hash: string): boolean {
+  if (isInstallRoute(hash)) {
+    if (!install.open) address.followed('#/home')
+    install.open = true
+    return true
+  }
+  if (install.open) {
+    install.open = false
+    address.left()
+  }
+  return false
 }

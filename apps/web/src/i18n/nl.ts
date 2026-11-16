@@ -433,7 +433,7 @@ export default {
   footerAbout: 'Over',
   footerLicenses: 'Licenties',
   footerStyles: 'Stijlen',
-  footerKnowledge: 'Knowledge',
+  footerKnowledge: 'Kennisbank',
   opensInNewTab: 'opent in een nieuw tabblad',
   offlineFiles:
     'Offlinebestanden voor oudere indelingen, tekstherkenning en het verwijderen van achtergronden: {size}',

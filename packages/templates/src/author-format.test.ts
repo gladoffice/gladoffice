@@ -5,6 +5,7 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { authorProblem, loadCatalog, validateTemplate } from '../scripts/validate-core.mjs'
+import { readTemplates } from '../scripts/build-library.mjs'
 
 describe('template author format', () => {
   it('accepts a model and its effort', () => {
@@ -74,11 +75,9 @@ describe('template author format', () => {
   })
 
   it('holds for every template in the catalogue', () => {
-    const dir = join(import.meta.dirname, '..', 'templates')
-    const bad = readdirSync(dir)
-      .filter((f) => f.endsWith('.json'))
-      .map((f) => JSON.parse(readFileSync(join(dir, f), 'utf8')).author as string)
+    const bad = (readTemplates() as unknown as { author: string }[])
+      .map((t) => t.author)
       .filter((a) => authorProblem(a))
     expect([...new Set(bad)]).toEqual([])
-  })
+  }, 120_000) // reads every template in the catalogue: under machine load 30 s is not enough
 })

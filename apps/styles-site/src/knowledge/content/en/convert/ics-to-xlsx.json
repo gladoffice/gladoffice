@@ -2,7 +2,7 @@
   "title": "Convert ICS to Excel (XLSX) free, in your browser | GladOffice",
   "description": "Export ICS calendar events to an Excel workbook: one sheet, bold headings, one row per event, times in your time zone. Free, no upload, no account.",
   "h1": "Convert ICS to Excel",
-  "lead": "Turn a calendar file into an Excel workbook with one row per event. GladOffice writes the workbook in your browser with its own small writer.",
+  "lead": "Turn a calendar file into an Excel workbook with one row per event. GladOffice writes the workbook with its own small writer.",
   "app": "calendar",
   "why": {
     "h2": "Why convert ICS to Excel",
@@ -13,17 +13,11 @@
   },
   "steps": [
     {
-      "title": "Open the Calendar & Contacts app",
-      "text": "Press **Open Calendar & Contacts** on this page. The app asks for a calendar or contacts file.",
+      "title": "Open your ICS",
+      "text": "Press **Open Calendar & Contacts** on this page, then choose the `.ics` file. Click an event to check its details.",
       "src": [
         "docs/spec/viewers.md › The viewer frame",
-        "apps/web/src/new-links.ts viewerKinds"
-      ]
-    },
-    {
-      "title": "Open your ICS",
-      "text": "Choose the `.ics` file. Click an event to check its details.",
-      "src": [
+        "apps/web/src/new-links.ts viewerKinds",
         "docs/spec/viewers.md › Calendar and contacts"
       ]
     },

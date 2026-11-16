@@ -2,7 +2,7 @@
   "title": "Free spreadsheet editor for Excel and CSV, offline | GladOffice",
   "description": "Open, edit and save XLSX, XLS, ODS and CSV files in your browser. Formulas, charts, PivotTables and PDF export. No upload, no account, works offline.",
   "h1": "Edit Excel, ODS and CSV spreadsheets in your browser",
-  "lead": "Work with formulas, charts, tables and PivotTables, then save back to the same file or export a PDF, CSV or TSV. The workbook stays on your device.",
+  "lead": "Work with formulas, charts, tables and PivotTables, then save back to the same file or export a PDF, CSV or TSV.",
   "fan": [
     "csv",
     "xls",
@@ -95,7 +95,7 @@
     {
       "glyph": "file-spreadsheet",
       "title": "Large CSV files",
-      "text": "A CSV opens with up to 1,048,576 rows. The character set and the delimiter are detected for you, and codes with leading zeros stay as text.",
+      "text": "A CSV opens with as many rows as a sheet holds. The character set and the delimiter are detected for you, and codes with leading zeros stay as text.",
       "src": [
         "docs/spec/editors.md › Spreadsheet › Large CSVs",
         "apps/sheets/native/xlsx-engine/src/csv_import.rs numeric_value"
@@ -143,8 +143,8 @@
     },
     {
       "glyph": "sparkles",
-      "title": "AI with your own key",
-      "text": "AI Check and AI Analyze on the Home tab and Translate on the Review tab appear only after you add your own AI provider.",
+      "title": "AI Check, AI Analyze and Translate",
+      "text": "Once you add an AI provider, AI Check and AI Analyze appear on the Home tab and Translate on the Review tab.",
       "src": [
         "apps/sheets/src/chrome/ribbon/home-insert.ts appGroupAiAssistant",
         "apps/sheets/src/renderer/i18n/ai/en.ts aiCheckBtn aiAnalyzeBtn",
@@ -162,7 +162,7 @@
   ],
   "sections": [
     {
-      "h2": "Saving keeps the rest of the file",
+      "h2": "Saving and exporting",
       "paragraphs": [
         "When you save an `.xlsx`, your edits are written into the original file. Parts the app does not change, such as charts it cannot edit, stay as they were. Saving ends with a compatibility check that fixes what Excel would refuse or repair.",
         "An `.xls` or `.ods` file keeps its format: Save writes it back as `.xls` or `.ods`. A `.csv` or `.tsv` file also saves as itself. If the workbook has more than values, the app first asks whether to keep the text format or save as `.xlsx`."
@@ -175,14 +175,8 @@
       ]
     },
     {
-      "h2": "What it does not do yet",
+      "h2": "Limits",
       "list": [
-        {
-          "text": "Macros are kept in `.xlsm` files but never run.",
-          "src": [
-            "docs/spec/editors.md › Spreadsheet › Formats and output"
-          ]
-        },
         {
           "text": "An `.xlsb` file opens as a new `.xlsx` copy with values, formulas and date formats only. Its other formatting does not come along.",
           "src": [
@@ -191,10 +185,11 @@
           ]
         },
         {
-          "text": "Export PDF, Export CSV and Export TSV write the active sheet. Export each sheet in turn when you need all of them.",
+          "text": "Where the document converter cannot run, an `.xls` or `.ods` file opens as a new `.xlsx` copy with values, formulas and date formats only.",
           "src": [
-            "apps/sheets/src/renderer/page-layout-actions.ts activeSheetPdfRequest",
-            "apps/sheets/src/renderer/csv-export.ts activeSheetCsvRequest"
+            "docs/spec/editors.md › Spreadsheet › Through the office converter",
+            "docs/spec/architecture.md › Heavy files on use",
+            "docs/spec/shell.md › Install"
           ]
         },
         {
@@ -217,7 +212,7 @@
   "faq": [
     {
       "q": "Will my formulas still work in Excel after saving?",
-      "a": "Yes. Formulas are stored the way Excel writes them, and dynamic-array formulas are marked so that Excel spills them. Saving also runs a compatibility repair for anything Excel would refuse.",
+      "a": "Yes. Formulas are stored the way Excel writes them, and dynamic-array formulas are marked so that Excel spills them.",
       "src": [
         "docs/spec/editors.md › Spreadsheet › Formula storage forms",
         "docs/spec/editors.md › Spreadsheet › Dynamic-array marking on save",
@@ -226,7 +221,7 @@
     },
     {
       "q": "Can I export every sheet to one PDF?",
-      "a": "Export PDF… writes the active sheet. To put several sheets in one PDF, export each one and join the files with Combine files in the [PDF app](apps/pdf).",
+      "a": "Export each sheet, then join the files with Combine files in the [PDF app](apps/pdf).",
       "src": [
         "apps/sheets/src/renderer/page-layout-actions.ts activeSheetPdfRequest",
         "docs/spec/editors.md › PDF ribbon › Add files dialog"
@@ -241,12 +236,5 @@
       ]
     }
   ],
-  "related": [
-    "apps/doc",
-    "apps/slides",
-    "apps/pdf",
-    "apps/text",
-    "formats/xlsx",
-    "formats/csv"
-  ]
+  "related": ["apps/doc", "apps/slides", "apps/pdf", "apps/text"]
 }

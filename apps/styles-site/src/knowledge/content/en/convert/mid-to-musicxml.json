@@ -2,7 +2,7 @@
   "title": "Convert MIDI to MusicXML free, in your browser | GladOffice",
   "description": "Turn a MIDI file into MusicXML sheet music for MuseScore, Finale, Sibelius or Dorico. Notes are quantised and every change is reported. No upload.",
   "h1": "Convert MIDI to MusicXML",
-  "lead": "Turn the notes of a MIDI file into a written score that notation programs can open. The conversion runs in your browser and reports every note it had to move.",
+  "lead": "Turn the notes of a MIDI file into a written score that notation programs can open. The conversion reports every note it had to move.",
   "app": "music",
   "why": {
     "h2": "Why convert MIDI to MusicXML",
@@ -13,16 +13,10 @@
   },
   "steps": [
     {
-      "title": "Open the Music & Scores app",
-      "text": "Press **Open Music & Scores** on this page.",
-      "src": [
-        "docs/spec/shell.md › New links"
-      ]
-    },
-    {
       "title": "Open the MIDI file",
-      "text": "Choose File › Open… and pick the `.mid` or `.midi` file. The notes appear on staves, one staff per track and channel.",
+      "text": "Press **Open Music & Scores** on this page, then choose File › Open… and pick the `.mid` or `.midi` file. The notes appear on staves, one staff per track and channel.",
       "src": [
+        "docs/spec/shell.md › New links",
         "docs/spec/music.md › MIDI",
         "docs/spec/music.md › Editor wiring"
       ]

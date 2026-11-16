@@ -174,11 +174,5 @@
       ]
     }
   ],
-  "related": [
-    "formats/png",
-    "formats/jpg",
-    "formats/pdf",
-    "convert/tiff-to-jpg",
-    "apps/image"
-  ]
+  "related": ["formats/png", "formats/jpg", "formats/pdf"]
 }

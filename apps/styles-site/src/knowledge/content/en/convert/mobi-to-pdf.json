@@ -2,7 +2,7 @@
   "title": "Convert MOBI to PDF free, no upload, works offline | GladOffice",
   "description": "Convert MOBI e-books to PDF in your browser: A5 pages, selectable text, each chapter on a new page, ready to print. Free, no upload, no account.",
   "h1": "Convert MOBI to PDF",
-  "lead": "Turn a MOBI e-book into a PDF with fixed A5 pages that you can print, share or read on any device. Your book stays on your computer.",
+  "lead": "Turn a MOBI e-book into a PDF with fixed A5 pages that you can print, share or read on any device.",
   "app": "ebook",
   "why": {
     "h2": "Why convert MOBI to PDF",
@@ -13,16 +13,10 @@
   },
   "steps": [
     {
-      "title": "Open the E-book app",
-      "text": "Press **Open E-book** on this page. GladOffice asks for a book.",
-      "src": [
-        "docs/spec/viewers.md › The viewer frame"
-      ]
-    },
-    {
       "title": "Choose your MOBI",
-      "text": "Pick the `.mobi` file, or drop it on the GladOffice window.",
+      "text": "Press **Open E-book** on this page, then pick the `.mobi` file, or drop it on the GladOffice window.",
       "src": [
+        "docs/spec/viewers.md › The viewer frame",
         "docs/spec/viewers.md › Shell",
         "apps/web/src/file-kind.ts ebook"
       ]
@@ -37,7 +31,7 @@
     },
     {
       "title": "Choose where to save",
-      "text": "Save the PDF. The MOBI stays open and unchanged.",
+      "text": "Save the PDF.",
       "src": [
         "docs/spec/viewers.md › The viewer frame"
       ]

@@ -38,7 +38,7 @@
     },
     {
       "title": "Export PDF",
-      "text": "Choose File › Export PDF… and pick where to save. The CSV file is not changed.",
+      "text": "Choose File › Export PDF… and pick where to save.",
       "src": [
         "apps/sheets/src/renderer/i18n/app/en.ts appMenuExportPdf",
         "docs/spec/shell.md › Exports"

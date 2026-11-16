@@ -7,9 +7,15 @@
  */
 import { createHash } from 'node:crypto'
 
-/** the page script's address: content-hashed, so `_knowledge/*` stays immutable */
-export const chromeScriptPath = (script) =>
-  `/_knowledge/site.${createHash('sha256').update(script).digest('hex').slice(0, 10)}.js`
+/** a shared script's address: content-hashed, so `_knowledge/*` stays immutable */
+export const cachedScriptPath = (name, script) =>
+  `/_knowledge/${name}.${createHash('sha256').update(script).digest('hex').slice(0, 10)}.js`
+
+/** the main site's page script's address */
+export const chromeScriptPath = (script) => cachedScriptPath('site', script)
+
+/** the conversion maps' script (lib/convert-map.client.js), on every page with a map */
+export const MAP_SCRIPT = 'src/knowledge/lib/convert-map.client.js'
 
 const WORD = /<path class="gladoffice-logo-word" transform="([^"]+)" d="([^"]+)"\/>/g
 const WORD_ID = 'gl-logo-word'

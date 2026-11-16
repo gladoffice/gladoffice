@@ -2,7 +2,7 @@
   "title": "Convert ABC notation to MIDI free, in your browser | GladOffice",
   "description": "Turn an ABC tune into a MIDI file you can play on a keyboard or in a sequencer. Repeats and parts play in order. Runs in your browser, no upload, free.",
   "h1": "Convert ABC to MIDI",
-  "lead": "Turn a tune written in ABC notation into a MIDI file. GladOffice reads the tune, plays it out with its repeats and parts, and writes the MIDI file in your browser.",
+  "lead": "Turn a tune written in ABC notation into a MIDI file. GladOffice reads the tune, plays it out with its repeats and parts, and writes the MIDI file.",
   "app": "music",
   "why": {
     "h2": "Why convert ABC to MIDI",
@@ -13,16 +13,10 @@
   },
   "steps": [
     {
-      "title": "Open the Music & Scores app",
-      "text": "Press **Open Music & Scores** on this page.",
-      "src": [
-        "docs/spec/shell.md › New links"
-      ]
-    },
-    {
       "title": "Open the ABC file",
-      "text": "Choose File › Open… and pick the `.abc` file. The first tune in the file opens.",
+      "text": "Press **Open Music & Scores** on this page, then choose File › Open… and pick the `.abc` file. The first tune in the file opens.",
       "src": [
+        "docs/spec/shell.md › New links",
         "apps/web/src/file-kind.ts music",
         "docs/spec/music.md › Editor wiring"
       ]

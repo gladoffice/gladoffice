@@ -524,16 +524,36 @@ describe('head tags', () => {
     }
   })
 
-  it('utility pages are not indexed', () => {
-    for (const file of [
-      'editor.html',
-      'html2docx.html',
-      'public/web-present.html',
-      'public/embed-frame.html',
-    ]) {
+  it('every helper page of the build is noindex and in no sitemap', () => {
+    // every HTML entry of the build, every page in public/ and the converter's frame
+    const entries = [
+      ...readFileSync(resolve('vite.config.ts'), 'utf8').matchAll(
+        /resolve\(appRoot, '([^']+\.html)'\)/g,
+      ),
+    ].map((match) => match[1]!)
+    expect(entries).toContain('index.html')
+    const helpers = [
+      ...entries.filter((file) => file !== 'index.html'),
+      ...readdirSync(resolve('public'))
+        .filter((file) => file.endsWith('.html'))
+        .map((file) => `public/${file}`),
+      '../../tools/lo-wasm/runtime/runner.html',
+    ]
+    expect(helpers).toEqual(
+      expect.arrayContaining([
+        'editor.html',
+        'html2docx.html',
+        'public/web-present.html',
+        'public/embed-frame.html',
+      ]),
+    )
+    const sitemap = sitemapXml(SITE)
+    for (const file of helpers) {
       const html = readFileSync(resolve(file), 'utf8')
       expect(html, file).toMatch(/<meta name="robots" content="noindex"\s*\/?>/)
       expect(html, file).not.toMatch(/rel="canonical"|property="og:|name="twitter:/)
+      const name = file.split('/').at(-1)!.replace(/\.html$/, '')
+      expect(sitemap, file).not.toMatch(new RegExp(`/${name}(?:\\.html)?<`))
     }
   })
 

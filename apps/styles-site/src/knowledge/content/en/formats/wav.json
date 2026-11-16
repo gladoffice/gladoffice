@@ -143,13 +143,7 @@
       "general: PCM data rate 176,400 bytes per second; 192 kbit/s = 24,000 bytes per second; FLAC compression ratios, Xiph.Org"
     ]
   },
-  "related": [
-    "formats/flac",
-    "formats/mp3",
-    "convert/wav-to-mp3",
-    "convert/wav-to-flac",
-    "apps/audio"
-  ],
+  "related": ["formats/flac", "formats/mp3", "formats/ogg"],
   "faq": [
     {
       "q": "Should I choose 16-bit or 24-bit WAV?",

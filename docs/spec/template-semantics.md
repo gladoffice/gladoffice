@@ -808,6 +808,121 @@ Acceptance (`packages/templates/src/sound-validate.test.ts`): `the validator acc
 and captions on video templates only`, `the validator rejects bytes in a template's audio`,
 `the validator rejects malformed clips and cues`.
 
+### Design templates from video templates (owner decisions, 2026-11-15 and 2026-11-16)
+
+The video templates made before the motion guidance (TASTE.md §15) become ordinary Design
+templates with light motion (2026-11-16: the Design editor has the Animate panel,
+auto-animate and video and GIF export, and most Design templates carry entrance
+animations); the Video library later keeps only templates made under the new guidance. The
+conversion is programmatic and cheap: a template is never redone by hand. After a
+20-template pilot the owner approved the run over every old video template (2026-11-16),
+some of them becoming slides. The 15 step-6 templates (redone or made under the new
+guidance, `tmpl/video-v2-int`) and later new-standard ones are not converted and stay in
+Video. Once the converted templates are on `next`, the old ids leave the video categories
+(their files are removed; each converted template's `from` names its old id; nothing was
+published, so no redirects).
+
+- **Where they go.** The 9:16 videos (`mobile-video-*`, `story-*`) go to a new Design
+  category, **Vertical Post** (`vertical-post`, 1080×1920; its Chinese name is the owner's, in the artboard `zh` dictionary), apart from Social
+  Post and from the Video editor's Story; it is not a video category, so its templates open
+  in Design (`apps/web/src/template-counts.ts`, the artboard's `utils/pages.ts`). The 16:9
+  videos (`video-*`) with 2 or more good pages (below) become **Presentation** templates in
+  Slides at 1920×1080, whatever their content (owner, 2026-11-16); one left with exactly one
+  good page goes to YouTube Thumbnail (1280×720, the same aspect) as that single page, like
+  every YouTube Thumbnail template (`presentationLike` in the tool). A category without templates (Vertical Post until the conversion runs) has no catalogue file: the gallery and Home leave it out (`catalogCategories`, `packages/artboard/src/gallery/catalogSearch.ts`). Acceptance (`catalogSearch.test.ts`): `leaves out a category without templates, so All never loads its missing catalogue`.
+- **The moment.** Each page becomes the frame in which every element has arrived and the
+  composition is complete: the motion checker's last arrival of the scene (`lastArrival`,
+  `video/motion-check.ts`: the end of the last entrance, or the last element's time start),
+  or later when something leaves before the scene's last second (a burst, a caption
+  replaced by the next, an intro line that exits): then the last such leave (its time's
+  `end`, or the end of a step that takes it out, `leaving` in `video/motion-steps.ts`); at
+  the latest the scene's last ms. A leave in the scene's last second is its way out (an
+  outro) and does not count. What the player draws at the moment decides what stays: an
+  element outside its time or after its exit is left out; every other element stays as
+  written (its rest state, the static exports' final state, motion/principles.md 1.6).
+- **The layout at rest.** The page as it stands at the moment is the design's resting
+  layout: it reads as a still with every animation at rest, and page order is kept.
+- **Light motion kept.** An element whose own `animation` is an entrance (`animationKind`,
+  `animation/effects.ts`) keeps one entrance, simplified to the Design editor's presets:
+  `scale-in` for effects that pop, zoom, stamp, slam, drop, flip or bounce in; `wipe` for
+  reveals, wipes and drawn strokes; `rise` for text effects and anything that slides or
+  flies in; `fade` for the rest. The entrances play automatically in the order the source
+  started them (its compiled run times), one after another 80 ms apart (at most 1,800 ms
+  for the whole stagger, so the page settles within the Design intro budget), each 500 ms
+  (`rise` and `wipe` 600 ms), without the source's parameters, easing, split or sound. The
+  template keeps its `motion.family` only.
+- **What goes.** Every element's `animations` (exits, loops, emphasis and paths that only
+  make sense in a video), an `animation` that is not an entrance, and `time`, `depth` and
+  `camera`; each page's `advanceAfter`, `duration`, `transition`, `transitionSound`,
+  `camera` (camera moves and whole-page pushes) and `notes` (beat and breath marks); the
+  template's `motion` other than its family, `film`, `audio` and `captions` (music, sound
+  and caption tracks), and the captions in its translations; `model3d` elements (3D) and
+  short-lived particles (elements left out at the moment).
+- **Pages and skips.** A page is good when it keeps at least 2 top-level elements (a group
+  counting as one, as the validator counts them) and no element left out covered 40 % of
+  the page or more; every other page is dropped, the first one too (2026-11-16: the rest
+  is kept when at least one good page remains). The template is skipped (not converted,
+  listed with the reason) when no good page remains, or when it is an asset pack: its id,
+  name or tags name lower thirds, caption bars or a transition, title or overlay pack.
+- **Slides.** A Presentation keeps 1920×1080 (no scaling). Its entrances are the same
+  presets (a deck's automatic entrances). Each page gets a deck page role: its own when it
+  is one (`DECK_PAGE_ROLES`), else `title` for the first page, `closing` for the last and
+  `content` between. A page whose source had a transition gets a plain `fade` of 600 ms,
+  the others none. Notes are left out (they held beat marks).
+- **What stays.** Text, pictures, colours, element and page roles, `palette`, `styles`,
+  `looks`, `uses`, `occasions`, `lang`, `created` and `author` (the design was made then,
+  by that model), the `i18n` entries and the translation files (`translations/<lang>/`),
+  with the keys of left-out elements removed.
+- **Scaling.** A 16:9 video (1920×1080) is scaled uniformly to 1280×720 with the editor's
+  resize (`resizeDocument`, `utils/resize.ts`: positions, sizes, type, strokes, radii,
+  shadows, runs and groups' children by 2/3); translation `sizes` are scaled by the same
+  factor. The converter reports every reading text (a text with a role, or any text not
+  marked `deco`) that ends up below 14 px.
+- **Identity.** A new id: the category prefix (`vertical-post-`, `youtube-`, `presentation-`) and the source
+  id without its own prefix (`story-`, `mobile-video-`, `video-`, or its category's id, such as
+  `social-story-`; a few old ids have none); an existing id is an
+  error, never overwritten. `from` (after `id`) holds the source template's id. The English
+  name loses a trailing video word (`Reel`, `Video`, `Clip`, `Story`, `Short`, `Shorts`,
+  `Intro`, `Opener`, `Teaser`, `Trailer`, `Prologue`) so it reads as a design; the English
+  description's video words become design words (`intro` → `opening`, `shot` → `photo`,
+  `sequence` → `layout`, `frame` → `panel`, `scene` → `page`, `video`, `clip` and `reel`
+  → `design`), matching case; the other languages follow in the translators' pass; the English tags lose the video-category tags (`video`,
+  `mobile-video`, `mobile video`, `social-story`, `social story`, `story`, `reel`, …) and
+  start with the new category's id; an `i18n` tags list drops its first tag where the
+  English list started with the category (the lists are aligned). The changed name and
+  tags make the `i18n` entries stale (Source hashes): the delegated translators bring them
+  up to date, as for any fixed English. Motion words left in the name, description or tags
+  (`animated`, `plays`, `loop`, …) are listed for the same pass.
+- **Duplicates.** Each converted template is compared with the Design templates of its
+  category and the nearby ones (Presentation, Social Post, Poster, Flyer, Announcement, Quote, Banner,
+  Card, Invitation, Infographic, Photo Collage, YouTube Thumbnail, Vertical Post): the
+  share of shared words in the on-canvas text (Jaccard of the word sets) and the shared
+  pictures. 0.5 or more of the words, or a shared picture with 0.3 or more, is a likely
+  duplicate. Of a likely duplicate pair one is kept (owner, 2026-11-16): the remake when one
+  is a remake of the other (`remakes.json`, `remakes/`), else the more complete one (more
+  pages, then more pictures, elements and text); the other is not converted and leaves the
+  Video library like the rest. A pair whose designs clearly differ may keep both by the
+  owner's call (the two "We do not remember days" quote cards).
+- **The tool.** `node tools/video-to-design.mjs <source id…> [--out <dir>] [--report
+<file>]` writes the templates (default `templates/`) and their translation files, and a
+  JSON report per template: the moment of each page, the elements left out, the pages
+  dropped, the entrances kept, the small texts, the motion words and the closest Design
+  templates, or the reason it was skipped. The pure functions are in
+  `tools/video-to-design-core.mjs`. A run into the package marks the converted templates that use a painted frame, texture or
+  ornament picture as partly restylable (`partly-restylable.json`), as their sources were.
+
+Acceptance (`packages/templates/tools/video-to-design.test.mjs`): `a vertical video becomes
+a Vertical Post with a from link and no video motion`, `a 16:9 video with 2 or more
+good pages becomes a Presentation with deck page roles and plain transitions`, `a 16:9 video
+with one good page is a single-page YouTube Thumbnail`, `an empty first page is dropped and the rest kept`, `entrances become staggered Design
+presets`, `a page with fewer than 2 elements is dropped`, `a template without a good page or an
+asset pack is skipped`, `a landscape video becomes a YouTube
+Thumbnail scaled by two thirds`, `an element outside its time at the moment is left out`,
+`an element after its exit is left out`, `the name, description and tags read as a design`,
+`translations follow the template, without left-out elements or captions`, `an existing id
+is never overwritten`, `similar on-canvas text is a likely duplicate`; (`src/template-schema.test.ts`)
+`the schema lists exactly the fields of the templates' types` (with `from`).
+
 ## Decoration inference
 
 Owner decision, 2026-10-20 (the stylepick plan, step 4): every decoration element of the

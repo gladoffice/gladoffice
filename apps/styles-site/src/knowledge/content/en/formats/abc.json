@@ -155,10 +155,5 @@
       ]
     }
   ],
-  "related": [
-    "formats/musicxml",
-    "formats/mid",
-    "formats/txt",
-    "apps/music"
-  ]
+  "related": ["formats/musicxml", "formats/mid", "formats/txt"]
 }

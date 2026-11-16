@@ -2,7 +2,7 @@
   "title": "Convert XML to JSON free in your browser, no upload | GladOffice",
   "description": "Turn XML into JSON with attributes as @name keys and repeated elements as arrays. Free, no upload. The exact mapping rules and what is dropped.",
   "h1": "Convert XML to JSON",
-  "lead": "Turn an XML file, a feed or an export into JSON you can use in a script or a web app. The mapping follows fixed rules, shown below, and the file stays on your device.",
+  "lead": "Turn an XML file, a feed or an export into JSON you can use in a script or a web app. The mapping follows fixed rules, shown below.",
   "app": "text",
   "why": {
     "h2": "Why convert XML to JSON",
@@ -13,16 +13,10 @@
   },
   "steps": [
     {
-      "title": "Open the Code & Text app",
-      "text": "Press **Open Code & Text** on this page.",
-      "src": [
-        "docs/spec/shell.md › New links"
-      ]
-    },
-    {
       "title": "Open your XML file",
-      "text": "Choose File › Open… and pick the `.xml` file, or drop it on the window.",
+      "text": "Press **Open Code & Text** on this page, then choose File › Open… and pick the `.xml` file, or drop it on the window.",
       "src": [
+        "docs/spec/shell.md › New links",
         "apps/web/src/file-kind.ts code xml"
       ]
     },
@@ -36,9 +30,10 @@
     },
     {
       "title": "Pick where to save",
-      "text": "The tab then shows the new JSON file. Your XML file is not changed.",
+      "text": "The JSON is written as a new file; the tab stays on your XML.",
       "src": [
-        "docs/spec/conversions.md › 5 \"the shell reopens the tab on the saved file\""
+        "apps/code/src/save-formats.ts codeSaveFormats (every conversion but JSON to YAML is export: a copy)",
+        "docs/spec/conversions.md › 5 (A lossy conversion writes a copy)"
       ]
     }
   ],

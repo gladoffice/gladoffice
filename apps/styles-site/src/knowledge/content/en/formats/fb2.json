@@ -133,13 +133,7 @@
       "general: FictionBook 2.0 schema; EPUB 3, W3C; KF8, MobileRead wiki"
     ]
   },
-  "related": [
-    "formats/epub",
-    "formats/mobi",
-    "formats/azw3",
-    "convert/fb2-to-epub",
-    "apps/ebook"
-  ],
+  "related": ["formats/epub", "formats/mobi", "formats/azw3"],
   "faq": [
     {
       "q": "Why is the Cyrillic text garbled in other programs?",

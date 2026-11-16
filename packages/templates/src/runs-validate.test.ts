@@ -1,10 +1,8 @@
 // SPDX-License-Identifier: MIT
-import { readFileSync, readdirSync } from 'node:fs'
-import { join } from 'node:path'
-import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { loadCatalog, validateDocument } from '../scripts/validate-core.mjs'
 import { validatePages } from '../scripts/validate-rules.mjs'
+import { readTemplates } from '../scripts/build-library.mjs'
 
 const cat = loadCatalog()
 
@@ -90,7 +88,6 @@ describe('templates and text runs', () => {
     // link an address or a number inside it (template-semantics.md, Contact details are
     // links); a translation replaces the whole text, keeping only the links whose words it
     // carries (docs/spec/editors.md, Reading files)
-    const dir = fileURLToPath(new URL('../templates', import.meta.url))
     const odd: string[] = []
     type Paragraph = { runs: Record<string, unknown>[] } & Record<string, unknown>
     type El = { id?: string; type: string; paragraphs?: Paragraph[]; children?: El[] }
@@ -110,14 +107,11 @@ describe('templates and text runs', () => {
         if (el.children) visit(file, el.children)
       }
     }
-    const files = readdirSync(dir).filter((f) => f.endsWith('.json'))
-    for (const f of files) {
-      const t = JSON.parse(readFileSync(join(dir, f), 'utf8')) as { pages: { elements: El[] }[] }
-      for (const p of t.pages) visit(f, p.elements)
-    }
-    expect(files.length).toBeGreaterThan(2000)
+    const templates = readTemplates() as { id: string; pages: { elements: El[] }[] }[]
+    for (const t of templates) for (const p of t.pages) visit(t.id, p.elements)
+    expect(templates.length).toBeGreaterThan(2000)
     expect(odd).toEqual([])
-  }, 30_000)
+  }, 120_000) // reads every template in the catalogue: under machine load 30 s is not enough
 })
 
 describe('validator: font width and axes', () => {

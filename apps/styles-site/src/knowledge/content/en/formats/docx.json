@@ -192,11 +192,5 @@
       ]
     }
   ],
-  "related": [
-    "formats/doc",
-    "formats/odt",
-    "formats/docm",
-    "formats/pdf",
-    "apps/doc"
-  ]
+  "related": ["formats/doc", "formats/odt", "formats/docm", "formats/pdf"]
 }

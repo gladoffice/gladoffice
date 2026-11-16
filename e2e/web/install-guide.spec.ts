@@ -100,7 +100,8 @@ async function readRecoveryCopy(page: Page): Promise<string | undefined> {
 async function openFromAbout(page: Page, name: string) {
   await page.locator('#about-button').click()
   const about = page.getByRole('dialog', { name: 'About GladOffice' })
-  await about.getByRole('button', { name }).click()
+  // a link to the dialog's address (docs/spec/shell.md, Install › Address)
+  await about.getByRole('link', { name }).click()
   await expect(about).toBeHidden()
   const dialog = page.getByRole('dialog', { name: 'Install GladOffice' })
   await expect(dialog).toBeVisible()
@@ -352,7 +353,7 @@ test.describe('install', () => {
   }) => {
     const hint = page.locator('#install-hint')
     await expect(hint).toBeVisible()
-    await hint.getByRole('button', { name: 'How to install' }).click()
+    await hint.getByRole('link', { name: 'How to install' }).click()
     const dialog = page.getByRole('dialog', { name: 'Install GladOffice' })
     await expect(dialog).toBeVisible()
     await page.keyboard.press('Escape')
@@ -369,6 +370,37 @@ test.describe('install', () => {
     await page.keyboard.type('Install GladOffice')
     await page.keyboard.press('Enter')
     await expect(dialog).toBeVisible()
+  })
+})
+
+test.describe('install address', () => {
+  test.use({ serviceWorkers: 'block' })
+
+  test('the #/install address opens the Install dialog over Home from a cold load and closing it leaves Home', async ({
+    page,
+  }) => {
+    await page.goto('/#/install')
+    const dialog = page.getByRole('dialog', { name: 'Install GladOffice' })
+    await expect(dialog).toBeVisible()
+    await expect(page.locator('#home-panel')).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(dialog).toBeHidden()
+    await expect(page).toHaveURL(/#\/home$/)
+  })
+
+  test("About's Install is a link to #/install and Back closes the dialog", async ({ page }) => {
+    await page.goto('/')
+    await expect(page.locator('#panels')).toBeVisible()
+    await page.locator('#about-button').click()
+    const link = page.locator('#about-install')
+    await expect(link).toHaveAttribute('href', '#/install')
+    await link.click()
+    const dialog = page.getByRole('dialog', { name: 'Install GladOffice' })
+    await expect(dialog).toBeVisible()
+    await expect(page).toHaveURL(/#\/install$/)
+    await page.goBack()
+    await expect(dialog).toBeHidden()
+    await expect(page).not.toHaveURL(/#\/install$/)
   })
 })
 
