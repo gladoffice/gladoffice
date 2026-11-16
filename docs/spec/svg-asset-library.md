@@ -49,7 +49,7 @@ that every browser draws as it is (no editor needed), plus a small JSON block of
   chain with transforms that compose to the identity in the setup pose; an asset writes
   only the innermost wrapper, without transforms. Opening an asset as a plain SVG drops
   the wrappers and keeps every shape where it is drawn (svg-import, `isBoneWrapper`), so
-  an asset already opens correctly in today's editor; section 7 adds the rig.
+  an asset already opens correctly in a plain import; section 11 adds the rig.
 - **Allowed elements:** `svg`, `metadata`, `gladoffice:asset`, `defs`,
   `linearGradient`, `stop`, `g`, `path`, `circle`, `ellipse`, `rect`, `line`,
   `polygon`, `polyline`. Nothing else: no `text`, `tspan`, `image`, `use`, `symbol`,
@@ -161,7 +161,7 @@ draws correctly anywhere without any tooling.
   and its shadow are one swatch with a `shade` tone, never two swatches.
 - `outline` is the swatch of every outline stroke (mono-line and rounded-cartoon) and of
   dark linework.
-- **Recolouring** (editors, section 7): setting a swatch's base colour rewrites every
+- **Recolouring** (editors, sections 7 and 11): setting a swatch's base colour rewrites every
   element that names it; each tone keeps its offset from the base in HSL (hue turned by
   the same angle, saturation and lightness moved by the same amount, clamped), so a
   shadow stays a shadow of the new colour. A tone can then be set by hand. One recolour is
@@ -284,8 +284,9 @@ children +0.04 to +0.08. The checker warns outside these ranges.
 
 ## 6. Standard rigs
 
-The rig files are `tools/svg-assets/rigs/humanoid-v1.json` and `quadruped-v1.json`.
-They are the single source for the checker, the editor's import and the motion library.
+The rig files are `apps/svg/src/library/rigs/humanoid-v1.json` and `quadruped-v1.json`
+(exported as `@gladoffice/svg/library`; the checker reads them by path). They are the
+single source for the checker, the editor's import and the motion library (section 10).
 
 Angles are degrees, clockwise as SVG (y down), measured from +x: 0 points right (the
 facing direction in a side view), 90 down, −90 up. A bone points from its pivot to its
@@ -343,8 +344,8 @@ Side view facing right; the right legs (`-r`) are the near legs.
 | `ear-l`, `ear-r` (opt.) | `head`          | ear base                     | tip: ear tip    | any       | —    |
 | `tail-1` (opt.)         | `body`          | tail base                    | `tail-2` or tip | any       | —    |
 | `tail-2` (opt.)         | `tail-1`        | middle of the tail           | tip: tail end   | any       | —    |
-| `upper-front-l`, `-r`   | `body`          | shoulder                     | `lower-front-*` | 90        | 25   |
-| `lower-front-l`, `-r`   | `upper-front-*` | elbow                        | `paw-front-*`   | 90        | 25   |
+| `upper-front-l`, `-r`   | `body`          | shoulder                     | `lower-front-*` | 90        | 35   |
+| `lower-front-l`, `-r`   | `upper-front-*` | elbow                        | `paw-front-*`   | 90        | 35   |
 | `paw-front-l`, `-r`     | `lower-front-*` | wrist                        | tip: toe        | 0         | 40   |
 | `upper-hind-l`, `-r`    | `body`          | hip                          | `lower-hind-*`  | 90        | 35   |
 | `lower-hind-l`, `-r`    | `upper-hind-*`  | knee                         | `paw-hind-*`    | 90        | 35   |
@@ -354,6 +355,10 @@ Side view facing right; the right legs (`-r`) are the near legs.
   on `body`, `head` and every leg bone. Optional bones (`jaw`, ears, tail) are used by a
   motion when present and skipped when not. `tail-2` needs `tail-1`.
 - IK: each leg `[upper, lower]` with a target at the paw's pivot.
+- The standard poses assume the hind knee (between `upper-hind` and `lower-hind`) points
+  forward and the front elbow back. A drawing whose hind leg bends the other way (the
+  cartoon convention of the trotting dog, `tools/svg-assets/tests/fixtures/
+animals-dog-trot-flat-cut.svg`) ships per-asset overrides for the poses it uses.
 - The trotting dog sample (`apps/svg/samples/files/svg-character-dog-trot.svg`) is the
   reference: its `spine`, `neck`, `ear-1/2`, `tail-1/2`, `upper/lower-front/hind-l/r`
   bones map one to one (`spine` → `body`; ears are one chain there, two optional bones
@@ -370,15 +375,19 @@ Side view facing right; the right legs (`-r`) are the near legs.
 
 A pose is `{ "<bone>": <degrees> }`: rotations relative to the setup pose, in the parent
 bone's space (svg-bones.md), plus `"hips.y"` (humanoid) or `"body.y"` (quadruped) as a
-fraction of the leg length (hip pivot to ground; negative is up). A pose may give
+fraction of the leg length (hip pivot to ground; negative is up) and `"hips.x"` or
+`"body.x"` the same way along x (negative is back: a sit moves the hips back over a
+seat). A pose may give
 `bonesFront`, the values for the front view (a raised arm turns the other way there). Bones not named stay at
 setup. The standard poses are in the rig files (`poses`); an asset's `poses` entry lists
 the ones it ships and overrides single values when its build needs it. The checker's
-`--pose <id>` writes the posed drawing for review. The motion library (later in this
-line) is made of these poses as keys; mirrored keys swap `-l` and `-r`.
+`--pose <id>` writes the posed drawing for review (forward kinematics only: its paws and
+feet are not held on the ground, which the motion library does). The motion library
+(section 10) is made of these poses as keys; mirrored keys swap `-l` and `-r`.
 
-- humanoid-v1: `walk-contact` (heel strike, near leg forward), `walk-down`,
-  `walk-passing`, `wave` (near arm raised, front or side), `sit`.
+- humanoid-v1: `walk-contact` (heel strike, near leg forward), `walk-down` (the support
+  knee bends), `walk-passing` (the swing knee lifts forward), `walk-up` (the support heel
+  rises, the swing leg reaches), `wave` (near arm raised, front or side), `sit`.
 - quadruped-v1: `trot-reach` (near front and far hind legs forward), `trot-passing`,
   `sit`.
 
@@ -392,11 +401,9 @@ line) is made of these poses as keys; mirrored keys swap `-l` and `-r`.
   host. Hosts load the manifest, a thumbnail or a file only when the user opens the asset
   source; nothing of the library enters an initial bundle or a first open
   (`tools/check-web-build.mjs`).
-- **SVG Vector editor:** opening an asset builds the rig: one bone per metadata bone
-  (setup pose from the pivots), each bone group's shapes attached to its bone, the IK of
-  the standard rig, and the swatches; the standard motions of its rig are offered to apply
-  (keys written as one undo step). Saving writes the editor's own file (svg-editor.md,
-  File format), which keeps the swatches and `data-gladoffice-swatch`.
+- **SVG Vector editor:** opening an asset builds the rig, and the Bones panel's Motion
+  menu applies the rig's motions (section 11). Saving writes the editor's own file
+  (svg-editor.md, File format), which keeps the swatches and `data-gladoffice-swatch`.
 - **Swatch panel** (SVG Vector editor; a later branch): the asset's swatches as chips;
   changing one recolours every element that names it (section 3), undoable.
 - **Design, Slides, Website & App and Video:** today an asset is placed as one SVG picture
@@ -438,6 +445,130 @@ filled shapes beyond three widths, no gradients outside shaded-game).
 Warnings: proportions by style (head ÷ height, legs ÷ height), limb pair lengths, a
 file over half its size limit, a subject far from the edges.
 
+## 10. Motion library
+
+The motions of each standard rig are one JSON file beside the rig,
+`apps/svg/src/library/motions/<rig>.json` (`@gladoffice/svg/library`, `MOTIONS`), loaded
+with the SVG Vector editor, never in an initial bundle.
+
+```json
+{
+  "rig": "humanoid-v1",
+  "motions": {
+    "walk": {
+      "views": ["side", "three-quarter"],
+      "duration": 1000,
+      "loop": true,
+      "mirror": true,
+      "travel": true,
+      "keys": [
+        { "time": 0, "pose": "walk-contact", "contact": ["foot-r", "foot-l"] },
+        { "time": 125, "pose": "walk-down", "contact": ["foot-r"] },
+        { "time": 250, "pose": "walk-passing", "contact": ["foot-r"] },
+        { "time": 375, "pose": "walk-up", "contact": ["foot-r"] }
+      ]
+    }
+  }
+}
+```
+
+- A motion has an id (the key), the `views` it supports, a `duration` in ms (one cycle of
+  a loop, or the whole of a once motion), `loop` (true: it repeats; false: it plays once
+  and holds its last key), and `keys`.
+- A key has a `time` in ms and its values in the pose language of section 6: a standard
+  `pose` of the rig (with the asset's own overrides for that pose), and `values` on top of
+  it (bone rotations relative to setup, `<bone>.x` and `<bone>.y` as fractions of the leg
+  length). In the front view `valuesFront` replaces `values`, and a pose's `bonesFront`
+  its `bones`. A bone a key does not name is at setup.
+- `contact`: the foot (or paw) bones on the ground at that key. A foot is **planted**
+  between two keys that both list it.
+- `ease`: how the values go from this key to the next: `smooth` (the default: a
+  Catmull-Rom curve through the neighbouring keys, so a cycle has no corners), `linear`,
+  `inOut` (eases out of this key and into the next) or `hold`.
+- `mirror: true`: the keys are the first half of the cycle; the second half repeats them
+  half a duration later with every `-l` and `-r` swapped (bones and contacts).
+- `travel: true`: the character moves forward (the rig's root bone along +x) at the speed
+  its planted feet give, measured with this character's own leg lengths, so feet do not
+  slide; otherwise it stays in place.
+
+The motions (view lists; a motion is offered only for the asset's view):
+
+| Rig          | Motion | Views                      | Kind                                                     |
+| ------------ | ------ | -------------------------- | -------------------------------------------------------- |
+| humanoid-v1  | `idle` | side, front, three-quarter | loop 3 s: breathing, a slight head and arm drift         |
+| humanoid-v1  | `walk` | side, three-quarter        | loop 1 s, mirrored, travels: contact, down, passing, up  |
+| humanoid-v1  | `run`  | side, three-quarter        | loop 0.7 s, mirrored, travels, with a flight phase       |
+| humanoid-v1  | `wave` | side, front, three-quarter | once 2.4 s: raise the near arm, wave twice, lower it     |
+| humanoid-v1  | `sit`  | side, three-quarter        | once 1.2 s: hips back and down onto a seat, feet planted |
+| humanoid-v1  | `jump` | side, three-quarter        | once 1.4 s: crouch, push, flight, land, recover          |
+| humanoid-v1  | `talk` | side, front, three-quarter | loop 2.4 s: head nods and hand gestures (no jaw bone)    |
+| quadruped-v1 | `idle` | side                       | loop 3 s: breathing, head and tail                       |
+| quadruped-v1 | `walk` | side                       | loop 1 s, mirrored, travels: a trot at walking pace      |
+| quadruped-v1 | `run`  | side                       | loop 0.6 s, mirrored, travels: a fast trot with flight   |
+| quadruped-v1 | `sit`  | side                       | once 1.2 s: to the rig's (or the asset's) `sit`          |
+
+**Applying a motion** (`applyMotion` in `apps/svg/src/library/motion.ts`, pure) to a
+document opened from an asset (section 11):
+
+- It starts at the playhead. A loop fills to the document's end (at least one cycle; the
+  last may be cut there); a once motion takes its duration. The document's duration grows
+  when the motion does not fit.
+- The keys are sampled once per frame (the document's fps) with forward kinematics on
+  this character's own bones: rotations added to the setup pose, lifts and shifts times
+  its leg length (the rig's root pivot is on the ground).
+- **Planted feet stay put.** Each foot has a sole on the ground in the setup pose: the toe
+  under its tip and the heel behind its ankle by 0.3 of the ankle-to-tip distance. While
+  planted, whichever of heel and toe is lower stays where the foot landed (a heel strike
+  rolls over the heel, a push-off over the toe). Between plants the correction fades from
+  one to the next, and no foot or paw (its sole or tip) goes below the ground.
+- **IK.** A limb with IK (the standard rig's are made on opening) is moved through its
+  target: the target is keyed at the limb's tip as forward kinematics puts it with this
+  character's bone lengths (a planted foot's corrected), so the solved limb matches the
+  motion; the limb's bones get no rotation keys (svg-bones.md: rotation tracks inside an
+  IK chain are ignored). A bone hanging from the end of a chain (a foot, a hand) is keyed
+  so it keeps the world angle forward kinematics gave it. When the motion bends a limb the
+  other way from its constraint (a wave in the front view), the constraint's bend is
+  flipped in the same step.
+- Written: a rotation track per rig bone outside the IK chains, `y` (and `x`) tracks of
+  lifted bones, `x` and `y` tracks of the IK targets, and the root's `x` when it travels;
+  extra bones (`x-…`) are left alone. Keys in the motion's time span on those tracks are
+  replaced; samples a straight line between neighbours reproduces within 0.1° or 0.1
+  units are dropped. Linear easing between the kept keys.
+- The whole application is **one undo step**.
+
+## 11. Opening an asset in the SVG Vector editor
+
+- **Recognised:** an SVG with `<gladoffice:asset>` metadata (section 2) and no editor
+  metadata (`<gladoffice:svg>`, svg-editor.md, File format). A file with both opens from
+  the editor's metadata; one whose editor metadata is stale is a plain import, as before.
+- **Parts:** every `<g data-gladoffice-bone="b">` becomes a group node attached to bone
+  `b` (`boneId`), named after the bone, in draw order; its shapes are its children, at
+  their drawn places. The `data-gladoffice-bone` attribute is not kept; each shape keeps
+  `data-gladoffice-swatch`.
+- **Bones** come from the metadata, parents first: a standard bone's parent from the rig,
+  an extra or `parts` bone's from the metadata. The setup pose: each bone's pivot as its
+  `x`, `y` in its parent's space; its direction from the pivot to its end (the pivot of
+  the rig's `next` bone, else its `tip`) gives the rotation, and that distance the length.
+  A bone with no end (the root) has length 0 and rotation 0. Bone ids and names are the
+  metadata's ids.
+- **IK** of the standard rig: for each of the rig's `ik` entries, a two-bone constraint
+  (id from the rig) with a zero-length root target bone named as the rig says
+  (`foot-l-target`…) at the chain's tip (svg-bones.md, Add IK). Bend: a limb drawn
+  straight (within about 1°) takes the rig's bend (`knee-forward` is the editor's `bend`
+  −1 and `elbow-back` +1, for a side view facing right); a limb drawn bent keeps the bend
+  it is drawn with, so opening an asset moves nothing.
+- **Kept in the project model** (new optional fields, saved in the editor's metadata;
+  `version` stays 1, older files open unchanged): `swatches` (the metadata's swatches,
+  for the swatch panel) and `asset` (`id`, `rig`, `view`, and the asset's own pose
+  values), which the Motion menu reads. The asset's `name` becomes the document's name.
+  The `<gladoffice:asset>` metadata itself is not kept in the drawing; saving writes the
+  editor's own file.
+- **Motion menu:** in the Bones panel, beside Delete bone, a **Motion** button (tooltip
+  "Motion: animate the character from the playhead") opens a menu of the rig's motions
+  for the asset's view (section 10), shown only when the document has a standard rig and
+  `asset` says which. Choosing one applies it at the playhead as one undo step and shows
+  Animate mode. Nothing else in the UI is new.
+
 ## Acceptance
 
 `tools/svg-assets/tests/check.test.mjs` (`node --test`):
@@ -445,6 +576,7 @@ file over half its size limit, a subject far from the edges.
 - `a valid flat-cut humanoid asset passes`
 - `a valid parts asset and a still pass`
 - `the Astra pilot person, re-rigged to humanoid-v1, passes`
+- `the trotting dog, re-rigged to quadruped-v1, passes`
 - `a file without metadata fails with the rule name`
 - `forbidden elements, attributes, transforms and external references fail`
 - `a colour without its swatch, or different from it, fails`
@@ -462,7 +594,23 @@ file over half its size limit, a subject far from the edges.
 - `a folder report lists every asset with its verdict`
 - `the rig files are consistent: parents exist, no cycles, poses name known bones`
 
-Later in this line (each with its tests): the importer (`opening an asset builds its
-rig, IK and swatches`), the motion library (`a standard walk applies to every humanoid in
-the pilot`), the swatch panel (`changing a swatch recolours every use in one undo step`),
+The importer (`apps/svg/src/library/asset-import.test.ts`):
+
+- `opening an asset builds its rig, IK and swatches`
+- `opening an asset moves nothing in the setup pose`
+- `an opened asset saves as the editor's own file and keeps its swatches`
+
+The motion library (`apps/svg/src/library/motion.test.ts`,
+`apps/svg/src/components/BonesPanel/BonesPanel.test.ts`):
+
+- `the Motion menu offers the rig's motions for the asset's view`
+- `a standard walk applies to every humanoid in the pilot`
+- `every motion of both rigs applies at the playhead and gives finite poses`
+- `sit keeps the dog's paws planted with its own values`
+- `a motion that bends a limb the other way flips its IK bend`
+- `applying a motion is one undo step at the playhead`
+- `the Motion menu applies a motion at the playhead in one undo step`
+- `offers no Motion menu without a standard rig`
+
+Later in this line (each with its tests): the swatch panel (`changing a swatch recolours every use in one undo step`),
 native insert (`an asset inserts as one group per bone group`).

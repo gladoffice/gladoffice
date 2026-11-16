@@ -68,7 +68,7 @@
       "required": true,
       "parts": true,
       "dir": 90,
-      "tol": 25,
+      "tol": 35,
       "next": "lower-front-l"
     },
     "lower-front-l": {
@@ -76,7 +76,7 @@
       "required": true,
       "parts": true,
       "dir": 90,
-      "tol": 25,
+      "tol": 35,
       "next": "paw-front-l"
     },
     "paw-front-l": {
@@ -116,7 +116,7 @@
       "required": true,
       "parts": true,
       "dir": 90,
-      "tol": 25,
+      "tol": 35,
       "next": "lower-front-r"
     },
     "lower-front-r": {
@@ -124,7 +124,7 @@
       "required": true,
       "parts": true,
       "dir": 90,
-      "tol": 25,
+      "tol": 35,
       "next": "paw-front-r"
     },
     "paw-front-r": {

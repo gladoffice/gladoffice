@@ -22,7 +22,8 @@
     "./io/svg-file": "./src/io/svg-file.ts",
     "./agent/surface": "./src/agent/surface.ts",
     "./bones/pose": "./src/bones/pose.ts",
-    "./model/geometry": "./src/model/geometry.ts"
+    "./model/geometry": "./src/model/geometry.ts",
+    "./library": "./src/library/index.ts"
   },
   "scripts": {
     "typecheck": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",

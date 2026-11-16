@@ -7,15 +7,16 @@ import { descendants, parseXml } from './xml.mjs'
 import { angleDiff, direction, emptyBox, isEmptyBox, shapeBox, unionBox } from './geometry.mjs'
 
 export const NAMESPACE = 'https://gladoffice.com/ns/svg-asset/1'
-const HERE = fileURLToPath(new URL('..', import.meta.url))
-const readJson = (name) => JSON.parse(readFileSync(`${HERE}${name}`, 'utf8'))
+const readJson = (relative) =>
+  JSON.parse(readFileSync(fileURLToPath(new URL(relative, import.meta.url)), 'utf8'))
 
-/** The standard rigs by id, and the scale chart. */
+/** The standard rigs by id (one copy, the SVG Vector editor's), and the scale chart. */
+const RIG_FOLDER = '../../../apps/svg/src/library/rigs/'
 export const RIGS = {
-  'humanoid-v1': readJson('rigs/humanoid-v1.json'),
-  'quadruped-v1': readJson('rigs/quadruped-v1.json'),
+  'humanoid-v1': readJson(`${RIG_FOLDER}humanoid-v1.json`),
+  'quadruped-v1': readJson(`${RIG_FOLDER}quadruped-v1.json`),
 }
-export const SCALE_CHART = readJson('scale-chart.json')
+export const SCALE_CHART = readJson('../scale-chart.json')
 
 export const CATEGORIES = [
   'people',

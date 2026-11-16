@@ -10,6 +10,8 @@ import { RIGS, checkAsset } from '../lib/rules.mjs'
 
 const PERSON_FILE = 'people-walker-jacket-flat-cut.svg'
 const PERSON = readFileSync(new URL(`./fixtures/${PERSON_FILE}`, import.meta.url), 'utf8')
+const DOG_FILE = 'animals-dog-trot-flat-cut.svg'
+const DOG = readFileSync(new URL(`./fixtures/${DOG_FILE}`, import.meta.url), 'utf8')
 const metaOf = (svg) => JSON.parse(/<gladoffice:asset[^>]*>(.*?)<\/gladoffice:asset>/s.exec(svg)[1])
 /** The person with its metadata changed by `edit`. */
 function withMeta(edit, svg = PERSON) {
@@ -80,6 +82,12 @@ test('a valid flat-cut humanoid asset passes', () => {
 
 test('the Astra pilot person, re-rigged to humanoid-v1, passes', () => {
   assert.notEqual(verdict(checkAsset(PERSON, PERSON_FILE)), 'FAIL')
+})
+
+test('the trotting dog, re-rigged to quadruped-v1, passes', () => {
+  const result = checkAsset(DOG, DOG_FILE)
+  assert.deepEqual(result.errors, [])
+  assert.deepEqual(result.warnings, [])
 })
 
 test('a valid parts asset and a still pass', () => {

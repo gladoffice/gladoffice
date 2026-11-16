@@ -14,7 +14,8 @@ export function poseValues(meta, poseId) {
   const base = standard
     ? { ...(meta.view === 'front' && standard.bonesFront ? standard.bonesFront : standard.bones) }
     : {}
-  for (const key of ['hips.y', 'body.y']) if (standard && key in standard) base[key] = standard[key]
+  for (const key of ['hips.x', 'hips.y', 'body.x', 'body.y'])
+    if (standard && key in standard) base[key] = standard[key]
   return { ...base, ...(meta.poses?.[poseId] ?? {}) }
 }
 
@@ -27,9 +28,12 @@ export function poseMatrices(meta, values) {
     if (out[id]) return out[id]
     const b = tree[id]
     let m = b.parent && tree[b.parent] ? visit(b.parent) : IDENTITY
+    const shift = values[`${id}.x`]
     const lift = values[`${id}.y`]
-    if (typeof lift === 'number' && ground !== null)
-      m = multiply(m, translate(0, lift * (ground - b.pivot[1])))
+    if ((typeof shift === 'number' || typeof lift === 'number') && ground !== null) {
+      const leg = ground - b.pivot[1]
+      m = multiply(m, translate((shift ?? 0) * leg, (lift ?? 0) * leg))
+    }
     const deg = values[id]
     if (typeof deg === 'number' && deg !== 0)
       m = multiply(m, rotateAbout(deg, b.pivot[0], b.pivot[1]))
