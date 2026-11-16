@@ -114,6 +114,9 @@ workbooks`, `xlsm opens and keeps its macros on save`.
       user chooses to keep CSV/TSV. It skips this warning for both formats, retaining
       the text format. The live workbook keeps its features until closed; background
       recovery captures are XLSX so recovery does not discard those features.
+    - An AI's or a batch's Save As (`agent: true`; agent-rpc.md, No editor dialog on an AI
+      save; conversions.md 10.3) shows no warning and keeps the text format. Acceptance:
+      `Save As CSV with agent asks nothing` (`apps/sheets/tests/web-bridge.test.ts`).
     - The warning title, explanation, save choices and checkbox follow the UI
       language in all 21 languages, keeping the chosen CSV/TSV format name.
       Acceptance: `delimited-save labels follow every loaded language and keep the chosen format`.
