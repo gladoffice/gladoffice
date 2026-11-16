@@ -210,11 +210,12 @@ function readPreserved(value: unknown, path: string, warnings: WarningList): Pre
 
 function readGradientStop(value: unknown, path: string, warnings: WarningList): GradientStop {
   const object = objectAt(value, path)
-  warnUnknown(object, ['offset', 'color', 'opacity'], path, warnings)
+  warnUnknown(object, ['offset', 'color', 'opacity', 'swatch'], path, warnings)
   return {
     offset: numberAt(object.offset, `${path}.offset`),
     color: stringAt(object.color, `${path}.color`),
     opacity: numberAt(object.opacity, `${path}.opacity`),
+    ...(typeof object.swatch === 'string' ? { swatch: object.swatch } : {}),
   }
 }
 

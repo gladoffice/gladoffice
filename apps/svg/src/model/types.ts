@@ -28,6 +28,8 @@ export interface GradientStop {
   offset: number
   color: string
   opacity: number
+  /** the swatch reference (`id` or `id.tone`) of an asset's stop (svg-asset-library.md, 12) */
+  swatch?: string
 }
 export type Paint =
   | { kind: 'none' }
@@ -201,6 +203,9 @@ export interface IkConstraint {
   /** which way a two-bone chain bends */
   bend: 1 | -1
 }
+
+/** The attribute that names an element's swatch (docs/spec/svg-asset-library.md, 3). */
+export const SWATCH_ATTR = 'data-gladoffice-swatch'
 
 /** A named colour of a library asset (docs/spec/svg-asset-library.md, 3). */
 export interface Swatch {

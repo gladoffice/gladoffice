@@ -588,20 +588,35 @@ document opened from an asset (section 11):
 ## 12. Swatch panel (SVG Vector editor)
 
 - A document with swatches (an opened asset, section 7; the project model's optional
-  `swatches`, saved in the editor's metadata) shows a **Swatches** tab beside Layers and
-  Bones. A document without swatches has no such tab; nothing else in the editor changes.
+  `swatches`, saved in the editor's metadata) shows a **Swatches** tab after Properties,
+  Layers and Bones in the inspector's tab strip. A document without swatches has no such
+  tab (an open Swatches tab falls back to Properties when the document loses its swatches);
+  nothing else in the editor changes.
 - The tab lists each swatch as a row: a chip of its base colour, its id (the role name, as
-  written), and a smaller chip per tone. Clicking a chip opens the editor's existing colour
-  picker for it.
+  written, not translated), and a smaller chip per tone. Clicking a chip opens the editor's
+  existing colour picker for it (solid colours only; swatch colours are opaque `#rrggbb`, so
+  the picker's opacity is ignored). The chips are the picker's own trigger in a compact form
+  (the chip without the value text); its tooltip names the swatch or tone (`skin`,
+  `skin.shade`).
+- **What names a swatch:** an element's `data-gladoffice-swatch` (kept in its `attrs`)
+  names the colour of its solid fill and of its solid stroke when they show that colour
+  (compared without case). A stroke of such an element that shows the `outline` swatch's
+  colour names `outline` (section 1: an element with a fill and a stroke names the fill's
+  swatch, and its stroke is the outline). A gradient stop names its own swatch: the model's
+  gradient stop has an optional `swatch` (the reference), read from and written as
+  `data-gladoffice-swatch` on `<stop>`. A colour keyframe (`fillColor`, `strokeColor`) of
+  an element that names a swatch follows it while it shows that colour.
 - **Changing a base colour** recolours every element whose `data-gladoffice-swatch` names
   the swatch or one of its tones: the base takes the new colour, each tone the colour
-  `recolourSwatch` (`@gladoffice/ui/swatches`) gives it (section 3), and every fill, stroke
-  and gradient stop that names them changes with it. **Changing a tone** sets that tone only,
-  and the elements that name it. Each change is one undo step; a drag in the picker is one
-  step when released.
+  `recolourSwatch` (`@gladoffice/ui/swatches`) gives it (section 3), and every fill, stroke,
+  gradient stop and colour keyframe that names them changes with it. **Changing a tone** sets
+  that tone only, and the uses that name it. Each change is one undo step; a drag in the
+  picker is one step when released (the picker's merge key, as for every colour in the
+  editor).
 - A colour set by hand on an element (Properties) keeps its swatch reference only while it
-  equals the swatch's colour; setting another colour removes the element's
-  `data-gladoffice-swatch`, so later swatch changes leave it alone.
+  equals the swatch's colour; setting another colour on the paint that follows the
+  reference removes the element's `data-gladoffice-swatch`, so later swatch changes leave it
+  alone. A gradient stop set to another colour loses its own `swatch`.
 - Saved files keep the swatches and the references; the animated export and every other
   export draw the colours, as they do today.
 
@@ -689,8 +704,10 @@ native insert (`an asset inserts as one group per bone group`).
 Swatch panel (`apps/svg`): `a document with swatches shows the Swatches tab and one without
 does not`, `changing a swatch recolours every use in one undo step`, `changing a base colour
 moves its tones by the same HSL offset`, `changing a tone recolours only the elements that
-name it`, `a colour set by hand drops the element's swatch reference`, `swatches survive save
-and reopen`; (`packages/ui/tests/swatches.test.ts`) `recolouring a swatch keeps each tone
+name it`, `a recolour follows outline strokes, gradient stops and colour keyframes`, `a
+colour set by hand drops the element's swatch reference`, `swatches survive save and reopen`
+(`apps/svg/src/store/swatch-commands.test.ts`, the tab in
+`apps/svg/src/components/SwatchesPanel/SwatchesPanel.test.ts`); (`packages/ui/tests/swatches.test.ts`) `recolouring a swatch keeps each tone
 offset from the base in HSL`, `a reference names a base or a tone`.
 
 Native insert (`packages/artboard` and the host): `an asset inserts as one group with a group

@@ -614,6 +614,8 @@ export const en = {
   'bones.motion.sit': 'Sit',
   'bones.motion.jump': 'Jump',
   'bones.motion.talk': 'Talk',
+  // Swatch panel (docs/spec/svg-asset-library.md, 12)
+  'swatches.panel': 'Swatches',
   'bones.load.malformedBones': 'Ignored malformed “project.bones”.',
   'bones.load.malformedBone': 'Ignored malformed bone “{id}”.',
   'bones.load.malformedIk': 'Ignored malformed “project.ik”.',

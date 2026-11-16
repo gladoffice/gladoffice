@@ -6,16 +6,23 @@
   import Icon from '../Icon.svelte'
   import LayersPanel from '../LayersPanel/LayersPanel.svelte'
   import PropertiesPanel from '../PropertiesPanel/PropertiesPanel.svelte'
+  import SwatchesPanel from '../SwatchesPanel/SwatchesPanel.svelte'
   const editor = getEditor()
   const { t } = editor
 
-  const TABS = ['properties', 'layers', 'bones'] as const
-  let activeTab = $state<(typeof TABS)[number]>('properties')
+  const TABS = ['properties', 'layers', 'bones', 'swatches'] as const
+  type Tab = (typeof TABS)[number]
+  let chosenTab = $state<Tab>('properties')
+  // the Swatches tab only for a document with swatches (svg-asset-library.md, 12)
+  const tabs: readonly Tab[] = $derived(
+    editor.document.project.swatches?.length ? TABS : TABS.filter((tab) => tab !== 'swatches'),
+  )
+  const activeTab = $derived(tabs.includes(chosenTab) ? chosenTab : 'properties')
   // on a phone the inspector is a band under the canvas, closed at first (Look: Phone layout)
   let open = $state(false)
   const bodyId = $props.id()
-  const tabLabel = (tab: (typeof TABS)[number]) =>
-    t(tab === 'bones' ? 'bones.panel' : `side.${tab}`)
+  const tabLabel = (tab: Tab) =>
+    t(tab === 'bones' ? 'bones.panel' : tab === 'swatches' ? 'swatches.panel' : `side.${tab}`)
 </script>
 
 <aside class={['side-panel', open && 'is-open']} aria-label={t('side.inspector')}>
@@ -29,14 +36,14 @@
     }}><span>{t('side.inspector')}</span><Icon name="chevronDown" /></button
   >
   <div class="panel-tabs" id={bodyId} role="tablist" aria-label={t('side.panels')}>
-    {#each TABS as tab (tab)}
+    {#each tabs as tab (tab)}
       <button
         class={['panel-tab', activeTab === tab && 'is-active']}
         type="button"
         role="tab"
         aria-selected={activeTab === tab}
         onclick={() => {
-          activeTab = tab
+          chosenTab = tab
         }}>{tabLabel(tab)}</button
       >
     {/each}
@@ -45,7 +52,9 @@
     <PropertiesPanel />
   {:else if activeTab === 'layers'}
     <LayersPanel />
-  {:else}
+  {:else if activeTab === 'bones'}
     <BonesPanel />
+  {:else}
+    <SwatchesPanel />
   {/if}
 </aside>

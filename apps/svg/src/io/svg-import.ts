@@ -12,7 +12,15 @@ import {
   createText,
 } from '../model/factories'
 import { matrixForTransform, multiplyMatrices } from '../model/geometry'
-import type { Paint, Project, SceneNode, Stroke, Transform, Vec2 } from '../model/types'
+import {
+  SWATCH_ATTR,
+  type Paint,
+  type Project,
+  type SceneNode,
+  type Stroke,
+  type Transform,
+  type Vec2,
+} from '../model/types'
 import { parseStyleSheet, resolveMatchedStyle, type CssRule } from './svg-css'
 import { NO_BACKGROUND } from '../model/background'
 import { BACKGROUND_ATTRIBUTE, fallbackLayerName } from './svg-serialization'
@@ -96,6 +104,7 @@ function readGradient(element: Element, context: ImportContext): boolean {
         opacityValue === null || opacityValue === undefined
           ? 1
           : clamp(numeric(opacityValue, 1, context.warnings, `gradient #${id} stop-opacity`)),
+      ...(child.hasAttribute(SWATCH_ATTR) ? { swatch: child.getAttribute(SWATCH_ATTR)! } : {}),
     })
   }
 

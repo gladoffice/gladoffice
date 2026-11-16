@@ -3,7 +3,7 @@
 // transforms, colours and the cascaded style of an element.
 import type { TranslationMessage, TranslationVars } from '../i18n'
 import { decomposeMatrix, multiplyMatrices, type Matrix } from '../model/geometry'
-import type { SceneNode, Stroke, SvgRect, Transform } from '../model/types'
+import type { GradientStop, SceneNode, Stroke, SvgRect, Transform } from '../model/types'
 import { resolveMatchedStyle, type CssRule } from './svg-css'
 import type { PreservationContext } from './svg-preserve'
 
@@ -81,7 +81,14 @@ export const GEOMETRY_PROPERTIES = new Set([
 export const COMPLEX_TSPAN_ATTRIBUTES = ['x', 'y', 'dx', 'dy', 'rotate', 'textLength']
 
 export const GRADIENT_ATTRIBUTES = new Set(['id', 'x1', 'y1', 'x2', 'y2', 'gradientUnits'])
-export const STOP_ATTRIBUTES = new Set(['id', 'offset', 'stop-color', 'stop-opacity', 'style'])
+export const STOP_ATTRIBUTES = new Set([
+  'id',
+  'offset',
+  'stop-color',
+  'stop-opacity',
+  'style',
+  'data-gladoffice-swatch',
+])
 
 const IDENTITY: Matrix = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 }
 export const NUMBER_PATTERN = /[-+]?(?:\d*\.\d+|\d+\.?)(?:[eE][-+]?\d+)?/g
@@ -141,7 +148,7 @@ export interface GradientDefinition {
   y1: string
   x2: string
   y2: string
-  stops: Array<{ offset: number; color: string; opacity: number }>
+  stops: GradientStop[]
 }
 
 export interface Bounds {
