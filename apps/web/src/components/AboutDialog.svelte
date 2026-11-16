@@ -27,7 +27,9 @@
   import { icon } from '../icons'
   import { currentLang, t } from '../i18n/runtime.svelte'
   import { sitePagePath } from '../site-links'
-  import { appUpdatesEntry, install, installEntry } from '../lib/install.svelte'
+  import { plainClick } from '@gladoffice/ui/plain-click'
+  import { INSTALL_ROUTE } from '../install'
+  import { appUpdatesEntry, install, installEntry, openInstall } from '../lib/install.svelte'
   import { offlineFilesSize, removeOfflineFiles } from '../lib/offline-files'
   import { formatBytes } from '../file-kind'
   import { format, htmlLang, type Params } from '@gladoffice/i18n'
@@ -56,6 +58,14 @@
   $effect(() => {
     if (open && dialog && !dialog.open) dialog.showModal()
   })
+
+  // Install is a link to its address; a plain click opens it in place (shell.md, Install › Address)
+  const openInstallFromAbout = (event: MouseEvent) => {
+    if (!plainClick(event)) return
+    event.preventDefault()
+    dialog?.close()
+    openInstall()
+  }
 
   // a click on the backdrop closes it; a press that starts inside (selecting text) does not
   const outside = (event: MouseEvent) => {
@@ -171,25 +181,21 @@
     </p>
   {/if}
   {#if !site && installEntry()}
-    <button
+    <a
       id="about-install"
       class="quiet-button about-install"
-      onclick={() => {
-        dialog?.close()
-        install.open = true
-      }}
+      href={INSTALL_ROUTE}
+      onclick={openInstallFromAbout}
       >{@html trustedHtml(icon('install'))}{text(
         install.installed ? 'installOfflineUse' : 'installNow',
-      )}</button
+      )}</a
     >
   {:else if !site && appUpdatesEntry()}
-    <button
+    <a
       id="about-app-updates"
       class="quiet-button about-install"
-      onclick={() => {
-        dialog?.close()
-        install.open = true
-      }}>{text('appUpdatesTitle')}</button
+      href={INSTALL_ROUTE}
+      onclick={openInstallFromAbout}>{text('appUpdatesTitle')}</a
     >
   {/if}
 </dialog>

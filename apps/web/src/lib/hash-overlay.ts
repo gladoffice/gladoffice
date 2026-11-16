@@ -1,0 +1,45 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * A view or dialog with its own address over the shell: the music library
+ * (docs/spec/music-library.md, Shell) and the Install dialog (docs/spec/shell.md, Install ›
+ * Address). Opened from a control it adds a history entry, so Back closes it; closed, it
+ * returns to the address it was opened over; opened by its address (a link, a reload, an
+ * edited address) it has no entry of its own and closing it replaces the address with the one
+ * it shows over.
+ */
+export function hashOverlay(isOwn: (hash: string) => boolean) {
+  /** the address it was opened over, and whether opening it added a history entry */
+  let returnTo = '#/home'
+  let ownEntry = false
+  return {
+    /** A control opened it: `address` becomes the address, in a history entry of its own. */
+    pushed(address: string): void {
+      if (isOwn(location.hash)) return
+      returnTo = location.hash || '#/home'
+      history.pushState(null, '', address)
+      ownEntry = true
+    },
+    /** Its address opened it, over the view whose address is `under`. */
+    followed(under: string): void {
+      returnTo = under
+      ownEntry = false
+    },
+    /** It closed: Back to the address it was opened over, or that address in its place. */
+    closed(): void {
+      if (isOwn(location.hash)) {
+        if (ownEntry) history.back()
+        else history.replaceState(null, '', returnTo)
+      }
+      ownEntry = false
+    },
+    /** It gave way without a history step: its entry becomes the address it was opened over. */
+    replaced(): void {
+      if (isOwn(location.hash)) history.replaceState(null, '', returnTo)
+      ownEntry = false
+    },
+    /** Another address took its place (Back, Forward): nothing to restore. */
+    left(): void {
+      ownEntry = false
+    },
+  }
+}

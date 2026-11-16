@@ -18,6 +18,12 @@ export type Guide =
   | 'firefoxWindows'
   | 'firefox'
 
+/** The Install dialog's address (docs/spec/shell.md, Install › Address). */
+export const INSTALL_ROUTE = '#/install'
+
+/** Whether a raw hash names the Install dialog. */
+export const isInstallRoute = (hash: string): boolean => /^#\/?install\/?$/.test(hash)
+
 /** every guide, in the order "Other browsers" lists them */
 export const guides: readonly Guide[] = [
   'chrome',
