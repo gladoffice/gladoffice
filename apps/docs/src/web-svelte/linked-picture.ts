@@ -16,6 +16,7 @@ import {
   svgTextOf,
   type SvgRasterizer,
 } from '@gladoffice/docs-core/editor/svg-picture'
+import { dispatchToHidden } from './hidden-dispatch'
 
 const PICTURE = /^image\/(?:png|jpeg|gif)$/
 
@@ -74,7 +75,7 @@ export async function openLinkedPicture(options: {
           natural,
         ),
       })
-      editor.view.dispatch(tr)
+      dispatchToHidden(editor, tr)
       return 'saved'
     },
   })
@@ -151,7 +152,7 @@ export async function openLinkedSvgPicture(options: {
           ...node.attrs,
           ...replacedPictureAttrs(node.attrs, { base64: png, mime: 'image/png', svg }, natural),
         })
-        editor.view.dispatch(tr)
+        dispatchToHidden(editor, tr)
         return 'saved'
       },
     },

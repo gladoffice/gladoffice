@@ -1035,6 +1035,9 @@ Save writes back into the host document (shell.md, Linked tabs).
 - **The host was edited meanwhile:** nothing special; Save replaces the picture as it is
   then (same element, its current frame and crop kept), one undo step on top of the host's
   history. Replacing the picture in the host by other means does not break the link.
+- **The host is hidden** behind the linked tab when Save writes back; the write-back must
+  not depend on the host being shown (Firefox gives a hidden frame no text selection, so
+  the hidden Docs editor gives up the focus before the change is applied).
 - Closing the host with a linked tab that has unsaved changes asks first, naming the tab.
 - **Edit in the Music editor** (Design, Website & App, Slides: on a page's background
   music, editors/design-objects.md, Background music) opens the piece in a linked Music tab the same way;
