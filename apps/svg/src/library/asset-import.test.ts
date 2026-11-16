@@ -64,6 +64,14 @@ describe('opening an asset', () => {
     }
   })
 
+  it('an asset framed by a wider viewBox keeps its bones on its parts', () => {
+    const framed = PERSON.replace('viewBox="0 0 1000 1000"', 'viewBox="240 -760 3200 1800"')
+    const { project } = readSvgFile(framed, 'scene.svg')
+    expect(project.bones!.root).toMatchObject({ x: 500 - 240, y: 940 + 760 })
+    for (const matrix of partMatrices(project, null).values())
+      expect(Math.abs(matrix.e) + Math.abs(matrix.f)).toBeLessThan(1e-6)
+  })
+
   it("an opened asset saves as the editor's own file and keeps its swatches", () => {
     const opened = readSvgFile(PERSON, 'person.svg').project
     const text = serializeSvgFile(opened)
