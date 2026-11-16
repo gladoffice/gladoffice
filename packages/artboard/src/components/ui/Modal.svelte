@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 — From the design editor (same author as GladOffice); see NOTICE. Modified by GladOffice. -->
 <script lang="ts">
   import type { Snippet } from 'svelte'
-  import { wrapTab } from '@gladoffice/ui/dialog-tab'
+  import { modal, onBackdrop } from '@gladoffice/ui/modal'
   import { t } from '../../i18n'
 
   let {
@@ -23,55 +23,22 @@
   } = $props()
 
   const headingId = $props.id()
-  let dialog = $state<HTMLDialogElement>()
 
-  // A named modal <dialog> in the top layer: Tab stays inside it (wrapping by hand at its
-  // edges, which the browser does not do in the editor's frame) and the page behind is
-  // inert. It takes focus on open (its first control, not the close button) and hands it
-  // back to whatever had it on close. Escape arrives as the dialog's `cancel` event.
-  $effect(() => {
-    const node = dialog
-    if (!open || !node) return
-    const opener = document.activeElement as HTMLElement | null
-    if (!node.open) node.showModal()
-    const first = node.querySelector<HTMLElement>(
-      'input, select, textarea, button:not([data-close]), [tabindex]:not([tabindex="-1"])',
-    )
-    ;(first ?? node).focus({ preventScroll: true })
-    return () => {
-      if (node.open) node.close()
-      if (opener?.isConnected) opener.focus({ preventScroll: true })
-    }
-  })
-
-  /** a press on the backdrop (the dialog itself, outside its box) closes it */
-  function outside(event: PointerEvent): boolean {
-    if (event.target !== dialog || !dialog) return false
-    const box = dialog.getBoundingClientRect()
-    return (
-      event.clientX < box.left ||
-      event.clientX > box.right ||
-      event.clientY < box.top ||
-      event.clientY > box.bottom
-    )
-  }
+  // A named modal <dialog> in the top layer (@gladoffice/ui/modal): Tab stays inside it, the
+  // page behind is inert, Escape closes it, it takes focus on open (its first control, not
+  // the close button) and hands it back to whatever had it on close.
 </script>
 
 {#if open}
   <dialog
-    bind:this={dialog}
+    use:modal={onClose}
     aria-modal="true"
     aria-labelledby={headingId}
     tabindex="-1"
     class="artboard-modal artboard-pop {footer ? 'modal-fixed' : 'modal-plain artboard-scroll'}"
     style:width="{width}px"
-    oncancel={(event) => {
-      event.preventDefault()
-      onClose()
-    }}
-    onkeydown={(event) => wrapTab(event.currentTarget, event)}
     onpointerdown={(event) => {
-      if (outside(event)) onClose()
+      if (onBackdrop(event.currentTarget, event)) onClose()
     }}
   >
     <div class="modal-heading">

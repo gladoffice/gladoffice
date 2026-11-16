@@ -7,8 +7,9 @@
  */
 import type { Editor } from '@tiptap/core'
 import { closeHistory } from '@tiptap/pm/history'
-import type { EditorContext, OfficeFile } from '@gladoffice/platform'
+import type { EditorContext } from '@gladoffice/platform'
 import { bytesToDataUrl } from '@gladoffice/platform/base64'
+import { openLinkedPicture as openPictureTab } from '@gladoffice/ui/linked-picture'
 import { imageSizeOf, replacedPictureAttrs } from '@gladoffice/docs-core/editor/image-actions'
 import {
   svgPng,
@@ -19,14 +20,6 @@ import {
 import { dispatchToHidden } from './hidden-dispatch'
 
 const PICTURE = /^image\/(?:png|jpeg|gif)$/
-
-/** a picture's bytes from its data, blob or same-origin URL (a data URL is read here, not fetched) */
-async function blobOf(src: string): Promise<Blob> {
-  const data = /^data:([^;,]*)(;base64)?,(.*)$/s.exec(src)
-  if (!data) return (await fetch(src)).blob()
-  const text = data[2] ? atob(data[3]!) : decodeURIComponent(data[3]!)
-  return new Blob([Uint8Array.from(text, (c) => c.charCodeAt(0))], { type: data[1] || 'image/png' })
-}
 
 /**
  * Open the picture at `position` of `editor` in a linked tab: as it is (`src`), or `from`
@@ -45,19 +38,11 @@ export async function openLinkedPicture(options: {
   const { editor } = options
   const followed = followPicture(editor, options.position)
   const picture = () => followed.node()
-  const blob = options.from?.blob ?? (await blobOf(options.src))
-  const mimeType = blob.type === 'image/jpeg' ? 'image/jpeg' : 'image/png'
-  const fileName = `${options.name}.${mimeType === 'image/jpeg' ? 'jpg' : 'png'}`
-  const file: OfficeFile = {
-    id: crypto.randomUUID(),
-    name: fileName,
-    bytes: new Uint8Array(await blob.arrayBuffer()),
-    mimeType: blob.type || mimeType,
-    lastModified: Date.now(),
-  }
-  options.openLinked(file, {
-    label: fileName,
-    ...(options.from?.unsaved ? { unsaved: true } : {}),
+  await openPictureTab({
+    openLinked: options.openLinked,
+    src: options.src,
+    name: options.name,
+    ...(options.from ? { from: options.from } : {}),
     async save(saved) {
       if (!picture() || !options.canEdit() || !editor.isEditable) return 'gone'
       const mime = PICTURE.test(saved.mimeType) ? saved.mimeType : 'image/png'

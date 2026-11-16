@@ -8,7 +8,9 @@
   "exports": {
     ".": "./src/index.ts",
     "./key-names": "./src/key-names.ts",
-    "./lazy-strings": "./src/lazy-strings.ts"
+    "./lazy-strings": "./src/lazy-strings.ts",
+    "./numbering": "./src/numbering.ts",
+    "./ocr-languages": "./src/ocr-languages.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
