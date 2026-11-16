@@ -513,9 +513,20 @@ the show plays.
     rasterise the same path, width, caps, joins and dash with the same antialiasing
     model, but not bit for bit (the edge coverage of a curve flattened differently differs
     by under one grey level on most edge pixels, and the dash's cut end can fall a
-    fraction of a pixel apart).
+    fraction of a pixel apart). Measured 2026-11-16 in Chromium, where both go through
+    Skia: SSIM 1.0000 at every moment for the open curve, the half-size curve, the filled
+    outline, the pieces and the Route draw, 0.9993 to 1.0000 for the flipped, turned and
+    faded shape; the bound leaves room for Gecko and WebKit, whose SVG and canvas
+    rasterisers differ.
   - **Cost:** a frame of a drawing stroke is one clear and one path draw on a canvas the
-    size of its picture, instead of a seek and a capture of the mounted page.
+    size of its picture, instead of a seek and a capture of the mounted page. Measured
+    2026-11-16 (Chromium, the app's MP4 export on a dev server, 1080p30, the film look and
+    motion blur on, a loaded machine): the first 5 s of the water-cycle line explainer (34
+    Draw on strokes, 150 frames) spent 597 s in captures and took 819 s before, 87 s and
+    393 s after (load 37-44 after, 22-37 before, so the gain is understated); the frames
+    of the two agree to SSIM 0.9994 (lowest frame 0.995, the encoder's noise). The whole
+    21.6 s film (648 frames) now exports in 558 s. What still captures there: its text
+    blur and text pop titles.
 
 - **Video and audio elements:** a video clip with a Play command shows its own frames from
   that moment (decoded with WebCodecs; Pause holds the frame, Stop goes back to the
