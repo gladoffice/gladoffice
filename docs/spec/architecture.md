@@ -262,9 +262,9 @@ never stall in Converting`.
   site, under `convert/`: the frame must be same-origin with the page (it shares the
   page's cross-origin isolation for LibreOffice's `SharedArrayBuffer`, and the page
   talks to it with `postMessage` to its own origin), and a module is about 22 files, so
-  the three take about 70 of the app Worker's 99,000 files. The Knowledge site's conversion
-  pages share the `/convert` path: the app's Worker keeps the converter's files by more
-  specific routes (Build and hosting, Hosting). A separate `convert0` site, as the
+  the three take about 70 of the app Worker's 99,000 files. `/convert` is the app's alone
+  (the Knowledge site's conversion pages are under `/conversions`, owner decision 2026-11-16;
+  Build and hosting, Hosting). A separate `convert0` site, as the
   fonts have, would need a cross-origin frame with its own isolation and buys nothing.
   - **Pieces of at most 20 MiB, gzip-packed, at build time.** `bun run build:web` with
     `GLADOFFICE_CONVERT_DIR` (`apps/web/config/convert-files.ts`) reads the package
@@ -516,21 +516,19 @@ passes the Office schema check` (after the Office compatibility repair).
 
   | Worker                 | Wrangler file             | Folder            | Routes                                                                                                                                                                                                    |
   | ---------------------- | ------------------------- | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-  | `gladoffice` (the app) | `wrangler.toml`           | `dist/`           | `gladoffice.com/*`, and the converter's `gladoffice.com/convert/manifest.json`, `…/convert/writer.*`, `…/convert/impress.*`, `…/convert/calc.*`                                                           |
+  | `gladoffice` (the app) | `wrangler.toml`           | `dist/`           | `gladoffice.com/*` (`/convert` and the converter's files under it among them)                                                                                                                           |
   | `gladoffice-styles`    | `wrangler.styles.toml`    | `dist-styles/`    | `gladoffice.com/styles`, `gladoffice.com/styles/*`, `gladoffice.com/sitemap-styles-*`                                                                                                                     |
-  | `gladoffice-knowledge` | `wrangler.knowledge.toml` | `dist-knowledge/` | `/knowledge`, `/apps`, `/apps/*`, `/formats`, `/formats/*`, `/convert`, `/convert/*` at the root and under each of the 20 other language codes (`/de/apps/*`, …), `/_knowledge/*`, `/sitemap-knowledge-*` |
+  | `gladoffice-knowledge` | `wrangler.knowledge.toml` | `dist-knowledge/` | `/knowledge`, `/apps`, `/apps/*`, `/formats`, `/formats/*`, `/conversions`, `/conversions/*` at the root and under each of the 20 other language codes (`/de/apps/*`, …), `/_knowledge/*`, `/sitemap-knowledge-*` |
 
   The most specific route wins (a pattern without `*` over any with one, then the longer
-  path), so the app's catch-all takes only what the other two leave, and the converter's
-  files (Deploying the converter, above) stay the app's beside the Knowledge site's
-  `/convert/<a>-to-<b>` pages. A route does not strip its path: each folder holds its files
+  path), so the app's catch-all takes only what the other two leave, `/convert` and the
+  converter's files (Deploying the converter, above) among them. A route does not strip its path: each folder holds its files
   at the paths they are requested at (`dist-styles/styles/…`, `dist-knowledge/de/apps/…`),
   as they are built. `apps/web/config/site-workers.ts` reads the routes from the wrangler
   files and picks the Worker of a path the same way, for the deploy check, the build check
   and the local servers. The app's paths and the other sites' never collide: nothing in
-  `dist/` starts with `/styles`, `/knowledge`, `/apps`, `/formats` or `/_knowledge`, and the
-  converter's folders under `/convert/` are `<module>.<hash>/`, which no conversion page
-  (`/convert/<a>-to-<b>`) matches. The app's service worker leaves both other sites alone (Service worker,
+  `dist/` starts with `/styles`, `/knowledge`, `/apps`, `/formats`, `/conversions` or
+  `/_knowledge`, and nothing in `dist-knowledge/` under `/convert`. The app's service worker leaves both other sites alone (Service worker,
   below). No `workers.dev` address (`workers_dev = false`), no `run_worker_first`, no
   Workers Caching.
 
@@ -684,9 +682,9 @@ offline too`, `apps/web/tests/service-worker-cache.test.ts`). The only cross-ori
   offline too; nothing is stored for another release. It never precaches, stores or
   answers anything under `/styles/`, the style site deployed beside the app (styles-site.md):
   those pages always come from the network (`leaves the style site to the network`); nor the
-  Knowledge site's pages, of which only `/convert/<a>-to-<b>` lies under a folder the worker
-  handles: under `convert/` it keeps only the module list and the module folders
-  (`<module>.<hash>/`), so a conversion page is the network's (`leaves the Knowledge site's
+  Knowledge site's pages, none of which lies under a folder the worker handles (the conversion
+  pages are under `/conversions`); under `convert/` it keeps only the module list and the
+  module folders (`<module>.<hash>/`), so any other address there is the network's (`leaves the Knowledge site's
 conversion pages beside the converter to the network`)
   (`apps/web/config/service-worker.ts`;
   `apps/web/tests/service-worker-cache.test.ts`: `serves an older window its release's

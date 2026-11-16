@@ -32,7 +32,7 @@ describe('local sites', () => {
       _headers: '/*\n  X-A: b\n',
       'knowledge.html': 'hub',
       'apps/pdf.html': 'pdf',
-      'de/convert/docx-to-pdf.html': 'convert',
+      'de/conversions/docx-to-pdf.html': 'convert',
     })
     const styles = join(root, 'dist-styles')
     const knowledge = join(root, 'dist-knowledge')
@@ -40,18 +40,21 @@ describe('local sites', () => {
       expect(localSiteFolder(root, path), path).toBe(styles)
     for (const path of [
       '/knowledge',
-      '/convert',
+      '/conversions',
       '/apps/pdf',
       '/apps/slides',
       '/formats/odt',
       '/de/apps/pdf',
-      '/de/convert/docx-to-pdf',
+      '/de/conversions/docx-to-pdf',
       '/_knowledge/a.css',
       '/sitemap-knowledge-en.xml',
     ])
       expect(localSiteFolder(root, path), path).toBe(knowledge)
-    // the app's own paths, its converter files under /convert/ among them
+    // the app's own paths, /convert among them: Batch convert and the converter's files (the
+    // Knowledge site's conversions are under /conversions)
     for (const path of [
+      '/convert',
+      '/de/convert/docx-to-pdf',
       '/',
       '/about',
       '/stylesheet.css',
@@ -71,7 +74,10 @@ describe('local sites', () => {
     expect(at(styles, '/styles/zh/nothing')).toEqual(['/styles/404.html', 404])
     expect(at(styles, '/sitemap-styles-zh.xml')).toEqual(['/sitemap-styles-zh.xml', 200])
     expect(at(styles, '/styles/../../etc/passwd')).toBeUndefined()
-    expect(at(knowledge, '/de/convert/docx-to-pdf')).toEqual(['/de/convert/docx-to-pdf.html', 200])
+    expect(at(knowledge, '/de/conversions/docx-to-pdf')).toEqual([
+      '/de/conversions/docx-to-pdf.html',
+      200,
+    ])
     expect(at(knowledge, '/apps/none')).toBeUndefined()
   })
 

@@ -492,11 +492,13 @@ dir="ltr"`; its canonical address is the English page; it has no `hreflang` line
   `_redirects` lines for the alias spellings). It deploys as it is, as a static-assets Worker
   of its own, `gladoffice-knowledge` (`wrangler.knowledge.toml`; owner decision, 2026-11-13;
   `docs/spec/architecture.md` › Build and hosting › Hosting): routes `/knowledge`, `/apps`,
-  `/apps/*`, `/formats`, `/formats/*`, `/convert` and `/convert/*` at the root and under each
-  other language's code, `/_knowledge/*` and `/sitemap-knowledge-*`, beside the app's and the
-  style site's Workers on gladoffice.com. The app keeps its converter files under `/convert/`
-  (`convert/manifest.json`, `convert/<module>.<hash>/`) by more specific routes, which no conversion
-  slug (`<a>-to-<b>`) can match; the deploy check fails a file another Worker would answer. `bun run build:site` builds it, and `dist/sitemap.xml` lists its
+  `/apps/*`, `/formats`, `/formats/*`, `/conversions` and `/conversions/*` at the root and under
+  each other language's code, `/_knowledge/*` and `/sitemap-knowledge-*`, beside the app's and
+  the style site's Workers on gladoffice.com. `/convert` and everything under it are the app's
+  (Batch convert and the converter's files, `convert/manifest.json`, `convert/<module>.<hash>/`;
+  owner decision, 2026-11-16: the conversion pages moved to `/conversions`, nothing was
+  published under the old address, so there are no redirects); the deploy check fails a file
+  another Worker would answer. `bun run build:site` builds it, and `dist/sitemap.xml` lists its
   sitemaps (`tools/sitemap-index.mjs`).
 - **Not found.** A missing page under the Worker's routes answers with `dist-knowledge/404.html`
   and status 404 (`not_found_handling = "404-page"`): the site's own layout (top bar, footer),
