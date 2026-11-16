@@ -1,6 +1,7 @@
 ---
 // SPDX-License-Identifier: Apache-2.0
 // A format page, `/formats/<ext>` (docs/spec/knowledge-site.md, Page templates › Format).
+import BatchLink from '../../../components/BatchLink.astro'
 import ConvertMap from '../../../components/ConvertMap.astro'
 import EndCall from '../../../components/EndCall.astro'
 import Faq from '../../../components/Faq.astro'
@@ -189,6 +190,7 @@ const rowLabel = (label: string) => {
             )}
           </div>
         </details>
+        <BatchLink lang={lang} from={ext} />
       </section>
     )
   }

@@ -389,6 +389,21 @@ test('the conversion list is collapsed but in the HTML', async ({ page }) => {
   }
 })
 
+test('conversion pages link to Batch convert, prefilled', async ({ page }) => {
+  for (const [path, href] of [
+    ['/conversions/heic-to-jpg', '/#/convert?to=jpg&from=heic,heif'],
+    ['/conversions', '/#/convert'],
+    ['/formats/png', '/#/convert?from=png'],
+    ['/apps/image', '/#/convert'],
+  ] as const) {
+    await page.goto(path)
+    const link = page.locator('.batch-line a')
+    await expect(link).toHaveCount(1)
+    await expect(link).toHaveAttribute('href', href)
+    await expect(link).toHaveText('Convert many files at once: Batch convert')
+  }
+})
+
 test('the knowledge pages follow the theme switch', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'light' })
   await page.setViewportSize({ width: 1280, height: 800 })

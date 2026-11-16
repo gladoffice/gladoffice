@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // A conversion page, `/conversions/<from>-to-<to>` (docs/spec/knowledge-site.md, Page templates ›
 // Conversion).
+import BatchLink from '../../../components/BatchLink.astro'
 import EndCall from '../../../components/EndCall.astro'
 import Faq from '../../../components/Faq.astro'
 import GladLine from '../../../components/GladLine.astro'
@@ -134,6 +135,7 @@ const siblings = MODEL.conversionsFrom(a).filter((p) => p.id !== page.id)
         ))
       }
     </ol>
+    <BatchLink lang={lang} from={a} to={b} />
   </section>
 
   {/* a two-column grid: its heading full width (Page templates › Section headings) */}

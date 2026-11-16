@@ -430,6 +430,25 @@ generated from the conversion pages (`MODEL.conversionMap`, `conversionsFrom`,
   "At a glance" box alone. Under the button a row "The same file can also become:" links to
   the other conversions from the same source, as icons; it is left out when there are none.
 
+### Batch convert links
+
+Owner item, 2026-11-16: every conversion-related page leads to the app's Batch convert tool
+(conversions.md, 10; the route `#/convert`, 10.4), in one line, "Convert many files at
+once: Batch convert" (`batchLink`), a plain `<a href>` to the app route on the site's own
+origin, drawn by one template part (`components/BatchLink.astro`), never written in content:
+
+- `/conversions`: under the conversion map, `/#/convert`;
+- a conversion page: under the steps, prefilled, `/#/convert?to=<to>&from=<from>` (the
+  source with its other spellings, `from=jpg,jpeg`, since `from` limits the tool's file
+  picker);
+- a format page: under its Conversions section's list, `/#/convert?from=<ext>` (and its
+  spellings);
+- an app page with a Conversions section: under its list, `/#/convert`.
+
+Every pair and format with a page is one the app converts (`every conversion page's pair is
+a real capability`), so the tool takes it. The Other viewers page's former "Batch convert
+images" button is never linked. Test: `conversion pages link to Batch convert, prefilled`.
+
 ### Icons
 
 `src/knowledge/lib/format-icon.ts` is the samples' `format-icon.mjs` as a build module (pure
@@ -627,6 +646,7 @@ End to end (`e2e/styles-site/knowledge.spec.ts`, against `dist-knowledge` on a p
 - `a format page draws its conversions as an interactive map`
 - `an app page's conversions map links pages and opens the app for the rest`
 - `the conversion list is collapsed but in the HTML`
+- `conversion pages link to Batch convert, prefilled`
 - `the conversion map keeps dimmed chips opaque and draws no arrow inside a box`
 - `on a phone the conversion map lists the targets under the chosen box and draws no arrows`
 - `the GladOffice intro is compact under the hero on a desktop and at the end on a phone`

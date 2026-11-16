@@ -1,6 +1,7 @@
 ---
 // SPDX-License-Identifier: Apache-2.0
 // An app page, `/apps/<slug>` (docs/spec/knowledge-site.md, Page templates › App).
+import BatchLink from '../../../components/BatchLink.astro'
 import ConvertMap from '../../../components/ConvertMap.astro'
 import EndCall from '../../../components/EndCall.astro'
 import Faq from '../../../components/Faq.astro'
@@ -151,6 +152,7 @@ const category =
               <summary>{fill(s.moreConversions, { count: conversions.length }, lang)}</summary>
               <ul class="conv" set:html={conversions.map((c) => conversionRow(c, lang)).join('')} />
             </details>
+            <BatchLink lang={lang} />
           </>
         )}
         {(data.comingConversions ?? []).length > 0 && (

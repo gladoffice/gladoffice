@@ -502,6 +502,14 @@ main .cmap-box h3 a:hover {
 .cmap-nested .cmap-hint {
   margin-top: 0;
 }
+/* the line to the app's Batch convert tool */
+.batch-line {
+  margin: 16px 0 0;
+  font-weight: 600;
+}
+main .batch-line a {
+  color: var(--k-ink);
+}
 /* the chosen format's conversions under its box: on narrow screens, where no arrows are drawn */
 .cmap-list {
   display: none;

@@ -111,6 +111,8 @@ export default {
   mapHintPage:
     'Choose a format to see what it can become. A highlighted format opens its conversion page, or the app that converts it.',
   mapOpenApp: '{from} to {to} in {app}',
+  // the line that leads to the app's Batch convert tool (Batch convert links)
+  batchLink: 'Convert many files at once: Batch convert',
   // the jump links of a long page (/conversions by category, a format page by section)
   onThisPage: 'On this page',
   sameFile: 'The same file can also become:',
