@@ -8,11 +8,36 @@ import { conversionFormats, pagesOf, type Content, type PageEntry } from './cont
 import { CATEGORIES, categoryOf } from './format-icon'
 import { firstSentence } from './text'
 
+/**
+ * A conversion on a map: its formats, the app that does it and, when it has one, its page
+ * (without one the map opens the app).
+ */
+export interface MapPair {
+  from: string
+  to: string
+  app: AppSlug
+  page?: string
+}
+
+/** the map's boxes: the formats of `pairs` by category, each with the pairs that start at it */
+function mapOf(pairs: readonly MapPair[]) {
+  const exts = [...new Set(pairs.flatMap((p) => [p.from, p.to]))].sort()
+  return Object.keys(CATEGORIES)
+    .map((category) => ({
+      category,
+      formats: exts
+        .filter((ext) => categoryOf(ext) === category)
+        .map((ext) => ({ ext, targets: pairs.filter((p) => p.from === ext) })),
+    }))
+    .filter((g) => g.formats.length)
+}
+
 export function makeModel(content: Content, apps: Apps) {
   const conversions = pagesOf(content, 'convert')
   const formats = pagesOf(content, 'formats')
   const appPages = pagesOf(content, 'apps')
   const pair = (p: PageEntry<'convert'>) => conversionFormats(p.key)
+  const pairs: MapPair[] = conversions.map((p) => ({ ...pair(p), app: p.en.app as AppSlug, page: p.id }))
   return {
     conversions,
     formats,
@@ -48,27 +73,21 @@ export function makeModel(content: Content, apps: Apps) {
           pages: conversions.filter((p) => categoryOf(pair(p).from) === category),
         }))
         .filter((g) => g.pages.length),
+    /** every conversion the map draws (Conversion diagrams) */
+    pairs,
     /**
-     * The conversion map (Conversion diagrams): every format a conversion page starts or ends
-     * at, once, in its category's group (the icon module's order), each with the conversions
-     * that start at it.
+     * The conversion map (Conversion diagrams): every format a conversion starts or ends at,
+     * once, in its category's group (the icon module's order), each with the conversions that
+     * start at it. `scope` keeps a format's own (to it and from it) or an app's.
      */
-    conversionMap: () => {
-      const exts = [...new Set(conversions.flatMap((p) => [pair(p).from, pair(p).to]))].sort()
-      return Object.keys(CATEGORIES)
-        .map((category) => ({
-          category,
-          formats: exts
-            .filter((ext) => categoryOf(ext) === category)
-            .map((ext) => ({
-              ext,
-              targets: conversions
-                .filter((p) => pair(p).from === ext)
-                .map((p) => ({ to: pair(p).to, id: p.id })),
-            })),
-        }))
-        .filter((g) => g.formats.length)
-    },
+    conversionMap: (scope: { format?: string; app?: AppSlug } = {}) =>
+      mapOf(
+        pairs.filter(
+          (p) =>
+            (!scope.format || p.from === scope.format || p.to === scope.format) &&
+            (!scope.app || p.app === scope.app),
+        ),
+      ),
     /** a card's one line: the page's description cut to its first sentence */
     lineOf: (page: PageEntry) => firstSentence(page.en.description),
   }

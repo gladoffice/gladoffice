@@ -185,13 +185,21 @@ describe('knowledge site', () => {
       for (const f of g.formats) expect(categoryOf(f.ext), f.ext).toBe(g.category)
     // each format's targets are exactly the conversion pages that start at it
     const targets = groups.flatMap((g) =>
-      g.formats.flatMap((f) => f.targets.map((t) => `${f.ext}>${t.to}>${t.id}`)),
+      g.formats.flatMap((f) => f.targets.map((t) => `${f.ext}>${t.to}>${t.page}`)),
     )
     expect(targets.sort()).toEqual(
       MODEL.conversions
         .map((p) => `${conversionFormats(p.key).from}>${conversionFormats(p.key).to}>${p.id}`)
         .sort(),
     )
+    // a format's own map: what converts to it and what it converts to, nothing else
+    const own = MODEL.conversionMap({ format: 'heic' }).flatMap((g) => g.formats.flatMap((f) => f.targets))
+    expect(own.length).toBeGreaterThan(0)
+    for (const t of own) expect([t.from, t.to]).toContain('heic')
+    // an app's own map: the conversions that app does
+    const image = MODEL.conversionMap({ app: 'image' }).flatMap((g) => g.formats.flatMap((f) => f.targets))
+    expect(image.length).toBeGreaterThan(0)
+    for (const t of image) expect(t.app).toBe('image')
   })
 
   it("a format page's apps are the editors that open its extension", () => {

@@ -374,91 +374,8 @@ main .ways-in h2 {
   height: 28px;
 }
 
-/* a format page: what converts to it, the format, what it converts to */
-.cdia {
-  display: flex;
-  align-items: center;
-  margin: 0 0 48px;
-}
-.cdia-box {
-  flex: 1 1 0;
-  min-width: 0;
-  padding: 16px 20px 20px;
-  border: 2px dashed color-mix(in srgb, var(--k-ink) 45%, var(--line));
-  border-radius: 20px;
-}
-.cdia-box h3 {
-  font-family: var(--font-ui);
-  font-stretch: normal;
-  font-size: 15px;
-  font-weight: 700;
-  letter-spacing: 0;
-  color: var(--k-ink);
-  margin: 0 0 12px;
-}
-.cdia-mid {
-  flex: none;
-  padding: 0 4px;
-}
-.cdia-mid .ficon {
-  display: block;
-  width: 96px;
-  height: auto;
-}
-.cdia-arrow {
-  position: relative;
-  flex: 0 0 48px;
-  height: 3px;
-  margin-right: 12px;
-  background: var(--k-ink);
-}
-.cdia-arrow::after {
-  content: '';
-  position: absolute;
-  right: -12px;
-  top: 50%;
-  translate: 0 -50%;
-  border-left: 12px solid var(--k-ink);
-  border-block: 8px solid transparent;
-}
-/* one side only: the box as wide as its icons */
-.cdia-one .cdia-box {
-  flex: 0 1 auto;
-  width: fit-content;
-  max-width: 100%;
-}
-@media (max-width: 760px) {
-  .cdia {
-    flex-direction: column;
-    align-items: stretch;
-  }
-  .cdia-box {
-    flex: none;
-  }
-  .cdia-mid,
-  .cdia-arrow {
-    align-self: center;
-  }
-  .cdia-arrow {
-    flex: none;
-    width: 3px;
-    height: 28px;
-    margin: 8px 0 20px;
-  }
-  .cdia-arrow::after {
-    right: auto;
-    left: 50%;
-    top: auto;
-    bottom: -12px;
-    translate: -50% 0;
-    border-left: 8px solid transparent;
-    border-right: 8px solid transparent;
-    border-top: 12px solid var(--k-ink);
-    border-bottom: 0;
-  }
-}
-
-/* the conversion map on /convert: a dashed box per kind; a chosen format's arrows */
+/* the conversion maps (/conversions, a format's, an app's): a dashed box per kind; a chosen
+   format's arrows */
 .cmap-hint {
   color: var(--muted);
   margin: -8px 0 24px;
@@ -577,6 +494,13 @@ main .cmap-box h3 a:hover {
 }
 .cmap-go:hover {
   background: color-mix(in srgb, var(--k-ink) 14%, transparent);
+}
+/* a format's or an app's own map, inside its Conversions section */
+.cmap-nested {
+  margin: 0 0 24px;
+}
+.cmap-nested .cmap-hint {
+  margin-top: 0;
 }
 /* the chosen format's conversions under its box: on narrow screens, where no arrows are drawn */
 .cmap-list {
@@ -1411,7 +1335,7 @@ main .endcta .btn:hover {
   margin-top: 24px;
   color: var(--muted);
 }
-/* a format's conversions in two single columns; a long one's rest behind "All N conversions" */
+/* a format's or an app's conversion list, folded under its map behind "All N conversions" */
 .conv-1 {
   grid-template-columns: minmax(0, 1fr);
 }
@@ -1424,7 +1348,7 @@ main .endcta .btn:hover {
 .conv-more summary:hover {
   text-decoration: underline;
 }
-/* jump links: a format page's "On this page" and the categories of /convert */
+/* jump links: a format page's "On this page" and the categories of /conversions */
 .toc {
   display: flex;
   flex-wrap: wrap;
@@ -1488,7 +1412,7 @@ main .toc a:hover,
 main .jumps a:hover {
   border-color: var(--k-ink);
 }
-/* /convert: each category's list folds under its heading */
+/* /conversions: each category's list folds under its heading */
 .cgroup > summary {
   display: flex;
   align-items: center;

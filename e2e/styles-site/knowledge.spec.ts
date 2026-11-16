@@ -25,7 +25,7 @@ test('an app page shows its hero, features, conversions and FAQ', async ({ page 
   await expect(page.locator('.glad-cards li').first()).toContainText('Nothing leaves your device')
   await expect(page.locator('.sec-privacy')).toHaveCount(0)
   await expect(page.locator('.feat')).toHaveCount(12)
-  await expect(page.locator('.conv li').first()).toBeVisible()
+  await expect(page.locator('#conv-h ~ [data-cmap]')).toBeVisible()
   await expect(page.locator('.conv')).toContainText('PDF to DOCX')
   const faq = page.locator('.faq details')
   await expect(faq.first()).toBeVisible()
@@ -84,7 +84,7 @@ test('a format page links to its apps and conversions', async ({ page }) => {
 
 test('a conversion page shows steps, kept and changes', async ({ page }) => {
   await page.goto('/conversions/heic-to-jpg')
-  await expect(page.locator('.steps li')).toHaveCount(4)
+  await expect(page.locator('.steps li')).toHaveCount(3)
   await expect(page.locator('.kc .yes-row').first()).toBeVisible()
   await expect(page.locator('.kc .change-row').first()).toBeVisible()
   await expect(page.locator('.big-pair')).toHaveAttribute('aria-label', 'HEIC to JPG')
@@ -327,18 +327,66 @@ test('without script the conversion map is hidden and the lists remain', async (
   await context.close()
 })
 
-test('a format page draws its conversions as linked icons', async ({ page }) => {
+test('a format page draws its conversions as an interactive map', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 })
   await page.goto('/formats/png')
-  const boxes = page.locator('.cdia .cdia-box')
-  await expect(boxes).toHaveCount(2)
-  await expect(boxes.first().locator('a[href="/conversions/jpg-to-png"]')).toBeVisible()
-  await expect(boxes.last().locator('a[href="/conversions/png-to-jpg"]')).toBeVisible()
-  await expect(page.locator('.cdia .cdia-arrow')).toHaveCount(2)
-  // stacked on a phone, still without sideways scrolling
+  const map = page.locator('[data-cmap]')
+  await expect(map).toBeVisible()
+  // the page's own format is chosen at once: what it converts to, linked, with arrows
+  await expect(map.locator('button[data-ext="png"]')).toHaveAttribute('aria-pressed', 'true')
+  await expect(map.locator('.cmap-node[data-ext="jpg"] a.cmap-go')).toHaveAttribute(
+    'href',
+    '/conversions/png-to-jpg',
+  )
+  await expect(map.locator('.cmap-arrows path.a').first()).toBeAttached()
+  // a format that converts to PNG leads to its own conversion page (by keyboard: the sticky
+  // top bar may cover the chip)
+  await map.locator('button[data-ext="jpg"]').focus()
+  await page.keyboard.press('Enter')
+  await expect(map.locator('.cmap-node[data-ext="png"] a.cmap-go')).toHaveAttribute(
+    'href',
+    '/conversions/jpg-to-png',
+  )
+  // only this format's conversions: a format unrelated to PNG is not on its map
+  await expect(map.locator('.cmap-node[data-ext="mp3"]')).toHaveCount(0)
   await page.setViewportSize({ width: 360, height: 800 })
-  const [a, b] = await boxes.evaluateAll((els) => els.map((e) => e.getBoundingClientRect().top))
-  expect(b!).toBeGreaterThan(a!)
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
+})
+
+test("an app page's conversions map links pages and opens the app for the rest", async ({
+  page,
+}) => {
+  await page.goto('/apps/image')
+  const map = page.locator('#conv-h ~ [data-cmap]')
+  await expect(map).toBeVisible()
+  await map.locator('button[data-ext="heic"]').focus()
+  await page.keyboard.press('Enter')
+  await expect(map.locator('.cmap-node[data-ext="jpg"] a.cmap-go')).toHaveAttribute(
+    'href',
+    '/conversions/heic-to-jpg',
+  )
+  // a conversion without a page of its own opens the app that does it
+  for (const href of await map
+    .locator('a.cmap-go')
+    .evaluateAll((a) => a.map((x) => x.getAttribute('href'))))
+    expect(href).toMatch(/^\/conversions\/[a-z0-9]+-to-[a-z0-9]+$|^\/#\/new\/image$/)
+  const app = map.locator('a.cmap-app')
+  if (await app.count()) await expect(app.first()).toHaveAttribute('href', '/#/new/image')
+})
+
+test('the conversion list is collapsed but in the HTML', async ({ page }) => {
+  for (const [path, href] of [
+    ['/formats/png', '/conversions/png-to-jpg'],
+    ['/apps/image', '/conversions/heic-to-jpg'],
+  ] as const) {
+    await page.goto(path)
+    const list = page.locator('details.conv-more')
+    await expect(list).not.toHaveAttribute('open')
+    await expect(list.locator(`a[href="${href}"]`)).toBeAttached()
+    await expect(list.locator(`a[href="${href}"]`)).toBeHidden()
+    await list.locator('summary').click()
+    await expect(list.locator(`a[href="${href}"]`)).toBeVisible()
+  }
 })
 
 test('the knowledge pages follow the theme switch', async ({ page }) => {

@@ -329,8 +329,9 @@ take the daily palette.
 - **App** (`apps-pdf.html`, `apps-ebook.html`): breadcrumb; hero (h1, lead, "Open <App>"
   button, and under them a fan of three to five format icons around the app tile; beside them
   the "At a glance" box with the generated Opens and Saves rows and the page's own rows); the GladOffice intro;
-  features grid; free sections; conversions (generated: every conversion page whose `app` is
-  this app, as icon pairs; then the coming ones as text); questions (left out
+  features grid; free sections; conversions (generated: the app's conversion map, then the
+  list of every conversion page whose `app` is this app, folded; then the coming ones as
+  text; Conversion diagrams); questions (left out
   when the page has none, Questions); related; end
   call with the button.
 - **Format** (`formats-epub.html`): breadcrumb; hero (icon pile, h1 the extension in capitals
@@ -338,7 +339,8 @@ take the daily palette.
   GladOffice intro; "On this page", a row of jump links to the page's own sections in their
   order (`onThisPage`); sections; apps that open it (generated from `editors` and the File › Open with
   choices, `editorChoiceFor`, the default app first; tiles with the page's line for
-  each); conversions from and to it (generated from the conversion pages); comparison table;
+  each); conversions from and to it (its conversion map and the folded lists; Conversion
+  diagrams); comparison table;
   questions (when there are any); related, grouped by kind; end call.
 - **Conversion** (`convert-heic-to-jpg.html`, `convert-docx-to-pdf.html`): breadcrumb; hero
   (h1, the pair large under it, lead, button, the same source's other conversions; Conversion
@@ -404,18 +406,25 @@ generated from the conversion pages (`MODEL.conversionMap`, `conversionsFrom`,
   as links right under its box (`.cmap-list`). On a coarse pointer every chip and link of the
   map is at least 44 px tall. Choosing it again or pressing Escape clears the choice. A polite
   live region says what was chosen ("PNG converts to 8 formats: …") and when it is cleared.
-  The map's script is small, inline and on this page only; its data is a JSON block in the
-  page. Without script the map stays hidden and the page is the lists, which are always
-  there, as before.
-- **A format page** draws its conversions without script: a dashed box of the formats that
-  convert to it on the left ("These become PDF", `diagramFrom`), the format's own icon in the
-  middle, a dashed box of the formats it converts to on the right ("PDF becomes",
-  `diagramTo`), joined by a line with an arrowhead each way; each icon links to its
-  conversion page. A side with no conversions is left out, and the one box left is as wide as
-  its icons (`cdia-one`). On narrow screens the three parts stack, joined by downward arrows.
-  The lists with each conversion's line follow it, as text, each under its own box (the
-  conversions to this format on the left); a list of more than eight shows the first eight
-  and the rest behind a `<details>` "All N conversions" (`allConversions`).
+  Its data is a JSON block in the map's section. Without script the map stays hidden and the
+  page is the lists, which are always there, as before.
+- **A format page and an app page** draw their own map in their Conversions section (owner,
+  2026-11-16), the same component (`ConvertMap.astro`, `nested`) and the same script: a format
+  page's map has the format, what converts to it and what it converts to
+  (`MODEL.conversionMap({ format })`), and starts with the format chosen, quietly (its arrows
+  and linked targets show at once); an app page's has the conversions that app does
+  (`MODEL.conversionMap({ app })`). Choosing a format highlights and links its targets as on
+  `/conversions`; a target whose conversion has a page links to it, one without a page links
+  to the app that does it ("HEIC to TIFF in Image", `mapOpenApp`; the app's new link, as the
+  page's button). The plain list of the page's conversions follows the map, in the HTML for
+  every reader and search engines but folded in a `<details>` "All N conversions"
+  (`moreConversions`), closed; on a format page the conversions into the format on the left,
+  the ones from it on the right. Without script the map stays hidden and the folded list is
+  the section. The static format diagram of 2026-11-13 (`cdia`, "These become PDF") is gone.
+- **One script for every map.** The map's script is one content-hashed file,
+  `/_knowledge/cmap.<hash>.js` (`lib/chrome-files.mjs` `cachedScriptPath`, written by the
+  build), loaded with `defer` and cached as immutable, like the page script; each map carries
+  only its own data, a JSON block inside its section.
 - **A conversion page** shows the pair large under the h1, the source's icon, a thick arrow,
   the result's icon (`role="img"`, named "HEIC to JPG"); the hero's right column is then the
   "At a glance" box alone. Under the button a row "The same file can also become:" links to
@@ -615,7 +624,9 @@ End to end (`e2e/styles-site/knowledge.spec.ts`, against `dist-knowledge` on a p
 - `a conversion page shows steps, kept and changes`
 - `the conversion map highlights a format's targets as links and clears with Escape`
 - `without script the conversion map is hidden and the lists remain`
-- `a format page draws its conversions as linked icons`
+- `a format page draws its conversions as an interactive map`
+- `an app page's conversions map links pages and opens the app for the rest`
+- `the conversion list is collapsed but in the HTML`
 - `the conversion map keeps dimmed chips opaque and draws no arrow inside a box`
 - `on a phone the conversion map lists the targets under the chosen box and draws no arrows`
 - `the GladOffice intro is compact under the hero on a desktop and at the end on a phone`
