@@ -133,10 +133,13 @@ export async function editor(page: Page, kind: IslandKind): Promise<FrameLocator
 export async function editor(page: Page, kind: Kind): Promise<EditorRoot>
 export async function editor(page: Page, kind: Kind): Promise<EditorRoot> {
   // the active tab's editor: the DOM order of the panels is not the order of the tabs (a
-  // restored tab's editor can mount after a newer one)
-  const host = `.editor-panel:not([hidden]) ${pageKinds.includes(kind) ? '.editor-page' : 'iframe'}[data-editor-kind="${kind}"]`
-  await expect(page.locator(host).last()).toBeVisible()
+  // restored tab's editor can mount after a newer one). The root is pinned to that tab's panel
+  // by its id, so it still finds the editor after the test goes Home or to another tab.
+  const element = `${pageKinds.includes(kind) ? '.editor-page' : 'iframe'}[data-editor-kind="${kind}"]`
+  await expect(page.locator(`.editor-panel:not([hidden]) ${element}`).last()).toBeVisible()
   await expect(page.locator('.editor-panel:not([hidden]) .editor-loading')).toHaveCount(0)
+  const panel = await page.locator('.editor-panel:not([hidden])').getAttribute('id')
+  const host = `[id="${panel}"] ${element}`
   const frame = pageKinds.includes(kind) ? page.locator(host) : page.frameLocator(host).last()
   await expect(frame.locator('.gladoffice-file-menu-trigger')).toBeVisible()
   await expect(page.locator('.tab[aria-selected="true"]')).not.toHaveAttribute('title', /Opening…/)

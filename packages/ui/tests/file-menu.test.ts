@@ -196,3 +196,24 @@ it("the File menu's box rules outrank an editor's scoped reset", () => {
   }
   expect(weak).toEqual([])
 })
+
+it("the File menu's focus rings outrank an editor's keyboard focus rule", () => {
+  // Artboard's `.gladoffice-artboard .artboard-root :where(button, …):focus-visible` draws a
+  // 2px accent ring at (0,3,0); a focus rule here at the same weight lost to it by load order
+  // in Slides (docs/spec/shell.md, File menu).
+  const css = read('../src/file-menu.css').replace(/\/\*[\s\S]*?\*\//g, '')
+  const weak: string[] = []
+  for (const [, selectors, body] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    if (!/(^|;|\s)outline[a-z-]*\s*:/.test(body!)) continue
+    // commas outside parentheses separate selectors
+    for (const selector of selectors!.split(/,(?![^(]*\))/).map((part) => part.trim())) {
+      if (!/gladoffice-(file-menu|quick-access)/.test(selector) || !/:focus/.test(selector))
+        continue
+      const classes =
+        selector.match(/\.[\w-]+|\[[^\]]*\]|(?<!:):(?!:)(?!is\b|where\b)[\w-]+/g)?.length ?? 0
+      const elements = /:is\(/.test(selector) ? 1 : 0
+      if (classes < 3 || (classes === 3 && elements === 0)) weak.push(selector)
+    }
+  }
+  expect(weak).toEqual([])
+})
