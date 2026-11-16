@@ -547,6 +547,7 @@ export default {
   // ── template categories
   'Social Post': 'Bài đăng mạng xã hội',
   Story: 'Tin',
+  'Vertical Post': 'Bài đăng dọc',
   Presentation: 'Bản trình bày',
   Poster: 'Áp phích',
   Flyer: 'Tờ rơi',

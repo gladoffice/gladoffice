@@ -542,6 +542,7 @@ export default {
   // ── template categories
   'Social Post': '社交帖子',
   Story: '社交快拍',
+  'Vertical Post': '竖版社交图',
   Presentation: '幻灯片',
   Poster: '海报',
   Flyer: '传单',
