@@ -178,3 +178,21 @@ it('Docs, Sheets and PDF ribbon tabs share one style', () => {
     /\.ribbon-tabs > button(\.active)?(:hover|::after)\s*\{/,
   )
 })
+
+it("the File menu's box rules outrank an editor's scoped reset", () => {
+  // `.gladoffice-artboard * { margin: 0; padding: 0; border: 0 solid }` has one class's
+  // specificity; a one-class rule here would tie with it and lose whenever the reset loads
+  // later (Slides' separators lost their 4px 6px margin; docs/spec/shell.md, File menu).
+  const css = read('../src/file-menu.css').replace(/\/\*[\s\S]*?\*\//g, '')
+  const weak: string[] = []
+  for (const [, selectors, body] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    if (!/(^|;|\s)(margin|padding|border)[a-z-]*\s*:/.test(body!)) continue
+    for (const selector of selectors!.split(',').map((part) => part.trim())) {
+      if (!/gladoffice-(file-menu|quick-access)/.test(selector)) continue
+      // classes, attributes and pseudo-classes (not pseudo-elements)
+      const count = selector.match(/\.[\w-]+|\[[^\]]*\]|(?<!:):(?!:)[\w-]+/g)?.length ?? 0
+      if (count < 2) weak.push(selector)
+    }
+  }
+  expect(weak).toEqual([])
+})

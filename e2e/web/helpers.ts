@@ -132,12 +132,12 @@ export async function editor(page: Page, kind: PageKind): Promise<Locator>
 export async function editor(page: Page, kind: IslandKind): Promise<FrameLocator>
 export async function editor(page: Page, kind: Kind): Promise<EditorRoot>
 export async function editor(page: Page, kind: Kind): Promise<EditorRoot> {
-  const host = pageKinds.includes(kind) ? '.editor-page' : 'iframe'
-  await expect(page.locator(`${host}[data-editor-kind="${kind}"]`).last()).toBeVisible()
+  // the active tab's editor: the DOM order of the panels is not the order of the tabs (a
+  // restored tab's editor can mount after a newer one)
+  const host = `.editor-panel:not([hidden]) ${pageKinds.includes(kind) ? '.editor-page' : 'iframe'}[data-editor-kind="${kind}"]`
+  await expect(page.locator(host).last()).toBeVisible()
   await expect(page.locator('.editor-panel:not([hidden]) .editor-loading')).toHaveCount(0)
-  const frame = pageKinds.includes(kind)
-    ? page.locator(`.editor-panel:not([hidden]) .editor-page[data-editor-kind="${kind}"]`)
-    : page.frameLocator(`iframe[data-editor-kind="${kind}"]`).last()
+  const frame = pageKinds.includes(kind) ? page.locator(host) : page.frameLocator(host).last()
   await expect(frame.locator('.gladoffice-file-menu-trigger')).toBeVisible()
   await expect(page.locator('.tab[aria-selected="true"]')).not.toHaveAttribute('title', /Opening…/)
   // a new image opens with its start card (docs/spec/image-editor.md, Start card): Start
