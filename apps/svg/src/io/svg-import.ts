@@ -12,7 +12,15 @@ import {
   createText,
 } from '../model/factories'
 import { matrixForTransform, multiplyMatrices } from '../model/geometry'
-import type { Paint, Project, SceneNode, Stroke, Transform, Vec2 } from '../model/types'
+import {
+  SWATCH_ATTR,
+  type Paint,
+  type Project,
+  type SceneNode,
+  type Stroke,
+  type Transform,
+  type Vec2,
+} from '../model/types'
 import { parseStyleSheet, resolveMatchedStyle, type CssRule } from './svg-css'
 import { NO_BACKGROUND } from '../model/background'
 import { BACKGROUND_ATTRIBUTE, fallbackLayerName } from './svg-serialization'
@@ -96,6 +104,7 @@ function readGradient(element: Element, context: ImportContext): boolean {
         opacityValue === null || opacityValue === undefined
           ? 1
           : clamp(numeric(opacityValue, 1, context.warnings, `gradient #${id} stop-opacity`)),
+      ...(child.hasAttribute(SWATCH_ATTR) ? { swatch: child.getAttribute(SWATCH_ATTR)! } : {}),
     })
   }
 
@@ -401,10 +410,26 @@ function isBoneWrapper(element: Element): boolean {
   return isSvgElement(element, 'g') && element.hasAttribute('data-gladoffice-bone')
 }
 
+/** An asset's bone group: attached to its bone, named after it unless it has its own name. */
+function attachBoneGroup(element: Element, id: string, context: ImportContext): void {
+  const node = context.nodes[id]
+  const boneId = element.getAttribute('data-gladoffice-bone')!
+  const { 'data-gladoffice-bone': _bone, ...attrs } = node.attrs ?? {}
+  const named = element.hasAttribute('id') || element.hasAttribute('data-name')
+  context.nodes[id] = {
+    ...node,
+    boneId,
+    ...(named ? {} : { name: boneId }),
+    attrs: Object.keys(attrs).length ? attrs : undefined,
+  }
+  if (!context.nodes[id].attrs) delete context.nodes[id].attrs
+}
+
 /** The element's node, or the nodes inside a bone wrapper group. */
 function importElements(element: Element, style: StyleState, context: ImportContext): string[] {
-  if (isBoneWrapper(element)) return importChildren(element, style, context)
+  if (isBoneWrapper(element) && !context.boneGroups) return importChildren(element, style, context)
   const id = importElement(element, style, context)
+  if (id && isBoneWrapper(element)) attachBoneGroup(element, id, context)
   return id ? [id] : []
 }
 
@@ -806,6 +831,7 @@ export function importSvg(
     viewport: { width: size.width, height: size.height },
     foreignCount: 0,
     hoistedCount: 0,
+    boneGroups: options.boneGroups === true,
   }
   // Gradients are read from the untouched document (a baked declaration would make a
   // mappable gradient look like one the model cannot represent), then the stylesheet

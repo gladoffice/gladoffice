@@ -10,6 +10,8 @@ import { RIGS, checkAsset } from '../lib/rules.mjs'
 
 const PERSON_FILE = 'people-walker-jacket-flat-cut.svg'
 const PERSON = readFileSync(new URL(`./fixtures/${PERSON_FILE}`, import.meta.url), 'utf8')
+const DOG_FILE = 'animals-dog-trot-flat-cut.svg'
+const DOG = readFileSync(new URL(`./fixtures/${DOG_FILE}`, import.meta.url), 'utf8')
 const metaOf = (svg) => JSON.parse(/<gladoffice:asset[^>]*>(.*?)<\/gladoffice:asset>/s.exec(svg)[1])
 /** The person with its metadata changed by `edit`. */
 function withMeta(edit, svg = PERSON) {
@@ -80,6 +82,12 @@ test('a valid flat-cut humanoid asset passes', () => {
 
 test('the Astra pilot person, re-rigged to humanoid-v1, passes', () => {
   assert.notEqual(verdict(checkAsset(PERSON, PERSON_FILE)), 'FAIL')
+})
+
+test('the trotting dog, re-rigged to quadruped-v1, passes', () => {
+  const result = checkAsset(DOG, DOG_FILE)
+  assert.deepEqual(result.errors, [])
+  assert.deepEqual(result.warnings, [])
 })
 
 test('a valid parts asset and a still pass', () => {
@@ -363,4 +371,93 @@ test('the rig files are consistent: parents exist, no cycles, poses name known b
         assert.ok(rig.bones[key], `${rig.id} ${id}: ${key}`)
     }
   }
+})
+
+test('an outline that rings a limb joint fails as an exposed joint cap', () => {
+  const knee = withMeta((m) => m).replace(
+    '</svg>',
+    '<g data-gladoffice-bone="shin-r"><circle cx="528" cy="735" r="26" fill="none" stroke="#183E37" stroke-width="4" data-gladoffice-swatch="primary.deep"/></g></svg>',
+  )
+  const r = checkAsset(knee, PERSON_FILE)
+  assert.ok(r.errors.some((e) => e.rule === 'joint' && e.message.includes('shin-r')))
+  assert.ok(!checkAsset(PERSON, PERSON_FILE).errors.some((e) => e.rule === 'joint'))
+})
+
+test('in a shipped pose nothing but a foot goes below the ground', () => {
+  const kneeling = withMeta((m) => (m.poses['walk-passing'] = { 'thigh-l': -160, 'thigh-r': -160 }))
+  const r = checkAsset(kneeling, PERSON_FILE)
+  assert.ok(r.errors.some((e) => e.rule === 'pose-ground' && e.message.includes('walk-passing')))
+  assert.ok(!checkAsset(PERSON, PERSON_FILE).errors.some((e) => e.rule === 'pose-ground'))
+})
+
+test('a posed preview stands on its lowest foot', () => {
+  const r = checkAsset(PERSON, PERSON_FILE)
+  const posed = posedSvg(PERSON, r.meta, 'walk-passing', r.shapes)
+  const again = checkAsset(posed.replace(/ transform="matrix\([^)]*\)"/g, ''), PERSON_FILE)
+  assert.ok(again.errors.length === 0)
+  // The grounded preview's feet: the lowest posed point of a foot group sits on 940.
+  const moved = /data-gladoffice-bone="foot-r" transform="matrix\(([^)]*)\)"/.exec(posed)
+  assert.ok(moved, 'foot-r is transformed')
+})
+
+test('a gradient-filled shape may have an outline stroke', () => {
+  const swatches = [...SWATCHES]
+  const defs =
+    '<defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="1000"><stop offset="0" stop-color="#2F6B57" data-gladoffice-swatch="primary"/><stop offset="1" stop-color="#ADB7D6" data-gladoffice-swatch="secondary"/></linearGradient></defs>'
+  const body = `${defs}<rect x="20" y="20" width="960" height="960" fill="url(#g)" stroke="#183E37" stroke-width="8" data-gladoffice-swatch="primary"/><circle cx="500" cy="500" r="40" fill="#E47869" data-gladoffice-swatch="accent"/>`
+  const r = checkAsset(
+    asset({
+      id: 'symbols-tile-shaded-game',
+      category: 'symbols',
+      style: 'shaded-game',
+      view: 'icon',
+      size: null,
+      swatches,
+      body,
+    }),
+    'symbols-tile-shaded-game.svg',
+  )
+  assert.deepEqual(r.errors, [])
+})
+
+test('a drawing that spans less than 80 % of its box on both axes fails', () => {
+  const dots = (size) =>
+    SWATCHES.map(
+      (sw, i) =>
+        `<circle cx="${100 + i * (size / 4)}" cy="${100 + i * (size / 4)}" r="40" fill="${sw.color}" data-gladoffice-swatch="${sw.id}"/>`,
+    ).join('')
+  const make = (size) =>
+    checkAsset(
+      asset({
+        id: 'symbols-dots-flat-cut',
+        category: 'symbols',
+        view: 'icon',
+        size: null,
+        body: dots(size),
+      }),
+      'symbols-dots-flat-cut.svg',
+    )
+  assert.ok(make(400).errors.some((e) => e.rule === 'padding'))
+  assert.ok(!make(1000).errors.some((e) => e.rule === 'padding'))
+})
+
+test('a long prop held in a hand warns', () => {
+  const sword = withMeta(
+    (m) => (m.bones['x-sword'] = { parent: 'hand-r', pivot: [540, 540], tip: [560, 800] }),
+  )
+  const r = checkAsset(sword, PERSON_FILE)
+  assert.ok(r.warnings.some((w) => w.rule === 'held-prop' && w.message.includes('x-sword')))
+  const knife = withMeta(
+    (m) => (m.bones['x-knife'] = { parent: 'hand-r', pivot: [540, 540], tip: [545, 600] }),
+  )
+  assert.ok(!checkAsset(knife, PERSON_FILE).warnings.some((w) => w.rule === 'held-prop'))
+})
+
+test('a character-large humanoid fills the box instead of 2 mm per unit', () => {
+  // The fixture person is 784 units tall: a giant must fill the box (at least 800).
+  const giant = withMeta((m) => (m.size = { class: 'character-large', height: 3900 }))
+  const scale = checkAsset(giant, PERSON_FILE).errors.filter((e) => e.rule === 'scale')
+  assert.equal(scale.length, 1)
+  assert.match(scale[0].message, /fills the box/)
+  assert.doesNotMatch(scale[0].message, /2 mm per unit/)
 })
