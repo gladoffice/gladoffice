@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { render } from '@testing-library/svelte'
 import { flushSync } from 'svelte'
-import { afterEach, expect, it } from 'vitest'
+import { afterEach, expect, it, vi } from 'vitest'
 import { editor } from '../../store/editorStore.svelte'
 import { assetElements } from '../../media/svg-asset-native'
 import type { GroupElement } from '../../types'
@@ -19,7 +19,7 @@ const CRATE = readFileSync(
 
 afterEach(() => document.body.replaceChildren())
 
-it('the asset group or a shape inside it shows its swatches; anything else does not', () => {
+it('the asset group or a shape inside it shows its swatches once loaded; anything else does not', async () => {
   editor.loadDoc(createDocument({ width: 1000, height: 800 }))
   const group = assetElements(CRATE, { width: 1000 }).group
   const other = createShape()
@@ -30,6 +30,8 @@ it('the asset group or a shape inside it shows its swatches; anything else does 
   for (const id of [group.id, ball.id]) {
     editor.select([id])
     flushSync()
+    // the controls load on use (svg-asset-library.md, 11)
+    await vi.waitFor(() => expect(swatches()).not.toBeNull())
     const rows = [...swatches()!.querySelectorAll('[data-asset-swatch]')]
     expect(rows.map((r) => r.getAttribute('data-asset-swatch'))).toEqual([
       'wood',

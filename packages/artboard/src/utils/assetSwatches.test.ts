@@ -9,7 +9,8 @@ import { editor, findElement } from '../store/editorStore.svelte'
 import { assetElements } from '../media/svg-asset-native'
 import type { CanvasElement, GradientFill, GroupElement, ShapeElement } from '../types'
 import { createDocument, createShape } from './factory'
-import { assetGroupOf, setAssetSwatch } from './assetSwatches'
+import { assetGroupOf } from './assetGroup'
+import { setAssetSwatch } from './assetSwatches'
 
 const CRATE = readFileSync(
   resolve(process.cwd(), 'src/media/fixtures/objects-crate-shaded-game.svg'),

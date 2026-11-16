@@ -514,7 +514,9 @@ file over half its size limit, a subject far from the edges.
   the elements. It needs nothing outside artboard but `@gladoffice/ui/swatches`, so it is
   no host capability: it is a lazy module in the SVG assets source's chunk
   (`media/svgAssets.ts`), loaded when that source opens or when a dropped or uploaded SVG
-  carries the asset metadata, never in a first open.
+  carries the asset metadata, never in a first open. The toolbar's swatch controls and the
+  recolour rule load with that module too, when the selection is (or is in) an asset group;
+  the toolbar itself only checks the selection (`utils/assetGroup.ts`, no imports).
 - Every export draws the elements as it draws shapes and groups today. PowerPoint gets one
   freeform per shape, in draw order, with its colours, gradient and alpha: its export
   flattens every group (pptx-mapping.md, Groups), so the parts are not PowerPoint groups.

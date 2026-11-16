@@ -29,7 +29,7 @@ const staticImporters = (module: string) =>
     )
     .map(({ file }) => file)
 
-it('the converter loads only when an asset is inserted', () => {
+it('the converter loads only when an asset is inserted, the swatch controls only when one is selected', () => {
   expect(staticImporters('svg-asset-native')).toEqual(['media/svgAssets.ts'])
   expect(staticImporters('svgAssets')).toEqual([])
   // the places that insert one reach it with a dynamic import
@@ -38,5 +38,13 @@ it('the converter loads only when an asset is inserted', () => {
     'agent/surface.ts',
     'components/canvas/placeholders.ts',
     'components/panels/UploadsPanel.svelte',
+    'components/toolbar/ContextToolbar.svelte',
   ])
+  // the swatch controls and the recolour rule load with it, never with the toolbar
+  expect(staticImporters('AssetSwatches.svelte')).toEqual(['media/svgAssets.ts'])
+  expect(staticImporters('assetSwatches')).toEqual(['components/toolbar/AssetSwatches.svelte'])
+  const toolbar = sources.find(({ file }) => file === 'components/toolbar/ContextToolbar.svelte')!
+  expect(toolbar.text).not.toMatch(
+    /from '[^']*(?:AssetSwatches\.svelte|assetSwatches|ui\/swatches)'/,
+  )
 })

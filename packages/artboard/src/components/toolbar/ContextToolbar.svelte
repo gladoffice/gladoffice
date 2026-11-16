@@ -52,8 +52,7 @@
   import Model3dControls from '../../model3d/Model3dControls.svelte'
   import FormControls from './FormControls.svelte'
   import TextControls from './TextControls.svelte'
-  import AssetSwatches from './AssetSwatches.svelte'
-  import { assetGroupOf } from '../../utils/assetSwatches'
+  import { assetGroupOf } from '../../utils/assetGroup'
   import { GHOST_BTN } from './shared'
   import { preview } from '../responsive/preview.svelte'
   import { keepsItsGroup, writeLayout } from '../responsive/actions'
@@ -150,7 +149,10 @@
     {/if}
 
     {#if asset}
-      <AssetSwatches group={asset} />
+      <!-- loaded on use, with the SVG assets source's module (svg-asset-library.md, 11) -->
+      {#await import('../../media/svgAssets') then { AssetSwatches }}
+        <AssetSwatches group={asset} />
+      {/await}
     {/if}
     {#if single && first.type === 'group'}
       {@const kept = keepsItsGroup(first.id)}

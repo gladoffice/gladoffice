@@ -16,6 +16,9 @@ import { selectedPlaceholderId } from '../components/canvas/placeholders'
 import { libraryAssetText } from './artwork'
 import { assetElements } from './svg-asset-native'
 
+/** a native asset's swatch controls for the context toolbar, loaded with this module */
+export { default as AssetSwatches } from '../components/toolbar/AssetSwatches.svelte'
+
 /** An asset's file, fetched */
 async function assetFile(
   asset: Pick<SvgAsset, 'id' | 'name' | 'url'>,
