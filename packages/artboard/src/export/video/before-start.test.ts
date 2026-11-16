@@ -18,7 +18,7 @@ import {
   docFromTemplate,
 } from '../../utils/factory'
 import routeSync from '../../utils/fixtures/route-sync-template.json'
-import { pageTexts, planVideo } from './plan'
+import { planVideo } from './plan'
 import { frameScene } from './scene'
 import { glyphStep, sampledStep, splitLayers } from './split'
 
@@ -43,7 +43,7 @@ function frames(el: Page['elements'][number]) {
   const plan = planVideo(doc, { pages: [0], perPage: 2000 })
   const p = plan.pages[0]!
   const meta = splitLayers(pages[0]!, 1920, 1080, p.timeline, p.clicks, true).meta
-  const input = { meta, texts: pageTexts(pages[0]!) }
+  const input = { meta }
   const layer = meta.layers.findIndex((l) => l.chain.at(-1) === el.id)
   expect(layer).toBeGreaterThanOrEqual(0)
   return (t: number) => frameScene(plan, t, () => input)[0]!.ops.find((o) => o.layer === layer)
@@ -154,7 +154,7 @@ describe('before a synced entrance (docs/spec/motion.md, 9.7 Sync)', () => {
     const plan = planVideo(doc, { pages: [0], perPage: 5000 })
     const p = plan.pages[0]!
     const meta = splitLayers(page, 1920, 1080, p.timeline, p.clicks, true).meta
-    const input = { meta, texts: pageTexts(page) }
+    const input = { meta }
     const group = page.elements[0] as GroupElement
     const points = group.children.filter((c) => c.animation?.sync)
     let at = 0

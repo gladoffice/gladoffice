@@ -19,7 +19,7 @@ import {
 } from './encoder'
 import { openPage, type CapturedPage, type PageSession } from './layers'
 import { simplifiedEffects, stillArtwork } from './split'
-import { outputSize, pageFrames, pageTexts, placementIn, planVideo, type VideoPlan } from './plan'
+import { outputSize, pageFrames, placementIn, planVideo, type VideoPlan } from './plan'
 import { makeCanvas, runFrames, type PageSource, type VideoJob } from './run'
 import type { Picture } from './draw'
 import type { FromWorker, ToWorker } from './video.worker'
@@ -137,7 +137,6 @@ function transfers(page: CapturedPage): Transferable[] {
   }
   for (const l of page.layers) {
     add(l.picture)
-    for (const p of l.texts?.values() ?? []) add(p)
     for (const p of l.boil?.values() ?? []) add(p)
   }
   return out
@@ -196,7 +195,6 @@ export async function exportVideo(
     placements: plan.pages.map((p) =>
       placementIn(size, doc.width, pageHeight(doc, doc.pages[p.index])),
     ),
-    texts: plan.pages.map((p) => [...pageTexts(doc.pages[p.index]!)]),
     ...(audio ? { audio } : {}),
   }
   // the film post (docs/spec/motion/film-post.md): motion blur and the look

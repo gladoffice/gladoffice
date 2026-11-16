@@ -7,7 +7,7 @@ import type { ArtboardDocument, CanvasElement, ElementAnimation, Page } from '..
 import { createDocument, createPage, createShape } from '../../utils/factory'
 import { keyframesParam, type Keyframe } from '../../animation/effects/keyframes'
 import { drawFrame, type Ctx2D, type DrawnPage } from './draw'
-import { pageTexts, planVideo } from './plan'
+import { planVideo } from './plan'
 import { clipOf } from './scene'
 import { NATIVE_FIELDS, splitLayers } from './split'
 import { sampleAt } from './scene'
@@ -32,7 +32,7 @@ function planned(elements: CanvasElement[]) {
   const plan = planVideo(doc, { pages: [0], perPage: 2000 })
   const p = plan.pages[0]!
   const { meta, units } = splitLayers(page, 1000, 500, p.timeline, p.clicks, true)
-  const at = (local: number) => sampleAt(plan, 0, { meta, texts: pageTexts(page) }, local)
+  const at = (local: number) => sampleAt(plan, 0, { meta }, local)
   return { meta, units, at }
 }
 

@@ -31,8 +31,6 @@ export interface VideoJob {
   height: number
   /** each planned page's placement in the frame */
   placements: Placement[]
-  /** each planned page's texts (count ups), as [id, text] pairs */
-  texts: [string, string][][]
   /** the sound track (docs/spec/video.md, 4); absent: a video without sound */
   audio?: AudioJob
   /** captions burned in over the scenes (docs/spec/video.md, 10), on the export's clock */
@@ -230,7 +228,7 @@ export async function runFrames(
             clips: new Map(),
             samples: new Map(),
           },
-          input: { meta: captured.meta, texts: new Map(job.texts[i]) },
+          input: { meta: captured.meta },
           readers,
           sampledAt: new Map(),
         }
@@ -246,7 +244,6 @@ export async function runFrames(
     if (!page) return
     for (const l of page.drawn.layers) {
       close(l.picture?.image)
-      for (const p of l.texts?.values() ?? []) close(p.image)
       for (const p of l.boil?.values() ?? []) close(p.image)
     }
     for (const p of page.drawn.samples?.values() ?? []) close(p?.image)

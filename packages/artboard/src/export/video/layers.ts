@@ -5,7 +5,7 @@
 // rasterised once through the PNG export's path (the page as the exports render it,
 // captured by modern-screenshot with the page-picture fonts), over the part of its own box
 // the frames show, at the largest scale they show it (capture.ts), cropped to what it
-// draws; a count up once per number, a boil once per frame. A zoom deeper than the
+// draws; a boil once per frame. A zoom deeper than the
 // pixel caps allow is captured as the player shows it for those frames. A layer whose effect canvas 2D cannot
 // draw from one picture (text segments, overlays, a computed style, a stroke drawn along
 // its length, an outline morph, a text mark) is captured as the player shows it, frame by
@@ -14,7 +14,7 @@
 // sampler (docs/spec/svg-editor.md, Artwork in Design and Video).
 import type { Options } from 'modern-screenshot'
 import type { CanvasElement, ImageElement, MediaElement, Page } from '../../types'
-import type { Step, Timeline } from '../../animation/timeline'
+import type { Timeline } from '../../animation/timeline'
 import { artboardPlayer, type Player } from '../../animation/player'
 import { livePieces } from '../../animation/pieces'
 import { boilId } from '../../animation/parts'
@@ -23,7 +23,6 @@ import { decodeDataUrl } from '../html/assets'
 import type { LayerPictures, Picture } from './draw'
 import { IDENTITY, mul, pageOps, translate, type Mat, type PageMeta } from './scene'
 import { sampleTimeline } from '../../animation/sample'
-import { pageTexts } from './plan'
 import { extentOf, planCapture, type Rect } from './capture'
 import { allSteps, boxOf, splitLayers } from './split'
 import { glyphLayout, scaledGlyphs, type GlyphLayout } from './glyphs'
@@ -172,14 +171,6 @@ async function paintArtwork(
   }
 }
 
-/** the count ups of a layer's targets: their element, number and frames */
-function countsOf(timeline: Timeline): Map<string, NonNullable<Step['count']>> {
-  const out = new Map<string, NonNullable<Step['count']>>()
-  for (const s of [...timeline.auto, ...timeline.clicks.flat()])
-    if (s.count && s.count.frames.length && s.paragraph == null) out.set(s.id, s.count)
-  return out
-}
-
 /** what is drawn on a canvas, cropped: a picture and its place in page px */
 async function crop(
   canvas: HTMLCanvasElement,
@@ -251,14 +242,6 @@ function findElement(
   return null
 }
 
-/** the text node holding a count up's number (as the player finds it) */
-function findText(root: HTMLElement, number: string): Text | null {
-  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
-  for (let n = walker.nextNode(); n; n = walker.nextNode())
-    if ((n as Text).data.includes(number)) return n as Text
-  return null
-}
-
 /** a CSS transform origin as computed ("12px 30px") */
 const computedOrigin = (node: Element): [number, number] | null => {
   const [x, y] = getComputedStyle(node).transformOrigin.split(' ').map(parseFloat)
@@ -268,7 +251,7 @@ const computedOrigin = (node: Element): [number, number] | null => {
 /**
  * Renders `page` and captures each of its layers at `scale` (output px per page px): the
  * layer's own pieces shown, everything else hidden (`visibility`), the page's background
- * only under the first layer; a count up once per number it shows, a boil once per frame.
+ * only under the first layer; a boil once per frame.
  * The page stays mounted for `sample` until `close`.
  */
 export async function openPage(
@@ -307,7 +290,6 @@ export async function openPage(
     opts.glyphs === false ? false : scaledGlyphs() || 'moves',
     opts.strokes !== false,
   )
-  const counts = countsOf(timeline)
   const shot = await import('modern-screenshot')
   const { node: root, dispose } = await mountRenderedPage(page, width, height, opts.number)
   // the player's hidden state, for the sampled layers
@@ -450,16 +432,11 @@ export async function openPage(
     }
     for (const [n, i] of layerOfEl) if (!groups.has(n)) measure(i, n)
     for (const [n, i] of layerOfSub) measure(i, n)
-    const texts = pageTexts(page)
     const frameOps = (opts.times ?? []).map((local) => ({
       local,
-      ops: pageOps(meta, sampleTimeline(timeline, local, { clicks, texts }), new Map(), local),
+      ops: pageOps(meta, sampleTimeline(timeline, local, { clicks }), new Map(), local),
     }))
-    const copies = meta.layers.map((lm) => {
-      const last = lm.chain.at(-1)
-      const count = last ? counts.get(last) : undefined
-      return 1 + (count ? new Set(count.frames).size : 0) + (lm.boil?.length ?? 0)
-    })
+    const copies = meta.layers.map((lm) => 1 + (lm.boil?.length ?? 0))
     const plan = planCapture(meta, frameOps, boxes.map(extentOf), opts.scale, copies)
     plan.deep.forEach((windows, i) => {
       if (windows.length) meta.layers[i]!.sampled = [...(meta.layers[i]!.sampled ?? []), ...windows]
@@ -524,29 +501,6 @@ export async function openPage(
       const lm = meta.layers[i]!
       const last = lm.chain.at(-1)
       const node = last ? elNodes.get(last) : undefined
-      // a count up: its layer again for each number it shows
-      const count = last ? counts.get(last) : undefined
-      const textEl = last ? findElement(page.elements, last)?.el : undefined
-      if (count && node && textEl?.type === 'text') {
-        const textNode = findText(node, count.number)
-        const at = textEl.text.indexOf(count.number)
-        if (textNode && at >= 0) {
-          const original = textNode.data
-          const n = original.indexOf(count.number)
-          pictures.texts = new Map()
-          const keys: string[] = []
-          for (const frame of new Set(count.frames)) {
-            textNode.data = original.slice(0, n) + frame + original.slice(n + count.number.length)
-            const key =
-              textEl.text.slice(0, at) + frame + textEl.text.slice(at + count.number.length)
-            const p = await capture(false, rect, scale)
-            if (p) pictures.texts.set(key, p)
-            keys.push(key)
-          }
-          textNode.data = original
-          lm.texts = keys
-        }
-      }
       // a hand-drawn boil: its layer again through each of its filter's frames
       if (lm.boil?.length && node && last) {
         const was = node.style.filter

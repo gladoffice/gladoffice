@@ -64,6 +64,23 @@ effects of their own too`.
   1 Hz while typing, gone 400 ms after the end); PowerPoint still gets a wipe. Built as
   the parameter `caret` (default off, see below).
 - `zoom` default scale from 0.6 to 0.85 (0.6 reads as a jump).
+- `count-up` counts with its step's easing (2026-11-16): the element's own `easing`, else the
+  effect's default (`classic`), the same curve as its fade; before, the number always eased
+  out (a cubic) whatever the step said. The player, the HTML export, `render --time` and the
+  video export read the same frames (`countUpFrames`, `countFrame` in
+  `animation/countup.ts`). Acceptance: `count-up follows its step's easing in the player, the
+HTML export and the video sampler alike`.
+- `count-up` in the video export (2026-11-16) is drawn from pictures of its glyphs, as
+  tracking in is (editors/design-animation.md, Video and animated GIF export): each
+  grapheme it shows is captured once, at most once for each of the ten digits of its
+  script, and each frame sets them where the browser lays out that frame's text, measured,
+  not captured. Before, its layer was captured once per number it shows (188 pictures for a
+  3.2 s count); those copies counted against the page's pixel cap, which pushed every layer
+  of the page below the output scale, so the whole page was captured as the player shows it,
+  frame by frame (a 30 s film with one count over a camera move: about 17 frames a minute,
+  over 40 minutes, where the same film with `odometer` took 201 s). Acceptance (counted, not
+  timed): `a count up is captured at most once per grapheme and never per frame`, `a count up
+is drawn from its glyphs, never a picture per number`.
 - Not applied yet as defaults: the typewriter caret and the zoom retune would change how
   existing templates look; the foundation keeps every kept effect exactly as it was (golden tests,
   9.6). `zoom` already takes `from` as a parameter, so auto-animate v2 can write 0.85.
