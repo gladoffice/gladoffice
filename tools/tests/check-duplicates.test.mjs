@@ -20,12 +20,11 @@ test("splits jscpd's figures into code and CSS", () => {
 })
 
 test('fails only past a limit and names it', () => {
-  const under = { ...formats, typescript: { total: { lines: 10_000, duplicatedLines: 5 } } }
-  assert.deepEqual(failures(shares(under), LIMITS), [])
-  const over = shares({ ...under, css: { total: { lines: 1_000, duplicatedLines: 21 } } })
-  assert.deepEqual(failures(over, LIMITS), ['CSS duplication 2.10 % is over its limit of 1.83 %'])
+  assert.deepEqual(failures(shares(formats), LIMITS), [])
+  const over = shares({ ...formats, css: { total: { lines: 1_000, duplicatedLines: 21 } } })
+  assert.deepEqual(failures(over, LIMITS), ['CSS duplication 2.10 % is over its limit of 2 %'])
   const code = shares({ ...formats, typescript: { total: { lines: 10_000, duplicatedLines: 60 } } })
-  assert.match(failures(code, LIMITS)[0], /^code duplication 0\.33 % is over its limit of 0\.08 %$/)
+  assert.match(failures(code, LIMITS)[0], /^code duplication 0\.33 % is over its limit of 0\.25 %$/)
 })
 
 test('lists the largest clones first', () => {

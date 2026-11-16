@@ -4,8 +4,8 @@
   import { tick, untrack } from 'svelte'
   import type { Node as PmNode } from '@tiptap/pm/model'
   import type { CommentInfo } from '@gladoffice/docx-engine'
-  import { htmlLang, type Lang } from '@gladoffice/i18n'
-  import { translate, type TFunc } from '@gladoffice/docs-core/i18n/locale'
+  import type { Lang } from '@gladoffice/i18n'
+  import { DATE_LOCALES, translate, type TFunc } from '@gladoffice/docs-core/i18n/locale'
   import Icon from './ReviewIcon.svelte'
   import { scrollIntoViewGently } from '@gladoffice/ui/scroll-into-view'
   let {
@@ -79,7 +79,7 @@
     const date = new Date(iso)
     return Number.isNaN(date.getTime())
       ? ''
-      : date.toLocaleString(htmlLang(lang), {
+      : date.toLocaleString(DATE_LOCALES[lang], {
           year: 'numeric',
           month: '2-digit',
           day: '2-digit',

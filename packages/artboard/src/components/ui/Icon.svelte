@@ -1,11 +1,30 @@
-<!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- The design editor's lucide icon: the shared one (@gladoffice/ui/svelte/Icon.svelte). The
-     editor's components can import that directly; this path stays for the ones not moved yet. -->
+<!-- SPDX-License-Identifier: Apache-2.0 — From the design editor (same author as GladOffice); see NOTICE. -->
 <script lang="ts">
-  import type { ComponentProps } from 'svelte'
-  import Icon from '@gladoffice/ui/svelte/Icon.svelte'
+  import type { IconNode } from 'lucide'
 
-  let props: ComponentProps<typeof Icon> = $props()
+  /** A lucide icon from its plain data (`import { Bold } from 'lucide'`). */
+  let {
+    icon,
+    size = 24,
+    strokeWidth = 2,
+    class: className,
+  }: { icon: IconNode; size?: number; strokeWidth?: number; class?: string } = $props()
 </script>
 
-<Icon {...props} />
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  width={size}
+  height={size}
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width={strokeWidth}
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class={className}
+  aria-hidden="true"
+>
+  {#each icon as [tag, attrs], i (i)}
+    <svelte:element this={tag} {...attrs} />
+  {/each}
+</svg>

@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { ChevronDown, type IconNode } from 'lucide';
-  import Icon from '@gladoffice/ui/svelte/Icon.svelte';
+  import Icon from '@/web-svelte/Icon.svelte';
   let {
     icon,
     label,

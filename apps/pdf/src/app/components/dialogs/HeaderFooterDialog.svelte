@@ -1,8 +1,9 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { t, watch } from '@/web-svelte/reactive';
-  import { input, field, defaultScope, hexToRgba, resolveScope } from './form';
-  import DecorationStyleFields from './DecorationStyleFields.svelte';
+  import { input, field, BASE14_OPTIONS, defaultScope, hexToRgba, resolveScope } from './form';
+  import PageScopeField from './PageScopeField.svelte';
+  import NumberInput from './NumberInput.svelte';
   import Button from './Button.svelte';
   import Modal from './Modal.svelte';
   import type { Base14 } from '@/engine/pdfium/objects';
@@ -53,7 +54,7 @@
       {#each [{ label: 'header', cells: h }, { label: 'footer', cells: f }] as row}
         {#each ['left', 'center', 'right'] as column}
           <label class={field}>
-            <span class="pdf-label">
+            <span class="caption">
               {t(`dialogs.headerFooter.${row.label}${column[0]!.toUpperCase()}${column.slice(1)}`)}
             </span>
             <input class={input} bind:value={row.cells[column as keyof typeof h]} />
@@ -61,7 +62,37 @@
         {/each}
       {/each}
     </div>
-    <DecorationStyleFields bind:font bind:size bind:color bind:margin bind:start bind:scope />
+    <div class="format">
+      <label class={[field, 'font-field']}>
+        <span class="caption">{t('dialogs.text.font')}</span>
+        <select class={input} bind:value={font}>
+          {#each BASE14_OPTIONS as option (option.value)}
+            <option value={option.value}>
+              {option.label}
+            </option>
+          {/each}
+        </select>
+      </label>
+      <label class={field}>
+        <span class="caption">{t('dialogs.text.size')}</span>
+        <NumberInput min={4} max={72} bind:value={size} />
+      </label>
+      <label class={field}>
+        <span class="caption">{t('dialogs.text.color')}</span>
+        <input type="color" bind:value={color} class="swatch" />
+      </label>
+      <label class={field}>
+        <span class="caption">{t('dialogs.headerFooter.margin')}</span>
+        <NumberInput min={0} max={200} bind:value={margin} />
+      </label>
+    </div>
+    <div class="pdf-pair">
+      <label class={field}>
+        <span class="caption">{t('dialogs.headerFooter.start')}</span>
+        <NumberInput min={0} bind:value={() => start, (n) => (start = Math.round(n))} />
+      </label>
+    </div>
+    <PageScopeField bind:value={scope} />
   </div>
   <div class="pdf-actions">
     <Button onclick={operation.close}>{t('common.cancel')}</Button>
@@ -86,5 +117,38 @@
     .cells {
       grid-template-columns: repeat(3, minmax(0, 1fr));
     }
+  }
+
+  .caption {
+    margin-bottom: 0.25rem;
+    display: block;
+  }
+
+  .format {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+
+  @media (width >= 640px) {
+    .format {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+
+    .font-field {
+      grid-column: span 2 / span 2;
+    }
+  }
+
+  .swatch {
+    height: 1.75rem;
+    width: 3.5rem;
+    cursor: pointer;
+    border-radius: 0.25rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--border-strong);
+    background-color: var(--surface);
+    padding: 0.125rem;
   }
 </style>

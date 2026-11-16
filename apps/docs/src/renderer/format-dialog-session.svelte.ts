@@ -18,21 +18,12 @@ export interface ParagraphDialogProps extends FormatDialogProps {
   pageWidth?: number
 }
 
-/**
- * The part every Docs dialog session shares: the dialog writes only while the editor that
- * opened it (`owner`) is still the main one, both it and `target` are alive and editable,
- * `target` is still the active editor (unless `followsActive` is false), and `unchanged()`
- * holds. `writable` follows every transaction, update, destroy and sub-editor change.
- */
-export function createEditorSession(options: {
-  main: () => Editor
-  canEdit: () => boolean
-  owner: Editor
-  target: Editor
-  followsActive: boolean
-  unchanged: () => boolean
-}) {
-  const { main, canEdit, owner, target, followsActive, unchanged } = options
+/** A modal owns the editor and selection that opened it. It never silently
+ * applies a saved draft to another paragraph, document or textbox. */
+export function createFormatDialogSession(main: () => Editor, canEdit: () => boolean) {
+  const owner = untrack(main)
+  const target = getActiveSubEditor() ?? owner
+  const initial = target.state
   let revision = $state(0)
   let disposed = false
   function valid() {
@@ -44,8 +35,10 @@ export function createEditorSession(options: {
       owner.isEditable &&
       !target.isDestroyed &&
       target.isEditable &&
-      (!followsActive || (getActiveSubEditor() ?? owner) === target) &&
-      unchanged()
+      (getActiveSubEditor() ?? owner) === target &&
+      target.state.doc === initial.doc &&
+      target.state.selection.eq(initial.selection) &&
+      target.state.storedMarks === initial.storedMarks
     )
   }
   const writable = $derived.by(() => {
@@ -74,40 +67,11 @@ export function createEditorSession(options: {
     }
   })
   return {
-    valid,
-    /** re-reads `writable` after a change `unchanged()` now accepts */
-    refresh() {
-      revision++
-    },
-    get writable() {
-      return writable
-    },
-  }
-}
-
-/** A modal owns the editor and selection that opened it. It never silently
- * applies a saved draft to another paragraph, document or textbox. */
-export function createFormatDialogSession(main: () => Editor, canEdit: () => boolean) {
-  const owner = untrack(main)
-  const target = getActiveSubEditor() ?? owner
-  const initial = target.state
-  const session = createEditorSession({
-    main,
-    canEdit,
-    owner,
-    target,
-    followsActive: true,
-    unchanged: () =>
-      target.state.doc === initial.doc &&
-      target.state.selection.eq(initial.selection) &&
-      target.state.storedMarks === initial.storedMarks,
-  })
-  return {
     target,
     initial,
-    valid: session.valid,
+    valid,
     get writable() {
-      return session.writable
+      return writable
     },
   }
 }

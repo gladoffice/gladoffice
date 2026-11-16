@@ -1,9 +1,8 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import type { Snippet } from 'svelte';
-  import { modal, onBackdrop } from '@gladoffice/ui/modal';
   import { X } from 'lucide';
-  import Icon from '@gladoffice/ui/svelte/Icon.svelte';
+  import Icon from '@/web-svelte/Icon.svelte';
   import { t } from '@/web-svelte/reactive';
 
   let {
@@ -22,19 +21,39 @@
     children: Snippet;
   } = $props();
   const id = $props.id();
+  const launcher = document.activeElement as HTMLElement | null;
+  let dialog: HTMLDialogElement;
+  $effect(() => {
+    dialog.showModal();
+    if (!dialog.contains(document.activeElement)) dialog.querySelector('button')?.focus();
+    return () => {
+      dialog.close();
+      if (launcher?.isConnected) launcher.focus({ preventScroll: true });
+    };
+  });
 </script>
 
-<!-- a native modal dialog (@gladoffice/ui/modal): Tab stays inside, Escape closes it, its
-     first control (not the close button) takes the focus and the opener gets it back -->
 <dialog
-  use:modal={onClose}
+  bind:this={dialog}
   data-testid={testId}
   aria-labelledby={`${id}-title`}
   aria-describedby={`${id}-description`}
   class={['modal', width === 'sm' && 'sm', width === 'md' && 'md', width === 'lg' && 'lg']}
+  oncancel={(event) => {
+    event.preventDefault();
+    onClose();
+  }}
   onclick={(event) => {
     // Padding belongs to the dialog too; only clicks outside its box dismiss it.
-    if (onBackdrop(event.currentTarget, event)) onClose();
+    const box = dialog.getBoundingClientRect();
+    if (
+      event.target === dialog &&
+      (event.clientX < box.left ||
+        event.clientX > box.right ||
+        event.clientY < box.top ||
+        event.clientY > box.bottom)
+    )
+      onClose();
   }}
 >
   <div class="header">
@@ -44,7 +63,7 @@
         {description || title}
       </p>
     </div>
-    <button type="button" aria-label={t('common.close')} onclick={onClose} class="close" data-close>
+    <button type="button" aria-label={t('common.close')} onclick={onClose} class="close">
       <Icon icon={X} size={16} />
     </button>
   </div>

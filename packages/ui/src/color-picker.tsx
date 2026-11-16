@@ -11,8 +11,6 @@ import {
   STANDARD_COLORS,
   THEME_COLOR_SHADES,
   THEME_COLORS,
-  normalizeSwatchHex,
-  swatchGridMove,
   type ColorSwatch,
 } from './color-palette'
 
@@ -48,6 +46,8 @@ export interface ColorPickerProps {
   moreInputProps?: InputHTMLAttributes<HTMLInputElement> | undefined
 }
 
+const normalizeHex = (hex: string): string => `#${hex.replace(/^#/, '').toUpperCase()}`
+
 /** The shared Word-style color picker panel: Automatic/None, theme colors with
     tint/shade grid, standard colors and a "More Colors…" native picker entry.
     Callers own the dropdown open state and anchor positioning (via className). */
@@ -59,7 +59,7 @@ export function ColorPicker({
   onPick,
   moreInputProps,
 }: ColorPickerProps): ReactElement {
-  const current = value ? normalizeSwatchHex(value) : null
+  const current = value ? normalizeHex(value) : null
   const isSelected = (hex: string): boolean => current === `#${hex}`
   const rootRef = useRef<HTMLDivElement>(null)
   const [focusPos, setFocusPos] = useState<string | null>(null)
@@ -115,15 +115,42 @@ export function ColorPicker({
   const activePos = focusPos && hasPos(focusPos) ? focusPos : selectedPos
 
   const moveFocus = (e: KeyboardEvent<HTMLButtonElement>, r: number, c: number): void => {
-    const next = swatchGridMove(
-      e.key,
-      r,
-      c,
-      rows.map((row) => row.length),
-    )
-    if (!next) return
+    const len = (i: number): number => rows[i]?.length ?? 0
+    let nr = r
+    let nc = c
+    switch (e.key) {
+      case 'ArrowRight':
+        nc += 1
+        if (nc >= len(r)) {
+          nr = (r + 1) % rows.length
+          nc = 0
+        }
+        break
+      case 'ArrowLeft':
+        nc -= 1
+        if (nc < 0) {
+          nr = (r + rows.length - 1) % rows.length
+          nc = len(nr) - 1
+        }
+        break
+      case 'ArrowDown':
+        nr = (r + 1) % rows.length
+        break
+      case 'ArrowUp':
+        nr = (r + rows.length - 1) % rows.length
+        break
+      case 'Home':
+        nc = 0
+        break
+      case 'End':
+        nc = len(r) - 1
+        break
+      default:
+        return
+    }
     e.preventDefault()
-    const pos = `${next[0]}-${next[1]}`
+    nc = Math.min(nc, len(nr) - 1)
+    const pos = `${nr}-${nc}`
     setFocusPos(pos)
     rootRef.current?.querySelector<HTMLElement>(`[data-pos="${pos}"]`)?.focus()
   }
@@ -210,7 +237,7 @@ export function ColorPicker({
           <input
             type="color"
             value={(current ?? '#4472C4').toLowerCase()}
-            onChange={(e) => onPick(normalizeSwatchHex(e.currentTarget.value))}
+            onChange={(e) => onPick(normalizeHex(e.currentTarget.value))}
             {...moreInputProps}
           />
         </label>

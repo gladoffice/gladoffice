@@ -1,11 +1,16 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import type { TextOutline } from '@gladoffice/docx-engine'
-import { hexAlphaCss, hexColor } from './text-color'
+import { hexColor } from './text-color'
 
 /** CSS value for a w14:textOutline stroke (`-webkit-text-stroke`) */
 export function textOutlineCssValue(o: TextOutline): string {
-  return `${o.widthPt}pt ${hexAlphaCss(o.color, o.alpha)}`
+  const n = parseInt(o.color, 16)
+  const color =
+    o.alpha !== undefined && o.alpha < 1
+      ? `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${o.alpha})`
+      : `#${o.color}`
+  return `${o.widthPt}pt ${color}`
 }
 
 export function textOutlineDecl(o: TextOutline): string {

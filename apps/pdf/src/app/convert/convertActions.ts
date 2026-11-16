@@ -20,7 +20,7 @@ import {
 import { errorMessage } from '@/app/error-message';
 import { uiStore } from '@/app/stores/uiStore';
 import i18n, { t } from 'i18next';
-import { ocrLanguagesFor } from '@gladoffice/i18n/ocr-languages';
+import { officeOcrLanguages } from '@/engine/ocr/languages';
 import type { OfficeConversionOptions, OfficeTarget } from '@/engine/convert/office';
 
 const ZIP_FILTER = { name: 'ZIP', extensions: ['zip'] };
@@ -115,7 +115,7 @@ export const convertActions = {
           options.onProgress?.(page, total);
           dest.onProgress?.(page, total);
         },
-        ocrLangs: ocrLanguagesFor(i18n.language),
+        ocrLangs: officeOcrLanguages(i18n.language),
       }),
     );
     if (!result || !source.isCurrent()) return false;

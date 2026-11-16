@@ -16,7 +16,7 @@
   import PdfFileMenu from '@/web-svelte/PdfFileMenu.svelte';
   import RibbonToggle from '@/web-svelte/RibbonToggle.svelte';
   import ActionMenu from '@/web-svelte/ActionMenu.svelte';
-  import Icon from '@gladoffice/ui/svelte/Icon.svelte';
+  import Icon from '@/web-svelte/Icon.svelte';
   import PdfRibbonAiHost from '../ai/PdfRibbonAiHost.svelte';
   import HomeTab from './tabs/HomeTab.svelte';
   import ConvertTab from './tabs/ConvertTab.svelte';

@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 /** Annotation mutations through the document pipeline, plus a per-revision read cache. */
-import { formatHex, parseHexColor } from '@gladoffice/ui/color';
 import {
   addReply,
   createAnnotation,
@@ -48,14 +47,20 @@ export function pageAnnotations(
   return list;
 }
 
-/** A colour input's value as RGB 0-255 (with or without '#'); black for anything else. */
 export function hexToRgb(hex: string) {
-  const { r, g, b } = parseHexColor(hex.startsWith('#') ? hex : `#${hex}`) ?? { r: 0, g: 0, b: 0 };
-  return { r, g, b };
+  const n = parseInt(hex.replace('#', ''), 16);
+  return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
 }
 
 export function rgbToHex(c: { r: number; g: number; b: number } | null): string | null {
-  return c ? formatHex(c) : null;
+  if (!c) return null;
+  return `#${[c.r, c.g, c.b]
+    .map((v) =>
+      Math.max(0, Math.min(255, Math.round(v)))
+        .toString(16)
+        .padStart(2, '0'),
+    )
+    .join('')}`;
 }
 
 export const annotationActions = {

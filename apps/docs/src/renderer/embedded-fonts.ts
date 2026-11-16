@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import type { EmbeddedFont, EmbeddedFontLineMetrics } from '@gladoffice/docx-engine'
-import { loadFontFace } from '@gladoffice/fonts/face'
 import {
   noteEmbeddedFontsChanged,
   setEmbeddedLineMetrics,
@@ -10,10 +9,9 @@ import {
 let active: FontFace[] = []
 let generation = 0
 
-/** the face's bytes in a buffer of their own (a view into a larger one is copied) */
-function sfntBytes(data: Uint8Array): Uint8Array<ArrayBuffer> {
+function sfntBuffer(data: Uint8Array): ArrayBuffer {
   const whole = data.byteOffset === 0 && data.byteLength === data.buffer.byteLength
-  return new Uint8Array((whole ? data.buffer : data.slice().buffer) as ArrayBuffer)
+  return (whole ? data.buffer : data.slice().buffer) as ArrayBuffer
 }
 
 /**
@@ -29,12 +27,18 @@ export async function adoptEmbeddedFonts(
   if (typeof FontFace === 'undefined' || typeof document === 'undefined') return true
   const my = ++generation
   const loaded = await Promise.all(
-    (fonts ?? []).map((f) =>
-      loadFontFace(f.family, sfntBytes(f.data), {
-        weight: f.bold ? '700' : '400',
-        style: f.italic ? 'italic' : 'normal',
-      }),
-    ),
+    (fonts ?? []).map(async (f) => {
+      try {
+        const face = new FontFace(f.family, sfntBuffer(f.data), {
+          weight: f.bold ? '700' : '400',
+          style: f.italic ? 'italic' : 'normal',
+        })
+        await face.load()
+        return face
+      } catch {
+        return null
+      }
+    }),
   )
   if (my !== generation) return false
   const revoked = active

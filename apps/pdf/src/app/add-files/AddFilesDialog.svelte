@@ -16,7 +16,7 @@
     type IconNode,
   } from 'lucide';
   import { t, watch } from '@/web-svelte/reactive';
-  import Icon from '@gladoffice/ui/svelte/Icon.svelte';
+  import Icon from '@/web-svelte/Icon.svelte';
   import { getPlatform, type OpenedFile } from '@/platform';
   import { documentStore } from '@/app/stores/documentStore';
   import { viewStore } from '@/app/stores/viewStore';

@@ -4,7 +4,6 @@
  * on the first document read only. Every parser is an existing GladOffice one; this
  * module checks signatures, bounds the output and owns cancellation.
  */
-import { OCR_LANGUAGE_CODES } from '@gladoffice/i18n/ocr-languages'
 import type { AgentAttachmentOcrSettings, AttachmentExtractionLimits } from './agent-attachments'
 import type {
   OfficeKind,
@@ -110,6 +109,12 @@ function bounded(text: string, maxChars: number): string {
   return `${text.slice(0, maxChars).trimEnd()}\n\n[Text extraction stopped: the ${maxChars}-character limit was reached.]`
 }
 
+/** The bundled tessdata codes (apps/pdf/src/engine/ocr/languages.ts); anything else is dropped. */
+export const OCR_LANGUAGE_CODES: readonly string[] = Object.freeze(
+  'eng chi_sim chi_tra jpn kor fra deu spa por ita nld pol ces rus ara heb hin tha vie ind msa'.split(
+    ' ',
+  ),
+)
 function ocrLanguages(settings: AgentAttachmentOcrSettings): string[] {
   const codes = [...new Set(settings.languages)].filter((code) => OCR_LANGUAGE_CODES.includes(code))
   return codes.length ? codes : ['eng']

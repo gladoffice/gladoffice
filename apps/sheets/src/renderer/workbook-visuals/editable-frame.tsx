@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import { useSyncExternalStore, useState, useRef, useEffect } from 'react'
-import { blobToDataUrl, bytesToDataUrl } from '@gladoffice/platform/base64'
+import { blobToDataUrl } from '@gladoffice/platform/base64'
 import { BooleanNumber } from '@univerjs/core'
 import { pastePlainText } from '@gladoffice/ui/pasted-html'
 import { openRemoveBackground } from '@gladoffice/cutout'
@@ -231,18 +231,13 @@ export function EditableShapeVisual({
     const openLinked = linkHost.openLinked
     if (!openLinked) return
     const id = visual.id
-    void import('@gladoffice/ui/linked-picture').then(({ openLinkedPicture }) =>
+    void import('../linked-picture').then(({ openLinkedPicture }) =>
       openLinkedPicture({
         openLinked,
         src,
         name: t('appPicture'),
         ...(from ? { from } : {}),
-        save: async (saved) =>
-          onEdit(id, {
-            imageDataUrl: bytesToDataUrl(saved.bytes, saved.mimeType || 'image/png'),
-          }) === true
-            ? 'saved'
-            : 'gone',
+        replace: (dataUrl) => onEdit(id, { imageDataUrl: dataUrl }) === true,
       }),
     )
   }

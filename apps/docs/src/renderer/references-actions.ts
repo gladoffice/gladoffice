@@ -12,8 +12,7 @@ import {
   type TocEntry,
 } from '@gladoffice/docx-engine'
 import { collectHeadings } from '@gladoffice/docs-core/editor/headings'
-import { htmlLang } from '@gladoffice/i18n'
-import type { TFunc } from '@gladoffice/docs-core/i18n/locale'
+import { DATE_LOCALES, type TFunc } from '@gladoffice/docs-core/i18n/locale'
 import type { Lang } from '@gladoffice/i18n'
 
 function collectTocEntries(editor: Editor, headingPages?: () => number[] | null): TocEntry[] {
@@ -182,7 +181,7 @@ export function insertReferencesIndex(editor: Editor, t: TFunc, lang: Lang) {
     if (node.type.name === 'docXeMark') terms.push(String(node.attrs.term))
   })
   const unique = [...new Set(terms.map((term) => term.trim()).filter(Boolean))].sort((a, b) =>
-    a.localeCompare(b, htmlLang(lang)),
+    a.localeCompare(b, DATE_LOCALES[lang]),
   )
   if (!unique.length) return 'ribbonNoIndexEntries' as const
   editor

@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: Apache-2.0
-import { parseHexColor } from '@gladoffice/ui/color';
 import { parsePageRanges } from '@/engine/pdfium/pages';
 import { documentStore } from '@/app/stores/documentStore';
 import { viewStore } from '@/app/stores/viewStore';
@@ -56,8 +55,7 @@ export const BASE14_OPTIONS = [
   { value: 'Courier-Bold', label: 'Courier Bold' },
 ] as const;
 
-/** A colour input's value (#rrggbb) as RGB 0-255 with the given alpha 0-255; black for anything else. */
 export function hexToRgba(hex: string, alpha = 255) {
-  const { r, g, b } = parseHexColor(hex) ?? { r: 0, g: 0, b: 0 };
-  return { r, g, b, a: alpha };
+  const n = parseInt(hex.replace('#', ''), 16);
+  return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255, a: alpha };
 }

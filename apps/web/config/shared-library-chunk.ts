@@ -41,9 +41,7 @@ const svelteRuntime =
 const preloadHelper = '\0vite/preload-helper.js'
 const reactCore =
   /\/node_modules\/react\/(?:index|jsx-runtime|cjs\/react(?:-jsx-runtime)?\.production)\.js/
-// with the OCR language map (ocr-languages, about 0.3 KB): the shell's workspace state reads
-// it at once, the PDF editor and the AI attachments on use; on its own it was a tiny chunk
-const shellLanguage = /\/packages\/i18n\/src\/(?:index|key-names|ocr-languages)\.ts$/
+const shellLanguage = /\/packages\/i18n\/src\/(?:index|key-names)\.ts$/
 const offThread =
   /\/packages\/markdown-docx\/src\/(?:off-thread|markup-jobs|diagrams-core)\.ts$|\/packages\/platform\/src\/timed-worker\.ts$|\/node_modules\/w3c-keyname\//
 const exportFonts = /\/packages\/artboard\/src\/(?:fonts\/embed|text\/list)\.ts$/

@@ -8,7 +8,6 @@
  * carrying theme/tint provenance re-resolve to the exact colors a reopen
  * would produce.
  */
-import { formatHex, hslToRgb, parseHexColor, rgbToHsl } from '@gladoffice/ui/color'
 import type { WorkbookCellStyle } from '../shared/desktop-api'
 
 export interface ThemeColorScheme {
@@ -158,18 +157,53 @@ export const THEME_PRESETS: readonly ThemePreset[] = COLOR_SCHEMES.map((colors) 
   fonts: FONT_SCHEMES.find((fonts) => fonts.id === FONT_BY_THEME[colors.id]) ?? FONT_SCHEMES[0]!,
 }))
 
+function hexToRgb(hex: string): [number, number, number] | null {
+  const value = hex.replace(/^#/, '')
+  if (!/^[0-9A-Fa-f]{6}$/.test(value)) return null
+  return [
+    parseInt(value.slice(0, 2), 16),
+    parseInt(value.slice(2, 4), 16),
+    parseInt(value.slice(4, 6), 16),
+  ]
+}
+
+function rgbToHsl([red, green, blue]: readonly [number, number, number]): [number, number, number] {
+  const r = red / 255
+  const g = green / 255
+  const b = blue / 255
+  const max = Math.max(r, g, b)
+  const min = Math.min(r, g, b)
+  const luminance = (max + min) / 2
+  if (max === min) return [0, 0, luminance]
+  const delta = max - min
+  const saturation = luminance > 0.5 ? delta / (2 - max - min) : delta / (max + min)
+  let hue: number
+  if (max === r) hue = (g - b) / delta + (g < b ? 6 : 0)
+  else if (max === g) hue = (b - r) / delta + 2
+  else hue = (r - g) / delta + 4
+  return [hue * 60, saturation, luminance]
+}
+
+function hslToRgb(hue: number, saturation: number, luminance: number): [number, number, number] {
+  const channel = (offset: number): number => {
+    const k = (offset + hue / 30) % 12
+    const a = saturation * Math.min(luminance, 1 - luminance)
+    const value = luminance - a * Math.max(-1, Math.min(k - 3, 9 - k, 1))
+    return Math.round(value * 255)
+  }
+  return [channel(0), channel(8), channel(4)]
+}
+
 /// Excel's tint transform: scale HSL luminance toward black (tint < 0) or
 /// white (tint > 0) — same math as the sidecar's color resolver.
 export function applyTint(hex: string, tint: number): string {
-  // six hex digits, with or without '#'; anything else is returned as it is
-  const rgb = /^#?[\dA-Fa-f]{6}$/.test(hex)
-    ? parseHexColor(hex.startsWith('#') ? hex : `#${hex}`)
-    : null
+  const rgb = hexToRgb(hex)
   if (!rgb || tint === 0) return hex.toUpperCase()
-  const [hue, saturation, luminance] = rgbToHsl(rgb.r, rgb.g, rgb.b)
+  const [hue, saturation, luminance] = rgbToHsl(rgb)
   const adjusted = tint < 0 ? luminance * (1 + tint) : luminance * (1 - tint) + tint
   const [red, green, blue] = hslToRgb(hue, saturation, Math.min(Math.max(adjusted, 0), 1))
-  return formatHex({ r: red, g: green, b: blue }).toUpperCase()
+  const hex2 = (value: number): string => value.toString(16).padStart(2, '0').toUpperCase()
+  return `#${hex2(red)}${hex2(green)}${hex2(blue)}`
 }
 
 /// Re-resolves theme-provenance colors and theme-scheme fonts against a new

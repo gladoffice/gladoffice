@@ -24,7 +24,7 @@
   import { Check } from 'lucide';
   import { menuAt } from '@gladoffice/ui/menu-position';
   import type { ActionMenuEntry } from './action-menu-entry';
-  import Icon from '@gladoffice/ui/svelte/Icon.svelte';
+  import Icon from './Icon.svelte';
 
   let {
     entries,

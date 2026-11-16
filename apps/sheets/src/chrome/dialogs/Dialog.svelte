@@ -1,10 +1,9 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- The Sheets modal card: a native modal <dialog> (the shared `modal` action,
-     @gladoffice/ui/modal); a click on its
+<!-- The Sheets modal card: a native modal <dialog> (the `modal` action); a click on its
      dimmed backdrop cancels unless the dialog says otherwise. -->
 <script lang="ts">
   import type { Snippet } from 'svelte'
-  import { modal, onBackdrop } from '@gladoffice/ui/modal'
+  import { modal } from '../modal'
 
   let {
     label,
@@ -25,8 +24,17 @@
   } = $props()
 
   /** a click on the backdrop: the dialog itself, outside its box */
-  function onClick(event: MouseEvent): void {
-    if (backdropCloses && onBackdrop(event.currentTarget as HTMLDialogElement, event)) onClose()
+  function onBackdrop(event: MouseEvent): void {
+    const card = event.currentTarget as HTMLDialogElement
+    if (!backdropCloses || event.target !== card) return
+    const box = card.getBoundingClientRect()
+    if (
+      event.clientX < box.left ||
+      event.clientX > box.right ||
+      event.clientY < box.top ||
+      event.clientY > box.bottom
+    )
+      onClose()
   }
 </script>
 
@@ -38,7 +46,7 @@
   aria-modal="true"
   aria-label={label}
   use:modal={onClose}
-  onclick={onClick}
+  onclick={onBackdrop}
   {onkeydown}
 >
   {@render children()}

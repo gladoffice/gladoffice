@@ -10,8 +10,7 @@ import { bookmarkActions } from '@/app/navigation/bookmark-actions';
 import { protectActions } from '@/app/protect/protectActions';
 import { documentStore } from '@/app/stores/documentStore';
 import { readBookmarks, type Bookmark } from '@/engine/pdfium/bookmarks';
-import { ocrLanguagesFor } from '@gladoffice/i18n/ocr-languages';
-import { OCR_LANGUAGES } from '@/engine/ocr/languages';
+import { OCR_LANGUAGES, officeOcrLanguages } from '@/engine/ocr/languages';
 import { edited, opTool, pageIndex, schema, type PdfOpDefinition } from './ops';
 import { PdfAgentFailure } from './page-executor';
 
@@ -193,7 +192,7 @@ export const PDF_FILE_OPS: readonly PdfOpDefinition[] = [
         Array.from({ length: context.pageCount }, (_, index) => index);
       const result = await convertActions.ocr({
         langs:
-          (input.languages as string[] | undefined) ?? ocrLanguagesFor(i18n.language || 'en'),
+          (input.languages as string[] | undefined) ?? officeOcrLanguages(i18n.language || 'en'),
         pages,
         skipPagesWithText: input.skipPagesWithText !== false,
         guard: context.guard,

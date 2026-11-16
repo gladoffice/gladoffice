@@ -11,7 +11,7 @@
   import { runDocumentOp } from '@/app/document/runDocumentOp';
   import { getPlatform } from '@/platform';
   import { exportAttachment } from '@/app/document/exportActions';
-  import Icon from '@gladoffice/ui/svelte/Icon.svelte';
+  import Icon from '@/web-svelte/Icon.svelte';
   import { t, watch } from '@/web-svelte/reactive';
 
   const document = watch(documentStore);
