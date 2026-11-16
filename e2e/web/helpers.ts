@@ -133,11 +133,17 @@ export async function editor(page: Page, kind: IslandKind): Promise<FrameLocator
 export async function editor(page: Page, kind: Kind): Promise<EditorRoot>
 export async function editor(page: Page, kind: Kind): Promise<EditorRoot> {
   const host = pageKinds.includes(kind) ? '.editor-page' : 'iframe'
-  await expect(page.locator(`${host}[data-editor-kind="${kind}"]`).last()).toBeVisible()
-  await expect(page.locator('.editor-panel:not([hidden]) .editor-loading')).toHaveCount(0)
+  // the active tab's editor: earlier tabs keep their frames, and the newest frame is not
+  // always the last in the page (WebKit; a restored tab's editor can also mount after a newer
+  // one), so `.last()` could pick a hidden one. The root is pinned to that tab's panel by its
+  // id, so it still finds the editor after the test goes Home or to another tab.
+  const active = page.locator('.editor-panel:not([hidden])')
+  await expect(active.locator(`${host}[data-editor-kind="${kind}"]`)).toBeVisible()
+  await expect(active.locator('.editor-loading')).toHaveCount(0)
+  const panel = `[id="${await active.getAttribute('id')}"]`
   const frame = pageKinds.includes(kind)
-    ? page.locator(`.editor-panel:not([hidden]) .editor-page[data-editor-kind="${kind}"]`)
-    : page.frameLocator(`iframe[data-editor-kind="${kind}"]`).last()
+    ? page.locator(`${panel} .editor-page[data-editor-kind="${kind}"]`)
+    : page.frameLocator(`${panel} iframe[data-editor-kind="${kind}"]`)
   await expect(frame.locator('.gladoffice-file-menu-trigger')).toBeVisible()
   await expect(page.locator('.tab[aria-selected="true"]')).not.toHaveAttribute('title', /Opening…/)
   // a new image opens with its start card (docs/spec/image-editor.md, Start card): Start

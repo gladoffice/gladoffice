@@ -1054,10 +1054,12 @@ test("the brand wordmark matches the logo's wordmark in both themes", async ({ p
             const canvas = new OffscreenCanvas(image.width, image.height)
             const context = canvas.getContext('2d')!
             context.drawImage(image, 0, 0)
-            return context.getImageData(0, 0, image.width, image.height).data
+            return context.getImageData(0, 0, image.width, image.height)
           }
-          const [p, q] = [await pixels(a!), await pixels(b!)]
-          const width = 420
+          const [first, second] = [await pixels(a!), await pixels(b!)]
+          const [p, q] = [first.data, second.data]
+          // in device pixels: WebKit's desktop device draws at twice the CSS pixels
+          const width = first.width
           const ground = [p[0]!, p[1]!, p[2]!]
           let ink = 0
           let off = 0

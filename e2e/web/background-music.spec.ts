@@ -73,7 +73,10 @@ test('a library piece is trimmed and applied as background music, and undo remov
   await expect(media).toHaveCount(0)
 })
 
-test('a whole library piece is stored as MP3 of a few megabytes', async ({ page }) => {
+test('a whole library piece is stored as MP3 of a few megabytes', async ({ page, browserName }) => {
+  // Playwright's Firefox runs WebAssembly at the baseline tier only: a 4-minute piece takes
+  // about ten minutes to encode there, one in a plain Firefox (docs/testing/e2e.md)
+  test.skip(browserName === 'firefox', 'WebAssembly runs unoptimized under Playwright')
   test.setTimeout(240_000)
   const frame = await newWebsite(page)
   await frame.getByRole('button', { name: 'Elements', exact: true }).first().click()
