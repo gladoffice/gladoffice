@@ -16,8 +16,7 @@ describe('template categories', () => {
       counts.set(meta.category, (counts.get(meta.category) ?? 0) + 1)
     const canonical: string[] = TEMPLATE_CATEGORIES.map((category) => category.id)
     const ordered = templateLibrary.categories!
-    // a category without templates yet is left out: it has no catalogue to load
-    expect(new Set(ordered)).toEqual(new Set(canonical.filter((id) => counts.has(id))))
+    expect(new Set(ordered)).toEqual(new Set(canonical))
     for (let i = 1; i < ordered.length; i++) {
       const [a, b] = [ordered[i - 1], ordered[i]]
       expect(counts.get(a) ?? 0).toBeGreaterThanOrEqual(counts.get(b) ?? 0)
