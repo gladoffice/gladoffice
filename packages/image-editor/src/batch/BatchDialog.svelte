@@ -1,8 +1,8 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- Batch convert… (docs/spec/conversions.md, 4): several chosen pictures converted,
      resized and compressed one at a time into one ZIP, handed to the shell's export.
-     Opened beside the canvas from the Picture tab's File menu, and in a modal from the
-     Other viewers page (./open.ts); loaded on use with ./batch.ts. -->
+     Opened beside the canvas from the Picture tab's File menu; loaded on use with
+     ./batch.ts, which the shell's Batch convert runs too (conversions.md 10). -->
 <script lang="ts">
   import type { OfficeFile } from '@gladoffice/platform'
   import { canEncode, QUALITY_START, PICTURE_FORMATS } from '../convert'

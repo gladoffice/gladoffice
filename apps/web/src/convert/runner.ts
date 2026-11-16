@@ -11,7 +11,10 @@ import type { BatchFile, BatchTarget, Resize } from '@gladoffice/image-editor/ba
 import { HiddenEditorError, openHidden, type HiddenEditor } from '../hidden-editor'
 import { currentLang, t } from '../i18n/runtime.svelte'
 import { pageEditors } from '../page-editors'
-import type { ConversionChoice } from './conversion-types'
+import type { targetsFor } from '@gladoffice/platform/conversions'
+
+/** one kind and target `targetsFor` gives for a file */
+type ConversionChoice = ReturnType<typeof targetsFor>[number]
 
 interface ConvertJob {
   file: File
@@ -54,8 +57,8 @@ interface ConvertOptions {
   idleMs?: number
 }
 
-/** The PDF editor's Add files defaults (apps/pdf/src/app/add-files/model.ts). */
-const PDF_DEFAULTS = { pageSize: 'fit', margin: 10 } as const
+/** pictures → PDF: the PDF editor's Add files defaults (apps/pdf/src/app/add-files/model.ts) */
+export const PDF_DEFAULTS: NonNullable<ConvertSettings['pdf']> = { pageSize: 'fit', margin: 10 }
 
 /** A target the editor does not offer for this file. */
 class NotOffered extends Error {}
@@ -166,7 +169,13 @@ async function convertOne(
   }
   const pageEditor = pageEditors[kind]
   const editor: HiddenEditor = await openHidden(
-    { id: crypto.randomUUID(), name: file.name, bytes, mimeType: file.type, lastModified: file.lastModified },
+    {
+      id: crypto.randomUUID(),
+      name: file.name,
+      bytes,
+      mimeType: file.type,
+      lastModified: file.lastModified,
+    },
     kind,
     {
       lang: currentLang(),

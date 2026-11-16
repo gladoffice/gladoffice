@@ -8,13 +8,10 @@ import { fireEvent, within } from '@testing-library/dom'
 vi.mock('../../src/lib/workspace.svelte', () => ({
   openFilesIn: vi.fn(async () => {}),
   activate: vi.fn(),
-  exportFromEditor: vi.fn(async () => true),
 }))
-vi.mock('@gladoffice/image-editor/batch', () => ({ openBatch: vi.fn() }))
 
 import ViewersPage from '../../src/components/ViewersPage.svelte'
-import { activate, exportFromEditor, openFilesIn } from '../../src/lib/workspace.svelte'
-import { openBatch } from '@gladoffice/image-editor/batch'
+import { activate, openFilesIn } from '../../src/lib/workspace.svelte'
 import { setLanguage } from '../../src/i18n/runtime.svelte'
 import { ui } from '../../src/lib/ui.svelte'
 
@@ -58,12 +55,9 @@ it('the Other viewers page lists the eleven viewers with their names and extensi
     // no formats of its own: any file opens as hex (conversions.md, Unknown files)
     'Hex Open a file as hex',
   ])
-  // each with its tile; nothing else on the page but the Batch convert images tool
+  // each with its tile; nothing else on the page
   for (const button of buttons) expect(button.querySelector('svg.file-tile')).not.toBeNull()
-  expect(target.querySelectorAll('a, button, input, select, textarea')).toHaveLength(13)
-  expect(within(target).getAllByRole('button').at(-1)!.textContent!.trim()).toBe(
-    'Batch convert images',
-  )
+  expect(target.querySelectorAll('a, button, input, select, textarea')).toHaveLength(12)
   // a modified click on Back is the browser's; a plain one goes Home
   const ctrl = new MouseEvent('click', { bubbles: true, cancelable: true, ctrlKey: true })
   back.dispatchEvent(ctrl)
@@ -83,17 +77,5 @@ it('choosing a viewer asks for a file of its formats and opens it in that viewer
   fireEvent.click(within(target).getByRole('button', { name: /^Hex/ }))
   expect(openFilesIn).toHaveBeenLastCalledWith('hex')
   // the page stays until a file opens (cancelling leaves it as it was)
-  expect(ui.viewers).toBe(true)
-})
-
-it('Batch convert images opens the picture batch dialog without a Picture tab', async () => {
-  const target = show()
-  fireEvent.click(within(target).getByRole('button', { name: 'Batch convert images' }))
-  await vi.waitFor(() => expect(openBatch).toHaveBeenCalledTimes(1))
-  const [options] = vi.mocked(openBatch).mock.calls[0]!
-  // the UI language, read live, and the shell's export, which picks the destination
-  expect(options.lang()).toBe('en')
-  expect(options.exportFile).toBe(exportFromEditor)
-  expect(openFilesIn).not.toHaveBeenCalled()
   expect(ui.viewers).toBe(true)
 })

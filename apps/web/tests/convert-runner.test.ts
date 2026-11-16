@@ -2,7 +2,9 @@
 import { unzipSync } from 'fflate'
 import { beforeEach, expect, it, vi } from 'vitest'
 import type { EditorKind, SaveFormat } from '@gladoffice/platform'
-import type { ConversionChoice, ConversionTarget } from '../src/convert/conversion-types'
+import type { ConversionTarget, targetsFor } from '@gladoffice/platform/conversions'
+
+type ConversionChoice = ReturnType<typeof targetsFor>[number]
 
 /** what happened, in order: the runner's painted progress, hosts opened and removed */
 const events: string[] = []

@@ -14,11 +14,7 @@ import type { EditorConfig, TemplateLibrary } from './components/config'
 import type { DesignService } from './restyle/service'
 import type { StylePickerService } from './stylepicker/types'
 import { setTheme } from './components/host.svelte'
-import {
-  closeOverlays,
-  missingPictures,
-  toast,
-} from './components/overlays.svelte'
+import { closeOverlays, missingPictures, toast } from './components/overlays.svelte'
 import { ui } from './components/uiState.svelte'
 import { annotate } from './annotate/state.svelte'
 import { parseGladOfficeFile, safeFileName, serializeDoc } from './export/gladoffice-file'

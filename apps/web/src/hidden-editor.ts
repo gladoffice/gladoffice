@@ -62,7 +62,10 @@ export interface HiddenEditor {
   /** Save As `format` as an AI would: the editor asks nothing (agent-rpc.md) */
   save(format: string, settings?: EditorSaveOptions['settings']): Promise<EditorCapture>
   /** the workspace control's export */
-  exportAs(format: string, onProgress?: (done: number, total?: number) => void): Promise<EditorCapture>
+  exportAs(
+    format: string,
+    onProgress?: (done: number, total?: number) => void,
+  ): Promise<EditorCapture>
   saveFormats(): SaveFormat[]
   exportFormats(): Promise<SaveFormat[]>
   /** what the editor would have shown: a page kind's alerts */

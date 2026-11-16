@@ -222,12 +222,3 @@ export const pictureCodec: BatchCodec = {
   resize: resizePixels,
   encode: encodeAs,
 }
-
-/**
- * Batch convert images… outside the editor, in a modal (`./open.ts`), loaded on use. Kept
- * while the Other viewers page still opens it; it goes with that button
- * (docs/spec/conversions.md, 4 and 10).
- */
-export function openBatch(options: Parameters<typeof import('./open').openBatch>[0]): void {
-  void import('./open').then(({ openBatch: open }) => open(options))
-}

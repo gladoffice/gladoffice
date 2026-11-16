@@ -982,7 +982,7 @@ test('the picture batch dialog loads only on Batch convert', () => {
         '/r/packages/image-editor/src/batch/BatchDialog.svelte',
         '/r/packages/image-editor/src/batch/batch.ts',
       ],
-      'assets/batch-open.js': ['/r/packages/image-editor/src/batch/open.ts'],
+      'assets/batch-run.js': ['/r/packages/image-editor/src/batch/batch.ts'],
     },
     firstOpen: { image: ['assets/picture.js'] },
   }
@@ -992,10 +992,10 @@ test('the picture batch dialog loads only on Batch convert', () => {
   })
   assert.match(inPicture.join('\n'), /image first open: .*src\/batch\/BatchDialog\.svelte/)
   report.firstOpen.image.push('assets/batch.js')
-  report.initialJavaScript.push({ file: 'assets/batch-open.js' })
+  report.initialJavaScript.push({ file: 'assets/batch-run.js' })
   const errors = pictureBatchErrors(report)
   assert.equal(errors.length, 2)
-  assert.match(errors.join('\n'), /initial shell: .*src\/batch\/open\.ts/)
+  assert.match(errors.join('\n'), /initial shell: .*src\/batch\/batch\.ts/)
 })
 
 test('Batch convert loads with its page, never in the shell or a first open', () => {
@@ -1016,7 +1016,9 @@ test('Batch convert loads with its page, never in the shell or a first open', ()
     firstOpen: { docs: ['assets/docs.js'], slides: ['assets/browser.js'] },
   }
   assert.deepEqual(convertErrors(report, { onUse: { docs: ['assets/office-pdf.js'] } }), [])
-  const inDocs = convertErrors(report, { opening: { docs: ['assets/docs.js', 'assets/convert.js'] } })
+  const inDocs = convertErrors(report, {
+    opening: { docs: ['assets/docs.js', 'assets/convert.js'] },
+  })
   assert.equal(inDocs.length, 3)
   assert.match(inDocs.join('\n'), /runner entered the docs first open: .*convert\/runner\.ts/)
   assert.match(inDocs.join('\n'), /conversion table entered the docs first open/)

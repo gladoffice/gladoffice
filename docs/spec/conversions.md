@@ -252,8 +252,9 @@ the same `convertPictures` with the same options.
 
 As built (2026-11-12), in `packages/image-editor/src/batch/`: `batch.ts` (the plan and
 the run, with the codecs passed in: the editor's own from `@gladoffice/image-editor/codec`
-in the app), `BatchDialog.svelte`, and `open.ts` with `BatchModal.svelte`
-(`@gladoffice/image-editor/batch`) for use outside the editor.
+in the app; `uniqueName`, `pictureReasons` and `batchOutput` shared with Batch convert,
+section 10) and `BatchDialog.svelte`. `@gladoffice/image-editor/batch` is `batch.ts`, for
+the shell's Batch convert runner; `open.ts` and `BatchModal.svelte` are deleted (2026-11-16).
 
 - The dialog: Add images… (several at once; the picker accepts what the Image editor
   opens), the chosen files with a Remove button each, Format (Keep, PNG, JPEG, WebP, AVIF,
@@ -273,8 +274,8 @@ in the app), `BatchDialog.svelte`, and `open.ts` with `BatchModal.svelte`
 - In the Image tab the dialog opens beside the canvas like Image size and hands the result
   to the shell's export. (Until 2026-11-16 the Other viewers page opened it in a modal as
   **Batch convert images**; that button is gone, replaced by the Batch convert card and
-  page, section 10; `@gladoffice/image-editor/batch` and `BatchModal` are deleted with it
-  unless section 10 uses them.) The dialog, `batch.ts` and `fflate` load on use
+  page, section 10; `open.ts` and `BatchModal` are deleted with it, and
+  `@gladoffice/image-editor/batch` is now `batch.ts`.) The dialog, `batch.ts` and `fflate` load on use
   (`pictureBatchErrors` in `tools/check-web-build.mjs`).
 
 Acceptance (`packages/image-editor/tests/batch.test.ts`):
@@ -286,8 +287,7 @@ Acceptance (`packages/image-editor/tests/batch.test.ts`):
 
 The dialog (`packages/image-editor/tests/batch-dialog.test.ts`): `the batch dialog lists
 the chosen files and hands one ZIP to the export`, `WebP is not offered where the browser
-cannot write it`, `the batch dialog opens outside the editor in a modal and closes on
-Escape`, `the batch Convert shows each file's progress before that file is read`; the Other viewers page no longer has the tool (`apps/web/tests/components/viewers-page.test.ts`: `the
+cannot write it`, `the batch Convert shows each file's progress before that file is read`; the Other viewers page no longer has the tool (`apps/web/tests/components/viewers-page.test.ts`: `the
 Other viewers page has no Batch convert button`).
 
 E2E (`e2e/web/image-batch.spec.ts`): `Batch convert turns two PNG files into a ZIP of

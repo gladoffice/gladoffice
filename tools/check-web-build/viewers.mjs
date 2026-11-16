@@ -358,8 +358,8 @@ export function unknownFileErrors(report) {
 const pictureBatchModule = /packages\/image-editor\/src\/batch\//
 
 /**
- * Batch convert loads on its menu item or the Other viewers page's tool (conversions.md,
- * Budgets): none of `packages/image-editor/src/batch/` is in the initial shell or any
+ * The picture batch loads on its menu item or with the Batch convert page (conversions.md,
+ * 4 and 10.6): none of `packages/image-editor/src/batch/` is in the initial shell or any
  * editor's first open (the build's first-open lists and the preload's opening lists).
  */
 export function pictureBatchErrors(report, preload = {}) {
