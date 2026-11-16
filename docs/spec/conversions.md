@@ -670,8 +670,23 @@ nobody keeps a second copy.
   transparent, inert, `aria-hidden`, behind everything, initialized like a tab (light
   theme, the UI language, no AI, a new agent session id) but talking only to the runner:
   no tab, no recent file, no recovery copy, no notice. A page kind gets a platform whose
-  `dialogs` record an alert as the file's note and answer a confirm with its default, and
-  whose `files`, `settings` and `autosave` write nothing.
+  `dialogs` record an alert as the file's note and answer a confirm with its default (OK),
+  and whose `files`, `settings` and `autosave` write nothing (settings are still read).
+  API: `openHidden(file, kind, { lang, signal?, pageEditor?, mountTimeoutMs?, idleMs? })` →
+  `{ save(format, settings?), exportAs(format, onProgress?), saveFormats(), exportFormats(),
+  notes, dispose() }`; a failure is a `HiddenEditorError` (`timeout`, or `failed` with the
+  editor's own message), an abort an `AbortError`; `dispose()` settles once the frame or
+  container is gone. An island's Save As goes as the `serialize` message with `agent: true`
+  and `settings`; exports go through the workspace control's `exportAs` for both.
+- The runner (`apps/web/src/convert/runner.ts`): `convertFiles(jobs, { signal, progress,
+  settings })` → `{ files, skipped, canceled }`, each job a `File` and its chosen
+  `{ kind, target }`; `convertedOutput(files)` → the one file or `converted.zip`
+  (`batchOutput` of the picture batch, with its `uniqueName`). Its outputs carry the
+  editor's notes (alerts, `notices`). A target an editor writes only through its own dialog
+  (`via: 'ui'`) or no longer offers is skipped as "{format} is not offered for this file".
+- Pictures → PDF runs in the shell page: `@gladoffice/pdf/picture-pdf` (`pictureToPdf`, the
+  PDF editor's Add files decoding and `imagesToPdf`; PDFium's WebAssembly from the build's
+  own file, as the Image editor's PDF pages), loaded on use.
 - Once the editor has mounted, the runner calls `save({ format, agent: true, settings })`
   for a `save` target or the workspace control's `exportAs(format)` for an `export`
   target, waiting while the editor answers that it is not ready or busy (as
@@ -730,8 +745,11 @@ Batch convert page).
 
 The page, the runner, the hidden host, the capability table and `fflate` load when the page
 opens; nothing enters the shell's initial JavaScript or any editor's first open
-(`convertErrors` in `tools/check-web-build.mjs`). Each editor loads only when a file needs
-it, and is released after it. No budget is raised.
+(`convertErrors` in `tools/check-web-build.mjs`; `fflate` only stays out of the initial shell,
+since Design, Slides, PDF and Music already zip in their first open). Each editor loads only
+when a file needs it, and is released after it. No budget is raised. Acceptance
+(`tools/tests/check-web-build-lazy.test.mjs`): `Batch convert loads with its page, never in
+the shell or a first open`.
 
 ## CLI matrix
 

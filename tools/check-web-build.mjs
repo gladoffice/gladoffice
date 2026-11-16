@@ -38,6 +38,7 @@ import {
 } from './check-web-build/pictures.mjs'
 import {
   codeConvertErrors,
+  convertErrors,
   decoderErrors,
   decoderFile,
   MODEL3D_VIEWER_BROTLI,
@@ -115,6 +116,7 @@ export {
   codeConvertErrors,
   unknownFileErrors,
   pictureBatchErrors,
+  convertErrors,
 } from './check-web-build/viewers.mjs'
 export {
   hostLimitErrors,
@@ -163,6 +165,7 @@ async function main() {
   errors.push(...codeConvertErrors(report))
   errors.push(...unknownFileErrors(report))
   errors.push(...pictureBatchErrors(report, previewPreload))
+  errors.push(...convertErrors(report, previewPreload))
   errors.push(...pdfPictureDecoderErrors(report))
   console.log(
     `Picture formats (loaded on use): ${Object.entries(formats.sizes)

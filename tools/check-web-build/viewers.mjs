@@ -382,3 +382,40 @@ export function pictureBatchErrors(report, preload = {}) {
   }
   return errors
 }
+
+/** Batch convert's own code (conversions.md 10.6): the page's runner, the hidden host, the table */
+const convertModules = [
+  { name: 'The Batch convert runner', pattern: /apps\/web\/src\/convert\// },
+  { name: 'The hidden editor host', pattern: /apps\/web\/src\/hidden-editor\.ts$/ },
+  { name: 'The conversion table', pattern: /packages\/platform\/src\/conversions\.json$/ },
+  // several editors zip in their first open already (Design, Slides, PDF, Music)
+  { name: 'fflate', pattern: /node_modules\/fflate\//, initialOnly: true },
+]
+
+/**
+ * Batch convert loads with its page (conversions.md 10.6): its runner, the hidden editor
+ * host and the conversion table are in neither the initial shell nor any editor's first
+ * open (the build's first-open lists and the preload's opening lists), and fflate is not in
+ * the initial shell. An island's Office to PDF loads the host on use, which is no first open.
+ */
+export function convertErrors(report, preload = {}) {
+  const errors = []
+  const initial = new Set((report.initialJavaScript ?? []).map((entry) => entry.file))
+  const firstOpen = new Map()
+  for (const lists of [report.firstOpen ?? {}, preload.opening ?? {}])
+    for (const [kind, files] of Object.entries(lists))
+      for (const file of files)
+        firstOpen.set(file, [...new Set([...(firstOpen.get(file) ?? []), kind])])
+  for (const [chunk, modules] of Object.entries(report.modules)) {
+    const file = chunk.replace(/^worker:/, '')
+    for (const { name, pattern, initialOnly } of convertModules) {
+      const found = modules.map((id) => id.replaceAll('\\', '/')).find((id) => pattern.test(id))
+      if (!found) continue
+      if (initial.has(file)) errors.push(`${name} entered the initial shell: ${found}`)
+      if (!initialOnly)
+        for (const kind of firstOpen.get(file) ?? [])
+          errors.push(`${name} entered the ${kind} first open: ${found}`)
+    }
+  }
+  return errors
+}

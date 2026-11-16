@@ -1,0 +1,199 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * Batch convert's runner (docs/spec/conversions.md 10.3): files one at a time, each through
+ * the same code as a manual open and Save As or Export. Pictures go to the picture batch,
+ * pictures → PDF to the PDF editor's Images → PDF, everything else opens in its own editor
+ * in a hidden host. Loaded with the Batch convert page.
+ */
+import type { EditorCapture, OfficeFile } from '@gladoffice/platform'
+import { nextPaint } from '@gladoffice/platform/yield-to-main'
+import type { BatchFile, BatchTarget, Resize } from '@gladoffice/image-editor/batch'
+import { HiddenEditorError, openHidden, type HiddenEditor } from '../hidden-editor'
+import { currentLang, t } from '../i18n/runtime.svelte'
+import { pageEditors } from '../page-editors'
+import type { ConversionChoice } from './conversion-types'
+
+export interface ConvertJob {
+  file: File
+  /** the chosen kind and target (`targetsFor`); none when no kind opens the file */
+  choice?: ConversionChoice
+}
+
+/** the options the page asked for; everything else takes the editors' defaults */
+export interface ConvertSettings {
+  /** 1–100: the picture batch's JPEG, WebP and AVIF, and an editor's Save As quality */
+  quality?: number
+  /** pictures through the picture batch; none by default */
+  resize?: Resize
+  /** pictures → PDF: the PDF editor's Add files values (margin in mm) */
+  pdf?: { pageSize: 'fit' | 'a4' | 'letter'; margin: number }
+  /** sound → MP3 or Ogg, kbit/s */
+  bitrate?: number
+}
+
+export interface ConvertedFile extends BatchFile {
+  /** what the editor said about it: a lossy format, fallback fonts, an alert */
+  notes?: string[]
+}
+
+export interface ConvertResult {
+  files: ConvertedFile[]
+  skipped: { name: string; reason: string }[]
+  /** Cancel was pressed: nothing is to be exported */
+  canceled: boolean
+}
+
+interface ConvertOptions {
+  /** Cancel: the runner stops after the current file */
+  signal?: AbortSignal
+  /** the file being converted (from 1) of how many, painted before it is read */
+  progress?: (current: number, total: number, name: string) => void
+  settings?: ConvertSettings
+  /** the hidden host's limits (default 3 minutes to open, 2 without progress) */
+  mountTimeoutMs?: number
+  idleMs?: number
+}
+
+/** The PDF editor's Add files defaults (apps/pdf/src/app/add-files/model.ts). */
+const PDF_DEFAULTS = { pageSize: 'fit', margin: 10 } as const
+
+/** A target the editor does not offer for this file. */
+class NotOffered extends Error {}
+
+const stemOf = (name: string) => name.replace(/\.[^./\\]+$/, '') || name
+
+export async function convertFiles(
+  jobs: readonly ConvertJob[],
+  options: ConvertOptions = {},
+): Promise<ConvertResult> {
+  const { signal, settings = {} } = options
+  const result: ConvertResult = { files: [], skipped: [], canceled: false }
+  const batch = await import('@gladoffice/image-editor/batch')
+  const taken = new Set<string>()
+  for (const [i, job] of jobs.entries()) {
+    if (signal?.aborted) break
+    // the file's progress paints before it is read (shell.md, Long actions)
+    if (options.progress) {
+      options.progress(i + 1, jobs.length, job.file.name)
+      await nextPaint()
+    }
+    const { choice } = job
+    if (!choice || choice.target.via === 'ui') {
+      result.skipped.push({
+        name: job.file.name,
+        reason: choice
+          ? t('convertReasonNotOffered', { format: choice.target.ext.toUpperCase() })
+          : t('convertReasonCannot'),
+      })
+      continue
+    }
+    try {
+      const out = await convertOne(job.file, choice, settings, options, batch)
+      result.files.push({
+        name: batch.uniqueName(stemOf(job.file.name), choice.target.ext, taken),
+        bytes: out.bytes,
+        mimeType: out.mimeType,
+        ...(out.notes?.length ? { notes: out.notes } : {}),
+      })
+    } catch (error) {
+      result.skipped.push({ name: job.file.name, reason: reasonFor(error, choice) })
+    }
+  }
+  // a Cancel during the last file exports nothing either
+  result.canceled = !!signal?.aborted
+  return result
+}
+
+/** What is exported: one `converted.zip` (compressed outputs stored), one file as itself, or nothing. */
+export async function convertedOutput(files: readonly ConvertedFile[]): Promise<OfficeFile | null> {
+  const { batchOutput } = await import('@gladoffice/image-editor/batch')
+  const out = await batchOutput(files, {
+    name: 'converted.zip',
+    stored: (file) => COMPRESSED.has(file.name.split('.').pop()!.toLowerCase()),
+  })
+  return out && { id: crypto.randomUUID(), lastModified: Date.now(), ...out }
+}
+
+/** formats whose bytes are compressed already: deflating them again only costs time */
+const COMPRESSED = new Set(
+  'docx xlsx pptx xlsm pptm odt ods odp epub zip azw3 pdf png jpg jpeg webp avif gif ico mp3 m4a ogg opus flac mp4 webm woff2 glb gladmusic'.split(
+    ' ',
+  ),
+)
+
+function reasonFor(error: unknown, choice: ConversionChoice): string {
+  if (error instanceof NotOffered)
+    return t('convertReasonNotOffered', { format: choice.target.ext.toUpperCase() })
+  if (error instanceof HiddenEditorError)
+    return error.reason === 'timeout'
+      ? t('convertReasonTooLong')
+      : error.message || t('convertReasonOpenFailed')
+  return (error instanceof Error && error.message) || t('convertReasonOpenFailed')
+}
+
+type BatchModule = typeof import('@gladoffice/image-editor/batch')
+
+async function convertOne(
+  file: File,
+  { kind, target }: ConversionChoice,
+  settings: ConvertSettings,
+  options: ConvertOptions,
+  batch: BatchModule,
+): Promise<{ bytes: Uint8Array; mimeType: string; notes?: string[] }> {
+  if (target.via === 'picture-batch') {
+    const done = await batch.convertPictures(
+      [file],
+      {
+        target: target.id as BatchTarget,
+        quality: settings.quality,
+        resize: settings.resize ?? { mode: 'none' },
+        reason: await batch.pictureReasons(currentLang()),
+      },
+      batch.pictureCodec,
+    )
+    if (!done.files[0]) throw new Error(done.skipped[0]?.reason)
+    return done.files[0]
+  }
+  const bytes = new Uint8Array(await file.arrayBuffer())
+  if (target.via === 'pictures-to-pdf') {
+    const { pictureToPdf } = await import('@gladoffice/pdf/picture-pdf')
+    const pdf = await pictureToPdf({ name: file.name, bytes }, settings.pdf ?? PDF_DEFAULTS).catch(
+      () => {
+        throw new Error(t('convertReasonOpenFailed'))
+      },
+    )
+    return { bytes: pdf, mimeType: 'application/pdf' }
+  }
+  const pageEditor = pageEditors[kind]
+  const editor: HiddenEditor = await openHidden(
+    { id: crypto.randomUUID(), name: file.name, bytes, mimeType: file.type, lastModified: file.lastModified },
+    kind,
+    {
+      lang: currentLang(),
+      ...(pageEditor ? { pageEditor } : {}),
+      ...(options.mountTimeoutMs !== undefined ? { mountTimeoutMs: options.mountTimeoutMs } : {}),
+      ...(options.idleMs !== undefined ? { idleMs: options.idleMs } : {}),
+    },
+  )
+  try {
+    let out: EditorCapture
+    if (target.via === 'save') {
+      if (!editor.saveFormats().some((format) => format.id === target.id)) throw new NotOffered()
+      const { quality, bitrate } = settings
+      const given = {
+        ...(quality !== undefined ? { quality } : {}),
+        ...(bitrate !== undefined ? { bitrate } : {}),
+      }
+      out = await editor.save(target.id, Object.keys(given).length ? given : undefined)
+    } else {
+      if (!(await editor.exportFormats()).some((format) => format.id === target.id))
+        throw new NotOffered()
+      out = await editor.exportAs(target.id)
+    }
+    const notes = [...editor.notes, ...(out.notices ?? [])]
+    return { bytes: out.bytes, mimeType: out.mimeType, ...(notes.length ? { notes } : {}) }
+  } finally {
+    // removed before the next file opens: one host at a time
+    await editor.dispose()
+  }
+}
