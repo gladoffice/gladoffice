@@ -469,29 +469,55 @@ file over half its size limit, a subject far from the edges.
   angle from the gradient line, stops and opacities kept), stroke, stroke width (scaled
   with the asset), caps and joins, and opacity. Circles, ellipses, rects, lines, polygons
   and polylines become paths. A `none` rig asset is one group of shapes.
-- Placed as a picture would be: into the selected empty placeholder, else centred on the
-  page at the source's width; the whole insert is one undo step. The SVG assets that are
-  the SVG Vector editor's own files (the current samples) are still placed as SVG
-  pictures, as today (svg-editor.md, SVG assets).
-- **Recolour:** every shape keeps its swatch reference (`swatch`), and the asset group keeps
-  the asset's swatches (`assetSwatches`). With the asset group (or anything inside it)
-  selected, the properties panel shows the same swatch rows as the SVG Vector editor's
-  Swatches tab (section 10, the same `recolourSwatch`), and a change recolours every shape
-  of that group that names the swatch, one undo step. A shape recoloured by hand drops its
-  reference, as in section 10. No other new control.
-- **Per-part motion:** each part group keeps its bone's pivot (`pivot`, in the group's own
-  box, 0–100 %), and a Custom motion step on a part turns it about that pivot (the
-  keyframes' `origin` defaults to it). The asset group keeps the rig (`assetRig`: the rig
-  id and each bone's parent, pivot and end), so the motion library (section 6 and the
-  Motion library) can later be applied there as keyframes per part, the chain baked by
-  forward kinematics; that step is not part of this branch.
-- The converter is pure (no DOM): it parses the asset's markup with the checker's rules
-  (`tools/svg-assets/lib`'s format, re-implemented or shared through a package export, never
-  imported across workspaces by path) and builds the elements; artboard reaches it, like
-  the SVG assets source, through its host capabilities (architecture.md, Artboard
-  capabilities), and it loads only when an asset is inserted.
-- Every export draws the elements as it draws shapes and groups today (PowerPoint gets
-  freeforms in a group).
+  - Painted shapes outside any bone group (a `parts` or `none` asset) sit directly in the
+    asset group, in draw order; a plain `<g>` inside a bone group is flattened, its paint
+    inherited. Every group's box is the tight box of what it holds; the asset is scaled
+    uniformly, its viewBox width becoming the width a picture of it would get.
+  - `fill-opacity`, `stroke-opacity` and `stop-opacity` become the alpha of the colour
+    (`#rrggbbaa`); `opacity` is the element's opacity. A `stroke-dasharray` makes the
+    stroke dashed. A stroke painted with a gradient takes the gradient's first stop.
+- Placed as a picture would be: into the selected empty placeholder (the asset fitted
+  inside its box and centred; the group takes the placeholder's place in the stacking
+  order), else centred on the visible page at the source's width; a drop on the canvas
+  goes where it is dropped, or into the empty placeholder under the pointer. The whole
+  insert is one undo step and selects the asset group. An uploaded asset file is kept in
+  Uploads as every picture is, and clicking it inserts it natively. The SVG assets that
+  are the SVG Vector editor's own files (the current samples, without the metadata) are
+  still placed as SVG pictures, as today (svg-editor.md, SVG assets); so is the AI's
+  `svg_asset_insert`, for now.
+- **Recolour:** every shape keeps its swatch references (`swatch`: `{ fill, stroke, stops }`,
+  each a reference as `data-gladoffice-swatch` writes it, `primary` or `primary.shade`;
+  `stops` one per gradient stop), and the asset group keeps the asset's swatches
+  (`assetSwatches`, section 3). With the asset group (or anything inside it) selected, the
+  context toolbar (the design editor's properties bar) shows the swatches as in the SVG
+  Vector editor's Swatches tab (section 10): per swatch a chip of its base colour and a
+  smaller chip per tone, each titled with its reference, opening the editor's existing
+  colour picker. Changing a base recolours its tones with the same `recolourSwatch`
+  (`@gladoffice/ui/swatches`), and every fill, stroke and gradient stop of that group that
+  names the swatch or a tone changes with it (its alpha kept), one undo step (a drag in
+  the picker is one step). Changing a tone sets that tone only. A shape whose fill or
+  stroke is changed by hand (an edit that marks it as the user's own, `utils/custom.ts`)
+  drops that reference, as in section 10. No other new control, no new UI string.
+- **Per-part motion:** each part group keeps its bone's pivot (`pivot`: `[x, y]` in % of
+  the group's own box, normally 0–100), and a Custom motion step on a part turns it about
+  that pivot: a `keyframes` step on a group with a `pivot` and no `params.origin` is
+  computed with `origin` at the pivot (the effect context, so every renderer plays it).
+  The asset group keeps the rig (`assetRig`: `{ id, bones }`, each bone's `parent`, `pivot`
+  and `end` in % of the asset group's box; `end` is the pivot of the rig's `next` bone,
+  else the bone's own `tip`), so the motion library (section 6 and the Motion library) can
+  later be applied there as keyframes per part, the chain baked by forward kinematics;
+  that step is not part of this branch.
+- The converter (`packages/artboard/src/media/svg-asset-native.ts`) is pure (no DOM): it
+  parses the asset's markup with its own small reader of the format of sections 1–2 (the
+  checker's `tools/svg-assets/lib` stays a tool; the standard rigs' parents and `next`
+  bones are a short table in the converter, matching `tools/svg-assets/rigs`) and builds
+  the elements. It needs nothing outside artboard but `@gladoffice/ui/swatches`, so it is
+  no host capability: it is a lazy module in the SVG assets source's chunk
+  (`media/svgAssets.ts`), loaded when that source opens or when a dropped or uploaded SVG
+  carries the asset metadata, never in a first open.
+- Every export draws the elements as it draws shapes and groups today. PowerPoint gets one
+  freeform per shape, in draw order, with its colours, gradient and alpha: its export
+  flattens every group (pptx-mapping.md, Groups), so the parts are not PowerPoint groups.
 
 ## Acceptance
 
@@ -534,7 +560,10 @@ per bone group in draw order`, `every SVG shape becomes a freeform shape with it
 stroke and opacity`, `a linear gradient is approximated in the shape's box`, `an asset fills
 the selected placeholder as one undo step`, `an editor-file SVG asset is still placed as a
 picture`, `recolouring a swatch in the properties panel recolours every shape that names
-it`, `a part keeps its pivot and a Custom motion step turns it about the pivot`, `the
-converter loads only when an asset is inserted` (check-web-build budgets unchanged); E2E
+it`, `a colour set by hand drops the shape's swatch reference`, `a part keeps its pivot and a
+Custom motion step turns it about the pivot`, `the asset group keeps the rig with each
+bone's parent, pivot and end`, `the converter loads only when an asset is inserted`
+(check-web-build budgets unchanged); (`packages/pptx-artboard/tests`) `an inserted asset
+exports as freeforms in draw order`; E2E
 `e2e/web/svg-assets.spec.ts`: `a library asset inserts as native shapes and recolours by
 swatch`.

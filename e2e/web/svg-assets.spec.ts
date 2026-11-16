@@ -8,6 +8,7 @@ import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { expect, test, type FrameLocator, type Page, type TestInfo } from '@playwright/test'
 import { createDocument, createImage } from '../../packages/artboard/src/utils/factory'
+import { recolourSwatch } from '../../packages/ui/src/swatches'
 import { dropFile, editor, fallbackFileApis, featureSvg, featureSvgOff, repoRoot } from './helpers'
 
 test.setTimeout(240_000)
@@ -133,6 +134,43 @@ test.describe('the SVG assets source', () => {
       return changed
     }, video.toString('base64'))
     expect(differs).toBeGreaterThan(50)
+  })
+})
+
+test.describe('SVG library assets go in as native elements', () => {
+  test.skip(!featureSvg, featureSvgOff)
+
+  test('a library asset inserts as native shapes and recolours by swatch', async ({ page }) => {
+    const crate = readFileSync(
+      join(repoRoot, 'packages/artboard/src/media/fixtures/objects-crate-shaded-game.svg'),
+    )
+    await page.goto('/')
+    await page.getByRole('link', { name: 'New Design', exact: true }).click()
+    const frame = await editor(page, 'design')
+    await frame.getByRole('button', { name: 'Uploads', exact: true }).first().click()
+    await frame.locator('[data-uploads-input]').setInputFiles({
+      name: 'crate.svg',
+      mimeType: 'image/svg+xml',
+      buffer: crate,
+    })
+    await frame.locator('[data-upload="image"]').first().click()
+    // four freeform shapes (the box, the lid, its knob, a rule), no picture
+    const canvas = frame.locator('.artboard-viewport')
+    const shapes = canvas.locator('[data-el-type="shape"]:not([data-page-thumb] *)')
+    await expect(shapes).toHaveCount(4)
+    await expect(pictures(frame)).toHaveCount(0)
+    await expect(canvas.locator('[data-el-type="group"]:not([data-page-thumb] *)')).toHaveCount(2)
+    // the asset group is selected: its swatches are in the toolbar
+    const swatches = frame.locator('[data-asset-swatches]')
+    await expect(swatches.locator('[data-asset-swatch]')).toHaveCount(4)
+    await swatches.locator('[data-asset-swatch="wood"] button[title="wood"]').click()
+    await frame.locator('.hex-input').fill('#2f6b57')
+    // the box names wood's shade: it takes the shade of the new colour
+    const shade = recolourSwatch(
+      { id: 'wood', color: '#A0522D', tones: { shade: '#6B3410' } },
+      '#2f6b57',
+    ).tones!.shade!
+    await expect(shapes.locator(`path[fill="${shade}"]`)).toHaveCount(1)
   })
 })
 

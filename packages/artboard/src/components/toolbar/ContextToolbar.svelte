@@ -52,6 +52,8 @@
   import Model3dControls from '../../model3d/Model3dControls.svelte'
   import FormControls from './FormControls.svelte'
   import TextControls from './TextControls.svelte'
+  import AssetSwatches from './AssetSwatches.svelte'
+  import { assetGroupOf } from '../../utils/assetSwatches'
   import { GHOST_BTN } from './shared'
   import { preview } from '../responsive/preview.svelte'
   import { keepsItsGroup, writeLayout } from '../responsive/actions'
@@ -68,6 +70,8 @@
   const first = $derived(els[0])
   const single = $derived(els.length === 1)
   const allOf = (type: string) => els.every((e) => e.type === type)
+  /** a native SVG asset the selection is in: its swatches (svg-asset-library.md, 11) */
+  const asset = $derived(single && first ? assetGroupOf(editor.page.elements, first.id) : null)
   /** Position's fields at a preview width: the element there (its offsets as stored, its
    * size as laid out), written to that breakpoint */
   const shownBox = $derived.by(() => {
@@ -145,6 +149,9 @@
       <LineControls els={els as LineElement[]} {ids} />
     {/if}
 
+    {#if asset}
+      <AssetSwatches group={asset} />
+    {/if}
     {#if single && first.type === 'group'}
       {@const kept = keepsItsGroup(first.id)}
       <!-- its kind, a layout frame's background, auto layout on or off (Layout frames) -->

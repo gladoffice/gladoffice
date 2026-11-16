@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 500" width="1000" height="500">
+  <metadata><gladoffice:asset xmlns:gladoffice="https://gladoffice.com/ns/svg-asset/1">{"format":1,"id":"objects-crate-shaded-game","name":"Crate","tags":["crate","box","wood"],"category":"objects","style":"shaded-game","view":"side","rig":"parts","ground":450,"size":{"class":"object-small","height":400},"swatches":[{"id":"wood","color":"#A0522D","tones":{"shade":"#6B3410"}},{"id":"outline","color":"#222222"},{"id":"accent","color":"#E47869"},{"id":"light","color":"#F3F5E9"}],"bones":{"lid":{"parent":null,"pivot":[100,300],"tip":[900,300],"hint":"rotate -30..0"}},"poses":{},"author":"test"}</gladoffice:asset></metadata>
+  <defs>
+    <linearGradient id="wood-fall" x1="0" y1="100" x2="0" y2="300" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#A0522D" data-gladoffice-swatch="wood" />
+      <stop offset="1" stop-color="#6B3410" stop-opacity="0.5" data-gladoffice-swatch="wood.shade" />
+    </linearGradient>
+  </defs>
+  <rect x="100" y="300" width="800" height="150" fill="#6B3410" stroke="#222222" stroke-width="10" stroke-linejoin="round" stroke-linecap="round" data-gladoffice-swatch="wood.shade" />
+  <g data-gladoffice-bone="lid">
+    <rect x="100" y="100" width="800" height="200" rx="20" fill="url(#wood-fall)" fill-rule="evenodd" />
+    <circle cx="500" cy="200" r="40" fill="#E47869" fill-opacity="0.5" opacity="0.8" data-gladoffice-swatch="accent" />
+  </g>
+  <line x1="100" y1="460" x2="900" y2="460" stroke="#F3F5E9" stroke-width="4" stroke-dasharray="8 8" data-gladoffice-swatch="light" />
+</svg>
