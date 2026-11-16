@@ -225,54 +225,68 @@ checker refuses a `size.height` outside its class's range and an unknown class. 
 subject with no fitting class takes the nearest one; new classes are added to the chart,
 never invented in an asset. The classes:
 
-| Class           | Height (mm) | Class           | Height (mm)       |
-| --------------- | ----------- | --------------- | ----------------- |
-| person-adult    | 1,550–1,950 | kitchenware     | 30–400            |
-| person-child    | 900–1,450   | instrument      | 200–1,900         |
-| person-toddler  | 700–950     | sports-ball     | 60–300            |
-| character-small | 600–1,300   | food            | 10–300            |
-| character-large | 2,000–4,000 | plant-pot       | 300–1,800         |
-| dog-small       | 250–450     | clock           | 200–400           |
-| dog-medium      | 450–850     | camera          | 60–150            |
-| dog-large       | 800–1,100   | headphones      | 150–250           |
-| cat             | 230–450     | key             | 40–100            |
-| horse           | 1,600–2,500 | gift            | 100–500           |
-| cow             | 1,300–1,900 | trophy          | 200–500           |
-| rabbit          | 150–400     | sign            | 400–3,000         |
-| fox             | 350–550     | bicycle         | 950–1,150         |
-| wolf            | 650–1,000   | cargo-bike      | 1,000–1,250       |
-| bear            | 900–1,600   | scooter         | 1,000–1,300       |
-| bird-small      | 100–250     | motorbike       | 1,050–1,400       |
-| bird-large      | 300–1,200   | car             | 1,350–1,700       |
-| fish            | 50–600      | van             | 1,800–2,500       |
-| insect          | 5–120       | truck           | 2,800–4,200       |
-| creature-small  | 150–900     | bus             | 2,800–3,300       |
-| creature-large  | 900–6,000   | tram            | 3,200–3,800       |
-| cup             | 80–130      | train           | 3,500–4,500       |
-| mug             | 80–120      | boat            | 800–6,000         |
-| bottle          | 180–350     | ship            | 8,000–40,000      |
-| phone           | 120–170     | plane-small     | 2,000–4,000       |
-| tablet          | 180–280     | airliner        | 10,000–20,000     |
-| laptop          | 200–260     | helicopter      | 3,000–4,500       |
-| monitor         | 350–600     | rocket          | 10,000–110,000    |
-| book            | 150–300     | balloon         | 15,000–25,000     |
-| bag             | 250–500     | house           | 5,000–10,000      |
-| backpack        | 400–550     | shopfront       | 3,000–5,500       |
-| suitcase        | 500–800     | building-tall   | 15,000–120,000    |
-| chair           | 750–1,100   | tower           | 20,000–330,000    |
-| office-chair    | 900–1,250   | tent            | 1,000–2,500       |
-| table           | 700–780     | bridge          | 5,000–80,000      |
-| desk            | 700–780     | scene-street    | 3,000–20,000      |
-| sofa            | 700–950     | scene-interior  | 2,400–4,000       |
-| bed             | 500–1,100   | scene-landscape | 10,000–9,000,000  |
-| lamp-desk       | 350–600     | tree            | 3,000–25,000      |
-| lamp-floor      | 1,400–1,900 | bush            | 400–2,500         |
-| door            | 1,950–2,400 | flower          | 150–1,000         |
-| window          | 900–1,800   | cactus          | 150–3,000         |
-| umbrella        | 800–1,100   | potted-plant    | 300–1,800         |
-| box             | 100–800     | rock            | 100–3,000         |
-| chest           | 350–700     | mountain        | 300,000–9,000,000 |
-| tool-hand       | 150–450     | cloud           | 200,000–2,000,000 |
+| Class           | Height (mm) | Class            | Height (mm)       |
+| --------------- | ----------- | ---------------- | ----------------- |
+| person-adult    | 1,550–1,950 | scooter          | 1,000–1,300       |
+| person-child    | 900–1,450   | motorbike        | 1,050–1,400       |
+| person-toddler  | 700–950     | car              | 1,350–1,700       |
+| character-small | 600–1,300   | van              | 1,800–2,500       |
+| character-large | 2,000–4,000 | truck            | 2,800–4,200       |
+| dog-small       | 250–450     | bus              | 2,800–3,300       |
+| dog-medium      | 450–850     | tram             | 3,200–3,800       |
+| dog-large       | 800–1,100   | train            | 3,500–4,500       |
+| cat             | 230–450     | boat             | 800–6,000         |
+| horse           | 1,600–2,500 | ship             | 8,000–40,000      |
+| cow             | 1,300–1,900 | plane-small      | 2,000–4,000       |
+| rabbit          | 150–400     | airliner         | 10,000–20,000     |
+| fox             | 350–550     | helicopter       | 3,000–4,500       |
+| wolf            | 650–1,000   | rocket           | 10,000–110,000    |
+| bear            | 900–1,600   | balloon          | 15,000–25,000     |
+| bird-small      | 100–250     | house            | 5,000–10,000      |
+| bird-large      | 300–1,200   | shopfront        | 3,000–5,500       |
+| fish            | 50–600      | building-tall    | 15,000–120,000    |
+| insect          | 5–120       | tower            | 20,000–330,000    |
+| creature-small  | 150–900     | tent             | 1,000–2,500       |
+| creature-large  | 900–6,000   | bridge           | 5,000–80,000      |
+| cup             | 80–130      | scene-street     | 3,000–20,000      |
+| mug             | 80–120      | scene-interior   | 2,400–4,000       |
+| bottle          | 180–350     | scene-landscape  | 10,000–9,000,000  |
+| phone           | 120–170     | tree             | 3,000–25,000      |
+| tablet          | 180–280     | bush             | 400–2,500         |
+| laptop          | 200–260     | flower           | 150–1,000         |
+| monitor         | 350–600     | cactus           | 150–3,000         |
+| book            | 150–300     | potted-plant     | 300–1,800         |
+| bag             | 250–500     | rock             | 100–3,000         |
+| backpack        | 400–550     | mountain         | 300,000–9,000,000 |
+| suitcase        | 500–800     | cloud            | 200,000–2,000,000 |
+| chair           | 750–1,100   | appliance        | 200–1,900         |
+| office-chair    | 900–1,250   | big-cat          | 800–1,300         |
+| table           | 700–780     | bin              | 300–1,200         |
+| desk            | 700–780     | clothing         | 20–1,500          |
+| sofa            | 700–950     | coral            | 50–2,000          |
+| bed             | 500–1,100   | fire             | 100–1,500         |
+| lamp-desk       | 350–600     | fungus           | 20–400            |
+| lamp-floor      | 1,400–1,900 | furniture-low    | 300–1,200         |
+| door            | 1,950–2,400 | game-prop        | 20–2,200          |
+| window          | 900–1,800   | grass            | 50–2,000          |
+| umbrella        | 800–1,100   | large-mammal     | 1,500–6,000       |
+| box             | 100–800     | leaf             | 10–500            |
+| chest           | 350–700     | livestock        | 600–1,300         |
+| tool-hand       | 150–450     | medical          | 20–2,000          |
+| kitchenware     | 30–400      | person-baby      | 300–750           |
+| instrument      | 200–1,900   | person-seated    | 1,000–1,450       |
+| sports-ball     | 60–300      | primate          | 300–1,800         |
+| food            | 10–300      | reptile          | 20–1,000          |
+| plant-pot       | 300–1,800   | science          | 20–2,000          |
+| clock           | 200–400     | screen           | 400–2,000         |
+| camera          | 60–150      | small-mammal     | 30–300            |
+| headphones      | 150–250     | sports-gear      | 20–2,000          |
+| key             | 40–100      | stationery       | 5–400             |
+| gift            | 100–500     | storage          | 600–2,200         |
+| trophy          | 200–500     | street-furniture | 500–6,000         |
+| sign            | 400–3,000   | tool-large       | 500–3,000         |
+| bicycle         | 950–1,150   | toy              | 20–900            |
+| cargo-bike      | 1,000–1,250 | water            | 300–30,000        |
 
 The height is the overall height of what is drawn (an animal standing, head up; a car
 to its roof). `size` is `null` for symbols and icon views, which have no real size; a
@@ -571,6 +585,60 @@ document opened from an asset (section 11):
   `asset` says which. Choosing one applies it at the playhead as one undo step and shows
   Animate mode. Nothing else in the UI is new.
 
+## 12. Swatch panel (SVG Vector editor)
+
+- A document with swatches (an opened asset, section 7; the project model's optional
+  `swatches`, saved in the editor's metadata) shows a **Swatches** tab beside Layers and
+  Bones. A document without swatches has no such tab; nothing else in the editor changes.
+- The tab lists each swatch as a row: a chip of its base colour, its id (the role name, as
+  written), and a smaller chip per tone. Clicking a chip opens the editor's existing colour
+  picker for it.
+- **Changing a base colour** recolours every element whose `data-gladoffice-swatch` names
+  the swatch or one of its tones: the base takes the new colour, each tone the colour
+  `recolourSwatch` (`@gladoffice/ui/swatches`) gives it (section 3), and every fill, stroke
+  and gradient stop that names them changes with it. **Changing a tone** sets that tone only,
+  and the elements that name it. Each change is one undo step; a drag in the picker is one
+  step when released.
+- A colour set by hand on an element (Properties) keeps its swatch reference only while it
+  equals the swatch's colour; setting another colour removes the element's
+  `data-gladoffice-swatch`, so later swatch changes leave it alone.
+- Saved files keep the swatches and the references; the animated export and every other
+  export draw the colours, as they do today.
+
+## 13. Native insert (Design, Slides, Website & App, Video)
+
+- An asset in this format (it has `<gladoffice:asset>` metadata) chosen from the SVG assets
+  source, or dropped or uploaded as a file, is inserted as **native elements**, not as one
+  SVG picture: one group element named after the asset, holding one group per bone group
+  of the file, in the file's draw order, each named after its bone (`thigh-r`); inside, one
+  freeform shape (`ShapeElement` with `path`, the outline in its own box, `fillRule` kept)
+  per SVG shape, with its fill (solid, or a linear gradient approximated in the shape's box:
+  angle from the gradient line, stops and opacities kept), stroke, stroke width (scaled
+  with the asset), caps and joins, and opacity. Circles, ellipses, rects, lines, polygons
+  and polylines become paths. A `none` rig asset is one group of shapes.
+- Placed as a picture would be: into the selected empty placeholder, else centred on the
+  page at the source's width; the whole insert is one undo step. The SVG assets that are
+  the SVG Vector editor's own files (the current samples) are still placed as SVG
+  pictures, as today (svg-editor.md, SVG assets).
+- **Recolour:** every shape keeps its swatch reference (`swatch`), and the asset group keeps
+  the asset's swatches (`assetSwatches`). With the asset group (or anything inside it)
+  selected, the properties panel shows the same swatch rows as the SVG Vector editor's
+  Swatches tab (section 12, the same `recolourSwatch`), and a change recolours every shape
+  of that group that names the swatch, one undo step. A shape recoloured by hand drops its
+  reference, as in section 12. No other new control.
+- **Per-part motion:** each part group keeps its bone's pivot (`pivot`, in the group's own
+  box, 0–100 %), and a Custom motion step on a part turns it about that pivot (the
+  keyframes' `origin` defaults to it). The asset group keeps the rig (`assetRig`: the rig
+  id and each bone's parent, pivot and end), so the motion library (section 6 and section 10) can later be applied there as keyframes per part, the chain baked by
+  forward kinematics; that step is not part of this branch.
+- The converter is pure (no DOM): it parses the asset's markup with the checker's rules
+  (`tools/svg-assets/lib`'s format, re-implemented or shared through a package export, never
+  imported across workspaces by path) and builds the elements; artboard reaches it, like
+  the SVG assets source, through its host capabilities (architecture.md, Artboard
+  capabilities), and it loads only when an asset is inserted.
+- Every export draws the elements as it draws shapes and groups today (PowerPoint gets
+  freeforms in a group).
+
 ## Acceptance
 
 `tools/svg-assets/tests/check.test.mjs` (`node --test`):
@@ -617,3 +685,20 @@ The motion library (`apps/svg/src/library/motion.test.ts`,
 
 Later in this line (each with its tests): the swatch panel (`changing a swatch recolours every use in one undo step`),
 native insert (`an asset inserts as one group per bone group`).
+
+Swatch panel (`apps/svg`): `a document with swatches shows the Swatches tab and one without
+does not`, `changing a swatch recolours every use in one undo step`, `changing a base colour
+moves its tones by the same HSL offset`, `changing a tone recolours only the elements that
+name it`, `a colour set by hand drops the element's swatch reference`, `swatches survive save
+and reopen`; (`packages/ui/tests/swatches.test.ts`) `recolouring a swatch keeps each tone
+offset from the base in HSL`, `a reference names a base or a tone`.
+
+Native insert (`packages/artboard` and the host): `an asset inserts as one group with a group
+per bone group in draw order`, `every SVG shape becomes a freeform shape with its fill,
+stroke and opacity`, `a linear gradient is approximated in the shape's box`, `an asset fills
+the selected placeholder as one undo step`, `an editor-file SVG asset is still placed as a
+picture`, `recolouring a swatch in the properties panel recolours every shape that names
+it`, `a part keeps its pivot and a Custom motion step turns it about the pivot`, `the
+converter loads only when an asset is inserted` (check-web-build budgets unchanged); E2E
+`e2e/web/svg-assets.spec.ts`: `a library asset inserts as native shapes and recolours by
+swatch`.
