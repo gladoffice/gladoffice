@@ -551,6 +551,8 @@ document opened from an asset (section 11):
   the rig's `next` bone, else its `tip`) gives the rotation, and that distance the length.
   A bone with no end (the root) has length 0 and rotation 0. Bone ids and names are the
   metadata's ids.
+- A viewBox that does not start at `0 0` (an asset framed in a wider scene) moves the
+  bones with the parts, so they stay on them.
 - **IK** of the standard rig: for each of the rig's `ik` entries, a two-bone constraint
   (id from the rig) with a zero-length root target bone named as the rig says
   (`foot-l-target`…) at the chain's tip (svg-bones.md, Add IK). Bend: a limb drawn
@@ -598,6 +600,7 @@ The importer (`apps/svg/src/library/asset-import.test.ts`):
 
 - `opening an asset builds its rig, IK and swatches`
 - `opening an asset moves nothing in the setup pose`
+- `an asset framed by a wider viewBox keeps its bones on its parts`
 - `an opened asset saves as the editor's own file and keeps its swatches`
 
 The motion library (`apps/svg/src/library/motion.test.ts`,
