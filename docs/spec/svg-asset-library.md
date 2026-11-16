@@ -217,7 +217,10 @@ scenes, ~150), `nature` (~120), `symbols` (decorations and symbols, ~120).
 
 **Scale.** A humanoid on the standard rig is drawn at **2 mm per viewBox unit** in a
 1000 × 1000 box with the ground at 940, so every person in the library has the same scale
-(an adult of 1,720 mm stands 860 units tall). **Padding** (one rule, the checker's
+(an adult of 1,720 mm stands 860 units tall). A humanoid of the class `character-large` (a giant, a mech: taller than the
+1,880 mm the box holds at that scale) instead fills the box (at least 800 units tall) and
+states its real height in `size`; hosts place it in scale from that (P2 packaging,
+2026-11-16). **Padding** (one rule, the checker's
 `padding` error; P1 review, 2026-11-16): an asset without a standard rig is framed tightly,
 its drawing spanning at least 80 % of the box on at least one axis (the box is fitted to
 the subject; the other axis may keep room, a pin's shadow or a car's road line); assets on a
@@ -709,6 +712,7 @@ document opened from an asset (section 11):
 - `a gradient-filled shape may have an outline stroke`
 - `a drawing that spans less than 80 % of its box on both axes fails`
 - `a long prop held in a hand warns`
+- `a character-large humanoid fills the box instead of 2 mm per unit`
 - `posing an asset rotates each bone group about its pivot down the chain`
 - `a folder report lists every asset with its verdict`
 - `the rig files are consistent: parents exist, no cycles, poses name known bones`

@@ -452,3 +452,12 @@ test('a long prop held in a hand warns', () => {
   )
   assert.ok(!checkAsset(knife, PERSON_FILE).warnings.some((w) => w.rule === 'held-prop'))
 })
+
+test('a character-large humanoid fills the box instead of 2 mm per unit', () => {
+  // The fixture person is 784 units tall: a giant must fill the box (at least 800).
+  const giant = withMeta((m) => (m.size = { class: 'character-large', height: 3900 }))
+  const scale = checkAsset(giant, PERSON_FILE).errors.filter((e) => e.rule === 'scale')
+  assert.equal(scale.length, 1)
+  assert.match(scale[0].message, /fills the box/)
+  assert.doesNotMatch(scale[0].message, /2 mm per unit/)
+})
