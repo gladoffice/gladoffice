@@ -3,7 +3,7 @@
 // GIF export), as data: the layers in paint order, what moves each, which effects the
 // compositor draws from a layer's picture and which the player must show frame by frame.
 // Pure: the model, the timeline and the planned click times (layers.ts renders them).
-import type { CanvasElement, Page } from '../../types'
+import type { CanvasElement, Page, ShapeElement } from '../../types'
 import type { MotionFrame } from '../../animation/frame'
 import { groupEnd, type Step, type Timeline } from '../../animation/timeline'
 import { TRANSITIONS } from '../../animation/effects/transitions'
@@ -11,6 +11,7 @@ import type { VideoPlan } from './plan'
 import { movingModel } from './model3d'
 import { svgArtworkOf } from '../../media/artwork'
 import { imageMask } from '../../utils/mask'
+import { vectorOf, vectorParts, vectorShape } from './stroke-plan'
 import {
   IDENTITY,
   mul,
@@ -127,17 +128,20 @@ export const glyphStep = (s: Step, scaled = true): boolean =>
  * an outline, a text mark or a fill, a picture moving in a frame that is not plain).
  * `framed` says which elements' pictures sit in a plain frame, `lettered` which are
  * unturned text whose `glyphStep`s are drawn from pictures of the text (absent: none),
- * `scaled` whether segments that scale or turn are among them.
+ * `scaled` whether segments that scale or turn are among them, `vectors` which are plain
+ * shapes whose drawing strokes the compositor strokes itself (stroke-plan.ts).
  */
 export const sampledStep = (
   s: Step,
   framed: Framed = noFrames,
   lettered: Framed = noFrames,
   scaled = true,
+  vectors: Framed = noFrames,
 ): boolean =>
   !(lettered(s.id) && glyphStep(s, scaled)) &&
   (!!(s.seg || s.ov || s.sty) ||
-    (s.parts ?? []).length > nativeParts(s, framed).length ||
+    (s.parts ?? []).length >
+      nativeParts(s, framed).length + (vectors(s.id) ? vectorParts(s).length : 0) ||
     fieldsOf(s.kf).some((k) => !NATIVE_FIELDS.has(k) && k !== 'boil'))
 
 /** what a page plays on: animated targets (`id` or `id#paragraph`) and clips that play */
@@ -239,6 +243,8 @@ export function splitLayers(
    * segments that move and fade are drawn from glyphs (glyphs.ts, `scaledGlyphs`)
    */
   glyphs: boolean | 'moves' = true,
+  /** false: drawing strokes are captured frame by frame too (tests compare the two) */
+  strokes = true,
 ): {
   meta: PageMeta
   units: Unit[][]
@@ -266,6 +272,17 @@ export function splitLayers(
   }
   if (glyphs) findLetters(page.elements)
   const lettered: Framed = (id) => letters.has(id)
+  // the plain shapes whose drawing strokes the compositor strokes itself, outside a group
+  // drawn at a scale of its own
+  const plainShapes = new Map<string, ShapeElement>()
+  const findShapes = (els: CanvasElement[]) => {
+    for (const el of els)
+      if (el.type === 'group') {
+        if (!el.drawScale) findShapes(el.children)
+      } else if (vectorShape(el, els)) plainShapes.set(el.id, el)
+  }
+  if (strokes) findShapes(page.elements)
+  const vectors: Framed = (id) => plainShapes.has(id)
   const geoms: Record<string, TargetGeom> = {}
   const measured = new Map<string, { id: string; index?: number; part?: string }>()
   for (const key of targets) {
@@ -408,7 +425,7 @@ export function splitLayers(
   const capturedWhen = (key: string) =>
     timed.flatMap(({ s, at }) =>
       layers.some((l) => l.chain.at(-1) === key && l.chain.includes(keyOf(s))) &&
-      sampledStep(s, framed, lettered, glyphs === true)
+      sampledStep(s, framed, lettered, glyphs === true, vectors)
         ? [{ from: at > 0 ? 0 : at, to: at + spanOf(s) }]
         : [],
     )
@@ -427,7 +444,13 @@ export function splitLayers(
       framed,
       (id) => !overlapped.has(id) && lettered(id),
       glyphs === true,
+      vectors,
     )
+    // a plain shape's drawing stroke: its own layer strokes it (scene.ts `vectorState`)
+    const shape = !sampled && plainShapes.get(s.id)
+    if (shape && s.paragraph == null && vectorParts(s).length)
+      for (const layer of layers)
+        if (layer.chain.at(-1) === key && !layer.vector) layer.vector = vectorOf(shape, s)
     const drawn = !sampled && lettered(s.id) && glyphStep(s, glyphs === true)
     const boil = [
       ...new Set(

@@ -25,6 +25,7 @@ import {
   type SoftMask,
 } from './scene'
 import { slides } from './blur'
+import { vectorPicture } from './stroke-draw'
 
 export type Ctx2D = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D
 
@@ -170,10 +171,16 @@ function paintMask(ctx: Ctx2D, m: SoftMask, at: Mat) {
   }
 }
 
-/** the picture a draw op shows: a sample, a boil frame, a count up's number, or its own */
+/**
+ * the picture a draw op shows: a sample, its shape stroked as far as it is drawn, a boil
+ * frame, a count up's number, or its own
+ */
 function pictureOf(op: DrawOp, page: DrawnPage): Picture | null | undefined {
   const layer = page.layers[op.layer]
   if (op.sample !== undefined || op.glyphs !== undefined) return page.samples?.get(op.layer)
+  const vector = op.vector && page.meta.layers[op.layer]?.vector
+  const box = vector && page.meta.targets[vector.id]?.box
+  if (vector && box && layer?.picture) return vectorPicture(vector, box, layer.picture, op.vector!)
   if (op.boil !== undefined && layer?.boil?.has(op.boil)) return layer.boil.get(op.boil)
   if (op.text !== undefined && layer?.texts?.has(op.text)) return layer.texts.get(op.text)
   return layer?.picture

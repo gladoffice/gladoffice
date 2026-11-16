@@ -286,6 +286,8 @@ export async function openPage(
     video?: boolean
     /** false: text effects are captured as the player shows them too (tests compare) */
     glyphs?: boolean
+    /** false: drawing strokes are captured as the player shows them too (tests compare) */
+    strokes?: boolean
     /**
      * ms on the page's clock of every frame the export draws of it (plan.ts `pageFrames`):
      * what each layer's picture covers and its scale follow from them (capture.ts); absent,
@@ -303,6 +305,7 @@ export async function openPage(
     clicks,
     opts.video,
     opts.glyphs === false ? false : scaledGlyphs() || 'moves',
+    opts.strokes !== false,
   )
   const counts = countsOf(timeline)
   const shot = await import('modern-screenshot')

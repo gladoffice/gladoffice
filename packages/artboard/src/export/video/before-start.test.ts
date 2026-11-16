@@ -130,7 +130,8 @@ describe('before an entrance starts', () => {
     )
     const at = frames(line as never)
     for (let t = 0; t < 600; t += 1000 / 30) expect(at(t), `${t} ms`).toBeUndefined()
-    expect(at(900)?.sample).toBeDefined()
+    // stroked by the compositor (stroke-draw.ts), which draws nothing at draw 0 either
+    expect(at(900)?.vector).toBeDefined()
   })
 
   it('a second entrance still waits at its first frame, drawn by the player', () => {
