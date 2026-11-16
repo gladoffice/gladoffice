@@ -6,7 +6,7 @@
 const NUMBER = /[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?/g
 
 /** The numbers in an attribute such as `points` or a path's `d`. */
-export function numbers(text) {
+function numbers(text) {
   return (String(text).match(NUMBER) ?? []).map(Number)
 }
 
@@ -18,7 +18,7 @@ export function isEmptyBox(box) {
   return !(box.minX <= box.maxX && box.minY <= box.maxY)
 }
 
-export function addPoint(box, x, y, pad = 0) {
+function addPoint(box, x, y, pad = 0) {
   box.minX = Math.min(box.minX, x - pad)
   box.minY = Math.min(box.minY, y - pad)
   box.maxX = Math.max(box.maxX, x + pad)
@@ -35,7 +35,7 @@ export function unionBox(a, b) {
 const STEPS = 16
 
 /** The points a path's outline passes through, curves and arcs sampled. */
-export function pathPoints(d) {
+function pathPoints(d) {
   const tokens =
     String(d).match(/[MmLlHhVvCcSsQqTtAaZz]|[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?/g) ?? []
   const points = []
