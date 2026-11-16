@@ -1,7 +1,8 @@
 ---
 // SPDX-License-Identifier: Apache-2.0
-// All conversions, `/convert` (docs/spec/knowledge-site.md, Page templates › Index pages): by
+// All conversions, `/conversions` (docs/spec/knowledge-site.md, Page templates › Index pages): by
 // the source format's category, as icon pairs.
+import BatchLink from '../../components/BatchLink.astro'
 import ConvertMap from '../../components/ConvertMap.astro'
 import GladLine from '../../components/GladLine.astro'
 import KnowledgePage from '../../layouts/KnowledgePage.astro'
@@ -51,7 +52,8 @@ const catName = (category: string) => s[`cat_${category}` as KnowledgeKey] ?? ca
     </div>
   </div>
   <GladLine lang={lang} />
-  <ConvertMap lang={lang} />
+  <ConvertMap lang={lang} groups={MODEL.conversionMap()} listed={new Set(groups.map((g) => g.category))} />
+  <BatchLink lang={lang} />
   {/* jump links after the map, one per category in its order and colours (Page templates › Index pages) */}
   <nav class="jumps" aria-label={s.onThisPage}>
     <ul>

@@ -2,7 +2,7 @@
   "title": "Convert TTF to WOFF2 free, in your browser | GladOffice",
   "description": "Turn a TrueType font into a WOFF2 web font on your own device. Every font table is kept, the file is Brotli-compressed. Free, no upload, no account.",
   "h1": "Convert TTF to WOFF2",
-  "lead": "Make a web font from a TrueType font for your website's `@font-face`. The conversion runs in your browser, so the font never leaves your device.",
+  "lead": "Make a web font from a TrueType font for your website's `@font-face`.",
   "app": "font",
   "why": {
     "h2": "Why convert TTF to WOFF2",
@@ -13,17 +13,11 @@
   },
   "steps": [
     {
-      "title": "Open the Font app",
-      "text": "Press **Open Font** on this page. The app asks for a font file.",
+      "title": "Open your TTF",
+      "text": "Press **Open Font** on this page, then choose the `.ttf` file. It opens on the Info view with its family, style and glyph count.",
       "src": [
         "docs/spec/viewers.md › The viewer frame",
-        "apps/web/src/new-links.ts viewerKinds"
-      ]
-    },
-    {
-      "title": "Open your TTF",
-      "text": "Choose the `.ttf` file. It opens on the Info view with its family, style and glyph count.",
-      "src": [
+        "apps/web/src/new-links.ts viewerKinds",
         "packages/viewer-font/src/FontView.svelte section info",
         "apps/web/src/file-kind.ts font"
       ]

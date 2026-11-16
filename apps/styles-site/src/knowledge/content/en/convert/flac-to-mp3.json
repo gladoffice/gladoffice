@@ -2,7 +2,7 @@
   "title": "Convert FLAC to MP3 free, in your browser, no upload | GladOffice",
   "description": "Convert lossless FLAC to MP3 on your own device at 192 kbit/s stereo. Free, no upload. What happens to hi-res rates, tags and cover art.",
   "h1": "Convert FLAC to MP3",
-  "lead": "Make a small copy of a lossless FLAC for a phone, a car or a player that does not take FLAC. The Audio app does it in your browser, without uploading anything.",
+  "lead": "Make a small copy of a lossless FLAC for a phone, a car or a player that does not take FLAC.",
   "app": "audio",
   "why": {
     "h2": "Why convert FLAC to MP3",
@@ -13,16 +13,10 @@
   },
   "steps": [
     {
-      "title": "Open the Audio app",
-      "text": "Press **Open Audio** on this page. It opens an empty audio document.",
-      "src": [
-        "docs/spec/shell.md › Home, Create (#/new/audio)"
-      ]
-    },
-    {
       "title": "Open your FLAC file",
-      "text": "Choose File › Open… and pick the `.flac` file. Its waveform appears in a track.",
+      "text": "Press **Open Audio** on this page, then choose File › Open… and pick the `.flac` file.",
       "src": [
+        "docs/spec/shell.md › Home, Create (#/new/audio)",
         "packages/ui/src/strings-file-menu.ts en.open",
         "apps/audio/src/formats.ts ACCEPT",
         "apps/audio/src/decode.ts decodeAudio",
@@ -39,7 +33,7 @@
     },
     {
       "title": "Save as MP3",
-      "text": "Choose File › Save As, pick **MP3 Audio (.mp3)** under Save as type, and save. The new file keeps the name with the new extension.",
+      "text": "Choose File › Save As, pick **MP3 Audio (.mp3)** under Save as type, and save.",
       "src": [
         "packages/ui/src/strings-file-menu.ts en.saveAs",
         "apps/web/src/i18n/en.ts saveFormatLabel, saveFormat_mp3",

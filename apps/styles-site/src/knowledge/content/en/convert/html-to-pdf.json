@@ -2,7 +2,7 @@
   "title": "Convert HTML to PDF free, safely in your browser | GladOffice",
   "description": "Turn a saved HTML page into an A4 or Letter PDF on your own device. Scripts never run and nothing is fetched from the web. Free, no upload, no account.",
   "h1": "Convert HTML to PDF",
-  "lead": "Make a paged PDF from an `.html` file, laid out on A4 or Letter paper. The page is drawn in your browser with its scripts removed, so nothing runs and nothing is fetched.",
+  "lead": "Make a paged PDF from an `.html` file, laid out on A4 or Letter paper. The page is drawn with its scripts removed, so nothing runs and nothing is fetched.",
   "app": "pdf",
   "why": {
     "h2": "Why convert HTML to PDF",
@@ -14,16 +14,10 @@
   },
   "steps": [
     {
-      "title": "Open the PDF app",
-      "text": "Press **Open PDF** on this page.",
+      "title": "Open Combine files",
+      "text": "Press **Open PDF** on this page, then choose Home › Combine files. The Combine files into a PDF dialog opens. Remove the open PDF from the list if you do not want it.",
       "src": [
-        "docs/spec/shell.md › New links (PDF)"
-      ]
-    },
-    {
-      "title": "Choose Home › Combine files",
-      "text": "The Combine files into a PDF dialog opens. Remove the open PDF from the list if you do not want it.",
-      "src": [
+        "docs/spec/shell.md › New links (PDF)",
         "apps/pdf/src/locales/en.json ribbon.home.combine, addFiles.titleCreate, addFiles.remove"
       ]
     },

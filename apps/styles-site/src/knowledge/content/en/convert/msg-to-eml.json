@@ -2,7 +2,7 @@
   "title": "Convert MSG to EML free, attachments kept, no upload | GladOffice",
   "description": "Turn an Outlook MSG file into a standard EML that Thunderbird, Apple Mail and other programs open. Attachments and images kept. Free, in your browser.",
   "h1": "Convert MSG to EML",
-  "lead": "Turn an Outlook message into a standard email file that any mail program opens. The message is converted in your browser, with its attachments.",
+  "lead": "Turn an Outlook message into a standard email file that any mail program opens. The message is converted, with its attachments.",
   "app": "email",
   "why": {
     "h2": "Why convert MSG to EML",
@@ -13,17 +13,11 @@
   },
   "steps": [
     {
-      "title": "Open the Email app",
-      "text": "Press **Open Email** on this page. The app asks for a message file.",
+      "title": "Open your MSG",
+      "text": "Press **Open Email** on this page, then choose the `.msg` file. The Outlook reader loads with it, and the message opens with its headers, body and attachments.",
       "src": [
         "docs/spec/viewers.md › The viewer frame",
-        "apps/web/src/new-links.ts viewerKinds"
-      ]
-    },
-    {
-      "title": "Open your MSG",
-      "text": "Choose the `.msg` file. The Outlook reader loads with it, and the message opens with its headers, body and attachments.",
-      "src": [
+        "apps/web/src/new-links.ts viewerKinds",
         "packages/viewer-email/src/viewer.svelte.ts readMessage import('./msg')",
         "docs/spec/viewers.md › Email"
       ]

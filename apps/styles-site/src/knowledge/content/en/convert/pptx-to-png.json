@@ -2,7 +2,7 @@
   "title": "Convert PowerPoint slides to PNG free, up to 3x size | GladOffice",
   "description": "Save PowerPoint PPTX slides as PNG images in your browser, at 1x, 2x or 3x and with a transparent background if you like. Free, no upload, no account.",
   "h1": "Convert PowerPoint slides to PNG",
-  "lead": "Save one slide or every slide of a deck as sharp PNG images. The slides are drawn in your browser, so the deck stays on your computer.",
+  "lead": "Save one slide or every slide of a deck as sharp PNG images.",
   "app": "slides",
   "why": {
     "h2": "Why save slides as PNG",
@@ -13,17 +13,11 @@
   },
   "steps": [
     {
-      "title": "Open the Presentation app",
-      "text": "Press **Open Presentation** on this page, or open GladOffice and drop the `.pptx` on Home.",
+      "title": "Open your deck and go to a slide",
+      "text": "Press **Open Presentation** on this page, then choose File › Open and pick the deck. Click the slide you want in the slide rail.",
       "src": [
         "docs/spec/shell.md › New links",
-        "apps/web/src/file-kind.ts editors.slides"
-      ]
-    },
-    {
-      "title": "Open your deck and go to a slide",
-      "text": "Choose File › Open and pick the deck. Click the slide you want in the slide rail.",
-      "src": [
+        "apps/web/src/file-kind.ts editors.slides",
         "packages/artboard/src/components/toolbar/TopBar.svelte FileMenu onOpen",
         "docs/spec/editors.md › Presentation › Slides layout"
       ]

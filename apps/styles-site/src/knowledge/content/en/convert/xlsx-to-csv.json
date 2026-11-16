@@ -2,7 +2,7 @@
   "title": "Convert XLSX to CSV free, in your browser, no upload | GladOffice",
   "description": "Export an Excel sheet to CSV on your own device. UTF-8 that Excel reads back, values as shown, no upload and no account. Steps, limits and answers.",
   "h1": "Convert XLSX to CSV",
-  "lead": "Turn a sheet of an Excel workbook into a CSV file that databases, mailing tools and scripts can import. The export runs in your browser.",
+  "lead": "Turn a sheet of an Excel workbook into a CSV file that databases, mailing tools and scripts can import.",
   "app": "sheet",
   "why": {
     "h2": "Why convert XLSX to CSV",
@@ -13,16 +13,10 @@
   },
   "steps": [
     {
-      "title": "Open the Spreadsheet app",
-      "text": "Press **Open Spreadsheet** on this page.",
-      "src": [
-        "docs/spec/shell.md › New links"
-      ]
-    },
-    {
       "title": "Open your workbook",
-      "text": "Choose File › Open… or drop the `.xlsx` file on the window.",
+      "text": "Press **Open Spreadsheet** on this page, then choose File › Open… or drop the `.xlsx` file on the window.",
       "src": [
+        "docs/spec/shell.md › New links",
         "docs/spec/shell.md › Files › Opening",
         "packages/ui/src/strings-file-menu.ts open"
       ]

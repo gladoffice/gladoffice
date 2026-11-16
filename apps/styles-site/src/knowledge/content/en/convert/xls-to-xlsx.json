@@ -2,7 +2,7 @@
   "title": "Convert XLS to XLSX free, styles kept, no upload | GladOffice",
   "description": "Convert old Excel 97-2003 .xls files to .xlsx in your browser. Styles, merged cells and column widths kept. Free, no upload, works offline after first use.",
   "h1": "Convert XLS to XLSX",
-  "lead": "Bring an old Excel 97–2003 workbook into the current format. The conversion runs in your browser through LibreOffice built for the web.",
+  "lead": "Bring an old Excel 97–2003 workbook into the current format. The conversion uses LibreOffice built for the web.",
   "app": "sheet",
   "why": {
     "h2": "Why convert XLS to XLSX",
@@ -13,16 +13,10 @@
   },
   "steps": [
     {
-      "title": "Open the Spreadsheet app",
-      "text": "Press **Open Spreadsheet** on this page.",
-      "src": [
-        "docs/spec/shell.md › New links"
-      ]
-    },
-    {
       "title": "Open the XLS file",
-      "text": "Choose File › Open… or drop the `.xls` file on the window. The first time, the app downloads the spreadsheet converter (about 35 MB) and shows its progress.",
+      "text": "Press **Open Spreadsheet** on this page, then choose File › Open… or drop the `.xls` file on the window. The first time, the app downloads the spreadsheet converter (about 35 MB) and shows its progress.",
       "src": [
+        "docs/spec/shell.md › New links",
         "docs/spec/editors.md › Spreadsheet › Through the office converter",
         "docs/spec/architecture.md › Heavy files on use",
         "apps/sheets/src/renderer/i18n/app/en.ts appSheetsConverterDownload"
@@ -38,7 +32,7 @@
     },
     {
       "title": "Save the new file",
-      "text": "Pick where to save. The tab reopens on the `.xlsx`, and later saves keep that format. The `.xls` stays as it was.",
+      "text": "Pick where to save. The tab reopens on the `.xlsx`, and later saves keep that format.",
       "src": [
         "docs/spec/shell.md › Save as type",
         "docs/spec/editors.md › Spreadsheet › Through the office converter"

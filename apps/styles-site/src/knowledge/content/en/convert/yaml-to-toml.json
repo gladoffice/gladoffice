@@ -2,7 +2,7 @@
   "title": "Convert YAML to TOML free in your browser, no upload | GladOffice",
   "description": "Turn a YAML file into TOML tables in your browser. Free, no upload. How anchors, null values, dates, comments and multi-document files are handled.",
   "h1": "Convert YAML to TOML",
-  "lead": "Move settings from a YAML file into TOML, for example when a tool changes its configuration format. Mappings become TOML tables, and the file stays on your device.",
+  "lead": "Move settings from a YAML file into TOML, for example when a tool changes its configuration format. Mappings become TOML tables.",
   "app": "text",
   "why": {
     "h2": "Why convert YAML to TOML",
@@ -13,16 +13,10 @@
   },
   "steps": [
     {
-      "title": "Open the Code & Text app",
-      "text": "Press **Open Code & Text** on this page.",
-      "src": [
-        "docs/spec/shell.md › New links"
-      ]
-    },
-    {
       "title": "Open your YAML file",
-      "text": "Choose File › Open… and pick the `.yaml` or `.yml` file, or drop it on the window.",
+      "text": "Press **Open Code & Text** on this page, then choose File › Open… and pick the `.yaml` or `.yml` file, or drop it on the window.",
       "src": [
+        "docs/spec/shell.md › New links",
         "apps/web/src/file-kind.ts code yaml yml"
       ]
     },
@@ -36,9 +30,10 @@
     },
     {
       "title": "Pick where to save",
-      "text": "The tab then shows the new TOML file. Your YAML file is not changed.",
+      "text": "The TOML is written as a new file; the tab stays on your YAML.",
       "src": [
-        "docs/spec/conversions.md › 5 \"the shell reopens the tab on the saved file\""
+        "apps/code/src/save-formats.ts codeSaveFormats (every conversion but JSON to YAML is export: a copy)",
+        "docs/spec/conversions.md › 5 (A lossy conversion writes a copy)"
       ]
     }
   ],

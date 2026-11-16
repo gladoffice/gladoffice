@@ -6,6 +6,7 @@
 import { mount, unmount } from 'svelte'
 import type { EditorContext, OfficeFile } from '@gladoffice/platform'
 import type { Converter, Viewer } from '@gladoffice/viewer-kit'
+import { MODEL_FORMATS } from './formats'
 import {
   ModelError,
   disposeObject,
@@ -23,12 +24,6 @@ export interface ModelUi {
   strings: Strings
   lang: ReturnType<typeof uiLang>
 }
-
-const FORMATS: { id: ModelFormat; mimeType: string }[] = [
-  { id: 'glb', mimeType: 'model/gltf-binary' },
-  { id: 'obj', mimeType: 'model/obj' },
-  { id: 'stl', mimeType: 'model/stl' },
-]
 
 const ERRORS: Record<ModelError['code'], Key> = {
   outside: 'errorOutside',
@@ -61,13 +56,11 @@ export async function openModel(file: OfficeFile, context: EditorContext): Promi
   view.resetView()
   const stats = modelStats(loaded.object)
 
-  const converters: Converter[] = FORMATS.map(({ id, mimeType }) => ({
-    id,
-    extensions: [id],
-    mimeType,
+  const converters: Converter[] = Object.values(MODEL_FORMATS).map((format) => ({
+    ...format,
     async convert() {
       try {
-        return await saveModel(loaded.object, id)
+        return await saveModel(loaded.object, format.id as ModelFormat)
       } catch (error) {
         throw new Error(t('saveFailed'), { cause: error })
       }

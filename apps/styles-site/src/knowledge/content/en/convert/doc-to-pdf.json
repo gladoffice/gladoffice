@@ -14,16 +14,10 @@
   },
   "steps": [
     {
-      "title": "Open the Document app",
-      "text": "Press **Open Document** on this page.",
-      "src": [
-        "docs/spec/shell.md › New links"
-      ]
-    },
-    {
       "title": "Open the .doc file",
-      "text": "Choose File › Open…, or drop the `.doc` file on the window. The document converter turns it into an editable document; the first time it downloads about 35 MB.",
+      "text": "Press **Open Document** on this page, then choose File › Open…, or drop the `.doc` file on the window. The document converter turns it into an editable document; the first time it downloads about 35 MB.",
       "src": [
+        "docs/spec/shell.md › New links",
         "docs/spec/shell.md › Dropping files anywhere opens them",
         "docs/spec/docs-format-entry.md",
         "docs/spec/architecture.md › Heavy files on use"
@@ -40,7 +34,7 @@
     },
     {
       "title": "Export PDF",
-      "text": "Choose File › Export PDF and pick where to save. The `.doc` file is not changed.",
+      "text": "Choose File › Export PDF and pick where to save.",
       "src": [
         "packages/docs-core/src/i18n/app/en.ts appExportPdf",
         "docs/spec/docs-pdf-export.md"

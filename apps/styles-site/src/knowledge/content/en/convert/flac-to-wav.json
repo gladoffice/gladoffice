@@ -2,7 +2,7 @@
   "title": "Convert FLAC to WAV free, lossless, in your browser | GladOffice",
   "description": "Convert FLAC to WAV without losing a sample, on your own device. Choose 16-bit or 24-bit, keep every channel and the sample rate. Free, no upload.",
   "h1": "Convert FLAC to WAV",
-  "lead": "Unpack a FLAC into a plain WAV for an editor, a sampler or a CD program. Both formats are lossless, and the conversion runs in your browser.",
+  "lead": "Unpack a FLAC into a plain WAV for an editor, a sampler or a CD program. Both formats are lossless.",
   "app": "audio",
   "why": {
     "h2": "Why convert FLAC to WAV",
@@ -13,16 +13,10 @@
   },
   "steps": [
     {
-      "title": "Open the Audio app",
-      "text": "Press **Open Audio** on this page. It opens an empty audio document.",
-      "src": [
-        "docs/spec/shell.md › Home, Create (#/new/audio)"
-      ]
-    },
-    {
       "title": "Open your FLAC file",
-      "text": "Choose File › Open… and pick the `.flac` file. Its waveform appears in a track.",
+      "text": "Press **Open Audio** on this page, then choose File › Open… and pick the `.flac` file.",
       "src": [
+        "docs/spec/shell.md › Home, Create (#/new/audio)",
         "packages/ui/src/strings-file-menu.ts en.open",
         "apps/audio/src/formats.ts ACCEPT",
         "apps/audio/src/decode.ts decodeAudio",
@@ -31,7 +25,7 @@
     },
     {
       "title": "Save as WAV",
-      "text": "Choose File › Save As, pick **WAV Audio, 24-bit (.wav)** under Save as type, and save. The new file keeps the name with the new extension. Pick **WAV Audio, 16-bit (.wav)** instead for a 16-bit FLAC, such as one ripped from a CD.",
+      "text": "Choose File › Save As, pick **WAV Audio, 24-bit (.wav)** under Save as type, and save. Pick **WAV Audio, 16-bit (.wav)** instead for a 16-bit FLAC, such as one ripped from a CD.",
       "src": [
         "packages/ui/src/strings-file-menu.ts en.saveAs",
         "apps/web/src/i18n/en.ts saveFormatLabel, saveFormat_wav24",

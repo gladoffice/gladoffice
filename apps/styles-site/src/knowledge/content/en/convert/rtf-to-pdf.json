@@ -13,16 +13,10 @@
   },
   "steps": [
     {
-      "title": "Open the Document app",
-      "text": "Press **Open Document** on this page.",
-      "src": [
-        "docs/spec/shell.md › New links"
-      ]
-    },
-    {
       "title": "Open the .rtf file",
-      "text": "Choose File › Open…, or drop the `.rtf` file on the window. It opens through the document converter, which downloads about 35 MB the first time.",
+      "text": "Press **Open Document** on this page, then choose File › Open…, or drop the `.rtf` file on the window. It opens through the document converter, which downloads about 35 MB the first time.",
       "src": [
+        "docs/spec/shell.md › New links",
         "docs/spec/shell.md › Dropping files anywhere opens them",
         "docs/spec/docs-format-entry.md",
         "docs/spec/architecture.md › Heavy files on use"

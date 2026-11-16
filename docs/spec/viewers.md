@@ -141,7 +141,8 @@ Acceptance (`packages/viewer-kit/tests/viewer-kit.test.ts`):
 ## Shell
 
 - **Home card.** Home keeps one balanced grid of cards (owner decision, 2026-11-11): after
-  Image comes **Audio** (`#/new/audio`, audio.md) and last one card **Other viewers**:
+  Image comes **Audio** (`#/new/audio`, audio.md), then one card **Other viewers** (only
+  Batch convert comes after it, shell.md, Batch convert page):
   the same card shape, icon (`lucide` `eye`) and description ("E-books, archives, fonts,
   email, calendars, notebooks, video, 3D models and any file as hex"), a link to `#/viewers`. It has no
   format bubbles, no template count, and Hide and Move like the other cards.
@@ -154,9 +155,9 @@ Acceptance (`packages/viewer-kit/tests/viewer-kit.test.ts`):
   "Open a file as hex" in their place, its picker takes any file, and each file picked
   opens in the hex viewer whatever its type. It has no new link. The page lists every kind
   with `viewer: true` in `kindRegistry` (`apps/web/src/shell-registry.ts`); `newTypes`
-  gives the new links, which the hex viewer leaves out. After the grid one tool button, **Batch convert
-  images**, opens the Image editor's Batch convert dialog in a modal over the page
-  (conversions.md, 4; loaded on the click, no Picture tab). Nothing else is on the page.
+  gives the new links, which the hex viewer leaves out. Nothing else is on the page: batch
+  conversion is its own Home card and page since 2026-11-16 (shell.md, Batch convert page;
+  conversions.md, 10).
   It is keyboard reachable in order, works from 320 px wide, and follows the theme and the
   language live.
 - **Routing.** Open, a drop, a recent file, the PWA file handler and a deep link send a

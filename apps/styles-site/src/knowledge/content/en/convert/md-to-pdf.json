@@ -2,7 +2,7 @@
   "title": "Convert Markdown to PDF free, real text, no upload | GladOffice",
   "description": "Turn a Markdown (.md) file into a paged PDF with selectable text, tables and links, on your own device. Free, in your browser, no upload, no account.",
   "h1": "Convert Markdown to PDF",
-  "lead": "Open a `.md` file as a document and export it as a PDF with real, searchable text. Everything runs in your browser.",
+  "lead": "Open a `.md` file as a document and export it as a PDF with real, searchable text.",
   "app": "doc",
   "why": {
     "h2": "Why convert Markdown to PDF",
@@ -13,16 +13,10 @@
   },
   "steps": [
     {
-      "title": "Open GladOffice",
-      "text": "Press **Open Document** on this page.",
-      "src": [
-        "docs/spec/shell.md › New links (doc)"
-      ]
-    },
-    {
       "title": "Open your Markdown file",
-      "text": "Choose File › Open… and pick the `.md` file. Markdown opens in the Code & Text app, which shows its source.",
+      "text": "Press **Open Document** on this page, then choose File › Open… and pick the `.md` file. Markdown opens in the Code & Text app, which shows its source.",
       "src": [
+        "docs/spec/shell.md › New links (doc)",
         "docs/spec/shell.md › New and Open with (.md: Code & Text, Docs)",
         "apps/web/src/file-kind.ts markdownEditors"
       ]
@@ -38,7 +32,7 @@
     },
     {
       "title": "Export the PDF",
-      "text": "Choose File › Export PDF and choose where to save. Your Markdown file is not changed.",
+      "text": "Choose File › Export PDF and choose where to save.",
       "src": [
         "packages/docs-core/src/i18n/app/en.ts appExportPdf",
         "docs/spec/docs-print-ui.md (File › Export PDF)"

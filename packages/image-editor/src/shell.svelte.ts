@@ -26,28 +26,13 @@ import {
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import { createLazyPictureAgentSurface } from './agent/lazy'
 import { docFrom, PictureDoc } from './doc'
+import { FORMATS } from './save-formats'
 import type { Params } from '@gladoffice/i18n'
 import { en, stringsFor, text, uiLang, type Key, type Strings } from './i18n'
 import ImageTab from './ImageTab.svelte'
 import type { OpenDialog, ToolContext } from './tools/context'
 import type { FileMenuItem } from '@gladoffice/ui/FileMenu.svelte'
 
-const FORMATS: SaveFormat[] = [
-  { id: 'png', extensions: ['png'], mimeType: 'image/png' },
-  { id: 'jpeg', extensions: ['jpg', 'jpeg'], mimeType: 'image/jpeg', notice: 'lossy' },
-  { id: 'webp', extensions: ['webp'], mimeType: 'image/webp', notice: 'lossy' },
-  // loaded on use (docs/spec/image-editor.md, Formats)
-  { id: 'avif', extensions: ['avif'], mimeType: 'image/avif', notice: 'lossy' },
-  { id: 'tiff', extensions: ['tif', 'tiff'], mimeType: 'image/tiff' },
-  { id: 'psd', extensions: ['psd'], mimeType: 'image/vnd.adobe.photoshop' },
-  { id: 'gif', extensions: ['gif'], mimeType: 'image/gif', notice: 'lossy' },
-  // our own small writers (docs/spec/image-editor.md, Full picture editor → Formats)
-  { id: 'tga', extensions: ['tga'], mimeType: 'image/x-tga' },
-  { id: 'bmp', extensions: ['bmp'], mimeType: 'image/bmp' },
-  // an export: an icon holds at most 256 px, so the tab keeps its picture and file
-  // (docs/spec/image-editor.md, ICO out)
-  { id: 'ico', extensions: ['ico'], mimeType: 'image/x-icon', notice: 'lossy', export: true },
-]
 /**
  * The formats Save As offers here: WebP only where the browser's canvas writes it (Safari's
  * writes PNG), so a file is never saved under a name it is not
@@ -269,7 +254,8 @@ export async function mountEditor(
   }
   void fileItems(context.lang)
   const app = mount(ImageTab, { target: container, props })
-  if (!original && context.template === LIBRARY_TEMPLATE) void tick().then(() => openFromLibrary(true))
+  if (!original && context.template === LIBRARY_TEMPLATE)
+    void tick().then(() => openFromLibrary(true))
 
   // The assistant (docs/spec/image-editor.md, AI): only for a shell-minted mount session; the
   // surface itself loads when the assistant first talks to the tab. Not in the Edit picture modal.
@@ -429,7 +415,11 @@ export async function mountEditor(
       props.unsaved = false
       context.onTitle(name)
       // a layered image saved to a flat format: said once that only a PSD keeps the layers
-      if (!saidFlat && doc.layers.length > 1 && typeFor(file.name) !== 'image/vnd.adobe.photoshop') {
+      if (
+        !saidFlat &&
+        doc.layers.length > 1 &&
+        typeFor(file.name) !== 'image/vnd.adobe.photoshop'
+      ) {
         saidFlat = true
         void sayOnce([['savedFlat']])
       }

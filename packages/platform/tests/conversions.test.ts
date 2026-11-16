@@ -1,0 +1,89 @@
+// SPDX-License-Identifier: Apache-2.0
+// The conversion table's reader (docs/spec/conversions.md, 10.1).
+import { describe, expect, it } from 'vitest'
+import {
+  allTargetExtensions,
+  categoryOf,
+  conversions,
+  openWith,
+  targetsFor,
+} from '../src/conversions'
+
+const exts = (name: string, on?: Parameters<typeof targetsFor>[1]) =>
+  targetsFor(name, on).map(({ kind, target }) => `${kind}:${target.ext}`)
+
+describe('the conversion table', () => {
+  it("targetsFor finds a file's targets through its kind and its Open with choices", () => {
+    // its own kind: a Word document saves as PDF through Docs' Export
+    expect(exts('report.DOCX')).toEqual(expect.arrayContaining(['docs:pdf', 'docs:odt']))
+    // a CSV opens in Sheets first, then Code & Text: Sheets' targets come first, Code &
+    // Text adds what Sheets does not write (JSON is Sheets', YAML is Code & Text's)
+    const csv = exts('data.csv')
+    expect(csv.indexOf('sheets:xlsx')).toBeLessThan(csv.indexOf('code:yaml'))
+    expect(csv).not.toContain('code:json')
+    // a video plays in the viewer and opens its sound in Audio
+    expect(exts('clip.mp4')).toEqual(expect.arrayContaining(['video:gif', 'audio:mp3']))
+    // `from`: a .pptm keeps its own type, a .pptx does not offer it
+    expect(exts('deck.pptm')).toContain('slides:pptm')
+    expect(exts('deck.pptx')).not.toContain('slides:pptm')
+    // each extension once per document kind, the first kind winning
+    const svg = targetsFor('logo.svg', { svg: true })
+    expect(svg[0]).toMatchObject({ kind: 'svg', target: { ext: 'png', via: 'picture-batch' } })
+    expect(svg.filter(({ target }) => target.ext === 'png')).toHaveLength(1)
+    // nothing for a file no kind opens
+    expect(targetsFor('data.bin')).toEqual([])
+    expect(targetsFor('README')).toEqual([])
+  })
+
+  it('a Markdown file reaches PDF through Docs', () => {
+    expect(targetsFor('notes.md')).toContainEqual({
+      kind: 'docs',
+      target: expect.objectContaining({ ext: 'pdf', via: 'export' }),
+    })
+    expect(categoryOf('notes.md')).toBe('code')
+    // Word comes from Docs' Save As, not Code & Text's Export to Word dialog (`ui`)
+    expect(targetsFor('notes.md')).toContainEqual({
+      kind: 'docs',
+      target: expect.objectContaining({ ext: 'docx', via: 'save' }),
+    })
+  })
+
+  it('a format only a dialog writes comes last and only where nothing else writes it', () => {
+    const md = targetsFor('notes.md')
+    const firstUi = md.findIndex(({ target }) => target.via === 'ui')
+    expect(md.slice(firstUi).every(({ target }) => target.via === 'ui')).toBe(true)
+    expect(md).toContainEqual({
+      kind: 'code',
+      target: expect.objectContaining({ ext: 'epub', via: 'ui' }),
+    })
+    expect(md.filter(({ target }) => target.ext === 'docx')).toHaveLength(1)
+  })
+
+  it('allTargetExtensions lists each extension once', () => {
+    const all = allTargetExtensions()
+    expect(new Set(all).size).toBe(all.length)
+    expect(all).toEqual(expect.arrayContaining(['pdf', 'docx', 'png', 'webp', 'mp3', 'csv']))
+  })
+
+  it('feature switches leave out a kind that is off', () => {
+    // the 3D editor writes what the model viewer writes: the viewer, first, wins either way
+    expect(exts('chair.gltf', { '3d': true })).toEqual(['model:glb', 'model:obj', 'model:stl'])
+    expect(exts('chair.gltf', { '3d': false })).toEqual(['model:glb', 'model:obj', 'model:stl'])
+    expect(categoryOf('logo.svg', { svg: false })).toBe('code')
+    expect(conversions.find((entry) => entry.kind === 'scene3d')?.feature).toBe('3d')
+  })
+
+  it('openWith lists each shared format once, its default editor first', () => {
+    const svg = openWith.find((entry) => entry.extensions.includes('svg'))
+    expect(svg?.editors[0]).toBe('svg')
+    const all = openWith.flatMap((entry) => entry.extensions)
+    expect(new Set(all).size).toBe(all.length)
+  })
+
+  it('pictures and drawings are one category', () => {
+    expect(categoryOf('photo.HEIC')).toBe('images')
+    expect(categoryOf('logo.svg', { svg: true })).toBe('images')
+    expect(categoryOf('song.mp3')).toBe('audio')
+    expect(categoryOf('data.bin')).toBeUndefined()
+  })
+})

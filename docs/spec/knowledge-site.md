@@ -44,9 +44,20 @@ visual reference; this spec is what the built site must do.
   never needs the styles site's renders, so it builds in minutes.
 - **Never disagrees with the app.** Which app opens and saves which extension comes from
   `apps/web/src/file-kind.ts` (`editors`, `homeCategories`, `viewerKinds`) at build time, not
-  from the page texts. Which conversions a format or an app page lists comes from the
-  conversion pages that exist. App names come from the shell dictionary (`label_<kind>`, the
-  Home card titles).
+  from the page texts. Which conversions the app does comes from the conversion table,
+  `@gladoffice/platform/conversions` (conversions.md, 10.1), generated from the shell registry
+  and every editor's and viewer's own lists: `scripts/knowledge-data.ts` reads it into
+  `.cache/knowledge.json` as pairs (`readCapabilities`, `lib/app-data.ts`: each kind's sources,
+  that is what it opens, what Open with gives it and what a target names in `from`, to each
+  target its lists allow for that source; the Alpha switches, 3D off; Export "images" counts as
+  PNG; pictures to PDF is the PDF editor's). The conversion maps and an app's Saves row (its
+  Home card formats, then every format the table says it writes) come from it; the lists under
+  the maps are the conversion pages. Every conversion page's pair is in the table, done by the
+  page's app (`appDoes`, `lib/apps.ts`: Presentation also does a `.glad` deck's), and a format
+  that some app opens but none writes, its own file included, is open-only (`isOpenOnly`). App
+  names come from the shell dictionary (`label_<kind>`, the Home card titles). Tests: `every
+  conversion page's pair is a real capability`, `an open-only format is never a target and the
+  map marks it`.
 - **Verified facts only.** Every statement about GladOffice in a page is backed by a spec, the
   code or a test, and the English content file records where (`src`, below). What the specs
   plan but the app does not do yet is either left out or marked **coming**; a page never says
@@ -123,10 +134,18 @@ visual reference; this spec is what the built site must do.
 | An app          | `/apps/<slug>`            | `/<lang>/apps/<slug>`            |
 | All formats     | `/formats`                | `/<lang>/formats`                |
 | A format        | `/formats/<ext>`          | `/<lang>/formats/<ext>`          |
-| All conversions | `/convert`                | `/<lang>/convert`                |
-| A conversion    | `/convert/<from>-to-<to>` | `/<lang>/convert/<from>-to-<to>` |
+| All conversions | `/conversions`                | `/<lang>/conversions`                |
+| A conversion    | `/conversions/<from>-to-<to>` | `/<lang>/conversions/<from>-to-<to>` |
 
 - The language segment is the main site's (`/<lang>/about`), not the styles site's.
+- **`/conversions`, not `/convert`** (owner, 2026-11-16): `/convert` is the app's (the Batch
+  convert tool, `/#/convert`; the app answers the bare `/convert` too), so no Knowledge page
+  lives at or links to `/convert…`. Inside the site a conversion keeps its page id
+  `convert/<from>-to-<to>`, its content folder `content/<lang>/convert/` and the index id
+  `convert`; only the address changes, in one place (`pathOf`, `lib/links.ts`), which every
+  link, canonical, hreflang, sitemap entry, breadcrumb and JSON-LD address goes through.
+  Nothing was published under `/convert`, so there are no redirects. Test: `conversion pages
+  live under /conversions and nothing links to /convert`.
 - **App slugs** are the app's new-link slugs: `doc`, `sheet`, `slides`, `pdf`, `design`,
   `site`, `movie`, `text`, `music`, `image`, `svg`, `audio`; viewers by kind id: `ebook`,
   `archive`, `font`, `email`, `calendar`, `notebook`, `video`, `model`, `paged`, `cad`. The
@@ -262,7 +281,7 @@ interface ConvertPage extends Meta {
   /** the app that does it (slug); its name is on the button */
   app: string
   why: { h2: string; text: T; src: string[] }
-  /** 3–5 steps with the app's real menu words */
+  /** 2–5 steps with the app's real menu words; the first opens the file, starting from the page's button (no step of its own for "Open the app") */
   steps: { title: string; text: T; src: string[] }[]
   /** what survives the conversion */
   kept: Fact[]
@@ -312,10 +331,21 @@ run it on every content file.
   `no sentence is said twice on a page or on two app or format pages` refuses a sentence of
   30 characters or more twice in one page's text (`title`, `description`, `h1`, headings,
   labels, questions and table cells aside) and a sentence of 40 or more on two app or format
-  pages (a facts box's values aside: two formats may share a standard).
+  pages (a facts box's values aside: two formats may share a standard), and a sentence of 40
+  or more on four conversion pages outside their steps (steps share the app's menu words by
+  design: two pages into JPG both pick JPEG Image (.jpg); the Image app's 4096-pixel limit is
+  said on its app page, not on every picture conversion).
 - Every page differs in substance from its neighbours: `png-to-jpg` and `webp-to-jpg` share a
   shape but each says what is particular to its source format (transparency, animation,
   metadata, colour depth).
+- **No boilerplate** (owner, 2026-11-16: no repeated content; concise). A sentence or step that
+  would fit every page of its kind is left out: the GladOffice intro states the promises once
+  ("the conversion runs in your browser"), and generic Save As or editor behaviour ("the new
+  file keeps the name with the new extension", "each change can be undone", an optional "edit
+  it if you like" step) says nothing about the pair. A conversion's first step opens the file
+  and starts from the page's button ("Press **Open Audio** on this page, then choose File ›
+  Open… and pick the `.mp3` file"), with no step of its own for opening the app. Test:
+  `no conversion page repeats a boilerplate sentence`.
 
 ### Questions
 
@@ -358,8 +388,9 @@ take the daily palette.
 - **App** (`apps-pdf.html`, `apps-ebook.html`): breadcrumb; hero (h1, lead, "Open <App>"
   button, and under them a fan of three to five format icons around the app tile; beside them
   the "At a glance" box with the generated Opens and Saves rows and the page's own rows); the GladOffice intro;
-  features grid; free sections; conversions (generated: every conversion page whose `app` is
-  this app, as icon pairs; then the coming ones as text); questions (left out
+  features grid; free sections; conversions (generated: the app's conversion map, then the
+  list of every conversion page whose `app` is this app, folded; then the coming ones as
+  text; Conversion diagrams); questions (left out
   when the page has none, Questions); "Related apps"; end
   call with the button.
 - **Format** (`formats-epub.html`): breadcrumb; hero (icon pile, h1 the extension in capitals
@@ -367,7 +398,8 @@ take the daily palette.
   GladOffice intro; "On this page", a row of jump links to the page's own sections in their
   order (`onThisPage`); sections; apps that open it (generated from `editors` and the File › Open with
   choices, `editorChoiceFor`, the default app first; tiles with the page's line for
-  each); conversions from and to it (generated from the conversion pages); comparison table;
+  each); conversions from and to it (its conversion map and the folded lists; Conversion
+  diagrams); comparison table;
   questions (when there are any); "Related formats"; end call.
 - **Conversion** (`convert-heic-to-jpg.html`, `convert-docx-to-pdf.html`): breadcrumb; hero
   (h1, the pair large under it, lead, button, the same source's other conversions; Conversion
@@ -386,7 +418,7 @@ take the daily palette.
   (`formatMatches`, `lib/format-filter.js`); the menu keeps only that category. A category
   with no format left is hidden, and a polite live line says "12 of 90 formats" or "No format
   matches.". The script is small, inline and on this page only; without it the filter stays
-  hidden and the page is the whole list. `/convert`:
+  hidden and the page is the whole list. `/conversions`:
   conversions by the source format's category, as icon pairs, after the conversion map; after
   the map ("What converts to what") and before the first list ("From Documents") a row of jump
   links (owner, 2026-11-16; before, under the h1), one per category in the map's order and
@@ -455,12 +487,19 @@ top of the pair under the h1, not with the h1.
 ### Conversion diagrams
 
 Owner decision, 2026-11-13: conversions are also drawn, with the site's own format icons,
-arrows and dashed boxes per kind, in the kind colours and the theme tokens. Everything is
-generated from the conversion pages (`MODEL.conversionMap`, `conversionsFrom`,
-`conversionsTo`); there is no hand list.
+arrows and dashed boxes per kind, in the kind colours and the theme tokens. Owner, 2026-11-16:
+the maps draw what the app really does (Never disagrees with the app), not only the
+conversions that have a page: every conversion of the table between two formats that have a
+format page, and every conversion page (`MODEL.conversionMap`); there is no hand list. A
+conversion with its own page links to it; one without a page links to the app that does it
+(the default editor of its source; on an app page, that app), by the app's new link
+(`/#/new/<link>`, as the page's button: no app route opens an editor's file picker, and a
+viewer's new link asks for a file; shell.md, New links). A format some app opens but none
+writes is drawn with a dashed border and a title, the hint says what that means
+(`mapOpenOnly`), and it is never a target.
 
-- **The conversion map** on `/convert`, between the GladOffice intro and the lists: every
-  format that a conversion page starts or ends at, in one dashed box per kind (the icon
+- **The conversion map** on `/conversions`, between the GladOffice intro and the lists: every
+  format a drawn conversion starts or ends at, in one dashed box per kind (the icon
   module's categories, in their order), each box tinted with its kind's colour. A format that
   converts to something is a button (`aria-pressed`); choosing it (click, tap, Enter or Space)
   highlights the formats it converts to with a 2 px ring, draws an arrow from it to each of
@@ -473,22 +512,48 @@ generated from the conversion pages (`MODEL.conversionMap`, `conversionsFrom`,
   as links right under its box (`.cmap-list`). On a coarse pointer every chip and link of the
   map is at least 44 px tall. Choosing it again or pressing Escape clears the choice. A polite
   live region says what was chosen ("PNG converts to 8 formats: …") and when it is cleared.
-  The map's script is small, inline and on this page only; its data is a JSON block in the
-  page. Without script the map stays hidden and the page is the lists, which are always
-  there, as before.
-- **A format page** draws its conversions without script: a dashed box of the formats that
-  convert to it on the left ("These become PDF", `diagramFrom`), the format's own icon in the
-  middle, a dashed box of the formats it converts to on the right ("PDF becomes",
-  `diagramTo`), joined by a line with an arrowhead each way; each icon links to its
-  conversion page. A side with no conversions is left out, and the one box left is as wide as
-  its icons (`cdia-one`). On narrow screens the three parts stack, joined by downward arrows.
-  The lists with each conversion's line follow it, as text, each under its own box (the
-  conversions to this format on the left); a list of more than eight shows the first eight
-  and the rest behind a `<details>` "All N conversions" (`allConversions`).
+  Its data is a JSON block in the map's section. Without script the map stays hidden and the
+  page is the lists, which are always there, as before.
+- **A format page and an app page** draw their own map in their Conversions section (owner,
+  2026-11-16), the same component (`ConvertMap.astro`, `nested`) and the same script: a format
+  page's map has the format, what converts to it and what it converts to
+  (`MODEL.conversionMap({ format })`), and starts with the format chosen, quietly (its arrows
+  and linked targets show at once); an app page's has the conversions that app does
+  (`MODEL.conversionMap({ app })`). Choosing a format highlights and links its targets as on
+  `/conversions`; a target whose conversion has a page links to it, one without a page links
+  to the app that does it ("HEIC to TIFF in Image", `mapOpenApp`; the app's new link, as the
+  page's button). The plain list of the page's conversions follows the map, in the HTML for
+  every reader and search engines but folded in a `<details>` "All N conversions"
+  (`moreConversions`), closed; on a format page the conversions into the format on the left,
+  the ones from it on the right. Without script the map stays hidden and the folded list is
+  the section. The static format diagram of 2026-11-13 (`cdia`, "These become PDF") is gone.
+- **One script for every map.** The map's script is one content-hashed file,
+  `/_knowledge/cmap.<hash>.js` (`lib/chrome-files.mjs` `cachedScriptPath`, written by the
+  build), loaded with `defer` and cached as immutable, like the page script; each map carries
+  only its own data, a JSON block inside its section.
 - **A conversion page** shows the pair large under the h1, the source's icon, a thick arrow,
   the result's icon (`role="img"`, named "HEIC to JPG"); the hero's right column is then the
   "At a glance" box alone. Under the button a row "The same file can also become:" links to
   the other conversions from the same source, as icons; it is left out when there are none.
+
+### Batch convert links
+
+Owner item, 2026-11-16: every conversion-related page leads to the app's Batch convert tool
+(conversions.md, 10; the route `#/convert`, 10.4), in one line, "Convert many files at
+once: Batch convert" (`batchLink`), a plain `<a href>` to the app route on the site's own
+origin, drawn by one template part (`components/BatchLink.astro`), never written in content:
+
+- `/conversions`: under the conversion map, `/#/convert`;
+- a conversion page: under the steps, prefilled, `/#/convert?to=<to>&from=<from>` (the
+  source with its other spellings, `from=jpg,jpeg`, since `from` limits the tool's file
+  picker);
+- a format page: under its Conversions section's list, `/#/convert?from=<ext>` (and its
+  spellings);
+- an app page with a Conversions section: under its list, `/#/convert`.
+
+Every pair and format with a page is one the app converts (`every conversion page's pair is
+a real capability`), so the tool takes it. The Other viewers page's former "Batch convert
+images" button is never linked. Test: `conversion pages link to Batch convert, prefilled`.
 
 ### Icons
 
@@ -584,7 +649,7 @@ dir="ltr"`; its canonical address is the English page; it has no `hreflang` line
   count and a test refuses more than 9,000.
 - **Page weight.** Landing pages stay light: the typical (median) English format and
   conversion page under 60 KB of HTML and none over 100 KB (a format that is a hub, such as
-  PDF, lists dozens of conversions), the conversions index (`/convert`)
+  PDF, lists dozens of conversions), the conversions index (`/conversions`)
   under 400 KB, and `dist-knowledge/` under 400 MB. The build prints the sizes and the largest
   pages and fails over these numbers; the test `a knowledge page stays under its weight
 budget` checks the built site when it is there. The target for the whole site is 250 MB:
@@ -657,10 +722,14 @@ Unit (`apps/styles-site/tests/knowledge*.test.ts`):
 - `a format page's apps are the editors that open its extension`
 - `a format page lists the conversions that have a page`
 - `an app's Opens row shows six common formats and the rest behind +N more`
-- `the conversion map lists every format of every conversion page once, in its kind's box`
+- `the conversion map draws every conversion the app does between formats with a page, each format once`
+- `every conversion page's pair is a real capability`
+- `an open-only format is never a target and the map marks it`
 - `every format with a page has an icon category`
 - `every glyph a page names is in the icon data`
 - `a conversion page names two formats and an app that exist`
+- `conversion pages live under /conversions and nothing links to /convert`
+- `no conversion page repeats a boilerplate sentence`
 - `app names are the shell's names`
 - `no page text names an internal project or the former product name`
 - `a fallback page has the English canonical and no hreflang of its own`
@@ -690,7 +759,10 @@ End to end (`e2e/styles-site/knowledge.spec.ts`, against `dist-knowledge` on a p
 - `a conversion page shows steps, kept and changes`
 - `the conversion map highlights a format's targets as links and clears with Escape`
 - `without script the conversion map is hidden and the lists remain`
-- `a format page draws its conversions as linked icons`
+- `a format page draws its conversions as an interactive map`
+- `an app page's conversions map links pages and opens the app for the rest`
+- `the conversion list is collapsed but in the HTML`
+- `conversion pages link to Batch convert, prefilled`
 - `the conversion map keeps dimmed chips opaque and draws no arrow inside a box`
 - `on a phone the conversion map lists the targets under the chosen box and draws no arrows`
 - `the GladOffice intro shows its four points under the hero on a desktop and at the end on a phone`

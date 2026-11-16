@@ -4,8 +4,9 @@
  * the PNG and PDF writers load on their Save As, the agent's reader on its first call.
  */
 import { mount, unmount } from 'svelte'
-import type { EditorContext, OfficeFile } from '@gladoffice/platform'
+import type { EditorContext, OfficeFile, SaveFormat } from '@gladoffice/platform'
 import type { Converter, Viewer } from '@gladoffice/viewer-kit'
+import { CAD_FORMATS } from './formats'
 import CadActions from './CadActions.svelte'
 import CadView from './CadView.svelte'
 import { CadController } from './controller.svelte'
@@ -32,13 +33,10 @@ export async function openCad(file: OfficeFile, context: EditorContext): Promise
   const shown = (): SvgOptions => ({ ground: view.ground, visible: [...view.visible] })
 
   const converter = (
-    id: string,
-    mimeType: string,
+    format: SaveFormat,
     write: () => Promise<Uint8Array | { bytes: Uint8Array; notices?: string[] }>,
   ): Converter => ({
-    id,
-    extensions: [id],
-    mimeType,
+    ...format,
     async convert() {
       try {
         return await write()
@@ -48,13 +46,11 @@ export async function openCad(file: OfficeFile, context: EditorContext): Promise
     },
   })
   const converters: Converter[] = [
-    converter('svg', 'image/svg+xml', async () =>
+    converter(CAD_FORMATS.svg, async () =>
       new TextEncoder().encode(drawingToSvg(drawing, shown())),
     ),
-    converter('png', 'image/png', async () =>
-      (await import('./png')).drawingToPng(drawing, shown()),
-    ),
-    converter('pdf', 'application/pdf', async () => {
+    converter(CAD_FORMATS.png, async () => (await import('./png')).drawingToPng(drawing, shown())),
+    converter(CAD_FORMATS.pdf, async () => {
       const { bytes, textLeftOut } = await (await import('./pdf')).drawingToPdf(drawing, shown())
       return textLeftOut ? { bytes, notices: [t('pdfTextLeftOut')] } : bytes
     }),

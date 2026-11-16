@@ -2,7 +2,7 @@
   "title": "Convert MusicXML to ABC notation free, no upload | GladOffice",
   "description": "Turn a MusicXML or MXL score into ABC notation text you can paste, edit and share. Voices, chords, lyrics and repeats carry over. Runs in your browser.",
   "h1": "Convert MusicXML to ABC",
-  "lead": "Turn a score from a notation program into ABC notation, the plain-text music format used for folk tunes. GladOffice writes ABC 2.1 in your browser and reports anything ABC cannot hold.",
+  "lead": "Turn a score from a notation program into ABC notation, the plain-text music format used for folk tunes. GladOffice writes ABC 2.1 and reports anything ABC cannot hold.",
   "app": "music",
   "why": {
     "h2": "Why convert MusicXML to ABC",
@@ -13,16 +13,10 @@
   },
   "steps": [
     {
-      "title": "Open the Music & Scores app",
-      "text": "Press **Open Music & Scores** on this page.",
-      "src": [
-        "docs/spec/shell.md › New links"
-      ]
-    },
-    {
       "title": "Open the score",
-      "text": "Choose File › Open… and pick the `.musicxml` or `.mxl` file. For a MusicXML file named `.xml`, use File › Import….",
+      "text": "Press **Open Music & Scores** on this page, then choose File › Open… and pick the `.musicxml` or `.mxl` file. For a MusicXML file named `.xml`, use File › Import….",
       "src": [
+        "docs/spec/shell.md › New links",
         "apps/web/src/file-kind.ts music",
         "docs/spec/music.md › Editor wiring"
       ]

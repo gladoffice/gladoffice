@@ -2,7 +2,7 @@
   "title": "Convert PSD to JPG free, without Photoshop | GladOffice",
   "description": "Convert a Photoshop PSD to a JPG preview you can email or post, on your own device. Layers flattened on white, quality you choose. Free, no account. Answers.",
   "h1": "Convert PSD to JPG",
-  "lead": "Make a small JPG from a Photoshop file to send for review or post online. The Image app opens the PSD in your browser, without Photoshop.",
+  "lead": "Make a small JPG from a Photoshop file to send for review or post online. The Image app opens the PSD, without Photoshop.",
   "app": "image",
   "why": {
     "h2": "Why convert PSD to JPG",
@@ -13,24 +13,18 @@
   },
   "steps": [
     {
-      "title": "Open the Image app",
-      "text": "Press **Open Image** on this page. A new, blank image opens.",
+      "title": "Open the PSD",
+      "text": "Press **Open Image** on this page, then choose File › Open… and pick the `.psd` file. Its layers, groups and masks open in the layer list.",
       "src": [
         "docs/spec/shell.md › New links",
-        "apps/web/src/new-links.ts picture (aliases image, photo)"
-      ]
-    },
-    {
-      "title": "Open the PSD",
-      "text": "Choose File › Open… and pick the `.psd` file. Its layers, groups and masks open in the layer list.",
-      "src": [
+        "apps/web/src/new-links.ts picture (aliases image, photo)",
         "packages/ui/src/strings-file-menu.ts open",
         "packages/image-editor/src/formats/psd.ts decodePsd"
       ]
     },
     {
       "title": "Save as JPEG",
-      "text": "Choose File › Save As… and pick **JPEG Image (.jpg)** under **Save as type**. A **Quality** dialog shows a slider from 1 to 100, starting at 90, with the size of the file it makes. Press **OK**, then choose where to save it. The PSD is not changed.",
+      "text": "Choose File › Save As… and pick **JPEG Image (.jpg)** under **Save as type**. A **Quality** dialog shows a slider from 1 to 100, starting at 90, with the size of the file it makes. Press **OK**, then choose where to save it.",
       "src": [
         "packages/ui/src/strings-file-menu.ts saveAs",
         "apps/web/src/i18n/en.ts saveFormat_jpeg",
@@ -49,12 +43,6 @@
       "src": [
         "packages/image-editor/src/codec.ts flatLayers (composite)",
         "packages/image-editor/tests/layers.test.ts PSD keeps blend modes, masks, groups and adjustment layers"
-      ]
-    },
-    {
-      "text": "The pixel size, up to 4096 pixels on the longer side.",
-      "src": [
-        "packages/image-editor/src/doc.ts MAX_SIDE"
       ]
     },
     {

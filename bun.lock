@@ -361,6 +361,7 @@
       "dependencies": {
         "@gladoffice/artboard": "*",
         "@gladoffice/i18n": "*",
+        "@gladoffice/platform": "*",
         "@gladoffice/stylepick": "*",
         "@gladoffice/templates": "*",
         "@gladoffice/ui": "*",

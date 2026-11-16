@@ -2,7 +2,7 @@
   "title": "Convert PDF to Word free, in your browser, no upload | GladOffice",
   "description": "Turn a PDF into an editable Word file on your own device. Tables, lists, columns and images are rebuilt, and scanned pages are recognized. Free, no upload.",
   "h1": "Convert PDF to Word",
-  "lead": "Make an editable `.docx` from a PDF. The PDF app rebuilds paragraphs, tables and lists in your browser, so the file stays on your device.",
+  "lead": "Make an editable `.docx` from a PDF. The PDF app rebuilds paragraphs, tables and lists.",
   "app": "pdf",
   "why": {
     "h2": "Why convert PDF to Word",
@@ -14,16 +14,10 @@
   },
   "steps": [
     {
-      "title": "Open the PDF app",
-      "text": "Press **Open PDF** on this page.",
-      "src": [
-        "docs/spec/shell.md › New links (PDF)"
-      ]
-    },
-    {
       "title": "Open your PDF",
-      "text": "Choose **Open PDF**, or drop the `.pdf` file on the window. A protected PDF asks for its password first.",
+      "text": "Press **Open PDF** on this page, then choose **Open PDF**, or drop the `.pdf` file on the window. A protected PDF asks for its password first.",
       "src": [
+        "docs/spec/shell.md › New links (PDF)",
         "apps/pdf/src/locales/en.json welcome.open, welcome.dropHint, dialogs.password.body"
       ]
     },
@@ -39,7 +33,7 @@
     },
     {
       "title": "Save the Word file",
-      "text": "Choose where to save `<name>.docx`. Your PDF is not changed.",
+      "text": "Choose where to save `<name>.docx`.",
       "src": [
         "apps/pdf/src/app/convert/convertActions.ts toOffice",
         "docs/spec/pdf-office-ocr.md (the open PDF does not change)"

@@ -2,7 +2,7 @@
   "title": "Convert PowerPoint to Word handouts free, no upload | GladOffice",
   "description": "Export a PPTX deck as a Word document with each slide's image beside its speaker notes. Free, in your browser, no upload. What the handout holds and lacks.",
   "h1": "Convert PPTX to Word handouts",
-  "lead": "Make a Word document from a presentation: a table with each slide as an image and its speaker notes beside it. The export runs in your browser.",
+  "lead": "Make a Word document from a presentation: a table with each slide as an image and its speaker notes beside it.",
   "app": "slides",
   "why": {
     "h2": "Why convert PowerPoint to Word",
@@ -13,16 +13,10 @@
   },
   "steps": [
     {
-      "title": "Open the Presentation app",
-      "text": "Press **Open Presentation** on this page.",
-      "src": [
-        "docs/spec/shell.md › New links"
-      ]
-    },
-    {
       "title": "Open your deck",
-      "text": "Choose File › Open… and pick the `.pptx` file, or drop it on the window.",
+      "text": "Press **Open Presentation** on this page, then choose File › Open… and pick the `.pptx` file, or drop it on the window.",
       "src": [
+        "docs/spec/shell.md › New links",
         "packages/ui/src/strings-file-menu.ts open",
         "docs/spec/editors.md › Presentation › Opening PowerPoint files"
       ]
@@ -38,7 +32,7 @@
     },
     {
       "title": "Export",
-      "text": "Press **Export** and choose where to save `<name>-handouts.docx`. Your `.pptx` is not changed.",
+      "text": "Press **Export** and choose where to save `<name>-handouts.docx`.",
       "src": [
         "packages/artboard/src/components/dialogs/ExportDialog.svelte handleExport",
         "docs/spec/shell.md › Exports"

@@ -39,9 +39,10 @@
     },
     {
       "title": "Pick where to save",
-      "text": "The tab then shows the Markdown file. Your HTML file is not changed.",
+      "text": "The Markdown is written as a new file; the tab stays on your HTML.",
       "src": [
-        "docs/spec/docs-format-entry.md \"the shell reopens the tab on the saved file\""
+        "apps/docs/src/web/save-as.ts docsSaveFormats (txt, md and html are export: a copy)",
+        "docs/spec/shell.md › Save as type (A lossy Save As writes a copy)"
       ]
     }
   ],

@@ -2,7 +2,7 @@
   "title": "Convert EML to PDF free, in your browser, no upload | GladOffice",
   "description": "Save an EML email as a PDF with its subject, headers, attachment names and text. Made on your device with real, searchable text. Free, no upload.",
   "h1": "Convert EML to PDF",
-  "lead": "Turn a saved email into a PDF you can file, print or send on. The message is read and the PDF written in your browser.",
+  "lead": "Turn a saved email into a PDF you can file, print or send on.",
   "app": "email",
   "why": {
     "h2": "Why convert EML to PDF",
@@ -13,17 +13,11 @@
   },
   "steps": [
     {
-      "title": "Open the Email app",
-      "text": "Press **Open Email** on this page. The app asks for a message file.",
+      "title": "Open your EML",
+      "text": "Press **Open Email** on this page, then choose the `.eml` file. The message opens with its headers, body and attachments.",
       "src": [
         "docs/spec/viewers.md › The viewer frame",
-        "apps/web/src/new-links.ts viewerKinds"
-      ]
-    },
-    {
-      "title": "Open your EML",
-      "text": "Choose the `.eml` file. The message opens with its headers, body and attachments.",
-      "src": [
+        "apps/web/src/new-links.ts viewerKinds",
         "packages/viewer-email/tests/viewer.test.ts an eml opens with its headers, a sandboxed body and its attachments"
       ]
     },

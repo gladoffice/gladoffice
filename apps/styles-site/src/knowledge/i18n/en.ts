@@ -57,8 +57,6 @@ export default {
   glanceUploadsNone: 'None',
   features: 'What you can do',
   conversions: 'Conversions',
-  conversionsIntro:
-    'Each conversion runs in your browser. Converting a file creates a new file; your original is not changed.',
   conversionsFrom: '{format} to other formats',
   conversionsTo: 'Other formats to {format}',
   comingTag: 'coming',
@@ -112,15 +110,18 @@ export default {
   // the conversion diagrams (Conversion diagrams); {list} is the formats' names, comma-separated
   mapHeading: 'What converts to what',
   mapHint:
-    'Choose a format to see what it can become. Each highlighted format opens its conversion page.',
+    'Choose a format to see what it can become. A highlighted format opens its conversion page, or the app that converts it.',
   mapChosen: '{format} converts to {count} formats: {list}. Press Escape to clear.',
   mapCleared: 'No format chosen.',
-  // the format diagram's boxes, named from the reader's side (design review, 2026-11-13)
-  diagramFrom: 'These become {format}',
-  diagramTo: '{format} becomes',
-  // a format's long conversion list: the rest behind a disclosure
+  // a format's or an app's conversion list, folded under its map
   moreConversions: 'All {count} conversions',
-  // the jump links of a long page (/convert by category, a format page by section)
+  // a target without a page of its own opens the app
+  mapOpenApp: '{from} to {to} in {app}',
+  // a format GladOffice opens but never writes, drawn with a dashed border
+  mapOpenOnly: 'A format with a dashed border opens in GladOffice but is never written.',
+  // the line that leads to the app's Batch convert tool (Batch convert links)
+  batchLink: 'Convert many files at once: Batch convert',
+  // the jump links of a long page (/conversions by category, a format page by section)
   onThisPage: 'On this page',
   sameFile: 'The same file can also become:',
 

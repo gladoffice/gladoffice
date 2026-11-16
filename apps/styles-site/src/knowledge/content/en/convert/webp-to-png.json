@@ -2,7 +2,7 @@
   "title": "Convert WebP to PNG free and keep transparency | GladOffice",
   "description": "Convert WebP to PNG on your own device and keep the transparent background. Lossless output, free, no account. What changes, animation and answers.",
   "h1": "Convert WebP to PNG",
-  "lead": "Turn a WebP into a PNG that keeps its transparent background and loses nothing more. The Image app converts it in your browser, on your device.",
+  "lead": "Turn a WebP into a PNG that keeps its transparent background and loses nothing more.",
   "app": "image",
   "why": {
     "h2": "Why convert WebP to PNG",
@@ -13,24 +13,18 @@
   },
   "steps": [
     {
-      "title": "Open the Image app",
-      "text": "Press **Open Image** on this page. A new, blank image opens.",
+      "title": "Open the WebP file",
+      "text": "Press **Open Image** on this page, then choose File › Open… and pick the `.webp` file. Transparent areas show on a checkerboard.",
       "src": [
         "docs/spec/shell.md › New links",
-        "apps/web/src/new-links.ts picture (aliases image, photo)"
-      ]
-    },
-    {
-      "title": "Open the WebP file",
-      "text": "Choose File › Open… and pick the `.webp` file. Transparent areas show on a checkerboard.",
-      "src": [
+        "apps/web/src/new-links.ts picture (aliases image, photo)",
         "packages/ui/src/strings-file-menu.ts open",
         "docs/spec/image-editor.md › Look (the canvas on a checkerboard)"
       ]
     },
     {
       "title": "Save as PNG",
-      "text": "Choose File › Save As…, pick **PNG Image (.png)** under **Save as type**, and choose where to save it. The WebP file is not changed.",
+      "text": "Choose File › Save As…, pick **PNG Image (.png)** under **Save as type**, and choose where to save it.",
       "src": [
         "packages/ui/src/strings-file-menu.ts saveAs",
         "apps/web/src/i18n/en.ts saveFormat_png",
@@ -50,12 +44,6 @@
       "src": [
         "packages/image-editor/src/codec.ts encode (image/png)",
         "general: PNG lossless compression, W3C PNG specification"
-      ]
-    },
-    {
-      "text": "The pixel size, up to 4096 pixels on the longer side.",
-      "src": [
-        "packages/image-editor/src/doc.ts MAX_SIDE"
       ]
     }
   ],
