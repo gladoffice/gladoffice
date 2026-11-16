@@ -8,7 +8,7 @@ export default {
   navPrivacy: 'Конфиденциальность',
   navLicenses: 'Лицензии',
   navStyles: 'Стили',
-  navKnowledge: 'Knowledge',
+  navKnowledge: 'База знаний',
   opensInNewTab: 'откроется в новой вкладке',
 
   // Not found (404.html)

@@ -127,10 +127,5 @@
       ]
     }
   ],
-  "related": [
-    "formats/xlsx",
-    "formats/xlsm",
-    "formats/xls",
-    "convert/xlsb-to-xlsx"
-  ]
+  "related": ["formats/xlsx", "formats/xlsm", "formats/xls"]
 }

@@ -120,13 +120,7 @@
       "general: WebVTT specification, W3C; SubRip SRT format description"
     ]
   },
-  "related": [
-    "formats/srt",
-    "formats/webm",
-    "formats/mp4",
-    "apps/video",
-    "apps/text"
-  ],
+  "related": ["formats/srt", "formats/webm", "formats/mp4"],
   "faq": [
     {
       "q": "Can I watch the video with these subtitles in GladOffice?",

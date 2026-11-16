@@ -128,7 +128,7 @@ const wordmarkStyle = () =>
   )
 const inlineScript = (source: string) => `<script>\n${source}\n</script>`
 /** The language menu and the About dialog, which opens on the app's own `plainClick`. */
-async function pageScript(): Promise<string> {
+async function pageScript(...extras: string[]): Promise<string> {
   const plainClick = readFileSync(
     resolve(appRoot, '../../packages/ui/src/plain-click.ts'),
     'utf8',
@@ -139,7 +139,10 @@ async function pageScript(): Promise<string> {
     'site-about.ts',
     { loader: 'ts', target: 'es2022' },
   )
-  return inlineScript(`${code}${readFileSync(resolve(appRoot, 'site/language-menu.js'), 'utf8')}`)
+  const parts = ['language-menu.js', ...extras].map((file) =>
+    readFileSync(resolve(appRoot, 'site', file), 'utf8'),
+  )
+  return inlineScript(`${code}${parts.join('')}`)
 }
 
 /** Inline the same reveal function Home imports, without loading an app runtime. */
@@ -778,6 +781,37 @@ interface KnowledgeChrome {
   bars: Record<string, { topbar: string; hub: string; about: string; hint: string; footer: string }>
 }
 
+/** a page of the Knowledge link's dropdown */
+interface KnowledgeMenuItem {
+  label: string
+  href: string
+}
+
+/**
+ * The Knowledge pages' top bar with the Knowledge link's dropdown (docs/spec/knowledge-site.md,
+ * Rules › Knowledge menu), the WAI disclosure-navigation pattern: the link stays a link, a
+ * chevron button beside it controls the list of `menu`'s pages. Added to the rendered bar here,
+ * at build time, so the app's own top bar (its first-load bundle) carries none of it.
+ */
+function withKnowledgeMenu(bar: string, hub: string, menu: readonly KnowledgeMenuItem[]): string {
+  const nav = bar.indexOf('class="site-nav"')
+  const link = new RegExp(`<a href="${hub}"[^>]*data-label="([^"]*)"[^>]*>[\\s\\S]*?</a>`, 'y')
+  link.lastIndex = bar.indexOf(`<a href="${hub}"`, nav)
+  const found = nav < 0 ? null : link.exec(bar)
+  if (!found) throw new Error(`the Knowledge bar has no link to ${hub}`)
+  const id = 'site-nav-menu-knowledge'
+  const chevron =
+    '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>'
+  const items = menu
+    .map((item) => `<li><a href="${escapeMarkup(item.href)}">${escapeMarkup(item.label)}</a></li>`)
+    .join('')
+  const group =
+    `<span class="site-nav-group">${found[0]}` +
+    `<button type="button" class="site-nav-more" aria-expanded="false" aria-controls="${id}" aria-label="${found[1]}">${chevron}</button>` +
+    `<ul class="site-nav-sub" id="${id}">${items}</ul></span>`
+  return bar.slice(0, found.index) + group + bar.slice(found.index + found[0].length)
+}
+
 /**
  * The main site's chrome for the Knowledge site (docs/spec/knowledge-site.md, Name): the
  * style site's chrome with the section "/ Knowledge" (the hub in the page's language), the
@@ -790,6 +824,8 @@ export async function knowledgeChrome(options: {
   labels: (lang: Lang) => NavLabels
   /** the accessible name of the logo and "/ Knowledge" link, "GladOffice Knowledge" */
   sectionName: (lang: Lang) => string
+  /** the Knowledge link's dropdown in a language: Apps, File formats, Conversions */
+  menu?: (lang: Lang) => KnowledgeMenuItem[]
 }): Promise<KnowledgeChrome> {
   const components = await loadShellComponents()
   const pageLangs = siteLangs()
@@ -812,15 +848,20 @@ export async function knowledgeChrome(options: {
           current: hub,
         },
       })
+    const menu = options.menu?.(lang)
+    const withMenu = (html: string) =>
+      menu ? withKnowledgeMenu(html, `/${knowledgeSitePath(lang)}`, menu) : html
     bars[lang] = {
-      topbar: bar(false),
-      hub: bar(true),
+      topbar: withMenu(bar(false)),
+      hub: withMenu(bar(true)),
       about: aboutDialog(components.AboutDialog, 'knowledge', lang, pageLangs, options.version),
       hint: `<span class="site-link-hint" id="site-external-link-hint">${escapeMarkup(links.opensInNewTab)}</span>`,
       footer: footer(components.SiteFooter, { page: 'knowledge', lang, langs: pageLangs, links }),
     }
   }
-  return { theme: await themeScript(), script: await pageScript(), bars }
+  // the Knowledge menu's few lines go only into the Knowledge pages' script, a file of its own
+  // there, so the static pages' inline script keeps the hash their CSP names
+  return { theme: await themeScript(), script: await pageScript('site-menu.js'), bars }
 }
 
 /** Emits the pages into the build and serves them from the dev server. */

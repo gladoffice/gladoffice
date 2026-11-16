@@ -165,12 +165,5 @@
       ]
     }
   ],
-  "related": [
-    "formats/wav",
-    "formats/mp3",
-    "convert/flac-to-mp3",
-    "convert/wav-to-flac",
-    "convert/flac-to-wav",
-    "apps/audio"
-  ]
+  "related": ["formats/wav", "formats/mp3", "formats/ogg"]
 }

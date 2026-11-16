@@ -2,7 +2,7 @@
   "title": "Convert Outlook MSG to PDF free, without Outlook | GladOffice",
   "description": "Save an Outlook MSG message as a PDF without Outlook installed: subject, headers, attachment names and text, on A4 pages. Free, no upload, no account.",
   "h1": "Convert MSG to PDF",
-  "lead": "Make a PDF of an Outlook message on a computer without Outlook. GladOffice reads the `.msg` file and writes the PDF in your browser.",
+  "lead": "Make a PDF of an Outlook message on a computer without Outlook. GladOffice reads the `.msg` file and writes the PDF.",
   "app": "email",
   "why": {
     "h2": "Why convert MSG to PDF",
@@ -13,17 +13,11 @@
   },
   "steps": [
     {
-      "title": "Open the Email app",
-      "text": "Press **Open Email** on this page. The app asks for a message file.",
+      "title": "Open your MSG",
+      "text": "Press **Open Email** on this page, then choose the `.msg` file you dragged out of Outlook or received as an attachment.",
       "src": [
         "docs/spec/viewers.md › The viewer frame",
-        "apps/web/src/new-links.ts viewerKinds"
-      ]
-    },
-    {
-      "title": "Open your MSG",
-      "text": "Choose the `.msg` file you dragged out of Outlook or received as an attachment.",
-      "src": [
+        "apps/web/src/new-links.ts viewerKinds",
         "apps/web/src/file-kind.ts email",
         "packages/viewer-email/src/msg.ts parseMsg"
       ]

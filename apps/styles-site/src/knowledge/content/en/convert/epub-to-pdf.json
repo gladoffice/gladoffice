@@ -13,16 +13,10 @@
   },
   "steps": [
     {
-      "title": "Open the E-book app",
-      "text": "Press **Open E-book** on this page. GladOffice asks for a book.",
-      "src": [
-        "docs/spec/viewers.md › The viewer frame"
-      ]
-    },
-    {
       "title": "Choose your EPUB",
-      "text": "Pick the `.epub` file, or drop it on the GladOffice window.",
+      "text": "Press **Open E-book** on this page, then pick the `.epub` file, or drop it on the GladOffice window.",
       "src": [
+        "docs/spec/viewers.md › The viewer frame",
         "docs/spec/viewers.md › Shell",
         "apps/web/src/file-kind.ts ebook"
       ]
@@ -38,7 +32,7 @@
     },
     {
       "title": "Choose where to save",
-      "text": "Save the PDF. The EPUB stays open and unchanged.",
+      "text": "Save the PDF.",
       "src": [
         "docs/spec/viewers.md › The viewer frame"
       ]

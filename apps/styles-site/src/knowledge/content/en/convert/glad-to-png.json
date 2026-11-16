@@ -13,17 +13,11 @@
   },
   "steps": [
     {
-      "title": "Open the Design app",
-      "text": "Press **Open Design** on this page, or open GladOffice and drop the `.glad` file on Home.",
+      "title": "Open your design",
+      "text": "Press **Open Design** on this page, then choose File › Open and pick the `.glad` file, then go to the page you want.",
       "src": [
         "docs/spec/shell.md › New links",
-        "apps/web/src/file-kind.ts editors.design"
-      ]
-    },
-    {
-      "title": "Open your design",
-      "text": "Choose File › Open and pick the `.glad` file, then go to the page you want.",
-      "src": [
+        "apps/web/src/file-kind.ts editors.design",
         "packages/artboard/src/components/toolbar/TopBar.svelte FileMenu onOpen"
       ]
     },

@@ -56,7 +56,7 @@
           ]
         },
         {
-          "text": "Reads UTF-8, UTF-16 with or without a byte-order mark, and older encodings such as Windows-1252 or GBK. A UTF-16 file with a byte-order mark keeps it when saved.",
+          "text": "Reads UTF-8, UTF-16 with or without a byte-order mark, and older encodings such as Windows-1252 or GBK.",
           "src": [
             "docs/spec/conversions.md §1",
             "packages/platform/src/text.ts decodeText"
@@ -99,10 +99,5 @@
       ]
     }
   ],
-  "related": [
-    "formats/toml",
-    "formats/yaml",
-    "formats/txt",
-    "apps/text"
-  ]
+  "related": ["formats/toml", "formats/yaml", "formats/txt"]
 }

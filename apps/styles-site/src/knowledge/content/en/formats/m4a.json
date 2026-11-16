@@ -157,19 +157,12 @@
     },
     {
       "q": "Are the cover image and tags kept?",
-      "a": "Not after an edit. The M4A the Audio app writes has no title, artist or cover. A file saved without changes is written back untouched.",
+      "a": "Not after an edit. The M4A the Audio app writes has no title, artist or cover. Saved without changes, the file keeps them.",
       "src": [
         "apps/audio/src/encode/mp4-mux.ts",
         "apps/audio/src/mount.svelte.ts save returns original"
       ]
     }
   ],
-  "related": [
-    "formats/aac",
-    "formats/mp3",
-    "formats/mp4",
-    "convert/m4a-to-mp3",
-    "convert/m4a-to-wav",
-    "apps/audio"
-  ]
+  "related": ["formats/aac", "formats/mp3", "formats/mp4"]
 }

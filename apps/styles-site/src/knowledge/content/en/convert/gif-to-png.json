@@ -2,7 +2,7 @@
   "title": "Convert GIF to PNG free, in your browser, no upload | GladOffice",
   "description": "Convert a GIF to a lossless PNG on your own device. Colours and transparency kept, and every frame of an animated GIF as PNG files in a ZIP. Free, no account.",
   "h1": "Convert GIF to PNG",
-  "lead": "Turn a GIF into a PNG with exactly the same colours. The Image app converts it in your browser, so the file stays on your device.",
+  "lead": "Turn a GIF into a PNG with exactly the same colours.",
   "app": "image",
   "why": {
     "h2": "Why convert GIF to PNG",
@@ -13,17 +13,11 @@
   },
   "steps": [
     {
-      "title": "Open the Image app",
-      "text": "Press **Open Image** on this page. A new, blank image opens.",
+      "title": "Open the GIF",
+      "text": "Press **Open Image** on this page, then choose File › Open… and pick the `.gif` file. An animated GIF opens with one layer for each frame, the first frame at the bottom.",
       "src": [
         "docs/spec/shell.md › New links",
-        "apps/web/src/new-links.ts picture (aliases image, photo)"
-      ]
-    },
-    {
-      "title": "Open the GIF",
-      "text": "Choose File › Open… and pick the `.gif` file. An animated GIF opens with one layer for each frame, the first frame at the bottom.",
-      "src": [
+        "apps/web/src/new-links.ts picture (aliases image, photo)",
         "packages/ui/src/strings-file-menu.ts open",
         "packages/image-editor/src/codec.ts decode sniff (gif)",
         "packages/image-editor/src/formats/gif-frames.ts gifFrames",
@@ -32,7 +26,7 @@
     },
     {
       "title": "Save as PNG",
-      "text": "For one image, choose File › Save As…, pick **PNG Image (.png)** under **Save as type**, and choose where to save it. For every frame of an animation, choose File › Export frames… instead. The GIF is not changed.",
+      "text": "For one image, choose File › Save As…, pick **PNG Image (.png)** under **Save as type**, and choose where to save it. For every frame of an animation, choose File › Export frames… instead.",
       "src": [
         "packages/ui/src/strings-file-menu.ts saveAs",
         "apps/web/src/i18n/en.ts saveFormat_png",
@@ -56,12 +50,6 @@
       "text": "Transparent pixels stay transparent.",
       "src": [
         "packages/image-editor/src/codec.ts encode (image/png, no white fill)"
-      ]
-    },
-    {
-      "text": "The pixel size, up to 4096 pixels on the longer side.",
-      "src": [
-        "packages/image-editor/src/doc.ts MAX_SIDE"
       ]
     }
   ],

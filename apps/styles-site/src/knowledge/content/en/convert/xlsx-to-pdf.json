@@ -13,16 +13,10 @@
   },
   "steps": [
     {
-      "title": "Open the Spreadsheet app",
-      "text": "Press **Open Spreadsheet** on this page.",
-      "src": [
-        "docs/spec/shell.md › New links"
-      ]
-    },
-    {
       "title": "Open your workbook",
-      "text": "Choose File › Open… or drop the `.xlsx` file on the window, then click the tab of the sheet you want.",
+      "text": "Press **Open Spreadsheet** on this page, then choose File › Open… or drop the `.xlsx` file on the window, then click the tab of the sheet you want.",
       "src": [
+        "docs/spec/shell.md › New links",
         "docs/spec/shell.md › Files › Opening",
         "apps/sheets/src/renderer/page-layout-actions.ts activeSheetPdfRequest"
       ]

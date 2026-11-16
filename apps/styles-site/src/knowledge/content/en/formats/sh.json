@@ -82,10 +82,5 @@
       ]
     }
   ],
-  "related": [
-    "formats/py",
-    "formats/txt",
-    "formats/ini",
-    "apps/text"
-  ]
+  "related": ["formats/py", "formats/txt", "formats/ini"]
 }

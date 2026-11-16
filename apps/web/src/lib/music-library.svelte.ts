@@ -7,6 +7,7 @@
 import type { OfficeFile } from '@gladoffice/platform'
 import { MUSIC_LIBRARY_ROUTE, musicLibraryParams } from '../file-kind'
 import { t } from '../i18n/runtime.svelte'
+import { hashOverlay } from './hash-overlay'
 import { notify } from './notices.svelte'
 
 /** `params`: the view's address parameters (docs/spec/music-library.md, Links) */
@@ -14,9 +15,7 @@ export const musicLibrary = $state({ open: false, params: '' })
 
 const onLibrary = () => musicLibraryParams(location.hash) !== undefined
 
-/** the address the library was opened over, and whether opening it added a history entry */
-let returnTo = '#/home'
-let ownEntry = false
+const address = hashOverlay((hash) => musicLibraryParams(hash) !== undefined)
 
 /** `query`: Home's music search, the words the view opens with (shell.md, Home › Music) */
 export function openMusicLibrary({ query }: { query?: string } = {}): void {
@@ -29,23 +28,15 @@ export function openMusicLibrary({ query }: { query?: string } = {}): void {
       : words
         ? new URLSearchParams({ q: words }).toString()
         : ''
-  if (onLibrary()) return
-  returnTo = location.hash || '#/home'
-  history.pushState(
-    null,
-    '',
+  address.pushed(
     musicLibrary.params ? `${MUSIC_LIBRARY_ROUTE}?${musicLibrary.params}` : MUSIC_LIBRARY_ROUTE,
   )
-  ownEntry = true
 }
 
 /** The view closed itself: back to the address it was opened over. */
 export function musicLibraryClosed(): void {
   musicLibrary.open = false
-  if (!onLibrary()) return
-  if (ownEntry) history.back()
-  else history.replaceState(null, '', returnTo)
-  ownEntry = false
+  address.closed()
 }
 
 /** The view changed: its parameters replace the address's, so Back still closes it. */
@@ -68,15 +59,12 @@ export function followMusicLibraryRoute(hash: string, under = '#/home'): boolean
   const params = musicLibraryParams(hash)
   if (params !== undefined) {
     musicLibrary.params = params
-    if (!musicLibrary.open) {
-      returnTo = under
-      ownEntry = false
-    }
+    if (!musicLibrary.open) address.followed(under)
     musicLibrary.open = true
     return true
   }
   musicLibrary.open = false
-  ownEntry = false
+  address.left()
   return false
 }
 
@@ -104,8 +92,7 @@ export async function openLibraryPiece(piece: { name: string; text: string }): P
     import('./workspace/tabs'),
   ])
   musicLibrary.open = false
-  if (onLibrary()) history.replaceState(null, '', returnTo)
-  ownEntry = false
+  address.replaced()
   const tab = createTab('music', libraryPieceFile(piece.name, piece.text), undefined, false)
   // as a template: the first save asks where
   tab.saveAsFirst = true

@@ -162,13 +162,7 @@
       "general: plain text, Markdown, RTF and Office Open XML format descriptions"
     ]
   },
-  "related": [
-    "formats/md",
-    "formats/log",
-    "formats/csv",
-    "formats/rtf",
-    "apps/text"
-  ],
+  "related": ["formats/md", "formats/log", "formats/csv", "formats/rtf"],
   "faq": [
     {
       "q": "Can I rename a .txt file to another extension?",

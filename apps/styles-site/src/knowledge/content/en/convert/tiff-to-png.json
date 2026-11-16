@@ -13,24 +13,18 @@
   },
   "steps": [
     {
-      "title": "Open the Image app",
-      "text": "Press **Open Image** on this page. A new, blank image opens.",
+      "title": "Open the TIFF",
+      "text": "Press **Open Image** on this page, then choose File › Open… and pick the `.tif` or `.tiff` file. The TIFF module loads the first time.",
       "src": [
         "docs/spec/shell.md › New links",
-        "apps/web/src/new-links.ts picture (aliases image, photo)"
-      ]
-    },
-    {
-      "title": "Open the TIFF",
-      "text": "Choose File › Open… and pick the `.tif` or `.tiff` file. The TIFF module loads the first time.",
-      "src": [
+        "apps/web/src/new-links.ts picture (aliases image, photo)",
         "packages/ui/src/strings-file-menu.ts open",
         "docs/spec/image-editor.md › Formats (loaded on use)"
       ]
     },
     {
       "title": "Save as PNG",
-      "text": "Choose File › Save As…, pick **PNG Image (.png)** under **Save as type**, and choose where to save it. The TIFF is not changed.",
+      "text": "Choose File › Save As…, pick **PNG Image (.png)** under **Save as type**, and choose where to save it.",
       "src": [
         "packages/ui/src/strings-file-menu.ts saveAs",
         "apps/web/src/i18n/en.ts saveFormat_png",
@@ -51,12 +45,6 @@
       "src": [
         "packages/image-editor/src/formats/tiff.ts decodeTiff (RGBA)",
         "packages/image-editor/src/codec.ts encode (image/png, no white fill)"
-      ]
-    },
-    {
-      "text": "The pixel size, up to 4096 pixels on the longer side.",
-      "src": [
-        "packages/image-editor/src/doc.ts MAX_SIDE"
       ]
     }
   ],

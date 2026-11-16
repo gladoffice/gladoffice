@@ -60,6 +60,8 @@ export interface ConversionTable {
 const data = table as ConversionTable
 
 export const conversions: readonly KindConversions[] = data.kinds
+/** the formats several editors open, the default editor first (File › Open with) */
+export const openWith: ConversionTable['openWith'] = data.openWith
 
 /** the switches of this build (architecture.md, Feature switches) */
 type Switches = Partial<Record<FeatureSwitch, boolean>>

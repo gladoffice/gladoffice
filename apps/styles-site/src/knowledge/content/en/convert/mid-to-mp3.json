@@ -2,7 +2,7 @@
   "title": "Convert MIDI to MP3 free, in your browser, no upload | GladOffice",
   "description": "Turn a .mid file into an MP3 you can play anywhere. GladOffice renders the notes with its own instruments on your device. Free, no upload, no account.",
   "h1": "Convert MIDI to MP3",
-  "lead": "A MIDI file holds notes, not sound, so it needs instruments to play it. GladOffice plays the notes with its own synthesizer in your browser and saves the result as an MP3.",
+  "lead": "A MIDI file holds notes, not sound, so it needs instruments to play it. GladOffice plays the notes with its own synthesizer and saves the result as an MP3.",
   "app": "music",
   "why": {
     "h2": "Why convert MIDI to MP3",
@@ -13,16 +13,10 @@
   },
   "steps": [
     {
-      "title": "Open the Music & Scores app",
-      "text": "Press **Open Music & Scores** on this page.",
-      "src": [
-        "docs/spec/shell.md › New links"
-      ]
-    },
-    {
       "title": "Open your MIDI file",
-      "text": "Choose File › Open… and pick the `.mid` or `.midi` file. The notes appear on staves, and a **Conversion report** lists anything that was moved or dropped.",
+      "text": "Press **Open Music & Scores** on this page, then choose File › Open… and pick the `.mid` or `.midi` file. The notes appear on staves, and a **Conversion report** lists anything that was moved or dropped.",
       "src": [
+        "docs/spec/shell.md › New links",
         "apps/web/src/file-kind.ts music",
         "docs/spec/music.md › Editor wiring"
       ]

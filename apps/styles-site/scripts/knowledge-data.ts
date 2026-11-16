@@ -12,6 +12,7 @@ import type { Strings } from '../src/i18n/types'
 import { readAppData } from '../src/knowledge/lib/app-data'
 import { APP_LINKS, APP_SLUGS } from '../src/knowledge/lib/apps'
 import { knowledgeStrings } from '../src/knowledge/i18n/strings'
+import { INDEX_IDS, pathOf } from '../src/knowledge/lib/links'
 import { CACHE, REPO } from '../src/lib/paths.mjs'
 import { buildToday } from '../src/lib/today-build'
 import { SITE_LANGS, type SiteData } from '../src/lib/types'
@@ -42,6 +43,16 @@ const chrome = await knowledgeChrome({
     }
   },
   sectionName: (lang) => knowledgeStrings(lang).sectionName,
+  // the Knowledge link's dropdown: the three index pages (knowledge-site.md, Knowledge menu)
+  menu: (lang) => {
+    const s = knowledgeStrings(lang)
+    const [, apps, formats, conversions] = INDEX_IDS
+    return [
+      { label: s.wayApps, href: pathOf(apps, lang) },
+      { label: s.wayFormats, href: pathOf(formats, lang) },
+      { label: s.crumbConvert, href: pathOf(conversions, lang) },
+    ]
+  },
 })
 /** the scripts' code, which the pages inline themselves (the CSP allows each by its hash) */
 const code = (html: string) => html.replace(/^<script>\n?|\n?<\/script>$/g, '')

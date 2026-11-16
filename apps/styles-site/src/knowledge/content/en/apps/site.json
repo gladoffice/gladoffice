@@ -118,22 +118,15 @@
   ],
   "sections": [
     {
-      "h2": "Folder or single file",
+      "h2": "Saving and exporting",
       "paragraphs": [
         "The website folder is a ZIP with `index.html`, the other pages, shared CSS and JavaScript, design tokens, and the fonts and images the pages use. Links between files are relative, so the site works after you extract it. A README describes the pages for a developer or an AI agent.",
-        "The single HTML file carries every style, script, font and image inside one file. Each page becomes a section, and links between pages become links inside the file."
-      ],
-      "src": [
-        "docs/spec/editors.md › Design › HTML export formats",
-        "packages/artboard/src/i18n/en.ts 'A zip with HTML files, images, design tokens and a README'"
-      ]
-    },
-    {
-      "h2": "No JavaScript for layout",
-      "paragraphs": [
+        "The single HTML file carries every style, script, font and image inside one file. Each page becomes a section, and links between pages become links inside the file.",
         "An exported page is sized with CSS from the first paint, so it never jumps when a script runs. Pages with auto layout reflow; pages without it scale to the window. Tick **Exact layout** to export every page pixel for pixel."
       ],
       "src": [
+        "docs/spec/editors.md › Design › HTML export formats",
+        "packages/artboard/src/i18n/en.ts 'A zip with HTML files, images, design tokens and a README'",
         "docs/spec/editors.md › Website & App design › Export (Website and app exports never use JavaScript for layout or scaling)",
         "packages/artboard/src/i18n/en.ts 'Exact layout'"
       ]
@@ -149,7 +142,7 @@
     },
     {
       "q": "Can I design mobile app screens?",
-      "a": "Yes. Start from a mobile app template. The width switch offers Small phone, Phone, Large phone and Tablet, and Present shows the screens as a clickable prototype.",
+      "a": "Yes. Start from a mobile app template. The width switch offers Small phone, Phone, Large phone and Tablet.",
       "src": [
         "docs/spec/editors.md › Auto layout and breakpoints › Apps",
         "docs/spec/editors.md › Website & App design › Present"
@@ -164,11 +157,5 @@
       ]
     }
   ],
-  "related": [
-    "apps/design",
-    "formats/html",
-    "formats/glad",
-    "convert/glad-to-html",
-    "apps/text"
-  ]
+  "related": ["apps/design", "apps/text", "apps/svg"]
 }

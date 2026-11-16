@@ -2,7 +2,7 @@
   "title": "Convert ABC notation to MusicXML free, no upload | GladOffice",
   "description": "Turn an ABC tune into MusicXML for MuseScore, Finale, Sibelius or Dorico. Notes, chord symbols, lyrics and repeats carry over. Runs in your browser.",
   "h1": "Convert ABC to MusicXML",
-  "lead": "Move a tune from ABC notation into a notation program. GladOffice reads the ABC tune and writes a MusicXML 4.0 score in your browser, with a report of anything it could not carry over.",
+  "lead": "Move a tune from ABC notation into a notation program. GladOffice reads the ABC tune and writes a MusicXML 4.0 score, with a report of anything it could not carry over.",
   "app": "music",
   "why": {
     "h2": "Why convert ABC to MusicXML",
@@ -13,16 +13,10 @@
   },
   "steps": [
     {
-      "title": "Open the Music & Scores app",
-      "text": "Press **Open Music & Scores** on this page.",
-      "src": [
-        "docs/spec/shell.md › New links"
-      ]
-    },
-    {
       "title": "Open the ABC file",
-      "text": "Choose File › Open… and pick the `.abc` file. The first tune in the file opens.",
+      "text": "Press **Open Music & Scores** on this page, then choose File › Open… and pick the `.abc` file. The first tune in the file opens.",
       "src": [
+        "docs/spec/shell.md › New links",
         "apps/web/src/file-kind.ts music",
         "docs/spec/music.md › Editor wiring"
       ]

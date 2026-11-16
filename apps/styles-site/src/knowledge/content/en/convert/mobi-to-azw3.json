@@ -2,7 +2,7 @@
   "title": "Convert MOBI to AZW3 for Kindle free, no upload | GladOffice",
   "description": "Convert old MOBI e-books to AZW3, the newer Kindle format, in your browser. Chapters, contents and cover kept. Free, no upload, no account.",
   "h1": "Convert MOBI to AZW3",
-  "lead": "Turn an old MOBI book into AZW3, the newer Kindle format, and copy it to your Kindle by cable. The conversion runs in your browser.",
+  "lead": "Turn an old MOBI book into AZW3, the newer Kindle format, and copy it to your Kindle by cable.",
   "app": "ebook",
   "why": {
     "h2": "Why convert MOBI to AZW3",
@@ -13,16 +13,10 @@
   },
   "steps": [
     {
-      "title": "Open the E-book app",
-      "text": "Press **Open E-book** on this page. GladOffice asks for a book.",
-      "src": [
-        "docs/spec/viewers.md › The viewer frame"
-      ]
-    },
-    {
       "title": "Choose your MOBI",
-      "text": "Pick the `.mobi` file, or drop it on the GladOffice window.",
+      "text": "Press **Open E-book** on this page, then pick the `.mobi` file, or drop it on the GladOffice window.",
       "src": [
+        "docs/spec/viewers.md › The viewer frame",
         "docs/spec/viewers.md › Shell",
         "apps/web/src/file-kind.ts ebook"
       ]

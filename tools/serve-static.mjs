@@ -16,7 +16,7 @@
  *   node tools/serve-static.mjs dist-styles 4263 --pages
  */
 import { createHash } from 'node:crypto'
-import { existsSync, readFileSync, statSync } from 'node:fs'
+import { readFileSync, statSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { extname, resolve, sep } from 'node:path'
 import { headersForPath, staticHeadersFile } from '../apps/web/config/static-headers.ts'
@@ -43,7 +43,7 @@ const types = {
   '.mjs': 'text/javascript; charset=utf-8',
   '.wasm': 'application/wasm',
 }
-const isFile = (path) => existsSync(path) && statSync(path).isFile()
+const isFile = (path) => statSync(path, { throwIfNoEntry: false })?.isFile() ?? false
 
 /** the `_redirects` rules: [from, to, status], `*` in `from` and `:splat` in `to` */
 const redirects = isFile(resolve(root, '_redirects'))
@@ -80,7 +80,7 @@ function pageFile(pathname) {
   return { file, status: 404 }
 }
 
-createServer((request, response) => {
+const server = createServer((request, response) => {
   const url = new URL(request.url ?? '/', 'http://localhost')
   const moved = redirected(url)
   if (moved) {
@@ -92,15 +92,23 @@ createServer((request, response) => {
   const file = found.file
   for (const [name, value] of Object.entries(headersForPath(rules(), pathname)))
     response.setHeader(name, value)
-  if (!file.startsWith(root + sep) || !isFile(file)) {
+  // a missing file, or one a rebuild removed after the lookup, is a 404, never a crash
+  let body
+  try {
+    body = file.startsWith(root + sep) && isFile(file) ? readFileSync(file) : undefined
+  } catch {}
+  if (!body) {
     response.writeHead(404).end()
     return
   }
-  const body = readFileSync(file)
   const etag = `"${createHash('sha1').update(body).digest('hex')}"`
   response.setHeader('ETag', etag)
   response.setHeader('Content-Type', types[extname(file)] ?? 'application/octet-stream')
   response.setHeader('Content-Length', body.length)
   if (request.headers['if-none-match'] === etag) response.writeHead(304).end()
   else response.writeHead(found.status).end(request.method === 'HEAD' ? undefined : body)
-}).listen(Number(port), '127.0.0.1', () => console.log(`${root} on http://127.0.0.1:${port}`))
+})
+server.listen(Number(port), '127.0.0.1', () => {
+  const address = /** @type {import('node:net').AddressInfo} */ (server.address())
+  console.log(`${root} on http://127.0.0.1:${address.port}`)
+})

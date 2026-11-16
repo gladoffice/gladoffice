@@ -24,7 +24,7 @@ export function siteJsonLd(siteUrl: string): Record<string, unknown> {
     name: 'GladOffice',
     url: siteUrl,
     description:
-      'Free office suite in your browser: documents, spreadsheets, presentations, PDF, designs, websites and apps. No account, no tracking; works offline. Optional AI with your own key.',
+      'Free office suite in your browser: documents, spreadsheets, presentations, PDF, designs, websites and apps. No account, no tracking; works offline. Optional AI with your own key, or your own AI subscription through MCP.',
     applicationCategory: 'BusinessApplication',
     operatingSystem: 'Any (web browser)',
     browserRequirements: 'Requires JavaScript and a current web browser.',
@@ -44,14 +44,14 @@ export function siteJsonLd(siteUrl: string): Record<string, unknown> {
       'Interface in 21 languages',
       'No account and no tracking; files stay on your device',
       'Works offline once installed',
-      'Optional AI with your own Anthropic, OpenAI, Gemini or OpenAI-compatible key',
+      'Optional AI with your own Anthropic, OpenAI, Gemini or OpenAI-compatible key, or your own AI agent through MCP or the command line',
     ],
   }
 }
 
 /** the app page's description for search results and link previews */
 const APP_DESCRIPTION =
-  'Free office suite in your browser, no account, no tracking. Open-source, local, optional AI with your own key.'
+  'Free office suite in your browser, no account, no tracking. Open-source, local, optional AI with your own key or AI subscription.'
 
 /**
  * The app page's head tags: one address for every language (hash routes), so no

@@ -13,16 +13,10 @@
   },
   "steps": [
     {
-      "title": "Open the Code & Text app",
-      "text": "Press **Open Code & Text** on this page.",
-      "src": [
-        "docs/spec/shell.md › New links"
-      ]
-    },
-    {
       "title": "Open your VTT file",
-      "text": "Choose File › Open… and pick the `.vtt` file, or drop it on the window.",
+      "text": "Press **Open Code & Text** on this page, then choose File › Open… and pick the `.vtt` file, or drop it on the window.",
       "src": [
+        "docs/spec/shell.md › New links",
         "apps/web/src/file-kind.ts code vtt",
         "docs/spec/viewers.md › More formats in the existing editors"
       ]
@@ -37,9 +31,10 @@
     },
     {
       "title": "Pick where to save",
-      "text": "The tab then shows the new SRT file. Your VTT file is not changed.",
+      "text": "The SRT is written as a new file; the tab stays on your VTT.",
       "src": [
-        "docs/spec/conversions.md › 5 \"the shell reopens the tab on the saved file\""
+        "apps/code/src/save-formats.ts codeSaveFormats (every conversion but JSON to YAML is export: a copy)",
+        "docs/spec/conversions.md › 5 (A lossy conversion writes a copy)"
       ]
     }
   ],

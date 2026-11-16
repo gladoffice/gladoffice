@@ -8,7 +8,7 @@ export default {
   navPrivacy: 'ความเป็นส่วนตัว',
   navLicenses: 'สัญญาอนุญาต',
   navStyles: 'สไตล์',
-  navKnowledge: 'Knowledge',
+  navKnowledge: 'ความรู้',
   opensInNewTab: 'เปิดในแท็บใหม่',
 
   // Not found (404.html)

@@ -139,14 +139,7 @@
       "apps/web/src/file-kind.ts ebook, pdf"
     ]
   },
-  "related": [
-    "formats/zip",
-    "formats/epub",
-    "formats/pdf",
-    "convert/cbz-to-pdf",
-    "convert/cbz-to-epub",
-    "apps/ebook"
-  ],
+  "related": ["formats/zip", "formats/epub", "formats/pdf"],
   "faq": [
     {
       "q": "How do I see the files inside a CBZ?",

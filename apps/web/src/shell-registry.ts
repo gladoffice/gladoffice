@@ -176,6 +176,8 @@ export const kindRegistry = {
     typical: 3,
     // .midi is .mid under another name: it saves back as .midi (docs/spec/music.md)
     aliases: ['midi'],
+    // a compressed MusicXML opens as a new score; Export writes plain .musicxml, never .mxl
+    openOnly: ['mxl'],
     mimeTypes: [
       'application/vnd.gladoffice.music+json',
       'application/vnd.recordare.musicxml+xml',

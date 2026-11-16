@@ -9,7 +9,7 @@
   import { icon } from '../icons'
   import { htmlLang } from '@gladoffice/i18n'
   import { currentLang, t } from '../i18n/runtime.svelte'
-  import { install } from '../lib/install.svelte'
+  import { install, installClosed } from '../lib/install.svelte'
   import {
     checkForUpdates,
     runUpdateCommand,
@@ -36,7 +36,7 @@
     if (install.open && dialog && !dialog.open) {
       dialog.showModal()
       void updateInfo().then((answer) => (info = answer))
-    }
+    } else if (!install.open && dialog?.open) dialog.close()
   })
   watchUpdates((status) => {
     if (info) info.status = status
@@ -107,7 +107,7 @@
   class="shell-dialog install-dialog"
   aria-labelledby="app-updates-title"
   bind:this={dialog}
-  onclose={() => (install.open = false)}
+  onclose={installClosed}
 >
   <div class="ai-dialog-heading">
     <h2 id="app-updates-title">{t('appUpdatesTitle')}</h2>

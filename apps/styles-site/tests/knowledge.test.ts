@@ -16,6 +16,7 @@ import {
   makeApps,
 } from '../src/knowledge/lib/apps'
 import { conversionFormats, makeContent, pagesOf } from '../src/knowledge/lib/content'
+import { appDoes, type AppSlug } from '../src/knowledge/lib/apps'
 import { CONTENT } from '../src/knowledge/lib/content-files'
 import { GLYPHS } from '../src/knowledge/lib/format-icon-data'
 import {
@@ -30,7 +31,7 @@ import {
 } from '../src/knowledge/lib/format-icon'
 import en from '../src/knowledge/i18n/en'
 import { headLinks } from '../src/knowledge/lib/head'
-import { INDEX_IDS, allowMissing, makeLinks } from '../src/knowledge/lib/links'
+import { INDEX_IDS, allowMissing, makeLinks, pathOf } from '../src/knowledge/lib/links'
 import { makeModel } from '../src/knowledge/lib/model'
 import { appNameHtml } from '../src/knowledge/lib/parts'
 import { knowledgeSitemap, sitemapLanguages } from '../src/knowledge/lib/sitemap'
@@ -152,46 +153,105 @@ describe('knowledge site', () => {
     expect(shortChips(['png', 'jpg'], [], 'en')).not.toContain('<details>')
   })
 
-  it('related pages are grouped by kind', async () => {
-    const { relatedGroups } = await import('../src/knowledge/lib/parts')
-    // a format page's own order mixes kinds (formats/heic: format, format, conversion, conversion, app)
-    const groups = relatedGroups(
-      ['formats/jpg', 'convert/heic-to-jpg', 'apps/image', 'formats/avif', 'convert/heic-to-png'],
-      'en',
-    )
-    expect(groups.map((g) => g.heading)).toEqual([
-      'Related formats',
-      'Related conversions',
-      'Related apps',
-    ])
-    expect(groups.map((g) => g.ids)).toEqual([
-      ['formats/jpg', 'formats/avif'],
-      ['convert/heic-to-jpg', 'convert/heic-to-png'],
-      ['apps/image'],
-    ])
-    // the index pages go with their kind; one kind is one group
-    expect(relatedGroups(['apps/pdf', 'apps'], 'en')).toEqual([
-      { kind: 'apps', heading: 'Related apps', ids: ['apps/pdf', 'apps'] },
-    ])
+  it('an app page relates apps only and a format page formats only', async () => {
+    const { validatePage } = await import('../src/knowledge/lib/schema')
+    const related = (id: string, ids: string[]) => {
+      const page = CONTENT.byId.get(id)!
+      return validatePage(
+        page.kind,
+        { ...page.en, related: ids },
+        { file: 'f', english: true },
+      ).filter((i) => i.field.startsWith('related'))
+    }
+    expect(related('apps/pdf', ['apps/doc', 'apps/sheet', 'apps/image'])).toEqual([])
+    expect(related('apps/pdf', ['apps/doc', 'apps/sheet', 'formats/pdf']).length).toBe(1)
+    expect(related('apps/pdf', ['apps/doc', 'apps/sheet', 'convert/pdf-to-docx']).length).toBe(1)
+    expect(related('apps/pdf', ['apps/doc']).map((i) => i.reason)).toContain('needs at least 3 items')
+    expect(related('formats/epub', ['formats/mobi', 'formats/azw3', 'formats/pdf'])).toEqual([])
+    expect(related('formats/epub', ['formats/mobi', 'formats/azw3', 'apps/ebook']).length).toBe(1)
+    expect(related('formats/epub', ['formats/mobi', 'formats/azw3', 'mobi']).length).toBe(1)
+    // and every page follows it
+    for (const page of CONTENT.pages)
+      if (page.kind !== 'convert')
+        for (const id of (page.en as { related: string[] }).related)
+          expect(id, page.id).toMatch(page.kind === 'apps' ? /^apps\// : /^formats\//)
   })
 
-  it("the conversion map lists every format of every conversion page once, in its kind's box", () => {
+  it('a format matches its name, extensions and category', async () => {
+    const { formatMatches, formatSearchText } = await import('../src/knowledge/lib/format-filter.js')
+    const jpg = formatSearchText({
+      ext: 'jpg',
+      aliases: ['jpeg'],
+      name: 'JPEG image',
+      category: 'Images',
+    })
+    for (const q of ['', 'jpg', '.JPG', 'jpeg', '.jpeg', 'JPEG image', 'image', 'images', '  jp  '])
+      expect(formatMatches(jpg, q), q).toBe(true)
+    for (const q of ['png', 'jpg png', 'document']) expect(formatMatches(jpg, q), q).toBe(false)
+    // in the page's language: the category's name is the translated one
+    expect(
+      formatMatches(
+        formatSearchText({ ext: 'pdf', aliases: [], name: 'Portable Document Format', category: 'PDF' }),
+        'portable',
+      ),
+    ).toBe(true)
+  })
+
+  it('the conversion map draws every conversion the app does between formats with a page, each format once', () => {
     const groups = MODEL.conversionMap()
     const all = groups.flatMap((g) => g.formats.map((f) => f.ext))
     expect(new Set(all).size).toBe(all.length)
-    const pairs = MODEL.conversions.map((p) => conversionFormats(p.key))
-    expect(new Set(all)).toEqual(new Set(pairs.flatMap((p) => [p.from, p.to])))
     for (const g of groups)
       for (const f of g.formats) expect(categoryOf(f.ext), f.ext).toBe(g.category)
-    // each format's targets are exactly the conversion pages that start at it
-    const targets = groups.flatMap((g) =>
-      g.formats.flatMap((f) => f.targets.map((t) => `${f.ext}>${t.to}>${t.id}`)),
-    )
-    expect(targets.sort()).toEqual(
-      MODEL.conversions
-        .map((p) => `${conversionFormats(p.key).from}>${conversionFormats(p.key).to}>${p.id}`)
-        .sort(),
-    )
+    const targets = groups.flatMap((g) => g.formats.flatMap((f) => f.targets))
+    // every conversion page, linked to its page
+    for (const p of MODEL.conversions) {
+      const { from, to } = conversionFormats(p.key)
+      expect(targets.find((t) => t.from === from && t.to === to)?.page, p.id).toBe(p.id)
+    }
+    // every other conversion the app does between two formats with a page, once, opening its app
+    const caps = APPS.data.conversions.map((c) => `${canonical(c.from)}>${canonical(c.to)}`)
+    const hasPage = (ext: string) => CONTENT.byId.has(`formats/${ext}`)
+    for (const key of new Set(caps)) {
+      const [from, to] = key.split('>') as [string, string]
+      if (from === to || !hasPage(from) || !hasPage(to)) continue
+      expect(targets.filter((t) => t.from === from && t.to === to), key).toHaveLength(1)
+    }
+    for (const t of targets.filter((t) => !t.page)) {
+      expect(caps, `${t.from}>${t.to}`).toContain(`${t.from}>${t.to}`)
+      expect(t.apps).toContain(t.app)
+    }
+    // a format's own map: what converts to it and what it converts to, nothing else
+    const own = MODEL.conversionMap({ format: 'heic' }).flatMap((g) => g.formats.flatMap((f) => f.targets))
+    expect(own.length).toBeGreaterThan(0)
+    for (const t of own) expect([t.from, t.to]).toContain('heic')
+    // an app's own map: the conversions that app does
+    const image = MODEL.conversionMap({ app: 'image' }).flatMap((g) => g.formats.flatMap((f) => f.targets))
+    expect(image.length).toBeGreaterThan(0)
+    for (const t of image) expect(t.app).toBe('image')
+  })
+
+  it("every conversion page's pair is a real capability", () => {
+    // the capability table (@gladoffice/platform/conversions): the pair, done by the page's app
+    const caps = APPS.data.conversions.map((c) => ({ ...c, from: canonical(c.from), to: canonical(c.to) }))
+    const missing = MODEL.conversions.filter((page) => {
+      const { from, to } = MODEL.pair(page)
+      return !caps.some((c) => c.from === from && c.to === to && appDoes(page.en.app as AppSlug, c))
+    })
+    expect(missing.map((p) => `${p.key} (${p.en.app})`)).toEqual([])
+  })
+
+  it('an open-only format is never a target and the map marks it', () => {
+    const targets = new Set(MODEL.pairs.map((p) => p.to))
+    const only = MODEL.formats.map((f) => f.key).filter(MODEL.isOpenOnly)
+    expect(only).toContain('heic')
+    for (const ext of only) expect(targets.has(ext), ext).toBe(false)
+    // a format written back to its own file is not open-only (a macro workbook)
+    expect(MODEL.isOpenOnly('xlsm')).toBe(false)
+    // a conversion without a page opens the app that does it
+    const heic = MODEL.pairs.find((p) => p.from === 'heic' && p.to === 'webp')
+    expect(heic).toMatchObject({ app: 'image' })
+    expect(heic?.page).toBeUndefined()
   })
 
   it("a format page's apps are the editors that open its extension", () => {
@@ -313,14 +373,28 @@ describe('knowledge site', () => {
     expect(sitemapLanguages(content)).toEqual(['en', 'fr'])
     const fr = knowledgeSitemap('fr', 'https://gladoffice.com/', content)
     expect(fr).toContain('<loc>https://gladoffice.com/fr/formats/epub</loc>')
-    expect(fr).not.toContain('<loc>https://gladoffice.com/fr/convert/heic-to-jpg</loc>')
+    expect(fr).not.toContain('<loc>https://gladoffice.com/fr/conversions/heic-to-jpg</loc>')
     expect(fr).not.toContain('<loc>https://gladoffice.com/fr/knowledge</loc>')
     expect(fr).toContain('hreflang="x-default" href="https://gladoffice.com/formats/epub"')
     const enMap = knowledgeSitemap('en', 'https://gladoffice.com/', content)
     expect(enMap).toContain('<loc>https://gladoffice.com/knowledge</loc>')
-    expect(enMap).toContain('<loc>https://gladoffice.com/convert/heic-to-jpg</loc>')
+    expect(enMap).toContain('<loc>https://gladoffice.com/conversions/heic-to-jpg</loc>')
     // the English entry of a page names only its translated alternates
-    expect(enMap).not.toContain('https://gladoffice.com/fr/convert/heic-to-jpg')
+    expect(enMap).not.toContain('https://gladoffice.com/fr/conversions/heic-to-jpg')
+  })
+
+  it('conversion pages live under /conversions and nothing links to /convert', () => {
+    expect(pathOf('convert', 'en')).toBe('/conversions')
+    expect(pathOf('convert/heic-to-jpg', 'en')).toBe('/conversions/heic-to-jpg')
+    expect(pathOf('convert/xls-to-xlsx', 'de')).toBe('/de/conversions/xls-to-xlsx')
+    expect(pathOf('formats/convert', 'en')).toBe('/formats/convert')
+    // the built site: no page and no link at /convert, which is the app's (URLs)
+    const out = join(REPO, 'dist-knowledge')
+    if (!existsSync(out)) return
+    expect(existsSync(join(out, 'convert.html'))).toBe(false)
+    expect(existsSync(join(out, 'convert'))).toBe(false)
+    const html = readFileSync(join(out, 'conversions', 'heic-to-jpg.html'), 'utf8')
+    expect(html).not.toMatch(/href="(?:\/[a-z]{2}(?:-[A-Z]{2})?)?\/convert[/"]/)
   })
 
   it('the text marks render links, bold and code and nothing else', () => {
@@ -332,6 +406,11 @@ describe('knowledge site', () => {
       'See <a href="https://example.org/a?b=1&amp;c=2" target="_blank" rel="noopener noreferrer">the spec</a>.',
     )
     expect(renderText('[Privacy](/privacy)', { page })).toBe('<a href="/privacy">Privacy</a>')
+    // an app route of the main site (the intro's Install link)
+    expect(renderText('[Install it](/#/install)', { page })).toBe(
+      '<a href="/#/install">Install it</a>',
+    )
+    expect(() => renderText('[x](/#/a b)', { page })).toThrow(TextError)
     // HTML is text; a missing page is its label; _italic_ and # are plain
     expect(renderText('<script>x</script> _a_ # b', { page })).toBe(
       '&lt;script&gt;x&lt;/script&gt; _a_ # b',
@@ -378,8 +457,8 @@ describe('knowledge site', () => {
     for (const file of [
       'apps/pdf.html',
       'formats/epub.html',
-      'convert/heic-to-jpg.html',
-      'convert.html',
+      'conversions/heic-to-jpg.html',
+      'conversions.html',
     ]) {
       const html = readFileSync(join(out, file), 'utf8')
       const refs = new Set([...html.matchAll(/<use href="#(ki-[^"]+)"/g)].map((m) => m[1]))
@@ -424,7 +503,7 @@ describe('knowledge site', () => {
     // the built pages: one wordmark path each, the script as a file beside them
     const out = join(REPO, 'dist-knowledge')
     if (!existsSync(out)) return
-    const html = readFileSync(join(out, 'convert', 'heic-to-jpg.html'), 'utf8')
+    const html = readFileSync(join(out, 'conversions', 'heic-to-jpg.html'), 'utf8')
     expect(html.match(/<path id="gl-logo-word"/g)).toHaveLength(1)
     expect(html.match(/<path class="gladoffice-logo-word"/g)).toBeNull()
     const src = /<script src="(\/_knowledge\/site\.[0-9a-f]{10}\.js)" defer><\/script>/.exec(html)?.[1]
@@ -511,7 +590,7 @@ describe('knowledge site', () => {
     for (const bar of [styles.de!.topbar, knowledge.de!.topbar]) {
       const list = links(bar)
       const i = list.findIndex(([label]) => label === 'Stile')
-      expect(list[i + 1]?.slice(0, 2)).toEqual(['Knowledge', '/de/knowledge'])
+      expect(list[i + 1]?.slice(0, 2)).toEqual(['Wissen', '/de/knowledge'])
       expect(list.at(-1)?.[2]).toBe('site-nav-open')
     }
     // on a Knowledge page: "/ Knowledge" to the hub, the Knowledge link current, no search
@@ -526,7 +605,7 @@ describe('knowledge site', () => {
     for (const footer of [styles.de!.footer, knowledge.de!.footer]) {
       const list = footerLinks(footer)
       const i = list.findIndex(([label]) => label === 'Stile')
-      expect(list[i + 1]).toEqual(['Knowledge', '/de/knowledge'])
+      expect(list[i + 1]).toEqual(['Wissen', '/de/knowledge'])
     }
     expect(knowledge.en!.footer).toMatch(/href="\/knowledge"[^>]*aria-current="page"/)
     expect(styles.en!.footer).not.toMatch(/href="\/knowledge"[^>]*aria-current/)

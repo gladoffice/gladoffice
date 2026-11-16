@@ -1,6 +1,8 @@
 ---
 // SPDX-License-Identifier: Apache-2.0
 // An app page, `/apps/<slug>` (docs/spec/knowledge-site.md, Page templates › App).
+import BatchLink from '../../../components/BatchLink.astro'
+import ConvertMap from '../../../components/ConvertMap.astro'
 import EndCall from '../../../components/EndCall.astro'
 import Faq from '../../../components/Faq.astro'
 import GladLine from '../../../components/GladLine.astro'
@@ -11,7 +13,7 @@ import type { AppSlug } from '../../../lib/apps'
 import { LANGS, languagesOf, pageIn, type KnowledgeLang, type PageEntry } from '../../../lib/content'
 import { appTileUse, formatIconUse, glyphUse } from '../../../lib/format-icon'
 import { faqPage, softwareApplication } from '../../../lib/jsonld'
-import { conversionRow, faqItems, glanceValue, shortChips } from '../../../lib/parts'
+import { conversionRow, faqItems, glanceValue, relatedCard, shortChips } from '../../../lib/parts'
 import { APPS, MODEL, absolute, html, langParam, pathOf } from '../../../lib/site'
 import { plainText } from '../../../lib/text'
 import { appTheme } from '../../../lib/theme'
@@ -54,6 +56,8 @@ const fan = data.fan
   .map((ext, i) => `<span style="--a:${(i - mid) * ({ 3: 20, 4: 16 }[data.fan.length] ?? 14)}deg;--i:${i}">${formatIconUse({ ext, size: 96 })}</span>`)
   .join('')
 const conversions = MODEL.conversionsBy(slug)
+/** the conversions this app does (Conversion diagrams), drawn when there are any */
+const convMap = MODEL.conversionMap({ app: slug })
 const faq = faqItems(data.faq, lang, from)
 const category =
   slug === 'image' || slug === 'audio' || slug === 'music' || slug === 'video' || slug === 'movie'
@@ -138,11 +142,22 @@ const category =
   <Sections sections={data.sections ?? []} lang={lang} from={from} />
 
   {
-    (conversions.length > 0 || (data.comingConversions ?? []).length > 0) && (
+    (convMap.length > 0 || (data.comingConversions ?? []).length > 0) && (
       <section aria-labelledby="conv-h" class="sec">
         <h2 id="conv-h">{s.conversions}</h2>
-        <p class="intro">{s.conversionsIntro}</p>
-        {conversions.length > 0 && <ul class="conv" set:html={conversions.map((c) => conversionRow(c, lang)).join('')} />}
+        {convMap.length > 0 && (
+          <>
+            <ConvertMap lang={lang} groups={convMap} nested />
+            {/* the list, folded: in the HTML for every reader */}
+            {conversions.length > 0 && (
+              <details class="conv-more">
+                <summary>{fill(s.moreConversions, { count: conversions.length }, lang)}</summary>
+                <ul class="conv" set:html={conversions.map((c) => conversionRow(c, lang)).join('')} />
+              </details>
+            )}
+            <BatchLink lang={lang} />
+          </>
+        )}
         {(data.comingConversions ?? []).length > 0 && (
           <ul class="coming-list">
             {(data.comingConversions ?? []).map((c) => (
@@ -155,6 +170,6 @@ const category =
   }
 
   {faq.length > 0 && <Faq heading={s.questions} items={faq} />}
-  <Related ids={data.related} lang={lang} from={from} />
+  <Related heading={s.relatedApps} cards={data.related.map((id) => relatedCard(id, lang, from))} />
   <EndCall art={appTileUse({ kind: slug, size: 64 })} heading={s.endApp} text={s.endAppText} button={button} />
 </KnowledgePage>

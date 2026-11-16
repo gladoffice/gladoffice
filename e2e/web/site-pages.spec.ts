@@ -582,10 +582,14 @@ test('static top bars share Home controls without AI and open About in place', a
   const home = await controls()
   expect(home).toHaveLength(5)
   await page.locator('#about-button').click()
+  // the app's Install entry (a link to #/install) is the app's alone: a static page has no
+  // install offer of its own (shell.md, Install › Address)
   const appDialog = await page
     .locator('#about-dialog')
     .evaluate((dialog) =>
-      [...dialog.querySelectorAll('h2, .about-version, a')].map((node) => node.textContent?.trim()),
+      [...dialog.querySelectorAll('h2, .about-version, a:not(.about-install)')].map((node) =>
+        node.textContent?.trim(),
+      ),
     )
   for (const path of ['/about', '/privacy', '/licenses', '/404.html']) {
     await page.goto(path)

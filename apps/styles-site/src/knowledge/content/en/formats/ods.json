@@ -57,8 +57,7 @@
     {
       "h2": "How GladOffice opens ODS",
       "paragraphs": [
-        "The Spreadsheet app opens `.ods` through the document converter, the same LibreOffice that makes the format, built to run in your browser. Styles, merged cells and column widths come along. The converter is about 35 MB; it downloads the first time you open such a file, or with the full offline install, and works offline after that.",
-        "The workbook stays an `.ods`: Save writes it back as `.ods`. Where the converter cannot run, the file opens as a new `.xlsx` copy with values, formulas and date formats only."
+        "The Spreadsheet app opens `.ods` through the document converter, the same LibreOffice that makes the format, so its styles, merged cells and column widths come along. The workbook stays an `.ods`: Save writes it back as `.ods`."
       ],
       "src": [
         "docs/spec/editors.md › Spreadsheet › Through the office converter",
@@ -113,12 +112,5 @@
       "general: OASIS OpenDocument Format; ECMA-376; RFC 4180"
     ]
   },
-  "related": [
-    "formats/xlsx",
-    "formats/odt",
-    "formats/odp",
-    "formats/csv",
-    "convert/ods-to-xlsx",
-    "convert/xlsx-to-ods"
-  ]
+  "related": ["formats/xlsx", "formats/odt", "formats/odp", "formats/csv"]
 }

@@ -2,7 +2,7 @@
   "title": "Free online audio editor, works offline, no upload | GladOffice",
   "description": "Cut, trim, record, clean up and mix sound in your browser. Open MP3, WAV, M4A, FLAC and OGG, save as MP3, WAV, FLAC, M4A or Ogg Opus. No upload.",
   "h1": "Edit, record and convert sound in your browser",
-  "lead": "Cut and trim recordings, remove noise, match loudness, mix tracks and save as MP3, WAV, FLAC, M4A or Ogg Opus. The sound never leaves your device.",
+  "lead": "Cut and trim recordings, remove noise, match loudness, mix tracks and save as MP3, WAV, FLAC, M4A or Ogg Opus.",
   "fan": [
     "wav",
     "flac",
@@ -11,15 +11,6 @@
     "ogg"
   ],
   "glance": [
-    {
-      "label": "Saves as",
-      "text": "WAV (16-bit or 24-bit), FLAC, MP3, and M4A (AAC) and Ogg Opus where your browser encodes them",
-      "src": [
-        "docs/spec/audio.md › Formats",
-        "apps/audio/src/formats.ts FORMATS, availableFormats",
-        "apps/web/src/i18n/en.ts saveFormat_wav, saveFormat_wav24"
-      ]
-    },
     {
       "label": "Opens video sound",
       "text": "The sound of an `mp4`, `webm`, `mov` or `m4v` file, through File › Open with › Audio",
@@ -136,7 +127,7 @@
     {
       "glyph": "arrow-right-left",
       "title": "Convert between formats",
-      "text": "Open a file and choose File › Save As to write it as WAV, FLAC, MP3, M4A or Ogg Opus. Save As lists only the formats your browser can write.",
+      "text": "Open a file and choose File › Save As to write it as WAV, FLAC, MP3, M4A or Ogg Opus.",
       "src": [
         "docs/spec/audio.md › Formats",
         "apps/audio/tests/editor.test.ts Save As lists only the formats this browser encodes"
@@ -145,7 +136,7 @@
   ],
   "sections": [
     {
-      "h2": "What each format is saved with",
+      "h2": "Saving and exporting",
       "list": [
         {
           "text": "**WAV**: uncompressed PCM, 16-bit or 24-bit, every channel and the document's sample rate.",
@@ -163,15 +154,23 @@
           ]
         },
         {
-          "text": "**MP3**: stereo, constant 192 kbit/s, at 32, 44.1 or 48 kHz; other rates are resampled to 48 kHz.",
+          "text": "**MP3**: stereo, constant 192 kbit/s, at 32, 44.1 or 48 kHz.",
           "src": [
             "tools/mp3-wasm/src/lib.rs bitrate_kbps: 192",
             "apps/audio/src/encode/pcm.ts mp3 rates"
           ]
         },
         {
-          "text": "**M4A**: AAC-LC at 192 kbit/s, mono or stereo, at 44.1 or 48 kHz; other rates are resampled to 48 kHz.",
+          "text": "**M4A**: AAC-LC at 192 kbit/s, mono or stereo, at 44.1 or 48 kHz.",
           "src": [
+            "apps/audio/src/formats.ts aacConfig, AAC_BITRATE"
+          ]
+        },
+        {
+          "text": "MP3 and M4A at any other sample rate are resampled to 48 kHz.",
+          "src": [
+            "tools/mp3-wasm/src/lib.rs bitrate_kbps: 192",
+            "apps/audio/src/encode/pcm.ts mp3 rates",
             "apps/audio/src/formats.ts aacConfig, AAC_BITRATE"
           ]
         },
@@ -180,34 +179,31 @@
           "src": [
             "packages/audio-core/src/encoders/opus.ts OPUS_CONFIG"
           ]
+        },
+        {
+          "text": "No format gets a title, artist, album or cover image: the app writes the sound only. A file you open and save without changes is written back unchanged, with its tags.",
+          "src": [
+            "apps/audio/src/decode.ts decodeAudio",
+            "packages/audio-core/src/wav.ts writeWav",
+            "packages/music-core/src/flac.ts STREAMINFO is the only metadata block",
+            "tools/mp3-wasm/README.md rewrites no metadata",
+            "packages/audio-core/src/encoders/ogg-mux.ts OpusTags",
+            "apps/audio/src/mount.svelte.ts save returns original"
+          ]
         }
       ]
     },
     {
-      "h2": "What your browser decides",
+      "h2": "Browser support",
       "paragraphs": [
         "The Audio app opens a file with your browser's own decoder, except WAV, which it reads itself. A file the browser cannot decode shows the message \"This browser cannot decode\" with the file name.",
-        "M4A and Ogg Opus are written with the browser's WebCodecs audio encoder. Firefox has no AAC encoder, so it does not offer M4A. Where a format cannot be written, it is left out of the Save As list, and WAV, FLAC and MP3 stay available."
+        "M4A and Ogg Opus are written with the browser's WebCodecs audio encoder. Where a format cannot be written, such as M4A in Firefox, it is left out of the Save As list, and WAV, FLAC and MP3 stay available."
       ],
       "src": [
         "apps/audio/src/decode.ts decodeAudio",
         "apps/audio/src/locales/en.ts cannotDecode",
         "apps/audio/src/formats.ts availableFormats",
         "docs/spec/music.md › M4A (AAC)"
-      ]
-    },
-    {
-      "h2": "Tags and cover art",
-      "paragraphs": [
-        "The Audio app edits the sound only. When it writes a file, it writes no title, artist, album or cover image, so these are not in the saved file. A file you open and save without changes is written back unchanged, with its tags."
-      ],
-      "src": [
-        "apps/audio/src/decode.ts decodeAudio",
-        "packages/audio-core/src/wav.ts writeWav",
-        "packages/music-core/src/flac.ts STREAMINFO is the only metadata block",
-        "tools/mp3-wasm/README.md rewrites no metadata",
-        "packages/audio-core/src/encoders/ogg-mux.ts OpusTags",
-        "apps/audio/src/mount.svelte.ts save returns original"
       ]
     }
   ],
@@ -219,21 +215,7 @@
         "docs/spec/audio.md › Formats",
         "apps/audio/src/mount.svelte.ts converted"
       ]
-    },
-    {
-      "q": "Can I undo an effect?",
-      "a": "Yes. Every edit and every effect is one undo step. Undo and Redo are in Quick access, and Ctrl+Z (⌘Z on a Mac) works too.",
-      "src": [
-        "docs/spec/audio.md › Editor",
-        "apps/audio/src/AudioEditor.svelte keydown"
-      ]
     }
   ],
-  "related": [
-    "apps/music",
-    "apps/video",
-    "formats/mp3",
-    "formats/wav",
-    "formats/flac"
-  ]
+  "related": ["apps/music", "apps/video", "apps/movie"]
 }
