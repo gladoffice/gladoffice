@@ -1764,6 +1764,49 @@ opens a new document`, `/new/xlsx saves as .xlsx`, `/new/pptx saves as .pptx`,
   `/new/md saves as .md`, `/new/music opens a new song`, `an unknown /new type opens Home`,
   `/new opens Home`.
 
+## Batch convert page (owner, 2026-11-16, Alpha)
+
+- **Home card.** The last create card, after Other viewers: **Batch convert** (`label_convert`,
+  `description_convert` "Convert many files at once: documents, sheets, pictures, sound and
+  more", `lucide` `files` icon, neutral like Other viewers), a link to `#/convert`. No format
+  bubbles, no template count; Hide and Move like the other cards; a layout saved before it
+  existed gets it after Other viewers. Other viewers and Batch convert are the two **page
+  cards**: each is one entry of `homePageCards` in `apps/web/src/shell-registry.ts` (`id`,
+  `route`, `icon`), which Home, its hidden-items list, the layout's card list
+  (`home-layout.ts`) and the command palette read; nothing else names them one by one.
+- **Command palette.** "Batch convert" (`label_convert`) after the New entries goes to
+  `#/convert`. (The command palette list above gains it.)
+- **The page** (`#/convert`; conversions.md, 10): shown in Home's place like the Other viewers
+  page, with a Back to Home link and the heading "Batch convert"; its component, runner and
+  data load the first time it opens. Its address follows the links-to-routes rule: the card
+  and the palette entry are `<a href="#/convert">` handled in-app only for an unmodified
+  primary click (`plainClick`).
+- **Prefilled route.** `#/convert?to=<ext>&from=<ext>[,<ext>…]` (conversions.md, 10.4):
+  `to` preselects One format for all with that target, `from` limits Add files. Knowledge
+  pages link to it.
+- **Path redirects on the main site** (as New links): the exact path `/convert` goes to
+  `/#/convert` and `/viewers` to `/#/viewers`, 302, keeping the query (`/convert?to=pdf`
+  reaches the page with `to=pdf`: the app reads the query from the hash or, as a host may
+  leave it, from the search). Never `/convert/*`: the converter's files live under
+  `/convert/manifest.json` and `/convert/<module>.<hash>/`. The same under each language
+  prefix the main site serves (as the Knowledge and styles pages' language paths do), if
+  any. `apps/web/public/_redirects` holds the rules; `vite dev`, `vite preview`
+  (`config/new-links.ts`), the static server used for previews and the 4179 routing, the
+  deploy check, and the service worker's offline navigation do the same
+  (`apps/web/STATIC-HOSTING.md`).
+- **Other viewers page.** Its Batch convert images button is gone (viewers.md, Shell).
+- Tests: `Home ends with Other viewers and Batch convert, both page cards from the
+  registry` (`apps/web/tests/components/home.test.ts`), `the page cards are registry
+  entries` (`apps/web/tests/shell-registry.test.ts`), `a layout saved before Batch convert
+  gets it after Other viewers` (`apps/web/tests/home-layout.test.ts`), `the command palette
+  offers Batch convert` (`apps/web/tests/components/command-palette.test.ts`), `the convert
+  route reads to and from from the hash or the search` (`apps/web/tests/convert-route.test.ts`),
+  `/convert and /viewers redirect to their hash routes with the query, /convert/ files do
+  not` (`apps/web/tests/new-link-redirect.test.ts`), `the dev and preview servers redirect
+  /convert and /viewers` and the service worker's offline redirect
+  (`apps/web/tests/service-worker-cache.test.ts`); E2E `e2e/web/batch-convert.spec.ts`
+  (conversions.md, 10.5) and `/convert?to=pdf opens Batch convert with PDF chosen`.
+
 ## Deep links (owner decisions, 2026-10-28)
 
 Other sites of ours (the style site, `docs/spec/styles-site.md`) link into the app with two
@@ -2548,7 +2591,7 @@ Ctrl/⌘K opens the palette, unless the focused editor has its own Ctrl/⌘K (Do
 Sheets insert a link, Design opens its own commands): the editor's meaning wins, as
 in the desktop suites, and the palette opens from any editor that leaves the key
 unused. It offers: a new document for each of Home's create cards, in Home's order, with the
-card's name and action (`homeCategories`, `createNew`: New Website opens a blank website as the
+card's name and action, then Batch convert (Batch convert page, above) (`homeCategories`, `createNew`: New Website opens a blank website as the
 Website & App card does, New Video a blank video; owner decision, 2026-11-14), open file (any, or a PDF), About GladOffice, Install
 app (see Install), save and save as (while an editor tab is active), Home, switch tab, theme, language, AI
 settings, and opening or closing the AI assistant (while a provider is configured
