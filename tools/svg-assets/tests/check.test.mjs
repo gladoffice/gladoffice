@@ -440,3 +440,15 @@ test('a drawing that spans less than 80 % of its box on both axes fails', () => 
   assert.ok(make(400).errors.some((e) => e.rule === 'padding'))
   assert.ok(!make(1000).errors.some((e) => e.rule === 'padding'))
 })
+
+test('a long prop held in a hand warns', () => {
+  const sword = withMeta(
+    (m) => (m.bones['x-sword'] = { parent: 'hand-r', pivot: [540, 540], tip: [560, 800] }),
+  )
+  const r = checkAsset(sword, PERSON_FILE)
+  assert.ok(r.warnings.some((w) => w.rule === 'held-prop' && w.message.includes('x-sword')))
+  const knife = withMeta(
+    (m) => (m.bones['x-knife'] = { parent: 'hand-r', pivot: [540, 540], tip: [545, 600] }),
+  )
+  assert.ok(!checkAsset(knife, PERSON_FILE).warnings.some((w) => w.rule === 'held-prop'))
+})

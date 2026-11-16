@@ -399,6 +399,11 @@ animals-dog-trot-flat-cut.svg`) ships per-asset overrides for the poses it uses.
 
 - Extra bones (`x-…`) hang from any bone: hair, a ponytail, a cape, a scarf, a sword, wings
   on a quadruped dragon. Motions leave them at rest; the editor lets a user key them.
+- **Held props** (P1 review, 2026-11-16: the knight's sword swung forward like a lance in
+  the walk): a prop held in a hand (`x-` bone on `hand-l`/`hand-r`) turns with the arm in
+  every motion. A long one (more than 1.5 forearms: a sword, a staff, a spear) on a walking
+  character is drawn sheathed or slung (its bone on `chest` or `hips`), or the asset ships
+  walk overrides that keep it pointing down; the checker warns (`held-prop`).
 - A creature that fits neither rig (a bird, a fish, a snake, a slime) uses `rig: "parts"`
   with its own bones and hints.
 
@@ -703,6 +708,7 @@ document opened from an asset (section 11):
 - `a posed preview stands on its lowest foot`
 - `a gradient-filled shape may have an outline stroke`
 - `a drawing that spans less than 80 % of its box on both axes fails`
+- `a long prop held in a hand warns`
 - `posing an asset rotates each bone group about its pivot down the chain`
 - `a folder report lists every asset with its verdict`
 - `the rig files are consistent: parents exist, no cycles, poses name known bones`

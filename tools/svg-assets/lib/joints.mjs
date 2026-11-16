@@ -94,6 +94,24 @@ export function checkJointsAndPoses({ m, shapes, error, warn }) {
     if (ring >= RING_ERROR) error('joint', message)
     else if (ring >= RING_WARN) warn('joint', message)
   }
+  // A long prop held in a hand swings with the arm in walk and run (P1 review: the knight's
+  // sword pointed forward like a lance).
+  for (const [id, b] of Object.entries(m.bones ?? {})) {
+    if (m.view === 'front') break // front views have no walk or run
+    if (!id.startsWith('x-') || !/^hand-[lr]$/.test(b?.parent ?? '')) continue
+    const fore = m.bones[`forearm-${b.parent.slice(-1)}`]
+    if (!isPoint(b.pivot) || !isPoint(b.tip) || !isPoint(fore?.pivot)) continue
+    const prop = Math.hypot(b.tip[0] - b.pivot[0], b.tip[1] - b.pivot[1])
+    const forearm = Math.hypot(
+      m.bones[b.parent].pivot[0] - fore.pivot[0],
+      m.bones[b.parent].pivot[1] - fore.pivot[1],
+    )
+    if (forearm > 0 && prop > 1.5 * forearm)
+      warn(
+        'held-prop',
+        `${id} is ${(prop / forearm).toFixed(1)} forearms long and held in ${b.parent}: it swings with the arm in walk and run. Sheathe or sling it (parent chest or hips) for a walking character, or ship walk overrides that keep it pointing down`,
+      )
+  }
   if (typeof m.ground !== 'number') return
   for (const poseId of Object.keys(m.poses ?? {})) {
     let matrices
