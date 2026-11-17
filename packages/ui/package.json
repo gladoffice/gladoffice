@@ -60,7 +60,8 @@
     "./wordmark.css": "./src/wordmark.css",
     "./menu-bar.css": "./src/menu-bar.css",
     "./svelte/MenuBar.svelte": "./src/svelte/MenuBar.svelte",
-    "./svelte/ToolbarOverflow.svelte": "./src/svelte/ToolbarOverflow.svelte"
+    "./svelte/ToolbarOverflow.svelte": "./src/svelte/ToolbarOverflow.svelte",
+    "./svelte/LibraryButton.svelte": "./src/svelte/LibraryButton.svelte"
   },
   "scripts": {
     "typecheck": "tsc --noEmit && svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
