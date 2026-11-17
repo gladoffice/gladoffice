@@ -198,6 +198,23 @@
         "docs/spec/editors.md › Video and animated GIF export",
         "packages/artboard/src/i18n/en.ts 'The video has no sound: audio is not exported yet.'"
       ]
+    },
+    {
+      "q": "Can the audience type numbers into a slide?",
+      "a": "Yes. The Elements panel's **Interactive** group adds a **Number input** and a **Calculated result**, whose formula uses the inputs' names, such as `price * qty`. During Present, a number typed into an input updates every result at once, on later slides too and in the presenter view. Images, PDF and PowerPoint show the results for the default values; the HTML export keeps them live.",
+      "src": [
+        "docs/spec/editors/presentation.md › Interactive slides",
+        "packages/artboard/src/calc",
+        "packages/artboard/src/components/show/calc-live.test.ts"
+      ]
+    },
+    {
+      "q": "How do I leave full screen without ending the show?",
+      "a": "In Chrome and Edge, hold Escape: full screen ends and the show goes on in the window. A short Escape ends the show, or only leaves a number input while you are typing in one. In Firefox and Safari, Escape always leaves full screen, and it ends the show unless a number input had the focus.",
+      "src": [
+        "docs/spec/editors/presentation.md › Interactive slides › Escape in full screen",
+        "packages/artboard/src/components/show/escape-lock.ts"
+      ]
     }
   ],
   "related": ["apps/design", "apps/pdf", "apps/doc"]
