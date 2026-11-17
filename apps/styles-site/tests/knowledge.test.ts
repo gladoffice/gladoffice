@@ -568,6 +568,22 @@ describe('knowledge site', () => {
     expect(existsSync(join(out, src!.slice(1)))).toBe(true)
   })
 
+  it('the map script is the shared core followed by the Knowledge part', async () => {
+    const { MAP_CORE, MAP_SCRIPT, mapScript } = await import(
+      '../src/knowledge/lib/chrome-files.mjs'
+    )
+    const { createRequire } = await import('node:module')
+    const core = readFileSync(createRequire(import.meta.url).resolve(MAP_CORE), 'utf8')
+    const own = readFileSync(join(REPO, 'apps', 'styles-site', MAP_SCRIPT), 'utf8')
+    const script = mapScript(core, own)
+    // one classic script: the core's function without `export`, then the site's part using it
+    expect(script).not.toMatch(/^export /m)
+    expect(script.indexOf('function mountConvertMap(')).toBeLessThan(
+      script.indexOf('mountConvertMap({'),
+    )
+    expect(() => new Function(script)).not.toThrow()
+  })
+
   it('a knowledge page stays under its weight budget', () => {
     // the 100 KB line holds for English pages only (owner, 2026-11-17)
     const tmp = mkdtempSync(join(tmpdir(), 'kn-weight-'))

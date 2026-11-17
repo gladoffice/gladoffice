@@ -33,7 +33,8 @@ export interface Listed {
 
 export type Mode = 'all' | 'per-type'
 
-const extensionOf = (name: string) => /\.([^./\\]+)$/.exec(name)?.[1]?.toLowerCase() ?? ''
+/** a file name's extension, lower-case, without the dot */
+export const extensionOf = (name: string) => /\.([^./\\]+)$/.exec(name)?.[1]?.toLowerCase() ?? ''
 
 export function listFile(file: File, docKind?: string): Listed {
   const category = categoryOf(file.name)

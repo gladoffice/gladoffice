@@ -298,3 +298,62 @@ it("Settings starts at each group's defaults and passes the chosen values to the
   expect(field<HTMLSelectElement>('video.fps').value).toBe('30')
   expect(field<HTMLSelectElement>('video.videoQuality').value).toBe('high')
 })
+
+// the formats map (10.8)
+async function openMap(target: HTMLElement): Promise<HTMLElement> {
+  vi.stubGlobal('matchMedia', (query: string) => ({ matches: false, media: query }))
+  const details = target.querySelector<HTMLDetailsElement>('[data-convert-map]')!
+  details.open = true
+  details.dispatchEvent(new Event('toggle'))
+  await vi.waitFor(() => {
+    flushSync()
+    expect(details.querySelector('.cmap')).not.toBeNull()
+  })
+  return details
+}
+const chip = (map: HTMLElement, ext: string) =>
+  map.querySelector<HTMLButtonElement>(`.cmap-node[data-ext="${ext}"] button`)!
+
+it('the formats map is collapsed and loads only when opened', async () => {
+  const target = show()
+  const details = target.querySelector<HTMLDetailsElement>('[data-convert-map]')!
+  expect(details.open).toBe(false)
+  expect(details.querySelector('summary')!.textContent).toBe('Which formats are supported?')
+  expect(details.querySelector('.cmap')).toBeNull()
+  const map = await openMap(target)
+  // the common categories show, the rest are behind More categories
+  const more = map.querySelector<HTMLDetailsElement>('[data-convert-map-more]')!
+  expect(more.open).toBe(false)
+  expect(chip(map, 'docx').closest('[data-convert-map-more]')).toBeNull()
+  expect(chip(map, 'mp3').closest('[data-convert-map-more]')).toBe(more)
+  fireEvent.click(chip(map, 'docx'))
+  flushSync()
+  expect(chip(map, 'docx').getAttribute('aria-pressed')).toBe('true')
+  expect(map.querySelector('.cmap-node[data-ext="pdf"]')!.classList.contains('is-to')).toBe(true)
+  expect(map.querySelector('[role="status"]')!.textContent).toMatch(/^DOCX converts to: .*PDF/)
+  fireEvent.keyDown(window, { key: 'Escape' })
+  flushSync()
+  expect(map.querySelectorAll('.is-src, .is-to')).toHaveLength(0)
+  vi.unstubAllGlobals()
+})
+
+it("clicking a highlighted target sets the converter's target in either mode", async () => {
+  const target = show()
+  await add(target, 'a.docx', 'b.png')
+  const map = await openMap(target)
+  // only the listed files' formats and their targets
+  expect(map.querySelector('.cmap-node[data-ext="mp3"]')).toBeNull()
+  fireEvent.click(chip(map, 'docx'))
+  flushSync()
+  fireEvent.click(chip(map, 'odt'))
+  flushSync()
+  expect(target.querySelector<HTMLSelectElement>('[data-convert-target="docs"]')!.value).toBe('odt')
+  fireEvent.click(target.querySelector('[data-convert-mode="all"]')!)
+  flushSync()
+  fireEvent.click(chip(map, 'png'))
+  flushSync()
+  fireEvent.click(chip(map, 'webp'))
+  flushSync()
+  expect(target.querySelector<HTMLSelectElement>('[data-convert-all-target]')!.value).toBe('webp')
+  vi.unstubAllGlobals()
+})

@@ -15,6 +15,9 @@ Many subpath exports (see `package.json`); the ones that matter:
 - `./svelte/*`: `Dropdown`, `MenuSelect`, `EditableMenuSelect`, `ColorPicker`, `ColorDropdown`, `ZoomGroup`, `Icon`, `menu`.
 - Helpers: `./plain-click`, `./popover-dismiss`, `./menu-position`, `./screentip`,
   `./safe-external-url`, `./wheel-zoom`, `./font-list`, `./shape-library`, `./color-palette`.
+- `./convert-map-core`: `mountConvertMap`, the conversion map's choosing (plain JavaScript, no
+  imports), shared by the Knowledge site's maps and Batch convert's formats map
+  (docs/spec/conversions.md, 10.8).
 - `.` (the root barrel): React components for Sheets. Svelte code never imports the root.
 
 ## Layout

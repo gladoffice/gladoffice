@@ -5,6 +5,7 @@
 // theirs.
 import { appDoes, APP_SLUGS, type Apps, type AppSlug } from './apps'
 import { conversionFormats, pagesOf, type Content, type PageEntry } from './content'
+import { mapGroups } from '@gladoffice/platform/format-categories'
 import { CATEGORIES, canonical, categoryOf } from './format-icon'
 import { firstSentence } from './text'
 
@@ -19,19 +20,6 @@ export interface MapPair {
   page?: string
   /** every app that does it (the capability table); `app` is the one a link opens */
   apps: AppSlug[]
-}
-
-/** the map's boxes: the formats of `pairs` by category, each with the pairs that start at it */
-function mapOf(pairs: readonly MapPair[]) {
-  const exts = [...new Set(pairs.flatMap((p) => [p.from, p.to]))].sort()
-  return Object.keys(CATEGORIES)
-    .map((category) => ({
-      category,
-      formats: exts
-        .filter((ext) => categoryOf(ext) === category)
-        .map((ext) => ({ ext, targets: pairs.filter((p) => p.from === ext) })),
-    }))
-    .filter((g) => g.formats.length)
 }
 
 export function makeModel(content: Content, apps: Apps) {
@@ -121,7 +109,7 @@ export function makeModel(content: Content, apps: Apps) {
      * start at it. `scope` keeps a format's own (to it and from it) or an app's.
      */
     conversionMap: (scope: { format?: string; app?: AppSlug } = {}) =>
-      mapOf(
+      mapGroups(
         pairs
           .filter(
             (p) =>

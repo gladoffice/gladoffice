@@ -890,6 +890,71 @@ Acceptance:
   through Batch convert (`Batch convert writes <kind> to <format>`), and `Batch convert's
   Settings shows the defaults of the chosen targets`.
 
+### 10.8 "Which formats are supported?" map (owner, 2026-11-17, Alpha)
+
+The Batch convert page shows what converts to what with the Knowledge site's conversion map
+(knowledge-site.md, Conversion diagrams), the same code, not a copy:
+
+- **Shared parts.** The format categories (which category a format is in, their order, other
+  spellings: `canonical`, `categoryOf`, `ALIASES`) and the map's boxes (`mapGroups(pairs)`:
+  every format a pair starts or ends at, once, in its category's box, in category order) are
+  `@gladoffice/platform/format-categories`; the Knowledge site's icon module and model import
+  them. Choosing a format (the chosen chip `is-src`, its targets `is-to`, `aria-pressed`,
+  `data-sel` on the map, the arrows from it to each target in another box, none on a narrow
+  screen, choosing again clears) is `@gladoffice/ui/convert-map-core` (`mountConvertMap`),
+  plain JavaScript with no imports: the Knowledge site's one map script is that file with its
+  `export`s dropped followed by its own part (links, lists, Escape), and the page imports it as
+  a module. An option draws a two-way arrow (a head at both ends) where the target also
+  converts back; the Knowledge site does not use it, so its maps stay as they were.
+- **Collapsed by default.** At the top of the page, under the heading, one `<details>` line
+  "Which formats are supported?" (`convertMapToggle`). The map's code (the component, the
+  categories and the core) loads only when it is first opened (a lazy chunk of its own, in no
+  first open and not with the page).
+- **Boxes.** One box per category with one small chip per format (`.{ext}`), the formats from
+  the conversion table: every format a kind opens and what `targetsFor` gives it (no `ui`
+  target, never the format itself; other spellings merged by `canonical`). Documents,
+  Spreadsheets, Presentations, PDF and Pictures show; the other categories sit behind a
+  nested `<details>` "More categories" (`convertMapMore`), closed. Category names are the
+  page's own keys (`convertMapCat_<category>`).
+- **Choosing.** A chip that converts to something is a button (`aria-pressed`). Choosing it
+  (click, Enter or Space; Tab moves between chips) highlights its targets, dims the rest and
+  draws an arrow to each target in another box, two-way where that target converts back to
+  it. A polite live line says "DOCX converts to: PDF, ODT, …" (`convertMapTargets`). A
+  format with no target of its own is a disabled button, enabled while it is a highlighted
+  target. Choosing it again, Escape or a click on the map's empty space clears the choice.
+- **Tied to the converter.** Once files are listed, the map shows only their formats and
+  those formats' targets (each file's own real targets), every box at once (no "More
+  categories"). A highlighted target (named "Convert to PDF", `convertMapSetTarget`):
+  clicking it sets the converter's target, in "One format for all" that format, in "A format
+  per type" that format for the chosen format's category, when that menu offers it.
+- **Phone width** (600 px and narrower): no arrows; once a format is chosen a "Converts to"
+  list (`convertMapConvertsTo`) opens under the boxes with the targets as buttons that set
+  the converter as above.
+- Light and dark, theme tokens only, right to left, `cursor: pointer` on every chip and
+  summary. No UI beyond this list.
+
+Acceptance:
+
+- Unit (`packages/platform/tests/format-categories.test.ts`): `categoryOf maps other
+  spellings to their format's category`, `mapGroups puts each format once in its
+  category's box in category order`.
+- Unit (`packages/ui/tests/convert-map-core.test.ts`): `choosing a format marks it and its
+  targets and choosing it again clears`, `an arrow goes to each target in another box and a
+  two-way target gets a head at both ends`, `a narrow screen draws no arrows`, `a click the
+  host picks does not choose`.
+- Unit (`apps/web/tests/convert-map-data.test.ts`): `the map's pairs are the table's real
+  targets with other spellings merged`, `listed files limit the map to their formats and
+  targets`.
+- Component (`apps/web/tests/components/convert-page.test.ts`): `the formats map is
+  collapsed and loads only when opened`, `clicking a highlighted target sets the converter's
+  target in either mode`.
+- Unit (`apps/styles-site/tests/knowledge.test.ts`): the existing map tests, and `the map
+  script is the shared core followed by the Knowledge part`.
+- E2E (`e2e/web/batch-convert-map.spec.ts`, Chromium): `the formats map expands and a format
+  lights its targets`, `a target click sets the converter's target`, `the map shows only the
+  added files' formats`, `on a phone the map lists the targets instead of arrows`; the
+  Knowledge site's map E2E (`e2e/styles-site/knowledge.spec.ts`) passes unchanged.
+
 ## CLI matrix
 
 `packages/cli/tests/conversion-matrix.test.ts` runs every route of `gladoffice convert`

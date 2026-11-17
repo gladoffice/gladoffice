@@ -14,6 +14,7 @@
     "./ai-panel-prefs.css": "./src/ai-panel-prefs.css",
     "./ai-panel-prefs-store": "./src/ai-panel-prefs-store.ts",
     "./color": "./src/color.ts",
+    "./convert-map-core": "./src/convert-map-core.js",
     "./color-palette": "./src/color-palette.ts",
     "./swatches": "./src/swatches.ts",
     "./color-picker.css": "./src/color-picker.css",

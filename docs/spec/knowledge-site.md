@@ -542,7 +542,12 @@ writes is drawn with a dashed border and a title, the hint says what that means
 - **One script for every map.** The map's script is one content-hashed file,
   `/_knowledge/cmap.<hash>.js` (`lib/chrome-files.mjs` `cachedScriptPath`, written by the
   build), loaded with `defer` and cached as immutable, like the page script; each map carries
-  only its own data, a JSON block inside its section.
+  only its own data, a JSON block inside its section The file is the shared choosing
+  (`@gladoffice/ui/convert-map-core`, `mountConvertMap`, which the app's Batch convert page
+  uses too; conversions.md, 10.8) with its `export`s dropped, then the site's own part
+  (`lib/convert-map.client.js`: links, the narrow-screen list, the live line, Escape), joined
+  by `mapScript`. The format categories and the map's boxes (`mapGroups`) are
+  `@gladoffice/platform/format-categories`, which the icon module re-exports.
 - **A conversion page** shows the pair large under the h1, the source's icon, a thick arrow,
   the result's icon (`role="img"`, named "HEIC to JPG"); the hero's right column is then the
   "At a glance" box alone. Under the button a row "The same file can also become:" links to

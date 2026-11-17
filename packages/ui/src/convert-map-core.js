@@ -1,0 +1,121 @@
+// SPDX-License-Identifier: Apache-2.0
+// The conversion map's choosing (docs/spec/conversions.md, 10.8; knowledge-site.md, Conversion
+// diagrams), shared by the Knowledge site's maps and the Batch convert page's map. Plain
+// JavaScript with no imports: the Knowledge site's map script is this file with its `export`s
+// dropped followed by its own part, and the app imports it as a module.
+//
+// The map is a `.cmap` element holding an `svg.cmap-arrows` (with a `#cmap-head` marker) and
+// one `.cmap-node[data-ext]` per format inside a `.cmap-box`, the format's button inside it.
+// Choosing a format marks it `is-src` (its button `aria-pressed`), its targets `is-to` and the
+// map `data-sel`, and draws an arrow to each target in another box; on a narrow screen it draws
+// none. The host adds the rest (links, lists, the live line, Escape) through the callbacks.
+
+/**
+ * @param {{
+ *   map: HTMLElement,
+ *   targets: (ext: string) => string[],
+ *   narrow: MediaQueryList,
+ *   twoWay?: (from: string, to: string) => boolean,
+ *   tint?: boolean,
+ *   pick?: (ext: string) => boolean,
+ *   onChoose?: (ext: string, quiet: boolean) => void,
+ *   onClear?: (quiet: boolean) => void,
+ * }} o
+ */
+export function mountConvertMap(o) {
+  const NS = 'http://www.w3.org/2000/svg'
+  const map = o.map
+  const svg = map.querySelector('.cmap-arrows')
+  const node = (ext) => map.querySelector(`.cmap-node[data-ext="${ext}"]`)
+  let chosen = null
+
+  const draw = () => {
+    svg.querySelectorAll('path.a').forEach((p) => p.remove())
+    // one column: the arrows would run down the whole page; the host lists the targets instead
+    if (!chosen || o.narrow.matches) return
+    const box = map.getBoundingClientRect()
+    svg.setAttribute('viewBox', `0 0 ${box.width} ${box.height}`)
+    const own = node(chosen).closest('.cmap-box')
+    const src = node(chosen).getBoundingClientRect()
+    const x1 = src.left + src.width / 2 - box.left
+    const y1 = src.top + src.height / 2 - box.top
+    if (o.tint !== false) svg.style.color = getComputedStyle(own.querySelector('h3')).color
+    for (const to of o.targets(chosen)) {
+      const t = node(to)
+      // a neighbour in the same box has its ring; an arrow there would hide under the chips
+      if (!t || t.closest('.cmap-box') === own) continue
+      const r = t.getBoundingClientRect()
+      // a target in a folded part of the map has no box to point at
+      if (!r.width) continue
+      const cx = r.left + r.width / 2 - box.left
+      const cy = r.top + r.height / 2 - box.top
+      const dx = cx - x1
+      const dy = cy - y1
+      const len = Math.hypot(dx, dy) || 1
+      // stop at the target's edge
+      const cut = Math.min(r.width, r.height) / 2 + 6
+      const x2 = cx - (dx / len) * cut
+      const y2 = cy - (dy / len) * cut
+      const both = !!o.twoWay?.(chosen, to)
+      const lead = Math.min(src.width, src.height) / 2 + (both ? 6 : 2)
+      const x0 = x1 + (dx / len) * lead
+      const y0 = y1 + (dy / len) * lead
+      // short arrows run straight; long ones bend so arrows to one row do not overlap
+      const bend = len < 160 ? 0 : Math.min(80, len / 6)
+      const mx = (x0 + x2) / 2 - (dy / len) * bend
+      const my = (y0 + y2) / 2 + (dx / len) * bend
+      const p = document.createElementNS(NS, 'path')
+      p.setAttribute('class', 'a')
+      p.setAttribute('d', `M${x0},${y0} Q${mx},${my} ${x2},${y2}`)
+      p.setAttribute('marker-end', 'url(#cmap-head)')
+      if (both) p.setAttribute('marker-start', 'url(#cmap-head)')
+      svg.append(p)
+    }
+  }
+
+  const clear = (quiet) => {
+    if (!chosen) return
+    node(chosen)?.querySelector('button')?.setAttribute('aria-pressed', 'false')
+    map.querySelectorAll('.is-src, .is-to').forEach((n) => n.classList.remove('is-src', 'is-to'))
+    map.removeAttribute('data-sel')
+    chosen = null
+    o.onClear?.(!!quiet)
+    draw()
+  }
+
+  const choose = (ext, quiet) => {
+    clear(true)
+    chosen = ext
+    const n = node(ext)
+    n.classList.add('is-src')
+    n.querySelector('button').setAttribute('aria-pressed', 'true')
+    map.setAttribute('data-sel', ext)
+    for (const to of o.targets(ext)) node(to)?.classList.add('is-to')
+    o.onChoose?.(ext, !!quiet)
+    draw()
+  }
+
+  const click = (e) => {
+    const b = e.target.closest('button[data-ext]')
+    if (!b || !map.contains(b)) return
+    const ext = b.dataset.ext
+    if (o.pick?.(ext)) return
+    if (chosen === ext) clear(false)
+    else choose(ext, false)
+  }
+  map.addEventListener('click', click)
+  addEventListener('resize', draw)
+
+  return {
+    choose,
+    clear,
+    draw,
+    get chosen() {
+      return chosen
+    },
+    destroy() {
+      map.removeEventListener('click', click)
+      removeEventListener('resize', draw)
+    },
+  }
+}
