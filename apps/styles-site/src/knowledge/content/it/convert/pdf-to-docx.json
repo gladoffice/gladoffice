@@ -1,0 +1,92 @@
+{
+  "title": "Converti PDF in Word gratis nel browser | GladOffice",
+  "description": "Trasforma PDF in Word modificabile sul tuo dispositivo. Tabelle, elenchi, colonne e immagini ricostruiti, scansioni riconosciute. Gratis, senza caricamenti.",
+  "h1": "Converti PDF in Word",
+  "lead": "Crea un `.docx` modificabile da un PDF. L'app PDF ricostruisce paragrafi, tabelle ed elenchi.",
+  "app": "pdf",
+  "why": {
+    "h2": "Perché convertire PDF in Word",
+    "text": "Un PDF è fatto per leggere e stampare, non per riscrivere. Quando devi modificare un contratto, riusare un rapporto o aggiornare un vecchio modulo, un documento Word permette al testo di scorrere di nuovo durante le modifiche."
+  },
+  "steps": [
+    {
+      "title": "Apri il PDF",
+      "text": "Premi **Apri PDF** su questa pagina, poi scegli **Apri PDF** oppure trascina il file `.pdf` nella finestra. Un PDF protetto chiede prima la password."
+    },
+    {
+      "title": "Converti in Word",
+      "text": "Scegli Converti › In Word (anche in Home › Esporta). Durante l'elaborazione vedi quale pagina viene convertita e un pulsante Annulla."
+    },
+    {
+      "title": "Salva il file Word",
+      "text": "Scegli dove salvare `<name>.docx`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Testo come veri paragrafi, con dimensione del font, grassetto, sottolineatura, barrato ed evidenziazione."
+    },
+    {
+      "text": "Tabelle con o senza bordi, incluse celle unite e sfondi delle celle."
+    },
+    {
+      "text": "Elenchi puntati e numerati come veri elenchi Word fino a tre livelli."
+    },
+    {
+      "text": "Pagine con due o più colonne, nell'ordine di lettura."
+    },
+    {
+      "text": "Immagini, inserite nel testo o mobili accanto."
+    },
+    {
+      "text": "Note a piè di pagina, intestazioni e piè di pagina ripetuti e collegamenti web, come note, intestazioni, piè di pagina e collegamenti ipertestuali Word."
+    },
+    {
+      "text": "Testo arabo ed ebraico nell'ordine corretto e testo cinese, giapponese e coreano senza spazi aggiunti."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Il browser non legge i font del computer, quindi il convertitore presume i font comuni di Windows e macOS. Un font mancante in Word viene sostituito con uno di pari larghezza dei caratteri quando ne è noto uno."
+    },
+    {
+      "text": "Le interruzioni di riga e pagina possono cadere in punti diversi dal PDF, perché Word reimpagina il testo."
+    },
+    {
+      "text": "I numeri di pagina stampati vengono rimossi; un piè di pagina \"Pagina N di M\" diventa un campo numero pagina."
+    },
+    {
+      "text": "Le scansioni vengono riconosciute con OCR. Il testo riconosciuto è modificabile ma non conserva la tipografia originale e sostituisce le immagini di quella pagina."
+    },
+    {
+      "text": "I campi modulo diventano testo semplice: i valori compilati restano testo, i campi vuoti vengono omessi."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "PDF scansionati",
+      "paragraphs": [
+        "In Word trova pagine con un'immagine ma senza testo ed esegue OCR su una copia temporanea prima di creare il Word. Legge inglese e lingua dell'interfaccia. Per documenti in un'altra lingua, esegui prima Converti › Riconosci testo e scegli lì la lingua; le pagine che hanno già testo restano invariate.",
+        "Una pagina in cui OCR non trova parole conserva l'immagine. I dati OCR provengono dal sito di GladOffice e si caricano solo quando servono a una pagina."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Posso convertire un PDF protetto da password?",
+      "a": "Sì, dopo averlo aperto con la password. Il Word non ha password."
+    },
+    {
+      "q": "Posso convertire solo alcune pagine?",
+      "a": "In Word converte sempre tutto il PDF. Per convertire poche pagine, salvale prima in un nuovo PDF con Pagine › Estrai, poi converti quel file."
+    }
+  ],
+  "related": [
+    "convert/pdf-to-xlsx",
+    "convert/pdf-to-pptx",
+    "convert/pdf-to-txt",
+    "convert/docx-to-pdf",
+    "formats/pdf",
+    "formats/docx"
+  ]
+}

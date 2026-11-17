@@ -1,0 +1,86 @@
+{
+  "title": "MIDI gratis naar WAV omzetten, 16- of 24-bits | GladOffice",
+  "description": "Render MIDI in je browser naar ongecomprimeerde WAV, 16- of 24-bits. Voor bewerken, mixen of op cd branden. Gratis, zonder upload of account.",
+  "h1": "MIDI naar WAV omzetten",
+  "lead": "Render MIDI-noten naar ongecomprimeerde audio. GladOffice speelt ze met eigen instrumenten en schrijft een 16- of 24-bits WAV-bestand.",
+  "app": "music",
+  "why": {
+    "h2": "Waarom MIDI naar WAV omzetten",
+    "text": "Audio- en video-editors en digitale audiowerkstations accepteren WAV zonder problemen en WAV heeft geen compressieverlies. Het is de gebruikelijke keuze als je de audio later gaat bewerken, mixen of opnieuw coderen."
+  },
+  "steps": [
+    {
+      "title": "Open het MIDI-bestand",
+      "text": "Druk op **Muziek en partituren openen** op deze pagina, kies Bestand › Openen… en selecteer het `.mid`- of `.midi`-bestand. Lees het **Conversierapport** als dat verschijnt."
+    },
+    {
+      "title": "Controleer het geluid",
+      "text": "Druk op **Afspelen**. Verander zo nodig een instrument, spoorniveau of de algemene galm bij **Nummerinstellingen**."
+    },
+    {
+      "title": "WAV exporteren",
+      "text": "Kies Bestand › Exporteren › WAV (16-bits)… voor cd's en de meeste toepassingen, of WAV (24-bits)… voor verdere bewerking."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Elke toonhoogte en aanslagsterkte, tempowisselingen en sustainpedaal."
+    },
+    {
+      "text": "Het eerste instrument van elk spoor, gekoppeld aan een van de appklanken."
+    },
+    {
+      "text": "Het volledige gerenderde geluid zonder compressie: WAV bevat exact de samples van de synthesizer, afgerond op 16 of 24 bits."
+    },
+    {
+      "text": "Het einde: het bestand loopt totdat de laatste noot en de nagalm zijn uitgestorven."
+    }
+  ],
+  "changes": [
+    {
+      "text": "De WAV is stereo-PCM op 44,100 Hz."
+    },
+    {
+      "text": "Noten worden bij import op een zestienden- of zestiendentriolenraster gezet, zodat een gespeelde uitvoering exact wordt."
+    },
+    {
+      "text": "Pitchbend, aftertouch, latere programmawisselingen en controllers behalve het sustainpedaal worden weggelaten."
+    },
+    {
+      "text": "Van het drumkanaal spelen alleen basdrum, snare en hi-hat."
+    },
+    {
+      "text": "Het niveau wordt niet genormaliseerd. De mix speelt zoals ingesteld, terwijl de zachte masterlimiter pieken binnen bereik houdt."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "16-bits of 24-bits",
+      "paragraphs": [
+        "16-bits WAV is cd-kwaliteit en opent overal. 24-bits behoudt meer detail in zachte passages en geeft ruimte om het niveau later in een editor te wijzigen. Beide hebben dezelfde duur en klank. Een 24-bits bestand is anderhalf keer zo groot.",
+        "Kies voor een kleiner bestand zonder verlies in plaats daarvan FLAC (verliesvrij)…. Dat decodeert naar exact dezelfde samples als de 24-bits WAV."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Hoe groot wordt het WAV-bestand?",
+      "a": "Ongeveer 10.6 MB per minuut bij 16 bits en 16 MB bij 24 bits, omdat WAV ongecomprimeerde stereo op 44,100 Hz is."
+    },
+    {
+      "q": "Bevat de WAV de metronoom?",
+      "a": "Nee. De metronoom en aftellen zijn alleen om in de app te luisteren."
+    },
+    {
+      "q": "Kan ik slechts enkele sporen exporteren?",
+      "a": "Ja. Demp ongewenste sporen of zet gewenste sporen op solo vóór het exporteren. De rendering volgt dempen en solo zoals een mengtafel."
+    }
+  ],
+  "related": [
+    "convert/mid-to-mp3",
+    "convert/musicxml-to-wav",
+    "convert/wav-to-mp3",
+    "formats/mid",
+    "formats/wav"
+  ]
+}

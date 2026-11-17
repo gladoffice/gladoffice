@@ -1,0 +1,71 @@
+{
+  "title": "TSV na XLSX za darmo, dane do Excela | GladOffice",
+  "description": "Zamień TSV w skoroszyt Excela w przeglądarce. Tabulatory zawsze dzielą kolumny, a identyfikatory zachowują zera wiodące. Za darmo, bez wysyłania.",
+  "h1": "Konwersja TSV na XLSX",
+  "lead": "Otwórz eksport rozdzielany tabulatorami jako arkusz, sformatuj go i zapisz jako skoroszyt Excela.",
+  "app": "sheet",
+  "why": {
+    "h2": "Po co konwertować TSV na XLSX",
+    "text": "Bazy danych, narzędzia analityczne i przyrządy laboratoryjne często eksportują TSV. W skoroszycie dane mogą mieć formuły, formatowanie, filtry, wykresy i dodatkowe arkusze, a współpracownicy otworzą go w Excelu dwuklikiem."
+  },
+  "steps": [
+    {
+      "title": "Otwórz plik TSV",
+      "text": "Naciśnij **Otwórz Arkusz kalkulacyjny** na tej stronie, a następnie wybierz Plik › Otwórz… lub upuść plik `.tsv` w oknie."
+    },
+    {
+      "title": "Zapisz jako XLSX",
+      "text": "Wybierz Plik › Zapisz jako… Na liście **Zapisz jako typ** wskaż Skoroszyt programu Excel (.xlsx), a następnie miejsce zapisu."
+    },
+    {
+      "title": "Kontynuuj pracę w skoroszycie",
+      "text": "Karta otwiera się ponownie na `.xlsx`, więc dodawane odtąd formatowanie i formuły zostaną zachowane."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Każda kolumna dokładnie według podziału tabulatorami, nawet gdy pola zawierają przecinki lub średniki, ponieważ `.tsv` zawsze używa tabulatora."
+    },
+    {
+      "text": "Zwykłe liczby jako liczby, na których można wykonywać obliczenia."
+    },
+    {
+      "text": "Identyfikatory próbek, kody i numery telefonów z zerami wiodącymi lub ponad 15 cyframi, zachowane jako tekst."
+    },
+    {
+      "text": "Do 1,048,576 wierszy i 16,384 kolumn."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Daty są odczytywane jako tekst i zachowują dokładnie pierwotną postać."
+    },
+    {
+      "text": "Liczby z przecinkiem dziesiętnym, takie jak `3,14`, pozostają tekstem."
+    },
+    {
+      "text": "Wiersze powyżej 1,048,576 nie są otwierane, o czym aplikacja informuje."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Co jeśli nacisnę Zapisz zamiast Zapisz jako?",
+      "a": "Zapisz ponownie zapisuje `.tsv`. Jeśli arkusz ma formuły lub formatowanie, okno najpierw proponuje **Zapisz jako .xlsx**, co działa tak samo jak Zapisz jako."
+    },
+    {
+      "q": "Mój plik ma tabulatory, ale kończy się na .txt. Co zrobić?",
+      "a": "Zmień rozszerzenie na `.tsv` i otwórz; inaczej `.txt` otworzy się jako zwykły tekst w [Kod i tekst](apps/text). Możesz też w otwartym skoroszycie wybrać Dane › Z pliku tekstowego/CSV, co przyjmuje również pliki `.txt`."
+    },
+    {
+      "q": "Czy mogę dodać TSV do istniejącego skoroszytu?",
+      "a": "Tak. Otwórz skoroszyt, zaznacz komórkę i wybierz Dane › Z pliku tekstowego/CSV. Import obejmuje do 50,000 komórek."
+    }
+  ],
+  "related": [
+    "convert/csv-to-xlsx",
+    "convert/tsv-to-csv",
+    "convert/xlsx-to-csv",
+    "formats/tsv",
+    "formats/xlsx"
+  ]
+}

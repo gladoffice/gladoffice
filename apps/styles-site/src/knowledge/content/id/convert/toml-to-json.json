@@ -1,0 +1,78 @@
+{
+  "title": "Konversi TOML ke JSON gratis di browser tanpa unggah | GladOffice",
+  "description": "Ubah TOML seperti pyproject.toml atau Cargo.toml ke JSON. Gratis, tanpa unggah. Pelajari hasil tabel, tanggal, pecahan, dan komentar dalam JSON.",
+  "h1": "Konversi TOML ke JSON",
+  "lead": "Ubah berkas pengaturan TOML menjadi JSON untuk skrip, API, atau alat yang membaca JSON. Tabel menjadi objek bertingkat.",
+  "app": "text",
+  "why": {
+    "h2": "Alasan mengonversi TOML ke JSON",
+    "text": "TOML adalah format pengaturan proyek Python (`pyproject.toml`), paket Rust (`Cargo.toml`), dan banyak alat lain. JSON lebih mudah diproses dalam program lain dan memperlihatkan susunan bertingkat tabel TOML dengan jelas."
+  },
+  "steps": [
+    {
+      "title": "Buka berkas TOML Anda",
+      "text": "Tekan **Buka Kode & Teks** di halaman ini, lalu pilih File › Buka… dan pilih berkas `.toml`, atau jatuhkan ke jendela."
+    },
+    {
+      "title": "Simpan sebagai JSON",
+      "text": "Pilih File › Simpan Sebagai…, lalu **JSON (.json)** dalam daftar Simpan sebagai jenis."
+    },
+    {
+      "title": "Pilih lokasi penyimpanan",
+      "text": "JSON ditulis sebagai berkas baru; tab tetap pada TOML Anda."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Tabel seperti `[tool.poetry]` menjadi objek bertingkat, dan larik tabel (`[[bin]]`) menjadi larik objek."
+    },
+    {
+      "text": "String, bilangan bulat, boolean, dan larik."
+    },
+    {
+      "text": "Urutan kunci dalam setiap tabel."
+    },
+    {
+      "text": "Kunci bertitik dan tabel sebaris menjadi objek bertingkat biasa."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Komentar hilang karena JSON tidak memilikinya."
+    },
+    {
+      "text": "Tanggal dan waktu menjadi teks dalam bentuk ISO, dengan tambahan milidetik: `2024-01-02T10:00:00Z` menjadi `\"2024-01-02T10:00:00.000Z\"`."
+    },
+    {
+      "text": "Bilangan pecahan tanpa nilai setelah titik kehilangan `.0`-nya: `1.0` menjadi `1`."
+    },
+    {
+      "text": "`inf` dan `nan` menjadi `null`, karena JSON tidak dapat menampungnya."
+    },
+    {
+      "text": "Bilangan bulat yang lebih besar dari 9,007,199,254,740,991 tidak dapat dibaca secara tepat, sehingga berkas tidak dikonversi dan baris status menunjukkan barisnya."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Tanggal tidak memiliki tipe dalam JSON",
+      "paragraphs": [
+        "TOML memiliki nilai tanggal dan waktu asli: tanggal-waktu dengan offset, tanggal-waktu lokal, tanggal lokal, dan waktu lokal. JSON tidak memiliki semuanya, sehingga masing-masing menjadi string. Program yang membaca JSON menerima teks dan harus mengurai tanggal sendiri. Mengonversi JSON kembali ke TOML menulis nilai tersebut sebagai string dalam tanda kutip, bukan tanggal."
+      ]
+    }
+  ],
+  "related": [
+    "convert/json-to-toml",
+    "convert/yaml-to-toml",
+    "convert/yaml-to-json",
+    "formats/toml",
+    "formats/json",
+    "apps/text"
+  ],
+  "faq": [
+    {
+      "q": "Apa yang terjadi jika TOML saya mengandung kesalahan?",
+      "a": "Tidak ada yang ditulis. Baris status menampilkan `Tidak disimpan sebagai JSON:` dengan pesan pengurai yang menunjukkan baris dan kolom."
+    }
+  ]
+}

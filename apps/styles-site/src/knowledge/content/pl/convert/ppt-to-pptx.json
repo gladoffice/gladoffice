@@ -1,0 +1,65 @@
+{
+  "title": "PPT na PPTX za darmo, bez wysyłania | GladOffice",
+  "description": "Konwertuj stare PPT PowerPoint 97-2003 na PPTX w przeglądarce. Bez PowerPoint, wysyłania i konta. Otwórz PPT i użyj Zapisz jako PPTX. Instrukcja i FAQ.",
+  "h1": "Konwersja PPT na PPTX",
+  "lead": "Przenieś starą prezentację PowerPoint 97-2003 do obecnego formatu. GladOffice otwiera PPT wbudowanym konwerterem i zapisuje jako PPTX.",
+  "app": "slides",
+  "why": {
+    "h2": "Po co konwertować PPT na PPTX",
+    "text": "PPTX jest formatem PowerPoint od 2007 roku. To otwarty standard dobrze odczytywany przez większość aplikacji do slajdów, a nowszy PowerPoint otwiera PPT tylko w trybie zgodności, bez nowszych funkcji."
+  },
+  "steps": [
+    {
+      "title": "Otwórz PPT",
+      "text": "Naciśnij **Otwórz Prezentację** na tej stronie, a następnie wybierz Plik › Otwórz… i wskaż plik. Konwerter biurowy zamienia go w PowerPoint XML; za pierwszym razem pobiera około 35 MB."
+    },
+    {
+      "title": "Zapisz jako PPTX",
+      "text": "Wybierz Plik › Zapisz jako… Na liście Zapisz jako typ wybierz `.pptx`."
+    },
+    {
+      "title": "Wybierz miejsce zapisu",
+      "text": "Wybierz folder i nazwę kończącą się na `.pptx`. Karta zacznie edytować nowy plik, a kolejne zapisy zachowają format PPTX."
+    }
+  ],
+  "kept": [
+    {
+      "text": "To, co konwerter odczytuje z PPT: jest to mechanizm importu PowerPoint z LibreOffice, przygotowany dla przeglądarki."
+    },
+    {
+      "text": "Każdy slajd, którego nie edytujesz, trafia do PPTX w postaci utworzonej przez konwerter, więc wzorce, układy i obiekty, których edytor nie potrafi jeszcze edytować, zostają zachowane."
+    },
+    {
+      "text": "Nazwa pliku: `deck.ppt` staje się `deck.pptx`."
+    },
+    {
+      "text": "Oryginalny `.ppt` pozostaje bez zmian."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Konwerter nie podaje jeszcze listy elementów, których nie udało się przenieść, więc po otwarciu przejrzyj prezentację."
+    },
+    {
+      "text": "Jeśli edytor importuje coś w przybliżeniu, pasek nad slajdami o tym informuje, a **Szczegóły** wyliczają te elementy według slajdów."
+    },
+    {
+      "text": "Zapisz jako pokazuje przed potwierdzeniem ostrzeżenie o konwersji formatu."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Zachowanie PPT zamiast konwersji",
+      "paragraphs": [
+        "Do edycji nie trzeba konwertować. Jeśli konwerter potrafi też zapisywać PPT na twoim urządzeniu, prezentacja pozostaje PPT: karta ma nazwę `.ppt`, a Zapisz ponownie tworzy `.ppt`. Jeśli konwerter potrafi tylko odczytywać PPT, prezentacja otwiera się jako nowa kopia `.pptx`, a pierwsze Zapisz pyta o miejsce zapisu."
+      ]
+    }
+  ],
+  "related": [
+    "convert/ppt-to-pdf",
+    "convert/odp-to-pptx",
+    "convert/key-to-pptx",
+    "formats/ppt",
+    "formats/pptx"
+  ]
+}

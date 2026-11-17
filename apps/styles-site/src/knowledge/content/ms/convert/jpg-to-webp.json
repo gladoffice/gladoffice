@@ -1,0 +1,58 @@
+{
+  "title": "Tukar JPG kepada WebP percuma, halaman web pantas | GladOffice",
+  "description": "Tukar foto JPG kepada WebP untuk laman anda pada peranti sendiri. Biasanya lebih kecil, rupa serupa, kualiti pilihan anda. Percuma, tanpa muat naik atau akaun.",
+  "h1": "Tukar JPG kepada WebP",
+  "lead": "Hasilkan versi WebP foto anda untuk laman web atau kedai.",
+  "app": "image",
+  "why": {
+    "h2": "Mengapa menukar JPG kepada WebP",
+    "text": "WebP biasanya menghasilkan fail lebih kecil daripada JPG untuk penampilan sama, jadi halaman dimuatkan lebih cepat. Semua pelayar semasa memaparkan WebP, dan kebanyakan pembina laman web serta sistem kandungan menerimanya."
+  },
+  "steps": [
+    {
+      "title": "Buka JPG",
+      "text": "Tekan **Buka Imej** pada halaman ini, kemudian pilih Fail › Buka… dan pilih fail `.jpg`. Pangkas sekarang jika halaman memerlukan bentuk lain."
+    },
+    {
+      "title": "Simpan sebagai WebP",
+      "text": "Pilih Fail › Simpan Sebagai… dan pilih **Imej WebP (.webp)** di bawah **Simpan sebagai jenis**. Dialog **Kualiti** memaparkan peluncur dari 1 hingga 100, bermula pada 90, dengan saiz fail yang dihasilkan. Tekan **OK**, kemudian pilih lokasi simpanan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Penampilan foto, pada kualiti yang anda pilih."
+    },
+    {
+      "text": "Sebarang pemangkasan, kemasan atau teks yang anda tambah sebelum menyimpan."
+    }
+  ],
+  "changes": [
+    {
+      "text": "WebP menggunakan mampatan dengan kehilangan data: foto dimampatkan semula, jadi sedikit lagi butiran hilang."
+    },
+    {
+      "text": "Pengekod WebP pelayar anda sendiri menulis fail. Chrome, Edge dan Firefox mempunyainya. Safari tiada pengekod ini: di situ fail ialah data PNG dengan nama `.webp`, jadi gunakan pelayar lain untuk penukaran ini."
+    },
+    {
+      "text": "Data EXIF foto (tarikh diambil, kamera, lokasi) tidak disalin, maka ia juga tidak masuk ke laman web anda."
+    },
+    {
+      "text": "Foto yang sisi panjangnya melebihi 4096 piksel dikecilkan kepada 4096 apabila dibuka."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "WebP atau AVIF untuk web",
+      "paragraphs": [
+        "AVIF biasanya menghasilkan fail lebih kecil lagi daripada WebP, dan pelayar semasa memaparkannya, tetapi ia mengambil masa lebih lama untuk disimpan dan lebih sedikit program membukanya. Lihat [JPG kepada AVIF](convert/jpg-to-avif). WebP pilihan lebih selamat apabila program lain juga akan membuka fail."
+      ]
+    }
+  ],
+  "related": [
+    "convert/png-to-webp",
+    "convert/jpg-to-avif",
+    "convert/webp-to-jpg",
+    "formats/webp",
+    "formats/jpg"
+  ]
+}

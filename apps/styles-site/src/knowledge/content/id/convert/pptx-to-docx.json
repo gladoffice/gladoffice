@@ -1,0 +1,80 @@
+{
+  "title": "Ubah PowerPoint ke handout Word gratis | GladOffice",
+  "description": "Ekspor PPTX sebagai dokumen Word dengan gambar tiap slide di samping catatan pembicara. Gratis, di browser, tanpa unggahan. Isi dan batasan handout.",
+  "h1": "Ubah PPTX ke handout Word",
+  "lead": "Buat dokumen Word dari presentasi: tabel dengan setiap slide sebagai gambar dan catatan pembicara di sampingnya.",
+  "app": "slides",
+  "why": {
+    "h2": "Mengapa mengubah PowerPoint ke Word",
+    "text": "Handout membantu audiens mengikuti pembicaraan dan mencatat, dan Word mudah dicetak, diberi komentar, atau dikirim. Pembicara juga memakainya untuk berlatih dengan catatan di samping setiap slide."
+  },
+  "steps": [
+    {
+      "title": "Buka presentasi Anda",
+      "text": "Tekan **Buka Presentasi** di halaman ini, lalu pilih File › Buka… dan pilih berkas `.pptx`, atau jatuhkan ke jendela."
+    },
+    {
+      "title": "Pilih Handout (Word)",
+      "text": "Pilih File › Ekspor desain, atau tekan **Ekspor** di kanan atas, lalu pilih **Handout (Word)**."
+    },
+    {
+      "title": "Ekspor",
+      "text": "Tekan **Ekspor** dan pilih lokasi penyimpanan `<name>-handouts.docx`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Setiap slide, berurutan, sebagai satu baris tabel dua kolom dengan batas abu-abu tipis."
+    },
+    {
+      "text": "Di kolom kiri, nomor slide (\"Slide 3\") di atas gambar slide, selebar 960 piksel dan ditampilkan selebar tiga inci."
+    },
+    {
+      "text": "Di kolom kanan, catatan pembicara slide, satu paragraf per baris."
+    },
+    {
+      "text": "Nama presentasi sebagai judul di bagian atas."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Slide berupa gambar. Teksnya tidak bisa diedit, dicari, atau disalin di Word."
+    },
+    {
+      "text": "Catatan pembicara berupa teks biasa, tanpa huruf tebal, daftar, atau pemformatan lain."
+    },
+    {
+      "text": "Slide tersembunyi disertakan. Animasi dan video tampil sebagai gambar diam."
+    },
+    {
+      "text": "Seluruh presentasi diekspor: Anda tidak bisa memilih rentang slide, atau beberapa slide per baris."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Handout atau teks yang bisa diedit",
+      "paragraphs": [
+        "Ekspor ini membuat jenis handout seperti fitur \"Buat Handout di Microsoft Word\" PowerPoint: gambar slide, bukan teks slide yang bisa diedit. Untuk berkas yang bisa diubah orang, ekspor presentasi sebagai [PDF](convert/pptx-to-pdf), lalu ubah PDF ke Word di [aplikasi PDF](apps/pdf), atau pertahankan teks dalam presentasinya.",
+        "Untuk mencetak handout dengan beberapa slide per lembar, pakai File › Cetak… dan pilih Handout dengan 1, 2, 3, 4, 6, atau 9 slide per lembar."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Bagaimana jika slide tidak memiliki catatan?",
+      "a": "Barisnya tetap memiliki gambar slide, dan sel catatan kosong, sehingga ada ruang untuk menulis tangan pada cetakan."
+    },
+    {
+      "q": "Mengapa ekspor menanyakan font?",
+      "a": "Gambar slide digambar dengan font presentasi. Jika sebagian tidak bisa diunduh, aplikasi menanyakan apakah akan mencoba lagi nanti atau mengekspor dengan font cadangan."
+    }
+  ],
+  "related": [
+    "convert/pptx-to-pdf",
+    "convert/pptx-to-png",
+    "convert/pdf-to-docx",
+    "formats/pptx",
+    "formats/docx",
+    "apps/slides"
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "title": "Converti CBZ in EPUB gratis a impaginazione fissa | GladOffice",
+  "description": "Converti fumetti CBZ in EPUB a impaginazione fissa nel browser: una pagina per immagine, immagini invariate, prima pagina come copertina. Gratis, senza account.",
+  "h1": "Converti CBZ in EPUB",
+  "lead": "Trasforma un fumetto CBZ in un EPUB a impaginazione fissa per e-reader e app che leggono EPUB ma non CBZ. Ogni immagine diventa una pagina.",
+  "app": "ebook",
+  "why": {
+    "h2": "Perché convertire CBZ in EPUB",
+    "text": "Molte app di lettura ed e-reader, come Apple Books, aprono EPUB ma non CBZ. Un EPUB a impaginazione fissa conserva ogni pagina del fumetto come immagine intera invece di ridisporne il contenuto."
+  },
+  "steps": [
+    {
+      "title": "Scegli il tuo CBZ",
+      "text": "Premi **Apri E-book** su questa pagina, poi scegli il file `.cbz` oppure trascinalo nella finestra di GladOffice."
+    },
+    {
+      "title": "Salva come EPUB",
+      "text": "Scegli File › Salva con nome e seleziona **E-book EPUB (.epub)**."
+    },
+    {
+      "title": "Scegli dove salvare",
+      "text": "Salva l'EPUB."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Ogni immagine di pagina, memorizzata nell'EPUB come lo stesso file, senza ricompressione."
+    },
+    {
+      "text": "L'ordine delle pagine, per nome file con i numeri trattati come numeri."
+    },
+    {
+      "text": "La prima pagina come copertina."
+    }
+  ],
+  "changes": [
+    {
+      "text": "L'EPUB è contrassegnato a impaginazione fissa (`rendition:layout` pre-paginato, senza pagine affiancate), con una pagina XHTML per immagine."
+    },
+    {
+      "text": "L'indice elenca ogni pagina con il nome file della sua immagine."
+    },
+    {
+      "text": "Il titolo è il nome del file; serie, numero e autori da `ComicInfo.xml` non vengono trasferiti."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Perché mancano alcune pagine?",
+      "a": "Vengono usate solo immagini con estensione minuscola: `.jpg`, `.jpeg`, `.png`, `.gif`, `.bmp`, `.webp`, `.svg` e `.avif`. Una pagina chiamata `PAGE01.JPG` viene saltata."
+    },
+    {
+      "q": "Posso convertire un CBR?",
+      "a": "No. I fumetti CBR sono archivi RAR, che GladOffice non legge."
+    }
+  ],
+  "related": [
+    "convert/cbz-to-pdf",
+    "convert/cbz-to-azw3",
+    "convert/epub-to-pdf",
+    "formats/cbz",
+    "formats/epub",
+    "apps/ebook"
+  ]
+}

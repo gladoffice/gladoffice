@@ -1,0 +1,126 @@
+{
+  "title": "Notový editor zdarma, bez nahrávání | GladOffice",
+  "description": "Pište a přehrávejte noty v prohlížeči. Otevřete MusicXML, MIDI a ABC, přidejte akordy a doprovod a exportujte MP3, WAV, FLAC či partituru PDF.",
+  "h1": "Pište, přehrávejte a převádějte noty v prohlížeči",
+  "lead": "Pište noty do osnovy, přidejte akordové značky a doprovodnou kapelu a výsledek hned uslyšíte. Otevírejte MusicXML, MIDI a ABC a exportujte zvuk nebo partituru k tisku.",
+  "fan": [
+    "musicxml",
+    "abc",
+    "mid",
+    "mp3",
+    "pdf"
+  ],
+  "glance": [
+    {
+      "label": "Export přes Soubor",
+      "text": "MusicXML, MIDI, ABC, WAV (16 nebo 24 bitů), MP3, FLAC, partitura PDF a obrázky partitury SVG či PNG. Ogg (Opus) a M4A (AAC) se objeví tam, kde je prohlížeč umí kódovat."
+    },
+    {
+      "label": "Vlastní soubory",
+      "text": "Skladby se ukládají jako `.gladmusic`. Otevřený MusicXML, MIDI nebo ABC se změní na novou skladbu `.gladmusic` stejného názvu, takže originál se nikdy nepřepíše."
+    },
+    {
+      "label": "Hudební knihovna",
+      "text": "Více než 1300 hotových skladeb k otevření jako kopie, včetně klasických rozdělujte z volných zdrojů bez autorskoprávní ochrany."
+    }
+  ],
+  "features": [
+    {
+      "glyph": "pencil-line",
+      "title": "Pište noty do osnovy",
+      "text": "Klikněte do osnovy nebo napište A až G pro vložení noty a klávesami 1 až 7 vyberte délku. Podporovány jsou ligatury, trioly, tečky, akordy na jedné nožičce a až osm hlasů v osnově."
+    },
+    {
+      "glyph": "layers",
+      "title": "Akordy s doprovodnou kapelou",
+      "text": "Napište nad takty akordové značky jako Am7 nebo D/F#. Stopy Plocha, Arpeggio, Basová linka a Bicí hrají podle těchto akordů a kteroukoli můžete převést na noty k úpravám."
+    },
+    {
+      "glyph": "lightbulb",
+      "title": "Navrhněte akordy podle melodie",
+      "text": "**Navrhnout akordy** nabídne akordy pro vybrané takty nebo celou skladbu. Pracuje podle pravidel, bez AI, a nic se nezmění, dokud nestisknete **Přijmout**."
+    },
+    {
+      "glyph": "piano",
+      "title": "85 nástrojů hraných v prohlížeči",
+      "text": "Pro každou stopu můžete vybrat nástroj a měnit jeho zvuk, úroveň, panorama a dozvuk. Koncertní klavír a mnoho akustických zvuků se rekonstruují z analyzovaných nahrávek; k přehrávání se nestahují zvukové soubory."
+    },
+    {
+      "glyph": "repeat",
+      "title": "Opakování, zakončení a skoky",
+      "text": "Partitura zachovává repetice, první a druhé zakončení, D.C., D.S., segno a codu podle zápisu. Přehrávání je sleduje a **Smyčka** opakuje vybrané takty."
+    },
+    {
+      "glyph": "music-4",
+      "title": "Dynamika, obloučky a ozdoby",
+      "text": "Karta **Značky** přidává frázovací obloučky, dynamiku, značky crescenda a decrescenda, trylky, obaly, mordenty, tremolo, oktávové čáry, pizz. a arco a výrazová slova. Text písně se zobrazuje pod osnovou."
+    },
+    {
+      "glyph": "arrow-up-down",
+      "title": "Transponujte a změňte tóninu",
+      "text": "**Transponovat** posune celou skladbu nebo výběr o libovolný interval až do oktávy. Nastavení skladby mění tóninu, taktové označení a předtakt a přidává změny tóniny, taktového označení a tempa v určeném taktu."
+    },
+    {
+      "glyph": "metronome",
+      "title": "Metronom a odpočítání",
+      "text": "Metronom při přehrávání odklepává každou dobu a před začátkem zazní odpočítání jednoho nebo dvou taktů."
+    },
+    {
+      "glyph": "keyboard",
+      "title": "Klavírní klaviatura na obrazovce",
+      "text": "Zobrazte klaviaturu pod partiturou a kliknutím na klávesu vložte notu. Shift a kliknutí přidá notu do akordu."
+    },
+    {
+      "glyph": "library",
+      "title": "Knihovna hotových skladeb",
+      "text": "Prohledávejte hudební knihovnu podle slov či štítků, poslechněte si skladbu a otevřete kopii k úpravám. Soubory partitur mají licenci CC0 a jsou volné pro jakékoli použití."
+    },
+    {
+      "glyph": "printer",
+      "title": "Vytiskněte partituru",
+      "text": "**Partitura ve formátu PDF…** rozvrhne hudbu na stránky A4 nebo Letter s názvem, skladatelem a čísly stránek. Zvolíte, zda se vytisknou i doprovodné stopy."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "AI čte a upravuje partituru",
+      "text": "S nastaveným poskytovatelem AI může asistent partituru číst, psát a kontrolovat. Každá změna AI je jeden krok, který lze vrátit zpět."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Otevírání dalších notových souborů",
+      "paragraphs": [
+        "Po otevření MusicXML, MIDI nebo ABC aplikace převede soubor do vlastní partitury a v přehledu **Zpráva o převodu** ukáže vše, co nemohla přesně přenést, podle partu a taktu. Noty se nikdy nevymýšlejí ani neopravují.",
+        "Běžný soubor `.xml` se z úvodní stránky otevře v aplikaci Kód a text. MusicXML uložený jako `.xml` otevřete přes Soubor › Importovat… v aplikaci Hudba a noty."
+      ]
+    },
+    {
+      "h2": "Omezení",
+      "paragraphs": [
+        "Aplikace neotevírá zvukové soubory: MP3, WAV a další zvukové formáty se otevírají v [aplikaci Zvuk](apps/audio). Nepřevádí nahrávku na noty.",
+        "Text písně se zachová a vytiskne, ale hlasy jej nezpívají. Pro soubor MuseScore `.mscz` exportujte MusicXML z MuseScore a otevřete jej."
+      ]
+    }
+  ],
+  "comingConversions": [
+    {
+      "text": "Otevírání souborů MuseScore `.mscz` se připravuje.",
+      "coming": true
+    }
+  ],
+  "faq": [
+    {
+      "q": "Mohu otevřít MIDI a zobrazit jej jako noty?",
+      "a": "Ano. Aplikace čte standardní soubory MIDI typu 0 a 1 a zapisuje noty do osnov. Umisťuje je do šestnáctinové nebo triolové mřížky, takže nahrané provedení vypadá úhledněji, než znělo."
+    },
+    {
+      "q": "Má aplikace doprovod jako doprovodnou nahrávku?",
+      "a": "Ano. Nová skladba začíná osmi takty akordů a již hrajícím doprovodem harmonické plochy, arpeggia, basy a bicích, takže píšete jen melodii."
+    }
+  ],
+  "related": [
+    "apps/audio",
+    "apps/movie",
+    "apps/text"
+  ]
+}

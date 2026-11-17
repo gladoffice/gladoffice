@@ -32,7 +32,7 @@ function planned(elements: CanvasElement[]) {
   const plan = planVideo(doc, { pages: [0], perPage: 2000 })
   const p = plan.pages[0]!
   const { meta, units } = splitLayers(page, 1000, 500, p.timeline, p.clicks, true)
-  const at = (local: number) => sampleAt(plan, 0, { meta, texts: pageTexts(page) }, local)
+  const at = (local: number) => sampleAt(plan, 0, { meta }, local)
   return { meta, units, at }
 }
 

@@ -1,0 +1,78 @@
+{
+  "title": "Converti Excel XLSX in una tabella HTML gratis | GladOffice",
+  "description": "Esporta Excel in una pagina web con una tabella per foglio: valori visualizzati, celle unite, font, riempimenti e bordi. Senza script. Gratis, nel browser.",
+  "h1": "Converti XLSX in HTML",
+  "lead": "Trasforma una cartella di lavoro Excel in una pagina HTML con un'intestazione e una tabella per ogni foglio. La pagina non ha script e non carica nulla da altri siti.",
+  "app": "sheet",
+  "why": {
+    "h2": "Perché convertire XLSX in HTML",
+    "text": "Una pagina web si apre in ogni browser, su qualsiasi telefono, senza Excel. Puoi mettere la tabella su un sito, allegarla a un'email o conservarla come copia dei dati di sola lettura."
+  },
+  "steps": [
+    {
+      "title": "Apri la cartella di lavoro",
+      "text": "Premi **Apri Foglio di calcolo** su questa pagina, poi scegli File › Apri… o trascina il file `.xlsx` nella finestra."
+    },
+    {
+      "title": "Esporta HTML",
+      "text": "Scegli File › Esporta HTML… e seleziona dove salvare `<workbook name>.html`. La cartella di lavoro resta aperta come `.xlsx`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Ogni foglio visibile, sotto un'intestazione con il suo nome, nell'ordine della cartella di lavoro."
+    },
+    {
+      "text": "I valori come appaiono nel foglio, con i formati numerici applicati, e i risultati delle formule al posto delle formule."
+    },
+    {
+      "text": "Celle unite, larghezze delle colonne e griglia."
+    },
+    {
+      "text": "Grassetto, corsivo, sottolineatura, dimensione e colore del font, colori di riempimento, allineamento, testo a capo e bordi delle celle."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Fogli nascosti e fogli grafico vengono omessi, così come immagini e grafici."
+    },
+    {
+      "text": "La tabella è fissa: nella pagina non funzionano formule, ordinamenti o filtri."
+    },
+    {
+      "text": "La pagina indica i nomi dei font delle celle ma non li contiene: un browser privo di un font ne mostra quindi un altro."
+    },
+    {
+      "text": "Un foglio con oltre 50.000 celle nell'intervallo usato non può essere esportato e l'app segnala che un foglio è troppo grande."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Una pagina sicura da condividere",
+      "paragraphs": [
+        "La pagina è un solo file `.html` con gli stili al suo interno. Non contiene script né indirizzi di altri siti, quindi si apre offline e non carica nulla quando qualcuno la visualizza. Testo come `<b>` in una cella viene mostrato come testo, non interpretato come HTML."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Posso esportare un solo foglio?",
+      "a": "L'esportazione prende tutti i fogli visibili. Quelli nascosti vengono omessi, quindi un foglio che nascondi prima dell'esportazione non appare nella pagina."
+    },
+    {
+      "q": "Perché Esporta HTML non è pronto per una cartella di lavoro grande?",
+      "a": "Una cartella di lavoro grande carica le righe in background. L'esportazione attende il caricamento completo e lo segnala se provi prima."
+    },
+    {
+      "q": "La pagina funziona su un telefono?",
+      "a": "Sì. La pagina imposta un'area di visualizzazione mobile e un foglio più largo dello schermo scorre orizzontalmente nella propria sezione."
+    }
+  ],
+  "related": [
+    "convert/xlsx-to-pdf",
+    "convert/xlsx-to-csv",
+    "convert/xlsx-to-json",
+    "formats/xlsx",
+    "formats/html"
+  ]
+}

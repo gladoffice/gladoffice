@@ -1,0 +1,69 @@
+{
+  "title": "Đổi VCF sang CSV miễn phí, danh bạ dạng bảng | GladOffice",
+  "description": "Xuất liên hệ vCard sang CSV: tên, tổ chức, chức danh, điện thoại, email, địa chỉ, sinh nhật và ghi chú, mỗi liên hệ một hàng. Miễn phí, trong trình duyệt.",
+  "h1": "Đổi VCF sang CSV",
+  "lead": "Đổi tệp vCard từ điện thoại hoặc sổ địa chỉ thành bảng với mỗi liên hệ một hàng.",
+  "app": "calendar",
+  "why": {
+    "h2": "Vì sao nên đổi VCF sang CSV",
+    "text": "Tệp VCF dành cho điện thoại và chương trình danh bạ. CSV mở trong mọi chương trình bảng tính, nơi bạn có thể làm sạch, sắp xếp hoặc hợp nhất danh sách liên hệ, hay dùng để gửi thư hàng loạt."
+  },
+  "steps": [
+    {
+      "title": "Mở VCF",
+      "text": "Nhấn **Mở Lịch và liên hệ** trên trang này, rồi chọn tệp `.vcf`. Mỗi thẻ xuất hiện trong danh sách; chọn một thẻ để kiểm tra chi tiết."
+    },
+    {
+      "title": "Lưu dưới dạng CSV",
+      "text": "Chọn Tệp › Lưu dưới dạng…, chọn **CSV, giá trị phân tách bằng dấu phẩy (.csv)** rồi chọn nơi lưu."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Mỗi liên hệ một hàng với các cột Tên, Tổ chức, Chức danh, Điện thoại, Email, Địa chỉ, Sinh nhật và Ghi chú."
+    },
+    {
+      "text": "Mọi số điện thoại, email và địa chỉ. Nhiều giá trị cùng loại chung một ô, phân tách bằng dấu chấm phẩy."
+    },
+    {
+      "text": "Họ tên đầy đủ hoặc tên ghép từ các thành phần khi thẻ không có họ tên đầy đủ."
+    },
+    {
+      "text": "Dấu thanh và các hệ chữ khác, gồm văn bản quoted-printable của vCard 2.1, trong tệp UTF-8 có dấu thứ tự byte."
+    },
+    {
+      "text": "Số điện thoại bắt đầu bằng dấu cộng được ghi nguyên dạng."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Không xuất loại điện thoại và email, như nhà riêng, cơ quan hoặc di động."
+    },
+    {
+      "text": "Không xuất ảnh và trang web dù ứng dụng hiển thị chúng."
+    },
+    {
+      "text": "Địa chỉ thành một dòng, các phần nối bằng dấu phẩy."
+    },
+    {
+      "text": "Giá trị mà bảng tính sẽ chạy như công thức được ghi thành văn bản với dấu nháy đơn ở đầu."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Tôi có thể nhập CSV này vào danh bạ Gmail hoặc Outlook không?",
+      "a": "Các cột là của riêng GladOffice, không phải bố cục nhập của các dịch vụ đó, và số điện thoại, email chung một ô. Để chuyển liên hệ giữa chương trình, hãy nhập trực tiếp tệp VCF mà chúng đọc được."
+    },
+    {
+      "q": "Tôi có thể chuyển đổi phiên bản vCard nào?",
+      "a": "vCard 2.1, 3.0 và 4.0, các phiên bản điện thoại và chương trình danh bạ ghi."
+    }
+  ],
+  "related": [
+    "convert/vcf-to-xlsx",
+    "convert/ics-to-csv",
+    "convert/csv-to-xlsx",
+    "formats/vcf",
+    "formats/csv"
+  ]
+}

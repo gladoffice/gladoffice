@@ -1,0 +1,77 @@
+{
+  "title": "Ubah M4A ke MP3 gratis di browser, tanpa unggahan | GladOffice",
+  "description": "Ubah M4A dari iPhone, iTunes, atau Memo Suara ke MP3 di perangkat Anda, pada 192 kbit/s. Gratis, tanpa unggahan atau akun. Perubahan dan jawaban.",
+  "h1": "Ubah M4A ke MP3",
+  "lead": "Jadikan M4A dari iPhone, perekam suara, atau pustaka musik sebagai MP3 yang diputar di mana saja.",
+  "app": "audio",
+  "why": {
+    "h2": "Mengapa mengubah M4A ke MP3",
+    "text": "Perangkat Apple menyimpan musik dan Memo Suara sebagai M4A. Sebagian pemutar lama, stereo mobil, situs, dan program menerima MP3 tetapi tidak M4A, sehingga salinan MP3 lebih mudah dibagikan."
+  },
+  "steps": [
+    {
+      "title": "Buka berkas M4A Anda",
+      "text": "Tekan **Buka Audio** di halaman ini, lalu pilih File › Buka… dan pilih berkas `.m4a`."
+    },
+    {
+      "title": "Edit jika mau",
+      "text": "Pangkas awal dan akhir rekaman, atau pakai Efek › Pengurangan derau untuk derau latar."
+    },
+    {
+      "title": "Simpan sebagai MP3",
+      "text": "Pilih File › Simpan Sebagai…, pilih **Audio MP3 (.mp3)** pada Simpan sebagai jenis, lalu simpan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Seluruh durasi suara."
+    },
+    {
+      "text": "Laju sampel 44.1 atau 48 kHz."
+    },
+    {
+      "text": "Kanal stereo."
+    }
+  ],
+  "changes": [
+    {
+      "text": "M4A AAC didekode lalu dienkode ulang sebagai MP3 pada 192 kbit/s: tahap lossy kedua, yang menghilangkan sedikit detail lagi."
+    },
+    {
+      "text": "Rekaman mono, seperti memo suara, menjadi MP3 stereo dengan suara sama di kedua kanal."
+    },
+    {
+      "text": "Judul, artis, dan gambar sampul tidak disalin."
+    },
+    {
+      "text": "Bab dalam M4A buku audio tidak dipertahankan."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Berkas M4A yang terbuka",
+      "paragraphs": [
+        "Aplikasi Audio membuka M4A dengan dekoder browser. Berkas M4A dengan AAC terbuka di browser saat ini. Berkas yang dibeli dengan perlindungan salinan (`.m4p`) tidak terbuka.",
+        "Jika berkas tidak terbuka, tab menyatakan \"Browser ini tidak dapat mendekode\" beserta nama berkas."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Apakah kualitas MP3 atau M4A lebih baik?",
+      "a": "Pada laju bit sama, AAC dalam M4A biasanya terdengar lebih baik. Mengubah M4A ke MP3 tidak meningkatkan apa pun; lakukan ketika perangkat atau situs memerlukan MP3."
+    },
+    {
+      "q": "Berapa laju bit MP3?",
+      "a": "192 kbit/s, konstan, dalam stereo. Itu lebih tinggi daripada banyak memo suara, sehingga MP3 mungkin lebih besar daripada M4A."
+    }
+  ],
+  "related": [
+    "convert/m4a-to-wav",
+    "convert/mp3-to-m4a",
+    "convert/aac-to-mp3",
+    "convert/mp4-to-mp3",
+    "formats/m4a",
+    "formats/mp3"
+  ]
+}

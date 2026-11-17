@@ -1,0 +1,56 @@
+{
+  "title": "Đổi PNG sang AVIF miễn phí, giữ độ trong suốt | GladOffice",
+  "description": "Đổi PNG thành AVIF nhỏ trên thiết bị, giữ độ trong suốt. Mọi trình duyệt, tự chọn chất lượng. Miễn phí, không tài khoản. Giải đáp.",
+  "h1": "Đổi PNG sang AVIF",
+  "lead": "Thu nhỏ đồ họa, ảnh màn hình PNG thành AVIF và giữ nền trong suốt.",
+  "app": "image",
+  "why": {
+    "h2": "Vì sao đổi PNG sang AVIF",
+    "text": "PNG ảnh chụp, minh họa và ảnh màn hình lớn có dung lượng nặng. AVIF giữ độ trong suốt, thường nhỏ hơn nhiều, hữu ích cho web và ứng dụng."
+  },
+  "steps": [
+    {
+      "title": "Mở PNG",
+      "text": "Bấm **Mở Hình ảnh** trên trang này, rồi chọn Tệp › Mở… và chọn `.png`."
+    },
+    {
+      "title": "Lưu dưới dạng AVIF",
+      "text": "Chọn Tệp › Lưu dưới dạng… rồi chọn **Hình ảnh AVIF (.avif)** trong **Loại tệp**. Hộp **Chất lượng** có thanh trượt 1 đến 100, bắt đầu 60, cùng dung lượng tệp. Bấm **OK** rồi chọn nơi lưu. Bộ mã hóa tải lần lưu AVIF đầu; ảnh lớn mất vài giây."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Độ trong suốt: bộ mã hóa nhận mọi pixel cùng giá trị alpha."
+    },
+    {
+      "text": "Mọi lớp hiện gộp thành một ảnh."
+    }
+  ],
+  "changes": [
+    {
+      "text": "AVIF mất dữ liệu ở chất lượng bạn chọn (ban đầu 60). Chữ sắc và nét mảnh có thể mềm đi."
+    },
+    {
+      "text": "PNG 16-bit ghi ở 8 bit mỗi kênh."
+    },
+    {
+      "text": "Chữ lưu trong PNG (tiêu đề, tác giả, phần mềm) không được chép."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Đồ họa, ảnh màn hình và ảnh chụp",
+      "paragraphs": [
+        "AVIF hiệu quả nhất với ảnh chụp và minh họa mềm. Với ảnh màn hình cần đúng pixel, biểu tượng, tranh pixel, nên giữ PNG không mất dữ liệu vì AVIF mất dữ liệu không chính xác tuyệt đối.",
+        "Chương trình chưa đọc AVIF vẫn dùng PNG được nên giữ làm bản gốc."
+      ]
+    }
+  ],
+  "related": [
+    "convert/jpg-to-avif",
+    "convert/png-to-webp",
+    "convert/avif-to-png",
+    "formats/png",
+    "formats/avif"
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "title": "MusicXML gratis naar PDF-bladmuziek omzetten | GladOffice",
+  "description": "Druk een MusicXML- of MXL-partituur af als PDF zonder notatieprogramma. De partituur wordt in je browser op A4- of Letter-pagina's gezet. Geen upload.",
+  "h1": "MusicXML naar PDF omzetten",
+  "lead": "Maak een afdrukbare PDF van een MusicXML- of MXL-partituur zonder een notatieprogramma te installeren. GladOffice maakt de opmaak opnieuw en schrijft vectorpagina's.",
+  "app": "music",
+  "why": {
+    "h2": "Waarom MusicXML naar PDF omzetten",
+    "text": "Partituren worden vaak gedeeld als MusicXML, maar om er een af te drukken of naar een muzikant te sturen heb je een PDF nodig. Zonder geïnstalleerd notatieprogramma kun je MusicXML helemaal niet openen."
+  },
+  "steps": [
+    {
+      "title": "De partituur openen",
+      "text": "Druk op **Muziek en partituren openen** op deze pagina, kies vervolgens Bestand › Openen… en selecteer het `.musicxml`- of `.mxl`-bestand. Gebruik Bestand › Importeren… voor een MusicXML-bestand met de naam `.xml`."
+    },
+    {
+      "title": "De partituur controleren",
+      "text": "Blader door de partituur en lees het **Conversierapport** om te zien wat is weggelaten. Je kunt noten, de titel of de componist corrigeren voordat je afdrukt."
+    },
+    {
+      "title": "De PDF exporteren",
+      "text": "Kies Bestand › Exporteren › PDF-partituur…."
+    }
+  ],
+  "kept": [
+    {
+      "text": "De noten, rusten, stemmen, overbindingen, antimetrische figuren en voorslagen van elke partij."
+    },
+    {
+      "text": "Herhalingstekens, eerste en tweede eindes, segno, coda en D.C. of D.S., afgedrukt zoals genoteerd."
+    },
+    {
+      "text": "Dynamiek, crescendo- en decrescendotekens, legatobogen, articulaties, versieringen, pedaaltekens, repetitietekens en expressieaanduidingen."
+    },
+    {
+      "text": "Akkoordsymbolen boven de notenbalk en liedtekst eronder, met koppeltekens en verlengingslijnen."
+    },
+    {
+      "text": "De titel en componist uit het bestand, bovenaan pagina 1."
+    }
+  ],
+  "changes": [
+    {
+      "text": "De opmaak is nieuw: pagina-einden, systeemeinden, tussenruimtes, lettertypen en kleuren uit het bestand worden niet gebruikt."
+    },
+    {
+      "text": "Sleutels worden gekozen op basis van de noten van elke notenbalk; de app tekent de stokken en waardestrepen."
+    },
+    {
+      "text": "Noten worden gespeld op basis van de toonsoort, dus een enharmonische spelling zoals ges in een kruistoonsoort wordt afgedrukt als fis."
+    },
+    {
+      "text": "Vingerzetting, glissando en enkele zeldzamere versieringen worden weggelaten; het rapport geeft aan waar."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Paginaformaat en notenbalkgrootte",
+      "paragraphs": [
+        "Pagina's zijn A4, of Letter als de regio van je browser dat gebruikt, met marges van 15 mm en het paginanummer onderaan elke pagina. Een systeem wordt nooit over twee pagina's verdeeld.",
+        "Een melodie, leadsheet of pianopartij van een of twee notenbalken krijgt een notenbalk van ongeveer 5.3 mm. Grotere partituren gebruiken ongeveer 3.7 mm, vergelijkbaar met een gedrukte volledige partituur, zodat een stuk met zes notenbalken en 114 maten op zes Letter-pagina's past."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Kan ik één partij uit een volledige partituur afdrukken?",
+      "a": "Verwijder de andere sporen op het tabblad **Sporen**, exporteer de PDF en maak het verwijderen ongedaan om ze terug te zetten."
+    },
+    {
+      "q": "Is de tekst in de PDF doorzoekbaar?",
+      "a": "De titel, componist, notenbalknamen en andere woorden zijn echte tekst die je kunt doorzoeken en kopiëren. Muzieksymbolen worden als vectorvormen getekend, dus de PDF heeft geen muzieklettertype nodig."
+    }
+  ],
+  "related": [
+    "convert/mxl-to-musicxml",
+    "convert/mid-to-pdf",
+    "convert/abc-to-pdf",
+    "formats/musicxml",
+    "formats/pdf"
+  ]
+}

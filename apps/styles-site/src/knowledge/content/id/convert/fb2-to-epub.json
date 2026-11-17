@@ -1,0 +1,71 @@
+{
+  "title": "Ubah FB2 ke EPUB gratis di browser, tanpa unggahan | GladOffice",
+  "description": "Ubah buku FictionBook (FB2) ke EPUB di perangkat Anda. Bagian menjadi bab, catatan dan gambar tetap, halaman kode Kiril ditangani. Gratis.",
+  "h1": "Ubah FB2 ke EPUB",
+  "lead": "Jadikan berkas FictionBook sebagai EPUB yang dibuka Apple Books, Kobo, dan kebanyakan aplikasi pembaca.",
+  "app": "ebook",
+  "why": {
+    "h2": "Mengapa mengubah FB2 ke EPUB",
+    "text": "FB2 umum untuk buku Rusia dan Eropa Timur, tetapi banyak perangkat dan aplikasi pembaca di luar wilayah itu tidak membukanya. EPUB adalah standar yang dibaca hampir semuanya."
+  },
+  "steps": [
+    {
+      "title": "Pilih FB2 Anda",
+      "text": "Tekan **Buka Buku Elektronik** di halaman ini, lalu pilih berkas `.fb2`, atau jatuhkan ke jendela GladOffice. `.fb2.zip` harus diekstrak dahulu; [aplikasi Arsip](apps/archive) bisa melakukannya."
+    },
+    {
+      "title": "Simpan sebagai EPUB",
+      "text": "Pilih File › Simpan Sebagai…, lalu pilih **Buku Elektronik EPUB (.epub)**."
+    },
+    {
+      "title": "Pilih lokasi penyimpanan",
+      "text": "Simpan EPUB."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Setiap bagian tingkat atas buku sebagai bab tersendiri, beserta judul, epigraf, puisi, dan kutipannya."
+    },
+    {
+      "text": "Catatan, sebagai bab tersendiri, serta tautan ke catatan tersebut."
+    },
+    {
+      "text": "Gambar yang disimpan dalam FB2, ditulis sebagai berkas gambar terpisah."
+    },
+    {
+      "text": "Sampul, judul, penulis, bahasa, dan tanggal, serta anotasi sebagai deskripsi buku."
+    },
+    {
+      "text": "Daftar isi."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Teks dalam halaman kode Kiril atau lainnya ditulis sebagai UTF-8, yang diharapkan setiap pembaca EPUB."
+    },
+    {
+      "text": "FB2 tidak memiliki gaya sendiri, sehingga EPUB memakai gaya bawaan sederhana pembaca untuk judul, epigraf, dan puisi."
+    },
+    {
+      "text": "Genre, penerjemah, dan riwayat dokumen tidak dibawa."
+    }
+  ],
+  "faq": [
+    {
+      "q": "FB2 saya menampilkan huruf aneh di tempat lain. Apakah EPUB akan benar?",
+      "a": "Ya, selama FB2 menyebutkan halaman kode yang dipakai pada baris pertama, seperti lazimnya berkas FB2. GladOffice membaca halaman kode itu dan menulis EPUB dalam UTF-8."
+    },
+    {
+      "q": "Bisakah saya membuka berkas .fbz atau .fb2.zip?",
+      "a": "Tidak langsung. Buka `.fb2.zip` di [aplikasi Arsip](apps/archive), lalu klik dua kali `.fb2` di dalamnya; berkas terbuka di aplikasi E-book, tempat Anda bisa menyimpannya sebagai EPUB. `.fbz` juga berupa ZIP, tetapi GladOffice tidak membuka ekstensi itu: ganti nama salinannya agar berakhiran `.zip` dahulu."
+    }
+  ],
+  "related": [
+    "convert/fb2-to-pdf",
+    "convert/mobi-to-epub",
+    "convert/epub-to-azw3",
+    "formats/fb2",
+    "formats/epub",
+    "apps/ebook"
+  ]
+}

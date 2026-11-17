@@ -1,0 +1,74 @@
+{
+  "title": "免费将IPYNB转为PDF，无需Jupyter或LaTeX | GladOffice",
+  "description": "在浏览器中将Jupyter笔记本保存为PDF：文本、代码、打印输出及PNG或JPEG图表，使用A4页面。无需LaTeX、Python或上传。",
+  "h1": "IPYNB转PDF",
+  "lead": "将Jupyter笔记本保存为便于打印或发送的PDF，无需Jupyter、Python或LaTeX。",
+  "app": "notebook",
+  "why": {
+    "h2": "为什么将笔记本转为PDF",
+    "text": "PDF随处都能打开，每次打印效果一致，适合报告、作业和附录。Jupyter自身的PDF导出通常需要安装LaTeX，而许多电脑并未安装。"
+  },
+  "steps": [
+    {
+      "title": "选择笔记本",
+      "text": "点击本页的**打开笔记本**，选择`.ipynb`文件，或将它拖放到GladOffice窗口中。"
+    },
+    {
+      "title": "另存为PDF",
+      "text": "选择文件 › 另存为，然后在保存类型列表中选择**PDF文档(.pdf)**。"
+    },
+    {
+      "title": "选择保存位置",
+      "text": "PDF沿用笔记本名称，笔记本文件名也会成为PDF文档标题。"
+    }
+  ],
+  "kept": [
+    {
+      "text": "按顺序保留所有单元格。代码单元格保留`In [n]:`标签。"
+    },
+    {
+      "text": "Markdown单元格中的文字。"
+    },
+    {
+      "text": "使用等宽字体的代码、打印输出和错误回溯。"
+    },
+    {
+      "text": "PNG和JPEG输出图像，例如大多数Matplotlib图表。"
+    },
+    {
+      "text": "使用Noto Sans和JetBrains Mono的可选择真实文本，并为其他文字系统提供备用字体。"
+    }
+  ],
+  "changes": [
+    {
+      "text": "Markdown单元格变为纯文本，标题、粗体、列表和表格失去格式。"
+    },
+    {
+      "text": "代码不着色。"
+    },
+    {
+      "text": "数据表等HTML输出变为文本，不含表格网格。"
+    },
+    {
+      "text": "省略SVG和GIF输出，以及Markdown单元格中的图像。"
+    },
+    {
+      "text": "页面为A4，不能选择页面尺寸或页边距。"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "何时更适合先转为HTML",
+      "paragraphs": [
+        "PDF采用笔记本的文本排版。如果需要带格式Markdown、彩色代码和数据表，请先将笔记本保存为[HTML](convert/ipynb-to-html)，再在浏览器中打开页面并打印为PDF。"
+      ]
+    }
+  ],
+  "related": [
+    "convert/ipynb-to-html",
+    "convert/ipynb-to-py",
+    "formats/ipynb",
+    "formats/pdf",
+    "apps/notebook"
+  ]
+}

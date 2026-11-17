@@ -1,0 +1,71 @@
+{
+  "title": "Đổi WebM sang MP4 miễn phí, không tải lên | GladOffice",
+  "description": "Lưu bản ghi WebM thành MP4 trên thiết bị. Có thể cắt đoạn trước. Miễn phí, không tải lên hay tài khoản. Nội dung giữ lại và những gì có thể không phát được.",
+  "h1": "Đổi WebM sang MP4",
+  "lead": "Đổi bản ghi WebM thành tệp MP4.",
+  "app": "video",
+  "why": {
+    "h2": "Vì sao nên đổi WebM sang MP4",
+    "text": "Trình duyệt và nhiều công cụ ghi màn hình lưu WebM. Điện thoại, trình sửa video và một số biểu mẫu tải lên lại yêu cầu MP4."
+  },
+  "steps": [
+    {
+      "title": "Chọn WebM",
+      "text": "Nhấn **Mở Video** trên trang này, rồi chọn tệp `.webm`. Bản ghi không có thời lượng trong phần đầu được đo trước để dòng thời gian hoạt động."
+    },
+    {
+      "title": "Cắt bỏ hai đầu nếu muốn",
+      "text": "Bản ghi thường bắt đầu và kết thúc bằng thao tác bạn với tay tới chuột. Nhấn **Đặt điểm bắt đầu** và **Đặt điểm kết thúc** để chỉ giữ đoạn ở giữa."
+    },
+    {
+      "title": "Lưu dưới dạng MP4",
+      "text": "Chọn Tệp › Lưu dưới dạng…, chọn **Video MP4 (.mp4)** dưới Loại tệp rồi chọn nơi lưu."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Kích thước ảnh của bản ghi."
+    },
+    {
+      "text": "Khi lưu toàn bộ video: hình ảnh VP9, VP8 hoặc AV1 được sao chép mà không mã hóa lại."
+    },
+    {
+      "text": "Âm thanh Opus hoặc Vorbis được sao chép vào MP4."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Vì MP4 chứa được VP9, VP8 và AV1, toàn bộ video giữ codec đó thay vì thành H.264. Trình phát yêu cầu H.264, như một số điện thoại cũ, TV và trình chỉnh sửa, có thể không phát được. Hiện chưa thể chọn H.264."
+    },
+    {
+      "text": "Đoạn không bắt đầu chính xác ở khung hình chính được mã hóa lại thành H.264."
+    },
+    {
+      "text": "Bỏ độ trong suốt trong WebM VP9 hoặc VP8."
+    },
+    {
+      "text": "Trong trình duyệt không có WebCodecs, video được ghi trong lúc phát: lưu mất thời gian bằng video và hình ảnh được mã hóa lại."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Nếu MP4 không phát được ở đâu đó",
+      "paragraphs": [
+        "Ứng dụng Video sao chép hình ảnh của WebM vào MP4 và hiện không có thiết lập mã hóa lại toàn bộ video thành H.264. Nếu chương trình cần H.264, MP4 có thể không mở được ở đó. Hầu hết trình duyệt và nhiều trình phát phương tiện phát được chính WebM."
+      ]
+    }
+  ],
+  "related": [
+    "convert/mp4-to-webm",
+    "convert/webm-to-gif",
+    "convert/mov-to-mp4",
+    "formats/webm",
+    "formats/mp4"
+  ],
+  "faq": [
+    {
+      "q": "Vì sao Lưu dưới dạng không có MP4?",
+      "a": "Trình duyệt của bạn không có bộ mã hóa H.264 mà GladOffice dùng được. Lưu dưới dạng GIF cho đoạn ngắn không tiếng hoặc thử trình duyệt khác."
+    }
+  ]
+}

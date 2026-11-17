@@ -1,0 +1,68 @@
+{
+  "title": "Tukar Word DOCX kepada PNG, satu imej setiap halaman | GladOffice",
+  "description": "Simpan setiap halaman Word sebagai PNG tajam pada 192 dpi dalam pelayar. Satu halaman menghasilkan PNG, beberapa halaman menghasilkan ZIP. Tanpa muat naik.",
+  "h1": "Tukar DOCX kepada PNG",
+  "lead": "Tukar setiap halaman dokumen Word kepada imej PNG untuk slaid, laman web, sembang atau pratonton.",
+  "app": "doc",
+  "why": {
+    "h2": "Mengapa tukar DOCX kepada PNG",
+    "text": "Imej halaman menunjukkan rupa tepat halaman dalam sebarang aplikasi yang memaparkan imej: sembang, slaid, siaran sosial atau halaman web. PNG mengekalkan ketajaman tepi teks tanpa kekaburan yang ditambah oleh JPEG."
+  },
+  "steps": [
+    {
+      "title": "Buka DOCX anda",
+      "text": "Tekan **Buka Dokumen** pada halaman ini, kemudian buka `.docx` melalui Fail › Buka… atau seret dan lepaskannya pada tetingkap."
+    },
+    {
+      "title": "Eksport halaman",
+      "text": "Pilih Fail › Eksport halaman sebagai imej…. Aplikasi menyusun halaman dan melukis setiap satunya."
+    },
+    {
+      "title": "Simpan hasil",
+      "text": "Pilih tempat simpanan. Dokumen satu halaman menghasilkan satu `.png`; dokumen lebih panjang menghasilkan ZIP bernama `<document>-pages.zip`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Setiap halaman seperti dalam pratonton halaman, dengan pengepala, pengaki, nombor halaman, imej dan warna halaman."
+    },
+    {
+      "text": "Saiz dan orientasi kertas setiap halaman, pada 192 dpi: halaman A4 menjadi kira-kira 1587 × 2245 piksel."
+    },
+    {
+      "text": "Halaman mengikut urutan, dengan nombor dalam nama fail: `<document>-01.png`, `<document>-02.png` dan seterusnya."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Teks menjadi sebahagian daripada imej: anda tidak boleh memilih, mencari atau menyuntingnya."
+    },
+    {
+      "text": "Pautan tidak lagi boleh diklik."
+    },
+    {
+      "text": "Anda tidak boleh memilih halaman tertentu atau resolusi lain; setiap halaman ditulis pada 192 dpi."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Format imej lain",
+      "paragraphs": [
+        "Untuk mendapatkan halaman JPG atau halaman tertentu sahaja, eksport PDF dahulu melalui Fail › Eksport PDF, kemudian buka dalam [aplikasi PDF](apps/pdf) dan tukar halaman yang dikehendaki kepada imej di situ. Lihat [PDF kepada JPG](convert/pdf-to-jpg)."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Adakah latar belakang lut sinar?",
+      "a": "Tidak. Setiap imej menunjukkan seluruh halaman, termasuk warna kertasnya yang putih melainkan dokumen menetapkan warna lain."
+    }
+  ],
+  "related": [
+    "convert/docx-to-pdf",
+    "convert/pdf-to-jpg",
+    "convert/docx-to-html",
+    "formats/png",
+    "formats/docx"
+  ]
+}

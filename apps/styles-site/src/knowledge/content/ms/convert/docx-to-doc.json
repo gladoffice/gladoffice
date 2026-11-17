@@ -1,0 +1,71 @@
+{
+  "title": "Tukar DOCX kepada DOC percuma, untuk Word 97-2003 | GladOffice",
+  "description": "Simpan DOCX dalam format Word 97-2003 .doc untuk Word lama dan sistem yang hanya menerima DOC. Dalam pelayar anda, percuma, tanpa muat naik.",
+  "h1": "Tukar DOCX kepada DOC",
+  "lead": "Simpan dokumen dalam format binari Word 97 hingga 2003. LibreOffice yang dibina untuk WebAssembly menulis DOC dalam pelayar anda.",
+  "app": "doc",
+  "why": {
+    "h2": "Mengapa tukar DOCX kepada DOC",
+    "text": "Word 2003 dan versi lebih lama tidak boleh membuka DOCX tanpa tambahan, dan sesetengah sistem dokumen lama, mahkamah serta syarikat masih meminta fail `.doc`."
+  },
+  "steps": [
+    {
+      "title": "Buka DOCX anda",
+      "text": "Tekan **Buka Dokumen** pada halaman ini, kemudian buka `.docx` melalui Fail › Buka… atau seret dan lepaskannya pada tetingkap."
+    },
+    {
+      "title": "Simpan sebagai Dokumen Word 97-2003",
+      "text": "Pilih Fail › Simpan Sebagai…. Di bawah **Simpan sebagai jenis**, pilih Dokumen Word 97–2003 (.doc). Dialog menyatakan bahawa penukar dokumen menulis format ini."
+    },
+    {
+      "title": "Pilih tempat simpanan",
+      "text": "Pada kali pertama, penukar memuat turun kira-kira 35 MB dan menunjukkan kemajuannya. Tab kemudian menyunting `.doc`, dan Simpan terus menulis DOC."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Teks, gaya, jadual, imej, pengepala dan pengaki yang boleh dimuatkan oleh format Word 97-2003, seperti yang ditulis oleh LibreOffice."
+    },
+    {
+      "text": "Fail Word 97-2003 sebenar, iaitu fail majmuk OLE, yang boleh dibuka semula dengan teksnya."
+    },
+    {
+      "text": "Teks yang kekal boleh dibaca selepas penukaran berulang antara DOC dan DOCX."
+    },
+    {
+      "text": "`.docx` asal, yang tidak berubah."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Ciri yang ditambah dalam Word 2007 dan seterusnya, seperti carta baharu, SmartArt dan sesetengah kesan teks, dipermudah atau ditukar menjadi imej."
+    },
+    {
+      "text": "Dokumen yang dilindungi kata laluan disimpan sebagai DOC tanpa kata laluannya."
+    },
+    {
+      "text": "Penukar belum menyenaraikan perkara yang tidak dipindahkan."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Apabila format tidak ditawarkan",
+      "paragraphs": [
+        "Simpan Sebagai hanya menyenaraikan DOC, ODT dan RTF apabila penukar dokumen boleh berjalan pada halaman. Jika tiada, penukar bukan sebahagian daripada salinan GladOffice ini atau tidak boleh berjalan dalam pelayar ini; DOCX, format teks dan eksport PDF masih berfungsi."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Patutkah saya menyimpan salinan DOCX?",
+      "a": "Ya, jika dokumen menggunakan ciri Word baharu. DOC tidak dapat memuatkan semuanya, jadi DOCX kekal sebagai versi lengkap."
+    }
+  ],
+  "related": [
+    "convert/doc-to-docx",
+    "convert/docx-to-odt",
+    "convert/docx-to-rtf",
+    "formats/doc",
+    "formats/docx"
+  ]
+}

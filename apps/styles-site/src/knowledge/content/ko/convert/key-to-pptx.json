@@ -1,0 +1,77 @@
+{
+  "title": "Keynote를 PowerPoint로 무료 변환, Mac 없이 | GladOffice",
+  "description": "Windows, Linux, Chromebook의 브라우저에서 Apple Keynote KEY 파일을 PowerPoint PPTX로 변환하세요. Mac, 업로드, 계정이 필요 없습니다. 절차와 제한 사항을 확인하세요.",
+  "h1": "Keynote를 PowerPoint로 변환",
+  "lead": "Mac이 아닌 컴퓨터에서 Apple Keynote 파일을 열어 PowerPoint 슬라이드 덱으로 저장하세요.",
+  "app": "slides",
+  "why": {
+    "h2": "Keynote를 PowerPoint로 변환하는 이유",
+    "text": "Keynote는 Apple 기기에서만 실행되며 `.key` 형식은 공개되지 않았습니다. Windows나 Linux를 사용하는데 누군가 Keynote 슬라이드 덱을 보냈다면 PPTX로 바꾸어 열고 편집하고 발표할 수 있습니다."
+  },
+  "steps": [
+    {
+      "title": "Keynote 파일 열기",
+      "text": "이 페이지에서 **프레젠테이션 열기**를 누른 뒤 파일 › 열기…에서 `.key`를 선택하세요. 오피스 변환기가 읽고 파일 이름을 따르며 `.pptx`로 끝나는 PowerPoint 사본을 엽니다."
+    },
+    {
+      "title": "슬라이드 확인",
+      "text": "슬라이드 덱을 살펴보세요. 슬라이드 위의 표시줄에 편집기가 근사하게 가져온 항목을 나열합니다."
+    },
+    {
+      "title": "PPTX로 저장",
+      "text": "저장(Ctrl+S)을 누르세요. 처음 저장할 때 위치를 묻고 `.pptx`를 씁니다. `.key` 파일은 변경하지 않습니다."
+    }
+  ],
+  "kept": [
+    {
+      "text": "변환기의 Keynote 가져오기 기능이 읽는 항목: 변환기는 브라우저용 LibreOffice이며 프레젠테이션 모듈에 Keynote 필터가 포함됩니다."
+    },
+    {
+      "text": "변경하지 않는 원본 `.key` 파일."
+    },
+    {
+      "text": "이후 편집한 모든 내용은 Keynote, PowerPoint, Impress가 여는 표준 PowerPoint XML로 저장합니다."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Keynote 형식은 공개되지 않았으므로 가져오기는 재구성 방식입니다. 가능하면 결과를 원본과 비교하세요."
+    },
+    {
+      "text": "GladOffice는 `.key`로 다시 저장할 수 없습니다."
+    },
+    {
+      "text": "Apple 기기에만 있는 글꼴은 비슷한 글꼴로 그리며 가져오기 세부 정보에 이름을 표시합니다."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Mac이 있다면",
+      "paragraphs": [
+        "Keynote 자체에서 파일 › 다음으로 내보내기 › PowerPoint로 내보낼 수 있습니다. Keynote는 자체 형식을 알기 때문에 이 방법이 가장 충실한 변환입니다. GladOffice는 가까이에 Apple 기기가 없을 때 사용하세요."
+      ]
+    },
+    {
+      "h2": "Pages와 Numbers",
+      "list": [
+        {
+          "text": "Apple Pages와 Numbers 파일은 아직 열 수 없습니다. Beta 릴리스에서 지원할 예정입니다.",
+          "coming": true
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "파일이 열리지 않으면 어떻게 하나요?",
+      "a": "여기서 변환기를 사용할 수 없거나 해당 파일을 읽지 못하면 앱에 이를 알립니다. 이 경우 Mac의 Keynote에서 내보내세요."
+    }
+  ],
+  "related": [
+    "convert/ppt-to-pptx",
+    "convert/odp-to-pptx",
+    "convert/pptx-to-pdf",
+    "formats/key",
+    "formats/pptx"
+  ]
+}

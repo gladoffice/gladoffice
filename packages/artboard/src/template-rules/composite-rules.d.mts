@@ -22,6 +22,7 @@ export const CLIP_KINDS: readonly ['inset', 'circle', 'ellipse', 'polygon']
 export const CLIP_FIELDS: ReadonlySet<string>
 export const POLYGON_POINTS: readonly [number, number]
 export const ROUND_MAX: number
+export const RADIUS_HINT: string
 export function clipFieldProblem(field: string, v: unknown): string | null
 export function clipShapeProblem(v: unknown): string | null
 export function blendProblem(v: unknown, type: string): string | null

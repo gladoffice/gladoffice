@@ -1,0 +1,67 @@
+{
+  "title": "Tukar Markdown kepada Word DOCX percuma, persamaan | GladOffice",
+  "description": "Tukar fail Markdown kepada dokumen Word dalam pelayar. Tajuk, jadual, kod, formula LaTeX dan rajah Mermaid disertakan. Tanpa muat naik.",
+  "h1": "Tukar Markdown kepada DOCX",
+  "lead": "Tukar fail Markdown kepada dokumen Word dengan tajuk, jadual dan persamaan sebenar.",
+  "app": "text",
+  "why": {
+    "h2": "Mengapa menukar Markdown kepada DOCX",
+    "text": "Markdown cepat ditulis dan merupakan format fail README, nota dan banyak jawapan AI. Pembaca di luar pasukan perisian, penyemak yang menjejak perubahan, dan banyak borang penyerahan menjangkakan dokumen Word."
+  },
+  "steps": [
+    {
+      "title": "Buka fail Markdown",
+      "text": "Tekan **Buka Kod & Teks** pada halaman ini, kemudian pilih Fail › Buka…, atau lepaskan fail `.md` pada tetingkap. Anda juga boleh menampal Markdown ke dalam dokumen baharu."
+    },
+    {
+      "title": "Eksport sebagai Word",
+      "text": "Pilih Fail › Eksport sebagai Word… dan pilih lokasi simpanan `.docx`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Tajuk sebagai tajuk Word, peringkat 1 hingga 6."
+    },
+    {
+      "text": "Senarai berbulet, bernombor dan tugasan, petikan blok dalam gaya Petikan Word, serta jadual."
+    },
+    {
+      "text": "Blok kod dalam fon lebar tetap pada latar belakang berlorek."
+    },
+    {
+      "text": "Formula LaTeX sebaris dan paparan sebagai persamaan Word boleh sunting."
+    },
+    {
+      "text": "Rajah Mermaid dan WaveDrom sebagai imej, dilukis seperti dalam pratonton."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Imej yang dipautkan melalui alamat menjadi teks alternatifnya; hanya imej yang disimpan dalam fail sebagai data dibenamkan. Tiada apa-apa diambil."
+    },
+    {
+      "text": "Formula yang tidak boleh dibaca oleh penukar mengekalkan sumber LaTeX sebagai teks."
+    },
+    {
+      "text": "Kotak senarai tugasan menjadi aksara ☐ dan ☑, bukan kotak boleh klik."
+    },
+    {
+      "text": "Rajah yang tidak boleh dilukis kekal sebagai blok kod."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Edit sebagai dokumen dahulu",
+      "paragraphs": [
+        "Untuk mengubah susun atur sebelum menyimpan fail Word, buka Markdown melalui Fail › Buka dengan › Dokumen. [Aplikasi Dokumen](apps/doc) memaparkannya sebagai dokumen berformat; Fail › Simpan Sebagai… › Dokumen Word (.docx) kemudian menulis DOCX, dan Simpan pada tab Markdown terus menulis Markdown."
+      ]
+    }
+  ],
+  "related": [
+    "convert/docx-to-md",
+    "convert/html-to-docx",
+    "convert/docx-to-pdf",
+    "formats/md",
+    "formats/docx"
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "title": "Converti AZW3 in EPUB gratis, senza caricamenti | GladOffice",
+  "description": "Converti libri Kindle AZW3 e AZW senza DRM in EPUB nel browser. Conserva capitoli, indice, copertina, immagini e font incorporati. Gratis, senza caricamenti.",
+  "h1": "Converti AZW3 in EPUB",
+  "lead": "Trasforma un libro Kindle AZW3 o AZW in un EPUB per qualsiasi altro e-reader.",
+  "app": "ebook",
+  "why": {
+    "h2": "Perché convertire AZW3 in EPUB",
+    "text": "AZW3 è un formato Kindle. Se passi a un lettore Kobo, PocketBook o Tolino oppure leggi in Apple Books o in un'app di biblioteca, ti serve EPUB. Puoi portare con te i libri che hai creato o ottenuto senza DRM."
+  },
+  "steps": [
+    {
+      "title": "Scegli il tuo AZW3",
+      "text": "Premi **Apri E-book** su questa pagina, poi scegli il file `.azw3` o `.azw` oppure trascinalo nella finestra di GladOffice."
+    },
+    {
+      "title": "Salva come EPUB",
+      "text": "Scegli File › Salva con nome e seleziona **E-book EPUB (.epub)**."
+    },
+    {
+      "title": "Scegli dove salvare",
+      "text": "Salva l'EPUB."
+    }
+  ],
+  "kept": [
+    {
+      "text": "I capitoli con testo, stili e immagini."
+    },
+    {
+      "text": "I font incorporati nel libro, che AZW3 può contenere e EPUB conserva."
+    },
+    {
+      "text": "L'indice e i collegamenti tra i capitoli."
+    },
+    {
+      "text": "La copertina e titolo, autori, lingua, editore, descrizione e data."
+    }
+  ],
+  "changes": [
+    {
+      "text": "I collegamenti interni e i riferimenti alle immagini di Kindle diventano normali percorsi di file EPUB."
+    },
+    {
+      "text": "L'EPUB è un EPUB 3 con un `toc.ncx` EPUB 2, con un file per capitolo."
+    },
+    {
+      "text": "Script, moduli, audio e video vengono rimossi."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Libri che GladOffice non può convertire",
+      "list": [
+        {
+          "text": "Libri con DRM, tra cui la maggior parte dei libri del Kindle Store: \"Questo libro è protetto (DRM) e non può essere aperto\"."
+        },
+        {
+          "text": "Libri KFX, il formato dei libri più recenti del Kindle Store: \"I libri KFX non sono supportati\"."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Vengono trasferite anche le mie evidenziazioni Kindle?",
+      "a": "No. Le evidenziazioni Kindle sono memorizzate sul Kindle, non nel file del libro. Anche le evidenziazioni create nell'app E-book di GladOffice restano nel browser e non vengono scritte nei file convertiti."
+    }
+  ],
+  "related": [
+    "convert/mobi-to-epub",
+    "convert/epub-to-azw3",
+    "convert/azw3-to-pdf",
+    "convert/fb2-to-epub",
+    "formats/azw3",
+    "formats/epub"
+  ]
+}

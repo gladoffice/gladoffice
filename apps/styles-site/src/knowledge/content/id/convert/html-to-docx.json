@@ -1,0 +1,70 @@
+{
+  "title": "Ubah HTML ke Word DOCX gratis, tata letak tetap | GladOffice",
+  "description": "Jadikan halaman atau laporan HTML dokumen Word yang bisa diedit di browser. Judul, tabel, dan daftar menjadi konten Word. Tanpa unggahan atau pemuatan.",
+  "h1": "Ubah HTML ke DOCX",
+  "lead": "Jadikan halaman web tersimpan atau laporan HTML sebagai dokumen Word yang bisa Anda edit.",
+  "app": "text",
+  "why": {
+    "h2": "Mengapa mengubah HTML ke DOCX",
+    "text": "Laporan, faktur, dan jawaban AI sering berupa HTML. Untuk mengeditnya di Word, menambahkan komentar, atau menyerahkannya kepada pengguna Word, Anda memerlukan DOCX."
+  },
+  "steps": [
+    {
+      "title": "Buka berkas .html",
+      "text": "Tekan **Buka Kode & Teks** di halaman ini, lalu pilih File › Buka…, atau jatuhkan berkas `.html` atau `.htm` ke jendela. Kode & Teks menampilkan sumber dan pratinjau."
+    },
+    {
+      "title": "Ekspor sebagai Word",
+      "text": "Pilih File › Ekspor sebagai Word… lalu pilih lokasi penyimpanan `.docx`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Judul bagian, paragraf, daftar, dan tabel, sebagai konten Word asli yang bisa diedit."
+    },
+    {
+      "text": "Kartu, deretan angka penting, dan latar halaman, dibangun ulang sebagai konten Word."
+    },
+    {
+      "text": "Yang tidak bisa dinyatakan Word, seperti gradien, ikon, dan kotak berhias, sebagai gambar di tempat yang tepat."
+    },
+    {
+      "text": "Gambar yang disimpan di dalam halaman sebagai data."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Tidak ada yang dimuat dari internet, sehingga gambar, font, dan lembar gaya yang ditautkan halaman dari situs lain tidak ada."
+    },
+    {
+      "text": "Skrip tidak dijalankan, sehingga konten yang seharusnya dibuat skrip tidak ada dalam dokumen."
+    },
+    {
+      "text": "Konversi satu arah: dokumen Word adalah berkas baru, dan HTML tetap apa adanya."
+    },
+    {
+      "text": "Halaman ditata selebar halaman A4, sehingga tata letak lebar disesuaikan dengannya."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Mengedit halaman sebagai dokumen",
+      "paragraphs": [
+        "Anda juga bisa membuka berkas melalui File › Buka dengan › Dokumen. [Aplikasi Dokumen](apps/doc) lalu membaca struktur teks halaman (judul bagian, daftar, tabel, tautan) dan menghilangkan gaya, skrip, serta gambar tertautnya. Halaman yang tabelnya memiliki sel gabungan tidak terbuka dengan cara ini; pakai Ekspor sebagai Word untuk halaman tersebut."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Bisakah saya mengonversi halaman langsung dari situs?",
+      "a": "Tidak. Simpan halaman dari browser sebagai berkas HTML dahulu, lalu buka berkas itu di Kode & Teks. GladOffice tidak mengambil halaman dari internet."
+    }
+  ],
+  "related": [
+    "convert/docx-to-html",
+    "convert/md-to-docx",
+    "formats/html",
+    "formats/docx",
+    "apps/doc"
+  ]
+}

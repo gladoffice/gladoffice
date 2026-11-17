@@ -1,0 +1,84 @@
+{
+  "title": "IPYNB na HTML za darmo, bez Jupyter i wysyłania | GladOffice",
+  "description": "Zamień notatnik Jupyter na jeden HTML otwierany w każdej przeglądarce, z wykresami i tabelami wewnątrz. Bez Jupyter, Python, wysyłania i konta.",
+  "h1": "Konwersja IPYNB na HTML",
+  "lead": "Zamień notatnik Jupyter na stronę, którą każdy otworzy. Wykresy są zapisane wewnątrz strony, więc możesz wysłać jeden plik.",
+  "app": "notebook",
+  "why": {
+    "h2": "Po co konwertować notatnik na HTML",
+    "text": "Do czytania `.ipynb` potrzeba Jupyter lub innego programu notatników. HTML otwiera się w każdej przeglądarce, na komputerze i telefonie, pokazując tekst, kod i wyniki w tej samej kolejności."
+  },
+  "steps": [
+    {
+      "title": "Wybierz notatnik",
+      "text": "Naciśnij **Otwórz Notatnik** na tej stronie i wybierz `.ipynb`. Możesz też w dowolnej chwili upuścić go na okno GladOffice."
+    },
+    {
+      "title": "Zapisz jako stronę internetową",
+      "text": "Wybierz Plik › Zapisz jako…, potem **Strona internetowa (.html)** na liście Zapisz jako typ."
+    },
+    {
+      "title": "Wybierz miejsce zapisu",
+      "text": "Strona otrzymuje nazwę notatnika. Sam notatnik nie jest zmieniany, a jego karta pozostaje otwarta."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Każda komórka w kolejności, z etykietami `In [n]:` i `Out[n]:`."
+    },
+    {
+      "text": "Komórki Markdown jako formatowany tekst z dołączonymi obrazami."
+    },
+    {
+      "text": "Kolorowany kod notatników Python, JavaScript i TypeScript."
+    },
+    {
+      "text": "Wyniki PNG, JPEG, GIF i SVG zapisane wewnątrz strony."
+    },
+    {
+      "text": "Wyniki HTML, np. tabele danych, oczyszczone i umieszczone na stronie."
+    },
+    {
+      "text": "Stosy wywołań błędów z kolorami terminala."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Interaktywne widżety i wyniki JavaScript nie działają. Pojawia się tylko ich wersja tekstowa, jeśli istnieje."
+    },
+    {
+      "text": "Strona nie uruchamia skryptów ani nie pobiera z innych witryn. Obrazy z internetu podlinkowane w Markdown są pomijane."
+    },
+    {
+      "text": "Wzory LaTeX są pokazywane jako tekst źródłowy."
+    },
+    {
+      "text": "Strona ma własny jasny wygląd, niezależny od motywu GladOffice. Na wąskim ekranie etykiety przechodzą nad kod."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Jeden plik, bezpieczny do wysłania",
+      "paragraphs": [
+        "Strona mieści obrazy jako dane w HTML, więc nie potrzebuje osobnego folderu obrazów. Zawiera też politykę treści zabraniającą skryptów i żądań zewnętrznych. Odbiorca widzi wyniki bez uruchamiania czegokolwiek."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Czy HTML pokaże wyniki, jeśli notatnik nigdy nie został uruchomiony?",
+      "a": "Nie. Konwerter nie uruchamia kodu, więc komórka bez zapisanych wyników nie ma ich na stronie. Jeśli potrzebujesz wyników, najpierw uruchom i zapisz notatnik w Jupyter."
+    },
+    {
+      "q": "Czy mogę ukryć kod w HTML?",
+      "a": "Obecnie nie. Strona zawsze pokazuje komórki kodu z wynikami."
+    }
+  ],
+  "related": [
+    "convert/ipynb-to-pdf",
+    "convert/ipynb-to-py",
+    "formats/ipynb",
+    "formats/html",
+    "apps/notebook"
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "title": "Converti JSON in Excel XLSX gratis nel browser | GladOffice",
+  "description": "Apri record JSON come foglio di calcolo e salvali in una cartella Excel. Intestazioni dalle chiavi, numeri tipizzati. Gratis, senza caricamenti o account.",
+  "h1": "Converti JSON in XLSX",
+  "lead": "Apri un array JSON di record come foglio, controllalo e salvalo come cartella Excel.",
+  "app": "sheet",
+  "why": {
+    "h2": "Perché convertire JSON in XLSX",
+    "text": "I dati di un'API o di un'esportazione di app sono spesso JSON, difficile da leggere per chi lavora in Excel. In una cartella di lavoro, ogni record è una riga da ordinare, filtrare e rappresentare in grafici."
+  },
+  "steps": [
+    {
+      "title": "Apri il file JSON",
+      "text": "Premi **Apri Foglio di calcolo** su questa pagina, poi scegli File › Apri… e seleziona il file `.json`. I JSON si aprono inizialmente in Codice e testo."
+    },
+    {
+      "title": "Aprilo come foglio",
+      "text": "Scegli File › Apri con › Foglio di calcolo. I record appaiono come tabella con intestazioni. GladOffice ricorda la scelta per i file JSON."
+    },
+    {
+      "title": "Salva come XLSX",
+      "text": "Scegli File › Salva con nome… e seleziona **Cartella di lavoro di Excel (.xlsx)** nell'elenco Tipo di file."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Una riga per record, con un'intestazione contenente ogni chiave nell'ordine della prima comparsa."
+    },
+    {
+      "text": "Numeri come numeri e `true` e `false` come VERO e FALSO."
+    },
+    {
+      "text": "Codici con zeri iniziali, che restano testo."
+    },
+    {
+      "text": "Un array di array, riga per riga così com'è."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Oggetti ed elenchi annidati entrano in una sola cella come testo JSON."
+    },
+    {
+      "text": "`null` e chiavi mancanti diventano celle vuote."
+    },
+    {
+      "text": "Il foglio prende il nome del file, troncato ai 31 caratteri ammessi per un nome di foglio."
+    },
+    {
+      "text": "Date e altro testo restano celle testuali come scritte, ad esempio `2024-01-02`. Solo i numeri semplici diventano celle numeriche."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Quale JSON si apre come foglio",
+      "paragraphs": [
+        "Un array di oggetti, un array di array o un oggetto con un elenco `rows` (o con un solo elenco) diventa un foglio. Altri JSON, come un file di impostazioni, un elenco vuoto o un elenco di valori semplici, non si aprono nell'app Foglio di calcolo e mostrano \"Questo JSON non è una tabella.\" Si aprono comunque in Codice e testo."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Posso modificare i dati e salvarli di nuovo in JSON?",
+      "a": "Sì. Quando la scheda mostra il `.json` come foglio, Salva lo riscrive in JSON: un array di oggetti con chiavi dalla prima riga."
+    },
+    {
+      "q": "Come faccio a riaprire i JSON in Codice e testo?",
+      "a": "Scegli File › Apri con › Codice e testo. GladOffice ricorda l'ultima scelta per ogni formato."
+    }
+  ],
+  "related": [
+    "convert/xlsx-to-json",
+    "convert/json-to-csv",
+    "convert/csv-to-xlsx",
+    "formats/json",
+    "formats/xlsx"
+  ]
+}

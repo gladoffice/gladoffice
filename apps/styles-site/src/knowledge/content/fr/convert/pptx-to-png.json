@@ -1,0 +1,68 @@
+{
+  "title": "Convertir PowerPoint en PNG gratuit, jusqu’à 3x | GladOffice",
+  "description": "Enregistrez vos diapositives PowerPoint PPTX en PNG dans le navigateur, à 1x, 2x ou 3x, avec fond transparent au choix. Gratuit, sans envoi ni compte.",
+  "h1": "Convertir les diapositives PowerPoint en PNG",
+  "lead": "Enregistrez une ou toutes les diapositives d’une présentation comme images PNG nettes.",
+  "app": "slides",
+  "why": {
+    "h2": "Pourquoi enregistrer les diapositives en PNG",
+    "text": "Un PNG s’insère dans un document, site, conversation ou publication où une présentation ne peut pas aller. Sans perte, PNG garde textes, traits et graphiques nets et peut conserver la transparence."
+  },
+  "steps": [
+    {
+      "title": "Ouvrez la présentation et choisissez une diapositive",
+      "text": "Appuyez sur **Ouvrir Présentation** sur cette page, puis choisissez Fichier › Ouvrir… et sélectionnez le fichier. Cliquez sur la diapositive voulue dans le volet."
+    },
+    {
+      "title": "Choisissez PNG et les dimensions",
+      "text": "Choisissez Fichier › Exporter le design, puis **PNG**. Réglez Qualité sur 1x, 2x ou 3x, Pages sur **Page actuelle** ou **Tout**, et cochez **Arrière-plan transparent** si nécessaire."
+    },
+    {
+      "title": "Exportez",
+      "text": "Appuyez sur **Exporter**. Une diapositive produit un `.png` ; toutes produisent un ZIP d’images `.png`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Chaque pixel tel que l’éditeur le dessine, sans perte de compression."
+    },
+    {
+      "text": "Les proportions : une 16:9 mesure 1920 × 1080 px à 1x, 3840 × 2160 à 2x et 5760 × 3240 à 3x."
+    },
+    {
+      "text": "Avec **Arrière-plan transparent**, l’arrière-plan est omis et seul le contenu est dessiné."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Un PNG est une image aplatie : le texte n’est plus modifiable ni sélectionnable."
+    },
+    {
+      "text": "Avec **Tout**, les diapositives arrivent dans `deck-png.zip`, contenant `deck-01.png`, `deck-02.png`, etc."
+    },
+    {
+      "text": "Les animations apparaissent dans leur état final et les vidéos comme images fixes."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Copier plutôt qu’enregistrer une diapositive",
+      "paragraphs": [
+        "Lorsque PNG ou JPG est choisi, la boîte d’exportation propose aussi **Copier cette page comme image**. La diapositive actuelle va dans le presse-papiers pour être collée ailleurs sans créer de fichier."
+      ]
+    }
+  ],
+  "related": [
+    "convert/pptx-to-jpg",
+    "convert/pptx-to-pdf",
+    "convert/pptx-to-mp4",
+    "convert/png-to-jpg",
+    "formats/png"
+  ],
+  "faq": [
+    {
+      "q": "Mes polices auront-elles le bon aspect dans l’image ?",
+      "a": "Oui pour les polices disponibles : l’export transfère les fragments de police nécessaires dans l’image. Les polices absentes sont remplacées par des polices proches, comme dans l’éditeur."
+    }
+  ]
+}

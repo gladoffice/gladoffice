@@ -1,0 +1,92 @@
+{
+  "title": "Tukar notasi ABC kepada skor PDF percuma | GladOffice",
+  "description": "Cetak lagu ABC sebagai skor PDF dengan simbol kord, lirik dan tanda ulangan. Disusun pada halaman A4 atau Letter dalam pelayar anda. Percuma, tanpa muat naik.",
+  "h1": "Tukar ABC kepada PDF",
+  "lead": "Tukar lagu dalam notasi ABC kepada skor yang boleh dicetak. GladOffice membaca lagu, menyusunnya pada staf dan menulis halaman PDF vektor.",
+  "app": "music",
+  "why": {
+    "h2": "Mengapa tukar ABC kepada PDF",
+    "text": "ABC cepat ditaip dan mudah dikongsi, tetapi kebanyakan pemuzik membaca notasi staf. PDF dicetak sama di mana-mana dan boleh dibuka pada sebarang telefon atau tablet."
+  },
+  "steps": [
+    {
+      "title": "Buka fail ABC",
+      "text": "Tekan **Buka Muzik & skor** pada halaman ini, kemudian pilih Fail › Buka… dan pilih fail `.abc`. Lagu pertama dalam fail dibuka."
+    },
+    {
+      "title": "Semak skor",
+      "text": "Baca **Laporan penukaran** untuk mengetahui perkara yang ditinggalkan, kemudian betulkan not, tajuk atau penggubah jika perlu."
+    },
+    {
+      "title": "Eksport PDF",
+      "text": "Pilih Fail › Eksport › Skor PDF…."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Not, kord dalam kurungan, ikatan not, slur, triplet dan tuplet lain, serta not hias."
+    },
+    {
+      "text": "Tanda ulangan dan pengakhiran pertama dan kedua, dicetak seperti yang ditulis, serta segno, coda, D.C., D.S. dan Fine."
+    },
+    {
+      "text": "Simbol kord seperti `\"Am\"` di atas staf dan lirik daripada baris `w:` di bawahnya, dengan beberapa rangkap."
+    },
+    {
+      "text": "Dinamik, tanda kresendo dan dekresendo, stakato, aksen, fermata, trill, mordent dan turn."
+    },
+    {
+      "text": "Tajuk daripada `T:` dan penggubah daripada `C:` di bahagian atas halaman 1."
+    },
+    {
+      "text": "Setiap suara `V:` pada staf tersendiri, dinamakan daripada `name=`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Hanya lagu pertama dalam fail yang mengandungi beberapa lagu dicetak."
+    },
+    {
+      "text": "Mod seperti D Dorian atau G Mixolydian ditunjukkan dengan tanda nada bagi nada major atau minor yang sepadan. Not tidak berubah."
+    },
+    {
+      "text": "Bahagian daripada `P:` dicetak berturutan mengikut susunan bertulis, setiap satunya dengan nama dalam kotak. Urutan main pengepala, seperti `AABB`, digunakan untuk main balik, bukan untuk cetakan."
+    },
+    {
+      "text": "Arahan pemformatan (`%%…`), perkataan klef dan pemisah baris dalam fail diabaikan. Aplikasi menyusun muzik mengikut lebar semula jadi bar."
+    },
+    {
+      "text": "Medan maklumat seperti `O:`, `R:` dan `N:` tidak dicetak. Penjarian, hiasan roll (`~`) dan tanda gesekan busur digugurkan. Laporan menyenaraikan kedua-duanya."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Saiz halaman dan staf",
+      "paragraphs": [
+        "Halaman menggunakan A4, atau Letter jika rantau pelayar anda menggunakannya, dengan margin 15 mm dan nombor halaman di kaki setiap halaman. Satu sistem staf tidak pernah dibahagikan antara dua halaman.",
+        "Lagu dengan satu atau dua staf mendapat staf kira-kira 5.3 mm, saiz yang sesuai untuk dibaca pada penyangga muzik. Skor dengan lebih banyak suara menggunakan staf lebih kecil, kira-kira 3.7 mm."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Fail saya ialah buku lagu. Bolehkah saya mencetak semua lagu?",
+      "a": "Aplikasi hanya membuka lagu pertama. Letakkan setiap lagu dalam fail berasingan, eksport PDF bagi setiap satu dan cantumkannya dengan alat penggabung PDF."
+    },
+    {
+      "q": "Bolehkah saya menambah iringan kord pada cetakan?",
+      "a": "Ya. Tambah trek Pad atau Garis bes pada tab **Trek**. Trek itu dimainkan berdasarkan simbol kord dan dicetak dengan dakwat lebih cerah selagi Fail › Eksport › **Eksport skor termasuk iringan** ditandakan. Buang tanda untuk mencetak lagu sahaja."
+    },
+    {
+      "q": "Bolehkah teks dalam PDF dicari?",
+      "a": "Tajuk, penggubah, nama staf dan perkataan lain ialah teks sebenar yang boleh dicari dan disalin. Simbol muzik dilukis sebagai bentuk vektor, jadi PDF tidak memerlukan fon muzik."
+    }
+  ],
+  "related": [
+    "convert/abc-to-mid",
+    "convert/abc-to-musicxml",
+    "convert/musicxml-to-pdf",
+    "formats/abc",
+    "formats/pdf"
+  ]
+}

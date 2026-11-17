@@ -1,0 +1,76 @@
+{
+  "title": "Convertir MIDI en notation ABC gratuitement | GladOffice",
+  "description": "Transformez un MIDI en notation ABC. Notes quantifiées sur une grille de doubles croches, chaque déplacement signalé. Dans votre navigateur, sans envoi.",
+  "h1": "Convertir MIDI en ABC",
+  "lead": "Transformez les notes d’un MIDI en notation ABC, partition textuelle à lire, modifier et partager. Chaque note déplacée par la conversion est signalée.",
+  "app": "music",
+  "why": {
+    "h2": "Pourquoi convertir MIDI en ABC",
+    "text": "Un MIDI ne peut être lu que par un logiciel. ABC écrit l’air en texte avec durées, mesures et tonalité : vous pouvez le lire, le corriger à la main et le publier sur des sites de partage d’airs."
+  },
+  "steps": [
+    {
+      "title": "Ouvrez le MIDI",
+      "text": "Appuyez sur **Ouvrir Musique et partitions** sur cette page, puis choisissez Fichier › Ouvrir… et sélectionnez le `.mid` ou `.midi`. Les notes apparaissent sur des portées, une par piste et canal."
+    },
+    {
+      "title": "Ajustez la partition",
+      "text": "Lisez le **Rapport de conversion**. Définissez la tonalité dans **Paramètres du morceau** si le fichier n’en avait pas, et corrigez les notes sur la portée."
+    },
+    {
+      "title": "Exportez l’ABC",
+      "text": "Choisissez Fichier › Exporter › ABC…."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Toutes les hauteurs. L’importateur ne change jamais une hauteur et n’ajoute aucune note."
+    },
+    {
+      "text": "Les événements de tempo, mesure et armure, et leurs changements dans le morceau."
+    },
+    {
+      "text": "Chaque piste comme voix ABC avec son nom et une ligne `%%MIDI program` pour son instrument."
+    },
+    {
+      "text": "Les accords lorsque les notes commencent et finissent ensemble ; les autres notes superposées deviennent des voix de recouvrement (`&`)."
+    },
+    {
+      "text": "La pédale de sustain sous forme de marques `!ped!` et `!ped-up!`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Chaque temps est quantifié en doubles croches ou triolets de doubles croches, selon la meilleure correspondance. Les notes déplacées de plus d’une triple croche sont signalées dans le rapport."
+    },
+    {
+      "text": "Les vélocités sont perdues : ABC ne prévoit pas l’intensité de chaque note."
+    },
+    {
+      "text": "Un fichier sans armure est écrit en `K:C`, et l’orthographe des notes suit la tonalité."
+    },
+    {
+      "text": "Grosse caisse, caisse claire et charleston du canal de percussion sont écrits comme voix sur `%%MIDI channel 10` ; les autres percussions ne sont pas importées."
+    },
+    {
+      "text": "Les changements de programme après la première note, les autres contrôleurs et variations de hauteur sont omis et signalés."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Pourquoi l’ABC semble-t-il plus compliqué que l’air joué ?",
+      "a": "Les notes jouées durent rarement exactement une noire ou une croche. L’importateur les cale sur une grille de doubles croches et écrit des notes liées et silences si nécessaire. Corrigez le rythme sur la portée avant d’exporter pour obtenir un résultat plus lisible."
+    },
+    {
+      "q": "Les reprises apparaissent-elles comme signes de reprise ?",
+      "a": "Non. Un MIDI déroule toute la lecture : l’ABC écrit donc chaque passage intégralement. Vous pouvez ajouter des signes de reprise dans l’éditeur avant l’exportation."
+    }
+  ],
+  "related": [
+    "convert/abc-to-mid",
+    "convert/mid-to-musicxml",
+    "convert/musicxml-to-abc",
+    "formats/mid",
+    "formats/abc"
+  ]
+}

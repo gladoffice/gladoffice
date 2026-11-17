@@ -1,0 +1,78 @@
+{
+  "title": "Konversi XML ke YAML gratis di browser tanpa unggah | GladOffice",
+  "description": "Ubah XML ke YAML dengan atribut sebagai kunci @name dan elemen berulang sebagai daftar. Gratis di browser, tanpa unggah. Aturan pemetaan dan yang hilang.",
+  "h1": "Konversi XML ke YAML",
+  "lead": "Ubah XML menjadi YAML yang lebih mudah dibaca dan diedit. Elemen menjadi kunci.",
+  "app": "text",
+  "why": {
+    "h2": "Alasan mengonversi XML ke YAML",
+    "text": "Sistem lama mengekspor pengaturan dan data sebagai XML, sedangkan alat baru membaca YAML. YAML menampilkan pohon yang sama dengan indentasi alih-alih tag penutup, sehingga lebih singkat dan mudah dibaca."
+  },
+  "steps": [
+    {
+      "title": "Buka berkas XML Anda",
+      "text": "Tekan **Buka Kode & Teks** di halaman ini, lalu pilih File › Buka… dan pilih berkas `.xml`, atau jatuhkan ke jendela."
+    },
+    {
+      "title": "Simpan sebagai YAML",
+      "text": "Pilih File › Simpan Sebagai…, lalu **YAML (.yaml)** dalam daftar Simpan sebagai jenis."
+    },
+    {
+      "title": "Pilih lokasi penyimpanan",
+      "text": "YAML ditulis sebagai berkas baru; tab tetap pada XML Anda."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Elemen akar sebagai kunci teratas, dan setiap elemen anak di bawah induknya berdasarkan nama."
+    },
+    {
+      "text": "Atribut, sebagai kunci yang diawali `@`, seperti `\"@id\": \"1\"`."
+    },
+    {
+      "text": "Elemen berulang, seperti beberapa elemen `<book>`, sebagai satu daftar."
+    },
+    {
+      "text": "Teks dan bagian CDATA. Elemen yang hanya berisi teks menjadi nilai biasa; di samping atribut atau anak, teksnya disimpan di bawah `#text`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Komentar, instruksi pemrosesan, dan deklarasi XML dihapus."
+    },
+    {
+      "text": "Setiap nilai berupa teks. Angka seperti `1` ditulis sebagai `\"1\"` dalam tanda kutip agar pembaca YAML tidak menganggapnya sebagai angka."
+    },
+    {
+      "text": "Spasi di sekitar teks dipangkas, dan jika elemen mencampur teks dengan elemen anak, teksnya digabung menjadi satu nilai `#text` dan posisinya di antara anak hilang."
+    },
+    {
+      "text": "Kata seperti `yes` dan `no` ditulis tanpa tanda kutip. Pembaca YAML 1.2 membacanya sebagai teks, tetapi pembaca YAML 1.1 seperti PyYAML membacanya sebagai benar dan salah."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Contoh",
+      "paragraphs": [
+        "`<library><book id=\"1\">Alpha</book><book id=\"2\"><title>Beta</title></book></library>` menjadi kunci `library` dengan daftar `book` berisi dua item. Item pertama memiliki `\"@id\": \"1\"` dan `\"#text\": Alpha`, item kedua `\"@id\": \"2\"` dan `title: Beta`."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Apa yang terjadi jika XML tidak terbentuk dengan benar?",
+      "a": "Tidak ada yang ditulis. Baris status menampilkan `Tidak disimpan sebagai YAML:` dengan pesan pengurai browser yang menunjukkan baris dan kolom."
+    },
+    {
+      "q": "Apakah ruang nama dipertahankan?",
+      "a": "Awalan tetap menjadi bagian dari nama, sehingga `<dc:title>` menjadi kunci `dc:title`. Deklarasi ruang nama seperti `xmlns:dc` menjadi kunci `@` seperti atribut lain."
+    }
+  ],
+  "related": [
+    "convert/xml-to-json",
+    "convert/json-to-yaml",
+    "convert/yaml-to-json",
+    "formats/xml",
+    "formats/yaml"
+  ]
+}

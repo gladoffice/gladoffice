@@ -1,0 +1,137 @@
+{
+  "title": "Tệp GLAD: tìm hiểu định dạng thiết kế GladOffice | GladOffice",
+  "description": ".glad là thiết kế, bản trình bày, website hoặc ứng dụng GladOffice. Tìm hiểu bên trong, mở miễn phí trong trình duyệt, xuất PNG, PDF, PPTX hoặc HTML.",
+  "h1": "GLAD",
+  "name": "Tài liệu thiết kế GladOffice",
+  "lead": "GLAD là định dạng của ứng dụng Thiết kế, Bản trình bày, Trang web và ứng dụng và Video trong GladOffice. Một `.glad` chứa toàn bộ thiết kế, bản trình bày, website, bộ màn hình ứng dụng hoặc video.",
+  "facts": [
+    {
+      "label": "Phần mở rộng",
+      "value": "`.glad`"
+    },
+    {
+      "label": "Loại phương tiện",
+      "value": "`application/vnd.gladoffice+json`"
+    },
+    {
+      "label": "Tác giả",
+      "value": "GladOffice"
+    },
+    {
+      "label": "Loại tệp",
+      "value": "Văn bản JSON, bản chụp trạng thái tài liệu"
+    },
+    {
+      "label": "Phiên bản",
+      "value": "Lược đồ 3"
+    },
+    {
+      "label": "Đặc tả",
+      "value": "JSON Schema tại [gladoffice.com/schema/glad.json](/schema/glad.json)"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Tệp GLAD là gì",
+      "paragraphs": [
+        "`.glad` là định dạng không mất dữ liệu của các ứng dụng khung vẽ GladOffice. Giữ mọi thứ trình chỉnh sửa làm được: từng trang, thành phần, kiểu văn bản, hoạt ảnh, chuyển tiếp, ghi chú diễn giả và cài đặt. PowerPoint, PNG hay HTML là bản xuất từ nó; `.glad` là tệp bạn tiếp tục chỉnh sửa.",
+        "`kind` cho biết loại tài liệu, quyết định nơi mở: `deck` mở trong [ứng dụng Bản trình bày](apps/slides); `design`, `site` và `app` mở trong [ứng dụng Thiết kế](apps/design), nơi website và màn hình ứng dụng thuộc [Trang web và ứng dụng](apps/site)."
+      ]
+    },
+    {
+      "h2": "Bên trong có gì",
+      "list": [
+        {
+          "text": "`schema` (luôn là 3), `name`, `width`, `height` và `kind`."
+        },
+        {
+          "text": "`pages`, mỗi trang có nền, kích thước, thành phần: văn bản, ảnh, hình dạng, đường, nhóm, bảng, biểu đồ, video và âm thanh, nội dung nhúng, điều khiển biểu mẫu."
+        },
+        {
+          "text": "Ảnh, video, âm thanh lưu thành dữ liệu trong tệp, không bao giờ là liên kết tới trang khác. Phông được nêu bằng họ phông, không nhúng."
+        }
+      ]
+    },
+    {
+      "h2": "Mở an toàn",
+      "paragraphs": [
+        "GladOffice coi mọi `.glad` là không đáng tin. Khi đọc, màu, số, tên phông và nguồn ảnh được kiểm tra để tệp được tạo có chủ đích không chèn được mã đánh dấu hoặc tải gì từ trang khác. Giá trị không qua kiểm tra nhận giá trị mặc định."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "design",
+      "text": "Mở thiết kế, xuất PNG, JPG, PDF, SVG, HTML, video và GIF động."
+    },
+    {
+      "app": "slides",
+      "text": "Mở bản trình bày `.glad`, xuất PowerPoint, PDF, ảnh, video hoặc HTML."
+    },
+    {
+      "app": "site",
+      "text": "Mở website và màn hình ứng dụng, xuất thành thư mục website hoặc một HTML."
+    },
+    {
+      "app": "movie",
+      "text": "Mở video `.glad` cùng cảnh, dòng thời gian, âm thanh và chú thích, xuất MP4, WebM, GIF động hoặc HTML."
+    }
+  ],
+  "compare": {
+    "columns": [
+      "Định dạng",
+      "Giữ mọi thứ",
+      "Mở trong",
+      "Phù hợp nhất cho"
+    ],
+    "rows": [
+      {
+        "label": "GLAD",
+        "cells": [
+          "Có",
+          "GladOffice",
+          "Tệp làm việc của bạn"
+        ]
+      },
+      {
+        "label": "PPTX",
+        "cells": [
+          "Phần lớn bản trình bày",
+          "PowerPoint và hầu hết ứng dụng trình chiếu",
+          "Chia sẻ bản trình bày để sửa"
+        ]
+      },
+      {
+        "label": "PDF",
+        "cells": [
+          "Diện mạo, không khả năng chỉnh sửa",
+          "Mọi trình đọc PDF",
+          "Gửi và in"
+        ]
+      },
+      {
+        "label": "SVG",
+        "cells": [
+          "Diện mạo dạng vectơ",
+          "Trình duyệt và trình chỉnh sửa vectơ",
+          "Một trang dưới dạng bản vẽ"
+        ]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "AI có thể viết tệp .glad không?",
+      "a": "Có. GladOffice công bố JSON Schema và hướng dẫn công cụ AI tại [gladoffice.com/agents.md](/agents.md). Tệp được lược đồ chấp nhận sẽ mở được."
+    },
+    {
+      "q": "Tôi có thể đổi tên .glad thành .json không?",
+      "a": "Bạn có thể đọc như JSON, nhưng GladOffice không lưu thiết kế với phần mở rộng khác vì đổi tên không phải chuyển đổi."
+    }
+  ],
+  "related": [
+    "formats/svg",
+    "formats/pptx",
+    "formats/pdf"
+  ]
+}

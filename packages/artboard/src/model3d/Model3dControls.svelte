@@ -7,7 +7,7 @@
   import { editor } from '../store/editorStore.svelte'
   import { linkHost } from '../media/link-host'
   import { toast } from '../components/overlays.svelte'
-  import Icon from '../components/ui/Icon.svelte'
+  import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import IconBtn from '../components/ui/IconBtn.svelte'
   import Popover from '../components/ui/Popover.svelte'
   import ToolbarDivider from '../components/ui/ToolbarDivider.svelte'

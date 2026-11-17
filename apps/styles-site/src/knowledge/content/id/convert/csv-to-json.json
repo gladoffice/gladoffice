@@ -1,0 +1,69 @@
+{
+  "title": "Ubah CSV ke JSON gratis di browser, tanpa unggahan | GladOffice",
+  "description": "Jadikan tabel CSV daftar rekaman JSON berkunci baris header. Angka bertipe angka, nol di awal tetap. Gratis, di perangkat Anda, tanpa unggahan atau akun.",
+  "h1": "Ubah CSV ke JSON",
+  "lead": "Jadikan berkas CSV sebagai larik JSON dengan satu objek per baris, memakai baris header sebagai kunci.",
+  "app": "sheet",
+  "why": {
+    "h2": "Mengapa mengubah CSV ke JSON",
+    "text": "Aplikasi web, API, dan kode JavaScript membaca JSON langsung, sementara CSV memerlukan pengurai dan tidak memiliki tipe: setiap sel berupa teks. Dalam JSON, setiap baris menjadi objek dengan kolom bernama, dan angka tetap berupa angka."
+  },
+  "steps": [
+    {
+      "title": "Buka CSV Anda",
+      "text": "Tekan **Buka Spreadsheet** di halaman ini, lalu pilih File › Buka… atau jatuhkan berkas `.csv` ke jendela. CSV terbuka di aplikasi Spreadsheet, dan pemisah serta kumpulan karakternya dideteksi otomatis."
+    },
+    {
+      "title": "Simpan sebagai JSON",
+      "text": "Pilih File › Simpan Sebagai… lalu pilih **JSON (.json)** dalam daftar **Simpan sebagai jenis**."
+    },
+    {
+      "title": "Pilih lokasi penyimpanan",
+      "text": "JSON ditulis sebagai berkas baru; tab tetap menampilkan CSV Anda."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Satu objek per baris, dengan baris header sebagai kunci, sesuai urutan kolom."
+    },
+    {
+      "text": "Angka sebagai angka JSON."
+    },
+    {
+      "text": "Kode dengan nol di awal seperti `007`, dan bilangan bulat lebih panjang dari 15 digit, sebagai teks agar tidak berubah."
+    },
+    {
+      "text": "Koma, tanda kutip, dan pemisah baris di dalam kolom bertanda kutip."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Sel kosong tidak disertakan dalam objeknya, sehingga tiap baris bisa memiliki kunci berbeda. Baris kosong menjadi objek kosong `{}`."
+    },
+    {
+      "text": "Judul kolom kosong diberi nama sesuai huruf kolomnya (`C`), dan judul berulang diberi nomor (`Name 2`)."
+    },
+    {
+      "text": "JSON diberi indentasi dua spasi dan ditulis sebagai UTF-8 tanpa penanda urutan byte."
+    },
+    {
+      "text": "Lembar yang JSON-nya akan melewati 64 juta karakter tidak disimpan, dan aplikasi menyatakan lembar terlalu besar."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Cara lain: Kode & Teks",
+      "paragraphs": [
+        "Anda juga bisa mengonversi teksnya langsung. Pilih File › Buka dengan › Kode & Teks, lalu File › Simpan Sebagai… dan **JSON (.json)**. Kode & Teks juga menawarkan YAML dan XML.",
+        "Hasilnya sedikit berbeda. Kode & Teks menulis sel kosong sebagai `null`, bukan menghilangkannya, serta membaca `true` dan `false` sebagai boolean JSON. Aplikasi memerlukan koma sebagai pemisah, dan membaca setiap sel mirip angka sebagai angka, sehingga ID panjang dengan 16 digit atau lebih kehilangan digit terakhirnya. Kode dengan nol di awal tetap berupa teks di kedua aplikasi."
+      ]
+    }
+  ],
+  "related": [
+    "convert/json-to-csv",
+    "convert/csv-to-xlsx",
+    "convert/xlsx-to-json",
+    "formats/csv",
+    "formats/json"
+  ]
+}

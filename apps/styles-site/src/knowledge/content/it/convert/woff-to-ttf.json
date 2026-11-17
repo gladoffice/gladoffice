@@ -1,0 +1,60 @@
+{
+  "title": "Converti WOFF in TTF gratis nel browser | GladOffice",
+  "description": "Estrai da un font web WOFF il TTF o OTF da installare. Ogni tabella viene decompressa nei byte originali. Gratis, senza caricamenti né account.",
+  "h1": "Converti WOFF in TTF",
+  "lead": "Recupera il font desktop da un font web WOFF. Il browser decomprime ogni tabella e GladOffice ricostruisce il font a partire da esse.",
+  "app": "font",
+  "why": {
+    "h2": "Perché convertire WOFF in TTF",
+    "text": "WOFF è un contenitore per il web: i computer non lo installano e i programmi di grafica non lo caricano. Contiene un normale font TrueType o OpenType, con ogni tabella compressa con zlib."
+  },
+  "steps": [
+    {
+      "title": "Apri il tuo WOFF",
+      "text": "Premi **Apri Carattere** su questa pagina, poi scegli il file `.woff`. Lo zlib del browser lo decomprime e la vista Info mostra nomi e licenza del font."
+    },
+    {
+      "title": "Salva come TTF",
+      "text": "Scegli File › Salva con nome e seleziona **Carattere TrueType (.ttf)** oppure **Carattere OpenType (.otf)** quando è l'unica scelta, per un font con contorni CFF."
+    },
+    {
+      "title": "Salva il file",
+      "text": "Scegli dove salvarlo. La scheda resta sul WOFF e il file originale non cambia."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Ogni tabella del font, decompressa nei suoi byte originali."
+    },
+    {
+      "text": "Il tipo di contorno: TrueType produce un TTF, CFF un OTF."
+    },
+    {
+      "text": "Glifi, hinting, crenatura, funzionalità OpenType, nomi e testo della licenza."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Il blocco metadati e il blocco dati privati WOFF vengono omessi: non fanno parte del font."
+    },
+    {
+      "text": "Le somme di controllo delle tabelle e la correzione della somma di controllo `head` vengono riscritte per il file ricostruito."
+    },
+    {
+      "text": "Il file è più grande perché le tabelle non sono più compresse."
+    }
+  ],
+  "related": [
+    "convert/woff2-to-ttf",
+    "convert/woff-to-woff2",
+    "formats/woff",
+    "formats/ttf",
+    "apps/font"
+  ],
+  "faq": [
+    {
+      "q": "Perché il mio WOFF non si apre?",
+      "a": "Se una tabella non si decomprime nella dimensione dichiarata dal WOFF, l'app segnala \"Il carattere è danneggiato e non può essere letto.\""
+    }
+  ]
+}

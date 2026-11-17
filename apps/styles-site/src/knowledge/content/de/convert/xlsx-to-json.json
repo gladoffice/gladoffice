@@ -1,0 +1,78 @@
+{
+  "title": "Excel-XLSX kostenlos im Browser in JSON umwandeln | GladOffice",
+  "description": "Ein Excel-Blatt als JSON-Array mit Schlüsseln aus der ersten Zeile speichern. Formelergebnisse und Zahlenwerte, ohne Upload oder Konto. Anleitung und Grenzen.",
+  "h1": "XLSX in JSON umwandeln",
+  "lead": "Wandeln Sie ein Blatt einer Excel-Arbeitsmappe in ein JSON-Array mit einem Objekt pro Zeile um, bereit für eine Web-App oder ein Skript.",
+  "app": "sheet",
+  "why": {
+    "h2": "Warum XLSX in JSON umwandeln?",
+    "text": "In Excel gepflegte Listen landen oft in Code: Produktlisten, Übersetzungen, Testdaten, Einstellungen. Programme lesen JSON direkt; für eine `.xlsx`-Datei benötigen sie eine Tabellenbibliothek."
+  },
+  "steps": [
+    {
+      "title": "Ihre Arbeitsmappe öffnen",
+      "text": "Drücken Sie auf dieser Seite **Tabelle öffnen**, wählen Sie Datei › Öffnen… oder ziehen Sie die `.xlsx`-Datei in das Fenster. Klicken Sie dann auf den Tab des gewünschten Blatts. JSON enthält ein Blatt, das aktive."
+    },
+    {
+      "title": "Als JSON speichern",
+      "text": "Wählen Sie Datei › Speichern unter… und **JSON (.json)** in der Liste **Dateityp**."
+    },
+    {
+      "title": "Bestätigen und speichern",
+      "text": "Hat die Arbeitsmappe Formeln, Formatierungen oder weitere Blätter, fragt zuerst ein Dialog nach: Drücken Sie **Als JSON speichern**. Wählen Sie dann den Speicherort. Die JSON wird als neue Datei geschrieben; der Tab bleibt bei Ihrer Arbeitsmappe."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Ein Objekt pro Zeile des verwendeten Bereichs, mit dem Text der ersten Zeile als Schlüsseln."
+    },
+    {
+      "text": "Das Ergebnis jeder Formel, auch wenn das Blatt Formeln statt Ergebnisse anzeigt."
+    },
+    {
+      "text": "Zahlen als JSON-Zahlen und WAHR sowie FALSCH als `true` und `false`."
+    },
+    {
+      "text": "Text in jeder Sprache, als UTF-8 geschrieben."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Nur das aktive Blatt wird gespeichert. Formatierung, verbundene Zellen, Diagramme, Bilder und die Formeln selbst entfallen."
+    },
+    {
+      "text": "Zahlen werden als Wert gespeichert, nicht wie in der Zelle angezeigt: Aus `95.5%` wird `0.955`, aus `1,200` wird `1200`."
+    },
+    {
+      "text": "Ein Datum ist in einer Tabellenkalkulation eine Zahl und wird so gespeichert, als Excels Tageszählung."
+    },
+    {
+      "text": "Leere Zellen entfallen aus ihrem Objekt, und eine leere Zeile wird zu `{}`. Eine leere Überschrift erhält den Spaltenbuchstaben als Namen, eine wiederholte wird nummeriert (`Name 2`)."
+    },
+    {
+      "text": "Ein Blatt, dessen JSON über 64 Millionen Zeichen umfassen würde, wird nicht gespeichert; die App meldet, dass es zu groß ist."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Warum ist Als JSON speichern bei einer großen Arbeitsmappe noch nicht bereit?",
+      "a": "Eine große Arbeitsmappe lädt ihre Zeilen im Hintergrund. Das Speichern als JSON wartet, bis die ganze Arbeitsmappe geladen ist, und informiert, wenn Sie es früher versuchen."
+    },
+    {
+      "q": "Kann ich die JSON als Tabelle bearbeiten und erneut speichern?",
+      "a": "Ja. Öffnen Sie die `.json`-Datei mit Datei › Öffnen mit › Tabelle; sie öffnet sich als Tabellenblatt, und Speichern schreibt wieder JSON."
+    },
+    {
+      "q": "Was bedeutet der Dialog vor dem Speichern?",
+      "a": "Er warnt, dass JSON nur die Werte des aktuellen Blatts behält. **Als .xlsx speichern** bewahrt stattdessen die Arbeitsmappe, und **Nicht erneut fragen** schaltet die Warnung aus."
+    }
+  ],
+  "related": [
+    "convert/json-to-xlsx",
+    "convert/xlsx-to-csv",
+    "convert/xlsx-to-html",
+    "convert/csv-to-json",
+    "formats/xlsx",
+    "formats/json"
+  ]
+}

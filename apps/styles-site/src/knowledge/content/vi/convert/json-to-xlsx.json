@@ -1,0 +1,78 @@
+{
+  "title": "Đổi JSON sang Excel XLSX miễn phí trong trình duyệt | GladOffice",
+  "description": "Mở danh sách bản ghi JSON thành bảng tính và lưu sổ Excel. Hàng tiêu đề lấy từ khóa, số giữ kiểu số. Miễn phí, không tải lên hay tài khoản.",
+  "h1": "Đổi JSON sang XLSX",
+  "lead": "Mở mảng bản ghi JSON thành trang tính, kiểm tra rồi lưu thành sổ Excel.",
+  "app": "sheet",
+  "why": {
+    "h2": "Vì sao đổi JSON sang XLSX",
+    "text": "Dữ liệu API hoặc bản xuất ứng dụng thường là JSON, khó đọc với người dùng Excel. Dạng sổ làm việc cho mỗi bản ghi một hàng để sắp xếp, lọc và vẽ biểu đồ."
+  },
+  "steps": [
+    {
+      "title": "Mở JSON",
+      "text": "Bấm **Mở Bảng tính** trên trang này, rồi chọn Tệp › Mở… và chọn `.json`. JSON mở trong Mã và văn bản trước."
+    },
+    {
+      "title": "Mở thành trang tính",
+      "text": "Chọn Tệp › Mở bằng › Bảng tính. Bản ghi hiện thành bảng có hàng tiêu đề. GladOffice nhớ lựa chọn cho JSON."
+    },
+    {
+      "title": "Lưu dưới dạng XLSX",
+      "text": "Chọn Tệp › Lưu dưới dạng… rồi chọn **Sổ làm việc Excel (.xlsx)** trong Loại tệp."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Mỗi bản ghi một hàng, hàng tiêu đề gồm mọi khóa theo thứ tự xuất hiện đầu."
+    },
+    {
+      "text": "Số giữ kiểu số, `true` và `false` thành TRUE và FALSE."
+    },
+    {
+      "text": "Mã có số 0 đầu giữ dạng văn bản."
+    },
+    {
+      "text": "Mảng các mảng được giữ nguyên từng hàng."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Đối tượng và danh sách lồng nhau vào một ô dạng chữ JSON."
+    },
+    {
+      "text": "`null` và khóa thiếu thành ô trống."
+    },
+    {
+      "text": "Trang tính mang tên tệp, cắt còn 31 ký tự tối đa của tên trang tính."
+    },
+    {
+      "text": "Ngày và văn bản khác giữ nguyên dạng ô chữ như `2024-01-02`. Chỉ số thông thường thành ô số."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "JSON nào mở thành trang tính",
+      "paragraphs": [
+        "Mảng đối tượng, mảng các mảng hoặc đối tượng có danh sách `rows` (hay chỉ một danh sách) thành một trang tính. JSON khác như tệp thiết lập, danh sách rỗng hoặc danh sách giá trị thuần không mở trong Bảng tính và báo \"JSON này không phải bảng.\" Nó vẫn mở trong Mã và văn bản."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Tôi có thể sửa dữ liệu và lưu lại JSON không?",
+      "a": "Có. Khi thẻ hiện `.json` thành trang tính, Lưu ghi lại JSON: mảng đối tượng có khóa lấy từ hàng đầu."
+    },
+    {
+      "q": "Làm sao cho JSON lại mở trong Mã và văn bản?",
+      "a": "Chọn Tệp › Mở bằng › Mã và văn bản. GladOffice nhớ lựa chọn cuối cho từng định dạng."
+    }
+  ],
+  "related": [
+    "convert/xlsx-to-json",
+    "convert/json-to-csv",
+    "convert/csv-to-xlsx",
+    "formats/json",
+    "formats/xlsx"
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "title": "Converti TXT in PDF gratis nel browser | GladOffice",
+  "description": "Trasforma testo semplice in PDF con vero testo selezionabile sul tuo dispositivo. Imposta prima font e pagina se vuoi. Gratis, senza caricamenti o account.",
+  "h1": "Converti TXT in PDF",
+  "lead": "Apri un semplice `.txt` come documento, assegnagli font e formato pagina se vuoi ed esportalo come PDF con testo ricercabile e copiabile.",
+  "app": "doc",
+  "why": {
+    "h2": "Perché convertire TXT in PDF",
+    "text": "Un file testuale non ha pagina, font o margini: ogni programma lo mostra diversamente e molti moduli e servizi di stampa vogliono PDF. Un PDF fissa le pagine per stampare e leggere il testo uguale ovunque."
+  },
+  "steps": [
+    {
+      "title": "Apri il file di testo",
+      "text": "Trascina il `.txt` nella finestra di GladOffice oppure scegli File › Apri…. Si apre nell'app Codice e testo."
+    },
+    {
+      "title": "Aprilo nell'app Documento",
+      "text": "Scegli File › Apri con › Documento. Ogni riga diventa un paragrafo. Scegli ora font, dimensione o impaginazione se vuoi."
+    },
+    {
+      "title": "Esporta come PDF",
+      "text": "Scegli **File › Esporta PDF** e scegli dove salvare."
+    }
+  ],
+  "kept": [
+    {
+      "text": "**Ogni riga**, in ordine, con le righe vuote."
+    },
+    {
+      "text": "**Vero testo** nel PDF: selezionabile, ricercabile e copiabile."
+    },
+    {
+      "text": "**Qualsiasi set di caratteri** del file: vengono letti UTF-8, UTF-16 e le vecchie codifiche."
+    }
+  ],
+  "changes": [
+    {
+      "text": "**Le righe lunghe vanno a capo** al margine: un file testuale non ha larghezza di riga, una pagina sì."
+    },
+    {
+      "text": "**Pagina e font sono quelli predefiniti dell'app Documento** finché non li cambi."
+    }
+  ],
+  "related": [
+    "convert/docx-to-pdf",
+    "convert/md-to-pdf",
+    "convert/docx-to-txt",
+    "formats/txt",
+    "formats/pdf"
+  ]
+}

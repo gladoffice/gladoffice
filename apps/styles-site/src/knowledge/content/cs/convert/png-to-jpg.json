@@ -1,0 +1,73 @@
+{
+  "title": "PNG na JPG zdarma, bez nahrávání | GladOffice",
+  "description": "Převeďte PNG na menší JPG na svém zařízení. Průhledné oblasti zbělají, kvalitu si zvolíte. Zdarma, bez nahrávání a účtu. Postup a odpovědi.",
+  "h1": "Převod PNG na JPG",
+  "lead": "Vytvořte menší JPG ze snímku obrazovky, skenu nebo fotografie PNG.",
+  "app": "image",
+  "why": {
+    "h2": "Proč převádět PNG na JPG",
+    "text": "PNG zachovává každý pixel přesně, což dělá fotografie a skeny velkými. JPG komprimuje fotografie mnohem více a některé formuláře a nahrávací stránky přijímají jen JPG. PNG si ponechte pro snímky obrazovky s textem, loga a vše s průhlednými oblastmi."
+  },
+  "steps": [
+    {
+      "title": "Otevřete PNG",
+      "text": "Na této stránce stiskněte **Otevřít Obrázek**, zvolte Soubor › Otevřít… a vyberte soubor `.png`. Před převodem ho můžete oříznout nebo přemalovat některé části."
+    },
+    {
+      "title": "Uložte jako JPEG",
+      "text": "Zvolte Soubor › Uložit jako… a v **Uložit jako typ** vyberte **Obrázek JPEG (.jpg)**. Dialog **Kvalita** ukáže posuvník od 1 do 100, začínající na 90, a výslednou velikost. Stiskněte **OK** a vyberte místo uložení."
+    },
+    {
+      "title": "Pokračujte v práci na JPG",
+      "text": "Karta teď zobrazuje nový soubor `.jpg` a další Uložit zapisuje do něj."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Barvy všech neprůhledných pixelů kromě drobných změn způsobených kompresí JPEG."
+    },
+    {
+      "text": "Vše, co jste před uložením změnili v aplikaci Obrázek: ořez, malování, text i další vrstvy. Viditelné vrstvy se sloučí do jediného obrázku JPG."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Průhledné a poloprůhledné oblasti se vyplní bílou, protože JPEG nemá průhlednost."
+    },
+    {
+      "text": "Komprese JPEG je ztrátová při jakékoli kvalitě. Ostré okraje textu a čar mohou vykazovat jemné bloky nebo lemy, více při nižší kvalitě."
+    },
+    {
+      "text": "PNG s 16 bity na kanál se uloží s 8, což je maximum JPEG."
+    },
+    {
+      "text": "Text uložený v PNG (název, autor, software) se do JPG nekopíruje."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Kdy je PNG lepší volba",
+      "paragraphs": [
+        "Snímek obrazovky s textem, graf nebo logo bývá menší jako PNG než jako JPG a zůstane dokonale ostrý. Obrázek s průhledným pozadím v JPG průhlednost ztratí. U takových si ponechte PNG nebo zkuste WebP, které je menší a průhlednost zachová: viz [PNG do WebP](convert/png-to-webp)."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Mohu místo toho přejmenovat soubor z .png na .jpg?",
+      "a": "Přejmenování obrázek nepřevede. GladOffice neuloží obrázek s příponou jiného formátu; místo toho vyberte formát v poli **Uložit jako typ**."
+    },
+    {
+      "q": "Mohu obrázek zmenšit i v pixelech?",
+      "a": "Ano. Před uložením zvolte Obrázek › Velikost obrázku a nastavte novou šířku a výšku v pixelech nebo procentech. Můžete ho také oříznout."
+    }
+  ],
+  "related": [
+    "convert/jpg-to-png",
+    "convert/png-to-webp",
+    "convert/heic-to-jpg",
+    "convert/jpg-to-pdf",
+    "formats/png",
+    "formats/jpg"
+  ]
+}

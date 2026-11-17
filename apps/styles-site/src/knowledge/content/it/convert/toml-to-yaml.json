@@ -1,0 +1,75 @@
+{
+  "title": "Converti TOML in YAML gratis nel browser | GladOffice",
+  "description": "Trasforma configurazioni TOML in YAML con le stesse tabelle, array e valori. Gratis, nel browser, senza caricamenti. Come diventano date, commenti e numeri.",
+  "h1": "Converti TOML in YAML",
+  "lead": "Trasforma un TOML in YAML per uno strumento che legge impostazioni YAML. Le tabelle diventano mappe annidate.",
+  "app": "text",
+  "why": {
+    "h2": "Perché convertire TOML in YAML",
+    "text": "TOML e YAML contengono entrambi impostazioni, ma ogni strumento ne sceglie uno. Progetti Python e Rust usano TOML (`pyproject.toml`, `Cargo.toml`), mentre pipeline CI, Docker Compose e Kubernetes leggono YAML."
+  },
+  "steps": [
+    {
+      "title": "Apri il file TOML",
+      "text": "Premi **Apri Codice e testo** su questa pagina, poi scegli File › Apri… e seleziona il file `.toml` oppure trascinalo nella finestra."
+    },
+    {
+      "title": "Salva come YAML",
+      "text": "Scegli File › Salva con nome…, poi **YAML (.yaml)** nell'elenco Tipo di file."
+    },
+    {
+      "title": "Scegli dove salvare",
+      "text": "Lo YAML viene scritto come nuovo file; la scheda resta sul TOML."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Ogni chiave e valore. Le sezioni `[table]` diventano mappe annidate e le tabelle `[[array]]` diventano elenchi di mappe."
+    },
+    {
+      "text": "L'ordine delle chiavi."
+    },
+    {
+      "text": "Stringhe su più righe, scritte come blocchi `|`."
+    },
+    {
+      "text": "Date e orari con il loro scostamento orario. Una data locale come `1979-05-27` resta com'è."
+    }
+  ],
+  "changes": [
+    {
+      "text": "I commenti vengono rimossi, perché il file viene letto come dati."
+    },
+    {
+      "text": "Gli orari ricevono millisecondi: `07:32:00` diventa `07:32:00.000`."
+    },
+    {
+      "text": "Numeri esadecimali, ottali e binari diventano decimali: `0xff` viene scritto come `255`. `inf` e `nan` diventano `.inf` e `.nan`."
+    },
+    {
+      "text": "Le date vengono scritte senza virgolette. I lettori YAML 1.1 come PyYAML le leggono come date; quelli YAML 1.2 potrebbero leggerle come testo."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Quando non viene scritto nulla",
+      "paragraphs": [
+        "Un TOML che non si può analizzare non viene convertito. La barra di stato mostra `Non salvato come YAML:` con il messaggio del parser e la riga, per correggere il file.",
+        "Gli interi oltre circa 9 milioni di miliardi (2^53) causano lo stesso errore perché non rappresentabili esattamente. Racchiudi prima il valore tra virgolette come testo."
+      ]
+    }
+  ],
+  "related": [
+    "convert/toml-to-json",
+    "convert/yaml-to-toml",
+    "convert/json-to-yaml",
+    "formats/toml",
+    "formats/yaml"
+  ],
+  "faq": [
+    {
+      "q": "Lo YAML usa rientri di due spazi?",
+      "a": "Sì. Ogni livello è rientrato di due spazi e le voci degli elenchi iniziano con `- `."
+    }
+  ]
+}

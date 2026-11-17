@@ -10,6 +10,8 @@ import { forEachElement, pageHeight } from '../../utils/pages'
 import type { CanvasElement } from '../../types'
 import { embedExportHtml } from '../../embed/embed'
 import { clipSettings, isVideo } from '../../video/model'
+import { isResult } from '../../calc/model'
+import { calcModule } from '../../calc/load'
 
 /** the element's layer name, or a readable stand-in */
 function layerName(el: CanvasElement): string {
@@ -45,11 +47,28 @@ export function formMarkup(markup: string, page: Page): string {
         option.toggleAttribute('selected', option.value === el.value)
     } else {
       field.setAttribute('value', el.value)
+      // a number input's stepper stops at its min and max (Interactive slides)
+      if (el.control === 'number')
+        for (const key of ['min', 'max'] as const) {
+          const bound = el[key]
+          if (bound !== undefined && Number.isFinite(bound)) field.setAttribute(key, String(bound))
+          else field.removeAttribute(key)
+        }
       if (el.control === 'checkbox' || el.control === 'radio')
         field.toggleAttribute('checked', el.checked)
     }
   }
   return tpl.innerHTML
+}
+
+/** the element whose own text node is the box's whole text (a plain text box's inner div) */
+function textHolder(node: HTMLElement): Element | null {
+  const text = (node.textContent ?? '').trim()
+  for (const el of [node, ...Array.from(node.querySelectorAll('*'))]) {
+    const own = Array.from(el.childNodes).filter((c) => c.nodeType === 3 && c.nodeValue?.trim())
+    if (own.length) return own.length === 1 && el.textContent?.trim() === text ? el : null
+  }
+  return null
 }
 
 /**
@@ -174,6 +193,19 @@ export function renderPageMarkup(
     const box = el?.type === 'embed' ? node.querySelector('.artboard-embed') : null
     if (box && el?.type === 'embed') box.innerHTML = trustedHtml(embedExportHtml(el))
   }
+  // a calculated result carries its formula for the page's live script (calc/walker.ts):
+  // on the element that holds its text, so its styling stays (docs/spec/editors/presentation.md,
+  // Interactive slides, Exports). The evaluator is loaded by the export (`exportHtmlFiles`)
+  // when the document has a result; without it, or with a broken formula, the stored text stays.
+  const calc = calcModule()
+  if (calc)
+    for (const node of Array.from(tpl.content.querySelectorAll<HTMLElement>('[data-el-id]'))) {
+      const el = byId.get(node.getAttribute('data-el-id') ?? '')
+      if (!el || !isResult(el)) continue
+      const payload = calc.calcPayload(doc, el.calc)
+      const holder = payload && textHolder(node)
+      if (holder) holder.setAttribute('data-calc', JSON.stringify(payload))
+    }
   // the elements links name get an id to scroll to (docs/spec/motion.md, 9.11)
   const targets = new Set<string>()
   for (const p of doc.pages)

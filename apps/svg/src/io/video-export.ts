@@ -4,6 +4,7 @@
 // the Design editor's encoder module (docs/spec/editors.md, Encoding), which is loaded only
 // when a video or GIF is exported.
 import type { EncoderChoice, FrameSink } from '@gladoffice/artboard/video-encoder'
+import type { VideoQuality } from '@gladoffice/platform/export-settings'
 import type { Project } from '../model/types'
 import type { SvgText } from './svg-serialization'
 import { frameSize, frameSvg } from './png-export'
@@ -52,6 +53,8 @@ export interface VideoExportOptions {
   scale: number
   /** the project's fps when absent */
   fps?: number
+  /** the encoder quality; high (the dialog's) when absent */
+  quality?: VideoQuality
   /** null: white (video and GIF frames have no transparency here) */
   background: string | null
   signal?: AbortSignal
@@ -108,7 +111,14 @@ export async function exportVideo(
   canvas.width = plan.width
   canvas.height = plan.height
   // a GIF repeats as the document's Loop says; a video has no loop of its own
-  const sink = await openSink(encoder, canvas, choice, plan.fps, project.loop !== false)
+  const sink = await openSink(
+    encoder,
+    canvas,
+    choice,
+    plan.fps,
+    project.loop !== false,
+    options.quality,
+  )
   const draw = options.draw ?? paintSvg
   const background = options.background ?? '#ffffff'
   const realtime = choice.kind === 'recorder'
@@ -148,10 +158,11 @@ function openSink(
   choice: EncoderChoice,
   fps: number,
   loop: boolean,
+  quality?: VideoQuality,
 ): Promise<FrameSink> | FrameSink {
   if (choice.kind === 'gif') return encoder.gifSink(canvas, fps, loop)
   if (choice.kind === 'recorder') return encoder.recorderSink(canvas, choice, fps)
-  return encoder.webCodecsSink(canvas, choice, fps)
+  return encoder.webCodecsSink(canvas, choice, fps, undefined, quality)
 }
 
 /**

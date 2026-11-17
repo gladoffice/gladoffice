@@ -1,0 +1,50 @@
+{
+  "title": "Ubah JPG ke BMP gratis di browser, tanpa unggahan | GladOffice",
+  "description": "Ubah foto JPG ke bitmap BMP di perangkat Anda, untuk program dan perangkat lama yang memerlukan BMP. Gratis, tanpa unggahan atau akun. Perubahan dan jawaban.",
+  "h1": "Ubah JPG ke BMP",
+  "lead": "Buat BMP dari foto JPG ketika program atau perangkat hanya membaca bitmap Windows.",
+  "app": "image",
+  "why": {
+    "h2": "Mengapa mengubah JPG ke BMP",
+    "text": "Sebagian program lama dan perangkat berlayar kecil tidak bisa mendekode JPEG dan meminta BMP. BMP menyimpan piksel hasil dekode apa adanya, sehingga perangkat tidak perlu mendekompresi apa pun."
+  },
+  "steps": [
+    {
+      "title": "Buka JPG",
+      "text": "Tekan **Buka Gambar** di halaman ini, lalu pilih File › Buka… dan pilih berkas `.jpg` atau `.jpeg`. Jika perangkat memiliki layar kecil, pilih Gambar › Ukuran gambar… agar gambar muat."
+    },
+    {
+      "title": "Simpan sebagai BMP",
+      "text": "Pilih File › Simpan Sebagai…, pilih **Gambar BMP (.bmp)** pada **Simpan sebagai jenis**, lalu pilih lokasi penyimpanan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Setiap piksel persis sesuai hasil dekode JPG, tanpa kehilangan tambahan."
+    },
+    {
+      "text": "Semua pemotongan, perubahan ukuran, atau perapian yang Anda lakukan sebelum menyimpan."
+    }
+  ],
+  "changes": [
+    {
+      "text": "BMP tidak dikompresi, 4 byte per piksel, sehingga berkali-kali lebih besar daripada JPG: foto 4000 × 3000 berukuran sekitar 48 MB."
+    },
+    {
+      "text": "Konversi tidak mengembalikan detail yang dihilangkan kompresi JPG; bekasnya tetap dalam BMP."
+    },
+    {
+      "text": "Data EXIF foto (tanggal pengambilan, kamera, lokasi) tidak disalin."
+    },
+    {
+      "text": "BMP selalu 32-bit dengan header versi 4; aplikasi Gambar tidak menulis BMP 24-bit, 8-bit, atau terkompresi."
+    }
+  ],
+  "related": [
+    "convert/bmp-to-jpg",
+    "convert/png-to-bmp",
+    "convert/jpg-to-png",
+    "formats/jpg",
+    "formats/bmp"
+  ]
+}

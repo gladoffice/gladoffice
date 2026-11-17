@@ -1,0 +1,71 @@
+{
+  "title": "Converti PDF in testo (TXT) gratis nel browser | GladOffice",
+  "description": "Estrai testo semplice da PDF sul tuo dispositivo. Salva tutte le pagine in .txt o scegli pagine e copia il testo. Le scansioni funzionano dopo OCR. Gratis.",
+  "h1": "Converti PDF in testo",
+  "lead": "Salva le parole di un PDF in un semplice `.txt` oppure copiale dalle pagine scelte.",
+  "app": "pdf",
+  "why": {
+    "h2": "Perché convertire PDF in testo semplice",
+    "text": "Il testo semplice si apre in ogni editor e può essere cercato, citato, tradotto o passato ad altri strumenti. È il modo più semplice per riusare le parole di un rapporto o articolo senza il layout."
+  },
+  "steps": [
+    {
+      "title": "Apri il PDF",
+      "text": "Premi **Apri PDF** su questa pagina, poi scegli **Apri PDF** oppure trascina il file `.pdf` nella finestra."
+    },
+    {
+      "title": "Riconosci prima le scansioni",
+      "text": "Se il PDF è una scansione, scegli Converti › Riconosci testo e seleziona la lingua. Salta questo passaggio se puoi già selezionare il testo."
+    },
+    {
+      "title": "Salva tutto il PDF come testo",
+      "text": "Scegli Converti › In testo e scegli dove salvare `<name>.txt`."
+    },
+    {
+      "title": "Oppure estrai il testo di alcune pagine",
+      "text": "Scegli Converti › Estrai testo, seleziona le pagine e premi **Estrai**. Poi premi **Copia** o **Salva come .txt…**."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Tutto il testo delle pagine scelte, nell'ordine memorizzato dal PDF."
+    },
+    {
+      "text": "Le interruzioni di riga all'interno di ogni pagina."
+    },
+    {
+      "text": "Lettere di qualsiasi lingua, perché il file viene salvato in UTF-8."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Font, dimensioni, colori, immagini e collegamenti scompaiono; restano solo i caratteri."
+    },
+    {
+      "text": "Le tabelle diventano righe di testo, senza bordi delle celle."
+    },
+    {
+      "text": "Le pagine sono separate da un carattere di avanzamento pagina su una riga distinta. La maggior parte degli editor lo mostra come piccolo simbolo o interruzione di pagina."
+    },
+    {
+      "text": "Alcuni PDF non registrano quale lettera rappresenta ogni glifo; il testo esce con caratteri errati."
+    },
+    {
+      "text": "Una pagina scansionata non produce testo finché non esegui Riconosci testo."
+    }
+  ],
+  "related": [
+    "convert/pdf-to-docx",
+    "convert/pdf-to-xlsx",
+    "convert/pdf-to-png",
+    "formats/txt",
+    "formats/pdf",
+    "apps/text"
+  ],
+  "faq": [
+    {
+      "q": "Quali lingue legge Riconosci testo?",
+      "a": "L'inglese è incluso e le altre lingue dell'interfaccia vengono scaricate dal sito di GladOffice al primo uso."
+    }
+  ]
+}

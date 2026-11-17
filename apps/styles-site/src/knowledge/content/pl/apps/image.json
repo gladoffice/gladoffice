@@ -1,0 +1,167 @@
+{
+  "title": "Darmowy edytor obrazów z warstwami online | GladOffice",
+  "description": "Edytuj zdjęcia z warstwami, zaznaczeniami, pędzlami, retuszem i krzywymi. Otwiera PSD, HEIC, TIFF i AVIF. Za darmo, bez wysyłania, bez konta, offline.",
+  "h1": "Edytuj zdjęcia i obrazy z warstwami w przeglądarce",
+  "lead": "Otwórz zdjęcie, zrzut ekranu lub plik Photoshop, edytuj z warstwami, zaznaczeniami, pędzlami i retuszem, a następnie zapisz jako PNG, JPEG, WebP, AVIF, TIFF, PSD, GIF, TGA, BMP lub ICO.",
+  "fan": [
+    "webp",
+    "png",
+    "jpg",
+    "psd",
+    "heic"
+  ],
+  "glance": [
+    {
+      "label": "Zapisywane jako PNG",
+      "text": "`svg`, `heic`, `heif`, `jxl` i pliki RAW aparatu (`dng`, `cr2`, `cr3`, `nef`, `arw`, `orf`, `rw2`, `raf`) są otwierane, a Zapisz tworzy PNG obok oryginału."
+    },
+    {
+      "label": "Jakość",
+      "text": "Zapisz jako JPEG, WebP lub AVIF pyta o jakość od 1 do 100 i pokazuje wynikowy rozmiar pliku. Wartość początkowa to 90 lub 60 dla AVIF."
+    },
+    {
+      "label": "Największy obraz",
+      "text": "4096 px na dłuższym boku. Większy obraz jest zmniejszany podczas otwierania."
+    },
+    {
+      "label": "Nowy obraz",
+      "text": "Biały, 1200 × 800 px."
+    },
+    {
+      "label": "Także wewnątrz innych aplikacji",
+      "text": "**Edytuj obraz** przy obrazie w aplikacjach Dokument, Arkusz kalkulacyjny, Prezentacja, Projekt, Witryna i aplikacja oraz PDF otwiera ten sam edytor."
+    }
+  ],
+  "features": [
+    {
+      "glyph": "layers",
+      "title": "Warstwy, maski i tryby mieszania",
+      "text": "Dodawaj, powielaj, przestawiaj, ukrywaj i scalaj warstwy, każdą z własnym kryciem. Warstwy mogą mieć maski, 16 trybów mieszania, grupy i warstwy dopasowania."
+    },
+    {
+      "glyph": "lasso",
+      "title": "Zaznaczenia",
+      "text": "Prostokąt, elipsa, lasso, lasso wielokątne, lasso magnetyczne, zaznaczanie według koloru i szybkie zaznaczanie oraz Zaznaczenie › Zaznacz obiekt. Pióro rysuje ścieżkę, którą można zmienić w zaznaczenie, wypełnienie lub obrys. Shift dodaje do zaznaczenia, Alt odejmuje."
+    },
+    {
+      "glyph": "brush",
+      "title": "Pędzle i narzędzia malarskie",
+      "text": "Pędzel, gumka, rozmazywanie, wiadro z farbą, gradient, kształty, rozmycie, wyostrzanie, rozjaśnianie i ściemnianie. Nacisk pióra zmienia rozmiar pędzla."
+    },
+    {
+      "glyph": "bandage",
+      "title": "Retusz i usuwanie obiektów",
+      "text": "Stempel, pędzel korygujący, punktowy pędzel korygujący, Łatka i Wypełnienie z uwzględnieniem zawartości. Obrysuj obiekt, a zostanie wypełniony na podstawie reszty obrazu."
+    },
+    {
+      "glyph": "crop",
+      "title": "Kadrowanie, przekształcanie i deformowanie",
+      "text": "Kadruj w dowolnych lub stałych proporcjach i prostuj do 45°. Odbijaj, obracaj o 90°, skaluj lub przeciągaj cztery rogi, aby zmienić perspektywę. Wypaczanie siatki wygina obraz za pomocą siatki punktów, a Filtr › Skraplanie pozwala go przesuwać, skręcać, ściągać i wybrzuszać."
+    },
+    {
+      "glyph": "sliders-horizontal",
+      "title": "Dopasowania kolorów",
+      "text": "Menu Obraz zawiera Jasność/Kontrast, Odcień/Nasycenie, Krzywe, Poziomy, Balans kolorów, Czarno-biały, Próg, Mapa gradientu, Odwróć kolory i Usuń nasycenie, z podglądem na żywo. Większość działa też jako warstwy dopasowania do późniejszej zmiany. Menu Filtr dodaje Rozmycie gaussowskie, Maska wyostrzająca, Dodaj szum, Redukuj szum i Mozaika."
+    },
+    {
+      "glyph": "scissors",
+      "title": "Usuwanie tła",
+      "text": "Obraz › Usuń tło wycina obiekt na Twoim urządzeniu. Kolory zachowują pełną rozdzielczość."
+    },
+    {
+      "glyph": "type",
+      "title": "Tekst",
+      "text": "Kliknij i pisz dowolną czcionką z listy, w dowolnym rozmiarze i kolorze, z pogrubieniem lub bez, poziomo lub pionowo, z obrysem i cieniem. Tekst tworzy osobną warstwę."
+    },
+    {
+      "glyph": "file-image",
+      "title": "Pliki Photoshop z warstwami",
+      "text": "PSD otwiera się z warstwami, grupami, maskami i trybami mieszania, a zapis zachowuje je wraz ze spłaszczonym obrazem."
+    },
+    {
+      "glyph": "images",
+      "title": "Biblioteka obrazów",
+      "text": "Plik › Otwórz z biblioteki obrazów wyszukuje obrazy GladOffice według tematu, stylu lub koloru i otwiera obraz na nowej karcie. Obraz › Wstaw z biblioteki obrazów dodaje go jako nową warstwę."
+    },
+    {
+      "glyph": "history",
+      "title": "Panel historii",
+      "text": "Każda zmiana jest nazwanym krokiem; zachowywanych jest ostatnich 100. Kliknij krok, aby do niego wrócić."
+    },
+    {
+      "glyph": "maximize-2",
+      "title": "Rozmiar i jakość obrazu",
+      "text": "Obraz › Rozmiar obrazu… ustawia szerokość i wysokość w pikselach lub procentach, z opcją Zachowaj proporcje, i zmienia wszystkie warstwy w jednym kroku."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Zapisywanie i eksport",
+      "list": [
+        {
+          "text": "[PNG](formats/png) zachowuje przezroczystość i niczego nie traci."
+        },
+        {
+          "text": "[JPEG](formats/jpg) jest zapisywany na białym tle, ponieważ nie obsługuje przezroczystości, z jakością wybraną w Zapisz jako."
+        },
+        {
+          "text": "[AVIF](formats/avif) jest zapisywany własnym koderem GladOffice w każdej przeglądarce, a [WebP](formats/webp) koderem przeglądarki."
+        },
+        {
+          "text": "Każdy format oprócz [PSD](formats/psd) zapisuje widoczny obraz ze spłaszczonymi warstwami."
+        },
+        {
+          "text": "[GIF](formats/gif) zmienia każdą widoczną warstwę w klatkę zapętlonej animacji, od dołu, co 100 ms. Plik › Eksportuj warstwy jako obrazy… zapisuje wszystkie warstwy jako PNG w jednym ZIP."
+        },
+        {
+          "text": "[TIFF](formats/tiff) jest zapisywany bez kompresji, więc pliki są duże."
+        },
+        {
+          "text": "[ICO](formats/ico) przechowuje obraz w rozmiarach 16, 32, 48 i 256 px, każdy dopasowany do kwadratu. [BMP](formats/bmp) jest 32-bitowy i nieskompresowany. TGA jest 32-bitowy lub 24-bitowy bez przezroczystości, z kodowaniem długości serii."
+        }
+      ]
+    },
+    {
+      "h2": "Obsługa w przeglądarkach",
+      "list": [
+        {
+          "text": "HEIC otwiera się w Safari oraz Chrome lub Edge na Windows i macOS. Firefox i większość przeglądarek Linuksa nie potrafią go otworzyć."
+        },
+        {
+          "text": "WebP jest zapisywany koderem przeglądarki, dostępnym w Chrome, Edge i Firefox. Safari go nie ma, więc plik otrzymuje tam dane PNG pod nazwą `.webp`."
+        },
+        {
+          "text": "JPEG XL otwiera się tylko tam, gdzie przeglądarka go dekoduje, czyli obecnie w Safari."
+        }
+      ]
+    },
+    {
+      "h2": "Ograniczenia",
+      "list": [
+        {
+          "text": "Edytor pracuje z 8 bitami na kanał koloru. 16-bitowy PNG, TIFF lub PSD otwiera się z 8 bitami."
+        },
+        {
+          "text": "Zmieniony obraz jest zapisywany tylko z pikselami. Dane aparatu, lokalizacja i profile kolorów nie są zapisywane. Niezmieniony obraz jest zapisywany w oryginalnej postaci."
+        },
+        {
+          "text": "Animowany WebP, PNG lub AVIF otwiera się jako pierwsza klatka. Animowany GIF otwiera wszystkie klatki, ale ich czasy nie są zachowywane."
+        },
+        {
+          "text": "Plik RAW aparatu otwiera zapisany przez aparat podgląd, nie pełne dane RAW; edytor o tym informuje."
+        }
+      ]
+    }
+  ],
+  "comingConversions": [
+    {
+      "text": "Otwieranie obrazów OpenEXR i Radiance HDR pojawi się wkrótce.",
+      "coming": true
+    }
+  ],
+  "related": [
+    "apps/design",
+    "apps/pdf",
+    "apps/svg"
+  ]
+}

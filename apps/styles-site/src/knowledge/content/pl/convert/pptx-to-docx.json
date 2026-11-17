@@ -1,0 +1,80 @@
+{
+  "title": "PowerPoint na materiały Word za darmo | GladOffice",
+  "description": "Eksportuj PPTX jako dokument Word z obrazem każdego slajdu obok notatek prelegenta. Za darmo, w przeglądarce, bez wysyłania. Zawartość i ograniczenia.",
+  "h1": "Konwersja PPTX na materiały Word",
+  "lead": "Utwórz dokument Word z prezentacji: tabelę z obrazem każdego slajdu i notatkami prelegenta obok.",
+  "app": "slides",
+  "why": {
+    "h2": "Po co konwertować PowerPoint na Word",
+    "text": "Materiały pozwalają odbiorcom śledzić wystąpienie i robić notatki, a plik Word łatwo wydrukować, skomentować lub wysłać. Prelegenci używają ich też do prób z notatkami obok każdego slajdu."
+  },
+  "steps": [
+    {
+      "title": "Otwórz prezentację",
+      "text": "Naciśnij **Otwórz Prezentację** na tej stronie, a następnie wybierz Plik › Otwórz… i plik `.pptx` lub upuść go w oknie."
+    },
+    {
+      "title": "Wybierz Materiały informacyjne (Word)",
+      "text": "Wybierz Plik › Eksportuj projekt lub naciśnij **Eksportuj** w prawym górnym rogu i wskaż **Materiały dla uczestników (Word)**."
+    },
+    {
+      "title": "Eksportuj",
+      "text": "Naciśnij **Eksportuj** i wybierz miejsce zapisu `<name>-handouts.docx`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Każdy slajd, w kolejności, jako jeden wiersz dwukolumnowej tabeli z cienkimi szarymi obramowaniami."
+    },
+    {
+      "text": "W lewej kolumnie numer slajdu („Slajd 3”) nad obrazem slajdu o szerokości 960 pikseli, wyświetlanym na szerokość trzech cali."
+    },
+    {
+      "text": "W prawej kolumnie notatki prelegenta do slajdu, po jednym akapicie na wiersz."
+    },
+    {
+      "text": "Nazwa prezentacji jako nagłówek u góry."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Slajdy są obrazami. Ich tekstu nie można edytować, przeszukiwać ani kopiować w Wordzie."
+    },
+    {
+      "text": "Notatki prelegenta są zwykłym tekstem, bez pogrubienia, list i innego formatowania."
+    },
+    {
+      "text": "Ukryte slajdy są uwzględniane. Animacje i wideo są pokazane jako nieruchomy obraz."
+    },
+    {
+      "text": "Eksportowana jest cała prezentacja: nie można wybrać zakresu slajdów ani kilku slajdów w wierszu."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Materiały czy edytowalny tekst",
+      "paragraphs": [
+        "Ten eksport tworzy materiały takie jak funkcja „Utwórz materiały informacyjne w programie Microsoft Word” w PowerPoint: obrazy slajdów, a nie edytowalny tekst. Aby uzyskać plik, który można zmieniać, wyeksportuj prezentację jako [PDF](convert/pptx-to-pdf) i skonwertuj PDF na Word w [aplikacji PDF](apps/pdf) lub zachowaj tekst w samej prezentacji.",
+        "Aby zamiast tego wydrukować materiały z kilkoma slajdami na arkuszu, użyj Plik › Drukuj… i wybierz Materiały informacyjne z 1, 2, 3, 4, 6 lub 9 slajdami na arkusz."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Co jeśli slajd nie ma notatek?",
+      "a": "Jego wiersz nadal zawiera obraz slajdu, a komórka notatek pozostaje pusta, więc na wydruku jest miejsce na odręczne zapiski."
+    },
+    {
+      "q": "Dlaczego eksport pyta o czcionki?",
+      "a": "Obrazy slajdów są rysowane z użyciem czcionek prezentacji. Jeśli niektórych nie można pobrać, aplikacja pyta, czy spróbować później, czy eksportować z czcionkami zastępczymi."
+    }
+  ],
+  "related": [
+    "convert/pptx-to-pdf",
+    "convert/pptx-to-png",
+    "convert/pdf-to-docx",
+    "formats/pptx",
+    "formats/docx",
+    "apps/slides"
+  ]
+}

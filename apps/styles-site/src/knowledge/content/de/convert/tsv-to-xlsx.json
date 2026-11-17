@@ -1,0 +1,71 @@
+{
+  "title": "TSV kostenlos in XLSX umwandeln, Daten in Excel | GladOffice",
+  "description": "Tabulatorgetrennte TSV im Browser in eine Excel-Arbeitsmappe umwandeln. Tabs trennen immer die Spalten, IDs behalten führende Nullen. Kostenlos, ohne Upload.",
+  "h1": "TSV in XLSX umwandeln",
+  "lead": "Öffnen Sie einen tabulatorgetrennten Export als Tabellenblatt, formatieren Sie ihn und speichern Sie ihn als Excel-Arbeitsmappe.",
+  "app": "sheet",
+  "why": {
+    "h2": "Warum TSV in XLSX umwandeln?",
+    "text": "Datenbanken, Analysewerkzeuge und Laborgeräte exportieren oft TSV. In einer Arbeitsmappe können die Daten Formeln, Formatierung, Filter, Diagramme und weitere Blätter erhalten, und Kollegen öffnen sie mit einem Doppelklick in Excel."
+  },
+  "steps": [
+    {
+      "title": "Die TSV-Datei öffnen",
+      "text": "Drücken Sie auf dieser Seite **Tabelle öffnen**, wählen Sie Datei › Öffnen… oder ziehen Sie die `.tsv`-Datei in das Fenster."
+    },
+    {
+      "title": "Als XLSX speichern",
+      "text": "Wählen Sie Datei › Speichern unter…. Wählen Sie in der Liste **Dateityp** Excel-Arbeitsmappe (.xlsx) und den Speicherort."
+    },
+    {
+      "title": "In der Arbeitsmappe weiterarbeiten",
+      "text": "Der Tab öffnet sich mit der `.xlsx` neu, sodass ab jetzt hinzugefügte Formatierungen und Formeln erhalten bleiben."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Jede Spalte genau nach Tabulatoren getrennt, auch wenn Felder Kommas oder Semikolons enthalten, da `.tsv` immer den Tabulator verwendet."
+    },
+    {
+      "text": "Einfache Zahlen als Zahlen, mit denen Sie rechnen können."
+    },
+    {
+      "text": "Proben-IDs, Codes und Telefonnummern mit führenden Nullen oder mehr als 15 Ziffern bleiben als Text erhalten."
+    },
+    {
+      "text": "Bis zu 1.048.576 Zeilen und 16.384 Spalten."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Datumsangaben werden als Text gelesen und behalten ihre exakte Form."
+    },
+    {
+      "text": "Zahlen mit Dezimalkomma, etwa `3,14`, bleiben Text."
+    },
+    {
+      "text": "Zeilen nach 1.048.576 werden nicht geöffnet; die App informiert Sie darüber."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Was passiert, wenn ich Speichern statt Speichern unter… drücke?",
+      "a": "Speichern schreibt wieder die `.tsv`. Enthält das Blatt Formeln oder Formatierung, bietet ein Dialog zuerst **Als .xlsx speichern** an, das dasselbe wie Speichern unter… bewirkt."
+    },
+    {
+      "q": "Meine Datei ist tabulatorgetrennt, endet aber auf .txt. Was soll ich tun?",
+      "a": "Benennen Sie sie in `.tsv` um und öffnen Sie sie; eine `.txt`-Datei öffnet sich sonst als reiner Text in [Code & Text](apps/text). Oder wählen Sie in einer geöffneten Arbeitsmappe Daten › Aus Text/CSV, das auch `.txt`-Dateien akzeptiert."
+    },
+    {
+      "q": "Kann ich die TSV zu einer vorhandenen Arbeitsmappe hinzufügen?",
+      "a": "Ja. Öffnen Sie die Arbeitsmappe, wählen Sie eine Zelle und Daten › Aus Text/CSV. Es importiert bis zu 50.000 Zellen."
+    }
+  ],
+  "related": [
+    "convert/csv-to-xlsx",
+    "convert/tsv-to-csv",
+    "convert/xlsx-to-csv",
+    "formats/tsv",
+    "formats/xlsx"
+  ]
+}

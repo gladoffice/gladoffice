@@ -1,0 +1,81 @@
+{
+  "title": "Converti HEIC in PNG gratis e senza perdita | GladOffice",
+  "description": "Converti foto HEIC di iPhone in PNG senza perdita sul tuo dispositivo. Gratis, senza account. Orientamento applicato, posizione omessa. Passaggi e risposte.",
+  "h1": "Converti HEIC in PNG",
+  "lead": "Trasforma foto HEIC di iPhone in PNG senza ulteriore perdita di qualità.",
+  "app": "image",
+  "why": {
+    "h2": "Perché convertire HEIC in PNG",
+    "text": "Molti siti, programmi Windows e vecchie app non accettano HEIC. PNG si apre quasi ovunque ed è senza perdita, quindi l'immagine non perde altro quando la salvi, modifichi e risalvi. Scegli PNG per continuare a lavorare sulla foto; scegli JPG se ti serve un file piccolo."
+  },
+  "steps": [
+    {
+      "title": "Apri la foto",
+      "text": "Premi **Apri Immagine** su questa pagina, poi scegli File › Apri… e seleziona il file `.heic` o `.heif`. Il nome della scheda termina subito in `.png`, perché l'app Immagine apre HEIC ma non lo scrive."
+    },
+    {
+      "title": "Salvala",
+      "text": "Scegli File › Salva. Un HEIC aperto nell'app Immagine viene salvato come PNG. File › Salva con nome… con **Immagine PNG (.png)** in **Tipo di file** fa lo stesso."
+    },
+    {
+      "title": "Scegli la destinazione",
+      "text": "Se il browser permette a GladOffice di scrivere file, scegli posizione e nome. Altrimenti il PNG viene scaricato."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Ogni pixel della foto decodificata, senza ulteriore perdita: PNG è senza perdita."
+    },
+    {
+      "text": "Rotazione e riflessione della foto, applicate ai pixel, così il PNG è orientato correttamente."
+    },
+    {
+      "text": "Il ritaglio memorizzato nel file dalla fotocamera (l'area utile dell'immagine)."
+    },
+    {
+      "text": "Le foto composte da riquadri, come le memorizza iPhone, vengono ricomposte nell'ordine corretto."
+    },
+    {
+      "text": "Le dimensioni in pixel, fino a 4096 pixel sul lato maggiore. Una foto iPhone da 12 megapixel (4032 × 3024) mantiene le dimensioni."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Le foto con il lato maggiore oltre 4096 pixel, come gli scatti da 48 megapixel, vengono ridimensionate a 4096 all'apertura."
+    },
+    {
+      "text": "I colori vengono conservati a 8 bit per canale. La profondità aggiuntiva di una foto a 10 bit o HDR non viene mantenuta."
+    },
+    {
+      "text": "Si apre solo l'immagine principale del file. Altre immagini nello stesso HEIC, come una mappa di profondità, vengono omesse."
+    },
+    {
+      "text": "I metadati della foto (data dello scatto, fotocamera, posizione) non vengono copiati: il PNG viene scritto solo dai pixel."
+    },
+    {
+      "text": "Il PNG è solitamente varie volte più grande dell'HEIC, perché le foto senza perdita occupano molto spazio."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Quali browser aprono HEIC",
+      "paragraphs": [
+        "Safari apre HEIC autonomamente. Chrome ed Edge su Windows e macOS lo decodificano tramite il supporto HEVC del sistema, letto dal lettore HEIF di GladOffice. Firefox e la maggior parte dei browser Linux non hanno un decodificatore HEVC. Lì la foto non si apre e l'app dice: \"Questo browser non può aprire immagini HEIC. Apri l'immagine in Safari oppure in Chrome o Edge su Windows o macOS.\"",
+        "GladOffice non include un proprio decodificatore HEVC, quindi non apre HEIC dove il browser non può farlo."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Una foto iPhone produce un PNG trasparente?",
+      "a": "No. Una foto della fotocamera non ha aree trasparenti, quindi il PNG è completamente opaco. Puoi cancellare parti con gli strumenti dell'app Immagine prima di salvare."
+    }
+  ],
+  "related": [
+    "convert/heic-to-jpg",
+    "convert/png-to-jpg",
+    "formats/heic",
+    "formats/png",
+    "apps/image"
+  ]
+}

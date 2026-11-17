@@ -1,0 +1,73 @@
+{
+  "title": "Convertir MusicXML en MIDI gratuitement | GladOffice",
+  "description": "Transformez une partition MusicXML ou MXL en MIDI pour clavier, séquenceur ou station audio. Reprises, nuances et pédale développées. Sur votre appareil.",
+  "h1": "Convertir MusicXML en MIDI",
+  "lead": "Transformez une partition écrite en interprétation MIDI. GladOffice déroule reprises, nuances et ornements et les écrit comme événements MIDI.",
+  "app": "music",
+  "why": {
+    "h2": "Pourquoi convertir MusicXML en MIDI",
+    "text": "Séquenceurs, stations audionumériques, pianos numériques et applications d’entraînement lisent MIDI, pas MusicXML. MIDI permet aussi de jouer la partition avec vos propres sons d’instruments."
+  },
+  "steps": [
+    {
+      "title": "Ouvrez la partition",
+      "text": "Appuyez sur **Ouvrir Musique et partitions** sur cette page, puis choisissez Fichier › Ouvrir… et sélectionnez le `.musicxml` ou `.mxl`. Pour un MusicXML nommé `.xml`, utilisez Fichier › Importer…."
+    },
+    {
+      "title": "Écoutez le morceau",
+      "text": "Appuyez sur **Lecture** pour entendre ce que contiendra le MIDI."
+    },
+    {
+      "title": "Exportez le MIDI",
+      "text": "Choisissez Fichier › Exporter › MIDI…. Un bref rapport indique ce que MIDI ne peut pas conserver."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Chaque note à son instant exact, ainsi que tempo, mesure et tonalité, avec changements de tempo, rit. et accel. progressifs par paliers, et points d’orgue."
+    },
+    {
+      "text": "Les reprises, fins, D.C. et D.S., développés dans leur ordre de lecture."
+    },
+    {
+      "text": "Les nuances et accents comme vélocités, et la pédale de sustain comme contrôleur 64."
+    },
+    {
+      "text": "Trilles, gruppettos et trémolos comme notes jouées ; le pizzicato fait passer la piste au son Cordes pizzicato pour les notes concernées."
+    },
+    {
+      "text": "Une piste MIDI par partie, avec un programme General MIDI pour l’instrument ; les percussions vont sur le canal 10."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Liaisons de phrasé et de prolongation, voix, articulations, expressions et autres notations ne deviennent que leur interprétation ; l’aspect écrit disparaît."
+    },
+    {
+      "text": "Les symboles d’accords et paroles ne sont pas écrits dans le MIDI."
+    },
+    {
+      "text": "MIDI possède 16 canaux, dont un pour les percussions : une partition de plus de 15 parties à hauteur définie ne peut pas être exportée."
+    },
+    {
+      "text": "Le résultat est un MIDI de type 1 à 480 impulsions par noire."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Pourquoi mon MIDI sonne-t-il différemment dans un autre logiciel ?",
+      "a": "MIDI ne stocke que le numéro d’instrument, et chaque logiciel possède ses sons. Les timbres du synthétiseur GladOffice ne sont pas dans le fichier."
+    },
+    {
+      "q": "L’export indique trop de pistes. Que faire ?",
+      "a": "MIDI offre 15 canaux d’instruments à hauteur définie. Supprimez ou fusionnez des parties dans **Pistes** jusqu’à en garder 15 ou moins, ou exportez chaque groupe séparément."
+    }
+  ],
+  "related": [
+    "convert/mid-to-musicxml",
+    "convert/musicxml-to-mp3",
+    "convert/abc-to-mid",
+    "formats/musicxml",
+    "formats/mid"
+  ]
+}

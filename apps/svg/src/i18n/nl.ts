@@ -628,6 +628,18 @@ export default {
   'bones.ikDrivenTrack':
     'Opgelost door IK: dit rotatiespoor wordt genegeerd zolang de beperking bestaat',
   'bones.showBones': 'Botten tonen',
+  // Motion library (docs/spec/svg-asset-library.md, 10 and 11)
+  'bones.motion': 'Beweging',
+  'bones.motionHint': 'Beweging: animeer het personage vanaf de afspeelkop',
+  'bones.motion.idle': 'Rust',
+  'bones.motion.walk': 'Lopen',
+  'bones.motion.run': 'Rennen',
+  'bones.motion.wave': 'Zwaaien',
+  'bones.motion.sit': 'Zitten',
+  'bones.motion.jump': 'Springen',
+  'bones.motion.talk': 'Praten',
+  // Swatch panel (docs/spec/svg-asset-library.md, 12)
+  'swatches.panel': 'Kleurstalen',
   'bones.load.malformedBones': 'Onjuist opgemaakte “project.bones” is genegeerd.',
   'bones.load.malformedBone': 'Onjuist opgemaakt bot “{id}” is genegeerd.',
   'bones.load.malformedIk': 'Onjuist opgemaakte “project.ik” is genegeerd.',

@@ -6,6 +6,7 @@ import { join } from 'node:path'
 import test from 'node:test'
 import ts from 'typescript'
 import {
+  KNOWLEDGE_ZH,
   OPTIONAL_SOURCES,
   OPTIONAL_UI_SOURCES,
   OVERRIDES,
@@ -56,9 +57,11 @@ test('placeholders, markup, URLs and shortcuts survive conversion', () => {
   // the same holds for every string of every generated dictionary
   for (const [target, text] of generated()) {
     if (target.endsWith('.md')) continue
-    const source = [...SOURCES, ...OPTIONAL_UI_SOURCES, ...OPTIONAL_SOURCES].find(
-      (s) => s.replace(/zh\.(ts|json)$/, 'zh-TW.$1') === target,
-    )
+    const source = target.startsWith(`${KNOWLEDGE_ZH}-TW/`)
+      ? target.replace(`${KNOWLEDGE_ZH}-TW/`, `${KNOWLEDGE_ZH}/`)
+      : [...SOURCES, ...OPTIONAL_UI_SOURCES, ...OPTIONAL_SOURCES].find(
+          (s) => s.replace(/zh\.(ts|json)$/, 'zh-TW.$1') === target,
+        )
     const zh = strings(source, readFileSync(join(ROOT, source), 'utf8'))
     const tw = strings(target, text)
     assert.deepEqual(Object.keys(tw), Object.keys(zh), target)
@@ -378,4 +381,42 @@ test('the SVG samples names get zh-TW once translated, git-ignored', () => {
     existsSync(join(ROOT, source)),
   )
   assert.ok(readFileSync(join(ROOT, '.gitignore'), 'utf8').includes(`/${target}`))
+})
+
+test('the SVG library names get zh-TW once translated, git-ignored', () => {
+  const source = 'apps/svg/library/translations/zh.json'
+  const target = 'apps/svg/library/translations/zh-TW.json'
+  assert.ok(OPTIONAL_SOURCES.includes(source))
+  assert.equal(
+    generated().some(([path]) => path === target),
+    existsSync(join(ROOT, source)),
+  )
+  // the whole library folder is a pack outside git, its zh-TW with it
+  assert.ok(readFileSync(join(ROOT, '.gitignore'), 'utf8').includes('\n/apps/svg/library/\n'))
+})
+
+test('the Knowledge pages get zh-TW from zh, git-ignored, with the app word kept as an app', () => {
+  assert.equal(KNOWLEDGE_ZH, 'apps/styles-site/src/knowledge/content/zh')
+  assert.ok(readFileSync(join(ROOT, '.gitignore'), 'utf8').includes(`/${KNOWLEDGE_ZH}-TW/`))
+  const page = `${KNOWLEDGE_ZH}/apps/pdf.json`
+  const targets = generated().map(([path]) => path)
+  assert.equal(targets.includes(`${KNOWLEDGE_ZH}-TW/apps/pdf.json`), existsSync(join(ROOT, page)))
+  const out = JSON.parse(
+    convertJson(
+      JSON.stringify({
+        app: 'pdf',
+        related: ['apps/doc'],
+        lead: '在[幻灯片应用](apps/slides)中选择高级，再应用滤镜。',
+      }),
+      page,
+    ),
+  )
+  assert.equal(out.app, 'pdf')
+  assert.deepEqual(out.related, ['apps/doc'])
+  // the interface word fixes apply; the app is an app and the Slides app is the presentation's
+  assert.equal(out.lead, '在[簡報應用](apps/slides)中選擇進階，再應用濾鏡。')
+  // the site's own words are an interface dictionary that names apps the same way
+  const strings = 'apps/styles-site/src/knowledge/i18n/zh.ts'
+  assert.ok(OPTIONAL_UI_SOURCES.includes(strings))
+  assert.equal(toTraditional('所有应用，选择高级', strings), '所有應用，選擇進階')
 })

@@ -1,0 +1,83 @@
+{
+  "title": "免费将Markdown转为EPUB，无需Pandoc或上传 | GladOffice",
+  "description": "将Markdown文件转换为带章节和目录的EPUB电子书。免费，在浏览器中处理，无需Pandoc、上传或账号。",
+  "h1": "Markdown转EPUB",
+  "lead": "将用Markdown编写的笔记、手册或故事制作成电子书。每个顶级标题开启一章，标题组成目录。",
+  "app": "text",
+  "why": {
+    "h2": "为什么将Markdown制作成EPUB",
+    "text": "EPUB可重排以适应任何屏幕，支持电子阅读器和阅读应用，可记住阅读位置并调整字号。Markdown的标题已描述书籍结构，因此很适合作为源文件。"
+  },
+  "steps": [
+    {
+      "title": "打开Markdown文件",
+      "text": "点击本页的**打开代码与文本**，通过文件 › 打开…打开`.md`文件，或将它拖放到窗口中。"
+    },
+    {
+      "title": "检查标题",
+      "text": "使用大纲按钮查看标题。每个`#`标题开启新章节。"
+    },
+    {
+      "title": "导出为EPUB",
+      "text": "选择文件 › 导出为EPUB。"
+    },
+    {
+      "title": "选择保存位置",
+      "text": "电子书按Markdown文件命名。`.md`文件保持打开且不变。"
+    }
+  ],
+  "kept": [
+    {
+      "text": "章节：每个标题1开启一章，第一个标题1之前的文本单独成为一章。"
+    },
+    {
+      "text": "包含标题1和标题2的目录。"
+    },
+    {
+      "text": "段落、强调、列表、引用、表格和代码块作为电子书正文。"
+    },
+    {
+      "text": "如果文件以图像开头，且位于任何文字之前，该图像作为封面。"
+    },
+    {
+      "text": "网页和电子邮件地址链接。"
+    }
+  ],
+  "changes": [
+    {
+      "text": "只有以`data:`地址内嵌在Markdown中的图像会写入电子书。通过文件路径或网址链接的图像变为替代文本。"
+    },
+    {
+      "text": "书名使用文件名，不设置作者。"
+    },
+    {
+      "text": "书籍语言设为你的GladOffice界面语言。"
+    },
+    {
+      "text": "指向其他文件的链接会失去地址。移除脚本、表单、嵌入视频和音频，以及样式元素。"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "EPUB包含什么",
+      "paragraphs": [
+        "文件是EPUB 3电子书，同时包含EPUB 2目录，使旧阅读器也能列出章节。每章在书中对应独立页面。",
+        "要在Kindle上阅读，请在[电子书应用](apps/ebook)中打开EPUB并保存为AZW3。"
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "为什么文件菜单没有导出为EPUB？",
+      "a": "此项只在Markdown文件（`.md`或`.markdown`）中出现。如果是用Markdown编写的`.txt`，请先通过文件 › 另存为…使用`.md`名称保存。"
+    }
+  ],
+  "related": [
+    "convert/md-to-docx",
+    "convert/md-to-html",
+    "convert/epub-to-pdf",
+    "formats/epub",
+    "formats/md",
+    "apps/ebook"
+  ]
+}

@@ -12,7 +12,7 @@
   import { effectParams } from '../../animation/parts'
   import { zoomCopies } from '../../animation/effects/infinite-zoom'
   import { Clapperboard, ImagePlus, Monitor } from 'lucide'
-  import Icon from '../ui/Icon.svelte'
+  import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import { t } from '../../i18n'
   import { embedPlace } from '../../embed/preview.svelte'
   import { mediaIsStill } from '../../media/playing.svelte'

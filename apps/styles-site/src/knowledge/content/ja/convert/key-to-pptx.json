@@ -1,0 +1,77 @@
+{
+  "title": "MacなしでKeynoteをPowerPointに無料変換 | GladOffice",
+  "description": "Apple KeynoteのKEYをWindows、Linux、ChromebookのブラウザーでPowerPoint PPTXに変換。Mac、アップロード、アカウントは不要です。手順と制限を説明します。",
+  "h1": "KeynoteをPowerPointに変換",
+  "lead": "Mac以外のパソコンでApple Keynoteファイルを開き、PowerPointのプレゼンテーションとして保存します。",
+  "app": "slides",
+  "why": {
+    "h2": "KeynoteをPowerPointに変換する理由",
+    "text": "KeynoteはApple製デバイスでしか動作せず、`.key`形式は公開されていません。Keynoteのプレゼンテーションを受け取り、WindowsやLinuxを使っている場合、PPTXなら開いて編集し、発表できます。"
+  },
+  "steps": [
+    {
+      "title": "Keynoteファイルを開く",
+      "text": "このページの**プレゼンテーションを開く**を押し、ファイル › 開く…から`.key`を選びます。Office変換機能が読み込み、元の名前に`.pptx`を付けたPowerPointのコピーを開きます。"
+    },
+    {
+      "title": "スライドを確認する",
+      "text": "プレゼンテーション全体を確認します。スライドの上のバーに、近似的に読み込んだ要素が表示されます。"
+    },
+    {
+      "title": "PPTXとして保存する",
+      "text": "保存（Ctrl+S）を押します。最初の保存では保存先を尋ねられ、`.pptx`が書き出されます。`.key`ファイルは変更されません。"
+    }
+  ],
+  "kept": [
+    {
+      "text": "変換機能のKeynote読み込みで対応する内容。変換機能はブラウザー向けにビルドしたLibreOfficeで、プレゼンテーションモジュールにはKeynoteフィルターが含まれています。"
+    },
+    {
+      "text": "元の`.key`ファイルは変更されません。"
+    },
+    {
+      "text": "その後の編集内容はすべて、Keynote、PowerPoint、Impressで開ける標準のPowerPoint XMLとして保存されます。"
+    }
+  ],
+  "changes": [
+    {
+      "text": "Keynote形式は公開されていないため、読み込みは再構成によるものです。可能であれば元のファイルと比較してください。"
+    },
+    {
+      "text": "GladOfficeでは`.key`に戻して保存できません。"
+    },
+    {
+      "text": "Apple製デバイスにしかないフォントは似たフォントで表示され、読み込みの詳細に名前が表示されます。"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Macがある場合",
+      "paragraphs": [
+        "Keynote自体では、ファイル › 書き出す › PowerPointで書き出せます。Keynoteは自身の形式を把握しているため、これが最も忠実な変換方法です。GladOfficeは手元にApple製デバイスがない場合に使えます。"
+      ]
+    },
+    {
+      "h2": "PagesとNumbers",
+      "list": [
+        {
+          "text": "Apple PagesとNumbersのファイルはまだ開けません。Betaリリースで対応予定です。",
+          "coming": true
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "ファイルが開かない場合はどうすればよいですか？",
+      "a": "この環境で変換機能が利用できない場合や、そのファイルを読み込めない場合は、アプリにその旨が表示されます。その場合はMacのKeynoteから書き出してください。"
+    }
+  ],
+  "related": [
+    "convert/ppt-to-pptx",
+    "convert/odp-to-pptx",
+    "convert/pptx-to-pdf",
+    "formats/key",
+    "formats/pptx"
+  ]
+}

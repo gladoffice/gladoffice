@@ -1,0 +1,79 @@
+{
+  "title": "Converti notazione ABC in MIDI gratis nel browser | GladOffice",
+  "description": "Trasforma un brano ABC in MIDI per tastiera o sequencer. Ritornelli e parti suonano in ordine. Nel browser, senza upload, gratis.",
+  "h1": "Converti ABC in MIDI",
+  "lead": "Trasforma una melodia in notazione ABC in MIDI. GladOffice legge il brano, lo esegue con ritornelli e parti e scrive il MIDI.",
+  "app": "music",
+  "why": {
+    "h2": "Perché convertire ABC in MIDI",
+    "text": "ABC è facile da digitare e condividere, ma tastiere, sequencer e app per esercitarsi riproducono MIDI. Convertirlo permette di ascoltare a qualsiasi velocità o caricarlo in una workstation audio digitale."
+  },
+  "steps": [
+    {
+      "title": "Apri il file ABC",
+      "text": "Premi **Apri Musica e spartiti** su questa pagina, poi scegli File › Apri… e il `.abc`. Si apre il primo brano."
+    },
+    {
+      "title": "Aggiungi un accompagnamento se vuoi",
+      "text": "Le sigle degli accordi non suonano da sole. Per sentirle nel MIDI, aggiungi una traccia Tappeto armonico o Linea di basso nella scheda **Tracce**."
+    },
+    {
+      "title": "Esporta MIDI",
+      "text": "Scegli File › Esporta › MIDI…."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Note, accordi tra parentesi, legature di valore, terzine e altri gruppi irregolari, note di abbellimento e ritmi spezzati come `>`."
+    },
+    {
+      "text": "Ritornelli, prima e seconda volta e ordine delle parti dalla riga `P:` dell'intestazione, espansi come eseguiti."
+    },
+    {
+      "text": "Tempo da `Q:`, metro, tonalità e cambi nel brano."
+    },
+    {
+      "text": "Ogni voce `V:` come traccia MIDI autonoma, con strumento da `%%MIDI program`. Una voce su `%%MIDI channel 10` diventa traccia di batteria sul canale 10."
+    },
+    {
+      "text": "Dinamiche e accenti come `!f!` e `!>!` sotto forma di velocity delle note."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Viene convertito solo il primo brano di un file con più brani."
+    },
+    {
+      "text": "Le sigle degli accordi come `\"Am\"` non vengono scritte nel MIDI."
+    },
+    {
+      "text": "Il testo cantato delle righe `w:` viene omesso dal MIDI."
+    },
+    {
+      "text": "Una voce senza `%%MIDI program` usa il programma 0, pianoforte a coda acustico, come i lettori ABC."
+    },
+    {
+      "text": "Gli abbellimenti di tipo roll (`~`), i segni d'arcata e le diteggiature vengono scartati ed elencati nel rapporto."
+    },
+    {
+      "text": "Una voce di batteria che mescola più strumenti prende il primo e il MIDI scrive tutti i colpi sul suo tasto. Il rapporto di conversione indica queste voci."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Il mio file è una raccolta. Come converto tutti i brani?",
+      "a": "L'app apre solo il primo. Metti ogni brano desiderato in un file separato e convertili uno per uno."
+    },
+    {
+      "q": "Posso rallentare il brano per esercitarmi?",
+      "a": "Sì. Cambia il tempo nel campo BPM dei controlli di riproduzione prima di esportare e il MIDI avrà il nuovo tempo."
+    }
+  ],
+  "related": [
+    "convert/abc-to-pdf",
+    "convert/abc-to-musicxml",
+    "convert/mid-to-abc",
+    "formats/abc",
+    "formats/mid"
+  ]
+}

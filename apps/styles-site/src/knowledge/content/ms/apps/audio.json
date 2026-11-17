@@ -1,0 +1,125 @@
+{
+  "title": "Editor audio percuma, luar talian, tanpa muat naik | GladOffice",
+  "description": "Potong, pangkas, rakam, bersihkan dan adun audio. Buka MP3, WAV, M4A, FLAC, OGG; simpan MP3, WAV, FLAC, M4A atau Ogg Opus dalam pelayar. Tanpa muat naik.",
+  "h1": "Edit, rakam dan tukar bunyi dalam pelayar",
+  "lead": "Potong dan pangkas rakaman, buang hingar, padankan kelantangan, adun trek dan simpan sebagai MP3, WAV, FLAC, M4A atau Ogg Opus.",
+  "fan": [
+    "wav",
+    "flac",
+    "mp3",
+    "m4a",
+    "ogg"
+  ],
+  "glance": [
+    {
+      "label": "Membuka bunyi video",
+      "text": "Bunyi fail `mp4`, `webm`, `mov` atau `m4v`, melalui Fail › Buka dengan › Audio"
+    },
+    {
+      "label": "Dokumen baharu",
+      "text": "Stereo kosong pada 48 kHz, disimpan sebagai WAV"
+    },
+    {
+      "label": "Dimuatkan apabila digunakan",
+      "text": "Pengekod MP3, FLAC, M4A dan Ogg hanya dimuatkan apabila anda menyimpan dalam format tersebut"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "scissors",
+      "title": "Potong, salin, tampal dan pangkas",
+      "text": "Seret pada trek untuk memilih tempoh masa. Potong, Salin, Tampal, Padam, Pangkas (kekalkan pilihan sahaja), Pisahkan pada kursor dan Senyap berfungsi padanya, dan setiap suntingan boleh dibuat asal."
+    },
+    {
+      "glyph": "audio-lines",
+      "title": "Bentuk gelombang dengan zum",
+      "text": "Setiap trek memaparkan bentuk gelombangnya di bawah pembaris masa. Zum masuk dan keluar, tatal, dan main, jeda atau gelungkan pilihan dari bar kawalan main balik."
+    },
+    {
+      "glyph": "sliders-horizontal",
+      "title": "Kesan dengan pratonton",
+      "text": "Gandaan, Normalkan, Pudar masuk, Pudar keluar, EQ lima jalur dan Songsangkan, pada pilihan atau seluruh trek. Setiap kesan mempunyai butang Pratonton dan merupakan satu langkah buat asal."
+    },
+    {
+      "glyph": "volume-2",
+      "title": "Padankan kenyaringan",
+      "text": "Laraskan rakaman kepada sasaran kenyaringan dalam LUFS, dari -36 hingga -6, diukur dengan penapisan ambang ITU-R BS.1770. Sasaran lalai ialah -16 LUFS."
+    },
+    {
+      "glyph": "eraser",
+      "title": "Pengurangan hingar",
+      "text": "Pilih tempoh yang hanya mengandungi hingar latar, ambil profil hingar daripadanya, kemudian kurangkan hingar itu di seluruh rakaman sebanyak 6 hingga 48 dB."
+    },
+    {
+      "glyph": "timer",
+      "title": "Tempo, pic dan kesenyapan",
+      "text": "Ubah kelajuan dari 50 hingga 200 peratus tanpa mengubah pic, alihkan pic sehingga 12 semiton ke atas atau ke bawah, dan buang bahagian senyap yang lebih panjang daripada tempoh tetapan anda."
+    },
+    {
+      "glyph": "mic",
+      "title": "Rakam daripada mikrofon",
+      "text": "Rakam meletakkan trek baharu pada kursor dan memaparkan meter aras semasa rakaman. Pelayar hanya meminta mikrofon apabila anda menekan Rakam."
+    },
+    {
+      "glyph": "layers",
+      "title": "Trek dan perendahan automatik",
+      "text": "Tambah trek, import audio ke dalam trek dan tetapkan kelantangan, redam dan solo setiap trek. Perendahan automatik merendahkan trek lain apabila trek suara berbunyi, dengan jumlah, masa serangan dan pelepasan."
+    },
+    {
+      "glyph": "combine",
+      "title": "Gabungkan fail",
+      "text": "Arahan Gabungkan menambah fail bunyi lain selepas hujung trek. Fail dengan kadar sampel berbeza disampel semula kepada kadar dokumen."
+    },
+    {
+      "glyph": "arrow-right-left",
+      "title": "Tukar antara format",
+      "text": "Buka fail dan pilih Fail › Simpan Sebagai… untuk menulisnya sebagai WAV, FLAC, MP3, M4A atau Ogg Opus."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Menyimpan dan mengeksport",
+      "list": [
+        {
+          "text": "**WAV**: PCM tanpa mampatan, 16 bit atau 24 bit, setiap saluran dan kadar sampel dokumen."
+        },
+        {
+          "text": "**FLAC**: tanpa kehilangan data, 16 bit, atau 24 bit apabila fail berasal daripada WAV 24 bit atau titik terapung."
+        },
+        {
+          "text": "**MP3**: stereo, 192 kbit/s malar, pada 32, 44.1 atau 48 kHz."
+        },
+        {
+          "text": "**M4A**: AAC-LC pada 192 kbit/s, mono atau stereo, pada 44.1 atau 48 kHz."
+        },
+        {
+          "text": "MP3 dan M4A pada kadar sampel lain disampel semula kepada 48 kHz."
+        },
+        {
+          "text": "**Ogg Opus**: stereo pada 160 kbit/s dan 48 kHz."
+        },
+        {
+          "text": "Tiada format mendapat tajuk, artis, album atau imej kulit: aplikasi hanya menulis bunyi. Fail yang anda buka dan simpan tanpa perubahan ditulis semula tanpa perubahan, bersama tagnya."
+        }
+      ]
+    },
+    {
+      "h2": "Sokongan pelayar",
+      "paragraphs": [
+        "Aplikasi Audio membuka fail dengan penyahkod pelayar anda sendiri, kecuali WAV yang dibacanya sendiri. Fail yang tidak dapat dinyahkod oleh pelayar memaparkan mesej \"Pelayar ini tidak dapat menyahkod\" bersama nama fail.",
+        "M4A dan Ogg Opus ditulis dengan pengekod audio WebCodecs pelayar. Jika format tidak dapat ditulis, seperti M4A dalam Firefox, ia tidak disenaraikan dalam Simpan Sebagai, manakala WAV, FLAC dan MP3 kekal tersedia."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Apa berlaku apabila saya menyimpan fail yang tidak dapat ditulis semula oleh aplikasi?",
+      "a": "Fail AAC atau format yang tidak dapat dikodkan oleh pelayar anda menjadi WAV dengan nama yang sama. Tab menandakannya sebagai belum disimpan dan fail asal tidak diubah."
+    }
+  ],
+  "related": [
+    "apps/music",
+    "apps/video",
+    "apps/movie"
+  ]
+}

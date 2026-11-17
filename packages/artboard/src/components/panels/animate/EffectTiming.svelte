@@ -6,7 +6,7 @@
   import type { ParamValue } from '../../../animation/registry'
   import { t } from '../../../i18n'
   import type { EffectSound, ElementAnimation } from '../../../types'
-  import Icon from '../../ui/Icon.svelte'
+  import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import NumberField from '../../ui/NumberField.svelte'
   import SoundPicker from '../SoundPicker.svelte'
 

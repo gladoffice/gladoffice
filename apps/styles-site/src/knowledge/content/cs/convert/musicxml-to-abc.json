@@ -1,0 +1,79 @@
+{
+  "title": "MusicXML do notace ABC zdarma, bez nahrávání | GladOffice",
+  "description": "Převeďte partituru MusicXML či MXL na textovou notaci ABC pro vložení, úpravy a sdílení. Hlasy, akordy, texty a repetice se přenesou. Běží v prohlížeči.",
+  "h1": "Převést MusicXML do ABC",
+  "lead": "Převeďte partituru z notačního programu na notaci ABC, textový hudební formát používaný pro lidové melodie. GladOffice zapisuje ABC 2.1 a hlásí vše, co ABC nedokáže uchovat.",
+  "app": "music",
+  "why": {
+    "h2": "Proč převést MusicXML do ABC",
+    "text": "ABC je prostý text: vejde se do e-mailu, příspěvku na fóru nebo sbírky melodií a upravíte ho v každém textovém editoru. Mnoho lidových hudebníků a hudebních webů sdílí hudbu tímto způsobem."
+  },
+  "steps": [
+    {
+      "title": "Otevřete partituru",
+      "text": "Na této stránce stiskněte **Otevřít Hudbu a noty**, zvolte Soubor › Otevřít… a vyberte soubor `.musicxml` nebo `.mxl`. Pro soubor MusicXML s příponou `.xml` použijte Soubor › Importovat…."
+    },
+    {
+      "title": "Zkontrolujte partituru",
+      "text": "Přečtěte si **Zprávu o převodu** a opravte v osnově vše potřebné."
+    },
+    {
+      "title": "Exportujte ABC",
+      "text": "Zvolte Soubor › Export › ABC…. Druhá zpráva vypíše vše, co ABC nedokáže uchovat."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Noty, pomlky, akordy, ligatury, frázovací obloučky, nepravidelná dělení a přírazy každého partu."
+    },
+    {
+      "text": "Každý part nebo každá osnova klavírního partu jako hlas ABC s názvem a řádkem `%%MIDI program` pro svůj nástroj. Další hlasy v jedné osnově se změní na překryvy (`&`)."
+    },
+    {
+      "text": "Repetice, první a druhé zakončení a segno, coda, D.C., D.S. a Fine."
+    },
+    {
+      "text": "Akordové značky, dynamika, dynamické vidlice, artikulace, ozdoby, pedálové značky a výrazová označení."
+    },
+    {
+      "text": "Texty jako řádky `w:`, jeden pro každou sloku."
+    },
+    {
+      "text": "Název, skladatel, takt, tónina a tempo a změny uvnitř partitury."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Noty se pojmenují podle tóniny, takže enharmonický zápis, například ges v tónině s křížky, vyjde jako fis."
+    },
+    {
+      "text": "Rychlosti úhozu, tremolo, oktávové čáry a texty druhého hlasu ve stejné osnově se ztratí a zpráva je vypíše."
+    },
+    {
+      "text": "Postupná změna tempa se změní na změnu tempa na svém konci."
+    },
+    {
+      "text": "Prstoklad, glissando a některé vzácnější ozdoby se při načtení partitury vynechají."
+    },
+    {
+      "text": "Zalomení řádků je nové: takty se zapisují po čtyřech na řádek, hlas po hlasu. Rozvržení a písma souboru se nezachovají."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Přečtou výsledek jiné programy ABC?",
+      "a": "Soubor dodržuje standard ABC 2.1 a obsahuje jednu melodii s číslem `X:1`. Programy s podporou více hlasů (`V:`) přečtou vícehlasé partitury; jednodušší přehrávače mohou přečíst jen první hlas."
+    },
+    {
+      "q": "Jak zachovám jen melodii?",
+      "a": "Odstraňte ostatní stopy na kartě **Stopy**, exportujte ABC a potom je obnovte příkazem Zpět."
+    }
+  ],
+  "related": [
+    "convert/abc-to-musicxml",
+    "convert/mid-to-abc",
+    "convert/musicxml-to-pdf",
+    "formats/musicxml",
+    "formats/abc"
+  ]
+}

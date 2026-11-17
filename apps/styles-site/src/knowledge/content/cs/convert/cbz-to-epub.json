@@ -1,0 +1,65 @@
+{
+  "title": "CBZ na EPUB zdarma, komiksy s pevným rozložením | GladOffice",
+  "description": "Převeďte komiksy CBZ na EPUB s pevným rozložením v prohlížeči: obrázek na stránku, beze změn, první jako obálka. Zdarma, bez nahrávání a účtu.",
+  "h1": "Převod CBZ na EPUB",
+  "lead": "Převeďte komiks CBZ na EPUB s pevným rozložením pro čtečky a aplikace, které čtou EPUB, ale ne CBZ. Každý obrázek se stane jednou stránkou.",
+  "app": "ebook",
+  "why": {
+    "h2": "Proč převádět CBZ na EPUB",
+    "text": "Mnoho čteček a aplikací, například Apple Books, otevírá EPUB, ale ne CBZ. EPUB s pevným rozložením zachová každou stránku komiksu jako celý obrázek místo přeskupování."
+  },
+  "steps": [
+    {
+      "title": "Vyberte CBZ",
+      "text": "Stiskněte **Otevřít E-knihu** na této stránce a vyberte `.cbz`, nebo jej přetáhněte do okna GladOffice."
+    },
+    {
+      "title": "Uložte jako EPUB",
+      "text": "Zvolte Soubor › Uložit jako… a vyberte **E-kniha EPUB (.epub)**."
+    },
+    {
+      "title": "Vyberte místo uložení",
+      "text": "Uložte EPUB."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Každý obrázek stránky uložený v EPUB jako stejný soubor, bez opětovné komprese."
+    },
+    {
+      "text": "Pořadí stránek podle názvů souborů, s čísly vyhodnocenými jako čísla."
+    },
+    {
+      "text": "První stránka jako obálka."
+    }
+  ],
+  "changes": [
+    {
+      "text": "EPUB je označen pevným rozložením (`rendition:layout` pre-paginated, bez dvojstran), jedna stránka XHTML na obrázek."
+    },
+    {
+      "text": "Obsah uvádí každou stránku podle názvu souboru obrázku."
+    },
+    {
+      "text": "Název knihy je název souboru; série, číslo a tvůrci z `ComicInfo.xml` se nepřenášejí."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Proč některé stránky chybí?",
+      "a": "Použijí se jen obrázky s příponou malými písmeny: `.jpg`, `.jpeg`, `.png`, `.gif`, `.bmp`, `.webp`, `.svg` a `.avif`. Stránka `PAGE01.JPG` se vynechá."
+    },
+    {
+      "q": "Mohu převést CBR?",
+      "a": "Ne. Komiksy CBR jsou archivy RAR, které GladOffice nečte."
+    }
+  ],
+  "related": [
+    "convert/cbz-to-pdf",
+    "convert/cbz-to-azw3",
+    "convert/epub-to-pdf",
+    "formats/cbz",
+    "formats/epub",
+    "apps/ebook"
+  ]
+}

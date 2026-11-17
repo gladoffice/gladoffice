@@ -1,0 +1,56 @@
+{
+  "title": "GIF gratis naar PNG omzetten, zonder upload | GladOffice",
+  "description": "Zet GIF op je apparaat om naar verliesvrije PNG. Kleuren en transparantie blijven; exporteer alle animatieframes als PNG's in een ZIP. Gratis, zonder account.",
+  "h1": "GIF naar PNG omzetten",
+  "lead": "Maak van GIF een PNG met exact dezelfde kleuren.",
+  "app": "image",
+  "why": {
+    "h2": "Waarom GIF naar PNG omzetten",
+    "text": "PNG verving GIF voor stilstaande webafbeeldingen: ook verliesvrij, vaak kleiner en na bewerking geschikt voor meer dan 256 kleuren en zachte transparantie. Door een stilstaande GIF naar PNG om te zetten, kun je verder werken zonder de GIF-beperkingen."
+  },
+  "steps": [
+    {
+      "title": "Open de GIF",
+      "text": "Druk op **Afbeelding openen** op deze pagina, kies Bestand › Openen… en selecteer het `.gif`-bestand. Een geanimeerde GIF opent met één laag per frame, het eerste frame onderaan."
+    },
+    {
+      "title": "Opslaan als PNG",
+      "text": "Kies voor één afbeelding Bestand › Opslaan als…, selecteer **PNG-afbeelding (.png)** bij **Opslaan als type** en kies waar je het opslaat. Kies voor alle animatieframes in plaats daarvan Bestand › Lagen exporteren als afbeeldingen…."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Elke GIF-kleur exact, omdat PNG verliesvrij is."
+    },
+    {
+      "text": "Transparante pixels blijven transparant."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Een PNG bevat één afbeelding. Opslaan als voegt de zichtbare lagen samen. Bij animatie zie je dus het bovenste frame met de onderliggende frames waar het transparant is. Verberg eerst de andere lagen om één frame op te slaan."
+    },
+    {
+      "text": "Lagen exporteren als afbeeldingen… schrijft elke laag als `frame-001.png`, `frame-002.png` enzovoort in één ZIP. De timing van de GIF-frames blijft niet behouden."
+    },
+    {
+      "text": "De PNG kan iets groter of kleiner zijn dan de GIF, afhankelijk van de afbeelding."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Geanimeerde GIF's",
+      "paragraphs": [
+        "PNG bevat één afbeelding, dus een animatie kan niet één PNG worden. De app Afbeelding opent een geanimeerde GIF met elk frame als eigen laag. Elke laag is de volledige afbeelding zoals die er op dat frame uitziet. **Bestand › Lagen exporteren als afbeeldingen…** slaat alle lagen op als genummerde PNG-bestanden in één ZIP.",
+        "De app Afbeelding kan ook geanimeerde GIF's maken: elke zichtbare laag wordt een frame met 100 ms tussenruimte, in een eindeloze lus."
+      ]
+    }
+  ],
+  "related": [
+    "convert/png-to-jpg",
+    "convert/webp-to-png",
+    "convert/bmp-to-png",
+    "formats/gif",
+    "formats/png"
+  ]
+}

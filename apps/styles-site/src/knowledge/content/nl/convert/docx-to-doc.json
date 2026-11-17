@@ -1,0 +1,71 @@
+{
+  "title": "DOCX gratis naar DOC voor Word 97-2003 omzetten | GladOffice",
+  "description": "Sla Word-DOCX op als oude Word 97-2003-.doc voor oudere Word-versies en systemen die alleen DOC accepteren. In je browser, gratis en zonder upload.",
+  "h1": "DOCX naar DOC omzetten",
+  "lead": "Sla een document op in het binaire formaat van Word 97 tot 2003. LibreOffice, gebouwd voor WebAssembly, schrijft de DOC in je browser.",
+  "app": "doc",
+  "why": {
+    "h2": "Waarom DOCX naar DOC omzetten",
+    "text": "Word 2003 en ouder kunnen DOCX zonder uitbreiding niet openen. Sommige oudere documentsystemen, rechtbanken en bedrijven vragen nog steeds `.doc`-bestanden."
+  },
+  "steps": [
+    {
+      "title": "Open je DOCX",
+      "text": "Druk op **Document openen** op deze pagina en open je `.docx` via Bestand › Openen… of door het naar het venster te slepen."
+    },
+    {
+      "title": "Opslaan als Word 97-2003-document",
+      "text": "Kies Bestand › Opslaan als…. Selecteer Word 97–2003-document (.doc) bij **Opslaan als type**. Het dialoogvenster vermeldt dat de documentconverter dit formaat schrijft."
+    },
+    {
+      "title": "Kies waar je het opslaat",
+      "text": "De eerste keer downloadt de converter ongeveer 35 MB en toont de voortgang. Daarna bewerkt het tabblad de `.doc` en blijft Opslaan DOC schrijven."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Tekst, stijlen, tabellen, afbeeldingen, kop- en voetteksten die het Word 97-2003-formaat kan bevatten, zoals LibreOffice ze schrijft."
+    },
+    {
+      "text": "Een echt Word 97-2003-bestand, een samengesteld OLE-bestand, dat opnieuw met zijn tekst opent."
+    },
+    {
+      "text": "Leesbare tekst na herhaald heen en weer omzetten tussen DOC en DOCX."
+    },
+    {
+      "text": "De oorspronkelijke `.docx`, die niet verandert."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Functies vanaf Word 2007, zoals nieuwere grafieken, SmartArt en sommige teksteffecten, worden vereenvoudigd of afbeeldingen."
+    },
+    {
+      "text": "Een met een wachtwoord beveiligd document wordt als DOC zonder wachtwoord opgeslagen."
+    },
+    {
+      "text": "De converter vermeldt nog niet wat niet is overgenomen."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Als het formaat niet wordt aangeboden",
+      "paragraphs": [
+        "Opslaan als toont DOC, ODT en RTF alleen als de documentconverter op de pagina kan draaien. Ontbreken ze, dan zit de converter niet in deze versie van GladOffice of kan hij niet in deze browser draaien. DOCX, tekstformaten en PDF-export werken nog wel."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Moet ik een DOCX-kopie bewaren?",
+      "a": "Ja, als het document nieuwere Word-functies gebruikt. DOC kan die niet allemaal bevatten, dus de DOCX blijft de volledige versie."
+    }
+  ],
+  "related": [
+    "convert/doc-to-docx",
+    "convert/docx-to-odt",
+    "convert/docx-to-rtf",
+    "formats/doc",
+    "formats/docx"
+  ]
+}

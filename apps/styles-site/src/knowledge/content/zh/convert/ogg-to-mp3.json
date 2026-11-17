@@ -1,0 +1,69 @@
+{
+  "title": "免费在浏览器中将OGG转为MP3，无需上传 | GladOffice",
+  "description": "在本机将含Vorbis或Opus音频的OGG转换为192 kbit/s立体声MP3。免费，无需上传或注册账号。了解变化和常见问题。",
+  "h1": "OGG转MP3",
+  "lead": "将Ogg Vorbis或Ogg Opus文件转换为所有播放器都接受的MP3。",
+  "app": "audio",
+  "why": {
+    "h2": "为什么将OGG转为MP3",
+    "text": "Ogg常来自游戏、自由软件、浏览器和语音应用。许多汽车音响、旧播放器和部分程序不能播放，而MP3几乎随处可播放。"
+  },
+  "steps": [
+    {
+      "title": "打开OGG文件",
+      "text": "点击本页的**打开音频**，然后选择文件 › 打开…，选取`.ogg`文件。浏览器能解码时，Ogg Vorbis和Ogg Opus都可打开。"
+    },
+    {
+      "title": "另存为MP3",
+      "text": "选择文件 › 另存为，在保存类型中选择**MP3音频(.mp3)**，然后保存。"
+    }
+  ],
+  "kept": [
+    {
+      "text": "完整音频时长。"
+    },
+    {
+      "text": "Ogg Vorbis为32、44.1或48 kHz时保留采样率。Ogg Opus始终为48 kHz，转换后仍为48 kHz。"
+    },
+    {
+      "text": "立体声通道。"
+    }
+  ],
+  "changes": [
+    {
+      "text": "声音先解码，再以192 kbit/s编码为MP3，这是第二次有损处理。"
+    },
+    {
+      "text": "不将Vorbis注释（标题、艺术家）复制到MP3。"
+    },
+    {
+      "text": "单声道文件变为立体声MP3，多于两个通道的文件只保留前两个。"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "内部是Vorbis还是Opus",
+      "paragraphs": [
+        "`.ogg`可存储Vorbis或Opus。音频应用从文件第一页读取类型，并采用正确采样率。转换时无需你事先知道具体类型。"
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "为什么OGG打不开？",
+      "a": "音频应用通过浏览器解码Ogg。如果无法解码，选项卡会显示“此浏览器无法解码”及文件名。请尝试其他当前版本的浏览器。"
+    },
+    {
+      "q": "MP3比OGG大吗？",
+      "a": "通常是。Ogg的编码比特率通常低于MP3固定使用的192 kbit/s。"
+    }
+  ],
+  "related": [
+    "convert/ogg-to-wav",
+    "convert/opus-to-mp3",
+    "convert/mp3-to-ogg",
+    "convert/m4a-to-mp3",
+    "formats/ogg",
+    "formats/mp3"
+  ]
+}

@@ -76,6 +76,8 @@ packages/templates/.render/
 /packages/fonts/hosted/
 # the model library's GLBs and thumbnails, packed the same way (docs/spec/scene3d.md)
 /packages/model-library/files/
+# the SVG asset library, its translations included (docs/spec/svg-asset-library.md, Import)
+/apps/svg/library/
 
 # Traditional Chinese dictionaries, generated from the zh ones by tools/zh-tw.mjs
 # (docs/spec/i18n.md → Traditional Chinese)
@@ -91,6 +93,7 @@ packages/templates/.render/
 /apps/sheets/src/renderer/i18n/app/zh-TW.ts
 /apps/sheets/src/renderer/i18n/dialogs/zh-TW.ts
 /apps/styles-site/src/i18n/zh-TW.ts
+/apps/styles-site/src/knowledge/i18n/zh-TW.ts
 /apps/web/site/zh-TW.ts
 /apps/web/src/i18n/zh-TW.ts
 /packages/ai-web/src/agent-attachments-locales/zh-TW.ts
@@ -123,6 +126,7 @@ packages/templates/.render/
 /apps/styles-site/src/guides/zh-TW.json
 /packages/model-library/translations/zh-TW.json
 /apps/svg/samples/translations/zh-TW.json
+/apps/styles-site/src/knowledge/content/zh-TW/
 # Template translation shards, zh-TW included (scripts/build-translations.mjs)
 packages/templates/generated/
 

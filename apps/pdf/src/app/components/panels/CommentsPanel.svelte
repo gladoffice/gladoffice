@@ -7,7 +7,7 @@
   import { annotationStore } from '@/app/stores/annotationStore';
   import { viewStore } from '@/app/stores/viewStore';
   import { annotationActions, pageAnnotations } from '@/app/annotations/annotationActions';
-  import Icon from '@/web-svelte/Icon.svelte';
+  import Icon from '@gladoffice/ui/svelte/Icon.svelte';
   import { lang, t, watch } from '@/web-svelte/reactive';
 
   const LABEL: Record<number, string> = {

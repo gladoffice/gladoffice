@@ -1,0 +1,68 @@
+{
+  "title": "Tukar TTF kepada WOFF2 percuma dalam pelayar | GladOffice",
+  "description": "Tukar fon TrueType kepada fon web WOFF2 pada peranti anda. Setiap jadual fon kekal, fail dimampatkan dengan Brotli. Percuma, tanpa muat naik atau akaun.",
+  "h1": "Tukar TTF kepada WOFF2",
+  "lead": "Buat fon web daripada fon TrueType untuk `@font-face` laman web anda.",
+  "app": "font",
+  "why": {
+    "h2": "Mengapa tukar TTF kepada WOFF2",
+    "text": "Fail TTF tidak dimampatkan. WOFF2 memampatkan fon sama dengan Brotli, jadi halaman yang menggunakannya dimuatkan lebih cepat, dan setiap pelayar semasa membacanya. Itulah sebab perkhidmatan fon menyediakan WOFF2."
+  },
+  "steps": [
+    {
+      "title": "Buka TTF anda",
+      "text": "Tekan **Buka Fon** pada halaman ini, kemudian pilih fail `.ttf`. Ia dibuka pada paparan Maklumat dengan keluarga, gaya dan bilangan glifnya."
+    },
+    {
+      "title": "Semak lesen",
+      "text": "Baca baris Lesen pada paparan Maklumat. Sesetengah lesen fon desktop tidak membenarkan penggunaan pada laman web."
+    },
+    {
+      "title": "Simpan sebagai WOFF2",
+      "text": "Pilih Fail › Simpan Sebagai…, pilih **Fon Web (.woff2)** dan pilih tempat simpanan. Fail baharu mendapat nama fon dengan `.woff2`; tab kekal pada TTF anda."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Setiap jadual fon, bait demi bait: garis bentuk, arahan penajaman glif, pelarasan jarak pasangan aksara, ciri OpenType, nama dan lesen."
+    },
+    {
+      "text": "Data fon boleh ubah: paksi dan variasi masih berfungsi dalam WOFF2."
+    },
+    {
+      "text": "Fail ialah WOFF2 standard, yang boleh dibaca pelayar."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Fail lebih kecil, tetapi kurang kecil berbanding pengekod Google: pemampat Brotli GladOffice sendiri tidak menggunakan pemodelan konteks atau kamus terbina dalam."
+    },
+    {
+      "text": "Jadual `glyf` dan `loca` disimpan tanpa transformasi glif WOFF2 yang digunakan oleh pengekod lain untuk menjimatkan ruang tambahan."
+    },
+    {
+      "text": "Tiada subset: setiap glif kekal dalam fail, jadi fon besar kekal besar."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Gunakan WOFF2 pada laman web anda",
+      "paragraphs": [
+        "Letakkan fail `.woff2` di sebelah helaian gaya dan halakan peraturan `@font-face` kepadanya dengan `format(\"woff2\")`. Anda tidak lagi memerlukan TTF gantian untuk pelayar semasa."
+      ]
+    }
+  ],
+  "related": [
+    "convert/otf-to-woff2",
+    "convert/woff-to-woff2",
+    "convert/woff2-to-ttf",
+    "formats/ttf",
+    "formats/woff2"
+  ],
+  "faq": [
+    {
+      "q": "Bolehkah saya menukar koleksi fon TTC?",
+      "a": "Tidak. Aplikasi Fon membuka fon tunggal sahaja dan menyatakan \"Koleksi fon tidak disokong.\""
+    }
+  ]
+}

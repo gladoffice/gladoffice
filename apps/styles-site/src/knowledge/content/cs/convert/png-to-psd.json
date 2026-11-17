@@ -1,0 +1,71 @@
+{
+  "title": "PNG do PSD zdarma, s vrstvami, bez nahrávání | GladOffice",
+  "description": "Převeďte PNG na vrstvené Photoshop PSD na svém zařízení. Přidejte obrázky jako vrstvy a zachovejte průhlednost. Zdarma, bez nahrávání a účtu. Postup a odpovědi.",
+  "h1": "Převod PNG na PSD",
+  "lead": "Vytvořte soubor Photoshop z jednoho či více obrázků PNG, každý na vlastní vrstvě.",
+  "app": "image",
+  "why": {
+    "h2": "Proč převádět PNG na PSD",
+    "text": "Návrháři a tiskárny často požadují PSD, aby mohli přesouvat, skrývat a upravovat části obrázku. PSD uchovává samostatné vrstvy; PNG je jeden sloučený obrázek. Umístěním jednotlivých PNG do vrstev jim dáte soubor, se kterým mohou pracovat."
+  },
+  "steps": [
+    {
+      "title": "Otevřete PNG",
+      "text": "Na této stránce stiskněte **Otevřít Obrázek**, zvolte Soubor › Otevřít… a vyberte soubor `.png`. Otevře se jako jedna vrstva s názvem **Pozadí**."
+    },
+    {
+      "title": "Přidejte další obrázky jako vrstvy",
+      "text": "Pro spojení obrázků použijte v seznamu vrstev **Přidat obrázek jako vrstvu**. Každý obrázek se stane vlastní vrstvou, vystředěnou a případně zmenšenou, aby se vešel. Přejmenujte vrstvy, změňte jejich pořadí a nastavte krytí podle potřeby."
+    },
+    {
+      "title": "Uložte jako PSD",
+      "text": "Zvolte Soubor › Uložit jako…, v poli **Uložit jako typ** vyberte **Obrázek Photoshop s vrstvami (.psd)** a zvolte místo uložení."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Každá vrstva s názvem, viditelností, krytím a pixely."
+    },
+    {
+      "text": "Režimy prolnutí, masky vrstev a skupiny přidané v aplikaci Obrázek."
+    },
+    {
+      "text": "Průhlednost každé vrstvy."
+    },
+    {
+      "text": "Sloučená kopie celého obrázku pro programy, které čtou jen ji."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Z jednoho PNG vznikne PSD s jedinou vrstvou; PSD se automaticky nerozdělí na části."
+    },
+    {
+      "text": "PSD má 8 bitů na kanál v RGB a 16bitové PNG se omezí na 8."
+    },
+    {
+      "text": "Obrázky s delší stranou přes 4096 pixelů se při otevření zmenší na 4096."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Otevření PSD jinde",
+      "paragraphs": [
+        "PSD zapisuje ag-psd, otevřená knihovna pro PSD, a aplikace Obrázek ho načte zpět i s vrstvami. Každá vrstva pokrývá celý obrázek s posunem 0, takže si vrstvy zachovají místo v každém programu, který čte vrstvy PSD."
+      ]
+    }
+  ],
+  "related": [
+    "convert/psd-to-png",
+    "convert/psd-to-jpg",
+    "convert/png-to-tiff",
+    "formats/png",
+    "formats/psd"
+  ],
+  "faq": [
+    {
+      "q": "Rozdělí aplikace Obrázek můj obrázek na vrstvy?",
+      "a": "Ne. Sloučené PNG zůstane jednou vrstvou. Před uložením můžete zkopírovat vybranou část do vlastní vrstvy přes **Vrstva kopírováním**."
+    }
+  ]
+}

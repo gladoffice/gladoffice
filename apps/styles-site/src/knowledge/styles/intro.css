@@ -16,9 +16,6 @@
   gap: 16px;
 }
 .glad-line {
-  display: flex;
-  align-items: center;
-  gap: 12px;
   margin: 0;
   font-family: var(--display);
   font-stretch: 92%;
@@ -27,16 +24,18 @@
   line-height: 1.25;
   letter-spacing: -0.01em;
 }
-.glad-line .mark {
-  flex: none;
+/* the logo and the name: one link home, no underline, the smile redrawn on hover and focus
+   by the top bar's rule (topbar.css, .gladoffice-logo-link) */
+.glad-brand {
+  color: inherit;
+  text-decoration: none;
+}
+.glad-brand .gladoffice-logo-mark {
+  display: inline-block;
   width: 1.4em;
   height: 1.4em;
-}
-.mark .ring {
-  stroke: var(--brand-ring);
-}
-.mark .smile {
-  stroke: var(--brand-smile);
+  margin-inline-end: 12px;
+  vertical-align: middle;
 }
 .glad-toggle {
   flex: none;

@@ -1,0 +1,77 @@
+{
+  "title": "Keynote gratis naar PowerPoint omzetten, zonder Mac | GladOffice",
+  "description": "Zet Apple Keynote-KEY in je browser op Windows, Linux of Chromebook om naar PowerPoint PPTX. Zonder Mac, upload of account. Stappen en beperkingen.",
+  "h1": "Keynote naar PowerPoint omzetten",
+  "lead": "Open een Apple Keynote-bestand op een computer die geen Mac is en sla het op als PowerPoint-presentatie.",
+  "app": "slides",
+  "why": {
+    "h2": "Waarom Keynote naar PowerPoint omzetten",
+    "text": "Keynote draait alleen op Apple-apparaten en het `.key`-formaat is niet gepubliceerd. Stuurt iemand je een Keynote-presentatie terwijl je Windows of Linux gebruikt, dan is PPTX de versie die je kunt openen, bewerken en presenteren."
+  },
+  "steps": [
+    {
+      "title": "Open het Keynote-bestand",
+      "text": "Druk op **Presentatie openen** op deze pagina, kies Bestand › Openen… en selecteer de `.key`. De kantoorconverter leest die en opent een PowerPoint-kopie met dezelfde naam, eindigend op `.pptx`."
+    },
+    {
+      "title": "Controleer de dia's",
+      "text": "Bekijk de presentatie. De balk boven de dia's vermeldt wat de editor bij benadering heeft geïmporteerd."
+    },
+    {
+      "title": "Opslaan als PPTX",
+      "text": "Druk op Opslaan (Ctrl+S). De eerste keer wordt om de locatie gevraagd en een `.pptx` geschreven. Het `.key`-bestand verandert nooit."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Wat de Keynote-import van de converter leest: de converter is LibreOffice gebouwd voor de browser en de presentatiemodule bevat een Keynote-filter."
+    },
+    {
+      "text": "Je oorspronkelijke `.key`-bestand, ongewijzigd."
+    },
+    {
+      "text": "Alles wat je daarna bewerkt, wordt opgeslagen als standaard PowerPoint-XML die Keynote, PowerPoint en Impress openen."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Het Keynote-formaat is niet openbaar, dus de import is een reconstructie. Vergelijk het resultaat zo mogelijk met het origineel."
+    },
+    {
+      "text": "GladOffice kan niet terug naar `.key` opslaan."
+    },
+    {
+      "text": "Lettertypen die alleen op Apple-apparaten staan, worden met een vergelijkbaar lettertype weergegeven en in de importdetails genoemd."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Als je een Mac hebt",
+      "paragraphs": [
+        "Keynote zelf exporteert PowerPoint via Archief › Exporteer naar › PowerPoint. Dat is de meest getrouwe omzetting, omdat Keynote zijn eigen formaat kent. GladOffice is bedoeld voor als je geen Apple-apparaat bij de hand hebt."
+      ]
+    },
+    {
+      "h2": "Pages en Numbers",
+      "list": [
+        {
+          "text": "Apple Pages- en Numbers-bestanden openen nog niet. Ondersteuning volgt in de Beta-release.",
+          "coming": true
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Wat als het bestand niet opent?",
+      "a": "Als de converter hier niet beschikbaar is of het bestand niet kan lezen, meldt de app dat. Exporteren vanuit Keynote op een Mac is dan de oplossing."
+    }
+  ],
+  "related": [
+    "convert/ppt-to-pptx",
+    "convert/odp-to-pptx",
+    "convert/pptx-to-pdf",
+    "formats/key",
+    "formats/pptx"
+  ]
+}

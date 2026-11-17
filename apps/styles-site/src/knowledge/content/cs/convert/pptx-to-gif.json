@@ -1,0 +1,62 @@
+{
+  "title": "PowerPoint na animovaný GIF zdarma, bez nahrávání | GladOffice",
+  "description": "Převeďte snímky PPTX na animovaný GIF ve smyčce v prohlížeči, s animacemi a přechody. Zvolte velikost a snímkovou frekvenci. Zdarma, bez nahrávání a účtu.",
+  "h1": "Převést PowerPoint na animovaný GIF",
+  "lead": "Vytvořte GIF snímků ve smyčce s jejich animacemi, který hraje všude, kam lze vložit obrázek.",
+  "app": "slides",
+  "why": {
+    "h2": "Proč vytvořit GIF ze snímků",
+    "text": "Animovaný GIF se sám přehrává v e-mailech, chatech, dokumentech a webových stránkách, které nepřijímají video, a opakuje se donekonečna. Hodí se pro krátkou sekvenci několika snímků."
+  },
+  "steps": [
+    {
+      "title": "Otevřete prezentaci",
+      "text": "Na této stránce stiskněte **Otevřít Prezentaci**, zvolte Soubor › Otevřít… a vyberte prezentaci. Pro krátký GIF přejděte na jeden snímek nebo skryjte snímky, které nepotřebujete."
+    },
+    {
+      "title": "Vyberte Animovaný GIF",
+      "text": "Zvolte Soubor › Exportovat návrh a vyberte **Animovaný GIF**. Zvolte rozlišení 360, 480 nebo 720, 10 nebo 15 fps, počet sekund na snímek a Stránky."
+    },
+    {
+      "title": "Exportujte",
+      "text": "Stiskněte **Exportovat** a vyberte, kam uložit `.gif`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Animace a přechody přehrané stejně jako při předvádění."
+    },
+    {
+      "text": "Poměr stran snímku při rozlišení zvoleném pro kratší stranu."
+    },
+    {
+      "text": "Nekonečná smyčka, jakou GIF obvykle používá."
+    }
+  ],
+  "changes": [
+    {
+      "text": "GIF má nejvýše 256 barev na snímek, takže fotografie a barevné přechody vykazují pruhy."
+    },
+    {
+      "text": "Bez zvuku: GIF nemůže obsahovat audio."
+    },
+    {
+      "text": "Soubory GIF rychle rostou. Dialog varuje nad přibližně 15 MB a doporučí místo toho video."
+    },
+    {
+      "text": "Snímky, které se nemění, se sloučí do jednoho delšího snímku, což udržuje nehybné snímky prezentace malé."
+    }
+  ],
+  "related": [
+    "convert/pptx-to-mp4",
+    "convert/pptx-to-png",
+    "convert/pptx-to-html",
+    "formats/gif"
+  ],
+  "faq": [
+    {
+      "q": "Jak udržím GIF malý?",
+      "a": "Použijte 360 nebo 480 a 10 fps, exportujte jen potřebné snímky a nastavte krátkou dobu na snímek."
+    }
+  ]
+}

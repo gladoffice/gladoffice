@@ -1,0 +1,71 @@
+{
+  "title": "Tukar TSV kepada Excel XLSX percuma | GladOffice",
+  "description": "Tukar TSV dipisahkan tab kepada buku kerja Excel dalam pelayar. Tab sentiasa memisahkan lajur, ID mengekalkan sifar awal. Percuma, tanpa muat naik.",
+  "h1": "Tukar TSV kepada XLSX",
+  "lead": "Buka eksport dipisahkan tab sebagai helaian, formatkannya dan simpan sebagai buku kerja Excel.",
+  "app": "sheet",
+  "why": {
+    "h2": "Mengapa tukar TSV kepada XLSX",
+    "text": "Pangkalan data, alat analisis dan instrumen makmal sering mengeksport TSV. Sebagai buku kerja, data boleh membawa formula, pemformatan, penapis, carta dan helaian tambahan, serta dibuka dalam Excel oleh rakan sekerja dengan klik dua kali."
+  },
+  "steps": [
+    {
+      "title": "Buka fail TSV",
+      "text": "Tekan **Buka Hamparan** pada halaman ini, kemudian pilih Fail › Buka… atau lepaskan fail `.tsv` pada tetingkap."
+    },
+    {
+      "title": "Simpan sebagai XLSX",
+      "text": "Pilih Fail › Simpan Sebagai…. Dalam senarai **Simpan sebagai jenis**, pilih Buku Kerja Excel (.xlsx), kemudian pilih tempat simpanan."
+    },
+    {
+      "title": "Teruskan dalam buku kerja",
+      "text": "Tab dibuka semula pada `.xlsx`, jadi pemformatan dan formula yang anda tambah mulai sekarang dikekalkan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Setiap lajur tepat seperti dipisahkan tab, walaupun medan mengandungi koma atau koma bernoktah, kerana `.tsv` sentiasa menggunakan tab."
+    },
+    {
+      "text": "Nombor biasa sebagai nombor yang boleh dikira."
+    },
+    {
+      "text": "ID sampel, kod dan nombor telefon dengan sifar awal atau lebih daripada 15 digit, dikekalkan sebagai teks."
+    },
+    {
+      "text": "Sehingga 1,048,576 baris dan 16,384 lajur."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Tarikh dibaca sebagai teks dan mengekalkan bentuk asal tepat."
+    },
+    {
+      "text": "Nombor dengan koma perpuluhan, seperti `3,14`, kekal teks."
+    },
+    {
+      "text": "Baris selepas 1,048,576 tidak dibuka, dan aplikasi memaklumkan anda."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Apa berlaku jika saya menekan Simpan dan bukan Simpan Sebagai?",
+      "a": "Simpan menulis `.tsv` semula. Apabila helaian mempunyai formula atau pemformatan, dialog terlebih dahulu menawarkan **Simpan sebagai .xlsx**, yang melakukan perkara sama seperti Simpan Sebagai."
+    },
+    {
+      "q": "Fail saya dipisahkan tab tetapi berakhir .txt. Apa perlu dilakukan?",
+      "a": "Namakan semula kepada `.tsv` dan buka; jika tidak, `.txt` dibuka sebagai teks biasa dalam [Kod & Teks](apps/text). Atau dalam buku kerja terbuka, pilih Data › Daripada Teks/CSV, yang turut menerima `.txt`."
+    },
+    {
+      "q": "Bolehkah saya menambah TSV kepada buku kerja sedia ada?",
+      "a": "Ya. Buka buku kerja, pilih sel dan pilih Data › Daripada Teks/CSV. Ia mengimport sehingga 50,000 sel."
+    }
+  ],
+  "related": [
+    "convert/csv-to-xlsx",
+    "convert/tsv-to-csv",
+    "convert/xlsx-to-csv",
+    "formats/tsv",
+    "formats/xlsx"
+  ]
+}

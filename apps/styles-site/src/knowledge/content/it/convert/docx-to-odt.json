@@ -1,0 +1,65 @@
+{
+  "title": "Converti DOCX in ODT gratis, Word in OpenDocument | GladOffice",
+  "description": "Salva un DOCX Word come OpenDocument Text per LibreOffice o un requisito ODF. Opera nel browser senza caricamenti. Gratis, senza account.",
+  "h1": "Converti DOCX in ODT",
+  "lead": "Salva un documento Word nel formato aperto OpenDocument. LibreOffice, compilato per WebAssembly, scrive l'ODT all'interno del browser.",
+  "app": "doc",
+  "why": {
+    "h2": "Perché convertire DOCX in ODT",
+    "text": "ODT è uno standard ISO e il formato predefinito di LibreOffice. Alcune pubbliche amministrazioni richiedono OpenDocument per i documenti ricevuti o pubblicati e chi usa LibreOffice ottiene il risultato più fedele nel suo formato nativo."
+  },
+  "steps": [
+    {
+      "title": "Apri il file Word",
+      "text": "Premi **Apri Documento** su questa pagina, poi scegli File › Apri… oppure trascina il file `.docx` nella finestra."
+    },
+    {
+      "title": "Salva come Testo OpenDocument",
+      "text": "Scegli File › Salva con nome…. In **Tipo di file**, seleziona Testo OpenDocument (.odt). La finestra indica che questo formato viene scritto dal convertitore di documenti."
+    },
+    {
+      "title": "Scegli dove salvare",
+      "text": "La prima volta il convertitore scarica circa 35 MB e mostra l'avanzamento. La scheda modifica poi il nuovo `.odt` e Salva mantiene quel formato."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Testo, stili, tabelle, immagini, intestazioni e piè di pagina, come scritti da LibreOffice in ODT."
+    },
+    {
+      "text": "Un vero file OpenDocument: uno ZIP con `mimetype` uguale a `application/vnd.oasis.opendocument.text`, che si riapre con il suo testo."
+    },
+    {
+      "text": "Il `.docx` originale, che non viene modificato."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Alcune formattazioni possono cambiare, come indica la finestra Salva con nome, e il convertitore non elenca ancora ciò che non è stato trasferito."
+    },
+    {
+      "text": "Un file Word con password di apertura viene salvato come ODT senza password e l'app te lo segnala."
+    },
+    {
+      "text": "Le macro di un DOCM non vengono scritte nell'ODT."
+    },
+    {
+      "text": "La cronologia Annulla e la conversazione AI della scheda terminano con Salva con nome, perché la scheda riapre il nuovo file."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Quando Testo OpenDocument non è disponibile",
+      "paragraphs": [
+        "Salva con nome elenca ODT, DOC e RTF solo quando il convertitore di documenti può essere eseguito nella pagina. Se l'elenco non li mostra, il convertitore non fa parte di questa copia di GladOffice o non funziona nel browser; DOCX, formati di testo ed esportazione PDF restano disponibili."
+      ]
+    }
+  ],
+  "related": [
+    "convert/odt-to-docx",
+    "convert/docx-to-rtf",
+    "convert/docx-to-pdf",
+    "formats/odt",
+    "formats/docx"
+  ]
+}

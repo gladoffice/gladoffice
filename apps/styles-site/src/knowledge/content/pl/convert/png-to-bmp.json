@@ -1,0 +1,61 @@
+{
+  "title": "PNG na BMP za darmo, bez wysyłania | GladOffice",
+  "description": "Konwertuj PNG na 32-bitowe bitmapy BMP na swoim urządzeniu dla programów i urządzeń wymagających BMP. Bezstratnie, z przezroczystością. Bezpłatnie.",
+  "h1": "Konwersja PNG na BMP",
+  "lead": "Utwórz BMP z PNG, gdy starszy program, maszyna lub urządzenie wymaga bitmapy Windows. Aplikacja Obraz zapisuje ją bezstratnie.",
+  "app": "image",
+  "why": {
+    "h2": "Po co konwertować PNG na BMP",
+    "text": "Niektóre starsze programy Windows i małe urządzenia z własnymi ekranami odczytują BMP, ale nie PNG, ponieważ BMP nie wymaga dekompresji. Konwersja zachowuje każdy piksel."
+  },
+  "steps": [
+    {
+      "title": "Otwórz PNG",
+      "text": "Naciśnij **Otwórz Obraz** na tej stronie, a następnie wybierz Plik › Otwórz… i plik `.png`."
+    },
+    {
+      "title": "Zapisz jako BMP",
+      "text": "Wybierz Plik › Zapisz jako…, **Obraz BMP (.bmp)** w polu **Zapisz jako typ** i miejsce zapisu."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Każdy piksel dokładnie: BMP jest nieskompresowany i bezstratny."
+    },
+    {
+      "text": "Przezroczystość, zapisana w kanale alfa BMP."
+    },
+    {
+      "text": "Twoje zmiany, ze wszystkimi widocznymi warstwami spłaszczonymi do jednego obrazu."
+    }
+  ],
+  "changes": [
+    {
+      "text": "BMP jest nieskompresowany, 4 bajty na piksel, więc jest znacznie większy niż PNG: obraz 1920 × 1080 zajmuje około 8 MB."
+    },
+    {
+      "text": "Aplikacja Obraz zapisuje jeden rodzaj BMP: 32-bitowy z nagłówkiem wersji 4. Nie zapisuje 24-bitowych, 8-bitowych ani skompresowanych BMP."
+    },
+    {
+      "text": "16-bitowy PNG jest zapisywany z 8 bitami na kanał."
+    },
+    {
+      "text": "Tekst zapisany w PNG (tytuł, autor, program) nie jest kopiowany."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Gdy program źle wyświetla przezroczyste obszary",
+      "paragraphs": [
+        "Nie każdy program odczytuje kanał alfa 32-bitowego BMP. Program, który go ignoruje, pokazuje przezroczyste obszary w innym kolorze, często czarnym. Jeśli tak się stanie, przed zapisem dodaj jednolite tło, np. nową warstwę wypełnioną kolorem i przesuniętą pod obraz."
+      ]
+    }
+  ],
+  "related": [
+    "convert/bmp-to-png",
+    "convert/jpg-to-bmp",
+    "convert/png-to-ico",
+    "formats/png",
+    "formats/bmp"
+  ]
+}

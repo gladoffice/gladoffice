@@ -1,0 +1,74 @@
+{
+  "title": "IPYNB do PY: zápisník na skript Python zdarma | GladOffice",
+  "description": "Získejte kód zápisníku Jupyter v jednom souboru .py se značkami buněk # %% a Markdownem v komentářích. V prohlížeči, bez Jupyteru a nahrávání.",
+  "h1": "Převést IPYNB na skript Python",
+  "lead": "Převeďte zápisník Jupyter na soubor `.py`, který můžete spouštět, kontrolovat a verzovat. Každá buňka zůstane označená, takže ji editory dál dokážou spouštět samostatně.",
+  "app": "notebook",
+  "why": {
+    "h2": "Proč převést zápisník na skript",
+    "text": "Skript běží v samotném Pythonu bez Jupyteru. Také se snáze porovnává a kontroluje: soubor `.ipynb` je JSON s uloženými výstupy a obrázky, takže změny v něm jsou špatně čitelné."
+  },
+  "steps": [
+    {
+      "title": "Vyberte zápisník",
+      "text": "Na této stránce stiskněte **Otevřít Zápisník** a vyberte soubor `.ipynb`, nebo ho přetáhněte do okna GladOffice."
+    },
+    {
+      "title": "Uložte jako skript Python",
+      "text": "Zvolte Soubor › Uložit jako… a v seznamu Uložit jako typ vyberte **Skript Python (.py)**."
+    },
+    {
+      "title": "Otevřete skript",
+      "text": "Soubor `.py` dostane název zápisníku. Otevřete ho v [aplikaci Kód a text](apps/text) nebo ve vlastním editoru."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Zdrojový kód všech buněk kódu v původním pořadí."
+    },
+    {
+      "text": "Hranice buněk jako řádek `# %%` před každou buňkou kódu."
+    },
+    {
+      "text": "Buňky Markdown jako komentáře `#` pod řádkem `# %% [markdown]`."
+    },
+    {
+      "text": "Nezpracované buňky jako komentáře pod řádkem `# %% [raw]`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Výstupy se nezapisují: žádné textové výsledky, tabulky ani grafy."
+    },
+    {
+      "text": "Počty spuštění se zahodí."
+    },
+    {
+      "text": "Obrázky připojené k buňkám Markdown se vynechají."
+    },
+    {
+      "text": "Speciální příkazy Jupyteru jako `%matplotlib inline` a řádky shellu jako `!pip install` zůstanou beze změny. Samotný Python je neumí spustit, takže je před spuštěním skriptu odstraňte nebo upravte."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Formát buněk # %%",
+      "paragraphs": [
+        "Řádek začínající `# %%` označuje začátek buňky. Python ho bere jako komentář, takže skript běží běžným způsobem odshora dolů. VS Code, Spyder a další editory u každé značky zobrazují ovládací prvek Spustit buňku a Jupytext umí takový soubor převést zpět na zápisník."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Funguje to i pro zápisníky R nebo Julia?",
+      "a": "Soubor má vždy příponu `.py` a značky `# %%`. Kód každé buňky se kopíruje beze změny, takže u zápisníku R nebo Julia přejmenujte soubor na `.r` nebo `.jl`."
+    }
+  ],
+  "related": [
+    "convert/ipynb-to-html",
+    "convert/ipynb-to-pdf",
+    "formats/ipynb",
+    "formats/py",
+    "apps/notebook"
+  ]
+}

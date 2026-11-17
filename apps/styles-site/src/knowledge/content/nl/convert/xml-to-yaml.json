@@ -1,0 +1,78 @@
+{
+  "title": "XML gratis naar YAML omzetten, zonder upload | GladOffice",
+  "description": "Zet XML om naar YAML met attributen als @name-sleutels en herhaalde elementen als lijsten. Gratis, in je browser, zonder upload. Omzettingsregels en verlies.",
+  "h1": "XML naar YAML omzetten",
+  "lead": "Zet XML om naar YAML die gemakkelijker te lezen en bewerken is. Elementen worden sleutels.",
+  "app": "text",
+  "why": {
+    "h2": "Waarom XML naar YAML omzetten",
+    "text": "Oudere systemen exporteren instellingen en gegevens als XML, terwijl nieuwere tools YAML lezen. YAML toont dezelfde boom met inspringing in plaats van sluittags, waardoor die korter en gemakkelijker te lezen is."
+  },
+  "steps": [
+    {
+      "title": "Je XML-bestand openen",
+      "text": "Druk op **Code en tekst openen** op deze pagina, kies vervolgens Bestand › Openen… en selecteer het `.xml`-bestand of sleep het op het venster."
+    },
+    {
+      "title": "Opslaan als YAML",
+      "text": "Kies Bestand › Opslaan als… en vervolgens **YAML (.yaml)** in de lijst Opslaan als type."
+    },
+    {
+      "title": "Kiezen waar je opslaat",
+      "text": "De YAML wordt als nieuw bestand geschreven; het tabblad blijft op je XML."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Het hoofdelement als bovenste sleutel en elk kind-element onder zijn bovenliggende element op naam."
+    },
+    {
+      "text": "Attributen, als sleutels die beginnen met `@`, zoals `\"@id\": \"1\"`."
+    },
+    {
+      "text": "Herhaalde elementen, zoals meerdere `<book>`-elementen, als één lijst."
+    },
+    {
+      "text": "Tekst en CDATA-secties. Een element met alleen tekst wordt een gewone waarde; naast attributen of kind-elementen blijft de tekst bewaard onder `#text`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Opmerkingen, verwerkingsinstructies en de XML-declaratie worden weggelaten."
+    },
+    {
+      "text": "Elke waarde is tekst. Een getal zoals `1` wordt geschreven als `\"1\"` tussen aanhalingstekens, zodat YAML-lezers het niet als getal opvatten."
+    },
+    {
+      "text": "Spaties rond tekst worden verwijderd en wanneer een element tekst en kind-elementen mengt, wordt de tekst samengevoegd tot één `#text`-waarde en gaat de plaats tussen de kind-elementen verloren."
+    },
+    {
+      "text": "Woorden zoals `yes` en `no` worden zonder aanhalingstekens geschreven. YAML 1.2-lezers lezen ze als tekst, maar YAML 1.1-lezers zoals PyYAML lezen ze als waar en onwaar."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Een voorbeeld",
+      "paragraphs": [
+        "`<library><book id=\"1\">Alpha</book><book id=\"2\"><title>Beta</title></book></library>` wordt een sleutel `library` met een lijst `book` van twee items. Het eerste item heeft `\"@id\": \"1\"` en `\"#text\": Alpha`, het tweede `\"@id\": \"2\"` en `title: Beta`."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Wat gebeurt er als de XML niet correct is opgebouwd?",
+      "a": "Er wordt niets geschreven. De statusregel toont `Niet opgeslagen als YAML:` met de melding van de browserparser, die de regel en kolom vermeldt."
+    },
+    {
+      "q": "Blijven namespaces behouden?",
+      "a": "Het voorvoegsel blijft deel van de naam, dus `<dc:title>` wordt de sleutel `dc:title`. Namespacedeclaraties zoals `xmlns:dc` worden `@`-sleutels net als andere attributen."
+    }
+  ],
+  "related": [
+    "convert/xml-to-json",
+    "convert/json-to-yaml",
+    "convert/yaml-to-json",
+    "formats/xml",
+    "formats/yaml"
+  ]
+}

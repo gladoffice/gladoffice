@@ -10,23 +10,18 @@ import {
   type OpCatalogBody,
   type OpFailure,
 } from '@gladoffice/platform/op-catalog'
-import { effectsOf } from '../animation/effects'
 import { listedSteps } from '../animation/timeline'
 import { soundSummary } from '../sound/sounds'
 import { sectionRanges } from '../sections/sections'
 import type {
   ArtboardDocument,
-  BackgroundImage,
   CanvasElement,
   DocKind,
   DocTheme,
-  ElementAnimation,
   Fill,
   GroupElement,
   NumberStyle,
   Page,
-  Shadow,
-  TextParagraph,
 } from '../types'
 import { NEUTRAL_FILTERS } from '../types'
 import { replaceText, setParagraphs, setPlainText } from '../text/runs'
@@ -34,15 +29,16 @@ import { createImage, createLine, createPage, createShape, createText } from '..
 import { fillFields, pageFields } from '../utils/bulk'
 import { clonePageMappingIds, resizeDocument } from '../utils/resize'
 import { setShapeFill } from '../utils/fills'
-import { cellBoxes } from '../utils/table'
 import { themeOf } from '../utils/theme'
-import { MASKS } from '../utils/mask'
-import { isSlot, newImageSource, slotSummary } from '../media/slot'
+import { MASKS, RADIUS_HINT } from '../utils/mask'
+import { newImageSource } from '../media/slot'
 import { lookSnapshot, markChanges } from '../utils/custom'
 import { setBackgroundFill } from '../utils/background'
 import { addRamp } from '../utils/ramp'
 import { parseColor } from '../utils/color'
 import { isShapeId, resolveShapeId, SHAPE_NAMES } from '../data/shapes'
+import { pictureSummary, summarize, type ElementSummary } from './element-summary'
+import * as interactive from './interactive-ops'
 import { ARRANGE_OP_SCHEMAS, applyArrangeOp } from './arrange-ops'
 import { COMPOSITE_GUIDE, COMPOSITE_KEYS, COMPOSITE_SETTABLE } from './composite-fields'
 import { NUMBER_STYLES } from '../text/list'
@@ -105,43 +101,7 @@ const EMBED_ERRORS: Record<EmbedError, string> = {
 
 // ── reading ────────────────────────────────────────────────────────────
 
-export interface ElementSummary {
-  id: string
-  type: CanvasElement['type']
-  name?: string
-  /** its template role (title, subtitle, body, …) */
-  role?: string
-  x: number
-  y: number
-  width: number
-  height: number
-  rotation?: number
-  opacity?: number
-  locked?: boolean
-  hidden?: boolean
-  text?: string
-  paragraphs?: TextParagraph[]
-  font?: string
-  color?: string
-  fill?: Fill
-  stroke?: string
-  shape?: string
-  src?: string
-  /** a picture's filters that change it */
-  filters?: Record<string, number>
-  link?: unknown
-  animations?: (Omit<ElementAnimation, 'sound'> & { sound?: ReturnType<typeof soundSummary> })[]
-  shadow?: Shadow
-  glow?: unknown
-  softEdge?: number
-  reflection?: unknown
-  pictureFill?: string
-  table?: { rows: number; cols: number; style?: string; cells: string[][] }
-  chart?: unknown
-  /** a 3D model's orbit camera */
-  camera?: unknown
-  children?: ElementSummary[]
-}
+export type { ElementSummary }
 
 export interface PageSummary {
   index: number
@@ -159,110 +119,6 @@ export interface PageSummary {
   animationSteps?: { id: string; index: number; effect: string; on: 'click' | 'auto' }[]
   fields: string[]
   elements: ElementSummary[]
-}
-
-function round(n: number): number {
-  return Math.round(n * 100) / 100
-}
-
-/** An image source an agent can read: data URLs are summarized, not echoed. */
-function srcSummary(src: string): string {
-  if (!src) return '(placeholder)'
-  const data = /^data:([^;,]+)[^,]*,/.exec(src)
-  if (data)
-    return `${data[1]} data URL (${Math.round(((src.length - data[0].length) * 0.75) / 1024)} KB)`
-  return src
-}
-
-const pictureSummary = (p: BackgroundImage) =>
-  `${srcSummary(p.src)}, ${p.mode}${p.transparency ? `, ${Math.round(p.transparency * 100)}% transparent` : ''}`
-
-/** a table cell's text as design read shows it (bounded) */
-const cellSummary = (text: string) => (text.length > 200 ? `${text.slice(0, 200)}…` : text)
-
-function summarize(el: CanvasElement): ElementSummary {
-  const out: ElementSummary = {
-    id: el.id,
-    type: el.type,
-    ...(el.name ? { name: el.name } : {}),
-    ...(el.role ? { role: el.role } : {}),
-    x: round(el.x),
-    y: round(el.y),
-    width: round(el.width),
-    height: round(el.height),
-    ...(el.rotation ? { rotation: round(el.rotation) } : {}),
-    ...(el.opacity !== 1 ? { opacity: el.opacity } : {}),
-    ...(el.locked ? { locked: true } : {}),
-    ...(el.hidden ? { hidden: true } : {}),
-    ...(el.link ? { link: el.link } : {}),
-    // a sound shows as its id, an imported one by its name (never its bytes)
-    ...(effectsOf(el).length
-      ? {
-          animations: effectsOf(el).map((a) =>
-            a.sound ? { ...a, sound: soundSummary(a.sound) } : a,
-          ),
-        }
-      : {}),
-  }
-  const fx = el as Partial<Record<'shadow' | 'glow' | 'softEdge' | 'reflection', never>>
-  for (const key of ['shadow', 'glow', 'softEdge', 'reflection'] as const)
-    if (fx[key] !== undefined) out[key] = fx[key]
-  switch (el.type) {
-    case 'text':
-      out.text = el.text
-      if (el.paragraphs) out.paragraphs = el.paragraphs
-      out.font = `${el.fontFamily} ${el.fontSize}px ${el.fontWeight}${el.italic ? ' italic' : ''}`
-      out.color = el.color
-      break
-    case 'shape':
-      out.shape = el.shapeId
-      out.fill = el.fill
-      if (el.fillImage) out.pictureFill = pictureSummary(el.fillImage)
-      if (el.strokeWidth > 0 && el.stroke) out.stroke = el.stroke
-      break
-    case 'line':
-      out.stroke = el.stroke
-      break
-    case 'image': {
-      out.src = isSlot(el) ? slotSummary(el, srcSummary(el.src)) : srcSummary(el.src)
-      // only the filters that change the picture
-      const filters = Object.entries(el.filters ?? {}).filter(
-        ([key, value]) => value !== NEUTRAL_FILTERS[key as keyof typeof NEUTRAL_FILTERS],
-      )
-      if (filters.length) out.filters = Object.fromEntries(filters)
-      break
-    }
-    case 'model3d':
-      out.src = srcSummary(el.src)
-      out.camera = el.camera
-      break
-    case 'group':
-      out.children = el.children.map(summarize)
-      break
-    case 'table': {
-      const cells = el.rows.map(() => el.columns.map(() => ''))
-      for (const box of cellBoxes(el)) cells[box.row]![box.col] = cellSummary(box.cell.text)
-      out.table = {
-        rows: el.rows.length,
-        cols: el.columns.length,
-        ...(el.look ? { style: el.look.style } : {}),
-        cells,
-      }
-      break
-    }
-    case 'chart': {
-      const { type, categories, series, title, legend } = el.chart
-      out.chart = {
-        type,
-        categories,
-        series: series.map((s) => ({ name: s.name, values: s.values })),
-        ...(title ? { title } : {}),
-        legend,
-      }
-      break
-    }
-  }
-  return out
 }
 
 interface DesignSummary {
@@ -548,6 +404,8 @@ const OWN_OP: Record<string, string> = {
   rows: 'setTableCell / tableStructure / tableMerge',
   look: 'setTableStyle',
   chart: 'setChartData',
+  calc: 'setInteractive',
+  fieldName: 'setInteractive (name)',
   // the read summary's shorthand and a line's end points, as models write them
   font: 'fontFamily, fontSize, fontWeight',
   x1: 'x, y, width and rotation',
@@ -567,7 +425,7 @@ function foreignFields(type: CanvasElement['type'], set: object): string | null 
   if (type === 'group') own.delete('blend') // a group's parts would blend with each other
   const bad = Object.keys(set).filter((k) => !own.has(k))
   if (!bad.length) return null
-  return `a ${type} element takes no ${bad.join(', ')} (its fields: ${[...own].join(', ')})`
+  return `a ${type} element takes no ${bad.join(', ')} (its fields: ${[...own].join(', ')})${bad.includes('radius') ? `; ${RADIUS_HINT}` : ''}`
 }
 
 /** Write checked fields on an element: text and shape fills through the editor's own setters. */
@@ -839,6 +697,7 @@ const OP_SCHEMAS = {
   ...ARRANGE_OP_SCHEMAS,
   ...MODEL3D_OP_SCHEMAS,
   ...TABLE_OP_SCHEMAS,
+  ...interactive.INTERACTIVE_OP_SCHEMAS,
   ...SLIDE_OP_SCHEMAS,
 } as const
 
@@ -855,6 +714,9 @@ const GROUPS: { name: string; summary: string; ops: DesignOpName[] }[] = [
       'addModel3d',
       'setModel3dCamera',
       'setModel3dInteractive',
+      'addNumberInput',
+      'addResult',
+      'setInteractive',
       'updateElement',
       'removeElement',
       'setText',
@@ -1063,12 +925,13 @@ export const designElementFields = (with3d = FEATURE_3D): string[] => [
   ...(['text', 'shape', 'line', 'image', 'table', 'media'] as const).map(
     (type) => `  ${type}: ${TYPE_KEYS[type].map(fieldLabel).join(', ')}`,
   ),
-  `  ${SHAPE_ID_NOTE}. Everyday names (rectangle, square, oval, ellipse, roundRect, star) mean the closest of these.`,
+  `  ${SHAPE_ID_NOTE}. Everyday names (rectangle, square, oval, ellipse, roundRect, star) mean the closest of these; rounded corners are rounded-rect (radius is a picture's).`,
   '  addElement: give element.id to name the new element yourself (unique); later ops of the same batch can target it. Each record answers in op order with the created id.',
   '  image filters: {grayscale, sepia 0..100 (0 = none, 100 = full: grayscale 100 is black and white), brightness, contrast, saturate 0..200 (100 = unchanged), blur 0..20 px, hueRotate 0..360 degrees}; name only the ones to change, the others stay.',
   COMPOSITE_GUIDE,
   '  Effects, animations, links, picture fills, table cells and chart data have ops of their own.',
   `  model3d: the fields of any element; ${with3d ? 'its model comes with addModel3d, ' : ''}its camera with setModel3dCamera, and setModel3dInteractive makes it turn in the exported website (off: its picture only).`,
+  interactive.INTERACTIVE_GUIDE,
 ]
 
 /** The element field reference of `guide design` by the build's 3D switch. */
@@ -1312,6 +1175,8 @@ function applyOne(doc: ArtboardDocument, op: Op, context: OpContext): DesignOpRe
       if (op.op in ARRANGE_OP_SCHEMAS) return applyArrangeOp(doc, op as never) as DesignOpRecord
       if (op.op in MODEL3D_OP_SCHEMAS) return applyModel3dOp(doc, op as never) as DesignOpRecord
       if (op.op in TABLE_OP_SCHEMAS) return applyTableOp(doc, op as never) as DesignOpRecord
+      if (op.op in interactive.INTERACTIVE_OP_SCHEMAS)
+        return interactive.applyInteractiveOp(doc, op as never, newElementOf) as DesignOpRecord
       return applySlideOp(doc, op as never) as DesignOpRecord
   }
 }
@@ -1372,6 +1237,8 @@ export function applyDesignOpsInPlace(
       }
     }
   }
+  // a result's stored text follows its inputs (docs/spec/ai.md, Interactive elements)
+  interactive.syncResultTexts(doc)
   return { records }
 }
 

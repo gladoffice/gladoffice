@@ -1,0 +1,84 @@
+{
+  "title": "MP4 na GIF zdarma, bez nahrávání | GladOffice",
+  "description": "Vytvořte animovaný GIF z části videa MP4 na svém zařízení. Až 480 px na šířku, 15 snímků za sekundu, ve smyčce. Zdarma, bez nahrávání a vodoznaku.",
+  "h1": "Převod MP4 na GIF",
+  "lead": "Vyberte několik sekund videa a změňte je na GIF ve smyčce pro chat, dokument nebo hlášení chyby.",
+  "app": "video",
+  "why": {
+    "h2": "Proč vytvořit GIF z MP4",
+    "text": "GIF se přehrává sám, bez přehrávače a zvuku, a téměř každá chatovací aplikace, fórum a editor dokumentů ho zobrazí jako obrázek. Proto se běžně používá pro sdílení krátkého klipu, reakce nebo několika kroků na obrazovce."
+  },
+  "steps": [
+    {
+      "title": "Otevřete video",
+      "text": "Na této stránce stiskněte **Otevřít Video** a vyberte soubor `.mp4`."
+    },
+    {
+      "title": "Najděte správný okamžik",
+      "text": "Přehrajte video nebo pomocí **Předchozí snímek** a **Další snímek** zastav přesně tam, kde má klip začít."
+    },
+    {
+      "title": "Označte část",
+      "text": "Stiskněte **Nastavit začátek**, přejděte na konec klipu a stiskněte **Nastavit konec**. Část se zobrazí na časové ose."
+    },
+    {
+      "title": "Uložte jako GIF",
+      "text": "Zvolte Soubor › Uložit jako…, v poli Uložit jako typ vyberte **Animovaný GIF (.gif)** a zvolte místo uložení."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Každý okamžik části, jeden snímek každou 1/15 sekundy."
+    },
+    {
+      "text": "Časování: GIF trvá stejně dlouho jako označená část."
+    },
+    {
+      "text": "Poměr stran obrazu. Video do šířky 480 px si zachová rozměry."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Širší video se zmenší na šířku 480 px: video 1920 × 1080 se změní na GIF 480 × 270."
+    },
+    {
+      "text": "Video s 30 nebo 60 snímky za sekundu se změní na 15 snímků za sekundu."
+    },
+    {
+      "text": "Každý snímek má nejvýše 256 barev, takže plynulé přechody mohou vykazovat pruhy."
+    },
+    {
+      "text": "Bez zvuku: GIF ho neumí obsahovat."
+    },
+    {
+      "text": "GIF se opakuje donekonečna."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Udržte GIF malý",
+      "paragraphs": [
+        "GIF komprimuje mnohem méně než MP4 a aplikace Video nestanovuje limit délky. Každá sekunda videa přidá až 15 snímků, proto označte jen potřebné sekundy. Snímky, které se nemění, se uloží jednou, což pomáhá u záznamů obrazovky a nehybných scén."
+      ]
+    },
+    {
+      "h2": "Potřebujete místo toho jediný snímek?",
+      "paragraphs": [
+        "Stiskněte **Uložit snímek jako PNG** a uložte zobrazený snímek v plných rozměrech videa, nebo ho otevřete v [aplikaci Obrázek](apps/image), kde ho můžete oříznout či uložit jako JPG."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Umí GIF vytvořit každý prohlížeč?",
+      "a": "Ano, každý prohlížeč, který přehraje MP4. GIF zapisuje malý kodér dodávaný s GladOffice, ne prohlížeč, takže Animovaný GIF je v nabídce Uložit jako vždy."
+    }
+  ],
+  "related": [
+    "convert/mov-to-gif",
+    "convert/webm-to-gif",
+    "convert/mp4-to-webm",
+    "formats/mp4",
+    "formats/gif"
+  ]
+}

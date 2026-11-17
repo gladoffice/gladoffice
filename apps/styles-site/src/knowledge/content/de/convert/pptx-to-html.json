@@ -1,0 +1,89 @@
+{
+  "title": "PowerPoint kostenlos und offline in HTML umwandeln | GladOffice",
+  "description": "PPTX in eine HTML-Datei umwandeln, die Folien in jedem Browser mit Animationen und Übergängen abspielt. Kostenlos, ohne Upload oder Konto. Anleitung und Tasten.",
+  "h1": "PowerPoint in HTML umwandeln",
+  "lead": "Erstellen Sie eine Webseite, die Ihre Präsentation in jedem Browser mit Animationen und Übergängen zeigt, ganz ohne Präsentationssoftware.",
+  "app": "slides",
+  "why": {
+    "h2": "Warum eine Präsentation in HTML umwandeln?",
+    "text": "Eine HTML-Datei öffnet sich in jedem Browser auf jedem Gerät. Sie können sie auf eine Website, ein Intranet oder eine Lernplattform stellen oder als einzelne, selbst ablaufende Präsentationsdatei versenden."
+  },
+  "steps": [
+    {
+      "title": "Ihre Präsentation öffnen",
+      "text": "Drücken Sie auf dieser Seite **Präsentation öffnen**, wählen Sie Datei › Öffnen… und die Präsentation."
+    },
+    {
+      "title": "HTML wählen",
+      "text": "Wählen Sie Datei › Design exportieren und **HTML** (Präsentation mit Animationen). Für eine Präsentation ist **Einzelne HTML-Datei** ausgewählt; wählen Sie **Website-Ordner (.zip)**, wenn Sie getrennte Dateien möchten."
+    },
+    {
+      "title": "Exportieren",
+      "text": "Drücken Sie **Exportieren** und wählen Sie den Speicherort. Öffnen Sie die Datei zum Vorführen in einem Browser."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Jede Folie mit ihren Animationen, schrittweisen Einblendungen und Übergängen sowie den dazu abgespielten Klängen."
+    },
+    {
+      "text": "Schriften, Bilder und Videoclips innerhalb der einzelnen Datei, damit sie offline und auf einem anderen Computer funktioniert."
+    },
+    {
+      "text": "Links zu anderen Folien und Websites."
+    },
+    {
+      "text": "Die Sprache des Folientextes, für Screenreader und Suchmaschinen angegeben."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Morphen wird außerhalb der Vorführung im Editor als Überblenden abgespielt."
+    },
+    {
+      "text": "Die Seite zeigt jeweils eine Folie auf schwarzem Hintergrund, an das Fenster angepasst, mit einem schmalen Fortschrittsbalken."
+    },
+    {
+      "text": "Eine einzelne Datei mit Videos kann groß werden, da alles darin enthalten ist."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Die HTML-Datei vorführen",
+      "list": [
+        {
+          "text": "Nächste Folie: Pfeil nach rechts, Leertaste, Bild ab, Eingabetaste oder ein Klick auf die rechte Seite."
+        },
+        {
+          "text": "Vorherige Folie: Pfeil nach links, Bild auf, Rücktaste oder ein Klick auf die linke Seite."
+        },
+        {
+          "text": "Erste und letzte Folie: Pos1 und Ende. Vollbild: F."
+        },
+        {
+          "text": "Wischen Sie auf einem Telefon oder Tablet nach links oder rechts."
+        },
+        {
+          "text": "Fügen Sie der Adresse `#5` hinzu, um bei Folie 5 zu starten."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Was unterscheidet eine einzelne Datei von einem Website-Ordner?",
+      "a": "Die einzelne Datei enthält alles in einer `.html`. Der Ordner ist eine ZIP mit `index.html`, CSS, Skripten, Schriften und Bildern als getrennten Dateien und lässt sich leichter bearbeiten."
+    },
+    {
+      "q": "Berücksichtigen Animationen die Einstellung für reduzierte Bewegung?",
+      "a": "Standardmäßig ja. Die exportierte Seite liest die Bewegungseinstellung des Betrachters und reduziert Bewegung, wenn dies gewünscht ist."
+    }
+  ],
+  "related": [
+    "convert/pptx-to-mp4",
+    "convert/pptx-to-pdf",
+    "convert/glad-to-html",
+    "formats/html",
+    "formats/pptx"
+  ]
+}

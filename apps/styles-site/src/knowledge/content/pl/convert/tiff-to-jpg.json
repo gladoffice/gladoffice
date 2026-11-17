@@ -1,0 +1,67 @@
+{
+  "title": "TIFF na JPG za darmo, bez wysyłania | GladOffice",
+  "description": "Konwertuj skany i zdjęcia TIFF na JPG lokalnie w każdej przeglądarce. Największa strona, wybrana jakość, przezroczystość na białym tle. Za darmo, bez konta.",
+  "h1": "Konwersja TIFF na JPG",
+  "lead": "Zamień duże skany i zdjęcia TIFF w JPG do wysyłania e-mailem i przesyłania. GladOffice sam odczytuje TIFF.",
+  "app": "image",
+  "why": {
+    "h2": "Po co konwertować TIFF na JPG",
+    "text": "Skanery, aparaty i procesy druku zapisują TIFF, ponieważ potrafi przechowywać obrazy bezstratnie. Pliki są duże, a większość przeglądarek, usług e-mail i formularzy ich nie wyświetla. JPG tego samego obrazu zajmuje ułamek rozmiaru i otwiera się wszędzie."
+  },
+  "steps": [
+    {
+      "title": "Otwórz TIFF",
+      "text": "Naciśnij **Otwórz Obraz** na tej stronie, a następnie wybierz Plik › Otwórz… i plik `.tif` lub `.tiff`. Jeśli zainstalujesz GladOffice jako aplikację, możesz też otwierać TIFF z menedżera plików komputera."
+    },
+    {
+      "title": "Zapisz jako JPEG",
+      "text": "Wybierz Plik › Zapisz jako… i **Obraz JPEG (.jpg)** w polu **Zapisz jako typ**. Okno **Jakość** pokazuje suwak od 1 do 100, początkowo 90, i wynikowy rozmiar pliku. Naciśnij **OK** i wybierz miejsce zapisu."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Obraz największej strony TIFF."
+    },
+    {
+      "text": "Otwierają się nieskompresowane i skompresowane LZW pliki TIFF z innych programów, w tym zapisane przez ImageMagick."
+    }
+  ],
+  "changes": [
+    {
+      "text": "TIFF z kilkoma stronami otwiera się tylko jako największa strona. Pozostałe strony nie są konwertowane."
+    },
+    {
+      "text": "Duże skany są zmniejszane przy otwarciu do 4096 pikseli na dłuższym boku."
+    },
+    {
+      "text": "16-bitowy TIFF jest redukowany do 8 bitów na kanał."
+    },
+    {
+      "text": "Przezroczyste obszary stają się białe, a JPG jest stratny z wybraną jakością."
+    },
+    {
+      "text": "Tagi TIFF, takie jak rozdzielczość (dpi), EXIF i profile kolorów, nie są kopiowane."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Działa w każdej przeglądarce",
+      "paragraphs": [
+        "Większość przeglądarek nie wyświetla TIFF, więc GladOffice odczytuje go własnym modułem TIFF (UTIF.js), dostarczanym z własnej witryny. Ładuje się przy pierwszym otwarciu TIFF i działa w tle, więc duży skan nie blokuje strony."
+      ]
+    },
+    {
+      "h2": "Zeskanowane dokumenty wielostronicowe",
+      "paragraphs": [
+        "Aplikacja Obraz otwiera jedną stronę wielostronicowego TIFF. Aplikacja PDF też przyjmuje TIFF w Narzędzia główne › Połącz pliki i tworzy stronę PDF z każdego pliku, ale również używa tylko jego największej strony."
+      ]
+    }
+  ],
+  "related": [
+    "convert/tiff-to-png",
+    "convert/png-to-tiff",
+    "convert/jpg-to-pdf",
+    "formats/tiff",
+    "formats/jpg"
+  ]
+}

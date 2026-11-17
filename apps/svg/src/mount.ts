@@ -9,6 +9,7 @@ import {
 } from '@gladoffice/platform'
 import App from './App.svelte'
 import { createLazySvgAgentSurface } from './agent/lazy'
+import { SVG_EXPORT_FORMATS } from './io/export-formats'
 import { serializeSvgFile } from './io/svg-file'
 import { createBlankProject } from './model/factories'
 import { Editor as SvgEditor } from './store/editor.svelte'
@@ -157,6 +158,25 @@ export async function mountEditor(
       aiPictures = pictures ?? false
     },
     ...(agent ? { agent } : {}),
+    // the Export dialog's Lottie, dotLottie, video and GIF, written nowhere (conversions.md 10.7)
+    exportFormats: () => SVG_EXPORT_FORMATS,
+    async exportAs(format, options) {
+      const { exportSvgAs } = await import('./io/headless-export')
+      const file = await exportSvgAs(editor.document.project, format, {
+        name: tabName,
+        t: editor.t,
+        ...(options?.settings ? { settings: options.settings } : {}),
+        ...(options?.onProgress ? { onProgress: options.onProgress } : {}),
+      })
+      return {
+        id: crypto.randomUUID(),
+        name: file.name,
+        bytes: file.bytes,
+        mimeType: file.mimeType,
+        lastModified: Date.now(),
+        ...(file.notices.length ? { notices: file.notices } : {}),
+      }
+    },
     dispose() {
       agent?.dispose()
       editor.document.onDirty = null

@@ -1,0 +1,85 @@
+{
+  "title": "Convertir MIDI en MusicXML gratuitement | GladOffice",
+  "description": "Transformez un MIDI en partition MusicXML pour MuseScore, Finale, Sibelius ou Dorico. Notes quantifiées, chaque changement signalé. Aucun envoi de fichier.",
+  "h1": "Convertir MIDI en MusicXML",
+  "lead": "Transformez les notes d’un MIDI en partition lisible par les logiciels de notation. Chaque note déplacée par la conversion est signalée.",
+  "app": "music",
+  "why": {
+    "h2": "Pourquoi convertir MIDI en MusicXML",
+    "text": "Un MIDI indique quelles touches sont pressées et quand, pas comment écrire la musique. Les logiciels de notation importent MusicXML comme véritable partition, avec durées, liaisons, voix et armures déjà déterminées."
+  },
+  "steps": [
+    {
+      "title": "Ouvrez le MIDI",
+      "text": "Appuyez sur **Ouvrir Musique et partitions** sur cette page, puis choisissez Fichier › Ouvrir… et sélectionnez le `.mid` ou `.midi`. Les notes apparaissent sur des portées, une par piste et canal."
+    },
+    {
+      "title": "Lisez le rapport et ajustez",
+      "text": "Le **Rapport de conversion** répertorie les notes calées sur la grille et les omissions, par piste et mesure. Corrigez les notes sur la portée ou définissez la tonalité dans **Paramètres du morceau** si elle manquait."
+    },
+    {
+      "title": "Exportez le MusicXML",
+      "text": "Choisissez Fichier › Exporter › MusicXML…. Ouvrez le `.musicxml` dans votre logiciel de notation."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Toutes les hauteurs. L’importateur ne change jamais une hauteur et n’ajoute aucune note."
+    },
+    {
+      "text": "Les événements de tempo, mesure et armure, et les anacrouses clairement indiquées dans le fichier."
+    },
+    {
+      "text": "Les notes qui commencent et finissent ensemble deviennent un accord ; les autres superpositions sont réparties dans huit voix au maximum."
+    },
+    {
+      "text": "La pédale de sustain sous forme de marques Ped. et de relâchement, à leurs instants exacts."
+    },
+    {
+      "text": "Les noms des pistes et la vélocité de chaque note comme intensité de lecture dans le MusicXML."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Chaque temps est quantifié en doubles croches ou triolets de doubles croches, selon la meilleure correspondance. Les notes déplacées de plus d’une triple croche sont signalées."
+    },
+    {
+      "text": "Les durées sont écrites avec les plus grandes valeurs notées possibles, liées à travers les temps et barres de mesure si nécessaire."
+    },
+    {
+      "text": "Un fichier sans armure est écrit en do majeur. Le MusicXML exporté note les touches noires avec des dièses, par exemple la dièse pour si bémol."
+    },
+    {
+      "text": "Grosse caisse, caisse claire et charleston du canal de percussion sont transcrits en notes ; les autres percussions ne sont pas importées."
+    },
+    {
+      "text": "Clefs, ligatures et directions des hampes sont laissées au choix du logiciel de notation."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Quantification : régulariser les décalages rythmiques",
+      "paragraphs": [
+        "Les notes jouées au clavier tombent rarement exactement sur le temps. Pour chaque temps d’une noire, l’importateur mesure l’écart aux grilles de doubles croches et de triolets de doubles croches, puis retient la meilleure, la grille binaire en cas d’égalité. Il y place ensuite le début et la fin de chaque note.",
+        "L’import MIDI ne produit rien de plus fin qu’une double croche ou un triolet de doubles croches. Les traits rapides, comme les triples croches, sont regroupés sur la grille ; une note réduite à zéro reçoit une unité de grille. Ces deux cas sont signalés."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Pourquoi la main gauche présente-t-elle plusieurs voix ?",
+      "a": "Des notes superposées qui ne commencent et finissent pas ensemble ne peuvent partager une hampe : elles sont réparties dans des voix distinctes. Le jeu legato crée souvent ces superpositions."
+    },
+    {
+      "q": "Les instruments sont-ils conservés ?",
+      "a": "Chaque piste garde son nom et son premier instrument, nommé dans la partie MusicXML. Les changements de programme suivants sont omis."
+    }
+  ],
+  "related": [
+    "convert/musicxml-to-mid",
+    "convert/mid-to-pdf",
+    "convert/mid-to-abc",
+    "formats/mid",
+    "formats/musicxml"
+  ]
+}

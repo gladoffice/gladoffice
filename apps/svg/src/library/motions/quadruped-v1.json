@@ -1,0 +1,101 @@
+{
+  "rig": "quadruped-v1",
+  "motions": {
+    "idle": {
+      "views": ["side"],
+      "duration": 3000,
+      "loop": true,
+      "keys": [
+        {
+          "time": 0,
+          "values": {},
+          "contact": ["paw-front-r", "paw-hind-l", "paw-front-l", "paw-hind-r"]
+        },
+        {
+          "time": 1500,
+          "values": {
+            "neck": -3,
+            "head": 4,
+            "tail-1": -8,
+            "tail-2": -10,
+            "body.y": 0.01
+          },
+          "contact": ["paw-front-r", "paw-hind-l", "paw-front-l", "paw-hind-r"]
+        }
+      ]
+    },
+    "walk": {
+      "views": ["side"],
+      "duration": 1000,
+      "loop": true,
+      "mirror": true,
+      "travel": true,
+      "keys": [
+        {
+          "time": 0,
+          "pose": "trot-reach",
+          "contact": ["paw-front-r", "paw-hind-l", "paw-front-l", "paw-hind-r"]
+        },
+        {
+          "time": 250,
+          "pose": "trot-passing",
+          "contact": ["paw-front-r", "paw-hind-l"]
+        }
+      ]
+    },
+    "run": {
+      "views": ["side"],
+      "duration": 600,
+      "loop": true,
+      "mirror": true,
+      "travel": true,
+      "keys": [
+        {
+          "time": 0,
+          "pose": "trot-reach",
+          "values": {
+            "upper-front-r": -34,
+            "upper-hind-l": -28,
+            "upper-front-l": 30,
+            "upper-hind-r": 32,
+            "body.y": 0.02
+          },
+          "contact": ["paw-front-r", "paw-hind-l"]
+        },
+        {
+          "time": 120,
+          "pose": "trot-passing",
+          "contact": ["paw-front-r", "paw-hind-l"]
+        },
+        {
+          "time": 220,
+          "pose": "trot-passing",
+          "values": {
+            "upper-front-r": 20,
+            "upper-hind-l": 22,
+            "body.y": -0.08
+          },
+          "contact": []
+        }
+      ]
+    },
+    "sit": {
+      "views": ["side"],
+      "duration": 1200,
+      "loop": false,
+      "keys": [
+        {
+          "time": 0,
+          "values": {},
+          "contact": ["paw-front-r", "paw-hind-l", "paw-front-l", "paw-hind-r"]
+        },
+        {
+          "time": 1200,
+          "pose": "sit",
+          "contact": ["paw-front-r", "paw-hind-l", "paw-front-l", "paw-hind-r"],
+          "ease": "smooth"
+        }
+      ]
+    }
+  }
+}

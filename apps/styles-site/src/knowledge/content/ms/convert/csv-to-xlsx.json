@@ -1,0 +1,79 @@
+{
+  "title": "Tukar CSV kepada Excel XLSX, sifar awalan kekal | GladOffice",
+  "description": "Tukar CSV kepada buku kerja Excel dalam pelayar. Pembatas dan set aksara dikesan, kod dengan sifar awalan dikekalkan, sejuta baris boleh dibuka.",
+  "h1": "Tukar CSV kepada XLSX",
+  "lead": "Buka CSV sebagai helaian, tambah formula, pemformatan dan carta, kemudian simpan sebagai buku kerja Excel.",
+  "app": "sheet",
+  "why": {
+    "h2": "Mengapa tukar CSV kepada XLSX",
+    "text": "Fail CSV hanya mengandungi nilai. Apabila anda menambah formula, lebar lajur, warna, penapis, carta atau helaian kedua, format buku kerja diperlukan untuk mengekalkannya. XLSX ialah format yang digunakan oleh Excel dan kebanyakan program hamparan."
+  },
+  "steps": [
+    {
+      "title": "Buka CSV anda",
+      "text": "Tekan **Buka Hamparan** pada halaman ini, kemudian pilih Fail › Buka… atau seret dan lepaskan fail `.csv` pada tetingkap. Pembatas dan set aksara dikesan secara automatik."
+    },
+    {
+      "title": "Pilih Simpan Sebagai",
+      "text": "Pilih Fail › Simpan Sebagai…. Dalam senarai **Simpan sebagai jenis**, pilih Buku Kerja Excel (.xlsx)."
+    },
+    {
+      "title": "Simpan buku kerja",
+      "text": "Pilih tempat simpanan. Tab dibuka semula pada `.xlsx` baharu dan simpanan seterusnya ditulis di situ."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Setiap baris hingga 1,048,576 dan setiap lajur hingga 16,384, seperti Excel."
+    },
+    {
+      "text": "Kod dengan sifar awalan (`007`), nilai dengan tanda `+` dan integer yang melebihi 15 digit, yang kekal sebagai teks dan bukannya menjadi nombor."
+    },
+    {
+      "text": "Nombor biasa, termasuk perpuluhan dan eksponen seperti `1.5e3`, yang menjadi nombor untuk pengiraan."
+    },
+    {
+      "text": "Teks dalam set aksara lama bahasa Cina, Jepun, Korea dan Eropah Barat, dibaca sebagai Unicode."
+    },
+    {
+      "text": "Medan bertanda petik yang mengandungi koma atau pemisah baris."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Tarikh dibaca sebagai teks, bukan tarikh, jadi bentuk tepatnya dalam fail dikekalkan."
+    },
+    {
+      "text": "Baris selepas 1,048,576 dan lajur selepas 16,384 tidak dibuka; aplikasi memaklumkannya semasa membuka fail."
+    },
+    {
+      "text": "Format nombor wilayah lain, seperti `1.234,5`, kekal sebagai teks."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Apabila anda menyimpan CSV yang kini mengandungi lebih banyak perkara",
+      "paragraphs": [
+        "Jika anda menyunting `.csv` dan menekan Simpan, aplikasi menulis CSV semula. Apabila helaian mempunyai formula, pemformatan atau helaian tambahan, dialog bertanya dahulu: **Simpan sebagai CSV** hanya mengekalkan nilai, **Simpan sebagai .xlsx** menyimpan buku kerja dan membuka semula tab padanya.",
+        "Jika anda sentiasa mahukan CSV, tandakan **Jangan tanya lagi** dalam dialog itu."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Seberapa besar CSV yang boleh saya tukar?",
+      "a": "Sehingga 1,048,576 baris setiap helaian. Sebagai panduan, CSV 45 MB dengan sejuta baris menunjukkan sel pertamanya selepas 6 hingga 8 saat dalam Chrome, dan berjaya disimpan serta dibuka semula."
+    },
+    {
+      "q": "Bolehkah saya menambah CSV ke buku kerja sedia ada?",
+      "a": "Ya. Dalam buku kerja, pilih sel dan pilih Data › Daripada Teks/CSV. Ia mengimport maksimum 50,000 sel pada pilihan itu."
+    }
+  ],
+  "related": [
+    "convert/xlsx-to-csv",
+    "convert/tsv-to-xlsx",
+    "convert/csv-to-pdf",
+    "convert/csv-to-tsv",
+    "formats/csv"
+  ]
+}

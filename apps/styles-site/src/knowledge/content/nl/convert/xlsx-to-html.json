@@ -1,0 +1,78 @@
+{
+  "title": "Excel XLSX gratis naar HTML-tabel, zonder upload | GladOffice",
+  "description": "Exporteer Excel als één webpagina met een tabel per werkblad: getoonde waarden, samengevoegde cellen, lettertypen, vullingen en randen. Zonder scripts. Gratis.",
+  "h1": "XLSX naar HTML omzetten",
+  "lead": "Zet een Excel-werkmap om naar één HTML-pagina met een kop en tabel voor elk werkblad. De pagina bevat geen scripts en laadt niets van andere sites.",
+  "app": "sheet",
+  "why": {
+    "h2": "Waarom XLSX naar HTML omzetten",
+    "text": "Een webpagina opent in elke browser, op elke telefoon, zonder Excel. Je kunt de tabel op een website plaatsen, aan een e-mail toevoegen of als alleen-lezenkopie van de gegevens bewaren."
+  },
+  "steps": [
+    {
+      "title": "Je werkmap openen",
+      "text": "Druk op **Spreadsheet openen** op deze pagina, kies vervolgens Bestand › Openen… of sleep het `.xlsx`-bestand op het venster."
+    },
+    {
+      "title": "HTML exporteren",
+      "text": "Kies Bestand › HTML exporteren… en kies waar je `<workbook name>.html` wilt opslaan. De werkmap blijft open als `.xlsx`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Elk zichtbaar werkblad, onder een kop met zijn naam, in de volgorde van de werkmap."
+    },
+    {
+      "text": "Waarden zoals het werkblad ze toont, met toegepaste getalnotaties en formuleresultaten in plaats van formules."
+    },
+    {
+      "text": "Samengevoegde cellen, kolombreedtes en rasterlijnen."
+    },
+    {
+      "text": "Vet, cursief, onderstrepen, lettergrootte en -kleur, vulkleuren, uitlijning, tekstterugloop en celranden."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Verborgen werkbladen en grafiekbladen worden weggelaten, evenals afbeeldingen en grafieken."
+    },
+    {
+      "text": "De tabel staat vast: formules, sorteren en filteren werken niet op de pagina."
+    },
+    {
+      "text": "De pagina vermeldt de lettertypen van de cellen, maar bevat ze niet, dus een browser zonder een lettertype toont een ander."
+    },
+    {
+      "text": "Een werkblad met meer dan 50,000 cellen in het gebruikte bereik kan niet worden geëxporteerd en de app meldt dat een werkblad te groot is."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Een pagina die je veilig kunt delen",
+      "paragraphs": [
+        "De pagina is één `.html`-bestand met de stijlen erin. Het bevat geen scripts of adressen van andere sites, dus het opent offline en laadt niets wanneer iemand het bekijkt. Tekst zoals `<b>` in een cel wordt als tekst getoond, niet als HTML gelezen."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Kan ik slechts één werkblad exporteren?",
+      "a": "De export neemt elk zichtbaar werkblad mee. Verborgen werkbladen worden weggelaten, dus een werkblad dat je vóór het exporteren verbergt, komt niet op de pagina."
+    },
+    {
+      "q": "Waarom is HTML exporteren nog niet beschikbaar bij een grote werkmap?",
+      "a": "Een grote werkmap laadt de rijen op de achtergrond. De export wacht totdat de hele werkmap is geladen en meldt dat als je het eerder probeert."
+    },
+    {
+      "q": "Werkt de pagina op een telefoon?",
+      "a": "Ja. De pagina stelt een mobiele viewport in en een werkblad dat breder is dan het scherm schuift horizontaal binnen zijn eigen sectie."
+    }
+  ],
+  "related": [
+    "convert/xlsx-to-pdf",
+    "convert/xlsx-to-csv",
+    "convert/xlsx-to-json",
+    "formats/xlsx",
+    "formats/html"
+  ]
+}

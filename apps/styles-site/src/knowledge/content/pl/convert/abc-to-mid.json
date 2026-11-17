@@ -1,0 +1,79 @@
+{
+  "title": "Notacja ABC na MIDI za darmo online | GladOffice",
+  "description": "Zamień melodię ABC na MIDI do keyboardu lub sekwencera. Repetycje i części grają w kolejności. W przeglądarce, za darmo, bez wysyłania.",
+  "h1": "Konwersja ABC na MIDI",
+  "lead": "Zamień melodię w notacji ABC na MIDI. GladOffice odczytuje utwór, odtwarza go z repetycjami i częściami oraz zapisuje MIDI.",
+  "app": "music",
+  "why": {
+    "h2": "Po co konwertować ABC na MIDI",
+    "text": "ABC łatwo się wpisuje i udostępnia, ale keyboardy, sekwencery i aplikacje do ćwiczeń odtwarzają MIDI. Konwersja pozwala słuchać w dowolnym tempie lub wczytać utwór do cyfrowej stacji roboczej audio."
+  },
+  "steps": [
+    {
+      "title": "Otwórz plik ABC",
+      "text": "Naciśnij **Otwórz Muzykę i nuty** na tej stronie, wybierz Plik › Otwórz… i wskaż `.abc`. Otworzy się pierwszy utwór z pliku."
+    },
+    {
+      "title": "Dodaj akompaniament, jeśli chcesz",
+      "text": "Symbole akordów same nie brzmią. Aby usłyszeć je w MIDI, dodaj ścieżkę Podkład lub Linia basu na karcie **Ścieżki**."
+    },
+    {
+      "title": "Eksport MIDI",
+      "text": "Wybierz Plik › Eksportuj › MIDI…"
+    }
+  ],
+  "kept": [
+    {
+      "text": "Nuty, akordy w nawiasach, łuki przedłużające, triole i inne grupy niemiarowe, przednutki i rytmy łamane, np. `>`."
+    },
+    {
+      "text": "Repetycje, pierwsza i druga volta oraz kolejność części z wiersza nagłówka `P:`, rozwinięte tak, jak są grane."
+    },
+    {
+      "text": "Tempo z `Q:`, metrum, tonacja i ich zmiany w utworze."
+    },
+    {
+      "text": "Każdy głos `V:` jako osobna ścieżka MIDI z instrumentem z `%%MIDI program`. Głos na `%%MIDI channel 10` staje się ścieżką perkusji na kanale 10."
+    },
+    {
+      "text": "Dynamika i akcenty, np. `!f!` i `!>!`, jako siła uderzenia nut."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Z pliku zawierającego wiele utworów konwertowany jest tylko pierwszy."
+    },
+    {
+      "text": "Symbole akordów, np. `\"Am\"`, nie są zapisywane do MIDI."
+    },
+    {
+      "text": "Słowa z wierszy `w:` są pomijane w MIDI."
+    },
+    {
+      "text": "Głos bez `%%MIDI program` gra programem 0, fortepianem akustycznym, jak w odtwarzaczach ABC."
+    },
+    {
+      "text": "Ozdobniki roll (`~`), oznaczenia smyczkowania i palcowanie są pomijane i wymieniane w raporcie konwersji."
+    },
+    {
+      "text": "Głos perkusyjny mieszający kilka bębnów otrzymuje instrument pierwszego bębna, a MIDI zapisuje wszystkie uderzenia na jego klawiszu. Raport konwersji wskazuje takie głosy."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Mój plik to zbiór wielu utworów. Jak skonwertować wszystkie?",
+      "a": "Aplikacja otwiera tylko pierwszy. Umieść każdy wybrany utwór w osobnym pliku i konwertuj pojedynczo."
+    },
+    {
+      "q": "Czy mogę zwolnić utwór do ćwiczeń?",
+      "a": "Tak. Przed eksportem zmień tempo w polu BPM sterowania odtwarzaniem; MIDI otrzyma nowe tempo."
+    }
+  ],
+  "related": [
+    "convert/abc-to-pdf",
+    "convert/abc-to-musicxml",
+    "convert/mid-to-abc",
+    "formats/abc",
+    "formats/mid"
+  ]
+}

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { BoneLocal, PosePatch } from '../bones/types'
+import { keepSwatchRefs } from '../model/swatches'
 import type {
   BoneId,
   NodeId,
@@ -148,7 +149,7 @@ export function SetNodePropsCommand(nodeIds: NodeId[], patches: NodePropsPatches
         const node = project.nodes[id]
         const patch = sharedPatch ?? patchMap[id]
         if (!node || !patch || Object.keys(patch).length === 0) continue
-        const updated = patchNode(node, patch)
+        const updated = keepSwatchRefs(project.swatches, node, patchNode(node, patch))
         if (updated === node) continue
         nodes[id] = updated
         changed = true

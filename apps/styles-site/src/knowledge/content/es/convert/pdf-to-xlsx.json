@@ -1,0 +1,73 @@
+{
+  "title": "Convertir PDF a Excel gratis, sin subir archivos | GladOffice",
+  "description": "Convierte tablas PDF en celdas Excel en tu dispositivo. Números, porcentajes y monedas pasan a números reales. Gratis, en tu navegador, sin subir archivos.",
+  "h1": "Convertir PDF a Excel",
+  "lead": "Extrae las tablas de un PDF a un libro `.xlsx` que puedas ordenar y usar para calcular.",
+  "app": "pdf",
+  "why": {
+    "h2": "Por qué convertir PDF a Excel",
+    "text": "Los extractos bancarios, listas de precios e informes suelen llegar como PDF. Copiar sus tablas a mano es lento y propenso a errores. En una hoja de cálculo puedes ordenar, filtrar y sumar los números."
+  },
+  "steps": [
+    {
+      "title": "Abre tu PDF",
+      "text": "Pulsa **Abrir PDF** en esta página y elige **Abrir PDF**, o suelta el `.pdf` en la ventana."
+    },
+    {
+      "title": "Convierte a Excel",
+      "text": "Elige Convertir › A Excel. Ves qué página se está convirtiendo y puedes cancelar."
+    },
+    {
+      "title": "Guarda el libro",
+      "text": "Elige dónde guardar `<name>.xlsx`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Las tablas pasan a cuadrículas de celdas con celdas combinadas, bordes y rellenos."
+    },
+    {
+      "text": "Números, porcentajes e importes con símbolo de moneda pasan a números reales con formato correspondiente, para que las fórmulas funcionen con ellos."
+    },
+    {
+      "text": "Los códigos con ceros iniciales, teléfonos y fechas siguen como texto, exactamente como están impresos."
+    },
+    {
+      "text": "El texto fuera de las tablas, en la columna A, en orden de páginas."
+    },
+    {
+      "text": "Los encabezados y pies repetidos como encabezado y pie de impresión de cada hoja."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Cada página pasa a ser una hoja, llamada Página 1, Página 2, etc."
+    },
+    {
+      "text": "Un extracto cuya tabla continúa en varias páginas con las mismas columnas pasa a una sola hoja sin repetir la cabecera."
+    },
+    {
+      "text": "Las páginas escaneadas no se reconocen: reciben una nota de una línea en lugar de celdas. Ejecuta antes Convertir › Reconocer texto."
+    },
+    {
+      "text": "Se omiten imágenes, gráficos y dibujos, y los totales son números simples, no fórmulas."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Cómo se detectan las tablas",
+      "paragraphs": [
+        "Un PDF no tiene tablas, solo texto y líneas en posiciones de la página. El conversor detecta una tabla por sus bordes dibujados o por texto alineado en columnas si no hay bordes. Prefiere no detectar una tabla antes que cortar texto normal en celdas, por lo que una tabla poco alineada puede quedar como filas de texto en la columna A.",
+        "Si un PDF no tiene ninguna tabla, el libro contiene su texto en la columna A."
+      ]
+    }
+  ],
+  "related": [
+    "convert/pdf-to-docx",
+    "convert/pdf-to-pptx",
+    "convert/xlsx-to-pdf",
+    "convert/xlsx-to-csv",
+    "formats/xlsx",
+    "formats/pdf"
+  ]
+}

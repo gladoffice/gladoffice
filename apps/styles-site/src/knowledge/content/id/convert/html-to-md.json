@@ -1,0 +1,83 @@
+{
+  "title": "Ubah HTML ke Markdown gratis, tanpa mengambil data | GladOffice",
+  "description": "Jadikan HTML Markdown bersih: judul, daftar, tautan, dan tabel tetap; gaya dan skrip dihapus. Gratis, di browser, tanpa mengambil data.",
+  "h1": "Ubah HTML ke Markdown",
+  "lead": "Jadikan halaman web tersimpan atau ekspor HTML sebagai Markdown untuk catatan, dokumentasi, atau situs statis. Skrip tidak pernah berjalan dan apa pun yang disebut halaman tidak diambil.",
+  "app": "doc",
+  "why": {
+    "h2": "Mengapa mengubah HTML ke Markdown",
+    "text": "Ekspor HTML dari halaman web, wiki, dan sistem konten penuh dengan markup. Markdown mempertahankan teks dan struktur dalam bentuk yang bisa Anda baca dan edit manual, serta diterima alat dokumentasi dan pembuat situs statis."
+  },
+  "steps": [
+    {
+      "title": "Buka berkas HTML Anda",
+      "text": "Jatuhkan berkas `.html` ke jendela GladOffice, atau pilih File › Buka…. Berkas terbuka di aplikasi Kode & Teks, yang menampilkan sumbernya."
+    },
+    {
+      "title": "Buka di aplikasi Dokumen",
+      "text": "Pilih File › Buka dengan › Dokumen. Halaman dibuka ulang sebagai dokumen."
+    },
+    {
+      "title": "Simpan sebagai Markdown",
+      "text": "Pilih File › Simpan Sebagai…, lalu **Markdown (.md)** dalam daftar Simpan sebagai jenis."
+    },
+    {
+      "title": "Pilih lokasi penyimpanan",
+      "text": "Markdown ditulis sebagai berkas baru; tab tetap menampilkan HTML Anda."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Judul bagian, paragraf, huruf tebal, miring, dan kode sebaris."
+    },
+    {
+      "text": "Daftar, kutipan, blok kode, dan tabel."
+    },
+    {
+      "text": "Tautan, beserta alamatnya."
+    },
+    {
+      "text": "Gambar yang disimpan di dalam halaman sebagai alamat `data:`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Gaya dihilangkan: elemen `<style>`, lembar gaya tertaut, atribut `style` dan `class`."
+    },
+    {
+      "text": "Skrip, bingkai, formulir, tombol, video, audio, kanvas, dan SVG sebaris dihapus."
+    },
+    {
+      "text": "Gambar yang ditautkan melalui jalur atau alamat web menjadi teks alternatifnya. Tidak ada yang diunduh."
+    },
+    {
+      "text": "Tata letak yang dibuat dengan CSS, seperti kolom, kartu, dan warna, menjadi teks biasa sesuai urutan baca."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Tabel dengan sel gabungan",
+      "paragraphs": [
+        "Tabel Markdown tidak memiliki sel gabungan. Halaman yang tabelnya memakai `colspan` atau `rowspan` tidak terbuka di aplikasi Dokumen, sehingga tidak bisa dikonversi dengan cara ini. Hapus sel gabungan di aplikasi Kode & Teks dahulu, atau pecah tabel itu menjadi tabel lebih sederhana."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Bisakah saya mengonversi halaman web dari alamatnya?",
+      "a": "Tidak. Simpan halaman sebagai berkas `.html` di browser dahulu, lalu buka berkas itu."
+    },
+    {
+      "q": "Mengapa berkas HTML saya tidak terbuka di aplikasi Dokumen?",
+      "a": "Penyebab paling umum adalah tabel dengan sel gabungan, yang tidak bisa dimuat Markdown. Halaman yang sangat besar atau bersarang terlalu dalam juga ditolak."
+    }
+  ],
+  "related": [
+    "convert/md-to-html",
+    "convert/md-to-docx",
+    "formats/html",
+    "formats/md",
+    "apps/doc",
+    "apps/text"
+  ]
+}

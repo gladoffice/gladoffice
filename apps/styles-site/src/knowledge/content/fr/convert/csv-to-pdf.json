@@ -1,0 +1,68 @@
+{
+  "title": "Convertir CSV en PDF gratuit, tableau imprimable | GladOffice",
+  "description": "Transformez un CSV en tableau PDF imprimable dans votre navigateur. Ajoutez un quadrillage, adaptez les colonnes et répétez l’en-tête. Gratuit, sans envoi.",
+  "h1": "Convertir CSV en PDF",
+  "lead": "Créez un tableau PDF lisible et imprimable à partir d’un export CSV. Quelques réglages de page transforment les lignes brutes en pages faciles à lire.",
+  "app": "sheet",
+  "why": {
+    "h2": "Pourquoi convertir CSV en PDF",
+    "text": "Un CSV contient des données brutes : en texte, il est difficile à lire et, à l’impression, il n’a ni colonnes ni sauts de page. Le PDF présente les mêmes données en tableau sur des pages fixes, faciles à ouvrir, imprimer ou joindre à un rapport."
+  },
+  "steps": [
+    {
+      "title": "Ouvrez le CSV",
+      "text": "Appuyez sur **Ouvrir Feuille de calcul** sur cette page, puis choisissez Fichier › Ouvrir… ou déposez le fichier `.csv` dans la fenêtre."
+    },
+    {
+      "title": "Affichez le quadrillage",
+      "text": "Un CSV n’a pas de bordures. Dans l’onglet Mise en page, sous Options de la feuille › Quadrillage, cochez **Imprimer** pour afficher les lignes des cellules dans le PDF."
+    },
+    {
+      "title": "Ajustez les colonnes",
+      "text": "Si le tableau est large, réglez Orientation sur Paysage et Mise à l'échelle › Largeur sur 1 page. Pour répéter l’en-tête sur chaque page, choisissez Titres à imprimer › Répéter la ligne 1."
+    },
+    {
+      "title": "Exportez le PDF",
+      "text": "Choisissez Fichier › Exporter en PDF… et sélectionnez l’emplacement."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Chaque valeur telle qu’affichée dans la feuille, avec les zéros initiaux et longs identifiants intacts, car ils ont été lus comme du texte."
+    },
+    {
+      "text": "Le texte dans toute langue, écrit comme du véritable texte PDF recherchable, avec les polices nécessaires intégrées, y compris pour le chinois, le japonais et le coréen."
+    },
+    {
+      "text": "Les lignes entières : aucune ligne n’est coupée entre deux pages."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Sans réglage de page, le PDF est en A4 portrait à 100 %, sans quadrillage, car un CSV ne contient aucune mise en page."
+    },
+    {
+      "text": "Les colonnes gardent leurs largeurs : le texte qui déborde est donc coupé à la cellule remplie suivante. Élargissez ces colonnes avant l’exportation."
+    },
+    {
+      "text": "Imprimer et Exporter en PDF traitent au plus 50,000 cellules à la fois. Pour un tableau plus grand, définissez une zone d’impression et exportez les parties séparément."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Puis-je créer un PDF d’une seule partie du CSV ?",
+      "a": "Oui. Sélectionnez les cellules et choisissez Mise en page › Zone d’impression › Définir la zone d’impression. Seule cette plage apparaît dans le PDF."
+    },
+    {
+      "q": "Puis-je réunir plusieurs CSV dans un PDF ?",
+      "a": "Oui. Dans l’[application PDF](apps/pdf), choisissez Combiner et ajoutez les CSV ; chacun est converti avec le même exportateur."
+    }
+  ],
+  "related": [
+    "convert/xlsx-to-pdf",
+    "convert/csv-to-xlsx",
+    "convert/tsv-to-csv",
+    "formats/csv",
+    "formats/pdf"
+  ]
+}

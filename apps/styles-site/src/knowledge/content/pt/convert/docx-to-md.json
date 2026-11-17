@@ -1,0 +1,78 @@
+{
+  "title": "Converta Word DOCX em Markdown grátis no navegador | GladOffice",
+  "description": "Salve um documento Word como Markdown com títulos, listas, tabelas e blocos de código. Para READMEs, wikis, sites estáticos e ferramentas de IA. Sem envio.",
+  "h1": "Converta DOCX em Markdown",
+  "lead": "Transforme um documento Word em Markdown limpo para um README, uma wiki ou um site estático.",
+  "app": "doc",
+  "why": {
+    "h2": "Por que converter DOCX em Markdown",
+    "text": "Markdown é texto simples que continua legível em qualquer editor e funciona bem no controle de versão. Wikis, sites de documentação, geradores de sites estáticos e muitas ferramentas de IA aceitam Markdown, mas não arquivos Word."
+  },
+  "steps": [
+    {
+      "title": "Abra o arquivo Word",
+      "text": "Pressione **Abrir Documento** nesta página e escolha Arquivo › Abrir… ou arraste o arquivo `.docx` para a janela."
+    },
+    {
+      "title": "Salve como Markdown",
+      "text": "Escolha Arquivo › Salvar Como… e, em **Salvar como tipo**, selecione Markdown (.md). A caixa de diálogo avisa que o formato preserva apenas o texto e a estrutura básica."
+    },
+    {
+      "title": "Leia os avisos",
+      "text": "Após salvar, um aviso lista o que o Markdown não conseguiu preservar. O arquivo Markdown é uma cópia; a aba continua no seu documento Word."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Títulos, negrito, itálico e links."
+    },
+    {
+      "text": "Listas com marcadores e numeradas, com seus níveis."
+    },
+    {
+      "text": "Tabelas, como tabelas Markdown com uma linha de cabeçalho."
+    },
+    {
+      "text": "Parágrafos no estilo Citação do Word como citações em bloco, e parágrafos de código consecutivos como um único bloco de código delimitado."
+    },
+    {
+      "text": "Equações em destaque como LaTeX entre marcas `$$`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Fontes, cores, tamanhos, layout de página, cabeçalhos e rodapés não são preservados: o Markdown não tem onde representá-los."
+    },
+    {
+      "text": "Uma tabela com células mescladas ou com mais de um parágrafo em uma célula vira uma tabela Markdown simples: as células deixam de ser mescladas e só o primeiro parágrafo de cada célula é mantido. O aviso após salvar identifica a tabela."
+    },
+    {
+      "text": "Uma imagem que o Markdown não consegue incorporar vira seu texto alternativo, e os avisos informam isso."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Continue trabalhando em Markdown",
+      "paragraphs": [
+        "Salvar Como mantém seu documento Word na aba; o arquivo `.md` é uma cópia separada. Para continuar trabalhando em Markdown, abra essa cópia com Arquivo › Abrir…: o app Documento a edita como um documento formatado, e cada Salvar grava Markdown. Para ver e editar o código-fonte, abra essa cópia em [Código e texto](apps/text)."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Qual Markdown o arquivo usa?",
+      "a": "Markdown com tabelas e listas de tarefas no estilo GitHub, que a maioria dos editores, wikis e serviços de hospedagem de código lê."
+    },
+    {
+      "q": "O que acontece com minhas imagens?",
+      "a": "Uma imagem que o app consegue gravar no arquivo é incorporada como dados. Uma que ele não consegue vira seu texto alternativo, e o aviso após salvar a lista."
+    }
+  ],
+  "related": [
+    "convert/md-to-docx",
+    "convert/docx-to-html",
+    "convert/docx-to-txt",
+    "formats/md",
+    "formats/docx"
+  ]
+}

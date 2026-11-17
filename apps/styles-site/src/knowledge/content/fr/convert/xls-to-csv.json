@@ -1,0 +1,60 @@
+{
+  "title": "Convertir XLS en CSV gratuit, anciens fichiers Excel | GladOffice",
+  "description": "Exportez une feuille d’un classeur Excel 97-2003 .xls en CSV dans votre navigateur. Valeurs affichées, UTF-8 avec marque d’ordre des octets. Gratuit.",
+  "h1": "Convertir XLS en CSV",
+  "lead": "Récupérez les données d’un ancien classeur `.xls` dans un CSV importable par les outils actuels.",
+  "app": "sheet",
+  "why": {
+    "h2": "Pourquoi convertir XLS en CSV",
+    "text": "Les anciens logiciels métier, banques et systèmes administratifs exportent encore souvent du `.xls`. Les bases de données, scripts et de nombreux services web ne le lisent pas, mais tous lisent CSV."
+  },
+  "steps": [
+    {
+      "title": "Ouvrez le fichier XLS",
+      "text": "Appuyez sur **Ouvrir Feuille de calcul** sur cette page, puis choisissez Fichier › Ouvrir… ou déposez le fichier `.xls` dans la fenêtre. À la première utilisation, le convertisseur de feuilles de calcul est téléchargé (environ 35 Mo)."
+    },
+    {
+      "title": "Choisissez la feuille",
+      "text": "Cliquez sur l’onglet de la feuille à exporter. Un CSV contient une seule feuille."
+    },
+    {
+      "title": "Exportez le CSV",
+      "text": "Choisissez Fichier › Exporter en CSV… puis où l’enregistrer."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Toutes les valeurs de la feuille telles qu’affichées, avec les formats de nombre et de date appliqués."
+    },
+    {
+      "text": "Les résultats des formules, recalculés par l’application Feuille de calcul."
+    },
+    {
+      "text": "Le texte dans toute langue : quelle que soit la page de codes de l’ancien fichier, le CSV est en UTF-8 avec une marque d’ordre des octets."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Seule la feuille active est incluse dans le CSV ; exportez les autres une à une."
+    },
+    {
+      "text": "La mise en forme, les cellules fusionnées, graphiques et macros ne font pas partie d’un CSV."
+    },
+    {
+      "text": "Si le convertisseur ne peut pas s’exécuter, le fichier s’ouvre tout de même via un lecteur plus simple ; valeurs et formules sont conservées, et les dates s’affichent dans un format standard."
+    }
+  ],
+  "related": [
+    "convert/xls-to-xlsx",
+    "convert/xlsx-to-csv",
+    "convert/ods-to-csv",
+    "formats/xls",
+    "formats/csv"
+  ],
+  "faq": [
+    {
+      "q": "Pourquoi mes dates sont-elles écrites différemment dans le CSV ?",
+      "a": "Le CSV contient ce qu’affiche la cellule. Modifiez d’abord le format de date de la colonne, par exemple en `yyyy-mm-dd`, et le CSV le reprend."
+    }
+  ]
+}

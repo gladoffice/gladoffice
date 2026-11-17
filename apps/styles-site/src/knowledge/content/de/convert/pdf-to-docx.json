@@ -1,0 +1,92 @@
+{
+  "title": "PDF kostenlos in Word umwandeln, ohne Upload | GladOffice",
+  "description": "PDF auf Ihrem Gerät in bearbeitbares Word umwandeln. Tabellen, Listen, Spalten und Bilder werden rekonstruiert, Scans erkannt. Kostenlos, ohne Upload.",
+  "h1": "PDF in Word umwandeln",
+  "lead": "Erstellen Sie eine bearbeitbare `.docx` aus einer PDF. Die App PDF rekonstruiert Absätze, Tabellen und Listen.",
+  "app": "pdf",
+  "why": {
+    "h2": "Warum PDF in Word umwandeln?",
+    "text": "Eine PDF ist zum Lesen und Drucken gedacht, nicht zum Umschreiben. Wenn Sie einen Vertrag ändern, einen Bericht wiederverwenden oder ein altes Formular aktualisieren müssen, fließt der Text in einem Word-Dokument beim Bearbeiten wieder neu um."
+  },
+  "steps": [
+    {
+      "title": "Ihre PDF öffnen",
+      "text": "Drücken Sie auf dieser Seite **PDF öffnen** und wählen Sie dann **PDF öffnen**, oder ziehen Sie die `.pdf`-Datei in das Fenster. Eine geschützte PDF fragt zuerst nach ihrem Passwort."
+    },
+    {
+      "title": "In Word umwandeln",
+      "text": "Wählen Sie Konvertieren › In Word (auch unter Start › Exportieren). Währenddessen sehen Sie, welche Seite umgewandelt wird, und die Schaltfläche Abbrechen."
+    },
+    {
+      "title": "Die Word-Datei speichern",
+      "text": "Wählen Sie den Speicherort für `<name>.docx`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Text als echte Absätze mit Schriftgröße, Fettdruck, Unterstreichung, Durchstreichung und Hervorhebung."
+    },
+    {
+      "text": "Tabellen mit oder ohne Rahmen, einschließlich verbundener Zellen und Zellschattierungen."
+    },
+    {
+      "text": "Aufzählungen und nummerierte Listen als echte Word-Listen mit bis zu drei Ebenen."
+    },
+    {
+      "text": "Seiten mit zwei oder mehr Spalten in Lesereihenfolge."
+    },
+    {
+      "text": "Bilder im Text oder frei daneben platziert."
+    },
+    {
+      "text": "Fußnoten, wiederholte Kopf- und Fußzeilen sowie Weblinks als Word-Fußnoten, Kopf- und Fußzeilen und Hyperlinks."
+    },
+    {
+      "text": "Arabischer und hebräischer Text in der richtigen Reihenfolge sowie chinesischer, japanischer und koreanischer Text ohne zusätzliche Leerzeichen."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Der Browser kann die Schriften auf Ihrem Computer nicht auslesen. Der Konverter geht daher von gängigen Windows- und macOS-Schriften aus. Eine in Word fehlende Schrift wird durch eine mit gleichen Zeichenbreiten ersetzt, sofern eine solche bekannt ist."
+    },
+    {
+      "text": "Zeilen- und Seitenumbrüche können an anderen Stellen liegen als in der PDF, da Word den Text neu setzt."
+    },
+    {
+      "text": "Auf den Seiten gedruckte Seitenzahlen werden entfernt; eine Fußzeile „Seite N von M“ wird zu einem Seitenzahlenfeld."
+    },
+    {
+      "text": "Gescannte Seiten werden mit OCR erkannt. Der erkannte Text ist bearbeitbar, behält aber nicht die ursprüngliche Typografie und ersetzt die Bilder dieser Seite."
+    },
+    {
+      "text": "Formularfelder werden zu reinem Text: Ausgefüllte Werte bleiben als Text erhalten, leere Felder entfallen."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Gescannte PDFs",
+      "paragraphs": [
+        "In Word findet Seiten mit einem Bild, aber ohne Text, und führt OCR auf einer temporären Kopie aus, bevor es die Word-Datei erstellt. Es liest Englisch und die Sprache der Oberfläche. Für ein anderssprachiges Dokument führen Sie zuerst Konvertieren › Text erkennen aus und wählen Sie dort die Sprache; Seiten, die schon Text enthalten, bleiben unverändert.",
+        "Findet OCR auf einer Seite keine Wörter, bleibt deren Bild erhalten. Die OCR-Daten stammen von GladOffices eigener Website und werden nur geladen, wenn eine Seite sie benötigt."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Kann ich eine passwortgeschützte PDF umwandeln?",
+      "a": "Ja, sobald Sie sie mit ihrem Passwort geöffnet haben. Die Word-Datei hat kein Passwort."
+    },
+    {
+      "q": "Kann ich nur bestimmte Seiten umwandeln?",
+      "a": "In Word wandelt immer die ganze PDF um. Speichern Sie für einzelne Seiten zuerst mit Seiten › Extrahieren eine neue PDF und wandeln Sie dann diese Datei um."
+    }
+  ],
+  "related": [
+    "convert/pdf-to-xlsx",
+    "convert/pdf-to-pptx",
+    "convert/pdf-to-txt",
+    "convert/docx-to-pdf",
+    "formats/pdf",
+    "formats/docx"
+  ]
+}

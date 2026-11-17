@@ -1,0 +1,56 @@
+{
+  "title": "免费将OTF转为WOFF2，保留CFF轮廓 | GladOffice",
+  "description": "在浏览器中将OpenType OTF字体转换为WOFF2网页字体。原样保留CFF轮廓、特性和可变轴。免费，无需上传或注册账号。",
+  "h1": "OTF转WOFF2",
+  "lead": "将使用PostScript（CFF）轮廓的OpenType字体制作成网页字体。轮廓原样写入WOFF2。",
+  "app": "font",
+  "why": {
+    "h2": "为什么将OTF转为WOFF2",
+    "text": "浏览器能加载OTF，但它没有压缩。WOFF2将相同OpenType字体存入Brotli数据流，使网页加载更快。字体厂商常提供印刷用OTF，而网页需要WOFF2。"
+  },
+  "steps": [
+    {
+      "title": "打开OTF",
+      "text": "点击本页的**打开字体**，然后选择`.otf`文件。在样文视图中检查12至96像素字号，可变字体的每个轴都有滑块。"
+    },
+    {
+      "title": "另存为WOFF2",
+      "text": "选择文件 › 另存为，然后选择**网页字体(.woff2)**。选择保存位置，选项卡仍停留在OTF上。"
+    }
+  ],
+  "kept": [
+    {
+      "text": "CFF或CFF2轮廓原样保留。WOFF2未为CFF定义变换，因此任何编码器都不会改动这些轮廓。"
+    },
+    {
+      "text": "OpenType布局表（`GSUB`、`GPOS`）：连字、字偶间距、小型大写字母和替代字形。"
+    },
+    {
+      "text": "字体类型：WOFF2标明其包含OpenType CFF字体，解码后恢复为OTF。"
+    },
+    {
+      "text": "名称、版本和许可协议文本。"
+    }
+  ],
+  "changes": [
+    {
+      "text": "使用GladOffice自己的Brotli压缩器压缩，压缩程度不如Google编码器。"
+    },
+    {
+      "text": "保留所有字形，不制作子集，因此包含许多文字系统的字体仍很大。"
+    }
+  ],
+  "related": [
+    "convert/ttf-to-woff2",
+    "convert/woff-to-woff2",
+    "convert/woff2-to-ttf",
+    "formats/otf",
+    "formats/woff2"
+  ],
+  "faq": [
+    {
+      "q": "支持可变OTF字体吗？",
+      "a": "支持。变体表与其他表一起复制，因此各轴仍能在浏览器中工作。"
+    }
+  ]
+}

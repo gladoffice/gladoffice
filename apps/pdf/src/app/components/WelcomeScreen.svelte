@@ -2,7 +2,7 @@
 <script lang="ts">
   import { FilePlus2, FileText, FolderOpen } from 'lucide';
   import { newBlank, requestOpen } from '@/app/hooks/fileActions';
-  import Icon from '@/web-svelte/Icon.svelte';
+  import Icon from '@gladoffice/ui/svelte/Icon.svelte';
   import { t } from '@/web-svelte/reactive';
 </script>
 

@@ -1,0 +1,125 @@
+{
+  "title": "Gratis online audio-editor, offline, zonder upload | GladOffice",
+  "description": "Knip, trim, neem op, verbeter en mix geluid in je browser. Open MP3, WAV, M4A, FLAC en OGG; sla op als MP3, WAV, FLAC, M4A of Ogg Opus. Zonder upload.",
+  "h1": "Bewerk en converteer geluid en maak opnamen in je browser",
+  "lead": "Knip en trim opnamen, verwijder ruis, stem de luidheid af, mix sporen en sla op als MP3, WAV, FLAC, M4A of Ogg Opus.",
+  "fan": [
+    "wav",
+    "flac",
+    "mp3",
+    "m4a",
+    "ogg"
+  ],
+  "glance": [
+    {
+      "label": "Opent videogeluid",
+      "text": "Het geluid van een `mp4`-, `webm`-, `mov`- of `m4v`-bestand via Bestand › Openen met › Audio"
+    },
+    {
+      "label": "Nieuw document",
+      "text": "Lege stereo op 48 kHz, opgeslagen als WAV"
+    },
+    {
+      "label": "Laadt bij gebruik",
+      "text": "De MP3-, FLAC-, M4A- en Ogg-encoders worden pas geladen als je in dat formaat opslaat"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "scissors",
+      "title": "Knippen, kopiëren, plakken en trimmen",
+      "text": "Sleep op een spoor om een tijdsdeel te selecteren. Knippen, Kopiëren, Plakken, Verwijderen, Bijsnijden (alleen de selectie behouden), Splitsen bij de cursor en Stilte werken daarop; elke bewerking kan ongedaan worden gemaakt."
+    },
+    {
+      "glyph": "audio-lines",
+      "title": "Golfvorm met zoom",
+      "text": "Elk spoor toont zijn golfvorm onder een tijdliniaal. Zoom in en uit, scrol en speel de selectie af, pauzeer of herhaal deze via de afspeelbalk."
+    },
+    {
+      "glyph": "sliders-horizontal",
+      "title": "Effecten met een voorbeeld",
+      "text": "Versterking, Normaliseren, Infaden, Uitfaden, EQ met vijf banden en Omkeren, op de selectie of het hele spoor. Elk effect heeft een knop Voorbeeld en telt als één stap voor ongedaan maken."
+    },
+    {
+      "glyph": "volume-2",
+      "title": "Luidheid afstemmen",
+      "text": "Breng een opname naar een doelluidheid in LUFS, van -36 tot -6, gemeten met ITU-R BS.1770-gating. Het standaarddoel is -16 LUFS."
+    },
+    {
+      "glyph": "eraser",
+      "title": "Ruisonderdrukking",
+      "text": "Selecteer een deel met alleen achtergrondruis, neem daarvan het ruisprofiel en verminder die ruis vervolgens in de opname met 6 tot 48 dB."
+    },
+    {
+      "glyph": "timer",
+      "title": "Tempo, toonhoogte en stilte",
+      "text": "Wijzig de snelheid van 50 tot 200 procent zonder de toonhoogte te wijzigen, verschuif de toonhoogte maximaal 12 halve tonen omhoog of omlaag en verwijder stille delen langer dan een ingestelde duur."
+    },
+    {
+      "glyph": "mic",
+      "title": "Opnemen via de microfoon",
+      "text": "Opnemen plaatst een nieuw spoor bij de cursor en toont tijdens het opnemen een niveaumeter. De browser vraagt pas om de microfoon als je op Opnemen drukt."
+    },
+    {
+      "glyph": "layers",
+      "title": "Sporen en ducking",
+      "text": "Voeg sporen toe, importeer audio in een spoor en stel voor elk spoor volume, dempen en solo in. Ducking verlaagt andere sporen terwijl een stemspoor klinkt, met instellingen voor hoeveelheid, aanzet en uitklinktijd."
+    },
+    {
+      "glyph": "combine",
+      "title": "Bestanden samenvoegen",
+      "text": "Samenvoegen voegt een ander geluidsbestand toe na het einde van het spoor. Een bestand met een andere samplefrequentie wordt opnieuw gesampled naar die van het document."
+    },
+    {
+      "glyph": "arrow-right-left",
+      "title": "Omzetten tussen formaten",
+      "text": "Open een bestand en kies Bestand › Opslaan als… om het te schrijven als WAV, FLAC, MP3, M4A of Ogg Opus."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Opslaan en exporteren",
+      "list": [
+        {
+          "text": "**WAV**: ongecomprimeerde PCM, 16-bits of 24-bits, alle kanalen en de samplefrequentie van het document."
+        },
+        {
+          "text": "**FLAC**: verliesloos, 16-bits, of 24-bits als het bestand afkomstig is van een 24-bits of drijvende-komma-WAV."
+        },
+        {
+          "text": "**MP3**: stereo, constant 192 kbit/s, op 32, 44.1 of 48 kHz."
+        },
+        {
+          "text": "**M4A**: AAC-LC op 192 kbit/s, mono of stereo, op 44.1 of 48 kHz."
+        },
+        {
+          "text": "MP3 en M4A met een andere samplefrequentie worden opnieuw gesampled naar 48 kHz."
+        },
+        {
+          "text": "**Ogg Opus**: stereo op 160 kbit/s en 48 kHz."
+        },
+        {
+          "text": "Geen formaat krijgt een titel, artiest, album of hoesafbeelding: de app schrijft alleen geluid. Een bestand dat je opent en ongewijzigd opslaat wordt ongewijzigd teruggeschreven, met de tags."
+        }
+      ]
+    },
+    {
+      "h2": "Browserondersteuning",
+      "paragraphs": [
+        "De app Audio opent een bestand met de eigen decoder van je browser, behalve WAV, dat de app zelf leest. Als de browser het bestand niet kan decoderen, verschijnt de melding dat deze browser het genoemde bestand niet kan decoderen.",
+        "M4A en Ogg Opus worden geschreven met de WebCodecs-audio-encoder van de browser. Waar een formaat niet kan worden geschreven, zoals M4A in Firefox, ontbreekt het in de lijst Opslaan als; WAV, FLAC en MP3 blijven beschikbaar."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Wat gebeurt er als ik een bestand opsla dat de app niet kan terugschrijven?",
+      "a": "Een AAC-bestand of een formaat dat je browser niet kan encoderen wordt een WAV met dezelfde naam. Het tabblad toont het als niet opgeslagen en het oorspronkelijke bestand blijft ongewijzigd."
+    }
+  ],
+  "related": [
+    "apps/music",
+    "apps/video",
+    "apps/movie"
+  ]
+}

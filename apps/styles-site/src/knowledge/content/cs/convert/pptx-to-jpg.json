@@ -1,0 +1,60 @@
+{
+  "title": "Snímky PowerPoint do JPG zdarma, bez nahrávání | GladOffice",
+  "description": "Uložte snímky PPTX jako JPG v prohlížeči. Menší než PNG, při 1×, 2× nebo 3× velikosti snímku. Zdarma, bez nahrávání a účtu. Postup a odpovědi.",
+  "h1": "Převést snímky PowerPointu do JPG",
+  "lead": "Převeďte snímky na JPG dostatečně malé pro e-mail nebo zveřejnění.",
+  "app": "slides",
+  "why": {
+    "h2": "Proč uložit snímky jako JPG",
+    "text": "JPG jsou malé a přijímá je každé zařízení, web i aplikace. Hodí se pro snímky s fotografiemi a miniatury na web, do nabídky či zprávy."
+  },
+  "steps": [
+    {
+      "title": "Otevřete prezentaci",
+      "text": "Na této stránce stiskněte **Otevřít Prezentaci**, zvolte Soubor › Otevřít… a vyberte prezentaci, potom klikněte na požadovaný snímek v panelu snímků."
+    },
+    {
+      "title": "Vyberte JPG",
+      "text": "Zvolte Soubor › Exportovat návrh a vyberte **JPG**. Nastavte Kvalitu na 1×, 2× nebo 3× a Stránky na **Aktuální stránka** nebo **Vše**."
+    },
+    {
+      "title": "Exportujte",
+      "text": "Stiskněte **Exportovat**. Jeden snímek vytvoří `.jpg`; všechny snímky vytvoří jeden ZIP s obrázky `.jpg`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Vzhled a rozměry snímku: snímek 16:9 má 1920 × 1080 px při 1× a 3840 × 2160 při 2×."
+    },
+    {
+      "text": "Vlastní barva nebo obrázek pozadí snímku."
+    },
+    {
+      "text": "Text vykreslený písmy snímku, která export přenese do obrázku."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Komprese JPG je ztrátová. Obrázek se zapisuje s kvalitou 0,92, takže jemné okraje textu mohou být mírně rozmazané."
+    },
+    {
+      "text": "JPG nemá průhlednost. Vše, co snímek ponechává průhledné, se vyplní bílou."
+    },
+    {
+      "text": "Při volbě **Vše** dostanete snímky v jednom ZIP `deck-jpg.zip` obsahujícím `deck-01.jpg`, `deck-02.jpg` a tak dále."
+    }
+  ],
+  "related": [
+    "convert/pptx-to-png",
+    "convert/pptx-to-pdf",
+    "convert/jpg-to-pdf",
+    "formats/jpg",
+    "formats/pptx"
+  ],
+  "faq": [
+    {
+      "q": "Mohu zvolit kvalitu JPG?",
+      "a": "Zatím ne. Kvalita je pevně nastavená na 0,92. Nastavení Kvalita v dialogu určuje velikost obrázku od 1× do 3×."
+    }
+  ]
+}

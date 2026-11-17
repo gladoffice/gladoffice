@@ -1,0 +1,64 @@
+{
+  "title": "Tukar EPUB kepada Word (DOCX) percuma | GladOffice",
+  "description": "Tukar e-buku EPUB kepada dokumen Word boleh sunting dalam pelayar. Setiap bab menjadi Tajuk 1 dengan teks, senarai, jadual dan imej. Percuma.",
+  "h1": "Tukar EPUB kepada Word",
+  "lead": "Tukar EPUB kepada DOCX yang boleh disunting atau buka terus dalam aplikasi Dokumen. Setiap bab menjadi Tajuk 1 diikuti teks dan imejnya.",
+  "app": "ebook",
+  "why": {
+    "h2": "Mengapa tukar EPUB kepada Word",
+    "text": "E-buku dibuat untuk dibaca, bukan disunting. Sebagai dokumen Word, anda boleh membetulkan teks, memetiknya, memformatnya semula atau menggunakannya semula dalam kerja anda melalui sebarang pemproses kata."
+  },
+  "steps": [
+    {
+      "title": "Pilih EPUB anda",
+      "text": "Tekan **Buka E-buku** pada halaman ini, kemudian pilih fail `.epub`, atau seret dan lepaskannya pada tetingkap GladOffice."
+    },
+    {
+      "title": "Simpan sebagai Word atau sunting sekarang",
+      "text": "Pilih Fail › Simpan Sebagai… dan pilih **Dokumen Word (.docx)**. Untuk terus menyunting, tekan **Edit sebagai dokumen**: buku dibuka sebagai dokumen baharu dalam [aplikasi Dokumen](apps/doc)."
+    },
+    {
+      "title": "Pilih tempat simpanan",
+      "text": "Simpan DOCX."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Setiap bab sebagai Tajuk 1, dengan tajuk daripada isi kandungan atau tajuk pertamanya."
+    },
+    {
+      "text": "Tajuk, perenggan, senarai dan jadual dalam bab."
+    },
+    {
+      "text": "Imej JPEG, PNG dan GIF; imej WebP dan AVIF ditukar kepada PNG supaya Word boleh memaparkannya."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Fon, warna, jarak dan susun atur buku tidak dikekalkan. Teks melalui Markdown sebelum menjadi Word, jadi menggunakan gaya lalai dokumen."
+    },
+    {
+      "text": "Tajuk 1 kedua dalam bab menjadi Tajuk 2, supaya setiap bab mempunyai satu Tajuk 1."
+    },
+    {
+      "text": "Imej SVG ditinggalkan dan imej lain yang tidak diterima oleh Word diganti dengan teks alternatifnya."
+    },
+    {
+      "text": "Kulit hanya muncul jika ditunjukkan dalam bab, dan tiada halaman isi kandungan."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Adakah buku EPUB dengan DRM boleh ditukar?",
+      "a": "Tidak. Buku dilindungi ditolak apabila dibuka, dengan mesej \"Buku ini dilindungi (DRM) dan tidak boleh dibuka\"."
+    }
+  ],
+  "related": [
+    "convert/epub-to-pdf",
+    "convert/epub-to-azw3",
+    "convert/md-to-docx",
+    "convert/pdf-to-docx",
+    "formats/epub",
+    "formats/docx"
+  ]
+}

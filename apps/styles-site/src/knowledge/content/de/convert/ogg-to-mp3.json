@@ -1,0 +1,69 @@
+{
+  "title": "OGG kostenlos im Browser in MP3 umwandeln | GladOffice",
+  "description": "Wandeln Sie OGG mit Vorbis- oder Opus-Audio lokal in MP3 mit 192 kbit/s Stereo um. Kostenlos, ohne Upload oder Konto.",
+  "h1": "OGG in MP3 umwandeln",
+  "lead": "Wandeln Sie eine Ogg-Vorbis- oder Ogg-Opus-Datei in eine MP3 um, die jeder Player abspielt.",
+  "app": "audio",
+  "why": {
+    "h2": "Warum OGG in MP3 umwandeln?",
+    "text": "Ogg-Dateien stammen aus Spielen, freier Software, Browsern und Sprach-Apps. Viele Autoradios, ältere Player und manche Programme spielen sie nicht ab, während MP3 fast überall funktioniert."
+  },
+  "steps": [
+    {
+      "title": "Ihre OGG-Datei öffnen",
+      "text": "Drücken Sie auf dieser Seite **Audio öffnen**, wählen Sie Datei › Öffnen… und die `.ogg`-Datei. Sowohl Ogg Vorbis als auch Ogg Opus lassen sich öffnen, wenn Ihr Browser sie dekodiert."
+    },
+    {
+      "title": "Als MP3 speichern",
+      "text": "Wählen Sie Datei › Speichern unter…, unter Dateityp **MP3-Audio (.mp3)** und speichern Sie."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Die gesamte Länge der Aufnahme."
+    },
+    {
+      "text": "Die Abtastrate einer Ogg-Vorbis-Datei mit 32, 44,1 oder 48 kHz. Ogg Opus hat immer 48 kHz und behält diese Rate."
+    },
+    {
+      "text": "Stereokanäle."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Der Ton wird dekodiert und erneut mit 192 kbit/s als MP3 kodiert: ein zweiter verlustbehafteter Schritt."
+    },
+    {
+      "text": "Die Vorbis-Kommentare (Titel, Interpret) werden nicht in die MP3 übernommen."
+    },
+    {
+      "text": "Eine Monodatei wird zu einer Stereo-MP3; bei mehr als zwei Kanälen bleiben die ersten beiden erhalten."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Vorbis oder Opus als Inhalt",
+      "paragraphs": [
+        "Eine `.ogg`-Datei kann Vorbis- oder Opus-Audio enthalten. Die App Audio erkennt den Codec an der ersten Seite der Datei und verwendet die richtige Abtastrate. Für die Umwandlung müssen Sie nicht wissen, welcher Codec enthalten ist."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Meine OGG-Datei lässt sich nicht öffnen. Warum?",
+      "a": "Die App Audio dekodiert Ogg mit Ihrem Browser. Kann der Browser es nicht dekodieren, zeigt der Tab „Dieser Browser kann die Datei nicht dekodieren“ mit dem Dateinamen. Probieren Sie einen anderen aktuellen Browser."
+    },
+    {
+      "q": "Ist die MP3 größer als die OGG?",
+      "a": "Oft ja. Ogg-Dateien werden meist mit niedrigeren Bitraten als den festen 192 kbit/s der MP3 kodiert."
+    }
+  ],
+  "related": [
+    "convert/ogg-to-wav",
+    "convert/opus-to-mp3",
+    "convert/mp3-to-ogg",
+    "convert/m4a-to-mp3",
+    "formats/ogg",
+    "formats/mp3"
+  ]
+}

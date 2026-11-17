@@ -2,7 +2,7 @@
 <script lang="ts">
   import { Check } from 'lucide'
   import { t } from '../../i18n'
-  import Icon from '../ui/Icon.svelte'
+  import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import Segmented from '../ui/Segmented.svelte'
 
   /**

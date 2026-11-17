@@ -1,0 +1,62 @@
+{
+  "title": "AVIF kostenlos in JPG umwandeln, ohne Upload | GladOffice",
+  "description": "Wandeln Sie AVIF lokal in überall lesbare JPG-Bilder um. Kostenlos, ohne Konto. Browserunterstützung und Änderungen bei HDR und Transparenz.",
+  "h1": "AVIF in JPG umwandeln",
+  "lead": "AVIF ist ein neueres Bildformat, das viele Programme noch nicht öffnen. Wandeln Sie es in JPG um.",
+  "app": "image",
+  "why": {
+    "h2": "Warum AVIF in JPG umwandeln",
+    "text": "AVIF erzeugt sehr kleine Dateien und wird deshalb von Websites und einigen Handys verwendet. Viele Fotoprogramme, Druckdienste, Office-Programme und Uploadformulare akzeptieren weiterhin nur JPG oder PNG."
+  },
+  "steps": [
+    {
+      "title": "AVIF-Datei öffnen",
+      "text": "Klicken Sie hier auf **Bild öffnen**, wählen Sie dann Datei › Öffnen… und die `.avif`-Datei. Ihr Browser decodiert sie."
+    },
+    {
+      "title": "Als JPEG speichern",
+      "text": "Wählen Sie Datei › Speichern unter… und unter **Dateityp** **JPEG-Bild (.jpg)**. Der Dialog **Qualität** zeigt einen Regler von 1 bis 100, anfangs 90, und die entstehende Dateigröße. Klicken Sie auf **OK** und wählen Sie den Speicherort."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Das Bild, wie es Ihr Browser anzeigt, in der gewählten JPEG-Qualität."
+    },
+    {
+      "text": "Alle Bearbeitungen vor dem Speichern, zu einem Bild zusammengeführt."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Farben bleiben mit 8 Bit pro Kanal erhalten. AVIF mit 10 Bit, 12 Bit oder HDR verliert seine zusätzliche Farbtiefe und seinen erweiterten Helligkeitsbereich."
+    },
+    {
+      "text": "Transparente Bereiche werden weiß, da JPEG keine Transparenz unterstützt."
+    },
+    {
+      "text": "Bei animiertem AVIF öffnet sich nur das erste Bild."
+    },
+    {
+      "text": "JPG ist meist deutlich größer als AVIF, weil AVIF viel stärker komprimiert."
+    },
+    {
+      "text": "AVIF-Metadaten (EXIF, XMP) werden nicht kopiert."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Welche Browser AVIF öffnen",
+      "paragraphs": [
+        "Die Bild-App liest AVIF mit dem Decoder Ihres Browsers und liefert keinen eigenen mit. Aktuelle Versionen von Chrome, Edge, Firefox und Safari decodieren AVIF. In älteren Browsern ohne Unterstützung öffnet sich die Datei nicht; aktualisieren Sie den Browser oder verwenden Sie einen anderen.",
+        "Beim Schreiben ist es anders: GladOffice bringt einen eigenen AVIF-Encoder mit, sodass das Speichern als AVIF in jedem Browser funktioniert. Siehe [JPG in AVIF](convert/jpg-to-avif)."
+      ]
+    }
+  ],
+  "related": [
+    "convert/avif-to-png",
+    "convert/jpg-to-avif",
+    "convert/webp-to-jpg",
+    "formats/avif",
+    "formats/jpg"
+  ]
+}

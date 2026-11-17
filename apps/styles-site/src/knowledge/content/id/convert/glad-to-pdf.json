@@ -1,0 +1,74 @@
+{
+  "title": "Ekspor desain GladOffice ke PDF, teks bisa dipilih | GladOffice",
+  "description": "Simpan desain, selebaran, CV, atau poster .glad ke PDF dengan teks bisa dipilih, tautan aktif, dan semua halaman. Gratis di browser, tanpa unggahan.",
+  "h1": "Ekspor desain sebagai PDF",
+  "lead": "Jadikan desain `.glad` sebagai PDF untuk dicetak, dikirim lewat surel, atau diunggah, dengan semua halaman dalam satu berkas dan teks asli yang bisa dipilih.",
+  "app": "design",
+  "why": {
+    "h2": "Mengapa mengekspor desain sebagai PDF",
+    "text": "Percetakan, situs lowongan, dan formulir meminta PDF. Format ini menyimpan beberapa halaman dalam satu berkas, dicetak pada ukuran tepat, dan memungkinkan pembaca memilih serta mencari teks."
+  },
+  "steps": [
+    {
+      "title": "Buka desain Anda",
+      "text": "Tekan **Buka Desain** di halaman ini, lalu pilih File › Buka… dan pilih berkas."
+    },
+    {
+      "title": "Pilih PDF",
+      "text": "Tekan **Ekspor** lalu pilih **PDF**. Desain dengan beberapa halaman mengekspor **Semua** kecuali Anda memilih **Halaman saat ini**."
+    },
+    {
+      "title": "Ekspor",
+      "text": "Atur Kualitas, tekan **Ekspor**, lalu pilih lokasi penyimpanan. Progres ditampilkan per halaman."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Setiap halaman pada ukuran dan tingginya sendiri, dengan 144 piksel per inci. Posting 1080 × 1080 menjadi halaman persegi 7.5 inci."
+    },
+    {
+      "text": "Teks sebagai teks asli yang bisa dipilih dan dicari dalam fontnya sendiri, dengan subset ditanam ke berkas."
+    },
+    {
+      "text": "Tautan pada elemen tetap bisa diklik, misalnya alamat surel pada CV."
+    },
+    {
+      "text": "Latar halaman serta setiap gambar dan bentuk, sesuai hasil gambar kanvas."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Setiap halaman memuat gambar desain di bawah teks; Kualitas 1x hingga 3x menetapkan resolusi dan ukuran berkasnya."
+    },
+    {
+      "text": "Teks dalam font yang tidak bisa ditanam PDF, atau tertutup elemen berikutnya, tetap berada dalam gambar, dan pemberitahuan menyebut font tersebut."
+    },
+    {
+      "text": "Tidak ditambahkan tanda potong atau bleed, dan warna tetap RGB."
+    },
+    {
+      "text": "Animasi, video, dan pemutar tertanam tidak diputar dalam PDF."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Mencetak di rumah",
+      "paragraphs": [
+        "File › Cetak… (Ctrl+P) mencetak desain dengan pratinjaunya sendiri. Anda bisa mencetak semua halaman, halaman saat ini, atau rentang seperti `1-3, 5`, dalam warna, skala abu-abu, atau hitam putih."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Apakah PDF siap untuk percetakan?",
+      "a": "Ukuran halamannya persis, tetapi tanpa bleed atau tanda potong dan memakai warna RGB. Tanyakan kepada percetakan apakah itu cukup, lalu pilih Kualitas 3x."
+    }
+  ],
+  "related": [
+    "convert/glad-to-png",
+    "convert/glad-to-svg",
+    "convert/pptx-to-pdf",
+    "formats/glad",
+    "formats/pdf"
+  ]
+}

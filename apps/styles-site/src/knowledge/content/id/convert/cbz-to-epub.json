@@ -1,0 +1,65 @@
+{
+  "title": "Ubah CBZ ke EPUB gratis, komik tata letak tetap | GladOffice",
+  "description": "Ubah komik CBZ ke EPUB tata letak tetap di browser: satu halaman per gambar, gambar tetap, halaman pertama jadi sampul. Gratis, tanpa unggahan atau akun.",
+  "h1": "Ubah CBZ ke EPUB",
+  "lead": "Jadikan komik CBZ sebagai EPUB bertata letak tetap untuk pembaca dan aplikasi yang membaca EPUB tetapi tidak CBZ. Setiap gambar menjadi satu halaman.",
+  "app": "ebook",
+  "why": {
+    "h2": "Mengapa mengubah CBZ ke EPUB",
+    "text": "Banyak aplikasi dan perangkat pembaca, seperti Apple Books, membuka EPUB tetapi tidak CBZ. EPUB bertata letak tetap mempertahankan setiap halaman komik sebagai gambar utuh alih-alih mengalirkannya ulang."
+  },
+  "steps": [
+    {
+      "title": "Pilih CBZ Anda",
+      "text": "Tekan **Buka Buku Elektronik** di halaman ini, lalu pilih berkas `.cbz`, atau jatuhkan ke jendela GladOffice."
+    },
+    {
+      "title": "Simpan sebagai EPUB",
+      "text": "Pilih File › Simpan Sebagai…, lalu pilih **Buku Elektronik EPUB (.epub)**."
+    },
+    {
+      "title": "Pilih lokasi penyimpanan",
+      "text": "Simpan EPUB."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Setiap gambar halaman, disimpan dalam EPUB sebagai berkas yang sama, tanpa dikompresi ulang."
+    },
+    {
+      "text": "Urutan halaman, menurut nama berkas dengan angka dihitung sebagai angka."
+    },
+    {
+      "text": "Halaman pertama sebagai sampul."
+    }
+  ],
+  "changes": [
+    {
+      "text": "EPUB ditandai sebagai tata letak tetap (`rendition:layout` pre-paginated, tanpa bentangan), satu halaman XHTML per gambar."
+    },
+    {
+      "text": "Daftar isi mencantumkan setiap halaman menurut nama berkas gambarnya."
+    },
+    {
+      "text": "Judulnya adalah nama berkas; seri, nomor, dan kreator dari `ComicInfo.xml` tidak dibawa."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Mengapa ada halaman yang hilang?",
+      "a": "Hanya gambar dengan ekstensi huruf kecil yang dipakai: `.jpg`, `.jpeg`, `.png`, `.gif`, `.bmp`, `.webp`, `.svg`, dan `.avif`. Halaman bernama `PAGE01.JPG` dilewati."
+    },
+    {
+      "q": "Bisakah saya mengonversi CBR?",
+      "a": "Tidak. Komik CBR adalah arsip RAR, yang tidak dibaca GladOffice."
+    }
+  ],
+  "related": [
+    "convert/cbz-to-pdf",
+    "convert/cbz-to-azw3",
+    "convert/epub-to-pdf",
+    "formats/cbz",
+    "formats/epub",
+    "apps/ebook"
+  ]
+}

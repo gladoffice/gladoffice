@@ -15,7 +15,7 @@
   import { editor, MAX_ZOOM, MIN_ZOOM } from '../../store/editorStore.svelte'
   import { t } from '../../i18n'
   import { pageHeight } from '../../utils/pages'
-  import Icon from '../ui/Icon.svelte'
+  import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import IconBtn from '../ui/IconBtn.svelte'
   import { ui } from '../uiState.svelte'
   import { isVideo } from '../../video/model'

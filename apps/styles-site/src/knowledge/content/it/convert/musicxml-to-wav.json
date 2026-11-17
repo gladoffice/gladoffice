@@ -1,0 +1,83 @@
+{
+  "title": "Converti MusicXML in WAV gratis, audio a 16 o 24 bit | GladOffice",
+  "description": "Rendi MusicXML o MXL in WAV non compresso nel browser: tutto il mix o una parte per volta, per una DAW o un video. Gratis, senza caricamenti.",
+  "h1": "Converti MusicXML in WAV",
+  "lead": "Rendi uno spartito in audio non compresso per un video, una workstation audio digitale o un CD. GladOffice esegue il MusicXML con i propri strumenti e scrive un WAV a 16 o 24 bit.",
+  "app": "music",
+  "why": {
+    "h2": "Perché convertire MusicXML in WAV",
+    "text": "Editor video e workstation audio funzionano meglio con WAV non compresso. Puoi mixarlo, tagliarlo e codificarlo in seguito senza la perdita dovuta a decodifica e ricodifica di un MP3."
+  },
+  "steps": [
+    {
+      "title": "Apri lo spartito",
+      "text": "Premi **Apri Musica e spartiti** su questa pagina, poi scegli File › Apri… e seleziona il file `.musicxml` o `.mxl`."
+    },
+    {
+      "title": "Imposta il mix",
+      "text": "Nella scheda **Tracce**, controlla strumento, livello, panorama e riverbero di ogni parte. Per rendere una sola parte, premi il suo pulsante **Solo**."
+    },
+    {
+      "title": "Esporta WAV",
+      "text": "Scegli File › Esporta › WAV (16 bit)… oppure WAV (24 bit)…."
+    }
+  ],
+  "kept": [
+    {
+      "text": "L'esecuzione dello spartito: dinamiche, forcelle, ritornelli, cambi di tempo, pedale e abbellimenti."
+    },
+    {
+      "text": "Ogni campione del rendering, arrotondato a 16 o 24 bit, senza compressione."
+    },
+    {
+      "text": "La conclusione completa, finché l'ultima nota e il riverbero non sono sfumati."
+    },
+    {
+      "text": "Lo stesso audio a ogni esportazione: un file viene reso in modo identico ogni volta e su ogni dispositivo."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Il WAV è stereo a 44.100 Hz."
+    },
+    {
+      "text": "Gli strumenti sono voci del sintetizzatore di GladOffice, scelte dallo strumento della parte o dal programma General MIDI, altrimenti pianoforte elettrico."
+    },
+    {
+      "text": "I testi non vengono cantati."
+    },
+    {
+      "text": "Il livello non viene normalizzato; il limitatore morbido generale mantiene i picchi entro i limiti."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Un file per parte",
+      "paragraphs": [
+        "Per mixare in un altro programma, esporta ogni parte separatamente: mettila in solo, esporta il WAV, poi metti in solo la successiva. Ogni file inizia all'inizio del brano, quindi le parti si allineano collocandole tutte a zero.",
+        "Le parti conservano panorama e riverbero dalla scheda **Tracce**. Imposta prima il panorama al centro e il riverbero a zero se vuoi parti asciutte e centrate."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Devo scegliere 16 o 24 bit?",
+      "a": "16 bit è qualità CD e si apre ovunque. Scegli 24 bit se cambierai i livelli o elaborerai ulteriormente l'audio."
+    },
+    {
+      "q": "Una parte in solo contiene ancora il riverbero delle altre?",
+      "a": "No. Quando una traccia è in solo, suonano solo le tracce in solo e ciascuna invia il proprio suono al riverbero."
+    },
+    {
+      "q": "La traccia del clic è inclusa?",
+      "a": "No. Metronomo e conteggio iniziale servono all'ascolto nell'app e non compaiono nell'audio esportato."
+    }
+  ],
+  "related": [
+    "convert/musicxml-to-mp3",
+    "convert/mid-to-wav",
+    "convert/wav-to-mp3",
+    "formats/musicxml",
+    "formats/wav"
+  ]
+}

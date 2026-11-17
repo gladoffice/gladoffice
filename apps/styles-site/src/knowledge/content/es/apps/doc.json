@@ -1,0 +1,113 @@
+{
+  "title": "Editor de Word gratis, sin subir archivos | GladOffice",
+  "description": "Escribe y edita documentos Word en tu navegador. Abre DOCX, DOC, ODT y RTF, registra cambios y exporta PDF, HTML o EPUB. Sin subir archivos ni crear cuenta.",
+  "h1": "Escribe y edita documentos Word en tu navegador",
+  "lead": "Abre archivos DOCX, DOC, ODT y RTF, edítalos con comentarios y control de cambios y exporta PDF, páginas web y libros electrónicos.",
+  "fan": [
+    "odt",
+    "doc",
+    "docx",
+    "pdf",
+    "rtf"
+  ],
+  "glance": [
+    {
+      "label": "También guarda como",
+      "text": "`txt`, `md` y `html` mediante Archivo › Guardar como…, que solo conservan el texto y la estructura básica"
+    },
+    {
+      "label": "Formatos antiguos",
+      "text": "`doc`, `odt` y `rtf` usan el conversor de documentos, de unos 35 MB, que se descarga la primera vez que abres o guardas uno de estos archivos y se conserva para usarlo sin conexión"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "file-text",
+      "title": "Abre y guarda archivos Word",
+      "text": "DOCX, DOCM, DOTX y DOTM se abren y guardan en su propio formato. Las partes que no has tocado se escriben sin cambios y cada guardado termina con una reparación para mantener la compatibilidad con Office."
+    },
+    {
+      "glyph": "history",
+      "title": "Word antiguo, OpenDocument y RTF",
+      "text": "Los archivos DOC, ODT y RTF se abren y guardan en su formato original. Archivo › Guardar como… convierte entre ellos y DOCX; solo muestra DOC, ODT y RTF si el conversor puede ejecutarse en tu navegador."
+    },
+    {
+      "glyph": "download",
+      "title": "Exporta PDF, imágenes, páginas web y libros electrónicos",
+      "text": "Archivo › Exportar PDF escribe un PDF con texto real y seleccionable. Exportar páginas como imágenes… escribe un PNG por página, y Archivo › Exportar crea una página HTML, una carpeta de sitio web o un libro EPUB."
+    },
+    {
+      "glyph": "message-square-text",
+      "title": "Comentarios, control de cambios y comparación",
+      "text": "Comenta y responde, registra las ediciones con Control de cambios y acéptalas o recházalas una a una o todas juntas. Comparar muestra las diferencias con otro documento, párrafo a párrafo."
+    },
+    {
+      "glyph": "book-open",
+      "title": "Referencias",
+      "text": "Inserta una tabla de contenido a partir de tus títulos, notas al pie y al final, títulos de ilustraciones, citas con bibliografía e índice."
+    },
+    {
+      "glyph": "layout-grid",
+      "title": "Diseño de página",
+      "text": "Cada sección puede tener su tamaño y orientación de papel. Las columnas, encabezados y pies con números de página, el color de página, bordes y marcas de agua se muestran tal como se imprimen."
+    },
+    {
+      "glyph": "sigma",
+      "title": "Ecuaciones",
+      "text": "Inserta y edita ecuaciones. Se dibujan con Cambria Math si tu dispositivo la tiene; si no, con STIX Two Math, una fuente matemática servida por GladOffice."
+    },
+    {
+      "glyph": "lock-keyhole",
+      "title": "Archivos protegidos con contraseña",
+      "text": "Los archivos DOCX, DOCM, DOTX y DOTM cifrados por Word 2007 o posterior o por LibreOffice se descifran en tu navegador tras introducir la contraseña, que se mantiene al guardar. Se rechazan otros métodos de cifrado."
+    },
+    {
+      "glyph": "shield-check",
+      "title": "Macros conservadas, nunca ejecutadas",
+      "text": "Las macros de un archivo DOCM o DOTM se conservan como datos y se vuelven a guardar, pero nunca se ejecutan. Guardar como DOCX las elimina y el cuadro Guardar como te avisa antes."
+    },
+    {
+      "glyph": "type",
+      "title": "Fuentes en cualquier ordenador",
+      "text": "Las fuentes de GladOffice se ven igual en todas partes y también se muestran las fuentes instaladas en tu dispositivo."
+    },
+    {
+      "glyph": "file-code",
+      "title": "Markdown, HTML y texto como documentos",
+      "text": "Abre un archivo Markdown, HTML o de texto sin formato con Archivo › Abrir con › Documento para editarlo como un documento Word. Guardar lo escribe en su formato original; una página HTML se guarda como HTML sencillo y semántico."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Redacción y traducción con IA",
+      "text": "Tras añadir un proveedor de IA, el asistente escribe y traduce en el documento. Puedes deshacer sus cambios igual que los tuyos."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Abrir archivos Word",
+      "paragraphs": [
+        "La aplicación Documento compone las páginas en tu navegador. Los saltos de página pueden aparecer en otro lugar que en Word, sobre todo si tu dispositivo no tiene alguna fuente indicada en el documento.",
+        "Calibri, Cambria y otras fuentes de Office que falten se muestran con sustitutas del mismo ancho."
+      ]
+    },
+    {
+      "h2": "Guardar y exportar",
+      "paragraphs": [
+        "Archivo › Exportar PDF e Imprimir reproducen las páginas tal como se ven en la vista previa. Un documento de 38 páginas se exporta a PDF en unos cinco segundos en un ordenador sin otras tareas."
+      ]
+    },
+    {
+      "h2": "Límites",
+      "paragraphs": [
+        "Los documentos muy grandes se abren en Modo de lectura; pulsa Esc para editarlos. En documentos grandes no se revisa la ortografía al escribir hasta activarla en Revisar › Ortografía."
+      ]
+    }
+  ],
+  "related": [
+    "apps/pdf",
+    "apps/text",
+    "apps/ebook",
+    "apps/sheet",
+    "apps/slides"
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "title": "Đổi Excel XLSX sang bảng HTML miễn phí | GladOffice",
+  "description": "Xuất sổ Excel thành trang web, mỗi trang tính một bảng: giá trị hiển thị, ô hợp nhất, phông, màu tô, viền. Không tập lệnh. Miễn phí, trong trình duyệt.",
+  "h1": "Đổi XLSX sang HTML",
+  "lead": "Đổi sổ làm việc Excel thành một trang HTML có tiêu đề và bảng cho mỗi trang tính. Trang không có tập lệnh và không tải gì từ trang web khác.",
+  "app": "sheet",
+  "why": {
+    "h2": "Vì sao nên đổi XLSX sang HTML",
+    "text": "Trang web mở trong mọi trình duyệt, trên mọi điện thoại, không cần Excel. Bạn có thể đưa bảng lên trang web, đính kèm email hoặc giữ làm bản sao dữ liệu chỉ đọc."
+  },
+  "steps": [
+    {
+      "title": "Mở sổ làm việc",
+      "text": "Nhấn **Mở Bảng tính** trên trang này, rồi chọn Tệp › Mở… hoặc thả tệp `.xlsx` vào cửa sổ."
+    },
+    {
+      "title": "Xuất HTML",
+      "text": "Chọn Tệp › Xuất HTML… rồi chọn nơi lưu `<workbook name>.html`. Sổ làm việc vẫn mở dưới dạng `.xlsx`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Mọi trang tính đang hiển thị, mỗi trang dưới tiêu đề mang tên nó, theo thứ tự trong sổ làm việc."
+    },
+    {
+      "text": "Giá trị như trang tính hiển thị, có áp dụng định dạng số, và kết quả công thức thay cho công thức."
+    },
+    {
+      "text": "Ô hợp nhất, độ rộng cột và đường lưới."
+    },
+    {
+      "text": "Chữ đậm, nghiêng, gạch chân, cỡ và màu chữ, màu tô, căn chỉnh, văn bản tự xuống dòng và đường viền ô."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Bỏ trang tính ẩn và trang biểu đồ, cũng như ảnh và biểu đồ."
+    },
+    {
+      "text": "Bảng cố định: công thức, sắp xếp và lọc không hoạt động trong trang."
+    },
+    {
+      "text": "Trang khai báo tên phông của ô nhưng không chứa phông, nên trình duyệt thiếu phông sẽ hiển thị phông khác."
+    },
+    {
+      "text": "Trang tính có hơn 50,000 ô trong vùng đã dùng không xuất được và ứng dụng báo trang tính quá lớn."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Trang an toàn để chia sẻ",
+      "paragraphs": [
+        "Trang là một tệp `.html` chứa sẵn kiểu định dạng. Không có tập lệnh hay địa chỉ trang web khác, nên mở ngoại tuyến và không tải gì khi người khác xem. Văn bản như `<b>` trong ô hiển thị như văn bản, không được đọc như HTML."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Tôi có thể chỉ xuất một trang tính không?",
+      "a": "Thao tác xuất lấy mọi trang tính đang hiển thị. Trang ẩn bị bỏ, nên trang bạn ẩn trước khi xuất không có trong trang web."
+    },
+    {
+      "q": "Vì sao Xuất HTML chưa sẵn sàng với sổ làm việc lớn?",
+      "a": "Sổ làm việc lớn tải các hàng ở chế độ nền. Thao tác xuất đợi toàn bộ sổ được tải và sẽ thông báo nếu bạn thử sớm hơn."
+    },
+    {
+      "q": "Trang có hoạt động trên điện thoại không?",
+      "a": "Có. Trang đặt khung nhìn di động; trang tính rộng hơn màn hình cuộn ngang bên trong phần riêng của nó."
+    }
+  ],
+  "related": [
+    "convert/xlsx-to-pdf",
+    "convert/xlsx-to-csv",
+    "convert/xlsx-to-json",
+    "formats/xlsx",
+    "formats/html"
+  ]
+}

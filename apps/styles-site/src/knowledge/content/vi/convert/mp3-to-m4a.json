@@ -1,0 +1,59 @@
+{
+  "title": "Đổi MP3 sang M4A (AAC) miễn phí trong trình duyệt | GladOffice",
+  "description": "Đổi MP3 thành M4A AAC 192 kbit/s trên thiết bị, trong trình duyệt mã hóa được AAC. Miễn phí, không tải lên. Hỗ trợ trình duyệt và thay đổi.",
+  "h1": "Đổi MP3 sang M4A",
+  "lead": "Tạo bản M4A của MP3 cho thiết bị Apple hoặc chương trình cần AAC. Trình duyệt mã hóa AAC.",
+  "app": "audio",
+  "why": {
+    "h2": "Vì sao đổi MP3 sang M4A",
+    "text": "Apple Music, iTunes cùng một số ứng dụng, dịch vụ ưu tiên AAC trong M4A. M4A còn chứa thẻ và chương theo chuẩn. Đổi MP3 không làm âm thanh hay hơn nên chỉ làm khi cần M4A."
+  },
+  "steps": [
+    {
+      "title": "Mở MP3",
+      "text": "Bấm **Mở Âm thanh** trên trang này, rồi chọn Tệp › Mở… và chọn `.mp3`."
+    },
+    {
+      "title": "Lưu dưới dạng M4A",
+      "text": "Chọn Tệp › Lưu dưới dạng…, chọn **Âm thanh M4A, AAC (.m4a)** trong Loại tệp rồi lưu. Nếu không có M4A, trình duyệt không mã hóa được AAC."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Toàn bộ thời lượng: danh sách chỉnh sửa trong M4A báo trình phát bỏ mẫu khởi động của bộ mã hóa."
+    },
+    {
+      "text": "Tần số lấy mẫu 44.1 hoặc 48 kHz; tần số khác lấy mẫu lại về 48 kHz."
+    },
+    {
+      "text": "Mono vẫn mono, stereo vẫn stereo."
+    }
+  ],
+  "changes": [
+    {
+      "text": "MP3 giải mã rồi mã hóa lại AAC-LC 192 kbit/s: bước mất dữ liệu thứ hai."
+    },
+    {
+      "text": "Thẻ ID3 và ảnh bìa không được chép vào M4A."
+    },
+    {
+      "text": "Tệp gần bằng MP3 192 kbit/s và lớn hơn MP3 tốc độ bit thấp hơn."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Trình duyệt nào lưu được M4A",
+      "paragraphs": [
+        "Bộ mã hóa âm thanh WebCodecs của trình duyệt mã hóa AAC; ứng dụng Âm thanh tự ghi vỏ chứa M4A. Firefox không có bộ AAC nên không cung cấp M4A; trình duyệt khác tùy bộ mã hóa hệ thống. Ứng dụng kiểm tra trước khi liệt kê nên M4A chỉ hiện ở Lưu dưới dạng nơi hoạt động được.",
+        "Nơi thiếu M4A, lưu MP3 hoặc FLAC, hoặc mở bằng trình duyệt khác."
+      ]
+    }
+  ],
+  "related": [
+    "convert/m4a-to-mp3",
+    "convert/wav-to-m4a",
+    "convert/mp3-to-ogg",
+    "formats/mp3",
+    "formats/m4a"
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "title": "Exportar un diseño GladOffice a SVG editable | GladOffice",
+  "description": "Guarda un diseño .glad como SVG con formas vectoriales, texto real y fuentes incrustadas. Nítido a cualquier tamaño y editable. Gratis, sin subir archivos.",
+  "h1": "Exportar un diseño como SVG",
+  "lead": "Guarda un diseño como SVG que siga nítido a cualquier tamaño y se abra en navegadores y editores vectoriales, manteniendo el texto como texto.",
+  "app": "design",
+  "why": {
+    "h2": "Por qué exportar un diseño como SVG",
+    "text": "SVG es el formato vectorial de la web. Un logotipo, icono o diagrama SVG se escala sin desenfoque, puede recibir estilos de un sitio web y seguir editándose en un editor vectorial."
+  },
+  "steps": [
+    {
+      "title": "Abre tu diseño",
+      "text": "Pulsa **Abrir Diseño** en esta página, elige Archivo › Abrir…, selecciona el archivo y ve a la página que quieras."
+    },
+    {
+      "title": "Elige SVG",
+      "text": "Pulsa **Exportar** y selecciona **SVG** (Vector editable). Pon Páginas en **Página actual** o **Todas**."
+    },
+    {
+      "title": "Exporta",
+      "text": "Pulsa **Exportar** y elige dónde guardarlo. Una página produce un `.svg`; varias producen un ZIP de archivos SVG."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Las formas como trazados reales con sus rellenos, degradados, contornos y sombras."
+    },
+    {
+      "text": "El texto como texto SVG real, con los archivos de fuente necesarios incrustados, para que se vea igual en otro ordenador."
+    },
+    {
+      "text": "Imágenes recortadas como en la página, tablas y gráficos."
+    },
+    {
+      "text": "Controles de formulario, dibujados con sus etiquetas y estado inicial."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Se omiten los elementos de vídeo y audio, y los reproductores incrustados pasan a ser marcadores de posición."
+    },
+    {
+      "text": "No se exportan las animaciones; la página es estática."
+    },
+    {
+      "text": "Si una fuente no puede incrustarse, el aviso posterior a la exportación indica su nombre y otros dispositivos podrían mostrar otra."
+    },
+    {
+      "text": "Las páginas del ZIP se nombran por número y nombre de página, por ejemplo `01-cover.svg`."
+    }
+  ],
+  "faq": [
+    {
+      "q": "¿Por qué mi archivo SVG es grande?",
+      "a": "Contiene las fuentes que necesita su texto y sus imágenes, para ser autónomo. Un diseño con fotografías resulta mejor como PNG o JPG."
+    },
+    {
+      "q": "¿El SVG conserva mis filtros de imagen y esquinas redondeadas?",
+      "a": "Sí. Los filtros de imagen se escriben como números en el SVG y las imágenes conservan sus esquinas y recorte."
+    }
+  ],
+  "related": [
+    "convert/glad-to-png",
+    "convert/glad-to-pdf",
+    "convert/glad-to-html",
+    "formats/svg",
+    "formats/glad"
+  ]
+}

@@ -15,7 +15,7 @@
   import { addScene, deletePageWithUndo } from '../actions'
   import { isVideo } from '../../video/model'
   import ColorPickerPopover from '../pickers/ColorPickerPopover.svelte'
-  import Icon from '../ui/Icon.svelte'
+  import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import IconBtn from '../ui/IconBtn.svelte'
   import Popover from '../ui/Popover.svelte'
   import ToolbarDivider from '../ui/ToolbarDivider.svelte'

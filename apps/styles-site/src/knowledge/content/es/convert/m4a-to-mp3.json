@@ -1,0 +1,77 @@
+{
+  "title": "Convertir M4A a MP3 gratis, sin subir archivos | GladOffice",
+  "description": "Convierte M4A de iPhone, iTunes o Notas de voz a MP3 en tu dispositivo, a 192 kbit/s. Gratis, sin subir archivos ni cuenta. Qué cambia y respuestas.",
+  "h1": "Convertir M4A a MP3",
+  "lead": "Convierte un M4A de iPhone, una grabadora o una biblioteca musical en un MP3 que se reproduzca en todas partes.",
+  "app": "audio",
+  "why": {
+    "h2": "Por qué convertir M4A a MP3",
+    "text": "Los dispositivos Apple guardan música y Notas de voz como M4A. Algunos reproductores antiguos, equipos de coche, sitios web y programas aceptan MP3 pero no M4A, así que una copia MP3 es más fácil de compartir."
+  },
+  "steps": [
+    {
+      "title": "Abre tu archivo M4A",
+      "text": "Pulsa **Abrir Audio** en esta página, elige Archivo › Abrir… y selecciona el archivo `.m4a`."
+    },
+    {
+      "title": "Edítalo si quieres",
+      "text": "Recorta el principio y el final de una grabación o usa Efectos › Reducción de ruido para el ruido de fondo."
+    },
+    {
+      "title": "Guarda como MP3",
+      "text": "Elige Archivo › Guardar como…, selecciona **Audio MP3 (.mp3)** en Guardar como tipo y guarda."
+    }
+  ],
+  "kept": [
+    {
+      "text": "La duración completa del sonido."
+    },
+    {
+      "text": "Una frecuencia de muestreo de 44.1 o 48 kHz."
+    },
+    {
+      "text": "Los canales estéreo."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Un M4A AAC se descodifica y vuelve a codificarse como MP3 a 192 kbit/s: un segundo paso con pérdidas, que elimina algo más de detalle."
+    },
+    {
+      "text": "Una grabación mono, como una nota de voz, pasa a ser un MP3 estéreo con el mismo sonido en ambos canales."
+    },
+    {
+      "text": "No se copian el título, el artista ni la imagen de portada."
+    },
+    {
+      "text": "No se conservan los capítulos de un audiolibro M4A."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Qué archivos M4A se abren",
+      "paragraphs": [
+        "Audio abre M4A con el descodificador del navegador. Los M4A con AAC se abren en navegadores actuales. Los archivos comprados con protección anticopia (`.m4p`) no se abren.",
+        "Si un archivo no se abre, la pestaña indica «Este navegador no puede decodificar» junto con su nombre."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "¿MP3 o M4A ofrece mejor calidad?",
+      "a": "A igual tasa de bits, AAC en M4A suele sonar mejor. Convertir M4A a MP3 no mejora nada; hazlo si un dispositivo o sitio necesita MP3."
+    },
+    {
+      "q": "¿Qué tasa de bits tiene el MP3?",
+      "a": "192 kbit/s, constante y estéreo. Es mayor que la de muchas notas de voz, así que el MP3 puede ser mayor que el M4A."
+    }
+  ],
+  "related": [
+    "convert/m4a-to-wav",
+    "convert/mp3-to-m4a",
+    "convert/aac-to-mp3",
+    "convert/mp4-to-mp3",
+    "formats/m4a",
+    "formats/mp3"
+  ]
+}

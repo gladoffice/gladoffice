@@ -1,0 +1,79 @@
+{
+  "title": "Đổi CSV sang Excel XLSX miễn phí, giữ số 0 đầu | GladOffice",
+  "description": "Chuyển CSV thành sổ Excel trong trình duyệt. Tự nhận diện dấu phân tách, bộ ký tự, giữ mã có số 0 đầu và mở một triệu hàng.",
+  "h1": "Đổi CSV sang XLSX",
+  "lead": "Mở CSV thành trang tính, thêm công thức, định dạng và biểu đồ rồi lưu thành sổ Excel.",
+  "app": "sheet",
+  "why": {
+    "h2": "Vì sao đổi CSV sang XLSX",
+    "text": "CSV chỉ chứa giá trị. Khi thêm công thức, độ rộng cột, màu, bộ lọc, biểu đồ hoặc trang tính thứ hai, bạn cần định dạng sổ làm việc để giữ chúng. XLSX là định dạng Excel và phần lớn chương trình bảng tính sử dụng."
+  },
+  "steps": [
+    {
+      "title": "Mở CSV",
+      "text": "Bấm **Mở Bảng tính** trên trang này, rồi chọn Tệp › Mở… hoặc thả `.csv` vào cửa sổ. Dấu phân tách và bộ ký tự được tự nhận diện."
+    },
+    {
+      "title": "Chọn Lưu dưới dạng",
+      "text": "Chọn Tệp › Lưu dưới dạng…. Trong **Loại tệp**, chọn Sổ làm việc Excel (.xlsx)."
+    },
+    {
+      "title": "Lưu sổ làm việc",
+      "text": "Chọn nơi lưu. Thẻ mở lại trên `.xlsx` mới; các lần lưu sau ghi vào đó."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Mọi hàng đến 1,048,576 và cột đến 16,384, như Excel."
+    },
+    {
+      "text": "Mã có số 0 đầu (`007`), giá trị có dấu `+` và số nguyên dài hơn 15 chữ số giữ dạng văn bản thay vì thành số."
+    },
+    {
+      "text": "Số thông thường, gồm số thập phân và dạng lũy thừa như `1.5e3`, trở thành số để tính toán."
+    },
+    {
+      "text": "Văn bản dùng bộ ký tự cũ của tiếng Trung, Nhật, Hàn và Tây Âu được đọc vào Unicode."
+    },
+    {
+      "text": "Trường có dấu nháy chứa dấu phẩy hoặc xuống dòng."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Ngày được đọc dạng văn bản, không phải kiểu ngày, nên giữ nguyên cách viết trong tệp."
+    },
+    {
+      "text": "Hàng sau 1,048,576 và cột sau 16,384 không được mở; ứng dụng thông báo khi mở tệp."
+    },
+    {
+      "text": "Định dạng số của vùng khác như `1.234,5` giữ dạng văn bản."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Khi lưu CSV đã có thêm nội dung",
+      "paragraphs": [
+        "Nếu sửa `.csv` rồi bấm Lưu, ứng dụng ghi lại CSV. Khi trang tính có công thức, định dạng hoặc trang tính khác, hộp hỏi trước: **Lưu dưới dạng CSV** chỉ giữ giá trị, **Lưu dưới dạng .xlsx** lưu sổ làm việc và mở lại thẻ trên đó.",
+        "Nếu luôn muốn CSV, chọn **Không hỏi lại** trong hộp đó."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Tôi có thể chuyển CSV lớn đến đâu?",
+      "a": "Tối đa 1,048,576 hàng mỗi trang tính. Để tham khảo, CSV 45 MB có một triệu hàng hiển thị ô đầu sau 6 đến 8 giây trên Chrome, lưu và mở lại được."
+    },
+    {
+      "q": "Tôi có thể thêm CSV vào sổ làm việc có sẵn không?",
+      "a": "Có. Trong sổ làm việc, chọn ô rồi chọn Dữ liệu › Từ văn bản/CSV. Tính năng nhập tối đa 50,000 ô tại vị trí chọn."
+    }
+  ],
+  "related": [
+    "convert/xlsx-to-csv",
+    "convert/tsv-to-xlsx",
+    "convert/csv-to-pdf",
+    "convert/csv-to-tsv",
+    "formats/csv"
+  ]
+}

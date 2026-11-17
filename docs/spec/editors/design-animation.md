@@ -22,7 +22,7 @@ Part of [editors.md](../editors.md).
   last entrance or exit the same way. An emphasis plays and returns to the element as it
   is; an exit plays and leaves the element hidden. Acceptance (`animation/motion.test.ts`,
   `animation/player.test.ts`): `an element with an entrance is hidden until it, whatever
-  effect starts before it`. Grow/Shrink returns to its size at the end (PowerPoint
+effect starts before it`. Grow/Shrink returns to its size at the end (PowerPoint
   keeps the grown size; approx). The player finds an element by comparing its id, so an
   id from a file never becomes part of a selector. Every effect is a module of the motion
   engine (docs/spec/motion/build-foundation.md, 9.6): the timeline compiles it into keyframes and the
@@ -80,12 +80,12 @@ with a name, a one-line description, a live preview and its parameters.
   kind: a deck is a presentation, a website a website, an app an app, a design whose pages
   have times (`advanceAfter`) a video, any other design a design.
 
-  | Category       | From templates                                                                                                                                            | Triggers offered                                   |
-  | -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
-  | `presentation` | presentation                                                                                                                                              | With the page, On click, Loop                      |
-  | `website`      | website                                                                                                                                                   | When scrolled into view, Loop, On hover, On scroll |
-  | `app`          | mobile-app                                                                                                                                                | With the page, On hover                            |
-  | `video`        | video, mobile-video, social-story                                                                                                                         | With the page, Loop                                |
+  | Category       | From templates                                                                                                                                                         | Triggers offered                                   |
+  | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+  | `presentation` | presentation                                                                                                                                                           | With the page, On click, Loop                      |
+  | `website`      | website                                                                                                                                                                | When scrolled into view, Loop, On hover, On scroll |
+  | `app`          | mobile-app                                                                                                                                                             | With the page, On hover                            |
+  | `video`        | video, mobile-video, social-story                                                                                                                                      | With the page, Loop                                |
   | `design`       | social-post, banner, invitation, card, announcement, quote, poster, flyer, infographic, photo-collage, youtube-thumbnail, logo (docs/spec/motion/auto-animate.md 7.13) | With the page, Loop                                |
   | `print`        | every other category (the print and document ones, docs/spec/motion/auto-animate.md 7.6)                                                                               | none                                               |
 
@@ -305,8 +305,9 @@ transitions off print-first templates`.
 Owner request, 2026-10-21: a figure's number rolls from 0 to its value while it plays.
 
 - **Effect `count-up`** (an entrance): the element fades in quickly while the first
-  number of its text counts from 0 to its value, eased out (fast, then settling), sampled
-  each frame. The value at a time is a function of that time alone (`countUpAt(text, t)`
+  number of its text counts from 0 to its value with the step's easing (the element's own,
+  else the effect's default `classic`, which eases out: fast, then settling;
+  motion/effects.md 2.1), sampled each frame. The value at a time is a function of that time alone (`countUpAt(text, t)`
   in `animation/countup.ts`), so an export can seek to any frame; at the end the text is
   exactly its own again. Default duration 1200 ms.
 - **What counts:** the first number of a text of 24 characters or fewer, or of a longer
@@ -381,8 +382,8 @@ the show plays.
   frame, when the frame is a plain rectangle without a shadow; a rounded, circular or
   masked frame or a shadow keeps it captured frame by frame.
   Each layer is rasterised once through the PNG export's path (the page's DOM as SVG, then
-  a picture; fonts and pictures as the PNG has them), cropped to what it draws; a count
-  up's layer once per number it shows, a hand-drawn boil's once per filter frame. A frame
+  a picture; fonts and pictures as the PNG has them), cropped to what it draws; a hand-drawn
+  boil's once per filter frame. A frame
   is drawn by compositing the layers with the sampler's numbers for that time
   (motion/principles.md 1.7), nested targets multiplied out:
   - moves, scale, squash and stretch (`squash`, `sx`, `sy`) and turns about each target's
@@ -419,7 +420,11 @@ the show plays.
   grapheme's place in the picture is measured with the capture's own wrappers in place:
   WebKit shapes every inline box on its own, so wrapping a grapheme moves it by up to about
   2 px (kerning lost at the box edge), while Blink shapes across them (WebKit E2E,
-  2026-11-14: SSIM 0.98 before). The
+  2026-11-14: SSIM 0.98 before). A count up is drawn the same way (2026-11-16,
+  motion/effects.md 2.1): each grapheme of its text captured once, and each digit of its
+  script it does not show at rest captured once from the text with its number written in
+  that digit, then each frame's graphemes set where the browser lays out that frame's
+  number. The
   text element's own moves, fade and clips are drawn as for any layer. This holds for an
   unturned text element (it and its groups without a rotation) whose effect has no other
   piece (character strips, a caret, overlays, a mask); the rest stay captured frame by frame.
@@ -446,7 +451,7 @@ the show plays.
     reach on screen (the matrix's largest stretch, never below the output size), so a
     push-in or a moderate zoom stays sharp at no cost per frame.
   - **Cap:** a layer's picture is at most 16,777,216 px (4096 × 4096) and 16,384 px a side,
-    and a page's pictures (a count up's and a boil's copies included) at most 67,108,864 px
+    and a page's pictures (a boil's copies included) at most 67,108,864 px
     (256 MB); over the page cap the largest zooms are lowered first, then every layer
     alike. A huge or hostile element therefore costs at most the cap, whatever its size.
   - **Deep zoom:** where a layer is on screen at more than 1.15 × the scale its picture
@@ -462,12 +467,12 @@ the show plays.
     captures became captures of each layer's own part, which offsets the dive's frames).
   - Everything stays in `export/video`, loaded only on export.
   - **Acceptance** (`export/video/capture.test.ts`): `a layer resting outside the page is
-    captured in full`, `a layer's capture scale is the largest scale its steps and its
-    groups' steps reach, within the cap`, `a deep zoom captures the visible part at the
-    frame's scale`, `a text drawn from its glyphs is captured where its frames bring it in`,
+captured in full`, `a layer's capture scale is the largest scale its steps and its
+groups' steps reach, within the cap`, `a deep zoom captures the visible part at the
+frame's scale`, `a text drawn from its glyphs is captured where its frames bring it in`,
     `the capture never exceeds the pixel cap`, `a page's pictures stay
-    within the page cap, the largest zooms lowered first`, `a deep zoom held still is
-    captured once`, `the frame times of a page are the ones the export draws`.
+within the page cap, the largest zooms lowered first`, `a deep zoom held still is
+captured once`, `the frame times of a page are the ones the export draws`.
 
   What one picture cannot carry (text segments and character strips, overlays, a style
   moved to its own value, a stroke drawn along its length that the compositor does not
@@ -479,7 +484,7 @@ the show plays.
   keyframes (`transitionFrame`, origin included), Morph alone as a fade.
 
   **Strokes drawn on natively** (`export/video/stroke-plan.ts`, `export/video/
-  stroke-draw.ts`; motion craft round 2, 2026-11-16). A Draw on or Route draw step on a
+stroke-draw.ts`; motion craft round 2, 2026-11-16). A Draw on or Route draw step on a
   plain shape is no longer captured frame by frame: the compositor strokes its outline
   itself. Before, every frame of a drawing stroke was a DOM capture, about 80 % of the
   export of a line-drawing explainer (6 s a frame under load). The shape's geometry and
@@ -578,17 +583,17 @@ export and saves nothing` (E2E), `a frame draws filters, polygon clips, soft mas
 squash as the sampler says`, `3-D turns are drawn flat and named`, `every transition is drawn
 from its keyframes`, `an effect one picture cannot carry is captured as the player shows it`
   (E2E), `a picture moving inside a plain frame is drawn from one picture, clipped to its
-  frame`, `a text effect is drawn from its glyphs while it plays, not captured frame by
-  frame`, `a text's glyphs give way to the player's picture while a captured effect overlaps
-  them`, `pieces of text are captured in groups whose pieces never meet`, `text rise by
-  line drawn from its glyphs matches the frames captured as the player shows it` and the
+frame`, `a text effect is drawn from its glyphs while it plays, not captured frame by
+frame`, `a text's glyphs give way to the player's picture while a captured effect overlaps
+them`, `pieces of text are captured in groups whose pieces never meet`, `text rise by
+line drawn from its glyphs matches the frames captured as the player shows it` and the
   same for text rise by word, text pop by word and tracking in (E2E with the render
   harness, `e2e/web/video-glyphs.spec.ts`: SSIM ≥ 0.99 over the text at five moments),
   `a plain shape's drawing stroke is drawn by the compositor, not captured`, `a stroke the
-  compositor cannot draw stays captured as the player shows it`, `a drawing stroke's draw
-  op carries each part's draw and the fill`, `a drawing stroke is painted with the
-  player's dash at its length, its fill at the fill's opacity` (`export/video/
-  stroke-draw.test.ts`) and `a plain shape's stroke drawn on natively matches the frames
-  captured as the player shows it` for an open curve (also at half its page size), a
+compositor cannot draw stays captured as the player shows it`, `a drawing stroke's draw
+op carries each part's draw and the fill`, `a drawing stroke is painted with the
+player's dash at its length, its fill at the fill's opacity` (`export/video/
+stroke-draw.test.ts`) and `a plain shape's stroke drawn on natively matches the frames
+captured as the player shows it` for an open curve (also at half its page size), a
   closed filled outline, an outline of several pieces, a flipped and turned shape and a Route draw (E2E with the render
   harness, `e2e/web/video-strokes.spec.ts`: SSIM ≥ 0.98 at five moments).

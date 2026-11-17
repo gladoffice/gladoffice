@@ -1,0 +1,70 @@
+{
+  "title": "HTML kostenlos in Word DOCX umwandeln | GladOffice",
+  "description": "Wandeln Sie HTML-Seiten oder Berichte im Browser in bearbeitbares Word um. Überschriften, Tabellen und Listen werden Word-Inhalt. Ohne Upload oder Nachladen.",
+  "h1": "HTML in DOCX umwandeln",
+  "lead": "Wandeln Sie eine gespeicherte Webseite oder einen HTML-Bericht in ein bearbeitbares Word-Dokument um.",
+  "app": "text",
+  "why": {
+    "h2": "Warum HTML in DOCX umwandeln",
+    "text": "Berichte, Rechnungen und KI-Antworten liegen oft als HTML vor. Zum Bearbeiten oder Kommentieren in Word oder Weitergeben an Word-Nutzer brauchen Sie DOCX."
+  },
+  "steps": [
+    {
+      "title": ".html-Datei öffnen",
+      "text": "Klicken Sie hier auf **Code & Text öffnen**, wählen Sie Datei › Öffnen… oder ziehen Sie `.html` oder `.htm` auf das Fenster. Code & Text zeigt Quelltext und Vorschau."
+    },
+    {
+      "title": "Als Word exportieren",
+      "text": "Wählen Sie Datei › Als Word exportieren… und den Speicherort für `.docx`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Überschriften, Absätze, Listen und Tabellen als echter, bearbeitbarer Word-Inhalt."
+    },
+    {
+      "text": "Karten, Kennzahlenzeilen und Seitenhintergründe, als Word-Inhalt nachgebaut."
+    },
+    {
+      "text": "Was Word nicht darstellen kann, etwa Verläufe, Symbole und verzierte Kästen, als Bilder an der richtigen Stelle."
+    },
+    {
+      "text": "In der Seite als Daten gespeicherte Bilder."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Nichts wird aus dem Internet geladen. Bilder, Schriften und Stylesheets, die auf anderen Websites liegen, fehlen daher."
+    },
+    {
+      "text": "Skripte laufen nicht; von Skripten erzeugte Inhalte fehlen im Dokument."
+    },
+    {
+      "text": "Die Umwandlung ist einseitig: Word ist eine neue Datei, HTML bleibt unverändert."
+    },
+    {
+      "text": "Die Seite wird auf A4-Breite gesetzt; breite Layouts werden eingepasst."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Die Seite als Dokument bearbeiten",
+      "paragraphs": [
+        "Sie können die Datei auch mit Datei › Öffnen mit › Dokument öffnen. Die [Dokument-App](apps/doc) liest die Textstruktur mit Überschriften, Listen, Tabellen und Links; Stile, Skripte und verknüpfte Bilder entfallen. Tabellen mit verbundenen Zellen lassen sich so nicht öffnen; nutzen Sie dafür Als Word exportieren."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Kann ich eine Seite direkt aus einer Website umwandeln?",
+      "a": "Nein. Speichern Sie sie zuerst im Browser als HTML-Datei und öffnen Sie diese in Code & Text. GladOffice ruft keine Seiten aus dem Internet ab."
+    }
+  ],
+  "related": [
+    "convert/docx-to-html",
+    "convert/md-to-docx",
+    "formats/html",
+    "formats/docx",
+    "apps/doc"
+  ]
+}

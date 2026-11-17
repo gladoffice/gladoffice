@@ -4,14 +4,20 @@ import type { OfficeFile, PlatformStorage, StorageMutation, StoreName } from './
 
 /** Compare recovery content, not timestamps: a later identical recovery is still redundant. */
 export function equalFileContent(left: OfficeFile | undefined, right: OfficeFile): boolean {
-  return Boolean(
-    left &&
-    left.id === right.id &&
-    left.name === right.name &&
-    left.mimeType === right.mimeType &&
-    left.bytes.length === right.bytes.length &&
-    left.bytes.every((byte, index) => byte === right.bytes[index]),
+  if (
+    !left ||
+    left.id !== right.id ||
+    left.name !== right.name ||
+    left.mimeType !== right.mimeType ||
+    left.bytes.length !== right.bytes.length
   )
+    return false
+  // a plain loop: `every` with a callback per byte took 0.5 s on a 24 MB workbook's save
+  // (spreadsheet.md, Large CSVs), the loop about 20 ms
+  const a = left.bytes
+  const b = right.bytes
+  for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false
+  return true
 }
 
 /** Every write resolves after transaction completion, never just after a request succeeds. */

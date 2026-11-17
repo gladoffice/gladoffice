@@ -151,7 +151,7 @@ export function buildTimeline(page: Page, ctx: TimelineContext = DEFAULT_CONTEXT
       continue
     }
     if (a.effect === 'count-up' && el.type === 'text') {
-      const count = countUpFrames(el.text, a.duration)
+      const count = countUpFrames(el.text, a.duration, a.easing)
       if (count) step.count = count
     }
     const rest = paragraphSteps(el, a, step)

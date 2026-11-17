@@ -1,0 +1,75 @@
+{
+  "title": "Convertir SVG a PNG gratis con transparencia | GladOffice",
+  "description": "Convierte gráficos SVG a PNG en tu dispositivo con fondo transparente. Gratis y sin cuenta. Tamaño resultante, fuentes, pasos y respuestas.",
+  "h1": "Convertir SVG a PNG",
+  "lead": "Convierte un logotipo, icono o dibujo SVG en PNG para documentos, diapositivas y sitios que no aceptan SVG. El navegador representa el dibujo.",
+  "app": "image",
+  "why": {
+    "h2": "Por qué convertir SVG a PNG",
+    "text": "SVG es vectorial: formas descritas como texto, nítidas a cualquier tamaño. Muchos formularios, redes sociales, programas de correo y programas ofimáticos antiguos solo aceptan imágenes de píxeles, como PNG. PNG también conserva el fondo transparente del SVG."
+  },
+  "steps": [
+    {
+      "title": "Abre el SVG",
+      "text": "Pulsa **Abrir Imagen** en esta página, elige Archivo › Abrir… y selecciona el `.svg`. SVG se abre de forma predeterminada en Vector SVG para editarlo como dibujo."
+    },
+    {
+      "title": "Cambia a Imagen",
+      "text": "Elige Archivo › Abrir con › Imagen. El dibujo se representa como imagen y GladOffice recuerda la elección para SVG."
+    },
+    {
+      "title": "Guarda como PNG",
+      "text": "Elige Archivo › Guardar o Archivo › Guardar como… con **Imagen PNG (.png)**. Un SVG abierto en Imagen se guarda como PNG, con el mismo nombre y `.png`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "La transparencia: las zonas que el dibujo no cubre siguen transparentes."
+    },
+    {
+      "text": "El aspecto del dibujo tal como lo representa tu navegador: formas, colores, degradados e imágenes incrustadas."
+    },
+    {
+      "text": "El tamaño indicado en el ancho y alto del SVG, hasta 4096 píxeles en el lado mayor."
+    }
+  ],
+  "changes": [
+    {
+      "text": "El PNG está hecho de píxeles. Se ve nítido a su tamaño y borroso al ampliarlo, a diferencia del SVG."
+    },
+    {
+      "text": "Un SVG sin tamaño declarado puede salir al que elija tu navegador; Imagen usa 512 píxeles si el navegador no da ninguno."
+    },
+    {
+      "text": "No se conservan la animación ni las partes interactivas del SVG; obtienes una imagen fija."
+    },
+    {
+      "text": "No se cargan las fuentes e imágenes que el SVG enlaza fuera del archivo, por lo que el texto usa fuentes instaladas en tu dispositivo."
+    },
+    {
+      "text": "El PNG tiene el tamaño propio del SVG. Imagen › Tamaño de imagen puede ampliarlo tras abrirlo, pero amplía píxeles, no el dibujo, suavizando los bordes."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Obtener un PNG mayor",
+      "paragraphs": [
+        "El PNG tiene el ancho y alto escritos en el SVG. Para una imagen mayor que siga nítida, cambia antes esos valores en Código y texto (mantén `viewBox`), guarda y abre el SVG con Imagen."
+      ]
+    }
+  ],
+  "related": [
+    "convert/svg-to-jpg",
+    "convert/ico-to-png",
+    "convert/png-to-jpg",
+    "formats/svg",
+    "formats/png",
+    "apps/text"
+  ],
+  "faq": [
+    {
+      "q": "¿Por qué el texto de mi PNG usa otra fuente?",
+      "a": "Un navegador que representa SVG como imagen no carga fuentes enlazadas desde fuera. El texto recurre a las instaladas en tu dispositivo, salvo que la fuente esté incrustada en el SVG o el texto convertido en trazados."
+    }
+  ]
+}

@@ -1,0 +1,114 @@
+{
+  "title": "GIF-bestand: wat het is en hoe je het maakt of omzet | GladOffice",
+  "description": "GIF is het oude afbeeldingsformaat voor kleine animaties, beperkt tot 256 kleuren. Lees de beperkingen en maak of converteer GIF gratis in je browser.",
+  "h1": "GIF",
+  "name": "Graphics Interchange Format",
+  "lead": "GIF is een afbeeldingsformaat uit de jaren tachtig dat nog wordt gebruikt voor korte, herhalende animaties.",
+  "facts": [
+    {
+      "label": "Extensie",
+      "value": "`.gif`"
+    },
+    {
+      "label": "Mediatype",
+      "value": "`image/gif`"
+    },
+    {
+      "label": "Gemaakt door",
+      "value": "CompuServe"
+    },
+    {
+      "label": "Eerste uitgave",
+      "value": "1987; de huidige versie, GIF89a, in 1989"
+    },
+    {
+      "label": "Bestandstype",
+      "value": "Verliesvrije paletafbeelding met LZW-compressie, één of meer frames"
+    },
+    {
+      "label": "Standaard",
+      "value": "GIF89a"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Wat een GIF-bestand is",
+      "paragraphs": [
+        "Een GIF slaat elke pixel op als een nummer in een palet van maximaal 256 kleuren en comprimeert die nummers zonder verlies. Afbeeldingen met weinig vlakke kleuren blijven scherp en klein. Foto's verliezen kleuren en tonen kleurbanden of puntjes (dithering).",
+        "GIF89a voegde frames met een vertraging, een herhalingsaantal en één transparante paletkleur toe. Daardoor werd GIF het formaat voor korte animaties, hoewel videoformaten en geanimeerde WebP tegenwoordig veel kleinere bestanden maken."
+      ]
+    },
+    {
+      "h2": "Beperkingen",
+      "list": [
+        {
+          "text": "Maximaal 256 kleuren per frame."
+        },
+        {
+          "text": "Transparantie is per pixel aan of uit: geen zachte randen, dus een uitgeknipt object op een donkere pagina kan een lichte rand tonen."
+        },
+        {
+          "text": "Framevertragingen worden in honderdsten van een seconde geteld."
+        }
+      ]
+    },
+    {
+      "h2": "Wat de Afbeelding-app met GIF doet",
+      "paragraphs": [
+        "Een stilstaande GIF opent als één afbeelding. Een geanimeerde GIF opent met één laag per frame, het eerste frame onderaan; elke laag is de hele afbeelding zoals die er op dat frame uitziet. Framevertragingen en het herhalingsaantal blijven niet behouden. Bestand › Lagen exporteren als afbeeldingen… slaat de lagen op als `frame-001.png`, `frame-002.png` enzovoort, in één ZIP.",
+        "Opslaan als GIF zet lagen om naar frames. Eén zichtbare laag maakt een stilstaand beeld. Meerdere zichtbare lagen maken een animatie, één frame per laag van onder naar boven, elk over de voorgaande frames getekend, met 100 ms ertussen en eindeloze herhaling. Elk frame krijgt een eigen palet van maximaal 256 kleuren en transparantie is per pixel aan of uit."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "image",
+      "text": "Opent een geanimeerde GIF met één laag per frame, exporteert de frames als PNG-bestanden en slaat GIF op door elke zichtbare laag om te zetten naar een frame van een animatie."
+    }
+  ],
+  "compare": {
+    "columns": [
+      "Formaat",
+      "Kleuren",
+      "Transparantie",
+      "Animatie"
+    ],
+    "rows": [
+      {
+        "label": "GIF",
+        "cells": [
+          "Tot 256 per frame",
+          "Aan of uit",
+          "Ja"
+        ]
+      },
+      {
+        "label": "PNG",
+        "cells": [
+          "Miljoenen",
+          "Vloeiend",
+          "Alleen als APNG"
+        ]
+      },
+      {
+        "label": "WebP",
+        "cells": [
+          "Miljoenen",
+          "Vloeiend",
+          "Ja"
+        ]
+      }
+    ]
+  },
+  "related": [
+    "formats/png",
+    "formats/webp",
+    "formats/mp4"
+  ],
+  "faq": [
+    {
+      "q": "Kan ik de snelheid van de animatie wijzigen?",
+      "a": "Nee. Elk frame dat de Afbeelding-app schrijft duurt 100 ms, dus tien frames spelen in één seconde af, ongeacht de timing van de GIF die je opende."
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "title": "Convertir PNG en BMP gratuitement, sans envoi | GladOffice",
+  "description": "Convertissez vos PNG en BMP 32 bits sur votre appareil pour les logiciels et appareils exigeant ce format. Sans perte, transparence gardée. Gratuit.",
+  "h1": "Convertir PNG en BMP",
+  "lead": "Créez un BMP depuis un PNG lorsqu’un ancien logiciel, une machine ou un appareil demande une image matricielle Windows. Image l’écrit sans perte.",
+  "app": "image",
+  "why": {
+    "h2": "Pourquoi convertir PNG en BMP",
+    "text": "Certains anciens logiciels Windows et petits appareils avec écran lisent BMP mais pas PNG, car le BMP n’exige pas de décompression. La conversion garde chaque pixel."
+  },
+  "steps": [
+    {
+      "title": "Ouvrez le PNG",
+      "text": "Appuyez sur **Ouvrir Image** sur cette page, puis choisissez Fichier › Ouvrir… et sélectionnez le `.png`."
+    },
+    {
+      "title": "Enregistrez au format BMP",
+      "text": "Choisissez Fichier › Enregistrer sous…, sélectionnez **Image BMP (.bmp)** dans **Type de fichier**, puis l’emplacement."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Chaque pixel à l’identique : le BMP est non compressé et sans perte."
+    },
+    {
+      "text": "La transparence, stockée dans le canal alpha du BMP."
+    },
+    {
+      "text": "Vos modifications, avec les calques visibles aplatis en une image."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Le BMP est non compressé, à 4 octets par pixel, donc bien plus gros que le PNG : une image de 1920 × 1080 pèse environ 8 MB."
+    },
+    {
+      "text": "Image écrit une seule variante BMP : 32 bits avec un en-tête version 4. Il n’écrit pas de BMP 24 bits, 8 bits ou compressés."
+    },
+    {
+      "text": "Un PNG 16 bits est écrit sur 8 bits par canal."
+    },
+    {
+      "text": "Les textes stockés dans le PNG, comme titre, auteur ou logiciel, ne sont pas copiés."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Si la transparence s’affiche mal ailleurs",
+      "paragraphs": [
+        "Tous les logiciels ne lisent pas le canal alpha d’un BMP 32 bits. Ceux qui l’ignorent affichent les zones transparentes dans une autre couleur, souvent noire. Ajoutez alors un fond uni avant l’enregistrement, par exemple un nouveau calque rempli de couleur et déplacé sous l’image."
+      ]
+    }
+  ],
+  "related": [
+    "convert/bmp-to-png",
+    "convert/jpg-to-bmp",
+    "convert/png-to-ico",
+    "formats/png",
+    "formats/bmp"
+  ]
+}

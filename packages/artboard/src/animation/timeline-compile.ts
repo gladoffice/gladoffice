@@ -39,7 +39,7 @@ function effectContext(
   return {
     box: { x: el.x, y: el.y, width: el.width, height: el.height, rotation: el.rotation },
     page: { width: ctx.width, height: ctx.height },
-    params: { ...effect.params, ...a.params },
+    params: { ...effect.params, ...partPivot(a.effect, el), ...a.params },
     seed: seedOf(ctx.seed, el.id, extra.index ?? 0),
     depth: extra.depth !== undefined ? extra.depth : (el.depth ?? 0),
     duration: a.duration,
@@ -61,6 +61,15 @@ function effectContext(
     ...(effect.outline ? outlineClip(el as CanvasElement) : {}),
     id: el.id,
   }
+}
+
+/**
+ * A Custom motion step on a native SVG asset's part turns about the part's bone pivot unless
+ * it names its own `origin` (docs/spec/svg-asset-library.md, 11).
+ */
+function partPivot(effect: string, el: CompileInput[1]): { origin?: string } {
+  const pivot = effect === 'keyframes' ? el.pivot : undefined
+  return pivot ? { origin: `${pivot[0]} ${pivot[1]}` } : {}
 }
 
 /** a group's children for compileEffect's `extra` (none for other elements) */
@@ -196,6 +205,8 @@ export function compileEffect(
   el: Pick<CanvasElement, 'id' | 'type' | 'x' | 'y' | 'width' | 'height' | 'rotation'> & {
     opacity?: number
     depth?: number | null
+    /** a native SVG asset's part: its bone pivot, % of its box */
+    pivot?: [number, number]
   },
   ctx: TimelineContext,
   extra: {

@@ -1,0 +1,114 @@
+{
+  "title": "Tệp GIF là gì, cách tạo và chuyển đổi | GladOffice",
+  "description": "GIF là định dạng ảnh cũ cho hoạt ảnh nhỏ, giới hạn 256 màu. Tìm hiểu giới hạn, tạo hoặc chuyển GIF miễn phí trong trình duyệt, không tải lên.",
+  "h1": "GIF",
+  "name": "Graphics Interchange Format",
+  "lead": "GIF là định dạng ảnh từ thập niên 1980, vẫn dùng cho hoạt ảnh ngắn lặp lại.",
+  "facts": [
+    {
+      "label": "Phần mở rộng",
+      "value": "`.gif`"
+    },
+    {
+      "label": "Loại phương tiện",
+      "value": "`image/gif`"
+    },
+    {
+      "label": "Tác giả",
+      "value": "CompuServe"
+    },
+    {
+      "label": "Ra mắt lần đầu",
+      "value": "1987; phiên bản hiện tại GIF89a ra năm 1989"
+    },
+    {
+      "label": "Loại tệp",
+      "value": "Ảnh bảng màu không mất dữ liệu, nén LZW, một hoặc nhiều khung"
+    },
+    {
+      "label": "Tiêu chuẩn",
+      "value": "GIF89a"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Tệp GIF là gì",
+      "paragraphs": [
+        "GIF lưu mỗi pixel thành số trỏ vào bảng tối đa 256 màu, nén các số không mất dữ liệu. Ảnh ít màu phẳng giữ nét và nhỏ. Ảnh chụp mất màu, xuất hiện dải màu hoặc chấm (dithering).",
+        "GIF89a thêm khung có thời gian trễ, số lần lặp và một màu trong suốt. Vì vậy GIF trở thành định dạng hoạt ảnh ngắn, dù hiện nay video và WebP động tạo tệp nhỏ hơn nhiều."
+      ]
+    },
+    {
+      "h2": "Giới hạn",
+      "list": [
+        {
+          "text": "Tối đa 256 màu mỗi khung."
+        },
+        {
+          "text": "Mỗi pixel chỉ trong suốt hoặc không: không có mép mềm, nên ảnh tách nền trên trang tối có thể hiện viền sáng."
+        },
+        {
+          "text": "Thời gian trễ khung tính bằng phần trăm giây."
+        }
+      ]
+    },
+    {
+      "h2": "Ứng dụng Hình ảnh làm gì với GIF",
+      "paragraphs": [
+        "GIF tĩnh mở thành một ảnh. GIF động mở với mỗi khung một lớp, khung đầu dưới cùng; mỗi lớp là toàn bộ ảnh ở khung đó. Không giữ thời gian trễ và số lần lặp. Tệp › Xuất các lớp thành hình ảnh… lưu các lớp thành `frame-001.png`, `frame-002.png` và tiếp tục trong một ZIP.",
+        "Lưu dưới dạng GIF biến lớp thành khung. Một lớp hiển thị tạo ảnh tĩnh. Nhiều lớp tạo hoạt ảnh, mỗi lớp một khung từ dưới lên, mỗi khung vẽ lên khung trước, cách nhau 100 ms, lặp mãi. Mỗi khung có bảng tối đa 256 màu riêng; mỗi pixel chỉ trong suốt hoặc không."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "image",
+      "text": "Mở GIF động với mỗi khung một lớp, xuất các khung thành PNG, lưu GIF bằng cách biến mỗi lớp hiển thị thành khung hoạt ảnh."
+    }
+  ],
+  "compare": {
+    "columns": [
+      "Định dạng",
+      "Màu",
+      "Độ trong suốt",
+      "Hoạt ảnh"
+    ],
+    "rows": [
+      {
+        "label": "GIF",
+        "cells": [
+          "Tối đa 256 mỗi khung",
+          "Có hoặc không",
+          "Có"
+        ]
+      },
+      {
+        "label": "PNG",
+        "cells": [
+          "Hàng triệu",
+          "Mượt",
+          "Chỉ ở dạng APNG"
+        ]
+      },
+      {
+        "label": "WebP",
+        "cells": [
+          "Hàng triệu",
+          "Mượt",
+          "Có"
+        ]
+      }
+    ]
+  },
+  "related": [
+    "formats/png",
+    "formats/webp",
+    "formats/mp4"
+  ],
+  "faq": [
+    {
+      "q": "Tôi có thể đổi tốc độ hoạt ảnh không?",
+      "a": "Không. Mỗi khung ứng dụng Hình ảnh ghi dài 100 ms, nên mười khung phát trong một giây, bất kể thời gian của GIF đã mở."
+    }
+  ]
+}

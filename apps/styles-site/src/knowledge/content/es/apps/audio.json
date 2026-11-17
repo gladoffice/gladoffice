@@ -1,0 +1,125 @@
+{
+  "title": "Editor de audio gratis en línea y sin conexión | GladOffice",
+  "description": "Corta, recorta, graba, limpia y mezcla sonido en tu navegador. Abre MP3, WAV, M4A, FLAC y OGG; guarda como MP3, WAV, FLAC, M4A u Ogg Opus. Sin subir archivos.",
+  "h1": "Edita, graba y convierte sonido en tu navegador",
+  "lead": "Corta y recorta grabaciones, elimina ruido, iguala la sonoridad, mezcla pistas y guarda como MP3, WAV, FLAC, M4A u Ogg Opus.",
+  "fan": [
+    "wav",
+    "flac",
+    "mp3",
+    "m4a",
+    "ogg"
+  ],
+  "glance": [
+    {
+      "label": "Abre audio de vídeo",
+      "text": "El sonido de un archivo `mp4`, `webm`, `mov` o `m4v`, mediante Archivo › Abrir con › Audio"
+    },
+    {
+      "label": "Documento nuevo",
+      "text": "Estéreo vacío a 48 kHz, guardado como WAV"
+    },
+    {
+      "label": "Carga al usarlo",
+      "text": "Los codificadores MP3, FLAC, M4A y Ogg solo se cargan al guardar en ese formato"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "scissors",
+      "title": "Corta, copia, pega y recorta",
+      "text": "Arrastra sobre una pista para seleccionar un intervalo. Puedes usar Cortar, Copiar, Pegar, Eliminar, Recortar (conservar solo la selección), Dividir en el cursor y Silencio; todos los cambios se pueden deshacer."
+    },
+    {
+      "glyph": "audio-lines",
+      "title": "Forma de onda con zoom",
+      "text": "Cada pista muestra su forma de onda bajo una regla de tiempo. Acerca o aleja, desplázate y reproduce, pausa o repite la selección desde la barra de transporte."
+    },
+    {
+      "glyph": "sliders-horizontal",
+      "title": "Efectos con vista previa",
+      "text": "Ganancia, Normalizar, Fundido de entrada, Fundido de salida, EQ de cinco bandas e Invertir, sobre la selección o toda la pista. Cada efecto tiene un botón Vista previa y se deshace en un solo paso."
+    },
+    {
+      "glyph": "volume-2",
+      "title": "Iguala la sonoridad",
+      "text": "Ajusta una grabación a una sonoridad objetivo en LUFS, de -36 a -6, medida con el método de compuerta de ITU-R BS.1770. El objetivo predeterminado es -16 LUFS."
+    },
+    {
+      "glyph": "eraser",
+      "title": "Reducción de ruido",
+      "text": "Selecciona un intervalo donde solo suene el ruido de fondo, obtén su perfil de ruido y reduce ese ruido en toda la grabación entre 6 y 48 dB."
+    },
+    {
+      "glyph": "timer",
+      "title": "Tempo, tono y silencio",
+      "text": "Cambia la velocidad entre el 50 y el 200 por ciento sin cambiar el tono, sube o baja el tono hasta 12 semitonos y elimina intervalos silenciosos que superen la duración que fijes."
+    },
+    {
+      "glyph": "mic",
+      "title": "Graba con el micrófono",
+      "text": "Grabar crea una pista en el cursor y muestra un medidor de nivel durante la grabación. El navegador solo pide acceso al micrófono cuando pulsas Grabar."
+    },
+    {
+      "glyph": "layers",
+      "title": "Pistas y atenuación automática",
+      "text": "Añade pistas, importa audio a una pista y ajusta su volumen, silencio y solo. La atenuación automática baja las demás pistas mientras suena una pista de voz, con ajustes de cantidad, ataque y liberación."
+    },
+    {
+      "glyph": "combine",
+      "title": "Une archivos",
+      "text": "Unir añade otro archivo de sonido al final de la pista. Si tiene otra frecuencia de muestreo, se remuestrea a la del documento."
+    },
+    {
+      "glyph": "arrow-right-left",
+      "title": "Convierte entre formatos",
+      "text": "Abre un archivo y elige Archivo › Guardar como… para guardarlo como WAV, FLAC, MP3, M4A u Ogg Opus."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Guardar y exportar",
+      "list": [
+        {
+          "text": "**WAV**: PCM sin comprimir, de 16 bits o 24 bits, con todos los canales y la frecuencia de muestreo del documento."
+        },
+        {
+          "text": "**FLAC**: sin pérdidas, de 16 bits, o 24 bits si el archivo procede de un WAV de 24 bits o de coma flotante."
+        },
+        {
+          "text": "**MP3**: estéreo, 192 kbit/s constantes, a 32, 44.1 o 48 kHz."
+        },
+        {
+          "text": "**M4A**: AAC-LC a 192 kbit/s, mono o estéreo, a 44.1 o 48 kHz."
+        },
+        {
+          "text": "Los MP3 y M4A con otra frecuencia de muestreo se remuestrean a 48 kHz."
+        },
+        {
+          "text": "**Ogg Opus**: estéreo a 160 kbit/s y 48 kHz."
+        },
+        {
+          "text": "Ningún formato recibe título, artista, álbum ni portada: la aplicación solo escribe el sonido. Un archivo que abres y guardas sin cambios se vuelve a escribir intacto, con sus etiquetas."
+        }
+      ]
+    },
+    {
+      "h2": "Compatibilidad del navegador",
+      "paragraphs": [
+        "La aplicación Audio abre archivos con el descodificador del navegador, salvo WAV, que lee directamente. Si el navegador no puede descodificar un archivo, aparece «Este navegador no puede decodificar» junto a su nombre.",
+        "M4A y Ogg Opus se escriben con el codificador de audio WebCodecs del navegador. Cuando no se puede escribir un formato, como M4A en Firefox, se omite de la lista Guardar como; WAV, FLAC y MP3 siguen disponibles."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "¿Qué ocurre al guardar un archivo en un formato que la aplicación no puede escribir?",
+      "a": "Un archivo AAC, o un formato que tu navegador no puede codificar, se convierte en un WAV con el mismo nombre. La pestaña lo muestra como no guardado y el archivo original no cambia."
+    }
+  ],
+  "related": [
+    "apps/music",
+    "apps/video",
+    "apps/movie"
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "title": "Tukar PDF ke JPG percuma, halaman ke imej | GladOffice",
+  "description": "Simpan halaman PDF sebagai JPG pada 72, 150 atau 300 dpi pada peranti anda. Pilih semua, satu atau julat; banyak halaman menjadi ZIP. Percuma, tanpa muat naik.",
+  "h1": "Tukar PDF ke JPG",
+  "lead": "Tukar halaman PDF menjadi imej JPG yang boleh anda siarkan, hantar dalam sembang atau masukkan ke slaid.",
+  "app": "pdf",
+  "why": {
+    "h2": "Mengapa menukar PDF ke JPG",
+    "text": "JPG dibuka pada setiap telefon, laman web dan rangkaian sosial, sedangkan banyak daripadanya tidak boleh memaparkan PDF. Fail JPG juga kecil, yang penting apabila anda menghantar halaman melalui mesej atau e-mel."
+  },
+  "steps": [
+    {
+      "title": "Buka PDF anda",
+      "text": "Tekan **Buka PDF** pada halaman ini, kemudian pilih **Buka PDF** atau lepaskan fail `.pdf` pada tetingkap."
+    },
+    {
+      "title": "Pilih Tukar › Ke imej",
+      "text": "Dialog Tukar kepada imej terbuka."
+    },
+    {
+      "title": "Pilih JPEG, resolusi dan halaman",
+      "text": "Pilih **JPEG**, kemudian 72, 150 atau 300 dpi. Dalam Halaman, pilih Semua, Halaman semasa, Dipilih atau Julat seperti `1-3, 5`."
+    },
+    {
+      "title": "Eksport",
+      "text": "Tekan **Eksport** dan pilih tempat untuk menyimpan. Satu halaman disimpan sebagai `<name>-<page>.jpg`; beberapa halaman disimpan sebagai satu fail ZIP."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Semua yang anda lihat pada halaman: teks, imej, lukisan, komen, cap dan medan borang yang diisi."
+    },
+    {
+      "text": "Nisbah halaman. Pada 150 dpi, halaman A4 menjadi sekitar 1240 × 1754 piksel."
+    },
+    {
+      "text": "PDF anda, yang tidak diubah."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Teks menjadi piksel: anda tidak lagi boleh memilih, mencari atau mengeditnya dalam imej."
+    },
+    {
+      "text": "JPEG kehilangan data. Halaman disimpan pada kualiti 90, yang boleh meninggalkan sedikit kabur di sekitar teks kecil. Pilih PNG untuk teks tajam."
+    },
+    {
+      "text": "Pautan dan penanda buku tidak berfungsi dalam imej."
+    },
+    {
+      "text": "Halaman dilukis pada putih kerana JPEG tiada ketelusan."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Resolusi yang patut dipilih",
+      "paragraphs": [
+        "**72 dpi** menghasilkan fail kecil untuk pratonton atau lakaran kecil. **150 dpi**, pilihan lalai, tajam pada kebanyakan skrin dan sesuai untuk sembang serta e-mel. **300 dpi** untuk cetakan dan zum ke teks kecil; fail mempunyai empat kali bilangan piksel berbanding 150 dpi.",
+        "Untuk mendapatkan foto dalam PDF pada kualiti asalnya, gunakan Tukar › Ekstrak imej. Ia menyimpan setiap imej seperti disimpan dalam fail, dengan foto JPEG tidak berubah."
+      ]
+    }
+  ],
+  "related": [
+    "convert/pdf-to-png",
+    "convert/jpg-to-pdf",
+    "convert/pdf-to-docx",
+    "convert/jpg-to-png",
+    "formats/jpg",
+    "formats/pdf"
+  ]
+}

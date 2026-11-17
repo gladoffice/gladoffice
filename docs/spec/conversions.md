@@ -612,13 +612,11 @@ nobody keeps a second copy.
   export function categoryOf(name: string): ConversionCategory | undefined
   ```
 
-- Formats written only through a dialog no `EditorHandle` exposes are targets with `via:
-  'ui'`, so the Knowledge site's diagrams show everything each kind writes (the artboard's
-  Export dialog: JPEG, SVG, HTML, MP4, WebM, GIF and a deck's Project file; the SVG editor's
-  Lottie, dotLottie, MP4, WebM and GIF; Code & Text's Export to Word for Markdown and HTML and
-  to EPUB for Markdown; Docs' Export EPUB; the PDF editor's To Images › JPEG). The generator
-  lists them by hand, naming each dialog; the batch skips them, and `targetsFor` gives one only
-  where no kind writes that extension otherwise, after the others. A per-source limit is a
+- A format written only through a dialog no `EditorHandle` exposes is a target with `via:
+  'ui'`, so the Knowledge site's diagrams show everything each kind writes; the batch skips it,
+  and `targetsFor` gives one only where no kind writes that extension otherwise, after the
+  others. Since 2026-11-17 every former dialog-only export has a headless entry and is an
+  `export` target with an option group (10.7); only the PDF editor's Combine files is left. A per-source limit is a
   `from` (a comic has no DOCX, a font writes TTF or OTF by its outlines, xlsm, pptm and ppsx
   only themselves). `targetsFor`, `allTargetExtensions` and `categoryOf` take the build's
   feature switches, or the switches given as a last argument (tests).
@@ -653,8 +651,15 @@ nobody keeps a second copy.
     skipped in it.
   - **A format per type** (the default once files of two or more categories are listed):
     one menu per category present, each offering only that category's real targets for its
-    listed files (documents → PDF, pictures → WebP, sound → MP3, sheets → CSV …). The
-    first target in each menu is the first that is not the files' own format.
+    listed files (documents → PDF, pictures → WebP, sound → MP3, sheets → CSV …). Each
+    menu starts at its category's most useful common target, from a short preference
+    order kept as data (`START_ORDER` in `apps/web/src/convert-plan.ts`): documents,
+    presentations, designs, e-mail, scanned pages and drawings → PDF; sheets → XLSX (an
+    XLSX list → PDF); pictures → PNG (a PNG list → JPG); sound and music → MP3; e-books →
+    EPUB; PDF → DOCX; fonts → WOFF2; video → MP4. A preferred target is passed over when
+    it is not a real target (an editor-dialog-only `ui` target) or every listed file of
+    the category is already in it; with none left, the menu starts at its first real
+    target that is not every file's own format.
 - **Options**, only for chosen targets that have them, with the editors' own defaults:
   - pictures (picture batch): Quality for JPEG, WebP and AVIF (the Image editor's Save As
     start values) and Resize (None; Percent; Fit within width × height, never enlarges),
@@ -662,6 +667,7 @@ nobody keeps a second copy.
   - pictures → PDF: Page size (Fit to picture, A4, Letter) and Margin (mm, A4 and Letter
     only), the PDF editor's add-files defaults;
   - sound → MP3 or Ogg: Bitrate (Audio's `BITRATES` choices and default);
+  - a former dialog export (video, GIF, page images, EPUB): the **Settings** expander (10.7);
   - everything else takes what a Save As with `agent: true` takes: the editor's last
     values or its defaults, asking nothing (agent-rpc.md, No editor dialog on an AI save).
     A Docs, Sheets or Slides PDF keeps each document's own page size (that editor's
@@ -749,6 +755,8 @@ The main site redirects the exact path `/convert` to `/#/convert` with its query
 
 ### 10.5 Acceptance
 
+- Unit (`apps/web/tests/convert-plan.test.ts`): `each type starts at its most useful common
+  target`.
 - Unit (`apps/web/tests/convert-runner.test.ts`): `files convert one at a time with "3 of 20"
   progress`, `a file no kind opens is skipped with its reason`, `Cancel stops after the
   current file and exports nothing`, `a single result is exported as itself and several as
@@ -781,6 +789,106 @@ since Design, Slides, PDF and Music already zip in their first open). Each edito
 when a file needs it, and is released after it. No budget is raised. Acceptance
 (`tools/tests/check-web-build-lazy.test.mjs`): `Batch convert loads with its page, never in
 the shell or a first open`.
+
+### 10.7 Dialog exports in the batch (owner, 2026-11-17, Alpha)
+
+The formats an editor wrote only through its own dialog are batchable: each such dialog
+export has a **headless entry**, the editor's `exportAs(format, { onProgress, settings })`
+(the workspace control's export, `EditorHandle.exportAs`), which runs the dialog's own code
+path with no dialog, takes an options object and uses sensible defaults for what it is not
+given. The dialog and the headless entry call the same functions; nothing is forked. Each of
+these formats is in the editor's `exportFormats()` list (its pure module), so the table lists
+it as `via: 'export'` and the AI's export and the workspace control reach it too.
+
+| Kind | Export ids (ext) | Headless entry runs | Options |
+| --- | --- | --- | --- |
+| Docs | `epub` | File › Export › EPUB (`exportEpub`): a table of contents from the headings, the first heading as the title | `epub` |
+| Slides, Design (artboard) | `jpeg` (zip), `svg` (zip), `html`, `mp4`, `webm`, `gif`; Slides also `glad` | the Export dialog's JPG (every page, one zip), SVG (every page, one zip), HTML (its single file, or its folder as a zip where the dialog writes a folder), Video (MP4 or WebM), Animated GIF and Project file | `images` (JPG), `video`, `gif` |
+| PDF | `jpeg` (zip) | Convert › To Images › JPEG: every page, one zip | `images` |
+| Code & Text | `docx` (Markdown, HTML), `epub` (Markdown) | Export to Word and Export to EPUB | `epub` |
+| SVG Vector | `lottie` (`.json`), `dotlottie` (`.lottie`), `mp4`, `webm`, `gif` | the Export dialog's Lottie, dotLottie, Video and Animated GIF | `video`, `gif` |
+
+- A target names its option group as `options` in the table (`ConversionTarget.options`);
+  the groups, their choices and their start values are one pure module,
+  `@gladoffice/platform/export-settings` (`EXPORT_OPTIONS`, `exportSettingsFor`), which the
+  editors' headless entries and the Batch convert page both read:
+  - `video`: Resolution 720p or **1080p** (the output height; the document's aspect is kept,
+    so a 16:9 page is 1920 × 1080), Frame rate **30** or 60 fps, Quality medium, **high** (the
+    app's own export) or very high; seconds per page, sound and captions as the dialog's own
+    defaults;
+  - `gif`: Width 360, 480 or **720** px, Frame rate 10 or **15** fps;
+  - `images`: Quality 1–100 (start **92**), Scale 1×, **2×** or 3× (1× = the page's own size in
+    CSS px, a PDF page at 72 dpi);
+  - `epub`: Table of contents **on** or off.
+  A value that is not one of the choices (or outside 1–100) takes the start value.
+- A Markdown or HTML file reaches Word (and Markdown EPUB) through its own kind first, Code &
+  Text's Export to Word and to EPUB (10.3's order), no longer through Docs' Save As.
+- The headless EPUB (Docs, Code & Text) takes its title from the first heading, else the
+  file name; the menus keep the file name. Table of contents off leaves the book's
+  navigation listing only its chapters (an EPUB always has one).
+- The headless video's Resolution is the output height and the GIF's Width the output width
+  (the dialog's size number is the frame's short side); seconds per page (5), sound and
+  captions take the dialog's defaults.
+- **Several pictures from one file.** A page-image target (`jpeg` of Slides, Design and PDF;
+  `svg` of Slides and Design) writes every page or slide as its own picture, all in one zip
+  per source file (`deck-1.jpg`, `deck-2.jpg` …), even for one page. An HTML export that the
+  dialog writes as a folder comes as a zip of that folder. The table keeps the target's own
+  `ext` (`jpg`, `svg`, `html`: what `?to=` and the menus name); when the written file is a zip
+  (`EditorCapture.mimeType` `application/zip`) the runner names it `<stem>-<ext>.zip`
+  (`deck-jpg.zip`), unique as usual. A target whose own file is a zip (`zip`, and `lottie`:
+  a dotLottie is saved as `application/zip`) keeps its own name (`loader.lottie`; acceptance
+  `a dotLottie keeps its own .lottie name`).
+- **Images → PDF.** Pictures already go to PDF through the dedicated `pictures-to-pdf` (the
+  PDF editor's Images → PDF: one PDF per picture, page size from the picture, margin 0, the
+  page's Page size and Margin options, 10.2). The PDF editor's Combine files (`via: 'ui'`,
+  `from` its Add files sources) stays the one dialog-only target: the batch reaches every one
+  of its sources' PDFs through their own kinds (Docs, Sheets, Slides, Code & Text → Docs,
+  pictures → `pictures-to-pdf`), one PDF per file; combining files into one PDF is the PDF
+  editor's job.
+- **Settings** on the Batch convert page: one expander, below Options, collapsed by default,
+  shown only when a chosen target has an option group. Open, it shows one group per chosen
+  group (Video, Animated GIF, Page images, EPUB), each option prefilled with its start value,
+  built from `packages/ui` pieces (the segmented control or select, the number input, the
+  switch), every string keyed, theme tokens only, `cursor: pointer` on every control. The
+  chosen values go to every file of that group in the run. Nothing else is added.
+- **Progress and memory.** A long export reports its progress (frames or pages); the page
+  shows it under "{current} of {total}" as the file's percent. Cancel aborts the running
+  export (the host is disposed at once) and exports nothing. The host is released after
+  every file, as before (10.3); a video file at a time.
+- **No video encoder.** A `video` target (`needs: 'video-encoder'`) in a browser without
+  WebCodecs' `VideoEncoder` (some Firefox and WebKit builds) is skipped before its editor
+  opens, with "This browser cannot write video". GIF needs no encoder.
+- **CLI and MCP.** `gladoffice convert` already runs Markdown → DOCX and Markdown → EPUB
+  (and DOCX → EPUB) headlessly, so Code & Text's targets need nothing new. Every other target
+  here draws pages (the artboard renderer, PDFium, the SVG editor's player) or encodes video
+  in a browser and stays app-only: the CLI's refusal for them points to the app's Batch
+  convert (`#/convert?to=<ext>`) (`packages/cli/tests/conversion-matrix.test.ts`: `an app-only
+  dialog export points to the app's Batch convert`).
+
+Acceptance:
+
+- Unit (`packages/platform/tests/export-settings.test.ts`): `each option group has start
+  values among its choices`, `exportSettingsFor keeps given choices and replaces the rest`.
+- Unit (`apps/web/tests/conversions-sync.test.ts`): the existing sync tests, and `only the
+  PDF editor's Combine files is still a dialog-only target`, `every dialog export names its
+  option group`.
+- Unit (`apps/web/tests/convert-runner.test.ts`): `an Export target passes the chosen
+  settings and reports the export's progress`, `a video target is skipped where the browser
+  has no video encoder`, `a page-image zip keeps its .zip name`.
+- Unit (`apps/web/tests/hidden-editor.test.ts`): `exportAs passes settings to the editor`.
+- Component (`apps/web/tests/components/convert-page.test.ts`): `Settings is collapsed and
+  shows only for targets with options`, `Settings starts at each group's defaults and passes
+  the chosen values to the run`.
+- Editors (each test in the editor's package): `the artboard exports every page as JPEG in
+  one zip without its dialog`, `the artboard exports SVG, HTML, video, GIF and a project file
+  without its dialog`, `a headless video export uses the given resolution and frame rate`
+  (artboard); `the SVG editor exports Lottie, dotLottie, video and GIF without its dialog`
+  (svg); `Docs exports EPUB without its dialog, with a table of contents and the first heading
+  as title` (docs); `Code & Text exports Word and EPUB without a dialog` (code); `the PDF
+  editor exports every page as JPEG in one zip without its dialog` (pdf).
+- E2E (`e2e/web/batch-convert-dialog-exports.spec.ts`, Chromium): one file per new target
+  through Batch convert (`Batch convert writes <kind> to <format>`), and `Batch convert's
+  Settings shows the defaults of the chosen targets`.
 
 ## CLI matrix
 

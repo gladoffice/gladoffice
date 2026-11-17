@@ -1,0 +1,55 @@
+{
+  "title": "WebP를 PNG로 무료 변환, 투명도 유지 | GladOffice",
+  "description": "기기에서 WebP를 PNG로 변환하고 투명 배경을 유지하세요. 무손실 출력이며 무료이고 계정이 필요 없습니다. 변경 사항, 애니메이션과 답변을 확인하세요.",
+  "h1": "WebP를 PNG로 변환",
+  "lead": "WebP를 투명 배경을 유지하며 추가 손실이 없는 PNG로 바꾸세요.",
+  "app": "image",
+  "why": {
+    "h2": "WebP를 PNG로 변환하는 이유",
+    "text": "웹사이트에서 저장한 로고, 아이콘, 스티커는 투명 배경의 WebP인 경우가 많습니다. PNG는 투명도를 유지하며 WebP를 읽지 못하는 구형 이미지 편집기와 오피스 프로그램을 포함해 거의 모든 프로그램에서 열립니다."
+  },
+  "steps": [
+    {
+      "title": "WebP 파일 열기",
+      "text": "이 페이지의 **이미지 열기**를 누른 다음 파일 › 열기…에서 `.webp` 파일을 선택하세요. 투명 영역은 바둑판 배경으로 표시됩니다."
+    },
+    {
+      "title": "PNG로 저장",
+      "text": "파일 › 다른 이름으로 저장…을 선택하고 **파일 형식**에서 **PNG 이미지 (.png)**를 고른 뒤 저장할 위치를 선택하세요."
+    }
+  ],
+  "kept": [
+    {
+      "text": "부드러운 반투명 가장자리를 포함한 투명도."
+    },
+    {
+      "text": "WebP를 디코딩한 그대로의 모든 픽셀. 무손실 WebP는 동일한 PNG가 되며 손실 WebP는 현재 모습을 유지합니다."
+    }
+  ],
+  "changes": [
+    {
+      "text": "움직이는 WebP는 첫 프레임만 열리므로 PNG는 정지 이미지입니다."
+    },
+    {
+      "text": "PNG는 보통 WebP보다 크며 사진은 몇 배가 되는 경우가 많습니다."
+    },
+    {
+      "text": "WebP의 메타데이터(EXIF, XMP, 색상 프로필)는 복사되지 않습니다."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "WebP를 PNG 또는 JPG로",
+      "paragraphs": [
+        "그래픽, 스크린샷, 투명 이미지에는 PNG를 선택하세요. 사진은 JPG가 훨씬 작습니다. [WebP를 JPG로 변환](convert/webp-to-jpg)을 참고하세요. JPG는 투명 영역을 흰색으로 채웁니다."
+      ]
+    }
+  ],
+  "related": [
+    "convert/webp-to-jpg",
+    "convert/png-to-webp",
+    "convert/jpg-to-png",
+    "formats/webp",
+    "formats/png"
+  ]
+}

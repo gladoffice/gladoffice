@@ -1,0 +1,67 @@
+{
+  "title": "CSV na TSV za darmo, przecinki na tabulatory | GladOffice",
+  "description": "Zamień CSV z przecinkami lub średnikami na TSV z tabulatorami. Pola w cudzysłowach odczytane poprawnie, wynik UTF-8. Za darmo, bez wysyłania i konta.",
+  "h1": "Konwersja CSV na TSV",
+  "lead": "Utwórz kopię CSV rozdzielaną tabulatorami dla narzędzi wymagających tabulatorów lub danych pełnych przecinków.",
+  "app": "sheet",
+  "why": {
+    "h2": "Po co konwertować CSV na TSV",
+    "text": "Tabulatory rzadko występują w danych, więc TSV prawie nie potrzebuje cudzysłowów. Łatwiej go wkleić do arkusza, czytać w terminalu i wczytać do baz oraz skryptów dzielących wiersze po tabulatorach."
+  },
+  "steps": [
+    {
+      "title": "Otwórz CSV",
+      "text": "Naciśnij **Otwórz Arkusz kalkulacyjny** na tej stronie, wybierz Plik › Otwórz… lub upuść `.csv` na okno. Przecinki, średniki i tabulatory są wykrywane, a pola w cudzysłowach odczytywane."
+    },
+    {
+      "title": "Sprawdź kolumny",
+      "text": "Upewnij się, że każde pole jest w osobnej kolumnie. Pierwszy wiersz `sep=;` ustala separator, jeśli wykrywanie się pomyliło."
+    },
+    {
+      "title": "Eksport TSV",
+      "text": "Wybierz Plik › Eksportuj TSV… i miejsce zapisu `<name>.tsv`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Każdy wiersz i pole w tej samej kolejności."
+    },
+    {
+      "text": "Przecinki wewnątrz pól, które nie wymagają już cudzysłowów."
+    },
+    {
+      "text": "Tekst z dowolnego zestawu znaków, zapisany jako UTF-8 ze znacznikiem kolejności bajtów."
+    },
+    {
+      "text": "Zera początkowe i długie identyfikatory odczytane jako tekst."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Separator staje się tabulatorem, niezależnie od przecinków lub średników w CSV."
+    },
+    {
+      "text": "Pole z tabulatorem, cudzysłowem lub podziałem wiersza nadal jest ujmowane w cudzysłowy, jak w CSV; niektóre proste czytniki TSV ich nie oczekują."
+    },
+    {
+      "text": "Wiersze kończą się znakami Windows (CRLF)."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Czy mogę dalej pracować nad TSV?",
+      "a": "Tak. Otwórz `.tsv`; jego Zapisz ponownie zapisuje TSV."
+    },
+    {
+      "q": "Jak duży CSV mogę skonwertować?",
+      "a": "Do 1,048,576 wierszy przy otwarciu. Eksportowany tekst może mieć do 64 milionów znaków."
+    }
+  ],
+  "related": [
+    "convert/tsv-to-csv",
+    "convert/csv-to-xlsx",
+    "convert/xlsx-to-csv",
+    "formats/csv",
+    "formats/tsv"
+  ]
+}

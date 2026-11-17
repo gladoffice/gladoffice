@@ -1,0 +1,78 @@
+{
+  "title": "Tukar TOML kepada JSON percuma dalam pelayar | GladOffice",
+  "description": "Tukar TOML seperti pyproject.toml atau Cargo.toml kepada JSON. Percuma, tanpa muat naik. Hasil jadual, tarikh, nombor apung dan komen dalam JSON.",
+  "h1": "Tukar TOML kepada JSON",
+  "lead": "Tukar fail tetapan TOML kepada JSON untuk skrip, API atau alat yang membaca JSON. Jadual menjadi objek bersarang.",
+  "app": "text",
+  "why": {
+    "h2": "Mengapa tukar TOML kepada JSON",
+    "text": "TOML ialah format tetapan projek Python (`pyproject.toml`), pakej Rust (`Cargo.toml`) dan banyak alat lain. JSON lebih mudah diproses dalam program lain dan menunjukkan sarangan jadual TOML dengan jelas."
+  },
+  "steps": [
+    {
+      "title": "Buka fail TOML anda",
+      "text": "Tekan **Buka Kod & Teks** pada halaman ini, kemudian pilih Fail › Buka… dan pilih fail `.toml`, atau lepaskannya pada tetingkap."
+    },
+    {
+      "title": "Simpan sebagai JSON",
+      "text": "Pilih Fail › Simpan Sebagai…, kemudian **JSON (.json)** dalam senarai Simpan sebagai jenis."
+    },
+    {
+      "title": "Pilih tempat simpanan",
+      "text": "JSON ditulis sebagai fail baharu; tab kekal pada TOML anda."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Jadual seperti `[tool.poetry]` menjadi objek bersarang, dan tatasusunan jadual (`[[bin]]`) menjadi tatasusunan objek."
+    },
+    {
+      "text": "Rentetan, integer, boolean dan tatasusunan."
+    },
+    {
+      "text": "Urutan kunci dalam setiap jadual."
+    },
+    {
+      "text": "Kunci bertitik dan jadual sebaris, yang menjadi objek bersarang biasa."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Komen hilang kerana JSON tiada komen."
+    },
+    {
+      "text": "Tarikh dan masa menjadi teks bentuk ISO dengan milisaat ditambah: `2024-01-02T10:00:00Z` menjadi `\"2024-01-02T10:00:00.000Z\"`."
+    },
+    {
+      "text": "Nombor apung tanpa nilai selepas titik kehilangan `.0`: `1.0` menjadi `1`."
+    },
+    {
+      "text": "`inf` dan `nan` menjadi `null` kerana JSON tidak boleh menyimpannya."
+    },
+    {
+      "text": "Integer lebih besar daripada 9,007,199,254,740,991 tidak boleh dibaca tepat, jadi fail tidak ditukar dan baris status menamakan barisnya."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Tarikh tiada jenis dalam JSON",
+      "paragraphs": [
+        "TOML mempunyai nilai tarikh dan masa sebenar: tarikh-masa berofset, tarikh-masa setempat, tarikh setempat dan masa setempat. JSON tiada semua ini, jadi setiap satu menjadi rentetan. Program yang membaca JSON menerima teks dan mesti menghuraikan tarikh sendiri. Menukar JSON kembali kepada TOML menulis nilai tersebut sebagai rentetan berpetik, bukan tarikh."
+      ]
+    }
+  ],
+  "related": [
+    "convert/json-to-toml",
+    "convert/yaml-to-toml",
+    "convert/yaml-to-json",
+    "formats/toml",
+    "formats/json",
+    "apps/text"
+  ],
+  "faq": [
+    {
+      "q": "Apa berlaku jika TOML saya mempunyai ralat?",
+      "a": "Tiada apa ditulis. Baris status menunjukkan `Tidak disimpan sebagai JSON:` dengan mesej penghurai yang menamakan baris dan lajur."
+    }
+  ]
+}

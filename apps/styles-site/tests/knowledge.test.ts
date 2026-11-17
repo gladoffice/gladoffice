@@ -2,10 +2,21 @@
 // The Knowledge site (docs/spec/knowledge-site.md, Acceptance): links, apps, formats, icons,
 // languages, sitemaps, text marks and the file budget.
 import { execFileSync } from 'node:child_process'
-import { existsSync, lstatSync, readFileSync, readdirSync, statSync } from 'node:fs'
+import {
+  existsSync,
+  lstatSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs'
+import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
-import { readAppData } from '../src/knowledge/lib/app-data'
+import { readAppData, shellDictionaries } from '../src/knowledge/lib/app-data'
 import {
   APP_LINKS,
   APP_SLUGS,
@@ -33,13 +44,19 @@ import en from '../src/knowledge/i18n/en'
 import { headLinks } from '../src/knowledge/lib/head'
 import { INDEX_IDS, allowMissing, makeLinks, pathOf } from '../src/knowledge/lib/links'
 import { makeModel } from '../src/knowledge/lib/model'
-import { appNameHtml } from '../src/knowledge/lib/parts'
+import { appNameHtml, chips, iconLinks } from '../src/knowledge/lib/parts'
 import { knowledgeSitemap, sitemapLanguages } from '../src/knowledge/lib/sitemap'
-import { linkTargets, renderText, targetKind, TextError } from '../src/knowledge/lib/text'
+import { escapeHtml, linkTargets, renderText, targetKind, TextError } from '../src/knowledge/lib/text'
 import { REPO } from '../src/lib/paths.mjs'
+import { SITE_LANGS } from '../src/lib/types'
 import { WEIGHT_BUDGET, pageWeights } from '../scripts/knowledge-weight.mjs'
 
-const DATA = readAppData(APP_LINKS)
+const DATA = readAppData(APP_LINKS, await shellDictionaries(SITE_LANGS))
+/** the shell's dictionaries but English, read here on their own */
+const SHELLS = import.meta.glob<Record<string, string>>(
+  ['../../web/src/i18n/*.ts', '!../../web/src/i18n/en.ts', '!../../web/src/i18n/*.svelte.ts'],
+  { eager: true, import: 'default' },
+)
 const APPS = makeApps(DATA)
 const MODEL = makeModel(CONTENT, APPS)
 const absolute = (path: string) => new URL(path, 'https://gladoffice.com/').href
@@ -102,7 +119,9 @@ describe('knowledge site', () => {
     else expect([...missing].sort()).toEqual([])
   })
 
-  it('every app slug maps to an editor kind and a new link', () => {
+  it('every app slug maps to an editor kind and a new link', async () => {
+    // lib/parts reads .cache/knowledge.json when it loads: import it after beforeAll wrote it
+    const { appNameHtml } = await import('../src/knowledge/lib/parts')
     for (const slug of APP_SLUGS) {
       const { kind, card } = APP_TABLE[slug]
       expect(DATA.editors[kind], slug).toBeDefined()
@@ -321,6 +340,37 @@ describe('knowledge site', () => {
     expect(Object.keys(NAMES_AHEAD_OF_SHELL)).toEqual([])
   })
 
+  it("app names in a language are the shell's names in that language", () => {
+    for (const lang of SITE_LANGS) {
+      if (lang === 'en') continue
+      const shell = SHELLS[`../../web/src/i18n/${lang}.ts`]
+      expect(shell, lang).toBeDefined()
+      for (const slug of APP_SLUGS) {
+        const name = shell![`label_${APP_TABLE[slug].card}`]
+        expect(name, `${lang} ${slug}`).toBeDefined()
+        expect(APPS.nameOf(slug, lang), `${lang} ${slug}`).toBe(name)
+      }
+    }
+    // English stays the default, and the pages' data (.cache/knowledge.json) has the languages
+    expect(APPS.nameOf('doc')).toBe(DATA.labels.docs)
+    expect(APPS.nameOf('doc', 'de')).not.toBe(APPS.nameOf('doc'))
+    expect(appNameHtml('doc', 'de')).toBe(escapeHtml(APPS.nameOf('doc', 'de')))
+    expect(appNameHtml('doc')).toBe(escapeHtml(APPS.nameOf('doc')))
+  })
+
+  it('chips and linked format icons are left to right', () => {
+    // a format with a page is a link, one without is a span: both read `.ext` left to right
+    const row = chips(['pdf', 'zzz'], 'ar')
+    const tags = [...row.matchAll(/<li>(<(?:a|span)\b[^>]*>)/g)].map((m) => m[1]!)
+    expect(tags).toHaveLength(2)
+    for (const tag of tags) expect(tag).toContain('dir="ltr"')
+    const page = MODEL.conversions.find((p) => p.key === 'heic-to-jpg')!
+    const icons = iconLinks([page], 'to', 'he')
+    const links = [...icons.matchAll(/<a\b[^>]*>/g)].map((m) => m[0])
+    expect(links).toHaveLength(1)
+    expect(links[0]).toContain('dir="ltr"')
+  })
+
   it('no page text names an internal project or the former product name', () => {
     // built from parts so this file never spells them (as apps/web/tests/site-pages.test.ts)
     const banned = new RegExp(
@@ -445,8 +495,15 @@ describe('knowledge site', () => {
     expect(ids).toEqual(['ki-fl-epub', 'ki-fsb-jpeg', 'ki-fs-pdf', 'ki-t-pdf', 'ki-g-check'])
     // the symbol is the inline icon's drawing, its label letters each outlined once
     const [, page, fill] = /<path d="([^"]+)" fill="([^"]+)"/.exec(formatIcon({ ext: 'epub' }))!
-    expect(sheet).toContain(`<path id="ki-s-page-l" d="${page}"/>`)
-    expect(sheet).toContain(`<use href="#ki-s-page-l" fill="${fill}"`)
+    expect(sheet).toContain(`<path id="ki-s-page-l" d="${page}" style=`)
+    expect(sheet).toContain(`<use href="#ki-s-page-l" fill="${fill}"/>`)
+    // what every icon of a cut shares is drawn once: a chip's blank page is two references
+    const chip = /<symbol id="ki-fsb-jpeg".*?<\/symbol>/.exec(sheet)![0]
+    expect(chip).toMatch(
+      /^<symbol [^>]*><use href="#ki-s-page-s" fill="#[0-9a-f]{6}"\/><use href="#ki-s-top-s" fill="#[0-9a-f]{6}"\/><\/symbol>$/,
+    )
+    expect(sheet.split('<g id="ki-s-top-s"').length - 1).toBe(1)
+    expect(sheet).not.toMatch(/\d\.\d{6,}/)
     for (const ch of 'EPUBDF') expect(sheet.split(`<path id="ki-l-${ch}"`).length - 1, ch).toBe(1)
     expect(sheet).toContain('<use href="#ki-l-E"')
     expect(() => iconSheet('<use href="#ki-g-no-such-glyph"/>')).toThrow()
@@ -463,7 +520,7 @@ describe('knowledge site', () => {
       const html = readFileSync(join(out, file), 'utf8')
       const refs = new Set([...html.matchAll(/<use href="#(ki-[^"]+)"/g)].map((m) => m[1]))
       // symbols, and the shapes and letters they share
-      const defined = [...html.matchAll(/<(?:symbol|path) id="(ki-[^"]+)"/g)].map((m) => m[1])
+      const defined = [...html.matchAll(/<(?:symbol|path|g) id="(ki-[^"]+)"/g)].map((m) => m[1])
       expect(new Set(defined).size, file).toBe(defined.length)
       expect(new Set(defined), file).toEqual(refs)
     }
@@ -512,10 +569,31 @@ describe('knowledge site', () => {
   })
 
   it('a knowledge page stays under its weight budget', () => {
+    // the 100 KB line holds for English pages only (owner, 2026-11-17)
+    const tmp = mkdtempSync(join(tmpdir(), 'kn-weight-'))
+    try {
+      for (const [file, size] of [
+        ['formats/a.html', 50_000],
+        ['formats/c.html', 50_000],
+        ['formats/b.html', 120_000],
+        ['th/formats/a.html', 120_000],
+        ['zh-TW/conversions/a-to-b.html', 120_000],
+      ] as const) {
+        mkdirSync(join(tmp, file, '..'), { recursive: true })
+        writeFileSync(join(tmp, file), 'x'.repeat(size))
+      }
+      expect(pageWeights(tmp).over).toEqual(['formats/b.html: 120000 bytes (budget 100000)'])
+    } finally {
+      rmSync(tmp, { recursive: true, force: true })
+    }
     const out = join(REPO, 'dist-knowledge')
     if (!existsSync(out)) return
     const { over } = pageWeights(out)
     expect(over).toEqual([])
+    // the chrome's copies carry no hydration markers; the label outlines no space before a minus
+    const pdf = readFileSync(join(out, 'formats/pdf.html'), 'utf8')
+    expect(pdf).not.toMatch(/<!--(?:\[-?\d*|\]|)-->/)
+    expect(pdf).not.toMatch(/<path id="ki-l-[^"]+" d="[^"]* -/)
     expect(WEIGHT_BUDGET).toEqual({
       typical: 60_000,
       page: 100_000,

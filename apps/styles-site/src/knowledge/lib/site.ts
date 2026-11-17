@@ -39,7 +39,21 @@ export { CONTENT }
 export const APPS = makeApps(cache.app)
 export const MODEL = makeModel(CONTENT, APPS)
 const LINKS = makeLinks((id) => CONTENT.byId.has(id))
-export const CHROME = cache.chrome
+/**
+ * The main site's server-rendered markers (`<!--[-->`, `<!--]-->`, `<!---->`, `<!--1moxikz-->`):
+ * the Knowledge pages never hydrate the chrome, so its copies drop them (Build and hosting,
+ * Page weight)
+ */
+const dropHydrationMarkers = (html: string) => html.replace(/<!--(?:\[-?\d*|\]|[a-z0-9]{0,8})-->/g, '')
+export const CHROME = {
+  ...cache.chrome,
+  bars: Object.fromEntries(
+    Object.entries(cache.chrome.bars).map(([lang, bar]) => [
+      lang,
+      Object.fromEntries(Object.entries(bar).map(([k, v]) => [k, dropHydrationMarkers(v)])) as typeof bar,
+    ]),
+  ),
+}
 /** the main site's page script as a cached file (lib/chrome-files.mjs) */
 export const CHROME_SCRIPT_SRC = chromeScriptPath(cache.chrome.script)
 /** today's head script (the style site's), when this build has the style site's data */

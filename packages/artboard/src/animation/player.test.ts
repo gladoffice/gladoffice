@@ -5,6 +5,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { compileEffect, type Step, type Timeline } from './timeline'
 import { artboardPlayer, PLAYER_SOURCE } from './player'
 import { countUpFrames } from './countup'
+import { buildTimeline } from './timeline'
+import { sampleTimeline } from './sample'
+import { easing } from './easing'
+import { createPage, createText } from '../utils/factory'
 import { frameCss } from './keyframes'
 import { reduceTimeline } from './reduce'
 
@@ -102,6 +106,38 @@ function run(make: typeof artboardPlayer) {
     vi.advanceTimersByTime(100)
     p.finish()
     expect(span.textContent).toBe('1,900 t')
+  })
+
+  it("count-up follows its step's easing in the player, the HTML export and the video sampler alike", () => {
+    // linear and ease-in (CSS's own curve)
+    for (const curve of ['linear', 'cubic-bezier(0.42,0,1,1)'] as const) {
+      const text = {
+        ...createText({ id: 'n', text: '100 km' }),
+        animation: {
+          effect: 'count-up' as const,
+          duration: 1000,
+          delay: 0,
+          trigger: 'auto' as const,
+          order: 0,
+          easing: curve,
+        },
+      }
+      const timeline = buildTimeline({ ...createPage(), elements: [text] })
+      const root = document.createElement('div')
+      root.innerHTML = '<div data-el-id="n">100 km</div>'
+      const p = make(root, timeline)
+      p.reset()
+      void p.playAuto()
+      for (const t of [250, 500, 750]) {
+        // the frames are 1/60 s apart: the one shown at t is the frame begun by then
+        const want = `${Math.round(100 * easing(curve)(Math.floor((t / 1000) * 60) / 60))} km`
+        p.seek(t)
+        expect(root.textContent, `${curve} at ${t} ms in the player`).toBe(want)
+        const texts = new Map([['n', '100 km']])
+        expect(sampleTimeline(timeline, t, { texts }).get('n')!.text, `${curve} sampled`).toBe(want)
+      }
+      p.cancel()
+    }
   })
 
   it('count-up shows the final number with reduced motion', () => {

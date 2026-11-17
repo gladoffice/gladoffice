@@ -1,0 +1,470 @@
+{
+  "rig": "humanoid-v1",
+  "motions": {
+    "idle": {
+      "views": ["side", "front", "three-quarter"],
+      "duration": 3000,
+      "loop": true,
+      "keys": [
+        {
+          "time": 0,
+          "values": {},
+          "contact": ["foot-l", "foot-r"]
+        },
+        {
+          "time": 1500,
+          "values": {
+            "spine": -1,
+            "chest": -1.5,
+            "head": 2,
+            "upper-arm-r": -2,
+            "upper-arm-l": 2,
+            "forearm-r": -3,
+            "forearm-l": -3,
+            "hips.y": 0.006
+          },
+          "valuesFront": {
+            "head": 1.5,
+            "upper-arm-r": 1.5,
+            "upper-arm-l": -1.5,
+            "hips.y": 0.006
+          },
+          "contact": ["foot-l", "foot-r"]
+        }
+      ]
+    },
+    "walk": {
+      "views": ["side", "three-quarter"],
+      "duration": 1000,
+      "loop": true,
+      "mirror": true,
+      "travel": true,
+      "keys": [
+        {
+          "time": 0,
+          "pose": "walk-contact",
+          "contact": ["foot-r", "foot-l"]
+        },
+        {
+          "time": 125,
+          "pose": "walk-down",
+          "contact": ["foot-r"]
+        },
+        {
+          "time": 250,
+          "pose": "walk-passing",
+          "contact": ["foot-r"]
+        },
+        {
+          "time": 375,
+          "pose": "walk-up",
+          "contact": ["foot-r"]
+        }
+      ]
+    },
+    "run": {
+      "views": ["side", "three-quarter"],
+      "duration": 700,
+      "loop": true,
+      "mirror": true,
+      "travel": true,
+      "keys": [
+        {
+          "time": 0,
+          "values": {
+            "thigh-r": -26,
+            "shin-r": 22,
+            "foot-r": -10,
+            "thigh-l": 34,
+            "shin-l": 80,
+            "foot-l": 20,
+            "upper-arm-r": 40,
+            "forearm-r": -80,
+            "upper-arm-l": -45,
+            "forearm-l": -85,
+            "spine": 8,
+            "head": -6,
+            "hips.y": 0.07
+          },
+          "contact": ["foot-r"]
+        },
+        {
+          "time": 90,
+          "values": {
+            "thigh-r": -6,
+            "shin-r": 48,
+            "foot-r": -36,
+            "thigh-l": 10,
+            "shin-l": 110,
+            "foot-l": 10,
+            "upper-arm-r": 20,
+            "forearm-r": -85,
+            "upper-arm-l": -25,
+            "forearm-l": -85,
+            "spine": 9,
+            "head": -7,
+            "hips.y": 0.13
+          },
+          "contact": ["foot-r"]
+        },
+        {
+          "time": 175,
+          "values": {
+            "thigh-r": 30,
+            "shin-r": 12,
+            "foot-r": 8,
+            "thigh-l": -50,
+            "shin-l": 70,
+            "foot-l": -10,
+            "upper-arm-r": -40,
+            "forearm-r": -90,
+            "upper-arm-l": 40,
+            "forearm-l": -75,
+            "spine": 8,
+            "head": -6,
+            "hips.y": 0.04
+          },
+          "contact": ["foot-r"]
+        },
+        {
+          "time": 260,
+          "values": {
+            "thigh-r": 30,
+            "shin-r": 50,
+            "foot-r": 20,
+            "thigh-l": -45,
+            "shin-l": 30,
+            "foot-l": -10,
+            "upper-arm-r": -45,
+            "forearm-r": -85,
+            "upper-arm-l": 42,
+            "forearm-l": -80,
+            "spine": 8,
+            "head": -6,
+            "hips.y": 0.0
+          },
+          "contact": []
+        }
+      ]
+    },
+    "wave": {
+      "views": ["side", "front", "three-quarter"],
+      "duration": 2400,
+      "loop": false,
+      "keys": [
+        {
+          "time": 0,
+          "values": {},
+          "contact": ["foot-l", "foot-r"]
+        },
+        {
+          "time": 500,
+          "pose": "wave",
+          "contact": ["foot-l", "foot-r"]
+        },
+        {
+          "time": 750,
+          "pose": "wave",
+          "values": {
+            "forearm-r": -80,
+            "hand-r": -20
+          },
+          "valuesFront": {
+            "forearm-r": 90,
+            "hand-r": 20
+          },
+          "contact": ["foot-l", "foot-r"]
+        },
+        {
+          "time": 1000,
+          "pose": "wave",
+          "values": {
+            "forearm-r": -40,
+            "hand-r": 0
+          },
+          "valuesFront": {
+            "forearm-r": 50,
+            "hand-r": 0
+          },
+          "contact": ["foot-l", "foot-r"]
+        },
+        {
+          "time": 1250,
+          "pose": "wave",
+          "values": {
+            "forearm-r": -80,
+            "hand-r": -20
+          },
+          "valuesFront": {
+            "forearm-r": 90,
+            "hand-r": 20
+          },
+          "contact": ["foot-l", "foot-r"]
+        },
+        {
+          "time": 1500,
+          "pose": "wave",
+          "values": {
+            "forearm-r": -40,
+            "hand-r": 0
+          },
+          "valuesFront": {
+            "forearm-r": 50,
+            "hand-r": 0
+          },
+          "contact": ["foot-l", "foot-r"]
+        },
+        {
+          "time": 1800,
+          "pose": "wave",
+          "contact": ["foot-l", "foot-r"],
+          "ease": "inOut"
+        },
+        {
+          "time": 2400,
+          "values": {},
+          "contact": ["foot-l", "foot-r"]
+        }
+      ]
+    },
+    "sit": {
+      "views": ["side", "three-quarter"],
+      "duration": 1200,
+      "loop": false,
+      "keys": [
+        {
+          "time": 0,
+          "values": {},
+          "contact": ["foot-l", "foot-r"]
+        },
+        {
+          "time": 500,
+          "values": {
+            "thigh-l": -45,
+            "thigh-r": -45,
+            "shin-l": 55,
+            "shin-r": 55,
+            "spine": 14,
+            "chest": 4,
+            "upper-arm-l": -15,
+            "upper-arm-r": -15,
+            "forearm-l": -25,
+            "forearm-r": -25,
+            "hips.y": 0.2,
+            "hips.x": -0.2
+          },
+          "contact": ["foot-l", "foot-r"]
+        },
+        {
+          "time": 1200,
+          "pose": "sit",
+          "contact": ["foot-l", "foot-r"]
+        }
+      ]
+    },
+    "jump": {
+      "views": ["side", "three-quarter"],
+      "duration": 1400,
+      "loop": false,
+      "keys": [
+        {
+          "time": 0,
+          "values": {},
+          "contact": ["foot-l", "foot-r"]
+        },
+        {
+          "time": 300,
+          "values": {
+            "thigh-l": -45,
+            "thigh-r": -45,
+            "shin-l": 80,
+            "shin-r": 80,
+            "foot-l": -35,
+            "foot-r": -35,
+            "spine": 15,
+            "head": -6,
+            "upper-arm-l": 40,
+            "upper-arm-r": 40,
+            "forearm-l": -20,
+            "forearm-r": -20,
+            "hips.y": 0.22
+          },
+          "contact": ["foot-l", "foot-r"],
+          "ease": "inOut"
+        },
+        {
+          "time": 450,
+          "values": {
+            "thigh-l": 5,
+            "thigh-r": 5,
+            "shin-l": 5,
+            "shin-r": 5,
+            "foot-l": 35,
+            "foot-r": 35,
+            "spine": 3,
+            "upper-arm-l": -100,
+            "upper-arm-r": -100,
+            "forearm-l": -20,
+            "forearm-r": -20,
+            "hips.y": -0.05
+          },
+          "contact": ["foot-l", "foot-r"]
+        },
+        {
+          "time": 650,
+          "values": {
+            "thigh-l": -35,
+            "thigh-r": -35,
+            "shin-l": 60,
+            "shin-r": 60,
+            "foot-l": 10,
+            "foot-r": 10,
+            "upper-arm-l": -130,
+            "upper-arm-r": -130,
+            "forearm-l": -20,
+            "forearm-r": -20,
+            "hips.y": -0.4
+          },
+          "contact": []
+        },
+        {
+          "time": 850,
+          "values": {
+            "thigh-l": -10,
+            "thigh-r": -10,
+            "shin-l": 15,
+            "shin-r": 15,
+            "foot-l": -5,
+            "foot-r": -5,
+            "upper-arm-l": -70,
+            "upper-arm-r": -70,
+            "forearm-l": -15,
+            "forearm-r": -15,
+            "hips.y": -0.02
+          },
+          "contact": ["foot-l", "foot-r"]
+        },
+        {
+          "time": 1000,
+          "values": {
+            "thigh-l": -40,
+            "thigh-r": -40,
+            "shin-l": 70,
+            "shin-r": 70,
+            "foot-l": -30,
+            "foot-r": -30,
+            "spine": 12,
+            "head": -5,
+            "upper-arm-l": 10,
+            "upper-arm-r": 10,
+            "forearm-l": -20,
+            "forearm-r": -20,
+            "hips.y": 0.18
+          },
+          "contact": ["foot-l", "foot-r"],
+          "ease": "inOut"
+        },
+        {
+          "time": 1400,
+          "values": {},
+          "contact": ["foot-l", "foot-r"]
+        }
+      ]
+    },
+    "talk": {
+      "views": ["side", "front", "three-quarter"],
+      "duration": 2400,
+      "loop": true,
+      "keys": [
+        {
+          "time": 0,
+          "values": {},
+          "contact": ["foot-l", "foot-r"]
+        },
+        {
+          "time": 400,
+          "values": {
+            "head": 5,
+            "neck": 2,
+            "upper-arm-r": -20,
+            "forearm-r": -60,
+            "hand-r": -10
+          },
+          "valuesFront": {
+            "head": 3,
+            "upper-arm-r": 10,
+            "forearm-r": -60,
+            "hand-r": -10
+          },
+          "contact": ["foot-l", "foot-r"]
+        },
+        {
+          "time": 800,
+          "values": {
+            "head": -3,
+            "upper-arm-r": -15,
+            "forearm-r": -75,
+            "hand-r": 10
+          },
+          "valuesFront": {
+            "head": -2,
+            "upper-arm-r": 14,
+            "forearm-r": -75,
+            "hand-r": 10
+          },
+          "contact": ["foot-l", "foot-r"]
+        },
+        {
+          "time": 1200,
+          "values": {
+            "head": 4,
+            "upper-arm-r": -25,
+            "forearm-r": -50,
+            "upper-arm-l": -10,
+            "forearm-l": -40
+          },
+          "valuesFront": {
+            "head": 2,
+            "upper-arm-r": 8,
+            "forearm-r": -50,
+            "upper-arm-l": -8,
+            "forearm-l": 40
+          },
+          "contact": ["foot-l", "foot-r"]
+        },
+        {
+          "time": 1600,
+          "values": {
+            "head": -2,
+            "upper-arm-r": -12,
+            "forearm-r": -70,
+            "upper-arm-l": -5,
+            "forearm-l": -50
+          },
+          "valuesFront": {
+            "head": -2,
+            "upper-arm-r": 12,
+            "forearm-r": -70,
+            "upper-arm-l": -5,
+            "forearm-l": 50
+          },
+          "contact": ["foot-l", "foot-r"]
+        },
+        {
+          "time": 2000,
+          "values": {
+            "head": 3,
+            "upper-arm-r": -10,
+            "forearm-r": -30
+          },
+          "valuesFront": {
+            "head": 2,
+            "upper-arm-r": 6,
+            "forearm-r": -30
+          },
+          "contact": ["foot-l", "foot-r"]
+        }
+      ]
+    }
+  }
+}

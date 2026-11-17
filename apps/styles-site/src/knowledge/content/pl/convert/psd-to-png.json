@@ -1,0 +1,66 @@
+{
+  "title": "PSD na PNG za darmo, bez Photoshopa | GladOffice",
+  "description": "Konwertuj pliki Photoshop PSD na PNG na swoim urządzeniu, bez Photoshopa. Spłaszczone warstwy, maski i tryby mieszania, przezroczystość. Za darmo, bez konta.",
+  "h1": "Konwersja PSD na PNG",
+  "lead": "Uzyskaj PNG z pliku Photoshopa bez Photoshopa. Aplikacja Obraz otwiera PSD z warstwami i zapisuje obraz jako PNG.",
+  "app": "image",
+  "why": {
+    "h2": "Po co konwertować PSD na PNG",
+    "text": "Projektanci przekazują pliki PSD, ale przeglądarki, programy biurowe i większość witryn nie potrafią ich wyświetlić. PNG gotowego obrazu otwiera się wszędzie i zachowuje przezroczyste tło."
+  },
+  "steps": [
+    {
+      "title": "Otwórz PSD",
+      "text": "Naciśnij **Otwórz Obraz** na tej stronie, a następnie wybierz Plik › Otwórz… i plik `.psd`. Jego warstwy pojawią się na liście wraz z nazwami."
+    },
+    {
+      "title": "Wybierz widoczne elementy",
+      "text": "Ukryj warstwy, których nie chcesz w PNG, za pomocą **Ukryj warstwę** na liście warstw. Ukryte warstwy są pomijane w obrazie."
+    },
+    {
+      "title": "Zapisz jako PNG",
+      "text": "Wybierz Plik › Zapisz jako…, wskaż **Obraz PNG (.png)** w polu **Zapisz jako typ** i wybierz miejsce zapisu."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Widoczne warstwy połączone z uwzględnieniem krycia, trybów mieszania, masek warstw, grup i warstw dopasowania."
+    },
+    {
+      "text": "Przezroczystość: obszary niepokryte żadną warstwą pozostają przezroczyste w PNG."
+    },
+    {
+      "text": "Warstwy z przesunięciem trafiają we właściwe miejsce."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Efekty warstw (style takie jak cienie, obrysy i poświaty) nie są zachowywane, więc PNG może wyglądać inaczej niż w Photoshopie."
+    },
+    {
+      "text": "16- i 32-bitowe pliki PSD są redukowane do 8 bitów na kanał."
+    },
+    {
+      "text": "Duże dokumenty są zmniejszane do 4096 pikseli na dłuższym boku, wraz z każdą warstwą."
+    },
+    {
+      "text": "Same warstwy są spłaszczane do jednego obrazu; PNG nie ma warstw."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Bez Photoshopa, w każdej przeglądarce",
+      "paragraphs": [
+        "GladOffice odczytuje PSD własnym modułem PSD (ag-psd), dostarczanym z własnej witryny i ładowanym przy pierwszym otwarciu PSD. Działa w tle, więc duży plik zajmuje kilka sekund bez blokowania strony.",
+        "Jeśli zainstalujesz GladOffice jako aplikację, pliki PSD otwierają się też z menedżera plików komputera."
+      ]
+    }
+  ],
+  "related": [
+    "convert/psd-to-jpg",
+    "convert/png-to-psd",
+    "convert/tiff-to-png",
+    "formats/psd",
+    "formats/png"
+  ]
+}

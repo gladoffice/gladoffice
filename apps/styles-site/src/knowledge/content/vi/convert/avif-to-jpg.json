@@ -1,0 +1,62 @@
+{
+  "title": "Đổi AVIF sang JPG miễn phí trong trình duyệt | GladOffice",
+  "description": "Đổi ảnh AVIF sang JPG mở được bằng mọi chương trình ngay trên thiết bị. Miễn phí, không tài khoản. Hỗ trợ trình duyệt, HDR và độ trong suốt.",
+  "h1": "Đổi AVIF sang JPG",
+  "lead": "AVIF là định dạng ảnh mới mà nhiều chương trình vẫn chưa mở được. Hãy chuyển sang JPG.",
+  "app": "image",
+  "why": {
+    "h2": "Vì sao đổi AVIF sang JPG",
+    "text": "AVIF tạo tệp rất nhỏ nên trang web và một số điện thoại dùng nó. Nhiều chương trình ảnh, dịch vụ in, phần mềm văn phòng và biểu mẫu tải lên vẫn chỉ nhận JPG hoặc PNG."
+  },
+  "steps": [
+    {
+      "title": "Mở tệp AVIF",
+      "text": "Bấm **Mở Hình ảnh** trên trang này, rồi chọn Tệp › Mở… và chọn `.avif`. Trình duyệt giải mã tệp."
+    },
+    {
+      "title": "Lưu dưới dạng JPEG",
+      "text": "Chọn Tệp › Lưu dưới dạng… và chọn **Hình ảnh JPEG (.jpg)** trong **Loại tệp**. Hộp **Chất lượng** hiện thanh trượt từ 1 đến 100, bắt đầu ở 90, cùng dung lượng tệp tạo ra. Bấm **OK**, rồi chọn nơi lưu."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Ảnh đúng như trình duyệt hiển thị, được ghi ở chất lượng JPEG bạn chọn."
+    },
+    {
+      "text": "Mọi chỉnh sửa trước khi lưu, gộp thành một ảnh."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Màu được giữ ở 8 bit mỗi kênh. AVIF 10-bit, 12-bit hoặc HDR mất phần độ sâu và dải sáng bổ sung."
+    },
+    {
+      "text": "Vùng trong suốt thành trắng vì JPEG không có độ trong suốt."
+    },
+    {
+      "text": "AVIF động chỉ mở khung đầu."
+    },
+    {
+      "text": "JPG thường lớn hơn AVIF nhiều vì AVIF nén tốt hơn hẳn."
+    },
+    {
+      "text": "Siêu dữ liệu trong AVIF (EXIF, XMP) không được sao chép."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Trình duyệt nào mở được AVIF",
+      "paragraphs": [
+        "Ứng dụng Hình ảnh đọc AVIF bằng bộ giải mã của trình duyệt, không mang bộ riêng. Phiên bản hiện nay của Chrome, Edge, Firefox và Safari giải mã được AVIF. Trình duyệt cũ không hỗ trợ sẽ không mở tệp; hãy cập nhật hoặc dùng trình duyệt khác.",
+        "Ghi AVIF thì khác: GladOffice mang bộ mã hóa AVIF riêng nên lưu AVIF hoạt động trong mọi trình duyệt. Xem [JPG sang AVIF](convert/jpg-to-avif)."
+      ]
+    }
+  ],
+  "related": [
+    "convert/avif-to-png",
+    "convert/jpg-to-avif",
+    "convert/webp-to-jpg",
+    "formats/avif",
+    "formats/jpg"
+  ]
+}

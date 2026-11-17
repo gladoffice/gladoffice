@@ -1,0 +1,67 @@
+{
+  "title": "Đổi WAV sang FLAC miễn phí, không mất dữ liệu | GladOffice",
+  "description": "Nén WAV sang FLAC không mất dữ liệu trên thiết bị, còn khoảng nửa dung lượng, giữ mọi mẫu. 16 hoặc 24-bit, tới 8 kênh. Miễn phí, không tải lên.",
+  "h1": "Đổi WAV sang FLAC",
+  "lead": "Giảm bản ghi WAV còn khoảng nửa dung lượng mà không mất một mẫu nào.",
+  "app": "audio",
+  "why": {
+    "h2": "Vì sao nên đổi WAV sang FLAC",
+    "text": "FLAC lưu chính xác cùng các mẫu như WAV trong khoảng nửa dung lượng và có chỗ cho thẻ, ảnh bìa. Đây là định dạng thông thường để lưu bản ghi và bộ sưu tập nhạc không mất dữ liệu."
+  },
+  "steps": [
+    {
+      "title": "Mở tệp WAV",
+      "text": "Nhấn **Mở Âm thanh** trên trang này, rồi chọn Tệp › Mở… và chọn tệp `.wav`."
+    },
+    {
+      "title": "Lưu dưới dạng FLAC",
+      "text": "Chọn Tệp › Lưu dưới dạng…, chọn **Âm thanh FLAC 16 bit (.flac)** dưới Loại tệp rồi lưu."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Mọi mẫu của WAV 16-bit hoặc 24-bit, chính xác tuyệt đối."
+    },
+    {
+      "text": "Độ sâu bit: WAV 16-bit cho FLAC 16-bit, WAV 24-bit cho FLAC 24-bit."
+    },
+    {
+      "text": "Tần số lấy mẫu, bất kể là bao nhiêu."
+    },
+    {
+      "text": "Mọi kênh, tối đa tám."
+    }
+  ],
+  "changes": [
+    {
+      "text": "WAV 32-bit hoặc dấu phẩy động được ghi thành FLAC 24-bit, mức tối đa bộ mã hóa ghi được. Âm thanh vượt toàn thang bị cắt đỉnh."
+    },
+    {
+      "text": "WAV 8-bit được ghi thành FLAC 16-bit."
+    },
+    {
+      "text": "FLAC không có thẻ hay ảnh bìa; khối siêu dữ liệu duy nhất là `STREAMINFO` với tổng kiểm MD5 của âm thanh."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Bộ mã hóa FLAC",
+      "paragraphs": [
+        "Bộ mã hóa là của riêng GladOffice: thử bộ dự đoán cố định, LPC và mã hóa Rice cho từng khối. Giải mã tệp cho lại đúng các mẫu ban đầu. Nó chạy trong worker nền và chỉ tải khi bạn lưu FLAC lần đầu."
+      ]
+    }
+  ],
+  "related": [
+    "convert/flac-to-wav",
+    "convert/wav-to-mp3",
+    "convert/mp3-to-flac",
+    "formats/wav",
+    "formats/flac"
+  ],
+  "faq": [
+    {
+      "q": "FLAC có phát được mọi nơi không?",
+      "a": "Tệp phát trong hầu hết trình phát nhạc và trình duyệt hiện nay. Một số thiết bị cũ và dàn âm thanh ô tô cần MP3 thay thế."
+    }
+  ]
+}

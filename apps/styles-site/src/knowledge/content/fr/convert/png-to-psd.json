@@ -1,0 +1,71 @@
+{
+  "title": "Convertir PNG en PSD gratuit, avec calques | GladOffice",
+  "description": "Transformez vos PNG en Photoshop PSD à calques sur votre appareil. Ajoutez des images en calques, gardez la transparence. Gratuit, sans compte. Étapes.",
+  "h1": "Convertir PNG en PSD",
+  "lead": "Créez un fichier Photoshop depuis une ou plusieurs images PNG, chacune sur son calque.",
+  "app": "image",
+  "why": {
+    "h2": "Pourquoi convertir PNG en PSD",
+    "text": "Graphistes et imprimeurs demandent souvent un PSD pour déplacer, masquer et modifier des parties d’image. Le PSD garde les calques séparés ; le PNG est plat. Placer vos éléments PNG sur des calques leur fournit un fichier modifiable."
+  },
+  "steps": [
+    {
+      "title": "Ouvrez le PNG",
+      "text": "Appuyez sur **Ouvrir Image** sur cette page, puis choisissez Fichier › Ouvrir… et sélectionnez le `.png`. Il s’ouvre dans un calque nommé **Arrière-plan**."
+    },
+    {
+      "title": "Ajoutez d’autres images en calques",
+      "text": "Pour combiner des images, utilisez **Ajouter une image comme calque** dans la liste des calques. Chaque image devient un calque distinct, centré et réduit pour tenir. Renommez, réordonnez et réglez l’opacité au besoin."
+    },
+    {
+      "title": "Enregistrez au format PSD",
+      "text": "Choisissez Fichier › Enregistrer sous…, sélectionnez **Image Photoshop avec calques (.psd)** dans **Type de fichier**, puis l’emplacement."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Chaque calque avec nom, visibilité, opacité et pixels."
+    },
+    {
+      "text": "Les modes de fusion, masques et groupes ajoutés dans Image."
+    },
+    {
+      "text": "La transparence de chaque calque."
+    },
+    {
+      "text": "Une copie aplatie de toute l’image pour les logiciels qui ne lisent que celle-ci."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Un seul PNG donne un PSD à un calque ; le PSD n’est pas automatiquement découpé en parties."
+    },
+    {
+      "text": "Le PSD est en RVB à 8 bits par canal ; un PNG 16 bits est réduit à 8."
+    },
+    {
+      "text": "Les images dépassant 4096 pixels sur le grand côté sont réduites à 4096 à l’ouverture."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Ouvrir le PSD ailleurs",
+      "paragraphs": [
+        "Le PSD est écrit avec ag-psd, bibliothèque PSD libre, puis relu avec ses calques par Image. Chaque calque couvre l’image entière au décalage 0 : il reste à sa place dans tout logiciel lisant les calques PSD."
+      ]
+    }
+  ],
+  "related": [
+    "convert/psd-to-png",
+    "convert/psd-to-jpg",
+    "convert/png-to-tiff",
+    "formats/png",
+    "formats/psd"
+  ],
+  "faq": [
+    {
+      "q": "Image sépare-t-il mon image en calques ?",
+      "a": "Non. Un PNG plat reste un calque. Vous pouvez copier une sélection dans son propre calque avec **Calque par copie** avant l’enregistrement."
+    }
+  ]
+}

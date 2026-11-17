@@ -1,0 +1,75 @@
+{
+  "title": "Converti MOV in GIF gratis nel browser | GladOffice",
+  "description": "Trasforma registrazioni schermo Mac o MOV iPhone in GIF cicliche sul dispositivo. Scegli i secondi, salva fino a 480 px di larghezza. Gratis, senza caricamenti.",
+  "h1": "Converti MOV in GIF",
+  "lead": "Trasforma una registrazione dello schermo o una clip del telefono in una GIF da incollare in una segnalazione, una chat o una guida.",
+  "app": "video",
+  "why": {
+    "h2": "Perché convertire MOV in GIF",
+    "text": "Il registratore dello schermo del Mac e la fotocamera iPhone salvano MOV. Sistemi di segnalazione, chat e pagine di documentazione mostrano una GIF in linea come immagine, senza lettore né suono, quindi una breve GIF è il modo più semplice per mostrare alcuni passaggi sullo schermo."
+  },
+  "steps": [
+    {
+      "title": "Apri il video",
+      "text": "Premi **Apri Video** su questa pagina e scegli il file `.mov`."
+    },
+    {
+      "title": "Segna i secondi necessari",
+      "text": "Premi **Imposta inizio** quando comincia l'azione e **Imposta fine** quando termina. Escludi inizio e fine della registrazione in cui raggiungi i comandi."
+    },
+    {
+      "title": "Salva come GIF",
+      "text": "Scegli File › Salva con nome, seleziona **GIF animata (.gif)** in Tipo di file e scegli dove salvare."
+    }
+  ],
+  "kept": [
+    {
+      "text": "La parte segnata, un fotogramma ogni 1/15 di secondo, con i tempi reali."
+    },
+    {
+      "text": "Le proporzioni della registrazione, incluso il video verticale di iPhone."
+    },
+    {
+      "text": "I tratti statici occupano poco: i fotogrammi invariati sono memorizzati una volta sola, come un fotogramma più lungo."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Le registrazioni di schermi Retina sono larghe e la GIF raggiunge al massimo 480 px: una registrazione 2880 × 1800 diventa 480 × 300, rendendo difficile leggere il testo piccolo. Registra un'area più piccola dello schermo per un testo leggibile."
+    },
+    {
+      "text": "Un video verticale del telefono 1080 × 1920 diventa 480 × 853."
+    },
+    {
+      "text": "Ogni fotogramma viene ridotto a massimo 256 colori."
+    },
+    {
+      "text": "L'audio viene rimosso e la GIF si ripete all'infinito."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Se il MOV non si apre",
+      "paragraphs": [
+        "L'app Video crea la GIF da ciò che il browser riproduce. I video iPhone H.265 (HEVC) si riproducono solo dove browser e dispositivo li supportano e ProRes raramente si riproduce nel browser. Quando la scheda dice \"Questo video non può essere riprodotto in questo browser\", prova un altro browser oppure imposta la fotocamera iPhone su Più compatibile per registrare in H.264."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Quanto può durare la GIF?",
+      "a": "Non c'è un limite, ma ogni secondo aggiunge fino a 15 fotogrammi. Limitati ai pochi secondi che mostrano il punto."
+    },
+    {
+      "q": "La GIF conserva clic del mouse ed evidenziazioni della registrazione?",
+      "a": "Sì, tutto ciò che viene disegnato nei fotogrammi del video compare nella GIF, a 15 fotogrammi al secondo. Lampi molto brevi possono cadere tra due fotogrammi."
+    }
+  ],
+  "related": [
+    "convert/mp4-to-gif",
+    "convert/webm-to-gif",
+    "convert/mov-to-mp4",
+    "formats/mov",
+    "formats/gif"
+  ]
+}

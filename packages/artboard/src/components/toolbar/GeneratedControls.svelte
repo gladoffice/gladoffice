@@ -13,7 +13,7 @@
   import { refreshGenerated } from '../../utils/generated'
   import ColorPickerPopover from '../pickers/ColorPickerPopover.svelte'
   import GestureSlider from '../ui/GestureSlider.svelte'
-  import Icon from '../ui/Icon.svelte'
+  import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import Popover from '../ui/Popover.svelte'
 
   /** Toolbar for editor-drawn pictures: recolor icons, re-encode QR codes. */

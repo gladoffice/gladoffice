@@ -1,0 +1,68 @@
+{
+  "title": "Convertir DOC en DOCX gratuitement, sans envoi | GladOffice",
+  "description": "Transformez vos anciens fichiers Word 97-2003 .doc en .docx sur votre appareil. Le convertisseur travaille dans votre navigateur. Gratuit, sans compte.",
+  "h1": "Convertir DOC en DOCX",
+  "lead": "Passez un ancien document Word 97-2003 au format Word actuel.",
+  "app": "doc",
+  "why": {
+    "h2": "Pourquoi convertir DOC en DOCX",
+    "text": "DOC est le format binaire utilisé par Word jusqu’à Office 2007. Son successeur DOCX est une norme ouverte, mieux lue par davantage de logiciels et compatible avec les fonctions des versions récentes de Word. Certains sites et formulaires n’acceptent que le DOCX."
+  },
+  "steps": [
+    {
+      "title": "Ouvrez le fichier .doc",
+      "text": "Appuyez sur **Ouvrir Document** sur cette page, puis choisissez Fichier › Ouvrir… ou déposez le fichier `.doc` dans la fenêtre. La première fois, l’application télécharge le convertisseur de documents, d’environ 35 MB, et affiche sa progression avec un bouton Annuler."
+    },
+    {
+      "title": "Enregistrez comme document Word",
+      "text": "Choisissez Fichier › Enregistrer sous…. Dans **Type de fichier**, sélectionnez Document Word (.docx)."
+    },
+    {
+      "title": "Choisissez l’emplacement",
+      "text": "L’onglet modifie désormais le nouveau `.docx`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Le texte, avec la mise en forme, les tableaux, images, en-têtes et pieds de page que LibreOffice lit dans un DOC. Le convertisseur est une version de LibreOffice compilée pour WebAssembly."
+    },
+    {
+      "text": "Toutes vos modifications après l’ouverture."
+    },
+    {
+      "text": "Le fichier `.doc` original, qui reste inchangé."
+    },
+    {
+      "text": "Un paquet Word valide : l’enregistrement se termine par une réparation assurant la compatibilité avec Office."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Certains détails de mise en page peuvent différer de Word, car le DOC est lu par LibreOffice puis mis en page par l’application Document."
+    },
+    {
+      "text": "Le convertisseur ne répertorie pas encore les éléments non conservés : vérifiez le document avant de l’envoyer."
+    },
+    {
+      "text": "Les macros ne sont pas reprises, car un DOCX ne peut pas en contenir. Enregistrez comme Document Word prenant en charge les macros (.docm) si vous avez besoin d’un format qui le permette."
+    },
+    {
+      "text": "L’historique d’annulation s’arrête à Enregistrer sous, car l’onglet rouvre le nouveau fichier."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "La première conversion télécharge le convertisseur",
+      "paragraphs": [
+        "Le convertisseur de documents pèse environ 35 MB. Il provient du site de GladOffice et reste stocké dans votre navigateur : les conversions suivantes ne nécessitent pas de téléchargement, même hors connexion. L’installation hors connexion complète l’inclut dès le départ."
+      ]
+    }
+  ],
+  "related": [
+    "convert/odt-to-docx",
+    "convert/rtf-to-docx",
+    "convert/doc-to-pdf",
+    "convert/docx-to-pdf",
+    "formats/doc"
+  ]
+}

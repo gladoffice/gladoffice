@@ -9,7 +9,7 @@
   import type { PresentedExport } from '../../export/html/present'
   import { safeLinkUrl } from '../../utils/links'
   import { toast } from '../overlays.svelte'
-  import Icon from '../ui/Icon.svelte'
+  import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import { ui } from '../uiState.svelte'
 
   /**

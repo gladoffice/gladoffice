@@ -1,0 +1,67 @@
+{
+  "title": "Đổi CSV sang TSV miễn phí, dấu phẩy thành tab | GladOffice",
+  "description": "Đổi CSV dấu phẩy hoặc chấm phẩy thành TSV phân tách bằng tab trong trình duyệt. Đọc đúng trường có dấu nháy, xuất UTF-8. Miễn phí, không tải lên.",
+  "h1": "Đổi CSV sang TSV",
+  "lead": "Tạo bản CSV phân tách bằng tab cho công cụ cần tab hoặc dữ liệu có nhiều dấu phẩy.",
+  "app": "sheet",
+  "why": {
+    "h2": "Vì sao đổi CSV sang TSV",
+    "text": "Tab hiếm xuất hiện trong dữ liệu nên TSV gần như không cần dấu nháy. Nhờ vậy dễ dán vào bảng tính, đọc trong cửa sổ dòng lệnh và nạp vào cơ sở dữ liệu, tập lệnh tách dòng theo tab."
+  },
+  "steps": [
+    {
+      "title": "Mở CSV",
+      "text": "Bấm **Mở Bảng tính** trên trang này, rồi chọn Tệp › Mở… hoặc thả `.csv` vào cửa sổ. Dấu phẩy, chấm phẩy hoặc tab được nhận diện; trường có dấu nháy được đọc đúng."
+    },
+    {
+      "title": "Kiểm tra cột",
+      "text": "Đảm bảo mỗi trường nằm trong cột riêng. Dòng đầu `sep=;` trong tệp ấn định dấu phân tách nếu đoán sai."
+    },
+    {
+      "title": "Xuất TSV",
+      "text": "Chọn Tệp › Xuất TSV… rồi chọn nơi lưu `<name>.tsv`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Mọi hàng và trường, giữ nguyên thứ tự."
+    },
+    {
+      "text": "Dấu phẩy trong trường không còn cần dấu nháy."
+    },
+    {
+      "text": "Văn bản mọi bộ ký tự, được ghi thành UTF-8 có dấu thứ tự byte."
+    },
+    {
+      "text": "Số 0 đầu và mã dài vốn được đọc dạng văn bản."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Dấu phân tách thành tab dù CSV dùng dấu phẩy hay chấm phẩy."
+    },
+    {
+      "text": "Trường chứa tab, dấu nháy hoặc xuống dòng vẫn được đặt trong dấu nháy như CSV; một số trình đọc TSV đơn giản không xử lý dấu nháy."
+    },
+    {
+      "text": "Dòng kết thúc bằng kiểu Windows (CRLF)."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Tôi có thể tiếp tục làm việc trên TSV không?",
+      "a": "Có. Mở `.tsv`; Lưu sẽ ghi lại TSV."
+    },
+    {
+      "q": "Tôi có thể chuyển CSV lớn đến đâu?",
+      "a": "Tối đa 1,048,576 hàng khi mở. Văn bản xuất có thể dài tới 64 triệu ký tự."
+    }
+  ],
+  "related": [
+    "convert/tsv-to-csv",
+    "convert/csv-to-xlsx",
+    "convert/xlsx-to-csv",
+    "formats/csv",
+    "formats/tsv"
+  ]
+}

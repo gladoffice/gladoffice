@@ -1,0 +1,68 @@
+{
+  "title": "Đổi trang chiếu PowerPoint sang PNG, tới 3x | GladOffice",
+  "description": "Lưu trang chiếu PowerPoint PPTX thành ảnh PNG trong trình duyệt, ở 1x, 2x hoặc 3x, có thể chọn nền trong suốt. Miễn phí, không tải lên hay tài khoản.",
+  "h1": "Đổi trang chiếu PowerPoint sang PNG",
+  "lead": "Lưu một hoặc mọi trang chiếu trong bộ trang chiếu thành ảnh PNG sắc nét.",
+  "app": "slides",
+  "why": {
+    "h2": "Vì sao nên lưu trang chiếu thành PNG",
+    "text": "Ảnh PNG của trang chiếu có thể chèn vào tài liệu, trang web, trò chuyện hay bài đăng mạng xã hội ở những nơi không nhận bộ trang chiếu. PNG không mất dữ liệu, nên chữ, đường nét và biểu đồ vẫn sắc nét, đồng thời có thể giữ độ trong suốt."
+  },
+  "steps": [
+    {
+      "title": "Mở bộ trang chiếu và đến một trang chiếu",
+      "text": "Nhấn **Mở Bản trình bày** trên trang này, rồi chọn Tệp › Mở… và chọn bộ trang chiếu. Nhấp trang chiếu mong muốn trong dải trang chiếu."
+    },
+    {
+      "title": "Chọn PNG và kích thước",
+      "text": "Chọn Tệp › Xuất thiết kế rồi chọn **PNG**. Đặt Chất lượng là 1x, 2x hoặc 3x, Trang là **Trang hiện tại** hoặc **Tất cả**, và đánh dấu **Nền trong suốt** nếu cần."
+    },
+    {
+      "title": "Xuất",
+      "text": "Nhấn **Xuất**. Một trang chiếu tạo một `.png`; tất cả trang chiếu tạo một ZIP chứa các ảnh `.png`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Mọi pixel của trang chiếu như trình chỉnh sửa vẽ, không mất dữ liệu do nén."
+    },
+    {
+      "text": "Hình dạng trang chiếu. Trang chiếu 16:9 là 1920 × 1080 px ở 1x, 3840 × 2160 ở 2x và 5760 × 3240 ở 3x."
+    },
+    {
+      "text": "Với **Nền trong suốt**, nền trang chiếu được bỏ đi và chỉ vẽ nội dung."
+    }
+  ],
+  "changes": [
+    {
+      "text": "PNG là ảnh phẳng: không thể sửa hay chọn văn bản nữa."
+    },
+    {
+      "text": "Với **Tất cả**, các trang chiếu nằm trong một ZIP, `deck-png.zip`, chứa `deck-01.png`, `deck-02.png` và tiếp tục như vậy."
+    },
+    {
+      "text": "Hoạt hình hiển thị ở trạng thái hoàn tất, còn video hiển thị một khung hình tĩnh."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Sao chép trang chiếu thay vì lưu",
+      "paragraphs": [
+        "Khi chọn PNG hoặc JPG, hộp thoại Xuất cũng có **Sao chép trang này dưới dạng hình ảnh**. Thao tác đưa trang chiếu hiện tại vào bảng nhớ tạm để bạn dán sang ứng dụng khác mà không phải lưu tệp."
+      ]
+    }
+  ],
+  "related": [
+    "convert/pptx-to-jpg",
+    "convert/pptx-to-pdf",
+    "convert/pptx-to-mp4",
+    "convert/png-to-jpg",
+    "formats/png"
+  ],
+  "faq": [
+    {
+      "q": "Phông chữ của tôi có hiển thị đúng trong ảnh không?",
+      "a": "Có, với các phông ứng dụng có: khi xuất, các phần phông chữ mà trang chiếu cần được đưa vào ảnh. Phông ứng dụng không có được vẽ bằng phông tương tự, như trong trình chỉnh sửa."
+    }
+  ]
+}

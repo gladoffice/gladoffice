@@ -579,6 +579,18 @@ export default {
   'bones.attachedTo': '已附加到{name}',
   'bones.ikDrivenTrack': '由IK解算：存在约束时，此旋转轨道将被忽略',
   'bones.showBones': '显示骨骼',
+  // Motion library (docs/spec/svg-asset-library.md, 10 and 11)
+  'bones.motion': '动作',
+  'bones.motionHint': '动作：从播放头位置为角色添加动画',
+  'bones.motion.idle': '待机',
+  'bones.motion.walk': '走路',
+  'bones.motion.run': '跑步',
+  'bones.motion.wave': '挥手',
+  'bones.motion.sit': '坐下',
+  'bones.motion.jump': '跳跃',
+  'bones.motion.talk': '说话',
+  // Swatch panel (docs/spec/svg-asset-library.md, 12)
+  'swatches.panel': '色板',
   'bones.load.malformedBones': '已忽略格式错误的“project.bones”。',
   'bones.load.malformedBone': '已忽略格式错误的骨骼“{id}”。',
   'bones.load.malformedIk': '已忽略格式错误的“project.ik”。',

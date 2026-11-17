@@ -1,0 +1,82 @@
+{
+  "title": "Convertir subtítulos SRT a VTT gratis | GladOffice",
+  "description": "Convierte subtítulos SubRip .srt a WebVTT .vtt para reproductores HTML5. Gratis, en tu navegador, sin subir archivos. Conserva tiempos, cursiva y saltos.",
+  "h1": "Convertir SRT a VTT",
+  "lead": "Convierte SubRip a WebVTT, el formato de subtítulos que los navegadores reproducen con el elemento HTML `<track>`. Tiempos y texto siguen iguales.",
+  "app": "text",
+  "why": {
+    "h2": "Por qué convertir SRT a VTT",
+    "text": "SRT es el archivo de subtítulos más habitual, pero los navegadores no lo reproducen en una web. El elemento HTML `<track>` lee WebVTT, así que un vídeo web necesita subtítulos `.vtt`."
+  },
+  "steps": [
+    {
+      "title": "Abre tu archivo SRT",
+      "text": "Pulsa **Abrir Código y texto** en esta página, elige Archivo › Abrir… y selecciona el `.srt`, o suéltalo en la ventana."
+    },
+    {
+      "title": "Guarda como VTT",
+      "text": "Elige Archivo › Guardar como… y **Subtítulos WebVTT (.vtt)** en la lista Guardar como tipo."
+    },
+    {
+      "title": "Elige dónde guardarlo",
+      "text": "El VTT se escribe como archivo nuevo; la pestaña sigue en tu SRT."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Todos los segmentos con sus tiempos de inicio y fin, al milisegundo."
+    },
+    {
+      "text": "El texto, incluidos los saltos de línea dentro de un segmento."
+    },
+    {
+      "text": "Cursiva, negrita y subrayado: `<i>`, `<b>` y `<u>`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "El archivo empieza con la línea `WEBVTT` que requiere WebVTT."
+    },
+    {
+      "text": "Los tiempos usan punto antes de los milisegundos: `00:00:01,000` pasa a `00:00:01.000`."
+    },
+    {
+      "text": "Se omiten los números de segmento. Son opcionales en WebVTT."
+    },
+    {
+      "text": "Se eliminan `<font color>` y otras etiquetas, por lo que se pierden los colores. El texto interior permanece."
+    },
+    {
+      "text": "Los códigos de posición como `{\\an8}` no se convierten y quedan en el texto. Elimínalos o fija manualmente una posición `line:` en el segmento."
+    },
+    {
+      "text": "El archivo se escribe como UTF-8, sea cual sea la codificación SRT."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "SRT antiguos con otras codificaciones",
+      "paragraphs": [
+        "Muchos SRT se guardaron con una codificación antigua, como Windows-1252, GB18030 o Big5. Código y texto detecta la codificación al abrir y la barra de estado la muestra. Si las letras se ven mal, usa el selector de codificación de la barra para reabrir con la correcta antes de convertir. El VTT siempre es UTF-8, como esperan los navegadores."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "¿Cómo uso el VTT en una página web?",
+      "a": "Añade un elemento `<track kind=\"subtitles\" src=\"subtitles.vtt\" srclang=\"en\">` dentro de tu elemento `<video>`. El navegador muestra los segmentos en sus tiempos."
+    },
+    {
+      "q": "¿Y si mi SRT tiene un segmento incorrecto?",
+      "a": "Se omite un bloque sin línea de tiempos válida. Los demás segmentos se convierten."
+    }
+  ],
+  "related": [
+    "convert/vtt-to-srt",
+    "formats/srt",
+    "formats/vtt",
+    "formats/mp4",
+    "apps/video",
+    "apps/text"
+  ]
+}

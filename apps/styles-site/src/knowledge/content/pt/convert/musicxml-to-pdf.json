@@ -1,0 +1,82 @@
+{
+  "title": "Converta MusicXML em partitura PDF grátis, sem envio | GladOffice",
+  "description": "Imprima uma partitura MusicXML ou MXL como PDF sem instalar programa de notação. Diagramada em páginas A4 ou Carta no navegador. Sem envio.",
+  "h1": "Converta MusicXML em PDF",
+  "lead": "Crie um PDF imprimível de uma partitura MusicXML ou MXL sem instalar programa de notação. O GladOffice diagrama a partitura novamente e grava páginas vetoriais.",
+  "app": "music",
+  "why": {
+    "h2": "Por que converter MusicXML em PDF",
+    "text": "Partituras costumam ser compartilhadas como MusicXML, mas para imprimir ou enviar a um músico você precisa de PDF. Sem um programa de notação instalado, você nem consegue abrir MusicXML."
+  },
+  "steps": [
+    {
+      "title": "Abra a partitura",
+      "text": "Pressione **Abrir Música e partituras** nesta página, escolha Arquivo › Abrir… e selecione o arquivo `.musicxml` ou `.mxl`. Para um MusicXML com extensão `.xml`, use Arquivo › Importar…."
+    },
+    {
+      "title": "Confira a partitura",
+      "text": "Percorra a partitura e leia o **Relatório de conversão** para saber o que foi omitido. Você pode corrigir notas, título ou compositor antes de imprimir."
+    },
+    {
+      "title": "Exporte o PDF",
+      "text": "Escolha Arquivo › Exportar › Partitura PDF…."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Notas, pausas, vozes, ligaduras de prolongamento, quiálteras e notas de ornamento de cada parte."
+    },
+    {
+      "text": "Sinais de repetição, primeira e segunda casas, segno, coda e D.C. ou D.S., impressos como escritos."
+    },
+    {
+      "text": "Dinâmicas, reguladores, ligaduras de expressão, articulações, ornamentos, marcas de pedal, marcas de ensaio e indicações de expressão."
+    },
+    {
+      "text": "Cifras de acordes acima da pauta e letras abaixo, com hífens e linhas de extensão."
+    },
+    {
+      "text": "Título e compositor do arquivo, no topo da página 1."
+    }
+  ],
+  "changes": [
+    {
+      "text": "O layout é novo: quebras de página e de sistema, espaçamento, fontes e cores do arquivo não são usados."
+    },
+    {
+      "text": "As claves são escolhidas a partir das notas de cada pauta, e hastes e barras de união são desenhadas pelo app."
+    },
+    {
+      "text": "As notas são grafadas conforme a tonalidade, então uma grafia enarmônica como sol bemol em uma tonalidade com sustenidos é impressa como fá sustenido."
+    },
+    {
+      "text": "Dedilhado, glissando e alguns ornamentos mais raros são descartados, e o relatório informa onde."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Tamanho de página e de pauta",
+      "paragraphs": [
+        "As páginas são A4, ou Carta onde a região do navegador o usa, com margens de 15 mm e número no rodapé de cada página. Um sistema nunca é dividido entre duas páginas.",
+        "Uma melodia, partitura com cifras ou parte de piano de uma ou duas pautas recebe uma pauta de cerca de 5.3 mm. Partituras maiores usam cerca de 3.7 mm, próximo de uma partitura completa impressa, para que uma peça de seis pautas e 114 compassos caiba em seis páginas Carta."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Posso imprimir uma única parte de uma partitura completa?",
+      "a": "Apague as outras faixas na aba **Faixas**, exporte o PDF e desfaça para recuperá-las."
+    },
+    {
+      "q": "O texto no PDF é pesquisável?",
+      "a": "Título, compositor, nomes das pautas e outras palavras são texto real para pesquisar e copiar. Os símbolos musicais são desenhados como formas vetoriais, então o PDF não precisa de fonte musical."
+    }
+  ],
+  "related": [
+    "convert/mxl-to-musicxml",
+    "convert/mid-to-pdf",
+    "convert/abc-to-pdf",
+    "formats/musicxml",
+    "formats/pdf"
+  ]
+}

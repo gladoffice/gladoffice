@@ -1,0 +1,70 @@
+{
+  "title": "MusicXML do MP3 zdarma, poslech partitury | GladOffice",
+  "description": "Poslechněte si MusicXML či MXL a uložte jako MP3. Nástroje v prohlížeči přehrají dynamiku, repetice i pedál. Zdarma, bez nahrávání a účtu.",
+  "h1": "Převést MusicXML do MP3",
+  "lead": "Poslechněte si partituru, než ji kdokoli zahraje. GladOffice provede soubor MusicXML nebo MXL vlastními nástroji a uloží provedení jako MP3.",
+  "app": "music",
+  "why": {
+    "h2": "Proč převést MusicXML do MP3",
+    "text": "Díky MP3 si partituru může poslechnout kdokoli: členové sboru učící se svůj part, kapela kontrolující aranžmá nebo učitel sdílející cvičení. K poslechu nepotřebují notační program."
+  },
+  "steps": [
+    {
+      "title": "Otevřete partituru",
+      "text": "Na této stránce stiskněte **Otevřít Hudbu a noty**, zvolte Soubor › Otevřít… a vyberte soubor `.musicxml` nebo `.mxl`."
+    },
+    {
+      "title": "Poslechněte a nastavte zvuk",
+      "text": "Stiskněte **Přehrát**. Na kartě **Stopy** vyberte pro part jiný nástroj nebo změňte jeho úroveň, panoramu či dozvuk."
+    },
+    {
+      "title": "Exportujte MP3",
+      "text": "Zvolte Soubor › Export › MP3…."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Dynamika od pppp do ffff, akcenty jako sfz a fp a vidlice crescenda a diminuenda jako změny hlasitosti."
+    },
+    {
+      "text": "Repetice, volty a skoky přehrané v pořadí; změny tempa, rit., accel. a fermaty."
+    },
+    {
+      "text": "Pravý pedál, trylky, obaly, tremola, rozložené akordy a pizzicato."
+    },
+    {
+      "text": "Nástroj každého partu, pokud soubor uvádí program General MIDI; bicí party dostanou odpovídající bicí hlasy."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Part bez nástroje, který aplikace rozpozná, hraje na elektrické piano. Změňte ho na kartě **Stopy**."
+    },
+    {
+      "text": "Party jsou rozesazené jako hudební soubor: housle vlevo, violy vpravo, violoncella a kontrabasy poblíž středu, každý s trochou dozvuku."
+    },
+    {
+      "text": "Texty se nezpívají. Sborový hlas zpívá pouze samohlásky."
+    },
+    {
+      "text": "MP3 je stereofonní při 192 kbit/s a 44 100 Hz."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Mohu vytvořit cvičnou nahrávku pro jeden part?",
+      "a": "Ano. Zapněte u něj sólo nebo na kartě **Stopy** zvyšte jeho úroveň a ostatní ztište, potom exportujte. Vykreslení respektuje ztlumení, sólo i úrovně."
+    },
+    {
+      "q": "Mohu před exportem změnit tempo?",
+      "a": "Ano. Nastavte tempo v poli BPM u ovládání přehrávání nebo přidejte změnu tempa v určitém taktu v **Nastavení skladby**; MP3 ji převezme."
+    }
+  ],
+  "related": [
+    "convert/musicxml-to-wav",
+    "convert/mid-to-mp3",
+    "convert/musicxml-to-mid",
+    "formats/musicxml",
+    "formats/mp3"
+  ]
+}

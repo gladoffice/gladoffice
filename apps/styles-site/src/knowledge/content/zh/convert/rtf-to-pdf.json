@@ -1,0 +1,71 @@
+{
+  "title": "免费将RTF转为PDF，在浏览器中转换富文本 | GladOffice",
+  "description": "将WordPad、TextEdit或报告工具生成的富文本格式文件制成PDF。在浏览器中运行，保留字体和表格，无需上传。",
+  "h1": "将RTF转为PDF",
+  "lead": "将富文本格式文件转为页面固定的PDF。RTF的读取和PDF的写入都在浏览器内完成。",
+  "app": "doc",
+  "why": {
+    "h2": "为什么要将RTF转为PDF",
+    "text": "RTF文件通常来自WordPad、TextEdit，或导出信函、发票和报告的程序。每个程序显示RTF的方式略有不同，手机往往无法打开。PDF在各处外观一致，可直接发送或打印。"
+  },
+  "steps": [
+    {
+      "title": "打开.rtf文件",
+      "text": "点击本页的**打开文档**，然后选择文件 › 打开…，或将`.rtf`文件拖入窗口。文件通过文档转换器打开，首次会下载约35MB。"
+    },
+    {
+      "title": "检查页面",
+      "text": "在布局标签页检查**纸张大小**、**页边距**和**方向**，让PDF采用所需纸张，例如A4或Letter。"
+    },
+    {
+      "title": "导出PDF",
+      "text": "选择文件 › 导出PDF，再选择保存位置。"
+    }
+  ],
+  "kept": [
+    {
+      "text": "LibreOffice从RTF读取的字体、字号、粗体、斜体、颜色和段落间距。"
+    },
+    {
+      "text": "按页面预览位置放置的表格和图像。"
+    },
+    {
+      "text": "真实、可选择的文本，每种字体仅嵌入一次，并裁减为使用到的字符。"
+    },
+    {
+      "text": "网页和电子邮件链接。"
+    }
+  ],
+  "changes": [
+    {
+      "text": "换行和分页由文档应用决定，因此可能与生成RTF的程序不同。"
+    },
+    {
+      "text": "RTF中嵌入的OLE对象可能显示为图像，也可能不显示。"
+    },
+    {
+      "text": "设备缺少的字体会使用相似字体绘制，导出后应用会列出这些字体。"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "其他方式",
+      "paragraphs": [
+        "要合并多个RTF文件，或将RTF与PDF和图像合并，可使用[PDF应用](apps/pdf)的开始 › 合并文件。若还想保留可编辑的Word格式副本，参见[RTF转DOCX](convert/rtf-to-docx)。"
+      ]
+    }
+  ],
+  "related": [
+    "convert/docx-to-pdf",
+    "convert/doc-to-pdf",
+    "convert/odt-to-pdf",
+    "convert/rtf-to-docx",
+    "formats/rtf"
+  ],
+  "faq": [
+    {
+      "q": "可以在制作PDF前编辑文本吗？",
+      "a": "可以。RTF会作为可编辑文档打开。导出PDF使用当前状态；如果也想在RTF中保留编辑，保存会写回RTF。"
+    }
+  ]
+}

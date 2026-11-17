@@ -1,0 +1,78 @@
+{
+  "title": "Ubah Word DOCX ke Markdown gratis di browser | GladOffice",
+  "description": "Simpan dokumen Word sebagai Markdown dengan judul, daftar, tabel, dan blok kode. Untuk README, wiki, situs statis, dan alat AI. Tanpa unggahan.",
+  "h1": "Ubah DOCX ke Markdown",
+  "lead": "Jadikan dokumen Word sebagai Markdown bersih untuk README, wiki, atau situs statis.",
+  "app": "doc",
+  "why": {
+    "h2": "Mengapa mengubah DOCX ke Markdown",
+    "text": "Markdown adalah teks biasa yang tetap terbaca di editor apa pun dan cocok untuk kontrol versi. Wiki, situs dokumentasi, pembuat situs statis, dan banyak alat AI menerima Markdown, tetapi tidak berkas Word."
+  },
+  "steps": [
+    {
+      "title": "Buka berkas Word",
+      "text": "Tekan **Buka Dokumen** di halaman ini, lalu pilih File › Buka…, atau jatuhkan berkas `.docx` ke jendela."
+    },
+    {
+      "title": "Simpan sebagai Markdown",
+      "text": "Pilih File › Simpan Sebagai…. Pada **Simpan sebagai jenis**, pilih Markdown (.md). Dialog memperingatkan bahwa format hanya mempertahankan teks dan struktur dasar."
+    },
+    {
+      "title": "Baca catatan",
+      "text": "Setelah disimpan, pemberitahuan mencantumkan hal yang tidak bisa dimuat Markdown. Berkas Markdown adalah salinan; tab tetap menampilkan dokumen Word."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Judul bagian, huruf tebal, miring, dan tautan."
+    },
+    {
+      "text": "Daftar berpoin dan bernomor, beserta tingkat bersarangnya."
+    },
+    {
+      "text": "Tabel, sebagai tabel Markdown dengan baris header."
+    },
+    {
+      "text": "Paragraf dengan gaya Kutipan Word menjadi kutipan blok, dan paragraf kode berurutan menjadi satu blok kode berpagar."
+    },
+    {
+      "text": "Persamaan tampilan sebagai LaTeX di antara tanda `$$`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Font, warna, ukuran, tata letak halaman, header, dan footer tidak dipertahankan: Markdown tidak memiliki tempat untuknya."
+    },
+    {
+      "text": "Tabel dengan sel gabungan, atau lebih dari satu paragraf dalam sel, menjadi tabel Markdown sederhana: sel tidak lagi digabung dan hanya paragraf pertama setiap sel dipertahankan. Pemberitahuan setelah penyimpanan menyebutkan tabel itu."
+    },
+    {
+      "text": "Gambar yang tidak bisa ditanam Markdown menjadi teks alternatifnya, dan catatan memberi tahu hal itu."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Lanjutkan bekerja di Markdown",
+      "paragraphs": [
+        "Setelah Simpan Sebagai, dokumen Word tetap di tabnya; berkas `.md` adalah salinan terpisah. Untuk melanjutkan pekerjaan di Markdown, buka salinan itu melalui File › Buka…: aplikasi Dokumen mengeditnya sebagai dokumen berformat, dan setiap Simpan menulis Markdown. Untuk melihat dan mengedit sumbernya, buka salinan itu di [Kode & Teks](apps/text)."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Markdown jenis apa yang dipakai?",
+      "a": "Markdown dengan tabel dan daftar tugas bergaya GitHub, yang dibaca sebagian besar editor, wiki, dan layanan hosting kode."
+    },
+    {
+      "q": "Apa yang terjadi pada gambar saya?",
+      "a": "Gambar yang bisa ditulis aplikasi ke dalam berkas ditanam sebagai data. Yang tidak bisa menjadi teks alternatifnya, dan pemberitahuan setelah penyimpanan mencantumkannya."
+    }
+  ],
+  "related": [
+    "convert/md-to-docx",
+    "convert/docx-to-html",
+    "convert/docx-to-txt",
+    "formats/md",
+    "formats/docx"
+  ]
+}

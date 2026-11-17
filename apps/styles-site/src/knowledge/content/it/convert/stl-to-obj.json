@@ -1,0 +1,68 @@
+{
+  "title": "Converti STL in OBJ gratis nel browser | GladOffice",
+  "description": "Trasforma una mesh STL in Wavefront OBJ per programmi 3D sul dispositivo. Ogni triangolo, normali e colori conservati. Gratis, senza caricamenti o account.",
+  "h1": "Converti STL in OBJ",
+  "lead": "Salva un file per stampa 3D in OBJ per un programma 3D, uno strumento per giochi o uno script che legge OBJ.",
+  "app": "model",
+  "why": {
+    "h2": "Perché convertire STL in OBJ",
+    "text": "OBJ è un formato di scambio comune per programmi 3D e contiene coordinate delle texture e nomi dei materiali non supportati da STL. Alcuni strumenti importano OBJ ma non STL."
+  },
+  "steps": [
+    {
+      "title": "Scegli il tuo STL",
+      "text": "Premi **Apri Modello 3D** su questa pagina, poi scegli il file `.stl`, binario o testuale. Appare grigio oppure nei suoi colori, se presenti."
+    },
+    {
+      "title": "Salva come OBJ",
+      "text": "Scegli File › Salva con nome, seleziona **Modello 3D Wavefront OBJ (.obj)** in Tipo di file e scegli dove salvare."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Ogni triangolo, alle stesse coordinate."
+    },
+    {
+      "text": "La normale di ogni triangolo, scritta per ogni suo vertice."
+    },
+    {
+      "text": "I colori di uno STL a colori, come colori dei vertici dopo ogni posizione."
+    }
+  ],
+  "changes": [
+    {
+      "text": "STL memorizza separatamente i vertici di ogni triangolo e così fa l'OBJ: un vertice condiviso da sei triangoli viene scritto sei volte. L'OBJ è più grande del necessario e un programma 3D può mostrare le facce scollegate finché non unisci i vertici."
+    },
+    {
+      "text": "L'OBJ è testuale, quindi varie volte più grande di uno STL binario."
+    },
+    {
+      "text": "Non vengono scritti materiali né file `.mtl`: il grigio del visualizzatore non fa parte dell'OBJ."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Le unità restano invariate",
+      "paragraphs": [
+        "Né STL né OBJ memorizzano un'unità e i numeri passano invariati. Se l'STL era in millimetri, imposta millimetri all'importazione dell'OBJ."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Perché il mio OBJ appare sfaccettato?",
+      "a": "STL ha una normale per triangolo e l'OBJ le conserva, quindi ogni triangolo ha ombreggiatura piatta. Usa l'ombreggiatura uniforme del tuo programma 3D dopo l'importazione."
+    },
+    {
+      "q": "Posso aggiungere texture all'OBJ?",
+      "a": "Non in GladOffice. L'OBJ non ha coordinate delle texture, perché STL non le ha. Esegui prima la stesura UV del modello in un programma 3D."
+    }
+  ],
+  "related": [
+    "convert/obj-to-stl",
+    "convert/stl-to-glb",
+    "convert/glb-to-obj",
+    "formats/stl",
+    "formats/obj"
+  ]
+}

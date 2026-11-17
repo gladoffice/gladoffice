@@ -1,0 +1,73 @@
+{
+  "title": "Tukar EML kepada PDF percuma, tanpa muat naik | GladOffice",
+  "description": "Simpan e-mel EML sebagai PDF dengan subjek, pengepala, nama lampiran dan teks. Dibuat pada peranti anda dengan teks boleh dicari. Percuma, tanpa muat naik.",
+  "h1": "Tukar EML kepada PDF",
+  "lead": "Tukar e-mel tersimpan kepada PDF untuk difailkan, dicetak atau dihantar semula.",
+  "app": "email",
+  "why": {
+    "h2": "Mengapa tukar EML kepada PDF",
+    "text": "Fail EML memerlukan program e-mel untuk dibuka, dan rupanya bergantung pada program itu. PDF boleh dibuka pada sebarang peranti, dicetak sama di mana-mana dan difailkan bersama dokumen lain."
+  },
+  "steps": [
+    {
+      "title": "Buka EML anda",
+      "text": "Tekan **Buka E-mel** pada halaman ini, kemudian pilih fail `.eml`. Mesej dibuka dengan pengepala, isi dan lampirannya."
+    },
+    {
+      "title": "Simpan sebagai PDF",
+      "text": "Pilih Fail › Simpan Sebagai… dan pilih **Dokumen PDF (.pdf)**. Penulis PDF hanya dimuatkan sekarang."
+    },
+    {
+      "title": "Simpan lampiran juga",
+      "text": "PDF hanya menyenaraikan nama lampiran. Tekan **Simpan** di sebelah setiap lampiran yang ingin anda simpan bersamanya."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Subjek sebagai tajuk, kemudian Daripada, Kepada, Cc dan tarikh dalam bahasa anda."
+    },
+    {
+      "text": "Nama lampiran dalam satu baris."
+    },
+    {
+      "text": "Teks mesej: isi teks biasa atau teks daripada isi HTML jika tiada teks biasa, dengan perenggan dan pemisah barisnya."
+    },
+    {
+      "text": "Teks sebenar dalam Noto Sans dan fon gantian untuk tulisan lain, yang boleh dicari dan disalin."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Susun atur HTML tidak dikekalkan: warna, lajur, jadual dan imej dalam isi tidak dilukis. PDF hanya mengandungi teks."
+    },
+    {
+      "text": "Pautan menjadi teks biasa: perkataan pautan kekal tetapi alamat web di sebaliknya tidak."
+    },
+    {
+      "text": "Lampiran tidak dimasukkan ke dalam PDF."
+    },
+    {
+      "text": "Halaman ialah A4 dengan margin tetap. Tiada pilihan saiz kertas."
+    },
+    {
+      "text": "Pengepala lain seperti Reply-To dan Message-ID tiada dalam PDF."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Adakah ia berfungsi untuk tulisan Cina, Arab atau tulisan lain?",
+      "a": "Ya. PDF menggunakan Noto Sans dengan fon gantian untuk tulisan lain. Aksara yang tidak dapat dilukis oleh mana-mana fon ditinggalkan."
+    },
+    {
+      "q": "Bolehkah saya menukar beberapa e-mel menjadi satu PDF?",
+      "a": "Bukan dalam satu langkah. Simpan setiap mesej sebagai PDF, kemudian gabungkannya melalui Laman Utama › Cipta › Gabung fail dalam [aplikasi PDF](apps/pdf)."
+    }
+  ],
+  "related": [
+    "convert/msg-to-pdf",
+    "convert/msg-to-eml",
+    "convert/docx-to-pdf",
+    "formats/eml",
+    "formats/pdf"
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "title": "Converta FLAC em WAV grátis, sem perdas nem envio | GladOffice",
+  "description": "Converta FLAC em WAV sem perder uma amostra, no seu dispositivo. Escolha 16 ou 24 bits, mantenha todos os canais e a taxa de amostragem. Grátis, sem envio.",
+  "h1": "Converta FLAC em WAV",
+  "lead": "Descompacte um FLAC em WAV simples para um editor, sampler ou programa de CD. Ambos os formatos são sem perdas.",
+  "app": "audio",
+  "why": {
+    "h2": "Por que converter FLAC em WAV",
+    "text": "Alguns editores de áudio e vídeo, samplers e reprodutores físicos aceitam WAV, mas não FLAC. Como ambos são sem perdas, um WAV criado a partir de FLAC contém exatamente o mesmo som; apenas é maior."
+  },
+  "steps": [
+    {
+      "title": "Abra seu arquivo FLAC",
+      "text": "Pressione **Abrir Áudio** nesta página, escolha Arquivo › Abrir… e selecione o arquivo `.flac`."
+    },
+    {
+      "title": "Salve como WAV",
+      "text": "Escolha Arquivo › Salvar Como…, selecione **Áudio WAV, 24 bits (.wav)** em Salvar como tipo e salve. Para um FLAC de 16 bits, como um extraído de CD, escolha **Áudio WAV, 16 bits (.wav)**."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Cada amostra, sem perdas, quando você escolhe a profundidade de bits do FLAC."
+    },
+    {
+      "text": "A taxa de amostragem, incluindo taxas de alta resolução como 96 kHz."
+    },
+    {
+      "text": "Todos os canais, incluindo surround."
+    },
+    {
+      "text": "A duração completa, amostra por amostra."
+    }
+  ],
+  "changes": [
+    {
+      "text": "O WAV tem cerca do dobro do tamanho do FLAC, muitas vezes mais."
+    },
+    {
+      "text": "As etiquetas e a imagem da capa não são copiadas para o WAV."
+    },
+    {
+      "text": "Você escolhe a profundidade de bits: o app Áudio não detecta se o FLAC é de 16 ou 24 bits."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Qual profundidade de bits escolher",
+      "paragraphs": [
+        "Um FLAC de CD é de 16 bits; downloads de estúdio e de alta resolução geralmente são de 24 bits. Na dúvida, escolha **Áudio WAV, 24 bits**: ele também contém um FLAC de 16 bits sem perdas, com uma vez e meia o tamanho."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Por que meu FLAC de 24 bits foi salvo como FLAC de 16 bits?",
+      "a": "O navegador decodifica FLAC sem informar a profundidade de bits, então Salvar grava 16 bits. Use Arquivo › Salvar Como… e **Áudio WAV, 24 bits** para preservar todos os 24 bits."
+    }
+  ],
+  "related": [
+    "convert/wav-to-flac",
+    "convert/flac-to-mp3",
+    "convert/m4a-to-wav",
+    "formats/flac",
+    "formats/wav"
+  ]
+}

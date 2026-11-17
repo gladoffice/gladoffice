@@ -1,0 +1,79 @@
+{
+  "title": "Converti MusicXML in notazione ABC gratis | GladOffice",
+  "description": "Trasforma uno spartito MusicXML o MXL in testo ABC da incollare, modificare e condividere. Voci, accordi, testi e ritornelli conservati. Nel browser.",
+  "h1": "Converti MusicXML in ABC",
+  "lead": "Trasforma uno spartito di un programma di notazione in ABC, il formato musicale testuale usato per melodie tradizionali. GladOffice scrive ABC 2.1 e segnala ciò che ABC non può contenere.",
+  "app": "music",
+  "why": {
+    "h2": "Perché convertire MusicXML in ABC",
+    "text": "ABC è testo semplice: entra in un'email, un post su forum o una raccolta di melodie e puoi modificarlo in qualsiasi editor testuale. Molti musicisti folk e siti di melodie condividono musica così."
+  },
+  "steps": [
+    {
+      "title": "Apri lo spartito",
+      "text": "Premi **Apri Musica e spartiti** su questa pagina, poi scegli File › Apri… e seleziona il file `.musicxml` o `.mxl`. Per un MusicXML chiamato `.xml`, usa File › Importa…."
+    },
+    {
+      "title": "Controlla lo spartito",
+      "text": "Leggi il **Rapporto di conversione** e correggi ciò che serve sul pentagramma."
+    },
+    {
+      "title": "Esporta ABC",
+      "text": "Scegli File › Esporta › ABC…. Un secondo rapporto elenca ciò che ABC non può contenere."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Note, pause, accordi, legature di valore e di frase, gruppi irregolari e note di abbellimento di ogni parte."
+    },
+    {
+      "text": "Ogni parte, o ogni pentagramma di una parte per pianoforte, come voce ABC con il suo nome e una riga `%%MIDI program` per lo strumento. Le voci aggiuntive sul pentagramma diventano sovrapposizioni (`&`)."
+    },
+    {
+      "text": "Segni di ritornello, prima e seconda volta, segno, coda, D.C., D.S. e Fine."
+    },
+    {
+      "text": "Sigle degli accordi, dinamiche, forcelle, articolazioni, abbellimenti, segni del pedale e indicazioni espressive."
+    },
+    {
+      "text": "Testi come righe `w:`, una per strofa."
+    },
+    {
+      "text": "Titolo, compositore, metro, tonalità e tempo, con i cambi all'interno dello spartito."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Le note vengono scritte in base alla tonalità, quindi una grafia enarmonica come sol bemolle in una tonalità con diesis esce come fa diesis."
+    },
+    {
+      "text": "Velocity delle note, tremolo, linee d'ottava e testi di una seconda voce sullo stesso pentagramma vanno persi e il rapporto li elenca."
+    },
+    {
+      "text": "Un cambio graduale di tempo diventa un cambio di tempo al suo termine."
+    },
+    {
+      "text": "Diteggiatura, glissando e alcuni abbellimenti rari vengono omessi alla lettura dello spartito."
+    },
+    {
+      "text": "Le interruzioni di riga sono nuove: si scrivono quattro battute per riga, voce per voce. Layout e font del file non vengono conservati."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Altri programmi ABC possono leggere il risultato?",
+      "a": "Il file segue lo standard ABC 2.1, con una melodia numerata `X:1`. I programmi che supportano più voci (`V:`) leggono spartiti a più parti; lettori più semplici possono leggere solo la prima voce."
+    },
+    {
+      "q": "Come conservo solo la melodia?",
+      "a": "Elimina le altre tracce nella scheda **Tracce**, esporta ABC, poi usa Annulla per ripristinarle."
+    }
+  ],
+  "related": [
+    "convert/abc-to-musicxml",
+    "convert/mid-to-abc",
+    "convert/musicxml-to-pdf",
+    "formats/musicxml",
+    "formats/abc"
+  ]
+}

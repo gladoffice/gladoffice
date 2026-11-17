@@ -1,0 +1,77 @@
+{
+  "title": "Đổi AZW3 sang EPUB miễn phí, không tải lên | GladOffice",
+  "description": "Đổi sách Kindle AZW3, AZW không DRM sang EPUB trong trình duyệt. Giữ chương, mục lục, bìa, ảnh và phông nhúng. Miễn phí, không tải lên.",
+  "h1": "Đổi AZW3 sang EPUB",
+  "lead": "Chuyển sách Kindle AZW3 hoặc AZW thành EPUB cho máy đọc sách khác.",
+  "app": "ebook",
+  "why": {
+    "h2": "Vì sao đổi AZW3 sang EPUB",
+    "text": "AZW3 là định dạng Kindle. Nếu chuyển sang máy đọc Kobo, PocketBook, Tolino hoặc đọc trong Apple Books hay ứng dụng thư viện, bạn cần EPUB. Sách tự tạo hoặc nhận không có DRM có thể chuyển cùng bạn."
+  },
+  "steps": [
+    {
+      "title": "Chọn AZW3",
+      "text": "Bấm **Mở Sách điện tử** trên trang này, rồi chọn `.azw3` hoặc `.azw`, hoặc thả vào cửa sổ GladOffice."
+    },
+    {
+      "title": "Lưu dưới dạng EPUB",
+      "text": "Chọn Tệp › Lưu dưới dạng… và chọn **Sách điện tử EPUB (.epub)**."
+    },
+    {
+      "title": "Chọn nơi lưu",
+      "text": "Lưu EPUB."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Các chương cùng văn bản, kiểu và ảnh."
+    },
+    {
+      "text": "Phông nhúng trong sách, được AZW3 chứa và EPUB giữ lại."
+    },
+    {
+      "text": "Mục lục và liên kết giữa các chương."
+    },
+    {
+      "text": "Bìa cùng tiêu đề, tác giả, ngôn ngữ, nhà xuất bản, mô tả và ngày."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Liên kết nội bộ và tham chiếu ảnh Kindle thành đường dẫn tệp EPUB thông thường."
+    },
+    {
+      "text": "EPUB là EPUB 3 có `toc.ncx` của EPUB 2, mỗi chương một tệp."
+    },
+    {
+      "text": "Tập lệnh, biểu mẫu, âm thanh và video bị loại bỏ."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Sách GladOffice không chuyển đổi được",
+      "list": [
+        {
+          "text": "Sách có DRM, gồm phần lớn sách từ cửa hàng Kindle: \"Sách này được bảo vệ (DRM) và không thể mở\"."
+        },
+        {
+          "text": "Sách KFX, định dạng của sách Kindle Store mới hơn: \"Không hỗ trợ sách KFX\"."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Phần tô sáng Kindle có được chuyển theo không?",
+      "a": "Không. Kindle lưu phần tô sáng riêng, không nằm trong tệp sách. Phần tô sáng bạn tạo trong ứng dụng Sách điện tử của GladOffice ở lại trình duyệt và cũng không được ghi vào tệp chuyển đổi."
+    }
+  ],
+  "related": [
+    "convert/mobi-to-epub",
+    "convert/epub-to-azw3",
+    "convert/azw3-to-pdf",
+    "convert/fb2-to-epub",
+    "formats/azw3",
+    "formats/epub"
+  ]
+}

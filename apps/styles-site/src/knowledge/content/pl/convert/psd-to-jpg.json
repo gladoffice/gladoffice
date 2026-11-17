@@ -1,0 +1,61 @@
+{
+  "title": "PSD na JPG za darmo, bez Photoshopa | GladOffice",
+  "description": "Zamień lokalnie Photoshop PSD w podgląd JPG do e-maila lub publikacji. Warstwy spłaszczone na bieli, wybrana jakość. Za darmo, bez konta. Odpowiedzi.",
+  "h1": "Konwersja PSD na JPG",
+  "lead": "Utwórz mały JPG z pliku Photoshopa, aby wysłać go do oceny lub opublikować w internecie. Aplikacja Obraz otwiera PSD bez Photoshopa.",
+  "app": "image",
+  "why": {
+    "h2": "Po co konwertować PSD na JPG",
+    "text": "PSD może zajmować setki megabajtów i otwiera się tylko w kilku programach. JPG gotowego obrazu jest mały, otwiera się na każdym telefonie i komputerze, a klienci, drukarnie i serwisy społecznościowe zwykle właśnie o niego proszą."
+  },
+  "steps": [
+    {
+      "title": "Otwórz PSD",
+      "text": "Naciśnij **Otwórz Obraz** na tej stronie, a następnie wybierz Plik › Otwórz… i plik `.psd`. Jego warstwy, grupy i maski pojawią się na liście warstw."
+    },
+    {
+      "title": "Zapisz jako JPEG",
+      "text": "Wybierz Plik › Zapisz jako… i **Obraz JPEG (.jpg)** w polu **Zapisz jako typ**. Okno **Jakość** pokazuje suwak od 1 do 100, początkowo 90, i wynikowy rozmiar pliku. Naciśnij **OK** i wybierz miejsce zapisu."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Widoczne warstwy połączone z uwzględnieniem krycia, trybów mieszania, masek, grup i warstw dopasowania."
+    },
+    {
+      "text": "Zmiany wprowadzone w aplikacji Obraz przed zapisem, takie jak kadrowanie lub dodany tekst."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Przezroczyste obszary stają się białe, ponieważ JPEG nie obsługuje przezroczystości. Projekt na przezroczystym tle otrzymuje białe tło."
+    },
+    {
+      "text": "Wszystkie warstwy są spłaszczane do jednego stratnego obrazu JPEG z wybraną jakością."
+    },
+    {
+      "text": "Efekty warstw (cienie, obrysy, poświaty) nie są zachowywane."
+    },
+    {
+      "text": "16- i 32-bitowe pliki PSD są redukowane do 8 bitów na kanał."
+    },
+    {
+      "text": "Duże dokumenty są zmniejszane do 4096 pikseli na dłuższym boku."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Białe lub kolorowe tło",
+      "paragraphs": [
+        "Aplikacja Obraz zawsze umieszcza JPG na białym tle. Dla innego koloru tła dodaj warstwę poleceniem **Nowa warstwa**, przesuń ją na dół, wypełnij kolorem, a następnie zapisz. Aby zachować przezroczyste tło, zapisz jako PNG: zobacz [PSD na PNG](convert/psd-to-png)."
+      ]
+    }
+  ],
+  "related": [
+    "convert/psd-to-png",
+    "convert/png-to-jpg",
+    "convert/jpg-to-pdf",
+    "formats/psd",
+    "formats/jpg"
+  ]
+}

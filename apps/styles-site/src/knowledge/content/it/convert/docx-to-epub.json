@@ -1,0 +1,82 @@
+{
+  "title": "Converti Word DOCX in EPUB gratis, crea un e-book | GladOffice",
+  "description": "Trasforma un documento Word in un e-book EPUB con capitoli, indice e copertina, nel browser. Gratis, senza caricamenti o account.",
+  "h1": "Converti DOCX in EPUB",
+  "lead": "Crea un e-book da un manoscritto Word. Ogni Titolo 1 inizia un capitolo e l'indice viene costruito dai tuoi titoli.",
+  "app": "doc",
+  "why": {
+    "h2": "Perché convertire DOCX in EPUB",
+    "text": "EPUB è il formato aperto per e-book letto da Apple Books, Kobo, Google Play Books, app di biblioteche e molti e-reader. A differenza di un PDF, il testo si adatta allo schermo di un telefono o di un piccolo lettore e-ink e chi legge può cambiare la dimensione del font."
+  },
+  "steps": [
+    {
+      "title": "Apri il tuo DOCX",
+      "text": "Premi **Apri Documento** su questa pagina, poi apri il `.docx` con File › Apri… oppure trascinalo nella finestra."
+    },
+    {
+      "title": "Segna i capitoli",
+      "text": "Assegna a ogni titolo di capitolo lo stile Titolo 1 e alle sezioni interne Titolo 2. Metti l'immagine di copertina all'inizio, prima di qualsiasi testo."
+    },
+    {
+      "title": "Esporta l'EPUB",
+      "text": "Scegli File › Esporta › **EPUB (.epub)** e scegli dove salvare."
+    },
+    {
+      "title": "Controllalo in un lettore",
+      "text": "Apri il `.epub` nell'app [E-book](apps/ebook) di GladOffice o sul tuo e-reader per controllare capitoli e indice."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Un capitolo per ogni Titolo 1, ciascuno nel proprio file."
+    },
+    {
+      "text": "Un indice che elenca Titolo 1 e Titolo 2."
+    },
+    {
+      "text": "La prima immagine come copertina, quando precede tutto il testo."
+    },
+    {
+      "text": "Paragrafi, elenchi, tabelle, enfasi, immagini e collegamenti web."
+    },
+    {
+      "text": "La lingua del libro, rilevata dal testo; il titolo è il nome del file."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Pagine, intestazioni, piè di pagina e numeri di pagina non esistono in un libro a impaginazione adattabile; è il lettore a disporre le pagine."
+    },
+    {
+      "text": "L'autore non viene compilato; aggiungilo con un editor di e-book se il negozio lo richiede."
+    },
+    {
+      "text": "I collegamenti ad altri file del computer vengono rimossi; restano solo quelli web, email e interni al libro."
+    },
+    {
+      "text": "Senza alcun Titolo 1, l'intero documento diventa un capitolo."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Cosa contiene l'EPUB",
+      "paragraphs": [
+        "Il file è EPUB 3 con un `toc.ncx` EPUB 2, così anche i lettori meno recenti trovano l'indice. Contiene la voce `mimetype` per prima, la copertina, una pagina d'indice e un file per capitolo.",
+        "Per Kindle, apri l'EPUB nell'app [E-book](apps/ebook) e salvalo come AZW3; i dispositivi Kindle non leggono un EPUB copiato via cavo."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "L'EPUB supera i controlli dei negozi?",
+      "a": "Il modulo di scrittura segue le regole strutturali EPUB: voce `mimetype`, contenitore, metadati del pacchetto, manifest e spine coerenti, navigazione. I negozi possono richiedere altro, come un autore."
+    }
+  ],
+  "related": [
+    "convert/epub-to-pdf",
+    "convert/docx-to-pdf",
+    "convert/md-to-docx",
+    "formats/epub",
+    "apps/ebook"
+  ]
+}

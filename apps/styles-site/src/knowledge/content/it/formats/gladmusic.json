@@ -1,0 +1,135 @@
+{
+  "title": "File GLADMUSIC: il formato musicale GladOffice | GladOffice",
+  "description": "Un .gladmusic è un brano GladOffice: note, accordi, tracce, strumenti e mix in JSON leggibile. Scopri cosa contiene e come aprirlo o convertirlo.",
+  "h1": "GLADMUSIC",
+  "name": "Spartito musicale GladOffice",
+  "lead": "`.gladmusic` è il file salvato dall'app Musica e spartiti. Contiene l'intero brano, da note e sigle degli accordi a ogni impostazione degli strumenti, così suona uguale ovunque.",
+  "facts": [
+    {
+      "label": "Estensione",
+      "value": "`.gladmusic`"
+    },
+    {
+      "label": "Tipo di media",
+      "value": "`application/vnd.gladoffice.music+json`"
+    },
+    {
+      "label": "Creato da",
+      "value": "GladOffice"
+    },
+    {
+      "label": "Tipo di file",
+      "value": "Testo JSON UTF-8 con JSON Schema pubblicato"
+    },
+    {
+      "label": "Versioni",
+      "value": "Schema da 1 a 4; ogni file usa il più basso che lo può contenere"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Cosa contiene un .gladmusic",
+      "list": [
+        {
+          "text": "Titolo, compositore, tempo, tonalità e indicazione di tempo."
+        },
+        {
+          "text": "Sezioni di battute e ordine di esecuzione, così un ritornello può essere scritto una volta e suonato più volte."
+        },
+        {
+          "text": "Tracce di note e tracce di accompagnamento (Pad, Arpeggio, Linea di basso, Batteria) che suonano in base alle sigle degli accordi."
+        },
+        {
+          "text": "Lo strumento di ogni traccia con tutti i parametri sonori e livello, panorama, riverbero, muto e solo, oltre a riverbero e compressione principali."
+        },
+        {
+          "text": "Un seme per ogni valore casuale del suono, così lo stesso file genera lo stesso audio su ogni dispositivo."
+        },
+        {
+          "text": "Segni come dinamiche, legature, abbellimenti e pedale e testo cantato fino a otto strofe."
+        }
+      ]
+    },
+    {
+      "h2": "Perché un formato proprio",
+      "paragraphs": [
+        "MusicXML, MIDI e ABC contengono solo parte di un brano GladOffice. Nessuno memorizza sigle di accordi che guidano un accompagnamento, impostazioni del sintetizzatore o mix. `.gladmusic` conserva tutto e l'app esporta gli altri formati quando servono.",
+        "Il JSON è scritto con chiavi in ordine fisso e ogni nota su una riga, così due versioni di un brano si confrontano bene con un diff di testo. Controlli rigorosi rifiutano file con chiavi sconosciute o valori impossibili e indicano la posizione dell'errore."
+      ]
+    },
+    {
+      "h2": "Altri programmi",
+      "paragraphs": [
+        "I brani della libreria sono file `.gladmusic` e gli spartiti sono CC0. La riga di comando GladOffice e il suo server MCP leggono, modificano, controllano e renderizzano `.gladmusic` per agenti AI sul tuo computer, con lo stesso codice dell'app."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "music",
+      "text": "Apre, riproduce, modifica e salva il brano ed esporta MusicXML, MIDI, ABC, audio o spartiti PDF."
+    }
+  ],
+  "compare": {
+    "columns": [
+      "Formato",
+      "Note",
+      "Accordi guidano l'accompagnamento",
+      "Impostazioni strumenti e mix"
+    ],
+    "rows": [
+      {
+        "label": "GLADMUSIC",
+        "cells": [
+          "Sì",
+          "Sì",
+          "Sì"
+        ]
+      },
+      {
+        "label": "MusicXML",
+        "cells": [
+          "Sì",
+          "No",
+          "No"
+        ]
+      },
+      {
+        "label": "MIDI",
+        "cells": [
+          "Sì, come eseguite",
+          "No",
+          "Solo numeri di programma"
+        ]
+      },
+      {
+        "label": "ABC",
+        "cells": [
+          "Sì",
+          "No",
+          "Solo numeri di programma"
+        ]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": ".gladmusic è uguale a .glad?",
+      "a": "No. `.glad` è il file delle app Design e Presentazione. `.gladmusic` appartiene solo all'app Musica e spartiti."
+    },
+    {
+      "q": "Posso modificare un .gladmusic in un editor di testo?",
+      "a": "Sì, è JSON. L'app controlla rigorosamente il file all'apertura e indica la posizione di ogni errore, quindi rispetta lo schema pubblicato."
+    },
+    {
+      "q": "Una vecchia versione di GladOffice aprirà il mio file?",
+      "a": "L'app salva con lo schema più basso che può contenere il brano. Se il file richiede uno schema più nuovo, una vecchia app lo rifiuta con un messaggio di versione non supportata anziché aprirlo male."
+    }
+  ],
+  "related": [
+    "formats/musicxml",
+    "formats/mid",
+    "formats/abc",
+    "formats/glad"
+  ]
+}

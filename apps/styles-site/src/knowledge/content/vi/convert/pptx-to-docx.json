@@ -1,0 +1,80 @@
+{
+  "title": "Đổi PowerPoint sang tài liệu Word miễn phí | GladOffice",
+  "description": "Xuất bộ trang chiếu PPTX thành tài liệu Word với ảnh mỗi trang chiếu cạnh ghi chú diễn giả. Miễn phí, trong trình duyệt, không tải lên. Nội dung và giới hạn.",
+  "h1": "Đổi PPTX sang tài liệu phát tay Word",
+  "lead": "Tạo tài liệu Word từ bản trình bày: một bảng có ảnh từng trang chiếu và ghi chú diễn giả bên cạnh.",
+  "app": "slides",
+  "why": {
+    "h2": "Vì sao nên đổi PowerPoint sang Word",
+    "text": "Tài liệu phát tay giúp người nghe theo dõi bài nói và ghi chép; tệp Word dễ in, nhận xét hay gửi đi. Diễn giả cũng dùng tài liệu này để tập trình bày với ghi chú cạnh từng trang chiếu."
+  },
+  "steps": [
+    {
+      "title": "Mở bộ trang chiếu",
+      "text": "Nhấn **Mở Bản trình bày** trên trang này, rồi chọn Tệp › Mở… và chọn tệp `.pptx`, hoặc thả tệp vào cửa sổ."
+    },
+    {
+      "title": "Chọn Tài liệu phát tay (Word)",
+      "text": "Chọn Tệp › Xuất thiết kế, hoặc nhấn **Xuất** ở góc trên bên phải, rồi chọn **Tài liệu phát tay (Word)**."
+    },
+    {
+      "title": "Xuất",
+      "text": "Nhấn **Xuất** và chọn nơi lưu `<name>-handouts.docx`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Mọi trang chiếu theo thứ tự, mỗi trang một hàng trong bảng hai cột có đường viền xám mảnh."
+    },
+    {
+      "text": "Ở cột trái, số trang chiếu (\"Trang chiếu 3\") nằm trên ảnh trang chiếu rộng 960 pixel, được hiển thị với chiều rộng ba inch."
+    },
+    {
+      "text": "Ở cột phải, ghi chú diễn giả của trang chiếu, mỗi dòng thành một đoạn văn."
+    },
+    {
+      "text": "Tên bộ trang chiếu làm tiêu đề ở đầu tài liệu."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Trang chiếu là ảnh. Không thể sửa, tìm kiếm hay sao chép văn bản trong đó bằng Word."
+    },
+    {
+      "text": "Ghi chú diễn giả là văn bản thuần, không có chữ đậm, danh sách hay định dạng khác."
+    },
+    {
+      "text": "Bao gồm cả trang chiếu ẩn. Hoạt hình và video xuất hiện dưới dạng ảnh tĩnh."
+    },
+    {
+      "text": "Toàn bộ trang chiếu được xuất: bạn không thể chọn một khoảng trang chiếu hoặc đặt nhiều trang chiếu trên một hàng."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Tài liệu phát tay hay văn bản có thể sửa",
+      "paragraphs": [
+        "Cách xuất này tạo loại tài liệu phát tay giống tính năng \"Tạo tài liệu phát tay trong Microsoft Word\" của PowerPoint: ảnh trang chiếu, không phải văn bản trang chiếu có thể sửa. Để có tệp người khác sửa được, hãy xuất bộ trang chiếu thành [PDF](convert/pptx-to-pdf) rồi đổi PDF sang Word trong [ứng dụng PDF](apps/pdf), hoặc giữ văn bản ngay trong bộ trang chiếu.",
+        "Nếu muốn in tài liệu phát tay với nhiều trang chiếu trên một tờ, dùng Tệp › In… và chọn Tài liệu phát tay với 1, 2, 3, 4, 6 hoặc 9 trang chiếu mỗi tờ."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Nếu trang chiếu không có ghi chú thì sao?",
+      "a": "Hàng tương ứng vẫn có ảnh trang chiếu, còn ô ghi chú để trống, chừa chỗ viết tay trên bản in."
+    },
+    {
+      "q": "Vì sao khi xuất lại hỏi về phông chữ?",
+      "a": "Ảnh trang chiếu được vẽ bằng phông chữ của bộ trang chiếu. Nếu có phông không tải xuống được, ứng dụng sẽ hỏi bạn muốn thử lại sau hay xuất với phông thay thế."
+    }
+  ],
+  "related": [
+    "convert/pptx-to-pdf",
+    "convert/pptx-to-png",
+    "convert/pdf-to-docx",
+    "formats/pptx",
+    "formats/docx",
+    "apps/slides"
+  ]
+}

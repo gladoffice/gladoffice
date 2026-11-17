@@ -1,0 +1,67 @@
+{
+  "title": "Đổi ODT sang DOCX miễn phí, LibreOffice sang Word | GladOffice",
+  "description": "Đổi OpenDocument Text từ LibreOffice thành Word DOCX trong trình duyệt. Không tải lên, tài khoản hay cài LibreOffice.",
+  "h1": "Đổi ODT sang DOCX",
+  "lead": "Chuyển tài liệu LibreOffice hoặc OpenOffice thành Word. Dùng LibreOffice biên dịch cho WebAssembly.",
+  "app": "doc",
+  "why": {
+    "h2": "Vì sao đổi ODT sang DOCX",
+    "text": "ODT là mặc định LibreOffice Writer. Word mở ODT nhưng bố trí phức tạp có thể lệch; nhiều văn phòng, trường học và biểu mẫu yêu cầu DOCX."
+  },
+  "steps": [
+    {
+      "title": "Mở .odt",
+      "text": "Bấm **Mở Tài liệu** trên trang này, rồi chọn Tệp › Mở… hoặc thả `.odt` vào cửa sổ. Bộ chuyển đổi khởi động; lần đầu tải khoảng 35 MB và hiện tiến trình."
+    },
+    {
+      "title": "Lưu dưới dạng Tài liệu Word",
+      "text": "Chọn Tệp › Lưu dưới dạng…. Trong **Loại tệp**, chọn Tài liệu Word (.docx) rồi chọn nơi lưu."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Văn bản, kiểu, bảng, ảnh, đầu và chân trang theo cách LibreOffice ghi DOCX. Bộ chuyển đổi chính là LibreOffice đã tạo phần lớn ODT."
+    },
+    {
+      "text": "Sửa đổi sau khi mở."
+    },
+    {
+      "text": "`.odt` gốc không thay đổi."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Tính năng chỉ ODF có, như một số kiểu khung và trường, có thể đơn giản hóa vì Word không có tương đương chính xác."
+    },
+    {
+      "text": "Bộ chuyển đổi chưa liệt kê nội dung không được giữ."
+    },
+    {
+      "text": "Ngắt dòng, trang có thể dịch vì ứng dụng Tài liệu tự dàn, có thể dùng phông khác máy bạn."
+    },
+    {
+      "text": "Macro LibreOffice Basic không được chuyển theo."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Tiếp tục sửa ODT nếu muốn",
+      "paragraphs": [
+        "Không cần chuyển để sửa. Ứng dụng Tài liệu lưu lại ODT đã mở thành ODT khi bấm Lưu, nên bạn làm việc trên tệp LibreOffice và trả lại đúng định dạng được."
+      ]
+    }
+  ],
+  "related": [
+    "convert/docx-to-odt",
+    "convert/doc-to-docx",
+    "convert/odt-to-pdf",
+    "formats/odt",
+    "formats/docx"
+  ],
+  "faq": [
+    {
+      "q": "DOCX có mở đúng trong Word không?",
+      "a": "Có. Tệp lưu là gói Word thông thường, mỗi lần lưu kết thúc bằng bước sửa tương thích Office. Kiểm tra bố trí phức tạp sau chuyển."
+    }
+  ]
+}

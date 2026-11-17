@@ -1,0 +1,79 @@
+{
+  "title": "ABC-notatie gratis naar MIDI omzetten in je browser | GladOffice",
+  "description": "Maak van een ABC-melodie een MIDI-bestand voor een keyboard of sequencer. Herhalingen en delen spelen in volgorde. In je browser, gratis en zonder upload.",
+  "h1": "ABC naar MIDI omzetten",
+  "lead": "Maak van een melodie in ABC-notatie een MIDI-bestand. GladOffice leest de melodie, werkt de afspeelvolgorde met herhalingen en delen uit en schrijft het MIDI-bestand.",
+  "app": "music",
+  "why": {
+    "h2": "Waarom ABC naar MIDI omzetten",
+    "text": "ABC is makkelijk te typen en te delen, maar keyboards, sequencers en oefenapps spelen MIDI af. Na omzetting kun je een melodie op elke snelheid beluisteren of in een digitaal audiowerkstation laden."
+  },
+  "steps": [
+    {
+      "title": "Open het ABC-bestand",
+      "text": "Druk op **Muziek en partituren openen** op deze pagina, kies Bestand › Openen… en selecteer het `.abc`-bestand. De eerste melodie in het bestand wordt geopend."
+    },
+    {
+      "title": "Voeg eventueel begeleiding toe",
+      "text": "Akkoordsymbolen in de melodie klinken niet vanzelf. Voeg in het tabblad **Sporen** een Pad- of Baslijnspoor toe om ze in het MIDI-bestand te horen."
+    },
+    {
+      "title": "MIDI exporteren",
+      "text": "Kies Bestand › Exporteren › MIDI…."
+    }
+  ],
+  "kept": [
+    {
+      "text": "De noten, akkoorden tussen haakjes, overbindingen, triolen en andere antimetrische figuren, voorslagen en gebroken ritmes zoals `>`."
+    },
+    {
+      "text": "Herhalingen, eerste en tweede eindes en de afspeelvolgorde van delen uit de `P:`-regel in de kop, uitgeschreven zoals ze worden afgespeeld."
+    },
+    {
+      "text": "Het tempo uit `Q:`, de maatsoort, toonsoort en wijzigingen binnen de melodie."
+    },
+    {
+      "text": "Elke `V:`-stem als eigen MIDI-spoor, met het instrument uit `%%MIDI program`. Een stem op `%%MIDI channel 10` wordt een drumspoor op kanaal 10."
+    },
+    {
+      "text": "Dynamiek en accenten zoals `!f!` en `!>!` als aanslagsterktes."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Alleen de eerste melodie van een bestand met meerdere melodieën wordt omgezet."
+    },
+    {
+      "text": "Akkoordsymbolen zoals `\"Am\"` worden niet in het MIDI-bestand geschreven."
+    },
+    {
+      "text": "Liedtekst uit `w:`-regels wordt uit het MIDI-bestand weggelaten."
+    },
+    {
+      "text": "Een stem zonder `%%MIDI program` speelt als programma 0, de akoestische concertvleugel, zoals bij ABC-spelers."
+    },
+    {
+      "text": "Rolls (`~`), strijktekens en vingerzettingen worden weggelaten en vermeld in het conversierapport."
+    },
+    {
+      "text": "Een drumstem met meerdere drums krijgt het instrument van de eerste drum. Het MIDI-bestand schrijft alle slagen op de toets van die drum. Het conversierapport vermeldt zulke stemmen."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Mijn bestand is een bundel met veel melodieën. Hoe zet ik ze allemaal om?",
+      "a": "De app opent alleen de eerste melodie. Zet elke gewenste melodie in een apart bestand en zet ze één voor één om."
+    },
+    {
+      "q": "Kan ik de melodie vertragen om te oefenen?",
+      "a": "Ja. Verander vóór het exporteren het tempo in het BPM-veld van de afspeelbalk. Het MIDI-bestand krijgt dan het nieuwe tempo."
+    }
+  ],
+  "related": [
+    "convert/abc-to-pdf",
+    "convert/abc-to-musicxml",
+    "convert/mid-to-abc",
+    "formats/abc",
+    "formats/mid"
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "title": "CBZ를 고정 레이아웃 EPUB으로 무료 변환 | GladOffice",
+  "description": "브라우저에서 CBZ 만화를 고정 레이아웃 EPUB으로 변환하세요. 이미지당 한 페이지, 원본 이미지 유지, 첫 페이지를 표지로 사용합니다. 무료이며 업로드나 계정이 필요 없습니다.",
+  "h1": "CBZ를 EPUB으로 변환",
+  "lead": "CBZ 만화를 EPUB은 읽지만 CBZ는 읽지 못하는 전자책 리더와 앱용 고정 레이아웃 EPUB으로 바꾸세요. 각 이미지가 한 페이지가 됩니다.",
+  "app": "ebook",
+  "why": {
+    "h2": "CBZ를 EPUB으로 변환하는 이유",
+    "text": "Apple Books를 비롯한 많은 독서 앱과 전자책 리더는 EPUB은 열지만 CBZ는 열지 못합니다. 고정 레이아웃 EPUB은 흐름을 재배치하지 않고 각 만화 페이지를 온전한 이미지로 유지합니다."
+  },
+  "steps": [
+    {
+      "title": "CBZ 선택",
+      "text": "이 페이지에서 **전자책 열기**를 누른 뒤 `.cbz` 파일을 선택하거나 GladOffice 창에 놓으세요."
+    },
+    {
+      "title": "EPUB으로 저장",
+      "text": "파일 › 다른 이름으로 저장…에서 **EPUB 전자책 (.epub)**을 선택하세요."
+    },
+    {
+      "title": "저장 위치 선택",
+      "text": "EPUB을 저장하세요."
+    }
+  ],
+  "kept": [
+    {
+      "text": "모든 페이지 이미지를 재압축 없이 같은 파일로 EPUB에 저장합니다."
+    },
+    {
+      "text": "숫자를 수치로 정렬한 파일 이름 순서에 따른 페이지 순서."
+    },
+    {
+      "text": "첫 페이지를 표지로 사용합니다."
+    }
+  ],
+  "changes": [
+    {
+      "text": "EPUB을 고정 레이아웃(`rendition:layout`은 미리 페이지를 나눈 형식, 펼침 없음)으로 표시하며 이미지마다 XHTML 페이지 하나를 만듭니다."
+    },
+    {
+      "text": "목차에는 모든 페이지를 이미지 파일 이름으로 나열합니다."
+    },
+    {
+      "text": "제목은 파일 이름입니다. `ComicInfo.xml`의 시리즈, 호수, 창작자 정보는 가져오지 않습니다."
+    }
+  ],
+  "faq": [
+    {
+      "q": "일부 페이지가 빠진 이유는 무엇인가요?",
+      "a": "확장명이 소문자인 이미지만 사용합니다. `.jpg`, `.jpeg`, `.png`, `.gif`, `.bmp`, `.webp`, `.svg`, `.avif`가 해당합니다. `PAGE01.JPG`라는 페이지는 건너뜁니다."
+    },
+    {
+      "q": "CBR을 변환할 수 있나요?",
+      "a": "아니요. CBR 만화는 RAR 압축 파일이며 GladOffice는 이를 읽지 못합니다."
+    }
+  ],
+  "related": [
+    "convert/cbz-to-pdf",
+    "convert/cbz-to-azw3",
+    "convert/epub-to-pdf",
+    "formats/cbz",
+    "formats/epub",
+    "apps/ebook"
+  ]
+}

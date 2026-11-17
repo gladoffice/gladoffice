@@ -47,7 +47,10 @@ it('app UI sources and translated HTML strings keep external anchors safe', () =
   for (const file of [...sources(join(root, 'apps')), ...sources(join(root, 'packages'))]) {
     const source = readFileSync(file, 'utf8').replace(/\\(["'])/g, '$1')
     for (const [tag] of source.matchAll(/<a\s[^>]*>/gi)) {
-      const a = JSDOM.fragment(tag).querySelector('a')!
+      // a match that is no element is code that builds markup (site-pages.ts finds the
+      // Knowledge link with `<a href="${hub}"`, ...), not an anchor of its own
+      const a = JSDOM.fragment(tag).querySelector('a')
+      if (!a) continue
       const href = a.getAttribute('href')
       if (!href || !/^(?:https?:)?\/\//i.test(href)) continue
       const url = new URL(href, 'https://gladoffice.com/')

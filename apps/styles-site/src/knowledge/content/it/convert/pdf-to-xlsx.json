@@ -1,0 +1,73 @@
+{
+  "title": "Converti PDF in Excel gratis nel browser | GladOffice",
+  "description": "Trasforma tabelle PDF in celle Excel sul tuo dispositivo. Numeri, percentuali e valute diventano veri numeri. Gratis, nel browser, senza caricamenti.",
+  "h1": "Converti PDF in Excel",
+  "lead": "Estrai le tabelle di un PDF in una cartella `.xlsx` da ordinare e usare nei calcoli.",
+  "app": "pdf",
+  "why": {
+    "h2": "Perché convertire PDF in Excel",
+    "text": "Estratti conto, listini e rapporti arrivano spesso in PDF. Copiare le tabelle a mano è lento e soggetto a errori. In un foglio di calcolo puoi ordinare, filtrare e sommare i numeri."
+  },
+  "steps": [
+    {
+      "title": "Apri il PDF",
+      "text": "Premi **Apri PDF** su questa pagina, poi scegli **Apri PDF** oppure trascina il file `.pdf` nella finestra."
+    },
+    {
+      "title": "Converti in Excel",
+      "text": "Scegli Converti › In Excel. Vedi quale pagina viene convertita e puoi annullare."
+    },
+    {
+      "title": "Salva la cartella di lavoro",
+      "text": "Scegli dove salvare `<name>.xlsx`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Le tabelle diventano griglie di celle, con celle unite, bordi e riempimenti."
+    },
+    {
+      "text": "Numeri, percentuali e importi con simbolo di valuta diventano veri numeri con formato corrispondente, utilizzabili nelle formule."
+    },
+    {
+      "text": "Codici con zeri iniziali, numeri di telefono e date restano testo, esattamente come stampati."
+    },
+    {
+      "text": "Testo fuori dalle tabelle, nella colonna A, in ordine di pagina."
+    },
+    {
+      "text": "Intestazioni e piè di pagina ripetuti, come intestazione e piè di pagina di stampa di ogni foglio."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Ogni pagina diventa un foglio distinto, chiamato Pagina 1, Pagina 2 e così via."
+    },
+    {
+      "text": "Un estratto conto con tabella estesa su più pagine con le stesse colonne va su un unico foglio, senza ripetere l'intestazione."
+    },
+    {
+      "text": "Le scansioni non vengono riconosciute: quelle pagine ricevono una nota di una riga anziché celle. Esegui prima Converti › Riconosci testo."
+    },
+    {
+      "text": "Immagini, grafici e disegni vengono omessi e i totali sono numeri semplici, non formule."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Come si trovano le tabelle",
+      "paragraphs": [
+        "Un PDF non ha tabelle, solo testo e linee posizionati sulla pagina. Il convertitore individua una tabella dai bordi disegnati oppure dal testo allineato in colonne quando mancano bordi. Preferisce perdere una tabella piuttosto che tagliare testo normale in celle, quindi una tabella poco regolare può restare come righe di testo nella colonna A.",
+        "Se un PDF non ha alcuna tabella, la cartella contiene il testo nella colonna A."
+      ]
+    }
+  ],
+  "related": [
+    "convert/pdf-to-docx",
+    "convert/pdf-to-pptx",
+    "convert/xlsx-to-pdf",
+    "convert/xlsx-to-csv",
+    "formats/xlsx",
+    "formats/pdf"
+  ]
+}

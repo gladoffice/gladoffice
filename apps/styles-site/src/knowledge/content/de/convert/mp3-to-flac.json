@@ -1,0 +1,64 @@
+{
+  "title": "MP3 kostenlos in FLAC umwandeln, ohne Upload | GladOffice",
+  "description": "Wandeln Sie MP3 lokal in FLAC um. Gratis, ohne Upload oder Konto. Was FLAC aus MP3 leisten kann und wann die Umwandlung sinnvoll ist.",
+  "h1": "MP3 in FLAC umwandeln",
+  "lead": "Erstellen Sie eine FLAC-Kopie von MP3 für Programme oder Bibliotheken, die nur FLAC annehmen.",
+  "app": "audio",
+  "why": {
+    "h2": "Warum MP3 in FLAC umwandeln",
+    "text": "Manche Player, Musikserver und Audioprogramme nehmen nur verlustfreie Dateien. FLAC verhindert weitere Verluste beim wiederholten Bearbeiten und Speichern. Es verbessert den MP3-Klang nicht."
+  },
+  "steps": [
+    {
+      "title": "MP3-Datei öffnen",
+      "text": "Klicken Sie hier auf **Audio öffnen**, wählen Sie Datei › Öffnen… und `.mp3`."
+    },
+    {
+      "title": "Als FLAC speichern",
+      "text": "Wählen Sie Datei › Speichern unter…, unter Dateityp **FLAC-Audio, 16 Bit (.flac)** und speichern Sie."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Den decodierten MP3-Klang exakt, ohne weitere Verluste."
+    },
+    {
+      "text": "Die MP3-Abtastrate."
+    },
+    {
+      "text": "Die MP3-Kanäle: Mono bleibt mono."
+    }
+  ],
+  "changes": [
+    {
+      "text": "FLAC hat 16 Bit und ist um ein Vielfaches größer als MP3."
+    },
+    {
+      "text": "Vom MP3-Encoder entfernte Details kehren nicht zurück."
+    },
+    {
+      "text": "ID3-Metadaten und Cover werden nicht kopiert; FLAC enthält nur seinen `STREAMINFO`-Block."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Wann es sinnvoll ist",
+      "paragraphs": [
+        "Wandeln Sie in FLAC um, wenn ein Programm es verlangt oder als Arbeitskopie für mehrere Bearbeitungen. MP3 verliert bei jedem erneuten Speichern etwas, FLAC nicht. Für kleinere Dateien oder zum Teilen behalten Sie MP3."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Kann ein Programm erkennen, dass FLAC aus MP3 stammt?",
+      "a": "Oft ja. Spektralansichten zeigen meist die vom MP3-Encoder abgeschnittenen hohen Frequenzen."
+    }
+  ],
+  "related": [
+    "convert/mp3-to-wav",
+    "convert/flac-to-mp3",
+    "convert/wav-to-flac",
+    "formats/mp3",
+    "formats/flac"
+  ]
+}

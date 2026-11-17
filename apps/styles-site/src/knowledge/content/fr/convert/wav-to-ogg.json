@@ -1,0 +1,65 @@
+{
+  "title": "Convertir WAV en OGG (Opus) gratuit, sans envoi | GladOffice",
+  "description": "Convertissez WAV en Ogg Opus sur votre appareil : stéréo, 48 kHz, 160 kbit/s. Gratuit, sans envoi. Pour les jeux et pages web. Éléments conservés et modifiés.",
+  "h1": "Convertir WAV en OGG",
+  "lead": "Compressez un WAV en petit fichier Ogg Opus pour un jeu, une page web ou une application.",
+  "app": "audio",
+  "why": {
+    "h2": "Pourquoi convertir WAV en OGG",
+    "text": "Ogg Opus est ouvert, sans redevances de licence et offre un bon son à débit modéré. Les moteurs de jeu et projets web utilisent Ogg pour limiter les téléchargements, et un WAV est réduit à environ un neuvième de sa taille."
+  },
+  "steps": [
+    {
+      "title": "Ouvrez votre fichier WAV",
+      "text": "Appuyez sur **Ouvrir Audio** sur cette page, puis choisissez Fichier › Ouvrir… et sélectionnez le fichier `.wav`."
+    },
+    {
+      "title": "Modifiez-le si nécessaire",
+      "text": "Rognez le début et la fin du son, puis utilisez Effets › Normaliser pour que les sons courts soient lus au même niveau."
+    },
+    {
+      "title": "Enregistrez en Ogg Opus",
+      "text": "Choisissez Fichier › Enregistrer sous…, sélectionnez **Audio Ogg Opus (.ogg)** dans Type de fichier, puis enregistrez. S’il est absent de la liste, votre navigateur ne peut pas encoder Opus."
+    }
+  ],
+  "kept": [
+    {
+      "text": "La durée complète, avec les échantillons de démarrage de l’encodeur indiqués dans l’en-tête pour que les lecteurs les ignorent."
+    },
+    {
+      "text": "Le son stéréo."
+    },
+    {
+      "text": "Vos modifications et le mixage de toutes les pistes."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Opus est avec perte. Le WAV est encodé à 160 kbit/s."
+    },
+    {
+      "text": "Le son est rééchantillonné à 48 kHz."
+    },
+    {
+      "text": "Un WAV mono devient stéréo ; un WAV de plus de deux canaux garde les deux premiers."
+    },
+    {
+      "text": "Le son contenu est Opus, pas Vorbis : vérifiez que votre moteur de jeu ou lecteur lit Ogg Opus."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Sons courts et boucles",
+      "paragraphs": [
+        "Opus ajoute quelques millisecondes d’échantillons de démarrage. L’application Audio écrit leur nombre dans l’en-tête, comme l’exige la norme Ogg Opus, et coupe la dernière page à la fin réelle : les lecteurs conformes à la norme jouent ainsi la durée exacte."
+      ]
+    }
+  ],
+  "related": [
+    "convert/wav-to-mp3",
+    "convert/mp3-to-ogg",
+    "convert/ogg-to-wav",
+    "formats/wav",
+    "formats/ogg"
+  ]
+}

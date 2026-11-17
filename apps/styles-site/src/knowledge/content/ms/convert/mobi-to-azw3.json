@@ -1,0 +1,64 @@
+{
+  "title": "Tukar MOBI kepada AZW3 untuk Kindle percuma | GladOffice",
+  "description": "Tukar e-buku MOBI lama kepada AZW3, format Kindle lebih baharu, dalam pelayar. Bab, isi kandungan dan kulit kekal. Percuma, tanpa muat naik atau akaun.",
+  "h1": "Tukar MOBI kepada AZW3",
+  "lead": "Tukar buku MOBI lama kepada AZW3, format Kindle lebih baharu, dan salin ke Kindle anda melalui kabel.",
+  "app": "ebook",
+  "why": {
+    "h2": "Mengapa menukar MOBI kepada AZW3",
+    "text": "MOBI ialah format Kindle lama dengan HTML ringkas. AZW3 (KF8) ialah format yang digunakan Kindle sejak 2011, dan menyimpan lebih banyak penggayaan."
+  },
+  "steps": [
+    {
+      "title": "Pilih MOBI anda",
+      "text": "Tekan **Buka E-buku** pada halaman ini, kemudian pilih fail `.mobi`, atau lepaskannya pada tetingkap GladOffice."
+    },
+    {
+      "title": "Simpan sebagai AZW3",
+      "text": "Pilih Fail › Simpan Sebagai… dan pilih **E-buku Kindle (.azw3)**."
+    },
+    {
+      "title": "Salin ke Kindle",
+      "text": "Sambungkan Kindle ke komputer anda melalui USB dan salin `.azw3` kepadanya."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Bab, teks dan imej."
+    },
+    {
+      "text": "Isi kandungan dan pautan antara bab."
+    },
+    {
+      "text": "Kulit, tajuk, pengarang, penerbit, perihalan, tarikh dan bahasa."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Buku dibina semula dalam susun atur KF8: bab sebagai bahagian berasingan dengan indeks, dan teks dalam rekod termampat 4096 bait."
+    },
+    {
+      "text": "Jika MOBI sudah mengandungi bahagian KF8, bahagian itulah yang ditukar."
+    },
+    {
+      "text": "Imej selain JPEG, PNG, GIF dan SVG, seperti BMP, dilukis semula sebagai PNG."
+    },
+    {
+      "text": "Pengepala menandakan fail sebagai buku, dengan jenis dokumen `EBOK`."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Bolehkah saya menukar MOBI dengan DRM?",
+      "a": "Tidak. MOBI yang jenis penyulitannya bukan 0 ditolak apabila anda membukanya, dan GladOffice tidak membuang DRM."
+    }
+  ],
+  "related": [
+    "convert/epub-to-azw3",
+    "convert/mobi-to-epub",
+    "convert/azw3-to-epub",
+    "convert/cbz-to-azw3",
+    "formats/mobi",
+    "formats/azw3"
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "title": "Đổi XML sang JSON miễn phí, không tải lên | GladOffice",
+  "description": "Đổi XML sang JSON với thuộc tính thành khóa @name và phần tử lặp thành mảng. Miễn phí, không tải lên. Quy tắc ánh xạ chính xác và nội dung bị bỏ.",
+  "h1": "Đổi XML sang JSON",
+  "lead": "Đổi tệp XML, nguồn cấp hoặc bản xuất thành JSON dùng được trong tập lệnh hay ứng dụng web. Ánh xạ theo các quy tắc cố định dưới đây.",
+  "app": "text",
+  "why": {
+    "h2": "Vì sao nên đổi XML sang JSON",
+    "text": "Nhiều hệ thống cũ, nguồn cấp và bản xuất tạo XML, trong khi hầu hết API web và mã JavaScript làm việc với JSON. Chuyển đổi giúp bạn không phải tự duyệt cây XML bằng mã."
+  },
+  "steps": [
+    {
+      "title": "Mở tệp XML",
+      "text": "Nhấn **Mở Mã và văn bản** trên trang này, rồi chọn Tệp › Mở… và chọn tệp `.xml`, hoặc thả tệp vào cửa sổ."
+    },
+    {
+      "title": "Lưu dưới dạng JSON",
+      "text": "Chọn Tệp › Lưu dưới dạng…, rồi **JSON (.json)** trong danh sách Loại tệp."
+    },
+    {
+      "title": "Chọn nơi lưu",
+      "text": "JSON được ghi thành tệp mới; thẻ vẫn ở XML của bạn."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Phần tử gốc thành khóa duy nhất của đối tượng JSON."
+    },
+    {
+      "text": "Thuộc tính thành khóa bắt đầu bằng `@`: `id=\"1\"` thành `\"@id\": \"1\"`."
+    },
+    {
+      "text": "Phần tử con theo tên. Các phần tử cùng tên thành một mảng."
+    },
+    {
+      "text": "Văn bản thành chuỗi đơn giản với phần tử chỉ có văn bản, hoặc thành `#text` cạnh thuộc tính và phần tử con."
+    },
+    {
+      "text": "Các phần CDATA thành một phần văn bản của phần tử."
+    },
+    {
+      "text": "Tiền tố không gian tên trong tên, như `dc:title`, và thuộc tính `xmlns` thành khóa `@xmlns`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Mọi giá trị là chuỗi. `<count>3</count>` thành `\"3\"`, không phải số 3."
+    },
+    {
+      "text": "Bỏ chú thích, chỉ thị xử lý và khai báo kiểu tài liệu."
+    },
+    {
+      "text": "Cắt bỏ dấu cách và ngắt dòng quanh văn bản."
+    },
+    {
+      "text": "Trong nội dung hỗn hợp, như đoạn văn có `<b>` bên trong, các mẩu văn bản nối thành một `#text` và mất vị trí của chúng giữa các phần tử con."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Một phần tử hay một mảng",
+      "paragraphs": [
+        "Phần tử xuất hiện một lần thành đối tượng hoặc chuỗi. Khi cùng tên xuất hiện từ hai lần trở lên dưới một phần tử cha, nó thành mảng. Vì vậy hai tệp XML cùng cấu trúc có thể cho JSON khác nhau: danh sách có một `<book>` cho đối tượng, có hai thì cho mảng. Mã đọc JSON nên chấp nhận cả hai."
+      ]
+    }
+  ],
+  "related": [
+    "convert/json-to-xml",
+    "convert/yaml-to-json",
+    "convert/json-to-yaml",
+    "formats/xml",
+    "formats/json",
+    "apps/text"
+  ],
+  "faq": [
+    {
+      "q": "Nếu XML không đúng cú pháp thì sao?",
+      "a": "Không ghi gì cả. Dòng trạng thái hiển thị `Không lưu được dưới dạng JSON:` cùng thông báo của bộ phân tích trình duyệt, nêu dòng và cột."
+    }
+  ]
+}

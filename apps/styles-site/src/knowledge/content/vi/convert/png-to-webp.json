@@ -1,0 +1,69 @@
+{
+  "title": "Đổi PNG sang WebP miễn phí, giữ độ trong suốt | GladOffice",
+  "description": "Đổi đồ họa PNG thành WebP nhỏ hơn trên thiết bị. Giữ trong suốt, nén mất dữ liệu theo chất lượng chọn. Miễn phí, không tài khoản. Các bước và giải đáp.",
+  "h1": "Đổi PNG sang WebP",
+  "lead": "Thu nhỏ PNG cho web, giữ nền trong suốt.",
+  "app": "image",
+  "why": {
+    "h2": "Vì sao đổi PNG sang WebP",
+    "text": "PNG ảnh chụp và đồ họa lớn có dung lượng nặng. WebP giữ trong suốt như PNG nhưng thường nhỏ hơn nhiều, giúp trang nhiều ảnh tải nhanh."
+  },
+  "steps": [
+    {
+      "title": "Mở PNG",
+      "text": "Bấm **Mở Hình ảnh** trên trang này, rồi chọn Tệp › Mở… và chọn `.png`."
+    },
+    {
+      "title": "Lưu dưới dạng WebP",
+      "text": "Chọn Tệp › Lưu dưới dạng… rồi chọn **Hình ảnh WebP (.webp)** trong **Loại tệp**. Hộp **Chất lượng** có thanh trượt 1 đến 100, bắt đầu 90, cùng dung lượng tệp. Bấm **OK** rồi chọn nơi lưu."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Độ trong suốt: pixel trong và bán trong vẫn giữ độ trong."
+    },
+    {
+      "text": "Mọi lớp hiện gộp thành một ảnh."
+    }
+  ],
+  "changes": [
+    {
+      "text": "WebP ghi kiểu mất dữ liệu theo chất lượng chọn, không phải không mất dữ liệu. Chữ nhỏ và nét mảnh có thể mềm đôi chút."
+    },
+    {
+      "text": "Bộ mã hóa WebP trình duyệt ghi tệp. Chrome, Edge và Firefox có; Safari không có nên tệp chứa dữ liệu PNG dưới tên `.webp`. Hãy dùng trình duyệt khác để chuyển."
+    },
+    {
+      "text": "PNG 16-bit lưu 8 bit mỗi kênh, mức WebP chứa được."
+    },
+    {
+      "text": "Chữ lưu trong PNG (tiêu đề, tác giả, phần mềm) không được chép."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Ứng dụng Hình ảnh ghi WebP mất dữ liệu",
+      "paragraphs": [
+        "WebP có chế độ không mất dữ liệu nhưng ứng dụng ghi kiểu mất dữ liệu. Với ảnh màn hình chữ, tranh pixel phải chính xác, giữ PNG."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Vì sao WebP lớn hơn PNG?",
+      "a": "Có thể xảy ra với đồ họa nhỏ, phẳng như biểu tượng ít màu mà PNG đã lưu tốt. Khi đó giữ PNG."
+    },
+    {
+      "q": "Tôi có thể giảm số pixel trước chuyển không?",
+      "a": "Có. Chọn Ảnh › Kích thước ảnh…, đặt rộng, cao bằng pixel hoặc phần trăm rồi lưu WebP. Cũng có thể cắt."
+    }
+  ],
+  "related": [
+    "convert/jpg-to-webp",
+    "convert/webp-to-png",
+    "convert/png-to-avif",
+    "convert/png-to-jpg",
+    "formats/png",
+    "formats/webp"
+  ]
+}

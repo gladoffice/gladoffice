@@ -1,0 +1,68 @@
+{
+  "title": "DOC na DOCX za darmo, bez wysyłania | GladOffice",
+  "description": "Zamień stare Word 97-2003 .doc na .docx na swoim urządzeniu. Konwerter działa w przeglądarce, nic nie jest wysyłane. Za darmo, bez konta.",
+  "h1": "Konwersja DOC na DOCX",
+  "lead": "Przenieś stary dokument Word 97-2003 do obecnego formatu Word.",
+  "app": "doc",
+  "why": {
+    "h2": "Po co konwertować DOC na DOCX",
+    "text": "DOC to format binarny używany przez Word do Office 2007. Zastąpił go DOCX: otwarty standard, pełniej czytany przez więcej programów, zawierający funkcje nowszych wersji Word. Niektóre witryny i formularze akceptują tylko DOCX."
+  },
+  "steps": [
+    {
+      "title": "Otwórz plik .doc",
+      "text": "Naciśnij **Otwórz Dokument** na tej stronie, wybierz Plik › Otwórz… lub upuść `.doc` na okno. Za pierwszym razem aplikacja pobiera konwerter dokumentów, około 35 MB, pokazując postęp i przycisk Anuluj."
+    },
+    {
+      "title": "Zapisz jako Dokument programu Word",
+      "text": "Wybierz Plik › Zapisz jako… W polu **Zapisz jako typ** wybierz Dokument programu Word (.docx)."
+    },
+    {
+      "title": "Wybierz miejsce zapisu",
+      "text": "Karta edytuje teraz nowy `.docx`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Tekst z formatowaniem, tabelami, obrazami, nagłówkami i stopkami odczytywanymi przez LibreOffice z DOC. Konwerter to LibreOffice skompilowany do WebAssembly."
+    },
+    {
+      "text": "Wszystkie zmiany wykonane po otwarciu pliku."
+    },
+    {
+      "text": "Oryginalny `.doc`, który pozostaje bez zmian."
+    },
+    {
+      "text": "Poprawny pakiet Word: zapis kończy się naprawą zgodności z Office."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Niektóre szczegóły układu mogą różnić się od Word, ponieważ DOC czyta LibreOffice, a następnie układa aplikacja Dokument."
+    },
+    {
+      "text": "Konwerter jeszcze nie wylicza nieprzeniesionych elementów, więc sprawdź dokument przed wysłaniem."
+    },
+    {
+      "text": "Makra nie są przenoszone, ponieważ DOCX nie może ich zawierać. Jeśli potrzebujesz takiego typu pliku, zapisz jako Dokument programu Word z obsługą makr (.docm)."
+    },
+    {
+      "text": "Historia cofania kończy się na Zapisz jako, ponieważ karta ponownie otwiera nowy plik."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Pierwsza konwersja pobiera konwerter",
+      "paragraphs": [
+        "Konwerter dokumentów ma około 35 MB. Pochodzi z witryny GladOffice i jest przechowywany w przeglądarce, więc kolejne pliki są konwertowane bez pobierania, także offline. Pełna instalacja offline zawiera go od początku."
+      ]
+    }
+  ],
+  "related": [
+    "convert/odt-to-docx",
+    "convert/rtf-to-docx",
+    "convert/doc-to-pdf",
+    "convert/docx-to-pdf",
+    "formats/doc"
+  ]
+}

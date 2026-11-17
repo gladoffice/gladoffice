@@ -4,7 +4,7 @@
   import { editor } from '../../store/editorStore.svelte'
   import { t } from '../../i18n'
   import { pageHeight } from '../../utils/pages'
-  import Icon from '../ui/Icon.svelte'
+  import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import { ui } from '../uiState.svelte'
   import PageThumbnail from './PageThumbnail.svelte'
   import { dropLineStyle, PageDrag } from '../panels/pageDrag.svelte'

@@ -220,7 +220,7 @@ test('Sheets phone charts keep recommendations data and format controls usable',
 })
 
 test('Sheets phone tables pivots slicers and timelines remain operable', async ({ page }) => {
-  const frame = await openSheet(page)
+  let frame = await openSheet(page)
   await ribbon(frame, 'Insert', 'Tables', /^Table$/)
   await expect(frame.locator('.status-msg')).toContainText(/table/i)
   await ribbon(frame, 'Insert', 'Tables', /^PivotTable$/)
@@ -249,7 +249,8 @@ test('Sheets phone tables pivots slicers and timelines remain operable', async (
   await expect(page.locator('.editor-panel:not([hidden]) .editor-loading')).toHaveCount(0, {
     timeout: 90000,
   })
-  await editor(page, 'sheets')
+  // the reopened file is a new tab: its frame, not the first tab's (editor() pins a tab's panel)
+  frame = await editor(page, 'sheets')
   await select(frame, 'F2')
   await ribbon(frame, 'Insert', 'Filters', 'Slicer')
   const picker = frame.getByRole('dialog', { name: 'Insert Slicer' })

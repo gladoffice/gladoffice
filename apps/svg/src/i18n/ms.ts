@@ -628,6 +628,18 @@ export default {
   'bones.attachedTo': 'Dilekatkan pada {name}',
   'bones.ikDrivenTrack': 'Diselesaikan oleh IK: trek putaran ini diabaikan selagi kekangan wujud',
   'bones.showBones': 'Tunjukkan tulang',
+  // Motion library (docs/spec/svg-asset-library.md, 10 and 11)
+  'bones.motion': 'Gerakan',
+  'bones.motionHint': 'Gerakan: animasikan watak bermula dari kepala main',
+  'bones.motion.idle': 'Berdiri',
+  'bones.motion.walk': 'Berjalan',
+  'bones.motion.run': 'Berlari',
+  'bones.motion.wave': 'Melambai',
+  'bones.motion.sit': 'Duduk',
+  'bones.motion.jump': 'Melompat',
+  'bones.motion.talk': 'Bercakap',
+  // Swatch panel (docs/spec/svg-asset-library.md, 12)
+  'swatches.panel': 'Swatch',
   'bones.load.malformedBones': '“project.bones” yang cacat diabaikan.',
   'bones.load.malformedBone': 'Tulang “{id}” yang cacat diabaikan.',
   'bones.load.malformedIk': '“project.ik” yang cacat diabaikan.',

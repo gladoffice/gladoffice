@@ -1,0 +1,70 @@
+{
+  "title": "FB2 gratis naar PDF omzetten, zonder upload | GladOffice",
+  "description": "Zet FictionBook (FB2) om naar PDF in je browser: A5, selecteerbare Latijnse en Cyrillische tekst, noten achteraan. Gratis, zonder upload, offline.",
+  "h1": "FB2 naar PDF omzetten",
+  "lead": "Maak van een FB2-boek een PDF die op elk apparaat opent en met vaste A5-pagina's afdrukt.",
+  "app": "ebook",
+  "why": {
+    "h2": "Waarom FB2 naar PDF omzetten",
+    "text": "Buiten e-bookapps openen weinig programma's FB2. Een PDF opent overal, behoudt zijn pagina's bij het afdrukken en is makkelijk te versturen naar iemand zonder e-bookreader."
+  },
+  "steps": [
+    {
+      "title": "Kies je FB2",
+      "text": "Druk op **E-book openen** op deze pagina en kies het `.fb2`-bestand, of sleep het naar het GladOffice-venster. Pak een `.fb2.zip` eerst uit in de [app Archief](apps/archive)."
+    },
+    {
+      "title": "Opslaan als PDF",
+      "text": "Kies Bestand › Opslaan als… en selecteer **PDF-document (.pdf)**."
+    },
+    {
+      "title": "Kies waar je het opslaat",
+      "text": "Sla de PDF op."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Elke sectie als hoofdstuk op een nieuwe pagina, met titels, motto's en gedichten."
+    },
+    {
+      "text": "De noten als eigen deel achteraan."
+    },
+    {
+      "text": "De in FB2 opgeslagen afbeeldingen."
+    },
+    {
+      "text": "Selecteerbare tekst in Carlito, een lettertype met Latijnse, Griekse en Cyrillische letters."
+    },
+    {
+      "text": "Titel, auteurs en taal in de PDF-eigenschappen."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Pagina's zijn A5, zwart op wit. Een alinea gaat in haar geheel naar de volgende pagina in plaats van te splitsen, tenzij ze hoger is dan een pagina."
+    },
+    {
+      "text": "Annotatie, genres en andere gegevens uit het titelblok van de FB2 worden niet afgedrukt."
+    },
+    {
+      "text": "Nootverwijzingen zijn niet aanklikbaar in de PDF en er zijn geen PDF-bladwijzers."
+    },
+    {
+      "text": "Elke pagina is ook een afbeelding van ongeveer 192 dpi, dus de PDF is veel groter dan de FB2."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Wordt Cyrillische tekst goed weergegeven?",
+      "a": "Ja. De codetabel van de FB2, zoals windows-1251, wordt van de eerste regel gelezen. De PDF wordt gezet in Carlito, dat Cyrillische letters bevat."
+    }
+  ],
+  "related": [
+    "convert/fb2-to-epub",
+    "convert/epub-to-pdf",
+    "convert/mobi-to-pdf",
+    "convert/azw3-to-pdf",
+    "formats/fb2",
+    "formats/pdf"
+  ]
+}

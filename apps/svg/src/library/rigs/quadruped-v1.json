@@ -1,0 +1,246 @@
+{
+  "id": "quadruped-v1",
+  "views": ["side"],
+  "bones": {
+    "root": {
+      "parent": null,
+      "required": true,
+      "parts": false
+    },
+    "body": {
+      "parent": "root",
+      "required": true,
+      "parts": true,
+      "dir": 0,
+      "tol": 25,
+      "next": "neck"
+    },
+    "neck": {
+      "parent": "body",
+      "required": true,
+      "parts": false,
+      "dir": -45,
+      "tol": 40,
+      "next": "head"
+    },
+    "head": {
+      "parent": "neck",
+      "required": true,
+      "parts": true,
+      "dir": 0,
+      "tol": 45,
+      "tip": true
+    },
+    "jaw": {
+      "parent": "head",
+      "required": false,
+      "parts": false,
+      "dir": 0,
+      "tol": 45,
+      "tip": true
+    },
+    "ear-l": {
+      "parent": "head",
+      "required": false,
+      "parts": false,
+      "tip": true
+    },
+    "ear-r": {
+      "parent": "head",
+      "required": false,
+      "parts": false,
+      "tip": true
+    },
+    "tail-1": {
+      "parent": "body",
+      "required": false,
+      "parts": false,
+      "next": "tail-2"
+    },
+    "tail-2": {
+      "parent": "tail-1",
+      "required": false,
+      "parts": false,
+      "tip": true
+    },
+    "upper-front-l": {
+      "parent": "body",
+      "required": true,
+      "parts": true,
+      "dir": 90,
+      "tol": 35,
+      "next": "lower-front-l"
+    },
+    "lower-front-l": {
+      "parent": "upper-front-l",
+      "required": true,
+      "parts": true,
+      "dir": 90,
+      "tol": 35,
+      "next": "paw-front-l"
+    },
+    "paw-front-l": {
+      "parent": "lower-front-l",
+      "required": true,
+      "parts": true,
+      "dir": 0,
+      "tol": 40,
+      "tip": true
+    },
+    "upper-hind-l": {
+      "parent": "body",
+      "required": true,
+      "parts": true,
+      "dir": 90,
+      "tol": 35,
+      "next": "lower-hind-l"
+    },
+    "lower-hind-l": {
+      "parent": "upper-hind-l",
+      "required": true,
+      "parts": true,
+      "dir": 90,
+      "tol": 35,
+      "next": "paw-hind-l"
+    },
+    "paw-hind-l": {
+      "parent": "lower-hind-l",
+      "required": true,
+      "parts": true,
+      "dir": 0,
+      "tol": 40,
+      "tip": true
+    },
+    "upper-front-r": {
+      "parent": "body",
+      "required": true,
+      "parts": true,
+      "dir": 90,
+      "tol": 35,
+      "next": "lower-front-r"
+    },
+    "lower-front-r": {
+      "parent": "upper-front-r",
+      "required": true,
+      "parts": true,
+      "dir": 90,
+      "tol": 35,
+      "next": "paw-front-r"
+    },
+    "paw-front-r": {
+      "parent": "lower-front-r",
+      "required": true,
+      "parts": true,
+      "dir": 0,
+      "tol": 40,
+      "tip": true
+    },
+    "upper-hind-r": {
+      "parent": "body",
+      "required": true,
+      "parts": true,
+      "dir": 90,
+      "tol": 35,
+      "next": "lower-hind-r"
+    },
+    "lower-hind-r": {
+      "parent": "upper-hind-r",
+      "required": true,
+      "parts": true,
+      "dir": 90,
+      "tol": 35,
+      "next": "paw-hind-r"
+    },
+    "paw-hind-r": {
+      "parent": "lower-hind-r",
+      "required": true,
+      "parts": true,
+      "dir": 0,
+      "tol": 40,
+      "tip": true
+    }
+  },
+  "ik": [
+    {
+      "id": "front-l-ik",
+      "bones": ["upper-front-l", "lower-front-l"],
+      "target": "paw-front-l-target",
+      "bend": "elbow-back"
+    },
+    {
+      "id": "front-r-ik",
+      "bones": ["upper-front-r", "lower-front-r"],
+      "target": "paw-front-r-target",
+      "bend": "elbow-back"
+    },
+    {
+      "id": "hind-l-ik",
+      "bones": ["upper-hind-l", "lower-hind-l"],
+      "target": "paw-hind-l-target",
+      "bend": "knee-forward"
+    },
+    {
+      "id": "hind-r-ik",
+      "bones": ["upper-hind-r", "lower-hind-r"],
+      "target": "paw-hind-r-target",
+      "bend": "knee-forward"
+    }
+  ],
+  "poses": {
+    "trot-reach": {
+      "views": ["side"],
+      "contact": ["paw-front-l", "paw-front-r", "paw-hind-l", "paw-hind-r"],
+      "bones": {
+        "upper-front-r": -28,
+        "lower-front-r": -4,
+        "paw-front-r": -12,
+        "upper-hind-l": -22,
+        "lower-hind-l": 8,
+        "paw-hind-l": -6,
+        "upper-front-l": 22,
+        "lower-front-l": 12,
+        "paw-front-l": 24,
+        "upper-hind-r": 26,
+        "lower-hind-r": -8,
+        "paw-hind-r": 26,
+        "tail-1": -10,
+        "head": -3
+      },
+      "body.y": 0.0
+    },
+    "trot-passing": {
+      "views": ["side"],
+      "contact": ["paw-front-r", "paw-hind-l"],
+      "bones": {
+        "upper-front-r": 2,
+        "upper-hind-l": 2,
+        "upper-front-l": -14,
+        "lower-front-l": 62,
+        "paw-front-l": 24,
+        "upper-hind-r": -20,
+        "lower-hind-r": 38,
+        "paw-hind-r": 20,
+        "tail-1": 8,
+        "head": 2
+      },
+      "body.y": -0.05
+    },
+    "sit": {
+      "views": ["side"],
+      "contact": ["paw-front-l", "paw-front-r", "paw-hind-l", "paw-hind-r"],
+      "bones": {
+        "body": -28,
+        "upper-hind-l": -70,
+        "upper-hind-r": -70,
+        "lower-hind-l": 100,
+        "lower-hind-r": 100,
+        "paw-hind-l": -30,
+        "paw-hind-r": -30,
+        "upper-front-l": 28,
+        "upper-front-r": 28,
+        "neck": 10
+      },
+      "body.y": 0.25
+    }
+  }
+}

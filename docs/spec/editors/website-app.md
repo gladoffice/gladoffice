@@ -53,6 +53,12 @@ Part of [editors.md](../editors.md).
     `form labels, values and options are escaped in HTML`,
     `form controls carry their fonts and colours through export`,
     `SVG draws form controls with their labels and initial state`.
+- **Calculated result** (Alpha, owner decision, 2026-11-17): the Form controls group ends
+  with **Calculated result**, a text box whose text is a formula over the page's number
+  inputs (their field names), recalculated as the visitor types, in the exported website
+  and app and in Present. The number input gains optional **min** and **max**. The whole
+  feature (formulas, errors, exports, the inline script) is one with Slides:
+  [presentation.md](presentation.md), Interactive slides; its acceptance lists the tests.
 - **Export:**
   - HTML in either format described under HTML export formats above, from File › Export
     design › HTML. Pages with auto layout export responsive (flexbox and media queries,

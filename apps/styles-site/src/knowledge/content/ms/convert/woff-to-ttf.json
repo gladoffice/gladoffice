@@ -1,0 +1,60 @@
+{
+  "title": "Tukar WOFF kepada TTF percuma dalam pelayar | GladOffice",
+  "description": "Ekstrak fon web WOFF kepada TTF atau OTF di dalamnya untuk dipasang. Setiap jadual dinyahmampat kepada bait asal. Percuma, tanpa muat naik atau akaun.",
+  "h1": "Tukar WOFF kepada TTF",
+  "lead": "Dapatkan semula fon desktop daripada fon web WOFF. Pelayar menyahmampat setiap jadual dan GladOffice membina semula fon daripadanya.",
+  "app": "font",
+  "why": {
+    "h2": "Mengapa tukar WOFF kepada TTF",
+    "text": "WOFF ialah pembungkus untuk web: komputer tidak memasangnya dan program reka bentuk tidak memuatkannya. Di dalamnya ialah fon TrueType atau OpenType biasa, dengan setiap jadual dimampatkan oleh zlib."
+  },
+  "steps": [
+    {
+      "title": "Buka WOFF anda",
+      "text": "Tekan **Buka Fon** pada halaman ini, kemudian pilih fail `.woff`. zlib pelayar sendiri mengekstraknya, dan paparan Maklumat menunjukkan nama serta lesen fon."
+    },
+    {
+      "title": "Simpan sebagai TTF",
+      "text": "Pilih Fail › Simpan Sebagai… dan pilih **Fon TrueType (.ttf)**, atau **Fon OpenType (.otf)** apabila itu satu-satunya pilihan bagi fon dengan garis bentuk CFF."
+    },
+    {
+      "title": "Simpan fail",
+      "text": "Pilih tempat simpanan. Tab kekal pada WOFF dan fail asal tidak berubah."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Setiap jadual fon, dinyahmampat kepada bait asalnya."
+    },
+    {
+      "text": "Jenis garis bentuk: TrueType memberikan TTF, CFF memberikan OTF."
+    },
+    {
+      "text": "Glif, arahan penajaman glif, pelarasan jarak pasangan aksara, ciri OpenType, nama dan teks lesen."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Blok metadata dan blok data peribadi WOFF ditinggalkan; ia bukan sebahagian fon."
+    },
+    {
+      "text": "Jumlah semak jadual dan pelarasan jumlah semak `head` ditulis semula untuk fail yang dibina semula."
+    },
+    {
+      "text": "Fail lebih besar kerana jadual tidak lagi dimampatkan."
+    }
+  ],
+  "related": [
+    "convert/woff2-to-ttf",
+    "convert/woff-to-woff2",
+    "formats/woff",
+    "formats/ttf",
+    "apps/font"
+  ],
+  "faq": [
+    {
+      "q": "Mengapa WOFF saya tidak dibuka?",
+      "a": "Apabila jadual tidak dinyahmampat kepada saiz yang dinyatakan WOFF, aplikasi melaporkan \"Fon rosak dan tidak boleh dibaca.\""
+    }
+  ]
+}

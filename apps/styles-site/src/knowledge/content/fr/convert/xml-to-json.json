@@ -1,0 +1,81 @@
+{
+  "title": "Convertir XML en JSON gratuit, sans envoi | GladOffice",
+  "description": "Transformez XML en JSON, avec les attributs comme clés @name et les éléments répétés comme tableaux. Gratuit, sans envoi. Règles exactes et pertes.",
+  "h1": "Convertir XML en JSON",
+  "lead": "Transformez un fichier, flux ou export XML en JSON utilisable dans un script ou une application web. La correspondance suit les règles fixes ci-dessous.",
+  "app": "text",
+  "why": {
+    "h2": "Pourquoi convertir XML en JSON",
+    "text": "De nombreux anciens systèmes, flux et exports produisent du XML, tandis que la plupart des API web et du code JavaScript utilisent JSON. La conversion vous évite de parcourir l’arbre XML dans votre code."
+  },
+  "steps": [
+    {
+      "title": "Ouvrez votre fichier XML",
+      "text": "Appuyez sur **Ouvrir Code et texte** sur cette page, puis choisissez Fichier › Ouvrir… et sélectionnez le fichier `.xml`, ou déposez-le dans la fenêtre."
+    },
+    {
+      "title": "Enregistrez en JSON",
+      "text": "Choisissez Fichier › Enregistrer sous…, puis **JSON (.json)** dans la liste Type de fichier."
+    },
+    {
+      "title": "Choisissez où l’enregistrer",
+      "text": "Le JSON est écrit dans un nouveau fichier ; l’onglet reste sur votre XML."
+    }
+  ],
+  "kept": [
+    {
+      "text": "L’élément racine, comme unique clé de l’objet JSON."
+    },
+    {
+      "text": "Les attributs, comme clés commençant par `@` : `id=\"1\"` devient `\"@id\": \"1\"`."
+    },
+    {
+      "text": "Les éléments enfants par leur nom. Les éléments du même nom deviennent un tableau."
+    },
+    {
+      "text": "Le texte, comme simple chaîne pour un élément ne contenant que du texte, ou comme `#text` à côté d’attributs et d’enfants."
+    },
+    {
+      "text": "Les sections CDATA, comme partie du texte de l’élément."
+    },
+    {
+      "text": "Les préfixes d’espace de noms, comme `dc:title`, et les attributs `xmlns` comme clés `@xmlns`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Chaque valeur est une chaîne. `<count>3</count>` devient `\"3\"`, pas le nombre 3."
+    },
+    {
+      "text": "Les commentaires, instructions de traitement et la déclaration du type de document sont supprimés."
+    },
+    {
+      "text": "Les espaces et sauts de ligne autour du texte sont retirés."
+    },
+    {
+      "text": "Dans un contenu mixte, comme un paragraphe contenant `<b>`, les morceaux de texte sont réunis dans un seul `#text`, et leur position parmi les éléments enfants est perdue."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Un élément ou un tableau",
+      "paragraphs": [
+        "Un élément présent une seule fois devient un objet ou une chaîne. Si le même nom apparaît au moins deux fois sous un même parent, il devient un tableau. Deux XML de même structure peuvent donc donner des JSON différents : une liste avec un seul `<book>` donne un objet, une liste avec deux donne un tableau. Le code qui lit le JSON doit accepter les deux."
+      ]
+    }
+  ],
+  "related": [
+    "convert/json-to-xml",
+    "convert/yaml-to-json",
+    "convert/json-to-yaml",
+    "formats/xml",
+    "formats/json",
+    "apps/text"
+  ],
+  "faq": [
+    {
+      "q": "Que se passe-t-il si le XML n’est pas bien formé ?",
+      "a": "Rien n’est écrit. La ligne d’état affiche `Non enregistré en JSON :` suivi du message de l’analyseur du navigateur, qui indique la ligne et la colonne."
+    }
+  ]
+}

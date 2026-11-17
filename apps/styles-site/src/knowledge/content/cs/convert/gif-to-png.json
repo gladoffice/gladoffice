@@ -1,0 +1,56 @@
+{
+  "title": "GIF na PNG zdarma, bez nahrávání | GladOffice",
+  "description": "Převeďte GIF na bezeztrátové PNG na vlastním zařízení. Barvy a průhlednost zůstanou; všechny snímky animace jako PNG v ZIP. Zdarma, bez účtu.",
+  "h1": "Převod GIF na PNG",
+  "lead": "Převeďte GIF na PNG s přesně stejnými barvami.",
+  "app": "image",
+  "why": {
+    "h2": "Proč převádět GIF na PNG",
+    "text": "PNG nahradil GIF pro statickou webovou grafiku: je také bezeztrátový, často menší a po úpravách podporuje více než 256 barev a plynulou průhlednost. Převod statického GIF na PNG umožní další práci bez omezení GIF."
+  },
+  "steps": [
+    {
+      "title": "Otevřete GIF",
+      "text": "Stiskněte **Otevřít Obrázek** na této stránce, zvolte Soubor › Otevřít… a vyberte `.gif`. Animovaný GIF se otevře s vrstvou pro každý snímek, první snímek dole."
+    },
+    {
+      "title": "Uložte jako PNG",
+      "text": "Pro jeden obrázek zvolte Soubor › Uložit jako…, v **Uložit jako typ** vyberte **Obrázek PNG (.png)** a místo uložení. Pro všechny snímky animace zvolte místo toho Soubor › Exportovat vrstvy jako obrázky."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Každá barva GIF přesně, protože PNG je bezeztrátový."
+    },
+    {
+      "text": "Průhledné pixely zůstanou průhledné."
+    }
+  ],
+  "changes": [
+    {
+      "text": "PNG obsahuje jeden obrázek. Uložit jako sloučí viditelné vrstvy, takže v animaci uvidíte horní snímek a pod ním ostatní tam, kde je průhledný. Pro uložení jednoho snímku nejprve ostatní vrstvy skryjte."
+    },
+    {
+      "text": "Exportovat snímky… zapíše každou vrstvu jako `frame-001.png`, `frame-002.png` atd. do jednoho ZIP. Časování snímků GIF se nezachová."
+    },
+    {
+      "text": "PNG může být o něco větší či menší než GIF podle obrázku."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Animované GIF",
+      "paragraphs": [
+        "PNG obsahuje jeden obrázek, takže animaci nelze převést na jediný PNG. Aplikace Obrázek otevírá každý snímek animovaného GIF jako vlastní vrstvu: každá obsahuje celý obrázek v daném snímku. **Soubor › Exportovat vrstvy jako obrázky** uloží všechny vrstvy jako očíslované PNG do jednoho ZIP.",
+        "Aplikace Obrázek umí také vytvořit animovaný GIF: každá viditelná vrstva se stane snímkem po 100 ms, opakovaně ve smyčce."
+      ]
+    }
+  ],
+  "related": [
+    "convert/png-to-jpg",
+    "convert/webp-to-png",
+    "convert/bmp-to-png",
+    "formats/gif",
+    "formats/png"
+  ]
+}

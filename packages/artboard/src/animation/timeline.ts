@@ -152,6 +152,7 @@ export function previewTimeline(
     duration: number
     path?: string
     params?: ElementAnimation['params']
+    easing?: ElementAnimation['easing']
   },
   ctx: TimelineContext = DEFAULT_CONTEXT,
 ): Timeline {
@@ -177,7 +178,7 @@ export function previewTimeline(
     const step: Step = { id, effect: a.effect, duration: a.duration, delay: 0 }
     if (a.path) step.path = a.path
     if (a.effect === 'count-up' && el.type === 'text') {
-      const count = countUpFrames(el.text, a.duration)
+      const count = countUpFrames(el.text, a.duration, a.easing)
       if (count) step.count = count
     }
     // an effect on a chart's parts previews on them (batch 2)

@@ -40,7 +40,7 @@
     ElementType,
     Page,
   } from '../../types'
-  import Icon from '../ui/Icon.svelte'
+  import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import Segmented from '../ui/Segmented.svelte'
   import AutoAnimate from './animate/AutoAnimate.svelte'
   import EffectTiming from './animate/EffectTiming.svelte'

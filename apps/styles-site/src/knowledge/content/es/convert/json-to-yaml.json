@@ -1,0 +1,79 @@
+{
+  "title": "Conversor JSON a YAML gratis, sin subir archivos | GladOffice",
+  "description": "Convierte JSON a YAML con las mismas claves, orden y valores. Gratis, en tu navegador. Qué cambia y qué lectores YAML pueden interpretarlo de otra forma.",
+  "h1": "Convertir JSON a YAML",
+  "lead": "Convierte JSON a YAML para un archivo de configuración, un flujo de CI o un manifiesto Kubernetes. Las claves conservan su orden.",
+  "app": "text",
+  "why": {
+    "h2": "Por qué convertir JSON a YAML",
+    "text": "Muchas herramientas usan YAML para sus ajustes: Docker Compose, Kubernetes, GitHub Actions y archivos OpenAPI, entre otras. YAML es más fácil de leer que JSON, no necesita llaves ni comillas en la mayoría del texto y permite comentarios."
+  },
+  "steps": [
+    {
+      "title": "Abre tu archivo JSON",
+      "text": "Pulsa **Abrir Código y texto** en esta página, elige Archivo › Abrir… y selecciona el archivo `.json`, o suéltalo en la ventana."
+    },
+    {
+      "title": "Guarda como YAML",
+      "text": "Elige Archivo › Guardar como… y **YAML (.yaml)** en la lista Guardar como tipo."
+    },
+    {
+      "title": "Elige dónde guardarlo",
+      "text": "La pestaña pasa a mostrar el nuevo archivo YAML."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Todas las claves y valores, con la misma anidación."
+    },
+    {
+      "text": "El orden de las claves."
+    },
+    {
+      "text": "Números, `true`, `false` y `null` como valores YAML del mismo tipo."
+    },
+    {
+      "text": "Las matrices como listas `- ` y los objetos como bloques con sangría, dos espacios por nivel."
+    },
+    {
+      "text": "El texto con saltos de línea, escrito como bloque `|` para que cada línea siga siendo legible."
+    }
+  ],
+  "changes": [
+    {
+      "text": "El texto largo se reparte en varias líneas. El valor es el mismo."
+    },
+    {
+      "text": "Textos como `yes` y fechas como `2024-01-02` se escriben sin comillas. Los lectores YAML 1.2 los leen como texto, pero los YAML 1.1, como PyYAML, leen `yes` como verdadero y la fecha como fecha."
+    },
+    {
+      "text": "Los enteros de más de 15 o 16 dígitos pierden sus últimos dígitos porque el JSON se lee como números JavaScript."
+    },
+    {
+      "text": "El archivo se escribe como UTF-8 con finales de línea LF."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Comentarios",
+      "paragraphs": [
+        "JSON no tiene comentarios, así que el YAML no los tiene al principio. Puedes añadir comentarios `#` en Código y texto justo después de convertir.",
+        "Un JSON que ya contenga comentarios, como algunos archivos de configuración de editores, no es JSON válido y no se convierte. Elimina primero los comentarios."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "¿Qué ocurre si mi JSON tiene un error?",
+      "a": "No se escribe nada. La línea de estado muestra `No se guardó como YAML:` seguido del mensaje del analizador, para que encuentres y corrijas el error."
+    }
+  ],
+  "related": [
+    "convert/yaml-to-json",
+    "convert/json-to-toml",
+    "convert/json-to-xml",
+    "formats/json",
+    "formats/yaml",
+    "apps/text"
+  ]
+}

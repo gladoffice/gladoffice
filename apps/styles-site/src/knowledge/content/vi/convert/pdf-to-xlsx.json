@@ -1,0 +1,73 @@
+{
+  "title": "Đổi PDF sang Excel miễn phí trong trình duyệt | GladOffice",
+  "description": "Chuyển bảng PDF thành ô Excel trên thiết bị. Số, phần trăm và tiền tệ thành số thật. Miễn phí trong trình duyệt, không tải lên.",
+  "h1": "Đổi PDF sang Excel",
+  "lead": "Lấy bảng PDF vào sổ `.xlsx` để sắp xếp và tính toán.",
+  "app": "pdf",
+  "why": {
+    "h2": "Vì sao đổi PDF sang Excel",
+    "text": "Sao kê ngân hàng, bảng giá, báo cáo thường là PDF. Chép bảng bằng tay chậm, dễ sai. Trong bảng tính, bạn có thể sắp xếp, lọc và cộng số."
+  },
+  "steps": [
+    {
+      "title": "Mở PDF",
+      "text": "Bấm **Mở PDF** trên trang này, rồi chọn **Mở PDF** hoặc thả `.pdf` vào cửa sổ."
+    },
+    {
+      "title": "Chuyển sang Excel",
+      "text": "Chọn Chuyển đổi › Sang Excel. Bạn thấy trang đang chuyển và có thể hủy."
+    },
+    {
+      "title": "Lưu sổ làm việc",
+      "text": "Chọn nơi lưu `<name>.xlsx`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Bảng thành lưới ô, giữ ô gộp, đường viền và màu tô."
+    },
+    {
+      "text": "Số, phần trăm, số tiền có ký hiệu tiền tệ thành số thật cùng định dạng phù hợp để công thức tính được."
+    },
+    {
+      "text": "Mã có số 0 ở đầu, số điện thoại và ngày được giữ dưới dạng văn bản, đúng như khi in."
+    },
+    {
+      "text": "Văn bản ngoài bảng vào cột A theo thứ tự trang."
+    },
+    {
+      "text": "Đầu, chân trang lặp thành đầu và chân trang in của từng trang tính."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Mỗi trang thành trang tính riêng, tên Trang 1, Trang 2 v.v."
+    },
+    {
+      "text": "Sao kê có bảng kéo qua nhiều trang cùng cột được đưa vào một trang tính, bỏ hàng tiêu đề lặp."
+    },
+    {
+      "text": "Trang quét không được nhận dạng: thay ô bằng ghi chú một dòng. Chạy Chuyển đổi › Nhận dạng văn bản trước."
+    },
+    {
+      "text": "Bỏ ảnh, biểu đồ, hình vẽ; tổng là số thuần, không phải công thức."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Cách tìm bảng",
+      "paragraphs": [
+        "PDF không chứa cấu trúc bảng, chỉ có văn bản và đường nét ở các vị trí trên trang. Bộ chuyển đổi tìm bảng từ các đường viền được vẽ, hoặc từ văn bản thẳng hàng theo cột nếu không có viền. Ứng dụng chấp nhận bỏ sót bảng thay vì chia văn bản thông thường thành các ô, nên bảng có bố cục thiếu chặt chẽ có thể vẫn là các dòng văn bản trong cột A.",
+        "Nếu PDF không có bảng, sổ chứa chữ ở cột A."
+      ]
+    }
+  ],
+  "related": [
+    "convert/pdf-to-docx",
+    "convert/pdf-to-pptx",
+    "convert/xlsx-to-pdf",
+    "convert/xlsx-to-csv",
+    "formats/xlsx",
+    "formats/pdf"
+  ]
+}

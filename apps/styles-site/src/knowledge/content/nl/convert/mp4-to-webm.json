@@ -1,0 +1,72 @@
+{
+  "title": "MP4 gratis naar WebM omzetten, zonder upload | GladOffice",
+  "description": "Codeer MP4 op je apparaat opnieuw als licentievrije WebM voor je webpagina. VP9-, AV1- of VP8-video met Opus-audio. Gratis, zonder upload of account.",
+  "h1": "MP4 naar WebM omzetten",
+  "lead": "Maak een WebM-kopie van MP4 voor een webpagina of site die WebM vraagt.",
+  "app": "video",
+  "why": {
+    "h2": "Waarom MP4 naar WebM omzetten",
+    "text": "WebM gebruikt alleen codecs zonder licentiekosten en speelt zonder plug-ins in browsers. Webontwikkelaars bieden vaak WebM naast MP4 aan in een video-element. Sommige sites en tools accepteren alleen WebM."
+  },
+  "steps": [
+    {
+      "title": "Kies je MP4",
+      "text": "Druk op **Video openen** op deze pagina en kies het `.mp4`-bestand. Het opent en speelt in de app Video."
+    },
+    {
+      "title": "Markeer eventueel een deel",
+      "text": "Druk op **Begin instellen** en **Einde instellen** om alleen een deel te bewaren. Kortere video's worden sneller gecodeerd."
+    },
+    {
+      "title": "Opslaan als WebM",
+      "text": "Kies Bestand › Opslaan als…, selecteer **WebM-video (.webm)** bij Opslaan als type en kies waar je het opslaat."
+    }
+  ],
+  "kept": [
+    {
+      "text": "De beeldafmetingen van de video."
+    },
+    {
+      "text": "De duur van de video of het gemarkeerde deel."
+    },
+    {
+      "text": "Het geluid, opnieuw gecodeerd als Opus waar je browser dat kan."
+    }
+  ],
+  "changes": [
+    {
+      "text": "WebM kan geen H.264 of H.265 bevatten. Zulk beeld wordt dus altijd opnieuw gecodeerd: als VP9 als je browser dat kan, anders AV1 en anders VP8. Er gaat wat kwaliteit verloren."
+    },
+    {
+      "text": "AAC-audio past evenmin in WebM. Als je browser geen Opus of Vorbis kan coderen, wordt WebM zonder geluid geschreven."
+    },
+    {
+      "text": "Coderen kost tijd: met WebCodecs zo snel als je apparaat toelaat, zonder WebCodecs even lang als de video duurt."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Welke browsers WebM kunnen schrijven",
+      "paragraphs": [
+        "Bij het openen vraagt de app Video je browser of die VP9, VP8 of AV1 op het videoformaat kan coderen, voor deze controle maximaal 1080p. Eerst via WebCodecs, daarna via de recorder. WebM staat alleen in Opslaan als als een van beide werkt. Geanimeerde GIF staat er altijd."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Is WebM kleiner dan MP4?",
+      "a": "Dat hangt van codec en bitsnelheid af, niet van de container. VP9 en AV1 geven bij dezelfde kwaliteit vaak een kleiner bestand dan H.264, maar opnieuw coderen kost ook kwaliteit."
+    },
+    {
+      "q": "Kan ik de kwaliteit of codec kiezen?",
+      "a": "Nee. De app Video heeft geen kwaliteits- of codecinstelling. Ze gebruikt de eerste codec die je browser codeert, in de volgorde VP9, AV1, VP8."
+    }
+  ],
+  "related": [
+    "convert/webm-to-mp4",
+    "convert/mp4-to-gif",
+    "convert/mov-to-mp4",
+    "formats/mp4",
+    "formats/webm"
+  ]
+}

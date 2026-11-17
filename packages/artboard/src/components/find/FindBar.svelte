@@ -13,7 +13,7 @@
   } from '../../find/find'
   import { parseCellId } from '../../utils/table'
   import { toast } from '../overlays.svelte'
-  import Icon from '../ui/Icon.svelte'
+  import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import IconBtn from '../ui/IconBtn.svelte'
   import { ui } from '../uiState.svelte'
 
