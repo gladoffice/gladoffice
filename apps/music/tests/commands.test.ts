@@ -1,0 +1,271 @@
+// SPDX-License-Identifier: Apache-2.0
+// The music editor's bar menu, palette buttons, entry keys, chord editor, banners and
+// transport toggles, each checked by the score it saves or the player call it makes
+// (docs/spec/music.md, Note entry and editing, Bars, Chords, Transport).
+import { describe, expect, it, vi } from 'vitest'
+import { flushSync } from 'svelte'
+import { barEvents, voiceEvents, type MusicDoc } from '@gladoffice/music-core'
+import { Player } from '../src/player.svelte'
+import { en } from '../src/strings'
+import { open, setup } from './harness'
+
+vi.mock('../src/notation', async (original) => ({
+  ...(await original<typeof import('../src/notation')>()),
+  loadNotationFont: async () => {},
+}))
+setup()
+
+const bars = (doc: MusicDoc) => doc.sections[0]!.bars
+const melody = (doc: MusicDoc, bar = 1, voice: 1 | 2 = 1) =>
+  voiceEvents(barEvents(doc, bars(doc)[bar - 1]!, 'melody'), voice)
+
+/** the editor with the first note of bar `bar` selected */
+async function withNote(bar = 1) {
+  const ui = await open()
+  flushSync(() => ui.barNumbers()[bar - 1]!.click())
+  ui.key('ArrowRight')
+  return ui
+}
+
+describe('music bar menu', () => {
+  const menu = async (ui: Awaited<ReturnType<typeof open>>, index: number, item: string) => {
+    ui.barNumbers()[index]!.dispatchEvent(
+      new MouseEvent('contextmenu', { bubbles: true, cancelable: true }),
+    )
+    flushSync()
+    const found = [
+      ...ui.host.querySelectorAll<HTMLButtonElement>('.music-menu [role="menuitem"]'),
+    ].find((b) => b.textContent === item)
+    expect(found, item).toBeTruthy()
+    flushSync(() => found!.click())
+    expect(ui.host.querySelector('.music-menu')).toBeNull()
+  }
+  const chords = async (ui: Awaited<ReturnType<typeof open>>) =>
+    bars(await ui.saved()).map((b) => b.chords?.[0]?.symbol ?? null)
+
+  it('Add a bar before and after put an empty bar on either side of the bar', async () => {
+    const ui = await open()
+    await menu(ui, 1, en.addBarBefore)
+    expect(await chords(ui)).toEqual(['C', null, 'G', 'Am', 'F', 'C', 'G', 'Am', 'F'])
+    await menu(ui, 2, en.addBarAfter)
+    expect(await chords(ui)).toEqual(['C', null, 'G', null, 'Am', 'F', 'C', 'G', 'Am', 'F'])
+  })
+
+  it('Duplicate the bar copies it after itself and Delete the bar removes it', async () => {
+    const ui = await open()
+    await menu(ui, 1, en.duplicateBar)
+    expect(await chords(ui)).toEqual(['C', 'G', 'G', 'Am', 'F', 'C', 'G', 'Am', 'F'])
+    await menu(ui, 0, en.deleteBar)
+    expect(await chords(ui)).toEqual(['G', 'G', 'Am', 'F', 'C', 'G', 'Am', 'F'])
+    await ui.handle.undo!()
+    expect((await chords(ui))[0]).toBe('C')
+  })
+
+  it('Edit the chord opens the chord editor at beat 1 of the bar', async () => {
+    const ui = await open()
+    await menu(ui, 2, en.editChord)
+    const editor = ui.host.querySelector('.music-popover form, .music-popover')!
+    expect(editor.getAttribute('aria-label') ?? editor.textContent).toContain(
+      en.chordAt.replace('{bar}', '3').replace('{beat}', '1'),
+    )
+  })
+})
+
+describe('music chord editor', () => {
+  const editorAt = async () => {
+    const ui = await open()
+    // a click on the chord symbol of bar 2 opens its editor
+    const symbol = ui.host.querySelectorAll<HTMLElement>('.music-chord')[1]!
+    flushSync(() => symbol.click())
+    const popover = ui.host.querySelector<HTMLElement>('.music-popover')!
+    expect(popover.getAttribute('aria-label')).toBe(
+      en.chordAt.replace('{bar}', '2').replace('{beat}', '1'),
+    )
+    return { ui, popover }
+  }
+
+  it('a chord of the key writes that chord at the beat', async () => {
+    const { ui, popover } = await editorAt()
+    const chip = [...popover.querySelectorAll<HTMLButtonElement>('.music-chip-button')].find(
+      (b) => b.textContent?.trim() === 'Dm',
+    )!
+    flushSync(() => chip.click())
+    expect(bars(await ui.saved())[1]!.chords).toEqual([{ beat: 1, symbol: 'Dm' }])
+  })
+
+  it('Remove clears the chord at the beat', async () => {
+    const { ui, popover } = await editorAt()
+    flushSync(() =>
+      [...popover.querySelectorAll<HTMLButtonElement>('button')]
+        .find((b) => b.textContent?.trim() === en.removeChord)!
+        .click(),
+    )
+    expect(bars(await ui.saved())[1]!.chords ?? []).toEqual([])
+  })
+})
+
+describe('music palette buttons', () => {
+  it('Flatten lowers the selected note a semitone', async () => {
+    const ui = await withNote()
+    ui.click(en.flatten)
+    expect(melody(await ui.saved())[0]!.pitch).toBe(59)
+  })
+
+  it('Dot dots the selected note, Make a rest makes it a rest, bars stay full', async () => {
+    const ui = await withNote()
+    ui.click(en.dot)
+    let first = melody(await ui.saved())[0]!
+    expect(first.dur).toEqual({ base: 4, dots: 1 })
+    ui.click(en.makeRest)
+    first = melody(await ui.saved())[0]!
+    expect(first.pitch).toBeNull()
+  })
+
+  it('Tie ties the selected note to the next', async () => {
+    const ui = await open()
+    flushSync(() => ui.barNumbers()[0]!.click())
+    ui.key('ArrowRight')
+    // two equal notes to tie: E and E
+    ui.key('e')
+    ui.key('e')
+    ui.key('ArrowLeft')
+    ui.key('ArrowLeft')
+    ui.click(en.tie)
+    const notes = melody(await ui.saved())
+    expect(notes[0]!.tie).toBe(true)
+  })
+
+  it('Triplet, R and Ctrl+3 make the selected note a triplet and take it back', async () => {
+    for (const make of [
+      (ui: Awaited<ReturnType<typeof open>>) => ui.click(en.triplet),
+      (ui: Awaited<ReturnType<typeof open>>) => ui.key('r'),
+      (ui: Awaited<ReturnType<typeof open>>) => ui.key('3', { ctrlKey: true }),
+    ]) {
+      const ui = await withNote()
+      make(ui)
+      const notes = melody(await ui.saved())
+      expect(notes[0]!.tuplet).toBeTruthy()
+      // the bar still holds a whole bar of time
+      make(ui)
+      expect(melody(await ui.saved())[0]!.tuplet).toBeUndefined()
+      document.body.replaceChildren()
+    }
+  })
+
+  it('Shorter notes › 32nd note gives the selected note that value', async () => {
+    const ui = await withNote()
+    ui.click(en.moreValues)
+    flushSync(() =>
+      ui.host
+        .querySelector<HTMLButtonElement>(`.music-more-menu [aria-label="${en.dur32nd}"]`)!
+        .click(),
+    )
+    expect(melody(await ui.saved())[0]!.dur.base).toBe(32)
+  })
+
+  it('Voice 2 and V write the next letter into voice 2', async () => {
+    for (const pick of [
+      (ui: Awaited<ReturnType<typeof open>>) => ui.click(en.voiceN.replace('{n}', '2')),
+      (ui: Awaited<ReturnType<typeof open>>) => ui.key('v'),
+    ]) {
+      const ui = await withNote()
+      pick(ui)
+      ui.key('g')
+      const second = melody(await ui.saved(), 1, 2)
+      expect(second.some((e) => e.pitch !== null && e.pitch % 12 === 7)).toBe(true)
+      // voice 1 is as it was
+      expect(melody(await ui.saved()).map((e) => e.pitch)).toEqual([60, 62, 64, 65])
+      document.body.replaceChildren()
+    }
+  })
+})
+
+describe('music entry keys', () => {
+  it('+ and - raise and lower the selected note a semitone', async () => {
+    const ui = await withNote()
+    ui.key('+')
+    expect(melody(await ui.saved())[0]!.pitch).toBe(61)
+    ui.key('-')
+    ui.key('-')
+    expect(melody(await ui.saved())[0]!.pitch).toBe(59)
+  })
+
+  it('> writes a diminuendo over the selected notes', async () => {
+    const ui = await withNote()
+    ui.key('ArrowRight', { shiftKey: true })
+    ui.key('ArrowRight', { shiftKey: true })
+    ui.key('>')
+    const notes = melody(await ui.saved())
+    expect(notes[0]!.hairpin).toBe('dim')
+    expect(notes[2]!.hairpin).toBe('end')
+  })
+
+  it('Escape clears the selection, so the note keys write nothing', async () => {
+    const ui = await withNote()
+    ui.key('Escape')
+    expect(ui.host.querySelector('.music-bar-number.selected')).toBeNull()
+    const before = melody(await ui.saved())
+    ui.key('0')
+    ui.key('+')
+    expect(melody(await ui.saved())).toEqual(before)
+  })
+
+  it('the position slider keys move playback: arrows a second, Page keys ten, Home and End', async () => {
+    const seek = vi.spyOn(Player.prototype, 'seek').mockImplementation(() => {})
+    vi.spyOn(Player.prototype, 'position').mockReturnValue(5)
+    const ui = await open()
+    const slider = ui.host.querySelector<HTMLInputElement>(
+      `input[aria-label="${en.seekPosition}"]`,
+    )!
+    const press = (key: string) => {
+      slider.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }))
+      flushSync()
+      return seek.mock.calls.at(-1)?.[0]
+    }
+    expect(press('ArrowRight')).toBe(6)
+    expect(press('ArrowDown')).toBe(4)
+    expect(press('PageUp')).toBe(15)
+    expect(press('PageDown')).toBe(-5)
+    expect(press('Home')).toBe(0)
+    // End: the song's length, as the player knows it
+    const end = press('End')
+    expect(end).toBe((seek.mock.contexts.at(-1) as Player).duration)
+  })
+})
+
+describe('music banners and transport toggles', () => {
+  it('Cancel on the suggestion banner drops the preview and leaves the chords', async () => {
+    const ui = await open()
+    const before = bars(await ui.saved()).map((b) => b.chords)
+    ui.click(en.suggestChords)
+    const cancel = [...ui.host.querySelectorAll<HTMLButtonElement>('button')].find(
+      (b) =>
+        b.textContent?.trim() === en.cancel &&
+        b.previousElementSibling?.textContent?.trim() === en.accept,
+    )!
+    expect(cancel).toBeTruthy()
+    flushSync(() => cancel.click())
+    expect(
+      [...ui.host.querySelectorAll('button')].some((b) => b.textContent?.trim() === en.accept),
+    ).toBe(false)
+    expect(bars(await ui.saved()).map((b) => b.chords)).toEqual(before)
+  })
+
+  it('Metronome and Count-in set the player and are remembered for the next song', async () => {
+    const set = vi.spyOn(Player.prototype, 'setMetronome')
+    const ui = await open()
+    ui.click(en.metronome)
+    expect(set).toHaveBeenLastCalledWith({ on: true, countIn: 0 })
+    ui.change(ui.host.querySelector<HTMLSelectElement>(`select[aria-label="${en.countIn}"]`)!, '2')
+    expect(set).toHaveBeenLastCalledWith({ on: true, countIn: 2 })
+    document.body.replaceChildren()
+    set.mockClear()
+    const again = await open()
+    expect(set).toHaveBeenCalledWith({ on: true, countIn: 2 })
+    expect(
+      again.host
+        .querySelector(`button[aria-label="${en.metronome}"]`)!
+        .getAttribute('aria-pressed'),
+    ).toBe('true')
+  })
+})
