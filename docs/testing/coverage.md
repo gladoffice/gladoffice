@@ -99,6 +99,7 @@ The guard runs in the push tier's checks.
 
 | Area    | Commands | Covered | Partial | Missing | Exempt |
 | ------- | -------: | ------: | ------: | ------: | -----: |
-| **All** |    **0** |   **0** |   **0** |   **0** |  **0** |
+| docs    |      599 |     502 |      84 |      13 |      0 |
+| **All** |  **599** | **502** |  **84** |  **13** |  **0** |
 
 <!-- coverage-counts:end -->
