@@ -3562,10 +3562,9 @@
       "tests": [
         "apps/sheets/tests/ribbon-review-notes.test.ts › note-delete deletes the note at the active cell for the grid and the save",
         "apps/sheets/tests/ribbon-review-notes.test.ts › note-delete on a demo workbook (no file) runs Univer delete-note",
-        "apps/sheets/tests/ribbon-review-notes.test.ts › BUG: Undo after note-delete brings the note back"
+        "apps/sheets/tests/ribbon-review-notes.test.ts › Undo after note-delete brings the note back"
       ],
-      "status": "partial",
-      "note": "BUG: set_note text:null deletes through the note facade (Range.deleteNote), which takes no undo step, so Undo does not bring the deleted note back; Undo test kept as it.fails."
+      "status": "covered"
     },
     {
       "id": "ribbon.note-next",

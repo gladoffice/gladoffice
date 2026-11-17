@@ -659,19 +659,26 @@ export async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
   } else if (op.op === 'set_note') {
     const target = sheetById(op.sheetId)
     const noteRange = target.getRange(op.address)
-    if (op.text === null) {
-      noteRange.deleteNote()
-    } else {
-      const cell = parseAddress(op.address)
-      noteRange.createOrUpdateNote({
-        id: `note-${op.sheetId}-${cell.row}-${cell.column}`,
-        row: cell.row,
-        col: cell.column,
-        width: 220,
-        height: 90,
-        note: op.text,
-      })
+    // The note facade writes mutations without history: take one undo step (sheets-agent.md, Undo).
+    const before = noteRange.getNote()
+    const cell = parseAddress(op.address)
+    const after =
+      op.text === null
+        ? null
+        : {
+            id: `note-${op.sheetId}-${cell.row}-${cell.column}`,
+            row: cell.row,
+            col: cell.column,
+            width: 220,
+            height: 90,
+            note: op.text,
+          }
+    const showNote = (note: typeof before) => () => {
+      if (note) noteRange.createOrUpdateNote(note)
+      else if (noteRange.getNote()) noteRange.deleteNote()
     }
+    showNote(after)()
+    pushVisualUndo(runtime, { undo: showNote(before && { ...before }), redo: showNote(after) })
   } else {
     const edit = await buildAiChartEdit(ctx.visualContext(), state, workbook, op)
     run.assertCurrent()

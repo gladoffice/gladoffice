@@ -80,29 +80,24 @@ describe('Review notes on an opened file', () => {
     ])
   })
 
-  // BUG: set_note deletes through the note facade, whose delete takes no undo step,
-  // so Undo does not bring the note back (every op is one undo step:
-  // docs/spec/sheets-agent.md, Editor operations).
-  it.fails(
-    'BUG: Undo after note-delete brings the note back for the grid and the save',
-    async () => {
-      const { f } = await withNotes([
-        ['B2', 'check this'],
-        ['D4', 'keep me'],
-      ])
-      f.select('B2')
-      await f.run('note-delete')
-      expect(live(f)).toEqual([[3, 3, 'keep me']])
-      await undo(f)
-      expect(live(f)).toContainEqual([1, 1, 'check this'])
-      expect(collectNoteStates(f.runtime, f.state)[0]?.notes).toContainEqual({
-        row: 1,
-        column: 1,
-        author: '',
-        text: 'check this',
-      })
-    },
-  )
+  // set_note takes one undo step (docs/spec/sheets-agent.md, Undo).
+  it('Undo after note-delete brings the note back for the grid and the save', async () => {
+    const { f } = await withNotes([
+      ['B2', 'check this'],
+      ['D4', 'keep me'],
+    ])
+    f.select('B2')
+    await f.run('note-delete')
+    expect(live(f)).toEqual([[3, 3, 'keep me']])
+    await undo(f)
+    expect(live(f)).toContainEqual([1, 1, 'check this'])
+    expect(collectNoteStates(f.runtime, f.state)[0]?.notes).toContainEqual({
+      row: 1,
+      column: 1,
+      author: '',
+      text: 'check this',
+    })
+  })
 
   it('note-delete on a demo workbook (no file) runs Univer delete-note on the selection', async () => {
     const { f, executed } = await withNotes([['B2', 'demo note']])
