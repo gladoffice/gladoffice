@@ -45,6 +45,18 @@
     at = target;
   }
 
+  /**
+   * Opens at a right-click. Where the browser fires `contextmenu` on the press (Linux),
+   * the release would light-dismiss the menu at once, so it opens after the release
+   * (docs/spec/editors/pdf.md, page thumbnails).
+   */
+  export function openAtPointer(event: MouseEvent) {
+    const point = { x: event.clientX, y: event.clientY };
+    if (event.buttons)
+      window.addEventListener('pointerup', () => setTimeout(() => open(point)), { once: true });
+    else open(point);
+  }
+
   export function close() {
     menu?.hidePopover();
   }
