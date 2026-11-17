@@ -3,9 +3,10 @@
  * The grid stays light in both UI themes, like Excel's white sheet (docs/spec/shell.md,
  * UI consistency: the document canvas is always light). Univer's dark mode darkens its
  * own interface (formula bar, sheet tabs, menus) and, through the canvas colour service,
- * inverts every colour it paints on the grid: cells, gridlines, headers and the cell
- * editor. Painting each colour as it is keeps the grid as it looks in light mode while
- * the interface around it follows the theme.
+ * inverts every colour it paints on a canvas: cells, gridlines, headers, the cell editor
+ * and the formula bar's field. Painting each colour as it is keeps the grid as it looks in
+ * light mode while the interface around it follows the theme; the empty cells, which the
+ * canvas leaves transparent, show the white paper styles.css puts behind it.
  */
 import { ICanvasColorService } from '@univerjs/engine-render'
 

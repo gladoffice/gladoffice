@@ -4319,6 +4319,13 @@ textarea:focus {
 
 /* View > Formula Bar toggle: an app-level setting (not in the file), hiding
    Univer's formula-bar row; the flex workbench reflows the grid below. */
+/* The grid is white paper in both themes (shell.md, UI consistency; light-canvas.ts paints
+   its colours as they are): the canvas leaves empty cells transparent over this section,
+   which Univer's dark mode fills with its own grey. */
+#univer-container section:has(> canvas[data-u-comp='render-canvas']) {
+  background-color: var(--sheets-paper) !important;
+}
+
 #univer-container.formula-bar-hidden [data-u-comp='formula-bar'] {
   display: none;
 }

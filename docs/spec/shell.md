@@ -2658,8 +2658,11 @@ Acceptance:
   menus take the shared menu look with a neutral hover`. The Docs page follows only an
   explicit dark document theme or View › Dark Mode, never the UI theme (`Docs native theme
   switching preserves authored content and serialized document parts`); the Sheets grid
-  paints its colours as they are while Univer's interface follows the theme (`the grid
-  paints its colours as they are in a dark interface`, `apps/sheets/tests/light-canvas.test.ts`).
+  paints its colours as they are over white paper while Univer's interface follows the
+  theme (`the grid paints its colours as they are in a dark interface`,
+  `apps/sheets/tests/light-canvas.test.ts`; `the grid shows white paper behind its
+  transparent cells in a dark interface`). Univer draws the formula bar's text field
+  through the same colour service, so it shows light as well.
 
 ## Stored data from older versions
 

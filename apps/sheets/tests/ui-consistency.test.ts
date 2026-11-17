@@ -43,3 +43,9 @@ it('no blanket button rule reaches the File trigger or quick access', () => {
     }
   }
 })
+
+it('the grid shows white paper behind its transparent cells in a dark interface', () => {
+  expect(styles).toMatch(
+    /#univer-container section:has\(> canvas\[data-u-comp='render-canvas'\]\) \{\s*background-color: var\(--sheets-paper\) !important;/,
+  )
+})
