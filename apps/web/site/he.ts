@@ -60,8 +60,8 @@ export default {
   picturesText:
     'התמונות של GladOffice נוצרות בידי התורמים לפרויקט בעזרת AI ומוקדשות לנחלת הכלל לפי CC0 1.0 Universal.',
   iconsHeading: 'סמלים',
-  iconsText:
-    'Phosphor Icons היא ספריית סמלים של צד שלישי ברישיון MIT. הרישיון המלא שלה נמצא במסמך “{notices}”.',
+  iconLibrariesText:
+    'הסמלים מגיעים מספריות סמלים של צד שלישי: Phosphor Icons, Octicons וכן Fluent UI System Icons ברישיון MIT, וכן Lucide ברישיון ISC. הרישיונות המלאים שלהן נמצאים במסמך “{notices}”.',
   fontsHeading: 'גופנים',
   fontsText:
     'כל משפחות הגופנים הכלולות בחבילה GladOffice מורשות לפי SIL Open Font License (OFL) או Apache 2.0. מותר להטמיע אותן במסמכים. שמות גופנים שמורים וכל שינוי מקומי בשמות מתועדים במסמך “{notice}” וברישיונות הגופנים שבמסמך “{notices}”. אסור למכור קובצי גופנים ברישיון OFL בפני עצמם.',
@@ -89,6 +89,7 @@ export default {
   builtOnCode: 'CodeMirror, marked, KaTeX וכן Mermaid (Code & Text);',
   builtOnMusic: 'VexFlow וכן tonal (Music);',
   builtOnLayout: 'Pretext, opentype.js, HarfBuzz וכן Mediabunny (פריסה, גופנים ווידאו).',
+  builtOn3d: 'three.js (מודלים וסצנות 3D).',
   builtOnPictures: 'ONNX Runtime וכן U²-Net (הסרת רקע מתמונות).',
   enginesText:
     'הרישיונות והקרדיטים שלהם נמצאים במסמך “{notices}”; דברי תודה נוספים נמצאים במסמך “{notice}”.',

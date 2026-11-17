@@ -58,7 +58,8 @@ export default {
   picturesText:
     'GladOffice的图片由其贡献者借助AI制作，并依照CC0 1.0通用公共领域贡献声明捐献至公共领域。',
   iconsHeading: '图标',
-  iconsText: 'Phosphor Icons是采用MIT许可证的第三方图标库。完整许可证见{notices}。',
+  iconLibrariesText:
+    '图标来自第三方图标库：Phosphor Icons、Octicons和Fluent UI System Icons采用MIT许可证，Lucide采用ISC许可证。完整许可证见{notices}。',
   fontsHeading: '字体',
   fontsText:
     'GladOffice包含的所有字体家族均采用SIL开放字体许可证（SIL Open Font License，OFL）或Apache 2.0许可证，允许嵌入文档。保留字体名称及本地重命名的说明见{notice}和{notices}中的字体许可证。OFL字体文件不得单独出售。',
@@ -85,6 +86,7 @@ export default {
   builtOnCode: 'CodeMirror、marked、KaTeX和Mermaid（代码与文本）；',
   builtOnMusic: 'VexFlow和tonal（音乐）；',
   builtOnLayout: 'Pretext、opentype.js、HarfBuzz和Mediabunny（排版、字体和视频）；',
+  builtOn3d: 'three.js（3D模型和场景）；',
   builtOnPictures: 'ONNX Runtime和U²-Net（删除图片背景）；',
   enginesText: '其许可证和署名见{notices}，其他致谢见{notice}。',
   mtxText: 'MicroType Express（MTX）解码器采用MPL-2.0许可证，源代码位于仓库的{mtx}目录。',
