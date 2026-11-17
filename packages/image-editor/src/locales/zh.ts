@@ -197,8 +197,9 @@ export default {
   ok: '确定',
   history: '历史记录',
   // picture library
-  libraryOpen: '从图片库打开',
+  libraryOpen: '从图片库新建',
   libraryInsert: '从图片库插入',
+  libraryButton: '图片库',
   librarySearch: '搜索图片',
   libraryKind: '类型',
   libraryOrientation: '方向',

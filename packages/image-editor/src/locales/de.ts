@@ -201,8 +201,9 @@ export default {
   ok: 'OK',
   history: 'Protokoll',
   // picture library
-  libraryOpen: 'Aus der Bildbibliothek öffnen',
+  libraryOpen: 'Neu aus der Bildbibliothek',
   libraryInsert: 'Aus der Bildbibliothek einfügen',
+  libraryButton: 'Bildbibliothek',
   librarySearch: 'Bilder suchen',
   libraryKind: 'Art',
   libraryOrientation: 'Ausrichtung',

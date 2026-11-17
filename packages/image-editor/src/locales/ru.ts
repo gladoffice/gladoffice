@@ -199,8 +199,9 @@ export default {
   ok: 'ОК',
   history: 'История',
   // picture library
-  libraryOpen: 'Открыть из библиотеки изображений',
+  libraryOpen: 'Создать из библиотеки изображений',
   libraryInsert: 'Вставить из библиотеки изображений',
+  libraryButton: 'Библиотека изображений',
   librarySearch: 'Поиск изображений',
   libraryKind: 'Вид',
   libraryOrientation: 'Ориентация',

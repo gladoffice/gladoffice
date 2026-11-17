@@ -197,8 +197,9 @@ export default {
   ok: 'אישור',
   history: 'היסטוריה',
   // picture library
-  libraryOpen: 'פתיחה מספריית התמונות',
+  libraryOpen: 'חדש מספריית התמונות',
   libraryInsert: 'הוספה מספריית התמונות',
+  libraryButton: 'ספריית התמונות',
   librarySearch: 'חיפוש תמונות',
   libraryKind: 'סוג',
   libraryOrientation: 'כיוון',

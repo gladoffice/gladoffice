@@ -199,8 +199,9 @@ export default {
   ok: 'OK',
   history: 'Cronologia',
   // picture library
-  libraryOpen: 'Apri dalla libreria di immagini',
+  libraryOpen: 'Nuovo dalla libreria di immagini',
   libraryInsert: 'Inserisci dalla libreria di immagini',
+  libraryButton: 'Libreria di immagini',
   librarySearch: 'Cerca immagini',
   libraryKind: 'Tipo',
   libraryOrientation: 'Orientamento',

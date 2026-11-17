@@ -197,8 +197,9 @@ export default {
   ok: 'OK',
   history: 'Lịch sử',
   // picture library
-  libraryOpen: 'Mở từ thư viện ảnh',
+  libraryOpen: 'Mới từ thư viện ảnh',
   libraryInsert: 'Chèn từ thư viện ảnh',
+  libraryButton: 'Thư viện ảnh',
   librarySearch: 'Tìm ảnh',
   libraryKind: 'Loại',
   libraryOrientation: 'Hướng',

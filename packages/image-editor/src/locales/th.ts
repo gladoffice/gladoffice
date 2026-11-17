@@ -197,8 +197,9 @@ export default {
   ok: 'ตกลง',
   history: 'ประวัติ',
   // picture library
-  libraryOpen: 'เปิดจากคลังรูปภาพ',
+  libraryOpen: 'สร้างใหม่จากคลังรูปภาพ',
   libraryInsert: 'แทรกจากคลังรูปภาพ',
+  libraryButton: 'คลังรูปภาพ',
   librarySearch: 'ค้นหารูปภาพ',
   libraryKind: 'ชนิด',
   libraryOrientation: 'การวางแนว',

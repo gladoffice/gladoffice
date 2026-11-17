@@ -200,8 +200,9 @@ export default {
   ok: 'OK',
   history: 'Geschiedenis',
   // picture library
-  libraryOpen: 'Openen uit de afbeeldingenbibliotheek',
+  libraryOpen: 'Nieuw uit de afbeeldingenbibliotheek',
   libraryInsert: 'Invoegen uit de afbeeldingenbibliotheek',
+  libraryButton: 'Afbeeldingenbibliotheek',
   librarySearch: 'Afbeeldingen zoeken',
   libraryKind: 'Soort',
   libraryOrientation: 'Afdrukstand',

@@ -197,8 +197,9 @@ export default {
   ok: 'OK',
   history: 'ヒストリー',
   // picture library
-  libraryOpen: '画像ライブラリから開く',
+  libraryOpen: '画像ライブラリから新規作成',
   libraryInsert: '画像ライブラリから挿入',
+  libraryButton: '画像ライブラリ',
   librarySearch: '画像を検索',
   libraryKind: '種類',
   libraryOrientation: '向き',

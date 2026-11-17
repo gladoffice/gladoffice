@@ -198,8 +198,9 @@ export default {
   ok: 'موافق',
   history: 'السجل',
   // picture library
-  libraryOpen: 'فتح من مكتبة الصور',
+  libraryOpen: 'جديد من مكتبة الصور',
   libraryInsert: 'إدراج من مكتبة الصور',
+  libraryButton: 'مكتبة الصور',
   librarySearch: 'البحث عن الصور',
   libraryKind: 'النوع',
   libraryOrientation: 'الاتجاه',

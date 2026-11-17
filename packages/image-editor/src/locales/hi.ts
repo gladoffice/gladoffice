@@ -199,8 +199,9 @@ export default {
   ok: 'ठीक है',
   history: 'इतिहास',
   // picture library
-  libraryOpen: 'इमेज लाइब्रेरी से खोलें',
+  libraryOpen: 'इमेज लाइब्रेरी से नया',
   libraryInsert: 'इमेज लाइब्रेरी से डालें',
+  libraryButton: 'इमेज लाइब्रेरी',
   librarySearch: 'इमेज खोजें',
   libraryKind: 'प्रकार',
   libraryOrientation: 'ओरिएंटेशन',

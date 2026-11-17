@@ -199,8 +199,9 @@ export default {
   ok: 'OK',
   history: 'Riwayat',
   // picture library
-  libraryOpen: 'Buka dari pustaka gambar',
+  libraryOpen: 'Baru dari pustaka gambar',
   libraryInsert: 'Sisipkan dari pustaka gambar',
+  libraryButton: 'Pustaka gambar',
   librarySearch: 'Cari gambar',
   libraryKind: 'Jenis',
   libraryOrientation: 'Orientasi',

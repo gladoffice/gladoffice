@@ -197,8 +197,9 @@ export default {
   ok: '확인',
   history: '작업 내역',
   // picture library
-  libraryOpen: '이미지 라이브러리에서 열기',
+  libraryOpen: '이미지 라이브러리에서 새로 만들기',
   libraryInsert: '이미지 라이브러리에서 삽입',
+  libraryButton: '이미지 라이브러리',
   librarySearch: '이미지 검색',
   libraryKind: '종류',
   libraryOrientation: '방향',
