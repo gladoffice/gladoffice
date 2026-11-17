@@ -2,33 +2,42 @@
 <script lang="ts">
   import { editor } from '../../store/editorStore.svelte'
   import { t } from '../../i18n'
+  import { NEW_SIZES } from '../../data/presets'
+  import { isVideo } from '../../video/model'
+  import { ui } from '../uiState.svelte'
 
   /**
-   * The size chooser in a new video's empty scene (docs/spec/video.md, 1, The first
-   * screen): the three social shapes of the video presets; the others stay in Resize.
+   * The size chooser on a new design's or video's empty first page
+   * (docs/spec/editors/presentation.md, New-document sizes; docs/spec/video.md, 1): three
+   * quick sizes and More, which opens Resize with the rest.
    */
-  const SIZES = [
-    { ratio: '16:9', name: 'Landscape', width: 1920, height: 1080 },
-    { ratio: '9:16', name: 'Portrait', width: 1080, height: 1920 },
-    { ratio: '1:1', name: 'Square', width: 1080, height: 1080 },
-  ] as const
+  const video = $derived(isVideo(editor.doc))
+  const sizes = $derived(video ? NEW_SIZES.video : NEW_SIZES.design)
+
+  /** a ratio shows as it is, a name ("A4") in the interface language */
+  const shown = (label: string) => (/[A-Za-z]/.test(label) ? t(label) : label)
 
   const choose = (width: number, height: number) => {
     if (editor.doc.width === width && editor.doc.height === height) return
     editor.resizeDoc(width, height, true)
-    editor.fit()
+    editor.fit('page')
   }
 </script>
 
-<div class="video-size-chooser" role="group" aria-label={t('Video size')} data-video-sizes>
-  {#each SIZES as size (size.ratio)}
+<div
+  class="new-size-chooser"
+  role="group"
+  aria-label={video ? t('Video size') : t('Design size')}
+  data-new-sizes
+>
+  {#each sizes as size (size.id)}
     {@const on = editor.doc.width === size.width && editor.doc.height === size.height}
     <button
       type="button"
       class="size-option"
       class:on
       aria-pressed={on}
-      data-video-size={size.ratio}
+      data-size={size.id}
       onclick={() => choose(size.width, size.height)}
     >
       <!-- the shape itself, 20 px on its long side -->
@@ -38,16 +47,24 @@
         style:height="{(20 * size.height) / Math.max(size.width, size.height)}px"
         aria-hidden="true"
       ></span>
-      <span class="ratio">{size.ratio}</span>
-      <span class="size-name">{t(size.name)}</span>
+      <span class="ratio">{shown(size.label)}</span>
+      <span class="size-name">{t(size.shape)}</span>
     </button>
   {/each}
+  <button
+    type="button"
+    class="size-option more"
+    data-new-size-more
+    onclick={() => (ui.dialog = 'resize')}
+  >
+    <span class="ratio">{t('More')}</span>
+  </button>
 </div>
 
 <style>
-  .video-size-chooser {
+  .new-size-chooser {
     display: flex;
-    align-items: center;
+    align-items: stretch;
     justify-content: center;
     gap: 0.375rem;
   }
@@ -73,6 +90,10 @@
       color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
     transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
     transition-duration: 150ms;
+  }
+
+  .more {
+    justify-content: center;
   }
 
   .on {

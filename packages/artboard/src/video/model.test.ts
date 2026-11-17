@@ -324,12 +324,11 @@ describe('the video kind', () => {
   it('resize offers a video the video sizes', () => {
     expect(resizePresets('video').map((p) => `${p.width}×${p.height}`)).toEqual([
       '1920×1080',
-      '1080×1920',
       '1080×1080',
       '1080×1350',
       '1440×1080',
       '2560×1080',
     ])
-    expect(resizePresets('design').some((p) => p.category === 'video')).toBe(true)
+    expect(resizePresets('design').some((p) => p.category === 'video')).toBe(false)
   })
 })

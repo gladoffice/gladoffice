@@ -155,7 +155,8 @@ describe('mountEditor', () => {
       )!
     find('Create resized copies').click()
     flushSync()
-    find(/1080 × 1920px/).click()
+    // a square design starts on Portrait: the 16:9 size lists as 1080 × 1920
+    find(/1080 × 1920 px/).click()
     flushSync()
     find(/Create copies \(1\)/).click()
     await vi.waitFor(() => expect(openNew).toHaveBeenCalledTimes(1))
