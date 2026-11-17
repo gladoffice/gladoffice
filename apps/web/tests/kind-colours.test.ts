@@ -249,8 +249,19 @@ describe('kind colours', () => {
 })
 
 describe('the artboard accent per kind', () => {
-  const lightBase = block(artboardCss, '.gladoffice-artboard {')
-  const darkBase = block(artboardCss, ".gladoffice-artboard[data-theme='dark'] {")
+  // the island loads tokens.css with the theme: a `var(--token)` is that token in the theme
+  const resolved = (props: Record<string, string>, tokens: Record<string, string>) =>
+    Object.fromEntries(
+      Object.entries(props).map(([name, value]) => {
+        const token = /^var\((--[\w-]+)\)$/.exec(value)?.[1]
+        return [name, token && tokens[token] ? tokens[token] : value]
+      }),
+    )
+  const lightBase = resolved(block(artboardCss, '.gladoffice-artboard {'), light)
+  const darkBase = resolved(block(artboardCss, ".gladoffice-artboard[data-theme='dark'] {"), {
+    ...light,
+    ...dark,
+  })
   const scales = [
     { kind: 'default', token: undefined, light: lightBase, dark: darkBase },
     ...(
