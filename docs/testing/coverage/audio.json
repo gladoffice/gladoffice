@@ -507,7 +507,8 @@
         "e2e/web/audio-formats.nightly.spec.ts › writes a sound the browser decodes to its length and pitch",
         "apps/audio/tests/m4a-empty.test.ts › an empty document saves as an M4A file even when the encoder gives no packet"
       ],
-      "status": "covered"
+      "status": "partial",
+      "note": "E2E written, not yet run (audio-formats.nightly.spec.ts: M4A of real sound decoded back; needs WebCodecs AAC)"
     },
     {
       "id": "save-as.ogg",
