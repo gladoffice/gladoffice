@@ -377,7 +377,9 @@ fitted with the preview stage margin, so Play does not resize it`).
   `components/video/Timeline.test.ts` `Enter in the Scene length field leaves it, so
   Ctrl+Z undoes the edit`). The
   ruler's labels read `1.5s` and `45s` under a minute and `m:ss` from a minute on. The
-  panel's height leaves the canvas at least 240 px (`components/video/state.test.ts`:
+  panel's height leaves the canvas at least 240 px, a room that takes effect in the frame
+  after it is measured, as the speaker notes' does (editors/presentation.md, Resizable
+  panes) (`components/video/state.test.ts`:
   `the timeline zooms out to half a pixel a second`, `ruler labels read m:ss from a minute
   on`, `the timeline leaves the canvas at least 240 px`). The timeline fits once by
   itself when a scene is added and the video then ends past the tracks' visible width
