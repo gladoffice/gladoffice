@@ -21,10 +21,11 @@
 <!-- A native modal <dialog> (@gladoffice/ui/modal, quality.md, Web platform): Tab stays
      inside, the page behind is inert, Escape closes it and neither reaches the editor's
      shortcuts. A control the dialog focused itself keeps the focus; otherwise its first
-     control takes it. A press on the backdrop closes it. -->
+     control takes it. A press on the backdrop closes it. Its native controls take the
+     shared form look (`gladoffice-form`, docs/spec/shell.md, UI consistency). -->
 <!-- svelte-ignore a11y_no_redundant_roles, a11y_no_noninteractive_element_interactions -->
 <dialog
-  class={`modal ${className}`}
+  class={`modal gladoffice-form ${className}`}
   use:modal={{ onClose: () => onClose(), returnFocus }}
   role="dialog"
   aria-modal="true"

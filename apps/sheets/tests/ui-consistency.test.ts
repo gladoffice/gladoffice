@@ -31,7 +31,9 @@ it('the Sheets dialogs give their native controls the shared form look', () => {
   expect(read('../src/chrome/dialogs/Dialog.svelte')).toContain(
     'class="format-cells-dialog gladoffice-form {className}"',
   )
-  expect(read('../src/renderer/styles.css')).toContain("@import '@gladoffice/ui/form-controls.css';")
+  expect(read('../src/renderer/styles.css')).toContain(
+    "@import '@gladoffice/ui/form-controls.css';",
+  )
 })
 
 it('no blanket button rule reaches the File trigger or quick access', () => {
@@ -48,4 +50,9 @@ it('the grid shows white paper behind its transparent cells in a dark interface'
   expect(styles).toMatch(
     /#univer-container section:has\(> canvas\[data-u-comp='render-canvas'\]\) \{\s*background-color: var\(--sheets-paper\) !important;/,
   )
+})
+
+it('the Sheets dialog primary buttons read on the kind colour in both themes', () => {
+  const primary = styles.match(/\.dialog-actions button\.primary,[^{]*\{([^}]*)\}/)
+  expect(primary![1]).toContain('color: var(--surface);')
 })
