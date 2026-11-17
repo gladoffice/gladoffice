@@ -2,8 +2,9 @@
 /**
  * Large binaries kept out of git (docs/spec/architecture.md, Large files outside
  * git): the template pictures (packages/templates/assets/img/), the hosted
- * fonts (packages/fonts/hosted/) and the model library's files
- * (packages/model-library/files/), every file of these folders. They live in
+ * fonts (packages/fonts/hosted/), the model library's files
+ * (packages/model-library/files/) and the SVG asset library (apps/svg/library/), every
+ * file of these folders. They live in
  * uncompressed tar packs attached to GitHub releases; packs.json at the
  * repository root, in git, pins every such file to its SHA-256, size and pack.
  * Packs are append-only: a new or changed file goes into a new pack under a new
@@ -45,6 +46,8 @@ const FOLDERS = {
   fonts: 'packages/fonts/hosted/',
   // the model library's GLBs and thumbnails (docs/spec/scene3d.md, Model library)
   models: 'packages/model-library/files/',
+  // the SVG asset library (docs/spec/svg-asset-library.md, 14. Import into the library)
+  'svg-library': 'apps/svg/library/',
 }
 const GROUPS = Object.keys(FOLDERS)
 /** Groups whose pack is not published yet (optional.mjs): their files may be missing */

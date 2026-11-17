@@ -28,8 +28,10 @@ import {
   sampleThumbUrl,
   searchSvgAssets,
   svgAsset,
+  svgLibraryBase,
   sampleUrl,
   type SampleTranslations,
+  type SvgLibraryEntry,
   type SvgSample,
 } from './samples'
 
@@ -224,7 +226,11 @@ describe('samples contract checks', () => {
     const filtered = createRect({ id: 'card', name: 'Card', attrs: { filter: 'url(#f)' } })
     const masked = createRect({ id: 'card', name: 'Card', attrs: { mask: 'url(#m)' } })
     const still = (node: SceneNode) =>
-      fileProblems(sample({ thumbTime: 0, animated: false }), serializeSvgFile(project([node], false)), 1).problems
+      fileProblems(
+        sample({ thumbTime: 0, animated: false }),
+        serializeSvgFile(project([node], false)),
+        1,
+      ).problems
     expect(still(clipped)).toContain('svg-test-card.svg: has a clip')
     expect(still(filtered)).toContain('svg-test-card.svg: has a filter')
     expect(still(masked)).toContain('svg-test-card.svg: has a mask')
@@ -384,7 +390,14 @@ describe('sample files and gallery entries', () => {
   })
 
   it('every asset says whether it moves, as its file does', async () => {
-    const assets = await loadSvgAssets('en')
+    const none = async () => new Response('', { status: 404 })
+    const assets = await loadSvgAssets(
+      'en',
+      SAMPLES,
+      sampleFilesBase(),
+      'https://x/none/',
+      none as unknown as typeof fetch,
+    )
     expect(assets.length).toBe(SAMPLES.length)
     const moving = assets.filter((asset) => asset.animated)
     expect(moving.length).toBeGreaterThan(0)
@@ -410,5 +423,138 @@ describe('sample files and gallery entries', () => {
         missing as unknown as typeof fetch,
       ),
     ).rejects.toThrow('svg-x: HTTP 404')
+  })
+})
+
+describe('the library in the SVG assets source', () => {
+  const base = 'https://tmpl0.gladoffice.com/svg/'
+  const entry = (patch: Partial<SvgLibraryEntry> = {}): SvgLibraryEntry => ({
+    id: 'people-office-worker-flat-cut',
+    name: 'Office worker',
+    tags: ['person', 'office'],
+    category: 'people',
+    style: 'flat-cut',
+    view: 'side',
+    rig: 'humanoid-v1',
+    author: 'test',
+    size: { class: 'person-adult', height: 1720 },
+    width: 1000,
+    height: 1000,
+    swatches: 5,
+    poses: ['walk-contact', 'walk-passing'],
+    batch: 'P1',
+    ...patch,
+  })
+  const lamp = entry({
+    id: 'objects-lamp-mono-line',
+    name: 'Desk lamp',
+    tags: ['lamp', 'light'],
+    category: 'objects',
+    style: 'mono-line',
+    view: 'side',
+    rig: 'parts',
+    size: { class: 'appliance', height: 450 },
+    width: 800,
+    height: 1000,
+    poses: [],
+  })
+  /** a fake server: path → JSON body; every fetch is recorded */
+  const server = (files: Record<string, unknown>) => {
+    const seen: string[] = []
+    const fetcher = async (url: string | URL) => {
+      const href = String(url)
+      seen.push(href)
+      return Object.hasOwn(files, href)
+        ? new Response(JSON.stringify(files[href]))
+        : new Response('', { status: 404 })
+    }
+    return { seen, fetcher: fetcher as unknown as typeof fetch }
+  }
+  let n = 0
+  /** a library folder of its own per test: the source caches per folder for the session */
+  const folder = () => `https://tmpl0.gladoffice.com/lib-${++n}/`
+
+  it('the library folder follows the template files in a build and the package otherwise', () => {
+    expect(svgLibraryBase('https://tmpl0.gladoffice.com/')).toBe(
+      'https://tmpl0.gladoffice.com/svg/library/',
+    )
+    expect(svgLibraryBase('')).toMatch(/\/apps\/svg\/library\/$/)
+  })
+
+  it('loadSvgAssets adds the library after the samples with category, style and rig', async () => {
+    const lib = folder()
+    const { fetcher } = server({ [`${lib}index.json`]: { version: 1, assets: [entry(), lamp] } })
+    const one = sample()
+    const assets = await loadSvgAssets('en', [one], base, lib, fetcher)
+    expect(assets.map((a) => a.id)).toEqual([one.id, entry().id, lamp.id])
+    expect(assets[0]!.library).toBeUndefined()
+    expect(assets[0]!.style).toBeUndefined()
+    expect(assets[1]).toEqual({
+      id: 'people-office-worker-flat-cut',
+      name: 'Office worker',
+      tags: ['person', 'office'],
+      width: 1000,
+      height: 1000,
+      animated: false,
+      thumb: `${lib}files/thumbs/people-office-worker-flat-cut.webp`,
+      url: `${lib}files/people-office-worker-flat-cut.svg`,
+      words: 'office worker person office office worker person office',
+      category: 'people',
+      style: 'flat-cut',
+      rig: 'humanoid-v1',
+      library: true,
+    })
+    expect(assets[2]).toMatchObject({ category: 'objects', style: 'mono-line', rig: 'parts' })
+  })
+
+  it('a missing library index gives the samples alone', async () => {
+    const one = sample()
+    const missing = server({})
+    expect((await loadSvgAssets('en', [one], base, folder(), missing.fetcher)).length).toBe(1)
+    const broken = async () => new Response('not json')
+    const failing = async () => Promise.reject(new TypeError('offline'))
+    for (const fetcher of [broken, failing])
+      expect(
+        await loadSvgAssets('en', [one], base, folder(), fetcher as unknown as typeof fetch),
+      ).toEqual([svgAsset(one, null, base)])
+  })
+
+  it("library names and tags come from the language's translations, English where missing", async () => {
+    const lib = folder()
+    const { fetcher, seen } = server({
+      [`${lib}index.json`]: { version: 1, assets: [entry(), lamp] },
+      [`${lib}translations/fr.json`]: {
+        names: { [entry().id]: 'Employé de bureau' },
+        tags: { person: 'personne', lamp: 'lampe' },
+      },
+    })
+    const [worker, desk] = await loadSvgAssets('fr', [], base, lib, fetcher)
+    expect(worker!.name).toBe('Employé de bureau')
+    expect(worker!.tags).toEqual(['personne', 'office'])
+    expect(desk!.name).toBe('Desk lamp')
+    expect(desk!.tags).toEqual(['lampe', 'light'])
+    // search finds it in French and in English
+    expect(searchSvgAssets([worker!, desk!], 'employé')).toEqual([worker])
+    expect(searchSvgAssets([worker!, desk!], 'lamp')).toEqual([desk])
+    // a language without a file shows English; English fetches no translations
+    const [de] = await loadSvgAssets('de', [], base, lib, fetcher)
+    expect(de!.name).toBe('Office worker')
+    await loadSvgAssets('en', [], base, lib, fetcher)
+    expect(seen.filter((url) => url.includes('/translations/'))).toEqual([
+      `${lib}translations/fr.json`,
+      `${lib}translations/de.json`,
+    ])
+  })
+
+  it('the index and each language load once a session', async () => {
+    const lib = folder()
+    const { fetcher, seen } = server({
+      [`${lib}index.json`]: { version: 1, assets: [entry()] },
+      [`${lib}translations/fr.json`]: { names: {}, tags: {} },
+    })
+    await loadSvgAssets('fr', [], base, lib, fetcher)
+    await loadSvgAssets('fr', [], base, lib, fetcher)
+    await loadSvgAssets('en', [], base, lib, fetcher)
+    expect(seen).toEqual([`${lib}index.json`, `${lib}translations/fr.json`])
   })
 })

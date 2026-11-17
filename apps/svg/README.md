@@ -24,6 +24,9 @@ rasterising it is Image. The internal name stays `svg` everywhere (kind, package
 - `src/i18n/` (`en.ts` the source), `src/styles/` (scoped CSS), `src/vendor/lucide/`
   (the icons used, ISC).
 - `samples/`: the SVG assets (`samples.json`, `files/`, `files/thumbs/`, `translations/`).
+- `library/` (git-ignored, the `svg-library` release pack, `bun run assets:fetch`): the
+  approved SVG asset library (`files/`, `files/thumbs/`, `index.json`, `translations/`),
+  written only by `node tools/svg-assets/import.mjs` (svg-asset-library.md, 14).
 
 ## Tests
 
@@ -42,4 +45,5 @@ rasterising it is Image. The internal name stays `svg` everywhere (kind, package
 
 ## Spec
 
-[docs/spec/svg-editor.md](../../docs/spec/svg-editor.md), [docs/spec/svg-bones.md](../../docs/spec/svg-bones.md).
+[docs/spec/svg-editor.md](../../docs/spec/svg-editor.md), [docs/spec/svg-bones.md](../../docs/spec/svg-bones.md),
+[docs/spec/svg-asset-library.md](../../docs/spec/svg-asset-library.md).
