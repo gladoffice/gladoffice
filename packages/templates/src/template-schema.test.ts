@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 /**
  * The template JSON Schema (`schema/template.json`; docs/spec/template-semantics.md, JSON
- * Schema) against the TypeScript types the templates follow and against the templates
- * themselves. The type-level checks below fail `typecheck` when a type gains or loses a
+ * Schema) against the TypeScript types the templates follow and every catalogue template.
+ * The type-level checks below fail `typecheck` when a type gains or loses a
  * field the schema does not list.
  */
 import { readFileSync, readdirSync } from 'node:fs'
@@ -150,35 +150,6 @@ const typesMatch: [
   Same<(typeof CAPTION_STYLE_KEYS)[number], keyof CaptionStyle>,
 ] = [true, true, true, true, true, true, true, true, true]
 
-/**
- * Templates the schema rejects today, each for a reason a fix needs a decision on (listed in
- * TODO.md). The list only shrinks: a template on it that passes fails the test.
- */
-const KNOWN: Record<string, string> = {
-  // `schema: 2` at the top: a field templates do not carry (the reader ignores it)
-  'presentation-cairo-city-steps-g12054.json': 'schema',
-  'presentation-marrakech-ala-mahl-g12056.json': 'schema',
-  // `tags[9]` / `tags[10]` keys in an i18n entry: a translated tag outside `tags`
-  'announcement-local1000-golden-hour-vows-g20945.json': 'i18n tags[n]',
-  'youtube-local1000-tutorial-how-wabi-sabi-g20959.json': 'i18n tags[n]',
-  // speaker notes as an array of lines: the reader wants a string and drops them
-  'presentation-kazan-river-game-evening-g31028.json': 'notes array',
-  'presentation-lowcountry-shade-notebook-g31025.json': 'notes array',
-  'presentation-phuket-city-in-the-shade-g31027.json': 'notes array',
-  'presentation-shanghai-three-lines-at-dusk-g31020.json': 'notes array',
-  'presentation-yunnan-dialogue-with-room-g31031.json': 'notes array',
-  'presentation-yunnan-three-tastes-evening-g31021.json': 'notes array',
-  // a page `slug`: no such page field (the page's name names its file)
-  'website-dieye-writing-house-g31420.json': 'page slug',
-  'website-fold-field-g31481.json': 'page slug',
-  'website-hong-song-siang-g31479.json': 'page slug',
-  'website-huancheng-album-g31599.json': 'page slug',
-  'website-jharokha-mitti-ghar-g31486.json': 'page slug',
-  'website-liu-yiduan-anjing-g31484.json': 'page slug',
-  'website-nhip-nhe-g31475.json': 'page slug',
-  'website-werkweg-g31489.json': 'page slug',
-}
-
 const sorted = (keys: readonly string[]) => [...keys].sort()
 
 describe('template JSON Schema', () => {
@@ -205,10 +176,7 @@ describe('template JSON Schema', () => {
     const failing: string[] = []
     for (const file of files) {
       const ok = validate(JSON.parse(readFileSync(join(dir, file), 'utf8')))
-      if (ok === file in KNOWN)
-        failing.push(
-          `${file}: ${ok ? 'passes; take it off KNOWN' : JSON.stringify(validate.errors?.[0])}`,
-        )
+      if (!ok) failing.push(`${file}: ${JSON.stringify(validate.errors?.[0])}`)
     }
     expect(failing).toEqual([])
     // about 13 s for 11,700 templates on an idle machine
