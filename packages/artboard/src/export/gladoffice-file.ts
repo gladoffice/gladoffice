@@ -2,7 +2,7 @@
 // From the design editor (same author as GladOffice); see NOTICE.
 // Modified by GladOffice.
 import { sanitizeLayout } from '../layout/sanitize'
-import { cleanCalc } from '../calc/model'
+import { sanitizeForm, sanitizeResult } from '../form/glad'
 import {
   CHART_MARKERS,
   CHART_STYLE_RANGES,
@@ -28,7 +28,6 @@ import {
   type MediaElement,
   type MusicTrim,
   type EmbedElement,
-  type FormControlElement,
   type TableCell,
   type TableElement,
 } from '../types'
@@ -158,25 +157,6 @@ function elementProblem(el: unknown, depth = 0): string | null {
       : 'has no readable chart data'
   }
   return null
-}
-
-/** Form settings and style values read from a .glad file, as for text and shapes. */
-function sanitizeForm(el: FormControlElement) {
-  for (const key of ['fieldName', 'value', 'placeholder'] as const)
-    if (typeof el[key] !== 'string') el[key] = ''
-  el.checked = el.checked === true
-  if (!(isFiniteNumber(el.step) && el.step > 0)) el.step = 1
-  for (const key of ['min', 'max'] as const)
-    if (el[key] !== undefined && !isFiniteNumber(el[key])) delete el[key]
-  el.options = Array.isArray(el.options) ? el.options.filter((s) => typeof s === 'string') : []
-  if (!isFontWeight(el.fontWeight)) el.fontWeight = 400
-  if (!isFontFamilyName(el.fontFamily)) el.fontFamily = 'Inter'
-  if (!(isFiniteNumber(el.fontSize) && el.fontSize > 0)) el.fontSize = 16
-  if (!isPlainColor(el.color)) el.color = '#1f232d'
-  if (!isPlainColor(el.fill)) el.fill = '#ffffff'
-  if (!isPlainColor(el.stroke)) el.stroke = '#8b909a'
-  if (!(isFiniteNumber(el.strokeWidth) && el.strokeWidth >= 0)) el.strokeWidth = 1
-  if (!(isFiniteNumber(el.radius) && el.radius >= 0)) el.radius = 4
 }
 
 /** background music's trim: five finite numbers, start before end within length, fades not negative */
@@ -903,11 +883,7 @@ function sanitizeBasics(el: CanvasElement) {
     const variation = el.fontVariation === undefined ? undefined : cleanVariation(el.fontVariation)
     if (variation) el.fontVariation = variation
     else delete el.fontVariation
-    if (el.calc !== undefined) {
-      const calc = cleanCalc(el.calc)
-      if (calc) el.calc = calc
-      else delete el.calc
-    }
+    sanitizeResult(el)
   }
 }
 

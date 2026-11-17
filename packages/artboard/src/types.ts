@@ -15,6 +15,8 @@ export type { DocMotion, FilmSettings, MotionPolicy } from './types-motion'
 import type { AssetRig, AssetSwatch, SwatchRefs } from './types-asset'
 export type { AssetBone, AssetRig, AssetSwatch, SwatchRefs } from './types-asset'
 import type { AudioClip, Captions } from './types-video'
+import type { FormControlElement, TextCalc } from './types-form'
+export { FORM_CONTROLS, type FormControlElement, type TextCalc } from './types-form'
 export type { AudioClip, CaptionCue, CaptionStyle, Captions } from './types-video'
 
 export type Fill = string | GradientFill
@@ -612,7 +614,7 @@ export interface StrokeParams {
 /** PowerPoint's compound line types (`a:ln cmpd`); single when absent */
 export type StrokeCompound = 'dbl' | 'thickThin' | 'thinThick' | 'tri'
 
-interface ElementBase extends ElementComposite {
+export interface ElementBase extends ElementComposite {
   id: string
   x: number
   y: number
@@ -827,20 +829,6 @@ export interface ParagraphProps {
 /** one line of the element's text (lists number paragraphs) */
 export interface TextParagraph extends ParagraphProps {
   runs: TextRun[]
-}
-
-/**
- * A calculated result's formula and format (docs/spec/editors/presentation.md, Interactive
- * slides): the text box shows prefix + value + suffix; its `text` is kept as the value
- * over the number inputs' defaults.
- */
-export interface TextCalc {
-  /** over the document's number inputs' field names, e.g. `price * qty` */
-  formula: string
-  /** digits after the point, 0-10 */
-  decimals: number
-  prefix: string
-  suffix: string
 }
 
 export interface TextElement extends ElementBase {
@@ -1541,43 +1529,6 @@ export interface Model3dElement extends ElementBase {
   autoRotate?: boolean
   /** a video's 3D clip: degrees a second about the target, -360 to 360 (scene3d.md, Video) */
   turn?: number
-}
-
-/** Native HTML controls designed on a website or app canvas (editors.md, Form controls). */
-export const FORM_CONTROLS = [
-  'text',
-  'email',
-  'number',
-  'textarea',
-  'checkbox',
-  'radio',
-  'select',
-  'button',
-] as const
-
-export interface FormControlElement extends ElementBase {
-  type: 'form'
-  control: (typeof FORM_CONTROLS)[number]
-  label: string
-  /** HTML name; radios with the same name form one group. Separate from the layer name. */
-  fieldName: string
-  value: string
-  placeholder: string
-  checked: boolean
-  step: number
-  /** a number input's bounds: the stepper stops there and a calculation clamps to them
-   * (docs/spec/editors/presentation.md, Interactive slides); absent: none */
-  min?: number
-  max?: number
-  options: string[]
-  fontFamily: string
-  fontSize: number
-  fontWeight: number
-  color: string
-  fill: string
-  stroke: string
-  strokeWidth: number
-  radius: number
 }
 
 export type CanvasElement =
