@@ -529,12 +529,12 @@ export const homeCardRegistry = [
  * Home's page cards (docs/spec/shell.md, Batch convert page): the last create cards, each a
  * link to a page shown in Home's place. Home, its hidden items, the layout's card list
  * (home-layout.ts) and the command palette read this list; nothing else names them. Each has
- * `label_<id>` and `description_<id>`, and its tile is the Lucide glyph `icon` (icons.ts).
+ * `label_<id>` and `description_<id>`, and its tile is the glyph `icon` (icons.ts).
  * `palette`: the command palette offers it after the New entries.
  */
 export const homePageCards = [
   { id: 'viewers', route: '#/viewers', icon: 'eye' },
-  { id: 'convert', route: '#/convert', icon: 'files', palette: true },
+  { id: 'convert', route: '#/convert', icon: 'convert', palette: true },
 ] as const satisfies readonly {
   id: string
   route: `#/${string}`

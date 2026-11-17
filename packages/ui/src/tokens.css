@@ -303,6 +303,27 @@ html {
   --kind-cad-accent: #a84c43;
   --kind-cad-accent-hover: #913831;
   --kind-cad-on-accent: #ffffff;
+  /* Batch convert is a rainbow (owner, 2026-11-17; shell.md, Kind colours): the tile is the
+     gradient, and where one solid colour is needed it takes the middle, green */
+  --kind-convert-1: #e53935;
+  --kind-convert-2: #f57c00;
+  --kind-convert-3: #f4b400;
+  --kind-convert-4: #43a047;
+  --kind-convert-5: #1e88e5;
+  --kind-convert-6: #8e24aa;
+  --kind-convert-tile: linear-gradient(
+    135deg,
+    var(--kind-convert-1),
+    var(--kind-convert-2),
+    var(--kind-convert-3),
+    var(--kind-convert-4),
+    var(--kind-convert-5),
+    var(--kind-convert-6)
+  );
+  --kind-convert: var(--kind-convert-4);
+  --kind-convert-accent: #2e7d32;
+  --kind-convert-accent-hover: #1b5e20;
+  --kind-convert-on-accent: #ffffff;
 
   /* Music feedback on its fixed white score paper. */
   --music-select: rgb(25 113 194 / 22%);
@@ -468,6 +489,16 @@ html {
   --kind-cad-accent: #feaca1;
   --kind-cad-accent-hover: #ffc8bf;
   --kind-cad-on-accent: #18191d;
+  /* the rainbow a little lighter at its ends, so red and violet stand out on dark */
+  --kind-convert-1: #ef5350;
+  --kind-convert-2: #fb8c00;
+  --kind-convert-3: #f9b300;
+  --kind-convert-4: #43a047;
+  --kind-convert-5: #1e88e5;
+  --kind-convert-6: #ab47bc;
+  --kind-convert-accent: #81c784;
+  --kind-convert-accent-hover: #a5d6a7;
+  --kind-convert-on-accent: #18191d;
   --music-select: rgb(25 113 194 / 28%);
   --music-select-edge: #1864ab;
   --music-cursor: #c2410c;
@@ -614,6 +645,16 @@ html {
     --kind-cad-accent: #feaca1;
     --kind-cad-accent-hover: #ffc8bf;
     --kind-cad-on-accent: #18191d;
+    /* the rainbow a little lighter at its ends, so red and violet stand out on dark */
+    --kind-convert-1: #ef5350;
+    --kind-convert-2: #fb8c00;
+    --kind-convert-3: #f9b300;
+    --kind-convert-4: #43a047;
+    --kind-convert-5: #1e88e5;
+    --kind-convert-6: #ab47bc;
+    --kind-convert-accent: #81c784;
+    --kind-convert-accent-hover: #a5d6a7;
+    --kind-convert-on-accent: #18191d;
     --music-select: rgb(25 113 194 / 28%);
     --music-select-edge: #1864ab;
     --music-cursor: #c2410c;
