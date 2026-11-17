@@ -1449,10 +1449,10 @@
       "defined": "apps/pdf/src/app/document/pageActions.ts",
       "tests": [
         "apps/pdf/tests/app/stamp-size.test.ts › requested image stamp sizes stay within the page",
-        "apps/pdf/tests/app/cov-review-stamps.test.ts › Custom stamp from image decodes the picked file"
+        "apps/pdf/tests/app/cov-review-stamps.test.ts › Custom stamp from image decodes the picked file",
+        "apps/pdf/tests/engine/cov-annot-image-stamp.test.ts › embeds the picked JPEG bytes as a DCTDecode image that renders after a save"
       ],
-      "status": "partial",
-      "note": "pickStampImage wiring (picker, decode call, JPEG bytes kept in the stamp, file-name label, cancel) and image-stamp placement are asserted; decodeImageForEmbed itself is mocked (jsdom cannot decode images) and a real JPEG passthrough embed is not placed."
+      "status": "covered"
     },
     {
       "id": "ribbon-menu.rotateRight",
