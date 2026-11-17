@@ -18,7 +18,7 @@
     type ExportSettings,
   } from '@gladoffice/platform/export-settings'
   import { plainClick } from '@gladoffice/ui/plain-click'
-  import { gladKind } from '../file-kind'
+  import { gladExportKind } from '../file-kind'
   import { icon } from '../icons'
   import { t } from '../i18n/runtime.svelte'
   import { ui } from '../lib/ui.svelte'
@@ -186,7 +186,7 @@
         listFile(
           file,
           /\.glad$/i.test(file.name)
-            ? gladKind(new Uint8Array(await file.arrayBuffer()))
+            ? gladExportKind(new Uint8Array(await file.arrayBuffer()))
             : undefined,
         ),
       ),
