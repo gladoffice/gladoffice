@@ -119,6 +119,9 @@ describe('UI consistency', () => {
     expect(dialogHeader).toMatch(/class="gladoffice-dialog-close"[^>]*aria-label=\{close\}/)
     expect(shortcuts).toContain('<DialogHeader')
     expect(shortcuts).not.toMatch(/<h2|\n {2}button \{/)
+    // the library browser is the shared gallery dialog; its close button is the frame's
+    expect(library).toMatch(/class="gallery-dialog-close gladoffice-dialog-close"/)
+    expect(style(library)).not.toContain('.pe-library-close')
   })
 
   it('every card dialog has a title bar with a close button and actions with the primary last', () => {

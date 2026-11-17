@@ -293,7 +293,8 @@
 <style>
   /* the look of the editor's dialogs (ImageEditor.svelte), also outside it (the Other viewers page) */
   .pe-batch {
-    width: min(320px, calc(100vw - 80px));
+    width: 320px;
+    max-width: 100%;
   }
   .pe-batch-body {
     display: flex;

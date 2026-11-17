@@ -120,7 +120,7 @@
   >
     <header class="gladoffice-dialog-header">
       <div class="shortcuts-modal-heading">
-        <h1 id="shortcuts-modal-title" class="gladoffice-dialog-title">{t('shortcuts.title')}</h1>
+        <h2 id="shortcuts-modal-title" class="gladoffice-dialog-title">{t('shortcuts.title')}</h2>
         <p>{t('shortcuts.description')}</p>
       </div>
       <button
@@ -134,7 +134,7 @@
     </header>
     <div class="shortcuts-table-wrap">
       {#each GROUPS as group, index (group.labelKey)}
-        <h2 id="{uid}-group-{index}">{t(group.labelKey)}</h2>
+        <h3 id="{uid}-group-{index}">{t(group.labelKey)}</h3>
         <table aria-labelledby="{uid}-group-{index}">
           <thead>
             <tr><th>{t('shortcuts.shortcut')}</th><th>{t('shortcuts.action')}</th></tr>

@@ -598,6 +598,9 @@
     top: 12px;
     inset-inline-end: 12px;
     z-index: 5;
+    /* inside the canvas area, which a phone's tool rail narrows: the frame's window-wide
+       limit would let a card run under the rail */
+    max-width: calc(100% - 24px);
     max-height: calc(100% - 24px);
     overflow: auto;
   }

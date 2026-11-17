@@ -79,11 +79,19 @@ async function measure(page: Page, dialog: Locator, kind: string): Promise<Frame
           box.left >= 0 && box.top >= 0 && box.right <= innerWidth && box.bottom <= innerHeight,
       }
     }, kind)
+  // the pointer rests in the corner, so no earlier click leaves it over a button
+  await page.mouse.move(0, 0)
   const frame = await read()
   await dialog.locator('.gladoffice-dialog-actions .gladoffice-dialog-primary').hover()
-  const hover = await dialog
-    .locator('.gladoffice-dialog-actions .gladoffice-dialog-primary')
-    .evaluate((node) => getComputedStyle(node).backgroundColor)
+  // an editor may ease the colour in: read it once it holds still
+  const primary = dialog.locator('.gladoffice-dialog-actions .gladoffice-dialog-primary')
+  let hover = ''
+  for (let tries = 0; tries < 30; tries++) {
+    const now = await primary.evaluate((node) => getComputedStyle(node).backgroundColor)
+    if (now === hover) break
+    hover = now
+    await page.waitForTimeout(60)
+  }
   await page.mouse.move(0, 0)
   return { ...frame, hover }
 }
@@ -113,8 +121,11 @@ function expectFrame(frame: Frame & { hover: string }) {
   expect(frame.inside).toBe(true)
 }
 
-/** the frame in light and dark, at desktop width and then at a phone's */
-async function checkFrame(page: Page, dialog: Locator, kind: string) {
+/**
+ * The frame in light and dark, at desktop width and then at a phone's; `area` names the
+ * element the dialog must stay inside there (a card floats in its editor's canvas area).
+ */
+async function checkFrame(page: Page, dialog: Locator, kind: string, area?: string) {
   await expect(dialog).toBeVisible()
   expectFrame(await measure(page, dialog, kind))
   await page.emulateMedia({ colorScheme: 'dark' })
@@ -123,6 +134,14 @@ async function checkFrame(page: Page, dialog: Locator, kind: string) {
   await page.setViewportSize({ width: 390, height: 844 })
   await expect(dialog).toBeVisible()
   expect((await measure(page, dialog, kind)).inside).toBe(true)
+  if (area)
+    expect(
+      await dialog.evaluate((node, selector) => {
+        const box = node.getBoundingClientRect()
+        const within = node.closest(selector)!.getBoundingClientRect()
+        return box.left >= within.left - 0.5 && box.right <= within.right + 0.5
+      }, area),
+    ).toBe(true)
   await page.setViewportSize({ width: 1280, height: 720 })
 }
 
@@ -132,7 +151,7 @@ test('Image: Image size takes the dialog frame', async ({ page }) => {
   await root.locator('[data-pe-image-menu]').click()
   await root.locator('[data-pe-command-imageSize]').click()
   const dialog = root.locator('[data-pe-dialog]')
-  await checkFrame(page, dialog, 'image')
+  await checkFrame(page, dialog, 'image', '.pe-viewport')
   // the card floats at the canvas's top right: its position is the editor's own
   expect(await dialog.evaluate((node) => getComputedStyle(node).position)).toBe('absolute')
   // the close button is the dialog's Cancel: nothing resizes
@@ -164,6 +183,8 @@ test('SVG: Export takes the dialog frame', async ({ page }) => {
   const root = await editor(page, 'svg')
   await root.getByRole('button', { name: 'Export…', exact: true }).first().click()
   const dialog = root.getByRole('dialog', { name: 'Export' })
+  // Download waits while the export is made; its hover colour shows once it is enabled
+  await expect(dialog.getByRole('button', { name: 'Download', exact: true })).toBeEnabled()
   await checkFrame(page, dialog, 'svg')
   await dialog.getByRole('button', { name: 'Close export dialog' }).click()
   await expect(dialog).toHaveCount(0)

@@ -402,7 +402,7 @@
   >
     <header class="gladoffice-dialog-header">
       <div class="export-dialog-heading">
-        <h1 id="export-dialog-title" class="gladoffice-dialog-title">{t('export.title')}</h1>
+        <h2 id="export-dialog-title" class="gladoffice-dialog-title">{t('export.title')}</h2>
         <p>{t('export.description')}</p>
       </div>
       <button
