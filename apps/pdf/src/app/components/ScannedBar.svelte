@@ -48,6 +48,7 @@
   .scanned-bar {
     display: flex;
     flex-shrink: 0;
+    flex-wrap: wrap;
     align-items: center;
     gap: 0.5rem;
     border-bottom-style: solid;
@@ -60,9 +61,10 @@
     color: var(--text);
   }
 
+  /* a narrow bar (phone, Pages panel open) wraps Recognize text below the message */
   .message {
     min-width: 0;
-    flex: 1;
+    flex: 1 1 12rem;
   }
 
   .scanned-bar :global(.scanned-icon) {

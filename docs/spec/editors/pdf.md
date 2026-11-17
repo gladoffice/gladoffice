@@ -186,7 +186,8 @@ copy".
 **Scanned PDFs.** When none of the first pages (up to five) has text and at least one
 has a picture, a bar above the pages says the PDF looks scanned and offers Recognize
 text (the OCR dialog). Its close button hides it for that document until it is opened
-again.
+again. Where the bar is narrow (a phone with the Pages panel open), Recognize text wraps
+below the message; it never covers the text and the message never breaks a word per line.
 
 **Add files dialog** (`apps/pdf/src/app/add-files/`): one dialog for every way pages
 come in. It takes any number of files of these kinds, mixed: PDF; pictures (PNG, JPEG,
@@ -267,6 +268,7 @@ element took.
   - `PDF Save image as shows an error toast when the save fails` (unit)
   - `PDF scanned document offers OCR in a bar that can be closed` (unit)
   - `PDF with text or without pictures shows no scanned bar` (unit)
+  - `the scanned PDF bar wraps Recognize text below its message at phone width` (E2E, e2e/web/ui-consistency.spec.ts)
   - `shell converts an Office file to PDF in a hidden editor` (apps/web unit)
   - `shell drop overlay lets a drop reach a file drop zone` (apps/web unit)
 

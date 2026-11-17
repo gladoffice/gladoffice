@@ -2,7 +2,15 @@
 // Findings of the UI consistency click-through (docs/spec/shell.md, docs/spec/quality.md):
 // what a person sees in light and dark, at desktop and phone width, beyond each fix's own test.
 import { expect, test, type Page } from '@playwright/test'
+import { createBlankDocument } from '../../apps/pdf/src/engine/pdfium/create'
+import {
+  createTextObject,
+  generateContent,
+  insertObject,
+} from '../../apps/pdf/src/engine/pdfium/objects'
+import { rasterizePage } from '../../apps/pdf/src/engine/pdfium/redact'
 import { dropFile, editor, fallbackFileApis, type Kind } from './helpers'
+import { inspectPdf } from './pdf-helpers'
 
 test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)
@@ -145,4 +153,49 @@ test('Sheets names neither Univer nor "Manager named" in Name Manager and Advanc
   await expect(frame.getByText('Name Manager', { exact: true }).first()).toBeVisible()
   const text = await frame.locator('body').innerText()
   expect(text).not.toMatch(/\bUniver\b|Manager named|Advance options/)
+})
+
+test('the scanned PDF bar wraps Recognize text below its message at phone width', async ({ page }) => {
+  // docs/spec/editors/pdf.md, Scanned PDFs: at phone width with the Pages panel open the
+  // button covered the message, which broke a word per line
+  test.setTimeout(90_000)
+  let scanned = Buffer.alloc(0)
+  const blank = await createBlankDocument(1, { width: 360, height: 160 })
+  await inspectPdf(blank, (doc) => {
+    const text = createTextObject(
+      doc,
+      'A scanned page.',
+      { font: 'Helvetica', size: 14, color: { r: 0, g: 0, b: 0, a: 255 } },
+      { x: 20, y: 100, anchor: 'left' },
+    )
+    insertObject(doc, 0, text)
+    generateContent(doc, 0)
+    rasterizePage(doc, 0, 100)
+    scanned = Buffer.from(doc.save())
+  })
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('./')
+  await dropFile(page, 'scanned.pdf', scanned, 'application/pdf')
+  const frame = await editor(page, 'pdf')
+  await expect(frame.getByTestId('page-0').locator('canvas').first()).toBeVisible()
+  if (!(await frame.getByTestId('thumb-0').isVisible())) {
+    await frame.getByRole('button', { name: /^Pages/ }).first().click()
+  }
+  await expect(frame.getByTestId('thumb-0')).toBeVisible()
+  const bar = frame.getByTestId('scanned-bar')
+  await expect(bar).toBeVisible()
+  const look = await bar.evaluate((el) => {
+    const message = el.querySelector('.message')!.getBoundingClientRect()
+    const button = el.querySelector('.scanned-bar-ocr')!.getBoundingClientRect()
+    const lineHeight = parseFloat(getComputedStyle(el.querySelector('.message')!).lineHeight) || 16
+    const overlap =
+      message.left < button.right &&
+      button.left < message.right &&
+      message.top < button.bottom &&
+      button.top < message.bottom
+    return { overlap, lines: Math.round(message.height / lineHeight) }
+  })
+  expect(look.overlap).toBe(false)
+  // "This PDF looks scanned, so its text can't be searched or copied yet." in a few lines
+  expect(look.lines).toBeLessThanOrEqual(5)
 })
