@@ -43,7 +43,7 @@ function tinyDeb(dir, version = '0.2.0') {
   mkdirSync(join(root, 'usr/bin'), { recursive: true })
   writeFileSync(
     join(root, 'DEBIAN/control'),
-    `Package: gladoffice\nVersion: ${version}\nArchitecture: amd64\nMaintainer: GladOffice contributors\nDescription: test\n`,
+    `Package: gladoffice\nVersion: ${version}\nArchitecture: amd64\nMaintainer: Tom Chen & GladOffice contributors\nDescription: test\n`,
   )
   writeFileSync(join(root, 'usr/bin/gladoffice'), '#!/bin/sh\n')
   chmodSync(join(root, 'usr/bin/gladoffice'), 0o755)

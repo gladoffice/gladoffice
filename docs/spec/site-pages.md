@@ -181,6 +181,15 @@ System Icons under MIT, Lucide under ISC; release audit 2026-11-17), 408 font fa
 embedding, reserved names and OFL's ban on selling fonts alone), music and sounds,
 upstream and third-party credits, source offers, trademarks and copyright contact.
 
+**GladOffice's own copyright line** reads `© Tom Chen & GladOffice contributors` everywhere
+it appears, with the year where the line has one, and `Copyright (c) 2026 Tom Chen & GladOffice
+contributors` in a licence file (owner decision, 2026-11-17): LICENSE-APACHE, the licences
+of the PDF editor, the template library and the style picker, the desktop installers' and bundles'
+copyright (`apps/desktop/src-tauri/tauri.conf.json`, `bundle.copyright`) and the crate
+authors. Lines about others never change: NOTICE's GenOffice attribution, fonts, libraries
+and vendored code keep their own. Acceptance: `GladOffice's own licence files name the owner
+and the contributors` (`tools/web-notices/tests/generator.test.mjs`).
+
 The additional permission lets users use documents, slides, sites, videos, music and
 other works made with GladOffice's templates, pictures, icons, music and sounds for any
 purpose, including commercial use, without attribution or licence notices. Fonts and

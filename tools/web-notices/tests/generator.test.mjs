@@ -32,6 +32,28 @@ function pkg(root, name, version = '1.0.0', license = mit) {
   return `${directory}/index.js`
 }
 
+test("GladOffice's own licence files name the owner and the contributors", () => {
+  // owner decision, 2026-11-17: one line for every copyright line about GladOffice itself
+  const owner = 'Tom Chen & GladOffice contributors'
+  for (const file of [
+    'LICENSE-MIT',
+    'apps/pdf/LICENSE',
+    'packages/templates/LICENSE',
+    'packages/stylepick/LICENSE',
+  ]) {
+    const text = readFileSync(join(repo, file), 'utf8')
+    assert.match(text, new RegExp(`^Copyright \\(c\\) 2026 ${owner}$`, 'm'), file)
+  }
+  assert.match(
+    readFileSync(join(repo, 'LICENSE'), 'utf8'),
+    /LICENSE-MIT \(Tom Chen & GladOffice contributors\)/,
+  )
+  assert.match(
+    readFileSync(join(repo, 'packages/stylepick/NOTICE'), 'utf8'),
+    /^Copyright \(c\) 2026 Tom Chen & GladOffice contributors\./m,
+  )
+})
+
 test('requires a populated successful graph', () => {
   assert.throws(() => graphModules({}), /modules object/)
   assert.throws(() => graphModules({ modules: {} }), /nonempty/)
