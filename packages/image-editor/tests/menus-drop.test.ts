@@ -2,9 +2,10 @@
 // @vitest-environment jsdom
 // Menus beside File and a picture dropped on the canvas (docs/spec/image-editor.md, Tool
 // rail › Menus beside File and A picture dropped on the canvas; owner decision 2026-11-14, #40).
-import { waitFor } from '@testing-library/svelte'
+import { fireEvent, waitFor } from '@testing-library/svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { EditorContext, Platform } from '@gladoffice/platform'
+import { PACKS } from '../src/packs'
 import { mountEditor as mountTab } from '../src/shell.svelte'
 import { mountEditor, solid, stubBrowser } from './harness'
 
@@ -63,6 +64,75 @@ describe('menus beside File', () => {
     const { $ } = mountEditor()
     expect($('.pe-menubar [data-pe-edit-menu]')).not.toBeNull()
     expect($('[data-pe-options] [data-pe-edit-menu]')).toBeNull()
+  })
+
+  it('the menus are the shared menu bar: plain buttons, panels under them, separators between groups', async () => {
+    const { $, root } = mountEditor({ packs: PACKS })
+    const bar = $('.gladoffice-menubar')!
+    const buttons = [...bar.querySelectorAll<HTMLButtonElement>(':scope > .gladoffice-menubar-item > button')]
+    expect(buttons.map((b) => b.className)).toEqual(buttons.map(() => expect.stringContaining('gladoffice-menubar-button')))
+    // no chevron, no border box of its own
+    for (const button of buttons) {
+      expect(button.querySelector('svg')).toBeNull()
+      expect(button.classList.contains('pe-text-button')).toBe(false)
+    }
+    await fireEvent.click($('[data-pe-image-menu]')!)
+    const panel = await waitFor(() => {
+      const found = $<HTMLElement>('[data-pe-menu="image"]')
+      expect(found).not.toBeNull()
+      return found!
+    })
+    // hung under its button, in the button's own item, with the shared surface
+    expect(panel.classList.contains('gladoffice-menu')).toBe(true)
+    expect(panel.parentElement).toBe($('[data-pe-image-menu]')!.parentElement)
+    const separators = panel.querySelectorAll(':scope > [role="separator"]')
+    expect(separators.length).toBeGreaterThanOrEqual(3)
+    // a separator never starts or ends a menu, and never follows another
+    const kids = [...panel.children]
+    expect(kids[0]!.getAttribute('role')).not.toBe('separator')
+    expect(kids.at(-1)!.getAttribute('role')).not.toBe('separator')
+    // while one menu is open, pointing at another opens that one
+    await fireEvent.pointerEnter($('[data-pe-edit-menu]')!)
+    await waitFor(() => expect($('[data-pe-menu="edit"]')).not.toBeNull())
+    expect($('[data-pe-menu="image"]')).toBeNull()
+    expect($('[data-pe-menu="edit"]')!.querySelectorAll(':scope > [role="separator"]')).toHaveLength(1)
+    // Escape closes it and gives its button the focus back
+    await fireEvent.keyDown(window, { key: 'Escape' })
+    await waitFor(() => expect($('[data-pe-menu="edit"]')).toBeNull())
+    expect(document.activeElement).toBe($('[data-pe-edit-menu]'))
+    // the Select menu's Feather row keeps its field, in a row of the shared menu
+    await fireEvent.click($('[data-pe-select-menu]')!)
+    const select = await waitFor(() => {
+      const found = $<HTMLElement>('[data-pe-menu="select"]')
+      expect(found).not.toBeNull()
+      return found!
+    })
+    expect(select.classList.contains('gladoffice-menu')).toBe(true)
+    expect(select.querySelector('.pe-menu-feather input[type="number"]')).not.toBeNull()
+    expect(root.querySelector('.pe-popup[data-pe-menu]')).toBeNull()
+  })
+
+  it("the rail's tools are the shared toolbar buttons in the kind colour", async () => {
+    const { $ } = mountEditor()
+    const tools = [...document.querySelectorAll<HTMLButtonElement>('.pe-rail [data-pe-tool]')]
+    expect(tools.length).toBeGreaterThan(10)
+    for (const tool of tools) expect(tool.classList.contains('gladoffice-tool-button')).toBe(true)
+    expect(tools.filter((t) => t.getAttribute('aria-pressed') === 'true')).toHaveLength(1)
+    // 16 px glyphs
+    expect(tools[0]!.querySelector('svg')!.getAttribute('width')).toBe('16')
+    // the kind colour is the editor's accent (File, the current tool, the menus' checks)
+    const { default: editor } = await import('../src/ImageEditor.svelte?raw')
+    const root = /\n {2}\.pe-root \{([^}]*)\}/.exec(editor)![1]!
+    expect(root).toMatch(/--accent: var\(--kind-image-accent,/)
+    // a flyout uses the shared menu surface and marks the current tool with the check
+    await fireEvent.contextMenu($('[data-pe-group="marquee"]')!)
+    const flyout = await waitFor(() => {
+      const found = $<HTMLElement>('[data-pe-flyout]')
+      expect(found).not.toBeNull()
+      return found!
+    })
+    expect(flyout.classList.contains('gladoffice-menu')).toBe(true)
+    expect(flyout.querySelectorAll('.gladoffice-menu-check')).toHaveLength(flyout.querySelectorAll('[role="menuitemradio"]').length)
   })
 })
 

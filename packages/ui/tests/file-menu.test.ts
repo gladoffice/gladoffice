@@ -96,6 +96,7 @@ it('every editor shows quick access right after File', () => {
     ['../../../apps/music/src/MusicToolbar.svelte', 'FileMenu', 'QuickAccess'],
     ['../../artboard/src/components/toolbar/TopBar.svelte', 'FileMenu', 'QuickAccess'],
     ['../../../apps/svg/src/components/MenuBar/MenuBar.svelte', 'FileMenu', 'QuickAccess'],
+    ['../../image-editor/src/ImageTab.svelte', 'FileMenu', 'QuickAccess'],
   ]
   type Node = { type?: string; attributes?: unknown[]; fragment?: Node; nodes?: Node[] }
   const contains = (node: unknown, name: string): boolean =>

@@ -293,7 +293,10 @@ Shift+letter steps through the group's tools.
 
 - **Fits the window** (usability review, 2026-11-13): when the window is too short for the
   rail, the tools and the colours wrap into a second column instead of scrolling out of
-  sight; a flyout or menu that would cross the window's edge opens moved back inside it,
+  sight (on a phone, under 640 px, the rail stays one column and scrolls, as SVG
+  Vector's phone rail does); the tool buttons are the SVG family's toolbar buttons
+  (shell.md, Editor families: 28 px, 16 px glyphs, the current tool in the kind colour on
+  its soft fill, no border box; 44 px on a touch screen); a flyout or menu that would cross the window's edge opens moved back inside it,
   placed by the shared menu helper (docs/spec/shell.md, Menus stay in the window): a
   flyout with no room below its group flips up.
 - **Foreground and background colour** sit under the tools: two overlapping swatches
@@ -317,7 +320,15 @@ Shift+letter steps through the group's tools.
   editor; owner, 2026-11-17); in the Edit image modal after its title. The menu buttons,
   their menus and the toolbar buttons are the SVG family's (shell.md, Editor families):
   plain text menu buttons with no border box or chevron, menus with the File menu's
-  surface and rows. The head row wraps on a narrow window instead of hiding them. Before 2026-11-14 they
+  surface and rows, each hung under its button (while one is open, pointing at another
+  button opens that one; Escape closes it and gives its button the focus back).
+  Separators part a menu's groups: Edit (Undo, Redo | Cut, Copy, Paste), Select (the
+  selection rows | Feather | the fills and Select subject), Image (the adjustments | the
+  library | the sizes | the turn rows and Fit canvas | Remove background), Filter (each
+  pack's filters). The rail's flyouts and the New adjustment layer menu use the same
+  surface and rows at their anchor. The editor's kind colour (`--kind-image-accent`) is
+  its accent: File, the current tool, the menus' checks and the focus ring are in it.
+  The head row wraps on a narrow window instead of hiding them. Before 2026-11-14 they
   were at the far end of the options bar, off screen on a phone (finding 9.2).
 - **A picture dropped on the canvas** (owner decision, 2026-11-14, #40; I-N10) becomes a new
   layer, as Add picture as layer does: decoded by the editor's own decoder, centred and
@@ -327,7 +338,9 @@ Shift+letter steps through the group's tools.
   does not decode says the editor's cannot-open message. Acceptance (`tests/menus-drop.test.ts`):
   `the Edit, Select, Image and Filter menus sit in the head row after File`, `a picture
   dropped on the canvas becomes a new layer in one undo step`, `a drop of another file is
-  left to the shell`.
+  left to the shell`, `the menus are the shared menu bar: plain buttons, panels under them,
+  separators between groups`, `the rail's tools are the shared toolbar buttons in the kind
+  colour`.
 - Every rail button, flyout row and menu row shows its shortcut in its tooltip or at the
   end of the row.
 

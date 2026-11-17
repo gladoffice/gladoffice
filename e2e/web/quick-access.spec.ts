@@ -5,7 +5,7 @@ import { mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { editor, fallbackFileApis, insertSlideShape, type EditorRoot } from './helpers'
 
-type Card = 'code' | 'docs' | 'sheets' | 'slides' | 'design' | 'web' | 'pdf' | 'music' | 'svg'
+type Card = 'code' | 'docs' | 'sheets' | 'slides' | 'design' | 'web' | 'pdf' | 'music' | 'svg' | 'image'
 const frameKind = (card: Card) => (card === 'web' ? 'design' : card)
 
 /** One undoable edit per editor, and how to see it is gone again. */
@@ -93,6 +93,20 @@ const cases: Record<
       await page.mouse.up()
     },
   },
+  image: {
+    name: 'Image',
+    async edit(root, page) {
+      // a brush stroke across the blank canvas
+      await page.keyboard.press('b')
+      const box = (await root.locator('[data-pe-canvas]').boundingBox())!
+      const x = box.x + box.width / 2
+      const y = box.y + box.height / 2
+      await page.mouse.move(x - 40, y)
+      await page.mouse.down()
+      await page.mouse.move(x + 40, y, { steps: 5 })
+      await page.mouse.up()
+    },
+  },
 }
 
 async function open(page: Page, card: Card): Promise<EditorRoot> {
@@ -106,7 +120,7 @@ async function open(page: Page, card: Card): Promise<EditorRoot> {
 /** File's box and the group's, on the page (an island's frame offset added). */
 async function boxes(page: Page, card: Card, root: EditorRoot) {
   let offset = { x: 0, y: 0 }
-  if (card !== 'code' && card !== 'music' && card !== 'svg')
+  if (card !== 'code' && card !== 'music' && card !== 'svg' && card !== 'image')
     offset = await page
       .locator(`iframe[data-editor-kind="${frameKind(card)}"]`)
       .last()
