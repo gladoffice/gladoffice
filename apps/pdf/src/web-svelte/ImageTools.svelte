@@ -436,8 +436,4 @@
   button:hover {
     background: var(--hover);
   }
-  button:focus-visible {
-    outline: 2px solid var(--color-border-brand);
-    outline-offset: -2px;
-  }
 </style>

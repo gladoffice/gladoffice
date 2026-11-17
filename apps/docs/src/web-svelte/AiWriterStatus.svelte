@@ -106,8 +106,4 @@
   .ai-writer-primary:hover:not(:disabled) {
     background: var(--color-btn-primary-hover);
   }
-  .ai-writer-card button:focus-visible {
-    outline: 2px solid var(--color-border-brand);
-    outline-offset: 1px;
-  }
 </style>

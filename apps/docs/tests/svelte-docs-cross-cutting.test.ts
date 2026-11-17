@@ -182,9 +182,8 @@ it('Docs native theme switching preserves authored content and serialized docume
   for (const theme of ['dark', 'light', 'dark', 'light'] as const) {
     window.dispatchEvent(new CustomEvent('gladoffice-theme-changed', { detail: { theme } }))
     await settle()
-    expect(view.target.querySelector('.workspace')?.classList.contains('page-dark')).toBe(
-      theme === 'dark',
-    )
+    // the page stays white in both UI themes (docs/spec/shell.md, UI consistency)
+    expect(view.target.querySelector('.workspace')?.classList.contains('page-dark')).toBe(false)
     expect(view.controller.themeDark).toBe(theme === 'dark')
     expect(view.controller.editor).toBe(editor)
     expect(editor.state.doc.eq(before)).toBe(true)

@@ -257,8 +257,8 @@
   box-sizing: border-box;
 }
 
-/* UI CJK fonts per language (documentElement.lang is set at bootstrap and on switch);
- * the zh expansion must keep the historical stack byte-identical */
+/* CJK fonts per language for the chart axis labels drawn on the page
+ * (documentElement.lang is set at bootstrap and on switch); the chrome uses --font-ui */
 :root {
   --ui-cjk: 'PingFang SC', 'Microsoft YaHei';
 }
@@ -283,12 +283,8 @@ body,
 }
 
 body {
-  font-family:
-    'Segoe UI',
-    -apple-system,
-    BlinkMacSystemFont,
-    var(--ui-cjk),
-    sans-serif;
+  /* the suite's one UI font (docs/spec/shell.md, UI consistency); the page keeps its own */
+  font-family: var(--font-ui);
   color: var(--text);
   background: var(--chrome-bg);
   font-size: 13px;
@@ -305,7 +301,8 @@ body {
   height: 100%;
 }
 
-button {
+/* form controls never fall back to the browser's own font (shell.md, UI consistency) */
+:where(button, input, select, textarea) {
   font-family: inherit;
 }
 
@@ -1513,13 +1510,13 @@ button {
 .equation-preview-hint {
   font-size: 12px;
   color: var(--text-dim);
-  font-family: system-ui, sans-serif;
+  font-family: var(--font-ui);
 }
 
 .equation-preview-error {
   font-size: 12px;
   color: var(--danger);
-  font-family: system-ui, sans-serif;
+  font-family: var(--font-ui);
 }
 
 .equation-inline-toggle {
@@ -3556,11 +3553,6 @@ th.cell-rev-del {
   background: var(--docs-accent-ghost);
 }
 
-.ruler-tab:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 1px;
-}
-
 /* default tab stop guide (no interaction) */
 .ruler-tab-default {
   position: absolute;
@@ -3633,11 +3625,6 @@ th.cell-rev-del {
   background: var(--docs-ruler-btn-ink);
 }
 
-.ruler-ind:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 1px;
-}
-
 .ruler-margin-handle {
   position: absolute;
   top: 0;
@@ -3646,11 +3633,6 @@ th.cell-rev-del {
   transform: translateX(-50%);
   cursor: col-resize;
   z-index: 2;
-}
-
-.ruler-margin-handle:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: -2px;
 }
 
 .ruler-drag-guide {
@@ -6337,7 +6319,7 @@ body.docs-crop-active .doc-protected[data-doc-protected='image'] .doc-img-wrap {
   padding: 1px 8px;
   margin-right: 10px;
   background: var(--surface);
-  font-family: 'Segoe UI', var(--ui-cjk), sans-serif;
+  font-family: var(--font-ui);
 }
 
 .doc-protected-preview {
@@ -6848,7 +6830,7 @@ body.docs-crop-active
   padding: 9vh 24px 40px;
   text-align: center;
   background: var(--surface);
-  font-family: 'Segoe UI', var(--ui-cjk), sans-serif;
+  font-family: var(--font-ui);
 }
 
 .editor-scroll.start-screen-host {
@@ -7028,11 +7010,6 @@ body.docs-crop-active
 .ai-ask-pop-close:hover {
   background: var(--hover);
   color: var(--text);
-}
-
-.ai-ask-pop-close:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 1px;
 }
 
 .ai-ask-pop-title {
@@ -7218,12 +7195,6 @@ body.docs-crop-active
   color: var(--accent);
 }
 
-.status-icon-btn:focus-visible,
-.status-zoom-percent:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: -2px;
-}
-
 .status-zoom {
   display: flex;
   align-items: center;
@@ -7317,11 +7288,11 @@ body.docs-crop-active
   border-radius: 4px;
   padding: 0 6px;
   font-size: 13px;
-  outline: none;
   background: var(--surface);
 }
 
-/* Modal footer buttons: secondary = bg-subtle, primary = black (#232425) */
+/* Modal footer buttons: secondary = bg-subtle, primary = the kind colour (shell.md, UI
+   consistency) */
 .modal-actions button {
   display: inline-flex;
   align-items: center;
@@ -7348,23 +7319,18 @@ body.docs-crop-active
   transform: scale(0.98);
 }
 
-.modal-actions button:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 3px var(--docs-focus-ring);
-}
-
 .modal-actions button.primary,
 .modal-actions .btn-primary {
-  border-color: var(--color-btn-primary);
-  background: var(--color-btn-primary);
-  color: var(--color-btn-primary-text);
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--docs-on-accent);
 }
 
 .modal-actions button.primary:hover:not(:disabled),
 .modal-actions .btn-primary:hover:not(:disabled) {
-  border-color: var(--color-btn-primary-hover);
-  background: var(--color-btn-primary-hover);
-  color: var(--color-btn-primary-text);
+  border-color: var(--accent-dark);
+  background: var(--accent-dark);
+  color: var(--docs-on-accent);
 }
 
 /* ---- keyboard shortcuts sheet ---- */
@@ -7578,7 +7544,6 @@ body.docs-crop-active
   border-radius: 4px;
   padding: 0 6px;
   font-size: 13px;
-  outline: none;
   background: var(--surface);
 }
 
@@ -7721,14 +7686,9 @@ body.docs-crop-active
 }
 
 .protect-dialog .protect-check input:focus-visible + .ctl {
-  box-shadow: 0 0 0 3px var(--docs-focus-ring);
-}
-
-.protect-dialog .protect-check input[type='radio']:checked:focus-visible + .ctl {
-  /* the checked dot and the focus ring are both box-shadows: they must be combined */
-  box-shadow:
-    inset 0 0 0 4.5px var(--color-btn-primary),
-    0 0 0 3px var(--docs-focus-ring);
+  /* the shared focus ring, drawn on the visible control */
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .protect-dialog .protect-check input:disabled + .ctl {
@@ -7808,11 +7768,6 @@ body.docs-crop-active
 .pwd-eye:hover:not(:disabled) {
   background: var(--color-bg-subtle);
   color: var(--color-text-primary);
-}
-
-.pwd-eye:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 3px var(--docs-focus-ring);
 }
 
 /* ---- print dialog (Word-style: page preview + range options) ---- */
@@ -10159,7 +10114,9 @@ tr > .page-gap-cut {
 }
 
 .table-properties-segment input:focus-visible + span {
-  box-shadow: 0 0 0 3px var(--docs-focus-ring);
+  /* the shared focus ring, drawn on the visible segment */
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .table-properties-grid {

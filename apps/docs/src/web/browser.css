@@ -10,9 +10,7 @@
   background: var(--surface);
   color: var(--text);
   border-bottom: 1px solid var(--border);
-  font:
-    12px/1.5 system-ui,
-    sans-serif;
+  font: 12px/1.5 var(--font-ui);
 }
 
 /* The office converter's progress over the editor (convert-progress.ts). */
@@ -31,9 +29,7 @@
   border-radius: 10px;
   background: var(--surface);
   color: var(--text);
-  font:
-    13px/1.5 system-ui,
-    sans-serif;
+  font: 13px/1.5 var(--font-ui);
 }
 .docs-conversion p {
   flex: 1;

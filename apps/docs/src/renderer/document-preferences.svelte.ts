@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 
-/** The UI and page themes, from the shell's `data-theme`/`data-doc-theme` and the system. */
+/** The UI theme (the shell's `data-theme` and the system) and the page theme (`data-doc-theme`). */
 export function createDocumentTheme() {
   function uiDark() {
     const value = document.documentElement.dataset.theme
@@ -10,9 +10,10 @@ export function createDocumentTheme() {
       (value !== 'light' && (window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false))
     )
   }
+  // The page stays white like Word's in both UI themes (docs/spec/shell.md, UI
+  // consistency): only an explicit dark document theme, or View › Dark Mode, darkens it.
   function documentDark() {
-    const value = document.documentElement.dataset.docTheme
-    return value === 'dark' || (value !== 'light' && uiDark())
+    return document.documentElement.dataset.docTheme === 'dark'
   }
   let ui = $state(uiDark())
   let page = $state(documentDark())

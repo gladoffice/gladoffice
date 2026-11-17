@@ -172,9 +172,6 @@
     font: inherit;
     cursor: pointer;
   }
-  .actions button:focus-visible {
-    outline: 2px solid var(--color-border-brand);
-  }
   p {
     margin: 0;
     overflow-wrap: anywhere;
