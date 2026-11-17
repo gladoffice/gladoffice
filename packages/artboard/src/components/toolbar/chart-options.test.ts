@@ -143,6 +143,18 @@ describe('the chart toolbar', () => {
     expect('gridlines' in data(id)).toBe(false)
     await run(tb('Gridlines'))
     expect(data(id).gridlines).toBe(true)
+
+    // the legend's place, and none
+    const legend = (v: string) => run(tb('Chart elements'), (e) => e.dataset.value === v)
+    for (const place of ['top', 'right', 'left', 'bottom', 'none']) {
+      await legend(place)
+      expect(data(id).legend).toBe(place)
+    }
+    const before = editor.past.length
+    await legend('top')
+    expect(editor.past.length).toBe(before + 1)
+    editor.undo()
+    expect(data(id).legend).toBe('none')
   })
 
   it('a pie offers data labels but no axis titles or gridlines', async () => {

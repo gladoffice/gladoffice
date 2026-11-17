@@ -54,10 +54,23 @@
     >
       <span class="filters-label"><Icon icon={SlidersHorizontal} size={14} />{t('Filters')}</span>
     </button>
-    <button type="button" class="not-sure" onclick={onNotSure} disabled={!ready} data-not-sure>
+    <button
+      type="button"
+      class="not-sure"
+      onclick={onNotSure}
+      disabled={!ready}
+      data-not-sure
+      data-command="stylepicker.header.Not sure?"
+    >
       {t('Not sure?')}
     </button>
-    <button type="button" onclick={onClose} class="close" aria-label={t('Close')}>
+    <button
+      type="button"
+      onclick={onClose}
+      class="close"
+      aria-label={t('Close')}
+      data-command="stylepicker.header.Close"
+    >
       <Icon icon={X} size={16} />
     </button>
   </div>

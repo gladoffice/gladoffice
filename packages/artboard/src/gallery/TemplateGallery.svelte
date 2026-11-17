@@ -394,12 +394,14 @@
             oninput={(event) => set({ query: event.currentTarget.value })}
             placeholder={t('Search by name, tag or style')}
             class="search-input"
+            data-gallery-search
           />
           {#if query}
             <button
               type="button"
               onclick={() => set({ query: '' })}
               class="search-clear"
+              data-command="gallery.Clear"
               title={t('Clear')}
             >
               ✕
@@ -472,7 +474,9 @@
       {#if failed}
         <div role="alert" class="load-failed">
           <p>{t('Could not load template')}</p>
-          <button type="button" class="retry" onclick={() => retry++}>{t('Search')}</button>
+          <button type="button" class="retry" data-command="gallery.Retry" onclick={() => retry++}
+            >{t('Retry')}</button
+          >
         </div>
       {:else if !searching}
         {#if results.length}

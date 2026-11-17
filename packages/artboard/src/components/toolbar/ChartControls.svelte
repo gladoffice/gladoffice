@@ -197,7 +197,11 @@
       <div class="field">
         <span class="field-label">{t('Legend')}</span>
         <Segmented
-          options={LEGENDS.map((value) => ({ value, label: t(LEGEND_NAMES[value]) }))}
+          options={LEGENDS.map((value) => ({
+            value,
+            label: t(LEGEND_NAMES[value]),
+            command: 'toolbar.chart.Chart elements',
+          }))}
           value={chart.legend}
           onChange={(legend) => change((c) => (c.legend = legend))}
         />

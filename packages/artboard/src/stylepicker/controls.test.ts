@@ -54,10 +54,14 @@ afterEach(() => {
 
 const ALL = testCards().map((c) => c.id)
 
-const button = (name: string, root: ParentNode = document.body) =>
-  [...root.querySelectorAll<HTMLButtonElement>('button')].find(
-    (b) => b.getAttribute('aria-label') === name || b.textContent?.trim() === name,
-  )
+/** a control of the picker, by its command */
+const control = (picker: ParentNode, command: string) =>
+  picker.querySelector<HTMLElement>(`[data-command="${command}"]`)
+/** the Not sure? round's two pictures, by the command each carries */
+const ROUND = {
+  a: 'stylepicker.round.The first image',
+  b: 'stylepicker.round.The second image',
+} as const
 
 async function openPicker() {
   const onClose = vi.fn()
@@ -86,11 +90,11 @@ const settle = async () => {
 
 it('the category chevron expands and collapses its sub-categories without filtering', async () => {
   const { picker, names } = await openPicker()
-  const row = [...picker.querySelectorAll('.category-row')].find(
-    (r) => r.querySelector('.category')?.textContent?.trim() === 'Printmaking',
+  const chevron = picker.querySelector<HTMLButtonElement>(
+    '[data-command="stylepicker.filters.Expand"][data-expand="printmaking"]',
   )!
-  const chevron = row.querySelector<HTMLButtonElement>('.expand')!
-  const subs = () => row.parentElement!.querySelector('[data-style-subcategories]')
+  // one category is open at a time, so its sub-categories are the only ones there
+  const subs = () => picker.querySelector('[data-style-subcategories]')
   expect([chevron.getAttribute('aria-label'), chevron.getAttribute('aria-expanded')]).toEqual([
     'Expand',
     'false',
@@ -102,10 +106,9 @@ it('the category chevron expands and collapses its sub-categories without filter
     'Collapse',
     'true',
   ])
-  expect([...subs()!.querySelectorAll('button')].map((b) => b.textContent?.trim())).toEqual([
-    'Relief',
-    'Screen',
-  ])
+  expect(
+    [...subs()!.querySelectorAll('[data-category]')].map((b) => b.textContent?.trim()),
+  ).toEqual(['Relief', 'Screen'])
   // opening the tree chooses nothing
   expect(names()).toEqual(ALL)
   chevron.click()
@@ -116,81 +119,89 @@ it('the category chevron expands and collapses its sub-categories without filter
 
 it('All styles clears the chosen category', async () => {
   const { picker, names } = await openPicker()
-  const all = button('All styles', picker)!
+  const all = control(picker, 'stylepicker.filters.All styles')!
   expect(all.getAttribute('aria-pressed')).toBe('true')
-  button('Printmaking', picker)!.click()
+  picker.querySelector<HTMLButtonElement>('[data-category="printmaking"]')!.click()
   await settle()
   expect(names()).toEqual(['woodcut', 'risograph'])
   expect(all.getAttribute('aria-pressed')).toBe('false')
   all.click()
   await settle()
   expect(all.getAttribute('aria-pressed')).toBe('true')
-  expect(button('Printmaking', picker)!.getAttribute('aria-pressed')).toBe('false')
+  expect(picker.querySelector('[data-category="printmaking"]')!.getAttribute('aria-pressed')).toBe(
+    'false',
+  )
   expect(names()).toEqual(ALL)
 })
 
 it('Clear filters clears every facet and the category', async () => {
   const { picker, names } = await openPicker()
-  expect(button('Clear filters', picker)).toBeUndefined()
-  button('Design movements', picker)!.click()
+  expect(control(picker, 'stylepicker.filters.Clear filters')).toBeNull()
+  picker.querySelector<HTMLButtonElement>('[data-category="design-movements"]')!.click()
   await settle()
-  const era = [...picker.querySelectorAll('label.facet')]
-    .find((l) => l.textContent?.trim().startsWith('Era'))!
-    .querySelector('select')!
+  const era = picker.querySelector<HTMLSelectElement>('[data-facet="era"]')!
   era.value = [...era.options].find((o) => o.value.includes('1980'))!.value
   era.dispatchEvent(new Event('change', { bubbles: true }))
   await settle()
   expect(names()).toEqual(['memphis'])
-  button('Clear filters', picker)!.click()
+  control(picker, 'stylepicker.filters.Clear filters')!.click()
   await settle()
   expect(names()).toEqual(ALL)
   expect(era.value).toBe('')
-  expect(button('All styles', picker)!.getAttribute('aria-pressed')).toBe('true')
-  expect(button('Clear filters', picker)).toBeUndefined()
+  expect(control(picker, 'stylepicker.filters.All styles')!.getAttribute('aria-pressed')).toBe(
+    'true',
+  )
+  expect(control(picker, 'stylepicker.filters.Clear filters')).toBeNull()
 })
 
 it('the header Close closes the picker', async () => {
   const { picker, onClose } = await openPicker()
-  picker.querySelector<HTMLButtonElement>('.close[aria-label="Close"]')!.click()
+  control(picker, 'stylepicker.header.Close')!.click()
   expect(onClose).toHaveBeenCalledOnce()
 })
 
 it('Back from More styles like this returns to the full list', async () => {
   const { picker, names } = await openPicker()
-  picker.querySelector<HTMLButtonElement>('[data-style-card="woodcut"] [data-similar]')!.click()
+  picker
+    .querySelector<HTMLButtonElement>(
+      '[data-style-card="woodcut"] [data-command="stylepicker.card.More styles like this"]',
+    )!
+    .click()
   await settle()
-  expect(picker.querySelector('.list-title')!.textContent).toContain('More like Woodcut')
+  expect(picker.querySelector('[data-list-title]')!.textContent).toContain('More like Woodcut')
   expect(names()).not.toContain('woodcut')
-  expect(picker.querySelector('[data-any-style]')).toBeNull()
-  button('Back', picker)!.click()
+  expect(control(picker, 'stylepicker.list.Any style')).toBeNull()
+  control(picker, 'stylepicker.list.Back')!.click()
   await settle()
-  expect(picker.querySelector('.list-title')).toBeNull()
-  expect(picker.querySelector('[data-any-style]')).not.toBeNull()
+  expect(picker.querySelector('[data-list-title]')).toBeNull()
+  expect(control(picker, 'stylepicker.list.Any style')).not.toBeNull()
   expect(names()).toEqual(ALL)
 })
 
 it('Back leaves Not sure? from a round and from its result', async () => {
   const { picker, names } = await openPicker()
-  button('Not sure?', picker)!.click()
+  control(picker, 'stylepicker.header.Not sure?')!.click()
   await settle()
   expect(picker.querySelector('[data-style-round]')).not.toBeNull()
-  expect(picker.querySelector('.list-title')!.textContent).toContain('Which do you like more?')
-  button('Back', picker)!.click()
+  expect(picker.querySelector('[data-list-title]')!.textContent).toContain(
+    'Which do you like more?',
+  )
+  control(picker, 'stylepicker.list.Back')!.click()
   await settle()
   expect(picker.querySelector('[data-style-round]')).toBeNull()
-  expect(picker.querySelector('[data-any-style]')).not.toBeNull()
+  expect(control(picker, 'stylepicker.list.Any style')).not.toBeNull()
   expect(names()).toEqual(ALL)
   // and from the styles it found
-  button('Not sure?', picker)!.click()
+  control(picker, 'stylepicker.header.Not sure?')!.click()
   await settle()
   for (let i = 0; i < 3; i++) {
-    picker.querySelector<HTMLButtonElement>('[data-round-side="b"]')!.click()
+    control(picker, 'stylepicker.round.The second image')!.click()
     await settle()
   }
-  expect(picker.querySelector('.list-title')!.textContent).toContain('Styles for you')
-  button('Back', picker)!.click()
+  expect(picker.querySelector('[data-list-title]')!.textContent).toContain('Styles for you')
+  control(picker, 'stylepicker.list.Back')!.click()
   await settle()
-  expect(picker.querySelector('.list-title')).toBeNull()
+  expect(picker.querySelector('[data-list-title]')).toBeNull()
   expect(names()).toEqual(ALL)
 })
 
@@ -198,14 +209,14 @@ it('choosing the first image in every round ranks other styles than the second',
   vi.spyOn(Math, 'random').mockReturnValue(0.25)
   const run = async (side: 'a' | 'b') => {
     const { picker, names } = await openPicker()
-    button('Not sure?', picker)!.click()
+    control(picker, 'stylepicker.header.Not sure?')!.click()
     await settle()
-    const first = picker.querySelector<HTMLButtonElement>(`[data-round-side="${side}"]`)!
+    const first = control(picker, ROUND[side])!
     expect(first.getAttribute('aria-label')).toBe(
       side === 'a' ? 'The first image' : 'The second image',
     )
     for (let i = 0; i < 3; i++) {
-      picker.querySelector<HTMLButtonElement>(`[data-round-side="${side}"]`)!.click()
+      control(picker, ROUND[side])!.click()
       await settle()
     }
     expect(picker.querySelector('[data-style-round]')).toBeNull()

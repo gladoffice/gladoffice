@@ -20,6 +20,7 @@
       type="button"
       title={o.title}
       data-command={o.command}
+      data-value={o.command ? String(o.value) : undefined}
       aria-pressed={value === o.value}
       {disabled}
       onclick={() => onChange(o.value)}

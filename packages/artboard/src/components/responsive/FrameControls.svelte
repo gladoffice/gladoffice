@@ -123,6 +123,7 @@
   <button
     type="button"
     data-add-auto-layout
+    data-command="responsive.frame.Add auto layout"
     class={GHOST_BTN}
     title={t('Lays out the group as a row or a column (Shift+A)')}
     onclick={() => toggleAutoLayout(group.id, true)}

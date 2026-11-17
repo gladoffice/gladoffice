@@ -56,6 +56,16 @@ afterEach(() => {
 /** the toolbar for the model as it now stands */
 const controls = () => render(Model3dControls, { el: current(), with3d: true })
 const $ = <T extends Element = HTMLElement>(sel: string) => document.querySelector<T>(sel)!
+// One command can sit on several elements (the toolbar button, its menu's options, the hidden file
+// input): a hook that is not a command tells them apart.
+const replaceButton = '[data-command="model3d.Replace model"][data-model3d-replace]'
+const fileInput = 'input[data-command="model3d.Replace model"]'
+const web = '[data-command="model3d.On the web|3D model"][data-model3d-web]'
+const interactive = '[data-command="model3d.On the web|3D model"][data-model3d-interactive]'
+const autoRotate = '[data-command="model3d.On the web|3D model"][data-model3d-autorotate]'
+const views = '[data-command="model3d.View|3D model"][data-model3d-views]'
+const viewOption = (view: string) =>
+  `[data-command="model3d.View|3D model"][data-model3d-view="${view}"]`
 
 describe('Replace model', () => {
   it('replacedModel frames the new model and drops the poster, its view and the matrix', async () => {
@@ -80,9 +90,9 @@ describe('Replace model', () => {
 
   it('the Replace model button swaps the model in one undo step', async () => {
     controls()
-    const input = $<HTMLInputElement>('input[type="file"]')
+    const input = $<HTMLInputElement>(fileInput)
     const picked = vi.spyOn(input, 'click').mockImplementation(() => {})
-    await fireEvent.click($('[data-model3d-replace]'))
+    await fireEvent.click($(replaceButton))
     expect(picked).toHaveBeenCalledOnce()
     const depth = editor.past.length
     const file = new File([new Uint8Array([1])], 'chair.glb')
@@ -104,7 +114,7 @@ describe('Replace model', () => {
 
   it('a file core cannot read leaves the model and says so', async () => {
     controls()
-    const input = $<HTMLInputElement>('input[type="file"]')
+    const input = $<HTMLInputElement>(fileInput)
     const before = editor.doc
     Object.defineProperty(input, 'files', {
       value: [new File(['x'], 'bad.stl')],
@@ -119,25 +129,25 @@ describe('Replace model', () => {
 describe('On the web', () => {
   it('Interactive and Turn by itself write the model; Interactive off drops Turn by itself', async () => {
     let r = controls()
-    await fireEvent.click($('[data-model3d-web]'))
+    await fireEvent.click($(web))
     flushSync()
-    expect(document.querySelector('[data-model3d-autorotate]')).toBeNull()
+    expect(document.querySelector(autoRotate)).toBeNull()
     const depth = editor.past.length
-    await fireEvent.click($('[data-model3d-interactive]'))
+    await fireEvent.click($(interactive))
     expect(current().interactive).toBe(true)
     expect(editor.past.length).toBe(depth + 1)
     r.unmount()
     r = controls()
-    await fireEvent.click($('[data-model3d-web]'))
+    await fireEvent.click($(web))
     flushSync()
-    await fireEvent.click($('[data-model3d-autorotate]'))
+    await fireEvent.click($(autoRotate))
     expect(current().autoRotate).toBe(true)
     r.unmount()
     controls()
-    await fireEvent.click($('[data-model3d-web]'))
+    await fireEvent.click($(web))
     flushSync()
     // off: both go, in one step
-    await fireEvent.click($('[data-model3d-interactive]'))
+    await fireEvent.click($(interactive))
     expect(current()).not.toHaveProperty('interactive')
     expect(current()).not.toHaveProperty('autoRotate')
     editor.undo()
@@ -147,9 +157,9 @@ describe('On the web', () => {
   it('Turn by itself off keeps Interactive', async () => {
     editor.updateElements(['m'], { interactive: true, autoRotate: true })
     controls()
-    await fireEvent.click($('[data-model3d-web]'))
+    await fireEvent.click($(web))
     flushSync()
-    await fireEvent.click($('[data-model3d-autorotate]'))
+    await fireEvent.click($(autoRotate))
     expect(current().interactive).toBe(true)
     expect(current()).not.toHaveProperty('autoRotate')
   })
@@ -160,9 +170,9 @@ describe('View', () => {
     'the %s view frames the model from that side',
     async (view) => {
       controls()
-      await fireEvent.click($('[data-model3d-views]'))
+      await fireEvent.click($(views))
       flushSync()
-      await fireEvent.click($(`[data-model3d-view="${view}"]`))
+      await fireEvent.click($(viewOption(view)))
       const want = fitCamera(current().bounds, 400 / 300, view)
       await vi.waitFor(() => expect(current().camera).toEqual(want))
     },
@@ -171,9 +181,9 @@ describe('View', () => {
   it('Reset view goes back to three-quarter', async () => {
     editor.updateElements(['m'], { camera: fitCamera(current().bounds, 400 / 300, 'top') })
     controls()
-    await fireEvent.click($('[data-model3d-views]'))
+    await fireEvent.click($(views))
     flushSync()
-    await fireEvent.click($('[data-model3d-view="reset"]'))
+    await fireEvent.click($(viewOption('reset')))
     const want = fitCamera(current().bounds, 400 / 300, 'threeQuarter')
     await vi.waitFor(() => expect(current().camera).toEqual(want))
   })
