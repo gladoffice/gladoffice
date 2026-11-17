@@ -5,7 +5,6 @@
      ./batch.ts, which the shell's Batch convert runs too (conversions.md 10). -->
 <script lang="ts">
   import type { OfficeFile } from '@gladoffice/platform'
-  import '@gladoffice/ui/form-controls.css'
   import { canEncode, QUALITY_START, PICTURE_FORMATS } from '../convert'
   import Icon from '../Icon.svelte'
   import type { ToolContext } from '../tools/context'

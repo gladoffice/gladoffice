@@ -49,7 +49,7 @@ describe('UI consistency', () => {
 
   it('the editor and the batch dialog use the shared form controls', () => {
     for (const source of [editor, batch]) {
-      expect(source).toContain("import '@gladoffice/ui/form-controls.css'")
+      // the stylesheet itself comes with the shell's tokens (apps/web/src/main.ts)
       expect(source).toMatch(/class="[^"]*\bgladoffice-form\b/)
     }
     // no local rule fights them: no own border, radius or appearance on a field

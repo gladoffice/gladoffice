@@ -19,8 +19,6 @@
   } from '@gladoffice/platform/export-settings'
   import { plainClick } from '@gladoffice/ui/plain-click'
   import MenuSelect from '@gladoffice/ui/svelte/MenuSelect.svelte'
-  import '@gladoffice/ui/form-controls.css'
-  import '@gladoffice/ui/menu-select.css'
   import { gladExportKind } from '../file-kind'
   import { icon } from '../icons'
   import { t } from '../i18n/runtime.svelte'

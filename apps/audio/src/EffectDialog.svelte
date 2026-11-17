@@ -1,6 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  import '@gladoffice/ui/form-controls.css'
   import { onMount, untrack } from 'svelte'
   import type { AudioController } from './controller.svelte'
   import type { Effect } from './effects'

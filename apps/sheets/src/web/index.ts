@@ -16,7 +16,10 @@ import { installEditorFocusGuard } from './editor-focus-guard'
 import { sheetsControlHooks } from './control-hooks'
 import { chooseDelimitedSave } from '../chrome/delimited-save'
 import '@gladoffice/ui/tokens.css'
+// the shared form controls and MenuSelect look, loaded with the tokens so they add no request
+// (docs/spec/shell.md, UI consistency)
 import '@gladoffice/ui/form-controls.css'
+import '@gladoffice/ui/menu-select.css'
 import '@gladoffice/ui/screentip.css'
 import '@gladoffice/ui/color-picker.css'
 import '@gladoffice/ui/dropdown.css'

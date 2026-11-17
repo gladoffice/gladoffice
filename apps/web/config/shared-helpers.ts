@@ -5,12 +5,15 @@
  * instead of a tiny chunk of their own (docs/spec/quality.md, Budgets): the gentle scroll,
  * the yield to the main thread, the Trusted Types policy (`svelte-html`), the worker task
  * runner the Audio, Music and Image editors open with (about 1 KB) and the menu placement
- * every right-click menu uses (about 3 KB, the shell's tab menu included). Each has no
- * imports, so it takes nothing else into that chunk. No editor code, and nothing the shell
+ * every right-click menu uses (about 3 KB, the shell's tab menu included), and the shared
+ * MenuSelect with its option helpers and outside-click dismissal (about 3 KB): the shell's
+ * Save As dialog lists its formats with it and Sheets opens with it, so it is no chunk of
+ * its own (docs/spec/shell.md, UI consistency). Each imports nothing but Svelte and the
+ * others here, so it takes nothing else into that chunk. No editor code, and nothing the shell
  * does not need at once: that chunk is in the shell's initial JavaScript.
  */
 export const sharedHelpers =
-  /\/packages\/(?:ui\/src\/(?:scroll-into-view|menu-position)|platform\/src\/(?:yield-to-main|trusted-types|worker-task))\.ts$/
+  /\/packages\/(?:ui\/src\/(?:scroll-into-view|menu-position|popover-dismiss|svelte\/menu)|platform\/src\/(?:yield-to-main|trusted-types|worker-task))\.ts$|\/packages\/ui\/src\/svelte\/MenuSelect\.svelte$/
 
 /**
  * The reuse helpers that the editors' openings share, each well under 1 KB: markup escaping

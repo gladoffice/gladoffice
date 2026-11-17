@@ -2,7 +2,6 @@
 <script lang="ts">
   import { untrack, type Snippet } from 'svelte'
   import { IS_MAC } from '@gladoffice/i18n'
-  import '@gladoffice/ui/form-controls.css'
   import { ChevronDown } from './vendor/lucide/icons'
   import Icon from './Icon.svelte'
   import type { PictureDoc } from './doc'

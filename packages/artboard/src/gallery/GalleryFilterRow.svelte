@@ -2,7 +2,6 @@
 <script lang="ts">
   import type { ComponentProps } from 'svelte'
   import MenuSelect from '@gladoffice/ui/svelte/MenuSelect.svelte'
-  import '@gladoffice/ui/menu-select.css'
   import { t } from '../i18n'
   import { TEMPLATE_FACETS } from './facets'
   import ChoiceFilter from './ChoiceFilter.svelte'

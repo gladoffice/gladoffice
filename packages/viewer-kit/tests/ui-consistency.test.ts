@@ -149,7 +149,7 @@ it('the video player and the Audio dialogs take the shared form controls', () =>
     'apps/audio/src/BitrateDialog.svelte',
   ]) {
     const source = read(file)
-    expect(source, file).toContain("import '@gladoffice/ui/form-controls.css'")
+    // the stylesheet itself comes with the shell's tokens (apps/web/src/main.ts)
     expect(source, file).toContain('gladoffice-form')
   }
   for (const file of ['apps/audio/src/EffectDialog.svelte', 'apps/audio/src/BitrateDialog.svelte'])

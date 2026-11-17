@@ -3,8 +3,6 @@
   import { t } from '../i18n/runtime.svelte'
   import { saveFormatLabel } from '../save-format-label'
   import MenuSelect from '@gladoffice/ui/svelte/MenuSelect.svelte'
-  import '@gladoffice/ui/form-controls.css'
-  import '@gladoffice/ui/menu-select.css'
   import type { SaveFormat } from '@gladoffice/platform'
   import type { ShellKey } from '../i18n/en'
   import { dialogs, type CloseAnswer } from '../lib/dialogs.svelte'

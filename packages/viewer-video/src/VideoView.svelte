@@ -5,7 +5,6 @@
    * and below it play and pause, frame steps, the timeline with the part's markers, speed,
    * volume, full screen and the frame grab.
    */
-  import '@gladoffice/ui/form-controls.css'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import {
     Camera,
