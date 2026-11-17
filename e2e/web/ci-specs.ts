@@ -87,10 +87,19 @@ export const SLOW = [
   'interactive-slides.spec.ts', // 1.0
 ]
 
+/**
+ * specs named `*.nightly.spec.ts`: long round trips kept out of the push tier by name; the
+ * full tier runs them (docs/testing/ci.md). Already Playwright globs.
+ */
+export const NIGHTLY = ['**/*.nightly.spec.ts']
+
 const SETS: Record<string, string[]> = {
   push: [...NEEDS_PICTURES, ...NEEDS_SERVERS, ...NEEDS_BASELINES, ...SLOW],
   full: [...NEEDS_SERVERS, ...NEEDS_BASELINES],
 }
+
+/** globs each set leaves out besides its spec files */
+const SET_GLOBS: Record<string, string[]> = { push: NIGHTLY, full: [] }
 
 /**
  * The spec files a run leaves out, as Playwright `testIgnore` globs.
@@ -100,5 +109,5 @@ export function ignoredSpecs(set: string | undefined): string[] {
   if (!set) return []
   if (!Object.hasOwn(SETS, set))
     throw new Error(`GLADOFFICE_E2E_SET is ${Object.keys(SETS).join(' or ')}, not ${set}`)
-  return SETS[set]!.map((spec) => `**/${spec}`)
+  return [...SETS[set]!.map((spec) => `**/${spec}`), ...SET_GLOBS[set]!]
 }
