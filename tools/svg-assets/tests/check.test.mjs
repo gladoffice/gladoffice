@@ -693,4 +693,10 @@ test('cartoon-outline warns when rounded-cartoon parts lose their dark outline',
   assert.ok(!checkAsset(text, file).warnings.some((w) => w.rule === 'cartoon-outline'))
   const bare = text.replace(/ stroke="#[0-9A-Fa-f]{6}"/g, '')
   assert.ok(checkAsset(bare, file).warnings.some((w) => w.rule === 'cartoon-outline'))
+  // A flat ground shadow without a line is not a missing outline.
+  const shadow = text.replace(
+    /(<metadata>.*?<\/metadata>)/s,
+    '$1<ellipse cx="500" cy="930" rx="300" ry="10" fill="#183E37" opacity="0.2" data-gladoffice-swatch="outline"/>',
+  )
+  assert.ok(!checkAsset(shadow, file).warnings.some((w) => w.rule === 'cartoon-outline'))
 })

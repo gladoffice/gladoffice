@@ -207,8 +207,9 @@ an edge. Stroke widths are in viewBox units (longer side 1000).
 - **`rounded-cartoon` — rounded cartoon.** A thick dark outline (`outline` swatch, 14–18
   for the silhouette, 8–10 inside) along the silhouette and every part edge (checker
   `cartoon-outline`: a part whose visible edge is less than half outlined, or a figure
-  under 90 %, warns; a stroke hidden under a fill drawn later does not count; owner,
-  2026-11-17), round shapes, bright saturated fills, one flat shade
+  under 90 %, warns; a stroke hidden under a fill drawn later does not count; a cast shadow on the
+  ground, in a `shadow` or `ground` swatch or a flat ellipse on the lowest edge, needs no
+  line; owner, 2026-11-17), round shapes, bright saturated fills, one flat shade
   tone, big expressive heads and eyes; characters 3–4.5 heads tall. Do: squash-friendly
   round volumes, clear silhouettes, cheerful colour. Don't: thin lines, realistic
   anatomy, gradients, sharp corners.

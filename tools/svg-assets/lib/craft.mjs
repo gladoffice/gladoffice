@@ -579,7 +579,19 @@ function cartoonOutline(shapes) {
   }
   const list = shapes.filter((x) => x.points.length > 2)
   const order = new Map(list.map((x, i) => [x, i]))
-  const fills = list.filter((x) => x.filled)
+  // Cast shadows on the ground carry no outline: shapes in a shadow or ground swatch, and flat
+  // ellipses lying on the drawing's lowest edge (owner's sheet, 2026-11-17).
+  const bottom = Math.max(...list.flatMap((x) => x.points.map((q) => q[1])))
+  const isShadow = (x) => {
+    const family = (x.swatch ?? '').split('.')[0]
+    if (family === 'shadow' || family === 'ground') return true
+    if (x.el.name !== 'ellipse') return false
+    const rx = Number(x.el.attrs.get('rx') ?? 0)
+    const ry = Number(x.el.attrs.get('ry') ?? 0)
+    const low = Math.max(...x.points.map((q) => q[1]))
+    return rx > 0 && ry < 0.25 * rx && low >= bottom - 40
+  }
+  const fills = list.filter((x) => x.filled && !isShadow(x))
   if (!fills.length) return null
   const visible = []
   for (const x of list) {
