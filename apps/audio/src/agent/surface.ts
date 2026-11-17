@@ -7,6 +7,7 @@
  */
 import { AudioDoc, remap, resample, type Channels, type Track } from '@gladoffice/audio-core'
 import { checkAudio, describeAudio } from '@gladoffice/audio-core/inspect'
+import { SFX_IDS, sfxInfo } from '@gladoffice/music-core/sfx-ids'
 import {
   applyAudioOpsSync,
   audioOpCatalogBody,
@@ -45,7 +46,7 @@ let tools: AgentToolCapability[] | undefined
 /** The surface's tool catalog (the MCP server's audio tools take a file besides). */
 export function audioTools(): AgentToolCapability[] {
   if (tools) return tools
-  const catalog = audioOpCatalogBody()
+  const catalog = audioOpCatalogBody(SFX_IDS)
   tools = [
     {
       tool: {
@@ -122,7 +123,13 @@ function deletedSeconds(
     input.ops,
     { selection: { ...controller.selection } },
     // a sound effect only adds sound: a silent one stands in for it
-    { reduceNoise: same, tempo: same, pitch: same, renderSfx: () => new Float32Array(0), files },
+    {
+      reduceNoise: same,
+      tempo: same,
+      pitch: same,
+      sfx: { renderSfx: () => new Float32Array(0), SFX_IDS, sfxInfo },
+      files,
+    },
   )
   if ('failure' in result) return null
   let lost = 0
@@ -177,7 +184,7 @@ export function createAudioAgentSurface(
 ): HostedAgentSurface<AudioSelection> {
   /** the document's track list after each step of each run */
   const runs = new Map<string, (readonly Track[])[]>()
-  const topics = opGroupTopics(audioOpCatalogBody())
+  const topics = opGroupTopics(audioOpCatalogBody(SFX_IDS))
   const t = (key: 'aiEdited' | 'aiEditRejected', params?: Record<string, number>) =>
     text(controller.strings, uiLang(controller.lang), key, params)
 

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // The operation catalogue (docs/spec/audio.md, AI).
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { AudioDoc } from '../src/model'
 import { checkAudio, describeAudio } from '../src/inspect'
@@ -206,6 +207,14 @@ describe('audio ops', () => {
     expect(empty.tracks).toHaveLength(1)
     expect(empty.tracks[0]!.name).toBe('Pop')
     expect(empty.tracks[0]!.clips[0]).toMatchObject({ at: RATE / 2 })
+    // the op module holds no list of sounds (the Audio editor's first open stays without it):
+    // the catalogue lists the ids only when its caller passes them
+    const source = readFileSync(new URL('../src/ops.ts', import.meta.url), 'utf8')
+    expect(source).not.toMatch(/^import (?!type)[^\n]*music-core\/sfx/m)
+    const field = (body: ReturnType<typeof audioOpCatalogBody>) =>
+      body.ops.find((e) => e.op === 'insertSound')!.schema!.properties!.sound!
+    expect(field(audioOpCatalogBody()).enum).toBeUndefined()
+    expect(field(audioOpCatalogBody(['pop', 'thud'])).enum).toEqual(['pop', 'thud'])
     const named = new AudioDoc(RATE, 1, [])
     await applyAudioOps(named, [{ op: 'insertSound', sound: 'pop', name: 'Plopp' }])
     expect(named.tracks[0]!.name).toBe('Plopp')

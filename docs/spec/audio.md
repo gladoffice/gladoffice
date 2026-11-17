@@ -291,7 +291,12 @@ user's.
   default the selected one; what follows moves later; in a document without tracks a new
   track named `name`, by default the sound's English name; owner decision, 2026-11-17).
   `insertSound` loads the synthesizer with the batch that needs it and renders the sound at
-  the document's rate, a mono clip heard on every channel. Ranges are in seconds; each op validates its input against
+  the document's rate, a mono clip heard on every channel. The op module imports no list of
+  sounds, so the Audio editor's first open carries none (the ids chunk is shared with the
+  artboard; check-web-build's request budget): the schema asks only for a string, and the
+  id is checked once the synthesizer has loaded, an unknown one refused with a did-you-mean
+  and the list of ids. The agent surface and the CLI, which load later, pass the ids to
+  `audioOpCatalogBody(sfxIds)`, so their guide and MCP schema list them as an enum. Ranges are in seconds; each op validates its input against
   its JSON schema and the document and names what was wrong (the field, the track's end).
   An op without `track`, `from` and `to` acts on the selection, else on the whole selected
   track. A batch runs on a copy of the track list and commits as one undo step; noise
