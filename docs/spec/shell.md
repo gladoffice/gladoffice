@@ -2616,7 +2616,9 @@ screenshots in `../tmp/ui-consistency/`). Phase 2 is listed in TODO.md under Alp
   colours with a doubled class so a single-class blanket rule cannot win.
 - **Primary buttons** in dialogs (OK, Apply, Export, Convert, Save) are filled with the
   kind colour (`--accent`, text `--on-accent` or `--surface`), never black, blue or green
-  of their own.
+  of their own. The shell's dialogs that serve one tab (Save as type, the unsaved-changes
+  Close question) take that tab's kind colour, the colour of its Home card; the others
+  keep the shell accent.
 - **Form controls** (`packages/ui/src/form-controls.css`, opted into with the
   `gladoffice-form` class on a container): `font: inherit`; text, number and search fields
   and closed selects 28 px (`--control-height`), 1 px `--border-strong`, `--radius-md`,
@@ -2630,6 +2632,12 @@ screenshots in `../tmp/ui-consistency/`). Phase 2 is listed in TODO.md under Alp
 - **Long lists are menus.** A native select whose list is long (the Batch convert
   formats, the Save As and Export formats, the template filters) is cut off by the desktop
   app's webview, so it is the shared `MenuSelect` (`packages/ui/src/svelte/MenuSelect.svelte`).
+  Inside a `gladoffice-form` container `@gladoffice/ui/menu-select.css` gives its trigger the
+  closed select's look and its list the menu look below; where the browser has anchor
+  positioning the list is fixed to its trigger, so no dialog or scrolling page cuts it off.
+  The short native selects (Resize, Page size, bitrates) stay native, in the shared form look.
+  The AI settings panel lives in a shadow root: the shell passes `form-controls.css` in as
+  text, so its fields look like every other form.
 - **Menus** (dropdowns, context menus, popovers): radius 8, padding 4, 29 px rows
   (`7px 10px`, radius 5), `--shadow-menu`, 1 px `--border`, so the edge shows in dark too;
   hover is the neutral `--hover`, never a tint of the accent.
@@ -2643,7 +2651,12 @@ Acceptance:
   specificity and inherit the font`, `the File trigger outranks blanket button rules` and
   `the UI font is one token` (`packages/ui/tests/ui-consistency.test.ts`).
 - `the File button is the kind colour at rest and on hover in <theme>`
-  (`e2e/web/file-button-colour.spec.ts`), every editor and viewer.
+  (`e2e/web/file-button-colour.spec.ts`), every editor and viewer: at rest its kind's
+  `--kind-<k>-accent`, hovered `--kind-<k>-accent-hover` (Docs, Sheets and PDF: their own
+  `--accent` and `--accent-dark`).
+- `the shared menu carries zero specificity inside a gladoffice-form container`
+  (`packages/ui/tests/menu-select-css.test.ts`); `Save as type is the shared menu: a pick sets
+  the type; Save is the kind colour` (`apps/web/tests/components/save-format-labels.test.ts`).
 - `the document canvas stays light in dark mode` (`e2e/web/document-canvas-light.spec.ts`):
   the Docs page, a Sheets cell, a Slides and a Design page and the PDF page.
 - `artboard dark chrome uses the neutral greys` (`packages/artboard` unit test).

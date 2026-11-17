@@ -4,7 +4,7 @@
 .shell-dialog {
   --shell-dialog-padding: 27px;
   border: 1px solid var(--border);
-  border-radius: 14px;
+  border-radius: var(--radius-lg);
   box-shadow: var(--shadow-modal-strong);
   padding: var(--shell-dialog-padding);
   max-width: min(480px, calc(100vw - 32px));
@@ -31,6 +31,16 @@
 }
 .shell-dialog-body > :first-child {
   margin-top: 0;
+}
+/* A dialog that serves one editor (Save As, Close): the primary button is that kind's
+   colour, from the kind's class (home.css), never a colour of its own (shell.md, UI
+   consistency). Docs, Sheets and PDF have no --file-on: the surface reads on them. */
+.kind-dialog {
+  --accent: var(--file-color);
+  --accent-dark: color-mix(in oklab, var(--file-color) 82%, var(--text));
+}
+.kind-dialog .primary-button {
+  color: var(--file-on, var(--surface));
 }
 .shell-dialog::backdrop {
   background: var(--color-bg-overlay);
@@ -91,8 +101,4 @@ a.quiet-button {
   color: inherit;
   text-decoration: none;
   cursor: pointer;
-}
-a.quiet-button:focus-visible {
-  outline: 2px solid var(--gladoffice-focus);
-  outline-offset: 3px;
 }

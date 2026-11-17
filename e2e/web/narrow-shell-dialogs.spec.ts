@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { expect, test, type Page } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
-import { clipboardTestOptions, editor } from './helpers'
+import { clipboardTestOptions, editor, pickMenu } from './helpers'
 import {
   clickReachable,
   expectChromeRegion,
@@ -140,7 +140,7 @@ test('Shell phone new designs and save formats remain usable', async ({ page }, 
   await clickReachable(docs.getByRole('menuitem', { name: /^Save As/ }))
   const formats = page.locator('#save-format-dialog')
   await inspectPhoneDialog(formats)
-  await formats.locator('select').selectOption('txt')
+  await pickMenu(formats, 'txt')
   await expect(formats.locator('[role="status"]')).not.toBeEmpty()
   await dismissPhoneDialog(formats)
   await expect(page.locator('.tab')).toHaveCount(2)

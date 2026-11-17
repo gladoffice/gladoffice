@@ -14,6 +14,20 @@ HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) {
 }
 
 let component: ReturnType<typeof mount> | undefined
+/** the Save as type entries: the shared menu, opened and closed again */
+function formatLabels(target: HTMLElement): (string | null)[] {
+  const trigger = target.querySelector<HTMLButtonElement>(
+    '#save-format-dialog .menu-select > button',
+  )!
+  trigger.click()
+  flushSync()
+  const labels = [...target.querySelectorAll('#save-format-dialog [role="option"]')].map((o) =>
+    o.textContent!.trim(),
+  )
+  trigger.click()
+  flushSync()
+  return labels
+}
 afterEach(async () => {
   dialogs.saveFormat?.answer(undefined)
   if (component) await unmount(component)
@@ -31,8 +45,7 @@ it("a viewer's GIF is an animated GIF; other formats keep the shared labels", as
   ]
   void askSaveFormat('clip.mp4', formats, undefined, 'video').catch(() => {})
   flushSync()
-  const options = () =>
-    [...target.querySelectorAll('#save-format-dialog option')].map((o) => o.textContent)
+  const options = () => formatLabels(target)
   expect(options()).toEqual(['WebM Video (.webm)', 'Animated GIF (.gif)', '.xyz'])
   dialogs.saveFormat!.answer(undefined)
   void askSaveFormat('photo.png', [formats[1]!], undefined, 'image').catch(() => {})
@@ -50,9 +63,11 @@ it("the Beta viewers' formats have labels: SVG, PNG and PDF", async () => {
   ]
   void askSaveFormat('plan.dxf', formats, undefined, 'cad').catch(() => {})
   flushSync()
-  expect(
-    [...target.querySelectorAll('#save-format-dialog option')].map((o) => o.textContent),
-  ).toEqual(['SVG Image (.svg)', 'PNG Image (.png)', 'PDF Document (.pdf)'])
+  expect(formatLabels(target)).toEqual([
+    'SVG Image (.svg)',
+    'PNG Image (.png)',
+    'PDF Document (.pdf)',
+  ])
 })
 
 it("a lossy type's notice names what it loses: text, picture, sound, video or 3D scene", async () => {
@@ -107,12 +122,37 @@ it("Audio's 24-bit FLAC has its own label beside the 24-bit WAV", async () => {
   }))
   void askSaveFormat('take.wav', formats, undefined, 'audio').catch(() => {})
   flushSync()
-  expect(
-    [...target.querySelectorAll('#save-format-dialog option')].map((o) => o.textContent),
-  ).toEqual([
+  expect(formatLabels(target)).toEqual([
     'WAV Audio, 16-bit (.wav)',
     'WAV Audio, 24-bit (.wav)',
     'FLAC Audio, 16-bit (.flac)',
     'FLAC Audio, 24-bit (.flac)',
   ])
+})
+
+it('Save as type is the shared menu: a pick sets the type; Save is the kind colour', async () => {
+  const target = document.body.appendChild(document.createElement('div'))
+  component = mount(Dialogs, { target })
+  const formats = ['docx', 'md', 'html'].map((id) => ({
+    id,
+    extensions: [id],
+    mimeType: 'application/octet-stream',
+  }))
+  const chosen = askSaveFormat('a.docx', formats, undefined, 'docs')
+  flushSync()
+  const dialog = target.querySelector<HTMLDialogElement>('#save-format-dialog')!
+  // no native select: the desktop app's webview cuts long native lists off (shell.md)
+  expect(dialog.querySelector('select')).toBeNull()
+  expect(dialog.classList).toContain('kind-dialog')
+  expect(dialog.classList).toContain('docs')
+  const trigger = dialog.querySelector<HTMLButtonElement>('.menu-select > button')!
+  expect(trigger.getAttribute('aria-label')).toBe('Save as type')
+  expect(trigger.textContent!.trim()).toBe('Word Document (.docx)')
+  trigger.click()
+  flushSync()
+  dialog.querySelector<HTMLButtonElement>('[role="option"][data-value="md"]')!.click()
+  flushSync()
+  expect(dialogs.saveFormat!.selected).toBe('md')
+  expect(trigger.textContent!.trim()).toBe('Markdown (.md)')
+  chosen.catch(() => {})
 })

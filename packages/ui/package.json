@@ -28,6 +28,7 @@
     "./linked-picture": "./src/linked-picture.ts",
     "./markdown.css": "./src/markdown.css",
     "./menu-position": "./src/menu-position.ts",
+    "./menu-select.css": "./src/menu-select.css",
     "./modal": "./src/modal.ts",
     "./pasted-html": "./src/pasted-html.ts",
     "./plain-click": "./src/plain-click.ts",

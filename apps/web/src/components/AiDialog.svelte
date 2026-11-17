@@ -26,12 +26,17 @@
     let disposed = false
     let dispose: (() => void) | undefined
     status = t('aiLoading')
-    // Loaded on demand: the shell bundle never carries the AI client.
-    import('@gladoffice/ai-web')
-      .then(async ({ mountAiPanel }) => {
+    // Loaded on demand: the shell bundle never carries the AI client. The panel lives in a
+    // shadow root, so the shared form CSS goes in as text (shell.md, UI consistency).
+    Promise.all([import('@gladoffice/ai-web'), import('@gladoffice/ui/form-controls.css?inline')])
+      .then(async ([{ mountAiPanel }, { default: formStyles }]) => {
         if (disposed) return
         status = ''
-        const handle = await mountAiPanel(container, { lang, ...(editor ? { editor } : {}) })
+        const handle = await mountAiPanel(container, {
+          lang,
+          formStyles,
+          ...(editor ? { editor } : {}),
+        })
         if (disposed) handle.dispose()
         else dispose = () => handle.dispose()
       })

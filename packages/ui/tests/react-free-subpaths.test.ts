@@ -52,7 +52,8 @@ describe('@gladoffice/ui React-free subpaths', () => {
     for (const root of ['apps', 'packages']) walk(join(repo, root))
     expect(used.size).toBeGreaterThan(10)
     const missing = [...used].filter((spec) => {
-      const key = `.${spec.slice('@gladoffice/ui'.length)}`
+      // a Vite query (`?inline`) is not part of the subpath
+      const key = `.${spec.slice('@gladoffice/ui'.length).replace(/\?.*$/, '')}`
       if (key in exports) return false
       // wildcard subpaths ("./fonts/*")
       return !Object.keys(exports).some(

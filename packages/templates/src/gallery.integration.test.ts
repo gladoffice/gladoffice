@@ -136,15 +136,19 @@ describe('TemplateGallery on the real catalog', () => {
 
   it('shows no language or photo filter by default', async () => {
     await renderGallery()
-    expect(screen.queryByRole('combobox', { name: 'Language of the design' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Language of the design' })).toBeNull()
     expect(screen.queryByRole('checkbox', { name: 'No photos needed' })).toBeNull()
   })
 
   it('filters by the language a design is written in', async () => {
     await renderGallery(undefined, ALL_FILTERS)
-    await fireEvent.change(screen.getByRole('combobox', { name: 'Language of the design' }), {
-      target: { value: 'ja' },
-    })
+    // a long list: the shared menu (docs/spec/shell.md, UI consistency)
+    await fireEvent.click(screen.getByRole('button', { name: 'Language of the design' }))
+    await fireEvent.click(
+      screen
+        .getByRole('listbox', { name: 'Language of the design' })
+        .querySelector('[data-value="ja"]')!,
+    )
     const ja = TEMPLATE_INDEX.filter((t) => t.lang === 'ja').length
     expect(ja).toBeGreaterThan(0)
     expectResults(ja)

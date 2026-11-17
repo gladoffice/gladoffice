@@ -6,7 +6,7 @@
 import { chromium, expect, test, type Page } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
-import { dropFile, repoRoot } from './helpers'
+import { dropFile, menuEntries, pickMenu, repoRoot } from './helpers'
 
 const said = /save dialog did not open/
 
@@ -27,12 +27,8 @@ async function saveAsDownloads(page: Page, format: RegExp): Promise<string> {
   await root.getByRole('menuitem', { name: /^Save As…/ }).click()
   const chooser = page.locator('#save-format-dialog')
   await expect(chooser).toBeVisible()
-  const value = await chooser
-    .locator('option')
-    .filter({ hasText: format })
-    .first()
-    .getAttribute('value')
-  await chooser.locator('select').selectOption(value!)
+  const entry = (await menuEntries(chooser)).find(({ label }) => format.test(label))
+  await pickMenu(chooser, entry!.value)
   const download = page.waitForEvent('download')
   await chooser.getByRole('button', { name: 'Save', exact: true }).click()
   const name = (await download).suggestedFilename()
@@ -48,9 +44,7 @@ test('a save picker that aborts at once falls back to a download and says so', a
   test.setTimeout(120_000)
   await failingPicker(page)
   await page.goto('/')
-  const clip = await readFile(
-    resolve(repoRoot, 'e2e/fixtures/conversion-matrix/viewers/clip.webm'),
-  )
+  const clip = await readFile(resolve(repoRoot, 'e2e/fixtures/conversion-matrix/viewers/clip.webm'))
   await dropFile(page, 'clip.webm', clip, 'video/webm')
   expect(await saveAsDownloads(page, /WebM/)).toBe('clip.webm')
 })

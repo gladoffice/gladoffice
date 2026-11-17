@@ -11,6 +11,7 @@ import {
   dropFile,
   editor,
   fallbackFileApis,
+  menuEntries,
   saveDownload,
 } from './helpers'
 
@@ -98,18 +99,20 @@ test.describe(() => {
     await frame.getByRole('menuitem', { name: /^Save As…/ }).click()
     const chooser = page.locator('#save-format-dialog')
     await expect(chooser).toBeVisible()
-    await expect(chooser.locator('select option')).toHaveText([
-      'Word Document (.docx)',
-      'Word Macro-Enabled Document (.docm)',
-      'Word Template (.dotx)',
-      'Word Macro-Enabled Template (.dotm)',
-      'Word 97–2003 Document (.doc)',
-      'OpenDocument Text (.odt)',
-      'Rich Text Format (.rtf)',
-      'Plain Text (.txt)',
-      'Markdown (.md)',
-      'Web Page (.html)',
-    ])
+    await expect
+      .poll(async () => (await menuEntries(chooser)).map((entry) => entry.label))
+      .toEqual([
+        'Word Document (.docx)',
+        'Word Macro-Enabled Document (.docm)',
+        'Word Template (.dotx)',
+        'Word Macro-Enabled Template (.dotm)',
+        'Word 97–2003 Document (.doc)',
+        'OpenDocument Text (.odt)',
+        'Rich Text Format (.rtf)',
+        'Plain Text (.txt)',
+        'Markdown (.md)',
+        'Web Page (.html)',
+      ])
     await chooser.getByRole('button', { name: 'Cancel' }).click()
     await expect(chooser).toBeHidden()
   })

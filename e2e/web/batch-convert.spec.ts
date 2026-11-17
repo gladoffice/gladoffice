@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { expect, test, type Page } from '@playwright/test'
 import { unzipSync } from 'fflate'
-import { fallbackFileApis, repoRoot } from './helpers'
+import { fallbackFileApis, pickMenu, repoRoot } from './helpers'
 
 test.setTimeout(300_000)
 
@@ -75,10 +75,10 @@ test('Batch convert turns a DOCX, an XLSX, a PNG and an MP3 into one ZIP and rep
   await expect(page.locator('[data-convert-files] li')).toHaveCount(5)
   // four categories: a format per type
   await expect(page.locator('[data-convert-mode="per-type"]')).toBeChecked()
-  await page.locator('[data-convert-target="docs"]').selectOption('pdf')
-  await page.locator('[data-convert-target="sheets"]').selectOption('csv')
-  await page.locator('[data-convert-target="images"]').selectOption(picture)
-  await page.locator('[data-convert-target="audio"]').selectOption('wav')
+  await pickMenu(page.locator('[data-convert-target="docs"]'), 'pdf')
+  await pickMenu(page.locator('[data-convert-target="sheets"]'), 'csv')
+  await pickMenu(page.locator('[data-convert-target="images"]'), picture)
+  await pickMenu(page.locator('[data-convert-target="audio"]'), 'wav')
 
   const download = page.waitForEvent('download', { timeout: 280_000 })
   await page.locator('[data-convert-run]').click()
@@ -139,11 +139,11 @@ test('the Home card opens Batch convert at #/convert', async ({ page }) => {
 test('#/convert?to=pdf preselects PDF for all', async ({ page }) => {
   await page.goto('/#/convert?to=pdf&from=docx')
   await expect(page.locator('[data-convert-mode="all"]')).toBeChecked()
-  await expect(page.locator('[data-convert-all-target]')).toHaveValue('pdf')
+  await expect(page.locator('[data-convert-all-target]')).toHaveAttribute('data-value', 'pdf')
   await expect(page.locator('[data-convert-input]')).toHaveAttribute('accept', '.docx')
   // the same query on the search, as a host redirect may leave it, then gone from the address
   await page.goto('/?to=pdf#/convert')
-  await expect(page.locator('[data-convert-all-target]')).toHaveValue('pdf')
+  await expect(page.locator('[data-convert-all-target]')).toHaveAttribute('data-value', 'pdf')
   await expect.poll(() => new URL(page.url()).search).toBe('')
 })
 
@@ -151,6 +151,6 @@ test('/convert?to=pdf opens Batch convert with PDF chosen', async ({ page }) => 
   // the host's redirect keeps the query on the search; the app reads it, then drops it
   await page.goto('/convert?to=pdf')
   await expect(page).toHaveURL(/#\/convert$/)
-  await expect(page.locator('[data-convert-all-target]')).toHaveValue('pdf')
+  await expect(page.locator('[data-convert-all-target]')).toHaveAttribute('data-value', 'pdf')
   await expect.poll(() => new URL(page.url()).search).toBe('')
 })
