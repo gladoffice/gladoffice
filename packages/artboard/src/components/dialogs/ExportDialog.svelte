@@ -349,6 +349,7 @@
           onMissingFonts,
           uiLang: htmlLang(locale.current),
           exact: exactLayout,
+          loadScheme: () => editor.loadScheme(),
         })
         saved = await save(out.blob, out.file)
         notice = 'Exported. Not embedded, so other devices may show another font: {fonts}'

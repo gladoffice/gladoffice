@@ -150,7 +150,7 @@ it('Duplicate opens an unsaved copy named as a copy beside the tab', async () =>
 })
 
 it('Close tabs to the right closes only those and stops at a Cancel', async () => {
-  const [a, b, c, d] = (['docs', 'sheets', 'code', 'pdf'] as const).map((kind) =>
+  const [a, , c, d] = (['docs', 'sheets', 'code', 'pdf'] as const).map((kind) =>
     workspace.createTab(kind, undefined, undefined, false),
   )
   c!.dirty = true

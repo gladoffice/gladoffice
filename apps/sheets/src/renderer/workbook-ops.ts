@@ -7,7 +7,7 @@
  * helpers applied against the live Univer runtime. Extracted from App.tsx;
  * every function receives its runtime and state explicitly.
  */
-import { isDefaultFormat, numfmt } from '@univerjs/core'
+import { isDefaultFormat } from '@univerjs/core'
 import { formatForMeasure } from './numfmt-fix'
 import type {
   AddPivotOperation,

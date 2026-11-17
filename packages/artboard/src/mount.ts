@@ -698,6 +698,7 @@ export async function mountEditor(
         ).htmlExport(doc, name, resolveKind(doc), {
           uiLang: htmlLang(locale.current),
           onMissingFonts,
+          loadScheme: () => editor.loadScheme(),
         }))
       else if (format === 'mp4' || format === 'webm' || format === 'gif') {
         if (!playsAsVideo(resolveKind(doc))) throw new Error(`Unknown export format: ${format}`)

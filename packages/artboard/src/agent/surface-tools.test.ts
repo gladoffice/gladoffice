@@ -8,7 +8,6 @@ import { editor } from '../store/editorStore.svelte'
 import type { ArtboardDocument, GroupElement, ImageElement } from '../types'
 import { createDocument, createImage, createText } from '../utils/factory'
 import { createArtboardAgentSurface } from './surface'
-import { artboardTools } from './tools'
 
 const PNG =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='

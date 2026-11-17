@@ -262,7 +262,7 @@ it('an Export target is asked for at once, whatever the export list says while o
 })
 
 it('pictures go to the picture batch with quality and resize', async () => {
-  convertPictures.mockImplementation(async (files: File[]) => ({
+  convertPictures.mockImplementation(async () => ({
     files: [{ name: 'ignored.webp', bytes: new Uint8Array([5]), mimeType: 'image/webp' }],
     skipped: [],
     canceled: false,

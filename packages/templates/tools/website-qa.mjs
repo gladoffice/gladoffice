@@ -618,7 +618,8 @@ export async function menuChecks(
         const off = await page.evaluate((k) => {
           const r = document
             .querySelectorAll('details.al-menu>summary,details.r-menu>summary')
-            [k].getBoundingClientRect()
+            .item(k)
+            .getBoundingClientRect()
           return r.left < -1 || r.right > document.documentElement.clientWidth + 1
         }, i)
         out.push({

@@ -47,7 +47,7 @@ it('PDF Find wraps narrow controls and preserves keyboard search navigation', ()
   expect(bar).toHaveClass('find-bar');
   expect(input).toHaveClass('find-input');
   // narrow: the bar wraps and scrolls, the field takes a whole line (FindBar's styles)
-  const barRule = /\n  \.find-bar \{([^}]*)\}/.exec(findBarSource)![1];
+  const barRule = /\n {2}\.find-bar \{([^}]*)\}/.exec(findBarSource)![1];
   expect(barRule).toContain('flex-wrap: wrap;');
   expect(barRule).toContain('max-height: 50%;');
   expect(barRule).toContain('overflow-y: auto;');

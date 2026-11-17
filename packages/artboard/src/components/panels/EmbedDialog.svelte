@@ -19,6 +19,8 @@
     onInsert,
   }: { open: boolean; onClose: () => void; onInsert: (embed: ParsedEmbed) => void } = $props()
 
+  /** an embed code's shape; not translated */
+  const PLACEHOLDER = '<iframe src="https://…"></iframe>'
   let code = $state('')
   let error = $state<EmbedError | null>(null)
 
@@ -63,7 +65,7 @@
         autofocus
         aria-invalid={error ? 'true' : undefined}
         aria-describedby="artboard-embed-hint"
-        placeholder={'<iframe src="https://…"></iframe>'}
+        placeholder={PLACEHOLDER}
         bind:value={code}
         oninput={() => (error = null)}></textarea>
     </label>
