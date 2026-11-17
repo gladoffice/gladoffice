@@ -7,6 +7,8 @@ import type { SaveFormat } from '@gladoffice/platform'
 import type { DocKind } from '../types'
 
 export const PPTX_MIME = 'application/vnd.openxmlformats-officedocument.presentationml.presentation'
+/** Media type of `.glad` files (a JSON snapshot of the design). */
+export const GLADOFFICE_MIME = 'application/vnd.gladoffice+json'
 const DOCX_MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
 const PPTX_TYPES: Record<string, string> = {
   pptm: 'application/vnd.ms-powerpoint.presentation.macroEnabled.12',
@@ -44,12 +46,23 @@ export function pptxSaveFormats(
   ]
 }
 
+/** decks and designs (a video document too) play as video and GIF; websites and apps do not */
+export const playsAsVideo = (kind: DocKind) =>
+  kind === 'deck' || kind === 'design' || kind === 'video'
+
+/** the Export dialog's HTML by default: a website or app as a folder, the rest as one file */
+export const htmlOutputFor = (kind: DocKind): 'folder' | 'single' =>
+  kind === 'site' || kind === 'app' ? 'folder' : 'single'
+
 /**
- * the Export dialog's formats: PDF (all pages), PNG (the current page), ZIP (every page as
- * PNG), a deck's handouts (Word), PowerPoint (a deck or a design, when the host can write
- * it), Word (a design)
+ * the Export dialog's formats (docs/spec/conversions.md, 10.7): PDF (all pages), PNG (the
+ * current page), ZIP (every page as PNG), a deck's handouts (Word), PowerPoint (a deck or a
+ * design, when the host can write it), Word (a design); then every page as JPEG (one zip),
+ * every page as SVG (one zip), HTML, video (MP4, WebM) and animated GIF where the document
+ * plays as video, and the Project file (.glad) of a deck opened from PowerPoint
+ * (`fromPptx`: a .glad's own save is that file already)
  */
-export const exportFormats = (kind: DocKind, pptx: boolean): SaveFormat[] => [
+export const exportFormats = (kind: DocKind, pptx: boolean, fromPptx = false): SaveFormat[] => [
   { id: 'pdf', extensions: ['pdf'], mimeType: 'application/pdf' },
   { id: 'png', extensions: ['png'], mimeType: 'image/png' },
   { id: 'zip', extensions: ['zip'], mimeType: 'application/zip' },
@@ -58,4 +71,15 @@ export const exportFormats = (kind: DocKind, pptx: boolean): SaveFormat[] => [
     ? [{ id: 'pptx', extensions: ['pptx'], mimeType: PPTX_MIME }]
     : []),
   ...(kind === 'design' ? [{ id: 'docx', extensions: ['docx'], mimeType: DOCX_MIME }] : []),
+  { id: 'jpeg', extensions: ['jpg'], mimeType: 'image/jpeg' },
+  { id: 'svg', extensions: ['svg'], mimeType: 'image/svg+xml' },
+  { id: 'html', extensions: ['html'], mimeType: 'text/html' },
+  ...(playsAsVideo(kind)
+    ? [
+        { id: 'mp4', extensions: ['mp4'], mimeType: 'video/mp4' },
+        { id: 'webm', extensions: ['webm'], mimeType: 'video/webm' },
+        { id: 'gif', extensions: ['gif'], mimeType: 'image/gif' },
+      ]
+    : []),
+  ...(fromPptx ? [{ id: 'glad', extensions: ['glad'], mimeType: GLADOFFICE_MIME }] : []),
 ]

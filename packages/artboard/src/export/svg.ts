@@ -843,7 +843,15 @@ ${body}
 export async function exportSvg(
   doc: ArtboardDocument,
   pageIndexes: number[],
-  { onMissingFonts, ...opts }: SvgOptions & { onMissingFonts?: (families: string[]) => void } = {},
+  {
+    onMissingFonts,
+    zip = false,
+    ...opts
+  }: SvgOptions & {
+    onMissingFonts?: (families: string[]) => void
+    /** a zip even of one page (Batch convert: every page in one zip; conversions.md 10.7) */
+    zip?: boolean
+  } = {},
 ): Promise<Blob> {
   const ready = await inlineBlobImages(doc)
   if (pageIndexes.some((i) => hasChart(ready.pages[i]?.elements ?? []))) await loadChartRenderer()
@@ -855,7 +863,7 @@ export async function exportSvg(
     return pageToSvg(ready, i, { ...opts, fonts: embedded.fonts })
   }
   let blob: Blob
-  if (pageIndexes.length === 1) {
+  if (pageIndexes.length === 1 && !zip) {
     blob = new Blob([await page(pageIndexes[0])], { type: 'image/svg+xml' })
   } else {
     const slugs = pageSlugs(ready, { firstIsIndex: false })

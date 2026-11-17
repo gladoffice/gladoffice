@@ -5,7 +5,16 @@
   import { editor } from '../../store/editorStore.svelte'
   import { htmlLang } from '@gladoffice/i18n'
   import { locale, t } from '../../i18n'
-  import { pictureFonts, rasterizePage } from '../../export/rasterize'
+  import {
+    hasCaptionCues,
+    htmlExport,
+    motionDefaults,
+    pagePicture,
+    pagesZip,
+    PER_PAGE_MS,
+    svgExport,
+  } from '../../export/dialog-exports'
+  import { GLADOFFICE_MIME, htmlOutputFor, playsAsVideo } from '../../export/formats'
   import { exportPdf } from '../../export/pdf'
   import { safeFileName, serializeDoc } from '../../export/gladoffice-file'
   import { resolveKind } from '../../export/html/kind'
@@ -13,7 +22,7 @@
   import { kindFamily, pageHeight } from '../../utils/pages'
   import { frameCount, gifEstimate, outputSize, planVideo } from '../../export/video/plan'
   import { isVideo } from '../../video/model'
-  import type { DocKind, Page } from '../../types'
+  import type { DocKind } from '../../types'
   import { getEditorConfig } from '../config'
   import { confirmExportFonts, errorToast, toast } from '../overlays.svelte'
   import { copyEditorError } from '@gladoffice/platform/error-report'
@@ -48,9 +57,7 @@
   let failureError: unknown
   let kind = $state<DocKind>(resolveKind(editor.doc))
   let htmlFormat = $state<'folder' | 'single' | null>(null)
-  const htmlChoice = $derived(
-    htmlFormat ?? (kind === 'site' || kind === 'app' ? 'folder' : 'single'),
-  )
+  const htmlChoice = $derived(htmlFormat ?? htmlOutputFor(kind))
 
   const doc = $derived(editor.doc)
   const multiPage = $derived(doc.pages.length > 1)
@@ -81,7 +88,7 @@
       .catch((error) => errorToast(t('Export failed: {error}', { error: String(error) }), error))
   }
   /** decks and designs play as video; websites and apps do not */
-  const moving = $derived(resolveKind(doc) === 'deck' || kindFamily(resolveKind(doc)) === 'design')
+  const moving = $derived(playsAsVideo(resolveKind(doc)))
   const shown = $derived(
     (moving
       ? FORMATS
@@ -138,16 +145,14 @@
       }
     return webpProbe
   }
-  let perPage = $state<'3' | '5' | '8' | '10'>('5')
+  let perPage = $state<'3' | '5' | '8' | '10'>(String(PER_PAGE_MS / 1000) as '5')
   /** Sound (docs/spec/video.md, 4): null follows the document (on when it has any sound) */
   let soundChoice = $state<boolean | null>(null)
   /** Captions (docs/spec/video.md, 10): null follows the document (on when it has any) */
   let captionsChoice = $state<boolean | null>(null)
   /** Subtitle file: also save the captions as an .srt beside the video (off by default) */
   let subtitleFile = $state(false)
-  const hasCaptions = $derived(
-    doc.kind === 'video' && !!doc.captions?.cues.some((c) => c.text.trim()),
-  )
+  const hasCaptions = $derived(hasCaptionCues(doc))
   const captionsOn = $derived(hasCaptions && (captionsChoice ?? true))
   let videoAbort: AbortController | null = null
   /** frames done while a video is made */
@@ -167,7 +172,7 @@
     if (animated && !audioPlan) void loadAudioPlan().catch(() => undefined)
   })
   const soundOn = $derived(
-    soundChoice ?? (!!plan && !!audioPlan && audioPlan.planAudio(doc, plan).length > 0),
+    soundChoice ?? motionDefaults(doc, plan, audioPlan?.planAudio ?? null).sound,
   )
   const videoOptions = $derived({
     format: format === 'gif' ? imageFormat : container,
@@ -270,23 +275,8 @@
   }
 
   /** a page as exported: optionally without its background; `fonts` shared by an export's pages */
-  const rasterize = (
-    page: Page,
-    clear: boolean,
-    type: 'png' | 'jpeg',
-    fonts?: ReturnType<typeof pictureFonts>,
-  ) =>
-    rasterizePage(
-      clear ? { ...page, background: 'transparent' } : page,
-      doc.width,
-      pageHeight(doc, page),
-      {
-        scale: parseInt(scale, 10),
-        format: type,
-        number: doc.pages.indexOf(page) + 1,
-        ...(fonts ? { fonts } : {}),
-      },
-    )
+  const rasterize = (index: number, clear: boolean, type: 'png' | 'jpeg') =>
+    pagePicture(doc, index, { format: type, scale: parseInt(scale, 10), clear })
 
   const pickFormat = (f: Format) => {
     if (exporting) return
@@ -353,35 +343,19 @@
         })
         saved = await save(blob, `${name}-handouts.docx`)
       } else if (format === 'html') {
-        const output = htmlChoice
-        const selectedKind = kind
         // export code loads on demand
-        const { exportHtml } = await import('../../export/html/bundle')
-        // a website or app carries both colour schemes (docs/spec/editors.md, Light and dark colours)
-        const scheme =
-          selectedKind === 'site' || selectedKind === 'app'
-            ? await editor.loadScheme().catch(() => null)
-            : null
-        saved = await save(
-          await exportHtml(doc, selectedKind, {
-            format: output,
-            onMissingFonts,
-            uiLang: htmlLang(locale.current),
-            exact: exactLayout,
-            ...(scheme ? { scheme } : {}),
-          }),
-          output === 'folder' ? `${name}-html.zip` : `${name}.html`,
-        )
+        const out = await htmlExport(doc, name, kind, {
+          format: htmlChoice,
+          onMissingFonts,
+          uiLang: htmlLang(locale.current),
+          exact: exactLayout,
+        })
+        saved = await save(out.blob, out.file)
         notice = 'Exported. Not embedded, so other devices may show another font: {fonts}'
       } else if (format === 'svg') {
-        const [{ exportSvg }, { measureTextLines }] = await Promise.all([
-          import('../../export/svg'),
-          import('../../export/measureText'),
-        ])
-        await fontsSettled()
         const pages = range === 'all' && multiPage ? doc.pages.map((_, i) => i) : [pageIndex]
-        const blob = await exportSvg(doc, pages, { measure: measureTextLines, onMissingFonts })
-        saved = await save(blob, pages.length > 1 ? `${name}-svg.zip` : `${name}.svg`)
+        const out = await svgExport(doc, name, pages, { onMissingFonts })
+        saved = await save(out.blob, out.file)
         notice = 'Exported. Not embedded, so other devices may show another font: {fonts}'
       } else if (format === 'video' || format === 'gif') {
         // the encoder and its worker load on demand
@@ -442,10 +416,7 @@
         }
         notice = 'Exported. Not embedded, so other devices may show another font: {fonts}'
       } else if (format === 'gladoffice') {
-        saved = await save(
-          new Blob([serializeDoc(doc)], { type: 'application/vnd.gladoffice+json' }),
-          `${name}.glad`,
-        )
+        saved = await save(new Blob([serializeDoc(doc)], { type: GLADOFFICE_MIME }), `${name}.glad`)
       } else if (format === 'pdf') {
         const blob = await exportPdf(doc, {
           pageIndexes: range === 'current' ? [pageIndex] : undefined,
@@ -460,19 +431,21 @@
         const ext = format === 'jpeg' ? 'jpg' : 'png'
         const clear = transparent && format === 'png'
         if (range === 'all' && multiPage) {
-          // one set of picture fonts for every page: each font file is fetched once
-          const fonts = pictureFonts()
-          const pictures: Blob[] = []
-          for (let i = 0; i < doc.pages.length; i++) {
-            progress = t('Exporting page {n}/{total}…', { n: i + 1, total: doc.pages.length })
-            await nextPaint()
-            pictures.push(await rasterize(doc.pages[i], clear, format, fonts))
-          }
           // every page in one ZIP (docs/spec/conversions.md, All pages as one ZIP)
-          const { zipPictures } = await import('../../export/images')
-          saved = await save(await zipPictures(name, ext, pictures), `${name}-${ext}.zip`)
+          const out = await pagesZip(
+            doc,
+            name,
+            { format, scale: parseInt(scale, 10), clear },
+            {
+              before: (n, total) => {
+                progress = t('Exporting page {n}/{total}…', { n, total })
+                return nextPaint()
+              },
+            },
+          )
+          saved = await save(out.blob, out.file)
         } else {
-          saved = await save(await rasterize(doc.pages[pageIndex], clear, format), `${name}.${ext}`)
+          saved = await save(await rasterize(pageIndex, clear, format), `${name}.${ext}`)
         }
       }
       // a closed save dialog exports nothing: the dialog stays for another try
@@ -516,7 +489,7 @@
         await nextPaint()
         if (!(await confirmExportFonts(editor.documentNow)))
           throw new DOMException('Copy cancelled', 'AbortError')
-        return rasterize(editor.page, transparent, 'png')
+        return rasterize(editor.pageIndex, transparent, 'png')
       })()
       await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })])
       toast(t('Copied — paste it anywhere'))
@@ -658,5 +631,4 @@
   .pages-row {
     margin-top: 0.75rem;
   }
-
 </style>
