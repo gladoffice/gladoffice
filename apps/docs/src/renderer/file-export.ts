@@ -309,7 +309,7 @@ async function zipFiles(
 }
 
 /** How an EPUB is written: the menu's defaults unless given (conversions.md 10.7). */
-export interface EpubExportOptions {
+interface EpubExportOptions {
   /** a table of contents from Heading 1 and 2 (default); off lists the chapters only */
   toc?: boolean
   /** the first heading's text as the title, else the file name (the menu uses the name) */

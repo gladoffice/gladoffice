@@ -51,7 +51,7 @@ export interface TextCalc {
 }
 
 /** a number input's bounds: the stepper stops there and a calculation clamps to them; absent: none */
-export interface NumberBounds {
+interface NumberBounds {
   min?: number
   max?: number
 }

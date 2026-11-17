@@ -21,8 +21,6 @@ import {
   resultText,
 } from './model'
 
-export { ExpressionError, type Expr }
-
 const trees = new Map<string, Expr | ExpressionError>()
 
 /** the formula parsed, or its syntax error (cached: every render asks again) */
@@ -45,20 +43,20 @@ function parsed(formula: string): Expr | ExpressionError {
  * The formula checked against the input names: its tree, or the problem (empty, syntax,
  * unknown name or function, argument count).
  */
-export function checkFormula(formula: string, names: Iterable<string>): Expr | ExpressionError {
+function checkFormula(formula: string, names: Iterable<string>): Expr | ExpressionError {
   const tree = parsed(formula.trim() === '' ? '' : formula)
   if (tree instanceof ExpressionError) return tree
   return checkTree(tree, new Set(names), CALC_FUNCTIONS) ?? tree
 }
 
-export interface CalcOutcome {
+interface CalcOutcome {
   /** the value, when finite */
   value?: number
   error?: ExpressionError
 }
 
 /** a result's value over `values` (input name → number) */
-export function calcValue(calc: TextCalc, values: Readonly<Record<string, number>>): CalcOutcome {
+function calcValue(calc: TextCalc, values: Readonly<Record<string, number>>): CalcOutcome {
   const tree = checkFormula(calc.formula, Object.keys(values))
   if (tree instanceof ExpressionError) return { error: tree }
   const value = evaluateTree(tree, values)
@@ -106,7 +104,7 @@ export function syncResults(doc: ArtboardDocument): ArtboardDocument {
  * formula, its format and the defaults of the names it uses (so a page computes without
  * the inputs of other pages). Null when the formula has a problem: the box keeps its dash.
  */
-export interface CalcPayload {
+interface CalcPayload {
   /** the formula's tree */
   f: Expr
   /** decimals, prefix, suffix */
