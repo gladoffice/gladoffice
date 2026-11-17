@@ -14,8 +14,9 @@
  * Each folder holds `<id>.webp` and `thumb/<id>.webp`; the first folder with a row's
  * picture serves it.
  */
+import { copyFileUnshared } from '../../../../tools/packs/unshared.mjs'
 import { createHash } from 'node:crypto'
-import { copyFileSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
@@ -181,7 +182,7 @@ export function importStylePictures({
         report.copied++
         if (!dryRun) {
           mkdirSync(resolve(to, '..'), { recursive: true })
-          copyFileSync(from, to)
+          copyFileUnshared(from, to)
         }
       }
     const record = stylePictureRecord(row, styles.get(row.style), thumb)

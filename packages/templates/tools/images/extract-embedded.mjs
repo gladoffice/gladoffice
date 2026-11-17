@@ -23,6 +23,7 @@
  * would go over the per-template budget. Without --write nothing is written. Rebuild the
  * library and the index afterwards (`node scripts/build-index.mjs`).
  */
+import { writeFileUnshared } from '../../../../tools/packs/unshared.mjs'
 import { createHash } from 'node:crypto'
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
@@ -231,7 +232,7 @@ await withBrowser(async (first) => {
         if (!size) throw new Error(`cannot read the size of ${p.name}`)
         // a label names an SVG drawn as WebP by its SVG name
         const label = labels[p.name] ?? labels[p.name.replace(/\.webp$/, '.svg')] ?? {}
-        writeFileSync(join(ASSETS_ROOT, 'img', p.name), file)
+        writeFileUnshared(join(ASSETS_ROOT, 'img', p.name), file)
         records[p.name] = {
           ...extractedRecord({ template: p.template, kind: label.kind ?? defaultKind(p.use) }),
           width: size.width,

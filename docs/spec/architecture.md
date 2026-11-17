@@ -1463,18 +1463,31 @@ the picture site`, `a picture's name gives its picture site`).
   - `bun run assets:fetch` brings the pinned files that are missing (and only those:
     files on disk are kept unless `--replace`). The packs stay in the machine's cache
     (`~/.cache/gladoffice/packs` on Linux, `GLADOFFICE_PACKS_CACHE`), shared by its clones
-    and worktrees. `--from <url|dir>` (or `GLADOFFICE_ASSET_PACKS`) reads the packs from a
-    mirror: a URL, or a local folder laid out like the release downloads
-    (`<dir>/<tag>/<pack>`). `bun install` downloads nothing (its postinstall only prints a
-    hint when files are missing, and installs with `--ignore-scripts` skip even that). CI
-    fetches after `bun install` and caches the packs by the hash of `packs.json`.
+    and worktrees. Each pack is also extracted once, read-only and checked against its pins,
+    into `<cache>/extracted/<pack>/`, and the fetched files are hard links to it (a copy where
+    linking fails: another volume, a file system without links), so a worktree costs
+    directories only instead of 5 GB or more. The files are shared, so they are never edited
+    in place; a fetch refuses an existing file with other bytes and `--replace` swaps in a
+    fresh link; `--copy`, and CI's archived `--cache <dir>`, copy. A tool that writes into
+    these folders (an importer, a thumbnail or translation merge, the font slicer) removes a
+    shared link first (`tools/packs/unshared.mjs`), so a re-import replaces the file and never
+    reaches the store. `--from <url|dir>` (or
+    `GLADOFFICE_ASSET_PACKS`) reads the packs from a mirror: a URL, or a local folder laid
+    out like the release downloads (`<dir>/<tag>/<pack>`). `bun install` downloads nothing
+    (its postinstall only prints a hint when files are missing, and installs with
+    `--ignore-scripts` skip even that). CI fetches after `bun install` and caches the packs
+    by the hash of `packs.json`.
   - `bun run assets:pack` packs new and changed files into new packs and pins them;
     `bun run assets:upload` prints (with `--run`, runs) the `gh` commands that upload
     them. `bun run assets:status` lists unpacked, changed and unfetched files.
   - The web build refuses to start when a pinned file is missing or has another size
     than its pin, and the template validator refuses a picture on disk that no pack
     holds. Tests: `refuses to build without the packed files fetched`
-    (`apps/web/tests/packed-files.test.ts`) and `tools/tests/packs.test.mjs`.
+    (`apps/web/tests/packed-files.test.ts`) and `tools/tests/packs.test.mjs` (the
+    `sharing the files between checkouts` suite: a second fetch links, a failed link copies,
+    a differing file is refused; `writing into fetched folders`, and a re-import over links in
+    `tools/svg-assets/tests/import.test.mjs`, `tools/model-library/tests/translate.test.mjs`,
+    `packages/templates/src/images-lib.test.ts` and `packages/fonts/tools/test_slice.py`).
   - `bun run check:binaries` (`tools/check-binaries.mjs`, in CI on every push and pull
     request) rejects a commit that adds or changes a file in the packed folders or in
     `assets/src/`, a font file outside the editor-bundled font folders, or a raster picture

@@ -18,6 +18,15 @@ ROOT = Path(__file__).resolve().parents[3]
 HOSTED = ROOT / 'packages/fonts/hosted'
 CACHE = Path.home() / '.cache/gladoffice-fonts/sources'
 
+
+def unshare(path):
+    """Removes `path` when it is a hard link shared with another path. Fetched files are
+    links to one read-only store (tools/packs/README.md): writing into one fails, or, as
+    root, changes it in every worktree."""
+    if path.is_file() and path.stat().st_nlink > 1:
+        path.unlink()
+
+
 def verified_download(url, path, digest):
     path.parent.mkdir(parents=True, exist_ok=True)
     data = path.read_bytes() if path.exists() else urlopen(url).read()
@@ -143,13 +152,16 @@ def build_family(profile, family, reference, output, jobs):
             built = list(pool.map(build, prepared))
         faces = []
         for face, path in built:
+            unshare(directory / face['file'])
             shutil.copyfile(path, directory / face['file'])
             faces.append(face)
         keep = {face['file'] for face in faces}
         for path in directory.glob('*.woff2'):
             if path.name not in keep:
                 path.unlink()
+    unshare(directory / profile['licenseFile'])
     shutil.copyfile(license_path, directory / profile['licenseFile'])
+    unshare(directory / 'faces.json')
     (directory / 'faces.json').write_text(json.dumps({'ranges': ranges, 'faces': faces},
                                                   separators=(',', ':')) + '\n')
     size = sum((directory / name).stat().st_size for name in keep)
@@ -182,6 +194,7 @@ def main():
     # Preserve other families' order and compact, one-family-per-line formatting.
     lines = [json.dumps(name) + ':' + json.dumps(info, separators=(',', ':'))
              for name, info in manifest['families'].items()]
+    unshare(manifest_path)
     manifest_path.write_text('{"version":1,"families":{\n' + ',\n'.join(lines) + '\n}}\n')
 
 

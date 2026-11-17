@@ -10,8 +10,9 @@
  * interpreter of a venv with rembg, U2NET_HOME where the weights are kept
  * (tools/images/cutout-setup.sh makes both).
  */
+import { writeFileUnshared } from '../../../../tools/packs/unshared.mjs'
 import { execFileSync } from 'node:child_process'
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -129,7 +130,7 @@ try {
       description: a.description,
     })
     const size = /** @type {{ width: number, height: number }} */ (imageSize(webp, name))
-    writeFileSync(join(ASSETS_ROOT, 'img', name), webp)
+    writeFileUnshared(join(ASSETS_ROOT, 'img', name), webp)
     insertManifestRecords([
       {
         after: original,

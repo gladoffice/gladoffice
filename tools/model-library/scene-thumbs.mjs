@@ -8,6 +8,7 @@
  * `import.mjs scene-thumbs` and `import.mjs scene-sheet`; both wait while the 1-minute load
  * is above `maxLoad`.
  */
+import { writeFileUnshared } from '../packs/unshared.mjs'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname, join } from 'node:path'
@@ -141,7 +142,7 @@ export async function renderSceneThumbs({ force = false, port = 4890, maxLoad = 
           ),
         )
         mkdirSync(dirname(join(FILES, entry.thumb)), { recursive: true })
-        writeFileSync(join(FILES, entry.thumb), bytes)
+        writeFileUnshared(join(FILES, entry.thumb), bytes)
         done++
       } catch (error) {
         console.warn(`  ${entry.id}: ${error.message}`)

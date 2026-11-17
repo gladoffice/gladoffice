@@ -4,20 +4,26 @@
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import {
+  chmodSync,
   copyFileSync,
   createReadStream,
   existsSync,
+  linkSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
   readdirSync,
   rmSync,
+  statSync,
   writeFileSync,
 } from 'node:fs'
+import fs from 'node:fs'
 import { createServer } from 'node:http'
+import { syncBuiltinESMExports } from 'node:module'
 import { homedir, tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
-import test, { afterEach, describe } from 'node:test'
+import test, { afterEach, describe, mock } from 'node:test'
+import { copyFileUnshared, unshare, writeFileUnshared } from '../packs/unshared.mjs'
 import {
   fetchPacks,
   formatLock,
@@ -25,18 +31,22 @@ import {
   groupsOption,
   managedOnDisk,
   pack,
+  placeFile,
   planPacks,
   prune,
   readLock,
   rebuildPack,
   status,
   OPTIONAL_GROUPS,
+  storePath,
   userCacheDir,
   writeLock,
 } from '../packs/packs-lib.mjs'
 
 const dirs = []
 afterEach(() => {
+  mock.restoreAll()
+  syncBuiltinESMExports()
   for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true })
 })
 
@@ -392,5 +402,244 @@ describe('fetching', () => {
     }
     assert.equal(readFileSync(join(clone, `${IMG}kiln.webp`), 'utf8'), 'kiln')
     assert.deepEqual(readdirSync(cacheDir), [])
+  })
+})
+
+describe('sharing the files between checkouts', () => {
+  /** packs FILES; returns the release folder, the lock and a function for a fresh clone */
+  function release() {
+    const root = tree(FILES)
+    const lock = readLock(root)
+    const out = temp()
+    pack(root, lock, { outDir: out, tag: 'assets-1' })
+    const clone = () => {
+      const dir = tree({})
+      writeLock(dir, lock)
+      return dir
+    }
+    return { lock, out, clone }
+  }
+  const same = (a, b) => {
+    const x = statSync(a)
+    const y = statSync(b)
+    return x.ino === y.ino && x.dev === y.dev
+  }
+  /** makes `linkSync` fail like a link across volumes or on a file system without links */
+  const failLinks = (code) => {
+    mock.method(fs, 'linkSync', () => {
+      throw Object.assign(new Error(`${code}: link failed`), { code })
+    })
+    syncBuiltinESMExports()
+  }
+
+  test('a second fetch into another checkout links the files, from one read-only store', async () => {
+    const { lock, out, clone } = release()
+    const cacheDir = temp()
+    const a = clone()
+    const lines = []
+    const first = await fetchPacks(a, lock, {
+      source: out,
+      cacheDir,
+      keep: true,
+      share: true,
+      log: (line) => lines.push(line),
+    })
+    assert.deepEqual(first, { packs: 2, files: 5, unpublished: [] })
+    assert.ok(lines.some((line) => /img-1-01\.tar: 3 file\(s\), 3 linked$/.test(line)))
+    assert.equal(storePath(cacheDir, 'img-1-01.tar'), join(cacheDir, 'extracted', 'img-1-01'))
+    // a pack read from a local release folder is not copied into the cache as well
+    assert.deepEqual(readdirSync(cacheDir), ['extracted'])
+    // the store alone serves the next checkout: the release is not needed
+    rmSync(out, { recursive: true })
+    const b = clone()
+    assert.deepEqual(
+      await fetchPacks(b, lock, { source: out, cacheDir, keep: true, share: true }),
+      {
+        packs: 2,
+        files: 5,
+        unpublished: [],
+      },
+    )
+    for (const rel of Object.keys(lock.files)) {
+      const store = join(storePath(cacheDir, lock.files[rel][2]), rel)
+      assert.ok(same(store, join(a, rel)), `${rel} is a link to the store`)
+      assert.ok(same(join(a, rel), join(b, rel)), `${rel} is one file in both checkouts`)
+      assert.ok(statSync(join(b, rel)).nlink >= 3, `${rel}: store and two checkouts`)
+      assert.equal(statSync(join(b, rel)).mode & 0o222, 0, `${rel} is read-only`)
+    }
+    assert.equal(readFileSync(join(b, `${IMG}marsh.webp`), 'utf8'), FILES[`${IMG}marsh.webp`])
+    assert.deepEqual(status(b, lock), {
+      unpacked: [],
+      changed: [],
+      missing: [],
+      optionalMissing: [],
+    })
+  })
+
+  test('copies where the link fails: another volume, or a file system without links', async () => {
+    for (const code of ['EXDEV', 'EPERM']) {
+      const { lock, out, clone } = release()
+      const cacheDir = temp()
+      const a = clone()
+      const lines = []
+      failLinks(code)
+      const got = await fetchPacks(a, lock, {
+        source: out,
+        cacheDir,
+        keep: true,
+        share: true,
+        log: (line) => lines.push(line),
+      })
+      assert.equal(got.files, 5)
+      assert.ok(lines.some((line) => /3 file\(s\), 0 linked, 3 copied/.test(line)))
+      for (const rel of Object.keys(lock.files)) {
+        const store = join(storePath(cacheDir, lock.files[rel][2]), rel)
+        assert.ok(readFileSync(join(a, rel)).equals(readFileSync(store)), `${rel} is a copy`)
+        assert.ok(!same(store, join(a, rel)))
+        assert.equal(statSync(join(a, rel)).nlink, 1)
+        // a copy is the checkout's own file: editable
+        assert.ok(statSync(join(a, rel)).mode & 0o200)
+      }
+      assert.deepEqual(status(a, lock), {
+        unpacked: [],
+        changed: [],
+        missing: [],
+        optionalMissing: [],
+      })
+      mock.restoreAll()
+      syncBuiltinESMExports()
+    }
+  })
+
+  test('refuses a differing file that is already there, and replaces it only on request', async () => {
+    const { lock, out, clone } = release()
+    const cacheDir = temp()
+    const a = clone()
+    await fetchPacks(a, lock, { source: out, cacheDir, keep: true, share: true })
+    const store = join(storePath(cacheDir, 'img-1-01.tar'), `${IMG}kiln.webp`)
+    const target = join(a, `${IMG}kiln.webp`)
+    // an edit that swaps the file (an in-place write to the shared inode fails: it is read-only)
+    rmSync(target)
+    writeFileSync(target, 'my edit')
+    assert.throws(() => placeFile(store, target), /exists with other bytes.*not overwritten/)
+    assert.equal(readFileSync(target, 'utf8'), 'my edit')
+    // a fetch keeps it, like before
+    await fetchPacks(a, lock, { source: out, cacheDir, keep: true, share: true })
+    assert.equal(readFileSync(target, 'utf8'), 'my edit')
+    // --replace takes a fresh link; the store is never written through
+    const got = await fetchPacks(a, lock, {
+      source: out,
+      cacheDir,
+      keep: true,
+      share: true,
+      replace: true,
+    })
+    assert.equal(got.files, 1)
+    assert.equal(readFileSync(target, 'utf8'), 'kiln')
+    assert.equal(readFileSync(store, 'utf8'), 'kiln')
+    assert.ok(same(store, target))
+    // the same bytes already there (a copy from before) are left alone
+    rmSync(target)
+    writeFileSync(target, 'kiln')
+    assert.equal(placeFile(store, target), 'present')
+    assert.ok(!same(store, target))
+    assert.equal(placeFile(store, target, { replace: true }), 'link')
+    assert.ok(same(store, target))
+  })
+
+  test('builds a damaged store again, and a store of an unpublished pack waits as before', async () => {
+    const { lock, out, clone } = release()
+    const cacheDir = temp()
+    await fetchPacks(clone(), lock, { source: out, cacheDir, keep: true, share: true })
+    const store = storePath(cacheDir, 'img-1-01.tar')
+    rmSync(join(store, `${IMG}kiln.webp`))
+    writeFileSync(join(store, 'stray.txt'), 'left behind')
+    const b = clone()
+    await fetchPacks(b, lock, { source: out, cacheDir, keep: true, share: true })
+    assert.equal(readFileSync(join(b, `${IMG}kiln.webp`), 'utf8'), 'kiln')
+    assert.ok(!existsSync(join(store, 'stray.txt')))
+    assert.deepEqual(readdirSync(join(cacheDir, 'extracted')).sort(), ['fonts-1-01', 'img-1-01'])
+    // a pack that is not at the source, with no store: an optional one is left out
+    const MODELS = 'packages/model-library/files/'
+    const root = tree({ [`${MODELS}models/a.glb`]: 'glb' })
+    const modelLock = readLock(root)
+    pack(root, modelLock, { outDir: temp(), tag: 'assets-2' })
+    const sparse = tree({})
+    writeLock(sparse, modelLock)
+    const got = await fetchPacks(sparse, modelLock, {
+      source: temp(),
+      cacheDir: temp(),
+      keep: true,
+      share: true,
+    })
+    assert.deepEqual(got, { packs: 0, files: 0, unpublished: ['models-2-01.tar'] })
+  })
+
+  test('a tidied cache drops the stores of packs no longer needed', async () => {
+    const { lock, out, clone } = release()
+    const cacheDir = temp()
+    mkdirSync(join(cacheDir, 'extracted', 'img-0-01'), { recursive: true })
+    writeFileSync(join(cacheDir, 'extracted', 'img-0-01', 'old.webp'), 'old')
+    await fetchPacks(clone(), lock, { source: out, cacheDir, keep: true, share: true, tidy: true })
+    assert.deepEqual(readdirSync(join(cacheDir, 'extracted')).sort(), ['fonts-1-01', 'img-1-01'])
+  })
+
+  test('without share the files are plain copies, as in CI', async () => {
+    const { lock, out, clone } = release()
+    const a = clone()
+    const cacheDir = temp()
+    await fetchPacks(a, lock, { source: out, cacheDir, keep: true })
+    assert.equal(statSync(join(a, `${IMG}kiln.webp`)).nlink, 1)
+    assert.deepEqual(readdirSync(cacheDir).sort(), ['fonts-1-01.tar', 'img-1-01.tar'])
+  })
+})
+
+describe('writing into fetched folders', () => {
+  /** a read-only store file and a checkout file that is a hard link to it */
+  function linked() {
+    const dir = temp()
+    const store = join(dir, 'store.webp')
+    const file = join(dir, 'checkout.webp')
+    writeFileSync(store, 'pinned')
+    chmodSync(store, 0o444)
+    linkSync(store, file)
+    return { dir, store, file }
+  }
+
+  test('a write replaces a hard link shared with the store and leaves the store as pinned', () => {
+    const { store, file } = linked()
+    // the plain write is what failed: the file is read-only
+    if (process.platform !== 'win32' && process.getuid?.() !== 0)
+      assert.throws(() => writeFileSync(file, 'new'), /EACCES|EPERM/)
+    writeFileUnshared(file, 'new')
+    assert.equal(readFileSync(file, 'utf8'), 'new')
+    assert.equal(readFileSync(store, 'utf8'), 'pinned')
+    assert.equal(statSync(file).nlink, 1)
+    assert.equal(statSync(store).nlink, 1)
+  })
+
+  test('a copy replaces a hard link too, and onto itself changes nothing', () => {
+    const { dir, store, file } = linked()
+    const from = join(dir, 'source.webp')
+    writeFileSync(from, 'drawn')
+    copyFileUnshared(from, file)
+    assert.equal(readFileSync(file, 'utf8'), 'drawn')
+    assert.equal(readFileSync(store, 'utf8'), 'pinned')
+    copyFileUnshared(from, from)
+    assert.equal(readFileSync(from, 'utf8'), 'drawn')
+  })
+
+  test('a file nothing else links to is written in place, and a missing one is created', () => {
+    const dir = temp()
+    const own = join(dir, 'own.json')
+    writeFileSync(own, 'a')
+    const inode = statSync(own).ino
+    assert.equal(unshare(own), false)
+    writeFileUnshared(own, 'b')
+    assert.equal(readFileSync(own, 'utf8'), 'b')
+    assert.equal(statSync(own).ino, inode)
+    assert.equal(unshare(join(dir, 'absent.json')), false)
+    writeFileUnshared(join(dir, 'new.json'), 'c')
+    assert.equal(readFileSync(join(dir, 'new.json'), 'utf8'), 'c')
   })
 })

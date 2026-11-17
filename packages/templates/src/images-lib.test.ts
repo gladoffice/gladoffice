@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 // From the design editor (MIT, same author as GladOffice); see NOTICE.
-import { mkdtempSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { chmodSync, linkSync, mkdtempSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -50,6 +50,16 @@ describe('registerAsset', () => {
     const m = JSON.parse(readFileSync(join(r, 'manifest.json'), 'utf8'))
     expect(Object.keys(m.assets)).toEqual(['d.webp', 'm.webp', 'c.webp', 'x.webp'])
   })
+  it('replaces a picture that is a read-only hard link to the fetched store, and leaves the store', () => {
+    const r = root()
+    const store = join(r, 'store.webp')
+    writeFileSync(store, 'pinned')
+    chmodSync(store, 0o444)
+    linkSync(store, join(r, 'img', 'dot.webp'))
+    registerAsset('dot.webp', WEBP_1x1, base, { root: r, force: true })
+    expect(readFileSync(join(r, 'img', 'dot.webp')).equals(WEBP_1x1)).toBe(true)
+    expect(readFileSync(store, 'utf8')).toBe('pinned')
+  })
   it('refuses to overwrite without force, and rejects bad names', () => {
     const r = root()
     registerAsset('dot.webp', WEBP_1x1, base, { root: r })
@@ -67,8 +77,18 @@ describe('withRecord', () => {
       ['z.webp', 9],
       ['c.webp', 3],
     ])
-    expect(Object.keys(withRecord(a, 'd.webp', 0))).toEqual(['b.webp', 'd.webp', 'z.webp', 'c.webp'])
-    expect(Object.keys(withRecord(a, 'zz.webp', 0))).toEqual(['b.webp', 'z.webp', 'c.webp', 'zz.webp'])
+    expect(Object.keys(withRecord(a, 'd.webp', 0))).toEqual([
+      'b.webp',
+      'd.webp',
+      'z.webp',
+      'c.webp',
+    ])
+    expect(Object.keys(withRecord(a, 'zz.webp', 0))).toEqual([
+      'b.webp',
+      'z.webp',
+      'c.webp',
+      'zz.webp',
+    ])
   })
 })
 

@@ -8,17 +8,11 @@
 // approved id was refused.
 
 import { spawnSync } from 'node:child_process'
-import {
-  copyFileSync,
-  existsSync,
-  mkdirSync,
-  readFileSync,
-  readdirSync,
-  writeFileSync,
-} from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync } from 'node:fs'
 import { basename, dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { TARGETS } from '../model-library/translate.mjs'
+import { copyFileUnshared, writeFileUnshared } from '../packs/unshared.mjs'
 import { collectFiles } from './check.mjs'
 import { checkAsset } from './lib/rules.mjs'
 import { parseXml } from './lib/xml.mjs'
@@ -92,7 +86,7 @@ const readJson = (path, fallback) =>
 function writeIfChanged(path, text) {
   if (existsSync(path) && readFileSync(path, 'utf8') === text) return false
   mkdirSync(dirname(path), { recursive: true })
-  writeFileSync(path, text)
+  writeFileUnshared(path, text)
   return true
 }
 
@@ -181,12 +175,20 @@ export async function importAssets({
       try {
         mkdirSync(thumbsDir, { recursive: true })
         const { width, height } = readAsset(text)
-        await thumbnail(source, thumb, { width, height })
+        // drawn beside the old one and renamed over it: the old file may be a hard link
+        // shared with other worktrees (tools/packs/README.md), which a write must not reach
+        const drawn = join(thumbsDir, `.${id}.webp`)
+        try {
+          await thumbnail(source, drawn, { width, height })
+          renameSync(drawn, thumb)
+        } finally {
+          rmSync(drawn, { force: true })
+        }
       } catch (error) {
         refuse(id, [`thumbnail: ${error instanceof Error ? error.message : String(error)}`])
         continue
       }
-      copyFileSync(source, target)
+      copyFileUnshared(source, target)
     } else extra.set(id, text)
     if (!batches.has(id)) batches.set(id, batch)
     ;(exists ? result.replaced : result.added).push(id)
