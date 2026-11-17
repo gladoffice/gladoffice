@@ -138,7 +138,7 @@
   --file-on: var(--kind-scene3d-on-accent);
 }
 /* the viewers: a soft tile with a dark glyph and their own accent (viewers, owner
-   2026-11-12); the page cards (Other viewers, Batch convert) stay neutral (viewers.md, Kinds) */
+   2026-11-12); the Other viewers page card stays neutral (viewers.md, Kinds) */
 .ebook {
   --file-color: var(--kind-ebook-accent);
   --file-tile: var(--kind-ebook);
@@ -205,11 +205,16 @@
   --file-on: var(--kind-cad-on-accent);
   --gladoffice-tile-glyph: var(--kind-cad-ink);
 }
-.viewers,
-.convert {
+.viewers {
   --file-color: var(--text-secondary);
   --file-tile: var(--text-secondary);
   --file-on: var(--surface);
+}
+/* Batch convert is a rainbow; a border or text takes its solid middle (shell.md, Kind colours) */
+.convert {
+  --file-color: var(--kind-convert-accent);
+  --file-tile: var(--kind-convert);
+  --file-on: var(--kind-convert-on-accent);
 }
 .create-card {
   --card-padding: 14px;
@@ -322,6 +327,15 @@ a.create-card.drop-target {
 }
 .file-tile-bg {
   fill: var(--file-tile);
+}
+/* an SVG fill takes no CSS gradient: the rainbow is the tile's own background, rounded
+   like the rect (rx 4.8 of 24) */
+.file-tile.convert {
+  background: var(--kind-convert-tile);
+  border-radius: 20%;
+}
+.file-tile.convert .file-tile-bg {
+  fill: none;
 }
 .design-tile-bg {
   fill: var(--kind-design-tile-bg);
