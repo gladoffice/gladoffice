@@ -10,6 +10,7 @@ import {
   applyAiTableColumnAdd,
   applyAiTableRowDelete,
   applyAiTableColumnDelete,
+  applyAiTableDelete,
   applyAiPivotAdd,
 } from '../workbook-ops'
 import {
@@ -42,7 +43,6 @@ import {
   recordSparklineAdd,
   removeSparklineAdd,
   journalSize,
-  removeTableAdd,
   recordSheetProtection,
   type PageSetupJournalState,
   recordPageSetup,
@@ -224,9 +224,7 @@ export async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
     if (!visual) throw new Error(`Unknown visual: ${op.visualId}`)
     ctx.shapeEditRef.current(visual.id, { remove: true })
   } else if (op.op === 'delete_table') {
-    if (!removeTableAdd(state.editJournal, op.sheetId, op.tableName)) {
-      throw new Error(t('appTableNotDeletable', { name: op.tableName }))
-    }
+    await applyAiTableDelete(runtime, state, op)
     setPendingEdits(journalSize(state.editJournal))
   } else if (op.op === 'add_chart') {
     await insertAiChartVisual(

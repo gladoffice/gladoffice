@@ -92,36 +92,28 @@ async function tableFixture() {
 const tableSave = (f: Fixture) => toSaveTableAdds(f.state.editJournal)
 const liveTable = (f: Fixture) => f.workbook.getTableInfoByName('Sales')
 
-// BUG: Deleting a session table removes its save entry but leaves the live Univer table.
-it.fails(
-  'delete_table removes a session table from the live sheet and save but keeps its cells',
-  async () => {
-    const f = await tableFixture()
-    expect(
-      await apply(f, { op: 'delete_table', sheetId: 'data', tableName: 'Sales' }),
-    ).toMatchObject({ ok: true })
-    expect(tableSave(f)).toEqual([])
-    expect(f.sheet().getRange('A1:C4').getValues()).toEqual(rows)
-    expect(liveTable(f)).toBeUndefined()
-  },
-)
+it('delete_table removes a session table from the live sheet and save but keeps its cells', async () => {
+  const f = await tableFixture()
+  expect(await apply(f, { op: 'delete_table', sheetId: 'data', tableName: 'Sales' })).toMatchObject(
+    { ok: true },
+  )
+  expect(tableSave(f)).toEqual([])
+  expect(f.sheet().getRange('A1:C4').getValues()).toEqual(rows)
+  expect(liveTable(f)).toBeUndefined()
+})
 
-// BUG: Deleting a table adds no undo step; undo does not restore its save entry.
-it.fails(
-  'delete_table undo restores the table definition and cells for the live sheet and save',
-  async () => {
-    const f = await tableFixture()
-    const before = structuredClone(tableSave(f))
-    expect(
-      await apply(f, { op: 'delete_table', sheetId: 'data', tableName: 'Sales' }),
-    ).toMatchObject({ ok: true })
-    expect(tableSave(f)).toEqual([])
-    await undo(f)
-    expect(tableSave(f)).toEqual(before)
-    expect(liveTable(f)?.range).toEqual(before[0]!.area)
-    expect(f.sheet().getRange('A1:C4').getValues()).toEqual(rows)
-  },
-)
+it('delete_table undo restores the table definition and cells for the live sheet and save', async () => {
+  const f = await tableFixture()
+  const before = structuredClone(tableSave(f))
+  expect(await apply(f, { op: 'delete_table', sheetId: 'data', tableName: 'Sales' })).toMatchObject(
+    { ok: true },
+  )
+  expect(tableSave(f)).toEqual([])
+  await undo(f)
+  expect(tableSave(f)).toEqual(before)
+  expect(liveTable(f)?.range).toEqual(before[0]!.area)
+  expect(f.sheet().getRange('A1:C4').getValues()).toEqual(rows)
+})
 
 it('delete_table refuses a table from the file and leaves its live and saved state intact', async () => {
   const f = fixture()
@@ -234,8 +226,7 @@ it.fails(
   },
 )
 
-// BUG: Table row and column undo restores cells but retains the changed table save definition.
-it.fails.each(tableCases)(
+it.each(tableCases)(
   '$op undo restores table bounds columns and cells in the live sheet and save',
   async (entry) => {
     const f = await tableFixture()
