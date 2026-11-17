@@ -409,6 +409,28 @@ it('a page-image zip keeps its .zip name', async () => {
   ])
 })
 
+it('a dotLottie keeps its own .lottie name', async () => {
+  openHidden.mockImplementation(async () => ({
+    notes: [],
+    saveFormats: () => [],
+    exportFormats: async () => [],
+    exportAs: async () => ({
+      id: 'x',
+      name: 'loader.lottie',
+      bytes: new Uint8Array([0x50, 0x4b]),
+      mimeType: 'application/zip',
+    }),
+    save: vi.fn(),
+    dispose: async () => {},
+  }))
+  const lottie = {
+    kind: 'svg' as const,
+    target: target({ id: 'dotlottie', ext: 'lottie' }),
+  }
+  const result = await convertFiles([job('loader.svg', lottie), job('loader.svg', lottie)])
+  expect(result.files.map((file) => file.name)).toEqual(['loader.lottie', 'loader-2.lottie'])
+})
+
 it('Cancel during a long export disposes the host at once and exports nothing', async () => {
   const cancel = new AbortController()
   let given: AbortSignal | undefined

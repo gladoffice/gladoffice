@@ -835,7 +835,9 @@ it as `via: 'export'` and the AI's export and the workspace control reach it too
   dialog writes as a folder comes as a zip of that folder. The table keeps the target's own
   `ext` (`jpg`, `svg`, `html`: what `?to=` and the menus name); when the written file is a zip
   (`EditorCapture.mimeType` `application/zip`) the runner names it `<stem>-<ext>.zip`
-  (`deck-jpg.zip`), unique as usual.
+  (`deck-jpg.zip`), unique as usual. A target whose own file is a zip (`zip`, and `lottie`:
+  a dotLottie is saved as `application/zip`) keeps its own name (`loader.lottie`; acceptance
+  `a dotLottie keeps its own .lottie name`).
 - **Images → PDF.** Pictures already go to PDF through the dedicated `pictures-to-pdf` (the
   PDF editor's Images → PDF: one PDF per picture, page size from the picture, margin 0, the
   page's Page size and Margin options, 10.2). The PDF editor's Combine files (`via: 'ui'`,
