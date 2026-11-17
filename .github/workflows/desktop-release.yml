@@ -7,6 +7,10 @@
 # signatures and the release its latest.json; with the apt key (APT_GPG_PRIVATE_KEY) the
 # apt repository for apt.gladoffice.com is built, signed and kept as a workflow artifact
 # (docs/spec/desktop.md, Updates and Apt repository).
+# A tag is released only through the release gate (release-gate.yml; docs/testing/ci.md):
+# the commit passed the push tier and the full suite, so nothing is rerun here. The packages
+# are built once, then smoke-tested before they are attached: the version, the web build
+# inside them in Chromium, the installed Linux package launched under Xvfb, and latest.json.
 name: Desktop release
 on:
   push:
@@ -18,7 +22,16 @@ concurrency:
   group: desktop-release-${{ github.ref }}
   cancel-in-progress: false
 jobs:
+  gate:
+    if: startsWith(github.ref, 'refs/tags/')
+    uses: ./.github/workflows/release-gate.yml
+    permissions:
+      actions: write
+      contents: read
   package:
+    needs: gate
+    # a dispatch without a tag skips the gate and builds a check package
+    if: ${{ !failure() && !cancelled() }}
     strategy:
       fail-fast: false
       matrix:
@@ -36,31 +49,20 @@ jobs:
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
           node-version: 22
-      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
-        with:
-          bun-version-file: package.json
-      - uses: dtolnay/rust-toolchain@4cda84d5c5c54efe2404f9d843567869ab1699d4 # stable branch, 2026-07
-        with:
-          toolchain: stable
-          targets: wasm32-unknown-unknown
+      # the tag names the version the app carries (tools/ci/release-check.mjs)
+      - name: Version
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: bash
+        run: node tools/ci/release-check.mjs "$GITHUB_REF_NAME"
       - name: Tauri system libraries
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf xdg-utils
-      - run: bun install --frozen-lockfile --ignore-scripts
-      - name: Packed files cache
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      # Chromium for the web smoke on Linux
+      - name: Setup with every pack
+        uses: ./.github/actions/web-setup
         with:
-          path: .cache/packs
-          key: build-packs-${{ hashFiles('packs.json') }}
-          restore-keys: build-packs-
-          # one entry for every OS (docs/spec/quality.md, CI)
-          enableCrossOsArchive: true
-      - name: Fetch template pictures and hosted fonts
-        run: node tools/packs/packs.mjs fetch --cache .cache/packs
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-      - name: Desktop script tests
-        run: node --test apps/desktop/scripts/app-web.test.mjs apps/desktop/scripts/release-assets.test.mjs apps/desktop/scripts/release-workflow.test.mjs apps/desktop/scripts/apt.test.mjs
+          packs: all
+          browsers: ${{ runner.os == 'Linux' && 'chromium' || '' }}
       - name: Office converter package
         shell: bash
         env:
@@ -76,10 +78,8 @@ jobs:
           tar -xzf ".cache/converter/$asset" -C .cache/converter
           # a native path (Git Bash's $PWD is /d/... on Windows)
           echo "GLADOFFICE_CONVERT_DIR=$(node -p "require('path').resolve('.cache/converter/convert')")" >> "$GITHUB_ENV"
-      - run: cargo install wasm-bindgen-cli --version 0.2.114 --locked
-      - run: bun run --filter @gladoffice/xlsx-wasm build
-      - name: Native desktop tests
-        run: cargo test --locked --manifest-path apps/desktop/src-tauri/Cargo.toml
+      - name: Spreadsheet engine WASM
+        uses: ./.github/actions/wasm
       - name: Desktop bundle
         working-directory: apps/desktop
         shell: bash
@@ -114,6 +114,38 @@ jobs:
           done
       - name: Release asset names
         run: node apps/desktop/scripts/release-assets.mjs apps/desktop/src-tauri/target/release/bundle release-assets
+      # The release smoke (docs/testing/ci.md, Release gate), on the built output only.
+      # The web build the packages carry opens Home and a file of each family in Chromium.
+      - name: Smoke the web build in the packages
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          bunx vite preview --config apps/web/vite.config.ts --port 4174 --strictPort > preview.log 2>&1 &
+          for _ in {1..60}; do curl -fsS http://127.0.0.1:4174/ > /dev/null && break; sleep 1; done
+          node tools/smoke-deploy.mjs --main http://127.0.0.1:4174/ --only app-loads,files-open
+      - name: Desktop driver cache
+        if: runner.os == 'Linux'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cargo/bin/tauri-driver
+          key: tauri-driver-2-${{ runner.os }}
+      # The installed Linux package launches: a new document in each editor, files on the
+      # command line, one instance, the window frame (apps/desktop/scripts/smoke.mjs). Windows
+      # has no driver here; its installer is checked by name and version only.
+      - name: Smoke the installed Linux package
+        if: runner.os == 'Linux'
+        shell: bash
+        env:
+          GDK_BACKEND: x11
+        run: |
+          set -euo pipefail
+          sudo apt-get install -y xvfb openbox webkit2gtk-driver
+          command -v tauri-driver > /dev/null || cargo install tauri-driver --version '^2' --locked
+          # the package's debconf question (the apt source) takes its default
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y ./release-assets/GladOffice-linux-amd64.deb
+          xvfb-run -a -s '-screen 0 1440x900x24' \
+            bash -c 'openbox & node apps/desktop/scripts/smoke.mjs /usr/bin/gladoffice'
       - name: Attach to the release
         if: startsWith(github.ref, 'refs/tags/')
         shell: bash
@@ -161,6 +193,7 @@ jobs:
             exit 0
           fi
           node apps/desktop/scripts/latest-json.mjs release-assets "$GITHUB_REF_NAME" > latest.json
+          node tools/ci/release-check.mjs "$GITHUB_REF_NAME" --latest latest.json --assets release-assets
           gh release upload "$GITHUB_REF_NAME" latest.json --clobber
       - name: Apt repository
         shell: bash

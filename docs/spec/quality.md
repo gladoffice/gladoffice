@@ -242,7 +242,7 @@ covered: an editor's code, a template, its pictures, a font and the converter.
   Batch convert's; conversions.md 10.3) asks nothing: it exports with the fallback fonts
   and the returned file's `notices` name the families ("Some fonts could not be
   downloaded: {fonts}. Exported with fallback fonts."). Acceptance: `an export through
-  the workspace control never asks about missing fonts`
+the workspace control never asks about missing fonts`
   (`packages/artboard/src/mount.test.ts`).
 - **Try again recovers.** Once the connection is back, Try again in the failure panel
   opens the editor, the template or the converted file; a reopened document loads its
@@ -544,63 +544,43 @@ node tools/i18n-matrix.mjs --url http://127.0.0.1:4174 --out ../i18n-matrix-<dat
 ## CI (`.github/workflows`)
 
 Owner decision, 2026-11-12: E2E runs mainly on GitHub CI, sharded, with a nightly full run;
-the local machine keeps focused runs during development.
+the local machine keeps focused runs during development. Since 2026-11-17 CI has three tiers;
+[`docs/testing/ci.md`](../testing/ci.md) holds the jobs, triggers, timings, caches and the
+commands that run each tier locally.
 
-- **Every push to `main` and every pull request.**
-  - `ci.yml`: formatting, licences, theme, core-env, file-size, skill-version, hygiene and
-    binary checks, lint, `typecheck:all`, fixtures, the WASM build, dead code, `test:all`
-    (both also for `cutout`, which only `typecheck` and `test` list) and the sheets
-    compatibility gate.
-    The dead-code check (knip) runs with `NODE_OPTIONS=--max-old-space-size=8192`: on a full
-    checkout it runs out of the default 4 GB heap.
-  - `web.yml`: one build job (`GLADOFFICE_SPARSE_BUILD=1 bun run build:web`, the hosted
-    fonts fetched alone with `packs.mjs fetch --only fonts`, no template pictures;
-    `check-web-build`) uploads `dist/` and the sheets fixtures; eight Chromium shards
-    (`--shard i/8`) serve it with `vite preview` on 4174 and run every spec but those listed
-    in `e2e/web/ci-specs.ts` (`GLADOFFICE_E2E_SET=push`: the specs that need the template
-    pictures, those that need another server, and those that compare with baselines
-    recorded locally); a report job merges the shards' blob
-    reports into one HTML report (`playwright-report-chromium`); Lighthouse runs on the same
-    build.
-  - `cross-platform.yml`: on macOS and Windows the build and the unit tests, and the desktop
-    bundles on Linux, Windows and macOS.
-- **Nightly (02:00 UTC) and on demand** (`e2e-nightly.yml`): one build with every pack, then
-  `GLADOFFICE_E2E_SET=full` (all specs but those that need another server or local
-  baselines) on Chromium,
-  Firefox and WebKit on Linux in eight shards each, and on Chromium and WebKit on macOS and
-  Chromium on Windows in eight shards each, all against the Linux build; one merged HTML
-  report per OS. Each of the template-site, picture-site and font-site modes,
-  flow-export, video-glyphs and video-strokes (with the artboard render harness) has its own job with its own build and
-  servers (`docs/testing/e2e.md`), and the style site its own build and run, each with its
-  HTML report.
-- **Reports and retries.** Every browser job keeps its traces of failed tests (`traces-*`).
-  `retries` is 1 on CI (`CI` set) and 0 locally, so a test that passes on its retry shows as
-  flaky in the report.
-- **Timeouts.** Measured locally on 2026-11-12 (a 16-core machine under other load): the
-  sparse web build took 26 min, and Chromium shard 1 of 8 of the push set 38.5 min (163
-  tests). Push: build 45 min, shards 60, report 15, Lighthouse 20. Nightly: build 60, Linux
-  and macOS/Windows shards 90, mode jobs (each with its own build) 90, style site 45. Tune
-  the shard counts after the first runs on GitHub.
-- **Packs cache.** The packs are cached under one key per `packs.json` and shared by every
-  OS (`enableCrossOsArchive`): `build-packs-*` (all packs, 5.8 GB) and `fonts-packs-*` (the
-  fonts, 0.4 GB), about 6.2 GB of the repository's 10 GB, with the Rust caches of `ci.yml`
-  in the rest. When `packs.json` changes the new entry restores from the old one
-  (`restore-keys`) and the old is evicted as the least recently used. If the cache runs
-  short, the trade-off is to cache only the fonts and download the 5.4 GB of pictures from
-  the release in every job that needs them (a few minutes per job), or to let the nightly
-  build alone restore them.
-- Shared setup: `.github/actions/web-setup` (Node, Bun, dependencies, zh-TW, and optionally
-  the WASM build and the packs). Actions are pinned by full commit SHA with a version
-  comment.
-- Acceptance: `a push run leaves out the picture, server and baseline specs, the nightly run
-the server and baseline specs`, `the push workflow runs set push in as many shards as its matrix lists`,
-  `the nightly workflow runs set full in its shards and every server spec in its own job`
-  (`tools/tests/e2e-ci-specs.test.mjs`), `only the per-push E2E build builds sparse`
+- **Push tier** (every push to `main` and every pull request; the merge gate, about 25
+  minutes): `ci.yml` (formatting, licences, every `check:*` guard, lint, `typecheck:all`,
+  committed fixtures, dead code; `test:all` in four shards and the sheets compatibility
+  gate) and `web.yml`
+  (one sparse build and `check-web-build`, then the `push` set of `e2e/web/ci-specs.ts` on
+  Chromium in sixteen shards and one merged report). The push set leaves out the specs that
+  need the template pictures, another server or local baselines, and the slow ones (`SLOW`:
+  a file over a minute on its own).
+- **Full tier** (`full.yml`, nightly at 02:00 UTC and on demand): the `full` set on Chromium,
+  Firefox and WebKit on Linux, Chromium and WebKit on macOS and Chromium on Windows; the
+  site modes, the render harness, the visual diff, the UI sweep, Lighthouse and the style
+  site; on macOS and Windows the build and the web unit tests; the desktop bundles. A
+  failure opens one issue (label `full-suite`) or comments on it.
+- **Release gate** (`release-gate.yml`, `tools/ci/release-gate.mjs`): a tag is released only
+  when the push tier and the full tier passed on its commit; nothing is rerun, and a missing
+  full run is started. `desktop-release.yml` then builds once and smoke-tests the output.
+- `retries` is 1 on CI (`CI` set) and 0 locally, so a test that passes on its retry shows as
+  flaky in the report. Actions are pinned by full commit SHA with a version comment.
+- Acceptance: `a push run leaves out the picture, server, baseline and slow specs, the full
+run the server and baseline specs`, `the UI-consistency spec stays in the push set`,
+  `the push workflow runs set push on Chromium in as many shards as its matrix lists`,
+  `the full workflow runs set full in its shards and every server spec in the harness job`,
+  `a failed full run opens or updates one issue, and only that job may write issues`,
+  `no work runs twice across the push tier, and nothing slow is left in it`
+  (`tools/tests/e2e-ci-specs.test.mjs`), `a release passes the release gate first and is
+smoke-tested before it is attached` (`apps/desktop/scripts/release-workflow.test.mjs`),
+  `without a full run on the commit the gate starts one on the ref and fails with its link`
+  (`tools/ci/tests/release-gate.test.mjs`), `the shards run every command of test:all once, and
+nothing else` (`tools/ci/tests/test-shard.test.mjs`), `only the per-push E2E build builds sparse`
   (`tools/tests/check-web-build.test.mjs`), `fetches one group alone, and a tidied cache
 keeps only its packs` (`tools/tests/packs.test.mjs`).
 - **Status:** these jobs have never run, because the GitHub remote does not exist yet. The
-  workflows pass `actionlint` 1.7.7, and a push shard was run locally the way the workflow
-  runs it.
+  workflows pass `actionlint` 1.7.7 with ShellCheck 0.10.0 (2026-11-17).
 
 ## Budgets
 
@@ -1137,14 +1117,14 @@ not` (`apps/sheets/tests/modal-dialog.test.ts`).
   CJK region dialogs and the artboard choice dialog keep their own code: they are in their
   editors' first open, where the action would add a request and bytes (2026-11-16); the PDF
   modal focuses its first control, its close button (`PDF modal focuses its first control
-  and returns focus to the launcher on close`). The shell's own dialogs (`apps/web`, always
+and returns focus to the launcher on close`). The shell's own dialogs (`apps/web`, always
   mounted and closed through `close()`), the picture editor's batch dialog and the music
   library (their own chunks), Docs' image viewer (its own keys) and Paste Special (moved
   after it opens) and the PDF busy overlay (reopens itself) keep their own too. Acceptance
   (`packages/ui/tests/modal.test.ts`): `opens modal and focuses its first control, not the
-  close button`, `Escape closes it once, also from a search field with text; not while
-  composing or handled`, `gives the focus back to the opener on close, unless the user moved
-  it elsewhere`.
+close button`, `Escape closes it once, also from a search field with text; not while
+composing or handled`, `gives the focus back to the opener on close, unless the user moved
+it elsewhere`.
 - **Anchored lists fall back to a plain position**: the shared dropdown list
   (`.gs-dd-pop`, `packages/ui/src/dropdown.css`) and the Sheets ribbon lists and colour
   panels (`.menu-select-drop`, `.sheets-color-pop`, `apps/sheets/src/renderer/styles.css`)
@@ -1253,7 +1233,9 @@ inside its quotes`, `escapeMarkup takes numbers` (`packages/platform/tests/escap
 1. Before the release: the release checks below, the language layout matrix (above),
    the final `build:web` and
    `check-web-build`, and E2E on all three engines, `e2e/web/file-menu-actions.spec.ts`
-   among them (Tests, File-menu actions).
+   among them (Tests, File-menu actions). The release gate checks the last two for the
+   tagged commit: its push tier and its full tier passed (`node tools/ci/release-gate.mjs`,
+   which a deploy runs the same way; [`docs/testing/ci.md`](../testing/ci.md) › Release gate).
 2. Deploy the picture sites, the template site and the font site, then the main site
    (architecture.md, Build and hosting).
 3. After every deploy, also a deploy without a release: the smoke test,

@@ -25,7 +25,7 @@ The app embeds the web build (`dist/`, Tauri's `frontendDist`) made by
 | The office converter (LibreOffice, `convert/`: Writer, Calc, Impress)                                                      | in the app; the build takes it from `GLADOFFICE_CONVERT_DIR`          |
 | OCR language data, all 21 languages (`pdf/tessdata/`)                                                                      | in the app                                                            |
 | Remove Background's model and runtime (`cutout/`)                                                                          | in the app                                                            |
-| Templates, their pictures, the image library                                                                             | on use, from `tmpl0`, `img0` and `img1.gladoffice.com`, as on the web |
+| Templates, their pictures, the image library                                                                               | on use, from `tmpl0`, `img0` and `img1.gladoffice.com`, as on the web |
 | GladOffice fonts                                                                                                           | on use, from `font0.gladoffice.com`, as on the web                    |
 
 - **Bundled, not downloaded on first launch** (decided 2026-11-10 by size): the
@@ -365,8 +365,12 @@ writes `latest.json` (`scripts/latest-json.mjs`) to the release and builds the s
 apt repository into the workflow artifact `gladoffice-apt-repository`. The `.deb` gets its
 debconf question (`deb-apt-source.mjs`) before `verify-deb.mjs`. The converter package is uploaded once by hand
 to that release (`gh release upload <tag> <asset>`); it changes only when the converter
-does. `cross-platform.yml` keeps building every desktop package on pull requests as a
-check, without the converter (`GLADOFFICE_CONVERT_DIR` empty).
+does. A tag is built only after the release gate (`release-gate.yml`: the commit passed the
+push tier and the full suite) and is smoke-tested before it is attached: the tag matches the
+app's version, the web build in the packages opens Home and a file of each family, the
+installed `.deb` passes `scripts/smoke.mjs` under Xvfb, and `latest.json` is checked
+(`docs/testing/ci.md` › Release gate). The full suite (`full.yml`, nightly) builds every
+desktop package as a check, without the converter (`GLADOFFICE_CONVERT_DIR` empty).
 
 ## Sizes
 
