@@ -55,3 +55,16 @@ describe('an editor frame never takes focus from the shell on its own', () => {
     expect(document.activeElement).not.toBe(input)
   })
 })
+
+describe('a focus handed over shows no focus ring (docs/spec/shell.md, Focus)', () => {
+  it('a focus handed over shows no focus ring', () => {
+    const native = vi.spyOn(HTMLElement.prototype, 'focus')
+    const { input, guard } = setup(false)
+    guard.handOver(() => input.focus({ preventScroll: true }))
+    expect(document.activeElement).toBe(input)
+    expect(native).toHaveBeenLastCalledWith({ preventScroll: true, focusVisible: false })
+    guard.uninstall()
+    uninstall = undefined
+    native.mockRestore()
+  })
+})

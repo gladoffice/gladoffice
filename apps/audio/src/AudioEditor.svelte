@@ -460,6 +460,11 @@
     font-family: var(--font-ui);
     outline: none;
   }
+  /* the editor takes the keys; Tab into it shows that it has them (shell.md, Focus) */
+  .au-editor:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
   .au-file-row {
     display: flex;
     align-items: center;
