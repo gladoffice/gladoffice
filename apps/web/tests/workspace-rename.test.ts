@@ -160,3 +160,17 @@ it('Close tabs to the right closes only those and stops at a Cancel', async () =
   await workspace.closeOtherTabs(c!)
   expect(workspace.workspace.tabs).toEqual([c])
 })
+
+it('Close all tabs closes every tab, stops at a Cancel and then shows Home', async () => {
+  const [, b, c] = (['docs', 'sheets', 'code'] as const).map((kind) =>
+    workspace.createTab(kind, undefined, undefined, false),
+  )
+  b!.dirty = true
+  f.askClose.mockResolvedValueOnce('cancel')
+  await workspace.closeAllTabs()
+  expect(workspace.workspace.tabs).toEqual([b, c])
+  b!.dirty = false
+  await workspace.closeAllTabs()
+  expect(workspace.workspace.tabs).toEqual([])
+  expect(workspace.workspace.active).toBe('home')
+})

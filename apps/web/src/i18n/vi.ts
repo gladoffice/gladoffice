@@ -417,6 +417,7 @@ export default {
   duplicateTab: 'Nhân bản',
   closeOtherTabs: 'Đóng các thẻ khác',
   closeTabsRight: 'Đóng các thẻ bên phải',
+  closeAllTabs: 'Đóng tất cả các thẻ',
   copyName: '{name} (bản sao)',
   renamedOnDisk: 'Đã đổi tên tệp trên ổ đĩa thành {name}.',
   renameSavesAnew:

@@ -423,6 +423,7 @@ export default {
   duplicateTab: 'Duplicar',
   closeOtherTabs: 'Fechar outras abas',
   closeTabsRight: 'Fechar abas à direita',
+  closeAllTabs: 'Fechar todas as abas',
   copyName: '{name} (cópia)',
   renamedOnDisk: 'Arquivo renomeado no disco para {name}.',
   renameSavesAnew:

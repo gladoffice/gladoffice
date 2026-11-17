@@ -37,6 +37,7 @@ export {
   duplicateTab,
   closeOtherTabs,
   closeTabsToTheRight,
+  closeAllTabs,
   retryTab,
   createTab,
   downloadCaption,

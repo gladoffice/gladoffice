@@ -420,6 +420,7 @@ export default {
   duplicateTab: 'Дублировать',
   closeOtherTabs: 'Закрыть другие вкладки',
   closeTabsRight: 'Закрыть вкладки справа',
+  closeAllTabs: 'Закрыть все вкладки',
   copyName: '{name} (копия)',
   renamedOnDisk: 'Файл на диске переименован в {name}.',
   renameSavesAnew:

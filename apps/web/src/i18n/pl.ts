@@ -421,6 +421,7 @@ export default {
   duplicateTab: 'Duplikuj',
   closeOtherTabs: 'Zamknij pozostałe karty',
   closeTabsRight: 'Zamknij karty po prawej',
+  closeAllTabs: 'Zamknij wszystkie karty',
   copyName: '{name} (kopia)',
   renamedOnDisk: 'Zmieniono nazwę pliku na dysku na {name}.',
   renameSavesAnew:

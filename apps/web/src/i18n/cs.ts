@@ -420,6 +420,7 @@ export default {
   duplicateTab: 'Duplikovat',
   closeOtherTabs: 'Zavřít ostatní karty',
   closeTabsRight: 'Zavřít karty vpravo',
+  closeAllTabs: 'Zavřít všechny karty',
   copyName: '{name} (kopie)',
   renamedOnDisk: 'Soubor na disku byl přejmenován na {name}.',
   renameSavesAnew:

@@ -424,6 +424,7 @@ export default {
   duplicateTab: 'Dupliceren',
   closeOtherTabs: 'Andere tabbladen sluiten',
   closeTabsRight: 'Tabbladen rechts sluiten',
+  closeAllTabs: 'Alle tabbladen sluiten',
   copyName: '{name} (kopie)',
   renamedOnDisk: 'Bestand op schijf hernoemd naar {name}.',
   renameSavesAnew:

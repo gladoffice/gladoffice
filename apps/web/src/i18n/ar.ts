@@ -412,6 +412,7 @@ export default {
   duplicateTab: 'تكرار',
   closeOtherTabs: 'إغلاق علامات التبويب الأخرى',
   closeTabsRight: 'إغلاق علامات التبويب على اليسار',
+  closeAllTabs: 'إغلاق جميع علامات التبويب',
   copyName: '{name} (نسخة)',
   renamedOnDisk: 'تمت إعادة تسمية الملف على القرص إلى {name}.',
   renameSavesAnew:

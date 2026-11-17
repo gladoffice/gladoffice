@@ -420,6 +420,7 @@ export default {
   duplicateTab: 'Duplikasi',
   closeOtherTabs: 'Tutup tab lain',
   closeTabsRight: 'Tutup tab di sebelah kanan',
+  closeAllTabs: 'Tutup semua tab',
   copyName: '{name} (salinan)',
   renamedOnDisk: 'Fail pada cakera dinamakan semula kepada {name}.',
   renameSavesAnew:

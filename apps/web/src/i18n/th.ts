@@ -413,6 +413,7 @@ export default {
   duplicateTab: 'ทำสำเนา',
   closeOtherTabs: 'ปิดแท็บอื่น',
   closeTabsRight: 'ปิดแท็บทางขวา',
+  closeAllTabs: 'ปิดแท็บทั้งหมด',
   copyName: '{name} (สำเนา)',
   renamedOnDisk: 'เปลี่ยนชื่อไฟล์บนดิสก์เป็น {name} แล้ว',
   renameSavesAnew:

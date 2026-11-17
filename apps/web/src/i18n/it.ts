@@ -422,6 +422,7 @@ export default {
   duplicateTab: 'Duplica',
   closeOtherTabs: 'Chiudi le altre schede',
   closeTabsRight: 'Chiudi le schede a destra',
+  closeAllTabs: 'Chiudi tutte le schede',
   copyName: '{name} (copia)',
   renamedOnDisk: 'File rinominato su disco in {name}.',
   renameSavesAnew:
