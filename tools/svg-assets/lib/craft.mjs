@@ -10,6 +10,24 @@ import { SWEEP, poseMatrices, poseValues } from './pose.mjs'
 import { RIGS, boneTree } from './rig.mjs'
 import { descendants } from './xml.mjs'
 
+/** Hand length ÷ head height (realistic 0.75–0.85; drawn hands measure smaller), cartoon. */
+const HAND_RANGE = [0.4, 0.95]
+const HAND_CARTOON = [0.2, 0.7]
+/** Shaded-game heads carry helmets, hoods and hats, which inflate the measured head. */
+const HAND_SHADED = [0.25, 0.95]
+/** A hanging hand's gap from the body, as a share of the head's width (front views). */
+const HAND_GAP = 0.15
+/** Shoulder width in head widths (front views). */
+const SHOULDERS = [1.8, 2.6]
+const SHOULDERS_CHILD = [1.4, 2.3]
+const SHOULDERS_CARTOON = [1.1, 2.0]
+/** shaded-outline: a dark tone (L*), and how many strokes or underlays make a contour. */
+const CONTOUR_DARK = 30
+const CONTOUR_STROKES = 4
+const CONTOUR_UNDERLAYS = 3
+const CONTOUR_MARGIN = 12
+/** Shaded-game: the least L* between a material's lightest and darkest tone. */
+const VALUE_SPREAD = 30
 /** How far a foot's lowest point may sit from the ground (setup and contact poses). */
 const GROUND_SLACK = 3
 /** A limb drawn bent less than this (degrees) is straight, whichever way it bends. */
@@ -310,6 +328,146 @@ export function checkCraft({ m, shapes, error, warn }) {
       if (tone === 'light' && l <= base)
         warn('tone-ramp', `${s.id}.light (${colour}) is not lighter than ${s.id} (${s.color})`)
     }
+  }
+
+  // Shaded-game value spread (A/B review, 2026-11-17): a material's lightest and darkest tones
+  // differ by at least VALUE_SPREAD L*. No outline is required: the owner prefers form read
+  // through value and rim light over a hard contour.
+  if (m.style === 'shaded-game') {
+    for (const s of Array.isArray(m.swatches) ? m.swatches : []) {
+      const tones = [s?.color, ...Object.values(s?.tones ?? {})].filter((c) =>
+        /^#[0-9a-f]{6}$/i.test(c ?? ''),
+      )
+      if (tones.length < 2 || s.id === 'outline') continue
+      const ls = tones.map(lightness)
+      const spread = Math.max(...ls) - Math.min(...ls)
+      if (spread < VALUE_SPREAD)
+        warn(
+          'value-spread',
+          `${s.id}'s tones span ${spread.toFixed(0)} L*; shaded-game needs at least ${VALUE_SPREAD} between the light and the shade of a material`,
+        )
+    }
+  }
+
+  // Hands and shoulders (owner, 2026-11-17, the "looks long-armed" review): hand size against
+  // the head, hands hanging close to the body and shoulder width in a front view.
+  if (m.rig === 'humanoid-v1' && !/^character-/.test(m.size?.class ?? '')) {
+    const boneShapes = (re) => shapes.filter((x) => x.bone && re.test(x.bone) && x.points.length)
+    const extent = (list) => {
+      const ps = list.flatMap((x) => x.points)
+      return ps.length
+        ? {
+            x0: Math.min(...ps.map((q) => q[0])),
+            x1: Math.max(...ps.map((q) => q[0])),
+            y0: Math.min(...ps.map((q) => q[1])),
+            y1: Math.max(...ps.map((q) => q[1])),
+          }
+        : null
+    }
+    const head = extent(boneShapes(/^head$/))
+    if (head) {
+      const headH = head.y1 - head.y0
+      const headW = head.x1 - head.x0
+      const [lo, hi] =
+        m.style === 'rounded-cartoon'
+          ? HAND_CARTOON
+          : m.style === 'shaded-game'
+            ? HAND_SHADED
+            : HAND_RANGE
+      for (const side of ['l', 'r']) {
+        const hand = m.bones?.[`hand-${side}`]
+        const list = boneShapes(new RegExp(`^hand-${side}$`))
+        if (!isPoint(hand?.pivot) || !isPoint(hand?.tip) || !list.length) continue
+        const dx = hand.tip[0] - hand.pivot[0]
+        const dy = hand.tip[1] - hand.pivot[1]
+        const len = Math.hypot(dx, dy) || 1
+        const along = list.flatMap((x) =>
+          x.points.map((q) => ((q[0] - hand.pivot[0]) * dx + (q[1] - hand.pivot[1]) * dy) / len),
+        )
+        const handLength = Math.max(...along) - Math.max(0, Math.min(...along))
+        const ratio = handLength / headH
+        if (ratio < lo || ratio > hi)
+          warn(
+            'hand-size',
+            `hand-${side} is ${ratio.toFixed(2)} × the head's height (wrist to fingertips); ${m.style} hands are ${lo}–${hi} (about 0.75–0.85 in realistic styles)`,
+          )
+      }
+      if (m.view === 'front') {
+        const body = extent(boneShapes(/^(chest|spine|hips|thigh-[lr])$/))
+        for (const side of ['l', 'r']) {
+          const hand = extent(boneShapes(new RegExp(`^hand-${side}$`)))
+          if (!hand || !body) continue
+          // In a front view the character's right hand is on the viewer's left.
+          const gap = side === 'r' ? body.x0 - hand.x1 : hand.x0 - body.x1
+          if (gap > HAND_GAP * headW)
+            warn(
+              'hand-hang',
+              `hand-${side} hangs ${gap.toFixed(0)} units away from the body at rest; hands hang close to the body (within ${(HAND_GAP * headW).toFixed(0)} units, ${HAND_GAP} of the head's width)`,
+            )
+        }
+        const shoulderY = m.bones?.['upper-arm-r']?.pivot?.[1]
+        if (typeof shoulderY === 'number') {
+          const band = boneShapes(/^(chest|upper-arm-[lr])$/)
+            .flatMap((x) => x.points)
+            .filter((q) => Math.abs(q[1] - shoulderY) < 0.3 * headH)
+          if (band.length) {
+            const width = Math.max(...band.map((q) => q[0])) - Math.min(...band.map((q) => q[0]))
+            const child = /^person-(child|toddler)$/.test(m.size?.class ?? '')
+            const [a, b] =
+              m.style === 'rounded-cartoon'
+                ? SHOULDERS_CARTOON
+                : child
+                  ? SHOULDERS_CHILD
+                  : SHOULDERS
+            const r = width / headW
+            if (r < a || r > b)
+              warn(
+                'shoulder-width',
+                `the shoulders are ${r.toFixed(2)} head widths wide; ${child ? 'a child' : m.style} is ${a}–${b} (adults about 2–2.5)`,
+              )
+          }
+        }
+      }
+    }
+  }
+
+  // shaded-outline (owner, 2026-11-17: no hard contour in shaded-game): dark strokes along the
+  // parts, or dark filled underlays just larger than a part's other shapes, read as an outline.
+  if (m.style === 'shaded-game') {
+    const paintOf = (el, name) => {
+      for (let p = el; p; p = p.parent) if (p.attrs?.has(name)) return p.attrs.get(name)
+      return undefined
+    }
+    const dark = (c) => /^#[0-9a-f]{6}$/i.test(c ?? '') && lightness(c) < CONTOUR_DARK
+    const strokes = shapes.filter((x) => {
+      if (!x.stroked || (x.bone ?? '').startsWith('x-')) return false
+      const width = Number(paintOf(x.el, 'stroke-width') ?? 1)
+      return width >= 2 && dark(paintOf(x.el, 'stroke'))
+    })
+    const box = (pts) => ({
+      x0: Math.min(...pts.map((q) => q[0])),
+      x1: Math.max(...pts.map((q) => q[0])),
+      y0: Math.min(...pts.map((q) => q[1])),
+      y1: Math.max(...pts.map((q) => q[1])),
+    })
+    let underlays = 0
+    const byBone = new Map()
+    for (const x of shapes)
+      if (x.bone && x.filled && x.points.length > 2)
+        byBone.set(x.bone, [...(byBone.get(x.bone) ?? []), x])
+    for (const list of byBone.values()) {
+      const [first, ...rest] = list
+      if (!rest.length || !dark(paintOf(first.el, 'fill'))) continue
+      const a = box(first.points)
+      const b = box(rest.flatMap((x) => x.points))
+      const margins = [b.x0 - a.x0, a.x1 - b.x1, b.y0 - a.y0, a.y1 - b.y1]
+      if (margins.every((d) => d >= 0.5 && d <= CONTOUR_MARGIN)) underlays++
+    }
+    if (strokes.length >= CONTOUR_STROKES || underlays >= CONTOUR_UNDERLAYS)
+      warn(
+        'shaded-outline',
+        `a hard contour: ${strokes.length} dark strokes and ${underlays} dark underlays round the parts; shaded-game has no outline (owner, 2026-11-17): form reads through value and rim light, with at most a soft darker edge tone inside the silhouette`,
+      )
   }
 
   // far-tone (C11): in a side view the far limbs are darker than the near ones.

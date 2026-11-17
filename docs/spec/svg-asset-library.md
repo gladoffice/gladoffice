@@ -191,8 +191,19 @@ an edge. Stroke widths are in viewBox units (longer side 1000).
 - **`mono-line` — mono-line.** One stroke weight for the whole drawing (8 in a 1000
   box; 6 for a busy scene), round caps and joins, all lines in the `outline` swatch; fill
   little or none: at most two flat fill swatches as colour patches behind the lines.
+  **Paper under-fill on limbs** (owner, 2026-11-17, from the mono-line masters): each limb
+  segment of a rigged character may have a stroke-less fill in the paper (background)
+  swatch (`light` or `paper`) under its two open side lines, inset by half the line
+  width with round ends on the pivots, plus the hidden outline-coloured disc under each
+  joint; it hides the segment behind it when a joint bends and does not count toward the
+  two fill swatches. Other areas keep little or no fill.
   Do: continuous confident lines, open ends, the same weight for big and small things.
-  Don't: two weights, hatching, a fill under every shape, gradients.
+  Don't: two weights, hatching, a fill under every shape, gradients. **Junctions**
+  (owner, 2026-11-17): where a line runs behind another it ends at a T-junction (on the front
+  line or one line width short); no paper halo under lines. **Limb roots**
+  (Astra A/B, 2026-11-17): arms and legs start under the jacket's or the hem's outline
+  (the sleeve and trouser lines continue the body's contour); a limb root is never drawn
+  as a circle (it reads as a shoulder pad and closes a loop between the thighs).
 - **`rounded-cartoon` — rounded cartoon.** A thick dark outline (`outline` swatch, 14–18
   for the silhouette, 8–10 inside), round shapes, bright saturated fills, one flat shade
   tone, big expressive heads and eyes; characters 3–4.5 heads tall. Do: squash-friendly
@@ -202,8 +213,15 @@ an edge. Stroke widths are in viewBox units (longer side 1000).
   character in vector: base colours with `linearGradient` shading
   (`gradientUnits="userSpaceOnUse"`), highlight shapes (a lighter tone, `opacity`),
   core-shadow shapes (a darker tone) and a rim light on the edge away from the light
-  (light from the upper left), an optional dark outline (`outline` swatch, 4–8). Each
-  gradient stop names a swatch tone. Characters 5–7 heads tall, heroic; creatures with
+  (light from the upper left), and **no hard contour stroke** round the silhouette: the
+  form reads through value and rim light (owner, 2026-11-17, after the Astra A/B: a hard
+  uniform outline looked worse). Where 240 px needs help, a soft darker edge tone inside
+  the silhouette (a filled band in the shade or deep tone along the shadow side), never a
+  stroke (checker `shaded-outline`: four or more dark strokes, or dark underlays just
+  larger than three or more parts, warn; a dark edge made by gradients alone is judged on the
+  sheet). A clear value spread: a material's lightest and darkest tones differ by at least
+  30 L* (`value-spread` warning), so the figure is not washed out. Each gradient stop names a
+  swatch tone. The package carries the style's golden asset to compare against. Characters 5–7 heads tall, heroic; creatures with
   readable silhouettes. Do: one light direction for every part, shading drawn per part so
   it rotates with the part, rim light on the far side. Don't: blur, filters, glows,
   radial gradients, more than three tones per material, shading that crosses a joint.
@@ -428,8 +446,48 @@ animals-dog-trot-flat-cut.svg`) ships per-asset overrides for the poses it uses.
 - **Held props** (P1 review, 2026-11-16: the knight's sword swung forward like a lance in
   the walk): a prop held in a hand (`x-` bone on `hand-l`/`hand-r`) turns with the arm in
   every motion. A long one (more than 1.5 forearms: a sword, a staff, a spear) on a walking
-  character is drawn sheathed or slung (its bone on `chest` or `hips`), or the asset ships
-  walk overrides that keep it pointing down; the checker warns (`held-prop`).
+  character is drawn sheathed or slung (its bone on `chest` or `hips`), **or** held in the
+  hand pointing down (both are fine; Astra A/B and GUIDE-v2, 2026-11-17). The walk plays
+  each key and its mirror, so the standard arm swing turns a held prop through about 65°,
+  more than the 60–120° band: in practice a long prop on a walking character is sheathed or
+  slung; a held one needs walk pose values that keep it in the band in both halves (a
+  per-asset value on a `-r` bone moves to the `-l` side in the mirror). The checker warns
+  (`held-prop`) when the prop points away from down (outside 60–120°, more than 30° from
+  straight down) in the setup pose or a shipped walk pose or its mirror.
+- **Proportion landmarks** (GUIDE-v2, 2026-11-17; warnings for the pilot rounds, then
+  errors; `lib/proportions.mjs`): in the setup pose with the arms hanging, the shoulder,
+  elbow, wrist, crotch (the hip pivot minus 0.03 H), knee and fingertip heights, as
+  fractions of the standing height H (ground to crown, without hats or props on `x-`
+  bones), lie within ±0.03 H (±0.04 in rounded-cartoon) of the style's row of GUIDE-v2's
+  proportion table: realistic for flat-cut and mono-line, heroic (6–7 heads) for
+  shaded-game unless the head is a fifth of H or more (stocky, 5–6 heads), cartoon for
+  rounded-cartoon (`landmarks`); the wrist is level with the crotch within ±0.03 H
+  (`wrist-crotch`); upper arm + forearm is 0.92–1.08 × the shoulder-to-crotch height
+  (`arm-frame`); in no shipped pose is an upper arm within 10° of horizontal with the
+  elbow bent under 30° (`stiff-arm`). Children skip the row check; the fantasy classes are
+  exempt. Owner verdict behind it (2026-11-17): arms that "look too long" are usually
+  short legs and low shoulders (the A/B presenters: crotch 0.43–0.45 H against 0.48,
+  shoulder 0.76 against 0.80), so the frame is checked, not only the arm. These replace the
+  earlier `arm-length` warning.
+  Owner decisions on the proportion table (2026-11-17): fingertips in flat-cut and
+  mono-line at 0.38–0.41 H (slightly above real anatomy); a **chibi** row for
+  rounded-cartoon heads of a third of H or more (2–3 heads: crotch and wrist 0.25–0.33 H,
+  shoulder 0.50–0.65, elbow 0.38–0.48, fingertip 0.20–0.28, hip 0.28–0.36, knee
+  0.12–0.17); shaded-game is **heroic, 6–7 heads** (head 0.143–0.167 H; the head share is
+  itself a landmark, so a 5.6-head knight warns).
+- **Hands and shoulders** (owner, 2026-11-17, the "looks long-armed" review; warnings,
+  fantasy classes exempt): a hand (wrist to fingertips, as drawn) is about 0.75–0.85 × the
+  head's height in realistic figures, the palm in proportion (`hand-size`: 0.4–0.95 as
+  measured, 0.25–0.95 in shaded-game, whose helmets and hoods enlarge the measured head,
+  0.2–0.7 in rounded-cartoon); at rest the hands hang close to the body, in a front view
+  within 0.15 of the head's width of the body (`hand-hang`); in a front view the
+  shoulders are about 2–2.5 head widths for adults (`shoulder-width`: 1.8–2.6, children
+  1.4–2.3, rounded-cartoon 1.1–2.0). Calibration: the two A/B presenters the owner called
+  long-armed warn (splayed hands, one with wide shoulders); the redrawn presenter and the
+  golden masters pass.
+- **Limbs taper** (Astra A/B, 2026-11-17): wider at the root, narrower toward the hand and
+  foot, with a calf and a forearm shape; never equal-width tubes. The taper is inside the
+  segments; at each joint the two widths match (within 15 %). [review]
 - A creature that fits neither rig (a bird, a fish, a snake, a slime) uses `rig: "parts"`
   with its own bones and hints.
 
@@ -453,7 +511,10 @@ figure) goes more than 3 units below it; fix the drawing or give the pose an ove
 
 - humanoid-v1: `walk-contact` (heel strike, near leg forward), `walk-down` (the support
   knee bends), `walk-passing` (the swing knee lifts forward), `walk-up` (the support heel
-  rises, the swing leg reaches), `wave` (near arm raised, front or side), `sit`.
+  rises, the swing leg reaches), `wave` (near arm raised, front or side: the upper arm 45° above horizontal (front
+  view 30°), the elbow bent 60° (front 70°), the forearm near vertical, the hand above the head, the head tilted 6°
+  toward it; owner, 2026-11-17, replacing a nearly straight raised arm; a big-headed
+  side-view character ships its own wave values so the hand clears the face), `sit`.
 - quadruped-v1: `trot-reach` (near front and far hind legs forward), `trot-passing`,
   `sit`.
 
@@ -916,10 +977,15 @@ opens` (check-web-build), `a library asset inserts natively and opens rigged` (E
 - `a posed preview stands on its lowest foot`
 - `a gradient-filled shape may have an outline stroke`
 - `a drawing that spans less than 80 % of its box on both axes fails`
-- `a long prop held in a hand warns`
+- `a long prop held in a hand warns unless it points down in setup and the walk poses`
+- `shaded-game warns on a flat value spread`
+- `landmarks: the long-armed presenter has short legs, not long arms`
+- `a straight horizontal arm in a shipped pose warns stiff-arm`
+- `hands that hang away from the body or shoulders too wide warn in a front view`
 - `a move between subpaths draws nothing, and Z draws the closing edge`
 - `the joint-recipe references pass with no joint or held-prop problem`
 - `a character-large or character-small humanoid fills the box instead of 2 mm per unit`
+- `shaded-outline warns on a hard contour of dark strokes`
 - `posing an asset rotates each bone group about its pivot down the chain`
 - `a folder report lists every asset with its verdict`
 - `the rig files are consistent: parents exist, no cycles, poses name known bones`
