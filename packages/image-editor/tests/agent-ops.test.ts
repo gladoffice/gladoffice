@@ -313,10 +313,9 @@ describe('layer and paint ops', () => {
     expect(at(radial.layers[0]!.pixels, 30, 15)).toEqual([0, 255, 0, 255])
   })
 
-  // BUG (spec image-editor.md, AI: "Fill, gradient and shape paint the layer's pixels, never
-  // its mask"): with the mask as the editor's paint target, the ops paint the mask in greys
-  // (apply.ts rgbOf and doc.layer). Kept failing until the spec or the code is settled.
-  it.fails(
+  // spec image-editor.md, AI: paint ops paint the layer's pixels, never its mask, even while
+  // the mask is the user's paint target (owner decision, 2026-11-17)
+  it(
     'fill, gradient and shape paint the pixels, not the mask, while the mask is the target',
     async () => {
       const doc = new PictureDoc(40, 30, solid(40, 30, [0, 255, 0, 255]))

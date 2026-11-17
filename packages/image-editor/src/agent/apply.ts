@@ -82,14 +82,13 @@ const hex = (color: string): [number, number, number] => [
 ]
 
 /** a colour field's value as RGB: a hex colour or the foreground or background colour */
-function rgbOf(doc: PictureDoc, env: ApplyEnv, color: string): [number, number, number] {
+function rgbOf(env: ApplyEnv, color: string): [number, number, number] {
   const colors = env.colors ?? { foreground: '#000000', background: '#ffffff' }
-  const c = hex(color === 'foreground' || color === 'background' ? colors[color] : color)
-  // a layer mask is painted in greys
-  if (doc.layer === doc.layers[doc.active]) return c
-  const grey = Math.round(0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2])
-  return [grey, grey, grey]
+  return hex(color === 'foreground' || color === 'background' ? colors[color] : color)
 }
+
+/** the active layer itself: paint ops never paint its mask, whatever the paint target */
+const pixelLayer = (doc: PictureDoc) => doc.layers[doc.active]!
 
 /** makes `raw.layer` (when given) the active layer, its pixels the target */
 function pick(doc: PictureDoc, def: OpDef, raw: Raw): number {
@@ -104,7 +103,7 @@ function pick(doc: PictureDoc, def: OpDef, raw: Raw): number {
 
 function needPixels(doc: PictureDoc, def: OpDef): void {
   const layer = doc.layers[doc.active]!
-  if (layer.kind || !doc.layer.pixels.width)
+  if (layer.kind || !layer.pixels.width)
     throw fail(`layer #${doc.active} has no pixels (a ${layer.kind ?? 'empty'} layer): choose a pixel layer`, def)
 }
 
@@ -304,7 +303,7 @@ async function other(doc: PictureDoc, def: OpDef, raw: Raw, env: ApplyEnv, name:
     }
     case 'addLayer': {
       const pixels = blank(doc.width, doc.height)
-      if (raw.fill !== undefined) fillSelected(pixels, null, rgbOf(doc, env, raw.fill as string))
+      if (raw.fill !== undefined) fillSelected(pixels, null, rgbOf(env, raw.fill as string))
       const label = (raw.name as string | undefined) ?? name('layerName').replace('{n}', String(doc.layers.length + 1))
       doc.addLayer(pixels, label)
       doc.target = 'pixels'
@@ -415,14 +414,14 @@ async function other(doc: PictureDoc, def: OpDef, raw: Raw, env: ApplyEnv, name:
     case 'fill': {
       pick(doc, def, raw)
       needPixels(doc, def)
-      const rgb = rgbOf(doc, env, raw.color as string)
-      doc.edit('stepFill', (p) => fillSelected(p, doc.selection, rgb))
+      const rgb = rgbOf(env, raw.color as string)
+      doc.edit('stepFill', (p) => fillSelected(p, doc.selection, rgb), pixelLayer(doc))
       return `filled #${doc.active}`
     }
     case 'gradient': {
       pick(doc, def, raw)
       needPixels(doc, def)
-      const [a, b] = ((raw.colors as string[] | undefined) ?? ['foreground', 'background']).map((c) => rgbOf(doc, env, c))
+      const [a, b] = ((raw.colors as string[] | undefined) ?? ['foreground', 'background']).map((c) => rgbOf(env, c))
       const [fx, fy] = raw.from as [number, number]
       const [tx, ty] = raw.to as [number, number]
       const dx = tx - fx
@@ -443,7 +442,7 @@ async function other(doc: PictureDoc, def: OpDef, raw: Raw, env: ApplyEnv, name:
             for (let c = 0; c < 3; c++) p.data[i + c] = p.data[i + c]! + (a![c]! + (b![c]! - a![c]!) * t - p.data[i + c]!) * w
             p.data[i + 3] = p.data[i + 3]! + (255 - p.data[i + 3]!) * w
           }
-      })
+      }, pixelLayer(doc))
       return `gradient on #${doc.active}`
     }
     case 'shape': {
@@ -451,8 +450,8 @@ async function other(doc: PictureDoc, def: OpDef, raw: Raw, env: ApplyEnv, name:
       needPixels(doc, def)
       const [x0, y0, x1, y1] = boxOf(doc, def, raw)
       const mask = (raw.shape === 'ellipse' ? ellipseMask : rectMask)(doc.width, doc.height, x0, y0, x1, y1)
-      const rgb = rgbOf(doc, env, (raw.color as string | undefined) ?? 'foreground')
-      doc.edit('shapes', (p) => fillSelected(p, mask, rgb), doc.layer, [x0, y0, x1, y1])
+      const rgb = rgbOf(env, (raw.color as string | undefined) ?? 'foreground')
+      doc.edit('shapes', (p) => fillSelected(p, mask, rgb), pixelLayer(doc), [x0, y0, x1, y1])
       return `${raw.shape as string} on #${doc.active}`
     }
     case 'text': {

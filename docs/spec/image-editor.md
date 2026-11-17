@@ -955,8 +955,9 @@ CLI/MCP tool is first called.
   - **layer:** add, duplicate, delete, rename, reorder, visibility, opacity, blend mode,
     group, add a mask from the selection, merge down, set the active layer;
   - **paint:** fill the selection or layer with a colour, gradient, a shape, text (with
-    its options). Fill, gradient and shape paint the layer's pixels, never its mask; the
-    guide says so on each of them and on the group;
+    its options). Fill, gradient and shape paint the layer's pixels, never its mask, in
+    full colour, also while the user has the mask as the paint target (owner decision,
+    2026-11-17); text adds a layer; the guide says so on each of them and on the group;
   - **picture:** remove background; insert a library picture as a layer (a name from the
     existing `picture_search`). Remove background reports the layer's transparent share
     afterwards; when the cut-out model leaves every pixel as it was, the op is rejected with

@@ -2908,8 +2908,8 @@
         "packages/image-editor/tests/agent.test.ts › select by colour and by rectangle set the selection through the agent",
         "packages/image-editor/tests/agent-ops.test.ts › fill, gradient and shape paint the pixels, not the mask, while the mask is the target"
       ],
-      "status": "partial",
-      "note": "BUG: with the mask as the editor's paint target, fill, gradient and shape paint the mask in greys, against the spec (\"never its mask\"); agent-ops.test.ts keeps an it.fails for it"
+      "status": "covered",
+      "note": "Paints the layer pixels, never the mask, also with the mask as the paint target (owner decision 2026-11-17, fixed in apply.ts)."
     },
     {
       "id": "op.gradient",
@@ -2920,8 +2920,8 @@
         "packages/image-editor/tests/agent-ops.test.ts › gradient paints from one colour to the other",
         "packages/image-editor/tests/agent-ops.test.ts › fill, gradient and shape paint the pixels, not the mask, while the mask is the target"
       ],
-      "status": "partial",
-      "note": "BUG: with the mask as the editor's paint target, fill, gradient and shape paint the mask in greys, against the spec (\"never its mask\"); agent-ops.test.ts keeps an it.fails for it"
+      "status": "covered",
+      "note": "Paints the layer pixels, never the mask, also with the mask as the paint target (owner decision 2026-11-17, fixed in apply.ts)."
     },
     {
       "id": "op.shape",
@@ -2932,8 +2932,8 @@
         "packages/image-editor/tests/agent-ops.test.ts › shape paints a filled rectangle or ellipse",
         "packages/image-editor/tests/agent-ops.test.ts › fill, gradient and shape paint the pixels, not the mask, while the mask is the target"
       ],
-      "status": "partial",
-      "note": "BUG: with the mask as the editor's paint target, fill, gradient and shape paint the mask in greys, against the spec (\"never its mask\"); agent-ops.test.ts keeps an it.fails for it"
+      "status": "covered",
+      "note": "Paints the layer pixels, never the mask, also with the mask as the paint target (owner decision 2026-11-17, fixed in apply.ts)."
     },
     {
       "id": "op.text",
