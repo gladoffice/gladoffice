@@ -214,9 +214,6 @@
     text-align: start;
     cursor: pointer;
   }
-  .tile:disabled {
-    cursor: wait;
-  }
   .tile:focus-visible {
     outline-style: none;
   }
