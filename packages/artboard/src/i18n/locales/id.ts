@@ -2780,6 +2780,9 @@ export default {
   Buildings: 'Bangunan',
   Nature: 'Alam',
   'Symbols|SVG asset category': 'Simbol',
+  'Animated or rigged': 'Beranimasi atau memiliki rig',
+  '{count, plural, one {# asset} other {# assets}}':
+    '{count, plural, other {# aset}}',
   'Found {count} SVG assets': 'Menemukan {count} aset SVG',
   'Inserted an SVG asset': 'Satu aset SVG telah disisipkan',
   'For developers': 'Untuk developer',

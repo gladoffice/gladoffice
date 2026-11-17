@@ -233,6 +233,10 @@ export default {
   libraryTransparent: 'Transparenter Hintergrund',
   libraryEmpty: 'Keine passenden Bilder',
   libraryFailed: 'Das Bild konnte nicht geladen werden.',
+  libraryCategories: 'Kategorien',
+  libraryCount: '{count, plural, one {# Bild} other {# Bilder}}',
+  librarySearching: 'Suche läuft…',
+  libraryClear: 'Zurücksetzen',
   // layer model
   blendMode: 'Füllmethode',
   blendNormal: 'Normal',

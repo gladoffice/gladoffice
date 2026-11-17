@@ -2747,6 +2747,9 @@ export default {
   Buildings: '建物',
   Nature: '自然',
   'Symbols|SVG asset category': '記号',
+  'Animated or rigged': 'アニメーション付きまたはリグ付き',
+  '{count, plural, one {# asset} other {# assets}}':
+    '{count, plural, other {素材#件}}',
   'Found {count} SVG assets': '{count}件のSVG素材が見つかりました',
   'Inserted an SVG asset': 'SVG素材を挿入しました',
   'For developers': '開発者向け',

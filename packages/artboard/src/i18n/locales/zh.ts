@@ -2640,7 +2640,7 @@ export default {
   'Could not load SVG assets': '无法加载SVG素材',
   'Loading SVG assets…': '正在加载SVG素材…',
   'Flat cut-paper': '扁平剪纸',
-  'Mono-line': '等宽线条',
+  'Mono-line': '单线描',
   'Rounded cartoon': '圆润卡通',
   'Shaded game': '游戏光影',
   People: '人物',
@@ -2650,6 +2650,9 @@ export default {
   Buildings: '建筑',
   Nature: '自然',
   'Symbols|SVG asset category': '符号',
+  'Animated or rigged': '带动画或骨骼绑定',
+  '{count, plural, one {# asset} other {# assets}}':
+    '{count, plural, other {#个素材}}',
   'Found {count} SVG assets': '找到{count}个SVG素材',
   'Inserted an SVG asset': '已插入一个SVG素材',
   'For developers': '面向开发者',

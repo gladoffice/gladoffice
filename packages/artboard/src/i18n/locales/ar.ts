@@ -2704,6 +2704,9 @@ export default {
   Buildings: 'مبانٍ',
   Nature: 'طبيعة',
   'Symbols|SVG asset category': 'رموز',
+  'Animated or rigged': 'متحركة أو بهيكل عظمي',
+  '{count, plural, one {# asset} other {# assets}}':
+    '{count, plural, zero {# موارد} one {# مورد} two {# موردان} few {# موارد} many {# موردًا} other {# مورد}}',
   'Found {count} SVG assets': 'موارد SVG التي تم العثور عليها: {count}',
   'Inserted an SVG asset': 'تم إدراج مورد SVG',
   'For developers': 'للمطوّرين',

@@ -696,7 +696,9 @@ format: [svg-asset-library.md](svg-asset-library.md).
   reader's language or English; `fetchSvgAsset(asset)` fetches the file and names it
   `<name>.svg`. The picker `@gladoffice/svg/asset-picker` (`AssetPicker.svelte`) is a
   search field over a grid of tiles (the thumbnail, `<img loading="lazy">`, the name and
-  the tags); the host passes its strings and the language. Its module, the manifest and
+  the tags); the host passes its strings and the language. Since 2026-11-17 it is in the
+  gallery frame, with the categories as its rail ([gallery-frame.md](gallery-frame.md), The
+  SVG assets picker). Its module, the manifest and
   every thumbnail load only when a host opens the source, never in a first open (each
   editor's first-open request budget, `tools/check-web-build.mjs`, is unchanged).
 - **Design, Slides, Website & App and Video** (`packages/artboard`): the Uploads panel

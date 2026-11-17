@@ -232,6 +232,10 @@ export default {
   libraryTransparent: 'Przezroczyste tło',
   libraryEmpty: 'Brak pasujących obrazów',
   libraryFailed: 'Nie udało się wczytać obrazu.',
+  libraryCategories: 'Kategorie',
+  libraryCount: '{count, plural, one {# obraz} few {# obrazy} many {# obrazów} other {# obrazu}}',
+  librarySearching: 'Wyszukiwanie…',
+  libraryClear: 'Wyczyść',
   // layer model
   blendMode: 'Tryb mieszania',
   blendNormal: 'Normalny',

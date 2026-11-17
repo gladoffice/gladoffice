@@ -230,6 +230,10 @@ export default {
   libraryTransparent: 'خلفية شفافة',
   libraryEmpty: 'لا توجد صور مطابقة',
   libraryFailed: 'تعذّر تحميل الصورة.',
+  libraryCategories: 'الفئات',
+  libraryCount: '{count, plural, zero {# صور} one {# صورة} two {# صورتان} few {# صور} many {# صورة} other {# صورة}}',
+  librarySearching: 'جارٍ البحث…',
+  libraryClear: 'مسح',
   // layer model
   blendMode: 'وضع المزج',
   blendNormal: 'عادي',
