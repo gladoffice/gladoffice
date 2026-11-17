@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 /// <reference types="node" />
 // Neutral greys (docs/spec/shell.md, UI consistency): the artboard editors' chrome takes
-// the suite's shared tokens (packages/ui/src/tokens.css) in both themes, and every var()
-// falls back to that token's own value where tokens.css is not loaded.
+// the suite's shared tokens (packages/ui/src/tokens.css) in both themes; the island loads
+// tokens.css with the theme (src/mount.ts).
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
@@ -40,10 +40,10 @@ const artboard = {
   dark: block(theme, "\n.gladoffice-artboard[data-theme='dark'] {"),
 }
 
-/** a `var(--token, #fallback)` value: the token and its fallback; else the plain colour */
-function parse(value: string): { token?: string; colour: string } {
-  const ref = /^var\((--[\w-]+), (#[0-9a-f]{3,8})\)$/i.exec(value)
-  return ref ? { token: ref[1]!, colour: hex(ref[2]!) } : { colour: hex(value) }
+/** a `var(--token)` value: the token and its colour in that theme; else the plain colour */
+function parse(value: string, theme: 'light' | 'dark'): { token?: string; colour: string } {
+  const ref = /^var\((--[\w-]+)\)$/.exec(value)
+  return ref ? { token: ref[1]!, colour: hex(shared[theme][ref[1]!]!) } : { colour: hex(value) }
 }
 
 const isGrey = (colour: string) => {
@@ -70,18 +70,16 @@ describe('the artboard theme', () => {
     for (const name of CHROME) {
       const value = dark[name]
       expect(value, name).toBeDefined()
-      const { token, colour } = parse(value!)
+      const { colour } = parse(value!, 'dark')
       // a neutral grey, never the old blue-grey slate (#202227, #34373f, #111216 …)
       expect(isGrey(colour), `${name}: ${value}`).toBe(true)
-      // a shared token's fallback is that token's own dark value
-      if (token) expect(colour, `${name}: ${token}`).toBe(hex(shared.dark[token]!))
     }
     // the surfaces and borders are the suite's own tokens
-    expect(dark['--color-surface']).toMatch(/^var\(--surface,/)
-    expect(dark['--ab-border']).toMatch(/^var\(--border,/)
-    expect(dark['--color-ink-200']).toMatch(/^var\(--border,/)
-    expect(dark['--color-ink-900']).toMatch(/^var\(--text,/)
-    expect(dark['--ab-canvas']).toMatch(/^var\(--canvas,/)
+    expect(dark['--color-surface']).toBe('var(--surface)')
+    expect(dark['--ab-border']).toBe('var(--border)')
+    expect(dark['--color-ink-200']).toBe('var(--border)')
+    expect(dark['--color-ink-900']).toBe('var(--text)')
+    expect(dark['--ab-canvas']).toBe('var(--canvas)')
   })
 
   it('light chrome takes the shared surface and borders', () => {
@@ -89,14 +87,13 @@ describe('the artboard theme', () => {
     for (const name of CHROME) {
       const value = light[name]
       expect(value, name).toBeDefined()
-      const { token, colour } = parse(value!)
-      if (token) expect(colour, `${name}: ${token}`).toBe(hex(shared.light[token]!))
-      else expect(isGrey(colour), `${name}: ${value}`).toBe(true)
+      const { token, colour } = parse(value!, 'light')
+      if (!token) expect(isGrey(colour), `${name}: ${value}`).toBe(true)
     }
-    expect(light['--color-surface']).toMatch(/^var\(--surface,/)
-    expect(light['--color-ink-100']).toMatch(/^var\(--border,/)
-    expect(light['--color-ink-200']).toMatch(/^var\(--border-strong,/)
-    expect(light['--ab-border']).toMatch(/^var\(--border,/)
+    expect(light['--color-surface']).toBe('var(--surface)')
+    expect(light['--color-ink-100']).toBe('var(--border)')
+    expect(light['--color-ink-200']).toBe('var(--border-strong)')
+    expect(light['--ab-border']).toBe('var(--border)')
   })
 
   it('an editor root carries its kind colour as --accent', () => {
@@ -109,7 +106,7 @@ describe('the artboard theme', () => {
   it('secondary text reaches 4.5:1 on the panels and the segment track in both themes', () => {
     for (const [name, own] of Object.entries(artboard)) {
       const tokens = name === 'dark' ? { ...artboard.light, ...own } : own
-      const colour = (token: string) => parse(tokens[token]!).colour
+      const colour = (token: string) => parse(tokens[token]!, name as 'light' | 'dark').colour
       for (const [text, backgrounds] of [
         ['--color-ink-400', ['--color-surface', '--color-ink-50']],
         // the segments' labels sit on the ink-100 track
@@ -128,13 +125,15 @@ describe('the artboard panels (UI sweep 2026-11-17)', () => {
   const panel = (path: string) => read(`./components/panels/${path}`)
 
   it("the panels' selects take the suite's closed select", () => {
-    // the shared look (@gladoffice/ui/form-controls.css) through the gladoffice-form class
     expect(panel('TemplatesPanel.svelte')).toMatch(/class="filters gladoffice-form"/)
     expect(panel('IconsSection.svelte')).toMatch(/class="choices gladoffice-form"/)
     const css = read('./editor.css')
     const open = css.indexOf('.gladoffice-artboard .artboard-select {')
     const rule = css.slice(open, css.indexOf('}', open))
-    expect(rule).not.toMatch(/border|background|padding|outline|appearance/)
+    // the island has no form-controls.css: the closed select's look is stated in the rule
+    expect(rule).toContain('appearance: none')
+    expect(rule).toContain('min-height: var(--control-height)')
+    expect(rule).toContain('border: 1px solid var(--border-strong)')
     expect(css).not.toContain('.artboard-select:focus')
   })
 

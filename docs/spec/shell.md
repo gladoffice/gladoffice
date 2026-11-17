@@ -2669,8 +2669,10 @@ Acceptance:
   `e2e/web/document-canvas-light.spec.ts`; Slides and Design in
   `e2e/web/artboard-canvas-light.spec.ts` (the page's pixels are the same in both themes).
 - `artboard dark chrome uses the neutral greys` (`packages/artboard/src/theme.test.ts`):
-  every var() in the artboard theme falls back to its shared token's value, so the
-  greys hold where tokens.css is not loaded (dev harness, print and audience windows).
+  the artboard theme points at the shared tokens, which the island loads with it (the
+  audience window copies the island's styles). The island does not load form-controls.css
+  (it would cost Slides' first-open CSS budget), so `.artboard-select` states the closed
+  select's look itself (`the panels' selects take the suite's closed select`).
 - The Office family (`apps/docs/tests/ui-consistency.test.ts`,
   `apps/sheets/tests/ui-consistency.test.ts`, `apps/pdf/tests/app/ui-consistency.test.ts`):
   `the <editor> chrome uses the shared UI font`, `the <editor> chrome draws no focus ring

@@ -3,9 +3,8 @@
    Light values here, dark values below. Document content never reads these.
    The surface, the neutral ink scale and the borders point at the suite's shared tokens
    (packages/ui/src/tokens.css; docs/spec/shell.md, UI consistency: neutral greys), so the
-   artboard editors carry the same greys as every other editor. Each var() carries that
-   token's value as its fallback, for the places tokens.css is not loaded (the dev harness,
-   a print or audience window); steps the shared tokens have no name for are neutral greys
+   artboard editors carry the same greys as every other editor; the island loads tokens.css
+   with this theme (src/mount.ts). Steps the shared tokens have no name for are neutral greys
    between them (theme.test.ts). */
 
 .gladoffice-artboard {
@@ -30,30 +29,30 @@
   --color-brand-950: #0e2646;
 
   /* neutrals: 50 is the lightest background, 950 the strongest text */
-  --color-ink-50: var(--surface-subtle, #f6f7f9);
+  --color-ink-50: var(--surface-subtle);
   /* light dividers and hover fills; ink-200 the ordinary borders */
-  --color-ink-100: var(--border, #e3e6ea);
-  --color-ink-200: var(--border-strong, #d9d9d9);
-  --color-ink-300: var(--icon-muted, #b9bfc7);
-  --color-ink-400: var(--text-muted, #646970);
-  --color-ink-500: var(--text-secondary, #606366);
+  --color-ink-100: var(--border);
+  --color-ink-200: var(--border-strong);
+  --color-ink-300: var(--icon-muted);
+  --color-ink-400: var(--text-muted);
+  --color-ink-500: var(--text-secondary);
   --color-ink-600: #4d4d4d;
   --color-ink-700: #3d3d3d;
   --color-ink-800: #333333;
   --color-ink-900: #2b2b2b;
-  --color-ink-950: var(--text, #242424);
+  --color-ink-950: var(--text);
 
   /* panels, popovers and inputs */
-  --color-surface: var(--surface, #ffffff);
+  --color-surface: var(--surface);
   /* the chosen option of a segmented control: its fill and its border, 3:1 or more on
      the control's ink-100 track (docs/spec/shell.md, Segmented choices) */
-  --color-segment-on: var(--surface, #ffffff);
+  --color-segment-on: var(--surface);
   --color-segment-edge: #767676;
   /* menus, popovers and dialogs (docs/spec/shell.md, UI consistency: Menus, Dialogs): the
      suite's 1 px border, neutral row hover and menu shadow */
-  --ab-border: var(--border, #e3e6ea);
-  --ab-hover: var(--hover, #f5f5f5);
-  --ab-shadow-menu: var(--shadow-menu, 0 8px 24px rgb(0 0 0 / 18%));
+  --ab-border: var(--border);
+  --ab-hover: var(--hover);
+  --ab-shadow-menu: var(--shadow-menu);
   /* dark veil behind dialogs and under badges and toasts, in both themes */
   --color-scrim: #1f232d;
   /* text and icons on the scrim, in both themes */
@@ -79,7 +78,7 @@
 }
 
 .gladoffice-artboard {
-  --ab-canvas: var(--canvas, #e6e6e6);
+  --ab-canvas: var(--canvas);
   --ab-canvas-glow: color-mix(in srgb, var(--color-brand-500) 6%, transparent);
   --ab-shadow: #1f232d;
   /* the selection, handles and primary buttons follow the accent scale */
@@ -94,11 +93,11 @@
   --ab-guide: #f0418c;
   /* PowerPoint's yellow adjustment handles */
   --ab-adjust: #ffc000;
-  --ab-ruler-guide: var(--text-muted, #646970);
+  --ab-ruler-guide: var(--text-muted);
   --ab-crop-dim: rgb(20 22 30 / 45%);
-  --ab-scrollbar: var(--icon-muted, #b9bfc7);
-  --ab-checker-a: var(--checker-a, #dddddd);
-  --ab-checker-b: var(--checker-b, #ffffff);
+  --ab-scrollbar: var(--icon-muted);
+  --ab-checker-a: var(--checker-a);
+  --ab-checker-b: var(--checker-b);
   /* black at an alpha: the drop shadows of panels and popovers, in both themes */
   --ab-black-5: rgb(0 0 0 / 0.05);
   --ab-black-10: rgb(0 0 0 / 0.1);
@@ -124,23 +123,23 @@
   --color-brand-900: #d5e6fe;
   --color-brand-950: #eff6ff;
 
-  --color-ink-50: var(--bg-content, #1a1a1a);
-  --color-ink-100: var(--surface-subtle, #2a2a2a);
-  --color-ink-200: var(--border, #3a3a3a);
-  --color-ink-300: var(--border-strong, #555555);
-  --color-ink-400: var(--text-muted, #acacac);
-  --color-ink-500: var(--text-secondary, #acacac);
+  --color-ink-50: var(--bg-content);
+  --color-ink-100: var(--surface-subtle);
+  --color-ink-200: var(--border);
+  --color-ink-300: var(--border-strong);
+  --color-ink-400: var(--text-muted);
+  --color-ink-500: var(--text-secondary);
   --color-ink-600: #b4b4b4;
   --color-ink-700: #c8c8c8;
   --color-ink-800: #d6d6d6;
-  --color-ink-900: var(--text, #e4e4e4);
+  --color-ink-900: var(--text);
   --color-ink-950: #f3f3f3;
 
-  --color-surface: var(--surface, #1e1e1e);
-  --color-segment-on: var(--active-bg, #454545);
-  --color-segment-edge: var(--text-muted, #acacac);
-  --ab-border: var(--border, #3a3a3a);
-  --ab-hover: var(--hover, #333333);
+  --color-surface: var(--surface);
+  --color-segment-on: var(--active-bg);
+  --color-segment-edge: var(--text-muted);
+  --ab-border: var(--border);
+  --ab-hover: var(--hover);
   --ab-shadow-menu: var(--shadow-menu, 0 8px 24px rgb(0 0 0 / 55%));
   --color-scrim: #000000;
   /* the dark theme's accents are light: dark text on them */
@@ -153,14 +152,14 @@
   --color-success: #6fd59a;
   --color-success-soft: #13301f;
 
-  --ab-canvas: var(--canvas, #2b2b2b);
+  --ab-canvas: var(--canvas);
   --ab-canvas-glow: color-mix(in srgb, var(--color-brand-500) 8%, transparent);
   --ab-shadow: #000000;
-  --ab-ruler-guide: var(--text-secondary, #acacac);
+  --ab-ruler-guide: var(--text-secondary);
   --ab-accent-tint: var(--color-brand-100);
-  --ab-scrollbar: var(--border-strong, #555555);
-  --ab-checker-a: var(--checker-a, #555555);
-  --ab-checker-b: var(--checker-b, #2a2a2a);
+  --ab-scrollbar: var(--border-strong);
+  --ab-checker-a: var(--checker-a);
+  --ab-checker-b: var(--checker-b);
   color-scheme: dark;
 }
 
