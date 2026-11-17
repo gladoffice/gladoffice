@@ -34,7 +34,7 @@
     "active": true,
     "targets": ["deb", "appimage", "nsis"],
     "publisher": "GladOffice",
-    "copyright": "GladOffice contributors; based on GenOffice (Apache-2.0)",
+    "copyright": "© 2026 Tom Chen & GladOffice contributors",
     "category": "Productivity",
     "shortDescription": "Free office suite: documents, spreadsheets, presentations, PDF and design",
     "longDescription": "GladOffice is a free, open-source office suite that works on your own files with no account and no tracking. AI is optional: your own provider key, or your own AI subscription through MCP or the command line.",

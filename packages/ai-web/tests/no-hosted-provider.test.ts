@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright (c) GladOffice contributors.
+// Copyright (c) Tom Chen & GladOffice contributors.
 import { describe, expect, it, vi } from 'vitest'
 import { validateConfiguration } from '../src/settings'
 import { PROVIDERS, type AiConfiguration } from '../src/types'

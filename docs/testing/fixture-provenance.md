@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Copyright (c) GladOffice contributors. -->
+<!-- Copyright (c) Tom Chen & GladOffice contributors. -->
 
 # Test adaptations and removed-feature acceptance for the browser fork
 
