@@ -2320,6 +2320,11 @@ note stays as written`, `a plain notice leaves after 7 s; one asked to stay wait
 - Acceptance: `header menus open over the notice strip at 390 × 844` and
   `… at 320 × 640` (`e2e/web/narrow.spec.ts`): with a notice shown, every item of the
   Language menu lies wholly inside the window and takes the click.
+- **Editor toasts wrap.** The editors' shared toast (`@gladoffice/ui/svelte/ToastHost.svelte`,
+  Docs and Sheets) wraps a long message onto more lines instead of cutting it off, and
+  stays inside the window with 16 px to spare on each side (a 390 px phone included).
+  Test: `a long toast wraps and stays inside the window`
+  (`packages/ui/tests/toast-host.test.ts`).
 - **Platform errors in the UI language.** A failure from `@gladoffice/platform` carries a
   stable `code` and the `params` its text needs: a wrong extension carries the
   `extension` to use, a failed read or write the browser's own `detail`. The shell shows
