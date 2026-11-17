@@ -370,7 +370,8 @@ changes the document and undo run restores it`). The CLI and MCP `design_apply` 
   and pattern fills replaced). Everything else is refused with the op that writes it:
   animations (`addAnimation`, `setAnimation`, `removeAnimation`), effects
   (`setEffects`), links (`setLink`), picture fills (`setImageFill`), runs
-  (`setRichText`), table cells and charts (their ops), ids, types and children. The
+  (`setRichText`), table cells and charts (their ops), a number input's name and a
+  result's formula (`setInteractive`; ai.md, Interactive elements), ids, types and children. The
   published schema of `set` and `element` stays small (the field list is in
   `guide elements` in the app and `guide design elements` in the CLI); the fields are
   checked as the op runs.

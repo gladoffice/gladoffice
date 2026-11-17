@@ -34,12 +34,20 @@ Inputs are still validated against the full schema when they run.
 - **Interactive elements** (owner decision, 2026-11-17; editors/presentation.md,
   Interactive slides). The artboard ops (in the app, `design_apply` over MCP and
   `gladoffice design apply`) add and edit number inputs and calculated results:
-  `addNumberInput {page, name, label?, value?, step?, min?, max?, x?, y?, width?, height?, id?}`
-  and `addResult {page, formula, decimals?, prefix?, suffix?, x?, y?, width?, height?, id?}`
-  (text style fields as a text box's), and `setInteractive {id, set}` for the fields of
-  either (name, label, value, step, min, max; formula, decimals, prefix, suffix). A bad or
-  taken name or a broken formula is refused with the formula error's message; the
-  result's text style is `updateElement` as any text box. Each batch is one undo step.
+  `addNumberInput {page, name?, label?, value?, step?, min?, max?, x?, y?, width?, height?, id?}`
+  (the name defaults to the first free `input1`, `input2`, …; the label to the name; the
+  value to 0; a deck's input gets a 24 px font) and `addResult {page, formula, decimals?,
+  prefix?, suffix?, x?, y?, width?, height?, id?}` (text style fields as a text box's; no
+  `text`), and `setInteractive {id, set}` for the fields of either (name, label, value,
+  step, min, max, a null bound removing it; formula, decimals, prefix, suffix). A bad or
+  taken name, `min` above `max` or a value outside them, and a broken formula are refused,
+  the formula with the evaluator's message and the document's input names; a formula
+  whose value over the defaults is only not finite (a division by a 0 default) is kept and
+  shows the dash. The result's text style is `updateElement` as any text box (`calc` is
+  refused there, a `text` re-synced). After every batch the stored result texts are synced
+  to the defaults (`agent/interactive-ops.ts`, `syncResultTexts`), so the CLI writes a
+  correct `.glad`; `design read` shows an input's name, label, value, step and bounds
+  (`input`) and a result's `calc` beside its current text. Each batch is one undo step.
   `guide design elements` documents them. Acceptance (`packages/artboard/src/agent/
   interactive-ops.test.ts`): `addNumberInput and addResult add the two elements`,
   `setInteractive edits both and refuses a broken formula or a taken name`, `an
