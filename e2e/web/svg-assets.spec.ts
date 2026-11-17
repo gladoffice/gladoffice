@@ -28,6 +28,22 @@ const assets = (
 ).samples
 const BALL = assets.find((asset) => asset.id === 'svg-bouncing-ball')!
 
+/**
+ * The library pack (svg-asset-library.md, Import into the library): not in git, so a build
+ * without `bun run assets:fetch` has an empty library. Its assets follow the samples in the
+ * picker; Home's count is the samples' manifest alone.
+ */
+const LIBRARY_INDEX = join(repoRoot, 'apps/svg/library/index.json')
+const library = existsSync(LIBRARY_INDEX)
+  ? (
+      JSON.parse(readFileSync(LIBRARY_INDEX, 'utf8')) as {
+        assets: { id: string; name: string; category: string; style: string; rig: string }[]
+      }
+    ).assets
+  : []
+/** the tiles the picker shows with no search: the samples, then the library's assets */
+const pickerCount = assets.length + library.length
+
 /** the pictures on the editing canvas */
 const pictures = (frame: FrameLocator) =>
   frame.locator('.artboard-viewport [data-el-type="image"]:not([data-page-thumb] *)')
@@ -37,7 +53,7 @@ async function insertBall(frame: FrameLocator) {
   await frame.getByRole('button', { name: 'Uploads', exact: true }).first().click()
   await frame.locator('[data-svg-assets-toggle]').click()
   const picker = frame.locator('[data-svg-assets]')
-  await expect(picker.locator('[data-svg-asset]')).toHaveCount(assets.length)
+  await expect(picker.locator('[data-svg-asset]')).toHaveCount(pickerCount)
   await picker.locator('[data-svg-assets-search]').fill('bouncing ball')
   const tile = picker.locator(`[data-svg-asset="${BALL.id}"]`)
   await expect(picker.locator('[data-svg-asset]')).toHaveCount(1)
@@ -174,18 +190,8 @@ test.describe('SVG library assets go in as native elements', () => {
   })
 })
 
-/**
- * The library pack (svg-asset-library.md, Import into the library): not in git, so a build
- * without `bun run assets:fetch` has an empty library and the test below is skipped
- */
-const LIBRARY_INDEX = join(repoRoot, 'apps/svg/library/index.json')
-const humanoid = existsSync(LIBRARY_INDEX)
-  ? (
-      JSON.parse(readFileSync(LIBRARY_INDEX, 'utf8')) as {
-        assets: { id: string; name: string; category: string; style: string; rig: string }[]
-      }
-    ).assets.find((asset) => asset.rig === 'humanoid-v1')
-  : undefined
+/** a rigged humanoid of the library; without the pack the test below is skipped */
+const humanoid = library.find((asset) => asset.rig === 'humanoid-v1')
 
 test.describe('the SVG library in the SVG assets source', () => {
   test.skip(!featureSvg, featureSvgOff)
@@ -260,7 +266,7 @@ test.describe('the SVG assets are not templates', () => {
     await expect(count).toHaveAttribute('href', '#/new/svg?assets')
     await count.click()
     const dialog = page.getByRole('dialog', { name: 'SVG assets' })
-    await expect(dialog.locator('[data-svg-asset]')).toHaveCount(assets.length)
+    await expect(dialog.locator('[data-svg-asset]')).toHaveCount(pickerCount)
     await dialog.locator(`[data-svg-asset="${BALL.id}"]`).click()
     await editor(page, 'svg')
     await expect(page.locator('.tab[aria-selected="true"]')).toContainText(BALL.name)
