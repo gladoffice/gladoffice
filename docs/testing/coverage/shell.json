@@ -1,0 +1,2436 @@
+{
+  "area": "shell",
+  "strict": false,
+  "sources": [
+    {
+      "id": "home-new-cards",
+      "files": [
+        "apps/web/src/shell-registry.ts"
+      ],
+      "pattern": "id: '([a-z0-9]+)',\\s+kind: '",
+      "prefix": "home.new-",
+      "min": 10
+    },
+    {
+      "id": "home-page-cards",
+      "files": [
+        "apps/web/src/shell-registry.ts"
+      ],
+      "pattern": "\\{ id: '([a-z]+)', route: '#/",
+      "prefix": "home.page-",
+      "min": 2
+    },
+    {
+      "id": "palette-fixed",
+      "files": [
+        "apps/web/src/components/CommandPalette.svelte"
+      ],
+      "pattern": "\\bid: '([a-z-]+)'",
+      "prefix": "palette.",
+      "min": 8
+    },
+    {
+      "id": "palette-generated",
+      "files": [
+        "apps/web/src/components/CommandPalette.svelte"
+      ],
+      "pattern": "id: `([a-z]+)-\\$\\{",
+      "prefix": "palette.",
+      "min": 4
+    },
+    {
+      "id": "tab-menu",
+      "files": [
+        "apps/web/src/components/Header.svelte"
+      ],
+      "pattern": "label: t\\('(\\w+)'\\)",
+      "prefix": "tab-menu.",
+      "min": 5
+    },
+    {
+      "id": "shell-shortcuts",
+      "files": [
+        "apps/web/src/App.svelte"
+      ],
+      "pattern": "key === '([a-z])'",
+      "prefix": "shortcut.mod-",
+      "min": 5
+    },
+    {
+      "id": "frame-shortcuts",
+      "files": [
+        "apps/web/src/editor-runtime.ts"
+      ],
+      "pattern": "key === '([a-z])'",
+      "prefix": "shortcut.frame-mod-",
+      "min": 5
+    },
+    {
+      "id": "editor-commands",
+      "files": [
+        "apps/web/src/protocol.ts"
+      ],
+      "pattern": "\\n\\s+\\| '([a-z-]+)'",
+      "prefix": "editor-command.",
+      "min": 8
+    },
+    {
+      "id": "file-menu",
+      "files": [
+        "packages/ui/src/FileMenu.svelte"
+      ],
+      "pattern": "label: labels\\.(\\w+)",
+      "prefix": "file-menu.",
+      "min": 8
+    },
+    {
+      "id": "top-bar-buttons",
+      "files": [
+        "apps/web/src/components/TopBar.svelte"
+      ],
+      "pattern": "id=\"([a-z]+-(?:button|link))\"",
+      "prefix": "topbar.",
+      "min": 4
+    },
+    {
+      "id": "top-bar-site-nav",
+      "files": [
+        "apps/web/src/components/TopBar.svelte"
+      ],
+      "pattern": "\\bdata-(theme-item|about|github)\\b",
+      "prefix": "topbar.site-nav-",
+      "min": 3
+    },
+    {
+      "id": "ai-settings",
+      "files": [
+        "packages/ai-web/src/panel.ts"
+      ],
+      "pattern": "get(?:<\\w+>)?\\('([\\w-]+)'\\)\\.addEventListener",
+      "prefix": "ai-settings.",
+      "min": 4
+    },
+    {
+      "id": "convert-controls",
+      "files": [
+        "apps/web/src/components/ConvertPage.svelte"
+      ],
+      "pattern": "data-convert-(add|run|cancel|input|mode|all-target|target|quality|resize|percent|width|height|page-size|margin|bitrate)\\b",
+      "prefix": "convert.",
+      "min": 10
+    },
+    {
+      "id": "convert-settings",
+      "files": [
+        "apps/web/src/components/ConvertPage.svelte"
+      ],
+      "pattern": "data-convert-setting=\"([\\w.]+)\"",
+      "prefix": "convert.setting-",
+      "min": 8
+    },
+    {
+      "id": "home-handlers",
+      "files": [
+        "apps/web/src/components/Home.svelte"
+      ],
+      "pattern": "onclick=\\{\\(\\) => (?:void )?(\\w+)\\(",
+      "prefix": "home.",
+      "min": 5
+    },
+    {
+      "id": "install-storage",
+      "files": [
+        "apps/web/src/components/StorageSection.svelte"
+      ],
+      "pattern": "<button[^>]*\\bid=\"(install-clear-[a-z-]+)\"",
+      "prefix": "install.",
+      "min": 2
+    }
+  ],
+  "commands": [
+    {
+      "id": "home.new-docs",
+      "label": "New Doc",
+      "surface": "home",
+      "defined": "apps/web/src/shell-registry.ts",
+      "tests": [
+        "e2e/web/file-menu-actions.spec.ts › every File entry of",
+        "e2e/web/new-links.spec.ts › /new/doc opens a new document"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "home.new-sheets",
+      "label": "New Sheet",
+      "surface": "home",
+      "defined": "apps/web/src/shell-registry.ts",
+      "tests": [
+        "e2e/web/file-menu-actions.spec.ts › every File entry of",
+        "e2e/web/new-links.spec.ts › /new/xlsx saves as .xlsx"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "home.new-slides",
+      "label": "New Slides",
+      "surface": "home",
+      "defined": "apps/web/src/shell-registry.ts",
+      "tests": [
+        "e2e/web/file-menu-actions.spec.ts › every File entry of",
+        "e2e/web/slides-import.spec.ts › New Slides opens a blank deck in Slides"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "home.new-design",
+      "label": "New Design",
+      "surface": "home",
+      "defined": "apps/web/src/shell-registry.ts",
+      "tests": [
+        "e2e/web/shell.spec.ts › the Design card opens a 1080 × 1080 design at once",
+        "e2e/web/file-menu-actions.spec.ts › every File entry of"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "home.new-web",
+      "label": "New Website",
+      "surface": "home",
+      "defined": "apps/web/src/shell-registry.ts",
+      "tests": [
+        "e2e/web/file-menu-actions.spec.ts › every File entry of",
+        "apps/web/tests/components/command-palette.test.ts › New Website opens a website"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "home.new-movie",
+      "label": "New Video",
+      "surface": "home",
+      "defined": "apps/web/src/shell-registry.ts",
+      "tests": [
+        "e2e/web/video-kind.spec.ts › Home has a Video card that opens a 16:9 video document"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "home.new-pdf",
+      "label": "New PDF",
+      "surface": "home",
+      "defined": "apps/web/src/shell-registry.ts",
+      "tests": [
+        "e2e/web/shell-new-pdf.spec.ts › New PDF opens a blank page that saves as a PDF",
+        "e2e/web/file-menu-actions.spec.ts › every File entry of"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "home.new-image",
+      "label": "New Image",
+      "surface": "home",
+      "defined": "apps/web/src/shell-registry.ts",
+      "tests": [
+        "e2e/web/file-menu-actions.spec.ts › every File entry of"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "home.new-svg",
+      "label": "New SVG Vector",
+      "surface": "home",
+      "defined": "apps/web/src/shell-registry.ts",
+      "tests": [
+        "e2e/web/svg.spec.ts › Home shows the SVG Vector card and it creates a blank drawing"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "home.new-code",
+      "label": "New Text",
+      "surface": "home",
+      "defined": "apps/web/src/shell-registry.ts",
+      "tests": [
+        "e2e/web/file-menu-actions.spec.ts › every File entry of",
+        "e2e/web/new-links.spec.ts › /new/md saves as .md"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "home.new-music",
+      "label": "New Score",
+      "surface": "home",
+      "defined": "apps/web/src/shell-registry.ts",
+      "tests": [
+        "e2e/web/file-menu-actions.spec.ts › every File entry of",
+        "e2e/web/new-links.spec.ts › /new/music opens a new song"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "home.new-audio",
+      "label": "New Audio",
+      "surface": "home",
+      "defined": "apps/web/src/shell-registry.ts",
+      "tests": [
+        "e2e/web/file-menu-actions.spec.ts › every File entry of"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "home.new-scene3d",
+      "label": "New 3D",
+      "surface": "home",
+      "defined": "apps/web/src/shell-registry.ts",
+      "tests": [
+        "e2e/web/scene3d.spec.ts › a new 3D scene gets a cube and a light, saves as GLB and opens again"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "home.page-viewers",
+      "label": "Other viewers",
+      "surface": "home",
+      "defined": "apps/web/src/shell-registry.ts",
+      "tests": [
+        "e2e/web/viewers.spec.ts › Other viewers card opens the viewers page",
+        "apps/web/tests/components/home.test.ts › the Other viewers card is a link to the viewers page"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "home.page-convert",
+      "label": "Batch convert",
+      "surface": "home",
+      "defined": "apps/web/src/shell-registry.ts",
+      "tests": [
+        "e2e/web/batch-convert.spec.ts › the Home card opens Batch convert at #/convert"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "home.openFiles",
+      "label": "Open or drop a file",
+      "surface": "home",
+      "defined": "apps/web/src/components/Home.svelte",
+      "tests": [
+        "e2e/web/home-layout.spec.ts › Home keeps file picking and whole-page drops without the old drop box"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "home.openFile",
+      "label": "a recent file",
+      "surface": "home",
+      "defined": "apps/web/src/components/Home.svelte",
+      "tests": [
+        "e2e/web/shell.spec.ts › drag and drop, recent reopen, persistent tabs, and dirty close cancel",
+        "e2e/web/pdf-shell-lifecycle.spec.ts › pdf recent files reopen after reload without native file handles"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "home.toggleStar",
+      "label": "Star",
+      "surface": "home",
+      "defined": "apps/web/src/components/Home.svelte",
+      "tests": [
+        "e2e/web/shell.spec.ts › a recent file can be starred, sorted by name and removed on its own",
+        "apps/web/tests/recent-order.test.ts › starred files come first in either order"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "home.forgetRecent",
+      "label": "Remove from the list",
+      "surface": "home",
+      "defined": "apps/web/src/components/Home.svelte",
+      "tests": [
+        "e2e/web/shell.spec.ts › a recent file can be starred, sorted by name and removed on its own"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "home.clearRecent",
+      "label": "Clear history",
+      "surface": "home",
+      "defined": "apps/web/src/components/Home.svelte",
+      "tests": [
+        "e2e/web/shell-basics.spec.ts › Clear history asks first, then empties the recent files",
+        "apps/web/tests/workspace-recovery.test.ts › Clear history keeps the files open tabs show",
+        "apps/web/tests/workspace-recovery.test.ts › Clear history keeps starred files"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "home.openMusicLibrary",
+      "label": "Music library (count button)",
+      "surface": "home",
+      "defined": "apps/web/src/components/Home.svelte",
+      "tests": [
+        "apps/web/tests/components/home.test.ts › Home lazily shows the catalogue piece count, switches its language and opens the music library"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "home.moveCard",
+      "label": "Move card left / right",
+      "surface": "home",
+      "defined": "apps/web/src/components/Home.svelte",
+      "tests": [
+        "e2e/web/home-layout.spec.ts › Home cards reorder by keyboard and retain hidden positions after reload",
+        "apps/web/tests/components/home.test.ts › Home cards reorder adjacent visible cards and restore hidden cards to their saved places"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "home.recent-sort",
+      "label": "Sort recent files",
+      "surface": "home",
+      "defined": "apps/web/src/components/Home.svelte",
+      "tests": [
+        "e2e/web/shell.spec.ts › a recent file can be starred, sorted by name and removed on its own",
+        "apps/web/tests/recent-order.test.ts › sorting by name follows the interface language"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "home.recent-search",
+      "label": "Find in recent files",
+      "surface": "home",
+      "defined": "apps/web/src/components/Home.svelte",
+      "tests": [
+        "e2e/web/shell-basics.spec.ts › recent files: a count, search by name and a no-match state",
+        "apps/web/tests/components/home.test.ts › Home recent search filters as typed with a plain inset magnifier"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "home.hide-card",
+      "label": "Hide (card)",
+      "surface": "home",
+      "defined": "apps/web/src/components/Home.svelte",
+      "tests": [
+        "apps/web/tests/components/home.test.ts › Home hides every card in one menu and restores the saved layout after remount",
+        "e2e/web/home-layout.spec.ts › Home hiding works by keyboard and touch"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "home.section-move",
+      "label": "Move section up / down",
+      "surface": "home",
+      "defined": "apps/web/src/components/HomeSectionTools.svelte",
+      "tests": [
+        "e2e/web/home-layout.spec.ts › Home sections reorder by keyboard and retain their order after reload",
+        "apps/web/tests/components/home.test.ts › Home sections move and hide with keyboard controls"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "home.section-hide",
+      "label": "Hide (section)",
+      "surface": "home",
+      "defined": "apps/web/src/components/HomeSectionTools.svelte",
+      "tests": [
+        "apps/web/tests/components/home.test.ts › Home sections move and hide with keyboard controls",
+        "apps/web/tests/components/home.test.ts › a hidden Home Music section is listed among the hidden items and restores"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "home.hidden-open",
+      "label": "Open (hidden item)",
+      "surface": "home",
+      "defined": "apps/web/src/components/HiddenHomeItems.svelte",
+      "tests": [
+        "apps/web/tests/components/home.test.ts › hidden Home items open without losing their saved hidden choice",
+        "apps/web/tests/components/home.test.ts › hidden Templates and Music open their libraries and Recent files has no Open"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "home.hidden-restore",
+      "label": "Restore",
+      "surface": "home",
+      "defined": "apps/web/src/components/HiddenHomeItems.svelte",
+      "tests": [
+        "e2e/web/home-layout.spec.ts › hidden Home items open and restore from one persistent dropdown"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "home.hidden-restore-all",
+      "label": "Restore all",
+      "surface": "home",
+      "defined": "apps/web/src/components/HiddenHomeItems.svelte",
+      "tests": [
+        "apps/web/tests/components/home.test.ts › Restore all appears with two or more hidden items and restores them all"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "home.template-count",
+      "label": "Template gallery (count link)",
+      "surface": "home",
+      "defined": "apps/web/src/components/Home.svelte",
+      "tests": [
+        "apps/web/tests/components/home.test.ts › Home template count buttons open their categories without creating a document",
+        "e2e/web/shell.spec.ts › Home count buttons open their libraries and return with Back"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "home.image-library",
+      "label": "Image library (count link)",
+      "surface": "home",
+      "defined": "apps/web/src/components/Home.svelte",
+      "tests": [
+        "apps/web/tests/components/home.test.ts › the image card counts the image library and links to it",
+        "e2e/web/shell.spec.ts › Home count buttons open their libraries and return with Back"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "home.svg-assets",
+      "label": "SVG assets (count link)",
+      "surface": "home",
+      "defined": "apps/web/src/components/Home.svelte",
+      "tests": [
+        "apps/web/tests/components/home.test.ts › the svg card counts assets"
+      ],
+      "status": "partial",
+      "manual": true,
+      "note": "the count is checked; that the link opens the SVG assets dialog is not (svg-assets.spec covers the dialog from File › New from asset)"
+    },
+    {
+      "id": "home.format-bubble",
+      "label": "format bubble action",
+      "surface": "home",
+      "defined": "apps/web/src/components/FormatBubble.svelte",
+      "tests": [
+        "apps/web/tests/components/home.test.ts › start bubbles create the same new document as their cards",
+        "apps/web/tests/components/home.test.ts › end bubbles create the same new document as their cards",
+        "e2e/web/shell.spec.ts › format tooltips open by keyboard and bubble actions work with Enter and Space"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "home.drop-on-pdf-card",
+      "label": "drop files on the PDF card",
+      "surface": "home",
+      "defined": "apps/web/src/components/Home.svelte",
+      "tests": [
+        "apps/web/tests/components/home.test.ts › Home's PDF card turns dropped files into a new PDF tab's sources"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "home.template-search",
+      "label": "Search templates",
+      "surface": "home",
+      "defined": "apps/web/src/components/TemplateShelf.svelte",
+      "tests": [
+        "e2e/web/shell.spec.ts › the Home template search opens the gallery with its results",
+        "e2e/web/home-layout.spec.ts › Home template search submits from its inset button and Enter"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "home.template-category",
+      "label": "template category chip",
+      "surface": "home",
+      "defined": "apps/web/src/components/TemplateShelf.svelte",
+      "tests": [
+        "apps/web/tests/components/template-shelf.test.ts › each Home category chip is a link to its category's address",
+        "e2e/web/shell.spec.ts › the gallery has its address: a category in it, Back closes it"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "home.template-card",
+      "label": "template card / Use this template",
+      "surface": "home",
+      "defined": "apps/web/src/components/TemplateShelf.svelte",
+      "tests": [
+        "e2e/web/shell.spec.ts › a template card opens its preview at the template",
+        "e2e/web/shell.spec.ts › Use this template in a card"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "home.template-gallery-close",
+      "label": "Close (template gallery)",
+      "surface": "home",
+      "defined": "apps/web/src/components/TemplateShelf.svelte",
+      "tests": [
+        "e2e/web/shell.spec.ts › the gallery has its address: a category in it, Back closes it"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "home.music-play",
+      "label": "Play / Stop (music strip)",
+      "surface": "home",
+      "defined": "apps/web/src/components/HomeMusic.svelte",
+      "tests": [
+        "apps/web/tests/components/home-music.test.ts › Home music Play toggles to Stop, plays one piece at a time and stops when Home is left",
+        "e2e/web/home-music.spec.ts › Home music strip plays a piece in place and opens it in the Music editor"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "home.music-open",
+      "label": "music strip piece",
+      "surface": "home",
+      "defined": "apps/web/src/components/HomeMusic.svelte",
+      "tests": [
+        "e2e/web/home-music.spec.ts › Home music strip plays a piece in place and opens it in the Music editor",
+        "apps/web/tests/components/home-music.test.ts › a Home music item is a link to its piece that opens it on a plain click only"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "home.music-search",
+      "label": "Search music",
+      "surface": "home",
+      "defined": "apps/web/src/components/HomeMusic.svelte",
+      "tests": [
+        "e2e/web/home-music.spec.ts › Home music search submits from its inset button and Enter into the library",
+        "apps/web/tests/components/home-music.test.ts › the Home music search opens the library with its words and See all opens the library"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "home.music-see-all",
+      "label": "See all",
+      "surface": "home",
+      "defined": "apps/web/src/components/HomeMusic.svelte",
+      "tests": [
+        "apps/web/tests/components/home-music.test.ts › the Home music search opens the library with its words and See all opens the library"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "home.music-scroll",
+      "label": "scroll the music row",
+      "surface": "home",
+      "defined": "apps/web/src/components/HomeMusic.svelte",
+      "tests": [],
+      "status": "missing",
+      "manual": true
+    },
+    {
+      "id": "home.install-hint",
+      "label": "Install hint (open / dismiss)",
+      "surface": "home",
+      "defined": "apps/web/src/components/Home.svelte",
+      "tests": [
+        "e2e/web/install-guide.spec.ts › the Home install hint opens the dialog and stays dismissed after a reload"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "home.footer-links",
+      "label": "site footer links",
+      "surface": "home",
+      "defined": "apps/web/src/components/SiteFooter.svelte",
+      "tests": [
+        "apps/web/tests/components/home.test.ts › Home's footer is the site footer with every link in a new tab"
+      ],
+      "status": "exempt",
+      "manual": true,
+      "note": "links to site pages and GitHub in a new tab; the effect leaves the app (the pages themselves are site-pages.spec)"
+    },
+    {
+      "id": "viewers.open-in",
+      "label": "a viewer choice",
+      "surface": "page",
+      "defined": "apps/web/src/components/ViewersPage.svelte",
+      "tests": [
+        "apps/web/tests/components/viewers-page.test.ts › choosing a viewer asks for a file of its formats and opens it in that viewer",
+        "apps/web/tests/workspace-viewers.test.ts › choosing a viewer asks for a file of its formats; cancelling leaves things as they were",
+        "apps/web/tests/workspace-viewers.test.ts › choosing Hex asks for any file and opens it as hex whatever its type"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "viewers.back",
+      "label": "Back to Home",
+      "surface": "page",
+      "defined": "apps/web/src/components/ViewersPage.svelte",
+      "tests": [
+        "e2e/web/viewers.spec.ts › Other viewers card opens the viewers page"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "convert.input",
+      "label": "file input",
+      "surface": "page",
+      "defined": "apps/web/src/components/ConvertPage.svelte",
+      "tests": [
+        "e2e/web/batch-convert.spec.ts › Batch convert turns a DOCX, an XLSX, a PNG and an MP3 into one ZIP",
+        "apps/web/tests/components/convert-page.test.ts › the route's to and from preselect the target and the accepted types"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "convert.add",
+      "label": "Add files",
+      "surface": "page",
+      "defined": "apps/web/src/components/ConvertPage.svelte",
+      "tests": [
+        "e2e/web/batch-convert.spec.ts › Batch convert turns a DOCX, an XLSX, a PNG and an MP3 into one ZIP"
+      ],
+      "status": "partial",
+      "note": "the e2e sets files on the input; the Add files button opening the picker is not asserted"
+    },
+    {
+      "id": "convert.mode",
+      "label": "One format for all / A format per type",
+      "surface": "page",
+      "defined": "apps/web/src/components/ConvertPage.svelte",
+      "tests": [
+        "apps/web/tests/components/convert-page.test.ts › one format for all marks the files that cannot be written in it",
+        "apps/web/tests/components/convert-page.test.ts › a format per type offers only each category’s real targets"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "convert.all-target",
+      "label": "format for all",
+      "surface": "page",
+      "defined": "apps/web/src/components/ConvertPage.svelte",
+      "tests": [
+        "apps/web/tests/components/convert-page.test.ts › one format for all marks the files that cannot be written in it",
+        "e2e/web/batch-convert.spec.ts › Batch convert turns a DOCX, an XLSX, a PNG and an MP3 into one ZIP"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "convert.target",
+      "label": "format per type",
+      "surface": "page",
+      "defined": "apps/web/src/components/ConvertPage.svelte",
+      "tests": [
+        "apps/web/tests/components/convert-page.test.ts › a format per type offers only each category’s real targets",
+        "e2e/web/batch-convert-dialog-exports.spec.ts › Batch convert writes"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "convert.quality",
+      "label": "image quality",
+      "surface": "page",
+      "defined": "apps/web/src/components/ConvertPage.svelte",
+      "tests": [
+        "apps/web/tests/components/convert-page.test.ts › options show only for chosen targets that have them"
+      ],
+      "status": "partial",
+      "note": "shown with its default; a changed value reaching the run is not asserted"
+    },
+    {
+      "id": "convert.resize",
+      "label": "resize mode",
+      "surface": "page",
+      "defined": "apps/web/src/components/ConvertPage.svelte",
+      "tests": [
+        "apps/web/tests/components/convert-page.test.ts › options show only for chosen targets that have them"
+      ],
+      "status": "partial",
+      "note": "shown only; the resized output is not asserted"
+    },
+    {
+      "id": "convert.percent",
+      "label": "resize percent",
+      "surface": "page",
+      "defined": "apps/web/src/components/ConvertPage.svelte",
+      "tests": [],
+      "status": "missing"
+    },
+    {
+      "id": "convert.width",
+      "label": "fit width",
+      "surface": "page",
+      "defined": "apps/web/src/components/ConvertPage.svelte",
+      "tests": [],
+      "status": "missing"
+    },
+    {
+      "id": "convert.height",
+      "label": "fit height",
+      "surface": "page",
+      "defined": "apps/web/src/components/ConvertPage.svelte",
+      "tests": [],
+      "status": "missing"
+    },
+    {
+      "id": "convert.page-size",
+      "label": "PDF page size",
+      "surface": "page",
+      "defined": "apps/web/src/components/ConvertPage.svelte",
+      "tests": [
+        "apps/web/tests/components/convert-page.test.ts › options show only for chosen targets that have them"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "convert.margin",
+      "label": "PDF margin",
+      "surface": "page",
+      "defined": "apps/web/src/components/ConvertPage.svelte",
+      "tests": [
+        "apps/web/tests/components/convert-page.test.ts › options show only for chosen targets that have them"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "convert.bitrate",
+      "label": "MP3 bitrate",
+      "surface": "page",
+      "defined": "apps/web/src/components/ConvertPage.svelte",
+      "tests": [
+        "apps/web/tests/components/convert-page.test.ts › options show only for chosen targets that have them"
+      ],
+      "status": "partial",
+      "note": "the default reaches the run; a changed bitrate and the written MP3 rate are not asserted"
+    },
+    {
+      "id": "convert.run",
+      "label": "Convert",
+      "surface": "page",
+      "defined": "apps/web/src/components/ConvertPage.svelte",
+      "tests": [
+        "e2e/web/batch-convert.spec.ts › Batch convert turns a DOCX, an XLSX, a PNG and an MP3 into one ZIP",
+        "e2e/web/batch-convert-dialog-exports.spec.ts › Batch convert writes"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "convert.cancel",
+      "label": "Cancel",
+      "surface": "page",
+      "defined": "apps/web/src/components/ConvertPage.svelte",
+      "tests": [
+        "apps/web/tests/components/convert-page.test.ts › the page shows progress at once, and Cancel exports nothing"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "convert.setting-gif.width",
+      "label": "Settings › gif.width",
+      "surface": "page",
+      "defined": "apps/web/src/components/ConvertPage.svelte",
+      "tests": [
+        "apps/web/tests/components/convert-page.test.ts › Settings starts at each group's defaults and passes the chosen values to the run"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "convert.setting-images.quality",
+      "label": "Settings › images.quality",
+      "surface": "page",
+      "defined": "apps/web/src/components/ConvertPage.svelte",
+      "tests": [
+        "apps/web/tests/components/convert-page.test.ts › Settings starts at each group's defaults and passes the chosen values to the run"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "convert.setting-epub.toc",
+      "label": "Settings › epub.toc",
+      "surface": "page",
+      "defined": "apps/web/src/components/ConvertPage.svelte",
+      "tests": [
+        "apps/web/tests/components/convert-page.test.ts › Settings starts at each group's defaults and passes the chosen values to the run"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "convert.setting-gif.fps",
+      "label": "Settings › gif.fps",
+      "surface": "page",
+      "defined": "apps/web/src/components/ConvertPage.svelte",
+      "tests": [
+        "apps/web/tests/components/convert-page.test.ts › Settings starts at each group's defaults and passes the chosen values to the run"
+      ],
+      "status": "partial",
+      "note": "only the default reaches the run; a changed value is not asserted"
+    },
+    {
+      "id": "convert.setting-images.scale",
+      "label": "Settings › images.scale",
+      "surface": "page",
+      "defined": "apps/web/src/components/ConvertPage.svelte",
+      "tests": [
+        "apps/web/tests/components/convert-page.test.ts › Settings starts at each group's defaults and passes the chosen values to the run"
+      ],
+      "status": "partial",
+      "note": "only the default reaches the run; a changed value is not asserted"
+    },
+    {
+      "id": "convert.setting-video.resolution",
+      "label": "Settings › video.resolution",
+      "surface": "page",
+      "defined": "apps/web/src/components/ConvertPage.svelte",
+      "tests": [
+        "apps/web/tests/components/convert-page.test.ts › Settings starts at each group's defaults and passes the chosen values to the run"
+      ],
+      "status": "partial",
+      "note": "only the default is shown; a changed value reaching the run or the video is not asserted"
+    },
+    {
+      "id": "convert.setting-video.fps",
+      "label": "Settings › video.fps",
+      "surface": "page",
+      "defined": "apps/web/src/components/ConvertPage.svelte",
+      "tests": [
+        "apps/web/tests/components/convert-page.test.ts › Settings starts at each group's defaults and passes the chosen values to the run"
+      ],
+      "status": "partial",
+      "note": "only the default is shown; a changed value reaching the run or the video is not asserted"
+    },
+    {
+      "id": "convert.setting-video.videoQuality",
+      "label": "Settings › video.videoQuality",
+      "surface": "page",
+      "defined": "apps/web/src/components/ConvertPage.svelte",
+      "tests": [
+        "apps/web/tests/components/convert-page.test.ts › Settings starts at each group's defaults and passes the chosen values to the run"
+      ],
+      "status": "partial",
+      "note": "only the default is shown; a changed value reaching the run or the video is not asserted"
+    },
+    {
+      "id": "convert.remove-file",
+      "label": "Remove (a listed file)",
+      "surface": "page",
+      "defined": "apps/web/src/components/ConvertPage.svelte",
+      "tests": [],
+      "status": "missing",
+      "manual": true
+    },
+    {
+      "id": "convert.drop",
+      "label": "drop files on the page",
+      "surface": "page",
+      "defined": "apps/web/src/components/ConvertPage.svelte",
+      "tests": [],
+      "status": "missing",
+      "manual": true
+    },
+    {
+      "id": "convert.back",
+      "label": "Back to Home",
+      "surface": "page",
+      "defined": "apps/web/src/components/ConvertPage.svelte",
+      "tests": [],
+      "status": "missing",
+      "manual": true
+    },
+    {
+      "id": "palette.new",
+      "label": "New <card>",
+      "surface": "palette",
+      "defined": "apps/web/src/components/CommandPalette.svelte",
+      "tests": [
+        "apps/web/tests/components/command-palette.test.ts › the command palette offers New for every Home card and New Website opens a website",
+        "e2e/web/i18n.spec.ts › Ctrl+K opens the command palette and runs a command"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "palette.page",
+      "label": "Batch convert",
+      "surface": "palette",
+      "defined": "apps/web/src/components/CommandPalette.svelte",
+      "tests": [
+        "apps/web/tests/components/command-palette.test.ts › the command palette offers Batch convert"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "palette.open-pdf",
+      "label": "Open PDF",
+      "surface": "palette",
+      "defined": "apps/web/src/components/CommandPalette.svelte",
+      "tests": [
+        "e2e/web/shell-new-pdf.spec.ts › the command palette still opens a PDF"
+      ],
+      "status": "partial",
+      "note": "asserts the picker opens; its .pdf filter and the picked file opening are not asserted"
+    },
+    {
+      "id": "palette.open",
+      "label": "Open file",
+      "surface": "palette",
+      "defined": "apps/web/src/components/CommandPalette.svelte",
+      "tests": [],
+      "status": "missing"
+    },
+    {
+      "id": "palette.save",
+      "label": "Save",
+      "surface": "palette",
+      "defined": "apps/web/src/components/CommandPalette.svelte",
+      "tests": [],
+      "status": "missing"
+    },
+    {
+      "id": "palette.save-as",
+      "label": "Save As",
+      "surface": "palette",
+      "defined": "apps/web/src/components/CommandPalette.svelte",
+      "tests": [],
+      "status": "missing"
+    },
+    {
+      "id": "palette.home",
+      "label": "Home",
+      "surface": "palette",
+      "defined": "apps/web/src/components/CommandPalette.svelte",
+      "tests": [],
+      "status": "missing"
+    },
+    {
+      "id": "palette.tab",
+      "label": "Switch to <tab>",
+      "surface": "palette",
+      "defined": "apps/web/src/components/CommandPalette.svelte",
+      "tests": [],
+      "status": "missing"
+    },
+    {
+      "id": "palette.theme",
+      "label": "Switch to dark / light",
+      "surface": "palette",
+      "defined": "apps/web/src/components/CommandPalette.svelte",
+      "tests": [],
+      "status": "missing"
+    },
+    {
+      "id": "palette.ai",
+      "label": "AI settings",
+      "surface": "palette",
+      "defined": "apps/web/src/components/CommandPalette.svelte",
+      "tests": [],
+      "status": "missing"
+    },
+    {
+      "id": "palette.about",
+      "label": "About GladOffice",
+      "surface": "palette",
+      "defined": "apps/web/src/components/CommandPalette.svelte",
+      "tests": [
+        "apps/web/tests/components/command-palette.test.ts › the command palette builds commands when opened and runs the chosen command",
+        "e2e/web/convert-offline.spec.ts › a doc opens offline after the converter was used once"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "palette.install",
+      "label": "Install / offline use",
+      "surface": "palette",
+      "defined": "apps/web/src/components/CommandPalette.svelte",
+      "tests": [],
+      "status": "missing"
+    },
+    {
+      "id": "palette.app-updates",
+      "label": "Updates and storage (desktop)",
+      "surface": "palette",
+      "defined": "apps/web/src/components/CommandPalette.svelte",
+      "tests": [],
+      "status": "missing"
+    },
+    {
+      "id": "palette.agent-dock",
+      "label": "Open / close the agent dock",
+      "surface": "palette",
+      "defined": "apps/web/src/components/CommandPalette.svelte",
+      "tests": [
+        "e2e/web/agent-dock.spec.ts › the command palette opens the agent dock"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "palette.lang",
+      "label": "Language: <name>",
+      "surface": "palette",
+      "defined": "apps/web/src/components/CommandPalette.svelte",
+      "tests": [],
+      "status": "missing"
+    },
+    {
+      "id": "palette.filter-and-keys",
+      "label": "search, Arrow keys, Enter",
+      "surface": "palette",
+      "defined": "apps/web/src/components/CommandPalette.svelte",
+      "tests": [
+        "apps/web/tests/components/command-palette.test.ts › the command palette builds commands when opened and runs the chosen command"
+      ],
+      "status": "partial",
+      "manual": true,
+      "note": "filtering and Enter are asserted; ArrowUp/ArrowDown moving the selection is not"
+    },
+    {
+      "id": "tab-menu.renameTab",
+      "label": "Rename",
+      "surface": "tab",
+      "defined": "apps/web/src/components/Header.svelte",
+      "tests": [
+        "e2e/web/tab-names.spec.ts › the tab menu renames, duplicates and closes",
+        "apps/web/tests/workspace-rename.test.ts › renaming a tab updates its name, the editor and the next save"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "tab-menu.duplicateTab",
+      "label": "Duplicate",
+      "surface": "tab",
+      "defined": "apps/web/src/components/Header.svelte",
+      "tests": [
+        "e2e/web/tab-names.spec.ts › the tab menu renames, duplicates and closes",
+        "apps/web/tests/workspace-rename.test.ts › Duplicate opens an unsaved copy named as a copy beside the tab"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "tab-menu.close",
+      "label": "Close",
+      "surface": "tab",
+      "defined": "apps/web/src/components/Header.svelte",
+      "tests": [
+        "e2e/web/tab-names.spec.ts › the tab menu renames, duplicates and closes"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "tab-menu.closeOtherTabs",
+      "label": "Close other tabs",
+      "surface": "tab",
+      "defined": "apps/web/src/components/Header.svelte",
+      "tests": [],
+      "status": "missing",
+      "note": "only its disabled state with one tab is asserted (tab-names.spec)"
+    },
+    {
+      "id": "tab-menu.closeTabsRight",
+      "label": "Close tabs to the right",
+      "surface": "tab",
+      "defined": "apps/web/src/components/Header.svelte",
+      "tests": [
+        "e2e/web/tab-names.spec.ts › Close tabs to the right closes only those",
+        "apps/web/tests/workspace-rename.test.ts › Close tabs to the right closes only those and stops at a Cancel"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "tab.activate",
+      "label": "click a tab",
+      "surface": "tab",
+      "defined": "apps/web/src/components/Header.svelte",
+      "tests": [
+        "e2e/web/shell.spec.ts › drag and drop, recent reopen, persistent tabs, and dirty close cancel"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "tab.close-button",
+      "label": "tab close button",
+      "surface": "tab",
+      "defined": "apps/web/src/components/Header.svelte",
+      "tests": [
+        "e2e/web/shell.spec.ts › drag and drop, recent reopen, persistent tabs, and dirty close cancel",
+        "e2e/web/pdf-shell-lifecycle.spec.ts › pdf tabs preserve edits and ask before discarding them"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "tab.middle-click-close",
+      "label": "middle click closes",
+      "surface": "tab",
+      "defined": "apps/web/src/components/Header.svelte",
+      "tests": [],
+      "status": "missing",
+      "manual": true
+    },
+    {
+      "id": "tab.delete-key-close",
+      "label": "Delete closes the focused tab",
+      "surface": "tab",
+      "defined": "apps/web/src/components/Header.svelte",
+      "tests": [],
+      "status": "missing",
+      "manual": true
+    },
+    {
+      "id": "tab.double-click-rename",
+      "label": "double click renames",
+      "surface": "tab",
+      "defined": "apps/web/src/components/Header.svelte",
+      "tests": [
+        "e2e/web/tab-names.spec.ts › a double click renames the tab and the page title",
+        "e2e/web/tab-names.spec.ts › Escape and an empty name keep the old name"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "tab.menu-key",
+      "label": "Shift+F10 / ContextMenu opens the tab menu",
+      "surface": "tab",
+      "defined": "apps/web/src/components/Header.svelte",
+      "tests": [
+        "e2e/web/tab-names.spec.ts › the tab menu renames, duplicates and closes"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "tab.drag-reorder",
+      "label": "drag a tab",
+      "surface": "tab",
+      "defined": "apps/web/src/components/Header.svelte",
+      "tests": [
+        "e2e/web/shell-basics.spec.ts › dragging a tab reorders the strip and keeps every editor mounted",
+        "apps/web/tests/workspace-tabs.test.ts › moving a tab reorders the strip but not the panels"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "tab.keyboard-reorder",
+      "label": "Ctrl+Shift+Arrow / Home / End moves a tab",
+      "surface": "tab",
+      "defined": "apps/web/src/components/Header.svelte",
+      "tests": [
+        "e2e/web/shell-basics.spec.ts › Ctrl+Shift+Arrow moves the focused tab and the order survives a reload"
+      ],
+      "status": "partial",
+      "manual": true,
+      "note": "Ctrl+Shift+Arrow is asserted; Ctrl+Shift+Home / End and the RTL flip are not"
+    },
+    {
+      "id": "tab.arrow-navigation",
+      "label": "Arrow / Home / End switch tabs",
+      "surface": "tab",
+      "defined": "apps/web/src/components/Header.svelte",
+      "tests": [],
+      "status": "missing",
+      "manual": true
+    },
+    {
+      "id": "tab.linked-chip",
+      "label": "Linked to <document>",
+      "surface": "tab",
+      "defined": "apps/web/src/components/Header.svelte",
+      "tests": [
+        "e2e/web/linked-tabs.spec.ts › Edit picture opens in a new tab, Save updates the picture in the design"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "shortcut.mod-o",
+      "label": "Ctrl/⌘+O (shell)",
+      "surface": "shortcut",
+      "defined": "apps/web/src/App.svelte",
+      "tests": [],
+      "status": "missing"
+    },
+    {
+      "id": "shortcut.mod-s",
+      "label": "Ctrl/⌘+S, Ctrl/⌘+Shift+S (shell)",
+      "surface": "shortcut",
+      "defined": "apps/web/src/App.svelte",
+      "tests": [
+        "e2e/web/shell.spec.ts › the Design card opens a 1080 × 1080 design at once",
+        "e2e/web/linked-tabs.spec.ts › Edit picture opens in a new tab, Save updates the picture in the design"
+      ],
+      "status": "partial",
+      "note": "Ctrl+Shift+S (Save As) from the shell is not asserted on its own"
+    },
+    {
+      "id": "shortcut.mod-p",
+      "label": "Ctrl/⌘+P (shell)",
+      "surface": "shortcut",
+      "defined": "apps/web/src/App.svelte",
+      "tests": [
+        "apps/web/tests/workspace-page-export.test.ts › Ctrl+P from the shell reaches an in-page editor as one print request"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "shortcut.mod-k",
+      "label": "Ctrl/⌘+K (shell)",
+      "surface": "shortcut",
+      "defined": "apps/web/src/App.svelte",
+      "tests": [
+        "e2e/web/i18n.spec.ts › Ctrl+K opens the command palette and runs a command"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "shortcut.mod-n",
+      "label": "Ctrl/⌘+N (app only)",
+      "surface": "shortcut",
+      "defined": "apps/web/src/App.svelte",
+      "tests": [],
+      "status": "missing"
+    },
+    {
+      "id": "shortcut.frame-mod-s",
+      "label": "Ctrl/⌘+S, Ctrl/⌘+Shift+S (in an editor frame)",
+      "surface": "shortcut",
+      "defined": "apps/web/src/editor-runtime.ts",
+      "tests": [
+        "e2e/web/sheets-csv-save.spec.ts › CSV Save warns, cancels and saves formula results"
+      ],
+      "status": "partial",
+      "note": "Ctrl+Shift+S from a frame is not asserted on its own"
+    },
+    {
+      "id": "shortcut.frame-mod-o",
+      "label": "Ctrl/⌘+O (in an editor frame)",
+      "surface": "shortcut",
+      "defined": "apps/web/src/editor-runtime.ts",
+      "tests": [],
+      "status": "missing"
+    },
+    {
+      "id": "shortcut.frame-mod-k",
+      "label": "Ctrl/⌘+K (in an editor frame)",
+      "surface": "shortcut",
+      "defined": "apps/web/src/editor-runtime.ts",
+      "tests": [
+        "e2e/web/i18n.spec.ts › Ctrl+K opens the command palette and runs a command",
+        "e2e/web/i18n.spec.ts › an editor's own Ctrl+K wins over the command palette"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "shortcut.frame-mod-n",
+      "label": "Ctrl/⌘+N (in an editor frame, app only)",
+      "surface": "shortcut",
+      "defined": "apps/web/src/editor-runtime.ts",
+      "tests": [],
+      "status": "missing"
+    },
+    {
+      "id": "shortcut.frame-mod-p",
+      "label": "Ctrl/⌘+P (in an editor frame)",
+      "surface": "shortcut",
+      "defined": "apps/web/src/editor-runtime.ts",
+      "tests": [
+        "e2e/web/docs-commands.spec.ts › Docs print shortcut reaches browser printing from the editor and the page preview"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "file-menu.new",
+      "label": "New",
+      "surface": "file",
+      "defined": "packages/ui/src/FileMenu.svelte",
+      "tests": [
+        "e2e/web/file-menu-actions.spec.ts › every File entry of",
+        "e2e/web/file-new-open.spec.ts › File New opens a new document in Docs and Code & Text",
+        "apps/web/tests/workspace-file-menu.test.ts › File New opens a blank document of the tab"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "file-menu.newFromTemplate",
+      "label": "New from template…",
+      "surface": "file",
+      "defined": "packages/ui/src/FileMenu.svelte",
+      "tests": [
+        "apps/web/tests/workspace-file-menu.test.ts › New from template opens video templates",
+        "apps/web/tests/workspace-file-menu.test.ts › File New from template opens the scene list in a new 3D tab",
+        "e2e/web/file-menu-actions.spec.ts › every File entry of"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "file-menu.newFromAsset",
+      "label": "New from asset…",
+      "surface": "file",
+      "defined": "packages/ui/src/FileMenu.svelte",
+      "tests": [
+        "apps/web/tests/workspace-file-menu.test.ts › File New from asset in an SVG tab opens the SVG assets dialog",
+        "e2e/web/svg.spec.ts › File › New from asset in the SVG Vector editor opens an asset in a new SVG tab"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "file-menu.open",
+      "label": "Open…",
+      "surface": "file",
+      "defined": "packages/ui/src/FileMenu.svelte",
+      "tests": [
+        "e2e/web/file-menu.spec.ts › File > Open asks for a file from inside an editor",
+        "e2e/web/file-menu-actions.spec.ts › every File entry of"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "file-menu.openWith",
+      "label": "Open with",
+      "surface": "file",
+      "defined": "packages/ui/src/FileMenu.svelte",
+      "tests": [
+        "e2e/web/file-new-open.spec.ts › File Open with switches a Markdown tab to Docs",
+        "e2e/web/file-new-open.spec.ts › Open with opens a recent CSV in Code & Text and remembers it",
+        "e2e/web/file-menu-actions.spec.ts › every File entry of"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "file-menu.save",
+      "label": "Save",
+      "surface": "file",
+      "defined": "packages/ui/src/FileMenu.svelte",
+      "tests": [
+        "e2e/web/file-menu-actions.spec.ts › every File entry of"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "file-menu.saveAs",
+      "label": "Save As…",
+      "surface": "file",
+      "defined": "packages/ui/src/FileMenu.svelte",
+      "tests": [
+        "e2e/web/file-menu-actions.spec.ts › every File entry of",
+        "apps/web/tests/workspace-save-as.test.ts › a cross-format Save As reopens the tab on the saved file",
+        "apps/web/tests/workspace-save-as.test.ts › a Save As in an export format writes the file and leaves the tab as it was"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "file-menu.rename",
+      "label": "Rename…",
+      "surface": "file",
+      "defined": "packages/ui/src/FileMenu.svelte",
+      "tests": [
+        "e2e/web/tab-names.spec.ts › File › Rename renames the tab"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "editor-command.save",
+      "surface": "editor-command",
+      "defined": "apps/web/src/protocol.ts",
+      "tests": [
+        "e2e/web/file-menu-actions.spec.ts › every File entry of",
+        "e2e/web/sheets-csv-save.spec.ts › CSV Save warns, cancels and saves formula results"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "editor-command.save-as",
+      "surface": "editor-command",
+      "defined": "apps/web/src/protocol.ts",
+      "tests": [
+        "e2e/web/file-menu-actions.spec.ts › every File entry of"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "editor-command.open",
+      "surface": "editor-command",
+      "defined": "apps/web/src/protocol.ts",
+      "tests": [
+        "e2e/web/file-menu.spec.ts › File > Open asks for a file from inside an editor"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "editor-command.home",
+      "surface": "editor-command",
+      "defined": "apps/web/src/protocol.ts",
+      "tests": [],
+      "status": "missing",
+      "note": "no editor dispatches gladoffice-home-request (apps/web/src/editor-runtime.ts listens for it): possibly dead"
+    },
+    {
+      "id": "editor-command.palette",
+      "surface": "editor-command",
+      "defined": "apps/web/src/protocol.ts",
+      "tests": [
+        "e2e/web/i18n.spec.ts › Ctrl+K opens the command palette and runs a command"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "editor-command.music-library",
+      "surface": "editor-command",
+      "defined": "apps/web/src/protocol.ts",
+      "tests": [
+        "e2e/web/music-library.spec.ts › the music library opens from the music editor's File menu"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "editor-command.rename",
+      "surface": "editor-command",
+      "defined": "apps/web/src/protocol.ts",
+      "tests": [
+        "e2e/web/tab-names.spec.ts › File › Rename renames the tab"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "editor-command.new",
+      "surface": "editor-command",
+      "defined": "apps/web/src/protocol.ts",
+      "tests": [
+        "apps/web/tests/editor-runtime-file-menu.test.ts › New, New from template and Open with reach the shell from an editor frame",
+        "apps/web/tests/workspace-file-menu.test.ts › File New opens a blank document of the tab"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "editor-command.new-from-template",
+      "surface": "editor-command",
+      "defined": "apps/web/src/protocol.ts",
+      "tests": [
+        "apps/web/tests/editor-runtime-file-menu.test.ts › New, New from template and Open with reach the shell from an editor frame",
+        "apps/web/tests/workspace-file-menu.test.ts › File New from template opens the scene list in a new 3D tab"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "editor-message.export",
+      "label": "an export saved through the shell",
+      "surface": "editor-command",
+      "defined": "apps/web/src/protocol.ts",
+      "tests": [
+        "e2e/web/shell-exports.spec.ts › Docs Export HTML goes through the shell and stays out of recent files",
+        "apps/web/tests/workspace-page-export.test.ts › a page editor exports through the shell export, never a save"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "editor-message.new-document",
+      "label": "a new document of a kind",
+      "surface": "editor-command",
+      "defined": "apps/web/src/protocol.ts",
+      "tests": [
+        "e2e/web/shell-basics.spec.ts › an editor can ask the shell for a new document"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "editor-message.open-linked",
+      "label": "a part opened in a linked tab",
+      "surface": "editor-command",
+      "defined": "apps/web/src/protocol.ts",
+      "tests": [
+        "e2e/web/linked-tabs.spec.ts › Edit picture opens in a new tab, Save updates the picture in the design",
+        "apps/web/tests/linked-tabs.test.ts › closing the host turns the linked tab into an ordinary unsaved tab"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "editor-message.open-with",
+      "label": "reopen in another editor",
+      "surface": "editor-command",
+      "defined": "apps/web/src/protocol.ts",
+      "tests": [
+        "e2e/web/file-new-open.spec.ts › File Open with switches a Markdown tab to Docs",
+        "apps/web/tests/editor-runtime-file-menu.test.ts › New, New from template and Open with reach the shell from an editor frame"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "editor-message.dropped-files",
+      "label": "files dropped on an editor",
+      "surface": "editor-command",
+      "defined": "apps/web/src/protocol.ts",
+      "tests": [
+        "apps/web/tests/editor-runtime-drop-zone.test.ts › the island runtime leaves a drop on a file drop zone to the zone"
+      ],
+      "status": "partial",
+      "manual": true,
+      "note": "only the drop-zone hand-off is asserted; a file dropped on an editor opening in a tab is not"
+    },
+    {
+      "id": "topbar.theme-button",
+      "label": "Theme: light / dark",
+      "surface": "settings",
+      "defined": "apps/web/src/components/TopBar.svelte",
+      "tests": [
+        "e2e/web/shell.spec.ts › settings stay local and AI settings require explicit intent",
+        "e2e/web/theme.spec.ts › a chosen theme is remembered across reloads"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "topbar.ai-button",
+      "label": "AI settings",
+      "surface": "settings",
+      "defined": "apps/web/src/components/TopBar.svelte",
+      "tests": [
+        "e2e/web/shell.spec.ts › settings stay local and AI settings require explicit intent",
+        "apps/web/tests/components/top-bar.test.ts › the top bar brand, AI settings and About are links that handle only a plain click"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "topbar.about-button",
+      "label": "About GladOffice",
+      "surface": "settings",
+      "defined": "apps/web/src/components/TopBar.svelte",
+      "tests": [
+        "e2e/web/shell-basics.spec.ts › About GladOffice shows the version",
+        "e2e/web/site-pages.spec.ts › a click outside the About dialog closes it, in the app and on a static page"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "topbar.github-link",
+      "label": "GitHub",
+      "surface": "settings",
+      "defined": "apps/web/src/components/TopBar.svelte",
+      "tests": [
+        "e2e/web/site-pages.spec.ts › the GitHub link is in the top bar from 640 px and in the site links"
+      ],
+      "status": "exempt",
+      "note": "an outside link in a new tab"
+    },
+    {
+      "id": "topbar.site-nav-theme-item",
+      "label": "theme switch in the site links (phone)",
+      "surface": "settings",
+      "defined": "apps/web/src/components/TopBar.svelte",
+      "tests": [
+        "e2e/web/site-pages.spec.ts › on a phone About and the theme switch are in the site links"
+      ],
+      "status": "partial",
+      "note": "shown with its name; that a click switches the theme is not asserted"
+    },
+    {
+      "id": "topbar.site-nav-about",
+      "label": "About in the site links (phone)",
+      "surface": "settings",
+      "defined": "apps/web/src/components/TopBar.svelte",
+      "tests": [
+        "e2e/web/site-pages.spec.ts › on a phone About and the theme switch are in the site links"
+      ],
+      "status": "partial",
+      "note": "shown with its name; that a click opens About is not asserted"
+    },
+    {
+      "id": "topbar.site-nav-github",
+      "label": "GitHub in the site links",
+      "surface": "settings",
+      "defined": "apps/web/src/components/TopBar.svelte",
+      "tests": [
+        "e2e/web/site-pages.spec.ts › the GitHub link is in the top bar from 640 px and in the site links"
+      ],
+      "status": "exempt",
+      "note": "an outside link in a new tab"
+    },
+    {
+      "id": "topbar.brand-home",
+      "label": "GladOffice home",
+      "surface": "settings",
+      "defined": "apps/web/src/components/TopBar.svelte",
+      "tests": [
+        "apps/web/tests/components/top-bar.test.ts › the top bar brand, AI settings and About are links that handle only a plain click",
+        "e2e/web/shell.spec.ts › drag and drop, recent reopen, persistent tabs, and dirty close cancel"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "topbar.site-nav-links",
+      "label": "site navigation links (static pages)",
+      "surface": "settings",
+      "defined": "apps/web/src/components/TopBar.svelte",
+      "tests": [
+        "e2e/web/site-pages.spec.ts › static top bar navigation works on desktop and folds into a keyboard and touch menu on phones"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "settings.language",
+      "label": "Language",
+      "surface": "settings",
+      "defined": "apps/web/src/components/LanguageMenu.svelte",
+      "tests": [
+        "e2e/web/i18n.spec.ts › a chosen language switches live and is remembered",
+        "e2e/web/i18n.spec.ts › switching language keeps unsaved work in place and updates the editor",
+        "apps/web/tests/components/language-menu.test.ts › choosing a language from the keyboard closes the menu and keeps it closed"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "settings.language-static",
+      "label": "Language (static pages)",
+      "surface": "settings",
+      "defined": "apps/web/src/components/LanguageMenu.svelte",
+      "tests": [
+        "e2e/web/site-pages.spec.ts › the site language dropdown navigates the same page with and without JavaScript"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "settings.theme-static",
+      "label": "Theme (static pages)",
+      "surface": "settings",
+      "defined": "apps/web/src/lib/theme.svelte.ts",
+      "tests": [
+        "e2e/web/site-pages.spec.ts › static page themes follow the system and share explicit choices with the app"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "settings.ai-close",
+      "label": "Close AI settings",
+      "surface": "settings",
+      "defined": "apps/web/src/components/AiDialog.svelte",
+      "tests": [
+        "e2e/web/shell.spec.ts › settings stay local and AI settings require explicit intent"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "settings.about-close",
+      "label": "Close (About)",
+      "surface": "settings",
+      "defined": "apps/web/src/components/AboutDialog.svelte",
+      "tests": [
+        "e2e/web/site-pages.spec.ts › a click outside the About dialog closes it, in the app and on a static page"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "settings.about-remove-offline",
+      "label": "Remove offline files",
+      "surface": "settings",
+      "defined": "apps/web/src/components/AboutDialog.svelte",
+      "tests": [
+        "e2e/web/convert-offline.spec.ts › a doc opens offline after the converter was used once"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "settings.about-install",
+      "label": "Install / Updates and storage (from About)",
+      "surface": "settings",
+      "defined": "apps/web/src/components/AboutDialog.svelte",
+      "tests": [
+        "e2e/web/install-guide.spec.ts › About's Install is a link to #/install and Back closes the dialog"
+      ],
+      "status": "partial",
+      "manual": true,
+      "note": "the web Install link is asserted; the desktop Updates and storage link is not"
+    },
+    {
+      "id": "ai-settings.settings",
+      "label": "Save (provider, key, model)",
+      "surface": "settings",
+      "defined": "packages/ai-web/src/panel.ts",
+      "tests": [
+        "e2e/web/narrow-shell-dialogs.spec.ts › Shell phone AI settings apply and forget a custom provider",
+        "packages/ai-web/tests/configuration-change.test.ts › tells listeners when a key is saved and when it is forgotten",
+        "packages/ai-web/tests/provider-settings.test.ts › a preset saves its own address even when the endpoint field is empty"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ai-settings.forget",
+      "label": "Forget",
+      "surface": "settings",
+      "defined": "packages/ai-web/src/panel.ts",
+      "tests": [
+        "packages/ai-web/tests/panel-storage.test.ts › clears visible credentials immediately and never claims deletion when Forget fails",
+        "e2e/web/ai-visibility.spec.ts › AI hides again once the key is forgotten, also in newly opened editors"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ai-settings.test",
+      "label": "Test connection",
+      "surface": "settings",
+      "defined": "packages/ai-web/src/panel.ts",
+      "tests": [
+        "packages/ai-web/tests/panel-hosts.test.ts › a custom endpoint on a host the page does not allow says to add it and reload"
+      ],
+      "status": "partial",
+      "note": "only the blocked-host case is asserted; a reachable and a failing provider answer are not"
+    },
+    {
+      "id": "ai-settings.instructions-save",
+      "label": "Save instructions",
+      "surface": "settings",
+      "defined": "packages/ai-web/src/panel.ts",
+      "tests": [
+        "packages/ai-web/tests/instructions.test.ts › the settings dialog edits the active editor's instructions"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ai-settings.hosts",
+      "label": "Allowed hosts",
+      "surface": "settings",
+      "defined": "packages/ai-web/src/panel.ts",
+      "tests": [
+        "packages/ai-web/tests/panel-hosts.test.ts › the hosts field saves valid hosts in this browser and says they need a reload"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "ai-settings.provider",
+      "label": "Provider",
+      "surface": "settings",
+      "defined": "packages/ai-web/src/panel.ts",
+      "tests": [
+        "packages/ai-web/tests/provider-settings.test.ts › presets fill the base URL and suggest model ids",
+        "packages/ai-web/tests/provider-settings.test.ts › changing the provider keeps the key"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "ai-settings.thinking",
+      "label": "Thinking",
+      "surface": "settings",
+      "defined": "packages/ai-web/src/panel.ts",
+      "tests": [
+        "packages/ai-web/tests/provider-settings.test.ts › the settings dialog offers Auto, Always on and Always off and keeps the old box"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "agent-dock.toggle",
+      "label": "Agent dock button",
+      "surface": "agent-dock",
+      "defined": "apps/web/src/components/Header.svelte",
+      "tests": [
+        "e2e/web/agent-dock.spec.ts › no agent dock or toggle exists until a provider is configured",
+        "e2e/web/agent-dock.spec.ts › the agent dock runs a mocked Docs edit and undoes the whole run"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "agent-dock.close",
+      "label": "Close (dock)",
+      "surface": "agent-dock",
+      "defined": "apps/web/src/components/AgentDock.svelte",
+      "tests": [
+        "apps/web/tests/components/agent-dock.test.ts › an explicit open focuses the composer; Escape closes and returns focus"
+      ],
+      "status": "partial",
+      "manual": true,
+      "note": "Escape is asserted; the close button in the note row (no agent session) is not"
+    },
+    {
+      "id": "agent-dock.new-chat",
+      "label": "New chat",
+      "surface": "agent-dock",
+      "defined": "apps/web/src/components/AgentDock.svelte",
+      "tests": [
+        "e2e/web/agent-dock.spec.ts › New chat clears the conversation and keeps Undo run",
+        "apps/web/tests/components/agent-dock.test.ts › New chat in the dock footer clears the transcript and keeps the draft"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "agent-dock.settings",
+      "label": "AI settings (dock footer)",
+      "surface": "agent-dock",
+      "defined": "apps/web/src/components/AgentDock.svelte",
+      "tests": [],
+      "status": "missing",
+      "manual": true
+    },
+    {
+      "id": "agent-dock.style-picker",
+      "label": "Choose a style (dock)",
+      "surface": "agent-dock",
+      "defined": "apps/web/src/components/AgentDock.svelte",
+      "tests": [],
+      "status": "missing",
+      "manual": true
+    },
+    {
+      "id": "agent-dock.attach",
+      "label": "Attach (dock)",
+      "surface": "agent-dock",
+      "defined": "apps/web/src/components/AgentDock.svelte",
+      "tests": [
+        "apps/web/tests/components/agent-dock.test.ts › the attach button registers picked files with the tab session registry"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "agent-dock.per-tab",
+      "label": "conversation per tab",
+      "surface": "agent-dock",
+      "defined": "apps/web/src/components/AgentDock.svelte",
+      "tests": [
+        "e2e/web/agent-dock.spec.ts › each tab keeps its own agent conversation and closing a tab disposes it"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "dialog.close-cancel",
+      "label": "Save your changes? › Cancel",
+      "surface": "dialog",
+      "defined": "apps/web/src/components/Dialogs.svelte",
+      "tests": [
+        "e2e/web/shell.spec.ts › drag and drop, recent reopen, persistent tabs, and dirty close cancel",
+        "e2e/web/pdf-shell-lifecycle.spec.ts › pdf tabs preserve edits and ask before discarding them"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "dialog.close-discard",
+      "label": "Save your changes? › Discard changes",
+      "surface": "dialog",
+      "defined": "apps/web/src/components/Dialogs.svelte",
+      "tests": [
+        "e2e/web/tab-names.spec.ts › the tab menu renames, duplicates and closes",
+        "e2e/web/pdf-shell-lifecycle.spec.ts › pdf tabs preserve edits and ask before discarding them"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "dialog.close-save",
+      "label": "Save your changes? › Save",
+      "surface": "dialog",
+      "defined": "apps/web/src/components/Dialogs.svelte",
+      "tests": [],
+      "status": "missing",
+      "manual": true
+    },
+    {
+      "id": "dialog.save-continue",
+      "label": "Continue saving",
+      "surface": "dialog",
+      "defined": "apps/web/src/components/Dialogs.svelte",
+      "tests": [
+        "apps/web/tests/save-gesture.test.ts › a second save gesture request cancels the first instead of leaving it pending",
+        "apps/web/tests/save-intent.test.ts › requests a real continuation click when slow serialization exhausts activation"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "dialog.confirm",
+      "label": "confirm dialog (e.g. Clear history)",
+      "surface": "dialog",
+      "defined": "apps/web/src/components/Dialogs.svelte",
+      "tests": [
+        "e2e/web/shell-basics.spec.ts › Clear history asks first, then empties the recent files",
+        "apps/web/tests/save-gesture.test.ts › answering a confirm question clears it from the dialog store"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "dialog.bridge-allow",
+      "label": "Allow (outside AI)",
+      "surface": "dialog",
+      "defined": "apps/web/src/components/Dialogs.svelte",
+      "tests": [
+        "e2e/web/page-bridge.spec.ts › an outside client edits a document through the page bridge"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "dialog.bridge-deny",
+      "label": "Deny (outside AI)",
+      "surface": "dialog",
+      "defined": "apps/web/src/components/Dialogs.svelte",
+      "tests": [
+        "e2e/web/page-bridge.spec.ts › the page bridge ignores another origin and another frame"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "dialog.save-format",
+      "label": "Save as type › Save",
+      "surface": "dialog",
+      "defined": "apps/web/src/components/Dialogs.svelte",
+      "tests": [
+        "apps/web/tests/workspace-save-as.test.ts › Save never asks for a type and a closed chooser cancels without serializing",
+        "e2e/web/file-menu-actions.spec.ts › every File entry of"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "header.bridge-disconnect",
+      "label": "Disconnect (outside AI)",
+      "surface": "dialog",
+      "defined": "apps/web/src/components/Header.svelte",
+      "tests": [
+        "e2e/web/page-bridge.spec.ts › an outside client edits a document through the page bridge"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "notice.dismiss",
+      "label": "Dismiss (notice)",
+      "surface": "notice",
+      "defined": "apps/web/src/components/Notices.svelte",
+      "tests": [
+        "apps/web/tests/notices.test.ts › one asked to stay waits to be dismissed"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "notice.recovery-actions",
+      "label": "Restore / Discard (recovery notice)",
+      "surface": "notice",
+      "defined": "apps/web/src/components/Notices.svelte",
+      "tests": [
+        "apps/web/tests/workspace-recovery.test.ts › recovery copies no tab claims are offered in one notice, to restore or discard",
+        "apps/web/tests/workspace-recovery.test.ts › a declined recovery copy is not restored after a reload"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "notice.report",
+      "label": "Report on GitHub",
+      "surface": "notice",
+      "defined": "apps/web/src/components/ErrorReport.svelte",
+      "tests": [
+        "apps/web/tests/components/error-report-ui.test.ts › the report notice links to the prefilled issue page in a new tab",
+        "apps/web/tests/components/error-report-ui.test.ts › the failure panel opens the issue page and copies a report with the editor's stack"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "panel.retry",
+      "label": "Try again (editor failed)",
+      "surface": "tab",
+      "defined": "apps/web/src/components/EditorPanel.svelte",
+      "tests": [
+        "e2e/web/shell-basics.spec.ts › an editor that does not start offers Try again"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "panel.crash-retry",
+      "label": "Try again (crashed shell part)",
+      "surface": "tab",
+      "defined": "apps/web/src/components/CrashBoundary.svelte",
+      "tests": [
+        "apps/web/tests/components/error-report-ui.test.ts › a crashed part of the shell shows the crash panel and recovers with Try again"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "panel.editor-choice",
+      "label": "Edit as … (editor choice strip)",
+      "surface": "tab",
+      "defined": "apps/web/src/components/EditorChoiceStrip.svelte",
+      "tests": [
+        "e2e/web/shell-editor-choice.spec.ts › a Markdown tab switches between source and document editing",
+        "e2e/web/shell-editor-choice.spec.ts › a CSV opens in Sheets and switches to text with a table preview"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "panel.editor-choice-dismiss",
+      "label": "Dismiss (editor choice strip)",
+      "surface": "tab",
+      "defined": "apps/web/src/components/EditorChoiceStrip.svelte",
+      "tests": [],
+      "status": "missing",
+      "manual": true
+    },
+    {
+      "id": "panel.import-details",
+      "label": "Details (import strip)",
+      "surface": "tab",
+      "defined": "apps/web/src/components/ImportStrip.svelte",
+      "tests": [
+        "e2e/web/slides-import.spec.ts › a pptx with features the editor cannot edit yet opens in Slides and lists them"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "panel.import-dismiss",
+      "label": "Dismiss (import strip)",
+      "surface": "tab",
+      "defined": "apps/web/src/components/ImportStrip.svelte",
+      "tests": [],
+      "status": "missing",
+      "manual": true
+    },
+    {
+      "id": "install.open",
+      "label": "Install (open / close)",
+      "surface": "settings",
+      "defined": "apps/web/src/components/InstallDialog.svelte",
+      "tests": [
+        "e2e/web/install-guide.spec.ts › the #/install address opens the Install dialog over Home",
+        "apps/web/tests/components/install-route.test.ts › opening Install adds #/install, and closing it returns to the address it was opened over"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "install.install-as",
+      "label": "Install (light / full)",
+      "surface": "settings",
+      "defined": "apps/web/src/components/InstallDialog.svelte",
+      "tests": [
+        "e2e/web/install-guide.spec.ts › without an install prompt the install buttons show the reader"
+      ],
+      "status": "partial",
+      "manual": true,
+      "note": "only the no-prompt fallback is asserted; the browser install prompt path is not"
+    },
+    {
+      "id": "install.offline-mode",
+      "label": "Full / light switch",
+      "surface": "settings",
+      "defined": "apps/web/src/components/InstallDialog.svelte",
+      "tests": [
+        "e2e/web/install-guide.spec.ts › the installed app shows the full and light switch",
+        "apps/web/tests/install-offer.test.ts › the offline choice survives blocked storage"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "install.full-download",
+      "label": "Download everything / Cancel",
+      "surface": "settings",
+      "defined": "apps/web/src/components/InstallDialog.svelte",
+      "tests": [
+        "e2e/web/install-guide.spec.ts › the full web app downloads every feature with progress and Cancel"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "install.full-download-retry",
+      "label": "Try again (full download failed)",
+      "surface": "settings",
+      "defined": "apps/web/src/components/InstallDialog.svelte",
+      "tests": [],
+      "status": "missing",
+      "manual": true
+    },
+    {
+      "id": "install.install-clear-offline",
+      "label": "Clear offline downloads",
+      "surface": "settings",
+      "defined": "apps/web/src/components/StorageSection.svelte",
+      "tests": [
+        "e2e/web/install-guide.spec.ts › clearing offline downloads keeps a recovery copy"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "install.install-clear-all",
+      "label": "Clear all data",
+      "surface": "settings",
+      "defined": "apps/web/src/components/StorageSection.svelte",
+      "tests": [
+        "e2e/web/install-guide.spec.ts › clearing all data removes the recovery copy after the confirmation"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "install.install-clear-all-confirm-button",
+      "label": "Clear all data › confirm",
+      "surface": "settings",
+      "defined": "apps/web/src/components/StorageSection.svelte",
+      "tests": [
+        "e2e/web/install-guide.spec.ts › clearing all data removes the recovery copy after the confirmation"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "desktop.updates-check",
+      "label": "Check for updates",
+      "surface": "settings",
+      "defined": "apps/web/src/components/AppUpdatesDialog.svelte",
+      "tests": [
+        "apps/web/tests/components/app-updates-dialog.test.ts › the update setting and a check for updates go to the app, and an update found can be installed"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "desktop.updates-action",
+      "label": "Download / Install update",
+      "surface": "settings",
+      "defined": "apps/web/src/components/AppUpdatesDialog.svelte",
+      "tests": [
+        "apps/web/tests/components/app-updates-dialog.test.ts › the update setting and a check for updates go to the app, and an update found can be installed"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "desktop.updates-mode",
+      "label": "Update setting",
+      "surface": "settings",
+      "defined": "apps/web/src/components/AppUpdatesDialog.svelte",
+      "tests": [
+        "apps/web/tests/components/app-updates-dialog.test.ts › the update setting and a check for updates go to the app, and an update found can be installed"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "desktop.clear-cache",
+      "label": "Clear cached files",
+      "surface": "settings",
+      "defined": "apps/web/src/components/AppUpdatesDialog.svelte",
+      "tests": [
+        "apps/web/tests/components/app-updates-dialog.test.ts › clearing cached files asks the app and says how much it freed"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "desktop.window-buttons",
+      "label": "Minimize / Maximize / Close",
+      "surface": "settings",
+      "defined": "apps/web/src/components/WindowControls.svelte",
+      "tests": [
+        "apps/web/tests/components/window-controls.test.ts › the window buttons minimize, maximize and close the window",
+        "apps/web/tests/components/window-controls.test.ts › the maximize button reads Restore while the window is maximized"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "drop.files",
+      "label": "drop files on the window",
+      "surface": "drop",
+      "defined": "apps/web/src/components/DropOverlay.svelte",
+      "tests": [
+        "e2e/web/shell.spec.ts › drag and drop, recent reopen, persistent tabs, and dirty close cancel",
+        "e2e/web/shell.spec.ts › unsupported drops are reported without opening an empty editor",
+        "apps/web/tests/components/drop-overlay.test.ts › shell drop overlay lets a drop reach a file drop zone"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "drop.already-open",
+      "label": "open a file already open",
+      "surface": "drop",
+      "defined": "apps/web/src/lib/workspace/open.ts",
+      "tests": [
+        "e2e/web/shell-basics.spec.ts › opening a file that is already open switches to its tab",
+        "e2e/web/shell-basics.spec.ts › picking a file that is already open switches to its tab"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "drop.unknown-file",
+      "label": "open a file of an unknown type",
+      "surface": "drop",
+      "defined": "apps/web/src/lib/workspace/open.ts",
+      "tests": [
+        "e2e/web/unknown-file.spec.ts › a binary file with an unknown extension opens as hex with the notice",
+        "e2e/web/unknown-file.spec.ts › a PNG named .dat opens in Picture with a notice"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "open-with.launch",
+      "label": "files handed over by the OS (installed app launch queue / desktop open-with)",
+      "surface": "drop",
+      "defined": "apps/web/src/lib/workspace/open.ts",
+      "tests": [],
+      "status": "missing",
+      "manual": true
+    },
+    {
+      "id": "route.new-link",
+      "label": "#/new/<type>",
+      "surface": "address",
+      "defined": "apps/web/src/new-links.ts",
+      "tests": [
+        "e2e/web/new-links.spec.ts › a new link typed in the address bar opens a document in the open app",
+        "e2e/web/new-links.spec.ts › an unknown /new type opens Home",
+        "apps/web/tests/new-links.test.ts › new links name a document and its first format"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "route.template",
+      "label": "/new?template=",
+      "surface": "address",
+      "defined": "apps/web/src/deep-links.ts",
+      "tests": [
+        "e2e/web/deep-links.spec.ts › /new?template= opens a document from the template",
+        "e2e/web/deep-links.spec.ts › an unknown template opens Home with a notice"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "route.format-style",
+      "label": "/new?format=&style=",
+      "surface": "address",
+      "defined": "apps/web/src/deep-links.ts",
+      "tests": [
+        "e2e/web/deep-links.spec.ts › /new?format=poster&style= opens a blank poster in the style"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "route.lang",
+      "label": "?lang=",
+      "surface": "address",
+      "defined": "apps/web/src/deep-links.ts",
+      "tests": [
+        "e2e/web/deep-links.spec.ts › lang overrides a stored choice and leaves the address"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "route.convert",
+      "label": "#/convert?to=&from=",
+      "surface": "address",
+      "defined": "apps/web/src/convert-route.ts",
+      "tests": [
+        "e2e/web/batch-convert.spec.ts › #/convert?to=pdf preselects PDF for all",
+        "e2e/web/batch-convert.spec.ts › /convert?to=pdf opens Batch convert with PDF chosen"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "route.template-link",
+      "label": "#/templates/… link",
+      "surface": "address",
+      "defined": "apps/web/src/App.svelte",
+      "tests": [
+        "e2e/web/shell.spec.ts › a template link opens its preview"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "route.music-library",
+      "label": "#/music-library",
+      "surface": "address",
+      "defined": "apps/web/src/lib/music-library.svelte.ts",
+      "tests": [
+        "apps/web/tests/components/music-library.test.ts › the shell opens the library at an address with parameters and keeps them current",
+        "apps/web/tests/components/music-library.test.ts › Open makes a new music tab from a copy, in place of the library in the history"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "route.dialogs",
+      "label": "#/ai-settings and #/about",
+      "surface": "address",
+      "defined": "apps/web/src/lib/ui.svelte.ts",
+      "tests": [],
+      "status": "missing",
+      "manual": true
+    },
+    {
+      "id": "route.tab-back-forward",
+      "label": "Back / Forward between tabs and Home",
+      "surface": "address",
+      "defined": "apps/web/src/App.svelte",
+      "tests": [
+        "e2e/web/session-recovery.spec.ts › a Home hash navigation during session recovery stays on Home"
+      ],
+      "status": "partial",
+      "manual": true,
+      "note": "only Home during recovery is asserted; Back to a tab is not"
+    },
+    {
+      "id": "session.restore",
+      "label": "reopen the last session",
+      "surface": "address",
+      "defined": "apps/web/src/lib/workspace/state.svelte.ts",
+      "tests": [
+        "apps/web/tests/workspace-recovery.test.ts › session recovery follows the startup route or saved active tab without navigation",
+        "e2e/web/data-safety.spec.ts › an unsaved edit survives a browser crash"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "window.leave-guard",
+      "label": "leave the page with unsaved work",
+      "surface": "address",
+      "defined": "apps/web/src/lib/workspace/state.svelte.ts",
+      "tests": [
+        "e2e/web/shell-basics.spec.ts › unsaved work marks the window title, guards leaving, and a save says where it went"
+      ],
+      "status": "covered",
+      "manual": true
+    }
+  ]
+}
