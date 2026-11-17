@@ -72,6 +72,16 @@ describe('convert map core', () => {
     api.destroy()
   })
 
+  it('a target that is not visible gets no arrow', () => {
+    const { map, api, click } = setup()
+    const pdf = map.querySelector<HTMLElement>('.cmap-node[data-ext="pdf"]')!
+    pdf.checkVisibility = () => false
+    click('docx')
+    expect(map.querySelectorAll('path.a')).toHaveLength(0)
+    expect(pdf.classList.contains('is-to')).toBe(true)
+    api.destroy()
+  })
+
   it('a narrow screen draws no arrows', () => {
     const { map, api, click } = setup(true)
     click('docx')

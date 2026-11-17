@@ -940,8 +940,9 @@ Acceptance:
   category's box in category order`.
 - Unit (`packages/ui/tests/convert-map-core.test.ts`): `choosing a format marks it and its
   targets and choosing it again clears`, `an arrow goes to each target in another box and a
-  two-way target gets a head at both ends`, `a narrow screen draws no arrows`, `a click the
-  host picks does not choose`.
+  two-way target gets a head at both ends`, `a target that is not visible gets no arrow` (one
+  in the closed "More categories"), `a narrow screen draws no arrows`, `a click the host picks
+  does not choose`.
 - Unit (`apps/web/tests/convert-map-data.test.ts`): `the map's pairs are the table's real
   targets with other spellings merged`, `listed files limit the map to their formats and
   targets`.

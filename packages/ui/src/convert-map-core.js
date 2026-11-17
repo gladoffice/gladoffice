@@ -44,8 +44,9 @@ export function mountConvertMap(o) {
       const t = node(to)
       // a neighbour in the same box has its ring; an arrow there would hide under the chips
       if (!t || t.closest('.cmap-box') === own) continue
+      // a target in a folded part of the map (a closed <details>) is not drawn to
+      if (t.checkVisibility && !t.checkVisibility()) continue
       const r = t.getBoundingClientRect()
-      // a target in a folded part of the map has no box to point at
       if (!r.width) continue
       const cx = r.left + r.width / 2 - box.left
       const cy = r.top + r.height / 2 - box.top
