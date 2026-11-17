@@ -2645,9 +2645,11 @@ Acceptance:
 - `the File button is the kind colour at rest and on hover in <theme>`
   (`e2e/web/file-button-colour.spec.ts`), every editor and viewer.
 - `the document canvas stays light in dark mode: <kind>`: Docs, Sheets and PDF in
-  `e2e/web/document-canvas-light.spec.ts`, Slides and Design in
-  `e2e/web/artboard-canvas-light.spec.ts`.
-- `artboard dark chrome uses the neutral greys` (`packages/artboard` unit test).
+  `e2e/web/document-canvas-light.spec.ts`; Slides and Design in
+  `e2e/web/artboard-canvas-light.spec.ts` (the page's pixels are the same in both themes).
+- `artboard dark chrome uses the neutral greys` (`packages/artboard/src/theme.test.ts`):
+  every var() in the artboard theme falls back to its shared token's value, so the
+  greys hold where tokens.css is not loaded (dev harness, print and audience windows).
 
 ## Stored data from older versions
 

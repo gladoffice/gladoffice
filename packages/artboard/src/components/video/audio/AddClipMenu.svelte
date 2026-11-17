@@ -463,17 +463,13 @@
     display: flex;
     max-height: min(28rem, calc(100dvh - 1rem));
     flex-direction: column;
-    border-radius: 0.75rem;
-    border-style: solid;
-    border-width: 1px;
-    border-color: var(--color-ink-100);
+    border-radius: 8px;
+    border: 1px solid var(--ab-border);
     background-color: var(--color-surface);
     padding: 0.5rem;
     font-size: 0.875rem;
     line-height: calc(1.25 / 0.875);
-    box-shadow:
-      0 20px 25px -5px var(--ab-black-10),
-      0 8px 10px -6px var(--ab-black-10);
+    box-shadow: var(--ab-shadow-menu);
   }
 
   .menu-title {
