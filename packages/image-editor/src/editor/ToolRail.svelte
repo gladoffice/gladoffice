@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import '@gladoffice/ui/menu-bar.css'
   import { ArrowLeftRight, RotateCcw } from '../vendor/lucide/icons'
   import Icon from '../Icon.svelte'
   import { resetColors, swapColors } from './commands'
@@ -16,6 +17,7 @@
     <div class="pe-group">
       <button
         type="button"
+        class="gladoffice-tool-button"
         aria-label={ed.t(shown.name)}
         title={`${ed.t(shown.name)} (${group.group.letter})`}
         aria-pressed={ed.activeGroup === group.group.id}
@@ -28,7 +30,7 @@
         oncontextmenu={(e) => {
           e.preventDefault()
           if (group.tools.length > 1) openFlyout(ed, group, e.currentTarget)
-        }}><Icon icon={shown.icon} size={18} /></button
+        }}><Icon icon={shown.icon} size={16} /></button
       >
       {#if group.tools.length > 1}
         <button
@@ -72,11 +74,12 @@
     display: flex;
     flex-wrap: wrap;
     align-content: flex-start;
+    align-items: center;
     writing-mode: vertical-lr;
     /* top to bottom in a right-to-left interface too */
     direction: ltr;
-    gap: 2px;
-    padding: 6px;
+    gap: var(--space-1);
+    padding: var(--space-2) 6px;
     overflow: hidden;
     border-inline-end: 1px solid var(--border);
     background: var(--surface-subtle);
@@ -88,15 +91,7 @@
     position: relative;
     flex: none;
   }
-  .pe-rail .pe-group > button:first-child {
-    width: 36px;
-    height: 36px;
-  }
-  .pe-rail button[aria-pressed='true'] {
-    background: var(--bg-selected, var(--bg-hover));
-    color: var(--accent, var(--color-btn-primary));
-    border-color: var(--border-strong);
-  }
+  /* the tools are the shared toolbar buttons (menu-bar.css, .gladoffice-tool-button) */
   /* the small arrow in the corner of a group with more tools */
   .pe-rail .pe-more {
     position: absolute;
@@ -170,6 +165,14 @@
   }
   .pe-rail .pe-reset {
     inset-inline-start: 0;
+  }
+  /* a phone: one column that scrolls, as SVG Vector's phone rail */
+  @media (max-width: 640px) {
+    .pe-rail {
+      flex-wrap: nowrap;
+      overflow-y: auto;
+      scrollbar-width: none;
+    }
   }
   /* a touch screen: 44 px (usability review, 2026-11-13) */
   @media (pointer: coarse) {

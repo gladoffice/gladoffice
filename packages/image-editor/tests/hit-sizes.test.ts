@@ -2,13 +2,18 @@
 // Hit sizes (docs/spec/image-editor.md, Look; usability review, 2026-11-13): at least 24 px
 // on a desktop, 44 px on a touch screen. jsdom lays nothing out, so the rules are read from
 // the styles.
+import { readFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
 import { describe, expect, it } from 'vitest'
 import editor from '../src/ImageEditor.svelte?raw'
 import rail from '../src/editor/ToolRail.svelte?raw'
-import popups from '../src/editor/PopupMenus.svelte?raw'
+import headMenus from '../src/editor/HeadMenus.svelte?raw'
 import library from '../src/library/LibraryBrowser.svelte?raw'
 import batch from '../src/batch/BatchDialog.svelte?raw'
 import markers from '../src/adjust/Markers.svelte?raw'
+
+// the shared menus' rows (vitest empties a CSS import, so the file is read)
+const menus = readFileSync(createRequire(import.meta.url).resolve('@gladoffice/ui/menu-bar.css'), 'utf8')
 
 /** the declarations of the first rule whose selector contains `selector` */
 function rule(source: string, selector: string, from = 0): string {
@@ -51,7 +56,9 @@ describe('hit sizes', () => {
       [editor, 'button)'],
       [rail, '.pe-rail .pe-group > button:first-child'],
       [editor, 'select)'],
-      [popups, '.pe-popup button'],
+      // the menus' rows are the shared ones (menu-bar.css), Feather's too
+      [menus, '.gladoffice-menu.gladoffice-menu > :is(button, a)'],
+      [headMenus, '.pe-menu-feather > button'],
     ] as const) {
       const block = coarse(source)
       expect(px(rule(block, selector), 'min-height') || px(rule(block, selector), 'height'), selector).toBe(44)

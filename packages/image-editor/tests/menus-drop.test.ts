@@ -125,7 +125,7 @@ describe('menus beside File', () => {
     const root = /\n {2}\.pe-root \{([^}]*)\}/.exec(editor)![1]!
     expect(root).toMatch(/--accent: var\(--kind-image-accent,/)
     // a flyout uses the shared menu surface and marks the current tool with the check
-    await fireEvent.contextMenu($('[data-pe-group="marquee"]')!)
+    await fireEvent.contextMenu($('[data-pe-group="healing"]')!)
     const flyout = await waitFor(() => {
       const found = $<HTMLElement>('[data-pe-flyout]')
       expect(found).not.toBeNull()
