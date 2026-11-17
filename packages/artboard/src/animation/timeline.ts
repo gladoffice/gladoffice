@@ -9,6 +9,7 @@ import type {
   ArtboardDocument,
   CanvasElement,
   ElementAnimation,
+  ElementTime,
   Page,
 } from '../types'
 import { pageHeight } from '../utils/pages'
@@ -125,6 +126,14 @@ export function moveStep(page: Page, i: number, dir: -1 | 1): void {
     for (const { effect } of group) effect.order = order
   })
 }
+
+/**
+ * Whether an element with time `time` is shown `t` ms into its scene: from `start`
+ * (absent: 0) until `end` (absent: `scene`). The one rule the preview, the sampler (the video
+ * export, `render --time`) and the editor share (docs/spec/video.md, 1).
+ */
+export const shownAt = (time: ElementTime | undefined, t: number, scene = Infinity): boolean =>
+  t >= (time?.start ?? 0) && t < (time?.end ?? scene)
 
 /** the context a document's page plays in: its size and the document's motion seed */
 export function pageContext(

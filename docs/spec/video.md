@@ -50,7 +50,18 @@ Owner decision, 2026-11-13 (Alpha scope): making new videos sits behind `FEATURE
   scene's end). Outside it the element is not drawn and makes no sound; its entrance
   effects count from `start` (the element's automatic steps play on a clock that starts at
   `start`), and an exit effect is unchanged. Only video documents read `time`; the other
-  kinds ignore and keep it. `0 ≤ start < end`, at least 100 ms apart.
+  kinds ignore and keep it. `0 ≤ start < end`. The editor's own edits (the time bar, the
+  inspector, the agent's ops) keep `start` and `end` at least 100 ms apart, but a file may
+  hold a shorter window (a counter that changes every 70 ms) and keeps it (2026-11-17).
+  - One rule (2026-11-17): an element is shown at `t` ms when `start ≤ t < end`
+    (`shownAt`, `animation/timeline.ts`); `elementShown`, the sampler (the video export's
+    frames, `render --time`) and the player's time steps (the editor's preview and the show)
+    all take that window from the same `Timeline.times`, for every element kind (text,
+    shape, picture, group, SVG asset, clip). Before, the file reader dropped a window
+    shorter than 100 ms as malformed, so a video read from its file (a dropped `.glad`, a
+    reopened document) drew that element for its whole scene: counters made of short
+    timed texts came out stacked, while `render --time` (which reads the template's JSON
+    directly) showed them right.
   - The clock that starts at `start`: each of the element's automatic steps starts `start`
     ms after the moment the page's chain of delays gives it (motion/principles.md, 1.9); every other
     step keeps its own start (the timeline builder places the steps by start and chains
@@ -76,7 +87,7 @@ Owner decision, 2026-11-13 (Alpha scope): making new videos sits behind `FEATURE
     Remotion (a clip or a sequence from its start) already showed it only inside its time. Reduced motion
     drops the camera's moves but keeps these steps (they are when an element shows, not
     motion), so a reduced show still hides an element outside its time.
-  - A file's malformed `time` is dropped, the element kept.
+  - A file's malformed `time` (a negative start, an end not after the start, another key) is dropped, the element kept.
 - **Absolute starts** (2026-11-14). `ElementAnimation.at?: number`, ms on the scene's
   (page's) clock at which an automatic step starts, 0–1 800 000. A step with `at` starts at
   `at` exactly, whatever its `order`, `delay`, the chain before it and its element's
@@ -232,7 +243,8 @@ Owner decision, 2026-11-13 (Alpha scope): making new videos sits behind `FEATURE
     `captions`), as its element texts; a cue without a translation stays in English.
 
 Acceptance (`packages/artboard/src/video/model.test.ts`, `export/gladoffice-file.test.ts`):
-`a video document round-trips kind, element times and audio clips`, `an element with a time
+`a video document round-trips kind, element times and audio clips`, `a file keeps a time
+window shorter than 100 ms`, `an element with a time
 start and no entrance is hidden before its start`, `an element with a time start and a loop
 is hidden before its start`, `an element is hidden from its time end whatever its effects`, `the video export draws an element with a time start and no entrance
 only from its start` (`video/times.test.ts`), `a video element is hidden outside its time
