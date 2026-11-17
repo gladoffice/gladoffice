@@ -1,6 +1,6 @@
 {
   "area": "cli",
-  "strict": false,
+  "strict": true,
   "sources": [
     {
       "id": "mcp-tools",
@@ -345,10 +345,12 @@
       "surface": "command",
       "defined": "packages/cli/src/commands/design-run.ts",
       "tests": [
-        "packages/cli/tests/mcp-workflows-office.test.ts › picture search lists library pictures with existing local paths"
+        "packages/cli/tests/design-pictures.test.ts › lists library pictures with their paths",
+        "packages/cli/tests/design-pictures.test.ts › --aspect ranks pictures that fit the frame first",
+        "packages/cli/tests/design-pictures.test.ts › refuses a bad aspect, limit, orientation or kind"
       ],
-      "status": "partial",
-      "note": "only through mcp.picture_search; no test runs `design pictures` with its --previews and --aspect options"
+      "status": "covered",
+      "note": "skipped without the picture library (bun run assets:fetch)"
     },
     {
       "id": "cli.design.read",
@@ -548,9 +550,10 @@
       "id": "cli.live.inspect",
       "surface": "command",
       "defined": "packages/cli/src/commands/live.ts",
-      "tests": [],
-      "status": "missing",
-      "note": "no test runs `live inspect` (live_tab_inspect over MCP is tested in live.test.ts)"
+      "tests": [
+        "packages/cli/tests/live.test.ts › live tools lists the control tools and live inspect asks the tab"
+      ],
+      "status": "covered"
     },
     {
       "id": "cli.live.open",
@@ -601,20 +604,21 @@
       "id": "cli.live.tools",
       "surface": "command",
       "defined": "packages/cli/src/commands/live.ts",
-      "tests": [],
-      "status": "missing",
-      "note": "no test runs `live tools` (the MCP side lists the same control tools in live.test.ts)"
+      "tests": [
+        "packages/cli/tests/live.test.ts › live tools lists the control tools and live inspect asks the tab"
+      ],
+      "status": "covered"
     },
     {
       "id": "cli.mcp",
       "surface": "command",
       "defined": "packages/cli/src/commands/mcp.ts",
       "tests": [
-        "packages/cli/tests/mcp-http.test.ts › edits an uploaded file and hands the result back as a download and a resource",
-        "packages/cli/tests/startup.test.ts › an MCP initialize and tools/list round trip loads no engine chunk"
+        "packages/cli/tests/startup.test.ts › the stdio MCP server runs a tool call and answers with its result",
+        "packages/cli/tests/mcp-http.test.ts › edits an uploaded file and hands the result back as a download and a resource"
       ],
-      "status": "partial",
-      "note": "serving over --http is covered; the stdio server is only checked for an initialize and tools/list round trip (the tools run in-process in mcp*.test.ts); its install/uninstall/list verbs are cli.mcp.*"
+      "status": "covered",
+      "note": "the stdio server through the built CLI; --http through mcp-http.test.ts; install/uninstall/list are cli.mcp.*"
     },
     {
       "id": "cli.mcp.install",
@@ -1325,8 +1329,8 @@
       "tests": [
         "packages/cli/tests/image.test.ts › image_apply over MCP rejects an op that needs a browser"
       ],
-      "status": "partial",
-      "note": "over MCP only a refusal is checked; the command it runs is covered (cli.image.apply)"
+      "status": "covered",
+      "note": "a browser-only op is refused with the file untouched; a flip over MCP is checked pixel by pixel"
     },
     {
       "id": "mcp.image_read",
@@ -1335,8 +1339,8 @@
       "tests": [
         "packages/cli/tests/image.test.ts › image_apply over MCP rejects an op that needs a browser"
       ],
-      "status": "partial",
-      "note": "over MCP only a refusal is checked; the command it runs is covered (cli.image.read)"
+      "status": "covered",
+      "note": "reads a PNG over MCP and checks its size in the answer"
     },
     {
       "id": "mcp.info",
