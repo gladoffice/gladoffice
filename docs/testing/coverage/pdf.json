@@ -2706,10 +2706,10 @@
       "surface": "ai-op",
       "defined": "apps/pdf/src/app/ai/",
       "tests": [
-        "apps/pdf/tests/app/pdf-agent-document.test.ts › PDF agent adds and replies to notes as one undoable run"
+        "apps/pdf/tests/app/pdf-agent-document.test.ts › PDF agent adds and replies to notes as one undoable run",
+        "apps/pdf/tests/app/cov-agent-read.test.ts › PDF agent pdf_notes_reply links the reply to the named note"
       ],
-      "status": "partial",
-      "note": "Asserts the reply text exists among the page annotations and is undone; never checks that it is a reply (IRT link) to the named note."
+      "status": "covered"
     },
     {
       "id": "ai.pdf_fields_set",
@@ -2787,10 +2787,10 @@
       "defined": "apps/pdf/src/app/ai/",
       "tests": [
         "apps/pdf/tests/app/pdf-agent-surface.test.ts › PDF agent output opens a background tab and leaves the source unchanged",
-        "apps/pdf/tests/app/pdf-page-agent-operations.test.ts › PDF page numbers normalize once for"
+        "apps/pdf/tests/app/pdf-page-agent-operations.test.ts › PDF page numbers normalize once for",
+        "apps/pdf/tests/app/cov-agent-pages.test.ts › PDF agent pdf_pages_nup output has one sheet per N pages with each page in its cell"
       ],
-      "status": "partial",
-      "note": "The output tab is only checked to be a PDF with more than 0 pages; the sheet count and page placement of the N-up layout are not asserted."
+      "status": "covered"
     },
     {
       "id": "ai.pdf_pages_split_grid",
@@ -2798,10 +2798,10 @@
       "defined": "apps/pdf/src/app/ai/",
       "tests": [
         "apps/pdf/tests/app/pdf-agent-surface.test.ts › PDF agent output opens a background tab and leaves the source unchanged",
-        "apps/pdf/tests/app/pdf-page-agent-operations.test.ts › PDF page numbers normalize once for"
+        "apps/pdf/tests/app/pdf-page-agent-operations.test.ts › PDF page numbers normalize once for",
+        "apps/pdf/tests/app/cov-agent-pages.test.ts › PDF agent pdf_pages_split_grid output has one page per cell with the cell size"
       ],
-      "status": "partial",
-      "note": "The output tab is only checked to be a PDF with more than 0 pages; the number of cells/pages and their boxes are not asserted."
+      "status": "covered"
     },
     {
       "id": "ai.pdf_read_selection",
@@ -2838,10 +2838,10 @@
       "surface": "ai-op",
       "defined": "apps/pdf/src/app/ai/",
       "tests": [
-        "apps/pdf/tests/app/pdf-page-agent-operations.test.ts › PDF page numbers normalize once for"
+        "apps/pdf/tests/app/pdf-page-agent-operations.test.ts › PDF page numbers normalize once for",
+        "apps/pdf/tests/app/cov-agent-pages.test.ts › PDF agent pdf_pages_list returns the size and rotation of the asked pages in order"
       ],
-      "status": "missing",
-      "note": "Only argument preparation (page numbers -> indices) is tested; no test executes pdf_pages_list on the surface or checks its returned page sizes/rotations (agent-surface.ts:451-466)."
+      "status": "covered"
     },
     {
       "id": "ai.pdf_text_replace",
@@ -2860,10 +2860,10 @@
       "defined": "apps/pdf/src/app/ai/",
       "tests": [
         "apps/pdf/tests/app/pdf-agent-text.test.ts › PDF agent redacts a batch of targets in one history entry",
-        "apps/pdf/tests/app/pdf-agent-text.test.ts › PDF agent redaction refuses a signed source with a message"
+        "apps/pdf/tests/app/pdf-agent-text.test.ts › PDF agent redaction refuses a signed source with a message",
+        "apps/pdf/tests/app/cov-agent-edits.test.ts › PDF agent pdf_redact_text removes the text and undoing the run brings it back"
       ],
-      "status": "partial",
-      "note": "Removed text is asserted, but no test undoes a pdf_redact_text run and checks the text comes back; the single page+find form only runs on the signed-refusal path."
+      "status": "covered"
     },
     {
       "id": "ai.pdf_text_insert",
@@ -2888,10 +2888,10 @@
       "surface": "ai-op",
       "defined": "apps/pdf/src/app/ai/",
       "tests": [
-        "apps/pdf/tests/app/pdf-agent-content.test.ts › PDF agent inserts and replaces pictures from attachments"
+        "apps/pdf/tests/app/pdf-agent-content.test.ts › PDF agent inserts and replaces pictures from attachments",
+        "apps/pdf/tests/app/cov-agent-edits.test.ts › PDF agent pdf_image_replace swaps the pixels and keeps the placement"
       ],
-      "status": "partial",
-      "note": "Only mutated:true and the undo are checked; the replaced pixels (shade 200) or the kept placement are never read back."
+      "status": "covered"
     },
     {
       "id": "ai.pdf_page_numbers_add",
@@ -2916,10 +2916,11 @@
       "surface": "ai-op",
       "defined": "apps/pdf/src/app/ai/",
       "tests": [
-        "apps/pdf/tests/app/pdf-agent-decorations.test.ts › PDF agent adds a background colour beneath the page content"
+        "apps/pdf/tests/app/pdf-agent-decorations.test.ts › PDF agent adds a background colour beneath the page content",
+        "apps/pdf/tests/app/cov-agent-edits.test.ts › PDF agent pdf_background_add paints the colour beneath the content and undo clears it",
+        "apps/pdf/tests/app/cov-agent-edits.test.ts › PDF agent pdf_background_add with an attached picture fills the page with its pixels"
       ],
-      "status": "partial",
-      "note": "Only the arguments passed to decorationActions.background (spy) and that page text survives are asserted; the painted fill in the saved PDF and the state after undo are not; the picture (attachment) mode is only tested to fail."
+      "status": "covered"
     },
     {
       "id": "ai.pdf_text_search",
@@ -2944,17 +2945,19 @@
       "id": "ai.pdf_metadata_read",
       "surface": "ai-op",
       "defined": "apps/pdf/src/app/ai/",
-      "tests": [],
-      "status": "missing",
-      "note": "Defined and offered (document-executor.ts:75, :237) but never executed by any test."
+      "tests": [
+        "apps/pdf/tests/app/cov-agent-read.test.ts › PDF agent pdf_metadata_read returns the document properties without custom entries"
+      ],
+      "status": "covered"
     },
     {
       "id": "ai.pdf_decorations_list",
       "surface": "ai-op",
       "defined": "apps/pdf/src/app/ai/",
-      "tests": [],
-      "status": "missing",
-      "note": "Defined and offered (document-executor.ts:96, :238) but never executed; the decoration-remove test reads group ids directly with readDecorationGroups."
+      "tests": [
+        "apps/pdf/tests/app/cov-agent-read.test.ts › PDF agent pdf_decorations_list returns each saved group with its kind and one-based pages"
+      ],
+      "status": "covered"
     },
     {
       "id": "ai.pdf_decoration_remove",
@@ -2970,18 +2973,20 @@
       "surface": "ai-op",
       "defined": "apps/pdf/src/app/ai/",
       "tests": [
-        "apps/pdf/tests/app/pdf-agent-document.test.ts › PDF agent does not expose or fill password fields"
+        "apps/pdf/tests/app/pdf-agent-document.test.ts › PDF agent does not expose or fill password fields",
+        "apps/pdf/tests/app/cov-agent-read.test.ts › PDF agent pdf_fields_list lists each field of the asked pages with its index, name, type and value"
       ],
-      "status": "partial",
-      "note": "Only checks the reply is ok and leaves out the password value; the listed fields (names, labels, types, indices) are never asserted."
+      "status": "covered"
     },
     {
       "id": "ai.pdf_notes_list",
       "surface": "ai-op",
       "defined": "apps/pdf/src/app/ai/",
-      "tests": [],
-      "status": "missing",
-      "note": "Defined and offered (document-executor.ts:160, :327) but never executed; the Process notes and Review summary presets rely on it."
+      "tests": [
+        "apps/pdf/tests/app/cov-agent-read.test.ts › PDF agent pdf_notes_list returns the notes of the asked pages with names and reply links",
+        "apps/pdf/tests/app/cov-agent-presets.test.ts › a PDF Process notes run lists the review notes and changes nothing without asking"
+      ],
+      "status": "covered"
     },
     {
       "id": "ai.pdf_bookmarks_list",
@@ -3016,10 +3021,10 @@
       "defined": "apps/pdf/src/app/ai/",
       "tests": [
         "apps/pdf/tests/app/pdf-agent-file.test.ts › PDF agent removes metadata and compresses through the Protect and Compress commands",
-        "apps/pdf/tests/app/pdf-agent-compress.test.ts › PDF compress keeps the original when the result is not smaller"
+        "apps/pdf/tests/app/pdf-agent-compress.test.ts › PDF compress keeps the original when the result is not smaller",
+        "apps/pdf/tests/app/cov-agent-edits.test.ts › PDF agent pdf_compress makes a PDF with an oversized picture smaller and undo restores it"
       ],
-      "status": "partial",
-      "note": "History entry, undo, removeMetadata, progress and the not-smaller guard are asserted; no test asserts that a real compression made the file smaller (the size check is only exercised with a mocked growing compressor)."
+      "status": "covered"
     },
     {
       "id": "ai.pdf_ocr",
@@ -3188,40 +3193,40 @@
       "defined": "apps/pdf/src/app/ai/",
       "tests": [
         "apps/pdf/tests/app/pdf-agent-surface.test.ts › PDF agent tool results carry short summaries of what they did",
-        "apps/pdf/tests/app/pdf-page-agent-operations.test.ts › PDF page deletion retains a page"
+        "apps/pdf/tests/app/pdf-page-agent-operations.test.ts › PDF page deletion retains a page",
+        "apps/pdf/tests/app/cov-agent-pages.test.ts › PDF agent pdf_pages_delete removes exactly the named pages and undo brings them back"
       ],
-      "status": "partial",
-      "note": "Executed only in the summaries test, which asserts the summary text \"Deleted pages 1, 9\"; the page count/order after deletion and the undo are never asserted. The confirm notice (assess) is tested separately."
+      "status": "covered"
     },
     {
       "id": "ai.pdf_pages_insert_blank",
       "surface": "ai-op",
       "defined": "apps/pdf/src/app/ai/",
       "tests": [
-        "apps/pdf/tests/app/pdf-page-agent-operations.test.ts › PDF page numbers normalize once for"
+        "apps/pdf/tests/app/pdf-page-agent-operations.test.ts › PDF page numbers normalize once for",
+        "apps/pdf/tests/app/cov-agent-pages.test.ts › PDF agent pdf_pages_insert_blank adds blank pages of the asked size and undo removes them"
       ],
-      "status": "missing",
-      "note": "Only argument preparation is tested; no test executes it on the surface and checks the inserted pages, size or undo."
+      "status": "covered"
     },
     {
       "id": "ai.pdf_pages_duplicate",
       "surface": "ai-op",
       "defined": "apps/pdf/src/app/ai/",
       "tests": [
-        "apps/pdf/tests/app/pdf-page-agent-operations.test.ts › PDF page numbers normalize once for"
+        "apps/pdf/tests/app/pdf-page-agent-operations.test.ts › PDF page numbers normalize once for",
+        "apps/pdf/tests/app/cov-agent-pages.test.ts › PDF agent pdf_pages_duplicate copies pages after the last one and undo removes the copies"
       ],
-      "status": "missing",
-      "note": "Only argument preparation is tested; never executed on the surface."
+      "status": "covered"
     },
     {
       "id": "ai.pdf_pages_reorder",
       "surface": "ai-op",
       "defined": "apps/pdf/src/app/ai/",
       "tests": [
-        "apps/pdf/tests/app/pdf-page-agent-operations.test.ts › PDF page numbers normalize once for"
+        "apps/pdf/tests/app/pdf-page-agent-operations.test.ts › PDF page numbers normalize once for",
+        "apps/pdf/tests/app/cov-agent-pages.test.ts › PDF agent pdf_pages_reorder puts pages in the given order and undo restores it"
       ],
-      "status": "missing",
-      "note": "Only preparation and invalid-input refusal (surface test) are tested; a valid reorder is never executed and its page order never checked."
+      "status": "covered"
     },
     {
       "id": "ai.pdf_pages_reverse",
@@ -3238,10 +3243,10 @@
       "surface": "ai-op",
       "defined": "apps/pdf/src/app/ai/",
       "tests": [
-        "apps/pdf/tests/app/pdf-page-agent-operations.test.ts › PDF page numbers normalize once for"
+        "apps/pdf/tests/app/pdf-page-agent-operations.test.ts › PDF page numbers normalize once for",
+        "apps/pdf/tests/app/cov-agent-pages.test.ts › PDF agent pdf_pages_resize scales every page to the paper and undo restores the sizes"
       ],
-      "status": "missing",
-      "note": "Only argument preparation is tested; never executed on the surface and page boxes never checked."
+      "status": "covered"
     },
     {
       "id": "ai.pdf_signature_place",
@@ -3283,10 +3288,12 @@
       "surface": "ai-preset",
       "defined": "apps/pdf/src/app/ai/presets.ts",
       "tests": [
-        "e2e/web/pdf-acceptance-ai.spec.ts › PDF AI controls appear only with a provider, send presets only on click"
+        "e2e/web/pdf-acceptance-ai.spec.ts › PDF AI controls appear only with a provider, send presets only on click",
+        "apps/pdf/tests/app/cov-agent-presets.test.ts › the PDF Key points, Process notes and Fill form presets need no selection and send their trusted prompts",
+        "apps/pdf/tests/app/cov-agent-presets.test.ts › a PDF Key points run reads the pages and leaves the PDF unchanged",
+        "apps/pdf/tests/app/cov-agent-presets.test.ts › a PDF Key points run on a selection reads only the captured text"
       ],
-      "status": "partial",
-      "note": "E2E asserts the click sends the trusted prompt with the PDF tools; no test asserts the run leaves the PDF unchanged or covers the selection mode."
+      "status": "covered"
     },
     {
       "id": "ai-preset.review-summary",
@@ -3306,10 +3313,11 @@
       "surface": "ai-preset",
       "defined": "apps/pdf/src/app/ai/presets.ts",
       "tests": [
-        "e2e/web/pdf-acceptance-ai.spec.ts › PDF AI controls appear only with a provider, send presets only on click"
+        "e2e/web/pdf-acceptance-ai.spec.ts › PDF AI controls appear only with a provider, send presets only on click",
+        "apps/pdf/tests/app/cov-agent-presets.test.ts › the PDF Key points, Process notes and Fill form presets need no selection and send their trusted prompts",
+        "apps/pdf/tests/app/cov-agent-presets.test.ts › a PDF Process notes run lists the review notes and changes nothing without asking"
       ],
-      "status": "partial",
-      "note": "Only that the click sends the prompt; no run reads notes (pdf_notes_list is never executed) or checks that nothing is changed without asking."
+      "status": "covered"
     },
     {
       "id": "ai-preset.fill-form",
@@ -3318,10 +3326,11 @@
       "defined": "apps/pdf/src/app/ai/presets.ts",
       "tests": [
         "apps/pdf/tests/app/pdf-agent-entry.test.ts › PDF Fill form is offered only when the PDF has a form",
-        "e2e/web/pdf-acceptance-ai.spec.ts › PDF AI controls appear only with a provider, send presets only on click"
+        "e2e/web/pdf-acceptance-ai.spec.ts › PDF AI controls appear only with a provider, send presets only on click",
+        "apps/pdf/tests/app/cov-agent-presets.test.ts › the PDF Key points, Process notes and Fill form presets need no selection and send their trusted prompts",
+        "apps/pdf/tests/app/cov-agent-presets.test.ts › a PDF Fill form run lists the fields and fills only the given value, undone with the run"
       ],
-      "status": "partial",
-      "note": "Only the gating (refused / disabled without a form, offered with one) is tested; the prompt is never sent and no run fills fields from this preset."
+      "status": "covered"
     },
     {
       "id": "ai-preset.explain",
