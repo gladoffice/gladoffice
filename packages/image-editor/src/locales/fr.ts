@@ -231,6 +231,10 @@ export default {
   libraryTransparent: 'Arrière-plan transparent',
   libraryEmpty: 'Aucune image ne correspond',
   libraryFailed: 'L’image n’a pas pu être chargée.',
+  libraryCategories: 'Categories',
+  libraryCount: '{count, plural, one {# image} other {# images}}',
+  librarySearching: 'Searching…',
+  libraryClear: 'Clear',
   // layer model
   blendMode: 'Mode de fusion',
   blendNormal: 'Normal',

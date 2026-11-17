@@ -231,6 +231,10 @@ export default {
   libraryTransparent: 'पारदर्शी बैकग्राउंड',
   libraryEmpty: 'कोई इमेज मेल नहीं खाती',
   libraryFailed: 'इमेज लोड नहीं हो सकी।',
+  libraryCategories: 'Categories',
+  libraryCount: '{count, plural, one {# image} other {# images}}',
+  librarySearching: 'Searching…',
+  libraryClear: 'Clear',
   // layer model
   blendMode: 'ब्लेंड मोड',
   blendNormal: 'सामान्य',

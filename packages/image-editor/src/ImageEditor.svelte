@@ -151,7 +151,7 @@
   export const context = (): ToolContext => ed.ctx
   /** opens a dialog beside the canvas from outside the editor (the Picture tab's File menu) */
   export const openDialog: OpenDialog = (component, props, options) => {
-    ed.ctx.dialog(component, props)
+    ed.ctx.dialog(component, props, options)
     ed.dialogCentred = options?.centred ?? false
   }
 
@@ -357,9 +357,14 @@
       {/if}
       {#if ed.dialog}
         {@const Dialog = ed.dialog.component}
-        <div class="pe-dialog" class:pe-dialog-centred={ed.dialogCentred} data-pe-dialog>
+        {#if ed.dialogModal}
+          <!-- its own modal <dialog> (the library browser): no box beside the canvas -->
           <Dialog bind:this={ed.dialogApi} {...ed.dialog.props} ctx={ed.ctx} close={() => (ed.dialog = null)} />
-        </div>
+        {:else}
+          <div class="pe-dialog" class:pe-dialog-centred={ed.dialogCentred} data-pe-dialog>
+            <Dialog bind:this={ed.dialogApi} {...ed.dialog.props} ctx={ed.ctx} close={() => (ed.dialog = null)} />
+          </div>
+        {/if}
       {/if}
       <!-- a standing live region, so a screen reader hears its first message too -->
       <div class="pe-notices">

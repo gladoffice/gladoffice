@@ -231,6 +231,10 @@ export default {
   libraryTransparent: 'Latar belakang lut sinar',
   libraryEmpty: 'Tiada imej yang sepadan',
   libraryFailed: 'Imej tidak dapat dimuatkan.',
+  libraryCategories: 'Categories',
+  libraryCount: '{count, plural, one {# image} other {# images}}',
+  librarySearching: 'Searching…',
+  libraryClear: 'Clear',
   // layer model
   blendMode: 'Mod adunan',
   blendNormal: 'Normal',

@@ -231,6 +231,10 @@ export default {
   libraryTransparent: 'Latar belakang transparan',
   libraryEmpty: 'Tidak ada gambar yang cocok',
   libraryFailed: 'Gambar tidak dapat dimuat.',
+  libraryCategories: 'Categories',
+  libraryCount: '{count, plural, one {# image} other {# images}}',
+  librarySearching: 'Searching…',
+  libraryClear: 'Clear',
   // layer model
   blendMode: 'Mode pencampuran',
   blendNormal: 'Normal',

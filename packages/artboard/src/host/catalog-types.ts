@@ -165,6 +165,8 @@ export interface PictureBrowseOptions {
   colour?: string
   /** true: only pictures on a transparent ground */
   cutout?: boolean
+  /** a subject group id (the part of a `group/subject` id before the slash) */
+  group?: string
   offset: number
   n: number
 }
@@ -180,6 +182,8 @@ interface PictureBrowseHit extends PictureChoice {
 export interface PictureBrowsePage {
   /** how many pictures match in all */
   total: number
+  /** each subject group's count for the same filters and query, without `group` */
+  groups: Record<string, number>
   pictures: PictureBrowseHit[]
 }
 

@@ -229,6 +229,10 @@ export default {
   libraryTransparent: 'רקע שקוף',
   libraryEmpty: 'אין תמונות מתאימות',
   libraryFailed: 'לא ניתן לטעון את התמונה.',
+  libraryCategories: 'Categories',
+  libraryCount: '{count, plural, one {# image} other {# images}}',
+  librarySearching: 'Searching…',
+  libraryClear: 'Clear',
   // layer model
   blendMode: 'מצב מיזוג',
   blendNormal: 'רגיל',

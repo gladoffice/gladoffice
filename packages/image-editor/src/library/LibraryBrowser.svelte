@@ -1,9 +1,12 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- The library browser (docs/spec/image-editor.md, Picture library): one search box, the
+<!-- The library browser (docs/spec/image-editor.md, Picture library; gallery-frame.md, The
+     image library browser): a modal dialog of the gallery's size with one search box, the
      Kind, Orientation, colour and Transparent background filters, the subject groups as chips
-     and a grid of thumbnails that grows by 60 as it scrolls. A click chooses. -->
+     and a grid of thumbnails that grows by 60 as it scrolls. A click chooses; Close, Escape
+     and the backdrop leave. -->
 <script lang="ts">
   import { untrack } from 'svelte'
+  import { modal, onBackdrop } from '@gladoffice/ui/modal'
   import Icon from '../Icon.svelte'
   import type { Key } from '../i18n'
   import type { DialogProps } from '../tools/context'
@@ -151,7 +154,11 @@
     if (!library || choosing) return
     choosing = true
     try {
-      await onChoose({ name: hit.name, url: library.pictureLibrary.url(hit.name), title: title(hit) })
+      await onChoose({
+        name: hit.name,
+        url: library.pictureLibrary.url(hit.name),
+        title: title(hit),
+      })
     } catch {
       ctx.notice(ctx.t('libraryFailed'))
     } finally {
@@ -161,11 +168,24 @@
   }
 </script>
 
-<section class="pe-library" aria-label={ctx.t(command)} data-pe-library>
+<dialog
+  class="pe-library"
+  aria-label={ctx.t(command)}
+  use:modal={close}
+  onclick={(e) => {
+    if (onBackdrop(e.currentTarget, e)) close()
+  }}
+  data-pe-library
+>
   <header class="pe-library-head">
     <h3>{ctx.t(command)}</h3>
-    <button type="button" aria-label={ctx.t('close')} title={ctx.t('close')} onclick={close} data-pe-library-close
-      ><Icon icon={X} size={16} /></button
+    <button
+      type="button"
+      aria-label={ctx.t('close')}
+      title={ctx.t('close')}
+      onclick={close}
+      data-close
+      data-pe-library-close><Icon icon={X} size={16} /></button
     >
   </header>
   <input
@@ -175,6 +195,7 @@
     aria-label={ctx.t('librarySearch')}
     bind:value={query}
     oninput={typed}
+    data-autofocus
     data-pe-library-search
   />
   <div class="pe-library-filters">
@@ -192,7 +213,10 @@
         {#each ORIENTATIONS as [id, key] (id)}<option value={id}>{ctx.t(key)}</option>{/each}
       </select></label
     >
-    <label><input type="checkbox" bind:checked={cutout} data-pe-library-cutout /> {ctx.t('libraryTransparent')}</label>
+    <label
+      ><input type="checkbox" bind:checked={cutout} data-pe-library-cutout />
+      {ctx.t('libraryTransparent')}</label
+    >
   </div>
   <div class="pe-library-colours" role="group" aria-label={ctx.t('libraryColor')}>
     {#each COLOURS as [id, key, shade] (id)}
@@ -211,13 +235,21 @@
   {#if names}
     <div class="pe-library-chips">
       {#each names.groups as group (group.id)}
-        <button type="button" class="pe-library-chip" onclick={() => searchSubject(group.name)} data-pe-library-subject={group.id}
-          >{group.name}</button
+        <button
+          type="button"
+          class="pe-library-chip"
+          onclick={() => searchSubject(group.name)}
+          data-pe-library-subject={group.id}>{group.name}</button
         >
       {/each}
     </div>
   {/if}
-  <div class="pe-library-grid" onscroll={onScroll} data-pe-library-grid data-pe-library-query={shown}>
+  <div
+    class="pe-library-grid"
+    onscroll={onScroll}
+    data-pe-library-grid
+    data-pe-library-query={shown}
+  >
     {#each pictures as hit (hit.name)}
       {@const name = title(hit)}
       <button
@@ -231,22 +263,42 @@
         data-pe-library-item={hit.name}
         data-pe-library-item-kind={hit.kind}
       >
-        <img src={library?.pictureLibrary.url(hit.name, { thumb: hit.thumb })} alt="" loading="lazy" decoding="async" />
+        <img
+          src={library?.pictureLibrary.url(hit.name, { thumb: hit.thumb })}
+          alt=""
+          loading="lazy"
+          decoding="async"
+        />
         <span>{name}</span>
       </button>
     {/each}
-    {#if library && !loading && !pictures.length}<p class="pe-hint" data-pe-library-empty>{ctx.t('libraryEmpty')}</p>{/if}
+    {#if library && !loading && !pictures.length}<p class="pe-hint" data-pe-library-empty>
+        {ctx.t('libraryEmpty')}
+      </p>{/if}
     {#if failed}<p class="pe-hint">{ctx.t('libraryFailed')}</p>{/if}
   </div>
-</section>
+</dialog>
 
 <style>
-  .pe-library {
+  /* the template gallery's dialog size (gallery-frame.md) */
+  .pe-library[open] {
     display: flex;
     flex-direction: column;
     gap: 8px;
-    width: min(720px, calc(100vw - 96px));
-    height: min(640px, calc(100vh - 160px));
+    box-sizing: border-box;
+    width: min(1600px, calc(100vw - 32px));
+    max-width: none;
+    height: min(1000px, calc(100vh - 48px));
+    max-height: none;
+    padding: 20px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: var(--shadow-modal-strong);
+  }
+  .pe-library::backdrop {
+    background: var(--color-bg-overlay);
   }
   .pe-library-head {
     display: flex;
