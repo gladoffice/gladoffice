@@ -1095,19 +1095,20 @@
       "surface": "file",
       "defined": "packages/viewer-font/src/formats.ts",
       "tests": [
+        "packages/viewer-font/tests/viewer.test.ts › Save As TTF writes the font unwrapped from its WOFF2",
         "e2e/web/file-menu-actions.spec.ts › every File entry of"
       ],
-      "status": "partial",
-      "note": "only the name and magic are checked; no test reads the TTF back (tables, a WOFF/WOFF2 source unwrapped)"
+      "status": "covered"
     },
     {
       "id": "font.saveas.otf",
       "label": "OTF",
       "surface": "file",
       "defined": "packages/viewer-font/src/formats.ts",
-      "tests": [],
-      "status": "missing",
-      "note": "a CFF font saving as OTF has no test"
+      "tests": [
+        "packages/viewer-font/tests/viewer.test.ts › a CFF font saves as OTF and as a WOFF2 holding the same OpenType font"
+      ],
+      "status": "covered"
     },
     {
       "id": "font.saveas.woff2",
@@ -1155,9 +1156,10 @@
       "label": "Sample text",
       "surface": "toolbar",
       "defined": "packages/viewer-font/src/FontView.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "typing in the field should change every sample line",
+      "tests": [
+        "packages/viewer-font/tests/viewer.test.ts › the sample text field changes every sample line"
+      ],
+      "status": "covered",
       "manual": true
     },
     {
@@ -1165,9 +1167,10 @@
       "label": "a variation axis slider",
       "surface": "toolbar",
       "defined": "packages/viewer-font/src/FontView.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "should set font-variation-settings on the samples",
+      "tests": [
+        "packages/viewer-font/tests/viewer.test.ts › a variable font's axis slider sets the samples' variation"
+      ],
+      "status": "covered",
       "manual": true
     },
     {
@@ -1405,8 +1408,10 @@
       "label": "Position slider (seek)",
       "surface": "toolbar",
       "defined": "packages/viewer-video/src/VideoView.svelte",
-      "tests": [],
-      "status": "missing",
+      "tests": [
+        "packages/viewer-video/tests/controls.test.ts › the position slider seeks the video and the clock follows"
+      ],
+      "status": "covered",
       "manual": true
     },
     {
@@ -1414,16 +1419,20 @@
       "label": "Previous frame",
       "surface": "toolbar",
       "defined": "packages/viewer-video/src/VideoView.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "packages/viewer-video/tests/controls.test.ts › the frame steps pause and move one frame"
+      ],
+      "status": "covered"
     },
     {
       "id": "video.toolbar.frameForward",
       "label": "Next frame",
       "surface": "toolbar",
       "defined": "packages/viewer-video/src/VideoView.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "packages/viewer-video/tests/controls.test.ts › the frame steps pause and move one frame"
+      ],
+      "status": "covered"
     },
     {
       "id": "video.toolbar.mark-start",
@@ -1452,9 +1461,11 @@
       "label": "Clear part",
       "surface": "toolbar",
       "defined": "packages/viewer-video/src/VideoView.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "Save As should then write the whole video again",
+      "tests": [
+        "packages/viewer-video/tests/controls.test.ts › Clear part forgets the marked part",
+        "packages/viewer-video/tests/cut.test.ts › without a part Save As writes the whole video"
+      ],
+      "status": "covered",
       "manual": true
     },
     {
@@ -1463,43 +1474,51 @@
       "surface": "toolbar",
       "defined": "packages/viewer-video/src/VideoView.svelte",
       "tests": [
+        "packages/viewer-video/tests/controls.test.ts › the frame grab saves the picture on screen as a PNG, or opens it in Image",
         "e2e/web/video.spec.ts › a WebM plays, grabs a frame as a PNG and saves a cut"
       ],
-      "status": "partial",
-      "note": "checks a .png download by name only; not its bytes (PNG signature, the size of the video)"
+      "status": "covered"
     },
     {
       "id": "video.toolbar.editFrame",
       "label": "Edit frame in Picture",
       "surface": "toolbar",
       "defined": "packages/viewer-video/src/VideoView.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "should open the frame as a new Picture tab (openNew)"
+      "tests": [
+        "packages/viewer-video/tests/controls.test.ts › the frame grab saves the picture on screen as a PNG, or opens it in Image",
+        "packages/viewer-video/tests/controls.test.ts › without a way to open tabs there is no Edit frame button"
+      ],
+      "status": "covered"
     },
     {
       "id": "video.toolbar.speed",
       "label": "Speed",
       "surface": "toolbar",
       "defined": "packages/viewer-video/src/VideoView.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "packages/viewer-video/tests/controls.test.ts › Speed, Mute and Volume set the video"
+      ],
+      "status": "covered"
     },
     {
       "id": "video.toolbar.mute",
       "label": "Mute / Unmute",
       "surface": "toolbar",
       "defined": "packages/viewer-video/src/VideoView.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "packages/viewer-video/tests/controls.test.ts › Speed, Mute and Volume set the video"
+      ],
+      "status": "covered"
     },
     {
       "id": "video.toolbar.volume",
       "label": "Volume",
       "surface": "toolbar",
       "defined": "packages/viewer-video/src/VideoView.svelte",
-      "tests": [],
-      "status": "missing",
+      "tests": [
+        "packages/viewer-video/tests/controls.test.ts › Speed, Mute and Volume set the video"
+      ],
+      "status": "covered",
       "manual": true
     },
     {
@@ -1507,8 +1526,10 @@
       "label": "Full screen / Exit full screen",
       "surface": "toolbar",
       "defined": "packages/viewer-video/src/VideoView.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "packages/viewer-video/tests/controls.test.ts › Full screen puts the picture full screen and the button then leaves it"
+      ],
+      "status": "covered"
     },
     {
       "id": "model.saveas.glb",
@@ -1559,9 +1580,10 @@
       "label": "Reset view",
       "surface": "toolbar",
       "defined": "packages/viewer-model/src/ModelActions.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "the E2E clicks it but asserts nothing after; the camera should return to the framed view"
+      "tests": [
+        "packages/viewer-model/tests/view-controls.test.ts › Reset view brings the camera back to the framed view"
+      ],
+      "status": "covered"
     },
     {
       "id": "model.toolbar.wireframe",
@@ -1569,26 +1591,30 @@
       "surface": "toolbar",
       "defined": "packages/viewer-model/src/ModelActions.svelte",
       "tests": [
+        "packages/viewer-model/tests/view-controls.test.ts › Wireframe draws the materials as lines while it is on",
         "e2e/web/model.spec.ts › a GLB opens, orbits and saves as STL"
       ],
-      "status": "partial",
-      "note": "only aria-pressed is checked, not that the materials draw as wireframe"
+      "status": "covered"
     },
     {
       "id": "model.toolbar.grid",
       "label": "Grid",
       "surface": "toolbar",
       "defined": "packages/viewer-model/src/ModelActions.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "packages/viewer-model/tests/view-controls.test.ts › Grid and Axes show and hide their helpers"
+      ],
+      "status": "covered"
     },
     {
       "id": "model.toolbar.axes",
       "label": "Axes",
       "surface": "toolbar",
       "defined": "packages/viewer-model/src/ModelActions.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "packages/viewer-model/tests/view-controls.test.ts › Grid and Axes show and hide their helpers"
+      ],
+      "status": "covered"
     },
     {
       "id": "model.canvas.orbit",
@@ -1607,10 +1633,10 @@
       "surface": "shortcut",
       "defined": "packages/scene3d-core/src/view/scene-view.ts",
       "tests": [
+        "packages/viewer-model/tests/view-controls.test.ts › the arrow keys pan the view",
         "packages/scene3d-core/tests/view-options.test.ts › the orbit's arrow keys can be switched off; the viewer keeps them"
       ],
-      "status": "partial",
-      "note": "checks the viewer keeps the key listener, not that a key moves the camera",
+      "status": "covered",
       "manual": true
     },
     {
@@ -1618,8 +1644,10 @@
       "label": "+ / - zoom",
       "surface": "shortcut",
       "defined": "packages/scene3d-core/src/view/scene-view.ts",
-      "tests": [],
-      "status": "missing",
+      "tests": [
+        "packages/viewer-model/tests/view-controls.test.ts › + and - zoom the camera in and out about its target"
+      ],
+      "status": "covered",
       "manual": true
     },
     {
@@ -1627,9 +1655,10 @@
       "label": "wheel zoom",
       "surface": "canvas",
       "defined": "packages/scene3d-core/src/view/scene-view.ts",
-      "tests": [],
-      "status": "missing",
-      "note": "three.js OrbitControls; a test should check the camera distance changes",
+      "tests": [
+        "packages/viewer-model/tests/view-controls.test.ts › the wheel zooms: down moves the camera away, up brings it closer"
+      ],
+      "status": "covered",
       "manual": true
     },
     {
