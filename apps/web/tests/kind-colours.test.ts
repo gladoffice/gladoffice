@@ -17,8 +17,9 @@ function block(css: string, selector: string): Record<string, string> {
   const open = css.indexOf('{', start)
   const body = css.slice(open + 1, css.indexOf('}', open))
   const props: Record<string, string> = {}
+  // a shared token's var() reads as its fallback, that token's own value (theme.test.ts)
   for (const [, name, value] of body.matchAll(/(--[\w-]+):\s*([^;]+);/g))
-    props[name!] = value!.trim()
+    props[name!] = value!.trim().replace(/^var\(--[\w-]+, (#[0-9a-f]+)\)$/i, '$1')
   return props
 }
 

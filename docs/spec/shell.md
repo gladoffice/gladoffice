@@ -2646,7 +2646,11 @@ Acceptance:
   (`e2e/web/file-button-colour.spec.ts`), every editor and viewer.
 - `the document canvas stays light in dark mode` (`e2e/web/document-canvas-light.spec.ts`):
   the Docs page, a Sheets cell, a Slides and a Design page and the PDF page.
-- `artboard dark chrome uses the neutral greys` (`packages/artboard` unit test).
+- `the document canvas stays light in dark mode: slides` and `…: design`
+  (`e2e/web/artboard-canvas-light.spec.ts`): the page's pixels are the same in both themes.
+- `artboard dark chrome uses the neutral greys` (`packages/artboard/src/theme.test.ts`):
+  every var() in the artboard theme falls back to its shared token's value, so the
+  greys hold where tokens.css is not loaded (dev harness, print and audience windows).
 
 ## Stored data from older versions
 
