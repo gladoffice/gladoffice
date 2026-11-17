@@ -412,7 +412,7 @@
     color: var(--color-text-tertiary);
     font-size: 12px;
   }
-  .pe-root :global(:where(.pe-options, .pe-dialog, .pe-panel, .pe-rail, .pe-layers, .pe-status) button:not(.gladoffice-tool-button)) {
+  .pe-root :global(:where(.pe-options, .pe-dialog, .pe-panel, .pe-rail, .pe-layers, .pe-status) button:where(:not(.gladoffice-tool-button))) {
     cursor: pointer;
     font: inherit;
     color: inherit;
@@ -428,7 +428,7 @@
     background: none;
   }
   /* not the shared menu bar's, menus' and toolbar buttons' (menu-bar.css), which have their own */
-  .pe-root :global(button:hover:not(:disabled, .gladoffice-menubar-button, .gladoffice-tool-button, .gladoffice-menu > button)) {
+  .pe-root :global(button:hover:not(:disabled):where(:not(.gladoffice-menubar-button, .gladoffice-tool-button, .gladoffice-menu > button))) {
     background: var(--bg-hover);
   }
   .pe-root :global(button:disabled) {
@@ -525,7 +525,7 @@
   }
   /* a touch screen: buttons, rows, fields and sliders 44 px (usability review, 2026-11-13) */
   @media (pointer: coarse) {
-    .pe-root :global(:where(.pe-options, .pe-dialog, .pe-panel, .pe-rail, .pe-layers, .pe-status) button:not(.gladoffice-tool-button)) {
+    .pe-root :global(:where(.pe-options, .pe-dialog, .pe-panel, .pe-rail, .pe-layers, .pe-status) button:where(:not(.gladoffice-tool-button))) {
       min-width: 44px;
       height: 44px;
     }
