@@ -66,14 +66,18 @@
   <AssetPicker
     lang={currentLang()}
     labels={{
+      title: t('svgAssets'),
       search: t('svgAssetsSearch'),
+      clear: t('svgAssetsClearSearch'),
       empty: t('svgAssetsEmpty'),
       failed: t('svgAssetsFailed'),
       loading: t('svgAssetsLoading'),
+      categoriesTitle: t('svgAssetsCategories'),
+      all: t('svgAssetsAll'),
+      moving: t('svgAssetsMoving'),
+      count: (count) => t('svgAssetsCount', { count }),
       style: t('svgAssetsStyle'),
-      category: t('svgAssetsCategory'),
       allStyles: t('svgAssetsAllStyles'),
-      allCategories: t('svgAssetsAllCategories'),
       styles: {
         'flat-cut': t('svgAssetsStyleFlatCut'),
         'mono-line': t('svgAssetsStyleMonoLine'),

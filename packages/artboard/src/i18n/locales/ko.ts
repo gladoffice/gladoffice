@@ -2746,6 +2746,9 @@ export default {
   Buildings: '건물',
   Nature: '자연',
   'Symbols|SVG asset category': '기호',
+  'Animated or rigged': 'Animated or rigged',
+  '{count, plural, one {# asset} other {# assets}}':
+    '{count, plural, one {# asset} other {# assets}}',
   'Found {count} SVG assets': 'SVG 에셋 {count}개를 찾았습니다',
   'Inserted an SVG asset': 'SVG 에셋을 삽입했습니다',
   'For developers': '개발자용',

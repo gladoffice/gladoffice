@@ -266,14 +266,18 @@
           <AssetPicker
             lang={locale.current}
             labels={{
+              title: t('SVG assets'),
               search: t('Search SVG assets'),
+              clear: t('Clear'),
               empty: t('No SVG assets match your search'),
               failed: t('Could not load SVG assets'),
               loading: t('Loading SVG assets…'),
+              categoriesTitle: t('Categories'),
+              all: t('All'),
+              moving: t('Animated or rigged'),
+              count: (count) => t('{count, plural, one {# asset} other {# assets}}', { count }),
               style: t('Style|design style'),
-              category: t('Category'),
               allStyles: t('All styles'),
-              allCategories: t('All categories'),
               styles: {
                 'flat-cut': t('Flat cut-paper'),
                 'mono-line': t('Mono-line'),

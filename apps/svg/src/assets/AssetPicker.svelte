@@ -19,15 +19,24 @@
     /** the interface language */
     lang: string
     labels: {
+      /** the heading while All is chosen */
+      title: string
       search: string
+      /** the search box's clear button */
+      clear: string
       empty: string
       failed: string
       loading: string
-      /** the selects' labels and their first options */
+      /** the rail's title, and its first entry */
+      categoriesTitle: string
+      all: string
+      /** the toggle that keeps the animated or rigged assets */
+      moving: string
+      /** the status line: how many assets are shown */
+      count: (count: number) => string
+      /** the Style select's label and its first option */
       style: string
-      category: string
       allStyles: string
-      allCategories: string
       styles: Record<SvgAssetStyle, string>
       categories: Record<SvgAssetCategory, string>
     }
@@ -92,12 +101,12 @@
         {/each}
       </select>
       <select
-        aria-label={labels.category}
-        title={labels.category}
+        aria-label={labels.categoriesTitle}
+        title={labels.categoriesTitle}
         bind:value={category}
         data-svg-assets-category
       >
-        <option value="">{labels.allCategories}</option>
+        <option value="">{labels.all}</option>
         {#each SVG_ASSET_CATEGORIES as id (id)}
           <option value={id}>{labels.categories[id]}</option>
         {/each}

@@ -2712,6 +2712,9 @@ export default {
   Buildings: 'อาคาร',
   Nature: 'ธรรมชาติ',
   'Symbols|SVG asset category': 'สัญลักษณ์',
+  'Animated or rigged': 'Animated or rigged',
+  '{count, plural, one {# asset} other {# assets}}':
+    '{count, plural, one {# asset} other {# assets}}',
   'Found {count} SVG assets': 'พบ {count} แอสเซ็ต SVG',
   'Inserted an SVG asset': 'แทรกแอสเซ็ต SVG แล้ว',
   'For developers': 'สำหรับนักพัฒนา',

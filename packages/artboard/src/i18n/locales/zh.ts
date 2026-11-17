@@ -2650,6 +2650,9 @@ export default {
   Buildings: '建筑',
   Nature: '自然',
   'Symbols|SVG asset category': '符号',
+  'Animated or rigged': 'Animated or rigged',
+  '{count, plural, one {# asset} other {# assets}}':
+    '{count, plural, one {# asset} other {# assets}}',
   'Found {count} SVG assets': '找到{count}个SVG素材',
   'Inserted an SVG asset': '已插入一个SVG素材',
   'For developers': '面向开发者',

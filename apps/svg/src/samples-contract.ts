@@ -8,7 +8,7 @@ import { createHash } from 'node:crypto'
 import { artworkProject } from './artwork'
 import { artworkToDotLottie } from './dotlottie'
 import { exportLottie } from './io/lottie-export'
-import type { SampleTranslations, SvgSample } from './samples'
+import { SVG_ASSET_CATEGORIES, type SampleTranslations, type SvgSample } from './samples'
 
 export const LIMITS = {
   nameLength: 40,
@@ -53,6 +53,7 @@ const FIELDS = new Set([
   'id',
   'name',
   'tags',
+  'category',
   'width',
   'height',
   'thumbTime',
@@ -131,6 +132,8 @@ export function manifestProblems(
             `${at}: tag "${String(tag)}" must be lower case, 1–${LIMITS.tagLength} characters`,
           )
     }
+    if (!(SVG_ASSET_CATEGORIES as readonly unknown[]).includes(s.category))
+      problems.push(`${at}: category must be one of ${SVG_ASSET_CATEGORIES.join(', ')}`)
     const { width, height } = s
     if (
       !isInt(width) ||
