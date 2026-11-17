@@ -878,8 +878,7 @@
         "apps/sheets/tests/editor-ops-objects.test.ts › $op changes table bounds columns and cells in the live sheet and save",
         "apps/sheets/tests/editor-ops-objects.test.ts › $op undo restores table bounds columns and cells"
       ],
-      "status": "partial",
-      "note": "BUG: the live Univer table keeps a generated column name (Column4) for the inserted column: sheets-table draws the header cell from its own column model, which add_table_column never renames, so the grid shows the generated name while the save writes the requested one; the live-name test is it.fails. Undo of the column add (bounds, names, cells) is covered."
+      "status": "covered"
     },
     {
       "id": "editor-op.add_table_row",
@@ -3787,8 +3786,7 @@
         "apps/sheets/tests/ribbon-data-sort.test.ts › merge-workbooks restores the original sheets and save journal in one undo step",
         "apps/sheets/tests/ribbon-data-sort.test.ts › merge-workbooks cancellation leaves the existing workbook unchanged"
       ],
-      "status": "partial",
-      "note": "BUG: Merge Workbooks uses separate undo entries for sheet insertion and cell writes; one undo does not restore the original workbook."
+      "status": "covered"
     },
     {
       "id": "ribbon.name-manager-open",

@@ -388,19 +388,15 @@ describe('Ribbon Merge Workbooks', () => {
     expect(sessions.size).toBe(0)
   })
 
-  // BUG: Merge Workbooks does not group inserted sheets and cell writes into one undo step.
-  it.fails(
-    'merge-workbooks restores the original sheets and save journal in one undo step',
-    async () => {
-      const { f } = await mergeFixture()
-      await f.run('merge-workbooks')
-      await vi.waitFor(() => expect(f.workbook.getSheets()).toHaveLength(8))
-      await undo(f)
-      expect(f.workbook.getSheets().map((sheet) => sheet.getSheetName())).toEqual(['Data', 'Total'])
-      expect(toSaveSheetOps(f.state.editJournal)).toEqual([])
-      expect(toSaveEdits(f.state.editJournal)).toEqual([])
-    },
-  )
+  it('merge-workbooks restores the original sheets and save journal in one undo step', async () => {
+    const { f } = await mergeFixture()
+    await f.run('merge-workbooks')
+    await vi.waitFor(() => expect(f.workbook.getSheets()).toHaveLength(8))
+    await undo(f)
+    expect(f.workbook.getSheets().map((sheet) => sheet.getSheetName())).toEqual(['Data', 'Total'])
+    expect(toSaveSheetOps(f.state.editJournal)).toEqual([])
+    expect(toSaveEdits(f.state.editJournal)).toEqual([])
+  })
 
   it('merge-workbooks cancellation leaves the existing workbook unchanged', async () => {
     const f = fixture()

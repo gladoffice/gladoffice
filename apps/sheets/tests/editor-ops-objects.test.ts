@@ -205,26 +205,22 @@ it.each(tableCases.filter((entry) => entry.op !== 'add_table_column'))(
     expect(liveTable(f)?.columns.map((column) => column.displayName)).toEqual(entry.columns)
   },
 )
-// BUG: Adding a table column saves the requested name but leaves a generated name in the live table.
-it.fails(
-  'add_table_column changes table bounds columns and cells in the live sheet and save',
-  async () => {
-    const f = await tableFixture()
-    const entry = tableCases[2]
-    expect(
-      await apply(f, { op: entry.op, sheetId: 'data', tableName: 'Sales', ...entry.args }),
-    ).toMatchObject({ ok: true })
-    expect(f.sheet().getRange(entry.range).getValues()).toEqual(entry.expected)
-    expect(tableSave(f)).toEqual([
-      expect.objectContaining({
-        area: { startRow: 0, startColumn: 0, ...entry.area },
-        columnNames: entry.columns,
-      }),
-    ])
-    expect(liveTable(f)?.range).toEqual({ startRow: 0, startColumn: 0, ...entry.area })
-    expect(liveTable(f)?.columns.map((column) => column.displayName)).toEqual(entry.columns)
-  },
-)
+it('add_table_column changes table bounds columns and cells in the live sheet and save', async () => {
+  const f = await tableFixture()
+  const entry = tableCases[2]
+  expect(
+    await apply(f, { op: entry.op, sheetId: 'data', tableName: 'Sales', ...entry.args }),
+  ).toMatchObject({ ok: true })
+  expect(f.sheet().getRange(entry.range).getValues()).toEqual(entry.expected)
+  expect(tableSave(f)).toEqual([
+    expect.objectContaining({
+      area: { startRow: 0, startColumn: 0, ...entry.area },
+      columnNames: entry.columns,
+    }),
+  ])
+  expect(liveTable(f)?.range).toEqual({ startRow: 0, startColumn: 0, ...entry.area })
+  expect(liveTable(f)?.columns.map((column) => column.displayName)).toEqual(entry.columns)
+})
 
 it.each(tableCases)(
   '$op undo restores table bounds columns and cells in the live sheet and save',
