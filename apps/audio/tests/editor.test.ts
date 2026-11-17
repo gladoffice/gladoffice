@@ -7,7 +7,7 @@ import { encodeFlacFile } from '@gladoffice/audio-core/flac'
 import { decodeFlac } from '@gladoffice/audio-core/flac-decode'
 import { mountEditor } from '../src/index'
 import { decodeAudio } from '../src/decode'
-import { clipEdges, clock, fitZoom, rulerLabel } from '../src/view'
+import { clipEdges, clock, fitZoom, rulerLabel, waveBars } from '../src/view'
 import type { Track } from '@gladoffice/audio-core'
 
 // the WebCodecs Opus encoder is the browser's: a stand-in Ogg stream
@@ -991,6 +991,23 @@ describe('audio editor usability', () => {
     document.body.replaceChildren()
     await open(wavFile())
     expect(host.textContent).not.toContain(hint)
+  })
+
+  it('an empty track draws no zero line under its hint', () => {
+    const empty: Track = { id: 't', name: 'T', volume: 1, mute: false, solo: false, clips: [] }
+    expect(waveBars(empty, 0, 100, 50, 96)).toHaveLength(0)
+    // a clip of silence in the middle: its columns and the empty ones beside it keep the line
+    const silent = new Float32Array(1000)
+    const track: Track = {
+      ...empty,
+      clips: [{ source: [silent, silent], offset: 0, length: 1000, at: 2000 }],
+    }
+    const bars = waveBars(track, 0, 100, 50, 96)
+    expect(bars).toHaveLength(100)
+    for (const x of [0, 25, 49]) {
+      expect(bars[2 * x]).toBe(48)
+      expect(bars[2 * x + 1]).toBe(1)
+    }
   })
 
   it("the transport shows the length and the selection's range", async () => {
