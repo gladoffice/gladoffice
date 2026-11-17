@@ -29,6 +29,8 @@ export default {
   'menu.view.animateMode': 'โหมดแอนิเมชัน',
   'menu.view.snap': 'ยึดติด',
   'menu.help.shortcuts': 'แป้นพิมพ์ลัด',
+  'menu.assets': 'แอสเซ็ต',
+  'menu.assetsTip': 'แทรกจากแอสเซ็ต SVG',
 
   'mode.switch': 'โหมดตัวแก้ไข',
   'mode.design': 'ออกแบบ',
@@ -350,6 +352,7 @@ export default {
   'toast.openFailed': 'ไม่สามารถเปิดไฟล์นั้นได้',
   'toast.importLottieFailed': 'ไม่สามารถนำเข้าไฟล์ Lottie นั้นได้',
   'toast.placeImageFailed': 'ไม่สามารถแทรกรูปภาพนั้นได้',
+  'toast.insertAssetFailed': 'ไม่สามารถแทรกแอสเซ็ตนั้นได้',
 
   'io.importedLottieName': 'Lottie ที่นำเข้า',
 

@@ -3,6 +3,8 @@ import type { en } from './en'
 
 export default {
   toolbar: '오디오 도구',
+  edit: '편집',
+  more: '더 보기',
   cut: '잘라내기',
   copy: '복사',
   paste: '붙여넣기',

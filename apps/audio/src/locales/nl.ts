@@ -3,6 +3,8 @@ import type { en } from './en'
 
 export default {
   toolbar: 'Audiogereedschap',
+  edit: 'Bewerken',
+  more: 'Meer',
   cut: 'Knippen',
   copy: 'Kopiëren',
   paste: 'Plakken',

@@ -3,6 +3,8 @@ import type { en } from './en'
 
 export default {
   toolbar: 'Công cụ âm thanh',
+  edit: 'Chỉnh sửa',
+  more: 'Thêm',
   cut: 'Cắt',
   copy: 'Sao chép',
   paste: 'Dán',

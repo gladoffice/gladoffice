@@ -29,6 +29,8 @@ export default {
   'menu.view.animateMode': 'Mod Animasi',
   'menu.view.snap': 'Lekap',
   'menu.help.shortcuts': 'Pintasan Papan Kekunci',
+  'menu.assets': 'Aset',
+  'menu.assetsTip': 'Sisipkan daripada aset SVG',
 
   'mode.switch': 'Mod editor',
   'mode.design': 'Reka Bentuk',
@@ -357,6 +359,7 @@ export default {
   'toast.openFailed': 'Tidak dapat membuka fail itu.',
   'toast.importLottieFailed': 'Tidak dapat mengimport fail Lottie itu.',
   'toast.placeImageFailed': 'Tidak dapat menyisipkan imej itu.',
+  'toast.insertAssetFailed': 'Tidak dapat menyisipkan aset itu.',
 
   'io.importedLottieName': 'Lottie diimport',
 

@@ -3,6 +3,8 @@ import type { en } from './en'
 
 export default {
   toolbar: 'เครื่องมือเสียง',
+  edit: 'แก้ไข',
+  more: 'เพิ่มเติม',
   cut: 'ตัด',
   copy: 'คัดลอก',
   paste: 'วาง',

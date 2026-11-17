@@ -29,6 +29,8 @@ export default {
   'menu.view.animateMode': 'Modalità Animazione',
   'menu.view.snap': 'Aggancio',
   'menu.help.shortcuts': 'Scorciatoie da tastiera',
+  'menu.assets': 'Risorse',
+  'menu.assetsTip': 'Inserisci dalle risorse SVG',
 
   'mode.switch': 'Modalità editor',
   'mode.design': 'Design',
@@ -358,6 +360,7 @@ export default {
   'toast.openFailed': 'Impossibile aprire il file.',
   'toast.importLottieFailed': 'Impossibile importare il file Lottie.',
   'toast.placeImageFailed': 'Impossibile inserire l’immagine.',
+  'toast.insertAssetFailed': 'Impossibile inserire la risorsa.',
 
   'io.importedLottieName': 'Lottie importato',
 
