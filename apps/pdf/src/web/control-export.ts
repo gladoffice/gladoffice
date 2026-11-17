@@ -2,10 +2,12 @@
 /**
  * The workspace control's exports of a PDF (docs/spec/agent-rpc.md, Workspace control):
  * the Convert tab's Word, Excel and PowerPoint, its page images and text, each through
- * the same action as its button, the file handed back instead of saved.
+ * the same action as its button, the file handed back instead of saved. `jpeg` is
+ * Convert › To Images › JPEG with Batch convert's `images` options (conversions.md 10.7).
  */
 import { mimeTypeForName, type AgentCallOptions, type OfficeFile } from '@gladoffice/platform';
 import { AgentSurfaceError } from '@gladoffice/platform/agent-surface';
+import { exportSettingsFor, type ExportSettings } from '@gladoffice/platform/export-settings';
 import { convertActions, type Deliver } from '@/app/convert/convertActions';
 import { documentStore } from '@/app/stores/documentStore';
 import { uiStore } from '@/app/stores/uiStore';
@@ -15,7 +17,10 @@ import { PDF_EXPORT_FORMATS } from './export-formats';
 /** Convert › To Images' default resolution. */
 const IMAGE_DPI = 150;
 
-export async function exportPdfAs(format: string, options?: AgentCallOptions): Promise<OfficeFile> {
+export async function exportPdfAs(
+  format: string,
+  options?: AgentCallOptions & { settings?: ExportSettings },
+): Promise<OfficeFile> {
   if (!PDF_EXPORT_FORMATS.some((entry) => entry.id === format))
     throw new AgentSurfaceError('unsupported', `A PDF does not export as ${format}.`);
   // the actions refuse to start under another operation's busy overlay
@@ -43,6 +48,19 @@ export async function exportPdfAs(format: string, options?: AgentCallOptions): P
         ? [Math.min(viewStore.getState().currentPage, count - 1)]
         : Array.from({ length: count }, (_, index) => index);
     await convertActions.toImages({ format: 'png', dpi: IMAGE_DPI, pages, deliver, onProgress });
+  } else if (format === 'jpeg') {
+    const { quality, scale } = exportSettingsFor('images', options?.settings);
+    const count = documentStore.getState().pages.length;
+    await convertActions.toImages({
+      format: 'jpeg',
+      dpi: 72 * scale!,
+      quality: quality!,
+      pages: Array.from({ length: count }, (_, index) => index),
+      deliver,
+      onProgress,
+      zipSuffix: 'jpg',
+      requireJpeg: true,
+    });
   } else await convertActions.toText(undefined, deliver);
   if (!file)
     throw new AgentSurfaceError(

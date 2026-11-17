@@ -11,6 +11,8 @@ export const PDF_EXPORT_FORMATS: readonly SaveFormat[] = [
   { id: 'pptx', extensions: ['pptx'], mimeType: mimeTypeForName('a.pptx'), notice: 'converter' },
   // every page as a PNG in a ZIP; one PNG for a one-page document
   { id: 'images', extensions: ['zip', 'png'], mimeType: 'application/zip' },
+  // Convert › To Images › JPEG: every page as a JPEG in one ZIP (conversions.md 10.7)
+  { id: 'jpeg', extensions: ['jpg'], mimeType: 'application/zip' },
   // the current page
   { id: 'png', extensions: ['png'], mimeType: 'image/png' },
   { id: 'txt', extensions: ['txt'], mimeType: 'text/plain' },
