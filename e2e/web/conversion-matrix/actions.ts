@@ -6,7 +6,7 @@
 import { readFileSync } from 'node:fs'
 import { basename, join, resolve } from 'node:path'
 import { expect, type FrameLocator, type Locator, type Page, type TestInfo } from '@playwright/test'
-import { dropFile, repoRoot } from '../helpers'
+import { dropFile, pickMenu, repoRoot } from '../helpers'
 
 /** a converter's first run downloads its module (tens of MB) and compiles it */
 const SLOW = 240_000
@@ -180,7 +180,7 @@ export async function saveAs(page: Page, info: TestInfo, root: Root, format: str
     await fileMenu(root, /^Save As…/)
     const chooser = page.locator('#save-format-dialog')
     await expect(chooser).toBeVisible()
-    await chooser.locator('select').selectOption(format)
+    await pickMenu(chooser, format)
     await chooser.getByRole('button', { name: 'Save', exact: true }).click()
   })
 }

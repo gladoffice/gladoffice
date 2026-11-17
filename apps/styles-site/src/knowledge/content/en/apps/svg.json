@@ -21,7 +21,7 @@
     },
     {
       "label": "New drawing",
-      "text": "A white 800 × 600 artboard, or one of about 40 samples in File › New from template",
+      "text": "A white 800 × 600 artboard, or an asset from File › New from asset…",
       "src": [
         "docs/spec/svg-editor.md › Shell, Editing and animation (New documents), Samples",
         "apps/svg/samples/samples.json"
@@ -77,6 +77,17 @@
       "src": [
         "docs/spec/svg-bones.md",
         "apps/svg/src/i18n/en.ts bones.tool, bones.addIk, bones.ikHint"
+      ]
+    },
+    {
+      "glyph": "library",
+      "title": "Asset library",
+      "text": "File › New from asset… opens a library of drawings in four styles, Flat cut-paper, Mono-line, Rounded cartoon and Shaded game, and seven categories: people, animals, objects, vehicles, buildings, nature and symbols. People and animals stand on a ready skeleton, so the Bones panel's **Motion** menu makes them walk, run or sit from the playhead. The **Swatches** tab changes a colour everywhere the drawing uses it.",
+      "src": [
+        "docs/spec/svg-editor.md › SVG assets (The SVG Vector editor: New from asset)",
+        "docs/spec/svg-asset-library.md › 4. Styles, 5. Categories, 10. Motion library, 11. Opening an asset (Motion menu), 12. Swatch panel",
+        "apps/web/src/i18n/en.ts svgAssetsStyle*, svgAssetsCategory*",
+        "apps/svg/src/library/motions/humanoid-v1.json, quadruped-v1.json"
       ]
     },
     {
@@ -137,10 +148,13 @@
     {
       "h2": "With other apps",
       "paragraphs": [
-        "An SVG drawing can be placed in a [Design](apps/design) or [Video](apps/movie) document as a picture, and its animation plays there. Right-click it and choose **Edit in the SVG Vector editor** to change it in a tab of its own."
+        "An SVG drawing can be placed in a [Design](apps/design) or [Video](apps/movie) document as a picture, and its animation plays there. Right-click it and choose **Edit in the SVG Vector editor** to change it in a tab of its own.",
+        "The asset library is also under **SVG assets** in the Uploads panel of Design, Slides, Website & App and Video. A library asset goes in as editable shapes, one group per part, and its colours change together from the toolbar."
       ],
       "src": [
         "docs/spec/svg-editor.md › Artwork in Design and Video",
+        "docs/spec/svg-editor.md › SVG assets (the Uploads panel's SVG assets button)",
+        "docs/spec/svg-asset-library.md › 13. Native insert (Recolour)",
         "packages/artboard/src/components/canvas/contextMenu.ts Edit in the SVG Vector editor"
       ]
     },

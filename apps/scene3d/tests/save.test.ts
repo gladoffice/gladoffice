@@ -3,13 +3,20 @@
 // the WebGL view is a stand-in.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushSync } from 'svelte'
+import type { Mesh, Object3D } from 'three'
+import { OBJLoader } from 'three/examples/jsm/loaders/OBJLoader.js'
+import { STLLoader } from 'three/examples/jsm/loaders/STLLoader.js'
 import type { EditorContext, EditorHandle, OfficeFile } from '@gladoffice/platform'
+import { triangles } from '@gladoffice/scene3d-core/io'
 import { FakeView } from './fake-doc'
 
+/** the document the last mount made */
+const made = vi.hoisted(() => ({ doc: undefined as { root: unknown } | undefined }))
 vi.mock('../src/core', async (importOriginal) => {
   const real = await importOriginal<typeof import('../src/core')>()
   return {
     ...real,
+    createDoc: () => (made.doc = real.createDoc()),
     createView: (_root: unknown, options: import('../src/core').ViewOptions) =>
       new FakeView(options),
   }
@@ -103,5 +110,58 @@ describe('Save As a model format', () => {
     const file = await handle.save()
     expect(file.name).toBe('Untitled.glb')
     expect(new TextDecoder().decode(file.bytes.subarray(0, 4))).toBe('glTF')
+  })
+
+  it('OBJ and STL of a scene of shapes, a light and a camera read back with every triangle of the shapes', async () => {
+    const { host, handle } = await open()
+    const click = (name: string) =>
+      [...host.querySelectorAll<HTMLButtonElement>('button')]
+        .find((b) => b.textContent?.trim() === name || b.getAttribute('aria-label') === name)!
+        .click()
+    for (const entry of ['Cube', 'Sphere', 'Sunlight', 'Spotlight', 'Camera']) {
+      click('Add')
+      flushSync()
+      click(entry)
+      await vi.waitFor(() => expect(tree(host).some((row) => row[2] === entry)).toBe(true))
+    }
+    // the shapes' own triangles: lights and cameras have none, and none are written
+    const scene = made.doc!.root as Object3D
+    const shapes = triangles(scene)
+    expect(shapes).toBeGreaterThan(12)
+    // Save As and File › Export write the same copy
+    expect(handle.exportFormats!().map((f) => f.id)).toEqual(['obj', 'stl'])
+    for (const id of ['stl', 'obj']) {
+      const saved = await handle.save({ format: id })
+      const exported = await handle.exportAs!(id)
+      expect(exported.name).toBe(`Untitled.${id}`)
+      expect(exported.mimeType).toBe(`model/${id}`)
+      expect(exported.bytes).toEqual(saved.bytes)
+    }
+    const stl = (await handle.exportAs!('stl')).bytes
+    // binary STL: an 80-byte header, the triangle count, 50 bytes per triangle
+    expect(new DataView(stl.buffer, stl.byteOffset).getUint32(80, true)).toBe(shapes)
+    expect(stl.byteLength).toBe(84 + 50 * shapes)
+    const geometry = new STLLoader().parse(stl.slice().buffer)
+    expect(geometry.getAttribute('position').count / 3).toBe(shapes)
+    // the cube's corners are in the STL, where the cube stands (its bottom on the ground)
+    geometry.computeBoundingBox()
+    expect(geometry.boundingBox!.min.y).toBeCloseTo(0, 5)
+    const obj = new TextDecoder().decode((await handle.exportAs!('obj')).bytes)
+    const read = new OBJLoader().parse(obj)
+    const meshes: Mesh[] = []
+    read.traverse((o) => {
+      if ((o as Mesh).isMesh) meshes.push(o as Mesh)
+    })
+    expect(meshes.map((m) => m.name)).toEqual(['Cube', 'Sphere'])
+    expect(triangles(read)).toBe(shapes)
+    await expect(handle.exportAs!('fbx')).rejects.toThrow(/No export fbx/)
+    // the tab keeps its scene
+    expect(tree(host).map((row) => row[2])).toEqual([
+      'Cube',
+      'Sphere',
+      'Sunlight',
+      'Spotlight',
+      'Camera',
+    ])
   })
 })

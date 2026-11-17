@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /**
  * Excel clips overflowing cell text at the BOTTOM: when a multi-line text
  * block is taller than its cell, the FIRST line stays visible regardless of

@@ -106,10 +106,16 @@
           {#each draft.series as s, j (j)}
             <th class="head">
               <div class="cell-row">
-                <input class="series-name" aria-label={t('Series name')} bind:value={s.name} />
+                <input
+                  class="series-name"
+                  aria-label={t('Series name')}
+                  data-command="dialog.chart-data.Series name"
+                  bind:value={s.name}
+                />
                 {#if !pie}
                   <ColorPickerPopover
                     label={t('Color')}
+                    command="dialog.chart-data.Color"
                     value={s.color ?? 'transparent'}
                     onChange={(c) => {
                       if (typeof c === 'string') s.color = c
@@ -122,6 +128,7 @@
                     class="delete"
                     aria-label={t('Delete')}
                     title={t('Delete')}
+                    data-command="dialog.chart-data.Delete"
                     onclick={() => draft.series.splice(j, 1)}><Icon icon={X} size={12} /></button
                   >
                 {/if}
@@ -132,6 +139,7 @@
                 <div class="combo" data-combo-series={j}>
                   <select
                     aria-label={t('Chart type')}
+                    data-command="dialog.chart-data.Chart type"
                     class="combo-type"
                     value={layout.line ? 'line' : 'column'}
                     onchange={(e) => {
@@ -153,6 +161,7 @@
                   <label class="secondary"
                     ><input
                       type="checkbox"
+                      data-command="dialog.chart-data.Chart type"
                       checked={layout.secondary}
                       onchange={(e) => {
                         const now = comboLayout(draft)
@@ -172,6 +181,7 @@
               <button
                 type="button"
                 data-add-series
+                data-command="dialog.chart-data.Add series"
                 class="add-series"
                 onclick={() => resize(draft.categories.length, draft.series.length + 1)}
                 ><Icon icon={Plus} size={12} />{t('Add series')}</button
@@ -218,6 +228,7 @@
                   {#if pointColors && !pie}
                     <ColorPickerPopover
                       label={t('Color')}
+                      command="dialog.chart-data.Color single values"
                       value={s.pointColors?.[i] ?? s.color ?? 'transparent'}
                       onChange={(c) => {
                         if (typeof c !== 'string') return
@@ -248,12 +259,17 @@
       <button
         type="button"
         data-add-category
+        data-command="dialog.chart-data.Add category"
         class="add-category"
         onclick={() => resize(draft.categories.length + 1, draft.series.length)}
         ><Icon icon={Plus} size={12} />{t('Add category')}</button
       >
-      <button type="button" data-paste-chart-data class="paste" onclick={pasteData}
-        ><Icon icon={ClipboardPaste} size={12} />{t('Paste data')}</button
+      <button
+        type="button"
+        data-paste-chart-data
+        data-command="dialog.chart-data.Paste data"
+        class="paste"
+        onclick={pasteData}><Icon icon={ClipboardPaste} size={12} />{t('Paste data')}</button
       >
     </div>
   </div>
@@ -262,14 +278,23 @@
       <Switch
         on={pointColors}
         label={t('Color single values')}
+        command="dialog.chart-data.Color single values"
         onChange={(on) => (pointColors = on)}
       />
       {t('Color single values')}
     </label>
   {/if}
   <div class="actions">
-    <button type="button" class="cancel" onclick={onClose}>{t('Cancel')}</button>
-    <button type="button" data-apply-chart-data class="apply" onclick={apply}>{t('Apply')}</button>
+    <button type="button" class="cancel" data-command="dialog.chart-data.Cancel" onclick={onClose}
+      >{t('Cancel')}</button
+    >
+    <button
+      type="button"
+      data-apply-chart-data
+      data-command="dialog.chart-data.Apply"
+      class="apply"
+      onclick={apply}>{t('Apply')}</button
+    >
   </div>
 </Modal>
 

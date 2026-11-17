@@ -1,0 +1,3070 @@
+{
+  "area": "scene3d",
+  "strict": true,
+  "sources": [
+    {
+      "id": "ai-ops",
+      "files": [
+        "packages/scene3d-core/src/agent/catalog.ts"
+      ],
+      "pattern": "\\n  (\\w+): \\{\\n    group:",
+      "prefix": "op.",
+      "min": 18
+    },
+    {
+      "id": "agent-tools",
+      "files": [
+        "packages/scene3d-core/src/agent/surface.ts"
+      ],
+      "pattern": "name: '(model3d_\\w+)'",
+      "prefix": "agent.",
+      "min": 5
+    },
+    {
+      "id": "file-formats",
+      "files": [
+        "apps/scene3d/src/formats.ts"
+      ],
+      "pattern": "id: '(\\w+)'",
+      "prefix": "file.",
+      "min": 3
+    },
+    {
+      "id": "add-shapes-lights",
+      "files": [
+        "apps/scene3d/src/locales/en.ts"
+      ],
+      "pattern": "\\n  ((?:shape|light)_\\w+): '",
+      "prefix": "add.",
+      "min": 10
+    },
+    {
+      "id": "boolean-modes",
+      "files": [
+        "apps/scene3d/src/locales/en.ts"
+      ],
+      "pattern": "\\n  boolean_(\\w+): '",
+      "prefix": "boolean.",
+      "min": 3
+    },
+    {
+      "id": "gallery-recipes",
+      "files": [
+        "packages/scene3d-core/src/recipe/gallery.ts"
+      ],
+      "pattern": "\\n  '?([\\w-]+)'?: \\(\\) => import",
+      "prefix": "recipe.",
+      "min": 40
+    },
+    {
+      "id": "toolbar-menu-entries",
+      "files": [
+        "apps/scene3d/src/Toolbar.svelte"
+      ],
+      "pattern": "label: c\\.t\\('(\\w+)'\\), run:",
+      "prefix": "toolbar.",
+      "min": 7
+    },
+    {
+      "id": "toolbar-tools",
+      "files": [
+        "apps/scene3d/src/Toolbar.svelte"
+      ],
+      "pattern": "\\{ id: '(\\w+)', key: 'tool",
+      "prefix": "toolbar.tool.",
+      "min": 4
+    },
+    {
+      "id": "toolbar-shading",
+      "files": [
+        "apps/scene3d/src/Toolbar.svelte"
+      ],
+      "pattern": "\\{ id: '(\\w+)', key: 'shading",
+      "prefix": "toolbar.shading.",
+      "min": 3
+    },
+    {
+      "id": "toolbar-buttons",
+      "files": [
+        "apps/scene3d/src/Toolbar.svelte"
+      ],
+      "pattern": "onclick=\\{\\(\\) => (?:void )?c\\.(\\w+)\\(\\)\\}",
+      "prefix": "toolbar.",
+      "min": 5
+    },
+    {
+      "id": "toolbar-exports",
+      "files": [
+        "apps/scene3d/src/Toolbar.svelte"
+      ],
+      "pattern": "onclick=\\{\\(event\\) => void (\\w+)\\(event\\)\\}",
+      "prefix": "toolbar.",
+      "min": 2
+    },
+    {
+      "id": "toolbar-drawers",
+      "files": [
+        "apps/scene3d/src/Toolbar.svelte"
+      ],
+      "pattern": "c\\.drawer = c\\.drawer === '(\\w+)'",
+      "prefix": "toolbar.drawer.",
+      "min": 2
+    },
+    {
+      "id": "outliner-menu",
+      "files": [
+        "apps/scene3d/src/Outliner.svelte"
+      ],
+      "pattern": "label: c\\.t\\('(\\w+)'\\),",
+      "prefix": "outliner.menu.",
+      "min": 4
+    },
+    {
+      "id": "properties-material",
+      "files": [
+        "apps/scene3d/src/Properties.svelte"
+      ],
+      "pattern": "c\\.setMaterial\\(n\\.id, \\{ (\\w+)",
+      "prefix": "props.material.",
+      "min": 7
+    },
+    {
+      "id": "properties-params",
+      "files": [
+        "apps/scene3d/src/Properties.svelte"
+      ],
+      "pattern": "c\\.setParams\\(n\\.id, \\{ (\\w+)",
+      "prefix": "props.param.",
+      "min": 11
+    },
+    {
+      "id": "properties-scene",
+      "files": [
+        "apps/scene3d/src/Properties.svelte"
+      ],
+      "pattern": "c\\.setScene\\(\\{ (\\w+)",
+      "prefix": "props.scene.",
+      "min": 4
+    },
+    {
+      "id": "properties-node",
+      "files": [
+        "apps/scene3d/src/Properties.svelte"
+      ],
+      "pattern": "c\\.(\\w+)\\(n\\.id, (?!\\{)",
+      "prefix": "props.",
+      "min": 3
+    },
+    {
+      "id": "editor-keys",
+      "files": [
+        "apps/scene3d/src/Scene3dEditor.svelte"
+      ],
+      "pattern": "key === '(\\w+)'",
+      "prefix": "key.",
+      "min": 13
+    },
+    {
+      "id": "editor-arrow-keys",
+      "files": [
+        "apps/scene3d/src/Scene3dEditor.svelte"
+      ],
+      "pattern": "\\n\\s+(arrow\\w+): \\[",
+      "prefix": "key.",
+      "min": 4
+    },
+    {
+      "id": "editmode-tools",
+      "files": [
+        "apps/scene3d/src/editmode/session.svelte.ts"
+      ],
+      "pattern": "\\n  (\\w+): \\{\\s+tool: '",
+      "prefix": "editmode.tool.",
+      "min": 15
+    },
+    {
+      "id": "editmode-modes",
+      "files": [
+        "apps/scene3d/src/editmode/EditMode.svelte"
+      ],
+      "pattern": "\\{ id: '(\\w+)', key: 'edit",
+      "prefix": "editmode.mode.",
+      "min": 3
+    },
+    {
+      "id": "editmode-keys",
+      "files": [
+        "apps/scene3d/src/editmode/session.svelte.ts"
+      ],
+      "pattern": "key === '(\\w+)'",
+      "prefix": "editmode.key.",
+      "min": 15
+    },
+    {
+      "id": "timeline-controls",
+      "files": [
+        "apps/scene3d/src/timeline/Transport.svelte",
+        "apps/scene3d/src/timeline/ClipRow.svelte",
+        "apps/scene3d/src/timeline/KeyMenu.svelte"
+      ],
+      "pattern": "data-testid=\"tl-(?!time\"|key-menu\")([\\w-]+)\"",
+      "prefix": "timeline.",
+      "min": 18
+    },
+    {
+      "id": "render-dialog",
+      "files": [
+        "apps/scene3d/src/render/RenderDialog.svelte"
+      ],
+      "pattern": "data-testid=\"render-([\\w-]+)\"",
+      "prefix": "render.",
+      "min": 7
+    },
+    {
+      "id": "video-dialog",
+      "files": [
+        "apps/scene3d/src/video/VideoDialog.svelte"
+      ],
+      "pattern": "data-testid=\"video-(?!none\"|progress\")([\\w-]+)\"",
+      "prefix": "video.",
+      "min": 11
+    }
+  ],
+  "commands": [
+    {
+      "id": "op.add",
+      "surface": "ai-op",
+      "defined": "packages/scene3d-core/src/agent/catalog.ts",
+      "tests": [
+        "packages/scene3d-core/tests/doc.test.ts › each operation undoes and redoes to the same described tree",
+        "packages/scene3d-core/tests/doc.test.ts › a new document adds every primitive resting on the ground",
+        "packages/scene3d-core/tests/doc-ops.test.ts › each operation leaves the values it was given"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.remove",
+      "surface": "ai-op",
+      "defined": "packages/scene3d-core/src/agent/catalog.ts",
+      "tests": [
+        "packages/scene3d-core/tests/doc.test.ts › each operation undoes and redoes to the same described tree",
+        "packages/scene3d-core/tests/agent.test.ts › removing many nodes asks the user first",
+        "packages/scene3d-core/tests/doc-ops.test.ts › each operation leaves the values it was given"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.duplicate",
+      "surface": "ai-op",
+      "defined": "packages/scene3d-core/src/agent/catalog.ts",
+      "tests": [
+        "packages/scene3d-core/tests/doc.test.ts › each operation undoes and redoes to the same described tree",
+        "packages/scene3d-core/tests/doc-ops.test.ts › each operation leaves the values it was given"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.move",
+      "surface": "ai-op",
+      "defined": "packages/scene3d-core/src/agent/catalog.ts",
+      "tests": [
+        "packages/scene3d-core/tests/doc.test.ts › each operation undoes and redoes to the same described tree",
+        "packages/scene3d-core/tests/doc.test.ts › move keeps the world transform under a new parent",
+        "packages/scene3d-core/tests/doc-ops.test.ts › each operation leaves the values it was given"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.transform",
+      "surface": "ai-op",
+      "defined": "packages/scene3d-core/src/agent/catalog.ts",
+      "tests": [
+        "packages/scene3d-core/tests/doc.test.ts › each operation undoes and redoes to the same described tree",
+        "packages/scene3d-core/tests/doc-ops.test.ts › each operation leaves the values it was given"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.rename",
+      "surface": "ai-op",
+      "defined": "packages/scene3d-core/src/agent/catalog.ts",
+      "tests": [
+        "packages/scene3d-core/tests/doc.test.ts › each operation undoes and redoes to the same described tree",
+        "packages/scene3d-core/tests/doc-ops.test.ts › each operation leaves the values it was given"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.visible",
+      "surface": "ai-op",
+      "defined": "packages/scene3d-core/src/agent/catalog.ts",
+      "tests": [
+        "packages/scene3d-core/tests/doc.test.ts › each operation undoes and redoes to the same described tree",
+        "packages/scene3d-core/tests/doc-ops.test.ts › each operation leaves the values it was given"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.set",
+      "surface": "ai-op",
+      "defined": "packages/scene3d-core/src/agent/catalog.ts",
+      "tests": [
+        "packages/scene3d-core/tests/doc.test.ts › each operation undoes and redoes to the same described tree",
+        "packages/scene3d-core/tests/doc.test.ts › set rebuilds a primitive's geometry from its parameters",
+        "packages/scene3d-core/tests/doc-recipe.test.ts › set on a recipe awaits its build",
+        "packages/scene3d-core/tests/doc-ops.test.ts › each operation leaves the values it was given"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.material",
+      "surface": "ai-op",
+      "defined": "packages/scene3d-core/src/agent/catalog.ts",
+      "tests": [
+        "packages/scene3d-core/tests/doc.test.ts › each operation undoes and redoes to the same described tree",
+        "packages/scene3d-core/tests/doc-recipe.test.ts › a recipe node takes a material override that survives rebuilds",
+        "packages/scene3d-core/tests/doc-ops.test.ts › each operation leaves the values it was given",
+        "packages/scene3d-core/tests/doc-ops.test.ts › material sets a picture as the primitive's map",
+        "packages/scene3d-core/tests/doc-ops.test.ts › material on a model's slot changes only that slot"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.scene",
+      "surface": "ai-op",
+      "defined": "packages/scene3d-core/src/agent/catalog.ts",
+      "tests": [
+        "packages/scene3d-core/tests/doc.test.ts › each operation undoes and redoes to the same described tree",
+        "packages/scene3d-core/tests/doc-ops.test.ts › each operation leaves the values it was given"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.key",
+      "surface": "ai-op",
+      "defined": "packages/scene3d-core/src/agent/catalog.ts",
+      "tests": [
+        "packages/scene3d-core/tests/anim.test.ts › animation operations undo and redo",
+        "packages/scene3d-core/tests/anim.test.ts › a key at the playhead is one undo step and reads back at that time"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.unkey",
+      "surface": "ai-op",
+      "defined": "packages/scene3d-core/src/agent/catalog.ts",
+      "tests": [
+        "packages/scene3d-core/tests/anim.test.ts › animation operations undo and redo",
+        "packages/scene3d-core/tests/anim.test.ts › removing the last key removes the track"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.retime",
+      "surface": "ai-op",
+      "defined": "packages/scene3d-core/src/agent/catalog.ts",
+      "tests": [
+        "packages/scene3d-core/tests/anim.test.ts › animation operations undo and redo"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.clip",
+      "surface": "ai-op",
+      "defined": "packages/scene3d-core/src/agent/catalog.ts",
+      "tests": [
+        "packages/scene3d-core/tests/anim.test.ts › animation operations undo and redo",
+        "packages/scene3d-core/tests/anim.test.ts › a trimmed, faster clip plays its part of the model clip"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.clipRemove",
+      "surface": "ai-op",
+      "defined": "packages/scene3d-core/src/agent/catalog.ts",
+      "tests": [
+        "packages/scene3d-core/tests/anim.test.ts › animation operations undo and redo"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.duration",
+      "surface": "ai-op",
+      "defined": "packages/scene3d-core/src/agent/catalog.ts",
+      "tests": [
+        "packages/scene3d-core/tests/anim.test.ts › animation operations undo and redo"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.mesh",
+      "surface": "ai-op",
+      "defined": "packages/scene3d-core/src/agent/catalog.ts",
+      "tests": [
+        "packages/scene3d-core/tests/doc-mesh.test.ts › a mesh operation is one undo step and undo restores geometry and node data",
+        "packages/scene3d-core/tests/doc-mesh.test.ts › entering edit on a primitive makes it a plain mesh in the same step"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.boolean",
+      "surface": "ai-op",
+      "defined": "packages/scene3d-core/src/agent/catalog.ts",
+      "tests": [
+        "packages/scene3d-core/tests/mesh-boolean.test.ts › a boolean subtract of two boxes is one closed mesh",
+        "packages/scene3d-core/tests/mesh-boolean.test.ts › union and intersect follow the nodes"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "agent.model3d_read",
+      "surface": "ai-tool",
+      "defined": "packages/scene3d-core/src/agent/surface.ts",
+      "tests": [
+        "packages/scene3d-core/tests/agent.test.ts › model3d_read lists ids, kinds, transforms and parameters compactly",
+        "packages/scene3d-core/tests/agent.test.ts › model3d_read reports the animation compactly and one node's keys in full"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "agent.model3d_apply",
+      "surface": "ai-tool",
+      "defined": "packages/scene3d-core/src/agent/surface.ts",
+      "tests": [
+        "packages/scene3d-core/tests/agent.test.ts › model3d_apply is one undo step and returns the ids it created",
+        "apps/scene3d/tests/agent.test.ts › an agent apply is one undo step the user can undo",
+        "packages/cli/tests/model3d.test.ts › model3d apply writes the batch",
+        "packages/scene3d-core/tests/agent.test.ts › model3d_apply's description names every operation"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "agent.model3d_library_search",
+      "surface": "ai-tool",
+      "defined": "packages/scene3d-core/src/agent/surface.ts",
+      "tests": [
+        "packages/scene3d-core/tests/agent.test.ts › model3d_library_search lists library models",
+        "packages/scene3d-core/tests/agent.test.ts › model3d_apply adds a library model by its id"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "agent.model3d_render",
+      "surface": "ai-tool",
+      "defined": "packages/scene3d-core/src/agent/surface.ts",
+      "tests": [
+        "packages/scene3d-core/tests/agent.test.ts › model3d_render renders through the editor's hook",
+        "apps/scene3d/tests/agent.test.ts › renders a picture into a new background tab"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "agent.model3d_check",
+      "surface": "ai-tool",
+      "defined": "packages/scene3d-core/src/agent/surface.ts",
+      "tests": [
+        "packages/scene3d-core/tests/agent.test.ts › model3d_check finds objects below the ground",
+        "packages/scene3d-core/tests/agent.test.ts › model3d_check finds an object floating"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "agent.guide",
+      "surface": "ai-tool",
+      "defined": "packages/scene3d-core/src/agent/guide.ts",
+      "tests": [
+        "packages/scene3d-core/tests/agent.test.ts › the scene guide lists every operation of the catalog",
+        "packages/scene3d-core/tests/agent.test.ts › the recipe and gallery guides come from ./recipe"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "file.glb",
+      "label": "Save / Save As (GLB)",
+      "surface": "file",
+      "defined": "apps/scene3d/src/formats.ts",
+      "tests": [
+        "apps/scene3d/tests/save.test.ts › a new scene saves as GLB and opens again with the same tree",
+        "packages/scene3d-core/tests/doc.test.ts › a saved document opens with the same tree, parameters, materials, lights and cameras",
+        "e2e/web/scene3d.spec.ts › a new 3D scene gets a cube and a light, saves as GLB and opens again"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "file.obj",
+      "label": "Save As / Export OBJ",
+      "surface": "file",
+      "defined": "apps/scene3d/src/formats.ts",
+      "tests": [
+        "apps/scene3d/tests/save.test.ts › Save As OBJ or STL writes a copy",
+        "packages/scene3d-core/tests/io.test.ts › Save As STL reads back with the same triangles",
+        "apps/scene3d/tests/save.test.ts › OBJ and STL of a scene of shapes, a light and a camera read back"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "file.stl",
+      "label": "Save As / Export STL",
+      "surface": "file",
+      "defined": "apps/scene3d/src/formats.ts",
+      "tests": [
+        "apps/scene3d/tests/save.test.ts › Save As OBJ or STL writes a copy",
+        "packages/scene3d-core/tests/io.test.ts › Save As STL reads back with the same triangles",
+        "apps/scene3d/tests/save.test.ts › OBJ and STL of a scene of shapes, a light and a camera read back"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "file.openOther",
+      "label": "Open a non-GLB model (becomes a GLB scene)",
+      "surface": "file",
+      "defined": "apps/scene3d/src/mount.svelte.ts",
+      "tests": [
+        "apps/scene3d/tests/editor.test.ts › a file that is not GLB opens as a new scene that saves as GLB",
+        "packages/scene3d-core/tests/doc.test.ts › an OBJ and an STL open as one model node"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "file.newFromTemplate",
+      "label": "scenesTitle (New from template)",
+      "surface": "file",
+      "defined": "apps/scene3d/src/library/ScenesBrowser.svelte",
+      "tests": [
+        "apps/scene3d/tests/scenes.test.ts › a chosen sample opens as an untitled scene",
+        "apps/scene3d/tests/scenes.test.ts › a closed list leaves an empty scene"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "file.newFromTemplate.cancel",
+      "label": "Escape while a sample scene downloads",
+      "surface": "file",
+      "defined": "apps/scene3d/src/library/ScenesBrowser.svelte",
+      "tests": [
+        "apps/scene3d/tests/scenes.test.ts › Escape during a download cancels it from the keyboard and opens no scene"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "quick.undo",
+      "label": "Undo (Quick access)",
+      "surface": "toolbar",
+      "defined": "apps/scene3d/src/Scene3dEditor.svelte",
+      "tests": [
+        "apps/scene3d/tests/editor.test.ts › a recipe's parameters show as sliders within their limits",
+        "e2e/web/scene3d.spec.ts › a parametric table follows its width slider"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "quick.redo",
+      "label": "Redo (Quick access)",
+      "surface": "toolbar",
+      "defined": "apps/scene3d/src/Scene3dEditor.svelte",
+      "tests": [
+        "apps/scene3d/tests/editor-commands.test.ts › Redo in Quick access puts back the step Undo took"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "add.shape_box",
+      "label": "shape_box",
+      "surface": "menu",
+      "defined": "apps/scene3d/src/Toolbar.svelte",
+      "tests": [
+        "packages/scene3d-core/tests/doc.test.ts › a new document adds every primitive resting on the ground",
+        "apps/scene3d/tests/editor.test.ts › adding a cube from the toolbar selects it and is one undo step"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "add.shape_sphere",
+      "label": "shape_sphere",
+      "surface": "menu",
+      "defined": "apps/scene3d/src/Toolbar.svelte",
+      "tests": [
+        "packages/scene3d-core/tests/doc.test.ts › a new document adds every primitive resting on the ground",
+        "apps/scene3d/tests/editor.test.ts › adding a cube from the toolbar selects it and is one undo step"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "add.shape_cylinder",
+      "label": "shape_cylinder",
+      "surface": "menu",
+      "defined": "apps/scene3d/src/Toolbar.svelte",
+      "tests": [
+        "packages/scene3d-core/tests/doc.test.ts › a new document adds every primitive resting on the ground",
+        "apps/scene3d/tests/editor.test.ts › adding a cube from the toolbar selects it and is one undo step"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "add.shape_cone",
+      "label": "shape_cone",
+      "surface": "menu",
+      "defined": "apps/scene3d/src/Toolbar.svelte",
+      "tests": [
+        "packages/scene3d-core/tests/doc.test.ts › a new document adds every primitive resting on the ground",
+        "apps/scene3d/tests/editor.test.ts › adding a cube from the toolbar selects it and is one undo step"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "add.shape_torus",
+      "label": "shape_torus",
+      "surface": "menu",
+      "defined": "apps/scene3d/src/Toolbar.svelte",
+      "tests": [
+        "packages/scene3d-core/tests/doc.test.ts › a new document adds every primitive resting on the ground",
+        "apps/scene3d/tests/editor.test.ts › adding a cube from the toolbar selects it and is one undo step"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "add.shape_plane",
+      "label": "shape_plane",
+      "surface": "menu",
+      "defined": "apps/scene3d/src/Toolbar.svelte",
+      "tests": [
+        "packages/scene3d-core/tests/doc.test.ts › a new document adds every primitive resting on the ground",
+        "apps/scene3d/tests/editor.test.ts › adding a cube from the toolbar selects it and is one undo step"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "add.shape_capsule",
+      "label": "shape_capsule",
+      "surface": "menu",
+      "defined": "apps/scene3d/src/Toolbar.svelte",
+      "tests": [
+        "packages/scene3d-core/tests/doc.test.ts › a new document adds every primitive resting on the ground",
+        "apps/scene3d/tests/editor.test.ts › adding a cube from the toolbar selects it and is one undo step"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "add.light_directional",
+      "label": "light_directional",
+      "surface": "menu",
+      "defined": "apps/scene3d/src/Toolbar.svelte",
+      "tests": [
+        "apps/scene3d/tests/editor.test.ts › a light makes the view use the scene lights instead of the rig",
+        "apps/scene3d/tests/controller-view.test.ts › adding a light or a camera frames it"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "add.light_point",
+      "label": "light_point",
+      "surface": "menu",
+      "defined": "apps/scene3d/src/Toolbar.svelte",
+      "tests": [
+        "packages/scene3d-core/tests/doc.test.ts › each operation undoes and redoes to the same described tree",
+        "apps/scene3d/tests/controller-view.test.ts › adding a light or a camera frames it"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "add.light_spot",
+      "label": "light_spot",
+      "surface": "menu",
+      "defined": "apps/scene3d/src/Toolbar.svelte",
+      "tests": [
+        "packages/scene3d-core/tests/doc.test.ts › each operation undoes and redoes to the same described tree",
+        "packages/scene3d-core/tests/doc.test.ts › a light or a camera put at a position without a rotation faces the origin"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "toolbar.camera",
+      "label": "camera",
+      "surface": "menu",
+      "defined": "apps/scene3d/src/Toolbar.svelte",
+      "tests": [
+        "apps/scene3d/tests/controller-view.test.ts › adding a light or a camera frames it",
+        "apps/scene3d/tests/save.test.ts › a new scene saves as GLB and opens again with the same tree"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "toolbar.modelFromFile",
+      "label": "modelFromFile",
+      "surface": "menu",
+      "defined": "apps/scene3d/src/Toolbar.svelte",
+      "tests": [
+        "apps/scene3d/tests/editor.test.ts › a model file dropped on the viewport joins the scene",
+        "apps/scene3d/tests/controller-view.test.ts › every file that cannot be added says so",
+        "apps/scene3d/tests/editor-commands.test.ts › Add › Model from file… adds every chosen model"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "toolbar.modelLibrary",
+      "label": "modelLibrary",
+      "surface": "menu",
+      "defined": "apps/scene3d/src/Toolbar.svelte",
+      "tests": [
+        "apps/scene3d/tests/library-browser.test.ts › Model library… adds the chosen model through the host and selects it",
+        "apps/scene3d/tests/library.test.ts › a library model is added on the ground as one undo step"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "recipe.table",
+      "label": "recipeTable",
+      "surface": "menu",
+      "defined": "packages/scene3d-core/src/recipe/gallery.ts",
+      "tests": [
+        "packages/scene3d-core/tests/recipe-gallery.test.ts › every gallery recipe builds at its default, minimum and maximum values",
+        "apps/scene3d/tests/editor.test.ts › a recipe's parameters show as sliders within their limits",
+        "e2e/web/scene3d.spec.ts › a parametric table follows its width slider"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "recipe.chair",
+      "label": "recipeChair",
+      "surface": "menu",
+      "defined": "packages/scene3d-core/src/recipe/gallery.ts",
+      "tests": [
+        "packages/scene3d-core/tests/recipe-gallery.test.ts › every gallery recipe builds at its default, minimum and maximum values"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "recipe.shelf",
+      "label": "recipeShelf",
+      "surface": "menu",
+      "defined": "packages/scene3d-core/src/recipe/gallery.ts",
+      "tests": [
+        "packages/scene3d-core/tests/recipe-gallery.test.ts › every gallery recipe builds at its default, minimum and maximum values"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "recipe.stairs",
+      "label": "recipeStairs",
+      "surface": "menu",
+      "defined": "packages/scene3d-core/src/recipe/gallery.ts",
+      "tests": [
+        "packages/scene3d-core/tests/recipe-gallery.test.ts › every gallery recipe builds at its default, minimum and maximum values"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "recipe.door-frame",
+      "label": "recipeDoorFrame",
+      "surface": "menu",
+      "defined": "packages/scene3d-core/src/recipe/gallery.ts",
+      "tests": [
+        "packages/scene3d-core/tests/recipe-gallery.test.ts › every gallery recipe builds at its default, minimum and maximum values"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "recipe.window-wall",
+      "label": "recipeWindowWall",
+      "surface": "menu",
+      "defined": "packages/scene3d-core/src/recipe/gallery.ts",
+      "tests": [
+        "packages/scene3d-core/tests/recipe-gallery.test.ts › every gallery recipe builds at its default, minimum and maximum values"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "recipe.house",
+      "label": "recipeHouse",
+      "surface": "menu",
+      "defined": "packages/scene3d-core/src/recipe/gallery.ts",
+      "tests": [
+        "packages/scene3d-core/tests/recipe-gallery.test.ts › every gallery recipe builds at its default, minimum and maximum values"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "recipe.fence",
+      "label": "recipeFence",
+      "surface": "menu",
+      "defined": "packages/scene3d-core/src/recipe/gallery.ts",
+      "tests": [
+        "packages/scene3d-core/tests/recipe-gallery.test.ts › every gallery recipe builds at its default, minimum and maximum values"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "recipe.gear",
+      "label": "recipeGear",
+      "surface": "menu",
+      "defined": "packages/scene3d-core/src/recipe/gallery.ts",
+      "tests": [
+        "packages/scene3d-core/tests/recipe-gallery.test.ts › every gallery recipe builds at its default, minimum and maximum values"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "recipe.vase",
+      "label": "recipeVase",
+      "surface": "menu",
+      "defined": "packages/scene3d-core/src/recipe/gallery.ts",
+      "tests": [
+        "packages/scene3d-core/tests/recipe-gallery.test.ts › every gallery recipe builds at its default, minimum and maximum values"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "recipe.bottle",
+      "label": "recipeBottle",
+      "surface": "menu",
+      "defined": "packages/scene3d-core/src/recipe/gallery.ts",
+      "tests": [
+        "packages/scene3d-core/tests/recipe-gallery.test.ts › every gallery recipe builds at its default, minimum and maximum values"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "recipe.mug",
+      "label": "recipeMug",
+      "surface": "menu",
+      "defined": "packages/scene3d-core/src/recipe/gallery.ts",
+      "tests": [
+        "packages/scene3d-core/tests/recipe-gallery.test.ts › every gallery recipe builds at its default, minimum and maximum values",
+        "e2e/web/scene3d.spec.ts › adding the small Mug frames it"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "recipe.tree",
+      "label": "recipeTree",
+      "surface": "menu",
+      "defined": "packages/scene3d-core/src/recipe/gallery.ts",
+      "tests": [
+        "packages/scene3d-core/tests/recipe-gallery.test.ts › every gallery recipe builds at its default, minimum and maximum values"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "recipe.rock-pile",
+      "label": "recipeRockPile",
+      "surface": "menu",
+      "defined": "packages/scene3d-core/src/recipe/gallery.ts",
+      "tests": [
+        "packages/scene3d-core/tests/recipe-gallery.test.ts › every gallery recipe builds at its default, minimum and maximum values"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "recipe.podium",
+      "label": "recipePodium",
+      "surface": "menu",
+      "defined": "packages/scene3d-core/src/recipe/gallery.ts",
+      "tests": [
+        "packages/scene3d-core/tests/recipe-gallery.test.ts › every gallery recipe builds at its default, minimum and maximum values"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "recipe.arch",
+      "label": "recipeArch",
+      "surface": "menu",
+      "defined": "packages/scene3d-core/src/recipe/gallery.ts",
+      "tests": [
+        "packages/scene3d-core/tests/recipe-gallery.test.ts › every gallery recipe builds at its default, minimum and maximum values"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "recipe.picture-frame",
+      "label": "recipePictureFrame",
+      "surface": "menu",
+      "defined": "packages/scene3d-core/src/recipe/gallery.ts",
+      "tests": [
+        "packages/scene3d-core/tests/recipe-gallery.test.ts › every gallery recipe builds at its default, minimum and maximum values"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "recipe.lamp",
+      "label": "recipeLamp",
+      "surface": "menu",
+      "defined": "packages/scene3d-core/src/recipe/gallery.ts",
+      "tests": [
+        "packages/scene3d-core/tests/recipe-gallery.test.ts › every gallery recipe builds at its default, minimum and maximum values"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "recipe.bench",
+      "label": "recipeBench",
+      "surface": "menu",
+      "defined": "packages/scene3d-core/src/recipe/gallery.ts",
+      "tests": [
+        "packages/scene3d-core/tests/recipe-gallery.test.ts › every gallery recipe builds at its default, minimum and maximum values"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "recipe.pipe-elbow",
+      "label": "recipePipeElbow",
+      "surface": "menu",
+      "defined": "packages/scene3d-core/src/recipe/gallery.ts",
+      "tests": [
+        "packages/scene3d-core/tests/recipe-gallery.test.ts › every gallery recipe builds at its default, minimum and maximum values"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "recipe.laptop",
+      "label": "recipeLaptop",
+      "surface": "menu",
+      "defined": "packages/scene3d-core/src/recipe/gallery.ts",
+      "tests": [
+        "packages/scene3d-core/tests/recipe-gallery.test.ts › every gallery recipe builds at its default, minimum and maximum values"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "recipe.phone",
+      "label": "recipePhone",
+      "surface": "menu",
+      "defined": "packages/scene3d-core/src/recipe/gallery.ts",
+      "tests": [
+        "packages/scene3d-core/tests/recipe-gallery.test.ts › every gallery recipe builds at its default, minimum and maximum values"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "recipe.bar-chart",
+      "label": "recipeBarChart",
+      "surface": "menu",
+      "defined": "packages/scene3d-core/src/recipe/gallery.ts",
+      "tests": [
+        "packages/scene3d-core/tests/recipe-gallery.test.ts › every gallery recipe builds at its default, minimum and maximum values"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "recipe.trophy",
+      "label": "recipeTrophy",
+      "surface": "menu",
+      "defined": "packages/scene3d-core/src/recipe/gallery.ts",
+      "tests": [
+        "packages/scene3d-core/tests/recipe-gallery.test.ts › every gallery recipe builds at its default, minimum and maximum values"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "recipe.signpost",
+      "label": "recipeSignpost",
+      "surface": "menu",
+      "defined": "packages/scene3d-core/src/recipe/gallery.ts",
+      "tests": [
+        "packages/scene3d-core/tests/recipe-gallery.test.ts › every gallery recipe builds at its default, minimum and maximum values"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "recipe.crate",
+      "label": "recipeCrate",
+      "surface": "menu",
+      "defined": "packages/scene3d-core/src/recipe/gallery.ts",
+      "tests": [
+        "packages/scene3d-core/tests/recipe-gallery.test.ts › every gallery recipe builds at its default, minimum and maximum values"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "recipe.barrel",
+      "label": "recipeBarrel",
+      "surface": "menu",
+      "defined": "packages/scene3d-core/src/recipe/gallery.ts",
+      "tests": [
+        "packages/scene3d-core/tests/recipe-gallery.test.ts › every gallery recipe builds at its default, minimum and maximum values"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "recipe.street-lamp",
+      "label": "recipeStreetLamp",
+      "surface": "menu",
+      "defined": "packages/scene3d-core/src/recipe/gallery.ts",
+      "tests": [
+        "packages/scene3d-core/tests/recipe-gallery.test.ts › every gallery recipe builds at its default, minimum and maximum values"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "recipe.car",
+      "label": "recipeCar",
+      "surface": "menu",
+      "defined": "packages/scene3d-core/src/recipe/gallery.ts",
+      "tests": [
+        "packages/scene3d-core/tests/recipe-gallery.test.ts › every gallery recipe builds at its default, minimum and maximum values"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "recipe.bookcase",
+      "label": "recipeBookcase",
+      "surface": "menu",
+      "defined": "packages/scene3d-core/src/recipe/gallery.ts",
+      "tests": [
+        "packages/scene3d-core/tests/recipe-gallery.test.ts › every gallery recipe builds at its default, minimum and maximum values"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "recipe.potted-plant",
+      "label": "recipePottedPlant",
+      "surface": "menu",
+      "defined": "packages/scene3d-core/src/recipe/gallery.ts",
+      "tests": [
+        "packages/scene3d-core/tests/recipe-gallery.test.ts › every gallery recipe builds at its default, minimum and maximum values"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "recipe.cactus",
+      "label": "recipeCactus",
+      "surface": "menu",
+      "defined": "packages/scene3d-core/src/recipe/gallery.ts",
+      "tests": [
+        "packages/scene3d-core/tests/recipe-gallery.test.ts › every gallery recipe builds at its default, minimum and maximum values"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "recipe.sailboat",
+      "label": "recipeSailboat",
+      "surface": "menu",
+      "defined": "packages/scene3d-core/src/recipe/gallery.ts",
+      "tests": [
+        "packages/scene3d-core/tests/recipe-gallery.test.ts › every gallery recipe builds at its default, minimum and maximum values"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "recipe.rocket",
+      "label": "recipeRocket",
+      "surface": "menu",
+      "defined": "packages/scene3d-core/src/recipe/gallery.ts",
+      "tests": [
+        "packages/scene3d-core/tests/recipe-gallery.test.ts › every gallery recipe builds at its default, minimum and maximum values"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "recipe.lighthouse",
+      "label": "recipeLighthouse",
+      "surface": "menu",
+      "defined": "packages/scene3d-core/src/recipe/gallery.ts",
+      "tests": [
+        "packages/scene3d-core/tests/recipe-gallery.test.ts › every gallery recipe builds at its default, minimum and maximum values"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "recipe.windmill",
+      "label": "recipeWindmill",
+      "surface": "menu",
+      "defined": "packages/scene3d-core/src/recipe/gallery.ts",
+      "tests": [
+        "packages/scene3d-core/tests/recipe-gallery.test.ts › every gallery recipe builds at its default, minimum and maximum values",
+        "packages/scene3d-core/tests/agent.test.ts › model3d_apply adds a gallery recipe by its id"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "recipe.sofa",
+      "label": "recipeSofa",
+      "surface": "menu",
+      "defined": "packages/scene3d-core/src/recipe/gallery.ts",
+      "tests": [
+        "packages/scene3d-core/tests/recipe-gallery.test.ts › every gallery recipe builds at its default, minimum and maximum values"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "recipe.desk",
+      "label": "recipeDesk",
+      "surface": "menu",
+      "defined": "packages/scene3d-core/src/recipe/gallery.ts",
+      "tests": [
+        "packages/scene3d-core/tests/recipe-gallery.test.ts › every gallery recipe builds at its default, minimum and maximum values"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "recipe.teapot",
+      "label": "recipeTeapot",
+      "surface": "menu",
+      "defined": "packages/scene3d-core/src/recipe/gallery.ts",
+      "tests": [
+        "packages/scene3d-core/tests/recipe-gallery.test.ts › every gallery recipe builds at its default, minimum and maximum values"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "recipe.bicycle",
+      "label": "recipeBicycle",
+      "surface": "menu",
+      "defined": "packages/scene3d-core/src/recipe/gallery.ts",
+      "tests": [
+        "packages/scene3d-core/tests/recipe-gallery.test.ts › every gallery recipe builds at its default, minimum and maximum values"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "toolbar.viewFront",
+      "label": "viewFront",
+      "surface": "menu",
+      "defined": "apps/scene3d/src/Toolbar.svelte",
+      "tests": [
+        "apps/scene3d/tests/editor-commands.test.ts › Views look from the front, the right and the top",
+        "packages/scene3d-core/tests/view-options.test.ts › Views look at the scene from the front, the right and the top"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "toolbar.viewRight",
+      "label": "viewRight",
+      "surface": "menu",
+      "defined": "apps/scene3d/src/Toolbar.svelte",
+      "tests": [
+        "apps/scene3d/tests/editor-commands.test.ts › Views look from the front, the right and the top",
+        "packages/scene3d-core/tests/view-options.test.ts › Views look at the scene from the front, the right and the top"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "toolbar.viewTop",
+      "label": "viewTop",
+      "surface": "menu",
+      "defined": "apps/scene3d/src/Toolbar.svelte",
+      "tests": [
+        "e2e/web/scene3d-editmode.spec.ts › a cube's top face is extruded and the scene saves",
+        "apps/scene3d/tests/editor-commands.test.ts › Views look from the front, the right and the top",
+        "packages/scene3d-core/tests/view-options.test.ts › Views look at the scene from the front, the right and the top"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "toolbar.viewCamera",
+      "label": "viewCamera",
+      "surface": "menu",
+      "defined": "apps/scene3d/src/Toolbar.svelte",
+      "tests": [
+        "apps/scene3d/tests/editor-ux.test.ts › the message bar lies over the top of the viewport",
+        "apps/scene3d/tests/editor-commands.test.ts › Camera looks through the render camera",
+        "packages/scene3d-core/tests/view-options.test.ts › looking through a scene camera draws from it"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "toolbar.tool.select",
+      "label": "toolSelect",
+      "surface": "toolbar",
+      "defined": "apps/scene3d/src/Toolbar.svelte",
+      "tests": [
+        "apps/scene3d/tests/editor.test.ts › keys choose tools, delete, duplicate, undo and redo",
+        "apps/scene3d/tests/editor-commands.test.ts › the tool buttons choose the gizmo"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "toolbar.tool.move",
+      "label": "toolMove",
+      "surface": "toolbar",
+      "defined": "apps/scene3d/src/Toolbar.svelte",
+      "tests": [
+        "apps/scene3d/tests/editor.test.ts › keys choose tools, delete, duplicate, undo and redo",
+        "apps/scene3d/tests/editor-commands.test.ts › the tool buttons choose the gizmo"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "toolbar.tool.rotate",
+      "label": "toolRotate",
+      "surface": "toolbar",
+      "defined": "apps/scene3d/src/Toolbar.svelte",
+      "tests": [
+        "apps/scene3d/tests/editor.test.ts › keys choose tools, delete, duplicate, undo and redo",
+        "apps/scene3d/tests/editor-commands.test.ts › the tool buttons choose the gizmo"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "toolbar.tool.scale",
+      "label": "toolScale",
+      "surface": "toolbar",
+      "defined": "apps/scene3d/src/Toolbar.svelte",
+      "tests": [
+        "apps/scene3d/tests/editor.test.ts › keys choose tools, delete, duplicate, undo and redo",
+        "apps/scene3d/tests/editor-commands.test.ts › the tool buttons choose the gizmo"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "toolbar.shading.solid",
+      "label": "shadingSolid",
+      "surface": "toolbar",
+      "defined": "apps/scene3d/src/Toolbar.svelte",
+      "tests": [
+        "packages/scene3d-core/tests/view-options.test.ts › Rendered shading turns on shadow maps",
+        "apps/scene3d/tests/editor-commands.test.ts › Snapping, Grid and the shading buttons"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "toolbar.shading.wireframe",
+      "label": "shadingWireframe",
+      "surface": "toolbar",
+      "defined": "apps/scene3d/src/Toolbar.svelte",
+      "tests": [
+        "packages/scene3d-core/tests/view-options.test.ts › Rendered shading turns on shadow maps",
+        "packages/scene3d-core/tests/view-options.test.ts › a scene saved while the view shows wireframe is written solid",
+        "apps/scene3d/tests/editor-commands.test.ts › Snapping, Grid and the shading buttons"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "toolbar.shading.rendered",
+      "label": "shadingRendered",
+      "surface": "toolbar",
+      "defined": "apps/scene3d/src/Toolbar.svelte",
+      "tests": [
+        "packages/scene3d-core/tests/view-options.test.ts › Rendered shading turns on shadow maps",
+        "apps/scene3d/tests/editor-commands.test.ts › Snapping, Grid and the shading buttons"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "toolbar.toggleSnapping",
+      "label": "snapping",
+      "surface": "toolbar",
+      "defined": "apps/scene3d/src/Toolbar.svelte",
+      "tests": [
+        "packages/scene3d-core/tests/view-options.test.ts › snapping set before the gizmo loads applies when it loads",
+        "apps/scene3d/tests/editor-commands.test.ts › Snapping, Grid and the shading buttons"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "toolbar.toggleEditMode",
+      "label": "editMesh",
+      "surface": "toolbar",
+      "defined": "apps/scene3d/src/Toolbar.svelte",
+      "tests": [
+        "apps/scene3d/tests/editmode.test.ts › tab enters and leaves edit mode",
+        "e2e/web/scene3d-editmode.spec.ts › a cube's top face is extruded and the scene saves"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "toolbar.toggleGrid",
+      "label": "grid",
+      "surface": "toolbar",
+      "defined": "apps/scene3d/src/Toolbar.svelte",
+      "tests": [
+        "apps/scene3d/tests/editor-commands.test.ts › Snapping, Grid and the shading buttons",
+        "packages/scene3d-core/tests/view-options.test.ts › Grid shows and hides the ground grid"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "toolbar.frameSelection",
+      "label": "frameSelection",
+      "surface": "toolbar",
+      "defined": "apps/scene3d/src/Toolbar.svelte",
+      "tests": [
+        "apps/scene3d/tests/editor.test.ts › adding an object frames it as Frame selection does",
+        "packages/scene3d-core/tests/view-frame.test.ts › a light or a camera is framed at its place",
+        "apps/scene3d/tests/editor-commands.test.ts › Frame selection and F frame the selected objects"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "toolbar.toggleTimeline",
+      "label": "tlTimeline",
+      "surface": "toolbar",
+      "defined": "apps/scene3d/src/Toolbar.svelte",
+      "tests": [
+        "apps/scene3d/tests/timeline-editor.test.ts › the timeline opens from the toolbar and stays out of the first open"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "toolbar.renderPicture",
+      "label": "renderPicture",
+      "surface": "toolbar",
+      "defined": "apps/scene3d/src/Toolbar.svelte",
+      "tests": [
+        "e2e/web/scene3d.spec.ts › Render image exports a PNG",
+        "apps/scene3d/tests/render-dialog.test.ts › renders the chosen preset and format and hands the bytes over",
+        "e2e/web/scene3d-render.nightly.spec.ts › Render image writes a PNG of the asked size"
+      ],
+      "status": "partial",
+      "note": "the dialog hands over what the renderer returns (render-dialog.test, mocked renderer); the picture itself (size, the scene drawn) is checked by the nightly E2E: E2E written, not yet run"
+    },
+    {
+      "id": "toolbar.exportVideo",
+      "label": "exportVideo",
+      "surface": "toolbar",
+      "defined": "apps/scene3d/src/Toolbar.svelte",
+      "tests": [
+        "e2e/web/scene3d-video.spec.ts › a two-second animation exports as a WebM with the asked size and length",
+        "apps/scene3d/tests/timeline-editor.test.ts › export video is offered once the scene is animated and opens its dialog"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "toolbar.drawer.outliner",
+      "label": "outliner",
+      "surface": "toolbar",
+      "defined": "apps/scene3d/src/Toolbar.svelte",
+      "tests": [
+        "apps/scene3d/tests/editor.test.ts › a narrow editor opens its panels as drawers"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "toolbar.drawer.properties",
+      "label": "properties",
+      "surface": "toolbar",
+      "defined": "apps/scene3d/src/Toolbar.svelte",
+      "tests": [
+        "apps/scene3d/tests/controller-view.test.ts › a press on the viewport closes an open drawer"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "boolean.union",
+      "label": "boolean_union",
+      "surface": "menu",
+      "defined": "apps/scene3d/src/Toolbar.svelte",
+      "tests": [
+        "apps/scene3d/tests/editmode.test.ts › boolean of two cubes leaves one node",
+        "packages/scene3d-core/tests/mesh-boolean.test.ts › union and intersect follow the nodes"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "boolean.subtract",
+      "label": "boolean_subtract",
+      "surface": "menu",
+      "defined": "apps/scene3d/src/Toolbar.svelte",
+      "tests": [
+        "apps/scene3d/tests/editmode.test.ts › boolean of two cubes leaves one node",
+        "packages/scene3d-core/tests/mesh-boolean.test.ts › a boolean subtract of two boxes is one closed mesh"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "boolean.intersect",
+      "label": "boolean_intersect",
+      "surface": "menu",
+      "defined": "apps/scene3d/src/Toolbar.svelte",
+      "tests": [
+        "packages/scene3d-core/tests/mesh-boolean.test.ts › union and intersect follow the nodes",
+        "apps/scene3d/tests/editmode.test.ts › Intersect from the Boolean menu keeps only the overlap"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "outliner.menu.duplicate",
+      "label": "duplicate",
+      "surface": "context-menu",
+      "defined": "apps/scene3d/src/Outliner.svelte",
+      "tests": [
+        "apps/scene3d/tests/editor.test.ts › the outliner lists the scene and renames, hides, reorders and reparents"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "outliner.menu.delete",
+      "label": "delete",
+      "surface": "context-menu",
+      "defined": "apps/scene3d/src/Outliner.svelte",
+      "tests": [
+        "apps/scene3d/tests/editor-ux.test.ts › Ctrl+Z works after deleting the focused row"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "outliner.menu.groupSelection",
+      "label": "groupSelection",
+      "surface": "context-menu",
+      "defined": "apps/scene3d/src/Outliner.svelte",
+      "tests": [
+        "apps/scene3d/tests/editor-commands.test.ts › Group puts the selected objects into a new group"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "outliner.menu.rename",
+      "label": "rename",
+      "surface": "context-menu",
+      "defined": "apps/scene3d/src/Outliner.svelte",
+      "tests": [
+        "apps/scene3d/tests/editor-commands.test.ts › Rename from the menu and F2 rename the row"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "outliner.rename",
+      "label": "Rename by double click or F2",
+      "surface": "context-menu",
+      "defined": "apps/scene3d/src/Outliner.svelte",
+      "tests": [
+        "apps/scene3d/tests/editor.test.ts › the outliner lists the scene and renames, hides, reorders and reparents",
+        "apps/scene3d/tests/editor-commands.test.ts › Rename from the menu and F2 rename the row"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "outliner.visible",
+      "label": "hide / show",
+      "surface": "toolbar",
+      "defined": "apps/scene3d/src/Outliner.svelte",
+      "tests": [
+        "apps/scene3d/tests/editor.test.ts › the outliner lists the scene and renames, hides, reorders and reparents",
+        "e2e/web/scene3d.spec.ts › adding the small Mug frames it"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "outliner.drag",
+      "label": "Drag to reorder or reparent",
+      "surface": "drag",
+      "defined": "apps/scene3d/src/Outliner.svelte",
+      "tests": [
+        "apps/scene3d/tests/editor.test.ts › the outliner lists the scene and renames, hides, reorders and reparents"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "outliner.select",
+      "label": "Click, Shift+click, Ctrl/Cmd+click rows",
+      "surface": "click",
+      "defined": "apps/scene3d/src/Outliner.svelte",
+      "tests": [
+        "apps/scene3d/tests/editor-ux.test.ts › Shift+click selects a range of outliner rows"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "outliner.longPress",
+      "label": "Long touch press opens the row menu",
+      "surface": "context-menu",
+      "defined": "apps/scene3d/src/Outliner.svelte",
+      "tests": [
+        "apps/scene3d/tests/editor-ux.test.ts › a long touch press on an outliner row opens its menu"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "outliner.keys",
+      "label": "Arrows, Enter/Space, Shift+F10 in the tree",
+      "surface": "shortcut",
+      "defined": "apps/scene3d/src/Outliner.svelte",
+      "tests": [
+        "apps/scene3d/tests/editor-commands.test.ts › the keyboard moves between rows, folds a group"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "props.rename",
+      "label": "name",
+      "surface": "panel",
+      "defined": "apps/scene3d/src/Properties.svelte",
+      "tests": [
+        "apps/scene3d/tests/editor.test.ts › the properties panel edits transform, sizes and material as operations",
+        "apps/scene3d/tests/properties.test.ts › the Name field renames the object in one step"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "props.setTransform",
+      "label": "transform",
+      "surface": "panel",
+      "defined": "apps/scene3d/src/Properties.svelte",
+      "tests": [
+        "apps/scene3d/tests/editor.test.ts › the properties panel edits transform, sizes and material as operations",
+        "apps/scene3d/tests/editor-ux.test.ts › a typed number keeps its full precision within the limits",
+        "apps/scene3d/tests/controller-view.test.ts › scale stays at 0.001 or more"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "props.setPicture",
+      "label": "picture",
+      "surface": "panel",
+      "defined": "apps/scene3d/src/Properties.svelte",
+      "tests": [
+        "apps/scene3d/tests/controller-view.test.ts › a material image that cannot be read says so",
+        "apps/scene3d/tests/properties.test.ts › Choose… sets a picture as the material",
+        "packages/scene3d-core/tests/doc-ops.test.ts › material sets a picture as the primitive's map"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "props.primitiveSize",
+      "label": "param_width…",
+      "surface": "panel",
+      "defined": "apps/scene3d/src/Properties.svelte",
+      "tests": [
+        "apps/scene3d/tests/editor.test.ts › the properties panel edits transform, sizes and material as operations"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "props.recipeParams",
+      "label": "Recipe parameter sliders",
+      "surface": "panel",
+      "defined": "apps/scene3d/src/Properties.svelte",
+      "tests": [
+        "apps/scene3d/tests/editor.test.ts › a recipe's parameters show as sliders within their limits",
+        "e2e/web/scene3d.spec.ts › a parametric table follows its width slider"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "props.lookThrough",
+      "label": "lookThrough",
+      "surface": "panel",
+      "defined": "apps/scene3d/src/Properties.svelte",
+      "tests": [
+        "apps/scene3d/tests/editor-ux.test.ts › Escape leaves the camera view before it clears the selection",
+        "apps/scene3d/tests/properties.test.ts › looks through and becomes the render camera",
+        "packages/scene3d-core/tests/view-options.test.ts › looking through a scene camera draws from it"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "props.material.color",
+      "label": "color",
+      "surface": "panel",
+      "defined": "apps/scene3d/src/Properties.svelte",
+      "tests": [
+        "packages/scene3d-core/tests/doc.test.ts › each operation undoes and redoes to the same described tree",
+        "apps/scene3d/tests/properties.test.ts › every material control sets its value"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "props.material.metalness",
+      "label": "metalness",
+      "surface": "panel",
+      "defined": "apps/scene3d/src/Properties.svelte",
+      "tests": [
+        "apps/scene3d/tests/editor.test.ts › the properties panel edits transform, sizes and material as operations",
+        "apps/scene3d/tests/editor-ux.test.ts › a typed number keeps its full precision within the limits",
+        "apps/scene3d/tests/properties.test.ts › every material control sets its value"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "props.material.roughness",
+      "label": "roughness",
+      "surface": "panel",
+      "defined": "apps/scene3d/src/Properties.svelte",
+      "tests": [
+        "packages/scene3d-core/tests/doc.test.ts › each operation undoes and redoes to the same described tree",
+        "apps/scene3d/tests/properties.test.ts › every material control sets its value"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "props.material.emissive",
+      "label": "emissive",
+      "surface": "panel",
+      "defined": "apps/scene3d/src/Properties.svelte",
+      "tests": [
+        "packages/scene3d-core/tests/doc.test.ts › each operation undoes and redoes to the same described tree",
+        "apps/scene3d/tests/properties.test.ts › every material control sets its value"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "props.material.emissiveIntensity",
+      "label": "emissiveStrength",
+      "surface": "panel",
+      "defined": "apps/scene3d/src/Properties.svelte",
+      "tests": [
+        "packages/scene3d-core/tests/doc.test.ts › each operation undoes and redoes to the same described tree",
+        "apps/scene3d/tests/properties.test.ts › every material control sets its value"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "props.material.opacity",
+      "label": "opacity",
+      "surface": "panel",
+      "defined": "apps/scene3d/src/Properties.svelte",
+      "tests": [
+        "packages/scene3d-core/tests/doc.test.ts › each operation undoes and redoes to the same described tree",
+        "apps/scene3d/tests/properties.test.ts › every material control sets its value"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "props.material.doubleSided",
+      "label": "doubleSided",
+      "surface": "panel",
+      "defined": "apps/scene3d/src/Properties.svelte",
+      "tests": [
+        "packages/scene3d-core/tests/doc.test.ts › each operation undoes and redoes to the same described tree",
+        "apps/scene3d/tests/properties.test.ts › every material control sets its value"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "props.param.color",
+      "label": "color",
+      "surface": "panel",
+      "defined": "apps/scene3d/src/Properties.svelte",
+      "tests": [
+        "packages/scene3d-core/tests/doc.test.ts › each operation undoes and redoes to the same described tree",
+        "apps/scene3d/tests/properties.test.ts › a spotlight takes its colour"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "props.param.intensity",
+      "label": "intensity",
+      "surface": "panel",
+      "defined": "apps/scene3d/src/Properties.svelte",
+      "tests": [
+        "packages/scene3d-core/tests/doc.test.ts › each operation undoes and redoes to the same described tree",
+        "apps/scene3d/tests/properties.test.ts › a spotlight takes its colour"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "props.param.range",
+      "label": "range",
+      "surface": "panel",
+      "defined": "apps/scene3d/src/Properties.svelte",
+      "tests": [
+        "packages/scene3d-core/tests/doc.test.ts › each operation undoes and redoes to the same described tree",
+        "apps/scene3d/tests/properties.test.ts › a spotlight takes its colour"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "props.param.angle",
+      "label": "angle",
+      "surface": "panel",
+      "defined": "apps/scene3d/src/Properties.svelte",
+      "tests": [
+        "packages/scene3d-core/tests/doc.test.ts › each operation undoes and redoes to the same described tree",
+        "apps/scene3d/tests/properties.test.ts › a spotlight takes its colour"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "props.param.penumbra",
+      "label": "softness",
+      "surface": "panel",
+      "defined": "apps/scene3d/src/Properties.svelte",
+      "tests": [
+        "packages/scene3d-core/tests/doc.test.ts › each operation undoes and redoes to the same described tree",
+        "apps/scene3d/tests/properties.test.ts › a spotlight takes its colour"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "props.param.castShadow",
+      "label": "castShadow",
+      "surface": "panel",
+      "defined": "apps/scene3d/src/Properties.svelte",
+      "tests": [
+        "packages/scene3d-core/tests/doc.test.ts › each operation undoes and redoes to the same described tree",
+        "apps/scene3d/tests/properties.test.ts › a spotlight takes its colour"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "props.param.camera",
+      "label": "cameraKind",
+      "surface": "panel",
+      "defined": "apps/scene3d/src/Properties.svelte",
+      "tests": [
+        "packages/scene3d-core/tests/doc.test.ts › each operation undoes and redoes to the same described tree",
+        "apps/scene3d/tests/properties.test.ts › a camera takes its kind"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "props.param.fov",
+      "label": "fieldOfView",
+      "surface": "panel",
+      "defined": "apps/scene3d/src/Properties.svelte",
+      "tests": [
+        "packages/scene3d-core/tests/doc.test.ts › each operation undoes and redoes to the same described tree",
+        "apps/scene3d/tests/properties.test.ts › a camera takes its kind"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "props.param.size",
+      "label": "size",
+      "surface": "panel",
+      "defined": "apps/scene3d/src/Properties.svelte",
+      "tests": [
+        "packages/scene3d-core/tests/doc.test.ts › each operation undoes and redoes to the same described tree",
+        "apps/scene3d/tests/properties.test.ts › a camera takes its kind"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "props.param.near",
+      "label": "near",
+      "surface": "panel",
+      "defined": "apps/scene3d/src/Properties.svelte",
+      "tests": [
+        "packages/scene3d-core/tests/doc.test.ts › each operation undoes and redoes to the same described tree",
+        "apps/scene3d/tests/properties.test.ts › a camera takes its kind"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "props.param.far",
+      "label": "far",
+      "surface": "panel",
+      "defined": "apps/scene3d/src/Properties.svelte",
+      "tests": [
+        "packages/scene3d-core/tests/doc.test.ts › each operation undoes and redoes to the same described tree",
+        "apps/scene3d/tests/properties.test.ts › a camera takes its kind"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "props.scene.background",
+      "label": "background",
+      "surface": "panel",
+      "defined": "apps/scene3d/src/Properties.svelte",
+      "tests": [
+        "apps/scene3d/tests/editor-ux.test.ts › the Background well shows the theme's canvas while it follows the theme",
+        "apps/scene3d/tests/controller-view.test.ts › the scene's background shows in the view"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "props.scene.ambient",
+      "label": "ambient",
+      "surface": "panel",
+      "defined": "apps/scene3d/src/Properties.svelte",
+      "tests": [
+        "packages/scene3d-core/tests/doc.test.ts › each operation undoes and redoes to the same described tree",
+        "apps/scene3d/tests/properties.test.ts › Ambient light and Ambient color set the scene"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "props.scene.ambientColor",
+      "label": "ambientColor",
+      "surface": "panel",
+      "defined": "apps/scene3d/src/Properties.svelte",
+      "tests": [
+        "packages/scene3d-core/tests/doc.test.ts › a saved document opens with the same tree, parameters, materials, lights and cameras",
+        "apps/scene3d/tests/properties.test.ts › Ambient light and Ambient color set the scene"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "props.scene.activeCamera",
+      "label": "useAsRenderCamera",
+      "surface": "panel",
+      "defined": "apps/scene3d/src/Properties.svelte",
+      "tests": [
+        "apps/scene3d/tests/controller-view.test.ts › Render image draws the current view when the scene has no render camera",
+        "packages/scene3d-core/tests/doc.test.ts › each operation undoes and redoes to the same described tree",
+        "apps/scene3d/tests/properties.test.ts › looks through and becomes the render camera"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "viewport.pick",
+      "label": "Click to select, Shift adds",
+      "surface": "click",
+      "defined": "apps/scene3d/src/Viewport.svelte",
+      "tests": [
+        "apps/scene3d/tests/editor.test.ts › the properties panel edits transform, sizes and material as operations",
+        "apps/scene3d/tests/editor-commands.test.ts › a click picks the object under it"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "viewport.drop",
+      "label": "Drop model files on the viewport",
+      "surface": "drag",
+      "defined": "apps/scene3d/src/Viewport.svelte",
+      "tests": [
+        "apps/scene3d/tests/editor.test.ts › a model file dropped on the viewport joins the scene"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "viewport.gizmo",
+      "label": "Gizmo drag (move, rotate, scale)",
+      "surface": "drag",
+      "defined": "apps/scene3d/src/Viewport.svelte",
+      "tests": [
+        "apps/scene3d/tests/editor.test.ts › a gizmo drag is one undo step",
+        "apps/scene3d/tests/controller-view.test.ts › a gizmo drag moves, turns and scales every selected object"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "viewport.dismissMessage",
+      "label": "dismiss",
+      "surface": "toolbar",
+      "defined": "apps/scene3d/src/Scene3dEditor.svelte",
+      "tests": [
+        "apps/scene3d/tests/editor-ux.test.ts › the message bar lies over the top of the viewport"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "key.tab",
+      "label": "Tab: edit mode on a mesh node",
+      "surface": "shortcut",
+      "defined": "apps/scene3d/src/Scene3dEditor.svelte",
+      "tests": [
+        "apps/scene3d/tests/editor-ux.test.ts › Tab enters edit mode only on a selected mesh node",
+        "apps/scene3d/tests/editmode.test.ts › tab enters and leaves edit mode"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "key.z",
+      "label": "Ctrl/Cmd+Z undo, +Shift redo",
+      "surface": "shortcut",
+      "defined": "apps/scene3d/src/Scene3dEditor.svelte",
+      "tests": [
+        "apps/scene3d/tests/editor.test.ts › keys choose tools, delete, duplicate, undo and redo",
+        "apps/scene3d/tests/editor-ux.test.ts › Ctrl+Z works after deleting the focused row"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "key.y",
+      "label": "Ctrl/Cmd+Y redo",
+      "surface": "shortcut",
+      "defined": "apps/scene3d/src/Scene3dEditor.svelte",
+      "tests": [
+        "apps/scene3d/tests/editor.test.ts › keys choose tools, delete, duplicate, undo and redo"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "key.d",
+      "label": "Ctrl/Cmd+D duplicate",
+      "surface": "shortcut",
+      "defined": "apps/scene3d/src/Scene3dEditor.svelte",
+      "tests": [
+        "apps/scene3d/tests/editor.test.ts › keys choose tools, delete, duplicate, undo and redo"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "key.a",
+      "label": "Ctrl/Cmd+A select every node",
+      "surface": "shortcut",
+      "defined": "apps/scene3d/src/Scene3dEditor.svelte",
+      "tests": [
+        "apps/scene3d/tests/editor-ux.test.ts › Ctrl+A selects every node"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "key.delete",
+      "label": "Delete",
+      "surface": "shortcut",
+      "defined": "apps/scene3d/src/Scene3dEditor.svelte",
+      "tests": [
+        "apps/scene3d/tests/editor.test.ts › keys choose tools, delete, duplicate, undo and redo"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "key.backspace",
+      "label": "Backspace",
+      "surface": "shortcut",
+      "defined": "apps/scene3d/src/Scene3dEditor.svelte",
+      "tests": [],
+      "status": "exempt",
+      "note": "the same branch as key.delete (key === delete || backspace)"
+    },
+    {
+      "id": "key.q",
+      "label": "Q: select tool",
+      "surface": "shortcut",
+      "defined": "apps/scene3d/src/Scene3dEditor.svelte",
+      "tests": [
+        "apps/scene3d/tests/editor.test.ts › keys choose tools, delete, duplicate, undo and redo"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "key.w",
+      "label": "W: move tool",
+      "surface": "shortcut",
+      "defined": "apps/scene3d/src/Scene3dEditor.svelte",
+      "tests": [
+        "apps/scene3d/tests/editor.test.ts › keys choose tools, delete, duplicate, undo and redo"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "key.e",
+      "label": "E: rotate tool",
+      "surface": "shortcut",
+      "defined": "apps/scene3d/src/Scene3dEditor.svelte",
+      "tests": [
+        "apps/scene3d/tests/editor.test.ts › keys choose tools, delete, duplicate, undo and redo"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "key.r",
+      "label": "R: scale tool",
+      "surface": "shortcut",
+      "defined": "apps/scene3d/src/Scene3dEditor.svelte",
+      "tests": [
+        "apps/scene3d/tests/editor.test.ts › keys choose tools, delete, duplicate, undo and redo"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "key.f",
+      "label": "F: frame selection",
+      "surface": "shortcut",
+      "defined": "apps/scene3d/src/Scene3dEditor.svelte",
+      "tests": [
+        "apps/scene3d/tests/editor.test.ts › adding an object frames it as Frame selection does",
+        "apps/scene3d/tests/editor-commands.test.ts › Frame selection and F frame the selected objects"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "key.escape",
+      "label": "Escape: drawer, camera view, selection",
+      "surface": "shortcut",
+      "defined": "apps/scene3d/src/Scene3dEditor.svelte",
+      "tests": [
+        "apps/scene3d/tests/editor-ux.test.ts › Escape leaves the camera view before it clears the selection",
+        "apps/scene3d/tests/editor-ux.test.ts › Ctrl+A selects every node, Escape clears the selection",
+        "apps/scene3d/tests/editor-commands.test.ts › Escape closes an open drawer before it clears the selection",
+        "apps/scene3d/tests/editor-commands.test.ts › Camera looks through the render camera"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "key.arrowright",
+      "label": "Arrow: nudge 0.1 m (Shift 1 m)",
+      "surface": "shortcut",
+      "defined": "apps/scene3d/src/Scene3dEditor.svelte",
+      "tests": [
+        "apps/scene3d/tests/editor.test.ts › keys choose tools, delete, duplicate, undo and redo",
+        "apps/scene3d/tests/editor-ux.test.ts › Shift+arrow nudges 1 m"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "key.arrowup",
+      "label": "Arrow: nudge 0.1 m",
+      "surface": "shortcut",
+      "defined": "apps/scene3d/src/Scene3dEditor.svelte",
+      "tests": [
+        "apps/scene3d/tests/editor-ux.test.ts › Shift+arrow nudges 1 m"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "key.arrowleft",
+      "label": "Arrow: nudge",
+      "surface": "shortcut",
+      "defined": "apps/scene3d/src/Scene3dEditor.svelte",
+      "tests": [],
+      "status": "exempt",
+      "note": "the same nudge branch as key.arrowright and key.arrowup, only the sign differs"
+    },
+    {
+      "id": "key.arrowdown",
+      "label": "Arrow: nudge",
+      "surface": "shortcut",
+      "defined": "apps/scene3d/src/Scene3dEditor.svelte",
+      "tests": [],
+      "status": "exempt",
+      "note": "the same nudge branch as key.arrowright and key.arrowup, only the sign differs"
+    },
+    {
+      "id": "editmode.tool.extrude",
+      "label": "mesh_extrude",
+      "surface": "toolbar",
+      "defined": "apps/scene3d/src/editmode/session.svelte.ts",
+      "tests": [
+        "apps/scene3d/tests/editmode.test.ts › extrude from the tool strip is one undo step",
+        "e2e/web/scene3d-editmode.spec.ts › a cube's top face is extruded and the scene saves",
+        "packages/scene3d-core/tests/mesh-tools.test.ts › a cube face extrudes into four sides"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "editmode.tool.inset",
+      "label": "mesh_inset",
+      "surface": "toolbar",
+      "defined": "apps/scene3d/src/editmode/session.svelte.ts",
+      "tests": [
+        "packages/scene3d-core/tests/mesh-tools.test.ts › a cube face insets into a smaller face and a ring of four quads",
+        "apps/scene3d/tests/editmode.test.ts › Inset (I) and Bevel (Ctrl+B) apply"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "editmode.tool.bevel",
+      "label": "mesh_bevel",
+      "surface": "toolbar",
+      "defined": "apps/scene3d/src/editmode/session.svelte.ts",
+      "tests": [
+        "apps/scene3d/tests/editmode.test.ts › a refused bevel shows its reason",
+        "packages/scene3d-core/tests/mesh-tools.test.ts › one cube edge with 1 to 8 segments",
+        "apps/scene3d/tests/editmode.test.ts › Inset (I) and Bevel (Ctrl+B) apply"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "editmode.tool.loopCut",
+      "label": "mesh_loopCut",
+      "surface": "toolbar",
+      "defined": "apps/scene3d/src/editmode/session.svelte.ts",
+      "tests": [
+        "packages/scene3d-core/tests/mesh-tools.test.ts › a cylinder ring around its side",
+        "packages/scene3d-core/tests/mesh.test.ts › a loop cut through a cube ring adds four vertices per cut",
+        "apps/scene3d/tests/editmode.test.ts › Loop cut (Ctrl+R) and Merge (M)"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "editmode.tool.merge",
+      "label": "mesh_merge",
+      "surface": "toolbar",
+      "defined": "apps/scene3d/src/editmode/session.svelte.ts",
+      "tests": [
+        "packages/scene3d-core/tests/mesh-tools.test.ts › merge at centre and at last",
+        "packages/scene3d-core/tests/mesh.test.ts › merge by distance welds a seam",
+        "apps/scene3d/tests/editmode.test.ts › Loop cut (Ctrl+R) and Merge (M)"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "editmode.tool.fill",
+      "label": "mesh_fill",
+      "surface": "toolbar",
+      "defined": "apps/scene3d/src/editmode/session.svelte.ts",
+      "tests": [
+        "packages/scene3d-core/tests/mesh-tools.test.ts › fill closes the hole a deleted face left",
+        "apps/scene3d/tests/editmode.test.ts › the Delete menu (X, Delete)",
+        "apps/scene3d/tests/editmode.test.ts › a refused tool without parameters says why"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "editmode.tool.subdivide",
+      "label": "mesh_subdivide",
+      "surface": "toolbar",
+      "defined": "apps/scene3d/src/editmode/session.svelte.ts",
+      "tests": [
+        "packages/scene3d-core/tests/mesh-tools.test.ts › subdividing a cube face makes four quads",
+        "apps/scene3d/tests/editmode.test.ts › Subdivide, Flip normals, Recalculate normals"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "editmode.tool.flip",
+      "label": "mesh_flip",
+      "surface": "toolbar",
+      "defined": "apps/scene3d/src/editmode/session.svelte.ts",
+      "tests": [
+        "packages/scene3d-core/tests/mesh-tools.test.ts › flip turns the linked part inside out",
+        "apps/scene3d/tests/editmode.test.ts › Subdivide, Flip normals, Recalculate normals"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "editmode.tool.recalcNormals",
+      "label": "mesh_recalcNormals",
+      "surface": "toolbar",
+      "defined": "apps/scene3d/src/editmode/session.svelte.ts",
+      "tests": [
+        "packages/scene3d-core/tests/mesh-tools.test.ts › flip turns the linked part inside out; recalculating turns it back",
+        "apps/scene3d/tests/editmode.test.ts › Subdivide, Flip normals, Recalculate normals"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "editmode.tool.smooth",
+      "label": "mesh_smooth",
+      "surface": "toolbar",
+      "defined": "apps/scene3d/src/editmode/session.svelte.ts",
+      "tests": [
+        "packages/scene3d-core/tests/mesh-tools.test.ts › smooth shading writes averaged normals",
+        "apps/scene3d/tests/editmode.test.ts › Subdivide, Flip normals, Recalculate normals"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "editmode.tool.flat",
+      "label": "mesh_flat",
+      "surface": "toolbar",
+      "defined": "apps/scene3d/src/editmode/session.svelte.ts",
+      "tests": [
+        "packages/scene3d-core/tests/mesh-convert.test.ts › normals are flat by default and smooth on request",
+        "apps/scene3d/tests/editmode.test.ts › Subdivide, Flip normals, Recalculate normals"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "editmode.tool.deleteVertex",
+      "label": "meshDeleteVertices",
+      "surface": "menu",
+      "defined": "apps/scene3d/src/editmode/session.svelte.ts",
+      "tests": [
+        "packages/scene3d-core/tests/mesh-tools.test.ts › delete faces, edges and vertices",
+        "apps/scene3d/tests/editmode.test.ts › the Delete menu (X, Delete)"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "editmode.tool.deleteEdge",
+      "label": "meshDeleteEdges",
+      "surface": "menu",
+      "defined": "apps/scene3d/src/editmode/session.svelte.ts",
+      "tests": [
+        "packages/scene3d-core/tests/mesh-tools.test.ts › delete faces, edges and vertices",
+        "apps/scene3d/tests/editmode.test.ts › the Delete menu (X, Delete)"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "editmode.tool.deleteFace",
+      "label": "meshDeleteFaces",
+      "surface": "menu",
+      "defined": "apps/scene3d/src/editmode/session.svelte.ts",
+      "tests": [
+        "packages/scene3d-core/tests/mesh-tools.test.ts › delete faces, edges and vertices",
+        "apps/scene3d/tests/editmode.test.ts › the Delete menu (X, Delete)"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "editmode.tool.dissolve",
+      "label": "meshDissolve",
+      "surface": "menu",
+      "defined": "apps/scene3d/src/editmode/session.svelte.ts",
+      "tests": [
+        "packages/scene3d-core/tests/mesh-tools.test.ts › dissolve faces into one polygon",
+        "packages/scene3d-core/tests/mesh.test.ts › dissolving an edge joins its two faces",
+        "apps/scene3d/tests/editmode.test.ts › the Delete menu (X, Delete)"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "editmode.mode.vertex",
+      "label": "editVertex",
+      "surface": "toolbar",
+      "defined": "apps/scene3d/src/editmode/EditMode.svelte",
+      "tests": [
+        "packages/scene3d-core/tests/mesh-select.test.ts › modes convert",
+        "apps/scene3d/tests/editmode.test.ts › Loop cut (Ctrl+R) and Merge (M)"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "editmode.mode.edge",
+      "label": "editEdge",
+      "surface": "toolbar",
+      "defined": "apps/scene3d/src/editmode/EditMode.svelte",
+      "tests": [
+        "apps/scene3d/tests/editmode.test.ts › a refused bevel shows its reason"
+      ],
+      "status": "covered",
+      "note": "driven by the 2 key (same setMode call)"
+    },
+    {
+      "id": "editmode.mode.face",
+      "label": "editFace",
+      "surface": "toolbar",
+      "defined": "apps/scene3d/src/editmode/EditMode.svelte",
+      "tests": [
+        "apps/scene3d/tests/editmode.test.ts › tab enters and leaves edit mode"
+      ],
+      "status": "covered",
+      "note": "driven by the 3 key (same setMode call)"
+    },
+    {
+      "id": "editmode.key.escape",
+      "label": "Escape: leave, cancel panel, close Delete menu",
+      "surface": "shortcut",
+      "defined": "apps/scene3d/src/editmode/session.svelte.ts",
+      "tests": [
+        "apps/scene3d/tests/editmode.test.ts › tab enters and leaves edit mode",
+        "apps/scene3d/tests/editmode.test.ts › a refused bevel shows its reason",
+        "apps/scene3d/tests/editmode.test.ts › the Delete menu (X, Delete)"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "editmode.key.tab",
+      "label": "Tab: leave edit mode",
+      "surface": "shortcut",
+      "defined": "apps/scene3d/src/editmode/session.svelte.ts",
+      "tests": [
+        "apps/scene3d/tests/editmode.test.ts › tab enters and leaves edit mode"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "editmode.key.enter",
+      "label": "Enter: proceed past the notice, apply the panel",
+      "surface": "shortcut",
+      "defined": "apps/scene3d/src/editmode/session.svelte.ts",
+      "tests": [
+        "apps/scene3d/tests/editmode.test.ts › Inset (I) and Bevel (Ctrl+B) apply",
+        "apps/scene3d/tests/editmode.test.ts › the notice's Cancel leaves edit mode"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "editmode.key.z",
+      "label": "Ctrl/Cmd+Z with a panel open",
+      "surface": "shortcut",
+      "defined": "apps/scene3d/src/editmode/session.svelte.ts",
+      "tests": [
+        "apps/scene3d/tests/editmode.test.ts › Ctrl+Z with a panel open cancels it"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "editmode.key.y",
+      "label": "Ctrl/Cmd+Y with a panel open",
+      "surface": "shortcut",
+      "defined": "apps/scene3d/src/editmode/session.svelte.ts",
+      "tests": [
+        "apps/scene3d/tests/editmode.test.ts › Ctrl+Z with a panel open cancels it"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "editmode.key.a",
+      "label": "Ctrl/Cmd+A select all",
+      "surface": "shortcut",
+      "defined": "apps/scene3d/src/editmode/session.svelte.ts",
+      "tests": [
+        "apps/scene3d/tests/editmode.test.ts › tab enters and leaves edit mode",
+        "packages/scene3d-core/tests/mesh-select.test.ts › select all counts every element"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "editmode.key.b",
+      "label": "Ctrl/Cmd+B bevel",
+      "surface": "shortcut",
+      "defined": "apps/scene3d/src/editmode/session.svelte.ts",
+      "tests": [
+        "apps/scene3d/tests/editmode.test.ts › a refused bevel shows its reason"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "editmode.key.r",
+      "label": "Ctrl/Cmd+R loop cut",
+      "surface": "shortcut",
+      "defined": "apps/scene3d/src/editmode/session.svelte.ts",
+      "tests": [
+        "apps/scene3d/tests/editmode.test.ts › Loop cut (Ctrl+R) and Merge (M)"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "editmode.key.d",
+      "label": "Ctrl/Cmd+D swallowed in edit mode",
+      "surface": "shortcut",
+      "defined": "apps/scene3d/src/editmode/session.svelte.ts",
+      "tests": [
+        "apps/scene3d/tests/editmode.test.ts › Ctrl+Z with a panel open cancels it"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "editmode.key.1",
+      "label": "1: vertex mode",
+      "surface": "shortcut",
+      "defined": "apps/scene3d/src/editmode/session.svelte.ts",
+      "tests": [
+        "apps/scene3d/tests/editmode.test.ts › Loop cut (Ctrl+R) and Merge (M)"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "editmode.key.2",
+      "label": "2: edge mode",
+      "surface": "shortcut",
+      "defined": "apps/scene3d/src/editmode/session.svelte.ts",
+      "tests": [
+        "apps/scene3d/tests/editmode.test.ts › a refused bevel shows its reason"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "editmode.key.3",
+      "label": "3: face mode",
+      "surface": "shortcut",
+      "defined": "apps/scene3d/src/editmode/session.svelte.ts",
+      "tests": [
+        "apps/scene3d/tests/editmode.test.ts › tab enters and leaves edit mode"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "editmode.key.l",
+      "label": "L: select linked",
+      "surface": "shortcut",
+      "defined": "apps/scene3d/src/editmode/session.svelte.ts",
+      "tests": [
+        "packages/scene3d-core/tests/mesh-select.test.ts › select linked reaches the whole part and nothing else",
+        "apps/scene3d/tests/editmode.test.ts › L selects the linked part"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "editmode.key.t",
+      "label": "T: rotate tool",
+      "surface": "shortcut",
+      "defined": "apps/scene3d/src/editmode/session.svelte.ts",
+      "tests": [
+        "apps/scene3d/tests/editmode.test.ts › tab enters and leaves edit mode"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "editmode.key.e",
+      "label": "E: extrude",
+      "surface": "shortcut",
+      "defined": "apps/scene3d/src/editmode/session.svelte.ts",
+      "tests": [
+        "apps/scene3d/tests/editmode.test.ts › extrude from the tool strip is one undo step",
+        "apps/scene3d/tests/editmode.test.ts › Ctrl+Z with a panel open cancels it"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "editmode.key.i",
+      "label": "I: inset",
+      "surface": "shortcut",
+      "defined": "apps/scene3d/src/editmode/session.svelte.ts",
+      "tests": [
+        "apps/scene3d/tests/editmode.test.ts › Inset (I) and Bevel (Ctrl+B) apply"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "editmode.key.m",
+      "label": "M: merge",
+      "surface": "shortcut",
+      "defined": "apps/scene3d/src/editmode/session.svelte.ts",
+      "tests": [
+        "apps/scene3d/tests/editmode.test.ts › Loop cut (Ctrl+R) and Merge (M)"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "editmode.key.f",
+      "label": "F: fill",
+      "surface": "shortcut",
+      "defined": "apps/scene3d/src/editmode/session.svelte.ts",
+      "tests": [
+        "apps/scene3d/tests/editmode.test.ts › the Delete menu (X, Delete)"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "editmode.key.x",
+      "label": "X: Delete menu",
+      "surface": "shortcut",
+      "defined": "apps/scene3d/src/editmode/session.svelte.ts",
+      "tests": [
+        "apps/scene3d/tests/editmode.test.ts › the Delete menu (X, Delete)"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "editmode.key.delete",
+      "label": "Delete: Delete menu",
+      "surface": "shortcut",
+      "defined": "apps/scene3d/src/editmode/session.svelte.ts",
+      "tests": [],
+      "status": "exempt",
+      "note": "the same branch as editmode.key.x"
+    },
+    {
+      "id": "editmode.key.backspace",
+      "label": "Backspace: Delete menu",
+      "surface": "shortcut",
+      "defined": "apps/scene3d/src/editmode/session.svelte.ts",
+      "tests": [],
+      "status": "exempt",
+      "note": "the same branch as editmode.key.x"
+    },
+    {
+      "id": "editmode.done",
+      "label": "editDone",
+      "surface": "toolbar",
+      "defined": "apps/scene3d/src/editmode/EditMode.svelte",
+      "tests": [
+        "e2e/web/scene3d-editmode.spec.ts › a cube's top face is extruded and the scene saves"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "editmode.notice.proceed",
+      "label": "editMesh (notice)",
+      "surface": "dialog",
+      "defined": "apps/scene3d/src/editmode/EditMode.svelte",
+      "tests": [
+        "apps/scene3d/tests/editmode.test.ts › extrude from the tool strip is one undo step",
+        "e2e/web/scene3d-editmode.spec.ts › a cube's top face is extruded and the scene saves"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "editmode.notice.cancel",
+      "label": "meshCancel (notice)",
+      "surface": "dialog",
+      "defined": "apps/scene3d/src/editmode/EditMode.svelte",
+      "tests": [
+        "apps/scene3d/tests/editmode.test.ts › tab enters and leaves edit mode",
+        "apps/scene3d/tests/editmode.test.ts › the notice's Cancel leaves edit mode"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "editmode.panel.apply",
+      "label": "meshApply",
+      "surface": "dialog",
+      "defined": "apps/scene3d/src/editmode/EditMode.svelte",
+      "tests": [
+        "apps/scene3d/tests/editmode.test.ts › extrude from the tool strip is one undo step"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "editmode.panel.cancel",
+      "label": "meshCancel (panel)",
+      "surface": "dialog",
+      "defined": "apps/scene3d/src/editmode/EditMode.svelte",
+      "tests": [
+        "apps/scene3d/tests/editmode.test.ts › a refused bevel shows its reason",
+        "apps/scene3d/tests/editmode.test.ts › a panel's Cancel puts the mesh back",
+        "apps/scene3d/tests/editmode.test.ts › a refused tool without parameters says why"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "editmode.pick",
+      "label": "Click / Shift+click / box select in the mesh",
+      "surface": "click",
+      "defined": "apps/scene3d/src/editmode/session.svelte.ts",
+      "tests": [
+        "apps/scene3d/tests/editmode.test.ts › tab enters and leaves edit mode",
+        "packages/scene3d-core/tests/mesh-select.test.ts › box select takes projected points",
+        "packages/scene3d-core/tests/mesh-select.test.ts › shift+click toggles",
+        "apps/scene3d/tests/editmode.test.ts › L selects the linked part; Shift+click toggles; a box drag"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "timeline.prev",
+      "label": "tlPrevFrame",
+      "surface": "toolbar",
+      "defined": "apps/scene3d/src/timeline/Transport.svelte",
+      "tests": [
+        "apps/scene3d/tests/timeline.test.ts › set key, auto key and frame steps from the transport"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "timeline.play",
+      "label": "tlPlay",
+      "surface": "toolbar",
+      "defined": "apps/scene3d/src/timeline/Transport.svelte",
+      "tests": [
+        "apps/scene3d/tests/timeline.test.ts › space plays and pauses"
+      ],
+      "status": "covered",
+      "note": "togglePlay driven by Space (same call)"
+    },
+    {
+      "id": "timeline.next",
+      "label": "tlNextFrame",
+      "surface": "toolbar",
+      "defined": "apps/scene3d/src/timeline/Transport.svelte",
+      "tests": [
+        "apps/scene3d/tests/timeline.test.ts › set key, auto key and frame steps from the transport"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "timeline.loop",
+      "label": "tlLoop",
+      "surface": "toolbar",
+      "defined": "apps/scene3d/src/timeline/Transport.svelte",
+      "tests": [
+        "apps/scene3d/tests/timeline.test.ts › Loop wraps playing at the end"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "timeline.duration",
+      "label": "tlDuration",
+      "surface": "toolbar",
+      "defined": "apps/scene3d/src/timeline/Transport.svelte",
+      "tests": [
+        "apps/scene3d/tests/timeline-model.test.ts › fps change re-snaps nothing but changes the grid",
+        "apps/scene3d/tests/timeline.test.ts › the length and frame-rate fields"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "timeline.fps",
+      "label": "tlFps",
+      "surface": "toolbar",
+      "defined": "apps/scene3d/src/timeline/Transport.svelte",
+      "tests": [
+        "apps/scene3d/tests/timeline-model.test.ts › fps change re-snaps nothing but changes the grid",
+        "apps/scene3d/tests/timeline.test.ts › the length and frame-rate fields"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "timeline.autokey",
+      "label": "tlAutoKey",
+      "surface": "toolbar",
+      "defined": "apps/scene3d/src/timeline/Transport.svelte",
+      "tests": [
+        "apps/scene3d/tests/timeline-editor.test.ts › an edit with auto key on sets a key in the same undo step"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "timeline.setkey",
+      "label": "tlSetKey",
+      "surface": "toolbar",
+      "defined": "apps/scene3d/src/timeline/Transport.svelte",
+      "tests": [
+        "apps/scene3d/tests/timeline.test.ts › set key, auto key and frame steps from the transport",
+        "apps/scene3d/tests/timeline-model.test.ts › set key at the playhead is one undo step"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "timeline.zoom-out",
+      "label": "tlZoomOut",
+      "surface": "toolbar",
+      "defined": "apps/scene3d/src/timeline/Transport.svelte",
+      "tests": [
+        "apps/scene3d/tests/timeline.test.ts › zooms with the buttons and Ctrl+wheel"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "timeline.zoom-in",
+      "label": "tlZoomIn",
+      "surface": "toolbar",
+      "defined": "apps/scene3d/src/timeline/Transport.svelte",
+      "tests": [
+        "apps/scene3d/tests/timeline.test.ts › zooms with the buttons and Ctrl+wheel"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "timeline.trim-start",
+      "label": "tlClipStart",
+      "surface": "drag",
+      "defined": "apps/scene3d/src/timeline/ClipRow.svelte",
+      "tests": [
+        "apps/scene3d/tests/timeline.test.ts › clip toggle and trim from the clip row"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "timeline.trim-end",
+      "label": "tlClipEnd",
+      "surface": "drag",
+      "defined": "apps/scene3d/src/timeline/ClipRow.svelte",
+      "tests": [
+        "apps/scene3d/tests/timeline.test.ts › clip toggle and trim from the clip row"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "timeline.clip-play",
+      "label": "tlClipPlay",
+      "surface": "toolbar",
+      "defined": "apps/scene3d/src/timeline/ClipRow.svelte",
+      "tests": [
+        "apps/scene3d/tests/timeline.test.ts › clip toggle and trim from the clip row"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "timeline.clip-loop",
+      "label": "tlClipLoop",
+      "surface": "toolbar",
+      "defined": "apps/scene3d/src/timeline/ClipRow.svelte",
+      "tests": [
+        "apps/scene3d/tests/timeline.test.ts › clip toggle and trim from the clip row"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "timeline.clip-speed",
+      "label": "tlClipSpeed",
+      "surface": "toolbar",
+      "defined": "apps/scene3d/src/timeline/ClipRow.svelte",
+      "tests": [
+        "apps/scene3d/tests/timeline-model.test.ts › clip toggle and trim",
+        "apps/scene3d/tests/timeline.test.ts › a clip speed typed in change the animation"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "timeline.copy",
+      "label": "tlCopy",
+      "surface": "context-menu",
+      "defined": "apps/scene3d/src/timeline/KeyMenu.svelte",
+      "tests": [
+        "apps/scene3d/tests/timeline.test.ts › the key menu changes the ease, copies, pastes and deletes",
+        "apps/scene3d/tests/timeline-model.test.ts › copies keys and pastes them at the playhead"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "timeline.paste",
+      "label": "tlPaste",
+      "surface": "context-menu",
+      "defined": "apps/scene3d/src/timeline/KeyMenu.svelte",
+      "tests": [
+        "apps/scene3d/tests/timeline.test.ts › the key menu changes the ease, copies, pastes and deletes",
+        "apps/scene3d/tests/timeline-model.test.ts › copies keys and pastes them at the playhead"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "timeline.delete",
+      "label": "tlDelete",
+      "surface": "context-menu",
+      "defined": "apps/scene3d/src/timeline/KeyMenu.svelte",
+      "tests": [
+        "apps/scene3d/tests/timeline.test.ts › the key menu changes the ease, copies, pastes and deletes",
+        "apps/scene3d/tests/timeline.test.ts › the key menu's Delete keys removes"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "timeline.ease",
+      "label": "tlEase (Linear, Step, Smooth)",
+      "surface": "context-menu",
+      "defined": "apps/scene3d/src/timeline/KeyMenu.svelte",
+      "tests": [
+        "apps/scene3d/tests/timeline.test.ts › the key menu changes the ease, copies, pastes and deletes",
+        "apps/scene3d/tests/timeline-model.test.ts › changes the ease of the selected keys"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "timeline.dragKeys",
+      "label": "Drag keys in time",
+      "surface": "drag",
+      "defined": "apps/scene3d/src/timeline/Timeline.svelte",
+      "tests": [
+        "apps/scene3d/tests/timeline.test.ts › the timeline lists animated nodes and drags a key in time",
+        "apps/scene3d/tests/timeline-model.test.ts › moves keys in time snapped to frames"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "timeline.scrub",
+      "label": "tlRuler (scrub the playhead)",
+      "surface": "drag",
+      "defined": "apps/scene3d/src/timeline/Timeline.svelte",
+      "tests": [
+        "apps/scene3d/tests/timeline.test.ts › scrubbing the ruler poses the scene at the playhead"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "timeline.rulerKeys",
+      "label": "Ruler: arrows, Home, End",
+      "surface": "shortcut",
+      "defined": "apps/scene3d/src/timeline/Timeline.svelte",
+      "tests": [
+        "apps/scene3d/tests/timeline.test.ts › the ruler keys step a frame"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "timeline.keyNav",
+      "label": "Arrows and Enter between keys and rows",
+      "surface": "shortcut",
+      "defined": "apps/scene3d/src/timeline/Timeline.svelte",
+      "tests": [
+        "apps/scene3d/tests/timeline.test.ts › arrow keys move between keys and rows"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "timeline.escape",
+      "label": "Escape clears the selected keys",
+      "surface": "shortcut",
+      "defined": "apps/scene3d/src/timeline/Timeline.svelte",
+      "tests": [
+        "apps/scene3d/tests/timeline.test.ts › Escape clears the key selection"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "timeline.resize",
+      "label": "tlResize",
+      "surface": "drag",
+      "defined": "apps/scene3d/src/TimelinePanel.svelte",
+      "tests": [
+        "apps/scene3d/tests/timeline-editor.test.ts › the timeline opens from the toolbar and stays out of the first open"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "timeline.zoomWheel",
+      "label": "tlWheel (Ctrl + wheel)",
+      "surface": "shortcut",
+      "defined": "apps/scene3d/src/timeline/Timeline.svelte",
+      "tests": [
+        "apps/scene3d/tests/timeline.test.ts › zooms with the buttons and Ctrl+wheel"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "timeline.key.space",
+      "label": "Space: play / pause",
+      "surface": "shortcut",
+      "defined": "apps/scene3d/src/timeline/model.svelte.ts",
+      "tests": [
+        "apps/scene3d/tests/timeline.test.ts › space plays and pauses",
+        "apps/scene3d/tests/timeline-editor.test.ts › the timeline opens from the toolbar"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "timeline.key.k",
+      "label": "K: set key",
+      "surface": "shortcut",
+      "defined": "apps/scene3d/src/timeline/model.svelte.ts",
+      "tests": [
+        "apps/scene3d/tests/timeline.test.ts › K sets a key at the playhead"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "timeline.key.step",
+      "label": ", and . : frame back and on",
+      "surface": "shortcut",
+      "defined": "apps/scene3d/src/timeline/model.svelte.ts",
+      "tests": [
+        "apps/scene3d/tests/timeline-model.test.ts › steps a frame back and on",
+        "apps/scene3d/tests/timeline-editor.test.ts › an edit with auto key on sets a key"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "timeline.key.delete",
+      "label": "Delete / Backspace: delete keys",
+      "surface": "shortcut",
+      "defined": "apps/scene3d/src/timeline/model.svelte.ts",
+      "tests": [
+        "apps/scene3d/tests/timeline-model.test.ts › deletes the selected keys with Delete",
+        "apps/scene3d/tests/timeline.test.ts › the key menu changes the ease, copies, pastes and deletes"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "timeline.key.copyPaste",
+      "label": "Ctrl/Cmd+C and V: copy and paste keys",
+      "surface": "shortcut",
+      "defined": "apps/scene3d/src/timeline/model.svelte.ts",
+      "tests": [
+        "apps/scene3d/tests/timeline.test.ts › Ctrl+C and Ctrl+V copy keys"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "render.preset",
+      "label": "renderSize",
+      "surface": "dialog",
+      "defined": "apps/scene3d/src/render/RenderDialog.svelte",
+      "tests": [
+        "apps/scene3d/tests/render-dialog.test.ts › renders the chosen preset and format and hands the bytes over"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "render.width",
+      "label": "renderWidth",
+      "surface": "dialog",
+      "defined": "apps/scene3d/src/render/RenderDialog.svelte",
+      "tests": [
+        "apps/scene3d/tests/render-dialog.test.ts › a typed size becomes Custom and is passed through"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "render.height",
+      "label": "renderHeight",
+      "surface": "dialog",
+      "defined": "apps/scene3d/src/render/RenderDialog.svelte",
+      "tests": [
+        "apps/scene3d/tests/render-dialog.test.ts › a typed size becomes Custom and is passed through"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "render.format",
+      "label": "renderFormat",
+      "surface": "dialog",
+      "defined": "apps/scene3d/src/render/RenderDialog.svelte",
+      "tests": [
+        "apps/scene3d/tests/render-dialog.test.ts › renders the chosen preset and format and hands the bytes over",
+        "apps/scene3d/tests/render-dialog.test.ts › JPEG turns the transparent background off"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "render.transparent",
+      "label": "renderTransparent",
+      "surface": "dialog",
+      "defined": "apps/scene3d/src/render/RenderDialog.svelte",
+      "tests": [
+        "apps/scene3d/tests/render-dialog.test.ts › renders the chosen preset and format and hands the bytes over"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "render.ground",
+      "label": "renderGround",
+      "surface": "dialog",
+      "defined": "apps/scene3d/src/render/RenderDialog.svelte",
+      "tests": [
+        "apps/scene3d/tests/render-dialog.test.ts › renders the chosen preset and format and hands the bytes over"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "render.start",
+      "label": "renderStart",
+      "surface": "dialog",
+      "defined": "apps/scene3d/src/render/RenderDialog.svelte",
+      "tests": [
+        "apps/scene3d/tests/render-dialog.test.ts › renders the chosen preset and format and hands the bytes over",
+        "e2e/web/scene3d.spec.ts › Render image exports a PNG"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "render.cancel",
+      "label": "renderCancel",
+      "surface": "dialog",
+      "defined": "apps/scene3d/src/render/RenderDialog.svelte",
+      "tests": [
+        "apps/scene3d/tests/render-dialog.test.ts › Cancel stays enabled while rendering and drops the picture"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "video.preset",
+      "label": "renderSize",
+      "surface": "dialog",
+      "defined": "apps/scene3d/src/video/VideoDialog.svelte",
+      "tests": [
+        "apps/scene3d/tests/video-dialog.test.ts › exports the chosen size, rate, part and format and hands the bytes over"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "video.width",
+      "label": "renderWidth",
+      "surface": "dialog",
+      "defined": "apps/scene3d/src/video/VideoDialog.svelte",
+      "tests": [
+        "apps/scene3d/tests/video-dialog.test.ts › an odd custom size is exported with even sides"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "video.height",
+      "label": "renderHeight",
+      "surface": "dialog",
+      "defined": "apps/scene3d/src/video/VideoDialog.svelte",
+      "tests": [
+        "apps/scene3d/tests/video-dialog.test.ts › an odd custom size is exported with even sides"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "video.fps",
+      "label": "videoFrameRate",
+      "surface": "dialog",
+      "defined": "apps/scene3d/src/video/VideoDialog.svelte",
+      "tests": [
+        "apps/scene3d/tests/video-dialog.test.ts › exports the chosen size, rate, part and format and hands the bytes over"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "video.range",
+      "label": "videoRange",
+      "surface": "dialog",
+      "defined": "apps/scene3d/src/video/VideoDialog.svelte",
+      "tests": [
+        "apps/scene3d/tests/video-dialog.test.ts › exports the chosen size, rate, part and format and hands the bytes over"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "video.from",
+      "label": "videoFrom",
+      "surface": "dialog",
+      "defined": "apps/scene3d/src/video/VideoDialog.svelte",
+      "tests": [
+        "apps/scene3d/tests/video-dialog.test.ts › exports the chosen size, rate, part and format and hands the bytes over"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "video.to",
+      "label": "videoTo",
+      "surface": "dialog",
+      "defined": "apps/scene3d/src/video/VideoDialog.svelte",
+      "tests": [
+        "apps/scene3d/tests/video-dialog.test.ts › exports the chosen size, rate, part and format and hands the bytes over"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "video.format",
+      "label": "renderFormat",
+      "surface": "dialog",
+      "defined": "apps/scene3d/src/video/VideoDialog.svelte",
+      "tests": [
+        "apps/scene3d/tests/video-dialog.test.ts › exports the chosen size, rate, part and format and hands the bytes over",
+        "e2e/web/scene3d-video.spec.ts › a two-second animation exports as a WebM"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "video.ground",
+      "label": "renderGround",
+      "surface": "dialog",
+      "defined": "apps/scene3d/src/video/VideoDialog.svelte",
+      "tests": [
+        "apps/scene3d/tests/video-dialog.test.ts › Ground shadow asks the export"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "video.start",
+      "label": "videoStart",
+      "surface": "dialog",
+      "defined": "apps/scene3d/src/video/VideoDialog.svelte",
+      "tests": [
+        "apps/scene3d/tests/video-dialog.test.ts › exports the chosen size, rate, part and format and hands the bytes over",
+        "e2e/web/scene3d-video.spec.ts › a two-second animation exports as a WebM with the asked size and length"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "video.cancel",
+      "label": "renderCancel",
+      "surface": "dialog",
+      "defined": "apps/scene3d/src/video/VideoDialog.svelte",
+      "tests": [
+        "apps/scene3d/tests/video-dialog.test.ts › shows progress, and Cancel stops the export and keeps the dialog open"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "library.insert",
+      "label": "Add a library model (click or Enter)",
+      "surface": "dialog",
+      "defined": "apps/scene3d/src/library/LibraryBrowser.svelte",
+      "tests": [
+        "apps/scene3d/tests/library-browser.test.ts › Model library… adds the chosen model through the host and selects it",
+        "apps/scene3d/tests/library-browser.test.ts › arrow keys move through the grid and Enter adds the model",
+        "apps/scene3d/tests/library.test.ts › a library model is added on the ground as one undo step"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "library.filter",
+      "label": "librarySearch, libraryCategory, librarySource",
+      "surface": "dialog",
+      "defined": "apps/scene3d/src/library/LibraryBrowser.svelte",
+      "tests": [
+        "apps/scene3d/tests/library-browser.test.ts › searches by name and tag and filters by category and source with counts"
+      ],
+      "status": "covered",
+      "manual": true
+    }
+  ]
+}

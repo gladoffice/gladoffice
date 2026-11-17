@@ -132,6 +132,8 @@
       onClose={close}
     >
       {#each THEME_PRESETS as preset}<button
+          data-command="design.theme"
+          data-value={preset.nameKey}
           disabled={!menuEnabled}
           onclick={() => apply(() => onTheme(preset.fonts, preset.colors))}
         >
@@ -142,8 +144,11 @@
               ></span>{/each}</span
           >{t(preset.nameKey)}</button
         >{/each}
-      <button disabled={!menuEnabled} onclick={pickDesignMd} data-import-designmd
-        >{t('importDesignMd')}</button
+      <button
+        disabled={!menuEnabled}
+        onclick={pickDesignMd}
+        data-import-designmd
+        data-command="design.import-design-md">{t('importDesignMd')}</button
       >
     </Menu>
     <input
@@ -165,6 +170,8 @@
       onClose={close}
     >
       {#each THEME_FONT_PRESETS as preset}<button
+          data-command="design.themefonts"
+          data-value={preset.nameKey}
           aria-pressed={themeFonts?.minor === preset.fonts.minor &&
             themeFonts?.major === preset.fonts.major}
           disabled={!menuEnabled}
@@ -184,6 +191,8 @@
       onClose={close}
     >
       {#each THEME_COLOR_PRESETS as preset}<button
+          data-command="design.themecolors"
+          data-value={preset.nameKey}
           disabled={!menuEnabled}
           onclick={() => apply(() => onThemeColors(preset.colors))}
         >
@@ -233,15 +242,20 @@
       onClose={close}
       bind:button={watermarkButton}
     >
-      {#each watermarkPresets as text}<button
+      {#each watermarkPresets as text, index}<button
+          data-command="design.watermark"
+          data-value={WATERMARK_KEYS[index] ?? text}
           aria-pressed={watermark === text}
           disabled={!menuEnabled}
           class:active={watermark === text}
           onclick={() => apply(() => onWatermark(text))}>{text}</button
         >{/each}
-      <button disabled={!menuEnabled} onclick={customWatermark}>{t('ribbonWatermarkCustom')}</button
+      <button data-opens="dialog.watermark-custom" disabled={!menuEnabled} onclick={customWatermark}
+        >{t('ribbonWatermarkCustom')}</button
       >
       <button
+        data-command="design.watermark"
+        data-value="remove"
         aria-pressed={!watermark}
         disabled={!menuEnabled}
         class:active={!watermark}
@@ -260,6 +274,8 @@
       onClose={close}
     >
       {#each [true, false] as border}<button
+          data-command="design.pgborders"
+          data-value={border ? 'box' : 'none'}
           aria-pressed={section?.pageBorder === border}
           disabled={!menuEnabled || menuTarget?.section !== section}
           class:active={section?.pageBorder === border}

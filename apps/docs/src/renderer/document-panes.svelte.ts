@@ -30,7 +30,6 @@ type SetStateAction<T> = T | ((previous: T) => T)
  * watermark, ink, theme, tracked changes and protection (document-panels.svelte.ts).
  */
 export function createDocumentPanes(st: DocumentState, late: DocumentPanelsLate) {
-  const { host, t } = st
   let showShortcuts = $state.raw(false)
   const setShowShortcuts = (
     value: typeof showShortcuts | ((previous: typeof showShortcuts) => typeof showShortcuts),

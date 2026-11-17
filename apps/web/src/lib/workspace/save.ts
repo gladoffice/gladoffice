@@ -113,6 +113,7 @@ function saveWithUserGesture(
   file: OfficeFile,
   options: SaveOptions,
   signal?: AbortSignal,
+  kind?: string,
 ): Promise<OfficeFile> {
   const nativePicker =
     typeof (window as Window & { showSaveFilePicker?: unknown }).showSaveFilePicker === 'function'
@@ -120,7 +121,7 @@ function saveWithUserGesture(
     return platform.files.save(file, options)
   // the "ready to save" prompt waits for the user, as the picker does
   options.onPick?.()
-  return askSaveGesture(file, options, signal)
+  return askSaveGesture(file, options, signal, kind)
 }
 
 function exportWithUserGesture(file: OfficeFile, signal?: AbortSignal): Promise<ExportMethod> {
@@ -262,6 +263,7 @@ export async function saveTab(
         onWrite: () => choosing(false),
       },
       options.signal,
+      tab.kind,
     )
     if (copy) {
       // the converted file is written like a cross-format Save As, and the tab stays on

@@ -7,6 +7,7 @@ import { tick } from 'svelte'
 import { decompress } from 'woff2-encoder'
 import { afterEach, expect, test, vi } from 'vitest'
 import { mountEditor } from '../src/index'
+import { readFont } from '../src/sfnt'
 
 HTMLElement.prototype.showPopover ??= () => {}
 HTMLElement.prototype.hidePopover ??= () => {}
@@ -102,4 +103,96 @@ test('a file that is not a font reports the failure in words', async () => {
     // not a browser limit (platform EditorContext.onOpenFailed)
     false,
   )
+})
+
+const opened = async (name: string, bytes: Uint8Array, mimeType = 'font/ttf') => {
+  container = document.createElement('div')
+  document.body.append(container)
+  const file: OfficeFile = { id: 'f', name, bytes, mimeType, lastModified: 1 }
+  const handle = await mountEditor(container, context(file))
+  await settle()
+  return handle
+}
+const tabNamed = (name: string) =>
+  [...container.querySelectorAll<HTMLButtonElement>('[role="tab"]')].find(
+    (b) => b.textContent === name,
+  )!
+
+test('Save As TTF writes the font unwrapped from its WOFF2, and WOFF2 keeps the file', async () => {
+  const handle = await opened('Mono.woff2', woff2, 'font/woff2')
+  expect(handle.saveFormats!().map((f) => f.id)).toEqual(['ttf', 'woff2'])
+  const ttf = await handle.save({ format: 'ttf' })
+  expect(ttf.name).toBe('Mono.ttf')
+  expect(ttf.mimeType).toBe('font/ttf')
+  expect([...ttf.bytes.subarray(0, 4)]).toEqual([0, 1, 0, 0])
+  // the same font as the reference decoder reads it (the byte layout may differ)
+  const reference = readFont(new Uint8Array(await decompress(woff2)))
+  const again = readFont(ttf.bytes)
+  expect(again).toMatchObject({ family: 'Roboto Mono', cff: false })
+  expect(again.chars).toEqual(reference.chars)
+  const kept = await handle.save({ format: 'woff2' })
+  expect(kept.bytes.length).toBe(woff2.length)
+  expect(kept.bytes.every((byte, i) => byte === woff2[i])).toBe(true)
+  handle.dispose()
+})
+
+test('a CFF font saves as OTF and as a WOFF2 holding the same OpenType font', async () => {
+  const otf = new Uint8Array(
+    readFileSync(
+      join(import.meta.dirname, '../../../e2e/fixtures/conversion-matrix/viewers/matrix.otf'),
+    ),
+  )
+  const handle = await opened('matrix.otf', otf, 'font/otf')
+  expect(handle.saveFormats!().map((f) => f.id)).toEqual(['otf', 'woff2'])
+  const saved = await handle.save({ format: 'otf' })
+  expect(saved.name).toBe('matrix.otf')
+  expect(saved.mimeType).toBe('font/otf')
+  expect(new TextDecoder().decode(saved.bytes.subarray(0, 4))).toBe('OTTO')
+  expect(readFont(saved.bytes)).toMatchObject({ cff: true, chars: readFont(otf).chars })
+  const packed = await handle.save({ format: 'woff2' })
+  expect(new TextDecoder().decode(packed.bytes.subarray(0, 4))).toBe('wOF2')
+  const unpacked = new Uint8Array(await decompress(packed.bytes))
+  expect(readFont(unpacked)).toMatchObject({ cff: true, chars: readFont(otf).chars })
+  handle.dispose()
+})
+
+test('the sample text field changes every sample line', async () => {
+  const handle = await opened('Mono.ttf', new Uint8Array(await decompress(woff2)))
+  tabNamed('Sample').click()
+  await settle()
+  const input = container.querySelector<HTMLInputElement>('input[aria-label="Sample text"]')!
+  input.value = 'Sphinx of black quartz'
+  input.dispatchEvent(new Event('input', { bubbles: true }))
+  await settle()
+  const lines = [...container.querySelectorAll('.vf-sample')].map((p) => p.textContent)
+  expect(lines).toHaveLength(7)
+  expect(new Set(lines)).toEqual(new Set(['Sphinx of black quartz']))
+  handle.dispose()
+})
+
+test("a variable font's axis slider sets the samples' variation", async () => {
+  const variable = new Uint8Array(
+    await decompress(
+      new Uint8Array(
+        readFileSync(
+          join(import.meta.dirname, '../../fonts/hosted/murecho/a8ea041631545791.woff2'),
+        ),
+      ),
+    ),
+  )
+  const handle = await opened('Murecho.ttf', variable)
+  tabNamed('Sample').click()
+  await settle()
+  const root = container.querySelector<HTMLElement>('.vf')!
+  const weight = readFont(variable).axes.find((a) => a.tag === 'wght')!
+  expect(root.style.getPropertyValue('--vf-variation')).toBe(`'wght' ${weight.default}`)
+  const slider = [...container.querySelectorAll<HTMLLabelElement>('.vf-axis')]
+    .find((l) => l.textContent!.includes(weight.name))!
+    .querySelector<HTMLInputElement>('input[type="range"]')!
+  slider.value = String(weight.max)
+  slider.dispatchEvent(new Event('input', { bubbles: true }))
+  await settle()
+  expect(root.style.getPropertyValue('--vf-variation')).toBe(`'wght' ${weight.max}`)
+  expect(slider.parentElement!.querySelector('output')!.textContent).toBe(String(weight.max))
+  handle.dispose()
 })

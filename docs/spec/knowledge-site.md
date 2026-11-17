@@ -98,6 +98,16 @@ visual reference; this spec is what the built site must do.
   smile). Hovering it or focusing it from the keyboard (`:focus-visible`) redraws the smile
   like the top bar's logo, from the same rule in `apps/web/src/topbar.css`
   (`.gladoffice-logo-link`), which `prefers-reduced-motion` turns off; the pointer is a hand.
+  The lockup is the top bar logo's, in `em` so every language and font size works, CJK
+  included (owner, 2026-11-17): the logo's name is 77 logo units to the em, so the mark box
+  is 1.247em, ends 0.312em before the name and has its centre 0.358em above the baseline, on
+  the middle of the name's letters as in the bar. Its margins leave a box of no height and
+  the link's `line-height` is 0 (the name's own font would add a pixel under Bricolage
+  Grotesque, more under a CJK face), so the link never makes the sentence's line taller;
+  `white-space: nowrap` keeps the mark with its name. Acceptance
+  (`e2e/styles-site/knowledge.spec.ts`): `the intro's logo sits on its name like the top
+  bar's logo, scaled to the text` (the centres within 1 px, the ring and the gap within 1 px
+  of the bar's scaled by the name's size, the line height unchanged).
   The rest of the sentence stays plain text outside the link, wherever `{brand}` sits in a
   language. Acceptance (`apps/styles-site/tests/knowledge-brand.test.ts`): `the intro's logo
   and name are one link to home with the shared smile hook`, `the shared smile rule plays on
@@ -542,7 +552,12 @@ writes is drawn with a dashed border and a title, the hint says what that means
 - **One script for every map.** The map's script is one content-hashed file,
   `/_knowledge/cmap.<hash>.js` (`lib/chrome-files.mjs` `cachedScriptPath`, written by the
   build), loaded with `defer` and cached as immutable, like the page script; each map carries
-  only its own data, a JSON block inside its section.
+  only its own data, a JSON block inside its section The file is the shared choosing
+  (`@gladoffice/ui/convert-map-core`, `mountConvertMap`, which the app's Batch convert page
+  uses too; conversions.md, 10.8) with its `export`s dropped, then the site's own part
+  (`lib/convert-map.client.js`: links, the narrow-screen list, the live line, Escape), joined
+  by `mapScript`. The format categories and the map's boxes (`mapGroups`) are
+  `@gladoffice/platform/format-categories`, which the icon module re-exports.
 - **A conversion page** shows the pair large under the h1, the source's icon, a thick arrow,
   the result's icon (`role="img"`, named "HEIC to JPG"); the hero's right column is then the
   "At a glance" box alone. Under the button a row "The same file can also become:" links to
@@ -575,17 +590,22 @@ by `scripts/make-icon-data.mjs` from `node_modules/lucide` and the Barlow Semi C
 of the font site; Lucide ISC, Barlow OFL, both recorded in `ASSET-MODIFICATIONS.md`). One
 folded page per format in its category's colour, shaded per format inside the category; under
 48 px the small cut. App tiles are the app's kind tiles; viewer tiles have the soft colours
-of the samples' table (`APPS`). No icon files are written, so the file count stays one HTML
-file per page.
+of the samples' table (`APPS`). No file is written per icon or per page.
 
-Each distinct icon is drawn once per page: the page refers to it with
-`<svg …><use href="#ki-…"/></svg>`, and a hidden `<svg>` sheet of `<symbol>`s at the top of
-`<body>` holds the drawing. The symbol id encodes the icon's inputs (`ki-fl-epub` a format
-icon of 48 px and up, `ki-fs-epub` the small cut, `ki-fsb-epub` the blank small page of a
-chip, `ki-t-pdf` an app tile, `ki-g-check` a glyph), so ids are unique per page by
-construction; the layout renders the page's body, collects the ids it refers to and writes
-their symbols (`iconSheet`). What every format icon of a cut shares is drawn once in the
-sheet's `<defs>` (Build and hosting, Page weight): the page outline with its edge paint
+Each distinct icon is drawn once for the whole site, in one icon file (owner decision,
+2026-11-17): `/_knowledge/icons.<hash>.svg`, a sheet of `<symbol>`s, content-hashed and cached
+as immutable like the other `_knowledge/*` files. A page refers to an icon with
+`<svg … width height><use href="/_knowledge/icons.<hash>.svg#ki-…"/></svg>`. The symbol id
+encodes the icon's inputs (`ki-fl-epub` a format icon of 48 px and up, `ki-fs-epub` the small
+cut, `ki-fsb-epub` the blank small page of a chip, `ki-t-pdf` an app tile, `ki-g-check` a
+glyph), so ids are unique by construction. The pages render with `<use href="#ki-…">`; the
+build then collects the ids every page refers to, writes their symbols into the file
+(`iconSheet`, which fails the build on an id no icon has) and points each reference at the
+file. Every reference's `<svg>` carries its width and height, so the page lays out the same
+before the file arrives (no layout shift); without the file (it failed or is blocked) the
+icons are empty boxes of their size, and the page reads and works the same, since an icon
+that means something has its name in `aria-label` and every icon sits beside its text. What
+every format icon of a cut shares is drawn once in the file's `<defs>` (Build and hosting, Page weight): the page outline with its edge paint
 (`ki-s-page-<cut>`), the label band (`ki-s-band-<cut>`), and the flap with its shadow and
 the page's inner hairline as one group (`ki-s-top-<cut>`, the flap's colour from the
 reference); a format's symbol holds only its colours and label, so a chip's blank page is two
@@ -652,7 +672,9 @@ dir="ltr"`; its canonical address is the English page; it has no `hreflang` line
   questions. Index pages and the hub:
   `CollectionPage` with an `ItemList`.
 - **Sitemaps.** `sitemap-knowledge-<lang>.xml` at the site root for each language that has at
-  least one translated page (English always), each URL with its `hreflang` alternates;
+  least one translated page (English always), each URL a plain `<loc>`. The alternates are in
+  each page's `<head>` (`hreflang`, Languages), which search engines read, so the sitemaps do
+  not repeat them (owner decision, 2026-11-17: they were 21 × 658 KB);
   `/sitemap.xml` lists them beside the app's and the styles site's.
 - The hub and the index pages are indexed.
 
@@ -682,7 +704,7 @@ dir="ltr"`; its canonical address is the English page; it has no `hreflang` line
   `the Knowledge 404 page links to the hub and the app and is not indexed`
   (`apps/styles-site/tests/knowledge.test.ts`, on the built site when it is there),
   `a 404 page is no misrouted file` (`tools/tests/wrangler-config.test.mjs`).
-- **File count.** One HTML file per page and language, one stylesheet, no per-page assets:
+- **File count.** One HTML file per page and language, one stylesheet, one icon file, no per-page assets:
   pages × 21 + a few. With about 230 pages that is about 4,900 files; the build prints the
   count and a test refuses more than 9,000.
 - **Page weight.** Landing pages stay light: the typical (median) English format and
@@ -708,7 +730,10 @@ budget` checks the built site when it is there. The 100 KB line holds for the En
   languages took the site to 415.7 MB and the English PDF page to 101 KB; the icon sheet now
   draws what every format icon of a cut shares once (Icons), the label outlines lose the
   space before a minus sign, and the chrome's copies drop the main site's hydration markers
-  (`<!--[-->`, `<!---->`: the Knowledge pages never hydrate the chrome). The chrome itself is
+  (`<!--[-->`, `<!---->`: the Knowledge pages never hydrate the chrome). That took it to 394
+  MB; then (owner decision, 2026-11-17) the icon sheet that every page carried inline (68 MB
+  over the site) became the one cached icon file (Icons), and the sitemaps lost their
+  per-language alternate links (13 MB; Search engines). The chrome itself is
   shared with the style site and changes there. Test: `the logo wordmark is drawn once and
 the page script is one cached file`.
 - **Headers.** Its own Worker serves only the Knowledge pages, so `_headers` has one
@@ -734,6 +759,11 @@ the page script is one cached file`.
   background and "Open GladOffice" is a pill in the text colour. The rules live with the bar
   (`apps/web/src/topbar.css`, class `site-nav-open` from `apps/web/src/topbar.ts`), so the
   app's static pages, the styles site and the Knowledge site all get them.
+- **Solid bar and menus** (owner bug, 2026-11-17). The language list, the Knowledge menu and
+  the phone's menu of site links are opaque `var(--surface)` panels with a border and
+  `--shadow-menu`, in light and dark, with or without today's theme sheet: the sheets are the
+  styles site's, so a Knowledge build served alone has none, and the bar then keeps the app's
+  colours (styles-site.md, Top bar, The bar and its menus are always solid; `bar.css`).
 
 ## Page list
 
@@ -790,7 +820,7 @@ Unit (`apps/styles-site/tests/knowledge*.test.ts`):
 - `titles and descriptions are unique across the site`
 - `the built site stays under the file budget`
 - `a knowledge page stays under its weight budget`
-- `each icon is drawn once per page and every reference has its symbol`
+- `each icon is drawn once in the site's icon file and every reference has its symbol`
 - `the top bar and the site footer have a Knowledge link after Styles`
 - `the Knowledge link has a menu of Apps, File formats and Conversions on Knowledge pages only`
   (`knowledge-chrome.test.ts`)

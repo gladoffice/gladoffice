@@ -64,6 +64,10 @@ test('an ics opens as a list and a month view with event details', async () => {
   chips[1]!.click()
   flushSync()
   expect(root.querySelector('[data-calendar-details]')!.textContent).toContain('Hall')
+  const pressed = [...root.querySelectorAll('[data-calendar-occurrence]')].map((c) =>
+    c.getAttribute('aria-pressed'),
+  )
+  expect(pressed).toEqual(['false', 'true', 'false'])
   expect(handle.saveFormats!().map((f) => f.id)).toEqual(['csv', 'xlsx'])
   const csv = await handle.save({ format: 'csv' })
   expect(csv.name).toBe('classes.csv')
@@ -104,4 +108,84 @@ test('a file that is neither reports the failure', async () => {
     // not a browser limit (platform EditorContext.onOpenFailed)
     false,
   )
+})
+
+test('the list shows the details of the event clicked; Month and back to List', async () => {
+  const two = ICS.replace(
+    'END:VCALENDAR',
+    [
+      'BEGIN:VEVENT',
+      'DTSTART:20260301T120000Z',
+      'DTEND:20260301T130000Z',
+      'SUMMARY:Lunch',
+      'LOCATION:Canteen',
+      'END:VEVENT',
+      'END:VCALENDAR',
+    ].join('\r\n'),
+  )
+  const root = host()
+  const handle = await mountEditor(root, context(file(two, 'two.ics')))
+  const button = (label: string) =>
+    [...root.querySelectorAll('button')].find((b) => b.textContent === label)!
+  const events = () => [...root.querySelectorAll<HTMLButtonElement>('[data-calendar-event]')]
+  expect(events().map((e) => e.querySelector('.vc-summary')!.textContent)).toEqual([
+    'Yoga',
+    'Lunch',
+  ])
+  events()[1]!.click()
+  flushSync()
+  expect(events()[1]!.getAttribute('aria-pressed')).toBe('true')
+  expect(events()[0]!.getAttribute('aria-pressed')).toBe('false')
+  expect(root.querySelector('[data-calendar-details]')!.textContent).toContain('Canteen')
+  button('Month').click()
+  flushSync()
+  expect(button('Month').getAttribute('aria-pressed')).toBe('true')
+  expect(root.querySelectorAll('[data-calendar-event]')).toHaveLength(0)
+  button('List').click()
+  flushSync()
+  expect(button('List').getAttribute('aria-pressed')).toBe('true')
+  expect(events()).toHaveLength(2)
+  handle.dispose()
+})
+
+test('Previous and Next month move the month shown and its events', async () => {
+  const root = host()
+  const handle = await mountEditor(root, context(file(ICS, 'classes.ics')))
+  ;[...root.querySelectorAll('button')].find((b) => b.textContent === 'Month')!.click()
+  flushSync()
+  const title = () => root.querySelector('.vc-month-title')!.textContent
+  const chips = () => root.querySelectorAll('[data-calendar-occurrence]').length
+  const arrow = (label: string) =>
+    root.querySelector<HTMLButtonElement>(`button[aria-label="${label}"]`)!
+  expect(title()).toBe('January 2026')
+  expect(chips()).toBe(3)
+  arrow('Next month').click()
+  flushSync()
+  expect(title()).toBe('February 2026')
+  expect(chips()).toBe(0)
+  arrow('Previous month').click()
+  arrow('Previous month').click()
+  flushSync()
+  expect(title()).toBe('December 2025')
+  // a year boundary: the weekly event starts in January
+  expect(chips()).toBe(0)
+  arrow('Next month').click()
+  flushSync()
+  expect(title()).toBe('January 2026')
+  expect(chips()).toBe(3)
+  handle.dispose()
+})
+
+test('a calendar that never ends and holds no event reports the failure', async () => {
+  const ctx = context(file('BEGIN:VCALENDAR\nthis is not', 'bad.ics'))
+  await expect(mountEditor(host(), ctx)).rejects.toThrow()
+  expect(ctx.onOpenFailed).toHaveBeenCalledWith(
+    'This file is not a calendar or contacts file that can be read',
+    false,
+  )
+  // a well-formed calendar with no events opens empty
+  const empty = context(file('BEGIN:VCALENDAR\r\nVERSION:2.0\r\nEND:VCALENDAR\r\n', 'empty.ics'))
+  const handle = await mountEditor(host(), empty)
+  expect(empty.onOpenFailed).not.toHaveBeenCalled()
+  handle.dispose()
 })

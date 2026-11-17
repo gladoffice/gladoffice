@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import { readFileSync, readSync, statSync } from 'node:fs'
 import { flagString, type ParsedArgs } from './args'
 import { resolveInput, type PathContext } from './fs'

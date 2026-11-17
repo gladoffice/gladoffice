@@ -1,0 +1,263 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Scheherazade, Op.35 — I — piano version (Paul Gilson, Belaieff, plate 2214, ca.1900, 1900)",
+  "composer": "Nikolai Rimsky-Korsakov",
+  "composerDeath": "1908-06-21",
+  "firstPublicationYear": 1889,
+  "pd": {
+    "owner_death_cutoff": 1955,
+    "owner_publication_cutoff": 1930,
+    "provisional_eligible": true,
+    "verified": true,
+    "reference_urls": [
+      "https://imslp.org/wiki/Scheherazade,_Op.35_(Rimsky-Korsakov,_Nikolay)",
+      "https://imslp.org/wiki/Category:Rimsky-Korsakov,_Nikolay"
+    ],
+    "composer_source_url": "https://imslp.org/wiki/Category:Rimsky-Korsakov,_Nikolay",
+    "composer_death_verified": true,
+    "publication_statement": "1889 – Leipzig: M.P. Belaieff. Full score, 227 pages. Plate 178. Orchestra parts (30). Plate 179. Piano 4 hands arr., 96 pages. Plate 180.",
+    "publication_verified": true,
+    "publication_cutoff_inclusive": true,
+    "owner_rule_recheck_2026_10_24": {
+      "publication_year_or_upper_bound": 1889,
+      "publication_pass": true,
+      "composer_death_pass": true,
+      "contributors_require_separate_review": true
+    }
+  },
+  "period": "romantic",
+  "source": {
+    "url": "https://musescore.com/score/175132",
+    "license": "CC0",
+    "edition": "piano version (Paul Gilson, Belaieff, plate 2214, ca.1900, 1900); PDMX v9 / MuseScore 175132; Rimsky-Korsakov Scheherazade - Part I (Piano solo); archive mxl/8/51/QmQW7qSXUB4JMpgwBeTckbMPeKvctpN51UeUVRBbt6diAN.mxl; source measure ordinals 1-232 of 232"
+  },
+  "pianoVersion": {
+    "arranger": "Paul Gilson",
+    "arranger_death_year": 1942,
+    "arrangement_publication_year": 1900,
+    "edition": "Belaieff, plate 2214, ca.1900",
+    "print": {
+      "file_index": "IMSLP21504",
+      "href": "/images/5/5d/PMLP04406-Rimsky-Op35pfGilson.pdf",
+      "licence": "Public Domain",
+      "is_scanned": true,
+      "tab": null,
+      "file_description": "Complete Score *#21504 - 5.43MB, 72 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/13 - 11757×⇩ - Carolus PDF scanned by Tarakanov Carolus (2008/8/27)",
+      "listing_text": "Complete Score *#21504 - 5.43MB, 72 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/13 - 11757×⇩ - Carolus PDF scanned by Tarakanov Carolus (2008/8/27) Arranger Paul Gilson (1875–1942) Publisher. Info. Leipzig: M.P. Belaieff, n.d.(ca.1900). Plate 2214. Reprinted Frankfurt: M.P. Belaieff, n.d.(after 1950). Copyright Public Domain [tag/del] Purchase Javascript is required for this feature.JGINITsearchbars['21504']={};"
+    },
+    "local": "sources/rimsky-scheherazade/piano-version/IMSLP21504.pdf",
+    "scan_url": "https://s9.imslp.org/files/imglnks/usimg/5/5d/IMSLP21504-PMLP04406-Rimsky-Op35pfGilson.pdf",
+    "listing_url": "https://imslp.org/wiki/Scheherazade,_Op.35_(Rimsky-Korsakov,_Nikolay)",
+    "licence": "Public Domain",
+    "title_label": "piano version (Paul Gilson, Belaieff, plate 2214, ca.1900, 1900)",
+    "search_date": "2026-10-25"
+  },
+  "credits": [
+    "Nikolai Rimsky-Korsakov",
+    "piano version (Paul Gilson, Belaieff, plate 2214, ca.1900, 1900); PDMX v9 / MuseScore 175132; Rimsky-Korsakov Scheherazade - Part I (Piano solo); archive mxl/8/51/QmQW7qSXUB4JMpgwBeTckbMPeKvctpN51UeUVRBbt6diAN.mxl; source measure ordinals 1-232 of 232",
+    "https://musescore.com/score/175132"
+  ],
+  "sourceRecord": "Scheherazade, Op.35 — I — piano version (Paul Gilson, Belaieff, plate 2214, ca.1900, 1900)\nComposer: Nikolai Rimsky-Korsakov\nComposer dates: 1844-03-18 – 1908-06-21\nOwner date rule: death at least70years ago; first publication1930 or earlier (inclusive).\nFirst publication: 1889; documented publication upper bound: None\nPublication statement: 1889 – Leipzig: M.P. Belaieff. Full score, 227 pages. Plate 178. Orchestra parts (30). Plate 179. Piano 4 hands arr., 96 pages. Plate 180.\nDate recheck: {\"publication_year_or_upper_bound\": 1889, \"publication_pass\": true, \"composer_death_pass\": true, \"contributors_require_separate_review\": true}\nReferences: https://imslp.org/wiki/Scheherazade,_Op.35_(Rimsky-Korsakov,_Nikolay), https://imslp.org/wiki/Category:Rimsky-Korsakov,_Nikolay\n\nSTATUS: needs review — 29 unexplained importer deviations; source/native comparison 8569 difference rows; printed-score and human review incomplete.\n\nFAILED OMR ATTEMPT\n{\n  \"attempt\": \"Audiveris5.11 whole selected section; sourceIMSLP924692 pages3-41\",\n  \"fatal_pages\": 1,\n  \"error_examples\": [\n    \"java.lang.NullPointerException: Cannot invoke \\\"org.audiveris.omr.sheet.rhythm.Measure.purgeVoices()\\\" because \\\"measure\\\" is null\"\n  ],\n  \"result\": \"Whole-section OMR failed: java.lang.NullPointerException: Cannot invoke \\\"org.audiveris.omr.sheet.rhythm.Measure.purgeVoices()\\\" because \\\"measure\\\" is null. No complete export accepted. Source and failed recognition retained; no partial score or note/bar repairs.\"\n}\n\nCHOSEN INPUT\nInput: sources/rimsky-scheherazade/rimsky-scheherazade.musicxml\nEncoding licence text: CC0 1.0 Universal\nLicence URL: https://creativecommons.org/publicdomain/zero/1.0/\nSource URL: https://musescore.com/score/175132\nEdition: piano version (Paul Gilson, Belaieff, plate 2214, ca.1900, 1900); PDMX v9 / MuseScore 175132; Rimsky-Korsakov Scheherazade - Part I (Piano solo); archive mxl/8/51/QmQW7qSXUB4JMpgwBeTckbMPeKvctpN51UeUVRBbt6diAN.mxl; source measure ordinals 1-232 of 232\nSelection: Whole source section, measure ordinals 1-232 of 232; retained note XML unchanged; inherited attributes copied at the section boundary only.\nNotes originate only from this programmatically converted file. No manual note/bar/tempo correction.\nPDMX dataset/collection rights review: ASSET-MODIFICATIONS.md, PDMX rights review; collection CC BY is not the score licence.\nExact per-score fields: {\"metadata\": \"./metadata/5/175132.json\", \"mxl\": \"./mxl/8/51/QmQW7qSXUB4JMpgwBeTckbMPeKvctpN51UeUVRBbt6diAN.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\", \"subset:no_license_conflict\": \"True\", \"rating\": \"4.87\", \"n_ratings\": \"65\", \"n_views\": \"16075\", \"n_tracks\": \"1\", \"song_length.bars\": \"236\", \"song_length.seconds\": \"592.6263630473532\", \"n_notes\": \"5231\"}\nRaw internal rights fields: []\nRaw part/staff counts and first/last measures: {\"parts\": [{\"id\": \"P1\", \"name\": \"Piano\", \"instrument\": \"Piano\", \"gm\": \"1\"}], \"bars\": [232], \"staves\": [2], \"pitched_notes\": 5120, \"first\": [{\"number\": \"1\", \"key\": \"1\", \"mode\": null, \"time\": [\"2\", \"2\"], \"pitched_notes\": 6, \"pitches\": [{\"step\": \"E\", \"octave\": \"3\"}, {\"step\": \"E\", \"octave\": \"4\"}, {\"step\": \"B\", \"octave\": \"2\"}, {\"step\": \"B\", \"octave\": \"3\"}, {\"step\": \"E\", \"octave\": \"2\"}, {\"step\": \"B\", \"octave\": \"1\"}], \"durations\": [\"48\", \"48\", \"48\", \"48\", \"48\", \"48\"], \"words\": [\"Largo Maestoso\"]}], \"last\": [{\"number\": \"232\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 11, \"pitches\": [{\"step\": \"G\", \"alter\": \"1\", \"octave\": \"5\"}, {\"step\": \"B\", \"octave\": \"5\"}, {\"step\": \"E\", \"octave\": \"6\"}, {\"step\": \"G\", \"alter\": \"1\", \"octave\": \"6\"}, {\"step\": \"E\", \"octave\": \"3\"}, {\"step\": \"B\", \"octave\": \"3\"}, {\"step\": \"G\", \"alter\": \"1\", \"octave\": \"4\"}, {\"step\": \"E\", \"octave\": \"1\"}, {\"step\": \"E\", \"octave\": \"2\"}, {\"step\": \"E\", \"octave\": \"1\"}, {\"step\": \"E\", \"octave\": \"2\"}], \"durations\": [\"144\", \"144\", \"144\", \"144\", \"144\", \"144\", \"144\", \"24\", \"48\", \"48\", \"72\", \"72\"], \"words\": []}]}\nPrinted reference comparison (findings only; not approval): {\n  \"access_date\": \"2026-10-25\",\n  \"method\": \"Visual review of existing PD printed pages; no recognition software or OMR run. Raw XML first/last events and source measure inventory read programmatically.\",\n  \"scan\": \"sources/rimsky-scheherazade/piano-version/IMSLP21504.pdf\",\n  \"licence\": \"Public Domain\",\n  \"human_approval\": false,\n  \"printed_bar_count\": \"Not independently recounted across every printed page; source count below is an encoding count, not a claimed print tally.\",\n  \"physical_pages\": \"4-17; II begins 18\",\n  \"key_time\": \"1 sharp, 2/2 at start; later E major\",\n  \"first_last\": \"Largo Maestoso opening octave gesture; closing held E-major chords and low E at end; Gilson credit and plate 2214 match.\"\n}\n\nCONVERSION / PLAYBACK\nImported measures: 232\nMain importer report: import-report.jsonl; all 29 entries remain unexplained.\nCategory counts: {\"a\": 0, \"b\": 29, \"total\": 29, \"imported\": true}\nClassification: deviation-classification.json; a=notation-only without pitch/rhythm impact; b=affects/may affect playback. Triage is not human explanation.\nSource/native: conversion-differences.json, 8569 difference rows / 342 exact event matches.\nSecond permitted encoding: no verified independent original encoding selected; comparison pending/unavailable.\nFirst/last source XML events above are machine reads, not a completed printed-scan comparison.\nPreview: ../../previews/rimsky-scheherazade.mp3;30seconds stereo; main-checkout music-core; requested compression/loudnorm chain.\nGlobal import result: {\"bpm\": 96, \"key\": \"G major\", \"timeSig\": [2, 2]}\nNative track timbres/mix: [{\"id\": \"track1\", \"name\": \"Piano 1\", \"preset\": \"piano\", \"pan\": 0}, {\"id\": \"track2\", \"name\": \"Piano 2\", \"preset\": \"piano\", \"pan\": 0}]\n\nPRINTED REFERENCE\nFile: IMSLP924692\nExact listing licence: Public Domain\nListing URL: https://imslp.org/wiki/Scheherazade,_Op.35_(Rimsky-Korsakov,_Nikolay)\nLocal scan: sources/rimsky-scheherazade/scan.pdf\nScan download: None\nBibliographic listing: Complete Score *#924692 - 20.10MB, 227 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/V - 838×⇩ - M.kowalski49 PDF scanned by Unknown M.kowalski49 (2024/7/30) Editor First edition (reprint) Engraver Leipzig: C.G. Röder. Publisher. Info. Leipzig: M.P. Belaieff, 1889. Plate 178. Reprinted Mineola: Dover Publications, 1984. Copyright Public Domain [tag/del] Misc. Notes Full Score is 8.08 x 11.06 scan. Purchase Javascript is required for this feature.JGINITsearchbars['924692']={};\n\nOMR WHOLE-SECTION SELECTION\nSource PDF: sources/rimsky-scheherazade/scan.pdf\nOriginal sheet range: 3-41\nOMR input: sources/rimsky-scheherazade/omr-whole-pages/whole-pages.pdf\nOMR sheet range: 1-39\nSelection: Complete firstmovement, original1889 Belaieff orchestral score Plate178; firstmovement music beginsphysical3, movementII starts42\nLicence: Public Domain\nListing: https://imslp.org/wiki/Scheherazade,_Op.35_(Rimsky-Korsakov,_Nikolay)\nWhole printed pages selected from visual page-title overview; no note/bar edits. OMR output remains unverified.\n{\"source\": \"sources/rimsky-scheherazade/scan.pdf\", \"original_pages\": \"3-41\", \"longest_edge_pixels\": 4800, \"method\": \"Poppler whole printed CropBox rasterization, JPEG quality96, then Pillow PDF; no custom cropping, binarization, symbols or music edits\"}\n\n\nCANDIDATES IN REQUIRED ORDER\nTier3 PDMX: https://musescore.com/score/908166\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Schenherazade; measures=[124, 124, 124, 124, 124, 124, 124, 124, 124, 124, 124, 124, 124, 124, 124, 124, 124]; parts=短笛, 长笛, 双簧管, A调单簧管, 大管, F调圆号, F调圆号, C调小号, 长号, 大号, 定音鼓, 竖琴, 小提琴, 小提琴, 中提琴, 大提琴, 低音大提琴\nPer-score licence facts: {\"metadata\": \"./metadata/2/908166.json\", \"mxl\": \"./mxl/1/36/QmbpgyNWivZP1vgztPT3jwAHEaxmQmZtuyVoUVcurYAnxk.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5432487\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/1/5432487.json\", \"mxl\": \"./mxl/14/2/QmW37bb4ehoUHQe76sxCEMBxa58ZUqfjLzEKshKthMpSjE.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5824605\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Scheherazade; measures=[362, 362, 362, 362, 362, 362, 362, 362, 362, 362, 362, 362, 362, 362, 362, 362, 362, 362, 362, 362, 362, 362, 362, 362]; parts=Piccolo, Flute 1, Flute 2, Oboe 1, Bassoon 1, B♭ Clarinet 1, B♭ Clarinet 2, Bass Clarinet, Alto Saxophone 1, Alto Saxophone 2, Tenor Saxophone, Baritone Saxophone, B♭ Trumpet 1, B♭ Trumpet 2, F Horn 1 &amp; 2, F Horn 3 &amp; 4, Trombone 1, Trombone 2, Trombone 3 &amp;\nBass Trombone, Euphonium, Tuba, Timpani, Percussion 1, Marimba\nPer-score licence facts: {\"metadata\": \"./metadata/9/5824605.json\", \"mxl\": \"./mxl/3/44/Qmdt2aBWGZjz8kYb1pteLGEmeZUuEWvYc9cMMffu6ZAjSi.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5968727\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Scheherazade; measures=[27]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/8/5968727.json\", \"mxl\": \"./mxl/3/35/QmdoFWzPBKML62eMUpyAeTNe9jNLiyhJi3qpaTVu4eadCA.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/179189\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[185]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/6/179189.json\", \"mxl\": \"./mxl/12/23/QmUhUBs7qrk1YmMLWKkGidngh51q98uJfp3kioeHeXCVs8.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5866640\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=International Night Possible Audition; measures=[59, 59, 59, 59, 59, 59, 59, 59, 59]; parts=Flute, Flute, B♭ Clarinet, B♭ Clarinet, Alto Saxophone, Alto Saxophone, Tenor Saxophone, Horn in F, Euphonium\nPer-score licence facts: {\"metadata\": \"./metadata/7/5866640.json\", \"mxl\": \"./mxl/8/46/QmQuqrf1bwrNpodxJh9XFknvJs6vMjcCqgSBMMsdyxPWwn.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/175132\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Chosen whole encoding/section; licence field and conflict flag verified; original part/staff inventory and all retained note XML recorded. Printed comparison remains unapproved.\nPer-score licence facts: {\"metadata\": \"./metadata/5/175132.json\", \"mxl\": \"./mxl/8/51/QmQW7qSXUB4JMpgwBeTckbMPeKvctpN51UeUVRBbt6diAN.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5978556\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Scheherazade Analysis; measures=[4]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/3/5978556.json\", \"mxl\": \"./mxl/8/2/QmQ3QaHhKVw4GJ4tVmrY78rSfGQy9isXXJB6mqZK2RsU7y.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/6071115\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Flight of the Bumblebee; measures=[102, 102]; parts=Recorder, Piano\nPer-score licence facts: {\"metadata\": \"./metadata/5/6071115.json\", \"mxl\": \"./mxl/11/27/QmTJ3UYsbYxXRWfQFyTcLRkpqQ3mbnMTeSabREMfYFsaaa.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5922249\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/0/5922249.json\", \"mxl\": \"./mxl/5/57/QmfZLa4hToShYaeeBTDmhzzwsohPzWVqbNxbeaZjE7Ssfa.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier5 IMSLP printed scan / OMR: https://imslp.org/wiki/Scheherazade,_Op.35_(Rimsky-Korsakov,_Nikolay)\nLicence text: Public Domain; licence URL: https://imslp.org/wiki/Scheherazade,_Op.35_(Rimsky-Korsakov,_Nikolay)\nDecision: selected as printed reference; musical section and note comparison remain to be completed\n",
+  "encoding": {
+    "batch": "top200",
+    "score": "top200/rimsky-scheherazade.gladmusic",
+    "input": null,
+    "method": "ready machine-readable encoding; no OMR"
+  },
+  "review": {
+    "ownerDecision": "2026-10-26",
+    "batch": "top200",
+    "status": "pending",
+    "scoreIssues": [],
+    "deviations": [
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 17,
+        "what": "mid-bar tempo moved to next bar start"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 18,
+        "what": "conflicting tempo; first part's value used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 14,
+        "what": "overfull measure lengthened to 240 ticks to keep its notes"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 15,
+        "what": "overfull measure lengthened to 240 ticks to keep its notes"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 16,
+        "what": "overfull measure lengthened to 240 ticks to keep its notes"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 17,
+        "what": "overfull measure lengthened to 384 ticks to keep its notes"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 11,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 15,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 15,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 44,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 102,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 107,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 107,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 129,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 129,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 151,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 184,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 188,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 197,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 203,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 203,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 204,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 204,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 209,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 222,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 3,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 24,
+        "what": "level and accent dynamic at one event; level kept"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 27,
+        "what": "colliding dyn; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 216,
+        "what": "direction moved to nearest following voice event"
+      }
+    ]
+  },
+  "presentation": [
+    {
+      "field": "title",
+      "from": "Scheherazade, Op.35 — I — piano version (Paul Gilson, Belaieff, plate 2214, ca.1900, 1900) · NEEDS REVIEW",
+      "to": "Scheherazade, Op. 35, I"
+    },
+    { "field": "composer", "from": null, "to": "Nikolai Rimsky-Korsakov" },
+    {
+      "field": "key",
+      "from": "G major",
+      "to": "E minor",
+      "why": "the first movement opens in E minor with the Sultan's theme"
+    }
+  ]
+}

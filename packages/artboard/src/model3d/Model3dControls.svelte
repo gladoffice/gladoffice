@@ -88,7 +88,12 @@
 </IconBtn>
 <Popover width={180}>
   {#snippet trigger(open)}
-    <IconBtn label={t('View|3D model')} active={open} data-model3d-views>
+    <IconBtn
+      label={t('View|3D model')}
+      active={open}
+      data-model3d-views
+      data-command="model3d.View|3D model"
+    >
       <Icon icon={ScanEye} size={15} />
     </IconBtn>
   {/snippet}
@@ -98,6 +103,7 @@
         <button
           type="button"
           data-model3d-view={view}
+          data-command="model3d.View|3D model"
           class="view"
           onclick={() => {
             setView(view)
@@ -110,7 +116,12 @@
 </Popover>
 <Popover width={240}>
   {#snippet trigger(open)}
-    <IconBtn label={t('On the web|3D model')} active={open || !!el.interactive} data-model3d-web>
+    <IconBtn
+      label={t('On the web|3D model')}
+      active={open || !!el.interactive}
+      data-model3d-web
+      data-command="model3d.On the web|3D model"
+    >
       <Icon icon={Globe} size={15} />
     </IconBtn>
   {/snippet}
@@ -121,6 +132,7 @@
           type="checkbox"
           class="check"
           data-model3d-interactive
+          data-command="model3d.On the web|3D model"
           checked={!!el.interactive}
           onchange={(e) => setWeb('interactive', e.currentTarget.checked)}
         />{t('Interactive on the web')}</label
@@ -131,6 +143,7 @@
             type="checkbox"
             class="check"
             data-model3d-autorotate
+            data-command="model3d.On the web|3D model"
             checked={!!el.autoRotate}
             onchange={(e) => setWeb('autoRotate', e.currentTarget.checked)}
           />{t('Turn by itself')}</label
@@ -148,7 +161,12 @@
 {/if}
 {#if with3d}
   <ToolbarDivider />
-  <IconBtn label={t('Replace model')} data-model3d-replace onclick={() => input?.click()}>
+  <IconBtn
+    label={t('Replace model')}
+    data-model3d-replace
+    data-command="model3d.Replace model"
+    onclick={() => input?.click()}
+  >
     <Icon icon={Replace} size={15} />
   </IconBtn>
   {#if openLinked}
@@ -159,6 +177,7 @@
   <input
     bind:this={input}
     type="file"
+    data-command="model3d.Replace model"
     accept=".glb,.gltf,.obj,.stl"
     class="file-input"
     onchange={(e) => {

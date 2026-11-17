@@ -155,6 +155,35 @@ describe('shrinking in stages', () => {
   })
 })
 
+describe('a folded group of AI controls', () => {
+  it('a folded group of AI controls is hidden until a provider is configured', async () => {
+    mounted = mountChromePart(Chrome, {})
+    const ribbon = mounted.target.querySelector<HTMLElement>('.ribbon')!
+    layOut(ribbon)
+    // a phone: every group folds, on every tab
+    available = 0
+    resize!()
+    await settle()
+    const aiFolds = () =>
+      groups(mounted!.target)
+        .filter(
+          (g) =>
+            g.querySelector('.ribbon-group-fold')?.classList.contains('gladoffice-ai') === true,
+        )
+        .map((g) => g.getAttribute('aria-label'))
+    // Home's AI assistant group folds into an AI button the AI gate hides
+    // (apps/web/src/ai-gate.css, with the group left without another control)
+    expect(aiFolds()).toEqual(['AI assistant'])
+    // Review's Language group holds only Translate, an AI menu
+    const review = [
+      ...mounted.target.querySelectorAll<HTMLButtonElement>('.gladoffice-ribbon-tab'),
+    ].find((tab) => tab.textContent?.trim() === 'Review')!
+    click(review)
+    await settle()
+    expect(aiFolds()).toEqual(['Language'])
+  })
+})
+
 describe('an open folded group', () => {
   it('stays open while the workbook publishes new state', async () => {
     mounted = mountChromePart(Chrome, {})

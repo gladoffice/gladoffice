@@ -2,9 +2,9 @@
 <script lang="ts">
   import { ArrowDownWideNarrow, Headphones, VolumeX, X } from 'lucide'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
-  import { peaks, type Track } from '@gladoffice/audio-core'
+  import type { Track } from '@gladoffice/audio-core'
   import type { AudioController } from './controller.svelte'
-  import { clipEdges } from './view'
+  import { clipEdges, waveBars } from './view'
 
   /** One track: its controls and its waveform (docs/spec/audio.md, Editor › Tracks). */
   let {
@@ -42,14 +42,9 @@
     const color = (name: string) => style.getPropertyValue(name).trim()
     ctx.clearRect(0, 0, width, tall)
     const columns = Math.max(1, Math.floor(width))
-    const p = peaks(track.clips, scroll, scroll + columns * zoom, columns)
-    const middle = tall / 2
+    const bars = waveBars(track, scroll, zoom, columns, tall)
     ctx.fillStyle = color('--au-wave')
-    for (let x = 0; x < columns; x++) {
-      const top = middle - p[2 * x + 1]! * middle
-      const bottom = middle - p[2 * x]! * middle
-      ctx.fillRect(x, top, 1, Math.max(1, bottom - top))
-    }
+    for (let x = 0; 2 * x < bars.length; x++) ctx.fillRect(x, bars[2 * x]!, 1, bars[2 * x + 1]!)
     // where clips meet (after Split, Cut or Paste): a thin line
     ctx.fillStyle = color('--au-tick')
     ctx.globalAlpha = 0.6
@@ -123,6 +118,7 @@
         max="2"
         step="0.01"
         value={track.volume}
+        data-command="track.volume"
         aria-label={controller.t('volume')}
         title={controller.t('volume')}
         onchange={(e) => controller.setTrack(track.id, { volume: Number(e.currentTarget.value) })}
@@ -130,6 +126,7 @@
       <button
         type="button"
         class="au-icon"
+        data-command="track.mute"
         aria-label={controller.t('mute')}
         title={controller.t('mute')}
         aria-pressed={track.mute}
@@ -139,6 +136,7 @@
       <button
         type="button"
         class="au-icon"
+        data-command="track.solo"
         aria-label={controller.t('solo')}
         title={controller.t('solo')}
         aria-pressed={track.solo}
@@ -148,6 +146,7 @@
       <button
         type="button"
         class="au-icon"
+        data-command="track.ducking"
         aria-label={controller.t('ducking')}
         title={controller.t('ducking')}
         aria-pressed={!!track.ducking}
@@ -158,6 +157,7 @@
       <button
         type="button"
         class="au-icon"
+        data-command="track.remove"
         aria-label={controller.t('removeTrack')}
         title={controller.t('removeTrack')}
         onclick={() => controller.removeTrack(track.id)}><Icon icon={X} size={14} /></button
@@ -170,6 +170,7 @@
             >{controller.t(label)}
             <input
               type="number"
+              data-command={`track.duckingSettings.${key}`}
               {min}
               {max}
               {step}

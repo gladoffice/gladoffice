@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The Knowledge site in a browser (docs/spec/knowledge-site.md, Acceptance), against
 // dist-knowledge (knowledge.config.ts). Any request to another origin fails the test.
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Locator, type Page } from '@playwright/test'
 
 async function guard(page: Page): Promise<string[]> {
   const foreign: string[] = []
@@ -303,6 +303,85 @@ test('the GladOffice intro shows its four points under the hero on a desktop and
     expect(
       (await page.locator('.glad-cards li span').first().boundingBox())!.height,
     ).toBeGreaterThan(20)
+  }
+})
+
+test("the intro's logo sits on its name like the top bar's logo, scaled to the text", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  for (const path of ['/apps/pdf', '/zh/apps/pdf', '/de/knowledge', '/ja/formats/pdf']) {
+    await page.goto(path)
+    const m = await page.evaluate(async () => {
+      await document.fonts.load('700 100px "GladOffice Wordmark"')
+      await document.fonts.load('400 100px "GladOffice Wordmark"')
+      const num = (el: Element, name: string) => parseFloat(el.getAttribute(name) ?? '0')
+      // the top bar's logo, in its own units: the ring, and the name's outline
+      const logo = document.querySelector('.shell-bar .gladoffice-logo')!
+      const ring = logo.querySelector('.gladoffice-logo-ring')!
+      const outline = logo.querySelector('.gladoffice-logo-word')!
+      const [tx, ty] = /translate\(([\d.]+) ([\d.]+)\)/
+        .exec(outline.getAttribute('transform')!)!
+        .slice(1)
+        .map(Number)
+      const box = (outline as SVGGraphicsElement).getBBox()
+      const reach = num(ring, 'r') + num(ring, 'stroke-width') / 2
+      const bar = {
+        centre: num(ring, 'cy'),
+        wordCentre: ty! + box.y + box.height / 2,
+        wordHeight: box.height,
+        diameter: 2 * reach,
+        gap: tx! + box.x - (num(ring, 'cx') + reach),
+      }
+      // the intro's: the mark's ring on the page, the name's ink from its font
+      const link = document.querySelector('.glad-brand')!
+      const mark = link.querySelector('svg')!
+      const word = link.querySelector('.gladoffice-wordmark')!
+      const size = parseFloat(getComputedStyle(word).fontSize)
+      const probe = document.createElement('span')
+      probe.style.cssText = 'display:inline-block;width:0;height:0'
+      word.append(probe)
+      const baseline = probe.getBoundingClientRect().bottom
+      probe.remove()
+      const ctx = document.createElement('canvas').getContext('2d')!
+      const ink = (weight: number, text: string) => {
+        ctx.font = `${weight} 1000px "GladOffice Wordmark"`
+        const t = ctx.measureText(text)
+        return {
+          above: (t.actualBoundingBoxAscent / 1000) * size,
+          below: (t.actualBoundingBoxDescent / 1000) * size,
+          left: (-t.actualBoundingBoxLeft / 1000) * size,
+        }
+      }
+      const glad = ink(700, 'Glad')
+      const office = ink(400, 'Office')
+      const above = Math.max(glad.above, office.above)
+      const below = Math.max(glad.below, office.below)
+      const [vx, vy, vw, vh] = mark.getAttribute('viewBox')!.split(' ').map(Number)
+      const at = mark.getBoundingClientRect()
+      const cx = num(ring, 'cx')
+      const wordBox = word.getBoundingClientRect()
+      const line = document.querySelector('.glad-line')!
+      return {
+        bar,
+        scale: (above + below) / bar.wordHeight,
+        markCentre: at.top + ((num(ring, 'cy') - vy!) / vh!) * at.height,
+        wordCentre: baseline - (above - below) / 2,
+        diameter: ((2 * reach) / vw!) * at.width,
+        gap: wordBox.left + glad.left - (at.left + ((cx + reach - vx!) / vw!) * at.width),
+        line: {
+          height: line.getBoundingClientRect().height,
+          lineHeight: parseFloat(getComputedStyle(line).lineHeight),
+        },
+      }
+    })
+    // the mark is centred on the name as in the top bar (its ring on the name's ink), the ring
+    // and the gap are the top bar's, scaled by the name's size; the line keeps its height
+    expect(Math.abs(m.markCentre - m.wordCentre), path).toBeLessThanOrEqual(1)
+    expect(Math.abs(m.bar.centre - m.bar.wordCentre) * m.scale, path).toBeLessThanOrEqual(1)
+    expect(Math.abs(m.diameter - m.bar.diameter * m.scale), path).toBeLessThanOrEqual(1)
+    expect(Math.abs(m.gap - m.bar.gap * m.scale), path).toBeLessThanOrEqual(1)
+    expect(m.line.height, path).toBeLessThanOrEqual(m.line.lineHeight + 0.5)
   }
 })
 
@@ -672,6 +751,74 @@ test('the Knowledge menu opens on hover, focus, keyboard and tap', async ({ page
   await expect(more).toBeHidden()
   const wide = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
   expect(wide).toBeLessThanOrEqual(0)
+})
+
+/** the alpha of a computed colour: `rgb(…)`, `rgba(…)` or `color(srgb r g b / a)` */
+function alphaOf(colour: string): number {
+  if (colour === 'transparent') return 0
+  const slash = /\/\s*([\d.]+%?)\s*\)/.exec(colour)
+  if (slash) return slash[1]!.endsWith('%') ? parseFloat(slash[1]!) / 100 : parseFloat(slash[1]!)
+  const parts = /^rgba?\(([^)]*)\)$/.exec(colour)?.[1]?.split(',')
+  return parts?.length === 4 ? parseFloat(parts[3]!) : 1
+}
+
+// the occasion's theme sheet as the styles site serves it under /styles/t/ (Today's style)
+const OCCASION_SHEET =
+  ':root{--s-ground:#fdf3d6;--s-surface:#fff8e6;--s-text:#3a2a00;--s-muted:#6b5a2a;--s-primary:#c2410c}'
+
+test("every top-bar dropdown is a solid panel, in both themes, with or without today's theme sheet", async ({
+  browser,
+}) => {
+  for (const sheet of ['missing', 'served'] as const)
+    for (const colorScheme of ['light', 'dark'] as const) {
+      const context = await browser.newContext({
+        colorScheme,
+        viewport: { width: 1280, height: 800 },
+      })
+      try {
+        const page = await context.newPage()
+        // a Knowledge build served alone has no /styles/t/ sheet: `data-today` is set, the
+        // sheet's --s-* colours are not
+        if (sheet === 'served')
+          await page.route('**/styles/t/**', (route) =>
+            route.fulfill({ contentType: 'text/css', body: OCCASION_SHEET }),
+          )
+        const solid = async (name: string, panel: Locator) => {
+          const label = `${name}, ${colorScheme}, sheet ${sheet}`
+          await expect(panel, label).toBeVisible()
+          await expect(panel, label).toHaveCSS('opacity', '1')
+          const look = await panel.evaluate((el) => {
+            const cs = getComputedStyle(el)
+            return {
+              background: cs.backgroundColor,
+              filter: cs.backdropFilter || 'none',
+              border: cs.borderTopWidth,
+              shadow: cs.boxShadow,
+            }
+          })
+          expect(alphaOf(look.background), label).toBe(1)
+          expect(look.filter, label).toBe('none')
+          expect(look.border, label).toBe('1px')
+          expect(look.shadow, label).not.toBe('none')
+        }
+        await page.goto('/formats/epub')
+        // the bar the menus hang from is solid too: the page scrolls under it
+        const bar = page.locator('header.shell-bar')
+        expect(alphaOf(await bar.evaluate((el) => getComputedStyle(el).backgroundColor))).toBe(1)
+        // the language menu
+        await page.locator('#language-button').hover()
+        await solid('language menu', page.locator('#language-list'))
+        // the Knowledge menu
+        await page.locator('.site-nav-group > a').first().hover()
+        await solid('Knowledge menu', page.locator('.site-nav-sub'))
+        // the phone's menu of site links
+        await page.setViewportSize({ width: 390, height: 844 })
+        await page.locator('.site-navigation-button').click()
+        await solid('phone menu', page.locator('.site-nav'))
+      } finally {
+        await context.close()
+      }
+    }
 })
 
 test('a knowledge page makes no request to another origin', async ({ page }) => {

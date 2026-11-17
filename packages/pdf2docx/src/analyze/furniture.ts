@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 /**
  * Page furniture detection (P6) — document-level pass over the EXTRACTED

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { afterEach, expect, it } from 'vitest';
 import '../engine/helpers/pdfium';
-import { encryptFixture, makeFixture } from '../engine/helpers/fixtures';
+import { makeFixture } from '../engine/helpers/fixtures';
 import { pageActions } from '@/app/document/pageActions';
 import { undoDocumentOp } from '@/app/document/runDocumentOp';
 import { documentStore } from '@/app/stores/documentStore';

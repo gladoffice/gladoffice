@@ -152,7 +152,8 @@ test('resized copies open as new unsaved designs', async ({ page }, testInfo) =>
   const frame = await designReady(page)
   await frame.getByRole('button', { name: 'Resize', exact: true }).click()
   await frame.getByRole('button', { name: 'Create resized copies' }).click()
-  await frame.getByRole('button', { name: /^Instagram Story\b.*1080 × 1920px/ }).click()
+  // the new design is A4 portrait, so the 16:9 size lists turned, as 1080 × 1920
+  await frame.locator('[data-preset="presentation-16-9"]').click()
   await frame.getByRole('button', { name: /Create copies \(1\)/ }).click()
   await expect(page.locator('.tab.design')).toHaveCount(2)
   const copy = page.locator('.tab.design[aria-selected="true"]')
@@ -215,8 +216,8 @@ test('a design exports as PNG and JPG at its size, and copies as an image', asyn
   }
   const png = await exportAs('PNG')
   expect([...png.subarray(0, 4)]).toEqual([0x89, 0x50, 0x4e, 0x47])
-  // IHDR width and height of a 1080 × 1080 design at 1×
-  expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1080, 1080])
+  // IHDR width and height of a new (A4 portrait) design at 1×
+  expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([794, 1123])
   const jpg = await exportAs('JPG')
   expect([...jpg.subarray(0, 3)]).toEqual([0xff, 0xd8, 0xff])
 

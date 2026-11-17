@@ -168,7 +168,7 @@
     {:else}<path d="M3.5 3.5l9 9M12.5 3.5l-9 9" />{/if}
   </svg>
 {/snippet}
-<!-- svelte-ignore a11y_no_redundant_roles, a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
+<!-- svelte-ignore a11y_no_redundant_roles, a11y_no_noninteractive_element_interactions -->
 <dialog
   class="gs-imgview-mask"
   data-testid="docs-image-viewer"

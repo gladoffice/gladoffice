@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /** Excel's zoom range; Univer's facade clamps to the same 0.1-4 ratio. */
 export const SHEET_ZOOM_MIN = 10
 export const SHEET_ZOOM_MAX = 400

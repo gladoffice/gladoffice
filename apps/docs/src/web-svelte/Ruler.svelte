@@ -469,6 +469,7 @@
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
 <div
   class="ruler"
+  data-command="view.ruler-add-tab"
   role="group"
   aria-label={t('appRulerLabel')}
   style:width={`${width}px`}
@@ -478,6 +479,7 @@
 >
   <button
     class="ruler-tab-type"
+    data-command="view.ruler-tab-type"
     data-tip={t('appTabTypeTip', { type: t(TAB_TYPE_KEYS[nextTabType]) })}
     aria-label={t('appTabTypeTip', { type: t(TAB_TYPE_KEYS[nextTabType]) })}
     onmousedown={(event) => event.preventDefault()}
@@ -515,6 +517,7 @@
     {#if isRenderableTabStop(stop)}
       <span
         data-ruler-stop={index}
+        data-command="view.ruler-tab-move"
         class={`ruler-tab ruler-tab-${stop.val}`}
         style:left={`${clampPx(stop.pos)}px`}
         data-tip={stopLabel(stop)}
@@ -535,6 +538,7 @@
     {#each SIDES as side}
       <span
         class="ruler-margin-handle"
+        data-command="view.ruler-margin"
         data-side={side}
         style:left={`${twipsToPx(side === 'left' ? dims.marginLeft : dims.pageWidth - dims.marginRight)}px`}
         role="slider"

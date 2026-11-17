@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import type { Editor } from '@tiptap/core'
 import type { RibbonFormatState } from '../../src/renderer/components/ribbon-format-state'
 

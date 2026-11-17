@@ -1,0 +1,63 @@
+// SPDX-License-Identifier: Apache-2.0
+// The video viewer's Save As MP4 read back (docs/spec/viewers.md, Video › Save As): the
+// file plays in the browser with the marked part's length and the video's picture.
+import { readFile } from 'node:fs/promises'
+import { resolve } from 'node:path'
+import { expect, test } from '@playwright/test'
+import {
+  dropFile,
+  fallbackFileApis,
+  featureVideo,
+  featureVideoOff,
+  repoRoot,
+  saveDownload,
+} from './helpers'
+
+test.skip(!featureVideo, featureVideoOff)
+test.setTimeout(180_000)
+test.beforeEach(async ({ page }) => {
+  await fallbackFileApis(page)
+})
+
+test('Save As MP4 of a part plays back with that length and the picture', async ({
+  page,
+}, testInfo) => {
+  await page.goto('/')
+  const clip = await readFile(resolve(repoRoot, 'fixtures/generated/clip.webm'))
+  await dropFile(page, 'clip.webm', clip, 'video/webm')
+  const root = page.locator('.editor-panel:not([hidden]) .editor-page[data-editor-kind="video"]')
+  const video = root.locator('video')
+  await expect(video).toBeVisible()
+  const size = await video.evaluate((v: HTMLVideoElement) => [v.videoWidth, v.videoHeight])
+  // where the browser encodes no MP4, Save As does not offer it (formats.test)
+  const encodes = await page.evaluate(
+    async () =>
+      typeof VideoEncoder !== 'undefined' &&
+      (await VideoEncoder.isConfigSupported({ codec: 'avc1.42001f', width: 320, height: 240 }))
+        .supported === true,
+  )
+  test.skip(!encodes, 'this browser encodes no MP4')
+  await video.evaluate((v: HTMLVideoElement) => (v.currentTime = 0.5))
+  await root.locator('[data-vv-mark="start"]').click()
+  await video.evaluate((v: HTMLVideoElement) => (v.currentTime = 1.5))
+  await root.locator('[data-vv-mark="end"]').click()
+  const { bytes } = await saveDownload(page, testInfo, 'clip.mp4', 'mp4')
+  // an ISO BMFF file: an ftyp box first
+  expect(bytes.subarray(4, 8).toString('latin1')).toBe('ftyp')
+  const played = await page.evaluate(
+    async (data) => {
+      const v = document.createElement('video')
+      v.muted = true
+      v.src = URL.createObjectURL(new Blob([new Uint8Array(data)], { type: 'video/mp4' }))
+      await new Promise((done, fail) => {
+        v.onloadeddata = done
+        v.onerror = () => fail(new Error('the MP4 does not play'))
+      })
+      return { duration: v.duration, width: v.videoWidth, height: v.videoHeight }
+    },
+    [...bytes],
+  )
+  expect(played.duration).toBeGreaterThan(0.8)
+  expect(played.duration).toBeLessThan(1.3)
+  expect([played.width, played.height]).toEqual(size)
+})

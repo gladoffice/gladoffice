@@ -19,6 +19,10 @@ vi.mock('../../src/i18n/runtime.svelte', async () => {
   return { currentLang: () => shell.lang.current, t: (key: string) => `shell:${key}` }
 })
 vi.mock('../../src/lib/notices.svelte', () => ({ notify }))
+vi.mock('../../src/components/AgentStylePicker.svelte', async () => ({
+  default: (await import('./FakeStylePicker.svelte')).default,
+}))
+vi.mock('../../src/style-service', () => ({ stylePickerService: async () => ({}) }))
 
 const { default: AgentDock } = await import('../../src/components/AgentDock.svelte')
 const { agentDock } = await import('../../src/lib/agent-dock.svelte')
@@ -298,4 +302,52 @@ describe('AgentDock', () => {
     expect(editQueue.clear).toHaveBeenCalledOnce()
     expect(a.fake.session.send).not.toHaveBeenCalled()
   })
+})
+
+it('the dock footer AI settings button opens the AI settings', () => {
+  addTab('a')
+  workspace.active = 'a'
+  agentDock.open = true
+  const onAiSettings = vi.fn()
+  const target = document.body.appendChild(document.createElement('div'))
+  component = mount(AgentDock, { target, props: { onAiSettings } })
+  flushSync()
+  fireEvent.click(within(dock()).getByRole('button', { name: 'shell:aiSettings' }))
+  expect(onAiSettings).toHaveBeenCalledTimes(1)
+})
+
+it('the panel close button and the note close button close the dock', () => {
+  addTab('a')
+  const bare = new FakeTab('b', 'docs', 's-b')
+  workspace.tabs.push(bare)
+  workspace.active = 'a'
+  agentDock.open = true
+  render()
+  fireEvent.click(within(dock()).getByRole('button', { name: 'Close AI panel' }))
+  flushSync()
+  expect(agentDock.open).toBe(false)
+  expect(dock().hidden).toBe(true)
+  // a tab whose editor has no agent session shows a note with its own close button
+  workspace.active = 'b'
+  agentDock.open = true
+  flushSync()
+  fireEvent.click(within(dock()).getByRole('button', { name: 'shell:agentDockClose' }))
+  flushSync()
+  expect(agentDock.open).toBe(false)
+})
+
+it('the dock Style button opens the style picker for the tab, and a pick becomes the run style', async () => {
+  addTab('a', 'design')
+  workspace.active = 'a'
+  agentDock.open = true
+  render()
+  fireEvent.click(within(dock()).getByRole('button', { name: 'Style' }))
+  await vi.waitFor(() =>
+    expect(document.querySelector('[data-fake-picker="design"]')).not.toBeNull(),
+  )
+  fireEvent.click(within(document.body).getByRole('button', { name: 'Pick Risograph' }))
+  flushSync()
+  expect(document.querySelector('[data-fake-picker]')).toBeNull()
+  expect(within(dock()).getByRole('button', { name: 'Style: Risograph' })).toBeTruthy()
+  expect(within(dock()).getByRole('button', { name: 'Clear the style Risograph' })).toBeTruthy()
 })

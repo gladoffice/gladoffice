@@ -67,6 +67,7 @@
       {#each colors.slice(0, 24) as c (c)}
         <ColorPickerPopover
           label="Replace this color everywhere"
+          command="toolbar.page.Colors"
           value={live[c] ?? c}
           onChange={(fill) => {
             if (typeof fill !== 'string') return
@@ -86,7 +87,13 @@
 
   <div class="palette-head">
     <span class={SECTION}>{t('Try a palette')}</span>
-    <button type="button" onclick={shuffle} title={t('Shuffle accent colors')} class="shuffle">
+    <button
+      type="button"
+      onclick={shuffle}
+      title={t('Shuffle accent colors')}
+      data-command="toolbar.recolor.Shuffle"
+      class="shuffle"
+    >
       <Icon icon={Shuffle} size={12} />
       {t('Shuffle')}
     </button>
@@ -94,8 +101,8 @@
   <div class="gap-below">
     <Segmented
       options={[
-        { value: 'whole', label: t('Whole design') },
-        { value: 'accents', label: t('Accents only') },
+        { value: 'whole', label: t('Whole design'), command: 'toolbar.recolor.Whole design' },
+        { value: 'accents', label: t('Accents only'), command: 'toolbar.recolor.Accents only' },
       ]}
       value={mode}
       onChange={(m) => (mode = m)}
@@ -106,6 +113,8 @@
       <button
         type="button"
         title={t(p.name)}
+        data-command="toolbar.page.Colors"
+        data-palette={p.name}
         onclick={() => applyPalette(p.colors)}
         class="palette"
       >

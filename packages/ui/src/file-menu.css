@@ -1,9 +1,9 @@
 /* SPDX-License-Identifier: Apache-2.0 */
-/* Docs is the reference. Only the trigger's background colours vary by editor. */
+/* Docs is the reference. Only the trigger's background colours vary by editor. The font
+   is the one UI font (docs/spec/shell.md, UI consistency). */
 .gladoffice-file-menu,
 .gladoffice-ribbon-tab {
-  --file-menu-cjk: 'PingFang SC', 'Microsoft YaHei';
-  --file-menu-font: 'Segoe UI', -apple-system, BlinkMacSystemFont, var(--file-menu-cjk), sans-serif;
+  --file-menu-font: var(--font-ui);
 }
 .gladoffice-file-menu {
   position: relative;
@@ -29,22 +29,14 @@
   border-bottom-width: 1px;
   border-bottom-style: solid;
 }
+/* the line's colour when an editor chooses none: the border token, never currentColor
+   (near-black in light); :where() keeps it below every editor's own rule */
+:where(.gladoffice-file-row) {
+  border-bottom-color: var(--border);
+}
 /* block-level, so a wrapper element adds no line box around File */
 .gladoffice-file-row .gladoffice-file-menu {
   display: flex;
-}
-.gladoffice-file-menu:lang(ja),
-.gladoffice-ribbon-tab:lang(ja) {
-  --file-menu-cjk:
-    'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic UI', 'Yu Gothic', 'Meiryo';
-}
-.gladoffice-file-menu:lang(ko),
-.gladoffice-ribbon-tab:lang(ko) {
-  --file-menu-cjk: 'Apple SD Gothic Neo', 'Malgun Gothic';
-}
-.gladoffice-file-menu:lang(zh-TW),
-.gladoffice-ribbon-tab:lang(zh-TW) {
-  --file-menu-cjk: 'PingFang TC', 'Microsoft JhengHei';
 }
 .gladoffice-file-menu > .gladoffice-file-menu-trigger {
   appearance: auto;
@@ -77,18 +69,26 @@
   transform: none;
   transition: all 0s ease 0s;
 }
-.gladoffice-file-menu > .gladoffice-file-menu-trigger:hover,
-.gladoffice-file-menu > .gladoffice-file-menu-trigger.open {
+/* The kind colour at rest and on hover (docs/spec/shell.md, UI consistency): the doubled
+   classes outrank an editor's blanket `button` and `button:hover:not(:disabled)` rules. */
+.gladoffice-file-menu.gladoffice-file-menu
+  > .gladoffice-file-menu-trigger.gladoffice-file-menu-trigger {
+  background: var(--file-menu-background);
+  color: var(--surface);
+}
+.gladoffice-file-menu.gladoffice-file-menu
+  > .gladoffice-file-menu-trigger.gladoffice-file-menu-trigger:is(:hover, .open) {
   background: var(--file-menu-background-hover);
 }
 .gladoffice-file-menu > .gladoffice-file-menu-trigger:active {
   filter: none;
   transform: none;
 }
-/* Doubled class outranks an editor's keyboard focus rule (Artboard's is (0,3,0)). */
+/* The shared focus ring (docs/spec/shell.md, UI consistency); the doubled class outranks
+   an editor's keyboard focus rule (Artboard's is (0,3,0)). */
 .gladoffice-file-menu > .gladoffice-file-menu-trigger.gladoffice-file-menu-trigger:focus-visible {
-  outline: revert;
-  outline-offset: 0;
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
   box-shadow: none;
 }
 .gladoffice-file-menu > .gladoffice-file-menu-panel {

@@ -1,0 +1,4381 @@
+{
+  "area": "pdf",
+  "strict": true,
+  "sources": [
+    {
+      "id": "ribbon-buttons",
+      "files": [
+        "apps/pdf/src/app/components/ribbon/tabs/*.svelte"
+      ],
+      "pattern": "(?<!<RibbonGroup )(?<![\\w-])label=\\{t\\('(?:ribbon\\.)?([\\w.]+)'\\)\\}",
+      "prefix": "ribbon.",
+      "min": 60
+    },
+    {
+      "id": "ribbon-tools",
+      "files": [
+        "apps/pdf/src/app/components/ribbon/tabs/*.svelte"
+      ],
+      "pattern": "\\{@render (?:btn|toolBtn)\\(\\s*'([\\w-]+)'",
+      "prefix": "tool.",
+      "min": 20
+    },
+    {
+      "id": "ribbon-menus",
+      "files": [
+        "apps/pdf/src/app/components/ribbon/tabs/*.svelte",
+        "apps/pdf/src/app/document/pageActions.ts"
+      ],
+      "pattern": "label: t\\('(?:ribbon\\.|layout\\.menu\\.)?([\\w.]+)'\\)",
+      "prefix": "ribbon-menu.",
+      "min": 25
+    },
+    {
+      "id": "form-fill",
+      "files": [
+        "apps/pdf/src/app/components/ribbon/tabs/FormsTab.svelte"
+      ],
+      "pattern": "\\w+: t\\('forms\\.fill\\.(?!group|progress)(\\w+)'",
+      "prefix": "forms-fill.",
+      "min": 5
+    },
+    {
+      "id": "dialogs",
+      "files": [
+        "apps/pdf/src/app/stores/uiStore.ts"
+      ],
+      "pattern": "^\\s+\\| '(\\w+)';?$",
+      "flags": "m",
+      "prefix": "dialog.",
+      "min": 30
+    },
+    {
+      "id": "pages-menu",
+      "files": [
+        "apps/pdf/src/app/components/panels/PagesPanel.svelte"
+      ],
+      "pattern": "label: t\\('layout\\.menu\\.(\\w+)'\\)",
+      "prefix": "pages-menu.",
+      "min": 9
+    },
+    {
+      "id": "image-menu",
+      "files": [
+        "apps/pdf/src/app/editor/components/ImageHandle.svelte"
+      ],
+      "pattern": "label: t\\('imageTools\\.(\\w+)'\\)",
+      "prefix": "image-menu.",
+      "min": 3
+    },
+    {
+      "id": "view-image-menu",
+      "files": [
+        "apps/pdf/src/app/components/stage/TextLayer.svelte"
+      ],
+      "pattern": "label: t\\('view\\.(\\w+)'\\)",
+      "prefix": "view-image-menu.",
+      "min": 2
+    },
+    {
+      "id": "file-menu",
+      "files": [
+        "apps/pdf/src/web-svelte/PdfFileMenu.svelte"
+      ],
+      "pattern": "label: t\\('file\\.(\\w+)'\\)",
+      "prefix": "file.",
+      "min": 3
+    },
+    {
+      "id": "shortcuts-edit",
+      "files": [
+        "apps/pdf/src/app/editor/hooks/editorKeyboardShortcuts.ts"
+      ],
+      "pattern": "case '(\\w)':",
+      "prefix": "edit-shortcut.mod-",
+      "min": 6
+    },
+    {
+      "id": "bookmarks-panel",
+      "files": [
+        "apps/pdf/src/app/components/panels/BookmarksPanel.svelte"
+      ],
+      "pattern": "key: 'panels\\.bookmark(\\w+)'",
+      "prefix": "bookmarks.",
+      "min": 6
+    },
+    {
+      "id": "attachments-panel",
+      "files": [
+        "apps/pdf/src/app/components/panels/AttachmentsPanel.svelte"
+      ],
+      "pattern": "title=\\{t\\('panels\\.attachment(\\w+)'\\)\\}",
+      "prefix": "attachments.",
+      "min": 3
+    },
+    {
+      "id": "status-bar",
+      "files": [
+        "apps/pdf/src/app/components/StatusBar.svelte"
+      ],
+      "pattern": "(?:aria-label=\\{t\\('(?:status|view)\\.|\\son(?=Zoom|Fit))(\\w+)(?:'\\)\\}|=\\{)",
+      "prefix": "status.",
+      "min": 9
+    },
+    {
+      "id": "find-bar",
+      "files": [
+        "apps/pdf/src/app/components/FindBar.svelte"
+      ],
+      "pattern": "(?:aria-label=\\{t\\(|\"option-text\">\\{t\\()'find\\.(\\w+)'",
+      "prefix": "find.",
+      "min": 4
+    },
+    {
+      "id": "scanned-bar",
+      "files": [
+        "apps/pdf/src/app/components/ScannedBar.svelte"
+      ],
+      "pattern": "data-testid=\"scanned-bar-(\\w+)\"",
+      "prefix": "scanned-bar.",
+      "min": 2
+    },
+    {
+      "id": "export-formats",
+      "files": [
+        "apps/pdf/src/web/export-formats.ts"
+      ],
+      "pattern": "\\{ id: '(\\w+)'",
+      "prefix": "export.",
+      "min": 7
+    },
+    {
+      "id": "text-commands",
+      "files": [
+        "apps/pdf/src/engine/text/commands/*.ts"
+      ],
+      "pattern": "export class (?!Composite)(\\w+)Command implements Command",
+      "prefix": "text-command.",
+      "min": 20
+    },
+    {
+      "id": "ai-ops",
+      "files": [
+        "apps/pdf/src/app/ai/*.ts"
+      ],
+      "pattern": "'(pdf_[a-z_]+)'",
+      "prefix": "ai.",
+      "min": 55
+    },
+    {
+      "id": "ai-presets",
+      "files": [
+        "apps/pdf/src/app/ai/presets.ts"
+      ],
+      "pattern": "id: 'pdf\\.([a-z-]+)'",
+      "prefix": "ai-preset.",
+      "min": 6
+    }
+  ],
+  "commands": [
+    {
+      "id": "ribbon.convert.toWord",
+      "label": "To Word",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/",
+      "tests": [
+        "e2e/web/roundtrip.spec.ts › pdf converts to docx, pptx and xlsx in the browser",
+        "e2e/web/pdf-office-ocr.spec.ts › scanned PDF exports editable Word and PowerPoint using same-origin OCR"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ribbon.convert.toExcel",
+      "label": "To Excel",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/",
+      "tests": [
+        "e2e/web/roundtrip.spec.ts › pdf converts to docx, pptx and xlsx in the browser"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ribbon.convert.toPowerPoint",
+      "label": "To PowerPoint",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/",
+      "tests": [
+        "e2e/web/roundtrip.spec.ts › pdf converts to docx, pptx and xlsx in the browser",
+        "e2e/web/pdf-office-ocr.spec.ts › scanned PDF exports editable Word and PowerPoint using same-origin OCR"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ribbon.convert.toImages",
+      "label": "To images",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/",
+      "tests": [],
+      "status": "exempt",
+      "note": "opens dialog.toImages; its result is tracked there"
+    },
+    {
+      "id": "ribbon.convert.toText",
+      "label": "To text",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/",
+      "tests": [
+        "apps/pdf/tests/app/pdf-export-actions.test.ts › dirty text exports include current edits while preserving source metadata and history",
+        "apps/pdf/tests/app/save-undo.test.ts › the workspace control exports the PDF through the Convert tab's own actions"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ribbon.convert.ocr",
+      "label": "Recognize text",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/",
+      "tests": [],
+      "status": "exempt",
+      "note": "opens dialog.ocr; its result is tracked there"
+    },
+    {
+      "id": "ribbon.convert.extractImages",
+      "label": "Extract images",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/",
+      "tests": [],
+      "status": "exempt",
+      "note": "opens dialog.extractImages; its result is tracked there"
+    },
+    {
+      "id": "ribbon.convert.extractText",
+      "label": "Extract text",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/",
+      "tests": [],
+      "status": "exempt",
+      "note": "opens dialog.extractText; its result is tracked there"
+    },
+    {
+      "id": "ribbon.edit.font.bold",
+      "label": "Bold",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/",
+      "tests": [
+        "apps/pdf/tests/app/cov-edit-text-ribbon.test.ts › Bold switches the run to the bold face",
+        "apps/pdf/tests/engine/text/cov-text-base14-family.test.ts › a non-embedded Helvetica run reads as Helvetica, so Bold and Italic are available"
+      ],
+      "status": "covered",
+      "note": "Fixed: EditTab passed the font id (\"base14:Helvetica\") to flipBold, so Bold was never enabled; now flips familyOf(id). Bold only applies to standard (base-14) faces."
+    },
+    {
+      "id": "ribbon.edit.font.italic",
+      "label": "Italic",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/",
+      "tests": [
+        "apps/pdf/tests/app/text/fontCapability.test.ts › flips a base-14 family in place",
+        "apps/pdf/tests/app/cov-edit-text-ribbon.test.ts › Italic switches the run to the oblique face",
+        "apps/pdf/tests/engine/text/cov-text-base14-family.test.ts › a non-embedded Helvetica run reads as Helvetica, so Bold and Italic are available"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ribbon.edit.font.fill",
+      "label": "Fill",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/",
+      "tests": [
+        "apps/pdf/tests/app/cov-edit-text-ribbon.test.ts › Fill recolours the selected run"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ribbon.edit.font.outline",
+      "label": "Outline",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/",
+      "tests": [
+        "apps/pdf/tests/app/cov-edit-text-ribbon.test.ts › Outline strokes the selected run"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ribbon.edit.align.left",
+      "label": "Align left",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/",
+      "tests": [
+        "apps/pdf/tests/app/cov-edit-text-ribbon.test.ts › Align left brings right-aligned lines back"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ribbon.edit.align.center",
+      "label": "Center",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/",
+      "tests": [
+        "apps/pdf/tests/app/cov-edit-text-ribbon.test.ts › Center lines up the line centres of the selected paragraph"
+      ],
+      "status": "covered",
+      "note": "Persistence is checked on the command (text-command.AlignParagraphLines)."
+    },
+    {
+      "id": "ribbon.edit.align.right",
+      "label": "Align right",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/",
+      "tests": [
+        "apps/pdf/tests/app/cov-edit-text-ribbon.test.ts › Align right lines up the right edges of the selected paragraph",
+        "apps/pdf/tests/app/cov-edit-text-ribbon.test.ts › Align left brings right-aligned lines back"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ribbon.edit.paragraph.merge",
+      "label": "Merge",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/",
+      "tests": [
+        "apps/pdf/tests/app/cov-edit-text-ribbon.test.ts › Merge joins the selected runs into one paragraph"
+      ],
+      "status": "covered",
+      "note": "Merge is a model grouping (nothing to persist by itself); the merged paragraph edit is saved in text-command.MergeRuns."
+    },
+    {
+      "id": "ribbon.edit.paragraph.ungroup",
+      "label": "Ungroup",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/",
+      "tests": [
+        "apps/pdf/tests/app/cov-edit-text-ribbon.test.ts › Ungroup splits the selected paragraph into its lines"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ribbon.edit.case.menu",
+      "label": "Change case",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/",
+      "tests": [],
+      "status": "exempt",
+      "note": "Opens a menu; its entries are tracked as ribbon-menu.edit.case.*."
+    },
+    {
+      "id": "ribbon.edit.addText",
+      "label": "Add text",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/",
+      "tests": [
+        "apps/pdf/tests/app/cov-edit-text-ribbon.test.ts › Add text arms the add-text tool",
+        "apps/pdf/tests/app/cov-edit-text-overlay.test.ts › Add text: a click on the page inserts \"New text\" there",
+        "apps/pdf/tests/app/cov-edit-text-overlay.test.ts › a click on the page outside the add-text tool inserts nothing"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ribbon.edit.image.insert",
+      "label": "Image",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/",
+      "tests": [
+        "apps/pdf/tests/app/pdf-agent-content.test.ts › PDF agent inserts and replaces pictures from attachments",
+        "apps/pdf/tests/app/cov-edit-object-ribbon.test.ts › Image inserts the picked file centred on the current page, selected, saved and undoable",
+        "apps/pdf/tests/app/cov-edit-object-ribbon.test.ts › Image does nothing when the picker is closed"
+      ],
+      "status": "covered",
+      "note": "The file picker and the browser decode are mocked (imagePicking); the centring, the selection, the saved bytes and undo are real."
+    },
+    {
+      "id": "ribbon.edit.image.replace",
+      "label": "Replace",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/",
+      "tests": [
+        "apps/pdf/tests/engine/text/ReplaceImageCommand.test.ts › PDF image replacement changes pixels and affine placement in one undo step",
+        "apps/pdf/tests/engine/text/ReplaceImageCommand.test.ts › revert restores the original object, matrix and bounds",
+        "apps/pdf/tests/app/cov-edit-object-ribbon.test.ts › Replace swaps the selected picture in place, saved and undoable"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ribbon.edit.image.extract",
+      "label": "Extract",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/",
+      "tests": [
+        "apps/pdf/tests/app/pdf-object-export.test.ts › owner unlock permits selected-image PNG export without cleaning the source"
+      ],
+      "status": "covered",
+      "note": "Calls editActions().extractSelectedImage() and checks the PNG bytes handed to saveAs."
+    },
+    {
+      "id": "ribbon.edit.image.transform",
+      "label": "Rotate / flip",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/",
+      "tests": [],
+      "status": "exempt",
+      "note": "Opens a menu; its entries are tracked as ribbon-menu.edit.image.*."
+    },
+    {
+      "id": "ribbon.edit.arrange.front",
+      "label": "Bring to front",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/",
+      "tests": [
+        "apps/pdf/tests/engine/text/ChangeZOrderCommand.test.ts › bring-to-front moves the object to the top AND triggers re-render + regen",
+        "apps/pdf/tests/engine/text/ChangeZOrderCommand.test.ts › revert restores the original index and re-renders again"
+      ],
+      "status": "covered",
+      "note": "ChangeZOrderCommand unit test on a fake page; saved content stream not checked."
+    },
+    {
+      "id": "ribbon.edit.arrange.forward",
+      "label": "Bring forward",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/",
+      "tests": [
+        "apps/pdf/tests/app/cov-edit-object-ribbon.test.ts › restacks the selected picture in the saved file, undo restores it",
+        "apps/pdf/tests/app/cov-edit-object-ribbon.test.ts › brings two selected pictures forward as one undo step"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ribbon.edit.arrange.back",
+      "label": "Send to back",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/",
+      "tests": [
+        "apps/pdf/tests/engine/text/ChangeZOrderCommand.test.ts › send-to-back moves the object to the bottom",
+        "apps/pdf/tests/engine/text/ChangeZOrderCommand.test.ts › send-to-back moves a NON-CONTIGUOUS member group whose bottom sits at index 0"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ribbon.edit.arrange.backward",
+      "label": "Send backward",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/",
+      "tests": [
+        "apps/pdf/tests/app/cov-edit-object-ribbon.test.ts › restacks the selected picture in the saved file, undo restores it"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ribbon.edit.arrange.align",
+      "label": "Align",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/",
+      "tests": [],
+      "status": "exempt",
+      "note": "Opens a menu; its entries are tracked as ribbon-menu.edit.arrange.*."
+    },
+    {
+      "id": "ribbon.edit.object.delete",
+      "label": "Delete",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/",
+      "tests": [
+        "apps/pdf/tests/app/cov-edit-object-ribbon.test.ts › deletes the selected run and picture in one undo step, from the page and the saved file",
+        "apps/pdf/tests/app/cov-edit-object-ribbon.test.ts › locks the selection in one undo step, then Delete leaves it alone"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ribbon.forms.importData",
+      "label": "Import data",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/",
+      "tests": [
+        "apps/pdf/tests/engine/forms.test.ts › fills, updates, resets, imports/exports XFDF and flattens",
+        "apps/pdf/tests/app/cov-forms-fill.test.ts › Import data applies XFDF values from the picked file",
+        "apps/pdf/tests/app/cov-forms-fill.test.ts › Import data with a cancelled picker changes nothing"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ribbon.forms.exportData",
+      "label": "Export data",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/",
+      "tests": [
+        "apps/pdf/tests/app/form-export.test.ts › XFDF export delivers current field values",
+        "e2e/web/pdf-forms.spec.ts › pdf forms fill, export and flatten"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ribbon.forms.reset",
+      "label": "Reset",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/",
+      "tests": [
+        "apps/pdf/tests/app/formScripts.test.ts › recalculates on fill, reset and undo once enabled",
+        "apps/pdf/tests/app/pdf-agent-form-fields.test.ts › PDF agent edits, deletes, resets and flattens fields"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ribbon.forms.flatten",
+      "label": "Flatten",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/",
+      "tests": [
+        "e2e/web/pdf-forms.spec.ts › pdf forms fill, export and flatten",
+        "apps/pdf/tests/app/pdf-agent-form-fields.test.ts › PDF agent edits, deletes, resets and flattens fields"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ribbon.forms.scripts",
+      "label": "Run scripts",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/",
+      "tests": [
+        "e2e/web/pdf-form-scripts.spec.ts › pdf form scripts run only after explicit enablement",
+        "apps/pdf/tests/app/formScripts.test.ts › recalculates on fill, reset and undo once enabled"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ribbon.home.hand",
+      "label": "Hand",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/",
+      "tests": [
+        "apps/pdf/tests/app/cov-pages-navigation.test.ts › PDF ribbon Hand makes the hand tool active and dragging the page pans the stage",
+        "apps/pdf/tests/app/pdf-stage-pointer-cancel.test.ts › PDF stage pointer cancellation ends hand panning and permits a fresh gesture"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ribbon.home.select",
+      "label": "Select",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/",
+      "tests": [
+        "e2e/web/pdf-acceptance-view.spec.ts › PDF active-tab click collapses the ribbon, keeps tool state, and the choice survives reload",
+        "e2e/web/pdf-images.spec.ts › PDF Select chooses an image and saves it with Save image as"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ribbon.home.zoom",
+      "label": "Zoom",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/",
+      "tests": [],
+      "status": "exempt",
+      "note": "opens a menu; its entries are tracked as ribbon-menu.home.*"
+    },
+    {
+      "id": "ribbon.home.search",
+      "label": "Search",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/",
+      "tests": [
+        "e2e/web/pdf-convert.spec.ts › pdf OCR adds a searchable text layer using self-hosted assets"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ribbon.layout.insert",
+      "label": "Insert",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/",
+      "tests": [],
+      "status": "exempt",
+      "note": "opens dialog.addFiles; its result is tracked there"
+    },
+    {
+      "id": "ribbon.layout.rotate",
+      "label": "Rotate",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/",
+      "tests": [],
+      "status": "exempt",
+      "note": "opens a menu; its entries are tracked as ribbon-menu.rotate*"
+    },
+    {
+      "id": "ribbon.layout.delete",
+      "label": "Delete",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/",
+      "tests": [],
+      "status": "exempt",
+      "note": "opens dialog.deletePages; its result is tracked there"
+    },
+    {
+      "id": "ribbon.home.combine",
+      "label": "Combine files",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/",
+      "tests": [],
+      "status": "exempt",
+      "note": "opens dialog.addFiles; its result is tracked there"
+    },
+    {
+      "id": "ribbon.layout.compress",
+      "label": "Compress",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/",
+      "tests": [],
+      "status": "exempt",
+      "note": "opens dialog.compress; its result is tracked there"
+    },
+    {
+      "id": "ribbon.home.toWord",
+      "label": "To Word",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/",
+      "tests": [],
+      "status": "exempt",
+      "note": "same convertActions.toOffice('docx') as ribbon.convert.toWord"
+    },
+    {
+      "id": "ribbon.tabs.edit",
+      "label": "Edit",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/",
+      "tests": [
+        "e2e/web/pdf-add-files.spec.ts › PDF Home Edit button opens the Edit tab and starts editing",
+        "apps/pdf/tests/app/ribbon.test.ts › PDF Home groups are Browse with Search, Pages, Create, Export, Edit, Markup and Fill & sign"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ribbon.home.highlight",
+      "label": "Highlight",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/",
+      "tests": [],
+      "status": "exempt",
+      "note": "Same setTool toggle as tool.highlight; tracked there."
+    },
+    {
+      "id": "ribbon.home.comment",
+      "label": "Comment",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/",
+      "tests": [],
+      "status": "exempt",
+      "note": "Same setTool toggle as tool.note; tracked there."
+    },
+    {
+      "id": "ribbon.home.pen",
+      "label": "Pen",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/",
+      "tests": [],
+      "status": "exempt",
+      "note": "Same setTool toggle as tool.ink; tracked there."
+    },
+    {
+      "id": "ribbon.home.fill",
+      "label": "Fill",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/",
+      "tests": [
+        "apps/pdf/tests/app/form-completion.test.ts › PDF Previous and Next field wrap through document order and focus a virtualized target",
+        "apps/pdf/tests/app/cov-forms-fill.test.ts › Home > Fill moves to the first field of a form and picks the Text box tool"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ribbon.home.sign",
+      "label": "Sign",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/",
+      "tests": [],
+      "status": "exempt",
+      "note": "opens dialog.quickSign; its result is tracked there"
+    },
+    {
+      "id": "ribbon.layout.extract",
+      "label": "Extract",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/",
+      "tests": [],
+      "status": "exempt",
+      "note": "opens dialog.extractPages; its result is tracked there"
+    },
+    {
+      "id": "ribbon.layout.replace",
+      "label": "Replace",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/",
+      "tests": [],
+      "status": "exempt",
+      "note": "opens dialog.replacePages; its result is tracked there"
+    },
+    {
+      "id": "ribbon.layout.crop",
+      "label": "Crop",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/",
+      "tests": [],
+      "status": "exempt",
+      "note": "opens dialog.crop; its result is tracked there"
+    },
+    {
+      "id": "ribbon.layout.split",
+      "label": "Split",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/",
+      "tests": [],
+      "status": "exempt",
+      "note": "opens dialog.split; its result is tracked there"
+    },
+    {
+      "id": "ribbon.layout.reverse",
+      "label": "Reverse",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/",
+      "tests": [
+        "e2e/web/pdf-reverse-pages.spec.ts › PDF Reverse saves the reversed whole document and Undo restores its order",
+        "apps/pdf/tests/app/reverse-pages.test.ts › PDF Reverse reverses every page once while retaining bookmark and link targets"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ribbon.layout.pageSize",
+      "label": "Page size",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/",
+      "tests": [],
+      "status": "exempt",
+      "note": "opens dialog.pageSize; its result is tracked there"
+    },
+    {
+      "id": "ribbon.layout.nup",
+      "label": "N-up",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/",
+      "tests": [],
+      "status": "exempt",
+      "note": "opens dialog.nup; its result is tracked there"
+    },
+    {
+      "id": "ribbon.layout.splitGrid",
+      "label": "Split into grid",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/",
+      "tests": [],
+      "status": "exempt",
+      "note": "opens dialog.splitGrid; its result is tracked there"
+    },
+    {
+      "id": "ribbon.layout.headerFooter",
+      "label": "Header & footer",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/",
+      "tests": [],
+      "status": "exempt",
+      "note": "opens dialog.headerFooter; its result is tracked there"
+    },
+    {
+      "id": "ribbon.bates.title",
+      "label": "Bates numbering",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/",
+      "tests": [],
+      "status": "exempt",
+      "note": "opens dialog.bates; its result is tracked there"
+    },
+    {
+      "id": "ribbon.layout.pageNumbers",
+      "label": "Page numbers",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/",
+      "tests": [],
+      "status": "exempt",
+      "note": "opens dialog.pageNumbers; its result is tracked there"
+    },
+    {
+      "id": "ribbon.layout.watermark",
+      "label": "Watermark",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/",
+      "tests": [],
+      "status": "exempt",
+      "note": "opens dialog.watermark; its result is tracked there"
+    },
+    {
+      "id": "ribbon.layout.background",
+      "label": "Background",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/",
+      "tests": [],
+      "status": "exempt",
+      "note": "opens dialog.background; its result is tracked there"
+    },
+    {
+      "id": "ribbon.layout.bookmarks",
+      "label": "Bookmarks",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/",
+      "tests": [
+        "apps/pdf/tests/app/cov-pages-bookmarks.test.ts › PDF Pages tab Bookmarks and Attachments buttons show their panels",
+        "apps/pdf/tests/app/stores.test.ts › toggles the left panel"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ribbon.layout.links",
+      "label": "Links",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/",
+      "tests": [
+        "apps/pdf/tests/app/cov-pages-navigation.test.ts › PDF Links tool draws a rectangle that opens the link dialog and saves the link",
+        "apps/pdf/tests/app/svelte-dialogs.test.ts › PDF link dialog validates its URL and writes the chosen link rectangle"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ribbon.layout.attachments",
+      "label": "Attachments",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/",
+      "tests": [
+        "apps/pdf/tests/app/cov-pages-bookmarks.test.ts › PDF Pages tab Bookmarks and Attachments buttons show their panels",
+        "apps/pdf/tests/app/stores.test.ts › toggles the left panel"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ribbon.layout.batch",
+      "label": "Batch",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/",
+      "tests": [],
+      "status": "exempt",
+      "note": "opens dialog.batch; its result is tracked there"
+    },
+    {
+      "id": "ribbon.protect.password",
+      "label": "Password",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/",
+      "tests": [],
+      "status": "exempt",
+      "note": "opens dialog.protect; its result is tracked there"
+    },
+    {
+      "id": "ribbon.protect.removeSecurity",
+      "label": "Remove security",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/",
+      "tests": [],
+      "status": "exempt",
+      "note": "opens dialog.removeSecurity; its result is tracked there"
+    },
+    {
+      "id": "ribbon.protect.removeMetadata",
+      "label": "Remove metadata",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/",
+      "tests": [
+        "apps/pdf/tests/app/pdf-agent-file.test.ts › PDF agent removes metadata and compresses through the Protect and Compress commands",
+        "apps/pdf/tests/engine/metadata.test.ts › writes, reads and clears the info dictionary"
+      ],
+      "status": "covered",
+      "note": "protectActions.removeMetadata() is asserted through the agent op (metadata cleared, undo restores); the ribbon button and its success toast are not driven."
+    },
+    {
+      "id": "ribbon.protect.certify",
+      "label": "Certify",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/",
+      "tests": [],
+      "status": "exempt",
+      "note": "opens dialog.sign in certify mode; the certify result (DocMDP) is tracked under dialog.sign. Note: the preselected certify flag from this button is not itself tested."
+    },
+    {
+      "id": "ribbon.protect.validate",
+      "label": "Validate",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/",
+      "tests": [],
+      "status": "exempt",
+      "note": "opens the Signatures panel; its validation result is tracked as signatures-panel.validate"
+    },
+    {
+      "id": "ribbon.signatures.trustStore",
+      "label": "Trusted certificates",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/",
+      "tests": [],
+      "status": "exempt",
+      "note": "opens dialog.trust; its result is tracked there"
+    },
+    {
+      "id": "ribbon.protect.digitalId",
+      "label": "New digital ID",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/",
+      "tests": [],
+      "status": "exempt",
+      "note": "opens dialog.createId; its result is tracked there"
+    },
+    {
+      "id": "ribbon.protect.applyRedactions",
+      "label": "Apply",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/",
+      "tests": [],
+      "status": "exempt",
+      "note": "opens dialog.applyRedactions; its result is tracked there"
+    },
+    {
+      "id": "ribbon.review.highlightColor",
+      "label": "Colour",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/",
+      "tests": [
+        "apps/pdf/tests/app/cov-review-style.test.ts › ribbon highlight colour and opacity reach a new highlight"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ribbon.compare.title",
+      "label": "Compare documents",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/",
+      "tests": [],
+      "status": "exempt",
+      "note": "opens dialog.compare; its result is tracked there"
+    },
+    {
+      "id": "ribbon.review.comments",
+      "label": "All comments",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/",
+      "tests": [],
+      "status": "exempt",
+      "note": "opens the Comments panel; its actions are tracked as comments.*"
+    },
+    {
+      "id": "ribbon.measure.title",
+      "label": "Measure",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/",
+      "tests": [],
+      "status": "exempt",
+      "note": "opens dialog.measure; its result is tracked there"
+    },
+    {
+      "id": "ribbon.review.stroke",
+      "label": "Stroke",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/",
+      "tests": [
+        "apps/pdf/tests/app/cov-review-style.test.ts › ribbon stroke, fill, width and opacity reach a new rectangle"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ribbon.review.fill",
+      "label": "Fill",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/",
+      "tests": [
+        "apps/pdf/tests/app/cov-review-style.test.ts › ribbon stroke, fill, width and opacity reach a new rectangle",
+        "apps/pdf/tests/app/cov-review-style.test.ts › ribbon no fill clears the default fill"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "tool.field-text",
+      "label": "Text field",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/",
+      "tests": [
+        "e2e/web/pdf-forms.spec.ts › pdf forms fill, export and flatten"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "tool.field-checkbox",
+      "label": "Check box",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/",
+      "tests": [
+        "e2e/web/pdf-forms.spec.ts › pdf forms fill, export and flatten"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "tool.field-radio",
+      "label": "Radio button",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/",
+      "tests": [
+        "apps/pdf/tests/engine/forms.test.ts › creates every field type, saves and reads back",
+        "apps/pdf/tests/app/cov-forms-fields.test.ts › radio button tool places 14pt radios that join one group"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "tool.field-combo",
+      "label": "Combo box",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/",
+      "tests": [
+        "apps/pdf/tests/app/pdf-agent-form-fields.test.ts › PDF agent creates form fields through the form commands",
+        "apps/pdf/tests/engine/forms.test.ts › creates every field type, saves and reads back",
+        "apps/pdf/tests/app/cov-forms-fields.test.ts › combo box, list box and button tools place default-size fields"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "tool.field-list",
+      "label": "List box",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/",
+      "tests": [
+        "apps/pdf/tests/engine/forms.test.ts › creates every field type, saves and reads back",
+        "apps/pdf/tests/app/cov-forms-fields.test.ts › combo box, list box and button tools place default-size fields",
+        "apps/pdf/tests/app/cov-forms-fields.test.ts › a dragged field tool uses the dragged rectangle"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "tool.field-button",
+      "label": "Button",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/",
+      "tests": [
+        "apps/pdf/tests/engine/forms.test.ts › creates every field type, saves and reads back",
+        "apps/pdf/tests/app/cov-forms-fields.test.ts › combo box, list box and button tools place default-size fields"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "tool.field-signature",
+      "label": "Signature field",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/",
+      "tests": [
+        "apps/pdf/tests/app/pdf-agent-form-fields.test.ts › PDF agent creates form fields through the form commands",
+        "apps/pdf/tests/engine/sign.test.ts › adds an unsigned signature field the forms engine can read",
+        "apps/pdf/tests/app/cov-forms-fields.test.ts › signature field tool places an unsigned SignatureN field"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "tool.sign",
+      "label": "Sign",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/",
+      "tests": [
+        "e2e/web/pdf-signatures.spec.ts › pdf digital signatures survive save and validate"
+      ],
+      "status": "covered",
+      "note": "Click (invisible) placement only; a dragged visible-signature rectangle is not tested."
+    },
+    {
+      "id": "tool.redact-text",
+      "label": "Mark text",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/",
+      "tests": [
+        "e2e/web/pdf-edit.spec.ts › redaction removes content",
+        "apps/pdf/tests/app/protectActions.test.ts › redacts, signs, and later changes are incremental"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "tool.redact-area",
+      "label": "Mark area",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/",
+      "tests": [
+        "e2e/web/pdf-edit.spec.ts › redaction removes content"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "tool.highlight",
+      "label": "Highlight",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/",
+      "tests": [
+        "e2e/web/pdf-review.spec.ts › pdf highlights, comments, draws and places visual signatures"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "tool.underline",
+      "label": "Underline",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/",
+      "tests": [
+        "apps/pdf/tests/app/pdf-agent-markup.test.ts › PDF agent markup picks one occurrence",
+        "apps/pdf/tests/engine/annots.test.ts › creates every supported subtype and reads it back after a save",
+        "apps/pdf/tests/app/cov-review-tools.test.ts › underline, strikeout and squiggly tools mark the dragged text"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "tool.strikeout",
+      "label": "Strikeout",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/",
+      "tests": [
+        "apps/pdf/tests/app/cov-review-tools.test.ts › underline, strikeout and squiggly tools mark the dragged text"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "tool.squiggly",
+      "label": "Squiggly",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/",
+      "tests": [
+        "apps/pdf/tests/app/pdf-agent-markup.test.ts › PDF agent marks exactly the captured selection",
+        "apps/pdf/tests/app/cov-review-tools.test.ts › underline, strikeout and squiggly tools mark the dragged text"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "tool.note",
+      "label": "Comment",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/",
+      "tests": [
+        "e2e/web/pdf-review.spec.ts › pdf highlights, comments, draws and places visual signatures"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "tool.textbox",
+      "label": "Text box",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/",
+      "tests": [
+        "apps/pdf/tests/app/pdf-agent-markup.test.ts › PDF agent draws shapes, text boxes and stamps and removes a named annotation",
+        "apps/pdf/tests/engine/annots.test.ts › creates every supported subtype and reads it back after a save",
+        "apps/pdf/tests/app/cov-review-tools.test.ts › text box tool places a default-size box with the style fill"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "tool.callout",
+      "label": "Callout",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/",
+      "tests": [
+        "apps/pdf/tests/app/cov-review-tools.test.ts › callout tool draws a text box with a leader line"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "tool.rect",
+      "label": "Rectangle",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/",
+      "tests": [
+        "apps/pdf/tests/app/page-layers.test.ts › PDF drawing previews commit shapes and ink and finish polygons",
+        "e2e/web/pdf-review.spec.ts › pdf highlights, comments, draws and places visual signatures"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "tool.ellipse",
+      "label": "Ellipse",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/",
+      "tests": [
+        "apps/pdf/tests/engine/annots.test.ts › creates every supported subtype and reads it back after a save",
+        "apps/pdf/tests/app/cov-review-tools.test.ts › ellipse, line and arrow tools draw their shapes",
+        "apps/pdf/tests/app/cov-review-style.test.ts › ribbon no fill clears the default fill"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "tool.line",
+      "label": "Line",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/",
+      "tests": [
+        "apps/pdf/tests/engine/annots.test.ts › creates every supported subtype and reads it back after a save",
+        "apps/pdf/tests/app/cov-review-tools.test.ts › ellipse, line and arrow tools draw their shapes"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "tool.arrow",
+      "label": "Arrow",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/",
+      "tests": [
+        "apps/pdf/tests/app/pdf-agent-markup.test.ts › PDF agent draws shapes, text boxes and stamps and removes a named annotation",
+        "apps/pdf/tests/engine/annots.test.ts › creates every supported subtype and reads it back after a save",
+        "apps/pdf/tests/app/cov-review-tools.test.ts › ellipse, line and arrow tools draw their shapes"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "tool.polygon",
+      "label": "Polygon",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/",
+      "tests": [
+        "apps/pdf/tests/app/page-layers.test.ts › PDF drawing previews commit shapes and ink and finish polygons"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "tool.polyline",
+      "label": "Polyline",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/",
+      "tests": [
+        "apps/pdf/tests/engine/annots.test.ts › creates every supported subtype and reads it back after a save",
+        "apps/pdf/tests/app/cov-review-tools.test.ts › polyline tool collects clicks and finishes on Enter or a double click"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "tool.ink",
+      "label": "Pen",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/",
+      "tests": [
+        "apps/pdf/tests/app/page-layers.test.ts › PDF drawing previews commit shapes and ink and finish polygons",
+        "e2e/web/pdf-review.spec.ts › pdf highlights, comments, draws and places visual signatures"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "tool.eraser",
+      "label": "Eraser",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/",
+      "tests": [
+        "apps/pdf/tests/app/cov-review-tools.test.ts › the eraser deletes a clicked pencil stroke and leaves other annotations alone"
+      ],
+      "status": "covered",
+      "note": "Ink-only by design: spec line added to docs/spec/parity/pdf.md (Annotate row); test pins that other annotations are untouched."
+    },
+    {
+      "id": "ribbon-menu.edit.case.upper",
+      "label": "UPPERCASE",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/document/pageActions.ts",
+      "tests": [
+        "apps/pdf/tests/app/cov-edit-text-ribbon.test.ts › UPPERCASE rewrites every selected run in one undo step"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ribbon-menu.edit.case.lower",
+      "label": "lowercase",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/document/pageActions.ts",
+      "tests": [
+        "apps/pdf/tests/app/cov-edit-text-ribbon.test.ts › lowercase rewrites every selected run in one undo step"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ribbon-menu.edit.case.title",
+      "label": "Title Case",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/document/pageActions.ts",
+      "tests": [
+        "apps/pdf/tests/app/cov-edit-text-ribbon.test.ts › Title Case rewrites every selected run in one undo step"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ribbon-menu.edit.case.sentence",
+      "label": "Sentence case",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/document/pageActions.ts",
+      "tests": [
+        "apps/pdf/tests/app/cov-edit-text-ribbon.test.ts › Sentence case rewrites every selected run in one undo step"
+      ],
+      "status": "covered",
+      "note": "Fixed: Sentence case now lowercases before capitalising sentence starts (toolbar-controller.ts), like the Docs editor; spec in docs/spec/pdf-reading-ui.md (Edit-mode keys and text commands)."
+    },
+    {
+      "id": "ribbon-menu.edit.image.rotateCw",
+      "label": "Rotate right",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/document/pageActions.ts",
+      "tests": [
+        "apps/pdf/tests/app/cov-edit-object-ribbon.test.ts › turns the selected picture in the saved file, undo restores it",
+        "apps/pdf/tests/engine/text/cov-obj-commands.test.ts › turns the picture about its centre, saves it and undoes exactly"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ribbon-menu.edit.image.rotateCcw",
+      "label": "Rotate left",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/document/pageActions.ts",
+      "tests": [
+        "apps/pdf/tests/app/cov-edit-object-ribbon.test.ts › turns the selected picture in the saved file, undo restores it",
+        "apps/pdf/tests/engine/text/cov-obj-commands.test.ts › turns the picture about its centre, saves it and undoes exactly"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ribbon-menu.edit.image.flipH",
+      "label": "Flip horizontal",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/document/pageActions.ts",
+      "tests": [
+        "apps/pdf/tests/app/cov-edit-object-ribbon.test.ts › turns the selected picture in the saved file, undo restores it",
+        "apps/pdf/tests/engine/text/cov-obj-commands.test.ts › turns the picture about its centre, saves it and undoes exactly"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ribbon-menu.edit.image.flipV",
+      "label": "Flip vertical",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/document/pageActions.ts",
+      "tests": [
+        "apps/pdf/tests/app/cov-edit-object-ribbon.test.ts › turns the selected picture in the saved file, undo restores it",
+        "apps/pdf/tests/engine/text/cov-obj-commands.test.ts › turns the picture about its centre, saves it and undoes exactly"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ribbon-menu.edit.arrange.alignLeft",
+      "label": "Align left edges",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/document/pageActions.ts",
+      "tests": [
+        "apps/pdf/tests/app/toolbar-align.test.ts › aligns left in one undo step, moving runs by an offset and pictures to new bounds",
+        "apps/pdf/tests/app/cov-edit-object-ribbon.test.ts › lines up a run and two pictures in one undo step, saved and undone"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ribbon-menu.edit.arrange.alignCenter",
+      "label": "Align centres",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/document/pageActions.ts",
+      "tests": [
+        "apps/pdf/tests/app/cov-edit-object-ribbon.test.ts › lines up a run and two pictures in one undo step, saved and undone"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ribbon-menu.edit.arrange.alignRight",
+      "label": "Align right edges",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/document/pageActions.ts",
+      "tests": [
+        "apps/pdf/tests/app/cov-edit-object-ribbon.test.ts › lines up a run and two pictures in one undo step, saved and undone"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ribbon-menu.edit.arrange.alignTop",
+      "label": "Align top edges",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/document/pageActions.ts",
+      "tests": [
+        "apps/pdf/tests/app/toolbar-align.test.ts › aligns to the top edge (PDF y runs up), keeps locked objects in place",
+        "apps/pdf/tests/app/cov-edit-object-ribbon.test.ts › lines up a run and two pictures in one undo step, saved and undone"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ribbon-menu.edit.arrange.alignMiddle",
+      "label": "Align middles",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/document/pageActions.ts",
+      "tests": [
+        "apps/pdf/tests/app/cov-edit-object-ribbon.test.ts › lines up a run and two pictures in one undo step, saved and undone"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ribbon-menu.edit.arrange.alignBottom",
+      "label": "Align bottom edges",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/document/pageActions.ts",
+      "tests": [
+        "apps/pdf/tests/app/toolbar-align.test.ts › needs two objects to align and three to distribute",
+        "apps/pdf/tests/app/cov-edit-object-ribbon.test.ts › lines up a run and two pictures in one undo step, saved and undone"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ribbon-menu.edit.arrange.distributeH",
+      "label": "Distribute horizontally",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/document/pageActions.ts",
+      "tests": [
+        "apps/pdf/tests/app/toolbar-align.test.ts › distributes the middle objects evenly between the outer two, in one undo step",
+        "apps/pdf/tests/app/cov-edit-object-ribbon.test.ts › spaces three objects evenly, keeps the outer two, saved and undone"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ribbon-menu.edit.arrange.distributeV",
+      "label": "Distribute vertically",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/document/pageActions.ts",
+      "tests": [
+        "apps/pdf/tests/app/toolbar-align.test.ts › needs two objects to align and three to distribute",
+        "apps/pdf/tests/app/cov-edit-object-ribbon.test.ts › spaces three objects evenly, keeps the outer two, saved and undone"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ribbon-menu.home.zoomIn",
+      "label": "Zoom in",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/document/pageActions.ts",
+      "tests": [
+        "e2e/web/pdf-open.spec.ts › pdf opens, paints pages, navigates and zooms",
+        "apps/pdf/tests/app/stores.test.ts › steps zoom through the preset list and clamps"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ribbon-menu.home.zoomOut",
+      "label": "Zoom out",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/document/pageActions.ts",
+      "tests": [
+        "apps/pdf/tests/app/pdf-status-zoom.test.ts › PDF zoom out and zoom in step through the zoom steps",
+        "apps/pdf/tests/app/stores.test.ts › steps zoom through the preset list and clamps"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ribbon-menu.home.fitWidth",
+      "label": "Fit width",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/document/pageActions.ts",
+      "tests": [
+        "apps/pdf/tests/app/pdf-status-zoom.test.ts › PDF fit buttons set the zoom mode and show pressed while it holds",
+        "apps/pdf/tests/app/pdf-keyboard-routing.test.ts › PDF Ctrl+0 fits width and height, Ctrl+Alt+0 fits the width and Ctrl+Alt+1 zooms to 100 %, by key code"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ribbon-menu.home.fitPage",
+      "label": "Fit page",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/document/pageActions.ts",
+      "tests": [
+        "apps/pdf/tests/app/pdf-status-zoom.test.ts › PDF fit buttons set the zoom mode and show pressed while it holds",
+        "apps/pdf/tests/app/pdf-keyboard-routing.test.ts › PDF Ctrl+0 fits width and height, Ctrl+Alt+0 fits the width and Ctrl+Alt+1 zooms to 100 %, by key code"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ribbon-menu.home.actualSize",
+      "label": "Actual size",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/document/pageActions.ts",
+      "tests": [
+        "apps/pdf/tests/app/pdf-keyboard-routing.test.ts › PDF Ctrl+0 fits width and height, Ctrl+Alt+0 fits the width and Ctrl+Alt+1 zooms to 100 %, by key code"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ribbon-menu.review.customStamp",
+      "label": "Custom stamp from image…",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/document/pageActions.ts",
+      "tests": [
+        "apps/pdf/tests/app/stamp-size.test.ts › requested image stamp sizes stay within the page",
+        "apps/pdf/tests/app/cov-review-stamps.test.ts › Custom stamp from image decodes the picked file",
+        "apps/pdf/tests/engine/cov-annot-image-stamp.test.ts › embeds the picked JPEG bytes as a DCTDecode image that renders after a save"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ribbon-menu.rotateRight",
+      "label": "Rotate right 90°",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/document/pageActions.ts",
+      "tests": [
+        "e2e/web/pdf-layout.spec.ts › pdf page layout operations survive save and reopen",
+        "apps/pdf/tests/app/runDocumentOp.test.ts › rotates through the pipeline with undo/redo"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ribbon-menu.rotateLeft",
+      "label": "Rotate left 90°",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/document/pageActions.ts",
+      "tests": [
+        "apps/pdf/tests/app/cov-pages-panel-menu.test.ts › PDF ribbon Rotate menu turns the selection left and 180° and every page right or left",
+        "apps/pdf/tests/engine/pages.test.ts › rotates pages relatively"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ribbon-menu.rotate180",
+      "label": "Rotate 180°",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/document/pageActions.ts",
+      "tests": [
+        "apps/pdf/tests/app/cov-pages-panel-menu.test.ts › PDF ribbon Rotate menu turns the selection left and 180° and every page right or left",
+        "apps/pdf/tests/engine/pages.test.ts › rotates pages relatively"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ribbon-menu.rotateAllRight",
+      "label": "Rotate all pages right",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/document/pageActions.ts",
+      "tests": [
+        "apps/pdf/tests/app/cov-pages-panel-menu.test.ts › PDF ribbon Rotate menu turns the selection left and 180° and every page right or left",
+        "apps/pdf/tests/app/runDocumentOp.test.ts › rotates through the pipeline with undo/redo"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ribbon-menu.rotateAllLeft",
+      "label": "Rotate all pages left",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/document/pageActions.ts",
+      "tests": [
+        "apps/pdf/tests/app/cov-pages-panel-menu.test.ts › PDF ribbon Rotate menu turns the selection left and 180° and every page right or left",
+        "apps/pdf/tests/engine/pages.test.ts › rotates pages relatively"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "forms-fill.previous",
+      "label": "Previous field",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/FormsTab.svelte",
+      "tests": [
+        "apps/pdf/tests/app/field-navigation.test.ts › PDF Previous and Next field wrap through document order with logical-field progress",
+        "apps/pdf/tests/app/cov-forms-fill.test.ts › Previous field walks back through the form"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "forms-fill.next",
+      "label": "Next field",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/FormsTab.svelte",
+      "tests": [
+        "e2e/web/pdf-form-completion.spec.ts › PDF Previous and Next wrap through virtual fields",
+        "apps/pdf/tests/app/form-completion.test.ts › PDF Previous and Next field wrap through document order and focus a virtualized target"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "forms-fill.finish",
+      "label": "Finish filling",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/FormsTab.svelte",
+      "tests": [
+        "apps/pdf/tests/app/form-completion.test.ts › PDF Finish reports each empty required field once",
+        "e2e/web/pdf-form-completion.spec.ts › Finish saves the committed draft"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "forms-fill.check",
+      "label": "Check mark",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/FormsTab.svelte",
+      "tests": [
+        "e2e/web/pdf-form-completion.spec.ts › PDF check and cross place ordinary compact stamps",
+        "e2e/web/pdf-acceptance-undo.spec.ts › PDF check mark undoes, redoes, saves, and after reopening moves and deletes"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "forms-fill.cross",
+      "label": "Cross mark",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/FormsTab.svelte",
+      "tests": [
+        "e2e/web/pdf-form-completion.spec.ts › PDF check and cross place ordinary compact stamps"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "dialog.trust",
+      "label": "Trusted certificates",
+      "surface": "dialog",
+      "defined": "apps/pdf/src/app/stores/uiStore.ts",
+      "tests": [
+        "e2e/web/pdf-signatures.spec.ts › pdf digital signatures survive save and validate"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "dialog.bates",
+      "label": "Bates numbering",
+      "surface": "dialog",
+      "defined": "apps/pdf/src/app/stores/uiStore.ts",
+      "tests": [
+        "e2e/web/pdf-advanced-tools.spec.ts › pdf Bates numbering and comparison expose saved and original differences",
+        "apps/pdf/tests/app/pdf-agent-decorations.test.ts › PDF agent adds page numbers and Bates numbers through the decoration commands"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "dialog.compare",
+      "label": "Compare documents",
+      "surface": "dialog",
+      "defined": "apps/pdf/src/app/stores/uiStore.ts",
+      "tests": [
+        "apps/pdf/tests/app/svelte-remaining-dialogs.test.ts › PDF compare dialog reports real page differences",
+        "apps/pdf/tests/engine/compareBates.test.ts › detects visual changes and added pages"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "dialog.measure",
+      "label": "Measure",
+      "surface": "dialog",
+      "defined": "apps/pdf/src/app/stores/uiStore.ts",
+      "tests": [
+        "apps/pdf/tests/app/svelte-remaining-dialogs.test.ts › PDF measure dialog calibrates points and saves an undoable measurement"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "dialog.batch",
+      "label": "Batch processing",
+      "surface": "dialog",
+      "defined": "apps/pdf/src/app/stores/uiStore.ts",
+      "tests": [
+        "apps/pdf/tests/app/svelte-remaining-dialogs.test.ts › PDF batch dialog reorders files and exports processed PDFs",
+        "e2e/web/pdf-advanced-tools.spec.ts › pdf batch exports sequential Bates files and a report"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "dialog.imageTools",
+      "surface": "dialog",
+      "defined": "apps/pdf/src/app/stores/uiStore.ts",
+      "tests": [
+        "e2e/web/pdf-acceptance-image.spec.ts › PDF image crop by keyboard keeps the region in place, Escape cancels and Undo restores",
+        "e2e/web/pdf-acceptance-image.spec.ts › PDF background cutout removes only the edge-connected paper and survives reopen and undo",
+        "e2e/web/pdf-acceptance-image.spec.ts › PDF image opacity saves partial alpha, prints faded and undoes to opaque"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "dialog.pageSize",
+      "label": "Page size",
+      "surface": "dialog",
+      "defined": "apps/pdf/src/app/stores/uiStore.ts",
+      "tests": [
+        "e2e/web/pdf-page-tools.spec.ts › PDF paper dialog saves searchable vector pages at the selected landscape size",
+        "apps/pdf/tests/app/page-tools-actions.test.ts › PDF paper size survives save and reopen with searchable text and exact undo",
+        "e2e/web/pdf-acceptance-undo.spec.ts › PDF paper size undoes to the original page size after Save As"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "dialog.nup",
+      "label": "N-up",
+      "surface": "dialog",
+      "defined": "apps/pdf/src/app/stores/uiStore.ts",
+      "tests": [
+        "e2e/web/pdf-page-tools.spec.ts › opens vector output in a new tab and retains the source",
+        "apps/pdf/tests/app/page-tools-output.test.ts › PDF N-up opens a generated result while retaining the edited source document"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "dialog.splitGrid",
+      "label": "Split into grid",
+      "surface": "dialog",
+      "defined": "apps/pdf/src/app/stores/uiStore.ts",
+      "tests": [
+        "e2e/web/pdf-page-tools.spec.ts › opens vector output in a new tab and retains the source",
+        "apps/pdf/tests/app/page-tools-output.test.ts › PDF grid split opens its result while retaining the edited source document"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "dialog.addFiles",
+      "label": "Insert pages",
+      "surface": "dialog",
+      "defined": "apps/pdf/src/app/stores/uiStore.ts",
+      "tests": [
+        "apps/pdf/tests/app/svelte-remaining-dialogs.test.ts › PDF Add files dialog inserts blank pages and chosen file pages with undo",
+        "e2e/web/pdf-layout.spec.ts › pdf page layout operations survive save and reopen",
+        "e2e/web/pdf-convert.spec.ts › pdf images convert to a new file, export and print"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "dialog.deletePages",
+      "label": "Delete pages",
+      "surface": "dialog",
+      "defined": "apps/pdf/src/app/stores/uiStore.ts",
+      "tests": [
+        "apps/pdf/tests/app/svelte-dialogs.test.ts › PDF delete dialog validates ranges, follows current pages and deletes with undo",
+        "e2e/web/pdf-layout.spec.ts › pdf page layout operations survive save and reopen"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "dialog.extractPages",
+      "label": "Extract pages",
+      "surface": "dialog",
+      "defined": "apps/pdf/src/app/stores/uiStore.ts",
+      "tests": [
+        "apps/pdf/tests/app/svelte-dialogs.test.ts › PDF extract dialog exports its preset selection and removes it only after delivery"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "dialog.replacePages",
+      "label": "Replace pages",
+      "surface": "dialog",
+      "defined": "apps/pdf/src/app/stores/uiStore.ts",
+      "tests": [
+        "apps/pdf/tests/engine/pages.test.ts › imports, replaces and extracts pages"
+      ],
+      "status": "covered",
+      "note": "only the engine replacePages the dialog calls is asserted; the dialog submit and its undo are not exercised"
+    },
+    {
+      "id": "dialog.crop",
+      "label": "Crop pages",
+      "surface": "dialog",
+      "defined": "apps/pdf/src/app/stores/uiStore.ts",
+      "tests": [
+        "apps/pdf/tests/app/svelte-dialogs.test.ts › PDF crop dialog applies numeric margins in the selected unit"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "dialog.split",
+      "label": "Split document",
+      "surface": "dialog",
+      "defined": "apps/pdf/src/app/stores/uiStore.ts",
+      "tests": [
+        "apps/pdf/tests/app/svelte-dialogs.test.ts › PDF split dialog validates ranges and exports the chosen groups"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "dialog.compress",
+      "label": "Compress",
+      "surface": "dialog",
+      "defined": "apps/pdf/src/app/stores/uiStore.ts",
+      "tests": [
+        "apps/pdf/tests/app/cov-pages-compress.test.ts › PDF Compress shrinks a real file, keeps pages, text, metadata and notes, and undo restores it",
+        "apps/pdf/tests/app/cov-pages-compress.test.ts › PDF Compress presets resample to their resolution and the options remove metadata and flatten notes",
+        "apps/pdf/tests/app/cov-pages-compress.test.ts › PDF Compress dialog applies the chosen preset and option and reports both sizes",
+        "apps/pdf/tests/app/pdf-agent-compress.test.ts › PDF compress keeps the original when the result is not smaller",
+        "apps/pdf/tests/engine/compress.test.ts › resamples oversized images and shrinks the file"
+      ],
+      "status": "covered",
+      "note": "jsdom has no canvas JPEG encoder, so the unit tests exercise the Flate re-encode path; the JPEG path needs a browser"
+    },
+    {
+      "id": "dialog.headerFooter",
+      "label": "Header & footer",
+      "surface": "dialog",
+      "defined": "apps/pdf/src/app/stores/uiStore.ts",
+      "tests": [
+        "apps/pdf/tests/app/svelte-dialogs.test.ts › dialog writes edited text to all pages and supports undo",
+        "e2e/web/narrow-pdf-dialogs.spec.ts › PDF phone decoration dialogs apply and undo changes"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "dialog.pageNumbers",
+      "label": "Page numbers",
+      "surface": "dialog",
+      "defined": "apps/pdf/src/app/stores/uiStore.ts",
+      "tests": [
+        "apps/pdf/tests/app/pdf-agent-decorations.test.ts › PDF agent adds page numbers and Bates numbers through the decoration commands",
+        "apps/pdf/tests/engine/decorations.test.ts › adds page numbers with a start value and non-Latin text via the fallback font"
+      ],
+      "status": "covered",
+      "note": "decorationActions.pageNumbers is asserted via the agent and the engine; the dialog itself is only opened and dismissed (narrow-pdf-dialogs)"
+    },
+    {
+      "id": "dialog.watermark",
+      "label": "Watermark",
+      "surface": "dialog",
+      "defined": "apps/pdf/src/app/stores/uiStore.ts",
+      "tests": [
+        "apps/pdf/tests/app/svelte-dialogs.test.ts › dialog writes edited text to all pages and supports undo",
+        "e2e/web/pdf-layout.spec.ts › pdf page layout operations survive save and reopen"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "dialog.background",
+      "label": "Background",
+      "surface": "dialog",
+      "defined": "apps/pdf/src/app/stores/uiStore.ts",
+      "tests": [
+        "apps/pdf/tests/app/pdf-agent-decorations.test.ts › PDF agent adds a background colour beneath the page content",
+        "apps/pdf/tests/engine/decorations.test.ts › inserts a background beneath existing content"
+      ],
+      "status": "covered",
+      "note": "decorationActions.background is asserted via the agent and the engine; the dialog itself is only opened and dismissed"
+    },
+    {
+      "id": "dialog.link",
+      "label": "Add link",
+      "surface": "dialog",
+      "defined": "apps/pdf/src/app/stores/uiStore.ts",
+      "tests": [
+        "apps/pdf/tests/app/svelte-dialogs.test.ts › PDF link dialog validates its URL and writes the chosen link rectangle"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "dialog.properties",
+      "label": "Document properties",
+      "surface": "dialog",
+      "defined": "apps/pdf/src/app/stores/uiStore.ts",
+      "tests": [
+        "apps/pdf/tests/app/svelte-dialogs.test.ts › PDF properties dialog writes edited metadata and supports undo"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "dialog.quickSign",
+      "label": "QuickSign",
+      "surface": "dialog",
+      "defined": "apps/pdf/src/app/stores/uiStore.ts",
+      "tests": [
+        "e2e/web/pdf-review.spec.ts › pdf highlights, comments, draws and places visual signatures",
+        "e2e/web/pdf-acceptance-sign.spec.ts › PDF Black & white turns an image signature"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "dialog.protect",
+      "label": "Password protection",
+      "surface": "dialog",
+      "defined": "apps/pdf/src/app/stores/uiStore.ts",
+      "tests": [
+        "e2e/web/pdf-password.spec.ts › pdf password protection survives save",
+        "apps/pdf/tests/app/protectActions.test.ts › protects a document with permissions"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "dialog.removeSecurity",
+      "label": "Remove security",
+      "surface": "dialog",
+      "defined": "apps/pdf/src/app/stores/uiStore.ts",
+      "tests": [
+        "apps/pdf/tests/app/protectActions.test.ts › removing security can be undone and redone",
+        "apps/pdf/tests/app/protectActions.test.ts › keeps the password across operations"
+      ],
+      "status": "covered",
+      "note": "Via protectActions.removeSecurity; the dialog itself is not driven."
+    },
+    {
+      "id": "dialog.sign",
+      "label": "Sign document",
+      "surface": "dialog",
+      "defined": "apps/pdf/src/app/stores/uiStore.ts",
+      "tests": [
+        "apps/pdf/tests/app/svelte-remaining-dialogs.test.ts › PDF sign dialog loads an ID with Enter and certifies",
+        "e2e/web/pdf-signatures.spec.ts › pdf digital signatures survive save and validate"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "dialog.createId",
+      "label": "New digital ID",
+      "surface": "dialog",
+      "defined": "apps/pdf/src/app/stores/uiStore.ts",
+      "tests": [
+        "e2e/web/pdf-signatures.spec.ts › pdf digital signatures survive save and validate"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "dialog.applyRedactions",
+      "label": "Apply redactions",
+      "surface": "dialog",
+      "defined": "apps/pdf/src/app/stores/uiStore.ts",
+      "tests": [
+        "e2e/web/pdf-edit.spec.ts › redaction removes content",
+        "apps/pdf/tests/engine/protect.test.ts › can rasterise the redacted pages"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "dialog.toImages",
+      "label": "Convert to images",
+      "surface": "dialog",
+      "defined": "apps/pdf/src/app/stores/uiStore.ts",
+      "tests": [
+        "e2e/web/pdf-convert.spec.ts › pdf images convert to a new file, export and print",
+        "apps/pdf/tests/app/svelte-dialogs.test.ts › PDF image dialog exports the chosen page at the selected resolution"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "dialog.ocr",
+      "label": "Recognize text (OCR)",
+      "surface": "dialog",
+      "defined": "apps/pdf/src/app/stores/uiStore.ts",
+      "tests": [
+        "e2e/web/pdf-convert.spec.ts › pdf OCR adds a searchable text layer using self-hosted assets"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "dialog.extractText",
+      "label": "Extract text",
+      "surface": "dialog",
+      "defined": "apps/pdf/src/app/stores/uiStore.ts",
+      "tests": [
+        "apps/pdf/tests/app/svelte-dialogs.test.ts › PDF extract text dialog displays and saves real document text",
+        "e2e/web/pdf-convert.spec.ts › pdf images convert to a new file, export and print"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "dialog.extractImages",
+      "label": "Extract images",
+      "surface": "dialog",
+      "defined": "apps/pdf/src/app/stores/uiStore.ts",
+      "tests": [
+        "e2e/web/pdf-images.spec.ts › PDF extracts images from the current page only",
+        "apps/pdf/tests/engine/convert.test.ts › PDF extract images skips tiny images, keeps one of identical images and converts to PNG"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "dialog.print",
+      "label": "Print",
+      "surface": "dialog",
+      "defined": "apps/pdf/src/app/stores/uiStore.ts",
+      "tests": [
+        "e2e/web/pdf-convert.spec.ts › pdf images convert to a new file, export and print",
+        "apps/pdf/tests/app/pdf-print-permissions.test.ts › mixed-size selections keep each paper size and selected order",
+        "e2e/web/pdf-acceptance-view.spec.ts › PDF night display inverts only the screen: saved bytes and printed pixels stay unchanged"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "pages-menu.rotateRight",
+      "label": "Rotate right 90°",
+      "surface": "context-menu",
+      "defined": "apps/pdf/src/app/components/panels/PagesPanel.svelte",
+      "tests": [
+        "apps/pdf/tests/app/svelte-side-panels.test.ts › PDF page panel applies context actions to the selection and reorders dragged pages"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "pages-menu.rotateLeft",
+      "label": "Rotate left 90°",
+      "surface": "context-menu",
+      "defined": "apps/pdf/src/app/components/panels/PagesPanel.svelte",
+      "tests": [
+        "apps/pdf/tests/app/cov-pages-panel-menu.test.ts › PDF Pages panel thumbnail menu rotates left 90° and 180° and undo restores the rotation"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "pages-menu.rotate180",
+      "label": "Rotate 180°",
+      "surface": "context-menu",
+      "defined": "apps/pdf/src/app/components/panels/PagesPanel.svelte",
+      "tests": [
+        "apps/pdf/tests/app/cov-pages-panel-menu.test.ts › PDF Pages panel thumbnail menu rotates left 90° and 180° and undo restores the rotation"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "pages-menu.insertBefore",
+      "label": "Insert blank page before",
+      "surface": "context-menu",
+      "defined": "apps/pdf/src/app/components/panels/PagesPanel.svelte",
+      "tests": [
+        "apps/pdf/tests/app/cov-pages-panel-menu.test.ts › PDF Pages panel menu on empty space inserts relative to the current page"
+      ],
+      "status": "covered",
+      "note": "extra entry: the empty-space anchor was page 0; now the current page. Merge with existing tests"
+    },
+    {
+      "id": "pages-menu.insertAfter",
+      "label": "Insert blank page after",
+      "surface": "context-menu",
+      "defined": "apps/pdf/src/app/components/panels/PagesPanel.svelte",
+      "tests": [
+        "apps/pdf/tests/app/cov-pages-panel-menu.test.ts › PDF Pages panel menu on empty space inserts relative to the current page"
+      ],
+      "status": "covered",
+      "note": "extra entry: the empty-space anchor was page 1; now after the current page. Merge with existing tests"
+    },
+    {
+      "id": "pages-menu.insertFile",
+      "label": "Insert pages…",
+      "surface": "context-menu",
+      "defined": "apps/pdf/src/app/components/panels/PagesPanel.svelte",
+      "tests": [],
+      "status": "exempt",
+      "note": "opens dialog.addFiles; its result is tracked there"
+    },
+    {
+      "id": "pages-menu.duplicate",
+      "label": "Duplicate",
+      "surface": "context-menu",
+      "defined": "apps/pdf/src/app/components/panels/PagesPanel.svelte",
+      "tests": [
+        "apps/pdf/tests/app/cov-pages-panel-menu.test.ts › PDF Pages panel menu on empty space rotates, duplicates and deletes the selection or current page",
+        "apps/pdf/tests/app/cov-pages-panel-menu.test.ts › PDF page duplicate with no pages leaves the document and history unchanged"
+      ],
+      "status": "covered",
+      "note": "extra entry (not in the todo list) for the duplicate fix; merge with any existing tests for it"
+    },
+    {
+      "id": "pages-menu.extract",
+      "label": "Extract…",
+      "surface": "context-menu",
+      "defined": "apps/pdf/src/app/components/panels/PagesPanel.svelte",
+      "tests": [],
+      "status": "exempt",
+      "note": "opens dialog.extractPages; its result is tracked there"
+    },
+    {
+      "id": "pages-menu.delete",
+      "label": "Delete",
+      "surface": "context-menu",
+      "defined": "apps/pdf/src/app/components/panels/PagesPanel.svelte",
+      "tests": [
+        "apps/pdf/tests/app/cov-pages-panel-menu.test.ts › PDF Pages panel thumbnail menu deletes the selected pages, saves them gone and undo brings them back",
+        "apps/pdf/tests/app/cov-pages-panel-menu.test.ts › PDF Pages panel menu on empty space rotates, duplicates and deletes the selection or current page"
+      ],
+      "status": "covered",
+      "note": "fixed: the menu on empty pane space targeted no pages (Rotate/Delete did nothing, Duplicate inserted at NaN); it now targets the selection, else the current page (docs/spec/pdf-reading-ui.md, Pages panel context menu)"
+    },
+    {
+      "id": "image-menu.cutout",
+      "label": "Remove background",
+      "surface": "context-menu",
+      "defined": "apps/pdf/src/app/editor/components/ImageHandle.svelte",
+      "tests": [
+        "apps/pdf/tests/app/remove-background.test.ts › removes the background through the shared dialog and undo restores the picture"
+      ],
+      "status": "covered",
+      "note": "it.each runs the toolbar and the right-click menu entry; pixels and undo checked."
+    },
+    {
+      "id": "image-menu.edit",
+      "label": "Edit image",
+      "surface": "context-menu",
+      "defined": "apps/pdf/src/app/editor/components/ImageHandle.svelte",
+      "tests": [
+        "apps/pdf/tests/app/image-tools-host.test.ts › PDF picture right-click edits the picture and undo restores it"
+      ],
+      "status": "covered",
+      "note": "Opens the imageTools dialog in mode 'edit' directly (the menu's openImageTools wrapper is not clicked); pixels and undo checked."
+    },
+    {
+      "id": "image-menu.editInTab",
+      "label": "Edit image in a new tab",
+      "surface": "context-menu",
+      "defined": "apps/pdf/src/app/editor/components/ImageHandle.svelte",
+      "tests": [
+        "apps/pdf/tests/engine/linked-picture.test.ts › PDF replaces the linked picture as one undoable change",
+        "apps/pdf/tests/app/cov-edit-object-image-menu.test.ts › Edit picture in a new tab opens the picture in a linked tab whose Save replaces it in one undo step",
+        "apps/pdf/tests/app/cov-edit-object-image-menu.test.ts › Edit picture in a new tab does nothing without a host for linked tabs"
+      ],
+      "status": "covered",
+      "note": "ImageToolsHost 'tab' branch through Dialogs; the browser canvas and PNG decode are stubbed, the replacement, saved bytes and undo are real."
+    },
+    {
+      "id": "view-image-menu.copyImage",
+      "label": "Copy image",
+      "surface": "context-menu",
+      "defined": "apps/pdf/src/app/components/stage/TextLayer.svelte",
+      "tests": [
+        "apps/pdf/tests/app/cov-edit-object-image-menu.test.ts › Copy image writes the picture as a PNG of its own pixels to the clipboard",
+        "apps/pdf/tests/app/cov-edit-object-image-menu.test.ts › Copy image of a missing object reports an error instead of copying",
+        "apps/pdf/tests/app/cov-edit-object-image-menu.test.ts › Copy image in the picture menu of the Select tool copies the right-clicked picture"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "view-image-menu.saveImageAs",
+      "label": "Save image as…",
+      "surface": "context-menu",
+      "defined": "apps/pdf/src/app/components/stage/TextLayer.svelte",
+      "tests": [
+        "e2e/web/pdf-images.spec.ts › PDF Select chooses an image and saves it with Save image as",
+        "e2e/web/pdf-images.spec.ts › PDF Save image as saves a picture whose menu item lies over empty paper"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "file.print",
+      "label": "Print…",
+      "surface": "file",
+      "defined": "apps/pdf/src/web-svelte/PdfFileMenu.svelte",
+      "tests": [],
+      "status": "exempt",
+      "note": "opens dialog.print; its result is tracked there"
+    },
+    {
+      "id": "file.properties",
+      "label": "Properties…",
+      "surface": "file",
+      "defined": "apps/pdf/src/web-svelte/PdfFileMenu.svelte",
+      "tests": [],
+      "status": "exempt",
+      "note": "opens dialog.properties; its result is tracked there"
+    },
+    {
+      "id": "file.cjkRegion",
+      "label": "CJK glyph forms",
+      "surface": "file",
+      "defined": "apps/pdf/src/web-svelte/PdfFileMenu.svelte",
+      "tests": [
+        "e2e/web/pdf-acceptance-view.spec.ts › PDF explicit Japanese glyph forms win over a Chinese UI and survive a reload"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "edit-shortcut.mod-z",
+      "surface": "shortcut",
+      "defined": "apps/pdf/src/app/editor/hooks/editorKeyboardShortcuts.ts",
+      "tests": [
+        "apps/pdf/tests/app/pdf-agent-edit-history.test.ts › PDF edit-mode shortcuts undo manual text then AI edits without leaving edit mode",
+        "e2e/web/pdf-acceptance-undo.spec.ts › PDF text edit undoes after Save and the next Save writes the original text"
+      ],
+      "status": "covered",
+      "note": "Ctrl+Z and Ctrl+Shift+Z in edit mode, text checked."
+    },
+    {
+      "id": "edit-shortcut.mod-y",
+      "surface": "shortcut",
+      "defined": "apps/pdf/src/app/editor/hooks/editorKeyboardShortcuts.ts",
+      "tests": [
+        "apps/pdf/tests/app/pdf-agent-edit-history.test.ts › PDF manual text after Undo discards the previous document redo branch",
+        "apps/pdf/tests/app/cov-edit-text-keys.test.ts › Ctrl+Y redoes the undone edit in edit mode"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "edit-shortcut.mod-s",
+      "surface": "shortcut",
+      "defined": "apps/pdf/src/app/editor/hooks/editorKeyboardShortcuts.ts",
+      "tests": [
+        "apps/pdf/tests/app/mount.test.ts › PDF root installs editing shortcuts only while editing and removes them on disposal",
+        "apps/pdf/tests/app/cov-edit-text-keys.test.ts › Ctrl+S ends the text edit in progress before it asks for the save",
+        "apps/pdf/tests/app/cov-edit-text-save.test.ts › a user save ends the text edit in progress before the bytes are taken",
+        "apps/pdf/tests/app/cov-edit-text-save.test.ts › a background save leaves the caret in the run being edited"
+      ],
+      "status": "covered",
+      "note": "Fixed: the web shell takes Ctrl+S before the editor, so web/index.ts save() now blurs the focused run editor (user saves only) before serializing."
+    },
+    {
+      "id": "edit-shortcut.mod-d",
+      "surface": "shortcut",
+      "defined": "apps/pdf/src/app/editor/hooks/editorKeyboardShortcuts.ts",
+      "tests": [
+        "apps/pdf/tests/app/cov-edit-text-keys.test.ts › Ctrl+D duplicates the selected run, selects the copy"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "edit-shortcut.mod-a",
+      "surface": "shortcut",
+      "defined": "apps/pdf/src/app/editor/hooks/editorKeyboardShortcuts.ts",
+      "tests": [
+        "apps/pdf/tests/app/cov-edit-text-keys.test.ts › Ctrl+A selects every run of every page"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "edit-shortcut.mod-m",
+      "surface": "shortcut",
+      "defined": "apps/pdf/src/app/editor/hooks/editorKeyboardShortcuts.ts",
+      "tests": [
+        "apps/pdf/tests/app/cov-edit-text-keys.test.ts › Ctrl+M merges the selected runs into one paragraph"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "bookmarks.Add",
+      "label": "Add bookmark for the current page",
+      "surface": "panel",
+      "defined": "apps/pdf/src/app/components/panels/BookmarksPanel.svelte",
+      "tests": [
+        "apps/pdf/tests/app/cov-pages-bookmarks.test.ts › PDF Bookmarks panel adds, renames, retargets, indents, outdents and deletes in the saved outline with undo"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "bookmarks.Rename",
+      "label": "Rename",
+      "surface": "panel",
+      "defined": "apps/pdf/src/app/components/panels/BookmarksPanel.svelte",
+      "tests": [
+        "apps/pdf/tests/app/cov-pages-bookmarks.test.ts › PDF Bookmarks panel adds, renames, retargets, indents, outdents and deletes in the saved outline with undo"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "bookmarks.SetTarget",
+      "label": "Point to the current page",
+      "surface": "panel",
+      "defined": "apps/pdf/src/app/components/panels/BookmarksPanel.svelte",
+      "tests": [
+        "apps/pdf/tests/app/cov-pages-bookmarks.test.ts › PDF Bookmarks panel adds, renames, retargets, indents, outdents and deletes in the saved outline with undo"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "bookmarks.Indent",
+      "label": "Indent (make child of the previous bookmark)",
+      "surface": "panel",
+      "defined": "apps/pdf/src/app/components/panels/BookmarksPanel.svelte",
+      "tests": [
+        "apps/pdf/tests/app/cov-pages-bookmarks.test.ts › PDF Bookmarks panel adds, renames, retargets, indents, outdents and deletes in the saved outline with undo"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "bookmarks.Outdent",
+      "label": "Outdent",
+      "surface": "panel",
+      "defined": "apps/pdf/src/app/components/panels/BookmarksPanel.svelte",
+      "tests": [
+        "apps/pdf/tests/app/cov-pages-bookmarks.test.ts › PDF Bookmarks panel adds, renames, retargets, indents, outdents and deletes in the saved outline with undo"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "bookmarks.Delete",
+      "label": "Delete",
+      "surface": "panel",
+      "defined": "apps/pdf/src/app/components/panels/BookmarksPanel.svelte",
+      "tests": [
+        "apps/pdf/tests/app/cov-pages-bookmarks.test.ts › PDF Bookmarks panel adds, renames, retargets, indents, outdents and deletes in the saved outline with undo"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "attachments.Add",
+      "label": "Attach files…",
+      "surface": "panel",
+      "defined": "apps/pdf/src/app/components/panels/AttachmentsPanel.svelte",
+      "tests": [
+        "apps/pdf/tests/engine/navigation.test.ts › round-trips an embedded file"
+      ],
+      "status": "covered",
+      "note": "engine addAttachment only; the panel add (file picker + runDocumentOp, undo) is not exercised"
+    },
+    {
+      "id": "attachments.Save",
+      "label": "Save attachment",
+      "surface": "panel",
+      "defined": "apps/pdf/src/app/components/panels/AttachmentsPanel.svelte",
+      "tests": [
+        "apps/pdf/tests/app/pdf-object-export.test.ts › attachment output retains original bytes and source history when delivery="
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "attachments.Delete",
+      "label": "Remove attachment",
+      "surface": "panel",
+      "defined": "apps/pdf/src/app/components/panels/AttachmentsPanel.svelte",
+      "tests": [
+        "apps/pdf/tests/engine/navigation.test.ts › round-trips an embedded file"
+      ],
+      "status": "covered",
+      "note": "engine deleteAttachment only; the panel remove and its undo are not exercised"
+    },
+    {
+      "id": "status.previousPage",
+      "label": "Previous page",
+      "surface": "status-bar",
+      "defined": "apps/pdf/src/app/components/StatusBar.svelte",
+      "tests": [
+        "apps/pdf/tests/app/cov-pages-navigation.test.ts › PDF status bar Previous page steps back and stops at the first page"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "status.page",
+      "label": "Page",
+      "surface": "status-bar",
+      "defined": "apps/pdf/src/app/components/StatusBar.svelte",
+      "tests": [
+        "apps/pdf/tests/app/pdf-stage-layout.test.ts › PDF unchanged page-input blur preserves fractional scroll while changes and Enter navigate"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "status.nextPage",
+      "label": "Next page",
+      "surface": "status-bar",
+      "defined": "apps/pdf/src/app/components/StatusBar.svelte",
+      "tests": [
+        "apps/pdf/tests/app/svelte-view-controls.test.ts › PDF facing display updates live without replacing the focused control"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "status.facingPages",
+      "label": "Facing pages",
+      "surface": "status-bar",
+      "defined": "apps/pdf/src/app/components/StatusBar.svelte",
+      "tests": [
+        "apps/pdf/tests/app/svelte-view-controls.test.ts › PDF facing display updates live without replacing the focused control",
+        "e2e/web/pdf-reading.spec.ts › PDF facing rows, safe keyboard navigation and Save As reading restore preserve the source bytes"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "status.night",
+      "label": "Night display",
+      "surface": "status-bar",
+      "defined": "apps/pdf/src/app/components/StatusBar.svelte",
+      "tests": [
+        "apps/pdf/tests/app/pdf-reading-controls.test.ts › PDF night display leaves saved bytes and printed page pixels unchanged",
+        "e2e/web/pdf-acceptance-view.spec.ts › PDF night display inverts only the screen: saved bytes and printed pixels stay unchanged"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "status.ZoomTo",
+      "label": "Zoom level",
+      "surface": "status-bar",
+      "defined": "apps/pdf/src/app/components/StatusBar.svelte",
+      "tests": [
+        "apps/pdf/tests/app/pdf-status-zoom.test.ts › PDF zoom slider runs from 10 % to 800 % with 100 % at the centre",
+        "apps/pdf/tests/app/pdf-status-zoom.test.ts › PDF zoom percentage is edited in place and clamped to 800 %"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "status.ZoomOut",
+      "label": "Zoom out",
+      "surface": "status-bar",
+      "defined": "apps/pdf/src/app/components/StatusBar.svelte",
+      "tests": [
+        "apps/pdf/tests/app/pdf-status-zoom.test.ts › PDF zoom out and zoom in step through the zoom steps"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "status.ZoomIn",
+      "label": "Zoom in",
+      "surface": "status-bar",
+      "defined": "apps/pdf/src/app/components/StatusBar.svelte",
+      "tests": [
+        "apps/pdf/tests/app/pdf-status-zoom.test.ts › PDF zoom out and zoom in step through the zoom steps"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "status.FitWidth",
+      "label": "Fit width",
+      "surface": "status-bar",
+      "defined": "apps/pdf/src/app/components/StatusBar.svelte",
+      "tests": [
+        "apps/pdf/tests/app/pdf-status-zoom.test.ts › PDF fit buttons set the zoom mode and show pressed while it holds"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "status.FitPage",
+      "label": "Fit width & height",
+      "surface": "status-bar",
+      "defined": "apps/pdf/src/app/components/StatusBar.svelte",
+      "tests": [
+        "apps/pdf/tests/app/pdf-status-zoom.test.ts › PDF fit buttons set the zoom mode and show pressed while it holds"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "find.prev",
+      "label": "Previous match",
+      "surface": "find-bar",
+      "defined": "apps/pdf/src/app/components/FindBar.svelte",
+      "tests": [
+        "apps/pdf/tests/app/pdf-find-mobile.test.ts › PDF Find wraps narrow controls and preserves keyboard search navigation"
+      ],
+      "status": "covered",
+      "note": "Shift+Enter runs the same step(-1) as the Previous button; the button itself is not clicked"
+    },
+    {
+      "id": "find.next",
+      "label": "Next match",
+      "surface": "find-bar",
+      "defined": "apps/pdf/src/app/components/FindBar.svelte",
+      "tests": [
+        "apps/pdf/tests/app/pdf-find-mobile.test.ts › PDF Find wraps narrow controls and preserves keyboard search navigation"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "find.matchCase",
+      "label": "Match case",
+      "surface": "find-bar",
+      "defined": "apps/pdf/src/app/components/FindBar.svelte",
+      "tests": [
+        "apps/pdf/tests/app/pdf-find-mobile.test.ts › PDF Find searches real text again after query, option and document changes"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "find.wholeWord",
+      "label": "Whole word",
+      "surface": "find-bar",
+      "defined": "apps/pdf/src/app/components/FindBar.svelte",
+      "tests": [
+        "apps/pdf/tests/app/pdf-find-mobile.test.ts › PDF Find searches real text again after query, option and document changes"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "scanned-bar.ocr",
+      "label": "Recognize text",
+      "surface": "banner",
+      "defined": "apps/pdf/src/app/components/ScannedBar.svelte",
+      "tests": [],
+      "status": "exempt",
+      "note": "opens dialog.ocr; its result is tracked there"
+    },
+    {
+      "id": "scanned-bar.close",
+      "label": "Close",
+      "surface": "banner",
+      "defined": "apps/pdf/src/app/components/ScannedBar.svelte",
+      "tests": [
+        "apps/pdf/tests/app/scanned-bar.test.ts › PDF scanned document offers OCR in a bar that can be closed"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "export.docx",
+      "surface": "export",
+      "defined": "apps/pdf/src/web/export-formats.ts",
+      "tests": [
+        "apps/pdf/tests/app/save-undo.test.ts › the workspace control exports the PDF through the Convert tab's own actions",
+        "e2e/web/roundtrip.spec.ts › pdf converts to docx, pptx and xlsx in the browser"
+      ],
+      "status": "covered",
+      "note": "the control test mocks the converter (asserts delivery, name and progress); the real conversion is asserted through the ribbon (roundtrip.spec), which shares convertActions.toOffice"
+    },
+    {
+      "id": "export.xlsx",
+      "surface": "export",
+      "defined": "apps/pdf/src/web/export-formats.ts",
+      "tests": [
+        "e2e/web/roundtrip.spec.ts › pdf converts to docx, pptx and xlsx in the browser"
+      ],
+      "status": "covered",
+      "note": "exportAs('xlsx') is not called by a test; the same convertActions.toOffice('xlsx') is asserted via the ribbon"
+    },
+    {
+      "id": "export.pptx",
+      "surface": "export",
+      "defined": "apps/pdf/src/web/export-formats.ts",
+      "tests": [
+        "e2e/web/roundtrip.spec.ts › pdf converts to docx, pptx and xlsx in the browser"
+      ],
+      "status": "covered",
+      "note": "exportAs('pptx') is not called by a test; the same convertActions.toOffice('pptx') is asserted via the ribbon"
+    },
+    {
+      "id": "export.images",
+      "surface": "export",
+      "defined": "apps/pdf/src/web/export-formats.ts",
+      "tests": [
+        "apps/pdf/tests/app/save-undo.test.ts › the workspace control exports the PDF through the Convert tab's own actions",
+        "e2e/web/pdf-convert.spec.ts › pdf images convert to a new file, export and print"
+      ],
+      "status": "covered",
+      "note": "exportAs('images') is asserted by file name and progress; the ZIP contents are asserted through the To images dialog, which shares convertActions.toImages"
+    },
+    {
+      "id": "export.jpeg",
+      "surface": "export",
+      "defined": "apps/pdf/src/web/export-formats.ts",
+      "tests": [
+        "apps/pdf/tests/app/export-jpeg.test.ts › the PDF editor exports every page as JPEG in one zip without its dialog",
+        "apps/pdf/tests/app/export-jpeg.test.ts › the PDF JPEG export takes the quality and scale settings"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "export.png",
+      "surface": "export",
+      "defined": "apps/pdf/src/web/export-formats.ts",
+      "tests": [
+        "apps/pdf/tests/app/save-undo.test.ts › the workspace control exports the PDF through the Convert tab's own actions"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "export.txt",
+      "surface": "export",
+      "defined": "apps/pdf/src/web/export-formats.ts",
+      "tests": [
+        "apps/pdf/tests/app/save-undo.test.ts › the workspace control exports the PDF through the Convert tab's own actions"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "text-command.AlignParagraphLines",
+      "surface": "edit-command",
+      "defined": "apps/pdf/src/engine/text/commands/",
+      "tests": [
+        "apps/pdf/tests/engine/text/cov-text-commands.test.ts › AlignParagraphLines right lines up the right edges",
+        "apps/pdf/tests/engine/text/cov-text-commands.test.ts › AlignParagraphLines center-h lines up the line centres",
+        "apps/pdf/tests/engine/text/cov-text-commands.test.ts › AlignParagraphLines left lines up the left edges"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "text-command.ChangeZOrder",
+      "surface": "edit-command",
+      "defined": "apps/pdf/src/engine/text/commands/",
+      "tests": [
+        "apps/pdf/tests/engine/text/ChangeZOrderCommand.test.ts › bring-to-front moves the object to the top AND triggers re-render + regen",
+        "apps/pdf/tests/engine/text/ChangeZOrderCommand.test.ts › revert restores the original index and re-renders again",
+        "apps/pdf/tests/engine/text/ChangeZOrderCommand.test.ts › send-to-back moves a NON-CONTIGUOUS member group whose bottom sits at index 0",
+        "apps/pdf/tests/engine/text/cov-obj-commands.test.ts › forward lifts the picture one step, above the next one only, and is saved and undone",
+        "apps/pdf/tests/engine/text/cov-obj-commands.test.ts › backward lowers the picture one step, below the previous one only, and is saved and undone",
+        "apps/pdf/tests/engine/text/cov-obj-commands.test.ts › forward on the top object and backward on the bottom one change nothing",
+        "apps/pdf/tests/engine/text/cov-obj-commands.test.ts › a text run moves forward past a picture in the saved content stream"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "text-command.DeleteImage",
+      "surface": "edit-command",
+      "defined": "apps/pdf/src/engine/text/commands/",
+      "tests": [
+        "apps/pdf/tests/engine/linked-picture.test.ts › PDF replaces the linked picture as one undoable change",
+        "apps/pdf/tests/engine/text/cov-obj-commands.test.ts › deleting a picture removes it from the page and the saved file, undo puts it back in place"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "text-command.DeleteObject",
+      "surface": "edit-command",
+      "defined": "apps/pdf/src/engine/text/commands/",
+      "tests": [
+        "apps/pdf/tests/engine/text/cov-obj-commands.test.ts › deleting a text run removes its text from the page and the saved file, undo restores it"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "text-command.DuplicateRun",
+      "surface": "edit-command",
+      "defined": "apps/pdf/src/engine/text/commands/",
+      "tests": [
+        "apps/pdf/tests/engine/text/cov-text-commands.test.ts › DuplicateRun stamps a copy 12 pt right and down"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "text-command.EditText",
+      "surface": "edit-command",
+      "defined": "apps/pdf/src/engine/text/commands/",
+      "tests": [
+        "e2e/web/pdf-acceptance-undo.spec.ts › PDF text edit undoes after Save and the next Save writes the original text",
+        "apps/pdf/tests/app/edit-overlays.test.ts › PDF text overlay commits IME once and restores real PDF text through undo and redo",
+        "e2e/web/pdf-edit.spec.ts › pdf edits existing text in place and saves"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "text-command.InsertImage",
+      "surface": "edit-command",
+      "defined": "apps/pdf/src/engine/text/commands/",
+      "tests": [
+        "apps/pdf/tests/app/pdf-agent-content.test.ts › PDF agent inserts and replaces pictures from attachments",
+        "apps/pdf/tests/app/image-tools-host.test.ts › PDF picture right-click edits the picture and undo restores it"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "text-command.InsertText",
+      "surface": "edit-command",
+      "defined": "apps/pdf/src/engine/text/commands/",
+      "tests": [
+        "apps/pdf/tests/engine/text/textOrder.test.ts › places a new heading before the existing body and keeps undo/redo consistent",
+        "apps/pdf/tests/engine/cjk.test.ts › inserts Chinese and Japanese text that survives reopening",
+        "apps/pdf/tests/app/pdf-agent-content.test.ts › PDF agent adds page text with the edit-mode command and undoes it"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "text-command.MergeRuns",
+      "surface": "edit-command",
+      "defined": "apps/pdf/src/engine/text/commands/",
+      "tests": [
+        "apps/pdf/tests/engine/text/cov-text-commands.test.ts › MergeRuns joins the selected runs into one paragraph, Undo splits them again"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "text-command.MoveTextRun",
+      "surface": "edit-command",
+      "defined": "apps/pdf/src/engine/text/commands/",
+      "tests": [
+        "apps/pdf/tests/engine/text/cov-text-commands.test.ts › MoveTextRun moves the run, Undo moves it back",
+        "apps/pdf/tests/app/cov-edit-text-overlay.test.ts › Ctrl+drag of a text run moves it by the drag distance"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "text-command.ReflowWrap",
+      "surface": "edit-command",
+      "defined": "apps/pdf/src/engine/text/commands/",
+      "tests": [
+        "apps/pdf/tests/engine/text/cov-text-commands.test.ts › ReflowWrap rewraps a line to a narrower width",
+        "apps/pdf/tests/app/cov-edit-text-overlay.test.ts › Wrap: on rewraps an edited run that outgrew its box when the edit ends"
+      ],
+      "status": "covered",
+      "note": "ReflowWrap only breaks between text objects: a line drawn as one TJ (most LibreOffice output) cannot rewrap; the test uses one object per word."
+    },
+    {
+      "id": "text-command.ReplaceImage",
+      "surface": "edit-command",
+      "defined": "apps/pdf/src/engine/text/commands/",
+      "tests": [
+        "apps/pdf/tests/engine/text/ReplaceImageCommand.test.ts › PDF image replacement changes pixels and affine placement in one undo step",
+        "apps/pdf/tests/engine/text/ReplaceImageCommand.test.ts › revert restores the original object, matrix and bounds",
+        "apps/pdf/tests/engine/nested-image-tools.test.ts › ordinary nested image replacement keeps its default affine placement through save reopen undo and redo"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "text-command.SetColour",
+      "surface": "edit-command",
+      "defined": "apps/pdf/src/engine/text/commands/",
+      "tests": [
+        "apps/pdf/tests/engine/text/cov-text-commands.test.ts › SetColour recolours the run, Undo restores black"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "text-command.SetFontFamily",
+      "surface": "edit-command",
+      "defined": "apps/pdf/src/engine/text/commands/",
+      "tests": [
+        "apps/pdf/tests/app/text/fontEmbedding.test.ts › the PDF editor embeds a subset of a GladOffice or device font, never the whole file",
+        "e2e/web/pdf-edit.spec.ts › pdf font picker sets a GladOffice font and embeds a subset of it",
+        "apps/pdf/tests/engine/text/cov-text-commands.test.ts › SetFontFamily sets the family, Undo puts the document font back",
+        "apps/pdf/tests/engine/text/cov-text-commands.test.ts › SetFontFamily to a standard family persists in the saved PDF"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "text-command.SetFontSize",
+      "surface": "edit-command",
+      "defined": "apps/pdf/src/engine/text/commands/",
+      "tests": [
+        "apps/pdf/tests/engine/text/cov-text-commands.test.ts › SetFontSize scales the run about its baseline"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "text-command.SetImageTransform",
+      "surface": "edit-command",
+      "defined": "apps/pdf/src/engine/text/commands/",
+      "tests": [
+        "apps/pdf/tests/engine/text/cov-obj-commands.test.ts › moves and resizes a picture to the given box, saves it, and undo restores the matrix",
+        "apps/pdf/tests/engine/text/cov-obj-commands.test.ts › keeps a rotated picture rotated when it is resized"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "text-command.SetLock",
+      "surface": "edit-command",
+      "defined": "apps/pdf/src/engine/text/commands/",
+      "tests": [
+        "apps/pdf/tests/engine/text/cov-obj-commands.test.ts › locks and unlocks a picture and a run for the session only"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "text-command.SetTextOutline",
+      "surface": "edit-command",
+      "defined": "apps/pdf/src/engine/text/commands/",
+      "tests": [
+        "apps/pdf/tests/engine/text/cov-text-commands.test.ts › SetTextOutline strokes the glyphs",
+        "apps/pdf/tests/engine/text/cov-text-commands.test.ts › SetTextOutline with no colour clears an outline"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "text-command.TransformImageObject",
+      "surface": "edit-command",
+      "defined": "apps/pdf/src/engine/text/commands/",
+      "tests": [
+        "apps/pdf/tests/engine/text/cov-obj-commands.test.ts › turns the picture about its centre, saves it and undoes exactly",
+        "apps/pdf/tests/engine/text/cov-obj-commands.test.ts › rotating a wide picture swaps its box about the same centre"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "text-command.UngroupParagraph",
+      "surface": "edit-command",
+      "defined": "apps/pdf/src/engine/text/commands/",
+      "tests": [
+        "apps/pdf/tests/engine/text/cov-text-commands.test.ts › UngroupParagraph splits a paragraph into one run per line",
+        "apps/pdf/tests/engine/text/cov-text-commands.test.ts › after UngroupParagraph a line edits on its own"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ai.pdf_images_list",
+      "surface": "ai-op",
+      "defined": "apps/pdf/src/app/ai/",
+      "tests": [
+        "apps/pdf/tests/app/pdf-agent-content.test.ts › PDF agent inserts and replaces pictures from attachments",
+        "apps/pdf/tests/app/pdf-agent-image.test.ts › PDF agent nested form image tools validate native support"
+      ],
+      "status": "covered",
+      "note": "Returned images asserted (matrix of an inserted picture, editable flag, empty list after undo)."
+    },
+    {
+      "id": "ai.pdf_notes_add",
+      "surface": "ai-op",
+      "defined": "apps/pdf/src/app/ai/",
+      "tests": [
+        "apps/pdf/tests/app/pdf-agent-document.test.ts › PDF agent adds and replies to notes as one undoable run",
+        "apps/pdf/tests/app/pdf-agent-runtime.test.ts › PDF shared runtime uses a mocked provider with real guarded PDF mutations",
+        "e2e/web/pdf-acceptance-ai.spec.ts › PDF agent tools add a note and reverse pages as undoable edits that save and reopen"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ai.pdf_notes_reply",
+      "surface": "ai-op",
+      "defined": "apps/pdf/src/app/ai/",
+      "tests": [
+        "apps/pdf/tests/app/pdf-agent-document.test.ts › PDF agent adds and replies to notes as one undoable run",
+        "apps/pdf/tests/app/cov-agent-read.test.ts › PDF agent pdf_notes_reply links the reply to the named note"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ai.pdf_fields_set",
+      "surface": "ai-op",
+      "defined": "apps/pdf/src/app/ai/",
+      "tests": [
+        "apps/pdf/tests/app/pdf-agent-document.test.ts › PDF agent fills real fields through manual validation and saves exact values",
+        "apps/pdf/tests/app/pdf-agent-runtime.test.ts › PDF shared runtime uses a mocked provider with real guarded PDF mutations"
+      ],
+      "status": "covered",
+      "note": "Text field only; checkbox/choice values are not filled by any test."
+    },
+    {
+      "id": "ai.pdf_image_opacity",
+      "surface": "ai-op",
+      "defined": "apps/pdf/src/app/ai/",
+      "tests": [
+        "apps/pdf/tests/app/pdf-agent-image.test.ts › uses real commands and saves exact pixels"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ai.pdf_image_cutout",
+      "surface": "ai-op",
+      "defined": "apps/pdf/src/app/ai/",
+      "tests": [
+        "apps/pdf/tests/app/pdf-agent-image.test.ts › uses real commands and saves exact pixels"
+      ],
+      "status": "covered",
+      "note": "Tool name is built as pdf_image_${kind} in an it.each, so a plain grep misses it."
+    },
+    {
+      "id": "ai.pdf_image_crop",
+      "surface": "ai-op",
+      "defined": "apps/pdf/src/app/ai/",
+      "tests": [
+        "apps/pdf/tests/app/pdf-agent-image.test.ts › uses real commands and saves exact pixels"
+      ],
+      "status": "covered",
+      "note": "Tool name is built as pdf_image_${kind} in an it.each."
+    },
+    {
+      "id": "ai.pdf_watermark_add",
+      "surface": "ai-op",
+      "defined": "apps/pdf/src/app/ai/",
+      "tests": [
+        "apps/pdf/tests/app/pdf-agent-extra-document.test.ts › PDF metadata and decoration tools edit through the normal commands and undo as one run"
+      ],
+      "status": "covered",
+      "note": "Text watermark only; picture watermarks are not run."
+    },
+    {
+      "id": "ai.pdf_header_footer_add",
+      "surface": "ai-op",
+      "defined": "apps/pdf/src/app/ai/",
+      "tests": [
+        "apps/pdf/tests/app/pdf-agent-extra-document.test.ts › PDF metadata and decoration tools edit through the normal commands and undo as one run"
+      ],
+      "status": "covered",
+      "note": "Header text only; footer text is empty in the test."
+    },
+    {
+      "id": "ai.pdf_metadata_set",
+      "surface": "ai-op",
+      "defined": "apps/pdf/src/app/ai/",
+      "tests": [
+        "apps/pdf/tests/app/pdf-agent-extra-document.test.ts › PDF metadata and decoration tools edit through the normal commands and undo as one run",
+        "apps/pdf/tests/app/pdf-agent-file.test.ts › PDF agent removes metadata and compresses through the Protect and Compress commands"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ai.pdf_pages_nup",
+      "surface": "ai-op",
+      "defined": "apps/pdf/src/app/ai/",
+      "tests": [
+        "apps/pdf/tests/app/pdf-agent-surface.test.ts › PDF agent output opens a background tab and leaves the source unchanged",
+        "apps/pdf/tests/app/pdf-page-agent-operations.test.ts › PDF page numbers normalize once for",
+        "apps/pdf/tests/app/cov-agent-pages.test.ts › PDF agent pdf_pages_nup output has one sheet per N pages with each page in its cell"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ai.pdf_pages_split_grid",
+      "surface": "ai-op",
+      "defined": "apps/pdf/src/app/ai/",
+      "tests": [
+        "apps/pdf/tests/app/pdf-agent-surface.test.ts › PDF agent output opens a background tab and leaves the source unchanged",
+        "apps/pdf/tests/app/pdf-page-agent-operations.test.ts › PDF page numbers normalize once for",
+        "apps/pdf/tests/app/cov-agent-pages.test.ts › PDF agent pdf_pages_split_grid output has one page per cell with the cell size"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ai.pdf_read_selection",
+      "surface": "ai-op",
+      "defined": "apps/pdf/src/app/ai/",
+      "tests": [
+        "apps/pdf/tests/app/pdf-agent-surface.test.ts › PDF agent selection runs offer only the captured selection tools",
+        "apps/pdf/tests/app/pdf-agent-text.test.ts › PDF selected-text replacement uses real editor commands"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ai.pdf_redact_selection",
+      "surface": "ai-op",
+      "defined": "apps/pdf/src/app/ai/",
+      "tests": [
+        "apps/pdf/tests/app/pdf-agent-text.test.ts › PDF selected-text redaction removes only captured content from saved PDF bytes",
+        "apps/pdf/tests/app/pdf-agent-selection-runtime.test.ts › PDF shared runtime keeps "
+      ],
+      "status": "covered",
+      "note": "Undo after redaction asserted in the pdf.redact case of the selection-runtime test."
+    },
+    {
+      "id": "ai.pdf_read_pages",
+      "surface": "ai-op",
+      "defined": "apps/pdf/src/app/ai/",
+      "tests": [
+        "apps/pdf/tests/app/pdf-agent-surface.test.ts › PDF agent reads and mutates real documents through the manual operations"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ai.pdf_pages_list",
+      "surface": "ai-op",
+      "defined": "apps/pdf/src/app/ai/",
+      "tests": [
+        "apps/pdf/tests/app/pdf-page-agent-operations.test.ts › PDF page numbers normalize once for",
+        "apps/pdf/tests/app/cov-agent-pages.test.ts › PDF agent pdf_pages_list returns the size and rotation of the asked pages in order"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ai.pdf_text_replace",
+      "surface": "ai-op",
+      "defined": "apps/pdf/src/app/ai/",
+      "tests": [
+        "apps/pdf/tests/app/pdf-agent-edit-history.test.ts › PDF quick access undoes and redoes AI text changes",
+        "apps/pdf/tests/app/pdf-agent-text.test.ts › PDF text replacement rejects ambiguous same-text targets"
+      ],
+      "status": "covered",
+      "note": "Effect (Hello AI EDIT Doc) and undo are asserted through the shared setup of the edit-history tests."
+    },
+    {
+      "id": "ai.pdf_redact_text",
+      "surface": "ai-op",
+      "defined": "apps/pdf/src/app/ai/",
+      "tests": [
+        "apps/pdf/tests/app/pdf-agent-text.test.ts › PDF agent redacts a batch of targets in one history entry",
+        "apps/pdf/tests/app/pdf-agent-text.test.ts › PDF agent redaction refuses a signed source with a message",
+        "apps/pdf/tests/app/cov-agent-edits.test.ts › PDF agent pdf_redact_text removes the text and undoing the run brings it back"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ai.pdf_text_insert",
+      "surface": "ai-op",
+      "defined": "apps/pdf/src/app/ai/",
+      "tests": [
+        "apps/pdf/tests/app/pdf-agent-content.test.ts › PDF agent adds page text with the edit-mode command and undoes it"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ai.pdf_image_insert",
+      "surface": "ai-op",
+      "defined": "apps/pdf/src/app/ai/",
+      "tests": [
+        "apps/pdf/tests/app/pdf-agent-content.test.ts › PDF agent inserts and replaces pictures from attachments"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ai.pdf_image_replace",
+      "surface": "ai-op",
+      "defined": "apps/pdf/src/app/ai/",
+      "tests": [
+        "apps/pdf/tests/app/pdf-agent-content.test.ts › PDF agent inserts and replaces pictures from attachments",
+        "apps/pdf/tests/app/cov-agent-edits.test.ts › PDF agent pdf_image_replace swaps the pixels and keeps the placement"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ai.pdf_page_numbers_add",
+      "surface": "ai-op",
+      "defined": "apps/pdf/src/app/ai/",
+      "tests": [
+        "apps/pdf/tests/app/pdf-agent-decorations.test.ts › PDF agent adds page numbers and Bates numbers through the decoration commands"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ai.pdf_bates_add",
+      "surface": "ai-op",
+      "defined": "apps/pdf/src/app/ai/",
+      "tests": [
+        "apps/pdf/tests/app/pdf-agent-decorations.test.ts › PDF agent adds page numbers and Bates numbers through the decoration commands"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ai.pdf_background_add",
+      "surface": "ai-op",
+      "defined": "apps/pdf/src/app/ai/",
+      "tests": [
+        "apps/pdf/tests/app/pdf-agent-decorations.test.ts › PDF agent adds a background colour beneath the page content",
+        "apps/pdf/tests/app/cov-agent-edits.test.ts › PDF agent pdf_background_add paints the colour beneath the content and undo clears it",
+        "apps/pdf/tests/app/cov-agent-edits.test.ts › PDF agent pdf_background_add with an attached picture fills the page with its pixels"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ai.pdf_text_search",
+      "surface": "ai-op",
+      "defined": "apps/pdf/src/app/ai/",
+      "tests": [
+        "apps/pdf/tests/app/pdf-agent-extra-document.test.ts › PDF search and navigation use current helpers without file mutations"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ai.pdf_navigate",
+      "surface": "ai-op",
+      "defined": "apps/pdf/src/app/ai/",
+      "tests": [
+        "apps/pdf/tests/app/pdf-agent-extra-document.test.ts › PDF search and navigation use current helpers without file mutations"
+      ],
+      "status": "covered",
+      "note": "Only page 1 (index 0, the default) is navigated to; a non-first page would be a stronger check."
+    },
+    {
+      "id": "ai.pdf_metadata_read",
+      "surface": "ai-op",
+      "defined": "apps/pdf/src/app/ai/",
+      "tests": [
+        "apps/pdf/tests/app/cov-agent-read.test.ts › PDF agent pdf_metadata_read returns the document properties without custom entries"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ai.pdf_decorations_list",
+      "surface": "ai-op",
+      "defined": "apps/pdf/src/app/ai/",
+      "tests": [
+        "apps/pdf/tests/app/cov-agent-read.test.ts › PDF agent pdf_decorations_list returns each saved group with its kind and one-based pages"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ai.pdf_decoration_remove",
+      "surface": "ai-op",
+      "defined": "apps/pdf/src/app/ai/",
+      "tests": [
+        "apps/pdf/tests/app/pdf-agent-extra-document.test.ts › PDF metadata and decoration tools edit through the normal commands and undo as one run"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ai.pdf_fields_list",
+      "surface": "ai-op",
+      "defined": "apps/pdf/src/app/ai/",
+      "tests": [
+        "apps/pdf/tests/app/pdf-agent-document.test.ts › PDF agent does not expose or fill password fields",
+        "apps/pdf/tests/app/cov-agent-read.test.ts › PDF agent pdf_fields_list lists each field of the asked pages with its index, name, type and value"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ai.pdf_notes_list",
+      "surface": "ai-op",
+      "defined": "apps/pdf/src/app/ai/",
+      "tests": [
+        "apps/pdf/tests/app/cov-agent-read.test.ts › PDF agent pdf_notes_list returns the notes of the asked pages with names and reply links",
+        "apps/pdf/tests/app/cov-agent-presets.test.ts › a PDF Process notes run lists the review notes and changes nothing without asking"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ai.pdf_bookmarks_list",
+      "surface": "ai-op",
+      "defined": "apps/pdf/src/app/ai/",
+      "tests": [
+        "apps/pdf/tests/app/pdf-agent-file.test.ts › PDF agent reads and replaces the bookmark outline through the bookmark command"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ai.pdf_bookmarks_set",
+      "surface": "ai-op",
+      "defined": "apps/pdf/src/app/ai/",
+      "tests": [
+        "apps/pdf/tests/app/pdf-agent-file.test.ts › PDF agent reads and replaces the bookmark outline through the bookmark command"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ai.pdf_metadata_remove",
+      "surface": "ai-op",
+      "defined": "apps/pdf/src/app/ai/",
+      "tests": [
+        "apps/pdf/tests/app/pdf-agent-file.test.ts › PDF agent removes metadata and compresses through the Protect and Compress commands"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ai.pdf_compress",
+      "surface": "ai-op",
+      "defined": "apps/pdf/src/app/ai/",
+      "tests": [
+        "apps/pdf/tests/app/pdf-agent-file.test.ts › PDF agent removes metadata and compresses through the Protect and Compress commands",
+        "apps/pdf/tests/app/pdf-agent-compress.test.ts › PDF compress keeps the original when the result is not smaller",
+        "apps/pdf/tests/app/cov-agent-edits.test.ts › PDF agent pdf_compress makes a PDF with an oversized picture smaller and undo restores it"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ai.pdf_ocr",
+      "surface": "ai-op",
+      "defined": "apps/pdf/src/app/ai/",
+      "tests": [
+        "apps/pdf/tests/app/pdf-agent-ocr.test.ts › PDF agent recognizes scanned pages, reports each page and undoes them with the run",
+        "apps/pdf/tests/app/pdf-agent-ocr.test.ts › PDF agent OCR leaves pages with text alone"
+      ],
+      "status": "covered",
+      "note": "The OCR engine (ocrPages) is mocked; the tool path, text layer write and undo are real."
+    },
+    {
+      "id": "ai.pdf_field_create",
+      "surface": "ai-op",
+      "defined": "apps/pdf/src/app/ai/",
+      "tests": [
+        "apps/pdf/tests/app/pdf-agent-form-fields.test.ts › PDF agent creates form fields through the form commands and undoes the run"
+      ],
+      "status": "covered",
+      "note": "text, dropdown, checkbox and signature run; radio/list types are not created successfully."
+    },
+    {
+      "id": "ai.pdf_field_update",
+      "surface": "ai-op",
+      "defined": "apps/pdf/src/app/ai/",
+      "tests": [
+        "apps/pdf/tests/app/pdf-agent-form-fields.test.ts › PDF agent edits, deletes, resets and flattens fields through the form commands"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ai.pdf_field_delete",
+      "surface": "ai-op",
+      "defined": "apps/pdf/src/app/ai/",
+      "tests": [
+        "apps/pdf/tests/app/pdf-agent-form-fields.test.ts › PDF agent edits, deletes, resets and flattens fields through the form commands"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ai.pdf_fields_reset",
+      "surface": "ai-op",
+      "defined": "apps/pdf/src/app/ai/",
+      "tests": [
+        "apps/pdf/tests/app/pdf-agent-form-fields.test.ts › PDF agent edits, deletes, resets and flattens fields through the form commands"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ai.pdf_fields_flatten",
+      "surface": "ai-op",
+      "defined": "apps/pdf/src/app/ai/",
+      "tests": [
+        "apps/pdf/tests/app/pdf-agent-form-fields.test.ts › PDF agent edits, deletes, resets and flattens fields through the form commands"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ai.pdf_markup_add",
+      "surface": "ai-op",
+      "defined": "apps/pdf/src/app/ai/",
+      "tests": [
+        "apps/pdf/tests/app/pdf-agent-markup.test.ts › PDF agent marks searched text through the annotation command and undoes the run",
+        "apps/pdf/tests/app/pdf-agent-markup.test.ts › PDF agent markup picks one occurrence"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ai.pdf_markup_selection",
+      "surface": "ai-op",
+      "defined": "apps/pdf/src/app/ai/",
+      "tests": [
+        "apps/pdf/tests/app/pdf-agent-markup.test.ts › PDF agent marks exactly the captured selection"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ai.pdf_shape_add",
+      "surface": "ai-op",
+      "defined": "apps/pdf/src/app/ai/",
+      "tests": [
+        "apps/pdf/tests/app/pdf-agent-markup.test.ts › PDF agent draws shapes, text boxes and stamps and removes a named annotation"
+      ],
+      "status": "covered",
+      "note": "Rectangle and arrow succeed; a valid ellipse is never created (only an invalid one is refused)."
+    },
+    {
+      "id": "ai.pdf_textbox_add",
+      "surface": "ai-op",
+      "defined": "apps/pdf/src/app/ai/",
+      "tests": [
+        "apps/pdf/tests/app/pdf-agent-markup.test.ts › PDF agent draws shapes, text boxes and stamps and removes a named annotation"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ai.pdf_stamp_add",
+      "surface": "ai-op",
+      "defined": "apps/pdf/src/app/ai/",
+      "tests": [
+        "apps/pdf/tests/app/pdf-agent-markup.test.ts › PDF agent draws shapes, text boxes and stamps and removes a named annotation"
+      ],
+      "status": "covered",
+      "note": "Subtype STAMP asserted; the stamp text APPROVED is not."
+    },
+    {
+      "id": "ai.pdf_annotation_remove",
+      "surface": "ai-op",
+      "defined": "apps/pdf/src/app/ai/",
+      "tests": [
+        "apps/pdf/tests/app/pdf-agent-markup.test.ts › PDF agent draws shapes, text boxes and stamps and removes a named annotation"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ai.pdf_pages_insert_file",
+      "surface": "ai-op",
+      "defined": "apps/pdf/src/app/ai/",
+      "tests": [
+        "apps/pdf/tests/app/pdf-agent-page-files.test.ts › PDF agent inserts pages of an attached PDF through the insert command"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ai.pdf_pages_extract",
+      "surface": "ai-op",
+      "defined": "apps/pdf/src/app/ai/",
+      "tests": [
+        "apps/pdf/tests/app/pdf-agent-page-files.test.ts › PDF agent extracts and splits pages into background tabs and leaves the source unchanged"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ai.pdf_pages_split",
+      "surface": "ai-op",
+      "defined": "apps/pdf/src/app/ai/",
+      "tests": [
+        "apps/pdf/tests/app/pdf-agent-page-files.test.ts › PDF agent extracts and splits pages into background tabs and leaves the source unchanged",
+        "apps/pdf/tests/app/pdf-agent-page-files.test.ts › PDF agent offers page outputs only with new tabs and caps the number of parts"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ai.pdf_pages_crop",
+      "surface": "ai-op",
+      "defined": "apps/pdf/src/app/ai/",
+      "tests": [
+        "apps/pdf/tests/app/pdf-agent-page-files.test.ts › PDF agent crops and restores pages through the crop command"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ai.pdf_pages_rotate",
+      "surface": "ai-op",
+      "defined": "apps/pdf/src/app/ai/",
+      "tests": [
+        "apps/pdf/tests/app/pdf-agent-surface.test.ts › PDF agent reads and mutates real documents through the manual operations",
+        "apps/pdf/tests/app/pdf-agent-surface.test.ts › PDF agent run undoes as one step while it is the latest change"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ai.pdf_pages_delete",
+      "surface": "ai-op",
+      "defined": "apps/pdf/src/app/ai/",
+      "tests": [
+        "apps/pdf/tests/app/pdf-agent-surface.test.ts › PDF agent tool results carry short summaries of what they did",
+        "apps/pdf/tests/app/pdf-page-agent-operations.test.ts › PDF page deletion retains a page",
+        "apps/pdf/tests/app/cov-agent-pages.test.ts › PDF agent pdf_pages_delete removes exactly the named pages and undo brings them back"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ai.pdf_pages_insert_blank",
+      "surface": "ai-op",
+      "defined": "apps/pdf/src/app/ai/",
+      "tests": [
+        "apps/pdf/tests/app/pdf-page-agent-operations.test.ts › PDF page numbers normalize once for",
+        "apps/pdf/tests/app/cov-agent-pages.test.ts › PDF agent pdf_pages_insert_blank adds blank pages of the asked size and undo removes them"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ai.pdf_pages_duplicate",
+      "surface": "ai-op",
+      "defined": "apps/pdf/src/app/ai/",
+      "tests": [
+        "apps/pdf/tests/app/pdf-page-agent-operations.test.ts › PDF page numbers normalize once for",
+        "apps/pdf/tests/app/cov-agent-pages.test.ts › PDF agent pdf_pages_duplicate copies pages after the last one and undo removes the copies"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ai.pdf_pages_reorder",
+      "surface": "ai-op",
+      "defined": "apps/pdf/src/app/ai/",
+      "tests": [
+        "apps/pdf/tests/app/pdf-page-agent-operations.test.ts › PDF page numbers normalize once for",
+        "apps/pdf/tests/app/cov-agent-pages.test.ts › PDF agent pdf_pages_reorder puts pages in the given order and undo restores it"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ai.pdf_pages_reverse",
+      "surface": "ai-op",
+      "defined": "apps/pdf/src/app/ai/",
+      "tests": [
+        "e2e/web/pdf-acceptance-ai.spec.ts › PDF agent tools add a note and reverse pages as undoable edits that save and reopen",
+        "apps/pdf/tests/app/pdf-agent-surface.test.ts › PDF agent run undoes as one step while it is the latest change"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ai.pdf_pages_resize",
+      "surface": "ai-op",
+      "defined": "apps/pdf/src/app/ai/",
+      "tests": [
+        "apps/pdf/tests/app/pdf-page-agent-operations.test.ts › PDF page numbers normalize once for",
+        "apps/pdf/tests/app/cov-agent-pages.test.ts › PDF agent pdf_pages_resize scales every page to the paper and undo restores the sizes"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ai.pdf_signature_place",
+      "surface": "ai-op",
+      "defined": "apps/pdf/src/app/ai/",
+      "tests": [
+        "apps/pdf/tests/app/pdf-agent-signature.test.ts › PDF agent places an attached signature picture as a stamp in proportion",
+        "apps/pdf/tests/app/pdf-agent-signature.test.ts › PDF agent places a signature picture in an empty signature field"
+      ],
+      "status": "covered",
+      "note": "Free placement asserts the stamp and undo; the signature-field mode only asserts the placement helper was called and the history entry, not the appearance in the field."
+    },
+    {
+      "id": "ai.pdf_replace_selection",
+      "surface": "ai-op",
+      "defined": "apps/pdf/src/app/ai/",
+      "tests": [
+        "apps/pdf/tests/app/pdf-agent-text.test.ts › PDF selected-text replacement uses real editor commands",
+        "apps/pdf/tests/app/pdf-agent-entry-runtime.test.ts › preset sends through the real shared launcher and preserves saved surrounding content",
+        "apps/pdf/tests/app/pdf-agent-text.test.ts › PDF agent replaces a multi-line selection line by line"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ai-preset.summarize",
+      "label": "Summarize",
+      "surface": "ai-preset",
+      "defined": "apps/pdf/src/app/ai/presets.ts",
+      "tests": [
+        "apps/pdf/tests/app/pdf-agent-selection-runtime.test.ts › PDF shared runtime keeps ",
+        "e2e/web/agent-dock.spec.ts › a PDF AI action opens the dock and its trusted preset sends",
+        "apps/pdf/tests/app/pdf-agent-presets.test.ts › the PDF Summarize preset reads every page of a long PDF without asking"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ai-preset.key-points",
+      "label": "Key points",
+      "surface": "ai-preset",
+      "defined": "apps/pdf/src/app/ai/presets.ts",
+      "tests": [
+        "e2e/web/pdf-acceptance-ai.spec.ts › PDF AI controls appear only with a provider, send presets only on click",
+        "apps/pdf/tests/app/cov-agent-presets.test.ts › the PDF Key points, Process notes and Fill form presets need no selection and send their trusted prompts",
+        "apps/pdf/tests/app/cov-agent-presets.test.ts › a PDF Key points run reads the pages and leaves the PDF unchanged",
+        "apps/pdf/tests/app/cov-agent-presets.test.ts › a PDF Key points run on a selection reads only the captured text"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ai-preset.review-summary",
+      "label": "Review summary",
+      "surface": "ai-preset",
+      "defined": "apps/pdf/src/app/ai/presets.ts",
+      "tests": [
+        "apps/pdf/tests/app/pdf-agent-selection-runtime.test.ts › PDF shared runtime keeps ",
+        "e2e/web/pdf-acceptance-ai.spec.ts › PDF AI controls appear only with a provider, send presets only on click"
+      ],
+      "status": "covered",
+      "note": "Selection mode asserted unchanged and scoped; the document mode (reading review notes) is only checked to send its prompt."
+    },
+    {
+      "id": "ai-preset.process-notes",
+      "label": "Process notes",
+      "surface": "ai-preset",
+      "defined": "apps/pdf/src/app/ai/presets.ts",
+      "tests": [
+        "e2e/web/pdf-acceptance-ai.spec.ts › PDF AI controls appear only with a provider, send presets only on click",
+        "apps/pdf/tests/app/cov-agent-presets.test.ts › the PDF Key points, Process notes and Fill form presets need no selection and send their trusted prompts",
+        "apps/pdf/tests/app/cov-agent-presets.test.ts › a PDF Process notes run lists the review notes and changes nothing without asking"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ai-preset.fill-form",
+      "label": "Fill form",
+      "surface": "ai-preset",
+      "defined": "apps/pdf/src/app/ai/presets.ts",
+      "tests": [
+        "apps/pdf/tests/app/pdf-agent-entry.test.ts › PDF Fill form is offered only when the PDF has a form",
+        "e2e/web/pdf-acceptance-ai.spec.ts › PDF AI controls appear only with a provider, send presets only on click",
+        "apps/pdf/tests/app/cov-agent-presets.test.ts › the PDF Key points, Process notes and Fill form presets need no selection and send their trusted prompts",
+        "apps/pdf/tests/app/cov-agent-presets.test.ts › a PDF Fill form run lists the fields and fills only the given value, undone with the run"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ai-preset.explain",
+      "label": "Explain selection",
+      "surface": "ai-preset",
+      "defined": "apps/pdf/src/app/ai/presets.ts",
+      "tests": [
+        "e2e/web/pdf-acceptance-ai.spec.ts › PDF Ask AI on a text selection keeps the captured selection as scope"
+      ],
+      "status": "covered",
+      "note": "Prompt, selection scope and selection-only tools asserted in E2E; no unit run."
+    },
+    {
+      "id": "ai-preset.translate",
+      "label": "Translate selection",
+      "surface": "ai-preset",
+      "defined": "apps/pdf/src/app/ai/presets.ts",
+      "tests": [
+        "apps/pdf/tests/app/pdf-agent-selection-runtime.test.ts › PDF shared runtime keeps "
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ai-preset.rewrite",
+      "label": "Rewrite selection",
+      "surface": "ai-preset",
+      "defined": "apps/pdf/src/app/ai/presets.ts",
+      "tests": [
+        "apps/pdf/tests/app/pdf-agent-selection-runtime.test.ts › PDF shared runtime keeps ",
+        "apps/pdf/tests/app/pdf-agent-entry-runtime.test.ts › preset sends through the real shared launcher and preserves saved surrounding content"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ai-preset.redact",
+      "label": "Redact selection",
+      "surface": "ai-preset",
+      "defined": "apps/pdf/src/app/ai/presets.ts",
+      "tests": [
+        "apps/pdf/tests/app/pdf-agent-selection-runtime.test.ts › PDF shared runtime keeps ",
+        "apps/pdf/tests/app/pdf-agent-entry-runtime.test.ts › preset sends through the real shared launcher and preserves saved surrounding content",
+        "apps/pdf/tests/app/pdf-agent-presets.test.ts › PDF presets and selection capture make no provider or host request until an explicit action"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ribbon.edit.font.family",
+      "label": "Font family",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/FontFamilySelect.svelte",
+      "manual": true,
+      "tests": [
+        "e2e/web/pdf-edit.spec.ts › pdf font picker sets a GladOffice font and embeds a subset of it",
+        "apps/pdf/tests/app/text/fontEmbedding.test.ts › the PDF editor embeds a subset of a GladOffice or device font, never the whole file"
+      ],
+      "status": "covered",
+      "note": "Saved font checked; undo not."
+    },
+    {
+      "id": "ribbon.edit.font.size",
+      "label": "Size",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/EditTab.svelte",
+      "manual": true,
+      "tests": [
+        "apps/pdf/tests/app/cov-edit-text-ribbon.test.ts › Size sets the font size of every selected run in one undo step"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ribbon.edit.paragraph.wrap",
+      "label": "Wrap: off",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/EditTab.svelte",
+      "manual": true,
+      "tests": [
+        "apps/pdf/tests/app/cov-edit-text-ribbon.test.ts › Wrap toggles the editor between growing and wrapping text boxes",
+        "apps/pdf/tests/app/cov-edit-text-overlay.test.ts › Wrap: on rewraps an edited run that outgrew its box when the edit ends",
+        "apps/pdf/tests/app/cov-edit-text-overlay.test.ts › Wrap: off leaves an edited run that outgrew its box as it is"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ribbon.edit.object.lock",
+      "label": "Lock",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/EditTab.svelte",
+      "manual": true,
+      "tests": [
+        "apps/pdf/tests/app/cov-edit-object-ribbon.test.ts › locks the selection in one undo step, then Delete leaves it alone, and Unlock frees it"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ribbon.imageTools.crop",
+      "label": "Crop image",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/EditTab.svelte",
+      "manual": true,
+      "tests": [
+        "e2e/web/pdf-acceptance-image.spec.ts › PDF image crop by keyboard keeps the region in place, Escape cancels and Undo restores",
+        "apps/pdf/tests/app/image-tools.test.ts › PDF crop handles and Enter apply one edit while Escape cancels without mutation"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ribbon.imageTools.cutout",
+      "label": "Remove background",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/EditTab.svelte",
+      "manual": true,
+      "tests": [
+        "e2e/web/pdf-acceptance-image.spec.ts › PDF background cutout removes only the edge-connected paper and survives reopen and undo",
+        "apps/pdf/tests/app/remove-background.test.ts › removes the background through the shared dialog and undo restores the picture"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ribbon.imageTools.opacity",
+      "label": "Image opacity",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/EditTab.svelte",
+      "manual": true,
+      "tests": [
+        "e2e/web/pdf-acceptance-image.spec.ts › PDF image opacity saves partial alpha, prints faded and undoes to opaque"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ribbon.review.noFill",
+      "label": "no fill",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/ReviewTab.svelte",
+      "manual": true,
+      "tests": [
+        "apps/pdf/tests/app/cov-review-style.test.ts › ribbon no fill clears the default fill"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ribbon.review.strokeWidth",
+      "label": "Width",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/ReviewTab.svelte",
+      "manual": true,
+      "tests": [
+        "apps/pdf/tests/app/cov-review-style.test.ts › ribbon stroke, fill, width and opacity reach a new rectangle"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ribbon.review.opacity",
+      "label": "Opacity",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/ReviewTab.svelte",
+      "manual": true,
+      "tests": [
+        "apps/pdf/tests/app/cov-review-style.test.ts › ribbon stroke, fill, width and opacity reach a new rectangle",
+        "apps/pdf/tests/app/cov-review-style.test.ts › ribbon highlight colour and opacity reach a new highlight"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ribbon-menu.review.stamps",
+      "label": "Stamp",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/stores/annotationStore.ts (BUILTIN_STAMPS)",
+      "manual": true,
+      "tests": [
+        "apps/pdf/tests/engine/annots.test.ts › creates every supported subtype and reads it back after a save",
+        "apps/pdf/tests/app/pdf-agent-markup.test.ts › PDF agent draws shapes, text boxes and stamps and removes a named annotation",
+        "apps/pdf/tests/app/cov-review-stamps.test.ts › every built-in stamp chosen from the Review menu"
+      ],
+      "status": "covered",
+      "note": "All 10 built-in stamps chosen from the menu and placed (Name, centre, size, appearance, saved bytes, undo). The sign-dialog certify preset is not in this list and was not touched."
+    },
+    {
+      "id": "ribbon-menu.home.zoomStep",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/HomeTab.svelte (ZOOM_STEPS)",
+      "manual": true,
+      "tests": [
+        "apps/pdf/tests/app/pdf-status-zoom.test.ts › PDF zoom percentage is edited in place and clamped to 800 %"
+      ],
+      "status": "covered",
+      "note": "setZoom(step) is asserted through the status-bar percentage; the menu percentages are not clicked"
+    },
+    {
+      "id": "ribbon.tab-switch",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/Ribbon.svelte",
+      "manual": true,
+      "tests": [
+        "apps/pdf/tests/app/pdf-reading-controls.test.ts › PDF active-tab click collapses and restores the ribbon without losing its command state",
+        "e2e/web/pdf-acceptance-view.spec.ts › PDF active-tab click collapses the ribbon, keeps tool state, and the choice survives reload",
+        "apps/pdf/tests/app/stores.test.ts › switches tools and tabs"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ribbon.collapse",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/web-svelte/RibbonToggle.svelte",
+      "manual": true,
+      "tests": [
+        "apps/pdf/tests/app/pdf-reading-controls.test.ts › PDF active-tab click collapses and restores the ribbon without losing its command state",
+        "e2e/web/pdf-acceptance-view.spec.ts › PDF active-tab click collapses the ribbon, keeps tool state, and the choice survives reload"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "file.save",
+      "surface": "file",
+      "defined": "apps/pdf/src/web/index.ts (save)",
+      "manual": true,
+      "tests": [
+        "apps/pdf/tests/app/save-undo.test.ts › PDF Save keeps the text history of an unsigned document so Undo after Save restores the text and the next Save writes it"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "file.saveAs",
+      "surface": "file",
+      "defined": "apps/pdf/src/web/index.ts (save)",
+      "manual": true,
+      "tests": [
+        "e2e/web/pdf-layout.spec.ts › pdf page layout operations survive save and reopen",
+        "e2e/web/pdf-acceptance-undo.spec.ts › PDF paper size undoes to the original page size after Save As"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "file.open",
+      "surface": "file",
+      "defined": "apps/pdf/src/web-svelte/PdfFileMenu.svelte (shared FileMenu)",
+      "manual": true,
+      "tests": [
+        "e2e/web/pdf-open.spec.ts › pdf opens, paints pages, navigates and zooms",
+        "e2e/web/pdf-shell-lifecycle.spec.ts › pdf recent files reopen after reload without native file handles"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "file.new",
+      "surface": "file",
+      "defined": "apps/pdf/src/web-svelte/PdfFileMenu.svelte (shared FileMenu)",
+      "manual": true,
+      "tests": [
+        "e2e/web/pdf-acceptance-view.spec.ts › PDF File New opens a blank tab beside a dirty PDF and its saved page reopens",
+        "apps/pdf/tests/app/pdf-file-commands.test.ts › PDF New asks the shell for a new document without replacing the dirty source"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "shortcut.print",
+      "surface": "shortcut",
+      "defined": "apps/pdf/src/app/hooks/keyboardShortcuts.ts",
+      "manual": true,
+      "tests": [
+        "apps/pdf/tests/app/pdf-keyboard-routing.test.ts › PDF global print retains its existing shortcut while a form field is focused"
+      ],
+      "status": "exempt",
+      "note": "opens dialog.print; its result is tracked there"
+    },
+    {
+      "id": "shortcut.undo",
+      "surface": "shortcut",
+      "defined": "apps/pdf/src/app/hooks/keyboardShortcuts.ts",
+      "manual": true,
+      "tests": [
+        "apps/pdf/tests/app/undo-interleaving.test.ts › PDF Ctrl+Z outside edit mode undoes the newest text edit before an older page operation",
+        "e2e/web/pdf-layout.spec.ts › pdf page layout operations survive save and reopen"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "shortcut.redo",
+      "surface": "shortcut",
+      "defined": "apps/pdf/src/app/hooks/keyboardShortcuts.ts",
+      "manual": true,
+      "tests": [
+        "apps/pdf/tests/app/undo-interleaving.test.ts › PDF Ctrl+Z outside edit mode undoes the newest text edit before an older page operation",
+        "e2e/web/pdf-layout.spec.ts › pdf page layout operations survive save and reopen"
+      ],
+      "status": "covered",
+      "note": "Ctrl+Y is asserted in the unit test; Ctrl+Shift+Z only through the saved watermark in pdf-layout.spec"
+    },
+    {
+      "id": "shortcut.zoom-in",
+      "surface": "shortcut",
+      "defined": "apps/pdf/src/app/hooks/keyboardShortcuts.ts",
+      "manual": true,
+      "tests": [
+        "apps/pdf/tests/app/stores.test.ts › steps zoom through the preset list and clamps"
+      ],
+      "status": "covered",
+      "note": "viewStore.zoomIn is asserted; Ctrl+= is pressed in pdf-comment-margin.spec without asserting the zoom"
+    },
+    {
+      "id": "shortcut.zoom-out",
+      "surface": "shortcut",
+      "defined": "apps/pdf/src/app/hooks/keyboardShortcuts.ts",
+      "manual": true,
+      "tests": [
+        "apps/pdf/tests/app/stores.test.ts › steps zoom through the preset list and clamps",
+        "apps/pdf/tests/app/pdf-status-zoom.test.ts › PDF zoom out and zoom in step through the zoom steps"
+      ],
+      "status": "covered",
+      "note": "viewStore.zoomOut is asserted; the Ctrl+- key route is never pressed"
+    },
+    {
+      "id": "shortcut.fit-width",
+      "surface": "shortcut",
+      "defined": "apps/pdf/src/app/hooks/keyboardShortcuts.ts (Ctrl+Alt+0)",
+      "manual": true,
+      "tests": [
+        "apps/pdf/tests/app/pdf-keyboard-routing.test.ts › PDF Ctrl+0 fits width and height, Ctrl+Alt+0 fits the width and Ctrl+Alt+1 zooms to 100 %, by key code"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "shortcut.actual-size",
+      "surface": "shortcut",
+      "defined": "apps/pdf/src/app/hooks/keyboardShortcuts.ts (Ctrl+Alt+1)",
+      "manual": true,
+      "tests": [
+        "apps/pdf/tests/app/pdf-keyboard-routing.test.ts › PDF Ctrl+0 fits width and height, Ctrl+Alt+0 fits the width and Ctrl+Alt+1 zooms to 100 %, by key code"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "shortcut.fit-page",
+      "surface": "shortcut",
+      "defined": "apps/pdf/src/app/hooks/keyboardShortcuts.ts (Ctrl+0)",
+      "manual": true,
+      "tests": [
+        "apps/pdf/tests/app/pdf-keyboard-routing.test.ts › PDF Ctrl+0 fits width and height, Ctrl+Alt+0 fits the width and Ctrl+Alt+1 zooms to 100 %, by key code"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "shortcut.find",
+      "surface": "shortcut",
+      "defined": "apps/pdf/src/app/hooks/keyboardShortcuts.ts",
+      "manual": true,
+      "tests": [
+        "apps/pdf/tests/app/mount.test.ts › PDF root blocks keys and beforeinput while text fonts load and resumes afterward"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "shortcut.copy",
+      "surface": "shortcut",
+      "defined": "apps/pdf/src/app/hooks/keyboardShortcuts.ts (text or image)",
+      "manual": true,
+      "tests": [
+        "apps/pdf/tests/app/cov-edit-text-keys.test.ts › copies the selected page text to the clipboard",
+        "apps/pdf/tests/app/cov-edit-text-keys.test.ts › copies the selected image with the Select tool",
+        "apps/pdf/tests/app/cov-edit-text-keys.test.ts › leaves Ctrl+C alone with nothing selected or in a text field"
+      ],
+      "status": "covered",
+      "note": "The image path checks copyImage is called with the selection (mocked); the PNG copy itself is convertActions' own test."
+    },
+    {
+      "id": "shortcut.delete-field",
+      "surface": "shortcut",
+      "defined": "apps/pdf/src/app/hooks/keyboardShortcuts.ts",
+      "manual": true,
+      "tests": [
+        "apps/pdf/tests/app/pdf-agent-form-fields.test.ts › PDF agent edits, deletes, resets and flattens fields",
+        "apps/pdf/tests/app/cov-forms-fill.test.ts › Delete removes the selected field on the Forms tab only"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "shortcut.delete-annotation",
+      "surface": "shortcut",
+      "defined": "apps/pdf/src/app/hooks/keyboardShortcuts.ts",
+      "manual": true,
+      "tests": [
+        "e2e/web/pdf-acceptance-undo.spec.ts › PDF check mark undoes, redoes, saves, and after reopening moves and deletes"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "shortcut.escape",
+      "surface": "shortcut",
+      "defined": "apps/pdf/src/app/hooks/keyboardShortcuts.ts",
+      "manual": true,
+      "tests": [
+        "apps/pdf/tests/app/cov-pages-navigation.test.ts › PDF Escape closes Find, then deselects, clears the text and image selection, then returns to Hand",
+        "e2e/web/pdf-images.spec.ts › PDF Select chooses an image and saves it with Save image as"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "shortcut.hand",
+      "surface": "shortcut",
+      "defined": "apps/pdf/src/app/hooks/keyboardShortcuts.ts (h)",
+      "manual": true,
+      "tests": [
+        "apps/pdf/tests/app/cov-pages-navigation.test.ts › PDF H key chooses the hand tool except while typing in a field"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "shortcut.select",
+      "surface": "shortcut",
+      "defined": "apps/pdf/src/app/hooks/keyboardShortcuts.ts (v)",
+      "manual": true,
+      "tests": [
+        "apps/pdf/tests/app/stores.test.ts › switches tools and tabs"
+      ],
+      "status": "covered",
+      "note": "setTool('select') is asserted; the V key route is never pressed"
+    },
+    {
+      "id": "shortcut.page-navigation",
+      "surface": "shortcut",
+      "defined": "apps/pdf/src/app/view/keyboard-navigation.ts",
+      "manual": true,
+      "tests": [
+        "apps/pdf/tests/app/pdf-keyboard-routing.test.ts › PDF keyboard routing navigates rows and moves focused thumbnails through the real hook",
+        "apps/pdf/tests/app/pdf-navigation.test.ts › PDF navigation steps facing rows and respects form, text editor and dialog focus"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "edit-shortcut.escape",
+      "surface": "shortcut",
+      "defined": "apps/pdf/src/app/editor/editor-hotkeys.ts",
+      "manual": true,
+      "tests": [
+        "apps/pdf/tests/app/mount.test.ts › PDF root installs editing shortcuts only while editing and removes them on disposal",
+        "apps/pdf/tests/app/editor-shortcuts-dialog.test.ts › editor shortcuts still handle Escape and Delete on the page",
+        "apps/pdf/tests/app/cov-edit-text-keys.test.ts › Escape clears the selection, a second Escape leaves edit mode"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "edit-shortcut.delete",
+      "surface": "shortcut",
+      "defined": "apps/pdf/src/app/editor/hooks/editorKeyboardShortcuts.ts",
+      "manual": true,
+      "tests": [
+        "apps/pdf/tests/app/editor-shortcuts-dialog.test.ts › editor shortcuts still handle Escape and Delete on the page",
+        "apps/pdf/tests/app/cov-edit-text-keys.test.ts › Delete removes the selected run, Ctrl+Z restores it, and the saved PDF lacks it",
+        "apps/pdf/tests/app/cov-edit-text-keys.test.ts › Delete with nothing selected, or with the caret in a run, deletes nothing"
+      ],
+      "status": "covered",
+      "note": "Text runs; image delete is E2's."
+    },
+    {
+      "id": "edit-shortcut.page-navigation",
+      "surface": "shortcut",
+      "defined": "apps/pdf/src/app/view/keyboard-navigation.ts",
+      "manual": true,
+      "tests": [
+        "apps/pdf/tests/app/cov-edit-text-keys.test.ts › Page Down and Ctrl+End move to the next and the last page in edit mode",
+        "apps/pdf/tests/app/cov-edit-text-keys.test.ts › Page Down with the caret in a text run stays with the text in edit mode"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "edit-clipboard.copy",
+      "surface": "shortcut",
+      "defined": "apps/pdf/src/app/editor/editor-clipboard.ts",
+      "manual": true,
+      "tests": [
+        "apps/pdf/tests/app/cov-edit-text-keys.test.ts › Ctrl+C copies the selected runs through the clipboard sink"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "edit-clipboard.cut",
+      "surface": "shortcut",
+      "defined": "apps/pdf/src/app/editor/editor-clipboard.ts",
+      "manual": true,
+      "tests": [
+        "apps/pdf/tests/app/cov-edit-text-keys.test.ts › Ctrl+X deletes the selected run once the browser has cut the text",
+        "apps/pdf/tests/app/cov-edit-text-keys.test.ts › Ctrl+X keeps the run when the browser did not cut"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "edit-clipboard.paste",
+      "surface": "shortcut",
+      "defined": "apps/pdf/src/app/editor/editor-clipboard.ts",
+      "manual": true,
+      "tests": [
+        "apps/pdf/tests/app/cov-edit-text-keys.test.ts › Ctrl+V pastes text as a new selected run on the current page",
+        "apps/pdf/tests/app/cov-edit-text-keys.test.ts › Ctrl+Shift+V pastes plain text, trimmed"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "pages-panel.select",
+      "surface": "panel",
+      "defined": "apps/pdf/src/app/components/panels/PagesPanel.svelte",
+      "manual": true,
+      "tests": [
+        "apps/pdf/tests/app/svelte-side-panels.test.ts › PDF page panel applies context actions to the selection and reorders dragged pages"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "pages-panel.reorder",
+      "surface": "panel",
+      "defined": "apps/pdf/src/app/components/panels/PagesPanel.svelte (drag and drop)",
+      "manual": true,
+      "tests": [
+        "apps/pdf/tests/app/svelte-side-panels.test.ts › PDF page panel applies context actions to the selection and reorders dragged pages",
+        "apps/pdf/tests/app/runDocumentOp.test.ts › reorders, inserts and deletes"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "pages-panel.insertHere",
+      "label": "Insert pages here",
+      "surface": "panel",
+      "defined": "apps/pdf/src/app/components/panels/PagesPanel.svelte",
+      "manual": true,
+      "tests": [],
+      "status": "exempt",
+      "note": "opens dialog.addFiles; its result is tracked there"
+    },
+    {
+      "id": "left-panel.toggle",
+      "surface": "panel",
+      "defined": "apps/pdf/src/app/components/panels/LeftPanel.svelte",
+      "manual": true,
+      "tests": [
+        "apps/pdf/tests/app/svelte-side-panels.test.ts › PDF page panel applies context actions to the selection and reorders dragged pages",
+        "apps/pdf/tests/app/stores.test.ts › toggles the left panel"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "comments.select",
+      "surface": "panel",
+      "defined": "apps/pdf/src/app/components/panels/CommentsPanel.svelte",
+      "manual": true,
+      "tests": [
+        "e2e/web/pdf-comment-margin.spec.ts › PDF margin and sidebar edit the same saved thread with reply and delete undo"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "comments.reply",
+      "label": "Reply",
+      "surface": "panel",
+      "defined": "apps/pdf/src/app/components/panels/CommentsPanel.svelte",
+      "manual": true,
+      "tests": [
+        "e2e/web/pdf-review.spec.ts › pdf highlights, comments, draws and places visual signatures",
+        "apps/pdf/tests/app/svelte-side-panels.test.ts › PDF comment and annotation properties edit real annotations"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "comments.delete",
+      "label": "Delete",
+      "surface": "panel",
+      "defined": "apps/pdf/src/app/components/panels/CommentsPanel.svelte",
+      "manual": true,
+      "tests": [
+        "apps/pdf/tests/app/pdf-agent-markup.test.ts › PDF agent draws shapes, text boxes and stamps and removes a named annotation",
+        "apps/pdf/tests/app/cov-review-tools.test.ts › comments panel deletes a reply and a root comment"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "comment-margin.reply",
+      "surface": "panel",
+      "defined": "apps/pdf/src/web-svelte/CommentMargin.svelte",
+      "manual": true,
+      "tests": [
+        "e2e/web/pdf-comment-margin.spec.ts › PDF margin and sidebar edit the same saved thread with reply and delete undo",
+        "apps/pdf/tests/app/comment-margin-persistence.test.ts › shares saved root and reply records with the sidebar"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "comment-margin.update",
+      "surface": "panel",
+      "defined": "apps/pdf/src/web-svelte/CommentMargin.svelte",
+      "manual": true,
+      "tests": [
+        "e2e/web/pdf-comment-margin.spec.ts › PDF margin and sidebar edit the same saved thread with reply and delete undo"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "comment-margin.delete",
+      "surface": "panel",
+      "defined": "apps/pdf/src/web-svelte/CommentMargin.svelte",
+      "manual": true,
+      "tests": [
+        "e2e/web/pdf-comment-margin.spec.ts › PDF margin and sidebar edit the same saved thread with reply and delete undo",
+        "apps/pdf/tests/app/comment-margin-persistence.test.ts › deletes only the requested reply and undo restores"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "annot-props.color",
+      "label": "Stroke",
+      "surface": "panel",
+      "defined": "apps/pdf/src/app/components/panels/AnnotationProperties.svelte",
+      "manual": true,
+      "tests": [
+        "apps/pdf/tests/engine/annots.test.ts › updates, replies, deletes (with replies) and flattens",
+        "apps/pdf/tests/app/cov-review-style.test.ts › annotation properties change stroke, fill, no fill, width and opacity"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "annot-props.fill",
+      "label": "Fill",
+      "surface": "panel",
+      "defined": "apps/pdf/src/app/components/panels/AnnotationProperties.svelte",
+      "manual": true,
+      "tests": [
+        "apps/pdf/tests/app/cov-review-style.test.ts › annotation properties change stroke, fill, no fill, width and opacity"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "annot-props.clearFill",
+      "label": "no fill",
+      "surface": "panel",
+      "defined": "apps/pdf/src/app/components/panels/AnnotationProperties.svelte",
+      "manual": true,
+      "tests": [
+        "apps/pdf/tests/app/cov-review-style.test.ts › annotation properties change stroke, fill, no fill, width and opacity"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "annot-props.width",
+      "label": "Width",
+      "surface": "panel",
+      "defined": "apps/pdf/src/app/components/panels/AnnotationProperties.svelte",
+      "manual": true,
+      "tests": [
+        "apps/pdf/tests/app/cov-review-style.test.ts › annotation properties change stroke, fill, no fill, width and opacity"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "annot-props.opacity",
+      "label": "Opacity",
+      "surface": "panel",
+      "defined": "apps/pdf/src/app/components/panels/AnnotationProperties.svelte",
+      "manual": true,
+      "tests": [
+        "apps/pdf/tests/app/cov-review-style.test.ts › annotation properties change stroke, fill, no fill, width and opacity"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "annot-props.fontSize",
+      "label": "Size",
+      "surface": "panel",
+      "defined": "apps/pdf/src/app/components/panels/AnnotationProperties.svelte",
+      "manual": true,
+      "tests": [
+        "apps/pdf/tests/app/cov-review-style.test.ts › annotation properties change a text box font size"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "annot-props.delete",
+      "label": "Delete",
+      "surface": "panel",
+      "defined": "apps/pdf/src/app/components/panels/AnnotationProperties.svelte",
+      "manual": true,
+      "tests": [
+        "apps/pdf/tests/app/pdf-agent-markup.test.ts › PDF agent draws shapes, text boxes and stamps and removes a named annotation",
+        "e2e/web/pdf-acceptance-undo.spec.ts › PDF check mark undoes, redoes, saves, and after reopening moves and deletes"
+      ],
+      "status": "covered",
+      "note": "Same annotationActions.remove as the agent op and the Delete key; the panel button itself is not clicked."
+    },
+    {
+      "id": "field-props.name",
+      "label": "Name",
+      "surface": "panel",
+      "defined": "apps/pdf/src/app/components/panels/FieldProperties.svelte",
+      "manual": true,
+      "tests": [
+        "apps/pdf/tests/app/svelte-side-panels.test.ts › PDF field properties edit names and flags",
+        "e2e/web/pdf-forms.spec.ts › pdf forms fill, export and flatten"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "field-props.tooltip",
+      "label": "Tooltip",
+      "surface": "panel",
+      "defined": "apps/pdf/src/app/components/panels/FieldProperties.svelte",
+      "manual": true,
+      "tests": [
+        "apps/pdf/tests/engine/forms.test.ts › fills, updates, resets, imports/exports XFDF and flattens",
+        "apps/pdf/tests/app/signed-field-tooltip.test.ts › formActions.update refuses a tooltip change on a signed PDF",
+        "apps/pdf/tests/app/cov-forms-fields.test.ts › field properties set a tooltip, max length, font size and text colour"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "field-props.value",
+      "label": "Value",
+      "surface": "panel",
+      "defined": "apps/pdf/src/app/components/panels/FieldProperties.svelte",
+      "manual": true,
+      "tests": [
+        "apps/pdf/tests/app/formScripts.test.ts › recalculates on fill, reset and undo once enabled"
+      ],
+      "status": "covered",
+      "note": "Same formActions.setValue as the fill controls."
+    },
+    {
+      "id": "field-props.options",
+      "surface": "panel",
+      "defined": "apps/pdf/src/app/components/panels/FieldProperties.svelte",
+      "manual": true,
+      "tests": [
+        "apps/pdf/tests/app/cov-forms-fields.test.ts › field properties replace a choice field options list"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "field-props.flags",
+      "surface": "panel",
+      "defined": "apps/pdf/src/app/components/panels/FieldProperties.svelte",
+      "manual": true,
+      "tests": [
+        "apps/pdf/tests/app/svelte-side-panels.test.ts › PDF field properties edit names and flags"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "field-props.maxLen",
+      "label": "Max length",
+      "surface": "panel",
+      "defined": "apps/pdf/src/app/components/panels/FieldProperties.svelte",
+      "manual": true,
+      "tests": [
+        "apps/pdf/tests/app/cov-forms-fields.test.ts › field properties set a tooltip, max length, font size and text colour"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "field-props.fontSize",
+      "label": "Size",
+      "surface": "panel",
+      "defined": "apps/pdf/src/app/components/panels/FieldProperties.svelte",
+      "manual": true,
+      "tests": [
+        "apps/pdf/tests/engine/forms.test.ts › fills, updates, resets, imports/exports XFDF and flattens",
+        "apps/pdf/tests/app/cov-forms-fields.test.ts › field properties set a tooltip, max length, font size and text colour"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "field-props.textColor",
+      "label": "Colour",
+      "surface": "panel",
+      "defined": "apps/pdf/src/app/components/panels/FieldProperties.svelte",
+      "manual": true,
+      "tests": [
+        "apps/pdf/tests/app/cov-forms-fields.test.ts › field properties set a tooltip, max length, font size and text colour"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "field-props.border",
+      "label": "Border",
+      "surface": "panel",
+      "defined": "apps/pdf/src/app/components/panels/FieldProperties.svelte",
+      "manual": true,
+      "tests": [
+        "apps/pdf/tests/app/cov-forms-fields.test.ts › field properties set and clear the border and background colours"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "field-props.background",
+      "label": "Background",
+      "surface": "panel",
+      "defined": "apps/pdf/src/app/components/panels/FieldProperties.svelte",
+      "manual": true,
+      "tests": [
+        "apps/pdf/tests/engine/forms.test.ts › fills, updates, resets, imports/exports XFDF and flattens",
+        "apps/pdf/tests/app/cov-forms-fields.test.ts › field properties set and clear the border and background colours"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "field-props.delete",
+      "label": "Delete field",
+      "surface": "panel",
+      "defined": "apps/pdf/src/app/components/panels/FieldProperties.svelte",
+      "manual": true,
+      "tests": [
+        "apps/pdf/tests/app/pdf-agent-form-fields.test.ts › PDF agent edits, deletes, resets and flattens fields"
+      ],
+      "status": "covered",
+      "note": "Same formActions.remove via the agent op (deleted, undo restores); the panel button itself is not clicked."
+    },
+    {
+      "id": "properties-panel.image-geometry",
+      "surface": "panel",
+      "defined": "apps/pdf/src/app/components/panels/PropertiesPanel.svelte",
+      "manual": true,
+      "tests": [
+        "apps/pdf/tests/app/cov-edit-object-ribbon.test.ts › editing X, Y, width and height moves and sizes the picture, each one undo step"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "signatures-panel.validate",
+      "surface": "panel",
+      "defined": "apps/pdf/src/app/components/panels/SignaturesPanel.svelte",
+      "manual": true,
+      "tests": [
+        "e2e/web/pdf-signatures.spec.ts › pdf digital signatures survive save and validate",
+        "apps/pdf/tests/app/svelte-side-panels.test.ts › PDF signatures panel verifies a real signed file"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "status.signed",
+      "label": "Signed",
+      "surface": "status-bar",
+      "defined": "apps/pdf/src/app/components/StatusBar.svelte",
+      "manual": true,
+      "tests": [],
+      "status": "exempt",
+      "note": "opens the Signatures panel like ribbon.protect.validate; its validation is tracked as signatures-panel.validate (the badge visibility is asserted in pdf-signatures.spec.ts)"
+    },
+    {
+      "id": "decoration.select",
+      "surface": "stage",
+      "defined": "apps/pdf/src/web-svelte/DecorationSelection.svelte",
+      "manual": true,
+      "tests": [
+        "apps/pdf/tests/app/pdf-decoration-stage.test.ts › PDF mounted decoration groups select across pages"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "decoration.remove",
+      "surface": "stage",
+      "defined": "apps/pdf/src/web-svelte/DecorationSelection.svelte",
+      "manual": true,
+      "tests": [
+        "apps/pdf/tests/app/pdf-decoration-stage.test.ts › PDF mounted decoration groups select across pages",
+        "e2e/web/pdf-decoration-removal.spec.ts › can be selected and removed while retaining the other group"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "heading-outline.navigate",
+      "surface": "panel",
+      "defined": "apps/pdf/src/web-svelte/HeadingOutline.svelte",
+      "manual": true,
+      "tests": [
+        "apps/pdf/tests/app/pdf-heading-panel.test.ts › PDF bookmark fallback navigates to heading geometry without changing document bytes",
+        "e2e/web/pdf-heading-outline.spec.ts › PDF generated heading navigation is nested, rejects running headers and leaves saved bookmarks and bytes intact"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "xfa-warning.respond",
+      "label": "Save this XFA form?",
+      "surface": "dialog",
+      "defined": "apps/pdf/src/web-svelte/XfaWarning.svelte",
+      "manual": true,
+      "tests": [
+        "e2e/web/pdf-xfa-warning.spec.ts › PDF XFA user-save cancellation preserves the draft"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "password.unlock",
+      "label": "Password required",
+      "surface": "dialog",
+      "defined": "apps/pdf/src/app/components/dialogs/PasswordDialog.svelte",
+      "manual": true,
+      "tests": [
+        "apps/pdf/tests/app/svelte-remaining-dialogs.test.ts › PDF password dialog retries an encrypted file"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "stage.follow-link",
+      "surface": "stage",
+      "defined": "apps/pdf/src/app/components/stage/LinkLayer.svelte",
+      "manual": true,
+      "tests": [
+        "apps/pdf/tests/app/page-layers.test.ts › PDF page links preserve zoomed hit boxes and navigate their targets"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "stage.fill-field",
+      "surface": "stage",
+      "defined": "apps/pdf/src/app/components/stage/FormFillControl.svelte",
+      "manual": true,
+      "tests": [
+        "apps/pdf/tests/app/page-layers.test.ts › PDF form choices and text drafts retain their values",
+        "e2e/web/pdf-forms.spec.ts › pdf forms fill, export and flatten"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "stage.move-annotation",
+      "surface": "stage",
+      "defined": "apps/pdf/src/app/components/stage/AnnotLayer.svelte",
+      "manual": true,
+      "tests": [
+        "apps/pdf/tests/app/page-layers.test.ts › PDF annotations move, resize and edit with undo",
+        "e2e/web/pdf-acceptance-undo.spec.ts › PDF check mark undoes, redoes, saves, and after reopening moves and deletes"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "stage.text-select",
+      "surface": "stage",
+      "defined": "apps/pdf/src/app/components/stage/TextLayer.svelte",
+      "manual": true,
+      "tests": [
+        "apps/pdf/tests/app/page-layers.test.ts › PDF text and redaction selections use semantic colours"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "find.query",
+      "label": "Search this PDF…",
+      "surface": "find-bar",
+      "defined": "apps/pdf/src/app/components/FindBar.svelte",
+      "manual": true,
+      "tests": [
+        "apps/pdf/tests/app/pdf-find-mobile.test.ts › PDF Find searches real text again after query, option and document changes",
+        "e2e/web/pdf-convert.spec.ts › pdf OCR adds a searchable text layer using self-hosted assets"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "welcome.new",
+      "label": "New blank PDF",
+      "surface": "home",
+      "defined": "apps/pdf/src/app/components/WelcomeScreen.svelte",
+      "manual": true,
+      "tests": [
+        "apps/pdf/tests/app/pdf-file-commands.test.ts › PDF welcome actions ask the host to create and open documents",
+        "e2e/web/pdf-acceptance-view.spec.ts › PDF File New opens a blank tab beside a dirty PDF and its saved page reopens"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "welcome.open",
+      "label": "Open PDF",
+      "surface": "home",
+      "defined": "apps/pdf/src/app/components/WelcomeScreen.svelte",
+      "manual": true,
+      "tests": [
+        "apps/pdf/tests/app/pdf-file-commands.test.ts › PDF welcome actions ask the host to create and open documents"
+      ],
+      "status": "covered",
+      "note": "asserts the open request reaches the host; the opening itself is file.open"
+    },
+    {
+      "id": "ai.selection-ask",
+      "surface": "ai",
+      "defined": "apps/pdf/src/app/components/ai/PdfAgentActions.svelte",
+      "manual": true,
+      "tests": [
+        "apps/pdf/tests/app/pdf-agent-entry-controls.test.ts › PDF native selection Ask AI preserves captured text after focus without sending",
+        "apps/pdf/tests/app/pdf-agent-entry-runtime.test.ts › mounted PDF Ask AI composes its captured native scope",
+        "e2e/web/pdf-acceptance-ai.spec.ts › PDF Ask AI on a text selection keeps the captured selection as scope"
+      ],
+      "status": "covered"
+    }
+  ]
+}

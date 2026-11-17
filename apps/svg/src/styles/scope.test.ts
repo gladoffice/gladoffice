@@ -46,9 +46,11 @@ describe('editor styles', () => {
         [],
       )
       const properties = [...css.matchAll(/(?<![\w-])(--[\w-]+)\s*:/g)].map((match) => match[1])
-      // the shared File row's own hook (packages/ui/src/file-menu.css) is the one exception
+      // the exceptions: the shared File row's own hook (packages/ui/src/file-menu.css) and
+      // the suite's accent, which every editor sets to its kind colour (shell.md, UI consistency)
+      const allowed = ['--file-row-gap', '--accent', '--accent-dark']
       expect(
-        properties.filter((name) => !name!.startsWith('--svg-') && name !== '--file-row-gap'),
+        properties.filter((name) => !name!.startsWith('--svg-') && !allowed.includes(name!)),
       ).toEqual([])
     }
   })
@@ -58,6 +60,9 @@ describe('editor styles', () => {
     expect(themeCss).toContain('--svg-accent: var(--kind-svg-accent,')
     expect(themeCss).toContain('--svg-accent-hover: var(--kind-svg-accent-hover,')
     expect(themeCss).toContain('--svg-on-accent: var(--kind-svg-on-accent,')
+    // the suite's accent is the kind colour too: the shared focus ring takes it
+    expect(themeCss).toContain('--accent: var(--kind-svg-accent);')
+    expect(themeCss).toContain('--accent-dark: var(--kind-svg-accent-hover);')
     // the shell's accent appears only as the fallback, and no second amber remains
     expect(globalCss).not.toMatch(/var\(--accent(-dark|-soft)?\)/)
     expect(`${globalCss}${themeCss}`).not.toMatch(/--svg-amber/)
@@ -90,13 +95,18 @@ describe('editor styles', () => {
     const code = Object.values(sources).join('\n')
     // classes built from a value: is-tool-<tool>, ui-icon-<icon>, is-drop-<place>, is-<tone>
     const built = /^(is-tool-|ui-icon-|is-drop-|is-(info|warning|error)$)/
+    // the shared File button and Quick access, which the blanket button rule leaves alone
+    const shared = new Set(['gladoffice-file-menu-trigger', 'gladoffice-quick-access-button'])
     const classes = new Set(
       [...globalCss.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/\.([a-zA-Z][\w-]*)/g)]
         .map((match) => match[1]!)
         .filter((name) => !/^\d/.test(name)),
     )
     const unused = [...classes].filter(
-      (name) => !built.test(name) && !new RegExp(`(?<![\\w-])${name}(?![\\w-])`).test(code),
+      (name) =>
+        !built.test(name) &&
+        !shared.has(name) &&
+        !new RegExp(`(?<![\\w-])${name}(?![\\w-])`).test(code),
     )
     expect(unused).toEqual([])
   })

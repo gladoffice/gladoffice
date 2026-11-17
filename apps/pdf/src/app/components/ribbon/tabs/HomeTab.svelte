@@ -55,6 +55,7 @@
   <RibbonButton
     icon={Hand}
     label={t('ribbon.home.hand')}
+    command="ribbon.home.hand"
     hint={t('ribbon.hints.hand')}
     active={tool === 'hand'}
     onclick={() => setTool('hand')}
@@ -63,6 +64,7 @@
   <RibbonButton
     icon={MousePointer2}
     label={t('ribbon.home.select')}
+    command="ribbon.home.select"
     hint={t('ribbon.hints.select')}
     active={tool === 'select'}
     onclick={() => setTool('select')}
@@ -71,29 +73,31 @@
   <RibbonMenuButton
     icon={ZoomIn}
     label={t('ribbon.home.zoom')}
+    command="ribbon.home.zoom"
     hint={`${t('ribbon.hints.zoom')} (${Math.round(zoom * 100)}%)`}
     disabled={d}
     testId="home-zoom"
     entries={[
-      { label: t('ribbon.home.zoomIn'), onSelect: zoomIn, testId: 'zoom-in' },
-      { label: t('ribbon.home.zoomOut'), onSelect: zoomOut, testId: 'zoom-out' },
+      { label: t('ribbon.home.zoomIn'), command: 'ribbon-menu.home.zoomIn', onSelect: zoomIn, testId: 'zoom-in' },
+      { label: t('ribbon.home.zoomOut'), command: 'ribbon-menu.home.zoomOut', onSelect: zoomOut, testId: 'zoom-out' },
       'separator',
       {
-        label: t('ribbon.home.fitWidth'),
+        label: t('ribbon.home.fitWidth'), command: 'ribbon-menu.home.fitWidth',
         checked: zoomMode === 'fit-width',
         onSelect: () => setZoomMode('fit-width'),
         testId: 'zoom-fit-width',
       },
       {
-        label: t('ribbon.home.fitPage'),
+        label: t('ribbon.home.fitPage'), command: 'ribbon-menu.home.fitPage',
         checked: zoomMode === 'fit-page',
         onSelect: () => setZoomMode('fit-page'),
         testId: 'zoom-fit-page',
       },
-      { label: t('ribbon.home.actualSize'), onSelect: () => setZoom(1), testId: 'zoom-actual' },
+      { label: t('ribbon.home.actualSize'), command: 'ribbon-menu.home.actualSize', onSelect: () => setZoom(1), testId: 'zoom-actual' },
       'separator',
       ...ZOOM_STEPS.map((step) => ({
         label: `${Math.round(step * 100)}%`,
+        command: `ribbon-menu.home.zoomStep.${Math.round(step * 100)}`,
         checked: zoomMode !== 'fit-width' && zoomMode !== 'fit-page' && step === zoom,
         onSelect: () => setZoom(step),
       })),
@@ -102,6 +106,7 @@
   <RibbonButton
     icon={Search}
     label={t('ribbon.home.search')}
+    command="ribbon.home.search"
     hint={t('ribbon.hints.search')}
     disabled={d}
     active={findOpen}
@@ -113,6 +118,7 @@
   <RibbonButton
     icon={Plus}
     label={t('ribbon.layout.insert')}
+    command="ribbon.layout.insert"
     hint={t('ribbon.hints.insert')}
     disabled={d}
     onclick={() => openDialog('addFiles', { mode: 'insert' })}
@@ -121,6 +127,7 @@
   <RibbonMenuButton
     icon={RotateCw}
     label={t('ribbon.layout.rotate')}
+    command="ribbon.layout.rotate"
     hint={t('ribbon.hints.rotate')}
     disabled={d}
     testId="home-rotate"
@@ -129,6 +136,7 @@
   <RibbonButton
     icon={Trash2}
     label={t('ribbon.layout.delete')}
+    command="ribbon.layout.delete"
     hint={t('ribbon.hints.delete')}
     disabled={d || pageCount <= 1}
     onclick={() => openDialog('deletePages')}
@@ -139,6 +147,7 @@
   <RibbonButton
     icon={Combine}
     label={t('ribbon.home.combine')}
+    command="ribbon.home.combine"
     hint={t('ribbon.hints.combine')}
     onclick={() => openDialog('addFiles', { mode: 'create' })}
     testId="home-combine"
@@ -148,6 +157,7 @@
   <RibbonButton
     icon={Minimize2}
     label={t('ribbon.layout.compress')}
+    command="ribbon.layout.compress"
     hint={t('ribbon.hints.compress')}
     disabled={d}
     onclick={() => openDialog('compress')}
@@ -156,6 +166,7 @@
   <RibbonButton
     icon={FileText}
     label={t('ribbon.home.toWord')}
+    command="ribbon.home.toWord"
     hint={t('ribbon.hints.toWord')}
     disabled={d}
     onclick={() => void convertActions.toOffice('docx')}
@@ -166,6 +177,7 @@
   <RibbonButton
     icon={SquarePen}
     label={t('ribbon.tabs.edit')}
+    command="ribbon.tabs.edit"
     hint={t('ribbon.hints.edit')}
     onclick={openEditTab}
     testId="home-edit"
@@ -175,6 +187,7 @@
   <RibbonButton
     icon={Highlighter}
     label={t('ribbon.home.highlight')}
+    command="ribbon.home.highlight"
     hint={t('ribbon.hints.highlight')}
     disabled={d}
     active={tool === 'highlight'}
@@ -184,6 +197,7 @@
   <RibbonButton
     icon={StickyNote}
     label={t('ribbon.home.comment')}
+    command="ribbon.home.comment"
     hint={t('ribbon.hints.comment')}
     disabled={d}
     active={tool === 'note'}
@@ -193,6 +207,7 @@
   <RibbonButton
     icon={PenLine}
     label={t('ribbon.home.pen')}
+    command="ribbon.home.pen"
     hint={t('ribbon.hints.pen')}
     disabled={d}
     active={tool === 'ink'}
@@ -204,6 +219,7 @@
   <RibbonButton
     icon={FormInput}
     label={t('ribbon.home.fill')}
+    command="ribbon.home.fill"
     hint={t('ribbon.hints.fill')}
     disabled={d}
     active={tool === 'textbox'}
@@ -213,6 +229,7 @@
   <RibbonButton
     icon={Signature}
     label={t('ribbon.home.sign')}
+    command="ribbon.home.sign"
     hint={t('ribbon.hints.sign')}
     disabled={d}
     onclick={() => openDialog('quickSign')}

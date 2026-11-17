@@ -1,0 +1,3380 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Piano Sonata No.17 Tempest, Op.31 No.2 — III",
+  "composer": "Ludwig van Beethoven",
+  "composerDeath": "1827-03-26",
+  "firstPublicationYear": 1802,
+  "pd": {
+    "owner_death_cutoff": 1955,
+    "owner_publication_cutoff": 1930,
+    "provisional_eligible": true,
+    "verified": true,
+    "reference_urls": [
+      "https://imslp.org/wiki/Piano_Sonata_No.17,_Op.31_No.2_(Beethoven,_Ludwig_van)",
+      "https://imslp.org/wiki/Category:Beethoven,_Ludwig_van"
+    ],
+    "composer_source_url": "https://imslp.org/wiki/Category:Beethoven,_Ludwig_van",
+    "composer_death_verified": true,
+    "publication_statement": "1802",
+    "publication_verified": true,
+    "publication_cutoff_inclusive": true,
+    "owner_rule_recheck_2026_10_24": {
+      "publication_year_or_upper_bound": 1802,
+      "publication_pass": true,
+      "composer_death_pass": true,
+      "contributors_require_separate_review": true
+    }
+  },
+  "period": "classical-era",
+  "source": {
+    "url": "https://musescore.com/score/6360575",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 6360575; Beethoven - Sonata Op. 31 No. 17 - 3rd Movement - Tempest; original archive mxl/4/16/QmeDASLRDvYVeroFT8dJHMQJMGCDgzy9DRSem6y6M8jSrT.mxl; source measure ordinals 1-400 of 400"
+  },
+  "credits": [
+    "Ludwig van Beethoven",
+    "PDMX v9 / MuseScore 6360575; Beethoven - Sonata Op. 31 No. 17 - 3rd Movement - Tempest; original archive mxl/4/16/QmeDASLRDvYVeroFT8dJHMQJMGCDgzy9DRSem6y6M8jSrT.mxl; source measure ordinals 1-400 of 400",
+    "https://musescore.com/score/6360575"
+  ],
+  "sourceRecord": "Piano Sonata No.17 Tempest, Op.31 No.2 — III\nComposer: Ludwig van Beethoven\nComposer dates: 1770-12-16 – 1827-03-26\nOwner date rule: death at least70years ago; first publication1930 or earlier (inclusive).\nFirst publication: 1802; documented publication upper bound: None\nPublication statement: 1802\nDate recheck: {\"publication_year_or_upper_bound\": 1802, \"publication_pass\": true, \"composer_death_pass\": true, \"contributors_require_separate_review\": true}\nReferences: https://imslp.org/wiki/Piano_Sonata_No.17,_Op.31_No.2_(Beethoven,_Ludwig_van), https://imslp.org/wiki/Category:Beethoven,_Ludwig_van\n\nSTATUS: needs review — 552 unexplained importer deviations; source/native comparison 99 difference rows; printed-score and human review incomplete.\n\nCHOSEN INPUT\nInput: sources/beethoven-tempest-3/beethoven-tempest-3.musicxml\nEncoding licence text: CC0 1.0 Universal\nLicence URL: https://creativecommons.org/publicdomain/zero/1.0/\nSource URL: https://musescore.com/score/6360575\nEdition: PDMX v9 / MuseScore 6360575; Beethoven - Sonata Op. 31 No. 17 - 3rd Movement - Tempest; original archive mxl/4/16/QmeDASLRDvYVeroFT8dJHMQJMGCDgzy9DRSem6y6M8jSrT.mxl; source measure ordinals 1-400 of 400\nSelection: whole source movement/piece: measure ordinals 1-400 of 400; all retained note XML unchanged; only inherited source attributes copied at section start\nNotes originate only from this programmatically converted file. No manual note/bar/tempo correction.\nPDMX dataset/collection rights review: ASSET-MODIFICATIONS.md, PDMX rights review; collection CC BY is not the score licence.\nExact per-score fields: {\"metadata\": \"./metadata/7/6360575.json\", \"mxl\": \"./mxl/4/16/QmeDASLRDvYVeroFT8dJHMQJMGCDgzy9DRSem6y6M8jSrT.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\", \"subset:no_license_conflict\": \"True\", \"rating\": \"4.73\", \"n_ratings\": \"61\", \"n_views\": \"1884\", \"n_tracks\": \"1\", \"song_length.bars\": \"494\", \"song_length.seconds\": \"208.40579709864284\", \"n_notes\": \"4822\"}\nRaw internal rights fields: []\nRaw part/staff counts and first/last measures: {\"parts\": [{\"id\": \"P1\", \"name\": \"Piano\", \"instrument\": \"Piano\", \"gm\": \"1\"}], \"bars\": [400], \"staves\": [2], \"pitched_notes\": 3870, \"first\": [{\"number\": \"0\", \"key\": \"-1\", \"mode\": null, \"time\": [\"3\", \"8\"], \"pitched_notes\": 3, \"pitches\": [{\"step\": \"A\", \"octave\": \"4\"}, {\"step\": \"F\", \"octave\": \"5\"}, {\"step\": \"E\", \"octave\": \"5\"}], \"durations\": [\"12\", \"12\", \"12\", \"24\", \"12\"], \"words\": [\"Allegretto\"]}], \"last\": [{\"number\": \"399\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 1, \"pitches\": [{\"step\": \"D\", \"octave\": \"2\"}], \"durations\": [\"24\", \"24\", \"24\", \"24\"], \"words\": [\"20\"]}]}\n\nCONVERSION / PLAYBACK\nImported measures: 400\nMain importer report: import-report.jsonl; all 552 entries remain unexplained.\nCategory counts: {\"a\": 0, \"b\": 552, \"total\": 552, \"imported\": true}\nClassification: deviation-classification.json; a=notation-only without pitch/rhythm impact; b=affects/may affect playback. Triage is not human explanation.\nSource/native: conversion-differences.json, 99 difference rows / 3558 exact event matches.\nSecond permitted encoding: no verified independent original encoding selected; comparison pending/unavailable.\nFirst/last source XML events above are machine reads, not a completed printed-scan comparison.\nPreview: ../../previews/beethoven-tempest-3.mp3;30seconds stereo; main-checkout music-core; requested compression/loudnorm chain.\nGlobal import result: {\"bpm\": 103.5, \"key\": \"F major\", \"timeSig\": [3, 8]}\nNative track timbres/mix: [{\"id\": \"track1\", \"name\": \"Piano 1\", \"preset\": \"piano\", \"pan\": 0}, {\"id\": \"track2\", \"name\": \"Piano 2\", \"preset\": \"piano\", \"pan\": 0}]\n\nPRINTED REFERENCE\nFile: IMSLP419638\nExact listing licence: Public Domain\nListing URL: https://imslp.org/wiki/Piano_Sonata_No.17,_Op.31_No.2_(Beethoven,_Ludwig_van)\nLocal scan: sources/beethoven-tempest-3/scan.pdf\nScan download: None\nBibliographic listing: Complete Score (scan) (Preview) *#419638 - 3.26MB, 20 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/V - 2971×⇩ - Piupianissimo PDF scanned by Piupianissimo Piupianissimo (2016/4/17) Complete Score (Preview) *#51737 - 2.58MB, 20 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/V - 67286×⇩ - Piupianissimo PDF scanned by D-Mbs Piupianissimo (2010/1/1) Complete Score (Preview) *#994722 - 1.59MB, 20 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/V - 111×⇩ - M.kowalski49 PDF scanned by Unknown M.kowalski49 (2025/10/6) Publisher. Info. Ludwig van Beethovens Werke, Serie 16:Sonaten für das Pianoforte, No.140 (pp.69-88)Leipzig: Breitkopf und Härtel, n.d.[1862]. Plate B.140. Reprinted New York: E.F. Kalmus, n.d.[1933–70]. - #419638 Copyright Public Domain [tag/del/mrg] Misc. Notes scan: score scanned at 600dpi (High Quality Scanning)D-Mbs: Originally scanned at about 160dpi, converted to 600dpi monochrome.Complete Score is 9 x 12 scan, scanned in from newer source at 600dpi (file #994722) Purchase Javascript is required for this feature.JGINITsearchbars['419638']={\"isbn\":{\"isbnarr\":[{\"text\":\"Kalmus\\/Alfred (reprint)\",\"isbn\":\"ASIN:0769240437\"}]}};\n\nCANDIDATES IN REQUIRED ORDER\nTier3 PDMX: https://musescore.com/score/6008001\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[30]; parts=Trumpet\nPer-score licence facts: {\"metadata\": \"./metadata/0/6008001.json\", \"mxl\": \"./mxl/1/18/QmbEdqPmV5Zg4NSJAbSdQjhwPz7PABu4uzmKovCTAS5HqY.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5942666\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Piano Sonata; measures=[725]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/6/5942666.json\", \"mxl\": \"./mxl/14/30/QmWL2ZNKrCH5t17nQQpmEFtt87arxLG1cWbCcWi5fPJm57.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/34126\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[173, 173]; parts=Piano, Piano\nPer-score licence facts: {\"metadata\": \"./metadata/2/34126.json\", \"mxl\": \"./mxl/14/54/QmWyEhtrtPbp21hj4EKNUKeZV5iaC8UBZqb8nrGPXHUX7U.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/6360575\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Chosen whole encoding/section; licence field and conflict flag verified; original part/staff inventory and all retained note XML recorded. Printed comparison remains unapproved.\nPer-score licence facts: {\"metadata\": \"./metadata/7/6360575.json\", \"mxl\": \"./mxl/4/16/QmeDASLRDvYVeroFT8dJHMQJMGCDgzy9DRSem6y6M8jSrT.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5872761\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Piano Sonata; measures=[735]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/3/5872761.json\", \"mxl\": \"./mxl/5/45/QmfTay8GXcRMsKYbHGzGzUYHPiGuTWmWpynBWycMZGvcYB.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier5 IMSLP printed scan / OMR: https://imslp.org/wiki/Piano_Sonata_No.17,_Op.31_No.2_(Beethoven,_Ludwig_van)\nLicence text: Public Domain; licence URL: https://imslp.org/wiki/Piano_Sonata_No.17,_Op.31_No.2_(Beethoven,_Ludwig_van)\nDecision: selected as printed reference; musical section and note comparison remain to be completed\n",
+  "encoding": {
+    "batch": "top200",
+    "score": "top200/beethoven-tempest-3.gladmusic",
+    "input": null,
+    "method": "ready machine-readable encoding; no OMR"
+  },
+  "review": {
+    "ownerDecision": "2026-10-26",
+    "batch": "top200",
+    "status": "pending",
+    "scoreIssues": [],
+    "deviations": [
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 1,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 2,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 3,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 4,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 5,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 6,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 7,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 8,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 9,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 10,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 11,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 12,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 13,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 14,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 15,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 17,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 18,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 19,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 20,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 21,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 22,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 23,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 23,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 24,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 25,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 26,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 27,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 27,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 29,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 30,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 31,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 31,
+        "what": "voice 1 beyond four voices per staff"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 32,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 33,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 34,
+        "what": "voice 1 beyond four voices per staff"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 34,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 35,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 36,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 37,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 38,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 39,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 40,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 41,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 42,
+        "what": "voice 1 beyond four voices per staff"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 42,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 43,
+        "what": "voice 1 beyond four voices per staff"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 47,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 48,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 48,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 49,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 50,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 51,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 55,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 55,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 56,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 56,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 57,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 58,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 59,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 60,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 61,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 62,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 63,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 64,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 65,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 66,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 67,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 68,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 70,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 72,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 74,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 75,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 76,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 78,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 95,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 96,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 97,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 98,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 99,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 100,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 101,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 102,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 103,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 104,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 105,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 106,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 107,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 108,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 109,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 110,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 111,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 112,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 113,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 114,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 115,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 116,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 117,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 119,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 120,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 121,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 122,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 123,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 124,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 125,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 127,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 128,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 129,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 130,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 131,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 132,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 133,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 135,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 136,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 137,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 138,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 138,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 139,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 140,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 141,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 142,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 143,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 144,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 145,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 147,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 148,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 149,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 150,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 151,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 152,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 153,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 154,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 155,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 156,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 157,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 158,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 168,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 169,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 170,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 171,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 172,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 174,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 175,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 176,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 177,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 178,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 179,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 180,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 181,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 182,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 183,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 184,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 185,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 187,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 188,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 189,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 190,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 191,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 192,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 193,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 194,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 195,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 196,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 197,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 198,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 201,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 203,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 205,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 207,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 209,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 215,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 216,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 217,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 218,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 219,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 220,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 221,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 222,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 223,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 224,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 225,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 226,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 227,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 228,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 229,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 231,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 232,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 233,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 234,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 235,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 236,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 237,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 238,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 239,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 240,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 241,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 242,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 243,
+        "what": "voice 1 beyond four voices per staff"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 243,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 244,
+        "what": "voice 1 beyond four voices per staff"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 244,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 245,
+        "what": "voice 1 beyond four voices per staff"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 245,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 246,
+        "what": "voice 1 beyond four voices per staff"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 246,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 247,
+        "what": "voice 1 beyond four voices per staff"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 247,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 248,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 249,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 250,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 251,
+        "what": "voice 1 beyond four voices per staff"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 251,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 252,
+        "what": "voice 1 beyond four voices per staff"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 252,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 253,
+        "what": "voice 1 beyond four voices per staff"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 253,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 254,
+        "what": "voice 1 beyond four voices per staff"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 254,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 255,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 256,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 257,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 258,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 259,
+        "what": "voice 1 beyond four voices per staff"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 259,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 260,
+        "what": "voice 1 beyond four voices per staff"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 260,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 261,
+        "what": "voice 1 beyond four voices per staff"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 261,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 262,
+        "what": "voice 1 beyond four voices per staff"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 262,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 263,
+        "what": "voice 1 beyond four voices per staff"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 263,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 264,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 265,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 266,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 267,
+        "what": "voice 1 beyond four voices per staff"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 267,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 268,
+        "what": "voice 1 beyond four voices per staff"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 268,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 269,
+        "what": "voice 1 beyond four voices per staff"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 269,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 270,
+        "what": "voice 1 beyond four voices per staff"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 270,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 271,
+        "what": "voice 1 beyond four voices per staff"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 275,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 276,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 276,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 277,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 278,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 283,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 284,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 284,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 285,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 286,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 287,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 288,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 289,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 290,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 291,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 292,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 293,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 294,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 296,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 297,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 298,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 300,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 302,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 303,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 304,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 306,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 323,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 324,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 325,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 326,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 327,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 332,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 333,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 334,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 335,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 351,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 352,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 353,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 354,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 355,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 356,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 357,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 359,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 360,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 361,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 362,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 363,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 364,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 365,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 367,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 368,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 369,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 370,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 371,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 372,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 373,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 373,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 374,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 375,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 376,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 377,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 377,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 378,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 379,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 380,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 381,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 384,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 385,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 386,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 387,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 388,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 389,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 391,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 392,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 393,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 394,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 395,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 396,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 397,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 398,
+        "what": "voice 1 beyond four voices per staff"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 31,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 34,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 43,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 44,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 45,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 46,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 49,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 99,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 100,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 101,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 107,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 108,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 109,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 110,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 173,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 174,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 177,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 181,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 185,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 243,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 244,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 245,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 246,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 247,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 251,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 252,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 253,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 254,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 259,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 260,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 261,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 262,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 263,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 267,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 268,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 269,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 271,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 273,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 277,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 308,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 350,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 358,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 364,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 364,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 372,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 372,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 376,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 376,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 380,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 380,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 384,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 398,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 398,
+        "what": "unsupported or incomplete tuplet flattened to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 398,
+        "what": "overlapping events in one voice moved after the preceding event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 398,
+        "what": "event timing rounded or clipped to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 399,
+        "what": "unsupported or incomplete tuplet flattened to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 399,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 4,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 8,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 9,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 10,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 11,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 12,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 13,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 14,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 15,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 17,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 18,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 19,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 20,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 21,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 22,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 23,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 25,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 26,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 27,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 29,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 30,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 49,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 50,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 57,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 58,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 59,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 60,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 61,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 62,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 71,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 72,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 73,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 77,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 78,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 99,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 119,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 120,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 121,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 124,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 125,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 126,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 127,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 135,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 139,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 143,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 145,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 147,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 149,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 154,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 158,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 161,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 163,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 165,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 169,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 170,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 171,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 172,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 173,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 174,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 175,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 176,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 177,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 178,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 179,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 180,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 181,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 182,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 183,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 184,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 185,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 186,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 187,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 188,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 189,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 190,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 191,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 192,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 193,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 194,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 195,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 196,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 197,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 198,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 199,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 211,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 215,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 218,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 222,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 223,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 224,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 225,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 226,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 227,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 228,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 229,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 231,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 232,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 233,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 234,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 235,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 236,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 237,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 238,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 239,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 240,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 241,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 242,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 247,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 255,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 263,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 277,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 278,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 285,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 286,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 287,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 288,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 289,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 290,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 299,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 300,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 301,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 305,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 306,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 327,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 328,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 329,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 330,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 331,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 335,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 336,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 337,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 338,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 339,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 340,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 341,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 342,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 343,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 344,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 345,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 346,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 347,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 351,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 354,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 358,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 359,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 360,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 361,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 362,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 363,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 364,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 365,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 367,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 368,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 369,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 370,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 371,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 372,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 373,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 375,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 376,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 377,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 379,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 380,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 381,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 386,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 387,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 388,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 389,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 390,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 391,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 392,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 393,
+        "what": "colliding pedal; last mark used"
+      }
+    ]
+  },
+  "presentation": [
+    {
+      "field": "title",
+      "from": "Piano Sonata No.17 Tempest, Op.31 No.2 — III · NEEDS REVIEW",
+      "to": "Tempest Sonata — Piano Sonata No. 17, Op. 31 No. 2, III"
+    },
+    { "field": "composer", "from": null, "to": "Ludwig van Beethoven" },
+    {
+      "field": "key",
+      "from": "F major",
+      "to": "D minor",
+      "why": "the Tempest Sonata is in D minor"
+    }
+  ]
+}

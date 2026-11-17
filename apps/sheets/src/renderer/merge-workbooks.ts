@@ -13,6 +13,7 @@
  * sheets/files that don't exist here, and cross-file reference resolution is
  * its own feature.
  */
+import { beginUndoBatch } from './undo-batch'
 import { CellValueType, ICommandService } from '@univerjs/core'
 import type { ICellData, IRange, Nullable } from '@univerjs/core'
 import { AddWorksheetMergeCommand, InsertSheetCommand } from '@univerjs/sheets'
@@ -214,10 +215,18 @@ async function mergeSourcesIntoCurrent(
     const taken = new Set<string>(workbook.getSheets().map((sheet) => sheet.getSheetName()))
     const sheetNames: string[] = []
     let importedSheets = 0
+    // Read every source sheet first, then write them all in one undo batch: one Undo
+    // takes the whole merge back (the writes yield only between their own commands).
+    const reads: Awaited<ReturnType<typeof readSourceSheet>>[] = []
     for (const file of sources) {
       for (const sheetMeta of file.sheets) {
         setMessage(t('appMergeWorkbooksReading', { file: file.name, sheet: sheetMeta.name }))
-        const imported = await readSourceSheet(file, sheetMeta)
+        reads.push(await readSourceSheet(file, sheetMeta))
+      }
+    }
+    const undoBatch = beginUndoBatch(runtime, { userAction: true })
+    try {
+      for (const imported of reads) {
         const name = dedupeSheetName(imported.name, taken)
         taken.add(name)
         sheetNames.push(name)
@@ -286,6 +295,8 @@ async function mergeSourcesIntoCurrent(
         }
         importedSheets += 1
       }
+    } finally {
+      undoBatch.settle()
     }
     setMessage(t('appMergeWorkbooksDone', { sheets: importedSheets, files: sources.length }))
     return { importedSheets, files: sources.length, sheetNames }

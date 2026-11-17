@@ -22,6 +22,7 @@
   import PageRenderer from '../canvas/PageRenderer.svelte'
   import { provideEmbedLive } from '../../embed/preview.svelte'
   import { CalcLive, fieldKey, provideCalcLive } from '../../calc/live.svelte'
+  import { EscapeLock, fullScreenLeft, showEscapeDown, showEscapeUp } from '../show/escape-lock'
   import PageThumbnail from '../canvas/PageThumbnail.svelte'
   import InkLayer from '../show/InkLayer.svelte'
   import { ShowTools, showMove } from '../show/tools.svelte'
@@ -220,14 +221,34 @@
     if (!ui.reading) root.requestFullscreen?.().catch(() => undefined)
     poke()
     const onResize = () => (size = { w: window.innerWidth, h: window.innerHeight })
-    // leaving fullscreen with the browser's own Esc ends the presentation, as Esc does;
-    // with an input focused that Esc is the one that leaves the input (the page never saw
-    // the key): the show goes on in the window (docs/spec/editors/presentation.md)
+    // Escape in full screen (docs/spec/editors/presentation.md, Interactive slides): where
+    // the browser has Keyboard Lock the show locks Escape while full screen, so a short
+    // press reaches the page and a held one leaves full screen (the show goes on); without
+    // it the browser's own Esc leaves full screen: with an input focused that Esc is the one
+    // that leaves the input and the show goes on in the window, otherwise it ends the show
+    const escLock = new EscapeLock()
+    /** a short Escape ends the show on its release (Keyboard Lock only) */
+    let escWaiting = false
     const onFs = () => {
-      if (document.fullscreenElement) return
+      if (document.fullscreenElement) return escLock.lock()
+      const locked = escLock.held
+      escLock.unlock()
+      escWaiting = false
       const active = document.activeElement
-      if (active instanceof HTMLElement && active.closest('[data-show-input]')) active.blur()
-      else exit()
+      const inInput = active instanceof HTMLElement && !!active.closest('[data-show-input]')
+      const left = fullScreenLeft(locked, inInput)
+      if (left === 'leave-input') (active as HTMLElement).blur()
+      else if (left === 'end') exit()
+    }
+    const onKeyUp = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      const end = showEscapeUp(escWaiting, !!document.fullscreenElement)
+      if (escWaiting) {
+        e.preventDefault()
+        e.stopPropagation()
+      }
+      escWaiting = false
+      if (end) exit()
     }
     const onKey = (e: KeyboardEvent) => {
       // a key typed into a number input on the slide is the input's
@@ -265,6 +286,15 @@
       if (long && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) return
       const move = showMove(e.key)
       if (!move) return
+      if (e.key === 'Escape') {
+        const esc = showEscapeDown(escLock.held, e.repeat)
+        if (esc !== 'end') {
+          if (esc === 'wait') escWaiting = true
+          e.preventDefault()
+          e.stopPropagation()
+          return
+        }
+      }
       ;({
         next: forward,
         previous: back,
@@ -278,10 +308,13 @@
     window.addEventListener('resize', onResize)
     document.addEventListener('fullscreenchange', onFs)
     window.addEventListener('keydown', onKey, true)
+    window.addEventListener('keyup', onKeyUp, true)
     return () => {
       window.removeEventListener('resize', onResize)
       document.removeEventListener('fullscreenchange', onFs)
       window.removeEventListener('keydown', onKey, true)
+      window.removeEventListener('keyup', onKeyUp, true)
+      escLock.unlock()
       clearTimeout(hideTimer)
     }
   })
@@ -725,9 +758,9 @@
     position: fixed;
     z-index: 10;
     min-width: 13rem;
-    border-radius: 0.75rem;
+    border-radius: 8px;
     background-color: color-mix(in oklab, var(--color-scrim) 95%, transparent);
-    padding-block: 0.25rem;
+    padding: 4px;
     font-size: 0.875rem;
     line-height: calc(1.25 / 0.875);
     color: var(--color-on-scrim);
@@ -737,8 +770,10 @@
   .menu-item {
     display: block;
     width: 100%;
-    padding-inline: 1rem;
-    padding-block: 0.375rem;
+    border-radius: 5px;
+    padding: 7px 10px;
+    font-size: 13px;
+    line-height: normal;
     text-align: left;
   }
 

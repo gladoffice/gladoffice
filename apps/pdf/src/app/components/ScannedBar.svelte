@@ -30,6 +30,7 @@
     <button
       type="button"
       data-testid="scanned-bar-ocr"
+      data-command="scanned-bar.ocr"
       class="scanned-bar-ocr"
       onclick={() => uiStore.getState().openDialog('ocr')}>{t('ocrBar.action')}</button
     >
@@ -37,6 +38,7 @@
       type="button"
       aria-label={t('common.close')}
       data-testid="scanned-bar-close"
+      data-command="scanned-bar.close"
       class="scanned-bar-close"
       onclick={() => (closedFor = docState.current.sourceGeneration)}
       ><Icon icon={X} size={14} /></button
@@ -48,6 +50,7 @@
   .scanned-bar {
     display: flex;
     flex-shrink: 0;
+    flex-wrap: wrap;
     align-items: center;
     gap: 0.5rem;
     border-bottom-style: solid;
@@ -60,9 +63,10 @@
     color: var(--text);
   }
 
+  /* a narrow bar (phone, Pages panel open) wraps Recognize text below the message */
   .message {
     min-width: 0;
-    flex: 1;
+    flex: 1 1 12rem;
   }
 
   .scanned-bar :global(.scanned-icon) {

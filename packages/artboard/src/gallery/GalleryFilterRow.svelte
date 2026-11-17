@@ -1,6 +1,8 @@
 <!-- SPDX-License-Identifier: Apache-2.0 — From the design editor (same author as GladOffice); see NOTICE. Modified by GladOffice. -->
 <script lang="ts">
   import type { ComponentProps } from 'svelte'
+  import GalleryFilterToggle from '@gladoffice/ui/svelte/GalleryFilterToggle.svelte'
+  import MenuSelect from '@gladoffice/ui/svelte/MenuSelect.svelte'
   import { t } from '../i18n'
   import { TEMPLATE_FACETS } from './facets'
   import ChoiceFilter from './ChoiceFilter.svelte'
@@ -75,6 +77,9 @@
     uses: string[]
     onUsesOpen: () => void
   } = $props()
+
+  const optionLabel = (option: { label: string; raw?: boolean }) =>
+    option.raw ? option.label : t(option.label)
 </script>
 
 <!-- the size, the host's facets in its order, then Made with, Style, Looks and Use -->
@@ -82,28 +87,27 @@
   <SizeFilter options={sizeChoices} bind:value={() => size, (value) => set({ size: value })} />
   {#each facetFilters as { id, filter, options } (id)}
     {#if filter.control === 'select'}
-      <select
-        value={choice(id)}
-        onchange={(event) => setChoice(id, event.currentTarget.value)}
-        aria-label={t(filter.label)}
-        title={t(filter.label)}
-        class="filter-select"
-      >
-        {#each options as option (option.value)}
-          <option value={option.value}>{option.raw ? option.label : t(option.label)}</option>
-        {/each}
-      </select>
+      {@const chosen = options.find((option) => option.value === choice(id))}
+      <!-- a long list (every catalogue language): the shared menu, which no webview cuts off
+           (docs/spec/shell.md, UI consistency) -->
+      <span class="filter-select gladoffice-form" data-filter={id} data-value={choice(id)}>
+        <MenuSelect
+          label={t(filter.label)}
+          tip={t(filter.label)}
+          value={choice(id)}
+          options={() =>
+            options.map((option) => ({ value: option.value, label: optionLabel(option) }))}
+          onPick={(value) => setChoice(id, value)}>{chosen ? optionLabel(chosen) : ''}</MenuSelect
+        >
+      </span>
     {:else if filter.control === 'toggle'}
-      <label class="filter-toggle">
-        <input
-          type="checkbox"
-          checked={choice(id) !== filter.any}
-          onchange={(event) =>
-            setChoice(id, event.currentTarget.checked ? options[0]!.value : filter.any)}
-          class="check"
-        />
-        {t(options[0]!.label)}
-      </label>
+      <GalleryFilterToggle
+        bind:checked={
+          () => choice(id) !== filter.any,
+          (on) => setChoice(id, on ? options[0]!.value : filter.any)
+        }
+        label={t(options[0]!.label)}
+      />
     {/if}
   {/each}
   {#if scopeAuthors.length > 1}
@@ -202,12 +206,16 @@
     gap: 0.5rem;
   }
 
+  /* the menu's trigger wears the row's chip look (.style-filter); the list is the shared menu */
   .filter-select {
+    display: inline-flex;
     max-width: 100%;
     min-width: 0;
+  }
+
+  .filter-select :global(.menu-select > button) {
+    gap: 0.375rem;
     border-radius: 0.75rem;
-    border-style: solid;
-    border-width: 1px;
     border-color: var(--color-ink-200);
     background-color: var(--color-surface);
     padding-inline: 0.75rem;
@@ -216,32 +224,6 @@
     line-height: calc(1 / 0.75);
     font-weight: 500;
     color: var(--color-ink-700);
-    outline-style: none;
-  }
-
-  .filter-select:focus {
-    border-color: var(--color-brand-400);
-  }
-
-  .filter-toggle {
-    display: flex;
-    cursor: pointer;
-    align-items: center;
-    gap: 0.5rem;
-    border-radius: 0.75rem;
-    border-style: solid;
-    border-width: 1px;
-    border-color: var(--color-ink-200);
-    padding-inline: 0.75rem;
-    padding-block: 0.5rem;
-    font-size: 0.75rem;
-    line-height: calc(1 / 0.75);
-    font-weight: 500;
-    color: var(--color-ink-700);
-  }
-
-  .check {
-    accent-color: var(--color-brand-600);
   }
 
   .author-groups {

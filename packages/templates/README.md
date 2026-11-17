@@ -12,10 +12,12 @@ are `@gladoffice/artboard`; the visual-style catalogue is `@gladoffice/stylepick
 - `.`: `TEMPLATE_INDEX`, `templateLibrary`, `loadTemplate`, `loadCategory`, `loadSearchResources`,
   `TEMPLATE_CATEGORIES`, `FEATURED`, `loadNames`, `loadLookNames`, `loadUseNames`, `pictureUrl`.
 - `./pictures`: file URLs; `./picture-library`: the picture library (on use); `./detect-lang`.
+- `./shards`: the one resolver of a template's file on the template site, `templateShardFile(id)`
+  (`template/<xxx>.json`, one of a fixed 4,096; architecture.md, Templates, Template shards).
 
 ## Layout
 
-- `templates/`: one JSON per template. `styles/`, `looks/`, `occasions/`, `uses/`, `lexicon/`: vocabularies.
+- `templates/`: one JSON per template (the build packs them into the site's fixed shards). `styles/`, `looks/`, `occasions/`, `uses/`, `lexicon/`: vocabularies.
 - `translations/<en|fr|zh|es|ja|ko>/`: template text translations (zh-TW generated).
 - `assets/manifest.json`, `assets/library.json`: picture records. The pictures (`assets/img/`, `assets/src/`)
   are left out of sparse worktrees; `bun run assets:fetch` fetches the pinned ones (`tools/packs/`).

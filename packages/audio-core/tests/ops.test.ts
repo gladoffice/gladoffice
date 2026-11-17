@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // The operation catalogue (docs/spec/audio.md, AI).
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { AudioDoc } from '../src/model'
 import { checkAudio, describeAudio } from '../src/inspect'
@@ -40,6 +41,7 @@ const VALID: Record<string, Record<string, unknown>> = {
   removeTrack: {},
   setTrack: { volume: 0.5 },
   select: { from: 1, to: 2 },
+  insertSound: { sound: 'click' },
 }
 
 /** an input each op refuses, and a word the fault names */
@@ -68,6 +70,7 @@ const INVALID: Record<string, [Record<string, unknown>, string]> = {
   removeTrack: [{ track: 'nope' }, 'track'],
   setTrack: [{ volume: 3 }, 'volume'],
   select: [{ to: 99 }, 'end'],
+  insertSound: [{ sound: 'klick' }, 'sound'],
 }
 
 describe('audio ops', () => {
@@ -169,6 +172,52 @@ describe('audio ops', () => {
     })
     expect('failure' in cursor).toBe(false)
     expect(d.length).toBe(1.75 * RATE)
+  })
+
+  it('insertSound puts a built-in sound in at the cursor as one undo step, or on a new track', async () => {
+    const { renderSfx } = await import('@gladoffice/music-core/sfx')
+    const { doc: d, id } = doc()
+    const before = d.tracks
+    const click = renderSfx('click', RATE)
+    const result = await applyAudioOps(d, [{ op: 'insertSound', sound: 'click' }], {
+      selection: { track: id, start: RATE, end: RATE },
+    })
+    expect('failure' in result ? result.failure : null).toBeNull()
+    // in at the cursor, what follows moved later; the clip selected
+    expect(d.trackEnd(id)).toBe(4 * RATE + click.length)
+    if (!('failure' in result)) {
+      expect(result.selection).toEqual({ track: id, start: RATE, end: RATE + click.length })
+      expect(result.summary[0]).toContain('click')
+    }
+    const out = d.renderTrack(id, RATE, RATE + click.length)
+    // mono, heard on both channels at its rendered samples
+    expect(out).toHaveLength(2)
+    for (const channel of out) expect(channel.every((x, i) => x === click[i]!)).toBe(true)
+    // one undo takes it out
+    expect(d.undo()).toBe(true)
+    expect(d.tracks).toBe(before)
+    // a did-you-mean for an unknown id
+    const typo = await applyAudioOps(d, [{ op: 'insertSound', sound: 'chimes' }])
+    expect(typo).toMatchObject({ failure: { index: 0, op: 'insertSound' } })
+    if ('failure' in typo) expect(typo.failure.error).toContain('chime')
+    // a document without tracks: a new track named after the sound, or as asked
+    const empty = new AudioDoc(RATE, 1, [])
+    const added = await applyAudioOps(empty, [{ op: 'insertSound', sound: 'pop', at: 0.5 }])
+    expect('failure' in added).toBe(false)
+    expect(empty.tracks).toHaveLength(1)
+    expect(empty.tracks[0]!.name).toBe('Pop')
+    expect(empty.tracks[0]!.clips[0]).toMatchObject({ at: RATE / 2 })
+    // the op module holds no list of sounds (the Audio editor's first open stays without it):
+    // the catalogue lists the ids only when its caller passes them
+    const source = readFileSync(new URL('../src/ops.ts', import.meta.url), 'utf8')
+    expect(source).not.toMatch(/^import (?!type)[^\n]*music-core\/sfx/m)
+    const field = (body: ReturnType<typeof audioOpCatalogBody>) =>
+      body.ops.find((e) => e.op === 'insertSound')!.schema!.properties!.sound!
+    expect(field(audioOpCatalogBody()).enum).toBeUndefined()
+    expect(field(audioOpCatalogBody(['pop', 'thud'])).enum).toEqual(['pop', 'thud'])
+    const named = new AudioDoc(RATE, 1, [])
+    await applyAudioOps(named, [{ op: 'insertSound', sound: 'pop', name: 'Plopp' }])
+    expect(named.tracks[0]!.name).toBe('Plopp')
   })
 
   it('describes and checks a document without its samples', () => {

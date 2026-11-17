@@ -12,6 +12,7 @@
     hint,
     menu,
     testId,
+    command,
     expanded,
     popoverTarget,
     onkeydown,
@@ -25,6 +26,8 @@
     hint?: string;
     menu?: boolean;
     testId?: string;
+    /** The coverage id (docs/testing/coverage/pdf.json): tests select the control by it. */
+    command?: string;
     expanded?: boolean;
     popoverTarget?: string;
     onkeydown?: (event: KeyboardEvent) => void;
@@ -41,6 +44,7 @@
   aria-haspopup={menu ? 'menu' : undefined}
   aria-expanded={expanded}
   data-testid={testId}
+  data-command={command}
   data-tip={label}
   data-tip-detail={hint}
   class={['ribbon-button', size === 'large' && 'large', !disabled && (active ? 'active' : 'idle')]}
@@ -71,13 +75,8 @@
       color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
     transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
     transition-duration: 150ms;
-    outline-style: none;
     -webkit-user-select: none;
     user-select: none;
-  }
-
-  .ribbon-button:focus-visible {
-    box-shadow: 0 0 0 2px var(--accent);
   }
 
   .large {

@@ -22,6 +22,7 @@
     onOpen,
     onSave,
     onSaveAs,
+    sounds = false,
   }: {
     controller: AudioController
     /** the file's name: the editor's accessible name */
@@ -32,6 +33,8 @@
     onOpen: () => void
     onSave: () => void
     onSaveAs: () => void
+    /** the Sound effects popover is open at the start (a new tab from Home's count) */
+    sounds?: boolean
   } = $props()
 
   const c = $derived(controller)
@@ -44,6 +47,10 @@
   let effectsButton: HTMLButtonElement
   let menu = $state<HTMLDivElement>()
   let dialog = $state<Effect>()
+  /** the Sound effects popover: the built-in sounds (docs/spec/audio.md, Sound effects) */
+  // svelte-ignore state_referenced_locally
+  let soundsOpen = $state(sounds)
+  let soundsButton: HTMLButtonElement
   let fitted = false
 
   const tracks = $derived((void c.version, c.doc.tracks))
@@ -196,6 +203,12 @@
     if ((button.disabled || !button.isConnected) && lost) root?.focus()
   }
 
+  /** the Sound effects popover closes, the focus back on its button */
+  function closeSounds() {
+    soundsOpen = false
+    soundsButton?.focus()
+  }
+
   function openEffect(entry: Effect) {
     effectsOpen = false
     c.message = ''
@@ -265,7 +278,7 @@
 
 <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions, a11y_click_events_have_key_events -->
 <div
-  class="au-editor"
+  class="au-editor gladoffice-form"
   tabindex="0"
   role="application"
   aria-label={title}
@@ -295,6 +308,7 @@
       <button
         type="button"
         class="au-button"
+        data-command={`toolbar.${edit.key}`}
         disabled={c.busy ||
           (edit.range && !c.hasRange) ||
           (edit.key === 'paste' && !c.clipboard) ||
@@ -307,6 +321,7 @@
       <button
         type="button"
         class="au-button"
+        data-command="menu.effects"
         aria-haspopup="menu"
         aria-expanded={effectsOpen}
         disabled={c.busy}
@@ -323,8 +338,12 @@
           onpointerdown={(e) => e.stopPropagation()}
         >
           {#each EFFECTS as entry (entry.id)}
-            <button type="button" role="menuitem" tabindex="-1" onclick={() => openEffect(entry)}
-              >{t(entry.id)}</button
+            <button
+              type="button"
+              role="menuitem"
+              tabindex="-1"
+              data-command={`effect.${entry.id}`}
+              onclick={() => openEffect(entry)}>{t(entry.id)}</button
             >
           {/each}
         </div>
@@ -333,6 +352,7 @@
     <button
       type="button"
       class="au-button"
+      data-command="toolbar.record"
       aria-pressed={c.recording}
       onclick={() => void c.toggleRecord()}>{c.recording ? t('stopRecording') : t('record')}</button
     >
@@ -341,14 +361,48 @@
       ></meter>
     {/if}
     <span class="au-sep"></span>
-    <button type="button" class="au-button" onclick={() => c.addTrack()}>{t('addTrack')}</button>
-    <button type="button" class="au-button" disabled={c.busy} onclick={() => void c.importAudio()}
-      >{t('importAudio')}</button
+    <button
+      type="button"
+      class="au-button"
+      data-command="toolbar.addTrack"
+      onclick={() => c.addTrack()}>{t('addTrack')}</button
     >
+    <button
+      type="button"
+      class="au-button"
+      data-command="toolbar.importAudio"
+      disabled={c.busy}
+      onclick={() => void c.importAudio()}>{t('importAudio')}</button
+    >
+    <div class="au-menu-wrap">
+      <button
+        type="button"
+        class="au-button"
+        aria-haspopup="dialog"
+        aria-expanded={soundsOpen}
+        disabled={c.busy}
+        bind:this={soundsButton}
+        onclick={() => (soundsOpen = !soundsOpen)}>{t('soundEffects')}</button
+      >
+      {#if soundsOpen}
+        {#await import('./SoundPicker.svelte') then picker}
+          <picker.default controller={c} onclose={closeSounds} />
+        {/await}
+      {/if}
+    </div>
     <span class="au-sep"></span>
-    <button type="button" class="au-button" onclick={() => zoomBy(2)}>{t('zoomOut')}</button>
-    <button type="button" class="au-button" onclick={() => zoomBy(0.5)}>{t('zoomIn')}</button>
-    <button type="button" class="au-button" onclick={zoomFit}>{t('zoomFit')}</button>
+    <button type="button" class="au-button" data-command="toolbar.zoomOut" onclick={() => zoomBy(2)}
+      >{t('zoomOut')}</button
+    >
+    <button
+      type="button"
+      class="au-button"
+      data-command="toolbar.zoomIn"
+      onclick={() => zoomBy(0.5)}>{t('zoomIn')}</button
+    >
+    <button type="button" class="au-button" data-command="toolbar.zoomFit" onclick={zoomFit}
+      >{t('zoomFit')}</button
+    >
     <!-- the live region is there before its first message (shell.md, Long actions) -->
     <span class="au-live" role="status"
       >{#if c.task}<span class="au-status">{c.taskText}</span>{:else if c.busy}<span
@@ -356,8 +410,11 @@
         >{/if}</span
     >
     {#if c.task?.cancel}
-      <button type="button" class="au-button" onclick={() => c.task?.cancel?.()}
-        >{t('cancel')}</button
+      <button
+        type="button"
+        class="au-button"
+        data-command="toolbar.cancelTask"
+        onclick={() => c.task?.cancel?.()}>{t('cancel')}</button
       >
     {/if}
     <!-- an effect's dialog says its own -->
@@ -399,6 +456,7 @@
     <button
       type="button"
       class="au-icon"
+      data-command="transport.play"
       aria-label={c.playing ? t('pause') : t('play')}
       title={c.playing ? t('pause') : t('play')}
       onclick={() => c.togglePlay()}><Icon icon={c.playing ? Pause : Play} size={16} /></button
@@ -406,6 +464,7 @@
     <button
       type="button"
       class="au-icon"
+      data-command="transport.stop"
       aria-label={t('stop')}
       title={t('stop')}
       onclick={() => (c.recording ? void c.toggleRecord() : c.stop())}
@@ -414,6 +473,7 @@
     <button
       type="button"
       class="au-icon"
+      data-command="transport.loop"
       aria-label={t('loop')}
       title={t('loop')}
       aria-pressed={c.loop}
@@ -496,25 +556,27 @@
     display: grid;
     min-width: 180px;
     padding: 4px;
+    /* a menu as the File menu draws it (docs/spec/shell.md, UI consistency): the 1 px
+       border keeps the edge visible in dark, 29 px rows */
     border: 1px solid var(--border);
-    border-radius: var(--radius-md);
+    border-radius: 8px;
     background: var(--surface);
     box-shadow: var(--shadow-menu);
   }
   .au-menu button {
-    padding: 6px 10px;
+    padding: 7px 10px;
     border: 0;
-    border-radius: var(--radius-sm);
+    border-radius: 5px;
     background: none;
     color: var(--text);
     text-align: start;
-    font: inherit;
-    font-size: var(--text-sm);
+    font: 400 var(--text-md) / normal var(--font-ui);
     cursor: pointer;
   }
   .au-menu button:hover,
   .au-menu button:focus-visible {
-    background: var(--bg-hover);
+    background: var(--hover);
+    outline: none;
   }
   .au-meter {
     width: 80px;

@@ -1165,7 +1165,8 @@ public headers`, `writes the main site's fonts folder without headers of its own
   Subdomains of this kind carry a number (`tmpl0`, `tmpl1`, ...) so that `tmpl.` stays
   free for a future web page (decided 2026-10-15):
   - `bun run build:web` with `GLADOFFICE_TEMPLATES_URL` set writes the template site to
-    `dist-tmpl/`: `<id>.json` for every template, `img/<name>` for every picture (unless
+    `dist-tmpl/`: every template in its shard, `template/<xxx>.json` (Template shards,
+    below), `img/<name>` for every picture (unless
     a picture site serves them, Pictures site below), the template text translations packed per language (`translations/<lang>/<xx>.json`,
     256 shards a language; template-semantics.md, Translations) and a
     `_headers` file (`Access-Control-Allow-Origin: *`, `Cross-Origin-Resource-Policy:
@@ -1219,7 +1220,7 @@ the build check`), and when a build without the variable has no `dist/templates/
     Failed loads are reported with a retry action and failed requests can be retried;
     changing category or query cannot install an older result.
     `loadTemplate` fetches
-    `<site><id>.json` and points `asset:` pictures (images, page backgrounds, picture and
+    the template's shard, `<site>template/<xxx>.json`, takes its entry and points `asset:` pictures (images, page backgrounds, picture and
     texture fills; packages/templates/IMAGES.md, Embedded pictures) at `pictureUrl(name)`: the picture
     site, or `<site>img/<name>` without one (Pictures site, below). Opening a
     template inlines its pictures as data URLs (`inlineTemplateImages`), so documents,
@@ -1238,11 +1239,43 @@ templates in the template cache and serves them offline`). The files under
     catalogue must already exist there. The template site only grows; a template removed
     from the catalogue stays on it for at least one release, for clients still on the
     previous version.
-  - Each template site is one Cloudflare Pages project and holds at most 20,000 files:
-    about 8,000 templates with their pictures, or, with the pictures on the picture
-    sites, about 17,000 templates (12,800 files at 11,000 templates). When it is full, the next site
-    (`tmpl1.gladoffice.com`, then `tmpl2`...) takes new templates: the catalogue then records each
-    template's site, and existing templates never move.
+  - **Template shards** (decided 2026-11-17). The site serves the templates packed into a
+    fixed set of 4,096 files, `template/<xxx>.json`, so a new template adds no file:
+    `<xxx>` is three hex digits of the 32-bit FNV-1a hash of the id modulo 4,096 (the hash
+    of the translation shards), and a shard is `{ "<id>": <template>, … }` as compact JSON
+    without the `i18n` source hashes. Every shard is written, an empty one as `{}`, so the
+    count never changes. `packages/templates/scripts/shards.mjs` (`templateShardFile(id)`,
+    exported as `@gladoffice/templates/shards`) is the one resolver: the build that writes
+    the shards, `loadTemplate`, `check-web-build` and the E2E specs all name a template's
+    file through it. The package's own `templates/<id>.json` stay one file per template:
+    authoring tools, the render and critic tools, the CLI and MCP tools and dev servers
+    (`bundled.ts`) read those sources, not the site. The template site's first public
+    release already has shards, so no client asks for the old `<id>.json` files.
+    - Shard count, measured 2026-11-17 over 11,737 templates (1.55 GB as authored, 4.8 KB
+      Brotli at the median and 18.6 KB at the 95th percentile per template): with 4,096
+      shards (2.9 templates a shard, 240 empty) a shard is 114 KB raw and 12 KB Brotli at
+      the median, 365 KB raw and 32 KB Brotli at the 95th percentile, 66 KB Brotli at most;
+      the shard a reader opens is 16 KB Brotli at the median and 37 KB at the 95th
+      percentile. 2,048 shards gave 51 KB Brotli at the 95th percentile; 8,192 gave 22 KB
+      but would take 8,192 of the site's 20,000 files. The site had 19,783 files with
+      one file per template and has about 12,150 with shards.
+    - The shards are fetched afresh on every open, never kept parsed in memory: an opened
+      template is the reader's own copy. The browser and the service worker cache them as
+      files, so a template opened once opens again offline, and so does every other
+      template of its shard.
+    - Acceptance (`apps/web/tests/template-site.test.ts`): `a new template adds no file to
+the template files`, `writes every template into the shard its id resolves to`;
+      (`packages/templates/src/template-site.test.ts`) `loads a template from its shard on
+the template site`; (`packages/templates/src/shards.test.ts`) `a template id resolves to
+one of a fixed set of shards`; (`tools/tests/check-web-build.test.mjs`) `template files
+outside the fixed shards fail the build check`.
+  - Each template site is one Cloudflare Pages project and holds at most 20,000 files.
+    The template shards are a fixed 4,096 of them, whatever the number of templates; the
+    rest are the translation shards, catalogues, search data, the style data, the music
+    library and the SVG samples (or, without picture sites, the pictures, about 8,000
+    templates' worth). When it is full, the next site
+    (`tmpl1.gladoffice.com`, then `tmpl2`...) takes the folders that grew: the catalogue then
+    records where they are, and existing files never move.
   - Local runs: `node tools/serve-static.mjs dist-tmpl 4175` serves the template site
     with its `_headers`. The different ports on `127.0.0.1` are different origins;
     [Chromium's CORP `same-site` check](https://chromium.googlesource.com/chromium/src/+/main/services/network/public/cpp/cross_origin_resource_policy.cc)
@@ -1430,18 +1463,31 @@ the picture site`, `a picture's name gives its picture site`).
   - `bun run assets:fetch` brings the pinned files that are missing (and only those:
     files on disk are kept unless `--replace`). The packs stay in the machine's cache
     (`~/.cache/gladoffice/packs` on Linux, `GLADOFFICE_PACKS_CACHE`), shared by its clones
-    and worktrees. `--from <url|dir>` (or `GLADOFFICE_ASSET_PACKS`) reads the packs from a
-    mirror: a URL, or a local folder laid out like the release downloads
-    (`<dir>/<tag>/<pack>`). `bun install` downloads nothing (its postinstall only prints a
-    hint when files are missing, and installs with `--ignore-scripts` skip even that). CI
-    fetches after `bun install` and caches the packs by the hash of `packs.json`.
+    and worktrees. Each pack is also extracted once, read-only and checked against its pins,
+    into `<cache>/extracted/<pack>/`, and the fetched files are hard links to it (a copy where
+    linking fails: another volume, a file system without links), so a worktree costs
+    directories only instead of 5 GB or more. The files are shared, so they are never edited
+    in place; a fetch refuses an existing file with other bytes and `--replace` swaps in a
+    fresh link; `--copy`, and CI's archived `--cache <dir>`, copy. A tool that writes into
+    these folders (an importer, a thumbnail or translation merge, the font slicer) removes a
+    shared link first (`tools/packs/unshared.mjs`), so a re-import replaces the file and never
+    reaches the store. `--from <url|dir>` (or
+    `GLADOFFICE_ASSET_PACKS`) reads the packs from a mirror: a URL, or a local folder laid
+    out like the release downloads (`<dir>/<tag>/<pack>`). `bun install` downloads nothing
+    (its postinstall only prints a hint when files are missing, and installs with
+    `--ignore-scripts` skip even that). CI fetches after `bun install` and caches the packs
+    by the hash of `packs.json`.
   - `bun run assets:pack` packs new and changed files into new packs and pins them;
     `bun run assets:upload` prints (with `--run`, runs) the `gh` commands that upload
     them. `bun run assets:status` lists unpacked, changed and unfetched files.
   - The web build refuses to start when a pinned file is missing or has another size
     than its pin, and the template validator refuses a picture on disk that no pack
     holds. Tests: `refuses to build without the packed files fetched`
-    (`apps/web/tests/packed-files.test.ts`) and `tools/tests/packs.test.mjs`.
+    (`apps/web/tests/packed-files.test.ts`) and `tools/tests/packs.test.mjs` (the
+    `sharing the files between checkouts` suite: a second fetch links, a failed link copies,
+    a differing file is refused; `writing into fetched folders`, and a re-import over links in
+    `tools/svg-assets/tests/import.test.mjs`, `tools/model-library/tests/translate.test.mjs`,
+    `packages/templates/src/images-lib.test.ts` and `packages/fonts/tools/test_slice.py`).
   - `bun run check:binaries` (`tools/check-binaries.mjs`, in CI on every push and pull
     request) rejects a commit that adds or changes a file in the packed folders or in
     `assets/src/`, a font file outside the editor-bundled font folders, or a raster picture
@@ -1849,7 +1895,9 @@ release versions and keep their own numbers.
   dynamic, by package name or by an allow-listed relative path) of everything but tests and
   test helpers, `tools/`, `scripts/`, `dev/` and `config/` folders, build configs and other
   files at a workspace's root; a file under `scripts/` or `tools/` that shipped code reaches
-  through a package export ships too, with what it imports. Imports from tests and tools,
+  through a package export ships too, with what it imports; a repository-level file no
+  workspace owns (`tools/zh-tw.mjs`) ships with each workspace whose shipped code reaches
+  it, and its imports count as that workspace's. Imports from tests and tools,
   `import type` and `devDependencies` may point anywhere. `bun run check:cycles`
   (`tools/check-imports.mjs --cycles`) prints every such cycle and fails on one with an edge
   that is not in its `KNOWN_CYCLE_EDGES` list, so a new cycle needs a new edge;
@@ -1863,6 +1911,7 @@ release versions and keep their own numbers.
   `a cycle only through tests, tools or build configs is not a package cycle`,
   `a cycle only through type imports is reported apart`,
   `a script reached through a package export ships with the code that imports it`,
+  `a repository tool reached from shipped code ships with the workspace that reaches it`,
   `shipped source excludes tests, tools, scripts, dev harnesses and configs`,
   `an acyclic package graph has no cycles`,
   `a cycle through known edges only is known, one with a new edge is not`,

@@ -90,7 +90,7 @@ export interface SvgAsset {
   width: number
   height: number
   animated: boolean
-  /** the `.svg` file */
+  /** the `.svg` file; a library asset's bundle with `#<id>` (fetchSvgAsset reads it) */
   url: string
 }
 
@@ -125,14 +125,18 @@ export interface SvgAssetPickerModule {
   default: Component<{
     lang: string
     labels: {
+      title: string
       search: string
+      clear: string
       empty: string
       failed: string
       loading: string
+      categoriesTitle: string
+      all: string
+      moving: string
+      count: (count: number) => string
       style: string
-      category: string
       allStyles: string
-      allCategories: string
       styles: Record<'flat-cut' | 'mono-line' | 'rounded-cartoon' | 'shaded-game', string>
       categories: Record<
         'people' | 'animals' | 'objects' | 'vehicles' | 'buildings' | 'nature' | 'symbols',
@@ -140,6 +144,7 @@ export interface SvgAssetPickerModule {
       >
     }
     busy?: string | null
+    compact?: boolean
     onpick: (asset: SvgAsset) => void
   }>
 }

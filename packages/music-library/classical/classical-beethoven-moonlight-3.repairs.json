@@ -1,0 +1,583 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Piano Sonata No.14 Moonlight, Op.27 No.2 — III",
+  "composer": "Ludwig van Beethoven",
+  "composerDeath": "1827-03-26",
+  "firstPublicationYear": 1802,
+  "pd": {
+    "owner_death_cutoff": 1955,
+    "owner_publication_cutoff": 1930,
+    "provisional_eligible": true,
+    "verified": true,
+    "reference_urls": [
+      "https://imslp.org/wiki/Piano_Sonata_No.14,_Op.27_No.2_(Beethoven,_Ludwig_van)",
+      "https://imslp.org/wiki/Category:Beethoven,_Ludwig_van"
+    ],
+    "composer_source_url": "https://imslp.org/wiki/Category:Beethoven,_Ludwig_van",
+    "composer_death_verified": true,
+    "publication_statement": "1802",
+    "publication_verified": true,
+    "publication_cutoff_inclusive": true,
+    "owner_rule_recheck_2026_10_24": {
+      "publication_year_or_upper_bound": 1802,
+      "publication_pass": true,
+      "composer_death_pass": true,
+      "contributors_require_separate_review": true
+    }
+  },
+  "period": "classical-era",
+  "source": {
+    "url": "https://musescore.com/score/5221671",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 5221671; 3rd Mov. Op.27 No.2 Sonate No.14 Moonlight Beethoven; original archive mxl/3/7/Qmd8nfVoRXZckQi5XMygRbKDmLRSa4PZif38hSyGCFif7X.mxl; source measure ordinals 1-202 of 202"
+  },
+  "credits": [
+    "Ludwig van Beethoven",
+    "PDMX v9 / MuseScore 5221671; 3rd Mov. Op.27 No.2 Sonate No.14 Moonlight Beethoven; original archive mxl/3/7/Qmd8nfVoRXZckQi5XMygRbKDmLRSa4PZif38hSyGCFif7X.mxl; source measure ordinals 1-202 of 202",
+    "https://musescore.com/score/5221671"
+  ],
+  "sourceRecord": "Piano Sonata No.14 Moonlight, Op.27 No.2 — III\nComposer: Ludwig van Beethoven\nComposer dates: 1770-12-16 – 1827-03-26\nOwner date rule: death at least70years ago; first publication1930 or earlier (inclusive).\nFirst publication: 1802; documented publication upper bound: None\nPublication statement: 1802\nDate recheck: {\"publication_year_or_upper_bound\": 1802, \"publication_pass\": true, \"composer_death_pass\": true, \"contributors_require_separate_review\": true}\nReferences: https://imslp.org/wiki/Piano_Sonata_No.14,_Op.27_No.2_(Beethoven,_Ludwig_van), https://imslp.org/wiki/Category:Beethoven,_Ludwig_van\n\nSTATUS: needs review — 37 unexplained importer deviations; source/native comparison 61 difference rows; printed-score and human review incomplete.\n\nCHOSEN INPUT\nInput: sources/beethoven-moonlight-3/beethoven-moonlight-3.musicxml\nEncoding licence text: CC0 1.0 Universal\nLicence URL: https://creativecommons.org/publicdomain/zero/1.0/\nSource URL: https://musescore.com/score/5221671\nEdition: PDMX v9 / MuseScore 5221671; 3rd Mov. Op.27 No.2 Sonate No.14 Moonlight Beethoven; original archive mxl/3/7/Qmd8nfVoRXZckQi5XMygRbKDmLRSa4PZif38hSyGCFif7X.mxl; source measure ordinals 1-202 of 202\nSelection: whole source movement/piece: measure ordinals 1-202 of 202; all retained note XML unchanged; only inherited source attributes copied at section start\nNotes originate only from this programmatically converted file. No manual note/bar/tempo correction.\nPDMX dataset/collection rights review: ASSET-MODIFICATIONS.md, PDMX rights review; collection CC BY is not the score licence.\nExact per-score fields: {\"metadata\": \"./metadata/5/5221671.json\", \"mxl\": \"./mxl/3/7/Qmd8nfVoRXZckQi5XMygRbKDmLRSa4PZif38hSyGCFif7X.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\", \"subset:no_license_conflict\": \"True\", \"rating\": \"4.87\", \"n_ratings\": \"13\", \"n_views\": \"809\", \"n_tracks\": \"1\", \"song_length.bars\": \"266\", \"song_length.seconds\": \"448.9909844805304\", \"n_notes\": \"6911\"}\nRaw internal rights fields: []\nRaw part/staff counts and first/last measures: {\"parts\": [{\"id\": \"P1\", \"name\": \"Piano\", \"instrument\": \"Piano\", \"gm\": \"1\"}], \"bars\": [202], \"staves\": [2], \"pitched_notes\": 5219, \"first\": [{\"number\": \"1\", \"key\": \"4\", \"mode\": null, \"time\": [\"4\", \"4\"], \"pitched_notes\": 23, \"pitches\": [{\"step\": \"G\", \"alter\": \"1\", \"octave\": \"2\"}, {\"step\": \"C\", \"alter\": \"1\", \"octave\": \"3\"}, {\"step\": \"E\", \"octave\": \"3\"}, {\"step\": \"G\", \"alter\": \"1\", \"octave\": \"3\"}, {\"step\": \"C\", \"alter\": \"1\", \"octave\": \"3\"}, {\"step\": \"E\", \"octave\": \"3\"}, {\"step\": \"G\", \"alter\": \"1\", \"octave\": \"3\"}, {\"step\": \"C\", \"alter\": \"1\", \"octave\": \"4\"}, {\"step\": \"E\", \"octave\": \"3\"}, {\"step\": \"G\", \"alter\": \"1\", \"octave\": \"3\"}, {\"step\": \"C\", \"alter\": \"1\", \"octave\": \"4\"}, {\"step\": \"E\", \"octave\": \"4\"}, {\"step\": \"G\", \"alter\": \"1\", \"octave\": \"3\"}, {\"step\": \"C\", \"alter\": \"1\", \"octave\": \"4\"}, {\"step\": \"E\", \"octave\": \"4\"}, {\"step\": \"C\", \"alter\": \"1\", \"octave\": \"2\"}, {\"step\": \"G\", \"alter\": \"1\", \"octave\": \"2\"}, {\"step\": \"C\", \"alter\": \"1\", \"octave\": \"2\"}, {\"step\": \"G\", \"alter\": \"1\", \"octave\": \"2\"}, {\"step\": \"C\", \"alter\": \"1\", \"octave\": \"2\"}, {\"step\": \"G\", \"alter\": \"1\", \"octave\": \"2\"}, {\"step\": \"C\", \"alter\": \"1\", \"octave\": \"2\"}, {\"step\": \"G\", \"alter\": \"1\", \"octave\": \"2\"}], \"durations\": [\"30\", \"30\", \"30\", \"30\", \"30\", \"30\", \"30\", \"30\", \"30\", \"30\", \"30\", \"30\", \"30\", \"30\", \"30\", \"30\", \"60\", \"60\", \"60\", \"60\", \"60\", \"60\", \"60\", \"60\"], \"words\": [\"Presto Agitato\"]}], \"last\": [{\"number\": \"202\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 8, \"pitches\": [{\"step\": \"C\", \"alter\": \"1\", \"octave\": \"4\"}, {\"step\": \"E\", \"octave\": \"4\"}, {\"step\": \"G\", \"alter\": \"1\", \"octave\": \"4\"}, {\"step\": \"C\", \"alter\": \"1\", \"octave\": \"5\"}, {\"step\": \"C\", \"alter\": \"1\", \"octave\": \"2\"}, {\"step\": \"E\", \"octave\": \"2\"}, {\"step\": \"G\", \"alter\": \"1\", \"octave\": \"2\"}, {\"step\": \"C\", \"alter\": \"1\", \"octave\": \"3\"}], \"durations\": [\"120\", \"120\", \"120\", \"120\", \"120\", \"240\", \"120\", \"120\", \"120\", \"120\", \"120\", \"240\"], \"words\": []}]}\n\nCONVERSION / PLAYBACK\nImported measures: 202\nMain importer report: import-report.jsonl; all 37 entries remain unexplained.\nCategory counts: {\"a\": 0, \"b\": 37, \"total\": 37, \"imported\": true}\nClassification: deviation-classification.json; a=notation-only without pitch/rhythm impact; b=affects/may affect playback. Triage is not human explanation.\nSource/native: conversion-differences.json, 61 difference rows / 5019 exact event matches.\nSecond permitted encoding: no verified independent original encoding selected; comparison pending/unavailable.\nFirst/last source XML events above are machine reads, not a completed printed-scan comparison.\nPreview: ../../previews/beethoven-moonlight-3.mp3;30seconds stereo; main-checkout music-core; requested compression/loudnorm chain.\nGlobal import result: {\"bpm\": 180, \"key\": \"E major\", \"timeSig\": [4, 4]}\nNative track timbres/mix: [{\"id\": \"track1\", \"name\": \"Piano 1\", \"preset\": \"piano\", \"pan\": 0}, {\"id\": \"track2\", \"name\": \"Piano 2\", \"preset\": \"piano\", \"pan\": 0}]\n\nPRINTED REFERENCE\nFile: IMSLP419635\nExact listing licence: Public Domain\nListing URL: https://imslp.org/wiki/Piano_Sonata_No.14,_Op.27_No.2_(Beethoven,_Ludwig_van)\nLocal scan: sources/beethoven-moonlight-3/scan.pdf\nScan download: None\nBibliographic listing: Complete Score *#419635 - 2.12MB, 12 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/V - 6826×⇩ - Piupianissimo PDF scanned by Piupianissimo Piupianissimo (2016/4/17) Complete Score *#994719 - 0.99MB, 12 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/V - 339×⇩ - M.kowalski49 PDF scanned by Unknown M.kowalski49 (2025/10/6) Publisher. Info. Ludwig van Beethovens Werke, Serie 16:Sonaten für das Pianoforte, No.137 (pp.15-26)Leipzig: Breitkopf und Härtel, n.d.[1862]. Plate B.137. Reprinted New York: E.F. Kalmus, n.d.[1933–70]. - #419635 Copyright Public Domain [tag/del/mrg] Misc. Notes Complete Score is 9 x 12 scan, scanned in from newer source at 600dpi (file #994719). Purchase Javascript is required for this feature.JGINITsearchbars['419635']={\"isbn\":{\"isbnarr\":[{\"text\":\"Kalmus\\/Alfred (reprint)\",\"isbn\":\"ASIN:0769240909\"}]}};\n\nCANDIDATES IN REQUIRED ORDER\nTier3 PDMX: https://musescore.com/score/5572798\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[68, 68]; parts=Marimba, Vibraphone\nPer-score licence facts: {\"metadata\": \"./metadata/0/5572798.json\", \"mxl\": \"./mxl/1/10/QmbAYiTUovJRsnoouG6MqVAye1bTzSxRWkoirdscKA7UJE.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5857455\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=moonlight sonanta easy; measures=[196]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/1/5857455.json\", \"mxl\": \"./mxl/14/11/QmWbyEvUhjxjJvKJvSNLMh5AnMPiWa3HePWjgVFvo3py2V.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5999394\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=moonlight sonata violin; measures=[409, 409]; parts=Violin, Piano\nPer-score licence facts: {\"metadata\": \"./metadata/5/5999394.json\", \"mxl\": \"./mxl/14/55/QmWYyk7enUcXN1oFzXZiHsuYf6WwFWFcPrcpP9vQLHXEDR.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5295412\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=사랑밖에난몰; measures=[60, 60]; parts=Flute, Piano\nPer-score licence facts: {\"metadata\": \"./metadata/7/5295412.json\", \"mxl\": \"./mxl/7/29/QmPKG96XHeVtz4r2jJHMmYk987PgRZnkH7keeXYdUQjsuj.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/4382076\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/1/4382076.json\", \"mxl\": \"./mxl/7/13/QmPc5M1sssQUCjdcTTf2PHeJitFgahDQSjKTDjCgdwJoTn.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/516136\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[70, 70, 70, 70]; parts=Horn, Trombone, C Tuba, B Trumpet\nPer-score licence facts: {\"metadata\": \"./metadata/4/516136.json\", \"mxl\": \"./mxl/3/29/QmdK3hK3tTApx82J6ShhN8aoDrPj1DPjfaJm7XZcscbspx.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5221671\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Chosen whole encoding/section; licence field and conflict flag verified; original part/staff inventory and all retained note XML recorded. Printed comparison remains unapproved.\nPer-score licence facts: {\"metadata\": \"./metadata/5/5221671.json\", \"mxl\": \"./mxl/3/7/Qmd8nfVoRXZckQi5XMygRbKDmLRSa4PZif38hSyGCFif7X.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/1864481\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Piano Sonata No. 14, Op.27, No. 2; measures=[205]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/0/1864481.json\", \"mxl\": \"./mxl/16/32/QmYMTm4ri1wJ94CBRXRdQwkAGWnW5WDhd9KFLCt3QGdM8X.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/4345186\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[69, 69]; parts=Flute, Piano\nPer-score licence facts: {\"metadata\": \"./metadata/8/4345186.json\", \"mxl\": \"./mxl/16/38/QmYqNR96wyWBQCEPbaevrc1XRrjeye4oHET16WvtgKtGPB.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5912460\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Moonlight Sonata; measures=[178, 178, 178, 178, 178, 178]; parts=B♭ Trumpet, B♭ Trumpet, Horn in F, Euphonium, Trombone, Tuba\nPer-score licence facts: {\"metadata\": \"./metadata/6/5912460.json\", \"mxl\": \"./mxl/16/1/QmY2hGShHXz8VL9cDC9G8qvdpvFQZEa7boFnNfJkudg2EY.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5907553\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Moonlight Sonata for Brass; measures=[69, 69, 69, 69, 69]; parts=B♭ Trumpet, B♭ Trumpet, Horn in F, Trombone, Tuba\nPer-score licence facts: {\"metadata\": \"./metadata/1/5907553.json\", \"mxl\": \"./mxl/10/11/QmSbGN9W39h95YcLmXeYQiSpHAvVzjDTo1FUXtJFZd6rbk.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/4338141\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Moonlight Sonata No. 14 in C#-; measures=[69, 69, 69, 69]; parts=Soprano, Tenor, Harp, Violoncello\nPer-score licence facts: {\"metadata\": \"./metadata/1/4338141.json\", \"mxl\": \"./mxl/10/37/QmSPuUGGaTTHa8TbwCmpBxgqdFgWEqHoejh3GbLdjC2gwB.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/6318698\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Moonlight sonata; measures=[201]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/2/6318698.json\", \"mxl\": \"./mxl/10/55/QmSY3ReAsvR3M3B7a3raYBw9DM2Y2tXmAVg3NRQ6yyUuxW.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/4249661\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/9/4249661.json\", \"mxl\": \"./mxl/10/41/QmSRym5szssB8vQr3FvqxTSxgcBXxSCW1HNqcG8d41i9Bc.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/1182336\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[210]; parts=グランドピアノ\nPer-score licence facts: {\"metadata\": \"./metadata/2/1182336.json\", \"mxl\": \"./mxl/10/41/QmSR9dSVAWuyQSJMMEG66At1yXw4jKyfjTB7mp4Ek6gX5w.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/3588276\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Luna Sonata; measures=[69]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/2/3588276.json\", \"mxl\": \"./mxl/10/56/QmSzLycSo6vPzFDFWxQTzNiwRE7s3oSmX6ZGiRpToPkRcg.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/926756\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[32, 32]; parts=Violin, Violoncellos\nPer-score licence facts: {\"metadata\": \"./metadata/5/926756.json\", \"mxl\": \"./mxl/12/32/QmUMZ45EsRLciCLGGoLpet7jMVK53VfdMEnMhjFzXVM7Gg.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/1639956\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[69]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/7/1639956.json\", \"mxl\": \"./mxl/12/36/QmUpwoWPt5QUso95Nt8icKKmm1VQjYUJdbP1QxWQCSX4mL.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5313325\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/5/5313325.json\", \"mxl\": \"./mxl/12/43/QmUSjVVgfjmPyctKZZnDMUtL5HgVLGeShxKximvbKKZtFD.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/1692871\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Sonata No. 14 “Moonlight”; measures=[69, 69]; parts=Chitarra I, Chitarra II\nPer-score licence facts: {\"metadata\": \"./metadata/0/1692871.json\", \"mxl\": \"./mxl/9/4/QmR5bfNyNKvpuxgtxHGSVikPJV4gcpGHpHbVJkCdNw8dFB.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5421848\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/4/5421848.json\", \"mxl\": \"./mxl/9/20/QmRF7ckbdQocrFDobpTZmbR9uoTS3TGfApKtREwoEmXTj3.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5300478\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Moonlight Sonata I; measures=[69]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/3/5300478.json\", \"mxl\": \"./mxl/4/46/QmeuK3Unr7ybzDCvVVbU4Eu878nUjDhRJpZMyzzMY5EQyr.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/857646\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[9]; parts=BaccidentalFlat Trumpet\nPer-score licence facts: {\"metadata\": \"./metadata/5/857646.json\", \"mxl\": \"./mxl/4/16/QmeDTiQzT4bsxomY9adyK9wXbCX6MALyQAWGMyNnUEz8GM.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/65943\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/8/65943.json\", \"mxl\": \"./mxl/17/44/QmZtVTHeNzr15w9H6JqAi2eavEWpNNVXE3bLs29GbcGTZx.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5930130\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Title; measures=[18, 18, 18]; parts=Violin, Violoncello, Contrabass\nPer-score licence facts: {\"metadata\": \"./metadata/8/5930130.json\", \"mxl\": \"./mxl/11/10/QmTAhhTpuUzrwvWRjeYdUQS3LH37kePymPu3w2VYSE91cJ.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/1998081\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Moonlight Sonata; measures=[69]; parts=Pipe Organ\nPer-score licence facts: {\"metadata\": \"./metadata/5/1998081.json\", \"mxl\": \"./mxl/11/48/QmTvpeSofAKm93G2bzQt4XMJo2av1LvUXzYiceeAdvzvZe.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5313323\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/4/5313323.json\", \"mxl\": \"./mxl/11/1/QmT2wz8BPPVa5TtnWdYtBhXaUCUA78t6Xd6p81ukwMV7JE.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5937488\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Moonlight 2nd experiment; measures=[69, 69, 69, 69]; parts=Flute, B♭ Clarinet, Horn in F, Bassoon\nPer-score licence facts: {\"metadata\": \"./metadata/2/5937488.json\", \"mxl\": \"./mxl/11/39/QmTQ5rAYksbCj7GCqdCoWAikupPtCy2vVXHzAMeWecsew4.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/4619976\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Piano Sonate op.27-2 \"Mondschein\" 1st mov.; measures=[67, 67]; parts=Piano, B♭ Clarinet\nPer-score licence facts: {\"metadata\": \"./metadata/6/4619976.json\", \"mxl\": \"./mxl/13/52/QmVx36T5PcW2K1px8TzG5UBG7Xa53GZUB4AQm2vahQcAga.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5984511\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Moonlight Sonata I; measures=[69]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/8/5984511.json\", \"mxl\": \"./mxl/6/25/QmNi1ymHEKQucnLtPv3fNyj2JNerYcoUvRTHtRPEujEYxX.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5313318\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/3/5313318.json\", \"mxl\": \"./mxl/15/23/QmXhJjs5yVG8nuWHCgNqdcAqedZ9mdkBimotqwgPBepAti.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/4249666\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/0/4249666.json\", \"mxl\": \"./mxl/15/45/QmXTygqQnVLffJvTSJnCVgwwBEiPsZhKRcwi48wEQhEcK1.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier4 Mutopia: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=276\nLicence text: Creative Commons Attribution-ShareAlike 2.5; licence URL: https://www.mutopiaproject.org/legal.html\nDecision: rejected: encoding licence not allowed; score file not downloaded or imported\nTier5 IMSLP printed scan / OMR: https://imslp.org/wiki/Piano_Sonata_No.14,_Op.27_No.2_(Beethoven,_Ludwig_van)\nLicence text: Public Domain; licence URL: https://imslp.org/wiki/Piano_Sonata_No.14,_Op.27_No.2_(Beethoven,_Ludwig_van)\nDecision: selected as printed reference; musical section and note comparison remain to be completed\n",
+  "encoding": {
+    "batch": "top200",
+    "score": "top200/beethoven-moonlight-3.gladmusic",
+    "input": null,
+    "method": "ready machine-readable encoding; no OMR"
+  },
+  "review": {
+    "ownerDecision": "2026-10-26",
+    "batch": "top200",
+    "status": "pending",
+    "scoreIssues": [
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 2,
+        "track": "track1",
+        "section": "score",
+        "bar": 189
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 3,
+        "track": "track1",
+        "section": "score",
+        "bar": 189
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 4,
+        "track": "track1",
+        "section": "score",
+        "bar": 189
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 5,
+        "track": "track1",
+        "section": "score",
+        "bar": 189
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 6,
+        "track": "track1",
+        "section": "score",
+        "bar": 189
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 7,
+        "track": "track1",
+        "section": "score",
+        "bar": 189
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 8,
+        "track": "track1",
+        "section": "score",
+        "bar": 189
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 9,
+        "track": "track1",
+        "section": "score",
+        "bar": 189
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 10,
+        "track": "track1",
+        "section": "score",
+        "bar": 189
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 11,
+        "track": "track1",
+        "section": "score",
+        "bar": 189
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 12,
+        "track": "track1",
+        "section": "score",
+        "bar": 189
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 13,
+        "track": "track1",
+        "section": "score",
+        "bar": 189
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 14,
+        "track": "track1",
+        "section": "score",
+        "bar": 189
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 15,
+        "track": "track1",
+        "section": "score",
+        "bar": 189
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 16,
+        "track": "track1",
+        "section": "score",
+        "bar": 189
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 17,
+        "track": "track1",
+        "section": "score",
+        "bar": 189
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 18,
+        "track": "track1",
+        "section": "score",
+        "bar": 189
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 19,
+        "track": "track1",
+        "section": "score",
+        "bar": 189
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 2,
+        "track": "track2",
+        "section": "score",
+        "bar": 189,
+        "voice": 3
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 3,
+        "track": "track2",
+        "section": "score",
+        "bar": 189,
+        "voice": 3
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 4,
+        "track": "track2",
+        "section": "score",
+        "bar": 189,
+        "voice": 3
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 5,
+        "track": "track2",
+        "section": "score",
+        "bar": 189,
+        "voice": 3
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 6,
+        "track": "track2",
+        "section": "score",
+        "bar": 189,
+        "voice": 3
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 7,
+        "track": "track2",
+        "section": "score",
+        "bar": 189,
+        "voice": 3
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 8,
+        "track": "track2",
+        "section": "score",
+        "bar": 189,
+        "voice": 3
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 9,
+        "track": "track2",
+        "section": "score",
+        "bar": 189,
+        "voice": 3
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 10,
+        "track": "track2",
+        "section": "score",
+        "bar": 189,
+        "voice": 3
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 11,
+        "track": "track2",
+        "section": "score",
+        "bar": 189,
+        "voice": 3
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 12,
+        "track": "track2",
+        "section": "score",
+        "bar": 189,
+        "voice": 3
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 13,
+        "track": "track2",
+        "section": "score",
+        "bar": 189,
+        "voice": 3
+      },
+      {
+        "severity": "warning",
+        "code": "slur-open",
+        "message": "slur 1 has no end",
+        "track": "track1",
+        "note": 1,
+        "value": 1,
+        "section": "score",
+        "bar": 200
+      }
+    ],
+    "deviations": [
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 103,
+        "what": "sound dynamics 54.44 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 165,
+        "what": "voice 8 beyond four voices per staff"
+      },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 167,
+        "what": "voice 8 beyond four voices per staff"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 189,
+        "what": "unsupported note type long converted from duration"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 189,
+        "what": "duration without a supported type quantized"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 189,
+        "what": "mid-bar tempo moved to next bar start"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 189,
+        "what": "conflicting tempo; first part's value used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 190,
+        "what": "conflicting tempo; first part's value used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 133,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 133,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 179,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 179,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 180,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 180,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 181,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 181,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 182,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 182,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 184,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 184,
+        "what": "unsupported or incomplete tuplet flattened to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 184,
+        "what": "overlapping events in one voice moved after the preceding event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 184,
+        "what": "event timing rounded or clipped to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 184,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 186,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 186,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 189,
+        "what": "event timing rounded or clipped to notation grid"
+      },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 189,
+        "what": "event with no duration remaining in the bar"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 189,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 192,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 192,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 200,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 200,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 201,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 201,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 133,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 165,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 167,
+        "what": "colliding pedal; last mark used"
+      }
+    ]
+  },
+  "presentation": [
+    {
+      "field": "title",
+      "from": "Piano Sonata No.14 Moonlight, Op.27 No.2 — III · NEEDS REVIEW",
+      "to": "Moonlight Sonata — Piano Sonata No. 14, Op. 27 No. 2, III"
+    },
+    { "field": "composer", "from": null, "to": "Ludwig van Beethoven" },
+    {
+      "field": "key",
+      "from": "E major",
+      "to": "C# minor",
+      "why": "the Moonlight Sonata finale is in C♯ minor"
+    }
+  ]
+}

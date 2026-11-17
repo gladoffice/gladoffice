@@ -32,7 +32,7 @@ import { captureCopySource } from './exportActions';
 import { readDocument, runBytesOp, runDocumentOp, type DocumentOpGuard } from './runDocumentOp';
 
 /** The pages an operation applies to: the explicit selection, else the current page. */
-function targetPages(): number[] {
+export function targetPages(): number[] {
   const { selectedPages, currentPage } = viewStore.getState();
   return selectedPages.length ? selectedPages : [currentPage];
 }
@@ -46,24 +46,29 @@ export function rotateEntries(): ActionMenuEntry[] {
   return [
     {
       label: t('layout.menu.rotateRight'),
+      command: 'ribbon-menu.rotateRight',
       onSelect: () => void pageActions.rotate(targetPages(), 1),
       testId: 'rotate-right',
     },
     {
       label: t('layout.menu.rotateLeft'),
+      command: 'ribbon-menu.rotateLeft',
       onSelect: () => void pageActions.rotate(targetPages(), -1),
     },
     {
       label: t('layout.menu.rotate180'),
+      command: 'ribbon-menu.rotate180',
       onSelect: () => void pageActions.rotate(targetPages(), 2),
     },
     'separator',
     {
       label: t('layout.menu.rotateAllRight'),
+      command: 'ribbon-menu.rotateAllRight',
       onSelect: () => void pageActions.rotate(allPages(), 1),
     },
     {
       label: t('layout.menu.rotateAllLeft'),
+      command: 'ribbon-menu.rotateAllLeft',
       onSelect: () => void pageActions.rotate(allPages(), -1),
     },
   ];
@@ -173,6 +178,7 @@ export const pageActions = {
   },
 
   duplicate(indices: number[], guard: SourcePageGuard = {}) {
+    if (!indices.length) return Promise.resolve(false);
     return runDocumentOp(
       'duplicate',
       async (doc) => {

@@ -5,32 +5,17 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import JSZip from 'jszip'
 import { describe, expect, it, vi } from 'vitest'
-import { run, tempDir } from './helpers'
+import { run, tempDir, tinyGlb } from './helpers'
 
 // the 3D commands and ops with the 3D switch on (docs/spec/scene3d.md, Feature switch)
-vi.mock('@gladoffice/platform/features', () => ({ FEATURE_3D: true, FEATURE_SVG: true, FEATURE_VIDEO: true }))
+vi.mock('@gladoffice/platform/features', () => ({
+  FEATURE_3D: true,
+  FEATURE_SVG: true,
+  FEATURE_VIDEO: true,
+}))
 
 const REPO = resolve(__dirname, '../../..')
 const DOCX = join(REPO, 'apps/docs/tests/pagination-corpus/docx/01-simple-english.docx')
-
-/** a GLB holding only its JSON: one mesh whose box is -1..1 */
-function tinyGlb(): string {
-  const json = JSON.stringify({
-    asset: { version: '2.0' },
-    scenes: [{ nodes: [0] }],
-    nodes: [{ mesh: 0 }],
-    meshes: [{ primitives: [{ attributes: { POSITION: 0 } }] }],
-    accessors: [{ componentType: 5126, count: 3, type: 'VEC3', min: [-1, -1, -1], max: [1, 1, 1] }],
-  })
-  const text = Buffer.from(json.padEnd(Math.ceil(json.length / 4) * 4, ' '))
-  const head = Buffer.alloc(20)
-  head.writeUInt32LE(0x46546c67, 0)
-  head.writeUInt32LE(2, 4)
-  head.writeUInt32LE(20 + text.length, 8)
-  head.writeUInt32LE(text.length, 12)
-  head.writeUInt32LE(0x4e4f534a, 16)
-  return `data:model/gltf-binary;base64,${Buffer.concat([head, text]).toString('base64')}`
-}
 
 describe('gladoffice docs: 3D pictures', () => {
   it('docs apply inserts a 3D picture and sets its camera; docs read shows the model', async () => {

@@ -243,6 +243,7 @@
       type="file"
       accept="image/*,{mediaAccept()},.json,application/json"
       data-uploads-input
+      data-command="panel.uploads.Upload images, video or audio"
       multiple
       class="uploads-input"
       onchange={(e) => {
@@ -266,14 +267,18 @@
           <AssetPicker
             lang={locale.current}
             labels={{
+              title: t('SVG assets'),
               search: t('Search SVG assets'),
+              clear: t('Clear'),
               empty: t('No SVG assets match your search'),
               failed: t('Could not load SVG assets'),
               loading: t('Loading SVG assets…'),
+              categoriesTitle: t('Categories'),
+              all: t('All'),
+              moving: t('Animated or rigged'),
+              count: (count) => t('{count, plural, one {# asset} other {# assets}}', { count }),
               style: t('Style|design style'),
-              category: t('Category'),
               allStyles: t('All styles'),
-              allCategories: t('All categories'),
               styles: {
                 'flat-cut': t('Flat cut-paper'),
                 'mono-line': t('Mono-line'),
@@ -291,6 +296,7 @@
               },
             }}
             busy={placingAsset}
+            compact
             onpick={(asset) => void placeAsset(asset, placeSvgAsset)}
           />
         {:catch}
@@ -312,6 +318,7 @@
           tabindex="0"
           class="upload"
           data-upload={item.media?.kind ?? 'image'}
+          data-command="panel.uploads.insert"
           aria-label={item.media
             ? `${item.media.kind === 'video' ? t('Video') : t('Audio')}${item.media.name ? `: ${item.media.name}` : ''}`
             : undefined}
@@ -349,6 +356,7 @@
             type="button"
             title={t('Remove upload')}
             aria-label={t('Remove upload')}
+            data-command="panel.uploads.Remove upload"
             onclick={(e) => {
               e.stopPropagation()
               save(items.filter((it) => it.id !== item.id))
@@ -378,6 +386,7 @@
         onclick={() => compositionInput?.click()}
         class="import-hyperframes"
         data-import-hyperframes
+        data-command="panel.uploads.Import HyperFrames composition"
       >
         <Icon icon={Clapperboard} size={14} />
         {t('Import HyperFrames composition')}
@@ -387,6 +396,7 @@
         type="file"
         accept=".html,.htm,.zip,text/html,application/zip"
         data-hyperframes-input
+        data-command="panel.uploads.Import HyperFrames composition"
         class="uploads-input"
         onchange={(e) => {
           const file = e.currentTarget.files?.[0]

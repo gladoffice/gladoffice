@@ -1,6 +1,29 @@
 // SPDX-License-Identifier: Apache-2.0
 /** The timeline's arithmetic (docs/spec/audio.md, Editor): kept apart from the canvases. */
-import type { Track } from '@gladoffice/audio-core'
+import { peaks, type Track } from '@gladoffice/audio-core'
+
+/**
+ * The waveform as [top, height] per column, silence a 1 px zero line. A track without clips
+ * draws nothing, so its hint sits on no line (docs/spec/audio.md, Where am I).
+ */
+export function waveBars(
+  track: Track,
+  scroll: number,
+  zoom: number,
+  columns: number,
+  tall: number,
+): Float32Array {
+  if (!track.clips.length) return new Float32Array(0)
+  const p = peaks(track.clips, scroll, scroll + columns * zoom, columns)
+  const middle = tall / 2
+  const out = new Float32Array(columns * 2)
+  for (let x = 0; x < columns; x++) {
+    const top = middle - p[2 * x + 1]! * middle
+    out[2 * x] = top
+    out[2 * x + 1] = Math.max(1, middle - p[2 * x]! * middle - top)
+  }
+  return out
+}
 
 /** where the track's clips meet, as x in the view (Split shows there) */
 export function clipEdges(track: Track, scroll: number, zoom: number, width: number): number[] {

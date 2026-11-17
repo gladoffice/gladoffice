@@ -2,7 +2,8 @@
 <script lang="ts">
   import type { IconNode } from 'lucide';
   import RibbonButton from './RibbonButton.svelte';
-  import ActionMenu, { type ActionMenuEntry } from '@/web-svelte/ActionMenu.svelte';
+  import ActionMenu from '@/web-svelte/ActionMenu.svelte';
+  import type { ActionMenuEntry } from '@/web-svelte/action-menu-entry';
   let {
     icon,
     label,
@@ -11,6 +12,7 @@
     size = 'large',
     hint,
     testId,
+    command,
   }: {
     icon: IconNode;
     label: string;
@@ -19,6 +21,7 @@
     size?: 'large' | 'small';
     hint?: string;
     testId?: string;
+    command?: string;
   } = $props();
   const id = $props.id();
   let menu: ActionMenu;
@@ -32,6 +35,7 @@
   {disabled}
   {hint}
   {testId}
+  {command}
   menu
   expanded={open}
   popoverTarget={id}

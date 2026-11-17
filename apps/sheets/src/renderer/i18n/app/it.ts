@@ -1300,4 +1300,6 @@ export const it = {
   appEditPictureInTab: 'Modifica immagine in una nuova scheda',
   appOpenInNewTab: 'Apri in una nuova scheda',
   appPicture: 'Immagine',
+  appClipboardAccess: 'Consenti a GladOffice di accedere agli appunti.',
+  appAdvancedOptions: 'Opzioni avanzate',
 } satisfies Record<keyof typeof zh, string>

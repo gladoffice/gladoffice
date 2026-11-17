@@ -17,6 +17,8 @@ export default {
   recordingLevel: 'Nível do microfone',
   addTrack: 'Adicionar faixa',
   importAudio: 'Importar áudio',
+  soundEffects: 'Efeitos sonoros',
+  playSound: 'Reproduzir {name}',
   zoomIn: 'Ampliar',
   zoomOut: 'Reduzir',
   play: 'Reproduzir',

@@ -222,7 +222,7 @@ test("the glossary's Taiwan terms come out of the generator", () => {
 test("a presentation and a slide get Taiwan's two words", () => {
   const artboard = 'packages/artboard/src/i18n/locales/zh.ts'
   assert.equal(toTraditional('新建幻灯片', artboard, 'New slide'), '新增投影片')
-  assert.equal(toTraditional('幻灯片16:9', artboard, 'Presentation 16:9'), '簡報16:9')
+  assert.equal(toTraditional('{size}幻灯片', artboard, '{size} presentation'), '{size}簡報')
   assert.equal(toTraditional('幻灯片'), '投影片')
   // every listed key exists in its dictionary and holds the word for a slide
   for (const [source, keys] of Object.entries(PRESENTATION_KEYS)) {
@@ -246,6 +246,10 @@ test("a presentation and a slide get Taiwan's two words", () => {
   const web = tw('apps/web/src/i18n/zh.ts')
   assert.equal(web.label_slides, '簡報')
   assert.equal(web.untitled_slides, '未命名簡報')
+  // Batch convert's formats map names the category, the documents (conversions.md 10.8)
+  assert.equal(web.convertMapCat_presentation, '簡報')
+  // a slide stays a slide
+  assert.match(web.importSlides, /投影片/)
   const board = tw(artboard)
   assert.equal(board.Presentation, '簡報')
   assert.equal(board.Slides, '投影片')

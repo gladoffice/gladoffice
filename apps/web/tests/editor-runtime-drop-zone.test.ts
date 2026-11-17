@@ -96,6 +96,11 @@ it('the island runtime leaves a drop on a file drop zone to the zone, a typed zo
     await vi.waitFor(() =>
       expect(messages.filter((message) => message.type === 'dropped-files')).toHaveLength(2),
     )
+    // the shell gets the dropped files themselves, to open each in its own tab
+    const dropped = messages.filter((message) => message.type === 'dropped-files') as unknown as {
+      files: { name: string }[]
+    }[]
+    expect(dropped[1]!.files.map((file) => file.name)).toEqual(['photo.png', 'report.docx'])
   } finally {
     channel.port1.close()
     channel.port2.close()

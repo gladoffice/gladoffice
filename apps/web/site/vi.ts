@@ -64,8 +64,8 @@ export default {
   picturesText:
     'Hình ảnh của GladOffice được những người đóng góp cho ứng dụng tạo ra với sự hỗ trợ của AI và được đưa vào phạm vi công cộng theo CC0 1.0 Universal.',
   iconsHeading: 'Biểu tượng',
-  iconsText:
-    'Phosphor Icons là thư viện biểu tượng của bên thứ ba theo giấy phép MIT. Toàn văn giấy phép của thư viện có trong {notices}.',
+  iconLibrariesText:
+    'Các biểu tượng được lấy từ các thư viện biểu tượng của bên thứ ba: Phosphor Icons, Octicons và Fluent UI System Icons theo giấy phép MIT, và Lucide theo giấy phép ISC. Toàn văn giấy phép của các thư viện này có trong {notices}.',
   fontsHeading: 'Phông chữ',
   fontsText:
     'Tất cả các họ phông chữ có trong GladOffice đều được cấp phép theo SIL Open Font License (OFL) hoặc Apache 2.0. Được phép nhúng các phông chữ này vào tài liệu. Các Tên Phông chữ Dành riêng và mọi việc đổi tên cục bộ được ghi lại trong {notice} và trong các giấy phép phông chữ tại {notices}. Không được bán riêng các tệp phông chữ OFL.',
@@ -94,6 +94,7 @@ export default {
   builtOnCode: 'CodeMirror, marked, KaTeX và Mermaid (Code & Text);',
   builtOnMusic: 'VexFlow và tonal (Music);',
   builtOnLayout: 'Pretext, opentype.js, HarfBuzz và Mediabunny (bố cục, phông chữ và video).',
+  builtOn3d: 'three.js (mô hình và cảnh 3D).',
   builtOnPictures: 'ONNX Runtime và U²-Net (xóa nền ảnh).',
   enginesText:
     'Giấy phép và thông tin ghi công của các thành phần này có trong {notices}; các lời cảm ơn bổ sung có trong {notice}.',

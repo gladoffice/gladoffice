@@ -8,7 +8,7 @@ import { countFrame } from './countup'
 import { combine, frameAt, type MotionFrame, type MotionKeyframe } from './frame'
 import type { Piece } from './registry'
 import { reduceTimeline, type MotionLevel } from './reduce'
-import { buildTimeline, groupEnd, type Step, type Timeline } from './timeline'
+import { buildTimeline, groupEnd, shownAt, type Step, type Timeline } from './timeline'
 import { scrollMath } from './scroll'
 
 interface SampleOptions {
@@ -280,7 +280,7 @@ export function sampleTimeline(
   for (const [key, list] of frames) Object.assign(out.get(key)!, combine(list))
   // a video's element outside its time is not drawn (docs/spec/video.md, 1)
   for (const [id, time] of Object.entries(timeline.times ?? {})) {
-    if (t >= (time.start ?? 0) && t < (time.end ?? Infinity)) continue
+    if (shownAt(time, t)) continue
     const st = out.get(id) ?? { visible: true, base: 1 }
     st.visible = false
     st.out = true

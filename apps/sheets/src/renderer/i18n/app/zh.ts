@@ -1198,4 +1198,6 @@ export const zh = {
   appEditPictureInTab: '在新标签页中编辑图片',
   appOpenInNewTab: '在新标签页中打开',
   appPicture: '图片',
+  appClipboardAccess: '请允许GladOffice访问剪贴板。',
+  appAdvancedOptions: '高级选项',
 }

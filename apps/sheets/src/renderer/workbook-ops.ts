@@ -7,7 +7,8 @@
  * helpers applied against the live Univer runtime. Extracted from App.tsx;
  * every function receives its runtime and state explicitly.
  */
-import { isDefaultFormat, numfmt } from '@univerjs/core'
+import { isDefaultFormat } from '@univerjs/core'
+import { TableManager } from '@univerjs/preset-sheets-table'
 import { formatForMeasure } from './numfmt-fix'
 import type {
   AddPivotOperation,
@@ -159,6 +160,67 @@ export function applyAiTableAdd(
   )
 }
 
+/**
+ * Runs a table row/column edit and attaches one undo step to the grid's that puts the
+ * session table's save entry (bounds and column names) back as it was (sheets-agent.md, Undo).
+ */
+function withTableEntryUndo(
+  runtime: UniverRuntime,
+  state: LazyWorkbookState,
+  sheetId: string,
+  tableName: string,
+  edit: () => void,
+): void {
+  const journal = state.editJournal
+  const find = () =>
+    journal.tableAdds.find(
+      (table) => table.sheetId === sheetId && table.name.toLowerCase() === tableName.toLowerCase(),
+    )
+  const prior = structuredClone(find())
+  const top = topUndoElement(runtime)
+  edit()
+  const after = structuredClone(find())
+  const put = (entry: typeof prior) => () => {
+    if (entry) updateTableAdd(journal, sheetId, tableName, structuredClone(entry))
+  }
+  attachVisualUndoToLastStep(runtime, { undo: put(prior), redo: put(after) }, top)
+}
+
+/**
+ * AI delete_table: drops a session-added table from the save and from the grid (its
+ * cells stay), as one undo step. Tables from the file are refused (the save cannot
+ * remove them).
+ */
+export async function applyAiTableDelete(
+  runtime: UniverRuntime,
+  state: LazyWorkbookState,
+  op: { sheetId: string; tableName: string },
+): Promise<void> {
+  const journal = state.editJournal
+  const entry = journal.tableAdds.find(
+    (table) =>
+      table.sheetId === op.sheetId && table.name.toLowerCase() === op.tableName.toLowerCase(),
+  )
+  if (!entry) throw new Error(t('appTableNotDeletable', { name: op.tableName }))
+  const top = topUndoElement(runtime)
+  const workbook = runtime.univerAPI.getActiveWorkbook()
+  const live = workbook?.getTableInfoByName?.(entry.name)
+  if (live) await workbook?.getSheetBySheetId(op.sheetId)?.removeTable(live.id)
+  removeTableAdd(journal, op.sheetId, entry.name)
+  attachVisualUndoToLastStep(
+    runtime,
+    {
+      undo: () => {
+        if (!journal.tableAdds.includes(entry)) recordTableAdd(journal, entry)
+      },
+      redo: () => {
+        removeTableAdd(journal, op.sheetId, entry.name)
+      },
+    },
+    top,
+  )
+}
+
 /// AI add_table_row: inserts one or more rows into a session-added table.
 /// The row index is 1-based within the data region (header = row 0).
 export function applyAiTableRowAdd(
@@ -179,10 +241,12 @@ export function applyAiTableRowAdd(
   // Absolute sheet row: header is tableEntry.area.startRow (0-based),
   // data starts at startRow + 1.  Insert before this row in the sheet.
   const sheetRow = tableEntry.area.startRow + insertDataRow
-  worksheet.insertRowsBefore(sheetRow, count)
-  // Expand the journal entry's area
-  updateTableAdd(state.editJournal, op.sheetId, op.tableName, {
-    area: { ...tableEntry.area, endRow: tableEntry.area.endRow + count },
+  withTableEntryUndo(runtime, state, op.sheetId, op.tableName, () => {
+    worksheet.insertRowsBefore(sheetRow, count)
+    // Expand the journal entry's area
+    updateTableAdd(state.editJournal, op.sheetId, op.tableName, {
+      area: { ...tableEntry.area, endRow: tableEntry.area.endRow + count },
+    })
   })
 }
 
@@ -200,9 +264,11 @@ export function applyAiTableRowDelete(
   if (!worksheet) throw new Error(`Unknown sheet: ${op.sheetId}`)
   const count = op.count ?? 1
   const sheetRow = tableEntry.area.startRow + op.row // 1-based data row → absolute
-  worksheet.deleteRows(sheetRow, count)
-  updateTableAdd(state.editJournal, op.sheetId, op.tableName, {
-    area: { ...tableEntry.area, endRow: tableEntry.area.endRow - count },
+  withTableEntryUndo(runtime, state, op.sheetId, op.tableName, () => {
+    worksheet.deleteRows(sheetRow, count)
+    updateTableAdd(state.editJournal, op.sheetId, op.tableName, {
+      area: { ...tableEntry.area, endRow: tableEntry.area.endRow - count },
+    })
   })
 }
 
@@ -220,12 +286,34 @@ export function applyAiTableColumnDelete(
   if (!worksheet) throw new Error(`Unknown sheet: ${op.sheetId}`)
   const count = op.count ?? 1
   const sheetCol = tableEntry.area.startColumn + op.column - 1
-  worksheet.deleteColumns(sheetCol, count)
   const newCols = [...tableEntry.columnNames]
   newCols.splice(op.column - 1, count)
-  updateTableAdd(state.editJournal, op.sheetId, op.tableName, {
-    area: { ...tableEntry.area, endColumn: tableEntry.area.endColumn - count },
-    columnNames: newCols,
+  withTableEntryUndo(runtime, state, op.sheetId, op.tableName, () => {
+    worksheet.deleteColumns(sheetCol, count)
+    updateTableAdd(state.editJournal, op.sheetId, op.tableName, {
+      area: { ...tableEntry.area, endColumn: tableEntry.area.endColumn - count },
+      columnNames: newCols,
+    })
+  })
+}
+
+/** Renames a live Univer table's columns from `from` (0-based in the table) on. */
+function renameLiveTableColumns(
+  runtime: UniverRuntime,
+  tableName: string,
+  from: number,
+  names: readonly string[],
+): void {
+  const workbook = runtime.univerAPI.getActiveWorkbook()
+  const info = workbook?.getTableInfoByName?.(tableName)
+  if (!workbook || !info) return
+  const table = runtime.univer
+    .__getInjector()
+    .get(TableManager)
+    .getTableById(workbook.getId(), info.id)
+  names.forEach((name, offset) => {
+    const column = table?.getTableColumnByIndex(from + offset)
+    if (column) column.fromJSON({ ...column.toJSON(), displayName: name })
   })
 }
 
@@ -244,22 +332,32 @@ export function applyAiTableColumnAdd(
   const tableCols = tableEntry.area.endColumn - tableEntry.area.startColumn + 1
   const insertTableCol = op.column ?? tableCols + 1
   const sheetCol = tableEntry.area.startColumn + insertTableCol - 1
-  worksheet.insertColumnsBefore(sheetCol, count)
-  // Update column names list (insert placeholder(s) before insertTableCol-1)
-  const newCols = [...tableEntry.columnNames]
-  for (let i = 0; i < count; i += 1) {
-    const colName = i === 0 ? op.columnName : `${op.columnName}${i + 1}`
-    newCols.splice(insertTableCol - 1 + i, 0, colName)
-  }
-  // Write the header cell(s) so the worksheet reflects the new name(s)
-  for (let i = 0; i < count; i += 1) {
-    worksheet
-      .getRange(tableEntry.area.startRow, sheetCol + i)
-      .setValue(newCols[insertTableCol - 1 + i] ?? '')
-  }
-  updateTableAdd(state.editJournal, op.sheetId, op.tableName, {
-    area: { ...tableEntry.area, endColumn: tableEntry.area.endColumn + count },
-    columnNames: newCols,
+  withTableEntryUndo(runtime, state, op.sheetId, op.tableName, () => {
+    worksheet.insertColumnsBefore(sheetCol, count)
+    // Update column names list (insert placeholder(s) before insertTableCol-1)
+    const newCols = [...tableEntry.columnNames]
+    for (let i = 0; i < count; i += 1) {
+      const colName = i === 0 ? op.columnName : `${op.columnName}${i + 1}`
+      newCols.splice(insertTableCol - 1 + i, 0, colName)
+    }
+    // Write the header cell(s) so the worksheet reflects the new name(s)
+    for (let i = 0; i < count; i += 1) {
+      worksheet
+        .getRange(tableEntry.area.startRow, sheetCol + i)
+        .setValue(newCols[insertTableCol - 1 + i] ?? '')
+    }
+    // The live table draws its header from its own column names, which the inserted
+    // columns got generated (Column4): give them the requested names, as the save does.
+    renameLiveTableColumns(
+      runtime,
+      op.tableName,
+      insertTableCol - 1,
+      newCols.slice(insertTableCol - 1, insertTableCol - 1 + count),
+    )
+    updateTableAdd(state.editJournal, op.sheetId, op.tableName, {
+      area: { ...tableEntry.area, endColumn: tableEntry.area.endColumn + count },
+      columnNames: newCols,
+    })
   })
 }
 
@@ -632,11 +730,7 @@ export function renameChartRefsForSheet(
   }
 }
 
-function pivotMemberCaption(
-  definition: PivotDefinition,
-  field: number,
-  member: number,
-): string {
+function pivotMemberCaption(definition: PivotDefinition, field: number, member: number): string {
   const item = definition.fieldItems[field]?.[member]
   if (!item || item.x === null) return ''
   return String(definition.fields[field]?.sharedItems[item.x] ?? '')

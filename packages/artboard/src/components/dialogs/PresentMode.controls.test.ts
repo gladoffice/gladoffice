@@ -1,0 +1,250 @@
+// SPDX-License-Identifier: Apache-2.0
+// @vitest-environment jsdom
+// The show's keys, toolbar, right-click menu, clicks and Rehearse Timings
+// (docs/spec/editors.md, Present and Slide show tools; docs/spec/editors/presentation.md).
+import { flushSync, mount, unmount } from 'svelte'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { editor } from '../../store/editorStore.svelte'
+import { createDocument, createPage } from '../../utils/factory'
+import { finishDialog, overlays } from '../overlays.svelte'
+import { ui } from '../uiState.svelte'
+import PresentMode from './PresentMode.svelte'
+
+vi.mock('../../sound/player', () => ({
+  createSoundPlayer: () => ({
+    muted: false,
+    play: () => undefined,
+    prepare: () => undefined,
+    close: () => undefined,
+  }),
+}))
+
+let app: ReturnType<typeof mount> | null = null
+
+afterEach(() => {
+  if (app) void unmount(app)
+  app = null
+  ui.presenting = false
+  ui.rehearse = false
+  vi.restoreAllMocks()
+  document.body.replaceChildren()
+})
+
+/** a deck of `n` slides, the show started on slide `at` (0-based) */
+function present(n: number, at = 0, hidden: number[] = []) {
+  const doc = { ...createDocument({ width: 1920, height: 1080 }), kind: 'deck' as const }
+  doc.pages = Array.from({ length: n }, (_, i) => ({
+    ...createPage(),
+    ...(hidden.includes(i) ? { hidden: true } : {}),
+  }))
+  editor.loadDoc(doc)
+  editor.setPageIndex(at)
+  ui.presenting = true
+  app = mount(PresentMode, { target: document.body.appendChild(document.createElement('div')) })
+  flushSync()
+}
+
+const shown = () => document.querySelector('.page-count')!.textContent!.trim()
+const key = (k: string, init: KeyboardEventInit = {}) => {
+  window.dispatchEvent(new KeyboardEvent('keydown', { key: k, ...init }))
+  flushSync()
+}
+const button = (label: string) =>
+  document.querySelector<HTMLButtonElement>(`.present-mode [aria-label="${label}"]`)!
+const click = (el: Element, init: MouseEventInit = {}) => {
+  el.dispatchEvent(new MouseEvent('click', { bubbles: true, ...init }))
+  flushSync()
+}
+/** open the show's right-click menu and pick an item by its label */
+function menuItem(label: string) {
+  document
+    .querySelector('.present-mode')!
+    .dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }))
+  flushSync()
+  const item = [...document.querySelectorAll<HTMLButtonElement>('[data-show-menu] button')].find(
+    (b) => b.textContent!.trim() === label,
+  )
+  if (!item) throw new Error(`no menu item ${label}`)
+  click(item)
+}
+
+describe('the show keys', () => {
+  it('Left, Up, PageUp and Backspace show the previous slide', () => {
+    present(5, 4)
+    expect(shown()).toBe('5 / 5')
+    for (const [k, want] of [
+      ['ArrowLeft', '4 / 5'],
+      ['ArrowUp', '3 / 5'],
+      ['PageUp', '2 / 5'],
+      ['Backspace', '1 / 5'],
+    ] as const) {
+      key(k)
+      expect(shown(), k).toBe(want)
+    }
+    // the first slide stays the first
+    key('ArrowLeft')
+    expect(shown()).toBe('1 / 5')
+  })
+
+  it('Home shows the first shown slide and End the last, skipping hidden slides', () => {
+    present(5, 2, [0, 4])
+    key('End')
+    expect(shown()).toBe('4 / 5')
+    key('Home')
+    expect(shown()).toBe('2 / 5')
+  })
+
+  it('Right, Down, Space, PageDown and Enter show the next slide', () => {
+    present(6)
+    for (const [k, want] of [
+      ['ArrowRight', '2 / 6'],
+      ['ArrowDown', '3 / 6'],
+      [' ', '4 / 6'],
+      ['PageDown', '5 / 6'],
+      ['Enter', '6 / 6'],
+    ] as const) {
+      key(k)
+      expect(shown(), k).toBe(want)
+    }
+  })
+
+  it('Ctrl+L shows the laser dot where the pointer is, and no ink', () => {
+    present(2)
+    key('l', { ctrlKey: true })
+    const ink = document.querySelector<SVGElement>('[data-show-ink]')!
+    ink.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, clientX: 0, clientY: 0 }))
+    flushSync()
+    expect(document.querySelector('[data-laser]')).not.toBeNull()
+    expect(document.querySelector('[data-ink-stroke]')).toBeNull()
+    // the laser does not turn the page
+    click(document.querySelector('.artboard-tr')!, { clientX: window.innerWidth - 1 })
+    expect(shown()).toBe('1 / 2')
+    // Ctrl+A puts it away
+    key('a', { ctrlKey: true })
+    expect(document.querySelector('[data-laser]')).toBeNull()
+  })
+})
+
+describe('the show toolbar', () => {
+  it('Previous page and Next page turn the slides; Exit presentation ends the show there', () => {
+    present(3)
+    expect(button('Previous page').disabled).toBe(true)
+    click(button('Next page'))
+    click(button('Next page'))
+    expect(shown()).toBe('3 / 3')
+    click(button('Previous page'))
+    expect(shown()).toBe('2 / 3')
+    click(button('Exit presentation'))
+    expect(ui.presenting).toBe(false)
+    // the editor follows to where the talk ended
+    expect(editor.pageIndex).toBe(1)
+  })
+
+  it('the pen, laser and black screen buttons switch the tools and blank the screen', () => {
+    present(2)
+    const pen = button('Pen')
+    click(pen)
+    expect(pen.getAttribute('aria-pressed')).toBe('true')
+    // with the pen, a click on the slide draws, it does not turn the page
+    click(document.querySelector('.artboard-tr')!, { clientX: window.innerWidth - 1 })
+    expect(shown()).toBe('1 / 2')
+    const laser = button('Laser pointer')
+    click(laser)
+    expect(laser.getAttribute('aria-pressed')).toBe('true')
+    expect(pen.getAttribute('aria-pressed')).toBe('false')
+    click(laser)
+    expect(laser.getAttribute('aria-pressed')).toBe('false')
+    click(button('Black screen'))
+    expect(document.querySelector('[data-show-screen="black"]')).not.toBeNull()
+    click(button('Black screen'))
+    expect(document.querySelector('[data-show-screen]')).toBeNull()
+  })
+})
+
+describe('clicks on the slide', () => {
+  it('a click on the right part moves on, on the left part goes back', () => {
+    present(3)
+    const slide = document.querySelector('.artboard-tr')!
+    click(slide, { clientX: window.innerWidth - 1 })
+    expect(shown()).toBe('2 / 3')
+    click(document.querySelector('.artboard-tr')!, { clientX: window.innerWidth - 1 })
+    expect(shown()).toBe('3 / 3')
+    click(document.querySelector('.artboard-tr')!, { clientX: 1 })
+    expect(shown()).toBe('2 / 3')
+  })
+
+  it('a click on a blanked screen only brings the slide back', () => {
+    present(2)
+    key('w')
+    expect(document.querySelector('[data-show-screen="white"]')).not.toBeNull()
+    click(document.querySelector('.artboard-tr')!, { clientX: window.innerWidth - 1 })
+    expect(document.querySelector('[data-show-screen]')).toBeNull()
+    expect(shown()).toBe('1 / 2')
+  })
+})
+
+describe('the show menu', () => {
+  it('Next and Previous turn the slides', () => {
+    present(3)
+    menuItem('Next')
+    menuItem('Next')
+    expect(shown()).toBe('3 / 3')
+    menuItem('Previous')
+    expect(shown()).toBe('2 / 3')
+    expect(document.querySelector('[data-show-menu]')).toBeNull()
+  })
+
+  it('Black screen and White screen blank the slide, and the menu brings it back', () => {
+    present(2)
+    menuItem('Black screen')
+    expect(document.querySelector('[data-show-screen="black"]')).not.toBeNull()
+    menuItem('Unblack screen')
+    expect(document.querySelector('[data-show-screen]')).toBeNull()
+    menuItem('White screen')
+    expect(document.querySelector('[data-show-screen="white"]')).not.toBeNull()
+    menuItem('Unwhite screen')
+    expect(document.querySelector('[data-show-screen]')).toBeNull()
+  })
+
+  it('End Show ends the show on the slide shown', () => {
+    present(3)
+    key('ArrowRight')
+    menuItem('End Show')
+    expect(ui.presenting).toBe(false)
+    expect(editor.pageIndex).toBe(1)
+  })
+})
+
+describe('Rehearse Timings', () => {
+  it('Keep writes each slide its rehearsed time, rounded to 0.1 s', async () => {
+    let now = 1_000_000
+    vi.spyOn(Date, 'now').mockImplementation(() => now)
+    ui.rehearse = true
+    present(3)
+    now += 2_340
+    key('ArrowRight')
+    now += 5_010
+    key('ArrowRight')
+    now += 1_000
+    key('Escape')
+    expect(overlays.dialog?.title).toBe('Keep the new slide timings?')
+    finishDialog('keep')
+    await Promise.resolve()
+    expect(editor.doc.pages.map((p) => p.advanceAfter)).toEqual([2_300, 5_000, 1_000])
+    // one undo step brings the old timings back
+    editor.undo()
+    expect(editor.doc.pages.map((p) => p.advanceAfter)).toEqual([undefined, undefined, undefined])
+  })
+
+  it("Don't keep leaves the slides untimed", async () => {
+    let now = 1_000_000
+    vi.spyOn(Date, 'now').mockImplementation(() => now)
+    ui.rehearse = true
+    present(2)
+    now += 3_000
+    key('Escape')
+    finishDialog('discard')
+    await Promise.resolve()
+    expect(editor.doc.pages.map((p) => p.advanceAfter)).toEqual([undefined, undefined])
+  })
+})

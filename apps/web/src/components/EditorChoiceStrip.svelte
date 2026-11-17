@@ -43,9 +43,16 @@
     <div class="import-strip-row">
       <span class="import-strip-icon" aria-hidden="true">{@html trustedHtml(icon('info'))}</span>
       <p>{t(now)}</p>
-      <button class="quiet-button" onclick={() => void reopenIn(tab, other)}>{t(action)}</button>
-      <button class="icon-button" aria-label={t('dismiss')} onclick={() => (closed = true)}
-        >{@html trustedHtml(icon('close'))}</button
+      <button
+        class="quiet-button"
+        data-command="panel.editor-choice"
+        onclick={() => void reopenIn(tab, other)}>{t(action)}</button
+      >
+      <button
+        class="icon-button"
+        data-command="panel.editor-choice-dismiss"
+        aria-label={t('dismiss')}
+        onclick={() => (closed = true)}>{@html trustedHtml(icon('close'))}</button
       >
     </div>
   </div>

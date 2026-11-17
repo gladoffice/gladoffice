@@ -1,0 +1,47 @@
+# SPDX-License-Identifier: Apache-2.0
+# The release gate (docs/testing/ci.md, Release gate), a reusable workflow: the commit being
+# released passed the push tier (ci.yml and web.yml) and the full tier (full.yml). It reruns
+# nothing; it reads the runs through the GitHub API (tools/ci/release-gate.mjs). When the
+# full tier never ran on the commit it starts it on the caller's ref and fails, so the
+# release is re-run once that run passes. desktop-release.yml calls it for tags; a deploy
+# workflow calls it the same way:
+#
+#   jobs:
+#     gate:
+#       uses: ./.github/workflows/release-gate.yml
+#       permissions:
+#         actions: write
+#         contents: read
+#     deploy:
+#       needs: gate
+name: Release gate
+on:
+  workflow_call:
+    inputs:
+      ref:
+        description: The branch or tag at the commit where a missing full run starts (default the caller's ref)
+        type: string
+        default: ''
+permissions:
+  contents: read
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      # to start the full suite (workflow_dispatch) when it never ran on the commit
+      actions: write
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Setup Node
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22
+      - name: The push tier and the full suite passed on this commit
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          REF: ${{ inputs.ref || github.ref_name }}
+        run: node tools/ci/release-gate.mjs --sha "$(git rev-parse HEAD)" --ref "$REF"

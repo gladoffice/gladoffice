@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /**
  * Width contract of the Aptos aliases (fonts.css): Word renders Aptos with the
  * real font; the size-adjusted Carlito faces must reproduce its advances so

@@ -4,11 +4,20 @@ import { flushSync, mount, unmount } from 'svelte'
 import { afterEach, describe, expect, it } from 'vitest'
 import CadActions from '../src/CadActions.svelte'
 import CadView from '../src/CadView.svelte'
-import { CadController } from '../src/controller.svelte'
+import { CadController, ZOOM_STEP } from '../src/controller.svelte'
 import { en } from '../src/locales/en'
 import { parseDxf } from '../src/parse'
 import { paddedExtent } from '../src/svg'
 import { ascii, dxfGroups, line } from './fixtures'
+
+/** a control by its data-command (docs/testing/coverage.md) */
+const control = (root: ParentNode, command: string) =>
+  root.querySelector<HTMLButtonElement>(`[data-command="${command}"]`)!
+/** a layer's tick, whether the toolbar draws it as a checkbox or as a checkbox menu row */
+const ticked = (layer: HTMLElement) =>
+  layer instanceof HTMLInputElement ? layer.checked : layer.getAttribute('aria-checked') === 'true'
+/** the name a button carries, in its label or its text */
+const nameOf = (button: HTMLElement) => button.getAttribute('aria-label') ?? button.textContent!
 
 const cleanups: (() => void)[] = []
 afterEach(() => cleanups.splice(0).forEach((cleanup) => cleanup()))
@@ -79,7 +88,7 @@ describe('view', () => {
     const { drawing, view, actions } = await setup()
     view.zoomBy(6, 30, 30)
     view.panBy(500, -200)
-    actions.querySelector<HTMLButtonElement>('[data-cad-fit]')!.click()
+    control(actions, 'cad.toolbar.fit').click()
     flushSync()
     const [x, y, w, h] = paddedExtent(drawing)
     const screen = (px: number, py: number) => [px * view.scale + view.x, -py * view.scale + view.y]
@@ -102,22 +111,87 @@ describe('view', () => {
     const { target, actions } = await setup()
     const group = (index: number) => target.querySelector(`g[data-layer="${index}"]`)!
     expect(group(1).getAttribute('display')).toBeNull()
-    actions.querySelector<HTMLButtonElement>('[data-cad-layers]')!.click()
+    control(actions, 'cad.toolbar.layers').click()
     flushSync()
-    const boxes = actions.querySelectorAll<HTMLInputElement>('[data-cad-layer]')
+    const boxes = [
+      ...actions.querySelectorAll<HTMLInputElement>('[data-command="cad.toolbar.layer"]'),
+    ]
     expect([...actions.querySelectorAll('.ca-name')].map((n) => n.textContent)).toEqual([
       'Walls',
       'Notes',
     ])
-    expect([...boxes].map((box) => box.checked)).toEqual([true, true])
+    expect(boxes.map(ticked)).toEqual([true, true])
     boxes[1]!.click()
     flushSync()
     expect(group(1).getAttribute('display')).toBe('none')
     expect(group(0).getAttribute('display')).toBeNull()
+    expect(ticked(control(actions, 'cad.toolbar.layer'))).toBe(true)
+    expect(ticked(boxes[1]!)).toBe(false)
     // the ground button draws again; the layer stays hidden
-    actions.querySelector<HTMLButtonElement>('[data-cad-ground]')!.click()
+    control(actions, 'cad.toolbar.ground').click()
     flushSync()
-    expect(actions.querySelector('[data-cad-ground]')!.textContent).toContain('Dark background')
+    expect(nameOf(control(actions, 'cad.toolbar.ground'))).toContain('Dark background')
     expect(group(1).getAttribute('display')).toBe('none')
+  })
+  it('Zoom out shrinks the drawing about the centre, Zoom in grows it back', async () => {
+    const { view, actions, target } = await setup()
+    const scale = view.scale
+    const centre = view.toDrawing(200, 150)
+    control(actions, 'cad.toolbar.zoom-out').click()
+    flushSync()
+    expect(view.scale).toBeCloseTo(scale / ZOOM_STEP, 9)
+    const after = view.toDrawing(200, 150)
+    expect(after[0]).toBeCloseTo(centre[0], 9)
+    expect(after[1]).toBeCloseTo(centre[1], 9)
+    expect(target.querySelector('[data-cad-transform]')!.getAttribute('transform')).toBe(
+      `matrix(${view.scale} 0 0 ${view.scale} ${view.x} ${view.y})`,
+    )
+    control(actions, 'cad.toolbar.zoom-in').click()
+    flushSync()
+    expect(view.scale).toBeCloseTo(scale, 9)
+  })
+
+  it("the ground button switches the drawing's ground between dark and light", async () => {
+    const { target, actions } = await setup()
+    const host = target.querySelector<HTMLElement>('[data-cad-view]')!
+    // the paint on each ground is render.test's (colour 7 contrasts with the ground)
+    expect(host.style.background).toBe('rgb(33, 40, 48)')
+    control(actions, 'cad.toolbar.ground').click()
+    flushSync()
+    expect(host.style.background).toBe('rgb(255, 255, 255)')
+    expect(nameOf(control(actions, 'cad.toolbar.ground'))).toContain('Dark background')
+    control(actions, 'cad.toolbar.ground').click()
+    flushSync()
+    expect(host.style.background).toBe('rgb(33, 40, 48)')
+    expect(nameOf(control(actions, 'cad.toolbar.ground'))).toContain('Light background')
+  })
+
+  it('a drag pans the drawing and a pinch zooms it', async () => {
+    const { view, target } = await setup()
+    const host = target.querySelector<HTMLElement>('[data-cad-view]')!
+    const pointer = (type: string, id: number, x: number, y: number) =>
+      host.dispatchEvent(
+        new PointerEvent(type, { pointerId: id, clientX: x, clientY: y, button: 0, bubbles: true }),
+      )
+    const [x, y] = [view.x, view.y]
+    pointer('pointerdown', 1, 100, 100)
+    pointer('pointermove', 1, 130, 80)
+    pointer('pointerup', 1, 130, 80)
+    flushSync()
+    expect(view.x).toBeCloseTo(x + 30, 9)
+    expect(view.y).toBeCloseTo(y - 20, 9)
+    // moving without a button down does nothing
+    pointer('pointermove', 1, 300, 300)
+    expect(view.x).toBeCloseTo(x + 30, 9)
+    // two pointers moving apart zoom in by their spread
+    const scale = view.scale
+    pointer('pointerdown', 2, 100, 100)
+    pointer('pointerdown', 3, 200, 100)
+    pointer('pointermove', 3, 300, 100)
+    flushSync()
+    expect(view.scale).toBeCloseTo(scale * 2, 9)
+    expect(target.querySelector('[data-cad-transform]')!.getAttribute('transform')).toBe(
+      `matrix(${view.scale} 0 0 ${view.scale} ${view.x} ${view.y})`,
+    )
   })
 })

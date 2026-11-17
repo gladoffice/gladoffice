@@ -199,7 +199,7 @@ function makeStaleJob(template, translation, sourceLang, targetLang) {
   const cues = new Map(captionCues(template).map(({ key, cue }) => [key, cue]))
   const items = /** @type {JobItem[]} */ ([])
   for (const { key, reason } of translation ? staleItems(template, translation) : []) {
-    let item = /** @type {JobItem | undefined} */ (undefined)
+    /** @type {JobItem} */ let item
     if (key === NAME_KEY) item = nameItem(template, targetLang)
     else if (META_KEYS.includes(key)) item = { key, text: metaSource(template, key) }
     else if (cues.has(key)) item = cueItem(key, cues.get(key))

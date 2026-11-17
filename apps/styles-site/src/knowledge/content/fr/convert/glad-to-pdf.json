@@ -24,7 +24,7 @@
   ],
   "kept": [
     {
-      "text": "Chaque page à ses dimensions propres, à 144 pixels par pouce. Une publication de 1080 × 1080 devient une page carrée de 7.5 pouces."
+      "text": "Chaque page à ses dimensions propres, à 96 pixels par pouce, afin qu’une création au format A4 ou Lettre US s’imprime au format réel du papier. Une publication de 1080 × 1080 devient une page carrée de 11.25 pouces."
     },
     {
       "text": "Le texte comme véritable texte sélectionnable et recherchable, avec le sous-ensemble nécessaire de sa police intégré au fichier."

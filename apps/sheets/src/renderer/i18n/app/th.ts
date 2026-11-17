@@ -1220,4 +1220,6 @@ export const th = {
   appEditPictureInTab: 'แก้ไขรูปภาพในแท็บใหม่',
   appOpenInNewTab: 'เปิดในแท็บใหม่',
   appPicture: 'รูปภาพ',
+  appClipboardAccess: 'โปรดอนุญาตให้ GladOffice เข้าถึงคลิปบอร์ดของคุณ',
+  appAdvancedOptions: 'ตัวเลือกขั้นสูง',
 } satisfies Record<keyof typeof zh, string>

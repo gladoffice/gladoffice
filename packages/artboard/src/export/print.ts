@@ -2,7 +2,7 @@
 // Print (docs/spec/editors.md, Print): what goes on which sheet, and how big a sheet is.
 import { textParagraphs, paragraphsText } from '../text/runs'
 import type { ArtboardDocument, CanvasElement, Page, TextElement } from '../types'
-import { pageHeight, PX_PER_INCH } from '../utils/pages'
+import { pageHeight, pxPerInch } from '../utils/pages'
 
 export type PrintLayout = 'slides' | 'notes' | 'outline' | 'handouts'
 export type PerSheet = 1 | 2 | 3 | 4 | 6 | 9
@@ -132,11 +132,13 @@ export function sheetSize(
   page?: Page,
 ): { width: number; height: number } {
   const round = (n: number) => Math.round(n * 1000) / 1000
-  if (o.layout === 'slides')
+  if (o.layout === 'slides') {
+    const perInch = pxPerInch(doc)
     return {
-      width: round(doc.width / PX_PER_INCH),
-      height: round(pageHeight(doc, page) / PX_PER_INCH),
+      width: round(doc.width / perInch),
+      height: round(pageHeight(doc, page) / perInch),
     }
+  }
   const [w, h] = PAPER[o.paper]
   return o.orientation === 'portrait' ? { width: w, height: h } : { width: h, height: w }
 }

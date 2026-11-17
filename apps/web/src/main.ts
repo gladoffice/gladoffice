@@ -8,6 +8,11 @@ import { mount } from 'svelte'
 // Own the shared converter runner before any editor iframe imports it.
 import '@gladoffice/office-convert'
 import '@gladoffice/ui/tokens.css'
+// the shared form controls and MenuSelect look for the shell and every editor mounted in the
+// page (docs/spec/shell.md, UI consistency); Sheets, the one framed editor that uses them,
+// inlines its own copy (apps/sheets/src/renderer/styles.css)
+import '@gladoffice/ui/form-controls.css'
+import '@gladoffice/ui/menu-select.css'
 import './topbar.css'
 import './site-footer.css'
 import './dialog.css'
@@ -20,7 +25,6 @@ import { newRoute } from './new-links'
 import { setLanguage, t } from './i18n/runtime.svelte'
 import { applyDocumentLanguage, resolveLanguage, storeLanguage } from './language'
 import { addressWithoutDeepLink, readDeepLink } from './deep-links'
-import { messageForError } from './lib/error-message'
 import { notify } from './lib/notices.svelte'
 import { followDialogRoute, homePageRoute, ui } from './lib/ui.svelte'
 import { addressWithoutConvertQuery, convertQuery } from './convert-route'
@@ -33,7 +37,7 @@ import {
   confirmReload,
   hasUnsavedWork,
   prepareReload,
-  openFile,
+  openFromSystem,
   restoreSession,
   startWorkspace,
   workspace,
@@ -229,14 +233,6 @@ void restoreSession(
     void import('./lib/showcase').then((m) => m.openMotionShowcase(startupShowcase.key))
 })
 
-/** Files the operating system hands over: a PWA file handler or a desktop file association. */
-async function openFromSystem(handles: BrowserFileHandle[]): Promise<void> {
-  try {
-    for (const file of await platform.files.openHandles(handles)) await openFile(file)
-  } catch (error) {
-    notify(() => t('openFailed', { error: messageForError(error) }), true)
-  }
-}
 if (platform.app === 'desktop') void onDesktopOpen(openFromSystem)
 // the app's own update checks (docs/spec/desktop.md, Updates)
 if (platform.app === 'desktop')

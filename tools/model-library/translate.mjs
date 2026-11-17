@@ -27,6 +27,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { glossary, NAMES, RULES as UI_RULES, TARGETS } from '../i18n-untranslated.mjs'
+import { writeFileUnshared } from '../packs/unshared.mjs'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 export const PACKAGE = join(ROOT, 'packages/model-library')
@@ -92,10 +93,17 @@ export const SAMPLE_RULES = [
 /** The SVG asset library (docs/spec/svg-asset-library.md, Import into the library) */
 export const SVG_LIBRARY = join(ROOT, 'apps/svg/library')
 
-/** the library's `index.json` in the catalogue's shape (each asset has its category) */
-export const readSvgLibrary = (dir = SVG_LIBRARY) => ({
-  models: JSON.parse(readFileSync(join(dir, 'index.json'), 'utf8')).assets,
-})
+/**
+ * the library's `index.json` in the catalogue's shape (each asset has its category), with
+ * its licence for the translation files (CC0-1.0, svg-asset-library.md, 1)
+ */
+export function readSvgLibrary(dir = SVG_LIBRARY) {
+  const index = JSON.parse(readFileSync(join(dir, 'index.json'), 'utf8'))
+  return {
+    models: index.assets,
+    ...(index.license ? { license: `SPDX-License-Identifier: ${index.license}` } : {}),
+  }
+}
 
 /** The rules for the library: an SVG asset that documents insert in place of a 3D model */
 export const SVG_LIBRARY_RULES = [
@@ -207,7 +215,7 @@ export function tidy(catalogue, translations) {
     )
   const names = pick(translations.names, (id) => ids.has(id))
   return {
-    license: LICENSE,
+    license: catalogue.license ?? LICENSE,
     names,
     source: pick(translations.source, (id) => has(names, id)),
     tags: pick(translations.tags, (tag) => tags.has(tag)),
@@ -285,7 +293,7 @@ const json = (value) => `${JSON.stringify(value, null, 2)}\n`
 function writePending(pending, dir) {
   const path = join(dir, 'pending.json')
   const file = JSON.parse(readFileSync(path, 'utf8'))
-  writeFileSync(path, json({ ...file, pending: [...pending].sort() }))
+  writeFileUnshared(path, json({ ...file, pending: [...pending].sort() }))
 }
 
 /** `export <dir>`: the batches written; `{ [lang]: entries }` */
@@ -322,7 +330,7 @@ export function mergeFrom(from, { catalogue = readCatalogue(), dir = TRANSLATION
       continue
     }
     all[batch.lang] = result.translations
-    writeFileSync(join(dir, `${batch.lang}.json`), json(result.translations))
+    writeFileUnshared(join(dir, `${batch.lang}.json`), json(result.translations))
     if (!todo(catalogue, result.translations).length)
       pending = pending.filter((lang) => lang !== batch.lang)
     merged.push(batch.lang)

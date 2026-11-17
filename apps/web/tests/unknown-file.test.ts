@@ -21,6 +21,9 @@ const zip = (entries: Record<string, string>) =>
     ),
   )
 
+/** the first 20 bytes of a real GLB (a cube): magic, version 2, total length 812, a JSON chunk */
+const glbHead = bytes('glTF', [2, 0, 0, 0, 0x2c, 3, 0, 0, 0x68, 2, 0, 0], 'JSON')
+
 const png = bytes([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13], 'IHDR')
 
 describe('sniffing', () => {
@@ -76,7 +79,7 @@ describe('sniffing', () => {
       ['wasm', bytes([0], 'asm', [1, 0, 0, 0])],
       ['cfb', padded(bytes([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]))],
       ['rtf', bytes('{\\rtf1\\ansi hello}')],
-      ['glb', bytes('glTF', [2, 0, 0, 0])],
+      ['glb', glbHead],
     ]
     for (const [id, data] of cases) expect(sniffFile(data)?.id, id).toBe(id)
     expect(sniffFile(bytes('hello world'))).toBeUndefined()
@@ -84,6 +87,21 @@ describe('sniffing', () => {
     // the label is the format's own name; the kind is whatever opens it on this build
     expect(sniffFile(png)).toEqual({ id: 'png', label: 'PNG', kind: 'image' })
     expect(sniffFile(bytes([0x7f], 'ELF'))).toEqual({ id: 'elf', label: 'ELF' })
+  })
+
+  it('only a real GLB header names glTF binary; four bytes glTF alone do not', () => {
+    expect(sniffFile(glbHead)?.id).toBe('glb')
+    // the magic followed by bytes that are not a GLB header: version, length or chunk wrong
+    expect(
+      sniffFile(bytes('glTF', [0x13, 0x37, 0xff, 0xfe, 0, 1, 2, 3, 4, 5, 6, 7], 'JSON')),
+    ).toBeUndefined()
+    expect(sniffFile(bytes('glTF', [2, 0, 0, 0]))).toBeUndefined()
+    expect(
+      sniffFile(bytes('glTF', [2, 0, 0, 0, 0x2c, 3, 0, 0, 0x68, 2, 0, 0], 'BIN', [0])),
+    ).toBeUndefined()
+    expect(
+      sniffFile(bytes('glTF', [2, 0, 0, 0, 4, 0, 0, 0, 0x68, 2, 0, 0], 'JSON')),
+    ).toBeUndefined()
   })
 
   it('a ZIP holding an OOXML or EPUB part is named by what it holds', () => {

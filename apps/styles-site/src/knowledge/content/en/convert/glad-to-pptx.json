@@ -74,6 +74,12 @@
   ],
   "changes": [
     {
+      "text": "A number input becomes a text box that shows its default value, and a calculated result becomes a text box with the value it shows for those defaults.",
+      "src": [
+        "docs/spec/editors/presentation.md › Interactive slides (Exports: PPTX writes a number input as a text box with its default value, a result as its stored text)"
+      ]
+    },
+    {
       "text": "Font weights other than regular and bold become one of the two, and fonts are not embedded.",
       "src": [
         "docs/spec/pptx-mapping.md › Lossy on export"
@@ -109,6 +115,13 @@
             "docs/spec/conversions.md › 7. Slides and Design (As built: Design → PowerPoint, slidesOfOneSize)",
             "packages/artboard/src/components/dialogs/ExportDialog.svelte formats (design: PPTX)",
             "packages/artboard/src/export/pptx-pages.ts slidesOfOneSize"
+          ]
+        },
+        {
+          "text": "The slides keep the design's size in inches: an A4 design becomes an A4 slide, and 16 px text becomes 12 pt. Opened again, the file is a presentation of the same size in inches with 1.5 times the pixels, so an A4 page of 794 × 1123 comes back as 1191 × 1685.",
+          "src": [
+            "docs/spec/editors/design.md › PDF and print page size (PowerPoint: 9525 EMU a px for every kind but a deck; round trip 1.5 times the px)",
+            "packages/artboard/src/export/pptx-pages.ts pptxDocument"
           ]
         },
         {

@@ -307,6 +307,7 @@
         : undefined}
     >
       {#if validCustom}<button
+          data-command="layout.margin-last-custom"
           aria-pressed={marginsActive(validCustom)}
           disabled={!menuEnabled}
           class:active={marginsActive(validCustom)}
@@ -315,6 +316,8 @@
           }}><b>{t('ribbonMarginLastCustom')}</b><span>{marginCaption(validCustom)}</span></button
         >{/if}
       {#each MARGIN_PRESETS as margins}<button
+          data-command="layout.margins"
+          data-value={margins.key}
           aria-pressed={marginsActive(margins)}
           disabled={!menuEnabled ||
             !section ||
@@ -324,8 +327,10 @@
             if (applyMargins(margins, !!margins.mirror)) close()
           }}><b>{t(margins.nameKey)}</b><span>{marginCaption(margins)}</span></button
         >{/each}
-      <button disabled={!menuEnabled} onclick={() => showDialog('margins')}
-        ><b>{t('ribbonMarginCustom')}</b></button
+      <button
+        data-opens="dialog.margins"
+        disabled={!menuEnabled}
+        onclick={() => showDialog('margins')}><b>{t('ribbonMarginCustom')}</b></button
       >
     </Menu>
     <Menu
@@ -338,6 +343,8 @@
       onClose={close}
     >
       {#each ['portrait', 'landscape'] as orientation}<button
+          data-command="layout.orient"
+          data-value={orientation}
           aria-pressed={section?.orientation === orientation}
           disabled={!menuEnabled}
           class:active={section?.orientation === orientation}
@@ -357,6 +364,8 @@
       scroll
     >
       {#each PAPER_SIZES as paper}<button
+          data-command="layout.paper"
+          data-value={paper.key}
           aria-pressed={activePaper === paper.key}
           disabled={!menuEnabled}
           class:active={activePaper === paper.key}
@@ -365,8 +374,10 @@
             >{paperSizeCaption(paper.w, paper.h, measure.format)}</span
           ></button
         >{/each}
-      <button disabled={!menuEnabled} onclick={() => showDialog('paper')}
-        ><b>{t('ribbonMorePaperSizes')}</b></button
+      <button
+        data-opens="dialog.paper-size"
+        disabled={!menuEnabled}
+        onclick={() => showDialog('paper')}><b>{t('ribbonMorePaperSizes')}</b></button
       >
     </Menu>
     <Menu
@@ -380,6 +391,8 @@
       onClose={close}
     >
       {#each [1, 2, 3] as count}<button
+          data-command="layout.columns"
+          data-value={count}
           aria-pressed={section?.columns === count}
           disabled={!menuEnabled}
           class:active={section?.columns === count}
@@ -408,11 +421,15 @@
     >
       <div class="layout-menu-head">{t('ribbonBreaksPageGroup')}</div>
       {#each breaks as [label, description, action]}<button
+          data-command="layout.sectbreak"
+          data-value={label}
           disabled={!objectEnabled}
           onclick={() => apply(action, true)}><b>{t(label)}</b><span>{t(description)}</span></button
         >{/each}
       <div class="layout-menu-head">{t('ribbonSectionBreak')}</div>
       {#each sectionBreaks as [kind, label, description]}<button
+          data-command="layout.section-break"
+          data-value={kind}
           disabled={!objectEnabled}
           onclick={() => apply(() => onInsertSectionBreak(kind), true)}
           ><b>{t(label)}</b><span>{t(description)}</span></button

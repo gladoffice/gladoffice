@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /** Word's Paragraph ▸ Special dropdown over the single w:ind firstLine value
  * (positive = first line, negative = hanging, as the editor stores it). */
 export type SpecialIndent = 'none' | 'firstLine' | 'hanging'

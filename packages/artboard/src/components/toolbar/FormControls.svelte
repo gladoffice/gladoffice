@@ -182,6 +182,7 @@
 />
 <IconBtn
   label={t('Bold')}
+  data-command="toolbar.form.Bold"
   active={el.fontWeight >= 600}
   onclick={() => set({ fontWeight: el.fontWeight >= 600 ? 400 : 700 })}
 >
@@ -219,6 +220,7 @@
   />
   <NumberField
     label={t('Radius')}
+    command="toolbar.form.Radius"
     value={el.radius}
     min={0}
     suffix="px"

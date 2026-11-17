@@ -50,6 +50,7 @@
       type="button"
       title={t('panels.attachmentAdd')}
       aria-label={t('panels.attachmentAdd')}
+      data-command="attachments.Add"
       onclick={() => void add()}
       disabled={!doc}
       class="add"><Icon icon={Plus} size={14} /></button
@@ -67,6 +68,7 @@
           <button
             type="button"
             title={t('panels.attachmentSave')}
+            data-command="attachments.Save"
             onclick={() => void save(a)}
             class="action"
           >
@@ -75,6 +77,7 @@
           <button
             type="button"
             title={t('panels.attachmentDelete')}
+            data-command="attachments.Delete"
             onclick={() => remove(a)}
             class="action"
           >

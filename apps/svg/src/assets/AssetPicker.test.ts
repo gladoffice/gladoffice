@@ -1,20 +1,33 @@
 // SPDX-License-Identifier: Apache-2.0
-// The SVG assets picker's Style and Category selects (docs/spec/svg-asset-library.md, Import
-// into the library): shown only with library assets, filtering together with the search.
+// The SVG assets picker in the gallery frame (docs/spec/gallery-frame.md, The SVG assets
+// picker): the categories with their counts as its rail, search, a Style select and an
+// Animated or rigged toggle on top, the tiles in the gallery's grid.
 import { fireEvent, render } from '@testing-library/svelte'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { SvgAsset } from '../samples'
 
-const loaded = vi.hoisted(() => ({ assets: [] as SvgAsset[] }))
+const loaded = vi.hoisted(() => ({ assets: [] as SvgAsset[], bundles: [] as string[] }))
 vi.mock('../samples', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../samples')>()),
   loadSvgAssets: async () => loaded.assets,
+  // records the bundles asked for; a library tile's picture names its asset
+  loadSvgAssetThumbs: async (assets: SvgAsset[]) => {
+    for (const { bundle } of assets) if (bundle) loaded.bundles.push(bundle)
+    return Object.fromEntries(
+      assets.flatMap((a) => (a.bundle ? [[a.id, `data:image/svg+xml,${a.id}`]] : [])),
+    )
+  },
 }))
 const { default: AssetPicker } = await import('./AssetPicker.svelte')
 
 afterEach(() => document.body.replaceChildren())
 
-const asset = (id: string, name: string, patch: Partial<SvgAsset> = {}): SvgAsset => ({
+const asset = (
+  id: string,
+  name: string,
+  category: SvgAsset['category'],
+  patch: Partial<SvgAsset> = {},
+): SvgAsset => ({
   id,
   name,
   tags: [],
@@ -24,37 +37,52 @@ const asset = (id: string, name: string, patch: Partial<SvgAsset> = {}): SvgAsse
   thumb: `https://x/${id}.webp`,
   url: `https://x/${id}.svg`,
   words: name.toLowerCase(),
+  category,
   ...patch,
 })
-const ball = asset('svg-ball', 'Bouncing ball')
-const worker = asset('people-worker-flat-cut', 'Office worker', {
+// a sample in French: its words hold the French and the English name and tags
+const ball = asset('svg-ball', 'Balle rebondissante', 'objects', {
+  tags: ['balle'],
+  animated: true,
+  words: 'balle rebondissante balle bouncing ball ball',
+})
+const bell = asset('svg-bell', 'Cloche', 'symbols', {
+  tags: ['alerte'],
+  words: 'cloche alerte bell alert',
+})
+const worker = asset('people-worker-flat-cut', 'Office worker', 'people', {
+  tags: ['office'],
+  words: 'office worker office',
   library: true,
-  category: 'people',
   style: 'flat-cut',
   rig: 'humanoid-v1',
 })
-const dog = asset('animals-dog-flat-cut', 'Trotting dog', {
+const dog = asset('animals-dog-flat-cut', 'Trotting dog', 'animals', {
   library: true,
-  category: 'animals',
   style: 'flat-cut',
   rig: 'quadruped-v1',
 })
-const lamp = asset('objects-lamp-mono-line', 'Desk lamp office', {
+const lamp = asset('objects-lamp-mono-line', 'Desk lamp', 'objects', {
+  tags: ['office'],
+  words: 'desk lamp office',
   library: true,
-  category: 'objects',
   style: 'mono-line',
-  rig: 'parts',
+  rig: 'none',
 })
 
 const labels = {
+  title: 'SVG assets',
   search: 'Search SVG assets',
+  clear: 'Clear search',
   empty: 'None',
   failed: 'Failed',
   loading: 'Loading',
+  categoriesTitle: 'Categories',
+  all: 'All',
+  moving: 'Animated or rigged',
+  count: (count: number) => (count === 1 ? '1 asset' : `${count} assets`),
   style: 'Style',
-  category: 'Category',
   allStyles: 'All styles',
-  allCategories: 'All categories',
   styles: {
     'flat-cut': 'Flat cut-paper',
     'mono-line': 'Mono-line',
@@ -71,64 +99,188 @@ const labels = {
     symbols: 'Symbols',
   },
 }
+const NAMES = ['All', ...Object.values(labels.categories)]
 
-async function picker(assets: SvgAsset[]) {
+async function picker(
+  assets: SvgAsset[],
+  props: { compact?: boolean; onpick?: (asset: SvgAsset) => void } = {},
+) {
   loaded.assets = assets
-  const view = render(AssetPicker, { props: { lang: 'en', labels, onpick: () => {} } })
+  loaded.bundles = []
+  const view = render(AssetPicker, {
+    props: { lang: 'en', labels, onpick: () => {}, ...props },
+  })
   await vi.waitFor(() => expect(view.container.querySelector('[data-svg-asset]')).not.toBeNull())
+  const { container } = view
   const shown = () =>
-    [...view.container.querySelectorAll('[data-svg-asset]')].map((tile) =>
+    [...container.querySelectorAll('[data-svg-asset]')].map((tile) =>
       tile.getAttribute('data-svg-asset'),
     )
-  return { view, shown }
+  /** the category controls in `scope` (the rail or the chips): name → count */
+  const entries = (scope: ParentNode = container) =>
+    Object.fromEntries(
+      [...scope.querySelectorAll<HTMLElement>('button, a')]
+        .map((control) => control.textContent!.replace(/\s+/g, ' ').trim())
+        .map((text) => /^(.*\S) (\d+)$/.exec(text))
+        .filter((match) => !!match && NAMES.includes(match[1]!))
+        .map((match) => [match![1]!, Number(match![2])]),
+    )
+  const rail = () => container.querySelector('nav')
+  /** the first control choosing `name` (the rail's when there is one) */
+  const choose = (name: string) =>
+    fireEvent.click(
+      [...(rail() ?? container).querySelectorAll<HTMLElement>('button, a')].find((control) =>
+        control.textContent!.replace(/\s+/g, ' ').trim().startsWith(`${name} `),
+      )!,
+    )
+  const search = () => view.getByPlaceholderText(labels.search) as HTMLInputElement
+  return { view, shown, entries, rail, choose, search }
 }
 
 describe('the SVG assets picker', () => {
-  it('the style and category selects show only when library assets are present', async () => {
-    const samples = await picker([ball])
-    expect(samples.view.queryByRole('combobox')).toBeNull()
+  it('the picker rail lists the categories with their counts', async () => {
+    const { view, rail, entries } = await picker([ball, bell, worker, dog, lamp])
+    expect(view.getByText('Categories')).toBeTruthy()
+    expect(rail()).not.toBeNull()
+    // All first, then the seven categories in the library's order, each with its count
+    expect(entries(rail()!)).toEqual({
+      All: 5,
+      People: 1,
+      Animals: 1,
+      Objects: 2,
+      Vehicles: 0,
+      Buildings: 0,
+      Nature: 0,
+      Symbols: 1,
+    })
+    expect(Object.keys(entries(rail()!))).toEqual(NAMES)
+    expect(view.getByText('5 assets')).toBeTruthy()
+  })
+
+  it('choosing a category keeps its assets', async () => {
+    const { view, shown, choose, rail } = await picker([ball, bell, worker, dog, lamp])
+    await choose('Objects')
+    expect(shown()).toEqual([ball.id, lamp.id])
+    const current = rail()!.querySelector('[aria-current="page"]')!
+    expect(current.textContent).toContain('Objects')
+    // the heading is the chosen category's name
+    expect(view.getByRole('heading', { level: 1 }).textContent!.trim()).toBe('Objects')
+    expect(view.getByText('2 assets')).toBeTruthy()
+    await choose('All')
+    expect(shown()).toEqual([ball.id, bell.id, worker.id, dog.id, lamp.id])
+  })
+
+  it('the style filter and the animated or rigged toggle narrow the grid and the counts', async () => {
+    // without a style anywhere there is no Style select
+    const samples = await picker([ball, bell])
+    expect(samples.view.queryByRole('combobox', { name: 'Style' })).toBeNull()
     document.body.replaceChildren()
-    const library = await picker([ball, worker])
-    const style = library.view.getByRole('combobox', { name: 'Style' })
-    const category = library.view.getByRole('combobox', { name: 'Category' })
-    expect([...style.querySelectorAll('option')].map((o) => o.textContent)).toEqual([
+
+    const { view, shown, entries, rail } = await picker([ball, bell, worker, dog, lamp])
+    const style = view.getByRole('combobox', { name: 'Style' })
+    expect([...style.querySelectorAll('option')].map((o) => o.textContent!.trim())).toEqual([
       'All styles',
       'Flat cut-paper',
       'Mono-line',
       'Rounded cartoon',
       'Shaded game',
     ])
-    expect([...category.querySelectorAll('option')].map((o) => o.textContent)).toEqual([
-      'All categories',
-      'People',
-      'Animals',
-      'Objects',
-      'Vehicles',
-      'Buildings',
-      'Nature',
-      'Symbols',
-    ])
-  })
-
-  it('the picker filters by style and category together with the search', async () => {
-    const { view, shown } = await picker([ball, worker, dog, lamp])
-    expect(shown()).toEqual([ball.id, worker.id, dog.id, lamp.id])
-    const style = view.getByRole('combobox', { name: 'Style' })
-    const category = view.getByRole('combobox', { name: 'Category' })
-    const search = view.getByRole('searchbox', { name: 'Search SVG assets' })
     // a style hides the samples, which have none
     await fireEvent.change(style, { target: { value: 'flat-cut' } })
     expect(shown()).toEqual([worker.id, dog.id])
-    await fireEvent.change(category, { target: { value: 'animals' } })
-    expect(shown()).toEqual([dog.id])
+    expect(entries(rail()!)).toMatchObject({ All: 2, People: 1, Animals: 1, Objects: 0 })
     await fireEvent.change(style, { target: { value: '' } })
-    await fireEvent.change(category, { target: { value: '' } })
-    await fireEvent.input(search, { target: { value: 'office' } })
+
+    // animated (the ball) or on a rig other than none (the worker and the dog)
+    const moving = view.getByRole('checkbox', { name: 'Animated or rigged' })
+    await fireEvent.click(moving)
+    expect(shown()).toEqual([ball.id, worker.id, dog.id])
+    expect(entries(rail()!)).toMatchObject({ All: 3, Objects: 1, Symbols: 0, People: 1 })
+    expect(view.getByText('3 assets')).toBeTruthy()
+  })
+
+  it('search matches names and tags in the interface language and English', async () => {
+    const { view, shown, entries, rail, search } = await picker([ball, bell, worker, dog, lamp])
+    await fireEvent.input(search(), { target: { value: 'balle' } })
+    expect(shown()).toEqual([ball.id])
+    await fireEvent.input(search(), { target: { value: 'bouncing BALL' } })
+    expect(shown()).toEqual([ball.id])
+    // a tag, and the counts follow the search
+    await fireEvent.input(search(), { target: { value: 'office' } })
     expect(shown()).toEqual([worker.id, lamp.id])
-    await fireEvent.change(category, { target: { value: 'objects' } })
-    expect(shown()).toEqual([lamp.id])
-    await fireEvent.change(style, { target: { value: 'flat-cut' } })
+    expect(entries(rail()!)).toMatchObject({ All: 2, People: 1, Objects: 1, Symbols: 0 })
+    expect(view.getByText('2 assets')).toBeTruthy()
+    // nothing found
+    await fireEvent.input(search(), { target: { value: 'zebra' } })
     expect(shown()).toEqual([])
     expect(view.getByText('None')).toBeTruthy()
+  })
+
+  it('Enter on a tile picks the asset', async () => {
+    const onpick = vi.fn()
+    const { view } = await picker([ball, bell], { onpick })
+    const tile = view.container.querySelector<HTMLElement>(`[data-svg-asset="${bell.id}"]`)!
+    // the name shows, the tags are in the tooltip
+    expect(tile.textContent).toContain('Cloche')
+    expect(tile.getAttribute('title')).toContain('alerte')
+    await fireEvent.keyDown(tile, { key: 'Enter' })
+    expect(onpick).toHaveBeenCalledTimes(1)
+    expect(onpick.mock.calls[0]![0].id).toBe(bell.id)
+    await fireEvent.click(view.container.querySelector(`[data-svg-asset="${ball.id}"]`)!)
+    expect(onpick).toHaveBeenCalledTimes(2)
+    expect(onpick.mock.calls[1]![0].id).toBe(ball.id)
+  })
+
+  it('the picker loads the bundles of the tiles it shows only', async () => {
+    // 70 people in one bundle, then a vehicle in another: the first page is 60 people
+    const people = Array.from({ length: 70 }, (_, n) =>
+      asset(`people-p${n}-flat-cut`, `Person ${n}`, 'people', {
+        thumb: '',
+        bundle: 'https://x/bundles/people--flat-cut.json',
+        library: true,
+        style: 'flat-cut',
+      }),
+    )
+    const bike = asset('vehicles-bike-flat-cut', 'Bike', 'vehicles', {
+      thumb: '',
+      bundle: 'https://x/bundles/vehicles--flat-cut.json',
+      library: true,
+      style: 'flat-cut',
+    })
+    const { view, shown, choose, search } = await picker([ball, ...people, bike])
+    expect(shown()).toHaveLength(60)
+    const img = (id: string) =>
+      view.container.querySelector<HTMLImageElement>(`[data-svg-asset="${id}"] img`)
+    // a sample keeps its thumbnail file; a library tile shows its SVG once its bundle loads
+    expect(img(ball.id)!.getAttribute('src')).toBe(ball.thumb)
+    await vi.waitFor(() =>
+      expect(img(people[0]!.id)?.getAttribute('src')).toBe(`data:image/svg+xml,${people[0]!.id}`),
+    )
+    expect(new Set(loaded.bundles)).toEqual(new Set(['https://x/bundles/people--flat-cut.json']))
+    // searching shows the bike: its bundle loads, for its tile alone
+    await fireEvent.input(search(), { target: { value: 'bike' } })
+    expect(shown()).toEqual([bike.id])
+    await vi.waitFor(() => expect(img(bike.id)).not.toBeNull())
+    expect(loaded.bundles.at(-1)).toBe('https://x/bundles/vehicles--flat-cut.json')
+    expect(loaded.bundles.filter((b) => b.includes('vehicles'))).toHaveLength(1)
+    // People: only the one tile without a picture yet is asked for
+    await fireEvent.input(search(), { target: { value: '' } })
+    const before = loaded.bundles.length
+    await choose('People')
+    expect(shown()).toHaveLength(60)
+    await vi.waitFor(() => expect(img(people[59]!.id)).not.toBeNull())
+    expect(loaded.bundles).toHaveLength(before + 1)
+  })
+
+  it('the compact picker shows the categories as chips', async () => {
+    const { view, shown, entries, rail, choose } = await picker([ball, bell, worker], {
+      compact: true,
+    })
+    expect(rail()).toBeNull()
+    const chips = view.container.querySelector('[data-category-chips]')!
+    expect(chips).not.toBeNull()
+    expect(entries(chips)).toMatchObject({ All: 3, Objects: 1, Symbols: 1, People: 1 })
+    await choose('Symbols')
+    expect(shown()).toEqual([bell.id])
   })
 })

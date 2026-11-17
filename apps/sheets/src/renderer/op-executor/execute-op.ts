@@ -10,6 +10,7 @@ import {
   applyAiTableColumnAdd,
   applyAiTableRowDelete,
   applyAiTableColumnDelete,
+  applyAiTableDelete,
   applyAiPivotAdd,
 } from '../workbook-ops'
 import {
@@ -40,12 +41,13 @@ import {
 } from '../text-to-columns'
 import {
   recordSparklineAdd,
+  removeSparklineAdd,
   journalSize,
-  removeTableAdd,
   recordSheetProtection,
   type PageSetupJournalState,
   recordPageSetup,
   type HeaderFooterParts,
+  recordHyperlinkEdit,
 } from '../edit-journal'
 import { refreshPivotTables } from '../pivot-actions'
 import { lazyGateFailure, editPivotTarget, tableOverlapping } from '../plan-operations'
@@ -186,20 +188,35 @@ export async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
           `:${columnLabel(bounds.endColumn)}${bounds.startRow + offset + 1}`,
       ),
     }))
-    recordSparklineAdd(state.editJournal, {
+    const entry = {
       id: `sparkline-${Date.now().toString(36)}-${state.editJournal.sparklineAdds.length + 1}`,
       sheetId: op.sheetId,
       type: op.type,
       ...(op.color === undefined ? {} : { color: op.color }),
       cells,
+    }
+    recordSparklineAdd(state.editJournal, entry)
+    const refreshSparklines = (): void => {
+      setPendingEdits(journalSize(state.editJournal))
+      queueSparklineInstall(
+        runtime,
+        lazyWorkbookRef,
+        ctx.sparklineDisposablesRef,
+        ctx.sparklineTimerRef,
+      )
+    }
+    // One undo step, as the ribbon's Insert › Sparklines takes (sheets-agent.md, Undo).
+    pushVisualUndo(runtime, {
+      undo: () => {
+        removeSparklineAdd(state.editJournal, entry.id)
+        refreshSparklines()
+      },
+      redo: () => {
+        recordSparklineAdd(state.editJournal, entry)
+        refreshSparklines()
+      },
     })
-    setPendingEdits(journalSize(state.editJournal))
-    queueSparklineInstall(
-      runtime,
-      lazyWorkbookRef,
-      ctx.sparklineDisposablesRef,
-      ctx.sparklineTimerRef,
-    )
+    refreshSparklines()
   } else if (op.op === 'delete_visual') {
     const visual = [...state.file.visuals, ...state.editJournal.visualAdds].find(
       (candidate) => candidate.id === op.visualId || candidate.chartPath === op.visualId,
@@ -207,9 +224,7 @@ export async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
     if (!visual) throw new Error(`Unknown visual: ${op.visualId}`)
     ctx.shapeEditRef.current(visual.id, { remove: true })
   } else if (op.op === 'delete_table') {
-    if (!removeTableAdd(state.editJournal, op.sheetId, op.tableName)) {
-      throw new Error(t('appTableNotDeletable', { name: op.tableName }))
-    }
+    await applyAiTableDelete(runtime, state, op)
     setPendingEdits(journalSize(state.editJournal))
   } else if (op.op === 'add_chart') {
     await insertAiChartVisual(
@@ -307,7 +322,37 @@ export async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
     pushVisualUndo(runtime, { undo: restore(before), redo: restore(after) })
     setPendingEdits(journalSize(state.editJournal))
   } else if (op.op === 'set_hyperlink') {
+    // The cell's link style undoes natively; the target lives in the journal and the
+    // loaded-link index, so the op takes an undo step for them (sheets-agent.md, Undo).
+    const cell = parseAddress(op.address)
+    const key = `${cell.row}:${cell.column}`
+    const linkState = () => ({
+      journal: state.editJournal.hyperlinks.get(op.sheetId)?.has(key)
+        ? { target: state.editJournal.hyperlinks.get(op.sheetId)!.get(key) ?? null }
+        : null,
+      loaded: state.hyperlinkTargets.get(op.sheetId)?.get(key),
+    })
+    const before = linkState()
     applyAiHyperlink(state, sheetById(op.sheetId), op)
+    const after = linkState()
+    const restoreLink = (value: ReturnType<typeof linkState>) => () => {
+      const journal = state.editJournal.hyperlinks.get(op.sheetId)
+      if (value.journal)
+        recordHyperlinkEdit(
+          state.editJournal,
+          op.sheetId,
+          cell.row,
+          cell.column,
+          value.journal.target,
+        )
+      else journal?.delete(key)
+      const loaded = state.hyperlinkTargets.get(op.sheetId)
+      if (value.loaded === undefined) loaded?.delete(key)
+      else if (loaded) loaded.set(key, value.loaded)
+      else state.hyperlinkTargets.set(op.sheetId, new Map([[key, value.loaded]]))
+      if (lazyWorkbookRef.current === state) setPendingEdits(journalSize(state.editJournal))
+    }
+    pushVisualUndo(runtime, { undo: restoreLink(before), redo: restoreLink(after) })
   } else if (op.op === 'protect_sheet') {
     const guard = protectSheetGuard(state, op.sheetId, op.protected)
     if (guard) throw new Error(guard)
@@ -372,7 +417,8 @@ export async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
     workbook.deleteDefinedName(op.name)
   } else if (op.op === 'set_page_setup') {
     sheetById(op.sheetId)
-    const prior = state.editJournal.pageSetup.get(op.sheetId) ?? {}
+    const hadPrior = state.editJournal.pageSetup.has(op.sheetId)
+    const prior = { ...(state.editJournal.pageSetup.get(op.sheetId) ?? {}) }
     const patch: PageSetupJournalState = {}
     if (op.orientation !== undefined) patch.orientation = op.orientation
     if (op.paperSize !== undefined) patch.paperSize = op.paperSize
@@ -396,6 +442,17 @@ export async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
       patch.fitToPage = patch.fitToWidth > 0 || patch.fitToHeight > 0
     }
     recordPageSetup(state.editJournal, op.sheetId, patch)
+    // One undo step, as every op (sheets-agent.md, Undo): restore the sheet's journal state.
+    const after = state.editJournal.pageSetup.get(op.sheetId)
+    const restorePageSetup = (value: PageSetupJournalState | undefined) => () => {
+      if (value === undefined) state.editJournal.pageSetup.delete(op.sheetId)
+      else state.editJournal.pageSetup.set(op.sheetId, { ...value })
+      if (lazyWorkbookRef.current === state) setPendingEdits(journalSize(state.editJournal))
+    }
+    pushVisualUndo(runtime, {
+      undo: restorePageSetup(hadPrior ? prior : undefined),
+      redo: restorePageSetup(after),
+    })
   } else if (op.op === 'set_freeze') {
     // Journaled by the set-frozen mutation listener.
     const target = sheetById(op.sheetId)
@@ -647,19 +704,26 @@ export async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
   } else if (op.op === 'set_note') {
     const target = sheetById(op.sheetId)
     const noteRange = target.getRange(op.address)
-    if (op.text === null) {
-      noteRange.deleteNote()
-    } else {
-      const cell = parseAddress(op.address)
-      noteRange.createOrUpdateNote({
-        id: `note-${op.sheetId}-${cell.row}-${cell.column}`,
-        row: cell.row,
-        col: cell.column,
-        width: 220,
-        height: 90,
-        note: op.text,
-      })
+    // The note facade writes mutations without history: take one undo step (sheets-agent.md, Undo).
+    const before = noteRange.getNote()
+    const cell = parseAddress(op.address)
+    const after =
+      op.text === null
+        ? null
+        : {
+            id: `note-${op.sheetId}-${cell.row}-${cell.column}`,
+            row: cell.row,
+            col: cell.column,
+            width: 220,
+            height: 90,
+            note: op.text,
+          }
+    const showNote = (note: typeof before) => () => {
+      if (note) noteRange.createOrUpdateNote(note)
+      else if (noteRange.getNote()) noteRange.deleteNote()
     }
+    showNote(after)()
+    pushVisualUndo(runtime, { undo: showNote(before && { ...before }), redo: showNote(after) })
   } else {
     const edit = await buildAiChartEdit(ctx.visualContext(), state, workbook, op)
     run.assertCurrent()

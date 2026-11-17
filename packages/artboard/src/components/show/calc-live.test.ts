@@ -48,11 +48,39 @@ const type = (input: HTMLInputElement, text: string) => {
   input.dispatchEvent(new Event('input', { bubbles: true }))
   flushSync()
 }
-const keyOn = (target: EventTarget, key: string) => {
-  const e = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })
+const keyOn = (target: EventTarget, key: string, repeat = false) => {
+  const e = new KeyboardEvent('keydown', { key, repeat, bubbles: true, cancelable: true })
   target.dispatchEvent(e)
   flushSync()
   return e
+}
+
+const keyUp = (target: EventTarget, key: string) => {
+  target.dispatchEvent(new KeyboardEvent('keyup', { key, bubbles: true, cancelable: true }))
+  flushSync()
+}
+/** the browser enters or leaves full screen */
+const fullScreen = (on: boolean) => {
+  Object.defineProperty(document, 'fullscreenElement', {
+    configurable: true,
+    get: () => (on ? document.body : null),
+  })
+  // jsdom has no full screen; the show leaves it when it ends
+  Object.defineProperty(document, 'exitFullscreen', {
+    configurable: true,
+    value: () => Promise.resolve(),
+  })
+  document.dispatchEvent(new Event('fullscreenchange'))
+  flushSync()
+}
+/** a browser with the Keyboard Lock API (granted, or refused) */
+const keyboardLock = (grant = true) => {
+  const kb = {
+    lock: vi.fn(() => (grant ? Promise.resolve() : Promise.reject(new Error('refused')))),
+    unlock: vi.fn(),
+  }
+  Object.defineProperty(navigator, 'keyboard', { configurable: true, value: kb })
+  return kb
 }
 
 const present = () => {
@@ -77,6 +105,9 @@ afterEach(() => {
   ui.presenting = false
   ui.presenter = false
   document.body.replaceChildren()
+  delete (document as { fullscreenElement?: unknown }).fullscreenElement
+  delete (document as { exitFullscreen?: unknown }).exitFullscreen
+  delete (navigator as { keyboard?: unknown }).keyboard
 })
 
 describe('interactive slides in the show', () => {
@@ -143,6 +174,72 @@ describe('interactive slides in the show', () => {
     expect(ui.presenting).toBe(true)
     expect(document.activeElement).not.toBe(qty)
     // the next Escape (now in the window) ends the show
+    keyOn(document.body, 'Escape')
+    expect(ui.presenting).toBe(false)
+    void unmount(app)
+  })
+
+  it('with Keyboard Lock a short Escape in an input keeps full screen and the next one ends the show', async () => {
+    const kb = keyboardLock()
+    const app = present()
+    fullScreen(true)
+    expect(kb.lock).toHaveBeenCalledWith(['Escape'])
+    await Promise.resolve()
+    const qty = field(document, 'qty')
+    qty.focus()
+    // the page sees the key: it only leaves the input
+    keyOn(qty, 'Escape')
+    keyUp(document.body, 'Escape')
+    expect(document.activeElement).not.toBe(qty)
+    expect(ui.presenting).toBe(true)
+    // a short press with no input focused ends the show on its release
+    keyOn(document.body, 'Escape')
+    expect(ui.presenting).toBe(true)
+    keyUp(document.body, 'Escape')
+    expect(ui.presenting).toBe(false)
+    void unmount(app)
+    expect(kb.unlock).toHaveBeenCalled()
+  })
+
+  it('with Keyboard Lock holding Escape leaves full screen and keeps the show', async () => {
+    keyboardLock()
+    const app = present()
+    fullScreen(true)
+    await Promise.resolve()
+    keyOn(document.body, 'Escape')
+    keyOn(document.body, 'Escape', true)
+    // the browser leaves full screen while the key is held
+    fullScreen(false)
+    keyUp(document.body, 'Escape')
+    expect(ui.presenting).toBe(true)
+    // in the window the lock is gone: the next Escape ends the show at once
+    keyOn(document.body, 'Escape')
+    expect(ui.presenting).toBe(false)
+    void unmount(app)
+  })
+
+  it('the show unlocks Escape when it ends', async () => {
+    const kb = keyboardLock()
+    const app = present()
+    fullScreen(true)
+    await Promise.resolve()
+    void unmount(app)
+    flushSync()
+    expect(kb.unlock).toHaveBeenCalled()
+  })
+
+  it('a refused Keyboard Lock keeps the window behaviour', async () => {
+    keyboardLock(false)
+    const app = present()
+    fullScreen(true)
+    await Promise.resolve()
+    await Promise.resolve()
+    const qty = field(document, 'qty')
+    qty.focus()
+    // the browser keeps Escape: full screen ends, the input loses the focus
+    fullScreen(false)
+    expect(ui.presenting).toBe(true)
+    expect(document.activeElement).not.toBe(qty)
     keyOn(document.body, 'Escape')
     expect(ui.presenting).toBe(false)
     void unmount(app)

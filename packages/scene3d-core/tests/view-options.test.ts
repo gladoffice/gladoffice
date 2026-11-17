@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
 // SPDX-License-Identifier: Apache-2.0
 // The view's editor options (docs/spec/scene3d.md, The view) with a stand-in for the WebGL
-// renderer: snapping, the selection colour, Rendered shading and the orbit's arrow keys.
+// renderer: snapping, the selection colour, shading, Views, the grid, looking through a camera
+// and the orbit's arrow keys.
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
-import type { DirectionalLight, Mesh, Object3D } from 'three'
+import type { DirectionalLight, Mesh, Object3D, Vector3 } from 'three'
 
 vi.mock('three', async (importOriginal) => {
   const three = await importOriginal<typeof import('three')>()
@@ -21,11 +22,14 @@ vi.mock('three', async (importOriginal) => {
 
 const { SceneDoc } = await import('../src/doc/index')
 const { SceneView } = await import('../src/view/index')
-const { PCFShadowMap } = await import('three')
+const { PCFShadowMap, PerspectiveCamera } = await import('three')
+type PerspectiveCamera = import('three').PerspectiveCamera
 
 type Internals = {
   renderer: { shadowMap: { enabled: boolean; type: number } }
-  controls: { _domElementKeyEvents: unknown }
+  camera: PerspectiveCamera
+  grid: { visible: boolean } | null
+  controls: { _domElementKeyEvents: unknown; target: Vector3; enabled: boolean }
   gizmoTool: {
     controls: { translationSnap: number | null; rotationSnap: number | null }
   } | null
@@ -143,6 +147,68 @@ describe('the view in the editor', () => {
     expect(modes.length).toBeGreaterThan(0)
     // 4: triangles (1 would be lines)
     expect(modes.every((mode) => mode === 4)).toBe(true)
+    view.dispose()
+  })
+
+  test('Views look at the scene from the front, the right and the top', async () => {
+    const doc = await scene()
+    const view = new SceneView(doc.root, { ground: true })
+    const { camera, controls } = inside(view)
+    // the camera's direction from the orbit's target, rounded
+    const from = () =>
+      camera.position
+        .clone()
+        .sub(controls.target)
+        .normalize()
+        .toArray()
+        .map((v) => Math.round(v * 1000) / 1000 + 0)
+    view.setView('front')
+    expect(from()).toEqual([0, 0, 1])
+    view.setView('right')
+    expect(from()).toEqual([1, 0, 0])
+    view.setView('top')
+    expect(from()).toEqual([0, 1, 0])
+    // a view from Views leaves a scene camera's look
+    view.setCamera(new PerspectiveCamera())
+    view.setView('front')
+    expect(view.currentCamera()).toBe(camera)
+    view.dispose()
+  })
+
+  test('Grid shows and hides the ground grid', async () => {
+    const doc = await scene()
+    const view = new SceneView(doc.root, { ground: true })
+    view.attach(document.body.appendChild(document.createElement('div')))
+    const grid = () => inside(view).grid!
+    expect(grid().visible).toBe(true)
+    view.setGrid(false)
+    expect(grid().visible).toBe(false)
+    // a theme change makes a new grid, which keeps the choice
+    view.setGrid(true)
+    expect(grid().visible).toBe(true)
+    view.dispose()
+  })
+
+  test('looking through a scene camera draws from it until the orbit camera is back', async () => {
+    const doc = await scene()
+    const view = new SceneView(doc.root, { ground: true })
+    const drawn: unknown[] = []
+    vi.spyOn(inside(view).renderer as unknown as { render(): void }, 'render').mockImplementation(
+      (...args: unknown[]) => void drawn.push(args[1]),
+    )
+    const lens = new PerspectiveCamera(30)
+    lens.position.set(3, 2, 1)
+    view.setCamera(lens)
+    // a copy at the camera's world place, with its lens
+    const seen = drawn.at(-1) as PerspectiveCamera
+    expect(seen).not.toBe(inside(view).camera)
+    expect(seen.fov).toBe(30)
+    expect(seen.position.toArray()).toEqual([3, 2, 1])
+    expect((view.currentCamera() as PerspectiveCamera).fov).toBe(30)
+    expect(inside(view).controls.enabled).toBe(false)
+    view.setCamera(null)
+    expect(drawn.at(-1)).toBe(inside(view).camera)
+    expect(inside(view).controls.enabled).toBe(true)
     view.dispose()
   })
 

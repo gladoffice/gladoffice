@@ -28,7 +28,7 @@ import { scaleRunSizes } from '../text/runs'
 const SPAN = 0.9
 const CENTER_TOLERANCE = 0.04
 
-/** Scale everything an element draws (type, strokes, radii, shadows) by s. */
+/** Scale everything an element draws (type, text margins, strokes, radii, shadows) by s. */
 export function scaleInternals(el: CanvasElement, s: number) {
   if ('shadow' in el && el.shadow) {
     el.shadow = {
@@ -43,6 +43,13 @@ export function scaleInternals(el: CanvasElement, s: number) {
       el.fontSize = Math.max(4, round2(el.fontSize * s))
       scaleRunSizes(el, s, 4)
       if (el.strokeWidth) el.strokeWidth *= s
+      if (el.insets)
+        el.insets = {
+          l: el.insets.l * s,
+          t: el.insets.t * s,
+          r: el.insets.r * s,
+          b: el.insets.b * s,
+        }
       break
     case 'shape':
       el.strokeWidth *= s

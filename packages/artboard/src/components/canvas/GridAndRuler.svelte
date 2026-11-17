@@ -1,31 +1,22 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { editor } from '../../store/editorStore.svelte'
-  import { PX_PER_INCH } from '../../utils/pages'
+  import { pxPerInch } from '../../utils/pages'
+  import { rulerTicks } from './ruler'
   import { ui } from '../uiState.svelte'
 
   /**
    * View › Ruler and Gridlines (docs/spec/editors.md, Slides rail and views): rulers in
-   * inches along the top and the left of the page (zero at its centre, as PowerPoint),
+   * inches (the document's, `pxPerInch`) along the top and the left of the page (zero at its centre, as PowerPoint),
    * and a half-inch grid over the page. Neither prints nor exports.
    */
   let { height }: { height: number } = $props()
 
   const z = $derived(editor.zoom)
   const W = $derived(editor.doc.width)
-  const ticks = (length: number) => {
-    const half = length / 2 / PX_PER_INCH
-    const out: { at: number; label: string | null; major: boolean }[] = []
-    for (let i = -Math.floor(half * 8); i <= Math.floor(half * 8); i++) {
-      const inch = i / 8
-      out.push({
-        at: length / 2 + inch * PX_PER_INCH,
-        label: i % 8 === 0 ? String(Math.abs(inch)) : null,
-        major: i % 4 === 0,
-      })
-    }
-    return out
-  }
+  // a design's real inches, a deck's PowerPoint ones (docs/spec/editors/design.md)
+  const perInch = $derived(pxPerInch(editor.doc))
+  const ticks = (length: number) => rulerTicks(length, perInch)
 </script>
 
 {#if ui.gridlines}
@@ -34,14 +25,14 @@
     <defs>
       <pattern
         id="artboard-grid"
-        width={PX_PER_INCH / 2}
-        height={PX_PER_INCH / 2}
+        width={perInch / 2}
+        height={perInch / 2}
         patternUnits="userSpaceOnUse"
-        x={(W / 2) % (PX_PER_INCH / 2)}
-        y={(height / 2) % (PX_PER_INCH / 2)}
+        x={(W / 2) % (perInch / 2)}
+        y={(height / 2) % (perInch / 2)}
       >
         <path
-          d="M {PX_PER_INCH / 2} 0 L 0 0 0 {PX_PER_INCH / 2}"
+          d="M {perInch / 2} 0 L 0 0 0 {perInch / 2}"
           fill="none"
           stroke="currentColor"
           stroke-width={1 / z}

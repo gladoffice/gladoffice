@@ -1,0 +1,149 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Hungarian Dances, WoO 1 — No.5 (original piano duet)",
+  "composer": "Johannes Brahms",
+  "composerDeath": "1897-04-03",
+  "firstPublicationYear": 1869,
+  "pd": {
+    "owner_death_cutoff": 1955,
+    "owner_publication_cutoff": 1930,
+    "provisional_eligible": true,
+    "verified": true,
+    "reference_urls": [
+      "https://imslp.org/wiki/21_Hungarian_Dances_(Piano),_WoO_1_(Brahms,_Johannes)",
+      "https://imslp.org/wiki/Category:Brahms,_Johannes"
+    ],
+    "composer_source_url": "https://imslp.org/wiki/Category:Brahms,_Johannes",
+    "composer_death_verified": true,
+    "publication_statement": "1869 (Nos.1-10)1880 (Nos.11-21)",
+    "publication_verified": true,
+    "publication_cutoff_inclusive": true,
+    "owner_rule_recheck_2026_10_24": {
+      "publication_year_or_upper_bound": 1869,
+      "publication_pass": true,
+      "composer_death_pass": true,
+      "contributors_require_separate_review": true
+    }
+  },
+  "period": "romantic",
+  "source": {
+    "url": "https://musescore.com/score/4712421",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 4712421; Hungarian Dance No. 5 in F minor; original archive mxl/5/34/QmfNdH4KtqmK36J8E3oQ6n38Y12apY6bmgaYUC3QDwfXgs.mxl; source measure ordinals 1-110 of 110"
+  },
+  "credits": [
+    "Johannes Brahms",
+    "PDMX v9 / MuseScore 4712421; Hungarian Dance No. 5 in F minor; original archive mxl/5/34/QmfNdH4KtqmK36J8E3oQ6n38Y12apY6bmgaYUC3QDwfXgs.mxl; source measure ordinals 1-110 of 110",
+    "https://musescore.com/score/4712421"
+  ],
+  "sourceRecord": "Hungarian Dances, WoO 1 — No.5 (original piano duet)\nComposer: Johannes Brahms\nComposer dates: 1833-05-07 – 1897-04-03\nOwner date rule: death at least70years ago; first publication1930 or earlier (inclusive).\nFirst publication: 1869; documented publication upper bound: None\nPublication statement: 1869 (Nos.1-10)1880 (Nos.11-21)\nDate recheck: {\"publication_year_or_upper_bound\": 1869, \"publication_pass\": true, \"composer_death_pass\": true, \"contributors_require_separate_review\": true}\nReferences: https://imslp.org/wiki/21_Hungarian_Dances_(Piano),_WoO_1_(Brahms,_Johannes), https://imslp.org/wiki/Category:Brahms,_Johannes\n\nSTATUS: needs review — 66 unexplained importer deviations; source/native comparison 0 difference rows; printed-score and human review incomplete.\n\nCHOSEN INPUT\nInput: sources/brahms-hungarian-dance-5/brahms-hungarian-dance-5.musicxml\nEncoding licence text: CC0 1.0 Universal\nLicence URL: https://creativecommons.org/publicdomain/zero/1.0/\nSource URL: https://musescore.com/score/4712421\nEdition: PDMX v9 / MuseScore 4712421; Hungarian Dance No. 5 in F minor; original archive mxl/5/34/QmfNdH4KtqmK36J8E3oQ6n38Y12apY6bmgaYUC3QDwfXgs.mxl; source measure ordinals 1-110 of 110\nSelection: whole source movement/piece: measure ordinals 1-110 of 110; all retained note XML unchanged; only inherited source attributes copied at section start\nNotes originate only from this programmatically converted file. No manual note/bar/tempo correction.\nPDMX dataset/collection rights review: ASSET-MODIFICATIONS.md, PDMX rights review; collection CC BY is not the score licence.\nExact per-score fields: {\"metadata\": \"./metadata/1/4712421.json\", \"mxl\": \"./mxl/5/34/QmfNdH4KtqmK36J8E3oQ6n38Y12apY6bmgaYUC3QDwfXgs.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\", \"subset:no_license_conflict\": \"True\", \"rating\": \"0.0\", \"n_ratings\": \"0\", \"n_views\": \"406\", \"n_tracks\": \"2\", \"song_length.bars\": \"126\", \"song_length.seconds\": \"117.65031708974634\", \"n_notes\": \"2134\"}\nRaw internal rights fields: []\nRaw part/staff counts and first/last measures: {\"parts\": [{\"id\": \"P1\", \"name\": \"Primo\", \"instrument\": \"Piano\", \"gm\": \"1\"}, {\"id\": \"P2\", \"name\": \"Secondo\", \"instrument\": \"Piano\", \"gm\": \"1\"}], \"bars\": [110, 110], \"staves\": [2, 2], \"pitched_notes\": 1870, \"first\": [{\"number\": \"1\", \"key\": \"3\", \"mode\": null, \"time\": [\"2\", \"4\"], \"pitched_notes\": 2, \"pitches\": [{\"step\": \"C\", \"alter\": \"1\", \"octave\": \"4\"}, {\"step\": \"F\", \"alter\": \"1\", \"octave\": \"4\"}], \"durations\": [\"24\", \"18\", \"6\"], \"words\": [\"Allegro\"]}, {\"number\": \"1\", \"key\": \"3\", \"mode\": null, \"time\": [\"2\", \"4\"], \"pitched_notes\": 8, \"pitches\": [{\"step\": \"C\", \"alter\": \"1\", \"octave\": \"3\"}, {\"step\": \"F\", \"alter\": \"1\", \"octave\": \"3\"}, {\"step\": \"A\", \"octave\": \"3\"}, {\"step\": \"C\", \"alter\": \"1\", \"octave\": \"3\"}, {\"step\": \"F\", \"alter\": \"1\", \"octave\": \"3\"}, {\"step\": \"A\", \"octave\": \"3\"}, {\"step\": \"F\", \"alter\": \"1\", \"octave\": \"2\"}, {\"step\": \"C\", \"alter\": \"1\", \"octave\": \"2\"}], \"durations\": [\"6\", \"6\", \"6\", \"6\", \"6\", \"6\", \"6\", \"6\", \"12\", \"12\"], \"words\": []}], \"last\": [{\"number\": \"110\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 6, \"pitches\": [{\"step\": \"A\", \"octave\": \"5\"}, {\"step\": \"C\", \"alter\": \"1\", \"octave\": \"6\"}, {\"step\": \"F\", \"alter\": \"1\", \"octave\": \"6\"}, {\"step\": \"A\", \"octave\": \"4\"}, {\"step\": \"C\", \"alter\": \"1\", \"octave\": \"5\"}, {\"step\": \"F\", \"alter\": \"1\", \"octave\": \"5\"}], \"durations\": [\"18\", \"18\", \"18\", \"6\", \"18\", \"18\", \"18\", \"6\"], \"words\": []}, {\"number\": \"110\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 6, \"pitches\": [{\"step\": \"F\", \"alter\": \"1\", \"octave\": \"3\"}, {\"step\": \"A\", \"octave\": \"3\"}, {\"step\": \"C\", \"alter\": \"1\", \"octave\": \"4\"}, {\"step\": \"F\", \"alter\": \"1\", \"octave\": \"4\"}, {\"step\": \"F\", \"alter\": \"1\", \"octave\": \"1\"}, {\"step\": \"F\", \"alter\": \"1\", \"octave\": \"2\"}], \"durations\": [\"18\", \"18\", \"18\", \"18\", \"6\", \"18\", \"18\", \"6\"], \"words\": []}]}\n\nCONVERSION / PLAYBACK\nImported measures: 110\nMain importer report: import-report.jsonl; all 66 entries remain unexplained.\nCategory counts: {\"a\": 0, \"b\": 66, \"total\": 66, \"imported\": true}\nClassification: deviation-classification.json; a=notation-only without pitch/rhythm impact; b=affects/may affect playback. Triage is not human explanation.\nSource/native: conversion-differences.json, 0 difference rows / 1815 exact event matches.\nSecond permitted encoding: no verified independent original encoding selected; comparison pending/unavailable.\nFirst/last source XML events above are machine reads, not a completed printed-scan comparison.\nPreview: ../../previews/brahms-hungarian-dance-5.mp3;30seconds stereo; main-checkout music-core; requested compression/loudnorm chain.\nGlobal import result: {\"bpm\": 148, \"key\": \"A major\", \"timeSig\": [2, 4]}\nNative track timbres/mix: [{\"id\": \"track1\", \"name\": \"Primo 1\", \"preset\": \"piano\", \"pan\": 0}, {\"id\": \"track2\", \"name\": \"Primo 2\", \"preset\": \"piano\", \"pan\": 0}, {\"id\": \"track3\", \"name\": \"Secondo 1\", \"preset\": \"piano\", \"pan\": 0}, {\"id\": \"track4\", \"name\": \"Secondo 2\", \"preset\": \"piano\", \"pan\": 0}]\n\nPRINTED REFERENCE\nFile: IMSLP147157\nExact listing licence: Public Domain\nListing URL: https://imslp.org/wiki/21_Hungarian_Dances_(Piano),_WoO_1_(Brahms,_Johannes)\nLocal scan: sources/brahms-hungarian-dance-5/scan.pdf\nScan download: None\nBibliographic listing: Complete Score (Preview) *#147157 - 10.76MB, 113 pp. - 0.0/10 2 4 6 8 10 (-) - V/V*/V - 6519×⇩ - piupianissimo PDF scanned by uploader piupianissimo (2011/11/6) Editor Eusebius Mandyczewski (1857–1929) Publisher. Info. Sämtliche Werke, Band 12:Werke für Klavier zu vier Händen (pp.106-217)Leipzig: Breitkopf & Härtel, 1926-27. Plate J.B. 49. Copyright Public Domain [tag/del] Purchase Javascript is required for this feature.JGINITsearchbars['147157']={\"isbn\":{\"isbnarr\":[{\"text\":\"Dover vol. (reprint)\",\"isbn\":\"ASIN:0486232719\"}]}};\n\nCANDIDATES IN REQUIRED ORDER\nTier3 PDMX: https://musescore.com/score/1386646\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Hungarian Dance No. 1; measures=[167]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/0/1386646.json\", \"mxl\": \"./mxl/1/20/QmbFucTCUe3mSYQK7QicksWfvKQPPan7j5QNErZg6KFiL3.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5852172\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/5/5852172.json\", \"mxl\": \"./mxl/2/30/QmcLYeNx6BEMAAA25ti9qb7ojUS5Q6kXzrHQDtNCyuzh1R.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/195485\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[82, 82]; parts=Viola, Viola\nPer-score licence facts: {\"metadata\": \"./metadata/6/195485.json\", \"mxl\": \"./mxl/14/8/QmW9BSKdgQsY3Z8dnCX7kagqF7wW8fcuJbsuoZnk8EZEFe.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/6144847\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/7/6144847.json\", \"mxl\": \"./mxl/7/25/QmPi4SJEXPGZizrcggKJ4RDZQw7dBGJUiAEHXUrLXxWWY1.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5602062\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Hungarian Dance No. 5; measures=[104, 104, 104, 104]; parts=Flute, Flute, Flute, Flute\nPer-score licence facts: {\"metadata\": \"./metadata/0/5602062.json\", \"mxl\": \"./mxl/3/18/QmdEqWVCsh6VT7HmzW3eNbz5PyfcEpfGXSPPmfyRT68JPk.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5129016\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Hungarian Dance No.5; measures=[16]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/7/5129016.json\", \"mxl\": \"./mxl/3/0/Qmd129e6mmy5t3eJP8DdJFw2SqESim6nnQnyobtV9ZFvmS.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/2064361\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Венгерский танец №5; measures=[64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64]; parts=Скрипка, Скрипка, Скрипка, Скрипка, Контрабас, Флейта, Гобой, Скрипка, Скрипка, Скрипка, Контрабас, Контрабас, Набор ударных, Скрипка, Скрипка, Скрипка, Скрипка, Контрабас\nPer-score licence facts: {\"metadata\": \"./metadata/3/2064361.json\", \"mxl\": \"./mxl/4/46/QmeujAg91XNu8yGbNKEA1aF6m9kbWuDEEUHqBwRgTh6fL1.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5799266\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/9/5799266.json\", \"mxl\": \"./mxl/4/40/Qmer9JhxsrSNPTv7UFge1humtzJX5LXYGM9nebqYm7qbwh.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/221666\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[35, 35]; parts=Viola, Piano\nPer-score licence facts: {\"metadata\": \"./metadata/4/221666.json\", \"mxl\": \"./mxl/4/55/QmeY4rnutxp7GGfdLnGSACqEuTVL8GRXufuBk1dgG9E1VV.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/2844291\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Hungarian Dance No.5; measures=[48, 48, 48]; parts=Violin, Piano, Piano\nPer-score licence facts: {\"metadata\": \"./metadata/3/2844291.json\", \"mxl\": \"./mxl/8/53/QmQXdFdtf9HoqCu4QjmtTaojujBNwc1BjAgd25yTZokJU7.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5848385\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Hungarian Dance No.5; measures=[110]; parts=Contrabaixo\nPer-score licence facts: {\"metadata\": \"./metadata/1/5848385.json\", \"mxl\": \"./mxl/17/28/QmZkoHm3NdHYneJhsuMwQRG5faxcEcXgdVo6zjirkwkUaS.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/6170806\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Hungarian Dance No. 5 in G Minor; measures=[102]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/1/6170806.json\", \"mxl\": \"./mxl/17/0/QmZ1qBZMSQgS2kxTEPFhG8vgskcJMtMCPd7umwvjjCDgP4.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/4712421\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Chosen whole encoding/section; licence field and conflict flag verified; original part/staff inventory and all retained note XML recorded. Printed comparison remains unapproved.\nPer-score licence facts: {\"metadata\": \"./metadata/1/4712421.json\", \"mxl\": \"./mxl/5/34/QmfNdH4KtqmK36J8E3oQ6n38Y12apY6bmgaYUC3QDwfXgs.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5802254\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Hungarian dance No.1; measures=[158, 158, 158, 158]; parts=Electric Guitar, Electric Guitar, Electric Bass, Drumset\nPer-score licence facts: {\"metadata\": \"./metadata/0/5802254.json\", \"mxl\": \"./mxl/6/49/QmNV4FgoSiPiXXYktFurmDt3LrvbS15a6yXn3BBsV7CgiT.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier5 IMSLP printed scan / OMR: https://imslp.org/wiki/21_Hungarian_Dances_(Piano),_WoO_1_(Brahms,_Johannes)\nLicence text: Public Domain; licence URL: https://imslp.org/wiki/21_Hungarian_Dances_(Piano),_WoO_1_(Brahms,_Johannes)\nDecision: selected as printed reference; musical section and note comparison remain to be completed\n",
+  "encoding": {
+    "batch": "top200",
+    "score": "top200/brahms-hungarian-dance-5.gladmusic",
+    "input": null,
+    "method": "ready machine-readable encoding; no OMR"
+  },
+  "review": {
+    "ownerDecision": "2026-10-26",
+    "batch": "top200",
+    "status": "pending",
+    "scoreIssues": [],
+    "deviations": [
+      { "kind": "dropped", "part": "Primo", "measure": 32, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "Primo", "measure": 41, "what": "bracket" },
+      { "kind": "dropped", "part": "Primo", "measure": 45, "what": "bracket" },
+      { "kind": "dropped", "part": "Primo", "measure": 45, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "Primo", "measure": 51, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "Primo", "measure": 54, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "Primo", "measure": 57, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "Primo", "measure": 60, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "Primo", "measure": 61, "what": "bracket" },
+      { "kind": "dropped", "part": "Primo", "measure": 61, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "Primo", "measure": 62, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "Primo", "measure": 63, "what": "bracket" },
+      { "kind": "dropped", "part": "Primo", "measure": 65, "what": "bracket" },
+      { "kind": "dropped", "part": "Primo", "measure": 65, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "Primo", "measure": 66, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "Primo", "measure": 67, "what": "bracket" },
+      { "kind": "dropped", "part": "Primo", "measure": 68, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "Primo", "measure": 69, "what": "bracket" },
+      { "kind": "dropped", "part": "Primo", "measure": 69, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "Primo", "measure": 70, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "Primo", "measure": 71, "what": "bracket" },
+      { "kind": "dropped", "part": "Primo", "measure": 73, "what": "bracket" },
+      { "kind": "dropped", "part": "Primo", "measure": 73, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "Primo", "measure": 74, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "Primo", "measure": 75, "what": "bracket" },
+      { "kind": "dropped", "part": "Primo", "measure": 76, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "Primo", "measure": 92, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "Primo", "measure": 101, "what": "bracket" },
+      { "kind": "dropped", "part": "Primo", "measure": 105, "what": "bracket" },
+      { "kind": "dropped", "part": "Primo", "measure": 105, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "Primo", "measure": 109, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "Secondo", "measure": 41, "what": "bracket" },
+      { "kind": "dropped", "part": "Secondo", "measure": 45, "what": "bracket" },
+      { "kind": "dropped", "part": "Secondo", "measure": 49, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "Secondo", "measure": 50, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "Secondo", "measure": 51, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "Secondo", "measure": 52, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "Secondo", "measure": 53, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "Secondo", "measure": 54, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "Secondo", "measure": 55, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "Secondo", "measure": 56, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "Secondo", "measure": 57, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "Secondo", "measure": 58, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "Secondo", "measure": 59, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "Secondo", "measure": 60, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "Secondo", "measure": 61, "what": "bracket" },
+      { "kind": "dropped", "part": "Secondo", "measure": 61, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "Secondo", "measure": 62, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "Secondo", "measure": 63, "what": "bracket" },
+      { "kind": "dropped", "part": "Secondo", "measure": 65, "what": "bracket" },
+      { "kind": "dropped", "part": "Secondo", "measure": 65, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "Secondo", "measure": 66, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "Secondo", "measure": 67, "what": "bracket" },
+      { "kind": "dropped", "part": "Secondo", "measure": 69, "what": "bracket" },
+      { "kind": "dropped", "part": "Secondo", "measure": 69, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "Secondo", "measure": 70, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "Secondo", "measure": 71, "what": "bracket" },
+      { "kind": "dropped", "part": "Secondo", "measure": 73, "what": "bracket" },
+      { "kind": "dropped", "part": "Secondo", "measure": 73, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "Secondo", "measure": 74, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "Secondo", "measure": 75, "what": "bracket" },
+      { "kind": "dropped", "part": "Secondo", "measure": 101, "what": "bracket" },
+      { "kind": "dropped", "part": "Secondo", "measure": 105, "what": "bracket" },
+      {
+        "kind": "approximated",
+        "part": "Primo",
+        "measure": 77,
+        "what": "conflicting tempo; first part's value used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Primo",
+        "measure": 16,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Primo",
+        "measure": 16,
+        "what": "underfull voice padded with rests"
+      }
+    ]
+  },
+  "presentation": [
+    {
+      "field": "title",
+      "from": "Hungarian Dances, WoO 1 — No.5 (original piano duet) · NEEDS REVIEW",
+      "to": "Hungarian Dance No. 5, WoO 1"
+    },
+    { "field": "composer", "from": null, "to": "Johannes Brahms" },
+    {
+      "field": "key",
+      "from": "A major",
+      "to": "F# minor",
+      "why": "Hungarian Dance No. 5 is in F♯ minor in the piano original"
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-import { cpSync, existsSync, mkdirSync, readdirSync, rmSync } from 'node:fs'
-import { resolve } from 'node:path'
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync } from 'node:fs'
+import { join, resolve } from 'node:path'
 
 /**
  * Where a build writes the music library (docs/spec/music-library.md, Served files): with
@@ -54,4 +54,17 @@ export function writeSvgLibrary(libraryFolder: string, outDir: string): number {
     return 0
   }
   return writeMusicLibrary(libraryFolder, outDir)
+}
+
+/**
+ * How many assets the SVG asset library's index lists (Home's SVG Vector card adds them to
+ * the samples, svg-editor.md, SVG assets); 0 without the pack or with a broken index.
+ */
+export function svgLibraryCount(libraryFolder: string): number {
+  try {
+    const index = JSON.parse(readFileSync(join(libraryFolder, 'index.json'), 'utf8'))
+    return Array.isArray(index?.assets) ? index.assets.length : 0
+  } catch {
+    return 0
+  }
 }

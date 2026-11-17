@@ -2,6 +2,7 @@
 // GIF out with gifenc (MIT), loaded the first time a GIF saves (docs/spec/image-editor.md,
 // Formats): one visible layer is a still picture; more make an animation, a frame for each,
 // bottom first, each drawn over the frames before it, 100 ms apart, looping.
+// eslint-disable-next-line @typescript-eslint/triple-slash-reference -- an ambient module shim, which an import cannot load
 /// <reference path="./gifenc.d.ts" />
 import { GIFEncoder, applyPalette, quantize } from 'gifenc'
 import type { LayerData } from '../codec'

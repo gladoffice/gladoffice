@@ -136,6 +136,13 @@ describe('scene guide', () => {
     expect(unknown.output).toContain('did you mean "ops"')
   })
 
+  test("model3d_apply's description names every operation and every guide topic of its fields", () => {
+    const apply = sceneTools().find((t) => t.tool.name === 'model3d_apply')!.tool
+    for (const op of SCENE_OP_NAMES) expect(apply.description).toMatch(new RegExp(`\\b${op}\\b`))
+    for (const topic of ['ops', 'animation', 'modelling'])
+      expect(apply.description).toContain(`guide {"topic": "${topic}"}`)
+  })
+
   test('the recipe and gallery guides come from ./recipe', async () => {
     const recipe = await sceneGuide('recipe', recipes)
     expect(recipe.output).toContain('A recipe is plain JSON')

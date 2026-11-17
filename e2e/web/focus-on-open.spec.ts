@@ -2,6 +2,7 @@
 // Opening an editor or viewer shows no focus ring; keyboard focus does (docs/spec/shell.md,
 // Focus). The shell hands the open editor the focus so its keys work at once; a new frame took
 // that script focus as keyboard focus, and the PDF page stage showed the browser's ring.
+import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { expect, test, type Page } from '@playwright/test'
 import {
@@ -10,6 +11,7 @@ import {
   type HomeCardEntry,
 } from '../../apps/web/src/shell-registry'
 import {
+  dropFile,
   editor,
   fallbackFileApis,
   feature3d,
@@ -162,6 +164,34 @@ for (const { kind, file } of viewerFiles) {
     const chooser = page.waitForEvent('filechooser')
     await page.getByRole('button', { name: 'Open or drop a file', exact: false }).click()
     await (await chooser).setFiles(file)
+    await editor(page, kind)
+    await expectNoRingOnOpen(page)
+    await expectFocusShownAfterTab(page, kind)
+  })
+}
+
+// A file dropped on Home: no pointer press, no key before the editor takes the focus, which a
+// browser then shows as keyboard focus unless the shell hands it over without a ring. The editors
+// and viewers mounted in the page.
+const droppedFiles: { kind: Kind; name: string; path?: string; bytes?: Buffer; skip?: boolean }[] =
+  [
+    { kind: 'audio', name: 'tone.wav' },
+    { kind: 'music', name: 'matrix.mid', path: `${fixtures}/matrix.mid` },
+    { kind: 'svg', name: 'drawing.svg', skip: !featureSvg },
+    { kind: 'ebook', name: 'matrix.epub', path: `${fixtures}/matrix.epub` },
+    { kind: 'ebook', name: 'comic.cbz' },
+    { kind: 'hex', name: 'mystery.xyz', bytes: hexBytes },
+    { kind: 'cad', name: 'matrix.dxf', path: `${fixtures}/matrix.dxf` },
+    { kind: 'model', name: 'cube.glb', skip: !feature3d },
+  ]
+
+for (const { kind, name, path, bytes, skip } of droppedFiles) {
+  test(`${name} dropped opens without a focus ring and Tab shows one`, async ({ page }) => {
+    test.skip(!!skip, 'behind a feature switch')
+    await page.goto('./')
+    await expect(page.getByRole('button', { name: 'Open or drop a file', exact: false })).toBeVisible()
+    const data = bytes ?? readFileSync(path ?? `${fixtures}/viewers/${name}`)
+    await dropFile(page, name, data, '')
     await editor(page, kind)
     await expectNoRingOnOpen(page)
     await expectFocusShownAfterTab(page, kind)

@@ -1,0 +1,1020 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Piano Sonata No.2, Op.35 — III Funeral March",
+  "composer": "Frédéric Chopin",
+  "composerDeath": "1849-10-17",
+  "firstPublicationYear": 1840,
+  "pd": {
+    "owner_death_cutoff": 1955,
+    "owner_publication_cutoff": 1930,
+    "provisional_eligible": true,
+    "verified": true,
+    "reference_urls": [
+      "https://imslp.org/wiki/Piano_Sonata_No.2,_Op.35_(Chopin,_Fr%C3%A9d%C3%A9ric)",
+      "https://imslp.org/wiki/Category:Chopin,_Fr%C3%A9d%C3%A9ric"
+    ],
+    "composer_source_url": "https://imslp.org/wiki/Category:Chopin,_Fr%C3%A9d%C3%A9ric",
+    "composer_death_verified": true,
+    "publication_statement": "1840",
+    "publication_verified": true,
+    "publication_cutoff_inclusive": true,
+    "owner_rule_recheck_2026_10_24": {
+      "publication_year_or_upper_bound": 1840,
+      "publication_pass": true,
+      "composer_death_pass": true,
+      "contributors_require_separate_review": true
+    }
+  },
+  "period": "romantic",
+  "source": {
+    "url": "https://musescore.com/score/4527441",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 4527441; Frederic chopin piano sonata 2 op35 3 funeral march; original archive mxl/6/36/QmNpeCoTD31owiERoqLHH5WkVv6GyJESZ15HrYuhevfJHV.mxl; source measure ordinals 1-85 of 85"
+  },
+  "credits": [
+    "Frédéric Chopin",
+    "PDMX v9 / MuseScore 4527441; Frederic chopin piano sonata 2 op35 3 funeral march; original archive mxl/6/36/QmNpeCoTD31owiERoqLHH5WkVv6GyJESZ15HrYuhevfJHV.mxl; source measure ordinals 1-85 of 85",
+    "https://musescore.com/score/4527441"
+  ],
+  "sourceRecord": "Piano Sonata No.2, Op.35 — III Funeral March\nComposer: Frédéric Chopin\nComposer dates: 1810-03-01 – 1849-10-17\nOwner date rule: death at least70years ago; first publication1930 or earlier (inclusive).\nFirst publication: 1840; documented publication upper bound: None\nPublication statement: 1840\nDate recheck: {\"publication_year_or_upper_bound\": 1840, \"publication_pass\": true, \"composer_death_pass\": true, \"contributors_require_separate_review\": true}\nReferences: https://imslp.org/wiki/Piano_Sonata_No.2,_Op.35_(Chopin,_Fr%C3%A9d%C3%A9ric), https://imslp.org/wiki/Category:Chopin,_Fr%C3%A9d%C3%A9ric\n\nSTATUS: needs review — 162 unexplained importer deviations; source/native comparison 282 difference rows; printed-score and human review incomplete.\n\nCHOSEN INPUT\nInput: sources/chopin-funeral-march/chopin-funeral-march.musicxml\nEncoding licence text: CC0 1.0 Universal\nLicence URL: https://creativecommons.org/publicdomain/zero/1.0/\nSource URL: https://musescore.com/score/4527441\nEdition: PDMX v9 / MuseScore 4527441; Frederic chopin piano sonata 2 op35 3 funeral march; original archive mxl/6/36/QmNpeCoTD31owiERoqLHH5WkVv6GyJESZ15HrYuhevfJHV.mxl; source measure ordinals 1-85 of 85\nSelection: whole source movement/piece: measure ordinals 1-85 of 85; all retained note XML unchanged; only inherited source attributes copied at section start\nNotes originate only from this programmatically converted file. No manual note/bar/tempo correction.\nPDMX dataset/collection rights review: ASSET-MODIFICATIONS.md, PDMX rights review; collection CC BY is not the score licence.\nExact per-score fields: {\"metadata\": \"./metadata/4/4527441.json\", \"mxl\": \"./mxl/6/36/QmNpeCoTD31owiERoqLHH5WkVv6GyJESZ15HrYuhevfJHV.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\", \"subset:no_license_conflict\": \"True\", \"rating\": \"4.16\", \"n_ratings\": \"21\", \"n_views\": \"3939\", \"n_tracks\": \"1\", \"song_length.bars\": \"109\", \"song_length.seconds\": \"236.116666660567\", \"n_notes\": \"2043\"}\nRaw internal rights fields: []\nRaw part/staff counts and first/last measures: {\"parts\": [{\"id\": \"P1\", \"name\": \"Part_1\", \"instrument\": \"Acoustic Grand Piano\", \"gm\": \"1\"}], \"bars\": [85], \"staves\": [2], \"pitched_notes\": 1737, \"first\": [{\"number\": \"1\", \"key\": \"-5\", \"mode\": null, \"time\": [\"4\", \"4\"], \"pitched_notes\": 20, \"pitches\": [{\"step\": \"B\", \"alter\": \"-1\", \"octave\": \"3\"}, {\"step\": \"B\", \"alter\": \"-1\", \"octave\": \"3\"}, {\"step\": \"B\", \"alter\": \"-1\", \"octave\": \"3\"}, {\"step\": \"B\", \"alter\": \"-1\", \"octave\": \"3\"}, {\"step\": \"F\", \"octave\": \"3\"}, {\"step\": \"F\", \"octave\": \"3\"}, {\"step\": \"G\", \"alter\": \"-1\", \"octave\": \"3\"}, {\"step\": \"G\", \"alter\": \"-1\", \"octave\": \"3\"}, {\"step\": \"B\", \"alter\": \"-1\", \"octave\": \"1\"}, {\"step\": \"F\", \"octave\": \"2\"}, {\"step\": \"B\", \"alter\": \"-1\", \"octave\": \"2\"}, {\"step\": \"D\", \"alter\": \"-1\", \"octave\": \"2\"}, {\"step\": \"G\", \"alter\": \"-1\", \"octave\": \"2\"}, {\"step\": \"D\", \"alter\": \"-1\", \"octave\": \"3\"}, {\"step\": \"B\", \"alter\": \"-1\", \"octave\": \"1\"}, {\"step\": \"F\", \"octave\": \"2\"}, {\"step\": \"B\", \"alter\": \"-1\", \"octave\": \"2\"}, {\"step\": \"D\", \"alter\": \"-1\", \"octave\": \"2\"}, {\"step\": \"G\", \"alter\": \"-1\", \"octave\": \"2\"}, {\"step\": \"D\", \"alter\": \"-1\", \"octave\": \"3\"}], \"durations\": [\"48\", \"36\", \"12\", \"96\", \"48\", \"48\", \"48\", \"48\", \"48\", \"48\", \"48\", \"48\", \"32\", \"32\", \"32\", \"4\", \"32\", \"32\", \"32\", \"28\", \"32\", \"32\", \"32\", \"64\"], \"words\": [\"Marche funébre\"]}], \"last\": [{\"number\": \"85\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 16, \"pitches\": [{\"step\": \"C\", \"octave\": \"4\"}, {\"step\": \"F\", \"octave\": \"3\"}, {\"step\": \"B\", \"alter\": \"-1\", \"octave\": \"3\"}, {\"step\": \"B\", \"alter\": \"-1\", \"octave\": \"3\"}, {\"step\": \"B\", \"alter\": \"-1\", \"octave\": \"3\"}, {\"step\": \"D\", \"alter\": \"-1\", \"octave\": \"2\"}, {\"step\": \"G\", \"alter\": \"-1\", \"octave\": \"2\"}, {\"step\": \"D\", \"alter\": \"-1\", \"octave\": \"3\"}, {\"step\": \"B\", \"alter\": \"-1\", \"octave\": \"1\"}, {\"step\": \"F\", \"octave\": \"2\"}, {\"step\": \"B\", \"alter\": \"-1\", \"octave\": \"2\"}, {\"step\": \"B\", \"alter\": \"-1\", \"octave\": \"1\"}, {\"step\": \"F\", \"octave\": \"2\"}, {\"step\": \"B\", \"alter\": \"-1\", \"octave\": \"2\"}, {\"step\": \"G\", \"alter\": \"-1\", \"octave\": \"3\"}, {\"step\": \"F\", \"octave\": \"3\"}], \"durations\": [\"72\", \"48\", \"12\", \"36\", \"12\", \"24\", \"24\", \"48\", \"48\", \"48\", \"72\", \"48\", \"48\", \"48\", \"12\", \"96\", \"96\", \"96\", \"48\", \"96\"], \"words\": []}]}\n\nCONVERSION / PLAYBACK\nImported measures: 85\nMain importer report: import-report.jsonl; all 162 entries remain unexplained.\nCategory counts: {\"a\": 0, \"b\": 162, \"total\": 162, \"imported\": true}\nClassification: deviation-classification.json; a=notation-only without pitch/rhythm impact; b=affects/may affect playback. Triage is not human explanation.\nSource/native: conversion-differences.json, 282 difference rows / 1527 exact event matches.\nSecond permitted encoding: no verified independent original encoding selected; comparison pending/unavailable.\nFirst/last source XML events above are machine reads, not a completed printed-scan comparison.\nPreview: ../../previews/chopin-funeral-march.mp3;30seconds stereo; main-checkout music-core; requested compression/loudnorm chain.\nGlobal import result: {\"bpm\": 120, \"key\": \"Db major\", \"timeSig\": [4, 4]}\nNative track timbres/mix: [{\"id\": \"track1\", \"name\": \"Part_1 1\", \"preset\": \"piano\", \"pan\": 0}, {\"id\": \"track2\", \"name\": \"Part_1 2\", \"preset\": \"piano\", \"pan\": 0}]\n\nPRINTED REFERENCE\nFile: IMSLP85386\nExact listing licence: Public Domain\nListing URL: https://imslp.org/wiki/Piano_Sonata_No.2,_Op.35_(Chopin,_Fr%C3%A9d%C3%A9ric)\nLocal scan: sources/chopin-funeral-march/scan.pdf\nScan download: None\nBibliographic listing: Complete Score (Preview) *#85386 - 2.64MB, 23 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/V - 37630×⇩ - piupianissimo PDF scanned by US-Cum piupianissimo (2010/11/21) Editor First edition (German) Publisher. Info. Leipzig: Breitkopf und Härtel, n.d.[1840]. Plate 6329. Copyright Public Domain [tag/del] Misc. Notes Originally scanned at about 180dpi color, converted to 600dpi monochrome.The score should get cleaned to get a perfectly reprintable version, but I'm lazy. If I get asked for it from many people I may take the time. It seems like the photos (no scans) have slightly different resolution on different pages. To scale correctly every page scaling would have to be adjusted separately. Purchase Javascript is required for this feature.JGINITsearchbars['85386']={};\n\nCANDIDATES IN REQUIRED ORDER\nTier3 PDMX: https://musescore.com/score/2796426\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[22]; parts=Guitar\nPer-score licence facts: {\"metadata\": \"./metadata/9/2796426.json\", \"mxl\": \"./mxl/1/3/Qmb4Y5GJS7bNthovYyMzBp1Upktw1Qs89K74zHpBdReXsL.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/283091\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[691]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/2/283091.json\", \"mxl\": \"./mxl/7/10/QmPAPGhqRi4DUH6zVttdyuRoTRH7wxzVHRfdtNCVZxfZuA.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5649694\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Piano Sonata No.2.; measures=[693]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/5/5649694.json\", \"mxl\": \"./mxl/10/23/QmShpuyg2uJUYLD3ZsdeVrgJrRZFVGjsCg7iWrmpRteaMd.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/2154221\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/9/2154221.json\", \"mxl\": \"./mxl/13/56/QmVzSp4XS2L3hBRbUAjLgD6eKkdRxKbmhMmhqkhDkZGRHe.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/4527441\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Chosen whole encoding/section; licence field and conflict flag verified; original part/staff inventory and all retained note XML recorded. Printed comparison remains unapproved.\nPer-score licence facts: {\"metadata\": \"./metadata/4/4527441.json\", \"mxl\": \"./mxl/6/36/QmNpeCoTD31owiERoqLHH5WkVv6GyJESZ15HrYuhevfJHV.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier4 Mutopia: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1727\nLicence text: Public Domain; licence URL: https://www.mutopiaproject.org/legal.html#publicdomain\nDecision: not chosen: wrong movement: downloaded LilyPond is Op.35 IV, not III Funeral March\nTier5 IMSLP printed scan / OMR: https://imslp.org/wiki/Piano_Sonata_No.2,_Op.35_(Chopin,_Fr%C3%A9d%C3%A9ric)\nLicence text: Public Domain; licence URL: https://imslp.org/wiki/Piano_Sonata_No.2,_Op.35_(Chopin,_Fr%C3%A9d%C3%A9ric)\nDecision: selected as printed reference; musical section and note comparison remain to be completed\n",
+  "encoding": {
+    "batch": "top200",
+    "score": "top200/chopin-funeral-march.gladmusic",
+    "input": null,
+    "method": "ready machine-readable encoding; no OMR"
+  },
+  "review": {
+    "ownerDecision": "2026-10-26",
+    "batch": "top200",
+    "status": "pending",
+    "scoreIssues": [],
+    "deviations": [
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 15,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 17,
+        "what": "staccatissimo as staccato"
+      },
+      { "kind": "dropped", "part": "Part_1", "measure": 18, "what": "arpeggiate" },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 19,
+        "what": "duration 33 ticks disagrees with written value 42; written value used"
+      },
+      {
+        "kind": "dropped",
+        "part": "Part_1",
+        "measure": 19,
+        "what": "voice 2 beyond four voices per staff"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 19,
+        "what": "unsupported note type 256th converted from duration"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 19,
+        "what": "duration without a supported type quantized"
+      },
+      {
+        "kind": "dropped",
+        "part": "Part_1",
+        "measure": 22,
+        "what": "voice 2 beyond four voices per staff"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 23,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 25,
+        "what": "staccatissimo as staccato"
+      },
+      { "kind": "dropped", "part": "Part_1", "measure": 26, "what": "arpeggiate" },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 27,
+        "what": "duration 129 ticks disagrees with written value 168; written value used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 27,
+        "what": "unsupported note type 256th converted from duration"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 27,
+        "what": "duration without a supported type quantized"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 27,
+        "what": "duration 128 ticks disagrees with written value 144; written value used"
+      },
+      {
+        "kind": "dropped",
+        "part": "Part_1",
+        "measure": 30,
+        "what": "voice 2 beyond four voices per staff"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 70,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 72,
+        "what": "staccatissimo as staccato"
+      },
+      { "kind": "dropped", "part": "Part_1", "measure": 73, "what": "arpeggiate" },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 74,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 74,
+        "what": "duration 33 ticks disagrees with written value 42; written value used"
+      },
+      {
+        "kind": "dropped",
+        "part": "Part_1",
+        "measure": 74,
+        "what": "voice 2 beyond four voices per staff"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 74,
+        "what": "unsupported note type 256th converted from duration"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 74,
+        "what": "duration without a supported type quantized"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 75,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "dropped",
+        "part": "Part_1",
+        "measure": 75,
+        "what": "voice 2 beyond four voices per staff"
+      },
+      {
+        "kind": "dropped",
+        "part": "Part_1",
+        "measure": 77,
+        "what": "voice 2 beyond four voices per staff"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 78,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 80,
+        "what": "staccatissimo as staccato"
+      },
+      { "kind": "dropped", "part": "Part_1", "measure": 81, "what": "arpeggiate" },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 82,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 82,
+        "what": "duration 33 ticks disagrees with written value 42; written value used"
+      },
+      {
+        "kind": "dropped",
+        "part": "Part_1",
+        "measure": 82,
+        "what": "voice 2 beyond four voices per staff"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 82,
+        "what": "unsupported note type 256th converted from duration"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 82,
+        "what": "duration without a supported type quantized"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 83,
+        "what": "duration 120 ticks disagrees with written value 144; written value used"
+      },
+      {
+        "kind": "dropped",
+        "part": "Part_1",
+        "measure": 85,
+        "what": "voice 2 beyond four voices per staff"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 1,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 1,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 11,
+        "what": "event timing rounded or clipped to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 11,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 11,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 12,
+        "what": "event timing rounded or clipped to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 12,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 12,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 13,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 13,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 14,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 14,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 15,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 15,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 16,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 16,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 17,
+        "what": "event timing rounded or clipped to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 17,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "dropped",
+        "part": "Part_1",
+        "measure": 17,
+        "what": "event with no duration remaining in the bar"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 19,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 19,
+        "what": "event timing rounded or clipped to notation grid"
+      },
+      {
+        "kind": "dropped",
+        "part": "Part_1",
+        "measure": 19,
+        "what": "event with no duration remaining in the bar"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 19,
+        "what": "unsupported or incomplete tuplet flattened to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 19,
+        "what": "overlapping events in one voice moved after the preceding event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 20,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 20,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 22,
+        "what": "event timing rounded or clipped to notation grid"
+      },
+      {
+        "kind": "dropped",
+        "part": "Part_1",
+        "measure": 22,
+        "what": "event with no duration remaining in the bar"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 22,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 22,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 23,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 23,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 24,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 24,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 25,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 25,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 27,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 27,
+        "what": "unsupported or incomplete tuplet flattened to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 27,
+        "what": "event timing rounded or clipped to notation grid"
+      },
+      {
+        "kind": "dropped",
+        "part": "Part_1",
+        "measure": 27,
+        "what": "event with no duration remaining in the bar"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 27,
+        "what": "overlapping events in one voice moved after the preceding event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 28,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 28,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 28,
+        "what": "event timing rounded or clipped to notation grid"
+      },
+      {
+        "kind": "dropped",
+        "part": "Part_1",
+        "measure": 28,
+        "what": "event with no duration remaining in the bar"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 30,
+        "what": "event timing rounded or clipped to notation grid"
+      },
+      {
+        "kind": "dropped",
+        "part": "Part_1",
+        "measure": 30,
+        "what": "event with no duration remaining in the bar"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 30,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 30,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 36,
+        "what": "event timing rounded or clipped to notation grid"
+      },
+      {
+        "kind": "dropped",
+        "part": "Part_1",
+        "measure": 36,
+        "what": "event with no duration remaining in the bar"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 37,
+        "what": "event timing rounded or clipped to notation grid"
+      },
+      {
+        "kind": "dropped",
+        "part": "Part_1",
+        "measure": 37,
+        "what": "event with no duration remaining in the bar"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 37,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 52,
+        "what": "event timing rounded or clipped to notation grid"
+      },
+      {
+        "kind": "dropped",
+        "part": "Part_1",
+        "measure": 52,
+        "what": "event with no duration remaining in the bar"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 53,
+        "what": "event timing rounded or clipped to notation grid"
+      },
+      {
+        "kind": "dropped",
+        "part": "Part_1",
+        "measure": 53,
+        "what": "event with no duration remaining in the bar"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 53,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 66,
+        "what": "event timing rounded or clipped to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 66,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 66,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 67,
+        "what": "event timing rounded or clipped to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 67,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 67,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 68,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 68,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 69,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 69,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 70,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 70,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 71,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 71,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 72,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 72,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 74,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 74,
+        "what": "event timing rounded or clipped to notation grid"
+      },
+      {
+        "kind": "dropped",
+        "part": "Part_1",
+        "measure": 74,
+        "what": "event with no duration remaining in the bar"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 74,
+        "what": "unsupported or incomplete tuplet flattened to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 74,
+        "what": "overlapping events in one voice moved after the preceding event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 75,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 75,
+        "what": "event timing rounded or clipped to notation grid"
+      },
+      {
+        "kind": "dropped",
+        "part": "Part_1",
+        "measure": 75,
+        "what": "event with no duration remaining in the bar"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 75,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 77,
+        "what": "event timing rounded or clipped to notation grid"
+      },
+      {
+        "kind": "dropped",
+        "part": "Part_1",
+        "measure": 77,
+        "what": "event with no duration remaining in the bar"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 77,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 77,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 78,
+        "what": "event timing rounded or clipped to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 78,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "dropped",
+        "part": "Part_1",
+        "measure": 78,
+        "what": "event with no duration remaining in the bar"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 79,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 79,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 80,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 80,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 82,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 82,
+        "what": "event timing rounded or clipped to notation grid"
+      },
+      {
+        "kind": "dropped",
+        "part": "Part_1",
+        "measure": 82,
+        "what": "event with no duration remaining in the bar"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 82,
+        "what": "unsupported or incomplete tuplet flattened to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 82,
+        "what": "overlapping events in one voice moved after the preceding event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 83,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 83,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 83,
+        "what": "event timing rounded or clipped to notation grid"
+      },
+      {
+        "kind": "dropped",
+        "part": "Part_1",
+        "measure": 83,
+        "what": "event with no duration remaining in the bar"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 85,
+        "what": "event timing rounded or clipped to notation grid"
+      },
+      {
+        "kind": "dropped",
+        "part": "Part_1",
+        "measure": 85,
+        "what": "event with no duration remaining in the bar"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 85,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 17,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 19,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 22,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 27,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 28,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 30,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 36,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 37,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 52,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 53,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 74,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 75,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 75,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 77,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 78,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 82,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 83,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 83,
+        "what": "direction moved to nearest following voice event"
+      }
+    ]
+  },
+  "presentation": [
+    {
+      "field": "title",
+      "from": "Piano Sonata No.2, Op.35 — III Funeral March · NEEDS REVIEW",
+      "to": "Funeral March — Piano Sonata No. 2, Op. 35, III"
+    },
+    { "field": "composer", "from": "Frédénc Chop1n", "to": "Frédéric Chopin" },
+    {
+      "field": "key",
+      "from": "Db major",
+      "to": "Bb minor",
+      "why": "the Funeral March is in B♭ minor"
+    }
+  ]
+}

@@ -29,6 +29,54 @@ test("Home's Audio card opens an empty editor", async ({ page }) => {
   await expect(root.locator('.au-time')).toHaveText('0:00.000')
 })
 
+test('a built-in sound effect goes in as a clip and undo takes it out', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('link', { name: 'New Audio', exact: true }).click()
+  const root = await audioEditor(page)
+  const length = root.getByRole('toolbar', { name: 'Playback' })
+  await expect(length).toContainText('Length 0:00.000')
+  await root.getByRole('button', { name: 'Sound effects', exact: true }).click()
+  const pop = root.getByRole('dialog', { name: 'Sound effects' })
+  await expect(pop.locator('[data-sfx]')).toHaveCount(22)
+  // a preview leaves the document as it is
+  await pop.getByRole('button', { name: 'Play Chime', exact: true }).click()
+  await expect(root.getByRole('button', { name: 'Undo', exact: true })).toBeDisabled()
+  await pop.locator('[data-sfx="whoosh"] [data-sfx-insert]').click()
+  await expect(pop).toHaveCount(0)
+  // the empty track holds the sound now, as a clip drawn like any other
+  await expect(root.locator('.au-track')).toHaveCount(1)
+  await expect(length).not.toContainText('Length 0:00.000')
+  const undo = root.getByRole('button', { name: 'Undo', exact: true })
+  await expect(undo).toBeEnabled()
+  await undo.click()
+  await expect(length).toContainText('Length 0:00.000')
+  await expect(undo).toBeDisabled()
+})
+
+// Home's Audio card count (docs/spec/shell.md, Library count buttons; audio.md, Sound
+// effects): a new Audio tab with the Sound effects list open, as long as the count says
+test("Home's sound effects count opens the Audio editor with the sound effects list", async ({
+  page,
+}) => {
+  await page.goto('/#/home')
+  const count = page.locator('.create-slot:has(.create-card.audio) a.card-templates')
+  await expect(count).toHaveText(/^[\d,]+ sound effects$/)
+  await expect(count).toHaveAttribute('href', '#/new/audio?sounds')
+  const n = Number((await count.textContent())!.split(' ')[0]!.replace(/,/g, ''))
+  await count.click()
+  const root = await audioEditor(page)
+  const pop = root.getByRole('dialog', { name: 'Sound effects' })
+  await expect(pop.locator('[data-sfx]')).toHaveCount(n)
+  // one new Audio tab, its empty track waiting for the chosen sound
+  await expect(page.locator('.tab.audio')).toHaveCount(1)
+  await expect(root.locator('.au-track')).toHaveCount(1)
+  const length = root.getByRole('toolbar', { name: 'Playback' })
+  await expect(length).toContainText('Length 0:00.000')
+  await pop.locator('[data-sfx="chime"] [data-sfx-insert]').click()
+  await expect(pop).toHaveCount(0)
+  await expect(length).not.toContainText('Length 0:00.000')
+})
+
 test('a WAV opens, cuts a part, undoes and saves as FLAC', async ({ page }, testInfo) => {
   const rate = 44100
   const tone = Float32Array.from(

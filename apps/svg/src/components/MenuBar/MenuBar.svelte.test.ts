@@ -50,6 +50,35 @@ describe('the menu bar', () => {
     }
   })
 
+  it('a menu stays in a phone-wide window (shell.md, Menus stay in the window)', () => {
+    const width = window.innerWidth
+    const box = HTMLElement.prototype.getBoundingClientRect
+    window.innerWidth = 390
+    // Edit sits at x 182 under a 40 px bar; its menu is 214 px wide
+    HTMLElement.prototype.getBoundingClientRect = function (this: HTMLElement) {
+      if (this.classList.contains('menu-popover')) return new DOMRect(0, 0, 214, 300)
+      if (this.classList.contains('menu-button')) return new DOMRect(182, 0, 40, 40)
+      return new DOMRect(0, 0, 0, 0)
+    }
+    try {
+      const editor = new Editor()
+      const view = render(MenuBar, {
+        context: editorContext(editor),
+        props: { onImportLottie: () => {} },
+      })
+      view.getByRole('button', { name: 'Edit' }).click()
+      flushSync()
+      const menu = view.getByRole('menu')
+      // below its button, moved left so its right edge keeps the 8 px margin
+      expect(menu.style.position).toBe('fixed')
+      expect(menu.style.left).toBe(`${390 - 8 - 214}px`)
+      expect(parseFloat(menu.style.top)).toBeGreaterThanOrEqual(40)
+    } finally {
+      window.innerWidth = width
+      HTMLElement.prototype.getBoundingClientRect = box
+    }
+  })
+
   it('View shows Shift+A once', () => {
     const editor = new Editor()
     const view = render(MenuBar, {

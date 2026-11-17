@@ -69,6 +69,7 @@
     active={tool === id}
     onclick={() => toggle(id)}
     {testId}
+    command={`tool.${id}`}
   />
 {/snippet}
 <RibbonGroup label={t('ribbon.groups.textMarkup')}>
@@ -79,6 +80,7 @@
   <RibbonStack>
     <ColorButton
       label={t('review.highlightColor')}
+      command="ribbon.review.highlightColor"
       value={style.highlightColor}
       onChange={(hex) => setStyle({ highlightColor: hex })}
       disabled={d}
@@ -89,6 +91,7 @@
   <RibbonButton
     icon={Columns2}
     label={t('compare.title')}
+    command="ribbon.compare.title"
     disabled={d}
     onclick={() => uiStore.getState().openDialog('compare')}
     testId="review-compare"
@@ -99,6 +102,7 @@
   <RibbonButton
     icon={MessageSquare}
     label={t('ribbon.review.comments')}
+    command="ribbon.review.comments"
     disabled={d}
     active={leftPanel === 'comments'}
     onclick={() => setLeftPanel(leftPanel === 'comments' ? 'pages' : 'comments')}
@@ -109,6 +113,7 @@
   <RibbonButton
     icon={Ruler}
     label={t('measure.title')}
+    command="ribbon.measure.title"
     disabled={d}
     onclick={() => uiStore.getState().openDialog('measure')}
     testId="review-measure"
@@ -125,27 +130,34 @@
     <div class="line">
       <ColorButton
         label={t('review.stroke')}
+        command="ribbon.review.stroke"
         value={style.strokeColor}
         onChange={(hex) => setStyle({ strokeColor: hex })}
         disabled={d}
       />
       <ColorButton
         label={t('review.fill')}
+        command="ribbon.review.fill"
         value={style.fillColor}
         onChange={(hex) => setStyle({ fillColor: hex })}
         disabled={d}
       />
       {#if style.fillColor}
-        <button type="button" class="no-fill" onclick={() => setStyle({ fillColor: null })}
+        <button
+          type="button"
+          class="no-fill"
+          data-command="ribbon.review.noFill"
+          onclick={() => setStyle({ fillColor: null })}
           >{t('review.noFill')}
         </button>
       {/if}
     </div>
-    <div class="stroke-row">
+    <div class="stroke-row gladoffice-form">
       <label class="line"
         >{t('review.width')}
         <select
           class="stroke-select"
+          data-command="ribbon.review.strokeWidth"
           value={style.strokeWidth}
           onchange={(e) => setStyle({ strokeWidth: Number(e.currentTarget.value) })}
           disabled={d}
@@ -159,6 +171,7 @@
         >{t('review.opacity')}
         <select
           class="stroke-select"
+          data-command="ribbon.review.opacity"
           value={style.opacity}
           onchange={(e) => setStyle({ opacity: Number(e.currentTarget.value) })}
           disabled={d}
@@ -181,16 +194,18 @@
       : t('ribbon.review.stamp')}
     disabled={d}
     testId="tool-stamp"
+    command="ribbon-menu.review.stamps"
     entries={[
       ...BUILTIN_STAMPS.map((s) => ({
         label: t(s.labelKey!),
+        command: `ribbon-menu.review.stamps.${s.labelKey!.split('.').pop()}`,
         onSelect: () => {
           setStamp(s);
           setTool('stamp');
         },
       })),
       'separator' as const,
-      { icon: Image, label: t('review.customStamp'), onSelect: () => void pickStampImage() },
+      { icon: Image, label: t('review.customStamp'), command: 'ribbon-menu.review.customStamp', onSelect: () => void pickStampImage() },
     ]}
   />
 </RibbonGroup>

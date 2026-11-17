@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /**
  * Width contract of the Lucida Handwriting alias (fonts.css): Word renders the
  * Office-bundled script face, the per-case size-adjusted Liberation Sans Italic

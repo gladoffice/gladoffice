@@ -1,0 +1,304 @@
+// SPDX-License-Identifier: Apache-2.0
+// @vitest-environment jsdom
+// Pointer gestures on the mounted canvas (CanvasViewport, SelectionLayer, CropOverlay,
+// GuidesLayer, CommentBadges), each asserted on the document or the view: moving with its
+// modifiers (Alt duplicates, Shift locks an axis, Ctrl/⌘ skips snapping), the marquee,
+// the rotate handle, zoom and pan, double-clicks, the crop bar, guides and comment badges.
+import { flushSync } from 'svelte'
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
+import { editor } from '../../store/editorStore.svelte'
+import { createImage, createShape } from '../../utils/factory'
+import { ui } from '../uiState.svelte'
+import {
+  closeEditor,
+  cmd,
+  drag,
+  elements,
+  nodeOf,
+  openEditor,
+  pointer,
+  stubBrowser,
+} from '../test-editor'
+
+const fill = vi.hoisted(() => ({ ids: [] as string[] }))
+vi.mock('./placeholders', async (original) => ({
+  ...(await original<object>()),
+  pickAndFillImage: async (id: string) => void fill.ids.push(id),
+}))
+
+beforeAll(stubBrowser)
+afterEach(() => {
+  ui.guides = false
+  fill.ids.length = 0
+  closeEditor()
+})
+
+const PNG = 'data:image/png;base64,iVBORw0KGgo='
+const box = (id: string, x: number, y: number, size = 100) =>
+  createShape({ id, shapeId: 'rect', x, y, width: size, height: size })
+const at = (id: string) => {
+  const el = elements().find((e) => e.id === id)!
+  return { x: el.x, y: el.y }
+}
+const viewport = () => cmd('canvas.marquee')!
+
+describe('dragging elements', () => {
+  it('a drag moves the element by the distance dragged, one undo step', async () => {
+    await openEditor([box('a', 100, 100)])
+    drag(nodeOf('a'), { x: 150, y: 150 }, { x: 230, y: 190 })
+    expect(at('a')).toEqual({ x: 180, y: 140 })
+    expect(editor.selection).toEqual(['a'])
+    editor.undo()
+    expect(at('a')).toEqual({ x: 100, y: 100 })
+  })
+
+  it('an Alt-drag moves a copy and leaves the original; one undo removes the copy', async () => {
+    await openEditor([box('a', 100, 100)])
+    drag(nodeOf('a'), { x: 150, y: 150 }, { x: 350, y: 150 }, { altKey: true })
+    expect(elements()).toHaveLength(2)
+    expect(at('a')).toEqual({ x: 100, y: 100 })
+    const copy = elements()[1]!
+    expect(copy.id).not.toBe('a')
+    expect({ x: copy.x, y: copy.y }).toEqual({ x: 300, y: 100 })
+    expect(editor.selection).toEqual([copy.id])
+    editor.undo()
+    expect(elements().map((e) => e.id)).toEqual(['a'])
+  })
+
+  // Shift held at the press adds to the selection (a Shift+click); held while dragging it
+  // locks the move to one axis
+  it('a drag with Shift held moves along the axis dragged further only', async () => {
+    await openEditor([box('a', 100, 100)])
+    const shiftDrag = (from: { x: number; y: number }, to: { x: number; y: number }) => {
+      pointer(nodeOf('a'), 'pointerdown', from.x, from.y)
+      for (const f of [0.25, 0.5, 1])
+        pointer(window, 'pointermove', from.x + (to.x - from.x) * f, from.y + (to.y - from.y) * f, {
+          shiftKey: true,
+        })
+      pointer(window, 'pointerup', to.x, to.y, { shiftKey: true })
+    }
+    shiftDrag({ x: 150, y: 150 }, { x: 260, y: 180 })
+    expect(at('a')).toEqual({ x: 210, y: 100 })
+    shiftDrag({ x: 250, y: 150 }, { x: 270, y: 300 })
+    expect(at('a')).toEqual({ x: 210, y: 250 })
+  })
+
+  it('a drag snaps to a sibling edge near it', async () => {
+    await openEditor([box('a', 100, 100), box('b', 400, 300)])
+    // a's right edge ends 4 px left of b's left edge
+    drag(nodeOf('a'), { x: 150, y: 150 }, { x: 346, y: 150 })
+    expect(at('a')).toEqual({ x: 300, y: 100 })
+  })
+
+  it('a Ctrl-drag (⌘ on a Mac) moves without snapping', async () => {
+    await openEditor([box('a', 100, 100), box('b', 400, 300)])
+    drag(nodeOf('a'), { x: 150, y: 150 }, { x: 346, y: 150 }, { ctrlKey: true })
+    expect(at('a')).toEqual({ x: 296, y: 100 })
+    drag(nodeOf('a'), { x: 346, y: 150 }, { x: 345, y: 150 }, { metaKey: true })
+    // a drag shorter than the threshold does not move: from 296 by -1 stays
+    expect(at('a').x).toBe(296)
+    drag(nodeOf('a'), { x: 346, y: 150 }, { x: 347, y: 155 }, { metaKey: true })
+    expect(at('a')).toEqual({ x: 297, y: 105 })
+  })
+})
+
+describe('the marquee', () => {
+  it('a drag on empty canvas selects the elements it touches, not locked or hidden ones', async () => {
+    const locked = { ...box('locked', 150, 400), locked: true }
+    const hidden = { ...box('hidden', 300, 400), hidden: true }
+    await openEditor([box('a', 100, 100), box('b', 300, 100), box('far', 800, 800), locked, hidden])
+    editor.select(['far'])
+    drag(viewport(), { x: 50, y: 50 }, { x: 450, y: 550 })
+    expect(editor.selection).toEqual(['a', 'b'])
+    // nothing touched: nothing selected
+    drag(viewport(), { x: 600, y: 50 }, { x: 700, y: 150 })
+    expect(editor.selection).toEqual([])
+  })
+
+  it('a Shift-marquee adds to the selection', async () => {
+    await openEditor([box('a', 100, 100), box('b', 300, 100)])
+    editor.select(['a'])
+    drag(viewport(), { x: 280, y: 50 }, { x: 450, y: 250 }, { shiftKey: true })
+    expect(editor.selection).toEqual(['a', 'b'])
+  })
+})
+
+describe('the rotate handle', () => {
+  // the box's centre is (200, 200); the drag turns the pointer 44° about it
+  const turn = (deg: number) => ({
+    x: 200 + 150 * Math.sin((deg * Math.PI) / 180),
+    y: 200 - 150 * Math.cos((deg * Math.PI) / 180),
+  })
+
+  it('turns the element, snapping to 15° stops within 3°, in one undo step', async () => {
+    await openEditor([box('a', 100, 100, 200)])
+    editor.select(['a'])
+    flushSync()
+    drag(cmd('canvas.selection.Rotate')!, turn(0), turn(44))
+    expect(elements()[0]!.rotation).toBeCloseTo(45)
+    editor.undo()
+    expect(elements()[0]!.rotation).toBe(0)
+  })
+
+  it('turns freely with Shift held', async () => {
+    await openEditor([box('a', 100, 100, 200)])
+    editor.select(['a'])
+    flushSync()
+    drag(cmd('canvas.selection.Rotate')!, turn(0), turn(44), { shiftKey: true })
+    expect(elements()[0]!.rotation).toBeCloseTo(44)
+  })
+})
+
+describe('zoom and pan on the canvas', () => {
+  it('Ctrl+wheel zooms about the pointer: the page point under it stays', async () => {
+    await openEditor()
+    const before = editor.zoom
+    viewport().dispatchEvent(
+      new WheelEvent('wheel', {
+        bubbles: true,
+        cancelable: true,
+        ctrlKey: true,
+        deltaY: -100,
+        clientX: 300,
+        clientY: 200,
+      }),
+    )
+    expect(editor.zoom).toBeCloseTo(before * Math.exp(0.22))
+    // the point (300, 200) was page (300, 200) at zoom 1 with no pan
+    expect((300 - editor.pan.x) / editor.zoom).toBeCloseTo(300)
+    expect((200 - editor.pan.y) / editor.zoom).toBeCloseTo(200)
+  })
+
+  it('a two-finger pinch zooms by the change in the fingers’ distance', async () => {
+    await openEditor()
+    const touch = (type: string, id: number, x: number, y: number) =>
+      pointer(type === 'pointerdown' ? viewport() : window, type, x, y, {
+        pointerId: id,
+        pointerType: 'touch',
+        isPrimary: id === 1,
+      })
+    touch('pointerdown', 1, 200, 200)
+    touch('pointerdown', 2, 300, 200)
+    touch('pointermove', 2, 400, 200)
+    expect(editor.zoom).toBeCloseTo(2)
+    touch('pointerup', 2, 400, 200)
+    touch('pointerup', 1, 200, 200)
+  })
+
+  it('Space+drag pans the canvas and selects nothing', async () => {
+    await openEditor([box('a', 100, 100)])
+    window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Space', key: ' ', bubbles: true }))
+    flushSync()
+    drag(nodeOf('a'), { x: 150, y: 150 }, { x: 200, y: 180 })
+    window.dispatchEvent(new KeyboardEvent('keyup', { code: 'Space', key: ' ', bubbles: true }))
+    expect(editor.pan).toEqual({ x: 50, y: 30 })
+    expect(at('a')).toEqual({ x: 100, y: 100 })
+  })
+})
+
+describe('double-clicks', () => {
+  const dblclick = (target: Element) =>
+    target.dispatchEvent(new MouseEvent('dblclick', { bubbles: true, cancelable: true }))
+
+  it('a double-click on a picture crops it; on an empty photo frame it asks for a picture', async () => {
+    const photo = createImage({ id: 'photo', src: PNG, x: 100, y: 100, width: 200, height: 100 })
+    const frame = createImage({ id: 'frame', src: '', x: 400, y: 100, width: 200, height: 100 })
+    await openEditor([photo, frame])
+    dblclick(nodeOf('photo'))
+    flushSync()
+    expect(editor.croppingId).toBe('photo')
+    editor.stopCrop()
+    dblclick(nodeOf('frame'))
+    expect(fill.ids).toEqual(['frame'])
+  })
+})
+
+describe('the crop bar', () => {
+  async function cropping() {
+    await openEditor([
+      createImage({ id: 'photo', src: PNG, x: 100, y: 100, width: 200, height: 100 }),
+    ])
+    editor.startCrop('photo')
+    flushSync()
+    const zoom = cmd<HTMLInputElement>('canvas.crop.Zoom')!
+    const scale = () => (elements()[0] as { cropScale: number }).cropScale
+    const setZoom = (v: number) => {
+      zoom.value = String(v)
+      zoom.dispatchEvent(new Event('input', { bubbles: true }))
+      flushSync()
+    }
+    const click = (id: 'canvas.crop.Done' | 'canvas.crop.Cancel') => {
+      cmd(id)!.click()
+      flushSync()
+    }
+    return { scale, setZoom, click }
+  }
+
+  it('the Zoom slider scales the picture inside its frame', async () => {
+    const { scale, setZoom } = await cropping()
+    expect(scale()).toBe(1)
+    setZoom(2.5)
+    expect(scale()).toBe(2.5)
+  })
+
+  it('Done keeps the crop and ends it, one undo step', async () => {
+    const { scale, setZoom, click } = await cropping()
+    setZoom(2)
+    setZoom(2.4)
+    click('canvas.crop.Done')
+    expect(editor.croppingId).toBeNull()
+    expect(cmd('canvas.crop.Done')).toBeNull()
+    expect(scale()).toBe(2.4)
+    editor.undo()
+    expect(scale()).toBe(1)
+  })
+
+  it('Cancel puts the crop back as it was and ends it', async () => {
+    const { scale, setZoom, click } = await cropping()
+    setZoom(2)
+    click('canvas.crop.Cancel')
+    expect(editor.croppingId).toBeNull()
+    expect(scale()).toBe(1)
+  })
+
+  it('Cancel leaves no undo step and the document unchanged', async () => {
+    const { setZoom, click } = await cropping()
+    const past = editor.past.length
+    const before = editor.doc
+    setZoom(2)
+    click('canvas.crop.Cancel')
+    expect(editor.past.length).toBe(past)
+    expect(editor.doc).toBe(before)
+  })
+})
+
+describe('guides on the canvas', () => {
+  it('a horizontal guide is dragged to a new place, and off the page to remove it', async () => {
+    await openEditor()
+    ui.guides = true
+    editor.showGuides()
+    flushSync()
+    const guides = () => editor.doc.guides ?? []
+    const h = guides().findIndex((g) => g.orient === 'h')
+    const start = guides()[h]!.pos
+    const node = () => cmd('canvas.guides.Horizontal guide')!
+    drag(node(), { x: 500, y: start }, { x: 500, y: start + 100 })
+    expect(guides()[h]).toEqual({ orient: 'h', pos: start + 100 })
+    const count = guides().length
+    drag(node(), { x: 500, y: start + 100 }, { x: 500, y: 2000 })
+    expect(guides()).toHaveLength(count - 1)
+    expect(guides().some((g) => g.orient === 'h')).toBe(false)
+  })
+})
+
+describe('comment badges', () => {
+  it('a click on a comment badge opens the comments pane', async () => {
+    await openEditor()
+    editor.activePanel = null
+    editor.addComment('Ann', 'Bigger title')
+    flushSync()
+    cmd('canvas.comments.Comments')!.click()
+    flushSync()
+    expect(editor.activePanel).toBe('comments')
+  })
+})

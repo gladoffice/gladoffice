@@ -104,13 +104,7 @@
     e.preventDefault();
     annotationStore.getState().setTextSelection(null);
     rects = [];
-    const at = { x: e.clientX, y: e.clientY };
-    // Where the menu comes on press, the release would light-dismiss it at once.
-    if (e.buttons)
-      window.addEventListener('pointerup', () => setTimeout(() => imageMenu?.open(at)), {
-        once: true,
-      });
-    else imageMenu?.open(at);
+    imageMenu?.openAtPointer(e);
   };
   const imageSelection = $derived(annotation.current.imageSelection);
   const imageRect = $derived(
@@ -234,6 +228,7 @@
       entries={[
         {
           label: t('view.copyImage'),
+          command: 'view-image-menu.copyImage',
           testId: 'image-copy',
           onSelect: () => {
             const image = annotationStore.getState().imageSelection;
@@ -242,6 +237,7 @@
         },
         {
           label: t('view.saveImageAs'),
+          command: 'view-image-menu.saveImageAs',
           testId: 'image-save-as',
           onSelect: () => {
             const image = annotationStore.getState().imageSelection;

@@ -14,8 +14,10 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@gladoffice/artboard": "*",
     "@gladoffice/audio-core": "*",
     "@gladoffice/i18n": "*",
+    "@gladoffice/music-core": "*",
     "@gladoffice/platform": "*",
     "@gladoffice/ui": "*",
     "lucide": "^1.48.0",

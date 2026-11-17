@@ -1,0 +1,342 @@
+// SPDX-License-Identifier: Apache-2.0
+// The Edit menu, its shortcuts and the layer context menu, each checked by its result on the
+// document (docs/spec/svg-editor.md, Editing; docs/testing/coverage/svg.json).
+import { flushSync } from 'svelte'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { group, rect } from '../bones/testing'
+import { createEllipse, createRect } from '../model/factories'
+import { mountApp, stubCanvasLayout } from './test/app-testing'
+
+beforeEach(stubCanvasLayout)
+afterEach(() => {
+  vi.restoreAllMocks()
+  document.body.replaceChildren()
+})
+
+const ellipse = (id: string, x: number, y: number) =>
+  createEllipse({ id, name: id, rx: 30, ry: 30, transform: { x, y } })
+
+// the whole editor mounts in each test: generous on a loaded machine
+describe('Edit commands', { timeout: 30_000 }, () => {
+  it('Duplicate copies the selection 10 units down and right, selects the copy, and undoes', () => {
+    const { editor, menu, key, contextMenu, project } = mountApp()
+    for (const run of [
+      () => menu('Edit', 'Duplicate'),
+      () => key({ key: 'd', ctrlKey: true }),
+      () => contextMenu('a', 'Duplicate'),
+    ]) {
+      editor.selection.select(['a'])
+      flushSync()
+      run()
+      const [copy] = editor.selection.selectedIds
+      expect(copy).toBeDefined()
+      expect(copy).not.toBe('a')
+      const node = project().nodes[copy!]!
+      expect(node).toMatchObject({ type: 'rect', width: 40, height: 20 })
+      expect(node.transform).toMatchObject({ x: 20, y: 20 })
+      // the copy sits right above its original
+      expect(project().rootIds.indexOf(copy!)).toBe(project().rootIds.indexOf('a') + 1)
+      key({ key: 'z', ctrlKey: true })
+      expect(project().nodes[copy!]).toBeUndefined()
+      expect(project().rootIds).toEqual(['a', 'b'])
+    }
+  })
+
+  it('Copy then Paste adds copies with new ids, 10 units further each time', () => {
+    const { editor, menu, key, project } = mountApp()
+    editor.selection.select(['a', 'b'])
+    flushSync()
+    menu('Edit', 'Copy')
+    // copying changes nothing
+    expect(project().rootIds).toEqual(['a', 'b'])
+    menu('Edit', 'Paste')
+    const first = editor.selection.selectedIds
+    expect(first).toHaveLength(2)
+    expect(first).not.toContain('a')
+    expect(first).not.toContain('b')
+    expect(first.map((id) => project().nodes[id]!.transform)).toMatchObject([
+      { x: 20, y: 20 },
+      { x: 110, y: 110 },
+    ])
+    key({ key: 'v', ctrlKey: true })
+    const second = editor.selection.selectedIds
+    expect(second.some((id) => first.includes(id))).toBe(false)
+    expect(second.map((id) => project().nodes[id]!.transform)).toMatchObject([
+      { x: 30, y: 30 },
+      { x: 120, y: 120 },
+    ])
+    expect(project().rootIds).toHaveLength(6)
+    // Ctrl+C copies too: a new copy restarts the offset
+    editor.selection.select(['b'])
+    key({ key: 'c', ctrlKey: true })
+    key({ key: 'v', ctrlKey: true })
+    const [third] = editor.selection.selectedIds
+    expect(project().nodes[third!]!.transform).toMatchObject({ x: 110, y: 110 })
+  })
+
+  it('Cut, Delete and Select All from the Edit menu', () => {
+    const { editor, menu, project } = mountApp()
+    menu('Edit', 'Select All')
+    expect(editor.selection.selectedIds).toEqual(['a', 'b'])
+    editor.selection.select(['a'])
+    menu('Edit', 'Cut')
+    expect(project().rootIds).toEqual(['b'])
+    menu('Edit', 'Paste')
+    expect(project().rootIds).toHaveLength(2)
+    editor.selection.select(['b'])
+    menu('Edit', 'Delete')
+    expect(project().nodes.b).toBeUndefined()
+    expect(editor.selection.selectedIds).toEqual([])
+  })
+
+  it('Undo and Redo in the Edit menu and quick access, and Ctrl+Shift+Z, walk the history', () => {
+    const { editor, view, menu, key, project } = mountApp()
+    editor.selection.select(['a'])
+    key({ key: 'ArrowRight' })
+    expect(project().nodes.a!.transform.x).toBe(11)
+    menu('Edit', 'Undo')
+    expect(project().nodes.a!.transform.x).toBe(10)
+    menu('Edit', 'Redo')
+    expect(project().nodes.a!.transform.x).toBe(11)
+    key({ key: 'z', ctrlKey: true })
+    key({ key: 'z', ctrlKey: true, shiftKey: true })
+    expect(project().nodes.a!.transform.x).toBe(11)
+    view.getByRole('button', { name: /^Undo/ }).click()
+    flushSync()
+    expect(project().nodes.a!.transform.x).toBe(10)
+    view.getByRole('button', { name: /^Redo/ }).click()
+    flushSync()
+    expect(project().nodes.a!.transform.x).toBe(11)
+  })
+
+  it('Group puts the selection in one new selected group; Ungroup gives the children back', () => {
+    const { editor, menu, key, contextMenu, project } = mountApp([
+      rect('a', { x: 10, y: 10 }),
+      rect('b', { x: 100, y: 100 }),
+      rect('c', { x: 200, y: 200 }),
+    ])
+    const groupNow = (run: () => void) => {
+      editor.selection.select(['a', 'b'])
+      flushSync()
+      run()
+      const [id] = editor.selection.selectedIds
+      const node = project().nodes[id!]!
+      expect(node.type).toBe('group')
+      expect(node.type === 'group' && node.children).toEqual(['a', 'b'])
+      expect(project().rootIds).toEqual([id, 'c'])
+      // the children stay where they were on the artboard
+      expect(project().nodes.b!.transform).toMatchObject({ x: 100, y: 100 })
+      return id!
+    }
+    const ungroupNow = (id: string, run: () => void) => {
+      editor.selection.select([id])
+      flushSync()
+      run()
+      expect(project().nodes[id]).toBeUndefined()
+      expect(project().rootIds).toEqual(['a', 'b', 'c'])
+      expect(editor.selection.selectedIds).toEqual(['a', 'b'])
+    }
+    ungroupNow(
+      groupNow(() => menu('Edit', 'Group')),
+      () => menu('Edit', 'Ungroup'),
+    )
+    ungroupNow(
+      groupNow(() => key({ key: 'g', ctrlKey: true })),
+      () => key({ key: 'g', ctrlKey: true, shiftKey: true }),
+    )
+    const id = groupNow(() => contextMenu('a', 'Group'))
+    // the context menu selected the layer it was opened on; keep the group selected
+    ungroupNow(id, () => contextMenu(id, 'Ungroup'))
+  })
+
+  it('the context menu deletes and reorders the layer it opens on', () => {
+    const { editor, contextMenu, project } = mountApp([
+      rect('a', { x: 10, y: 10 }),
+      rect('b', { x: 100, y: 100 }),
+      rect('c', { x: 200, y: 200 }),
+    ])
+    contextMenu('c', 'Send to Back')
+    expect(project().rootIds).toEqual(['c', 'a', 'b'])
+    contextMenu('c', 'Bring Forward')
+    expect(project().rootIds).toEqual(['a', 'c', 'b'])
+    contextMenu('c', 'Send Backward')
+    expect(project().rootIds).toEqual(['c', 'a', 'b'])
+    contextMenu('a', 'Delete')
+    expect(project().nodes.a).toBeUndefined()
+    expect(editor.selection.selectedIds).toEqual([])
+  })
+
+  it('Edit stacking items reorder the selection', () => {
+    const { editor, menu, project } = mountApp([
+      rect('a', { x: 10, y: 10 }),
+      rect('b', { x: 100, y: 100 }),
+      rect('c', { x: 200, y: 200 }),
+    ])
+    editor.selection.select(['a'])
+    menu('Edit', 'Bring Forward')
+    expect(project().rootIds).toEqual(['b', 'a', 'c'])
+    menu('Edit', 'Send Backward')
+    expect(project().rootIds).toEqual(['a', 'b', 'c'])
+    editor.selection.select(['c'])
+    menu('Edit', 'Send to Back')
+    expect(project().rootIds).toEqual(['c', 'a', 'b'])
+  })
+
+  it('Convert to Path turns the selected shapes into paths in one undo step', () => {
+    const { editor, menu, key, project } = mountApp([
+      rect('a', { x: 10, y: 10 }),
+      ellipse('e', 200, 200),
+      group('g', [], {}),
+    ])
+    editor.selection.select(['a', 'e'])
+    menu('Edit', 'Convert to Path')
+    expect(project().nodes.a!.type).toBe('path')
+    expect(project().nodes.e!.type).toBe('path')
+    const d = (id: string) => {
+      const node = project().nodes[id]!
+      return node.type === 'path' ? node.d : ''
+    }
+    expect(d('a')).toMatch(/^M/)
+    expect(d('e')).toMatch(/C|A/)
+    key({ key: 'z', ctrlKey: true })
+    expect(project().nodes.a!.type).toBe('rect')
+    expect(project().nodes.e!.type).toBe('ellipse')
+    key({ key: 'c', ctrlKey: true, shiftKey: true })
+    expect(project().nodes.a!.type).toBe('path')
+    expect(project().nodes.e!.type).toBe('path')
+  })
+
+  it('Intersect and Exclude from the Edit menu combine two overlapping shapes into one path', async () => {
+    // two 100 × 100 squares overlapping by half: (75, 50) is in both, (25, 50) in one only
+    for (const [mode, inside, outside] of [
+      ['Intersect', [75, 50], [25, 50]],
+      ['Exclude', [25, 50], [75, 50]],
+    ] as const) {
+      const square = (id: string, x: number) =>
+        createRect({ id, name: id, width: 100, height: 100, transform: { x } })
+      const { editor, menu, project } = mountApp([square('low', 0), square('high', 50)])
+      editor.selection.select(['low', 'high'])
+      menu('Edit', mode)
+      await vi.waitFor(() => expect(project().rootIds).toHaveLength(1))
+      const [id] = project().rootIds
+      const node = project().nodes[id!]!
+      expect(node.type).toBe('path')
+      expect(editor.selection.selectedIds).toEqual([id])
+      const { x, y } = node.transform
+      const path = new Outline(node.type === 'path' ? node.d : '')
+      const local = ([px, py]: readonly [number, number]) => [px - x, py - y] as const
+      expect(path.contains(local(inside)), `${mode} keeps ${inside}`).toBe(true)
+      expect(path.contains(local(outside)), `${mode} drops ${outside}`).toBe(false)
+      document.body.replaceChildren()
+    }
+  })
+})
+
+describe('panel buttons and menus that open things', { timeout: 30_000 }, () => {
+  it('the align buttons line up the selection and the distribute buttons space it', () => {
+    const { editor, view, project } = mountApp([
+      rect('a', { x: 0, y: 0 }),
+      rect('b', { x: 100, y: 50 }),
+      rect('c', { x: 400, y: 200 }),
+    ])
+    const x = (id: string) => project().nodes[id]!.transform.x
+    const y = (id: string) => project().nodes[id]!.transform.y
+    editor.selection.select(['a', 'b', 'c'])
+    flushSync()
+    const click = (name: string) => {
+      view.getByRole('button', { name }).click()
+      flushSync()
+    }
+    click('Distribute horizontally')
+    // 40 wide: centres 20, 220, 420
+    expect(x('b')).toBeCloseTo(200, 6)
+    click('Distribute vertically')
+    // 20 high: centres 10, 110, 210
+    expect(y('b')).toBeCloseTo(100, 6)
+    click('Align left')
+    expect([x('a'), x('b'), x('c')]).toEqual([0, 0, 0])
+    click('Align right')
+    expect([x('a'), x('b'), x('c')]).toEqual([0, 0, 0])
+    click('Align top')
+    expect([y('a'), y('b'), y('c')]).toEqual([0, 0, 0])
+    click('Align bottom')
+    expect([y('a'), y('b'), y('c')]).toEqual([0, 0, 0])
+    editor.selection.select(['a', 'c'])
+    click('Align horizontal centers')
+    click('Align vertical centers')
+    expect(x('a')).toBe(x('c'))
+    expect(y('a')).toBe(y('c'))
+    editor.document.undo()
+    expect(y('a')).toBe(0)
+  })
+
+  it('the Properties boolean buttons combine the selection like the Edit menu', async () => {
+    const square = (id: string, x: number) =>
+      createRect({ id, name: id, width: 100, height: 100, transform: { x } })
+    const { editor, view, project } = mountApp([square('low', 0), square('high', 50)])
+    editor.selection.select(['low', 'high'])
+    flushSync()
+    view.getByRole('button', { name: 'Union' }).click()
+    await vi.waitFor(() => expect(project().rootIds).toHaveLength(1))
+    const node = project().nodes[project().rootIds[0]!]!
+    expect(node).toMatchObject({ type: 'path', name: 'low' })
+  })
+
+  it('Help › Keyboard Shortcuts, File › Export and the mode switch open what they name', async () => {
+    const { editor, view, menu } = mountApp()
+    menu('Help', 'Keyboard Shortcuts')
+    await vi.waitFor(() => expect(document.querySelector('.shortcuts-modal')).not.toBeNull())
+    view.getByRole('button', { name: 'Close keyboard shortcuts' }).click()
+    flushSync()
+    await vi.waitFor(() => expect(document.querySelector('.shortcuts-modal')).toBeNull())
+
+    view.container.querySelector<HTMLButtonElement>('.gladoffice-file-menu-trigger')!.click()
+    flushSync()
+    const exportItem = [...document.querySelectorAll<HTMLButtonElement>('[role="menuitem"]')].find(
+      (item) => item.textContent?.startsWith('Export…'),
+    )!
+    exportItem.click()
+    flushSync()
+    await vi.waitFor(() => expect(document.querySelector('.export-dialog')).not.toBeNull())
+
+    const mode = view.getByRole('radiogroup', { name: 'Editor mode' })
+    ;[...mode.querySelectorAll<HTMLButtonElement>('button')]
+      .find((button) => button.textContent === 'Animate')!
+      .click()
+    flushSync()
+    expect(editor.mode.mode).toBe('animate')
+    expect(editor.timeline.autoKey).toBe(true)
+  })
+})
+
+/**
+ * Even-odd point-in-polygon over a path's flattened outline: the boolean result's subpaths
+ * (curves sampled as their end points and controls) are enough for points well inside.
+ */
+class Outline {
+  private rings: [number, number][][] = []
+  constructor(d: string) {
+    let ring: [number, number][] = []
+    for (const [, command, args] of d.matchAll(/([MLCQZmlcqz])([^MLCQZmlcqz]*)/g)) {
+      const numbers = (args!.match(/-?[\d.]+(?:e-?\d+)?/g) ?? []).map(Number)
+      if (command === 'M' && ring.length) this.rings.push(ring)
+      if (command === 'M') ring = []
+      for (let i = 0; i + 1 < numbers.length; i += 2) ring.push([numbers[i]!, numbers[i + 1]!])
+      if (command === 'Z' && ring.length) {
+        this.rings.push(ring)
+        ring = []
+      }
+    }
+    if (ring.length) this.rings.push(ring)
+  }
+  contains([x, y]: readonly [number, number]): boolean {
+    let inside = false
+    for (const ring of this.rings)
+      for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+        const [xi, yi] = ring[i]!
+        const [xj, yj] = ring[j]!
+        if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside
+      }
+    return inside
+  }
+}

@@ -76,6 +76,8 @@ export async function loadModel(
     if (ext === 'obj') {
       const text = new TextDecoder().decode(bytes)
       const object = new OBJLoader().parse(text)
+      // nothing read from bytes with no OBJ statement: not an OBJ (viewers.md, The viewer frame)
+      if (!object.children.length && !OBJ_STATEMENT.test(text)) throw new Error('Not an OBJ')
       const missing = [...text.matchAll(/^\s*mtllib\s+(.+?)\s*$/gm)].map((m) => m[1]!)
       return { object, missing, animations: [] }
     }
@@ -84,6 +86,9 @@ export async function loadModel(
   }
   return loadGltf(bytes, buffer, options)
 }
+
+/** a line an OBJ file may hold: a statement three's reader knows, or a comment */
+const OBJ_STATEMENT = /^[ \t]*(?:#|(?:v|vt|vn|vp|f|l|p|o|g|s|usemtl|mtllib)[ \t])/m
 
 /** triangles a text model (OBJ, ASCII STL) may have: three's readers hold them as plain
  * numbers first, and 3 million took over 2 GB (security review 2026-11-13) */

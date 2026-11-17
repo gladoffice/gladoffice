@@ -210,7 +210,7 @@
   --file-tile: var(--text-secondary);
   --file-on: var(--surface);
 }
-/* Batch convert is a rainbow; a border or text takes its solid middle (shell.md, Kind colours) */
+/* Batch convert is the logo's red and blue; a border or text takes the blue (shell.md, Kind colours) */
 .convert {
   --file-color: var(--kind-convert-accent);
   --file-tile: var(--kind-convert);
@@ -241,10 +241,6 @@ a.create-card {
   text-decoration: none;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-}
-a.create-card:focus-visible {
-  outline: 2px solid var(--gladoffice-focus);
-  outline-offset: 3px;
 }
 /* files dragged over the PDF card (docs/spec/shell.md, Home › PDF card drop) */
 a.create-card.drop-target {
@@ -307,10 +303,6 @@ a.create-card.drop-target {
   font: inherit;
   font-size: 13px;
 }
-.recent-sort:focus-visible {
-  outline: 2px solid var(--gladoffice-focus);
-  outline-offset: 1px;
-}
 .file-icon {
   display: grid;
   place-items: center;
@@ -328,7 +320,7 @@ a.create-card.drop-target {
 .file-tile-bg {
   fill: var(--file-tile);
 }
-/* an SVG fill takes no CSS gradient: the rainbow is the tile's own background, rounded
+/* an SVG fill takes no CSS gradient: the red and blue split is the tile's own background, rounded
    like the rect (rx 4.8 of 24) */
 .file-tile.convert {
   background: var(--kind-convert-tile);
@@ -499,10 +491,6 @@ a.card-templates {
 }
 .card-templates:active {
   scale: 1.03;
-}
-.card-templates:focus-visible {
-  outline: 2px solid var(--gladoffice-focus);
-  outline-offset: 3px;
 }
 @media (prefers-reduced-motion: reduce) {
   .card-templates {

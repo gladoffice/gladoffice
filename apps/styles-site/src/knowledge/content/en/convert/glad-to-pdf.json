@@ -38,10 +38,10 @@
   ],
   "kept": [
     {
-      "text": "Each page at its own size and height, at 144 pixels to the inch. A 1080 × 1080 post becomes a 7.5 inch square page.",
+      "text": "Each page at its own size and height, at 96 pixels to the inch, so an A4 or US Letter design prints on its real paper size. A 1080 × 1080 post becomes an 11.25 inch square page.",
       "src": [
-        "packages/artboard/src/export/pdf.ts PX_TO_PT",
-        "docs/spec/editors.md › Design › Acceptance (sizes every PDF page to that page's own height, at 144 px to the inch)"
+        "packages/artboard/src/export/pdf.ts pdfPageGeometry, packages/artboard/src/utils/pages.ts pxPerInch",
+        "docs/spec/editors/design.md › PDF and print page size (an A4 design exports at A4: 595.28 × 841.89 pt)"
       ]
     },
     {

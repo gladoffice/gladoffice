@@ -440,6 +440,11 @@ depth (website sections hold text eight groups deep). The canvas selects as Figm
   since Ctrl+click is the context menu there); Ctrl/⌘+double-click on a text edits it.
   Hovering with Ctrl/⌘ held outlines that element.
 - **Shift** with a click or a Ctrl/⌘+click adds or removes the element it would select.
+- **Dragging** moves the selection and snaps it to the page, its siblings and the shown
+  guides. Shift held while dragging keeps the move on one axis; Alt+drag moves a copy and
+  leaves the original (one undo step); Ctrl+drag (⌘ on a Mac, the same key as above) moves
+  without snapping, the element under the pointer still picked as a Ctrl/⌘+click picks it.
+  The cheat sheet lists all three.
 - **Esc** goes up one level: editing a text → the text selected → its group selected →
   that group's group → … → nothing. Tools, crop, points and annotate keep their Esc
   first.
@@ -455,7 +460,10 @@ the entered group's own box selects nothing`, `double-click enters one level per
 double-click`, `double-click on a text inside a group selected before edits it`,
 `ctrl-click selects the deepest element`, `esc goes up one level at a time`, `enter
 selects the first child and shift-enter the parent`, `a selection across groups enters
-none`. E2E (`e2e/web/deep-select.spec.ts`, Chromium): `double-clicks reach a text deep in
+none`. (`components/canvas/canvas-gestures.test.ts`): `a drag snaps to a sibling
+edge near it`, `a drag with Shift held moves along the axis dragged further only`, `an
+Alt-drag moves a copy and leaves the original; one undo removes the copy`, `a Ctrl-drag
+(⌘ on a Mac) moves without snapping`. E2E (`e2e/web/deep-select.spec.ts`, Chromium): `double-clicks reach a text deep in
 a website section and edit it in place`, `esc climbs back level by level`, `ctrl-click
 selects a deep text directly`, `a double-click answers within 100 ms`.
 

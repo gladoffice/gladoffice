@@ -70,16 +70,18 @@
   --paper-slate-900: #0f172a;
 }
 
+/* In dark the File label is dark (--surface): the hover shade is lighter, so File at rest,
+   hover and open reads 4.5:1 or more (docs/spec/shell.md, UI consistency). */
 [data-theme='dark'] {
   --accent: #e8663f;
-  --accent-dark: #d4552f;
+  --accent-dark: #f07a55;
   --accent-soft: #43261d;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']):not([data-theme='dark']) {
     --accent: #e8663f;
-    --accent-dark: #d4552f;
+    --accent-dark: #f07a55;
     --accent-soft: #43261d;
   }
 }

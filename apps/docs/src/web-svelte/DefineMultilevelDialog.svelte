@@ -67,6 +67,7 @@
 </script>
 
 <Frame
+  command="dialog.define-multilevel"
   title={t('ribbonDefineNewList')}
   class="list-define-modal"
   {editor}
@@ -124,6 +125,7 @@
           ><span>{t('ribbonListFormatText')}</span><input
             value={level.lvlText}
             aria-label={t('ribbonListFormatText')}
+            data-field="lvlText"
             oninput={(event) => update({ lvlText: event.currentTarget.value })}
           /></label
         >

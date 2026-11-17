@@ -115,3 +115,16 @@ test('a file that is not a message reports the failure', async () => {
     false,
   )
 })
+
+test('bytes with no header field are not a message', async () => {
+  container = document.createElement('div')
+  const noise = new Uint8Array([0x26, 0xe4, 0x5a, 0x57, 0x9c, 0x0a, 0xaf, 0xa1, 0x3a, 0x73, 0xb9])
+  const ctx = context({ file: file(noise, 'bad.eml') })
+  await expect(mountEditor(container, ctx)).rejects.toThrow()
+  expect(ctx.onOpenFailed).toHaveBeenCalledWith(
+    'This file is not an email message that can be read',
+    false,
+  )
+  // an empty file is an empty message, not a failure
+  expect(parseEml(new Uint8Array()).subject).toBe('')
+})

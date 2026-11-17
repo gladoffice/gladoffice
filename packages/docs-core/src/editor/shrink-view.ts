@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /**
  * The measure → decorate → re-measure loop the CJK punctuation shrink and the justify
  * shrink extensions share (cjk-punct-shrink.ts, justify-shrink.ts): the plugin that holds

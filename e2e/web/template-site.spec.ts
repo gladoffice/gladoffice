@@ -13,6 +13,7 @@ import { expect, test, type ConsoleMessage, type Page } from '@playwright/test'
 import { readdirSync, readFileSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
+import { TEMPLATE_FOLDER, templateShardFile } from '@gladoffice/templates/shards'
 import { fallbackFileApis, repoRoot, useTemplate } from './helpers'
 
 const templateSite = process.env.GLADOFFICE_TEST_TEMPLATES_URL
@@ -115,7 +116,8 @@ test('the template site serves templates and pictures to the main site', async (
     !templateSite,
     'Needs GLADOFFICE_TEST_TEMPLATES_URL (a build with GLADOFFICE_TEMPLATES_URL)',
   )
-  const paths = pictureSite ? [`${firstId}.json`] : [`${firstId}.json`, `img/${firstPicture}`]
+  const shard = templateShardFile(firstId)
+  const paths = pictureSite ? [shard] : [shard, `img/${firstPicture}`]
   for (const path of paths) {
     const response = await request.get(new URL(path, site).href)
     expect(response.status(), path).toBe(200)
@@ -362,7 +364,9 @@ test.describe('without the service worker', () => {
   test.use({ serviceWorkers: 'block' })
 
   test('a template missing from the template site says it could not open', async ({ page }) => {
-    await page.route(`${site}*.json`, (route) => route.fulfill({ status: 404, body: '' }))
+    await page.route(`${site}${TEMPLATE_FOLDER}*.json`, (route) =>
+      route.fulfill({ status: 404, body: '' }),
+    )
     await page.goto('/')
     await page
       .locator('.templates-section')

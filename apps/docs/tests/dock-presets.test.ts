@@ -102,12 +102,13 @@ async function fixture(replies: Response[]) {
   const session = createAgentSession({ surface: mount.surface, sessionId: 'dock-session', fetch })
   const model = createAgentPanelModel(session)
   const presets = await loadDocsAgentPresets('en')
+  const opens = vi.fn()
   const launcher = createAgentPanelLauncher({
     sessionId: 'dock-session',
     session,
     model,
     resolvePreset: (id) => presets.find((preset) => preset.id === id),
-    onOpen: () => {},
+    onOpen: opens,
   })
   disposals.push(
     () => mount.dispose(),
@@ -126,7 +127,7 @@ async function fixture(replies: Response[]) {
     }
     return JSON.stringify(body.messages.filter((message) => message.role === 'user'))
   }
-  return { controller, launches, dispatch, fetch, session, userText }
+  return { controller, launches, dispatch, fetch, session, userText, opens, model }
 }
 const texts = (f: Awaited<ReturnType<typeof fixture>>) =>
   [0, 1].map((i) => f.controller.editor.state.doc.child(i).textContent)
@@ -222,4 +223,27 @@ it('Docs Ask AI Send now sends the typed instruction with the selection through 
   expect(await f.dispatch()).toMatchObject({ ok: true, value: { kind: 'sent' } })
   expect(f.userText()).toContain('Make it formal')
   expect(f.userText()).toContain('selected words')
+})
+
+it('Docs ribbon, review and context menu AI actions launch trusted presets: Translate sends the whole-document translation', async () => {
+  const f = await fixture([])
+  f.controller.ribbonActions.onAiPreset('docs.translate:fr')
+  expect(f.launches.at(-1)).toMatchObject({ intent: 'send-preset', presetId: 'docs.translate:fr' })
+  expect(f.launches.at(-1)?.selectionId).toBeUndefined()
+  expect(await f.dispatch()).toMatchObject({ ok: true, value: { kind: 'sent' } })
+  expect(f.fetch).toHaveBeenCalledOnce()
+  const prompt = t('ribbonTranslatePrompt', { lang: t('ribbonLangFrench') })
+  expect(f.userText()).toContain(JSON.stringify(prompt).slice(1, -1))
+  expect(f.userText()).toContain('Original selected words remain.')
+  expect(f.userText()).toContain('Another paragraph stays intact.')
+})
+
+it('the Docs Home AI Panel button opens the dock composer without sending anything', async () => {
+  const f = await fixture([])
+  f.controller.ribbonActions.onToggleAi()
+  expect(f.launches.at(-1)).toMatchObject({ intent: 'compose', sessionId: 'dock-session' })
+  expect(await f.dispatch()).toMatchObject({ ok: true, value: { kind: 'composed' } })
+  expect(f.opens).toHaveBeenCalled()
+  expect(f.fetch).not.toHaveBeenCalled()
+  expect(texts(f)).toEqual(['Original selected words remain.', 'Another paragraph stays intact.'])
 })

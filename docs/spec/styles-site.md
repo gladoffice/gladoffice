@@ -258,6 +258,16 @@ and sharing data of Search engines, below.
     language list, search results) on the style's `ground` with its `text`. Every other page
     keeps the neutral GladOffice bar without JavaScript and wears the occasion's style with it
     (Today's style).
+  - _The bar and its menus are always solid_ (owner bug, 2026-11-17). Every colour the bar
+    takes from `--s-*` falls back to the app's own token (`bar.css`, `--bar-*` on `:root`,
+    read where the bar's overrides do not reach), so a page with `data-today` whose theme
+    sheet is missing (the Knowledge site served alone has no `/styles/t/`; a sheet that
+    failed to load) keeps the app's bar: an undefined `--s-ground` once left `--surface`
+    invalid and the bar and every dropdown it opens transparent, the page text showing
+    through. A menu is a `var(--surface)` panel with a border and `--shadow-menu`, no
+    `backdrop-filter`, opacity 1 once open, in both schemes. Acceptance
+    (`e2e/styles-site/knowledge.spec.ts`): `every top-bar dropdown is a solid panel, in both
+    themes, with or without today's theme sheet`.
 - **Footer** (owner decision, 2026-11-02). Every page, 404 included, ends with the main
   site's footer (shell.md, Site footer): the GladOffice logo with its wordmark (to the main
   site's home, `/`), Styles (`aria-current="page"` on every page of the style site), Knowledge, About,

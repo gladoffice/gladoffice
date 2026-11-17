@@ -86,6 +86,7 @@
     active={tool === id}
     onclick={() => setTool(tool === id ? 'hand' : id)}
     {testId}
+    command={`tool.${id}`}
     {hint}
   />
 {/snippet}
@@ -139,12 +140,14 @@
   <RibbonButton
     icon={FileUp}
     label={t('ribbon.forms.importData')}
+    command="ribbon.forms.importData"
     disabled={d}
     onclick={() => void formActions.importXfdf()}
   />
   <RibbonButton
     icon={FileDown}
     label={t('ribbon.forms.exportData')}
+    command="ribbon.forms.exportData"
     disabled={d}
     onclick={() => void formActions.exportXfdf()}
     testId="forms-export"
@@ -152,12 +155,14 @@
   <RibbonButton
     icon={RotateCcw}
     label={t('ribbon.forms.reset')}
+    command="ribbon.forms.reset"
     disabled={d}
     onclick={() => void formActions.reset()}
   />
   <RibbonButton
     icon={Layers2}
     label={t('ribbon.forms.flatten')}
+    command="ribbon.forms.flatten"
     disabled={d}
     onclick={() => void formActions.flatten()}
   />
@@ -166,6 +171,7 @@
   <RibbonButton
     icon={Braces}
     label={t('ribbon.forms.scripts')}
+    command="ribbon.forms.scripts"
     disabled={d || !scripted}
     active={scriptsOn}
     onclick={() => formActions.setScriptsEnabled(!scriptsOn)}

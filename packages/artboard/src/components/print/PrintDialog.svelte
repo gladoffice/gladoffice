@@ -135,6 +135,7 @@
       <div class="pager">
         <IconBtn
           label={t('Previous page')}
+          data-command="dialog.print.Previous page"
           disabled={current <= 0}
           onclick={() => (shown = current - 1)}
         >
@@ -145,6 +146,7 @@
         </span>
         <IconBtn
           label={t('Next page')}
+          data-command="dialog.print.Next page"
           disabled={current >= sheets.length - 1}
           onclick={() => (shown = current + 1)}
         >
@@ -160,10 +162,10 @@
           <span class="field-label">{t('Layout')}</span>
           <Segmented
             options={[
-              { value: 'slides', label: t('Full page') },
-              { value: 'notes', label: t('Notes pages') },
-              { value: 'outline', label: t('Outline') },
-              { value: 'handouts', label: t('Handouts') },
+              { value: 'slides', label: t('Full page'), command: 'dialog.print.Full page' },
+              { value: 'notes', label: t('Notes pages'), command: 'dialog.print.Notes pages' },
+              { value: 'outline', label: t('Outline'), command: 'dialog.print.Outline' },
+              { value: 'handouts', label: t('Handouts'), command: 'dialog.print.Handouts' },
             ]}
             value={o.layout}
             onChange={(v) => set('layout', v)}
@@ -185,9 +187,9 @@
         <span class="field-label">{deck ? t('Slides') : t('Pages')}</span>
         <Segmented
           options={[
-            { value: 'all', label: t('All') },
-            { value: 'current', label: t('Current') },
-            { value: 'custom', label: t('Custom') },
+            { value: 'all', label: t('All'), command: 'dialog.print.All' },
+            { value: 'current', label: t('Current'), command: 'dialog.print.Current' },
+            { value: 'custom', label: t('Custom'), command: 'dialog.print.Custom' },
           ]}
           value={o.range}
           onChange={(v) => set('range', v)}
@@ -224,8 +226,8 @@
             <span class="field-label">{t('Paper')}</span>
             <Segmented
               options={[
-                { value: 'a4', label: 'A4' },
-                { value: 'letter', label: t('Letter') },
+                { value: 'a4', label: 'A4', command: 'dialog.print.A4' },
+                { value: 'letter', label: t('Letter'), command: 'dialog.print.Letter' },
               ]}
               value={o.paper}
               onChange={(v) => set('paper', v)}
@@ -235,8 +237,8 @@
             <span class="field-label">{t('Orientation')}</span>
             <Segmented
               options={[
-                { value: 'portrait', label: t('Portrait') },
-                { value: 'landscape', label: t('Landscape') },
+                { value: 'portrait', label: t('Portrait'), command: 'dialog.print.Portrait' },
+                { value: 'landscape', label: t('Landscape'), command: 'dialog.print.Landscape' },
               ]}
               value={o.orientation}
               onChange={(v) => set('orientation', v)}
@@ -249,9 +251,9 @@
         <span class="field-label">{t('Color')}</span>
         <Segmented
           options={[
-            { value: 'color', label: t('Color') },
-            { value: 'grayscale', label: t('Grayscale') },
-            { value: 'bw', label: t('Black and white') },
+            { value: 'color', label: t('Color'), command: 'dialog.print.Color' },
+            { value: 'grayscale', label: t('Grayscale'), command: 'dialog.print.Grayscale' },
+            { value: 'bw', label: t('Black and white'), command: 'dialog.print.Black and white' },
           ]}
           value={o.color}
           onChange={(v) => set('color', v)}
@@ -270,7 +272,12 @@
       {/if}
       <label class="switch-row">
         {t('Frame slides')}
-        <Switch label={t('Frame slides')} on={o.frame} onChange={(v) => set('frame', v)} />
+        <Switch
+          label={t('Frame slides')}
+          command="dialog.print.Frame slides"
+          on={o.frame}
+          onChange={(v) => set('frame', v)}
+        />
       </label>
 
       <p class="hint">
@@ -280,6 +287,7 @@
       <button
         type="button"
         data-print-go
+        data-command="dialog.print.Print"
         disabled={!sheets.length || busy}
         aria-busy={busy}
         onclick={print}

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /** Header/footer + page-number furniture detection unit tests (no wasm). */
 import { describe, expect, it } from 'vitest'
 import { detectFurniture, HF_PAGE_MARK, type FurniturePage } from '../src/analyze/furniture'

@@ -48,6 +48,7 @@
 </script>
 
 <Frame
+  command="dialog.define-number-format"
   title={t('ribbonDefineNewNumber')}
   class="list-number-dialog"
   {editor}

@@ -592,6 +592,16 @@ export function applyAiShapeEdit(
     ...(op.text === undefined ? {} : { text: op.text }),
     ...(op.fillColor === undefined ? {} : { fillColor: op.fillColor }),
   })
+  // One undo step (sheets-agent.md, Undo): put the shape's entry back as it was.
+  const after = state.editJournal.visualAdds.find((candidate) => candidate.id === op.visualId)
+  const put = (entry: WorkbookVisualObject | undefined) => () => {
+    const index = state.editJournal.visualAdds.findIndex(
+      (candidate) => candidate.id === op.visualId,
+    )
+    if (entry && index >= 0) state.editJournal.visualAdds[index] = entry
+    queueCtxVisualInstall(ctx, runtime)
+  }
+  pushVisualUndo(runtime, { undo: put(visual), redo: put(after) })
   queueCtxVisualInstall(ctx, runtime)
 }
 

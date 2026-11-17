@@ -16,6 +16,8 @@
     href?: string
     /** One submenu, used by Docs File › Export. */
     children?: FileMenuItem[]
+    /** the row's `data-command`, by which tests find the command wherever its row is */
+    command?: string
     onSelect: () => void
   }
 </script>
@@ -93,6 +95,7 @@
       : [
           {
             label: labels.new,
+            command: 'file-menu.new',
             shortcut: offer.app ? '⌘N' : undefined,
             disabled: !canNew,
             onSelect: onNew,
@@ -102,6 +105,7 @@
       ? [
           {
             label: labels.newFromTemplate,
+            command: 'file-menu.newFromTemplate',
             onSelect: shellRequest('gladoffice-new-template-request'),
           },
         ]
@@ -111,15 +115,23 @@
       ? [
           {
             label: labels.newFromAsset,
+            command: 'file-menu.newFromAsset',
             onSelect: shellRequest('gladoffice-new-template-request'),
           },
         ]
       : []),
-    { label: labels.open, shortcut: '⌘O', separatorBefore: !viewer, onSelect: onOpen },
+    {
+      label: labels.open,
+      command: 'file-menu.open',
+      shortcut: '⌘O',
+      separatorBefore: !viewer,
+      onSelect: onOpen,
+    },
     ...(offer.openWith.length > 1
       ? [
           {
             label: labels.openWith,
+            command: 'file-menu.openWith',
             children: offer.openWith.map((choice) => ({
               label: choice.label,
               checked: choice.current,
@@ -133,14 +145,29 @@
       : []),
     ...(viewer
       ? []
-      : [{ label: labels.save, shortcut: '⌘S', disabled: !canSave, onSelect: onSave }]),
-    { label: labels.saveAs, shortcut: '⇧⌘S', disabled: !canSaveAs, onSelect: onSaveAs },
+      : [
+          {
+            label: labels.save,
+            command: 'file-menu.save',
+            shortcut: '⌘S',
+            disabled: !canSave,
+            onSelect: onSave,
+          },
+        ]),
+    {
+      label: labels.saveAs,
+      command: 'file-menu.saveAs',
+      shortcut: '⇧⌘S',
+      disabled: !canSaveAs,
+      onSelect: onSaveAs,
+    },
     // the tab's name is the document's: the shell renames it (docs/spec/shell.md, Tabs › Names)
     ...(viewer
       ? []
       : [
           {
             label: labels.rename,
+            command: 'file-menu.rename',
             onSelect: () => window.dispatchEvent(new CustomEvent('gladoffice-rename-request')),
           },
         ]),
@@ -310,6 +337,7 @@
     bind:this={trigger}
     type="button"
     class="gladoffice-file-menu-trigger"
+    data-command="file-menu.trigger"
     class:open
     aria-haspopup="menu"
     aria-controls={menuId}
@@ -339,6 +367,7 @@
         <a
           href={item.href}
           role={open ? 'menuitem' : undefined}
+          data-command={item.command}
           onclick={(event) => {
             // a Ctrl or ⌘ click opens a new tab and leaves focus where the browser puts it
             const plain = plainClick(event)
@@ -353,6 +382,7 @@
           type="button"
           role={open ? (item.checked === undefined ? 'menuitem' : 'menuitemcheckbox') : undefined}
           aria-checked={item.checked}
+          data-command={item.command}
           aria-haspopup={item.children ? 'menu' : undefined}
           aria-expanded={item.children ? submenu === index : undefined}
           data-submenu={item.children ? index : undefined}
@@ -389,6 +419,7 @@
             : 'menuitemcheckbox'
           : undefined}
         aria-checked={item.checked}
+        data-command={item.command}
         disabled={item.disabled}
         onclick={() => {
           close(true)

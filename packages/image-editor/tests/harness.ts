@@ -37,18 +37,34 @@ export function stubBrowser(): void {
     },
   )
   const noop = new Proxy({}, { get: () => () => ({ data: new Uint8ClampedArray(4) }) })
-  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(noop as unknown as CanvasRenderingContext2D)
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(
+    noop as unknown as CanvasRenderingContext2D,
+  )
   vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(400)
   vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(300)
 }
 
 /** the editor on a picture (white, 40 × 30 by default), with the packs given (none by default: the frame alone) */
 export function mountEditor(
-  options: { doc?: PictureDoc; packs?: readonly Pack[]; target?: HTMLElement; start?: { open(): void } } = {},
+  options: {
+    doc?: PictureDoc
+    packs?: readonly Pack[]
+    target?: HTMLElement
+    start?: { open(): void }
+    /** the host's Add image as layer picker */
+    openPicture?: () => Promise<{ width: number; height: number; data: Uint8ClampedArray } | null>
+  } = {},
 ) {
   const doc = options.doc ?? new PictureDoc(40, 30, solid(40, 30, [255, 255, 255, 255]))
   const result = render(ImageEditor, {
-    props: { doc, lang: () => 'en', packs: options.packs ?? [], zoomUpTo: 1, ...(options.start ? { start: options.start } : {}) },
+    props: {
+      doc,
+      lang: () => 'en',
+      packs: options.packs ?? [],
+      zoomUpTo: 1,
+      ...(options.start ? { start: options.start } : {}),
+      ...(options.openPicture ? { openPicture: options.openPicture } : {}),
+    },
     ...(options.target ? { target: options.target } : {}),
   })
   const root = result.container.querySelector<HTMLElement>('[data-image-editor]')!
@@ -68,7 +84,11 @@ export function at(p: { width: number; data: Uint8ClampedArray }, x: number, y: 
 }
 
 /** a key on the window, as the browser sends it */
-export async function press(key: string, init: KeyboardEventInit = {}, target: Element | Document | Window = document.body) {
+export async function press(
+  key: string,
+  init: KeyboardEventInit = {},
+  target: Element | Document | Window = document.body,
+) {
   await fireEvent.keyDown(target, { key, bubbles: true, ...init })
   await fireEvent.keyUp(target, { key, bubbles: true, ...init })
 }

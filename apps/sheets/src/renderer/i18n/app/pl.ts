@@ -1287,4 +1287,6 @@ export const pl = {
   appEditPictureInTab: 'Edytuj obraz w nowej karcie',
   appOpenInNewTab: 'Otwórz w nowej karcie',
   appPicture: 'Obraz',
+  appClipboardAccess: 'Zezwól aplikacji GladOffice na dostęp do schowka.',
+  appAdvancedOptions: 'Opcje zaawansowane',
 } satisfies Record<keyof typeof zh, string>

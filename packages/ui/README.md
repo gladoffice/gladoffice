@@ -13,8 +13,15 @@ Many subpath exports (see `package.json`); the ones that matter:
 - `./tokens.css`: the light and dark chrome colour tokens, including `--kind-<kind>*`.
 - `./FileMenu.svelte`, `./QuickAccess.svelte`, `./file-menu-host`: the shared File menu.
 - `./svelte/*`: `Dropdown`, `MenuSelect`, `EditableMenuSelect`, `ColorPicker`, `ColorDropdown`, `ZoomGroup`, `Icon`, `menu`.
+- The gallery frame (docs/spec/gallery-frame.md): `./gallery-dialog.css`, `./svelte/GalleryFrame.svelte`,
+  `./svelte/GalleryGrid.svelte`, `./svelte/GalleryFilterSelect.svelte`, `./svelte/GalleryFilterToggle.svelte`.
 - Helpers: `./plain-click`, `./popover-dismiss`, `./menu-position`, `./screentip`,
   `./safe-external-url`, `./wheel-zoom`, `./font-list`, `./shape-library`, `./color-palette`.
+- `./convert-map-core`: `mountConvertMap`, the conversion map's choosing (plain JavaScript, no
+  imports), shared by the Knowledge site's maps and Batch convert's formats map
+  (docs/spec/conversions.md, 10.8).
+- `./convert-map-route`: `routeToBoxes`, Batch convert's arrows, one per target box routed
+  through the gutters (the core's `route` option; the Knowledge site never loads it).
 - `.` (the root barrel): React components for Sheets. Svelte code never imports the root.
 
 ## Layout

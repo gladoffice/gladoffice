@@ -1,0 +1,6203 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Danse macabre, Op.40",
+  "composer": "Camille Saint-Saëns",
+  "composerDeath": "1921-12-16",
+  "firstPublicationYear": 1875,
+  "pd": {
+    "owner_death_cutoff": 1955,
+    "owner_publication_cutoff": 1930,
+    "provisional_eligible": true,
+    "verified": true,
+    "reference_urls": [
+      "https://imslp.org/wiki/Danse_macabre,_Op.40_(Saint-Sa%C3%ABns,_Camille)",
+      "https://imslp.org/wiki/Category:Saint-Sa%C3%ABns,_Camille"
+    ],
+    "composer_source_url": "https://imslp.org/wiki/Category:Saint-Sa%C3%ABns,_Camille",
+    "composer_death_verified": true,
+    "publication_statement": "1875",
+    "publication_verified": true,
+    "publication_cutoff_inclusive": true,
+    "owner_rule_recheck_2026_10_24": {
+      "publication_year_or_upper_bound": 1875,
+      "publication_pass": true,
+      "composer_death_pass": true,
+      "contributors_require_separate_review": true
+    }
+  },
+  "period": "romantic",
+  "source": {
+    "url": "https://musescore.com/score/5917154",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 5917154; Saint-Saëns - Danse Macabre Op. 40; original archive mxl/15/7/QmX8oVe72VH9p23s5CgRA7cKpFHFLrWrzxnbtxQENvvDNN.mxl; source measure ordinals 1-477 of 477"
+  },
+  "credits": [
+    "Camille Saint-Saëns",
+    "PDMX v9 / MuseScore 5917154; Saint-Saëns - Danse Macabre Op. 40; original archive mxl/15/7/QmX8oVe72VH9p23s5CgRA7cKpFHFLrWrzxnbtxQENvvDNN.mxl; source measure ordinals 1-477 of 477",
+    "https://musescore.com/score/5917154"
+  ],
+  "sourceRecord": "Danse macabre, Op.40\nComposer: Camille Saint-Saëns\nComposer dates: 1835-10-09 – 1921-12-16\nOwner date rule: death at least70years ago; first publication1930 or earlier (inclusive).\nFirst publication: 1875; documented publication upper bound: None\nPublication statement: 1875\nDate recheck: {\"publication_year_or_upper_bound\": 1875, \"publication_pass\": true, \"composer_death_pass\": true, \"contributors_require_separate_review\": true}\nReferences: https://imslp.org/wiki/Danse_macabre,_Op.40_(Saint-Sa%C3%ABns,_Camille), https://imslp.org/wiki/Category:Saint-Sa%C3%ABns,_Camille\n\nSTATUS: needs review — 437 unexplained importer deviations; source/native comparison 0 difference rows; printed-score and human review incomplete.\n\nCHOSEN INPUT\nInput: sources/saint-saens-danse-macabre/saint-saens-danse-macabre.musicxml\nEncoding licence text: CC0 1.0 Universal\nLicence URL: https://creativecommons.org/publicdomain/zero/1.0/\nSource URL: https://musescore.com/score/5917154\nEdition: PDMX v9 / MuseScore 5917154; Saint-Saëns - Danse Macabre Op. 40; original archive mxl/15/7/QmX8oVe72VH9p23s5CgRA7cKpFHFLrWrzxnbtxQENvvDNN.mxl; source measure ordinals 1-477 of 477\nSelection: whole source movement/piece: measure ordinals 1-477 of 477; all retained note XML unchanged; only inherited source attributes copied at section start\nNotes originate only from this programmatically converted file. No manual note/bar/tempo correction.\nPDMX dataset/collection rights review: ASSET-MODIFICATIONS.md, PDMX rights review; collection CC BY is not the score licence.\nExact per-score fields: {\"metadata\": \"./metadata/1/5917154.json\", \"mxl\": \"./mxl/15/7/QmX8oVe72VH9p23s5CgRA7cKpFHFLrWrzxnbtxQENvvDNN.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\", \"subset:no_license_conflict\": \"True\", \"rating\": \"4.83\", \"n_ratings\": \"21\", \"n_views\": \"526\", \"n_tracks\": \"22\", \"song_length.bars\": \"477\", \"song_length.seconds\": \"437.31927792216976\", \"n_notes\": \"12995\"}\nRaw internal rights fields: []\nRaw part/staff counts and first/last measures: {\"parts\": [{\"id\": \"P1\", \"name\": \"Piccolo\", \"instrument\": \"Piccolo\", \"gm\": \"73\"}, {\"id\": \"P2\", \"name\": \"Flute 1,2\", \"instrument\": \"Flute\", \"gm\": \"74\"}, {\"id\": \"P3\", \"name\": \"Oboe 1,2\", \"instrument\": \"Oboe\", \"gm\": \"69\"}, {\"id\": \"P4\", \"name\": \"Clarinet 1,2 in B♭\", \"instrument\": \"B♭ Clarinet\", \"gm\": \"72\"}, {\"id\": \"P5\", \"name\": \"Bassoon 1,2\", \"instrument\": \"Bassoon\", \"gm\": \"71\"}, {\"id\": \"P6\", \"name\": \"Horn 1,2 in G\", \"instrument\": \"Horn in G\", \"gm\": \"61\"}, {\"id\": \"P7\", \"name\": \"Horn 3,4 in D\", \"instrument\": \"Horn in D\", \"gm\": \"61\"}, {\"id\": \"P8\", \"name\": \"Trumpet 1,2 in D\", \"instrument\": \"D Trumpet\", \"gm\": \"57\"}, {\"id\": \"P9\", \"name\": \"Trombone 1,2\", \"instrument\": \"Trombone\", \"gm\": \"58\"}, {\"id\": \"P10\", \"name\": \"Trombone 3 and Tuba\", \"instrument\": \"Tuba\", \"gm\": \"59\"}, {\"id\": \"P11\", \"name\": \"Xylophone\", \"instrument\": \"Xylophone\", \"gm\": \"14\"}, {\"id\": \"P12\", \"name\": \"Timpani\", \"instrument\": \"Timpani\", \"gm\": \"48\"}, {\"id\": \"P13\", \"name\": \"Triangle\", \"instrument\": \"Instrument 58\", \"gm\": \"49\"}, {\"id\": \"P14\", \"name\": \"Cymbal\", \"instrument\": \"Crash Cymbal 2\", \"gm\": \"49\"}, {\"id\": \"P15\", \"name\": \"Bass Drum\", \"instrument\": \"Acoustic Bass Drum\", \"gm\": \"49\"}, {\"id\": \"P16\", \"name\": \"Harp\", \"instrument\": \"Harp\", \"gm\": \"47\"}, {\"id\": \"P17\", \"name\": \"Solo Violin\", \"instrument\": \"Violin\", \"gm\": \"41\"}, {\"id\": \"P18\", \"name\": \"Violin 1\", \"instrument\": \"Violins\", \"gm\": \"49\"}, {\"id\": \"P19\", \"name\": \"Violin 2\", \"instrument\": \"Violins\", \"gm\": \"49\"}, {\"id\": \"P20\", \"name\": \"Viola\", \"instrument\": \"Violas\", \"gm\": \"49\"}, {\"id\": \"P21\", \"name\": \"Violoncello\", \"instrument\": \"Violoncellos\", \"gm\": \"49\"}, {\"id\": \"P22\", \"name\": \"Contrabass\", \"instrument\": \"Contrabasses\", \"gm\": \"49\"}], \"bars\": [477, 477, 477, 477, 477, 477, 477, 477, 477, 477, 477, 477, 477, 477, 477, 477, 477, 477, 477, 477, 477, 477], \"staves\": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 1, 1, 1, 1, 1, 1], \"pitched_notes\": 13180, \"first\": [{\"number\": \"1\", \"key\": \"-2\", \"mode\": null, \"time\": [\"3\", \"4\"], \"pitched_notes\": 0, \"pitches\": [], \"durations\": [\"36\"], \"words\": [\"Mouvement modèrè de Valse\"]}, {\"number\": \"1\", \"key\": \"-2\", \"mode\": null, \"time\": [\"3\", \"4\"], \"pitched_notes\": 0, \"pitches\": [], \"durations\": [\"36\"], \"words\": []}, {\"number\": \"1\", \"key\": \"-2\", \"mode\": null, \"time\": [\"3\", \"4\"], \"pitched_notes\": 0, \"pitches\": [], \"durations\": [\"36\"], \"words\": []}, {\"number\": \"1\", \"key\": \"0\", \"mode\": null, \"time\": [\"3\", \"4\"], \"pitched_notes\": 0, \"pitches\": [], \"durations\": [\"36\"], \"words\": []}, {\"number\": \"1\", \"key\": \"-2\", \"mode\": null, \"time\": [\"3\", \"4\"], \"pitched_notes\": 0, \"pitches\": [], \"durations\": [\"36\"], \"words\": []}, {\"number\": \"1\", \"key\": \"-3\", \"mode\": null, \"time\": [\"3\", \"4\"], \"pitched_notes\": 1, \"pitches\": [{\"step\": \"G\", \"octave\": \"4\"}], \"durations\": [\"36\"], \"words\": []}, {\"number\": \"1\", \"key\": \"-4\", \"mode\": null, \"time\": [\"3\", \"4\"], \"pitched_notes\": 0, \"pitches\": [], \"durations\": [\"36\"], \"words\": []}, {\"number\": \"1\", \"key\": \"-4\", \"mode\": null, \"time\": [\"3\", \"4\"], \"pitched_notes\": 0, \"pitches\": [], \"durations\": [\"36\"], \"words\": []}, {\"number\": \"1\", \"key\": \"-2\", \"mode\": null, \"time\": [\"3\", \"4\"], \"pitched_notes\": 0, \"pitches\": [], \"durations\": [\"36\"], \"words\": []}, {\"number\": \"1\", \"key\": \"-2\", \"mode\": null, \"time\": [\"3\", \"4\"], \"pitched_notes\": 0, \"pitches\": [], \"durations\": [\"36\"], \"words\": []}, {\"number\": \"1\", \"key\": \"-2\", \"mode\": null, \"time\": [\"3\", \"4\"], \"pitched_notes\": 0, \"pitches\": [], \"durations\": [\"36\"], \"words\": []}, {\"number\": \"1\", \"key\": \"-2\", \"mode\": null, \"time\": [\"3\", \"4\"], \"pitched_notes\": 0, \"pitches\": [], \"durations\": [\"36\"], \"words\": []}, {\"number\": \"1\", \"key\": \"0\", \"mode\": null, \"time\": [\"3\", \"4\"], \"pitched_notes\": 0, \"pitches\": [], \"durations\": [\"36\"], \"words\": []}, {\"number\": \"1\", \"key\": \"0\", \"mode\": null, \"time\": [\"3\", \"4\"], \"pitched_notes\": 0, \"pitches\": [], \"durations\": [\"36\"], \"words\": []}, {\"number\": \"1\", \"key\": \"0\", \"mode\": null, \"time\": [\"3\", \"4\"], \"pitched_notes\": 0, \"pitches\": [], \"durations\": [\"36\"], \"words\": []}, {\"number\": \"1\", \"key\": \"-2\", \"mode\": null, \"time\": [\"3\", \"4\"], \"pitched_notes\": 1, \"pitches\": [{\"step\": \"D\", \"octave\": \"4\"}], \"durations\": [\"36\", \"36\"], \"words\": []}, {\"number\": \"1\", \"key\": \"-2\", \"mode\": null, \"time\": [\"3\", \"4\"], \"pitched_notes\": 0, \"pitches\": [], \"durations\": [\"36\"], \"words\": []}, {\"number\": \"1\", \"key\": \"-2\", \"mode\": null, \"time\": [\"3\", \"4\"], \"pitched_notes\": 0, \"pitches\": [], \"durations\": [\"36\"], \"words\": []}, {\"number\": \"1\", \"key\": \"-2\", \"mode\": null, \"time\": [\"3\", \"4\"], \"pitched_notes\": 0, \"pitches\": [], \"durations\": [\"36\"], \"words\": []}, {\"number\": \"1\", \"key\": \"-2\", \"mode\": null, \"time\": [\"3\", \"4\"], \"pitched_notes\": 0, \"pitches\": [], \"durations\": [\"36\"], \"words\": []}, {\"number\": \"1\", \"key\": \"-2\", \"mode\": null, \"time\": [\"3\", \"4\"], \"pitched_notes\": 0, \"pitches\": [], \"durations\": [\"36\"], \"words\": []}, {\"number\": \"1\", \"key\": \"-2\", \"mode\": null, \"time\": [\"3\", \"4\"], \"pitched_notes\": 0, \"pitches\": [], \"durations\": [\"36\"], \"words\": []}], \"last\": [{\"number\": \"477\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 0, \"pitches\": [], \"durations\": [\"36\"], \"words\": []}, {\"number\": \"477\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 0, \"pitches\": [], \"durations\": [\"36\"], \"words\": []}, {\"number\": \"477\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 2, \"pitches\": [{\"step\": \"D\", \"octave\": \"5\"}, {\"step\": \"G\", \"octave\": \"5\"}], \"durations\": [\"12\", \"12\", \"12\", \"12\"], \"words\": []}, {\"number\": \"477\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 2, \"pitches\": [{\"step\": \"A\", \"octave\": \"4\"}, {\"step\": \"C\", \"octave\": \"5\"}], \"durations\": [\"12\", \"12\", \"12\", \"12\"], \"words\": []}, {\"number\": \"477\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 2, \"pitches\": [{\"step\": \"G\", \"octave\": \"3\"}, {\"step\": \"B\", \"alter\": \"-1\", \"octave\": \"3\"}], \"durations\": [\"12\", \"12\", \"12\", \"12\"], \"words\": []}, {\"number\": \"477\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 0, \"pitches\": [], \"durations\": [\"36\"], \"words\": []}, {\"number\": \"477\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 2, \"pitches\": [{\"step\": \"F\", \"octave\": \"3\"}, {\"step\": \"C\", \"octave\": \"5\"}], \"durations\": [\"12\", \"12\", \"12\", \"12\"], \"words\": []}, {\"number\": \"477\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 0, \"pitches\": [], \"durations\": [\"36\"], \"words\": []}, {\"number\": \"477\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 0, \"pitches\": [], \"durations\": [\"36\"], \"words\": []}, {\"number\": \"477\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 0, \"pitches\": [], \"durations\": [\"36\"], \"words\": []}, {\"number\": \"477\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 0, \"pitches\": [], \"durations\": [\"36\"], \"words\": []}, {\"number\": \"477\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 0, \"pitches\": [], \"durations\": [\"36\"], \"words\": []}, {\"number\": \"477\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 0, \"pitches\": [], \"durations\": [\"36\"], \"words\": []}, {\"number\": \"477\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 0, \"pitches\": [], \"durations\": [\"36\"], \"words\": []}, {\"number\": \"477\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 0, \"pitches\": [], \"durations\": [\"36\"], \"words\": []}, {\"number\": \"477\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 0, \"pitches\": [], \"durations\": [\"36\", \"36\"], \"words\": []}, {\"number\": \"477\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 0, \"pitches\": [], \"durations\": [\"36\"], \"words\": []}, {\"number\": \"477\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 1, \"pitches\": [{\"step\": \"G\", \"octave\": \"3\"}], \"durations\": [\"12\", \"12\", \"12\"], \"words\": []}, {\"number\": \"477\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 1, \"pitches\": [{\"step\": \"G\", \"octave\": \"3\"}], \"durations\": [\"12\", \"12\", \"12\"], \"words\": []}, {\"number\": \"477\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 1, \"pitches\": [{\"step\": \"G\", \"octave\": \"3\"}], \"durations\": [\"12\", \"12\", \"12\"], \"words\": []}, {\"number\": \"477\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 1, \"pitches\": [{\"step\": \"G\", \"octave\": \"2\"}], \"durations\": [\"12\", \"12\", \"12\"], \"words\": []}, {\"number\": \"477\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 1, \"pitches\": [{\"step\": \"G\", \"octave\": \"2\"}], \"durations\": [\"12\", \"12\", \"12\"], \"words\": []}]}\n\nCONVERSION / PLAYBACK\nImported measures: 477\nMain importer report: import-report.jsonl; all 437 entries remain unexplained.\nCategory counts: {\"a\": 19, \"b\": 418, \"total\": 437, \"imported\": true}\nClassification: deviation-classification.json; a=notation-only without pitch/rhythm impact; b=affects/may affect playback. Triage is not human explanation.\nSource/native: conversion-differences.json, 0 difference rows / 12672 exact event matches.\nSecond permitted encoding: no verified independent original encoding selected; comparison pending/unavailable.\nFirst/last source XML events above are machine reads, not a completed printed-scan comparison.\nPreview: ../../previews/saint-saens-danse-macabre.mp3;30seconds stereo; main-checkout music-core; requested compression/loudnorm chain.\nGlobal import result: {\"bpm\": 200, \"key\": \"Bb major\", \"timeSig\": [3, 4]}\nNative track timbres/mix: [{\"id\": \"track1\", \"name\": \"Piccolo\", \"preset\": \"dizi\", \"pan\": -0.55}, {\"id\": \"track2\", \"name\": \"Flute 1,2\", \"preset\": \"flute\", \"pan\": -0.5}, {\"id\": \"track3\", \"name\": \"Oboe 1,2\", \"preset\": \"clarinet\", \"pan\": -0.45}, {\"id\": \"track4\", \"name\": \"Clarinet 1,2 in B♭\", \"preset\": \"clarinet\", \"pan\": -0.4}, {\"id\": \"track5\", \"name\": \"Bassoon 1,2\", \"preset\": \"clarinet\", \"pan\": -0.35}, {\"id\": \"track6\", \"name\": \"Horn 1,2 in G\", \"preset\": \"frenchHorn\", \"pan\": -0.3}, {\"id\": \"track7\", \"name\": \"Horn 3,4 in D\", \"preset\": \"frenchHorn\", \"pan\": -0.25}, {\"id\": \"track8\", \"name\": \"Trumpet 1,2 in D\", \"preset\": \"trumpet\", \"pan\": -0.2}, {\"id\": \"track9\", \"name\": \"Trombone 1,2\", \"preset\": \"trombone\", \"pan\": -0.15}, {\"id\": \"track10\", \"name\": \"Trombone 3 and Tuba\", \"preset\": \"tuba\", \"pan\": -0.1}, {\"id\": \"track11\", \"name\": \"Xylophone\", \"preset\": \"xylophone\", \"pan\": -0.05}, {\"id\": \"track12\", \"name\": \"Timpani\", \"preset\": \"timpani\", \"pan\": 0}, {\"id\": \"track13\", \"name\": \"Triangle\", \"preset\": \"toms\", \"pan\": 0.05}, {\"id\": \"track14\", \"name\": \"Cymbal\", \"preset\": \"toms\", \"pan\": 0.1}, {\"id\": \"track15\", \"name\": \"Bass Drum\", \"preset\": \"toms\", \"pan\": 0.15}, {\"id\": \"track16\", \"name\": \"Harp 1\", \"preset\": \"harp\", \"pan\": 0.2}, {\"id\": \"track17\", \"name\": \"Harp 2\", \"preset\": \"harp\", \"pan\": 0.25}, {\"id\": \"track18\", \"name\": \"Solo Violin\", \"preset\": \"violin\", \"pan\": 0.3}, {\"id\": \"track19\", \"name\": \"Violin 1\", \"preset\": \"stringSection\", \"pan\": 0.35}, {\"id\": \"track20\", \"name\": \"Violin 2\", \"preset\": \"stringSection\", \"pan\": 0.4}, {\"id\": \"track21\", \"name\": \"Viola\", \"preset\": \"stringSection\", \"pan\": 0.45}, {\"id\": \"track22\", \"name\": \"Violoncello\", \"preset\": \"stringSection\", \"pan\": 0.5}, {\"id\": \"track23\", \"name\": \"Contrabass\", \"preset\": \"stringSection\", \"pan\": 0.55}]\n\nPRINTED REFERENCE\nFile: IMSLP21204\nExact listing licence: Public Domain\nListing URL: https://imslp.org/wiki/Danse_macabre,_Op.40_(Saint-Sa%C3%ABns,_Camille)\nLocal scan: sources/saint-saens-danse-macabre/IMSLP21204.pdf\nScan download: https://s9.imslp.org/files/imglnks/usimg/c/c7/IMSLP21204-PMLP05008-Saint-Sa%C3%ABns_-_Danse_Macabre,_Op._40_(orch._score).pdf\nBibliographic listing: Complete Score *#21204 - 3.25MB, 52 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/V - 54051×⇩ - Daphnis PDF scanned by Unknown Daphnis (2008/8/21) Complete Score *#855921 - 2.30MB, 52 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/V - 996×⇩ - Nakatani Yuichi PDF scanned by Unknown Nakatani Yuichi (2023/5/24) Publisher. Info. Paris: Durand, Schoenewerk et Cie., n.d.[1875]. Plate D. S. & Cie. 2140. Reprinted Mineola: Dover Publications, 2005. Copyright Public Domain [tag/del/mrg] Purchase Javascript is required for this feature.JGINITsearchbars['21204']={\"isbn\":{\"isbnarr\":[{\"text\":\"Dover vol. (large score reprint)\",\"isbn\":\"ASIN:0486441474\"},{\"text\":\"Kalmus\\/Alfred study score (reprint)\",\"isbn\":\"ASIN:0769267742\"},{\"text\":\"Serenissima study score (new ed.)\",\"isbn\":\"ASIN:1608740188\"}]}};\n\nCANDIDATES IN REQUIRED ORDER\nTier3 PDMX: https://musescore.com/score/5948829\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Danse Macabre; measures=[476, 476, 476]; parts=Piano 1, Piano 2, Piano 3\nPer-score licence facts: {\"metadata\": \"./metadata/6/5948829.json\", \"mxl\": \"./mxl/7/36/QmPpEfzcQhpVPa3keCVpdp3SdQdHkSJ3x54JccaNSq1FUz.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/6039817\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Fósiles; measures=[98]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/1/6039817.json\", \"mxl\": \"./mxl/12/5/QmU6iGJJMgakeZVwLQh3kGKNAYi5pfR2LFQF5zcUDvGhaL.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/90702\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[105]; parts=Violin\nPer-score licence facts: {\"metadata\": \"./metadata/4/90702.json\", \"mxl\": \"./mxl/12/40/QmUrhREDpE8cGNCdpz6PvKa3cJCgGBrSmDQzE1824fSEPD.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/3144941\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[447, 447, 447, 447]; parts=C Tuba, C Tuba, C Tuba, C Tuba\nPer-score licence facts: {\"metadata\": \"./metadata/0/3144941.json\", \"mxl\": \"./mxl/0/54/Qmay2rNYoUKNbSXLw9pqDLHXqWQBN6Fz3KcWhLRA4oETgg.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/4703466\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/9/4703466.json\", \"mxl\": \"./mxl/8/46/QmQuYjMoL8D71FURQEoCYNfaPAGRhnBZBtbVa97gnJWftz.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/2316571\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Danse Macabre; measures=[409, 409, 409, 409, 409, 409, 409, 409, 409, 409, 409, 409, 409, 409, 409, 409, 409, 409, 409, 409, 409, 409, 409]; parts=1 Piccolo, 2 Flutes, 2 Oboes, 2 B♭ Clarinets, 2 Bassoons, Trompa en Fa I / II, Trompa en Fa   III / IV, Trompeta en Si♭  I / II,  1st &amp; 2nd\nTrombones, 3rd Trombone\n    &amp; Tuba, Xylophone, Timpani, Triangle, Cymbal, Bass Drum, Harp, Solo Violin, Violins 1, Violins 2, Violín, Violas, Violoncellos, Contrabasses\nPer-score licence facts: {\"metadata\": \"./metadata/4/2316571.json\", \"mxl\": \"./mxl/11/55/QmTY3qGeMBYVyUbbzrZtDoDK5eHgAXLnAEQTQ3S5auuhC2.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/594276\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[140, 140]; parts=Voice, Piano\nPer-score licence facts: {\"metadata\": \"./metadata/9/594276.json\", \"mxl\": \"./mxl/13/44/QmVty1Bde8Xcpqsp6XVN6TRGSCahLkWng63LJ4p4rrErLx.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5388535\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Danza Macabra; measures=[173, 173, 173, 173, 173, 173, 173, 173]; parts=Flauta 1, Flauta 2, Clarinete en Si♭, Piano, Violín 1, Violín 2, Violín 3, Violonchelo\nPer-score licence facts: {\"metadata\": \"./metadata/6/5388535.json\", \"mxl\": \"./mxl/13/24/QmVHQokbmfzin93563qj1QpqAxLUL6akxReiRHPhfhWLk3.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5833150\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Danse Macabre; measures=[54, 54, 54]; parts=Violín, Violín, Violonchelo\nPer-score licence facts: {\"metadata\": \"./metadata/3/5833150.json\", \"mxl\": \"./mxl/5/24/QmfHw5KYvE3na6LB6W77W5KqiSuhtgqPdkLmr4tuWFUowx.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5917154\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Chosen whole encoding/section; licence field and conflict flag verified; original part/staff inventory and all retained note XML recorded. Printed comparison remains unapproved.\nPer-score licence facts: {\"metadata\": \"./metadata/1/5917154.json\", \"mxl\": \"./mxl/15/7/QmX8oVe72VH9p23s5CgRA7cKpFHFLrWrzxnbtxQENvvDNN.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier5 IMSLP printed scan / OMR: https://imslp.org/wiki/Danse_macabre,_Op.40_(Saint-Sa%C3%ABns,_Camille)\nLicence text: Public Domain; licence URL: https://imslp.org/wiki/Danse_macabre,_Op.40_(Saint-Sa%C3%ABns,_Camille)\nDecision: selected as printed reference; musical section and note comparison remain to be completed\n",
+  "encoding": {
+    "batch": "top200",
+    "score": "top200/saint-saens-danse-macabre.gladmusic",
+    "input": null,
+    "method": "ready machine-readable encoding; no OMR"
+  },
+  "review": {
+    "ownerDecision": "2026-10-26",
+    "batch": "top200",
+    "status": "pending",
+    "scoreIssues": [
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 43 is outside clarinet's range 50-94",
+        "value": 43,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track5",
+        "section": "score",
+        "bar": 41,
+        "voice": 2
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 43 is outside clarinet's range 50-94",
+        "value": 43,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track5",
+        "section": "score",
+        "bar": 42,
+        "voice": 2
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 43 is outside clarinet's range 50-94",
+        "value": 43,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track5",
+        "section": "score",
+        "bar": 43,
+        "voice": 2
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 43 is outside clarinet's range 50-94",
+        "value": 43,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track5",
+        "section": "score",
+        "bar": 44,
+        "voice": 2
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 41 is outside clarinet's range 50-94",
+        "value": 41,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track5",
+        "section": "score",
+        "bar": 45,
+        "voice": 2
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 41 is outside clarinet's range 50-94",
+        "value": 41,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track5",
+        "section": "score",
+        "bar": 46,
+        "voice": 2
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 41 is outside clarinet's range 50-94",
+        "value": 41,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track5",
+        "section": "score",
+        "bar": 47,
+        "voice": 2
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 41 is outside clarinet's range 50-94",
+        "value": 41,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track5",
+        "section": "score",
+        "bar": 48,
+        "voice": 2
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 43 is outside clarinet's range 50-94",
+        "value": 43,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track5",
+        "section": "score",
+        "bar": 49,
+        "voice": 2
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 26 is outside frenchHorn's range 34-77",
+        "value": 26,
+        "min": 34,
+        "max": 77,
+        "preset": "frenchHorn",
+        "note": 1,
+        "track": "track7",
+        "section": "score",
+        "bar": 65
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 26 is outside frenchHorn's range 34-77",
+        "value": 26,
+        "min": 34,
+        "max": 77,
+        "preset": "frenchHorn",
+        "note": 1,
+        "track": "track7",
+        "section": "score",
+        "bar": 66
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 26 is outside frenchHorn's range 34-77",
+        "value": 26,
+        "min": 34,
+        "max": 77,
+        "preset": "frenchHorn",
+        "note": 1,
+        "track": "track7",
+        "section": "score",
+        "bar": 67
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 26 is outside frenchHorn's range 34-77",
+        "value": 26,
+        "min": 34,
+        "max": 77,
+        "preset": "frenchHorn",
+        "note": 1,
+        "track": "track7",
+        "section": "score",
+        "bar": 68
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track5",
+        "section": "score",
+        "bar": 69,
+        "voice": 2
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 26 is outside frenchHorn's range 34-77",
+        "value": 26,
+        "min": 34,
+        "max": 77,
+        "preset": "frenchHorn",
+        "note": 1,
+        "track": "track7",
+        "section": "score",
+        "bar": 73
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 26 is outside frenchHorn's range 34-77",
+        "value": 26,
+        "min": 34,
+        "max": 77,
+        "preset": "frenchHorn",
+        "note": 1,
+        "track": "track7",
+        "section": "score",
+        "bar": 74
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 26 is outside frenchHorn's range 34-77",
+        "value": 26,
+        "min": 34,
+        "max": 77,
+        "preset": "frenchHorn",
+        "note": 1,
+        "track": "track7",
+        "section": "score",
+        "bar": 75
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 26 is outside frenchHorn's range 34-77",
+        "value": 26,
+        "min": 34,
+        "max": 77,
+        "preset": "frenchHorn",
+        "note": 1,
+        "track": "track7",
+        "section": "score",
+        "bar": 76
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track5",
+        "section": "score",
+        "bar": 77,
+        "voice": 2
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 98 is outside dizi's range 67-96",
+        "value": 98,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 3,
+        "track": "track1",
+        "section": "score",
+        "bar": 84
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 103 is outside dizi's range 67-96",
+        "value": 103,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 1,
+        "track": "track1",
+        "section": "score",
+        "bar": 85
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 43 is outside clarinet's range 50-94",
+        "value": 43,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track5",
+        "section": "score",
+        "bar": 85
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 43 is outside clarinet's range 50-94",
+        "value": 43,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track5",
+        "section": "score",
+        "bar": 94
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 43 is outside clarinet's range 50-94",
+        "value": 43,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track5",
+        "section": "score",
+        "bar": 95
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 43 is outside clarinet's range 50-94",
+        "value": 43,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track5",
+        "section": "score",
+        "bar": 96
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 41 is outside clarinet's range 50-94",
+        "value": 41,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track5",
+        "section": "score",
+        "bar": 97
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 41 is outside clarinet's range 50-94",
+        "value": 41,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track5",
+        "section": "score",
+        "bar": 98
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 41 is outside clarinet's range 50-94",
+        "value": 41,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track5",
+        "section": "score",
+        "bar": 99
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 41 is outside clarinet's range 50-94",
+        "value": 41,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track5",
+        "section": "score",
+        "bar": 100
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 43 is outside clarinet's range 50-94",
+        "value": 43,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track5",
+        "section": "score",
+        "bar": 101
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside clarinet's range 50-94",
+        "value": 45,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 3,
+        "track": "track5",
+        "section": "score",
+        "bar": 107
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside clarinet's range 50-94",
+        "value": 45,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 3,
+        "track": "track5",
+        "section": "score",
+        "bar": 108
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 38 is outside clarinet's range 50-94",
+        "value": 38,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 3,
+        "track": "track5",
+        "section": "score",
+        "bar": 109
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 43 is outside clarinet's range 50-94",
+        "value": 43,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 3,
+        "track": "track5",
+        "section": "score",
+        "bar": 113
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 43 is outside clarinet's range 50-94",
+        "value": 43,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 3,
+        "track": "track5",
+        "section": "score",
+        "bar": 114
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 98 is outside dizi's range 67-96",
+        "value": 98,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 2,
+        "track": "track1",
+        "section": "score",
+        "bar": 115
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside clarinet's range 50-94",
+        "value": 45,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 3,
+        "track": "track5",
+        "section": "score",
+        "bar": 115
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 98 is outside dizi's range 67-96",
+        "value": 98,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 2,
+        "track": "track1",
+        "section": "score",
+        "bar": 116
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 97 is outside dizi's range 67-96",
+        "value": 97,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 3,
+        "track": "track1",
+        "section": "score",
+        "bar": 116
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside clarinet's range 50-94",
+        "value": 45,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 3,
+        "track": "track5",
+        "section": "score",
+        "bar": 116
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 98 is outside dizi's range 67-96",
+        "value": 98,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 1,
+        "track": "track1",
+        "section": "score",
+        "bar": 117
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 38 is outside clarinet's range 50-94",
+        "value": 38,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track5",
+        "section": "score",
+        "bar": 118
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 38 is outside clarinet's range 50-94",
+        "value": 38,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track5",
+        "section": "score",
+        "bar": 119
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 38 is outside clarinet's range 50-94",
+        "value": 38,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track5",
+        "section": "score",
+        "bar": 120
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 38 is outside clarinet's range 50-94",
+        "value": 38,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track5",
+        "section": "score",
+        "bar": 126
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 38 is outside clarinet's range 50-94",
+        "value": 38,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track5",
+        "section": "score",
+        "bar": 127
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 38 is outside clarinet's range 50-94",
+        "value": 38,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track5",
+        "section": "score",
+        "bar": 128
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 99 is outside dizi's range 67-96",
+        "value": 99,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 3,
+        "track": "track1",
+        "section": "score",
+        "bar": 131
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 98 is outside dizi's range 67-96",
+        "value": 98,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 5,
+        "track": "track1",
+        "section": "score",
+        "bar": 131
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 99 is outside dizi's range 67-96",
+        "value": 99,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 1,
+        "track": "track1",
+        "section": "score",
+        "bar": 132
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 99 is outside dizi's range 67-96",
+        "value": 99,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 2,
+        "track": "track1",
+        "section": "score",
+        "bar": 132
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 99 is outside dizi's range 67-96",
+        "value": 99,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 3,
+        "track": "track1",
+        "section": "score",
+        "bar": 132
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 99 is outside dizi's range 67-96",
+        "value": 99,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 4,
+        "track": "track1",
+        "section": "score",
+        "bar": 132
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 99 is outside dizi's range 67-96",
+        "value": 99,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 5,
+        "track": "track1",
+        "section": "score",
+        "bar": 132
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 98 is outside dizi's range 67-96",
+        "value": 98,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 1,
+        "track": "track1",
+        "section": "score",
+        "bar": 133
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 98 is outside dizi's range 67-96",
+        "value": 98,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 3,
+        "track": "track1",
+        "section": "score",
+        "bar": 136
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 103 is outside dizi's range 67-96",
+        "value": 103,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 1,
+        "track": "track1",
+        "section": "score",
+        "bar": 137
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 43 is outside clarinet's range 50-94",
+        "value": 43,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track5",
+        "section": "score",
+        "bar": 137
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 2,
+        "track": "track20",
+        "section": "score",
+        "bar": 158
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 3,
+        "track": "track20",
+        "section": "score",
+        "bar": 158
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 38 is outside clarinet's range 50-94",
+        "value": 38,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 3,
+        "track": "track5",
+        "section": "score",
+        "bar": 163
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 40 is outside clarinet's range 50-94",
+        "value": 40,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 3,
+        "track": "track5",
+        "section": "score",
+        "bar": 164
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 42 is outside clarinet's range 50-94",
+        "value": 42,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 3,
+        "track": "track5",
+        "section": "score",
+        "bar": 165
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 43 is outside clarinet's range 50-94",
+        "value": 43,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track5",
+        "section": "score",
+        "bar": 166
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 97 is outside dizi's range 67-96",
+        "value": 97,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 4,
+        "track": "track1",
+        "section": "score",
+        "bar": 172
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 98 is outside dizi's range 67-96",
+        "value": 98,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 5,
+        "track": "track1",
+        "section": "score",
+        "bar": 172
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 99 is outside dizi's range 67-96",
+        "value": 99,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 6,
+        "track": "track1",
+        "section": "score",
+        "bar": 172
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 2,
+        "track": "track19",
+        "section": "score",
+        "bar": 172
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 3,
+        "track": "track19",
+        "section": "score",
+        "bar": 172
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 2,
+        "track": "track20",
+        "section": "score",
+        "bar": 172
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 3,
+        "track": "track20",
+        "section": "score",
+        "bar": 172
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 2,
+        "track": "track21",
+        "section": "score",
+        "bar": 172
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 3,
+        "track": "track21",
+        "section": "score",
+        "bar": 172
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 2,
+        "track": "track22",
+        "section": "score",
+        "bar": 172
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 3,
+        "track": "track22",
+        "section": "score",
+        "bar": 172
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 2,
+        "track": "track23",
+        "section": "score",
+        "bar": 172
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 3,
+        "track": "track23",
+        "section": "score",
+        "bar": 172
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 100 is outside dizi's range 67-96",
+        "value": 100,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 1,
+        "track": "track1",
+        "section": "score",
+        "bar": 173
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 97 is outside dizi's range 67-96",
+        "value": 97,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 3,
+        "track": "track1",
+        "section": "score",
+        "bar": 173
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 97 is outside dizi's range 67-96",
+        "value": 97,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 3,
+        "track": "track1",
+        "section": "score",
+        "bar": 174
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 97 is outside dizi's range 67-96",
+        "value": 97,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 3,
+        "track": "track1",
+        "section": "score",
+        "bar": 177
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 97 is outside dizi's range 67-96",
+        "value": 97,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 1,
+        "track": "track1",
+        "section": "score",
+        "bar": 178
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 98 is outside dizi's range 67-96",
+        "value": 98,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 3,
+        "track": "track1",
+        "section": "score",
+        "bar": 178
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 97 is outside dizi's range 67-96",
+        "value": 97,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 1,
+        "track": "track1",
+        "section": "score",
+        "bar": 179
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 97 is outside dizi's range 67-96",
+        "value": 97,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 1,
+        "track": "track1",
+        "section": "score",
+        "bar": 180
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 98 is outside dizi's range 67-96",
+        "value": 98,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 3,
+        "track": "track1",
+        "section": "score",
+        "bar": 181
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 97 is outside dizi's range 67-96",
+        "value": 97,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 1,
+        "track": "track1",
+        "section": "score",
+        "bar": 182
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 98 is outside dizi's range 67-96",
+        "value": 98,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 3,
+        "track": "track1",
+        "section": "score",
+        "bar": 182
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 97 is outside dizi's range 67-96",
+        "value": 97,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 3,
+        "track": "track1",
+        "section": "score",
+        "bar": 183
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 98 is outside dizi's range 67-96",
+        "value": 98,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 3,
+        "track": "track1",
+        "section": "score",
+        "bar": 185
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 98 is outside dizi's range 67-96",
+        "value": 98,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 1,
+        "track": "track1",
+        "section": "score",
+        "bar": 186
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 100 is outside dizi's range 67-96",
+        "value": 100,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 3,
+        "track": "track1",
+        "section": "score",
+        "bar": 186
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 98 is outside dizi's range 67-96",
+        "value": 98,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 1,
+        "track": "track1",
+        "section": "score",
+        "bar": 187
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 97 is outside dizi's range 67-96",
+        "value": 97,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 2,
+        "track": "track1",
+        "section": "score",
+        "bar": 187
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 98 is outside dizi's range 67-96",
+        "value": 98,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 1,
+        "track": "track1",
+        "section": "score",
+        "bar": 188
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 97 is outside dizi's range 67-96",
+        "value": 97,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 3,
+        "track": "track1",
+        "section": "score",
+        "bar": 188
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 97 is outside dizi's range 67-96",
+        "value": 97,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 1,
+        "track": "track1",
+        "section": "score",
+        "bar": 189
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 104 is outside dizi's range 67-96",
+        "value": 104,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 2,
+        "track": "track1",
+        "section": "score",
+        "bar": 202
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 105 is outside dizi's range 67-96",
+        "value": 105,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 3,
+        "track": "track1",
+        "section": "score",
+        "bar": 202
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside clarinet's range 50-94",
+        "value": 45,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "track5",
+        "section": "score",
+        "bar": 204
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 46 is outside clarinet's range 50-94",
+        "value": 46,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 3,
+        "track": "track5",
+        "section": "score",
+        "bar": 204
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 47 is outside clarinet's range 50-94",
+        "value": 47,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track5",
+        "section": "score",
+        "bar": 205
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 99 is outside dizi's range 67-96",
+        "value": 99,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 2,
+        "track": "track1",
+        "section": "score",
+        "bar": 248
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 99 is outside dizi's range 67-96",
+        "value": 99,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 4,
+        "track": "track1",
+        "section": "score",
+        "bar": 248
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 102 is outside dizi's range 67-96",
+        "value": 102,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 1,
+        "track": "track1",
+        "section": "score",
+        "bar": 249
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 101 is outside dizi's range 67-96",
+        "value": 101,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 3,
+        "track": "track1",
+        "section": "score",
+        "bar": 249
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 99 is outside dizi's range 67-96",
+        "value": 99,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 5,
+        "track": "track1",
+        "section": "score",
+        "bar": 249
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 99 is outside dizi's range 67-96",
+        "value": 99,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 2,
+        "track": "track1",
+        "section": "score",
+        "bar": 252
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 99 is outside dizi's range 67-96",
+        "value": 99,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 4,
+        "track": "track1",
+        "section": "score",
+        "bar": 252
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 103 is outside dizi's range 67-96",
+        "value": 103,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 1,
+        "track": "track1",
+        "section": "score",
+        "bar": 253
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 41 is outside clarinet's range 50-94",
+        "value": 41,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 3,
+        "track": "track5",
+        "section": "score",
+        "bar": 261
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 46 is outside clarinet's range 50-94",
+        "value": 46,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track5",
+        "section": "score",
+        "bar": 262
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 46 is outside clarinet's range 50-94",
+        "value": 46,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "track5",
+        "section": "score",
+        "bar": 262
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside clarinet's range 50-94",
+        "value": 45,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track5",
+        "section": "score",
+        "bar": 263
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside clarinet's range 50-94",
+        "value": 45,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "track5",
+        "section": "score",
+        "bar": 263
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 43 is outside clarinet's range 50-94",
+        "value": 43,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track5",
+        "section": "score",
+        "bar": 264
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 43 is outside clarinet's range 50-94",
+        "value": 43,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "track5",
+        "section": "score",
+        "bar": 264
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 42 is outside clarinet's range 50-94",
+        "value": 42,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track5",
+        "section": "score",
+        "bar": 265
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 99 is outside dizi's range 67-96",
+        "value": 99,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 1,
+        "track": "track1",
+        "section": "score",
+        "bar": 273
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 99 is outside dizi's range 67-96",
+        "value": 99,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 2,
+        "track": "track1",
+        "section": "score",
+        "bar": 273
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 49 is outside clarinet's range 50-94",
+        "value": 49,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track5",
+        "section": "score",
+        "bar": 273
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 49 is outside clarinet's range 50-94",
+        "value": 49,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "track5",
+        "section": "score",
+        "bar": 273
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 99 is outside dizi's range 67-96",
+        "value": 99,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 1,
+        "track": "track1",
+        "section": "score",
+        "bar": 275
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 99 is outside dizi's range 67-96",
+        "value": 99,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 2,
+        "track": "track1",
+        "section": "score",
+        "bar": 275
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 49 is outside clarinet's range 50-94",
+        "value": 49,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track5",
+        "section": "score",
+        "bar": 275
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 49 is outside clarinet's range 50-94",
+        "value": 49,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "track5",
+        "section": "score",
+        "bar": 275
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 98 is outside dizi's range 67-96",
+        "value": 98,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 1,
+        "track": "track1",
+        "section": "score",
+        "bar": 277
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 98 is outside dizi's range 67-96",
+        "value": 98,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 2,
+        "track": "track1",
+        "section": "score",
+        "bar": 277
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 47 is outside clarinet's range 50-94",
+        "value": 47,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track5",
+        "section": "score",
+        "bar": 277
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 47 is outside clarinet's range 50-94",
+        "value": 47,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "track5",
+        "section": "score",
+        "bar": 277
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside clarinet's range 50-94",
+        "value": 45,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track5",
+        "section": "score",
+        "bar": 279
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside clarinet's range 50-94",
+        "value": 45,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "track5",
+        "section": "score",
+        "bar": 279
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 36 is outside clarinet's range 50-94",
+        "value": 36,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track5",
+        "section": "score",
+        "bar": 297
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 36 is outside clarinet's range 50-94",
+        "value": 36,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track5",
+        "section": "score",
+        "bar": 298
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 36 is outside clarinet's range 50-94",
+        "value": 36,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track5",
+        "section": "score",
+        "bar": 299,
+        "voice": 2
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 49 is outside clarinet's range 50-94",
+        "value": 49,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 4,
+        "track": "track5",
+        "section": "score",
+        "bar": 300
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 5,
+        "track": "track5",
+        "section": "score",
+        "bar": 300
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 46 is outside clarinet's range 50-94",
+        "value": 46,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 6,
+        "track": "track5",
+        "section": "score",
+        "bar": 300
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 36 is outside clarinet's range 50-94",
+        "value": 36,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track5",
+        "section": "score",
+        "bar": 300,
+        "voice": 2
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside clarinet's range 50-94",
+        "value": 45,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track5",
+        "section": "score",
+        "bar": 301
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 38 is outside clarinet's range 50-94",
+        "value": 38,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track5",
+        "section": "score",
+        "bar": 301,
+        "voice": 2
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 26 is outside frenchHorn's range 34-77",
+        "value": 26,
+        "min": 34,
+        "max": 77,
+        "preset": "frenchHorn",
+        "note": 1,
+        "track": "track7",
+        "section": "score",
+        "bar": 301
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 26 is outside frenchHorn's range 34-77",
+        "value": 26,
+        "min": 34,
+        "max": 77,
+        "preset": "frenchHorn",
+        "note": 1,
+        "track": "track7",
+        "section": "score",
+        "bar": 302
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 26 is outside frenchHorn's range 34-77",
+        "value": 26,
+        "min": 34,
+        "max": 77,
+        "preset": "frenchHorn",
+        "note": 1,
+        "track": "track7",
+        "section": "score",
+        "bar": 303
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 26 is outside frenchHorn's range 34-77",
+        "value": 26,
+        "min": 34,
+        "max": 77,
+        "preset": "frenchHorn",
+        "note": 1,
+        "track": "track7",
+        "section": "score",
+        "bar": 304
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 36 is outside clarinet's range 50-94",
+        "value": 36,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track5",
+        "section": "score",
+        "bar": 305,
+        "voice": 2
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 36 is outside clarinet's range 50-94",
+        "value": 36,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track5",
+        "section": "score",
+        "bar": 306,
+        "voice": 2
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 36 is outside clarinet's range 50-94",
+        "value": 36,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track5",
+        "section": "score",
+        "bar": 307,
+        "voice": 2
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 49 is outside clarinet's range 50-94",
+        "value": 49,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 4,
+        "track": "track5",
+        "section": "score",
+        "bar": 308
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 5,
+        "track": "track5",
+        "section": "score",
+        "bar": 308
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 46 is outside clarinet's range 50-94",
+        "value": 46,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 6,
+        "track": "track5",
+        "section": "score",
+        "bar": 308
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 36 is outside clarinet's range 50-94",
+        "value": 36,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track5",
+        "section": "score",
+        "bar": 308,
+        "voice": 2
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 38 is outside clarinet's range 50-94",
+        "value": 38,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track5",
+        "section": "score",
+        "bar": 309
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 97 is outside dizi's range 67-96",
+        "value": 97,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 3,
+        "track": "track1",
+        "section": "score",
+        "bar": 320
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 43 is outside clarinet's range 50-94",
+        "value": 43,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 4,
+        "track": "track5",
+        "section": "score",
+        "bar": 320
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 98 is outside dizi's range 67-96",
+        "value": 98,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 1,
+        "track": "track1",
+        "section": "score",
+        "bar": 321
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 38 is outside clarinet's range 50-94",
+        "value": 38,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track5",
+        "section": "score",
+        "bar": 321
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 26 is outside frenchHorn's range 34-77",
+        "value": 26,
+        "min": 34,
+        "max": 77,
+        "preset": "frenchHorn",
+        "note": 1,
+        "track": "track7",
+        "section": "score",
+        "bar": 337
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 26 is outside frenchHorn's range 34-77",
+        "value": 26,
+        "min": 34,
+        "max": 77,
+        "preset": "frenchHorn",
+        "note": 1,
+        "track": "track7",
+        "section": "score",
+        "bar": 338
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 26 is outside frenchHorn's range 34-77",
+        "value": 26,
+        "min": 34,
+        "max": 77,
+        "preset": "frenchHorn",
+        "note": 1,
+        "track": "track7",
+        "section": "score",
+        "bar": 339
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 26 is outside frenchHorn's range 34-77",
+        "value": 26,
+        "min": 34,
+        "max": 77,
+        "preset": "frenchHorn",
+        "note": 1,
+        "track": "track7",
+        "section": "score",
+        "bar": 340
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 26 is outside frenchHorn's range 34-77",
+        "value": 26,
+        "min": 34,
+        "max": 77,
+        "preset": "frenchHorn",
+        "note": 1,
+        "track": "track7",
+        "section": "score",
+        "bar": 341
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 26 is outside frenchHorn's range 34-77",
+        "value": 26,
+        "min": 34,
+        "max": 77,
+        "preset": "frenchHorn",
+        "note": 1,
+        "track": "track7",
+        "section": "score",
+        "bar": 342
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 26 is outside frenchHorn's range 34-77",
+        "value": 26,
+        "min": 34,
+        "max": 77,
+        "preset": "frenchHorn",
+        "note": 1,
+        "track": "track7",
+        "section": "score",
+        "bar": 343
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 26 is outside frenchHorn's range 34-77",
+        "value": 26,
+        "min": 34,
+        "max": 77,
+        "preset": "frenchHorn",
+        "note": 1,
+        "track": "track7",
+        "section": "score",
+        "bar": 344
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 26 is outside frenchHorn's range 34-77",
+        "value": 26,
+        "min": 34,
+        "max": 77,
+        "preset": "frenchHorn",
+        "note": 1,
+        "track": "track7",
+        "section": "score",
+        "bar": 345
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 38 is outside clarinet's range 50-94",
+        "value": 38,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track5",
+        "section": "score",
+        "bar": 346
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 26 is outside frenchHorn's range 34-77",
+        "value": 26,
+        "min": 34,
+        "max": 77,
+        "preset": "frenchHorn",
+        "note": 1,
+        "track": "track7",
+        "section": "score",
+        "bar": 346
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 38 is outside clarinet's range 50-94",
+        "value": 38,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track5",
+        "section": "score",
+        "bar": 347
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 38 is outside clarinet's range 50-94",
+        "value": 38,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track5",
+        "section": "score",
+        "bar": 348
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 38 is outside clarinet's range 50-94",
+        "value": 38,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track5",
+        "section": "score",
+        "bar": 349
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 99 is outside dizi's range 67-96",
+        "value": 99,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 3,
+        "track": "track1",
+        "section": "score",
+        "bar": 350
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 98 is outside dizi's range 67-96",
+        "value": 98,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 5,
+        "track": "track1",
+        "section": "score",
+        "bar": 350
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 38 is outside clarinet's range 50-94",
+        "value": 38,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track5",
+        "section": "score",
+        "bar": 350
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 99 is outside dizi's range 67-96",
+        "value": 99,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 1,
+        "track": "track1",
+        "section": "score",
+        "bar": 351
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 99 is outside dizi's range 67-96",
+        "value": 99,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 3,
+        "track": "track1",
+        "section": "score",
+        "bar": 351
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 98 is outside dizi's range 67-96",
+        "value": 98,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 4,
+        "track": "track1",
+        "section": "score",
+        "bar": 351
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 38 is outside clarinet's range 50-94",
+        "value": 38,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track5",
+        "section": "score",
+        "bar": 351
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 99 is outside dizi's range 67-96",
+        "value": 99,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 1,
+        "track": "track1",
+        "section": "score",
+        "bar": 352
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 99 is outside dizi's range 67-96",
+        "value": 99,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 3,
+        "track": "track1",
+        "section": "score",
+        "bar": 352
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 98 is outside dizi's range 67-96",
+        "value": 98,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 4,
+        "track": "track1",
+        "section": "score",
+        "bar": 352
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 38 is outside clarinet's range 50-94",
+        "value": 38,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track5",
+        "section": "score",
+        "bar": 352
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 99 is outside dizi's range 67-96",
+        "value": 99,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 1,
+        "track": "track1",
+        "section": "score",
+        "bar": 353
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 99 is outside dizi's range 67-96",
+        "value": 99,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 3,
+        "track": "track1",
+        "section": "score",
+        "bar": 353
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 98 is outside dizi's range 67-96",
+        "value": 98,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 4,
+        "track": "track1",
+        "section": "score",
+        "bar": 353
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 38 is outside clarinet's range 50-94",
+        "value": 38,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track5",
+        "section": "score",
+        "bar": 353
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 99 is outside dizi's range 67-96",
+        "value": 99,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 1,
+        "track": "track1",
+        "section": "score",
+        "bar": 354
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 99 is outside dizi's range 67-96",
+        "value": 99,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 3,
+        "track": "track1",
+        "section": "score",
+        "bar": 354
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 98 is outside dizi's range 67-96",
+        "value": 98,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 4,
+        "track": "track1",
+        "section": "score",
+        "bar": 354
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 38 is outside clarinet's range 50-94",
+        "value": 38,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track5",
+        "section": "score",
+        "bar": 354
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 38 is outside clarinet's range 50-94",
+        "value": 38,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "track5",
+        "section": "score",
+        "bar": 354
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 38 is outside clarinet's range 50-94",
+        "value": 38,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 3,
+        "track": "track5",
+        "section": "score",
+        "bar": 354
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 99 is outside dizi's range 67-96",
+        "value": 99,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 1,
+        "track": "track1",
+        "section": "score",
+        "bar": 355
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 99 is outside dizi's range 67-96",
+        "value": 99,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 3,
+        "track": "track1",
+        "section": "score",
+        "bar": 355
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 98 is outside dizi's range 67-96",
+        "value": 98,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 4,
+        "track": "track1",
+        "section": "score",
+        "bar": 355
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 38 is outside clarinet's range 50-94",
+        "value": 38,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track5",
+        "section": "score",
+        "bar": 355
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 38 is outside clarinet's range 50-94",
+        "value": 38,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "track5",
+        "section": "score",
+        "bar": 355
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 38 is outside clarinet's range 50-94",
+        "value": 38,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 3,
+        "track": "track5",
+        "section": "score",
+        "bar": 355
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 99 is outside dizi's range 67-96",
+        "value": 99,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 1,
+        "track": "track1",
+        "section": "score",
+        "bar": 356
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 99 is outside dizi's range 67-96",
+        "value": 99,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 3,
+        "track": "track1",
+        "section": "score",
+        "bar": 356
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 98 is outside dizi's range 67-96",
+        "value": 98,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 4,
+        "track": "track1",
+        "section": "score",
+        "bar": 356
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 38 is outside clarinet's range 50-94",
+        "value": 38,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track5",
+        "section": "score",
+        "bar": 356
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 38 is outside clarinet's range 50-94",
+        "value": 38,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "track5",
+        "section": "score",
+        "bar": 356
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 38 is outside clarinet's range 50-94",
+        "value": 38,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 3,
+        "track": "track5",
+        "section": "score",
+        "bar": 356
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 99 is outside dizi's range 67-96",
+        "value": 99,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 1,
+        "track": "track1",
+        "section": "score",
+        "bar": 357
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 99 is outside dizi's range 67-96",
+        "value": 99,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 3,
+        "track": "track1",
+        "section": "score",
+        "bar": 357
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 98 is outside dizi's range 67-96",
+        "value": 98,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 4,
+        "track": "track1",
+        "section": "score",
+        "bar": 357
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 38 is outside clarinet's range 50-94",
+        "value": 38,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track5",
+        "section": "score",
+        "bar": 357
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 38 is outside clarinet's range 50-94",
+        "value": 38,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "track5",
+        "section": "score",
+        "bar": 357
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 38 is outside clarinet's range 50-94",
+        "value": 38,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 3,
+        "track": "track5",
+        "section": "score",
+        "bar": 357
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 99 is outside dizi's range 67-96",
+        "value": 99,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 1,
+        "track": "track1",
+        "section": "score",
+        "bar": 358
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 38 is outside clarinet's range 50-94",
+        "value": 38,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track5",
+        "section": "score",
+        "bar": 358
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 49 is outside clarinet's range 50-94",
+        "value": 49,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 3,
+        "track": "track5",
+        "section": "score",
+        "bar": 368
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 4,
+        "track": "track5",
+        "section": "score",
+        "bar": 368
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside clarinet's range 50-94",
+        "value": 45,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 5,
+        "track": "track5",
+        "section": "score",
+        "bar": 368
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 43 is outside clarinet's range 50-94",
+        "value": 43,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 6,
+        "track": "track5",
+        "section": "score",
+        "bar": 368
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 98 is outside dizi's range 67-96",
+        "value": 98,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 4,
+        "track": "track1",
+        "section": "score",
+        "bar": 369
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 100 is outside dizi's range 67-96",
+        "value": 100,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 5,
+        "track": "track1",
+        "section": "score",
+        "bar": 369
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 102 is outside dizi's range 67-96",
+        "value": 102,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 6,
+        "track": "track1",
+        "section": "score",
+        "bar": 369
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 42 is outside clarinet's range 50-94",
+        "value": 42,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track5",
+        "section": "score",
+        "bar": 369
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 39 is outside clarinet's range 50-94",
+        "value": 39,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "track5",
+        "section": "score",
+        "bar": 369
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 38 is outside clarinet's range 50-94",
+        "value": 38,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 3,
+        "track": "track5",
+        "section": "score",
+        "bar": 369
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 4,
+        "track": "track5",
+        "section": "score",
+        "bar": 369
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 46 is outside clarinet's range 50-94",
+        "value": 46,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 5,
+        "track": "track5",
+        "section": "score",
+        "bar": 369
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside clarinet's range 50-94",
+        "value": 45,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 6,
+        "track": "track5",
+        "section": "score",
+        "bar": 369
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 103 is outside dizi's range 67-96",
+        "value": 103,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 1,
+        "track": "track1",
+        "section": "score",
+        "bar": 370
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 43 is outside clarinet's range 50-94",
+        "value": 43,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track5",
+        "section": "score",
+        "bar": 370
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 98 is outside dizi's range 67-96",
+        "value": 98,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 1,
+        "track": "track1",
+        "section": "score",
+        "bar": 376
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside clarinet's range 50-94",
+        "value": 45,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "track5",
+        "section": "score",
+        "bar": 377
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 46 is outside clarinet's range 50-94",
+        "value": 46,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 3,
+        "track": "track5",
+        "section": "score",
+        "bar": 377
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 47 is outside clarinet's range 50-94",
+        "value": 47,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 4,
+        "track": "track5",
+        "section": "score",
+        "bar": 377
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 49 is outside clarinet's range 50-94",
+        "value": 49,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 5,
+        "track": "track5",
+        "section": "score",
+        "bar": 377
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 98 is outside dizi's range 67-96",
+        "value": 98,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 1,
+        "track": "track1",
+        "section": "score",
+        "bar": 384
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 98 is outside dizi's range 67-96",
+        "value": 98,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 2,
+        "track": "track1",
+        "section": "score",
+        "bar": 384
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 98 is outside dizi's range 67-96",
+        "value": 98,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 3,
+        "track": "track1",
+        "section": "score",
+        "bar": 384
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 98 is outside dizi's range 67-96",
+        "value": 98,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 4,
+        "track": "track1",
+        "section": "score",
+        "bar": 384
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 98 is outside dizi's range 67-96",
+        "value": 98,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 5,
+        "track": "track1",
+        "section": "score",
+        "bar": 384
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 98 is outside dizi's range 67-96",
+        "value": 98,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 1,
+        "track": "track1",
+        "section": "score",
+        "bar": 385
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 98 is outside dizi's range 67-96",
+        "value": 98,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 2,
+        "track": "track1",
+        "section": "score",
+        "bar": 385
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 98 is outside dizi's range 67-96",
+        "value": 98,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 3,
+        "track": "track1",
+        "section": "score",
+        "bar": 385
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 97 is outside dizi's range 67-96",
+        "value": 97,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 4,
+        "track": "track1",
+        "section": "score",
+        "bar": 385
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 97 is outside dizi's range 67-96",
+        "value": 97,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 5,
+        "track": "track1",
+        "section": "score",
+        "bar": 385
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 98 is outside dizi's range 67-96",
+        "value": 98,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 1,
+        "track": "track1",
+        "section": "score",
+        "bar": 386
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 98 is outside dizi's range 67-96",
+        "value": 98,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 2,
+        "track": "track1",
+        "section": "score",
+        "bar": 390
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 98 is outside dizi's range 67-96",
+        "value": 98,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 3,
+        "track": "track1",
+        "section": "score",
+        "bar": 390
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 98 is outside dizi's range 67-96",
+        "value": 98,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 4,
+        "track": "track1",
+        "section": "score",
+        "bar": 390
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 98 is outside dizi's range 67-96",
+        "value": 98,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 5,
+        "track": "track1",
+        "section": "score",
+        "bar": 390
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 102 is outside dizi's range 67-96",
+        "value": 102,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 1,
+        "track": "track1",
+        "section": "score",
+        "bar": 391
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 98 is outside dizi's range 67-96",
+        "value": 98,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 2,
+        "track": "track1",
+        "section": "score",
+        "bar": 391
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 98 is outside dizi's range 67-96",
+        "value": 98,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 3,
+        "track": "track1",
+        "section": "score",
+        "bar": 391
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 98 is outside dizi's range 67-96",
+        "value": 98,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 4,
+        "track": "track1",
+        "section": "score",
+        "bar": 391
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 98 is outside dizi's range 67-96",
+        "value": 98,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 5,
+        "track": "track1",
+        "section": "score",
+        "bar": 391
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track5",
+        "section": "score",
+        "bar": 391
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 102 is outside dizi's range 67-96",
+        "value": 102,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 1,
+        "track": "track1",
+        "section": "score",
+        "bar": 392
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 98 is outside dizi's range 67-96",
+        "value": 98,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 2,
+        "track": "track1",
+        "section": "score",
+        "bar": 392
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 98 is outside dizi's range 67-96",
+        "value": 98,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 3,
+        "track": "track1",
+        "section": "score",
+        "bar": 392
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 98 is outside dizi's range 67-96",
+        "value": 98,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 4,
+        "track": "track1",
+        "section": "score",
+        "bar": 392
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 98 is outside dizi's range 67-96",
+        "value": 98,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 5,
+        "track": "track1",
+        "section": "score",
+        "bar": 392
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track5",
+        "section": "score",
+        "bar": 392
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 102 is outside dizi's range 67-96",
+        "value": 102,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 1,
+        "track": "track1",
+        "section": "score",
+        "bar": 393
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 98 is outside dizi's range 67-96",
+        "value": 98,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 2,
+        "track": "track1",
+        "section": "score",
+        "bar": 393
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 98 is outside dizi's range 67-96",
+        "value": 98,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 3,
+        "track": "track1",
+        "section": "score",
+        "bar": 393
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 98 is outside dizi's range 67-96",
+        "value": 98,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 4,
+        "track": "track1",
+        "section": "score",
+        "bar": 393
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 98 is outside dizi's range 67-96",
+        "value": 98,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 5,
+        "track": "track1",
+        "section": "score",
+        "bar": 393
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track5",
+        "section": "score",
+        "bar": 393
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 103 is outside dizi's range 67-96",
+        "value": 103,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 1,
+        "track": "track1",
+        "section": "score",
+        "bar": 394
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 46 is outside clarinet's range 50-94",
+        "value": 46,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track5",
+        "section": "score",
+        "bar": 394
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 46 is outside clarinet's range 50-94",
+        "value": 46,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track5",
+        "section": "score",
+        "bar": 395
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 46 is outside clarinet's range 50-94",
+        "value": 46,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "track5",
+        "section": "score",
+        "bar": 395
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track5",
+        "section": "score",
+        "bar": 396
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "track5",
+        "section": "score",
+        "bar": 396
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 42 is outside clarinet's range 50-94",
+        "value": 42,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track5",
+        "section": "score",
+        "bar": 397
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 42 is outside clarinet's range 50-94",
+        "value": 42,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "track5",
+        "section": "score",
+        "bar": 397
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 43 is outside clarinet's range 50-94",
+        "value": 43,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track5",
+        "section": "score",
+        "bar": 398
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 43 is outside clarinet's range 50-94",
+        "value": 43,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "track5",
+        "section": "score",
+        "bar": 398
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 36 is outside clarinet's range 50-94",
+        "value": 36,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track5",
+        "section": "score",
+        "bar": 399
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 36 is outside clarinet's range 50-94",
+        "value": 36,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "track5",
+        "section": "score",
+        "bar": 399
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 38 is outside clarinet's range 50-94",
+        "value": 38,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track5",
+        "section": "score",
+        "bar": 400
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 38 is outside clarinet's range 50-94",
+        "value": 38,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "track5",
+        "section": "score",
+        "bar": 400
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 98 is outside dizi's range 67-96",
+        "value": 98,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 2,
+        "track": "track1",
+        "section": "score",
+        "bar": 402
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 103 is outside dizi's range 67-96",
+        "value": 103,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 3,
+        "track": "track1",
+        "section": "score",
+        "bar": 402
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 46 is outside clarinet's range 50-94",
+        "value": 46,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track5",
+        "section": "score",
+        "bar": 403
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 46 is outside clarinet's range 50-94",
+        "value": 46,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "track5",
+        "section": "score",
+        "bar": 403
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track5",
+        "section": "score",
+        "bar": 404
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "track5",
+        "section": "score",
+        "bar": 404
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 42 is outside clarinet's range 50-94",
+        "value": 42,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track5",
+        "section": "score",
+        "bar": 405
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 42 is outside clarinet's range 50-94",
+        "value": 42,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "track5",
+        "section": "score",
+        "bar": 405
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 43 is outside clarinet's range 50-94",
+        "value": 43,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track5",
+        "section": "score",
+        "bar": 406
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 43 is outside clarinet's range 50-94",
+        "value": 43,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "track5",
+        "section": "score",
+        "bar": 406
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 36 is outside clarinet's range 50-94",
+        "value": 36,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track5",
+        "section": "score",
+        "bar": 407
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 36 is outside clarinet's range 50-94",
+        "value": 36,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "track5",
+        "section": "score",
+        "bar": 407
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 38 is outside clarinet's range 50-94",
+        "value": 38,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track5",
+        "section": "score",
+        "bar": 408
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 38 is outside clarinet's range 50-94",
+        "value": 38,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "track5",
+        "section": "score",
+        "bar": 408
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 38 is outside clarinet's range 50-94",
+        "value": 38,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track5",
+        "section": "score",
+        "bar": 409
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 38 is outside clarinet's range 50-94",
+        "value": 38,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "track5",
+        "section": "score",
+        "bar": 409
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 38 is outside clarinet's range 50-94",
+        "value": 38,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track5",
+        "section": "score",
+        "bar": 410
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 38 is outside clarinet's range 50-94",
+        "value": 38,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "track5",
+        "section": "score",
+        "bar": 410
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 38 is outside clarinet's range 50-94",
+        "value": 38,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track5",
+        "section": "score",
+        "bar": 411
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 38 is outside clarinet's range 50-94",
+        "value": 38,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "track5",
+        "section": "score",
+        "bar": 411
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 38 is outside clarinet's range 50-94",
+        "value": 38,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track5",
+        "section": "score",
+        "bar": 412
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 38 is outside clarinet's range 50-94",
+        "value": 38,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "track5",
+        "section": "score",
+        "bar": 412
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 38 is outside clarinet's range 50-94",
+        "value": 38,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track5",
+        "section": "score",
+        "bar": 413
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 38 is outside clarinet's range 50-94",
+        "value": 38,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "track5",
+        "section": "score",
+        "bar": 413
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 38 is outside clarinet's range 50-94",
+        "value": 38,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track5",
+        "section": "score",
+        "bar": 414
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 38 is outside clarinet's range 50-94",
+        "value": 38,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "track5",
+        "section": "score",
+        "bar": 414
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 38 is outside clarinet's range 50-94",
+        "value": 38,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track5",
+        "section": "score",
+        "bar": 415
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 38 is outside clarinet's range 50-94",
+        "value": 38,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "track5",
+        "section": "score",
+        "bar": 415
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 103 is outside dizi's range 67-96",
+        "value": 103,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 1,
+        "track": "track1",
+        "section": "score",
+        "bar": 416
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 101 is outside dizi's range 67-96",
+        "value": 101,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 2,
+        "track": "track1",
+        "section": "score",
+        "bar": 416
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 99 is outside dizi's range 67-96",
+        "value": 99,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 3,
+        "track": "track1",
+        "section": "score",
+        "bar": 416
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 43 is outside clarinet's range 50-94",
+        "value": 43,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track5",
+        "section": "score",
+        "bar": 416
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 46 is outside clarinet's range 50-94",
+        "value": 46,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "track5",
+        "section": "score",
+        "bar": 416
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 3,
+        "track": "track5",
+        "section": "score",
+        "bar": 416
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 101 is outside dizi's range 67-96",
+        "value": 101,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 1,
+        "track": "track1",
+        "section": "score",
+        "bar": 417
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 99 is outside dizi's range 67-96",
+        "value": 99,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 2,
+        "track": "track1",
+        "section": "score",
+        "bar": 417
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 98 is outside dizi's range 67-96",
+        "value": 98,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 3,
+        "track": "track1",
+        "section": "score",
+        "bar": 417
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 41 is outside clarinet's range 50-94",
+        "value": 41,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track5",
+        "section": "score",
+        "bar": 417
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside clarinet's range 50-94",
+        "value": 45,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "track5",
+        "section": "score",
+        "bar": 417
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 46 is outside clarinet's range 50-94",
+        "value": 46,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 3,
+        "track": "track5",
+        "section": "score",
+        "bar": 417
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 99 is outside dizi's range 67-96",
+        "value": 99,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 1,
+        "track": "track1",
+        "section": "score",
+        "bar": 418
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 98 is outside dizi's range 67-96",
+        "value": 98,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 2,
+        "track": "track1",
+        "section": "score",
+        "bar": 418
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 39 is outside clarinet's range 50-94",
+        "value": 39,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track5",
+        "section": "score",
+        "bar": 418
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 43 is outside clarinet's range 50-94",
+        "value": 43,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "track5",
+        "section": "score",
+        "bar": 418
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 44 is outside clarinet's range 50-94",
+        "value": 44,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 3,
+        "track": "track5",
+        "section": "score",
+        "bar": 418
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 103 is outside dizi's range 67-96",
+        "value": 103,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 2,
+        "track": "track1",
+        "section": "score",
+        "bar": 426
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 43 is outside clarinet's range 50-94",
+        "value": 43,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track5",
+        "section": "score",
+        "bar": 426
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 46 is outside clarinet's range 50-94",
+        "value": 46,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "track5",
+        "section": "score",
+        "bar": 426
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 43 is outside clarinet's range 50-94",
+        "value": 43,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 3,
+        "track": "track5",
+        "section": "score",
+        "bar": 426
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside clarinet's range 50-94",
+        "value": 45,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 4,
+        "track": "track5",
+        "section": "score",
+        "bar": 426
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 46 is outside clarinet's range 50-94",
+        "value": 46,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 5,
+        "track": "track5",
+        "section": "score",
+        "bar": 426
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 102 is outside dizi's range 67-96",
+        "value": 102,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 2,
+        "track": "track1",
+        "section": "score",
+        "bar": 427
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track5",
+        "section": "score",
+        "bar": 427
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 47 is outside clarinet's range 50-94",
+        "value": 47,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "track5",
+        "section": "score",
+        "bar": 427
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 46 is outside clarinet's range 50-94",
+        "value": 46,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 3,
+        "track": "track5",
+        "section": "score",
+        "bar": 427
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside clarinet's range 50-94",
+        "value": 45,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 4,
+        "track": "track5",
+        "section": "score",
+        "bar": 427
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 44 is outside clarinet's range 50-94",
+        "value": 44,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 5,
+        "track": "track5",
+        "section": "score",
+        "bar": 427
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 103 is outside dizi's range 67-96",
+        "value": 103,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 2,
+        "track": "track1",
+        "section": "score",
+        "bar": 428
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 43 is outside clarinet's range 50-94",
+        "value": 43,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track5",
+        "section": "score",
+        "bar": 428
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 46 is outside clarinet's range 50-94",
+        "value": 46,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "track5",
+        "section": "score",
+        "bar": 428
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 43 is outside clarinet's range 50-94",
+        "value": 43,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 3,
+        "track": "track5",
+        "section": "score",
+        "bar": 428
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside clarinet's range 50-94",
+        "value": 45,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 4,
+        "track": "track5",
+        "section": "score",
+        "bar": 428
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 46 is outside clarinet's range 50-94",
+        "value": 46,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 5,
+        "track": "track5",
+        "section": "score",
+        "bar": 428
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 102 is outside dizi's range 67-96",
+        "value": 102,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 2,
+        "track": "track1",
+        "section": "score",
+        "bar": 429
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track5",
+        "section": "score",
+        "bar": 429
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 47 is outside clarinet's range 50-94",
+        "value": 47,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "track5",
+        "section": "score",
+        "bar": 429
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 46 is outside clarinet's range 50-94",
+        "value": 46,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 3,
+        "track": "track5",
+        "section": "score",
+        "bar": 429
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside clarinet's range 50-94",
+        "value": 45,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 4,
+        "track": "track5",
+        "section": "score",
+        "bar": 429
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 44 is outside clarinet's range 50-94",
+        "value": 44,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 5,
+        "track": "track5",
+        "section": "score",
+        "bar": 429
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 103 is outside dizi's range 67-96",
+        "value": 103,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 2,
+        "track": "track1",
+        "section": "score",
+        "bar": 430
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 103 is outside dizi's range 67-96",
+        "value": 103,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 2,
+        "track": "track1",
+        "section": "score",
+        "bar": 431
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 103 is outside dizi's range 67-96",
+        "value": 103,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 2,
+        "track": "track1",
+        "section": "score",
+        "bar": 432
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 103 is outside dizi's range 67-96",
+        "value": 103,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 2,
+        "track": "track1",
+        "section": "score",
+        "bar": 433
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 103 is outside dizi's range 67-96",
+        "value": 103,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 2,
+        "track": "track1",
+        "section": "score",
+        "bar": 434
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 103 is outside dizi's range 67-96",
+        "value": 103,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 2,
+        "track": "track1",
+        "section": "score",
+        "bar": 435
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 103 is outside dizi's range 67-96",
+        "value": 103,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 2,
+        "track": "track1",
+        "section": "score",
+        "bar": 436
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 103 is outside dizi's range 67-96",
+        "value": 103,
+        "min": 67,
+        "max": 96,
+        "preset": "dizi",
+        "note": 2,
+        "track": "track1",
+        "section": "score",
+        "bar": 437
+      }
+    ],
+    "deviations": [
+      {
+        "kind": "approximated",
+        "part": "Piccolo",
+        "measure": 1,
+        "what": "transposing instrument converted to sounding MIDI pitches"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piccolo",
+        "measure": 100,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piccolo",
+        "measure": 136,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piccolo",
+        "measure": 137,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piccolo",
+        "measure": 273,
+        "what": "strong-accent as accent"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piccolo",
+        "measure": 275,
+        "what": "strong-accent as accent"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piccolo",
+        "measure": 277,
+        "what": "strong-accent as accent"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piccolo",
+        "measure": 279,
+        "what": "strong-accent as accent"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piccolo",
+        "measure": 358,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piccolo",
+        "measure": 394,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Flute 1,2",
+        "measure": 40,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Flute 1,2",
+        "measure": 100,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Flute 1,2",
+        "measure": 136,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Flute 1,2",
+        "measure": 137,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Flute 1,2",
+        "measure": 273,
+        "what": "strong-accent as accent"
+      },
+      {
+        "kind": "approximated",
+        "part": "Flute 1,2",
+        "measure": 275,
+        "what": "strong-accent as accent"
+      },
+      {
+        "kind": "approximated",
+        "part": "Flute 1,2",
+        "measure": 277,
+        "what": "strong-accent as accent"
+      },
+      {
+        "kind": "approximated",
+        "part": "Flute 1,2",
+        "measure": 279,
+        "what": "strong-accent as accent"
+      },
+      {
+        "kind": "approximated",
+        "part": "Flute 1,2",
+        "measure": 358,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Flute 1,2",
+        "measure": 394,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Oboe 1,2",
+        "measure": 100,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Oboe 1,2",
+        "measure": 136,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Oboe 1,2",
+        "measure": 137,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Oboe 1,2",
+        "measure": 273,
+        "what": "strong-accent as accent"
+      },
+      {
+        "kind": "approximated",
+        "part": "Oboe 1,2",
+        "measure": 275,
+        "what": "strong-accent as accent"
+      },
+      {
+        "kind": "approximated",
+        "part": "Oboe 1,2",
+        "measure": 277,
+        "what": "strong-accent as accent"
+      },
+      {
+        "kind": "approximated",
+        "part": "Oboe 1,2",
+        "measure": 279,
+        "what": "strong-accent as accent"
+      },
+      {
+        "kind": "approximated",
+        "part": "Oboe 1,2",
+        "measure": 358,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Oboe 1,2",
+        "measure": 394,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Clarinet 1,2 in B♭",
+        "measure": 1,
+        "what": "transposing instrument converted to sounding MIDI pitches"
+      },
+      {
+        "kind": "approximated",
+        "part": "Clarinet 1,2 in B♭",
+        "measure": 100,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Clarinet 1,2 in B♭",
+        "measure": 136,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Clarinet 1,2 in B♭",
+        "measure": 137,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Clarinet 1,2 in B♭",
+        "measure": 273,
+        "what": "strong-accent as accent"
+      },
+      {
+        "kind": "approximated",
+        "part": "Clarinet 1,2 in B♭",
+        "measure": 275,
+        "what": "strong-accent as accent"
+      },
+      {
+        "kind": "approximated",
+        "part": "Clarinet 1,2 in B♭",
+        "measure": 277,
+        "what": "strong-accent as accent"
+      },
+      {
+        "kind": "approximated",
+        "part": "Clarinet 1,2 in B♭",
+        "measure": 279,
+        "what": "strong-accent as accent"
+      },
+      {
+        "kind": "approximated",
+        "part": "Clarinet 1,2 in B♭",
+        "measure": 358,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Clarinet 1,2 in B♭",
+        "measure": 394,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Bassoon 1,2",
+        "measure": 136,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Bassoon 1,2",
+        "measure": 137,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Bassoon 1,2",
+        "measure": 273,
+        "what": "strong-accent as accent"
+      },
+      {
+        "kind": "approximated",
+        "part": "Bassoon 1,2",
+        "measure": 275,
+        "what": "strong-accent as accent"
+      },
+      {
+        "kind": "approximated",
+        "part": "Bassoon 1,2",
+        "measure": 277,
+        "what": "strong-accent as accent"
+      },
+      {
+        "kind": "approximated",
+        "part": "Bassoon 1,2",
+        "measure": 279,
+        "what": "strong-accent as accent"
+      },
+      {
+        "kind": "approximated",
+        "part": "Bassoon 1,2",
+        "measure": 358,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Bassoon 1,2",
+        "measure": 394,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Horn 1,2 in G",
+        "measure": 1,
+        "what": "transposing instrument converted to sounding MIDI pitches"
+      },
+      {
+        "kind": "approximated",
+        "part": "Horn 1,2 in G",
+        "measure": 136,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Horn 1,2 in G",
+        "measure": 137,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Horn 1,2 in G",
+        "measure": 273,
+        "what": "strong-accent as accent"
+      },
+      {
+        "kind": "approximated",
+        "part": "Horn 1,2 in G",
+        "measure": 275,
+        "what": "strong-accent as accent"
+      },
+      {
+        "kind": "approximated",
+        "part": "Horn 1,2 in G",
+        "measure": 277,
+        "what": "strong-accent as accent"
+      },
+      {
+        "kind": "approximated",
+        "part": "Horn 1,2 in G",
+        "measure": 279,
+        "what": "strong-accent as accent"
+      },
+      {
+        "kind": "approximated",
+        "part": "Horn 1,2 in G",
+        "measure": 358,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Horn 1,2 in G",
+        "measure": 394,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Horn 1,2 in G",
+        "measure": 403,
+        "what": "transposing instrument converted to sounding MIDI pitches"
+      },
+      {
+        "kind": "approximated",
+        "part": "Horn 3,4 in D",
+        "measure": 1,
+        "what": "transposing instrument converted to sounding MIDI pitches"
+      },
+      {
+        "kind": "approximated",
+        "part": "Horn 3,4 in D",
+        "measure": 136,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Horn 3,4 in D",
+        "measure": 137,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Horn 3,4 in D",
+        "measure": 273,
+        "what": "strong-accent as accent"
+      },
+      {
+        "kind": "approximated",
+        "part": "Horn 3,4 in D",
+        "measure": 275,
+        "what": "strong-accent as accent"
+      },
+      {
+        "kind": "approximated",
+        "part": "Horn 3,4 in D",
+        "measure": 277,
+        "what": "strong-accent as accent"
+      },
+      {
+        "kind": "approximated",
+        "part": "Horn 3,4 in D",
+        "measure": 279,
+        "what": "strong-accent as accent"
+      },
+      {
+        "kind": "approximated",
+        "part": "Horn 3,4 in D",
+        "measure": 394,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Trumpet 1,2 in D",
+        "measure": 1,
+        "what": "transposing instrument converted to sounding MIDI pitches"
+      },
+      {
+        "kind": "approximated",
+        "part": "Trumpet 1,2 in D",
+        "measure": 136,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Trumpet 1,2 in D",
+        "measure": 137,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Trumpet 1,2 in D",
+        "measure": 274,
+        "what": "strong-accent as accent"
+      },
+      {
+        "kind": "approximated",
+        "part": "Trumpet 1,2 in D",
+        "measure": 276,
+        "what": "strong-accent as accent"
+      },
+      {
+        "kind": "approximated",
+        "part": "Trumpet 1,2 in D",
+        "measure": 278,
+        "what": "strong-accent as accent"
+      },
+      {
+        "kind": "approximated",
+        "part": "Trumpet 1,2 in D",
+        "measure": 280,
+        "what": "strong-accent as accent"
+      },
+      {
+        "kind": "approximated",
+        "part": "Trumpet 1,2 in D",
+        "measure": 394,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Trombone 1,2",
+        "measure": 136,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Trombone 1,2",
+        "measure": 137,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Trombone 1,2",
+        "measure": 273,
+        "what": "strong-accent as accent"
+      },
+      {
+        "kind": "approximated",
+        "part": "Trombone 1,2",
+        "measure": 275,
+        "what": "strong-accent as accent"
+      },
+      {
+        "kind": "approximated",
+        "part": "Trombone 1,2",
+        "measure": 277,
+        "what": "strong-accent as accent"
+      },
+      {
+        "kind": "approximated",
+        "part": "Trombone 1,2",
+        "measure": 279,
+        "what": "strong-accent as accent"
+      },
+      {
+        "kind": "approximated",
+        "part": "Trombone 1,2",
+        "measure": 358,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Trombone 1,2",
+        "measure": 394,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Trombone 3 and Tuba",
+        "measure": 136,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Trombone 3 and Tuba",
+        "measure": 137,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Trombone 3 and Tuba",
+        "measure": 273,
+        "what": "strong-accent as accent"
+      },
+      {
+        "kind": "approximated",
+        "part": "Trombone 3 and Tuba",
+        "measure": 275,
+        "what": "strong-accent as accent"
+      },
+      {
+        "kind": "approximated",
+        "part": "Trombone 3 and Tuba",
+        "measure": 277,
+        "what": "strong-accent as accent"
+      },
+      {
+        "kind": "approximated",
+        "part": "Trombone 3 and Tuba",
+        "measure": 279,
+        "what": "strong-accent as accent"
+      },
+      {
+        "kind": "approximated",
+        "part": "Trombone 3 and Tuba",
+        "measure": 394,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Xylophone",
+        "measure": 1,
+        "what": "transposing instrument converted to sounding MIDI pitches"
+      },
+      {
+        "kind": "approximated",
+        "part": "Timpani",
+        "measure": 136,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Timpani",
+        "measure": 137,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Timpani",
+        "measure": 358,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Timpani",
+        "measure": 394,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Triangle",
+        "measure": 1,
+        "what": "conflicting key; first part's value used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Triangle",
+        "measure": 189,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Triangle",
+        "measure": 189,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Triangle",
+        "measure": 190,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Triangle",
+        "measure": 190,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Triangle",
+        "measure": 85,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Triangle",
+        "measure": 136,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Triangle",
+        "measure": 194,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Triangle",
+        "measure": 320,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Cymbal",
+        "measure": 1,
+        "what": "conflicting key; first part's value used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Bass Drum",
+        "measure": 1,
+        "what": "conflicting key; first part's value used"
+      },
+      {
+        "kind": "dropped",
+        "part": "Solo Violin",
+        "measure": 25,
+        "what": "fingering"
+      },
+      {
+        "kind": "dropped",
+        "part": "Solo Violin",
+        "measure": 27,
+        "what": "fingering"
+      },
+      {
+        "kind": "dropped",
+        "part": "Solo Violin",
+        "measure": 29,
+        "what": "fingering"
+      },
+      {
+        "kind": "dropped",
+        "part": "Solo Violin",
+        "measure": 30,
+        "what": "fingering"
+      },
+      {
+        "kind": "dropped",
+        "part": "Solo Violin",
+        "measure": 31,
+        "what": "fingering"
+      },
+      {
+        "kind": "dropped",
+        "part": "Solo Violin",
+        "measure": 32,
+        "what": "fingering"
+      },
+      {
+        "kind": "dropped",
+        "part": "Solo Violin",
+        "measure": 82,
+        "what": "fingering"
+      },
+      {
+        "kind": "dropped",
+        "part": "Solo Violin",
+        "measure": 83,
+        "what": "fingering"
+      },
+      {
+        "kind": "dropped",
+        "part": "Solo Violin",
+        "measure": 84,
+        "what": "fingering"
+      },
+      {
+        "kind": "approximated",
+        "part": "Solo Violin",
+        "measure": 100,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "dropped",
+        "part": "Solo Violin",
+        "measure": 134,
+        "what": "fingering"
+      },
+      {
+        "kind": "dropped",
+        "part": "Solo Violin",
+        "measure": 135,
+        "what": "fingering"
+      },
+      {
+        "kind": "dropped",
+        "part": "Solo Violin",
+        "measure": 136,
+        "what": "fingering"
+      },
+      {
+        "kind": "dropped",
+        "part": "Solo Violin",
+        "measure": 310,
+        "what": "fingering"
+      },
+      {
+        "kind": "dropped",
+        "part": "Solo Violin",
+        "measure": 311,
+        "what": "fingering"
+      },
+      {
+        "kind": "dropped",
+        "part": "Solo Violin",
+        "measure": 312,
+        "what": "fingering"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violin 1",
+        "measure": 48,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violin 1",
+        "measure": 92,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violin 1",
+        "measure": 136,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violin 1",
+        "measure": 137,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violin 1",
+        "measure": 274,
+        "what": "strong-accent as accent"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violin 1",
+        "measure": 276,
+        "what": "strong-accent as accent"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violin 1",
+        "measure": 278,
+        "what": "strong-accent as accent"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violin 1",
+        "measure": 280,
+        "what": "strong-accent as accent"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violin 1",
+        "measure": 377,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "dropped",
+        "part": "Violin 1",
+        "measure": 394,
+        "what": "up-bow"
+      },
+      {
+        "kind": "dropped",
+        "part": "Violin 1",
+        "measure": 402,
+        "what": "up-bow"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violin 2",
+        "measure": 48,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violin 2",
+        "measure": 136,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violin 2",
+        "measure": 137,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violin 2",
+        "measure": 274,
+        "what": "strong-accent as accent"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violin 2",
+        "measure": 276,
+        "what": "strong-accent as accent"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violin 2",
+        "measure": 278,
+        "what": "strong-accent as accent"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violin 2",
+        "measure": 280,
+        "what": "strong-accent as accent"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violin 2",
+        "measure": 358,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violin 2",
+        "measure": 377,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violin 2",
+        "measure": 378,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "dropped",
+        "part": "Violin 2",
+        "measure": 394,
+        "what": "up-bow"
+      },
+      {
+        "kind": "dropped",
+        "part": "Violin 2",
+        "measure": 402,
+        "what": "up-bow"
+      },
+      {
+        "kind": "approximated",
+        "part": "Viola",
+        "measure": 136,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Viola",
+        "measure": 137,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Viola",
+        "measure": 274,
+        "what": "strong-accent as accent"
+      },
+      {
+        "kind": "approximated",
+        "part": "Viola",
+        "measure": 276,
+        "what": "strong-accent as accent"
+      },
+      {
+        "kind": "approximated",
+        "part": "Viola",
+        "measure": 278,
+        "what": "strong-accent as accent"
+      },
+      {
+        "kind": "approximated",
+        "part": "Viola",
+        "measure": 280,
+        "what": "strong-accent as accent"
+      },
+      {
+        "kind": "approximated",
+        "part": "Viola",
+        "measure": 358,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Viola",
+        "measure": 377,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "dropped",
+        "part": "Viola",
+        "measure": 469,
+        "what": "sound dynamics 55.56 disagrees with pp"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violoncello",
+        "measure": 136,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violoncello",
+        "measure": 137,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violoncello",
+        "measure": 274,
+        "what": "strong-accent as accent"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violoncello",
+        "measure": 276,
+        "what": "strong-accent as accent"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violoncello",
+        "measure": 278,
+        "what": "strong-accent as accent"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violoncello",
+        "measure": 280,
+        "what": "strong-accent as accent"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violoncello",
+        "measure": 358,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violoncello",
+        "measure": 377,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violoncello",
+        "measure": 378,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "dropped",
+        "part": "Violoncello",
+        "measure": 469,
+        "what": "sound dynamics 55.56 disagrees with pp"
+      },
+      {
+        "kind": "approximated",
+        "part": "Contrabass",
+        "measure": 1,
+        "what": "transposing instrument converted to sounding MIDI pitches"
+      },
+      {
+        "kind": "approximated",
+        "part": "Contrabass",
+        "measure": 136,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Contrabass",
+        "measure": 137,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Contrabass",
+        "measure": 274,
+        "what": "strong-accent as accent"
+      },
+      {
+        "kind": "approximated",
+        "part": "Contrabass",
+        "measure": 276,
+        "what": "strong-accent as accent"
+      },
+      {
+        "kind": "approximated",
+        "part": "Contrabass",
+        "measure": 278,
+        "what": "strong-accent as accent"
+      },
+      {
+        "kind": "approximated",
+        "part": "Contrabass",
+        "measure": 280,
+        "what": "strong-accent as accent"
+      },
+      {
+        "kind": "approximated",
+        "part": "Contrabass",
+        "measure": 358,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "dropped",
+        "part": "Contrabass",
+        "measure": 473,
+        "what": "sound dynamics 55.56 disagrees with pp"
+      },
+      {
+        "kind": "approximated",
+        "part": "Clarinet 1,2 in B♭",
+        "measure": 1,
+        "what": "conflicting key; first part's value used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Clarinet 1,2 in B♭",
+        "measure": 205,
+        "what": "conflicting key; first part's value used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Clarinet 1,2 in B♭",
+        "measure": 253,
+        "what": "conflicting key; first part's value used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Horn 1,2 in G",
+        "measure": 1,
+        "what": "conflicting key; first part's value used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Horn 1,2 in G",
+        "measure": 205,
+        "what": "conflicting key; first part's value used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Horn 1,2 in G",
+        "measure": 253,
+        "what": "conflicting key; first part's value used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Horn 3,4 in D",
+        "measure": 1,
+        "what": "conflicting key; first part's value used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Horn 3,4 in D",
+        "measure": 205,
+        "what": "conflicting key; first part's value used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Horn 3,4 in D",
+        "measure": 253,
+        "what": "conflicting key; first part's value used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Trumpet 1,2 in D",
+        "measure": 1,
+        "what": "conflicting key; first part's value used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Trumpet 1,2 in D",
+        "measure": 205,
+        "what": "conflicting key; first part's value used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Trumpet 1,2 in D",
+        "measure": 253,
+        "what": "conflicting key; first part's value used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Oboe 1,2",
+        "measure": 313,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Oboe 1,2",
+        "measure": 314,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Horn 1,2 in G",
+        "measure": 136,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Trombone 1,2",
+        "measure": 265,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Trombone 3 and Tuba",
+        "measure": 136,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Harp",
+        "measure": 205,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Harp",
+        "measure": 205,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Harp",
+        "measure": 206,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Harp",
+        "measure": 206,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Harp",
+        "measure": 207,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Harp",
+        "measure": 207,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Harp",
+        "measure": 208,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Harp",
+        "measure": 208,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Harp",
+        "measure": 209,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Harp",
+        "measure": 209,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Harp",
+        "measure": 210,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Harp",
+        "measure": 210,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Harp",
+        "measure": 211,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Harp",
+        "measure": 211,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Harp",
+        "measure": 212,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Harp",
+        "measure": 212,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Harp",
+        "measure": 213,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Harp",
+        "measure": 213,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Harp",
+        "measure": 214,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Harp",
+        "measure": 214,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Harp",
+        "measure": 215,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Harp",
+        "measure": 215,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Harp",
+        "measure": 216,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Harp",
+        "measure": 216,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Harp",
+        "measure": 217,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Harp",
+        "measure": 217,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Harp",
+        "measure": 218,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Harp",
+        "measure": 218,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Harp",
+        "measure": 219,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Harp",
+        "measure": 219,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Harp",
+        "measure": 220,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Harp",
+        "measure": 220,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Harp",
+        "measure": 221,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Harp",
+        "measure": 221,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Harp",
+        "measure": 222,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Harp",
+        "measure": 222,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Harp",
+        "measure": 223,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Harp",
+        "measure": 223,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Harp",
+        "measure": 224,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Harp",
+        "measure": 224,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Harp",
+        "measure": 225,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Harp",
+        "measure": 225,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Harp",
+        "measure": 226,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Harp",
+        "measure": 226,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Harp",
+        "measure": 227,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Harp",
+        "measure": 227,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Harp",
+        "measure": 228,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Harp",
+        "measure": 228,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Harp",
+        "measure": 229,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Harp",
+        "measure": 229,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Harp",
+        "measure": 230,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Harp",
+        "measure": 230,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Harp",
+        "measure": 231,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Harp",
+        "measure": 231,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Harp",
+        "measure": 232,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Harp",
+        "measure": 232,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Harp",
+        "measure": 233,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Harp",
+        "measure": 233,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Harp",
+        "measure": 234,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Harp",
+        "measure": 234,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Harp",
+        "measure": 235,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Harp",
+        "measure": 235,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Harp",
+        "measure": 236,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Harp",
+        "measure": 236,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violin 1",
+        "measure": 237,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "corrected",
+        "part": "Triangle",
+        "measure": 189,
+        "what": "beat 2 (p): the note the encoding writes on the Triangle staff with a second instrument, General MIDI key 57 (crash cymbal 2; track \"Triangle Instrument 58\"), plays on the triangle (key 81, track \"Triangle Open Triangle\"); the printed score (IMSLP21204, p. 19) has it on the Trg. staff, the triangle's first stroke",
+        "explained": "owner override, owner decision 2026-11-10: play it on the triangle, as the print has it"
+      }
+    ]
+  },
+  "presentation": [
+    {
+      "field": "title",
+      "from": "Danse macabre, Op.40 · NEEDS REVIEW",
+      "to": "Danse macabre, Op. 40"
+    },
+    {
+      "field": "composer",
+      "from": "C. Saint-Saëns",
+      "to": "Camille Saint-Saëns"
+    },
+    {
+      "field": "key",
+      "from": "Bb major",
+      "to": "G minor",
+      "why": "Danse macabre is in G minor"
+    },
+    {
+      "track": "track13",
+      "from": "Triangle Open Triangle",
+      "to": "Triangle",
+      "date": "2026-11-06",
+      "what": "track named by its part: the importer names each instrument of the Triangle staff after the encoding's instrument (General MIDI key 81, open triangle); notes, preset and mix unchanged"
+    }
+  ]
+}

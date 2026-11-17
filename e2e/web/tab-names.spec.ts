@@ -54,6 +54,7 @@ test('the tab menu renames, duplicates and closes', async ({ page }) => {
     'Close',
     'Close other tabs',
     'Close tabs to the right',
+    'Close all tabs',
   ])
   await expect(menu.getByRole('menuitem', { name: 'Close other tabs' })).toBeDisabled()
   await expect(menu.getByRole('menuitem', { name: 'Close tabs to the right' })).toBeDisabled()
@@ -99,6 +100,22 @@ test('Close tabs to the right closes only those', async ({ page }) => {
   await page.getByRole('menuitem', { name: 'Close tabs to the right' }).click()
   await expect(tabs).toHaveCount(2)
   expect(await tabs.evaluateAll((all) => all.map((tab) => tab.id))).toEqual(ids.slice(0, 2))
+})
+
+test('Close all tabs closes every tab and shows Home', async ({ page }) => {
+  await page.goto('/')
+  const home = page.getByRole('button', { name: 'GladOffice home' })
+  for (const action of ['New Text', 'New Text']) {
+    await home.click()
+    await page.getByRole('link', { name: action, exact: true }).click()
+    await editor(page, 'code')
+  }
+  const tabs = page.locator('.tab')
+  await expect(tabs).toHaveCount(2)
+  await tabs.nth(0).click({ button: 'right' })
+  await page.getByRole('menuitem', { name: 'Close all tabs' }).click()
+  await expect(tabs).toHaveCount(0)
+  await expect(page.getByRole('link', { name: 'New Text', exact: true })).toBeVisible()
 })
 
 test('File › Rename renames the tab', async ({ page }) => {

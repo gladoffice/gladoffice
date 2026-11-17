@@ -61,8 +61,8 @@ export default {
   picturesText:
     'รูปภาพของ GladOffice สร้างโดยผู้มีส่วนร่วมในโครงการโดยมี AI ช่วย และอุทิศให้เป็นสาธารณสมบัติภายใต้ CC0 1.0 Universal',
   iconsHeading: 'ไอคอน',
-  iconsText:
-    'Phosphor Icons เป็นไลบรารีไอคอนของบุคคลที่สามภายใต้สัญญาอนุญาต MIT สัญญาอนุญาตฉบับเต็มอยู่ใน{notices}',
+  iconLibrariesText:
+    'ไอคอนมาจากไลบรารีไอคอนของบุคคลที่สาม ได้แก่ Phosphor Icons, Octicons และ Fluent UI System Icons ภายใต้สัญญาอนุญาต MIT และ Lucide ภายใต้สัญญาอนุญาต ISC สัญญาอนุญาตฉบับเต็มของไลบรารีเหล่านี้อยู่ใน{notices}',
   fontsHeading: 'แบบอักษร',
   fontsText:
     'ตระกูลแบบอักษรทั้งหมดที่รวมอยู่ใน GladOffice อยู่ภายใต้สัญญาอนุญาต SIL Open Font License (OFL) หรือ Apache 2.0 อนุญาตให้ฝังแบบอักษรเหล่านี้ในเอกสารได้ ชื่อแบบอักษรที่สงวนไว้และการเปลี่ยนชื่อภายในใด ๆ ระบุไว้ใน{notice} และในสัญญาอนุญาตของแบบอักษรที่อยู่ใน{notices} ห้ามขายไฟล์แบบอักษร OFL แบบแยกเดี่ยว',
@@ -91,6 +91,7 @@ export default {
   builtOnCode: 'CodeMirror, marked, KaTeX และ Mermaid (Code & Text);',
   builtOnMusic: 'VexFlow และ tonal (Music);',
   builtOnLayout: 'Pretext, opentype.js, HarfBuzz และ Mediabunny (การจัดวาง แบบอักษร และวิดีโอ).',
+  builtOn3d: 'three.js (โมเดลและฉาก 3D).',
   builtOnPictures: 'ONNX Runtime และ U²-Net (การเอาพื้นหลังรูปภาพออก).',
   enginesText:
     'สัญญาอนุญาตและเครดิตของส่วนประกอบเหล่านี้อยู่ใน{notices} ส่วนคำขอบคุณเพิ่มเติมอยู่ใน{notice}',

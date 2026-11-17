@@ -29,8 +29,12 @@ test('a video is inserted, played and saved as pptx', async ({ page }, testInfo)
   await expect
     .poll(() => video.locator('video').evaluate((v: HTMLVideoElement) => v.currentTime))
     .toBeGreaterThan(0)
-  await frame.getByRole('button', { name: 'Loop', exact: true }).click()
-  await frame.getByRole('button', { name: 'Start automatically in a show', exact: true }).click()
+  await frame.locator('[data-command="toolbar.media.Loop"]').click()
+  // the playing video loops
+  await expect
+    .poll(() => video.locator('video').evaluate((v: HTMLVideoElement) => v.loop))
+    .toBe(true)
+  await frame.locator('[data-command="toolbar.media.Start automatically in a show"]').click()
 
   // an audio clip too
   await frame.locator('[data-media-input]').setInputFiles(tone)
@@ -45,6 +49,9 @@ test('a video is inserted, played and saved as pptx', async ({ page }, testInfo)
   const slide = strFromU8(zip['ppt/slides/slide1.xml']!)
   expect(slide).toContain('<a:videoFile')
   expect(slide).toContain('<a:audioFile')
+  // Loop is the clip's repeat, and Start automatically a play command with the slide
+  expect(slide).toContain('repeatCount="indefinite"')
+  expect(slide).toMatch(/cmd="playFrom\(/)
 
   await closeActive(page)
   await openFile(page, saved.path)

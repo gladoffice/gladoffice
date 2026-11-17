@@ -1,0 +1,122 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Keyboard Suite in D minor, HWV 437 — Sarabande",
+  "composer": "George Frideric Handel",
+  "composerDeath": "1759-04-14",
+  "firstPublicationYear": 1733,
+  "pd": {
+    "owner_death_cutoff": 1955,
+    "owner_publication_cutoff": 1930,
+    "provisional_eligible": true,
+    "verified": true,
+    "reference_urls": [
+      "https://imslp.org/wiki/Suite_in_D_minor,_HWV_437_(Handel,_George_Frideric)",
+      "https://imslp.org/wiki/Category:Handel,_George_Frideric"
+    ],
+    "composer_source_url": "https://imslp.org/wiki/Category:Handel,_George_Frideric",
+    "composer_death_verified": true,
+    "publication_statement": "1733 in Suites de Pièces (No.4)",
+    "publication_verified": true,
+    "publication_cutoff_inclusive": true,
+    "owner_rule_recheck_2026_10_24": {
+      "publication_year_or_upper_bound": 1733,
+      "publication_pass": true,
+      "composer_death_pass": true,
+      "contributors_require_separate_review": true
+    }
+  },
+  "period": "baroque",
+  "source": {
+    "url": "https://musescore.com/score/94144",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 94144; SARABAND - Georg Friedrich Händel; original archive mxl/5/10/QmfAAF8YAg35iLTwv88Z81QDJd8J7D5KX6fSeGFHhqCfS7.mxl; source measure ordinals 1-48 of 48"
+  },
+  "credits": [
+    "George Frideric Handel",
+    "PDMX v9 / MuseScore 94144; SARABAND - Georg Friedrich Händel; original archive mxl/5/10/QmfAAF8YAg35iLTwv88Z81QDJd8J7D5KX6fSeGFHhqCfS7.mxl; source measure ordinals 1-48 of 48",
+    "https://musescore.com/score/94144"
+  ],
+  "sourceRecord": "Keyboard Suite in D minor, HWV 437 — Sarabande\nComposer: George Frideric Handel\nComposer dates: 1685-02-23 – 1759-04-14\nOwner date rule: death at least70years ago; first publication1930 or earlier (inclusive).\nFirst publication: 1733; documented publication upper bound: None\nPublication statement: 1733 in Suites de Pièces (No.4)\nDate recheck: {\"publication_year_or_upper_bound\": 1733, \"publication_pass\": true, \"composer_death_pass\": true, \"contributors_require_separate_review\": true}\nReferences: https://imslp.org/wiki/Suite_in_D_minor,_HWV_437_(Handel,_George_Frideric), https://imslp.org/wiki/Category:Handel,_George_Frideric\n\nSTATUS: needs review — 9 unexplained importer deviations; source/native comparison 0 difference rows; printed-score and human review incomplete.\n\nCHOSEN INPUT\nInput: sources/handel-sarabande/handel-sarabande.musicxml\nEncoding licence text: CC0 1.0 Universal\nLicence URL: https://creativecommons.org/publicdomain/zero/1.0/\nSource URL: https://musescore.com/score/94144\nEdition: PDMX v9 / MuseScore 94144; SARABAND - Georg Friedrich Händel; original archive mxl/5/10/QmfAAF8YAg35iLTwv88Z81QDJd8J7D5KX6fSeGFHhqCfS7.mxl; source measure ordinals 1-48 of 48\nSelection: whole source movement/piece: measure ordinals 1-48 of 48; all retained note XML unchanged; only inherited source attributes copied at section start\nNotes originate only from this programmatically converted file. No manual note/bar/tempo correction.\nPDMX dataset/collection rights review: ASSET-MODIFICATIONS.md, PDMX rights review; collection CC BY is not the score licence.\nExact per-score fields: {\"metadata\": \"./metadata/8/94144.json\", \"mxl\": \"./mxl/5/10/QmfAAF8YAg35iLTwv88Z81QDJd8J7D5KX6fSeGFHhqCfS7.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\", \"subset:no_license_conflict\": \"True\", \"rating\": \"4.66\", \"n_ratings\": \"9\", \"n_views\": \"2654\", \"n_tracks\": \"1\", \"song_length.bars\": \"96\", \"song_length.seconds\": \"771.9999999607567\", \"n_notes\": \"972\"}\nRaw internal rights fields: [\"MuseScore 2013\"]\nRaw part/staff counts and first/last measures: {\"parts\": [{\"id\": \"P1\", \"name\": \"Harpsichord\", \"instrument\": \"Harpsichord\", \"gm\": \"7\"}], \"bars\": [48], \"staves\": [2], \"pitched_notes\": 486, \"first\": [{\"number\": \"1\", \"key\": \"-1\", \"mode\": null, \"time\": [\"3\", \"2\"], \"pitched_notes\": 11, \"pitches\": [{\"step\": \"A\", \"octave\": \"3\"}, {\"step\": \"D\", \"octave\": \"4\"}, {\"step\": \"F\", \"octave\": \"4\"}, {\"step\": \"A\", \"octave\": \"3\"}, {\"step\": \"D\", \"octave\": \"4\"}, {\"step\": \"F\", \"octave\": \"4\"}, {\"step\": \"E\", \"octave\": \"4\"}, {\"step\": \"E\", \"octave\": \"4\"}, {\"step\": \"G\", \"octave\": \"4\"}, {\"step\": \"D\", \"octave\": \"3\"}, {\"step\": \"D\", \"octave\": \"2\"}], \"durations\": [\"2\", \"2\", \"2\", \"2\", \"2\", \"2\", \"1\", \"1\", \"1\", \"1\", \"2\", \"2\", \"2\"], \"words\": []}], \"last\": [{\"number\": \"48\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 8, \"pitches\": [{\"step\": \"F\", \"octave\": \"4\"}, {\"step\": \"A\", \"octave\": \"4\"}, {\"step\": \"D\", \"octave\": \"5\"}, {\"step\": \"D\", \"octave\": \"4\"}, {\"step\": \"A\", \"octave\": \"3\"}, {\"step\": \"F\", \"octave\": \"3\"}, {\"step\": \"A\", \"octave\": \"3\"}, {\"step\": \"D\", \"octave\": \"3\"}], \"durations\": [\"4\", \"4\", \"4\", \"2\", \"1\", \"1\", \"1\", \"1\", \"2\"], \"words\": []}]}\n\nCONVERSION / PLAYBACK\nImported measures: 48\nMain importer report: import-report.jsonl; all 9 entries remain unexplained.\nCategory counts: {\"a\": 0, \"b\": 9, \"total\": 9, \"imported\": true}\nClassification: deviation-classification.json; a=notation-only without pitch/rhythm impact; b=affects/may affect playback. Triage is not human explanation.\nSource/native: conversion-differences.json, 0 difference rows / 484 exact event matches.\nSecond permitted encoding: no verified independent original encoding selected; comparison pending/unavailable.\nFirst/last source XML events above are machine reads, not a completed printed-scan comparison.\nPreview: ../../previews/handel-sarabande.mp3;30seconds stereo; main-checkout music-core; requested compression/loudnorm chain.\nGlobal import result: {\"bpm\": 100, \"key\": \"F major\", \"timeSig\": [3, 2]}\nNative track timbres/mix: [{\"id\": \"track1\", \"name\": \"Harpsichord 1\", \"preset\": \"harpsichord\", \"pan\": 0}, {\"id\": \"track2\", \"name\": \"Harpsichord 2\", \"preset\": \"harpsichord\", \"pan\": 0}]\n\nPRINTED REFERENCE\nFile: IMSLP110998\nExact listing licence: Public Domain\nListing URL: https://imslp.org/wiki/Suite_in_D_minor,_HWV_437_(Handel,_George_Frideric)\nLocal scan: sources/handel-sarabande/scan.pdf\nScan download: None\nBibliographic listing: Complete Score *#110998 - 0.33MB, 4 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/V - 29983×⇩ - Duarteleo PDF scanned by Unknown Duarteleo (2011/7/26) Editor First edition Publisher. Info. London: John Walsh, No. 490, n.d.(ca.1732). Copyright Public Domain [tag/del] Misc. Notes Part of Suites de Pièces, 1733 Purchase Javascript is required for this feature.JGINITsearchbars['110998']={};\n\nCANDIDATES IN REQUIRED ORDER\nTier3 PDMX: https://musescore.com/score/5836164\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Sarabande; measures=[40, 40]; parts=Vln, Cello\nPer-score licence facts: {\"metadata\": \"./metadata/4/5836164.json\", \"mxl\": \"./mxl/1/46/QmbuTvmTjfxDMBt8ngKNx44YMCuu7dVUS6ejfJZBQcFUwH.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5916792\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Ouvrture; measures=[32]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/4/5916792.json\", \"mxl\": \"./mxl/3/44/QmdtTUbnscK34kwhRXQfwVfoTqbewo5fp45yyGd16Sbf92.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/83019\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[16]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/6/83019.json\", \"mxl\": \"./mxl/16/4/QmY5z81RCunsZb2svQ3c8w24Qc9upfGkP55ws4EzCbv3LE.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/6400891\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Sarabande; measures=[16]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/0/6400891.json\", \"mxl\": \"./mxl/9/43/QmRSDnogXaXcRyxCWeFDSY8UF2NvK3sGoNuZAV6PJn3bEr.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5873251\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Sarabande; measures=[16]; parts=Cembalo\nPer-score licence facts: {\"metadata\": \"./metadata/8/5873251.json\", \"mxl\": \"./mxl/4/20/QmeFe141bz3q769xSR2M7uBnWqLdMXWgje81eFkbaVoX1A.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5779579\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/3/5779579.json\", \"mxl\": \"./mxl/4/54/Qmeyz5TmdNzWDGunwDARPxs8CgKvtyxcoFv6LpeoArYs5V.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5502199\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/1/5502199.json\", \"mxl\": \"./mxl/8/44/QmQtTtfW2oksCcM4afRBXdTJUSw1MCkNK9sQdzAHZesD9h.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5076904\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/6/5076904.json\", \"mxl\": \"./mxl/17/35/QmZoNu8cWnjB4A4VFZsFtdxatZbeivePTxjcMddS78gFYH.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/2800591\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/2/2800591.json\", \"mxl\": \"./mxl/11/44/QmTtUWuScwc2gBHkDovU56jGzxyKYfz7WNZDQRojkpyWPX.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/94144\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Chosen whole encoding/section; licence field and conflict flag verified; original part/staff inventory and all retained note XML recorded. Printed comparison remains unapproved.\nPer-score licence facts: {\"metadata\": \"./metadata/8/94144.json\", \"mxl\": \"./mxl/5/10/QmfAAF8YAg35iLTwv88Z81QDJd8J7D5KX6fSeGFHhqCfS7.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/260846\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Sarabanda en mi menor; measures=[34]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/4/260846.json\", \"mxl\": \"./mxl/15/0/QmX1yubYzHaArPkLjM6wtqpEKWpZny5iSyrwGdTn2ArR5w.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5010337\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Sarabande und Chaconne aus dem Singspiel Almira; measures=[296]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/9/5010337.json\", \"mxl\": \"./mxl/15/56/QmXzgZ7wG1pFPc96qumVSyUvdjJgBzd5TAzeD99vKgTtcu.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier5 IMSLP printed scan / OMR: https://imslp.org/wiki/Suite_in_D_minor,_HWV_437_(Handel,_George_Frideric)\nLicence text: Public Domain; licence URL: https://imslp.org/wiki/Suite_in_D_minor,_HWV_437_(Handel,_George_Frideric)\nDecision: selected as printed reference; musical section and note comparison remain to be completed\n",
+  "encoding": {
+    "batch": "top200",
+    "score": "top200/handel-sarabande.gladmusic",
+    "input": null,
+    "method": "ready machine-readable encoding; no OMR"
+  },
+  "review": {
+    "ownerDecision": "2026-10-26",
+    "batch": "top200",
+    "status": "pending",
+    "scoreIssues": [],
+    "deviations": [
+      {
+        "kind": "approximated",
+        "part": "Harpsichord",
+        "measure": 18,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Harpsichord",
+        "measure": 18,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Harpsichord",
+        "measure": 20,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Harpsichord",
+        "measure": 20,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Harpsichord",
+        "measure": 25,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Harpsichord",
+        "measure": 26,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Harpsichord",
+        "measure": 26,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Harpsichord",
+        "measure": 28,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Harpsichord",
+        "measure": 28,
+        "what": "voice gap filled with rests"
+      }
+    ]
+  },
+  "presentation": [
+    {
+      "field": "title",
+      "from": "Keyboard Suite in D minor, HWV 437 — Sarabande · NEEDS REVIEW",
+      "to": "Sarabande — Keyboard Suite in D minor, HWV 437"
+    },
+    { "field": "composer", "from": null, "to": "George Frideric Handel" },
+    {
+      "field": "key",
+      "from": "F major",
+      "to": "D minor",
+      "why": "the Sarabande of the Suite HWV 437 is in D minor"
+    }
+  ]
+}

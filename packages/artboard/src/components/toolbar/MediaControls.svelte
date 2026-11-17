@@ -36,18 +36,29 @@
 
 <IconBtn
   label={playing ? t('Stop') : t('Play')}
+  data-command={playing ? 'toolbar.media.Stop' : 'toolbar.media.Play'}
   active={playing}
   onclick={() => (mediaUi.playing = playing ? null : el.id)}
 >
   <Icon icon={playing ? Square : Play} size={15} />
 </IconBtn>
 <ToolbarDivider />
-<IconBtn label={t('Loop')} active={!!el.loop} onclick={toggleLoop}>
+<IconBtn
+  label={t('Loop')}
+  data-command="toolbar.media.Loop"
+  active={!!el.loop}
+  onclick={toggleLoop}
+>
   <Icon icon={Repeat} size={15} />
 </IconBtn>
 <!-- a video's clip plays by itself while it shows (docs/spec/video.md, 11) -->
 {#if !isVideo(editor.doc)}
-  <IconBtn label={t('Start automatically in a show')} active={autoplay} onclick={toggleAutoplay}>
+  <IconBtn
+    label={t('Start automatically in a show')}
+    data-command="toolbar.media.Start automatically in a show"
+    active={autoplay}
+    onclick={toggleAutoplay}
+  >
     <Icon icon={Zap} size={15} />
   </IconBtn>
 {/if}
@@ -59,6 +70,7 @@
     max={100}
     width={34}
     suffix="%"
+    command="toolbar.media.Volume"
     onCommit={(v) =>
       change((m) => {
         if (v >= 100) delete m.volume
@@ -70,6 +82,7 @@
   <ToolbarDivider />
   <IconBtn
     label={t('Use this frame as the poster')}
+    data-command="toolbar.media.Use this frame as the poster"
     disabled={!playing}
     onclick={() => {
       const poster = currentFrame(el.id)

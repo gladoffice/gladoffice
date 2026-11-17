@@ -62,8 +62,8 @@ export default {
   picturesText:
     'De afbeeldingen van GladOffice worden door de bijdragers gemaakt met hulp van AI en onder CC0 1.0 Universal in het publieke domein gebracht.',
   iconsHeading: 'Pictogrammen',
-  iconsText:
-    'Phosphor Icons is een bibliotheek met pictogrammen van derden onder de licentie MIT. De volledige licentie staat in {notices}.',
+  iconLibrariesText:
+    'De pictogrammen komen uit pictogrambibliotheken van derden: Phosphor Icons, Octicons en Fluent UI System Icons onder de MIT-licentie, en Lucide onder de ISC-licentie. De volledige licenties staan in {notices}.',
   fontsHeading: 'Lettertypen',
   fontsText:
     'Alle lettertypefamilies in GladOffice vallen onder de SIL Open Font License (OFL) of Apache 2.0. Ze mogen in documenten worden ingesloten. Gereserveerde lettertypenamen en eventuele lokale naamswijzigingen zijn vastgelegd in {notice} en in de lettertypelicenties in {notices}. Lettertypebestanden onder OFL mogen niet afzonderlijk worden verkocht.',
@@ -92,6 +92,7 @@ export default {
   builtOnCode: 'CodeMirror, marked, KaTeX en Mermaid (Code & Text);',
   builtOnMusic: 'VexFlow en tonal (Music);',
   builtOnLayout: 'Pretext, opentype.js, HarfBuzz en Mediabunny (lay-out, lettertypen en video).',
+  builtOn3d: 'three.js (3D-modellen en 3D-scènes).',
   builtOnPictures: 'ONNX Runtime en U²-Net (achtergronden van afbeeldingen verwijderen).',
   enginesText:
     'Hun licenties en naamsvermeldingen staan in {notices}; verdere dankbetuigingen staan in {notice}.',

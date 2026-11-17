@@ -55,3 +55,45 @@ test('a release signs its update packages, publishes latest.json and builds the 
     /PRIVATE|untrusted comment: rsign encrypted/,
   )
 })
+
+test('a release passes the release gate first and is smoke-tested before it is attached', () => {
+  const gate = read('../../../.github/workflows/release-gate.yml')
+  // the gate is a reusable workflow that only reads runs and may start the full suite
+  assert.match(gate, /on:\s+workflow_call:/)
+  assert.match(gate, /node tools\/ci\/release-gate\.mjs --sha "\$\(git rev-parse HEAD\)"/)
+  assert.match(gate, /actions: write/)
+  assert.doesNotMatch(gate, /contents: write|secrets\./)
+  // the release calls it for tags, and builds nothing before it passes
+  assert.match(
+    workflow,
+    /\n {2}gate:\s+if: startsWith\(github\.ref, 'refs\/tags\/'\)\s+uses: \.\/\.github\/workflows\/release-gate\.yml/,
+  )
+  const pkg = workflow.slice(workflow.indexOf('\n  package:'), workflow.indexOf('\n  updates:'))
+  assert.match(pkg, /needs: gate/)
+  // nothing the full suite ran on the commit is rerun
+  assert.doesNotMatch(workflow, /node --test|cargo test/)
+  // the tag names the app's version before anything is built
+  assert.ok(pkg.indexOf('release-check.mjs "$GITHUB_REF_NAME"') < pkg.indexOf('bunx tauri build'))
+  // the built web distribution opens Home and a file of each family, and the installed
+  // Linux package launches, before the assets are attached
+  assert.match(
+    pkg,
+    /smoke-deploy\.mjs --main http:\/\/127\.0\.0\.1:4174\/ --only app-loads,files-open/,
+  )
+  assert.match(pkg, /apt-get install -y \.\/release-assets\/GladOffice-linux-amd64\.deb/)
+  assert.match(pkg, /xvfb-run .*smoke\.mjs \/usr\/bin\/gladoffice/s)
+  for (const step of ['smoke-deploy.mjs', 'scripts/smoke.mjs'])
+    assert.ok(
+      pkg.indexOf('release-assets.mjs') < pkg.indexOf(step) &&
+        pkg.indexOf(step) < pkg.indexOf('gh release upload'),
+      step,
+    )
+  // latest.json is checked before it is uploaded
+  const updates = workflow.slice(workflow.indexOf('\n  updates:'))
+  const check = updates.indexOf(
+    'release-check.mjs "$GITHUB_REF_NAME" --latest latest.json --assets release-assets',
+  )
+  assert.ok(
+    check > updates.indexOf('latest-json.mjs') && check < updates.indexOf('latest.json --clobber'),
+  )
+})

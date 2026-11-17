@@ -16,6 +16,7 @@ import type {
   Page,
 } from '../types'
 import { uid } from '../utils/id'
+import { shownAt } from '../animation/timeline'
 
 /** ms a scene without its own length lasts */
 export const SCENE_DEFAULT = 5000
@@ -100,23 +101,24 @@ export function elementWindow(
   return { start: el.time?.start ?? 0, end: el.time?.end ?? scene }
 }
 
-/** whether the element is drawn `t` ms into its scene */
-export function elementShown(
+/** whether the element is drawn `t` ms into its scene (`shownAt`, the one rule) */
+export const elementShown = (
   el: Pick<CanvasElement, 'time'>,
   t: number,
   scene = Infinity,
-): boolean {
-  const { start, end } = elementWindow(el, scene)
-  return t >= start && t < end
-}
+): boolean => shownAt(el.time, t, scene)
 
-/** a well-formed element time from a file: `0 ≤ start < end`, at least 100 ms apart */
+/**
+ * A well-formed element time from a file: `0 ≤ start < end`. A window shorter than the
+ * editor's 100 ms (`TIME_MIN`) is kept: dropping it would show the element for its whole
+ * scene (docs/spec/video.md, 1).
+ */
 export function validTime(v: unknown): v is ElementTime {
   if (typeof v !== 'object' || v === null || Array.isArray(v)) return false
   const o = v as Record<string, unknown>
   if (Object.keys(o).some((k) => k !== 'start' && k !== 'end')) return false
   if (o.start !== undefined && !(finite(o.start) && o.start >= 0)) return false
-  if (o.end !== undefined && !(finite(o.end) && o.end >= (o.start ?? 0) + TIME_MIN)) return false
+  if (o.end !== undefined && !(finite(o.end) && o.end > (o.start ?? 0))) return false
   return true
 }
 

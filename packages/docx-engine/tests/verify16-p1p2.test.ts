@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /**
  * verify16-p1p2.test.ts
  * P1+P2 end-to-end verification (pure engine layer, no Electron)

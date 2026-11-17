@@ -4,12 +4,15 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { loadTemplate, pictureUrl } from './index'
 import { pictureSite } from '../scripts/picture-sites.mjs'
+import { templateShardFile } from '../scripts/shards.mjs'
 
 const site = 'https://tmpl.example.test/'
 const template = {
   id: 'poster-x',
   pages: [{ id: 'p', elements: [{ id: 'a', type: 'image', src: 'asset:sea view.webp' }] }],
 }
+/** poster-x's shard as the build writes it (architecture.md, Templates, Template shards) */
+const shard = () => JSON.stringify({ 'poster-x': template, 'other-y': { id: 'other-y' } })
 
 afterEach(() => {
   vi.useRealTimers()
@@ -20,10 +23,10 @@ afterEach(() => {
 describe('template site', () => {
   it('loads a template and its pictures from the template site', async () => {
     vi.stubEnv('GLADOFFICE_TEMPLATES_URL', site)
-    const fetch = vi.fn(async () => new Response(JSON.stringify(template)))
+    const fetch = vi.fn(async () => new Response(shard()))
     vi.stubGlobal('fetch', fetch)
     const loaded = await loadTemplate('poster-x')
-    expect(String((fetch.mock.calls[0] as unknown[])[0])).toBe(`${site}poster-x.json`)
+    expect(String((fetch.mock.calls[0] as unknown[])[0])).toBe(`${site}template/741.json`)
     const image = loaded.pages[0]!.elements[0] as { src: string }
     expect(image.src).toBe(`${site}img/sea%20view.webp`)
   })
@@ -31,11 +34,11 @@ describe('template site', () => {
   it("loads a template and its pictures from the build's own templates folder", async () => {
     vi.stubEnv('GLADOFFICE_TEMPLATES_URL', 'templates/')
     vi.stubGlobal('document', { baseURI: 'https://gladoffice.test/app/editor.html' })
-    const fetch = vi.fn(async () => new Response(JSON.stringify(template)))
+    const fetch = vi.fn(async () => new Response(shard()))
     vi.stubGlobal('fetch', fetch)
     const loaded = await loadTemplate('poster-x')
     expect(String((fetch.mock.calls[0] as unknown[])[0])).toBe(
-      'https://gladoffice.test/app/templates/poster-x.json',
+      'https://gladoffice.test/app/templates/template/741.json',
     )
     const image = loaded.pages[0]!.elements[0] as { src: string }
     expect(image.src).toBe('https://gladoffice.test/app/templates/img/sea%20view.webp')
@@ -46,7 +49,7 @@ describe('template site', () => {
     vi.stubEnv('GLADOFFICE_IMAGES_URL', 'https://img0.example.test/')
     vi.stubGlobal(
       'fetch',
-      vi.fn(async () => new Response(JSON.stringify(template))),
+      vi.fn(async () => new Response(shard())),
     )
     const loaded = await loadTemplate('poster-x')
     const image = loaded.pages[0]!.elements[0] as { src: string }
@@ -64,6 +67,21 @@ describe('template site', () => {
     vi.stubEnv('GLADOFFICE_TEMPLATES_URL', site)
     vi.stubGlobal('fetch', async () => new Response('', { status: 404 }))
     await expect(loadTemplate('gone')).rejects.toThrow('Template gone: HTTP 404')
+  })
+
+  it('loads a template from its shard on the template site', async () => {
+    vi.stubEnv('GLADOFFICE_TEMPLATES_URL', site)
+    const fetch = vi.fn(async () => new Response(shard()))
+    vi.stubGlobal('fetch', fetch)
+    const first = await loadTemplate('poster-x')
+    // every open fetches the shard again and gets its own copy, never another open's
+    const second = await loadTemplate('poster-x')
+    expect(fetch).toHaveBeenCalledTimes(2)
+    expect(String((fetch.mock.calls[1] as unknown[])[0])).toBe(`${site}${templateShardFile('poster-x')}`)
+    expect(second).not.toBe(first)
+    expect(second.id).toBe('poster-x')
+    // a shard without the id: the template is not on the site
+    await expect(loadTemplate('gone')).rejects.toThrow('Template gone: not on the template site')
   })
 })
 
@@ -263,7 +281,7 @@ describe('template download quiet limit', () => {
     await vi.advanceTimersByTimeAsync(30_000)
     await first
     expect(signal?.aborted).toBe(true)
-    fetch.mockImplementationOnce(async () => new Response(JSON.stringify(template)))
+    fetch.mockImplementationOnce(async () => new Response(shard()))
     expect((await loadTemplate('poster-x')).id).toBe('poster-x')
     expect(vi.getTimerCount()).toBe(0)
   })
@@ -274,7 +292,7 @@ describe('template download quiet limit', () => {
     const cancel = vi.fn()
     const body = new ReadableStream<Uint8Array>({
       start(controller) {
-        controller.enqueue(new TextEncoder().encode('{"id":'))
+        controller.enqueue(new TextEncoder().encode('{"poster-x":{"id":'))
       },
       cancel,
     })
@@ -303,9 +321,9 @@ describe('template download quiet limit', () => {
     vi.stubGlobal('fetch', async () => new Response(body))
     const pending = loadTemplate('poster-x')
     await vi.advanceTimersByTimeAsync(29_000)
-    controller!.enqueue(new TextEncoder().encode('{"id":"poster-x",'))
+    controller!.enqueue(new TextEncoder().encode('{"poster-x":{"id":"poster-x",'))
     await vi.advanceTimersByTimeAsync(29_000)
-    controller!.enqueue(new TextEncoder().encode('"pages":[]}'))
+    controller!.enqueue(new TextEncoder().encode('"pages":[]}}'))
     controller!.close()
     expect((await pending).id).toBe('poster-x')
     expect(vi.getTimerCount()).toBe(0)

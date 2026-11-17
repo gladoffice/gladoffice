@@ -63,7 +63,11 @@ test('a library piece is trimmed and applied as background music, and undo remov
   expect(seconds).toBeLessThan(4.1)
   expect(await audio.evaluate((el: HTMLAudioElement) => el.loop)).toBe(true)
   expect(await audio.getAttribute('src')).toMatch(/^data:audio\/mpeg;base64,/)
-  await frame.getByRole('button', { name: 'Stop', exact: true }).first().click()
+  await frame.locator('[data-command="toolbar.media.Stop"]').click()
+  // stopped: the player is gone and the clip shows its Play button again
+  await expect(audio).toHaveCount(0)
+  await expect(media.locator('[data-media-play]')).toBeVisible()
+  await expect(frame.locator('[data-command="toolbar.media.Play"]')).toBeVisible()
 
   await frame
     .locator('.artboard-viewport')

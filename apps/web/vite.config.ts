@@ -40,8 +40,10 @@ import {
   repoRoot,
   sparse,
   styleData,
+  svgLibrary,
   templatesUrl,
 } from './config/build-env'
+import { svgLibraryCount } from './config/music-library'
 // Template text translation shards, zh-TW generated (docs/spec/template-semantics.md)
 import { translationsPlugin } from '../../packages/templates/scripts/build-translations.mjs'
 // The PDF editor brings its own engine resolution and OCR language files.
@@ -121,6 +123,8 @@ export default defineConfig(({ command }) => ({
     // Remove Background's model and runtime folder (packages/cutout/files.ts)
     'import.meta.env.GLADOFFICE_CUTOUT': JSON.stringify(cutoutFolder()),
     'import.meta.env.GLADOFFICE_SITE_LANGS': JSON.stringify(siteLangs()),
+    // the SVG asset library's size, for Home's SVG Vector count (svg-editor.md, SVG assets)
+    'import.meta.env.GLADOFFICE_SVG_LIBRARY_COUNT': JSON.stringify(svgLibraryCount(svgLibrary)),
   },
   esbuild: { jsx: 'automatic' },
   optimizeDeps: {

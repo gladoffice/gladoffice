@@ -49,6 +49,7 @@
     <button
       type="button"
       data-format-background
+      data-command="toolbar.page.Format background"
       title={t('Format background')}
       aria-label={t('Format background')}
       class="format-bg {open ? 'open' : ''}"
@@ -66,6 +67,7 @@
     <button
       type="button"
       title={t('Design colors — change a color everywhere')}
+      data-command="toolbar.page.Colors"
       class="artboard-tool-btn {open ? 'open' : ''}"
     >
       <Icon icon={Palette} size={14} />
@@ -81,7 +83,12 @@
   <!-- Design › Themes: colours and fonts on every slide -->
   <Popover width={300}>
     {#snippet trigger(open)}
-      <button type="button" data-themes title={t('Themes')} class="artboard-tool-btn {open ? 'open' : ''}">
+      <button
+        type="button"
+        data-themes
+        title={t('Themes')}
+        class="artboard-tool-btn {open ? 'open' : ''}"
+      >
         <Icon icon={SwatchBook} size={14} />
         {t('Themes')}
       </button>
@@ -151,7 +158,11 @@
     ? t('Scene {n} / {total}', { n: editor.pageIndex + 1, total: pageCount })
     : t('Page {n} / {total}', { n: editor.pageIndex + 1, total: pageCount })}
 </span>
-<IconBtn label={isVideo(editor.doc) ? t('Add scene') : t('Add page')} onclick={() => addScene()}>
+<IconBtn
+  label={isVideo(editor.doc) ? t('Add scene') : t('Add page')}
+  data-command={isVideo(editor.doc) ? 'toolbar.page.Add scene' : 'toolbar.page.Add page'}
+  onclick={() => addScene()}
+>
   <Icon icon={FilePlus2} size={15} />
 </IconBtn>
 <IconBtn
@@ -178,6 +189,7 @@
     <button
       type="button"
       title={t('Fill {{placeholders}} from a spreadsheet to make one page per row')}
+      data-command="toolbar.page.Bulk create"
       onclick={() => (ui.dialog = 'bulk')}
       class="bulk"
     >

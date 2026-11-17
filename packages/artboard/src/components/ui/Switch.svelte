@@ -1,7 +1,17 @@
 <!-- SPDX-License-Identifier: Apache-2.0 — From the design editor (same author as GladOffice); see NOTICE. -->
 <script lang="ts">
-  let { on, onChange, label }: { on: boolean; onChange: (on: boolean) => void; label: string } =
-    $props()
+  let {
+    on,
+    onChange,
+    label,
+    command,
+  }: {
+    on: boolean
+    onChange: (on: boolean) => void
+    label: string
+    /** the coverage id, as `data-command` (docs/testing/coverage.md) */
+    command?: string
+  } = $props()
 </script>
 
 <button
@@ -9,6 +19,7 @@
   role="switch"
   aria-checked={on}
   aria-label={label}
+  data-command={command}
   onclick={() => onChange(!on)}
   class="switch"
   class:on

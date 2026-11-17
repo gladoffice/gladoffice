@@ -1,4 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Modified by GladOffice. -->
 <!-- Transient feedback for user actions (save and the like): a fixed top-centre pill
      that fades out; the status bar stays the durable log. Shows what `showToast`
      (`@gladoffice/ui/toast-bus`) sends. Colours come from the app's `--app-toast-*` tokens. -->
@@ -95,10 +96,12 @@
     transition:
       opacity 0.18s ease,
       transform 0.18s ease;
-    max-width: 60vw;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    /* as wide as its text; a long one wraps inside the window, 16 px from each side
+       (docs/spec/shell.md, Notices › Editor toasts wrap) */
+    box-sizing: border-box;
+    width: max-content;
+    max-width: min(calc(100vw - 32px), 720px);
+    overflow-wrap: anywhere;
   }
 
   .app-toast.show {
