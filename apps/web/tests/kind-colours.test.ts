@@ -43,7 +43,7 @@ const dark = block(tokensCss, "[data-theme='dark'] {")
 const systemDark = block(tokensCss, ":root:not([data-theme='light']):not([data-theme='dark']) {")
 const themes = [
   { name: 'light', tokens: light, surfaces: [light['--surface']!, '#f8fafc'] },
-  { name: 'dark', tokens: { ...light, ...dark }, surfaces: [dark['--surface']!, '#191c23'] },
+  { name: 'dark', tokens: { ...light, ...dark }, surfaces: [dark['--surface']!, '#1a1a1a'] },
 ]
 /** the viewers' soft tiles, dark glyphs and accents (viewers, owner 2026-11-12); hex shows unknown files (conversions.md) */
 const viewers = {
