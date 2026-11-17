@@ -933,8 +933,13 @@ webp --width 480` (`--height 480` for a portrait asset) `--max-bytes 32768 --bac
   samples' (svg-editor.md, Samples (d): `names` by id, `source` hashes, `tags` by English
   tag); zh-TW generated from zh by `tools/zh-tw.mjs`, never translated. The translators are
   Codex `gpt-6.1-sol` at xhigh effort (Sonnet only if Codex refuses), through the model
-  library's tool (`node tools/model-library/translate.mjs export|merge|check --svg-library
-[<dir>]`), with the same checks.
+  library's tool (`node tools/model-library/translate.mjs export <batches> | merge <batches>
+| check` with `--svg-library`, or `--svg-library=<library folder>` for a folder other than
+  `apps/svg/library/`), with the same rules, batches and checks as `--samples`: a name's
+  `category` is the asset's category, the rules speak of "an SVG asset". `check` fails when
+  the library has no `index.json`. zh-TW is written to the library's
+  `translations/zh-TW.json` (git-ignored with the folder). The commands, step by step, are
+  in `tools/model-library/README.md`.
 - **Served** beside the samples: every build copies the library folder into the template
   files' `svg/library/` (`https://tmpl0.gladoffice.com/svg/library/…` with the template site,
   else `dist/templates/svg/library/`); dev servers and unit tests read
@@ -968,7 +973,10 @@ category, style and rig`, `a missing library index gives the samples alone`, `li
 names and tags come from the language's translations, English where missing`, `the picker
 filters by style and category together with the search`, `the style and category selects
 show only when library assets are present`, `the library index loads only when the source
-opens` (check-web-build), `a library asset inserts natively and opens rigged` (E2E).
+opens` (check-web-build), `a library asset inserts natively and opens rigged` (E2E);
+  `tools/model-library/tests/translate.test.mjs`: `--svg-library exports, merges and checks
+the library's names and tags like the samples'`; `tools/tests/zh-tw.test.mjs`: `the SVG
+library names get zh-TW once translated, git-ignored`.
 
 ## Acceptance
 
