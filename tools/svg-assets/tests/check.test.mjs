@@ -709,3 +709,13 @@ test('rounded-cartoon hands are 0.45–0.60 head heights from wrist to fingertip
   assert.ok(checkAsset(read('short'), file).warnings.some((w) => w.rule === 'hand-size'))
   assert.ok(!checkAsset(read('fixed'), file).warnings.some((w) => w.rule === 'hand-size'))
 })
+
+test('pose-ground checks each walk key and its mirror', () => {
+  // Dot's P2-hands traveller: the pulled case clears the ground in the shipped keys but goes
+  // through it when the walk plays the mirrored half (owner, 2026-11-17).
+  const file = 'people-traveller-rounded-cartoon.svg'
+  const text = readFileSync(new URL(`./fixtures/props/${file}`, import.meta.url), 'utf8')
+  const ground = checkAsset(text, file).errors.filter((e) => e.rule === 'pose-ground')
+  assert.ok(ground.some((e) => e.message.includes('walk-passing (mirrored)')))
+  assert.ok(!ground.some((e) => /walk-\w+,/.test(e.message)))
+})

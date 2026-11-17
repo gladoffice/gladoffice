@@ -512,7 +512,9 @@ the motion library plants it (forward kinematics, then the whole pose moved so t
 foot touches the ground; P1 review: previews no longer float). **Feet on the ground in
 every shipped pose** (checker `pose-ground`): once the lowest foot or paw stands on the
 ground, no other part of the drawing (a tail, a sword, a cape, the body of a sitting
-figure) goes more than 3 units below it; fix the drawing or give the pose an override. The motion library
+figure) goes more than 3 units below it, in each walk key and in its mirror (`-l` and `-r`
+swapped, as the motion library plays the second half of the cycle; a held prop such as a
+pulled suitcase must clear the ground on both sides; owner, 2026-11-17); fix the drawing or give the pose an override. The motion library
 (section 10) is made of these poses as keys; mirrored keys swap `-l` and `-r`.
 
 - humanoid-v1: `walk-contact` (heel strike, near leg forward), `walk-down` (the support
@@ -1033,6 +1035,7 @@ library names get zh-TW once translated, git-ignored`.
 - `shaded-outline warns on a hard contour of dark strokes`
 - `cartoon-outline warns when rounded-cartoon parts lose their dark outline`
 - `rounded-cartoon hands are 0.45–0.60 head heights from wrist to fingertip`
+- `pose-ground checks each walk key and its mirror`
 - `posing an asset rotates each bone group about its pivot down the chain`
 - `a folder report lists every asset with its verdict`
 - `the rig files are consistent: parents exist, no cycles, poses name known bones`
