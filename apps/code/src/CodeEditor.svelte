@@ -32,6 +32,7 @@
   import { closeBrackets, closeBracketsKeymap } from '@codemirror/autocomplete'
   import FileMenu from '@gladoffice/ui/FileMenu.svelte'
   import QuickAccess from '@gladoffice/ui/QuickAccess.svelte'
+  import MenuBar, { type MenuBarMenu } from '@gladoffice/ui/svelte/MenuBar.svelte'
   import { normalizeLang, platformShortcuts } from '@gladoffice/i18n'
   import { TEXT_ENCODING_LABELS, TEXT_ENCODINGS, type TextEncodingName } from '@gladoffice/platform'
   import { canCopyEditorError, copyEditorError } from '@gladoffice/platform/error-report'
@@ -121,7 +122,9 @@
   let wrap = $state(false)
   // the browser's spelling check: off for code, a toggle for prose
   let spelling = $state(false)
-  let outlineOpen = $state(false)
+  // the open menu of the Outline and syntax menu bars (docs/spec/editors/code-text.md)
+  let outlineOpen = $state<string | null>(null)
+  let syntaxOpen = $state<string | null>(null)
   let showPreview = $state(untrack(() => previewKindFor(name)) !== null)
   let current = $state(initialText)
   let syntax = $state<Syntax>(untrack(() => syntaxFor(name)))
@@ -181,7 +184,7 @@
   })
 
   function goToLine(number: number): void {
-    outlineOpen = false
+    outlineOpen = null
     if (!view) return
     const line = view.state.doc.line(number)
     view.dispatch({ selection: { anchor: line.from }, scrollIntoView: true })
@@ -433,24 +436,25 @@
       ),
     })
   })
-  // the outline closes on Escape or a press elsewhere
-  $effect(() => {
-    if (!outlineOpen) return
-    const close = (event: Event) => {
-      if (
-        event instanceof KeyboardEvent
-          ? event.key === 'Escape'
-          : !(event.target as Element).closest('.code-outline, .code-outline-button')
-      )
-        outlineOpen = false
-    }
-    window.addEventListener('keydown', close, true)
-    window.addEventListener('pointerdown', close, true)
-    return () => {
-      window.removeEventListener('keydown', close, true)
-      window.removeEventListener('pointerdown', close, true)
-    }
-  })
+  const outlineMenus: MenuBarMenu[] = $derived([
+    { id: 'outline', label: t('outline'), data: 'code-outline', extra: outlineRows },
+  ])
+  // the syntax menu is named after the current syntax
+  const syntaxLabel = (id: Syntax) => (id === 'plain' ? t('plainText') : syntaxNames[id])
+  const syntaxMenus: MenuBarMenu[] = $derived([
+    {
+      id: 'syntax',
+      label: syntaxLabel(syntax),
+      data: 'code-syntax',
+      entries: () =>
+        (['plain', ...Object.keys(syntaxNames)] as Syntax[]).map((id) => ({
+          label: syntaxLabel(id),
+          checked: syntax === id,
+          run: () => (syntax = id),
+        })),
+    },
+  ])
+
   $effect(() => {
     const text = interfaceText()
     view?.dispatch({ effects: labels.reconfigure(text) })
@@ -494,21 +498,27 @@
       onUndo={() => view && undo(view)}
       onRedo={() => view && redo(view)}
     />
-    <div class="code-tools" role="group">
+    {#if previewKind === 'markdown'}
+      <div class="code-outline-bar">
+        <MenuBar label={t('outline')} menus={outlineMenus} bind:open={outlineOpen} />
+      </div>
+    {/if}
+    <div class="code-tools gladoffice-toolbar" role="group">
       <button
         type="button"
-        class="code-tool"
+        class="gladoffice-tool-button"
+        aria-label={t('find')}
         title={`${t('find')} (${platformShortcuts('⌘F', normalizeLang(lang))})`}
         onclick={find}
       >
         <svg viewBox="0 0 16 16" aria-hidden="true"
           ><circle cx="7" cy="7" r="4.5" /><path d="m10.5 10.5 3.5 3.5" /></svg
         >
-        <span class="code-tool-label">{t('find')}</span>
       </button>
       <button
         type="button"
-        class="code-tool"
+        class="gladoffice-tool-button"
+        aria-label={t('wrap')}
         title={t('wrap')}
         aria-pressed={wrap}
         onclick={() => (wrap = !wrap)}
@@ -516,11 +526,11 @@
         <svg viewBox="0 0 16 16" aria-hidden="true"
           ><path d="M2 4h12M2 8h9.5a2.5 2.5 0 0 1 0 5H8m0 0 2-2m-2 2 2 2M2 12h3" /></svg
         >
-        <span class="code-tool-label">{t('wrap')}</span>
       </button>
       <button
         type="button"
-        class="code-tool"
+        class="gladoffice-tool-button"
+        aria-label={t('checkSpelling')}
         title={t('checkSpelling')}
         aria-pressed={spelling}
         onclick={() => (spelling = !spelling)}
@@ -530,25 +540,12 @@
             d="M2 11 4.5 4 7 11M3 8.8h3M9 11V4h2.2a1.7 1.7 0 0 1 0 3.4H9h2.6a1.8 1.8 0 0 1 0 3.6H9M2 14h12"
           /></svg
         >
-        <span class="code-tool-label">{t('checkSpelling')}</span>
       </button>
-      {#if previewKind === 'markdown'}
-        <button
-          type="button"
-          class="code-tool code-outline-button"
-          title={t('outline')}
-          aria-haspopup="menu"
-          aria-expanded={outlineOpen}
-          onclick={() => (outlineOpen = !outlineOpen)}
-        >
-          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3.5h12M4.5 8H14M7 12.5h7" /></svg>
-          <span class="code-tool-label">{t('outline')}</span>
-        </button>
-      {/if}
       {#if previewKind}
         <button
           type="button"
-          class="code-tool"
+          class="gladoffice-tool-button"
+          aria-label={t('preview')}
           title={t('preview')}
           aria-pressed={showPreview}
           onclick={() => (showPreview = !showPreview)}
@@ -556,30 +553,12 @@
           <svg viewBox="0 0 16 16" aria-hidden="true"
             ><rect x="1.5" y="2.5" width="13" height="11" rx="1.5" /><path d="M8 2.5v11" /></svg
           >
-          <span class="code-tool-label">{t('preview')}</span>
         </button>
       {/if}
     </div>
-    {#if outlineOpen}
-      <div class="code-outline" role="menu" aria-label={t('outline')}>
-        {#each headings as heading, index (index)}
-          <button
-            type="button"
-            role="menuitem"
-            style:padding-inline-start="{heading.level * 12}px"
-            onclick={() => goToLine(heading.line)}>{heading.text}</button
-          >
-        {:else}
-          <p>{t('noHeadings')}</p>
-        {/each}
-      </div>
-    {/if}
-    <select class="code-syntax" aria-label={t('syntax')} bind:value={syntax}>
-      <option value="plain">{t('plainText')}</option>
-      {#each Object.entries(syntaxNames) as [id, label] (id)}
-        <option value={id}>{label}</option>
-      {/each}
-    </select>
+    <div class="code-syntax-bar">
+      <MenuBar label={t('syntax')} menus={syntaxMenus} bind:open={syntaxOpen} />
+    </div>
   </div>
   <div class="code-body" class:split={previewKind && showPreview}>
     <div class="code-source" bind:this={host}></div>
@@ -679,3 +658,18 @@
     {/if}
   </div>
 </div>
+
+<!-- the Outline menu's rows: a Markdown file's headings, indented by level -->
+{#snippet outlineRows()}
+  {#each headings as heading, index (index)}
+    <button
+      type="button"
+      role="menuitem"
+      style:padding-inline-start="{10 + (heading.level - 1) * 12}px"
+      onclick={() => goToLine(heading.line)}
+      ><span class="code-outline-text">{heading.text}</span></button
+    >
+  {:else}
+    <p class="code-outline-empty">{t('noHeadings')}</p>
+  {/each}
+{/snippet}
