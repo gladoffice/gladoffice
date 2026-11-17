@@ -28,6 +28,10 @@ describe('hit sizes', () => {
   it('every control of the editor is at least 24 px on a desktop', () => {
     expect(px(rule(rail, '.pe-rail .pe-more {'), 'width')).toBeGreaterThanOrEqual(16)
     expect(px(rule(rail, '.pe-rail .pe-more {'), 'height')).toBeGreaterThanOrEqual(16)
+    // the corner arrow leaves the 28 px tool button's middle to the button
+    const more = rule(rail, '.pe-rail .pe-more {')
+    const offset = Number(/inset-inline-end: (-?\d+)px/.exec(more)![1])
+    expect(28 - px(more, 'width') - offset).toBeGreaterThan(14)
     const swap = rule(rail, '.pe-rail .pe-reset {')
     expect(px(swap, 'width')).toBeGreaterThanOrEqual(20)
     expect(px(swap, 'height')).toBeGreaterThanOrEqual(20)

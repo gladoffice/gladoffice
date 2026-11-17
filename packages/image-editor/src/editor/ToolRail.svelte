@@ -93,10 +93,12 @@
   }
   /* the tools are the shared toolbar buttons (menu-bar.css, .gladoffice-tool-button) */
   /* the small arrow in the corner of a group with more tools */
+  /* its 16 px target hangs 4 px past the 28 px button's corner, so the button's middle stays the
+     button's own (the gap to the next group is 4 px) */
   .pe-rail .pe-more {
     position: absolute;
-    inset-inline-end: 0;
-    bottom: 0;
+    inset-inline-end: -4px;
+    bottom: -4px;
     min-width: 0;
     width: 16px;
     height: 16px;
@@ -108,8 +110,8 @@
   .pe-rail .pe-more::after {
     content: '';
     position: absolute;
-    inset-inline-end: 2px;
-    bottom: 2px;
+    inset-inline-end: 6px;
+    bottom: 6px;
     width: 5px;
     height: 5px;
     background: currentColor;
