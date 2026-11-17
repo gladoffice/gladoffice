@@ -277,8 +277,12 @@ export function frameAt(
     const k = span > 0 ? ease(Math.min(1, Math.max(0, (q - a.o) / span))) : 1
     const va = a[prop]!
     const vb = b[prop]!
+    // lists of different lengths (a pixel dissolve's cells) cannot blend: they switch, as
+    // CSS switches them, and the run ends on the last one
     ;(out as Record<string, unknown>)[prop] = Array.isArray(va)
-      ? (va as number[]).map((v, j) => mix(v, (vb as number[])[j]!, k))
+      ? (va as number[]).length !== (vb as number[]).length
+        ? [...((k < 1 ? va : vb) as number[])]
+        : (va as number[]).map((v, j) => mix(v, (vb as number[])[j]!, k))
       : mix(va as number, vb as number, k)
   }
   return out
