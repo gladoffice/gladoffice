@@ -17,6 +17,8 @@ export default {
   recordingLevel: 'Уровень микрофона',
   addTrack: 'Добавить дорожку',
   importAudio: 'Импортировать аудио',
+  soundEffects: 'Звуковые эффекты',
+  playSound: 'Воспроизвести {name}',
   zoomIn: 'Увеличить',
   zoomOut: 'Уменьшить',
   play: 'Воспроизвести',
