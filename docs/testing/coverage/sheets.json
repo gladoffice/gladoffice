@@ -1194,8 +1194,7 @@
         "apps/sheets/tests/editor-ops-objects.test.ts › refresh_pivot grows output for a new category and records the relaid range for saving",
         "apps/sheets/tests/editor-ops-objects.test.ts › refresh_pivot undo restores the prior pivot bounds definition and cache save bookkeeping"
       ],
-      "status": "partial",
-      "note": "BUG: Undo restores pivot cells but retains the grown definition/output bounds and cache refresh bookkeeping."
+      "status": "covered"
     },
     {
       "id": "editor-op.remove_duplicates",
@@ -4250,8 +4249,7 @@
         "apps/sheets/tests/ribbon-data-sort.test.ts › refresh-all recomputes every pivot on every sheet and journals each new total",
         "apps/sheets/tests/ribbon-data-sort.test.ts › refresh-all restores every pivot in one undo step"
       ],
-      "status": "partial",
-      "note": "BUG: Refresh All uses separate undo entries for pivots; one undo leaves earlier pivots refreshed."
+      "status": "covered"
     },
     {
       "id": "ribbon.remove-arrows",
