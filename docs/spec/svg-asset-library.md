@@ -495,8 +495,9 @@ P1 review and cut-out practice; GUIDE ids in brackets). The checker rule follows
   pivot, the smaller of the child's and the parent's) is inside the child's fill and inside
   the fill of its drawn ancestors (`joint-disc`; 12 points round the disc). An error at the
   shoulder, elbow, hip and knee (a quadruped's upper and lower leg joints), a warning at
-  the wrist, ankle, paw, waist (the `spine` pivot, where the chest turns against the hips),
-  neck, head and tail. Bones with no filled shape (mono-line) are skipped.
+  the wrist, ankle, paw and tail. The waist, neck and head are reviewed on the pose sheet
+  instead (nearly every P1 drawing overlaps them loosely; the torso pieces overlap at the
+  waist, C6). Bones with no filled shape (mono-line) are skipped.
 - **Child before parent** (C9): within a limb the child's groups come before the parent's
   (`limb-order`, warning), as the joint recipe above says.
 - **Gradients belong to one part** (J7): a gradient is used by the shapes of one bone only,
@@ -591,7 +592,7 @@ Warnings: proportions by style (head ÷ height, legs ÷ height), limb pair lengt
 file over half its size limit, a joint ring of 270–299°; from the asset-craft study: a
 contact foot off the ground in a shipped pose (`contact`), a quadruped leg bent the other
 way (`bend-side`), leg length against hip height (`leg-fit`), a limb's child drawn after
-its parent (`limb-order`), an uncovered wrist, ankle, paw, waist, neck, head or tail joint
+its parent (`limb-order`), an uncovered wrist, ankle, paw or tail joint
 (`joint-disc`), a grip outside the hand (`prop-grip`), a tone that does not ramp
 (`tone-ramp`), far limbs not darker (`far-tone`), a ring or open joint in the `sweep`
 pose (`rom-sweep`).

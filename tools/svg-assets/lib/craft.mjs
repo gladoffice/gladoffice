@@ -33,8 +33,9 @@ const CHAINS = {
     { bones: [`upper-hind-${s}`, `lower-hind-${s}`, `paw-hind-${s}`], bend: 1 },
   ]),
 }
-/** Joints the disc rule measures besides the limb joints: the waist, the neck, the tail. */
-const TRUNK = /^(chest|neck|head|tail-[12])$/
+/** Joints the disc rule measures besides the limb joints: the tail (the waist, neck and head
+ * are left to review: nearly every drawing overlaps them loosely, P1 calibration). */
+const TRUNK = /^(tail-[12])$/
 /** The joints whose disc is an error: shoulder, elbow, hip, knee (and a quadruped's). */
 const DISC_ERROR =
   /^(upper-arm|forearm|thigh|shin|upper-front|lower-front|upper-hind|lower-hind)-[lr]$/
