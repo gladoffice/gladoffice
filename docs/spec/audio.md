@@ -126,14 +126,17 @@ on import.
   writes "0:00.5", "0:02", "1:00:00".
 - **Where am I** (owner decision #16, A-N1, A-N3, A-N8, 2026-11-14). An empty track
   shows one line in its waveform area: "Open a sound file, import one into a track, or
-  record." (`emptyTrack`; it takes no clicks, the track still selects). Beside the time,
-  the transport shows the sound's length, "Length 0:08.000" (`totalLength`), and with a
+  record." (`emptyTrack`; it takes no clicks, the track still selects), centred, with no
+  zero line through it: a track without clips draws no waveform, while a track with clips
+  keeps its zero line, also over its silent stretches (owner, 2026-11-17). Beside the
+  time, the transport shows the sound's length, "Length 0:08.000" (`totalLength`), and with a
   selection its start, end and length, "Selection 0:02.000 – 0:04.000 (0:02.000)"
   (`selectionRange`), in the time's format. With a selection and Loop off, Play plays
   the selection and stops at its end (from the playhead when it is inside the selection,
   else from its start); with Loop on it goes round it as before; with only the cursor it
-  plays to the end. Acceptance: `an empty track says how sound comes in`, `the transport
-  shows the length and the selection's range`, `with a selection Play stops at its end`.
+  plays to the end. Acceptance: `an empty track says how sound comes in`, `an empty track
+  draws no zero line under its hint`, `the transport shows the length and the selection's
+  range`, `with a selection Play stops at its end`.
 - **Selection**: drag on a track to select a time range; click to place the cursor (while
   playing, playing goes on from there); Shift extends; Ctrl/⌘A selects all. Loop turned
   on or off while playing is heard at once.
