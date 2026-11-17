@@ -44,6 +44,7 @@
 
 <script lang="ts">
   import { on } from 'svelte/events'
+  import { menuAt } from '../menu-position'
   import '../menu-bar.css'
 
   let {
@@ -120,6 +121,18 @@
   }
 
   const close = () => (open = null)
+
+  /**
+   * A menu opens 2 px under its button and stays in the window, moved in from the edge on
+   * a phone (docs/spec/shell.md, Menus stay in the window).
+   */
+  function belowButton(id: string) {
+    return (node: HTMLElement) => {
+      const box = buttons[id]!.getBoundingClientRect()
+      const rtl = getComputedStyle(node).direction === 'rtl'
+      return menuAt({ x: rtl ? box.right : box.left, y: box.bottom + 2 }, { rtl })(node)
+    }
+  }
 </script>
 
 <nav class="gladoffice-menubar" aria-label={label} bind:this={bar}>
@@ -147,6 +160,7 @@
           role="menu"
           aria-label={menu.label}
           onkeydown={rowKey}
+          {@attach belowButton(menu.id)}
           {...menu.panelAttrs}
         >
           {#each menu.entries?.() ?? [] as entry, index (entry === 'separator' ? `separator-${index}` : `${index}-${entry.label}`)}

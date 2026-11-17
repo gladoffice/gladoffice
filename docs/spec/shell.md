@@ -2992,7 +2992,9 @@ the editor's own menus and toolbar buttons, all in one row. The pieces are share
   through the rows.
 - **Menus** (`.gladoffice-menu`): the File menu's surface: `--surface`, 1 px `--border`,
   8 px radius, `--shadow-menu`, 4 px padding, at least 224 px and at most 320 px wide,
-  2 px below the button; rows 7 px 10 px with a 5 px radius, `--hover` on hover and
+  2 px below the button and kept in the window: on a phone it moves in from the edge with
+  an 8 px margin (Menus stay in the window; `menuAt`, `packages/ui/src/menu-position.ts`);
+  rows 7 px 10 px with a 5 px radius, `--hover` on hover and
   keyboard focus, the shortcut in 12 px `--text-dim` at the row's end, a check in the kind
   colour on checkbox and radio rows, a danger row (Delete) in `--danger` with the same
   `--hover` fill, separators 1 px `--border`; 44 px rows on a touch

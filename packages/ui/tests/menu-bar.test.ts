@@ -117,3 +117,29 @@ it('menu rows show shortcuts, checks and separators', () => {
   key(rows[0]!, 'ArrowUp')
   expect(document.activeElement).toBe(rows[2])
 })
+
+it('a menu stays in a phone-wide window', () => {
+  const width = window.innerWidth
+  const box = HTMLElement.prototype.getBoundingClientRect
+  window.innerWidth = 390
+  // the button sits at x 182 under a 40 px row; its menu is 214 px wide
+  HTMLElement.prototype.getBoundingClientRect = function (this: HTMLElement) {
+    if (this.classList.contains('gladoffice-menu')) return new DOMRect(0, 0, 214, 300)
+    if (this.classList.contains('gladoffice-menubar-button')) return new DOMRect(182, 0, 40, 40)
+    return new DOMRect(0, 0, 0, 0)
+  }
+  try {
+    const { buttons, panel } = render([
+      { id: 'edit', label: 'Edit', entries: () => [{ label: 'Cut', run: () => {} }] },
+    ])
+    buttons[0]!.click()
+    flushSync()
+    // below its button, moved in so its end edge keeps the 8 px margin
+    expect(panel()!.style.position).toBe('fixed')
+    expect(panel()!.style.left).toBe(`${390 - 8 - 214}px`)
+    expect(parseFloat(panel()!.style.top)).toBeGreaterThanOrEqual(40)
+  } finally {
+    window.innerWidth = width
+    HTMLElement.prototype.getBoundingClientRect = box
+  }
+})
