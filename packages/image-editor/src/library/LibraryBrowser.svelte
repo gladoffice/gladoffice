@@ -289,7 +289,7 @@
       {/snippet}
       <div class="pe-library-grid" data-pe-library-grid data-pe-library-query={shown}>
         <GalleryGrid
-          minCard={160}
+          minCard={140}
           hasMore={!loading && pictures.length < total}
           more={() => void more()}
         >

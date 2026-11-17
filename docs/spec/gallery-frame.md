@@ -75,7 +75,7 @@ image-editor.md, Image library, changes as follows; everything else there stays.
   **colour** swatches and **Transparent background** (toggle), as before.
 - **Search:** as before (subject, style names, keywords, colour names, kind, in the
   interface language with English, through the lexicon).
-- **The grid:** `GalleryGrid` with denser columns (thumbnails at least 160px wide), the
+- **The grid:** `GalleryGrid` with denser columns (thumbnails at least 140px wide, two columns on phones), the
   next 60 pictures as it nears the end; thumbnails lazy as before.
 - `browsePictures` (`@gladoffice/templates/picture-library`) takes `group` (a subject
   group id) and returns `groups`: each group's count for the same filters and query
