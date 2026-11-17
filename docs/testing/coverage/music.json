@@ -35,7 +35,7 @@
       "files": [
         "apps/music/src/MusicToolbar.svelte"
       ],
-      "pattern": "(?<!role=\"group\" )(?<!dir=\"ltr\" )aria-label=\\{t\\('(\\w+)'\\)\\}",
+      "pattern": "(?<!role=\"group\" )(?<!dir=\"ltr\" )(?:aria-label|tooltip)=\\{t\\('(\\w+)'\\)\\}",
       "prefix": "toolbar.",
       "min": 17
     },

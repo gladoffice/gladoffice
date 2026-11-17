@@ -214,7 +214,7 @@
       "files": [
         "packages/viewer-model/src/ModelActions.svelte"
       ],
-      "pattern": "data-mv-([a-z]+)",
+      "pattern": "(?:data-mv-|[A-Z]\\w*,\\s+')([a-z]+)(?=[\\s'])",
       "prefix": "model.toolbar.",
       "min": 5
     },
@@ -223,7 +223,7 @@
       "files": [
         "packages/viewer-paged/src/PagedActions.svelte"
       ],
-      "pattern": "data-pv-(?!count)([a-z-]+)",
+      "pattern": "(?:data-pv-(?!count)|[A-Z]\\w*,\\s+')([a-z-]+)(?=[\\s'])",
       "prefix": "paged.toolbar.",
       "min": 6
     },
@@ -241,7 +241,7 @@
       "files": [
         "packages/viewer-cad/src/CadActions.svelte"
       ],
-      "pattern": "(?:class=\"ca-btn\" |\\n\\s+)data-cad-(?<id>[a-z-]+)(?=[\\s=])",
+      "pattern": "(?:(?:class=\"ca-btn\" |\\n\\s+)data-cad-(?!layer-list)|[A-Z]\\w*,\\s+')(?<id>[a-z-]+)(?=[\\s='])",
       "prefix": "cad.toolbar.",
       "min": 6
     },

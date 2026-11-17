@@ -5102,6 +5102,26 @@
       "status": "covered"
     },
     {
+      "id": "dialog.resize.Portrait",
+      "label": "Portrait",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/dialogs/ResizeDialog.svelte",
+      "manual": true,
+      "tests": [],
+      "status": "missing",
+      "note": "lands with motion/batch19 (the orientation switch is added there; its test is packages/artboard/src/components/dialogs/ResizeDialog.test.ts › the orientation switch turns every size and the chosen one)"
+    },
+    {
+      "id": "dialog.resize.Landscape",
+      "label": "Landscape",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/dialogs/ResizeDialog.svelte",
+      "manual": true,
+      "tests": [],
+      "status": "missing",
+      "note": "lands with motion/batch19 (the orientation switch is added there; its test is packages/artboard/src/components/dialogs/ResizeDialog.test.ts › the orientation switch turns every size and the chosen one)"
+    },
+    {
       "id": "dialog.resize.Resize",
       "label": "Resize",
       "surface": "dialog",
