@@ -1,6 +1,6 @@
 {
   "area": "svg",
-  "strict": false,
+  "strict": true,
   "sources": [
     {
       "id": "menus",
@@ -122,10 +122,10 @@
       "surface": "file",
       "defined": "apps/svg/src/components/MenuBar/MenuBar.svelte",
       "tests": [
+        "apps/svg/src/hooks/edit-commands.test.ts › Help › Keyboard Shortcuts, File › Export and the mode switch open what they name",
         "apps/svg/src/components/ExportDialog/ExportDialog.test.ts › saves an export through the shell"
       ],
-      "status": "partial",
-      "note": "opens the same dialog as the top-bar Export button (clicked in mount.test.ts); File › Export itself is not clicked"
+      "status": "covered"
     },
     {
       "id": "topbar.export",
@@ -145,11 +145,11 @@
       "surface": "menu",
       "defined": "apps/svg/src/components/MenuBar/MenuBar.svelte",
       "tests": [
+        "apps/svg/src/hooks/edit-commands.test.ts › Undo and Redo in the Edit menu and quick access, and Ctrl+Shift+Z",
         "apps/svg/src/mount.test.ts › svg opens, edits and saves",
         "apps/svg/src/mount.test.ts › the File row has File then quick access, which follows the history and saves"
       ],
-      "status": "partial",
-      "note": "undo is checked through Ctrl+Z and quick access; no test clicks Edit › Undo"
+      "status": "covered"
     },
     {
       "id": "menu.edit.redo",
@@ -157,10 +157,10 @@
       "surface": "menu",
       "defined": "apps/svg/src/components/MenuBar/MenuBar.svelte",
       "tests": [
+        "apps/svg/src/hooks/edit-commands.test.ts › Undo and Redo in the Edit menu and quick access, and Ctrl+Shift+Z",
         "apps/svg/src/hooks/commands-shortcuts.test.ts › Ctrl+Y redoes"
       ],
-      "status": "partial",
-      "note": "redo is checked through Ctrl+Y; no test clicks Edit › Redo"
+      "status": "covered"
     },
     {
       "id": "menu.edit.cut",
@@ -168,10 +168,10 @@
       "surface": "menu",
       "defined": "apps/svg/src/components/MenuBar/MenuBar.svelte",
       "tests": [
+        "apps/svg/src/hooks/edit-commands.test.ts › Cut, Delete and Select All from the Edit menu",
         "apps/svg/src/hooks/commands-shortcuts.test.ts › Ctrl+X cuts the selection"
       ],
-      "status": "partial",
-      "note": "Ctrl+X runs cutSelection; the menu item is only checked to be listed"
+      "status": "covered"
     },
     {
       "id": "menu.edit.copy",
@@ -179,10 +179,10 @@
       "surface": "menu",
       "defined": "apps/svg/src/components/MenuBar/MenuBar.svelte",
       "tests": [
+        "apps/svg/src/hooks/edit-commands.test.ts › Copy then Paste adds copies with new ids, 10 units further each time",
         "apps/svg/src/store/place-image.test.ts › Ctrl+V pastes a picture when no shapes are copied"
       ],
-      "status": "partial",
-      "note": "copySelection only runs as a step before a paste; no test checks that Copy then Paste duplicates the shapes with their style, or clicks the menu item"
+      "status": "covered"
     },
     {
       "id": "menu.edit.paste",
@@ -190,19 +190,21 @@
       "surface": "menu",
       "defined": "apps/svg/src/components/MenuBar/MenuBar.svelte",
       "tests": [
+        "apps/svg/src/hooks/edit-commands.test.ts › Copy then Paste adds copies with new ids, 10 units further each time",
+        "apps/svg/src/hooks/edit-commands.test.ts › Cut, Delete and Select All from the Edit menu",
         "apps/svg/src/hooks/commands-shortcuts.test.ts › Ctrl+X cuts the selection"
       ],
-      "status": "partial",
-      "note": "paste after cut restores one layer; a paste after Copy (new ids, offset) and the menu item are not checked"
+      "status": "covered"
     },
     {
       "id": "menu.edit.duplicate",
       "label": "Duplicate",
       "surface": "menu",
       "defined": "apps/svg/src/components/MenuBar/MenuBar.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "duplicateSelection (menu, Ctrl+D, layer context menu) has no test; Alt-drag duplicate is a different path"
+      "tests": [
+        "apps/svg/src/hooks/edit-commands.test.ts › Duplicate copies the selection 10 units down and right"
+      ],
+      "status": "covered"
     },
     {
       "id": "menu.edit.delete",
@@ -210,10 +212,10 @@
       "surface": "menu",
       "defined": "apps/svg/src/components/MenuBar/MenuBar.svelte",
       "tests": [
+        "apps/svg/src/hooks/edit-commands.test.ts › Cut, Delete and Select All from the Edit menu",
         "apps/svg/src/mount.test.ts › svg opens, edits and saves"
       ],
-      "status": "partial",
-      "note": "the Delete key deletes a layer and undo restores it; the menu item is not clicked"
+      "status": "covered"
     },
     {
       "id": "menu.edit.selectAll",
@@ -221,10 +223,10 @@
       "surface": "menu",
       "defined": "apps/svg/src/components/MenuBar/MenuBar.svelte",
       "tests": [
+        "apps/svg/src/hooks/edit-commands.test.ts › Cut, Delete and Select All from the Edit menu",
         "apps/svg/src/hooks/commands-shortcuts.test.ts › Ctrl+A selects every visible unlocked top-level layer"
       ],
-      "status": "partial",
-      "note": "Ctrl+A runs selectAll; the menu item is only checked to be listed"
+      "status": "covered"
     },
     {
       "id": "menu.edit.group",
@@ -232,10 +234,10 @@
       "surface": "menu",
       "defined": "apps/svg/src/components/MenuBar/MenuBar.svelte",
       "tests": [
+        "apps/svg/src/hooks/edit-commands.test.ts › Group puts the selection in one new selected group; Ungroup gives the children back",
         "apps/svg/src/store/structure-commands.test.ts › groups and ungroups without moving children in world space"
       ],
-      "status": "partial",
-      "note": "the group command is checked; groupSelection (selection becomes the new group) via the menu, Ctrl+G or the context menu is not"
+      "status": "covered"
     },
     {
       "id": "menu.edit.ungroup",
@@ -243,10 +245,10 @@
       "surface": "menu",
       "defined": "apps/svg/src/components/MenuBar/MenuBar.svelte",
       "tests": [
+        "apps/svg/src/hooks/edit-commands.test.ts › Group puts the selection in one new selected group; Ungroup gives the children back",
         "apps/svg/src/store/structure-commands.test.ts › groups and ungroups without moving children in world space"
       ],
-      "status": "partial",
-      "note": "the ungroup command is checked; ungroupSelection via the menu, Ctrl+Shift+G or the context menu is not"
+      "status": "covered"
     },
     {
       "id": "menu.edit.bringForward",
@@ -254,10 +256,10 @@
       "surface": "menu",
       "defined": "apps/svg/src/components/MenuBar/MenuBar.svelte",
       "tests": [
+        "apps/svg/src/hooks/edit-commands.test.ts › Edit stacking items reorder the selection",
         "apps/svg/src/store/arrange.test.ts › bring forward, send backward, to front and to back reorder within the parent"
       ],
-      "status": "partial",
-      "note": "arrangeSelection is checked; only Bring to Front is clicked in the Edit menu"
+      "status": "covered"
     },
     {
       "id": "menu.edit.sendBackward",
@@ -265,10 +267,10 @@
       "surface": "menu",
       "defined": "apps/svg/src/components/MenuBar/MenuBar.svelte",
       "tests": [
+        "apps/svg/src/hooks/edit-commands.test.ts › Edit stacking items reorder the selection",
         "apps/svg/src/store/arrange.test.ts › bring forward, send backward, to front and to back reorder within the parent"
       ],
-      "status": "partial",
-      "note": "arrangeSelection is checked; only Bring to Front is clicked in the Edit menu"
+      "status": "covered"
     },
     {
       "id": "menu.edit.bringToFront",
@@ -287,10 +289,10 @@
       "surface": "menu",
       "defined": "apps/svg/src/components/MenuBar/MenuBar.svelte",
       "tests": [
+        "apps/svg/src/hooks/edit-commands.test.ts › Edit stacking items reorder the selection",
         "apps/svg/src/store/arrange.test.ts › bring forward, send backward, to front and to back reorder within the parent"
       ],
-      "status": "partial",
-      "note": "arrangeSelection is checked; only Bring to Front is clicked in the Edit menu"
+      "status": "covered"
     },
     {
       "id": "menu.edit.convertToPath",
@@ -298,11 +300,11 @@
       "surface": "menu",
       "defined": "apps/svg/src/components/MenuBar/MenuBar.svelte",
       "tests": [
+        "apps/svg/src/hooks/edit-commands.test.ts › Convert to Path turns the selected shapes into paths in one undo step",
         "apps/svg/src/store/path-commands.test.ts › converts every convertible node of the selection in one command",
         "apps/svg/src/store/path-commands.test.ts › undo restores the original shape"
       ],
-      "status": "partial",
-      "note": "the command is checked; convertSelectionToPath via the menu or Ctrl+Shift+C is not"
+      "status": "covered"
     },
     {
       "id": "menu.edit.union",
@@ -332,11 +334,11 @@
       "surface": "menu",
       "defined": "apps/svg/src/model/boolean.ts (BOOLEAN_MODES, MenuBar and Properties buttons)",
       "tests": [
+        "apps/svg/src/hooks/edit-commands.test.ts › Intersect and Exclude from the Edit menu combine two overlapping shapes",
         "apps/svg/src/components/MenuBar/MenuBar.svelte.test.ts › Edit offers Union, Subtract, Intersect and Exclude for two shapes",
         "apps/svg/src/store/boolean-actions.test.ts › an empty intersection changes nothing and says so"
       ],
-      "status": "partial",
-      "note": "only an empty intersection is checked through booleanSelection; an overlapping one only through the svg_apply op"
+      "status": "covered"
     },
     {
       "id": "menu.edit.exclude",
@@ -344,10 +346,10 @@
       "surface": "menu",
       "defined": "apps/svg/src/model/boolean.ts (BOOLEAN_MODES, MenuBar and Properties buttons)",
       "tests": [
+        "apps/svg/src/hooks/edit-commands.test.ts › Intersect and Exclude from the Edit menu combine two overlapping shapes",
         "apps/svg/src/components/MenuBar/MenuBar.svelte.test.ts › Edit offers Union, Subtract, Intersect and Exclude for two shapes"
       ],
-      "status": "partial",
-      "note": "booleanSelection with exclude has no result check (only the svg_apply op path in agent/boolean.ts)"
+      "status": "covered"
     },
     {
       "id": "menu.view.designMode",
@@ -395,10 +397,10 @@
       "surface": "menu",
       "defined": "apps/svg/src/components/MenuBar/MenuBar.svelte",
       "tests": [
+        "apps/svg/src/hooks/edit-commands.test.ts › Help › Keyboard Shortcuts, File › Export and the mode switch open what they name",
         "apps/svg/src/components/ShortcutsModal/ShortcutsModal.test.ts › the shortcuts dialog is grouped"
       ],
-      "status": "partial",
-      "note": "the dialog content is checked; opening it from Help is not clicked in a test (the ? key is)"
+      "status": "covered"
     },
     {
       "id": "topbar.modeSwitch",
@@ -406,10 +408,10 @@
       "surface": "toolbar",
       "defined": "apps/svg/src/components/MenuBar/MenuBar.svelte (.mode-switch)",
       "tests": [
+        "apps/svg/src/hooks/edit-commands.test.ts › Help › Keyboard Shortcuts, File › Export and the mode switch open what they name",
         "apps/svg/src/store/mode.test.ts › enterMode(\"design\") pauses, rewinds to zero and switches auto-key off"
       ],
-      "status": "partial",
-      "note": "runs enterMode like View › Design/Animate; no test clicks the switch",
+      "status": "covered",
       "manual": true
     },
     {
@@ -429,10 +431,10 @@
       "surface": "toolbar",
       "defined": "apps/svg/src/components/MenuBar/MenuBar.svelte (QuickAccess)",
       "tests": [
+        "apps/svg/src/hooks/edit-commands.test.ts › Undo and Redo in the Edit menu and quick access, and Ctrl+Shift+Z",
         "apps/svg/src/mount.test.ts › the File row has File then quick access, which follows the history and saves"
       ],
-      "status": "partial",
-      "note": "the enabled state is followed; clicking Redo and checking the document is not",
+      "status": "covered",
       "manual": true
     },
     {
@@ -475,6 +477,7 @@
       "surface": "toolbar",
       "defined": "apps/svg/src/components/Toolbar/Toolbar.svelte",
       "tests": [
+        "apps/svg/src/hooks/tools-and-keys.test.ts › the Rectangle tool draws its box and Shift makes it square",
         "e2e/web/svg.spec.ts › svg opens, edits and saves"
       ],
       "status": "covered"
@@ -494,9 +497,10 @@
       "label": "Line tool",
       "surface": "toolbar",
       "defined": "apps/svg/src/components/Toolbar/Toolbar.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "no test draws a line and checks the line node"
+      "tests": [
+        "apps/svg/src/hooks/tools-and-keys.test.ts › the Line tool draws a line from the press to the release"
+      ],
+      "status": "covered"
     },
     {
       "id": "tool.polygon",
@@ -504,10 +508,10 @@
       "surface": "toolbar",
       "defined": "apps/svg/src/components/Toolbar/Toolbar.svelte",
       "tests": [
+        "apps/svg/src/hooks/tools-and-keys.test.ts › the Polygon tool finishes with Enter, a double-click or a click on its first point",
         "apps/svg/src/hooks/commands-shortcuts.test.ts › the polygon draws a line to the pointer between clicks"
       ],
-      "status": "partial",
-      "note": "the preview segment is checked; finishing a polygon and the resulting node are not"
+      "status": "covered"
     },
     {
       "id": "tool.pen",
@@ -515,19 +519,20 @@
       "surface": "toolbar",
       "defined": "apps/svg/src/components/Toolbar/Toolbar.svelte",
       "tests": [
+        "apps/svg/src/hooks/tools-and-keys.test.ts › the Pen tool finishes an open path with Enter and a closed one on its first point",
         "apps/svg/src/hooks/commands-shortcuts.test.ts › the pen draws a line to the pointer between clicks"
       ],
-      "status": "partial",
-      "note": "the preview segment is checked; finishing a path (Enter / closing click) and the resulting path data are not"
+      "status": "covered"
     },
     {
       "id": "tool.text",
       "label": "Text tool",
       "surface": "toolbar",
       "defined": "apps/svg/src/components/Toolbar/Toolbar.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "no test places text with the Text tool; editing existing text is covered by the canvas double-click test"
+      "tests": [
+        "apps/svg/src/hooks/tools-and-keys.test.ts › the Text tool places a text layer with what is typed"
+      ],
+      "status": "covered"
     },
     {
       "id": "tool.bone",
@@ -544,74 +549,96 @@
       "label": "Hand tool",
       "surface": "toolbar",
       "defined": "apps/svg/src/components/Toolbar/Toolbar.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "no test pans the canvas by dragging with the Hand tool"
+      "tests": [
+        "apps/svg/src/hooks/tools-and-keys.test.ts › the Hand tool, Space-drag and a middle-button drag pan the canvas"
+      ],
+      "status": "covered"
     },
     {
       "id": "shortcut.select",
       "label": "V: Select tool",
       "surface": "shortcut",
       "defined": "apps/svg/src/components/ShortcutsModal/ShortcutsModal.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "the tool letters V N R E L G P T H are not pressed in any test (only B)"
+      "tests": [
+        "apps/svg/src/hooks/tools-and-keys.test.ts › the tool letters pick their tools, the toolbar too"
+      ],
+      "status": "covered"
     },
     {
       "id": "shortcut.node",
       "label": "N: Node tool",
       "surface": "shortcut",
       "defined": "apps/svg/src/components/ShortcutsModal/ShortcutsModal.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "apps/svg/src/hooks/tools-and-keys.test.ts › the tool letters pick their tools, the toolbar too"
+      ],
+      "status": "covered"
     },
     {
       "id": "shortcut.rectangle",
       "label": "R: Rectangle tool",
       "surface": "shortcut",
       "defined": "apps/svg/src/components/ShortcutsModal/ShortcutsModal.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "apps/svg/src/hooks/tools-and-keys.test.ts › the tool letters pick their tools, the toolbar too",
+        "apps/svg/src/hooks/tools-and-keys.test.ts › the Rectangle tool draws its box and Shift makes it square"
+      ],
+      "status": "covered"
     },
     {
       "id": "shortcut.ellipse",
       "label": "E: Ellipse tool",
       "surface": "shortcut",
       "defined": "apps/svg/src/components/ShortcutsModal/ShortcutsModal.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "apps/svg/src/hooks/tools-and-keys.test.ts › the tool letters pick their tools, the toolbar too",
+        "apps/svg/src/hooks/tools-and-keys.test.ts › the Ellipse tool with Shift draws a circle"
+      ],
+      "status": "covered"
     },
     {
       "id": "shortcut.line",
       "label": "L: Line tool",
       "surface": "shortcut",
       "defined": "apps/svg/src/components/ShortcutsModal/ShortcutsModal.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "apps/svg/src/hooks/tools-and-keys.test.ts › the tool letters pick their tools, the toolbar too",
+        "apps/svg/src/hooks/tools-and-keys.test.ts › the Line tool draws a line from the press to the release"
+      ],
+      "status": "covered"
     },
     {
       "id": "shortcut.polygon",
       "label": "G: Polygon tool",
       "surface": "shortcut",
       "defined": "apps/svg/src/components/ShortcutsModal/ShortcutsModal.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "apps/svg/src/hooks/tools-and-keys.test.ts › the tool letters pick their tools, the toolbar too",
+        "apps/svg/src/hooks/tools-and-keys.test.ts › the Polygon tool finishes with Enter, a double-click or a click on its first point"
+      ],
+      "status": "covered"
     },
     {
       "id": "shortcut.pen",
       "label": "P: Pen tool",
       "surface": "shortcut",
       "defined": "apps/svg/src/components/ShortcutsModal/ShortcutsModal.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "apps/svg/src/hooks/tools-and-keys.test.ts › the tool letters pick their tools, the toolbar too",
+        "apps/svg/src/hooks/tools-and-keys.test.ts › the Pen tool finishes an open path with Enter and a closed one on its first point"
+      ],
+      "status": "covered"
     },
     {
       "id": "shortcut.text",
       "label": "T: Text tool",
       "surface": "shortcut",
       "defined": "apps/svg/src/components/ShortcutsModal/ShortcutsModal.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "apps/svg/src/hooks/tools-and-keys.test.ts › the tool letters pick their tools, the toolbar too",
+        "apps/svg/src/hooks/tools-and-keys.test.ts › the Text tool places a text layer with what is typed"
+      ],
+      "status": "covered"
     },
     {
       "id": "shortcut.toolKey",
@@ -628,8 +655,11 @@
       "label": "H: Hand tool",
       "surface": "shortcut",
       "defined": "apps/svg/src/components/ShortcutsModal/ShortcutsModal.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "apps/svg/src/hooks/tools-and-keys.test.ts › the tool letters pick their tools, the toolbar too",
+        "apps/svg/src/hooks/tools-and-keys.test.ts › the Hand tool, Space-drag and a middle-button drag pan the canvas"
+      ],
+      "status": "covered"
     },
     {
       "id": "shortcut.undo",
@@ -647,9 +677,10 @@
       "label": "Ctrl/⌘+Shift+Z: Redo",
       "surface": "shortcut",
       "defined": "apps/svg/src/components/ShortcutsModal/ShortcutsModal.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "Ctrl+Shift+Z is not pressed in a test (Ctrl+Y is)"
+      "tests": [
+        "apps/svg/src/hooks/edit-commands.test.ts › Undo and Redo in the Edit menu and quick access, and Ctrl+Shift+Z"
+      ],
+      "status": "covered"
     },
     {
       "id": "shortcut.redoY",
@@ -697,10 +728,10 @@
       "surface": "shortcut",
       "defined": "apps/svg/src/components/ShortcutsModal/ShortcutsModal.svelte",
       "tests": [
+        "apps/svg/src/hooks/edit-commands.test.ts › Copy then Paste adds copies with new ids, 10 units further each time",
         "apps/svg/src/store/place-image.test.ts › Ctrl+V pastes a picture when no shapes are copied"
       ],
-      "status": "partial",
-      "note": "Ctrl+C only runs as a step; copied shapes pasted with new ids are not checked"
+      "status": "covered"
     },
     {
       "id": "shortcut.paste",
@@ -708,35 +739,41 @@
       "surface": "shortcut",
       "defined": "apps/svg/src/components/ShortcutsModal/ShortcutsModal.svelte",
       "tests": [
+        "apps/svg/src/hooks/edit-commands.test.ts › Copy then Paste adds copies with new ids, 10 units further each time",
         "apps/svg/src/hooks/commands-shortcuts.test.ts › Ctrl+X cuts the selection",
         "apps/svg/src/store/place-image.test.ts › Ctrl+V pastes a picture when no shapes are copied"
       ],
-      "status": "partial",
-      "note": "paste after a cut and a picture paste are checked; paste after Copy (offset copy) is not"
+      "status": "covered"
     },
     {
       "id": "shortcut.duplicate",
       "label": "Ctrl/⌘+D: Duplicate",
       "surface": "shortcut",
       "defined": "apps/svg/src/components/ShortcutsModal/ShortcutsModal.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "apps/svg/src/hooks/edit-commands.test.ts › Duplicate copies the selection 10 units down and right"
+      ],
+      "status": "covered"
     },
     {
       "id": "shortcut.group",
       "label": "Ctrl/⌘+G: Group",
       "surface": "shortcut",
       "defined": "apps/svg/src/components/ShortcutsModal/ShortcutsModal.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "apps/svg/src/hooks/edit-commands.test.ts › Group puts the selection in one new selected group; Ungroup gives the children back"
+      ],
+      "status": "covered"
     },
     {
       "id": "shortcut.ungroup",
       "label": "Ctrl/⌘+Shift+G: Ungroup",
       "surface": "shortcut",
       "defined": "apps/svg/src/components/ShortcutsModal/ShortcutsModal.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "apps/svg/src/hooks/edit-commands.test.ts › Group puts the selection in one new selected group; Ungroup gives the children back"
+      ],
+      "status": "covered"
     },
     {
       "id": "shortcut.delete",
@@ -765,10 +802,10 @@
       "surface": "shortcut",
       "defined": "apps/svg/src/components/ShortcutsModal/ShortcutsModal.svelte",
       "tests": [
+        "apps/svg/src/hooks/tools-and-keys.test.ts › Escape clears the selection, and leaves the Node tool once no anchor is selected",
         "apps/svg/src/hooks/bones-shortcuts.test.ts › B picks the Bone tool in Design mode, Escape ends it, Animate mode disables it"
       ],
-      "status": "partial",
-      "note": "Escape ending the Bone tool is checked; clearing the layer selection and leaving the Node tool are not"
+      "status": "covered"
     },
     {
       "id": "shortcut.nudge",
@@ -825,16 +862,21 @@
       "label": "Ctrl/⌘+Shift+C: Convert to path",
       "surface": "shortcut",
       "defined": "apps/svg/src/components/ShortcutsModal/ShortcutsModal.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "apps/svg/src/hooks/edit-commands.test.ts › Convert to Path turns the selected shapes into paths in one undo step"
+      ],
+      "status": "covered"
     },
     {
       "id": "shortcut.constrain",
       "label": "Shift while drawing or scaling: constrain proportions",
       "surface": "shortcut",
       "defined": "apps/svg/src/components/ShortcutsModal/ShortcutsModal.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "apps/svg/src/hooks/tools-and-keys.test.ts › the Rectangle tool draws its box and Shift makes it square",
+        "apps/svg/src/hooks/tools-and-keys.test.ts › the Ellipse tool with Shift draws a circle"
+      ],
+      "status": "covered"
     },
     {
       "id": "shortcut.constrainMove",
@@ -871,8 +913,10 @@
       "label": "Shift-click: toggle in the selection",
       "surface": "shortcut",
       "defined": "apps/svg/src/components/ShortcutsModal/ShortcutsModal.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "apps/svg/src/hooks/tools-and-keys.test.ts › Shift-click adds a layer to the selection and takes it out again"
+      ],
+      "status": "covered"
     },
     {
       "id": "shortcut.toggleMode",
@@ -880,10 +924,10 @@
       "surface": "shortcut",
       "defined": "apps/svg/src/components/ShortcutsModal/ShortcutsModal.svelte",
       "tests": [
+        "apps/svg/src/hooks/tools-and-keys.test.ts › Shift+A switches between Design and Animate",
         "apps/svg/src/store/mode.test.ts › toggleMode flips the mode and applies the design side effects"
       ],
-      "status": "partial",
-      "note": "toggleMode is checked; the Shift+A key itself is not pressed"
+      "status": "covered"
     },
     {
       "id": "shortcut.zoomIn",
@@ -900,8 +944,10 @@
       "label": "Ctrl/⌘+-: Zoom out",
       "surface": "shortcut",
       "defined": "apps/svg/src/components/ShortcutsModal/ShortcutsModal.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "apps/svg/src/hooks/tools-and-keys.test.ts › Ctrl+- zooms out one step"
+      ],
+      "status": "covered"
     },
     {
       "id": "shortcut.zoomFit",
@@ -929,11 +975,11 @@
       "surface": "shortcut",
       "defined": "apps/svg/src/components/ShortcutsModal/ShortcutsModal.svelte",
       "tests": [
+        "apps/svg/src/components/Timeline/Timeline.edits.test.ts › Ctrl+wheel zooms the timeline; Shift+wheel scrolls it sideways",
         "apps/svg/src/hooks/commands-shortcuts.test.ts › the wheel pans and Ctrl+wheel zooms",
         "apps/svg/src/components/Timeline/helpers.test.ts › uses finer ruler ticks as the timeline zoom increases"
       ],
-      "status": "partial",
-      "note": "the canvas zoom is checked; Ctrl+wheel on the timeline is not"
+      "status": "covered"
     },
     {
       "id": "shortcut.wheelPan",
@@ -950,8 +996,10 @@
       "label": "Space-drag / middle-drag: pan",
       "surface": "shortcut",
       "defined": "apps/svg/src/components/ShortcutsModal/ShortcutsModal.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "apps/svg/src/hooks/tools-and-keys.test.ts › the Hand tool, Space-drag and a middle-button drag pan the canvas"
+      ],
+      "status": "covered"
     },
     {
       "id": "shortcut.open",
@@ -968,65 +1016,81 @@
       "label": "Space: play / pause",
       "surface": "shortcut",
       "defined": "apps/svg/src/components/ShortcutsModal/ShortcutsModal.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "the Space handler (and its rewind at the end) is not pressed in a test; the playback store is"
+      "tests": [
+        "apps/svg/src/hooks/tools-and-keys.test.ts › in Animate, Space plays and pauses, comma and period step a frame"
+      ],
+      "status": "covered"
     },
     {
       "id": "shortcut.previousFrame",
       "label": ",: previous frame",
       "surface": "shortcut",
       "defined": "apps/svg/src/components/ShortcutsModal/ShortcutsModal.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "apps/svg/src/hooks/tools-and-keys.test.ts › in Animate, Space plays and pauses, comma and period step a frame"
+      ],
+      "status": "covered"
     },
     {
       "id": "shortcut.nextFrame",
       "label": ".: next frame",
       "surface": "shortcut",
       "defined": "apps/svg/src/components/ShortcutsModal/ShortcutsModal.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "apps/svg/src/hooks/tools-and-keys.test.ts › in Animate, Space plays and pauses, comma and period step a frame"
+      ],
+      "status": "covered"
     },
     {
       "id": "shortcut.start",
       "label": "Home: go to start",
       "surface": "shortcut",
       "defined": "apps/svg/src/components/ShortcutsModal/ShortcutsModal.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "apps/svg/src/hooks/tools-and-keys.test.ts › in Animate, Space plays and pauses, comma and period step a frame"
+      ],
+      "status": "covered"
     },
     {
       "id": "shortcut.end",
       "label": "End: go to end",
       "surface": "shortcut",
       "defined": "apps/svg/src/components/ShortcutsModal/ShortcutsModal.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "apps/svg/src/hooks/tools-and-keys.test.ts › in Animate, Space plays and pauses, comma and period step a frame"
+      ],
+      "status": "covered"
     },
     {
       "id": "shortcut.horizontalScroll",
       "label": "Shift+wheel on the timeline: scroll",
       "surface": "shortcut",
       "defined": "apps/svg/src/components/ShortcutsModal/ShortcutsModal.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "apps/svg/src/components/Timeline/Timeline.edits.test.ts › Ctrl+wheel zooms the timeline; Shift+wheel scrolls it sideways"
+      ],
+      "status": "covered"
     },
     {
       "id": "shortcut.bypassSnap",
       "label": "Alt while retiming: bypass snapping",
       "surface": "shortcut",
       "defined": "apps/svg/src/components/ShortcutsModal/ShortcutsModal.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "apps/svg/src/components/Timeline/Timeline.edits.test.ts › dragging a keyframe retimes it to a frame; Alt leaves the frame grid"
+      ],
+      "status": "covered"
     },
     {
       "id": "shortcut.finishPath",
       "label": "Enter / double-click: finish the path",
       "surface": "shortcut",
       "defined": "apps/svg/src/components/ShortcutsModal/ShortcutsModal.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "apps/svg/src/hooks/tools-and-keys.test.ts › the Pen tool finishes an open path with Enter and a closed one on its first point",
+        "apps/svg/src/hooks/tools-and-keys.test.ts › the Polygon tool finishes with Enter, a double-click or a click on its first point"
+      ],
+      "status": "covered"
     },
     {
       "id": "shortcut.removeLastPoint",
@@ -1044,11 +1108,11 @@
       "surface": "shortcut",
       "defined": "apps/svg/src/components/ShortcutsModal/ShortcutsModal.svelte",
       "tests": [
+        "apps/svg/src/hooks/node-tool.test.ts › a double-click on a segment inserts an anchor there and selects it",
         "apps/svg/src/store/node-edit-actions.test.ts › selects the inserted anchor after a segment insert",
         "apps/svg/src/store/path-commands.test.ts › inserts an anchor into the base value and every compatible keyframe"
       ],
-      "status": "partial",
-      "note": "the insert action is checked; the click on a segment in the canvas is not"
+      "status": "covered"
     },
     {
       "id": "shortcut.deleteAnchors",
@@ -1085,8 +1149,10 @@
       "label": "Alt-drag a handle: break the handle pair",
       "surface": "shortcut",
       "defined": "apps/svg/src/components/ShortcutsModal/ShortcutsModal.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "apps/svg/src/hooks/node-tool.test.ts › a handle drag moves its pair; with Alt only the dragged handle moves"
+      ],
+      "status": "covered"
     },
     {
       "id": "shortcut.openFile",
@@ -1115,33 +1181,40 @@
       "label": "Duplicate",
       "surface": "context-menu",
       "defined": "apps/svg/src/components/LayersPanel/LayerContextMenu.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "apps/svg/src/hooks/edit-commands.test.ts › Duplicate copies the selection 10 units down and right"
+      ],
+      "status": "covered"
     },
     {
       "id": "context.delete",
       "label": "Delete",
       "surface": "context-menu",
       "defined": "apps/svg/src/components/LayersPanel/LayerContextMenu.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "deleteSelection is covered by the Delete key; the context-menu item is not clicked"
+      "tests": [
+        "apps/svg/src/hooks/edit-commands.test.ts › the context menu deletes and reorders the layer it opens on"
+      ],
+      "status": "covered"
     },
     {
       "id": "context.group",
       "label": "Group",
       "surface": "context-menu",
       "defined": "apps/svg/src/components/LayersPanel/LayerContextMenu.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "apps/svg/src/hooks/edit-commands.test.ts › Group puts the selection in one new selected group; Ungroup gives the children back"
+      ],
+      "status": "covered"
     },
     {
       "id": "context.ungroup",
       "label": "Ungroup",
       "surface": "context-menu",
       "defined": "apps/svg/src/components/LayersPanel/LayerContextMenu.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "apps/svg/src/hooks/edit-commands.test.ts › Group puts the selection in one new selected group; Ungroup gives the children back"
+      ],
+      "status": "covered"
     },
     {
       "id": "context.bringForward",
@@ -1149,10 +1222,10 @@
       "surface": "context-menu",
       "defined": "apps/svg/src/components/LayersPanel/LayerContextMenu.svelte",
       "tests": [
+        "apps/svg/src/hooks/edit-commands.test.ts › the context menu deletes and reorders the layer it opens on",
         "apps/svg/src/store/arrange.test.ts › bring forward, send backward, to front and to back reorder within the parent"
       ],
-      "status": "partial",
-      "note": "arrangeSelection is checked; the context-menu item is not clicked"
+      "status": "covered"
     },
     {
       "id": "context.sendBackward",
@@ -1160,10 +1233,10 @@
       "surface": "context-menu",
       "defined": "apps/svg/src/components/LayersPanel/LayerContextMenu.svelte",
       "tests": [
+        "apps/svg/src/hooks/edit-commands.test.ts › the context menu deletes and reorders the layer it opens on",
         "apps/svg/src/store/arrange.test.ts › bring forward, send backward, to front and to back reorder within the parent"
       ],
-      "status": "partial",
-      "note": "arrangeSelection is checked; the context-menu item is not clicked"
+      "status": "covered"
     },
     {
       "id": "context.bringToFront",
@@ -1171,10 +1244,10 @@
       "surface": "context-menu",
       "defined": "apps/svg/src/components/LayersPanel/LayerContextMenu.svelte",
       "tests": [
+        "apps/svg/src/hooks/edit-commands.test.ts › Edit stacking items reorder the selection",
         "apps/svg/src/store/arrange.test.ts › bring forward, send backward, to front and to back reorder within the parent"
       ],
-      "status": "partial",
-      "note": "arrangeSelection is checked; the context-menu item is not clicked"
+      "status": "covered"
     },
     {
       "id": "context.sendToBack",
@@ -1182,10 +1255,10 @@
       "surface": "context-menu",
       "defined": "apps/svg/src/components/LayersPanel/LayerContextMenu.svelte",
       "tests": [
+        "apps/svg/src/hooks/edit-commands.test.ts › the context menu deletes and reorders the layer it opens on",
         "apps/svg/src/store/arrange.test.ts › bring forward, send backward, to front and to back reorder within the parent"
       ],
-      "status": "partial",
-      "note": "arrangeSelection is checked; the context-menu item is not clicked"
+      "status": "covered"
     },
     {
       "id": "context.attachTo",
@@ -1257,9 +1330,10 @@
       "label": "Drag the rotate handle",
       "surface": "canvas",
       "defined": "apps/svg/src/components/CanvasStage/CanvasStage.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "no test rotates a shape with the canvas handle",
+      "tests": [
+        "apps/svg/src/hooks/tools-and-keys.test.ts › the rotate handle turns the selection about its centre in one undo step"
+      ],
+      "status": "covered",
       "manual": true
     },
     {
@@ -1267,8 +1341,10 @@
       "label": "Drag on empty canvas to select by area",
       "surface": "canvas",
       "defined": "apps/svg/src/components/CanvasStage/CanvasStage.svelte",
-      "tests": [],
-      "status": "missing",
+      "tests": [
+        "apps/svg/src/hooks/tools-and-keys.test.ts › a drag on empty canvas selects the layers its box touches"
+      ],
+      "status": "covered",
       "manual": true
     },
     {
@@ -1301,10 +1377,10 @@
       "surface": "canvas",
       "defined": "apps/svg/src/components/CanvasStage/NodeEditOverlay.svelte",
       "tests": [
+        "apps/svg/src/hooks/node-tool.test.ts › dragging an anchor moves it, as one undo step",
         "apps/svg/src/store/node-edit-actions.test.ts › nudges the selected anchors by a document-space delta through the scale"
       ],
-      "status": "partial",
-      "note": "the anchor edit actions are checked; a pointer drag on an anchor or handle is not",
+      "status": "covered",
       "manual": true
     },
     {
@@ -1336,10 +1412,10 @@
       "surface": "panel",
       "defined": "apps/svg/src/components/LayersPanel/LayersPanel.svelte",
       "tests": [
+        "apps/svg/src/components/LayersPanel/LayersPanel.edits.test.ts › a click selects a layer and Shift-click adds it or takes it out",
         "apps/svg/src/mount.test.ts › svg opens, edits and saves"
       ],
-      "status": "partial",
-      "note": "a click selects the layer before Delete; Shift-click adding to the selection is not checked",
+      "status": "covered",
       "manual": true
     },
     {
@@ -1348,10 +1424,10 @@
       "surface": "panel",
       "defined": "apps/svg/src/components/LayersPanel/LayersPanel.svelte",
       "tests": [
+        "apps/svg/src/components/LayersPanel/LayersPanel.edits.test.ts › a double-click renames the layer on Enter, as one undo step",
         "apps/svg/src/components/LayersPanel/LayersPanel.test.ts › renaming a layer selects its old name"
       ],
-      "status": "partial",
-      "note": "the old name is selected; committing a new name to the node is not checked",
+      "status": "covered",
       "manual": true
     },
     {
@@ -1359,9 +1435,10 @@
       "label": "Hide / Show layer",
       "surface": "panel",
       "defined": "apps/svg/src/components/LayersPanel/LayersPanel.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "the eye button is not clicked in a test (the setHidden op is)",
+      "tests": [
+        "apps/svg/src/components/LayersPanel/LayersPanel.edits.test.ts › the eye hides and shows a layer, the lock locks and unlocks it"
+      ],
+      "status": "covered",
       "manual": true
     },
     {
@@ -1369,9 +1446,10 @@
       "label": "Lock / Unlock layer",
       "surface": "panel",
       "defined": "apps/svg/src/components/LayersPanel/LayersPanel.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "the lock button is not clicked in a test (the setLocked op is)",
+      "tests": [
+        "apps/svg/src/components/LayersPanel/LayersPanel.edits.test.ts › the eye hides and shows a layer, the lock locks and unlocks it"
+      ],
+      "status": "covered",
       "manual": true
     },
     {
@@ -1379,8 +1457,10 @@
       "label": "Expand / collapse a group",
       "surface": "panel",
       "defined": "apps/svg/src/components/LayersPanel/LayersPanel.svelte",
-      "tests": [],
-      "status": "missing",
+      "tests": [
+        "apps/svg/src/components/LayersPanel/LayersPanel.edits.test.ts › a group's disclosure hides and shows its children's rows"
+      ],
+      "status": "covered",
       "manual": true
     },
     {
@@ -1389,10 +1469,10 @@
       "surface": "panel",
       "defined": "apps/svg/src/components/LayersPanel/LayersPanel.svelte",
       "tests": [
+        "apps/svg/src/components/LayersPanel/LayersPanel.edits.test.ts › dragging a layer onto a group moves it inside, as one undo step",
         "apps/svg/src/store/structure-commands.test.ts › reparents into a transformed group while preserving world bounds"
       ],
-      "status": "partial",
-      "note": "the reparent command is checked; the drag and drop in the panel is not",
+      "status": "covered",
       "manual": true
     },
     {
@@ -1423,9 +1503,10 @@
       "label": "X, Y, width, height, rotation, scale, skew",
       "surface": "panel",
       "defined": "apps/svg/src/components/PropertiesPanel/PropertiesPanel.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "the fields are only checked for their labels; typing a value and checking the node is not tested",
+      "tests": [
+        "apps/svg/src/components/PropertiesPanel/PropertiesPanel.edits.test.ts › X, Y, W, H, Rotation, Skew, Scale and the anchor write the transform and size"
+      ],
+      "status": "covered",
       "manual": true
     },
     {
@@ -1433,8 +1514,10 @@
       "label": "Transform anchor X / Y",
       "surface": "panel",
       "defined": "apps/svg/src/components/PropertiesPanel/PropertiesPanel.svelte",
-      "tests": [],
-      "status": "missing",
+      "tests": [
+        "apps/svg/src/components/PropertiesPanel/PropertiesPanel.edits.test.ts › X, Y, W, H, Rotation, Skew, Scale and the anchor write the transform and size"
+      ],
+      "status": "covered",
       "manual": true
     },
     {
@@ -1443,10 +1526,10 @@
       "surface": "panel",
       "defined": "apps/svg/src/components/PropertiesPanel/PropertiesPanel.svelte",
       "tests": [
+        "apps/svg/src/hooks/edit-commands.test.ts › the align buttons line up the selection and the distribute buttons space it",
         "apps/svg/src/model/align.test.ts › one layer aligns to the artboard"
       ],
-      "status": "partial",
-      "note": "alignNodes(…, 'left') is checked; the button's undoable command is not clicked"
+      "status": "covered"
     },
     {
       "id": "props.alignHorizontalCenters",
@@ -1454,10 +1537,10 @@
       "surface": "panel",
       "defined": "apps/svg/src/components/PropertiesPanel/PropertiesPanel.svelte",
       "tests": [
+        "apps/svg/src/hooks/edit-commands.test.ts › the align buttons line up the selection and the distribute buttons space it",
         "apps/svg/src/model/align.test.ts › one layer aligns to the artboard"
       ],
-      "status": "partial",
-      "note": "alignNodes(…, 'centerX') is checked; the button's undoable command is not clicked"
+      "status": "covered"
     },
     {
       "id": "props.alignRight",
@@ -1465,10 +1548,10 @@
       "surface": "panel",
       "defined": "apps/svg/src/components/PropertiesPanel/PropertiesPanel.svelte",
       "tests": [
+        "apps/svg/src/hooks/edit-commands.test.ts › the align buttons line up the selection and the distribute buttons space it",
         "apps/svg/src/model/align.test.ts › one layer aligns to the artboard"
       ],
-      "status": "partial",
-      "note": "alignNodes(…, 'right') is checked; the button's undoable command is not clicked"
+      "status": "covered"
     },
     {
       "id": "props.alignTop",
@@ -1476,10 +1559,10 @@
       "surface": "panel",
       "defined": "apps/svg/src/components/PropertiesPanel/PropertiesPanel.svelte",
       "tests": [
+        "apps/svg/src/hooks/edit-commands.test.ts › the align buttons line up the selection and the distribute buttons space it",
         "apps/svg/src/model/align.test.ts › one layer aligns to the artboard"
       ],
-      "status": "partial",
-      "note": "alignNodes(…, 'top') is checked; the button's undoable command is not clicked"
+      "status": "covered"
     },
     {
       "id": "props.alignVerticalCenters",
@@ -1487,10 +1570,10 @@
       "surface": "panel",
       "defined": "apps/svg/src/components/PropertiesPanel/PropertiesPanel.svelte",
       "tests": [
+        "apps/svg/src/hooks/edit-commands.test.ts › the align buttons line up the selection and the distribute buttons space it",
         "apps/svg/src/model/align.test.ts › one layer aligns to the artboard"
       ],
-      "status": "partial",
-      "note": "alignNodes(…, 'centerY') is checked; the button's undoable command is not clicked"
+      "status": "covered"
     },
     {
       "id": "props.alignBottom",
@@ -1498,10 +1581,10 @@
       "surface": "panel",
       "defined": "apps/svg/src/components/PropertiesPanel/PropertiesPanel.svelte",
       "tests": [
+        "apps/svg/src/hooks/edit-commands.test.ts › the align buttons line up the selection and the distribute buttons space it",
         "apps/svg/src/model/align.test.ts › one layer aligns to the artboard"
       ],
-      "status": "partial",
-      "note": "alignNodes(…, 'bottom') is checked; the button's undoable command is not clicked"
+      "status": "covered"
     },
     {
       "id": "props.distributeHorizontally",
@@ -1509,10 +1592,10 @@
       "surface": "panel",
       "defined": "apps/svg/src/components/PropertiesPanel/PropertiesPanel.svelte",
       "tests": [
+        "apps/svg/src/hooks/edit-commands.test.ts › the align buttons line up the selection and the distribute buttons space it",
         "apps/svg/src/model/align.test.ts › spaces three or more centers evenly on either axis"
       ],
-      "status": "partial",
-      "note": "distributeNodes is checked; the button (disabled under three layers) is not clicked"
+      "status": "covered"
     },
     {
       "id": "props.distributeVertically",
@@ -1520,10 +1603,10 @@
       "surface": "panel",
       "defined": "apps/svg/src/components/PropertiesPanel/PropertiesPanel.svelte",
       "tests": [
+        "apps/svg/src/hooks/edit-commands.test.ts › the align buttons line up the selection and the distribute buttons space it",
         "apps/svg/src/model/align.test.ts › spaces three or more centers evenly on either axis"
       ],
-      "status": "partial",
-      "note": "distributeNodes is checked; the button (disabled under three layers) is not clicked"
+      "status": "covered"
     },
     {
       "id": "props.boolean",
@@ -1531,10 +1614,10 @@
       "surface": "panel",
       "defined": "apps/svg/src/components/PropertiesPanel/PropertiesPanel.svelte",
       "tests": [
+        "apps/svg/src/hooks/edit-commands.test.ts › the Properties boolean buttons combine the selection like the Edit menu",
         "apps/svg/src/components/PropertiesPanel/PropertiesPanel.test.ts › the boolean buttons are disabled with fewer than two shapes and say why"
       ],
-      "status": "partial",
-      "note": "the disabled state is checked; the buttons run booleanSelection like the Edit menu, whose results are in menu.edit.*",
+      "status": "covered",
       "manual": true
     },
     {
@@ -1542,8 +1625,10 @@
       "label": "Opacity",
       "surface": "panel",
       "defined": "apps/svg/src/components/PropertiesPanel/PropertiesPanel.svelte",
-      "tests": [],
-      "status": "missing",
+      "tests": [
+        "apps/svg/src/components/PropertiesPanel/PropertiesPanel.edits.test.ts › Opacity takes a percentage"
+      ],
+      "status": "covered",
       "manual": true
     },
     {
@@ -1551,9 +1636,10 @@
       "label": "Fill colour / gradient",
       "surface": "panel",
       "defined": "apps/svg/src/components/PropertiesPanel/PropertiesPanel.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "no test edits a layer fill through the panel",
+      "tests": [
+        "apps/svg/src/components/PropertiesPanel/PropertiesPanel.edits.test.ts › the Fill picker sets a colour by hex or swatch, a gradient with stops, or none"
+      ],
+      "status": "covered",
       "manual": true
     },
     {
@@ -1562,10 +1648,10 @@
       "surface": "panel",
       "defined": "apps/svg/src/components/PropertiesPanel/PropertiesPanel.svelte",
       "tests": [
+        "apps/svg/src/components/PropertiesPanel/PropertiesPanel.edits.test.ts › stroke width, dash offset, cap, join and dash, then Remove stroke",
         "apps/svg/src/components/PropertiesPanel/PropertiesPanel.test.ts › Add stroke gives a dark stroke"
       ],
-      "status": "partial",
-      "note": "Add stroke is checked; Remove stroke is not",
+      "status": "covered",
       "manual": true
     },
     {
@@ -1573,17 +1659,22 @@
       "label": "Stroke colour, width, dash, dash offset, cap and join",
       "surface": "panel",
       "defined": "apps/svg/src/components/PropertiesPanel/PropertiesPanel.svelte",
-      "tests": [],
-      "status": "missing",
+      "tests": [
+        "apps/svg/src/components/PropertiesPanel/PropertiesPanel.edits.test.ts › stroke width, dash offset, cap, join and dash, then Remove stroke",
+        "apps/svg/src/components/PropertiesPanel/PropertiesPanel.edits.test.ts › the Stroke picker sets the stroke colour"
+      ],
+      "status": "covered",
       "manual": true
     },
     {
       "id": "props.shapeGeometry",
-      "label": "Corner radius, radius X/Y, polygon points",
+      "label": "Corner radius; ellipse radius X and Y",
       "surface": "panel",
       "defined": "apps/svg/src/components/PropertiesPanel/PropertiesPanel.svelte",
-      "tests": [],
-      "status": "missing",
+      "tests": [
+        "apps/svg/src/components/PropertiesPanel/PropertiesPanel.edits.test.ts › Radius rounds a rectangle; Radius X and Y size an ellipse"
+      ],
+      "status": "covered",
       "manual": true
     },
     {
@@ -1592,10 +1683,10 @@
       "surface": "panel",
       "defined": "apps/svg/src/components/PropertiesPanel/PropertiesPanel.svelte",
       "tests": [
+        "apps/svg/src/components/PropertiesPanel/PropertiesPanel.edits.test.ts › a text layer takes its content and size",
         "apps/svg/src/components/PropertiesPanel/PropertiesPanel.test.ts › weight is Regular or Bold and alignment is Left, Center or Right"
       ],
-      "status": "partial",
-      "note": "weight and alignment are checked; content and size are not",
+      "status": "covered",
       "manual": true
     },
     {
@@ -1626,10 +1717,10 @@
       "surface": "panel",
       "defined": "apps/svg/src/components/PropertiesPanel/KeyframeButton.svelte",
       "tests": [
+        "apps/svg/src/components/PropertiesPanel/PropertiesPanel.edits.test.ts › in Animate a property's keyframe button keys it at the playhead",
         "apps/svg/src/components/PropertiesPanel/BoneSection.test.ts › keys X, Y and rotation with the keyframe buttons in Animate mode"
       ],
-      "status": "partial",
-      "note": "checked for bone fields; the keyframe button of a layer property is not",
+      "status": "covered",
       "manual": true
     },
     {
@@ -1637,8 +1728,10 @@
       "label": "Apply (foreign element markup)",
       "surface": "panel",
       "defined": "apps/svg/src/components/PropertiesPanel/ForeignSection.svelte",
-      "tests": [],
-      "status": "missing",
+      "tests": [
+        "apps/svg/src/components/PropertiesPanel/PropertiesPanel.edits.test.ts › a foreign element applies edited markup, sanitised"
+      ],
+      "status": "covered",
       "manual": true
     },
     {
@@ -1647,10 +1740,10 @@
       "surface": "panel",
       "defined": "apps/svg/src/components/PropertiesPanel/PathSection.svelte",
       "tests": [
+        "apps/svg/src/hooks/node-tool.test.ts › Properties › Path sets the point type, adds, deletes, closes and opens",
         "apps/svg/src/store/node-edit-actions.test.ts › changes the kind of every selected anchor"
       ],
-      "status": "partial",
-      "note": "the action is checked; the panel buttons are only checked for labels",
+      "status": "covered",
       "manual": true
     },
     {
@@ -1659,10 +1752,10 @@
       "surface": "panel",
       "defined": "apps/svg/src/components/PropertiesPanel/PathSection.svelte",
       "tests": [
+        "apps/svg/src/hooks/node-tool.test.ts › Properties › Path sets the point type, adds, deletes, closes and opens",
         "apps/svg/src/store/node-edit-actions.test.ts › adds a midpoint between every pair of adjacent selected anchors, in one entry"
       ],
-      "status": "partial",
-      "note": "the action is checked; the button is only checked disabled",
+      "status": "covered",
       "manual": true
     },
     {
@@ -1671,10 +1764,10 @@
       "surface": "panel",
       "defined": "apps/svg/src/components/PropertiesPanel/PathSection.svelte",
       "tests": [
+        "apps/svg/src/hooks/node-tool.test.ts › Properties › Path sets the point type, adds, deletes, closes and opens",
         "apps/svg/src/store/node-edit-actions.test.ts › deletes the selected anchors and drops them from the selection"
       ],
-      "status": "partial",
-      "note": "the action is checked; the button is not clicked",
+      "status": "covered",
       "manual": true
     },
     {
@@ -1683,10 +1776,10 @@
       "surface": "panel",
       "defined": "apps/svg/src/components/PropertiesPanel/PathSection.svelte",
       "tests": [
+        "apps/svg/src/hooks/node-tool.test.ts › Properties › Path sets the point type, adds, deletes, closes and opens",
         "apps/svg/src/store/node-edit-actions.test.ts › closes and reopens the subpaths that hold a selected anchor"
       ],
-      "status": "partial",
-      "note": "the action is checked; the button is not clicked",
+      "status": "covered",
       "manual": true
     },
     {
@@ -1694,8 +1787,10 @@
       "label": "Anchor X / Y",
       "surface": "panel",
       "defined": "apps/svg/src/components/PropertiesPanel/PathSection.svelte",
-      "tests": [],
-      "status": "missing",
+      "tests": [
+        "apps/svg/src/hooks/node-tool.test.ts › Properties › Path sets the point type, adds, deletes, closes and opens"
+      ],
+      "status": "covered",
       "manual": true
     },
     {
@@ -1703,8 +1798,10 @@
       "label": "Paint type (solid / gradient / none)",
       "surface": "dialog",
       "defined": "apps/svg/src/components/ColorPicker/ColorPicker.svelte",
-      "tests": [],
-      "status": "missing",
+      "tests": [
+        "apps/svg/src/components/PropertiesPanel/PropertiesPanel.edits.test.ts › the Fill picker sets a colour by hex or swatch, a gradient with stops, or none"
+      ],
+      "status": "covered",
       "manual": true
     },
     {
@@ -1712,8 +1809,10 @@
       "label": "Gradient stops: select, add, remove, colour",
       "surface": "dialog",
       "defined": "apps/svg/src/components/ColorPicker/ColorPicker.svelte",
-      "tests": [],
-      "status": "missing",
+      "tests": [
+        "apps/svg/src/components/PropertiesPanel/PropertiesPanel.edits.test.ts › the Fill picker sets a colour by hex or swatch, a gradient with stops, or none"
+      ],
+      "status": "covered",
       "manual": true
     },
     {
@@ -1733,8 +1832,11 @@
       "label": "Colour field, hue, alpha, hex and swatches",
       "surface": "dialog",
       "defined": "apps/svg/src/components/ColorPicker/ColorControls.svelte",
-      "tests": [],
-      "status": "missing",
+      "tests": [
+        "apps/svg/src/components/PropertiesPanel/PropertiesPanel.edits.test.ts › the Fill picker sets a colour by hex or swatch, a gradient with stops, or none",
+        "apps/svg/src/components/PropertiesPanel/PropertiesPanel.edits.test.ts › the colour field, hue and alpha sliders set the fill colour"
+      ],
+      "status": "covered",
       "manual": true
     },
     {
@@ -1845,9 +1947,10 @@
       "label": "Go to start",
       "surface": "timeline",
       "defined": "apps/svg/src/components/Timeline/TransportBar.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "the button is not clicked (seek(0) is covered in the playback store)",
+      "tests": [
+        "apps/svg/src/components/Timeline/Timeline.edits.test.ts › the transport buttons rewind, play and pause, loop and switch auto-key"
+      ],
+      "status": "covered",
       "manual": true
     },
     {
@@ -1856,10 +1959,10 @@
       "surface": "timeline",
       "defined": "apps/svg/src/components/Timeline/TransportBar.svelte",
       "tests": [
+        "apps/svg/src/components/Timeline/Timeline.edits.test.ts › the transport buttons rewind, play and pause, loop and switch auto-key",
         "apps/svg/src/store/playback.test.ts › plays, pauses, seeks safely, and sets looping"
       ],
-      "status": "partial",
-      "note": "the store is checked; the button (and its rewind at the end) is not clicked",
+      "status": "covered",
       "manual": true
     },
     {
@@ -1868,10 +1971,10 @@
       "surface": "timeline",
       "defined": "apps/svg/src/components/Timeline/TransportBar.svelte",
       "tests": [
+        "apps/svg/src/components/Timeline/Timeline.edits.test.ts › the transport buttons rewind, play and pause, loop and switch auto-key",
         "apps/svg/src/store/playback.test.ts › plays, pauses, seeks safely, and sets looping"
       ],
-      "status": "partial",
-      "note": "setLoop is checked; the button is not clicked",
+      "status": "covered",
       "manual": true
     },
     {
@@ -1880,11 +1983,11 @@
       "surface": "timeline",
       "defined": "apps/svg/src/components/Timeline/TransportBar.svelte",
       "tests": [
+        "apps/svg/src/components/Timeline/Timeline.edits.test.ts › the transport buttons rewind, play and pause, loop and switch auto-key",
         "apps/svg/src/components/Timeline/Timeline.ux.test.ts › the auto-key button shows its label",
         "apps/svg/src/store/animation-interceptor.test.ts › creates a track when auto-key is enabled"
       ],
-      "status": "partial",
-      "note": "the label and the auto-key effect are checked; clicking the button to turn it on or off is not",
+      "status": "covered",
       "manual": true
     },
     {
@@ -1893,10 +1996,10 @@
       "surface": "timeline",
       "defined": "apps/svg/src/components/Timeline/TransportBar.svelte",
       "tests": [
+        "apps/svg/src/components/Timeline/Timeline.edits.test.ts › Duration and Frame rate take a typed value on Enter, as undoable steps",
         "apps/svg/src/store/timeline-commands.test.ts › updates frame rate and duration through undoable commands"
       ],
-      "status": "partial",
-      "note": "the commands are checked; typing in the fields is not",
+      "status": "covered",
       "manual": true
     },
     {
@@ -1938,10 +2041,10 @@
       "surface": "timeline",
       "defined": "apps/svg/src/components/Timeline/Timeline.svelte",
       "tests": [
+        "apps/svg/src/components/Timeline/Timeline.edits.test.ts › a layer row's disclosure shows and hides its tracks",
         "apps/svg/src/components/Timeline/Timeline.bones.test.ts › lists bones with the bone glyph; selecting a bone reveals its rows"
       ],
-      "status": "partial",
-      "note": "selecting a bone reveals its rows; the expand button is not clicked",
+      "status": "covered",
       "manual": true
     },
     {
@@ -1950,11 +2053,11 @@
       "surface": "timeline",
       "defined": "apps/svg/src/components/Timeline/Timeline.svelte",
       "tests": [
+        "apps/svg/src/components/Timeline/Timeline.edits.test.ts › dragging a keyframe retimes it to a frame; Alt leaves the frame grid",
         "apps/svg/src/store/track-commands.test.ts › moves keyframes, clamps at zero, and replaces destination collisions",
         "apps/svg/src/components/Timeline/helpers.test.ts › snaps retiming to the frame grid and nearby keyframes"
       ],
-      "status": "partial",
-      "note": "the command and the snapping are checked; a pointer drag on a keyframe is not",
+      "status": "covered",
       "manual": true
     },
     {
@@ -1975,10 +2078,10 @@
       "surface": "timeline",
       "defined": "apps/svg/src/components/Timeline/Timeline.svelte",
       "tests": [
+        "apps/svg/src/components/Timeline/Timeline.edits.test.ts › the keyframe menu deletes keys and sets Linear and preset easings",
         "apps/svg/src/components/Timeline/Timeline.bones.test.ts › moves, copies and deletes bone keys like any other"
       ],
-      "status": "partial",
-      "note": "the Delete key is checked; the context menu Delete is not clicked",
+      "status": "covered",
       "manual": true
     },
     {
@@ -1987,11 +2090,11 @@
       "surface": "timeline",
       "defined": "apps/svg/src/components/Timeline/Timeline.svelte",
       "tests": [
+        "apps/svg/src/components/Timeline/Timeline.edits.test.ts › the keyframe menu deletes keys and sets Linear and preset easings",
         "apps/svg/src/components/Timeline/Timeline.ux.test.ts › the easing label on a segment opens the easing menu",
         "apps/svg/src/store/track-commands.test.ts › sets easing across tracks and restores it through undo"
       ],
-      "status": "partial",
-      "note": "the menu opens and the command is checked; choosing an entry from the menu is not",
+      "status": "covered",
       "manual": true
     },
     {
@@ -1999,9 +2102,10 @@
       "label": "Custom easing editor",
       "surface": "dialog",
       "defined": "apps/svg/src/components/EasingEditor/EasingEditor.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "no test drags a handle or types a value in the easing editor and checks the keyframe",
+      "tests": [
+        "apps/svg/src/components/Timeline/Timeline.edits.test.ts › Custom… opens the easing editor, whose numbers and presets set the easing"
+      ],
+      "status": "covered",
       "manual": true
     },
     {
@@ -2009,8 +2113,10 @@
       "label": "Escape clears the keyframe selection",
       "surface": "timeline",
       "defined": "apps/svg/src/components/Timeline/Timeline.svelte",
-      "tests": [],
-      "status": "missing",
+      "tests": [
+        "apps/svg/src/components/Timeline/Timeline.edits.test.ts › Escape clears the keyframe selection"
+      ],
+      "status": "covered",
       "manual": true
     },
     {
@@ -2149,10 +2255,10 @@
       "surface": "dialog",
       "defined": "apps/svg/src/components/ExportDialog/ExportDialog.svelte",
       "tests": [
+        "apps/svg/src/components/ExportDialog/ExportDialog.options.test.ts › a typed file name is the saved name, with the extension added",
         "apps/svg/src/components/ExportDialog/ExportDialog.test.ts › the export file name is the tab's name, with -animated for the animated SVG"
       ],
-      "status": "partial",
-      "note": "the default name is checked; a typed name reaching the saved file is not",
+      "status": "covered",
       "manual": true
     },
     {
@@ -2161,10 +2267,11 @@
       "surface": "dialog",
       "defined": "apps/svg/src/components/ExportDialog/ExportDialog.svelte",
       "tests": [
+        "apps/svg/src/components/ExportDialog/ExportDialog.options.test.ts › PNG takes the chosen scale and the project, transparent or a custom background",
+        "apps/svg/src/components/ExportDialog/ExportDialog.test.ts › the dialog offers video, GIF and frame sequence for an animated document",
         "apps/svg/src/io/png-export.test.ts › multiplies the project size by the scale factor"
       ],
-      "status": "partial",
-      "note": "the exporter is checked; choosing 2× in the dialog and checking the PNG size is not",
+      "status": "covered",
       "manual": true
     },
     {
@@ -2173,11 +2280,11 @@
       "surface": "dialog",
       "defined": "apps/svg/src/components/ExportDialog/ExportDialog.svelte",
       "tests": [
+        "apps/svg/src/components/ExportDialog/ExportDialog.options.test.ts › PNG takes the chosen scale and the project, transparent or a custom background",
         "apps/svg/src/io/png-export.test.ts › keeps frames transparent when no background is requested",
         "apps/svg/src/io/png-export.test.ts › paints the requested background behind the scene"
       ],
-      "status": "partial",
-      "note": "the exporter is checked; the dialog select and custom colour are not",
+      "status": "covered",
       "manual": true
     },
     {
@@ -2186,10 +2293,10 @@
       "surface": "dialog",
       "defined": "apps/svg/src/components/ExportDialog/ExportDialog.svelte",
       "tests": [
+        "apps/svg/src/components/ExportDialog/ExportDialog.test.ts › the dialog offers video, GIF and frame sequence for an animated document",
         "apps/svg/src/mount-export.test.ts › a headless SVG export passes the chosen settings to the encoder"
       ],
-      "status": "partial",
-      "note": "settings through exportAs are checked; the dialog field is not",
+      "status": "covered",
       "manual": true
     },
     {
@@ -2198,11 +2305,11 @@
       "surface": "dialog",
       "defined": "apps/svg/src/components/ExportDialog/ExportDialog.svelte",
       "tests": [
+        "apps/svg/src/components/ExportDialog/ExportDialog.options.test.ts › Loop animation off writes an animation that plays once",
         "apps/svg/src/io/animated-svg-export.test.ts › uses spline SMIL for compatible path data and honors loop versus one-shot export",
         "apps/svg/src/dotlottie.test.ts › the dotLottie manifest says whether the animation loops"
       ],
-      "status": "partial",
-      "note": "the writers are checked; the dialog checkbox is not",
+      "status": "covered",
       "manual": true
     },
     {
@@ -2210,9 +2317,10 @@
       "label": "Copy (SVG markup)",
       "surface": "dialog",
       "defined": "apps/svg/src/components/ExportDialog/ExportDialog.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "no test checks what Copy puts on the clipboard",
+      "tests": [
+        "apps/svg/src/components/ExportDialog/ExportDialog.options.test.ts › Copy to clipboard puts the SVG markup on the clipboard"
+      ],
+      "status": "covered",
       "manual": true
     },
     {
@@ -2231,9 +2339,10 @@
       "label": "Cancel a running export",
       "surface": "dialog",
       "defined": "apps/svg/src/components/ExportDialog/ExportDialog.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "aborting a video or GIF export is not tested",
+      "tests": [
+        "apps/svg/src/components/ExportDialog/ExportDialog.test.ts › export shows frame progress and Cancel saves nothing"
+      ],
+      "status": "covered",
       "manual": true
     },
     {
@@ -2241,8 +2350,10 @@
       "label": "Close",
       "surface": "dialog",
       "defined": "apps/svg/src/components/ExportDialog/ExportDialog.svelte",
-      "tests": [],
-      "status": "missing",
+      "tests": [
+        "apps/svg/src/components/ExportDialog/ExportDialog.options.test.ts › Close, Escape and a press on the backdrop close the dialog"
+      ],
+      "status": "covered",
       "manual": true
     },
     {
@@ -2286,6 +2397,54 @@
       "tests": [
         "e2e/web/svg-assets.spec.ts › a library asset inserts natively and opens rigged",
         "e2e/web/svg.spec.ts › File › New from asset in the SVG Vector editor opens an asset in a new SVG tab"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "assetsDialog.open",
+      "label": "File › New from asset… / Home SVG Vector card",
+      "surface": "dialog",
+      "defined": "apps/web/src/components/SvgAssetsDialog.svelte",
+      "tests": [
+        "apps/web/tests/components/svg-assets-dialog.test.ts › the dialog opens modally, and a pick opens the asset in a new SVG tab and closes it",
+        "e2e/web/svg.spec.ts › File › New from asset in the SVG Vector editor opens an asset in a new SVG tab",
+        "e2e/web/svg-assets.spec.ts › Home's SVG Vector card counts assets and opens them"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "assetsDialog.pick",
+      "label": "Pick an asset: open it in a new SVG tab",
+      "surface": "dialog",
+      "defined": "apps/web/src/components/SvgAssetsDialog.svelte",
+      "tests": [
+        "apps/web/tests/components/svg-assets-dialog.test.ts › the dialog opens modally, and a pick opens the asset in a new SVG tab and closes it",
+        "apps/web/tests/svg-assets.test.ts › New from asset opens an asset in a new SVG tab"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "assetsDialog.pickFailed",
+      "label": "A pick that cannot be fetched",
+      "surface": "dialog",
+      "defined": "apps/web/src/components/SvgAssetsDialog.svelte",
+      "tests": [
+        "apps/web/tests/components/svg-assets-dialog.test.ts › a pick that fails says so and keeps the dialog open",
+        "apps/web/tests/svg-assets.test.ts › an asset that cannot be fetched opens nothing"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "assetsDialog.close",
+      "label": "Close / backdrop",
+      "surface": "dialog",
+      "defined": "apps/web/src/components/SvgAssetsDialog.svelte",
+      "tests": [
+        "apps/web/tests/components/svg-assets-dialog.test.ts › Close and a click on the backdrop close the dialog"
       ],
       "status": "covered",
       "manual": true

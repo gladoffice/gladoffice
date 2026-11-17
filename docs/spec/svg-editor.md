@@ -269,6 +269,9 @@ Alpha ships it on, with no Preview label. With it off:
   angle sets the gradient's line (`from`, `to`, the model is unchanged) through the
   centre of the shape's own box, as long as the box's extent in that direction; without
   a box (the artboard background) it turns the current line about its middle.
+- **Gradient stops:** **+ Stop** adds a stop at 50 % in the current colour and selects it,
+  so the Stop field and the colour controls then edit the new stop; **Remove** takes the
+  selected stop away while more than two are left.
 - **Path points:** the Node tool's rail icon is Lucide `spline-pointer` (an arrow on a
   curve), so it is not mistaken for the Pen. In Properties › Path the point type is a
   labelled segmented control: Corner, Smooth, Symmetric.
@@ -1042,6 +1045,7 @@ converts text to outlines or keeps font names`
 - `weight is Regular or Bold and alignment is Left, Center or Right`
 - `the gradient angle sets from and to across the shape's box`
 - `a gradient angle preset turns the line`
+- `the Fill picker sets a colour by hex or swatch, a gradient with stops, or none`
 - `the canvas shows no focus ring after a press`
 - `the Node tool wears the spline pointer and point types are labelled`
 - `distribute shows disabled with two layers`
