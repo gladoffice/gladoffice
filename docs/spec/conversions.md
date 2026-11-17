@@ -821,6 +821,12 @@ it as `via: 'export'` and the AI's export and the workspace control reach it too
     CSS px, a PDF page at 72 dpi);
   - `epub`: Table of contents **on** or off.
   A value that is not one of the choices (or outside 1–100) takes the start value.
+- The headless EPUB (Docs, Code & Text) takes its title from the first heading, else the
+  file name; the menus keep the file name. Table of contents off leaves the book's
+  navigation listing only its chapters (an EPUB always has one).
+- The headless video's Resolution is the output height and the GIF's Width the output width
+  (the dialog's size number is the frame's short side); seconds per page (5), sound and
+  captions take the dialog's defaults.
 - **Several pictures from one file.** A page-image target (`jpeg` of Slides, Design and PDF;
   `svg` of Slides and Design) writes every page or slide as its own picture, all in one zip
   per source file (`deck-1.jpg`, `deck-2.jpg` …), even for one page. An HTML export that the

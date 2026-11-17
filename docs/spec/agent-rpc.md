@@ -422,12 +422,17 @@ Hooks:
 - **Exports**, each through the editor's own Export action with the file handed back
   instead of written; long ones report per page:
 
-  | Editor         | `exportFormats`                                                                                                                   | The same action as                 |
-  | -------------- | --------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- |
-  | Slides, Design | `pdf` (every page), `png` (the current page)                                                                                      | the Export dialog                  |
-  | Docs           | `pdf`, `images` (every page as a PNG in a ZIP; one PNG for one page), `html` (the standalone page)                                | File › Export (`exportFile`)       |
-  | Sheets         | `pdf`, `csv`, `tsv` (the active sheet, as the File menu writes it)                                                                | File › Export PDF, CSV, TSV        |
-  | PDF            | `docx`, `xlsx`, `pptx` (the browser converter), `images` (every page at 150 dpi, ZIP or one PNG), `png` (the current page), `txt` | the Convert tab (`convertActions`) |
+  | Editor | `exportFormats` | The same action as |
+  | --- | --- | --- |
+  | Slides, Design | `pdf` (every page), `png` (the current page), `zip` (every page as PNG), `jpeg` and `svg` (every page, one ZIP), `html`, `mp4`, `webm`, `gif` (decks, designs and videos), `glad` (a deck opened from PowerPoint), and `handouts`, `pptx`, `docx` by document kind | the Export dialog |
+  | Docs | `pdf`, `images` (every page as a PNG in a ZIP; one PNG for one page), `html` (the standalone page), `epub` | File › Export (`exportFile`) |
+  | Sheets | `pdf`, `csv`, `tsv` (the active sheet, as the File menu writes it) | File › Export PDF, CSV, TSV |
+  | PDF | `docx`, `xlsx`, `pptx` (the browser converter), `images` (every page at 150 dpi, ZIP or one PNG), `jpeg` (every page, one ZIP), `png` (the current page), `txt` | the Convert tab (`convertActions`) |
+  | Code & Text | `docx` (Markdown, HTML), `epub` (Markdown) | Export to Word, Export to EPUB |
+  | SVG Vector | `lottie`, `dotlottie`, `mp4`, `webm`, `gif` | the Export dialog |
+
+  `exportAs` takes `settings` (`@gladoffice/platform/export-settings`): a dialog export's
+  options, the rest at their defaults (conversions.md 10.7).
 
   Docs' Markdown, text, RTF, ODT, DOC and Word variants, and Sheets' xls and ods, are
   their Save As conversions (`via: "convert"`).
