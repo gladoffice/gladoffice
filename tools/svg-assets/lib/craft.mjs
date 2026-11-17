@@ -12,7 +12,7 @@ import { descendants } from './xml.mjs'
 
 /** Hand length ÷ head height (realistic 0.75–0.85; drawn hands measure smaller), cartoon. */
 const HAND_RANGE = [0.4, 0.95]
-const HAND_CARTOON = [0.2, 0.7]
+const HAND_CARTOON = [0.45, 0.6]
 /** Shaded-game heads carry helmets, hoods and hats, which inflate the measured head. */
 const HAND_SHADED = [0.25, 0.95]
 /** A hanging hand's gap from the body, as a share of the head's width (front views). */

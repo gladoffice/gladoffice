@@ -483,7 +483,9 @@ animals-dog-trot-flat-cut.svg`) ships per-asset overrides for the poses it uses.
   fantasy classes exempt): a hand (wrist to fingertips, as drawn) is about 0.75–0.85 × the
   head's height in realistic figures, the palm in proportion (`hand-size`: 0.4–0.95 as
   measured, 0.25–0.95 in shaded-game, whose helmets and hoods enlarge the measured head,
-  0.2–0.7 in rounded-cartoon); at rest the hands hang close to the body, in a front view
+  0.45–0.60 in rounded-cartoon, GUIDE-v2's cartoon row: wrist to fingertip,
+  forward of the wrist, so a root hidden under the sleeve does not count; Dot's P3
+  report, 2026-11-17); at rest the hands hang close to the body, in a front view
   within 0.15 of the head's width of the body (`hand-hang`); in a front view the
   shoulders are about 2–2.5 head widths for adults (`shoulder-width`: 1.8–2.6, children
   1.4–2.3, rounded-cartoon 1.1–2.0). Calibration: the two A/B presenters the owner called
@@ -1030,6 +1032,7 @@ library names get zh-TW once translated, git-ignored`.
 - `a character-large or character-small humanoid fills the box instead of 2 mm per unit`
 - `shaded-outline warns on a hard contour of dark strokes`
 - `cartoon-outline warns when rounded-cartoon parts lose their dark outline`
+- `rounded-cartoon hands are 0.45–0.60 head heights from wrist to fingertip`
 - `posing an asset rotates each bone group about its pivot down the chain`
 - `a folder report lists every asset with its verdict`
 - `the rig files are consistent: parents exist, no cycles, poses name known bones`

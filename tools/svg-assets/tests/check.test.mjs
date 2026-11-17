@@ -700,3 +700,12 @@ test('cartoon-outline warns when rounded-cartoon parts lose their dark outline',
   )
   assert.ok(!checkAsset(shadow, file).warnings.some((w) => w.rule === 'cartoon-outline'))
 })
+
+test('rounded-cartoon hands are 0.45–0.60 head heights from wrist to fingertip', () => {
+  // Dot's P3 receptionist before and after its hand fix (owner, 2026-11-17).
+  const file = 'people-receptionist-rounded-cartoon.svg'
+  const read = (dir) =>
+    readFileSync(new URL(`./fixtures/hands/${dir}/${file}`, import.meta.url), 'utf8')
+  assert.ok(checkAsset(read('short'), file).warnings.some((w) => w.rule === 'hand-size'))
+  assert.ok(!checkAsset(read('fixed'), file).warnings.some((w) => w.rule === 'hand-size'))
+})
