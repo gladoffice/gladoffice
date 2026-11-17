@@ -465,10 +465,11 @@
       "surface": "ribbon",
       "defined": "apps/pdf/src/app/components/ribbon/tabs/",
       "tests": [
-        "apps/pdf/tests/engine/forms.test.ts › fills, updates, resets, imports/exports XFDF and flattens"
+        "apps/pdf/tests/engine/forms.test.ts › fills, updates, resets, imports/exports XFDF and flattens",
+        "apps/pdf/tests/app/cov-forms-fill.test.ts › Import data applies XFDF values from the picked file",
+        "apps/pdf/tests/app/cov-forms-fill.test.ts › Import data with a cancelled picker changes nothing"
       ],
-      "status": "partial",
-      "note": "Only the engine importXfdf(doc, xml) is asserted; formActions.importXfdf (file picker, recalculation, applied-count toast, undo of the import) is never run."
+      "status": "covered"
     },
     {
       "id": "ribbon.forms.exportData",
@@ -651,10 +652,10 @@
       "surface": "ribbon",
       "defined": "apps/pdf/src/app/components/ribbon/tabs/",
       "tests": [
-        "apps/pdf/tests/app/form-completion.test.ts › PDF Previous and Next field wrap through document order and focus a virtualized target"
+        "apps/pdf/tests/app/form-completion.test.ts › PDF Previous and Next field wrap through document order and focus a virtualized target",
+        "apps/pdf/tests/app/cov-forms-fill.test.ts › Home > Fill moves to the first field of a form and picks the Text box tool"
       ],
-      "status": "partial",
-      "note": "formActions.nextField is asserted (as forms-fill.next); the fallback on a PDF without fields (switch to the Text box tool) and the home-fill button itself are never tested."
+      "status": "covered"
     },
     {
       "id": "ribbon.home.sign",
@@ -906,9 +907,10 @@
       "label": "Colour",
       "surface": "ribbon",
       "defined": "apps/pdf/src/app/components/ribbon/tabs/",
-      "tests": [],
-      "status": "missing",
-      "note": "No test sets the highlight colour and checks the colour of a new highlight; page-layers only checks the selection preview uses the default colour."
+      "tests": [
+        "apps/pdf/tests/app/cov-review-style.test.ts › ribbon highlight colour and opacity reach a new highlight"
+      ],
+      "status": "covered"
     },
     {
       "id": "ribbon.compare.title",
@@ -942,18 +944,21 @@
       "label": "Stroke",
       "surface": "ribbon",
       "defined": "apps/pdf/src/app/components/ribbon/tabs/",
-      "tests": [],
-      "status": "missing",
-      "note": "setStyle({strokeColor}) is never followed by a check of a new shape/markup colour."
+      "tests": [
+        "apps/pdf/tests/app/cov-review-style.test.ts › ribbon stroke, fill, width and opacity reach a new rectangle"
+      ],
+      "status": "covered"
     },
     {
       "id": "ribbon.review.fill",
       "label": "Fill",
       "surface": "ribbon",
       "defined": "apps/pdf/src/app/components/ribbon/tabs/",
-      "tests": [],
-      "status": "missing",
-      "note": "setStyle({fillColor}) is never followed by a check of a new shape interiorColor or text-box fill (ribbon.test only checks the ColorButton swatch)."
+      "tests": [
+        "apps/pdf/tests/app/cov-review-style.test.ts › ribbon stroke, fill, width and opacity reach a new rectangle",
+        "apps/pdf/tests/app/cov-review-style.test.ts › ribbon no fill clears the default fill"
+      ],
+      "status": "covered"
     },
     {
       "id": "tool.field-text",
@@ -981,10 +986,10 @@
       "surface": "ribbon",
       "defined": "apps/pdf/src/app/components/ribbon/tabs/",
       "tests": [
-        "apps/pdf/tests/engine/forms.test.ts › creates every field type, saves and reads back"
+        "apps/pdf/tests/engine/forms.test.ts › creates every field type, saves and reads back",
+        "apps/pdf/tests/app/cov-forms-fields.test.ts › radio button tool places 14pt radios that join one group"
       ],
-      "status": "partial",
-      "note": "Only engine createField for a radio; the tool placement (default rect, joining an existing radio group with ChoiceN export values) is untested."
+      "status": "covered"
     },
     {
       "id": "tool.field-combo",
@@ -993,10 +998,10 @@
       "defined": "apps/pdf/src/app/components/ribbon/tabs/",
       "tests": [
         "apps/pdf/tests/app/pdf-agent-form-fields.test.ts › PDF agent creates form fields through the form commands",
-        "apps/pdf/tests/engine/forms.test.ts › creates every field type, saves and reads back"
+        "apps/pdf/tests/engine/forms.test.ts › creates every field type, saves and reads back",
+        "apps/pdf/tests/app/cov-forms-fields.test.ts › combo box, list box and button tools place default-size fields"
       ],
-      "status": "partial",
-      "note": "formActions.create with a combo box is asserted via the agent op; the tool placement with default Option 1-3 is untested."
+      "status": "covered"
     },
     {
       "id": "tool.field-list",
@@ -1004,10 +1009,11 @@
       "surface": "ribbon",
       "defined": "apps/pdf/src/app/components/ribbon/tabs/",
       "tests": [
-        "apps/pdf/tests/engine/forms.test.ts › creates every field type, saves and reads back"
+        "apps/pdf/tests/engine/forms.test.ts › creates every field type, saves and reads back",
+        "apps/pdf/tests/app/cov-forms-fields.test.ts › combo box, list box and button tools place default-size fields",
+        "apps/pdf/tests/app/cov-forms-fields.test.ts › a dragged field tool uses the dragged rectangle"
       ],
-      "status": "partial",
-      "note": "Only engine createField for a list box; tool placement through formActions.create is untested."
+      "status": "covered"
     },
     {
       "id": "tool.field-button",
@@ -1015,10 +1021,10 @@
       "surface": "ribbon",
       "defined": "apps/pdf/src/app/components/ribbon/tabs/",
       "tests": [
-        "apps/pdf/tests/engine/forms.test.ts › creates every field type, saves and reads back"
+        "apps/pdf/tests/engine/forms.test.ts › creates every field type, saves and reads back",
+        "apps/pdf/tests/app/cov-forms-fields.test.ts › combo box, list box and button tools place default-size fields"
       ],
-      "status": "partial",
-      "note": "Only engine createField for a push button; tool placement (value \"Button\") is untested."
+      "status": "covered"
     },
     {
       "id": "tool.field-signature",
@@ -1027,10 +1033,10 @@
       "defined": "apps/pdf/src/app/components/ribbon/tabs/",
       "tests": [
         "apps/pdf/tests/app/pdf-agent-form-fields.test.ts › PDF agent creates form fields through the form commands",
-        "apps/pdf/tests/engine/sign.test.ts › adds an unsigned signature field the forms engine can read"
+        "apps/pdf/tests/engine/sign.test.ts › adds an unsigned signature field the forms engine can read",
+        "apps/pdf/tests/app/cov-forms-fields.test.ts › signature field tool places an unsigned SignatureN field"
       ],
-      "status": "partial",
-      "note": "formActions.createSignatureField is asserted via the agent op with an explicit name; tool placement (default rect, default SignatureN name) is untested."
+      "status": "covered"
     },
     {
       "id": "tool.sign",
@@ -1081,19 +1087,20 @@
       "defined": "apps/pdf/src/app/components/ribbon/tabs/",
       "tests": [
         "apps/pdf/tests/app/pdf-agent-markup.test.ts › PDF agent markup picks one occurrence",
-        "apps/pdf/tests/engine/annots.test.ts › creates every supported subtype and reads it back after a save"
+        "apps/pdf/tests/engine/annots.test.ts › creates every supported subtype and reads it back after a save",
+        "apps/pdf/tests/app/cov-review-tools.test.ts › underline, strikeout and squiggly tools mark the dragged text"
       ],
-      "status": "partial",
-      "note": "Underline annotations are asserted only via the agent markup op and engine; the tool is never selected, so the TextLayer drag path with strokeColor is not run for it."
+      "status": "covered"
     },
     {
       "id": "tool.strikeout",
       "label": "Strikeout",
       "surface": "ribbon",
       "defined": "apps/pdf/src/app/components/ribbon/tabs/",
-      "tests": [],
-      "status": "missing",
-      "note": "No test creates and asserts a StrikeOut annotation (the agent test only uses strikeout in a refused call)."
+      "tests": [
+        "apps/pdf/tests/app/cov-review-tools.test.ts › underline, strikeout and squiggly tools mark the dragged text"
+      ],
+      "status": "covered"
     },
     {
       "id": "tool.squiggly",
@@ -1101,10 +1108,10 @@
       "surface": "ribbon",
       "defined": "apps/pdf/src/app/components/ribbon/tabs/",
       "tests": [
-        "apps/pdf/tests/app/pdf-agent-markup.test.ts › PDF agent marks exactly the captured selection"
+        "apps/pdf/tests/app/pdf-agent-markup.test.ts › PDF agent marks exactly the captured selection",
+        "apps/pdf/tests/app/cov-review-tools.test.ts › underline, strikeout and squiggly tools mark the dragged text"
       ],
-      "status": "partial",
-      "note": "Squiggly is asserted only via the agent selection op; the ribbon tool path is not run."
+      "status": "covered"
     },
     {
       "id": "tool.note",
@@ -1123,19 +1130,20 @@
       "defined": "apps/pdf/src/app/components/ribbon/tabs/",
       "tests": [
         "apps/pdf/tests/app/pdf-agent-markup.test.ts › PDF agent draws shapes, text boxes and stamps and removes a named annotation",
-        "apps/pdf/tests/engine/annots.test.ts › creates every supported subtype and reads it back after a save"
+        "apps/pdf/tests/engine/annots.test.ts › creates every supported subtype and reads it back after a save",
+        "apps/pdf/tests/app/cov-review-tools.test.ts › text box tool places a default-size box with the style fill"
       ],
-      "status": "partial",
-      "note": "FreeText creation is asserted via agent/engine; the DrawLayer text-box gesture (default size, style fill, opening the editor) is untested."
+      "status": "covered"
     },
     {
       "id": "tool.callout",
       "label": "Callout",
       "surface": "ribbon",
       "defined": "apps/pdf/src/app/components/ribbon/tabs/",
-      "tests": [],
-      "status": "missing",
-      "note": "No test creates a FreeText with callout points."
+      "tests": [
+        "apps/pdf/tests/app/cov-review-tools.test.ts › callout tool draws a text box with a leader line"
+      ],
+      "status": "covered"
     },
     {
       "id": "tool.rect",
@@ -1154,10 +1162,11 @@
       "surface": "ribbon",
       "defined": "apps/pdf/src/app/components/ribbon/tabs/",
       "tests": [
-        "apps/pdf/tests/engine/annots.test.ts › creates every supported subtype and reads it back after a save"
+        "apps/pdf/tests/engine/annots.test.ts › creates every supported subtype and reads it back after a save",
+        "apps/pdf/tests/app/cov-review-tools.test.ts › ellipse, line and arrow tools draw their shapes",
+        "apps/pdf/tests/app/cov-review-style.test.ts › ribbon no fill clears the default fill"
       ],
-      "status": "partial",
-      "note": "Only engine createAnnotation(CIRCLE); the ellipse tool gesture is untested."
+      "status": "covered"
     },
     {
       "id": "tool.line",
@@ -1165,10 +1174,10 @@
       "surface": "ribbon",
       "defined": "apps/pdf/src/app/components/ribbon/tabs/",
       "tests": [
-        "apps/pdf/tests/engine/annots.test.ts › creates every supported subtype and reads it back after a save"
+        "apps/pdf/tests/engine/annots.test.ts › creates every supported subtype and reads it back after a save",
+        "apps/pdf/tests/app/cov-review-tools.test.ts › ellipse, line and arrow tools draw their shapes"
       ],
-      "status": "partial",
-      "note": "Only engine createAnnotation(LINE); the line tool gesture is untested."
+      "status": "covered"
     },
     {
       "id": "tool.arrow",
@@ -1177,10 +1186,10 @@
       "defined": "apps/pdf/src/app/components/ribbon/tabs/",
       "tests": [
         "apps/pdf/tests/app/pdf-agent-markup.test.ts › PDF agent draws shapes, text boxes and stamps and removes a named annotation",
-        "apps/pdf/tests/engine/annots.test.ts › creates every supported subtype and reads it back after a save"
+        "apps/pdf/tests/engine/annots.test.ts › creates every supported subtype and reads it back after a save",
+        "apps/pdf/tests/app/cov-review-tools.test.ts › ellipse, line and arrow tools draw their shapes"
       ],
-      "status": "partial",
-      "note": "Arrow LINE is created via the agent op (subtype only checked, not the ClosedArrow ending); the arrow tool gesture is untested."
+      "status": "covered"
     },
     {
       "id": "tool.polygon",
@@ -1198,10 +1207,10 @@
       "surface": "ribbon",
       "defined": "apps/pdf/src/app/components/ribbon/tabs/",
       "tests": [
-        "apps/pdf/tests/engine/annots.test.ts › creates every supported subtype and reads it back after a save"
+        "apps/pdf/tests/engine/annots.test.ts › creates every supported subtype and reads it back after a save",
+        "apps/pdf/tests/app/cov-review-tools.test.ts › polyline tool collects clicks and finishes on Enter or a double click"
       ],
-      "status": "partial",
-      "note": "Only engine createAnnotation(POLYLINE); the polyline tool (points + Enter to finish) is untested."
+      "status": "covered"
     },
     {
       "id": "tool.ink",
@@ -1219,9 +1228,11 @@
       "label": "Eraser",
       "surface": "ribbon",
       "defined": "apps/pdf/src/app/components/ribbon/tabs/",
-      "tests": [],
-      "status": "missing",
-      "note": "No test; the eraser only deletes Ink annotations on pointerdown (AnnotLayer.svelte:148-150) and silently does nothing on other annotations."
+      "tests": [
+        "apps/pdf/tests/app/cov-review-tools.test.ts › the eraser deletes a clicked pencil stroke and leaves other annotations alone"
+      ],
+      "status": "covered",
+      "note": "Ink-only by design: spec line added to docs/spec/parity/pdf.md (Annotate row); test pins that other annotations are untouched."
     },
     {
       "id": "ribbon-menu.edit.case.upper",
@@ -1435,10 +1446,11 @@
       "surface": "ribbon",
       "defined": "apps/pdf/src/app/document/pageActions.ts",
       "tests": [
-        "apps/pdf/tests/app/stamp-size.test.ts › requested image stamp sizes stay within the page"
+        "apps/pdf/tests/app/stamp-size.test.ts › requested image stamp sizes stay within the page",
+        "apps/pdf/tests/app/cov-review-stamps.test.ts › Custom stamp from image decodes the picked file"
       ],
       "status": "partial",
-      "note": "Image-stamp sizing and placement are covered (via check marks); pickStampImage (decode, JPEG embedding, file-name label) is never run."
+      "note": "pickStampImage wiring (picker, decode call, JPEG bytes kept in the stamp, file-name label, cancel) and image-stamp placement are asserted; decodeImageForEmbed itself is mocked (jsdom cannot decode images) and a real JPEG passthrough embed is not placed."
     },
     {
       "id": "ribbon-menu.rotateRight",
@@ -1501,10 +1513,10 @@
       "surface": "ribbon",
       "defined": "apps/pdf/src/app/components/ribbon/tabs/FormsTab.svelte",
       "tests": [
-        "apps/pdf/tests/app/field-navigation.test.ts › PDF Previous and Next field wrap through document order with logical-field progress"
+        "apps/pdf/tests/app/field-navigation.test.ts › PDF Previous and Next field wrap through document order with logical-field progress",
+        "apps/pdf/tests/app/cov-forms-fill.test.ts › Previous field walks back through the form"
       ],
-      "status": "partial",
-      "note": "Only the pure ordering helper with direction -1 is tested; formActions.previousField (focus, page scroll) and the forms-previous button are never run."
+      "status": "covered"
     },
     {
       "id": "forms-fill.next",
@@ -3421,9 +3433,10 @@
       "surface": "ribbon",
       "defined": "apps/pdf/src/app/components/ribbon/tabs/ReviewTab.svelte",
       "manual": true,
-      "tests": [],
-      "status": "missing",
-      "note": "Clearing the default fill is never followed by a check that new shapes have no interior colour."
+      "tests": [
+        "apps/pdf/tests/app/cov-review-style.test.ts › ribbon no fill clears the default fill"
+      ],
+      "status": "covered"
     },
     {
       "id": "ribbon.review.strokeWidth",
@@ -3431,9 +3444,10 @@
       "surface": "ribbon",
       "defined": "apps/pdf/src/app/components/ribbon/tabs/ReviewTab.svelte",
       "manual": true,
-      "tests": [],
-      "status": "missing",
-      "note": "No test sets the ribbon stroke width and checks a new annotation width."
+      "tests": [
+        "apps/pdf/tests/app/cov-review-style.test.ts › ribbon stroke, fill, width and opacity reach a new rectangle"
+      ],
+      "status": "covered"
     },
     {
       "id": "ribbon.review.opacity",
@@ -3441,9 +3455,11 @@
       "surface": "ribbon",
       "defined": "apps/pdf/src/app/components/ribbon/tabs/ReviewTab.svelte",
       "manual": true,
-      "tests": [],
-      "status": "missing",
-      "note": "No test sets the ribbon opacity and checks a new annotation opacity."
+      "tests": [
+        "apps/pdf/tests/app/cov-review-style.test.ts › ribbon stroke, fill, width and opacity reach a new rectangle",
+        "apps/pdf/tests/app/cov-review-style.test.ts › ribbon highlight colour and opacity reach a new highlight"
+      ],
+      "status": "covered"
     },
     {
       "id": "ribbon-menu.review.stamps",
@@ -3453,10 +3469,11 @@
       "manual": true,
       "tests": [
         "apps/pdf/tests/engine/annots.test.ts › creates every supported subtype and reads it back after a save",
-        "apps/pdf/tests/app/pdf-agent-markup.test.ts › PDF agent draws shapes, text boxes and stamps and removes a named annotation"
+        "apps/pdf/tests/app/pdf-agent-markup.test.ts › PDF agent draws shapes, text boxes and stamps and removes a named annotation",
+        "apps/pdf/tests/app/cov-review-stamps.test.ts › every built-in stamp chosen from the Review menu"
       ],
-      "status": "partial",
-      "note": "Text stamps are asserted via engine and the agent op; choosing a built-in stamp and clicking the page (DrawLayer text-stamp branch) is never asserted; stamp-placement.test only checks menu labels."
+      "status": "covered",
+      "note": "All 10 built-in stamps chosen from the menu and placed (Name, centre, size, appearance, saved bytes, undo). The sign-dialog certify preset is not in this list and was not touched."
     },
     {
       "id": "ribbon-menu.home.zoomStep",
@@ -3647,10 +3664,10 @@
       "defined": "apps/pdf/src/app/hooks/keyboardShortcuts.ts",
       "manual": true,
       "tests": [
-        "apps/pdf/tests/app/pdf-agent-form-fields.test.ts › PDF agent edits, deletes, resets and flattens fields"
+        "apps/pdf/tests/app/pdf-agent-form-fields.test.ts › PDF agent edits, deletes, resets and flattens fields",
+        "apps/pdf/tests/app/cov-forms-fill.test.ts › Delete removes the selected field on the Forms tab only"
       ],
-      "status": "partial",
-      "note": "formActions.remove is asserted via the agent op; the Delete/Backspace key on the Forms tab with a selected field is never pressed."
+      "status": "covered"
     },
     {
       "id": "shortcut.delete-annotation",
@@ -3852,10 +3869,10 @@
       "defined": "apps/pdf/src/app/components/panels/CommentsPanel.svelte",
       "manual": true,
       "tests": [
-        "apps/pdf/tests/app/pdf-agent-markup.test.ts › PDF agent draws shapes, text boxes and stamps and removes a named annotation"
+        "apps/pdf/tests/app/pdf-agent-markup.test.ts › PDF agent draws shapes, text boxes and stamps and removes a named annotation",
+        "apps/pdf/tests/app/cov-review-tools.test.ts › comments panel deletes a reply and a root comment"
       ],
-      "status": "partial",
-      "note": "annotationActions.remove is asserted via the agent op; the sidebar delete buttons (root and reply) are never clicked; inline comment editing in the sidebar is covered by svelte-side-panels."
+      "status": "covered"
     },
     {
       "id": "comment-margin.reply",
@@ -3896,10 +3913,10 @@
       "defined": "apps/pdf/src/app/components/panels/AnnotationProperties.svelte",
       "manual": true,
       "tests": [
-        "apps/pdf/tests/engine/annots.test.ts › updates, replies, deletes (with replies) and flattens"
+        "apps/pdf/tests/engine/annots.test.ts › updates, replies, deletes (with replies) and flattens",
+        "apps/pdf/tests/app/cov-review-style.test.ts › annotation properties change stroke, fill, no fill, width and opacity"
       ],
-      "status": "partial",
-      "note": "Only engine updateAnnotation({color}); the properties stroke picker is never driven."
+      "status": "covered"
     },
     {
       "id": "annot-props.fill",
@@ -3907,9 +3924,10 @@
       "surface": "panel",
       "defined": "apps/pdf/src/app/components/panels/AnnotationProperties.svelte",
       "manual": true,
-      "tests": [],
-      "status": "missing",
-      "note": "No test updates interiorColor of an existing annotation."
+      "tests": [
+        "apps/pdf/tests/app/cov-review-style.test.ts › annotation properties change stroke, fill, no fill, width and opacity"
+      ],
+      "status": "covered"
     },
     {
       "id": "annot-props.clearFill",
@@ -3917,9 +3935,10 @@
       "surface": "panel",
       "defined": "apps/pdf/src/app/components/panels/AnnotationProperties.svelte",
       "manual": true,
-      "tests": [],
-      "status": "missing",
-      "note": "No test clears interiorColor (null) on an existing annotation."
+      "tests": [
+        "apps/pdf/tests/app/cov-review-style.test.ts › annotation properties change stroke, fill, no fill, width and opacity"
+      ],
+      "status": "covered"
     },
     {
       "id": "annot-props.width",
@@ -3927,9 +3946,10 @@
       "surface": "panel",
       "defined": "apps/pdf/src/app/components/panels/AnnotationProperties.svelte",
       "manual": true,
-      "tests": [],
-      "status": "missing",
-      "note": "No test updates strokeWidth of an existing annotation."
+      "tests": [
+        "apps/pdf/tests/app/cov-review-style.test.ts › annotation properties change stroke, fill, no fill, width and opacity"
+      ],
+      "status": "covered"
     },
     {
       "id": "annot-props.opacity",
@@ -3937,9 +3957,10 @@
       "surface": "panel",
       "defined": "apps/pdf/src/app/components/panels/AnnotationProperties.svelte",
       "manual": true,
-      "tests": [],
-      "status": "missing",
-      "note": "Engine test passes opacity 0.8 to updateAnnotation but never asserts it."
+      "tests": [
+        "apps/pdf/tests/app/cov-review-style.test.ts › annotation properties change stroke, fill, no fill, width and opacity"
+      ],
+      "status": "covered"
     },
     {
       "id": "annot-props.fontSize",
@@ -3947,9 +3968,10 @@
       "surface": "panel",
       "defined": "apps/pdf/src/app/components/panels/AnnotationProperties.svelte",
       "manual": true,
-      "tests": [],
-      "status": "missing",
-      "note": "No test updates fontSize of a FreeText annotation."
+      "tests": [
+        "apps/pdf/tests/app/cov-review-style.test.ts › annotation properties change a text box font size"
+      ],
+      "status": "covered"
     },
     {
       "id": "annot-props.delete",
@@ -3984,10 +4006,10 @@
       "manual": true,
       "tests": [
         "apps/pdf/tests/engine/forms.test.ts › fills, updates, resets, imports/exports XFDF and flattens",
-        "apps/pdf/tests/app/signed-field-tooltip.test.ts › formActions.update refuses a tooltip change on a signed PDF"
+        "apps/pdf/tests/app/signed-field-tooltip.test.ts › formActions.update refuses a tooltip change on a signed PDF",
+        "apps/pdf/tests/app/cov-forms-fields.test.ts › field properties set a tooltip, max length, font size and text colour"
       ],
-      "status": "partial",
-      "note": "Engine updateField(alternateName) and the signed-PDF refusal are tested; a successful tooltip edit through formActions.update is never asserted (agent test sends tooltip but does not check it)."
+      "status": "covered"
     },
     {
       "id": "field-props.value",
@@ -4006,8 +4028,10 @@
       "surface": "panel",
       "defined": "apps/pdf/src/app/components/panels/FieldProperties.svelte",
       "manual": true,
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "apps/pdf/tests/app/cov-forms-fields.test.ts › field properties replace a choice field options list"
+      ],
+      "status": "covered"
     },
     {
       "id": "field-props.flags",
@@ -4025,9 +4049,10 @@
       "surface": "panel",
       "defined": "apps/pdf/src/app/components/panels/FieldProperties.svelte",
       "manual": true,
-      "tests": [],
-      "status": "missing",
-      "note": "maxLen is only set at createField; no update is tested."
+      "tests": [
+        "apps/pdf/tests/app/cov-forms-fields.test.ts › field properties set a tooltip, max length, font size and text colour"
+      ],
+      "status": "covered"
     },
     {
       "id": "field-props.fontSize",
@@ -4036,10 +4061,10 @@
       "defined": "apps/pdf/src/app/components/panels/FieldProperties.svelte",
       "manual": true,
       "tests": [
-        "apps/pdf/tests/engine/forms.test.ts › fills, updates, resets, imports/exports XFDF and flattens"
+        "apps/pdf/tests/engine/forms.test.ts › fills, updates, resets, imports/exports XFDF and flattens",
+        "apps/pdf/tests/app/cov-forms-fields.test.ts › field properties set a tooltip, max length, font size and text colour"
       ],
-      "status": "partial",
-      "note": "Only engine updateField({fontSize}); the panel/formActions.update path is not tested."
+      "status": "covered"
     },
     {
       "id": "field-props.textColor",
@@ -4047,9 +4072,10 @@
       "surface": "panel",
       "defined": "apps/pdf/src/app/components/panels/FieldProperties.svelte",
       "manual": true,
-      "tests": [],
-      "status": "missing",
-      "note": "No test updates a field textColor."
+      "tests": [
+        "apps/pdf/tests/app/cov-forms-fields.test.ts › field properties set a tooltip, max length, font size and text colour"
+      ],
+      "status": "covered"
     },
     {
       "id": "field-props.border",
@@ -4057,9 +4083,10 @@
       "surface": "panel",
       "defined": "apps/pdf/src/app/components/panels/FieldProperties.svelte",
       "manual": true,
-      "tests": [],
-      "status": "missing",
-      "note": "No test sets or clears a field borderColor."
+      "tests": [
+        "apps/pdf/tests/app/cov-forms-fields.test.ts › field properties set and clear the border and background colours"
+      ],
+      "status": "covered"
     },
     {
       "id": "field-props.background",
@@ -4068,10 +4095,10 @@
       "defined": "apps/pdf/src/app/components/panels/FieldProperties.svelte",
       "manual": true,
       "tests": [
-        "apps/pdf/tests/engine/forms.test.ts › fills, updates, resets, imports/exports XFDF and flattens"
+        "apps/pdf/tests/engine/forms.test.ts › fills, updates, resets, imports/exports XFDF and flattens",
+        "apps/pdf/tests/app/cov-forms-fields.test.ts › field properties set and clear the border and background colours"
       ],
-      "status": "partial",
-      "note": "Engine updateField({backgroundColor}) only; clearing to none and the panel path are untested."
+      "status": "covered"
     },
     {
       "id": "field-props.delete",
