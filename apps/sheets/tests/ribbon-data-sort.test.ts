@@ -277,8 +277,7 @@ describe('Ribbon pivot results', () => {
     expect(f.messages.at(-1)).toBe(t('appPivotsRefreshed', { count: 2 }))
   })
 
-  // BUG: Refresh All pushes a separate undo entry per pivot, leaving earlier pivots refreshed.
-  it.fails('refresh-all restores every pivot in one undo step', async () => {
+  it('refresh-all restores every pivot in one undo step', async () => {
     const { f, initial } = pivotFixture(true)
     f.sheet().getRange('B3').setValue(70)
     await f.run('refresh-all')

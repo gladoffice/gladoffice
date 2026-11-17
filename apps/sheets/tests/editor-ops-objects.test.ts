@@ -593,29 +593,23 @@ it('refresh_pivot grows output for a new category and records the relaid range f
     expect.objectContaining({ sheetId: 'total', row: 3, column: 4, value: 'North' }),
   )
 })
-// BUG: Pivot refresh undo restores cells but retains grown metadata and cache save bookkeeping.
-it.fails(
-  'refresh_pivot undo restores the prior pivot bounds definition and cache save bookkeeping',
-  async () => {
-    const { f, path, cachePath } = pivotFixture()
-    const definition = structuredClone(f.state.pivotDefinitions.get(path))
-    f.sheet()
-      .getRange('A4:B4')
-      .setValues([['North', 30]])
-    expect(await apply(f, { op: 'refresh_pivot', sheetId: 'total' })).toMatchObject({ ok: true })
-    expect(f.state.editJournal.pivotCacheRefresh.has(cachePath)).toBe(true)
-    await undo(f)
-    expect(f.sheet('total').getRange('E1:F4').getValues()).toEqual([
-      ['Region', 'Sum of Sales'],
-      ['West', 40],
-      ['East', 20],
-      ['Grand Total', 60],
-    ])
-    expect(f.state.pivotDefinitions.get(path)).toEqual(definition)
-    expect(f.state.file.sheets.find((s) => s.id === 'total')!.pivotTables[0]?.outputRef).toBe(
-      'E1:F4',
-    )
-    expect(f.state.editJournal.pivotRefreshUpdates.has(cachePath)).toBe(false)
-    expect(f.state.editJournal.pivotCacheRefresh.has(cachePath)).toBe(false)
-  },
-)
+it('refresh_pivot undo restores the prior pivot bounds definition and cache save bookkeeping', async () => {
+  const { f, path, cachePath } = pivotFixture()
+  const definition = structuredClone(f.state.pivotDefinitions.get(path))
+  f.sheet()
+    .getRange('A4:B4')
+    .setValues([['North', 30]])
+  expect(await apply(f, { op: 'refresh_pivot', sheetId: 'total' })).toMatchObject({ ok: true })
+  expect(f.state.editJournal.pivotCacheRefresh.has(cachePath)).toBe(true)
+  await undo(f)
+  expect(f.sheet('total').getRange('E1:F4').getValues()).toEqual([
+    ['Region', 'Sum of Sales'],
+    ['West', 40],
+    ['East', 20],
+    ['Grand Total', 60],
+  ])
+  expect(f.state.pivotDefinitions.get(path)).toEqual(definition)
+  expect(f.state.file.sheets.find((s) => s.id === 'total')!.pivotTables[0]?.outputRef).toBe('E1:F4')
+  expect(f.state.editJournal.pivotRefreshUpdates.has(cachePath)).toBe(false)
+  expect(f.state.editJournal.pivotCacheRefresh.has(cachePath)).toBe(false)
+})
