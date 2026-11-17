@@ -832,10 +832,32 @@ counts assets`, `apps/web/tests/components/home.test.ts`).
     (`CATALOGUE_COUNTS.pictures`, `packages/templates/src/counts.json`, read through
     `@gladoffice/templates/counts`), the entries of `packages/templates/assets/library.json`,
     so Home never loads the library or its index, and it shows from the first paint.
+    The number is what the browser lists: with no filter the browser's total is the count
+    (owner rule, 2026-11-17, below), and the build writes it from the same
+    `library.json` the browser's index is written from.
     Acceptance: `the image card counts the image library and links to it`
-    (`apps/web/tests/components/home.test.ts`), `the picture count is the image library's`
+    (`apps/web/tests/components/home.test.ts`), `the picture count is the image library's`,
+    `the picture count is what the library browser lists`
     (`packages/templates/src/picture-library.test.ts`), `Home's image count opens the Image
 editor with the image library` (`e2e/web/image-editor-library.spec.ts`).
+    The Audio card counts the built-in sound effects: "{n} sound effects"
+    (`soundEffectCount`, title "Open the sound effects", `openSoundEffects`), a link to
+    `#/new/audio?sounds` that opens a new Audio tab with its Sound effects list open
+    (owner decision, 2026-11-17; audio.md, Sound effects; New links). The number is the
+    length of the sound list the Audio editor offers (`SFX`, `@gladoffice/music-core/sfx-ids`,
+    a few KiB without any signal code), read when Home loads its counts (idle, not in the
+    first paint; until then the card has no count link, as the SVG Vector card). Acceptance:
+    `the audio card counts the sound effects and links to them`
+    (`apps/web/tests/components/home.test.ts`), `Home's sound effects count opens the Audio
+editor with the sound effects list` (`e2e/web/audio.spec.ts`).
+    **Every number on a Home card is what the user gets there** (owner rule, 2026-11-17): it
+    comes from the same source as the list it opens (a build-time count written from the
+    list's own data, or the list's own length), never from a typed-in figure, and a test
+    compares the two (the acceptance tests above and `each Home card's template count is
+its gallery entry's count`). The cards that show one: Presentation, Design, Website & App
+    and Video (their gallery entries), SVG Vector (the SVG assets), 3D (the sample scenes),
+    Image (the image library), Audio (the sound effects) and Music (the library's pieces,
+    the same `catalog.pieces` the library's "{n} of {total} pieces" counts).
     Acceptance: `each create card names its file types in two bubbles, and the template
 editors count their templates`, `Home count buttons open their libraries and return with Back`
     (`e2e/web/shell.spec.ts`), `template counts follow the editor each template opens in`,
@@ -1759,6 +1781,11 @@ case-insensitively (`/new/DOCX` is `/new/docx`):
   catalogue does not know, or a piece that cannot load, leaves Home with a notice
   (`musicPieceNotFound`). Test: `a music new link may name a library piece`
   (`apps/web/tests/new-links.test.ts`).
+- **Sound effects** (owner, 2026-11-17). `#/new/audio?sounds` opens a new Audio tab with its
+  Sound effects list open, as the Home Audio card's count does (audio.md, Sound effects); the
+  shell's tab template is `sounds`, as `library` is the Image tab's. Only Audio takes it; on
+  any other type it is ignored. Test: `the sounds new link makes an Audio tab with the sound
+effects template` (`apps/web/tests/new-links.test.ts`).
 - **Routing.** The address is `/#/new/<type>` inside the app (`#/new/<type>` is the hash
   route). The app opens the document on load and on `hashchange`, and replaces the
   address with `#/home`, so the new tab's own entry follows and Back never opens

@@ -23,6 +23,8 @@ export interface NewTarget {
   assets?: true
   /** a new Image tab on the image library (`#/new/image?library`; image-editor.md, Image library) */
   library?: true
+  /** a new Audio tab with its Sound effects list open (`#/new/audio?sounds`; audio.md, Sound effects) */
+  sounds?: true
 }
 
 // each Home card's types and each viewer's (shell-registry.ts, `newTypes`)
@@ -81,6 +83,8 @@ export function newRoute(
     return { target: { ...target, assets: true } }
   if (target.category === 'image' && params.has('library'))
     return { target: { ...target, library: true } }
+  if (target.category === 'audio' && params.has('sounds'))
+    return { target: { ...target, sounds: true } }
   return { target }
 }
 
@@ -89,6 +93,9 @@ export const SVG_ASSETS_ROUTE = '#/new/svg?assets'
 
 /** The image library's address (Home's Image card count; image-editor.md, Image library) */
 export const IMAGE_LIBRARY_ROUTE = '#/new/image?library'
+
+/** The Audio editor's sound effects list's address (Home's Audio card count; audio.md, Sound effects) */
+export const SOUND_EFFECTS_ROUTE = '#/new/audio?sounds'
 
 /** A music library piece's address: a copy of it in a new music tab (shell.md, New links). */
 export function musicPieceRoute(id: string): string {

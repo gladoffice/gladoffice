@@ -431,6 +431,12 @@ export const SCENE_LIST_ROUTE = '#/new/3d?scenes'
 export const IMAGE_LIBRARY = 'library'
 
 /**
+ * The template that opens a new Audio tab with its Sound effects list open (Home's Audio card
+ * count, `#/new/audio?sounds`; docs/spec/audio.md, Sound effects).
+ */
+export const SOUND_EFFECTS = 'sounds'
+
+/**
  * Whether a Home card's editor has File › New from template…: a gallery, or the 3D editor's
  * sample scenes.
  */

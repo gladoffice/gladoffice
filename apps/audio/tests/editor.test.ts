@@ -6,6 +6,7 @@ import { writeWav } from '@gladoffice/audio-core'
 import { encodeFlacFile } from '@gladoffice/audio-core/flac'
 import { decodeFlac } from '@gladoffice/audio-core/flac-decode'
 import { mountEditor } from '../src/index'
+import { SOUND_EFFECTS_TEMPLATE } from '../src/mount.svelte'
 import { decodeAudio } from '../src/decode'
 import { clipEdges, clock, fitZoom, rulerLabel } from '../src/view'
 import type { Track } from '@gladoffice/audio-core'
@@ -1491,6 +1492,31 @@ describe('audio sound effects', () => {
     flushSync()
     expect(host.querySelectorAll('canvas.au-wave')).toHaveLength(tracks + 1)
     expect(host.querySelector('[role="dialog"]')).toBeNull()
+  })
+
+  it('a new Audio tab with the sound effects template opens with the Sound effects list', async () => {
+    // Home's Audio card count (docs/spec/audio.md, Sound effects): a new tab, list already open
+    const ctx = { ...context(), template: SOUND_EFFECTS_TEMPLATE }
+    host = document.body.appendChild(document.createElement('div'))
+    handle = await mountEditor(host, ctx)
+    flushSync()
+    const pop = await vi.waitFor(() => {
+      flushSync()
+      const found = host.querySelector<HTMLElement>('[role="dialog"][aria-label="Sound effects"]')
+      expect(found?.querySelectorAll('[data-sfx]')).toHaveLength(22)
+      return found!
+    }, 20_000)
+    expect(button('Sound effects').getAttribute('aria-expanded')).toBe('true')
+    // Escape closes it, leaving the empty tab, as when the button opened it
+    press('Escape', {}, pop)
+    expect(host.querySelector('[role="dialog"]')).toBeNull()
+    // a file or any other template starts with the list closed
+    handle.dispose()
+    host.remove()
+    host = document.body.appendChild(document.createElement('div'))
+    handle = await mountEditor(host, { ...context(), template: 'something-else' })
+    flushSync()
+    expect(button('Sound effects').getAttribute('aria-expanded')).toBe('false')
   })
 
   it('a sound effect goes in at the cursor as one undo step and is selected', async () => {

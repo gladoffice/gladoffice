@@ -633,4 +633,7 @@ export default {
   // Home's Image card count (docs/spec/shell.md, Library count buttons)
   imageCount: '{n} gambar',
   openImageLibrary: 'Buka pustaka gambar',
+  // Home's Audio card count: the built-in sound effects (docs/spec/shell.md, Library count buttons)
+  soundEffectCount: '{n} efek suara',
+  openSoundEffects: 'Buka efek suara',
 } satisfies ShellStrings

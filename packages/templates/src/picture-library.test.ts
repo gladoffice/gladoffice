@@ -594,6 +594,24 @@ describe('every picture of the package index', () => {
     expect(CATALOGUE_COUNTS.pictures).toBe(counts.pictures)
   })
 
+  it('the picture count is what the library browser lists', async () => {
+    // Home's Image card names the build's count (docs/spec/shell.md, Library count buttons);
+    // the browser with no filter and no query lists exactly that many, from its own index files
+    const { CATALOGUE_COUNTS } = await import('./index')
+    const { browsePictures } = await import('./picture-library')
+    const listed = await browsePictures({ offset: 0, n: 1 })
+    expect(listed.total).toBe(CATALOGUE_COUNTS.pictures)
+    // and it is the number of distinct pictures the written index files hold (head, shards, extra)
+    const dir = join(__dirname, 'library')
+    const head = JSON.parse(readFileSync(join(dir, 'index.json'), 'utf8')) as IndexHead
+    const names = [...(head.parts ?? head.shards.map((s) => [s])).flat(), ...(head.extra ?? [])]
+    const seen = new Set<string>()
+    for (const name of names)
+      for (const row of JSON.parse(readFileSync(join(dir, `${name}.json`), 'utf8')) as IndexRow[])
+        seen.add(decode(row, head).name)
+    expect(seen.size).toBe(CATALOGUE_COUNTS.pictures)
+  })
+
   it('browse filters by kind, orientation, colour and cut-out and pages in a fixed order', async () => {
     const { browsePictures } = await import('./picture-library')
     const first = await browsePictures({ offset: 0, n: 60 })

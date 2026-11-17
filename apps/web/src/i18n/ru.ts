@@ -640,4 +640,7 @@ export default {
   // Home's Image card count (docs/spec/shell.md, Library count buttons)
   imageCount: 'Изображений: {n}',
   openImageLibrary: 'Открыть библиотеку изображений',
+  // Home's Audio card count: the built-in sound effects (docs/spec/shell.md, Library count buttons)
+  soundEffectCount: 'Звуковых эффектов: {n}',
+  openSoundEffects: 'Открыть звуковые эффекты',
 } satisfies ShellStrings

@@ -12,6 +12,7 @@ import {
   NEW_DECK,
   IMAGE_LIBRARY,
   SCENE_LIST,
+  SOUND_EFFECTS,
   editorChoiceFor,
   gladKind,
   hasTemplates,
@@ -376,9 +377,15 @@ export function createTab(
   if (tab.blank?.name && !saved) tab.title = tab.blank.name
   tab.docKind = tab.blank?.kind ?? (kind === 'design' && file ? gladKind(file.bytes) : undefined)
   // an opened file or a template has a real name; a blank document keeps "Untitled …", as
-  // do the 3D editor's scene list and the Image editor's library until one is chosen
+  // do the 3D editor's scene list, the Image editor's library and the Audio editor's
+  // Sound effects list until one is chosen
   tab.named =
-    (!!file || (!!template && template !== SCENE_LIST && template !== IMAGE_LIBRARY)) && !saved
+    (!!file ||
+      (!!template &&
+        template !== SCENE_LIST &&
+        template !== IMAGE_LIBRARY &&
+        template !== SOUND_EFFECTS)) &&
+    !saved
   tab.fromFile = !!file && !template
   if (file && !saved)
     tab.openedAs = {

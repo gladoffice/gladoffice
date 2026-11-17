@@ -428,6 +428,7 @@
         "@gladoffice/image-editor": "*",
         "@gladoffice/model-library": "*",
         "@gladoffice/music": "*",
+        "@gladoffice/music-core": "*",
         "@gladoffice/music-library": "*",
         "@gladoffice/office-convert": "*",
         "@gladoffice/pdf": "*",
@@ -930,7 +931,7 @@
       "name": "@gladoffice/ooxml-repair",
       "version": "0.1.0",
       "dependencies": {
-        "@gladoffice/zip-gate": "workspace:*",
+        "@gladoffice/zip-gate": "*",
         "fflate": "^0.8.3",
       },
       "devDependencies": {

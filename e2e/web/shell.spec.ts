@@ -66,9 +66,11 @@ test('each create card names its file types in two bubbles, and the template edi
     await expect(slot(id).locator('.card-templates')).toHaveCount(1)
   // and the Image card its image library (shell.md, Library count buttons)
   await expect(slot('image').locator('.card-templates')).toHaveText(/^[\d,]+ images$/)
+  // and the Audio card its sound effects (shell.md, Library count buttons)
+  await expect(slot('audio').locator('.card-templates')).toHaveText(/^[\d,]+ sound effects$/)
   await expect(
     page.locator('.create-slot:not(:has(.create-card.music)) .card-templates'),
-  ).toHaveCount(6 + cards3d)
+  ).toHaveCount(7 + cards3d)
 })
 
 /** Layout problems of every Home format bubble (docs/spec/shell.md, Format bubbles). */

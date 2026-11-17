@@ -368,6 +368,42 @@ it('the image card counts the image library and links to it', async () => {
   expect(link.textContent).toContain(pictureCount.toLocaleString('de'))
 })
 
+it('the audio card counts the sound effects and links to them', async () => {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async () => new Response(catalogue)),
+  )
+  // the number is the length of the list the Audio editor offers, not a typed-in figure
+  const { SFX } = await import('@gladoffice/music-core/sfx-ids')
+  const target = showHome()
+  const selector = '.create-slot:has(.create-card.audio) a.card-templates'
+  // not in the first paint: the list loads once Home is idle, as the SVG and 3D counts do
+  expect(target.querySelector(selector)).toBeNull()
+  runIdle()
+  const link = await vi.waitFor(() => {
+    const found = target.querySelector<HTMLAnchorElement>(selector)
+    expect(found).not.toBeNull()
+    return found!
+  })
+  expect(link.textContent).toBe(`${SFX.length.toLocaleString('en')} sound effects`)
+  expect(link.getAttribute('href')).toBe('#/new/audio?sounds')
+  expect(link.title).toBe('Open the sound effects')
+  expect(link.closest('.create-card')).toBeNull()
+  // a modified click is the browser's; a plain one opens a new Audio tab on the sound list
+  const ctrl = new MouseEvent('click', { bubbles: true, cancelable: true, ctrlKey: true })
+  link.dispatchEvent(ctrl)
+  expect(ctrl.defaultPrevented).toBe(false)
+  expect(createTab).not.toHaveBeenCalled()
+  await fireEvent.click(link)
+  expect(createTab).toHaveBeenCalledWith('audio', undefined, undefined, true, 'sounds')
+  expect(ui.templateLink).toBeUndefined()
+  // the locale's number format and label
+  await setLanguage('de')
+  flushSync()
+  expect(link.textContent).toContain(SFX.length.toLocaleString('de'))
+  expect(link.textContent).not.toContain('sound effects')
+})
+
 it('a failed music count request leaves the library button working without a false count', async () => {
   const fetcher = vi.fn(async () => new Response(null, { status: 503 }))
   vi.stubGlobal('fetch', fetcher)

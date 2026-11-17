@@ -634,4 +634,7 @@ export default {
   // Home's Image card count (docs/spec/shell.md, Library count buttons)
   imageCount: 'Obrázky: {n}',
   openImageLibrary: 'Otevřít knihovnu obrázků',
+  // Home's Audio card count: the built-in sound effects (docs/spec/shell.md, Library count buttons)
+  soundEffectCount: 'Zvukové efekty: {n}',
+  openSoundEffects: 'Otevřít zvukové efekty',
 } satisfies ShellStrings
