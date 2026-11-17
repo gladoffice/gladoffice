@@ -1277,4 +1277,6 @@ export const ru = {
   appEditPictureInTab: 'Редактировать изображение в новой вкладке',
   appOpenInNewTab: 'Открыть в новой вкладке',
   appPicture: 'Изображение',
+  appClipboardAccess: 'Разрешите GladOffice доступ к буферу обмена.',
+  appAdvancedOptions: 'Дополнительные параметры',
 } satisfies Record<keyof typeof zh, string>

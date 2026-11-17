@@ -327,7 +327,7 @@ test('Sheets phone conditional formatting and validation rules can be edited', a
   await clickReachable(sidebar.getByRole('button', { name: /Add/i }))
   await inspectPhoneDialog(sidebar)
   await sidebar.getByPlaceholder('Please input value or formula').fill('7')
-  await clickReachable(sidebar.getByText('Advance options', { exact: true }))
+  await clickReachable(sidebar.getByText('Advanced options', { exact: true }))
   await inspectPhoneDialog(sidebar)
   await clickReachable(sidebar.getByRole('button', { name: 'Done', exact: true }))
   await expect(sidebar).toContainText('7')

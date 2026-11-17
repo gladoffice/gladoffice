@@ -1298,4 +1298,6 @@ export const es = {
   appEditPictureInTab: 'Editar imagen en una pestaña nueva',
   appOpenInNewTab: 'Abrir en una pestaña nueva',
   appPicture: 'Imagen',
+  appClipboardAccess: 'Permite que GladOffice acceda a tu portapapeles.',
+  appAdvancedOptions: 'Opciones avanzadas',
 } satisfies Record<keyof typeof zh, string>

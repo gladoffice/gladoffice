@@ -6,10 +6,16 @@
  * (rule-management panels, dialogs, menus). Languages Univer has no pack for
  * (th/nl/ms/he/hi/cs) stay English.
  */
-import { LocaleService, LocaleType, mergeLocales, type ILocales } from '@univerjs/core'
+import {
+  LocaleService,
+  LocaleType,
+  mergeLocales,
+  type ILanguagePack,
+  type ILocales,
+} from '@univerjs/core'
 
 import type { Lang } from '@gladoffice/i18n'
-import { translateSheets } from './i18n/strings'
+import { loadSheetsStrings, translateSheets } from './i18n/strings'
 import type { UniverRuntime } from './univer-state'
 
 type LocalePack = Record<string, unknown>
@@ -272,6 +278,46 @@ export function insertRowsBelowLocale(pack: LocalePack): LocalePack {
   }
 }
 
+/** A copy of the packs in which no string names Univer: the grid's own UI is GladOffice's. */
+function brandUniverLocale<T>(value: T): T {
+  if (typeof value === 'string') return value.replace(/\bUniver\b/g, 'GladOffice') as T
+  if (Array.isArray(value)) return value.map(brandUniverLocale) as T
+  if (value && typeof value === 'object')
+    return Object.fromEntries(
+      Object.entries(value).map(([key, inner]) => [key, brandUniverLocale(inner)]),
+    ) as T
+  return value
+}
+
+/**
+ * Univer strings the Sheets dictionaries word in every app language, the languages
+ * Univer has no pack for included: the en packs say "Manager named" and "Advance
+ * options", and the clipboard note asks to allow Univer. Sets them into `pack`
+ * (a branded copy, or an empty one to load over the boot packs) and returns it.
+ */
+function fixedUniverStrings(pack: LocalePack, lang: Lang): LocalePack {
+  const set = (path: string[], key: Parameters<typeof translateSheets>[1]) => {
+    let node = pack as Record<string, unknown>
+    for (const name of path.slice(0, -1)) {
+      node[name] = { ...((node[name] ?? {}) as Record<string, unknown>) }
+      node = node[name] as Record<string, unknown>
+    }
+    node[path.at(-1)!] = translateSheets(lang, key)
+  }
+  set(['ui', 'clipboard', 'authentication', 'content'], 'appClipboardAccess')
+  set(['sheets-ui', 'definedName', 'managerTitle'], 'appNameManager')
+  set(['sheets-data-validation-ui', 'panel', 'options'], 'appAdvancedOptions')
+  return pack
+}
+
+/** The packs of one language merged and patched the way Sheets shows them (boot and every switch). */
+export function sheetsUniverLocale(packs: LocalePack[], lang: Lang): ILanguagePack {
+  const merged = mergeLocales(...packs) as LocalePack
+  Object.assign(merged, numberAsTextAlertLocale(merged, lang))
+  Object.assign(merged, insertRowsBelowLocale(merged))
+  return fixedUniverStrings(brandUniverLocale(merged), lang) as ILanguagePack
+}
+
 export function univerLocaleFor(lang: string): LocaleType | null {
   return UNIVER_LOCALES[lang]?.type ?? null
 }
@@ -288,15 +334,24 @@ export async function applyUniverLocale(runtime: UniverRuntime, lang: string): P
   latestSwitch.set(runtime, turn)
   const localeService = runtime.univer.__getInjector().get(LocaleService)
   const entry = UNIVER_LOCALES[lang]
-  if (!entry) {
+  // the fixed strings and the number-as-text note come from the Sheets dictionaries
+  const [loaded] = await Promise.all([
+    entry?.load(),
+    loadSheetsStrings(lang as Lang).catch(() => undefined),
+  ])
+  if (latestSwitch.get(runtime) !== turn) return
+  if (!entry || !loaded) {
+    // LocaleService.load merges deeply: only the fixed strings change
+    localeService.load({
+      [LocaleType.EN_US]: fixedUniverStrings({}, lang as Lang),
+    } as unknown as ILocales)
     localeService.setLocale(LocaleType.EN_US)
     return
   }
-  const packs = (await entry.load()).map((mod) => mod.default)
-  if (latestSwitch.get(runtime) !== turn) return
-  const merged = mergeLocales(...packs) as LocalePack
-  Object.assign(merged, numberAsTextAlertLocale(merged, lang as Lang))
-  Object.assign(merged, insertRowsBelowLocale(merged))
+  const merged = sheetsUniverLocale(
+    loaded.map((mod) => mod.default),
+    lang as Lang,
+  )
   localeService.load({ [entry.type]: merged } as unknown as ILocales)
   localeService.setLocale(entry.type)
 }

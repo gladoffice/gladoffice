@@ -1240,4 +1240,6 @@ export const en = {
   appEditPictureInTab: 'Edit image in a new tab',
   appOpenInNewTab: 'Open in a new tab',
   appPicture: 'Image',
+  appClipboardAccess: 'Please allow GladOffice to access your clipboard.',
+  appAdvancedOptions: 'Advanced options',
 } satisfies Record<keyof typeof zh, string> & Record<string, string>
