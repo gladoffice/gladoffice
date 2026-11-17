@@ -351,7 +351,10 @@ loan, a savings plan, a quick what-if.
     export moves it to `js/site.js` with the others) walks those trees on every input
     event and writes `textContent`: no `eval`, no `Function`, no HTML sinks, no remote
     loads, nothing that fails the export's CSP or Trusted Types. A page with no result has
-    no such script. With JavaScript off the results show their defaults.
+    no such script. With JavaScript off the results show their defaults. In the exported
+    deck, while an input has the focus the player's keys (arrows, Space, Page keys, Enter,
+    Home, End, …) do not turn the slide, Escape leaves the input, and a click or tap on an
+    input or its label never advances.
 - **AI, CLI and MCP:** the design agent ops add and edit both elements (docs/spec/ai.md,
   Interactive elements), each change one undo step like every op.
 - **Acceptance** (unit):
@@ -382,7 +385,8 @@ the typed values`.
 number input as a text box with its value and a result as its text`, `the HTML export
 keeps results live with one constant inline script`, `the live script uses no eval,
 Function or HTML sink and loads nothing`, `a website page computes with the defaults of
-inputs on other pages`, `a page without a result has no calc script`.
+inputs on other pages`, `a page without a result has no calc script`, `the exported deck's
+keys do not fire while an input has the focus`.
   - E2E (Chromium, `e2e/web/interactive-slides.spec.ts`): `inserts a number input and a
 calculated result in a deck`, `typing in Present updates the result`, `PDF and PPTX
 exports show the defaults`, `the HTML export updates the result as you type`,

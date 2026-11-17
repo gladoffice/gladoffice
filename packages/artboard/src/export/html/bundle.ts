@@ -56,6 +56,8 @@ import { sfxWav } from '@gladoffice/music-core/sfx'
 import { dataUrlBytes, documentSounds, soundKey } from '../../sound/sounds'
 import type { EffectSound } from '../../types'
 import { escapeMarkup } from '@gladoffice/platform/escape'
+import { hasResults } from '../../calc/model'
+import { loadCalc } from '../../calc/load'
 
 export { resolveKind }
 
@@ -467,6 +469,8 @@ export async function exportHtmlFiles(
   { onMissingFonts, uiLang, responsive, exact, scheme }: HtmlExportOptions = {},
 ): Promise<Map<string, string | Uint8Array>> {
   if (doc.pages.some((page) => hasChart(page.elements))) await loadChartRenderer()
+  // calculated results carry their formulas (render.ts); the evaluator loads only for them
+  if (hasResults(doc)) await loadCalc()
   const inlined = await inlineBlobImages(doc)
   // a website's or app's hovers never make a text less readable (docs/spec/motion.md, 9.32)
   const ready =
