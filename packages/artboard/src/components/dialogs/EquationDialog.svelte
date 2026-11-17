@@ -124,15 +124,15 @@
         >
       {/if}
     </div>
-    <div class="actions">
-      <button type="button" class="cancel" onclick={close} data-command="dialog.equation.Cancel"
+    <div class="gladoffice-dialog-actions">
+      <button type="button" onclick={close} data-command="dialog.equation.Cancel"
         >{t('Cancel')}</button
       >
       <button
         type="button"
         data-equation-apply
         disabled={!preview || !('mathml' in preview) || busy}
-        class="equation-apply"
+        class="gladoffice-dialog-primary"
         onclick={() => void apply()}>{editing ? t('Update') : t('Insert')}</button
       >
     </div>
@@ -214,47 +214,5 @@
 
   .formula {
     color: var(--color-ink-900);
-  }
-
-  .actions {
-    display: flex;
-    justify-content: flex-end;
-    gap: 0.5rem;
-  }
-
-  .cancel {
-    border-radius: 0.5rem;
-    border-style: solid;
-    border-width: 1px;
-    border-color: var(--color-ink-200);
-    padding-inline: 0.75rem;
-    padding-block: 0.375rem;
-    font-size: 0.75rem;
-    line-height: calc(1 / 0.75);
-    font-weight: 600;
-    color: var(--color-ink-700);
-  }
-
-  @media (hover: hover) {
-    .cancel:hover {
-      background-color: var(--color-ink-50);
-    }
-  }
-
-  .equation-apply {
-    border-radius: 0.5rem;
-    background-color: var(--color-brand-600);
-    padding-inline: 1rem;
-    padding-block: 0.375rem;
-    font-size: 0.75rem;
-    line-height: calc(1 / 0.75);
-    font-weight: 600;
-    color: var(--color-on-brand);
-  }
-
-  @media (hover: hover) {
-    .equation-apply:hover {
-      background-color: var(--color-brand-700);
-    }
   }
 </style>

@@ -75,16 +75,14 @@
         </button>
       {/each}
     </div>
-    <div class="actions">
-      <button type="button" class="cancel" onclick={close} data-command="dialog.zoom.Cancel"
-        >{t('Cancel')}</button
-      >
+    <div class="gladoffice-dialog-actions">
+      <button type="button" onclick={close} data-command="dialog.zoom.Cancel">{t('Cancel')}</button>
       <button
         type="button"
         data-zoom-insert
         data-command="dialog.zoom.Insert"
         disabled={!picked.length || busy}
-        class="zoom-insert"
+        class="gladoffice-dialog-primary"
         onclick={() => void insert()}>{t('Insert')}</button
       >
     </div>
@@ -145,47 +143,5 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-  }
-
-  .actions {
-    display: flex;
-    justify-content: flex-end;
-    gap: 0.5rem;
-  }
-
-  .cancel {
-    border-radius: 0.5rem;
-    border-style: solid;
-    border-width: 1px;
-    border-color: var(--color-ink-200);
-    padding-inline: 0.75rem;
-    padding-block: 0.375rem;
-    font-size: 0.75rem;
-    line-height: calc(1 / 0.75);
-    font-weight: 600;
-    color: var(--color-ink-700);
-  }
-
-  @media (hover: hover) {
-    .cancel:hover {
-      background-color: var(--color-ink-50);
-    }
-  }
-
-  .zoom-insert {
-    border-radius: 0.5rem;
-    background-color: var(--color-brand-600);
-    padding-inline: 1rem;
-    padding-block: 0.375rem;
-    font-size: 0.75rem;
-    line-height: calc(1 / 0.75);
-    font-weight: 600;
-    color: var(--color-on-brand);
-  }
-
-  @media (hover: hover) {
-    .zoom-insert:hover {
-      background-color: var(--color-brand-700);
-    }
   }
 </style>

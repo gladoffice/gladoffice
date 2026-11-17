@@ -226,21 +226,28 @@
       <span class="scale-label">{t('Re-lay-out elements to fit (no stretching)')}</span>
     </label>
 
-    <button type="button" onclick={applyThis} class="primary" data-command="dialog.resize.Resize"
-      >{t('Resize')}</button
-    >
+    <div class="gladoffice-dialog-actions">
+      <button
+        type="button"
+        onclick={applyThis}
+        class="gladoffice-dialog-primary"
+        data-command="dialog.resize.Resize">{t('Resize')}</button
+      >
+    </div>
   {:else}
-    <button
-      type="button"
-      disabled={!picked.size || busy}
-      aria-busy={busy}
-      onclick={() => void createCopies()}
-      class="primary"
-    >
-      {picked.size
-        ? t('Create copies ({count})', { count: picked.size })
-        : t('Pick at least one format')}
-    </button>
+    <div class="gladoffice-dialog-actions">
+      <button
+        type="button"
+        disabled={!picked.size || busy}
+        aria-busy={busy}
+        onclick={() => void createCopies()}
+        class="gladoffice-dialog-primary"
+      >
+        {picked.size
+          ? t('Create copies ({count})', { count: picked.size })
+          : t('Pick at least one format')}
+      </button>
+    </div>
   {/if}
 </Modal>
 
@@ -368,27 +375,5 @@
     font-size: 0.75rem;
     line-height: calc(1 / 0.75);
     color: var(--color-ink-700);
-  }
-
-  .primary {
-    margin-top: 1rem;
-    width: 100%;
-    border-radius: 0.75rem;
-    background-color: var(--color-brand-600);
-    padding-block: 0.625rem;
-    font-size: 0.875rem;
-    line-height: calc(1.25 / 0.875);
-    font-weight: 600;
-    color: var(--color-on-brand);
-    transition-property:
-      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
-    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-    transition-duration: 150ms;
-  }
-
-  @media (hover: hover) {
-    .primary:hover {
-      background-color: var(--color-brand-700);
-    }
   }
 </style>
