@@ -549,10 +549,10 @@ test('every standard pose lists its contact feet, and a contact foot off the gro
       for (const foot of pose.contact)
         assert.match(foot, /^(foot|paw-front|paw-hind)-[lr]$/, `${rig.id} ${id}`)
     }
-  // Fable's cat ships trot-reach values for its own legs: all four paws on the ground.
+  // The cat master ships values for its own legs in both trot poses: every contact paw down.
   const cat = checkAsset(CAT, CAT_FILE)
   assert.ok(!has(cat.warnings, 'contact', 'trot-reach'))
-  assert.ok(has(cat.warnings, 'contact', 'trot-passing'))
+  assert.ok(!has(cat.warnings, 'contact', 'trot-passing'))
   const standard = withMeta((m) => (m.poses['trot-reach'] = {}), CAT)
   assert.ok(has(checkAsset(standard, CAT_FILE).warnings, 'contact', 'in trot-reach'))
 })
