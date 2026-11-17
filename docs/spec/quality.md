@@ -557,7 +557,7 @@ commands that run each tier locally.
   need the template pictures, another server or local baselines, and the slow ones (`SLOW`:
   a file over a minute on its own).
 - **Full tier** (`full.yml`, nightly at 02:00 UTC and on demand): the `full` set on Chromium,
-  Firefox and WebKit on Linux, Chromium and WebKit on macOS and Chromium on Windows; the
+  Firefox and WebKit on Linux, macOS and Windows; the
   site modes, the render harness, the visual diff, the UI sweep, Lighthouse and the style
   site; on macOS and Windows the build and the web unit tests; the desktop bundles. A
   failure opens one issue (label `full-suite`) or comments on it.
