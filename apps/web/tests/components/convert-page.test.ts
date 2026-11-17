@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
 // The Batch convert page (docs/spec/conversions.md, 10.2 and 10.5; shell.md, Batch convert page).
+import { readFileSync } from 'node:fs'
+import { dirname, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { afterEach, beforeEach, expect, it, vi, type Mock } from 'vitest'
 import type { OfficeFile } from '@gladoffice/platform'
 import { flushSync, mount, unmount } from 'svelte'
@@ -310,4 +313,14 @@ it("Settings starts at each group's defaults and passes the chosen values to the
   expect(field<HTMLSelectElement>('video.resolution').value).toBe('1080')
   expect(field<HTMLSelectElement>('video.fps').value).toBe('30')
   expect(field<HTMLSelectElement>('video.videoQuality').value).toBe('high')
+})
+
+it('Batch convert takes its kind colour for its accent', () => {
+  // docs/spec/shell.md, UI consistency: primary buttons, links and choices in the kind colour
+  const source = readFileSync(
+    resolve(dirname(fileURLToPath(import.meta.url)), '../../src/components/ConvertPage.svelte'),
+    'utf8',
+  )
+  expect(source).toContain('--accent: var(--kind-convert-accent);')
+  expect(source).toContain('--accent-dark: var(--kind-convert-accent-hover);')
 })

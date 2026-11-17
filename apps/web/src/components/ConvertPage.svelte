@@ -617,6 +617,9 @@
 <style>
   /* the Other viewers page's look (ViewersPage.svelte) and the picture batch dialog's fields */
   .convert-panel {
+    /* Batch convert's solid kind colour, green (shell.md, Kind colours and UI consistency) */
+    --accent: var(--kind-convert-accent);
+    --accent-dark: var(--kind-convert-accent-hover);
     height: 100%;
     overflow: auto;
   }
