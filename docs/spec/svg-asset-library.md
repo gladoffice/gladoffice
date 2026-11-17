@@ -217,7 +217,9 @@ an edge. Stroke widths are in viewBox units (longer side 1000).
   form reads through value and rim light (owner, 2026-11-17, after the Astra A/B: a hard
   uniform outline looked worse). Where 240 px needs help, a soft darker edge tone inside
   the silhouette (a filled band in the shade or deep tone along the shadow side), never a
-  stroke. A clear value spread: a material's lightest and darkest tones differ by at least
+  stroke (checker `shaded-outline`: four or more dark strokes, or dark underlays just
+  larger than three or more parts, warn; a dark edge made by gradients alone is judged on the
+  sheet). A clear value spread: a material's lightest and darkest tones differ by at least
   30 L* (`value-spread` warning), so the figure is not washed out. Each gradient stop names a
   swatch tone. The package carries the style's golden asset to compare against. Characters 5–7 heads tall, heroic; creatures with
   readable silhouettes. Do: one light direction for every part, shading drawn per part so
@@ -891,6 +893,7 @@ document opened from an asset (section 11):
 - `a move between subpaths draws nothing, and Z draws the closing edge`
 - `the joint-recipe references pass with no joint or held-prop problem`
 - `a character-large or character-small humanoid fills the box instead of 2 mm per unit`
+- `shaded-outline warns on a hard contour of dark strokes`
 - `posing an asset rotates each bone group about its pivot down the chain`
 - `a folder report lists every asset with its verdict`
 - `the rig files are consistent: parents exist, no cycles, poses name known bones`

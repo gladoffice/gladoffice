@@ -675,3 +675,13 @@ test('hands that hang away from the body or shoulders too wide warn in a front v
   const person = checkAsset(PERSON, PERSON_FILE)
   assert.ok(!person.warnings.some((w) => w.rule === 'hand-hang' || w.rule === 'shoulder-width'))
 })
+
+test('shaded-outline warns on a hard contour of dark strokes', () => {
+  // The goblin was redrawn before the owner's no-outline verdict: it has a dark stroke contour.
+  const file = 'people-goblin-scout-shaded-game.svg'
+  const text = readFileSync(new URL(`./fixtures/${file}`, import.meta.url), 'utf8')
+  assert.ok(checkAsset(text, file).warnings.some((w) => w.rule === 'shaded-outline'))
+  // Removing every stroke from it removes the warning.
+  const bare = text.replace(/ stroke="#[0-9A-Fa-f]{6}"/g, '')
+  assert.ok(!checkAsset(bare, file).warnings.some((w) => w.rule === 'shaded-outline'))
+})

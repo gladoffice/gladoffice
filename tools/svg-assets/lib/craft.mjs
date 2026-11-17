@@ -21,6 +21,11 @@ const HAND_GAP = 0.15
 const SHOULDERS = [1.8, 2.6]
 const SHOULDERS_CHILD = [1.4, 2.3]
 const SHOULDERS_CARTOON = [1.1, 2.0]
+/** shaded-outline: a dark tone (L*), and how many strokes or underlays make a contour. */
+const CONTOUR_DARK = 30
+const CONTOUR_STROKES = 4
+const CONTOUR_UNDERLAYS = 3
+const CONTOUR_MARGIN = 12
 /** Shaded-game: the least L* between a material's lightest and darkest tone. */
 const VALUE_SPREAD = 30
 /** How far a foot's lowest point may sit from the ground (setup and contact poses). */
@@ -424,6 +429,45 @@ export function checkCraft({ m, shapes, error, warn }) {
         }
       }
     }
+  }
+
+  // shaded-outline (owner, 2026-11-17: no hard contour in shaded-game): dark strokes along the
+  // parts, or dark filled underlays just larger than a part's other shapes, read as an outline.
+  if (m.style === 'shaded-game') {
+    const paintOf = (el, name) => {
+      for (let p = el; p; p = p.parent) if (p.attrs?.has(name)) return p.attrs.get(name)
+      return undefined
+    }
+    const dark = (c) => /^#[0-9a-f]{6}$/i.test(c ?? '') && lightness(c) < CONTOUR_DARK
+    const strokes = shapes.filter((x) => {
+      if (!x.stroked || (x.bone ?? '').startsWith('x-')) return false
+      const width = Number(paintOf(x.el, 'stroke-width') ?? 1)
+      return width >= 2 && dark(paintOf(x.el, 'stroke'))
+    })
+    const box = (pts) => ({
+      x0: Math.min(...pts.map((q) => q[0])),
+      x1: Math.max(...pts.map((q) => q[0])),
+      y0: Math.min(...pts.map((q) => q[1])),
+      y1: Math.max(...pts.map((q) => q[1])),
+    })
+    let underlays = 0
+    const byBone = new Map()
+    for (const x of shapes)
+      if (x.bone && x.filled && x.points.length > 2)
+        byBone.set(x.bone, [...(byBone.get(x.bone) ?? []), x])
+    for (const list of byBone.values()) {
+      const [first, ...rest] = list
+      if (!rest.length || !dark(paintOf(first.el, 'fill'))) continue
+      const a = box(first.points)
+      const b = box(rest.flatMap((x) => x.points))
+      const margins = [b.x0 - a.x0, a.x1 - b.x1, b.y0 - a.y0, a.y1 - b.y1]
+      if (margins.every((d) => d >= 0.5 && d <= CONTOUR_MARGIN)) underlays++
+    }
+    if (strokes.length >= CONTOUR_STROKES || underlays >= CONTOUR_UNDERLAYS)
+      warn(
+        'shaded-outline',
+        `a hard contour: ${strokes.length} dark strokes and ${underlays} dark underlays round the parts; shaded-game has no outline (owner, 2026-11-17): form reads through value and rim light, with at most a soft darker edge tone inside the silhouette`,
+      )
   }
 
   // far-tone (C11): in a side view the far limbs are darker than the near ones.
