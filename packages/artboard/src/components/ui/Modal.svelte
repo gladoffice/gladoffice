@@ -161,31 +161,24 @@
   }
   /* with a footer, only the content between the title bar and the actions scrolls */
   .modal-fixed {
-    --modal-pad: 20px;
     display: flex;
     flex-direction: column;
     max-height: calc(100dvh - 32px);
     overflow: hidden;
-    padding: var(--modal-pad) 0 0;
+    padding: 20px 0 0;
   }
   .modal-fixed .gladoffice-dialog-header {
     flex: none;
-    padding-inline: var(--modal-pad);
+    padding-inline: 20px;
   }
   .modal-body {
     flex: 1 1 auto;
     min-height: 0;
     overflow-y: auto;
-    padding: 0 var(--modal-pad);
+    padding: 0 20px;
   }
   .modal-footer {
     flex: none;
-    padding: 0 var(--modal-pad) var(--modal-pad);
-  }
-  /* short windows: less room around the content */
-  @media (max-height: 760px) {
-    .modal-fixed {
-      --modal-pad: 16px;
-    }
+    padding: 0 20px 20px;
   }
 </style>
