@@ -166,6 +166,45 @@ describe('slides ops: fill, outline and text format', () => {
 })
 
 describe('slides ops: text, background, theme, size and layout', () => {
+  // BUG: the op guide (pptx-ops prompts/ops/slide.md) says identical settings fail with
+  // "nothing changed", but the engine removes and re-adds the placeholders, so it always
+  // reports a change; the batch succeeds and rewrites every slide
+  it.fails(
+    'applyHeaderFooter refuses settings that are already in place',
+    async () => {
+      const { file } = businessDeck()
+      const op = { op: 'applyHeaderFooter', settings: { footer: 'Acme', slideNum: true } }
+      await applyOk(file, [op])
+      expect((await applyOps(file, [op])).code).not.toBe(0)
+    },
+    T,
+  )
+
+  it(
+    'applyHeaderFooter puts the footer and slide numbers on every slide and hides them again',
+    async () => {
+      const { file } = businessDeck()
+      await applyOk(file, [
+        { op: 'applyHeaderFooter', settings: { footer: 'Acme - Confidential', slideNum: true } },
+      ])
+      for (const n of [1, 2, 3, 4, 5]) {
+        const xml = await part(file, `ppt/slides/slide${n}.xml`)
+        expect(xml).toMatch(/<p:ph type="ftr"/)
+        expect(xml).toContain('Acme - Confidential')
+        expect(xml).toMatch(/<p:ph type="sldNum"/)
+      }
+      await applyOk(file, [
+        { op: 'applyHeaderFooter', settings: { footer: null, slideNum: false } },
+      ])
+      for (const n of [1, 5]) {
+        const xml = await part(file, `ppt/slides/slide${n}.xml`)
+        expect(xml).not.toContain('Acme - Confidential')
+        expect(xml).not.toMatch(/<p:ph type="sldNum"/)
+      }
+    },
+    T,
+  )
+
   it(
     'findReplace replaces across the deck, on one slide only, and refuses when nothing matches',
     async () => {
