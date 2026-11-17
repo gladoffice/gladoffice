@@ -1,6 +1,6 @@
 {
   "area": "sheets",
-  "strict": false,
+  "strict": true,
   "sources": [
     {
       "id": "ribbon-call",
@@ -3172,7 +3172,8 @@
       "defined": "apps/sheets/src/chrome/ribbon/home-insert.ts",
       "tests": [
         "apps/sheets/tests/ribbon-home-dialogs.test.ts › the Clipboard buttons are found by data-command and run their command",
-        "e2e/web/sheets-clipboard.nightly.spec.ts › Sheets ribbon Copy then Paste copies the values and formats"
+        "e2e/web/sheets-clipboard.nightly.spec.ts › Sheets ribbon Copy then Paste copies the values and formats",
+        "apps/sheets/tests/ribbon-paste.test.ts › ribbon %s runs %s"
       ],
       "status": "partial",
       "note": "E2E written, not yet run: e2e/web/sheets-clipboard.nightly.spec.ts › Sheets ribbon Copy then Paste copies the values and formats. Univer's clipboard lives in its UI plugin, which jsdom cannot load."
@@ -3204,7 +3205,8 @@
       "defined": "apps/sheets/src/chrome/ribbon/home-insert.ts",
       "tests": [
         "apps/sheets/tests/ribbon-home-dialogs.test.ts › the Clipboard buttons are found by data-command and run their command",
-        "e2e/web/sheets-clipboard.nightly.spec.ts › Sheets ribbon Cut then Paste moves the cells"
+        "e2e/web/sheets-clipboard.nightly.spec.ts › Sheets ribbon Cut then Paste moves the cells",
+        "apps/sheets/tests/ribbon-paste.test.ts › ribbon %s runs %s"
       ],
       "status": "partial",
       "note": "E2E written, not yet run: e2e/web/sheets-clipboard.nightly.spec.ts › Sheets ribbon Cut then Paste moves the cells. Univer's clipboard lives in its UI plugin, which jsdom cannot load."
@@ -4133,48 +4135,73 @@
       "label": "appPaste",
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/home-insert.ts",
-      "status": "missing",
-      "note": "No test runs the ribbon Paste (univer.command.paste through the Clipboard API / internal cache). A test should copy a range, run paste at another cell and check values and styles, then Undo."
+      "status": "partial",
+      "note": "E2E written, not yet run: e2e/web/sheets-paste.nightly.spec.ts › Sheets ribbon Paste after Copy pastes values, formulas and formats. Unit: the ribbon command runs its Univer clipboard command; the pasted result needs sheets-ui and the clipboard.",
+      "tests": [
+        "apps/sheets/tests/ribbon-paste.test.ts › ribbon %s runs %s",
+        "e2e/web/sheets-paste.nightly.spec.ts › Sheets ribbon Paste after Copy pastes values, formulas and formats",
+        "e2e/web/sheets-clipboard.nightly.spec.ts › Sheets ribbon Copy then Paste copies the values and formats"
+      ]
     },
     {
       "id": "ribbon.paste-special:besides-border",
       "label": "appPasteExceptBorders",
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/home-insert.ts",
-      "status": "missing",
-      "note": "No test runs paste-special:besides-border (sheet.command.paste-besides-border). A test should copy a styled formula range, paste with this variant and check exactly what was pasted, then Undo."
+      "status": "partial",
+      "note": "E2E written, not yet run: e2e/web/sheets-paste.nightly.spec.ts › Sheets Paste Special all except borders keeps values and bold. Unit: the ribbon command runs its Univer clipboard command; the pasted result needs sheets-ui and the clipboard.",
+      "tests": [
+        "apps/sheets/tests/ribbon-paste.test.ts › ribbon %s runs %s",
+        "e2e/web/sheets-paste.nightly.spec.ts › Sheets Paste Special all except borders keeps values and bold"
+      ]
     },
     {
       "id": "ribbon.paste-special:col-width",
       "label": "appPasteColWidths",
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/home-insert.ts",
-      "status": "missing",
-      "note": "No test runs paste-special:col-width (sheet.command.paste-col-width). A test should copy a styled formula range, paste with this variant and check exactly what was pasted, then Undo."
+      "status": "partial",
+      "note": "E2E written, not yet run: e2e/web/sheets-paste.nightly.spec.ts › Sheets Paste Special column widths copies the width only. Unit: the ribbon command runs its Univer clipboard command; the pasted result needs sheets-ui and the clipboard.",
+      "tests": [
+        "apps/sheets/tests/ribbon-paste.test.ts › ribbon %s runs %s",
+        "e2e/web/sheets-paste.nightly.spec.ts › Sheets Paste Special column widths copies the width only"
+      ]
     },
     {
       "id": "ribbon.paste-special:format",
       "label": "appPasteFormattingOnly",
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/home-insert.ts",
-      "status": "missing",
-      "note": "No test runs paste-special:format (sheet.command.paste-format). A test should copy a styled formula range, paste with this variant and check exactly what was pasted, then Undo."
+      "status": "partial",
+      "note": "E2E written, not yet run: e2e/web/sheets-paste.nightly.spec.ts › Sheets Paste Special formats copies the format and no values. Unit: the ribbon command runs its Univer clipboard command; the pasted result needs sheets-ui and the clipboard.",
+      "tests": [
+        "apps/sheets/tests/ribbon-paste.test.ts › ribbon %s runs %s",
+        "e2e/web/sheets-paste.nightly.spec.ts › Sheets Paste Special formats copies the format and no values"
+      ]
     },
     {
       "id": "ribbon.paste-special:formula",
       "label": "appPasteFormulasOnly",
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/home-insert.ts",
-      "status": "missing",
-      "note": "No test runs paste-special:formula (sheet.command.paste-formula). A test should copy a styled formula range, paste with this variant and check exactly what was pasted, then Undo."
+      "status": "partial",
+      "note": "E2E written, not yet run: e2e/web/sheets-paste.nightly.spec.ts › Sheets Paste Special formulas shifts the formula and leaves formats. Unit: the ribbon command runs its Univer clipboard command; the pasted result needs sheets-ui and the clipboard.",
+      "tests": [
+        "apps/sheets/tests/ribbon-paste.test.ts › ribbon %s runs %s",
+        "e2e/web/sheets-paste.nightly.spec.ts › Sheets Paste Special formulas shifts the formula and leaves formats"
+      ]
     },
     {
       "id": "ribbon.paste-special:value",
       "label": "appPasteValuesOnly",
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/home-insert.ts",
-      "status": "missing",
-      "note": "No test runs paste-special:value (sheet.command.paste-value). Only the Ctrl+Shift+V key mapping is tested. A test should copy a styled formula range, paste with this variant and check exactly what was pasted, then Undo."
+      "status": "partial",
+      "note": "E2E written, not yet run: e2e/web/sheets-paste.nightly.spec.ts › Sheets Paste Special values pastes computed values without formats. Unit: the ribbon command runs its Univer clipboard command; the pasted result needs sheets-ui and the clipboard.",
+      "tests": [
+        "apps/sheets/tests/ribbon-paste.test.ts › ribbon %s runs %s",
+        "e2e/web/sheets-paste.nightly.spec.ts › Sheets Paste Special values pastes computed values without formats"
+      ]
     },
     {
       "id": "ribbon.pivot-edit",
