@@ -909,9 +909,10 @@ The Batch convert page shows what converts to what with the Knowledge site's con
 - **Categories** (owner, 2026-11-17): the Office macro and template variants sit with their
   family (`dotm` Documents; `xltm`, `xlam` Spreadsheets; `potm`, `ppsm` Presentations);
   camera RAW (`dng`, `cr2`, `cr3`, `nef`, `arw`, `orf`, `rw2`, `raf`), `jxl` and `tga` are
-  Pictures; Visio drawings (`vsd`, `vsdx`) are Vector and design; `fbz` is E-books. A new
-  format goes at the end of its category's list (the Knowledge icons' shade order). Publisher
-  (`pub`) and Lottie (`lottie`) stay in Other until the owner decides.
+  Pictures (no group of their own); Visio drawings (`vsd`, `vsdx`) and Publisher (`pub`) are
+  Vector and design; Lottie (`lottie`) is Video; `fbz` is E-books; `glad` stays in Vector and
+  design, subtitles (`srt`, `vtt`) in Text. A new format goes at the end of its category's
+  list (the Knowledge icons' shade order).
 - **Collapsed by default.** At the top of the page, under the heading, one `<details>` line
   "Which formats are supported?" (`convertMapToggle`). The map's code (the component, the
   categories, the core and the router) loads only when it is first opened (a lazy chunk of

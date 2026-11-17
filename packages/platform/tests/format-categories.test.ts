@@ -30,6 +30,8 @@ describe('format categories (conversions.md 10.8)', () => {
       vsdx: 'vector',
       vsd: 'vector',
       fbz: 'ebook',
+      pub: 'vector',
+      lottie: 'video',
     }))
       expect(categoryOf(ext), ext).toBe(category)
     expect(FORMAT_CATEGORIES[0]).toBe('document')
