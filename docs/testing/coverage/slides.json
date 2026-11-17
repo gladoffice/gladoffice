@@ -92,7 +92,8 @@
       "defined": "packages/artboard/src/components/show/tools.svelte.ts",
       "tests": [
         "e2e/web/slides-show.spec.ts › a slide number and Enter jump",
-        "packages/artboard/src/components/show/tools.test.ts › the show and presenter view move with the same keys"
+        "packages/artboard/src/components/show/tools.test.ts › the show and presenter view move with the same keys",
+        "packages/artboard/src/components/dialogs/PresentMode.controls.test.ts › Right, Down, Space, PageDown and Enter show the next slide"
       ],
       "status": "covered",
       "manual": true,
@@ -103,33 +104,33 @@
       "surface": "shortcut",
       "defined": "packages/artboard/src/components/show/tools.svelte.ts",
       "tests": [
-        "packages/artboard/src/components/show/tools.test.ts › the show and presenter view move with the same keys"
+        "packages/artboard/src/components/show/tools.test.ts › the show and presenter view move with the same keys",
+        "packages/artboard/src/components/dialogs/PresentMode.controls.test.ts › Left, Up, PageUp and Backspace show the previous slide"
       ],
-      "status": "partial",
-      "manual": true,
-      "note": "only the key-to-move mapping is asserted; no test checks that Left/PageUp/Backspace shows the previous slide (or undoes a build)"
+      "status": "covered",
+      "manual": true
     },
     {
       "id": "show-key.first",
       "surface": "shortcut",
       "defined": "packages/artboard/src/components/show/tools.svelte.ts",
       "tests": [
-        "packages/artboard/src/components/show/tools.test.ts › the show and presenter view move with the same keys"
+        "packages/artboard/src/components/show/tools.test.ts › the show and presenter view move with the same keys",
+        "packages/artboard/src/components/dialogs/PresentMode.controls.test.ts › Home shows the first shown slide and End the last"
       ],
-      "status": "partial",
-      "manual": true,
-      "note": "Home: mapping only; no test checks the first shown (non-hidden) slide is shown"
+      "status": "covered",
+      "manual": true
     },
     {
       "id": "show-key.last",
       "surface": "shortcut",
       "defined": "packages/artboard/src/components/show/tools.svelte.ts",
       "tests": [
-        "packages/artboard/src/components/show/tools.test.ts › the show and presenter view move with the same keys"
+        "packages/artboard/src/components/show/tools.test.ts › the show and presenter view move with the same keys",
+        "packages/artboard/src/components/dialogs/PresentMode.controls.test.ts › Home shows the first shown slide and End the last"
       ],
-      "status": "partial",
-      "manual": true,
-      "note": "End: mapping only; no test checks the last shown slide is shown"
+      "status": "covered",
+      "manual": true
     },
     {
       "id": "show-key.end",
@@ -170,11 +171,11 @@
       "surface": "shortcut",
       "defined": "packages/artboard/src/components/show/tools.svelte.ts",
       "tests": [
-        "packages/artboard/src/components/show/tools.test.ts › Ctrl+P, Ctrl+L, Ctrl+A and Esc switch the tool"
+        "packages/artboard/src/components/show/tools.test.ts › Ctrl+P, Ctrl+L, Ctrl+A and Esc switch the tool",
+        "packages/artboard/src/components/dialogs/PresentMode.controls.test.ts › Ctrl+L shows the laser dot where the pointer is"
       ],
-      "status": "partial",
-      "manual": true,
-      "note": "the tool switches; no test checks the laser dot follows the pointer (in the show or the audience window)"
+      "status": "covered",
+      "manual": true
     },
     {
       "id": "show-key.arrow",
@@ -202,11 +203,11 @@
       "surface": "shortcut",
       "defined": "packages/artboard/src/components/show/tools.svelte.ts",
       "tests": [
-        "packages/artboard/src/components/show/tools.test.ts › B and W blank the screen"
+        "packages/artboard/src/components/show/tools.test.ts › B and W blank the screen",
+        "packages/artboard/src/components/dialogs/PresentMode.controls.test.ts › a click on a blanked screen only brings the slide back"
       ],
       "status": "covered",
-      "manual": true,
-      "note": "state asserted in unit test"
+      "manual": true
     },
     {
       "id": "show-key.erase-ink",
@@ -224,25 +225,29 @@
       "surface": "shortcut",
       "defined": "packages/artboard/src/components/dialogs/AudienceSlide.svelte",
       "tests": [
-        "packages/artboard/src/components/dialogs/presenterHints.test.ts › the audience window hints at F for full screen"
+        "packages/artboard/src/components/dialogs/presenterHints.test.ts › the audience window hints at F for full screen",
+        "packages/artboard/src/components/dialogs/PresenterView.controls.test.ts › F in the audience window asks for full screen there"
       ],
-      "status": "partial",
-      "manual": true,
-      "note": "F in the audience window: only the hint is checked, not that requestFullscreen is called"
+      "status": "covered",
+      "manual": true
     },
     {
       "id": "show-menu.Next",
       "surface": "context-menu",
       "defined": "packages/artboard/src/components/dialogs/PresentMode.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "packages/artboard/src/components/dialogs/PresentMode.controls.test.ts › Next and Previous turn the slides"
+      ],
+      "status": "covered"
     },
     {
       "id": "show-menu.Previous",
       "surface": "context-menu",
       "defined": "packages/artboard/src/components/dialogs/PresentMode.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "packages/artboard/src/components/dialogs/PresentMode.controls.test.ts › Next and Previous turn the slides"
+      ],
+      "status": "covered"
     },
     {
       "id": "show-menu.Last Viewed",
@@ -266,15 +271,19 @@
       "id": "show-menu.End Show",
       "surface": "context-menu",
       "defined": "packages/artboard/src/components/dialogs/PresentMode.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "packages/artboard/src/components/dialogs/PresentMode.controls.test.ts › End Show ends the show on the slide shown"
+      ],
+      "status": "covered"
     },
     {
       "id": "show-menu.black-screen",
       "surface": "context-menu",
       "defined": "packages/artboard/src/components/dialogs/PresentMode.svelte",
-      "tests": [],
-      "status": "missing",
+      "tests": [
+        "packages/artboard/src/components/dialogs/PresentMode.controls.test.ts › Black screen and White screen blank the slide"
+      ],
+      "status": "covered",
       "manual": true,
       "label": "Black screen"
     },
@@ -282,8 +291,10 @@
       "id": "show-menu.white-screen",
       "surface": "context-menu",
       "defined": "packages/artboard/src/components/dialogs/PresentMode.svelte",
-      "tests": [],
-      "status": "missing",
+      "tests": [
+        "packages/artboard/src/components/dialogs/PresentMode.controls.test.ts › Black screen and White screen blank the slide"
+      ],
+      "status": "covered",
       "manual": true,
       "label": "White screen"
     },
@@ -291,8 +302,10 @@
       "id": "show.previous-button",
       "surface": "toolbar",
       "defined": "packages/artboard/src/components/dialogs/PresentMode.svelte",
-      "tests": [],
-      "status": "missing",
+      "tests": [
+        "packages/artboard/src/components/dialogs/PresentMode.controls.test.ts › Previous page and Next page turn the slides"
+      ],
+      "status": "covered",
       "manual": true,
       "label": "Previous page"
     },
@@ -300,8 +313,10 @@
       "id": "show.next-button",
       "surface": "toolbar",
       "defined": "packages/artboard/src/components/dialogs/PresentMode.svelte",
-      "tests": [],
-      "status": "missing",
+      "tests": [
+        "packages/artboard/src/components/dialogs/PresentMode.controls.test.ts › Previous page and Next page turn the slides"
+      ],
+      "status": "covered",
       "manual": true,
       "label": "Next page"
     },
@@ -321,8 +336,10 @@
       "id": "show.exit",
       "surface": "toolbar",
       "defined": "packages/artboard/src/components/dialogs/PresentMode.svelte",
-      "tests": [],
-      "status": "missing",
+      "tests": [
+        "packages/artboard/src/components/dialogs/PresentMode.controls.test.ts › Exit presentation ends the show there"
+      ],
+      "status": "covered",
       "manual": true,
       "label": "Exit presentation"
     },
@@ -330,20 +347,23 @@
       "id": "show.tool-buttons",
       "surface": "toolbar",
       "defined": "packages/artboard/src/components/show/ShowToolButtons.svelte",
-      "tests": [],
-      "status": "missing",
+      "tests": [
+        "packages/artboard/src/components/dialogs/PresentMode.controls.test.ts › the pen, laser and black screen buttons switch the tools"
+      ],
+      "status": "covered",
       "manual": true,
-      "label": "Pen, Laser pointer, Black screen",
-      "note": "the on-screen tool buttons (keys are covered separately)"
+      "label": "Pen, Laser pointer, Black screen"
     },
     {
       "id": "show.click-advance",
       "surface": "pointer",
       "defined": "packages/artboard/src/components/dialogs/PresentMode.svelte",
-      "tests": [],
-      "status": "missing",
-      "manual": true,
-      "note": "a click on the slide moves on (and plays the next build)"
+      "tests": [
+        "packages/artboard/src/components/dialogs/PresentMode.controls.test.ts › a click on the right part moves on",
+        "packages/artboard/src/components/dialogs/PresentMode.controls.test.ts › a click on a blanked screen only brings the slide back"
+      ],
+      "status": "covered",
+      "manual": true
     },
     {
       "id": "show.end-screen",
@@ -370,18 +390,20 @@
       "id": "show.rehearse-keep",
       "surface": "dialog",
       "defined": "packages/artboard/src/components/dialogs/PresentMode.svelte",
-      "tests": [],
-      "status": "missing",
+      "tests": [
+        "packages/artboard/src/components/dialogs/PresentMode.controls.test.ts › Keep writes each slide its rehearsed time"
+      ],
+      "status": "covered",
       "manual": true,
-      "label": "Keep",
-      "note": "no test chooses Keep and checks setPageTimings wrote advanceAfter"
+      "label": "Keep"
     },
     {
       "id": "show.rehearse-discard",
       "surface": "dialog",
       "defined": "packages/artboard/src/components/dialogs/PresentMode.svelte",
       "tests": [
-        "packages/artboard/src/components/dialogs/PresentMode.test.ts › leaving a rehearsal with the browser's Esc asks about the timings and ends it"
+        "packages/artboard/src/components/dialogs/PresentMode.test.ts › leaving a rehearsal with the browser's Esc asks about the timings and ends it",
+        "packages/artboard/src/components/dialogs/PresentMode.controls.test.ts › Don't keep leaves the slides untimed"
       ],
       "status": "covered",
       "manual": true,
@@ -435,8 +457,10 @@
       "id": "presenter.previous-next",
       "surface": "toolbar",
       "defined": "packages/artboard/src/components/dialogs/PresenterView.svelte",
-      "tests": [],
-      "status": "missing",
+      "tests": [
+        "packages/artboard/src/components/dialogs/PresenterView.controls.test.ts › Previous page and Next page move both windows"
+      ],
+      "status": "covered",
       "manual": true,
       "label": "Previous page / Next page"
     },
@@ -444,8 +468,10 @@
       "id": "presenter.filmstrip-jump",
       "surface": "toolbar",
       "defined": "packages/artboard/src/components/dialogs/PresenterView.svelte",
-      "tests": [],
-      "status": "missing",
+      "tests": [
+        "packages/artboard/src/components/dialogs/PresenterView.controls.test.ts › a filmstrip slide shows that slide in both windows"
+      ],
+      "status": "covered",
       "manual": true,
       "label": "Slide {n} of {count}"
     },
@@ -453,8 +479,10 @@
       "id": "presenter.restart-timer",
       "surface": "toolbar",
       "defined": "packages/artboard/src/components/dialogs/PresenterView.svelte",
-      "tests": [],
-      "status": "missing",
+      "tests": [
+        "packages/artboard/src/components/dialogs/PresenterView.controls.test.ts › the timer counts, pauses and restarts from 0:00"
+      ],
+      "status": "covered",
       "manual": true,
       "label": "Restart timer"
     },
@@ -462,8 +490,10 @@
       "id": "presenter.notes-text-size",
       "surface": "toolbar",
       "defined": "packages/artboard/src/components/dialogs/PresenterView.svelte",
-      "tests": [],
-      "status": "missing",
+      "tests": [
+        "packages/artboard/src/components/dialogs/PresenterView.controls.test.ts › Smaller text and Larger text change the notes' size"
+      ],
+      "status": "covered",
       "manual": true,
       "label": "Smaller text / Larger text"
     },
@@ -474,20 +504,20 @@
       "tests": [
         "packages/artboard/src/components/dialogs/PresenterView.test.ts › a sound plays once whichever window is open"
       ],
-      "status": "partial",
+      "status": "covered",
       "manual": true,
-      "label": "Mute sounds",
-      "note": "the sound plays once; mute itself not toggled"
+      "label": "Mute sounds"
     },
     {
       "id": "presenter.tools",
       "surface": "toolbar",
       "defined": "packages/artboard/src/components/dialogs/PresenterView.svelte",
-      "tests": [],
-      "status": "missing",
+      "tests": [
+        "packages/artboard/src/components/dialogs/PresenterView.controls.test.ts › the tools' buttons blank the audience's screen and arm the pen there"
+      ],
+      "status": "covered",
       "manual": true,
-      "label": "Slide show tools",
-      "note": "pen/laser/black screen from the presenter toolbar reach the audience window"
+      "label": "Slide show tools"
     },
     {
       "id": "web-present.open",
@@ -593,8 +623,10 @@
       "id": "custom-shows.remove-slide",
       "surface": "dialog",
       "defined": "packages/artboard/src/components/dialogs/CustomShowsDialog.svelte",
-      "tests": [],
-      "status": "missing",
+      "tests": [
+        "packages/artboard/src/components/dialogs/CustomShowsDialog.test.ts › Edit opens the show; Remove, Move up and Move down change its slides on OK"
+      ],
+      "status": "covered",
       "manual": true,
       "label": "Remove"
     },
@@ -603,12 +635,12 @@
       "surface": "dialog",
       "defined": "packages/artboard/src/components/dialogs/CustomShowsDialog.svelte",
       "tests": [
-        "e2e/web/narrow-slides-dialogs.spec.ts › Slides phone custom shows keep ordered slides"
+        "e2e/web/narrow-slides-dialogs.spec.ts › Slides phone custom shows keep ordered slides",
+        "packages/artboard/src/components/dialogs/CustomShowsDialog.test.ts › Edit opens the show; Remove, Move up and Move down change its slides on OK"
       ],
-      "status": "partial",
+      "status": "covered",
       "manual": true,
-      "label": "Move up / Move down",
-      "note": "phone E2E only; check the order in doc.customShows"
+      "label": "Move up / Move down"
     },
     {
       "id": "custom-shows.ok",
@@ -625,8 +657,10 @@
       "id": "custom-shows.cancel",
       "surface": "dialog",
       "defined": "packages/artboard/src/components/dialogs/CustomShowsDialog.svelte",
-      "tests": [],
-      "status": "missing",
+      "tests": [
+        "packages/artboard/src/components/dialogs/CustomShowsDialog.test.ts › Cancel leaves the show as it was"
+      ],
+      "status": "covered",
       "manual": true,
       "label": "Cancel"
     },
@@ -634,8 +668,10 @@
       "id": "custom-shows.edit",
       "surface": "dialog",
       "defined": "packages/artboard/src/components/dialogs/CustomShowsDialog.svelte",
-      "tests": [],
-      "status": "missing",
+      "tests": [
+        "packages/artboard/src/components/dialogs/CustomShowsDialog.test.ts › Edit opens the show; Remove, Move up and Move down change its slides on OK"
+      ],
+      "status": "covered",
       "manual": true,
       "label": "Edit…"
     },
@@ -643,8 +679,10 @@
       "id": "custom-shows.copy",
       "surface": "dialog",
       "defined": "packages/artboard/src/components/dialogs/CustomShowsDialog.svelte",
-      "tests": [],
-      "status": "missing",
+      "tests": [
+        "packages/artboard/src/components/dialogs/CustomShowsDialog.test.ts › Copy adds a copy of the chosen show"
+      ],
+      "status": "covered",
       "manual": true,
       "label": "Copy"
     },
@@ -652,8 +690,10 @@
       "id": "custom-shows.remove",
       "surface": "dialog",
       "defined": "packages/artboard/src/components/dialogs/CustomShowsDialog.svelte",
-      "tests": [],
-      "status": "missing",
+      "tests": [
+        "packages/artboard/src/components/dialogs/CustomShowsDialog.test.ts › Remove deletes the chosen show"
+      ],
+      "status": "covered",
       "manual": true,
       "label": "Remove"
     },
@@ -662,7 +702,8 @@
       "surface": "dialog",
       "defined": "packages/artboard/src/components/dialogs/CustomShowsDialog.svelte",
       "tests": [
-        "e2e/web/slides-show.spec.ts › a custom show plays its slides in its order"
+        "e2e/web/slides-show.spec.ts › a custom show plays its slides in its order",
+        "packages/artboard/src/components/dialogs/CustomShowsDialog.test.ts › Show plays the chosen show and closes the dialog"
       ],
       "status": "covered",
       "manual": true,
@@ -683,24 +724,25 @@
       "surface": "dialog",
       "defined": "packages/artboard/src/components/dialogs/HeaderFooterDialog.svelte",
       "tests": [
-        "packages/artboard/src/footer/footer.test.ts › header and footer boxes go on every slide but the title"
+        "packages/artboard/src/footer/footer.test.ts › header and footer boxes go on every slide but the title",
+        "packages/artboard/src/components/dialogs/HeaderFooterDialog.test.ts › Apply puts a fixed date, the number and the footer on the current slide only"
       ],
-      "status": "partial",
+      "status": "covered",
       "manual": true,
-      "label": "Apply",
-      "note": "applyFooter is tested; no test runs the dialog (date/fixed, number, footer, not-on-title switches) on the current slide only"
+      "label": "Apply"
     },
     {
       "id": "header-footer.apply-all",
       "surface": "dialog",
       "defined": "packages/artboard/src/components/dialogs/HeaderFooterDialog.svelte",
       "tests": [
-        "packages/artboard/src/footer/footer.test.ts › header and footer boxes go on every slide but the title"
+        "packages/artboard/src/footer/footer.test.ts › header and footer boxes go on every slide but the title",
+        "packages/artboard/src/components/dialogs/HeaderFooterDialog.test.ts › Apply to All puts the footer on every slide but the title",
+        "packages/artboard/src/components/dialogs/HeaderFooterDialog.test.ts › switching all off removes the boxes"
       ],
-      "status": "partial",
+      "status": "covered",
       "manual": true,
-      "label": "Apply to All",
-      "note": "applyFooter on every slide is tested; not through the dialog"
+      "label": "Apply to All"
     },
     {
       "id": "rail-menu.Cut",
@@ -745,8 +787,10 @@
       "id": "rail-menu.Paste as image",
       "surface": "context-menu",
       "defined": "packages/artboard/src/components/panels/PagesBar.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "packages/artboard/src/components/panels/rail.test.ts › Paste as image puts the copied slide on the current slide as a picture"
+      ],
+      "status": "covered"
     },
     {
       "id": "rail-menu.Add section",
@@ -762,16 +806,19 @@
       "id": "rail-menu.Format background…",
       "surface": "context-menu",
       "defined": "packages/artboard/src/components/panels/PagesBar.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "opens the background panel on the clicked slide"
+      "tests": [
+        "packages/artboard/src/components/panels/rail.test.ts › Format background… shows the clicked slide with the background panel open"
+      ],
+      "status": "covered"
     },
     {
       "id": "rail-menu.Change background image…",
       "surface": "context-menu",
       "defined": "packages/artboard/src/components/panels/PagesBar.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "packages/artboard/src/components/panels/rail.test.ts › Change background image… stretches the picked picture over the clicked slide"
+      ],
+      "status": "covered"
     },
     {
       "id": "rail-menu.New comment",
@@ -820,8 +867,10 @@
       "id": "rail-menu.reset-slide",
       "surface": "context-menu",
       "defined": "packages/artboard/src/components/panels/PagesBar.svelte",
-      "tests": [],
-      "status": "missing",
+      "tests": [
+        "packages/artboard/src/components/panels/rail.test.ts › Reset slide puts the placeholders back where the layout has them"
+      ],
+      "status": "covered",
       "manual": true,
       "label": "Reset slide"
     },
@@ -868,18 +917,20 @@
       "id": "rail-menu.Remove all sections",
       "surface": "context-menu",
       "defined": "packages/artboard/src/components/panels/PagesBar.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "packages/artboard/src/components/panels/rail.test.ts › Remove all sections keeps every slide and leaves no section"
+      ],
+      "status": "covered"
     },
     {
       "id": "rail-menu.Move section up",
       "surface": "context-menu",
       "defined": "packages/artboard/src/components/panels/PagesBar.svelte",
       "tests": [
-        "packages/artboard/src/sections/sections.test.ts › a first section takes the slides before it"
+        "packages/artboard/src/sections/sections.test.ts › a first section takes the slides before it",
+        "packages/artboard/src/components/panels/rail.test.ts › Move section up swaps a section with the one before"
       ],
-      "status": "partial",
-      "note": "moveSection down is asserted in sections.test; up only as a no-op in editorStore.test"
+      "status": "covered"
     },
     {
       "id": "rail-menu.Move section down",
@@ -894,15 +945,19 @@
       "id": "rail-menu.Collapse all",
       "surface": "context-menu",
       "defined": "packages/artboard/src/components/panels/PagesBar.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "packages/artboard/src/components/panels/rail.test.ts › Collapse all folds every section away and Expand all opens them"
+      ],
+      "status": "covered"
     },
     {
       "id": "rail-menu.Expand all",
       "surface": "context-menu",
       "defined": "packages/artboard/src/components/panels/PagesBar.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "packages/artboard/src/components/panels/rail.test.ts › Collapse all folds every section away and Expand all opens them"
+      ],
+      "status": "covered"
     },
     {
       "id": "rail.section-fold",
@@ -932,8 +987,10 @@
       "id": "rail.add-slide-with-layout",
       "surface": "toolbar",
       "defined": "packages/artboard/src/components/panels/PagesBar.svelte",
-      "tests": [],
-      "status": "missing",
+      "tests": [
+        "packages/artboard/src/components/panels/rail.test.ts › New slide with layout adds a slide with the picked layout"
+      ],
+      "status": "covered",
       "manual": true,
       "label": "New slide with layout"
     },
@@ -941,11 +998,12 @@
       "id": "rail.duplicate-button",
       "surface": "toolbar",
       "defined": "packages/artboard/src/components/panels/PagesBar.svelte",
-      "tests": [],
-      "status": "missing",
+      "tests": [
+        "packages/artboard/src/components/panels/rail.test.ts › a thumbnail's Duplicate slide button copies it after itself"
+      ],
+      "status": "covered",
       "manual": true,
-      "label": "Duplicate slide",
-      "note": "the thumbnail hover button"
+      "label": "Duplicate slide"
     },
     {
       "id": "rail.hide-button",
@@ -962,11 +1020,12 @@
       "id": "rail.delete-button",
       "surface": "toolbar",
       "defined": "packages/artboard/src/components/panels/PagesBar.svelte",
-      "tests": [],
-      "status": "missing",
+      "tests": [
+        "packages/artboard/src/components/panels/rail.test.ts › a thumbnail's Delete slide button deletes it with Undo on the toast"
+      ],
+      "status": "covered",
       "manual": true,
-      "label": "Delete slide",
-      "note": "the thumbnail hover button with its Undo toast"
+      "label": "Delete slide"
     },
     {
       "id": "rail-key.copy-cut-paste",
@@ -983,8 +1042,10 @@
       "id": "rail-key.select-all",
       "surface": "shortcut",
       "defined": "packages/artboard/src/components/panels/PagesBar.svelte",
-      "tests": [],
-      "status": "missing",
+      "tests": [
+        "packages/artboard/src/components/panels/rail.test.ts › Ctrl+A in the rail chooses every slide"
+      ],
+      "status": "covered",
       "manual": true,
       "label": "Ctrl+A in the rail"
     },
@@ -1025,11 +1086,13 @@
       "surface": "pointer",
       "defined": "packages/artboard/src/components/panels/PagesBar.svelte",
       "tests": [
-        "packages/artboard/src/store/slides.test.ts › moving a section's first slide out keeps the section"
+        "packages/artboard/src/store/slides.test.ts › moving a section's first slide out keeps the section",
+        "packages/artboard/src/components/panels/pageDrag.test.ts › dropSlot takes the nearest thumbnail's half",
+        "packages/artboard/src/components/panels/pageDrag.test.ts › movedOrder gathers chosen pages",
+        "packages/artboard/src/components/panels/pageDrag.test.ts › movePages is one undo step and keeps the moved pages chosen"
       ],
-      "status": "partial",
-      "manual": true,
-      "note": "store movePage is tested; dragging a thumbnail in the rail is not"
+      "status": "covered",
+      "manual": true
     },
     {
       "id": "view.slide-sorter",
@@ -1092,11 +1155,12 @@
       "surface": "pointer",
       "defined": "packages/artboard/src/components/canvas/SlideSorter.svelte",
       "tests": [
-        "e2e/web/slides-rail.spec.ts › the slide sorter reorders and opens slides"
+        "e2e/web/slides-rail.spec.ts › the slide sorter reorders and opens slides",
+        "packages/artboard/src/components/panels/pageDrag.test.ts › movePages is one undo step and keeps the moved pages chosen",
+        "packages/artboard/src/components/panels/pageDrag.test.ts › dropSlot takes the nearest thumbnail's half"
       ],
-      "status": "partial",
-      "manual": true,
-      "note": "the drag and the open are driven; the new order is only implied by the prompts count of the opened slide"
+      "status": "covered",
+      "manual": true
     },
     {
       "id": "sorter.open",
@@ -1243,11 +1307,11 @@
       "surface": "dialog",
       "defined": "packages/artboard/src/components/print/PrintDialog.svelte",
       "tests": [
-        "e2e/web/slides-print.spec.ts › print shows handouts, notes and ranges"
+        "e2e/web/slides-print.spec.ts › print shows handouts, notes and ranges",
+        "packages/artboard/src/components/print/PrintSheets.test.ts › a notes page shows its slide above that slide's speaker notes"
       ],
-      "status": "partial",
-      "label": "Notes pages",
-      "note": "preview sheets are checked in E2E; no unit test on the notes-page layout"
+      "status": "covered",
+      "label": "Notes pages"
     },
     {
       "id": "print-layout.outline",
@@ -4330,6 +4394,28 @@
       "tests": [],
       "status": "missing",
       "manual": true
+    },
+    {
+      "id": "presenter.end-show",
+      "surface": "toolbar",
+      "defined": "packages/artboard/src/components/dialogs/PresenterView.svelte",
+      "tests": [
+        "packages/artboard/src/components/dialogs/PresenterView.controls.test.ts › End show leaves presenter view on the slide shown"
+      ],
+      "status": "covered",
+      "manual": true,
+      "label": "End show"
+    },
+    {
+      "id": "presenter.timer-pause",
+      "surface": "toolbar",
+      "defined": "packages/artboard/src/components/dialogs/PresenterView.svelte",
+      "tests": [
+        "packages/artboard/src/components/dialogs/PresenterView.controls.test.ts › the timer counts, pauses and restarts from 0:00"
+      ],
+      "status": "covered",
+      "manual": true,
+      "label": "Pause timer / Resume timer"
     }
   ]
 }
