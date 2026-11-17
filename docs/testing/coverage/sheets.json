@@ -880,7 +880,7 @@
         "apps/sheets/tests/editor-ops-objects.test.ts › $op undo restores table bounds columns and cells"
       ],
       "status": "partial",
-      "note": "BUG: The live table column keeps its generated name instead of the requested name; undo restores cells but retains changed table bounds and columns in the save journal."
+      "note": "BUG: the live Univer table keeps a generated column name (Column4) for the inserted column: sheets-table draws the header cell from its own column model, which add_table_column never renames, so the grid shows the generated name while the save writes the requested one; the live-name test is it.fails. Undo of the column add (bounds, names, cells) is covered."
     },
     {
       "id": "editor-op.add_table_row",
@@ -890,8 +890,7 @@
         "apps/sheets/tests/editor-ops-objects.test.ts › $op changes table bounds columns and cells in the live sheet and save",
         "apps/sheets/tests/editor-ops-objects.test.ts › $op undo restores table bounds columns and cells"
       ],
-      "status": "partial",
-      "note": "BUG: Undo restores cells but retains the enlarged table bounds in the save journal."
+      "status": "covered"
     },
     {
       "id": "editor-op.calculate",
@@ -1006,11 +1005,10 @@
       "defined": "apps/sheets/src/renderer/op-executor/execute-op.ts",
       "tests": [
         "apps/sheets/tests/editor-ops-objects.test.ts › delete_table removes a session table from the live sheet and save but keeps its cells",
-        "apps/sheets/tests/editor-ops-objects.test.ts › delete_table undo restores the table definition and cells for the live sheet and save",
-        "apps/sheets/tests/editor-ops-objects.test.ts › delete_table refuses a table from the file and leaves its live and saved state intact"
+        "apps/sheets/tests/editor-ops-objects.test.ts › delete_table undo restores the table definition and cells",
+        "apps/sheets/tests/editor-ops-objects.test.ts › delete_table refuses a table from the file"
       ],
-      "status": "partial",
-      "note": "BUG: Deletion removes the save entry but leaves the live table; undo does not restore the deleted table save entry."
+      "status": "covered"
     },
     {
       "id": "editor-op.delete_table_column",
@@ -1020,8 +1018,7 @@
         "apps/sheets/tests/editor-ops-objects.test.ts › $op changes table bounds columns and cells in the live sheet and save",
         "apps/sheets/tests/editor-ops-objects.test.ts › $op undo restores table bounds columns and cells"
       ],
-      "status": "partial",
-      "note": "BUG: Undo restores cells but retains the changed table bounds/columns in the save journal."
+      "status": "covered"
     },
     {
       "id": "editor-op.delete_table_row",
@@ -1032,8 +1029,7 @@
         "apps/sheets/tests/editor-ops-objects.test.ts › $op changes table bounds columns and cells in the live sheet and save",
         "apps/sheets/tests/editor-ops-objects.test.ts › $op undo restores table bounds columns and cells"
       ],
-      "status": "partial",
-      "note": "BUG: Undo restores cells but retains the changed table bounds/columns in the save journal."
+      "status": "covered"
     },
     {
       "id": "editor-op.delete_visual",
