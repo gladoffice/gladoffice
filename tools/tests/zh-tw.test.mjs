@@ -383,6 +383,18 @@ test('the SVG samples names get zh-TW once translated, git-ignored', () => {
   assert.ok(readFileSync(join(ROOT, '.gitignore'), 'utf8').includes(`/${target}`))
 })
 
+test('the SVG library names get zh-TW once translated, git-ignored', () => {
+  const source = 'apps/svg/library/translations/zh.json'
+  const target = 'apps/svg/library/translations/zh-TW.json'
+  assert.ok(OPTIONAL_SOURCES.includes(source))
+  assert.equal(
+    generated().some(([path]) => path === target),
+    existsSync(join(ROOT, source)),
+  )
+  // the whole library folder is a pack outside git, its zh-TW with it
+  assert.ok(readFileSync(join(ROOT, '.gitignore'), 'utf8').includes('\n/apps/svg/library/\n'))
+})
+
 test('the Knowledge pages get zh-TW from zh, git-ignored, with the app word kept as an app', () => {
   assert.equal(KNOWLEDGE_ZH, 'apps/styles-site/src/knowledge/content/zh')
   assert.ok(readFileSync(join(ROOT, '.gitignore'), 'utf8').includes(`/${KNOWLEDGE_ZH}-TW/`))

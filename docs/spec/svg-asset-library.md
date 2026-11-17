@@ -910,16 +910,22 @@ open (svg-editor.md, SVG assets). Video templates from batch 6 on use them.
 [--out apps/svg/library] [--batch P2]`: for each approved id, finds `<id>.svg` in the
   folders (the last folder wins, so a fixed or redrawn file overrides the delivery), runs the
   checker (refuses an asset with errors and says why), copies the file, writes the
-  thumbnail, rebuilds `index.json` from every file in `files/`, and adds the new ids to
-  `translations/pending.json`. Running it twice changes nothing. A dry run (`--dry-run`)
+  thumbnail, rebuilds `index.json` from every file in `files/`, and, when an asset is new
+  or its name or tags changed, puts every translated language on `translations/pending.json`
+  (languages, as the samples' list; `merge` takes a language off once it is complete). Running it twice changes nothing. A dry run (`--dry-run`)
   prints what it would do. Delivered files are data: the tool parses them and never runs
   anything from their folders.
 - **Translations**: names and tags in the 19 translated interface languages, exactly as the
   samples' (svg-editor.md, Samples (d): `names` by id, `source` hashes, `tags` by English
   tag); zh-TW generated from zh by `tools/zh-tw.mjs`, never translated. The translators are
   Codex `gpt-6.1-sol` at xhigh effort (Sonnet only if Codex refuses), through the model
-  library's tool (`node tools/model-library/translate.mjs export|merge|check --svg-library
-[<dir>]`), with the same checks.
+  library's tool (`node tools/model-library/translate.mjs export <batches> | merge <batches>
+| check` with `--svg-library`, or `--svg-library=<library folder>` for a folder other than
+  `apps/svg/library/`), with the same rules, batches and checks as `--samples`: a name's
+  `category` is the asset's category, the rules speak of "an SVG asset". `check` fails when
+  the library has no `index.json`. zh-TW is written to the library's
+  `translations/zh-TW.json` (git-ignored with the folder). The commands, step by step, are
+  in `tools/model-library/README.md`.
 - **Served** beside the samples: every build copies the library folder into the template
   files' `svg/library/` (`https://tmpl0.gladoffice.com/svg/library/…` with the template site,
   else `dist/templates/svg/library/`); dev servers and unit tests read
@@ -949,7 +955,10 @@ category, style and rig`, `a missing library index gives the samples alone`, `li
 names and tags come from the language's translations, English where missing`, `the picker
 filters by style and category together with the search`, `the style and category selects
 show only when library assets are present`, `the library index loads only when the source
-opens` (check-web-build), `a library asset inserts natively and opens rigged` (E2E).
+opens` (check-web-build), `a library asset inserts natively and opens rigged` (E2E);
+  `tools/model-library/tests/translate.test.mjs`: `--svg-library exports, merges and checks
+the library's names and tags like the samples'`; `tools/tests/zh-tw.test.mjs`: `the SVG
+library names get zh-TW once translated, git-ignored`.
 
 ## Acceptance
 
