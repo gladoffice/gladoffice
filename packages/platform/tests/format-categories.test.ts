@@ -10,6 +10,28 @@ describe('format categories (conversions.md 10.8)', () => {
     expect(categoryOf('docx')).toBe('document')
     expect(categoryOf('htm')).toBe('code')
     expect(categoryOf('nope')).toBe('other')
+    // macro and template variants with their family; camera RAW, JPEG XL and TGA are pictures
+    for (const [ext, category] of Object.entries({
+      dotm: 'document',
+      xltm: 'spreadsheet',
+      xlam: 'spreadsheet',
+      potm: 'presentation',
+      ppsm: 'presentation',
+      jxl: 'picture',
+      tga: 'picture',
+      cr2: 'picture',
+      cr3: 'picture',
+      nef: 'picture',
+      arw: 'picture',
+      orf: 'picture',
+      rw2: 'picture',
+      raf: 'picture',
+      dng: 'picture',
+      vsdx: 'vector',
+      vsd: 'vector',
+      fbz: 'ebook',
+    }))
+      expect(categoryOf(ext), ext).toBe(category)
     expect(FORMAT_CATEGORIES[0]).toBe('document')
     expect(FORMAT_CATEGORIES.at(-1)).toBe('other')
   })

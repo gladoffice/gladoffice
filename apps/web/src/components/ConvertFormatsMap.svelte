@@ -7,6 +7,7 @@
   import { categoryOf, type ConversionCategory } from '@gladoffice/platform/conversions'
   import { canonical, mapGroups } from '@gladoffice/platform/format-categories'
   import { mountConvertMap, type ConvertMap } from '@gladoffice/ui/convert-map-core'
+  import { routeToBoxes } from '@gladoffice/ui/convert-map-route'
   import { listedPairs, tablePairs } from '../convert-map'
   import { extensionOf, type Listed } from '../convert-plan'
   import { t } from '../i18n/runtime.svelte'
@@ -65,6 +66,8 @@
       narrow: matchMedia('(max-width: 600px)'),
       tint: false,
       minLength: MIN_ARROW,
+      // one arrow per target box, routed through the gutters
+      route: routeToBoxes,
       targets: (ext) => targetsOf(ext),
       twoWay: (from, to) => pairs.some((p) => p.from === to && p.to === from),
       // a highlighted target sets the converter instead of being chosen
@@ -203,7 +206,8 @@
     position: relative;
     display: flex;
     flex-wrap: wrap;
-    gap: 12px;
+    /* wide gutters: the arrows run in them, clear of the box borders */
+    gap: 24px;
   }
   .cmap-arrows {
     position: absolute;
@@ -299,8 +303,8 @@
   .cmap-more-boxes {
     display: flex;
     flex-wrap: wrap;
-    gap: 12px;
-    margin-top: 12px;
+    gap: 24px;
+    margin-top: 16px;
   }
   .cmap-list {
     display: none;

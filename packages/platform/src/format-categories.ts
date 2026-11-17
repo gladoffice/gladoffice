@@ -8,20 +8,21 @@
 
 /**
  * Each category's formats, in category order. A list's order is also the icons' shade order
- * (the Knowledge site's `formatColor`): the first keeps the category colour.
+ * (the Knowledge site's `formatColor`): the first keeps the category colour, so a new format
+ * goes at the end of its list.
  */
 export const CATEGORY_FORMATS: Readonly<Record<string, readonly string[]>> = Object.fromEntries(
   Object.entries({
-    document: 'docx odt rtf doc docm dotx pages wps',
-    spreadsheet: 'xlsx csv ods xls xlsm tsv numbers xlsb xltx',
-    presentation: 'pptx odp ppt pptm ppsx key potx',
+    document: 'docx odt rtf doc docm dotx pages wps dotm',
+    spreadsheet: 'xlsx csv ods xls xlsm tsv numbers xlsb xltx xltm xlam',
+    presentation: 'pptx odp ppt pptm ppsx key potx potm ppsm',
     pdf: 'pdf xps djvu oxps djv',
-    picture: 'jpg png heic webp gif avif tiff bmp psd ico raw',
-    vector: 'svg glad ai eps dxf',
+    picture: 'jpg png heic webp gif avif tiff bmp psd ico raw jxl tga dng cr2 cr3 nef arw orf rw2 raf',
+    vector: 'svg glad ai eps dxf vsdx vsd',
     audio: 'mp3 wav flac ogg opus m4a aac',
     music: 'gladmusic musicxml mid mxl abc',
     video: 'mp4 webm mov mkv avi m4v',
-    ebook: 'epub azw3 mobi fb2 cbz cbr',
+    ebook: 'epub azw3 mobi fb2 cbz cbr fbz',
     archive: 'zip 7z tar rar gz bz2 xz',
     font: 'ttf woff2 otf woff',
     code: 'html js css ts py ipynb sql sh tex',

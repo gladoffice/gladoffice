@@ -8,8 +8,9 @@
 // one `.cmap-node[data-ext]` per format inside a `.cmap-box`, the format's button inside it.
 // Choosing a format marks it `is-src` (its button `aria-pressed`), its targets `is-to` and the
 // map `data-sel`, and draws an arrow to each target in another box that is at least `minLength`
-// away (edge to edge); on a narrow screen it draws none. The host adds the rest (links, lists,
-// the live line, Escape) through the callbacks.
+// away (edge to edge); on a narrow screen it draws none. With `route` (convert-map-route.js)
+// it draws one routed arrow per box that holds a target instead. The host adds the rest (links,
+// lists, the live line, Escape) through the callbacks.
 
 /**
  * @param {{
@@ -19,6 +20,12 @@
  *   twoWay?: (from: string, to: string) => boolean,
  *   tint?: boolean,
  *   minLength?: number,
+ *   route?: (
+ *     map: HTMLElement,
+ *     src: HTMLElement,
+ *     goals: HTMLElement[],
+ *     fallback: number,
+ *   ) => { box: HTMLElement, d: string, length: number }[],
  *   pick?: (ext: string) => boolean,
  *   onChoose?: (ext: string, quiet: boolean) => void,
  *   onClear?: (quiet: boolean) => void,
@@ -42,6 +49,29 @@ export function mountConvertMap(o) {
     const x1 = src.left + src.width / 2 - box.left
     const y1 = src.top + src.height / 2 - box.top
     if (o.tint !== false) svg.style.color = getComputedStyle(own.querySelector('h3')).color
+    const arrow = (d, both) => {
+      const p = document.createElementNS(NS, 'path')
+      p.setAttribute('class', 'a')
+      p.setAttribute('d', d)
+      p.setAttribute('marker-end', 'url(#cmap-head)')
+      if (both) p.setAttribute('marker-start', 'url(#cmap-head)')
+      svg.append(p)
+    }
+    if (o.route) {
+      // one arrow per box that holds a target, never to the chosen format's own box
+      const goals = new Map()
+      for (const to of o.targets(chosen)) {
+        const t = node(to)
+        const b = t?.closest('.cmap-box')
+        if (!b || b === own || (t.checkVisibility && !t.checkVisibility())) continue
+        goals.set(b, (goals.get(b) ?? false) || !!o.twoWay?.(chosen, to))
+      }
+      const min = o.minLength ?? 0
+      for (const { box: b, d, length } of o.route(map, node(chosen), [...goals.keys()], min))
+        // too short to read: the targets' highlight says it alone
+        if (length > 0 && length >= min) arrow(d, goals.get(b))
+      return
+    }
     for (const to of o.targets(chosen)) {
       const t = node(to)
       // a neighbour in the same box has its ring; an arrow there would hide under the chips
@@ -69,12 +99,7 @@ export function mountConvertMap(o) {
       const bend = len < 160 ? 0 : Math.min(80, len / 6)
       const mx = (x0 + x2) / 2 - (dy / len) * bend
       const my = (y0 + y2) / 2 + (dx / len) * bend
-      const p = document.createElementNS(NS, 'path')
-      p.setAttribute('class', 'a')
-      p.setAttribute('d', `M${x0},${y0} Q${mx},${my} ${x2},${y2}`)
-      p.setAttribute('marker-end', 'url(#cmap-head)')
-      if (both) p.setAttribute('marker-start', 'url(#cmap-head)')
-      svg.append(p)
+      arrow(`M${x0},${y0} Q${mx},${my} ${x2},${y2}`, both)
     }
   }
 

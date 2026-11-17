@@ -58,12 +58,38 @@ test('choosing a format opens More categories for its targets and reset folds it
   await expect(more).toHaveAttribute('open')
   await expect(chip(map, 'epub')).toBeVisible()
   await expect(map.locator('.cmap-node[data-ext="epub"]')).toHaveClass(/is-to/)
-  // every arrow is at least 48 px long, edge to edge, and a same-box target has none
-  const lengths = await map
-    .locator('.cmap-arrows path.a')
-    .evaluateAll((paths) => paths.map((p) => (p as SVGPathElement).getTotalLength()))
-  expect(lengths.length).toBeGreaterThan(0)
-  for (const length of lengths) expect(length).toBeGreaterThanOrEqual(48)
+  // one arrow per target box but the chosen one, each at least 48 px long and never across
+  // another box's chips
+  const check = await map.evaluate((el) => {
+    const area = el.getBoundingClientRect()
+    const own = el.querySelector('.is-src')!.closest('.cmap-box')
+    const boxes = new Set(
+      [...el.querySelectorAll('.is-to')]
+        .map((n) => n.closest('.cmap-box'))
+        .filter((b) => b !== own),
+    )
+    const chips = [...el.querySelectorAll('.cmap-box')]
+      .filter((b) => b !== own)
+      .flatMap((b) => [...b.querySelectorAll('.cmap-node')].map((n) => n.getBoundingClientRect()))
+    const paths = [...el.querySelectorAll<SVGPathElement>('.cmap-arrows path.a')]
+    const crossings: string[] = []
+    for (const p of paths)
+      for (let at = 0; at <= p.getTotalLength(); at += 2) {
+        const { x, y } = p.getPointAtLength(at)
+        const [cx, cy] = [x + area.left, y + area.top]
+        if (
+          chips.some(
+            (r) => cx > r.left + 1 && cx < r.right - 1 && cy > r.top + 1 && cy < r.bottom - 1,
+          )
+        )
+          crossings.push(`${Math.round(cx)},${Math.round(cy)}`)
+      }
+    return { boxes: boxes.size, lengths: paths.map((p) => p.getTotalLength()), crossings }
+  })
+  expect(check.lengths.length).toBeGreaterThan(0)
+  expect(check.lengths.length).toBeLessThanOrEqual(check.boxes)
+  for (const length of check.lengths) expect(length).toBeGreaterThanOrEqual(48)
+  expect(check.crossings).toEqual([])
   await page.keyboard.press('Escape')
   await expect(more).not.toHaveAttribute('open')
 })

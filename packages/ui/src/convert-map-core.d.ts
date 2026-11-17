@@ -13,6 +13,16 @@ export interface ConvertMapOptions {
   tint?: boolean
   /** no arrow to a target nearer than this, in CSS pixels from edge to edge (default 0) */
   minLength?: number
+  /**
+   * one routed arrow per box that holds a target instead of one per chip
+   * (`routeToBoxes` from convert-map-route.js); `fallback` is the short arrow's length
+   */
+  route?: (
+    map: HTMLElement,
+    src: HTMLElement,
+    goals: HTMLElement[],
+    fallback: number,
+  ) => { box: HTMLElement; d: string; length: number }[]
   /** a click on a format's button; true when the host handled it */
   pick?: (ext: string) => boolean
   onChoose?: (ext: string, quiet: boolean) => void
