@@ -2759,6 +2759,9 @@ export default {
   Buildings: 'Budovy',
   Nature: 'Příroda',
   'Symbols|SVG asset category': 'Symboly',
+  'Animated or rigged': 'Animated or rigged',
+  '{count, plural, one {# asset} other {# assets}}':
+    '{count, plural, one {# asset} other {# assets}}',
   'Found {count} SVG assets': 'Nalezené SVG grafiky: {count}',
   'Inserted an SVG asset': 'SVG grafika vložena',
   'For developers': 'Pro vývojáře',

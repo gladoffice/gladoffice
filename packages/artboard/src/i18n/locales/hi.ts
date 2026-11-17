@@ -2754,6 +2754,9 @@ export default {
   Buildings: 'इमारतें',
   Nature: 'प्रकृति',
   'Symbols|SVG asset category': 'प्रतीक',
+  'Animated or rigged': 'Animated or rigged',
+  '{count, plural, one {# asset} other {# assets}}':
+    '{count, plural, one {# asset} other {# assets}}',
   'Found {count} SVG assets': '{count} SVG एसेट मिले',
   'Inserted an SVG asset': 'एक SVG एसेट डाला गया',
   'For developers': 'डेवलपर्स के लिए',

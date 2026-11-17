@@ -2774,6 +2774,9 @@ export default {
   Buildings: 'Здания',
   Nature: 'Природа',
   'Symbols|SVG asset category': 'Символы',
+  'Animated or rigged': 'Animated or rigged',
+  '{count, plural, one {# asset} other {# assets}}':
+    '{count, plural, one {# asset} other {# assets}}',
   'Found {count} SVG assets': 'Найдено ресурсов SVG: {count}',
   'Inserted an SVG asset': 'Ресурс SVG вставлен',
   'For developers': 'Для разработчиков',

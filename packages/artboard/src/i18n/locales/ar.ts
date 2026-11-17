@@ -2704,6 +2704,9 @@ export default {
   Buildings: 'مبانٍ',
   Nature: 'طبيعة',
   'Symbols|SVG asset category': 'رموز',
+  'Animated or rigged': 'Animated or rigged',
+  '{count, plural, one {# asset} other {# assets}}':
+    '{count, plural, one {# asset} other {# assets}}',
   'Found {count} SVG assets': 'موارد SVG التي تم العثور عليها: {count}',
   'Inserted an SVG asset': 'تم إدراج مورد SVG',
   'For developers': 'للمطوّرين',

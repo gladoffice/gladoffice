@@ -2,13 +2,17 @@
 <script lang="ts">
   // File › New from asset… in the SVG Vector editor and Home's SVG Vector card count
   // (docs/spec/svg-editor.md, SVG assets): the SVG assets; one opens in a new SVG tab.
-  // Loaded when it first opens.
+  // Loaded when it first opens. The template gallery's dialog and frame
+  // (docs/spec/gallery-frame.md, The SVG assets picker), in the artboard chrome's colours.
+  import '@gladoffice/artboard/styles.css'
+  import '@gladoffice/ui/gallery-dialog.css'
   import { trustedHtml } from '@gladoffice/platform/trusted-types'
   import AssetPicker from '@gladoffice/svg/asset-picker'
   import type { SvgAsset } from '@gladoffice/svg/samples'
   import { icon } from '../icons'
   import { currentLang, t } from '../i18n/runtime.svelte'
   import { notify } from '../lib/notices.svelte'
+  import { theme } from '../lib/theme.svelte'
   import { ui } from '../lib/ui.svelte'
   import { createTab } from '../lib/workspace.svelte'
   import { openSvgAsset } from '../svg-assets'
@@ -49,56 +53,54 @@
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions, a11y_click_events_have_key_events -->
 <dialog
   id="svg-assets-dialog"
-  class="shell-dialog svg-assets-dialog"
-  aria-labelledby="svg-assets-title"
+  class="shell-dialog gallery-dialog svg-assets-dialog"
+  aria-label={t('svgAssets')}
   bind:this={dialog}
   onclose={() => (ui.svgAssets = false)}
   onclick={(event) => {
     if (outside(event)) dialog?.close()
   }}
 >
-  <div class="ai-dialog-heading">
-    <h2 id="svg-assets-title">{t('svgAssets')}</h2>
-    <button class="icon-button" aria-label={t('close')} onclick={() => dialog?.close()}
-      >{@html trustedHtml(icon('close'))}</button
-    >
+  <!-- the frame's heading names it -->
+  <button
+    class="icon-button gallery-dialog-close"
+    aria-label={t('close')}
+    onclick={() => dialog?.close()}>{@html trustedHtml(icon('close'))}</button
+  >
+  <div class="gladoffice-artboard gallery-dialog-body" data-theme={theme.effective}>
+    <AssetPicker
+      lang={currentLang()}
+      labels={{
+        title: t('svgAssets'),
+        search: t('svgAssetsSearch'),
+        clear: t('svgAssetsClearSearch'),
+        empty: t('svgAssetsEmpty'),
+        failed: t('svgAssetsFailed'),
+        loading: t('svgAssetsLoading'),
+        categoriesTitle: t('svgAssetsCategories'),
+        all: t('svgAssetsAll'),
+        moving: t('svgAssetsMoving'),
+        count: (count) => t('svgAssetsCount', { count }),
+        style: t('svgAssetsStyle'),
+        allStyles: t('svgAssetsAllStyles'),
+        styles: {
+          'flat-cut': t('svgAssetsStyleFlatCut'),
+          'mono-line': t('svgAssetsStyleMonoLine'),
+          'rounded-cartoon': t('svgAssetsStyleRoundedCartoon'),
+          'shaded-game': t('svgAssetsStyleShadedGame'),
+        },
+        categories: {
+          people: t('svgAssetsCategoryPeople'),
+          animals: t('svgAssetsCategoryAnimals'),
+          objects: t('svgAssetsCategoryObjects'),
+          vehicles: t('svgAssetsCategoryVehicles'),
+          buildings: t('svgAssetsCategoryBuildings'),
+          nature: t('svgAssetsCategoryNature'),
+          symbols: t('svgAssetsCategorySymbols'),
+        },
+      }}
+      {busy}
+      onpick={(asset) => void pick(asset)}
+    />
   </div>
-  <AssetPicker
-    lang={currentLang()}
-    labels={{
-      search: t('svgAssetsSearch'),
-      empty: t('svgAssetsEmpty'),
-      failed: t('svgAssetsFailed'),
-      loading: t('svgAssetsLoading'),
-      style: t('svgAssetsStyle'),
-      category: t('svgAssetsCategory'),
-      allStyles: t('svgAssetsAllStyles'),
-      allCategories: t('svgAssetsAllCategories'),
-      styles: {
-        'flat-cut': t('svgAssetsStyleFlatCut'),
-        'mono-line': t('svgAssetsStyleMonoLine'),
-        'rounded-cartoon': t('svgAssetsStyleRoundedCartoon'),
-        'shaded-game': t('svgAssetsStyleShadedGame'),
-      },
-      categories: {
-        people: t('svgAssetsCategoryPeople'),
-        animals: t('svgAssetsCategoryAnimals'),
-        objects: t('svgAssetsCategoryObjects'),
-        vehicles: t('svgAssetsCategoryVehicles'),
-        buildings: t('svgAssetsCategoryBuildings'),
-        nature: t('svgAssetsCategoryNature'),
-        symbols: t('svgAssetsCategorySymbols'),
-      },
-    }}
-    {busy}
-    onpick={(asset) => void pick(asset)}
-  />
 </dialog>
-
-<style>
-  .svg-assets-dialog {
-    width: min(720px, calc(100vw - 32px));
-    max-height: calc(100dvh - 64px);
-    overflow: auto;
-  }
-</style>
