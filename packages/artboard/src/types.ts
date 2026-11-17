@@ -829,8 +829,24 @@ export interface TextParagraph extends ParagraphProps {
   runs: TextRun[]
 }
 
+/**
+ * A calculated result's formula and format (docs/spec/editors/presentation.md, Interactive
+ * slides): the text box shows prefix + value + suffix; its `text` is kept as the value
+ * over the number inputs' defaults.
+ */
+export interface TextCalc {
+  /** over the document's number inputs' field names, e.g. `price * qty` */
+  formula: string
+  /** digits after the point, 0-10 */
+  decimals: number
+  prefix: string
+  suffix: string
+}
+
 export interface TextElement extends ElementBase {
   type: 'text'
+  /** a calculated result: its text is the formula's value, never typed */
+  calc?: TextCalc
   /** plain text; \n for line breaks. Always the paragraphs' run texts joined by \n */
   text: string
   /**
@@ -1549,6 +1565,10 @@ export interface FormControlElement extends ElementBase {
   placeholder: string
   checked: boolean
   step: number
+  /** a number input's bounds: the stepper stops there and a calculation clamps to them
+   * (docs/spec/editors/presentation.md, Interactive slides); absent: none */
+  min?: number
+  max?: number
   options: string[]
   fontFamily: string
   fontSize: number

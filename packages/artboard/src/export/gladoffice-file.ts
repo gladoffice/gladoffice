@@ -2,6 +2,7 @@
 // From the design editor (same author as GladOffice); see NOTICE.
 // Modified by GladOffice.
 import { sanitizeLayout } from '../layout/sanitize'
+import { cleanCalc } from '../calc/model'
 import {
   CHART_MARKERS,
   CHART_STYLE_RANGES,
@@ -165,6 +166,8 @@ function sanitizeForm(el: FormControlElement) {
     if (typeof el[key] !== 'string') el[key] = ''
   el.checked = el.checked === true
   if (!(isFiniteNumber(el.step) && el.step > 0)) el.step = 1
+  for (const key of ['min', 'max'] as const)
+    if (el[key] !== undefined && !isFiniteNumber(el[key])) delete el[key]
   el.options = Array.isArray(el.options) ? el.options.filter((s) => typeof s === 'string') : []
   if (!isFontWeight(el.fontWeight)) el.fontWeight = 400
   if (!isFontFamilyName(el.fontFamily)) el.fontFamily = 'Inter'
@@ -900,6 +903,11 @@ function sanitizeBasics(el: CanvasElement) {
     const variation = el.fontVariation === undefined ? undefined : cleanVariation(el.fontVariation)
     if (variation) el.fontVariation = variation
     else delete el.fontVariation
+    if (el.calc !== undefined) {
+      const calc = cleanCalc(el.calc)
+      if (calc) el.calc = calc
+      else delete el.calc
+    }
   }
 }
 
