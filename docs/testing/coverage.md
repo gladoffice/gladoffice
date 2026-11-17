@@ -88,7 +88,8 @@ nothing, an id found in the code has no entry, an entry is no longer found by a 
 not `manual`), an id is listed twice, a `covered` or `partial` entry lists no test, a `partial`
 or `exempt` entry has no note, a listed test file or test name does not exist, or the counts
 below are out of date (`node tools/check-coverage-map.mjs --summary` rewrites them). A
-`missing` entry fails in a `strict` area, and everywhere once `MISSING_FAILS` is on.
+`missing` entry fails: every area is `strict`, and `MISSING_FAILS` is on since 2026-11-17, when the
+last area was filled.
 `node tools/check-coverage-map.mjs --list <area> [status]` prints an area's commands.
 
 The guard runs in the push tier's checks.
