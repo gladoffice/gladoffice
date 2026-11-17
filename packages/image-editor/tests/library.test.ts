@@ -93,10 +93,35 @@ vi.mock('../src/codec', async (original) => ({
   decode: vi.fn(async () => ({ pixels: solid(80, 60, [255, 0, 0, 255]) })),
 }))
 
+/** the grid's "load more" sentinels being watched (GalleryGrid, inView) */
+let sentinels: { callback: IntersectionObserverCallback; node?: Element; live: boolean }[] = []
 beforeEach(() => {
   stubBrowser()
   browse.mockClear()
+  sentinels = []
+  vi.stubGlobal(
+    'IntersectionObserver',
+    class {
+      watch: (typeof sentinels)[number]
+      constructor(callback: IntersectionObserverCallback) {
+        this.watch = { callback, live: true }
+        sentinels.push(this.watch)
+      }
+      observe(node: Element) {
+        this.watch.node = node
+      }
+      unobserve() {}
+      disconnect() {
+        this.watch.live = false
+      }
+    },
+  )
 })
+/** the grid's end comes near the viewport: its live sentinel reports it */
+function nearEnd() {
+  for (const watch of sentinels.filter((w) => w.live && w.node?.isConnected))
+    watch.callback([{ isIntersecting: true } as IntersectionObserverEntry], {} as never)
+}
 afterEach(() => {
   vi.unstubAllGlobals()
   vi.restoreAllMocks()
@@ -106,7 +131,8 @@ afterEach(() => {
 async function openBrowser($: (selector: string) => HTMLElement | null) {
   await fireEvent.click($('[data-pe-image-menu]')!)
   await fireEvent.click($('[data-pe-command-libraryInsert]')!)
-  await vi.waitFor(() => expect($('[data-pe-library-item]')).toBeTruthy())
+  // the browser's chunk loads on first use: the first time can take a while
+  await vi.waitFor(() => expect($('[data-pe-library-item]')).toBeTruthy(), { timeout: 10_000 })
 }
 const items = ($: (selector: string) => HTMLElement | null) => [
   ...$('[data-pe-library-grid]')!.querySelectorAll<HTMLElement>('[data-pe-library-item]'),
@@ -132,7 +158,7 @@ describe('the library browser', () => {
     const { $ } = mountEditor({ packs: [library] })
     await openBrowser($)
     expect(lastOptions()).toEqual({ offset: 0, n: 60 })
-    const kind = $<HTMLSelectElement>('[data-pe-library-kind]')!
+    const kind = $<HTMLSelectElement>('[data-pe-library-kind] select')!
     expect([...kind.options].map((o) => o.text)).toEqual([
       'All',
       'Images',
@@ -145,7 +171,9 @@ describe('the library browser', () => {
     await fireEvent.change(kind, { target: { value: 'texture' } })
     await vi.waitFor(() => expect(lastOptions()).toMatchObject({ kinds: ['texture'] }))
     await vi.waitFor(() => expect(items($)).toHaveLength(50))
-    await fireEvent.change($('[data-pe-library-orientation]')!, { target: { value: 'portrait' } })
+    await fireEvent.change($('[data-pe-library-orientation] select')!, {
+      target: { value: 'portrait' },
+    })
     await vi.waitFor(() =>
       expect(lastOptions()).toMatchObject({ kinds: ['texture'], orientation: 'portrait' }),
     )
@@ -153,7 +181,7 @@ describe('the library browser', () => {
     await fireEvent.click($('[data-pe-library-colour="red"]')!)
     expect($('[data-pe-library-colour="red"]')!.getAttribute('aria-pressed')).toBe('true')
     await vi.waitFor(() => expect(lastOptions()).toMatchObject({ colour: 'red' }))
-    await fireEvent.click($('[data-pe-library-cutout]')!)
+    await fireEvent.click($('[data-pe-library-cutout] input')!)
     await vi.waitFor(() =>
       expect(lastOptions()).toEqual({
         kinds: ['texture'],
@@ -235,7 +263,7 @@ describe('the library browser', () => {
     expect(rail($).map(entryText)).toEqual(['All 150', 'Nature 75', 'Food and drink 75'])
     expect(status($)).toBe('75 images')
     // the next page keeps the group
-    await fireEvent.scroll($('[data-pe-library-grid]')!)
+    nearEnd()
     await vi.waitFor(() => expect(items($)).toHaveLength(75))
     expect(lastOptions()).toMatchObject({ group: 'food', offset: 60 })
     // All again
@@ -249,7 +277,7 @@ describe('the library browser', () => {
     await openBrowser($)
     await vi.waitFor(() => expect(rail($)).toHaveLength(3))
     await fireEvent.click(rail($)[1]!)
-    await fireEvent.change($('[data-pe-library-kind]')!, { target: { value: 'texture' } })
+    await fireEvent.change($('[data-pe-library-kind] select')!, { target: { value: 'texture' } })
     await vi.waitFor(() =>
       expect(lastOptions()).toMatchObject({ group: 'nature', kinds: ['texture'] }),
     )
@@ -258,9 +286,11 @@ describe('the library browser', () => {
       expect(rail($).map(entryText)).toEqual(['All 50', 'Nature 25', 'Food and drink 25']),
     )
     await vi.waitFor(() => expect(items($)).toHaveLength(25))
-    await fireEvent.change($('[data-pe-library-orientation]')!, { target: { value: 'portrait' } })
+    await fireEvent.change($('[data-pe-library-orientation] select')!, {
+      target: { value: 'portrait' },
+    })
     await fireEvent.click($('[data-pe-library-colour="red"]')!)
-    await fireEvent.click($('[data-pe-library-cutout]')!)
+    await fireEvent.click($('[data-pe-library-cutout] input')!)
     await vi.waitFor(() =>
       expect(lastOptions()).toEqual({
         kinds: ['texture'],
@@ -329,15 +359,17 @@ describe('the library browser', () => {
     const { $ } = mountEditor({ packs: [library] })
     await openBrowser($)
     expect(items($)).toHaveLength(60)
-    const grid = $('[data-pe-library-grid]')!
-    await fireEvent.scroll(grid)
+    nearEnd()
     await vi.waitFor(() => expect(items($)).toHaveLength(120))
     expect(lastOptions()).toMatchObject({ offset: 60, n: 60 })
-    await fireEvent.scroll(grid)
+    await vi.waitFor(() => expect(sentinels.some((w) => w.live && w.node?.isConnected)).toBe(true))
+    nearEnd()
     await vi.waitFor(() => expect(items($)).toHaveLength(150))
+    // all shown: no sentinel left
     const calls = browse.mock.calls.length
-    await fireEvent.scroll(grid)
+    nearEnd()
     expect(browse.mock.calls.length).toBe(calls)
+    expect(sentinels.some((w) => w.live && w.node?.isConnected)).toBe(false)
     // a fixed order: page after page
     expect(items($).map((item) => item.dataset.peLibraryItem)).toEqual(hits.map((hit) => hit.name))
   })
