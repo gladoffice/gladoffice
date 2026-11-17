@@ -26,12 +26,52 @@ Part of [editors.md](../editors.md).
     groups (flattened into their children), links, entrance animations (typewriter
     becomes a wipe), transitions and speaker notes. Anything it cannot write is
     counted in a notice, never dropped silently.
-- **Resize by kind** (owner decision, 2026-11-09). Design's Resize (the top bar button,
-  File › Resize design, the canvas menu and the command palette) offers every size; in
-  Slides it offers only slide sizes (16:9, 4:3 and a custom size); Website & App have no
-  Resize at all, since the width preview shows other screens and a resize would only scale
-  the page (`resize offers every size in a design, slide sizes in a deck and nothing on a
-website or app`).
+- **Resize by kind** (owner decisions, 2026-11-09 and 2026-11-17). Design's Resize (the top
+  bar button, File › Resize design, the canvas menu and the command palette) offers every
+  design size, never a video size; in Slides it offers only slide sizes (16:9, 4:3 and a
+  custom size); in Video only the video sizes; Website & App have no Resize at all, since
+  the width preview shows other screens and a resize would only scale the page (`resize
+offers design sizes in a design, slide sizes in a deck and nothing on a website or app`,
+  `a design never offers a video size`).
+- **Size presets** (owner decision, 2026-11-17; `data/presets.ts`). One catalogue, each
+  size once, filtered by the document's kind (category `video` only in a video,
+  `presentation` alone in a deck):
+  - **One entry per size.** Two presets never share a size in either orientation; sizes
+    that served several uses are one entry with a use hint under it (A4: "Flyer, document,
+    menu, certificate"). Pixels are what a document stores, so renaming or merging a
+    preset changes no saved file.
+  - **Order in a design:** paper first (A3, A4, A5, A6, US Letter, US Legal, Tabloid),
+    then print (18 × 24 in poster, 5 × 7 in card, business card), social (Instagram, 4:5
+    Instagram post, Facebook, X / Twitter, LinkedIn, YouTube, Pinterest), screen (16:9 and
+    4:3 presentation) and web (web banner, logo, infographic).
+  - **Sizes** are CSS px; paper at 96 px to the inch (A4 794 × 1123, A3 1123 × 1587, A5
+    559 × 794, A6 397 × 559, US Letter 816 × 1056, US Legal 816 × 1344, Tabloid
+    1056 × 1632); slides at PowerPoint's 144 px to the inch (16:9 1920 × 1080, 4:3
+    1440 × 1080); social sizes as the networks publish them (Facebook cover 1640 × 624).
+  - **Names put the size first** ("A4", "18 × 24 in poster", "16:9 presentation"), in
+    every language; a name that holds a size or a ratio takes it as `{size}`, so it turns
+    with the orientation (9:16 in portrait).
+  - **Orientation.** Every size has a portrait and a landscape form; a square one has
+    one. The Resize dialog shows each size once and a Portrait / Landscape switch above
+    the list (the editor's `Segmented`); it starts on the document's own orientation
+    (portrait for a square one), shows every size in that orientation, and flipping it
+    turns the chosen size too. Created copies take the switch's orientation.
+  Acceptance (`data/presets.test.ts`): `no two presets of a kind share a size in either
+orientation`, `a design lists paper sizes first`, `every preset turns to the other
+orientation and a square one stays`, `a named size turns its size or ratio with the
+orientation`; (`components/dialogs/ResizeDialog.test.ts`) `the orientation switch turns
+every size and the chosen one`.
+- **New-document sizes** (owner decision, 2026-11-17). While a new design or video has one
+  page and it is empty, the empty page shows a small size chooser under its hints
+  (`components/canvas/SizeChooser.svelte`, loaded only then): a design offers A4 portrait
+  (chosen in a new design, which opens at 794 × 1123), A4 landscape and Square
+  (1080 × 1080); a video 16:9, 9:16 and 1:1 ([video.md](../video.md), 1). Both end in a
+  **More** button that opens the Resize dialog, with its sizes for that kind. Website &
+  App and Slides have no chooser. Acceptance (`components/canvas/SizeChooser.test.ts`):
+  `a new design offers A4 portrait, A4 landscape and Square with A4 portrait chosen`,
+  `More opens the Resize dialog`; (`e2e/web/new-sizes.spec.ts`) `a new design opens A4
+portrait and More opens Resize with design sizes`, `a new video's More opens Resize with
+video sizes`.
 - **Slides layout (8b step 1).** A deck (a multi-page landscape design, `kind: 'deck'`)
   uses PowerPoint's arrangement inside the artboard editor:
   - a vertical slide rail on the left (numbered thumbnails; click, ↑/↓, drag to

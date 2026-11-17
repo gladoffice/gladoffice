@@ -843,9 +843,11 @@ editors count their templates`, `Home count buttons open their libraries and ret
     (`apps/web/tests/template-counts.test.ts`), `a Home template count opens the gallery on its
 editor's entry with the same count` (`e2e/web/template-groups.spec.ts`), `Home template count buttons open their
 categories without creating a document` (`apps/web/tests/components/home.test.ts`).
-  - **Design card.** The Design card opens a 1080 × 1080 design at once. It has no
-    size menu (owner, 2026-10-26): a design changes size with Resize in the editor.
-    Acceptance: `the Design card opens a 1080 × 1080 design at once`
+  - **Design card.** The Design card opens an A4 portrait (794 × 1123) design at once
+    (owner, 2026-11-17). It has no size menu (owner, 2026-10-26): the new design's empty
+    page offers A4 portrait, A4 landscape, Square and More (Resize)
+    ([presentation.md](editors/presentation.md), New-document sizes).
+    Acceptance: `the Design card opens an A4 portrait design at once`
     (`e2e/web/shell.spec.ts`).
 - **Templates.** A strip of templates for the current language, with
   category filters. The strip's link reads "See all {n} templates ({m} styles)"

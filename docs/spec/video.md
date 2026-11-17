@@ -161,23 +161,27 @@ Owner decision, 2026-11-13 (Alpha scope): making new videos sits behind `FEATURE
   line take the heading's and the body's. The new text box in a video is 0.8 of the frame's
   width, centred, so these sizes keep whole words. A design and a deck keep their sizes (48 px
   for T at 1080) and their box widths.
-- **Sizes.** New video: 16:9 (1920 × 1080). The size presets (`data/presets.ts`, category
-  `Video`): 16:9 1920 × 1080, 9:16 1080 × 1920, 1:1 1080 × 1080, 4:5 1080 × 1350, 4:3
-  1440 × 1080, 21:9 2560 × 1080. Resize uses the editor's existing Resize, which offers a
-  video these six sizes (a design keeps every size, the video sizes among them).
+- **Sizes.** New video: 16:9 (1920 × 1080). The video presets (`data/presets.ts`, category
+  `video`, owner decision 2026-11-17): 16:9 1920 × 1080, 1:1 1080 × 1080, 4:5 1080 × 1350,
+  4:3 1440 × 1080 and 21:9 2560 × 1080, each in both orientations through the Resize
+  dialog's Portrait / Landscape switch (so 9:16 is 16:9 in portrait). Resize uses the
+  editor's existing Resize, which offers a video only these sizes; a design never offers
+  them ([presentation.md](editors/presentation.md), Size presets). `design create --kind
+  video --blank 9:16` still names a turned ratio.
 - **The first screen of a new video** (owner decision 2026-11-14, V-N9). While a video
   has one scene and it is empty, the empty scene shows, under "Your scene is empty", the
   hint "Add text or drop a video. Scenes play one after the other; set their length on
   the timeline." (in place of a design's T and R keys) and a small size chooser, "Video
   size": 16:9 Landscape (chosen in a new video), 9:16 Portrait and 1:1 Square, the three
-  social shapes of the six presets, so vertical video is one click away; the other three
-  stay in Resize, which also changes a video that already has content. A click resizes
+  social shapes of the presets, so vertical video is one click away, and a **More** button
+  that opens Resize with the video sizes (owner decision 2026-11-17), which also changes a
+  video that already has content. A click resizes
   the video (one undo step, `editor.resizeDoc`, then the canvas fits it) and the chooser
   shows the new size as chosen; a size the three do not hold (4:5 from Resize) has none
   chosen. The chooser goes with the first element or the second scene. It is the video
-  part's own small component (`components/video/SizeChooser.svelte`), loaded only in a
-  video. The Ctrl+K line stays; on touch only the keyboard lines are left out.
-  Acceptance (`components/video/SizeChooser.test.ts`): `a new video offers 16:9, 9:16 and
+  shared new-document chooser (`components/canvas/SizeChooser.svelte`, which a new design
+  also shows with its own sizes), loaded only on that empty first page. The Ctrl+K line stays; on touch only the keyboard lines are left out.
+  Acceptance (`components/canvas/SizeChooser.test.ts`): `a new video offers 16:9, 9:16 and
   1:1 with 16:9 chosen`, `choosing 9:16 makes the video vertical in one undo step`.
 - **Templates.** A template of the gallery categories `video`, `mobile-video` and
   `social-story` opens as a video document. The Templates panel of a video document lists

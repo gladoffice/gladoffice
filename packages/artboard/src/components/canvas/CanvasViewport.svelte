@@ -1051,9 +1051,9 @@
               {t('Right-click or press Ctrl+K for every command')}
             </p>
           </div>
-          {#if video && editor.doc.pages.length === 1}
-            <!-- a new video's size, one click away (loaded only in a video) -->
-            {#await import('../video/SizeChooser.svelte') then chooser}
+          {#if (video || resolveKind(editor.doc) === 'design') && editor.doc.pages.length === 1}
+            <!-- a new design's or video's size, one click away (presentation.md, New-document sizes) -->
+            {#await import('./SizeChooser.svelte') then chooser}
               <!-- its presses are its own, not the canvas's marquee or pan -->
               <div
                 class="artboard-empty-action"

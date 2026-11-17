@@ -2,58 +2,197 @@
 // From the design editor (same author as GladOffice); see NOTICE.
 import type { SizePreset } from '../types'
 
-/** Canonical design sizes, also used to classify templates in the gallery */
+export type Orientation = 'portrait' | 'landscape'
+
+/**
+ * The size catalogue (docs/spec/editors/presentation.md, Size presets): each size once, in
+ * its usual orientation, in the order a design lists them: paper first (CSS px at 96 px to
+ * the inch), then print, social, screen and web; the video sizes only a video offers.
+ */
 const SIZE_PRESETS: SizePreset[] = [
-  { name: 'Instagram Post', width: 1080, height: 1080, category: 'social' },
-  { name: 'Instagram Story', width: 1080, height: 1920, category: 'social' },
-  { name: 'Facebook Post', width: 1200, height: 630, category: 'social' },
-  { name: 'Facebook Cover', width: 1640, height: 859, category: 'social' },
-  { name: 'X / Twitter Post', width: 1600, height: 900, category: 'social' },
-  { name: 'YouTube Thumbnail', width: 1280, height: 720, category: 'social' },
-  { name: 'LinkedIn Banner', width: 1584, height: 396, category: 'social' },
-  { name: 'Pinterest Pin', width: 1000, height: 1500, category: 'social' },
-  { name: 'Presentation 16:9', width: 1920, height: 1080, category: 'presentation' },
-  { name: 'Presentation 4:3', width: 1024, height: 768, category: 'presentation' },
-  { name: 'Poster 18×24 in', width: 1296, height: 1728, category: 'print' },
-  { name: 'Poster A3', width: 1191, height: 1684, category: 'print' },
-  { name: 'Flyer A4', width: 794, height: 1123, category: 'print' },
-  { name: 'Flyer A5', width: 559, height: 794, category: 'print' },
-  { name: 'Letter / Document', width: 816, height: 1056, category: 'document' },
-  { name: 'A4 Document', width: 794, height: 1123, category: 'document' },
-  { name: 'Resume', width: 816, height: 1056, category: 'document' },
-  { name: 'Business Card', width: 525, height: 300, category: 'print' },
-  { name: 'Invitation 5×7 in', width: 1500, height: 2100, category: 'print' },
-  { name: 'Card (landscape)', width: 2100, height: 1500, category: 'print' },
-  { name: 'Certificate', width: 1123, height: 794, category: 'document' },
-  { name: 'Menu', width: 794, height: 1123, category: 'print' },
-  { name: 'Banner 728×90', width: 728, height: 90, category: 'marketing' },
-  { name: 'Banner 1500×500', width: 1500, height: 500, category: 'marketing' },
-  { name: 'Logo', width: 500, height: 500, category: 'marketing' },
-  { name: 'Desktop Wallpaper', width: 1920, height: 1080, category: 'marketing' },
-  { name: 'Infographic', width: 800, height: 2000, category: 'marketing' },
-  { name: 'Zoom Background', width: 1920, height: 1080, category: 'marketing' },
+  // paper, 96 px to the inch
+  { id: 'a3', name: 'A3', width: 1123, height: 1587, category: 'paper', hint: 'Poster' },
+  {
+    id: 'a4',
+    name: 'A4',
+    width: 794,
+    height: 1123,
+    category: 'paper',
+    hint: 'Flyer, document, menu, certificate',
+  },
+  { id: 'a5', name: 'A5', width: 559, height: 794, category: 'paper', hint: 'Flyer, booklet' },
+  { id: 'a6', name: 'A6', width: 397, height: 559, category: 'paper', hint: 'Postcard' },
+  {
+    id: 'us-letter',
+    name: 'US Letter',
+    width: 816,
+    height: 1056,
+    category: 'paper',
+    hint: 'Document, resume, newsletter',
+  },
+  { id: 'us-legal', name: 'US Legal', width: 816, height: 1344, category: 'paper' },
+  {
+    id: 'tabloid',
+    name: 'Tabloid',
+    width: 1056,
+    height: 1632,
+    category: 'paper',
+    hint: 'Poster, newsletter',
+  },
+  // print
+  {
+    id: 'poster-18-24',
+    name: '{size} in poster',
+    width: 1296,
+    height: 1728,
+    category: 'print',
+    size: [18, 24, ' × '],
+  },
+  {
+    id: 'card-5-7',
+    name: '{size} in card',
+    width: 1500,
+    height: 2100,
+    category: 'print',
+    size: [5, 7, ' × '],
+    hint: 'Invitation, greeting card',
+  },
+  { id: 'business-card', name: 'Business Card', width: 525, height: 300, category: 'print' },
+  // social
+  { id: 'instagram-post', name: 'Instagram Post', width: 1080, height: 1080, category: 'social' },
+  {
+    id: 'instagram-4-5',
+    name: '{size} Instagram post',
+    width: 1080,
+    height: 1350,
+    category: 'social',
+    size: [4, 5, ':'],
+  },
+  { id: 'facebook-post', name: 'Facebook Post', width: 1200, height: 630, category: 'social' },
+  { id: 'facebook-cover', name: 'Facebook Cover', width: 1640, height: 624, category: 'social' },
+  { id: 'x-post', name: 'X / Twitter Post', width: 1600, height: 900, category: 'social' },
+  { id: 'x-header', name: 'X / Twitter Header', width: 1500, height: 500, category: 'social' },
+  { id: 'linkedin-banner', name: 'LinkedIn Banner', width: 1584, height: 396, category: 'social' },
+  {
+    id: 'youtube-thumbnail',
+    name: 'YouTube Thumbnail',
+    width: 1280,
+    height: 720,
+    category: 'social',
+  },
+  { id: 'pinterest-pin', name: 'Pinterest Pin', width: 1000, height: 1500, category: 'social' },
+  // screen: slides at PowerPoint's 144 px to the inch
+  {
+    id: 'presentation-16-9',
+    name: '{size} presentation',
+    width: 1920,
+    height: 1080,
+    category: 'presentation',
+    size: [16, 9, ':'],
+    hint: 'Screen, wallpaper, video call background',
+  },
+  {
+    id: 'presentation-4-3',
+    name: '{size} presentation',
+    width: 1440,
+    height: 1080,
+    category: 'presentation',
+    size: [4, 3, ':'],
+  },
+  // web
+  {
+    id: 'web-banner',
+    name: 'Web Banner',
+    width: 728,
+    height: 90,
+    category: 'web',
+    hint: 'Leaderboard ad',
+  },
+  { id: 'logo', name: 'Logo', width: 500, height: 500, category: 'web' },
+  { id: 'infographic', name: 'Infographic', width: 800, height: 2000, category: 'web' },
   // a video's sizes (docs/spec/video.md, 1)
-  { name: 'Video 16:9', width: 1920, height: 1080, category: 'video' },
-  { name: 'Video 9:16', width: 1080, height: 1920, category: 'video' },
-  { name: 'Video 1:1', width: 1080, height: 1080, category: 'video' },
-  { name: 'Video 4:5', width: 1080, height: 1350, category: 'video' },
-  { name: 'Video 4:3', width: 1440, height: 1080, category: 'video' },
-  { name: 'Video 21:9', width: 2560, height: 1080, category: 'video' },
-  { name: 'Custom', width: 1080, height: 1080, category: 'custom' },
+  ...(
+    [
+      [1920, 1080, 16, 9],
+      [1080, 1080, 1, 1],
+      [1080, 1350, 4, 5],
+      [1440, 1080, 4, 3],
+      [2560, 1080, 21, 9],
+    ] as const
+  ).map(
+    ([width, height, a, b]): SizePreset => ({
+      id: `video-${a}-${b}`,
+      name: '{size} video',
+      width,
+      height,
+      category: 'video',
+      size: [a, b, ':'],
+    }),
+  ),
 ]
 
 /**
- * The sizes Resize offers a document of this kind (docs/spec/editors.md, Resize by kind):
- * every size in a design, slide sizes in a deck, video sizes in a video
+ * The sizes Resize offers a document of this kind (docs/spec/editors/presentation.md, Resize
+ * by kind): the design sizes in a design, slide sizes in a deck, video sizes in a video
  * (docs/spec/video.md, 1), none on a website or app.
  */
 export function resizePresets(kind: string): SizePreset[] {
   if (kind === 'site' || kind === 'app') return []
-  const only = kind === 'deck' ? 'presentation' : kind === 'video' ? 'video' : null
-  return SIZE_PRESETS.filter(
-    (p) => p.category !== 'custom' && (only === null || p.category === only),
-  )
+  if (kind === 'deck') return SIZE_PRESETS.filter((p) => p.category === 'presentation')
+  if (kind === 'video') return SIZE_PRESETS.filter((p) => p.category === 'video')
+  return SIZE_PRESETS.filter((p) => p.category !== 'video')
 }
 
 /** whether Resize is offered for this kind: not on a website or app */
 export const canResize = (kind: string): boolean => kind !== 'site' && kind !== 'app'
+
+/** the orientation Resize starts on: the document's own, portrait for a square one */
+export const startOrientation = (width: number, height: number): Orientation =>
+  width > height ? 'landscape' : 'portrait'
+
+/** a size in an orientation; a square one stays as it is */
+export function turned(
+  p: Pick<SizePreset, 'width' | 'height'>,
+  orientation: Orientation,
+): { width: number; height: number } {
+  const long = Math.max(p.width, p.height)
+  const short = Math.min(p.width, p.height)
+  return orientation === 'portrait'
+    ? { width: short, height: long }
+    : { width: long, height: short }
+}
+
+/** the `{size}` a preset's name holds, turned with the orientation ("16:9", "9:16") */
+export function sizeParam(p: SizePreset, orientation: Orientation): string {
+  if (!p.size) return ''
+  const [a, b, separator] = p.size
+  const flip = (p.width > p.height) !== (orientation === 'landscape') && p.width !== p.height
+  return flip ? `${b}${separator}${a}` : `${a}${separator}${b}`
+}
+
+/** a quick size a new design or video offers on its empty first page */
+export interface NewSize {
+  id: string
+  /** English, translated: the size's short name and its shape */
+  label: string
+  shape: string
+  width: number
+  height: number
+}
+
+/**
+ * The new-document sizes (docs/spec/editors/presentation.md, New-document sizes): the first
+ * is the one a new document opens in; More opens Resize for the rest.
+ */
+export const NEW_SIZES: Record<'design' | 'video', NewSize[]> = {
+  design: [
+    { id: 'a4-portrait', label: 'A4', shape: 'Portrait', width: 794, height: 1123 },
+    { id: 'a4-landscape', label: 'A4', shape: 'Landscape', width: 1123, height: 794 },
+    { id: 'square', label: '1:1', shape: 'Square', width: 1080, height: 1080 },
+  ],
+  video: [
+    { id: '16:9', label: '16:9', shape: 'Landscape', width: 1920, height: 1080 },
+    { id: '9:16', label: '9:16', shape: 'Portrait', width: 1080, height: 1920 },
+    { id: '1:1', label: '1:1', shape: 'Square', width: 1080, height: 1080 },
+  ],
+}
