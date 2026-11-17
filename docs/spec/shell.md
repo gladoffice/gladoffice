@@ -2642,6 +2642,10 @@ screenshots in `../tmp/ui-consistency/`). Phase 2 is listed in TODO.md under Alp
   (`7px 10px`, radius 5), `--shadow-menu`, 1 px `--border`, so the edge shows in dark too;
   hover is the neutral `--hover`, never a tint of the accent.
 - **Dialogs**: `--radius-lg` and a 1 px `--border`.
+- **Secondary text** (`--text-secondary`, `--text-tertiary`, `--text-muted`, `--text-dim` and
+  their `--color-text-*` names) reaches 4.5:1 on every chrome surface up to the hover fills in
+  both themes (light #606366 and #646970, dark #acacac; the UI sweep of 2026-11-17 measured
+  3.0-3.3:1), and no editor uses a grey of its own for text.
 - **Selected rows** (active layer, current history step, checked tool) fill with
   `--bg-selected`, a token visibly darker than `--hover` in both themes.
 
@@ -2649,7 +2653,8 @@ Acceptance:
 
 - `the shared focus ring is 2px of the accent, offset 2`, `the form controls carry zero
   specificity and inherit the font`, `the File trigger outranks blanket button rules` and
-  `the UI font is one token` (`packages/ui/tests/ui-consistency.test.ts`).
+  `the UI font is one token` and `secondary text tokens reach 4.5:1 on every chrome surface
+  in both themes` (`packages/ui/tests/ui-consistency.test.ts`).
 - `the File button is the kind colour at rest and on hover in <theme>`
   (`e2e/web/file-button-colour.spec.ts`), every editor and viewer: at rest its kind's
   `--kind-<k>-accent`, hovered `--kind-<k>-accent-hover` (Docs, Sheets and PDF: their own

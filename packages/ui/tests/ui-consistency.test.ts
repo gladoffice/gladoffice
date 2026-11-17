@@ -87,3 +87,47 @@ it('the UI font is one token', () => {
   expect(read('../../../apps/web/src/styles.css')).toContain('font-family: var(--font-ui);')
   expect(read('../../../apps/web/src/topbar.css')).toContain('font-family: var(--font-ui);')
 })
+
+/** the custom properties of the first rule that starts with `selector` */
+function props(css: string, selector: string): Record<string, string> {
+  const open = css.indexOf('{', css.indexOf(selector))
+  const out: Record<string, string> = {}
+  for (const [, name, value] of css
+    .slice(open, css.indexOf('}', open))
+    .matchAll(/(--[\w-]+):\s*([^;]+);/g))
+    out[name!] = value!.trim()
+  return out
+}
+function luminance(hex: string): number {
+  const full = hex.length === 4 ? hex.replace(/[0-9a-f]/gi, (c) => c + c) : hex
+  const [r, g, b] = [1, 3, 5].map((i) => {
+    const c = parseInt(full.slice(i, i + 2), 16) / 255
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+  })
+  return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!
+}
+const ratio = (a: string, b: string) => {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x)
+  return (hi! + 0.05) / (lo! + 0.05)
+}
+
+it('secondary text tokens reach 4.5:1 on every chrome surface in both themes', () => {
+  const light = props(tokens, '\n:root {')
+  const dark = { ...light, ...props(tokens, "\n[data-theme='dark'] {") }
+  const text = [
+    '--text-secondary',
+    '--text-tertiary',
+    '--text-muted',
+    '--text-dim',
+    '--color-text-secondary',
+    '--color-text-tertiary',
+  ]
+  const surfaces = ['--surface', '--surface-subtle', '--chrome-bg', '--hover', '--bg-hover-subtle']
+  for (const [theme, set] of [
+    ['light', light],
+    ['dark', dark],
+  ] as const)
+    for (const fg of text)
+      for (const bg of surfaces)
+        expect(ratio(set[fg]!, set[bg]!), `${theme} ${fg} on ${bg}`).toBeGreaterThanOrEqual(4.5)
+})
