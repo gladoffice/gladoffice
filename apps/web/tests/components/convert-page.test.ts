@@ -363,7 +363,9 @@ it("clicking a highlighted target sets the converter's target in either mode", a
   flushSync()
   fireEvent.click(chip(map, 'odt'))
   flushSync()
-  expect(target.querySelector<HTMLElement>('[data-convert-target="docs"]')!.dataset.value).toBe('odt')
+  expect(target.querySelector<HTMLElement>('[data-convert-target="docs"]')!.dataset.value).toBe(
+    'odt',
+  )
   fireEvent.click(target.querySelector('[data-convert-mode="all"]')!)
   flushSync()
   fireEvent.click(chip(map, 'png'))
