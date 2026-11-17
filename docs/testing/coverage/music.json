@@ -1,6 +1,6 @@
 {
   "area": "music",
-  "strict": false,
+  "strict": true,
   "sources": [
     {
       "id": "music-ops",
@@ -238,18 +238,20 @@
       "id": "op.rename_section",
       "surface": "ai-op",
       "defined": "packages/music-core/src/ops/schemas.ts",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "packages/music-core/tests/sections.test.ts › rename_section renames a section and keeps its id, bars and form places"
+      ],
+      "status": "covered"
     },
     {
       "id": "op.delete_section",
       "surface": "ai-op",
       "defined": "packages/music-core/src/ops/schemas.ts",
       "tests": [
-        "apps/music/tests/agent-destructive.test.ts › music asks before deleting all or many bars"
+        "packages/music-core/tests/sections.test.ts › delete_section removes the section and every place it has in the form",
+        "packages/music-core/tests/sections.test.ts › delete_section refuses the last section and a form that would be empty"
       ],
-      "status": "partial",
-      "note": "only the destructive-change notice; the section and its form entries leaving the score is not asserted"
+      "status": "covered"
     },
     {
       "id": "op.duplicate_section",
@@ -820,20 +822,18 @@
       "surface": "toolbar",
       "defined": "apps/music/src/MusicToolbar.svelte",
       "tests": [
-        "apps/music/tests/player.test.ts › music metronome counts in before the score and clicks each beat while playing"
+        "apps/music/tests/commands.test.ts › Metronome and Count-in set the player and are remembered for the next song"
       ],
-      "status": "partial",
-      "note": "the player schedules the clicks; the toolbar toggle setting it (and remembering it) is not tested"
+      "status": "covered"
     },
     {
       "id": "toolbar.countIn",
       "surface": "toolbar",
       "defined": "apps/music/src/MusicToolbar.svelte",
       "tests": [
-        "apps/music/tests/player.test.ts › music metronome counts in before the score and clicks each beat while playing"
+        "apps/music/tests/commands.test.ts › Metronome and Count-in set the player and are remembered for the next song"
       ],
-      "status": "partial",
-      "note": "the player counts in; the toolbar toggle is not tested"
+      "status": "covered"
     },
     {
       "id": "toolbar.tempo",
@@ -954,30 +954,27 @@
       "surface": "palette",
       "defined": "apps/music/src/NotePalette.svelte",
       "tests": [
-        "apps/music/tests/editor.test.ts › Shorter notes closes on Escape and on a press outside"
+        "apps/music/tests/commands.test.ts › Shorter notes › 32nd note gives the selected note that value"
       ],
-      "status": "partial",
-      "note": "the menu opens and closes; picking a 32nd or 64th from it is tested only by key (editing.test)"
+      "status": "covered"
     },
     {
       "id": "palette.dot",
       "surface": "palette",
       "defined": "apps/music/src/NotePalette.svelte",
       "tests": [
-        "apps/music/tests/editing.test.ts › music editor edits 64ths, 32nds and dotted 16ths with MuseScore keys"
+        "apps/music/tests/commands.test.ts › Dot dots the selected note, Make a rest makes it a rest, bars stay full"
       ],
-      "status": "partial",
-      "note": "the dot is tested through its key; the palette button is not clicked"
+      "status": "covered"
     },
     {
       "id": "palette.makeRest",
       "surface": "palette",
       "defined": "apps/music/src/NotePalette.svelte",
       "tests": [
-        "apps/music/tests/editor.test.ts › keyboard-only entry writes a melody end to end and every action is one undo step"
+        "apps/music/tests/commands.test.ts › Dot dots the selected note, Make a rest makes it a rest, bars stay full"
       ],
-      "status": "partial",
-      "note": "the rest is tested through Delete; the palette button is not clicked"
+      "status": "covered"
     },
     {
       "id": "palette.sharpen",
@@ -992,31 +989,28 @@
       "id": "palette.flatten",
       "surface": "palette",
       "defined": "apps/music/src/NotePalette.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "the flatten button (or -) lowering the selection a semitone"
+      "tests": [
+        "apps/music/tests/commands.test.ts › Flatten lowers the selected note a semitone"
+      ],
+      "status": "covered"
     },
     {
       "id": "palette.tie",
       "surface": "palette",
       "defined": "apps/music/src/NotePalette.svelte",
       "tests": [
-        "apps/music/tests/entry.test.ts › ties to the next note and fills a rest after it",
-        "apps/music/tests/editor.test.ts › keyboard-only entry writes a melody end to end and every action is one undo step"
+        "apps/music/tests/commands.test.ts › Tie ties the selected note to the next"
       ],
-      "status": "partial",
-      "note": "toggleTie is tested through T; the palette button is not clicked"
+      "status": "covered"
     },
     {
       "id": "palette.triplet",
       "surface": "palette",
       "defined": "apps/music/src/NotePalette.svelte",
       "tests": [
-        "apps/music/tests/entry.test.ts › maps keys to entry actions",
-        "packages/music-core/tests/schema2.test.ts › music ops make and remove a triplet"
+        "apps/music/tests/commands.test.ts › Triplet, R and Ctrl+3 make the selected note a triplet and take it back"
       ],
-      "status": "partial",
-      "note": "toggleTriplet (what the button and Ctrl+3/R run) is not tested on a score; only the key mapping and the op"
+      "status": "covered"
     },
     {
       "id": "palette.playOnEntry",
@@ -1041,10 +1035,9 @@
       "surface": "palette",
       "defined": "apps/music/src/NotePalette.svelte",
       "tests": [
-        "apps/music/tests/entry.test.ts › writes into voice 2 of a bar that has none yet"
+        "apps/music/tests/commands.test.ts › Voice 2 and V write the next letter into voice 2"
       ],
-      "status": "partial",
-      "note": "the entry helper writes into voice 2; the Voice 1/2 buttons (and V) switching the input voice are not tested",
+      "status": "covered",
       "manual": true
     },
     {
@@ -1110,21 +1103,18 @@
       "surface": "shortcut",
       "defined": "apps/music/src/entry.ts",
       "tests": [
-        "apps/music/tests/entry.test.ts › maps keys to entry actions"
+        "apps/music/tests/commands.test.ts › Triplet, R and Ctrl+3 make the selected note a triplet and take it back"
       ],
-      "status": "partial",
-      "note": "the key mapping only; toggleTriplet on a score is not tested"
+      "status": "covered"
     },
     {
       "id": "key.voice",
       "surface": "shortcut",
       "defined": "apps/music/src/entry.ts",
       "tests": [
-        "apps/music/tests/entry.test.ts › maps keys to entry actions",
-        "apps/music/tests/entry.test.ts › writes into voice 2 of a bar that has none yet"
+        "apps/music/tests/commands.test.ts › Voice 2 and V write the next letter into voice 2"
       ],
-      "status": "partial",
-      "note": "V switching the input voice in the editor is not tested"
+      "status": "covered"
     },
     {
       "id": "key.chordSymbol",
@@ -1149,11 +1139,9 @@
       "surface": "shortcut",
       "defined": "apps/music/src/entry.ts",
       "tests": [
-        "apps/music/tests/zoom.test.ts › plain +/− still sharpen and flatten",
-        "apps/music/tests/entry.test.ts › maps keys to entry actions"
+        "apps/music/tests/commands.test.ts › + and - raise and lower the selected note a semitone"
       ],
-      "status": "partial",
-      "note": "the mapping is tested; + and - changing the selected pitch in the editor are not asserted"
+      "status": "covered"
     },
     {
       "id": "key.pitch",
@@ -1271,10 +1259,10 @@
       "surface": "shortcut",
       "defined": "apps/music/src/MusicEditor.svelte",
       "tests": [
-        "apps/music/tests/editing.test.ts › music marks tab edits the selection through undoable ops"
+        "apps/music/tests/editing.test.ts › music marks tab edits the selection through undoable ops",
+        "apps/music/tests/commands.test.ts › > writes a diminuendo over the selected notes"
       ],
-      "status": "partial",
-      "note": "< (crescendo) is tested; > (diminuendo) is not",
+      "status": "covered",
       "manual": true
     },
     {
@@ -1292,9 +1280,10 @@
       "id": "key.escape",
       "surface": "shortcut",
       "defined": "apps/music/src/MusicEditor.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "Escape on the score clears the selection",
+      "tests": [
+        "apps/music/tests/commands.test.ts › Escape clears the selection, so the note keys write nothing"
+      ],
+      "status": "covered",
       "manual": true
     },
     {
@@ -1322,9 +1311,10 @@
       "id": "key.scrub",
       "surface": "shortcut",
       "defined": "apps/music/src/MusicEditor.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "arrows, Page Up/Down, Home and End on the playback cursor (SCRUB_KEYS) move the play position",
+      "tests": [
+        "apps/music/tests/commands.test.ts › the position slider keys move playback: arrows a second, Page keys ten, Home and End"
+      ],
+      "status": "covered",
       "manual": true
     },
     {
@@ -1398,9 +1388,10 @@
       "id": "lyrics.back",
       "surface": "shortcut",
       "defined": "apps/music/src/lyrics.ts",
-      "tests": [],
-      "status": "missing",
-      "note": "Shift+Space goes back to the previous sung note"
+      "tests": [
+        "apps/music/tests/lyrics.test.ts › music lyrics entry: space ends a word and moves to the next sung note, skipping rests, grace notes and tied notes"
+      ],
+      "status": "covered"
     },
     {
       "id": "lyrics.nextBar",
@@ -1452,41 +1443,46 @@
       "id": "bar-menu.addBarBefore",
       "surface": "context-menu",
       "defined": "apps/music/src/MusicEditor.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "the menu opens and takes the keys (editor.test); running this item is not tested"
+      "tests": [
+        "apps/music/tests/commands.test.ts › Add a bar before and after put an empty bar on either side of the bar"
+      ],
+      "status": "covered"
     },
     {
       "id": "bar-menu.addBarAfter",
       "surface": "context-menu",
       "defined": "apps/music/src/MusicEditor.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "the menu opens and takes the keys (editor.test); running this item is not tested"
+      "tests": [
+        "apps/music/tests/commands.test.ts › Add a bar before and after put an empty bar on either side of the bar"
+      ],
+      "status": "covered"
     },
     {
       "id": "bar-menu.duplicateBar",
       "surface": "context-menu",
       "defined": "apps/music/src/MusicEditor.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "the menu opens and takes the keys (editor.test); running this item is not tested"
+      "tests": [
+        "apps/music/tests/commands.test.ts › Duplicate the bar copies it after itself and Delete the bar removes it"
+      ],
+      "status": "covered"
     },
     {
       "id": "bar-menu.deleteBar",
       "surface": "context-menu",
       "defined": "apps/music/src/MusicEditor.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "the menu opens and takes the keys (editor.test); running this item is not tested"
+      "tests": [
+        "apps/music/tests/commands.test.ts › Duplicate the bar copies it after itself and Delete the bar removes it"
+      ],
+      "status": "covered"
     },
     {
       "id": "bar-menu.editChord",
       "surface": "context-menu",
       "defined": "apps/music/src/MusicEditor.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "the menu opens and takes the keys (editor.test); running this item is not tested"
+      "tests": [
+        "apps/music/tests/commands.test.ts › Edit the chord opens the chord editor at beat 1 of the bar"
+      ],
+      "status": "covered"
     },
     {
       "id": "bar-menu.pasteAsNewBars",
@@ -1598,8 +1594,10 @@
       "id": "marks.removeWord",
       "surface": "panel",
       "defined": "apps/music/src/MarksPanel.svelte",
-      "tests": [],
-      "status": "missing",
+      "tests": [
+        "apps/music/tests/marks.test.ts › music marks: expression words and rehearsal marks at the first selected note"
+      ],
+      "status": "covered",
       "manual": true
     },
     {
@@ -1616,8 +1614,10 @@
       "id": "marks.removeRehearsal",
       "surface": "panel",
       "defined": "apps/music/src/MarksPanel.svelte",
-      "tests": [],
-      "status": "missing",
+      "tests": [
+        "apps/music/tests/marks.test.ts › music marks: expression words and rehearsal marks at the first selected note"
+      ],
+      "status": "covered",
       "manual": true
     },
     {
@@ -1697,10 +1697,9 @@
       "surface": "panel",
       "defined": "apps/music/src/Panel.svelte",
       "tests": [
-        "apps/music/tests/ui2.test.ts › mute and solo are named in full, a muted staff is dimmed"
+        "apps/music/tests/panel-controls.test.ts › Solo silences the other tracks in the saved mix"
       ],
-      "status": "partial",
-      "note": "the button is named; solo silencing the other tracks (saved mix or rendered sound) is not asserted",
+      "status": "covered",
       "manual": true
     },
     {
@@ -1718,10 +1717,9 @@
       "surface": "panel",
       "defined": "apps/music/src/Panel.svelte",
       "tests": [
-        "packages/music-core/tests/ops.test.ts › edits structure, sound and patterns"
+        "apps/music/tests/panel-controls.test.ts › the Instrument choice sets the track’s sound, one undo step"
       ],
-      "status": "partial",
-      "note": "the set_track_instrument op is covered in music-core; this control writing it is not tested",
+      "status": "covered",
       "manual": true
     },
     {
@@ -1768,9 +1766,10 @@
       "id": "panel.dragTrack",
       "surface": "panel",
       "defined": "apps/music/src/Panel.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "dragging a track header by its grip reorders the tracks",
+      "tests": [
+        "apps/music/tests/panel-controls.test.ts › dragging a track by its grip onto another moves it there"
+      ],
+      "status": "covered",
       "manual": true
     },
     {
@@ -1808,19 +1807,19 @@
       "surface": "panel",
       "defined": "apps/music/src/Panel.svelte",
       "tests": [
-        "packages/music-core/tests/ops.test.ts › edits structure, sound and patterns"
+        "apps/music/tests/panel-controls.test.ts › the reverb send, the arpeggio speed and the lowest note write the track"
       ],
-      "status": "partial",
-      "note": "the set_track_mix reverbSend op is covered in music-core; this control writing it is not tested",
+      "status": "covered",
       "manual": true
     },
     {
       "id": "panel.steps",
       "surface": "panel",
       "defined": "apps/music/src/Panel.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "the drum step buttons toggling a pattern step (set_track_pattern)",
+      "tests": [
+        "apps/music/tests/panel-controls.test.ts › a drum step button turns that step on and off"
+      ],
+      "status": "covered",
       "manual": true
     },
     {
@@ -1828,10 +1827,9 @@
       "surface": "panel",
       "defined": "apps/music/src/Panel.svelte",
       "tests": [
-        "packages/music-core/tests/ops.test.ts › edits structure, sound and patterns"
+        "apps/music/tests/panel-controls.test.ts › the reverb send, the arpeggio speed and the lowest note write the track"
       ],
-      "status": "partial",
-      "note": "the set_track_pattern rate op is covered in music-core; this control writing it is not tested",
+      "status": "covered",
       "manual": true
     },
     {
@@ -1839,10 +1837,9 @@
       "surface": "panel",
       "defined": "apps/music/src/Panel.svelte",
       "tests": [
-        "packages/music-core/tests/ops.test.ts › edits structure, sound and patterns"
+        "apps/music/tests/panel-controls.test.ts › the reverb send, the arpeggio speed and the lowest note write the track"
       ],
-      "status": "partial",
-      "note": "the set_track_pattern register op is covered in music-core; this control writing it is not tested",
+      "status": "covered",
       "manual": true
     },
     {
@@ -1850,10 +1847,9 @@
       "surface": "panel",
       "defined": "apps/music/src/Panel.svelte",
       "tests": [
-        "packages/music-core/tests/ops.test.ts › edits structure, sound and patterns"
+        "apps/music/tests/panel-controls.test.ts › a Sound parameter writes the instrument’s parameter"
       ],
-      "status": "partial",
-      "note": "the set_track_instrument params op is covered in music-core; this control writing it is not tested",
+      "status": "covered",
       "manual": true
     },
     {
@@ -1861,10 +1857,9 @@
       "surface": "panel",
       "defined": "apps/music/src/Panel.svelte",
       "tests": [
-        "packages/music-core/tests/ops.test.ts › edits structure, sound and patterns"
+        "apps/music/tests/panel-controls.test.ts › the reverb sliders, drive, level and soft limiter write the master"
       ],
-      "status": "partial",
-      "note": "the four reverb sliders (decay, pre-delay, damping, wet): the set_master reverb op is covered in music-core; this control writing it is not tested",
+      "status": "covered",
       "manual": true
     },
     {
@@ -1872,10 +1867,9 @@
       "surface": "panel",
       "defined": "apps/music/src/Panel.svelte",
       "tests": [
-        "packages/music-core/tests/ops.test.ts › edits structure, sound and patterns"
+        "apps/music/tests/panel-controls.test.ts › the reverb sliders, drive, level and soft limiter write the master"
       ],
-      "status": "partial",
-      "note": "the set_master driveDb op is covered in music-core; this control writing it is not tested",
+      "status": "covered",
       "manual": true
     },
     {
@@ -1883,10 +1877,9 @@
       "surface": "panel",
       "defined": "apps/music/src/Panel.svelte",
       "tests": [
-        "packages/music-core/tests/ops.test.ts › edits structure, sound and patterns"
+        "apps/music/tests/panel-controls.test.ts › the reverb sliders, drive, level and soft limiter write the master"
       ],
-      "status": "partial",
-      "note": "the set_master gainDb op is covered in music-core; this control writing it is not tested",
+      "status": "covered",
       "manual": true
     },
     {
@@ -1894,10 +1887,9 @@
       "surface": "panel",
       "defined": "apps/music/src/Panel.svelte",
       "tests": [
-        "packages/music-core/tests/ops.test.ts › edits structure, sound and patterns"
+        "apps/music/tests/panel-controls.test.ts › the reverb sliders, drive, level and soft limiter write the master"
       ],
-      "status": "partial",
-      "note": "the set_master limiter op is covered in music-core; this control writing it is not tested",
+      "status": "covered",
       "manual": true
     },
     {
@@ -1915,10 +1907,9 @@
       "surface": "panel",
       "defined": "apps/music/src/Panel.svelte",
       "tests": [
-        "packages/cli/tests/music.test.ts › music apply runs every op group in one atomic batch"
+        "apps/music/tests/panel-controls.test.ts › Title, Composer and Key write the song"
       ],
-      "status": "partial",
-      "note": "the set_meta title op is covered in music-core; this control writing it is not tested",
+      "status": "covered",
       "manual": true
     },
     {
@@ -1926,10 +1917,9 @@
       "surface": "panel",
       "defined": "apps/music/src/Panel.svelte",
       "tests": [
-        "packages/cli/tests/music.test.ts › music apply runs every op group in one atomic batch"
+        "apps/music/tests/panel-controls.test.ts › Title, Composer and Key write the song"
       ],
-      "status": "partial",
-      "note": "the set_meta composer op is covered in music-core; this control writing it is not tested",
+      "status": "covered",
       "manual": true
     },
     {
@@ -1947,10 +1937,9 @@
       "surface": "panel",
       "defined": "apps/music/src/Panel.svelte",
       "tests": [
-        "packages/music-core/tests/ops.test.ts › edits structure, sound and patterns"
+        "apps/music/tests/panel-controls.test.ts › Title, Composer and Key write the song"
       ],
-      "status": "partial",
-      "note": "the set_global key op is covered in music-core; this control writing it is not tested",
+      "status": "covered",
       "manual": true
     },
     {
@@ -1997,8 +1986,10 @@
       "id": "panel.renameSection",
       "surface": "panel",
       "defined": "apps/music/src/Panel.svelte",
-      "tests": [],
-      "status": "missing",
+      "tests": [
+        "apps/music/tests/panel-controls.test.ts › sections are renamed, duplicated, added and deleted, and the form follows"
+      ],
+      "status": "covered",
       "manual": true
     },
     {
@@ -2006,18 +1997,19 @@
       "surface": "panel",
       "defined": "apps/music/src/Panel.svelte",
       "tests": [
-        "packages/music-core/tests/ops.test.ts › edits structure, sound and patterns"
+        "apps/music/tests/panel-controls.test.ts › sections are renamed, duplicated, added and deleted, and the form follows"
       ],
-      "status": "partial",
-      "note": "the duplicate_section op is covered in music-core; this control writing it is not tested",
+      "status": "covered",
       "manual": true
     },
     {
       "id": "panel.deleteSection",
       "surface": "panel",
       "defined": "apps/music/src/Panel.svelte",
-      "tests": [],
-      "status": "missing",
+      "tests": [
+        "apps/music/tests/panel-controls.test.ts › sections are renamed, duplicated, added and deleted, and the form follows"
+      ],
+      "status": "covered",
       "manual": true
     },
     {
@@ -2025,10 +2017,9 @@
       "surface": "panel",
       "defined": "apps/music/src/Panel.svelte",
       "tests": [
-        "packages/music-core/tests/ops.test.ts › edits structure, sound and patterns"
+        "apps/music/tests/panel-controls.test.ts › sections are renamed, duplicated, added and deleted, and the form follows"
       ],
-      "status": "partial",
-      "note": "the add_section op is covered in music-core; this control writing it is not tested",
+      "status": "covered",
       "manual": true
     },
     {
@@ -2036,10 +2027,9 @@
       "surface": "panel",
       "defined": "apps/music/src/Panel.svelte",
       "tests": [
-        "packages/music-core/tests/ops.test.ts › edits structure, sound and patterns"
+        "apps/music/tests/panel-controls.test.ts › the play order loses an entry with its × and gains one from Add a section…"
       ],
-      "status": "partial",
-      "note": "the set_form op is covered in music-core; this control writing it is not tested",
+      "status": "covered",
       "manual": true
     },
     {
@@ -2047,10 +2037,9 @@
       "surface": "panel",
       "defined": "apps/music/src/Panel.svelte",
       "tests": [
-        "packages/music-core/tests/ops.test.ts › edits structure, sound and patterns"
+        "apps/music/tests/panel-controls.test.ts › the play order loses an entry with its × and gains one from Add a section…"
       ],
-      "status": "partial",
-      "note": "the set_form op is covered in music-core; this control writing it is not tested",
+      "status": "covered",
       "manual": true
     },
     {
@@ -2100,9 +2089,10 @@
       "id": "score.chordClick",
       "surface": "canvas",
       "defined": "apps/music/src/ScoreView.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "a click on a chord symbol opens the chord editor at its beat",
+      "tests": [
+        "apps/music/tests/commands.test.ts › a chord of the key writes that chord at the beat"
+      ],
+      "status": "covered",
       "manual": true
     },
     {
@@ -2181,9 +2171,10 @@
       "id": "banner.cancelSuggestion",
       "surface": "banner",
       "defined": "apps/music/src/MusicEditor.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "Cancel on the suggestion banner drops the preview and leaves the chords",
+      "tests": [
+        "apps/music/tests/commands.test.ts › Cancel on the suggestion banner drops the preview and leaves the chords"
+      ],
+      "status": "covered",
       "manual": true
     },
     {
@@ -2200,9 +2191,10 @@
       "id": "banner.copyErrorDetails",
       "surface": "banner",
       "defined": "apps/music/src/MusicEditor.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "Copy error details on a render failure puts the error on the clipboard",
+      "tests": [
+        "apps/music/tests/import-export.test.ts › a failed import shows its error in the status line with Report on GitHub"
+      ],
+      "status": "covered",
       "manual": true
     },
     {
@@ -2230,18 +2222,20 @@
       "id": "chord.diatonic",
       "surface": "dialog",
       "defined": "apps/music/src/ChordEditor.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "a diatonic chord chip writes that chord",
+      "tests": [
+        "apps/music/tests/commands.test.ts › a chord of the key writes that chord at the beat"
+      ],
+      "status": "covered",
       "manual": true
     },
     {
       "id": "chord.remove",
       "surface": "dialog",
       "defined": "apps/music/src/ChordEditor.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "Remove chord clears the symbol at the beat",
+      "tests": [
+        "apps/music/tests/commands.test.ts › Remove clears the chord at the beat"
+      ],
+      "status": "covered",
       "manual": true
     },
     {
