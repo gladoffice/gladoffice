@@ -16,12 +16,8 @@
   --gladoffice-sheets-tile: #4fa16b;
   --gladoffice-pdf-tile: #ef4444;
   --gladoffice-tile-glyph: #ffffff;
-  font-family:
-    Inter,
-    -apple-system,
-    BlinkMacSystemFont,
-    'Segoe UI',
-    sans-serif;
+  /* the one UI font (docs/spec/shell.md, UI consistency) */
+  font-family: var(--font-ui);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -75,7 +71,9 @@ body {
   background: var(--gladoffice-home);
 }
 button,
-input {
+input,
+select,
+textarea {
   font: inherit;
 }
 button {
@@ -85,11 +83,6 @@ button {
 button,
 input {
   -webkit-tap-highlight-color: transparent;
-}
-button:focus-visible,
-input:focus-visible {
-  outline: 2px solid var(--gladoffice-focus);
-  outline-offset: 3px;
 }
 [hidden] {
   display: none !important;

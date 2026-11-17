@@ -56,6 +56,30 @@ html {
   :where(button:disabled, [aria-disabled='true'])[aria-busy='true'] {
     cursor: wait !important;
   }
+  /* One focus ring for every control (docs/spec/shell.md, UI consistency): 2 px of the
+     kind colour, offset 2. Each editor sets --accent on its root; components do not
+     redefine the ring, and a full-bleed surface draws the same ring inset. */
+  :where(
+    button,
+    a[href],
+    input,
+    select,
+    textarea,
+    summary,
+    [role='button'],
+    [role='menuitem'],
+    [role='menuitemradio'],
+    [role='menuitemcheckbox'],
+    [role='option'],
+    [role='tab'],
+    [role='switch'],
+    [role='checkbox'],
+    [role='radio'],
+    [role='slider']
+  ):focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
 }
 
 /* A disabled control looks disabled: label, icon and pictures dimmed together against the
@@ -125,6 +149,8 @@ html {
   --bg-hover-subtle: #f0f2f5;
   --bg-hover-strong: #e8eaee;
   --bg-content: #fafafa;
+  /* a selected row (active layer, current step, checked tool): darker than --hover */
+  --bg-selected: #e4e4e4;
   --icon-muted: #b9bfc7;
   --danger: #d13438;
   --danger-bg: #fdf3f3;
@@ -163,9 +189,8 @@ html {
   --shadow-menu: 0 8px 24px rgb(0 0 0 / 18%);
 
   /* AI panel (canonical names from the former per-app copies) */
-  --gs-font-sans:
-    'Arial', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue',
-    sans-serif;
+  /* tooltips and the AI panel: the one UI font (shell.md, UI consistency) */
+  --gs-font-sans: var(--font-ui);
   --color-btn-primary: #232425;
   --color-btn-primary-hover: #393a3b;
   --color-btn-primary-text: #ffffff;
@@ -377,6 +402,7 @@ html {
   --bg-hover-subtle: #333;
   --bg-hover-strong: #444;
   --bg-content: #1a1a1a;
+  --bg-selected: #484848;
   --icon-muted: #666;
   --danger: #d13438;
   --danger-bg: #3a2020;
@@ -533,6 +559,7 @@ html {
     --bg-hover-subtle: #333;
     --bg-hover-strong: #444;
     --bg-content: #1a1a1a;
+    --bg-selected: #484848;
     --icon-muted: #666;
     --danger: #d13438;
     --danger-bg: #3a2020;

@@ -26,7 +26,13 @@
   import { escape as escapeNow, keyHandlers } from './editor/keys'
   import LayersColumn from './editor/LayersColumn.svelte'
   import OptionsBar from './editor/OptionsBar.svelte'
-  import { onPointerDown, onPointerMove, onPointerUp, onWheel, refreshCursor } from './editor/pointer'
+  import {
+    onPointerDown,
+    onPointerMove,
+    onPointerUp,
+    onWheel,
+    refreshCursor,
+  } from './editor/pointer'
   import { closePopups, openMenu } from './editor/popups'
   import PopupMenus from './editor/PopupMenus.svelte'
   import { EditorState } from './editor/state.svelte'
@@ -257,51 +263,64 @@
 
 {#snippet menus()}
   <span class="pe-menubar">
+    <button
+      type="button"
+      class="pe-text-button"
+      aria-haspopup="menu"
+      aria-expanded={ed.menu?.id === 'edit'}
+      onclick={(e) => openMenu(ed, 'edit', e.currentTarget)}
+      data-pe-edit-menu>{ed.t('editMenu')} <Icon icon={ChevronDown} size={12} /></button
+    >
+    <button
+      type="button"
+      class="pe-text-button"
+      aria-haspopup="menu"
+      aria-expanded={ed.menu?.id === 'select'}
+      onclick={(e) => openMenu(ed, 'select', e.currentTarget)}
+      data-pe-select-menu>{ed.t('selectMenu')} <Icon icon={ChevronDown} size={12} /></button
+    >
+    <button
+      type="button"
+      class="pe-text-button"
+      aria-haspopup="menu"
+      aria-expanded={ed.menu?.id === 'image'}
+      onclick={(e) => openMenu(ed, 'image', e.currentTarget)}
+      data-pe-image-menu>{ed.t('imageMenu')} <Icon icon={ChevronDown} size={12} /></button
+    >
+    {#if ed.hasFilters}
       <button
         type="button"
         class="pe-text-button"
         aria-haspopup="menu"
-        aria-expanded={ed.menu?.id === 'edit'}
-        onclick={(e) => openMenu(ed, 'edit', e.currentTarget)}
-        data-pe-edit-menu>{ed.t('editMenu')} <Icon icon={ChevronDown} size={12} /></button
+        aria-expanded={ed.menu?.id === 'filter'}
+        onclick={(e) => openMenu(ed, 'filter', e.currentTarget)}
+        data-pe-filter-menu>{ed.t('filterMenu')} <Icon icon={ChevronDown} size={12} /></button
       >
-      <button
-        type="button"
-        class="pe-text-button"
-        aria-haspopup="menu"
-        aria-expanded={ed.menu?.id === 'select'}
-        onclick={(e) => openMenu(ed, 'select', e.currentTarget)}
-        data-pe-select-menu>{ed.t('selectMenu')} <Icon icon={ChevronDown} size={12} /></button
-      >
-      <button
-        type="button"
-        class="pe-text-button"
-        aria-haspopup="menu"
-        aria-expanded={ed.menu?.id === 'image'}
-        onclick={(e) => openMenu(ed, 'image', e.currentTarget)}
-        data-pe-image-menu>{ed.t('imageMenu')} <Icon icon={ChevronDown} size={12} /></button
-      >
-      {#if ed.hasFilters}
-        <button
-          type="button"
-          class="pe-text-button"
-          aria-haspopup="menu"
-          aria-expanded={ed.menu?.id === 'filter'}
-          onclick={(e) => openMenu(ed, 'filter', e.currentTarget)}
-          data-pe-filter-menu>{ed.t('filterMenu')} <Icon icon={ChevronDown} size={12} /></button
-        >
-      {/if}
+    {/if}
   </span>
 {/snippet}
 
-<div class="pe-root" bind:this={ed.root} data-image-editor data-pe-starting={ed.starting && start ? '' : undefined}>
-  <div class="pe-head">{#if head}{@render head(menus)}{:else}{@render menus()}{/if}</div>
+<div
+  class="pe-root"
+  bind:this={ed.root}
+  data-image-editor
+  data-pe-starting={ed.starting && start ? '' : undefined}
+>
+  <div class="pe-head">
+    {#if head}{@render head(menus)}{:else}{@render menus()}{/if}
+  </div>
   <OptionsBar {ed} />
   <div class="pe-body">
     <ToolRail {ed} />
     <!-- a picture dropped here becomes a layer (A picture dropped on the canvas) -->
     <!-- svelte-ignore a11y_no_static_element_interactions -->
-    <div class="pe-viewport" bind:this={ed.viewport} data-file-drop ondragover={onDragOver} ondrop={(e) => onDrop(ed, e)}>
+    <div
+      class="pe-viewport"
+      bind:this={ed.viewport}
+      data-file-drop
+      ondragover={onDragOver}
+      ondrop={(e) => onDrop(ed, e)}
+    >
       <canvas
         bind:this={ed.canvas}
         data-pe-canvas
@@ -352,21 +371,28 @@
               dropText(ed)
             }
           }}
-          onblur={() => void commitText(ed)}
-        ></textarea>
+          onblur={() => void commitText(ed)}></textarea>
       {/if}
       {#if ed.dialog}
         {@const Dialog = ed.dialog.component}
         <div class="pe-dialog" class:pe-dialog-centred={ed.dialogCentred} data-pe-dialog>
-          <Dialog bind:this={ed.dialogApi} {...ed.dialog.props} ctx={ed.ctx} close={() => (ed.dialog = null)} />
+          <Dialog
+            bind:this={ed.dialogApi}
+            {...ed.dialog.props}
+            ctx={ed.ctx}
+            close={() => (ed.dialog = null)}
+          />
         </div>
       {/if}
       <!-- a standing live region, so a screen reader hears its first message too -->
       <div class="pe-notices">
         <p class="pe-notice" role="status" hidden={!ed.notice}>{ed.notice}</p>
         {#if ed.longJob && ed.notice}
-          <button type="button" class="pe-text-button pe-notice-cancel" onclick={() => ed.longJob?.abort()} data-pe-long-cancel
-            >{ed.t('cancel')}</button
+          <button
+            type="button"
+            class="pe-text-button pe-notice-cancel"
+            onclick={() => ed.longJob?.abort()}
+            data-pe-long-cancel>{ed.t('cancel')}</button
           >
         {/if}
       </div>
@@ -378,13 +404,22 @@
   <PopupMenus {ed} {canUndo} {canRedo} />
   {#if ed.shortcutsOpen}
     {#await import('./ShortcutsDialog.svelte') then shortcuts}
-      <shortcuts.default rows={ed.keyRows} t={ed.t} mac={IS_MAC} onClose={() => (ed.shortcutsOpen = false)} />
+      <shortcuts.default
+        rows={ed.keyRows}
+        t={ed.t}
+        mac={IS_MAC}
+        onClose={() => (ed.shortcutsOpen = false)}
+      />
     {/await}
   {/if}
 </div>
 
 <style>
   .pe-root {
+    /* the kind colour (docs/spec/shell.md, Kind colours and UI consistency) */
+    --accent: var(--kind-image-accent, var(--color-btn-primary));
+    --accent-dark: var(--kind-image-accent-hover, var(--color-btn-primary-hover));
+    --on-accent: var(--kind-image-on-accent, var(--color-btn-primary-text));
     display: flex;
     flex-direction: column;
     width: 100%;
@@ -418,7 +453,11 @@
   }
   /* hit sizes (usability review, 2026-11-13): a check box's whole row takes the click, selects
      and number fields as high as the buttons, sliders 24 px */
-  .pe-root :global(:where(.pe-options, .pe-dialog, .pe-panel, .pe-layers, .pe-popup) label:has(input[type='checkbox'])) {
+  .pe-root
+    :global(
+      :where(.pe-options, .pe-dialog, .pe-panel, .pe-layers, .pe-popup)
+        label:has(input[type='checkbox'])
+    ) {
     min-height: 28px;
     cursor: pointer;
   }
@@ -444,7 +483,20 @@
     color: var(--color-text-tertiary);
     font-size: 12px;
   }
-  .pe-root :global(:where(.pe-options, .pe-menubar, .pe-dialog, .pe-panel, .pe-rail, .pe-layers, .pe-status, .pe-popup) button) {
+  .pe-root
+    :global(
+      :where(
+          .pe-options,
+          .pe-menubar,
+          .pe-dialog,
+          .pe-panel,
+          .pe-rail,
+          .pe-layers,
+          .pe-status,
+          .pe-popup
+        )
+        button
+    ) {
     cursor: pointer;
     font: inherit;
     color: inherit;
@@ -466,7 +518,8 @@
     width: 100%;
     white-space: nowrap;
   }
-  .pe-root :global(button:hover:not(:disabled)) {
+  /* never the shared File trigger: it keeps the kind colour on hover (shell.md, UI consistency) */
+  .pe-root :global(button:hover:not(:disabled, .gladoffice-file-menu-trigger)) {
     background: var(--bg-hover);
   }
   .pe-root :global(button:disabled) {
@@ -563,7 +616,20 @@
   }
   /* a touch screen: buttons, rows, fields and sliders 44 px (usability review, 2026-11-13) */
   @media (pointer: coarse) {
-    .pe-root :global(:where(.pe-options, .pe-menubar, .pe-dialog, .pe-panel, .pe-rail, .pe-layers, .pe-status, .pe-popup) button) {
+    .pe-root
+      :global(
+        :where(
+            .pe-options,
+            .pe-menubar,
+            .pe-dialog,
+            .pe-panel,
+            .pe-rail,
+            .pe-layers,
+            .pe-status,
+            .pe-popup
+          )
+          button
+      ) {
       min-width: 44px;
       height: 44px;
     }
@@ -576,7 +642,11 @@
     .pe-root :global(:where(.pe-options, .pe-dialog, .pe-panel) input[type='range']) {
       height: 44px;
     }
-    .pe-root :global(:where(.pe-options, .pe-dialog, .pe-panel, .pe-layers, .pe-popup) label:has(input[type='checkbox'])) {
+    .pe-root
+      :global(
+        :where(.pe-options, .pe-dialog, .pe-panel, .pe-layers, .pe-popup)
+          label:has(input[type='checkbox'])
+      ) {
       min-height: 44px;
     }
   }

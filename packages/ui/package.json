@@ -22,6 +22,7 @@
     "./editable-target": "./src/editable-target.ts",
     "./font-list": "./src/font-list.ts",
     "./fonts/*": "./src/fonts/*",
+    "./form-controls.css": "./src/form-controls.css",
     "./image-viewer.css": "./src/image-viewer.css",
     "./in-view": "./src/in-view.ts",
     "./linked-picture": "./src/linked-picture.ts",
