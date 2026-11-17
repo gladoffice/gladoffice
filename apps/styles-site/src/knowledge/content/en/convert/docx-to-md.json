@@ -96,9 +96,11 @@
     {
       "h2": "Keep working in Markdown",
       "paragraphs": [
-        "After the Save As, the Document app keeps editing the Markdown as a formatted document, and each Save writes Markdown. To see and edit the source, open the file in [Code & Text](apps/text)."
+        "Save As leaves your Word document in its tab; the `.md` is a separate copy. To keep working in Markdown, open that copy with File › Open…: the Document app edits it as a formatted document, and each Save writes Markdown. To see and edit the source, open it in [Code & Text](apps/text)."
       ],
       "src": [
+        "docs/spec/shell.md › Save as type (A lossy Save As writes a copy)",
+        "apps/docs/src/web/save-as.ts docsSaveFormats (md is export unless it is the tab's own format)",
         "docs/spec/docs-format-entry.md",
         "apps/web/src/file-kind.ts markdownEditors"
       ]
