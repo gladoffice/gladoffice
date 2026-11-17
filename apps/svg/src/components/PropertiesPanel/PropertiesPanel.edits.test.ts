@@ -1,0 +1,254 @@
+// SPDX-License-Identifier: Apache-2.0
+// Every Properties field writes the layer it shows, as one undo step (docs/spec/svg-editor.md,
+// Properties; docs/testing/coverage/svg.json).
+import { fireEvent, render } from '@testing-library/svelte'
+import { flushSync } from 'svelte'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { makeProject, rect } from '../../bones/testing'
+import type { BoneNode } from '../../bones/types'
+import { createEllipse, createForeign, createPath, createText } from '../../model/factories'
+import { Editor, editorContext } from '../../store/editor.svelte'
+import { enterMode } from '../../store/mode'
+import PropertiesPanel from './PropertiesPanel.svelte'
+
+afterEach(() => {
+  vi.restoreAllMocks()
+  document.body.replaceChildren()
+})
+
+function setup(node: BoneNode = rect('card', { x: 10, y: 20 })) {
+  const editor = new Editor()
+  editor.document.replaceProject(makeProject({ bones: [], nodes: [node] }), true)
+  enterMode(editor, 'design')
+  editor.selection.select([node.id])
+  const view = render(PropertiesPanel, { context: editorContext(editor) })
+  flushSync()
+  const number = (name: string) => view.getByRole('spinbutton', { name }) as HTMLInputElement
+  const type = (input: HTMLInputElement | HTMLTextAreaElement, value: string) => {
+    fireEvent.focus(input)
+    input.value = value
+    fireEvent.input(input)
+    flushSync()
+  }
+  const node_ = () => editor.document.project.nodes[node.id]!
+  const undo = () => {
+    editor.document.undo()
+    flushSync()
+  }
+  return { editor, view, number, type, node: node_, undo }
+}
+
+describe('Properties edits', () => {
+  it('X, Y, W, H, Rotation, Skew, Scale and the anchor write the transform and size', () => {
+    const { number, type, node, undo, view } = setup()
+    type(number('X'), '50')
+    type(number('Y'), '60')
+    expect(node().transform).toMatchObject({ x: 50, y: 60 })
+    type(number('W'), '80')
+    type(number('H'), '30')
+    expect(node()).toMatchObject({ width: 80, height: 30 })
+    type(number('Rotation'), '45')
+    type(number('Skew'), '10')
+    type(number('Scale X'), '2')
+    type(number('Scale Y'), '0.5')
+    expect(node().transform).toMatchObject({ rotation: 45, skewX: 10, scaleX: 2, scaleY: 0.5 })
+    type(view.getByRole('spinbutton', { name: 'Anchor X' }) as HTMLInputElement, '5')
+    expect(node().transform.anchorX).toBe(5)
+    undo()
+    expect(node().transform.anchorX).not.toBe(5)
+    undo()
+    expect(node().transform.scaleY).toBe(1)
+  })
+
+  it('Opacity takes a percentage', () => {
+    const { number, type, node, undo } = setup()
+    type(number('Opacity'), '40')
+    expect(node().opacity).toBeCloseTo(0.4, 6)
+    undo()
+    expect(node().opacity).toBe(1)
+  })
+
+  it('the Fill picker sets a colour by hex or swatch, a gradient with stops, or none', () => {
+    const { view, node, undo } = setup()
+    view.getByRole('button', { name: 'Edit Fill' }).click()
+    flushSync()
+    const hex = view.getByRole('textbox', { name: /Hex/ }) as HTMLInputElement
+    fireEvent.focus(hex)
+    hex.value = '#336699'
+    fireEvent.input(hex)
+    flushSync()
+    expect(node().fill).toEqual({ kind: 'solid', color: '#336699' })
+    const swatch = view.container.querySelector<HTMLButtonElement>('.color-swatches button')!
+    swatch.click()
+    flushSync()
+    expect(node().fill).toMatchObject({ kind: 'solid' })
+    expect(node().fill).not.toEqual({ kind: 'solid', color: '#336699' })
+
+    const kinds = view.getByRole('group', { name: 'Fill paint type' })
+    ;[...kinds.querySelectorAll('button')].find((b) => b.textContent === 'Gradient')!.click()
+    flushSync()
+    const gradient = () => {
+      const fill = node().fill
+      if (fill.kind !== 'linear-gradient') throw new Error(`fill is ${fill.kind}`)
+      return fill
+    }
+    expect(gradient().stops).toHaveLength(2)
+    view.getByRole('button', { name: '+ Stop' }).click()
+    flushSync()
+    expect(gradient().stops.map((stop) => stop.offset)).toEqual([0, 0.5, 1])
+    const offset = view.getByRole('spinbutton', { name: 'Stop' }) as HTMLInputElement
+    fireEvent.focus(offset)
+    offset.value = '30'
+    fireEvent.input(offset)
+    flushSync()
+    expect(gradient().stops.map((stop) => stop.offset)).toEqual([0, 0.3, 1])
+    view.getByRole('button', { name: 'Remove' }).click()
+    flushSync()
+    expect(gradient().stops).toHaveLength(2)
+
+    ;[...kinds.querySelectorAll('button')].find((b) => b.textContent === 'None')!.click()
+    flushSync()
+    expect(node().fill).toEqual({ kind: 'none' })
+    undo()
+    expect(node().fill.kind).toBe('linear-gradient')
+  })
+
+  it('the colour field, hue and alpha sliders set the fill colour', () => {
+    const { view, node } = setup()
+    view.getByRole('button', { name: 'Edit Fill' }).click()
+    flushSync()
+    const color = () => {
+      const fill = node().fill
+      return fill.kind === 'solid' ? fill.color : ''
+    }
+    for (const name of ['setPointerCapture', 'releasePointerCapture'] as const)
+      Object.defineProperty(Element.prototype, name, { configurable: true, value: () => {} })
+    Object.defineProperty(Element.prototype, 'hasPointerCapture', {
+      configurable: true,
+      value: () => false,
+    })
+    const area = view.container.querySelector<HTMLElement>('.color-hsv-area')!
+    vi.spyOn(area, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 100, 100))
+    // the top right corner is the full colour of the hue: one channel full, one empty
+    fireEvent.pointerDown(area, { pointerId: 1, clientX: 100, clientY: 0 })
+    fireEvent.pointerUp(area, { pointerId: 1, clientX: 100, clientY: 0 })
+    flushSync()
+    expect(color()).toMatch(/^#(?=.*ff)(?=.*00)[\da-f]{6}$/)
+    // the bottom is black whatever the hue
+    fireEvent.pointerDown(area, { pointerId: 1, clientX: 30, clientY: 100 })
+    fireEvent.pointerUp(area, { pointerId: 1, clientX: 30, clientY: 100 })
+    flushSync()
+    expect(color()).toBe('#000000')
+    fireEvent.pointerDown(area, { pointerId: 1, clientX: 100, clientY: 0 })
+    fireEvent.pointerUp(area, { pointerId: 1, clientX: 100, clientY: 0 })
+    flushSync()
+    const hue = view.container.querySelector<HTMLInputElement>('.hue-slider')!
+    hue.value = '120'
+    fireEvent.input(hue)
+    flushSync()
+    expect(color()).toMatch(/^(#00ff00|rgba?\(0, ?255, ?0(, ?1)?\))$/)
+    const alpha = view.container.querySelector<HTMLInputElement>('.alpha-slider')!
+    alpha.value = '0.5'
+    fireEvent.input(alpha)
+    flushSync()
+    expect(color()).toMatch(/0\.5\)$/)
+  })
+
+  it('stroke width, dash offset, cap, join and dash, then Remove stroke', () => {
+    const { view, number, type, node, undo } = setup()
+    view.getByRole('button', { name: 'Add stroke' }).click()
+    flushSync()
+    type(number('Width'), '4')
+    type(number('Offset'), '2')
+    const select = (label: string) =>
+      [...view.container.querySelectorAll('label')]
+        .find((l) => l.querySelector('span')?.textContent === label)!
+        .querySelector('select')!
+    select('Cap').value = 'round'
+    fireEvent.change(select('Cap'))
+    select('Join').value = 'bevel'
+    fireEvent.change(select('Join'))
+    const dash = view.getByPlaceholderText('e.g. 8 4') as HTMLInputElement
+    dash.value = '8, 4 x -1'
+    fireEvent.blur(dash)
+    flushSync()
+    expect(node().stroke).toMatchObject({
+      width: 4,
+      dashOffset: 2,
+      cap: 'round',
+      join: 'bevel',
+      dash: [8, 4],
+    })
+    view.getByRole('button', { name: 'Remove stroke' }).click()
+    flushSync()
+    expect(node().stroke).toBeNull()
+    undo()
+    expect(node().stroke).toMatchObject({ width: 4, dash: [8, 4] })
+  })
+
+  it('the Stroke picker sets the stroke colour', () => {
+    const { view, node } = setup()
+    view.getByRole('button', { name: 'Add stroke' }).click()
+    flushSync()
+    view.getByRole('button', { name: 'Edit Stroke' }).click()
+    flushSync()
+    const hex = view.getByRole('textbox', { name: /Hex/ }) as HTMLInputElement
+    fireEvent.focus(hex)
+    hex.value = '#aa0000'
+    fireEvent.input(hex)
+    flushSync()
+    expect(node().stroke?.paint).toEqual({ kind: 'solid', color: '#aa0000' })
+  })
+
+  it('Radius rounds a rectangle; Radius X and Y size an ellipse', () => {
+    const card = setup()
+    card.type(card.number('Radius'), '6')
+    expect(card.node()).toMatchObject({ rx: 6 })
+    document.body.replaceChildren()
+    const oval = setup(createEllipse({ id: 'oval', rx: 10, ry: 10 }))
+    oval.type(oval.number('Radius X'), '30')
+    oval.type(oval.number('Radius Y'), '15')
+    expect(oval.node()).toMatchObject({ rx: 30, ry: 15 })
+  })
+
+  it('a text layer takes its content and size', () => {
+    const { view, number, type, node } = setup(createText({ id: 'label', text: 'Hi' }))
+    type(view.getByRole('textbox', { name: 'Content' }) as HTMLTextAreaElement, 'Hello there')
+    type(number('Size'), '48')
+    expect(node()).toMatchObject({ text: 'Hello there', fontSize: 48 })
+  })
+
+  it('a path takes its data from the Path d field', () => {
+    const { view, type, node } = setup(createPath({ id: 'p', d: 'M 0 0 L 10 0' }))
+    type(view.getByRole('textbox', { name: 'Path d' }) as HTMLTextAreaElement, 'M 0 0 L 20 20')
+    expect(node()).toMatchObject({ d: 'M 0 0 L 20 20' })
+  })
+
+  it('a foreign element applies edited markup, sanitised', () => {
+    const { view, node } = setup(
+      createForeign({ id: 'f', tag: 'switch', markup: '<switch><rect width="4"/></switch>' }),
+    )
+    const markup = view.getByRole('textbox', { name: 'Markup' }) as HTMLTextAreaElement
+    markup.value = '<switch><circle r="9" onclick="alert(1)"/></switch>'
+    fireEvent.input(markup)
+    flushSync()
+    view.getByRole('button', { name: 'Apply' }).click()
+    flushSync()
+    const after = node()
+    expect(after.type === 'foreign' && after.markup).toContain('<circle')
+    expect(after.type === 'foreign' && after.markup).not.toContain('onclick')
+  })
+
+  it("in Animate a property's keyframe button keys it at the playhead", () => {
+    const { editor, view } = setup()
+    enterMode(editor, 'animate')
+    editor.playback.seek(500)
+    flushSync()
+    view.getByRole('button', { name: 'Set Position X keyframe' }).click()
+    flushSync()
+    const track = editor.document.project.tracks.find(
+      (item) => item.nodeId === 'card' && item.property === 'x',
+    )
+    expect(track?.keyframes.map((key) => [key.time, key.value])).toContainEqual([500, 10])
+  })
+})
