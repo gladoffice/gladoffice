@@ -69,6 +69,7 @@
           class="text-input"
           defaultValue={f.name}
           data-testid="field-name"
+          data-command="field-props.name"
           onblur={(e) =>
             e.currentTarget.value.trim() &&
             e.currentTarget.value !== f.name &&
@@ -82,6 +83,7 @@
         <input
           class="text-input"
           defaultValue={f.alternateName}
+          data-command="field-props.tooltip"
           onblur={(e) =>
             e.currentTarget.value !== f.alternateName &&
             update({ alternateName: e.currentTarget.value })}
@@ -95,6 +97,7 @@
           <input
             class="text-input"
             defaultValue={f.value}
+            data-command="field-props.value"
             onblur={(e) =>
               e.currentTarget.value !== f.value &&
               void formActions.setValue(selected.pageIndex, f.index, e.currentTarget.value)}
@@ -110,6 +113,7 @@
         {#key `o${f.name}${f.options?.length}`}
           <textarea
             class="options-input"
+            data-command="field-props.options"
             defaultValue={f.options?.map((o) => o.label).join('\n')}
             onblur={(e) => {
               const options = e.currentTarget.value
@@ -133,7 +137,8 @@
       {#each flags as [key, bit, visible, checked] (bit)}
         {#if visible}
           <label class="flag">
-            <input type="checkbox" {checked} onchange={(e) => flag(bit, e.currentTarget.checked)} />
+            <input type="checkbox" {checked}
+            data-command="field-props.flags" onchange={(e) => flag(bit, e.currentTarget.checked)} />
             {t(`forms.${key}`)}
           </label>
         {/if}
@@ -148,6 +153,7 @@
             min={0}
             class="number-input"
             defaultValue={f.maxLen ?? 0}
+            data-command="field-props.maxLen"
             onblur={(e) =>
               Number(e.currentTarget.value) !== (f.maxLen ?? 0) &&
               update({ maxLen: Number(e.currentTarget.value) })}
@@ -165,6 +171,7 @@
             max={72}
             class="number-input"
             defaultValue={f.fontSize ?? 0}
+            data-command="field-props.fontSize"
             onblur={(e) =>
               Number(e.currentTarget.value) !== (f.fontSize ?? 0) &&
               update({ fontSize: Number(e.currentTarget.value) })}
@@ -177,6 +184,7 @@
           type="color"
           value={rgbToHex(f.textColor ?? null) ?? '#000000'}
           oninput={(e) => update({ textColor: hexToRgb(e.currentTarget.value) })}
+          data-command="field-props.textColor"
           class="color-input"
         />
       </label>
@@ -188,10 +196,12 @@
           type="color"
           value={rgbToHex(f.borderColor) ?? '#000000'}
           oninput={(e) => update({ borderColor: hexToRgb(e.currentTarget.value) })}
+          data-command="field-props.border"
           class="color-input"
         />
         {#if f.borderColor}
-          <button type="button" class="clear" onclick={() => update({ borderColor: null })}>
+          <button type="button" class="clear" onclick={() => update({ borderColor: null })}
+            data-command="field-props.border.clear">
             {t('forms.none')}
           </button>
         {/if}
@@ -204,10 +214,12 @@
           type="color"
           value={rgbToHex(f.backgroundColor) ?? '#ffffff'}
           oninput={(e) => update({ backgroundColor: hexToRgb(e.currentTarget.value) })}
+          data-command="field-props.background"
           class="color-input"
         />
         {#if f.backgroundColor}
-          <button type="button" class="clear" onclick={() => update({ backgroundColor: null })}>
+          <button type="button" class="clear" onclick={() => update({ backgroundColor: null })}
+            data-command="field-props.background.clear">
             {t('forms.none')}
           </button>
         {/if}
@@ -216,6 +228,7 @@
       type="button"
       class="field-delete"
       data-testid="field-delete"
+      data-command="field-props.delete"
       onclick={() => void formActions.remove(selected.pageIndex, f.index)}
     >
       {t('forms.delete')}

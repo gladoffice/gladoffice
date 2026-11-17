@@ -222,6 +222,7 @@
           <input
             {@attach (input) => input.focus()}
             class="rename"
+            data-command="bookmarks.Rename.input"
             value={editing.title}
             oninput={(event) => (editing = { path, title: event.currentTarget.value })}
             onblur={() => {
@@ -249,6 +250,7 @@
         type="button"
         title={t(button.key)}
         aria-label={t(button.key)}
+        data-command={`bookmarks.${button.key.slice('panels.bookmark'.length)}`}
         onclick={button.action}
         disabled={button.disabled}
         class="tool"><Icon icon={button.icon} size={14} /></button

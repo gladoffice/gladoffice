@@ -11,6 +11,7 @@
     size = 'large',
     hint,
     testId,
+    command,
   }: {
     icon: IconNode;
     label: string;
@@ -19,6 +20,7 @@
     size?: 'large' | 'small';
     hint?: string;
     testId?: string;
+    command?: string;
   } = $props();
   const id = $props.id();
   let menu: ActionMenu;
@@ -32,6 +34,7 @@
   {disabled}
   {hint}
   {testId}
+  {command}
   menu
   expanded={open}
   popoverTarget={id}

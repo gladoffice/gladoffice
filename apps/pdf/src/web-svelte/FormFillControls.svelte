@@ -43,6 +43,7 @@
       if (event.button === 0) event.preventDefault();
     }}
     data-testid="forms-previous"
+    data-command="forms-fill.previous"
     disabled={busy || !canNavigate || total === 0}
     onclick={onPrevious}>{labels.previous}</button
   >
@@ -55,10 +56,12 @@
       if (event.button === 0) event.preventDefault();
     }}
     data-testid="forms-next"
+    data-command="forms-fill.next"
     disabled={busy || !canNavigate || total === 0}
     onclick={onNext}>{labels.next}</button
   >
-  <button type="button" data-testid="forms-finish" disabled={busy || !canFinish} onclick={onFinish}
+  <button type="button" data-testid="forms-finish"
+    data-command="forms-fill.finish" disabled={busy || !canFinish} onclick={onFinish}
     >{labels.finish}</button
   >
   <button
@@ -67,6 +70,7 @@
       if (event.button === 0) event.preventDefault();
     }}
     data-testid="forms-check"
+    data-command="forms-fill.check"
     disabled={busy || !canMark}
     onclick={() => onMark('check')}><span aria-hidden="true">✓</span> {labels.check}</button
   >
@@ -76,6 +80,7 @@
       if (event.button === 0) event.preventDefault();
     }}
     data-testid="forms-cross"
+    data-command="forms-fill.cross"
     disabled={busy || !canMark}
     onclick={() => onMark('cross')}><span aria-hidden="true">✗</span> {labels.cross}</button
   >

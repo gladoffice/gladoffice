@@ -8,6 +8,8 @@ export type ActionMenuEntry =
       onSelect: () => void;
       disabled?: boolean;
       testId?: string;
+      /** The coverage id (docs/testing/coverage/pdf.json): tests select the entry by it. */
+      command?: string;
       icon?: IconNode;
       /** A choice: shows a check mark when true (role menuitemcheckbox). */
       checked?: boolean;

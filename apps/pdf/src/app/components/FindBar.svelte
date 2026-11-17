@@ -51,6 +51,7 @@
     <input
       {@attach (input) => input.focus()}
       data-testid="find-input"
+      data-command="find.query"
       class="find-input"
       placeholder={t('find.placeholder')}
       value={query}
@@ -67,12 +68,14 @@
           ? t('find.none')
           : ''}</span
     >
-    <button type="button" aria-label={t('find.prev')} onclick={() => step(-1)} class="find-button"
+    <button type="button" aria-label={t('find.prev')}
+      data-command="find.prev" onclick={() => step(-1)} class="find-button"
       ><Icon icon={ChevronUp} size={14} /></button
     >
     <button
       type="button"
       aria-label={t('find.next')}
+      data-command="find.next"
       onclick={() => step(1)}
       class="find-button"
       data-testid="find-next"><Icon icon={ChevronDown} size={14} /></button
@@ -82,6 +85,7 @@
         type="checkbox"
         class="option-check"
         checked={matchCase}
+        data-command="find.matchCase"
         onchange={(e) =>
           annotationStore.getState().setFindOptions({ matchCase: e.currentTarget.checked })}
       />
@@ -92,6 +96,7 @@
         type="checkbox"
         class="option-check"
         checked={wholeWord}
+        data-command="find.wholeWord"
         onchange={(e) =>
           annotationStore.getState().setFindOptions({ wholeWord: e.currentTarget.checked })}
       />

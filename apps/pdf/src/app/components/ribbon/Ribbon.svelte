@@ -200,6 +200,7 @@
           type="button"
           aria-selected={tab === id}
           data-testid={`tab-${id}`}
+          data-command={`ribbon.tab-switch.${id}`}
           onclick={() => choose(id)}
           style:flex-shrink={shrinks ? 1 : undefined}
           style:min-width={shrinks ? 0 : undefined}
@@ -231,6 +232,7 @@
           entries={hiddenTabs.map((id) => ({
             label: t(`ribbon.tabs.${id}`),
             testId: `tab-more-${id}`,
+            command: `ribbon.tab-switch.${id}`,
             onSelect: () => choose(id),
           }))}
         />

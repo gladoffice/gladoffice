@@ -8,6 +8,7 @@
     type = 'button',
     disabled,
     testId,
+    command,
   }: {
     children: Snippet;
     onclick?: () => void;
@@ -15,6 +16,8 @@
     type?: 'button' | 'submit';
     disabled?: boolean;
     testId?: string;
+    /** The coverage id (docs/testing/coverage/pdf.json): tests select the button by it. */
+    command?: string;
   } = $props();
 </script>
 
@@ -23,6 +26,7 @@
   {onclick}
   {disabled}
   data-testid={testId}
+  data-command={command}
   class={[
     'button',
     variant === 'primary' && 'primary',

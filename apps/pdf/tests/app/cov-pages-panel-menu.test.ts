@@ -17,6 +17,7 @@ import { PdfDocument } from '@/engine/pdfium/document';
 import { extractPageText } from '@/engine/pdfium/text';
 import { numberedPages } from '../engine/helpers/page-tools';
 import type { ActionMenuEntry } from '@/web-svelte/action-menu-entry';
+import { command } from './helpers/commands';
 
 const mounted: ReturnType<typeof mount>[] = [];
 beforeEach(async () => {
@@ -75,24 +76,24 @@ async function savedRotations() {
     doc.dispose();
   }
 }
-function menuOn(ui: ReturnType<typeof setup>, target: HTMLElement, item: string) {
+function menuOn(_ui: ReturnType<typeof setup>, target: HTMLElement, id: string) {
   fireEvent.contextMenu(target, { clientX: 50, clientY: 50 });
   flushSync();
-  fireEvent.click(ui.getByRole('menuitem', { name: item }));
+  fireEvent.click(command(id));
 }
-function select(entries: ActionMenuEntry[], label: string) {
-  const entry = entries.find((e) => e !== 'separator' && e.label === label);
-  if (!entry || entry === 'separator') throw new Error(`Missing menu entry ${label}`);
+function select(entries: ActionMenuEntry[], id: string) {
+  const entry = entries.find((e) => e !== 'separator' && e.command === id);
+  if (!entry || entry === 'separator') throw new Error(`Missing menu entry ${id}`);
   entry.onSelect();
 }
 
 it('PDF Pages panel thumbnail menu rotates left 90° and 180° and undo restores the rotation', async () => {
   const ui = setup();
-  menuOn(ui, ui.getByTestId('thumb-1'), 'Rotate left 90°');
+  menuOn(ui, ui.getByTestId('thumb-1'), 'pages-menu.rotateLeft');
   await waitFor(() => expect(rotations()).toEqual([0, 3, 0, 0]));
   await idle();
   expect(await savedRotations()).toEqual([0, 3, 0, 0]);
-  menuOn(ui, ui.getByTestId('thumb-2'), 'Rotate 180°');
+  menuOn(ui, ui.getByTestId('thumb-2'), 'pages-menu.rotate180');
   await waitFor(() => expect(rotations()).toEqual([0, 3, 2, 0]));
   await idle();
   expect(await savedRotations()).toEqual([0, 3, 2, 0]);
@@ -104,18 +105,18 @@ it('PDF Pages panel thumbnail menu rotates left 90° and 180° and undo restores
 
 it('PDF ribbon Rotate menu turns the selection left and 180° and every page right or left', async () => {
   viewStore.setState({ selectedPages: [0, 2], currentPage: 3 });
-  select(rotateEntries(), 'Rotate left 90°');
+  select(rotateEntries(), 'ribbon-menu.rotateLeft');
   await waitFor(() => expect(rotations()).toEqual([3, 0, 3, 0]));
   await idle();
   // without a selection the current page is the target
   viewStore.setState({ selectedPages: [], currentPage: 1 });
-  select(rotateEntries(), 'Rotate 180°');
+  select(rotateEntries(), 'ribbon-menu.rotate180');
   await waitFor(() => expect(rotations()).toEqual([3, 2, 3, 0]));
   await idle();
-  select(rotateEntries(), 'Rotate all pages right');
+  select(rotateEntries(), 'ribbon-menu.rotateAllRight');
   await waitFor(() => expect(rotations()).toEqual([0, 3, 0, 1]));
   await idle();
-  select(rotateEntries(), 'Rotate all pages left');
+  select(rotateEntries(), 'ribbon-menu.rotateAllLeft');
   await waitFor(() => expect(rotations()).toEqual([3, 2, 3, 0]));
   await idle();
   expect(await savedRotations()).toEqual([3, 2, 3, 0]);
@@ -131,17 +132,17 @@ it('PDF Pages panel menu on empty space rotates, duplicates and deletes the sele
   const pane = ui.getByTestId('pages-panel');
   // no selection: the current page
   viewStore.setState({ selectedPages: [], currentPage: 2 });
-  menuOn(ui, pane, 'Rotate right 90°');
+  menuOn(ui, pane, 'pages-menu.rotateRight');
   await waitFor(() => expect(rotations()).toEqual([0, 0, 1, 0]));
   await idle();
   // a selection: the selected pages
   viewStore.setState({ selectedPages: [0, 1], currentPage: 3 });
-  menuOn(ui, pane, 'Duplicate');
+  menuOn(ui, pane, 'pages-menu.duplicate');
   await waitFor(() => expect(documentStore.getState().pages).toHaveLength(6));
   await idle();
   expect(await savedLabels()).toEqual(['P01', 'P02', 'P01', 'P02', 'P03', 'P04']);
   viewStore.setState({ selectedPages: [], currentPage: 4 });
-  menuOn(ui, pane, 'Delete');
+  menuOn(ui, pane, 'pages-menu.delete');
   await waitFor(() => expect(documentStore.getState().pages).toHaveLength(5));
   await idle();
   expect(await savedLabels()).toEqual(['P01', 'P02', 'P01', 'P02', 'P04']);
@@ -155,21 +156,21 @@ it('PDF Pages panel thumbnail menu deletes the selected pages, saves them gone a
   fireEvent.click(ui.getByTestId('thumb-3'), { ctrlKey: true });
   flushSync();
   expect(viewStore.getState().selectedPages).toEqual([1, 3]);
-  menuOn(ui, ui.getByTestId('thumb-3'), 'Delete');
+  menuOn(ui, ui.getByTestId('thumb-3'), 'pages-menu.delete');
   await waitFor(() => expect(documentStore.getState().pages).toHaveLength(2));
   await idle();
   expect(await savedLabels()).toEqual(['P01', 'P03']);
   expect(viewStore.getState().selectedPages).toEqual([]);
   // a thumbnail outside the selection deletes only itself
   viewStore.setState({ selectedPages: [] });
-  menuOn(ui, ui.getByTestId('thumb-0'), 'Delete');
+  menuOn(ui, ui.getByTestId('thumb-0'), 'pages-menu.delete');
   await waitFor(() => expect(documentStore.getState().pages).toHaveLength(1));
   await idle();
   expect(await savedLabels()).toEqual(['P03']);
   // the last page cannot be deleted
   fireEvent.contextMenu(ui.getByTestId('thumb-0'), { clientX: 50, clientY: 50 });
   flushSync();
-  expect(ui.getByRole('menuitem', { name: 'Delete' })).toBeDisabled();
+  expect(command('pages-menu.delete')).toBeDisabled();
   expect(await undoDocumentOp()).toBe(true);
   expect(await savedLabels()).toEqual(['P01', 'P03']);
   expect(await undoDocumentOp()).toBe(true);
@@ -181,12 +182,12 @@ it('PDF Pages panel menu on empty space inserts relative to the current page', a
   const ui = setup();
   const pane = ui.getByTestId('pages-panel');
   viewStore.setState({ selectedPages: [], currentPage: 2 });
-  menuOn(ui, pane, 'Insert blank page after');
+  menuOn(ui, pane, 'pages-menu.insertAfter');
   await waitFor(() => expect(documentStore.getState().pages).toHaveLength(5));
   await idle();
   expect(await savedLabels()).toEqual(['P01', 'P02', 'P03', '', 'P04']);
   viewStore.setState({ selectedPages: [], currentPage: 1 });
-  menuOn(ui, pane, 'Insert blank page before');
+  menuOn(ui, pane, 'pages-menu.insertBefore');
   await waitFor(() => expect(documentStore.getState().pages).toHaveLength(6));
   await idle();
   expect(await savedLabels()).toEqual(['P01', '', 'P02', 'P03', '', 'P04']);

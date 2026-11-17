@@ -5,6 +5,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { fireEvent, waitFor } from '@testing-library/dom';
 import { flushSync } from 'svelte';
 import { renderSvelte, cleanupSvelte } from './svelte-render';
+import { command } from './helpers/commands';
 import ReviewTab from '@/app/components/ribbon/tabs/ReviewTab.svelte';
 import DrawLayer from '@/app/components/stage/DrawLayer.svelte';
 import { makeFixture } from '../engine/helpers/fixtures';
@@ -71,16 +72,16 @@ async function saved(): Promise<AnnotationInfo[]> {
 }
 
 it('every built-in stamp chosen from the Review menu is placed centred on the click', async () => {
-  const ribbon = renderSvelte(ReviewTab, {});
+  renderSvelte(ReviewTab, {});
   const layer = drawLayer();
   for (const [i, stamp] of BUILTIN_STAMPS.entries()) {
-    fireEvent.click(ribbon.getByTestId('tool-stamp'));
+    fireEvent.click(command('ribbon-menu.review.stamps'));
     flushSync();
-    fireEvent.click(await ribbon.findByRole('menuitem', { name: i18next.t(stamp.labelKey!) }));
+    fireEvent.click(command(`ribbon-menu.review.stamps.${stamp.labelKey!.split('.').pop()}`));
     flushSync();
     expect(viewStore.getState().tool).toBe('stamp');
     expect(annotationStore.getState().stamp).toBe(stamp);
-    expect(ribbon.getByTestId('tool-stamp')).toHaveTextContent(i18next.t(stamp.labelKey!));
+    expect(command('ribbon-menu.review.stamps')).toHaveTextContent(i18next.t(stamp.labelKey!));
     place(layer, 150, 100 + i * 60);
     await committed(i + 1);
   }
@@ -107,10 +108,10 @@ it('Custom stamp from image decodes the picked file, labels it and places an ima
     decoded: { rgba, width: 4, height: 2 },
     jpegBytes: jpeg,
   });
-  const ribbon = renderSvelte(ReviewTab, {});
-  fireEvent.click(ribbon.getByTestId('tool-stamp'));
+  renderSvelte(ReviewTab, {});
+  fireEvent.click(command('ribbon-menu.review.stamps'));
   flushSync();
-  fireEvent.click(await ribbon.findByRole('menuitem', { name: 'Custom stamp from image…' }));
+  fireEvent.click(command('ribbon-menu.review.customStamp'));
   await waitFor(() => expect(viewStore.getState().tool).toBe('stamp'));
   flushSync();
   expect(picking.decodeImageForEmbed).toHaveBeenCalledExactlyOnceWith(
@@ -121,7 +122,7 @@ it('Custom stamp from image decodes the picked file, labels it and places an ima
     image: { rgba, width: 4, height: 2, jpeg },
     label: 'logo.jpg',
   });
-  expect(ribbon.getByTestId('tool-stamp')).toHaveTextContent('logo.jpg');
+  expect(command('ribbon-menu.review.stamps')).toHaveTextContent('logo.jpg');
 
   // Place the decoded pixels (the stand-in JPEG bytes above are not a real JPEG).
   annotationStore.getState().setStamp({
@@ -141,9 +142,9 @@ it('Custom stamp from image decodes the picked file, labels it and places an ima
   // A cancelled picker changes nothing.
   picking.pickImageFile.mockResolvedValueOnce(null);
   viewStore.getState().setTool('hand');
-  fireEvent.click(ribbon.getByTestId('tool-stamp'));
+  fireEvent.click(command('ribbon-menu.review.stamps'));
   flushSync();
-  fireEvent.click(await ribbon.findByRole('menuitem', { name: 'Custom stamp from image…' }));
+  fireEvent.click(command('ribbon-menu.review.customStamp'));
   await waitFor(() => expect(picking.pickImageFile).toHaveBeenCalledTimes(2));
   expect(viewStore.getState().tool).toBe('hand');
   expect(annotationStore.getState().stamp.label).toBe('logo.png');

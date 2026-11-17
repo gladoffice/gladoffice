@@ -52,6 +52,7 @@
           oninput={(e) => update({ color: hexToRgb(e.currentTarget.value) })}
           class="color-input"
           data-testid="prop-stroke"
+          data-command="annot-props.color"
         />
       </label>
     {/if}
@@ -64,9 +65,11 @@
             value={rgbToHex(info.interiorColor) ?? '#ffffff'}
             oninput={(e) => update({ interiorColor: hexToRgb(e.currentTarget.value) })}
             class="color-input"
+            data-command="annot-props.fill"
           />
           {#if info.interiorColor}
-            <button type="button" class="clear" onclick={() => update({ interiorColor: null })}>
+            <button type="button" class="clear" onclick={() => update({ interiorColor: null })}
+            data-command="annot-props.clearFill">
               {t('review.noFill')}
             </button>
           {/if}
@@ -83,6 +86,7 @@
             max={40}
             step={0.5}
             class="number-input"
+            data-command="annot-props.width"
             defaultValue={info.strokeWidth}
             onblur={(e) =>
               Number(e.currentTarget.value) !== info.strokeWidth &&
@@ -100,6 +104,7 @@
         value={Math.round(info.opacity * 100)}
         oninput={(e) => update({ opacity: Number(e.currentTarget.value) / 100 })}
         class="range-input"
+        data-command="annot-props.opacity"
       />
     </label>
     {#if info.subtype === ANNOT.FREETEXT}
@@ -111,6 +116,7 @@
             min={4}
             max={120}
             class="number-input"
+            data-command="annot-props.fontSize"
             defaultValue={info.fontSize ?? 12}
             onblur={(e) =>
               Number(e.currentTarget.value) !== info.fontSize &&
@@ -135,6 +141,7 @@
       type="button"
       class="delete"
       onclick={() => void annotationActions.remove(selected.pageIndex, info.index)}
+      data-command="annot-props.delete"
     >
       {t('comments.delete')}
     </button>

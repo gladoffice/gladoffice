@@ -6,6 +6,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { fireEvent, waitFor } from '@testing-library/dom';
 import { flushSync } from 'svelte';
 import { renderSvelte, cleanupSvelte } from './svelte-render';
+import { command } from './helpers/commands';
 import Ribbon from '@/app/components/ribbon/Ribbon.svelte';
 import LeftPanel from '@/app/components/panels/LeftPanel.svelte';
 import { initI18n, changeLanguage } from '@/app/i18n';
@@ -69,16 +70,16 @@ async function outlineIs(expected: Node[]) {
 }
 
 it('PDF Pages tab Bookmarks and Attachments buttons show their panels', () => {
-  const ribbon = renderSvelte(Ribbon, {});
+  renderSvelte(Ribbon, {});
   const side = renderSvelte(LeftPanel, {});
   expect(side.getByTestId('pages-panel')).toBeInTheDocument();
-  fireEvent.click(ribbon.getByRole('button', { name: 'Bookmarks' }));
+  fireEvent.click(command('ribbon.layout.bookmarks'));
   flushSync();
   expect(viewStore.getState().leftPanel).toBe('bookmarks');
   expect(side.getByTestId('bookmarks-panel')).toBeInTheDocument();
   expect(side.queryByTestId('pages-panel')).toBeNull();
-  expect(ribbon.getByRole('button', { name: 'Bookmarks' })).toHaveAttribute('aria-pressed', 'true');
-  fireEvent.click(ribbon.getByRole('button', { name: 'Attachments' }));
+  expect(command('ribbon.layout.bookmarks')).toHaveAttribute('aria-pressed', 'true');
+  fireEvent.click(command('ribbon.layout.attachments'));
   flushSync();
   expect(viewStore.getState().leftPanel).toBe('attachments');
   expect(side.getByTestId('attachments-panel')).toBeInTheDocument();
@@ -88,26 +89,26 @@ it('PDF Pages tab Bookmarks and Attachments buttons show their panels', () => {
 it('PDF Bookmarks panel adds, renames, retargets, indents, outdents and deletes in the saved outline with undo', async () => {
   viewStore.setState({ leftPanel: 'bookmarks' });
   const side = renderSvelte(LeftPanel, {});
-  const button = (name: string) => side.getByRole('button', { name });
+  const button = (id: string) => command(id);
   const pick = (key: string) => {
     fireEvent.click(side.getByTestId(`bookmark-${key}`));
     flushSync();
   };
-  expect(button('Rename')).toBeDisabled();
+  expect(button('bookmarks.Rename')).toBeDisabled();
 
   // Add: one for page 1, one for page 3
-  fireEvent.click(button('Add bookmark for the current page'));
+  fireEvent.click(button('bookmarks.Add'));
   await outlineIs([leaf('Page 1', 0)]);
   viewStore.getState().goToPage(2);
   flushSync();
-  fireEvent.click(button('Add bookmark for the current page'));
+  fireEvent.click(button('bookmarks.Add'));
   await outlineIs([leaf('Page 1', 0), leaf('Page 3', 2)]);
 
   // Rename: commit with Enter
   pick('1');
-  fireEvent.click(button('Rename'));
+  fireEvent.click(button('bookmarks.Rename'));
   flushSync();
-  const input = side.container.querySelector<HTMLInputElement>('input.rename')!;
+  const input = command<HTMLInputElement>('bookmarks.Rename.input');
   fireEvent.input(input, { target: { value: '  Chapter  ' } });
   fireEvent.keyDown(input, { key: 'Enter' });
   flushSync();
@@ -118,26 +119,26 @@ it('PDF Bookmarks panel adds, renames, retargets, indents, outdents and deletes 
   expect(viewStore.getState().currentPage).toBe(2);
   viewStore.getState().goToPage(3);
   flushSync();
-  fireEvent.click(button('Point to the current page'));
+  fireEvent.click(button('bookmarks.SetTarget'));
   await outlineIs([leaf('Page 1', 0), leaf('Chapter', 3)]);
 
   // Indent: the first bookmark cannot be indented; the second becomes its child
   pick('0');
-  fireEvent.click(button('Indent (make child of the previous bookmark)'));
+  fireEvent.click(button('bookmarks.Indent'));
   expect(await savedOutline()).toEqual([leaf('Page 1', 0), leaf('Chapter', 3)]);
   pick('1');
-  expect(button('Outdent')).toBeDisabled();
-  fireEvent.click(button('Indent (make child of the previous bookmark)'));
+  expect(button('bookmarks.Outdent')).toBeDisabled();
+  fireEvent.click(button('bookmarks.Indent'));
   await outlineIs([leaf('Page 1', 0, [leaf('Chapter', 3)])]);
 
   // Outdent: the child moves back after its parent
   pick('0.0');
-  fireEvent.click(button('Outdent'));
+  fireEvent.click(button('bookmarks.Outdent'));
   await outlineIs([leaf('Page 1', 0), leaf('Chapter', 3)]);
 
   // Delete
   pick('0');
-  fireEvent.click(button('Delete'));
+  fireEvent.click(button('bookmarks.Delete'));
   await outlineIs([leaf('Chapter', 3)]);
   expect(side.getByTestId('bookmark-0')).toHaveTextContent('Chapter');
 

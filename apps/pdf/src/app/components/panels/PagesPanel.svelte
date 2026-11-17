@@ -70,6 +70,7 @@
       <button
         type="button"
         aria-label={t('addFiles.insertHere')}
+        data-command="pages-panel.insertHere"
         data-tip={t('addFiles.insertHere')}
         data-testid={`insert-gap-${at}`}
         onclick={() => insertAt(at)}
@@ -142,40 +143,49 @@
   entries={[
     {
       label: t('layout.menu.rotateRight'),
+      command: 'pages-menu.rotateRight',
       onSelect: () => void pageActions.rotate(menuTargets(), 1),
     },
     {
       label: t('layout.menu.rotateLeft'),
+      command: 'pages-menu.rotateLeft',
       onSelect: () => void pageActions.rotate(menuTargets(), -1),
     },
     {
       label: t('layout.menu.rotate180'),
+      command: 'pages-menu.rotate180',
       onSelect: () => void pageActions.rotate(menuTargets(), 2),
     },
     'separator',
     {
       label: t('layout.menu.insertBefore'),
+      command: 'pages-menu.insertBefore',
       onSelect: () => void pageActions.insertBlank(menuAnchor()),
     },
     {
       label: t('layout.menu.insertAfter'),
+      command: 'pages-menu.insertAfter',
       onSelect: () => void pageActions.insertBlank(menuAnchor() + 1),
     },
     {
       label: t('layout.menu.insertFile'),
+      command: 'pages-menu.insertFile',
       onSelect: () => insertAt(menuAnchor() + 1),
     },
     {
       label: t('layout.menu.duplicate'),
+      command: 'pages-menu.duplicate',
       onSelect: () => void pageActions.duplicate(menuTargets()),
     },
     'separator',
     {
       label: t('layout.menu.extract'),
+      command: 'pages-menu.extract',
       onSelect: () => uiStore.getState().openDialog('extractPages', { pages: menuTargets() }),
     },
     {
       label: t('layout.menu.delete'),
+      command: 'pages-menu.delete',
       disabled: pages.length <= 1,
       onSelect: () => void pageActions.delete(menuTargets()),
     },

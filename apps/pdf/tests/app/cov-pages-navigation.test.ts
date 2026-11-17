@@ -6,6 +6,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { fireEvent, waitFor } from '@testing-library/dom';
 import { flushSync } from 'svelte';
 import { renderSvelte, cleanupSvelte } from './svelte-render';
+import { command } from './helpers/commands';
 import Ribbon from '@/app/components/ribbon/Ribbon.svelte';
 import PageStage from '@/app/components/stage/PageStage.svelte';
 import StatusBar from '@/app/components/StatusBar.svelte';
@@ -113,8 +114,8 @@ const key = (target: EventTarget, init: KeyboardEventInit) =>
   flushSync(() => fireEvent.keyDown(target as Element, init));
 
 it('PDF ribbon Hand makes the hand tool active and dragging the page pans the stage', () => {
-  const ribbon = renderSvelte(Ribbon, {});
-  const hand = ribbon.getByTestId('tool-hand');
+  renderSvelte(Ribbon, {});
+  const hand = command('ribbon.home.hand');
   expect(hand).toHaveAttribute('aria-pressed', 'false');
   fireEvent.click(hand);
   flushSync();
@@ -173,8 +174,8 @@ it('PDF Escape closes Find, then deselects, clears the text and image selection,
 
 it('PDF status bar Previous page steps back and stops at the first page', () => {
   viewStore.setState({ currentPage: 2 });
-  const bar = renderSvelte(StatusBar, {});
-  const previous = bar.getByTestId('page-previous');
+  renderSvelte(StatusBar, {});
+  const previous = command('status.previousPage');
   fireEvent.click(previous);
   flushSync();
   expect(viewStore.getState().currentPage).toBe(1);
@@ -186,8 +187,8 @@ it('PDF status bar Previous page steps back and stops at the first page', () => 
 
 it('PDF Links tool draws a rectangle that opens the link dialog and saves the link', async () => {
   viewStore.setState({ tab: 'pages', tool: 'hand' });
-  const ribbon = renderSvelte(Ribbon, {});
-  const links = ribbon.getByTestId('layout-links');
+  renderSvelte(Ribbon, {});
+  const links = command('ribbon.layout.links');
   fireEvent.click(links);
   flushSync();
   expect(viewStore.getState().tool).toBe('link');
@@ -202,12 +203,12 @@ it('PDF Links tool draws a rectangle that opens the link dialog and saves the li
   const dialog = uiStore.getState().dialog;
   expect(dialog).toEqual({ kind: 'link', payload: { pageIndex: 0, rect } });
   const onClose = vi.fn();
-  const form = renderSvelte(LinkDialog, { onClose, payload: dialog!.payload } as never);
-  fireEvent.click(form.getByRole('radio', { name: 'Open a web address' }));
+  renderSvelte(LinkDialog, { onClose, payload: dialog!.payload } as never);
+  fireEvent.click(command('dialog.link.uri'));
   flushSync();
-  fireEvent.input(form.getByTestId('link-url'), { target: { value: 'https://example.test/' } });
+  fireEvent.input(command('dialog.link.url'), { target: { value: 'https://example.test/' } });
   flushSync();
-  fireEvent.click(form.getByTestId('link-submit'));
+  fireEvent.click(command('dialog.link'));
   await waitFor(() => expect(onClose).toHaveBeenCalledOnce());
   await waitFor(() => expect(uiStore.getState().busy).toBeNull());
   const saved = await PdfDocument.open(documentStore.getState().file!.bytes);
