@@ -29,10 +29,12 @@ interface Props {
   page: PageEntry<'apps'>
 }
 const { lang, page } = Astro.props
-const { data } = pageIn(page, lang)
+const { data, translated } = pageIn(page, lang)
+/** the apps' names in the page's language, English on a fallback page (Languages) */
+const names = translated ? lang : 'en'
 const s = knowledgeStrings(lang)
 const slug = page.key as AppSlug
-const name = APPS.nameOf(slug)
+const name = APPS.nameOf(slug, names)
 const from = page.id
 const url = (id: string) => absolute(pathOf(id, lang))
 const button = { href: APPS.newLink(slug), label: fill(s.openApp, { app: name }) }
@@ -147,7 +149,7 @@ const category =
         <h2 id="conv-h">{s.conversions}</h2>
         {convMap.length > 0 && (
           <>
-            <ConvertMap lang={lang} groups={convMap} nested />
+            <ConvertMap lang={lang} names={names} groups={convMap} nested />
             {/* the list, folded: in the HTML for every reader */}
             {conversions.length > 0 && (
               <details class="conv-more">
@@ -170,6 +172,6 @@ const category =
   }
 
   {faq.length > 0 && <Faq heading={s.questions} items={faq} />}
-  <Related heading={s.relatedApps} cards={data.related.map((id) => relatedCard(id, lang, from))} />
+  <Related heading={s.relatedApps} cards={data.related.map((id) => relatedCard(id, lang, from, names))} />
   <EndCall art={appTileUse({ kind: slug, size: 64 })} heading={s.endApp} text={s.endAppText} button={button} />
 </KnowledgePage>

@@ -16,7 +16,7 @@ import {
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
-import { readAppData } from '../src/knowledge/lib/app-data'
+import { readAppData, shellDictionaries } from '../src/knowledge/lib/app-data'
 import {
   APP_LINKS,
   APP_SLUGS,
@@ -44,13 +44,19 @@ import en from '../src/knowledge/i18n/en'
 import { headLinks } from '../src/knowledge/lib/head'
 import { INDEX_IDS, allowMissing, makeLinks, pathOf } from '../src/knowledge/lib/links'
 import { makeModel } from '../src/knowledge/lib/model'
-import { appNameHtml } from '../src/knowledge/lib/parts'
+import { appNameHtml, chips, iconLinks } from '../src/knowledge/lib/parts'
 import { knowledgeSitemap, sitemapLanguages } from '../src/knowledge/lib/sitemap'
-import { linkTargets, renderText, targetKind, TextError } from '../src/knowledge/lib/text'
+import { escapeHtml, linkTargets, renderText, targetKind, TextError } from '../src/knowledge/lib/text'
 import { REPO } from '../src/lib/paths.mjs'
+import { SITE_LANGS } from '../src/lib/types'
 import { WEIGHT_BUDGET, pageWeights } from '../scripts/knowledge-weight.mjs'
 
-const DATA = readAppData(APP_LINKS)
+const DATA = readAppData(APP_LINKS, await shellDictionaries(SITE_LANGS))
+/** the shell's dictionaries but English, read here on their own */
+const SHELLS = import.meta.glob<Record<string, string>>(
+  ['../../web/src/i18n/*.ts', '!../../web/src/i18n/en.ts', '!../../web/src/i18n/*.svelte.ts'],
+  { eager: true, import: 'default' },
+)
 const APPS = makeApps(DATA)
 const MODEL = makeModel(CONTENT, APPS)
 const absolute = (path: string) => new URL(path, 'https://gladoffice.com/').href
@@ -330,6 +336,37 @@ describe('knowledge site', () => {
         name,
       )
     expect(Object.keys(NAMES_AHEAD_OF_SHELL)).toEqual([])
+  })
+
+  it("app names in a language are the shell's names in that language", () => {
+    for (const lang of SITE_LANGS) {
+      if (lang === 'en') continue
+      const shell = SHELLS[`../../web/src/i18n/${lang}.ts`]
+      expect(shell, lang).toBeDefined()
+      for (const slug of APP_SLUGS) {
+        const name = shell![`label_${APP_TABLE[slug].card}`]
+        expect(name, `${lang} ${slug}`).toBeDefined()
+        expect(APPS.nameOf(slug, lang), `${lang} ${slug}`).toBe(name)
+      }
+    }
+    // English stays the default, and the pages' data (.cache/knowledge.json) has the languages
+    expect(APPS.nameOf('doc')).toBe(DATA.labels.docs)
+    expect(APPS.nameOf('doc', 'de')).not.toBe(APPS.nameOf('doc'))
+    expect(appNameHtml('doc', 'de')).toBe(escapeHtml(APPS.nameOf('doc', 'de')))
+    expect(appNameHtml('doc')).toBe(escapeHtml(APPS.nameOf('doc')))
+  })
+
+  it('chips and linked format icons are left to right', () => {
+    // a format with a page is a link, one without is a span: both read `.ext` left to right
+    const row = chips(['pdf', 'zzz'], 'ar')
+    const tags = [...row.matchAll(/<li>(<(?:a|span)\b[^>]*>)/g)].map((m) => m[1]!)
+    expect(tags).toHaveLength(2)
+    for (const tag of tags) expect(tag).toContain('dir="ltr"')
+    const page = MODEL.conversions.find((p) => p.key === 'heic-to-jpg')!
+    const icons = iconLinks([page], 'to', 'he')
+    const links = [...icons.matchAll(/<a\b[^>]*>/g)].map((m) => m[0])
+    expect(links).toHaveLength(1)
+    expect(links[0]).toContain('dir="ltr"')
   })
 
   it('no page text names an internal project or the former product name', () => {

@@ -28,7 +28,9 @@ interface Props {
   page: PageEntry<'formats'>
 }
 const { lang, page } = Astro.props
-const { data } = pageIn(page, lang)
+const { data, translated } = pageIn(page, lang)
+/** the apps' names in the page's language, English on a fallback page (Languages) */
+const names = translated ? lang : 'en'
 const s = knowledgeStrings(lang)
 const ext = page.key
 const FORMAT = upper(ext)
@@ -46,7 +48,7 @@ const spellings = [ext, ...Object.entries(ALIASES).filter(([, to]) => to === ext
 const facts = [
   ...data.facts.map((f) => ({ label: f.label, html: html(f.value, lang, from) })),
   ...(opening.length
-    ? [{ label: s.glanceApp, html: opening.map((slug) => appLink(slug, lang, from)).join(', ') }]
+    ? [{ label: s.glanceApp, html: opening.map((slug) => appLink(slug, lang, from, names)).join(', ') }]
     : []),
 ]
 const toOthers = MODEL.conversionsFrom(ext)
@@ -151,7 +153,7 @@ const rowLabel = (label: string) => {
             <tbody>
               {opening.map((slug) => (
                 <tr>
-                  <th scope="row" class="app" set:html={appTileUse({ kind: slug, size: 28 }) + appLink(slug, lang, from)} />
+                  <th scope="row" class="app" set:html={appTileUse({ kind: slug, size: 28 }) + appLink(slug, lang, from, names)} />
                   <td set:html={lineFor.has(slug) ? html(lineFor.get(slug)!, lang, from) : ''} />
                 </tr>
               ))}
@@ -173,7 +175,7 @@ const rowLabel = (label: string) => {
     convMap.length > 0 && (
       <section aria-labelledby="conv-h" class="sec">
         <h2 id="conv-h">{s.conversions}</h2>
-        <ConvertMap lang={lang} groups={convMap} nested start={convertsTo ? ext : undefined} />
+        <ConvertMap lang={lang} names={names} groups={convMap} nested start={convertsTo ? ext : undefined} />
         {/* the lists, folded: in the HTML for every reader, the conversions into this format on the left */}
         {toThis.length + toOthers.length > 0 && (
         <details class="conv-more">
@@ -233,7 +235,7 @@ const rowLabel = (label: string) => {
   }
 
   {faq.length > 0 && <Faq heading={s.questions} items={faq} />}
-  <Related heading={s.relatedFormats} cards={data.related.map((id) => relatedCard(id, lang, from))} />
+  <Related heading={s.relatedFormats} cards={data.related.map((id) => relatedCard(id, lang, from, names))} />
   {
     button && (
       <EndCall

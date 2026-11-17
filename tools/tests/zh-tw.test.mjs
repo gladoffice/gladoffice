@@ -403,4 +403,8 @@ test('the Knowledge pages get zh-TW from zh, git-ignored, with the app word kept
   assert.deepEqual(out.related, ['apps/doc'])
   // the interface word fixes apply; the app is an app and the Slides app is the presentation's
   assert.equal(out.lead, '在[簡報應用](apps/slides)中選擇進階，再應用濾鏡。')
+  // the site's own words are an interface dictionary that names apps the same way
+  const strings = 'apps/styles-site/src/knowledge/i18n/zh.ts'
+  assert.ok(OPTIONAL_UI_SOURCES.includes(strings))
+  assert.equal(toTraditional('所有应用，选择高级', strings), '所有應用，選擇進階')
 })

@@ -85,6 +85,7 @@ export const OPTIONAL_UI_SOURCES = [
   'packages/viewer-video/src/locales/zh.ts',
   'packages/viewer-model/src/locales/zh.ts',
   'apps/audio/src/locales/zh.ts',
+  'apps/styles-site/src/knowledge/i18n/zh.ts',
 ]
 
 export const README = ['docs/i18n/README.zh-CN.md', 'docs/i18n/README.zh-TW.md']
@@ -95,8 +96,11 @@ export const README = ['docs/i18n/README.zh-CN.md', 'docs/i18n/README.zh-TW.md']
  */
 export const KNOWLEDGE_ZH = 'apps/styles-site/src/knowledge/content/zh'
 
-/** Limits an override to the Knowledge pages */
-const KNOWLEDGE = { test: (path) => path.startsWith(`${KNOWLEDGE_ZH}/`) }
+/** Limits an override to the Knowledge pages and the Knowledge site's own words */
+const KNOWLEDGE = {
+  test: (path) =>
+    path.startsWith(`${KNOWLEDGE_ZH}/`) || path === 'apps/styles-site/src/knowledge/i18n/zh.ts',
+}
 
 /**
  * Limits an override to the interface dictionaries and the Knowledge pages, which name the

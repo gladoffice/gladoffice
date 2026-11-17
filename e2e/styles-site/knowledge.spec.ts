@@ -82,6 +82,48 @@ test('a format page links to its apps and conversions', async ({ page }) => {
     expect(href).toMatch(/^\/conversions\/[a-z0-9]+-to-[a-z0-9]+$/)
 })
 
+test('a right-to-left page keeps extensions left to right and points the conversion arrow at the target', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/ar/conversions/heic-to-jpg')
+  await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
+  // every chip and linked format icon reads `.ext` left to right
+  const chips = page.locator('.chips li > a, .chips li > span, .ilinks a')
+  expect(await chips.count()).toBeGreaterThan(0)
+  for (const direction of await chips.evaluateAll((els) =>
+    els.map((e) => getComputedStyle(e).direction),
+  ))
+    expect(direction).toBe('ltr')
+  await expect(page.locator('main code').first()).toHaveCSS('direction', 'ltr')
+  // the big pair runs right to left: HEIC on the right, the arrow, JPG on the left, and the
+  // arrow is mirrored, so its head (drawn on its end side) is next to JPG
+  const pair = await page.locator('.big-pair').evaluate((el) => {
+    const [from, to] = [...el.querySelectorAll('svg')].map((s) => s.getBoundingClientRect())
+    const arrow = el.querySelector('.big-arrow')!
+    const box = arrow.getBoundingClientRect()
+    const head = getComputedStyle(arrow, '::after')
+    return {
+      from: from!.left + from!.width / 2,
+      to: to!.left + to!.width / 2,
+      arrow: box.left + box.width / 2,
+      scale: getComputedStyle(arrow).scale,
+      head: head.right,
+    }
+  })
+  expect(pair.to).toBeLessThan(pair.arrow)
+  expect(pair.arrow).toBeLessThan(pair.from)
+  expect(pair.scale).toBe('-1 1')
+  // the head is at the arrow's right end before the mirror, so at its left end after it
+  expect(pair.head).toBe('-16px')
+  // the small pair arrows are mirrored too
+  const small = page.locator('.pair .gl').first()
+  if (await small.count()) await expect(small).toHaveCSS('scale', '-1 1')
+  // the English page is not mirrored
+  await page.goto('/conversions/heic-to-jpg')
+  await expect(page.locator('.big-arrow')).toHaveCSS('scale', 'none')
+})
+
 test('a conversion page shows steps, kept and changes', async ({ page }) => {
   await page.goto('/conversions/heic-to-jpg')
   await expect(page.locator('.steps li')).toHaveCount(3)
