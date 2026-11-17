@@ -7,10 +7,52 @@ import { IDENTITY, multiply, rotateAbout, translate } from './geometry.mjs'
 import { groundShift } from './joints.mjs'
 import { RIGS, boneTree } from './rig.mjs'
 
+/** `{ 'thigh-*': v }` → `{ 'thigh-l': v, 'thigh-r': v }`. */
+const sides = (values) =>
+  Object.fromEntries(
+    Object.entries(values).flatMap(([id, deg]) =>
+      id.endsWith('-*') ? ['l', 'r'].map((s) => [id.replace('*', s), deg]) : [[id, deg]],
+    ),
+  )
+/**
+ * The range-of-motion sweep (docs/spec/svg-asset-library.md, 6, Range of motion): one
+ * extreme of each joint's range, both sides at once. Not a shippable pose; `--pose sweep`
+ * and the `rom-sweep` check use it.
+ */
+export const SWEEP = {
+  'humanoid-v1': {
+    views: ['side', 'front', 'three-quarter'],
+    bones: sides({
+      'thigh-*': -60,
+      'shin-*': 100,
+      'foot-*': -30,
+      'upper-arm-*': -120,
+      'forearm-*': -90,
+      'hand-*': 30,
+      spine: -10,
+      head: -30,
+    }),
+  },
+  'quadruped-v1': {
+    views: ['side'],
+    bones: sides({
+      'upper-front-*': -30,
+      'lower-front-*': 62,
+      'paw-front-*': -30,
+      'upper-hind-*': -30,
+      'lower-hind-*': 62,
+      'paw-hind-*': -30,
+      neck: -40,
+      'tail-1': 30,
+      'tail-2': 30,
+    }),
+  },
+}
+
 /** The pose's rotations for this asset: the rig's values, then the asset's overrides. */
 export function poseValues(meta, poseId) {
   const rig = RIGS[meta.rig]
-  const standard = rig?.poses?.[poseId]
+  const standard = poseId === 'sweep' ? SWEEP[meta.rig] : rig?.poses?.[poseId]
   if (rig && !standard) throw new Error(`${poseId} is not a pose of ${meta.rig}`)
   const base = standard
     ? { ...(meta.view === 'front' && standard.bonesFront ? standard.bonesFront : standard.bones) }

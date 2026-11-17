@@ -189,6 +189,7 @@
   "poses": {
     "trot-reach": {
       "views": ["side"],
+      "contact": ["paw-front-l", "paw-front-r", "paw-hind-l", "paw-hind-r"],
       "bones": {
         "upper-front-r": -28,
         "lower-front-r": -4,
@@ -209,6 +210,7 @@
     },
     "trot-passing": {
       "views": ["side"],
+      "contact": ["paw-front-r", "paw-hind-l"],
       "bones": {
         "upper-front-r": 2,
         "upper-hind-l": 2,
@@ -225,6 +227,7 @@
     },
     "sit": {
       "views": ["side"],
+      "contact": ["paw-front-l", "paw-front-r", "paw-hind-l", "paw-hind-r"],
       "bones": {
         "body": -28,
         "upper-hind-l": -70,

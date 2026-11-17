@@ -13,6 +13,7 @@ import {
   shapePoints,
   unionBox,
 } from './geometry.mjs'
+import { checkCraft } from './craft.mjs'
 import { checkJointsAndPoses } from './joints.mjs'
 import { RIGS, boneTree } from './rig.mjs'
 
@@ -549,6 +550,7 @@ export function checkAsset(text, file = 'asset.svg') {
   // Rig (2, 6).
   if (meta) checkRig({ m, rig, boneBoxes, overall, unbound, error, warn, W, H, style })
   if (meta && rig) checkJointsAndPoses({ m, rig, shapes, error, warn })
+  if (meta) checkCraft({ m, shapes, error, warn })
   result.shapes = shapes
   return result
 }
