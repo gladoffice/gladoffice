@@ -92,7 +92,8 @@ describe('brand wordmark', () => {
     const line = read('apps/styles-site/src/knowledge/components/GladLine.astro')
     // (since 5e06c57ffd the line goes through a local renderText wrapper that resolves no page ids)
     expect(line).toContain('const text = (t: string) => renderText(t')
-    expect(line).toContain('brandHtml(text(s.introLead))')
+    // the logo link (owner, 2026-11-17) wraps {brand} before brandHtml sees the line
+    expect(line).toMatch(/brandHtml\(\s*text\(s\.introLead\)/)
     for (const layout of [
       'apps/styles-site/src/layouts/Page.astro',
       'apps/styles-site/src/knowledge/layouts/KnowledgePage.astro',
