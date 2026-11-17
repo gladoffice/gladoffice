@@ -69,3 +69,47 @@ it('the PDF menus take the shared menu look with a neutral hover', () => {
   expect(item).toContain('border-radius: 5px');
   expect(css).toMatch(/\.item:focus \{\s*background-color: var\(--hover\);\s*\}/);
 });
+
+/** WCAG contrast of two #rrggbb colours */
+function contrast(a: string, b: string): number {
+  const lum = (hex: string) => {
+    const [r, g, b] = [1, 3, 5].map((i) => {
+      const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+      return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
+  };
+  const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p);
+  return (x! + 0.05) / (y! + 0.05);
+}
+
+it('the PDF File button and primary buttons read 4.5:1 at rest, hover and open in both themes', () => {
+  const theme = read('web/theme.css');
+  const tokens = readFileSync(resolve('../../packages/ui/src/tokens.css'), 'utf8');
+  const surface = [...tokens.matchAll(/--surface: (#[0-9a-f]{6});/g)].map((m) => m[1]!);
+  const light = theme.match(
+    /:root \{[^}]*--accent: (#[0-9a-f]{6});\s*--accent-dark: (#[0-9a-f]{6});/,
+  )!;
+  const dark = theme.match(
+    /\[data-theme='dark'\] \{\s*--accent: (#[0-9a-f]{6});\s*--accent-dark: (#[0-9a-f]{6});/,
+  )!;
+  for (const fill of [light[1]!, light[2]!])
+    expect(contrast(surface[0]!, fill)).toBeGreaterThanOrEqual(4.5);
+  for (const fill of [dark[1]!, dark[2]!])
+    expect(contrast(surface[1]!, fill)).toBeGreaterThanOrEqual(4.5);
+  for (const dialog of ['web-svelte/PageToolsDialog.svelte', 'web-svelte/XfaWarning.svelte'])
+    expect(read(dialog)).not.toContain('--pdf-on-accent');
+});
+
+it('the PDF ribbon selects take the shared form look and the label spacer holds no glyph', () => {
+  expect(read('app/styles.css')).toMatch(/^[^{]*@import '@gladoffice\/ui\/form-controls\.css';/);
+  expect(read('app/components/ribbon/tabs/EditTab.svelte')).toContain(
+    'class="font-row gladoffice-form"',
+  );
+  expect(read('app/components/ribbon/tabs/ReviewTab.svelte')).toContain(
+    'class="stroke-row gladoffice-form"',
+  );
+  expect(read('app/components/ribbon/RibbonGroup.svelte')).toContain(
+    '<div class="label-spacer" aria-hidden="true"></div>',
+  );
+});

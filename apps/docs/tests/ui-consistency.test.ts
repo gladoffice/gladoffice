@@ -52,3 +52,29 @@ it('the Docs dialogs fill their primary button with the kind colour', () => {
   expect(primary![1]).toContain('background: var(--accent);')
   expect(styles).not.toMatch(/\.modal-actions[^{]*\{[^}]*--color-btn-primary/)
 })
+
+it('the Docs dialogs give their native controls the shared form look', () => {
+  const raw = readFileSync(join(src, 'renderer/styles.css'), 'utf8')
+  expect(raw).toMatch(/^[^{]*@import '@gladoffice\/ui\/form-controls\.css';/)
+  expect(readFileSync(join(src, 'web-svelte/Dialog.svelte'), 'utf8')).toContain(
+    'class={`modal gladoffice-form ${className}`}',
+  )
+  // no dialog select rule wipes the shared chevron or the room it takes
+  for (const m of styles.matchAll(/\.modal select \{([^}]*)\}/g)) {
+    expect(m[1]).not.toMatch(/\bbackground:/)
+    expect(m[1]).not.toMatch(/\bpadding:/)
+  }
+})
+
+it('dim text on a selected fill takes the full text colour in Docs', () => {
+  expect(styles).toMatch(
+    /\.style-card\.active \.style-card-label,\s*\.list-define-levels button\.selected \.list-define-level-no \{\s*color: var\(--text\);/,
+  )
+})
+
+it('the Docs dialog primary buttons read on the kind colour in both themes', () => {
+  const primary = styles.match(
+    /\.modal-actions button\.primary,\s*\.modal-actions \.btn-primary \{([^}]*)\}/,
+  )
+  expect(primary![1]).toContain('color: var(--surface);')
+})

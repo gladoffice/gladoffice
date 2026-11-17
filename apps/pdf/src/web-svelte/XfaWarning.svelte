@@ -99,7 +99,7 @@
   .confirm {
     border-color: var(--accent);
     background: var(--accent);
-    color: var(--pdf-on-accent);
+    color: var(--surface);
   }
   .confirm:hover {
     border-color: var(--accent-dark);

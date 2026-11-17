@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0; Modified by GladOffice. */
-/* Modified by GladOffice. */
+/* the dialogs' shared form controls (shell.md, UI consistency), inlined: no extra request */
+@import '@gladoffice/ui/form-controls.css';
 /* Per-app accent (word-blue family) + docs-only tokens.
  * Chrome tokens (surface/text/border/…, AI panel --color-*) come from
  * @gladoffice/ui/tokens.css; nothing here may shadow those names. */
@@ -1926,6 +1927,12 @@ th.cell-rev-del {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+/* dim text on a selected fill (--active-bg) falls under 4.5:1 in dark: full text colour */
+.style-card.active .style-card-label,
+.list-define-levels button.selected .list-define-level-no {
+  color: var(--text);
 }
 
 /* the preview carries the style's own face/weight/color; the card only sizes it */
@@ -7263,7 +7270,7 @@ body.docs-crop-active
   margin-bottom: 12px;
 }
 
-.modal input {
+.modal input:where(:not([type='checkbox'], [type='radio'])) {
   display: block;
   width: 100%;
   margin-top: 4px;
@@ -7286,9 +7293,9 @@ body.docs-crop-active
   height: 34px;
   border: 1px solid var(--border-strong);
   border-radius: 4px;
-  padding: 0 6px;
+  padding-inline-start: 6px;
   font-size: 13px;
-  background: var(--surface);
+  background-color: var(--surface);
 }
 
 /* Modal footer buttons: secondary = bg-subtle, primary = the kind colour (shell.md, UI
@@ -7323,14 +7330,14 @@ body.docs-crop-active
 .modal-actions .btn-primary {
   border-color: var(--accent);
   background: var(--accent);
-  color: var(--docs-on-accent);
+  color: var(--surface);
 }
 
 .modal-actions button.primary:hover:not(:disabled),
 .modal-actions .btn-primary:hover:not(:disabled) {
   border-color: var(--accent-dark);
   background: var(--accent-dark);
-  color: var(--docs-on-accent);
+  color: var(--surface);
 }
 
 /* ---- keyboard shortcuts sheet ---- */
@@ -7542,9 +7549,9 @@ body.docs-crop-active
   height: 34px;
   border: 1px solid var(--border-strong);
   border-radius: 4px;
-  padding: 0 6px;
+  padding-inline-start: 6px;
   font-size: 13px;
-  background: var(--surface);
+  background-color: var(--surface);
 }
 
 .modal select:focus {
@@ -7883,11 +7890,7 @@ body.docs-crop-active
 }
 
 .print-options .print-radio input {
-  display: inline-block;
-  width: auto;
-  height: auto;
   margin: 0;
-  accent-color: var(--accent);
 }
 
 .print-options .print-range-input {
@@ -9258,7 +9261,8 @@ ruby.doc-ruby rt {
 .pgnum-row select,
 .pgnum-row input {
   width: 180px;
-  padding: 4px 6px;
+  padding-block: 4px;
+  padding-inline-start: 6px;
 }
 
 .pgnum-hint {
@@ -10577,12 +10581,9 @@ tr > .page-gap-cut {
   margin: 0;
 }
 
-.zoom-dialog-radio input,
 .zoom-dialog-percent input {
   display: inline-block;
   margin: 0;
-  width: auto;
-  height: auto;
 }
 
 .zoom-dialog-percent input {
@@ -10616,10 +10617,8 @@ tr > .page-gap-cut {
   color: var(--text-dim);
 }
 
-.table-dialog-radios input,
 .table-dialog-check input {
   margin: 0;
-  width: auto;
 }
 
 .table-properties-inline {

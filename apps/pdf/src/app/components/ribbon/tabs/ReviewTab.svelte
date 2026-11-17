@@ -141,7 +141,7 @@
         </button>
       {/if}
     </div>
-    <div class="stroke-row">
+    <div class="stroke-row gladoffice-form">
       <label class="line"
         >{t('review.width')}
         <select

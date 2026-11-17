@@ -381,7 +381,7 @@
   }
   button.primary {
     border-color: var(--accent);
-    color: var(--pdf-on-accent);
+    color: var(--surface);
     background: var(--accent);
   }
   button.primary:hover {

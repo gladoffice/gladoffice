@@ -1,6 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0; Modified by GladOffice. */
-/* the shared form controls for the dialogs (docs/spec/shell.md, UI consistency), inlined here so
-   they add no request to the frame's first open */
+/* the dialogs' shared form controls (shell.md, UI consistency), inlined: no extra request */
 @import '@gladoffice/ui/form-controls.css';
 /* Per-app accent (excel-green family) + sheets-only tokens.
  * Chrome tokens (surface/text/border/…, AI panel --color-*) come from
@@ -3260,7 +3259,7 @@ textarea:focus {
 .select-data-actions button.primary {
   border-color: var(--accent);
   background: var(--accent);
-  color: var(--sheets-on-accent);
+  color: var(--surface);
 }
 
 .dialog-actions button.primary:hover:not(:disabled),
@@ -3268,7 +3267,7 @@ textarea:focus {
 .select-data-actions button.primary:hover:not(:disabled) {
   border-color: var(--accent-dark);
   background: var(--accent-dark);
-  color: var(--sheets-on-accent);
+  color: var(--surface);
 }
 
 .dialog-actions button {
@@ -4322,9 +4321,7 @@ textarea:focus {
 
 /* View > Formula Bar toggle: an app-level setting (not in the file), hiding
    Univer's formula-bar row; the flex workbench reflows the grid below. */
-/* The grid is white paper in both themes (shell.md, UI consistency; light-canvas.ts paints
-   its colours as they are): the canvas leaves empty cells transparent over this section,
-   which Univer's dark mode fills with its own grey. */
+/* white paper behind the grid's transparent cells in both themes (light-canvas.ts) */
 #univer-container section:has(> canvas[data-u-comp='render-canvas']) {
   background-color: var(--sheets-paper) !important;
 }
