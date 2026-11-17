@@ -105,8 +105,9 @@ export async function convertFiles(
     try {
       const out = await convertOne(job.file, choice, settings, options, batch)
       const { ext } = choice.target
-      // several pages as pictures, or a folder, come as a zip: `deck-jpg.zip`
-      const zipped = out.mimeType === 'application/zip' && ext !== 'zip'
+      // several pages as pictures, or a folder, come as a zip: `deck-jpg.zip`;
+      // a target whose own file is a zip (a dotLottie) keeps its name
+      const zipped = out.mimeType === 'application/zip' && !ZIP_TARGETS.has(ext)
       result.files.push({
         name: zipped
           ? batch.uniqueName(`${stemOf(job.file.name)}-${ext}`, 'zip', taken)
@@ -136,9 +137,12 @@ export async function convertedOutput(files: readonly ConvertedFile[]): Promise<
   return out && { id: crypto.randomUUID(), lastModified: Date.now(), ...out }
 }
 
+/** targets whose own file is a zip, named as themselves */
+const ZIP_TARGETS = new Set(['zip', 'lottie'])
+
 /** formats whose bytes are compressed already: deflating them again only costs time */
 const COMPRESSED = new Set(
-  'docx xlsx pptx xlsm pptm odt ods odp epub zip azw3 pdf png jpg jpeg webp avif gif ico mp3 m4a ogg opus flac mp4 webm woff2 glb gladmusic'.split(
+  'docx xlsx pptx xlsm pptm odt ods odp epub zip azw3 pdf png jpg jpeg webp avif gif ico mp3 m4a ogg opus flac mp4 webm woff2 glb gladmusic lottie'.split(
     ' ',
   ),
 )
