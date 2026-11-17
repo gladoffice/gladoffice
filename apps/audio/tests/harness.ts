@@ -1,0 +1,193 @@
+// SPDX-License-Identifier: Apache-2.0
+// The Audio editor mounted in jsdom with stand-ins for Web Audio, the decoder and the file
+// picker, for the command tests (editor-commands.test.ts, effects-dialog.test.ts).
+import { afterEach, beforeEach, expect, vi } from 'vitest'
+import { flushSync } from 'svelte'
+import type { EditorContext, EditorHandle, OfficeFile } from '@gladoffice/platform'
+import { readWav, writeWav } from '@gladoffice/audio-core'
+import { mountEditor } from '../src/index'
+
+export const RATE = 8000
+
+export function soundFile(channels: Float32Array[], name = 'voice.wav'): OfficeFile {
+  return {
+    id: name,
+    name,
+    bytes: writeWav(channels, RATE, 24),
+    mimeType: 'audio/wav',
+    lastModified: 1,
+  }
+}
+
+/** a stereo ramp: each sample says where it came from, so an edit's place can be read back */
+export const ramp = (seconds: number) =>
+  Float32Array.from({ length: Math.round(seconds * RATE) }, (_, i) => (i % 1000) / 2000 + 0.1)
+
+export const sine = (freq: number, seconds: number, amp = 0.5) =>
+  Float32Array.from(
+    { length: Math.round(seconds * RATE) },
+    (_, i) => amp * Math.sin((2 * Math.PI * freq * i) / RATE),
+  )
+
+/** the sources Web Audio was asked to start */
+export const sources: Record<string, unknown>[] = []
+class FakeAudioContext {
+  currentTime = 0
+  destination = {}
+  resume = async () => {}
+  close = async () => {}
+  createBuffer(channels: number, length: number, sampleRate: number) {
+    return { numberOfChannels: channels, length, sampleRate, copyToChannel: () => {} }
+  }
+  createBufferSource() {
+    const source: Record<string, unknown> = {
+      loop: false,
+      connect: () => {},
+      disconnect: () => {},
+      stop: () => (source.stopped = true),
+      start: (...args: number[]) => (source.started = args),
+    }
+    sources.push(source)
+    return source
+  }
+  createGain() {
+    return { gain: { value: 1 }, connect: () => {}, disconnect: () => {} }
+  }
+}
+
+/** the browser's decoder: these channels for any file */
+export function stubDecoder(channels: Float32Array[]) {
+  vi.stubGlobal(
+    'OfflineAudioContext',
+    class {
+      decodeAudioData = async () => ({
+        numberOfChannels: channels.length,
+        sampleRate: RATE,
+        getChannelData: (c: number) => channels[c]!,
+      })
+    },
+  )
+}
+
+/** the next file picker gives this file */
+export function pickNext(file: File) {
+  vi.spyOn(HTMLInputElement.prototype, 'click').mockImplementationOnce(function (
+    this: HTMLInputElement,
+  ) {
+    Object.defineProperty(this, 'files', { value: [file] })
+    this.onchange?.(new Event('change'))
+  })
+}
+
+export const ui: { host: HTMLElement; handle: EditorHandle | undefined; ctx: EditorContext } = {
+  host: undefined!,
+  handle: undefined,
+  ctx: undefined!,
+}
+
+export async function open(file?: OfficeFile) {
+  ui.host = document.body.appendChild(document.createElement('div'))
+  ui.ctx = {
+    file,
+    lang: 'en',
+    platform: {} as EditorContext['platform'],
+    onDirty: vi.fn(),
+    onTitle: vi.fn(),
+    onPlaying: vi.fn(),
+    request: vi.fn(),
+    exportFile: vi.fn(async () => true),
+    onOpeningProgress: vi.fn(),
+  }
+  ui.handle = await mountEditor(ui.host, ui.ctx)
+  flushSync()
+  return ui.ctx
+}
+
+export const button = (name: string) =>
+  [...ui.host.querySelectorAll<HTMLButtonElement>('button')].find(
+    (b) => b.getAttribute('aria-label') === name || b.textContent?.trim() === name,
+  )
+
+export function click(name: string) {
+  const found = button(name)
+  expect(found, name).toBeTruthy()
+  found!.click()
+  flushSync()
+}
+
+/** a key pressed on the editor */
+export function press(key: string, init: KeyboardEventInit = {}) {
+  const at = ui.host.querySelector<HTMLElement>('.au-editor')!
+  const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...init })
+  at.dispatchEvent(event)
+  flushSync()
+  return event
+}
+
+/** a 1:1 view (one frame a pixel from 0), then a drag over frames a to b of track `index` */
+export function selectFrames(a: number, b: number, index = 0) {
+  press('Home')
+  for (let i = 0; i < 20; i++) click('Zoom in')
+  for (let i = 0; i < 4; i++) click('Zoom out')
+  const canvas = ui.host.querySelectorAll<HTMLCanvasElement>('canvas.au-wave')[index]!
+  const at = (type: string, x: number) => {
+    const event = new MouseEvent(type, { bubbles: true, button: 0 }) as PointerEvent
+    Object.defineProperty(event, 'offsetX', { value: x })
+    canvas.dispatchEvent(event)
+  }
+  at('pointerdown', a)
+  at('pointermove', b)
+  at('pointerup', b)
+  flushSync()
+}
+
+/** Effects › the effect, its fields filled in order, then Apply; resolves when it closed */
+export async function applyEffect(name: string, values: number[] = []) {
+  click('Effects')
+  click(name)
+  const dialog = ui.host.querySelector<HTMLElement>('[role="dialog"]')!
+  const inputs = [...dialog.querySelectorAll<HTMLInputElement>('input[type="number"]')]
+  values.forEach((value, i) => {
+    inputs[i]!.value = String(value)
+    inputs[i]!.dispatchEvent(new Event('input', { bubbles: true }))
+  })
+  flushSync()
+  click('Apply')
+  await expect.poll(() => ui.host.querySelector('[role="dialog"]'), { timeout: 10000 }).toBeNull()
+  flushSync()
+}
+
+/** the sound as it saves: its channels, read back from a 24-bit WAV */
+export async function saved(): Promise<Float32Array[]> {
+  const file = await ui.handle!.save({ format: 'wav24' })
+  return readWav(file.bytes).channels
+}
+
+/** the length the transport shows */
+export const shownLength = () => ui.host.querySelector('[aria-label="Playback"]')!.textContent
+
+export function setup() {
+  beforeEach(() => {
+    sources.length = 0
+    vi.stubGlobal('AudioContext', FakeAudioContext)
+    vi.stubGlobal('requestAnimationFrame', () => 0)
+    vi.stubGlobal('cancelAnimationFrame', () => {})
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe() {}
+        unobserve() {}
+        disconnect() {}
+      },
+    )
+    HTMLCanvasElement.prototype.getContext = (() =>
+      null) as unknown as HTMLCanvasElement['getContext']
+  })
+  afterEach(() => {
+    ui.handle?.dispose()
+    ui.handle = undefined
+    vi.restoreAllMocks()
+    vi.unstubAllGlobals()
+    document.body.replaceChildren()
+  })
+}
