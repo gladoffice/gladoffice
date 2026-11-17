@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * The Knowledge site's page weight (docs/spec/knowledge-site.md, Build and hosting › Page
- * weight): the typical (median) English format or conversion page's HTML under 60 KB and none
- * over 100 KB (a format that is a hub, such as PDF, lists dozens of conversions), the conversions index under 400 KB, dist-knowledge/ under 400 MB (the shared
+ * weight): the typical (median) English format or conversion page's HTML under 60 KB and no
+ * English one over 100 KB (a format that is a hub, such as PDF, lists dozens of conversions; a
+ * translation in a script of two or three UTF-8 bytes a character may be heavier, owner
+ * 2026-11-17), the conversions index under 400 KB, dist-knowledge/ under 400 MB (the shared
  * chrome alone is about 38 KB a page; the spec says why the site is not under 250 MB yet).
  * Used by scripts/build-knowledge.mjs and the tests.
  */
@@ -33,7 +35,13 @@ export function pageWeights(out) {
   const over = []
   for (const p of pages) {
     const id = idOf(p.file)
-    const limit = id === 'conversions' ? WEIGHT_BUDGET.convertIndex : /^(formats|conversions)\//.test(id) ? WEIGHT_BUDGET.page : undefined
+    const english = id === p.file.replace(/\.html$/, '')
+    const limit =
+      id === 'conversions'
+        ? WEIGHT_BUDGET.convertIndex
+        : english && /^(formats|conversions)\//.test(id)
+          ? WEIGHT_BUDGET.page
+          : undefined
     if (limit && p.size > limit) over.push(`${p.file}: ${p.size} bytes (budget ${limit})`)
   }
   if (site > WEIGHT_BUDGET.site) over.push(`dist-knowledge: ${site} bytes (budget ${WEIGHT_BUDGET.site})`)

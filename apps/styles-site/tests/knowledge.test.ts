@@ -2,7 +2,18 @@
 // The Knowledge site (docs/spec/knowledge-site.md, Acceptance): links, apps, formats, icons,
 // languages, sitemaps, text marks and the file budget.
 import { execFileSync } from 'node:child_process'
-import { existsSync, lstatSync, readFileSync, readdirSync, statSync } from 'node:fs'
+import {
+  existsSync,
+  lstatSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs'
+import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { readAppData } from '../src/knowledge/lib/app-data'
@@ -512,6 +523,23 @@ describe('knowledge site', () => {
   })
 
   it('a knowledge page stays under its weight budget', () => {
+    // the 100 KB line holds for English pages only (owner, 2026-11-17)
+    const tmp = mkdtempSync(join(tmpdir(), 'kn-weight-'))
+    try {
+      for (const [file, size] of [
+        ['formats/a.html', 50_000],
+        ['formats/c.html', 50_000],
+        ['formats/b.html', 120_000],
+        ['th/formats/a.html', 120_000],
+        ['zh-TW/conversions/a-to-b.html', 120_000],
+      ] as const) {
+        mkdirSync(join(tmp, file, '..'), { recursive: true })
+        writeFileSync(join(tmp, file), 'x'.repeat(size))
+      }
+      expect(pageWeights(tmp).over).toEqual(['formats/b.html: 120000 bytes (budget 100000)'])
+    } finally {
+      rmSync(tmp, { recursive: true, force: true })
+    }
     const out = join(REPO, 'dist-knowledge')
     if (!existsSync(out)) return
     const { over } = pageWeights(out)
