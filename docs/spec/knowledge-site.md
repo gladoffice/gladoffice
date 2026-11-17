@@ -584,7 +584,12 @@ Each distinct icon is drawn once per page: the page refers to it with
 icon of 48 px and up, `ki-fs-epub` the small cut, `ki-fsb-epub` the blank small page of a
 chip, `ki-t-pdf` an app tile, `ki-g-check` a glyph), so ids are unique per page by
 construction; the layout renders the page's body, collects the ids it refers to and writes
-their symbols (`iconSheet`). The icon module keeps its pure functions: `formatIcon` returns a whole inline SVG (the hero
+their symbols (`iconSheet`). What every format icon of a cut shares is drawn once in the
+sheet's `<defs>` (Build and hosting, Page weight): the page outline with its edge paint
+(`ki-s-page-<cut>`), the label band (`ki-s-band-<cut>`), and the flap with its shadow and
+the page's inner hairline as one group (`ki-s-top-<cut>`, the flap's colour from the
+reference); a format's symbol holds only its colours and label, so a chip's blank page is two
+references. The icon module keeps its pure functions: `formatIcon` returns a whole inline SVG (the hero
 art, drawn once, stays inline); `formatIconUse`, `appTileUse` and `glyphUse` return the
 reference.
 
@@ -699,7 +704,11 @@ budget` checks the built site when it is there. The 100 KB line holds for the En
   script (6.6 KB) is one content-hashed file, `/_knowledge/site.<hash>.js`, loaded with
   `defer` and cached as immutable, and the logo's wordmark (4.5 KB) is one hidden path that
   the top bar and the footer refer to with `<use>`. The head scripts (the theme, today's
-  palette) stay inline, because they must run before the first paint. The chrome itself is
+  palette) stay inline, because they must run before the first paint. On 2026-11-17 the 21
+  languages took the site to 415.7 MB and the English PDF page to 101 KB; the icon sheet now
+  draws what every format icon of a cut shares once (Icons), the label outlines lose the
+  space before a minus sign, and the chrome's copies drop the main site's hydration markers
+  (`<!--[-->`, `<!---->`: the Knowledge pages never hydrate the chrome). The chrome itself is
   shared with the style site and changes there. Test: `the logo wordmark is drawn once and
 the page script is one cached file`.
 - **Headers.** Its own Worker serves only the Knowledge pages, so `_headers` has one

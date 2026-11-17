@@ -4,7 +4,7 @@
   import { menuAt } from '@gladoffice/ui/menu-position'
   import { t } from '../../i18n'
   import type { MediaElement } from '../../types'
-  import Icon from '../ui/Icon.svelte'
+  import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import ClipFields from './ClipFields.svelte'
 
   /**

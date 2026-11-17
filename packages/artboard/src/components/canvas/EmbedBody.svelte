@@ -4,7 +4,7 @@
   import { Eye, ExternalLink } from 'lucide'
   import type { EmbedElement } from '../../types'
   import { t } from '../../i18n'
-  import Icon from '../ui/Icon.svelte'
+  import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import { canvasHost } from './host'
   import { mediaIsStill } from '../../media/playing.svelte'
   import { EMBED_REFERRER, embedOf, embedPlaceholderSvg } from '../../embed/embed'

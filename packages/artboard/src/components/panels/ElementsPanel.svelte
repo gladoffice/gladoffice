@@ -27,7 +27,7 @@
   import { canRecordScreen, startScreenRecording } from '../../media/screenRecording'
   import { insertSummaryZoom } from '../dialogs/zoom'
   import { SMARTART_LAYOUTS, smartArt, type SmartArtLayout } from '../../smartart/smartart'
-  import Icon from '../ui/Icon.svelte'
+  import Icon from '@gladoffice/ui/svelte/Icon.svelte'
 
   /** Shape + line library. Click to insert, drag onto the canvas to place. */
   interface LinePreset {

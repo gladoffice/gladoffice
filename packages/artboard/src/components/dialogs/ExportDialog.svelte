@@ -27,7 +27,7 @@
   import { confirmExportFonts, errorToast, toast } from '../overlays.svelte'
   import { copyEditorError } from '@gladoffice/platform/error-report'
   import { nextPaint } from '@gladoffice/platform/yield-to-main'
-  import Icon from '../ui/Icon.svelte'
+  import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import Modal from '../ui/Modal.svelte'
   import Segmented from '../ui/Segmented.svelte'
   import { ui } from '../uiState.svelte'

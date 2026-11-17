@@ -8,7 +8,7 @@
   import { snapTime } from '../../video/retime'
   import type { SceneBlock } from '../../video/rows'
   import PageThumbnail from '../canvas/PageThumbnail.svelte'
-  import Icon from '../ui/Icon.svelte'
+  import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import { addScene, deletePageWithUndo } from '../actions'
   import { drag } from './drag'
   import { timeline } from './state.svelte'
