@@ -18,7 +18,7 @@
   import { errorToast, toast } from '../overlays.svelte'
   import { isVideo } from '../../video/model'
   import type { ImportNote } from '../../export/hyperframes/read'
-  import Icon from '../ui/Icon.svelte'
+  import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import { DRAG_MIME } from './dragData'
   import { svgAssetPicker } from '../../host/capabilities'
 

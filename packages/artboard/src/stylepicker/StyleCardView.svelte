@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { Blend, ExternalLink, Star } from 'lucide'
-  import Icon from '../components/ui/Icon.svelte'
+  import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import { t } from '../i18n'
   import StylePictures from './StylePictures.svelte'
   import type { StyleCard, StyleChoice } from './types'

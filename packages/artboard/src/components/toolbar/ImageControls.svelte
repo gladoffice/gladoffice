@@ -7,7 +7,7 @@
   import { t } from '../../i18n'
   import { blobToDataUrl } from '../../export/images'
   import { replaceImageFromFile } from '../canvas/placeholders'
-  import Icon from '../ui/Icon.svelte'
+  import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import IconBtn from '../ui/IconBtn.svelte'
   import NumberField from '../ui/NumberField.svelte'
   import Popover from '../ui/Popover.svelte'
