@@ -18,7 +18,6 @@ import { installMutationFontLoads } from '../mutation-fonts'
 import { installJournalSuppressionUndoFilter, installLoadAutoHeightGate } from '../univer-state'
 import {
   LocaleType,
-  mergeLocales,
   ThemeService,
   IUndoRedoService,
   InterceptorEffectEnum,
@@ -110,11 +109,7 @@ import { installFormatPainter } from '../format-painter'
 import { installCopyMaterialize } from '../copy-materialize'
 import { installStatusBarFileStats } from '../statusbar-file-stats'
 import { installStatusBarStatsFilter } from '../status-bar-stats'
-import {
-  numberAsTextAlertLocale,
-  insertRowsBelowLocale,
-  applyUniverLocale,
-} from '../univer-locales'
+import { sheetsUniverLocale, applyUniverLocale } from '../univer-locales'
 import { installRuleDetail } from '../univer-rule-detail'
 import { installActiveCellDataValidationChrome } from '../data-validation-dropdown'
 import { installInvalidDataMarkerSuppression } from '../data-validation-marker'
@@ -202,19 +197,18 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
     darkMode: isDarkTheme(),
     locale: LocaleType.EN_US,
     locales: {
-      [LocaleType.EN_US]: mergeLocales(
-        UniverPresetSheetsCoreEnUS,
-        UniverPresetSheetsConditionalFormattingEnUS,
-        UniverPresetSheetsFilterEnUS,
-        UniverPresetSheetsDataValidationEnUS,
-        UniverPresetSheetsNoteEnUS,
-        UniverPresetSheetsFindReplaceEnUS,
-        UniverPresetSheetsSortEnUS,
-        UniverPresetSheetsTableEnUS,
-        numberAsTextAlertLocale(UniverPresetSheetsCoreEnUS),
-        // last wins per namespace: feed the alert-patched pack through so
-        // both sheets-ui patches survive the shallow merge
-        insertRowsBelowLocale(numberAsTextAlertLocale(UniverPresetSheetsCoreEnUS)),
+      [LocaleType.EN_US]: sheetsUniverLocale(
+        [
+          UniverPresetSheetsCoreEnUS,
+          UniverPresetSheetsConditionalFormattingEnUS,
+          UniverPresetSheetsFilterEnUS,
+          UniverPresetSheetsDataValidationEnUS,
+          UniverPresetSheetsNoteEnUS,
+          UniverPresetSheetsFindReplaceEnUS,
+          UniverPresetSheetsSortEnUS,
+          UniverPresetSheetsTableEnUS,
+        ],
+        'en',
       ),
     },
     presets: [

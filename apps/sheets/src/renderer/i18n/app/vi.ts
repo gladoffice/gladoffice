@@ -1248,4 +1248,6 @@ export const vi = {
   appEditPictureInTab: 'Chỉnh sửa hình ảnh trong thẻ mới',
   appOpenInNewTab: 'Mở trong thẻ mới',
   appPicture: 'Hình ảnh',
+  appClipboardAccess: 'Vui lòng cho phép GladOffice truy cập bảng nhớ tạm của bạn.',
+  appAdvancedOptions: 'Tùy chọn nâng cao',
 } satisfies Record<keyof typeof zh, string>

@@ -1261,4 +1261,6 @@ export const ms = {
   appEditPictureInTab: 'Sunting imej dalam tab baharu',
   appOpenInNewTab: 'Buka dalam tab baharu',
   appPicture: 'Imej',
+  appClipboardAccess: 'Sila benarkan GladOffice mengakses papan keratan anda.',
+  appAdvancedOptions: 'Opsyen lanjutan',
 } satisfies Record<keyof typeof zh, string>

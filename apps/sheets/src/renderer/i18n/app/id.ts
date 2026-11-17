@@ -1260,4 +1260,6 @@ export const id = {
   appEditPictureInTab: 'Edit gambar di tab baru',
   appOpenInNewTab: 'Buka di tab baru',
   appPicture: 'Gambar',
+  appClipboardAccess: 'Harap izinkan GladOffice mengakses papan klip Anda.',
+  appAdvancedOptions: 'Opsi lanjutan',
 } satisfies Record<keyof typeof zh, string>

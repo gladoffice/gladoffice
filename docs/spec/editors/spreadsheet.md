@@ -836,6 +836,15 @@ chart loads the visuals code and shows the chart`;
   languages). A string the dictionaries lack goes into `src/chrome/strings.ts` (English
   source) with one shard per language under `src/chrome/i18n/`. English is the only
   dictionary in the first-open bundle; the others load per language (First open).
+  Univer's own panels and notes never name Univer: every string of its language packs
+  that does says GladOffice instead, in every language. Three of its strings come from
+  the Sheets dictionaries in all 21 languages, the six Univer has no pack for included
+  (their Univer UI is otherwise English): the clipboard permission note ("Please allow
+  GladOffice to access your clipboard."), the Name Manager panel title (the en pack
+  says "Manager named") and the data validation panel's "Advanced options" (the en pack
+  says "Advance options"). Acceptance (`univer-locale-switch.test.ts`):
+  `no Univer string names Univer in any language`,
+  `Univer's clipboard note, Name Manager title and Advanced options come from the Sheets dictionaries`.
 - **Language and theme.** The chrome reads the language from its store; the island
   runtime's `gladoffice-lang-changed` event updates it in the same frame as the React
   dictionaries. Colours come from the tokens, so the theme switch needs no code.
@@ -843,7 +852,11 @@ chart loads the visuals code and shows the chart`;
   shell controls or another tab. Explicitly returning to the grid still permits
   normal cell editing.
   AI controls keep the `ai-entry` and `gladoffice-ai` classes that hide them until a
-  provider is configured.
+  provider is configured. A folded group whose controls are all AI (Home's AI assistant,
+  and Language with its Translate menu) folds into a "group ▾" button that carries
+  `gladoffice-ai` too, so a phone without a provider shows no empty AI group.
+  Acceptance: `a folded group of AI controls is hidden until a provider is configured`,
+  `sheets at phone width shows no AI group until a provider is configured` (E2E).
 - **Narrow windows.** Groups that do not fit fold from the right into a "group ▾"
   button that opens the whole group below it, as in Excel; the band never scrolls a
   command out of reach. The open group keeps 8px inside the window: it moves left

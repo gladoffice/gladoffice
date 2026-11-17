@@ -1221,4 +1221,6 @@ export const ar = {
   appEditPictureInTab: 'تحرير الصورة في علامة تبويب جديدة',
   appOpenInNewTab: 'فتح في علامة تبويب جديدة',
   appPicture: 'صورة',
+  appClipboardAccess: 'يرجى السماح لتطبيق GladOffice بالوصول إلى الحافظة.',
+  appAdvancedOptions: 'خيارات متقدمة',
 } satisfies Record<keyof typeof zh, string>

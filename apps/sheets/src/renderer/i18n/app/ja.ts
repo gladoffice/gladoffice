@@ -1300,4 +1300,6 @@ export const ja = {
   appEditPictureInTab: '画像を新しいタブで編集',
   appOpenInNewTab: '新しいタブで開く',
   appPicture: '画像',
+  appClipboardAccess: 'GladOfficeによるクリップボードへのアクセスを許可してください。',
+  appAdvancedOptions: '詳細オプション',
 } satisfies Record<keyof typeof zh, string>
