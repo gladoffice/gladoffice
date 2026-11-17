@@ -84,20 +84,7 @@ const benignErrors: RegExp[] = [
  * probe's description. Found by ui-consistency, not yet fixed; listed as fixme notes on the
  * test so the rest of the chrome stays checked.
  */
-const artboardTopBar = [/^span\.commands-label /, /^kbd\.commands-kbd /, /^span\.label-sm "Saved"/]
-const knownLowContrast: Record<string, RegExp[]> = {
-  slides: artboardTopBar,
-  design: artboardTopBar,
-  // the template panel's segment buttons, besides the top bar
-  web: [...artboardTopBar, /^button\.segment /],
-  movie: artboardTopBar,
-  // the ribbon's style gallery labels in dark
-  docs: [/^span\.style-card-label /],
-  // the page thumbnails' numbers in dark
-  pdf: [/^span\.label "\d+"/],
-  // the paint opacity readout (light) and the inactive Design/Animate tab (dark)
-  svg: [/^span\.paint-opacity /, /^button "Animate"/],
-}
+const knownLowContrast: Record<string, RegExp[]> = {}
 
 type Method<K extends keyof Probe> = Probe[K] extends (...args: infer A) => infer R
   ? { args: A; result: R }
@@ -155,14 +142,6 @@ for (const target of [...cards, ...viewers]) {
 
     const fileButton = (colorScheme: 'light' | 'dark') =>
       test(`${tile}: the File button is the kind colour at rest and on hover (${colorScheme})`, async () => {
-        test.fixme(
-          tile === 'image',
-          'feat/ui-consistency-1: Image File button takes the shell blue',
-        )
-        test.fixme(
-          tile === 'pdf' && colorScheme === 'dark',
-          'found by ui-consistency, not yet fixed: PDF File label on its dark hover colour is 4.08:1',
-        )
         await view(colorScheme)
         const rest = await measure(page, 'file', tile)
         expect(rest.background).toBe(rest.kind ?? officeColours[tile]?.[colorScheme])
@@ -246,10 +225,6 @@ for (const target of [...cards, ...viewers]) {
     fileMenu('light')
 
     test(`${tile}: keyboard focus shows a ring in the kind colour`, async () => {
-      test.fixme(
-        true,
-        'feat/ui-consistency-1: one focus ring in --accent (File shows the browser ring)',
-      )
       await view('light')
       const trigger = root.locator('.gladoffice-file-menu-trigger')
       await trigger.click()
@@ -262,10 +237,6 @@ for (const target of [...cards, ...viewers]) {
     })
 
     test(`${tile}: Save As's primary button is the kind colour`, async () => {
-      test.fixme(
-        true,
-        "found by ui-consistency, not yet fixed: the shell's Save As type dialog keeps the shell blue",
-      )
       await view('light')
       const chooser = page.locator('#save-format-dialog')
       await root.locator('.gladoffice-file-menu-trigger').click()
