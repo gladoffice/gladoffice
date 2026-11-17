@@ -5031,6 +5031,26 @@
       "status": "covered"
     },
     {
+      "id": "dialog.resize.Portrait",
+      "label": "Portrait",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/dialogs/ResizeDialog.svelte",
+      "tests": [
+        "packages/artboard/src/components/dialogs/ResizeDialog.test.ts › the orientation switch turns every size and the chosen one"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "dialog.resize.Landscape",
+      "label": "Landscape",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/dialogs/ResizeDialog.svelte",
+      "tests": [
+        "packages/artboard/src/components/dialogs/ResizeDialog.test.ts › the orientation switch turns every size and the chosen one"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "dialog.resize.W",
       "label": "W",
       "surface": "dialog",
@@ -5058,7 +5078,7 @@
       "surface": "dialog",
       "defined": "packages/artboard/src/components/dialogs/ResizeDialog.svelte",
       "tests": [
-        "packages/artboard/src/components/video/SizeChooser.test.ts › choosing 9:16 makes the video vertical in one undo step",
+        "packages/artboard/src/components/canvas/SizeChooser.test.ts › choosing 9:16 makes the video vertical in one undo step",
         "packages/artboard/src/utils/resize.test.ts › never distorts shapes",
         "e2e/web/narrow-design-dialogs.spec.ts › phone resize export and print remain operable"
       ],

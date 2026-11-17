@@ -10,7 +10,7 @@ import { InsertImageCommand } from '@/engine/text/commands/InsertImageCommand';
 import { renderPage } from '@/engine/pdfium/render';
 import type { PageRect } from '@/engine/text/types';
 
-export const PAGE_H = 842;
+const PAGE_H = 842;
 
 export interface Picture {
   rgb: [number, number, number];

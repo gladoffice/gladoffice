@@ -16,7 +16,7 @@
   import { IS_MAC } from '@gladoffice/i18n'
   import { cancelAllDrags, startDrag } from '../../utils/drag'
   import { isJsonFile } from '../../media/artwork'
-  import { isPicture, lottieOf, pictureOf } from './dropFiles'
+  import { isPicture, lottieOf, panelItemElement, pictureOf, type PanelItem } from './dropFiles'
   import type { CanvasElement } from '../../types'
   import { pageHeight } from '../../utils/pages'
   import { resolveKind } from '../../export/html/kind'
@@ -741,27 +741,13 @@
     const payload = e.dataTransfer?.getData(DRAG_MIME)
     if (payload) {
       try {
-        const data = JSON.parse(payload)
-        if (data.kind === 'shape') {
-          editor.addElements([
-            withDefaultShape(
-              createShape({ shapeId: data.shapeId, x: point.x - 100, y: point.y - 100 }),
-            ),
-          ])
-        } else if (data.kind === 'text') {
-          editor.addElements([createText({ ...data.props, x: point.x - 150, y: point.y - 20 })])
-        } else if (data.kind === 'image' && placeholderId) {
+        const data = JSON.parse(payload) as PanelItem
+        if (data.kind === 'image' && placeholderId) {
           editor.setImageSource([placeholderId], data.src, data.aspect)
           editor.select([placeholderId])
-        } else if (data.kind === 'image') {
-          editor.addElements([
-            createImage({
-              src: data.src,
-              naturalAspect: data.aspect,
-              x: point.x - 200,
-              y: point.y - 150,
-            }),
-          ])
+        } else {
+          const el = panelItemElement(data, point)
+          if (el) editor.addElements([withDefaultShape(el)])
         }
         return
       } catch {

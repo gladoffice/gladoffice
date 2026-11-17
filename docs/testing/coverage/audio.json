@@ -133,6 +133,15 @@
       "status": "covered"
     },
     {
+      "id": "op.insertSound",
+      "surface": "ai-op",
+      "defined": "packages/audio-core/src/ops.ts",
+      "tests": [
+        "packages/audio-core/tests/ops.test.ts › insertSound puts a built-in sound in at the cursor as one undo step, or on a new track"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "op.silence",
       "surface": "ai-op",
       "defined": "packages/audio-core/src/ops.ts",

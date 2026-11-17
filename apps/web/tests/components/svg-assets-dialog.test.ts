@@ -3,8 +3,8 @@
 // The SVG assets dialog (File › New from asset…, Home's SVG Vector card; docs/spec/svg-editor.md,
 // SVG assets): a pick opens the asset in a new SVG tab and closes the dialog; a failed pick
 // says so and stays; Close and the backdrop close it.
-import { fireEvent, render } from '@testing-library/svelte'
-import { flushSync, tick } from 'svelte'
+import { fireEvent, within } from '@testing-library/dom'
+import { flushSync, mount, tick, unmount } from 'svelte'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
 const calls = vi.hoisted(() => ({
@@ -50,15 +50,24 @@ beforeEach(() => {
   }
   ui.svgAssets = true
 })
+const mounted = new Set<() => void>()
 afterEach(() => {
+  for (const done of mounted) done()
+  mounted.clear()
   ui.svgAssets = false
   document.body.replaceChildren()
 })
 
 function open() {
-  const view = render(SvgAssetsDialog)
+  const container = document.body.appendChild(document.createElement('div'))
+  const component = mount(SvgAssetsDialog, { target: container })
   flushSync()
-  const dialog = view.container.querySelector('dialog')!
+  const done = () => {
+    if (mounted.delete(done)) void unmount(component)
+  }
+  mounted.add(done)
+  const view = { ...within(container), unmount: done }
+  const dialog = container.querySelector('dialog')!
   const asset = (name: string) => view.getByRole('button', { name })
   return { view, dialog, asset }
 }
