@@ -395,6 +395,11 @@ border reaches 3:1 against the track in both themes`
 moves the focused tab and the order survives a reload`. Test:
     `moving a tab reorders the strip but not the panels`
     (`apps/web/tests/workspace-tabs.test.ts`).
+  - **The active tab stays in view.** When the strip holds more tabs than fit, opening
+    a tab or switching to one scrolls the strip, and only the strip, so the active tab
+    is wholly visible; the page and the editor do not move (UI audit, 2026-11-17).
+    Acceptance (`e2e/web/shell-basics.spec.ts`): `the active tab scrolls into view in a
+full strip without moving the page`.
   - **Playing.** While a tab's document makes sound in the page, the tab shows a small
     speaker after its title, as browser tabs do (owner, 2026-10-26). It is the shell's
     stroke icon (Lucide `volume-2`, 24-unit box, stroke 1.6) at 14 px, beside the
