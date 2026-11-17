@@ -1,0 +1,1436 @@
+{
+  "area": "ai-design",
+  "strict": false,
+  "sources": [
+    {
+      "id": "design-ops",
+      "files": [
+        "packages/artboard/src/agent/*.ts"
+      ],
+      "pattern": "op: z\\.literal\\('(\\w+)'\\)",
+      "prefix": "op.",
+      "min": 60
+    },
+    {
+      "id": "agent-tools",
+      "files": [
+        "packages/artboard/src/agent/surface.ts"
+      ],
+      "pattern": "^        case '([a-z_]+)':",
+      "flags": "m",
+      "prefix": "tool.",
+      "min": 15
+    },
+    {
+      "id": "slides-ops",
+      "files": [
+        "packages/pptx-ops/src/ops/*.ts"
+      ],
+      "pattern": "register\\(\\{\\s*name: '(\\w+)'",
+      "prefix": "slides-op.",
+      "min": 60
+    }
+  ],
+  "commands": [
+    {
+      "id": "op.addAnimation",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/slide-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/surface-ops.test.ts › design_apply ${name} changes the document and undo run restores it",
+        "packages/cli/tests/design-video.test.ts › design read shows scene lengths"
+      ],
+      "status": "covered",
+      "note": "the CASES row addAnimation of surface-ops.test.ts: applies it, checks the document and that Undo run restores it"
+    },
+    {
+      "id": "op.addAudioClip",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/video-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/video-ops.test.ts › the video ops change the document through undoable operations"
+      ],
+      "status": "covered",
+      "note": "registered only for a video document (registerVideoOps)"
+    },
+    {
+      "id": "op.addCaption",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/video-captions.ts",
+      "tests": [
+        "packages/artboard/src/agent/video-ops.test.ts › the caption ops change the document through undoable operations"
+      ],
+      "status": "covered",
+      "note": "registered only for a video document (registerVideoOps)"
+    },
+    {
+      "id": "op.addChart",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/table-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/surface-ops.test.ts › design_apply ${name} changes the document and undo run restores it",
+        "packages/artboard/src/agent/surface-ops.test.ts › chart ops set the chart style fields within their ranges"
+      ],
+      "status": "covered",
+      "note": "the CASES row addChart of surface-ops.test.ts: applies it, checks the document and that Undo run restores it"
+    },
+    {
+      "id": "op.addElement",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/design-ops.ts",
+      "tests": [
+        "packages/cli/tests/design.test.ts › the CLI applies design ops and re-reads the result",
+        "packages/artboard/src/agent/surface-ops.test.ts › addElement takes the caller's id and later ops of the batch use it"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.addEmbed",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/design-ops.ts",
+      "tests": [
+        "packages/artboard/src/embed/embed.test.ts › addEmbed checks the code"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.addModel3d",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/model3d-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/model3d-ops.test.ts › addModel3d adds a framed 3D model and undoes with the batch"
+      ],
+      "status": "covered",
+      "note": "behind the 3D feature switch (off in Alpha)"
+    },
+    {
+      "id": "op.addNumberInput",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/interactive-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/interactive-ops.test.ts › addNumberInput and addResult add the two elements",
+        "packages/cli/tests/design.test.ts › design apply adds a number input and a result whose stored text is its value"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.addPage",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/design-ops.ts",
+      "tests": [
+        "packages/cli/tests/design.test.ts › the CLI applies design ops and re-reads the result",
+        "packages/artboard/src/agent/surface-ops.test.ts › addPage with duplicate returns the ids of the copies"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.addResult",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/interactive-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/interactive-ops.test.ts › addNumberInput and addResult add the two elements",
+        "packages/cli/tests/design.test.ts › design apply adds a number input and a result whose stored text is its value"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.addSection",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/slide-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/surface-ops.test.ts › design_apply ${name} changes the document and undo run restores it"
+      ],
+      "status": "covered",
+      "note": "the CASES row addSection of surface-ops.test.ts: applies it, checks the document and that Undo run restores it"
+    },
+    {
+      "id": "op.addTable",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/table-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/surface-ops.test.ts › design_apply ${name} changes the document and undo run restores it"
+      ],
+      "status": "covered",
+      "note": "the CASES row addTable of surface-ops.test.ts: applies it, checks the document and that Undo run restores it"
+    },
+    {
+      "id": "op.alignElements",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/arrange-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/surface-ops.test.ts › design_apply ${name} changes the document and undo run restores it"
+      ],
+      "status": "covered",
+      "note": "the CASES row alignElements of surface-ops.test.ts: applies it, checks the document and that Undo run restores it"
+    },
+    {
+      "id": "op.applyHeaderFooter",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/slide-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/surface-ops.test.ts › design_apply ${name} changes the document and undo run restores it"
+      ],
+      "status": "covered",
+      "note": "the CASES row applyHeaderFooter of surface-ops.test.ts: applies it, checks the document and that Undo run restores it"
+    },
+    {
+      "id": "op.applyTheme",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/slide-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/surface-ops.test.ts › design_apply ${name} changes the document and undo run restores it"
+      ],
+      "status": "covered",
+      "note": "the CASES row applyTheme of surface-ops.test.ts: applies it, checks the document and that Undo run restores it"
+    },
+    {
+      "id": "op.arrange",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/arrange-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/surface-ops.test.ts › design_apply ${name} changes the document and undo run restores it"
+      ],
+      "status": "covered",
+      "note": "the CASES row arrange of surface-ops.test.ts: applies it, checks the document and that Undo run restores it"
+    },
+    {
+      "id": "op.distributeElements",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/arrange-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/surface-ops.test.ts › design_apply ${name} changes the document and undo run restores it"
+      ],
+      "status": "covered",
+      "note": "the CASES row distributeElements of surface-ops.test.ts: applies it, checks the document and that Undo run restores it"
+    },
+    {
+      "id": "op.fillFields",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/design-ops.ts",
+      "tests": [
+        "packages/cli/tests/design.test.ts › the CLI applies design ops and re-reads the result",
+        "packages/cli/tests/design.test.ts › design fillFields preserves run styles through save and reload"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.findReplace",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/slide-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/surface-ops.test.ts › design_apply ${name} changes the document and undo run restores it"
+      ],
+      "status": "covered",
+      "note": "the CASES row findReplace of surface-ops.test.ts: applies it, checks the document and that Undo run restores it"
+    },
+    {
+      "id": "op.fixPositions",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/arrange-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/surface-ops.test.ts › design_apply ${name} changes the document and undo run restores it"
+      ],
+      "status": "covered",
+      "note": "the CASES row fixPositions of surface-ops.test.ts: applies it, checks the document and that Undo run restores it"
+    },
+    {
+      "id": "op.groupElements",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/arrange-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/surface-ops.test.ts › design_apply ${name} changes the document and undo run restores it"
+      ],
+      "status": "covered",
+      "note": "the CASES row groupElements of surface-ops.test.ts: applies it, checks the document and that Undo run restores it"
+    },
+    {
+      "id": "op.importDesignMd",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/design-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/surface-ops.test.ts › design_apply ${name} changes the document and undo run restores it",
+        "packages/cli/tests/designmd.test.ts › importDesignMd applies a theme to a design and a document"
+      ],
+      "status": "covered",
+      "note": "the CASES row importDesignMd of surface-ops.test.ts: applies it, checks the document and that Undo run restores it"
+    },
+    {
+      "id": "op.makeRamp",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/design-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/surface-ops.test.ts › design_apply ${name} changes the document and undo run restores it",
+        "packages/artboard/src/utils/ramp.test.ts › makeRamp adds a ramp and answers with its colours"
+      ],
+      "status": "covered",
+      "note": "the CASES row makeRamp of surface-ops.test.ts: applies it, checks the document and that Undo run restores it"
+    },
+    {
+      "id": "op.move",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/design-ops.ts",
+      "tests": [
+        "packages/cli/tests/design.test.ts › the CLI applies design ops and re-reads the result",
+        "packages/artboard/src/agent/surface.test.ts › a move inside an auto layout shifts the element by its margin"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.moveSection",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/slide-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/surface-ops.test.ts › design_apply ${name} changes the document and undo run restores it"
+      ],
+      "status": "covered",
+      "note": "the CASES row moveSection of surface-ops.test.ts: applies it, checks the document and that Undo run restores it"
+    },
+    {
+      "id": "op.moveSlide",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/slide-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/surface-ops.test.ts › design_apply ${name} changes the document and undo run restores it"
+      ],
+      "status": "covered",
+      "note": "the CASES row moveSlide of surface-ops.test.ts: applies it, checks the document and that Undo run restores it"
+    },
+    {
+      "id": "op.removeAnimation",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/slide-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/surface-ops.test.ts › design_apply ${name} changes the document and undo run restores it"
+      ],
+      "status": "covered",
+      "note": "the CASES row removeAnimation of surface-ops.test.ts: applies it, checks the document and that Undo run restores it"
+    },
+    {
+      "id": "op.removeAudioClip",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/video-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/video-ops.test.ts › the video ops change the document through undoable operations"
+      ],
+      "status": "covered",
+      "note": "registered only for a video document (registerVideoOps)"
+    },
+    {
+      "id": "op.removeCaption",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/video-captions.ts",
+      "tests": [
+        "packages/artboard/src/agent/video-ops.test.ts › the caption ops change the document through undoable operations"
+      ],
+      "status": "covered",
+      "note": "registered only for a video document (registerVideoOps)"
+    },
+    {
+      "id": "op.removeElement",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/design-ops.ts",
+      "tests": [
+        "packages/cli/tests/design.test.ts › the CLI applies design ops and re-reads the result"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.removePage",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/design-ops.ts",
+      "tests": [
+        "packages/cli/tests/design.test.ts › the CLI applies design ops and re-reads the result"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.removeSection",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/slide-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/surface-ops.test.ts › design_apply ${name} changes the document and undo run restores it"
+      ],
+      "status": "covered",
+      "note": "the CASES row removeSection of surface-ops.test.ts: applies it, checks the document and that Undo run restores it"
+    },
+    {
+      "id": "op.renameDocument",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/design-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/surface-ops.test.ts › design_apply ${name} changes the document and undo run restores it"
+      ],
+      "status": "covered",
+      "note": "the CASES row renameDocument of surface-ops.test.ts: applies it, checks the document and that Undo run restores it"
+    },
+    {
+      "id": "op.renameSection",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/slide-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/surface-ops.test.ts › design_apply ${name} changes the document and undo run restores it"
+      ],
+      "status": "covered",
+      "note": "the CASES row renameSection of surface-ops.test.ts: applies it, checks the document and that Undo run restores it"
+    },
+    {
+      "id": "op.reorderAnimation",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/slide-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/surface-ops.test.ts › design_apply ${name} changes the document and undo run restores it"
+      ],
+      "status": "covered",
+      "note": "the CASES row reorderAnimation of surface-ops.test.ts: applies it, checks the document and that Undo run restores it"
+    },
+    {
+      "id": "op.reorderElement",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/arrange-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/surface-ops.test.ts › design_apply ${name} changes the document and undo run restores it"
+      ],
+      "status": "covered",
+      "note": "the CASES row reorderElement of surface-ops.test.ts: applies it, checks the document and that Undo run restores it"
+    },
+    {
+      "id": "op.resize",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/design-ops.ts",
+      "tests": [
+        "packages/cli/tests/design.test.ts › the CLI applies design ops and re-reads the result"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.resizeDocument",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/design-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/surface-ops.test.ts › design_apply ${name} changes the document and undo run restores it",
+        "packages/artboard/src/agent/surface-ops.test.ts › resizeDocument is refused on a website"
+      ],
+      "status": "covered",
+      "note": "the CASES row resizeDocument of surface-ops.test.ts: applies it, checks the document and that Undo run restores it"
+    },
+    {
+      "id": "op.retimeAnimation",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/video-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/video-ops.test.ts › the video ops change the document through undoable operations"
+      ],
+      "status": "covered",
+      "note": "registered only for a video document (registerVideoOps)"
+    },
+    {
+      "id": "op.setAnimation",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/slide-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/surface-ops.test.ts › design_apply ${name} changes the document and undo run restores it"
+      ],
+      "status": "covered",
+      "note": "the CASES row setAnimation of surface-ops.test.ts: applies it, checks the document and that Undo run restores it"
+    },
+    {
+      "id": "op.setAudioClip",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/video-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/video-ops.test.ts › the video ops change the document through undoable operations"
+      ],
+      "status": "covered",
+      "note": "registered only for a video document (registerVideoOps)"
+    },
+    {
+      "id": "op.setBackground",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/slide-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/surface-ops.test.ts › design_apply ${name} changes the document and undo run restores it"
+      ],
+      "status": "covered",
+      "note": "the CASES row setBackground of surface-ops.test.ts: applies it, checks the document and that Undo run restores it"
+    },
+    {
+      "id": "op.setCaption",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/video-captions.ts",
+      "tests": [
+        "packages/artboard/src/agent/video-ops.test.ts › the caption ops change the document through undoable operations"
+      ],
+      "status": "covered",
+      "note": "registered only for a video document (registerVideoOps)"
+    },
+    {
+      "id": "op.setCaptions",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/video-captions.ts",
+      "tests": [
+        "packages/artboard/src/agent/video-ops.test.ts › the caption ops change the document through undoable operations",
+        "packages/cli/tests/design-video.test.ts › the CLI sets captions from a subtitle file and checks them"
+      ],
+      "status": "covered",
+      "note": "registered only for a video document (registerVideoOps)"
+    },
+    {
+      "id": "op.setCaptionStyle",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/video-captions.ts",
+      "tests": [
+        "packages/artboard/src/agent/video-ops.test.ts › the caption ops change the document through undoable operations"
+      ],
+      "status": "covered",
+      "note": "registered only for a video document (registerVideoOps)"
+    },
+    {
+      "id": "op.setChartData",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/table-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/surface-ops.test.ts › design_apply ${name} changes the document and undo run restores it",
+        "packages/artboard/src/agent/surface-ops.test.ts › chart ops set the chart style fields within their ranges"
+      ],
+      "status": "covered",
+      "note": "the CASES row setChartData of surface-ops.test.ts: applies it, checks the document and that Undo run restores it"
+    },
+    {
+      "id": "op.setEffects",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/arrange-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/surface-ops.test.ts › design_apply ${name} changes the document and undo run restores it"
+      ],
+      "status": "covered",
+      "note": "the CASES row setEffects of surface-ops.test.ts: applies it, checks the document and that Undo run restores it"
+    },
+    {
+      "id": "op.setElementTime",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/video-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/video-ops.test.ts › the video ops change the document through undoable operations"
+      ],
+      "status": "covered",
+      "note": "registered only for a video document (registerVideoOps)"
+    },
+    {
+      "id": "op.setFill",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/design-ops.ts",
+      "tests": [
+        "packages/cli/tests/design.test.ts › the CLI applies design ops and re-reads the result",
+        "packages/artboard/src/agent/surface.test.ts › design setFill replaces picture and pattern fills in the rendered and saved shape"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.setFilm",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/video-film.ts",
+      "tests": [
+        "packages/artboard/src/agent/video-ops.test.ts › setFilm sets and resets the film settings and rejects out-of-range values"
+      ],
+      "status": "covered",
+      "note": "registered only for a video document (registerVideoOps)"
+    },
+    {
+      "id": "op.setHidden",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/slide-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/surface-ops.test.ts › design_apply ${name} changes the document and undo run restores it"
+      ],
+      "status": "covered",
+      "note": "the CASES row setHidden of surface-ops.test.ts: applies it, checks the document and that Undo run restores it"
+    },
+    {
+      "id": "op.setImageFill",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/arrange-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/surface-ops.test.ts › design_apply ${name} changes the document and undo run restores it",
+        "packages/artboard/src/agent/surface-ops.test.ts › design_read shows what the ops change"
+      ],
+      "status": "covered",
+      "note": "the CASES row setImageFill of surface-ops.test.ts: applies it, checks the document and that Undo run restores it"
+    },
+    {
+      "id": "op.setInteractive",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/interactive-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/interactive-ops.test.ts › setInteractive edits both and refuses a broken formula or a taken name"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.setLink",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/arrange-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/surface-ops.test.ts › design_apply ${name} changes the document and undo run restores it"
+      ],
+      "status": "covered",
+      "note": "the CASES row setLink of surface-ops.test.ts: applies it, checks the document and that Undo run restores it"
+    },
+    {
+      "id": "op.setMediaClip",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/video-clips.ts",
+      "tests": [
+        "packages/artboard/src/agent/video-ops.test.ts › the media clip ops change the document through undoable operations"
+      ],
+      "status": "covered",
+      "note": "registered only for a video document (registerVideoOps)"
+    },
+    {
+      "id": "op.setModel3dCamera",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/model3d-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/model3d-ops.test.ts › setModel3dCamera sets a view and numbers and marks the poster stale",
+        "packages/artboard/src/agent/model3d-ops.test.ts › setModel3dCamera sets and clears a 3D clip's turn"
+      ],
+      "status": "covered",
+      "note": "behind the 3D feature switch (off in Alpha)"
+    },
+    {
+      "id": "op.setModel3dInteractive",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/model3d-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/model3d-ops.test.ts › setModel3dInteractive turns Interactive on the web and Turn by itself on and off"
+      ],
+      "status": "covered",
+      "note": "behind the 3D feature switch (off in Alpha)"
+    },
+    {
+      "id": "op.setRichText",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/design-ops.ts",
+      "tests": [
+        "packages/cli/tests/design.test.ts › design setRichText saves canonical paragraphs and their plain-text mirror"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.setSceneLength",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/video-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/video-ops.test.ts › the video ops change the document through undoable operations"
+      ],
+      "status": "covered",
+      "note": "registered only for a video document (registerVideoOps)"
+    },
+    {
+      "id": "op.setSlideLayout",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/slide-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/surface-ops.test.ts › design_apply ${name} changes the document and undo run restores it"
+      ],
+      "status": "covered",
+      "note": "the CASES row setSlideLayout of surface-ops.test.ts: applies it, checks the document and that Undo run restores it"
+    },
+    {
+      "id": "op.setTableCell",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/table-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/surface-ops.test.ts › design_apply ${name} changes the document and undo run restores it"
+      ],
+      "status": "covered",
+      "note": "the CASES row setTableCell of surface-ops.test.ts: applies it, checks the document and that Undo run restores it"
+    },
+    {
+      "id": "op.setTableStyle",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/table-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/surface-ops.test.ts › design_apply ${name} changes the document and undo run restores it"
+      ],
+      "status": "covered",
+      "note": "the CASES row setTableStyle of surface-ops.test.ts: applies it, checks the document and that Undo run restores it"
+    },
+    {
+      "id": "op.setText",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/design-ops.ts",
+      "tests": [
+        "packages/cli/tests/design.test.ts › the CLI applies design ops and re-reads the result",
+        "packages/cli/tests/design.test.ts › design setText removes stale runs from the saved file",
+        "packages/artboard/src/agent/surface.test.ts › design surface applies catalog ops and undoes the run as one step"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.setTransition",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/slide-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/surface-ops.test.ts › design_apply ${name} changes the document and undo run restores it"
+      ],
+      "status": "covered",
+      "note": "the CASES row setTransition of surface-ops.test.ts: applies it, checks the document and that Undo run restores it"
+    },
+    {
+      "id": "op.splitElement",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/video-clips.ts",
+      "tests": [
+        "packages/artboard/src/agent/video-ops.test.ts › the media clip ops change the document through undoable operations"
+      ],
+      "status": "covered",
+      "note": "registered only for a video document (registerVideoOps)"
+    },
+    {
+      "id": "op.tableMerge",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/table-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/surface-ops.test.ts › design_apply ${name} changes the document and undo run restores it"
+      ],
+      "status": "covered",
+      "note": "the CASES row tableMerge of surface-ops.test.ts: applies it, checks the document and that Undo run restores it"
+    },
+    {
+      "id": "op.tableStructure",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/table-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/surface-ops.test.ts › design_apply ${name} changes the document and undo run restores it"
+      ],
+      "status": "covered",
+      "note": "the CASES row tableStructure of surface-ops.test.ts: applies it, checks the document and that Undo run restores it"
+    },
+    {
+      "id": "op.ungroupElement",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/arrange-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/surface-ops.test.ts › design_apply ${name} changes the document and undo run restores it"
+      ],
+      "status": "covered",
+      "note": "the CASES row ungroupElement of surface-ops.test.ts: applies it, checks the document and that Undo run restores it"
+    },
+    {
+      "id": "op.updateElement",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/design-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/composite-ops.test.ts › updateElement sets clipShape and blend, null removes them",
+        "packages/artboard/src/agent/surface-ops.test.ts › the AI sets font width and variable axes within the file ranges",
+        "packages/cli/tests/design.test.ts › the CLI applies design ops and re-reads the result"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "slides-op.addAnimation",
+      "surface": "ai-op",
+      "defined": "packages/pptx-ops/src/ops/animation-ops.ts",
+      "tests": [
+        "packages/cli/tests/pptx.test.ts › adds, lists and removes animations and writes an a14:m equation",
+        "packages/pptx-ops/tests/animation-media.test.ts › addAnimation play on a video writes the media call"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "slides-op.addBlankSlide",
+      "surface": "ai-op",
+      "defined": "packages/pptx-ops/src/ops/slide-ops.ts",
+      "tests": [
+        "packages/cli/tests/pptx.test.ts › builds a deck from ops, reads it back, and edits it in place",
+        "packages/pptx-ops/tests/insert-before-first.test.ts › lands the new slide at index 0 of a single-slide deck"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "slides-op.addChart",
+      "surface": "ai-op",
+      "defined": "packages/pptx-ops/src/ops/insert-ops.ts",
+      "tests": [],
+      "status": "missing"
+    },
+    {
+      "id": "slides-op.addComment",
+      "surface": "ai-op",
+      "defined": "packages/pptx-ops/src/ops/slide-ops.ts",
+      "tests": [
+        "packages/cli/tests/mcp-workflows-office.test.ts › creates a short deck, adds a picture to it and reads transitions back"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "slides-op.addConnector",
+      "surface": "ai-op",
+      "defined": "packages/pptx-ops/src/ops/insert-ops.ts",
+      "tests": [
+        "packages/cli/tests/pptx.test.ts › lists layouts, adds a slide by layout name, styles a table and glues a connector",
+        "packages/pptx-ops/tests/connector-sides.test.ts › picks the visual east side of a 90-degree shape"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "slides-op.addElement",
+      "surface": "ai-op",
+      "defined": "packages/pptx-ops/src/ops/insert-ops.ts",
+      "tests": [
+        "packages/cli/tests/pptx.test.ts › builds a deck from ops, reads it back, and edits it in place"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "slides-op.addMedia",
+      "surface": "ai-op",
+      "defined": "packages/pptx-ops/src/ops/insert-ops.ts",
+      "tests": [],
+      "status": "missing",
+      "note": "pptx.test.ts only checks that its local bytes are inlined, not that a video lands in the deck"
+    },
+    {
+      "id": "slides-op.addModel3d",
+      "surface": "ai-op",
+      "defined": "packages/pptx-ops/src/ops/insert-ops.ts",
+      "tests": [],
+      "status": "missing"
+    },
+    {
+      "id": "slides-op.addPicture",
+      "surface": "ai-op",
+      "defined": "packages/pptx-ops/src/ops/insert-ops.ts",
+      "tests": [
+        "packages/cli/tests/mcp-workflows-office.test.ts › creates a short deck, adds a picture to it and reads transitions back",
+        "packages/cli/tests/mcp-workflows-office.test.ts › a library picture path goes into a deck with addPicture"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "slides-op.addSlideWithLayout",
+      "surface": "ai-op",
+      "defined": "packages/pptx-ops/src/ops/slide-ops.ts",
+      "tests": [
+        "packages/cli/tests/pptx.test.ts › lists layouts, adds a slide by layout name, styles a table and glues a connector"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "slides-op.addSmartArt",
+      "surface": "ai-op",
+      "defined": "packages/pptx-ops/src/ops/insert-ops.ts",
+      "tests": [],
+      "status": "missing"
+    },
+    {
+      "id": "slides-op.addTable",
+      "surface": "ai-op",
+      "defined": "packages/pptx-ops/src/ops/insert-ops.ts",
+      "tests": [
+        "packages/cli/tests/pptx.test.ts › builds a deck from ops, reads it back, and edits it in place",
+        "packages/cli/tests/pptx.test.ts › read --full keeps whole text, every table row and the speaker notes"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "slides-op.alignElements",
+      "surface": "ai-op",
+      "defined": "packages/pptx-ops/src/ops/arrange-ops.ts",
+      "tests": [
+        "packages/cli/tests/pptx.test.ts › lists layouts, adds a slide by layout name, styles a table and glues a connector"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "slides-op.applyHeaderFooter",
+      "surface": "ai-op",
+      "defined": "packages/pptx-ops/src/ops/slide-ops.ts",
+      "tests": [],
+      "status": "missing"
+    },
+    {
+      "id": "slides-op.applyTheme",
+      "surface": "ai-op",
+      "defined": "packages/pptx-ops/src/ops/slide-ops.ts",
+      "tests": [],
+      "status": "missing"
+    },
+    {
+      "id": "slides-op.deleteComment",
+      "surface": "ai-op",
+      "defined": "packages/pptx-ops/src/ops/slide-ops.ts",
+      "tests": [],
+      "status": "missing"
+    },
+    {
+      "id": "slides-op.deleteElement",
+      "surface": "ai-op",
+      "defined": "packages/pptx-ops/src/ops/core-ops.ts",
+      "tests": [],
+      "status": "missing"
+    },
+    {
+      "id": "slides-op.deleteSlide",
+      "surface": "ai-op",
+      "defined": "packages/pptx-ops/src/ops/slide-ops.ts",
+      "tests": [],
+      "status": "missing"
+    },
+    {
+      "id": "slides-op.distributeElements",
+      "surface": "ai-op",
+      "defined": "packages/pptx-ops/src/ops/arrange-ops.ts",
+      "tests": [],
+      "status": "missing"
+    },
+    {
+      "id": "slides-op.duplicateSlide",
+      "surface": "ai-op",
+      "defined": "packages/pptx-ops/src/ops/slide-ops.ts",
+      "tests": [],
+      "status": "missing",
+      "note": "engine function tested in packages/pptx-engine/tests/duplicate-slide.test.ts, not the op"
+    },
+    {
+      "id": "slides-op.findReplace",
+      "surface": "ai-op",
+      "defined": "packages/pptx-ops/src/ops/text-ops.ts",
+      "tests": [],
+      "status": "missing"
+    },
+    {
+      "id": "slides-op.flipElements",
+      "surface": "ai-op",
+      "defined": "packages/pptx-ops/src/ops/element-ops.ts",
+      "tests": [
+        "packages/pptx-ops/tests/flip-rotate.test.ts › keeps offset unchanged, only toggles flip"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "slides-op.groupElements",
+      "surface": "ai-op",
+      "defined": "packages/pptx-ops/src/ops/element-ops.ts",
+      "tests": [],
+      "status": "missing",
+      "note": "engine function tested in packages/pptx-engine/tests/group.test.ts, not the op"
+    },
+    {
+      "id": "slides-op.insertEquation",
+      "surface": "ai-op",
+      "defined": "packages/pptx-ops/src/ops/equation-ops.ts",
+      "tests": [
+        "packages/cli/tests/pptx.test.ts › adds, lists and removes animations and writes an a14:m equation"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "slides-op.insertSlidePptx",
+      "surface": "ai-op",
+      "defined": "packages/pptx-ops/src/ops/slide-ops.ts",
+      "tests": [],
+      "status": "missing"
+    },
+    {
+      "id": "slides-op.moveSlide",
+      "surface": "ai-op",
+      "defined": "packages/pptx-ops/src/ops/slide-ops.ts",
+      "tests": [
+        "packages/pptx-ops/tests/insert-before-first.test.ts › lands the new slide at index 0 of a single-slide deck"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "slides-op.pasteElements",
+      "surface": "ai-op",
+      "defined": "packages/pptx-ops/src/ops/element-ops.ts",
+      "tests": [],
+      "status": "missing"
+    },
+    {
+      "id": "slides-op.pasteSlide",
+      "surface": "ai-op",
+      "defined": "packages/pptx-ops/src/ops/slide-ops.ts",
+      "tests": [],
+      "status": "missing"
+    },
+    {
+      "id": "slides-op.removeAnimation",
+      "surface": "ai-op",
+      "defined": "packages/pptx-ops/src/ops/animation-ops.ts",
+      "tests": [
+        "packages/cli/tests/pptx.test.ts › adds, lists and removes animations and writes an a14:m equation"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "slides-op.reorderAnimation",
+      "surface": "ai-op",
+      "defined": "packages/pptx-ops/src/ops/animation-ops.ts",
+      "tests": [
+        "packages/cli/tests/pptx.test.ts › adds, lists and removes animations and writes an a14:m equation"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "slides-op.reorderElement",
+      "surface": "ai-op",
+      "defined": "packages/pptx-ops/src/ops/arrange-ops.ts",
+      "tests": [],
+      "status": "missing"
+    },
+    {
+      "id": "slides-op.replacePicture",
+      "surface": "ai-op",
+      "defined": "packages/pptx-ops/src/ops/element-ops.ts",
+      "tests": [],
+      "status": "missing"
+    },
+    {
+      "id": "slides-op.setAdvanceTime",
+      "surface": "ai-op",
+      "defined": "packages/pptx-ops/src/ops/slide-ops.ts",
+      "tests": [],
+      "status": "missing"
+    },
+    {
+      "id": "slides-op.setAnimations",
+      "surface": "ai-op",
+      "defined": "packages/pptx-ops/src/ops/animation-ops.ts",
+      "tests": [],
+      "status": "missing"
+    },
+    {
+      "id": "slides-op.setBackground",
+      "surface": "ai-op",
+      "defined": "packages/pptx-ops/src/ops/slide-ops.ts",
+      "tests": [],
+      "status": "missing"
+    },
+    {
+      "id": "slides-op.setChart",
+      "surface": "ai-op",
+      "defined": "packages/pptx-ops/src/ops/element-ops.ts",
+      "tests": [],
+      "status": "missing"
+    },
+    {
+      "id": "slides-op.setConnectorEndpoints",
+      "surface": "ai-op",
+      "defined": "packages/pptx-ops/src/ops/element-ops.ts",
+      "tests": [],
+      "status": "missing"
+    },
+    {
+      "id": "slides-op.setEffects",
+      "surface": "ai-op",
+      "defined": "packages/pptx-ops/src/ops/element-ops.ts",
+      "tests": [],
+      "status": "missing"
+    },
+    {
+      "id": "slides-op.setFill",
+      "surface": "ai-op",
+      "defined": "packages/pptx-ops/src/ops/core-ops.ts",
+      "tests": [],
+      "status": "missing"
+    },
+    {
+      "id": "slides-op.setFont",
+      "surface": "ai-op",
+      "defined": "packages/pptx-ops/src/ops/text-ops.ts",
+      "tests": [],
+      "status": "missing"
+    },
+    {
+      "id": "slides-op.setHidden",
+      "surface": "ai-op",
+      "defined": "packages/pptx-ops/src/ops/slide-ops.ts",
+      "tests": [
+        "packages/cli/tests/mcp-workflows-office.test.ts › creates a short deck, adds a picture to it and reads transitions back"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "slides-op.setImageFill",
+      "surface": "ai-op",
+      "defined": "packages/pptx-ops/src/ops/element-ops.ts",
+      "tests": [],
+      "status": "missing",
+      "note": "pptx.test.ts only checks that its local bytes are inlined, not the fill"
+    },
+    {
+      "id": "slides-op.setLink",
+      "surface": "ai-op",
+      "defined": "packages/pptx-ops/src/ops/element-ops.ts",
+      "tests": [
+        "packages/cli/tests/pptx.test.ts › writes ppaction://hlinkshowjump links, reads them back, rejects unknown actions"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "slides-op.setNotes",
+      "surface": "ai-op",
+      "defined": "packages/pptx-ops/src/ops/slide-ops.ts",
+      "tests": [
+        "packages/cli/tests/pptx.test.ts › builds a deck from ops, reads it back, and edits it in place",
+        "packages/cli/tests/pptx.test.ts › read --full keeps whole text, every table row and the speaker notes"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "slides-op.setParagraphFormat",
+      "surface": "ai-op",
+      "defined": "packages/pptx-ops/src/ops/text-ops.ts",
+      "tests": [],
+      "status": "missing"
+    },
+    {
+      "id": "slides-op.setPictureOpacity",
+      "surface": "ai-op",
+      "defined": "packages/pptx-ops/src/ops/element-ops.ts",
+      "tests": [],
+      "status": "missing"
+    },
+    {
+      "id": "slides-op.setPictureSrcRect",
+      "surface": "ai-op",
+      "defined": "packages/pptx-ops/src/ops/element-ops.ts",
+      "tests": [
+        "packages/cli/tests/audit.test.ts › flags elements fully off the slide and stretched pictures"
+      ],
+      "status": "partial",
+      "note": "only as an audit fixture: the audit spares the cropped picture; no read-back of the crop"
+    },
+    {
+      "id": "slides-op.setShapeAdjust",
+      "surface": "ai-op",
+      "defined": "packages/pptx-ops/src/ops/element-ops.ts",
+      "tests": [],
+      "status": "missing"
+    },
+    {
+      "id": "slides-op.setShapeCustomGeometry",
+      "surface": "ai-op",
+      "defined": "packages/pptx-ops/src/ops/element-ops.ts",
+      "tests": [],
+      "status": "missing"
+    },
+    {
+      "id": "slides-op.setShapeGeometry",
+      "surface": "ai-op",
+      "defined": "packages/pptx-ops/src/ops/element-ops.ts",
+      "tests": [],
+      "status": "missing"
+    },
+    {
+      "id": "slides-op.setSlideLayout",
+      "surface": "ai-op",
+      "defined": "packages/pptx-ops/src/ops/slide-ops.ts",
+      "tests": [],
+      "status": "missing"
+    },
+    {
+      "id": "slides-op.setSlideSize",
+      "surface": "ai-op",
+      "defined": "packages/pptx-ops/src/ops/slide-ops.ts",
+      "tests": [],
+      "status": "missing"
+    },
+    {
+      "id": "slides-op.setStroke",
+      "surface": "ai-op",
+      "defined": "packages/pptx-ops/src/ops/core-ops.ts",
+      "tests": [],
+      "status": "missing"
+    },
+    {
+      "id": "slides-op.setTableCell",
+      "surface": "ai-op",
+      "defined": "packages/pptx-ops/src/ops/table-ops.ts",
+      "tests": [
+        "packages/cli/tests/merge.test.ts › fills a pptx template across text boxes, table cells and speaker notes"
+      ],
+      "status": "partial",
+      "note": "only to build a merge fixture: the merged cell text is checked, not the op itself (formatting fields untested)"
+    },
+    {
+      "id": "slides-op.setTableCellAnchor",
+      "surface": "ai-op",
+      "defined": "packages/pptx-ops/src/ops/table-ops.ts",
+      "tests": [],
+      "status": "missing"
+    },
+    {
+      "id": "slides-op.setTableColWidth",
+      "surface": "ai-op",
+      "defined": "packages/pptx-ops/src/ops/table-ops.ts",
+      "tests": [],
+      "status": "missing"
+    },
+    {
+      "id": "slides-op.setTableRowHeight",
+      "surface": "ai-op",
+      "defined": "packages/pptx-ops/src/ops/table-ops.ts",
+      "tests": [],
+      "status": "missing"
+    },
+    {
+      "id": "slides-op.setTableStyle",
+      "surface": "ai-op",
+      "defined": "packages/pptx-ops/src/ops/table-ops.ts",
+      "tests": [
+        "packages/cli/tests/pptx.test.ts › lists layouts, adds a slide by layout name, styles a table and glues a connector"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "slides-op.setText",
+      "surface": "ai-op",
+      "defined": "packages/pptx-ops/src/ops/text-ops.ts",
+      "tests": [
+        "packages/cli/tests/pptx.test.ts › builds a deck from ops, reads it back, and edits it in place"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "slides-op.setTextAnchor",
+      "surface": "ai-op",
+      "defined": "packages/pptx-ops/src/ops/element-ops.ts",
+      "tests": [],
+      "status": "missing"
+    },
+    {
+      "id": "slides-op.setTextBodyProps",
+      "surface": "ai-op",
+      "defined": "packages/pptx-ops/src/ops/element-ops.ts",
+      "tests": [],
+      "status": "missing"
+    },
+    {
+      "id": "slides-op.setTransform",
+      "surface": "ai-op",
+      "defined": "packages/pptx-ops/src/ops/element-ops.ts",
+      "tests": [
+        "packages/cli/tests/audit.test.ts › returns typed findings whose setTransform suggestion fixes the geometry"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "slides-op.setTransition",
+      "surface": "ai-op",
+      "defined": "packages/pptx-ops/src/ops/slide-ops.ts",
+      "tests": [
+        "packages/cli/tests/mcp-workflows-office.test.ts › creates a short deck, adds a picture to it and reads transitions back"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "slides-op.tableMerge",
+      "surface": "ai-op",
+      "defined": "packages/pptx-ops/src/ops/table-ops.ts",
+      "tests": [],
+      "status": "missing"
+    },
+    {
+      "id": "slides-op.tableStructure",
+      "surface": "ai-op",
+      "defined": "packages/pptx-ops/src/ops/table-ops.ts",
+      "tests": [],
+      "status": "missing"
+    },
+    {
+      "id": "slides-op.ungroupElement",
+      "surface": "ai-op",
+      "defined": "packages/pptx-ops/src/ops/element-ops.ts",
+      "tests": [],
+      "status": "missing",
+      "note": "engine function tested in packages/pptx-engine/tests/group.test.ts, not the op"
+    },
+    {
+      "id": "tool.add_slide",
+      "surface": "ai-tool",
+      "defined": "packages/artboard/src/agent/surface.ts",
+      "tests": [
+        "packages/artboard/src/agent/surface.test.ts › slides surface adds a slide from a layout and writes notes"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "tool.apply_template",
+      "surface": "ai-tool",
+      "defined": "packages/artboard/src/agent/surface.ts",
+      "tests": [
+        "packages/artboard/src/agent/surface-templates.test.ts › the agent searches templates and applies one keeping the content",
+        "packages/artboard/src/agent/surface-templates.test.ts › apply_template on an empty document lists the sample text it brought in"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "tool.design_apply",
+      "surface": "ai-tool",
+      "defined": "packages/artboard/src/agent/surface.ts",
+      "tests": [
+        "packages/artboard/src/agent/surface.test.ts › design surface applies catalog ops and undoes the run as one step",
+        "e2e/web/agent-editors.spec.ts › the dock describes, restyles and fills a design, then undoes it"
+      ],
+      "status": "covered",
+      "note": "the tool itself (batch, atomicity, one undo step); each op has its own op.* entry"
+    },
+    {
+      "id": "tool.design_check",
+      "surface": "ai-tool",
+      "defined": "packages/artboard/src/agent/surface.ts",
+      "tests": [
+        "packages/artboard/src/agent/render.test.ts › design_check returns findings and an overlay picture",
+        "packages/artboard/src/agent/render.test.ts › design_check restores the run's snapshot as one undoable step"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "tool.design_read",
+      "surface": "ai-tool",
+      "defined": "packages/artboard/src/agent/surface.ts",
+      "tests": [
+        "packages/artboard/src/agent/surface-ops.test.ts › design_read shows what the ops change",
+        "packages/artboard/src/agent/surface-tools.test.ts › gives the page in view in full and an index of the others"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "tool.export_video",
+      "surface": "ai-tool",
+      "defined": "packages/artboard/src/agent/surface.ts",
+      "tests": [
+        "packages/artboard/src/agent/video-ops.test.ts › the agent's export asks before it starts"
+      ],
+      "status": "covered",
+      "note": "opens the Export dialog preset; the export itself is the video area"
+    },
+    {
+      "id": "tool.guide",
+      "surface": "ai-tool",
+      "defined": "packages/artboard/src/agent/surface.ts",
+      "tests": [
+        "packages/artboard/src/agent/surface-tools.test.ts › the context names the document's fonts and guide fonts lists the families"
+      ],
+      "status": "covered",
+      "note": "checks the guide text returned for a topic"
+    },
+    {
+      "id": "tool.measure_text",
+      "surface": "ai-tool",
+      "defined": "packages/artboard/src/agent/surface.ts",
+      "tests": [
+        "packages/artboard/src/agent/surface-tools.test.ts › measure_text measures a text's lines and height at a width"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "tool.picture_replace",
+      "surface": "ai-tool",
+      "defined": "packages/artboard/src/agent/surface.ts",
+      "tests": [
+        "packages/artboard/src/agent/surface-tools.test.ts › picture_replace puts a library picture into a frame"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "tool.picture_search",
+      "surface": "ai-tool",
+      "defined": "packages/artboard/src/agent/surface.ts",
+      "tests": [
+        "packages/artboard/src/agent/surface-tools.test.ts › picture_search finds library pictures by subject and for a frame"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "tool.render",
+      "surface": "ai-tool",
+      "defined": "packages/artboard/src/agent/surface.ts",
+      "tests": [
+        "packages/artboard/src/agent/render.test.ts › render draws the current slide at the default size",
+        "packages/artboard/src/agent/render.test.ts › render draws the listed pages at the asked scale"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "tool.restyle_design",
+      "surface": "ai-tool",
+      "defined": "packages/artboard/src/agent/surface.ts",
+      "tests": [
+        "packages/artboard/src/agent/surface-styles.test.ts › restyle_design with items changes them in one undo step",
+        "packages/artboard/src/agent/surface.test.ts › design surface restyles and fills content"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "tool.set_slide_notes",
+      "surface": "ai-tool",
+      "defined": "packages/artboard/src/agent/surface.ts",
+      "tests": [
+        "packages/artboard/src/agent/surface.test.ts › slides surface adds a slide from a layout and writes notes"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "tool.style_prompt",
+      "surface": "ai-tool",
+      "defined": "packages/artboard/src/agent/surface.ts",
+      "tests": [
+        "packages/artboard/src/agent/surface-styles.test.ts › style_prompt reads a localized AI prompt without changing the document",
+        "e2e/web/style-ai.spec.ts › the AI reads a style prompt only when asked"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "tool.svg_asset_insert",
+      "surface": "ai-tool",
+      "defined": "packages/artboard/src/agent/surface.ts",
+      "tests": [
+        "packages/artboard/src/agent/svg-assets-tools.test.ts › svg_asset_insert places an asset as one undo step",
+        "packages/artboard/src/agent/svg-assets-tools.test.ts › svg_asset_insert puts an asset into an image element"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "tool.svg_asset_search",
+      "surface": "ai-tool",
+      "defined": "packages/artboard/src/agent/surface.ts",
+      "tests": [
+        "packages/artboard/src/agent/svg-assets-tools.test.ts › svg_asset_search finds assets by name and tag"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "tool.template_search",
+      "surface": "ai-tool",
+      "defined": "packages/artboard/src/agent/surface.ts",
+      "tests": [
+        "packages/artboard/src/agent/surface-templates.test.ts › the agent searches templates and applies one keeping the content"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "tool.write_content",
+      "surface": "ai-tool",
+      "defined": "packages/artboard/src/agent/surface.ts",
+      "tests": [
+        "packages/artboard/src/agent/surface-templates.test.ts › a deck generated from a topic is content applied to a template",
+        "packages/artboard/src/agent/surface-styles.test.ts › write_content keeps the document's design items in one undo step"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "tool.write_design",
+      "surface": "ai-tool",
+      "defined": "packages/artboard/src/agent/surface.ts",
+      "tests": [
+        "packages/artboard/src/agent/surface.test.ts › AI design generation produces a schema-valid document",
+        "packages/artboard/src/agent/surface.test.ts › write_design keeps the ids the model gave its elements"
+      ],
+      "status": "covered"
+    }
+  ]
+}
