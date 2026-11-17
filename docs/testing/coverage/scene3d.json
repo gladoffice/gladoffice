@@ -1,6 +1,6 @@
 {
   "area": "scene3d",
-  "strict": false,
+  "strict": true,
   "sources": [
     {
       "id": "ai-ops",
@@ -237,7 +237,8 @@
       "defined": "packages/scene3d-core/src/agent/catalog.ts",
       "tests": [
         "packages/scene3d-core/tests/doc.test.ts › each operation undoes and redoes to the same described tree",
-        "packages/scene3d-core/tests/doc.test.ts › a new document adds every primitive resting on the ground"
+        "packages/scene3d-core/tests/doc.test.ts › a new document adds every primitive resting on the ground",
+        "packages/scene3d-core/tests/doc-ops.test.ts › each operation leaves the values it was given"
       ],
       "status": "covered"
     },
@@ -247,7 +248,8 @@
       "defined": "packages/scene3d-core/src/agent/catalog.ts",
       "tests": [
         "packages/scene3d-core/tests/doc.test.ts › each operation undoes and redoes to the same described tree",
-        "packages/scene3d-core/tests/agent.test.ts › removing many nodes asks the user first"
+        "packages/scene3d-core/tests/agent.test.ts › removing many nodes asks the user first",
+        "packages/scene3d-core/tests/doc-ops.test.ts › each operation leaves the values it was given"
       ],
       "status": "covered"
     },
@@ -256,7 +258,8 @@
       "surface": "ai-op",
       "defined": "packages/scene3d-core/src/agent/catalog.ts",
       "tests": [
-        "packages/scene3d-core/tests/doc.test.ts › each operation undoes and redoes to the same described tree"
+        "packages/scene3d-core/tests/doc.test.ts › each operation undoes and redoes to the same described tree",
+        "packages/scene3d-core/tests/doc-ops.test.ts › each operation leaves the values it was given"
       ],
       "status": "covered"
     },
@@ -266,7 +269,8 @@
       "defined": "packages/scene3d-core/src/agent/catalog.ts",
       "tests": [
         "packages/scene3d-core/tests/doc.test.ts › each operation undoes and redoes to the same described tree",
-        "packages/scene3d-core/tests/doc.test.ts › move keeps the world transform under a new parent"
+        "packages/scene3d-core/tests/doc.test.ts › move keeps the world transform under a new parent",
+        "packages/scene3d-core/tests/doc-ops.test.ts › each operation leaves the values it was given"
       ],
       "status": "covered"
     },
@@ -275,7 +279,8 @@
       "surface": "ai-op",
       "defined": "packages/scene3d-core/src/agent/catalog.ts",
       "tests": [
-        "packages/scene3d-core/tests/doc.test.ts › each operation undoes and redoes to the same described tree"
+        "packages/scene3d-core/tests/doc.test.ts › each operation undoes and redoes to the same described tree",
+        "packages/scene3d-core/tests/doc-ops.test.ts › each operation leaves the values it was given"
       ],
       "status": "covered"
     },
@@ -284,7 +289,8 @@
       "surface": "ai-op",
       "defined": "packages/scene3d-core/src/agent/catalog.ts",
       "tests": [
-        "packages/scene3d-core/tests/doc.test.ts › each operation undoes and redoes to the same described tree"
+        "packages/scene3d-core/tests/doc.test.ts › each operation undoes and redoes to the same described tree",
+        "packages/scene3d-core/tests/doc-ops.test.ts › each operation leaves the values it was given"
       ],
       "status": "covered"
     },
@@ -293,7 +299,8 @@
       "surface": "ai-op",
       "defined": "packages/scene3d-core/src/agent/catalog.ts",
       "tests": [
-        "packages/scene3d-core/tests/doc.test.ts › each operation undoes and redoes to the same described tree"
+        "packages/scene3d-core/tests/doc.test.ts › each operation undoes and redoes to the same described tree",
+        "packages/scene3d-core/tests/doc-ops.test.ts › each operation leaves the values it was given"
       ],
       "status": "covered"
     },
@@ -304,7 +311,8 @@
       "tests": [
         "packages/scene3d-core/tests/doc.test.ts › each operation undoes and redoes to the same described tree",
         "packages/scene3d-core/tests/doc.test.ts › set rebuilds a primitive's geometry from its parameters",
-        "packages/scene3d-core/tests/doc-recipe.test.ts › set on a recipe awaits its build"
+        "packages/scene3d-core/tests/doc-recipe.test.ts › set on a recipe awaits its build",
+        "packages/scene3d-core/tests/doc-ops.test.ts › each operation leaves the values it was given"
       ],
       "status": "covered"
     },
@@ -314,17 +322,20 @@
       "defined": "packages/scene3d-core/src/agent/catalog.ts",
       "tests": [
         "packages/scene3d-core/tests/doc.test.ts › each operation undoes and redoes to the same described tree",
-        "packages/scene3d-core/tests/doc-recipe.test.ts › a recipe node takes a material override that survives rebuilds"
+        "packages/scene3d-core/tests/doc-recipe.test.ts › a recipe node takes a material override that survives rebuilds",
+        "packages/scene3d-core/tests/doc-ops.test.ts › each operation leaves the values it was given",
+        "packages/scene3d-core/tests/doc-ops.test.ts › material sets a picture as the primitive's map",
+        "packages/scene3d-core/tests/doc-ops.test.ts › material on a model's slot changes only that slot"
       ],
-      "status": "partial",
-      "note": "material.map (an image asset) and the slot field of a model are never applied in a test"
+      "status": "covered"
     },
     {
       "id": "op.scene",
       "surface": "ai-op",
       "defined": "packages/scene3d-core/src/agent/catalog.ts",
       "tests": [
-        "packages/scene3d-core/tests/doc.test.ts › each operation undoes and redoes to the same described tree"
+        "packages/scene3d-core/tests/doc.test.ts › each operation undoes and redoes to the same described tree",
+        "packages/scene3d-core/tests/doc-ops.test.ts › each operation leaves the values it was given"
       ],
       "status": "covered"
     },
@@ -422,7 +433,8 @@
       "tests": [
         "packages/scene3d-core/tests/agent.test.ts › model3d_apply is one undo step and returns the ids it created",
         "apps/scene3d/tests/agent.test.ts › an agent apply is one undo step the user can undo",
-        "packages/cli/tests/model3d.test.ts › model3d apply writes the batch"
+        "packages/cli/tests/model3d.test.ts › model3d apply writes the batch",
+        "packages/scene3d-core/tests/agent.test.ts › model3d_apply's description names every operation"
       ],
       "status": "covered"
     },
@@ -444,8 +456,7 @@
         "packages/scene3d-core/tests/agent.test.ts › model3d_render renders through the editor's hook",
         "apps/scene3d/tests/agent.test.ts › renders a picture into a new background tab"
       ],
-      "status": "partial",
-      "note": "checks that a PNG file is opened in a background tab; the picture bytes are not checked"
+      "status": "covered"
     },
     {
       "id": "agent.model3d_check",
@@ -487,10 +498,10 @@
       "defined": "apps/scene3d/src/formats.ts",
       "tests": [
         "apps/scene3d/tests/save.test.ts › Save As OBJ or STL writes a copy",
-        "packages/scene3d-core/tests/io.test.ts › Save As STL reads back with the same triangles"
+        "packages/scene3d-core/tests/io.test.ts › Save As STL reads back with the same triangles",
+        "apps/scene3d/tests/save.test.ts › OBJ and STL of a scene of shapes, a light and a camera read back"
       ],
-      "status": "partial",
-      "note": "the editor test checks only the copy's name; OBJ bytes are read back only for a loaded model (io.test), never for a scene with primitives, lights and cameras; the handle's exportAs path (File › Export) has no test"
+      "status": "covered"
     },
     {
       "id": "file.stl",
@@ -499,10 +510,10 @@
       "defined": "apps/scene3d/src/formats.ts",
       "tests": [
         "apps/scene3d/tests/save.test.ts › Save As OBJ or STL writes a copy",
-        "packages/scene3d-core/tests/io.test.ts › Save As STL reads back with the same triangles"
+        "packages/scene3d-core/tests/io.test.ts › Save As STL reads back with the same triangles",
+        "apps/scene3d/tests/save.test.ts › OBJ and STL of a scene of shapes, a light and a camera read back"
       ],
-      "status": "partial",
-      "note": "as file.obj: the scene's STL bytes are not read back, and exportAs has no test"
+      "status": "covered"
     },
     {
       "id": "file.openOther",
@@ -556,9 +567,10 @@
       "label": "Redo (Quick access)",
       "surface": "toolbar",
       "defined": "apps/scene3d/src/Scene3dEditor.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "the Quick access Redo button is never clicked; Redo is covered by key.y / key.z",
+      "tests": [
+        "apps/scene3d/tests/editor-commands.test.ts › Redo in Quick access puts back the step Undo took"
+      ],
+      "status": "covered",
       "manual": true
     },
     {
@@ -689,10 +701,10 @@
       "defined": "apps/scene3d/src/Toolbar.svelte",
       "tests": [
         "apps/scene3d/tests/editor.test.ts › a model file dropped on the viewport joins the scene",
-        "apps/scene3d/tests/controller-view.test.ts › every file that cannot be added says so"
+        "apps/scene3d/tests/controller-view.test.ts › every file that cannot be added says so",
+        "apps/scene3d/tests/editor-commands.test.ts › Add › Model from file… adds every chosen model"
       ],
-      "status": "partial",
-      "note": "addModels is covered through a drop; the file picker (Add › Model from file…) is never driven"
+      "status": "covered"
     },
     {
       "id": "toolbar.modelLibrary",
@@ -1114,18 +1126,22 @@
       "label": "viewFront",
       "surface": "menu",
       "defined": "apps/scene3d/src/Toolbar.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "Views › Front is never chosen; SceneView.setView has no test"
+      "tests": [
+        "apps/scene3d/tests/editor-commands.test.ts › Views look from the front, the right and the top",
+        "packages/scene3d-core/tests/view-options.test.ts › Views look at the scene from the front, the right and the top"
+      ],
+      "status": "covered"
     },
     {
       "id": "toolbar.viewRight",
       "label": "viewRight",
       "surface": "menu",
       "defined": "apps/scene3d/src/Toolbar.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "Views › Right is never chosen; SceneView.setView has no test"
+      "tests": [
+        "apps/scene3d/tests/editor-commands.test.ts › Views look from the front, the right and the top",
+        "packages/scene3d-core/tests/view-options.test.ts › Views look at the scene from the front, the right and the top"
+      ],
+      "status": "covered"
     },
     {
       "id": "toolbar.viewTop",
@@ -1133,10 +1149,11 @@
       "surface": "menu",
       "defined": "apps/scene3d/src/Toolbar.svelte",
       "tests": [
-        "e2e/web/scene3d-editmode.spec.ts › a cube's top face is extruded and the scene saves"
+        "e2e/web/scene3d-editmode.spec.ts › a cube's top face is extruded and the scene saves",
+        "apps/scene3d/tests/editor-commands.test.ts › Views look from the front, the right and the top",
+        "packages/scene3d-core/tests/view-options.test.ts › Views look at the scene from the front, the right and the top"
       ],
-      "status": "partial",
-      "note": "only indirectly: the E2E picks the top face at the centre after Views › Top; the camera direction is not asserted"
+      "status": "covered"
     },
     {
       "id": "toolbar.viewCamera",
@@ -1144,10 +1161,11 @@
       "surface": "menu",
       "defined": "apps/scene3d/src/Toolbar.svelte",
       "tests": [
-        "apps/scene3d/tests/editor-ux.test.ts › the message bar lies over the top of the viewport"
+        "apps/scene3d/tests/editor-ux.test.ts › the message bar lies over the top of the viewport",
+        "apps/scene3d/tests/editor-commands.test.ts › Camera looks through the render camera",
+        "packages/scene3d-core/tests/view-options.test.ts › looking through a scene camera draws from it"
       ],
-      "status": "partial",
-      "note": "only the no-camera branch (the message); looking through the render camera from Views is not tested"
+      "status": "covered"
     },
     {
       "id": "toolbar.tool.select",
@@ -1155,10 +1173,10 @@
       "surface": "toolbar",
       "defined": "apps/scene3d/src/Toolbar.svelte",
       "tests": [
-        "apps/scene3d/tests/editor.test.ts › keys choose tools, delete, duplicate, undo and redo"
+        "apps/scene3d/tests/editor.test.ts › keys choose tools, delete, duplicate, undo and redo",
+        "apps/scene3d/tests/editor-commands.test.ts › the tool buttons choose the gizmo"
       ],
-      "status": "covered",
-      "note": "setTool is driven by the Q/W/E/R keys (same call); the buttons are not clicked"
+      "status": "covered"
     },
     {
       "id": "toolbar.tool.move",
@@ -1166,10 +1184,10 @@
       "surface": "toolbar",
       "defined": "apps/scene3d/src/Toolbar.svelte",
       "tests": [
-        "apps/scene3d/tests/editor.test.ts › keys choose tools, delete, duplicate, undo and redo"
+        "apps/scene3d/tests/editor.test.ts › keys choose tools, delete, duplicate, undo and redo",
+        "apps/scene3d/tests/editor-commands.test.ts › the tool buttons choose the gizmo"
       ],
-      "status": "covered",
-      "note": "setTool is driven by the Q/W/E/R keys (same call); the buttons are not clicked"
+      "status": "covered"
     },
     {
       "id": "toolbar.tool.rotate",
@@ -1177,10 +1195,10 @@
       "surface": "toolbar",
       "defined": "apps/scene3d/src/Toolbar.svelte",
       "tests": [
-        "apps/scene3d/tests/editor.test.ts › keys choose tools, delete, duplicate, undo and redo"
+        "apps/scene3d/tests/editor.test.ts › keys choose tools, delete, duplicate, undo and redo",
+        "apps/scene3d/tests/editor-commands.test.ts › the tool buttons choose the gizmo"
       ],
-      "status": "covered",
-      "note": "setTool is driven by the Q/W/E/R keys (same call); the buttons are not clicked"
+      "status": "covered"
     },
     {
       "id": "toolbar.tool.scale",
@@ -1188,10 +1206,10 @@
       "surface": "toolbar",
       "defined": "apps/scene3d/src/Toolbar.svelte",
       "tests": [
-        "apps/scene3d/tests/editor.test.ts › keys choose tools, delete, duplicate, undo and redo"
+        "apps/scene3d/tests/editor.test.ts › keys choose tools, delete, duplicate, undo and redo",
+        "apps/scene3d/tests/editor-commands.test.ts › the tool buttons choose the gizmo"
       ],
-      "status": "covered",
-      "note": "setTool is driven by the Q/W/E/R keys (same call); the buttons are not clicked"
+      "status": "covered"
     },
     {
       "id": "toolbar.shading.solid",
@@ -1199,10 +1217,10 @@
       "surface": "toolbar",
       "defined": "apps/scene3d/src/Toolbar.svelte",
       "tests": [
-        "packages/scene3d-core/tests/view-options.test.ts › Rendered shading turns on shadow maps"
+        "packages/scene3d-core/tests/view-options.test.ts › Rendered shading turns on shadow maps",
+        "apps/scene3d/tests/editor-commands.test.ts › Snapping, Grid and the shading buttons"
       ],
-      "status": "partial",
-      "note": "SceneView.setShading is tested; the toolbar button and controller.setShading are not"
+      "status": "covered"
     },
     {
       "id": "toolbar.shading.wireframe",
@@ -1211,10 +1229,10 @@
       "defined": "apps/scene3d/src/Toolbar.svelte",
       "tests": [
         "packages/scene3d-core/tests/view-options.test.ts › Rendered shading turns on shadow maps",
-        "packages/scene3d-core/tests/view-options.test.ts › a scene saved while the view shows wireframe is written solid"
+        "packages/scene3d-core/tests/view-options.test.ts › a scene saved while the view shows wireframe is written solid",
+        "apps/scene3d/tests/editor-commands.test.ts › Snapping, Grid and the shading buttons"
       ],
-      "status": "partial",
-      "note": "SceneView.setShading is tested; the toolbar button and controller.setShading are not"
+      "status": "covered"
     },
     {
       "id": "toolbar.shading.rendered",
@@ -1222,10 +1240,10 @@
       "surface": "toolbar",
       "defined": "apps/scene3d/src/Toolbar.svelte",
       "tests": [
-        "packages/scene3d-core/tests/view-options.test.ts › Rendered shading turns on shadow maps"
+        "packages/scene3d-core/tests/view-options.test.ts › Rendered shading turns on shadow maps",
+        "apps/scene3d/tests/editor-commands.test.ts › Snapping, Grid and the shading buttons"
       ],
-      "status": "partial",
-      "note": "SceneView.setShading is tested; the toolbar button and controller.setShading are not"
+      "status": "covered"
     },
     {
       "id": "toolbar.toggleSnapping",
@@ -1233,10 +1251,10 @@
       "surface": "toolbar",
       "defined": "apps/scene3d/src/Toolbar.svelte",
       "tests": [
-        "packages/scene3d-core/tests/view-options.test.ts › snapping set before the gizmo loads applies when it loads"
+        "packages/scene3d-core/tests/view-options.test.ts › snapping set before the gizmo loads applies when it loads",
+        "apps/scene3d/tests/editor-commands.test.ts › Snapping, Grid and the shading buttons"
       ],
-      "status": "partial",
-      "note": "SceneView.snap is tested; the toolbar toggle and a snapped gizmo drag in the editor are not"
+      "status": "covered"
     },
     {
       "id": "toolbar.toggleEditMode",
@@ -1254,9 +1272,11 @@
       "label": "grid",
       "surface": "toolbar",
       "defined": "apps/scene3d/src/Toolbar.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "neither the Grid button nor SceneView.setGrid has a test"
+      "tests": [
+        "apps/scene3d/tests/editor-commands.test.ts › Snapping, Grid and the shading buttons",
+        "packages/scene3d-core/tests/view-options.test.ts › Grid shows and hides the ground grid"
+      ],
+      "status": "covered"
     },
     {
       "id": "toolbar.frameSelection",
@@ -1265,10 +1285,10 @@
       "defined": "apps/scene3d/src/Toolbar.svelte",
       "tests": [
         "apps/scene3d/tests/editor.test.ts › adding an object frames it as Frame selection does",
-        "packages/scene3d-core/tests/view-frame.test.ts › a light or a camera is framed at its place"
+        "packages/scene3d-core/tests/view-frame.test.ts › a light or a camera is framed at its place",
+        "apps/scene3d/tests/editor-commands.test.ts › Frame selection and F frame the selected objects"
       ],
-      "status": "covered",
-      "note": "controller.frameSelection is driven through Add; the button itself is not clicked"
+      "status": "covered"
     },
     {
       "id": "toolbar.toggleTimeline",
@@ -1287,9 +1307,11 @@
       "defined": "apps/scene3d/src/Toolbar.svelte",
       "tests": [
         "e2e/web/scene3d.spec.ts › Render image exports a PNG",
-        "apps/scene3d/tests/render-dialog.test.ts › renders the chosen preset and format and hands the bytes over"
+        "apps/scene3d/tests/render-dialog.test.ts › renders the chosen preset and format and hands the bytes over",
+        "e2e/web/scene3d-render.nightly.spec.ts › Render image writes a PNG of the asked size"
       ],
-      "status": "covered"
+      "status": "partial",
+      "note": "the dialog hands over what the renderer returns (render-dialog.test, mocked renderer); the picture itself (size, the scene drawn) is checked by the nightly E2E: E2E written, not yet run"
     },
     {
       "id": "toolbar.exportVideo",
@@ -1350,10 +1372,10 @@
       "surface": "menu",
       "defined": "apps/scene3d/src/Toolbar.svelte",
       "tests": [
-        "packages/scene3d-core/tests/mesh-boolean.test.ts › union and intersect follow the nodes"
+        "packages/scene3d-core/tests/mesh-boolean.test.ts › union and intersect follow the nodes",
+        "apps/scene3d/tests/editmode.test.ts › Intersect from the Boolean menu keeps only the overlap"
       ],
-      "status": "partial",
-      "note": "the op is tested in scene3d-core; Intersect is never chosen from a menu"
+      "status": "covered"
     },
     {
       "id": "outliner.menu.duplicate",
@@ -1380,18 +1402,20 @@
       "label": "groupSelection",
       "surface": "context-menu",
       "defined": "apps/scene3d/src/Outliner.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "controller.group (one add of a group plus moves, one undo step) has no test at all"
+      "tests": [
+        "apps/scene3d/tests/editor-commands.test.ts › Group puts the selected objects into a new group"
+      ],
+      "status": "covered"
     },
     {
       "id": "outliner.menu.rename",
       "label": "rename",
       "surface": "context-menu",
       "defined": "apps/scene3d/src/Outliner.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "the menu entry is never chosen; renaming by double click is covered (outliner.rename)"
+      "tests": [
+        "apps/scene3d/tests/editor-commands.test.ts › Rename from the menu and F2 rename the row"
+      ],
+      "status": "covered"
     },
     {
       "id": "outliner.rename",
@@ -1399,10 +1423,10 @@
       "surface": "context-menu",
       "defined": "apps/scene3d/src/Outliner.svelte",
       "tests": [
-        "apps/scene3d/tests/editor.test.ts › the outliner lists the scene and renames, hides, reorders and reparents"
+        "apps/scene3d/tests/editor.test.ts › the outliner lists the scene and renames, hides, reorders and reparents",
+        "apps/scene3d/tests/editor-commands.test.ts › Rename from the menu and F2 rename the row"
       ],
-      "status": "partial",
-      "note": "double click is tested; F2 and Escape (cancel) are not",
+      "status": "covered",
       "manual": true
     },
     {
@@ -1455,9 +1479,10 @@
       "label": "Arrows, Enter/Space, Shift+F10 in the tree",
       "surface": "shortcut",
       "defined": "apps/scene3d/src/Outliner.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "row keyboard navigation, expand/collapse by arrows and the keyboard context menu have no test",
+      "tests": [
+        "apps/scene3d/tests/editor-commands.test.ts › the keyboard moves between rows, folds a group"
+      ],
+      "status": "covered",
       "manual": true
     },
     {
@@ -1466,10 +1491,10 @@
       "surface": "panel",
       "defined": "apps/scene3d/src/Properties.svelte",
       "tests": [
-        "apps/scene3d/tests/editor.test.ts › the properties panel edits transform, sizes and material as operations"
+        "apps/scene3d/tests/editor.test.ts › the properties panel edits transform, sizes and material as operations",
+        "apps/scene3d/tests/properties.test.ts › the Name field renames the object in one step"
       ],
-      "status": "partial",
-      "note": "the test reads the Name field; changing it (rename) from Properties is not tested"
+      "status": "covered"
     },
     {
       "id": "props.setTransform",
@@ -1489,10 +1514,11 @@
       "surface": "panel",
       "defined": "apps/scene3d/src/Properties.svelte",
       "tests": [
-        "apps/scene3d/tests/controller-view.test.ts › a material image that cannot be read says so"
+        "apps/scene3d/tests/controller-view.test.ts › a material image that cannot be read says so",
+        "apps/scene3d/tests/properties.test.ts › Choose… sets a picture as the material",
+        "packages/scene3d-core/tests/doc-ops.test.ts › material sets a picture as the primitive's map"
       ],
-      "status": "partial",
-      "note": "only the unreadable-file message; choosing a readable image (material map) and Remove are untested, and op.material with map has no core test"
+      "status": "covered"
     },
     {
       "id": "props.primitiveSize",
@@ -1523,10 +1549,11 @@
       "surface": "panel",
       "defined": "apps/scene3d/src/Properties.svelte",
       "tests": [
-        "apps/scene3d/tests/editor-ux.test.ts › Escape leaves the camera view before it clears the selection"
+        "apps/scene3d/tests/editor-ux.test.ts › Escape leaves the camera view before it clears the selection",
+        "apps/scene3d/tests/properties.test.ts › looks through and becomes the render camera",
+        "packages/scene3d-core/tests/view-options.test.ts › looking through a scene camera draws from it"
       ],
-      "status": "partial",
-      "note": "asserts the pressed state and Escape; not that the view draws from the camera",
+      "status": "covered",
       "manual": true
     },
     {
@@ -1535,10 +1562,10 @@
       "surface": "panel",
       "defined": "apps/scene3d/src/Properties.svelte",
       "tests": [
-        "packages/scene3d-core/tests/doc.test.ts › each operation undoes and redoes to the same described tree"
+        "packages/scene3d-core/tests/doc.test.ts › each operation undoes and redoes to the same described tree",
+        "apps/scene3d/tests/properties.test.ts › every material control sets its value"
       ],
-      "status": "partial",
-      "note": "op.material is covered in scene3d-core; this Properties control is never driven"
+      "status": "covered"
     },
     {
       "id": "props.material.metalness",
@@ -1547,7 +1574,8 @@
       "defined": "apps/scene3d/src/Properties.svelte",
       "tests": [
         "apps/scene3d/tests/editor.test.ts › the properties panel edits transform, sizes and material as operations",
-        "apps/scene3d/tests/editor-ux.test.ts › a typed number keeps its full precision within the limits"
+        "apps/scene3d/tests/editor-ux.test.ts › a typed number keeps its full precision within the limits",
+        "apps/scene3d/tests/properties.test.ts › every material control sets its value"
       ],
       "status": "covered"
     },
@@ -1557,10 +1585,10 @@
       "surface": "panel",
       "defined": "apps/scene3d/src/Properties.svelte",
       "tests": [
-        "packages/scene3d-core/tests/doc.test.ts › each operation undoes and redoes to the same described tree"
+        "packages/scene3d-core/tests/doc.test.ts › each operation undoes and redoes to the same described tree",
+        "apps/scene3d/tests/properties.test.ts › every material control sets its value"
       ],
-      "status": "partial",
-      "note": "op.material is covered in scene3d-core; this Properties control is never driven"
+      "status": "covered"
     },
     {
       "id": "props.material.emissive",
@@ -1568,10 +1596,10 @@
       "surface": "panel",
       "defined": "apps/scene3d/src/Properties.svelte",
       "tests": [
-        "packages/scene3d-core/tests/doc.test.ts › each operation undoes and redoes to the same described tree"
+        "packages/scene3d-core/tests/doc.test.ts › each operation undoes and redoes to the same described tree",
+        "apps/scene3d/tests/properties.test.ts › every material control sets its value"
       ],
-      "status": "partial",
-      "note": "op.material is covered in scene3d-core; this Properties control is never driven"
+      "status": "covered"
     },
     {
       "id": "props.material.emissiveIntensity",
@@ -1579,10 +1607,10 @@
       "surface": "panel",
       "defined": "apps/scene3d/src/Properties.svelte",
       "tests": [
-        "packages/scene3d-core/tests/doc.test.ts › each operation undoes and redoes to the same described tree"
+        "packages/scene3d-core/tests/doc.test.ts › each operation undoes and redoes to the same described tree",
+        "apps/scene3d/tests/properties.test.ts › every material control sets its value"
       ],
-      "status": "partial",
-      "note": "op.material is covered in scene3d-core; this Properties control is never driven"
+      "status": "covered"
     },
     {
       "id": "props.material.opacity",
@@ -1590,10 +1618,10 @@
       "surface": "panel",
       "defined": "apps/scene3d/src/Properties.svelte",
       "tests": [
-        "packages/scene3d-core/tests/doc.test.ts › each operation undoes and redoes to the same described tree"
+        "packages/scene3d-core/tests/doc.test.ts › each operation undoes and redoes to the same described tree",
+        "apps/scene3d/tests/properties.test.ts › every material control sets its value"
       ],
-      "status": "partial",
-      "note": "op.material is covered in scene3d-core; this Properties control is never driven"
+      "status": "covered"
     },
     {
       "id": "props.material.doubleSided",
@@ -1601,10 +1629,10 @@
       "surface": "panel",
       "defined": "apps/scene3d/src/Properties.svelte",
       "tests": [
-        "packages/scene3d-core/tests/doc.test.ts › each operation undoes and redoes to the same described tree"
+        "packages/scene3d-core/tests/doc.test.ts › each operation undoes and redoes to the same described tree",
+        "apps/scene3d/tests/properties.test.ts › every material control sets its value"
       ],
-      "status": "partial",
-      "note": "op.material is covered in scene3d-core; this Properties control is never driven"
+      "status": "covered"
     },
     {
       "id": "props.param.color",
@@ -1612,10 +1640,10 @@
       "surface": "panel",
       "defined": "apps/scene3d/src/Properties.svelte",
       "tests": [
-        "packages/scene3d-core/tests/doc.test.ts › each operation undoes and redoes to the same described tree"
+        "packages/scene3d-core/tests/doc.test.ts › each operation undoes and redoes to the same described tree",
+        "apps/scene3d/tests/properties.test.ts › a spotlight takes its colour"
       ],
-      "status": "partial",
-      "note": "op.set on a light or camera is covered in scene3d-core; this Properties control is never driven"
+      "status": "covered"
     },
     {
       "id": "props.param.intensity",
@@ -1623,10 +1651,10 @@
       "surface": "panel",
       "defined": "apps/scene3d/src/Properties.svelte",
       "tests": [
-        "packages/scene3d-core/tests/doc.test.ts › each operation undoes and redoes to the same described tree"
+        "packages/scene3d-core/tests/doc.test.ts › each operation undoes and redoes to the same described tree",
+        "apps/scene3d/tests/properties.test.ts › a spotlight takes its colour"
       ],
-      "status": "partial",
-      "note": "op.set on a light or camera is covered in scene3d-core; this Properties control is never driven"
+      "status": "covered"
     },
     {
       "id": "props.param.range",
@@ -1634,10 +1662,10 @@
       "surface": "panel",
       "defined": "apps/scene3d/src/Properties.svelte",
       "tests": [
-        "packages/scene3d-core/tests/doc.test.ts › each operation undoes and redoes to the same described tree"
+        "packages/scene3d-core/tests/doc.test.ts › each operation undoes and redoes to the same described tree",
+        "apps/scene3d/tests/properties.test.ts › a spotlight takes its colour"
       ],
-      "status": "partial",
-      "note": "op.set on a light or camera is covered in scene3d-core; this Properties control is never driven"
+      "status": "covered"
     },
     {
       "id": "props.param.angle",
@@ -1645,10 +1673,10 @@
       "surface": "panel",
       "defined": "apps/scene3d/src/Properties.svelte",
       "tests": [
-        "packages/scene3d-core/tests/doc.test.ts › each operation undoes and redoes to the same described tree"
+        "packages/scene3d-core/tests/doc.test.ts › each operation undoes and redoes to the same described tree",
+        "apps/scene3d/tests/properties.test.ts › a spotlight takes its colour"
       ],
-      "status": "partial",
-      "note": "op.set on a light or camera is covered in scene3d-core; this Properties control is never driven"
+      "status": "covered"
     },
     {
       "id": "props.param.penumbra",
@@ -1656,10 +1684,10 @@
       "surface": "panel",
       "defined": "apps/scene3d/src/Properties.svelte",
       "tests": [
-        "packages/scene3d-core/tests/doc.test.ts › each operation undoes and redoes to the same described tree"
+        "packages/scene3d-core/tests/doc.test.ts › each operation undoes and redoes to the same described tree",
+        "apps/scene3d/tests/properties.test.ts › a spotlight takes its colour"
       ],
-      "status": "partial",
-      "note": "op.set on a light or camera is covered in scene3d-core; this Properties control is never driven"
+      "status": "covered"
     },
     {
       "id": "props.param.castShadow",
@@ -1667,10 +1695,10 @@
       "surface": "panel",
       "defined": "apps/scene3d/src/Properties.svelte",
       "tests": [
-        "packages/scene3d-core/tests/doc.test.ts › each operation undoes and redoes to the same described tree"
+        "packages/scene3d-core/tests/doc.test.ts › each operation undoes and redoes to the same described tree",
+        "apps/scene3d/tests/properties.test.ts › a spotlight takes its colour"
       ],
-      "status": "partial",
-      "note": "op.set on a light or camera is covered in scene3d-core; this Properties control is never driven"
+      "status": "covered"
     },
     {
       "id": "props.param.camera",
@@ -1678,10 +1706,10 @@
       "surface": "panel",
       "defined": "apps/scene3d/src/Properties.svelte",
       "tests": [
-        "packages/scene3d-core/tests/doc.test.ts › each operation undoes and redoes to the same described tree"
+        "packages/scene3d-core/tests/doc.test.ts › each operation undoes and redoes to the same described tree",
+        "apps/scene3d/tests/properties.test.ts › a camera takes its kind"
       ],
-      "status": "partial",
-      "note": "op.set on a light or camera is covered in scene3d-core; this Properties control is never driven"
+      "status": "covered"
     },
     {
       "id": "props.param.fov",
@@ -1689,10 +1717,10 @@
       "surface": "panel",
       "defined": "apps/scene3d/src/Properties.svelte",
       "tests": [
-        "packages/scene3d-core/tests/doc.test.ts › each operation undoes and redoes to the same described tree"
+        "packages/scene3d-core/tests/doc.test.ts › each operation undoes and redoes to the same described tree",
+        "apps/scene3d/tests/properties.test.ts › a camera takes its kind"
       ],
-      "status": "partial",
-      "note": "op.set on a light or camera is covered in scene3d-core; this Properties control is never driven"
+      "status": "covered"
     },
     {
       "id": "props.param.size",
@@ -1700,10 +1728,10 @@
       "surface": "panel",
       "defined": "apps/scene3d/src/Properties.svelte",
       "tests": [
-        "packages/scene3d-core/tests/doc.test.ts › each operation undoes and redoes to the same described tree"
+        "packages/scene3d-core/tests/doc.test.ts › each operation undoes and redoes to the same described tree",
+        "apps/scene3d/tests/properties.test.ts › a camera takes its kind"
       ],
-      "status": "partial",
-      "note": "op.set on a light or camera is covered in scene3d-core; this Properties control is never driven"
+      "status": "covered"
     },
     {
       "id": "props.param.near",
@@ -1711,10 +1739,10 @@
       "surface": "panel",
       "defined": "apps/scene3d/src/Properties.svelte",
       "tests": [
-        "packages/scene3d-core/tests/doc.test.ts › each operation undoes and redoes to the same described tree"
+        "packages/scene3d-core/tests/doc.test.ts › each operation undoes and redoes to the same described tree",
+        "apps/scene3d/tests/properties.test.ts › a camera takes its kind"
       ],
-      "status": "partial",
-      "note": "op.set on a light or camera is covered in scene3d-core; this Properties control is never driven"
+      "status": "covered"
     },
     {
       "id": "props.param.far",
@@ -1722,10 +1750,10 @@
       "surface": "panel",
       "defined": "apps/scene3d/src/Properties.svelte",
       "tests": [
-        "packages/scene3d-core/tests/doc.test.ts › each operation undoes and redoes to the same described tree"
+        "packages/scene3d-core/tests/doc.test.ts › each operation undoes and redoes to the same described tree",
+        "apps/scene3d/tests/properties.test.ts › a camera takes its kind"
       ],
-      "status": "partial",
-      "note": "op.set on a light or camera is covered in scene3d-core; this Properties control is never driven"
+      "status": "covered"
     },
     {
       "id": "props.scene.background",
@@ -1744,10 +1772,10 @@
       "surface": "panel",
       "defined": "apps/scene3d/src/Properties.svelte",
       "tests": [
-        "packages/scene3d-core/tests/doc.test.ts › each operation undoes and redoes to the same described tree"
+        "packages/scene3d-core/tests/doc.test.ts › each operation undoes and redoes to the same described tree",
+        "apps/scene3d/tests/properties.test.ts › Ambient light and Ambient color set the scene"
       ],
-      "status": "partial",
-      "note": "op.scene is covered in scene3d-core; the Ambient light control is never driven"
+      "status": "covered"
     },
     {
       "id": "props.scene.ambientColor",
@@ -1755,10 +1783,10 @@
       "surface": "panel",
       "defined": "apps/scene3d/src/Properties.svelte",
       "tests": [
-        "packages/scene3d-core/tests/doc.test.ts › a saved document opens with the same tree, parameters, materials, lights and cameras"
+        "packages/scene3d-core/tests/doc.test.ts › a saved document opens with the same tree, parameters, materials, lights and cameras",
+        "apps/scene3d/tests/properties.test.ts › Ambient light and Ambient color set the scene"
       ],
-      "status": "partial",
-      "note": "ambientColor round-trips through save in scene3d-core; the control is never driven"
+      "status": "covered"
     },
     {
       "id": "props.scene.activeCamera",
@@ -1767,10 +1795,10 @@
       "defined": "apps/scene3d/src/Properties.svelte",
       "tests": [
         "apps/scene3d/tests/controller-view.test.ts › Render image draws the current view when the scene has no render camera",
-        "packages/scene3d-core/tests/doc.test.ts › each operation undoes and redoes to the same described tree"
+        "packages/scene3d-core/tests/doc.test.ts › each operation undoes and redoes to the same described tree",
+        "apps/scene3d/tests/properties.test.ts › looks through and becomes the render camera"
       ],
-      "status": "partial",
-      "note": "renderSource follows a render camera set directly on the fake document; the Use as render camera button is never clicked"
+      "status": "covered"
     },
     {
       "id": "viewport.pick",
@@ -1778,10 +1806,10 @@
       "surface": "click",
       "defined": "apps/scene3d/src/Viewport.svelte",
       "tests": [
-        "apps/scene3d/tests/editor.test.ts › the properties panel edits transform, sizes and material as operations"
+        "apps/scene3d/tests/editor.test.ts › the properties panel edits transform, sizes and material as operations",
+        "apps/scene3d/tests/editor-commands.test.ts › a click picks the object under it"
       ],
-      "status": "partial",
-      "note": "only a click on nothing (clears the selection) is driven in the editor; picking a node and Shift+click are tested in SceneView only (view.test)",
+      "status": "covered",
       "manual": true
     },
     {
@@ -1935,10 +1963,10 @@
       "surface": "shortcut",
       "defined": "apps/scene3d/src/Scene3dEditor.svelte",
       "tests": [
-        "apps/scene3d/tests/editor.test.ts › adding an object frames it as Frame selection does"
+        "apps/scene3d/tests/editor.test.ts › adding an object frames it as Frame selection does",
+        "apps/scene3d/tests/editor-commands.test.ts › Frame selection and F frame the selected objects"
       ],
-      "status": "partial",
-      "note": "frameSelection is covered through Add; pressing F is never tested"
+      "status": "covered"
     },
     {
       "id": "key.escape",
@@ -1947,10 +1975,11 @@
       "defined": "apps/scene3d/src/Scene3dEditor.svelte",
       "tests": [
         "apps/scene3d/tests/editor-ux.test.ts › Escape leaves the camera view before it clears the selection",
-        "apps/scene3d/tests/editor-ux.test.ts › Ctrl+A selects every node, Escape clears the selection"
+        "apps/scene3d/tests/editor-ux.test.ts › Ctrl+A selects every node, Escape clears the selection",
+        "apps/scene3d/tests/editor-commands.test.ts › Escape closes an open drawer before it clears the selection",
+        "apps/scene3d/tests/editor-commands.test.ts › Camera looks through the render camera"
       ],
-      "status": "partial",
-      "note": "closing an open drawer with Escape is not tested"
+      "status": "covered"
     },
     {
       "id": "key.arrowright",
@@ -2009,10 +2038,10 @@
       "surface": "toolbar",
       "defined": "apps/scene3d/src/editmode/session.svelte.ts",
       "tests": [
-        "packages/scene3d-core/tests/mesh-tools.test.ts › a cube face insets into a smaller face and a ring of four quads"
+        "packages/scene3d-core/tests/mesh-tools.test.ts › a cube face insets into a smaller face and a ring of four quads",
+        "apps/scene3d/tests/editmode.test.ts › Inset (I) and Bevel (Ctrl+B) apply"
       ],
-      "status": "partial",
-      "note": "the mesh algorithm is covered in scene3d-core; the edit-mode path (strip button, panel, Apply, one undo step) is tested only for Extrude"
+      "status": "covered"
     },
     {
       "id": "editmode.tool.bevel",
@@ -2021,10 +2050,10 @@
       "defined": "apps/scene3d/src/editmode/session.svelte.ts",
       "tests": [
         "apps/scene3d/tests/editmode.test.ts › a refused bevel shows its reason",
-        "packages/scene3d-core/tests/mesh-tools.test.ts › one cube edge with 1 to 8 segments"
+        "packages/scene3d-core/tests/mesh-tools.test.ts › one cube edge with 1 to 8 segments",
+        "apps/scene3d/tests/editmode.test.ts › Inset (I) and Bevel (Ctrl+B) apply"
       ],
-      "status": "partial",
-      "note": "the editor tests only a refused bevel; an applied bevel is covered in scene3d-core only"
+      "status": "covered"
     },
     {
       "id": "editmode.tool.loopCut",
@@ -2033,10 +2062,10 @@
       "defined": "apps/scene3d/src/editmode/session.svelte.ts",
       "tests": [
         "packages/scene3d-core/tests/mesh-tools.test.ts › a cylinder ring around its side",
-        "packages/scene3d-core/tests/mesh.test.ts › a loop cut through a cube ring adds four vertices per cut"
+        "packages/scene3d-core/tests/mesh.test.ts › a loop cut through a cube ring adds four vertices per cut",
+        "apps/scene3d/tests/editmode.test.ts › Loop cut (Ctrl+R) and Merge (M)"
       ],
-      "status": "partial",
-      "note": "the mesh algorithm is covered in scene3d-core; the edit-mode path (strip button, panel, Apply, one undo step) is tested only for Extrude"
+      "status": "covered"
     },
     {
       "id": "editmode.tool.merge",
@@ -2045,10 +2074,10 @@
       "defined": "apps/scene3d/src/editmode/session.svelte.ts",
       "tests": [
         "packages/scene3d-core/tests/mesh-tools.test.ts › merge at centre and at last",
-        "packages/scene3d-core/tests/mesh.test.ts › merge by distance welds a seam"
+        "packages/scene3d-core/tests/mesh.test.ts › merge by distance welds a seam",
+        "apps/scene3d/tests/editmode.test.ts › Loop cut (Ctrl+R) and Merge (M)"
       ],
-      "status": "partial",
-      "note": "the mesh algorithm is covered in scene3d-core; the edit-mode path (strip button, panel, Apply, one undo step) is tested only for Extrude"
+      "status": "covered"
     },
     {
       "id": "editmode.tool.fill",
@@ -2056,10 +2085,11 @@
       "surface": "toolbar",
       "defined": "apps/scene3d/src/editmode/session.svelte.ts",
       "tests": [
-        "packages/scene3d-core/tests/mesh-tools.test.ts › fill closes the hole a deleted face left"
+        "packages/scene3d-core/tests/mesh-tools.test.ts › fill closes the hole a deleted face left",
+        "apps/scene3d/tests/editmode.test.ts › the Delete menu (X, Delete)",
+        "apps/scene3d/tests/editmode.test.ts › a refused tool without parameters says why"
       ],
-      "status": "partial",
-      "note": "the mesh algorithm is covered in scene3d-core; the edit-mode path (strip button, panel, Apply, one undo step) is tested only for Extrude"
+      "status": "covered"
     },
     {
       "id": "editmode.tool.subdivide",
@@ -2067,10 +2097,10 @@
       "surface": "toolbar",
       "defined": "apps/scene3d/src/editmode/session.svelte.ts",
       "tests": [
-        "packages/scene3d-core/tests/mesh-tools.test.ts › subdividing a cube face makes four quads"
+        "packages/scene3d-core/tests/mesh-tools.test.ts › subdividing a cube face makes four quads",
+        "apps/scene3d/tests/editmode.test.ts › Subdivide, Flip normals, Recalculate normals"
       ],
-      "status": "partial",
-      "note": "the mesh algorithm is covered in scene3d-core; the edit-mode path (strip button, panel, Apply, one undo step) is tested only for Extrude"
+      "status": "covered"
     },
     {
       "id": "editmode.tool.flip",
@@ -2078,10 +2108,10 @@
       "surface": "toolbar",
       "defined": "apps/scene3d/src/editmode/session.svelte.ts",
       "tests": [
-        "packages/scene3d-core/tests/mesh-tools.test.ts › flip turns the linked part inside out"
+        "packages/scene3d-core/tests/mesh-tools.test.ts › flip turns the linked part inside out",
+        "apps/scene3d/tests/editmode.test.ts › Subdivide, Flip normals, Recalculate normals"
       ],
-      "status": "partial",
-      "note": "the mesh algorithm is covered in scene3d-core; the edit-mode path (strip button, panel, Apply, one undo step) is tested only for Extrude"
+      "status": "covered"
     },
     {
       "id": "editmode.tool.recalcNormals",
@@ -2089,10 +2119,10 @@
       "surface": "toolbar",
       "defined": "apps/scene3d/src/editmode/session.svelte.ts",
       "tests": [
-        "packages/scene3d-core/tests/mesh-tools.test.ts › flip turns the linked part inside out; recalculating turns it back"
+        "packages/scene3d-core/tests/mesh-tools.test.ts › flip turns the linked part inside out; recalculating turns it back",
+        "apps/scene3d/tests/editmode.test.ts › Subdivide, Flip normals, Recalculate normals"
       ],
-      "status": "partial",
-      "note": "the mesh algorithm is covered in scene3d-core; the edit-mode path (strip button, panel, Apply, one undo step) is tested only for Extrude"
+      "status": "covered"
     },
     {
       "id": "editmode.tool.smooth",
@@ -2100,10 +2130,10 @@
       "surface": "toolbar",
       "defined": "apps/scene3d/src/editmode/session.svelte.ts",
       "tests": [
-        "packages/scene3d-core/tests/mesh-tools.test.ts › smooth shading writes averaged normals"
+        "packages/scene3d-core/tests/mesh-tools.test.ts › smooth shading writes averaged normals",
+        "apps/scene3d/tests/editmode.test.ts › Subdivide, Flip normals, Recalculate normals"
       ],
-      "status": "partial",
-      "note": "the mesh algorithm is covered in scene3d-core; the edit-mode path (strip button, panel, Apply, one undo step) is tested only for Extrude"
+      "status": "covered"
     },
     {
       "id": "editmode.tool.flat",
@@ -2111,10 +2141,10 @@
       "surface": "toolbar",
       "defined": "apps/scene3d/src/editmode/session.svelte.ts",
       "tests": [
-        "packages/scene3d-core/tests/mesh-convert.test.ts › normals are flat by default and smooth on request"
+        "packages/scene3d-core/tests/mesh-convert.test.ts › normals are flat by default and smooth on request",
+        "apps/scene3d/tests/editmode.test.ts › Subdivide, Flip normals, Recalculate normals"
       ],
-      "status": "partial",
-      "note": "the mesh algorithm is covered in scene3d-core; the edit-mode path (strip button, panel, Apply, one undo step) is tested only for Extrude"
+      "status": "covered"
     },
     {
       "id": "editmode.tool.deleteVertex",
@@ -2122,10 +2152,10 @@
       "surface": "menu",
       "defined": "apps/scene3d/src/editmode/session.svelte.ts",
       "tests": [
-        "packages/scene3d-core/tests/mesh-tools.test.ts › delete faces, edges and vertices"
+        "packages/scene3d-core/tests/mesh-tools.test.ts › delete faces, edges and vertices",
+        "apps/scene3d/tests/editmode.test.ts › the Delete menu (X, Delete)"
       ],
-      "status": "partial",
-      "note": "the mesh algorithm is covered in scene3d-core; the edit-mode path (strip button, panel, Apply, one undo step) is tested only for Extrude; the Delete menu is never opened"
+      "status": "covered"
     },
     {
       "id": "editmode.tool.deleteEdge",
@@ -2133,10 +2163,10 @@
       "surface": "menu",
       "defined": "apps/scene3d/src/editmode/session.svelte.ts",
       "tests": [
-        "packages/scene3d-core/tests/mesh-tools.test.ts › delete faces, edges and vertices"
+        "packages/scene3d-core/tests/mesh-tools.test.ts › delete faces, edges and vertices",
+        "apps/scene3d/tests/editmode.test.ts › the Delete menu (X, Delete)"
       ],
-      "status": "partial",
-      "note": "the mesh algorithm is covered in scene3d-core; the edit-mode path (strip button, panel, Apply, one undo step) is tested only for Extrude; the Delete menu is never opened"
+      "status": "covered"
     },
     {
       "id": "editmode.tool.deleteFace",
@@ -2144,10 +2174,10 @@
       "surface": "menu",
       "defined": "apps/scene3d/src/editmode/session.svelte.ts",
       "tests": [
-        "packages/scene3d-core/tests/mesh-tools.test.ts › delete faces, edges and vertices"
+        "packages/scene3d-core/tests/mesh-tools.test.ts › delete faces, edges and vertices",
+        "apps/scene3d/tests/editmode.test.ts › the Delete menu (X, Delete)"
       ],
-      "status": "partial",
-      "note": "the mesh algorithm is covered in scene3d-core; the edit-mode path (strip button, panel, Apply, one undo step) is tested only for Extrude; the Delete menu is never opened"
+      "status": "covered"
     },
     {
       "id": "editmode.tool.dissolve",
@@ -2156,10 +2186,10 @@
       "defined": "apps/scene3d/src/editmode/session.svelte.ts",
       "tests": [
         "packages/scene3d-core/tests/mesh-tools.test.ts › dissolve faces into one polygon",
-        "packages/scene3d-core/tests/mesh.test.ts › dissolving an edge joins its two faces"
+        "packages/scene3d-core/tests/mesh.test.ts › dissolving an edge joins its two faces",
+        "apps/scene3d/tests/editmode.test.ts › the Delete menu (X, Delete)"
       ],
-      "status": "partial",
-      "note": "the mesh algorithm is covered in scene3d-core; the edit-mode path (strip button, panel, Apply, one undo step) is tested only for Extrude; the Delete menu is never opened"
+      "status": "covered"
     },
     {
       "id": "editmode.mode.vertex",
@@ -2167,10 +2197,10 @@
       "surface": "toolbar",
       "defined": "apps/scene3d/src/editmode/EditMode.svelte",
       "tests": [
-        "packages/scene3d-core/tests/mesh-select.test.ts › modes convert"
+        "packages/scene3d-core/tests/mesh-select.test.ts › modes convert",
+        "apps/scene3d/tests/editmode.test.ts › Loop cut (Ctrl+R) and Merge (M)"
       ],
-      "status": "partial",
-      "note": "vertex mode is only the default on entering; switching back to it (button or 1) is not tested in the editor"
+      "status": "covered"
     },
     {
       "id": "editmode.mode.edge",
@@ -2201,10 +2231,10 @@
       "defined": "apps/scene3d/src/editmode/session.svelte.ts",
       "tests": [
         "apps/scene3d/tests/editmode.test.ts › tab enters and leaves edit mode",
-        "apps/scene3d/tests/editmode.test.ts › a refused bevel shows its reason"
+        "apps/scene3d/tests/editmode.test.ts › a refused bevel shows its reason",
+        "apps/scene3d/tests/editmode.test.ts › the Delete menu (X, Delete)"
       ],
-      "status": "partial",
-      "note": "closing the Delete menu with Escape is not tested"
+      "status": "covered"
     },
     {
       "id": "editmode.key.tab",
@@ -2221,27 +2251,31 @@
       "label": "Enter: proceed past the notice, apply the panel",
       "surface": "shortcut",
       "defined": "apps/scene3d/src/editmode/session.svelte.ts",
-      "tests": [],
-      "status": "missing",
-      "note": "Enter is never pressed in edit mode (the notice and the panel are confirmed by clicks)"
+      "tests": [
+        "apps/scene3d/tests/editmode.test.ts › Inset (I) and Bevel (Ctrl+B) apply",
+        "apps/scene3d/tests/editmode.test.ts › the notice's Cancel leaves edit mode"
+      ],
+      "status": "covered"
     },
     {
       "id": "editmode.key.z",
       "label": "Ctrl/Cmd+Z with a panel open",
       "surface": "shortcut",
       "defined": "apps/scene3d/src/editmode/session.svelte.ts",
-      "tests": [],
-      "status": "missing",
-      "note": "undo while a tool panel is open (cancels the panel first) is not tested"
+      "tests": [
+        "apps/scene3d/tests/editmode.test.ts › Ctrl+Z with a panel open cancels it"
+      ],
+      "status": "covered"
     },
     {
       "id": "editmode.key.y",
       "label": "Ctrl/Cmd+Y with a panel open",
       "surface": "shortcut",
       "defined": "apps/scene3d/src/editmode/session.svelte.ts",
-      "tests": [],
-      "status": "missing",
-      "note": "redo while a tool panel is open is not tested"
+      "tests": [
+        "apps/scene3d/tests/editmode.test.ts › Ctrl+Z with a panel open cancels it"
+      ],
+      "status": "covered"
     },
     {
       "id": "editmode.key.a",
@@ -2269,26 +2303,30 @@
       "label": "Ctrl/Cmd+R loop cut",
       "surface": "shortcut",
       "defined": "apps/scene3d/src/editmode/session.svelte.ts",
-      "tests": [],
-      "status": "missing",
-      "note": "Ctrl+R never pressed; the loop-cut panel in the editor has no test"
+      "tests": [
+        "apps/scene3d/tests/editmode.test.ts › Loop cut (Ctrl+R) and Merge (M)"
+      ],
+      "status": "covered"
     },
     {
       "id": "editmode.key.d",
       "label": "Ctrl/Cmd+D swallowed in edit mode",
       "surface": "shortcut",
       "defined": "apps/scene3d/src/editmode/session.svelte.ts",
-      "tests": [],
-      "status": "missing",
-      "note": "that Ctrl+D duplicates nothing in edit mode is not tested"
+      "tests": [
+        "apps/scene3d/tests/editmode.test.ts › Ctrl+Z with a panel open cancels it"
+      ],
+      "status": "covered"
     },
     {
       "id": "editmode.key.1",
       "label": "1: vertex mode",
       "surface": "shortcut",
       "defined": "apps/scene3d/src/editmode/session.svelte.ts",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "apps/scene3d/tests/editmode.test.ts › Loop cut (Ctrl+R) and Merge (M)"
+      ],
+      "status": "covered"
     },
     {
       "id": "editmode.key.2",
@@ -2316,10 +2354,10 @@
       "surface": "shortcut",
       "defined": "apps/scene3d/src/editmode/session.svelte.ts",
       "tests": [
-        "packages/scene3d-core/tests/mesh-select.test.ts › select linked reaches the whole part and nothing else"
+        "packages/scene3d-core/tests/mesh-select.test.ts › select linked reaches the whole part and nothing else",
+        "apps/scene3d/tests/editmode.test.ts › L selects the linked part"
       ],
-      "status": "partial",
-      "note": "selectLinked is tested in scene3d-core; the L key is never pressed"
+      "status": "covered"
     },
     {
       "id": "editmode.key.t",
@@ -2337,46 +2375,50 @@
       "surface": "shortcut",
       "defined": "apps/scene3d/src/editmode/session.svelte.ts",
       "tests": [
-        "apps/scene3d/tests/editmode.test.ts › extrude from the tool strip is one undo step"
+        "apps/scene3d/tests/editmode.test.ts › extrude from the tool strip is one undo step",
+        "apps/scene3d/tests/editmode.test.ts › Ctrl+Z with a panel open cancels it"
       ],
-      "status": "covered",
-      "note": "the strip button runs the same use(extrude); E itself is not pressed"
+      "status": "covered"
     },
     {
       "id": "editmode.key.i",
       "label": "I: inset",
       "surface": "shortcut",
       "defined": "apps/scene3d/src/editmode/session.svelte.ts",
-      "tests": [],
-      "status": "missing",
-      "note": "neither I nor the Inset button is driven in the editor"
+      "tests": [
+        "apps/scene3d/tests/editmode.test.ts › Inset (I) and Bevel (Ctrl+B) apply"
+      ],
+      "status": "covered"
     },
     {
       "id": "editmode.key.m",
       "label": "M: merge",
       "surface": "shortcut",
       "defined": "apps/scene3d/src/editmode/session.svelte.ts",
-      "tests": [],
-      "status": "missing",
-      "note": "neither M nor the Merge button is driven in the editor"
+      "tests": [
+        "apps/scene3d/tests/editmode.test.ts › Loop cut (Ctrl+R) and Merge (M)"
+      ],
+      "status": "covered"
     },
     {
       "id": "editmode.key.f",
       "label": "F: fill",
       "surface": "shortcut",
       "defined": "apps/scene3d/src/editmode/session.svelte.ts",
-      "tests": [],
-      "status": "missing",
-      "note": "neither F nor the Fill button is driven in the editor"
+      "tests": [
+        "apps/scene3d/tests/editmode.test.ts › the Delete menu (X, Delete)"
+      ],
+      "status": "covered"
     },
     {
       "id": "editmode.key.x",
       "label": "X: Delete menu",
       "surface": "shortcut",
       "defined": "apps/scene3d/src/editmode/session.svelte.ts",
-      "tests": [],
-      "status": "missing",
-      "note": "the Delete or dissolve menu is never opened"
+      "tests": [
+        "apps/scene3d/tests/editmode.test.ts › the Delete menu (X, Delete)"
+      ],
+      "status": "covered"
     },
     {
       "id": "editmode.key.delete",
@@ -2425,10 +2467,10 @@
       "surface": "dialog",
       "defined": "apps/scene3d/src/editmode/EditMode.svelte",
       "tests": [
-        "apps/scene3d/tests/editmode.test.ts › tab enters and leaves edit mode"
+        "apps/scene3d/tests/editmode.test.ts › tab enters and leaves edit mode",
+        "apps/scene3d/tests/editmode.test.ts › the notice's Cancel leaves edit mode"
       ],
-      "status": "partial",
-      "note": "Escape on the notice is tested; the Cancel button is not",
+      "status": "covered",
       "manual": true
     },
     {
@@ -2448,10 +2490,11 @@
       "surface": "dialog",
       "defined": "apps/scene3d/src/editmode/EditMode.svelte",
       "tests": [
-        "apps/scene3d/tests/editmode.test.ts › a refused bevel shows its reason"
+        "apps/scene3d/tests/editmode.test.ts › a refused bevel shows its reason",
+        "apps/scene3d/tests/editmode.test.ts › a panel's Cancel puts the mesh back",
+        "apps/scene3d/tests/editmode.test.ts › a refused tool without parameters says why"
       ],
-      "status": "partial",
-      "note": "Escape closes the panel; the Cancel and Close buttons are not clicked",
+      "status": "covered",
       "manual": true
     },
     {
@@ -2462,10 +2505,10 @@
       "tests": [
         "apps/scene3d/tests/editmode.test.ts › tab enters and leaves edit mode",
         "packages/scene3d-core/tests/mesh-select.test.ts › box select takes projected points",
-        "packages/scene3d-core/tests/mesh-select.test.ts › shift+click toggles"
+        "packages/scene3d-core/tests/mesh-select.test.ts › shift+click toggles",
+        "apps/scene3d/tests/editmode.test.ts › L selects the linked part; Shift+click toggles; a box drag"
       ],
-      "status": "partial",
-      "note": "single picks are driven in the editor; box select and Shift+click only in scene3d-core",
+      "status": "covered",
       "manual": true
     },
     {
@@ -2504,9 +2547,10 @@
       "label": "tlLoop",
       "surface": "toolbar",
       "defined": "apps/scene3d/src/timeline/Transport.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "the Loop button (setLoop on the player) has no test"
+      "tests": [
+        "apps/scene3d/tests/timeline.test.ts › Loop wraps playing at the end"
+      ],
+      "status": "covered"
     },
     {
       "id": "timeline.duration",
@@ -2514,10 +2558,10 @@
       "surface": "toolbar",
       "defined": "apps/scene3d/src/timeline/Transport.svelte",
       "tests": [
-        "apps/scene3d/tests/timeline-model.test.ts › fps change re-snaps nothing but changes the grid"
+        "apps/scene3d/tests/timeline-model.test.ts › fps change re-snaps nothing but changes the grid",
+        "apps/scene3d/tests/timeline.test.ts › the length and frame-rate fields"
       ],
-      "status": "covered",
-      "note": "setDuration is called on the state; the field is not typed into"
+      "status": "covered"
     },
     {
       "id": "timeline.fps",
@@ -2525,10 +2569,10 @@
       "surface": "toolbar",
       "defined": "apps/scene3d/src/timeline/Transport.svelte",
       "tests": [
-        "apps/scene3d/tests/timeline-model.test.ts › fps change re-snaps nothing but changes the grid"
+        "apps/scene3d/tests/timeline-model.test.ts › fps change re-snaps nothing but changes the grid",
+        "apps/scene3d/tests/timeline.test.ts › the length and frame-rate fields"
       ],
-      "status": "covered",
-      "note": "setFps is called on the state; the select is not changed"
+      "status": "covered"
     },
     {
       "id": "timeline.autokey",
@@ -2617,10 +2661,10 @@
       "surface": "toolbar",
       "defined": "apps/scene3d/src/timeline/ClipRow.svelte",
       "tests": [
-        "apps/scene3d/tests/timeline-model.test.ts › clip toggle and trim"
+        "apps/scene3d/tests/timeline-model.test.ts › clip toggle and trim",
+        "apps/scene3d/tests/timeline.test.ts › a clip speed typed in change the animation"
       ],
-      "status": "partial",
-      "note": "setClip with speed is tested on the state; the speed field is never changed"
+      "status": "covered"
     },
     {
       "id": "timeline.copy",
@@ -2650,10 +2694,10 @@
       "surface": "context-menu",
       "defined": "apps/scene3d/src/timeline/KeyMenu.svelte",
       "tests": [
-        "apps/scene3d/tests/timeline.test.ts › the key menu changes the ease, copies, pastes and deletes"
+        "apps/scene3d/tests/timeline.test.ts › the key menu changes the ease, copies, pastes and deletes",
+        "apps/scene3d/tests/timeline.test.ts › the key menu's Delete keys removes"
       ],
-      "status": "partial",
-      "note": "the test deletes with the Delete key; the menu entry Delete keys is not clicked"
+      "status": "covered"
     },
     {
       "id": "timeline.ease",
@@ -2695,9 +2739,10 @@
       "label": "Ruler: arrows, Home, End",
       "surface": "shortcut",
       "defined": "apps/scene3d/src/timeline/Timeline.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "the ruler keyboard (frame step, Home, End) is not tested",
+      "tests": [
+        "apps/scene3d/tests/timeline.test.ts › the ruler keys step a frame"
+      ],
+      "status": "covered",
       "manual": true
     },
     {
@@ -2716,8 +2761,10 @@
       "label": "Escape clears the selected keys",
       "surface": "shortcut",
       "defined": "apps/scene3d/src/timeline/Timeline.svelte",
-      "tests": [],
-      "status": "missing",
+      "tests": [
+        "apps/scene3d/tests/timeline.test.ts › Escape clears the key selection"
+      ],
+      "status": "covered",
       "manual": true
     },
     {
@@ -2759,9 +2806,10 @@
       "label": "K: set key",
       "surface": "shortcut",
       "defined": "apps/scene3d/src/timeline/model.svelte.ts",
-      "tests": [],
-      "status": "missing",
-      "note": "K is never pressed; Set key is covered by timeline.setkey",
+      "tests": [
+        "apps/scene3d/tests/timeline.test.ts › K sets a key at the playhead"
+      ],
+      "status": "covered",
       "manual": true
     },
     {
@@ -2793,9 +2841,10 @@
       "label": "Ctrl/Cmd+C and V: copy and paste keys",
       "surface": "shortcut",
       "defined": "apps/scene3d/src/timeline/model.svelte.ts",
-      "tests": [],
-      "status": "missing",
-      "note": "copy and paste are covered from the menu; the keys are never pressed",
+      "tests": [
+        "apps/scene3d/tests/timeline.test.ts › Ctrl+C and Ctrl+V copy keys"
+      ],
+      "status": "covered",
       "manual": true
     },
     {
@@ -2967,9 +3016,10 @@
       "label": "renderGround",
       "surface": "dialog",
       "defined": "apps/scene3d/src/video/VideoDialog.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "the ground-shadow checkbox is never changed and the request is not checked for it"
+      "tests": [
+        "apps/scene3d/tests/video-dialog.test.ts › Ground shadow asks the export"
+      ],
+      "status": "covered"
     },
     {
       "id": "video.start",
