@@ -1002,6 +1002,39 @@
       ],
       "status": "covered",
       "manual": true
+    },
+    {
+      "id": "op.insertSound",
+      "label": "insertSound",
+      "surface": "ai-op",
+      "defined": "packages/audio-core/src/ops.ts",
+      "tests": [
+        "packages/audio-core/tests/ops.test.ts › insertSound puts a built-in sound in at the cursor as one undo step, or on a new track"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "toolbar.sound-effects",
+      "label": "Sound effects",
+      "surface": "toolbar",
+      "defined": "apps/audio/src/SoundPicker.svelte",
+      "manual": true,
+      "tests": [
+        "apps/audio/tests/editor.test.ts › a sound effect goes in at the cursor as one undo step and is selected",
+        "apps/audio/tests/editor.test.ts › Sound effects lists the built-in sounds with their lengths"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "sound-picker.preview",
+      "label": "Preview",
+      "surface": "popover",
+      "defined": "apps/audio/src/SoundPicker.svelte",
+      "manual": true,
+      "tests": [
+        "apps/audio/tests/editor.test.ts › a preview plays the sound without moving the playhead"
+      ],
+      "status": "covered"
     }
   ]
 }
