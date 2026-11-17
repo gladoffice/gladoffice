@@ -31,14 +31,21 @@ const REPLACED = /^(?:soffice\.\d+\.[0-9a-f]+\.wasm|soffice\.wasm|soffice\.data|
 /**
  * Writes the converter package at `source` to `outDir` (`dist/convert`); `runtime` is
  * the folder holding this repository's `runner.html` and `runner.js`. Returns the module
- * folders (as the manifest names them, `convert/<module>.<hash>/`).
+ * folders (as the manifest names them, `convert/<module>.<hash>/`). Without a package it
+ * writes a manifest that lists no modules, so the editors' question is answered, not a 404.
  */
 export function writeConverterFiles(
-  source: string,
+  source: string | undefined,
   outDir: string,
   runtime: string,
   pieceBytes = PIECE_BYTES,
 ): string[] {
+  if (!source) {
+    rmSync(outDir, { recursive: true, force: true })
+    mkdirSync(outDir, { recursive: true })
+    writeFileSync(join(outDir, 'manifest.json'), `${JSON.stringify({ modules: {} }, null, 2)}\n`)
+    return []
+  }
   const manifestPath = join(source, 'manifest.json')
   if (!existsSync(manifestPath))
     throw new Error(`GLADOFFICE_CONVERT_DIR has no manifest.json: ${source}`)

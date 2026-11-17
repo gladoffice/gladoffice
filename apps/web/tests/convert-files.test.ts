@@ -92,6 +92,16 @@ describe('converter files in the build', () => {
     expect(statSync(join(folder, parts.data[1]!)).size).toBeLessThan(100)
   })
 
+  it('a build without the converter writes a manifest that lists no modules', () => {
+    for (const source of [undefined, '']) {
+      const root = mkdtempSync(join(tmpdir(), 'gladoffice-convert-'))
+      const out = join(root, 'dist', 'convert')
+      expect(writeConverterFiles(source, out, runtime)).toEqual([])
+      expect(readdirSync(out)).toEqual(['manifest.json'])
+      expect(JSON.parse(readFileSync(join(out, 'manifest.json'), 'utf8'))).toEqual({ modules: {} })
+    }
+  })
+
   it("keeps the package's folders, licences and convert script and installs the repository's frame", () => {
     const root = mkdtempSync(join(tmpdir(), 'gladoffice-convert-'))
     const { source } = packageDir(root)
