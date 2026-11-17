@@ -1,0 +1,89 @@
+// SPDX-License-Identifier: Apache-2.0
+// PDF page size (docs/spec/editors/design.md, PDF and print page size): a design is CSS px,
+// 96 to the inch, so its paper presets export at their real size; a deck keeps PowerPoint's
+// slide size; the page picture keeps 288 dpi at the default 2× quality.
+import { expect, test, type Page, type TestInfo } from '@playwright/test'
+import { mkdirSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { PDFDocument, PDFName, PDFNumber, PDFRawStream } from 'pdf-lib'
+import { createDocument, createShape } from '../../packages/artboard/src/utils/factory'
+import type { ArtboardDocument, DocKind } from '../../packages/artboard/src/types'
+import { dropFile, editor, fallbackFileApis } from './helpers'
+
+// opening a design and exporting a PDF take 30-40 s on a shared machine
+test.describe.configure({ timeout: 120_000 })
+
+function paper(kind: DocKind, width: number, height: number): ArtboardDocument {
+  const doc = { ...createDocument({ width, height, name: `${kind} ${width}x${height}` }), kind }
+  doc.pages[0]!.elements = [
+    createShape({ x: 40, y: 40, width: width - 80, height: height - 80, fill: '#c8341f' }),
+  ]
+  return doc
+}
+
+/** Opens the document, exports it as PDF with the dialog's defaults, returns the bytes. */
+async function exportPdf(page: Page, info: TestInfo, doc: ArtboardDocument, name: string) {
+  await fallbackFileApis(page)
+  await page.goto('/')
+  await dropFile(
+    page,
+    `${name}.glad`,
+    Buffer.from(JSON.stringify(doc)),
+    'application/vnd.gladoffice+json',
+  )
+  const frame = await editor(page, doc.kind === 'deck' ? 'slides' : 'design')
+  await frame.locator('.gladoffice-file-menu-trigger').click()
+  await frame.getByRole('menuitem', { name: /^Export / }).click()
+  const dialog = frame.getByRole('dialog', { name: 'Export', exact: true })
+  await dialog.getByTitle('Export as PDF', { exact: true }).click()
+  const next = page.waitForEvent('download')
+  await dialog.getByRole('button', { name: 'Export', exact: true }).click()
+  const bytes = await (await next).createReadStream().then(async (stream) => {
+    const chunks: Buffer[] = []
+    for await (const chunk of stream) chunks.push(chunk as Buffer)
+    return Buffer.concat(chunks)
+  })
+  // the click-through keeps the files (GLADOFFICE_PDF_SIZE_OUT)
+  const out = process.env.GLADOFFICE_PDF_SIZE_OUT
+  if (out) {
+    mkdirSync(out, { recursive: true })
+    writeFileSync(join(out, `${name}.pdf`), bytes)
+  }
+  writeFileSync(info.outputPath(`${name}.pdf`), bytes)
+  return PDFDocument.load(new Uint8Array(bytes))
+}
+
+/** the first page's MediaBox in points and its page picture's dots per inch */
+function measure(pdf: PDFDocument) {
+  const page = pdf.getPage(0)
+  const box = page.getMediaBox()
+  const pictures = pdf.context
+    .enumerateIndirectObjects()
+    .map(([, object]) => object)
+    .filter(
+      (o): o is PDFRawStream =>
+        o instanceof PDFRawStream && o.dict.get(PDFName.of('Subtype')) === PDFName.of('Image'),
+    )
+  const width = (pictures[0]!.dict.get(PDFName.of('Width')) as PDFNumber).asNumber()
+  return { width: box.width, height: box.height, dpi: width / (box.width / 72) }
+}
+
+test('an A4 design exports at A4: 595.28 × 841.89 pt', async ({ page }, info) => {
+  const got = measure(await exportPdf(page, info, paper('design', 794, 1123), 'design-a4'))
+  expect(Math.abs(got.width - 595.28)).toBeLessThanOrEqual(0.5)
+  expect(Math.abs(got.height - 841.89)).toBeLessThanOrEqual(0.5)
+  // the page picture is never coarser than before: 288 dpi at the default 2×
+  expect(got.dpi).toBeGreaterThanOrEqual(287.5)
+})
+
+test('a US Letter design exports at 612 × 792 pt', async ({ page }, info) => {
+  const got = measure(await exportPdf(page, info, paper('design', 816, 1056), 'design-letter'))
+  expect([got.width, got.height]).toEqual([612, 792])
+  expect(got.dpi).toBeGreaterThanOrEqual(287.5)
+})
+
+test("a deck's PDF page is its PowerPoint slide size", async ({ page }, info) => {
+  const got = measure(await exportPdf(page, info, paper('deck', 1920, 1080), 'deck-16x9'))
+  expect([got.width, got.height]).toEqual([960, 540])
+  expect(got.dpi).toBeGreaterThanOrEqual(287.5)
+})
