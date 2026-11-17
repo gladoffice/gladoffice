@@ -31,7 +31,9 @@ describe('brand wordmark', () => {
     for (const lang of ['en', 'ja', 'ar'] as const) {
       const file = lang === 'en' ? 'about.html' : `${lang}/about.html`
       const pill = new JSDOM(files[file]!).window.document.querySelector('a.site-nav-open')!
-      expect(unmark(pill.firstElementChild!.innerHTML), file).toBe(brandHtml(SITE_DICTIONARIES[lang]!.openApp))
+      expect(unmark(pill.firstElementChild!.innerHTML), file).toBe(
+        brandHtml(SITE_DICTIONARIES[lang]!.openApp),
+      )
       expect(pill.getAttribute('data-label'), file).toBe(
         brandText(SITE_DICTIONARIES[lang]!.openApp),
       )
@@ -116,7 +118,7 @@ describe('brand wordmark', () => {
       expect(data.length, file).toBeLessThan(1024)
     }
   })
-  it('the wordmark in the static pages\' text keeps the text colour', () => {
+  it("the wordmark in the static pages' text keeps the text colour", () => {
     const css = read('apps/web/site/site.css')
     expect(css).toMatch(/main \.gladoffice-wordmark\s*\{\s*color:\s*inherit;/)
   })
