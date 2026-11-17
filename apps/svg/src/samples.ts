@@ -6,8 +6,10 @@
  * editor opens as new documents. The manifest is bundled with this module, which every host
  * loads only when its assets source opens; each language's names and tags are a chunk of
  * their own, loaded on first use. The files are served beside the template files, in their
- * `svg/` folder; dev servers and unit tests read the package's own `samples/files/`. No
- * Svelte, no editor module, no DOM.
+ * `svg/` folder; dev servers and unit tests read the package's own `samples/files/`. The
+ * library's approved assets follow the samples (svg-asset-library.md, Import into the
+ * library): its index and translations are fetched, not bundled, when the source first
+ * opens. No Svelte, no editor module, no DOM.
  */
 import manifest from '../samples/samples.json'
 
@@ -52,8 +54,9 @@ export interface SampleTranslations {
 /** The assets, in the order the pickers show them */
 export const SAMPLES: readonly SvgSample[] = (manifest as SampleManifest).samples
 
-// a variable, not a literal: the bundler must not resolve the folder as assets
+// variables, not literals: the bundler must not resolve the folders as assets
 const PACKAGE_FILES = '../samples/files/'
+const PACKAGE_LIBRARY = '../library/'
 
 /**
  * The folder of the sample files, with a trailing slash: `svg/` beside the template files
@@ -65,6 +68,18 @@ export function sampleFilesBase(
 ): string {
   if (site) return new URL('svg/', new URL(site, globalThis.document?.baseURI)).href
   return new URL(PACKAGE_FILES, import.meta.url).href
+}
+
+/**
+ * The library's folder, with a trailing slash: `svg/library/` beside the template files of
+ * a build, else the package's own `library/` (the `svg-library` pack; svg-asset-library.md,
+ * Import into the library).
+ */
+export function svgLibraryBase(
+  site: string | undefined = import.meta.env.GLADOFFICE_TEMPLATES_URL,
+): string {
+  if (site) return new URL('svg/library/', new URL(site, globalThis.document?.baseURI)).href
+  return new URL(PACKAGE_LIBRARY, import.meta.url).href
 }
 
 /** The URL of a sample's `.svg` file */
@@ -92,6 +107,46 @@ async function loadSampleTranslations(lang: string): Promise<SampleTranslations 
 const own = (record: Record<string, string> | undefined, key: string) =>
   record && Object.hasOwn(record, key) && record[key] ? record[key] : undefined
 
+/** The library's styles, in the picker's order (svg-asset-library.md, Styles) */
+export const SVG_ASSET_STYLES = ['flat-cut', 'mono-line', 'rounded-cartoon', 'shaded-game'] as const
+export type SvgAssetStyle = (typeof SVG_ASSET_STYLES)[number]
+
+/** The library's categories, in the picker's order (svg-asset-library.md, Categories) */
+export const SVG_ASSET_CATEGORIES = [
+  'people',
+  'animals',
+  'objects',
+  'vehicles',
+  'buildings',
+  'nature',
+  'symbols',
+] as const
+export type SvgAssetCategory = (typeof SVG_ASSET_CATEGORIES)[number]
+
+/** One entry of the library's `index.json` */
+export interface SvgLibraryEntry {
+  id: string
+  /** English */
+  name: string
+  /** English, lower case */
+  tags: string[]
+  category: SvgAssetCategory
+  style: SvgAssetStyle
+  view: string
+  /** `humanoid-v1`, `quadruped-v1`, `parts` or `none` */
+  rig: string
+  author: string
+  size: { class: string; height: number } | null
+  /** the viewBox */
+  width: number
+  height: number
+  /** how many swatches */
+  swatches: number
+  /** the shipped pose ids */
+  poses: string[]
+  batch: string
+}
+
 /** One SVG asset as a picker shows it: names and tags in the reader's language */
 export interface SvgAsset {
   id: string
@@ -106,6 +161,11 @@ export interface SvgAsset {
   url: string
   /** what search matches, lower case: the names and tags in the reader's language and English */
   words: string
+  /** a library asset (the samples have none of these) */
+  library?: true
+  category?: SvgAssetCategory
+  style?: SvgAssetStyle
+  rig?: string
 }
 
 /** A sample as an asset, its name and tags from `translations` where they have them */
@@ -129,14 +189,89 @@ export function svgAsset(
   }
 }
 
-/** The assets with their names and tags in `lang` (an interface language code) */
+/** A library entry as an asset, its name and tags from `translations` where they have them */
+function libraryAsset(
+  entry: SvgLibraryEntry,
+  translations: SampleTranslations | null,
+  library: string,
+): SvgAsset {
+  const { id, category, style, rig } = entry
+  const name = own(translations?.names, id) ?? entry.name
+  const tags = entry.tags.map((tag) => own(translations?.tags, tag) ?? tag)
+  const file = encodeURIComponent(id)
+  return {
+    id,
+    name,
+    tags,
+    width: entry.width,
+    height: entry.height,
+    animated: false,
+    thumb: new URL(`files/thumbs/${file}.webp`, library).href,
+    url: new URL(`files/${file}.svg`, library).href,
+    words: [name, ...tags, entry.name, ...entry.tags].join(' ').toLowerCase(),
+    category,
+    style,
+    rig,
+    library: true,
+  }
+}
+
+/** Fetched JSON, or null for a missing file or one that does not parse */
+async function fetchJson<T>(url: string, fetcher: typeof fetch): Promise<T | null> {
+  const response = await fetcher(url)
+  return response.ok ? ((await response.json().catch(() => null)) as T | null) : null
+}
+
+/** the session's fetches by URL; a failed request is forgotten, so the next open tries again */
+const fetched = new Map<string, Promise<unknown>>()
+function fetchOnce<T>(url: string, fetcher: typeof fetch): Promise<T | null> {
+  let load = fetched.get(url)
+  if (!load) {
+    load = fetchJson<T>(url, fetcher).catch(() => {
+      fetched.delete(url)
+      return null
+    })
+    fetched.set(url, load)
+  }
+  return load as Promise<T | null>
+}
+
+/** The library's entries, or none when its index is missing or broken */
+async function loadLibrary(library: string, fetcher: typeof fetch): Promise<SvgLibraryEntry[]> {
+  const index = await fetchOnce<{ assets?: unknown }>(`${library}index.json`, fetcher)
+  const assets = Array.isArray(index?.assets) ? (index.assets as SvgLibraryEntry[]) : []
+  return assets.filter(
+    (entry) =>
+      typeof entry?.id === 'string' && typeof entry.name === 'string' && Array.isArray(entry.tags),
+  )
+}
+
+/**
+ * The assets with their names and tags in `lang` (an interface language code): the samples,
+ * then the library's (`library`, its folder; fetched once a session).
+ */
 export async function loadSvgAssets(
   lang = 'en',
   samples: readonly SvgSample[] = SAMPLES,
   base = sampleFilesBase(),
+  library = svgLibraryBase(),
+  fetcher: typeof fetch = fetch,
 ): Promise<SvgAsset[]> {
-  const translations = await loadSampleTranslations(lang)
-  return samples.map((sample) => svgAsset(sample, translations, base))
+  const [translations, entries] = await Promise.all([
+    loadSampleTranslations(lang),
+    loadLibrary(library, fetcher),
+  ])
+  const libraryTranslations =
+    entries.length && lang !== 'en'
+      ? await fetchOnce<SampleTranslations>(
+          `${library}translations/${encodeURIComponent(lang)}.json`,
+          fetcher,
+        )
+      : null
+  return [
+    ...samples.map((sample) => svgAsset(sample, translations, base)),
+    ...entries.map((entry) => libraryAsset(entry, libraryTranslations, library)),
+  ]
 }
 
 /**

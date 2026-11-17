@@ -950,15 +950,26 @@ webp --width 480` (`--height 480` for a portrait asset) `--max-bytes 32768 --bac
   then the library's assets, each `SvgAsset` with the optional `category`, `style` and
   `rig` (library assets only) and `library: true`; the index and the language's
   translations are fetched (`fetch`, not bundled) on the first call and cached for the
-  session; a missing or failing index gives the samples alone. `searchSvgAssets` is
-  unchanged (every query word in the names or tags, the reader's language or English).
+  session; a missing or failing index gives the samples alone. The library's folder is
+  `svg/library/` beside the template files in a build and the package's own `library/`
+  otherwise (`svgLibraryBase`, next to `sampleFilesBase`); an asset's file is
+  `files/<id>.svg` and its thumbnail `files/thumbs/<id>.webp` there, its `width` and
+  `height` the index's, `animated` false. Names and tags come from
+  `translations/<lang>.json` (English for `en`, a language without a file, a failed load
+  and any id or tag the file lacks). `searchSvgAssets` is unchanged (every query word in
+  the names or tags, the reader's language or English).
 - **The picker** (`AssetPicker.svelte`, every host): above the grid, two compact selects,
-  **Style** (All, Flat cut-paper, Mono-line, Rounded cartoon, Shaded game) and **Category**
-  (All and the seven categories), shown only when library assets are present, filtering
+  **Style** (All styles, Flat cut-paper, Mono-line, Rounded cartoon, Shaded game) and
+  **Category** (All categories and the seven categories), shown only when library assets are present, filtering
   together with the search field; the tile shows the name and the tags as today. Nothing
   else changes: choosing an asset fetches it and the host places it as today (an asset in
   this format is inserted natively, section 13; the SVG Vector editor opens it rigged,
-  section 11). New strings: the two labels and the eleven option names, in every language.
+  section 11). New strings: the two labels, the two "All" options (two strings: a language may
+  inflect "all" by the noun) and the eleven option names (four styles, seven categories),
+  in every language; every host passes them with its other picker strings (`labels.style`,
+  `labels.category`, `labels.allStyles`, `labels.allCategories`, `labels.styles[style]`,
+  `labels.categories[category]`). A sample has no style or category: choosing one hides
+  the samples.
 - **Lazy**: the picker module, the index, the translations and every thumbnail load only
   when a host opens the source; the first-open budgets of every editor are unchanged
   (`tools/check-web-build.mjs`).
@@ -973,7 +984,8 @@ category, style and rig`, `a missing library index gives the samples alone`, `li
 names and tags come from the language's translations, English where missing`, `the picker
 filters by style and category together with the search`, `the style and category selects
 show only when library assets are present`, `the library index loads only when the source
-opens` (check-web-build), `a library asset inserts natively and opens rigged` (E2E);
+opens` (check-web-build), `a library asset inserts natively and opens rigged` (E2E, skipped
+  when the build has no library: the pack is not in git);
   `tools/model-library/tests/translate.test.mjs`: `--svg-library exports, merges and checks
 the library's names and tags like the samples'`; `tools/tests/zh-tw.test.mjs`: `the SVG
 library names get zh-TW once translated, git-ignored`.
