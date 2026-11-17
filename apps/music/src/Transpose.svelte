@@ -25,11 +25,12 @@
   let semitones = $state(2)
   const intervals = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
   const name = (n: number) => t(`interval${Math.abs(n)}` as MusicKey)
+  const titleId = $props.id()
 </script>
 
 <!-- an auto popover: Escape and a press outside close it (docs/spec/quality.md, Web platform) -->
 <div
-  class="music-popover music-transpose"
+  class="music-popover music-transpose gladoffice-dialog"
   popover="auto"
   role="dialog"
   aria-label={t('transpose')}
@@ -38,8 +39,18 @@
   use:fitOverlay={at}
   ontoggle={(event) => event.newState === 'closed' && onClose()}
 >
-  <fieldset>
-    <legend>{t('transpose')}</legend>
+  <div class="gladoffice-dialog-header">
+    <h2 class="gladoffice-dialog-title" id={titleId}>{t('transpose')}</h2>
+    <!-- the ×: Cancel by another name, for the pointer; this editor has no "Close" string, and a name of Cancel would repeat the real Cancel button's, so the keyboard and screen readers use that and Escape -->
+    <button
+      type="button"
+      class="gladoffice-dialog-close"
+      aria-hidden="true"
+      tabindex="-1"
+      onclick={onClose}
+    ></button>
+  </div>
+  <fieldset aria-labelledby={titleId}>
     <label class="music-check">
       <input type="radio" name="music-transpose-scope" value="piece" bind:group={scope} />
       <span>{t('transposeWhole')}</span>
@@ -66,11 +77,11 @@
       {/each}
     </select>
   </label>
-  <div class="music-popover-actions">
-    <button type="button" class="music-tool" onclick={onClose}>{t('cancel')}</button>
+  <div class="gladoffice-dialog-actions">
+    <button type="button" onclick={onClose}>{t('cancel')}</button>
     <button
       type="button"
-      class="music-primary"
+      class="gladoffice-dialog-primary"
       onclick={() => onApply(scope === 'selection' && hasSelection ? 'selection' : 'piece', semitones)}
       >{t('apply')}</button
     >

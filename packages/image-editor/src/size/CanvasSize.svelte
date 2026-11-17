@@ -5,6 +5,7 @@
 <script lang="ts">
   import { MAX_SIDE } from '../doc'
   import type { Key } from '../i18n'
+  import DialogHeader from '../DialogHeader.svelte'
   import type { DialogProps } from '../tools/context'
   import { canvasSize, type Anchor } from './canvas'
 
@@ -51,7 +52,8 @@
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <div class="pe-size" {onkeydown} data-pe-canvas-size>
-  <h3>{ctx.t('canvasSize')}</h3>
+  <DialogHeader title={ctx.t('canvasSize')} close={ctx.t('close')} onclose={() => (cancel(), close())} />
+  <div class="pe-size-body">
   <label
     ><span>{ctx.t('width')}</span>
     <input type="number" class="pe-number" min="1" max={MAX_SIDE} value={width} oninput={(e) => typed(e, (n) => (width = n))} data-pe-canvas-width /> px</label
@@ -76,14 +78,15 @@
       {/each}
     </div>
   </div>
-  <div class="pe-size-buttons">
-    <button type="button" class="pe-text-button" onclick={() => (cancel(), close())}>{ctx.t('cancel')}</button>
-    <button type="button" class="pe-text-button pe-primary" onclick={() => (ok(), close())} data-pe-canvas-ok>{ctx.t('ok')}</button>
+  </div>
+  <div class="gladoffice-dialog-actions">
+    <button type="button" onclick={() => (cancel(), close())}>{ctx.t('cancel')}</button>
+    <button type="button" class="gladoffice-dialog-primary" onclick={() => (ok(), close())} data-pe-canvas-ok>{ctx.t('ok')}</button>
   </div>
 </div>
 
 <style>
-  .pe-size {
+  .pe-size-body {
     display: flex;
     flex-direction: column;
     gap: 8px;
@@ -114,14 +117,5 @@
   .pe-anchor button[aria-checked='true'] {
     background: var(--accent);
     border-color: var(--accent);
-  }
-  .pe-size-buttons {
-    display: flex;
-    justify-content: flex-end;
-    gap: 4px;
-  }
-  h3 {
-    margin: 0;
-    font-size: 13px;
   }
 </style>

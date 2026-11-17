@@ -14,6 +14,12 @@ import library from '../src/library/LibraryBrowser.svelte?raw'
 import modal from '../src/ImageModal.svelte?raw'
 import shortcuts from '../src/ShortcutsDialog.svelte?raw'
 import canvasSize from '../src/size/CanvasSize.svelte?raw'
+import imageSize from '../src/size/ImageSize.svelte?raw'
+import adjustButtons from '../src/adjust/Buttons.svelte?raw'
+import quality from '../src/formats/Quality.svelte?raw'
+import pdfPage from '../src/formats/PdfPage.svelte?raw'
+import discard from '../src/DiscardQuestion.svelte?raw'
+import dialogHeader from '../src/DialogHeader.svelte?raw'
 import actions from '../src/editor/actions.ts?raw'
 
 const sources = import.meta.glob<string>('../src/**/*.svelte', {
@@ -62,7 +68,7 @@ describe('UI consistency', () => {
     const css = style(editor)
     // the card sits in the shared button lists (desktop and touch), so its buttons are 28 px,
     // radius 6, and in the form controls of the editor root
-    expect(css.match(/\.pe-start,\s*\.pe-notices,\s*\.pe-popup\s*\)\s*button\s*\)/g)).toHaveLength(
+    expect(css.match(/\.pe-start,\s*\.pe-notices,\s*\.pe-popup\s*\)\s*button/g)).toHaveLength(
       2,
     )
     expect(startCard).toContain('class="pe-text-button pe-primary"')
@@ -72,7 +78,6 @@ describe('UI consistency', () => {
   it('dialog primaries are the kind colour', () => {
     for (const [source, selector] of [
       [editor, ':global(.pe-primary) {'],
-      [batch, '.pe-primary {'],
       [modal, '.pe-primary {'],
     ] as const) {
       const primary = rule(style(source), selector)
@@ -93,15 +98,57 @@ describe('UI consistency', () => {
       expect(source, path).not.toMatch(/background: var\(--color-btn-primary/)
   })
 
-  it('dialogs have the large radius and a 1 px border', () => {
+  it('the card dialogs and the shortcuts list take the shared dialog frame', () => {
+    // the stylesheet itself comes with the shell (apps/web/src/main.ts, packages/ui/src/dialog-frame.css)
+    expect(editor).toContain("'pe-dialog gladoffice-dialog'")
+    expect(shortcuts).toMatch(/class="pe-sc gladoffice-dialog"/)
+    // so neither draws the frame again: no padding, border, radius, fill or shadow of its own
     for (const [source, selector] of [
       [editor, '.pe-dialog {'],
       [shortcuts, '.pe-sc {'],
     ] as const) {
       const decls = rule(style(source), selector)
-      expect(decls, selector).toMatch(/border-radius: var\(--radius-lg\);/)
-      expect(decls, selector).toMatch(/border: 1px solid var\(--border\);/)
+      expect(decls, selector).not.toMatch(/padding|border|background|box-shadow|color:/)
     }
+    // the floating card keeps its position
+    expect(rule(style(editor), '.pe-dialog {')).toMatch(/position: absolute;/)
+    expect(rule(style(editor), '.pe-dialog-centred {')).toMatch(/top: 50%;/)
+    // the title bar is one component: the title, and a close button that has no content
+    expect(dialogHeader).toContain('class="gladoffice-dialog-header"')
+    expect(dialogHeader).toContain('class="gladoffice-dialog-title"')
+    expect(dialogHeader).toMatch(/class="gladoffice-dialog-close"[^>]*aria-label=\{close\}/)
+    expect(shortcuts).toContain('<DialogHeader')
+    expect(shortcuts).not.toMatch(/<h2|\n {2}button \{/)
+  })
+
+  it('every card dialog has a title bar with a close button and actions with the primary last', () => {
+    for (const [name, source] of Object.entries({
+      imageSize,
+      canvasSize,
+      adjustButtons,
+      quality,
+      pdfPage,
+      discard,
+      batch,
+    })) {
+      expect(source, name).toContain('<DialogHeader')
+      expect(source, name).not.toMatch(/<h3[ >]/)
+      expect(source, name).not.toMatch(/pe-[a-z]+-buttons/)
+      const at = source.indexOf('class="gladoffice-dialog-actions')
+      expect(at, name).toBeGreaterThan(0)
+      const actions = source.slice(at, source.indexOf('</div>\n', at))
+      // the frame's buttons: no class of the editor's own look on the actions
+      expect(actions, name).not.toMatch(/pe-text-button|pe-primary/)
+      // the primary is the last button of the row (DOM order), so it sits at the end edge
+      const primary = actions.lastIndexOf('gladoffice-dialog-primary')
+      expect(primary, name).toBeGreaterThan(0)
+      expect(actions.slice(primary), name).not.toContain('<button')
+      // no rule of its own for a heading or the buttons
+      expect(style(source), name).not.toMatch(/\bh3\b|-buttons \{|\.pe-primary/)
+    }
+    // the batch dialog's own button rule does not reach the actions
+    expect(style(batch)).toContain('.pe-batch-body button {')
+    expect(style(batch)).not.toMatch(/\n {2}button \{/)
   })
 
   it('popup rows are 29 px, 7px 10px, radius 5', () => {
@@ -115,12 +162,14 @@ describe('UI consistency', () => {
   it('no blanket button rule reaches the File trigger or the quick-access buttons', () => {
     const css = style(editor)
     // the blanket look is scoped to the editor's own containers (the File row is none of them)
-    expect(
-      css.match(/:where\(\s*\.pe-options,\s*\.pe-menubar,[^)]*\)\s*button\s*\)/g),
-    ).toHaveLength(2)
-    // hover and disabled reach every button of the editor but those two
+    expect(css.match(/:where\(\s*\.pe-options,\s*\.pe-menubar,/g)).toHaveLength(2)
+    // nor the dialog frame's close button and actions, which the shared dialog frame styles
     expect(css).toContain(
-      'button:hover:not(:disabled, .gladoffice-file-menu-trigger, .gladoffice-quick-access-button)',
+      'button:not(:where(.gladoffice-dialog-close, .gladoffice-dialog-actions *))',
+    )
+    // hover and disabled reach every button of the editor but those two and a dialog's primary
+    expect(css).toMatch(
+      /button:hover:not\(\s*:disabled,\s*\.gladoffice-file-menu-trigger,\s*\.gladoffice-quick-access-button,\s*\.gladoffice-dialog-primary\s*\)/,
     )
     expect(css).toContain(
       'button:disabled:not(.gladoffice-file-menu-trigger, .gladoffice-quick-access-button)',

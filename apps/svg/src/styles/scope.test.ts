@@ -48,7 +48,7 @@ describe('editor styles', () => {
       const properties = [...css.matchAll(/(?<![\w-])(--[\w-]+)\s*:/g)].map((match) => match[1])
       // the exceptions: the shared File row's own hook (packages/ui/src/file-menu.css) and
       // the suite's accent, which every editor sets to its kind colour (shell.md, UI consistency)
-      const allowed = ['--file-row-gap', '--accent', '--accent-dark']
+      const allowed = ['--file-row-gap', '--accent', '--accent-dark', '--on-accent']
       expect(
         properties.filter((name) => !name!.startsWith('--svg-') && !allowed.includes(name!)),
       ).toEqual([])
@@ -63,6 +63,7 @@ describe('editor styles', () => {
     // the suite's accent is the kind colour too: the shared focus ring takes it
     expect(themeCss).toContain('--accent: var(--kind-svg-accent);')
     expect(themeCss).toContain('--accent-dark: var(--kind-svg-accent-hover);')
+    expect(themeCss).toContain('--on-accent: var(--kind-svg-on-accent);')
     // the shell's accent appears only as the fallback, and no second amber remains
     expect(globalCss).not.toMatch(/var\(--accent(-dark|-soft)?\)/)
     expect(`${globalCss}${themeCss}`).not.toMatch(/--svg-amber/)
