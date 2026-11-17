@@ -1,14 +1,35 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { tick } from 'svelte'
-  import { Pause, Play, Repeat, Square } from 'lucide'
-  import { IS_MAC } from '@gladoffice/i18n'
+  import {
+    Circle,
+    ClipboardPaste,
+    Copy,
+    Import,
+    ListPlus,
+    Maximize2,
+    Pause,
+    Play,
+    Repeat,
+    Scissors,
+    Square,
+    SquareSplitHorizontal,
+    Trash2,
+    ZoomIn,
+    ZoomOut,
+  } from 'lucide'
+  import type { IconNode } from 'lucide'
+  import { IS_MAC, platformShortcuts } from '@gladoffice/i18n'
   import FileMenu from '@gladoffice/ui/FileMenu.svelte'
   import QuickAccess from '@gladoffice/ui/QuickAccess.svelte'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
+  import LibraryButton from '@gladoffice/ui/svelte/LibraryButton.svelte'
+  import MenuBar, { type MenuBarEntry } from '@gladoffice/ui/svelte/MenuBar.svelte'
+  import ToolbarOverflow, { type ToolbarGroup } from '@gladoffice/ui/svelte/ToolbarOverflow.svelte'
   import type { AudioController } from './controller.svelte'
   import EffectDialog from './EffectDialog.svelte'
   import { EFFECTS, type Effect } from './effects'
+  import { uiLang } from './i18n'
   import Track from './Track.svelte'
   import { clock, fitZoom, rulerLabel } from './view'
 
@@ -40,10 +61,11 @@
   let root: HTMLDivElement
   let ruler: HTMLCanvasElement
   let scrollbar: HTMLDivElement
-  let effectsOpen = $state(false)
-  let effectsButton: HTMLButtonElement
-  let menu = $state<HTMLDivElement>()
+  /** the open menu of the row (Edit, Effects), or null */
+  let menuOpen = $state<string | null>(null)
   let dialog = $state<Effect>()
+  /** the Sound effects popover: the built-in sounds (docs/spec/audio.md, Sound effects) */
+  let soundsOpen = $state(false)
   let fitted = false
 
   const tracks = $derived((void c.version, c.doc.tracks))
@@ -196,42 +218,32 @@
     if ((button.disabled || !button.isConnected) && lost) root?.focus()
   }
 
+  /** the Sound effects popover closes, the focus back on its button */
+  function closeSounds() {
+    soundsOpen = false
+    root?.querySelector<HTMLElement>('[data-au-sounds]')?.focus()
+  }
+
   function openEffect(entry: Effect) {
-    effectsOpen = false
+    menuOpen = null
     c.message = ''
     dialog = entry
   }
 
-  /** the dialog closed: the keyboard goes back to Effects */
+  /** the dialog closed: the keyboard goes back to Effects (to the editor while it is folded) */
   async function backToEffects() {
     dialog = undefined
     await tick()
-    effectsButton?.focus()
+    const effects = root?.querySelector<HTMLElement>('[data-au-effects]')
+    if (effects && !effects.closest('[hidden]')) effects.focus()
+    else root?.focus()
   }
 
-  // the menu takes the keyboard when it opens (WAI-ARIA menu button)
+  // a menu takes the keyboard when it opens (WAI-ARIA menu button)
   $effect(() => {
-    menu?.querySelector<HTMLElement>('[role="menuitem"]')?.focus()
+    if (!menuOpen) return
+    root?.querySelector<HTMLElement>('.au-menus .gladoffice-menu > button:not(:disabled)')?.focus()
   })
-
-  function menuKey(event: KeyboardEvent) {
-    const items = [...(menu?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? [])]
-    const at = items.indexOf(document.activeElement as HTMLElement)
-    const to = (index: number) => {
-      event.preventDefault()
-      items.at(index % items.length)?.focus()
-    }
-    if (event.key === 'ArrowDown') to(at + 1)
-    else if (event.key === 'ArrowUp') to(at - 1)
-    else if (event.key === 'Home') to(0)
-    else if (event.key === 'End') to(-1)
-    else if (event.key === 'Escape') {
-      event.preventDefault()
-      event.stopPropagation()
-      effectsOpen = false
-      effectsButton.focus()
-    } else if (event.key === 'Tab') effectsOpen = false
-  }
 
   // a long command (an effect, Join, Import) ends with the focus on the page: back in here
   let wasBusy = false
@@ -241,27 +253,173 @@
     wasBusy = busy
   })
 
-  $effect(() => {
-    if (!effectsOpen) return
-    const close = () => (effectsOpen = false)
-    const timer = setTimeout(() => window.addEventListener('pointerdown', close, { once: true }))
-    return () => {
-      clearTimeout(timer)
-      window.removeEventListener('pointerdown', close)
-    }
-  })
+  /** a shortcut in ⌘ notation, shown for the platform */
+  const keys = (shortcut: string) => platformShortcuts(shortcut, uiLang(c.lang))
+  /** a tool button's tooltip: its name, and its shortcut if it has one */
+  const tip = (key: Parameters<typeof t>[0], shortcut?: string) =>
+    shortcut ? `${t(key)} (${keys(shortcut)})` : t(key)
 
+  const rangeOff = $derived(c.busy || !c.hasRange)
   const edits = $derived([
-    { key: 'cut', run: () => c.cut(), range: true },
-    { key: 'copy', run: () => c.copy(), range: true },
-    { key: 'paste', run: () => c.paste(), range: false },
-    { key: 'delete', run: () => c.remove(), range: true },
-    { key: 'trim', run: () => c.trim(), range: true },
-    { key: 'split', run: () => c.split(), range: false },
-    { key: 'join', run: () => void c.join(), range: false },
-    { key: 'silence', run: () => c.silence(), range: true },
+    { key: 'cut', run: () => c.cut(), off: rangeOff, shortcut: '⌘X', icon: Scissors },
+    { key: 'copy', run: () => c.copy(), off: rangeOff, shortcut: '⌘C', icon: Copy },
+    {
+      key: 'paste',
+      run: () => c.paste(),
+      off: c.busy || !c.clipboard,
+      shortcut: '⌘V',
+      icon: ClipboardPaste,
+    },
+    { key: 'delete', run: () => c.remove(), off: rangeOff, shortcut: '⌦', icon: Trash2 },
+    { key: 'trim', run: () => c.trim(), off: rangeOff },
+    {
+      key: 'split',
+      run: () => c.split(),
+      off: c.busy || !c.canSplit,
+      icon: SquareSplitHorizontal,
+    },
+    { key: 'join', run: () => void c.join(), off: c.busy },
+    { key: 'silence', run: () => c.silence(), off: rangeOff },
   ] as const)
+
+  /** the edits with an icon are tool buttons too */
+  const editIcons = $derived(edits.filter((edit) => 'icon' in edit))
+  const editEntry = (edit: (typeof edits)[number]): MenuBarEntry => ({
+    label: t(edit.key),
+    shortcut: 'shortcut' in edit ? keys(edit.shortcut) : undefined,
+    disabled: edit.off,
+    command: `audio.edit.${edit.key}`,
+    run: edit.run,
+  })
+  /** Edit: every edit command, with its shortcut; the clipboard ones first */
+  const editEntries = (): MenuBarEntry[] => [
+    ...edits.slice(0, 4).map(editEntry),
+    'separator',
+    ...edits.slice(4).map(editEntry),
+  ]
+  /** Effects: each opens its dialog; none while a command runs */
+  const effectEntries = (): MenuBarEntry[] =>
+    EFFECTS.map((entry) => ({
+      label: t(entry.id),
+      disabled: c.busy,
+      command: `audio.effects.${entry.id}`,
+      run: () => openEffect(entry),
+    }))
+  const record = () => ({
+    label: c.recording ? t('stopRecording') : t('record'),
+    run: () => void c.toggleRecord(),
+  })
+  const zooms = [
+    { key: 'zoomOut', run: () => zoomBy(2), icon: ZoomOut },
+    { key: 'zoomIn', run: () => zoomBy(0.5), icon: ZoomIn },
+    { key: 'zoomFit', run: zoomFit, icon: Maximize2 },
+  ] as const
+
+  /** the row's groups after Sound effects, in order: the trailing ones fold into More */
+  const groups: ToolbarGroup[] = [
+    {
+      id: 'menus',
+      content: menus,
+      items: () => [...editEntries(), 'separator', ...effectEntries()],
+    },
+    {
+      id: 'edit',
+      content: editTools,
+      items: () => editIcons.map(editEntry),
+    },
+    { id: 'record', content: recordTool, items: () => [record()] },
+    {
+      id: 'tracks',
+      content: trackTools,
+      items: () => [
+        { label: t('addTrack'), run: () => c.addTrack() },
+        { label: t('importAudio'), disabled: c.busy, run: () => void c.importAudio() },
+      ],
+    },
+    {
+      id: 'zoom',
+      content: zoomTools,
+      items: () => zooms.map((zoom) => ({ label: t(zoom.key), run: zoom.run })),
+    },
+  ]
 </script>
+
+<!-- a speaker sending out sound, in the stroked 24-unit family of Music's library icon -->
+{#snippet soundsIcon()}
+  <path d="M4 9.5h3l5-4v13l-5-4H4z" /><path d="M16 9.5a3.5 3.5 0 0 1 0 5" /><path
+    d="M18.5 7a7 7 0 0 1 0 10"
+  />
+{/snippet}
+
+<!-- Edit and Effects: commands with no obvious icon, and the effects' list -->
+{#snippet menus()}
+  <!-- svelte-ignore a11y_no_static_element_interactions -->
+  <div
+    class="au-menus"
+    onfocusout={(event) => {
+      // Tab out of a menu closes it
+      if (!event.currentTarget.contains(event.relatedTarget as Node)) menuOpen = null
+    }}
+  >
+    <MenuBar
+      label={t('toolbar')}
+      bind:open={menuOpen}
+      menus={[
+        { id: 'edit', label: t('edit'), entries: editEntries, data: 'au-edit' },
+        { id: 'effects', label: t('effects'), entries: effectEntries, data: 'au-effects' },
+      ]}
+    />
+  </div>
+{/snippet}
+
+{#snippet tool(label: string, title: string, icon: IconNode, run: () => void, disabled = false)}
+  <button
+    type="button"
+    class="gladoffice-tool-button"
+    aria-label={label}
+    {title}
+    {disabled}
+    onclick={run}><Icon {icon} size={16} /></button
+  >
+{/snippet}
+
+{#snippet editTools()}
+  {#each editIcons as edit (edit.key)}
+    {@render tool(
+      t(edit.key),
+      tip(edit.key, 'shortcut' in edit ? edit.shortcut : undefined),
+      edit.icon,
+      edit.run,
+      edit.off,
+    )}
+  {/each}
+{/snippet}
+
+{#snippet recordTool()}
+  <button
+    type="button"
+    class="gladoffice-tool-button au-record"
+    aria-label={record().label}
+    title={record().label}
+    aria-pressed={c.recording}
+    onclick={record().run}><Icon icon={Circle} size={16} /></button
+  >
+  {#if c.recording}
+    <meter class="au-meter" min="0" max="1" value={c.level} aria-label={t('recordingLevel')}
+    ></meter>
+  {/if}
+{/snippet}
+
+{#snippet trackTools()}
+  {@render tool(t('addTrack'), t('addTrack'), ListPlus, () => c.addTrack())}
+  {@render tool(t('importAudio'), t('importAudio'), Import, () => void c.importAudio(), c.busy)}
+{/snippet}
+
+{#snippet zoomTools()}
+  {#each zooms as zoom (zoom.key)}
+    {@render tool(t(zoom.key), t(zoom.key), zoom.icon, zoom.run)}
+  {/each}
+{/snippet}
 
 <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions, a11y_click_events_have_key_events -->
 <div
@@ -277,6 +435,7 @@
   }}
   onclick={keepFocus}
 >
+  <!-- one row: File, Quick access, Sound effects, then the toolbar (docs/spec/audio.md, Editor) -->
   <div class="gladoffice-file-row au-file-row">
     <FileMenu lang={c.lang} {onOpen} {onSave} {onSaveAs} />
     <QuickAccess
@@ -287,68 +446,23 @@
       {onSave}
       onUndo={() => c.undo()}
       onRedo={() => c.redo()}
-      separator={false}
     />
-  </div>
-  <div class="au-toolbar" role="toolbar" aria-label={t('toolbar')}>
-    {#each edits as edit (edit.key)}
-      <button
-        type="button"
-        class="au-button"
-        disabled={c.busy ||
-          (edit.range && !c.hasRange) ||
-          (edit.key === 'paste' && !c.clipboard) ||
-          (edit.key === 'split' && !c.canSplit)}
-        onclick={edit.run}>{t(edit.key)}</button
-      >
-    {/each}
-    <span class="au-sep"></span>
-    <div class="au-menu-wrap">
-      <button
-        type="button"
-        class="au-button"
-        aria-haspopup="menu"
-        aria-expanded={effectsOpen}
+    <div class="au-sounds-wrap">
+      <LibraryButton
+        label={t('soundEffects')}
+        tooltip={t('soundEffects')}
+        icon={soundsIcon}
         disabled={c.busy}
-        bind:this={effectsButton}
-        onclick={() => (effectsOpen = !effectsOpen)}>{t('effects')}</button
-      >
-      {#if effectsOpen}
-        <div
-          class="au-menu"
-          role="menu"
-          tabindex="-1"
-          bind:this={menu}
-          onkeydown={menuKey}
-          onpointerdown={(e) => e.stopPropagation()}
-        >
-          {#each EFFECTS as entry (entry.id)}
-            <button type="button" role="menuitem" tabindex="-1" onclick={() => openEffect(entry)}
-              >{t(entry.id)}</button
-            >
-          {/each}
-        </div>
+        data="au-sounds"
+        onclick={() => (soundsOpen = !soundsOpen)}
+      />
+      {#if soundsOpen}
+        {#await import('./SoundPicker.svelte') then picker}
+          <picker.default controller={c} onclose={closeSounds} />
+        {/await}
       {/if}
     </div>
-    <button
-      type="button"
-      class="au-button"
-      aria-pressed={c.recording}
-      onclick={() => void c.toggleRecord()}>{c.recording ? t('stopRecording') : t('record')}</button
-    >
-    {#if c.recording}
-      <meter class="au-meter" min="0" max="1" value={c.level} aria-label={t('recordingLevel')}
-      ></meter>
-    {/if}
-    <span class="au-sep"></span>
-    <button type="button" class="au-button" onclick={() => c.addTrack()}>{t('addTrack')}</button>
-    <button type="button" class="au-button" disabled={c.busy} onclick={() => void c.importAudio()}
-      >{t('importAudio')}</button
-    >
-    <span class="au-sep"></span>
-    <button type="button" class="au-button" onclick={() => zoomBy(2)}>{t('zoomOut')}</button>
-    <button type="button" class="au-button" onclick={() => zoomBy(0.5)}>{t('zoomIn')}</button>
-    <button type="button" class="au-button" onclick={zoomFit}>{t('zoomFit')}</button>
+    <ToolbarOverflow {groups} label={t('toolbar')} moreLabel={t('more')} />
     <!-- the live region is there before its first message (shell.md, Long actions) -->
     <span class="au-live" role="status"
       >{#if c.task}<span class="au-status">{c.taskText}</span>{:else if c.busy}<span
@@ -362,7 +476,7 @@
     {/if}
     <!-- an effect's dialog says its own -->
     {#if c.message && !dialog}
-      <span class="au-status" class:au-error={!c.note} role={c.note ? 'status' : 'alert'}
+      <span class="au-status au-message" class:au-error={!c.note} role={c.note ? 'status' : 'alert'}
         >{c.message}</span
       >
     {/if}
@@ -465,56 +579,20 @@
     outline: 2px solid var(--accent);
     outline-offset: -2px;
   }
+  /* one row that never wraps: the toolbar folds its trailing groups into More instead */
   .au-file-row {
     display: flex;
+    flex-wrap: nowrap;
     align-items: center;
     gap: 4px;
+    min-width: 0;
   }
-  .au-toolbar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 4px;
-    padding: 4px 8px;
-    border-bottom: 1px solid var(--border);
-    background: var(--chrome-bg);
-  }
-  .au-sep {
-    width: 1px;
-    height: 20px;
-    margin: 0 4px;
-    background: var(--border);
-  }
-  .au-menu-wrap {
+  .au-sounds-wrap {
     position: relative;
-  }
-  .au-menu {
-    position: absolute;
-    top: 100%;
-    left: 0;
-    z-index: 5;
-    display: grid;
-    min-width: 180px;
-    padding: 4px;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-md);
-    background: var(--surface);
-    box-shadow: var(--shadow-menu);
-  }
-  .au-menu button {
-    padding: 6px 10px;
-    border: 0;
-    border-radius: var(--radius-sm);
-    background: none;
-    color: var(--text);
-    text-align: start;
-    font: inherit;
-    font-size: var(--text-sm);
-    cursor: pointer;
-  }
-  .au-menu button:hover,
-  .au-menu button:focus-visible {
-    background: var(--bg-hover);
+    display: flex;
+    flex: none;
+    /* the library button takes the row's font (LibraryButton: font inherit) */
+    font: 400 var(--text-md) / normal var(--font-ui);
   }
   .au-meter {
     width: 80px;
@@ -522,6 +600,16 @@
   .au-status {
     font-size: var(--text-sm);
     color: var(--text-secondary);
+  }
+  /* the status and a message take what the toolbar leaves, cut short at the end */
+  .au-live,
+  .au-message {
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 40%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   .au-error {
     color: var(--danger);
@@ -640,7 +728,6 @@
   /* touch: every control 44 px (docs/spec/audio.md, Sizes) */
   @media (pointer: coarse) {
     .au-editor :global(.au-button),
-    .au-menu button,
     .au-editor :global(input[type='number']) {
       min-height: 44px;
     }

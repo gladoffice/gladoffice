@@ -32,6 +32,7 @@ import { prefetchEditor, watchActivity } from '../../prefetch'
 import { saveFormatList } from '../../save-intent'
 import { stemOf } from '../../doc-name'
 import { theme } from '../theme.svelte'
+import { pickSvgAsset } from '../svg-asset-pick'
 import { ui } from '../ui.svelte'
 
 export interface EditorModule {
@@ -372,6 +373,8 @@ export async function mountInPage(
           file,
           ...(options?.background ? { background: true } : {}),
         }),
+      // the SVG Vector editor's Assets button (svg-editor.md, SVG assets)
+      ...(tab.kind === 'svg' ? { pickSvgAsset } : {}),
       canOpen: (name, mimeType) => fileKind(name, mimeType) !== undefined,
       openLinked: (file, link) => void linkBridge().then((bridge) => bridge.open(file, link)),
       exportFile: (file) =>

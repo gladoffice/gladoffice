@@ -75,7 +75,9 @@ test('a DXF file opens, hides a layer and saves as SVG', async ({ page }, testIn
   await expect.poll(transform).toBe(fitted)
 
   await root.locator('[data-cad-layers]').click()
-  await root.locator('[data-cad-layer-list] label', { hasText: 'Notes' }).locator('input').uncheck()
+  const notes = root.getByRole('menuitemcheckbox', { name: 'Notes' })
+  await notes.click()
+  await expect(notes).toHaveAttribute('aria-checked', 'false')
   await expect(view.locator('g[data-name="Notes"]')).toBeHidden()
   await page.keyboard.press('Escape')
 

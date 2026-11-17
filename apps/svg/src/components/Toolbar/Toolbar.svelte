@@ -3,6 +3,7 @@
   import { getEditor } from '../../store/editor.svelte'
   import type { ToolName } from '../../store/editor.svelte'
   import Icon from '../Icon.svelte'
+  import '@gladoffice/ui/menu-bar.css'
   import type { IconName } from '../Icon.svelte'
   const editor = getEditor()
   const { t } = editor
@@ -49,7 +50,7 @@
   {#each tools as tool, index (tool.name)}
     <div class={index === tools.length - 1 ? 'tool-separator-wrap' : undefined}>
       <button
-        class={['tool-button', active === tool.name && 'is-active']}
+        class={['tool-button gladoffice-tool-button', active === tool.name && 'is-active']}
         type="button"
         aria-label={t(tool.labelKey)}
         disabled={tool.name === 'bone' && animate}

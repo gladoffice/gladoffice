@@ -17,6 +17,8 @@ export default {
   recordingLevel: 'Mức micrô',
   addTrack: 'Thêm rãnh',
   importAudio: 'Nhập âm thanh',
+  soundEffects: 'Hiệu ứng âm thanh',
+  playSound: 'Phát {name}',
   zoomIn: 'Phóng to',
   zoomOut: 'Thu nhỏ',
   play: 'Phát',

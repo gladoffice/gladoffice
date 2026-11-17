@@ -2,7 +2,8 @@
 <script lang="ts">
   // File › New from asset… in the SVG Vector editor and Home's SVG Vector card count
   // (docs/spec/svg-editor.md, SVG assets): the SVG assets; one opens in a new SVG tab.
-  // Loaded when it first opens.
+  // In insert mode (the editor's Assets button) the picked asset's file goes back to the
+  // editor instead. Loaded when it first opens.
   import { trustedHtml } from '@gladoffice/platform/trusted-types'
   import AssetPicker from '@gladoffice/svg/asset-picker'
   import type { SvgAsset } from '@gladoffice/svg/samples'
@@ -11,7 +12,7 @@
   import { notify } from '../lib/notices.svelte'
   import { ui } from '../lib/ui.svelte'
   import { createTab } from '../lib/workspace.svelte'
-  import { openSvgAsset } from '../svg-assets'
+  import { openSvgAsset, svgAssetFile } from '../svg-assets'
 
   let dialog = $state<HTMLDialogElement>()
   let busy = $state<string | null>(null)
@@ -23,7 +24,12 @@
   async function pick(asset: SvgAsset): Promise<void> {
     busy = asset.id
     try {
-      await openSvgAsset(asset, (file) => createTab('svg', file))
+      const insert = ui.svgAssetInsert
+      if (insert) {
+        const file = await svgAssetFile(asset)
+        ui.svgAssetInsert = undefined
+        insert(file)
+      } else await openSvgAsset(asset, (file) => createTab('svg', file))
       dialog?.close()
     } catch {
       notify(() => t('svgAssetOpenFailed', { name: asset.name }), true)
@@ -52,7 +58,12 @@
   class="shell-dialog svg-assets-dialog"
   aria-labelledby="svg-assets-title"
   bind:this={dialog}
-  onclose={() => (ui.svgAssets = false)}
+  onclose={() => {
+    ui.svgAssets = false
+    // closed without a pick: the editor's insert gets nothing
+    ui.svgAssetInsert?.(null)
+    ui.svgAssetInsert = undefined
+  }}
   onclick={(event) => {
     if (outside(event)) dialog?.close()
   }}

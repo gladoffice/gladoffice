@@ -125,6 +125,34 @@ const settings = (row: Element) =>
     row.querySelector<HTMLButtonElement>(`button[aria-label="${en.trackSettings}"]`)!.click(),
   )
 
+// docs/spec/music/editor.md, Top row; docs/spec/shell.md, Editor families
+describe('music top row', () => {
+  it("the top row takes the SVG family's buttons and dividers", async () => {
+    const { host, handle } = await open(starterScore('Song'), { request: vi.fn() })
+    const row = host.querySelector<HTMLElement>('.music-toolbar')!
+    // the shared library button right after quick access, with Music's icon and label
+    const library = row.querySelector<HTMLAnchorElement>('[data-music-library]')!
+    expect(library.classList.contains('gladoffice-library-button')).toBe(true)
+    expect(library.previousElementSibling?.classList.contains('gladoffice-quick-access')).toBe(
+      true,
+    )
+    expect(library.querySelector('.gladoffice-library-button-label')?.textContent).toBe(
+      en.libraryShort,
+    )
+    expect(library.title).toBe(en.libraryTooltip)
+    expect(library.querySelectorAll('svg path')).toHaveLength(2)
+    expect(library.querySelector('svg circle')?.namespaceURI).toBe('http://www.w3.org/2000/svg')
+    // each group (view, transport, marks, bars) starts with the shared divider
+    for (const group of row.querySelectorAll(':scope > .music-group'))
+      expect(group.firstElementChild?.classList.contains('gladoffice-tool-separator')).toBe(true)
+    expect(row.querySelectorAll(':scope > .music-group')).toHaveLength(4)
+    // Keyboard shortcuts is a shared icon button
+    const help = row.querySelector<HTMLButtonElement>(`button[aria-label="${en.shortcutsHelp}"]`)!
+    expect(help.classList.contains('gladoffice-tool-button')).toBe(true)
+    handle.dispose()
+  })
+})
+
 describe('music tracks in the panel', () => {
   it('music tracks: add, duplicate, reorder and delete as undoable steps', async () => {
     const ui = await open(starterScore('Song'))

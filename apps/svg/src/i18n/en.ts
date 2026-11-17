@@ -27,6 +27,8 @@ export const en = {
   'menu.view.animateMode': 'Animate Mode',
   'menu.view.snap': 'Snap',
   'menu.help.shortcuts': 'Keyboard Shortcuts',
+  'menu.assets': 'Assets',
+  'menu.assetsTip': 'Insert from SVG assets',
 
   'mode.switch': 'Editor mode',
   'mode.design': 'Design',
@@ -349,6 +351,7 @@ export const en = {
   'toast.openFailed': 'Unable to open that file.',
   'toast.importLottieFailed': 'Unable to import that Lottie file.',
   'toast.placeImageFailed': 'Unable to place that picture.',
+  'toast.insertAssetFailed': 'Unable to insert that asset.',
 
   'io.importedLottieName': 'Imported Lottie',
 

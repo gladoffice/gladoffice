@@ -234,3 +234,93 @@ test('image: the library button sits right after quick access', async ({ page })
   await library.click()
   await expect(root.locator('[data-pe-library]')).toHaveAttribute('aria-label', 'Insert from image library')
 })
+
+test('svg: the library button sits right after quick access', async ({ page }) => {
+  test.slow()
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await fallbackFileApis(page)
+  const root = await open(page, 'svg')
+  // File, Quick access, then the library button (shell.md, Editor families › Library button)
+  const order = await root
+    .locator('.gladoffice-file-row')
+    .first()
+    .evaluate((row) =>
+      [
+        ...row.querySelectorAll(
+          '.gladoffice-file-menu, .gladoffice-quick-access, [data-library-button]',
+        ),
+      ].map((n) => (n.hasAttribute('data-library-button') ? 'library' : n.className.split(' ')[0])),
+    )
+  expect(order).toEqual(['gladoffice-file-menu', 'gladoffice-quick-access', 'library'])
+  const button = root.locator('[data-library-button]')
+  await expect(button).toHaveText('Assets')
+  await expect(button).toHaveAttribute('title', 'Insert from SVG assets')
+  const group = await root.locator('.gladoffice-quick-access').boundingBox()
+  const box = (await button.boundingBox())!
+  expect(box.x).toBeGreaterThan(group!.x + group!.width - 1)
+  expect(box.x - (group!.x + group!.width)).toBeLessThan(16)
+  // it opens the SVG assets in insert mode: a chosen asset joins this drawing as one group
+  await button.click()
+  const dialog = page.locator('#svg-assets-dialog')
+  await expect(dialog).toBeVisible()
+  await dialog.locator('[data-svg-asset]').first().click()
+  await expect(dialog).toBeHidden()
+  await expect(page.locator('.tab')).toHaveCount(1)
+  await expect(root.getByRole('button', { name: 'Undo', exact: true })).toBeEnabled()
+})
+
+// docs/spec/shell.md, Editor families › Library button
+test('music: the library button sits right after quick access', async ({ page }) => {
+  test.slow()
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await fallbackFileApis(page)
+  const root = await open(page, 'music')
+  const library = root.locator('.music-toolbar [data-music-library]')
+  await expect(library).toBeVisible()
+  // the next element after quick access, a link with its icon, short label and tooltip
+  expect(
+    await library.evaluate((el) => ({
+      after: el.previousElementSibling?.classList.contains('gladoffice-quick-access'),
+      shared: el.classList.contains('gladoffice-library-button'),
+      gap:
+        el.getBoundingClientRect().left - el.previousElementSibling!.getBoundingClientRect().right,
+      icon: el.querySelector('svg')?.getBoundingClientRect().width,
+    })),
+  ).toEqual({ after: true, shared: true, gap: 8, icon: 16 })
+  await expect(library).toHaveAttribute('href', '#/music-library')
+  await expect(library).toHaveAttribute('title', 'Open a piece from the music library')
+  await expect(library.locator('.gladoffice-library-button-label')).toHaveText('Library')
+  // a phone hides the label; the name stays
+  await page.setViewportSize({ width: 390, height: 844 })
+  await expect(library.locator('.gladoffice-library-button-label')).toBeHidden()
+  await expect(
+    root.getByRole('link', { name: 'Open a piece from the music library', exact: true }),
+  ).toBeVisible()
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await library.click()
+  await expect(page.locator('dialog.music-library')).toBeVisible({ timeout: 30_000 })
+})
+
+// docs/spec/shell.md, Editor families › Library button
+test('audio: the library button sits right after quick access', async ({ page }) => {
+  await fallbackFileApis(page)
+  await page.goto('/')
+  await page.getByRole('link', { name: 'New Audio', exact: true }).click()
+  const root = page.locator('.editor-panel:not([hidden]) .editor-page[data-editor-kind="audio"]')
+  const row = root.locator('.gladoffice-file-row')
+  await expect(row.locator('.gladoffice-quick-access')).toBeVisible()
+  const library = row.locator('[data-au-sounds]')
+  await expect(library).toHaveClass(/gladoffice-library-button/)
+  await expect(library).toHaveAttribute('title', 'Sound effects')
+  // the next thing after Quick access in the row
+  expect(
+    await row.evaluate((el) => {
+      const quick = el.querySelector('.gladoffice-quick-access')!
+      return !!quick.nextElementSibling?.querySelector('[data-au-sounds]')
+    }),
+  ).toBe(true)
+  const quick = (await row.locator('.gladoffice-quick-access').boundingBox())!
+  const box = (await library.boundingBox())!
+  expect(box.x).toBeGreaterThanOrEqual(quick.x + quick.width - 1)
+  expect(box.x - (quick.x + quick.width)).toBeLessThan(16)
+})

@@ -14,6 +14,8 @@
     checked?: boolean
     /** a checkbox row rather than one of a radio group */
     checkbox?: boolean
+    /** the row's `data-command`, by which tests find the command wherever its row is */
+    command?: string
     run(): void
   }
 
@@ -146,6 +148,7 @@
                     ? 'menuitemcheckbox'
                     : 'menuitemradio'}
                 aria-checked={entry.checked}
+                data-command={entry.command}
                 class={entry.danger ? 'is-danger' : undefined}
                 disabled={entry.disabled}
                 onclick={() => {

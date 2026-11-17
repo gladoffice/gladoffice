@@ -27,7 +27,9 @@
   border-radius: var(--radius-md);
   background: transparent;
   color: var(--text-secondary);
-  font: 400 var(--text-md) / normal var(--font-ui);
+  /* the SVG editor's type: its 1.35 leading and tabular figures */
+  font: 400 var(--text-md) / 1.35 var(--font-ui);
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
@@ -90,11 +92,6 @@
   color: var(--danger);
 }
 
-.gladoffice-menu.gladoffice-menu > button.is-danger:hover:where(:not(:disabled)) {
-  color: var(--danger);
-  background: var(--danger-bg);
-}
-
 .gladoffice-menu.gladoffice-menu [role='separator'] {
   height: 1px;
   margin: var(--space-1) var(--space-2);
@@ -136,6 +133,7 @@
 
 .gladoffice-tool-button.gladoffice-tool-button {
   box-sizing: border-box;
+  position: relative;
   display: grid;
   flex: none;
   width: var(--control-height);
@@ -148,6 +146,7 @@
   background: transparent;
   color: var(--text-secondary);
   font: 400 var(--text-md) / 1 var(--font-ui);
+  font-variant-numeric: tabular-nums;
 }
 
 .gladoffice-tool-button.gladoffice-tool-button:hover:where(:not(:disabled)) {

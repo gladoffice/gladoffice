@@ -2984,7 +2984,8 @@ the editor's own menus and toolbar buttons, all in one row. The pieces are share
 `packages/ui`, and no editor restyles them:
 
 - **Menu buttons** (`menu-bar.css`, `.gladoffice-menubar-button`): plain text, 28 px tall,
-  8 px inline padding, 6 px radius (`--radius-md`), 13 px `--font-ui` in `--text-secondary`,
+  8 px inline padding, 6 px radius (`--radius-md`), 13 px `--font-ui` (1.35 leading,
+  tabular figures) in `--text-secondary`,
   no border box and no chevron; hovering paints `--hover` with `--text`, the open one
   `--pressed`. While one menu is open, pointing at another opens that one; a click outside
   or Escape closes it and Escape gives its button the focus back; the arrow keys move
@@ -2993,7 +2994,8 @@ the editor's own menus and toolbar buttons, all in one row. The pieces are share
   8 px radius, `--shadow-menu`, 4 px padding, at least 224 px and at most 320 px wide,
   2 px below the button; rows 7 px 10 px with a 5 px radius, `--hover` on hover and
   keyboard focus, the shortcut in 12 px `--text-dim` at the row's end, a check in the kind
-  colour on checkbox and radio rows, separators 1 px `--border`; 44 px rows on a touch
+  colour on checkbox and radio rows, a danger row (Delete) in `--danger` with the same
+  `--hover` fill, separators 1 px `--border`; 44 px rows on a touch
   screen; a 100 ms fade-in unless the user asks for reduced motion.
 - **Toolbar buttons** (`.gladoffice-tool-button`): 28 px square icon buttons with a 16 px
   lucide glyph in `--text-secondary`, no border box, a 6 px radius, `--hover` on hover;

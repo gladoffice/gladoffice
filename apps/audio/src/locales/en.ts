@@ -3,6 +3,10 @@
 // key set.
 export const en = {
   toolbar: 'Audio tools',
+  // the row's menu of edit commands (docs/spec/audio.md, Editor)
+  edit: 'Edit',
+  // the toolbar's last button: the commands that do not fit a narrow window
+  more: 'More',
   cut: 'Cut',
   copy: 'Copy',
   paste: 'Paste',
@@ -17,6 +21,10 @@ export const en = {
   recordingLevel: 'Microphone level',
   addTrack: 'Add track',
   importAudio: 'Import audio',
+  // the Sound effects button and its popover of built-in sounds (docs/spec/audio.md, Sound
+  // effects); each sound's preview button ({name}: the sound's name)
+  soundEffects: 'Sound effects',
+  playSound: 'Play {name}',
   zoomIn: 'Zoom in',
   zoomOut: 'Zoom out',
   zoomFit: 'Zoom to fit',

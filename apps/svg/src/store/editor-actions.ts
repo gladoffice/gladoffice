@@ -43,7 +43,12 @@ export function collectSubtrees(project: Project, roots: NodeId[]): Record<NodeI
   return nodes
 }
 
-export function cloneSnapshot(snapshot: ClipboardSnapshot, offset: number): ClipboardSnapshot {
+/** Fresh ids for the nodes; each name gains `suffix` (an inserted asset keeps its names). */
+export function cloneSnapshot(
+  snapshot: ClipboardSnapshot,
+  offset: number,
+  suffix = ' copy',
+): ClipboardSnapshot {
   const idMap = new Map<string, string>(
     Object.keys(snapshot.nodes).map((id) => [id, crypto.randomUUID()]),
   )
@@ -56,7 +61,7 @@ export function cloneSnapshot(snapshot: ClipboardSnapshot, offset: number): Clip
       const node = {
         ...base,
         id,
-        name: `${base.name} copy`,
+        name: `${base.name}${suffix}`,
         transform: rootSet.has(oldId)
           ? { ...base.transform, x: base.transform.x + offset, y: base.transform.y + offset }
           : base.transform,
