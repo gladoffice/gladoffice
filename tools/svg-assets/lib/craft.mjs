@@ -32,6 +32,8 @@ const OUTLINE_DARK = 35
 const OUTLINE_PART = 0.5
 const OUTLINE_ALL = 0.9
 const OUTLINE_MIN_EDGE = 20
+const SOFT_PART =
+  /(^|-)(light|glow|beam|steam|smoke|mist|fog|haze|shine|highlight|sparkle|liquid)(-|$)/
 /** Shaded-game: the least L* between a material's lightest and darkest tone. */
 const VALUE_SPREAD = 30
 /** How far a foot's lowest point may sit from the ground (setup and contact poses). */
@@ -595,7 +597,11 @@ function cartoonOutline(shapes, box) {
     const low = Math.max(...x.points.map((q) => q[1]))
     return rx > 0 && ry < 0.25 * rx && low >= bottom - 40
   }
-  const fills = list.filter((x) => x.filled && !isShadow(x))
+  // Soft edges carry no line: a part whose bone is named for light, steam, smoke, a shine or
+  // a liquid seen through glass (light, glow, beam, steam, smoke, mist, fog, haze, shine,
+  // highlight, sparkle, liquid) is drawn soft on purpose (owner, 2026-11-17).
+  const isSoft = (x) => SOFT_PART.test(x.bone ?? '')
+  const fills = list.filter((x) => x.filled && !isShadow(x) && !isSoft(x))
   if (!fills.length) return null
   const visible = []
   for (const x of list) {
@@ -606,6 +612,11 @@ function cartoonOutline(shapes, box) {
     const later = fills.filter((o) => order.get(o) > order.get(x))
     for (const [px, py] of densify(x.points, 4))
       if (!later.some((o) => inside(o.points, px, py))) visible.push([px, py, width])
+  }
+  // A part filled in a dark outline colour (a tyre, an eye, a cord) is its own outline.
+  const selfLined = (f) => {
+    const colour = paintOf(f.el, 'fill')
+    return /^#[0-9a-f]{6}$/i.test(colour ?? '') && lightness(colour) < OUTLINE_DARK
   }
   const groups = new Map()
   for (const f of fills) groups.set(f.bone ?? '-', [...(groups.get(f.bone ?? '-') ?? []), f])
@@ -622,7 +633,8 @@ function cartoonOutline(shapes, box) {
         if (later.some((o) => inside(o.points, px, py))) continue
         if (onBorder(px, py)) continue
         tot++
-        if (visible.some(([vx, vy, w]) => Math.hypot(vx - px, vy - py) <= w / 2 + 5)) cov++
+        if (selfLined(f)) cov++
+        else if (visible.some(([vx, vy, w]) => Math.hypot(vx - px, vy - py) <= w / 2 + 5)) cov++
       }
     }
     if (tot < OUTLINE_MIN_EDGE) continue

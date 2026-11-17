@@ -729,3 +729,17 @@ test('cartoon-outline skips fill edges on the viewBox border (P4 layered scenes)
   const bare = text.replace(' data-gladoffice-swatch="cloud" stroke="#2B2B3A" stroke-width="10"', ' data-gladoffice-swatch="cloud"')
   assert.ok(checkAsset(bare, file).warnings.some((w) => w.rule === 'cartoon-outline'))
 })
+
+test('cartoon-outline counts a part filled in the outline colour as its own outline and skips soft parts', () => {
+  // Owner, 2026-11-17: dark tyres, eyes and cords are their own line; light, steam and smoke stay soft.
+  const read = (file) => readFileSync(new URL(`./fixtures/outline/${file}`, import.meta.url), 'utf8')
+  const outlined = (text, file) => !checkAsset(text, file).warnings.some((w) => w.rule === 'cartoon-outline')
+  const taxi = 'vehicles-taxi-rounded-cartoon.svg'
+  assert.ok(outlined(read(taxi), taxi))
+  // The same tyres in a light fill lose their line.
+  assert.ok(!outlined(read(taxi).replaceAll('fill="#2B2A45" data-gladoffice-swatch="outline"/>', 'fill="#D8D8E0" data-gladoffice-swatch="outline"/>'), taxi))
+  const teapot = 'objects-teapot-rounded-cartoon.svg'
+  assert.ok(outlined(read(teapot), teapot))
+  // A steam part under another bone name needs its line.
+  assert.ok(!outlined(read(teapot).replace('data-gladoffice-bone="steam"', 'data-gladoffice-bone="puff"').replace(/"steam"/g, '"puff"'), teapot))
+})

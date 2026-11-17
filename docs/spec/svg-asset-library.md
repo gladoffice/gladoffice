@@ -210,7 +210,10 @@ an edge. Stroke widths are in viewBox units (longer side 1000).
   under 90 %, warns; a stroke hidden under a fill drawn later does not count; a cast shadow on the
   ground, in a `shadow` or `ground` swatch or a flat ellipse on the lowest edge, needs no
   line; nor does a fill edge on the viewBox border, where a full-bleed layer is cut off (P4
-  layered scenes); owner, 2026-11-17), round shapes, bright saturated fills, one flat shade
+  layered scenes); a part filled in a dark outline colour (a tyre, an eye, a cord) is its own
+  outline; a part whose bone is named for a soft edge (`light`, `glow`, `beam`, `steam`, `smoke`,
+  `mist`, `fog`, `haze`, `shine`, `highlight`, `sparkle`, `liquid` seen through glass) is drawn soft
+  and needs no line, so name such bones that way; owner, 2026-11-17), round shapes, bright saturated fills, one flat shade
   tone, big expressive heads and eyes; characters 3–4.5 heads tall. Do: squash-friendly
   round volumes, clear silhouettes, cheerful colour. Don't: thin lines, realistic
   anatomy, gradients, sharp corners.
@@ -1036,6 +1039,7 @@ library names get zh-TW once translated, git-ignored`.
 - `shaded-outline warns on a hard contour of dark strokes`
 - `cartoon-outline warns when rounded-cartoon parts lose their dark outline`
 - `cartoon-outline skips fill edges on the viewBox border (P4 layered scenes)`
+- `cartoon-outline counts a part filled in the outline colour as its own outline and skips soft parts`
 - `rounded-cartoon hands are 0.45–0.60 head heights from wrist to fingertip`
 - `pose-ground checks each walk key and its mirror`
 - `posing an asset rotates each bone group about its pivot down the chain`
