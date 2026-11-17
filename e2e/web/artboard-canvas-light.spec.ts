@@ -13,16 +13,34 @@ for (const kind of ['slides', 'design'] as const)
     const viewport = root.locator('.artboard-viewport')
     const canvas = viewport.locator('[data-artboard-page]').first()
     await expect(canvas).toBeVisible()
-    // nothing selected, so no selection frame lies over the page
+    // nothing selected, so no selection frame lies over the page; the empty page's hint is
+    // the interface's, drawn over the page in its colours, so it is hidden for the comparison
     await viewport.focus()
     await page.keyboard.press('Escape')
+    await canvas.evaluate((el) => {
+      const style = el.ownerDocument.createElement('style')
+      style.textContent = '.artboard-empty-hint { visibility: hidden !important; }'
+      el.ownerDocument.head.append(style)
+    })
 
     const look = () =>
       canvas.evaluate((el) => {
         const style = getComputedStyle(el)
         return { background: style.backgroundColor, scheme: style.colorScheme }
       })
-    const shot = () => canvas.screenshot({ animations: 'disabled', caret: 'hide' })
+    // the part of the page inside the viewport, 2 px in from its edges, which blend into
+    // the canvas around it, and clear of the status bar over the viewport's foot
+    const clip = async () => {
+      const [a, b] = [await canvas.boundingBox(), await viewport.boundingBox()]
+      const left = Math.max(a!.x, b!.x) + 2
+      const top = Math.max(a!.y, b!.y) + 2
+      const right = Math.min(a!.x + a!.width, b!.x + b!.width) - 2
+      const bottom = Math.min(a!.y + a!.height, b!.y + b!.height) - 40
+      return { x: left, y: top, width: right - left, height: bottom - top }
+    }
+    const area = await clip()
+    expect(area.width * area.height).toBeGreaterThan(10_000)
+    const shot = () => page.screenshot({ clip: area, animations: 'disabled', caret: 'hide' })
     const light = { look: await look(), shot: await shot() }
     expect(light.look.scheme).toBe('light')
 
