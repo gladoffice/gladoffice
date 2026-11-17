@@ -677,3 +677,24 @@ describe('gladoffice design', () => {
     ).toHaveLength(ops.length)
   })
 })
+
+describe('design interactive elements', () => {
+  it('design apply adds a number input and a result whose stored text is its value', async () => {
+    const file = await blank(tempDir(), '1920x1080')
+    const result = await apply(file, [
+      { op: 'addNumberInput', page: 0, name: 'price', value: 20, id: 'price' },
+      { op: 'addNumberInput', page: 0, name: 'qty', value: 3, id: 'qty' },
+      { op: 'addResult', page: 0, formula: 'price * qty', prefix: '$', id: 'total' },
+    ])
+    expect(result.code, result.stdout).toBe(0)
+    const els = (await read(file)).pages[0].elements as Record<string, unknown>[]
+    expect(els.find((e) => e.id === 'qty')!.input).toMatchObject({ name: 'qty', value: '3' })
+    expect(els.find((e) => e.id === 'total')).toMatchObject({
+      text: '$60.00',
+      calc: { formula: 'price * qty' },
+    })
+    const broken = await apply(file, [{ op: 'addResult', page: 0, formula: 'price * n' }])
+    expect(broken.code).not.toBe(0)
+    expect(broken.stdout).toMatch(/unknown name \\"n\\".*price, qty/)
+  })
+})

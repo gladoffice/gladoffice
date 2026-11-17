@@ -2750,4 +2750,28 @@ export default {
   'Upload video': '비디오 업로드',
   'Some fonts could not be downloaded: {fonts}. Exported with fallback fonts.':
     '일부 글꼴을 다운로드하지 못했습니다: {fonts}. 대체 글꼴로 내보냈습니다.',
+  // ── interactive slides (English until translated)
+  Interactive: '대화형',
+  'Calculated result': '계산 결과',
+  'Name|number input': '이름',
+  'Min|number input': '최솟값',
+  'Max|number input': '최댓값',
+  'A name starts with a letter or _ and has only letters, digits and _':
+    '이름은 문자 또는 _로 시작하며 문자, 숫자, _만 포함할 수 있습니다',
+  'Another number input is already named “{name}”':
+    '다른 숫자 입력란에서 이미 “{name}” 이름을 사용하고 있습니다',
+  Formula: '수식',
+  'The formula is empty': '수식이 비어 있습니다',
+  'The formula is too long': '수식이 너무 깁니다',
+  'Unknown name “{name}”': '알 수 없는 이름 “{name}”',
+  'Unknown function “{name}”': '알 수 없는 함수 “{name}”',
+  '{name}() has the wrong number of arguments': '{name}()의 인수 개수가 올바르지 않습니다',
+  'The result is not a number': '결과가 숫자가 아닙니다',
+  'The formula has a mistake near character {n}': '수식의 {n}번째 문자 근처에 오류가 있습니다',
+  'The formula has a mistake': '수식에 오류가 있습니다',
+  'Inputs: {names}': '입력: {names}',
+  'No number inputs yet': '아직 숫자 입력란이 없습니다',
+  Decimals: '소수 자릿수',
+  Prefix: '접두사',
+  Suffix: '접미사',
 } satisfies Record<MessageKey, string>

@@ -15,6 +15,8 @@ export type { DocMotion, FilmSettings, MotionPolicy } from './types-motion'
 import type { AssetRig, AssetSwatch, SwatchRefs } from './types-asset'
 export type { AssetBone, AssetRig, AssetSwatch, SwatchRefs } from './types-asset'
 import type { AudioClip, Captions } from './types-video'
+import type { FormControlElement, TextCalc } from './types-form'
+export { FORM_CONTROLS, type FormControlElement, type TextCalc } from './types-form'
 export type { AudioClip, CaptionCue, CaptionStyle, Captions } from './types-video'
 
 export type Fill = string | GradientFill
@@ -612,7 +614,7 @@ export interface StrokeParams {
 /** PowerPoint's compound line types (`a:ln cmpd`); single when absent */
 export type StrokeCompound = 'dbl' | 'thickThin' | 'thinThick' | 'tri'
 
-interface ElementBase extends ElementComposite {
+export interface ElementBase extends ElementComposite {
   id: string
   x: number
   y: number
@@ -831,6 +833,8 @@ export interface TextParagraph extends ParagraphProps {
 
 export interface TextElement extends ElementBase {
   type: 'text'
+  /** a calculated result: its text is the formula's value, never typed */
+  calc?: TextCalc
   /** plain text; \n for line breaks. Always the paragraphs' run texts joined by \n */
   text: string
   /**
@@ -1525,39 +1529,6 @@ export interface Model3dElement extends ElementBase {
   autoRotate?: boolean
   /** a video's 3D clip: degrees a second about the target, -360 to 360 (scene3d.md, Video) */
   turn?: number
-}
-
-/** Native HTML controls designed on a website or app canvas (editors.md, Form controls). */
-export const FORM_CONTROLS = [
-  'text',
-  'email',
-  'number',
-  'textarea',
-  'checkbox',
-  'radio',
-  'select',
-  'button',
-] as const
-
-export interface FormControlElement extends ElementBase {
-  type: 'form'
-  control: (typeof FORM_CONTROLS)[number]
-  label: string
-  /** HTML name; radios with the same name form one group. Separate from the layer name. */
-  fieldName: string
-  value: string
-  placeholder: string
-  checked: boolean
-  step: number
-  options: string[]
-  fontFamily: string
-  fontSize: number
-  fontWeight: number
-  color: string
-  fill: string
-  stroke: string
-  strokeWidth: number
-  radius: number
 }
 
 export type CanvasElement =

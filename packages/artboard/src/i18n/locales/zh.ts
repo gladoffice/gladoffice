@@ -2654,4 +2654,27 @@ export default {
   'Upload video': '上传视频',
   'Some fonts could not be downloaded: {fonts}. Exported with fallback fonts.':
     '部分字体无法下载：{fonts}。已使用替代字体导出。',
+  // ── interactive slides (English until translated)
+  Interactive: '交互',
+  'Calculated result': '计算结果',
+  'Name|number input': '名称',
+  'Min|number input': '最小值',
+  'Max|number input': '最大值',
+  'A name starts with a letter or _ and has only letters, digits and _':
+    '名称必须以字母或_开头，且只能包含字母、数字和_',
+  'Another number input is already named “{name}”': '另一个数值输入框已使用名称“{name}”',
+  Formula: '公式',
+  'The formula is empty': '公式为空',
+  'The formula is too long': '公式过长',
+  'Unknown name “{name}”': '未知名称“{name}”',
+  'Unknown function “{name}”': '未知函数“{name}”',
+  '{name}() has the wrong number of arguments': '{name}()的参数数量不正确',
+  'The result is not a number': '结果不是数字',
+  'The formula has a mistake near character {n}': '公式在第{n}个字符附近有错误',
+  'The formula has a mistake': '公式有错误',
+  'Inputs: {names}': '输入：{names}',
+  'No number inputs yet': '尚无数值输入框',
+  Decimals: '小数位数',
+  Prefix: '前缀',
+  Suffix: '后缀',
 } satisfies Record<MessageKey, string>
