@@ -268,7 +268,6 @@
   }
   button:disabled {
     color: var(--text-secondary);
-    cursor: default;
   }
   button:focus-visible,
   summary:focus-visible {

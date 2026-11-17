@@ -5,7 +5,7 @@ import { flushSync } from 'svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { group, rect } from '../bones/testing'
 import { createEllipse, createRect } from '../model/factories'
-import { mountApp, stubCanvasLayout } from './app-testing'
+import { mountApp, stubCanvasLayout } from './test/app-testing'
 
 beforeEach(stubCanvasLayout)
 afterEach(() => {
