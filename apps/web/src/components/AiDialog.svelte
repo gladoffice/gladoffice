@@ -16,6 +16,26 @@
     if (open && dialog && !dialog.open) dialog.showModal()
   })
 
+  /**
+   * The page's shared form rules (`@gladoffice/ui/form-controls.css`, loaded with the shell's
+   * dialogs) as text: the panel lives in a shadow root, which the page's CSS does not reach
+   * (shell.md, UI consistency).
+   */
+  function formStyles(): string {
+    const rules: string[] = []
+    for (const sheet of document.styleSheets) {
+      let list: CSSRuleList
+      try {
+        list = sheet.cssRules
+      } catch {
+        continue // another origin's sheet
+      }
+      for (const rule of list)
+        if (rule.cssText.includes('.gladoffice-form')) rules.push(rule.cssText)
+    }
+    return rules.join('\n')
+  }
+
   // The panel is mounted while the dialog is open and again when the language changes.
   $effect(() => {
     const lang = currentLang()
@@ -26,15 +46,14 @@
     let disposed = false
     let dispose: (() => void) | undefined
     status = t('aiLoading')
-    // Loaded on demand: the shell bundle never carries the AI client. The panel lives in a
-    // shadow root, so the shared form CSS goes in as text (shell.md, UI consistency).
-    Promise.all([import('@gladoffice/ai-web'), import('@gladoffice/ui/form-controls.css?inline')])
-      .then(async ([{ mountAiPanel }, { default: formStyles }]) => {
+    // Loaded on demand: the shell bundle never carries the AI client.
+    import('@gladoffice/ai-web')
+      .then(async ({ mountAiPanel }) => {
         if (disposed) return
         status = ''
         const handle = await mountAiPanel(container, {
           lang,
-          formStyles,
+          formStyles: formStyles(),
           ...(editor ? { editor } : {}),
         })
         if (disposed) handle.dispose()
