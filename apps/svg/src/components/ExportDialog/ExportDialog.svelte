@@ -4,6 +4,13 @@
   import { untrack } from 'svelte'
   import { on } from 'svelte/events'
   import { exportAnimatedSvg } from '../../io/animated-svg-export'
+  import {
+    dotLottieBytes,
+    exportMedia,
+    filenameStem,
+    isAnimated,
+    lottieText,
+  } from '../../io/dialog-export'
   import { exportLottie } from '../../io/lottie-export'
   import { exportPng, frameSize, frameSvg } from '../../io/png-export'
   import { exportStaticSvg } from '../../io/svg-export'
@@ -66,16 +73,6 @@
     return MEDIA_FORMATS.has(format)
   }
 
-  /** Video and GIF frames have no transparency: a see-through ground is drawn as white. */
-  function isTransparent(color: string): boolean {
-    const text = color.trim()
-    return (
-      /^transparent$/i.test(text) ||
-      /^#(?:[\da-f]{3}0|[\da-f]{6}00)$/i.test(text) ||
-      /^rgba?\(.*[,/]\s*0*(?:\.0*)?%?\s*\)$/i.test(text)
-    )
-  }
-
   function isAbort(error: unknown): boolean {
     return error instanceof DOMException && error.name === 'AbortError'
   }
@@ -83,14 +80,6 @@
   const FORMATS = Object.keys(FORMAT_DETAILS) as ExportFormat[]
 
   const PNG_SCALES = [1, 2, 3]
-
-  function filenameStem(name: string, untitled: string): string {
-    const cleaned = name
-      .trim()
-      .replace(/[\\/:*?"<>|]+/g, '-')
-      .replace(/\s+/g, ' ')
-    return cleaned || untitled
-  }
 
   function withoutExtension(filename: string): string {
     return filename.trim().replace(/\.(json|lottie|svg|png|mp4|webm|gif|zip)$/i, '')
@@ -234,7 +223,7 @@
   }
 
   /** Video, GIF and frame sequence need something that moves. */
-  const animated = $derived(project.tracks.some((track) => track.keyframes.length > 0))
+  const animated = $derived(isAnimated(project))
   const media = $derived(isMediaFormat(format))
   const frameRate = $derived(
     Number.isFinite(fps) && fps >= 1 ? Math.min(120, Math.round(fps)) : project.fps,
@@ -254,7 +243,7 @@
     if (isMediaFormat(format)) return exportAnimatedSvg(project, { loop: project.loop !== false })
     if (format === 'static-svg') return exportStaticSvg(project, currentTime, { setupPose, text })
     if (format === 'png') return frameSvg(project, currentTime, pngBackground, setupPose)
-    return JSON.stringify(lottieExport.lottie, null, 2)
+    return lottieText(lottieExport.lottie)
   }
   const contents = $derived(contentsWith(svgText))
   /** The SVG as saved or copied: with the chosen fonts or outlines, waited for. */
@@ -331,11 +320,11 @@
       } else {
         const video = await import('../../io/video-export')
         try {
-          const result = await video.exportVideo(project, {
+          const result = await exportMedia(project, {
             format: chosen,
             scale: pngScale,
             fps: frameRate,
-            background: pngBackground && !isTransparent(pngBackground) ? pngBackground : null,
+            background: pngBackground,
             signal: abort.signal,
             onProgress,
             text: await rasterText(),
@@ -367,18 +356,6 @@
     }
   }
 
-  /** The dotLottie writer loads on first use; the animation is named as the file. */
-  async function dotLottieBytes(name: string): Promise<Uint8Array> {
-    const { dotLottieId, toDotLottie } = await import('../../dotlottie')
-    return toDotLottie([
-      {
-        id: dotLottieId(withoutExtension(name)),
-        json: lottieExport.lottie,
-        loop: project.loop !== false,
-      },
-    ])
-  }
-
   /** Through the shell: its save picker, a download, or the desktop dialog. */
   async function save() {
     if (busy) return
@@ -396,7 +373,7 @@
               text: await rasterText(),
             })
           : format === 'dotlottie'
-            ? await dotLottieBytes(name)
+            ? await dotLottieBytes(project, lottieExport.lottie, withoutExtension(name))
             : new TextEncoder().encode(await finalContents())
       const written = await editor.host.exportFile({ name, bytes, mimeType: details.mimeType })
       status = written ? t('export.saved', { name }) : ''
