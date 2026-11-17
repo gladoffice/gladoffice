@@ -1895,7 +1895,9 @@ release versions and keep their own numbers.
   dynamic, by package name or by an allow-listed relative path) of everything but tests and
   test helpers, `tools/`, `scripts/`, `dev/` and `config/` folders, build configs and other
   files at a workspace's root; a file under `scripts/` or `tools/` that shipped code reaches
-  through a package export ships too, with what it imports. Imports from tests and tools,
+  through a package export ships too, with what it imports; a repository-level file no
+  workspace owns (`tools/zh-tw.mjs`) ships with each workspace whose shipped code reaches
+  it, and its imports count as that workspace's. Imports from tests and tools,
   `import type` and `devDependencies` may point anywhere. `bun run check:cycles`
   (`tools/check-imports.mjs --cycles`) prints every such cycle and fails on one with an edge
   that is not in its `KNOWN_CYCLE_EDGES` list, so a new cycle needs a new edge;
@@ -1909,6 +1911,7 @@ release versions and keep their own numbers.
   `a cycle only through tests, tools or build configs is not a package cycle`,
   `a cycle only through type imports is reported apart`,
   `a script reached through a package export ships with the code that imports it`,
+  `a repository tool reached from shipped code ships with the workspace that reaches it`,
   `shipped source excludes tests, tools, scripts, dev harnesses and configs`,
   `an acyclic package graph has no cycles`,
   `a cycle through known edges only is known, one with a new edge is not`,

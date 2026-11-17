@@ -174,6 +174,28 @@ test('a script reached through a package export ships with the code that imports
   }
 })
 
+test('a repository tool reached from shipped code ships with the workspace that reaches it', () => {
+  const root = repo({
+    'apps/site/package.json': JSON.stringify({
+      name: '@x/site',
+      exports: { './page': './src/page.ts' },
+    }),
+    'apps/site/src/page.ts': "import { a } from '@x/core/lang'\n",
+    'packages/core/package.json': JSON.stringify({
+      name: '@x/core',
+      exports: { './lang': './scripts/lang.mjs' },
+    }),
+    'packages/core/scripts/lang.mjs': "export { a } from '../../../tools/convert.mjs'\n",
+    'tools/convert.mjs': "export { a } from './helpers/write.mjs'\n",
+    'tools/helpers/write.mjs': "import { page } from '@x/site/page'\nexport const a = page\n",
+  })
+  try {
+    assert.deepEqual(findCycles(packageGraphs(root).imports), ['@x/core -> @x/site -> @x/core'])
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
 test('a cycle only through type imports is reported apart', () => {
   const root = repo({
     'apps/site/src/page.ts': "import { a } from '@x/core'\n",
