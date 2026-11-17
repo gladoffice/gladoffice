@@ -1,0 +1,394 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Lyric Pieces, Op.12 No.1 Arietta",
+  "composer": "Edvard Grieg",
+  "composerDeath": "1907-09-04",
+  "firstPublicationYear": 1867,
+  "pd": {
+    "owner_death_cutoff": 1955,
+    "owner_publication_cutoff": 1930,
+    "provisional_eligible": true,
+    "verified": true,
+    "reference_urls": [
+      "https://imslp.org/wiki/Lyric_Pieces,_Op.12_(Grieg,_Edvard)",
+      "https://imslp.org/wiki/Category:Grieg,_Edvard"
+    ],
+    "composer_source_url": "https://imslp.org/wiki/Category:Grieg,_Edvard",
+    "composer_death_verified": true,
+    "publication_statement": "1867",
+    "publication_verified": true,
+    "publication_cutoff_inclusive": true,
+    "owner_rule_recheck_2026_10_24": {
+      "publication_year_or_upper_bound": 1867,
+      "publication_pass": true,
+      "composer_death_pass": true,
+      "contributors_require_separate_review": true
+    }
+  },
+  "period": "romantic",
+  "source": {
+    "url": "https://musescore.com/score/5595942",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 5595942; Arietta from Lyric Pieces. Op. 12 No. 1 by Edvard Grieg; original archive mxl/0/42/QmasAcd9tbsewBQFVVbZNZGg35JCV94UF42JFrqCNngLdM.mxl; source measure ordinals 1-23 of 23"
+  },
+  "credits": [
+    "Edvard Grieg",
+    "PDMX v9 / MuseScore 5595942; Arietta from Lyric Pieces. Op. 12 No. 1 by Edvard Grieg; original archive mxl/0/42/QmasAcd9tbsewBQFVVbZNZGg35JCV94UF42JFrqCNngLdM.mxl; source measure ordinals 1-23 of 23",
+    "https://musescore.com/score/5595942"
+  ],
+  "sourceRecord": "Lyric Pieces, Op.12 No.1 Arietta\nComposer: Edvard Grieg\nComposer dates: 1843-06-15 – 1907-09-04\nOwner date rule: death at least70years ago; first publication1930 or earlier (inclusive).\nFirst publication: 1867; documented publication upper bound: None\nPublication statement: 1867\nDate recheck: {\"publication_year_or_upper_bound\": 1867, \"publication_pass\": true, \"composer_death_pass\": true, \"contributors_require_separate_review\": true}\nReferences: https://imslp.org/wiki/Lyric_Pieces,_Op.12_(Grieg,_Edvard), https://imslp.org/wiki/Category:Grieg,_Edvard\n\nSTATUS: needs review — 62 unexplained importer deviations; source/native comparison 0 difference rows; printed-score and human review incomplete.\n\nCHOSEN INPUT\nInput: sources/grieg-arietta/grieg-arietta.musicxml\nEncoding licence text: CC0 1.0 Universal\nLicence URL: https://creativecommons.org/publicdomain/zero/1.0/\nSource URL: https://musescore.com/score/5595942\nEdition: PDMX v9 / MuseScore 5595942; Arietta from Lyric Pieces. Op. 12 No. 1 by Edvard Grieg; original archive mxl/0/42/QmasAcd9tbsewBQFVVbZNZGg35JCV94UF42JFrqCNngLdM.mxl; source measure ordinals 1-23 of 23\nSelection: whole source movement/piece: measure ordinals 1-23 of 23; all retained note XML unchanged; only inherited source attributes copied at section start\nNotes originate only from this programmatically converted file. No manual note/bar/tempo correction.\nPDMX dataset/collection rights review: ASSET-MODIFICATIONS.md, PDMX rights review; collection CC BY is not the score licence.\nExact per-score fields: {\"metadata\": \"./metadata/8/5595942.json\", \"mxl\": \"./mxl/0/42/QmasAcd9tbsewBQFVVbZNZGg35JCV94UF42JFrqCNngLdM.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\", \"subset:no_license_conflict\": \"True\", \"rating\": \"4.36\", \"n_ratings\": \"101\", \"n_views\": \"3063\", \"n_tracks\": \"1\", \"song_length.bars\": \"23\", \"song_length.seconds\": \"22.99999999940584\", \"n_notes\": \"268\"}\nRaw internal rights fields: []\nRaw part/staff counts and first/last measures: {\"parts\": [{\"id\": \"P1\", \"name\": \"Piano\", \"instrument\": \"Piano\", \"gm\": \"1\"}], \"bars\": [23], \"staves\": [2], \"pitched_notes\": 273, \"first\": [{\"number\": \"1\", \"key\": \"-3\", \"mode\": null, \"time\": [\"2\", \"4\"], \"pitched_notes\": 13, \"pitches\": [{\"step\": \"G\", \"octave\": \"5\"}, {\"step\": \"G\", \"octave\": \"5\"}, {\"step\": \"G\", \"octave\": \"5\"}, {\"step\": \"G\", \"octave\": \"5\"}, {\"step\": \"E\", \"alter\": \"-1\", \"octave\": \"3\"}, {\"step\": \"B\", \"alter\": \"-1\", \"octave\": \"3\"}, {\"step\": \"E\", \"alter\": \"-1\", \"octave\": \"4\"}, {\"step\": \"G\", \"octave\": \"4\"}, {\"step\": \"B\", \"alter\": \"-1\", \"octave\": \"4\"}, {\"step\": \"B\", \"alter\": \"-1\", \"octave\": \"3\"}, {\"step\": \"E\", \"alter\": \"-1\", \"octave\": \"4\"}, {\"step\": \"G\", \"octave\": \"4\"}, {\"step\": \"B\", \"alter\": \"-1\", \"octave\": \"4\"}], \"durations\": [\"2\", \"2\", \"2\", \"2\", \"8\", \"1\", \"1\", \"1\", \"1\", \"1\", \"1\", \"1\", \"1\"], \"words\": [\"Poco Andante e sostenuto.\"]}], \"last\": [{\"number\": \"23\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 16, \"pitches\": [{\"step\": \"G\", \"octave\": \"5\"}, {\"step\": \"G\", \"octave\": \"5\"}, {\"step\": \"G\", \"octave\": \"5\"}, {\"step\": \"G\", \"octave\": \"5\"}, {\"step\": \"G\", \"octave\": \"4\"}, {\"step\": \"B\", \"alter\": \"-1\", \"octave\": \"2\"}, {\"step\": \"B\", \"alter\": \"-1\", \"octave\": \"3\"}, {\"step\": \"E\", \"alter\": \"-1\", \"octave\": \"2\"}, {\"step\": \"E\", \"alter\": \"-1\", \"octave\": \"4\"}, {\"step\": \"G\", \"octave\": \"4\"}, {\"step\": \"B\", \"alter\": \"-1\", \"octave\": \"4\"}, {\"step\": \"B\", \"alter\": \"-1\", \"octave\": \"3\"}, {\"step\": \"E\", \"alter\": \"-1\", \"octave\": \"4\"}, {\"step\": \"G\", \"octave\": \"4\"}, {\"step\": \"B\", \"alter\": \"-1\", \"octave\": \"4\"}, {\"step\": \"E\", \"alter\": \"-1\", \"octave\": \"4\"}], \"durations\": [\"2\", \"2\", \"2\", \"2\", \"2\", \"2\", \"2\", \"2\", \"4\", \"4\", \"1\", \"1\", \"1\", \"1\", \"1\", \"1\", \"1\", \"1\", \"4\", \"1\", \"2\", \"1\"], \"words\": [\"ritard.\"]}]}\n\nCONVERSION / PLAYBACK\nImported measures: 23\nMain importer report: import-report.jsonl; all 62 entries remain unexplained.\nCategory counts: {\"a\": 21, \"b\": 41, \"total\": 62, \"imported\": true}\nClassification: deviation-classification.json; a=notation-only without pitch/rhythm impact; b=affects/may affect playback. Triage is not human explanation.\nSource/native: conversion-differences.json, 0 difference rows / 268 exact event matches.\nSecond permitted encoding: no verified independent original encoding selected; comparison pending/unavailable.\nFirst/last source XML events above are machine reads, not a completed printed-scan comparison.\nPreview: ../../previews/grieg-arietta.mp3;30seconds stereo; main-checkout music-core; requested compression/loudnorm chain.\nGlobal import result: {\"bpm\": 100, \"key\": \"Eb major\", \"timeSig\": [2, 4]}\nNative track timbres/mix: [{\"id\": \"track1\", \"name\": \"Piano 1\", \"preset\": \"piano\", \"pan\": 0}, {\"id\": \"track2\", \"name\": \"Piano 2\", \"preset\": \"piano\", \"pan\": 0}]\n\nPRINTED REFERENCE\nFile: IMSLP995554\nExact listing licence: Public Domain\nListing URL: https://imslp.org/wiki/Lyric_Pieces,_Op.12_(Grieg,_Edvard)\nLocal scan: sources/grieg-arietta/scan.pdf\nScan download: None\nBibliographic listing: Complete Score *#995554 - 0.46MB, 7 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/V - 232×⇩ - kobberstik PDF scanned by kobberstik kobberstik (2025/10/11) Editor First edition Publisher. Info. Copenhagen: Chr. E. Horneman, n.d.[1867]. Copyright Public Domain [tag/del] Misc. Notes Scanned from printed score available at DK-Kk and dated after: Publication in December 1867 was reported in Nordisk Boghandlertidende 2, no. 27 (December 28, 1867): 202. Access work reference here. Purchase Javascript is required for this feature.JGINITsearchbars['995554']={};\n\nCANDIDATES IN REQUIRED ORDER\nTier3 PDMX: https://musescore.com/score/5260816\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/6/5260816.json\", \"mxl\": \"./mxl/9/6/QmR7SBfYASAegUfwRVNxZvc6GPP4C1NwNHyEnNBZ58enjV.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5852102\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Folk Melody; measures=[41]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/9/5852102.json\", \"mxl\": \"./mxl/4/3/Qme4QYAn916MeagaLdKZJRCjaWXXmqb1E2Y3Q24kVdjMma.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5219569\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/2/5219569.json\", \"mxl\": \"./mxl/4/31/QmemjuhU2UbA5z4RFjxvWXXueYwNKhJNbARshowt8Ar7Rm.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5595942\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Chosen whole encoding/section; licence field and conflict flag verified; original part/staff inventory and all retained note XML recorded. Printed comparison remains unapproved.\nPer-score licence facts: {\"metadata\": \"./metadata/8/5595942.json\", \"mxl\": \"./mxl/0/42/QmasAcd9tbsewBQFVVbZNZGg35JCV94UF42JFrqCNngLdM.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier5 IMSLP printed scan / OMR: https://imslp.org/wiki/Lyric_Pieces,_Op.12_(Grieg,_Edvard)\nLicence text: Public Domain; licence URL: https://imslp.org/wiki/Lyric_Pieces,_Op.12_(Grieg,_Edvard)\nDecision: selected as printed reference; musical section and note comparison remain to be completed\n",
+  "encoding": {
+    "batch": "top200",
+    "score": "top200/grieg-arietta.gladmusic",
+    "input": null,
+    "method": "ready machine-readable encoding; no OMR"
+  },
+  "review": {
+    "ownerDecision": "2026-10-26",
+    "batch": "top200",
+    "status": "pending",
+    "scoreIssues": [
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 3,
+        "track": "track1",
+        "section": "score",
+        "bar": 12,
+        "voice": 3
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 4,
+        "track": "track1",
+        "section": "score",
+        "bar": 12,
+        "voice": 3
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 3,
+        "track": "track1",
+        "section": "score",
+        "bar": 22,
+        "voice": 3
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 4,
+        "track": "track1",
+        "section": "score",
+        "bar": 22,
+        "voice": 3
+      },
+      {
+        "severity": "warning",
+        "code": "hairpin-open",
+        "message": "the diminuendo has no end (a \"end\" hairpin or a dynamic)",
+        "track": "track1",
+        "note": 1,
+        "section": "score",
+        "bar": 23
+      },
+      {
+        "severity": "warning",
+        "code": "slur-open",
+        "message": "slur 3 has no end",
+        "track": "track2",
+        "note": 2,
+        "value": 3,
+        "section": "score",
+        "bar": 17
+      },
+      {
+        "severity": "warning",
+        "code": "slur-open",
+        "message": "slur 1 has no end",
+        "track": "track2",
+        "note": 1,
+        "value": 1,
+        "section": "score",
+        "bar": 23
+      }
+    ],
+    "deviations": [
+      { "kind": "dropped", "part": "Piano", "measure": 1, "what": "fingering" },
+      { "kind": "dropped", "part": "Piano", "measure": 2, "what": "fingering" },
+      { "kind": "dropped", "part": "Piano", "measure": 4, "what": "fingering" },
+      { "kind": "dropped", "part": "Piano", "measure": 5, "what": "fingering" },
+      { "kind": "dropped", "part": "Piano", "measure": 6, "what": "fingering" },
+      { "kind": "dropped", "part": "Piano", "measure": 7, "what": "fingering" },
+      { "kind": "dropped", "part": "Piano", "measure": 8, "what": "fingering" },
+      { "kind": "dropped", "part": "Piano", "measure": 9, "what": "fingering" },
+      { "kind": "dropped", "part": "Piano", "measure": 10, "what": "fingering" },
+      { "kind": "dropped", "part": "Piano", "measure": 11, "what": "fingering" },
+      { "kind": "dropped", "part": "Piano", "measure": 12, "what": "fingering" },
+      { "kind": "dropped", "part": "Piano", "measure": 13, "what": "fingering" },
+      { "kind": "dropped", "part": "Piano", "measure": 14, "what": "fingering" },
+      { "kind": "dropped", "part": "Piano", "measure": 16, "what": "fingering" },
+      { "kind": "dropped", "part": "Piano", "measure": 17, "what": "fingering" },
+      { "kind": "dropped", "part": "Piano", "measure": 18, "what": "fingering" },
+      { "kind": "dropped", "part": "Piano", "measure": 19, "what": "fingering" },
+      { "kind": "dropped", "part": "Piano", "measure": 20, "what": "fingering" },
+      { "kind": "dropped", "part": "Piano", "measure": 21, "what": "fingering" },
+      { "kind": "dropped", "part": "Piano", "measure": 22, "what": "fingering" },
+      { "kind": "dropped", "part": "Piano", "measure": 23, "what": "fingering" },
+      { "kind": "dropped", "part": "Piano", "measure": 23, "what": "barline fermata" },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 1,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 1,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 2,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 2,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 3,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 3,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 4,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 4,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 5,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 5,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 6,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 6,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 7,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 7,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 8,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 8,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 9,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 9,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 11,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 11,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 13,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 13,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 14,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 14,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 15,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 15,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 16,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 16,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 17,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 17,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 18,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 18,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 19,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 19,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 21,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 21,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 23,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 23,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 22,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 23,
+        "what": "direction after final voice event"
+      }
+    ]
+  },
+  "presentation": [
+    {
+      "field": "title",
+      "from": "Lyric Pieces, Op.12 No.1 Arietta · NEEDS REVIEW",
+      "to": "Arietta — Lyric Pieces, Op. 12 No. 1"
+    },
+    { "field": "composer", "from": null, "to": "Edvard Grieg" }
+  ]
+}

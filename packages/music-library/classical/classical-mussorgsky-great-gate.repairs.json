@@ -1,0 +1,139 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Pictures at an Exhibition — The Great Gate of Kiev (original piano)",
+  "composer": "Modest Mussorgsky",
+  "composerDeath": "1881-03-28",
+  "firstPublicationYear": 1886,
+  "pd": {
+    "owner_death_cutoff": 1955,
+    "owner_publication_cutoff": 1930,
+    "provisional_eligible": true,
+    "verified": true,
+    "reference_urls": [
+      "https://imslp.org/wiki/Pictures_at_an_Exhibition_(Mussorgsky,_Modest)",
+      "https://imslp.org/wiki/Category:Mussorgsky,_Modest"
+    ],
+    "composer_source_url": "https://imslp.org/wiki/Category:Mussorgsky,_Modest",
+    "composer_death_verified": true,
+    "publication_statement": "1886* – St. Petersburg: V. Bessel & Co., Plate 1560, 35 pages.",
+    "publication_verified": true,
+    "publication_cutoff_inclusive": true,
+    "owner_rule_recheck_2026_10_24": {
+      "publication_year_or_upper_bound": 1886,
+      "publication_pass": true,
+      "composer_death_pass": true,
+      "contributors_require_separate_review": true
+    }
+  },
+  "period": "romantic",
+  "source": {
+    "url": "https://musescore.com/score/5952494",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 5952494; Pictures at an Exhibition; archive mxl/11/49/QmTV1L2x37h7VPCZNdqXCuAJq2ykz61ZxfpmnWUoWG8qLF.mxl; source measure ordinals 754-927 of 927"
+  },
+  "credits": [
+    "Modest Mussorgsky",
+    "PDMX v9 / MuseScore 5952494; Pictures at an Exhibition; archive mxl/11/49/QmTV1L2x37h7VPCZNdqXCuAJq2ykz61ZxfpmnWUoWG8qLF.mxl; source measure ordinals 754-927 of 927",
+    "https://musescore.com/score/5952494"
+  ],
+  "sourceRecord": "Pictures at an Exhibition — The Great Gate of Kiev (original piano)\nComposer: Modest Mussorgsky\nComposer dates: 1839-03-21 – 1881-03-28\nOwner date rule: death at least70years ago; first publication1930 or earlier (inclusive).\nFirst publication: 1886; documented publication upper bound: None\nPublication statement: 1886* – St. Petersburg: V. Bessel & Co., Plate 1560, 35 pages.\nDate recheck: {\"publication_year_or_upper_bound\": 1886, \"publication_pass\": true, \"composer_death_pass\": true, \"contributors_require_separate_review\": true}\nReferences: https://imslp.org/wiki/Pictures_at_an_Exhibition_(Mussorgsky,_Modest), https://imslp.org/wiki/Category:Mussorgsky,_Modest\n\nSTATUS: needs review — 12 unexplained importer deviations; source/native comparison 0 difference rows; printed-score and human review incomplete.\n\nFAILED OMR ATTEMPT\n{\n  \"attempt\": \"Audiveris5.11 whole selected section; sourceIMSLP85544 pages30-34\",\n  \"fatal_pages\": 1,\n  \"error_examples\": [\n    \"java.lang.NullPointerException: Cannot invoke \\\"org.audiveris.omr.sheet.rhythm.Measure.purgeVoices()\\\" because \\\"measure\\\" is null\"\n  ],\n  \"result\": \"Whole-section OMR failed: java.lang.NullPointerException: Cannot invoke \\\"org.audiveris.omr.sheet.rhythm.Measure.purgeVoices()\\\" because \\\"measure\\\" is null. No complete export accepted. Source and failed recognition retained; no partial score or note/bar repairs.\"\n}\n\nCHOSEN INPUT\nInput: sources/mussorgsky-great-gate/mussorgsky-great-gate.musicxml\nEncoding licence text: CC0 1.0 Universal\nLicence URL: https://creativecommons.org/publicdomain/zero/1.0/\nSource URL: https://musescore.com/score/5952494\nEdition: PDMX v9 / MuseScore 5952494; Pictures at an Exhibition; archive mxl/11/49/QmTV1L2x37h7VPCZNdqXCuAJq2ykz61ZxfpmnWUoWG8qLF.mxl; source measure ordinals 754-927 of 927\nSelection: Whole source section, measure ordinals 754-927 of 927; retained note XML unchanged; inherited attributes copied at the section boundary only.\nNotes originate only from this programmatically converted file. No manual note/bar/tempo correction.\nPDMX dataset/collection rights review: ASSET-MODIFICATIONS.md, PDMX rights review; collection CC BY is not the score licence.\nExact per-score fields: {\"metadata\": \"./metadata/7/5952494.json\", \"mxl\": \"./mxl/11/49/QmTV1L2x37h7VPCZNdqXCuAJq2ykz61ZxfpmnWUoWG8qLF.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\", \"subset:no_license_conflict\": \"True\", \"rating\": \"4.89\", \"n_ratings\": \"110\", \"n_views\": \"2649\", \"n_tracks\": \"1\", \"song_length.bars\": \"1287\", \"song_length.seconds\": \"2465.3112570851085\", \"n_notes\": \"18861\"}\nRaw internal rights fields: []\nRaw part/staff counts and first/last measures: {\"parts\": [{\"id\": \"P1\", \"name\": \"Piano\", \"instrument\": \"Piano\", \"gm\": \"1\"}], \"bars\": [927], \"staves\": [2], \"pitched_notes\": 14372, \"first\": [{\"number\": \"1\", \"key\": \"-2\", \"mode\": null, \"time\": [\"5\", \"4\"], \"pitched_notes\": 6, \"pitches\": [{\"step\": \"G\", \"octave\": \"4\"}, {\"step\": \"F\", \"octave\": \"4\"}, {\"step\": \"B\", \"alter\": \"-1\", \"octave\": \"4\"}, {\"step\": \"C\", \"octave\": \"5\"}, {\"step\": \"F\", \"octave\": \"5\"}, {\"step\": \"D\", \"octave\": \"5\"}], \"durations\": [\"480\", \"480\", \"480\", \"240\", \"240\", \"480\", \"2400\"], \"words\": [\"Promenade\", \"Allegro giusto, nei russico; senza allegrezza, ma poco sostenuto\"]}], \"last\": [{\"number\": \"174\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 6, \"pitches\": [{\"step\": \"E\", \"alter\": \"-1\", \"octave\": \"3\"}, {\"step\": \"E\", \"alter\": \"-1\", \"octave\": \"3\"}, {\"step\": \"E\", \"alter\": \"-1\", \"octave\": \"1\"}, {\"step\": \"E\", \"alter\": \"-1\", \"octave\": \"2\"}, {\"step\": \"E\", \"alter\": \"-1\", \"octave\": \"1\"}, {\"step\": \"E\", \"alter\": \"-1\", \"octave\": \"2\"}], \"durations\": [\"960\", \"480\", \"480\", \"960\", \"960\", \"480\", \"480\", \"480\"], \"words\": []}]}\nPrinted reference comparison (findings only; not approval): {\n  \"access_date\": \"2026-10-25\",\n  \"method\": \"Visual review of existing PD printed pages; no recognition software or OMR run. Raw XML first/last events and source measure inventory read programmatically.\",\n  \"scan\": \"sources/mussorgsky-great-gate/scan.pdf\",\n  \"licence\": \"Public Domain\",\n  \"human_approval\": false,\n  \"printed_bar_count\": \"Not independently recounted across every printed page; source count below is an encoding count, not a claimed print tally.\",\n  \"physical_pages\": \"30-34\",\n  \"key_time\": \"E-flat major, cut time\",\n  \"first_last\": \"No.10 Allegro alla breve / Maestoso con grandezza opening and closing E-flat fermata/rest match section boundaries; encoding contains grace/arpeggiation and editorial details not fully adjudicated.\"\n}\n\nCONVERSION / PLAYBACK\nImported measures: 174\nMain importer report: import-report.jsonl; all 12 entries remain unexplained.\nCategory counts: {\"a\": 0, \"b\": 12, \"total\": 12, \"imported\": true}\nClassification: deviation-classification.json; a=notation-only without pitch/rhythm impact; b=affects/may affect playback. Triage is not human explanation.\nSource/native: conversion-differences.json, 0 difference rows / 2429 exact event matches.\nSecond permitted encoding: independent-encoding-differences.json, 289 difference rows; discrepancies are not adjudicated.\nFirst/last source XML events above are machine reads, not a completed printed-scan comparison.\nPreview: ../../previews/mussorgsky-great-gate.mp3;30seconds stereo; main-checkout music-core; requested compression/loudnorm chain.\nGlobal import result: {\"bpm\": 144, \"key\": \"Eb major\", \"timeSig\": [2, 2]}\nNative track timbres/mix: [{\"id\": \"track1\", \"name\": \"Piano 1\", \"preset\": \"piano\", \"pan\": 0}, {\"id\": \"track2\", \"name\": \"Piano 2\", \"preset\": \"piano\", \"pan\": 0}]\n\nPRINTED REFERENCE\nFile: IMSLP85544\nExact listing licence: Public Domain\nListing URL: https://imslp.org/wiki/Pictures_at_an_Exhibition_(Mussorgsky,_Modest)\nLocal scan: sources/mussorgsky-great-gate/scan.pdf\nScan download: None\nBibliographic listing: Complete Score *#85544 - 7.12MB, 34 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/V - 104702×⇩ - Carolus PDF scanned by US-R Carolus (2010/11/22) Editor Nikolay Rimsky-Korsakov (1844–1908)First edition (reprint) Publisher. Info. St. Petersburg: V. Bessel & Co., 1886. Plate 1560. Reprinted Leipzig: Breitkopf und Härtel, 1918. Copyright Public Domain [tag/del] Misc. Notes This file is part of the Sibley Mirroring Project. Purchase Javascript is required for this feature.JGINITsearchbars['85544']={};\n\nOMR WHOLE-SECTION SELECTION\nSource PDF: sources/mussorgsky-great-gate/scan.pdf\nOriginal sheet range: 30-34\nOMR input: sources/mussorgsky-great-gate/omr-whole-pages/whole-pages.pdf\nOMR sheet range: 1-5\nSelection: CompleteNo10 GreatGate, original piano instrumentation, Rimsky-Korsakov1886 published edition/reprint1918; edition differences not reconciled\nLicence: Public Domain\nListing: https://imslp.org/wiki/Pictures_at_an_Exhibition_(Mussorgsky,_Modest)\nWhole printed pages selected from visual page-title overview; no note/bar edits. OMR output remains unverified.\n{\"source\": \"sources/mussorgsky-great-gate/scan.pdf\", \"original_pages\": \"30-34\", \"longest_edge_pixels\": 3600, \"method\": \"Poppler whole-page rasterization, JPEG quality96, then Pillow PDF; no cropping, binarization, symbols or music edits\"}\n\n\nCANDIDATES IN REQUIRED ORDER\nTier3 PDMX: https://musescore.com/score/5931110\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Moussorsky; measures=[175, 175, 175, 175, 175, 175, 175, 175, 175, 175, 175, 175, 175, 175, 175, 175, 175, 175, 175, 175, 175, 175, 175, 175, 175, 175]; parts=Flûtes.1.2, Flûte3, Hautbois1.2, Clarinettes en Si♭ 1.2, Clarinette en Si♭3, Clarinette Basse, Basson, Saxophone Soprano, Saxophone Alto, Saxophone Ténor, Saxophone Baryton, Cors en Fa.1.2, Cors en Fa.3.4, Trompettes en ut.1.2, Trombone1, Trombone2, Trombone3, Euphoniums1.2, Tubas.1.2, Timbales, Triangle, Cymbale, Tam-Tam, Grosse caisse de concert, Vibraphone, Tubular Bells\nPer-score licence facts: {\"metadata\": \"./metadata/3/5931110.json\", \"mxl\": \"./mxl/12/42/QmUs2copZtQzQf29cHE8jrvMeKBZigstxnWbmWSagdUWcm.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5273150\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Pictures at an Exposition; measures=[183, 183, 183, 183, 183, 183, 183, 183, 183, 183, 183, 183, 183, 183, 183, 183, 183, 183, 183, 183, 183, 183, 183, 183, 183, 183, 183, 183, 183, 183, 183, 183, 183, 183, 183, 183, 183, 183, 183, 183, 183, 183, 183, 183, 183, 183, 183, 183, 183, 183]; parts=Flûte 1, Flûte 2, Flûte 3, Hautbois 1, Hautbois 2, Hautbois 3, Clarinette en Si♭ 1, Clarinette en Si♭ 2, Clarinette Basse en Si♭ , Basson 1, Basson 2, Contrebasson, Alto Saxophone, Cor Chrim en Fa 1, Cor Chrim en Fa 2, Cor Chrim en Fa 3, Cor Chrim en Fa 4, Trumpette en Ut 1, Trumpette en Ut 2, Trumpette en Ut 3, Trombone 1, Trombone 2, Trombone 3, Tuba, Timbales, Glockenspiel, Triangle, Crécelle, Fouet, Tambourine, Cymbales, Grosse Casse, Tam-Tam, Cloche, Timbres, Célesta, Harpe, Harpe, Violons 1, Violons, Violons, Violons 2, Violons, Violons, Altos, Altos, Violoncelles, Violoncelles, Contrebasses, Contrebasses\nPer-score licence facts: {\"metadata\": \"./metadata/1/5273150.json\", \"mxl\": \"./mxl/17/54/QmZyae85r7FgReEUvmJvoY3YPMC5EoJUzeWUkgq5XQTkps.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/6296555\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=LA PORTE DES BOHATYRS DE KIEW; measures=[174]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/5/6296555.json\", \"mxl\": \"./mxl/11/54/QmTyh4onRcbrohGBqQorUP472RmCsXi5oHdPM661BbDLHB.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5952494\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Chosen whole encoding/section; licence field and conflict flag verified; original part/staff inventory and all retained note XML recorded. Printed comparison remains unapproved.\nPer-score licence facts: {\"metadata\": \"./metadata/7/5952494.json\", \"mxl\": \"./mxl/11/49/QmTV1L2x37h7VPCZNdqXCuAJq2ykz61ZxfpmnWUoWG8qLF.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier5 IMSLP printed scan / OMR: https://imslp.org/wiki/Pictures_at_an_Exhibition_(Mussorgsky,_Modest)\nLicence text: Public Domain; licence URL: https://imslp.org/wiki/Pictures_at_an_Exhibition_(Mussorgsky,_Modest)\nDecision: selected as printed reference; musical section and note comparison remain to be completed\n",
+  "encoding": {
+    "batch": "top200",
+    "score": "top200/mussorgsky-great-gate.gladmusic",
+    "input": null,
+    "method": "ready machine-readable encoding; no OMR"
+  },
+  "review": {
+    "ownerDecision": "2026-10-26",
+    "batch": "top200",
+    "status": "pending",
+    "scoreIssues": [
+      {
+        "severity": "warning",
+        "code": "hairpin-open",
+        "message": "the crescendo has no end (a \"end\" hairpin or a dynamic)",
+        "track": "track2",
+        "note": 1,
+        "section": "score",
+        "bar": 108
+      }
+    ],
+    "deviations": [
+      { "kind": "dropped", "part": "Piano", "measure": 113, "what": "barline fermata" },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 5,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 7,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 18,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 51,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 55,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 55,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 61,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 81,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 82,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 83,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 84,
+        "what": "direction moved to nearest following voice event"
+      }
+    ]
+  },
+  "presentation": [
+    {
+      "field": "title",
+      "from": "Pictures at an Exhibition — The Great Gate of Kiev (original piano) · NEEDS REVIEW",
+      "to": "The Great Gate of Kiev — Pictures at an Exhibition"
+    },
+    { "field": "composer", "from": "Modeste Moussorgsky", "to": "Modest Mussorgsky" }
+  ]
+}

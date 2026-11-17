@@ -1,0 +1,613 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Die Walküre — Ride of the Valkyries — piano version (Carl Tausig, Schott plates 17279-18500, published by 1871)",
+  "composer": "Richard Wagner",
+  "composerDeath": "1883-02-13",
+  "firstPublicationYear": 1865,
+  "pd": {
+    "owner_death_cutoff": 1955,
+    "owner_publication_cutoff": 1930,
+    "provisional_eligible": true,
+    "verified": true,
+    "reference_urls": [
+      "https://imslp.org/wiki/Die_Walk%C3%BCre,_WWV_86B_(Wagner,_Richard)",
+      "https://imslp.org/wiki/Category:Wagner,_Richard"
+    ],
+    "composer_source_url": "https://imslp.org/wiki/Category:Wagner,_Richard",
+    "composer_death_verified": true,
+    "publication_statement": "1865 (vocal score)1874 (full score)",
+    "publication_verified": true,
+    "publication_cutoff_inclusive": true,
+    "owner_rule_recheck_2026_10_24": {
+      "publication_year_or_upper_bound": 1865,
+      "publication_pass": true,
+      "composer_death_pass": true,
+      "contributors_require_separate_review": true
+    }
+  },
+  "period": "romantic",
+  "source": {
+    "url": "https://musescore.com/score/944826",
+    "license": "CC0",
+    "edition": "piano version (Carl Tausig, Schott plates 17279-18500, published by 1871); PDMX v9 / MuseScore 944826; Wagner Ride of the Valkyries (Piano solo); archive mxl/6/48/QmNvwJ9vARcx8XgrVn7ev45WSt3Rj2Qyx7AvqSUSrGLRRw.mxl; source measure ordinals 1-172 of 172"
+  },
+  "pianoVersion": {
+    "arranger": "Carl Tausig",
+    "arranger_death_year": 1871,
+    "arrangement_publication_year": 1871,
+    "edition": "Schott, plates 17279-18500; Tausig solo transcription published before arranger's death in 1871",
+    "print": {
+      "file_index": "IMSLP08816",
+      "href": "/images/5/51/Tausig_Wagner_Walk%C3%BCre_Siegmunds_Liebesgesang.pdf",
+      "licence": "Public Domain",
+      "is_scanned": true,
+      "tab": null,
+      "file_description": "Complete Score *#14553 - 1.02MB, 8 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/V - 2163×⇩ - Hobbypianist PDF scanned by Unknown Hobbypianist (2007/9/25)",
+      "listing_text": "Complete Score *#14553 - 1.02MB, 8 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/V - 2163×⇩ - Hobbypianist PDF scanned by Unknown Hobbypianist (2007/9/25) Complete Score *#670956 - 1.54MB, 13 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/V - 39×⇩ - Afp0815 PDF scanned by afp0815 Afp0815 (2021/1/19) Arranger Carl Tausig (1841–1871) Publisher. Info. Mainz: B. Schott's Söhne, n.d.[1863]. Plate 17307. Copyright Public Domain [tag/del/mrg] Purchase Javascript is required for this feature.JGINITsearchbars['14553']={};"
+    },
+    "local": "sources/wagner-valkyries/piano-version/IMSLP08816.pdf",
+    "scan_url": "https://s9.imslp.org/files/imglnks/usimg/5/51/IMSLP14553-Tausig_Wagner_Walk%C3%BCre_Siegmunds_Liebesgesang.pdf",
+    "listing_url": "https://imslp.org/wiki/Die_Walk%C3%BCre,_WWV_86B_(Wagner,_Richard)",
+    "licence": "Public Domain",
+    "title_label": "piano version (Carl Tausig, Schott plates 17279-18500, published by 1871)",
+    "search_date": "2026-10-25",
+    "publication_year_is_upper_bound": true,
+    "listing_correction": "Earlier IMSLP14553 is Siegmunds Liebesgesang, a different excerpt, not Ride of the Valkyries; not used."
+  },
+  "credits": [
+    "Richard Wagner",
+    "piano version (Carl Tausig, Schott plates 17279-18500, published by 1871); PDMX v9 / MuseScore 944826; Wagner Ride of the Valkyries (Piano solo); archive mxl/6/48/QmNvwJ9vARcx8XgrVn7ev45WSt3Rj2Qyx7AvqSUSrGLRRw.mxl; source measure ordinals 1-172 of 172",
+    "https://musescore.com/score/944826"
+  ],
+  "sourceRecord": "Die Walküre — Ride of the Valkyries — piano version (Carl Tausig, Schott plates 17279-18500, published by 1871)\nComposer: Richard Wagner\nComposer dates: 1813-05-22 – 1883-02-13\nOwner date rule: death at least70years ago; first publication1930 or earlier (inclusive).\nFirst publication: 1865; documented publication upper bound: None\nPublication statement: 1865 (vocal score)1874 (full score)\nDate recheck: {\"publication_year_or_upper_bound\": 1865, \"publication_pass\": true, \"composer_death_pass\": true, \"contributors_require_separate_review\": true}\nReferences: https://imslp.org/wiki/Die_Walk%C3%BCre,_WWV_86B_(Wagner,_Richard), https://imslp.org/wiki/Category:Wagner,_Richard\n\nSTATUS: needs review — 87 unexplained importer deviations; source/native comparison 206 difference rows; printed-score and human review incomplete.\n\nCHOSEN INPUT\nInput: sources/wagner-valkyries/wagner-valkyries.musicxml\nEncoding licence text: CC0 1.0 Universal\nLicence URL: https://creativecommons.org/publicdomain/zero/1.0/\nSource URL: https://musescore.com/score/944826\nEdition: piano version (Carl Tausig, Schott plates 17279-18500, published by 1871); PDMX v9 / MuseScore 944826; Wagner Ride of the Valkyries (Piano solo); archive mxl/6/48/QmNvwJ9vARcx8XgrVn7ev45WSt3Rj2Qyx7AvqSUSrGLRRw.mxl; source measure ordinals 1-172 of 172\nSelection: Whole source section, measure ordinals 1-172 of 172; retained note XML unchanged; inherited attributes copied at the section boundary only.\nNotes originate only from this programmatically converted file. No manual note/bar/tempo correction.\nPDMX dataset/collection rights review: ASSET-MODIFICATIONS.md, PDMX rights review; collection CC BY is not the score licence.\nExact per-score fields: {\"metadata\": \"./metadata/5/944826.json\", \"mxl\": \"./mxl/6/48/QmNvwJ9vARcx8XgrVn7ev45WSt3Rj2Qyx7AvqSUSrGLRRw.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\", \"subset:no_license_conflict\": \"True\", \"rating\": \"4.84\", \"n_ratings\": \"84\", \"n_views\": \"37414\", \"n_tracks\": \"1\", \"song_length.bars\": \"172\", \"song_length.seconds\": \"176.48037439380485\", \"n_notes\": \"6716\"}\nRaw internal rights fields: []\nRaw part/staff counts and first/last measures: {\"parts\": [{\"id\": \"P1\", \"name\": \"Piano\", \"instrument\": \"Piano\", \"gm\": \"1\"}], \"bars\": [172], \"staves\": [2], \"pitched_notes\": 6716, \"first\": [{\"number\": \"0\", \"key\": \"2\", \"mode\": null, \"time\": [\"9\", \"8\"], \"pitched_notes\": 4, \"pitches\": [{\"step\": \"B\", \"octave\": \"1\"}, {\"step\": \"C\", \"alter\": \"1\", \"octave\": \"2\"}, {\"step\": \"D\", \"octave\": \"2\"}, {\"step\": \"E\", \"octave\": \"2\"}], \"durations\": [\"240\", \"60\", \"60\", \"60\", \"60\"], \"words\": [\"Lebhaft\"]}], \"last\": [{\"number\": \"171\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 7, \"pitches\": [{\"step\": \"B\", \"octave\": \"5\"}, {\"step\": \"D\", \"alter\": \"1\", \"octave\": \"6\"}, {\"step\": \"B\", \"octave\": \"6\"}, {\"step\": \"B\", \"octave\": \"3\"}, {\"step\": \"D\", \"alter\": \"1\", \"octave\": \"4\"}, {\"step\": \"F\", \"alter\": \"1\", \"octave\": \"4\"}, {\"step\": \"B\", \"octave\": \"4\"}], \"durations\": [\"240\", \"240\", \"240\", \"240\", \"240\", \"480\", \"240\", \"480\", \"240\", \"240\", \"240\", \"240\", \"240\", \"240\", \"240\", \"480\", \"240\", \"480\", \"240\"], \"words\": []}]}\nPrinted reference comparison (findings only; not approval): {\n  \"access_date\": \"2026-10-25\",\n  \"scan\": \"sources/wagner-valkyries/piano-version/IMSLP08816.pdf\",\n  \"physical_pages\": \"2-14\",\n  \"key_time\": \"D major, 9/8\",\n  \"first_last\": \"Lebhaft initial pickup/rest and rushing figure; final B-major bass-register chord and rests/Fine. Tausig title credit and plate 17279 match. Encoding ordinals 1-172 numbered pickup/0 through171.\",\n  \"printed_bar_count\": \"Not independently recounted; encoding172 includes pickup. All-page note adjudication remains pending.\",\n  \"human_approval\": false\n}\n\nCONVERSION / PLAYBACK\nImported measures: 172\nMain importer report: import-report.jsonl; all 87 entries remain unexplained.\nCategory counts: {\"a\": 0, \"b\": 87, \"total\": 87, \"imported\": true}\nClassification: deviation-classification.json; a=notation-only without pitch/rhythm impact; b=affects/may affect playback. Triage is not human explanation.\nSource/native: conversion-differences.json, 206 difference rows / 6613 exact event matches.\nSecond permitted encoding: no verified independent original encoding selected; comparison pending/unavailable.\nFirst/last source XML events above are machine reads, not a completed printed-scan comparison.\nPreview: ../../previews/wagner-valkyries.mp3;30seconds stereo; main-checkout music-core; requested compression/loudnorm chain.\nGlobal import result: {\"bpm\": 138, \"key\": \"D major\", \"timeSig\": [9, 8]}\nNative track timbres/mix: [{\"id\": \"track1\", \"name\": \"Piano 1\", \"preset\": \"piano\", \"pan\": 0}, {\"id\": \"track2\", \"name\": \"Piano 2\", \"preset\": \"piano\", \"pan\": 0}]\n\nPRINTED REFERENCE\nFile: IMSLP1006817\nExact listing licence: Public Domain\nListing URL: https://imslp.org/wiki/Die_Walk%C3%BCre,_WWV_86B_(Wagner,_Richard)\nLocal scan: sources/wagner-valkyries/IMSLP1006817.pdf\nScan download: https://s9.imslp.org/files/imglnks/usimg/4/4a/IMSLP1006817-PMLP4725-ROTV2.pdf\nBibliographic listing: Complete Score *#1006817 - 113.96MB, 47 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/V - 165×⇩ - Kisltinger PDF scanned by Unknown Kisltinger (2025/12/16) Publisher. Info. Mainz: B. Schott's Söhne, n.d.(ca.1877). Plate 22139. Copyright Public Domain [tag/del] Purchase Javascript is required for this feature.JGINITsearchbars['1006817']={};\n\nCANDIDATES IN REQUIRED ORDER\nTier3 PDMX: https://musescore.com/score/951686\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[172, 172]; parts=Piano, Mixed\nVoices\nPer-score licence facts: {\"metadata\": \"./metadata/6/951686.json\", \"mxl\": \"./mxl/2/13/Qmcca9hy8vYK6qcqmhrhx3cG5a4PtiZ7RQWrx6iRMCR2BA.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/944826\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Chosen whole encoding/section; licence field and conflict flag verified; original part/staff inventory and all retained note XML recorded. Printed comparison remains unapproved.\nPer-score licence facts: {\"metadata\": \"./metadata/5/944826.json\", \"mxl\": \"./mxl/6/48/QmNvwJ9vARcx8XgrVn7ev45WSt3Rj2Qyx7AvqSUSrGLRRw.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier5 IMSLP printed scan / OMR: https://imslp.org/wiki/Die_Walk%C3%BCre,_WWV_86B_(Wagner,_Richard)\nLicence text: Public Domain; licence URL: https://imslp.org/wiki/Die_Walk%C3%BCre,_WWV_86B_(Wagner,_Richard)\nDecision: selected as printed reference; musical section and note comparison remain to be completed\n",
+  "encoding": {
+    "batch": "top200",
+    "score": "top200/wagner-valkyries.gladmusic",
+    "input": null,
+    "method": "ready machine-readable encoding; no OMR"
+  },
+  "review": {
+    "ownerDecision": "2026-10-26",
+    "batch": "top200",
+    "status": "pending",
+    "scoreIssues": [],
+    "deviations": [
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 48,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 49,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 52,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 53,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 59,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 85,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 89,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 92,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 94,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 97,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 98,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 99,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 100,
+        "what": "duration 10.3 ticks disagrees with written value 10.285714285714285; written value used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 100,
+        "what": "note velocity clamped to 0–1"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 101,
+        "what": "duration 10.3 ticks disagrees with written value 10.285714285714285; written value used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 148,
+        "what": "duration 10.3 ticks disagrees with written value 10.285714285714285; written value used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 149,
+        "what": "duration 10.3 ticks disagrees with written value 10.285714285714285; written value used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 152,
+        "what": "duration 10.3 ticks disagrees with written value 10.285714285714285; written value used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 153,
+        "what": "duration 10.3 ticks disagrees with written value 10.285714285714285; written value used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 1,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 1,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 2,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 2,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 3,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 3,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 4,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 4,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 63,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 63,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 67,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 67,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 71,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 71,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 92,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 92,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 94,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 94,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 114,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 114,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 119,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 119,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 121,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 121,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 122,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 122,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 125,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 125,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 126,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 126,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 128,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 128,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 129,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 129,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 130,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 130,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 131,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 135,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 135,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 139,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 139,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 140,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 140,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 141,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 141,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 143,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 143,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 144,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 144,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 145,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 145,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 161,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 166,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 166,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 167,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 167,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 168,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 168,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 169,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 169,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 16,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 34,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 50,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 66,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 70,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 71,
+        "what": "colliding dyn; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 148,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 149,
+        "what": "direction moved to nearest following voice event"
+      }
+    ]
+  },
+  "presentation": [
+    {
+      "field": "title",
+      "from": "Die Walküre — Ride of the Valkyries — piano version (Carl Tausig, Schott plates 17279-18500, published by 1871) · NEEDS REVIEW",
+      "to": "Ride of the Valkyries — Die Walküre"
+    },
+    { "field": "composer", "from": null, "to": "Richard Wagner" },
+    {
+      "field": "key",
+      "from": "D major",
+      "to": "B minor",
+      "why": "the Ride of the Valkyries is in B minor"
+    }
+  ]
+}

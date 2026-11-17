@@ -698,6 +698,41 @@ publication evidence, encoding credits/licences, historical piano-version contri
 and the pending listening review with the original deviations and score-check issues.
 Pachelbel's Canon remains unchanged and is now classified as Baroque. All 232 classical
 scores are CC0 under `LICENSE-CONTENT`; no scans, source encodings or recordings ship.
+The sources the library may use, with their conditions, are listed in
+`docs/spec/assets-sources.md`; `bun run check:asset-sources` checks every record against it.
+
+### PDMX rights review
+
+Owner decision, 2026-11-17: the 124 classical scores that came from PDMX stay in the
+library. This section is the rights review that their repair records cite
+(`packages/music-library/classical/*.repairs.json`, `sourceRecord`).
+
+- **What PDMX is.** PDMX (<https://github.com/pnlong/PDMX>) is a dataset of MuseScore
+  uploads (musescore.com). As a compilation the dataset is licensed CC BY 4.0. Each
+  score in it also carries its own licence field: the licence its uploader chose on
+  MuseScore.
+- **What GladOffice took.** Only individual scores whose own licence field is CC0
+  (`cc-zero`, 108 scores) or, for 16 scores, the Public Domain Mark 1.0 (`publicdomain`).
+  It took no score under any other licence and no part of the dataset as such.
+- **Where each score is recorded.** Each of the 124 pieces records its MuseScore score id
+  and its licence in `meta.source` (`url` is `https://musescore.com/score/<id>`, plus
+  `license` and `edition`), and its repair record keeps the per-score fields PDMX gives for
+  it. To find a score by its id: `rg 'musescore.com/score/<id>' packages/music-library`.
+  `bun run check:asset-sources` fails for a PDMX score whose `url` has no score id or
+  whose licence is not CC0 or public domain.
+- **Why the compilation licence does not apply.** The CC BY 4.0 licence covers the
+  PDMX compilation. An individual score that its uploader dedicated with CC0 is not
+  relicensed by being collected, so the score files ship under CC0 (`library/LICENSE-CONTENT`)
+  with no CC BY condition. PDMX is credited anyway: NOTICE and the Licences page (`/licenses`)
+  thank it, and each record names PDMX as the source.
+- **Good faith and removal.** GladOffice relies in good faith on the uploader's CC0
+  declaration; it cannot check that every uploader held the right to dedicate the
+  encoding. Each piece is also a work of a composer who died at least 70 years ago, first
+  published in 1930 or earlier (the owner's date rule; the evidence is in each record's
+  `pd`), so only the uploader's encoding is in question. If a rights problem with a PDMX
+  score is reported, the score is removed (its `.gladmusic` file, its `classical/`
+  records and its catalogue, search and translation entries) and the removal is noted
+  here. Removals so far: none.
 
 ## Office Open XML schemas (tools/ooxml-validate/schemas)
 

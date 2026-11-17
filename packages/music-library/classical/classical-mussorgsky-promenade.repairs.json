@@ -1,0 +1,116 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Pictures at an Exhibition — opening Promenade (original piano)",
+  "composer": "Modest Mussorgsky",
+  "composerDeath": "1881-03-28",
+  "firstPublicationYear": 1886,
+  "pd": {
+    "owner_death_cutoff": 1955,
+    "owner_publication_cutoff": 1930,
+    "provisional_eligible": true,
+    "verified": true,
+    "reference_urls": [
+      "https://imslp.org/wiki/Pictures_at_an_Exhibition_(Mussorgsky,_Modest)",
+      "https://imslp.org/wiki/Category:Mussorgsky,_Modest"
+    ],
+    "composer_source_url": "https://imslp.org/wiki/Category:Mussorgsky,_Modest",
+    "composer_death_verified": true,
+    "publication_statement": "1886* – St. Petersburg: V. Bessel & Co., Plate 1560, 35 pages.",
+    "publication_verified": true,
+    "publication_cutoff_inclusive": true,
+    "owner_rule_recheck_2026_10_24": {
+      "publication_year_or_upper_bound": 1886,
+      "publication_pass": true,
+      "composer_death_pass": true,
+      "contributors_require_separate_review": true
+    }
+  },
+  "period": "romantic",
+  "source": {
+    "url": "https://musescore.com/score/5842273",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 5842273; Mussorgsky - Promenade; original archive mxl/4/46/QmeuSz4HZeVJRVVXDSX76KvuCgxJ7yh8qECmVmxtADpVwc.mxl; source measure ordinals 1-24 of 24"
+  },
+  "credits": [
+    "Modest Mussorgsky",
+    "PDMX v9 / MuseScore 5842273; Mussorgsky - Promenade; original archive mxl/4/46/QmeuSz4HZeVJRVVXDSX76KvuCgxJ7yh8qECmVmxtADpVwc.mxl; source measure ordinals 1-24 of 24",
+    "https://musescore.com/score/5842273"
+  ],
+  "sourceRecord": "Pictures at an Exhibition — opening Promenade (original piano)\nComposer: Modest Mussorgsky\nComposer dates: 1839-03-21 – 1881-03-28\nOwner date rule: death at least70years ago; first publication1930 or earlier (inclusive).\nFirst publication: 1886; documented publication upper bound: None\nPublication statement: 1886* – St. Petersburg: V. Bessel & Co., Plate 1560, 35 pages.\nDate recheck: {\"publication_year_or_upper_bound\": 1886, \"publication_pass\": true, \"composer_death_pass\": true, \"contributors_require_separate_review\": true}\nReferences: https://imslp.org/wiki/Pictures_at_an_Exhibition_(Mussorgsky,_Modest), https://imslp.org/wiki/Category:Mussorgsky,_Modest\n\nSTATUS: needs review — 9 unexplained importer deviations; source/native comparison 0 difference rows; printed-score and human review incomplete.\n\nCHOSEN INPUT\nInput: sources/mussorgsky-promenade/mussorgsky-promenade.musicxml\nEncoding licence text: CC0 1.0 Universal\nLicence URL: https://creativecommons.org/publicdomain/zero/1.0/\nSource URL: https://musescore.com/score/5842273\nEdition: PDMX v9 / MuseScore 5842273; Mussorgsky - Promenade; original archive mxl/4/46/QmeuSz4HZeVJRVVXDSX76KvuCgxJ7yh8qECmVmxtADpVwc.mxl; source measure ordinals 1-24 of 24\nSelection: whole source movement/piece: measure ordinals 1-24 of 24; all retained note XML unchanged; only inherited source attributes copied at section start\nNotes originate only from this programmatically converted file. No manual note/bar/tempo correction.\nPDMX dataset/collection rights review: ASSET-MODIFICATIONS.md, PDMX rights review; collection CC BY is not the score licence.\nExact per-score fields: {\"metadata\": \"./metadata/9/5842273.json\", \"mxl\": \"./mxl/4/46/QmeuSz4HZeVJRVVXDSX76KvuCgxJ7yh8qECmVmxtADpVwc.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\", \"subset:no_license_conflict\": \"True\", \"rating\": \"0.0\", \"n_ratings\": \"0\", \"n_views\": \"162\", \"n_tracks\": \"1\", \"song_length.bars\": \"24\", \"song_length.seconds\": \"92.66666666424705\", \"n_notes\": \"676\"}\nRaw internal rights fields: []\nRaw part/staff counts and first/last measures: {\"parts\": [{\"id\": \"P1\", \"name\": \"Piano\", \"instrument\": \"Piano\", \"gm\": \"1\"}], \"bars\": [24], \"staves\": [2], \"pitched_notes\": 676, \"first\": [{\"number\": \"1\", \"key\": \"-2\", \"mode\": null, \"time\": [\"5\", \"4\"], \"pitched_notes\": 6, \"pitches\": [{\"step\": \"G\", \"octave\": \"4\"}, {\"step\": \"F\", \"octave\": \"4\"}, {\"step\": \"B\", \"alter\": \"-1\", \"octave\": \"4\"}, {\"step\": \"C\", \"octave\": \"5\"}, {\"step\": \"F\", \"octave\": \"5\"}, {\"step\": \"D\", \"octave\": \"5\"}], \"durations\": [\"2\", \"2\", \"2\", \"1\", \"1\", \"2\", \"10\"], \"words\": []}], \"last\": [{\"number\": \"24\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 37, \"pitches\": [{\"step\": \"C\", \"octave\": \"4\"}, {\"step\": \"F\", \"octave\": \"4\"}, {\"step\": \"A\", \"octave\": \"4\"}, {\"step\": \"C\", \"octave\": \"5\"}, {\"step\": \"F\", \"octave\": \"4\"}, {\"step\": \"F\", \"octave\": \"5\"}, {\"step\": \"D\", \"octave\": \"4\"}, {\"step\": \"F\", \"octave\": \"4\"}, {\"step\": \"B\", \"alter\": \"-1\", \"octave\": \"4\"}, {\"step\": \"D\", \"octave\": \"5\"}, {\"step\": \"B\", \"alter\": \"-1\", \"octave\": \"3\"}, {\"step\": \"D\", \"octave\": \"4\"}, {\"step\": \"G\", \"octave\": \"4\"}, {\"step\": \"B\", \"alter\": \"-1\", \"octave\": \"4\"}, {\"step\": \"E\", \"alter\": \"-1\", \"octave\": \"4\"}, {\"step\": \"G\", \"octave\": \"4\"}, {\"step\": \"C\", \"octave\": \"5\"}, {\"step\": \"E\", \"alter\": \"-1\", \"octave\": \"5\"}, {\"step\": \"C\", \"octave\": \"4\"}, {\"step\": \"F\", \"octave\": \"4\"}, {\"step\": \"A\", \"octave\": \"4\"}, {\"step\": \"C\", \"octave\": \"5\"}, {\"step\": \"D\", \"octave\": \"4\"}, {\"step\": \"F\", \"octave\": \"4\"}, {\"step\": \"B\", \"alter\": \"-1\", \"octave\": \"4\"}, {\"step\": \"F\", \"octave\": \"1\"}, {\"step\": \"F\", \"octave\": \"2\"}, {\"step\": \"B\", \"alter\": \"-1\", \"octave\": \"1\"}, {\"step\": \"B\", \"alter\": \"-1\", \"octave\": \"2\"}, {\"step\": \"G\", \"octave\": \"2\"}, {\"step\": \"G\", \"octave\": \"3\"}, {\"step\": \"C\", \"octave\": \"2\"}, {\"step\": \"C\", \"octave\": \"3\"}, {\"step\": \"F\", \"octave\": \"2\"}, {\"step\": \"F\", \"octave\": \"3\"}, {\"step\": \"B\", \"alter\": \"-1\", \"octave\": \"2\"}, {\"step\": \"B\", \"alter\": \"-1\", \"octave\": \"3\"}], \"durations\": [\"1\", \"1\", \"1\", \"1\", \"1\", \"1\", \"2\", \"2\", \"2\", \"2\", \"2\", \"2\", \"2\", \"2\", \"2\", \"2\", \"2\", \"2\", \"2\", \"2\", \"2\", \"2\", \"2\", \"2\", \"2\", \"2\", \"2\", \"2\", \"2\", \"2\", \"2\", \"2\", \"2\", \"2\", \"2\", \"2\", \"2\"], \"words\": []}]}\n\nCONVERSION / PLAYBACK\nImported measures: 24\nMain importer report: import-report.jsonl; all 9 entries remain unexplained.\nCategory counts: {\"a\": 0, \"b\": 9, \"total\": 9, \"imported\": true}\nClassification: deviation-classification.json; a=notation-only without pitch/rhythm impact; b=affects/may affect playback. Triage is not human explanation.\nSource/native: conversion-differences.json, 0 difference rows / 676 exact event matches.\nSecond permitted encoding: no verified independent original encoding selected; comparison pending/unavailable.\nFirst/last source XML events above are machine reads, not a completed printed-scan comparison.\nPreview: ../../previews/mussorgsky-promenade.mp3;30seconds stereo; main-checkout music-core; requested compression/loudnorm chain.\nGlobal import result: {\"bpm\": 90, \"key\": \"Bb major\", \"timeSig\": [5, 4]}\nNative track timbres/mix: [{\"id\": \"track1\", \"name\": \"Piano 1\", \"preset\": \"piano\", \"pan\": 0}, {\"id\": \"track2\", \"name\": \"Piano 2\", \"preset\": \"piano\", \"pan\": 0}]\n\nPRINTED REFERENCE\nFile: IMSLP85544\nExact listing licence: Public Domain\nListing URL: https://imslp.org/wiki/Pictures_at_an_Exhibition_(Mussorgsky,_Modest)\nLocal scan: sources/mussorgsky-promenade/scan.pdf\nScan download: None\nBibliographic listing: Complete Score *#85544 - 7.12MB, 34 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/V - 104702×⇩ - Carolus PDF scanned by US-R Carolus (2010/11/22) Editor Nikolay Rimsky-Korsakov (1844–1908)First edition (reprint) Publisher. Info. St. Petersburg: V. Bessel & Co., 1886. Plate 1560. Reprinted Leipzig: Breitkopf und Härtel, 1918. Copyright Public Domain [tag/del] Misc. Notes This file is part of the Sibley Mirroring Project. Purchase Javascript is required for this feature.JGINITsearchbars['85544']={};\n\nCANDIDATES IN REQUIRED ORDER\nTier3 PDMX: https://musescore.com/score/168892\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/7/168892.json\", \"mxl\": \"./mxl/2/18/QmcEDAbW1pevUREU4M29sbRexJRqa2p5xncNBVD8SVgwyh.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5273125\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Pictures at an Exposition; measures=[12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12]; parts=Flûte 1, Flûte 2, Flûte 3, Hautbois 1, Oboe 2, Oboe 3, Clarinette en Si♭ 1, Clarinette en Si♭ 2, Bass Clarinet, Basson 1, Basson 2, Contrebasson, Alto Saxophone, Cor Chrom. en Fa 1, F Horn 2, F Horn 3, F Horn 4, C Trumpet 1, C Trumpet 2, C Trumpet 3, Trombone 1, Trombone 2, Trombone 3, Tuba, Timpani, Glockenspiel, Triangle, Rattle, Whip, Tambourine, Cymbal, Bass Drum, Tam-tam, Tubular Bells, Xylophone, Celesta, Harp, Harp, Violons 1, Violin, Violins, Violons 2, Violin, Viola, Violins, Viola, Violas, Violoncello, Violoncello, Contrabass, Contrabass\nPer-score licence facts: {\"metadata\": \"./metadata/9/5273125.json\", \"mxl\": \"./mxl/2/39/QmcQQkk5BGQjrjJfwYymBBvtQFdGvRZhN4RdijHFauQ94U.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5931131\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Moussorsky; measures=[10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10]; parts=Flûtes.1.2, Piccolo, Hautbois1.2, Clarinettes en Si♭ 1.2, Clarinette en Si♭3., Clarinette Basse, Basson, Saxophone Soprano, Saxophone Alto, Saxophone Ténor, Saxophone Baryton, Trompettes en ut.1.2, Euphoniums1.2, Cymbale, Vibraphone\nPer-score licence facts: {\"metadata\": \"./metadata/5/5931131.json\", \"mxl\": \"./mxl/3/38/QmdqmUSJjpAc34MSkNjo3146jp7VVBKqbWxS72PpLxuMkh.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/4864485\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Promenade; measures=[26]; parts=Tuba\nPer-score licence facts: {\"metadata\": \"./metadata/4/4864485.json\", \"mxl\": \"./mxl/3/8/Qmd91e5hitp8eP3MrP85rSU2tajg6HgbYpLEnRhv5D3bxN.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/4810624\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/3/4810624.json\", \"mxl\": \"./mxl/3/1/Qmd2aQjqJUSb9KaockYRsWLNeboSwZp7cCWFYA5pJSH3Rz.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/6196095\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=PROMENADE; measures=[10]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/6/6196095.json\", \"mxl\": \"./mxl/16/17/QmYe4apLQhK9nL5JxQ3457dq66MdREpmavv9LxUFiaT2rf.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5842273\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Chosen whole encoding/section; licence field and conflict flag verified; original part/staff inventory and all retained note XML recorded. Printed comparison remains unapproved.\nPer-score licence facts: {\"metadata\": \"./metadata/9/5842273.json\", \"mxl\": \"./mxl/4/46/QmeuSz4HZeVJRVVXDSX76KvuCgxJ7yh8qECmVmxtADpVwc.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/6193821\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=PROMENADE; measures=[8]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/3/6193821.json\", \"mxl\": \"./mxl/4/17/Qmee6RJCocfuGkHzPR3CXLoeDLqrviwJVfakDLDmP9cYMr.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5273136\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Pictures at an Exposition; measures=[10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10]; parts=Flûte 1, Flûte 2, Flûte  3, Hautbois 1, Hautbois 2, Oboe, Clarinette in Si♭ 1, Clarinette in Si♭ 2, Clarinette Basse in Si♭, Basson 1, Basson 2, Contrebasson, Alto Saxophone, Cor Chrom en Fa 1, F Horn 2, Cor Chrom en Fa 3, F Horn 4, C Trumpet 1, C Trumpet 2, C Trumpet 3, Trombone 1, Trombone 2, Trombone 3, Tuba, Timpani, Glockenspiel, Triangle, Rattle, Whip, Tambourine, Cymbal, Bass Drum, Tam-tam, Tubular Bells, Xylophone, Celesta, Harp, Harp, Violons 1, Violin, Violins, Violon 2, Violin, Violins, Altos, Viola, Violoncelles, Violoncello, Contrebasses, Contrabass\nPer-score licence facts: {\"metadata\": \"./metadata/4/5273136.json\", \"mxl\": \"./mxl/13/18/QmVEb1EZN2XZDCM9Sauw4djjGuVmE94o1Noss8NpA2sQoM.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5939228\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[24]; parts=Pipe Organ\nPer-score licence facts: {\"metadata\": \"./metadata/3/5939228.json\", \"mxl\": \"./mxl/15/9/QmXaMthjVguTmQDd1unpDZNuog6v6fxieUMWkHj9bGbAYR.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier5 IMSLP printed scan / OMR: https://imslp.org/wiki/Pictures_at_an_Exhibition_(Mussorgsky,_Modest)\nLicence text: Public Domain; licence URL: https://imslp.org/wiki/Pictures_at_an_Exhibition_(Mussorgsky,_Modest)\nDecision: selected as printed reference; musical section and note comparison remain to be completed\n",
+  "encoding": {
+    "batch": "top200",
+    "score": "top200/mussorgsky-promenade.gladmusic",
+    "input": null,
+    "method": "ready machine-readable encoding; no OMR"
+  },
+  "review": {
+    "ownerDecision": "2026-10-26",
+    "batch": "top200",
+    "status": "pending",
+    "scoreIssues": [],
+    "deviations": [
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 3,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 3,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 4,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 6,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 6,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 8,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 8,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 12,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 16,
+        "what": "voice gap filled with rests"
+      }
+    ]
+  },
+  "presentation": [
+    {
+      "field": "title",
+      "from": "Pictures at an Exhibition — opening Promenade (original piano) · NEEDS REVIEW",
+      "to": "Promenade — Pictures at an Exhibition"
+    },
+    { "field": "composer", "from": "Vincent", "to": "Modest Mussorgsky" }
+  ]
+}

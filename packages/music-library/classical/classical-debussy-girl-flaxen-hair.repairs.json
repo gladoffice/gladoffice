@@ -1,0 +1,154 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Préludes I — VIII La fille aux cheveux de lin",
+  "composer": "Claude Debussy",
+  "composerDeath": "1918-03-25",
+  "firstPublicationYear": 1910,
+  "pd": {
+    "owner_death_cutoff": 1955,
+    "owner_publication_cutoff": 1930,
+    "provisional_eligible": true,
+    "verified": true,
+    "reference_urls": [
+      "https://imslp.org/wiki/Preludes_(Book_1)_(Debussy,_Claude)",
+      "https://imslp.org/wiki/Category:Debussy,_Claude"
+    ],
+    "composer_source_url": "https://imslp.org/wiki/Category:Debussy,_Claude",
+    "composer_death_verified": true,
+    "publication_statement": "1910 – Paris: Durand et Cie., Plate D. & F. 7687, 52 pages",
+    "publication_verified": true,
+    "publication_cutoff_inclusive": true,
+    "owner_rule_recheck_2026_10_24": {
+      "publication_year_or_upper_bound": 1910,
+      "publication_pass": true,
+      "composer_death_pass": true,
+      "contributors_require_separate_review": true
+    }
+  },
+  "period": "romantic",
+  "source": {
+    "url": "https://musescore.com/score/5125937",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 5125937; Debussy - La fille aux cheveux de lin; original archive mxl/15/25/QmXiANoF15wqxY1T8hka5xUpgtC7ZNWWHciJ5qJe9mEgXf.mxl; source measure ordinals 1-39 of 39"
+  },
+  "credits": [
+    "Claude Debussy",
+    "PDMX v9 / MuseScore 5125937; Debussy - La fille aux cheveux de lin; original archive mxl/15/25/QmXiANoF15wqxY1T8hka5xUpgtC7ZNWWHciJ5qJe9mEgXf.mxl; source measure ordinals 1-39 of 39",
+    "https://musescore.com/score/5125937"
+  ],
+  "sourceRecord": "Préludes I — VIII La fille aux cheveux de lin\nComposer: Claude Debussy\nComposer dates: 1862-08-22 – 1918-03-25\nOwner date rule: death at least70years ago; first publication1930 or earlier (inclusive).\nFirst publication: 1910; documented publication upper bound: None\nPublication statement: 1910 – Paris: Durand et Cie., Plate D. & F. 7687, 52 pages\nDate recheck: {\"publication_year_or_upper_bound\": 1910, \"publication_pass\": true, \"composer_death_pass\": true, \"contributors_require_separate_review\": true}\nReferences: https://imslp.org/wiki/Preludes_(Book_1)_(Debussy,_Claude), https://imslp.org/wiki/Category:Debussy,_Claude\n\nSTATUS: needs review — 16 unexplained importer deviations; source/native comparison 12 difference rows; printed-score and human review incomplete.\n\nCHOSEN INPUT\nInput: sources/debussy-girl-flaxen-hair/debussy-girl-flaxen-hair.musicxml\nEncoding licence text: CC0 1.0 Universal\nLicence URL: https://creativecommons.org/publicdomain/zero/1.0/\nSource URL: https://musescore.com/score/5125937\nEdition: PDMX v9 / MuseScore 5125937; Debussy - La fille aux cheveux de lin; original archive mxl/15/25/QmXiANoF15wqxY1T8hka5xUpgtC7ZNWWHciJ5qJe9mEgXf.mxl; source measure ordinals 1-39 of 39\nSelection: whole source movement/piece: measure ordinals 1-39 of 39; all retained note XML unchanged; only inherited source attributes copied at section start\nNotes originate only from this programmatically converted file. No manual note/bar/tempo correction.\nPDMX dataset/collection rights review: ASSET-MODIFICATIONS.md, PDMX rights review; collection CC BY is not the score licence.\nExact per-score fields: {\"metadata\": \"./metadata/7/5125937.json\", \"mxl\": \"./mxl/15/25/QmXiANoF15wqxY1T8hka5xUpgtC7ZNWWHciJ5qJe9mEgXf.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\", \"subset:no_license_conflict\": \"True\", \"rating\": \"4.86\", \"n_ratings\": \"288\", \"n_views\": \"14166\", \"n_tracks\": \"1\", \"song_length.bars\": \"39\", \"song_length.seconds\": \"203.57150127008336\", \"n_notes\": \"672\"}\nRaw internal rights fields: []\nRaw part/staff counts and first/last measures: {\"parts\": [{\"id\": \"P1\", \"name\": \"Piano\", \"instrument\": \"Piano\", \"gm\": \"1\"}], \"bars\": [39], \"staves\": [2], \"pitched_notes\": 672, \"first\": [{\"number\": \"1\", \"key\": \"-6\", \"mode\": null, \"time\": [\"3\", \"4\"], \"pitched_notes\": 7, \"pitches\": [{\"step\": \"D\", \"alter\": \"-1\", \"octave\": \"5\"}, {\"step\": \"D\", \"alter\": \"-1\", \"octave\": \"5\"}, {\"step\": \"B\", \"alter\": \"-1\", \"octave\": \"4\"}, {\"step\": \"G\", \"alter\": \"-1\", \"octave\": \"4\"}, {\"step\": \"E\", \"alter\": \"-1\", \"octave\": \"4\"}, {\"step\": \"G\", \"alter\": \"-1\", \"octave\": \"4\"}, {\"step\": \"B\", \"alter\": \"-1\", \"octave\": \"4\"}], \"durations\": [\"12\", \"6\", \"3\", \"3\", \"6\", \"3\", \"3\", \"36\"], \"words\": [\"sans rigeur\", \"Très calme et doucement expressif \"]}], \"last\": [{\"number\": \"39\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 7, \"pitches\": [{\"step\": \"B\", \"alter\": \"-1\", \"octave\": \"5\"}, {\"step\": \"D\", \"alter\": \"-1\", \"octave\": \"6\"}, {\"step\": \"G\", \"alter\": \"-1\", \"octave\": \"4\"}, {\"step\": \"B\", \"alter\": \"-1\", \"octave\": \"4\"}, {\"step\": \"D\", \"alter\": \"-1\", \"octave\": \"5\"}, {\"step\": \"G\", \"alter\": \"-1\", \"octave\": \"3\"}, {\"step\": \"D\", \"alter\": \"-1\", \"octave\": \"4\"}], \"durations\": [\"12\", \"12\", \"12\", \"12\", \"36\", \"12\", \"12\", \"12\", \"12\", \"12\", \"12\", \"12\", \"24\"], \"words\": [\"(...La fille aux cheveux de lin)\"]}]}\n\nCONVERSION / PLAYBACK\nImported measures: 39\nMain importer report: import-report.jsonl; all 16 entries remain unexplained.\nCategory counts: {\"a\": 0, \"b\": 16, \"total\": 16, \"imported\": true}\nClassification: deviation-classification.json; a=notation-only without pitch/rhythm impact; b=affects/may affect playback. Triage is not human explanation.\nSource/native: conversion-differences.json, 12 difference rows / 580 exact event matches.\nSecond permitted encoding: no verified independent original encoding selected; comparison pending/unavailable.\nFirst/last source XML events above are machine reads, not a completed printed-scan comparison.\nPreview: ../../previews/debussy-girl-flaxen-hair.mp3;30seconds stereo; main-checkout music-core; requested compression/loudnorm chain.\nGlobal import result: {\"bpm\": 56, \"key\": \"Gb major\", \"timeSig\": [3, 4]}\nNative track timbres/mix: [{\"id\": \"track1\", \"name\": \"Piano 1\", \"preset\": \"piano\", \"pan\": 0}, {\"id\": \"track2\", \"name\": \"Piano 2\", \"preset\": \"piano\", \"pan\": 0}]\n\nPRINTED REFERENCE\nFile: IMSLP521885\nExact listing licence: Public Domain\nListing URL: https://imslp.org/wiki/Preludes_(Book_1)_(Debussy,_Claude)\nLocal scan: sources/debussy-girl-flaxen-hair/scan.pdf\nScan download: None\nBibliographic listing: Complete Score *#521885 - 6.92MB, 56 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/V - 6932×⇩ - Piupianissimo PDF scanned by piupianissimo Piupianissimo (2016/6/19) Complete Score (color) *#427297 - 134.32MB, 72 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/V - 2649×⇩ - Piupianissimo PDF scanned by US-CAe Piupianissimo (2018/4/30) Editor First edition Engraver Charles Douin Publisher. Info. Paris: Durand et Cie., 1910. Plate D. & F. 7687. Copyright Public Domain [tag/del/mrg] Purchase Javascript is required for this feature.JGINITsearchbars['521885']={};\n\nCANDIDATES IN REQUIRED ORDER\nTier3 PDMX: https://musescore.com/score/5931139\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=La fille aux cheveux de lin orchestration; measures=[39, 39, 39, 39, 39, 39, 39, 39, 39, 39, 39, 39, 39]; parts=2 Flûtes, 2 Hautbois, 2 Clarinettes en La, 2 Bassons, Cors en Fa\n1.2., Cors en Fa\n3.4., Timbales, Harpe, Violons I, Violons II, Altos, Violoncelles, Contrebasses\nPer-score licence facts: {\"metadata\": \"./metadata/8/5931139.json\", \"mxl\": \"./mxl/3/4/Qmd5EaCsaRFf1yav7r4K3cNgzXchDxjGWmmwFUhfQRwnfx.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5898856\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=The Girl With the Flaxen Hair; measures=[37]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/4/5898856.json\", \"mxl\": \"./mxl/3/48/QmdvAGb46C68YnMsKnBNPXYq2CUFk2BSpfhcXcG5CHbwmu.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5874275\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=La Fille aux Cheveux de Lin; measures=[39, 39, 39, 39, 39, 39, 39, 39, 39, 39, 39, 39]; parts=Flute, Oboe, B♭ Clarinet, Bassoon, Horn in F, Concert Bass Drum, Vibraphone, Violin, Violin, Viola, Violoncello, Contrabass\nPer-score licence facts: {\"metadata\": \"./metadata/8/5874275.json\", \"mxl\": \"./mxl/12/35/QmUowF7PtKicvd3LxmYofUvDqRQz2dQLFbwEdfAcdG3TVi.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5939783\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=La fille aux cheveux de lin; measures=[39, 39]; parts=Clarinetto in Si♭, Pianoforte\nPer-score licence facts: {\"metadata\": \"./metadata/3/5939783.json\", \"mxl\": \"./mxl/12/13/QmUc8BQMT7v4hRdkJpUxGixmLgYe5MnZoyW5J2WBztEsFy.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/4574031\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=La Fille Aux Cheveux De Lin; measures=[39, 39, 39, 39, 39]; parts=B♭ Trumpet, B♭ Trumpet, Trombone, Euphonium, Tuba\nPer-score licence facts: {\"metadata\": \"./metadata/4/4574031.json\", \"mxl\": \"./mxl/12/10/QmUANvZVsFbvKXjZkpuC2eJaaAgu48wmPdrjQfiqhW98eG.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5978938\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=The Girl with the Flaxen Hair; measures=[39, 39, 39, 39]; parts=B♭ Clarinet, B♭ Clarinet, Bass Clarinet, Bass Clarinet\nPer-score licence facts: {\"metadata\": \"./metadata/5/5978938.json\", \"mxl\": \"./mxl/12/51/QmUWsgs8tTcf2Q2ZZ5CRUHR1BPDn3gtkzsW6adgCrLaEiM.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/1205606\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/3/1205606.json\", \"mxl\": \"./mxl/4/42/Qmesr1QoxuVhhZA9AVYBsoKSHiqWEN6LhoqL1DSdxGrSre.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5124744\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=La fille aux cheveux de lin; measures=[37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37]; parts=Flute, Flute, B♭ Clarinet, B♭ Clarinet, B♭ Clarinet, Bass Clarinet, Bassoon, Alto Saxophone, Alto Saxophone, Tenor Saxophone, Baritone Saxophone\nPer-score licence facts: {\"metadata\": \"./metadata/2/5124744.json\", \"mxl\": \"./mxl/4/14/QmeCLomW5d37AfHwPMDmZY9jfx5XGADWC5rvxLnTpGUW3Y.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/45034\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[39]; parts=Alto Saxophone\nPer-score licence facts: {\"metadata\": \"./metadata/4/45034.json\", \"mxl\": \"./mxl/6/38/QmNqbccFWf5tXy9FHZTHCJBUhtyTyCzJNQahaMefbQbWaV.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5287753\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=La Fille Aux Cheveux De Lin; measures=[38, 38, 38, 38]; parts=Trombone, Trombone, Trombone, Bass Trombone\nPer-score licence facts: {\"metadata\": \"./metadata/8/5287753.json\", \"mxl\": \"./mxl/15/44/QmXtdtTkHRTENY11F5ixbEozW3k6Jg3VrfMhwBdikjgk8W.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5125937\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Chosen whole encoding/section; licence field and conflict flag verified; original part/staff inventory and all retained note XML recorded. Printed comparison remains unapproved.\nPer-score licence facts: {\"metadata\": \"./metadata/7/5125937.json\", \"mxl\": \"./mxl/15/25/QmXiANoF15wqxY1T8hka5xUpgtC7ZNWWHciJ5qJe9mEgXf.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier4 Mutopia: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2207\nLicence text: Creative Commons Attribution-ShareAlike 4.0; licence URL: https://www.mutopiaproject.org/legal.html\nDecision: rejected: encoding licence not allowed; score file not downloaded or imported\nTier5 IMSLP printed scan / OMR: https://imslp.org/wiki/Preludes_(Book_1)_(Debussy,_Claude)\nLicence text: Public Domain; licence URL: https://imslp.org/wiki/Preludes_(Book_1)_(Debussy,_Claude)\nDecision: selected as printed reference; musical section and note comparison remain to be completed\n",
+  "encoding": {
+    "batch": "top200",
+    "score": "top200/debussy-girl-flaxen-hair.gladmusic",
+    "input": null,
+    "method": "ready machine-readable encoding; no OMR"
+  },
+  "review": {
+    "ownerDecision": "2026-10-26",
+    "batch": "top200",
+    "status": "pending",
+    "scoreIssues": [
+      {
+        "severity": "warning",
+        "code": "slur-open",
+        "message": "slur 4 has no end",
+        "track": "track1",
+        "note": 2,
+        "value": 4,
+        "section": "score",
+        "bar": 10,
+        "voice": 3
+      }
+    ],
+    "deviations": [
+      { "kind": "dropped", "part": "Piano", "measure": 12, "what": "arpeggiate" },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 30,
+        "what": "voice 7 beyond four voices per staff"
+      },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 32,
+        "what": "voice 5 beyond four voices per staff"
+      },
+      { "kind": "dropped", "part": "Piano", "measure": 37, "what": "arpeggiate" },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 37,
+        "what": "voice 7 beyond four voices per staff"
+      },
+      { "kind": "dropped", "part": "Piano", "measure": 38, "what": "arpeggiate" },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 38,
+        "what": "voice 3 beyond four voices per staff"
+      },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 39,
+        "what": "voice 3 beyond four voices per staff"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 11,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 11,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 18,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 18,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 19,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 19,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 20,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 20,
+        "what": "colliding hairpin; last mark used"
+      }
+    ]
+  },
+  "presentation": [
+    {
+      "field": "title",
+      "from": "Préludes I — VIII La fille aux cheveux de lin · NEEDS REVIEW",
+      "to": "The Girl with the Flaxen Hair — Préludes I, VIII"
+    }
+  ]
+}
