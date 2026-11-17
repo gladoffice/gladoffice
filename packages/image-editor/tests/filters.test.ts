@@ -143,7 +143,7 @@ describe('filters', () => {
     expect(doc.history.steps.length).toBe(0)
 
     await fireEvent.click($('[data-pe-filter-menu]')!)
-    expect($('[data-pe-command-gaussianBlur]')!.textContent).toBe('Gaussian blur…')
+    expect($('[data-pe-command-gaussianBlur]')!.textContent!.trim()).toBe('Gaussian blur…')
     for (const id of ['unsharpMask', 'addNoise', 'reduceNoise', 'pixelate']) expect($(`[data-pe-command-${id}]`)).not.toBeNull()
     await fireEvent.click($('[data-pe-command-gaussianBlur]')!)
     await waitFor(() => expect($('[data-pe-dialog] [data-pe-filter-field="radius"]')).not.toBeNull())

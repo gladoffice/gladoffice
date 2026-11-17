@@ -147,10 +147,10 @@ describe('more adjustments', () => {
   it('the Image menu lists them, Ctrl+L opens Levels and Ctrl+B Colour balance', async () => {
     const { $, doc } = mountEditor({ doc: new PictureDoc(40, 30, solid(40, 30, [200, 200, 200, 255])), packs: [adjust] })
     await fireEvent.click($('[data-pe-image-menu]')!)
-    expect($('[data-pe-command-levels]')!.textContent).toBe('Levels…Ctrl+L')
-    expect($('[data-pe-command-colorBalance]')!.textContent).toBe('Color balance…Ctrl+B')
+    expect($('[data-pe-command-levels]')!.textContent!.trim()).toBe('Levels… Ctrl+L')
+    expect($('[data-pe-command-colorBalance]')!.textContent!.trim()).toBe('Color balance… Ctrl+B')
     for (const id of ['blackAndWhite', 'threshold', 'gradientMap']) expect($(`[data-pe-command-${id}]`), id).not.toBeNull()
-    expect($('[data-pe-command-curves]')!.textContent).toBe('Curves…Ctrl+M')
+    expect($('[data-pe-command-curves]')!.textContent!.trim()).toBe('Curves… Ctrl+M')
     await press('Escape')
 
     // Levels: the output's light end down to 100, inside the selection; OK is one step

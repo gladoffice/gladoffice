@@ -135,7 +135,7 @@ describe('paste', () => {
     const { root, $ } = mountEditor()
     await fireEvent.click($('[data-pe-edit-menu]')!)
     const rows = [...root.querySelectorAll<HTMLButtonElement>('[data-pe-menu="edit"] [role="menuitem"]')]
-    expect(rows.map((r) => r.textContent)).toEqual(['UndoCtrl+Z', 'RedoCtrl+Y', 'CutCtrl+X', 'CopyCtrl+C', 'PasteCtrl+V'])
+    expect(rows.map((r) => r.textContent!.trim())).toEqual(['Undo Ctrl+Z', 'Redo Ctrl+Y', 'Cut Ctrl+X', 'Copy Ctrl+C', 'Paste Ctrl+V'])
     expect(rows.map((r) => r.disabled)).toEqual([true, true, false, false, false])
   })
 

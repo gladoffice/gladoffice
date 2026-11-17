@@ -313,8 +313,8 @@ Shift+letter steps through the group's tools.
   (transform, crop, warp) stay stuck at its end edge until applied; usability review,
   2026-11-13). It holds the tool's fields only.
 - **Menus beside File** (owner decision, 2026-11-14, #40; usability review I-N11): the
-  **Edit**, **Select** (Select all, Deselect, Reselect, Invert selection, Feather with its
-  radius, Content-aware fill), **Image** (the adjustments below, the size and turn rows,
+  **Edit**, **Select** (Select all, Deselect, Reselect, Invert selection, Content-aware
+  fill, Feather with its radius), **Image** (the adjustments below, the size and turn rows,
   Remove background) and **Filter** menu buttons sit in the head row, in menu-bar order: in
   the Image tab after File and Quick access (Quick access right after File, as in every
   editor; owner, 2026-11-17); in the Edit image modal after its title. The menu buttons,
@@ -324,8 +324,9 @@ Shift+letter steps through the group's tools.
   `image.edit.undo`, `image.select.feather`, `image.image.rotate-left`,
   `image.filter.<command id>`), each hung under its button (while one is open, pointing at another
   button opens that one; Escape closes it and gives its button the focus back).
-  Separators part a menu's groups: Edit (Undo, Redo | Cut, Copy, Paste), Select (the
-  selection rows | Feather | the fills and Select subject), Image (the adjustments | the
+  They are the shared `MenuBar` (packages/ui/src/svelte/MenuBar.svelte), Feather its
+  `extra` row. Separators part a menu's groups: Edit (Undo, Redo | Cut, Copy, Paste),
+  Select (the selection rows | the fills and Select subject | Feather), Image (the adjustments | the
   library | the sizes | the turn rows and Fit canvas | Remove background), Filter (each
   pack's filters). The rail's flyouts and the New adjustment layer menu use the same
   surface and rows at their anchor. The editor's kind colour (`--kind-image-accent`) is

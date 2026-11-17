@@ -202,6 +202,8 @@ export const en = {
   libraryInsert: 'Insert from image library',
   // the library button after Quick access (shell.md, Editor families › Library button)
   libraryButton: 'Image library',
+  // the accessible name of the menu bar beside File (Edit, Select, Image, Filter)
+  menuBar: 'Image menus',
   librarySearch: 'Search images',
   libraryKind: 'Kind',
   libraryOrientation: 'Orientation',

@@ -142,6 +142,8 @@ export function keyHandlers(ed: EditorState) {
       e.preventDefault()
       e.stopImmediatePropagation()
     }
+    // the menu bar's open menu takes its own keys (the shared MenuBar: arrows, Escape)
+    if (ed.barMenu) return
     if (ed.flyout || ed.menu) {
       if (popupKey(ed, e)) used()
       return
@@ -195,7 +197,7 @@ export function escape(ed: EditorState): boolean {
     ed.shortcutsOpen = false
     return true
   }
-  if (ed.flyout || ed.menu) {
+  if (ed.flyout || ed.menu || ed.barMenu) {
     closePopups(ed)
     return true
   }

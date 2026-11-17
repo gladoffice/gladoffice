@@ -55,7 +55,7 @@ describe('frame additions', () => {
     await press('f', { ctrlKey: true, altKey: true })
     expect(log).toEqual([])
     await fireEvent.click($('[data-pe-filter-menu]')!)
-    expect($('[data-pe-command-blurry]')!.textContent).toBe('Gaussian blur…Ctrl+Shift+B')
+    expect($('[data-pe-command-blurry]')!.textContent!.trim()).toBe('Gaussian blur… Ctrl+Shift+B')
     await fireEvent.click($('[data-pe-command-blurry]')!)
     await press('f', { ctrlKey: true, altKey: true })
     expect(log).toEqual(['blur', 'again'])

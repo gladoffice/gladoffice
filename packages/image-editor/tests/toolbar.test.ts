@@ -282,7 +282,7 @@ describe('packs', () => {
     // the command: in the Image menu with its key, and on that key; its dialog takes Enter
     await fireEvent.click($('[data-pe-image-menu]')!)
     const row = $('[data-pe-command-fake]')!
-    expect(row.textContent).toBe('CurvesCtrl+M')
+    expect(row.textContent!.trim()).toBe('Curves Ctrl+M')
     await press('Escape')
     await press('m', { ctrlKey: true })
     expect($('[data-fake-dialog]')!.textContent).toBe('7')
