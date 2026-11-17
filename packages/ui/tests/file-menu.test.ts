@@ -37,7 +37,9 @@ it('every editor mounts the shared File menu', () => {
     '../../artboard/src/editor.css',
     '../../../apps/svg/src/styles/global.css',
   ]) {
-    expect(read(path), path).not.toMatch(/\.gladoffice-file-menu[^'"\n]*\s*\{/)
+    // an exclusion (`:not(.gladoffice-file-menu-trigger)`) keeps a blanket rule off File
+    const css = read(path).replace(/:not\([^)]*\)/g, '')
+    expect(css, path).not.toMatch(/\.gladoffice-file-menu[^'"\n]*\s*\{/)
   }
   expect(read('../src/FileMenu.svelte')).toContain('popover="manual"')
 })
