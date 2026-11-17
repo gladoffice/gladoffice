@@ -1,0 +1,75 @@
+{
+  "title": "Converti PPSX in PPTX gratis, modifica PowerPoint | GladOffice",
+  "description": "Trasforma uno show PowerPoint PPSX in PPTX modificabile nel browser. Gratis, senza caricamenti o account. Oppure modifica il PPSX e mantienilo come show.",
+  "h1": "Converti PPSX in PPTX",
+  "lead": "Un PPSX avvia la presentazione a schermo in PowerPoint. Aprilo in GladOffice per modificarlo, poi esporta un PPTX che si apre invece nell'editor.",
+  "app": "slides",
+  "why": {
+    "h2": "Perché convertire PPSX in PPTX",
+    "text": "Un PPSX apre direttamente lo show in PowerPoint, ostacolando il riuso o la modifica delle diapositive. Un PPTX contiene la stessa presentazione e si apre per la modifica."
+  },
+  "steps": [
+    {
+      "title": "Apri il PPSX",
+      "text": "Premi **Apri Presentazione** su questa pagina, poi scegli File › Apri e seleziona il file. Si apre nell'editor, non come show."
+    },
+    {
+      "title": "Esporta PowerPoint",
+      "text": "Scegli File › Esporta design. **PowerPoint** è il primo formato ed è già selezionato."
+    },
+    {
+      "title": "Salva il PPTX",
+      "text": "Premi **Esporta** e scegli dove salvare."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Dimensioni e ordine delle diapositive, sfondi e caselle di testo con lo stile di ogni segmento."
+    },
+    {
+      "text": "Immagini con ritaglio, ribaltamenti e rotazione, forme e linee con punte di freccia."
+    },
+    {
+      "text": "Collegamenti, animazioni di entrata, transizioni e note del relatore."
+    },
+    {
+      "text": "Colori e font del tema."
+    }
+  ],
+  "changes": [
+    {
+      "text": "L'esportazione scrive un nuovo pacchetto dalle diapositive, quindi forme dello schema e dei layout diventano normali forme su ogni diapositiva."
+    },
+    {
+      "text": "Una forma con testo diventa un gruppo di forma e casella di testo."
+    },
+    {
+      "text": "Tutto ciò che l'esportazione non può scrivere viene contato in un avviso, ad esempio \"Impossibile esportare 3 elementi in PowerPoint\"."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Modificare un PPSX mantenendolo come show",
+      "paragraphs": [
+        "Se vuoi solo cambiare lo show, non serve PPTX. Modifica le diapositive e premi Salva: il file resta `.ppsx`, quindi continua ad avviarsi come show in PowerPoint e le diapositive non toccate conservano esattamente il contenuto."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Posso invece rinominare .ppsx in .pptx?",
+      "a": "PowerPoint solitamente lo accetta, perché il contenuto è uguale. GladOffice non converte rinominando: un file salvato lì mantiene sempre l'estensione del proprio formato."
+    },
+    {
+      "q": "Perché PPTX non compare in Salva con nome per un PPSX?",
+      "a": "Salva con nome mantiene il tipo del file PowerPoint, più PPT e ODP tramite il convertitore. Un nuovo PPTX si ottiene da File › Esporta design › PowerPoint."
+    }
+  ],
+  "related": [
+    "convert/pptx-to-pdf",
+    "convert/ppt-to-pptx",
+    "convert/glad-to-pptx",
+    "formats/ppsx",
+    "formats/pptx"
+  ]
+}

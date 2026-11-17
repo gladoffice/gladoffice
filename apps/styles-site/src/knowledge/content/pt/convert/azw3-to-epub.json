@@ -1,0 +1,77 @@
+{
+  "title": "Converta AZW3 em EPUB grátis, sem envio nem conta | GladOffice",
+  "description": "Converta livros Kindle AZW3 e AZW sem DRM em EPUB no navegador. Capítulos, sumário, capa, imagens e fontes incorporadas mantidos. Grátis, sem envio.",
+  "h1": "Converta AZW3 em EPUB",
+  "lead": "Transforme um livro Kindle AZW3 ou AZW em EPUB para qualquer outro leitor digital.",
+  "app": "ebook",
+  "why": {
+    "h2": "Por que converter AZW3 em EPUB",
+    "text": "AZW3 é formato Kindle. Se mudar para Kobo, PocketBook ou Tolino, ou ler em Apple Books ou app de biblioteca, você precisa de EPUB. Livros feitos por você ou obtidos sem DRM podem acompanhar a mudança."
+  },
+  "steps": [
+    {
+      "title": "Escolha seu AZW3",
+      "text": "Pressione **Abrir E-book** nesta página e escolha o `.azw3` ou `.azw`, ou arraste para a janela do GladOffice."
+    },
+    {
+      "title": "Salve como EPUB",
+      "text": "Escolha Arquivo › Salvar Como… e **E-book EPUB (.epub)**."
+    },
+    {
+      "title": "Escolha onde salvar",
+      "text": "Salve o EPUB."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Capítulos com texto, estilos e imagens."
+    },
+    {
+      "text": "Fontes incorporadas ao livro, que AZW3 pode conter e EPUB mantém."
+    },
+    {
+      "text": "Sumário e links entre capítulos."
+    },
+    {
+      "text": "Capa, título, autores, idioma, editora, descrição e data."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Links internos Kindle e referências de imagens viram caminhos comuns de arquivo EPUB."
+    },
+    {
+      "text": "O EPUB é EPUB 3 com `toc.ncx` EPUB 2, um arquivo por capítulo."
+    },
+    {
+      "text": "Scripts, formulários, áudio e vídeo são removidos."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Livros que o GladOffice não converte",
+      "list": [
+        {
+          "text": "Livros com DRM, incluindo a maioria da loja Kindle: \"Este livro está protegido (DRM) e não pode ser aberto\"."
+        },
+        {
+          "text": "Livros KFX, formato dos livros mais recentes da loja Kindle: \"Livros KFX não são compatíveis\"."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Meus destaques Kindle são transferidos?",
+      "a": "Não. Destaques Kindle são armazenados pelo Kindle, não no livro. Destaques feitos no app E-book do GladOffice ficam no navegador e também não são gravados nos arquivos convertidos."
+    }
+  ],
+  "related": [
+    "convert/mobi-to-epub",
+    "convert/epub-to-azw3",
+    "convert/azw3-to-pdf",
+    "convert/fb2-to-epub",
+    "formats/azw3",
+    "formats/epub"
+  ]
+}

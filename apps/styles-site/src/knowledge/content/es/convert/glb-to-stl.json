@@ -1,0 +1,79 @@
+{
+  "title": "Convertir GLB a STL gratis para impresión 3D | GladOffice",
+  "description": "Convierte GLB o glTF en STL binario para tu laminador, en tu dispositivo. Todas las mallas unidas en su posición. Gratis, sin subir archivos. Revisa la escala.",
+  "h1": "Convertir GLB a STL",
+  "lead": "Obtén un STL imprimible de un modelo GLB que hayas encontrado o creado.",
+  "app": "model",
+  "why": {
+    "h2": "Por qué convertir GLB a STL",
+    "text": "Muchos modelos de Internet y de aplicaciones 3D vienen como GLB. Los laminadores para impresoras 3D leen STL, una lista sencilla de triángulos, por lo que debes convertir el modelo antes de imprimirlo."
+  },
+  "steps": [
+    {
+      "title": "Elige tu GLB",
+      "text": "Pulsa **Abrir Modelo 3D** en esta página y selecciona el archivo `.glb` o un `.gltf` autónomo. Comprueba su línea de dimensiones: esos números serán milímetros en el laminador."
+    },
+    {
+      "title": "Guarda como STL",
+      "text": "Elige Archivo › Guardar como…, selecciona **Modelo 3D STL (.stl)** en Guardar como tipo y elige dónde guardarlo."
+    },
+    {
+      "title": "Ajusta la escala en el laminador",
+      "text": "Abre el STL en tu laminador y cambia su escala si es demasiado pequeño o grande."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Cada triángulo de cada malla, en la posición que le asigna el árbol de nodos del modelo."
+    },
+    {
+      "text": "La forma exacta: las coordenadas se escriben tal como están."
+    },
+    {
+      "text": "Una normal por triángulo, calculada a partir de sus vértices."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Se omiten materiales, texturas y colores: STL solo contiene triángulos."
+    },
+    {
+      "text": "Todas las mallas se unen en un STL binario; desaparecen los nombres y las piezas separadas."
+    },
+    {
+      "text": "glTF usa metros y los laminadores leen STL como milímetros, por lo que un modelo de 0.2 m llega como 0.2 mm. Escálalo por 1,000 en el laminador."
+    },
+    {
+      "text": "No se guardan animaciones y se omiten líneas y puntos."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Antes de imprimir",
+      "paragraphs": [
+        "Los modelos hechos para pantallas a menudo no son sólidos cerrados: tienen agujeros, bordes abiertos o caras que solo se ven bien desde un lado. La aplicación Modelo 3D no comprueba ni repara la malla. El laminador suele informar de esos problemas y muchos pueden repararlos."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "¿Puedo conservar los colores para una impresora multicolor?",
+      "a": "No. STL no tiene colores y la aplicación escribe un STL binario sencillo. Formatos como 3MF admiten colores, pero la aplicación Modelo 3D no los escribe."
+    },
+    {
+      "q": "Mi GLB dice que necesita un descodificador. ¿Qué puedo hacer?",
+      "a": "Está comprimido con Draco, meshopt o KTX2, que la aplicación Modelo 3D no puede leer. Expórtalo otra vez sin compresión desde el programa que lo creó."
+    },
+    {
+      "q": "¿Un modelo animado se imprime en una pose?",
+      "a": "El STL recibe el modelo tal como lo muestra el visor, en su pose sin animación. No puedes elegir otro fotograma de la animación."
+    }
+  ],
+  "related": [
+    "convert/obj-to-stl",
+    "convert/stl-to-glb",
+    "convert/glb-to-obj",
+    "formats/glb",
+    "formats/stl"
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "title": "Convertir ICS a Excel (XLSX) gratis | GladOffice",
+  "description": "Exporta eventos ICS a Excel: una hoja, cabeceras en negrita, una fila por evento y horas en tu zona horaria. Gratis, sin subir archivos ni cuenta.",
+  "h1": "Convertir ICS a Excel",
+  "lead": "Convierte un calendario en un libro de Excel con una fila por evento. GladOffice escribe el libro con su propio generador ligero.",
+  "app": "calendar",
+  "why": {
+    "h2": "Por qué convertir ICS a Excel",
+    "text": "Un libro es la forma más sencilla de compartir un horario con quienes no usan tu calendario, añadir tus propias columnas o imprimir una lista de fechas."
+  },
+  "steps": [
+    {
+      "title": "Abre tu ICS",
+      "text": "Pulsa **Abrir Calendario y contactos** en esta página y selecciona el archivo `.ics`. Haz clic en un evento para comprobar sus detalles."
+    },
+    {
+      "title": "Guarda como XLSX",
+      "text": "Elige Archivo › Guardar como…, selecciona **Libro de Excel (.xlsx)** y elige dónde guardarlo. El generador de libros solo se carga entonces."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Una hoja llamada Eventos, en el idioma de tu interfaz, con una fila por evento."
+    },
+    {
+      "text": "Las columnas Título, Inicio, Fin, Todo el día, Ubicación, Descripción y Repeticiones, con la cabecera en negrita."
+    },
+    {
+      "text": "Columnas ajustadas a su contenido, hasta un ancho máximo fijo."
+    },
+    {
+      "text": "Horas en tu zona horaria, eventos de todo el día como fechas y la regla de repetición en palabras."
+    },
+    {
+      "text": "Descripciones de varias líneas, conservadas en una celda."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Todas las celdas son texto. Las fechas y horas se escriben como texto `YYYY-MM-DD HH:mm`, no como fechas Excel, por lo que las fórmulas de fecha requieren convertirlas primero."
+    },
+    {
+      "text": "Un evento periódico ocupa una fila con su regla, no una fila por fecha."
+    },
+    {
+      "text": "No se exportan organizador, asistentes, recordatorios ni tareas."
+    }
+  ],
+  "faq": [
+    {
+      "q": "¿Puedo ordenar los eventos por fecha en Excel?",
+      "a": "Sí. Las fechas son texto con forma `YYYY-MM-DD HH:mm`, que se ordena cronológicamente como texto sencillo. Para calcular con fechas, convierte primero la columna en fechas."
+    }
+  ],
+  "related": [
+    "convert/ics-to-csv",
+    "convert/vcf-to-xlsx",
+    "convert/xlsx-to-csv",
+    "formats/ics",
+    "formats/xlsx"
+  ]
+}

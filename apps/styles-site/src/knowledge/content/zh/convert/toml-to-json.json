@@ -1,0 +1,78 @@
+{
+  "title": "免费在浏览器中将TOML转为JSON，无需上传 | GladOffice",
+  "description": "将pyproject.toml或Cargo.toml等TOML文件转为JSON。免费，无需上传。了解表、日期、浮点数和注释转换为JSON后的变化。",
+  "h1": "将TOML转为JSON",
+  "lead": "将TOML设置文件转为JSON，供脚本、API或读取JSON的工具使用。表会变为嵌套对象。",
+  "app": "text",
+  "why": {
+    "h2": "为什么要将TOML转为JSON",
+    "text": "TOML是Python项目（`pyproject.toml`）、Rust包（`Cargo.toml`）及许多其他工具的设置格式。JSON更便于其他程序处理，也能清晰呈现TOML表的嵌套关系。"
+  },
+  "steps": [
+    {
+      "title": "打开TOML文件",
+      "text": "点击本页的**打开代码与文本**，然后选择文件 › 打开…并选取`.toml`文件，或将文件拖入窗口。"
+    },
+    {
+      "title": "另存为JSON",
+      "text": "选择文件 › 另存为…，再在保存类型列表中选择**JSON (.json)**。"
+    },
+    {
+      "title": "选择保存位置",
+      "text": "JSON写入新文件；标签页仍停留在TOML。"
+    }
+  ],
+  "kept": [
+    {
+      "text": "`[tool.poetry]`等表变为嵌套对象，表数组（`[[bin]]`）变为对象数组。"
+    },
+    {
+      "text": "字符串、整数、布尔值和数组。"
+    },
+    {
+      "text": "各表内部键的顺序。"
+    },
+    {
+      "text": "点分键和内联表变为普通的嵌套对象。"
+    }
+  ],
+  "changes": [
+    {
+      "text": "注释会丢失，因为JSON不支持注释。"
+    },
+    {
+      "text": "日期和时间变为ISO格式文本，并添加毫秒：`2024-01-02T10:00:00Z`变为`\"2024-01-02T10:00:00.000Z\"`。"
+    },
+    {
+      "text": "没有小数部分的浮点数会失去`.0`：`1.0`变为`1`。"
+    },
+    {
+      "text": "`inf`和`nan`变为`null`，因为JSON无法容纳它们。"
+    },
+    {
+      "text": "大于9,007,199,254,740,991的整数无法精确读取，因此文件不会转换，状态行会指出所在行。"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "JSON没有日期类型",
+      "paragraphs": [
+        "TOML支持真正的日期和时间值：带偏移的日期时间、本地日期时间、本地日期和本地时间。JSON均不支持，因此它们会变为字符串。读取JSON的程序得到的是文本，必须自行解析日期。将JSON转回TOML时，这些值会写为带引号的字符串，而非日期。"
+      ]
+    }
+  ],
+  "related": [
+    "convert/json-to-toml",
+    "convert/yaml-to-toml",
+    "convert/yaml-to-json",
+    "formats/toml",
+    "formats/json",
+    "apps/text"
+  ],
+  "faq": [
+    {
+      "q": "如果TOML存在错误会怎样？",
+      "a": "不会写入任何内容。状态行显示`未保存为JSON：`及解析器消息，其中指出行号和列号。"
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "title": "Tukar TIFF kepada PNG tanpa kehilangan percuma | GladOffice",
+  "description": "Tukar TIFF kepada PNG tanpa kehilangan data pada peranti anda, ketelusan kekal. Semua pelayar, halaman terbesar digunakan. Percuma, tanpa muat naik.",
+  "h1": "Tukar TIFF kepada PNG",
+  "lead": "Tukar TIFF kepada PNG tanpa kehilangan data yang diterima oleh pelayar, program pejabat dan laman web. GladOffice membaca TIFF sendiri, jadi berfungsi dalam sebarang pelayar.",
+  "app": "image",
+  "why": {
+    "h2": "Mengapa tukar TIFF kepada PNG",
+    "text": "TIFF dan PNG kedua-duanya tanpa kehilangan data, tetapi PNG dipaparkan oleh pelayar, laman web dan kebanyakan program. PNG biasanya lebih kecil daripada TIFF tidak dimampatkan dan mengekalkan ketelusan."
+  },
+  "steps": [
+    {
+      "title": "Buka TIFF",
+      "text": "Tekan **Buka Imej** pada halaman ini, kemudian pilih Fail › Buka… dan pilih fail `.tif` atau `.tiff`. Modul TIFF dimuatkan pada kali pertama."
+    },
+    {
+      "title": "Simpan sebagai PNG",
+      "text": "Pilih Fail › Simpan Sebagai…, pilih **Imej PNG (.png)** di bawah **Simpan sebagai jenis**, kemudian pilih tempat simpanan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Setiap piksel halaman terbesar TIFF tanpa kehilangan data, pada 8 bit setiap saluran."
+    },
+    {
+      "text": "Ketelusan apabila TIFF mempunyai saluran alfa."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Hanya halaman terbesar TIFF berbilang halaman ditukar."
+    },
+    {
+      "text": "TIFF 16 bit menjadi PNG 8 bit, jadi kedalaman tona tambahan untuk menyunting foto hilang."
+    },
+    {
+      "text": "Imej yang sisi panjangnya melebihi 4096 piksel dikecilkan kepada 4096."
+    },
+    {
+      "text": "Tag TIFF seperti resolusi (dpi), EXIF dan profil warna tidak disalin."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "PNG atau JPG daripada TIFF",
+      "paragraphs": [
+        "PNG sesuai untuk seni garis, imbasan teks, tangkap layar dan apa-apa yang lut sinar kerana mengekalkan setiap piksel. Bagi foto berwarna dan imbasan foto, JPG berkali-kali lebih kecil: lihat [TIFF kepada JPG](convert/tiff-to-jpg)."
+      ]
+    }
+  ],
+  "related": [
+    "convert/tiff-to-jpg",
+    "convert/png-to-tiff",
+    "convert/psd-to-png",
+    "formats/tiff",
+    "formats/png"
+  ],
+  "faq": [
+    {
+      "q": "Adakah PNG lebih kecil daripada TIFF?",
+      "a": "Biasanya, jika TIFF tidak dimampatkan, kerana PNG memampatkan tanpa kehilangan data. TIFF yang sudah dimampatkan mungkin menghasilkan saiz serupa."
+    }
+  ]
+}

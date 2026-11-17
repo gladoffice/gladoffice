@@ -1,0 +1,74 @@
+{
+  "title": "Converti PDF in PNG gratis, immagini nitide | GladOffice",
+  "description": "Salva pagine PDF in PNG senza perdita con testo nitido, a 72, 150 o 300 dpi. Scegli le pagine; più pagine in un ZIP. Gratis, nel browser, senza caricamenti.",
+  "h1": "Converti PDF in PNG",
+  "lead": "Trasforma pagine PDF in PNG con testo e linee nitidi, per documentazione, diapositive o lavori grafici.",
+  "app": "pdf",
+  "why": {
+    "h2": "Perché convertire PDF in PNG",
+    "text": "PNG è senza perdita: testo, linee sottili e diagrammi restano nitidi senza sfocature ai bordi. È quindi preferibile a JPG per pagine di testo, grafici, planimetrie e screenshot."
+  },
+  "steps": [
+    {
+      "title": "Apri il PDF",
+      "text": "Premi **Apri PDF** su questa pagina, poi scegli **Apri PDF** oppure trascina il file `.pdf` nella finestra."
+    },
+    {
+      "title": "Scegli Converti › In immagini",
+      "text": "Si apre la finestra Converti in immagini con **PNG** già selezionato."
+    },
+    {
+      "title": "Scegli risoluzione e pagine",
+      "text": "Scegli 72, 150 o 300 dpi. In Pagine scegli Tutte, Pagina corrente, Selezionate o un Intervallo come `2-4`."
+    },
+    {
+      "title": "Esporta",
+      "text": "Premi **Esporta** e scegli dove salvare. Una pagina si salva come `<name>-<page>.png`; più pagine come `<name>-images.zip`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Ogni pixel esattamente come disegnato: PNG non aggiunge sfocatura da compressione."
+    },
+    {
+      "text": "Testo, immagini, disegni, commenti, timbri e campi modulo compilati, come nella stampa."
+    },
+    {
+      "text": "Le proporzioni della pagina, alla risoluzione scelta. Una pagina Letter a 300 dpi misura 2550 × 3300 pixel."
+    }
+  ],
+  "changes": [
+    {
+      "text": "I PNG di pagine intere sono più grandi dei JPG, soprattutto per pagine con foto."
+    },
+    {
+      "text": "Lo sfondo della pagina è bianco, non trasparente, anche dove il PDF non ha riempimento."
+    },
+    {
+      "text": "Il testo nell'immagine non può più essere selezionato o cercato."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Immagini delle pagine o immagini interne",
+      "paragraphs": [
+        "In immagini disegna pagine intere. Se vuoi solo foto e grafica inserite nel PDF, scegli Converti › Estrai immagini. Salva ogni immagine nel proprio formato (foto JPEG invariate, altre immagini in PNG), può saltare icone minuscole e conserva una copia delle immagini ripetute. Puoi anche scegliere lì **Converti tutto in PNG**.",
+        "Per copiare una singola immagine, scegli lo strumento Seleziona, fai clic sull'immagine e scegli **Copia immagine** o **Salva immagine come…** dal suo menu."
+      ]
+    }
+  ],
+  "related": [
+    "convert/pdf-to-jpg",
+    "convert/png-to-pdf",
+    "convert/pdf-to-pptx",
+    "convert/png-to-jpg",
+    "formats/png",
+    "formats/pdf"
+  ],
+  "faq": [
+    {
+      "q": "Quale risoluzione scegliere per la stampa?",
+      "a": "Scegli 300 dpi. 150 dpi, predefinito, basta per gli schermi e 72 dpi produce piccole anteprime."
+    }
+  ]
+}

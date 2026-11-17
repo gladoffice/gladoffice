@@ -1,0 +1,70 @@
+{
+  "title": "Convertir MusicXML en MP3, écouter une partition | GladOffice",
+  "description": "Écoutez une partition MusicXML ou MXL et enregistrez-la en MP3. Nuances, reprises et pédale jouées dans votre navigateur. Gratuit, sans envoi ni compte.",
+  "h1": "Convertir MusicXML en MP3",
+  "lead": "Écoutez une partition avant qu’un musicien la joue. GladOffice interprète le MusicXML ou MXL avec ses instruments et enregistre la prestation en MP3.",
+  "app": "music",
+  "why": {
+    "h2": "Pourquoi convertir MusicXML en MP3",
+    "text": "Un MP3 permet à tous d’entendre la partition : choristes apprenant leur partie, groupe vérifiant un arrangement ou enseignant partageant un exercice. Aucun logiciel de notation n’est nécessaire pour l’écouter."
+  },
+  "steps": [
+    {
+      "title": "Ouvrez la partition",
+      "text": "Appuyez sur **Ouvrir Musique et partitions** sur cette page, puis choisissez Fichier › Ouvrir… et sélectionnez le `.musicxml` ou `.mxl`."
+    },
+    {
+      "title": "Écoutez et réglez le son",
+      "text": "Appuyez sur **Lecture**. Dans **Pistes**, choisissez un autre instrument pour une partie ou modifiez son niveau, son panoramique ou sa réverbération."
+    },
+    {
+      "title": "Exportez le MP3",
+      "text": "Choisissez Fichier › Exporter › MP3…."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Les nuances de pppp à ffff, accents comme sfz et fp, et soufflets de crescendo et diminuendo, sous forme de variations d’intensité."
+    },
+    {
+      "text": "Les reprises, fins et renvois dans leur ordre de lecture ; changements de tempo, rit., accel. et points d’orgue."
+    },
+    {
+      "text": "La pédale de sustain, trilles, gruppettos, trémolos, accords arpégés et pizzicato."
+    },
+    {
+      "text": "L’instrument de chaque partie si le fichier nomme un programme General MIDI ; les parties de percussion reçoivent les timbres correspondants."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Une partie dont l’instrument n’est pas reconnu joue au piano électrique. Changez-le dans **Pistes**."
+    },
+    {
+      "text": "Les parties sont placées comme un ensemble : violons à gauche, altos à droite, violoncelles et contrebasses près du centre, avec un peu de réverbération."
+    },
+    {
+      "text": "Les paroles ne sont pas chantées. Le timbre de chœur ne chante que des voyelles."
+    },
+    {
+      "text": "Le MP3 est en stéréo à 192 kbit/s et 44,100 Hz."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Puis-je créer une piste d’entraînement pour une seule partie ?",
+      "a": "Oui. Mettez-la en solo ou augmentez son niveau et baissez les autres dans **Pistes**, puis exportez. Le rendu suit les réglages de coupure, solo et niveaux."
+    },
+    {
+      "q": "Puis-je changer le tempo avant l’exportation ?",
+      "a": "Oui. Réglez le tempo dans le champ BPM des commandes de lecture ou ajoutez un changement à une mesure dans **Paramètres du morceau** ; le MP3 le respecte."
+    }
+  ],
+  "related": [
+    "convert/musicxml-to-wav",
+    "convert/mid-to-mp3",
+    "convert/musicxml-to-mid",
+    "formats/musicxml",
+    "formats/mp3"
+  ]
+}

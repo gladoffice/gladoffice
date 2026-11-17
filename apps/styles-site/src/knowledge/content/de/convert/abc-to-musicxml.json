@@ -1,0 +1,78 @@
+{
+  "title": "ABC kostenlos in MusicXML umwandeln, ohne Upload | GladOffice",
+  "description": "Wandeln Sie ABC in MusicXML für MuseScore, Finale, Sibelius oder Dorico um. Noten, Akkordsymbole, Liedtext und Wiederholungen bleiben erhalten. Im Browser.",
+  "h1": "ABC in MusicXML umwandeln",
+  "lead": "Übertragen Sie ein Stück aus ABC-Notation in ein Notensatzprogramm. GladOffice liest das ABC-Stück und schreibt eine MusicXML-4.0-Partitur samt Bericht über nicht übernommene Inhalte.",
+  "app": "music",
+  "why": {
+    "h2": "Warum ABC in MusicXML umwandeln",
+    "text": "Viele Volkslieder werden als ABC-Text geteilt. Notensatzprogramme wie MuseScore, Finale, Sibelius und Dorico öffnen jedoch keine ABC-Dateien. Alle importieren MusicXML."
+  },
+  "steps": [
+    {
+      "title": "ABC-Datei öffnen",
+      "text": "Klicken Sie hier auf **Musik & Noten öffnen**, wählen Sie dann Datei › Öffnen… und die `.abc`-Datei. Das erste Stück der Datei wird geöffnet."
+    },
+    {
+      "title": "Bericht lesen",
+      "text": "Der **Konvertierungsbericht** listet Annäherungen und Auslassungen nach Stimme und Takt auf."
+    },
+    {
+      "title": "MusicXML exportieren",
+      "text": "Wählen Sie Datei › Exportieren › MusicXML…. Öffnen Sie die `.musicxml`-Datei in Ihrem Notensatzprogramm."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Noten, Akkorde in Klammern, Halte- und Bindebögen, Triolen und andere N-tolen sowie Vorschläge."
+    },
+    {
+      "text": "Wiederholungszeichen, erste und zweite Klammern, Segno, Coda, D.C., D.S. und Fine."
+    },
+    {
+      "text": "Akkordsymbole als MusicXML-Harmonien und Liedtext aus `w:`-Zeilen mit Strophen, Bindestrichen und gehaltenen Silben."
+    },
+    {
+      "text": "Dynamik, Crescendo- und Decrescendo-Gabeln, Artikulationen, Fermaten, Triller, Mordente und Doppelschläge."
+    },
+    {
+      "text": "Titel, Komponist, Tempo, Taktart und Tonart sowie Änderungen innerhalb des Stücks."
+    },
+    {
+      "text": "Jede `V:`-Stimme als eigener MusicXML-Part mit dem Instrument aus `%%MIDI program`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Bei Dateien mit mehreren Stücken wird nur das erste umgewandelt."
+    },
+    {
+      "text": "Teile aus `P:` werden in ihrer Abspielreihenfolge, etwa `AABB`, ausgeschrieben; ihre Bezeichnungen entfallen."
+    },
+    {
+      "text": "Ein Modus wie D-Dorisch erhält die Vorzeichen der entsprechenden Dur- oder Molltonart. Die Noten bleiben unverändert."
+    },
+    {
+      "text": "Töne auf schwarzen Tasten werden in MusicXML mit Kreuz geschrieben: B wird so zu Ais. Notensatzprogramme können die Schreibweise ändern."
+    },
+    {
+      "text": "Akkordsymbole stehen auf ganzen Zählzeiten; ihr Text bleibt wie geschrieben."
+    },
+    {
+      "text": "Formatierungsanweisungen, Schlüsselangaben, Informationsfelder wie `O:` und `R:`, Fingersätze, Roll-Verzierungen (`~`) und Bogenstrichzeichen entfallen."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Meine Datei enthält viele Stücke. Wie wandle ich alle um?",
+      "a": "Die App öffnet nur das erste Stück. Legen Sie jedes Stück in einer eigenen Datei ab und wandeln Sie sie einzeln um."
+    }
+  ],
+  "related": [
+    "convert/musicxml-to-abc",
+    "convert/abc-to-pdf",
+    "convert/abc-to-mid",
+    "formats/abc",
+    "formats/musicxml"
+  ]
+}

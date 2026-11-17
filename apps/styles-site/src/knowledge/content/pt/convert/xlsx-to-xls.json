@@ -1,0 +1,63 @@
+{
+  "title": "Converta XLSX em XLS grátis para Excel antigo | GladOffice",
+  "description": "Salve Excel como .xls do Excel 97-2003 para software antigo que não lê .xlsx. Roda no navegador pelo LibreOffice. Grátis, sem envio.",
+  "h1": "Converta XLSX em XLS",
+  "lead": "Salve uma pasta de trabalho no formato antigo Excel 97–2003 para programas e sistemas que só aceitam `.xls`. O LibreOffice, compilado para a web, grava o arquivo.",
+  "app": "sheet",
+  "why": {
+    "h2": "Por que converter XLSX em XLS",
+    "text": "Alguns programas contábeis antigos, formulários de envio e máquinas ainda só leem o formato binário `.xls` usado pelo Excel antes de 2007. Para qualquer outro uso, mantenha `.xlsx`: comporta mais linhas e recursos recentes."
+  },
+  "steps": [
+    {
+      "title": "Abra sua pasta de trabalho",
+      "text": "Pressione **Abrir Planilha** nesta página e escolha Arquivo › Abrir… ou arraste o `.xlsx` para a janela."
+    },
+    {
+      "title": "Escolha XLS em Salvar Como",
+      "text": "Escolha Arquivo › Salvar Como… e, na lista **Salvar como tipo**, selecione Pasta de Trabalho do Excel 97-2003 (.xls)."
+    },
+    {
+      "title": "Salve o arquivo",
+      "text": "Escolha onde salvar. Na primeira vez, o conversor é baixado (cerca de 35 MB). A aba passa a trabalhar no `.xls`, e Salvar continua gravando `.xls`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Todas as planilhas com valores e fórmulas em um arquivo Excel 97 real que reabre."
+    },
+    {
+      "text": "Formatação de células, gravada pelo LibreOffice no formato antigo."
+    },
+    {
+      "text": "O `.xlsx` original, que não é alterado."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Uma planilha `.xls` contém no máximo 65,536 linhas e 256 colunas, então dados além disso não cabem."
+    },
+    {
+      "text": "Funções adicionadas no Excel 2007 e posteriores, como arrays dinâmicos, não funcionam em versões antigas do Excel."
+    },
+    {
+      "text": "Parte da formatação pode mudar; Salvar Como informa que o conversor de documentos grava esse formato."
+    },
+    {
+      "text": "O conversor ainda não lista o que não conseguiu preservar."
+    }
+  ],
+  "related": [
+    "convert/xls-to-xlsx",
+    "convert/xlsx-to-ods",
+    "convert/xlsx-to-csv",
+    "formats/xls",
+    "formats/xlsx"
+  ],
+  "faq": [
+    {
+      "q": "Por que XLS não aparece em Salvar Como?",
+      "a": "O app só oferece `.xls` quando o conversor de documentos pode gravá-lo nesta página. Consulta o conversor enquanto a pasta de trabalho abre, por até 5 segundos."
+    }
+  ]
+}

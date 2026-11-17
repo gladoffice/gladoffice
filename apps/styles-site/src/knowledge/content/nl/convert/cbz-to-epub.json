@@ -1,0 +1,65 @@
+{
+  "title": "CBZ gratis naar EPUB met vaste opmaak omzetten | GladOffice",
+  "description": "Zet CBZ-strips in je browser om naar EPUB met vaste opmaak: één pagina per afbeelding, ongewijzigde beelden, eerste pagina als omslag. Gratis, zonder upload.",
+  "h1": "CBZ naar EPUB omzetten",
+  "lead": "Maak van een CBZ-strip een EPUB met vaste opmaak voor e-readers en apps die EPUB maar geen CBZ lezen. Elke afbeelding wordt één pagina.",
+  "app": "ebook",
+  "why": {
+    "h2": "Waarom CBZ naar EPUB omzetten",
+    "text": "Veel leesapps en e-readers, zoals Apple Books, openen EPUB maar geen CBZ. Een EPUB met vaste opmaak houdt elke strippagina als één hele afbeelding in plaats van de inhoud opnieuw in te delen."
+  },
+  "steps": [
+    {
+      "title": "Kies je CBZ",
+      "text": "Druk op **E-book openen** op deze pagina en kies het `.cbz`-bestand, of sleep het naar het GladOffice-venster."
+    },
+    {
+      "title": "Opslaan als EPUB",
+      "text": "Kies Bestand › Opslaan als… en selecteer **EPUB-e-book (.epub)**."
+    },
+    {
+      "title": "Kies waar je het opslaat",
+      "text": "Sla de EPUB op."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Elke pagina-afbeelding, in de EPUB opgeslagen als hetzelfde bestand, zonder nieuwe compressie."
+    },
+    {
+      "text": "De paginavolgorde op bestandsnaam, waarbij getallen als getallen tellen."
+    },
+    {
+      "text": "De eerste pagina als omslag."
+    }
+  ],
+  "changes": [
+    {
+      "text": "De EPUB is gemarkeerd als vaste opmaak (`rendition:layout` pre-paginated, geen dubbele pagina's), met één XHTML-pagina per afbeelding."
+    },
+    {
+      "text": "De inhoudsopgave vermeldt elke pagina met de bestandsnaam van de afbeelding."
+    },
+    {
+      "text": "De titel is de bestandsnaam. Reeks, nummer en makers uit `ComicInfo.xml` worden niet overgenomen."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Waarom ontbreken sommige pagina's?",
+      "a": "Alleen afbeeldingen met een extensie in kleine letters worden gebruikt: `.jpg`, `.jpeg`, `.png`, `.gif`, `.bmp`, `.webp`, `.svg` en `.avif`. Een pagina met de naam `PAGE01.JPG` wordt overgeslagen."
+    },
+    {
+      "q": "Kan ik een CBR omzetten?",
+      "a": "Nee. CBR-strips zijn RAR-archieven, die GladOffice niet leest."
+    }
+  ],
+  "related": [
+    "convert/cbz-to-pdf",
+    "convert/cbz-to-azw3",
+    "convert/epub-to-pdf",
+    "formats/cbz",
+    "formats/epub",
+    "apps/ebook"
+  ]
+}

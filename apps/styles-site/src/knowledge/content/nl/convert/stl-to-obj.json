@@ -1,0 +1,68 @@
+{
+  "title": "STL gratis naar OBJ omzetten, zonder upload | GladOffice",
+  "description": "Zet een STL-mesh op je eigen apparaat om naar Wavefront OBJ voor 3D-programma's. Elke driehoek, normaal en kleur blijft. Gratis, zonder upload of account.",
+  "h1": "STL naar OBJ omzetten",
+  "lead": "Sla een 3D-printbestand op als OBJ voor een 3D-programma, gametool of script dat OBJ leest.",
+  "app": "model",
+  "why": {
+    "h2": "Waarom STL naar OBJ omzetten",
+    "text": "OBJ is een gangbaar uitwisselingsformaat voor 3D-programma's en kan textuurcoördinaten en materiaalnamen bevatten die STL niet kan bevatten. Sommige tools importeren OBJ maar geen STL."
+  },
+  "steps": [
+    {
+      "title": "Je STL kiezen",
+      "text": "Druk op **3D-model openen** op deze pagina en kies het `.stl`-bestand, binair of tekst. Het verschijnt grijs of in de eigen kleuren als het die heeft."
+    },
+    {
+      "title": "Opslaan als OBJ",
+      "text": "Kies Bestand › Opslaan als…, selecteer **Wavefront OBJ 3D-model (.obj)** bij Opslaan als type en kies waar je wilt opslaan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Elke driehoek, op dezelfde coördinaten."
+    },
+    {
+      "text": "De normaal van elke driehoek, geschreven voor elk van zijn hoeken."
+    },
+    {
+      "text": "Kleuren van een gekleurde STL, als vertexkleuren na elke positie."
+    }
+  ],
+  "changes": [
+    {
+      "text": "STL slaat de hoeken van elke driehoek afzonderlijk op en de OBJ ook: een hoek die door zes driehoeken wordt gedeeld, wordt zes keer geschreven. De OBJ is groter dan nodig en een 3D-programma kan de vlakken als los van elkaar tonen totdat je de vertices samenvoegt."
+    },
+    {
+      "text": "De OBJ is tekst en daardoor meerdere keren groter dan een binaire STL."
+    },
+    {
+      "text": "Er wordt geen materiaal of `.mtl`-bestand geschreven: het grijs dat de viewer toont, maakt geen deel uit van de OBJ."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Eenheden blijven zoals ze waren",
+      "paragraphs": [
+        "STL en OBJ slaan geen eenheid op en de getallen worden ongewijzigd overgenomen. Stel millimeters in bij het importeren van de OBJ als de STL in millimeters was."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Waarom ziet mijn OBJ er hoekig uit?",
+      "a": "STL heeft één normaal per driehoek en de OBJ behoudt die, dus elke driehoek krijgt vlakke schaduw. Gebruik na het importeren vloeiende schaduw in je 3D-programma."
+    },
+    {
+      "q": "Kan ik texturen toevoegen aan de OBJ?",
+      "a": "Niet in GladOffice. De OBJ heeft geen textuurcoördinaten, omdat STL die niet heeft. Maak eerst een UV-ontvouwing van het model in een 3D-programma."
+    }
+  ],
+  "related": [
+    "convert/obj-to-stl",
+    "convert/stl-to-glb",
+    "convert/glb-to-obj",
+    "formats/stl",
+    "formats/obj"
+  ]
+}

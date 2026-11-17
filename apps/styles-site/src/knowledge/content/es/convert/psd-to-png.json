@@ -1,0 +1,66 @@
+{
+  "title": "Convertir PSD a PNG gratis, sin Photoshop | GladOffice",
+  "description": "Convierte Photoshop PSD a PNG en tu dispositivo sin Photoshop. Aplana capas, máscaras y modos de fusión; conserva transparencia. Gratis y sin cuenta.",
+  "h1": "Convertir PSD a PNG",
+  "lead": "Obtén un PNG desde Photoshop sin Photoshop. Imagen abre el PSD con sus capas y guarda la imagen como PNG.",
+  "app": "image",
+  "why": {
+    "h2": "Por qué convertir PSD a PNG",
+    "text": "Los diseñadores entregan PSD, pero navegadores, programas ofimáticos y la mayoría de los sitios web no los muestran. Un PNG de la imagen terminada se abre en todas partes y conserva fondo transparente."
+  },
+  "steps": [
+    {
+      "title": "Abre el PSD",
+      "text": "Pulsa **Abrir Imagen** en esta página, elige Archivo › Abrir… y selecciona el `.psd`. Sus capas aparecen con sus nombres en la lista."
+    },
+    {
+      "title": "Elige qué se muestra",
+      "text": "Oculta las capas que no quieras en el PNG con **Ocultar capa** en la lista. Las ocultas se omiten de la imagen."
+    },
+    {
+      "title": "Guarda como PNG",
+      "text": "Elige Archivo › Guardar como…, selecciona **Imagen PNG (.png)** en **Guardar como tipo** y elige dónde guardarlo."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Las capas visibles, combinadas con su opacidad, modos de fusión, máscaras de capa, grupos y capas de ajuste."
+    },
+    {
+      "text": "La transparencia: las zonas que no cubre ninguna capa siguen transparentes en el PNG."
+    },
+    {
+      "text": "Las capas desplazadas quedan en la posición correcta."
+    }
+  ],
+  "changes": [
+    {
+      "text": "No se conservan efectos de capa (estilos como sombras paralelas, trazos y resplandores), así que el PNG puede verse distinto del de Photoshop."
+    },
+    {
+      "text": "Los PSD de 16 y 32 bits se reducen a 8 bits por canal."
+    },
+    {
+      "text": "Los documentos grandes se reducen a 4096 píxeles en el lado mayor, junto con todas sus capas."
+    },
+    {
+      "text": "Las capas se aplanan en una imagen; PNG no tiene capas."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Sin Photoshop, en cualquier navegador",
+      "paragraphs": [
+        "GladOffice lee PSD con su módulo PSD (ag-psd), servido desde su propio sitio y cargado la primera vez que abres un PSD. Se ejecuta en segundo plano para que un archivo grande tarde unos segundos sin bloquear la página.",
+        "Si instalaste GladOffice como aplicación, los PSD también se abren desde el gestor de archivos del ordenador."
+      ]
+    }
+  ],
+  "related": [
+    "convert/psd-to-jpg",
+    "convert/png-to-psd",
+    "convert/tiff-to-png",
+    "formats/psd",
+    "formats/png"
+  ]
+}

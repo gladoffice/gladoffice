@@ -1,0 +1,102 @@
+{
+  "title": "Editor PDF gratis, offline, tanpa unggah | GladOffice",
+  "description": "Edit teks PDF, isi dan tanda tangani formulir, gabung, pisahkan, kompres, kenali teks pindaian, dan konversi ke Word, Excel, atau PowerPoint di browser.",
+  "h1": "Edit, tanda tangani, dan konversi PDF tanpa mengunggahnya",
+  "lead": "**Editor PDF gratis.** Ubah teks, isi dan tanda tangani formulir, tambahkan komentar, gabung dan pisahkan berkas, kenali teks pindaian, serta konversi ke Word, Excel, atau PowerPoint.",
+  "fan": [
+    "docx",
+    "xlsx",
+    "pdf",
+    "pptx",
+    "jpg"
+  ],
+  "glance": [
+    {
+      "label": "Membuat PDF dari",
+      "text": "`docx`, `xlsx`, `pptx`, `jpg`, `png`, `webp`, `gif`, `bmp`, `avif`, `tiff`, `heic`, `psd`, `html`, `md`"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "pen-line",
+      "title": "Edit teks dan gambar",
+      "text": "Klik teks yang ada dan ubah di tempatnya, dengan mempertahankan font PDF jika hurufnya tersedia. Pindahkan dan ubah ukuran gambar, atau tambahkan teks baru di mana saja."
+    },
+    {
+      "glyph": "message-square-text",
+      "title": "Komentar dan anotasi",
+      "text": "Sorot, garis bawah, coret, komentar berpin, kotak teks, balon keterangan, bentuk, panah, pena bebas, dan stempel seperti Disetujui atau Rahasia."
+    },
+    {
+      "glyph": "signature",
+      "title": "Isi dan tanda tangani",
+      "text": "Ketik dalam bidang formulir, atau di mana saja pada halaman tanpa bidang. Gambar atau ketik tanda tangan, lalu tempatkan. Tambahkan tanda tangan digital dengan ID digital Anda sendiri, sertifikasi dokumen, dan periksa tanda tangan yang ada."
+    },
+    {
+      "glyph": "combine",
+      "title": "Gabung dan pisahkan",
+      "text": "**Gabung file** membuat satu PDF dari PDF, gambar (termasuk HEIC, AVIF, TIFF, dan PSD), Word, Excel, PowerPoint, HTML, serta Markdown dalam urutan pilihan Anda. **Pisahkan** membagi PDF menjadi beberapa berkas; **Ekstrak** menyimpan halaman pilihan sebagai berkas baru."
+    },
+    {
+      "glyph": "layout-grid",
+      "title": "Atur halaman",
+      "text": "Sisipkan, hapus, ganti, putar, pangkas, dan balik urutan halaman; ubah ukuran halaman; cetak beberapa halaman per lembar (N-up) atau potong setiap halaman menjadi kisi."
+    },
+    {
+      "glyph": "scan-text",
+      "title": "Kenali teks pindaian (OCR)",
+      "text": "Jadikan pindaian dapat dicari dan disalin. Bahasa Inggris tersedia bawaan; 20 bahasa antarmuka lain diunduh dari situs GladOffice saat pertama dipilih."
+    },
+    {
+      "glyph": "stamp",
+      "title": "Header, nomor, dan tanda air",
+      "text": "Tambahkan header dan footer, nomor halaman, penomoran Bates, tanda air, atau latar belakang ke semua halaman atau rentang tertentu."
+    },
+    {
+      "glyph": "shield-check",
+      "title": "Lindungi dan sensor",
+      "text": "Atur atau hapus kata sandi, hapus teks atau area sensitif secara permanen, dan bersihkan metadata tersembunyi sebelum berbagi."
+    },
+    {
+      "glyph": "minimize-2",
+      "title": "Perkecil berkas",
+      "text": "**Kompres** memperkecil PDF untuk email. **Batch** menerapkan alat halaman ke banyak PDF sekaligus."
+    },
+    {
+      "glyph": "text-cursor-input",
+      "title": "Buat formulir",
+      "text": "Tambahkan bidang teks, kotak centang, tombol radio, daftar, tombol, dan bidang tanda tangan; impor atau ekspor data formulir; ratakan formulir terisi agar tidak dapat diubah lagi."
+    },
+    {
+      "glyph": "bookmark",
+      "title": "Telusuri dokumen panjang",
+      "text": "Edit penanda, tautan, dan lampiran; cari di seluruh berkas; baca dua halaman berdampingan atau dengan latar halaman gelap."
+    },
+    {
+      "glyph": "image-down",
+      "title": "Ekstrak",
+      "text": "Simpan semua gambar PDF (melewati ikon kecil dan duplikat), atau semua teksnya, dalam satu langkah."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Bisakah PDF hasil pindaian diedit?",
+      "a": "Pindaian adalah gambar halaman, sehingga awalnya tidak ada teks untuk diedit. GladOffice mengenali PDF hasil pindaian dan menawarkan **Kenali teks**, yang menambahkan lapisan teks yang dapat dicari dan disalin. Saat PDF pindaian dikonversi ke Word atau PowerPoint, teks dikenali otomatis."
+    },
+    {
+      "q": "Apakah penyensoran aman?",
+      "a": "Ya. Penyensoran menghapus teks dan gambar di bawah kotak hitam dari berkas itu sendiri, bukan sekadar menutupinya. Anda dapat memeriksanya dengan mencari kata yang dihapus dalam PDF hasil simpan."
+    },
+    {
+      "q": "Apakah PDF terlindungi kata sandi dapat dibuka?",
+      "a": "Bisa, setelah Anda memasukkan kata sandi. Kata sandi tetap melekat pada berkas saat disimpan."
+    }
+  ],
+  "related": [
+    "apps/doc",
+    "apps/sheet",
+    "apps/slides",
+    "apps/image",
+    "apps/ebook"
+  ]
+}

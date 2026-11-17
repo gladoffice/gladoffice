@@ -34,7 +34,7 @@
   } from '../../types'
   import { t } from '../../i18n'
   import { copyStyleAction, deleteWithUndo, pasteStyleAction } from '../actions'
-  import Icon from '../ui/Icon.svelte'
+  import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import IconBtn from '../ui/IconBtn.svelte'
   import NumberField from '../ui/NumberField.svelte'
   import Popover from '../ui/Popover.svelte'
@@ -52,6 +52,8 @@
   import Model3dControls from '../../model3d/Model3dControls.svelte'
   import FormControls from './FormControls.svelte'
   import TextControls from './TextControls.svelte'
+  import ResultControls from './ResultControls.svelte'
+  import { isResult } from '../../calc/model'
   import { assetGroupOf } from '../../utils/assetGroup'
   import { GHOST_BTN } from './shared'
   import { preview } from '../responsive/preview.svelte'
@@ -139,6 +141,10 @@
     {:else if single && first.type === 'form'}
       <FormControls el={first} />
     {:else if allOf('text')}
+      {#if single && isResult(first)}
+        <!-- a calculated result: its formula, then the text toolbar (presentation.md) -->
+        <ResultControls el={first} />
+      {/if}
       <TextControls els={els as TextElement[]} {ids} />
     {:else if allOf('shape')}
       <ShapeControls els={els as ShapeElement[]} {ids} />

@@ -1,0 +1,78 @@
+{
+  "title": "Tukar XML kepada YAML percuma dalam pelayar | GladOffice",
+  "description": "Tukar XML kepada YAML dengan atribut sebagai kunci @name dan unsur berulang sebagai senarai. Percuma dalam pelayar, tanpa muat naik. Pemetaan dan kehilangan.",
+  "h1": "Tukar XML kepada YAML",
+  "lead": "Tukar XML kepada YAML yang lebih mudah dibaca dan disunting. Unsur menjadi kunci.",
+  "app": "text",
+  "why": {
+    "h2": "Mengapa tukar XML kepada YAML",
+    "text": "Sistem lama mengeksport tetapan dan data sebagai XML, manakala alat baharu membaca YAML. YAML menunjukkan pepohon sama dengan inden menggantikan tag penutup, jadi lebih pendek dan mudah dibaca."
+  },
+  "steps": [
+    {
+      "title": "Buka fail XML anda",
+      "text": "Tekan **Buka Kod & Teks** pada halaman ini, kemudian pilih Fail › Buka… dan pilih fail `.xml`, atau lepaskannya pada tetingkap."
+    },
+    {
+      "title": "Simpan sebagai YAML",
+      "text": "Pilih Fail › Simpan Sebagai…, kemudian **YAML (.yaml)** dalam senarai Simpan sebagai jenis."
+    },
+    {
+      "title": "Pilih tempat simpanan",
+      "text": "YAML ditulis sebagai fail baharu; tab kekal pada XML anda."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Unsur akar sebagai kunci teratas, dan setiap unsur anak di bawah induknya mengikut nama."
+    },
+    {
+      "text": "Atribut, sebagai kunci yang bermula dengan `@`, seperti `\"@id\": \"1\"`."
+    },
+    {
+      "text": "Unsur berulang, seperti beberapa unsur `<book>`, sebagai satu senarai."
+    },
+    {
+      "text": "Teks dan bahagian CDATA. Unsur dengan teks sahaja menjadi nilai biasa; di sebelah atribut atau anak, teksnya disimpan di bawah `#text`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Komen, arahan pemprosesan dan pengisytiharan XML dibuang."
+    },
+    {
+      "text": "Setiap nilai ialah teks. Nombor seperti `1` ditulis sebagai `\"1\"` dalam tanda petik supaya pembaca YAML tidak menganggapnya nombor."
+    },
+    {
+      "text": "Ruang di sekeliling teks dipangkas, dan apabila unsur mencampurkan teks dengan unsur anak, teksnya digabungkan menjadi satu nilai `#text` dan kedudukannya antara anak hilang."
+    },
+    {
+      "text": "Perkataan seperti `yes` dan `no` ditulis tanpa tanda petik. Pembaca YAML 1.2 membacanya sebagai teks, tetapi pembaca YAML 1.1 seperti PyYAML membacanya sebagai benar dan palsu."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Contoh",
+      "paragraphs": [
+        "`<library><book id=\"1\">Alpha</book><book id=\"2\"><title>Beta</title></book></library>` menjadi kunci `library` dengan senarai `book` dua item. Item pertama mempunyai `\"@id\": \"1\"` dan `\"#text\": Alpha`, item kedua `\"@id\": \"2\"` dan `title: Beta`."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Apa berlaku jika XML tidak terbentuk dengan baik?",
+      "a": "Tiada apa ditulis. Baris status menunjukkan `Tidak disimpan sebagai YAML:` dengan mesej penghurai pelayar yang menamakan baris dan lajur."
+    },
+    {
+      "q": "Adakah ruang nama dikekalkan?",
+      "a": "Awalan kekal sebahagian nama, jadi `<dc:title>` menjadi kunci `dc:title`. Pengisytiharan ruang nama seperti `xmlns:dc` menjadi kunci `@` seperti atribut lain."
+    }
+  ],
+  "related": [
+    "convert/xml-to-json",
+    "convert/json-to-yaml",
+    "convert/yaml-to-json",
+    "formats/xml",
+    "formats/yaml"
+  ]
+}

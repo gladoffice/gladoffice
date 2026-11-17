@@ -1,0 +1,58 @@
+{
+  "title": "Converti JPG in WebP gratis per pagine più veloci | GladOffice",
+  "description": "Converti foto JPG in WebP per il sito sul tuo dispositivo. Solitamente più piccoli con aspetto simile, qualità a scelta. Gratis, senza caricamenti o account.",
+  "h1": "Converti JPG in WebP",
+  "lead": "Crea versioni WebP delle foto per un sito o un negozio.",
+  "app": "image",
+  "why": {
+    "h2": "Perché convertire JPG in WebP",
+    "text": "WebP produce solitamente file più piccoli di JPG a parità di aspetto, quindi le pagine si caricano più velocemente. Tutti i browser attuali mostrano WebP e la maggior parte dei generatori di siti e sistemi di contenuti lo accetta."
+  },
+  "steps": [
+    {
+      "title": "Apri il JPG",
+      "text": "Premi **Apri Immagine** su questa pagina, poi scegli File › Apri… e seleziona il file `.jpg`. Ritaglialo ora se la pagina richiede un'altra forma."
+    },
+    {
+      "title": "Salva come WebP",
+      "text": "Scegli File › Salva con nome… e seleziona **Immagine WebP (.webp)** in **Tipo di file**. La finestra **Qualità** mostra un cursore da 1 a 100, inizialmente a 90, con le dimensioni del file risultante. Premi **OK**, poi scegli dove salvarlo."
+    }
+  ],
+  "kept": [
+    {
+      "text": "L'aspetto della foto, alla qualità scelta."
+    },
+    {
+      "text": "Ritagli, ritocchi o testo aggiunti prima del salvataggio."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Il WebP usa compressione con perdita: la foto viene ricompressa, perdendo qualche altro dettaglio."
+    },
+    {
+      "text": "Il file viene scritto dall'encoder WebP del browser. Chrome, Edge e Firefox ne hanno uno. Safari no: lì il file contiene dati PNG con nome `.webp`, quindi usa un altro browser per questa conversione."
+    },
+    {
+      "text": "I dati EXIF della foto (data dello scatto, fotocamera, posizione) non vengono copiati, evitando anche di pubblicarli sul sito."
+    },
+    {
+      "text": "Le foto con il lato maggiore oltre 4096 pixel vengono ridimensionate a 4096 all'apertura."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "WebP o AVIF per il web",
+      "paragraphs": [
+        "AVIF produce solitamente file ancora più piccoli di WebP e i browser attuali lo mostrano, ma il salvataggio richiede più tempo e meno programmi lo aprono. Vedi [Da JPG ad AVIF](convert/jpg-to-avif). WebP è la scelta più prudente quando anche altri programmi dovranno aprire il file."
+      ]
+    }
+  ],
+  "related": [
+    "convert/png-to-webp",
+    "convert/jpg-to-avif",
+    "convert/webp-to-jpg",
+    "formats/webp",
+    "formats/jpg"
+  ]
+}

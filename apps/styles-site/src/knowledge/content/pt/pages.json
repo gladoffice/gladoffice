@@ -1,0 +1,35 @@
+{
+  "hub": {
+    "title": "GladOffice Knowledge: apps, formatos e conversões | GladOffice",
+    "description": "O que cada app GladOffice faz, o que são os formatos de arquivo comuns, como abri-los e como converter formatos no navegador, sem enviar arquivos.",
+    "h1": "Apps, formatos de arquivo e conversões",
+    "lead": "O que cada app GladOffice faz, quais arquivos abre e salva, o que é um formato de arquivo e como converter um formato em outro.",
+    "sections": [
+      {
+        "h2": "Como estas páginas são escritas",
+        "paragraphs": [
+          "Cada página explica o que o GladOffice faz hoje. Os recursos planejados estão marcados como **em breve**. A lista de apps que abrem cada arquivo vem do próprio app, para que estas páginas e o app estejam de acordo.",
+          "Você pode ler como o GladOffice trata seus arquivos na [página de privacidade](/privacy)."
+        ]
+      }
+    ]
+  },
+  "apps": {
+    "title": "Apps GladOffice: documentos, PDFs, imagens e música | GladOffice",
+    "description": "Apps GladOffice: doze editores de documentos, slides, PDFs, designs, desenhos, vídeos, código, música, imagens e som, e dez visualizadores. No navegador.",
+    "h1": "Apps",
+    "lead": "Doze editores e dez visualizadores, todos no navegador. Abra uma página para ver o que um app faz, quais arquivos abre e salva e o que converte."
+  },
+  "formats": {
+    "title": "Formatos de arquivo: o que são e como abrir | GladOffice",
+    "description": "Documentos, planilhas, apresentações, imagens, som, vídeo, e-books, arquivos compactados e mais: o que é cada formato e qual app GladOffice o abre.",
+    "h1": "Formatos de arquivo",
+    "lead": "O que é cada formato de arquivo, o que ele contém e qual app GladOffice o abre no navegador."
+  },
+  "convert": {
+    "title": "Converta arquivos grátis no navegador, sem envio | GladOffice",
+    "description": "Converta documentos, PDFs, imagens, som e e-books entre formatos no seu dispositivo. Cada página traz os passos, o que é mantido e o que muda.",
+    "h1": "Conversões",
+    "lead": "Cada página de conversão traz os passos no app, o que é mantido e o que muda."
+  }
+}

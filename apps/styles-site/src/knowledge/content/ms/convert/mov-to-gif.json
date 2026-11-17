@@ -1,0 +1,75 @@
+{
+  "title": "Tukar MOV ke GIF percuma, tanpa muat naik | GladOffice",
+  "description": "Tukar rakaman skrin Mac atau MOV iPhone menjadi GIF berulang pada peranti anda. Tandai saat yang perlu, simpan hingga lebar 480 px. Percuma, tanpa muat naik.",
+  "h1": "Tukar MOV ke GIF",
+  "lead": "Tukar rakaman skrin atau klip telefon menjadi GIF yang boleh anda tampal pada isu, sembang atau panduan.",
+  "app": "video",
+  "why": {
+    "h2": "Mengapa menukar MOV ke GIF",
+    "text": "Perakam skrin Mac dan kamera iPhone menyimpan fail MOV. Penjejak isu, aplikasi sembang dan halaman dokumentasi memaparkan GIF sebaris sebagai imej, tanpa pemain atau bunyi, jadi GIF pendek ialah cara paling mudah menunjukkan beberapa langkah pada skrin."
+  },
+  "steps": [
+    {
+      "title": "Buka video anda",
+      "text": "Tekan **Buka Video** pada halaman ini dan pilih fail `.mov` anda."
+    },
+    {
+      "title": "Tandai saat yang anda perlukan",
+      "text": "Tekan **Tetapkan permulaan** di tempat tindakan bermula dan **Tetapkan pengakhiran** di tempat ia berakhir. Tinggalkan bahagian awal dan akhir rakaman ketika anda mencapai kawalan."
+    },
+    {
+      "title": "Simpan sebagai GIF",
+      "text": "Pilih Fail › Simpan Sebagai…, pilih **GIF Animasi (.gif)** dalam Simpan sebagai jenis, dan pilih tempat untuk menyimpan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Bahagian yang ditandai, satu bingkai setiap 1/15 saat, dengan pemasaan sebenar."
+    },
+    {
+      "text": "Nisbah rakaman, termasuk video iPhone menegak."
+    },
+    {
+      "text": "Bahagian statik kekal kecil: bingkai yang tidak berubah disimpan sekali sebagai satu bingkai lebih lama."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Rakaman skrin pada paparan Retina adalah lebar, dan GIF paling lebar 480 px: rakaman 2880 × 1800 menjadi 480 × 300, jadi teks kecil sukar dibaca. Rakam kawasan skrin lebih kecil supaya teks boleh dibaca."
+    },
+    {
+      "text": "Video telefon menegak 1080 × 1920 menjadi 480 × 853."
+    },
+    {
+      "text": "Setiap bingkai dikurangkan kepada paling banyak 256 warna."
+    },
+    {
+      "text": "Bunyi dibuang, dan GIF berulang tanpa henti."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Jika MOV tidak dibuka",
+      "paragraphs": [
+        "Aplikasi Video menghasilkan GIF daripada apa yang dimainkan oleh pelayar anda. Video iPhone dalam H.265 (HEVC) dimainkan hanya jika pelayar dan peranti menyokongnya, dan ProRes jarang dimainkan dalam pelayar. Apabila tab menyatakan \"Video ini tidak dapat dimainkan dalam pelayar ini\", cuba pelayar lain, atau tetapkan kamera iPhone kepada Paling Serasi untuk merakam dalam H.264."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Berapa lama GIF boleh berlangsung?",
+      "a": "Tiada had, tetapi setiap saat menambah hingga 15 bingkai. Hadkannya kepada beberapa saat yang menunjukkan perkara utama."
+    },
+    {
+      "q": "Adakah GIF mengekalkan klik tetikus dan sorotan rakaman saya?",
+      "a": "Ya, apa-apa yang dilukis dalam bingkai video ada dalam GIF, pada 15 bingkai sesaat. Kilatan yang sangat singkat boleh berlaku di antara dua bingkai."
+    }
+  ],
+  "related": [
+    "convert/mp4-to-gif",
+    "convert/webm-to-gif",
+    "convert/mov-to-mp4",
+    "formats/mov",
+    "formats/gif"
+  ]
+}

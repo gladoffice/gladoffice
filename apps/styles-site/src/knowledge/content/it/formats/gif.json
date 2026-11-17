@@ -1,0 +1,114 @@
+{
+  "title": "File GIF: cos'è e come crearlo o convertirlo | GladOffice",
+  "description": "GIF è il vecchio formato immagine per piccole animazioni, limitato a 256 colori. Scopri i limiti e crea o converti GIF gratis nel browser, senza upload.",
+  "h1": "GIF",
+  "name": "Graphics Interchange Format",
+  "lead": "GIF è un formato immagine degli anni 1980, ancora usato per brevi animazioni cicliche.",
+  "facts": [
+    {
+      "label": "Estensione",
+      "value": "`.gif`"
+    },
+    {
+      "label": "Tipo di media",
+      "value": "`image/gif`"
+    },
+    {
+      "label": "Creato da",
+      "value": "CompuServe"
+    },
+    {
+      "label": "Prima versione",
+      "value": "1987; la versione attuale, GIF89a, nel 1989"
+    },
+    {
+      "label": "Tipo di file",
+      "value": "Immagine indicizzata senza perdita con compressione LZW, uno o più fotogrammi"
+    },
+    {
+      "label": "Standard",
+      "value": "GIF89a"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Cos'è un file GIF",
+      "paragraphs": [
+        "Una GIF memorizza ogni pixel come indice in una tavolozza fino a 256 colori e comprime questi numeri senza perdita. Le immagini con pochi colori uniformi restano nitide e piccole. Le foto perdono colori e mostrano bande o puntini (dithering).",
+        "GIF89a ha aggiunto fotogrammi con ritardo, numero di ripetizioni e un colore trasparente della tavolozza. Per questo GIF è diventato il formato delle brevi animazioni, anche se oggi formati video e WebP animato creano file molto più piccoli."
+      ]
+    },
+    {
+      "h2": "Limiti",
+      "list": [
+        {
+          "text": "Al massimo 256 colori per fotogramma."
+        },
+        {
+          "text": "Ogni pixel è trasparente o opaco: niente bordi sfumati, quindi un'immagine scontornata su una pagina scura può mostrare un alone chiaro."
+        },
+        {
+          "text": "I ritardi dei fotogrammi sono misurati in centesimi di secondo."
+        }
+      ]
+    },
+    {
+      "h2": "Cosa fa l'app Immagine con GIF",
+      "paragraphs": [
+        "Una GIF statica si apre come immagine unica. Una GIF animata si apre con un livello per fotogramma, il primo in basso; ogni livello è l'immagine completa come appare in quel fotogramma. Ritardi e numero di ripetizioni non vengono mantenuti. File › Esporta fotogrammi… salva i livelli come `frame-001.png`, `frame-002.png` e così via in un unico ZIP.",
+        "Salvare in GIF trasforma i livelli in fotogrammi. Un livello visibile crea un'immagine statica. Più livelli visibili creano un'animazione, un fotogramma per livello dal basso verso l'alto, ciascuno disegnato sui precedenti, a intervalli di 100 ms, ripetuti all'infinito. Ogni fotogramma ha una tavolozza fino a 256 colori e ogni pixel è trasparente o opaco."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "image",
+      "text": "Apre una GIF animata con un livello per fotogramma, esporta i fotogrammi in PNG e salva GIF, trasformando ogni livello visibile in un fotogramma dell'animazione."
+    }
+  ],
+  "compare": {
+    "columns": [
+      "Formato",
+      "Colori",
+      "Trasparenza",
+      "Animazione"
+    ],
+    "rows": [
+      {
+        "label": "GIF",
+        "cells": [
+          "Fino a 256 per fotogramma",
+          "Sì o no",
+          "Sì"
+        ]
+      },
+      {
+        "label": "PNG",
+        "cells": [
+          "Milioni",
+          "Graduale",
+          "Solo come APNG"
+        ]
+      },
+      {
+        "label": "WebP",
+        "cells": [
+          "Milioni",
+          "Graduale",
+          "Sì"
+        ]
+      }
+    ]
+  },
+  "related": [
+    "formats/png",
+    "formats/webp",
+    "formats/mp4"
+  ],
+  "faq": [
+    {
+      "q": "Posso cambiare la velocità dell'animazione?",
+      "a": "No. Ogni fotogramma scritto dall'app Immagine dura 100 ms, quindi dieci fotogrammi si riproducono in un secondo, qualunque sia la temporizzazione della GIF aperta."
+    }
+  ]
+}

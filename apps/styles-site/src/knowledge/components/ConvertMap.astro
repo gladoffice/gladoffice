@@ -17,6 +17,8 @@ import { fill, knowledgeStrings, type KnowledgeKey } from '../i18n/strings'
 
 interface Props {
   lang: KnowledgeLang
+  /** the language of the apps' names: English on a fallback page (Languages) */
+  names?: KnowledgeLang
   groups: { category: string; formats: { ext: string; targets: MapPair[] }[] }[]
   /** inside a page's Conversions section: no heading of its own */
   nested?: boolean
@@ -25,7 +27,7 @@ interface Props {
   /** the categories with a list on the page, which a box heading links to */
   listed?: Set<string>
 }
-const { lang, groups, nested = false, start, listed = new Set() } = Astro.props
+const { lang, names = lang, groups, nested = false, start, listed = new Set() } = Astro.props
 const s = knowledgeStrings(lang)
 /** a target: its format, where it leads, its name, and whether it opens the app (no page) */
 const target = (p: MapPair) =>
@@ -34,7 +36,7 @@ const target = (p: MapPair) =>
     : [
         p.to,
         APPS.newLink(p.app),
-        fill(s.mapOpenApp, { from: p.from.toUpperCase(), to: p.to.toUpperCase(), app: APPS.nameOf(p.app) }),
+        fill(s.mapOpenApp, { from: p.from.toUpperCase(), to: p.to.toUpperCase(), app: APPS.nameOf(p.app, names) }),
         1,
       ]
 const data = {

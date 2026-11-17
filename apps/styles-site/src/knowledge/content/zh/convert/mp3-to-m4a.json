@@ -1,0 +1,59 @@
+{
+  "title": "免费在浏览器中将MP3转为M4A（AAC） | GladOffice",
+  "description": "在支持AAC编码的浏览器中，本机将MP3转换为192 kbit/s AAC的M4A。免费，无需上传。了解支持的浏览器和变化。",
+  "h1": "MP3转M4A",
+  "lead": "为MP3创建M4A副本，供Apple设备或要求AAC的程序使用。AAC编码由浏览器完成。",
+  "app": "audio",
+  "why": {
+    "h2": "为什么将MP3转为M4A",
+    "text": "Apple Music、iTunes及一些应用和服务更偏好M4A中的AAC。M4A也以标准方式存储标签和章节。转换MP3不会改善音质，因此只在需要M4A时转换。"
+  },
+  "steps": [
+    {
+      "title": "打开MP3文件",
+      "text": "点击本页的**打开音频**，然后选择文件 › 打开…，选取`.mp3`文件。"
+    },
+    {
+      "title": "另存为M4A",
+      "text": "选择文件 › 另存为，在保存类型中选择**M4A音频，AAC(.m4a)**，然后保存。如果列表没有M4A，说明浏览器无法编码AAC。"
+    }
+  ],
+  "kept": [
+    {
+      "text": "完整时长：M4A中的编辑列表告知播放器跳过编码器启动采样。"
+    },
+    {
+      "text": "44.1或48 kHz采样率，其他采样率重采样为48 kHz。"
+    },
+    {
+      "text": "单声道保持单声道，立体声保持立体声。"
+    }
+  ],
+  "changes": [
+    {
+      "text": "MP3先解码，再以192 kbit/s编码为AAC-LC，这是第二次有损处理。"
+    },
+    {
+      "text": "不将ID3标签和封面图像复制到M4A。"
+    },
+    {
+      "text": "文件大小约等于192 kbit/s MP3，比更低比特率的MP3大。"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "哪些浏览器能保存M4A",
+      "paragraphs": [
+        "AAC编码由浏览器的WebCodecs音频编码器完成，音频应用自行写入M4A容器。Firefox没有AAC编码器，因此不提供M4A；其他浏览器则取决于系统提供的编码器。音频应用会先检查，再列出格式，因此只有可用时另存为才显示M4A。",
+        "没有M4A时，可保存为MP3或FLAC，或在其他浏览器中打开文件。"
+      ]
+    }
+  ],
+  "related": [
+    "convert/m4a-to-mp3",
+    "convert/wav-to-m4a",
+    "convert/mp3-to-ogg",
+    "formats/mp3",
+    "formats/m4a"
+  ]
+}

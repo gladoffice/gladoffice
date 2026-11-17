@@ -1,0 +1,73 @@
+{
+  "title": "Ubah EML ke PDF gratis di browser, tanpa unggahan | GladOffice",
+  "description": "Simpan surel EML sebagai PDF dengan subjek, header, nama lampiran, dan teks. Dibuat di perangkat Anda dengan teks asli yang bisa dicari. Gratis, tanpa unggahan.",
+  "h1": "Ubah EML ke PDF",
+  "lead": "Jadikan surel tersimpan sebagai PDF yang bisa Anda arsipkan, cetak, atau teruskan.",
+  "app": "email",
+  "why": {
+    "h2": "Mengapa mengubah EML ke PDF",
+    "text": "Berkas EML memerlukan program surel untuk dibuka, dan tampilannya bergantung pada program itu. PDF terbuka di perangkat apa pun, dicetak sama di mana saja, dan bisa diarsipkan bersama dokumen lain."
+  },
+  "steps": [
+    {
+      "title": "Buka EML Anda",
+      "text": "Tekan **Buka Surel** di halaman ini, lalu pilih berkas `.eml`. Pesan terbuka beserta header, isi, dan lampirannya."
+    },
+    {
+      "title": "Simpan sebagai PDF",
+      "text": "Pilih File › Simpan Sebagai…, lalu pilih **Dokumen PDF (.pdf)**. Penulis PDF baru dimuat saat ini."
+    },
+    {
+      "title": "Simpan juga lampirannya",
+      "text": "PDF hanya mencantumkan nama lampiran. Tekan **Simpan** di samping setiap lampiran yang ingin Anda simpan bersamanya."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Subjek sebagai judul, lalu Dari, Kepada, Cc, dan tanggal yang ditulis dalam bahasa Anda."
+    },
+    {
+      "text": "Nama lampiran, dalam satu baris."
+    },
+    {
+      "text": "Teks pesan: isi teks biasa, atau teks dari isi HTML jika tidak ada versi biasa, beserta paragraf dan pemisah barisnya."
+    },
+    {
+      "text": "Teks asli dalam Noto Sans dan font cadangan aksaranya, yang bisa Anda cari dan salin."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Tata letak HTML tidak dipertahankan: warna, kolom, tabel, dan gambar dalam isi tidak digambar. PDF hanya memuat teks."
+    },
+    {
+      "text": "Tautan menjadi teks biasa: kata-kata tautan tetap ada, alamat web di baliknya tidak."
+    },
+    {
+      "text": "Lampiran tidak dimasukkan ke dalam PDF."
+    },
+    {
+      "text": "Halaman memakai A4 dengan margin tetap. Tidak ada pilihan ukuran kertas."
+    },
+    {
+      "text": "Header lain, seperti Reply-To dan Message-ID, tidak masuk ke PDF."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Apakah ini berfungsi untuk aksara Tionghoa, Arab, atau lainnya?",
+      "a": "Ya. PDF memakai Noto Sans dengan font cadangan untuk aksara lain. Karakter yang tidak bisa digambar oleh font mana pun dihilangkan."
+    },
+    {
+      "q": "Bisakah saya menjadikan beberapa surel satu PDF?",
+      "a": "Tidak dalam satu langkah. Simpan tiap pesan sebagai PDF, lalu gabungkan melalui Beranda › Buat › Gabung file di [aplikasi PDF](apps/pdf)."
+    }
+  ],
+  "related": [
+    "convert/msg-to-pdf",
+    "convert/msg-to-eml",
+    "convert/docx-to-pdf",
+    "formats/eml",
+    "formats/pdf"
+  ]
+}

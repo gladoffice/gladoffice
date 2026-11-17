@@ -1,0 +1,64 @@
+{
+  "title": "免费将EPUB转Word（DOCX），无需上传 | GladOffice",
+  "description": "在浏览器中将EPUB电子书转换为可编辑的Word文档。每章成为标题1，并保留文本、列表、表格和图像。免费。",
+  "h1": "EPUB转Word",
+  "lead": "将EPUB转换为可编辑DOCX，或直接在文档应用中打开。每章成为标题1，后面跟随该章的文字和图像。",
+  "app": "ebook",
+  "why": {
+    "h2": "为什么将EPUB转Word",
+    "text": "电子书用于阅读，而非编辑。转Word文档后，你可以在任何文字处理软件中更正文本、引用内容、重新排版，或用于自己的工作。"
+  },
+  "steps": [
+    {
+      "title": "选择EPUB文件",
+      "text": "点击本页的**打开电子书**，选择`.epub`文件，或将它拖放到GladOffice窗口中。"
+    },
+    {
+      "title": "另存为Word或立即编辑",
+      "text": "选择文件 › 另存为，然后选择**Word文档(.docx)**。若要立即编辑，请点击**作为文档编辑**，电子书会在[文档应用](apps/doc)中作为新文档打开。"
+    },
+    {
+      "title": "选择保存位置",
+      "text": "保存DOCX。"
+    }
+  ],
+  "kept": [
+    {
+      "text": "每章成为标题1，标题取自目录或该章第一个标题。"
+    },
+    {
+      "text": "章内的标题、段落、列表和表格。"
+    },
+    {
+      "text": "JPEG、PNG和GIF图像；WebP和AVIF图像转为PNG，以便Word显示。"
+    }
+  ],
+  "changes": [
+    {
+      "text": "不保留书籍的字体、颜色、间距和版式。文本在转Word之前经过Markdown，因此采用文档默认样式。"
+    },
+    {
+      "text": "章内另一个标题1会变为标题2，使每章只对应一个标题1。"
+    },
+    {
+      "text": "SVG图像会被省略，其他Word不接受的图像则以替代文本替换。"
+    },
+    {
+      "text": "封面只有在某个章节中显示时才会出现，且不生成目录页。"
+    }
+  ],
+  "faq": [
+    {
+      "q": "能转换带DRM的EPUB吗？",
+      "a": "不能。受保护的书籍在打开时会被拒绝，并显示“此书受DRM保护，无法打开”。"
+    }
+  ],
+  "related": [
+    "convert/epub-to-pdf",
+    "convert/epub-to-azw3",
+    "convert/md-to-docx",
+    "convert/pdf-to-docx",
+    "formats/epub",
+    "formats/docx"
+  ]
+}

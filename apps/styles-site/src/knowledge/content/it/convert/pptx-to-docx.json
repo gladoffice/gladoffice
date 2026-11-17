@@ -1,0 +1,80 @@
+{
+  "title": "Converti PowerPoint in stampati Word gratis | GladOffice",
+  "description": "Esporta PPTX in Word con immagini delle diapositive e note del relatore affiancate. Gratis, nel browser, senza caricamenti. Contenuti e limiti.",
+  "h1": "Converti PPTX in stampati Word",
+  "lead": "Crea un documento Word da una presentazione: una tabella con ogni diapositiva come immagine e le note del relatore accanto.",
+  "app": "slides",
+  "why": {
+    "h2": "Perché convertire PowerPoint in Word",
+    "text": "Gli stampati permettono al pubblico di seguire un intervento e prendere appunti; un Word è facile da stampare, commentare o inviare. Anche i relatori li usano per provare con le note accanto a ogni diapositiva."
+  },
+  "steps": [
+    {
+      "title": "Apri la presentazione",
+      "text": "Premi **Apri Presentazione** su questa pagina, poi scegli File › Apri… e seleziona il file `.pptx` oppure trascinalo nella finestra."
+    },
+    {
+      "title": "Scegli Stampati (Word)",
+      "text": "Scegli File › Esporta design oppure premi **Esporta** in alto a destra e seleziona **Stampati (Word)**."
+    },
+    {
+      "title": "Esporta",
+      "text": "Premi **Esporta** e scegli dove salvare `<name>-handouts.docx`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Ogni diapositiva, in ordine, come riga di una tabella a due colonne con bordi grigi sottili."
+    },
+    {
+      "text": "Nella colonna sinistra, il numero della diapositiva (\"Diapositiva 3\") sopra un'immagine larga 960 pixel, mostrata larga tre pollici."
+    },
+    {
+      "text": "Nella colonna destra, le note del relatore, un paragrafo per riga."
+    },
+    {
+      "text": "Il nome della presentazione come titolo in cima."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Le diapositive sono immagini. Il testo non è modificabile, ricercabile o copiabile in Word."
+    },
+    {
+      "text": "Le note del relatore sono testo semplice, senza grassetto, elenchi o altra formattazione."
+    },
+    {
+      "text": "Le diapositive nascoste sono incluse. Animazioni e video appaiono come immagini statiche."
+    },
+    {
+      "text": "Viene esportata tutta la presentazione: non puoi scegliere un intervallo né più diapositive per riga."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Stampati o testo modificabile",
+      "paragraphs": [
+        "Questa esportazione crea il tipo di stampato prodotto da PowerPoint con \"Crea stampati in Microsoft Word\": immagini delle diapositive, non testo modificabile. Per un file modificabile, esporta la presentazione in [PDF](convert/pptx-to-pdf) e converti il PDF in Word nell'[app PDF](apps/pdf) oppure mantieni il testo nella presentazione.",
+        "Per stampati con più diapositive per foglio, usa invece File › Stampa… e scegli Stampati con 1, 2, 3, 4, 6 o 9 diapositive per foglio."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "E se una diapositiva non ha note?",
+      "a": "La riga contiene comunque l'immagine e la cella delle note resta vuota, lasciando spazio per scrivere a mano sulla stampa."
+    },
+    {
+      "q": "Perché l'esportazione chiede dei font?",
+      "a": "Le immagini delle diapositive vengono disegnate con i font della presentazione. Se alcuni non si possono scaricare, l'app chiede se riprovare più tardi o esportare con font alternativi."
+    }
+  ],
+  "related": [
+    "convert/pptx-to-pdf",
+    "convert/pptx-to-png",
+    "convert/pdf-to-docx",
+    "formats/pptx",
+    "formats/docx",
+    "apps/slides"
+  ]
+}

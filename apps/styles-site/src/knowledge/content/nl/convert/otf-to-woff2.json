@@ -1,0 +1,56 @@
+{
+  "title": "OTF gratis naar WOFF2, met behoud van CFF-contouren | GladOffice",
+  "description": "Zet een OpenType OTF-lettertype in je browser om naar WOFF2 voor het web. CFF-contouren, functies en variabele assen blijven intact. Gratis, zonder upload.",
+  "h1": "OTF naar WOFF2 omzetten",
+  "lead": "Maak een weblettertype van een OpenType-lettertype met PostScript-contouren (CFF). De contouren gaan ongewijzigd de WOFF2 in.",
+  "app": "font",
+  "why": {
+    "h2": "Waarom OTF naar WOFF2 omzetten",
+    "text": "Browsers kunnen een OTF laden, maar die is niet gecomprimeerd. Een WOFF2 bevat hetzelfde OpenType-lettertype in een Brotli-stream, zodat je pagina's sneller laden. Lettertypeontwerpbureaus leveren vaak OTF voor drukwerk en je hebt WOFF2 nodig voor het web."
+  },
+  "steps": [
+    {
+      "title": "Je OTF openen",
+      "text": "Druk op **Lettertype openen** op deze pagina en kies het `.otf`-bestand. Gebruik de weergave Voorbeeld om het op groottes van 12 tot 96 px te controleren, met een schuifregelaar per as voor een variabel lettertype."
+    },
+    {
+      "title": "Opslaan als WOFF2",
+      "text": "Kies Bestand › Opslaan als… en selecteer **Weblettertype (.woff2)**. Kies waar je wilt opslaan; het tabblad blijft op de OTF."
+    }
+  ],
+  "kept": [
+    {
+      "text": "De CFF- of CFF2-contouren, ongewijzigd. WOFF2 definieert geen transformatie voor CFF, dus geen encoder wijzigt ze."
+    },
+    {
+      "text": "OpenType-opmaaktabellen (`GSUB`, `GPOS`): ligaturen, kerning, kleinkapitalen en alternatieven."
+    },
+    {
+      "text": "Het type lettertype: de WOFF2 vermeldt dat die een OpenType CFF-lettertype bevat en wordt weer naar een OTF gedecodeerd."
+    },
+    {
+      "text": "Namen, versie en licentietekst."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Het bestand wordt met Brotli gecomprimeerd door GladOffice's eigen compressor, die minder compact inpakt dan de encoder van Google."
+    },
+    {
+      "text": "Elke glyph blijft behouden: er wordt geen subset gemaakt, dus een lettertype met veel schriften blijft groot."
+    }
+  ],
+  "related": [
+    "convert/ttf-to-woff2",
+    "convert/woff-to-woff2",
+    "convert/woff2-to-ttf",
+    "formats/otf",
+    "formats/woff2"
+  ],
+  "faq": [
+    {
+      "q": "Werkt het met variabele OTF-lettertypen?",
+      "a": "Ja. De variatietabellen worden met de rest gekopieerd, dus de assen blijven in de browser werken."
+    }
+  ]
+}

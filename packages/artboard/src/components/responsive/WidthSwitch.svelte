@@ -6,7 +6,7 @@
    */
   import { Laptop, Maximize2, Monitor, Smartphone, Tablet } from 'lucide'
   import { t } from '../../i18n'
-  import Icon from '../ui/Icon.svelte'
+  import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import { preview, type Preset } from './preview.svelte'
 
   const ICONS = {

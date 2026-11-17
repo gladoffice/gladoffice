@@ -1,0 +1,71 @@
+{
+  "title": "Convertir TSV a XLSX gratis, tabulaciones a Excel | GladOffice",
+  "description": "Convierte TSV separado por tabulaciones a Excel en tu navegador. Las tabulaciones separan columnas y los identificadores conservan ceros iniciales. Gratis.",
+  "h1": "Convertir TSV a XLSX",
+  "lead": "Abre una exportación con tabulaciones como hoja, dale formato y guárdala como libro Excel.",
+  "app": "sheet",
+  "why": {
+    "h2": "Por qué convertir TSV a XLSX",
+    "text": "Bases de datos, herramientas analíticas e instrumentos de laboratorio suelen exportar TSV. Como libro, los datos admiten fórmulas, formato, filtros, gráficos y más hojas, y tus compañeros lo abren en Excel con doble clic."
+  },
+  "steps": [
+    {
+      "title": "Abre el TSV",
+      "text": "Pulsa **Abrir Hoja de cálculo** en esta página y elige Archivo › Abrir… o suelta el `.tsv` en la ventana."
+    },
+    {
+      "title": "Guarda como XLSX",
+      "text": "Elige Archivo › Guardar como…. En **Guardar como tipo**, selecciona Libro de Excel (.xlsx) y elige dónde guardarlo."
+    },
+    {
+      "title": "Continúa en el libro",
+      "text": "La pestaña vuelve a abrirse en el `.xlsx`, así que se conservan el formato y las fórmulas que añadas desde entonces."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Cada columna separada exactamente por las tabulaciones, incluso si los campos contienen comas o punto y coma, porque `.tsv` siempre usa tabulación."
+    },
+    {
+      "text": "Los números simples como números con los que calcular."
+    },
+    {
+      "text": "Identificadores de muestra, códigos y teléfonos con ceros iniciales o más de 15 dígitos, conservados como texto."
+    },
+    {
+      "text": "Hasta 1,048,576 filas y 16,384 columnas."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Las fechas se leen como texto y conservan su forma exacta."
+    },
+    {
+      "text": "Los números con coma decimal, como `3,14`, siguen siendo texto."
+    },
+    {
+      "text": "Las filas posteriores a 1,048,576 no se abren y la aplicación lo indica."
+    }
+  ],
+  "faq": [
+    {
+      "q": "¿Y si pulso Guardar en lugar de Guardar como?",
+      "a": "Guardar vuelve a escribir el `.tsv`. Si la hoja tiene fórmulas o formato, un cuadro ofrece antes **Guardar como .xlsx**, que hace lo mismo que Guardar como."
+    },
+    {
+      "q": "Mi archivo usa tabulaciones pero termina en .txt. ¿Qué hago?",
+      "a": "Cámbialo a `.tsv` y ábrelo; de lo contrario, un `.txt` se abre como texto sencillo en [Código y texto](apps/text). O, en un libro abierto, elige Datos › Desde texto/CSV, que también acepta `.txt`."
+    },
+    {
+      "q": "¿Puedo añadir el TSV a un libro existente?",
+      "a": "Sí. Abre el libro, selecciona una celda y elige Datos › Desde texto/CSV. Importa hasta 50,000 celdas."
+    }
+  ],
+  "related": [
+    "convert/csv-to-xlsx",
+    "convert/tsv-to-csv",
+    "convert/xlsx-to-csv",
+    "formats/tsv",
+    "formats/xlsx"
+  ]
+}

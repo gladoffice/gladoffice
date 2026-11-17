@@ -1,0 +1,79 @@
+{
+  "title": "Convertir GLB en STL gratuit pour l’impression 3D | GladOffice",
+  "description": "Transformez un GLB ou glTF en STL binaire pour votre trancheur, sur votre appareil. Maillages réunis en place. Gratuit, sans envoi. Attention à l’échelle.",
+  "h1": "Convertir GLB en STL",
+  "lead": "Obtenez un STL imprimable à partir d’un modèle GLB trouvé ou créé.",
+  "app": "model",
+  "why": {
+    "h2": "Pourquoi convertir GLB en STL",
+    "text": "De nombreux modèles en ligne ou issus d’applications 3D sont en GLB. Les trancheurs d’impression 3D lisent le STL, simple liste de triangles : il faut donc convertir le modèle avant l’impression."
+  },
+  "steps": [
+    {
+      "title": "Choisissez votre GLB",
+      "text": "Appuyez sur **Ouvrir Modèle 3D** sur cette page, puis choisissez le `.glb` ou un `.gltf` autonome. Vérifiez la ligne de dimensions : ces nombres seront des millimètres dans le trancheur."
+    },
+    {
+      "title": "Enregistrez au format STL",
+      "text": "Choisissez Fichier › Enregistrer sous…, sélectionnez **Modèle 3D STL (.stl)** dans Type de fichier, puis l’emplacement."
+    },
+    {
+      "title": "Réglez l’échelle dans le trancheur",
+      "text": "Ouvrez le STL dans votre trancheur et ajustez l’échelle s’il est beaucoup trop petit ou trop grand."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Tous les triangles de tous les maillages, placés selon l’arborescence de nœuds du modèle."
+    },
+    {
+      "text": "La forme exacte : les coordonnées sont écrites telles quelles."
+    },
+    {
+      "text": "Une normale par triangle, calculée à partir de ses sommets."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Matériaux, textures et couleurs sont omis : STL ne contient que des triangles."
+    },
+    {
+      "text": "Tous les maillages sont réunis dans un STL binaire ; noms et parties disparaissent."
+    },
+    {
+      "text": "glTF utilise les mètres, et les trancheurs lisent le STL en millimètres : un modèle de 0.2 m devient donc 0.2 mm. Multipliez son échelle par 1,000 dans le trancheur."
+    },
+    {
+      "text": "Les animations ne sont pas enregistrées, et lignes et points sont omis."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Avant d’imprimer",
+      "paragraphs": [
+        "Les modèles conçus pour l’écran ne sont souvent pas des solides fermés : trous, bords ouverts ou faces visibles correctement d’un seul côté. L’application Modèle 3D ne vérifie ni ne répare le maillage. Votre trancheur signale généralement ces problèmes, et beaucoup peuvent les réparer."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Puis-je conserver les couleurs pour une imprimante multicolore ?",
+      "a": "Non. STL ne contient pas de couleurs, et l’application écrit un STL binaire ordinaire. Des formats comme 3MF conservent les couleurs, mais l’application Modèle 3D ne les écrit pas."
+    },
+    {
+      "q": "Mon GLB demande un décodeur. Que faire ?",
+      "a": "Il utilise une compression Draco, meshopt ou KTX2, illisible par l’application Modèle 3D. Réexportez-le sans compression depuis le logiciel qui l’a créé."
+    },
+    {
+      "q": "Un modèle animé s’imprime-t-il dans une pose ?",
+      "a": "Le STL reprend le modèle tel que le lecteur l’affiche, dans sa pose sans animation. Vous ne pouvez pas choisir une autre image de l’animation."
+    }
+  ],
+  "related": [
+    "convert/obj-to-stl",
+    "convert/stl-to-glb",
+    "convert/glb-to-obj",
+    "formats/glb",
+    "formats/stl"
+  ]
+}

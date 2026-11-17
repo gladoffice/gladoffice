@@ -1,0 +1,68 @@
+{
+  "title": "PowerPoint-Folien kostenlos in PNG bis 3x umwandeln | GladOffice",
+  "description": "PowerPoint-PPTX-Folien im Browser als PNG in 1-, 2- oder 3-facher Größe speichern, bei Bedarf mit transparentem Hintergrund. Kostenlos, ohne Upload oder Konto.",
+  "h1": "PowerPoint-Folien in PNG umwandeln",
+  "lead": "Speichern Sie eine Folie oder alle Folien einer Präsentation als scharfe PNG-Bilder.",
+  "app": "slides",
+  "why": {
+    "h2": "Warum Folien als PNG speichern?",
+    "text": "Eine PNG einer Folie lässt sich in Dokumente, Websites, Chats oder soziale Beiträge einfügen, die keine Präsentation akzeptieren. PNG ist verlustfrei: Text, Linien und Diagramme bleiben scharf, und Transparenz kann erhalten bleiben."
+  },
+  "steps": [
+    {
+      "title": "Ihre Präsentation öffnen und zu einer Folie gehen",
+      "text": "Drücken Sie auf dieser Seite **Präsentation öffnen**, wählen Sie Datei › Öffnen… und die Präsentation. Klicken Sie in der Folienleiste auf die gewünschte Folie."
+    },
+    {
+      "title": "PNG und Größe wählen",
+      "text": "Wählen Sie Datei › Design exportieren und **PNG**. Stellen Sie Qualität auf 1x, 2x oder 3x, Seiten auf **Aktuelle Seite** oder **Alle** und aktivieren Sie bei Bedarf **Transparenter Hintergrund**."
+    },
+    {
+      "title": "Exportieren",
+      "text": "Drücken Sie **Exportieren**. Eine Folie ergibt eine `.png`, alle Folien eine ZIP mit `.png`-Bildern."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Jeder Pixel der Folie so, wie der Editor ihn zeichnet, ohne Kompressionsverlust."
+    },
+    {
+      "text": "Die Folienproportionen. Eine 16:9-Folie hat bei 1x 1920 × 1080 px, bei 2x 3840 × 2160 und bei 3x 5760 × 3240."
+    },
+    {
+      "text": "Bei **Transparenter Hintergrund** wird der Folienhintergrund weggelassen und nur der Inhalt gezeichnet."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Eine PNG ist ein flaches Bild: Text lässt sich nicht mehr bearbeiten oder auswählen."
+    },
+    {
+      "text": "Bei **Alle** kommen die Folien als eine ZIP, `deck-png.zip`, mit `deck-01.png`, `deck-02.png` und so weiter."
+    },
+    {
+      "text": "Animationen zeigen ihren abgeschlossenen Zustand, Videos ein Standbild."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Eine Folie kopieren statt speichern",
+      "paragraphs": [
+        "Wenn PNG oder JPG ausgewählt ist, bietet der Exportdialog auch **Diese Seite als Bild kopieren**. Damit kommt die aktuelle Folie in die Zwischenablage, sodass Sie sie ohne gespeicherte Datei in eine andere App einfügen können."
+      ]
+    }
+  ],
+  "related": [
+    "convert/pptx-to-jpg",
+    "convert/pptx-to-pdf",
+    "convert/pptx-to-mp4",
+    "convert/png-to-jpg",
+    "formats/png"
+  ],
+  "faq": [
+    {
+      "q": "Werden meine Schriften im Bild richtig aussehen?",
+      "a": "Ja, bei Schriften, die die App hat: Der Export übernimmt die von der Folie benötigten Schriftteile ins Bild. Fehlende Schriften werden wie im Editor durch eine ähnliche Schrift ersetzt."
+    }
+  ]
+}

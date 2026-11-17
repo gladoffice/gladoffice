@@ -1,0 +1,72 @@
+{
+  "title": "Napisy VTT na SRT za darmo, bez wysyłania | GladOffice",
+  "description": "Zamień napisy WebVTT .vtt na SubRip .srt do edytorów wideo, odtwarzaczy i TV. Za darmo, w przeglądarce, bez wysyłania. Co jest pomijane i dlaczego.",
+  "h1": "Konwersja VTT na SRT",
+  "lead": "Zamień napisy WebVTT, np. z internetowego wideo lub nagrania, w SRT odczytywany przez edytory wideo, odtwarzacze i telewizory. Napisy zachowują czasy i tekst.",
+  "app": "text",
+  "why": {
+    "h2": "Po co konwertować VTT na SRT",
+    "text": "WebVTT to format napisów w internecie, ale wiele edytorów wideo, odtwarzaczy komputerowych, telewizorów i formularzy oczekuje plików SubRip `.srt`. SRT jest prostszy i odczytywany niemal wszędzie."
+  },
+  "steps": [
+    {
+      "title": "Otwórz plik VTT",
+      "text": "Naciśnij **Otwórz Kod i tekst** na tej stronie, a następnie wybierz Plik › Otwórz… i plik `.vtt` lub upuść go w oknie."
+    },
+    {
+      "title": "Zapisz jako SRT",
+      "text": "Wybierz Plik › Zapisz jako…, a następnie **Napisy SubRip (.srt)** na liście Zapisz jako typ."
+    },
+    {
+      "title": "Wybierz miejsce zapisu",
+      "text": "SRT jest zapisywany jako nowy plik; karta pozostaje przy VTT."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Każdy napis z czasem początku i końca."
+    },
+    {
+      "text": "Tekst, w tym podziały wierszy wewnątrz napisu."
+    },
+    {
+      "text": "Kursywa, pogrubienie i podkreślenie: `<i>`, `<b>` i `<u>`."
+    },
+    {
+      "text": "`&amp;`, `&lt;`, `&gt;` i `&nbsp;`, zapisane jako znaki, które oznaczają."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Napisy otrzymują kolejne numery 1, 2, 3. Identyfikatory napisów z VTT są zastępowane tymi numerami."
+    },
+    {
+      "text": "Czasy zawsze zawierają godziny i przecinek przed milisekundami: `01:02.000` staje się `00:01:02,000`."
+    },
+    {
+      "text": "Ustawienia napisów, takie jak `align:start` i `line:0`, są usuwane, więc każdy napis pojawia się w domyślnym miejscu odtwarzacza."
+    },
+    {
+      "text": "Znaczniki mówcy, takie jak `<v Ann>`, są usuwane wraz z nazwą mówcy. Znaczniki klas i czasów karaoke także są usuwane."
+    },
+    {
+      "text": "Nagłówek `WEBVTT` oraz bloki `NOTE`, `STYLE` i `REGION` są usuwane."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Style, których SRT nie może zachować",
+      "paragraphs": [
+        "WebVTT może ustawić położenie napisu, nadać mu kolor przez CSS i wskazać mówcę. SRT nie ma tych możliwości, więc skonwertowany plik zachowuje tylko słowa, czasy i podstawowe wyróżnienia. Jeśli mówca ma znaczenie, przed konwersją dodaj nazwę do tekstu, np. `ANN: Hello`."
+      ]
+    }
+  ],
+  "related": [
+    "convert/srt-to-vtt",
+    "formats/vtt",
+    "formats/srt",
+    "formats/webm",
+    "apps/video",
+    "apps/text"
+  ]
+}

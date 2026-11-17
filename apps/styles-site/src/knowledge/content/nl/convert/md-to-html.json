@@ -1,0 +1,79 @@
+{
+  "title": "Markdown gratis naar HTML omzetten, zonder upload | GladOffice",
+  "description": "Maak van Markdown een eenvoudige, zelfstandige HTML-pagina met koppen, lijsten, tabellen en links. Gratis, in je browser, zonder upload of account.",
+  "h1": "Markdown naar HTML omzetten",
+  "lead": "Maak van een `.md` een HTML-pagina die je in elke browser opent of op een website plakt. De pagina bevat een nette structuur zonder stijlen.",
+  "app": "doc",
+  "why": {
+    "h2": "Waarom Markdown naar HTML omzetten",
+    "text": "Markdown schrijft makkelijk, maar browsers, e-mailtools en de meeste contentsystemen gebruiken HTML. Omzetten geeft je dezelfde koppen, lijsten, links en tabellen als HTML-elementen."
+  },
+  "steps": [
+    {
+      "title": "Open je Markdown-bestand",
+      "text": "Sleep het `.md`-bestand naar het GladOffice-venster of kies Bestand › Openen…. Het opent in de app Code en tekst, die de bron toont."
+    },
+    {
+      "title": "Schakel naar de app Document",
+      "text": "Druk op **Als document bewerken** in de balk boven de tekst. Het bestand opent opnieuw in de app Document."
+    },
+    {
+      "title": "Opslaan als webpagina",
+      "text": "Kies Bestand › Opslaan als… en vervolgens **Webpagina (.html)** in de lijst Opslaan als type. De lijst waarschuwt dat dit formaat alleen tekst en basisstructuur bewaart."
+    },
+    {
+      "title": "Kies waar je het opslaat",
+      "text": "De HTML wordt als nieuw bestand geschreven. Het tabblad blijft op je Markdown."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Koppen, alinea's, vet, cursief en inline code."
+    },
+    {
+      "text": "Opsommingen, genummerde lijsten en takenlijsten."
+    },
+    {
+      "text": "Tabellen, citaten en codeblokken."
+    },
+    {
+      "text": "Links met hun adressen."
+    }
+  ],
+  "changes": [
+    {
+      "text": "De pagina heeft geen stijlblad. Ze verschijnt in de standaardlettertypen van de browser, klaar voor je eigen CSS."
+    },
+    {
+      "text": "De paginatitel is de bestandsnaam zonder `.md`."
+    },
+    {
+      "text": "Metadata bovenaan het bestand, het blok tussen `---`-regels, worden niet geschreven."
+    },
+    {
+      "text": "Wat de app Document niet in HTML kan bewaren, wordt weggelaten of tot tekst teruggebracht. Een melding na het opslaan vermeldt het."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Andere manieren om Markdown te delen",
+      "paragraphs": [
+        "Druk het voorbeeld af naar PDF om het uiterlijk te behouden: kies in Code en tekst Bestand › Afdrukken…. Gebruik voor Word Bestand › Exporteren als Word ([Markdown naar DOCX](convert/md-to-docx)). Gebruik voor een e-book Bestand › Exporteren als EPUB ([Markdown naar EPUB](convert/md-to-epub))."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Waarom schakelt het naar de app Document?",
+      "a": "De app Code en tekst bewerkt de Markdown-bron en schrijft daar geen HTML van. De app Document leest Markdown als document en slaat die op in andere formaten, waaronder HTML."
+    }
+  ],
+  "related": [
+    "convert/html-to-md",
+    "convert/md-to-docx",
+    "convert/md-to-epub",
+    "formats/md",
+    "formats/html",
+    "apps/text"
+  ]
+}

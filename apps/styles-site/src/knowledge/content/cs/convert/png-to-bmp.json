@@ -1,0 +1,61 @@
+{
+  "title": "PNG na BMP zdarma, bez nahrávání | GladOffice",
+  "description": "Převeďte PNG na 32bitové bitmapy BMP na svém zařízení pro programy a zařízení vyžadující BMP. Bezztrátově, s průhledností. Zdarma, bez účtu.",
+  "h1": "Převod PNG na BMP",
+  "lead": "Vytvořte BMP z PNG, když starší program, stroj nebo zařízení požaduje bitmapu Windows. Aplikace Obrázek ji zapíše bezztrátově.",
+  "app": "image",
+  "why": {
+    "h2": "Proč převádět PNG na BMP",
+    "text": "Některé starší programy Windows a malá zařízení s vlastní obrazovkou čtou BMP, ale ne PNG, protože BMP nepotřebuje dekompresi. Převod zachová každý pixel."
+  },
+  "steps": [
+    {
+      "title": "Otevřete PNG",
+      "text": "Na této stránce stiskněte **Otevřít Obrázek**, zvolte Soubor › Otevřít… a vyberte soubor `.png`."
+    },
+    {
+      "title": "Uložte jako BMP",
+      "text": "Zvolte Soubor › Uložit jako…, v poli **Uložit jako typ** vyberte **Obrázek BMP (.bmp)** a zvolte místo uložení."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Každý pixel přesně: BMP je nekomprimované a bezztrátové."
+    },
+    {
+      "text": "Průhlednost uložená v alfa kanálu BMP."
+    },
+    {
+      "text": "Vaše úpravy se všemi viditelnými vrstvami sloučenými do jednoho obrázku."
+    }
+  ],
+  "changes": [
+    {
+      "text": "BMP je nekomprimované, 4 bajty na pixel, takže je mnohem větší než PNG: obrázek 1920 × 1080 zabere přibližně 8 MB."
+    },
+    {
+      "text": "Aplikace Obrázek zapisuje jediný druh BMP: 32bitový s hlavičkou verze 4. Nezapisuje 24bitové, 8bitové ani komprimované BMP."
+    },
+    {
+      "text": "16bitové PNG se zapíše s 8 bity na kanál."
+    },
+    {
+      "text": "Text uložený v PNG (název, autor, software) se nekopíruje."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Když program zobrazuje průhledné oblasti chybně",
+      "paragraphs": [
+        "Ne každý program čte alfa kanál 32bitového BMP. Program, který ho ignoruje, zobrazí průhledné oblasti jinou barvou, často černou. Pokud se to stane, před uložením dejte obrázku jednobarevné pozadí: například novou vrstvu vyplněnou barvou a přesunutou pod obrázek."
+      ]
+    }
+  ],
+  "related": [
+    "convert/bmp-to-png",
+    "convert/jpg-to-bmp",
+    "convert/png-to-ico",
+    "formats/png",
+    "formats/bmp"
+  ]
+}

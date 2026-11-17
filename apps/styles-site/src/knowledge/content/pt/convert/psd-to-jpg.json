@@ -1,0 +1,61 @@
+{
+  "title": "Converta PSD em JPG grátis, sem Photoshop | GladOffice",
+  "description": "Converta Photoshop PSD em prévia JPG para enviar ou publicar no dispositivo. Camadas achatadas sobre branco, qualidade à escolha. Grátis, sem conta. Respostas.",
+  "h1": "Converta PSD em JPG",
+  "lead": "Crie um JPG pequeno de um arquivo Photoshop para enviar para revisão ou publicar online. O app Imagem abre PSD sem Photoshop.",
+  "app": "image",
+  "why": {
+    "h2": "Por que converter PSD em JPG",
+    "text": "Um PSD pode ter centenas de megabytes e só abre em poucos programas. Um JPG da imagem final é pequeno, abre em qualquer celular ou computador e é o que clientes, gráficas e redes sociais costumam pedir."
+  },
+  "steps": [
+    {
+      "title": "Abra o PSD",
+      "text": "Pressione **Abrir Imagem** nesta página, escolha Arquivo › Abrir… e selecione o arquivo `.psd`. Camadas, grupos e máscaras abrem na lista de camadas."
+    },
+    {
+      "title": "Salve como JPEG",
+      "text": "Escolha Arquivo › Salvar Como… e selecione **Imagem JPEG (.jpg)** em **Salvar como tipo**. A caixa de diálogo **Qualidade** mostra um controle de 1 a 100, inicialmente em 90, com o tamanho do arquivo gerado. Pressione **OK** e escolha onde salvar."
+    }
+  ],
+  "kept": [
+    {
+      "text": "As camadas visíveis, combinadas com opacidade, modos de mesclagem, máscaras, grupos e camadas de ajuste."
+    },
+    {
+      "text": "Edições feitas no app Imagem antes de salvar, como recorte ou texto adicionado."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Áreas transparentes ficam brancas, pois JPEG não tem transparência. Um design sobre fundo transparente recebe fundo branco."
+    },
+    {
+      "text": "Todas as camadas são achatadas em uma imagem JPEG com perdas, na qualidade escolhida."
+    },
+    {
+      "text": "Efeitos de camada (sombras projetadas, traçados, brilhos) não são mantidos."
+    },
+    {
+      "text": "PSDs de 16 e 32 bits são reduzidos a 8 bits por canal."
+    },
+    {
+      "text": "Documentos grandes são reduzidos a 4096 pixels no lado maior."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Um fundo branco ou colorido",
+      "paragraphs": [
+        "O app Imagem sempre coloca JPG sobre branco. Para outra cor de fundo, adicione uma **Nova camada**, mova para baixo de todas, preencha com a cor e salve. Para fundo transparente, salve como PNG: veja [PSD para PNG](convert/psd-to-png)."
+      ]
+    }
+  ],
+  "related": [
+    "convert/psd-to-png",
+    "convert/png-to-jpg",
+    "convert/jpg-to-pdf",
+    "formats/psd",
+    "formats/jpg"
+  ]
+}

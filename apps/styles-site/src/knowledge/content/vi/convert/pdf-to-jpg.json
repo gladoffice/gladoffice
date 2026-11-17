@@ -1,0 +1,71 @@
+{
+  "title": "Đổi PDF sang JPG miễn phí, trang thành ảnh | GladOffice",
+  "description": "Lưu trang PDF thành JPG ở 72, 150 hoặc 300 dpi trên thiết bị. Chọn tất cả, một trang hoặc phạm vi; nhiều trang thành ZIP. Miễn phí, không tải lên.",
+  "h1": "Đổi PDF sang JPG",
+  "lead": "Chuyển trang PDF thành JPG để đăng, gửi trò chuyện hoặc đưa vào trang chiếu.",
+  "app": "pdf",
+  "why": {
+    "h2": "Vì sao đổi PDF sang JPG",
+    "text": "JPG mở trên mọi điện thoại, trang web và mạng xã hội trong khi nhiều nơi không hiện PDF. JPG còn nhỏ, hữu ích khi gửi trang qua tin nhắn hoặc email."
+  },
+  "steps": [
+    {
+      "title": "Mở PDF",
+      "text": "Bấm **Mở PDF** trên trang này, rồi chọn **Mở PDF** hoặc thả `.pdf` vào cửa sổ."
+    },
+    {
+      "title": "Chọn Chuyển đổi › Sang hình ảnh",
+      "text": "Hộp thoại Chuyển thành hình ảnh mở ra."
+    },
+    {
+      "title": "Chọn JPEG, độ phân giải và trang",
+      "text": "Chọn **JPEG**, rồi 72, 150 hoặc 300 dpi. Trong Trang chọn Tất cả, Trang hiện tại, Đã chọn hoặc Phạm vi như `1-3, 5`."
+    },
+    {
+      "title": "Xuất",
+      "text": "Bấm **Xuất** rồi chọn nơi lưu. Một trang lưu thành `<name>-<page>.jpg`; nhiều trang lưu thành một ZIP."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Mọi thứ nhìn thấy trên trang: chữ, ảnh, hình vẽ, bình luận, con dấu và trường đã điền."
+    },
+    {
+      "text": "Tỷ lệ trang. Ở 150 dpi, A4 thành khoảng 1240 × 1754 pixel."
+    },
+    {
+      "text": "PDF gốc không thay đổi."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Chữ thành pixel: không còn chọn, tìm hay sửa được trong ảnh."
+    },
+    {
+      "text": "JPEG mất dữ liệu. Trang lưu ở chất lượng 90 có thể hơi mờ quanh chữ nhỏ. Chọn PNG để chữ sắc nét."
+    },
+    {
+      "text": "Liên kết và dấu trang không hoạt động trong ảnh."
+    },
+    {
+      "text": "Trang vẽ trên nền trắng vì JPEG không có độ trong suốt."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Chọn độ phân giải nào",
+      "paragraphs": [
+        "**72 dpi** tạo tệp nhỏ cho xem trước hoặc hình thu nhỏ. **150 dpi**, mặc định, sắc nét trên phần lớn màn hình, phù hợp trò chuyện và email. **300 dpi** để in và phóng chữ nhỏ; số pixel gấp bốn lần 150 dpi.",
+        "Muốn lấy ảnh trong PDF ở chất lượng gốc, dùng Chuyển đổi › Trích xuất hình ảnh. Tính năng lưu từng ảnh đúng dạng lưu, giữ nguyên ảnh JPEG."
+      ]
+    }
+  ],
+  "related": [
+    "convert/pdf-to-png",
+    "convert/jpg-to-pdf",
+    "convert/pdf-to-docx",
+    "convert/jpg-to-png",
+    "formats/jpg",
+    "formats/pdf"
+  ]
+}

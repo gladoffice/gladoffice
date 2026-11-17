@@ -1,0 +1,89 @@
+{
+  "title": "Converta PowerPoint em HTML grátis, sem envio | GladOffice",
+  "description": "Transforme PPTX em um HTML que exibe os slides em qualquer navegador, com animações e transições. Grátis, sem envio nem conta. Etapas e teclas.",
+  "h1": "Converta PowerPoint em HTML",
+  "lead": "Crie uma página web que apresenta seus slides em qualquer navegador, com animações e transições, sem software de apresentações.",
+  "app": "slides",
+  "why": {
+    "h2": "Por que transformar apresentação em HTML",
+    "text": "Um HTML abre em qualquer navegador e dispositivo. Você pode colocar em site, intranet ou plataforma de ensino, ou enviar como um arquivo único que se apresenta sozinho."
+  },
+  "steps": [
+    {
+      "title": "Abra sua apresentação",
+      "text": "Pressione **Abrir Apresentação** nesta página, escolha Arquivo › Abrir… e selecione a apresentação."
+    },
+    {
+      "title": "Escolha HTML",
+      "text": "Escolha Arquivo › Exportar design e selecione **HTML** (Apresentação com animações). Para apresentações, **Arquivo HTML único** fica selecionado; escolha **Pasta do site (.zip)** se quiser arquivos separados."
+    },
+    {
+      "title": "Exporte",
+      "text": "Pressione **Exportar** e escolha onde salvar. Abra o arquivo em um navegador para apresentar."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Todos os slides com animações, entradas progressivas e transições, e os sons que as acompanham."
+    },
+    {
+      "text": "Fontes, imagens e clipes de vídeo dentro do arquivo único, para funcionar offline e em outro computador."
+    },
+    {
+      "text": "Links para outros slides e sites."
+    },
+    {
+      "text": "O idioma do texto dos slides, declarado para leitores de tela e mecanismos de busca."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Transformar reproduz como esmaecimento fora da exibição própria do editor."
+    },
+    {
+      "text": "A página mostra um slide por vez sobre fundo preto, dimensionado à janela, com uma barra de progresso fina."
+    },
+    {
+      "text": "Um arquivo único com vídeos pode ser grande, pois contém tudo."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Apresente o arquivo HTML",
+      "list": [
+        {
+          "text": "Próximo slide: Right arrow, Space, Page Down, Enter ou clique à direita da página."
+        },
+        {
+          "text": "Slide anterior: Left arrow, Page Up, Backspace ou clique à esquerda da página."
+        },
+        {
+          "text": "Primeiro e último slide: Home e End. Tela cheia: F."
+        },
+        {
+          "text": "No celular ou tablet, deslize à esquerda ou à direita."
+        },
+        {
+          "text": "Adicione `#5` ao endereço para começar no slide 5."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Qual é a diferença entre arquivo único e pasta de site?",
+      "a": "O arquivo único contém tudo em um `.html`. A pasta é um ZIP com `index.html`, CSS, scripts, fontes e imagens como arquivos separados, mais fácil de editar."
+    },
+    {
+      "q": "As animações respeitam movimento reduzido?",
+      "a": "Por padrão, sim. A página exportada lê a configuração de movimento do espectador e mostra menos movimento quando solicitado."
+    }
+  ],
+  "related": [
+    "convert/pptx-to-mp4",
+    "convert/pptx-to-pdf",
+    "convert/glad-to-html",
+    "formats/html",
+    "formats/pptx"
+  ]
+}

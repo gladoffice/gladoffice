@@ -1,0 +1,75 @@
+{
+  "title": "Converta WebM em GIF grátis no navegador, sem envio | GladOffice",
+  "description": "Transforme gravação WebM de tela ou navegador em GIF em loop no dispositivo. 15 quadros por segundo, até 480 px de largura. Grátis, sem envio nem conta.",
+  "h1": "Converta WebM em GIF",
+  "lead": "Transforme gravação WebM em GIF exibido em linha onde uma imagem aparece.",
+  "app": "video",
+  "why": {
+    "h2": "Por que converter WebM em GIF",
+    "text": "Gravadores de tela baseados em navegador e o gravador do próprio navegador salvam WebM. Muitos rastreadores de problemas, apps de conversa e editores de documentos mostram GIF em linha, mas não WebM."
+  },
+  "steps": [
+    {
+      "title": "Abra seu vídeo",
+      "text": "Pressione **Abrir Vídeo** nesta página e escolha o `.webm`."
+    },
+    {
+      "title": "Deixe medir a gravação",
+      "text": "WebM de gravador muitas vezes não tem duração no cabeçalho. O app Vídeo encontra a duração antes de reproduzir, para linha do tempo e marcadores funcionarem."
+    },
+    {
+      "title": "Marque a parte",
+      "text": "Pressione **Definir início** e **Definir fim** ao redor dos segundos desejados no GIF."
+    },
+    {
+      "title": "Salve como GIF",
+      "text": "Escolha Arquivo › Salvar Como…, selecione **GIF animado (.gif)** em Salvar como tipo e escolha onde salvar."
+    }
+  ],
+  "kept": [
+    {
+      "text": "A parte marcada, um quadro a cada 1/15 de segundo."
+    },
+    {
+      "text": "A temporização real, mesmo quando a taxa de quadros varia: quadros são extraídos pelo tempo, não contados."
+    },
+    {
+      "text": "O tamanho da imagem, até 480 px de largura."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Áreas transparentes de um WebM com canal alfa não continuam transparentes; o GIF não tem cor transparente."
+    },
+    {
+      "text": "Uma gravação mais larga que 480 px é reduzida: 1280 × 720 vira 480 × 270."
+    },
+    {
+      "text": "Cada quadro tem no máximo 256 cores."
+    },
+    {
+      "text": "O som é descartado, e o GIF repete para sempre."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "GIF ou MP4",
+      "paragraphs": [
+        "GIF é maior que o mesmo clipe em vídeo e não tem som. Quando o destino aceita vídeo, [WebM para MP4](convert/webm-to-mp4) gera arquivo menor. Escolha GIF para loops curtos sem som que precisam aparecer como imagem."
+      ]
+    }
+  ],
+  "related": [
+    "convert/mp4-to-gif",
+    "convert/mov-to-gif",
+    "convert/webm-to-mp4",
+    "formats/webm",
+    "formats/gif"
+  ],
+  "faq": [
+    {
+      "q": "Funciona em todos os navegadores?",
+      "a": "Sim, em todos que reproduzem WebM. GIF animado não precisa de codificador de vídeo do navegador, então sempre aparece em Salvar Como."
+    }
+  ]
+}

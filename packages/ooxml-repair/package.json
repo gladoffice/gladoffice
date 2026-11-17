@@ -14,6 +14,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@gladoffice/zip-gate": "*",
     "fflate": "^0.8.3"
   },
   "devDependencies": {

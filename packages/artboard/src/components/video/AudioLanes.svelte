@@ -6,8 +6,9 @@
   import { removeAudioClip, setAudioClip } from '../../video/ops'
   import { snapBar, snapTime } from '../../video/retime'
   import { clipStack, type AudioLane } from '../../video/rows'
-  import Icon from '../ui/Icon.svelte'
+  import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import ClipWave from './ClipWave.svelte'
+  import LaneLabel from './LaneLabel.svelte'
   import { drag } from './drag'
   import { timeline } from './state.svelte'
 
@@ -121,9 +122,7 @@
 {#each lanes as lane (lane.track)}
   {@const meta = LANES[lane.track]}
   <div class="lane" style:height="{HEIGHT}px" data-audio-lane={lane.track}>
-    <div class="lane-label" style:width="{label}px">
-      <Icon icon={meta.icon} size={13} class="lane-icon" />
-      <span class="lane-name">{t(meta.name)}</span>
+    <LaneLabel icon={meta.icon} name={t(meta.name)} width={label}>
       <button
         type="button"
         class="lane-add"
@@ -134,7 +133,7 @@
       >
         <Icon icon={Plus} size={13} />
       </button>
-    </div>
+    </LaneLabel>
     <div class="lane-track">
       <!-- the longer clips first: a short clip that starts with a long one stays on top -->
       {#each clipStack(lane.clips) as { clip, overlaps } (clip.id)}
@@ -260,38 +259,6 @@
 <style>
   .lane {
     display: flex;
-  }
-
-  .lane-label {
-    position: sticky;
-    left: 0;
-    z-index: 3;
-    display: flex;
-    flex-shrink: 0;
-    align-items: center;
-    gap: 0.375rem;
-    border-right-style: solid;
-    border-right-width: 1px;
-    border-bottom-style: solid;
-    border-bottom-width: 1px;
-    border-color: var(--color-ink-100);
-    background-color: var(--color-surface);
-    padding-inline: 0.5rem;
-    font-size: 0.75rem;
-    line-height: calc(1 / 0.75);
-    color: var(--color-ink-600);
-  }
-
-  .lane-label :global(.lane-icon) {
-    flex-shrink: 0;
-    opacity: 70%;
-  }
-
-  .lane-name {
-    flex: 1;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
   }
 
   .lane-add {

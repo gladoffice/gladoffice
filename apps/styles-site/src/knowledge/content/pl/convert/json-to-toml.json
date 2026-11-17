@@ -1,0 +1,79 @@
+{
+  "title": "Konwerter JSON na TOML za darmo w przeglądarce | GladOffice",
+  "description": "Zamień JSON na TOML z tabelami i tablicami tabel. Za darmo, bez wysyłania. Wartości null, całkowite liczby zmiennoprzecinkowe, kolejność kluczy i tabel.",
+  "h1": "Konwersja JSON na TOML",
+  "lead": "Zamień obiekt JSON na TOML do ustawień, np. `pyproject.toml`, `Cargo.toml` lub konfiguracji witryny statycznej.",
+  "app": "text",
+  "why": {
+    "h2": "Po co konwertować JSON na TOML",
+    "text": "Wiele narzędzi czyta ustawienia tylko z TOML, a TOML łatwiej edytować: pozwala komentować, nie wymaga zamykających nawiasów klamrowych i grupuje ustawienia pod nagłówkami, np. `[server]`."
+  },
+  "steps": [
+    {
+      "title": "Otwórz plik JSON",
+      "text": "Naciśnij **Otwórz Kod i tekst** na tej stronie, wybierz Plik › Otwórz… i `.json` lub upuść na okno."
+    },
+    {
+      "title": "Zapisz jako TOML",
+      "text": "Wybierz Plik › Zapisz jako…, potem **TOML (.toml)** na liście Zapisz jako typ."
+    },
+    {
+      "title": "Wybierz miejsce zapisu",
+      "text": "TOML jest nowym plikiem; karta pozostaje przy JSON."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Zagnieżdżone obiekty jako sekcje `[table]`, a listy obiektów jako `[[array of tables]]`."
+    },
+    {
+      "text": "Ciągi znaków, liczby, wartości logiczne i tablice, także tablice tablic."
+    },
+    {
+      "text": "Klucze niebędące prostymi słowami, np. `\"a b\"`, są ujmowane w cudzysłowy."
+    },
+    {
+      "text": "Same dane: konwersja z powrotem do JSON daje ten sam JSON, chyba że zawierał `null`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "TOML nie ma `null`: klucze o wartości `null` i elementy `null` w tablicach są pomijane."
+    },
+    {
+      "text": "W każdej tabeli najpierw są proste wartości, potem podtabele, więc klucze mogą zmienić miejsca."
+    },
+    {
+      "text": "Liczba taka jak `1.0` jest zapisywana jako całkowite `1`, bo po odczycie JSON nie rozróżnia całkowitych liczb zmiennoprzecinkowych od liczb całkowitych."
+    },
+    {
+      "text": "Daty w JSON są tekstem i pozostają ciągami w cudzysłowach. Nie stają się datami TOML."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Jaki JSON nie może stać się TOML",
+      "paragraphs": [
+        "TOML zawsze ma na najwyższym poziomie tabelę kluczy. JSON z tablicą lub pojedynczą wartością na górze nie może zostać zapisany jako TOML; nic się nie zapisuje, a stan pokazuje `Nie zapisano jako TOML: TOML wymaga obiektu na najwyższym poziomie.` Umieść tablicę w obiekcie, np. `{\"items\": [...]}`, i konwertuj ponownie."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Czy mogę dodać komentarze do TOML?",
+      "a": "Tak. Otwórz zapisany `.toml` i dodaj komentarze `#`."
+    },
+    {
+      "q": "Co się dzieje, jeśli JSON ma błąd?",
+      "a": "Nic nie jest zapisywane. Wiersz stanu pokazuje `Nie zapisano jako TOML:` z komunikatem parsera."
+    }
+  ],
+  "related": [
+    "convert/toml-to-json",
+    "convert/yaml-to-toml",
+    "convert/json-to-yaml",
+    "formats/json",
+    "formats/toml",
+    "apps/text"
+  ]
+}

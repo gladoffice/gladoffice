@@ -1,0 +1,114 @@
+{
+  "title": "Darmowe projekty plakatów, postów i ulotek | GladOffice",
+  "description": "Projektuj posty, ulotki, plakaty, CV i zaproszenia z szablonów w przeglądarce. Eksportuj PNG, JPG, PDF, SVG lub wideo. Bez wysyłania i konta.",
+  "h1": "Projektuj posty, plakaty i ulotki w przeglądarce",
+  "lead": "Zacznij od szablonu lub pustej strony, umieść tekst, obrazy, kształty i wykresy, a potem wyeksportuj obraz, PDF, SVG lub wideo.",
+  "fan": [
+    "svg",
+    "png",
+    "glad",
+    "jpg",
+    "pdf"
+  ],
+  "glance": [
+    {
+      "label": "Eksportuje",
+      "text": "PNG, JPG, PDF, SVG, HTML, wideo (MP4 lub WebM), animowany GIF, PowerPoint (`.pptx`) i Word (`.docx`) przez Plik › Eksportuj projekt lub przycisk **Eksportuj**"
+    },
+    {
+      "label": "Rozmiar obrazu",
+      "text": "1x, 2x lub 3x rozmiar strony; PNG może mieć przezroczyste tło"
+    },
+    {
+      "label": "Szablony",
+      "text": "Gotowe szablony postów, relacji, ulotek, plakatów, CV, logo, zaproszeń, kartek i innych projektów; karta Projekt na stronie głównej pokazuje ich liczbę"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "layout-template",
+      "title": "Szablony w każdym języku",
+      "text": "Wyszukuj szablony według tematu, okazji lub stylu w dowolnym z 21 języków interfejsu. Szablon zastosowany do projektu zachowuje Twój tekst i obrazy."
+    },
+    {
+      "glyph": "scaling",
+      "title": "Zmiana na dowolny rozmiar",
+      "text": "Plik › Zmień rozmiar projektu nadaje stronie inny rozmiar, np. zmienia kwadratowy post w relację."
+    },
+    {
+      "glyph": "table",
+      "title": "Tworzenie zbiorcze z arkusza",
+      "text": "Wpisz na stronie pola, np. `{{Name}}`, wklej lub wczytaj CSV i otrzymaj jedną wypełnioną stronę na wiersz, do 500 wierszy. Przydatne do identyfikatorów, certyfikatów i kartek."
+    },
+    {
+      "glyph": "image-minus",
+      "title": "Usuwanie tła obrazu",
+      "text": "**Usuń tło** na pasku obrazu lub w jego menu kontekstowym wycina obiekt ze zdjęcia na Twoim urządzeniu."
+    },
+    {
+      "glyph": "images",
+      "title": "Biblioteka obrazów, ikony i kody QR",
+      "text": "Zastąp obraz z wbudowanej biblioteki, dodaj ikony lub kod QR z linkiem albo tekstem."
+    },
+    {
+      "glyph": "chart-column",
+      "title": "Wykresy i tabele",
+      "text": "Wstawiaj wykresy i tabele oraz zmieniaj liczby na wykresie za pomocą **Edytuj dane**."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Animacja i wideo",
+      "text": "Animuj elementy, a następnie eksportuj projekt jako wideo MP4 lub WebM albo animowany GIF, w 720p, 1080p lub w rozmiarze strony."
+    },
+    {
+      "glyph": "pen-tool",
+      "title": "Rysowanie i edycja kształtów",
+      "text": "Rysuj piórem lub zakreślaczem, zmieniaj wypełnienia, kontury, cienie, gradienty i tekstury."
+    },
+    {
+      "glyph": "layers",
+      "title": "Warstwy i grupy",
+      "text": "Panel Warstwy wymienia wszystkie elementy. Grupuj, rozgrupowuj i zaznaczaj wewnątrz grup."
+    },
+    {
+      "glyph": "file-code",
+      "title": "Eksport edytowalnego SVG",
+      "text": "Eksport SVG zapisuje kształty jako ścieżki, a tekst jako prawdziwy tekst."
+    },
+    {
+      "glyph": "type",
+      "title": "Czcionki na każdym komputerze",
+      "text": "Lista czcionek zawiera czcionki GladOffice, udostępniane z naszej witryny, oraz czcionki z Twojego urządzenia. Szablony używają tylko czcionek GladOffice, więc projekt wygląda tak samo na każdym komputerze."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Zapisywanie i eksport",
+      "paragraphs": [
+        "Każda strona staje się jedną stroną PDF, w skali 144 pikseli na cal. Tekst pozostaje zaznaczalny i we własnej czcionce, jeśli można ją osadzić; w przeciwnym razie staje się częścią obrazu strony, a powiadomienie wskazuje czcionkę. Linki pozostają klikalne.",
+        "Eksport HTML i SVG osadza potrzebne pliki czcionek."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Czy mogę używać szablonów komercyjnie?",
+      "a": "Tak. Prace wykonane z szablonów, obrazów i ikon GladOffice nie wymagają podania autora, także w użytku komercyjnym."
+    },
+    {
+      "q": "Czy mogę skopiować projekt jako obraz?",
+      "a": "Tak. Okno Eksportuj ma opcję **Kopiuj tę stronę jako obraz** dla PNG i JPG, aby wkleić stronę do innej aplikacji."
+    },
+    {
+      "q": "Czy mogę wyeksportować wszystkie strony naraz?",
+      "a": "Tak. Wybierz **Wszystkie** w sekcji Strony. PDF zawiera wszystkie strony; PNG i JPG trafiają do jednego ZIP z numerowanymi obrazami, a SVG do ZIP ze stronami."
+    }
+  ],
+  "related": [
+    "apps/site",
+    "apps/slides",
+    "apps/image",
+    "apps/svg",
+    "apps/movie"
+  ]
+}

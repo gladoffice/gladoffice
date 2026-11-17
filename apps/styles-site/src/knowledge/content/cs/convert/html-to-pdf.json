@@ -1,0 +1,84 @@
+{
+  "title": "HTML na PDF zdarma a bezpečně v prohlížeči | GladOffice",
+  "description": "Převeďte uložené HTML na PDF A4 či Letter na vlastním zařízení. Skripty neběží a nic se nestahuje z webu. Zdarma, bez nahrávání a účtu.",
+  "h1": "Převod HTML na PDF",
+  "lead": "Vytvořte stránkované PDF z `.html` na papíře A4 či Letter. Stránka se vykreslí bez skriptů, takže nic neběží ani se nestahuje.",
+  "app": "pdf",
+  "why": {
+    "h2": "Proč převádět HTML na PDF",
+    "text": "Správný vzhled HTML závisí na prohlížeči a přeskupuje se podle okna. PDF zafixuje rozložení na stránkách papírové velikosti, takže můžete archivovat či tisknout účtenku nebo zprávu nebo ji poslat někomu, kdo nemá otevírat webovou stránku."
+  },
+  "steps": [
+    {
+      "title": "Otevřete Sloučit soubory",
+      "text": "Stiskněte **Otevřít PDF** na této stránce a zvolte Domů › Sloučit soubory. Otevře se dialog Sloučit soubory do PDF. Pokud otevřené PDF nechcete, odeberte je ze seznamu."
+    },
+    {
+      "title": "Přidejte HTML",
+      "text": "Stiskněte **Přidat soubory…** nebo přetáhněte `.html` či `.htm` do dialogu."
+    },
+    {
+      "title": "Vyberte papír",
+      "text": "V části HTML a Markdown zvolte **A4** nebo **Letter**."
+    },
+    {
+      "title": "Vytvořte a uložte",
+      "text": "Stiskněte **Vytvořit PDF**. PDF se otevře na nové kartě; zvolte Soubor › Uložit."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Vzhled stránky podle rozložení prohlížeče: text, nadpisy, seznamy, tabulky, barvy, ohraničení a mezery z vlastních atributů `style` a prvků `<style>`."
+    },
+    {
+      "text": "Obrázky PNG a JPEG vložené v souboru jako data."
+    },
+    {
+      "text": "Konce stránek požadované CSS a řádky, obrázky i řádky tabulek zachované vcelku místo rozdělení mezi dvě stránky."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Každá stránka PDF je obrázek rozvrženého HTML při 144 dpi. Text nelze označit ani hledat, dokud nespustíte Převod › Rozpoznat text."
+    },
+    {
+      "text": "Odkazy v PDF nejsou klikatelné."
+    },
+    {
+      "text": "Skripty nikdy neběží. Odkazované styly, webová písma a obrázky z cest či webových adres se vynechají, takže uložená stránka může být prostší než online."
+    },
+    {
+      "text": "Formuláře, videa, rámce a pozicovaná rozložení se vynechají nebo zařadí do běžného toku."
+    },
+    {
+      "text": "Soubor může mít nejvýše 5 MB a výsledek nejvýše 100 stránek s okrajem půl palce."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Další způsoby tvorby PDF z HTML",
+      "paragraphs": [
+        "Pro PDF s označitelným textem otevřete HTML v [aplikaci Kód a text](apps/text) a zvolte Soubor › Tisk. Tiskový dialog prohlížeče je pak uloží jako PDF. Náhled ukazuje stránku bez skriptů a načítání z jiných webů.",
+        "Pro úpravy obsahu nejprve otevřete soubor v [aplikaci Dokument](apps/doc) přes Soubor › Otevřít v editoru › Dokument. Změní stránku na upravitelný dokument bez vlastního webového rozložení a Soubor › Exportovat PDF zapíše PDF se skutečným textem."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Mohu převést webovou stránku podle adresy?",
+      "a": "Ne. Nejprve stránku uložte v prohlížeči jako `.html` a pak převeďte soubor. GladOffice webové stránky nestahuje."
+    },
+    {
+      "q": "Mohu spojit několik HTML do jednoho PDF?",
+      "a": "Ano. Přidejte všechny do dialogu Sloučit soubory, případně spolu s PDF či obrázky, a seřaďte je."
+    }
+  ],
+  "related": [
+    "convert/md-to-pdf",
+    "convert/docx-to-pdf",
+    "convert/pdf-to-txt",
+    "formats/html",
+    "formats/pdf",
+    "apps/text"
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "title": "免费在浏览器中将FB2转为EPUB，无需上传 | GladOffice",
+  "description": "在本机将FictionBook（FB2）电子书转换为EPUB。各节变为章节，保留注释和图像，支持西里尔字符编码页。免费。",
+  "h1": "FB2转EPUB",
+  "lead": "将FictionBook文件转换为Apple Books、Kobo和大多数阅读应用都能打开的EPUB。",
+  "app": "ebook",
+  "why": {
+    "h2": "为什么将FB2转为EPUB",
+    "text": "FB2常用于俄语和东欧电子书，但其他地区的许多阅读器和应用无法打开。EPUB则是几乎所有阅读器都支持的标准。"
+  },
+  "steps": [
+    {
+      "title": "选择FB2文件",
+      "text": "点击本页的**打开电子书**，选择`.fb2`文件，或将它拖放到GladOffice窗口中。`.fb2.zip`需要先解压，可使用[压缩包应用](apps/archive)。"
+    },
+    {
+      "title": "另存为EPUB",
+      "text": "选择文件 › 另存为，然后选择**EPUB电子书(.epub)**。"
+    },
+    {
+      "title": "选择保存位置",
+      "text": "保存EPUB。"
+    }
+  ],
+  "kept": [
+    {
+      "text": "书中每个顶层节成为独立章节，保留标题、题词、诗歌和引文。"
+    },
+    {
+      "text": "注释成为独立章节，并保留指向注释的链接。"
+    },
+    {
+      "text": "FB2中存储的图像，写出为独立图像文件。"
+    },
+    {
+      "text": "封面、书名、作者、语言和日期，并将内容提要作为书籍简介。"
+    },
+    {
+      "text": "目录。"
+    }
+  ],
+  "changes": [
+    {
+      "text": "西里尔或其他编码页的文本写为所有EPUB阅读器都支持的UTF-8。"
+    },
+    {
+      "text": "FB2没有自身样式，因此EPUB的标题、题词和诗歌使用阅读器的简单默认样式。"
+    },
+    {
+      "text": "不保留题材、译者和文档历史。"
+    }
+  ],
+  "faq": [
+    {
+      "q": "我的FB2在其他地方显示乱码，EPUB能正确显示吗？",
+      "a": "只要FB2像通常情况一样在首行声明所用编码页，就可以。GladOffice按该编码页读取，并以UTF-8写入EPUB。"
+    },
+    {
+      "q": "能打开.fbz或.fb2.zip文件吗？",
+      "a": "不能直接打开。请在[压缩包应用](apps/archive)中打开`.fb2.zip`，双击其中的`.fb2`，它会在电子书应用中打开，随后可保存为EPUB。`.fbz`也是ZIP，但GladOffice不支持该扩展名，请先将副本扩展名改为`.zip`。"
+    }
+  ],
+  "related": [
+    "convert/fb2-to-pdf",
+    "convert/mobi-to-epub",
+    "convert/epub-to-azw3",
+    "formats/fb2",
+    "formats/epub",
+    "apps/ebook"
+  ]
+}

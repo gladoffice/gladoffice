@@ -1,0 +1,69 @@
+{
+  "title": "FLAC na MP3 zdarma, bez nahrávání | GladOffice",
+  "description": "Převeďte bezeztrátový FLAC na MP3 na vlastním zařízení, stereo 192 kbit/s. Zdarma, bez nahrávání. Co se stane s vysokými frekvencemi, značkami a obalem.",
+  "h1": "Převod FLAC na MP3",
+  "lead": "Vytvořte malou kopii bezeztrátového FLAC pro telefon, auto nebo přehrávač bez podpory FLAC.",
+  "app": "audio",
+  "why": {
+    "h2": "Proč převádět FLAC na MP3",
+    "text": "FLAC zachovává každý vzorek, ale potřebuje několikanásobně více místa než MP3. Některá autorádia, starší přehrávače a weby FLAC nepřijímají. Kopie MP3 hraje všude a zabere méně místa v telefonu, zatímco FLAC zůstane původním kvalitním zdrojem."
+  },
+  "steps": [
+    {
+      "title": "Otevřete soubor FLAC",
+      "text": "Stiskněte **Otevřít Zvuk** na této stránce, zvolte Soubor › Otevřít… a vyberte soubor `.flac`."
+    },
+    {
+      "title": "Případně upravte zvuk",
+      "text": "Ořízněte ticho na začátku či konci nebo použijte Efekty › Srovnání hlasitosti, aby více skladeb hrálo stejně hlasitě."
+    },
+    {
+      "title": "Uložte jako MP3",
+      "text": "Zvolte Soubor › Uložit jako…, v Uložit jako typ vyberte **Zvuk MP3 (.mp3)** a uložte."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Celá délka se zapsaným zpožděním kodéru MP3 a doplněním, aby je přehrávače ořízly."
+    },
+    {
+      "text": "Vzorkovací frekvence 44,1 nebo 48 kHz, kterou má většina hudebních FLAC."
+    },
+    {
+      "text": "Oba stereofonní kanály."
+    }
+  ],
+  "changes": [
+    {
+      "text": "MP3 je ztrátový, s konstantním tokem 192 kbit/s. FLAC zůstane bezeztrátový."
+    },
+    {
+      "text": "FLAC s vysokým rozlišením při 88,2, 96 nebo 192 kHz se převzorkuje na 48 kHz."
+    },
+    {
+      "text": "24bitový zvuk se kóduje jako každý jiný: MP3 nemá bitovou hloubku, kterou by zachoval."
+    },
+    {
+      "text": "Značky (název, interpret, album, číslo stopy) a obrázek obalu se do MP3 nekopírují."
+    },
+    {
+      "text": "Prostorový FLAC zachová jen první dva kanály."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Vaše hudební knihovna",
+      "paragraphs": [
+        "Protože značky a obal se nepřenášejí, aplikace hudební knihovny zařadí nový MP3 podle názvu souboru. Přidejte v ní název, interpreta a obal znovu nebo ponechte výstižný název souboru."
+      ]
+    }
+  ],
+  "related": [
+    "convert/flac-to-wav",
+    "convert/wav-to-mp3",
+    "convert/m4a-to-mp3",
+    "convert/mp3-to-flac",
+    "formats/flac",
+    "formats/mp3"
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "title": "Konverter JSON ke XML gratis, tanpa unggahan | GladOffice",
+  "description": "Jadikan JSON sebagai XML berindentasi di browser. Gratis, tanpa unggahan. Kunci jadi elemen, kunci @ jadi atribut, larik berulang, dan kunci yang ditolak.",
+  "h1": "Ubah JSON ke XML",
+  "lead": "Jadikan data JSON sebagai XML untuk sistem, umpan, atau impor yang hanya membaca XML. Aturannya tetap dan dijelaskan di bawah.",
+  "app": "text",
+  "why": {
+    "h2": "Mengapa mengubah JSON ke XML",
+    "text": "Banyak sistem bisnis, format perkantoran, dan layanan web lama masih menerima XML. Konversi memungkinkan Anda menyiapkan data dalam JSON dan menyerahkannya dalam bentuk yang diharapkan."
+  },
+  "steps": [
+    {
+      "title": "Buka berkas JSON Anda",
+      "text": "Tekan **Buka Kode & Teks** di halaman ini, lalu pilih File › Buka… dan pilih berkas `.json`, atau jatuhkan ke jendela."
+    },
+    {
+      "title": "Simpan sebagai XML",
+      "text": "Pilih File › Simpan Sebagai…, lalu **XML (.xml)** dalam daftar Simpan sebagai jenis."
+    },
+    {
+      "title": "Pilih lokasi penyimpanan",
+      "text": "XML ditulis sebagai berkas baru; tab tetap menampilkan JSON Anda."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Setiap kunci sebagai elemen dengan nama tersebut, dengan objek bersarang sebagai elemen bersarang."
+    },
+    {
+      "text": "Kunci yang dimulai dengan `@` sebagai atribut, dan kunci `#text` sebagai teks elemen."
+    },
+    {
+      "text": "Larik, sebagai elemen yang diulang sekali per butir."
+    },
+    {
+      "text": "Angka dan boolean, ditulis sebagai teksnya."
+    },
+    {
+      "text": "Karakter seperti `&` dan `<`, di-escape sebagai `&amp;` dan `&lt;`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Objek dengan satu kunci menjadi elemen akar, kecuali jika kunci itu memuat daftar. Bentuk lain dibungkus dalam elemen `<root>`."
+    },
+    {
+      "text": "Larik di tingkat teratas menjadi elemen `<item>` di dalam `<root>`. Larik di dalam larik juga dibungkus dalam `<item>`."
+    },
+    {
+      "text": "`null` menjadi elemen kosong, seperti `<note/>`."
+    },
+    {
+      "text": "Tipe hilang: XML menyimpan `3`, `true`, dan `\"3\"` semuanya sebagai teks."
+    },
+    {
+      "text": "Berkas dimulai dengan `<?xml version=\"1.0\" encoding=\"UTF-8\"?>` dan diberi indentasi dua spasi."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Kunci yang tidak bisa menjadi nama XML",
+      "paragraphs": [
+        "Nama elemen dan atribut XML tidak boleh memuat spasi, tidak boleh dimulai dengan digit, tanda hubung, atau titik, dan tidak boleh dimulai dengan `xml`. Kunci JSON seperti `first name` atau `2024` tidak bisa menjadi elemen, sehingga tidak ada yang disimpan dan baris status berbunyi, misalnya, `Tidak disimpan sebagai XML: “first name” tidak dapat menjadi nama XML.` Ganti nama kunci tersebut dalam JSON dahulu."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Apakah XML mengikuti skema saya?",
+      "a": "Konverter tidak mengetahui skema. Konverter menulis elemen sesuai urutan dan nama dalam JSON Anda, jadi susun JSON sesuai yang diharapkan skema."
+    }
+  ],
+  "related": [
+    "convert/xml-to-json",
+    "convert/json-to-yaml",
+    "convert/json-to-toml",
+    "formats/json",
+    "formats/xml",
+    "apps/text"
+  ]
+}

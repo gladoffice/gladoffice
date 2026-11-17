@@ -1,0 +1,55 @@
+{
+  "title": "免费将WebP转为PNG并保留透明度 | GladOffice",
+  "description": "在自己的设备上将WebP转为PNG，保留透明背景。无损输出，免费，无需注册账号。了解变化、动画和常见问题。",
+  "h1": "将WebP转为PNG",
+  "lead": "将WebP转为PNG，保留透明背景，不增加损失。",
+  "app": "image",
+  "why": {
+    "h2": "为什么要将WebP转为PNG",
+    "text": "从网站保存的标志、图标和贴纸通常是透明背景的WebP。PNG保留透明度，几乎所有程序都能打开，包括不支持WebP的旧版图像编辑器和办公程序。"
+  },
+  "steps": [
+    {
+      "title": "打开WebP文件",
+      "text": "点击本页的**打开图片**，然后选择文件 › 打开…并选取`.webp`文件。透明区域显示为棋盘格。"
+    },
+    {
+      "title": "另存为PNG",
+      "text": "选择文件 › 另存为…，在**保存类型**中选择**PNG图片(.png)**，再选择保存位置。"
+    }
+  ],
+  "kept": [
+    {
+      "text": "透明度，包括柔和的半透明边缘。"
+    },
+    {
+      "text": "精确保留WebP解码后的每个像素。无损WebP生成完全相同的PNG；有损WebP保留现有外观。"
+    }
+  ],
+  "changes": [
+    {
+      "text": "WebP动画仅打开第一帧，因此PNG是静态图像。"
+    },
+    {
+      "text": "PNG通常比WebP大，照片往往会大数倍。"
+    },
+    {
+      "text": "不复制WebP中的元数据（EXIF、XMP、色彩配置文件）。"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "WebP转PNG还是JPG",
+      "paragraphs": [
+        "图形、屏幕截图和任何透明内容适合PNG。照片适合JPG，文件小得多，参见[WebP转JPG](convert/webp-to-jpg)。JPG会将透明区域填为白色。"
+      ]
+    }
+  ],
+  "related": [
+    "convert/webp-to-jpg",
+    "convert/png-to-webp",
+    "convert/jpg-to-png",
+    "formats/webp",
+    "formats/png"
+  ]
+}

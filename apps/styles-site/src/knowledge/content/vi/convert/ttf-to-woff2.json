@@ -1,0 +1,68 @@
+{
+  "title": "Đổi TTF sang WOFF2 miễn phí trong trình duyệt | GladOffice",
+  "description": "Đổi phông TrueType thành phông web WOFF2 ngay trên thiết bị. Giữ mọi bảng phông chữ, nén tệp bằng Brotli. Miễn phí, không tải lên hay tài khoản.",
+  "h1": "Đổi TTF sang WOFF2",
+  "lead": "Tạo phông web từ phông TrueType cho `@font-face` của trang web.",
+  "app": "font",
+  "why": {
+    "h2": "Vì sao nên đổi TTF sang WOFF2",
+    "text": "Tệp TTF không được nén. WOFF2 đóng gói cùng phông chữ bằng Brotli, giúp trang dùng phông tải nhanh hơn, và mọi trình duyệt hiện nay đều đọc được. Vì vậy các dịch vụ phông chữ cung cấp WOFF2."
+  },
+  "steps": [
+    {
+      "title": "Mở TTF",
+      "text": "Nhấn **Mở Phông chữ** trên trang này, rồi chọn tệp `.ttf`. Tệp mở ở chế độ xem Thông tin với họ phông, kiểu và số glyph."
+    },
+    {
+      "title": "Kiểm tra giấy phép",
+      "text": "Đọc hàng Giấy phép trong chế độ xem Thông tin. Một số giấy phép phông chữ máy tính không cho phép dùng trên trang web."
+    },
+    {
+      "title": "Lưu dưới dạng WOFF2",
+      "text": "Chọn Tệp › Lưu dưới dạng…, chọn **Phông chữ web (.woff2)** rồi chọn nơi lưu. Tệp mới có tên phông chữ cùng `.woff2`; thẻ vẫn ở TTF của bạn."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Mọi bảng của phông chữ, nguyên vẹn từng byte: đường nét, gợi ý hiển thị, kerning, tính năng OpenType, tên và giấy phép."
+    },
+    {
+      "text": "Dữ liệu phông biến thiên: các trục và biến thể vẫn hoạt động trong WOFF2."
+    },
+    {
+      "text": "Tệp là WOFF2 tiêu chuẩn mà trình duyệt đọc được."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Tệp nhỏ hơn, nhưng không bằng bộ mã hóa của Google: bộ nén Brotli riêng của GladOffice không dùng mô hình hóa ngữ cảnh hay từ điển tích hợp."
+    },
+    {
+      "text": "Bảng `glyf` và `loca` được lưu không qua phép biến đổi glyph WOFF2 mà các bộ mã hóa khác dùng để tiết kiệm thêm dung lượng."
+    },
+    {
+      "text": "Không tạo tập con: mọi glyph vẫn trong tệp nên phông lớn vẫn lớn."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Dùng WOFF2 trên trang web",
+      "paragraphs": [
+        "Đặt tệp `.woff2` cạnh biểu định kiểu và trỏ một quy tắc `@font-face` đến nó bằng `format(\"woff2\")`. Không còn cần TTF dự phòng cho trình duyệt hiện nay."
+      ]
+    }
+  ],
+  "related": [
+    "convert/otf-to-woff2",
+    "convert/woff-to-woff2",
+    "convert/woff2-to-ttf",
+    "formats/ttf",
+    "formats/woff2"
+  ],
+  "faq": [
+    {
+      "q": "Tôi có thể chuyển đổi bộ phông TTC không?",
+      "a": "Không. Ứng dụng Phông chữ chỉ mở phông đơn và báo \"Không hỗ trợ bộ phông chữ.\""
+    }
+  ]
+}

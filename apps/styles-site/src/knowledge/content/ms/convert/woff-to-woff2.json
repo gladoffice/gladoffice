@@ -1,0 +1,53 @@
+{
+  "title": "Tukar WOFF kepada WOFF2 percuma, kemas kini fon | GladOffice",
+  "description": "Tukar fon web WOFF kepada WOFF2 dalam pelayar: jadual dinyahmampat zlib lalu dimampatkan dengan Brotli. Percuma, tanpa muat naik atau akaun, luar talian.",
+  "h1": "Tukar WOFF kepada WOFF2",
+  "lead": "Pindahkan fon web lama ke format pilihan pelayar semasa. Fon dinyahmampat dan dimampatkan semula tanpa mengubah mana-mana jadual.",
+  "app": "font",
+  "why": {
+    "h2": "Mengapa tukar WOFF kepada WOFF2",
+    "text": "WOFF memampatkan setiap jadual secara berasingan dengan zlib. WOFF2 memampatkan seluruh fon dengan Brotli dan digunakan oleh pelayar serta perkhidmatan fon semasa. Jika laman masih menyenaraikan WOFF sahaja, menambah WOFF2 membolehkan pelayar mengambil fail lebih baharu."
+  },
+  "steps": [
+    {
+      "title": "Buka WOFF anda",
+      "text": "Tekan **Buka Fon** pada halaman ini, kemudian pilih fail `.woff`. Semak paparan Glif untuk memastikan fon mempunyai aksara yang diperlukan laman anda."
+    },
+    {
+      "title": "Simpan sebagai WOFF2",
+      "text": "Pilih Fail › Simpan Sebagai…, pilih **Fon Web (.woff2)** dan pilih tempat simpanan. Penulis WOFF2 hanya dimuatkan sekarang."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Setiap jadual fon tidak berubah: jadual WOFF dinyahmampat kepada bait asal dan disimpan seperti itu dalam WOFF2."
+    },
+    {
+      "text": "Garis bentuk TrueType atau CFF seperti dalam fon asal."
+    },
+    {
+      "text": "Nama fon, jadi peraturan `@font-face` yang menamakan keluarga masih berfungsi."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Blok metadata dan blok data peribadi WOFF tidak dibawa."
+    },
+    {
+      "text": "Pengurangan saiz bergantung pada fon. Pemampat Brotli GladOffice dan jadual garis bentuknya yang tidak ditransformasikan memampatkan kurang padat daripada pengekod Google, jadi penjimatan berbanding WOFF mungkin kecil."
+    }
+  ],
+  "related": [
+    "convert/ttf-to-woff2",
+    "convert/otf-to-woff2",
+    "convert/woff-to-ttf",
+    "formats/woff",
+    "formats/woff2"
+  ],
+  "faq": [
+    {
+      "q": "Patutkah saya mengekalkan WOFF pada laman saya?",
+      "a": "Hanya untuk pelayar sangat lama. Senaraikan WOFF2 dahulu dalam `@font-face`; pelayar yang membacanya tidak pernah memuat turun WOFF."
+    }
+  ]
+}

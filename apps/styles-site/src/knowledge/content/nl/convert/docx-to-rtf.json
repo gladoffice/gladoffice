@@ -1,0 +1,67 @@
+{
+  "title": "DOCX gratis naar RTF omzetten, Word naar Rich Text | GladOffice",
+  "description": "Sla Word-DOCX op als Rich Text Format voor oudere programma's, WordPad of systemen die alleen RTF accepteren. In je browser, zonder upload of account.",
+  "h1": "DOCX naar RTF omzetten",
+  "lead": "Sla een Word-document op als Rich Text Format, dat bijna elke tekstverwerker en veel oudere systemen accepteren.",
+  "app": "doc",
+  "why": {
+    "h2": "Waarom DOCX naar RTF omzetten",
+    "text": "Sommige oudere programma's, documentbeheersystemen en medische of juridische software importeren RTF maar geen DOCX. WordPad en TextEdit openen RTF, en de plattetekststructuur maakt het makkelijk leesbaar voor andere software."
+  },
+  "steps": [
+    {
+      "title": "Open het Word-bestand",
+      "text": "Druk op **Document openen** op deze pagina, kies Bestand › Openen… of sleep het `.docx`-bestand naar het venster."
+    },
+    {
+      "title": "Opslaan als Rich Text Format",
+      "text": "Kies Bestand › Opslaan als…. Selecteer Rich Text Format (.rtf) bij **Opslaan als type** en kies waar je het opslaat. De eerste keer downloadt de documentconverter ongeveer 35 MB. RTF staat alleen in de lijst als de converter in je browser kan draaien."
+    }
+  ],
+  "kept": [
+    {
+      "text": "De tekst met lettertypen, groottes, nadruk, kleuren, alineaopmaak en tabellen, zoals LibreOffice die naar RTF schrijft."
+    },
+    {
+      "text": "Afbeeldingen, als hexadecimale tekst in het bestand geschreven."
+    },
+    {
+      "text": "Een standaard RTF-bestand dat begint met `{\\rtf` en opnieuw met zijn tekst opent."
+    }
+  ],
+  "changes": [
+    {
+      "text": "RTF is vaak meerdere keren groter dan DOCX als het document afbeeldingen bevat, omdat RTF die niet comprimeert."
+    },
+    {
+      "text": "Nieuwere Word-functies die RTF niet kan beschrijven, worden vereenvoudigd of weggelaten. De converter vermeldt ze nog niet."
+    },
+    {
+      "text": "Een met een wachtwoord beveiligd Word-bestand wordt als RTF zonder wachtwoord opgeslagen."
+    },
+    {
+      "text": "Macro's worden niet opgeslagen: RTF kan ze niet bevatten."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "RTF of platte tekst",
+      "paragraphs": [
+        "Heeft het andere programma alleen woorden nodig, dan geeft [DOCX naar TXT](convert/docx-to-txt) een kleiner bestand zonder converter. Kies RTF als lettertypen, vet en tabellen behouden moeten blijven."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Blijft Opslaan na de omzetting RTF schrijven?",
+      "a": "Ja. Na Opslaan als bewerkt het tabblad het RTF-bestand. Elke keer Opslaan schrijft opnieuw RTF via de converter."
+    }
+  ],
+  "related": [
+    "convert/rtf-to-docx",
+    "convert/docx-to-odt",
+    "convert/docx-to-txt",
+    "formats/rtf",
+    "formats/docx"
+  ]
+}

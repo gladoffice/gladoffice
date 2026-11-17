@@ -19,13 +19,16 @@ const formatHref = (ext: string, lang: KnowledgeLang) =>
     ? `${lang === 'en' ? '' : `/${lang}`}/formats/${ext}`
     : undefined
 
-/** extensions as chips: a blank page in the format's colour and `.ext`, linked to its page */
+/**
+ * extensions as chips: a blank page in the format's colour and `.ext`, linked to its page; left
+ * to right on a right-to-left page, so `.pdf` never reads `pdf.` (Languages)
+ */
 export function chips(exts: readonly string[], lang: KnowledgeLang): string {
   return `<ul class="chips">${exts
     .map((ext) => {
       const inner = `${formatIconUse({ ext, size: 18, label: false })}.${escapeHtml(ext)}`
       const href = formatHref(ext, lang)
-      return `<li>${href ? `<a href="${href}">${inner}</a>` : `<span>${inner}</span>`}</li>`
+      return `<li>${href ? `<a href="${href}" dir="ltr">${inner}</a>` : `<span dir="ltr">${inner}</span>`}</li>`
     })
     .join('')}</ul>`
 }
@@ -81,14 +84,23 @@ export const conversionName = (key: string, lang: KnowledgeLang) => {
   return fill(knowledgeStrings(lang).conversionLine, { from: upper(from), to: upper(to) })
 }
 
-/** An app's name as HTML. */
-export const appNameHtml = (slug: AppSlug) => escapeHtml(APPS.nameOf(slug))
+/** An app's name in a language as HTML. */
+export const appNameHtml = (slug: AppSlug, lang: KnowledgeLang = 'en') =>
+  escapeHtml(APPS.nameOf(slug, lang))
 
-/** an app's name with its page link when it has one */
-export function appLink(slug: AppSlug, lang: KnowledgeLang, from: string): string {
+/**
+ * an app's name with its page link when it has one; `names`: the language of the names, English
+ * on a fallback page, whose body is English (Languages)
+ */
+export function appLink(
+  slug: AppSlug,
+  lang: KnowledgeLang,
+  from: string,
+  names: KnowledgeLang = lang,
+): string {
   // a generated link: plain text while the app has no page
   const href = CONTENT.byId.has(`apps/${slug}`) ? appHref(slug, lang, from) : undefined
-  const name = appNameHtml(slug)
+  const name = appNameHtml(slug, names)
   return href ? `<a href="${href}">${name}</a>` : name
 }
 
@@ -121,8 +133,8 @@ export function iconLinks(
       const ext = conversionFormats(page.key)[side]
       const href = pathOf(page.id, lang)
       const name = escapeHtml(conversionName(page.key, lang))
-      // the lists' own icon symbol (ki-fs-…), so a page draws each format once
-      return `<li><a href="${href}" aria-label="${name}">${formatIconUse({ ext, size: 32 })}.${escapeHtml(ext)}</a></li>`
+      // the lists' own icon symbol (ki-fs-…), so a page draws each format once; `.ext` left to right
+      return `<li><a href="${href}" aria-label="${name}" dir="ltr">${formatIconUse({ ext, size: 32 })}.${escapeHtml(ext)}</a></li>`
     })
     .join('')}</ul>`
 }
@@ -130,8 +142,14 @@ export function iconLinks(
 /**
  * A related card: the page's icon, its name and one line. A page id that names no page is
  * left out (with GLADOFFICE_KNOWLEDGE_ALLOW_MISSING) or fails the build (lib/links.ts).
+ * `names`: the language of an app's name, as appLink's.
  */
-export function relatedCard(id: string, lang: KnowledgeLang, from: string): string {
+export function relatedCard(
+  id: string,
+  lang: KnowledgeLang,
+  from: string,
+  names: KnowledgeLang = lang,
+): string {
   const href = hrefOf(id, lang, from)
   if (!href) return ''
   const s = knowledgeStrings(lang)
@@ -151,8 +169,8 @@ export function relatedCard(id: string, lang: KnowledgeLang, from: string): stri
             : s.crumbKnowledge
   else if (kind === 'apps') {
     icon = appTileUse({ kind: key, size: 44 })
-    title = APPS.nameOf(key as AppSlug)
-    titleHtml = appNameHtml(key as AppSlug)
+    title = APPS.nameOf(key as AppSlug, names)
+    titleHtml = appNameHtml(key as AppSlug, names)
   } else if (kind === 'formats') {
     icon = formatIconUse({ ext: key, size: 44 })
     title = upper(key)

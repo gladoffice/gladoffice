@@ -1,0 +1,74 @@
+{
+  "title": "Ubah ODT ke PDF gratis, OpenDocument ke PDF daring | GladOffice",
+  "description": "Buat PDF dari dokumen .odt LibreOffice atau OpenOffice di browser tanpa instalasi LibreOffice. Teks bisa dipilih, tanpa unggahan, gratis.",
+  "h1": "Ubah ODT ke PDF",
+  "lead": "Jadikan OpenDocument Text sebagai PDF di komputer tanpa LibreOffice.",
+  "app": "doc",
+  "why": {
+    "h2": "Mengapa mengubah ODT ke PDF",
+    "text": "Tidak semua orang memiliki program yang membuka ODT, dan ODT bisa terlihat berbeda di Word. PDF menampilkan halaman sama kepada setiap pembaca dan diterima sebagian besar formulir, portal, serta percetakan."
+  },
+  "steps": [
+    {
+      "title": "Buka berkas .odt",
+      "text": "Tekan **Buka Dokumen** di halaman ini, lalu pilih File › Buka…, atau jatuhkan berkas `.odt` ke jendela. Konverter dokumen, LibreOffice untuk WebAssembly, membacanya; pada kali pertama mengunduh sekitar 35 MB."
+    },
+    {
+      "title": "Ekspor PDF",
+      "text": "Pilih File › Ekspor PDF lalu pilih lokasi penyimpanan. PDF memiliki halaman sesuai Tampilan › Pratinjau Halaman."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Ukuran dan orientasi kertas setiap bagian dalam satu berkas."
+    },
+    {
+      "text": "Header dan footer beserta nomor halaman, termasuk halaman pertama dan genap yang berbeda."
+    },
+    {
+      "text": "Tabel, gambar, bentuk, tanda air, dan warna halaman."
+    },
+    {
+      "text": "Teks yang bisa dipilih dan dicari, serta tautan web yang bisa diklik."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Halaman ditata oleh aplikasi Dokumen, bukan LibreOffice, sehingga pemisah baris atau halaman bisa jatuh di tempat berbeda dari LibreOffice Writer."
+    },
+    {
+      "text": "Fitur ODF tanpa padanan Word mungkin disederhanakan saat ODT dibaca."
+    },
+    {
+      "text": "Font yang tidak ada di perangkat Anda digambar dengan font serupa, yang disebutkan dalam pemberitahuan setelah ekspor."
+    },
+    {
+      "text": "Tidak ada markah PDF yang dibuat dari judul bagian."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Font dalam dokumen LibreOffice",
+      "paragraphs": [
+        "Dokumen LibreOffice sering memakai Liberation Sans, Liberation Serif, atau Carlito. GladOffice menyertakan font ini dan menanamnya dalam PDF, sehingga dokumen tersebut mempertahankan lebar teksnya."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Bisakah saya mengedit dokumen sebelum mengekspor?",
+      "a": "Ya. ODT terbuka sebagai dokumen yang bisa diedit. Simpan menulis perubahan kembali ke ODT, dan Ekspor PDF memakai yang Anda lihat."
+    },
+    {
+      "q": "Bisakah saya menggabungkan beberapa ODT menjadi satu PDF?",
+      "a": "Ya. Di [aplikasi PDF](apps/pdf), pilih Beranda › Gabung file dan tambahkan ODT; aplikasi juga menerima DOCX, DOC, dan RTF."
+    }
+  ],
+  "related": [
+    "convert/docx-to-pdf",
+    "convert/doc-to-pdf",
+    "convert/rtf-to-pdf",
+    "convert/odt-to-docx",
+    "formats/odt"
+  ]
+}

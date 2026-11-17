@@ -1,0 +1,74 @@
+{
+  "title": "Đổi IPYNB sang PY: notebook thành Python miễn phí | GladOffice",
+  "description": "Lấy mã từ notebook Jupyter thành một .py có dấu ô # %% và Markdown thành chú thích. Trong trình duyệt, không cần Jupyter hay tải lên.",
+  "h1": "Đổi IPYNB thành tập lệnh Python",
+  "lead": "Chuyển notebook Jupyter thành `.py` để chạy, rà soát và quản lý phiên bản. Mỗi ô vẫn có dấu nên trình soạn thảo chạy từng ô được.",
+  "app": "notebook",
+  "why": {
+    "h2": "Vì sao đổi notebook thành tập lệnh",
+    "text": "Tập lệnh chạy bằng Python thông thường, không cần Jupyter. Nó cũng dễ so sánh, rà soát hơn: `.ipynb` là JSON với đầu ra và ảnh đã lưu nên khó đọc thay đổi."
+  },
+  "steps": [
+    {
+      "title": "Chọn notebook",
+      "text": "Bấm **Mở Notebook** trên trang này, rồi chọn `.ipynb` hoặc thả vào cửa sổ GladOffice."
+    },
+    {
+      "title": "Lưu dưới dạng tập lệnh Python",
+      "text": "Chọn Tệp › Lưu dưới dạng…, rồi **Tập lệnh Python (.py)** trong Loại tệp."
+    },
+    {
+      "title": "Mở tập lệnh",
+      "text": "`.py` mang tên notebook. Mở trong [ứng dụng Mã và văn bản](apps/text) hoặc trình soạn thảo của bạn."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Nguồn của mọi ô mã theo thứ tự."
+    },
+    {
+      "text": "Ranh giới ô, dưới dạng dòng `# %%` trước mỗi ô mã."
+    },
+    {
+      "text": "Ô Markdown thành chú thích `#` dưới dòng `# %% [markdown]`."
+    },
+    {
+      "text": "Ô thô thành chú thích dưới dòng `# %% [raw]`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Không ghi đầu ra: không kết quả in, bảng hay biểu đồ."
+    },
+    {
+      "text": "Bỏ số lần thực thi."
+    },
+    {
+      "text": "Bỏ ảnh đính kèm ô Markdown."
+    },
+    {
+      "text": "Lệnh đặc biệt Jupyter như `%matplotlib inline` và dòng shell như `!pip install` giữ nguyên. Python thông thường không chạy được nên hãy bỏ hoặc sửa trước khi chạy."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Định dạng ô # %%",
+      "paragraphs": [
+        "Dòng bắt đầu bằng `# %%` đánh dấu đầu ô. Python xem là chú thích nên tập lệnh vẫn chạy từ trên xuống. VS Code, Spyder và trình soạn thảo khác hiện nút Chạy ô ở mỗi dấu; Jupytext có thể đổi tệp này lại thành notebook."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Có dùng được cho notebook R hoặc Julia không?",
+      "a": "Tên tệp luôn là `.py` với dấu `# %%`. Mã mỗi ô được chép nguyên nên với R hoặc Julia, hãy đổi đuôi thành `.r` hoặc `.jl`."
+    }
+  ],
+  "related": [
+    "convert/ipynb-to-html",
+    "convert/ipynb-to-pdf",
+    "formats/ipynb",
+    "formats/py",
+    "apps/notebook"
+  ]
+}

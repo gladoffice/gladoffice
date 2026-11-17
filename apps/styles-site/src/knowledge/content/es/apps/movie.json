@@ -1,0 +1,110 @@
+{
+  "title": "Crea vídeos con línea de tiempo, música y subtítulos | GladOffice",
+  "description": "Crea vídeos cortos por escenas en tu navegador: anima texto e imágenes, añade música, efectos de sonido, voz y subtítulos y exporta MP4, WebM o GIF.",
+  "h1": "Crea vídeos animados con línea de tiempo y sonido",
+  "lead": "Compón un vídeo con escenas de texto, imágenes, formas y clips, ajústalas en una línea de tiempo, añade música, efectos de sonido, voz y subtítulos y exporta MP4 o WebM.",
+  "fan": [
+    "webm",
+    "gif",
+    "mp4",
+    "glad",
+    "srt"
+  ],
+  "glance": [
+    {
+      "label": "Vídeo nuevo",
+      "text": "16:9 a 1920 × 1080; también 9:16, 1:1, 4:5, 4:3 y 21:9"
+    },
+    {
+      "label": "Duración",
+      "text": "Cada escena de 0.5 s a 10 minutos; el vídeo completo, hasta 30 minutos"
+    },
+    {
+      "label": "Exportación de vídeo",
+      "text": "MP4 o WebM a 720p, 1080p o al tamaño del vídeo, a 30 o 60 fotogramas por segundo"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "clapperboard",
+      "title": "Escenas en una línea de tiempo",
+      "text": "Las escenas se reproducen una tras otra. Arrastra el borde de una escena para ajustar su duración y los bloques para reordenarlos. Cada elemento tiene una barra temporal para mostrarlo solo durante parte de su escena."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Animación y transiciones",
+      "text": "Los efectos de entrada, énfasis, salida y bucle aparecen como segmentos en la fila de cada elemento, donde puedes arrastrarlos para cambiar sus tiempos. Las escenas tienen transiciones y Animación automática organiza los tiempos de toda una escena."
+    },
+    {
+      "glyph": "music",
+      "title": "Música, efectos de sonido y voz",
+      "text": "Tres carriles de sonido: Música de la biblioteca o de tu archivo, Efectos de sonido integrados y Voz, grabada con tu micrófono mientras se reproduce el vídeo. Cada clip tiene volumen, fundidos y bucle."
+    },
+    {
+      "glyph": "captions",
+      "title": "Subtítulos",
+      "text": "Añade líneas de subtítulos en su propia fila o importa un `.srt` o `.vtt`. Se integran en la imagen del vídeo exportado, y **Archivo de subtítulos** también guarda un `.srt` a su lado."
+    },
+    {
+      "glyph": "scissors",
+      "title": "Clips de vídeo y audio",
+      "text": "Un archivo de vídeo o audio colocado en una escena se reproduce por sí solo mientras se muestra. Recórtalo, divídelo en el cabezal con S y ajusta su velocidad de 0.25× a 4×, su volumen y sus fundidos."
+    },
+    {
+      "glyph": "play",
+      "title": "Vista previa con sonido",
+      "text": "Barra espaciadora reproduce el vídeo desde el cabezal con su sonido y muestra los mismos fotogramas que dibujará la exportación."
+    },
+    {
+      "glyph": "layout-template",
+      "title": "Plantillas con sonido",
+      "text": "Empieza con una plantilla de vídeo horizontal, para móvil o de historia. Incluye su música, efectos de sonido y subtítulos."
+    },
+    {
+      "glyph": "file-code",
+      "title": "Composiciones HTML para desarrolladores",
+      "text": "Exporta una composición HyperFrames (HTML) o un proyecto Remotion listo para ejecutar para seguir trabajando en el vídeo como código."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Guardar y exportar",
+      "paragraphs": [
+        "La exportación mezcla todos los clips, efectos de sonido y pistas de música en una pista de audio. Tu navegador la codifica: AAC en un MP4 si puede; si no, Opus. Si no puede codificar audio, el vídeo se guarda sin sonido y aparece un aviso. Un GIF animado nunca tiene sonido."
+      ]
+    },
+    {
+      "h2": "Límites",
+      "list": [
+        {
+          "text": "Hasta 64 clips de sonido, de un máximo de 50 MB cada uno."
+        },
+        {
+          "text": "Tres carriles de sonido fijos; no se pueden añadir, renombrar ni reordenar."
+        },
+        {
+          "text": "La velocidad de un clip también cambia su tono; no hay estiramiento temporal."
+        },
+        {
+          "text": "Sin clave de croma ni fotogramas clave de propiedades del lienzo."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "¿Es la misma aplicación que reproduce mis archivos MP4?",
+      "a": "No. Esta aplicación crea vídeos nuevos y los guarda como proyectos `.glad`. Para reproducir, cortar o convertir un vídeo que ya tienes, ábrelo en [Vídeo](apps/video), que reproduce archivos."
+    },
+    {
+      "q": "¿Puedo abrir un MP4 y editarlo aquí?",
+      "a": "No como archivo independiente. Coloca el MP4 en una escena como clip y recórtalo, divídelo o aceléralo allí. La exportación es un vídeo nuevo; tu MP4 no cambia."
+    }
+  ],
+  "related": [
+    "apps/video",
+    "apps/design",
+    "apps/svg",
+    "apps/audio"
+  ]
+}

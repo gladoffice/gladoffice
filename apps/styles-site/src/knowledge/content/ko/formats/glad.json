@@ -1,0 +1,137 @@
+{
+  "title": "GLAD 파일: GladOffice 디자인 형식 안내 | GladOffice",
+  "description": ".glad는 GladOffice 디자인, 프레젠테이션, 웹사이트 또는 앱 파일입니다. 내부 구조를 알아보고 브라우저에서 무료로 열어 PNG, PDF, PPTX, HTML로 내보내세요.",
+  "h1": "GLAD",
+  "name": "GladOffice 디자인 문서",
+  "lead": "GLAD는 GladOffice 디자인, 프레젠테이션, 웹사이트 및 앱, 동영상 앱의 파일 형식입니다. `.glad` 파일 하나에 전체 디자인, 프레젠테이션, 웹사이트, 앱 화면 모음 또는 동영상이 들어갑니다.",
+  "facts": [
+    {
+      "label": "확장자",
+      "value": "`.glad`"
+    },
+    {
+      "label": "미디어 유형",
+      "value": "`application/vnd.gladoffice+json`"
+    },
+    {
+      "label": "개발자",
+      "value": "GladOffice"
+    },
+    {
+      "label": "파일 종류",
+      "value": "문서 스냅샷을 담은 JSON 텍스트"
+    },
+    {
+      "label": "버전",
+      "value": "스키마 3"
+    },
+    {
+      "label": "규격",
+      "value": "[gladoffice.com/schema/glad.json](/schema/glad.json)의 JSON Schema"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "GLAD 파일이란",
+      "paragraphs": [
+        "`.glad`는 GladOffice 캔버스 앱의 무손실 형식입니다. 모든 페이지, 요소, 텍스트 스타일, 애니메이션, 전환, 발표자 노트와 설정 등 편집기의 모든 기능을 유지합니다. PowerPoint, PNG 또는 HTML은 여기서 내보내는 결과이며 계속 편집할 파일은 `.glad`입니다.",
+        "`kind`는 문서 종류를 나타내며 열리는 앱을 결정합니다. `deck`은 [프레젠테이션 앱](apps/slides)에서, `design`, `site`, `app`은 [디자인 앱](apps/design)에서 열립니다. 그 안에서 웹사이트와 앱 화면은 [웹사이트 및 앱](apps/site)에 해당합니다."
+      ]
+    },
+    {
+      "h2": "파일에 들어 있는 내용",
+      "list": [
+        {
+          "text": "`schema`(항상 3), `name`, `width`, `height`, `kind`."
+        },
+        {
+          "text": "각각 배경, 크기와 요소를 가진 `pages`. 요소에는 텍스트, 이미지, 도형, 선, 그룹, 표, 차트, 동영상, 오디오, 삽입 콘텐츠와 양식 컨트롤이 있습니다."
+        },
+        {
+          "text": "이미지, 동영상과 오디오는 다른 사이트의 링크가 아닌 데이터로 파일 안에 저장됩니다. 글꼴은 포함되지 않고 글꼴 패밀리 이름으로 지정됩니다."
+        }
+      ]
+    },
+    {
+      "h2": "안전하게 열기",
+      "paragraphs": [
+        "GladOffice는 모든 `.glad` 파일을 신뢰할 수 없는 것으로 취급합니다. 읽을 때 색상, 숫자, 글꼴 이름과 이미지 소스를 검사하여 조작된 파일이 마크업을 삽입하거나 다른 사이트의 내용을 불러오지 못하게 합니다. 검사에 실패한 값은 기본값으로 바뀝니다."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "design",
+      "text": "디자인을 열고 PNG, JPG, PDF, SVG, HTML, 동영상과 애니메이션 GIF로 내보냅니다."
+    },
+    {
+      "app": "slides",
+      "text": "`.glad` 프레젠테이션을 열고 PowerPoint, PDF, 이미지, 동영상 또는 HTML로 내보냅니다."
+    },
+    {
+      "app": "site",
+      "text": "웹사이트와 앱 화면을 열고 웹사이트 폴더 또는 하나의 HTML 파일로 내보냅니다."
+    },
+    {
+      "app": "movie",
+      "text": "장면, 타임라인, 소리와 자막을 포함한 `.glad` 동영상을 열고 MP4, WebM, 애니메이션 GIF 또는 HTML로 내보냅니다."
+    }
+  ],
+  "compare": {
+    "columns": [
+      "형식",
+      "모든 내용 유지",
+      "열 수 있는 프로그램",
+      "적합한 용도"
+    ],
+    "rows": [
+      {
+        "label": "GLAD",
+        "cells": [
+          "예",
+          "GladOffice",
+          "작업 파일"
+        ]
+      },
+      {
+        "label": "PPTX",
+        "cells": [
+          "프레젠테이션의 대부분",
+          "PowerPoint와 대부분의 슬라이드 앱",
+          "편집할 프레젠테이션 공유"
+        ]
+      },
+      {
+        "label": "PDF",
+        "cells": [
+          "편집 기능이 아닌 모양",
+          "모든 PDF 리더",
+          "전송과 인쇄"
+        ]
+      },
+      {
+        "label": "SVG",
+        "cells": [
+          "벡터 형태의 모양",
+          "브라우저와 벡터 편집기",
+          "한 페이지를 그림으로 사용"
+        ]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "AI가 .glad 파일을 작성할 수 있나요?",
+      "a": "네. GladOffice는 [gladoffice.com/agents.md](/agents.md)에 JSON Schema와 AI 도구용 안내를 공개합니다. 스키마를 통과하는 파일은 열립니다."
+    },
+    {
+      "q": ".glad 파일 이름을 .json으로 바꿀 수 있나요?",
+      "a": "JSON으로 읽을 수는 있지만 GladOffice는 다른 확장자로 디자인을 저장하지 않습니다. 이름 변경은 변환이 아니기 때문입니다."
+    }
+  ],
+  "related": [
+    "formats/svg",
+    "formats/pptx",
+    "formats/pdf"
+  ]
+}

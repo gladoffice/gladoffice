@@ -1,0 +1,167 @@
+{
+  "title": "Editor di immagini gratis con livelli nel browser | GladOffice",
+  "description": "Modifica foto con livelli, selezioni, pennelli, ritocco e curve. Apre PSD, HEIC, TIFF e AVIF. Gratis, senza upload né account, funziona offline.",
+  "h1": "Modifica foto e immagini nel browser, con livelli",
+  "lead": "Apri una foto, una schermata o un file Photoshop, modificalo con livelli, selezioni, pennelli e strumenti di ritocco e salvalo in PNG, JPEG, WebP, AVIF, TIFF, PSD, GIF, TGA, BMP o ICO.",
+  "fan": [
+    "webp",
+    "png",
+    "jpg",
+    "psd",
+    "heic"
+  ],
+  "glance": [
+    {
+      "label": "Salvati in PNG",
+      "text": "`svg`, `heic`, `heif`, `jxl` e file RAW di fotocamere (`dng`, `cr2`, `cr3`, `nef`, `arw`, `orf`, `rw2`, `raf`) si aprono e Salva scrive un PNG accanto all'originale."
+    },
+    {
+      "label": "Qualità",
+      "text": "Salva con nome in JPEG, WebP o AVIF chiede una qualità da 1 a 100 e mostra le dimensioni risultanti. Parte da 90, o 60 per AVIF."
+    },
+    {
+      "label": "Immagine massima",
+      "text": "4096 px sul lato più lungo. Un'immagine più grande viene ridotta all'apertura."
+    },
+    {
+      "label": "Nuova immagine",
+      "text": "Bianca, 1200 × 800 px."
+    },
+    {
+      "label": "Anche dentro altre app",
+      "text": "**Modifica immagine** su un'immagine nelle app Documento, Foglio di calcolo, Presentazione, Design, Sito web e app e PDF apre lo stesso editor."
+    }
+  ],
+  "features": [
+    {
+      "glyph": "layers",
+      "title": "Livelli, maschere e metodi di fusione",
+      "text": "Aggiungi, duplica, riordina, nascondi e unisci livelli, ciascuno con la sua opacità. I livelli possono avere maschere, 16 metodi di fusione, gruppi e livelli di regolazione."
+    },
+    {
+      "glyph": "lasso",
+      "title": "Selezioni",
+      "text": "Selezione rettangolare, Selezione ellittica, Lazo, Lazo poligonale, Lazo magnetico, Seleziona per colore e Selezione rapida, e Selezione › Seleziona soggetto. Lo strumento Penna disegna un tracciato che diventa selezione, riempimento o traccia. Maiusc aggiunge alla selezione, Alt sottrae."
+    },
+    {
+      "glyph": "brush",
+      "title": "Pennelli e strumenti di pittura",
+      "text": "Pennello, Gomma, Sfumino, Secchiello, Gradiente, Forme, Sfocatura, Nitidezza, Scherma e Brucia. La pressione della penna cambia le dimensioni del pennello."
+    },
+    {
+      "glyph": "bandage",
+      "title": "Ritocca e rimuovi oggetti",
+      "text": "Timbro clone, pennello correttivo, pennello correttivo al volo, Toppa e Riempimento in base al contenuto. Delinea qualcosa e l'area viene riempita usando il resto dell'immagine."
+    },
+    {
+      "glyph": "crop",
+      "title": "Ritaglia, trasforma e deforma",
+      "text": "Ritaglia con proporzioni libere o fisse e raddrizza fino a 45°. Rifletti, ruota di 90°, ridimensiona o trascina i quattro angoli per cambiare prospettiva. La Deformazione a griglia piega l'immagine con una griglia di punti e Filtro › Fluidifica la spinge, torce, contrae ed espande."
+    },
+    {
+      "glyph": "sliders-horizontal",
+      "title": "Regolazioni colore",
+      "text": "Il menu Immagine offre Luminosità/Contrasto, Tonalità/Saturazione, Curve, Livelli, Bilanciamento colore, Bianco e nero, Soglia, Mappa gradiente, Inverti colori e Desatura, con anteprima dal vivo. Quasi tutte funzionano anche come livelli di regolazione modificabili in seguito. Il menu Filtro aggiunge Sfocatura gaussiana, Maschera di contrasto, Aggiungi disturbo, Riduci disturbo ed Pixella."
+    },
+    {
+      "glyph": "scissors",
+      "title": "Rimuovi lo sfondo",
+      "text": "Immagine › Rimuovi sfondo scontorna il soggetto sul tuo dispositivo. I colori mantengono la risoluzione completa."
+    },
+    {
+      "glyph": "type",
+      "title": "Testo",
+      "text": "Fai clic per scrivere con qualsiasi carattere dell'elenco, in ogni dimensione e colore, in grassetto o meno, in orizzontale o dall'alto in basso, con traccia e ombra. Il testo diventa un livello autonomo."
+    },
+    {
+      "glyph": "file-image",
+      "title": "File Photoshop con i loro livelli",
+      "text": "Un PSD si apre con livelli, gruppi, maschere e metodi di fusione e si salva allo stesso modo, includendo l'immagine appiattita."
+    },
+    {
+      "glyph": "images",
+      "title": "Libreria immagini",
+      "text": "File › Apri dalla libreria di immagini cerca nella libreria GladOffice per soggetto, stile o colore e apre un'immagine in una nuova scheda. Immagine › Inserisci dalla libreria di immagini ne aggiunge una come nuovo livello."
+    },
+    {
+      "glyph": "history",
+      "title": "Pannello Cronologia",
+      "text": "Ogni modifica è un passaggio con un nome e vengono conservati gli ultimi 100. Fai clic su un passaggio per tornarvi."
+    },
+    {
+      "glyph": "maximize-2",
+      "title": "Dimensioni e qualità dell'immagine",
+      "text": "Immagine › Dimensione immagine… imposta larghezza e altezza in pixel o percentuale, con Mantieni proporzioni, e ridimensiona ogni livello in un passaggio."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Salvataggio ed esportazione",
+      "list": [
+        {
+          "text": "[PNG](formats/png) mantiene la trasparenza e non perde nulla."
+        },
+        {
+          "text": "[JPEG](formats/jpg) viene scritto su sfondo bianco, perché non supporta la trasparenza, alla qualità scelta in Salva con nome."
+        },
+        {
+          "text": "[AVIF](formats/avif) viene scritto con il codificatore GladOffice in ogni browser, [WebP](formats/webp) con quello del browser."
+        },
+        {
+          "text": "Ogni formato tranne [PSD](formats/psd) salva l'immagine come la vedi, con i livelli appiattiti."
+        },
+        {
+          "text": "[GIF](formats/gif) trasforma ogni livello visibile in un fotogramma di un'animazione ciclica, dal basso verso l'alto, a intervalli di 100 ms. File › Esporta fotogrammi… salva ogni livello come PNG in un unico ZIP."
+        },
+        {
+          "text": "[TIFF](formats/tiff) viene scritto senza compressione, quindi i file sono grandi."
+        },
+        {
+          "text": "[ICO](formats/ico) contiene l'immagine a 16, 32, 48 e 256 px, ogni volta adattata a un quadrato. [BMP](formats/bmp) è a 32 bit e non compresso. TGA è a 32 bit, o 24 bit senza trasparenza, con codifica run-length."
+        }
+      ]
+    },
+    {
+      "h2": "Supporto del browser",
+      "list": [
+        {
+          "text": "HEIC si apre in Safari e in Chrome o Edge su Windows o macOS. Firefox e la maggior parte dei browser Linux non possono aprirlo."
+        },
+        {
+          "text": "WebP viene scritto con il codificatore del browser, presente in Chrome, Edge e Firefox. Safari non ne ha uno, quindi il file contiene dati PNG sotto il nome `.webp`."
+        },
+        {
+          "text": "JPEG XL si apre solo dove il browser lo decodifica, oggi in Safari."
+        }
+      ]
+    },
+    {
+      "h2": "Limiti",
+      "list": [
+        {
+          "text": "L'editor lavora con 8 bit per canale colore. Un PNG, TIFF o PSD a 16 bit si apre a 8 bit."
+        },
+        {
+          "text": "Un'immagine modificata viene salvata solo con i suoi pixel. Dati della fotocamera, posizione e profili colore non vengono scritti. Un'immagine non modificata viene salvata come il file originale."
+        },
+        {
+          "text": "Un WebP, PNG o AVIF animato si apre sul primo fotogramma. Una GIF animata si apre con tutti i fotogrammi, ma i tempi non vengono mantenuti."
+        },
+        {
+          "text": "Un file RAW di fotocamera si apre come immagine di anteprima memorizzata al suo interno, non con i dati RAW completi, e l'editor lo segnala."
+        }
+      ]
+    }
+  ],
+  "comingConversions": [
+    {
+      "text": "L'apertura di immagini OpenEXR e Radiance HDR è in arrivo.",
+      "coming": true
+    }
+  ],
+  "related": [
+    "apps/design",
+    "apps/pdf",
+    "apps/svg"
+  ]
+}

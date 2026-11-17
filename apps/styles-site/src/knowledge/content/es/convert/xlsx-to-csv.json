@@ -1,0 +1,86 @@
+{
+  "title": "Convertir XLSX a CSV gratis, sin subir archivos | GladOffice",
+  "description": "Exporta una hoja Excel a CSV en tu dispositivo. UTF-8 que Excel vuelve a leer, valores como se muestran, sin subir archivos ni cuenta. Pasos y límites.",
+  "h1": "Convertir XLSX a CSV",
+  "lead": "Convierte una hoja de Excel en CSV que importen bases de datos, herramientas de correo y scripts.",
+  "app": "sheet",
+  "why": {
+    "h2": "Por qué convertir XLSX a CSV",
+    "text": "Muchos sistemas solo importan CSV: bases de datos, tiendas, listas de correo, herramientas bancarias y contables y la mayoría de los lenguajes de programación. CSV es texto sencillo que cualquier programa lee, pero solo contiene una tabla de valores."
+  },
+  "steps": [
+    {
+      "title": "Abre tu libro",
+      "text": "Pulsa **Abrir Hoja de cálculo** en esta página y elige Archivo › Abrir… o suelta el `.xlsx` en la ventana."
+    },
+    {
+      "title": "Elige la hoja",
+      "text": "Haz clic en la pestaña de la hoja deseada. CSV contiene una hoja y la exportación toma la activa."
+    },
+    {
+      "title": "Exporta CSV",
+      "text": "Elige Archivo › Exportar CSV… y selecciona dónde guardar `<workbook name>.csv`. El libro sigue abierto como `.xlsx`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Todos los valores tal como los muestra la hoja, con formato numérico aplicado: fechas, monedas y porcentajes se leen como en pantalla."
+    },
+    {
+      "text": "El resultado de cada fórmula, incluso si la hoja muestra fórmulas en lugar de resultados."
+    },
+    {
+      "text": "Texto en cualquier idioma: el archivo es UTF-8 con marca de orden de bytes para que Excel lo lea bien."
+    },
+    {
+      "text": "Comas, comillas y saltos de línea dentro de una celda: ese campo se entrecomilla como lo hace Excel."
+    },
+    {
+      "text": "El propio libro, que la exportación no modifica."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Solo se exporta la hoja activa. Si hay varias, el mensaje de estado nombra la que escribió."
+    },
+    {
+      "text": "Las fórmulas pasan a sus resultados y se omiten formato, celdas combinadas, gráficos e imágenes."
+    },
+    {
+      "text": "El delimitador siempre es coma y las filas terminan con finales de línea Windows (CRLF)."
+    },
+    {
+      "text": "Una hoja cuyo texto supera los 64 millones de caracteres es demasiado grande para exportar y la aplicación lo indica."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Exportar CSV o Guardar como",
+      "paragraphs": [
+        "Archivo › Exportar CSV… escribe una copia y deja abierto tu `.xlsx` para seguir editando el libro. No pregunta antes por fórmulas perdidas porque el menú ya dice CSV.",
+        "Un archivo abierto como `.csv` es distinto: Guardar vuelve a escribir CSV y la aplicación avisa si el libro contiene más que valores. Consulta [CSV a XLSX](convert/csv-to-xlsx)."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "¿Puedo obtener CSV con punto y coma en lugar de comas?",
+      "a": "Exportar CSV siempre usa comas. Normalmente puedes indicar el delimitador al importar en programas que esperan punto y coma. Si sirven tabulaciones, usa Archivo › Exportar TSV…."
+    },
+    {
+      "q": "¿Por qué mis fechas o números se ven distintos en CSV?",
+      "a": "Deberían verse como en pantalla porque la exportación escribe el texto mostrado. Un valor mostrado como `1,234.50` se escribe como `\"1,234.50\"`. Aplica antes un formato numérico sencillo si el otro programa necesita números sin formato."
+    },
+    {
+      "q": "¿Por qué Exportar CSV aún no está disponible en un libro grande?",
+      "a": "Un libro grande carga sus filas en segundo plano. La exportación espera a que se cargue entero y lo indica si lo intentas antes."
+    }
+  ],
+  "related": [
+    "convert/csv-to-xlsx",
+    "convert/xlsx-to-pdf",
+    "convert/xls-to-csv",
+    "convert/ods-to-csv",
+    "convert/csv-to-tsv"
+  ]
+}

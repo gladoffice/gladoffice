@@ -584,7 +584,12 @@ Each distinct icon is drawn once per page: the page refers to it with
 icon of 48 px and up, `ki-fs-epub` the small cut, `ki-fsb-epub` the blank small page of a
 chip, `ki-t-pdf` an app tile, `ki-g-check` a glyph), so ids are unique per page by
 construction; the layout renders the page's body, collects the ids it refers to and writes
-their symbols (`iconSheet`). The icon module keeps its pure functions: `formatIcon` returns a whole inline SVG (the hero
+their symbols (`iconSheet`). What every format icon of a cut shares is drawn once in the
+sheet's `<defs>` (Build and hosting, Page weight): the page outline with its edge paint
+(`ki-s-page-<cut>`), the label band (`ki-s-band-<cut>`), and the flap with its shadow and
+the page's inner hairline as one group (`ki-s-top-<cut>`, the flap's colour from the
+reference); a format's symbol holds only its colours and label, so a chip's blank page is two
+references. The icon module keeps its pure functions: `formatIcon` returns a whole inline SVG (the hero
 art, drawn once, stays inline); `formatIconUse`, `appTileUse` and `glyphUse` return the
 reference.
 
@@ -606,11 +611,32 @@ dir="ltr"`; its canonical address is the English page; it has no `hreflang` line
 - `hreflang` on any page lists English, `x-default` (English) and exactly the languages that
   have a translated file for that page.
 - Traditional Chinese content is generated from Simplified Chinese (`tools/zh-tw.mjs`), never
-  translated.
-- Translation is a later step (a Sonnet translator with `docs/spec/i18n.md`'s glossary);
-  nothing in this spec is translated by the coordinating model. Until then the new interface
-  strings (`navKnowledge` and `src/knowledge/i18n`) hold the English text in every dictionary,
-  which `tools/i18n-untranslated.mjs` lists.
+  translated: each `content/zh/…` file gets a git-ignored `content/zh-TW/…` twin, written
+  with the interface word fixes (the pages name the app's menus and buttons), except that
+  the word for app stays an app (OpenCC's word, never the interface's Apply) and the Slides
+  app takes Taiwan's word for a presentation, as its interface name does (2026-11-17).
+  Acceptance (`tools/tests/zh-tw.test.mjs`): `the Knowledge pages get zh-TW from zh,
+  git-ignored, with the app word kept as an app`.
+- Translation follows AGENTS.md (the interface translator with `docs/spec/i18n.md`'s
+  glossary); nothing in this spec is translated by the coordinating model. The site's own words
+  are one dictionary a language, `src/knowledge/i18n/<lang>.ts`, `satisfies Record<KnowledgeKey,
+  string>` against English, so a missing key is a type error; the zh-TW one is generated from
+  zh like the other interface dictionaries (`OPTIONAL_UI_SOURCES` in `tools/zh-tw.mjs`,
+  git-ignored), with the word for app kept as an app, as on the pages. Every language has one
+  (KT1, 2026-11-17). Acceptance (`apps/styles-site/tests/knowledge-chrome.test.ts`): `every
+  language has the Knowledge interface strings, with English's placeholders and marks`.
+- **App names** in a language are the shell's names in that language (`label_<card>` of
+  `apps/web/src/i18n/<lang>.ts`), on buttons, breadcrumbs, cards and maps, so the page names the
+  app the way the app's Home does. Acceptance: `app names in a language are the shell's names in
+  that language`.
+- **Right to left** (ar, he). The page is `dir="rtl"`; what is Latin and ordered stays left to
+  right inside it: each extension chip and each linked format icon is `dir="ltr"` (so `.pdf`
+  never reads `pdf.`), and inline code is `direction: ltr; unicode-bidi: isolate`. Arrows that
+  point from one format to the other follow the reading direction: the conversion page's big
+  arrow and the small pair arrow are mirrored, so they point at the target, and the breadcrumbs'
+  separators sit on the inline-start side. Acceptance (unit): `chips and linked format icons are
+  left to right`; (E2E, `e2e/styles-site/knowledge.spec.ts`): `a right-to-left page keeps
+  extensions left to right and points the conversion arrow at the target` (2026-11-17).
 
 ## Search engines
 
@@ -660,11 +686,16 @@ dir="ltr"`; its canonical address is the English page; it has no `hreflang` line
   pages × 21 + a few. With about 230 pages that is about 4,900 files; the build prints the
   count and a test refuses more than 9,000.
 - **Page weight.** Landing pages stay light: the typical (median) English format and
-  conversion page under 60 KB of HTML and none over 100 KB (a format that is a hub, such as
-  PDF, lists dozens of conversions), the conversions index (`/conversions`)
+  conversion page under 60 KB of HTML and no English format or conversion page over 100 KB (a
+  format that is a hub, such as PDF, lists dozens of conversions), the conversions index (`/conversions`)
   under 400 KB, and `dist-knowledge/` under 400 MB. The build prints the sizes and the largest
   pages and fails over these numbers; the test `a knowledge page stays under its weight
-budget` checks the built site when it is there. The target for the whole site is 250 MB:
+budget` checks the built site when it is there. The 100 KB line holds for the English pages
+  only (owner decision, 2026-11-17): a translation of the same page in a script that UTF-8
+  writes with two or three bytes a character (Arabic, Hebrew, Hindi, Thai, Chinese, Japanese,
+  Russian) is heavier for the same text, and the PDF format page in those languages is 100 to
+  118 KB while its English page is 98 KB; the site total and the conversions index still count
+  every language. The target for the whole site is 250 MB:
   the main site's chrome (top bar with the logo, About dialog, footer with the logo again,
   the theme and page scripts inline) was about 38 KB of every page, about 230 MB over the
   site's 6,000 files. On 2026-11-14 the site passed its budget (402 MB, the typical
@@ -673,7 +704,11 @@ budget` checks the built site when it is there. The target for the whole site is
   script (6.6 KB) is one content-hashed file, `/_knowledge/site.<hash>.js`, loaded with
   `defer` and cached as immutable, and the logo's wordmark (4.5 KB) is one hidden path that
   the top bar and the footer refer to with `<use>`. The head scripts (the theme, today's
-  palette) stay inline, because they must run before the first paint. The chrome itself is
+  palette) stay inline, because they must run before the first paint. On 2026-11-17 the 21
+  languages took the site to 415.7 MB and the English PDF page to 101 KB; the icon sheet now
+  draws what every format icon of a cut shares once (Icons), the label outlines lose the
+  space before a minus sign, and the chrome's copies drop the main site's hydration markers
+  (`<!--[-->`, `<!---->`: the Knowledge pages never hydrate the chrome). The chrome itself is
   shared with the style site and changes there. Test: `the logo wordmark is drawn once and
 the page script is one cached file`.
 - **Headers.** Its own Worker serves only the Knowledge pages, so `_headers` has one
@@ -743,6 +778,9 @@ Unit (`apps/styles-site/tests/knowledge*.test.ts`):
 - `conversion pages live under /conversions and nothing links to /convert`
 - `no conversion page repeats a boilerplate sentence`
 - `app names are the shell's names`
+- `app names in a language are the shell's names in that language`
+- `every language has the Knowledge interface strings, with English's placeholders and marks`
+- `chips and linked format icons are left to right`
 - `no page text names an internal project or the former product name`
 - `a fallback page has the English canonical and no hreflang of its own`
 - `hreflang lists only the translated languages`
@@ -768,6 +806,7 @@ End to end (`e2e/styles-site/knowledge.spec.ts`, against `dist-knowledge` on a p
 - `an app page's hero fits a 1440 x 900 screen with both columns ending together`
 - `the Open button goes to the app's new link`
 - `a format page links to its apps and conversions`
+- `a right-to-left page keeps extensions left to right and points the conversion arrow at the target`
 - `a conversion page shows steps, kept and changes`
 - `the conversion map highlights a format's targets as links and clears with Escape`
 - `without script the conversion map is hidden and the lists remain`

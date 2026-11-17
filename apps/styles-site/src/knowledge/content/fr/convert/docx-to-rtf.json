@@ -1,0 +1,67 @@
+{
+  "title": "Word DOCX en RTF (texte enrichi) gratuit en ligne | GladOffice",
+  "description": "Enregistrez un DOCX en texte enrichi pour les anciens logiciels, WordPad ou les systèmes exigeant du RTF. Dans votre navigateur, sans envoi ni compte.",
+  "h1": "Convertir DOCX en RTF",
+  "lead": "Enregistrez un document Word en texte enrichi, format accepté par presque tous les traitements de texte et de nombreux anciens systèmes.",
+  "app": "doc",
+  "why": {
+    "h2": "Pourquoi convertir DOCX en RTF",
+    "text": "Certains anciens logiciels, systèmes documentaires et outils médicaux ou juridiques importent le RTF mais pas le DOCX. WordPad et TextEdit ouvrent le RTF, dont la structure textuelle est facile à lire pour d’autres logiciels."
+  },
+  "steps": [
+    {
+      "title": "Ouvrez le fichier Word",
+      "text": "Appuyez sur **Ouvrir Document** sur cette page, puis choisissez Fichier › Ouvrir… ou déposez le fichier `.docx` dans la fenêtre."
+    },
+    {
+      "title": "Enregistrez au format Texte enrichi",
+      "text": "Choisissez Fichier › Enregistrer sous…. Dans **Type de fichier**, sélectionnez Texte enrichi (.rtf), puis l’emplacement. La première fois, le convertisseur télécharge environ 35 MB. RTF n’apparaît que si le convertisseur peut fonctionner dans votre navigateur."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Le texte avec ses polices, tailles, emphases, couleurs, mise en forme des paragraphes et tableaux, tel que LibreOffice l’écrit en RTF."
+    },
+    {
+      "text": "Les images, écrites dans le fichier en texte hexadécimal."
+    },
+    {
+      "text": "Un fichier RTF standard commençant par `{\\rtf`, qui se rouvre avec son texte."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Le RTF est souvent plusieurs fois plus volumineux que le DOCX lorsqu’il contient des images, car il ne les compresse pas."
+    },
+    {
+      "text": "Les fonctions Word récentes que RTF ne sait pas décrire sont simplifiées ou omises, sans être encore répertoriées par le convertisseur."
+    },
+    {
+      "text": "Un fichier Word protégé par mot de passe est enregistré en RTF sans mot de passe."
+    },
+    {
+      "text": "Les macros ne sont pas enregistrées : le RTF ne peut pas en contenir."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "RTF ou texte brut",
+      "paragraphs": [
+        "Si l’autre logiciel n’a besoin que des mots, [DOCX vers TXT](convert/docx-to-txt) produit un fichier plus petit sans convertisseur. Choisissez RTF pour conserver les polices, le gras et les tableaux."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Enregistrer continue-t-il d’écrire du RTF après la conversion ?",
+      "a": "Oui. Après Enregistrer sous, l’onglet modifie le fichier RTF, et chaque enregistrement réécrit du RTF via le convertisseur."
+    }
+  ],
+  "related": [
+    "convert/rtf-to-docx",
+    "convert/docx-to-odt",
+    "convert/docx-to-txt",
+    "formats/rtf",
+    "formats/docx"
+  ]
+}

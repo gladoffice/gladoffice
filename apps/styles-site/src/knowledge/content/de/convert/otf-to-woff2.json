@@ -1,0 +1,56 @@
+{
+  "title": "OTF kostenlos in WOFF2 umwandeln, CFF bleibt | GladOffice",
+  "description": "Wandeln Sie eine OpenType-OTF-Schrift im Browser in eine WOFF2-Webschrift um. CFF-Konturen, Funktionen und variable Achsen bleiben. Kostenlos, ohne Upload.",
+  "h1": "OTF in WOFF2 umwandeln",
+  "lead": "Erstellen Sie eine Webschrift aus einer OpenType-Schrift mit PostScript-Konturen (CFF). Die Konturen werden unverändert in WOFF2 übernommen.",
+  "app": "font",
+  "why": {
+    "h2": "Warum OTF in WOFF2 umwandeln?",
+    "text": "Browser können OTF laden, das Format ist aber unkomprimiert. WOFF2 enthält dieselbe OpenType-Schrift in einem Brotli-Datenstrom, sodass Ihre Seiten schneller laden. Schrifthersteller liefern für den Druck oft OTF; fürs Web brauchen Sie WOFF2."
+  },
+  "steps": [
+    {
+      "title": "Ihre OTF öffnen",
+      "text": "Drücken Sie auf dieser Seite **Schriftart öffnen** und wählen Sie die `.otf`-Datei. Prüfen Sie sie in der Ansicht Muster mit Größen von 12 bis 96 px; bei variablen Schriften gibt es einen Regler je Achse."
+    },
+    {
+      "title": "Als WOFF2 speichern",
+      "text": "Wählen Sie Datei › Speichern unter… und **Web-Schriftart (.woff2)**. Wählen Sie den Speicherort; der Tab bleibt bei der OTF."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Die CFF- oder CFF2-Konturen, unverändert. WOFF2 definiert keine Transformation für CFF, daher verändert kein Encoder sie."
+    },
+    {
+      "text": "OpenType-Layouttabellen (`GSUB`, `GPOS`): Ligaturen, Kerning, Kapitälchen und Alternativzeichen."
+    },
+    {
+      "text": "Die Schriftvariante: Die WOFF2 weist ihren Inhalt als OpenType-CFF-Schrift aus und wird wieder zu einer OTF dekodiert."
+    },
+    {
+      "text": "Namen, Version und Lizenztext."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Die Datei wird mit GladOffice-eigener Brotli-Komprimierung gepackt, die weniger stark komprimiert als Googles Encoder."
+    },
+    {
+      "text": "Alle Glyphen bleiben erhalten: Es wird keine Untermenge gebildet, deshalb bleibt eine Schrift mit vielen Schriftsystemen groß."
+    }
+  ],
+  "related": [
+    "convert/ttf-to-woff2",
+    "convert/woff-to-woff2",
+    "convert/woff2-to-ttf",
+    "formats/otf",
+    "formats/woff2"
+  ],
+  "faq": [
+    {
+      "q": "Funktioniert das mit variablen OTF-Schriften?",
+      "a": "Ja. Die Variationstabellen werden zusammen mit dem Rest kopiert, sodass die Achsen im Browser weiterhin funktionieren."
+    }
+  ]
+}

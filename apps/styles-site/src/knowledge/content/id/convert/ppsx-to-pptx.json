@@ -1,0 +1,75 @@
+{
+  "title": "Ubah PPSX ke PPTX gratis, edit tayangan PowerPoint | GladOffice",
+  "description": "Jadikan tayangan PowerPoint (PPSX) sebagai PPTX yang bisa diedit di browser. Gratis, tanpa unggahan atau akun. Atau edit PPSX dan pertahankan sebagai tayangan.",
+  "h1": "Ubah PPSX ke PPTX",
+  "lead": "PPSX dimulai sebagai tayangan slide di PowerPoint. Buka di GladOffice untuk mengedit, lalu ekspor PPTX yang terbuka di editor.",
+  "app": "slides",
+  "why": {
+    "h2": "Mengapa mengubah PPSX ke PPTX",
+    "text": "PPSX langsung terbuka sebagai tayangan di PowerPoint, yang menghalangi jika ingin memakai kembali atau mengubah slide. PPTX memuat presentasi sama dan terbuka untuk diedit."
+  },
+  "steps": [
+    {
+      "title": "Buka PPSX",
+      "text": "Tekan **Buka Presentasi** di halaman ini, lalu pilih File › Buka… dan pilih berkas. Berkas terbuka di editor, bukan sebagai tayangan."
+    },
+    {
+      "title": "Ekspor PowerPoint",
+      "text": "Pilih File › Ekspor desain. **PowerPoint** adalah format pertama dan sudah terpilih."
+    },
+    {
+      "title": "Simpan PPTX",
+      "text": "Tekan **Ekspor** dan pilih lokasi penyimpanan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Ukuran dan urutan slide, latar, serta kotak teks dengan gaya setiap rentang teks."
+    },
+    {
+      "text": "Gambar beserta pemotongan, pembalikan, dan rotasi, bentuk, serta garis dengan kepala panah."
+    },
+    {
+      "text": "Tautan, animasi masuk, transisi, dan catatan pembicara."
+    },
+    {
+      "text": "Warna dan font tema."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Ekspor menulis paket baru dari slide, sehingga bentuk master dan tata letak menjadi bentuk biasa pada setiap slide."
+    },
+    {
+      "text": "Bentuk dengan teks menjadi grup bentuk dan kotak teks."
+    },
+    {
+      "text": "Apa pun yang tidak bisa ditulis ekspor dihitung dalam pemberitahuan, misalnya \"3 elemen tidak bisa diekspor ke PowerPoint\"."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Mengedit PPSX dan mempertahankan sebagai tayangan",
+      "paragraphs": [
+        "Jika hanya ingin mengubah tayangan, Anda tidak memerlukan PPTX. Edit slide lalu tekan Simpan: berkas tetap `.ppsx`, sehingga masih dimulai sebagai tayangan di PowerPoint, dan slide yang tidak disentuh mempertahankan isi persisnya."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Bisakah saya mengganti nama .ppsx ke .pptx saja?",
+      "a": "PowerPoint biasanya menerimanya, karena isinya sama. GladOffice tidak mengonversi dengan mengganti nama: berkas yang disimpan di sana selalu mempertahankan ekstensi formatnya."
+    },
+    {
+      "q": "Mengapa PPTX tidak ada dalam daftar Simpan Sebagai untuk PPSX?",
+      "a": "Simpan Sebagai mempertahankan jenis asli berkas PowerPoint, ditambah PPT dan ODP melalui konverter. PPTX baru berasal dari File › Ekspor desain › PowerPoint."
+    }
+  ],
+  "related": [
+    "convert/pptx-to-pdf",
+    "convert/ppt-to-pptx",
+    "convert/glad-to-pptx",
+    "formats/ppsx",
+    "formats/pptx"
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "title": "CSV gratis naar Excel XLSX omzetten | GladOffice",
+  "description": "Maak in je browser een Excel-werkmap van CSV. Scheidingsteken en tekenset worden herkend, codes met voorloopnullen blijven behouden. Opent een miljoen rijen.",
+  "h1": "CSV naar XLSX omzetten",
+  "lead": "Open CSV als werkblad, voeg formules, opmaak en grafieken toe en sla het op als Excel-werkmap.",
+  "app": "sheet",
+  "why": {
+    "h2": "Waarom CSV naar XLSX omzetten",
+    "text": "Een CSV-bestand bevat alleen waarden. Zodra je formules, kolombreedtes, kleuren, filters, grafieken of een tweede blad toevoegt, heb je een werkmapformaat nodig om die te bewaren. XLSX is het formaat van Excel en de meeste spreadsheetprogramma's."
+  },
+  "steps": [
+    {
+      "title": "Open je CSV",
+      "text": "Druk op **Spreadsheet openen** op deze pagina, kies Bestand › Openen… of sleep het `.csv`-bestand naar het venster. Scheidingsteken en tekenset worden automatisch herkend."
+    },
+    {
+      "title": "Kies Opslaan als",
+      "text": "Kies Bestand › Opslaan als…. Selecteer Excel-werkmap (.xlsx) in de lijst **Opslaan als type**."
+    },
+    {
+      "title": "Sla de werkmap op",
+      "text": "Kies waar je het opslaat. Het tabblad opent opnieuw op de nieuwe `.xlsx` en latere opslagacties gaan daarheen."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Elke rij tot 1,048,576 en elke kolom tot 16,384, net als in Excel."
+    },
+    {
+      "text": "Codes met voorloopnullen (`007`), waarden met een `+`-teken en gehele getallen met meer dan 15 cijfers, die tekst blijven in plaats van getallen te worden."
+    },
+    {
+      "text": "Gewone getallen, inclusief decimalen en exponenten zoals `1.5e3`, die getallen worden waarmee je kunt rekenen."
+    },
+    {
+      "text": "Tekst in oudere Chinese, Japanse, Koreaanse en West-Europese tekensets, ingelezen als Unicode."
+    },
+    {
+      "text": "Velden tussen aanhalingstekens met komma's of regeleinden erin."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Datums worden als tekst gelezen, niet als datums, zodat ze exact hun oorspronkelijke vorm behouden."
+    },
+    {
+      "text": "Rijen na 1,048,576 en kolommen na 16,384 worden niet geopend. De app meldt dit bij het openen."
+    },
+    {
+      "text": "Getalnotaties uit andere regio's, zoals `1.234,5`, blijven tekst."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Als je een CSV opslaat die nu meer bevat",
+      "paragraphs": [
+        "Als je een `.csv` bewerkt en op Opslaan drukt, schrijft de app opnieuw CSV. Heeft het blad formules, opmaak of meer bladen, dan vraagt een dialoogvenster eerst: **Opslaan als CSV** bewaart alleen de waarden, **Opslaan als .xlsx** bewaart een werkmap en opent het tabblad daarop opnieuw.",
+        "Wil je altijd CSV, vink dan **Niet opnieuw vragen** in dat dialoogvenster aan."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Hoe groot mag de CSV zijn die ik omzet?",
+      "a": "Maximaal 1,048,576 rijen per blad. Ter indicatie: een CSV van 45 MB met een miljoen rijen toonde in Chrome na 6 tot 8 seconden de eerste cellen en kon worden opgeslagen en heropend."
+    },
+    {
+      "q": "Kan ik in plaats daarvan CSV aan een bestaande werkmap toevoegen?",
+      "a": "Ja. Selecteer in de werkmap een cel en kies Gegevens › Uit tekst/CSV. Dat importeert maximaal 50,000 cellen op de selectie."
+    }
+  ],
+  "related": [
+    "convert/xlsx-to-csv",
+    "convert/tsv-to-xlsx",
+    "convert/csv-to-pdf",
+    "convert/csv-to-tsv",
+    "formats/csv"
+  ]
+}

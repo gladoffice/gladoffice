@@ -1,0 +1,60 @@
+{
+  "title": "WOFF2 kostenlos in TTF umwandeln und installieren | GladOffice",
+  "description": "Wandeln Sie WOFF2 wieder in eine TTF oder OTF zum Installieren unter Windows, macOS oder Linux um. Im Browser dekodiert. Kostenlos, ohne Upload oder Konto.",
+  "h1": "WOFF2 in TTF umwandeln",
+  "lead": "Entpacken Sie eine WOFF2-Webschrift in die enthaltene Desktop-Schrift, damit Sie sie installieren und in anderen Programmen verwenden können.",
+  "app": "font",
+  "why": {
+    "h2": "Warum WOFF2 in TTF umwandeln?",
+    "text": "Betriebssysteme installieren keine WOFF2-Dateien, und die meisten Desktop-Programme können sie nicht verwenden. Durch Entpacken erhalten Sie die TrueType- oder OpenType-Schrift, die ein Computer installieren kann."
+  },
+  "steps": [
+    {
+      "title": "Ihre WOFF2 öffnen",
+      "text": "Drücken Sie auf dieser Seite **Schriftart öffnen** und wählen Sie die `.woff2`-Datei. GladOffices WOFF2-Decoder wird mitgeladen, dann öffnet sich die Ansicht Info der Schrift."
+    },
+    {
+      "title": "Als TTF speichern",
+      "text": "Wählen Sie Datei › Speichern unter… und **TrueType-Schrift (.ttf)**. Hat die Schrift CFF-Konturen, lautet die Auswahl stattdessen **OpenType-Schrift (.otf)**."
+    },
+    {
+      "title": "Die Schrift installieren",
+      "text": "Wählen Sie den Speicherort und installieren Sie die gespeicherte Datei mit der Schriftverwaltung Ihres Systems."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Die Konturen jeder Glyphe. Transformierte `glyf`- und `loca`-Tabellen werden gemäß WOFF2-Spezifikation rekonstruiert."
+    },
+    {
+      "text": "Alle anderen Tabellen: Namen, Lizenz, Kerning, OpenType-Funktionen, Hinting und Daten variabler Schriften."
+    },
+    {
+      "text": "Der Konturtyp: Eine TrueType-Schrift ergibt TTF, eine CFF-Schrift OTF."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Die Datei ist größer, da TTF unkomprimiert ist."
+    },
+    {
+      "text": "Rekonstruierte `glyf`- und `loca`-Tabellen können sich in ihren Bytes von der Ausgangsschrift der WOFF2 unterscheiden, obwohl sie dieselben Formen zeichnen."
+    },
+    {
+      "text": "Eine WOFF2, die die optionale `hmtx`-Transformation verwendet oder eine Schriftsammlung enthält, lässt sich nicht öffnen."
+    }
+  ],
+  "related": [
+    "convert/woff-to-ttf",
+    "convert/ttf-to-woff2",
+    "formats/woff2",
+    "formats/ttf",
+    "formats/otf"
+  ],
+  "faq": [
+    {
+      "q": "Darf ich eine Webschrift installieren?",
+      "a": "Das hängt von ihrer Lizenz ab. Viele Open-Source-Schriften erlauben es, manche kommerziellen Webschriftlizenzen nicht. Die App Schriftart zeigt den Lizenztext in der Ansicht Info."
+    }
+  ]
+}

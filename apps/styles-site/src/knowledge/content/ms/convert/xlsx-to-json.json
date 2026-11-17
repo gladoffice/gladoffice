@@ -1,0 +1,78 @@
+{
+  "title": "Tukar Excel XLSX kepada JSON percuma dalam pelayar | GladOffice",
+  "description": "Simpan helaian Excel sebagai tatasusunan JSON berkunci baris pertama. Hasil formula dan nombor berjenis, tanpa muat naik atau akaun. Langkah dan had.",
+  "h1": "Tukar XLSX kepada JSON",
+  "lead": "Tukar helaian buku kerja Excel kepada tatasusunan JSON dengan satu objek setiap baris, sedia untuk aplikasi web atau skrip.",
+  "app": "sheet",
+  "why": {
+    "h2": "Mengapa tukar XLSX kepada JSON",
+    "text": "Senarai dalam Excel sering digunakan dalam kod: senarai produk, terjemahan, data ujian dan tetapan. Program membaca JSON terus, tetapi fail `.xlsx` memerlukan pustaka hamparan untuk dibaca."
+  },
+  "steps": [
+    {
+      "title": "Buka buku kerja anda",
+      "text": "Tekan **Buka Hamparan** pada halaman ini, kemudian pilih Fail › Buka… atau lepaskan fail `.xlsx` pada tetingkap, lalu klik tab helaian yang dikehendaki. JSON menyimpan satu helaian, iaitu yang aktif."
+    },
+    {
+      "title": "Simpan sebagai JSON",
+      "text": "Pilih Fail › Simpan Sebagai… dan pilih **JSON (.json)** dalam senarai **Simpan sebagai jenis**."
+    },
+    {
+      "title": "Sahkan dan simpan",
+      "text": "Jika buku kerja mempunyai formula, pemformatan atau helaian lain, dialog bertanya dahulu: tekan **Simpan sebagai JSON**. Kemudian pilih tempat simpanan. JSON ditulis sebagai fail baharu; tab kekal pada buku kerja."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Satu objek setiap baris julat digunakan, berkunci teks baris pertama."
+    },
+    {
+      "text": "Hasil setiap formula, walaupun helaian memaparkan formula dan bukannya hasil."
+    },
+    {
+      "text": "Nombor sebagai nombor JSON dan BENAR serta PALSU sebagai `true` dan `false`."
+    },
+    {
+      "text": "Teks dalam sebarang bahasa, ditulis sebagai UTF-8."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Hanya helaian aktif disimpan. Pemformatan, sel bercantum, carta, imej dan formula sendiri ditinggalkan."
+    },
+    {
+      "text": "Nombor disimpan sebagai nilainya, bukan seperti dipaparkan sel: `95.5%` menjadi `0.955`, dan `1,200` menjadi `1200`."
+    },
+    {
+      "text": "Tarikh ialah nombor dalam hamparan, jadi disimpan sebagai nombor itu, iaitu kiraan hari yang digunakan Excel."
+    },
+    {
+      "text": "Sel kosong ditinggalkan daripada objeknya, dan baris kosong menjadi `{}`. Tajuk kosong dinamakan mengikut huruf lajur, tajuk berulang dinomborkan (`Name 2`)."
+    },
+    {
+      "text": "Helaian yang JSON-nya akan melebihi 64 juta aksara tidak disimpan, dan aplikasi menyatakan ia terlalu besar."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Mengapa Simpan sebagai JSON belum tersedia pada buku kerja besar?",
+      "a": "Buku kerja besar memuatkan baris di latar belakang. Simpan sebagai JSON menunggu sehingga seluruh buku kerja dimuatkan dan memaklumkannya jika anda mencuba lebih awal."
+    },
+    {
+      "q": "Bolehkah saya menyunting JSON sebagai jadual dan menyimpannya semula?",
+      "a": "Ya. Buka `.json` dengan Fail › Buka dengan › Hamparan; ia dibuka sebagai helaian, dan Simpan menulis JSON semula."
+    },
+    {
+      "q": "Apakah maksud dialog sebelum menyimpan?",
+      "a": "Ia memberi amaran bahawa JSON hanya mengekalkan nilai helaian semasa. **Simpan sebagai .xlsx** mengekalkan buku kerja, dan **Jangan tanya lagi** mematikan amaran."
+    }
+  ],
+  "related": [
+    "convert/json-to-xlsx",
+    "convert/xlsx-to-csv",
+    "convert/xlsx-to-html",
+    "convert/csv-to-json",
+    "formats/xlsx",
+    "formats/json"
+  ]
+}

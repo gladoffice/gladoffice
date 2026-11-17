@@ -1,0 +1,58 @@
+{
+  "title": "AVIF gratis naar PNG omzetten met transparantie | GladOffice",
+  "description": "Zet AVIF op je eigen apparaat om naar verliesvrije PNG met transparante achtergrond. Gratis, zonder account. Browserondersteuning, HDR en andere wijzigingen.",
+  "h1": "AVIF naar PNG omzetten",
+  "lead": "Maak van een AVIF-afbeelding een PNG die zijn transparantie behoudt en bijna overal opent.",
+  "app": "image",
+  "why": {
+    "h2": "Waarom AVIF naar PNG omzetten",
+    "text": "AVIF-afbeeldingen en vrijstaande beelden van websites hebben vaak een transparante achtergrond. PNG behoudt die, is verliesvrij en opent in beeldbewerkers, kantoorprogramma's en ontwerptools die AVIF nog niet lezen."
+  },
+  "steps": [
+    {
+      "title": "Open het AVIF-bestand",
+      "text": "Druk op **Afbeelding openen** op deze pagina, kies Bestand › Openen… en selecteer het `.avif`-bestand. Transparante gebieden verschijnen op een dambordpatroon."
+    },
+    {
+      "title": "Opslaan als PNG",
+      "text": "Kies Bestand › Opslaan als…, selecteer **PNG-afbeelding (.png)** bij **Opslaan als type** en kies waar je het opslaat."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Transparantie, inclusief zachte randen."
+    },
+    {
+      "text": "Elke pixel zoals je browser die decodeert, zonder verder verlies."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Kleuren blijven behouden met 8 bits per kanaal. Een 10-bits, 12-bits of HDR-AVIF verliest dus zijn extra kleurdiepte en helderheidsbereik."
+    },
+    {
+      "text": "Van een geanimeerde AVIF wordt alleen het eerste frame geopend."
+    },
+    {
+      "text": "De PNG is vele malen groter dan de AVIF, vooral bij foto's."
+    },
+    {
+      "text": "Metadata in de AVIF (EXIF, XMP) worden niet gekopieerd."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Als je browser AVIF niet kan openen",
+      "paragraphs": [
+        "De app Afbeelding gebruikt de AVIF-decoder van je browser. Actuele Chrome, Edge, Firefox en Safari hebben er een; in een oudere browser opent het bestand niet. GladOffice levert wel een eigen AVIF-encoder mee, dus opslaan als AVIF werkt overal."
+      ]
+    }
+  ],
+  "related": [
+    "convert/avif-to-jpg",
+    "convert/png-to-avif",
+    "convert/webp-to-png",
+    "formats/avif",
+    "formats/png"
+  ]
+}

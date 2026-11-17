@@ -1,0 +1,85 @@
+{
+  "title": "Ubah MXL ke MusicXML gratis di browser | GladOffice",
+  "description": "Jadikan partitur .mxl terkompresi sebagai .musicxml biasa di browser. Lihat bagian yang ditulis ulang dan cara mendapatkan XML asli tanpa perubahan.",
+  "h1": "Ubah MXL ke MusicXML",
+  "lead": "Jadikan partitur `.mxl` terkompresi sebagai `.musicxml` tanpa kompresi. GladOffice membaca partitur, memungkinkan Anda memeriksa atau mengedit, lalu menulisnya sebagai MusicXML 4.0.",
+  "app": "music",
+  "why": {
+    "h2": "Mengapa mengubah MXL ke MusicXML",
+    "text": "Sebagian program dan skrip hanya membaca MusicXML tanpa kompresi. Berkas `.musicxml` biasa juga bisa dibuka di editor teks, dibandingkan baris demi baris, atau disimpan dalam kontrol versi."
+  },
+  "steps": [
+    {
+      "title": "Buka berkas MXL",
+      "text": "Tekan **Buka Musik & partitur** di halaman ini, lalu pilih File › Buka… dan pilih berkas `.mxl`. Aplikasi menguraikannya dan membaca partitur yang disebut dalam `container.xml`."
+    },
+    {
+      "title": "Periksa laporan",
+      "text": "**Laporan konversi** mencantumkan hal yang tidak bisa dibawa aplikasi, seperti penjarian."
+    },
+    {
+      "title": "Ekspor MusicXML",
+      "text": "Pilih File › Ekspor › MusicXML…. Berkas disimpan dengan ekstensi `.musicxml`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Setiap not, tanda istirahat, suara, ikatan nada, tuplet, dan not hias."
+    },
+    {
+      "text": "Pengulangan, akhiran, dan lompatan, dinamika, slur, ornamen, tremolo, garis oktaf, tanda pedal, kata, dan tanda latihan."
+    },
+    {
+      "text": "Lirik beserta bait, suku kata, dan garis pemanjangnya."
+    },
+    {
+      "text": "Judul, komponis, dan nama setiap bagian."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Berkas ditulis ulang sebagai MusicXML 4.0, bukan disalin keluar dari arsip."
+    },
+    {
+      "text": "Tata letak halaman, pemisah sistem, arah tangkai, balok penghubung, font, warna, dan tanda kunci asli tidak ditulis kembali."
+    },
+    {
+      "text": "Bagian dengan beberapa paranada, seperti piano, kembali sebagai satu bagian per paranada."
+    },
+    {
+      "text": "Not tuts hitam ditulis sebagai kres, sehingga B mol menjadi A kres."
+    },
+    {
+      "text": "Penjarian, glissando, dan tanda lain yang tidak dimuat aplikasi dihilangkan."
+    },
+    {
+      "text": "Gambar dan berkas tambahan lain dalam arsip tidak dipertahankan."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Jika memerlukan XML persis apa adanya",
+      "paragraphs": [
+        "`.mxl` adalah arsip ZIP. Untuk mendapatkan MusicXML asli tanpa perubahan, ganti nama salinan menjadi `.zip`, buka, lalu ambil berkas partitur yang disebut `META-INF/container.xml`. [Aplikasi Arsip](apps/archive) bisa membuka ZIP.",
+        "Konversi dengan GladOffice ketika ingin memainkan, memeriksa, atau mengedit partitur dahulu, atau jika memerlukan MusicXML 4.0 yang bersih."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Mengapa MusicXML jauh lebih besar?",
+      "a": "MusicXML adalah XML yang panjang, dan MXL adalah XML tersebut yang dikompresi dalam arsip ZIP. Berkas tanpa kompresi sering beberapa kali lebih besar."
+    },
+    {
+      "q": "Mengapa MXL tidak bisa dibuka?",
+      "a": "Aplikasi menolak arsip tanpa `META-INF/container.xml`, arsip yang partitur rujukannya hilang, dan arsip yang akan terurai ke ukuran tidak aman. Coba ekspor partitur lagi dari programnya."
+    }
+  ],
+  "related": [
+    "convert/musicxml-to-pdf",
+    "convert/musicxml-to-mid",
+    "convert/musicxml-to-abc",
+    "formats/mxl",
+    "formats/musicxml"
+  ]
+}

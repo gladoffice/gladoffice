@@ -1,0 +1,79 @@
+{
+  "title": "CSV na Excel XLSX zdarma, úvodní nuly zůstanou | GladOffice",
+  "description": "Převeďte CSV na sešit Excel v prohlížeči. Zjistí oddělovač i znakovou sadu, zachová kódy s úvodními nulami a otevře milion řádků.",
+  "h1": "Převod CSV na XLSX",
+  "lead": "Otevřete CSV jako list, přidejte vzorce, formátování a grafy a uložte jej jako sešit Excel.",
+  "app": "sheet",
+  "why": {
+    "h2": "Proč převádět CSV na XLSX",
+    "text": "CSV obsahuje jen hodnoty. Jakmile přidáte vzorce, šířky sloupců, barvy, filtry, grafy či druhý list, potřebujete formát sešitu. XLSX používá Excel a většina tabulkových programů."
+  },
+  "steps": [
+    {
+      "title": "Otevřete CSV",
+      "text": "Stiskněte **Otevřít Tabulku** na této stránce, zvolte Soubor › Otevřít… nebo přetáhněte `.csv` do okna. Oddělovač a znaková sada se zjistí automaticky."
+    },
+    {
+      "title": "Zvolte Uložit jako",
+      "text": "Zvolte Soubor › Uložit jako…. V seznamu **Uložit jako typ** vyberte Sešit Excelu (.xlsx)."
+    },
+    {
+      "title": "Uložte sešit",
+      "text": "Vyberte místo uložení. Karta znovu otevře nový `.xlsx` a další ukládání směřuje tam."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Každý řádek až do 1 048 576 a každý sloupec až do 16 384, stejně jako v Excelu."
+    },
+    {
+      "text": "Kódy s úvodními nulami (`007`), hodnoty se znaménkem `+` a celá čísla delší než 15 číslic, která zůstanou textem místo převodu na čísla."
+    },
+    {
+      "text": "Běžná čísla včetně desetinných a exponentů jako `1.5e3`, která se změní na čísla pro výpočty."
+    },
+    {
+      "text": "Text ve starších čínských, japonských, korejských a západoevropských znakových sadách načtený do Unicode."
+    },
+    {
+      "text": "Pole v uvozovkách obsahující čárky či konce řádků."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Data se čtou jako text, ne jako datum, takže zachovají přesný tvar ze souboru."
+    },
+    {
+      "text": "Řádky za 1 048 576 a sloupce za 16 384 se neotevřou; aplikace to oznámí při otevření."
+    },
+    {
+      "text": "Číselné formáty jiných oblastí, například `1.234,5`, zůstanou textem."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Když ukládáte CSV, které už obsahuje více",
+      "paragraphs": [
+        "Pokud upravíte `.csv` a stisknete Uložit, aplikace znovu zapíše CSV. Má-li list vzorce, formátování či další listy, nejprve se zeptá: **Uložit jako CSV** zachová jen hodnoty, **Uložit jako .xlsx** uloží sešit a znovu jej otevře na kartě.",
+        "Pokud vždy chcete CSV, zaškrtněte v dialogu **Znovu se neptat**."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Jak velký CSV mohu převést?",
+      "a": "Až 1 048 576 řádků na list. Pro představu: CSV o 45 MB s milionem řádků ukázal v Chrome první buňky za 6 až 8 sekund a podařilo se jej uložit i znovu otevřít."
+    },
+    {
+      "q": "Mohu místo toho přidat CSV do existujícího sešitu?",
+      "a": "Ano. V sešitu vyberte buňku a zvolte Data › Z textu/CSV. Importuje až 50 000 buněk na místo výběru."
+    }
+  ],
+  "related": [
+    "convert/xlsx-to-csv",
+    "convert/tsv-to-xlsx",
+    "convert/csv-to-pdf",
+    "convert/csv-to-tsv",
+    "formats/csv"
+  ]
+}

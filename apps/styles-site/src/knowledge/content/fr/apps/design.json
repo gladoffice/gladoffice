@@ -1,0 +1,114 @@
+{
+  "title": "Création gratuite d’affiches et de publications | GladOffice",
+  "description": "Créez publications, flyers, affiches, CV et invitations avec des modèles. Exportez en PNG, JPG, PDF, SVG ou vidéo. Sans téléversement ni compte.",
+  "h1": "Créez publications, affiches et flyers dans votre navigateur",
+  "lead": "Partez d’un modèle ou d’une page vierge, placez textes, images, formes et graphiques, puis exportez en image, PDF, SVG ou vidéo.",
+  "fan": [
+    "svg",
+    "png",
+    "glad",
+    "jpg",
+    "pdf"
+  ],
+  "glance": [
+    {
+      "label": "Exportations",
+      "text": "PNG, JPG, PDF, SVG, HTML, vidéo (MP4 ou WebM), GIF animé, PowerPoint (`.pptx`) et Word (`.docx`), via Fichier › Exporter le design ou le bouton **Exporter**"
+    },
+    {
+      "label": "Taille des images",
+      "text": "1x, 2x ou 3x la taille de la page ; le PNG peut avoir un fond transparent"
+    },
+    {
+      "label": "Modèles",
+      "text": "Des modèles prêts à l’emploi pour publications, stories, flyers, affiches, CV, logos, invitations, cartes et autres ; la carte Design de l’accueil indique leur nombre"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "layout-template",
+      "title": "Des modèles dans chaque langue",
+      "text": "Recherchez les modèles par sujet, occasion ou style dans les 21 langues de l’interface. Un modèle appliqué à une création conserve vos propres textes et images."
+    },
+    {
+      "glyph": "scaling",
+      "title": "Redimensionnez librement",
+      "text": "Fichier › Redimensionner le design change le format d’une page, par exemple d’une publication carrée en story."
+    },
+    {
+      "glyph": "table",
+      "title": "Création en série depuis un tableau",
+      "text": "Saisissez des champs comme `{{Name}}` dans la page, collez ou chargez un CSV et obtenez une page remplie par ligne, jusqu’à 500 lignes. Utile pour les badges, certificats et cartes."
+    },
+    {
+      "glyph": "image-minus",
+      "title": "Supprimez le fond d’une image",
+      "text": "**Supprimer l’arrière-plan**, dans la barre d’outils de l’image ou son menu contextuel, détoure le sujet d’une photo sur votre appareil."
+    },
+    {
+      "glyph": "images",
+      "title": "Bibliothèque d’images, icônes et codes QR",
+      "text": "Remplacez une image depuis la bibliothèque intégrée, ajoutez des icônes ou un code QR contenant un lien ou du texte."
+    },
+    {
+      "glyph": "chart-column",
+      "title": "Graphiques et tableaux",
+      "text": "Insérez des graphiques et tableaux, et modifiez les valeurs d’un graphique avec **Modifier les données**."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Animation et vidéo",
+      "text": "Animez les éléments, puis exportez la création en vidéo MP4 ou WebM ou en GIF animé, en 720p, 1080p ou à la taille de la page."
+    },
+    {
+      "glyph": "pen-tool",
+      "title": "Dessinez et modifiez des formes",
+      "text": "Dessinez au stylo ou au surligneur, puis modifiez les remplissages, contours, ombres, dégradés et textures."
+    },
+    {
+      "glyph": "layers",
+      "title": "Calques et groupes",
+      "text": "Le panneau Calques liste tous les éléments. Groupez, dissociez et sélectionnez à l’intérieur des groupes."
+    },
+    {
+      "glyph": "file-code",
+      "title": "Exportation SVG modifiable",
+      "text": "L’exportation SVG écrit les formes comme des tracés et le texte comme du vrai texte."
+    },
+    {
+      "glyph": "type",
+      "title": "Des polices sur chaque ordinateur",
+      "text": "La liste propose les polices GladOffice, servies depuis notre propre site, et celles de votre appareil. Les modèles n’utilisent que les polices GladOffice pour un rendu identique sur tous les ordinateurs."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Enregistrement et exportation",
+      "paragraphs": [
+        "Chaque page devient une page PDF dimensionnée à 144 pixels par pouce. Le texte reste sélectionnable dans sa police si celle-ci peut être incorporée ; sinon, il fait partie de l’image de la page et un avis nomme la police. Les liens restent cliquables.",
+        "Les exportations HTML et SVG incorporent les fichiers de police nécessaires."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Puis-je utiliser les modèles à des fins commerciales ?",
+      "a": "Oui. Les œuvres créées avec les modèles, images et icônes GladOffice ne nécessitent aucune attribution, y compris pour un usage commercial."
+    },
+    {
+      "q": "Puis-je copier une création sous forme d’image ?",
+      "a": "Oui. La boîte de dialogue Exporter propose **Copier cette page en image** pour PNG et JPG, afin de coller la page dans une autre application."
+    },
+    {
+      "q": "Puis-je exporter toutes les pages à la fois ?",
+      "a": "Oui. Choisissez **Tout** sous Pages. Un PDF contient toutes les pages ; PNG et JPG produisent un ZIP d’images numérotées, et SVG un ZIP de pages."
+    }
+  ],
+  "related": [
+    "apps/site",
+    "apps/slides",
+    "apps/image",
+    "apps/svg",
+    "apps/movie"
+  ]
+}

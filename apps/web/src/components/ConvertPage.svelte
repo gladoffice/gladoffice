@@ -10,8 +10,15 @@
   import { allTargetExtensions, conversions } from '@gladoffice/platform/conversions'
   import type { ConversionCategory } from '@gladoffice/platform/conversions'
   import { nextPaint } from '@gladoffice/platform/yield-to-main'
+  import {
+    EXPORT_OPTIONS,
+    exportDefaults,
+    exportSettingsFor,
+    type ExportOptionGroup,
+    type ExportSettings,
+  } from '@gladoffice/platform/export-settings'
   import { plainClick } from '@gladoffice/ui/plain-click'
-  import { gladKind } from '../file-kind'
+  import { gladExportKind } from '../file-kind'
   import { icon } from '../icons'
   import { t } from '../i18n/runtime.svelte'
   import { ui } from '../lib/ui.svelte'
@@ -117,7 +124,30 @@
     if (bitrateTarget) bitrate = untrack(() => options.bitrate?.start)
   })
 
+  // Settings (10.7): a former dialog export's options, each group from its start values
+  const groupNames: Record<ExportOptionGroup, () => string> = {
+    video: () => t('convertVideo'),
+    gif: () => t('convertGif'),
+    images: () => t('convertPageImages'),
+    epub: () => t('convertEpub'),
+  }
+  const videoQualityNames = {
+    medium: () => t('convertQualityMedium'),
+    high: () => t('convertQualityHigh'),
+    'very-high': () => t('convertQualityVeryHigh'),
+  }
+  let exportChoices = $state(
+    Object.fromEntries(
+      (Object.keys(EXPORT_OPTIONS) as ExportOptionGroup[]).map((group) => [
+        group,
+        exportDefaults(group),
+      ]),
+    ) as Record<ExportOptionGroup, ExportSettings>,
+  )
+
   let running = $state(false)
+  /** the running file's export progress in percent, when the export reports one */
+  let filePercent = $state<number>()
   let progress = $state<{ current: number; total: number; name: string }>()
   let skipped = $state.raw<{ name: string; reason: string }[]>([])
   let status = $state('')
@@ -156,7 +186,7 @@
         listFile(
           file,
           /\.glad$/i.test(file.name)
-            ? gladKind(new Uint8Array(await file.arrayBuffer()))
+            ? gladExportKind(new Uint8Array(await file.arrayBuffer()))
             : undefined,
         ),
       ),
@@ -202,6 +232,11 @@
       }),
       ...(options.pdfPage && { pdf: { pageSize, margin: Math.max(0, Number(margin) || 0) } }),
       ...(options.bitrate && bitrate && { bitrate }),
+      ...(options.groups.length > 0 && {
+        export: Object.fromEntries(
+          options.groups.map((group) => [group, exportSettingsFor(group, exportChoices[group])]),
+        ),
+      }),
     }
   }
 
@@ -223,7 +258,12 @@
       const result = await runner.convertFiles(todo, {
         signal,
         settings: settings(),
-        progress: (current, total, name) => (progress = { current, total, name }),
+        progress: (current, total, name) => {
+          progress = { current, total, name }
+          filePercent = undefined
+        },
+        fileProgress: (done, total) =>
+          (filePercent = total ? Math.min(100, Math.round((done / total) * 100)) : undefined),
       })
       skipped = [...left, ...result.skipped]
       if (result.canceled || signal.aborted) {
@@ -237,6 +277,7 @@
     } finally {
       running = false
       progress = undefined
+      filePercent = undefined
       controller = undefined
     }
   }
@@ -436,10 +477,107 @@
       </fieldset>
     {/if}
 
+    {#if options.groups.length}
+      <details class="convert-settings" data-convert-settings>
+        <summary>{t('convertSettings')}</summary>
+        <fieldset disabled={running}>
+          {#each options.groups as group (group)}
+            <fieldset class="convert-group" data-convert-group={group}>
+              <legend>{groupNames[group]()}</legend>
+              {#if group === 'video'}
+                <label class="convert-field"
+                  ><span>{t('convertResolution')}</span>
+                  <select
+                    bind:value={exportChoices.video.resolution}
+                    data-convert-setting="video.resolution"
+                  >
+                    {#each EXPORT_OPTIONS.video.resolution.choices as choice (choice)}
+                      <option value={choice}>{choice}p</option>
+                    {/each}
+                  </select></label
+                >
+                <label class="convert-field"
+                  ><span>{t('convertFrameRate')}</span>
+                  <select bind:value={exportChoices.video.fps} data-convert-setting="video.fps">
+                    {#each EXPORT_OPTIONS.video.fps.choices as choice (choice)}
+                      <option value={choice}>{t('convertFps', { n: choice })}</option>
+                    {/each}
+                  </select></label
+                >
+                <label class="convert-field"
+                  ><span>{t('convertQuality')}</span>
+                  <select
+                    bind:value={exportChoices.video.videoQuality}
+                    data-convert-setting="video.videoQuality"
+                  >
+                    {#each EXPORT_OPTIONS.video.videoQuality.choices as choice (choice)}
+                      <option value={choice}>{videoQualityNames[choice]()}</option>
+                    {/each}
+                  </select></label
+                >
+              {:else if group === 'gif'}
+                <label class="convert-field"
+                  ><span>{t('convertWidth')}</span>
+                  <select bind:value={exportChoices.gif.width} data-convert-setting="gif.width">
+                    {#each EXPORT_OPTIONS.gif.width.choices as choice (choice)}
+                      <option value={choice}>{t('convertPixels', { n: choice })}</option>
+                    {/each}
+                  </select></label
+                >
+                <label class="convert-field"
+                  ><span>{t('convertFrameRate')}</span>
+                  <select bind:value={exportChoices.gif.fps} data-convert-setting="gif.fps">
+                    {#each EXPORT_OPTIONS.gif.fps.choices as choice (choice)}
+                      <option value={choice}>{t('convertFps', { n: choice })}</option>
+                    {/each}
+                  </select></label
+                >
+              {:else if group === 'images'}
+                <label class="convert-field"
+                  ><span>{t('convertQuality')}</span>
+                  <input
+                    type="number"
+                    min={EXPORT_OPTIONS.images.quality.min}
+                    max={EXPORT_OPTIONS.images.quality.max}
+                    bind:value={exportChoices.images.quality}
+                    data-convert-setting="images.quality"
+                  /></label
+                >
+                <label class="convert-field"
+                  ><span>{t('convertScale')}</span>
+                  <select
+                    bind:value={exportChoices.images.scale}
+                    data-convert-setting="images.scale"
+                  >
+                    {#each EXPORT_OPTIONS.images.scale.choices as choice (choice)}
+                      <option value={choice}>{choice}×</option>
+                    {/each}
+                  </select></label
+                >
+              {:else}
+                <label
+                  ><input
+                    type="checkbox"
+                    bind:checked={exportChoices.epub.toc}
+                    data-convert-setting="epub.toc"
+                  />{t('convertToc')}</label
+                >
+              {/if}
+            </fieldset>
+          {/each}
+        </fieldset>
+      </details>
+    {/if}
+
     {#if progress}
       <p class="convert-status" aria-live="polite" data-convert-progress>
         {t('convertProgress', progress)}
       </p>
+      {#if filePercent !== undefined}
+        <p class="convert-status" data-convert-file-progress>
+          {t('convertFilePercent', { percent: filePercent })}
+        </p>
+      {/if}
     {/if}
     {#if status}
       <p class="convert-status" role="status">{status}</p>
@@ -532,10 +670,6 @@
     outline: 2px solid var(--accent);
     outline-offset: 2px;
   }
-  .convert-button:disabled {
-    cursor: default;
-    opacity: 0.6;
-  }
   .convert-files {
     align-self: stretch;
     margin: 0;
@@ -620,8 +754,27 @@
     font: inherit;
   }
   input[type='radio'],
-  input[type='range'] {
+  input[type='range'],
+  input[type='checkbox'] {
     cursor: pointer;
+  }
+  .convert-settings {
+    align-self: stretch;
+  }
+  .convert-settings summary {
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .convert-settings summary:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .convert-settings > fieldset {
+    gap: 12px;
+    margin-top: 8px;
+  }
+  .convert-group legend {
+    font-weight: 500;
   }
   .convert-sub {
     padding-inline-start: 104px;

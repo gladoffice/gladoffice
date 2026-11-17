@@ -1,0 +1,74 @@
+{
+  "title": "MOV na MP4 zdarma, bez nahrávání | GladOffice",
+  "description": "Převeďte MOV z iPhonu a Macu na MP4 na svém zařízení. Při uložení celého videa se obraz kopíruje, ne překóduje. Zdarma, bez nahrávání a účtu.",
+  "h1": "Převod MOV na MP4",
+  "lead": "Uložte QuickTime MOV jako MP4, které přijímá více aplikací a webů.",
+  "app": "video",
+  "why": {
+    "h2": "Proč převádět MOV na MP4",
+    "text": "iPhony a záznam obrazovky Macu ukládají video jako MOV. MP4 obsahuje stejné druhy videa, ale příponu `.mp4` přijímá více programů, telefonů a nahrávacích formulářů."
+  },
+  "steps": [
+    {
+      "title": "Vyberte MOV",
+      "text": "Na této stránce stiskněte **Otevřít Video** a vyberte soubor `.mov`. Otevře se a přehraje v aplikaci Video. Můžete ho také přetáhnout do okna GladOffice."
+    },
+    {
+      "title": "Pokud chcete jen část, označte ji",
+      "text": "Chcete-li ponechat jen část, ve správných okamžicích stiskněte **Nastavit začátek** a **Nastavit konec**. Bez označené části se uloží celé video."
+    },
+    {
+      "title": "Uložte jako MP4",
+      "text": "Zvolte Soubor › Uložit jako…, v poli Uložit jako typ vyberte **Video MP4 (.mp4)** a zvolte místo uložení. Karta zůstane na vašem MOV."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Rozměry obrazu videa."
+    },
+    {
+      "text": "Při uložení celého videa: obraz H.264 či H.265 a zvuk AAC zkopírované beze změny a bez ztráty."
+    },
+    {
+      "text": "Zvuková stopa, zkopírovaná nebo překódovaná tak, aby vyhovovala MP4."
+    },
+    {
+      "text": "Délka videa nebo označené části."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Část, která nezačíná přesně na klíčovém snímku, se překóduje do H.264, čímž ztratí trochu kvality."
+    },
+    {
+      "text": "V prohlížeči bez WebCodecs se video zaznamenává během přehrávání: ukládání trvá stejně dlouho jako video a obraz se překóduje."
+    },
+    {
+      "text": "MOV s H.265 (HEVC) zůstane v MP4 s H.265, takže hraje jen tam, kde hraje H.265."
+    },
+    {
+      "text": "MP4 se nabízí pouze tehdy, když prohlížeč umí kódovat H.264, i když se obraz jen kopíruje."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "MOV se musí nejprve přehrát",
+      "paragraphs": [
+        "Aplikace Video převádí to, co prohlížeč dokáže přehrát. MOV s kodekem, který prohlížeč nedekóduje, například H.265 v některých prohlížečích nebo Apple ProRes, zobrazí „Toto video nelze v tomto prohlížeči přehrát“ a nelze ho tam převést. Zkuste stejný soubor v jiném prohlížeči nebo na zařízení, které ho zaznamenalo."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Proč MP4 není v seznamu Uložit jako?",
+      "a": "Prohlížeč nemá kodér H.264, který by stránka mohla použít. Aplikace Video to ověří při otevření videa a vypíše jen formáty, které dokáže zapsat. Zkuste jiný prohlížeč nebo uložte jako WebM."
+    }
+  ],
+  "related": [
+    "convert/mov-to-gif",
+    "convert/webm-to-mp4",
+    "convert/mp4-to-mp3",
+    "formats/mov",
+    "formats/mp4"
+  ]
+}

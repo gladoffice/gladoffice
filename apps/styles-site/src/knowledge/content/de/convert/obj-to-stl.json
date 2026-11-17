@@ -1,0 +1,68 @@
+{
+  "title": "OBJ kostenlos in STL für 3D-Druck umwandeln | GladOffice",
+  "description": "Wandeln Sie OBJ lokal in binäres STL für den Slicer um. Flächen werden trianguliert, Objekte vereint. Gratis, ohne Upload oder Konto.",
+  "h1": "OBJ in STL umwandeln",
+  "lead": "Erstellen Sie aus Wavefront OBJ ein druckbares STL.",
+  "app": "model",
+  "why": {
+    "h2": "Warum OBJ in STL umwandeln",
+    "text": "3D-Programme und Scanner exportieren oft OBJ. STL wird von jedem 3D-Druck-Slicer gelesen; binäres STL ist kompakt und einfach."
+  },
+  "steps": [
+    {
+      "title": "OBJ auswählen",
+      "text": "Klicken Sie hier auf **3D-Modell öffnen** und wählen Sie `.obj`. `.mtl` brauchen Sie nicht: STL enthält keine Materialien."
+    },
+    {
+      "title": "Größe und Dreiecke prüfen",
+      "text": "Unter dem Modell stehen Breite, Höhe und Tiefe, vom Slicer als Millimeter gelesen, sowie die Dreiecksanzahl."
+    },
+    {
+      "title": "Als STL speichern",
+      "text": "Wählen Sie Datei › Speichern unter…, unter Dateityp **STL-3D-Modell (.stl)** und den Speicherort."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Alle Flächen, bei mehr als drei Ecken in Dreiecke zerlegt."
+    },
+    {
+      "text": "Unveränderte Koordinaten, mit jedem Objekt an seiner Position."
+    },
+    {
+      "text": "Alle Objekte, in einem binären STL vereint."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Objekt- und Materialnamen, Texturkoordinaten und Scheitelpunktfarben entfallen: STL enthält nur Dreiecke."
+    },
+    {
+      "text": "Normalen für glatte Schattierung werden durch eine flache Normale pro Dreieck ersetzt. Die Form bleibt gleich."
+    },
+    {
+      "text": "Linien und Punkte im OBJ entfallen."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Einheiten",
+      "paragraphs": [
+        "Weder OBJ noch STL speichert Einheiten. Zahlen werden unverändert übernommen und vom Slicer als Millimeter gelesen. Modelle aus Metern oder Zentimetern sind dann zu klein; skalieren Sie im Slicer um 1,000 oder 10."
+      ]
+    }
+  ],
+  "related": [
+    "convert/stl-to-obj",
+    "convert/glb-to-stl",
+    "convert/obj-to-glb",
+    "formats/obj",
+    "formats/stl"
+  ],
+  "faq": [
+    {
+      "q": "Repariert die App Löcher im Netz?",
+      "a": "Nein. Sie wandelt das Netz unverändert um. Ihr Slicer meldet offene Kanten und kann sie meist reparieren."
+    }
+  ]
+}

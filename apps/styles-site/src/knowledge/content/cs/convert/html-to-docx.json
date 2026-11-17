@@ -1,0 +1,70 @@
+{
+  "title": "HTML na Word DOCX zdarma se zachováním rozložení | GladOffice",
+  "description": "Převeďte stránku či zprávu HTML na upravitelný Word v prohlížeči. Nadpisy, tabulky a seznamy se stanou obsahem Word. Bez nahrávání a načítání zvenčí.",
+  "h1": "Převod HTML na DOCX",
+  "lead": "Převeďte uloženou webovou stránku či zprávu HTML na upravitelný dokument Word.",
+  "app": "text",
+  "why": {
+    "h2": "Proč převádět HTML na DOCX",
+    "text": "Zprávy, faktury a odpovědi AI často přicházejí jako HTML. Pro úpravy ve Word, komentáře nebo předání někomu, kdo používá Word, potřebujete DOCX."
+  },
+  "steps": [
+    {
+      "title": "Otevřete soubor .html",
+      "text": "Stiskněte **Otevřít Kód a text** na této stránce, zvolte Soubor › Otevřít… nebo přetáhněte `.html` či `.htm` do okna. Kód a text ukáže zdroj i náhled."
+    },
+    {
+      "title": "Exportujte jako Word",
+      "text": "Zvolte Soubor › Exportovat jako Word… a vyberte místo pro `.docx`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Nadpisy, odstavce, seznamy a tabulky jako skutečný upravitelný obsah Word."
+    },
+    {
+      "text": "Karty, řady klíčových údajů a pozadí stránek znovu vytvořené jako obsah Word."
+    },
+    {
+      "text": "To, co Word neumí vyjádřit, například přechody, ikony a zdobené rámečky, jako obrázky na správném místě."
+    },
+    {
+      "text": "Obrázky uložené uvnitř stránky jako data."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Nic se nenačítá z internetu, takže obrázky, písma a styly odkazované na jiných webech chybí."
+    },
+    {
+      "text": "Skripty neběží, takže obsah vytvořený skriptem v dokumentu není."
+    },
+    {
+      "text": "Převod je jednosměrný: Word je nový soubor a HTML zůstane beze změn."
+    },
+    {
+      "text": "Stránka se rozvrhuje na šířku A4, takže široká rozložení se jí přizpůsobí."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Úprava stránky jako dokumentu",
+      "paragraphs": [
+        "Soubor můžete otevřít také přes Soubor › Otevřít v editoru › Dokument. [Aplikace Dokument](apps/doc) pak čte textovou strukturu stránky (nadpisy, seznamy, tabulky, odkazy) a vynechá styly, skripty a odkazované obrázky. Stránka s tabulkami se sloučenými buňkami se takto neotevře; použijte pro ni Exportovat jako Word."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Mohu převést stránku přímo z webu?",
+      "a": "Ne. Nejprve stránku uložte z prohlížeče jako HTML a soubor otevřete v aplikaci Kód a text. GladOffice stránky z internetu nestahuje."
+    }
+  ],
+  "related": [
+    "convert/docx-to-html",
+    "convert/md-to-docx",
+    "formats/html",
+    "formats/docx",
+    "apps/doc"
+  ]
+}

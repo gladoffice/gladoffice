@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { ChevronDown, ChevronRight } from 'lucide'
-  import Icon from '../components/ui/Icon.svelte'
+  import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import { t } from '../i18n'
   import { categoryId, type StyleFilter } from './filter'
   import type { StyleAxis, StyleCategory, StyleFacetDefs } from './types'

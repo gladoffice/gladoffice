@@ -1,0 +1,114 @@
+{
+  "title": "Plik GIF: czym jest, tworzenie i konwersja | GladOffice",
+  "description": "GIF to stary format małych animacji, ograniczony do 256 kolorów. Poznaj ograniczenia, twórz i konwertuj GIF bezpłatnie w przeglądarce, bez wysyłania.",
+  "h1": "GIF",
+  "name": "Graphics Interchange Format",
+  "lead": "GIF to format obrazu z lat 80. XX wieku, nadal używany do krótkich, zapętlonych animacji.",
+  "facts": [
+    {
+      "label": "Rozszerzenie",
+      "value": "`.gif`"
+    },
+    {
+      "label": "Typ MIME",
+      "value": "`image/gif`"
+    },
+    {
+      "label": "Twórca",
+      "value": "CompuServe"
+    },
+    {
+      "label": "Pierwsze wydanie",
+      "value": "1987; obecna wersja GIF89a w 1989"
+    },
+    {
+      "label": "Rodzaj pliku",
+      "value": "Bezstratny obraz z paletą i kompresją LZW, jedna lub więcej klatek"
+    },
+    {
+      "label": "Standard",
+      "value": "GIF89a"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Czym jest plik GIF",
+      "paragraphs": [
+        "GIF zapisuje każdy piksel jako numer w palecie do 256 kolorów i kompresuje te liczby bezstratnie. Obrazy o niewielu jednolitych kolorach pozostają ostre i małe. Zdjęcia tracą kolory i mają pasma lub kropki (dithering).",
+        "GIF89a dodał klatki z opóźnieniem, liczbę powtórzeń i jeden przezroczysty kolor palety. Dlatego GIF stał się formatem krótkich animacji, choć dziś formaty wideo i animowany WebP dają znacznie mniejsze pliki."
+      ]
+    },
+    {
+      "h2": "Ograniczenia",
+      "list": [
+        {
+          "text": "Najwyżej 256 kolorów w każdej klatce."
+        },
+        {
+          "text": "Przezroczystość jest włączona lub wyłączona dla każdego piksela: bez miękkich krawędzi, więc wycięty obiekt na ciemnej stronie może mieć jasną obwódkę."
+        },
+        {
+          "text": "Opóźnienia klatek są liczone w setnych sekundy."
+        }
+      ]
+    },
+    {
+      "h2": "Co aplikacja Obraz robi z GIF",
+      "paragraphs": [
+        "Nieruchomy GIF otwiera się jako jeden obraz. Animowany GIF otwiera się z jedną warstwą na klatkę, pierwszą na dole; każda warstwa to cały obraz w wyglądzie danej klatki. Opóźnienia klatek i liczba powtórzeń nie są zachowywane. Plik › Eksportuj warstwy jako obrazy… zapisuje warstwy jako `frame-001.png`, `frame-002.png` itd. w jednym ZIP.",
+        "Zapis jako GIF zamienia warstwy w klatki. Jedna widoczna warstwa daje nieruchomy obraz. Kilka widocznych warstw daje animację, po jednej klatce na warstwę od dołu, każdą rysowaną na poprzednich, co 100 ms, zapętloną bez końca. Każda klatka otrzymuje własną paletę do 256 kolorów, a przezroczystość każdego piksela jest włączona lub wyłączona."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "image",
+      "text": "Otwiera animowany GIF z warstwą na klatkę, eksportuje klatki jako PNG i zapisuje GIF, zamieniając każdą widoczną warstwę w klatkę animacji."
+    }
+  ],
+  "compare": {
+    "columns": [
+      "Format",
+      "Kolory",
+      "Przezroczystość",
+      "Animacja"
+    ],
+    "rows": [
+      {
+        "label": "GIF",
+        "cells": [
+          "Do 256 na klatkę",
+          "Włączona lub wyłączona",
+          "Tak"
+        ]
+      },
+      {
+        "label": "PNG",
+        "cells": [
+          "Miliony",
+          "Płynna",
+          "Tylko jako APNG"
+        ]
+      },
+      {
+        "label": "WebP",
+        "cells": [
+          "Miliony",
+          "Płynna",
+          "Tak"
+        ]
+      }
+    ]
+  },
+  "related": [
+    "formats/png",
+    "formats/webp",
+    "formats/mp4"
+  ],
+  "faq": [
+    {
+      "q": "Czy mogę zmienić szybkość animacji?",
+      "a": "Nie. Każda klatka zapisana przez aplikację Obraz trwa 100 ms, więc dziesięć klatek odtwarza się w sekundę, niezależnie od czasów w otwartym GIF."
+    }
+  ]
+}

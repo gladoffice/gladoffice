@@ -1,0 +1,76 @@
+{
+  "title": "Converti MIDI in notazione ABC gratis nel browser | GladOffice",
+  "description": "Trasforma MIDI in testo ABC. Note quantizzate su una griglia di semicrome, ogni nota spostata segnalata, senza caricamenti. Gratis.",
+  "h1": "Converti MIDI in ABC",
+  "lead": "Trasforma le note di un MIDI in notazione ABC, uno spartito testuale da leggere, modificare e condividere. La conversione segnala ogni nota che ha dovuto spostare.",
+  "app": "music",
+  "why": {
+    "h2": "Perché convertire MIDI in ABC",
+    "text": "Un MIDI può essere letto solo dal software. ABC scrive la stessa melodia come testo, con durate delle note, battute e tonalità, così puoi leggerla, correggerla a mano e pubblicarla dove si condividono melodie."
+  },
+  "steps": [
+    {
+      "title": "Apri il file MIDI",
+      "text": "Premi **Apri Musica e spartiti** su questa pagina, poi scegli File › Apri… e seleziona il file `.mid` o `.midi`. Le note appaiono sui pentagrammi, uno per traccia e canale."
+    },
+    {
+      "title": "Sistema lo spartito",
+      "text": "Leggi il **Rapporto di conversione**. Imposta la tonalità in **Impostazioni del brano** se il file ne è privo e correggi le note sul pentagramma."
+    },
+    {
+      "title": "Esporta ABC",
+      "text": "Scegli File › Esporta › ABC…."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Ogni altezza. L'importazione non cambia mai un'altezza né aggiunge una nota."
+    },
+    {
+      "text": "Eventi di tempo, indicazione di tempo e armatura, con i cambi all'interno del brano."
+    },
+    {
+      "text": "Ogni traccia come voce ABC con il suo nome e una riga `%%MIDI program` per lo strumento."
+    },
+    {
+      "text": "Accordi quando le note iniziano e finiscono insieme; altre note sovrapposte diventano voci sovrapposte (`&`)."
+    },
+    {
+      "text": "Il pedale di risonanza come segni `!ped!` e `!ped-up!`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Ogni pulsazione viene quantizzata in semicrome o terzine di semicrome, secondo la griglia più adatta. Le note spostate di oltre una biscroma vengono segnalate nel rapporto."
+    },
+    {
+      "text": "Le velocity delle note vanno perse: ABC non ha un campo per l'intensità con cui ogni nota viene suonata."
+    },
+    {
+      "text": "Un file senza armatura viene scritto in `K:C` e le note vengono scritte in base alla tonalità."
+    },
+    {
+      "text": "Cassa, rullante e charleston del canale batteria vengono scritti come voci di percussioni su `%%MIDI channel 10`; le altre percussioni non vengono importate."
+    },
+    {
+      "text": "I cambi di programma dopo la prima nota della traccia, gli altri controller e il pitch bend vengono omessi e segnalati."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Perché l'ABC sembra più complicato della melodia suonata?",
+      "a": "Le note suonate durano raramente esattamente una semiminima o una croma. L'importazione le allinea a una griglia di semicrome e scrive il risultato con legature di valore e pause dove serve. Correggi il ritmo sul pentagramma prima dell'esportazione per un risultato più pulito."
+    },
+    {
+      "q": "Le ripetizioni vengono scritte come ritornelli?",
+      "a": "No. Un MIDI esegue tutto per intero, quindi l'ABC scrive ogni passaggio completo. Puoi aggiungere segni di ritornello nell'editor prima dell'esportazione."
+    }
+  ],
+  "related": [
+    "convert/abc-to-mid",
+    "convert/mid-to-musicxml",
+    "convert/musicxml-to-abc",
+    "formats/mid",
+    "formats/abc"
+  ]
+}

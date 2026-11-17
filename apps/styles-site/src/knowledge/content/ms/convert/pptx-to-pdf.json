@@ -1,0 +1,84 @@
+{
+  "title": "Tukar PowerPoint kepada PDF percuma, luar talian | GladOffice",
+  "description": "Tukar slaid PPTX kepada PDF dalam pelayar. Percuma, tanpa muat naik atau akaun. Satu halaman setiap slaid, teks boleh dipilih dan pautan berfungsi.",
+  "h1": "Tukar PowerPoint kepada PDF",
+  "lead": "Tukar persembahan PowerPoint kepada PDF yang kelihatan sama pada setiap peranti.",
+  "app": "slides",
+  "why": {
+    "h2": "Mengapa tukar PowerPoint kepada PDF",
+    "text": "PDF dibuka pada sebarang peranti tanpa PowerPoint dan mengekalkan tataletak serta fon slaid. Ia cara biasa menghantar persembahan untuk dibaca, dicetak atau diedarkan selepas ceramah apabila pembaca tidak sepatutnya menyuntingnya."
+  },
+  "steps": [
+    {
+      "title": "Buka persembahan anda",
+      "text": "Tekan **Buka Persembahan** pada halaman ini, kemudian pilih Fail › Buka… dan pilih `.pptx`. Ia dibuka dalam editor, tempat anda masih boleh mengubahnya."
+    },
+    {
+      "title": "Pilih PDF",
+      "text": "Pilih Fail › Eksport reka bentuk, atau tekan **Eksport** di penjuru kanan atas, kemudian pilih **PDF**. Jika ada lebih daripada satu slaid, Halaman ditetapkan kepada **Semua**."
+    },
+    {
+      "title": "Eksport",
+      "text": "Tekan **Eksport** dan pilih tempat menyimpan PDF."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Satu halaman PDF setiap slaid, mengikut urutan dan bentuk persembahan. Slaid 16:9 menjadi halaman 13.33 × 7.5 inci, seperti dalam PowerPoint."
+    },
+    {
+      "text": "Teks sebenar yang boleh dipilih dan dicari dalam fonnya sendiri, dengan subset fon dibenamkan dalam PDF."
+    },
+    {
+      "text": "Pautan pada unsur slaid kekal boleh diklik."
+    },
+    {
+      "text": "Imej, carta, jadual dan latar belakang dilukis oleh pemapar yang sama seperti editor."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Setiap halaman mempunyai imej slaid di bawah teks. Kualiti 1x, 2x (lalai) atau 3x menetapkan resolusi dan saiz failnya."
+    },
+    {
+      "text": "Teks dalam fon yang tidak boleh dibenamkan, serta teks yang ditutup unsur kemudian, kekal sebagai sebahagian imej. Notis selepas eksport menamakan fon tersebut."
+    },
+    {
+      "text": "Animasi, peralihan dan video tidak dimainkan. Setiap slaid dipaparkan dalam keadaan akhirnya."
+    },
+    {
+      "text": "Nota pembentang tiada dalam PDF. Untuk mencetaknya, gunakan Fail › Cetak… dan pilih halaman nota."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Beberapa persembahan dalam satu PDF",
+      "paragraphs": [
+        "[Aplikasi PDF](apps/pdf) boleh membuat satu PDF daripada beberapa fail serentak. Pilih Laman Utama › Cipta › Gabung fail dan tambah persembahan `.pptx`, `.ppt` atau `.odp`, bersama fail Word, imej atau PDF lain. Setiap persembahan ditukar dengan eksport yang sama seperti di atas."
+      ]
+    },
+    {
+      "h2": "Mencetak kepada PDF",
+      "paragraphs": [
+        "Fail › Cetak… mencetak slaid, halaman nota, rangka atau edaran dengan sehingga 9 slaid sehelai. Dalam dialog cetakan, Simpan sebagai PDF pelayar menghasilkan PDF helaian tersebut, dengan slaid dan teks kekal sebagai vektor."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Bolehkah saya mengeksport satu slaid sahaja?",
+      "a": "Ya. Pergi ke slaid itu dan tetapkan Halaman kepada **Halaman semasa** dalam dialog Eksport."
+    },
+    {
+      "q": "Bagaimana mengecilkan PDF?",
+      "a": "Pilih Kualiti **1x** sebelum mengeksport. [Aplikasi PDF](apps/pdf) juga mempunyai Mampat untuk PDF yang sudah ada."
+    }
+  ],
+  "related": [
+    "convert/ppt-to-pdf",
+    "convert/odp-to-pdf",
+    "convert/pptx-to-png",
+    "convert/docx-to-pdf",
+    "convert/xlsx-to-pdf"
+  ]
+}

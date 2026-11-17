@@ -264,6 +264,27 @@ export function gladKind(bytes: Uint8Array): DesignBlank['kind'] {
     return undefined
   }
 }
+/**
+ * how a .glad exports (Batch convert's targets, conversions.md 10.7): its own kind, else as
+ * the artboard decides for a document that does not say (`resolveKind`): several landscape
+ * pages read as a deck, anything else as a design
+ */
+export function gladExportKind(bytes: Uint8Array): DesignBlank['kind'] | undefined {
+  const own = gladKind(bytes)
+  if (own) return own
+  try {
+    const doc = JSON.parse(new TextDecoder().decode(bytes)) as {
+      pages?: unknown
+      width?: unknown
+      height?: unknown
+    } | null
+    if (!doc || !Array.isArray(doc.pages)) return undefined
+    const landscape = Number(doc.width) > Number(doc.height)
+    return doc.pages.length > 1 && landscape ? 'deck' : 'design'
+  } catch {
+    return undefined
+  }
+}
 const isDeck = (bytes: Uint8Array) => gladKind(bytes) === 'deck'
 /** an OLE compound file (`D0 CF 11 E0`): how Publisher stores a .pub */
 const isOle = (bytes: Uint8Array) =>

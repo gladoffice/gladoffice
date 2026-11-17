@@ -1,0 +1,68 @@
+{
+  "title": "Đổi OBJ sang STL miễn phí để in 3D, không tải lên | GladOffice",
+  "description": "Chuyển OBJ thành STL nhị phân cho phần mềm cắt lớp trên thiết bị. Mặt chia tam giác, gộp mọi đối tượng. Miễn phí, không tải lên hay tài khoản.",
+  "h1": "Đổi OBJ sang STL",
+  "lead": "Tạo STL để in từ Wavefront OBJ.",
+  "app": "model",
+  "why": {
+    "h2": "Vì sao đổi OBJ sang STL",
+    "text": "Chương trình 3D và máy quét thường xuất OBJ. STL được mọi phần mềm cắt lớp cho máy in 3D đọc; STL nhị phân gọn và đơn giản."
+  },
+  "steps": [
+    {
+      "title": "Chọn OBJ",
+      "text": "Bấm **Mở Mô hình 3D** trên trang này rồi chọn `.obj`. Không cần `.mtl` vì STL không có vật liệu."
+    },
+    {
+      "title": "Kiểm tra kích thước và tam giác",
+      "text": "Dòng dưới mô hình hiện rộng, cao, sâu mà phần mềm cắt lớp đọc bằng milimét, cùng số tam giác."
+    },
+    {
+      "title": "Lưu dưới dạng STL",
+      "text": "Chọn Tệp › Lưu dưới dạng…, chọn **Mô hình 3D STL (.stl)** trong Loại tệp rồi chọn nơi lưu."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Mọi mặt, chia tam giác nếu có hơn ba đỉnh."
+    },
+    {
+      "text": "Tọa độ nguyên dạng, mọi đối tượng đúng chỗ."
+    },
+    {
+      "text": "Mọi đối tượng gộp thành một STL nhị phân."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Tên đối tượng, vật liệu, tọa độ kết cấu và màu đỉnh bị bỏ: STL chỉ chứa tam giác."
+    },
+    {
+      "text": "Pháp tuyến tô bóng mượt được thay bằng một pháp tuyến phẳng mỗi tam giác. Hình dạng giữ nguyên."
+    },
+    {
+      "text": "Đường và điểm OBJ bị bỏ."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Đơn vị",
+      "paragraphs": [
+        "Cả OBJ lẫn STL không lưu đơn vị. Số chuyển nguyên, phần mềm cắt lớp đọc bằng milimét. Mô hình làm bằng mét hoặc centimét sẽ quá nhỏ; phóng theo hệ số 1,000 hoặc 10 trong phần mềm cắt lớp."
+      ]
+    }
+  ],
+  "related": [
+    "convert/stl-to-obj",
+    "convert/glb-to-stl",
+    "convert/obj-to-glb",
+    "formats/obj",
+    "formats/stl"
+  ],
+  "faq": [
+    {
+      "q": "Ứng dụng có vá lỗ lưới không?",
+      "a": "Không. Chuyển lưới nguyên trạng. Phần mềm cắt lớp báo cạnh mở và thường sửa được."
+    }
+  ]
+}

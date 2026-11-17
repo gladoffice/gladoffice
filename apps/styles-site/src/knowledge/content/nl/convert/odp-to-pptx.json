@@ -1,0 +1,54 @@
+{
+  "title": "ODP gratis naar PPTX, LibreOffice naar PowerPoint | GladOffice",
+  "description": "Zet OpenDocument ODP-presentaties in je browser om naar PowerPoint PPTX. Zonder LibreOffice of PowerPoint, upload of account. Stappen en antwoorden.",
+  "h1": "ODP naar PPTX omzetten",
+  "lead": "Zet een LibreOffice Impress-presentatie om naar een PowerPoint-bestand. De omzetting gebruikt een ingebouwde kopie van de converter van LibreOffice.",
+  "app": "slides",
+  "why": {
+    "h2": "Waarom ODP naar PPTX omzetten",
+    "text": "Veel kantoren en scholen werken met PowerPoint en sommige online tools accepteren alleen PPTX. Impress slaat standaard op als ODP, dus een daarin gemaakte presentatie moet vaak een PPTX worden voordat je die verstuurt."
+  },
+  "steps": [
+    {
+      "title": "De ODP openen",
+      "text": "Druk op **Presentatie openen** op deze pagina, kies vervolgens Bestand › Openen… en selecteer het bestand. De Office-converter zet het om naar PowerPoint XML voor de editor; de eerste keer wordt ongeveer 35 MB gedownload."
+    },
+    {
+      "title": "Opslaan als PPTX",
+      "text": "Kies Bestand › Opslaan als… en selecteer `.pptx` in de lijst Opslaan als type."
+    },
+    {
+      "title": "Kiezen waar je opslaat",
+      "text": "Het tabblad bewerkt nu de PPTX; je `.odp` blijft ongewijzigd."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Wat LibreOffice uit de ODP importeert: de converter is LibreOffice gebouwd voor de browser."
+    },
+    {
+      "text": "Het diaformaat, waaronder 4:3 en aangepaste formaten."
+    },
+    {
+      "text": "Elke dia die je niet aanpast, wordt geschreven zoals de converter die heeft gemaakt."
+    }
+  ],
+  "changes": [
+    {
+      "text": "ODP en PPTX beschrijven dia's anders en de converter meldt nog niet wat niet is overgenomen."
+    },
+    {
+      "text": "Lettertypen waarvoor de app geen lettertypebestand heeft, worden met een vergelijkbaar lettertype in de editor getoond. De PPTX vermeldt nog steeds het oorspronkelijke lettertype."
+    },
+    {
+      "text": "Zonder een converter die op je apparaat ODP kan schrijven, opent de ODP direct als een nieuwe `.pptx`-kopie."
+    }
+  ],
+  "related": [
+    "convert/pptx-to-odp",
+    "convert/odp-to-pdf",
+    "convert/ppt-to-pptx",
+    "formats/odp",
+    "formats/pptx"
+  ]
+}

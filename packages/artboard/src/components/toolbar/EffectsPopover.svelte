@@ -8,7 +8,7 @@
   import { designScale } from '../actions'
   import ColorPickerPopover from '../pickers/ColorPickerPopover.svelte'
   import GestureSlider from '../ui/GestureSlider.svelte'
-  import Icon from '../ui/Icon.svelte'
+  import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import Popover from '../ui/Popover.svelte'
   import Switch from '../ui/Switch.svelte'
   import { SHADOW_PRESETS, presetShadow, shadowOffset, shadowPolar } from '../../utils/shadow'

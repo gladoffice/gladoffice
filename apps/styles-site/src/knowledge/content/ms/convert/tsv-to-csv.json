@@ -1,0 +1,63 @@
+{
+  "title": "Tukar TSV kepada CSV percuma, tab kepada koma | GladOffice",
+  "description": "Tukar fail dipisahkan tab kepada CSV dipisahkan koma dalam pelayar. Medan berkoma dipetik dengan betul, output UTF-8. Percuma, tanpa muat naik atau akaun.",
+  "h1": "Tukar TSV kepada CSV",
+  "lead": "Tukar tab antara medan kepada koma, dengan petikan yang diperlukan oleh CSV.",
+  "app": "sheet",
+  "why": {
+    "h2": "Mengapa tukar TSV kepada CSV",
+    "text": "Banyak borang import hanya menerima `.csv`. Menggantikan tab dengan koma secara manual merosakkan medan yang sudah mengandungi koma, seperti alamat atau nombor dengan pemisah ribuan. Penukaran sebenar memetik medan tersebut."
+  },
+  "steps": [
+    {
+      "title": "Buka fail TSV",
+      "text": "Tekan **Buka Hamparan** pada halaman ini, kemudian pilih Fail › Buka… atau lepaskan fail `.tsv` pada tetingkap. `.tsv` sentiasa dibuka dengan tab sebagai pembatas."
+    },
+    {
+      "title": "Eksport CSV",
+      "text": "Pilih Fail › Eksport CSV… dan pilih tempat menyimpan `<name>.csv`. `.tsv` kekal terbuka dan tidak berubah."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Setiap baris dan medan dalam urutan yang sama."
+    },
+    {
+      "text": "Medan dengan koma, tanda petik atau pemisah baris, kini dipetik supaya kekal satu medan."
+    },
+    {
+      "text": "Sifar awal dan ID panjang yang dibaca sebagai teks."
+    },
+    {
+      "text": "Sebarang set aksara: TSV dibaca dalam pengekodannya sendiri dan CSV ditulis sebagai UTF-8 dengan tanda tertib bait."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Tab antara medan menjadi koma."
+    },
+    {
+      "text": "Baris berakhir dengan pengakhiran baris Windows (CRLF), tanpa mengira yang digunakan TSV."
+    },
+    {
+      "text": "Nilai ditulis seperti yang dipaparkan helaian: lajur yang anda formatkan, contohnya sebagai mata wang, dieksport dalam bentuk itu."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Fail saya .txt dipisahkan tab. Bagaimana menukarnya?",
+      "a": "Namakan semula supaya berakhir dengan `.tsv`, kemudian buka. Fail `.txt` dibuka dalam [Kod & Teks](apps/text) sebagai teks biasa, bukan jadual."
+    },
+    {
+      "q": "Bolehkah saya membersihkan data sebelum menukar?",
+      "a": "Ya. Fail ialah helaian biasa: isih, tapis, gunakan Alih Keluar Pendua atau sunting sel, kemudian eksport. Simpan pada `.tsv` sendiri menulis TSV semula."
+    }
+  ],
+  "related": [
+    "convert/csv-to-tsv",
+    "convert/tsv-to-xlsx",
+    "convert/xlsx-to-csv",
+    "formats/tsv",
+    "formats/csv"
+  ]
+}

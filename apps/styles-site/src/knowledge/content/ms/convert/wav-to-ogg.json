@@ -1,0 +1,65 @@
+{
+  "title": "Tukar WAV kepada OGG Opus percuma tanpa muat naik | GladOffice",
+  "description": "Tukar WAV kepada Ogg Opus pada peranti anda: stereo, 48 kHz, 160 kbit/s. Percuma, tanpa muat naik. Untuk permainan dan web. Apa yang kekal dan berubah.",
+  "h1": "Tukar WAV kepada OGG",
+  "lead": "Mampat WAV kepada Ogg Opus kecil untuk permainan, halaman web atau aplikasi.",
+  "app": "audio",
+  "why": {
+    "h2": "Mengapa tukar WAV kepada OGG",
+    "text": "Ogg Opus terbuka, tanpa yuran lesen dan berbunyi baik pada kadar bit sederhana. Enjin permainan dan projek web menggunakan Ogg untuk mengecilkan muat turun, dan WAV menjadi kira-kira satu per sembilan saiznya."
+  },
+  "steps": [
+    {
+      "title": "Buka fail WAV anda",
+      "text": "Tekan **Buka Audio** pada halaman ini, kemudian pilih Fail › Buka… dan pilih fail `.wav`."
+    },
+    {
+      "title": "Sunting jika mahu",
+      "text": "Pangkas bunyi ke mula dan akhirnya, kemudian gunakan Kesan › Normalkan supaya bunyi pendek dimainkan pada aras sama."
+    },
+    {
+      "title": "Simpan sebagai Ogg Opus",
+      "text": "Pilih Fail › Simpan Sebagai…, pilih **Audio Ogg Opus (.ogg)** di bawah Simpan sebagai jenis, kemudian simpan. Jika tiada dalam senarai, pelayar anda tidak boleh mengekod Opus."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Tempoh penuh, dengan sampel permulaan pengekod direkodkan dalam pengepala supaya pemain melangkaunya."
+    },
+    {
+      "text": "Bunyi stereo."
+    },
+    {
+      "text": "Suntingan anda dan campuran semua trek."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Opus kehilangan data. WAV dikodkan pada 160 kbit/s."
+    },
+    {
+      "text": "Bunyi disampel semula kepada 48 kHz."
+    },
+    {
+      "text": "WAV mono menjadi stereo; WAV dengan lebih daripada dua saluran mengekalkan dua yang pertama."
+    },
+    {
+      "text": "Bunyi di dalam ialah Opus, bukan Vorbis: pastikan enjin permainan atau pemain anda memainkan Ogg Opus."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Bunyi pendek dan gelung",
+      "paragraphs": [
+        "Opus menambah beberapa milisaat sampel permulaan. Aplikasi Audio menulis bilangannya dalam pengepala fail seperti yang diminta standard Ogg Opus, dan memotong halaman terakhir pada penghujung sebenar, jadi pemain yang mematuhi standard memainkan tempoh tepat."
+      ]
+    }
+  ],
+  "related": [
+    "convert/wav-to-mp3",
+    "convert/mp3-to-ogg",
+    "convert/ogg-to-wav",
+    "formats/wav",
+    "formats/ogg"
+  ]
+}

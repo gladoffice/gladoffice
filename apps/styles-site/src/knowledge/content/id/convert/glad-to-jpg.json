@@ -1,0 +1,64 @@
+{
+  "title": "Ekspor desain GladOffice ke JPG, kecil dan tajam | GladOffice",
+  "description": "Simpan desain, selebaran, atau posting .glad sebagai JPG pada 1x, 2x, atau 3x. Lebih kecil dari PNG dan diterima di mana saja. Gratis, tanpa unggahan.",
+  "h1": "Ekspor desain sebagai JPG",
+  "lead": "Simpan desain `.glad` sebagai gambar JPG, berkas gambar terkecil yang diterima setiap situs dan perangkat.",
+  "app": "design",
+  "why": {
+    "h2": "Mengapa mengekspor desain sebagai JPG",
+    "text": "Sebagian situs dan formulir hanya menerima JPG, dan JPG dari desain yang banyak memakai foto jauh lebih kecil daripada PNG. Cocok untuk selebaran, poster, dan posting dengan foto."
+  },
+  "steps": [
+    {
+      "title": "Buka desain Anda",
+      "text": "Tekan **Buka Desain** di halaman ini, lalu pilih File › Buka… dan pilih berkas, kemudian buka halaman yang diinginkan."
+    },
+    {
+      "title": "Pilih JPG",
+      "text": "Tekan **Ekspor** lalu pilih **JPG**. Atur Kualitas ke 1x, 2x, atau 3x, dan Halaman ke **Halaman saat ini** atau **Semua**."
+    },
+    {
+      "title": "Ekspor",
+      "text": "Tekan **Ekspor** dan pilih lokasi penyimpanan. Satu halaman menghasilkan `.jpg`; jika Halaman diatur ke **Semua**, semua halaman masuk ke satu ZIP."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Warna, gradien, atau gambar latar halaman sendiri."
+    },
+    {
+      "text": "Ukuran halaman dikalikan 1, 2, atau 3."
+    },
+    {
+      "text": "Teks dengan font GladOffice dan font perangkat, digambar ke gambar."
+    }
+  ],
+  "changes": [
+    {
+      "text": "JPG memakai kompresi lossy: gambar ditulis pada kualitas 0.92, yang sulit dibedakan dari aslinya tetapi tidak identik."
+    },
+    {
+      "text": "JPG tidak memiliki transparansi. Bagian halaman yang tembus pandang menjadi putih."
+    },
+    {
+      "text": "Animasi menampilkan keadaan akhirnya."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Bisakah saya mengatur kompresi JPG?",
+      "a": "Belum. Kualitas tetap 0.92; tombol Kualitas memilih ukuran gambar."
+    },
+    {
+      "q": "Bagaimana cara memperkecil berkas?",
+      "a": "Pilih Kualitas 1x, yang menulis halaman pada ukurannya sendiri. Anda juga bisa memperkecil desain lewat File › Ubah ukuran desain sebelum mengekspor."
+    }
+  ],
+  "related": [
+    "convert/glad-to-png",
+    "convert/glad-to-pdf",
+    "convert/png-to-jpg",
+    "formats/glad",
+    "formats/jpg"
+  ]
+}

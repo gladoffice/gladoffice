@@ -1,0 +1,76 @@
+{
+  "title": "MIDI gratis naar ABC-notatie omzetten in je browser | GladOffice",
+  "description": "Maak ABC-notatietekst van MIDI. Noten worden op een zestiendenraster gezet en elke verplaatste noot wordt gemeld. Gratis, zonder upload.",
+  "h1": "MIDI naar ABC omzetten",
+  "lead": "Maak van MIDI-noten ABC-notatie, een partituur in platte tekst om te lezen, bewerken en delen. De omzetting meldt elke noot die moest worden verplaatst.",
+  "app": "music",
+  "why": {
+    "h2": "Waarom MIDI naar ABC omzetten",
+    "text": "MIDI kan alleen door software worden gelezen. ABC schrijft dezelfde melodie als tekst met nootwaarden, maten en een toonsoort, zodat je haar kunt lezen, handmatig corrigeren en delen waar melodieën worden uitgewisseld."
+  },
+  "steps": [
+    {
+      "title": "Open het MIDI-bestand",
+      "text": "Druk op **Muziek en partituren openen** op deze pagina, kies Bestand › Openen… en selecteer het `.mid`- of `.midi`-bestand. De noten verschijnen op notenbalken, één per spoor en kanaal."
+    },
+    {
+      "title": "Werk het bij",
+      "text": "Lees het **Conversierapport**. Stel de toonsoort in bij **Nummerinstellingen** als het bestand er geen had en corrigeer noten op de balk."
+    },
+    {
+      "title": "ABC exporteren",
+      "text": "Kies Bestand › Exporteren › ABC…."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Elke toonhoogte. De importeur verandert nooit een toonhoogte en voegt geen noten toe."
+    },
+    {
+      "text": "Tempo-, maatsoort- en toonsoortgegevens en wijzigingen binnen het stuk."
+    },
+    {
+      "text": "Elk spoor als ABC-stem met naam en een `%%MIDI program`-regel voor het instrument."
+    },
+    {
+      "text": "Akkoorden waar noten tegelijk beginnen en eindigen. Andere overlappende noten worden overlay-stemmen (`&`)."
+    },
+    {
+      "text": "Het sustainpedaal als `!ped!`- en `!ped-up!`-tekens."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Elke tel wordt gekwantiseerd naar zestienden of zestiendentriolen, afhankelijk van wat beter past. Noten die meer dan een tweeëndertigste worden verplaatst, staan in het rapport."
+    },
+    {
+      "text": "Aanslagsterktes gaan verloren: ABC heeft geen veld voor hoe hard elke noot wordt gespeeld."
+    },
+    {
+      "text": "Een bestand zonder toonsoort wordt geschreven in `K:C` en de nootnamen volgen de toonsoort."
+    },
+    {
+      "text": "Basdrum, snare en hi-hat van het drumkanaal worden drumstemmen op `%%MIDI channel 10`. Andere drums worden niet geïmporteerd."
+    },
+    {
+      "text": "Programmawisselingen na de eerste noot van een spoor, andere controllers en pitchbend worden weggelaten en gemeld."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Waarom lijkt de ABC ingewikkelder dan de melodie die ik speelde?",
+      "a": "Gespeelde noten duren zelden exact een kwart of achtste. De importeur zet ze op een zestiendenraster en schrijft waar nodig overgebonden noten en rusten. Corrigeer het ritme vóór het exporteren op de notenbalk voor een netter resultaat."
+    },
+    {
+      "q": "Worden herhalingen als herhalingstekens geschreven?",
+      "a": "Nee. MIDI speelt alles uit, dus elke herhaling staat volledig uitgeschreven in ABC. Je kunt vóór het exporteren herhalingstekens in de editor toevoegen."
+    }
+  ],
+  "related": [
+    "convert/abc-to-mid",
+    "convert/mid-to-musicxml",
+    "convert/musicxml-to-abc",
+    "formats/mid",
+    "formats/abc"
+  ]
+}

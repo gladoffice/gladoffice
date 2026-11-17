@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "assets": [
+    {
+      "id": "cat-sitting",
+      "name": "Sitting cat",
+      "tags": ["cat", "pet"],
+      "category": "animals",
+      "style": "flat-cut",
+      "view": "side",
+      "rig": "quadruped-v1",
+      "author": "GladOffice",
+      "size": { "class": "pet-small", "height": 300 },
+      "width": 1000,
+      "height": 1000,
+      "swatches": 4,
+      "poses": [],
+      "batch": "P1"
+    },
+    {
+      "id": "teacher-pointing",
+      "name": "Teacher",
+      "tags": ["person", "school"],
+      "category": "people",
+      "style": "flat-cut",
+      "view": "front",
+      "rig": "humanoid-v1",
+      "author": "GladOffice",
+      "size": { "class": "adult", "height": 1720 },
+      "width": 1000,
+      "height": 1000,
+      "swatches": 5,
+      "poses": ["walk-1"],
+      "batch": "P1"
+    }
+  ]
+}

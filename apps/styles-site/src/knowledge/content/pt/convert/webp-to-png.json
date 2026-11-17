@@ -1,0 +1,55 @@
+{
+  "title": "Converta WebP em PNG grátis e mantenha transparência | GladOffice",
+  "description": "Converta WebP em PNG no dispositivo mantendo fundo transparente. Saída sem perdas, grátis, sem conta. Mudanças, animação e respostas.",
+  "h1": "Converta WebP em PNG",
+  "lead": "Transforme WebP em PNG que mantém o fundo transparente e não perde mais nada.",
+  "app": "image",
+  "why": {
+    "h2": "Por que converter WebP em PNG",
+    "text": "Logotipos, ícones e adesivos salvos de sites costumam vir em WebP com fundo transparente. PNG mantém a transparência e abre em quase qualquer programa, incluindo editores de imagem e programas de escritório antigos que não leem WebP."
+  },
+  "steps": [
+    {
+      "title": "Abra o arquivo WebP",
+      "text": "Pressione **Abrir Imagem** nesta página, escolha Arquivo › Abrir… e selecione o `.webp`. Áreas transparentes aparecem sobre um padrão quadriculado."
+    },
+    {
+      "title": "Salve como PNG",
+      "text": "Escolha Arquivo › Salvar Como…, selecione **Imagem PNG (.png)** em **Salvar como tipo** e escolha onde salvar."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Transparência, incluindo bordas suaves e semitransparentes."
+    },
+    {
+      "text": "Cada pixel exatamente como WebP é decodificado. WebP sem perdas vira PNG idêntico; com perdas mantém a aparência existente."
+    }
+  ],
+  "changes": [
+    {
+      "text": "WebP animado abre só no primeiro quadro, então PNG é uma imagem estática."
+    },
+    {
+      "text": "PNG costuma ser maior que WebP, muitas vezes várias vezes maior para fotos."
+    },
+    {
+      "text": "Metadados do WebP (EXIF, XMP, perfil de cor) não são copiados."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "PNG ou JPG a partir de WebP",
+      "paragraphs": [
+        "Escolha PNG para gráficos, capturas de tela e qualquer imagem transparente. Escolha JPG para fotos, onde gera arquivo muito menor: veja [WebP para JPG](convert/webp-to-jpg). JPG coloca áreas transparentes sobre branco."
+      ]
+    }
+  ],
+  "related": [
+    "convert/webp-to-jpg",
+    "convert/png-to-webp",
+    "convert/jpg-to-png",
+    "formats/webp",
+    "formats/png"
+  ]
+}

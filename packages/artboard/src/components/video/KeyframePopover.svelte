@@ -11,7 +11,7 @@
     type KeyframeValues,
   } from '../../video/keyframe-lane'
   import { deleteKeyframe, editKeyframe, moveKeyframeTo } from '../../video/ops'
-  import Icon from '../ui/Icon.svelte'
+  import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import { clock } from './state.svelte'
 
   /**

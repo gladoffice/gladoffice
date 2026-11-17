@@ -1,0 +1,58 @@
+{
+  "title": "JPG na WebP za darmo, szybsze strony | GladOffice",
+  "description": "Konwertuj JPG na WebP do witryny na swoim urządzeniu. Zwykle mniejszy przy podobnym wyglądzie, wybór jakości. Za darmo, bez wysyłania i konta.",
+  "h1": "Konwersja JPG na WebP",
+  "lead": "Utwórz wersje WebP zdjęć do witryny lub sklepu.",
+  "app": "image",
+  "why": {
+    "h2": "Po co konwertować JPG na WebP",
+    "text": "WebP zwykle daje mniejszy plik niż JPG przy podobnym wyglądzie, więc strony wczytują się szybciej. Wszystkie obecne przeglądarki pokazują WebP, a większość kreatorów stron i systemów treści go przyjmuje."
+  },
+  "steps": [
+    {
+      "title": "Otwórz JPG",
+      "text": "Naciśnij **Otwórz Obraz** na tej stronie, wybierz Plik › Otwórz… i `.jpg`. Przytnij teraz, jeśli strona wymaga innego kształtu."
+    },
+    {
+      "title": "Zapisz jako WebP",
+      "text": "Wybierz Plik › Zapisz jako… i **Obraz WebP (.webp)** w polu **Zapisz jako typ**. Okno **Jakość** ma suwak od 1 do 100, początkowo 90, i wynikowy rozmiar. Naciśnij **OK** i wybierz miejsce zapisu."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Wygląd zdjęcia przy wybranej jakości."
+    },
+    {
+      "text": "Kadrowanie, retusz i tekst dodane przed zapisem."
+    }
+  ],
+  "changes": [
+    {
+      "text": "WebP jest stratny: zdjęcie jest ponownie kompresowane, więc traci nieco więcej szczegółów."
+    },
+    {
+      "text": "Plik zapisuje koder WebP przeglądarki. Chrome, Edge i Firefox go mają. Safari nie: tam plik zawiera dane PNG pod nazwą `.webp`, więc do konwersji użyj innej przeglądarki."
+    },
+    {
+      "text": "Dane EXIF zdjęcia (data, aparat, lokalizacja) nie są kopiowane, więc nie trafią też do witryny."
+    },
+    {
+      "text": "Zdjęcia większe niż 4096 pikseli na dłuższym boku są przy otwarciu zmniejszane do 4096."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "WebP czy AVIF do internetu",
+      "paragraphs": [
+        "AVIF zwykle tworzy jeszcze mniejsze pliki niż WebP i jest pokazywany przez obecne przeglądarki, ale dłużej się zapisuje i mniej programów go otwiera. Zobacz [JPG na AVIF](convert/jpg-to-avif). WebP to bezpieczniejszy wybór, gdy plik otworzą też inne programy."
+      ]
+    }
+  ],
+  "related": [
+    "convert/png-to-webp",
+    "convert/jpg-to-avif",
+    "convert/webp-to-jpg",
+    "formats/webp",
+    "formats/jpg"
+  ]
+}

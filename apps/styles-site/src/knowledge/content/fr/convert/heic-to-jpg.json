@@ -1,0 +1,67 @@
+{
+  "title": "Convertir HEIC en JPG gratuitement, sans envoi | GladOffice",
+  "description": "Photos HEIC d’iPhone en JPG sur votre appareil. Gratuit, sans envoi ni compte. Grand côté : 4096 px max. Étapes, navigateurs compatibles et réponses.",
+  "h1": "Convertir HEIC en JPG",
+  "lead": "**Convertissez des images.** Transformez les photos d’iPhone en JPG lisibles partout : Windows, sites web, messageries et anciennes applications.",
+  "app": "image",
+  "why": {
+    "h2": "Pourquoi convertir HEIC ?",
+    "text": "Depuis iOS 11 en 2017, les iPhone et iPad enregistrent par défaut en HEIC (High Efficiency Image Container). Une photo occupe environ moitié moins de place qu’un JPG de même qualité. La compatibilité est le problème : de nombreux sites refusent le HEIC, Windows exige une extension pour l’afficher et les anciens logiciels photo ou bureautiques ne le connaissent pas."
+  },
+  "steps": [
+    {
+      "title": "Ouvrez votre photo HEIC",
+      "text": "Appuyez sur **Ouvrir Image** sur cette page, puis choisissez **Fichier › Ouvrir…** ou déposez le `.heic` sur la page. Vous pouvez d’abord le tourner, le recadrer ou le retoucher."
+    },
+    {
+      "title": "Enregistrez au format JPEG",
+      "text": "Choisissez **Fichier › Enregistrer sous…**, puis **Image JPEG (.jpg)** dans **Type de fichier**. La boîte **Qualité** affiche un curseur de 1 à 100, réglé sur 90, avec la taille du fichier obtenu ; appuyez sur **OK**. Un simple **Enregistrer** écrit la photo HEIC en PNG : utilisez donc Enregistrer sous."
+    },
+    {
+      "title": "Choisissez l’emplacement",
+      "text": "Votre navigateur demande un dossier ou télécharge le fichier."
+    }
+  ],
+  "kept": [
+    {
+      "text": "**Largeur et hauteur** : jusqu’à 4096 pixels sur le grand côté. Une photo plus grande, par exemple de 48 mégapixels, est réduite à cette taille à l’ouverture."
+    },
+    {
+      "text": "**Orientation** : la rotation et la symétrie enregistrées dans le HEIC sont appliquées pour afficher la photo dans le bon sens partout."
+    },
+    {
+      "text": "**Votre original** : le HEIC reste intact ; Enregistrer sous écrit un nouveau fichier."
+    }
+  ],
+  "changes": [
+    {
+      "text": "**Qualité** : le JPEG est avec perte. La boîte Qualité commence à 90, où la perte est peu visible ; baissez-la pour réduire le fichier."
+    },
+    {
+      "text": "**Mouvement Live Photo, rafales et profondeur** ne sont pas conservés. Seule l’image fixe principale est convertie."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Quels navigateurs ouvrent le HEIC",
+      "paragraphs": [
+        "Pour ne pas intégrer de code breveté ou sous LGPL, GladOffice utilise le décodeur HEIC de votre navigateur ou système. Safari ouvre le HEIC. Chrome et Edge sous Windows et macOS utilisent la prise en charge HEVC du système. Firefox et la plupart des systèmes Linux ne le peuvent pas.",
+        "Si votre navigateur ne peut pas décoder la photo, GladOffice l’indique : « Ouvrez l’image dans Safari, ou dans Chrome ou Edge sous Windows ou macOS. »"
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Comment empêcher mon iPhone de prendre des photos HEIC ?",
+      "a": "Sur l’iPhone, ouvrez Réglages › Appareil photo › Formats, puis choisissez **Le plus compatible**. Les nouvelles photos seront en JPG."
+    }
+  ],
+  "related": [
+    "convert/heic-to-png",
+    "convert/jpg-to-pdf",
+    "convert/webp-to-jpg",
+    "convert/png-to-jpg",
+    "convert/jpg-to-webp",
+    "convert/psd-to-png"
+  ]
+}

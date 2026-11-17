@@ -1,0 +1,68 @@
+{
+  "title": "CSV na PDF za darmo, tabela do druku | GladOffice",
+  "description": "Zamień CSV na tabelę PDF do druku w przeglądarce. Dodaj linie siatki, dopasuj kolumny do strony i powtarzaj nagłówek. Za darmo, bez wysyłania.",
+  "h1": "Konwersja CSV na PDF",
+  "lead": "Utwórz czytelną tabelę PDF do druku z eksportu CSV. Kilka ustawień strony zmienia surowe wiersze w wygodne do czytania strony.",
+  "app": "sheet",
+  "why": {
+    "h2": "Po co konwertować CSV na PDF",
+    "text": "CSV to surowe dane: jako tekst trudne do czytania, a na wydruku bez kolumn i podziałów stron. PDF pokazuje te same dane jako tabelę na stałych stronach, które każdy może otworzyć, wydrukować lub dołączyć do raportu."
+  },
+  "steps": [
+    {
+      "title": "Otwórz CSV",
+      "text": "Naciśnij **Otwórz Arkusz kalkulacyjny** na tej stronie, wybierz Plik › Otwórz… lub upuść `.csv` na okno."
+    },
+    {
+      "title": "Pokaż siatkę",
+      "text": "CSV nie ma obramowań. Na karcie Układ strony, w Opcje arkusza › Linie siatki, zaznacz **Drukuj**, aby linie komórek pojawiły się w PDF."
+    },
+    {
+      "title": "Dopasuj kolumny",
+      "text": "Jeśli tabela jest szeroka, ustaw Orientacja na Pozioma i Skalowanie do rozmiaru › Szerokość na 1 stronę. Aby powtarzać nagłówek na każdej stronie, wybierz Tytuły wydruku › Powtórz wiersz 1."
+    },
+    {
+      "title": "Eksport PDF",
+      "text": "Wybierz Plik › Eksportuj PDF… i wskaż miejsce zapisu."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Każda wartość tak jak w arkuszu, z zerami początkowymi i długimi identyfikatorami bez zmian, bo odczytano je jako tekst."
+    },
+    {
+      "text": "Tekst w dowolnym języku jako prawdziwy, przeszukiwalny tekst PDF z osadzonymi czcionkami, także chiński, japoński i koreański."
+    },
+    {
+      "text": "Całe wiersze: wiersz nigdy nie jest dzielony na dwie strony."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Bez ustawień strony PDF to pionowe A4 w skali 100 %, bez linii siatki, ponieważ CSV nie zawiera ustawień strony."
+    },
+    {
+      "text": "Kolumny zachowują szerokości arkusza, więc tekst dłuższy niż kolumna jest obcinany przy kolejnej zajętej komórce. Poszerz takie kolumny przed eksportem."
+    },
+    {
+      "text": "Drukuj i Eksportuj PDF obejmują najwyżej 50,000 komórek naraz. Dla większej tabeli ustaw Obszar wydruku na części i eksportuj je pojedynczo."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Czy mogę utworzyć PDF tylko z części CSV?",
+      "a": "Tak. Zaznacz komórki i wybierz Układ strony › Obszar wydruku › Ustaw obszar wydruku. Do PDF trafi tylko ten zakres."
+    },
+    {
+      "q": "Czy mogę połączyć kilka CSV w jeden PDF?",
+      "a": "Tak. W [aplikacji PDF](apps/pdf) wybierz Połącz pliki i dodaj CSV; każdy zostanie skonwertowany tym samym eksportem."
+    }
+  ],
+  "related": [
+    "convert/xlsx-to-pdf",
+    "convert/csv-to-xlsx",
+    "convert/tsv-to-csv",
+    "formats/csv",
+    "formats/pdf"
+  ]
+}

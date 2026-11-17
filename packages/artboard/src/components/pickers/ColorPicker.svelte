@@ -14,7 +14,7 @@
   import TexturePicker from './TexturePicker.svelte'
   import { PATTERNS, patternName } from '../../utils/patternNames'
   import { patternPath } from '../../utils/patterns'
-  import Icon from '../ui/Icon.svelte'
+  import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import HexAlphaPicker from './HexAlphaPicker.svelte'
   import HexInput from './HexInput.svelte'
   import { resolveKind } from '../../export/html/kind'

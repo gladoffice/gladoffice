@@ -1,0 +1,77 @@
+{
+  "title": "Converta Keynote em PowerPoint grátis, sem Mac | GladOffice",
+  "description": "Converta arquivos Apple Keynote KEY em PowerPoint PPTX no Windows, Linux ou Chromebook pelo navegador. Sem Mac, envio nem conta. Etapas e limites.",
+  "h1": "Converta Keynote em PowerPoint",
+  "lead": "Abra um arquivo Apple Keynote em um computador sem Mac e salve como apresentação PowerPoint.",
+  "app": "slides",
+  "why": {
+    "h2": "Por que converter Keynote em PowerPoint",
+    "text": "Keynote só roda em dispositivos Apple, e seu formato `.key` não é publicado. Se alguém enviar uma apresentação Keynote e você usar Windows ou Linux, PPTX é a versão que pode abrir, editar e apresentar."
+  },
+  "steps": [
+    {
+      "title": "Abra o arquivo Keynote",
+      "text": "Pressione **Abrir Apresentação** nesta página, escolha Arquivo › Abrir… e selecione o `.key`. O conversor de escritório o lê e abre uma cópia PowerPoint com o mesmo nome, terminando em `.pptx`."
+    },
+    {
+      "title": "Confira os slides",
+      "text": "Examine a apresentação. A faixa acima dos slides lista o que o editor importou de forma aproximada."
+    },
+    {
+      "title": "Salve como PPTX",
+      "text": "Pressione Salvar (Ctrl+S). O primeiro salvamento pergunta onde e grava um `.pptx`. O arquivo `.key` nunca é alterado."
+    }
+  ],
+  "kept": [
+    {
+      "text": "O que a importação Keynote do conversor lê: o conversor é o LibreOffice compilado para o navegador, e seu módulo de apresentações inclui um filtro Keynote."
+    },
+    {
+      "text": "Seu arquivo `.key` original, intacto."
+    },
+    {
+      "text": "Tudo que você editar depois é salvo como XML PowerPoint padrão que Keynote, PowerPoint e Impress abrem."
+    }
+  ],
+  "changes": [
+    {
+      "text": "O formato do Keynote não é público, então a importação é uma reconstrução. Compare o resultado com o original se puder."
+    },
+    {
+      "text": "O GladOffice não consegue salvar de volta em `.key`."
+    },
+    {
+      "text": "Fontes exclusivas de dispositivos Apple são renderizadas com uma fonte semelhante e identificadas nos detalhes da importação."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Se você tem um Mac",
+      "paragraphs": [
+        "O próprio Keynote exporta PowerPoint com Arquivo › Exportar Para › PowerPoint. Essa é a conversão mais fiel, pois o Keynote conhece seu formato. O GladOffice serve para quando você não tem um dispositivo Apple à mão."
+      ]
+    },
+    {
+      "h2": "Pages e Numbers",
+      "list": [
+        {
+          "text": "Arquivos Apple Pages e Numbers ainda não abrem; o suporte chegará na versão Beta.",
+          "coming": true
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "E se o arquivo não abrir?",
+      "a": "Se o conversor não estiver disponível aqui ou não conseguir ler o arquivo, o app informa. Nesse caso, a opção é exportar pelo Keynote em um Mac."
+    }
+  ],
+  "related": [
+    "convert/ppt-to-pptx",
+    "convert/odp-to-pptx",
+    "convert/pptx-to-pdf",
+    "formats/key",
+    "formats/pptx"
+  ]
+}

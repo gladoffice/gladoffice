@@ -102,7 +102,7 @@ it('the page cards are registry entries', async () => {
   // docs/spec/shell.md, Batch convert page: Other viewers, then Batch convert
   expect(homePageCards.map(({ id, route, icon }) => [id, route, icon])).toEqual([
     ['viewers', '#/viewers', 'eye'],
-    ['convert', '#/convert', 'files'],
+    ['convert', '#/convert', 'convert'],
   ])
   const words = en as Record<string, string>
   for (const card of homePageCards) {

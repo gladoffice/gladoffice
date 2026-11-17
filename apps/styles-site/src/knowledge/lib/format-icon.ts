@@ -160,7 +160,7 @@ export function kindTheme(color: string, { light = '#f6f5f1', dark = '#141518' }
 const n = (v: number) => +v.toFixed(2)
 
 /** The label as one path, cap height `cap`, at most `maxWidth` wide, centred on (cx, baseline). */
-function labelPath(text: string, cx: number, baseline: number, cap: number, maxWidth: number, refs = false) {
+function labelPath(text: string, cx: number, baseline: number, cap: number, maxWidth: number, refs?: { fill: string }) {
   const chars = [...text].filter((ch) => LETTERS[ch])
   const track = 28 // font units between letters
   const width = chars.reduce((w, ch) => w + LETTERS[ch]![0], 0) + track * (chars.length - 1)
@@ -174,8 +174,8 @@ function labelPath(text: string, cx: number, baseline: number, cap: number, maxW
       uses += `<use href="#ki-l-${ch}"${at ? ` x="${at}"` : ''}/>`
       at += LETTERS[ch]![0] + track
     }
-    const k = n(s * 1000) / 1000
-    return `<g transform="translate(${n(x)} ${n(baseline)}) scale(${k} ${-k})">${uses}</g>`
+    const k = +(n(s * 1000) / 1000).toFixed(5)
+    return `<g fill="${refs.fill}" transform="translate(${n(x)} ${n(baseline)}) scale(${k} ${-k})">${uses}</g>`
   }
   let out = ''
   for (const ch of chars) {
@@ -230,18 +230,24 @@ function formatIconBody({ ext = '', category, size = 64, label }: FormatIconOpti
   const small = size < 48
   const { x0, x1, y1, bandTop, page, flap, shade, band } = cutShapes(small)
   const mid = (x0 + x1) / 2
-  // in a symbol the shapes, which depend only on the cut, are references (iconSheet)
+  const bandOpacity = ink === '#ffffff' ? 0.2 : 0.12
+  const flapFill = mix(fill, '#ffffff', 0.64)
+  // in a symbol what depends only on the cut is drawn once in the sheet (cutDefs); the
+  // symbol holds the format's colours
   const cut = small ? 's' : 'l'
-  const shape = (name: string, d: string, attrs: string) =>
-    refs ? `<use href="#ki-s-${name}-${cut}" ${attrs}/>` : `<path d="${d}" ${attrs}/>`
-  const parts = [
-    shape('page', page, `fill="${fill}" style="${EDGE}"`),
-    text ? shape('band', band, `fill="#000" fill-opacity="${ink === '#ffffff' ? 0.2 : 0.12}"`) : '',
-    shape('shade', shade, 'fill="#000" fill-opacity=".22"'),
-    shape('flap', flap, `fill="${mix(fill, '#ffffff', 0.64)}"`),
-    // a hairline of light inside the edge keeps dark pages readable on dark grounds
-    shape('page', page, `fill="none" stroke="#fff" stroke-opacity=".16" stroke-width="${small ? 2 : 1}"`),
-  ]
+  const parts = refs
+    ? [
+        `<use href="#ki-s-page-${cut}" fill="${fill}"/>`,
+        text ? `<use href="#ki-s-band-${cut}" fill-opacity="${bandOpacity}"/>` : '',
+        `<use href="#ki-s-top-${cut}" fill="${flapFill}"/>`,
+      ]
+    : [
+        `<path d="${page}" fill="${fill}" style="${EDGE}"/>`,
+        text ? `<path d="${band}" fill="#000" fill-opacity="${bandOpacity}"/>` : '',
+        `<path d="${shade}" ${SHADE_PAINT}/>`,
+        `<path d="${flap}" fill="${flapFill}"/>`,
+        `<path d="${page}" ${rimPaint(small)}/>`,
+      ]
   if (!small && text) {
     const s = 0.83 // the glyph: 20 units, left of the fold
     parts.push(
@@ -251,12 +257,38 @@ function formatIconBody({ ext = '', category, size = 64, label }: FormatIconOpti
   if (text) {
     const cap = small ? 16 : 9.5
     const baseline = (bandTop + y1) / 2 + cap / 2 + (small ? 0 : -0.3)
-    parts.push(`<g fill="${ink}">${labelPath(text, mid, baseline, cap, x1 - x0 - (small ? 8 : 10), refs)}</g>`)
+    const width = x1 - x0 - (small ? 8 : 10)
+    parts.push(
+      refs
+        ? labelPath(text, mid, baseline, cap, width, { fill: ink })
+        : `<g fill="${ink}">${labelPath(text, mid, baseline, cap, width)}</g>`,
+    )
   }
   return parts.join('')
 }
 /** a page or tile's edge, off unless the page sets `--ki-edge` (the end call: knowledge.css) */
 const EDGE = 'stroke:var(--ki-edge,none);stroke-width:var(--ki-edge-w,0)'
+const SHADE_PAINT = 'fill="#000" fill-opacity=".22"'
+// a hairline of light inside the edge keeps dark pages readable on dark grounds
+const rimPaint = (small: boolean) =>
+  `fill="none" stroke="#fff" stroke-opacity=".16" stroke-width="${small ? 2 : 1}"`
+/**
+ * The shapes a cut's symbols share, each drawn once in the sheet: the page with its edge, the
+ * label band, and the flap's shadow, the flap (its colour from the reference) and the
+ * hairline, in the inline icon's order.
+ */
+function cutDefs(cut: 's' | 'l', used: string): string[] {
+  const small = cut === 's'
+  const { page, band, shade, flap } = cutShapes(small)
+  const defs: string[] = []
+  if (used.includes(`#ki-s-page-${cut}"`)) defs.push(`<path id="ki-s-page-${cut}" d="${page}" style="${EDGE}"/>`)
+  if (used.includes(`#ki-s-band-${cut}"`)) defs.push(`<path id="ki-s-band-${cut}" d="${band}" fill="#000"/>`)
+  if (used.includes(`#ki-s-top-${cut}"`))
+    defs.push(
+      `<g id="ki-s-top-${cut}"><path d="${shade}" ${SHADE_PAINT}/><path d="${flap}"/><path d="${page}" ${rimPaint(small)}/></g>`,
+    )
+  return defs
+}
 const a11yOf = (title?: string) => (title ? `role="img" aria-label="${esc(title)}"` : 'aria-hidden="true"')
 export function formatIcon(o: FormatIconOptions = {}): string {
   const { size = 64, title, className = '' } = o
@@ -372,15 +404,13 @@ export function iconSheet(html: string): string {
   })
   // the shapes and label letters the symbols use, each drawn once
   const used = symbols.join('')
-  const shapes = [...new Set(used.match(/#ki-s-(?:page|band|shade|flap)-[ls]/g) ?? [])].sort().map((ref) => {
-    const [, , name, cut] = ref.slice(1).split('-') as [string, string, 'page' | 'band' | 'shade' | 'flap', string]
-    return `<path id="${ref.slice(1)}" d="${cutShapes(cut === 's')[name]}"/>`
-  })
   const letters = [
-    ...shapes,
+    ...cutDefs('l', used),
+    ...cutDefs('s', used),
     ...[...new Set(used.match(/#ki-l-[A-Z0-9]/g) ?? [])]
       .sort()
-      .map((ref) => `<path id="${ref.slice(1)}" d="${LETTERS[ref.slice(-1)]![1]}"/>`),
+      // the outline without the space before a minus sign, which path data does not need
+      .map((ref) => `<path id="${ref.slice(1)}" d="${LETTERS[ref.slice(-1)]![1].replaceAll(' -', '-')}"/>`),
   ]
   return symbols.length
     ? `<svg xmlns="http://www.w3.org/2000/svg" class="icon-sheet" width="0" height="0" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">${letters.length ? `<defs>${letters.join('')}</defs>` : ''}${symbols.join('')}</svg>`

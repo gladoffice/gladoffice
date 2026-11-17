@@ -1,0 +1,113 @@
+{
+  "title": "Chỉnh sửa Word miễn phí trong trình duyệt | GladOffice",
+  "description": "Soạn và sửa tài liệu Word trong trình duyệt. Mở DOCX, DOC, ODT, RTF, theo dõi thay đổi và xuất PDF, HTML hoặc EPUB. Không tải lên, không tài khoản.",
+  "h1": "Soạn và sửa tài liệu Word trong trình duyệt",
+  "lead": "Mở tệp DOCX, DOC, ODT và RTF, chỉnh sửa với nhận xét và theo dõi thay đổi, rồi xuất PDF, trang web và sách điện tử.",
+  "fan": [
+    "odt",
+    "doc",
+    "docx",
+    "pdf",
+    "rtf"
+  ],
+  "glance": [
+    {
+      "label": "Cũng lưu thành",
+      "text": "`txt`, `md` và `html` qua Tệp › Lưu dưới dạng…, chỉ giữ văn bản và cấu trúc cơ bản"
+    },
+    {
+      "label": "Định dạng cũ",
+      "text": "`doc`, `odt` và `rtf` đi qua bộ chuyển đổi tài liệu, khoảng 35 MB, được tải khi bạn mở hoặc lưu loại tệp này lần đầu và giữ lại để dùng ngoại tuyến"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "file-text",
+      "title": "Mở và lưu tệp Word",
+      "text": "DOCX, DOCM, DOTX và DOTM mở và lưu đúng định dạng gốc. Các phần của tệp bạn chưa thay đổi được ghi lại nguyên trạng; mỗi lần lưu kết thúc bằng bước sửa để tương thích Office."
+    },
+    {
+      "glyph": "history",
+      "title": "Word cũ, OpenDocument và RTF",
+      "text": "Tệp DOC, ODT và RTF mở và lưu lại bằng định dạng riêng. Tệp › Lưu dưới dạng… chuyển đổi giữa chúng và DOCX; chỉ liệt kê DOC, ODT, RTF khi bộ chuyển đổi chạy được trong trình duyệt."
+    },
+    {
+      "glyph": "download",
+      "title": "Xuất PDF, ảnh, trang web và sách điện tử",
+      "text": "Tệp › Xuất PDF ghi PDF với văn bản thật có thể chọn. Xuất các trang thành hình ảnh… ghi một PNG mỗi trang; Tệp › Xuất tạo trang HTML, thư mục trang web hoặc sách EPUB."
+    },
+    {
+      "glyph": "message-square-text",
+      "title": "Nhận xét, theo dõi thay đổi và So sánh",
+      "text": "Nhận xét và trả lời, ghi lại chỉnh sửa bằng Theo dõi thay đổi, rồi chấp nhận hoặc từ chối từng thay đổi hay tất cả cùng lúc. So sánh hiển thị khác biệt với tài liệu khác theo từng đoạn."
+    },
+    {
+      "glyph": "book-open",
+      "title": "Tham chiếu",
+      "text": "Chèn mục lục từ tiêu đề, chú thích cuối trang, chú thích cuối tài liệu, chú thích hình, trích dẫn kèm danh mục tài liệu tham khảo và bảng chỉ mục."
+    },
+    {
+      "glyph": "layout-grid",
+      "title": "Bố cục trang",
+      "text": "Các phần có thể dùng khổ giấy và hướng riêng. Cột, đầu trang và chân trang có số trang, màu trang, viền và hình mờ được hiển thị như khi in."
+    },
+    {
+      "glyph": "sigma",
+      "title": "Phương trình",
+      "text": "Chèn và sửa phương trình. Chúng được vẽ bằng Cambria Math nếu thiết bị có, nếu không dùng STIX Two Math, phông toán học do GladOffice tự cung cấp."
+    },
+    {
+      "glyph": "lock-keyhole",
+      "title": "Tệp được bảo vệ bằng mật khẩu",
+      "text": "Tệp DOCX, DOCM, DOTX và DOTM được Word 2007 trở lên hoặc LibreOffice mã hóa sẽ được giải mã trong trình duyệt sau khi bạn nhập mật khẩu, và giữ mật khẩu khi lưu. Các cách mã hóa khác bị từ chối."
+    },
+    {
+      "glyph": "shield-check",
+      "title": "Giữ macro, không bao giờ chạy",
+      "text": "Macro trong tệp DOCM hoặc DOTM được giữ như dữ liệu và lưu lại nhưng không bao giờ chạy. Lưu dưới dạng DOCX sẽ xóa macro; hộp thoại Lưu dưới dạng báo trước cho bạn."
+    },
+    {
+      "glyph": "type",
+      "title": "Phông chữ trên mọi máy tính",
+      "text": "Phông GladOffice trông giống nhau ở mọi nơi; các phông cài trên thiết bị cũng được liệt kê."
+    },
+    {
+      "glyph": "file-code",
+      "title": "Markdown, HTML và văn bản dưới dạng tài liệu",
+      "text": "Mở tệp Markdown, HTML hoặc văn bản thuần qua Tệp › Mở bằng › Tài liệu để chỉnh sửa như tài liệu Word. Lưu ghi lại tệp theo định dạng gốc; trang HTML được ghi lại thành HTML thuần có ngữ nghĩa."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Viết và dịch bằng AI",
+      "text": "Sau khi bạn thêm nhà cung cấp AI, trợ lý viết và dịch trong tài liệu. Có thể hoàn tác chỉnh sửa AI như chỉnh sửa của chính bạn."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Mở tệp Word",
+      "paragraphs": [
+        "Ứng dụng Tài liệu tự dàn trang trong trình duyệt. Ngắt trang có thể ở vị trí khác so với Word, thường nhất là khi thiết bị thiếu phông được tài liệu chỉ định.",
+        "Calibri, Cambria và các phông Office bị thiếu được hiển thị bằng phông thay thế có cùng độ rộng."
+      ]
+    },
+    {
+      "h2": "Lưu và xuất",
+      "paragraphs": [
+        "Tệp › Xuất PDF và In ghi các trang đúng như bản xem trước. Tài liệu 38 trang xuất sang PDF trong khoảng năm giây trên máy tính đang rảnh."
+      ]
+    },
+    {
+      "h2": "Giới hạn",
+      "paragraphs": [
+        "Tài liệu rất lớn mở trong Chế độ đọc; nhấn Esc để chỉnh sửa. Với tài liệu lớn, ứng dụng không kiểm tra chính tả khi gõ cho đến khi bạn bật trong Xem lại › Chính tả."
+      ]
+    }
+  ],
+  "related": [
+    "apps/pdf",
+    "apps/text",
+    "apps/ebook",
+    "apps/sheet",
+    "apps/slides"
+  ]
+}

@@ -1,0 +1,110 @@
+{
+  "title": "Buat video dengan linimasa, musik, dan takarir | GladOffice",
+  "description": "Buat video pendek di browser: animasikan teks dan gambar, tambah musik, efek suara, narasi, dan takarir; ekspor MP4, WebM, atau GIF.",
+  "h1": "Buat video animasi dengan linimasa dan suara",
+  "lead": "Susun video dari adegan teks, gambar, bentuk, dan klip, atur waktunya pada linimasa, tambahkan musik, efek suara, suara Anda, serta takarir, lalu ekspor MP4 atau WebM.",
+  "fan": [
+    "webm",
+    "gif",
+    "mp4",
+    "glad",
+    "srt"
+  ],
+  "glance": [
+    {
+      "label": "Video baru",
+      "text": "16:9 pada 1920 × 1080; juga 9:16, 1:1, 4:5, 4:3, dan 21:9"
+    },
+    {
+      "label": "Durasi",
+      "text": "Setiap adegan 0.5 dtk hingga 10 menit, seluruh video maksimal 30 menit"
+    },
+    {
+      "label": "Ekspor video",
+      "text": "MP4 atau WebM pada 720p, 1080p, atau ukuran video sendiri, 30 atau 60 bingkai per detik"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "clapperboard",
+      "title": "Adegan pada linimasa",
+      "text": "Adegan diputar berurutan. Seret tepi adegan untuk mengatur durasinya, lalu seret blok untuk mengubah urutan. Setiap elemen memiliki bilah waktu agar hanya tampil selama sebagian adegan."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Animasi dan transisi",
+      "text": "Efek masuk, penekanan, keluar, dan pengulangan muncul sebagai segmen pada baris tiap elemen yang dapat diseret untuk mengubah waktunya. Adegan memiliki transisi, dan Animasi otomatis mengatur waktu seluruh adegan untuk Anda."
+    },
+    {
+      "glyph": "music",
+      "title": "Musik, efek suara, dan suara",
+      "text": "Tiga jalur suara: Musik dari pustaka musik atau berkas Anda sendiri, Efek suara bawaan, serta Suara yang direkam dari mikrofon saat video diputar. Tiap klip memiliki volume, fade, dan pengulangan."
+    },
+    {
+      "glyph": "captions",
+      "title": "Takarir",
+      "text": "Tambahkan baris takarir di baris tersendiri, atau impor berkas `.srt` atau `.vtt`. Takarir menjadi bagian gambar video hasil ekspor, dan **File subtitel (.srt)** juga menyimpan `.srt` di sampingnya."
+    },
+    {
+      "glyph": "scissors",
+      "title": "Klip video dan audio",
+      "text": "Berkas video atau audio yang ditempatkan pada adegan diputar sendiri selama tampil. Pangkas, pisahkan pada kepala putar dengan S, serta atur kecepatannya dari 0.25× hingga 4×, volume, dan fade-nya."
+    },
+    {
+      "glyph": "play",
+      "title": "Pratinjau dengan suara",
+      "text": "Space memutar video dari kepala putar beserta suaranya, dengan bingkai yang sama seperti pada hasil ekspor."
+    },
+    {
+      "glyph": "layout-template",
+      "title": "Templat dengan suara",
+      "text": "Mulai dari templat video lanskap, ponsel, atau story. Musik, efek suara, dan takarirnya ikut disertakan."
+    },
+    {
+      "glyph": "file-code",
+      "title": "Komposisi HTML untuk pengembang",
+      "text": "Ekspor komposisi HyperFrames (HTML) atau proyek Remotion siap jalan untuk melanjutkan pengerjaan video sebagai kode."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Menyimpan dan mengekspor",
+      "paragraphs": [
+        "Ekspor mencampur semua klip, efek suara, dan trek musik menjadi satu trek audio. Browser mengenkodenya: AAC dalam MP4 jika tersedia, atau Opus. Jika browser tidak dapat mengenkode audio, video disimpan tanpa suara dan pemberitahuan menjelaskannya. GIF animasi tidak pernah memiliki suara."
+      ]
+    },
+    {
+      "h2": "Batasan",
+      "list": [
+        {
+          "text": "Maksimal 64 klip suara, masing-masing maksimal 50 MB."
+        },
+        {
+          "text": "Tiga jalur suara tetap; jalur tidak dapat ditambah, diganti nama, atau diurutkan ulang."
+        },
+        {
+          "text": "Kecepatan klip juga mengubah nadanya; tidak ada peregangan waktu."
+        },
+        {
+          "text": "Tidak ada chroma key atau keyframe untuk properti apa pun di kanvas."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Apakah ini aplikasi yang sama untuk memutar berkas MP4 saya?",
+      "a": "Tidak. Aplikasi ini membuat video baru dan menyimpannya sebagai proyek `.glad`. Untuk memutar, memotong, atau mengonversi berkas video yang sudah Anda miliki, buka di [Video](apps/video), aplikasi pemutar berkas."
+    },
+    {
+      "q": "Bisakah saya membuka MP4 dan mengeditnya di sini?",
+      "a": "Tidak sebagai berkas tersendiri. Tempatkan MP4 pada adegan sebagai klip, lalu pangkas, pisahkan, dan percepat di sana. Hasil ekspor adalah video baru; MP4 Anda tidak berubah."
+    }
+  ],
+  "related": [
+    "apps/video",
+    "apps/design",
+    "apps/svg",
+    "apps/audio"
+  ]
+}

@@ -1,0 +1,92 @@
+{
+  "title": "Esporta un sito GladOffice in HTML e CSS | GladOffice",
+  "description": "Esporta un sito o un'app .glad come cartella HTML, CSS, font e immagini o come unico HTML. Adattabile, senza JavaScript per il layout. Gratis.",
+  "h1": "Esporta un progetto web in HTML",
+  "lead": "Trasforma un sito o un'app progettati in GladOffice in vero HTML e CSS da pubblicare su qualsiasi hosting web.",
+  "app": "site",
+  "why": {
+    "h2": "Perché esportare un progetto in HTML",
+    "text": "Un hosting web serve HTML, non file di progetto. L'esportazione produce un sito funzionante, una pagina di destinazione o un prototipo cliccabile che chiunque può aprire nel browser."
+  },
+  "steps": [
+    {
+      "title": "Apri il progetto",
+      "text": "Premi **Apri Sito web e app** su questa pagina, poi scegli File › Apri e seleziona il file `.glad`. Controllalo ad altre larghezze con il selettore Desktop, Tablet e Telefono nella barra superiore."
+    },
+    {
+      "title": "Scegli HTML",
+      "text": "Premi **Esporta** e seleziona **HTML**. Scegli **Cartella del sito web (.zip)**, predefinita per siti e app, oppure **File HTML unico**."
+    },
+    {
+      "title": "Esporta",
+      "text": "Premi **Esporta** e scegli dove salvare. Estrai lo ZIP e apri `index.html` per vedere il sito."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Ogni pagina, con collegamenti relativi funzionanti tra le pagine."
+    },
+    {
+      "text": "Le pagine con layout automatico si ridispongono con flexbox e media query alle larghezze di tablet e telefoni."
+    },
+    {
+      "text": "Font, immagini e clip, copiati nella cartella mantenendo le licenze."
+    },
+    {
+      "text": "Comparsa allo scorrimento, effetti al passaggio del puntatore e animazioni, con colori chiari e scuri."
+    },
+    {
+      "text": "Controlli modulo come veri input HTML con etichette, funzionanti senza JavaScript."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Le pagine senza layout automatico vengono scalate alla finestra con CSS, non ridisposte. **Rendi la pagina responsive** le converte prima."
+    },
+    {
+      "text": "**Layout esatto** esporta ogni pagina pixel per pixel anziché renderla adattabile."
+    },
+    {
+      "text": "I moduli non hanno invio né convalida; li colleghi tu."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Cosa contiene la cartella del sito",
+      "paragraphs": [
+        "`index.html` e un file HTML per ogni altra pagina, `css/site.css` con stili condivisi e un foglio di stile per pagina, `js/site.js` per il movimento, `tokens.css` con colori e font del progetto e `fonts/` e `assets/` con i soli file usati dalle pagine. Un README descrive pagine, testi, collegamenti, colori e font per uno sviluppatore o un agente AI che continui il lavoro."
+      ]
+    },
+    {
+      "h2": "Codice semantico con la tua AI",
+      "paragraphs": [
+        "Se hai aggiunto un fornitore AI, l'esportazione HTML offre **Genera codice semantico**. Invia la descrizione del progetto e un'immagine della prima pagina al tuo fornitore e apre l'HTML prodotto in una nuova scheda Codice e testo. Senza una chiave il pulsante non compare."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Viene usato JavaScript per il layout?",
+      "a": "No. Dimensioni e scala di ogni pagina sono puro CSS fin dalla prima visualizzazione. Lo script esegue solo il movimento e legge la scala risultante."
+    },
+    {
+      "q": "Quale lingua dichiara la pagina?",
+      "a": "La lingua del testo del progetto, rilevata senza AI, così lettori di schermo e motori di ricerca la leggono correttamente."
+    },
+    {
+      "q": "Posso esportare un progetto che non è un sito web?",
+      "a": "Sì. Anche poster, presentazioni e altri progetti si esportano in HTML, come file singolo per impostazione predefinita."
+    },
+    {
+      "q": "Video e mappe incorporati funzionano nell'esportazione?",
+      "a": "Sì. Nel sito esportato si caricano dai rispettivi siti, come i contenuti incorporati sul web. Nell'editor si caricano solo dopo aver premuto Anteprima."
+    }
+  ],
+  "related": [
+    "convert/pptx-to-html",
+    "convert/glad-to-png",
+    "convert/glad-to-pdf",
+    "formats/html",
+    "formats/glad"
+  ]
+}

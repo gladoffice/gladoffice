@@ -1,0 +1,79 @@
+{
+  "title": "免费将JSON转为YAML，本机处理，无需上传 | GladOffice",
+  "description": "将JSON文件转换为YAML，保留相同键、顺序和值。免费，在浏览器中处理，无需上传。了解变化及不同YAML读取器的解析差异。",
+  "h1": "JSON转YAML",
+  "lead": "将JSON转换为配置文件、CI流水线或Kubernetes清单使用的YAML，保留键的顺序。",
+  "app": "text",
+  "why": {
+    "h2": "为什么将JSON转为YAML",
+    "text": "许多工具使用YAML配置，包括Docker Compose、Kubernetes、GitHub Actions和OpenAPI文件。YAML比JSON易读，大多数文本不需要花括号或引号，也允许添加注释。"
+  },
+  "steps": [
+    {
+      "title": "打开JSON文件",
+      "text": "点击本页的**打开代码与文本**，然后选择文件 › 打开…，选取`.json`文件，或将它拖放到窗口中。"
+    },
+    {
+      "title": "另存为YAML",
+      "text": "选择文件 › 另存为…，然后在保存类型列表中选择**YAML (.yaml)**。"
+    },
+    {
+      "title": "选择保存位置",
+      "text": "选项卡随后显示新的YAML文件。"
+    }
+  ],
+  "kept": [
+    {
+      "text": "所有键和值，以及相同嵌套关系。"
+    },
+    {
+      "text": "键的顺序。"
+    },
+    {
+      "text": "数字、`true`、`false`和`null`转换为相同类型的YAML值。"
+    },
+    {
+      "text": "数组使用`- `列表，对象使用缩进块，每层两个空格。"
+    },
+    {
+      "text": "带换行的文本写为`|`块，使各行仍易于阅读。"
+    }
+  ],
+  "changes": [
+    {
+      "text": "长文本会折行写入多行，值保持相同。"
+    },
+    {
+      "text": "`yes`等文本及`2024-01-02`等日期不加引号。YAML 1.2读取器将它们视为文本，但PyYAML等YAML 1.1读取器会将`yes`视为true，将日期视为日期类型。"
+    },
+    {
+      "text": "超过15或16位的整数会丢失末尾数字，因为JSON按JavaScript数值读取。"
+    },
+    {
+      "text": "文件使用UTF-8和LF换行符。"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "注释",
+      "paragraphs": [
+        "JSON没有注释，因此YAML最初也没有。转换后即可在代码与文本应用中添加`#`注释。",
+        "像一些编辑器设置文件那样已包含注释的JSON不是有效JSON，无法转换。请先移除注释。"
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "JSON有错误时会怎样？",
+      "a": "不会写入文件。状态行会显示`未保存为YAML：`，后接解析器消息，方便你定位并修复错误。"
+    }
+  ],
+  "related": [
+    "convert/yaml-to-json",
+    "convert/json-to-toml",
+    "convert/json-to-xml",
+    "formats/json",
+    "formats/yaml",
+    "apps/text"
+  ]
+}

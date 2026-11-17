@@ -1,0 +1,60 @@
+{
+  "title": "Outlook MSG kostenlos ohne Outlook in PDF umwandeln | GladOffice",
+  "description": "Speichern Sie MSG ohne installiertes Outlook als PDF: Betreff, Kopfdaten, Anhangnamen und Text auf A4-Seiten. Gratis, ohne Upload oder Konto.",
+  "h1": "MSG in PDF umwandeln",
+  "lead": "Erstellen Sie auf einem Computer ohne Outlook ein PDF aus einer Outlook-Nachricht. GladOffice liest `.msg` und schreibt das PDF.",
+  "app": "email",
+  "why": {
+    "h2": "Warum MSG in PDF umwandeln",
+    "text": "MSG öffnet nur in Outlook und wenigen anderen Programmen. PDF öffnet auf jedem Gerät und lässt sich leicht an Berichte oder Akten anhängen."
+  },
+  "steps": [
+    {
+      "title": "MSG öffnen",
+      "text": "Klicken Sie hier auf **E-Mail öffnen** und wählen Sie die aus Outlook gezogene oder als Anhang erhaltene `.msg`."
+    },
+    {
+      "title": "Inhalt prüfen",
+      "text": "Prüfen Sie, ob der Nachrichtentext erscheint. Bei ausschließlich komprimiertem RTF gibt es keinen Text fürs PDF."
+    },
+    {
+      "title": "Als PDF speichern",
+      "text": "Wählen Sie Datei › Speichern unter…, **PDF-Dokument (.pdf)** und den Speicherort."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Betreff, Absender sowie An- und Cc-Empfänger mit Namen und Adressen."
+    },
+    {
+      "text": "Sendezeit in Ihrer Sprache."
+    },
+    {
+      "text": "Anhangnamen, auch angehängter E-Mails."
+    },
+    {
+      "text": "Von Outlook gespeicherter Klartext oder ersatzweise Text aus HTML als durchsuchbarer Text."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Nur Text wird geschrieben: Outlook-Formatierung, Bilder und Signaturlogos fehlen im PDF."
+    },
+    {
+      "text": "Anhänge werden beim Namen genannt, nicht eingebettet. Speichern Sie sie jeweils mit **Speichern** daneben."
+    },
+    {
+      "text": "Bcc-Empfänger werden nicht angezeigt."
+    },
+    {
+      "text": "Die Seiten haben A4."
+    }
+  ],
+  "related": [
+    "convert/msg-to-eml",
+    "convert/eml-to-pdf",
+    "formats/msg",
+    "formats/pdf",
+    "apps/email"
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "title": "BMP na PNG zdarma, bezeztrátově v prohlížeči | GladOffice",
+  "description": "Převeďte bitmapy BMP na mnohem menší bezeztrátové PNG na vlastním zařízení. Zdarma, bez nahrávání a účtu. Co zůstane, co se změní a odpovědi.",
+  "h1": "Převod BMP na PNG",
+  "lead": "Zmenšete staré bitmapy Windows na PNG bez ztráty jediného pixelu. Aplikace Obrázek otevře BMP a uloží jej jako PNG.",
+  "app": "image",
+  "why": {
+    "h2": "Proč převádět BMP na PNG",
+    "text": "BMP se obvykle ukládá bez komprese, proto je velký. PNG je také bezeztrátový, dobře komprimuje a přijímají jej weby, e-mail i kancelářské programy. Převod výrazně zmenší soubor bez změny obrázku."
+  },
+  "steps": [
+    {
+      "title": "Otevřete BMP",
+      "text": "Stiskněte **Otevřít Obrázek** na této stránce, zvolte Soubor › Otevřít… a vyberte `.bmp`."
+    },
+    {
+      "title": "Uložte soubor",
+      "text": "Zvolte Soubor › Uložit jako… a v **Uložit jako typ** vyberte **Obrázek PNG (.png)**. Samotné Soubor › Uložit by znovu zapsalo BMP."
+    },
+    {
+      "title": "Vyberte umístění",
+      "text": "Pokud prohlížeč umožňuje GladOffice zapisovat soubory, zvolte místo a název; jinak se PNG stáhne."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Každý pixel beze ztráty."
+    },
+    {
+      "text": "Průhlednost, pokud má BMP kanál alfa a prohlížeč jej přečte."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Soubor se obvykle výrazně zmenší."
+    },
+    {
+      "text": "Obrázky s delší stranou přes 4096 pixelů se zmenší na 4096."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Kdo čte BMP",
+      "paragraphs": [
+        "Aplikace Obrázek používá dekodér BMP prohlížeče. Chrome, Edge, Firefox a Safari čtou běžné druhy BMP. Vzácná varianta, kterou prohlížeč neumí přečíst, se neotevře."
+      ]
+    }
+  ],
+  "related": [
+    "convert/bmp-to-jpg",
+    "convert/ico-to-png",
+    "convert/png-to-jpg",
+    "formats/bmp",
+    "formats/png",
+    "convert/png-to-bmp"
+  ]
+}

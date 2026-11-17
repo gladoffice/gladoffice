@@ -1,0 +1,70 @@
+{
+  "title": "Ubah MP3 ke OGG (Opus) gratis di browser | GladOffice",
+  "description": "Ubah MP3 ke Ogg dengan suara Opus pada 160 kbit/s di perangkat Anda. Gratis, tanpa unggahan atau akun. Mengapa Opus, bukan Vorbis, serta perubahannya.",
+  "h1": "Ubah MP3 ke OGG",
+  "lead": "Buat salinan Ogg dari MP3 untuk game, halaman web, atau program yang meminta Ogg. Aplikasi Audio menulis Ogg Opus dengan enkoder browser Anda.",
+  "app": "audio",
+  "why": {
+    "h2": "Mengapa mengubah MP3 ke OGG",
+    "text": "Sebagian mesin game, perangkat lunak bebas, dan proyek web lebih memilih Ogg karena bebas biaya lisensi. Ogg Opus juga memuat suara bagus pada laju bit lebih rendah daripada MP3."
+  },
+  "steps": [
+    {
+      "title": "Buka berkas MP3 Anda",
+      "text": "Tekan **Buka Audio** di halaman ini, lalu pilih File › Buka… dan pilih berkas `.mp3`."
+    },
+    {
+      "title": "Simpan sebagai Ogg Opus",
+      "text": "Pilih File › Simpan Sebagai…, pilih **Audio Ogg Opus (.ogg)** pada Simpan sebagai jenis, lalu simpan. Jika tidak ada dalam daftar, browser tidak bisa mengenkode Opus."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Seluruh durasi: header Ogg mencatat sampel awal enkoder agar pemutar melewatinya."
+    },
+    {
+      "text": "Suara stereo."
+    },
+    {
+      "text": "Hasil edit Anda, dicampur dari semua trek."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Suara di dalamnya adalah Opus, bukan Vorbis. Pemutar yang hanya mengenal Ogg Vorbis tidak bisa memutarnya."
+    },
+    {
+      "text": "MP3 didekode lalu dienkode ulang sebagai Opus pada 160 kbit/s: tahap lossy kedua."
+    },
+    {
+      "text": "Suara disampel ulang ke 48 kHz, laju yang selalu dipakai Opus."
+    },
+    {
+      "text": "MP3 mono menjadi Ogg Opus stereo."
+    },
+    {
+      "text": "Tag ID3 tidak disalin; tag Ogg hanya menamai enkoder, GladOffice."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Browser yang bisa menyimpan Ogg Opus",
+      "paragraphs": [
+        "Pengodean Opus dilakukan oleh enkoder audio WebCodecs browser, dan aplikasi Audio menulis halaman Ogg sendiri. Aplikasi memeriksa enkoder sebelum mencantumkan format, sehingga **Audio Ogg Opus (.ogg)** muncul dalam Simpan Sebagai hanya jika berfungsi."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Apakah OGG akan lebih kecil daripada MP3?",
+      "a": "Sedikit, jika MP3 192 kbit/s; lebih besar jika MP3 memiliki laju bit lebih rendah."
+    }
+  ],
+  "related": [
+    "convert/ogg-to-mp3",
+    "convert/wav-to-ogg",
+    "convert/mp3-to-m4a",
+    "formats/ogg",
+    "formats/opus"
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "title": "Tukar OGG ke MP3 percuma, tanpa muat naik | GladOffice",
+  "description": "Tukar fail OGG berbunyi Vorbis atau Opus ke MP3 pada peranti anda, stereo 192 kbit/s. Percuma, tanpa muat naik atau akaun. Perubahan dan jawapan soalan.",
+  "h1": "Tukar OGG ke MP3",
+  "lead": "Tukar fail Ogg Vorbis atau Ogg Opus menjadi MP3 yang diterima oleh setiap pemain.",
+  "app": "audio",
+  "why": {
+    "h2": "Mengapa menukar OGG ke MP3",
+    "text": "Fail Ogg datang daripada permainan, perisian bebas, pelayar dan aplikasi suara. Banyak stereo kereta, pemain lama dan sesetengah program tidak memainkannya, manakala MP3 dimainkan hampir di mana-mana."
+  },
+  "steps": [
+    {
+      "title": "Buka fail OGG anda",
+      "text": "Tekan **Buka Audio** pada halaman ini, kemudian pilih Fail › Buka… dan pilih fail `.ogg`. Ogg Vorbis dan Ogg Opus kedua-duanya dibuka jika pelayar anda menyahkodnya."
+    },
+    {
+      "title": "Simpan sebagai MP3",
+      "text": "Pilih Fail › Simpan Sebagai…, pilih **Audio MP3 (.mp3)** dalam Simpan sebagai jenis, dan simpan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Tempoh penuh bunyi."
+    },
+    {
+      "text": "Kadar sampel fail Ogg Vorbis pada 32, 44.1 atau 48 kHz. Ogg Opus sentiasa 48 kHz dan kekal 48 kHz."
+    },
+    {
+      "text": "Saluran stereo."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Bunyi dinyahkod dan dikodkan semula sebagai MP3 pada 192 kbit/s: langkah kedua yang kehilangan data."
+    },
+    {
+      "text": "Komen Vorbis (tajuk, artis) tidak disalin ke MP3."
+    },
+    {
+      "text": "Fail mono menjadi MP3 stereo; fail dengan lebih daripada dua saluran mengekalkan dua yang pertama."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Vorbis atau Opus di dalamnya",
+      "paragraphs": [
+        "Fail `.ogg` boleh menyimpan bunyi Vorbis atau Opus; aplikasi Audio membaca jenisnya daripada halaman pertama fail dan mengambil kadar sampel yang betul. Anda tidak perlu mengetahui jenisnya untuk menukarnya."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Fail OGG saya tidak dibuka. Mengapa?",
+      "a": "Aplikasi Audio menyahkod Ogg dengan pelayar anda. Jika pelayar tidak dapat menyahkodnya, tab menyatakan \"Pelayar ini tidak dapat menyahkod\" berserta nama fail. Cuba pelayar semasa yang lain."
+    },
+    {
+      "q": "Adakah MP3 lebih besar daripada OGG?",
+      "a": "Selalunya, ya. Fail Ogg biasanya dikodkan pada kadar bit lebih rendah daripada 192 kbit/s, kadar tetap MP3."
+    }
+  ],
+  "related": [
+    "convert/ogg-to-wav",
+    "convert/opus-to-mp3",
+    "convert/mp3-to-ogg",
+    "convert/m4a-to-mp3",
+    "formats/ogg",
+    "formats/mp3"
+  ]
+}

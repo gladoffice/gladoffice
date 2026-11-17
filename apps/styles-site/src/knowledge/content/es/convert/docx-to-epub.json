@@ -1,0 +1,82 @@
+{
+  "title": "Convertir Word DOCX a EPUB gratis | GladOffice",
+  "description": "Convierte un documento de Word en un libro electrónico EPUB con capítulos, índice y portada, en tu navegador. Gratis, sin subir archivos ni cuenta.",
+  "h1": "Convertir DOCX a EPUB",
+  "lead": "Crea un libro electrónico desde un manuscrito de Word. Cada Título 1 inicia un capítulo y el índice se genera a partir de los títulos.",
+  "app": "doc",
+  "why": {
+    "h2": "Por qué convertir DOCX a EPUB",
+    "text": "EPUB es el formato abierto de libros electrónicos que leen Apple Books, Kobo, Google Play Books, aplicaciones de biblioteca y muchos lectores. A diferencia de un PDF, su texto se redistribuye para ajustarse a un teléfono o pantalla pequeña de tinta electrónica, y el lector puede cambiar el tamaño de fuente."
+  },
+  "steps": [
+    {
+      "title": "Abre tu DOCX",
+      "text": "Pulsa **Abrir Documento** en esta página y abre tu `.docx` con Archivo › Abrir… o soltándolo en la ventana."
+    },
+    {
+      "title": "Marca los capítulos",
+      "text": "Aplica Título 1 al título de cada capítulo y Título 2 a las secciones dentro de él. Coloca la imagen de portada al principio, antes de cualquier texto."
+    },
+    {
+      "title": "Exporta el EPUB",
+      "text": "Elige Archivo › Exportar › **EPUB (.epub)** y selecciona dónde guardarlo."
+    },
+    {
+      "title": "Compruébalo en un lector",
+      "text": "Abre el `.epub` en la aplicación [Libro electrónico](apps/ebook) de GladOffice o en tu lector para comprobar los capítulos y el índice."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Un capítulo por cada Título 1, cada uno en su propio archivo."
+    },
+    {
+      "text": "Un índice que enumera Título 1 y Título 2."
+    },
+    {
+      "text": "La primera imagen como portada si precede a todo el texto."
+    },
+    {
+      "text": "Párrafos, listas, tablas, énfasis, imágenes y enlaces web."
+    },
+    {
+      "text": "El idioma del libro, detectado a partir del texto; el título es el nombre de archivo."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Las páginas, encabezados, pies y números de página no existen en un libro redistribuible; el lector compone las páginas."
+    },
+    {
+      "text": "El autor no se rellena; añádelo en un editor de libros electrónicos si tu tienda lo requiere."
+    },
+    {
+      "text": "Se eliminan los enlaces a otros archivos de tu ordenador; solo se conservan enlaces web, de correo e internos del libro."
+    },
+    {
+      "text": "Sin ningún Título 1, todo el documento se convierte en un solo capítulo."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Qué contiene el EPUB",
+      "paragraphs": [
+        "El archivo es EPUB 3 con un `toc.ncx` de EPUB 2, para que los lectores antiguos también encuentren el índice. Tiene primero la entrada `mimetype`, la portada, una página de índice y un archivo por capítulo.",
+        "Para Kindle, abre el EPUB en la aplicación [Libro electrónico](apps/ebook) y guárdalo como AZW3; los dispositivos Kindle no leen un EPUB copiado por cable."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "¿El EPUB superará las comprobaciones de las tiendas?",
+      "a": "El generador respeta las reglas estructurales de EPUB: la entrada `mimetype`, el contenedor, los metadatos del paquete, un manifiesto y una secuencia de lectura coherentes, y la navegación. Las tiendas pueden pedir más datos, como un autor."
+    }
+  ],
+  "related": [
+    "convert/epub-to-pdf",
+    "convert/docx-to-pdf",
+    "convert/md-to-docx",
+    "formats/epub",
+    "apps/ebook"
+  ]
+}

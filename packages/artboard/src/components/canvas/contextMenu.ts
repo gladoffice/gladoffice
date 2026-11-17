@@ -92,7 +92,7 @@ export function openCanvasMenu(
     'divider',
   ]
   if (single?.type === 'table' && !locked) items.push(...tableMenuItems(single), 'divider')
-  if (single?.type === 'text' && !locked)
+  if (single?.type === 'text' && !single.calc && !locked)
     items.push({ label: t('Edit text'), onClick: () => editor.startTextEdit(single.id) })
   if (single?.type === 'shape' && !locked)
     items.push(

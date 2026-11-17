@@ -1,0 +1,114 @@
+{
+  "title": "Reka poster, siaran sosial dan risalah percuma | GladOffice",
+  "description": "Reka siaran sosial, risalah, poster, resume dan jemputan daripada templat dalam pelayar. Eksport PNG, JPG, PDF, SVG atau video. Tanpa muat naik atau akaun.",
+  "h1": "Reka siaran, poster dan risalah dalam pelayar",
+  "lead": "Mulakan dengan templat atau halaman kosong, letakkan teks, imej, bentuk dan carta, kemudian eksport imej, PDF, SVG atau video.",
+  "fan": [
+    "svg",
+    "png",
+    "glad",
+    "jpg",
+    "pdf"
+  ],
+  "glance": [
+    {
+      "label": "Mengeksport",
+      "text": "PNG, JPG, PDF, SVG, HTML, video (MP4 atau WebM), GIF beranimasi, PowerPoint (`.pptx`) dan Word (`.docx`), melalui Fail › Eksport reka bentuk atau butang **Eksport**"
+    },
+    {
+      "label": "Saiz imej",
+      "text": "1x, 2x atau 3x saiz halaman; PNG boleh mempunyai latar belakang lut sinar"
+    },
+    {
+      "label": "Templat",
+      "text": "Templat siap untuk siaran sosial, cerita, risalah, poster, resume, logo, jemputan, kad dan banyak lagi; kad Reka bentuk pada Laman utama menunjukkan bilangannya"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "layout-template",
+      "title": "Templat dalam setiap bahasa",
+      "text": "Cari templat mengikut subjek, acara atau gaya dalam mana-mana 21 bahasa antara muka. Templat yang digunakan pada reka bentuk mengekalkan teks dan imej anda sendiri."
+    },
+    {
+      "glyph": "scaling",
+      "title": "Ubah saiz kepada sebarang saiz",
+      "text": "Fail › Ubah saiz reka bentuk menukar halaman kepada saiz lain, contohnya siaran segi empat sama kepada cerita."
+    },
+    {
+      "glyph": "table",
+      "title": "Cipta secara pukal daripada hamparan",
+      "text": "Taip medan seperti `{{Name}}` pada halaman, tampal atau muatkan CSV, dan dapatkan satu halaman terisi bagi setiap baris, sehingga 500 baris. Berguna untuk lencana nama, sijil dan kad."
+    },
+    {
+      "glyph": "image-minus",
+      "title": "Alih keluar latar belakang imej",
+      "text": "**Alih keluar latar belakang** pada bar alat imej atau menu klik kanannya memisahkan subjek daripada foto pada peranti anda."
+    },
+    {
+      "glyph": "images",
+      "title": "Pustaka imej, ikon dan kod QR",
+      "text": "Gantikan imej daripada pustaka imej terbina dalam, tambah ikon, atau tambah kod QR untuk pautan atau teks."
+    },
+    {
+      "glyph": "chart-column",
+      "title": "Carta dan jadual",
+      "text": "Sisipkan carta dan jadual, dan ubah nombor carta dengan **Edit data**."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Animasi dan video",
+      "text": "Animasikan unsur, kemudian eksport reka bentuk sebagai video MP4 atau WebM atau GIF beranimasi pada 720p, 1080p atau saiz asal halaman."
+    },
+    {
+      "glyph": "pen-tool",
+      "title": "Lukis dan edit bentuk",
+      "text": "Lukis dengan pen atau penyerlah, dan ubah isian, garis luar, bayang, kecerunan dan tekstur."
+    },
+    {
+      "glyph": "layers",
+      "title": "Lapisan dan kumpulan",
+      "text": "Panel Lapisan menyenaraikan setiap unsur. Kumpulkan, leraikan kumpulan dan pilih dalam kumpulan."
+    },
+    {
+      "glyph": "file-code",
+      "title": "Eksport SVG boleh diedit",
+      "text": "Eksport SVG menulis bentuk sebagai laluan dan teks sebagai teks sebenar."
+    },
+    {
+      "glyph": "type",
+      "title": "Fon pada setiap komputer",
+      "text": "Senarai fon mengandungi fon GladOffice yang disediakan dari laman kami sendiri dan fon pada peranti anda. Templat hanya menggunakan fon GladOffice, jadi reka bentuk kelihatan sama pada setiap komputer."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Menyimpan dan mengeksport",
+      "paragraphs": [
+        "Setiap halaman menjadi satu halaman PDF pada 144 piksel seinci. Teks ialah teks sebenar yang boleh dipilih dalam fonnya sendiri apabila fon boleh dibenamkan; jika tidak, ia menjadi sebahagian imej halaman dan notis menamakan fon itu. Pautan kekal boleh diklik.",
+        "Eksport HTML dan SVG membenamkan fail fon yang diperlukan."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Bolehkah saya menggunakan templat untuk kerja komersial?",
+      "a": "Ya. Hasil kerja daripada templat, imej dan ikon GladOffice tidak memerlukan atribusi, termasuk penggunaan komersial."
+    },
+    {
+      "q": "Bolehkah saya menyalin reka bentuk sebagai imej?",
+      "a": "Ya. Dialog Eksport mempunyai **Salin halaman ini sebagai imej** untuk PNG dan JPG, jadi anda boleh menampal halaman ke aplikasi lain."
+    },
+    {
+      "q": "Bolehkah saya mengeksport setiap halaman sekali gus?",
+      "a": "Ya. Pilih **Semua** di bawah Halaman. PDF mengandungi setiap halaman; PNG dan JPG menjadi satu ZIP imej bernombor, dan SVG menjadi ZIP halaman."
+    }
+  ],
+  "related": [
+    "apps/site",
+    "apps/slides",
+    "apps/image",
+    "apps/svg",
+    "apps/movie"
+  ]
+}

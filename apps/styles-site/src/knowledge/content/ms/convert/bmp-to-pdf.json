@@ -1,0 +1,61 @@
+{
+  "title": "Tukar BMP kepada PDF percuma, tanpa muat naik | GladOffice",
+  "description": "Tukar bitmap BMP daripada Paint, pengimbas lama atau alat Windows kepada PDF pada peranti anda. Satu halaman setiap imej, tanpa kehilangan JPEG. Percuma.",
+  "h1": "Tukar BMP kepada PDF",
+  "lead": "Masukkan imej BMP ke dalam PDF yang mudah dihantar dan dicetak.",
+  "app": "pdf",
+  "why": {
+    "h2": "Mengapa tukar BMP kepada PDF",
+    "text": "BMP ialah format bitmap Windows yang ditulis oleh Paint, pengimbas lama dan banyak alat Windows. Fail BMP biasanya disimpan tanpa mampatan, jadi besar, dan banyak laman web serta telefon tidak menerimanya. PDF diterima hampir di mana-mana."
+  },
+  "steps": [
+    {
+      "title": "Buka Gabung fail",
+      "text": "Tekan **Buka PDF** pada halaman ini, kemudian pilih Laman Utama › Gabung fail. Dialog Gabungkan fail menjadi PDF dibuka. Buang PDF yang terbuka daripada senarai jika anda tidak mahukannya."
+    },
+    {
+      "title": "Tambah fail BMP",
+      "text": "Tekan **Tambah fail…** atau seret dan lepaskan fail `.bmp` pada dialog, kemudian susun mengikut urutan."
+    },
+    {
+      "title": "Cipta dan simpan",
+      "text": "Pilih **Muatkan pada imej**, **A4** atau **Letter** di bawah Imej, tekan **Cipta PDF**, kemudian pilih Fail › Simpan dalam tab baharu."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Setiap piksel bitmap: disimpan tanpa mampatan JPEG, jadi tiada yang hilang."
+    },
+    {
+      "text": "Saiz piksel penuh setiap imej."
+    },
+    {
+      "text": "Satu halaman setiap BMP, mengikut urutan senarai."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Dengan **Muatkan pada imej**, saiz halaman dikira pada 96 piksel seinci. Resolusi cetakan yang disimpan dalam BMP tidak dibaca."
+    },
+    {
+      "text": "Pelayar anda menyahkod BMP. Varian BMP luar biasa yang tidak dapat dibaca oleh pelayar menghentikan penukaran dengan mesej yang menamakan fail."
+    },
+    {
+      "text": "Halaman imbasan dalam bentuk BMP tiada teks. Tukar › Kenali teks menjadikannya boleh dicari."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Adakah PDF lebih kecil daripada fail BMP saya?",
+      "a": "Bergantung pada imej. Jika anda memerlukan fail lebih kecil, gunakan Laman Utama › Mampat selepas mencipta PDF; ia mensampel semula imej kepada 300, 150 atau 96 dpi."
+    }
+  ],
+  "related": [
+    "convert/png-to-pdf",
+    "convert/jpg-to-pdf",
+    "convert/gif-to-pdf",
+    "formats/bmp",
+    "formats/pdf",
+    "apps/pdf"
+  ]
+}

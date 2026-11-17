@@ -1,0 +1,35 @@
+{
+  "hub": {
+    "title": "GladOffice Knowledge: aplikasi, format dan penukaran | GladOffice",
+    "description": "Fungsi setiap aplikasi GladOffice, maksud format fail biasa dan cara membukanya, serta cara menukar antara format dalam pelayar tanpa muat naik.",
+    "h1": "Aplikasi, format fail dan penukaran",
+    "lead": "Fungsi setiap aplikasi GladOffice, fail yang dibuka dan disimpan, maksud format fail, dan cara menukar satu format kepada format lain.",
+    "sections": [
+      {
+        "h2": "Cara halaman ini ditulis",
+        "paragraphs": [
+          "Setiap halaman menerangkan keupayaan GladOffice hari ini. Ciri dirancang ditandakan **akan datang**. Maklumat aplikasi yang membuka setiap fail datang daripada aplikasi itu sendiri, jadi halaman dan aplikasi selaras.",
+          "Baca cara GladOffice mengendalikan fail anda pada [halaman privasi](/privacy)."
+        ]
+      }
+    ]
+  },
+  "apps": {
+    "title": "Aplikasi GladOffice: dokumen, PDF, imej, muzik dll. | GladOffice",
+    "description": "Semua aplikasi GladOffice: 12 editor dokumen, slaid, PDF, reka bentuk, lukisan, video, kod, muzik, imej dan bunyi, serta 10 pemapar. Dalam pelayar.",
+    "h1": "Aplikasi",
+    "lead": "Dua belas editor dan sepuluh pemapar, semuanya dalam pelayar. Buka halaman untuk melihat fungsi aplikasi, fail yang dibuka dan disimpan serta penukarannya."
+  },
+  "formats": {
+    "title": "Format fail: maksud dan cara membukanya | GladOffice",
+    "description": "Dokumen, hamparan, persembahan, imej, bunyi, video, e-buku, arkib dan banyak lagi: maksud setiap format fail dan aplikasi GladOffice yang membukanya.",
+    "h1": "Format fail",
+    "lead": "Maksud setiap format fail, kandungannya dan aplikasi GladOffice yang membukanya dalam pelayar."
+  },
+  "convert": {
+    "title": "Tukar fail percuma dalam pelayar tanpa muat naik | GladOffice",
+    "description": "Tukar dokumen, PDF, imej, bunyi dan e-buku antara format pada peranti sendiri. Setiap halaman mempunyai langkah, perkara yang dikekalkan dan perubahan.",
+    "h1": "Penukaran",
+    "lead": "Setiap halaman penukaran mempunyai langkah dalam aplikasi, perkara yang dikekalkan dan perubahan."
+  }
+}

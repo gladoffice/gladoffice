@@ -1,0 +1,56 @@
+{
+  "title": "Convertir GIF a PNG gratis, sin subir archivos | GladOffice",
+  "description": "Convierte un GIF a PNG sin pérdidas en tu dispositivo. Conserva colores y transparencia; exporta cada fotograma animado como PNG en un ZIP. Gratis.",
+  "h1": "Convertir GIF a PNG",
+  "lead": "Convierte un GIF en un PNG con exactamente los mismos colores.",
+  "app": "image",
+  "why": {
+    "h2": "Por qué convertir GIF a PNG",
+    "text": "PNG sustituyó a GIF para gráficos fijos en la web: tampoco tiene pérdidas, suele ser menor y admite más de 256 colores y transparencia suave al editar. Convertir un GIF fijo a PNG permite seguir trabajando sin las limitaciones de GIF."
+  },
+  "steps": [
+    {
+      "title": "Abre el GIF",
+      "text": "Pulsa **Abrir Imagen** en esta página, elige Archivo › Abrir… y selecciona el archivo `.gif`. Un GIF animado se abre con una capa por fotograma, con el primero abajo."
+    },
+    {
+      "title": "Guarda como PNG",
+      "text": "Para una imagen, elige Archivo › Guardar como…, selecciona **Imagen PNG (.png)** en **Guardar como tipo** y elige dónde guardarla. Para todos los fotogramas de una animación, elige Archivo › Exportar capas como imágenes."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Cada color del GIF exactamente, porque PNG no tiene pérdidas."
+    },
+    {
+      "text": "Los píxeles transparentes siguen transparentes."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Un PNG contiene una imagen. Guardar como aplana las capas visibles, por lo que en una animación ves el fotograma superior sobre los inferiores allí donde es transparente. Oculta primero las otras capas para guardar un fotograma."
+    },
+    {
+      "text": "Exportar fotogramas… escribe cada capa como `frame-001.png`, `frame-002.png`, etc., en un ZIP. No se conserva la duración de los fotogramas del GIF."
+    },
+    {
+      "text": "El PNG puede ser algo mayor o menor que el GIF, según la imagen."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "GIF animados",
+      "paragraphs": [
+        "PNG contiene una imagen, así que una animación no puede convertirse en un solo PNG. La aplicación Imagen abre un GIF animado con cada fotograma en su propia capa: cada capa es la imagen completa tal como aparece en ese fotograma. **Archivo › Exportar capas como imágenes** guarda todas las capas como PNG numerados en un ZIP.",
+        "La aplicación Imagen también crea GIF animados: cada capa visible pasa a ser un fotograma, separados por 100 ms y en bucle."
+      ]
+    }
+  ],
+  "related": [
+    "convert/png-to-jpg",
+    "convert/webp-to-png",
+    "convert/bmp-to-png",
+    "formats/gif",
+    "formats/png"
+  ]
+}

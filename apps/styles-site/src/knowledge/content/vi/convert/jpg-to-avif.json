@@ -1,0 +1,61 @@
+{
+  "title": "Đổi JPG sang AVIF miễn phí trong mọi trình duyệt | GladOffice",
+  "description": "Đổi ảnh JPG thành AVIF nhỏ gọn trên thiết bị, trong mọi trình duyệt. Chọn chất lượng, 8-bit, bỏ siêu dữ liệu. Miễn phí, không tài khoản.",
+  "h1": "Đổi JPG sang AVIF",
+  "lead": "Tạo bản AVIF của ảnh cho trang web nhanh. GladOffice có bộ mã hóa AVIF riêng nên hoạt động trong mọi trình duyệt.",
+  "app": "image",
+  "why": {
+    "h2": "Vì sao đổi JPG sang AVIF",
+    "text": "AVIF thường tạo tệp nhỏ hơn JPG và WebP với hình thức tương đương, giúp trang nhiều ảnh tải nhanh. Trình duyệt hiện nay hiển thị AVIF; nhiều chương trình máy tính chưa mở nên hãy giữ JPG gốc."
+  },
+  "steps": [
+    {
+      "title": "Mở JPG",
+      "text": "Bấm **Mở Hình ảnh** trên trang này, rồi chọn Tệp › Mở… và chọn `.jpg`."
+    },
+    {
+      "title": "Lưu dưới dạng AVIF",
+      "text": "Chọn Tệp › Lưu dưới dạng… rồi chọn **Hình ảnh AVIF (.avif)** trong **Loại tệp**. Hộp **Chất lượng** có thanh trượt 1 đến 100, bắt đầu 60, cùng dung lượng tệp. Bấm **OK** rồi chọn nơi lưu. Lần lưu AVIF đầu tải bộ mã hóa; ảnh lớn mất vài giây."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Hình thức ảnh ở chất lượng AVIF đã chọn."
+    },
+    {
+      "text": "Mọi chỉnh sửa, gộp thành một ảnh."
+    }
+  ],
+  "changes": [
+    {
+      "text": "AVIF mất dữ liệu nên ảnh được nén lần thứ hai."
+    },
+    {
+      "text": "Ghi ở 8 bit mỗi kênh, cùng độ sâu như JPG."
+    },
+    {
+      "text": "Dữ liệu EXIF ảnh (ngày chụp, máy ảnh, vị trí) không được sao chép."
+    },
+    {
+      "text": "Lưu lâu hơn JPG hoặc WebP. Công việc chạy nền nên trang không bị đơ."
+    },
+    {
+      "text": "Hộp Chất lượng đo từng mức bằng bộ mã hóa thật nên ảnh lớn có thể cần chờ một chút để hiện dung lượng."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Hoạt động trong mọi trình duyệt",
+      "paragraphs": [
+        "GladOffice không dựa vào trình duyệt để ghi AVIF. Nó cung cấp bộ mã hóa riêng: bản jSquash của libavif và libaom, biên dịch WebAssembly và phục vụ từ trang GladOffice. Chỉ tải khi lần đầu lưu AVIF."
+      ]
+    }
+  ],
+  "related": [
+    "convert/png-to-avif",
+    "convert/jpg-to-webp",
+    "convert/avif-to-jpg",
+    "formats/avif",
+    "formats/jpg"
+  ]
+}

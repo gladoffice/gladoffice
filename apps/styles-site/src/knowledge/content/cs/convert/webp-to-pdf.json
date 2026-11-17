@@ -1,0 +1,69 @@
+{
+  "title": "WebP do PDF zdarma v prohlížeči, bez nahrávání | GladOffice",
+  "description": "Převeďte WebP uložené z webu na PDF na svém zařízení. Obrázek na stránku, bez další komprese, vlastní rozměry nebo A4 či Letter. Zdarma, bez nahrávání.",
+  "h1": "Převést WebP do PDF",
+  "lead": "Vložte obrázky WebP, například uložené z webových stránek, do PDF pro tisk, odeslání či nahrání.",
+  "app": "pdf",
+  "why": {
+    "h2": "Proč převést WebP do PDF",
+    "text": "Mnoho webů poskytuje obrázky jako WebP, takže obrázek uložený ze stránky často končí `.webp`. Nahrávací formuláře, tiskárny a starší programy WebP často odmítají, ale PDF přijímají."
+  },
+  "steps": [
+    {
+      "title": "Otevřete Sloučit soubory",
+      "text": "Stiskněte **Otevřít PDF** na této stránce a zvolte Domů › Sloučit soubory. Otevře se dialog Sloučit soubory do PDF. Pokud otevřené PDF nechcete, odeberte je ze seznamu."
+    },
+    {
+      "title": "Přidejte soubory WebP",
+      "text": "Stiskněte **Přidat soubory…** nebo přetáhněte soubory `.webp` do dialogu. Přetáhněte řádky do požadovaného pořadí."
+    },
+    {
+      "title": "Zvolte velikost stránky",
+      "text": "V části Obrázky zvolte **Přizpůsobit obrázku**, **A4** nebo **Letter**."
+    },
+    {
+      "title": "Vytvořte a uložte",
+      "text": "Stiskněte **Vytvořit PDF** a v nové kartě zvolte Soubor › Uložit."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Obrázek podle zobrazení v prohlížeči v plných pixelových rozměrech."
+    },
+    {
+      "text": "Dekódované pixely se vloží do PDF bez komprese JPEG, takže nepřibude další ztráta."
+    },
+    {
+      "text": "Funguje bezztrátové i ztrátové WebP."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Animované WebP vytvoří jednu nehybnou stránku: prohlížeč předá jediný snímek."
+    },
+    {
+      "text": "Ztrátové WebP si ponechá mírné rozmazání, které už mělo; převod detaily neobnoví."
+    },
+    {
+      "text": "Při volbě **Přizpůsobit obrázku** se velikost stránky počítá s 96 pixely na palec."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Které prohlížeče umějí převést WebP do PDF?",
+      "a": "Současné verze Chrome, Edge, Firefox i Safari dekódují WebP, takže převod funguje ve všech."
+    },
+    {
+      "q": "Mohu spojit WebP s JPG a PNG v jednom PDF?",
+      "a": "Ano. Dialog Sloučit soubory přijímá obrázky PNG, JPEG, GIF, BMP a WebP společně s PDF a soubory Office."
+    }
+  ],
+  "related": [
+    "convert/jpg-to-pdf",
+    "convert/png-to-pdf",
+    "convert/gif-to-pdf",
+    "formats/webp",
+    "formats/pdf",
+    "apps/image"
+  ]
+}

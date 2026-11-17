@@ -11,7 +11,7 @@
 
 <script lang="ts">
   import { ArrowLeft, RotateCcw } from 'lucide'
-  import Icon from '../components/ui/Icon.svelte'
+  import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import { t } from '../i18n'
 
   /**

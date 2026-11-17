@@ -1,0 +1,62 @@
+{
+  "title": "BMP na JPG za darmo, małe pliki bez wysyłania | GladOffice",
+  "description": "Konwertuj duże bitmapy i skany BMP na małe JPG na swoim urządzeniu. Wybór jakości, przezroczystość na białym. Za darmo, bez konta. Kroki i odpowiedzi.",
+  "h1": "Konwersja BMP na JPG",
+  "lead": "Zamień duże zdjęcie lub skan BMP na mały JPG do e-maila lub przesłania.",
+  "app": "image",
+  "why": {
+    "h2": "Po co konwertować BMP na JPG",
+    "text": "Starsze skanery, aparaty i programy Windows zapisują BMP, zwykle całkiem bez kompresji. Dla zdjęć i skanów JPG zajmuje ułamek rozmiaru i otwiera się wszędzie, co ma znaczenie dla limitów poczty i przesyłania."
+  },
+  "steps": [
+    {
+      "title": "Otwórz BMP",
+      "text": "Naciśnij **Otwórz Obraz** na tej stronie, wybierz Plik › Otwórz… i wskaż `.bmp`."
+    },
+    {
+      "title": "Zapisz jako JPEG",
+      "text": "Wybierz Plik › Zapisz jako… i **Obraz JPEG (.jpg)** w polu **Zapisz jako typ**. Okno **Jakość** pokazuje suwak od 1 do 100, początkowo 90, i wynikowy rozmiar. Naciśnij **OK** i wybierz miejsce zapisu. Zwykłe Plik › Zapisz ponownie zapisałoby BMP."
+    },
+    {
+      "title": "Wybierz miejsce docelowe",
+      "text": "Wybierz miejsce i nazwę lub pozwól przeglądarce pobrać plik."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Wygląd obrazu przy wybranej jakości JPEG."
+    },
+    {
+      "text": "Zmiany wykonane przed zapisem, np. kadrowanie lub zamalowane ślady."
+    }
+  ],
+  "changes": [
+    {
+      "text": "JPG jest stratny. Zdjęcia wyglądają tak samo, ale wokół krawędzi tekstu i rysunków liniowych mogą pojawić się słabe artefakty."
+    },
+    {
+      "text": "Przezroczyste obszary 32-bitowego BMP stają się białe."
+    },
+    {
+      "text": "Plik jest znacznie mniejszy, zwłaszcza dla zdjęć."
+    },
+    {
+      "text": "Obrazy większe niż 4096 pikseli na dłuższym boku są zmniejszane do 4096."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "JPG czy PNG z BMP",
+      "paragraphs": [
+        "Wybierz JPG do zdjęć i kolorowych skanów. Do zrzutów ekranu, diagramów i tekstu PNG jest bezstratny i często wystarczająco mały: zobacz [BMP na PNG](convert/bmp-to-png)."
+      ]
+    }
+  ],
+  "related": [
+    "convert/bmp-to-png",
+    "convert/png-to-jpg",
+    "convert/tiff-to-jpg",
+    "formats/bmp",
+    "formats/jpg"
+  ]
+}

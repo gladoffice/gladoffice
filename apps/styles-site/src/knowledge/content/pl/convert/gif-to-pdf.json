@@ -1,0 +1,65 @@
+{
+  "title": "GIF na PDF za darmo, bez wysyłania | GladOffice",
+  "description": "Umieść obrazy, wykresy i stare skany GIF w PDF na swoim urządzeniu. Strona na GIF; animowany GIF staje się nieruchomą stroną. Za darmo, bez wysyłania.",
+  "h1": "Konwersja GIF na PDF",
+  "lead": "Zamień GIF, np. proste wykresy, logo lub stare skany stron, na PDF.",
+  "app": "pdf",
+  "why": {
+    "h2": "Po co konwertować GIF na PDF",
+    "text": "GIF to jeden z najstarszych formatów obrazów w internecie, nadal tworzony przez starsze skanery, programy faksowe i witryny. PDF łatwiej drukować, załączać i przechowywać z innymi dokumentami."
+  },
+  "steps": [
+    {
+      "title": "Otwórz Połącz pliki",
+      "text": "Naciśnij **Otwórz PDF** na tej stronie, wybierz Narzędzia główne › Połącz pliki. Otworzy się okno Połącz pliki w PDF. Usuń otwarty PDF z listy, jeśli go nie chcesz."
+    },
+    {
+      "title": "Dodaj pliki GIF",
+      "text": "Naciśnij **Dodaj pliki…** lub upuść `.gif` w oknie, potem ustaw kolejność."
+    },
+    {
+      "title": "Utwórz i zapisz",
+      "text": "Wybierz rozmiar strony w sekcji Obrazy, naciśnij **Utwórz PDF**, a na nowej karcie wybierz Plik › Zapisz."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Piksele i kolory obrazu bez kompresji JPEG, więc jednolite kolory i ostre krawędzie pozostają czyste."
+    },
+    {
+      "text": "Pełny rozmiar pikselowy każdego GIF."
+    },
+    {
+      "text": "Kolejność plików, po jednej stronie na plik."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Animowany GIF staje się jedną nieruchomą stroną; pozostałe klatki nie trafiają do PDF."
+    },
+    {
+      "text": "Mały GIF daje małą stronę przy **Dopasuj do obrazu**, bo strona zakłada 96 pikseli na cal. Wybierz A4 lub Letter, aby przeskalować do papieru."
+    },
+    {
+      "text": "Powiększenie małego GIF do A4 lub Letter powiększa piksele, więc na wydruku mogą być widoczne kwadraty."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Czy każdą klatkę GIF mogę umieścić na osobnej stronie?",
+      "a": "Nie w jednym kroku: do PDF trafia tylko pierwsza klatka. [Aplikacja Obraz](apps/image) otwiera każdą klatkę GIF jako warstwę, a Plik › Eksportuj warstwy jako obrazy… zapisuje je jako PNG w ZIP. Wypakuj ZIP i dodaj PNG do PDF."
+    },
+    {
+      "q": "Czy mogę dodać GIF do istniejącego PDF?",
+      "a": "Tak. Otwórz PDF, wybierz Strony › Wstaw, dodaj GIF i wskaż miejsce strony."
+    }
+  ],
+  "related": [
+    "convert/png-to-pdf",
+    "convert/webp-to-pdf",
+    "convert/bmp-to-pdf",
+    "formats/gif",
+    "formats/pdf",
+    "apps/image"
+  ]
+}

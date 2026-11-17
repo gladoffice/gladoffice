@@ -6,7 +6,7 @@
   import { reviewSlide, TRANSLATE_LANGUAGES, type ReviewMode } from '../../slides/review'
   import { getEditorConfig } from '../config'
   import { toast } from '../overlays.svelte'
-  import Icon from '../ui/Icon.svelte'
+  import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import Popover from '../ui/Popover.svelte'
 
   /**

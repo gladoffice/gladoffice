@@ -1,0 +1,83 @@
+{
+  "title": "Tukar HTML kepada Markdown, tanpa muatan luar | GladOffice",
+  "description": "Tukar HTML kepada Markdown bersih: tajuk, senarai, pautan dan jadual kekal; gaya dan skrip dibuang. Percuma dalam pelayar, tiada kandungan luar diambil.",
+  "h1": "Tukar HTML kepada Markdown",
+  "lead": "Tukar halaman web tersimpan atau eksport HTML kepada Markdown untuk nota, dokumentasi atau laman statik. Skrip tidak pernah berjalan dan tiada sumber yang dirujuk halaman diambil.",
+  "app": "doc",
+  "why": {
+    "h2": "Mengapa tukar HTML kepada Markdown",
+    "text": "Eksport HTML daripada halaman web, wiki dan sistem kandungan penuh dengan penanda. Markdown mengekalkan teks dan struktur dalam bentuk yang boleh dibaca serta disunting secara manual, dan diterima oleh alat dokumentasi serta penjana laman statik."
+  },
+  "steps": [
+    {
+      "title": "Buka fail HTML anda",
+      "text": "Seret dan lepaskan fail `.html` pada tetingkap GladOffice, atau pilih Fail › Buka…. Ia dibuka dalam aplikasi Kod & Teks yang menunjukkan sumber."
+    },
+    {
+      "title": "Buka dalam aplikasi Dokumen",
+      "text": "Pilih Fail › Buka dengan › Dokumen. Halaman dibuka semula sebagai dokumen."
+    },
+    {
+      "title": "Simpan sebagai Markdown",
+      "text": "Pilih Fail › Simpan Sebagai…, kemudian **Markdown (.md)** dalam senarai Simpan sebagai jenis."
+    },
+    {
+      "title": "Pilih tempat simpanan",
+      "text": "Markdown ditulis sebagai fail baharu; tab kekal pada HTML anda."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Tajuk, perenggan, teks tebal, italik dan kod sebaris."
+    },
+    {
+      "text": "Senarai, petikan, blok kod dan jadual."
+    },
+    {
+      "text": "Pautan dengan alamatnya."
+    },
+    {
+      "text": "Imej yang disimpan dalam halaman sebagai alamat `data:`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Gaya dibuang: elemen `<style>`, helaian gaya terpaut serta atribut `style` dan `class`."
+    },
+    {
+      "text": "Skrip, bingkai, borang, butang, video, audio, kanvas dan SVG sebaris dibuang."
+    },
+    {
+      "text": "Imej yang dipautkan melalui laluan atau alamat web menjadi teks alternatifnya. Tiada yang dimuat turun."
+    },
+    {
+      "text": "Susun atur CSS seperti lajur, kad dan warna menjadi teks biasa mengikut urutan bacaan."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Jadual dengan sel bercantum",
+      "paragraphs": [
+        "Jadual Markdown tiada sel bercantum. Halaman dengan jadual yang menggunakan `colspan` atau `rowspan` tidak dibuka dalam aplikasi Dokumen, jadi tidak boleh ditukar dengan cara ini. Buang sel bercantum dalam Kod & Teks dahulu atau pecahkan jadual itu menjadi jadual lebih ringkas."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Bolehkah saya menukar halaman web melalui alamatnya?",
+      "a": "Tidak. Simpan halaman sebagai fail `.html` dalam pelayar dahulu, kemudian buka fail itu."
+    },
+    {
+      "q": "Mengapa HTML saya tidak dibuka dalam aplikasi Dokumen?",
+      "a": "Sebab paling biasa ialah jadual dengan sel bercantum yang tidak dapat dimuatkan oleh Markdown. Halaman sangat besar atau bersarang terlalu dalam juga ditolak."
+    }
+  ],
+  "related": [
+    "convert/md-to-html",
+    "convert/md-to-docx",
+    "formats/html",
+    "formats/md",
+    "apps/doc",
+    "apps/text"
+  ]
+}

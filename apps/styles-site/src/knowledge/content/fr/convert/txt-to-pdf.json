@@ -1,0 +1,51 @@
+{
+  "title": "Convertir TXT en PDF gratuit, sans envoi | GladOffice",
+  "description": "Transformez du texte brut en PDF au texte sélectionnable sur votre appareil. Réglez la police et la page au besoin. Gratuit, sans envoi ni compte.",
+  "h1": "Convertir TXT en PDF",
+  "lead": "Ouvrez un fichier `.txt` brut comme document, donnez-lui au besoin une police et un format de page, puis exportez-le en PDF dont le texte est recherchable et copiable.",
+  "app": "doc",
+  "why": {
+    "h2": "Pourquoi convertir TXT en PDF",
+    "text": "Un fichier texte n’a ni pages, ni police, ni marges : chaque programme l’affiche différemment, et de nombreux formulaires et imprimantes demandent un PDF. Un PDF fixe les pages pour que le texte se lise et s’imprime de la même manière partout."
+  },
+  "steps": [
+    {
+      "title": "Ouvrez votre fichier texte",
+      "text": "Déposez le fichier `.txt` dans la fenêtre de GladOffice ou choisissez Fichier › Ouvrir…. Il s’ouvre dans l’application Code et texte."
+    },
+    {
+      "title": "Ouvrez-le dans l’application Document",
+      "text": "Choisissez Fichier › Ouvrir avec › Document. Chaque ligne devient un paragraphe. Choisissez maintenant une police, une taille ou une disposition de page si nécessaire."
+    },
+    {
+      "title": "Exportez en PDF",
+      "text": "Choisissez **Fichier › Exporter en PDF** puis où l’enregistrer."
+    }
+  ],
+  "kept": [
+    {
+      "text": "**Chaque ligne**, dans l’ordre, avec ses lignes vides."
+    },
+    {
+      "text": "Du **vrai texte** dans le PDF : sélectionnable, recherchable et copiable."
+    },
+    {
+      "text": "**Tout jeu de caractères** du fichier : UTF-8, UTF-16 et les anciens encodages sont lus."
+    }
+  ],
+  "changes": [
+    {
+      "text": "**Les longues lignes passent à la ligne** à la marge de la page : un fichier texte n’a pas de largeur de ligne, une page en a une."
+    },
+    {
+      "text": "**La page et la police sont celles par défaut de l’application Document** tant que vous ne les modifiez pas."
+    }
+  ],
+  "related": [
+    "convert/docx-to-pdf",
+    "convert/md-to-pdf",
+    "convert/docx-to-txt",
+    "formats/txt",
+    "formats/pdf"
+  ]
+}

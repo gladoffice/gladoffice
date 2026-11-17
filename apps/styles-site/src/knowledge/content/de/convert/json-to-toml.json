@@ -1,0 +1,79 @@
+{
+  "title": "JSON kostenlos im Browser in TOML umwandeln | GladOffice",
+  "description": "Wandeln Sie JSON in TOML mit Tabellen und Tabellenarrays um. Kostenlos, ohne Upload. Umgang mit null, ganzzahligen Gleitkommazahlen und Schlüsselreihenfolge.",
+  "h1": "JSON in TOML umwandeln",
+  "lead": "Wandeln Sie ein JSON-Objekt in TOML für Einstellungen wie `pyproject.toml`, `Cargo.toml` oder die Konfiguration einer statischen Website um.",
+  "app": "text",
+  "why": {
+    "h2": "Warum JSON in TOML umwandeln",
+    "text": "Viele Werkzeuge lesen Einstellungen nur aus TOML. Es ist leichter von Hand zu bearbeiten: Kommentare sind erlaubt, schließende Klammern entfallen, und Überschriften wie `[server]` gruppieren Einstellungen."
+  },
+  "steps": [
+    {
+      "title": "JSON-Datei öffnen",
+      "text": "Klicken Sie hier auf **Code & Text öffnen**, wählen Sie Datei › Öffnen… und `.json`, oder ziehen Sie die Datei auf das Fenster."
+    },
+    {
+      "title": "Als TOML speichern",
+      "text": "Wählen Sie Datei › Speichern unter… und **TOML (.toml)** in der Dateitypliste."
+    },
+    {
+      "title": "Speicherort wählen",
+      "text": "TOML wird als neue Datei geschrieben; der Tab bleibt beim JSON."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Verschachtelte Objekte als `[table]`-Abschnitte, Objektlisten als `[[array of tables]]`."
+    },
+    {
+      "text": "Zeichenketten, Zahlen, Wahrheitswerte und Arrays, auch Arrays aus Arrays."
+    },
+    {
+      "text": "Schlüssel, die keine einfachen Wörter sind, etwa `\"a b\"`, stehen in Anführungszeichen."
+    },
+    {
+      "text": "Die Daten selbst: Die Rückumwandlung ergibt dasselbe JSON, sofern es kein `null` enthielt."
+    }
+  ],
+  "changes": [
+    {
+      "text": "TOML kennt kein `null`: Schlüssel mit dem Wert `null` und `null`-Einträge in Arrays entfallen."
+    },
+    {
+      "text": "In jeder Tabelle stehen einfache Werte vor Untertabellen; Schlüssel können daher ihre Position ändern."
+    },
+    {
+      "text": "Eine Zahl wie `1.0` wird als Ganzzahl `1` geschrieben, da JSON nach dem Einlesen ganzzahlige Gleitkommazahlen nicht von Ganzzahlen unterscheidet."
+    },
+    {
+      "text": "Datumsangaben in JSON sind Text und bleiben Zeichenketten in Anführungszeichen. Sie werden nicht zu TOML-Datumswerten."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Welches JSON kein TOML werden kann",
+      "paragraphs": [
+        "TOML hat auf oberster Ebene immer eine Schlüsseltabelle. JSON mit einem Array oder Einzelwert an der Wurzel lässt sich nicht als TOML schreiben. Es wird nichts gespeichert; die Statuszeile meldet `Nicht als TOML gespeichert: TOML benötigt auf oberster Ebene ein Objekt.` Verpacke das Array in ein Objekt, etwa `{\"items\": [...]}`, und wandeln Sie erneut um."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Kann ich Kommentare im TOML ergänzen?",
+      "a": "Ja. Öffnen Sie die gespeicherte `.toml`-Datei und fügen Sie dort `#`-Kommentare hinzu."
+    },
+    {
+      "q": "Was passiert bei einem Fehler im JSON?",
+      "a": "Nichts wird geschrieben. Die Statuszeile zeigt `Nicht als TOML gespeichert:` mit der Parsermeldung."
+    }
+  ],
+  "related": [
+    "convert/toml-to-json",
+    "convert/yaml-to-toml",
+    "convert/json-to-yaml",
+    "formats/json",
+    "formats/toml",
+    "apps/text"
+  ]
+}

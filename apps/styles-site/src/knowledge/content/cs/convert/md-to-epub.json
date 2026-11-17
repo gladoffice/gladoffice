@@ -1,0 +1,83 @@
+{
+  "title": "Markdown do EPUB zdarma, bez Pandocu a nahrávání | GladOffice",
+  "description": "Převeďte Markdown na e-knihu EPUB s kapitolami a obsahem. Zdarma v prohlížeči, bez Pandocu, nahrávání a účtu.",
+  "h1": "Převést Markdown do EPUB",
+  "lead": "Převeďte poznámky, příručku nebo příběh napsaný v Markdownu na e-knihu. Každý nadpis nejvyšší úrovně začíná kapitolu a z nadpisů vznikne obsah.",
+  "app": "text",
+  "why": {
+    "h2": "Proč vytvořit EPUB z Markdownu",
+    "text": "EPUB přizpůsobuje tok textu každé obrazovce a otevře se ve čtečkách e-knih a čtecích aplikacích, které si pamatují vaše místo a dovolují měnit velikost textu. Markdown je pro něj dobrým zdrojem, protože jeho nadpisy už popisují strukturu knihy."
+  },
+  "steps": [
+    {
+      "title": "Otevřete svůj soubor Markdown",
+      "text": "Na této stránce stiskněte **Otevřít Kód a text** a otevřete soubor `.md` přes Soubor › Otevřít…, nebo ho přetáhněte do okna."
+    },
+    {
+      "title": "Zkontrolujte nadpisy",
+      "text": "Tlačítkem Osnova zobrazíte nadpisy. Každý nadpis `#` začíná novou kapitolu."
+    },
+    {
+      "title": "Exportujte jako EPUB",
+      "text": "Zvolte Soubor › Exportovat jako EPUB."
+    },
+    {
+      "title": "Vyberte místo uložení",
+      "text": "Kniha dostane název souboru Markdown. Váš soubor `.md` zůstane otevřený a beze změny."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Kapitoly: každou začíná Nadpis 1. Text před prvním Nadpisem 1 vytvoří samostatnou kapitolu."
+    },
+    {
+      "text": "Obsah s Nadpisem 1 a Nadpisem 2."
+    },
+    {
+      "text": "Odstavce, zvýraznění, seznamy, citace, tabulky a bloky kódu jako text knihy."
+    },
+    {
+      "text": "Obálka, pokud soubor začíná obrázkem před jakýmkoli textem."
+    },
+    {
+      "text": "Odkazy na webové stránky a e-mailové adresy."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Do knihy se vloží jen obrázky uložené přímo v Markdownu jako adresy `data:`. Obrázek odkazovaný cestou k souboru nebo webovou adresou se změní na alternativní text."
+    },
+    {
+      "text": "Název knihy je název souboru. Autor není nastavený."
+    },
+    {
+      "text": "Jazyk knihy se nastaví podle jazyka vašeho rozhraní GladOffice."
+    },
+    {
+      "text": "Odkazy na jiné soubory ztratí adresu. Skripty, formuláře, vložené video a audio a prvky stylů se odstraní."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Co EPUB obsahuje",
+      "paragraphs": [
+        "Soubor je kniha EPUB 3, která obsahuje i obsah pro EPUB 2, takže kapitoly vypíší také starší čtečky. Každá kapitola je uvnitř knihy samostatnou stránkou.",
+        "Pro čtení na Kindle otevřete EPUB v [aplikaci E-kniha](apps/ebook) a uložte ho jako AZW3."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Proč v nabídce Soubor nemám Exportovat jako EPUB?",
+      "a": "Zobrazuje se pouze pro soubory Markdown (`.md` nebo `.markdown`). Pokud máte Markdown v souboru `.txt`, nejprve použijte Soubor › Uložit jako… s názvem končícím `.md`."
+    }
+  ],
+  "related": [
+    "convert/md-to-docx",
+    "convert/md-to-html",
+    "convert/epub-to-pdf",
+    "formats/epub",
+    "formats/md",
+    "apps/ebook"
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "title": "WAV kostenlos im Browser in MP3 umwandeln | GladOffice",
+  "description": "Wandeln Sie WAV lokal in MP3 um: Stereo, 192 kbit/s, Abtastrate bleibt erhalten. Kostenlos, ohne Upload oder Konto. Anleitung,",
+  "h1": "WAV in MP3 umwandeln",
+  "lead": "Verkleinern Sie eine große WAV-Aufnahme so weit, dass Sie sie versenden oder online stellen können.",
+  "app": "audio",
+  "why": {
+    "h2": "Warum WAV in MP3 umwandeln?",
+    "text": "WAV speichert jedes Sample unkomprimiert: etwa 10 MB für eine Minute Stereo in CD-Qualität. Eine MP3 mit 192 kbit/s benötigt etwa 1,4 MB pro Minute und spielt auf fast jedem Gerät. Sie ist deshalb die übliche Wahl zum Teilen, für Podcasts und Websites."
+  },
+  "steps": [
+    {
+      "title": "Ihre WAV-Datei öffnen",
+      "text": "Drücken Sie auf dieser Seite **Audio öffnen**, wählen Sie Datei › Öffnen… und die `.wav`-Datei."
+    },
+    {
+      "title": "Als MP3 speichern",
+      "text": "Wählen Sie Datei › Speichern unter…, unter Dateityp **MP3-Audio (.mp3)** und speichern Sie."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Die gesamte Länge ohne zusätzliche Stille am Anfang oder Ende: Die MP3 speichert Encoder-Verzögerung und Auffüllung, damit Player sie entfernen."
+    },
+    {
+      "text": "Eine Abtastrate von 32, 44,1 oder 48 kHz."
+    },
+    {
+      "text": "Beide Kanäle einer Stereo-WAV."
+    },
+    {
+      "text": "Ihre Bearbeitungen: Die gespeicherte MP3 ist die Mischung aller Spuren mit Lautstärke, Stummschaltung und Solo."
+    }
+  ],
+  "changes": [
+    {
+      "text": "MP3 ist verlustbehaftet. Die Datei wird mit konstanten 192 kbit/s kodiert; einige Details gehen dauerhaft verloren."
+    },
+    {
+      "text": "Jede andere Abtastrate, etwa 96 kHz, wird auf 48 kHz umgerechnet."
+    },
+    {
+      "text": "Eine Mono-WAV wird zu einer Stereo-MP3 mit demselben Ton auf beiden Kanälen."
+    },
+    {
+      "text": "Eine WAV mit mehr als zwei Kanälen behält nur die ersten beiden."
+    },
+    {
+      "text": "Die Bittiefe einer 24-Bit- oder Gleitkomma-WAV wird nicht übernommen: MP3 hat keine eigene Bittiefe."
+    },
+    {
+      "text": "Tags in der WAV, etwa ein Titel in einem `LIST`-Chunk, werden nicht in die MP3 geschrieben."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Der MP3-Encoder",
+      "paragraphs": [
+        "Die App Audio verwendet ihren eigenen kleinen, zu WebAssembly kompilierten MP3-Encoder. Er wird beim ersten Speichern einer MP3 von GladOffices eigener Website geladen. Er läuft in einem Hintergrund-Worker, sodass der Editor beim Kodieren einer langen Datei bedienbar bleibt. Er funktioniert in jedem aktuellen Browser."
+      ]
+    }
+  ],
+  "related": [
+    "convert/mp3-to-wav",
+    "convert/wav-to-flac",
+    "convert/wav-to-m4a",
+    "convert/flac-to-mp3",
+    "formats/wav",
+    "formats/mp3"
+  ],
+  "faq": [
+    {
+      "q": "Kann ich mehrere WAV-Dateien zu einer MP3 zusammenfügen?",
+      "a": "Ja. Öffnen Sie die erste Datei, drücken Sie Zusammenfügen, um jede weitere am Ende anzuhängen, und speichern Sie dann als MP3."
+    }
+  ]
+}

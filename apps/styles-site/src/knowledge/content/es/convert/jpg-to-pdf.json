@@ -1,0 +1,68 @@
+{
+  "title": "Convertir JPG a PDF gratis, sin perder calidad | GladOffice",
+  "description": "Combina fotos JPG en un PDF en tu dispositivo. Fotos intactas, una por página, al tamaño de la imagen o en A4 o Carta. Gratis, sin subir archivos.",
+  "h1": "Convertir JPG a PDF",
+  "lead": "Pon una o varias fotos JPG en un solo PDF, una foto por página. Las fotos no se vuelven a comprimir.",
+  "app": "pdf",
+  "why": {
+    "h2": "Por qué convertir JPG a PDF",
+    "text": "Los formularios, oficinas y centros educativos suelen pedir un PDF en lugar de muchas fotos: recibos, una página firmada fotografiada, documentos de identidad o deberes. Un PDF mantiene las páginas en orden y se abre igual en todas partes."
+  },
+  "steps": [
+    {
+      "title": "Abre Combinar",
+      "text": "Pulsa **Abrir PDF** en esta página y elige Inicio › Combinar. Se abre el cuadro Combinar archivos en un PDF. Si ya hay un PDF abierto, aparece en la primera fila; pulsa su botón Quitar si no quieres incluirlo."
+    },
+    {
+      "title": "Añade tus fotos",
+      "text": "Pulsa **Añadir archivos…** o suelta los archivos `.jpg` en el cuadro. Arrastra las filas al orden que quieras o usa Alt+Flecha arriba y Alt+Flecha abajo."
+    },
+    {
+      "title": "Elige el tamaño de página",
+      "text": "En Imágenes, elige **Ajustar a la imagen**, **A4** o **Carta**. Para A4 y Carta puedes fijar el margen en milímetros."
+    },
+    {
+      "title": "Crea y guarda",
+      "text": "Pulsa **Crear PDF**. El nuevo PDF se abre en una pestaña nueva; elige Archivo › Guardar para conservarlo."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Los propios datos JPG: cada foto se coloca en el PDF tal como está, sin volver a comprimirse, por lo que no pierde calidad."
+    },
+    {
+      "text": "Las dimensiones completas en píxeles de cada foto."
+    },
+    {
+      "text": "El orden de las filas del cuadro, una página por foto."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Con **Ajustar a la imagen**, cada página tiene el tamaño de su foto, usando la resolución propia si el archivo la registra y 96 píxeles por pulgada en caso contrario. Una foto de 3000 píxeles de ancho sin resolución produce una página de más de 30 pulgadas de ancho."
+    },
+    {
+      "text": "Con **A4** o **Carta**, la foto se escala para caber dentro del margen y se centra. Una foto más ancha que alta recibe una página horizontal."
+    },
+    {
+      "text": "El PDF no tiene texto, solo imágenes. Ejecuta Convertir › Reconocer texto para poder buscar en documentos fotografiados."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Otras formas de añadir fotos",
+      "paragraphs": [
+        "En el inicio de GladOffice, suelta las fotos sobre la tarjeta **PDF** para abrir un PDF nuevo creado con ellas en un paso, con las opciones predeterminadas (cada página al tamaño de su foto).",
+        "Para añadir fotos a un PDF existente, ábrelo y elige Páginas › Insertar. Elige dónde colocar las nuevas páginas: al principio, al final o antes o después de una página."
+      ]
+    }
+  ],
+  "related": [
+    "convert/png-to-pdf",
+    "convert/heic-to-jpg",
+    "convert/pdf-to-jpg",
+    "convert/webp-to-pdf",
+    "formats/jpg",
+    "formats/pdf"
+  ]
+}

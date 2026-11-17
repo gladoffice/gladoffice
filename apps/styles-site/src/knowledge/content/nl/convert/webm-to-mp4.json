@@ -1,0 +1,71 @@
+{
+  "title": "WebM gratis naar MP4 omzetten, zonder upload | GladOffice",
+  "description": "Sla WebM-scherm- en browseropnamen op je apparaat op als MP4. Knip eerst desgewenst een deel uit. Gratis, zonder upload. Behoud en afspeelbeperkingen.",
+  "h1": "WebM naar MP4 omzetten",
+  "lead": "Zet een WebM-opname om naar een MP4-bestand.",
+  "app": "video",
+  "why": {
+    "h2": "Waarom WebM naar MP4 omzetten",
+    "text": "Browsers en veel schermrecorders slaan WebM op. Telefoons, video-editors en sommige uploadformulieren vragen in plaats daarvan om MP4."
+  },
+  "steps": [
+    {
+      "title": "Je WebM kiezen",
+      "text": "Druk op **Video openen** op deze pagina en kies het `.webm`-bestand. Een opname zonder duur in de header wordt eerst gemeten, zodat de tijdlijn werkt."
+    },
+    {
+      "title": "Desgewenst de uiteinden afknippen",
+      "text": "Opnamen beginnen en eindigen vaak terwijl je naar de muis grijpt. Druk op **Begin instellen** en **Einde instellen** om alleen het gedeelte ertussen te behouden."
+    },
+    {
+      "title": "Opslaan als MP4",
+      "text": "Kies Bestand › Opslaan als…, selecteer **MP4-video (.mp4)** bij Opslaan als type en kies waar je wilt opslaan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "De beeldafmetingen van de opname."
+    },
+    {
+      "text": "Als je de hele video opslaat: het VP9-, VP8- of AV1-beeld, gekopieerd zonder opnieuw te coderen."
+    },
+    {
+      "text": "Het Opus- of Vorbis-geluid, gekopieerd naar de MP4."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Omdat MP4 VP9, VP8 en AV1 kan bevatten, behoudt de hele video die codec in plaats van H.264 te worden. Spelers die H.264 verwachten, zoals sommige oudere telefoons, tv's en editors, spelen die mogelijk niet af. H.264 kiezen is momenteel niet mogelijk."
+    },
+    {
+      "text": "Een gedeelte dat niet precies op een sleutelframe begint, wordt opnieuw gecodeerd als H.264."
+    },
+    {
+      "text": "Transparantie in een VP9- of VP8-WebM wordt weggelaten."
+    },
+    {
+      "text": "In een browser zonder WebCodecs wordt de video opgenomen terwijl die afspeelt: opslaan duurt even lang als de video en het beeld wordt opnieuw gecodeerd."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Als de MP4 ergens niet afspeelt",
+      "paragraphs": [
+        "De Video-app kopieert het beeld van de WebM naar de MP4 en heeft momenteel geen instelling om de hele video opnieuw als H.264 te coderen. Als een programma H.264 nodig heeft, opent de MP4 daar mogelijk niet. De meeste browsers en veel mediaspelers spelen de WebM zelf af."
+      ]
+    }
+  ],
+  "related": [
+    "convert/mp4-to-webm",
+    "convert/webm-to-gif",
+    "convert/mov-to-mp4",
+    "formats/webm",
+    "formats/mp4"
+  ],
+  "faq": [
+    {
+      "q": "Waarom ontbreekt MP4 in Opslaan als?",
+      "a": "Je browser heeft geen H.264-encoder die GladOffice kan gebruiken. Sla op als GIF voor een korte stille clip of probeer een andere browser."
+    }
+  ]
+}

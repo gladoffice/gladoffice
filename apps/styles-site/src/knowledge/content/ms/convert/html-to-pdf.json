@@ -1,0 +1,84 @@
+{
+  "title": "Tukar HTML kepada PDF percuma dengan selamat | GladOffice",
+  "description": "Tukar HTML tersimpan kepada PDF A4 atau Letter pada peranti anda. Skrip tidak berjalan dan tiada kandungan web diambil. Percuma, tanpa muat naik atau akaun.",
+  "h1": "Tukar HTML kepada PDF",
+  "lead": "Cipta PDF berhalaman daripada fail `.html`, disusun pada kertas A4 atau Letter. Halaman dilukis selepas skrip dibuang, jadi tiada yang berjalan atau diambil dari luar.",
+  "app": "pdf",
+  "why": {
+    "h2": "Mengapa tukar HTML kepada PDF",
+    "text": "Fail HTML bergantung pada pelayar untuk paparan yang betul dan mengalir semula mengikut tetingkap. PDF menetapkan susun atur pada halaman bersaiz kertas, supaya anda boleh mengarkibkan resit atau laporan, mencetaknya atau menghantarnya kepada orang yang tidak patut membuka halaman web."
+  },
+  "steps": [
+    {
+      "title": "Buka Gabung fail",
+      "text": "Tekan **Buka PDF** pada halaman ini, kemudian pilih Laman Utama › Gabung fail. Dialog Gabungkan fail menjadi PDF dibuka. Buang PDF yang terbuka daripada senarai jika anda tidak mahukannya."
+    },
+    {
+      "title": "Tambah fail HTML",
+      "text": "Tekan **Tambah fail…** atau seret dan lepaskan fail `.html` atau `.htm` pada dialog."
+    },
+    {
+      "title": "Pilih kertas",
+      "text": "Di bawah HTML dan Markdown, pilih **A4** atau **Letter**."
+    },
+    {
+      "title": "Cipta dan simpan",
+      "text": "Tekan **Cipta PDF**. PDF dibuka dalam tab baharu; pilih Fail › Simpan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Rupa halaman seperti yang disusun oleh pelayar: teks, tajuk, senarai, jadual, warna, sempadan dan jarak daripada atribut `style` serta elemen `<style>` fail sendiri."
+    },
+    {
+      "text": "Imej PNG dan JPEG yang dibenamkan dalam fail sebagai data."
+    },
+    {
+      "text": "Pemisah halaman yang diminta oleh CSS; baris teks, imej dan baris jadual kekal penuh dan bukannya dipotong antara dua halaman."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Setiap halaman PDF ialah imej HTML yang telah disusun, dilukis pada 144 dpi. Teks tidak boleh dipilih atau dicari sehingga anda menjalankan Tukar › Kenali teks."
+    },
+    {
+      "text": "Pautan tidak boleh diklik dalam PDF."
+    },
+    {
+      "text": "Skrip tidak pernah berjalan. Helaian gaya terpaut, fon web dan imej daripada laluan atau alamat web ditinggalkan, jadi halaman tersimpan mungkin kelihatan lebih ringkas daripada versi dalam talian."
+    },
+    {
+      "text": "Borang, video, bingkai dan susun atur berposisi dibuang atau disusun dalam aliran biasa."
+    },
+    {
+      "text": "Saiz fail maksimum 5 MB dan hasil maksimum 100 halaman, dengan margin setengah inci."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Cara lain mencipta PDF daripada HTML",
+      "paragraphs": [
+        "Untuk PDF dengan teks boleh pilih, buka HTML dalam [aplikasi Kod & Teks](apps/text) dan pilih Fail › Cetak…. Dialog cetak pelayar boleh menyimpannya sebagai PDF. Pratonton menunjukkan halaman tanpa skrip dan tanpa memuatkan kandungan daripada laman lain.",
+        "Untuk menyunting kandungan dahulu, buka fail dalam [aplikasi Dokumen](apps/doc) melalui Fail › Buka dengan › Dokumen. Ia menukar halaman kepada dokumen boleh sunting tanpa susun atur asal halaman web; Fail › Eksport PDF menulis PDF dengan teks sebenar."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Bolehkah saya menukar halaman web melalui alamatnya?",
+      "a": "Tidak. Simpan halaman sebagai fail `.html` dalam pelayar dahulu, kemudian tukar fail itu. GladOffice tidak memuat turun halaman web."
+    },
+    {
+      "q": "Bolehkah saya menggabungkan beberapa HTML menjadi satu PDF?",
+      "a": "Ya. Tambahkan semuanya ke dialog Gabung fail, bersama PDF atau imej jika mahu, dan susun mengikut urutan."
+    }
+  ],
+  "related": [
+    "convert/md-to-pdf",
+    "convert/docx-to-pdf",
+    "convert/pdf-to-txt",
+    "formats/html",
+    "formats/pdf",
+    "apps/text"
+  ]
+}

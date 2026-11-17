@@ -1,0 +1,60 @@
+{
+  "title": "Ubah JPG ke PNG gratis, lossless, di browser | GladOffice",
+  "description": "Ubah foto JPG ke PNG lossless di perangkat Anda agar edit berikutnya tidak mengurangi kualitas lagi. Gratis, tanpa unggahan atau akun. Perubahan dan langkah.",
+  "h1": "Ubah JPG ke PNG",
+  "lead": "Simpan JPG sebagai PNG agar edit berikutnya tidak menambahkan kompresi lagi.",
+  "app": "image",
+  "why": {
+    "h2": "Mengapa mengubah JPG ke PNG",
+    "text": "Setiap kali JPG diedit dan disimpan, berkas dikompresi ulang dan kehilangan sedikit detail lagi. PNG lossless, sehingga Anda bisa mengedit dan menyimpannya sesering yang diinginkan. PNG juga bisa memuat transparansi, yang diperlukan untuk logo atau objek potongan pada latar bening."
+  },
+  "steps": [
+    {
+      "title": "Buka JPG",
+      "text": "Tekan **Buka Gambar** di halaman ini, lalu pilih File › Buka… dan pilih berkas `.jpg` atau `.jpeg`."
+    },
+    {
+      "title": "Hapus latar jika perlu transparansi",
+      "text": "JPG tidak memiliki area transparan. Untuk membuatnya, hapus bagian tersebut atau pakai **Hapus latar belakang** sebelum menyimpan."
+    },
+    {
+      "title": "Simpan sebagai PNG",
+      "text": "Pilih File › Simpan Sebagai…, pilih **Gambar PNG (.png)** pada **Simpan sebagai jenis**, lalu pilih lokasi penyimpanan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Setiap piksel persis sesuai hasil dekode JPG, tanpa kehilangan tambahan."
+    },
+    {
+      "text": "Transparansi yang Anda tambahkan di aplikasi Gambar, seperti latar yang dihapus."
+    }
+  ],
+  "changes": [
+    {
+      "text": "PNG biasanya beberapa kali lebih besar daripada JPG. Konversi tidak mengembalikan detail yang dihilangkan kompresi JPG."
+    },
+    {
+      "text": "Gambar dengan sisi panjang lebih dari 4096 piksel diperkecil ke 4096 saat dibuka."
+    },
+    {
+      "text": "Data EXIF foto (tanggal pengambilan, kamera, lokasi) tidak disalin ke PNG."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "PNG atau tetap JPG",
+      "paragraphs": [
+        "Konversi jika Anda akan terus mengedit gambar, memerlukan transparansi, atau program meminta PNG. Jika hanya ingin membagikan atau mengunggah foto, JPG lebih kecil dan terlihat sama.",
+        "Untuk gambar yang harus tetap kecil dan transparan, WebP menawarkan keduanya: lihat [PNG ke WebP](convert/png-to-webp)."
+      ]
+    }
+  ],
+  "related": [
+    "convert/png-to-jpg",
+    "convert/webp-to-png",
+    "convert/heic-to-png",
+    "formats/jpg",
+    "formats/png"
+  ]
+}

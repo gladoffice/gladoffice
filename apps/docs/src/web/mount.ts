@@ -797,7 +797,7 @@ export async function mountEditor(
         const editor = controller?.editor
         return !disposed && !!editor && !editor.isDestroyed && editor.commands.redo()
       },
-      // File › Export's PDF, page images and HTML for the workspace control
+      // File › Export's PDF, page images, HTML and EPUB for the workspace control
       // (docs/spec/agent-rpc.md); the other formats are Save As conversions
       exportFormats: () => DOCS_EXPORT_FORMATS.map((format) => ({ ...format })),
       async exportAs(format, options) {
@@ -809,8 +809,10 @@ export async function mountEditor(
         await waitUntilReady()
         if (disposed || !controller) throw new AgentSurfaceError('disposed', closedError().message)
         // a long document reports each page, which keeps the control's request alive
-        const file = await controller.exportFile(entry.id, (done, total) =>
-          options?.onProgress?.({ done, total }),
+        const file = await controller.exportFile(
+          entry.id,
+          (done, total) => options?.onProgress?.({ done, total }),
+          options?.settings,
         )
         if (!file)
           throw new AgentSurfaceError(

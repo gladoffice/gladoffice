@@ -37,6 +37,8 @@ export interface RigPose {
   views: string[]
   bones: PoseValues
   bonesFront?: PoseValues
+  /** the foot (or paw) bones on the ground in this pose (the checker's `contact` rule) */
+  contact?: string[]
   'hips.x'?: number
   'hips.y'?: number
   'body.x'?: number

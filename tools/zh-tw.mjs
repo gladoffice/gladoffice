@@ -14,7 +14,7 @@
  *   node tools/zh-tw.mjs          write every target that differs
  *   node tools/zh-tw.mjs --check  exit 1 when a target is missing or stale
  */
-import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import * as OpenCC from 'opencc-js/cn2t'
@@ -60,13 +60,15 @@ export const SOURCES = [
 /**
  * zh files that exist only once translated; each one's zh-TW sibling is generated (and
  * git-ignored) when it is there: the styles site's design guide (styles-site.md, Prompt)
- * the model library's names and tags (scene3d.md, Model library) and the SVG samples'
- * (svg-editor.md, Samples)
+ * the model library's names and tags (scene3d.md, Model library), the SVG samples'
+ * (svg-editor.md, Samples) and the SVG asset library's (svg-asset-library.md, Import into
+ * the library; the whole folder is a git-ignored pack)
  */
 export const OPTIONAL_SOURCES = [
   'apps/styles-site/src/guides/zh.json',
   'packages/model-library/translations/zh.json',
   'apps/svg/samples/translations/zh.json',
+  'apps/svg/library/translations/zh.json',
 ]
 
 /**
@@ -85,13 +87,30 @@ export const OPTIONAL_UI_SOURCES = [
   'packages/viewer-video/src/locales/zh.ts',
   'packages/viewer-model/src/locales/zh.ts',
   'apps/audio/src/locales/zh.ts',
+  'apps/styles-site/src/knowledge/i18n/zh.ts',
 ]
 
 export const README = ['docs/i18n/README.zh-CN.md', 'docs/i18n/README.zh-TW.md']
 
-/** Limits an override to the interface dictionaries: never template text, names or search terms */
+/**
+ * The Knowledge site's Simplified Chinese pages (knowledge-site.md, Languages): every JSON file
+ * under it gets a git-ignored twin under `${KNOWLEDGE_ZH}-TW/`
+ */
+export const KNOWLEDGE_ZH = 'apps/styles-site/src/knowledge/content/zh'
+
+/** Limits an override to the Knowledge pages and the Knowledge site's own words */
+const KNOWLEDGE = {
+  test: (path) =>
+    path.startsWith(`${KNOWLEDGE_ZH}/`) || path === 'apps/styles-site/src/knowledge/i18n/zh.ts',
+}
+
+/**
+ * Limits an override to the interface dictionaries and the Knowledge pages, which name the
+ * app's menus and buttons: never template text, names or search terms
+ */
 const UI = {
-  test: (path) => SOURCES.includes(path) || OPTIONAL_UI_SOURCES.includes(path),
+  test: (path) =>
+    SOURCES.includes(path) || OPTIONAL_UI_SOURCES.includes(path) || KNOWLEDGE.test(path),
 }
 
 /**
@@ -395,6 +414,10 @@ export const OVERRIDES = [
   // use and a combination, never Apply or Group. These come last, so they win (see above).
   ['应用', '應用', /packages\/templates\//],
   ['组合', '組合', /packages\/templates\//],
+  // The Knowledge pages say app far more often than Apply; OpenCC's word reads as both. The
+  // Slides app is the presentation app, as its interface name says (knowledge-site.md, Languages).
+  ['应用', '應用', KNOWLEDGE],
+  ['幻灯片应用', '簡報應用', KNOWLEDGE],
 ]
 
 let converter
@@ -542,6 +565,17 @@ export function generated() {
       source.endsWith('.json') ? convertJson(text, source) : convertModule(text, source),
     ]
   })
+  const knowledge = join(ROOT, KNOWLEDGE_ZH)
+  if (existsSync(knowledge))
+    for (const rel of readdirSync(knowledge, { recursive: true }).map(String).sort()) {
+      if (!rel.endsWith('.json')) continue
+      const source = `${KNOWLEDGE_ZH}/${rel.split('\\').join('/')}`
+      const text = readFileSync(join(ROOT, source), 'utf8')
+      out.push([
+        source.replace(`${KNOWLEDGE_ZH}/`, `${KNOWLEDGE_ZH}-TW/`),
+        convertJson(text, source),
+      ])
+    }
   const [from, to] = README
   const name = from.split('/').pop()
   out.push([to, convertMarkdown(readFileSync(join(ROOT, from), 'utf8'), name)])
@@ -556,7 +590,10 @@ function main() {
     if (existsSync(path) && readFileSync(path, 'utf8') === text) continue
     stale.push(target)
     // write only what changed, so Vite's watcher and HMR stay quiet otherwise
-    if (!check) writeFileSync(path, text)
+    if (!check) {
+      mkdirSync(dirname(path), { recursive: true })
+      writeFileSync(path, text)
+    }
   }
   if (check && stale.length) {
     console.error(`zh-TW out of date (run node tools/zh-tw.mjs):\n  ${stale.join('\n  ')}`)

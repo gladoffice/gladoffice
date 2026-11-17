@@ -1,0 +1,79 @@
+{
+  "title": "MIDI na MP3 zdarma, bez nahrávání | GladOffice",
+  "description": "Převeďte .mid na MP3 pro přehrávání kdekoli. GladOffice vykreslí noty vlastními nástroji na vašem zařízení. Zdarma, bez nahrávání a účtu.",
+  "h1": "Převod MIDI na MP3",
+  "lead": "Soubor MIDI obsahuje noty, ne zvuk, takže k přehrávání potřebuje nástroje. GladOffice přehraje noty vlastním syntezátorem a uloží výsledek jako MP3.",
+  "app": "music",
+  "why": {
+    "h2": "Proč převádět MIDI na MP3",
+    "text": "Telefony, hudební přehrávače a většina webů neumějí přehrát MIDI, nebo ho hrají nevýraznými vestavěnými zvuky. MP3 stejné skladby hraje na každém zařízení stejně."
+  },
+  "steps": [
+    {
+      "title": "Otevřete soubor MIDI",
+      "text": "Na této stránce stiskněte **Otevřít Hudbu a noty**, zvolte Soubor › Otevřít… a vyberte soubor `.mid` nebo `.midi`. Noty se zobrazí v osnovách a **Zpráva o převodu** vypíše vše, co se posunulo nebo vynechalo."
+    },
+    {
+      "title": "Poslechněte a upravte",
+      "text": "Stiskněte **Přehrát**. V **Nastavení skladby** můžete pro stopu vybrat jiný nástroj a změnit jeho úroveň, panoramu a dozvuk."
+    },
+    {
+      "title": "Exportujte MP3",
+      "text": "Zvolte Soubor › Export › MP3…. Celá skladba se vykreslí a uloží pod názvem souboru s příponou `.mp3`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Všechny výšky tónů a rychlosti úhozu jednotlivých not, takže hlasité i tiché noty zůstanou hlasité i tiché."
+    },
+    {
+      "text": "Změny tempa, taktová označení a pravý pedál v přesných časech."
+    },
+    {
+      "text": "První nástroj každé stopy, namapovaný z programu General MIDI na jeden z 85 hlasů aplikace. Klavírní programy hrají hlasem koncertního křídla."
+    },
+    {
+      "text": "Údery velkého bubnu, malého bubnu a hi-hat na bicím kanálu včetně rychlostí úhozu."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Časování not se umístí na mřížku šestnáctin nebo šestnáctinových triol, takže volné časování živé nahrávky se zpřesní."
+    },
+    {
+      "text": "Zvuk vytváří vlastní syntezátor GladOffice, nikoli zvuková banka General MIDI, takže nástroje znějí jinak než v jiných přehrávačích."
+    },
+    {
+      "text": "Změny programu po první notě stopy, ohýbání tónu, aftertouch a kontroléry kromě pravého pedálu se vynechají."
+    },
+    {
+      "text": "Jiné bicí než velký buben, malý buben a hi-hat, například tomy a činely, se neimportují a údery bicích se umístí na šestnáctinovou mřížku."
+    },
+    {
+      "text": "Stopy jsou rozmístěné vlevo a vpravo jako soubor na pódiu a mají trochu dozvuku. MP3 je stereofonní při 192 kbit/s."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Odkud se bere zvuk",
+      "paragraphs": [
+        "Pro přehrání vašeho souboru se nestahuje žádné audio. Každý nástroj je hlas syntezátoru: některé jsou modelované ručně a koncertní křídlo i řada akustických nástrojů se rekonstruují z kompaktních modelů analyzovaných nahrávek. Tyto nahrávky jsou volným dílem nebo bez omezení, například University of Iowa Musical Instrument Samples.",
+        "Stejný soubor vytvoří pokaždé stejný zvuk na libovolném zařízení."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Je export MP3 dostupný v každém prohlížeči?",
+      "a": "Funguje v současných verzích Chrome, Edge, Firefox a Safari: kodér je WebAssembly dodávané s GladOffice."
+    }
+  ],
+  "related": [
+    "convert/mid-to-wav",
+    "convert/musicxml-to-mp3",
+    "convert/mid-to-pdf",
+    "convert/wav-to-mp3",
+    "formats/mid",
+    "formats/mp3"
+  ]
+}

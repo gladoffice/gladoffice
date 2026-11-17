@@ -182,6 +182,7 @@
   "poses": {
     "walk-contact": {
       "views": ["side", "three-quarter"],
+      "contact": ["foot-l", "foot-r"],
       "bones": {
         "thigh-r": -28,
         "shin-r": 6,
@@ -200,6 +201,7 @@
     },
     "walk-down": {
       "views": ["side", "three-quarter"],
+      "contact": ["foot-l", "foot-r"],
       "bones": {
         "thigh-r": -30,
         "shin-r": 38,
@@ -217,6 +219,7 @@
     },
     "walk-passing": {
       "views": ["side", "three-quarter"],
+      "contact": ["foot-r"],
       "bones": {
         "thigh-r": 0,
         "shin-r": 2,
@@ -234,6 +237,7 @@
     },
     "walk-up": {
       "views": ["side", "three-quarter"],
+      "contact": ["foot-r"],
       "bones": {
         "thigh-r": 14,
         "shin-r": 10,
@@ -251,20 +255,23 @@
     },
     "wave": {
       "views": ["side", "front", "three-quarter"],
+      "contact": ["foot-l", "foot-r"],
       "bones": {
-        "upper-arm-r": -150,
-        "forearm-r": -25,
+        "upper-arm-r": -135,
+        "forearm-r": -60,
         "hand-r": -10,
-        "head": -4
+        "head": -6
       },
       "bonesFront": {
-        "upper-arm-r": 150,
-        "forearm-r": 25,
-        "hand-r": 10
+        "upper-arm-r": 120,
+        "forearm-r": 70,
+        "hand-r": 10,
+        "head": -6
       }
     },
     "sit": {
       "views": ["side", "three-quarter"],
+      "contact": ["foot-l", "foot-r"],
       "bones": {
         "thigh-l": -88,
         "thigh-r": -88,

@@ -1,0 +1,69 @@
+{
+  "title": "Tukar VCF kepada CSV percuma, kenalan dalam jadual | GladOffice",
+  "description": "Eksport kenalan vCard kepada CSV: nama, organisasi, jawatan, telefon, e-mel, alamat, hari lahir dan nota, satu baris setiap kenalan. Percuma dalam pelayar.",
+  "h1": "Tukar VCF kepada CSV",
+  "lead": "Tukar fail vCard daripada telefon atau buku alamat kepada jadual dengan satu baris setiap kenalan.",
+  "app": "calendar",
+  "why": {
+    "h2": "Mengapa tukar VCF kepada CSV",
+    "text": "VCF dibuat untuk telefon dan program kenalan. CSV dibuka dalam sebarang program hamparan, tempat anda boleh membersihkan, mengisih atau menggabungkan senarai kenalan, atau menggunakannya untuk kiriman."
+  },
+  "steps": [
+    {
+      "title": "Buka VCF anda",
+      "text": "Tekan **Buka Kalendar & kenalan** pada halaman ini, kemudian pilih fail `.vcf`. Setiap kad muncul dalam senarai; pilih satu untuk menyemak butirannya."
+    },
+    {
+      "title": "Simpan sebagai CSV",
+      "text": "Pilih Fail › Simpan Sebagai…, pilih **CSV, Nilai Dipisahkan Koma (.csv)** dan pilih tempat simpanan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Satu baris setiap kenalan dengan lajur Nama, Organisasi, Jawatan, Telefon, E-mel, Alamat, Hari lahir dan Nota."
+    },
+    {
+      "text": "Setiap nombor telefon, e-mel dan alamat. Beberapa nilai sejenis berkongsi satu sel, dipisahkan dengan koma bernoktah."
+    },
+    {
+      "text": "Nama penuh, atau nama yang dibina daripada bahagiannya apabila kad tiada nama penuh."
+    },
+    {
+      "text": "Tanda aksen dan sistem tulisan lain, termasuk teks quoted-printable vCard 2.1, dalam fail UTF-8 dengan tanda tertib bait."
+    },
+    {
+      "text": "Nombor telefon yang bermula dengan tanda tambah, ditulis seperti asal."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Jenis telefon dan e-mel seperti rumah, kerja atau mudah alih tidak dieksport."
+    },
+    {
+      "text": "Foto dan laman web tidak dieksport walaupun aplikasi memaparkannya."
+    },
+    {
+      "text": "Alamat menjadi satu baris, bahagiannya disambung dengan koma."
+    },
+    {
+      "text": "Nilai yang akan dijalankan sebagai formula oleh hamparan ditulis sebagai teks dengan apostrof di awal."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Bolehkah saya mengimport CSV ini ke kenalan Gmail atau Outlook?",
+      "a": "Lajur ialah milik GladOffice sendiri, bukan tataletak import perkhidmatan tersebut, dan telefon serta e-mel berkongsi satu sel. Untuk memindahkan kenalan antara program, import fail VCF sendiri, yang boleh dibaca oleh program itu."
+    },
+    {
+      "q": "Versi vCard manakah boleh ditukar?",
+      "a": "vCard 2.1, 3.0 dan 4.0, versi yang ditulis oleh telefon dan program kenalan."
+    }
+  ],
+  "related": [
+    "convert/vcf-to-xlsx",
+    "convert/ics-to-csv",
+    "convert/csv-to-xlsx",
+    "formats/vcf",
+    "formats/csv"
+  ]
+}

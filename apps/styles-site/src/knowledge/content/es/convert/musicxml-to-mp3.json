@@ -1,0 +1,70 @@
+{
+  "title": "Convertir MusicXML a MP3 gratis, oye tu partitura | GladOffice",
+  "description": "Escucha MusicXML o MXL y guárdalo como MP3. Instrumentos en tu navegador interpretan dinámicas, repeticiones y pedal. Gratis, sin subir archivos ni cuenta.",
+  "h1": "Convertir MusicXML a MP3",
+  "lead": "Escucha una partitura antes de que alguien la toque. GladOffice interpreta un MusicXML o MXL con sus instrumentos y guarda la interpretación como MP3.",
+  "app": "music",
+  "why": {
+    "h2": "Por qué convertir MusicXML a MP3",
+    "text": "Un MP3 permite escuchar la partitura a cualquiera: coristas que estudian su parte, una banda que revisa un arreglo o un profesor que comparte un ejercicio. No necesitan un programa de notación para escuchar."
+  },
+  "steps": [
+    {
+      "title": "Abre la partitura",
+      "text": "Pulsa **Abrir Música y partituras** en esta página, elige Archivo › Abrir… y selecciona el archivo `.musicxml` o `.mxl`."
+    },
+    {
+      "title": "Escucha y ajusta el sonido",
+      "text": "Pulsa **Reproducir**. En **Pistas**, elige otro instrumento para una parte o cambia su nivel, panorama o reverberación."
+    },
+    {
+      "title": "Exporta el MP3",
+      "text": "Elige Archivo › Exportar › MP3…."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Dinámicas de pppp a ffff, acentos como sfz y fp, y reguladores de crescendo y diminuendo como cambios de volumen."
+    },
+    {
+      "text": "Repeticiones, casillas y saltos en orden; cambios de tempo, rit., accel. y calderones."
+    },
+    {
+      "text": "Pedal de resonancia, trinos, grupetos, trémolos, acordes arpegiados y pizzicato."
+    },
+    {
+      "text": "El instrumento de cada parte si el archivo indica un programa General MIDI; las partes de percusión reciben los sonidos correspondientes."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Una parte sin instrumento reconocible se toca con piano eléctrico. Cámbialo en **Pistas**."
+    },
+    {
+      "text": "Las partes se sitúan como un conjunto: violines a la izquierda, violas a la derecha, violonchelos y contrabajos cerca del centro, cada uno con algo de reverberación."
+    },
+    {
+      "text": "Las letras no se cantan. El sonido de coro solo canta vocales."
+    },
+    {
+      "text": "El MP3 es estéreo a 192 kbit/s y 44,100 Hz."
+    }
+  ],
+  "faq": [
+    {
+      "q": "¿Puedo crear una pista de práctica para una parte?",
+      "a": "Sí. Activa Solo para esa parte o sube su nivel y baja el de las otras en **Pistas**; después exporta. La generación respeta Silencio, Solo y los niveles."
+    },
+    {
+      "q": "¿Puedo cambiar el tempo antes de exportar?",
+      "a": "Sí. Fija el tempo en el campo BPM de los controles de reproducción o añade un cambio de tempo en un compás en **Ajustes de la canción**; el MP3 lo respeta."
+    }
+  ],
+  "related": [
+    "convert/musicxml-to-wav",
+    "convert/mid-to-mp3",
+    "convert/musicxml-to-mid",
+    "formats/musicxml",
+    "formats/mp3"
+  ]
+}

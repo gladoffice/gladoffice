@@ -30,7 +30,7 @@ import { clonePageWithNewIds, resizeDocument, resizePageContent } from '../utils
 import { copiedSlides, copySlides, type CopiedSlides } from './slideClipboard'
 import { applyStyle, extractStyle, type CopiedStyle } from '../utils/style'
 import { recordHandEdit } from '../utils/custom'
-import { findElement, pageHeight } from '../utils/pages'
+import { findElement, forEachElement, pageHeight } from '../utils/pages'
 import { absoluteCommands, commandsPath, moveVertex } from '../utils/pathCommands'
 import { shapeGeometry } from '../data/shapes'
 import { withMasters } from '../masters/derive'
@@ -58,6 +58,8 @@ import type {
 } from '../restyle/service'
 import type { StylePickerService } from '../stylepicker/types'
 import { followVideoEnd, isVideo } from '../video/model'
+import { isResult, renameInputCopies } from '../calc/model'
+import { keepResults } from '../calc/load'
 import type { PictureLibrary } from '../components/config'
 import { addRamp, removeRamp } from '../utils/ramp'
 import { pageInScheme, setSchemeColour, shownSet, useScheme } from '../utils/scheme'
@@ -95,7 +97,6 @@ interface TextStep {
   doc: ArtboardDocument
   selection: { id: string; start: number; end: number } | null
 }
-/** room (screen px) kept around the page when fitting it to the viewport */
 /** the page at `index` relaid at the document's width, when it has auto layout (every edit) */
 export function relaidOut(doc: ArtboardDocument, index: number): ArtboardDocument {
   const page = doc.pages[index]
@@ -141,7 +142,6 @@ function fitAllZoom(vw: number, vh: number, width: number, height: number): numb
     Math.min((vw - across * 2) / width, (vh - down * 2) / height)
   return Math.max(z(FIT_MARGIN, FIT_TIGHT_MARGIN), z(FIT_TIGHT_MARGIN, FIT_MARGIN))
 }
-/** the zoom range of the buttons, the slider, the wheel and the shortcuts (a fit may go below) */
 /** how a fit fills the canvas (`editor.fit`) */
 export type FitMode = 'auto' | 'page' | 'width'
 export const MIN_ZOOM = 0.1
@@ -187,13 +187,7 @@ function findContainer(
 
 function allIds(page: Page): Set<string> {
   const ids = new Set<string>()
-  const visit = (els: CanvasElement[]) => {
-    for (const el of els) {
-      ids.add(el.id)
-      if (el.type === 'group') visit(el.children)
-    }
-  }
-  visit(page.elements)
+  forEachElement(page, (el) => void ids.add(el.id))
   return ids
 }
 
@@ -349,6 +343,8 @@ class EditorStore {
       const page = draft.pages[this.pageIndex]
       if (page) routeConnectors(page)
     })
+    // calculated results follow the inputs and formulas in the same step (presentation.md)
+    next = keepResults(next, () => this.mapDocument(() => {}, { noHistory: true }))
     // a command that changed nothing makes no undo step and leaves the document saved
     if (next === this.doc) return
     // auto layout: the stored geometry is the layout at the document's width, kept in the
@@ -392,7 +388,7 @@ class EditorStore {
   loadDoc(doc: ArtboardDocument) {
     this.#gestureStart = null
     this.masterView = null
-    this.doc = doc
+    this.doc = keepResults(doc, () => this.mapDocument(() => {}, { noHistory: true }))
     this.schemePreview = null
     this.derivedScheme = null
     this.pageIndex = 0
@@ -946,7 +942,7 @@ class EditorStore {
 
   duplicateSelection() {
     const copies = this.selectedElements.map((e) => cloneElement(e, 16))
-    if (copies.length) this.addElements(copies)
+    if (copies.length) this.addElements(renameInputCopies(this.doc, copies))
   }
 
   reorderElements(ids: string[], op: ReorderOp) {
@@ -1008,7 +1004,8 @@ class EditorStore {
   paste(): boolean {
     if (!clipboard.length) return false
     pasteCount++
-    this.addElements(clipboard.map((e) => cloneElement(e, 16 * pasteCount)))
+    const copies = clipboard.map((e) => cloneElement(e, 16 * pasteCount))
+    this.addElements(renameInputCopies(this.doc, copies))
     return true
   }
 
@@ -1497,6 +1494,8 @@ class EditorStore {
   /** text edit session = one undo step; empty text deletes the element, except a
    *  placeholder, which shows its prompt again */
   startTextEdit(id: string) {
+    // a calculated result's text is its formula's value, never typed
+    if (isResult(findElement(this.page, id))) return
     this.beginGesture()
     // a table cell edits inside its table, which stays the selection
     const cell = parseCellId(id)

@@ -1,0 +1,67 @@
+{
+  "title": "CSV gratis naar TSV omzetten, van komma's naar tabs | GladOffice",
+  "description": "Maak van CSV met komma's of puntkomma's een TSV met tabs in je browser. Velden tussen aanhalingstekens correct verwerkt, UTF-8. Gratis, zonder upload.",
+  "h1": "CSV naar TSV omzetten",
+  "lead": "Maak een door tabs gescheiden kopie van een CSV-bestand voor tools die tabs verwachten of voor gegevens met veel komma's.",
+  "app": "sheet",
+  "why": {
+    "h2": "Waarom CSV naar TSV omzetten",
+    "text": "Tabs komen zelden in gegevens voor, dus TSV heeft bijna geen aanhalingstekens nodig. Daardoor is het makkelijker in een spreadsheet te plakken, in een terminal te lezen en in databases of scripts te laden die regels op tabs splitsen."
+  },
+  "steps": [
+    {
+      "title": "Open de CSV",
+      "text": "Druk op **Spreadsheet openen** op deze pagina, kies Bestand › Openen… of sleep het `.csv`-bestand naar het venster. Komma's, puntkomma's of tabs worden herkend en velden tussen aanhalingstekens worden verwerkt."
+    },
+    {
+      "title": "Controleer de kolommen",
+      "text": "Controleer of elk veld in zijn eigen kolom staat. Een eerste regel `sep=;` in het bestand legt het scheidingsteken vast als de detectie onjuist is."
+    },
+    {
+      "title": "TSV exporteren",
+      "text": "Kies Bestand › TSV exporteren… en kies waar je `<name>.tsv` opslaat."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Elke rij en elk veld, in dezelfde volgorde."
+    },
+    {
+      "text": "Komma's binnen velden, waarvoor geen aanhalingstekens meer nodig zijn."
+    },
+    {
+      "text": "Tekst in elke tekenset, geschreven als UTF-8 met bytevolgordemarkering."
+    },
+    {
+      "text": "Voorloopnullen en lange ID's, die als tekst zijn gelezen."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Het scheidingsteken wordt een tab, ongeacht of de CSV komma's of puntkomma's gebruikte."
+    },
+    {
+      "text": "Een veld met een tab, aanhalingsteken of regeleinde blijft tussen aanhalingstekens staan, zoals in CSV. Sommige eenvoudige TSV-lezers verwachten geen aanhalingstekens."
+    },
+    {
+      "text": "Rijen eindigen met Windows-regeleinden (CRLF)."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Kan ik daarna verder werken aan de TSV?",
+      "a": "Ja. Open het `.tsv`-bestand. Opslaan schrijft opnieuw TSV."
+    },
+    {
+      "q": "Hoe groot mag de CSV zijn die ik omzet?",
+      "a": "Bij het openen maximaal 1,048,576 rijen. De geëxporteerde tekst mag maximaal 64 miljoen tekens bevatten."
+    }
+  ],
+  "related": [
+    "convert/tsv-to-csv",
+    "convert/csv-to-xlsx",
+    "convert/xlsx-to-csv",
+    "formats/csv",
+    "formats/tsv"
+  ]
+}

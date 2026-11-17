@@ -1,0 +1,82 @@
+{
+  "title": "Word kostenlos in PDF umwandeln, auch offline | GladOffice",
+  "description": "Wandeln Sie DOCX, DOC, ODT oder RTF im Browser in PDF um. Gratis, ohne Upload oder Konto. Mit Seitengrößen, Kopfzeilen, Tabellen, Links und auswählbarem Text.",
+  "h1": "Word in PDF umwandeln",
+  "lead": "**Dokumente umwandeln.** Erstellen Sie aus DOCX ein PDF, das auf jedem Gerät gleich aussieht, mit auswählbarem Text und funktionierenden Links.",
+  "app": "doc",
+  "why": {
+    "h2": "Warum PDF statt Word versenden?",
+    "text": "Ein Word-Dokument kann auf anderen Computern anders aussehen: Fehlende Schriften, andere Word-Versionen oder Handy-Apps verschieben Zeilen und Seiten. PDF fixiert jede Seite, sodass Lebenslauf, Rechnung oder Vertrag genau wie erstellt ankommen. PDFs öffnen sich überall ohne Word, sind schwerer versehentlich zu ändern und werden von vielen Bewerbungsformularen, Gerichten und Druckereien verlangt."
+  },
+  "steps": [
+    {
+      "title": "Word-Dokument öffnen",
+      "text": "Klicken Sie hier auf **Dokument öffnen**, wählen Sie **Datei › Öffnen…** oder ziehen Sie die `.docx`-Datei auf die Seite. Sie öffnet sich mit dem Seitenlayout für den Druck. Nehmen Sie jetzt letzte Änderungen vor."
+    },
+    {
+      "title": "Als PDF exportieren",
+      "text": "Wählen Sie **Datei › PDF exportieren**. GladOffice berechnet jede Seite und schreibt das PDF; ein Dokument mit 40 Seiten braucht auf einem neueren Computer wenige Sekunden."
+    },
+    {
+      "title": "PDF speichern",
+      "text": "Wählen Sie den Speicherort."
+    }
+  ],
+  "kept": [
+    {
+      "text": "**Seitengröße und Ausrichtung** je Abschnitt: Ein Querformatabschnitt bleibt in derselben Datei im Querformat."
+    },
+    {
+      "text": "**Ränder, Spalten, Seitenfarbe und Rahmen** wie im Layout."
+    },
+    {
+      "text": "**Kopf- und Fußzeilen sowie Seitenzahlen**, auch abweichende erste und gerade Seiten."
+    },
+    {
+      "text": "**Tabellen, Bilder, Formen und Wasserzeichen.**"
+    },
+    {
+      "text": "**Gleichungen**, gezeichnet mit einer vollständigen Mathematikschrift."
+    },
+    {
+      "text": "**Echter Text**, auswählbar und durchsuchbar, in den Dokumentschriften oder ähnlichen Ersatzschriften (im Exporthinweis genannt)."
+    },
+    {
+      "text": "**Web- und E-Mail-Links** bleiben anklickbar."
+    }
+  ],
+  "changes": [
+    {
+      "text": "**Grafiken und Formen** werden unter dem echten Text in ein Seitenbild mit 192 dpi gezeichnet: scharf auf Bildschirm und Papier, aber nicht unbegrenzt skalierbar."
+    },
+    {
+      "text": "**Seitenumbrüche** können von Word abweichen: Die Dokument-App berechnet das Layout selbst. Bei langen Dokumenten mit ungewöhnlichem Layout kann ein Zeilen- oder Seitenumbruch anders liegen."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Mehrere Dokumente in einem PDF",
+      "paragraphs": [
+        "Nutzen Sie **Kombinieren** in der [PDF-App](apps/pdf): Fügen Sie Word-Dateien, PDFs, Bilder, Tabellen und Präsentationen hinzu, ordnen Sie sie an und erstellen Sie ein PDF."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Warum ist das PDF größer als eines aus Word?",
+      "a": "GladOffice zeichnet jede Seite als hochauflösendes Bild (192 dpi) und legt echten Text darüber. So bleibt die Seite in jedem Browser genau wie auf dem Bildschirm. Viele Grafiken brauchen aber mehr Speicher als in einem reinen Vektor-PDF. Wenn die Größe zählt, öffnen Sie das PDF in der [PDF-App](apps/pdf) und nutzen Sie **Komprimieren**."
+    },
+    {
+      "q": "Sehen meine Schriften richtig aus?",
+      "a": "Für gängige Microsoft-Schriften verwendet GladOffice freie Schriften mit denselben Zeichenbreiten, etwa Carlito für Calibri. Zeilen und Seiten brechen so an denselben Stellen um. Fehlende Schriften werden durch ähnliche ersetzt; der Export nennt sie. In Chrome und Edge können Sie GladOffice die installierten Schriften Ihres Computers verwenden lassen."
+    }
+  ],
+  "related": [
+    "convert/pdf-to-docx",
+    "convert/xlsx-to-pdf",
+    "convert/pptx-to-pdf",
+    "convert/docx-to-epub",
+    "convert/md-to-pdf",
+    "apps/pdf"
+  ]
+}

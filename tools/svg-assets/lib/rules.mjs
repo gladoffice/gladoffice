@@ -13,10 +13,12 @@ import {
   shapePoints,
   unionBox,
 } from './geometry.mjs'
+import { checkCraft } from './craft.mjs'
 import { checkJointsAndPoses } from './joints.mjs'
+import { checkProportions } from './proportions.mjs'
 import { RIGS, boneTree } from './rig.mjs'
 
-export { RIGS, boneTree }
+export { RIGS }
 
 const NAMESPACE = 'https://gladoffice.com/ns/svg-asset/1'
 const readJson = (relative) =>
@@ -30,6 +32,8 @@ const VIEWS = ['side', 'front', 'three-quarter', 'top', 'icon']
 const RIG_IDS = [...Object.keys(RIGS), 'parts', 'none']
 /** Padding (1): a drawing without a standard rig spans this share of its box on one axis. */
 const FILL = 0.8
+/** Humanoid classes drawn to fill the box instead of 2 mm per unit: the least drawn height. */
+const FREE_SCALE = { 'character-small': 600, 'character-large': 800 }
 const TONES = ['shade', 'deep', 'light', 'rim']
 const FIELDS = [
   'format',
@@ -486,7 +490,10 @@ export function checkAsset(text, file = 'asset.svg') {
           'style',
           `mono-line strokes are all in the outline swatch (also: ${lineSwatches.join(', ')})`,
         )
-      const fills = [...fillSwatches].filter((s) => s !== 'outline')
+      // A paper (background) under-fill on limb segments does not count (owner, 2026-11-17).
+      const fills = [...fillSwatches].filter(
+        (s) => s !== 'outline' && s !== 'light' && s !== 'paper',
+      )
       if (fills.length > 2)
         error(
           'style',
@@ -547,6 +554,8 @@ export function checkAsset(text, file = 'asset.svg') {
   // Rig (2, 6).
   if (meta) checkRig({ m, rig, boneBoxes, overall, unbound, error, warn, W, H, style })
   if (meta && rig) checkJointsAndPoses({ m, rig, shapes, error, warn })
+  if (meta) checkCraft({ m, shapes, error, warn })
+  if (meta && rig) checkProportions({ m, shapes, warn })
   result.shapes = shapes
   return result
 }
@@ -820,12 +829,14 @@ function checkHuman({ m, boneBoxes, overall, tree, error, warn, W, H, style }) {
   if (W !== 1000 || H !== 1000 || m.ground !== 940)
     error('scale', 'a humanoid is drawn in a 1000 × 1000 box with ground 940')
   const height = 940 - overall.minY
-  if (m.size?.class === 'character-large') {
-    // Too tall for 2 mm per unit (at most 1,880 mm fits): it fills the box instead.
-    if (height < 800)
+  const fill = FREE_SCALE[m.size?.class]
+  if (fill) {
+    // Fantasy characters are drawn to fill the box (stylised proportions); their real
+    // height is in size, and hosts place them in scale from that.
+    if (height < fill)
       error(
         'scale',
-        `a character-large humanoid fills the box: drawn ${height.toFixed(0)} units tall, at least 800`,
+        `a ${m.size.class} humanoid fills the box: drawn ${height.toFixed(0)} units tall, at least ${fill}`,
       )
   } else if (m.size?.height) {
     const want = m.size.height / 2

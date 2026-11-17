@@ -4,7 +4,7 @@
   import type { TableElement, TableStyleId } from '../../types'
   import { t } from '../../i18n'
   import { applyTableStyle, TABLE_STYLES } from '../../utils/table'
-  import Icon from '../ui/Icon.svelte'
+  import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import IconBtn from '../ui/IconBtn.svelte'
   import Popover from '../ui/Popover.svelte'
   import Switch from '../ui/Switch.svelte'

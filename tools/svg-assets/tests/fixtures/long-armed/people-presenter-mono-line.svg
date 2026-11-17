@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" width="1000" height="1000">
+<metadata><gladoffice:asset xmlns:gladoffice="https://gladoffice.com/ns/svg-asset/1">{"format":1,"id":"people-presenter-mono-line","name":"Presenter","tags":["person","presenter","speaker","business","wave"],"category":"people","style":"mono-line","view":"front","rig":"humanoid-v1","ground":940,"size":{"class":"person-adult","height":1700},"swatches":[{"id":"outline","color":"#253F4A"},{"id":"primary","color":"#C9E0DF"}],"bones":{"root":{"pivot":[500,940]},"hips":{"pivot":[500,520]},"spine":{"pivot":[500,460]},"chest":{"pivot":[500,348]},"neck":{"pivot":[500,250]},"head":{"pivot":[500,208],"tip":[500,94]},"upper-arm-r":{"pivot":[397,277]},"forearm-r":{"pivot":[365,423]},"hand-r":{"pivot":[337,551],"tip":[321,635]},"thigh-r":{"pivot":[454,520]},"shin-r":{"pivot":[444,716]},"foot-r":{"pivot":[434,892],"tip":[426,936]},"upper-arm-l":{"pivot":[603,277]},"forearm-l":{"pivot":[635,423]},"hand-l":{"pivot":[663,551],"tip":[679,635]},"thigh-l":{"pivot":[546,520]},"shin-l":{"pivot":[556,716]},"foot-l":{"pivot":[566,892],"tip":[574,936]}},"poses":{"wave":{"upper-arm-r":100,"forearm-r":20,"hand-r":0}},"author":"GPT-6 Astra xhigh"}</gladoffice:asset></metadata>
+<g data-gladoffice-bone="foot-l">
+<path d="M 544 888 L 544 898 C 542 910 537 919 537 927 Q 537 936 546 936 L 596 936 Q 604 936 602 927 C 600 916 590 905 588 896 L 588 888" fill="none" stroke="#253F4A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" data-gladoffice-swatch="outline"/>
+</g>
+<g data-gladoffice-bone="shin-l">
+<path d="M 525.8 713.7 C 527.3 774.1 538.8 837 544.3 897.2" fill="none" stroke="#253F4A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" data-gladoffice-swatch="outline"/>
+<path d="M 585.7 710.3 C 591.1 770.5 586.8 834.3 588.2 894.7" fill="none" stroke="#253F4A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" data-gladoffice-swatch="outline"/>
+</g>
+<g data-gladoffice-bone="thigh-l">
+<path d="M 516 560.6 C 518.4 606.5 523.4 666.3 526 717.5 L 526.2 721.5" fill="none" stroke="#253F4A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" data-gladoffice-swatch="outline"/>
+<path d="M 585.9 518 C 590.1 580.6 583.8 651.7 586.2 718.5" fill="none" stroke="#253F4A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" data-gladoffice-swatch="outline"/>
+</g>
+<g data-gladoffice-bone="foot-r">
+<path d="M 456 888 L 456 898 C 458 910 463 919 463 927 Q 463 936 454 936 L 404 936 Q 396 936 398 927 C 400 916 410 905 412 896 L 412 888" fill="none" stroke="#253F4A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" data-gladoffice-swatch="outline"/>
+</g>
+<g data-gladoffice-bone="shin-r">
+<path d="M 414.3 710.3 C 408.9 770.5 413.2 834.3 411.8 894.7" fill="none" stroke="#253F4A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" data-gladoffice-swatch="outline"/>
+<path d="M 474.2 713.7 C 472.7 774.1 461.2 837 455.7 897.2" fill="none" stroke="#253F4A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" data-gladoffice-swatch="outline"/>
+</g>
+<g data-gladoffice-bone="thigh-r">
+<path d="M 414.1 518 C 409.9 580.6 416.2 651.7 413.8 718.5" fill="none" stroke="#253F4A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" data-gladoffice-swatch="outline"/>
+<path d="M 484 560.6 C 481.6 606.5 476.6 666.3 474 717.5 L 473.8 721.5" fill="none" stroke="#253F4A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" data-gladoffice-swatch="outline"/>
+</g>
+<g data-gladoffice-bone="hand-l">
+<path d="M 679 543.9 L 681.9 559.6 C 687.2 565.7 698.9 568.6 706.1 574.3 Q 714.5 580.9 708.6 587.1 Q 702.4 592.4 690.2 581.5 L 687.5 577.9 L 697.5 614.7 Q 699.8 626.5 691.9 627.9 Q 684.1 629.4 682.7 622.6 Q 685 634.4 677.1 635.9 Q 669.3 637.4 667 625.6 Q 668.5 633.4 660.7 634.9 Q 652.8 636.4 650.2 622.7 Q 651.5 629.5 643.6 631 Q 635.8 632.5 635.5 620.4 L 636.5 593.7 C 638 580.2 649.7 571.9 648 563 L 645.6 550.3" fill="none" stroke="#253F4A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" data-gladoffice-swatch="outline"/>
+<path d="M 678.1 598 L 682.7 622.6" fill="none" stroke="#253F4A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" data-gladoffice-swatch="outline"/>
+<path d="M 662.3 601 L 667 625.6" fill="none" stroke="#253F4A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" data-gladoffice-swatch="outline"/>
+<path d="M 646.3 602 L 650.2 622.7" fill="none" stroke="#253F4A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" data-gladoffice-swatch="outline"/>
+</g>
+<g data-gladoffice-bone="forearm-l">
+<path d="M 608.7 424.6 C 618.6 469.5 637.4 513.7 647.2 558.5" fill="none" stroke="#253F4A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" data-gladoffice-swatch="outline"/>
+<path d="M 659.5 413.5 C 669.4 458.4 670.6 506.4 680.5 551.3" fill="none" stroke="#253F4A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" data-gladoffice-swatch="outline"/>
+<path d="M 630.9 501.7 L 671.5 492.8" fill="none" stroke="#253F4A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" data-gladoffice-swatch="outline"/>
+</g>
+<g data-gladoffice-bone="upper-arm-l">
+<path d="M 571.7 283.9 C 582 330.6 599.4 381.8 610.5 432.5" fill="none" stroke="#253F4A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" data-gladoffice-swatch="outline"/>
+<path d="M 634.3 270.1 C 644.5 316.9 650.2 370.7 661.3 421.3" fill="none" stroke="#253F4A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" data-gladoffice-swatch="outline"/>
+<path d="M 571.7 283.9 A 32 32 0 0 1 634.3 270.1" fill="none" stroke="#253F4A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" data-gladoffice-swatch="outline"/>
+</g>
+<g data-gladoffice-bone="hand-r">
+<path d="M 321 543.9 L 318.1 559.6 C 312.8 565.7 301.1 568.6 293.9 574.3 Q 285.5 580.9 291.4 587.1 Q 297.6 592.4 309.8 581.5 L 312.5 577.9 L 302.5 614.7 Q 300.2 626.5 308.1 627.9 Q 315.9 629.4 317.3 622.6 Q 315 634.4 322.9 635.9 Q 330.7 637.4 333 625.6 Q 331.5 633.4 339.3 634.9 Q 347.2 636.4 349.8 622.7 Q 348.5 629.5 356.4 631 Q 364.2 632.5 364.5 620.4 L 363.5 593.7 C 362 580.2 350.3 571.9 352 563 L 354.4 550.3" fill="none" stroke="#253F4A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" data-gladoffice-swatch="outline"/>
+<path d="M 321.9 598 L 317.3 622.6" fill="none" stroke="#253F4A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" data-gladoffice-swatch="outline"/>
+<path d="M 337.7 601 L 333 625.6" fill="none" stroke="#253F4A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" data-gladoffice-swatch="outline"/>
+<path d="M 353.7 602 L 349.8 622.7" fill="none" stroke="#253F4A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" data-gladoffice-swatch="outline"/>
+</g>
+<g data-gladoffice-bone="forearm-r">
+<path d="M 338.9 420.9 C 330.6 458.4 329.4 506.4 319.5 551.3" fill="none" stroke="#253F4A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" data-gladoffice-swatch="outline"/>
+<path d="M 390.8 419.5 A 26 26 0 0 1 390.4 428.6 C 381.4 469.5 362.6 513.7 352.8 558.5" fill="none" stroke="#253F4A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" data-gladoffice-swatch="outline"/>
+<path d="M 328.5 492.8 L 369.1 501.7" fill="none" stroke="#253F4A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" data-gladoffice-swatch="outline"/>
+</g>
+<g data-gladoffice-bone="upper-arm-r">
+<path d="M 365.7 270.1 C 355.5 316.9 349.8 370.7 340.4 414" fill="none" stroke="#253F4A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" data-gladoffice-swatch="outline"/>
+<path d="M 428.3 283.9 C 418 330.6 400.6 381.8 390.4 428.6" fill="none" stroke="#253F4A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" data-gladoffice-swatch="outline"/>
+<path d="M 365.7 270.1 A 32 32 0 0 1 428.3 283.9" fill="none" stroke="#253F4A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" data-gladoffice-swatch="outline"/>
+</g>
+<g data-gladoffice-bone="hips">
+<path d="M 478 518 Q 500 526 522 518" fill="none" stroke="#253F4A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" data-gladoffice-swatch="outline"/>
+<path d="M 500 525 L 500 545" fill="none" stroke="#253F4A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" data-gladoffice-swatch="outline"/>
+<path d="M 484 560 Q 500 545 516 560" fill="none" stroke="#253F4A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" data-gladoffice-swatch="outline"/>
+</g>
+<g data-gladoffice-bone="neck">
+<path d="M 478 207 L 478 248" fill="none" stroke="#253F4A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" data-gladoffice-swatch="outline"/>
+<path d="M 522 207 L 522 248" fill="none" stroke="#253F4A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" data-gladoffice-swatch="outline"/>
+</g>
+<g data-gladoffice-bone="chest">
+<path d="M 477 277 Q 500 294 523 277 L 521 461 Q 500 470 479 461 Z" fill="#C9E0DF" data-gladoffice-swatch="primary"/>
+<path d="M 478 246 Q 448 250 397 245 M 603 245 Q 552 250 522 246" fill="none" stroke="#253F4A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" data-gladoffice-swatch="outline"/>
+<path d="M 423 293 C 421 347 418 417 414 477 L 412 518 Q 445 530 478 518 L 491 366" fill="none" stroke="#253F4A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" data-gladoffice-swatch="outline"/>
+<path d="M 577 293 C 579 347 582 417 586 477 L 588 518 Q 555 530 522 518 L 509 366" fill="none" stroke="#253F4A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" data-gladoffice-swatch="outline"/>
+<path d="M 478 246 L 451 280 L 477 310 L 463 327 L 491 366" fill="none" stroke="#253F4A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" data-gladoffice-swatch="outline"/>
+<path d="M 522 246 L 549 280 L 523 310 L 537 327 L 509 366" fill="none" stroke="#253F4A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" data-gladoffice-swatch="outline"/>
+<path d="M 478 246 Q 500 272 522 246" fill="none" stroke="#253F4A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" data-gladoffice-swatch="outline"/>
+<path d="M 443 427 L 465 427" fill="none" stroke="#253F4A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" data-gladoffice-swatch="outline"/>
+<path d="M 535 427 L 557 427" fill="none" stroke="#253F4A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" data-gladoffice-swatch="outline"/>
+</g>
+<g data-gladoffice-bone="head">
+<path d="M 458 147 C 454 115 472 94 499 94 C 531 94 546 116 542 147 L 542 168 C 541 194 523 214 500 214 C 477 214 459 194 458 168 Z" fill="none" stroke="#253F4A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" data-gladoffice-swatch="outline"/>
+<path d="M 459 148 Q 481 145 492 120 Q 508 141 541 140" fill="none" stroke="#253F4A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" data-gladoffice-swatch="outline"/>
+<path d="M 458 151 C 446 146 446 169 459 173" fill="none" stroke="#253F4A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" data-gladoffice-swatch="outline"/>
+<path d="M 542 151 C 554 146 554 169 541 173" fill="none" stroke="#253F4A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" data-gladoffice-swatch="outline"/>
+<path d="M 480 162 L 482 162" fill="none" stroke="#253F4A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" data-gladoffice-swatch="outline"/>
+<path d="M 518 162 L 520 162" fill="none" stroke="#253F4A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" data-gladoffice-swatch="outline"/>
+<path d="M 488 190 Q 500 200 512 190" fill="none" stroke="#253F4A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" data-gladoffice-swatch="outline"/>
+</g>
+</svg>

@@ -1,0 +1,135 @@
+{
+  "title": "GLADMUSIC文件：GladOffice歌曲格式 | GladOffice",
+  "description": ".gladmusic文件以可读JSON保存GladOffice歌曲：音符、和弦、音轨、乐器和混音。了解它保存的内容，以及打开和转换方法。",
+  "h1": "GLADMUSIC",
+  "name": "GladOffice乐谱",
+  "lead": "`.gladmusic`是音乐与乐谱应用保存的文件。它包含整首歌曲，从音符、和弦符号到每项乐器设置，让歌曲在各处播放一致。",
+  "facts": [
+    {
+      "label": "扩展名",
+      "value": "`.gladmusic`"
+    },
+    {
+      "label": "媒体类型",
+      "value": "`application/vnd.gladoffice.music+json`"
+    },
+    {
+      "label": "开发者",
+      "value": "GladOffice"
+    },
+    {
+      "label": "文件类型",
+      "value": "UTF-8 JSON文本，具有公开的JSON Schema"
+    },
+    {
+      "label": "版本",
+      "value": "结构版本1至4，每个文件使用足以保存内容的最低版本"
+    }
+  ],
+  "sections": [
+    {
+      "h2": ".gladmusic文件包含什么",
+      "list": [
+        {
+          "text": "标题、作曲者、速度、调性和拍号。"
+        },
+        {
+          "text": "由小节组成的段落及播放顺序，让副歌只写一次即可播放多次。"
+        },
+        {
+          "text": "包含音符的音符轨道，以及根据和弦符号演奏的伴奏轨道（铺底、琶音、贝斯、鼓）。"
+        },
+        {
+          "text": "每条音轨的乐器及全部音色参数、音量、声像、混响、静音和独奏，以及总线混响和压缩。"
+        },
+        {
+          "text": "声音中每个随机值的种子，使同一文件在任何设备上都渲染出相同音频。"
+        },
+        {
+          "text": "力度、连奏、装饰音和踏板等记号，以及最多八段歌词。"
+        }
+      ]
+    },
+    {
+      "h2": "为什么使用自有格式",
+      "paragraphs": [
+        "MusicXML、MIDI和ABC各自只能保存GladOffice歌曲的一部分。它们都不能存储驱动伴奏乐队的和弦符号、合成器设置和混音。`.gladmusic`保留全部内容，应用则在需要时导出其他格式。",
+        "JSON按固定键顺序写入，每个音符占一行，便于使用文本差异工具比较歌曲的两个版本。严格检查会拒绝包含未知键或不可能值的文件，并指出错误位置。"
+      ]
+    },
+    {
+      "h2": "其他程序",
+      "paragraphs": [
+        "音乐库中的曲目都是`.gladmusic`文件，乐谱文件采用CC0。GladOffice命令行及MCP服务器使用与应用相同的代码，在你自己的电脑上为AI代理读取、编辑、检查和渲染`.gladmusic`文件。"
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "music",
+      "text": "打开、播放、编辑和保存歌曲，并导出MusicXML、MIDI、ABC、音频或PDF乐谱。"
+    }
+  ],
+  "compare": {
+    "columns": [
+      "格式",
+      "音符",
+      "和弦驱动乐队",
+      "乐器设置和混音"
+    ],
+    "rows": [
+      {
+        "label": "GLADMUSIC",
+        "cells": [
+          "支持",
+          "支持",
+          "支持"
+        ]
+      },
+      {
+        "label": "MusicXML",
+        "cells": [
+          "支持",
+          "不支持",
+          "不支持"
+        ]
+      },
+      {
+        "label": "MIDI",
+        "cells": [
+          "支持，按演奏记录",
+          "不支持",
+          "仅音色编号"
+        ]
+      },
+      {
+        "label": "ABC",
+        "cells": [
+          "支持",
+          "不支持",
+          "仅音色编号"
+        ]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": ".gladmusic和.glad相同吗？",
+      "a": "不同。`.glad`属于设计和幻灯片应用，`.gladmusic`仅属于音乐与乐谱应用。"
+    },
+    {
+      "q": "可以在文本编辑器中编辑.gladmusic吗？",
+      "a": "可以，它是JSON。应用打开时会严格检查文件，并指出任何错误的位置，因此请遵循公开的结构规范。"
+    },
+    {
+      "q": "旧版GladOffice能打开我的文件吗？",
+      "a": "应用以足以保存歌曲的最低结构版本保存。如果文件需要更新的结构，旧应用会提示版本不受支持并拒绝打开，而不是错误地打开。"
+    }
+  ],
+  "related": [
+    "formats/musicxml",
+    "formats/mid",
+    "formats/abc",
+    "formats/glad"
+  ]
+}

@@ -18,7 +18,7 @@
   import { errorToast, toast } from '../overlays.svelte'
   import { isVideo } from '../../video/model'
   import type { ImportNote } from '../../export/hyperframes/read'
-  import Icon from '../ui/Icon.svelte'
+  import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import { DRAG_MIME } from './dragData'
   import { svgAssetPicker } from '../../host/capabilities'
 
@@ -270,6 +270,25 @@
               empty: t('No SVG assets match your search'),
               failed: t('Could not load SVG assets'),
               loading: t('Loading SVG assets…'),
+              style: t('Style|design style'),
+              category: t('Category'),
+              allStyles: t('All styles'),
+              allCategories: t('All categories'),
+              styles: {
+                'flat-cut': t('Flat cut-paper'),
+                'mono-line': t('Mono-line'),
+                'rounded-cartoon': t('Rounded cartoon'),
+                'shaded-game': t('Shaded game'),
+              },
+              categories: {
+                people: t('People'),
+                animals: t('Animals'),
+                objects: t('Objects'),
+                vehicles: t('Vehicles'),
+                buildings: t('Buildings'),
+                nature: t('Nature'),
+                symbols: t('Symbols|SVG asset category'),
+              },
             }}
             busy={placingAsset}
             onpick={(asset) => void placeAsset(asset, placeSvgAsset)}

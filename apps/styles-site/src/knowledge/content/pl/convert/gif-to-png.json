@@ -1,0 +1,56 @@
+{
+  "title": "GIF na PNG za darmo, bez wysyłania | GladOffice",
+  "description": "Konwertuj GIF na bezstratny PNG na swoim urządzeniu. Kolory i przezroczystość zachowane, klatki animacji jako PNG w ZIP. Za darmo, bez konta.",
+  "h1": "Konwersja GIF na PNG",
+  "lead": "Zamień GIF na PNG o dokładnie tych samych kolorach.",
+  "app": "image",
+  "why": {
+    "h2": "Po co konwertować GIF na PNG",
+    "text": "PNG zastąpił GIF w statycznej grafice internetowej: też jest bezstratny, często mniejszy, a przy edycji mieści ponad 256 kolorów i częściową przezroczystość. Konwersja nieruchomego GIF na PNG pozwala pracować dalej bez ograniczeń GIF."
+  },
+  "steps": [
+    {
+      "title": "Otwórz GIF",
+      "text": "Naciśnij **Otwórz Obraz** na tej stronie, wybierz Plik › Otwórz… i wskaż `.gif`. Animowany GIF otwiera po jednej warstwie na klatkę, z pierwszą klatką na dole."
+    },
+    {
+      "title": "Zapisz jako PNG",
+      "text": "Dla jednego obrazu wybierz Plik › Zapisz jako…, **Obraz PNG (.png)** w polu **Zapisz jako typ** i miejsce zapisu. Dla wszystkich klatek animacji wybierz zamiast tego Plik › Eksportuj warstwy jako obrazy…"
+    }
+  ],
+  "kept": [
+    {
+      "text": "Każdy kolor GIF dokładnie, ponieważ PNG jest bezstratny."
+    },
+    {
+      "text": "Przezroczyste piksele pozostają przezroczyste."
+    }
+  ],
+  "changes": [
+    {
+      "text": "PNG zawiera jeden obraz. Zapisz jako spłaszcza widoczne warstwy, więc w animacji widać górną klatkę nad dolnymi tam, gdzie jest przezroczysta. Aby zapisać jedną klatkę, najpierw ukryj inne warstwy."
+    },
+    {
+      "text": "Eksportuj warstwy jako obrazy… zapisuje każdą warstwę jako `frame-001.png`, `frame-002.png` itd. w jednym ZIP. Czasy klatek GIF nie są zachowywane."
+    },
+    {
+      "text": "PNG może być nieco większy lub mniejszy niż GIF, zależnie od obrazu."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Animowane GIF",
+      "paragraphs": [
+        "PNG zawiera jeden obraz, więc animacja nie może stać się pojedynczym PNG. Aplikacja Obraz otwiera animowany GIF z klatkami jako osobnymi warstwami: każda jest całym obrazem w danej klatce. **Plik › Eksportuj warstwy jako obrazy…** zapisuje wszystkie warstwy jako numerowane PNG w jednym ZIP.",
+        "Aplikacja Obraz może też tworzyć animowane GIF: każda widoczna warstwa staje się klatką co 100 ms, w pętli."
+      ]
+    }
+  ],
+  "related": [
+    "convert/png-to-jpg",
+    "convert/webp-to-png",
+    "convert/bmp-to-png",
+    "formats/gif",
+    "formats/png"
+  ]
+}

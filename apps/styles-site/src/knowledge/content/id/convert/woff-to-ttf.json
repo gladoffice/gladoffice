@@ -1,0 +1,60 @@
+{
+  "title": "Konversi WOFF ke TTF gratis di browser tanpa unggah | GladOffice",
+  "description": "Ekstrak font web WOFF ke TTF atau OTF di dalamnya, siap dipasang. Setiap tabel didekompresi ke byte aslinya. Gratis, tanpa unggah atau akun.",
+  "h1": "Konversi WOFF ke TTF",
+  "lead": "Keluarkan kembali font desktop dari font web WOFF. Browser mendekompresi setiap tabel dan GladOffice membangun ulang font dari tabel tersebut.",
+  "app": "font",
+  "why": {
+    "h2": "Alasan mengonversi WOFF ke TTF",
+    "text": "WOFF adalah pembungkus untuk web: komputer tidak memasangnya dan program desain tidak memuatnya. Di dalamnya terdapat font TrueType atau OpenType biasa, dengan setiap tabel dikompresi oleh zlib."
+  },
+  "steps": [
+    {
+      "title": "Buka WOFF Anda",
+      "text": "Tekan **Buka Font** di halaman ini, lalu pilih berkas `.woff`. zlib bawaan browser mengekstraknya, dan tampilan Info memperlihatkan nama serta lisensi font."
+    },
+    {
+      "title": "Simpan sebagai TTF",
+      "text": "Pilih File › Simpan Sebagai… lalu pilih **Font TrueType (.ttf)**, atau **Font OpenType (.otf)** jika itu satu-satunya pilihan, untuk font dengan garis bentuk CFF."
+    },
+    {
+      "title": "Simpan berkas",
+      "text": "Pilih lokasi penyimpanan. Tab tetap pada WOFF, dan berkas asli tidak berubah."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Setiap tabel font, didekompresi kembali ke byte aslinya."
+    },
+    {
+      "text": "Jenis garis bentuk: TrueType menghasilkan TTF, CFF menghasilkan OTF."
+    },
+    {
+      "text": "Glif, hinting, kerning, fitur OpenType, nama, dan teks lisensi."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Blok metadata dan blok data privat WOFF tidak disertakan; keduanya bukan bagian dari font."
+    },
+    {
+      "text": "Checksum tabel dan penyesuaian checksum `head` ditulis ulang untuk berkas yang dibangun kembali."
+    },
+    {
+      "text": "Berkas lebih besar karena tabel tidak lagi dikompresi."
+    }
+  ],
+  "related": [
+    "convert/woff2-to-ttf",
+    "convert/woff-to-woff2",
+    "formats/woff",
+    "formats/ttf",
+    "apps/font"
+  ],
+  "faq": [
+    {
+      "q": "Mengapa WOFF saya tidak dapat dibuka?",
+      "a": "Jika ukuran tabel setelah dekompresi tidak sesuai dengan yang dinyatakan WOFF, aplikasi melaporkan \"Font rusak dan tidak dapat dibaca.\""
+    }
+  ]
+}

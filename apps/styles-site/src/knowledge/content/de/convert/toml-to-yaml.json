@@ -1,0 +1,75 @@
+{
+  "title": "TOML kostenlos im Browser in YAML umwandeln | GladOffice",
+  "description": "Wandeln Sie eine TOML-Konfiguration mit denselben Tabellen, Arrays und Werten in YAML um. Kostenlos im Browser, ohne Upload. Datumswerte, Kommentare und Zahlen.",
+  "h1": "TOML in YAML umwandeln",
+  "lead": "Wandeln Sie eine TOML-Datei in YAML für ein Werkzeug um, das YAML-Einstellungen liest. Tabellen werden zu verschachtelten Maps.",
+  "app": "text",
+  "why": {
+    "h2": "Warum TOML in YAML umwandeln?",
+    "text": "TOML und YAML enthalten beide Einstellungen, doch Werkzeuge wählen eines davon. Python- und Rust-Projekte verwenden TOML (`pyproject.toml`, `Cargo.toml`), während CI-Pipelines, Docker Compose und Kubernetes YAML lesen."
+  },
+  "steps": [
+    {
+      "title": "Ihre TOML-Datei öffnen",
+      "text": "Drücken Sie auf dieser Seite **Code & Text öffnen**, wählen Sie Datei › Öffnen… und die `.toml`-Datei, oder ziehen Sie sie in das Fenster."
+    },
+    {
+      "title": "Als YAML speichern",
+      "text": "Wählen Sie Datei › Speichern unter… und dann **YAML (.yaml)** in der Liste Dateityp."
+    },
+    {
+      "title": "Den Speicherort wählen",
+      "text": "Die YAML wird als neue Datei geschrieben; der Tab bleibt bei Ihrer TOML."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Jeder Schlüssel und Wert. Abschnitte wie `[table]` werden zu verschachtelten Maps, und Tabellen wie `[[array]]` zu Listen von Maps."
+    },
+    {
+      "text": "Die Reihenfolge der Schlüssel."
+    },
+    {
+      "text": "Mehrzeilige Zeichenfolgen, als `|`-Blöcke geschrieben."
+    },
+    {
+      "text": "Datums- und Zeitwerte mit ihrem Zeitzonenversatz. Ein lokales Datum wie `1979-05-27` bleibt unverändert."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Kommentare entfallen, da die Datei als Daten gelesen wird."
+    },
+    {
+      "text": "Zeitangaben erhalten Millisekunden: Aus `07:32:00` wird `07:32:00.000`."
+    },
+    {
+      "text": "Hexadezimale, oktale und binäre Zahlen werden dezimal: `0xff` wird als `255` geschrieben. `inf` und `nan` werden zu `.inf` und `.nan`."
+    },
+    {
+      "text": "Datumswerte werden ohne Anführungszeichen geschrieben. YAML-1.1-Leser wie PyYAML lesen sie als Datumswerte; YAML-1.2-Leser lesen sie möglicherweise als Text."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Wann nichts geschrieben wird",
+      "paragraphs": [
+        "Eine nicht parsebare TOML-Datei wird nicht umgewandelt. Die Statuszeile zeigt `Nicht als YAML gespeichert:` mit Parsermeldung und Zeile, damit Sie die Datei korrigieren können.",
+        "Ganzzahlen über etwa 9 Billiarden (2^53) gelten als ein solcher Fehler, da sie sich nicht exakt darstellen lassen. Setzen Sie einen solchen Wert zuerst als Text in Anführungszeichen."
+      ]
+    }
+  ],
+  "related": [
+    "convert/toml-to-json",
+    "convert/yaml-to-toml",
+    "convert/json-to-yaml",
+    "formats/toml",
+    "formats/yaml"
+  ],
+  "faq": [
+    {
+      "q": "Verwendet die YAML zwei Leerzeichen zur Einrückung?",
+      "a": "Ja. Jede Ebene wird um zwei Leerzeichen eingerückt, und Listeneinträge beginnen mit `- `."
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "title": "Tukar sari kata VTT kepada SRT percuma | GladOffice",
+  "description": "Tukar WebVTT .vtt kepada SubRip .srt untuk editor video, pemain media dan TV. Percuma dalam pelayar, tanpa muat naik. Apa yang dibuang dan sebabnya.",
+  "h1": "Tukar VTT kepada SRT",
+  "lead": "Tukar sari kata WebVTT, contohnya daripada video web atau rakaman, kepada SRT yang dibaca oleh editor video, pemain media dan TV. Segmen mengekalkan masa dan teks.",
+  "app": "text",
+  "why": {
+    "h2": "Mengapa tukar VTT kepada SRT",
+    "text": "WebVTT ialah format sari kata web, tetapi banyak editor video, pemain desktop, TV dan borang muat naik menjangkakan fail SubRip `.srt`. SRT lebih ringkas dan dibaca hampir di mana-mana."
+  },
+  "steps": [
+    {
+      "title": "Buka fail VTT anda",
+      "text": "Tekan **Buka Kod & Teks** pada halaman ini, kemudian pilih Fail › Buka… dan pilih fail `.vtt`, atau lepaskannya pada tetingkap."
+    },
+    {
+      "title": "Simpan sebagai SRT",
+      "text": "Pilih Fail › Simpan Sebagai…, kemudian **Sari Kata SubRip (.srt)** dalam senarai Simpan sebagai jenis."
+    },
+    {
+      "title": "Pilih tempat simpanan",
+      "text": "SRT ditulis sebagai fail baharu; tab kekal pada VTT anda."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Setiap segmen dengan masa mula dan akhirnya."
+    },
+    {
+      "text": "Teks, termasuk pemisah baris dalam segmen."
+    },
+    {
+      "text": "Condong, tebal dan garis bawah: `<i>`, `<b>` dan `<u>`."
+    },
+    {
+      "text": "`&amp;`, `&lt;`, `&gt;` dan `&nbsp;`, ditulis sebagai aksara yang diwakilinya."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Segmen dinomborkan 1, 2, 3 mengikut urutan. Pengecam segmen daripada VTT digantikan oleh nombor ini."
+    },
+    {
+      "text": "Masa sentiasa mempunyai jam dan menggunakan koma sebelum milisaat: `01:02.000` menjadi `00:01:02,000`."
+    },
+    {
+      "text": "Tetapan segmen seperti `align:start` dan `line:0` dibuang, jadi setiap sari kata muncul di tempat lalai pemain."
+    },
+    {
+      "text": "Tag penutur seperti `<v Ann>` dibuang bersama nama penutur. Tag kelas dan masa karaoke turut dibuang."
+    },
+    {
+      "text": "Pengepala `WEBVTT` dan blok `NOTE`, `STYLE` serta `REGION` dibuang."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Penggayaan yang tidak boleh disimpan oleh SRT",
+      "paragraphs": [
+        "WebVTT boleh meletakkan segmen, mewarnakannya melalui CSS dan menamakan penutur. SRT tiada semua ini, jadi fail yang ditukar hanya mengekalkan perkataan, masa dan penegasan asas. Jika penutur penting, tambah nama pada teks, contohnya `ANN: Hello`, sebelum menukar."
+      ]
+    }
+  ],
+  "related": [
+    "convert/srt-to-vtt",
+    "formats/vtt",
+    "formats/srt",
+    "formats/webm",
+    "apps/video",
+    "apps/text"
+  ]
+}

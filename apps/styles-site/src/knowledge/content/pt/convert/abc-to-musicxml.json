@@ -1,0 +1,78 @@
+{
+  "title": "Converta ABC em MusicXML grátis, sem envio | GladOffice",
+  "description": "Transforme ABC em MusicXML para MuseScore, Finale, Sibelius ou Dorico. Notas, cifras, letras e repetições são transferidas. No navegador.",
+  "h1": "Converta ABC em MusicXML",
+  "lead": "Leve uma música da notação ABC para um programa de notação. O GladOffice lê ABC e grava partitura MusicXML 4.0, com relatório do que não conseguiu preservar.",
+  "app": "music",
+  "why": {
+    "h2": "Por que converter ABC em MusicXML",
+    "text": "Muitas melodias folclóricas são compartilhadas como texto ABC, mas programas como MuseScore, Finale, Sibelius e Dorico não abrem ABC. Todos importam MusicXML."
+  },
+  "steps": [
+    {
+      "title": "Abra o ABC",
+      "text": "Pressione **Abrir Música e partituras** nesta página, escolha Arquivo › Abrir… e selecione o `.abc`. A primeira música do arquivo abre."
+    },
+    {
+      "title": "Leia o relatório",
+      "text": "O **Relatório de conversão** lista aproximações e omissões, por voz e compasso."
+    },
+    {
+      "title": "Exporte MusicXML",
+      "text": "Escolha Arquivo › Exportar › MusicXML…. Abra o `.musicxml` no programa de notação."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Notas, acordes entre colchetes, ligaduras de prolongamento e expressão, tercinas e outras quiálteras e notas de ornamento."
+    },
+    {
+      "text": "Sinais de repetição, primeira e segunda casas e segno, coda, D.C., D.S. e Fine."
+    },
+    {
+      "text": "Cifras como harmonia MusicXML e letras das linhas `w:` com estrofes, hífens e sílabas prolongadas."
+    },
+    {
+      "text": "Dinâmicas, reguladores, articulações, fermatas, trinados, mordentes e grupetos."
+    },
+    {
+      "text": "Título, compositor, andamento, compasso, tonalidade e mudanças dentro da música."
+    },
+    {
+      "text": "Cada voz `V:` como parte MusicXML própria, com instrumento de `%%MIDI program`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Só a primeira música de um arquivo com várias é convertida."
+    },
+    {
+      "text": "Partes de `P:` são expandidas na ordem de execução, como `AABB`, e os rótulos das partes não são mantidos."
+    },
+    {
+      "text": "Um modo como ré dórico é escrito com a armadura da tonalidade maior ou menor correspondente. As notas permanecem iguais."
+    },
+    {
+      "text": "Notas de teclas pretas são escritas como sustenidos no MusicXML, então si bemol sai como lá sustenido. Programas de notação podem reescrevê-las."
+    },
+    {
+      "text": "Cifras são posicionadas em tempos inteiros, e seu texto é mantido como escrito."
+    },
+    {
+      "text": "Diretivas de formatação, indicações textuais de clave, campos como `O:` e `R:`, dedilhados, ornamentos do tipo roll (`~`) e marcações de arco são omitidos."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Meu arquivo tem muitas músicas. Como converto todas?",
+      "a": "O app abre só a primeira. Coloque cada música em um arquivo próprio e converta uma por vez."
+    }
+  ],
+  "related": [
+    "convert/musicxml-to-abc",
+    "convert/abc-to-pdf",
+    "convert/abc-to-mid",
+    "formats/abc",
+    "formats/musicxml"
+  ]
+}

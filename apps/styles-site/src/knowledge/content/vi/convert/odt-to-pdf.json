@@ -1,0 +1,74 @@
+{
+  "title": "Đổi ODT sang PDF miễn phí, OpenDocument trực tuyến | GladOffice",
+  "description": "Tạo PDF từ .odt LibreOffice hoặc OpenOffice trong trình duyệt, không cài LibreOffice. Chữ chọn được, không tải lên, miễn phí.",
+  "h1": "Đổi ODT sang PDF",
+  "lead": "Chuyển OpenDocument Text thành PDF trên máy không có LibreOffice.",
+  "app": "doc",
+  "why": {
+    "h2": "Vì sao đổi ODT sang PDF",
+    "text": "Không phải ai cũng có chương trình mở ODT, ODT có thể trông khác trong Word. PDF cho mọi người cùng bố trí trang, được phần lớn biểu mẫu, cổng thông tin và nhà in nhận."
+  },
+  "steps": [
+    {
+      "title": "Mở .odt",
+      "text": "Bấm **Mở Tài liệu** trên trang này, rồi chọn Tệp › Mở… hoặc thả `.odt` vào cửa sổ. Bộ chuyển đổi LibreOffice cho WebAssembly đọc tệp; lần đầu tải khoảng 35 MB."
+    },
+    {
+      "title": "Xuất PDF",
+      "text": "Chọn Tệp › Xuất PDF rồi chọn nơi lưu. PDF có các trang như Xem › Xem trước trang hiển thị."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Khổ giấy và hướng mỗi phần trong một tệp."
+    },
+    {
+      "text": "Đầu, chân trang có số trang, kể cả trang đầu và trang chẵn khác nhau."
+    },
+    {
+      "text": "Bảng, ảnh, hình dạng, hình mờ và màu trang."
+    },
+    {
+      "text": "Chữ chọn, tìm được và liên kết web bấm được."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Ứng dụng Tài liệu dàn trang, không phải LibreOffice, nên ngắt dòng hoặc trang có thể khác Writer."
+    },
+    {
+      "text": "Tính năng ODF không có tương đương Word có thể đơn giản hóa khi đọc ODT."
+    },
+    {
+      "text": "Phông thiếu trên thiết bị được vẽ bằng phông tương tự, nêu trong thông báo sau xuất."
+    },
+    {
+      "text": "Không tạo dấu trang PDF từ tiêu đề."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Phông trong tài liệu LibreOffice",
+      "paragraphs": [
+        "Tài liệu LibreOffice thường dùng Liberation Sans, Liberation Serif hoặc Carlito. GladOffice cung cấp, nhúng các phông này vào PDF nên tài liệu giữ độ rộng chữ."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Tôi có thể sửa trước khi xuất không?",
+      "a": "Có. ODT mở thành tài liệu chỉnh sửa được. Lưu ghi sửa đổi lại ODT; Xuất PDF dùng nội dung bạn thấy."
+    },
+    {
+      "q": "Tôi có thể ghép nhiều ODT thành một PDF không?",
+      "a": "Có. Trong [ứng dụng PDF](apps/pdf), chọn Trang đầu › Gộp tệp rồi thêm ODT; cũng nhận DOCX, DOC và RTF."
+    }
+  ],
+  "related": [
+    "convert/docx-to-pdf",
+    "convert/doc-to-pdf",
+    "convert/rtf-to-pdf",
+    "convert/odt-to-docx",
+    "formats/odt"
+  ]
+}

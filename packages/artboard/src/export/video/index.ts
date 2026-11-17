@@ -4,6 +4,7 @@
 // each page's layers when the worker asks) or, where a worker cannot, on the page.
 // Loaded only when a video or GIF is exported.
 import type { ArtboardDocument } from '../../types'
+import type { VideoQuality } from '@gladoffice/platform/export-settings'
 import { pageHeight } from '../../utils/pages'
 import { isVideo } from '../../video/model'
 import { pictureFonts } from '../rasterize'
@@ -47,6 +48,8 @@ interface VideoExportOptions {
   sound?: boolean
   /** burn its captions into the frames (a video; docs/spec/video.md, 10) */
   captions?: boolean
+  /** the encoder's quality (a video); absent: high */
+  quality?: VideoQuality
 }
 
 /**
@@ -196,6 +199,7 @@ export async function exportVideo(
       placementIn(size, doc.width, pageHeight(doc, doc.pages[p.index])),
     ),
     ...(audio ? { audio } : {}),
+    ...(opts.quality ? { quality: opts.quality } : {}),
   }
   // the film post (docs/spec/motion/film-post.md): motion blur and the look
   const film = filmJob(filmOf(doc), opts.fps, {
@@ -292,7 +296,7 @@ async function onPage(
   else if (choice.kind === 'gif') sink = gifSink(canvas, job.fps)
   else if (choice.kind === 'image')
     sink = (await import('./animated-image')).animatedImageSink(canvas, choice.format, job.fps)
-  else sink = await webCodecsSink(canvas, choice, job.fps, job.audio)
+  else sink = await webCodecsSink(canvas, choice, job.fps, job.audio, job.quality)
   try {
     await runFrames(job, source, canvas, sink, {
       onProgress: (d, t) => hooks.onProgress(d, t, recorder),

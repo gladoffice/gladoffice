@@ -1,0 +1,79 @@
+{
+  "title": "MOBI do EPUB zdarma v prohlížeči, bez nahrávání | GladOffice",
+  "description": "Převeďte e-knihy MOBI na EPUB na svém zařízení pro Kobo, Apple Books a další čtečky. Kapitoly, obsah, obálka a obrázky zůstanou. Zdarma, bez účtu.",
+  "h1": "Převod MOBI na EPUB",
+  "lead": "Převeďte starou knihu Kindle MOBI na EPUB, který otevře téměř každá jiná čtečka a čtecí aplikace.",
+  "app": "ebook",
+  "why": {
+    "h2": "Proč převádět MOBI na EPUB",
+    "text": "MOBI čtou hlavně čtečky Kindle. Čtečky Kobo a PocketBook, Apple Books, Google Play Books a většina knihovních aplikací očekávají EPUB, otevřený standard e-knih."
+  },
+  "steps": [
+    {
+      "title": "Vyberte MOBI",
+      "text": "Na této stránce stiskněte **Otevřít E-knihu** a vyberte soubor `.mobi`, nebo ho přetáhněte do okna GladOffice. Před převodem zkontrolujte, že se správně čte."
+    },
+    {
+      "title": "Uložte jako EPUB",
+      "text": "Zvolte Soubor › Uložit jako… a vyberte **E-kniha EPUB (.epub)**."
+    },
+    {
+      "title": "Vyberte místo uložení",
+      "text": "Uložte EPUB."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Kapitoly s textem, obrázky a styly."
+    },
+    {
+      "text": "Obsah jako stránka obsahu EPUB 3 i jako `toc.ncx` pro starší čtečky EPUB 2."
+    },
+    {
+      "text": "Odkazy mezi kapitolami a odkazy na webové stránky."
+    },
+    {
+      "text": "Obálka označená tak, aby ji našly čtečky EPUB 2 i EPUB 3."
+    },
+    {
+      "text": "Název, autoři, jazyk, identifikátor, vydavatel, popis a datum."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Soubor MOBI, který obsahuje i novější část KF8, se převádí z části KF8 s novějším rozvržením."
+    },
+    {
+      "text": "Každá část knihy se změní na vlastní soubor kapitoly v EPUB."
+    },
+    {
+      "text": "Skripty, formuláře, zvuk a video se odstraní."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Jaký EPUB dostanete",
+      "paragraphs": [
+        "GladOffice zapisuje EPUB 3 vlastním zapisovačem: nejprve nekomprimovaný soubor `mimetype`, pak kontejner, balíček s údaji o knize, stránku obsahu a soubor pro každou kapitolu. Seznam souborů balíčku, pořadí čtení a stránka obsahu si odpovídají a každá kapitola je uvedená."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Proč se můj soubor MOBI neotevře?",
+      "a": "Většina knih MOBI zakoupených v obchodě má DRM, které GladOffice neodstraňuje; zobrazí se „Tato kniha je chráněná (DRM) a nelze ji otevřít“. Poškozený soubor zobrazí „Tuto knihu se nepodařilo přečíst“."
+    },
+    {
+      "q": "Zachovají se obrázky z internetu?",
+      "a": "Ne. GladOffice nikdy nestahuje nic, na co kniha odkazuje na webu. Obrázky uvnitř MOBI zůstanou; obrázky odkazované online se vynechají."
+    }
+  ],
+  "related": [
+    "convert/azw3-to-epub",
+    "convert/fb2-to-epub",
+    "convert/mobi-to-azw3",
+    "convert/mobi-to-pdf",
+    "formats/mobi",
+    "formats/epub"
+  ]
+}

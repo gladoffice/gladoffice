@@ -41,3 +41,17 @@ export function writeSvgSamples(samplesFolder: string, outDir: string): number {
   }
   return writeMusicLibrary(samplesFolder, outDir)
 }
+
+/**
+ * The SVG asset library (`apps/svg/library`, the `svg-library` pack), copied as it is into
+ * `outDir`, the template files' `svg/library/` folder, after the samples
+ * (docs/spec/svg-asset-library.md, 14); nothing while the pack is not fetched. Returns the
+ * number of files.
+ */
+export function writeSvgLibrary(libraryFolder: string, outDir: string): number {
+  if (!existsSync(libraryFolder) || !readdirSync(libraryFolder).length) {
+    rmSync(outDir, { recursive: true, force: true })
+    return 0
+  }
+  return writeMusicLibrary(libraryFolder, outDir)
+}

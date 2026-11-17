@@ -1,0 +1,75 @@
+{
+  "title": "YAML na TOML za darmo, bez wysyłania | GladOffice",
+  "description": "Zamień YAML w tabele TOML w przeglądarce. Za darmo, bez wysyłania. Obsługa kotwic, wartości null, dat, komentarzy i plików wielodokumentowych.",
+  "h1": "Konwersja YAML na TOML",
+  "lead": "Przenieś ustawienia z YAML do TOML, np. gdy narzędzie zmienia format konfiguracji. Mapowania stają się tabelami TOML.",
+  "app": "text",
+  "why": {
+    "h2": "Po co konwertować YAML na TOML",
+    "text": "Niektóre narzędzia akceptują oba formaty, a część projektów przechodzi z YAML na TOML, ponieważ TOML mniej zaskakuje: wcięcia nie zmieniają znaczenia, a każda wartość ma jawny typ."
+  },
+  "steps": [
+    {
+      "title": "Otwórz plik YAML",
+      "text": "Naciśnij **Otwórz Kod i tekst** na tej stronie, a następnie wybierz Plik › Otwórz… i plik `.yaml` lub `.yml` albo upuść go w oknie."
+    },
+    {
+      "title": "Zapisz jako TOML",
+      "text": "Wybierz Plik › Zapisz jako…, potem **TOML (.toml)** na liście Zapisz jako typ."
+    },
+    {
+      "title": "Wybierz miejsce zapisu",
+      "text": "TOML jest zapisywany jako nowy plik; karta pozostaje przy YAML."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Mapowania jako sekcje `[table]`, a listy mapowań jako `[[array of tables]]`."
+    },
+    {
+      "text": "Ciągi znaków, liczby, wartości logiczne i listy."
+    },
+    {
+      "text": "Kotwice i aliasy po rozwinięciu: każdy alias staje się pełną kopią wartości z kotwicą."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Komentarze znikają. Dodaj je ponownie za pomocą `#` w pliku TOML."
+    },
+    {
+      "text": "Klucze ustawione na `null` lub `~` są pomijane, ponieważ TOML nie ma null."
+    },
+    {
+      "text": "Daty w YAML są odczytywane jako tekst, więc stają się ciągami w cudzysłowach, a nie datami TOML."
+    },
+    {
+      "text": "W każdej tabeli najpierw są proste wartości, potem podtabele, więc klucze mogą zmienić miejsca."
+    },
+    {
+      "text": "Plik z kilkoma dokumentami rozdzielonymi `---` nie jest konwertowany."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "YAML, którego nie można zamienić w TOML",
+      "paragraphs": [
+        "TOML wymaga tabeli na najwyższym poziomie. YAML będący na tym poziomie listą, np. `- one` i `- two`, nie może zostać zapisany jako TOML: nic nie jest zapisywane, a wiersz stanu pokazuje `Nie zapisano jako TOML: TOML wymaga obiektu na najwyższym poziomie.`"
+      ]
+    }
+  ],
+  "related": [
+    "convert/toml-to-json",
+    "convert/json-to-toml",
+    "convert/yaml-to-json",
+    "formats/yaml",
+    "formats/toml",
+    "apps/text"
+  ],
+  "faq": [
+    {
+      "q": "Co się stanie, jeśli mój YAML zawiera błąd?",
+      "a": "Nic nie zostaje zapisane. Wiersz stanu pokazuje `Nie zapisano jako TOML:` z komunikatem parsera i numerem wiersza."
+    }
+  ]
+}

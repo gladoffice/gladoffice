@@ -18,7 +18,8 @@ import { fill, knowledgeStrings } from '../../i18n/strings'
 export const getStaticPaths = () => LANGS.map((lang) => ({ params: { lang: langParam(lang) }, props: { lang } }))
 const { lang } = Astro.props as { lang: KnowledgeLang }
 const s = knowledgeStrings(lang)
-const meta = indexIn(CONTENT, lang).data.hub
+const { data: index, translated } = indexIn(CONTENT, lang)
+const meta = index.hub
 const url = (id: string) => absolute(pathOf(id, lang))
 const ways = [
   { id: 'apps', title: s.wayApps, line: fill(s.wayAppsText, { count: MODEL.appPages.length }), icon: appTileUse({ kind: 'doc', size: 44 }) },
@@ -70,6 +71,6 @@ const COMMON = [
     </section>
   </div>
   <GladLine lang={lang} />
-  <Related heading={s.common} id="common-h" cards={COMMON.map((id) => relatedCard(id, lang, 'knowledge'))} />
+  <Related heading={s.common} id="common-h" cards={COMMON.map((id) => relatedCard(id, lang, 'knowledge', translated ? lang : 'en'))} />
   <Sections sections={meta.sections} lang={lang} from="knowledge" prefix="hub" />
 </KnowledgePage>

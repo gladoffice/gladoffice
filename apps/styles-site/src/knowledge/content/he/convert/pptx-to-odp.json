@@ -1,0 +1,54 @@
+{
+  "title": "המרת PPTX ל-ODP בחינם, PowerPoint ל-OpenDocument | GladOffice",
+  "description": "המר מצגות PowerPoint PPTX ל-OpenDocument ODP בדפדפן עבור LibreOffice Impress. ללא התקנה, העלאה או חשבון. שלבים ומה משתנה.",
+  "h1": "המרת PPTX ל-ODP",
+  "lead": "שמור מצגת PowerPoint בפורמט OpenDocument שבו משתמש LibreOffice Impress.",
+  "app": "slides",
+  "why": {
+    "h2": "למה להמיר PPTX ל-ODP",
+    "text": "ODP הוא תקן של OASIS ו-ISO. גופים ציבוריים ובתי ספר מסוימים דורשים קובצי OpenDocument, ומשתמשי LibreOffice עובדים בו כברירת מחדל."
+  },
+  "steps": [
+    {
+      "title": "פתח את המצגת שלך",
+      "text": "לחץ על **פתיחת מצגת** בדף זה, ואז בחר קובץ › פתח… ובחר את ה-`.pptx`."
+    },
+    {
+      "title": "שמור בשם ODP",
+      "text": "בחר קובץ › שמירה בשם… ובחר `.odp` ברשימת שמירה כסוג. הרשימה מציגה אזהרה שהמצגת מומרת."
+    },
+    {
+      "title": "בחר היכן לשמור",
+      "text": "הממיר כותב את ה-ODP ומציג את ההתקדמות. מאותו רגע, שמירה ממשיכה לכתוב `.odp`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "המצגת כפי ש-GladOffice שומר אותה ל-PowerPoint XML, ולאחר מכן ממיר אותה ל-ODP באמצעות מנגנון הייצוא של LibreOffice."
+    },
+    {
+      "text": "קובץ ה-`.pptx` המקורי שלך."
+    },
+    {
+      "text": "שם הקובץ, עם הסיומת `.odp`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "`.odp` מופיע ברשימה רק כשהממיר יכול לכתוב אותו בדפדפן שלך. הוא נשאל פעם אחת, למשך עד 5 שניות, בזמן פתיחת המצגת."
+    },
+    {
+      "text": "PowerPoint ו-OpenDocument מתארים שקופיות בצורה שונה, והממיר עדיין אינו מדווח מה לא הועבר."
+    },
+    {
+      "text": "בפעם הראשונה הממיר יורד, בגודל כ-35 MB."
+    }
+  ],
+  "related": [
+    "convert/odp-to-pptx",
+    "convert/pptx-to-pdf",
+    "convert/odp-to-pdf",
+    "formats/odp",
+    "formats/pptx"
+  ]
+}

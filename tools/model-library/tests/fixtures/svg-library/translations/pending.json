@@ -1,0 +1,24 @@
+{
+  "$comment": "A test fixture: the SVG library's pending languages.",
+  "pending": [
+    "ar",
+    "cs",
+    "de",
+    "es",
+    "fr",
+    "he",
+    "hi",
+    "id",
+    "it",
+    "ja",
+    "ko",
+    "ms",
+    "nl",
+    "pl",
+    "pt",
+    "ru",
+    "th",
+    "vi",
+    "zh"
+  ]
+}

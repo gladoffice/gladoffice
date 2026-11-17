@@ -1,0 +1,70 @@
+{
+  "title": "MusicXML na MP3 za darmo, posłuchaj partytury | GladOffice",
+  "description": "Posłuchaj MusicXML lub MXL i zapisz MP3. Dynamikę, repetycje i pedał grają instrumenty w przeglądarce. Za darmo, bez wysyłania i konta.",
+  "h1": "Konwersja MusicXML na MP3",
+  "lead": "Posłuchaj partytury, zanim ktoś ją zagra. GladOffice wykonuje MusicXML lub MXL własnymi instrumentami i zapisuje wykonanie jako MP3.",
+  "app": "music",
+  "why": {
+    "h2": "Po co konwertować MusicXML na MP3",
+    "text": "MP3 pozwala każdemu usłyszeć partyturę: chórzystom uczącym się partii, zespołowi sprawdzającemu aranżację lub nauczycielowi udostępniającemu ćwiczenie. Do słuchania nie potrzebują programu nutowego."
+  },
+  "steps": [
+    {
+      "title": "Otwórz partyturę",
+      "text": "Naciśnij **Otwórz Muzykę i nuty** na tej stronie, wybierz Plik › Otwórz… i `.musicxml` lub `.mxl`."
+    },
+    {
+      "title": "Posłuchaj i ustaw dźwięk",
+      "text": "Naciśnij **Odtwórz**. Na karcie **Ścieżki** wybierz inny instrument partii lub zmień poziom, panoramę i pogłos."
+    },
+    {
+      "title": "Wyeksportuj MP3",
+      "text": "Wybierz Plik › Eksportuj › MP3…"
+    }
+  ],
+  "kept": [
+    {
+      "text": "Dynamika od pppp do ffff, akcenty, np. sfz i fp, oraz widełki crescendo i diminuendo jako zmiany głośności."
+    },
+    {
+      "text": "Repetycje, volty i skoki odgrywane w kolejności; zmiany tempa, rit., accel. i fermaty."
+    },
+    {
+      "text": "Sustain, tryle, obiegniki, tremolo, akordy arpeggiowane i pizzicato."
+    },
+    {
+      "text": "Instrument każdej partii, gdy plik wskazuje program General MIDI; partie perkusji otrzymują pasujące brzmienia bębnów."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Partia bez rozpoznanego instrumentu gra na pianinie elektrycznym. Zmień go na karcie **Ścieżki**."
+    },
+    {
+      "text": "Partie są rozmieszczone jak zespół: skrzypce po lewej, altówki po prawej, wiolonczele i kontrabasy blisko środka, każda z pewnym pogłosem."
+    },
+    {
+      "text": "Słowa nie są śpiewane. Brzmienie chóru śpiewa tylko samogłoski."
+    },
+    {
+      "text": "MP3 to stereo przy 192 kbit/s i 44,100 Hz."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Czy mogę zrobić nagranie do ćwiczenia jednej partii?",
+      "a": "Tak. Ustaw solo partii lub podnieś jej poziom i obniż pozostałe na karcie **Ścieżki**, potem eksportuj. Renderowanie uwzględnia wyciszenie, solo i poziomy."
+    },
+    {
+      "q": "Czy mogę zmienić tempo przed eksportem?",
+      "a": "Tak. Ustaw tempo w polu BPM sterowania odtwarzaniem lub dodaj zmianę tempa w takcie w panelu **Ustawienia utworu**; MP3 ją uwzględni."
+    }
+  ],
+  "related": [
+    "convert/musicxml-to-wav",
+    "convert/mid-to-mp3",
+    "convert/musicxml-to-mid",
+    "formats/musicxml",
+    "formats/mp3"
+  ]
+}

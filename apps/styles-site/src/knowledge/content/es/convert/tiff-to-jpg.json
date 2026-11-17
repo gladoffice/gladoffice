@@ -1,0 +1,67 @@
+{
+  "title": "Convertir TIFF a JPG gratis, sin subir archivos | GladOffice",
+  "description": "Convierte escaneos y fotos TIFF a JPG en tu dispositivo y cualquier navegador. Página mayor, calidad a elegir y transparencia blanca. Gratis y sin cuenta.",
+  "h1": "Convertir TIFF a JPG",
+  "lead": "Convierte escaneos y fotos TIFF grandes a JPG que puedas enviar y subir. GladOffice lee el TIFF por sí mismo.",
+  "app": "image",
+  "why": {
+    "h2": "Por qué convertir TIFF a JPG",
+    "text": "Los escáneres, cámaras y flujos de impresión guardan TIFF porque admite imágenes sin pérdidas. Los archivos son grandes y la mayoría de los navegadores, servicios de correo y formularios no los muestran. Un JPG de la misma imagen ocupa una fracción y se abre en todas partes."
+  },
+  "steps": [
+    {
+      "title": "Abre el TIFF",
+      "text": "Pulsa **Abrir Imagen** en esta página, elige Archivo › Abrir… y selecciona el `.tif` o `.tiff`. Si instalaste GladOffice como aplicación, también puedes abrir TIFF desde el gestor de archivos del ordenador."
+    },
+    {
+      "title": "Guarda como JPEG",
+      "text": "Elige Archivo › Guardar como… y selecciona **Imagen JPEG (.jpg)** en **Guardar como tipo**. El cuadro **Calidad** muestra un control de 1 a 100, inicialmente en 90, y el tamaño del archivo resultante. Pulsa **Aceptar** y elige dónde guardarlo."
+    }
+  ],
+  "kept": [
+    {
+      "text": "La imagen de la página más grande del TIFF."
+    },
+    {
+      "text": "Se abren TIFF sin compresión y con compresión LZW de otros programas, incluidos los de ImageMagick."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Un TIFF de varias páginas solo abre la mayor. Las demás no se convierten."
+    },
+    {
+      "text": "Los escaneos grandes se reducen a 4096 píxeles en el lado mayor al abrirse."
+    },
+    {
+      "text": "Un TIFF de 16 bits se reduce a 8 bits por canal."
+    },
+    {
+      "text": "Las zonas transparentes se vuelven blancas y el JPG tiene pérdidas con la calidad elegida."
+    },
+    {
+      "text": "No se copian etiquetas TIFF como resolución (ppp), EXIF y perfiles de color."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Funciona en cualquier navegador",
+      "paragraphs": [
+        "La mayoría de los navegadores no muestra TIFF, así que GladOffice lo lee con su módulo TIFF (UTIF.js), servido desde su propio sitio. Se carga al abrir el primer TIFF y se ejecuta en segundo plano para que un escaneo grande no bloquee la página."
+      ]
+    },
+    {
+      "h2": "Documentos escaneados de muchas páginas",
+      "paragraphs": [
+        "Imagen abre una página de un TIFF multipágina. PDF también acepta TIFF en Inicio › Combinar y crea una página PDF por cada archivo, pero también usa solo la página más grande de cada uno."
+      ]
+    }
+  ],
+  "related": [
+    "convert/tiff-to-png",
+    "convert/png-to-tiff",
+    "convert/jpg-to-pdf",
+    "formats/tiff",
+    "formats/jpg"
+  ]
+}

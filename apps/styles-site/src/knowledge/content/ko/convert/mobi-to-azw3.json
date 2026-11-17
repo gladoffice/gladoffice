@@ -1,0 +1,64 @@
+{
+  "title": "MOBI를 Kindle용 AZW3로 무료 변환, 업로드 없이 | GladOffice",
+  "description": "브라우저에서 이전 MOBI 전자책을 더 새로운 Kindle 형식인 AZW3로 변환하세요. 장, 목차, 표지를 유지합니다. 무료이며 업로드나 계정이 필요 없습니다.",
+  "h1": "MOBI를 AZW3로 변환",
+  "lead": "이전 MOBI 책을 더 새로운 Kindle 형식인 AZW3로 바꾸고 케이블로 Kindle에 복사하세요.",
+  "app": "ebook",
+  "why": {
+    "h2": "MOBI를 AZW3로 변환하는 이유",
+    "text": "MOBI는 단순한 HTML을 사용하는 이전 Kindle 형식입니다. AZW3(KF8)는 Kindle이 2011년부터 사용한 형식이며 더 많은 스타일을 담습니다."
+  },
+  "steps": [
+    {
+      "title": "MOBI 선택",
+      "text": "이 페이지에서 **전자책 열기**를 누른 뒤 `.mobi` 파일을 선택하거나 GladOffice 창에 놓으세요."
+    },
+    {
+      "title": "AZW3로 저장",
+      "text": "파일 › 다른 이름으로 저장…에서 **Kindle 전자책 (.azw3)**을 선택하세요."
+    },
+    {
+      "title": "Kindle에 복사",
+      "text": "USB로 Kindle을 컴퓨터에 연결한 뒤 `.azw3`를 복사하세요."
+    }
+  ],
+  "kept": [
+    {
+      "text": "장, 텍스트, 이미지."
+    },
+    {
+      "text": "목차와 장 사이의 링크."
+    },
+    {
+      "text": "표지, 제목, 저자, 출판사, 설명, 날짜, 언어."
+    }
+  ],
+  "changes": [
+    {
+      "text": "책을 KF8 레이아웃으로 재구성합니다. 장은 색인이 있는 별도 구성 요소가 되고 텍스트는 압축된 4096바이트 레코드로 저장합니다."
+    },
+    {
+      "text": "MOBI에 이미 KF8 부분이 있다면 해당 부분을 변환합니다."
+    },
+    {
+      "text": "BMP 등 JPEG, PNG, GIF, SVG 이외의 이미지는 PNG로 다시 그립니다."
+    },
+    {
+      "text": "헤더에서 문서 유형 `EBOK`을 사용해 파일을 책으로 표시합니다."
+    }
+  ],
+  "faq": [
+    {
+      "q": "DRM이 있는 MOBI도 변환할 수 있나요?",
+      "a": "아니요. 암호화 유형이 0이 아닌 MOBI는 열 때 거부하며 GladOffice는 DRM을 제거하지 않습니다."
+    }
+  ],
+  "related": [
+    "convert/epub-to-azw3",
+    "convert/mobi-to-epub",
+    "convert/azw3-to-epub",
+    "convert/cbz-to-azw3",
+    "formats/mobi",
+    "formats/azw3"
+  ]
+}

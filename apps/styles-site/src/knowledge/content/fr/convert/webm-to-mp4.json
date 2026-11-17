@@ -1,0 +1,71 @@
+{
+  "title": "Convertir WebM en MP4 gratuit, sans envoi | GladOffice",
+  "description": "Enregistrez des captures WebM en MP4 sur votre appareil. Découpez un passage au besoin. Gratuit, sans envoi ni compte. Éléments conservés et compatibilité.",
+  "h1": "Convertir WebM en MP4",
+  "lead": "Transformez un enregistrement WebM en fichier MP4.",
+  "app": "video",
+  "why": {
+    "h2": "Pourquoi convertir WebM en MP4",
+    "text": "Les navigateurs et de nombreux enregistreurs d’écran enregistrent en WebM. Les téléphones, monteurs vidéo et certains formulaires d’envoi demandent plutôt du MP4."
+  },
+  "steps": [
+    {
+      "title": "Choisissez votre WebM",
+      "text": "Appuyez sur **Ouvrir Vidéo** sur cette page, puis sélectionnez le fichier `.webm`. Un enregistrement sans durée dans son en-tête est d’abord mesuré pour que la chronologie fonctionne."
+    },
+    {
+      "title": "Coupez les extrémités au besoin",
+      "text": "Les enregistrements commencent et finissent souvent au moment où vous saisissez la souris. Appuyez sur **Définir le début** et **Définir la fin** pour ne conserver que le passage intermédiaire."
+    },
+    {
+      "title": "Enregistrez en MP4",
+      "text": "Choisissez Fichier › Enregistrer sous…, sélectionnez **Vidéo MP4 (.mp4)** dans Type de fichier, puis choisissez où l’enregistrer."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Les dimensions de l’image de l’enregistrement."
+    },
+    {
+      "text": "Si vous enregistrez toute la vidéo : l’image VP9, VP8 ou AV1, copiée sans réencodage."
+    },
+    {
+      "text": "Le son Opus ou Vorbis, copié dans le MP4."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Comme MP4 peut contenir VP9, VP8 et AV1, la vidéo entière garde ce codec au lieu de devenir H.264. Les lecteurs qui attendent H.264, comme certains anciens téléphones, téléviseurs et éditeurs, peuvent ne pas la lire. Il n’est actuellement pas possible de choisir H.264."
+    },
+    {
+      "text": "Un passage ne commençant pas exactement sur une image clé est réencodé en H.264."
+    },
+    {
+      "text": "La transparence d’un WebM VP9 ou VP8 est supprimée."
+    },
+    {
+      "text": "Dans un navigateur sans WebCodecs, la vidéo est enregistrée pendant sa lecture : l’enregistrement prend autant de temps que la vidéo et l’image est réencodée."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Si le MP4 ne se lit pas quelque part",
+      "paragraphs": [
+        "L’application Vidéo copie l’image du WebM dans le MP4 et ne dispose actuellement d’aucun réglage pour réencoder toute la vidéo en H.264. Si un programme exige H.264, le MP4 peut ne pas s’y ouvrir. La plupart des navigateurs et de nombreux lecteurs multimédias lisent le WebM lui-même."
+      ]
+    }
+  ],
+  "related": [
+    "convert/mp4-to-webm",
+    "convert/webm-to-gif",
+    "convert/mov-to-mp4",
+    "formats/webm",
+    "formats/mp4"
+  ],
+  "faq": [
+    {
+      "q": "Pourquoi MP4 est-il absent d’Enregistrer sous ?",
+      "a": "Votre navigateur n’a pas d’encodeur H.264 utilisable par GladOffice. Enregistrez en GIF pour un court extrait muet, ou essayez un autre navigateur."
+    }
+  ]
+}

@@ -1,0 +1,127 @@
+{
+  "title": "Archivo PSD: qué es y cómo abrirlo gratis | GladOffice",
+  "description": "PSD es el formato con capas de Photoshop. Abre y edita capas, máscaras y modos de fusión gratis en tu navegador; guarda PSD o convierte a PNG.",
+  "h1": "PSD",
+  "name": "Documento Photoshop",
+  "lead": "PSD es el archivo de trabajo de Adobe Photoshop. Conserva capas, máscaras y ajustes para poder seguir editando después.",
+  "facts": [
+    {
+      "label": "Extensión",
+      "value": "`.psd`"
+    },
+    {
+      "label": "Tipo de medio",
+      "value": "`image/vnd.adobe.photoshop`"
+    },
+    {
+      "label": "Creado por",
+      "value": "Adobe"
+    },
+    {
+      "label": "Tipo de archivo",
+      "value": "Imagen de mapa de bits con capas y una copia acoplada"
+    },
+    {
+      "label": "Tamaño máximo",
+      "value": "30,000 × 30,000 px; las imágenes mayores usan PSB"
+    },
+    {
+      "label": "Estándar",
+      "value": "Adobe Photoshop File Formats Specification (publicada por Adobe, no es un estándar abierto)"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Qué es un archivo PSD",
+      "paragraphs": [
+        "PSD contiene la imagen en capas: píxeles, texto, formas, grupos, máscaras, ajustes y efectos como sombras. También guarda una copia acoplada que pueden mostrar los programas que no entienden capas.",
+        "Los diseñadores envían PSD cuando el destinatario necesita modificar partes. Si solo quieres ver la imagen o colocarla en una página, conviértela a PNG o JPG."
+      ]
+    },
+    {
+      "h2": "Qué conserva Imagen",
+      "list": [
+        {
+          "text": "Cada capa de píxeles en su posición, con nombre, visibilidad y opacidad."
+        },
+        {
+          "text": "Grupos, anidados y contraídos como estaban, con su modo de fusión."
+        },
+        {
+          "text": "Máscaras activadas o desactivadas, los 16 modos de fusión y Traspasar."
+        },
+        {
+          "text": "Capas de ajuste de Brillo/Contraste, Tono/Saturación, Curvas, Niveles, Equilibrio de color, Blanco y negro, Umbral, Mapa de degradado e Invertir, que sigues pudiendo cambiar."
+        },
+        {
+          "text": "La imagen acoplada, escrita en cada PSD guardado, para programas que solo leen esa parte."
+        }
+      ]
+    },
+    {
+      "h2": "Qué cambia",
+      "list": [
+        {
+          "text": "Las capas de texto y formas se abren como píxeles. Se ven igual, pero el texto no es editable como texto."
+        },
+        {
+          "text": "No se conservan efectos de capa como sombra paralela y trazo."
+        },
+        {
+          "text": "Otras capas de ajuste, como Intensidad o Filtro de fotografía, se omiten al abrir."
+        },
+        {
+          "text": "Los archivos de 16 bits y 32 bits se abren a 8 bits por canal; una imagen de más de 4096 px en el lado mayor se reduce."
+        },
+        {
+          "text": "Imagen no abre archivos `.psb` (formato de documento grande)."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "image",
+      "text": "Abre PSD con capas, grupos, máscaras y modos de fusión en cualquier navegador y los conserva al guardar PSD. Guarda como PNG, JPEG, WebP, AVIF, TIFF, GIF, TGA, BMP o ICO."
+    }
+  ],
+  "compare": {
+    "columns": [
+      "Formato",
+      "Capas",
+      "Sin pérdidas",
+      "Se abre en"
+    ],
+    "rows": [
+      {
+        "label": "PSD",
+        "cells": [
+          "Sí",
+          "Sí",
+          "Photoshop y editores con capas"
+        ]
+      },
+      {
+        "label": "TIFF",
+        "cells": [
+          "Solo con extensiones Photoshop",
+          "Sí",
+          "La mayoría de programas de imagen"
+        ]
+      },
+      {
+        "label": "PNG",
+        "cells": [
+          "No",
+          "Sí",
+          "En todas partes"
+        ]
+      }
+    ]
+  },
+  "related": [
+    "formats/tiff",
+    "formats/png",
+    "formats/jpg"
+  ]
+}

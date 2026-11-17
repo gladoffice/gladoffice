@@ -1,0 +1,69 @@
+{
+  "title": "WebP na PDF za darmo, bez wysyłania | GladOffice",
+  "description": "Zamień WebP zapisane z witryn w PDF lokalnie. Obraz na stronę, bez dodatkowej kompresji, strona dopasowana lub A4 albo Letter. Za darmo, bez wysyłania.",
+  "h1": "Konwersja WebP na PDF",
+  "lead": "Umieść obrazy WebP, np. zapisane ze stron internetowych, w PDF, który możesz wydrukować, wysłać lub przesłać.",
+  "app": "pdf",
+  "why": {
+    "h2": "Po co konwertować WebP na PDF",
+    "text": "Wiele witryn dostarcza obrazy jako WebP, więc obraz zapisany ze strony często kończy się na `.webp`. Formularze przesyłania, drukarnie i starsze programy często odrzucają WebP, ale przyjmują PDF."
+  },
+  "steps": [
+    {
+      "title": "Otwórz Połącz pliki",
+      "text": "Naciśnij **Otwórz PDF** na tej stronie, wybierz Narzędzia główne › Połącz pliki. Otworzy się okno Połącz pliki w PDF. Usuń otwarty PDF z listy, jeśli go nie chcesz."
+    },
+    {
+      "title": "Dodaj pliki WebP",
+      "text": "Naciśnij **Dodaj pliki…** lub upuść pliki `.webp` w oknie dialogowym. Przeciągnij wiersze do właściwej kolejności."
+    },
+    {
+      "title": "Wybierz rozmiar strony",
+      "text": "W sekcji Obrazy wybierz **Dopasuj do obrazu**, **A4** lub **Letter**."
+    },
+    {
+      "title": "Utwórz i zapisz",
+      "text": "Naciśnij **Utwórz PDF**, a następnie w nowej karcie wybierz Plik › Zapisz."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Obraz w postaci pokazywanej przez przeglądarkę, w pełnym rozmiarze w pikselach."
+    },
+    {
+      "text": "Zdekodowane piksele trafiają do PDF bez kompresji JPEG, więc nie pojawiają się nowe straty."
+    },
+    {
+      "text": "Działają zarówno bezstratne, jak i stratne pliki WebP."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Animowany WebP daje jedną nieruchomą stronę: przeglądarka przekazuje pojedynczą klatkę."
+    },
+    {
+      "text": "Stratny WebP zachowuje istniejące lekkie rozmycie; konwersja nie przywraca szczegółów."
+    },
+    {
+      "text": "Przy **Dopasuj do obrazu** rozmiar strony jest liczony jako 96 pikseli na cal."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Które przeglądarki konwertują WebP na PDF?",
+      "a": "Aktualne wersje Chrome, Edge, Firefox i Safari dekodują WebP, więc konwersja działa w każdej z nich."
+    },
+    {
+      "q": "Czy mogę połączyć WebP z JPG i PNG w jednym PDF?",
+      "a": "Tak. Okno Połącz pliki przyjmuje razem obrazy PNG, JPEG, GIF, BMP i WebP, a także pliki PDF i Office."
+    }
+  ],
+  "related": [
+    "convert/jpg-to-pdf",
+    "convert/png-to-pdf",
+    "convert/gif-to-pdf",
+    "formats/webp",
+    "formats/pdf",
+    "apps/image"
+  ]
+}

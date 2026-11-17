@@ -3,7 +3,7 @@
   import { FlipHorizontal2, FlipVertical2 } from 'lucide'
   import { editor } from '../../store/editorStore.svelte'
   import { t } from '../../i18n'
-  import Icon from '../ui/Icon.svelte'
+  import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import IconBtn from '../ui/IconBtn.svelte'
 
   let { ids, type }: { ids: string[]; type: 'shape' | 'image' } = $props()

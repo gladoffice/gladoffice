@@ -88,6 +88,8 @@ export const DOCS_EXPORT_FORMATS: readonly (SaveFormat & { id: DocsExportFormat 
   { id: 'images', extensions: ['zip', 'png'], mimeType: 'application/zip' },
   // a standalone page that looks like the document (Save As html writes its structure)
   { id: 'html', extensions: ['html'], mimeType: 'text/html' },
+  // File › Export › EPUB without a dialog (docs/spec/conversions.md 10.7; option group `epub`)
+  { id: 'epub', extensions: ['epub'], mimeType: 'application/epub+zip' },
 ]
 
 /** The file name in another format: the known document extension is replaced. */

@@ -1,0 +1,65 @@
+{
+  "title": "Word DOCX en OpenDocument ODT gratuit | GladOffice",
+  "description": "Enregistrez un Word DOCX en OpenDocument Text pour LibreOffice ou une exigence ODF. Conversion dans votre navigateur, sans envoi. Gratuit, sans compte.",
+  "h1": "Convertir DOCX en ODT",
+  "lead": "Enregistrez un document Word au format ouvert OpenDocument. LibreOffice, compilé pour WebAssembly, écrit l’ODT dans votre navigateur.",
+  "app": "doc",
+  "why": {
+    "h2": "Pourquoi convertir DOCX en ODT",
+    "text": "ODT est une norme ISO et le format par défaut de LibreOffice. Certaines administrations exigent OpenDocument pour les documents reçus ou publiés, et les utilisateurs de LibreOffice obtiennent le résultat le plus fidèle dans son propre format."
+  },
+  "steps": [
+    {
+      "title": "Ouvrez le fichier Word",
+      "text": "Appuyez sur **Ouvrir Document** sur cette page, puis choisissez Fichier › Ouvrir… ou déposez le fichier `.docx` dans la fenêtre."
+    },
+    {
+      "title": "Enregistrez au format Texte OpenDocument",
+      "text": "Choisissez Fichier › Enregistrer sous…. Dans **Type de fichier**, sélectionnez Texte OpenDocument (.odt). La boîte de dialogue précise que ce format est écrit par le convertisseur de documents."
+    },
+    {
+      "title": "Choisissez l’emplacement",
+      "text": "La première fois, le convertisseur télécharge environ 35 MB et affiche sa progression. L’onglet modifie ensuite le nouvel `.odt`, et Enregistrer conserve ce format."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Le texte, les styles, tableaux, images, en-têtes et pieds de page, tels que LibreOffice les écrit en ODT."
+    },
+    {
+      "text": "Un véritable fichier OpenDocument : un ZIP dont le `mimetype` est `application/vnd.oasis.opendocument.text`, qui se rouvre avec son texte."
+    },
+    {
+      "text": "Le `.docx` original, qui reste inchangé."
+    }
+  ],
+  "changes": [
+    {
+      "text": "La mise en forme peut changer, comme l’indique Enregistrer sous, et le convertisseur ne répertorie pas encore les éléments non conservés."
+    },
+    {
+      "text": "Un fichier Word nécessitant un mot de passe à l’ouverture est enregistré en ODT sans mot de passe, ce que l’application signale."
+    },
+    {
+      "text": "Les macros d’un DOCM ne sont pas écrites dans l’ODT."
+    },
+    {
+      "text": "L’historique d’annulation et la conversation avec l’IA de l’onglet s’arrêtent à Enregistrer sous, car l’onglet rouvre le nouveau fichier."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Si Texte OpenDocument n’est pas proposé",
+      "paragraphs": [
+        "Enregistrer sous ne propose ODT, DOC et RTF que si le convertisseur peut fonctionner sur la page. S’ils manquent, le convertisseur est absent de cette copie de GladOffice ou incompatible avec ce navigateur ; DOCX, les formats texte et l’export PDF restent disponibles."
+      ]
+    }
+  ],
+  "related": [
+    "convert/odt-to-docx",
+    "convert/docx-to-rtf",
+    "convert/docx-to-pdf",
+    "formats/odt",
+    "formats/docx"
+  ]
+}

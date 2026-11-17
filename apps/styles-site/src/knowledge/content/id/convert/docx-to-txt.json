@@ -1,0 +1,74 @@
+{
+  "title": "Ubah Word DOCX ke teks biasa TXT gratis, UTF-8 | GladOffice",
+  "description": "Simpan teks dokumen Word sebagai .txt UTF-8: satu baris per paragraf, sel tabel dipisah tab, penghapusan tidak disertakan. Di browser Anda.",
+  "h1": "Ubah DOCX ke TXT",
+  "lead": "Ambil kata-katanya saja dari dokumen Word. Aplikasi Dokumen menulis berkas teks biasa UTF-8.",
+  "app": "doc",
+  "why": {
+    "h2": "Mengapa mengubah DOCX ke TXT",
+    "text": "Teks biasa terbuka di setiap editor dan sistem, serta diterima banyak formulir, basis data, skrip, alat takarir, dan penghitung kata. Teks biasa tidak memuat pemformatan tersembunyi atau metadata."
+  },
+  "steps": [
+    {
+      "title": "Buka DOCX Anda",
+      "text": "Tekan **Buka Dokumen** di halaman ini, lalu buka `.docx` melalui File › Buka… atau dengan menjatuhkannya ke jendela."
+    },
+    {
+      "title": "Simpan sebagai Teks Biasa",
+      "text": "Pilih File › Simpan Sebagai…. Pada **Simpan sebagai jenis**, pilih Teks Biasa (.txt). Dialog memperingatkan bahwa hanya teks dan struktur dasar yang dipertahankan."
+    },
+    {
+      "title": "Pilih lokasi penyimpanan",
+      "text": "Pilih lokasi penyimpanan. Berkas teks ditulis sebagai salinan; tab tetap menampilkan dokumen Word."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Teks setiap paragraf, judul bagian, dan butir daftar, masing-masing satu baris."
+    },
+    {
+      "text": "Tabel, satu baris per baris tabel dengan sel dipisahkan tab, sehingga bisa ditempel ke spreadsheet."
+    },
+    {
+      "text": "Pemisah baris di dalam paragraf."
+    },
+    {
+      "text": "Setiap aksara dan bahasa, dienkode sebagai UTF-8."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Semua pemformatan, gambar, header, dan footer hilang."
+    },
+    {
+      "text": "Penghapusan terlacak tidak disertakan, sehingga teks terbaca seolah semua perubahan diterima."
+    },
+    {
+      "text": "Poin dan nomor daftar tidak ditulis sebagai karakter."
+    },
+    {
+      "text": "Baris diakhiri LF, akhir baris Linux dan macOS; Notepad pada Windows saat ini membacanya."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Teks dengan sedikit struktur",
+      "paragraphs": [
+        "Jika ingin mempertahankan judul, daftar, dan tautan sebagai tanda yang terbaca, simpan sebagai Markdown; lihat [DOCX ke Markdown](convert/docx-to-md). Jika font dan huruf tebal harus tetap ada tetapi berkas harus sederhana, lihat [DOCX ke RTF](convert/docx-to-rtf)."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Pengodean apa yang dipakai TXT?",
+      "a": "UTF-8 tanpa penanda urutan byte, yang memuat semua bahasa. Untuk menyimpan dengan pengodean lain, buka TXT di [Kode & Teks](apps/text), lalu pilih pada Simpan dengan pengodean."
+    }
+  ],
+  "related": [
+    "convert/docx-to-md",
+    "convert/docx-to-rtf",
+    "convert/docx-to-html",
+    "formats/txt",
+    "formats/docx"
+  ]
+}

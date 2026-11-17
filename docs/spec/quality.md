@@ -570,7 +570,7 @@ the local machine keeps focused runs during development.
   Firefox and WebKit on Linux in eight shards each, and on Chromium and WebKit on macOS and
   Chromium on Windows in eight shards each, all against the Linux build; one merged HTML
   report per OS. Each of the template-site, picture-site and font-site modes,
-  flow-export and video-glyphs (with the artboard render harness) has its own job with its own build and
+  flow-export, video-glyphs and video-strokes (with the artboard render harness) has its own job with its own build and
   servers (`docs/testing/e2e.md`), and the style site its own build and run, each with its
   HTML report.
 - **Reports and retries.** Every browser job keeps its traces of failed tests (`traces-*`).

@@ -3,26 +3,41 @@
 // Poses): no exposed joint caps, and in every pose the asset ships, nothing but a foot or
 // paw goes below the ground once the lowest foot stands on it.
 
-import { applyMatrix } from './geometry.mjs'
+import { applyMatrix, direction } from './geometry.mjs'
 import { poseMatrices, poseValues } from './pose.mjs'
 
-const LIMB =
+export const LIMB =
   /^(upper-arm|forearm|hand|thigh|shin|foot|upper-front|lower-front|paw-front|upper-hind|lower-hind|paw-hind)-[lr]$/
-const FOOT = /^(foot|paw-front|paw-hind)-[lr]$/
+export const FOOT = /^(foot|paw-front|paw-hind)-[lr]$/
 /** Joint rings are measured in this annulus round each limb joint's pivot (viewBox units). */
 const RING_INNER = 12
 const RING_OUTER = 40
 /** Visible outline round a joint, in degrees: an error from here, a warning from RING_WARN. */
-const RING_ERROR = 300
+export const RING_ERROR = 300
 const RING_WARN = 270
 
 /** How far a non-foot part may dip below the ground in a pose (anti-aliasing slack). */
 const SLACK = 3
+/** A long held prop points down when its direction is in this range (degrees, 90 = down). */
+const PROP_DOWN = [60, 120]
+
+/** A pose's values with the -l and -r bones swapped (the other half of a walk cycle). */
+function mirror(values) {
+  const out = {}
+  for (const [key, value] of Object.entries(values)) {
+    const swapped = key.replace(
+      /-([lr])(\.|$)/,
+      (_, side, rest) => `-${side === 'l' ? 'r' : 'l'}${rest}`,
+    )
+    out[swapped] = value
+  }
+  return out
+}
 
 const isPoint = (p) => Array.isArray(p) && p.length === 2 && p.every(Number.isFinite)
 
 /** The lowest y of a shape drawn with matrix `m` (its stroke included). */
-function lowest(shape, m) {
+export function lowest(shape, m) {
   let low = -Infinity
   for (const [x, y] of shape.points) low = Math.max(low, applyMatrix(m, x, y)[1])
   return low + shape.pad
@@ -43,7 +58,7 @@ export function groundShift(meta, matrices, shapes) {
 }
 
 /** Even-odd point-in-polygon on a shape's sampled outline. */
-function inside(points, x, y) {
+export function inside(points, x, y) {
   let c = false
   for (let i = 0, j = points.length - 1; i < points.length; j = i++) {
     const [xi, yi] = points[i]
@@ -59,13 +74,15 @@ function inside(points, x, y) {
  * closed outlined shape whose round end shows at the joint rings it (the mannequin look);
  * the two side lines of a well-tucked joint cover about 120–180°.
  */
-function visibleRing(pivot, shapes) {
+export function visibleRing(pivot, shapes) {
   const bins = new Set()
   shapes.forEach((s, index) => {
     if (!s.stroked || !s.bone || s.points.length < 2) return
     const cover = shapes.slice(index + 1).filter((o) => o.filled && o.points.length > 2)
     const pts = s.points
+    const jumps = new Set(pts.starts ?? [])
     for (let i = 0; i < pts.length - 1; i++) {
+      if (jumps.has(i + 1)) continue // a move between subpaths draws nothing
       const [ax, ay] = pts[i]
       const [bx, by] = pts[i + 1]
       const steps = Math.max(1, Math.ceil(Math.hypot(bx - ax, by - ay) / 3))
@@ -106,10 +123,42 @@ export function checkJointsAndPoses({ m, shapes, error, warn }) {
       m.bones[b.parent].pivot[0] - fore.pivot[0],
       m.bones[b.parent].pivot[1] - fore.pivot[1],
     )
-    if (forearm > 0 && prop > 1.5 * forearm)
+    if (!(forearm > 0 && prop > 1.5 * forearm)) continue
+    // Held in the hand is fine when every shipped walk pose (and the setup) keeps it pointing
+    // down, 60–120°, within 30° of straight down (GUIDE-v2, 2026-11-17); else it swings like a lance.
+    const walks = Object.keys(m.poses ?? {}).filter((p) => p.startsWith('walk'))
+    const bad = []
+    // The walk plays each key and its mirror (-l and -r swapped): check both.
+    const cases = [
+      null,
+      ...walks.flatMap((p) => [
+        [p, false],
+        [p, true],
+      ]),
+    ]
+    for (const item of cases) {
+      let dir
+      const poseId = item && `${item[0]}${item[1] ? ' (mirrored)' : ''}`
+      if (item === null) dir = direction(...b.pivot, ...b.tip)
+      else {
+        let matrices
+        try {
+          const values = poseValues(m, item[0])
+          matrices = poseMatrices(m, item[1] ? mirror(values) : values)
+        } catch {
+          continue
+        }
+        const mx = matrices[id]
+        if (!mx) continue
+        dir = direction(...applyMatrix(mx, ...b.pivot), ...applyMatrix(mx, ...b.tip))
+      }
+      if (dir < PROP_DOWN[0] || dir > PROP_DOWN[1])
+        bad.push(`${poseId ?? 'setup'} ${dir.toFixed(0)}°`)
+    }
+    if (bad.length)
       warn(
         'held-prop',
-        `${id} is ${(prop / forearm).toFixed(1)} forearms long and held in ${b.parent}: it swings with the arm in walk and run. Sheathe or sling it (parent chest or hips) for a walking character, or ship walk overrides that keep it pointing down`,
+        `${id} is ${(prop / forearm).toFixed(1)} forearms long, held in ${b.parent}, and does not point down (${bad.join(', ')}; down is 60–120°): it swings like a lance. Sheathe or sling it (parent chest or hips), or ship walk pose values that keep it pointing down`,
       )
   }
   if (typeof m.ground !== 'number') return
