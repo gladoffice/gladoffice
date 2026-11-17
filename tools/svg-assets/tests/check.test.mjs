@@ -743,3 +743,25 @@ test('cartoon-outline counts a part filled in the outline colour as its own outl
   // A steam part under another bone name needs its line.
   assert.ok(!outlined(read(teapot).replace('data-gladoffice-bone="steam"', 'data-gladoffice-bone="puff"').replace(/"steam"/g, '"puff"'), teapot))
 })
+
+test('skin-consistency and skin-blob flag a second skin and thumb patches', () => {
+  // Dot's 6.2 A/B backpacker (owner, 2026-11-18): a far arm and neck far darker than the near
+  // arm, and lighter thumb patches on both hands.
+  const file = 'people-backpacker-flat-cut.svg'
+  const text = readFileSync(new URL(`./fixtures/skin/${file}`, import.meta.url), 'utf8')
+  const rules = (t) => checkAsset(t, file).warnings.map((w) => w.rule)
+  assert.ok(rules(text).includes('skin-consistency'))
+  assert.equal(rules(text).filter((r) => r === 'skin-blob').length, 2)
+  // One step darker for the far side, in the same hue, reads as one skin.
+  const oneSkin = text.replaceAll('#855741', '#A2694C').replaceAll('855741', 'A2694C')
+  assert.ok(!rules(oneSkin).includes('skin-consistency'))
+})
+
+test('vehicle-view wants round wheels on one ground line', () => {
+  const file = 'vehicles-taxi-rounded-cartoon.svg'
+  const text = readFileSync(new URL(`./fixtures/outline/${file}`, import.meta.url), 'utf8')
+  const view = (t) => checkAsset(t, file).warnings.some((w) => w.rule === 'vehicle-view')
+  assert.ok(!view(text))
+  // A front wheel seen in perspective: an upright ellipse standing higher.
+  assert.ok(view(text.replace('<circle cx="772" cy="547" r="94"', '<ellipse cx="772" cy="530" rx="70" ry="90"')))
+})
