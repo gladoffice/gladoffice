@@ -12,7 +12,6 @@ export type {
   PictureChoice,
   PictureLibrary,
   PictureHit,
-  CategoryEntry,
   EditorStorage,
 } from '../host/catalog-types'
 

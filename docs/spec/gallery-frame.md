@@ -111,12 +111,12 @@ svg-editor.md, SVG assets, and svg-asset-library.md, 14, change as follows.
 
 ## Acceptance
 
-Unit (`packages/ui/src/svelte/GalleryFrame.test.ts`): `the frame lists All and every
+Unit (`packages/ui/tests/GalleryFrame.test.ts`): `the frame lists All and every
 category with its count`, `a category without an address is a button that chooses it`,
 `a category with an address is a link a plain click chooses in place`, `a parent's fold
 button hides and shows its children`, `the search box clears with its clear button`,
-`the compact frame shows the categories as chips`; (`GalleryGrid.test.ts`) `the grid asks
-for the next page as its end nears the viewport`.
+`the compact frame shows the categories as chips`; (`packages/ui/tests/GalleryGrid.test.ts`) `the grid
+asks for the next page as its end nears the viewport`.
 
 Template gallery (existing, unchanged): `packages/artboard/src/gallery/filters.test.ts`,
 `packages/templates/src/gallery.integration.test.ts`; plus `the template gallery renders in
