@@ -572,6 +572,7 @@ test.describe('svg', () => {
       async (page, at) => {
         test.skip(at.phone, 'the layers panel is folded on a phone')
         const frame = await svgDrawing(page)
+        await frame.getByRole('tab', { name: 'Layers', exact: true }).click()
         await frame.locator('.layer-row').first().click({ button: 'right' })
         await expect(frame.getByRole('menu')).toBeVisible()
       },
