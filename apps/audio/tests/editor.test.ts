@@ -1454,3 +1454,102 @@ describe('audio long actions', () => {
     expect(ctx.onTitle).not.toHaveBeenCalled()
   })
 })
+
+/** the Sound effects popover, once its lazy part has arrived */
+async function openSounds(name = 'Sound effects') {
+  button(name).click()
+  return vi.waitFor(() => {
+    flushSync()
+    const pop = host.querySelector<HTMLElement>(`[role="dialog"][aria-label="${name}"]`)
+    expect(pop?.querySelectorAll('[data-sfx]')).toHaveLength(22)
+    return pop!
+    // the first open compiles the lazy part and the artboard dictionary
+  }, 20_000)
+}
+
+describe('audio sound effects', () => {
+  it('Sound effects lists the built-in sounds with their lengths; Import audio still opens the file chooser', async () => {
+    stubDecoder([new Float32Array(RATE).fill(0.25)])
+    const ctx = await open(wavFile())
+    const pop = await openSounds()
+    const arrow = pop.querySelector<HTMLElement>('[data-sfx="arrow"]')!
+    expect(arrow.textContent).toContain('Arrow')
+    expect(arrow.textContent).toContain('0.6')
+    expect(arrow.querySelector('button[aria-label="Play Arrow"]')).not.toBeNull()
+    // sorted by name in the UI language
+    const names = [...pop.querySelectorAll('[data-sfx-name]')].map((n) => n.textContent ?? '')
+    expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b, 'en')))
+    // Escape closes it, the focus back on Sound effects
+    press('Escape', {}, pop)
+    expect(host.querySelector('[role="dialog"]')).toBeNull()
+    expect(document.activeElement).toBe(button('Sound effects'))
+    // Import audio is the file import in one click, as before: a new track
+    const tracks = host.querySelectorAll('canvas.au-wave').length
+    pickNext(new File([new Uint8Array(writeWav([new Float32Array(RATE)], RATE))], 'more.wav'))
+    button('Import audio').click()
+    await vi.waitFor(() => expect(ctx.onDirty).toHaveBeenLastCalledWith(true))
+    flushSync()
+    expect(host.querySelectorAll('canvas.au-wave')).toHaveLength(tracks + 1)
+    expect(host.querySelector('[role="dialog"]')).toBeNull()
+  })
+
+  it('a sound effect goes in at the cursor as one undo step and is selected', async () => {
+    const { renderSfx } = await import('@gladoffice/music-core/sfx')
+    const click = renderSfx('click', RATE).length
+    const ctx = await open(wavFile())
+    const length = () => host.querySelector('[aria-label="Playback"]')!.textContent
+    selectFrames(RATE, RATE)
+    const pop = await openSounds()
+    pop.querySelector<HTMLButtonElement>('[data-sfx="click"] [data-sfx-insert]')!.click()
+    await vi.waitFor(() => expect(ctx.onDirty).toHaveBeenLastCalledWith(true))
+    flushSync()
+    expect(host.querySelector('[role="dialog"]')).toBeNull()
+    expect(length()).toContain(`Length ${clock(2 + click / RATE)}`)
+    // the clip is selected: from the cursor to its end
+    expect(length()).toContain(clock(1))
+    expect(length()).toContain(clock(1 + click / RATE))
+    // one undo step takes it out
+    press('z', { ctrlKey: true })
+    flushSync()
+    expect(length()).toContain('Length 0:02.000')
+    expect(button('Undo').disabled).toBe(true)
+  })
+
+  it('the sound names come from the artboard dictionary in the UI language', async () => {
+    const ctx = context(wavFile())
+    ctx.lang = 'de'
+    host = document.body.appendChild(document.createElement('div'))
+    handle = await mountEditor(host, ctx)
+    flushSync()
+    await vi.waitFor(() => {
+      flushSync()
+      expect(button('Soundeffekte')).toBeDefined()
+    })
+    button('Soundeffekte').click()
+    // the artboard dictionary's German for `Applause|sound`, not a copy in Audio's own
+    await vi.waitFor(() => {
+      flushSync()
+      const name = host.querySelector('[data-sfx="applause"] [data-sfx-name]')?.textContent
+      expect(name).toBe('Applaus')
+    }, 20_000)
+  })
+
+  it('a preview plays the sound without moving the playhead', async () => {
+    await open(wavFile())
+    selectFrames(RATE, RATE)
+    const time = () => host.querySelector('.au-time')!.textContent
+    const before = time()
+    const pop = await openSounds()
+    const played = sources.length
+    pop
+      .querySelector<HTMLButtonElement>('[data-sfx="chime"] button[aria-label="Play Chime"]')!
+      .click()
+    await vi.waitFor(() => expect(sources.length).toBe(played + 1))
+    flushSync()
+    // mono, on its own player: the transport is not playing
+    expect(buffers.at(-1)).toBe(1)
+    expect(button('Play')).toBeDefined()
+    expect(time()).toBe(before)
+    expect(host.querySelector('[role="dialog"]')).not.toBeNull()
+  })
+})

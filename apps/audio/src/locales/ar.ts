@@ -17,6 +17,8 @@ export default {
   recordingLevel: 'مستوى الميكروفون',
   addTrack: 'إضافة مسار',
   importAudio: 'استيراد صوت',
+  soundEffects: 'المؤثرات الصوتية',
+  playSound: 'تشغيل {name}',
   zoomIn: 'تكبير',
   zoomOut: 'تصغير',
   play: 'تشغيل',
