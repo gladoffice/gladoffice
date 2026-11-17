@@ -1,0 +1,271 @@
+// SPDX-License-Identifier: Apache-2.0
+// @vitest-environment jsdom
+// The Export dialog's formats without the dialog (docs/spec/conversions.md, 10.7): the
+// workspace control's `exportAs` runs the dialog's own export functions with the given settings.
+import type { OfficeFile, Platform } from '@gladoffice/platform'
+import { unzipSync } from 'fflate'
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
+import { mountEditor, type ArtboardEditorContext } from './mount'
+import { overlays } from './components/overlays.svelte'
+import { createDocument, createPage } from './utils/factory'
+import { parseGladOfficeFile } from './export/gladoffice-file'
+import { exportFormats } from './export/formats'
+
+const calls = vi.hoisted(() => ({
+  pictures: [] as { format?: string; scale?: number; quality?: number }[],
+  svg: [] as { pages: number[]; zip?: boolean }[],
+  html: [] as { kind: string; format?: string }[],
+  video: [] as Record<string, unknown>[],
+}))
+
+// drawing pages needs a browser: the pictures stand in for them
+vi.mock('./export/rasterize', async (original) => ({
+  ...(await original<typeof import('./export/rasterize')>()),
+  pictureFonts: () => async () => ({}),
+  rasterizePage: vi.fn(
+    async (_page: unknown, _w: number, _h: number, opts: { format?: string; scale?: number }) => {
+      calls.pictures.push(opts)
+      return new Blob(['picture'], { type: opts.format === 'jpeg' ? 'image/jpeg' : 'image/png' })
+    },
+  ),
+}))
+vi.mock('./export/svg', async (original) => ({
+  ...(await original<typeof import('./export/svg')>()),
+  exportSvg: vi.fn(
+    async (
+      _doc: unknown,
+      pages: number[],
+      opts: { zip?: boolean; onMissingFonts?: (f: string[]) => void },
+    ) => {
+      calls.svg.push({ pages, zip: opts.zip })
+      opts.onMissingFonts?.(['Lora'])
+      return new Blob(['zip'], { type: 'application/zip' })
+    },
+  ),
+}))
+vi.mock('./export/html/bundle', () => ({
+  exportHtml: vi.fn(async (_doc: unknown, kind: string, opts: { format?: string }) => {
+    calls.html.push({ kind, format: opts.format })
+    return new Blob(['<!doctype html>'], { type: 'text/html' })
+  }),
+}))
+vi.mock('./export/video', () => ({
+  exportVideo: vi.fn(
+    async (
+      _doc: unknown,
+      opts: { format: string },
+      hooks: { onProgress: (d: number, t: number, r: boolean) => void },
+    ) => {
+      calls.video.push(opts)
+      hooks.onProgress(1, 2, false)
+      hooks.onProgress(2, 2, false)
+      // a browser that writes only WebM falls back to it
+      const ext = opts.format === 'mp4' ? 'webm' : opts.format
+      return {
+        blob: new Blob(['v'], { type: ext === 'gif' ? 'image/gif' : 'video/webm' }),
+        ext,
+        notes: [],
+        simplified: [],
+        skipped: [],
+      }
+    },
+  ),
+}))
+vi.mock('./fonts/loader', async (original) => ({
+  ...(await original<typeof import('./fonts/loader')>()),
+  retryDocumentFonts: vi.fn(async () => []),
+  fontsSettled: vi.fn(async () => undefined),
+}))
+
+beforeAll(() => {
+  Object.defineProperty(document, 'fonts', {
+    configurable: true,
+    value: Object.assign(new Set<FontFace>(), { ready: Promise.resolve() }),
+  })
+  globalThis.IntersectionObserver = class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  } as never
+  globalThis.ResizeObserver = class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  } as never
+  Element.prototype.scrollIntoView = () => {}
+  window.matchMedia = ((query: string) => ({
+    matches: false,
+    media: query,
+    addEventListener() {},
+    removeEventListener() {},
+  })) as never
+})
+
+afterEach(() => {
+  vi.unstubAllGlobals()
+  document.body.replaceChildren()
+  calls.pictures.length = calls.svg.length = calls.html.length = calls.video.length = 0
+})
+
+function context(over: Partial<ArtboardEditorContext> = {}) {
+  const platform = {
+    settings: { get: async <T>(_key: string, fallback: T) => fallback, set: async () => {} },
+  } as unknown as Platform
+  return {
+    platform,
+    lang: 'en',
+    onDirty: vi.fn(),
+    onTitle: vi.fn(),
+    request: vi.fn(),
+    exportFile: vi.fn(async () => true),
+    ...over,
+  } satisfies ArtboardEditorContext
+}
+
+const container = () => document.body.appendChild(document.createElement('div'))
+
+/** a three-page deck of 1920 × 1080, opened from PowerPoint when `pptx` */
+async function deck(pptx = false) {
+  const doc = { ...createDocument({ width: 1920, height: 1080 }), kind: 'deck' as const }
+  doc.name = 'Talk'
+  doc.pages.push(createPage('#ffffff'), createPage('#000000'))
+  return mountEditor(
+    container(),
+    context(
+      pptx
+        ? {
+            file: {
+              id: 'd',
+              name: 'Talk.pptx',
+              bytes: new Uint8Array([80, 75]),
+              mimeType: '',
+              lastModified: 1,
+            },
+            fromPptx: async () => ({
+              doc,
+              report: { compat: [], items: [] },
+              loaded() {},
+              save: async () => ({ bytes: new Uint8Array([1]), skipped: 0 }),
+            }),
+          }
+        : {
+            file: {
+              id: 'g',
+              name: 'Talk.glad',
+              bytes: new TextEncoder().encode(JSON.stringify(doc)),
+              mimeType: '',
+              lastModified: 1,
+            },
+          },
+    ),
+  )
+}
+
+const ids = (kind: Parameters<typeof exportFormats>[0], fromPptx = false) =>
+  exportFormats(kind, true, fromPptx).map((f) => f.id)
+
+describe('the Export dialog without its dialog (conversions.md 10.7)', () => {
+  it('lists the dialog exports per kind', () => {
+    const dialog = ['jpeg', 'svg', 'html']
+    const motion = ['mp4', 'webm', 'gif']
+    expect(ids('deck')).toEqual(['pdf', 'png', 'zip', 'handouts', 'pptx', ...dialog, ...motion])
+    expect(ids('deck', true)).toEqual([
+      ...['pdf', 'png', 'zip', 'handouts', 'pptx'],
+      ...dialog,
+      ...motion,
+      'glad',
+    ])
+    expect(ids('design')).toEqual(['pdf', 'png', 'zip', 'pptx', 'docx', ...dialog, ...motion])
+    expect(ids('video')).toEqual(['pdf', 'png', 'zip', ...dialog, ...motion])
+    expect(ids('site')).toEqual(['pdf', 'png', 'zip', ...dialog])
+    expect(ids('app')).toEqual(['pdf', 'png', 'zip', ...dialog])
+  })
+
+  it('the artboard exports every page as JPEG in one zip without its dialog', async () => {
+    const handle = await deck()
+    const progress: unknown[] = []
+    const file = await handle.exportAs!('jpeg', {
+      onProgress: (p) => progress.push(p),
+      settings: { quality: 70, scale: 3 },
+    })
+    expect(overlays.dialog).toBeNull()
+    expect(file).toMatchObject({ name: 'Talk-jpg.zip', mimeType: 'application/zip' })
+    expect(Object.keys(unzipSync(file.bytes))).toEqual([
+      'Talk-01.jpg',
+      'Talk-02.jpg',
+      'Talk-03.jpg',
+    ])
+    expect(calls.pictures).toEqual(
+      Array(3).fill(expect.objectContaining({ format: 'jpeg', scale: 3, quality: 0.7 })),
+    )
+    expect(progress).toEqual([1, 2, 3].map((done) => ({ done, total: 3 })))
+    // the defaults where nothing (or nothing valid) is given: 2× at 92
+    calls.pictures.length = 0
+    await handle.exportAs!('jpeg', { settings: { quality: 300 } })
+    expect(calls.pictures[0]).toMatchObject({ scale: 2, quality: 0.92 })
+    handle.dispose()
+  })
+
+  it('the artboard exports SVG, HTML, video, GIF and a project file without its dialog', async () => {
+    vi.stubGlobal('VideoEncoder', class {})
+    const handle = await deck(true)
+    expect(handle.exportFormats!().map((f) => f.id)).toEqual(
+      expect.arrayContaining(['jpeg', 'svg', 'html', 'mp4', 'webm', 'gif', 'glad']),
+    )
+    // SVG: every page, in one zip, saying which fonts it could not embed
+    const svg = (await handle.exportAs!('svg')) as OfficeFile & { notices?: string[] }
+    expect(svg).toMatchObject({ name: 'Talk-svg.zip', mimeType: 'application/zip' })
+    expect(calls.svg).toEqual([{ pages: [0, 1, 2], zip: true }])
+    expect(svg.notices).toEqual([expect.stringContaining('Lora')])
+    // HTML: a deck as one file, as the dialog writes it by default
+    const html = await handle.exportAs!('html')
+    expect(html).toMatchObject({ name: 'Talk.html', mimeType: 'text/html' })
+    expect(calls.html).toEqual([{ kind: 'deck', format: 'single' }])
+    // a video, named by what the browser wrote (WebM here), and its progress per frame
+    const progress: unknown[] = []
+    const video = await handle.exportAs!('mp4', { onProgress: (p) => progress.push(p) })
+    expect(video).toMatchObject({ name: 'Talk.webm', mimeType: 'video/webm' })
+    expect(progress).toEqual([
+      { done: 1, total: 2 },
+      { done: 2, total: 2 },
+    ])
+    expect(calls.video[0]).toMatchObject({
+      format: 'mp4',
+      resolution: 1080,
+      fps: 30,
+      quality: 'high',
+      perPage: 5000,
+      pages: [0, 1, 2],
+    })
+    // GIF: 720 px wide at 15 fps by default, the deck's aspect kept
+    const gif = await handle.exportAs!('gif')
+    expect(gif).toMatchObject({ name: 'Talk.gif', mimeType: 'image/gif' })
+    expect(calls.video[1]).toMatchObject({ format: 'gif', resolution: 405, fps: 15 })
+    // the Project file: the deck as a .glad
+    const glad = await handle.exportAs!('glad')
+    expect(glad.name).toBe('Talk.glad')
+    expect(parseGladOfficeFile(new TextDecoder().decode(glad.bytes)).pages).toHaveLength(3)
+    handle.dispose()
+  })
+
+  it('a headless video export uses the given resolution and frame rate', async () => {
+    vi.stubGlobal('VideoEncoder', class {})
+    const handle = await deck()
+    await handle.exportAs!('webm', {
+      settings: { resolution: 720, fps: 60, videoQuality: 'very-high' },
+    })
+    expect(calls.video[0]).toMatchObject({
+      format: 'webm',
+      resolution: 720,
+      fps: 60,
+      quality: 'very-high',
+    })
+    await handle.exportAs!('gif', { settings: { width: 360, fps: 10 } })
+    expect(calls.video[1]).toMatchObject({ format: 'gif', resolution: 203, fps: 10 })
+    // no WebCodecs: a clear error, and no video started
+    vi.stubGlobal('VideoEncoder', undefined)
+    await expect(handle.exportAs!('mp4')).rejects.toThrow('This browser cannot write video')
+    expect(calls.video).toHaveLength(2)
+    handle.dispose()
+  })
+})

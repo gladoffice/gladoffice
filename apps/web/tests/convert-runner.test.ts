@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { unzipSync } from 'fflate'
-import { beforeEach, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import type { EditorKind, SaveFormat } from '@gladoffice/platform'
 import type { ConversionTarget, targetsFor } from '@gladoffice/platform/conversions'
 
@@ -64,6 +64,8 @@ const job = (name: string, choice?: ConversionChoice) => ({
   ...(choice ? { choice } : {}),
 })
 const docsPdf: ConversionChoice = { kind: 'docs', target: target({ id: 'pdf' }) }
+
+afterEach(() => vi.unstubAllGlobals())
 
 beforeEach(() => {
   events.length = 0
@@ -309,4 +311,155 @@ it('a conversion that takes too long is skipped with that reason', async () => {
     'The file is damaged.',
     'This file could not be opened',
   ])
+})
+
+it("an Export target passes the chosen settings and reports the export's progress", async () => {
+  openHidden.mockImplementationOnce(async (file: { name: string }, kind: EditorKind) => {
+    const host: FakeHost = {
+      name: file.name,
+      kind,
+      pageEditor: false,
+      save: vi.fn(),
+      exportAs: vi.fn(async (id: string, onProgress?: (done: number, total?: number) => void) => {
+        onProgress?.(1, 4)
+        onProgress?.(4, 4)
+        return { id: 'x', name: `out.${id}`, bytes: new Uint8Array([1]), mimeType: 'video/mp4' }
+      }),
+    }
+    hosts.push(host)
+    return {
+      notes: [],
+      ...host,
+      saveFormats: () => [],
+      exportFormats: async () => [],
+      dispose: async () => {},
+    }
+  })
+  const mp4 = {
+    kind: 'slides' as const,
+    target: target({ id: 'mp4', options: 'video', needs: 'video-encoder' }),
+  }
+  vi.stubGlobal('VideoEncoder', class {})
+  const fileProgress = vi.fn()
+  const result = await convertFiles([job('deck.pptx', mp4), job('b.docx', docsPdf)], {
+    fileProgress,
+    // a value that is not one of the choices takes the start value
+    settings: { export: { video: { resolution: 720, fps: 24 }, gif: { width: 360 } } },
+  })
+  expect(hosts[0]!.exportAs).toHaveBeenCalledWith('mp4', fileProgress, {
+    resolution: 720,
+    fps: 30,
+    videoQuality: 'high',
+  })
+  expect(fileProgress.mock.calls).toEqual([
+    [1, 4],
+    [4, 4],
+  ])
+  // a target without an option group: no settings
+  expect(hosts[1]!.exportAs).toHaveBeenCalledWith('pdf', fileProgress)
+  expect(result.files.map((file) => file.name)).toEqual(['deck.mp4', 'b.pdf'])
+  // a group nobody chose for: its start values
+  const gif = { kind: 'svg' as const, target: target({ id: 'gif', options: 'gif' }) }
+  await convertFiles([job('wave.svg', gif)])
+  expect(hosts[2]!.exportAs).toHaveBeenCalledWith('gif', undefined, { width: 720, fps: 15 })
+})
+
+it('a video target is skipped where the browser has no video encoder', async () => {
+  expect(typeof (globalThis as { VideoEncoder?: unknown }).VideoEncoder).toBe('undefined')
+  const webm = {
+    kind: 'svg' as const,
+    target: target({ id: 'webm', options: 'video', needs: 'video-encoder' }),
+  }
+  const gif = { kind: 'svg' as const, target: target({ id: 'gif', options: 'gif' }) }
+  const result = await convertFiles([job('wave.svg', webm), job('wave.svg', gif)])
+  expect(result.skipped).toEqual([{ name: 'wave.svg', reason: 'This browser cannot write video' }])
+  // skipped before its editor opened; GIF needs no encoder
+  expect(openHidden).toHaveBeenCalledTimes(1)
+  expect(result.files.map((file) => file.name)).toEqual(['wave.gif'])
+})
+
+it('a page-image zip keeps its .zip name', async () => {
+  const zipOut = (id: string) => async () => ({
+    id: 'x',
+    name: `out.${id}`,
+    bytes: new Uint8Array([0x50, 0x4b]),
+    mimeType: 'application/zip',
+  })
+  openHidden.mockImplementation(async () => ({
+    notes: [],
+    saveFormats: () => [],
+    exportFormats: async () => [],
+    exportAs: zipOut('jpeg'),
+    save: vi.fn(),
+    dispose: async () => {},
+  }))
+  const jpg = {
+    kind: 'pdf' as const,
+    target: target({ id: 'jpeg', ext: 'jpg', options: 'images' }),
+  }
+  const result = await convertFiles([
+    job('deck.pdf', jpg),
+    job('deck.pdf', jpg),
+    job('deck-jpg.pdf', jpg),
+  ])
+  expect(result.files.map((file) => file.name)).toEqual([
+    'deck-jpg.zip',
+    'deck-jpg-2.zip',
+    'deck-jpg-jpg.zip',
+  ])
+})
+
+it('a dotLottie keeps its own .lottie name', async () => {
+  openHidden.mockImplementation(async () => ({
+    notes: [],
+    saveFormats: () => [],
+    exportFormats: async () => [],
+    exportAs: async () => ({
+      id: 'x',
+      name: 'loader.lottie',
+      bytes: new Uint8Array([0x50, 0x4b]),
+      mimeType: 'application/zip',
+    }),
+    save: vi.fn(),
+    dispose: async () => {},
+  }))
+  const lottie = {
+    kind: 'svg' as const,
+    target: target({ id: 'dotlottie', ext: 'lottie' }),
+  }
+  const result = await convertFiles([job('loader.svg', lottie), job('loader.svg', lottie)])
+  expect(result.files.map((file) => file.name)).toEqual(['loader.lottie', 'loader-2.lottie'])
+})
+
+it('Cancel during a long export disposes the host at once and exports nothing', async () => {
+  const cancel = new AbortController()
+  let given: AbortSignal | undefined
+  openHidden.mockImplementationOnce(
+    async (_file: unknown, _kind: unknown, options: { signal?: AbortSignal }) => {
+      given = options.signal
+      return {
+        notes: [],
+        saveFormats: () => [],
+        exportFormats: async () => [],
+        // the real host rejects a running export at once on abort
+        exportAs: () =>
+          new Promise((_resolve, reject) => {
+            options.signal?.addEventListener('abort', () =>
+              reject(new DOMException('Aborted', 'AbortError')),
+            )
+            queueMicrotask(() => cancel.abort())
+          }),
+        save: vi.fn(),
+        dispose: async () => void events.push('disposed'),
+      }
+    },
+  )
+  const gif = { kind: 'slides' as const, target: target({ id: 'gif', options: 'gif' }) }
+  const result = await convertFiles([job('deck.pptx', gif), job('b.docx', docsPdf)], {
+    signal: cancel.signal,
+  })
+  expect(given).toBe(cancel.signal)
+  expect(result).toMatchObject({ canceled: true, files: [], skipped: [] })
+  expect(events).toContain('disposed')
+  expect(openHidden).toHaveBeenCalledTimes(1)
 })

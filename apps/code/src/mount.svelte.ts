@@ -23,12 +23,15 @@ import { createTextAgentSurface } from './agent/surface'
 import { autoName } from './auto-name'
 import { previewKindFor } from './preview'
 import { codeSaveFormats, convertibleFormat } from './save-formats'
+import { codeExportFormats, DOCX_MIME } from './export-formats'
+import { AgentSurfaceError } from '@gladoffice/platform/agent-surface'
+import { exportSettingsFor, type ExportSettings } from '@gladoffice/platform/export-settings'
 import { loadStrings, translate } from './strings'
 import { fromBase64, toBase64 } from '@gladoffice/platform/base64'
+import { trustedHtml } from '@gladoffice/platform/trusted-types'
 import './code.css'
 
 const newFileName = 'Untitled.txt'
-const DOCX_MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
 
 /** An image the Word export can embed: inline data only, nothing is fetched. WebP and
  * AVIF become PNG or JPEG (docs/spec/architecture.md, Office compatibility on save). */
@@ -168,53 +171,75 @@ export async function mountEditor(
     onSave: () => context.request?.('save'),
     onSaveAs: () => context.request?.('save-as'),
     async onExportWord(text: string) {
-      props.failure = null
-      try {
-        const docx: OfficeFile = {
-          id: crypto.randomUUID(),
-          name: `${name.replace(/\.(md|markdown|html?)$/i, '')}.docx`,
-          bytes: /\.html?$/i.test(name)
-            ? // the page's layout, through html2docx
-              await (await import('./html-word')).htmlToDocx(text)
-            : await markdownDocx(text),
-          mimeType: DOCX_MIME,
-          lastModified: Date.now(),
-        }
-        // An export, not a save: the shell picks the destination (native dialog on the
-        // desktop) and keeps it out of recent files; `false` means the user cancelled.
-        await context.exportFile(docx)
-      } catch (error) {
-        // closing the save dialog is not a failure
-        if (!isPlatformCancellation(error))
-          props.failure = { message: error instanceof Error ? error.message : String(error), error }
-      }
+      await exportFromMenu(() => wordFile(text))
     },
     async onExportEpub(text: string) {
-      props.failure = null
-      try {
-        const [{ markdownToHtml }, { htmlToEpub }] = await Promise.all([
-          import('@gladoffice/markdown-docx'),
-          import('@gladoffice/ebook/html-epub'),
-        ])
-        const title = name.replace(/\.(md|markdown)$/i, '')
-        const page = await markdownToHtml(text, title)
-        const body = /<body>([\s\S]*)<\/body>/.exec(page)?.[1] ?? ''
-        await context.exportFile({
-          id: crypto.randomUUID(),
-          name: `${title}.epub`,
-          bytes: await htmlToEpub(body, { title, language: props.lang }),
-          mimeType: 'application/epub+zip',
-          lastModified: Date.now(),
-        })
-      } catch (error) {
-        if (!isPlatformCancellation(error))
-          props.failure = { message: error instanceof Error ? error.message : String(error), error }
-      }
+      await exportFromMenu(() => epubFile(text))
     },
     onView(next: EditorView) {
       view = next
     },
   })
+  /** Markdown or HTML as Word: the page's layout through html2docx, Markdown with its diagrams. */
+  async function wordFile(text: string): Promise<OfficeFile> {
+    return {
+      id: crypto.randomUUID(),
+      name: `${name.replace(/\.(md|markdown|html?)$/i, '')}.docx`,
+      bytes: /\.html?$/i.test(name)
+        ? await (await import('./html-word')).htmlToDocx(text)
+        : await markdownDocx(text),
+      mimeType: DOCX_MIME,
+      lastModified: Date.now(),
+    }
+  }
+  /**
+   * Markdown as EPUB. The menu's book is titled with the file name and lists Heading 1 and 2;
+   * without a dialog (conversions.md 10.7) the first heading is the title and `toc` is the
+   * `epub` option group's.
+   */
+  async function epubFile(
+    text: string,
+    options: { toc?: boolean; headingTitle?: boolean } = {},
+  ): Promise<OfficeFile> {
+    const [{ markdownToHtml }, { htmlToBook }, { writeEpub }] = await Promise.all([
+      import('@gladoffice/markdown-docx'),
+      import('@gladoffice/ebook/html-epub'),
+      import('@gladoffice/ebook/epub-write'),
+    ])
+    const stem = name.replace(/\.(md|markdown)$/i, '')
+    const page = await markdownToHtml(text, stem)
+    const body = /<body>([\s\S]*)<\/body>/.exec(page)?.[1] ?? ''
+    const heading = options.headingTitle
+      ? new DOMParser()
+          .parseFromString(trustedHtml(page), 'text/html')
+          .querySelector('h1, h2, h3, h4, h5, h6')
+          ?.textContent?.trim()
+      : ''
+    const book = await htmlToBook(body, { title: heading || stem, language: props.lang })
+    // without the headings' contents the book's navigation lists its chapters
+    if (options.toc === false) book.toc = []
+    return {
+      id: crypto.randomUUID(),
+      name: `${stem}.epub`,
+      bytes: writeEpub(book),
+      mimeType: 'application/epub+zip',
+      lastModified: Date.now(),
+    }
+  }
+  /** A File menu export: the shell picks the destination; a failure shows in the editor. */
+  async function exportFromMenu(make: () => Promise<OfficeFile>) {
+    props.failure = null
+    try {
+      // An export, not a save: the shell picks the destination (native dialog on the
+      // desktop) and keeps it out of recent files; `false` means the user cancelled.
+      await context.exportFile(await make())
+    } catch (error) {
+      // closing the save dialog is not a failure
+      if (!isPlatformCancellation(error))
+        props.failure = { message: error instanceof Error ? error.message : String(error), error }
+    }
+  }
+
   const app = mount(CodeEditor, { target: container, props })
   context.onTitle(name)
   // The agent surface exists only for a shell-minted mount session (docs/spec/agent-editors.md).
@@ -286,6 +311,15 @@ export async function mountEditor(
 
   return {
     ...(saveFormats ? { saveFormats: () => saveFormats } : {}),
+    // Export to Word and to EPUB for the workspace control and Batch convert, written
+    // nowhere and asking nothing (docs/spec/conversions.md 10.7)
+    exportFormats: () => codeExportFormats(name),
+    async exportAs(format: string, options?: { settings?: ExportSettings }): Promise<OfficeFile> {
+      if (!codeExportFormats(name).some((entry) => entry.id === format))
+        throw new AgentSurfaceError('unsupported', `${name} does not export as ${format}.`)
+      if (format === 'docx') return wordFile(text)
+      return epubFile(text, { ...exportSettingsFor('epub', options?.settings), headingTitle: true })
+    },
     async save(options?: EditorSaveOptions): Promise<OfficeFile> {
       if (options?.format && saveFormats && options.format !== saveFormats[0]!.id)
         return convertTo(options.format)

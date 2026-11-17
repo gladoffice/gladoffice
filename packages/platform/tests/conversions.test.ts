@@ -41,22 +41,25 @@ describe('the conversion table', () => {
       target: expect.objectContaining({ ext: 'pdf', via: 'export' }),
     })
     expect(categoryOf('notes.md')).toBe('code')
-    // Word comes from Docs' Save As, not Code & Text's Export to Word dialog (`ui`)
+    // Word and EPUB come from the file's own kind first: Code & Text's Export to Word and to
+    // EPUB, headless since 2026-11-17 (conversions.md 10.7)
     expect(targetsFor('notes.md')).toContainEqual({
-      kind: 'docs',
-      target: expect.objectContaining({ ext: 'docx', via: 'save' }),
+      kind: 'code',
+      target: expect.objectContaining({ ext: 'docx', via: 'export', id: 'docx' }),
     })
   })
 
   it('a format only a dialog writes comes last and only where nothing else writes it', () => {
     const md = targetsFor('notes.md')
-    const firstUi = md.findIndex(({ target }) => target.via === 'ui')
-    expect(md.slice(firstUi).every(({ target }) => target.via === 'ui')).toBe(true)
+    // no dialog-only target is left for Markdown; each extension is offered once
+    expect(md.some(({ target }) => target.via === 'ui')).toBe(false)
+    expect(md.filter(({ target }) => target.ext === 'docx')).toHaveLength(1)
     expect(md).toContainEqual({
       kind: 'code',
-      target: expect.objectContaining({ ext: 'epub', via: 'ui' }),
+      target: expect.objectContaining({ ext: 'epub', via: 'export', options: 'epub' }),
     })
-    expect(md.filter(({ target }) => target.ext === 'docx')).toHaveLength(1)
+    // the PDF editor's Combine files stays a dialog: the pdf kind never opens its sources
+    expect(targetsFor('a.pdf').some(({ target }) => target.via === 'ui')).toBe(false)
   })
 
   it('allTargetExtensions lists each extension once', () => {

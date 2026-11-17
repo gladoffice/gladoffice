@@ -7,6 +7,7 @@
  */
 import type { EditorKind } from './types'
 import { FEATURE_3D, FEATURE_SVG, type FeatureSwitch } from './features'
+import type { ExportOptionGroup } from './export-settings'
 import table from './conversions.json'
 
 /** `images` = the Picture editor's and the SVG editor's files, through the picture batch */
@@ -38,6 +39,11 @@ export interface ConversionTarget {
     quality?: { start: number }
     bitrate?: { choices: number[]; start: number }
   }
+  /**
+   * a dialog export run without its dialog takes this group of options
+   * (`@gladoffice/platform/export-settings`; Batch convert's Settings, 10.7)
+   */
+  options?: ExportOptionGroup
 }
 
 export interface KindConversions {

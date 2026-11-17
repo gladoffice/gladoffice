@@ -13,6 +13,7 @@ import {
   type ConversionCategory,
   type ConversionTarget,
 } from '@gladoffice/platform/conversions'
+import { EXPORT_OPTIONS, type ExportOptionGroup } from '@gladoffice/platform/export-settings'
 
 /** a file's way to one target: through this kind's Save As, Export or a dedicated converter */
 export interface Choice {
@@ -157,17 +158,24 @@ interface Options {
   pdfPage: boolean
   /** Audio's MP3 or Ogg: its Bitrate */
   bitrate?: { ext: string; choices: number[]; start: number }
+  /** a former dialog export's option groups (Settings, 10.7), in `EXPORT_OPTIONS` order */
+  groups: ExportOptionGroup[]
 }
 
 export function optionsOf(jobs: readonly Choice[]): Options {
-  const options: Options = { resize: false, pdfPage: false }
+  const options: Options = { resize: false, pdfPage: false, groups: [] }
+  const groups = new Set<ExportOptionGroup>()
   for (const { target } of jobs) {
+    if (target.via === 'export' && target.options) groups.add(target.options)
     if (target.via === 'picture-batch') options.resize = true
     if (target.via === 'pictures-to-pdf') options.pdfPage = true
     const { quality, bitrate } = target.settings ?? {}
     if (quality) options.quality = { ext: target.ext, ...quality }
     if (bitrate) options.bitrate = { ext: target.ext, ...bitrate }
   }
+  options.groups = (Object.keys(EXPORT_OPTIONS) as ExportOptionGroup[]).filter((group) =>
+    groups.has(group),
+  )
   return options
 }
 

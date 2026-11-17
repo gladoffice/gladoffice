@@ -97,9 +97,26 @@ function refusalSuggestion(from: string, to: string, input: string): string {
   if (from === 'gladmusic' && MUSIC_RENDER.includes(to))
     return `render it with \`gladoffice music render ${basename(input)} --out <file.${to}>\``
   if (to === 'pdf') return 'export to PDF from the GladOffice app (https://gladoffice.com)'
+  if (APP_ONLY[from]?.includes(to))
+    return `the GladOffice app writes it: Batch convert at https://gladoffice.com/#/convert?to=${to} (it draws the pages or encodes video in the browser)`
   if (from === 'svg')
     return "an SVG is edited in place: `gladoffice svg read` and `gladoffice svg apply`; the SVG Vector editor's exports (PNG, video, Lottie) are in the GladOffice app"
   return 'pick a route from detail.supported'
+}
+
+/**
+ * the dialog exports Batch convert runs in the app and the CLI cannot (conversions.md 10.7):
+ * pages drawn by the artboard or PDFium, the SVG editor's player, video encoding
+ */
+const DRAWN = ['jpg', 'svg', 'html', 'mp4', 'webm', 'gif']
+const APP_ONLY: Record<string, readonly string[]> = {
+  pptx: [...DRAWN, 'glad'],
+  pptm: [...DRAWN, 'glad'],
+  ppsx: [...DRAWN, 'glad'],
+  odp: [...DRAWN, 'glad'],
+  glad: DRAWN,
+  pdf: ['jpg'],
+  svg: ['json', 'lottie', 'mp4', 'webm', 'gif'],
 }
 
 /** `music render` outputs (commands/music.ts) */

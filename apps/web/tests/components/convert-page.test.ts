@@ -217,3 +217,84 @@ it('the page shows progress at once, and Cancel exports nothing', async () => {
   expect(target.textContent).toContain('Canceled: nothing was exported.')
   expect(exportFile).not.toHaveBeenCalled()
 })
+
+it('Settings is collapsed and shows only for targets with options', async () => {
+  const target = show()
+  await add(target, 'report.docx', 'deck.pptx')
+  const choose = (category: string, ext: string) => {
+    const menu = target.querySelector<HTMLSelectElement>(`[data-convert-target="${category}"]`)!
+    menu.value = ext
+    fireEvent.change(menu)
+    flushSync()
+  }
+  const settings = () => target.querySelector<HTMLDetailsElement>('[data-convert-settings]')
+  const groups = () =>
+    [...target.querySelectorAll<HTMLElement>('[data-convert-group]')].map(
+      (group) => group.dataset.convertGroup,
+    )
+  choose('docs', 'pdf')
+  choose('slides', 'pdf')
+  expect(settings()).toBeNull()
+  // a Docs EPUB takes the EPUB group, collapsed
+  choose('docs', 'epub')
+  expect(settings()!.open).toBe(false)
+  expect(within(settings()!).getByText('Settings').tagName).toBe('SUMMARY')
+  expect(groups()).toEqual(['epub'])
+  // a Slides video adds its group, in the groups' own order
+  choose('slides', 'mp4')
+  expect(groups()).toEqual(['video', 'epub'])
+  expect(settings()!.open).toBe(false)
+  choose('docs', 'pdf')
+  choose('slides', 'jpg')
+  expect(groups()).toEqual(['images'])
+})
+
+it("Settings starts at each group's defaults and passes the chosen values to the run", async () => {
+  const target = show()
+  await add(target, 'report.docx', 'deck.pptx', 'scan.pdf')
+  const choose = (category: string, ext: string) => {
+    const menu = target.querySelector<HTMLSelectElement>(`[data-convert-target="${category}"]`)!
+    menu.value = ext
+    fireEvent.change(menu)
+    flushSync()
+  }
+  choose('docs', 'epub')
+  choose('slides', 'gif')
+  choose('pdf', 'jpg')
+  const settings = target.querySelector<HTMLDetailsElement>('[data-convert-settings]')!
+  settings.open = true
+  flushSync()
+  const field = <T extends HTMLElement>(name: string) =>
+    target.querySelector<T>(`[data-convert-setting="${name}"]`)!
+  // each prefilled with its start value (EXPORT_OPTIONS)
+  expect(values(field<HTMLSelectElement>('gif.width'))).toEqual(['360', '480', '720'])
+  expect(field<HTMLSelectElement>('gif.width').value).toBe('720')
+  expect(field<HTMLSelectElement>('gif.fps').value).toBe('15')
+  expect(field<HTMLInputElement>('images.quality').value).toBe('92')
+  expect(field<HTMLSelectElement>('images.scale').value).toBe('2')
+  expect(field<HTMLInputElement>('epub.toc').checked).toBe(true)
+  expect(target.querySelector('[data-convert-setting^="video."]')).toBeNull()
+  // changed values go to the run
+  const width = field<HTMLSelectElement>('gif.width')
+  width.value = '360'
+  fireEvent.change(width)
+  const quality = field<HTMLInputElement>('images.quality')
+  quality.value = '70'
+  fireEvent.input(quality)
+  fireEvent.click(field<HTMLInputElement>('epub.toc'))
+  flushSync()
+  fireEvent.click(target.querySelector('[data-convert-run]')!)
+  await vi.waitFor(() => expect(engine.convertFiles).toHaveBeenCalled())
+  expect(vi.mocked(engine.convertFiles).mock.calls[0]![1].settings).toEqual({
+    export: {
+      gif: { width: 360, fps: 15 },
+      images: { quality: 70, scale: 2 },
+      epub: { toc: false },
+    },
+  })
+  // a video starts at 1080p, 30 fps and high quality
+  choose('slides', 'mp4')
+  expect(field<HTMLSelectElement>('video.resolution').value).toBe('1080')
+  expect(field<HTMLSelectElement>('video.fps').value).toBe('30')
+  expect(field<HTMLSelectElement>('video.videoQuality').value).toBe('high')
+})

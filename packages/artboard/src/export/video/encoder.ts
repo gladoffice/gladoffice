@@ -9,6 +9,7 @@
 import { GIFEncoder, applyPalette, quantize } from 'gifenc'
 
 import { RATE, mixWindow, type AudioJob } from './audio-mix'
+import type { VideoQuality } from '@gladoffice/platform/export-settings'
 
 export type Container = 'mp4' | 'webm'
 export type VideoCodecId = 'avc' | 'vp9' | 'av1' | 'vp8'
@@ -158,6 +159,7 @@ export async function webCodecsSink(
   choice: Extract<EncoderChoice, { kind: 'webcodecs' }>,
   fps: number,
   audio?: AudioJob,
+  quality: VideoQuality = 'high',
 ): Promise<FrameSink> {
   const {
     AudioSample,
@@ -167,8 +169,13 @@ export async function webCodecsSink(
     Mp4OutputFormat,
     Output,
     QUALITY_HIGH,
+    QUALITY_MEDIUM,
+    QUALITY_VERY_HIGH,
     WebMOutputFormat,
   } = await import('./media')
+  const bitrate = { medium: QUALITY_MEDIUM, high: QUALITY_HIGH, 'very-high': QUALITY_VERY_HIGH }[
+    quality
+  ]
   const format =
     choice.container === 'mp4'
       ? new Mp4OutputFormat({ fastStart: 'in-memory' })
@@ -177,7 +184,7 @@ export async function webCodecsSink(
   const output = new Output({ format, target })
   const source = new CanvasSource(canvas, {
     codec: choice.codec,
-    bitrate: QUALITY_HIGH,
+    bitrate,
     // a key frame a second: players seek quickly, the file grows a little
     keyFrameInterval: 1,
     latencyMode: 'quality',
