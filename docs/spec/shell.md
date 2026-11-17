@@ -2800,7 +2800,16 @@ it starts with Open and Open with.
    (`categoryGalleryRoute`); in 3D, its sample scene list. The SVG Vector editor has
    **New from asset…** in its place (the file-menu offer's `fromAsset`): the SVG assets
    dialog, whose choice opens in a new SVG tab ([svg-editor.md](svg-editor.md), SVG assets;
-   owner decision, 2026-11-14).
+   owner decision, 2026-11-14). The Image editor has **New from image library…** there
+   (owner decision, 2026-11-17): the image library picker, whose choice opens as a new
+   image in a new tab; it replaces the former "Open from image library" elsewhere in the
+   Image editor. Both ride the same file-menu offer, not a second mechanism.
+
+   The rule (owner decision, 2026-11-17): **New from X…** makes a new document and lives
+   in the File menu, directly under New; **Insert** adds to the current document and lives
+   in the editor (Image's Insert from image library, SVG's assets in insert mode, Audio's
+   Sound effects). Acceptance: `File lists New, then New from X…, then New from template…`
+   (`packages/ui/tests/file-menu.test.ts`).
 3. **Open…**, then **Open with**, a submenu, for a document whose format more than one
    editor opens: each of those editors by its kind name (`label_<kind>`), the current one
    checked. Choosing another reopens the document there in the same place (asking about
@@ -2996,6 +3005,18 @@ the editor's own menus and toolbar buttons, all in one row. The pieces are share
   (label, shortcut, disabled, checked, danger, separator) with this behaviour; an editor
   with a row the list cannot express (Image's Feather field) uses the same classes in its
   own markup.
+- **Library button** (owner decision, 2026-11-17): right after Quick access, Music, Image,
+  SVG and Audio show one button that opens their library to insert from it, drawn by the
+  shared `packages/ui/src/svelte/LibraryButton.svelte`: a 16 px stroked icon of one family
+  (Music's library icon is the reference), a short label beside it (hidden at 760 px and
+  narrower, where the name stays its accessible name), and a tooltip. Music: **Library**
+  (the music library; unchanged look); Image: **Image library** (the image library picker in
+  insert mode); SVG: **Assets** (the SVG assets picker in insert mode); Audio: **Sound
+  effects** (the built-in sound effects at the playhead; Audio's former Sound effects
+  button moves here, Import audio stays). Acceptance: `the library button shows its icon,
+  short label and tooltip` (`packages/ui/tests/library-button.test.ts`) and `<editor>: the
+  library button sits right after quick access` (`e2e/web/quick-access.spec.ts`, Image,
+  SVG, Audio and Music).
 - Each editor keeps its kind colour (`--accent`, or `--tool-accent` where the editor uses
   `--accent` for something else); colours come only from the theme tokens, light and dark;
   the row mirrors in right-to-left languages.
