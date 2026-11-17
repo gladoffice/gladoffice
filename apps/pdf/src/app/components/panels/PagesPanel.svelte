@@ -212,12 +212,10 @@
     transition-property: opacity;
     transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
     transition-duration: 150ms;
-    outline-style: none;
   }
 
   .insert:focus-visible {
     opacity: 100%;
-    box-shadow: 0 0 0 2px var(--accent);
   }
 
   @media (hover: none) {

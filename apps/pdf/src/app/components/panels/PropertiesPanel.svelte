@@ -234,12 +234,6 @@
     border-radius: 0.25rem;
   }
 
-  .toggle:focus-visible {
-    outline-style: solid;
-    outline-width: 2px;
-    outline-offset: -2px;
-  }
-
   @media (width >= 40rem) {
     .toggle {
       display: none;

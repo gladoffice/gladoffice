@@ -584,11 +584,6 @@
   button[aria-selected='true'] {
     background: var(--active-bg);
   }
-  button:focus-visible,
-  select:focus-visible {
-    outline: 2px solid var(--color-border-brand);
-    outline-offset: 1px;
-  }
   button:disabled,
   select:disabled {
     color: var(--text-muted);

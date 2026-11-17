@@ -2663,6 +2663,22 @@ Acceptance:
 - `artboard dark chrome uses the neutral greys` (`packages/artboard/src/theme.test.ts`):
   every var() in the artboard theme falls back to its shared token's value, so the
   greys hold where tokens.css is not loaded (dev harness, print and audience windows).
+- The Office family (`apps/docs/tests/ui-consistency.test.ts`,
+  `apps/sheets/tests/ui-consistency.test.ts`, `apps/pdf/tests/app/ui-consistency.test.ts`):
+  `the <editor> chrome uses the shared UI font`, `the <editor> chrome draws no focus ring
+  of its own` (Docs keeps the ring inset on its full-width navigation rows and draws it on
+  the visible part of its custom check boxes; PDF draws it inset on the page stage and the
+  sidebar's resize bar), `the <editor> dialogs fill their primary button with the kind
+  colour`, `the Sheets dialogs give their native controls the shared form look`, `no
+  blanket button rule reaches the File trigger or quick access` (Sheets) and `the PDF
+  menus take the shared menu look with a neutral hover`. The Docs page follows only an
+  explicit dark document theme or View › Dark Mode, never the UI theme (`Docs native theme
+  switching preserves authored content and serialized document parts`); the Sheets grid
+  paints its colours as they are over white paper while Univer's interface follows the
+  theme (`the grid paints its colours as they are in a dark interface`,
+  `apps/sheets/tests/light-canvas.test.ts`; `the grid shows white paper behind its
+  transparent cells in a dark interface`). Univer draws the formula bar's text field
+  through the same colour service, so it shows light as well.
 
 ## Stored data from older versions
 

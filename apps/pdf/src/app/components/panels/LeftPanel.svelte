@@ -94,11 +94,6 @@
     justify-content: center;
     border-radius: 0.25rem;
     color: var(--text-secondary);
-    outline-style: none;
-  }
-
-  .side-tab:focus-visible {
-    box-shadow: 0 0 0 2px var(--accent);
   }
 
   @media (hover: hover) {
@@ -111,13 +106,6 @@
     background-color: var(--surface);
     color: var(--accent-dark);
     box-shadow:
-      0 1px 3px 0 var(--pdf-black-10),
-      0 1px 2px -1px var(--pdf-black-10);
-  }
-
-  .active:focus-visible {
-    box-shadow:
-      0 0 0 2px var(--accent),
       0 1px 3px 0 var(--pdf-black-10),
       0 1px 2px -1px var(--pdf-black-10);
   }

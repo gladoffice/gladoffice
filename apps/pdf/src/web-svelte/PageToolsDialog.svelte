@@ -380,11 +380,12 @@
     background: var(--hover);
   }
   button.primary {
-    color: var(--color-btn-primary-text);
-    background: var(--color-btn-primary);
+    border-color: var(--accent);
+    color: var(--pdf-on-accent);
+    background: var(--accent);
   }
-  :is(button, input, select):focus-visible {
-    outline: 2px solid var(--color-border-brand);
-    outline-offset: 2px;
+  button.primary:hover {
+    border-color: var(--accent-dark);
+    background: var(--accent-dark);
   }
 </style>

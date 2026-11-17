@@ -15,7 +15,6 @@
      neutral gray, not the app's green-tinted surface hover */
   --ribbon-hover: var(--color-bg-subtle);
   --ribbon-active: #eaeaea;
-  --focus: rgb(33 115 70 / 24%);
   --radius-4: 4px;
   --radius-6: 6px;
   --radius-small: var(--radius-4);
@@ -29,7 +28,6 @@
   --sheets-statusbar-bg: #f3f4f6;
   --sheets-statusbar-border: #e1e4e8;
   --sheets-statusbar-hover: rgb(0 0 0 / 8%);
-  --sheets-focus-ring: rgb(35 36 37 / 20%);
   --sheets-scroll-thumb: rgb(0 0 0 / 25%);
   --sheets-member-bg: #f6f8f7;
   --sheets-member-ink: #5c6660;
@@ -79,14 +77,8 @@
   --sheets-shadow-slicer: 0 6px 18px rgb(15 40 30 / 14%);
   --app-toast-shadow: 0 4px 16px rgb(0 0 0 / 18%);
 
-  /* Same stack as docs/slides — an Inter fallback here made ribbon labels
-     render in a different face than the other apps on machines with Inter */
-  font-family:
-    'Segoe UI',
-    -apple-system,
-    BlinkMacSystemFont,
-    var(--ui-cjk),
-    sans-serif;
+  /* the suite's one UI font (docs/spec/shell.md, UI consistency); cells keep their own */
+  font-family: var(--font-ui);
   color: var(--text);
   background: var(--surface);
   font-synthesis: none;
@@ -99,14 +91,12 @@
   --surface-hover: #333;
   --ribbon-hover: #333;
   --ribbon-active: #454545;
-  --focus: rgb(52 168 83 / 40%);
   --shadow-panel: 0 8px 24px rgb(0 0 0 / 45%);
   --sheets-error: #e57373;
   --sheets-ai-error: #f28b82;
   --sheets-statusbar-bg: #252525;
   --sheets-statusbar-border: #3a3a3a;
   --sheets-statusbar-hover: rgb(255 255 255 / 10%);
-  --sheets-focus-ring: rgb(228 228 228 / 25%);
   --sheets-scroll-thumb: rgb(255 255 255 / 28%);
   --sheets-member-bg: #2f2f2f;
   --sheets-member-ink: #a9b2ac;
@@ -124,14 +114,12 @@
     --surface-hover: #333;
     --ribbon-hover: #333;
     --ribbon-active: #454545;
-    --focus: rgb(52 168 83 / 40%);
     --shadow-panel: 0 8px 24px rgb(0 0 0 / 45%);
     --sheets-error: #e57373;
     --sheets-ai-error: #f28b82;
     --sheets-statusbar-bg: #252525;
     --sheets-statusbar-border: #3a3a3a;
     --sheets-statusbar-hover: rgb(255 255 255 / 10%);
-    --sheets-focus-ring: rgb(228 228 228 / 25%);
     --sheets-scroll-thumb: rgb(255 255 255 / 28%);
     --sheets-member-bg: #2f2f2f;
     --sheets-member-ink: #a9b2ac;
@@ -140,24 +128,6 @@
     --sheets-validation-prompt-ink: #f2ecd0;
     --sheets-validation-prompt-shadow: rgb(0 0 0 / 45%);
   }
-}
-
-/* UI CJK fonts per language (documentElement.lang is set at bootstrap and on switch);
- * the zh expansion must keep the historical stack byte-identical */
-:root {
-  --ui-cjk: 'PingFang SC', 'Microsoft YaHei';
-}
-
-:root:lang(ja) {
-  --ui-cjk: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic UI', 'Yu Gothic', 'Meiryo';
-}
-
-:root:lang(ko) {
-  --ui-cjk: 'Apple SD Gothic Neo', 'Malgun Gothic';
-}
-
-:root:lang(zh-TW) {
-  --ui-cjk: 'PingFang TC', 'Microsoft JhengHei';
 }
 
 /* Cell-content font aliases (document data, theme-independent): without these,
@@ -293,7 +263,10 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* form controls never fall back to the browser's own font (shell.md, UI consistency) */
 button,
+input,
+select,
 textarea {
   font: inherit;
 }
@@ -302,13 +275,8 @@ button {
   cursor: pointer;
 }
 
-button:focus-visible,
-textarea:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 3px var(--focus);
-}
-
-button:active:not(:disabled) {
+/* the shared File trigger and quick-access buttons keep their own look (shell.md) */
+button:active:not(:disabled, .gladoffice-file-menu-trigger, .gladoffice-quick-access-button) {
   filter: brightness(0.92);
 }
 
@@ -1527,12 +1495,6 @@ button.check-item:hover {
 .status-icon-btn[aria-checked='true'] {
   background: var(--accent-soft);
   color: var(--accent);
-}
-
-.status-icon-btn:focus-visible,
-.status-zoom-percent:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: -2px;
 }
 
 .status-zoom {
@@ -3258,7 +3220,7 @@ textarea:focus {
   gap: 8px;
 }
 
-/* Modal footer buttons: secondary = bg-subtle, primary = black (#232425) */
+/* Modal footer buttons: secondary = bg-subtle, primary = the kind colour (shell.md, UI consistency) */
 .dialog-actions button,
 .select-data-actions button {
   display: inline-flex;
@@ -3290,26 +3252,20 @@ textarea:focus {
   transform: scale(0.98);
 }
 
-.dialog-actions button:focus-visible,
-.select-data-actions button:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 3px var(--sheets-focus-ring);
-}
-
 .dialog-actions button.primary,
 .dialog-actions .primary-action,
 .select-data-actions button.primary {
-  border-color: var(--color-btn-primary);
-  background: var(--color-btn-primary);
-  color: var(--color-btn-primary-text);
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--sheets-on-accent);
 }
 
 .dialog-actions button.primary:hover:not(:disabled),
 .dialog-actions .primary-action:hover:not(:disabled),
 .select-data-actions button.primary:hover:not(:disabled) {
-  border-color: var(--color-btn-primary-hover);
-  background: var(--color-btn-primary-hover);
-  color: var(--color-btn-primary-text);
+  border-color: var(--accent-dark);
+  background: var(--accent-dark);
+  color: var(--sheets-on-accent);
 }
 
 .dialog-actions button {
@@ -4363,6 +4319,13 @@ textarea:focus {
 
 /* View > Formula Bar toggle: an app-level setting (not in the file), hiding
    Univer's formula-bar row; the flex workbench reflows the grid below. */
+/* The grid is white paper in both themes (shell.md, UI consistency; light-canvas.ts paints
+   its colours as they are): the canvas leaves empty cells transparent over this section,
+   which Univer's dark mode fills with its own grey. */
+#univer-container section:has(> canvas[data-u-comp='render-canvas']) {
+  background-color: var(--sheets-paper) !important;
+}
+
 #univer-container.formula-bar-hidden [data-u-comp='formula-bar'] {
   display: none;
 }
@@ -4697,9 +4660,7 @@ body > div:has([data-u-comp='find-replace-dialog']) {
   background: var(--surface);
   color: var(--text);
   box-shadow: var(--shadow-menu);
-  font:
-    13px/1.5 system-ui,
-    sans-serif;
+  font: 13px/1.5 var(--font-ui);
 }
 .sheets-conversion p {
   flex: 1;

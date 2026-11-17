@@ -111,11 +111,6 @@
     padding-inline: 0.5rem;
     font-size: 12px;
     color: var(--text);
-    outline-style: none;
-  }
-
-  .font-family:focus-visible {
-    box-shadow: 0 0 0 2px var(--accent);
   }
 
   .font-name {
@@ -131,14 +126,10 @@
     margin: 0;
     width: 280px;
     overflow: hidden;
-    border-radius: var(--radius-md);
-    border-style: solid;
-    border-width: 1px;
-    border-color: var(--border);
+    border-radius: 8px;
+    border: 1px solid var(--border);
     background-color: var(--surface);
     padding: 0;
-    box-shadow:
-      0 20px 25px -5px var(--pdf-black-10),
-      0 8px 10px -6px var(--pdf-black-10);
+    box-shadow: var(--shadow-menu);
   }
 </style>
