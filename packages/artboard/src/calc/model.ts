@@ -9,7 +9,6 @@ import type {
   ArtboardDocument,
   CanvasElement,
   FormControlElement,
-  Page,
   TextCalc,
   TextElement,
 } from '../types'
@@ -29,7 +28,7 @@ export const CALC_FUNCTIONS: ReadonlySet<string> = new Set([
 ])
 
 /** an input name: a letter or `_`, then letters, digits or `_` */
-export const INPUT_NAME = /^[A-Za-z_][A-Za-z0-9_]{0,63}$/
+const INPUT_NAME = /^[A-Za-z_][A-Za-z0-9_]{0,63}$/
 
 /** digits after the point a result may show */
 export const MAX_DECIMALS = 10
@@ -53,15 +52,6 @@ export function hasResults(doc: Pick<ArtboardDocument, 'pages'>): boolean {
     if (found) return true
   }
   return false
-}
-
-/** whether a page has a number input or a calculated result (the show makes it live) */
-export function pageIsInteractive(page: Page): boolean {
-  let found = false
-  forEachElement(page, (el) => {
-    if (!found && (isResult(el) || isNumberInput(el))) found = true
-  })
-  return found
 }
 
 /** the document's number inputs, in page order; the first of a repeated name wins */
