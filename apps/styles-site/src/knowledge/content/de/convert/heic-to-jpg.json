@@ -1,8 +1,8 @@
 {
   "title": "HEIC kostenlos in JPG umwandeln, ohne Upload | GladOffice",
-  "description": "Wandle iPhone-HEIC-Fotos auf deinem Gerät in JPG um. Kostenlos, ohne Upload und Konto. Volle Auflösung bleibt erhalten. Schritte und Browserunterstützung.",
+  "description": "Wandeln Sie iPhone-HEIC-Fotos lokal in JPG um. Gratis, ohne Upload oder Konto. Volle Auflösung bleibt erhalten. Schritte und Browserunterstützung.",
   "h1": "HEIC in JPG umwandeln",
-  "lead": "**Bilder umwandeln.** Erstelle aus iPhone-Fotos JPG-Dateien, die überall öffnen: in Windows, auf Websites, in E-Mails und älteren Apps.",
+  "lead": "**Bilder umwandeln.** Erstellen Sie aus iPhone-Fotos JPG-Dateien, die überall öffnen: in Windows, auf Websites, in E-Mails und älteren Apps.",
   "app": "image",
   "why": {
     "h2": "Warum HEIC umwandeln?",
@@ -11,15 +11,15 @@
   "steps": [
     {
       "title": "HEIC-Foto öffnen",
-      "text": "Klicke hier auf **Bild öffnen**, wähle **Datei › Öffnen** oder ziehe die `.heic`-Datei auf die Seite. Du kannst sie zuerst drehen, zuschneiden oder retuschieren."
+      "text": "Klicken Sie hier auf **Bild öffnen**, wählen Sie **Datei › Öffnen…** oder ziehen Sie die `.heic`-Datei auf die Seite. Sie können sie zuerst drehen, zuschneiden oder retuschieren."
     },
     {
       "title": "Als JPEG speichern",
-      "text": "Wähle **Datei › Speichern unter…** und unter **Dateityp** **JPEG-Bild (.jpg)**. Der Dialog **Qualität** zeigt einen Regler von 1 bis 100, anfangs 90, und die entstehende Dateigröße. Klicke auf **OK**. Einfaches **Speichern** schreibt bei HEIC ein PNG; nutze daher Speichern unter."
+      "text": "Wählen Sie **Datei › Speichern unter…** und unter **Dateityp** **JPEG-Bild (.jpg)**. Der Dialog **Qualität** zeigt einen Regler von 1 bis 100, anfangs 90, und die entstehende Dateigröße. Klicken Sie auf **OK**. Einfaches **Speichern** schreibt bei HEIC ein PNG; nutzen Sie daher Speichern unter…."
     },
     {
       "title": "Speicherort wählen",
-      "text": "Dein Browser fragt nach einem Ordner oder lädt die Datei herunter."
+      "text": "Ihr Browser fragt nach einem Ordner oder lädt die Datei herunter."
     }
   ],
   "kept": [
@@ -30,12 +30,12 @@
       "text": "**Ausrichtung**: Die in HEIC gespeicherte Drehung und Spiegelung werden angewandt, damit das Foto überall richtig ausgerichtet ist."
     },
     {
-      "text": "**Dein Original**: HEIC bleibt unverändert; Speichern unter schreibt eine neue Datei."
+      "text": "**Ihr Original**: HEIC bleibt unverändert; Speichern unter… schreibt eine neue Datei."
     }
   ],
   "changes": [
     {
-      "text": "**Qualität**: JPEG ist verlustbehaftet. Der Qualitätsdialog beginnt bei 90, wo der Verlust kaum sichtbar ist. Verringere den Wert für eine kleinere Datei."
+      "text": "**Qualität**: JPEG ist verlustbehaftet. Der Qualitätsdialog beginnt bei 90, wo der Verlust kaum sichtbar ist. Verringern Sie den Wert für eine kleinere Datei."
     },
     {
       "text": "**Live-Photo-Bewegung, Serienbilder und Tiefe** bleiben nicht erhalten. Nur das Hauptstandbild wird umgewandelt."
@@ -46,14 +46,14 @@
       "h2": "Welche Browser HEIC öffnen",
       "paragraphs": [
         "Um ohne patentierten oder LGPL-Code auszukommen, decodiert GladOffice HEIC mit dem vorhandenen Browser- oder Systemdecoder. Safari öffnet HEIC. Chrome und Edge unter Windows und macOS nutzen die HEVC-Unterstützung des Systems. Firefox und die meisten Linux-Systeme können es nicht.",
-        "Kann dein Browser das Foto nicht decodieren, meldet GladOffice: „Öffne das Bild in Safari oder in Chrome oder Edge unter Windows oder macOS.“"
+        "Kann Ihr Browser das Foto nicht dekodieren, meldet GladOffice: „Öffne das Bild in Safari oder in Chrome oder Edge unter Windows oder macOS.“"
       ]
     }
   ],
   "faq": [
     {
       "q": "Wie verhindere ich HEIC-Fotos auf meinem iPhone?",
-      "a": "Öffne auf dem iPhone Einstellungen › Kamera › Formate und wähle **Maximale Kompatibilität**. Neue Fotos werden dann als JPG aufgenommen."
+      "a": "Öffnen Sie auf dem iPhone Einstellungen › Kamera › Formate und wählen Sie **Maximale Kompatibilität**. Neue Fotos werden dann als JPG aufgenommen."
     }
   ],
   "related": [

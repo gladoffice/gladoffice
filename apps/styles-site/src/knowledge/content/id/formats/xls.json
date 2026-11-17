@@ -59,7 +59,7 @@
   "apps": [
     {
       "app": "sheet",
-      "text": "Membuka dan menyimpan `.xls` melalui konverter dokumen, menyimpannya sebagai `.xlsx`, `.ods`, atau JSON lewat Berkas › Simpan Sebagai…, serta mengekspor lembar aktif sebagai PDF, CSV, atau TSV."
+      "text": "Membuka dan menyimpan `.xls` melalui konverter dokumen, menyimpannya sebagai `.xlsx`, `.ods`, atau JSON lewat File › Simpan Sebagai…, serta mengekspor lembar aktif sebagai PDF, CSV, atau TSV."
     }
   ],
   "compare": {

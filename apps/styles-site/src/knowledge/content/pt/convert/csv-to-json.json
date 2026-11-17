@@ -15,7 +15,7 @@
     },
     {
       "title": "Salve como JSON",
-      "text": "Escolha Arquivo › Salvar como… e **JSON (.json)** na lista **Tipo**."
+      "text": "Escolha Arquivo › Salvar Como… e **JSON (.json)** na lista **Salvar como tipo**."
     },
     {
       "title": "Escolha onde salvar",
@@ -54,7 +54,7 @@
     {
       "h2": "Outra forma: Código e texto",
       "paragraphs": [
-        "Você também pode converter o próprio texto. Escolha Arquivo › Abrir com › Código e texto, depois Arquivo › Salvar como… e **JSON (.json)**. Código e texto também oferece YAML e XML.",
+        "Você também pode converter o próprio texto. Escolha Arquivo › Abrir com › Código e texto, depois Arquivo › Salvar Como… e **JSON (.json)**. Código e texto também oferece YAML e XML.",
         "O resultado difere em detalhes. Código e texto grava célula vazia como `null` em vez de omitir e lê `true` e `false` como booleanos JSON. Exige vírgulas como delimitador e lê toda célula semelhante a número como número, então um identificador de 16 dígitos ou mais perde os últimos dígitos. Códigos com zeros iniciais permanecem texto em ambos."
       ]
     }

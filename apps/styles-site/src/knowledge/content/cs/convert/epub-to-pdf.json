@@ -1,8 +1,8 @@
 {
   "title": "EPUB na PDF zdarma, bez nahrávání | GladOffice",
-  "description": "Převeď EPUB na PDF na vlastním zařízení: stránky A5, označitelný text, kapitoly na nových stránkách. Zdarma, bez nahrávání a účtu, i offline.",
+  "description": "Převeďte EPUB na PDF na vlastním zařízení: stránky A5, označitelný text, kapitoly na nových stránkách. Zdarma, bez nahrávání a účtu, i offline.",
   "h1": "Převod EPUB na PDF",
-  "lead": "Převeď EPUB na PDF s pevnými stránkami A5, které se všude stejně otevřou a vytisknou. Text zůstane skutečný, označitelný a prohledávatelný.",
+  "lead": "Převeďte EPUB na PDF s pevnými stránkami A5, které se všude stejně otevřou a vytisknou. Text zůstane skutečný, označitelný a prohledávatelný.",
   "app": "ebook",
   "why": {
     "h2": "Proč převádět EPUB na PDF",
@@ -10,16 +10,16 @@
   },
   "steps": [
     {
-      "title": "Vyber EPUB",
-      "text": "Stiskni **Otevřít E-knihu** na této stránce a vyber `.epub`, nebo jej přetáhni do okna GladOffice."
+      "title": "Vyberte EPUB",
+      "text": "Stiskněte **Otevřít E-knihu** na této stránce a vyberte `.epub`, nebo jej přetáhněte do okna GladOffice."
     },
     {
-      "title": "Ulož jako PDF",
-      "text": "Zvol Soubor › Uložit jako a vyber **Dokument PDF (.pdf)**. Stránky se rozvrhují postupně; dlouhá kniha chvíli trvá."
+      "title": "Uložte jako PDF",
+      "text": "Zvolte Soubor › Uložit jako… a vyberte **Dokument PDF (.pdf)**. Stránky se rozvrhují postupně; dlouhá kniha chvíli trvá."
     },
     {
-      "title": "Vyber místo uložení",
-      "text": "Ulož PDF."
+      "title": "Vyberte místo uložení",
+      "text": "Uložte PDF."
     }
   ],
   "kept": [
@@ -27,7 +27,7 @@
       "text": "Všechny kapitoly v pořadí, každá začíná na nové stránce."
     },
     {
-      "text": "Slova jako skutečný text, který můžeš označit, kopírovat a hledat."
+      "text": "Slova jako skutečný text, který můžete označit, kopírovat a hledat."
     },
     {
       "text": "Nadpisy, odstavce, seznamy, tabulky, tučné písmo a kurzíva."

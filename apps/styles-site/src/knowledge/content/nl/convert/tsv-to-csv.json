@@ -46,7 +46,7 @@
   "faq": [
     {
       "q": "Mijn bestand is een tabgescheiden .txt. Hoe zet ik die om?",
-      "a": "Hernoem het zodat het eindigt op `.tsv` en open het daarna. Een `.txt`-bestand opent in [Code & tekst](apps/text) als platte tekst, niet als tabel."
+      "a": "Hernoem het zodat het eindigt op `.tsv` en open het daarna. Een `.txt`-bestand opent in [Code en tekst](apps/text) als platte tekst, niet als tabel."
     },
     {
       "q": "Kan ik de gegevens vóór het omzetten opschonen?",

@@ -1,25 +1,25 @@
 {
   "title": "Excel XLSX do PDF zdarma, s označitelným textem | GladOffice",
-  "description": "Exportuj list Excelu do PDF v prohlížeči. Oblast tisku, názvy, záhlaví a měřítko se zachovají, prohledávatelný text a vložená písma. Bez nahrávání.",
+  "description": "Exportujte list Excelu do PDF v prohlížeči. Oblast tisku, názvy, záhlaví a měřítko se zachovají, prohledávatelný text a vložená písma. Bez nahrávání.",
   "h1": "Převést Excel do PDF",
-  "lead": "Převeď list sešitu `.xlsx` na PDF rozvržené jako pro tisk. Text v PDF je skutečný text, který můžeš označovat a hledat.",
+  "lead": "Převeďte list sešitu `.xlsx` na PDF rozvržené jako pro tisk. Text v PDF je skutečný text, který můžete označovat a hledat.",
   "app": "sheet",
   "why": {
     "h2": "Proč převést tabulku do PDF",
-    "text": "PDF vypadá stejně na každé obrazovce i tiskárně a nelze ho omylem změnit. Zprávy, faktury a ceníky se obvykle posílají jako PDF, aby čtenář nepotřeboval Excel a viděl stránky podle tvého rozvržení."
+    "text": "PDF vypadá stejně na každé obrazovce i tiskárně a nelze ho omylem změnit. Zprávy, faktury a ceníky se obvykle posílají jako PDF, aby čtenář nepotřeboval Excel a viděl stránky podle vašeho rozvržení."
   },
   "steps": [
     {
-      "title": "Otevři sešit",
-      "text": "Na této stránce stiskni **Otevřít Tabulku** a zvol Soubor › Otevřít…, nebo přetáhni soubor `.xlsx` do okna a klikni na kartu požadovaného listu."
+      "title": "Otevřete sešit",
+      "text": "Na této stránce stiskněte **Otevřít Tabulku** a zvolte Soubor › Otevřít…, nebo přetáhněte soubor `.xlsx` do okna a klikněte na kartu požadovaného listu."
     },
     {
-      "title": "Nastav stránky",
-      "text": "Na kartě Rozložení stránky zkontroluj Orientaci, Velikost, Okraje, Oblast tisku a Přizpůsobit měřítko. Použije se původní nastavení stránky sešitu beze změny."
+      "title": "Nastavte stránky",
+      "text": "Na kartě Rozložení stránky zkontrolujte Orientaci, Velikost, Okraje, Oblast tisku a Přizpůsobit měřítko. Použije se původní nastavení stránky sešitu beze změny."
     },
     {
-      "title": "Exportuj PDF",
-      "text": "Zvol Soubor › Exportovat PDF… a vyber, kam soubor uložit."
+      "title": "Exportujte PDF",
+      "text": "Zvolte Soubor › Exportovat PDF… a vyberte, kam soubor uložit."
     }
   ],
   "kept": [
@@ -61,18 +61,18 @@
       "h2": "Jak se rozdělují stránky",
       "paragraphs": [
         "Řádky se mezi stránky nikdy nerozdělují. Sloupce, které se nevejdou na šířku stránky, přejdou na další stránky, nejprve dolů a potom doprava, jak Excel tiskne ve výchozím nastavení. Každá oblast tisku začíná novou stránku.",
-        "Chceš-li široký list vměstnat na méně stránek, nastav Rozložení stránky › Přizpůsobit měřítko › Šířka na 1 stránku nebo přepni Orientaci na Na šířku."
+        "Chcete-li široký list vměstnat na méně stránek, nastavte Rozložení stránky › Přizpůsobit měřítko › Šířka na 1 stránku nebo přepněte Orientaci na Na šířku."
       ]
     }
   ],
   "faq": [
     {
       "q": "Jak dostanu všechny listy sešitu do jednoho PDF?",
-      "a": "Exportuj každý list přes Soubor › Exportovat PDF… a potom soubory spoj pomocí Sloučit soubory v [aplikaci PDF](apps/pdf). Aplikace PDF také přijímá soubory `.xlsx` přímo a převádí je stejným způsobem."
+      "a": "Exportujte každý list přes Soubor › Exportovat PDF… a potom soubory spojte pomocí Sloučit soubory v [aplikaci PDF](apps/pdf). Aplikace PDF také přijímá soubory `.xlsx` přímo a převádí je stejným způsobem."
     },
     {
       "q": "Jakou velikost papíru PDF používá?",
-      "a": "Tu nastavenou v sešitu. Sešit bez velikosti papíru používá A4 na výšku při 100 %. Změň ji přes Rozložení stránky › Velikost."
+      "a": "Tu nastavenou v sešitu. Sešit bez velikosti papíru používá A4 na výšku při 100 %. Změňte ji přes Rozložení stránky › Velikost."
     }
   ],
   "related": [

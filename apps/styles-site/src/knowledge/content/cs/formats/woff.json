@@ -1,6 +1,6 @@
 {
   "title": "Soubor WOFF: co to je, otevření a převod | GladOffice",
-  "description": "WOFF je první webový formát písem: TrueType či OpenType s tabulkami komprimovanými zlib. Otevři WOFF zdarma v prohlížeči a převeď na TTF či WOFF2.",
+  "description": "WOFF je první webový formát písem: TrueType či OpenType s tabulkami komprimovanými zlib. Otevřete WOFF zdarma v prohlížeči a převeďte na TTF či WOFF2.",
   "h1": "WOFF",
   "name": "Web Open Font Format 1.0",
   "lead": "Soubor WOFF je písmo TrueType nebo OpenType zabalené pro web, každá tabulka komprimovaná zlib. Weby ho načítají pomocí `@font-face`; počítače ho neinstalují.",

@@ -43,12 +43,12 @@
     {
       "glyph": "piano",
       "title": "85 instrumenten, gespeeld in de browser",
-      "text": "Elk spoor kiest een instrument en kan klank, niveau, panorama en galm wijzigen. De concertvleugel en veel akoestische klanken worden opgebouwd uit geanalyseerde opnamen; er worden geen audiobestanden gedownload om ze te spelen."
+      "text": "Kies per spoor een instrument en pas klank, niveau, pan en galm aan. De concertvleugel en veel akoestische klanken worden opgebouwd uit geanalyseerde opnamen; er worden geen audiobestanden gedownload om ze te spelen."
     },
     {
       "glyph": "repeat",
-      "title": "Herhalingen, uitgangen en sprongen",
-      "text": "De partituur bewaart herhalingstekens, eerste en tweede uitgangen, D.C., D.S., segno en coda zoals geschreven. Het afspelen volgt ze en **Herhalen** herhaalt de geselecteerde maten."
+      "title": "Herhalingen, volta’s en sprongen",
+      "text": "De partituur bewaart herhalingstekens, eerste en tweede volta’s, D.C., D.S., segno en coda zoals geschreven. Het afspelen volgt ze en **Herhalen** herhaalt de geselecteerde maten."
     },
     {
       "glyph": "music-4",
@@ -58,17 +58,17 @@
     {
       "glyph": "arrow-up-down",
       "title": "Transponeren en toonsoort wijzigen",
-      "text": "**Transponeren** verplaatst het hele stuk of de selectie met elk interval tot een octaaf. Stukinstellingen wijzigen toonsoort, maatsoort en opmaat en voegen toonsoort-, maatsoort- en tempowijzigingen toe bij een opgegeven maat."
+      "text": "**Transponeren** verplaatst het hele stuk of de selectie met elk interval tot een octaaf. Nummerinstellingen wijzigen toonsoort, maatsoort en opmaat en voegen toonsoort-, maatsoort- en tempowijzigingen toe bij een opgegeven maat."
     },
     {
       "glyph": "metronome",
-      "title": "Metronoom en aftellen",
-      "text": "Een metronoom tikt elke tel terwijl het stuk speelt en een aftelling van één of twee maten klinkt vóór de start."
+      "title": "Metronoom en inteller",
+      "text": "Een metronoom tikt elke tel terwijl het stuk speelt en een inteller van één of twee maten klinkt vóór de start."
     },
     {
       "glyph": "keyboard",
-      "title": "Pianoklavier op het scherm",
-      "text": "Toon een klavier onder de partituur en klik op een toets om die noot te schrijven. Shift en klikken voegt de noot toe aan een akkoord."
+      "title": "Pianotoetsenbord op het scherm",
+      "text": "Toon een pianotoetsenbord onder de partituur en klik op een toets om die noot te schrijven. Shift en klikken voegt de noot toe aan een akkoord."
     },
     {
       "glyph": "library",
@@ -90,8 +90,8 @@
     {
       "h2": "Andere notatiebestanden openen",
       "paragraphs": [
-        "Wanneer je MusicXML, MIDI of ABC opent, zet de app het om naar de eigen partituur en toont een **Omzettingsrapport** van alles wat niet exact kon worden overgenomen, per partij en maat. Noten worden nooit verzonnen of gecorrigeerd.",
-        "Een gewoon `.xml`-bestand opent vanaf de startpagina in de app Code & tekst. Gebruik Bestand › Importeren… in Muziek & bladmuziek om een MusicXML-bestand met de extensie `.xml` te openen."
+        "Wanneer je MusicXML, MIDI of ABC opent, zet de app het om naar de eigen partituur en toont een **Conversierapport** van alles wat niet exact kon worden overgenomen, per partij en maat. Noten worden nooit verzonnen of gecorrigeerd.",
+        "Een gewoon `.xml`-bestand opent vanaf de startpagina in de app Code en tekst. Gebruik Bestand › Importeren… in Muziek en partituren om een MusicXML-bestand met de extensie `.xml` te openen."
       ]
     },
     {

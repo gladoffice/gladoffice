@@ -107,7 +107,7 @@
   "faq": [
     {
       "q": "Co dzieje się z M4A Apple Lossless przy zapisie?",
-      "a": "Tam, gdzie przeglądarka go otwiera i koduje AAC, Zapisz zapisuje go z powrotem jako stratny AAC; tam, gdzie nie koduje AAC, Zapisz tworzy WAV o tej samej nazwie. Wybierz Plik › Zapisz jako i FLAC lub WAV, aby zachować bezstratność."
+      "a": "Tam, gdzie przeglądarka go otwiera i koduje AAC, Zapisz zapisuje go z powrotem jako stratny AAC; tam, gdzie nie koduje AAC, Zapisz tworzy WAV o tej samej nazwie. Wybierz Plik › Zapisz jako… i FLAC lub WAV, aby zachować bezstratność."
     },
     {
       "q": "Czy okładka i tagi są zachowywane?",

@@ -53,7 +53,7 @@
     {
       "h2": "먼저 문서로 편집하기",
       "paragraphs": [
-        "Word 파일을 저장하기 전에 레이아웃을 바꾸려면 파일 › 연결 앱 › 문서로 Markdown을 여세요. [문서 앱](apps/doc)이 서식 있는 문서로 표시합니다. 파일 › 다른 이름으로 저장… › Word 문서(.docx)는 DOCX를 쓰며 Markdown 탭에서 저장하면 계속 Markdown으로 씁니다."
+        "Word 파일을 저장하기 전에 레이아웃을 바꾸려면 파일 › 다음으로 열기 › 문서로 Markdown을 여세요. [문서 앱](apps/doc)이 서식 있는 문서로 표시합니다. 파일 › 다른 이름으로 저장… › Word 문서 (.docx)는 DOCX를 쓰며 Markdown 탭에서 저장하면 계속 Markdown으로 씁니다."
       ]
     }
   ],

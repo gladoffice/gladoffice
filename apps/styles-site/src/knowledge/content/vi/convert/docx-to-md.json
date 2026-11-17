@@ -14,8 +14,8 @@
       "text": "Bấm **Mở Tài liệu** trên trang này, rồi chọn Tệp › Mở… hoặc thả `.docx` vào cửa sổ."
     },
     {
-      "title": "Lưu thành Markdown",
-      "text": "Chọn Tệp › Lưu thành…. Trong **Lưu dưới dạng**, chọn Markdown (.md). Hộp cảnh báo định dạng chỉ giữ văn bản và cấu trúc cơ bản."
+      "title": "Lưu dưới dạng Markdown",
+      "text": "Chọn Tệp › Lưu dưới dạng…. Trong **Loại tệp**, chọn Markdown (.md). Hộp cảnh báo định dạng chỉ giữ văn bản và cấu trúc cơ bản."
     },
     {
       "title": "Đọc ghi chú",
@@ -54,7 +54,7 @@
     {
       "h2": "Tiếp tục làm việc với Markdown",
       "paragraphs": [
-        "Sau Lưu thành, ứng dụng Tài liệu tiếp tục sửa Markdown dưới dạng tài liệu có định dạng, mỗi lần Lưu ghi Markdown. Muốn xem và sửa nguồn, mở tệp trong [Mã & Văn bản](apps/text)."
+        "Sau Lưu dưới dạng, ứng dụng Tài liệu tiếp tục sửa Markdown dưới dạng tài liệu có định dạng, mỗi lần Lưu ghi Markdown. Muốn xem và sửa nguồn, mở tệp trong [Mã và văn bản](apps/text)."
       ]
     }
   ],

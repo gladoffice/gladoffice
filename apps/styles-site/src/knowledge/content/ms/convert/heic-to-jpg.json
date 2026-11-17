@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Buka foto HEIC anda",
-      "text": "Tekan **Buka Imej** pada halaman ini, kemudian pilih **Fail › Buka**, atau seret dan lepaskan fail `.heic` pada halaman. Anda boleh memutar, memangkas atau merapikannya dahulu jika mahu."
+      "text": "Tekan **Buka Imej** pada halaman ini, kemudian pilih **Fail › Buka…**, atau seret dan lepaskan fail `.heic` pada halaman. Anda boleh memutar, memangkas atau merapikannya dahulu jika mahu."
     },
     {
       "title": "Simpan sebagai JPEG",

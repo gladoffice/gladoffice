@@ -54,7 +54,7 @@
     {
       "h2": "Inna metoda: Kod i tekst",
       "paragraphs": [
-        "Możesz też konwertować sam tekst. Wybierz Plik › Otwórz za pomocą › Kod i tekst, potem Plik › Zapisz jako… i **JSON (.json)**. Kod i tekst oferuje też YAML i XML.",
+        "Możesz też konwertować sam tekst. Wybierz Plik › Otwórz w edytorze › Kod i tekst, potem Plik › Zapisz jako… i **JSON (.json)**. Kod i tekst oferuje też YAML i XML.",
         "Wynik różni się szczegółami. Kod i tekst zapisuje pustą komórkę jako `null`, zamiast ją pomijać, a `true` i `false` czyta jako wartości logiczne JSON. Wymaga przecinków jako separatora i czyta każdą komórkę przypominającą liczbę jako liczbę, więc identyfikator co najmniej 16-cyfrowy traci końcowe cyfry. Kody z zerami początkowymi pozostają tekstem w obu aplikacjach."
       ]
     }

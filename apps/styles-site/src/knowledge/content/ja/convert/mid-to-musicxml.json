@@ -19,7 +19,7 @@
     },
     {
       "title": "MusicXMLをエクスポートする",
-      "text": "ファイル › エクスポート › MusicXML…を選びます。`.musicxml`ファイルを楽譜作成ソフトで開きます。"
+      "text": "ファイル › 書き出し › MusicXML…を選びます。`.musicxml`ファイルを楽譜作成ソフトで開きます。"
     }
   ],
   "kept": [

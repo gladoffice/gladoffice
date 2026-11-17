@@ -1,8 +1,8 @@
 {
   "title": "Komiksy CBZ na AZW3 pro Kindle, bez nahrávání | GladOffice",
-  "description": "Převeď komiksy a mangu CBZ na AZW3 v prohlížeči a zkopíruj je kabelem do Kindle. Stránka na obrázek, obálka zůstane. Zdarma, bez nahrávání.",
+  "description": "Převeďte komiksy a mangu CBZ na AZW3 v prohlížeči a zkopírujte je kabelem do Kindle. Stránka na obrázek, obálka zůstane. Zdarma, bez nahrávání.",
   "h1": "Převod CBZ na AZW3 pro Kindle",
-  "lead": "Převeď komiks CBZ na AZW3, který Kindle otevře po zkopírování kabelem. Každý obrázek se stane jednou stránkou.",
+  "lead": "Převeďte komiks CBZ na AZW3, který Kindle otevře po zkopírování kabelem. Každý obrázek se stane jednou stránkou.",
   "app": "ebook",
   "why": {
     "h2": "Proč převádět CBZ na AZW3",
@@ -10,16 +10,16 @@
   },
   "steps": [
     {
-      "title": "Vyber CBZ",
-      "text": "Stiskni **Otevřít E-knihu** na této stránce a vyber `.cbz`, nebo jej přetáhni do okna GladOffice."
+      "title": "Vyberte CBZ",
+      "text": "Stiskněte **Otevřít E-knihu** na této stránce a vyberte `.cbz`, nebo jej přetáhněte do okna GladOffice."
     },
     {
-      "title": "Ulož jako AZW3",
-      "text": "Zvol Soubor › Uložit jako a vyber **E-kniha Kindle (.azw3)**."
+      "title": "Uložte jako AZW3",
+      "text": "Zvolte Soubor › Uložit jako… a vyberte **E-kniha Kindle (.azw3)**."
     },
     {
-      "title": "Zkopíruj do Kindle",
-      "text": "Připoj Kindle k počítači přes USB a zkopíruj do něj `.azw3`."
+      "title": "Zkopírujte do Kindle",
+      "text": "Připojte Kindle k počítači přes USB a zkopírujte do něj `.azw3`."
     }
   ],
   "kept": [

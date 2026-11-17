@@ -1,8 +1,8 @@
 {
   "title": "Export návrhu GladOffice do PNG s průhledností | GladOffice",
-  "description": "Ulož návrh, plakát či příspěvek .glad jako PNG v 1×, 2× nebo 3× velikosti, případně s průhledným pozadím. Zdarma v prohlížeči, bez nahrávání.",
+  "description": "Uložte návrh, plakát či příspěvek .glad jako PNG v 1×, 2× nebo 3× velikosti, případně s průhledným pozadím. Zdarma v prohlížeči, bez nahrávání.",
   "h1": "Export návrhu do PNG",
-  "lead": "Převeď návrh `.glad` na PNG pro web, chat či tisk. Vybereš velikost a zda se zachová pozadí.",
+  "lead": "Převeďte návrh `.glad` na PNG pro web, chat či tisk. Vyberete velikost a zda se zachová pozadí.",
   "app": "design",
   "why": {
     "h2": "Proč exportovat návrh do PNG",
@@ -10,16 +10,16 @@
   },
   "steps": [
     {
-      "title": "Otevři návrh",
-      "text": "Stiskni **Otevřít Návrh** na této stránce, zvol Soubor › Otevřít, vyber `.glad` a přejdi na požadovanou stránku."
+      "title": "Otevřete návrh",
+      "text": "Stiskněte **Otevřít Design** na této stránce, zvolte Soubor › Otevřít…, vyberte `.glad` a přejděte na požadovanou stránku."
     },
     {
-      "title": "Vyber PNG",
-      "text": "Vpravo nahoře stiskni **Exportovat** a vyber **PNG**. Nastav Kvalitu na 1×, 2× nebo 3×; tlačítko ukazuje rozměry v pixelech. Zaškrtni **Průhledné pozadí**, aby se pozadí stránky vynechalo."
+      "title": "Vyberte PNG",
+      "text": "Vpravo nahoře stiskněte **Exportovat** a vyberte **PNG**. Nastavte Kvalitu na 1×, 2× nebo 3×; tlačítko ukazuje rozměry v pixelech. Zaškrtněte **Průhledné pozadí**, aby se pozadí stránky vynechalo."
     },
     {
-      "title": "Exportuj",
-      "text": "Stiskni **Exportovat** a vyber místo uložení. Při volbě Stránky **Všechny** se každá stránka uloží do jednoho ZIP očíslovaných PNG."
+      "title": "Exportujte",
+      "text": "Stiskněte **Exportovat** a vyberte místo uložení. Při volbě Stránky **Vše** se každá stránka uloží do jednoho ZIP očíslovaných PNG."
     }
   ],
   "kept": [
@@ -38,10 +38,10 @@
   ],
   "changes": [
     {
-      "text": "Animace v PNG nejsou; stránka ukazuje konečný stav. Pro pohyb použij Video nebo Animovaný GIF."
+      "text": "Animace v PNG nejsou; stránka ukazuje konečný stav. Pro pohyb použijte Video nebo Animovaný GIF."
     },
     {
-      "text": "Text se mění na pixely a nelze jej dále upravovat. Pro změny si ponech `.glad`."
+      "text": "Text se mění na pixely a nelze jej dále upravovat. Pro změny si ponechte `.glad`."
     },
     {
       "text": "Více stránek se stáhne v jednom ZIP očíslovaných PNG, například `poster-01.png`."
@@ -51,14 +51,14 @@
     {
       "h2": "Kopírování místo ukládání",
       "paragraphs": [
-        "**Kopírovat tuto stránku jako obrázek** v dialogu Exportovat vloží stránku do schránky jako PNG. Vlož ji do chatu, e-mailu či dokumentu bez předchozího uložení souboru."
+        "**Zkopírovat tuto stránku jako obrázek** v dialogu Exportovat vloží stránku do schránky jako PNG. Vložte ji do chatu, e-mailu či dokumentu bez předchozího uložení souboru."
       ]
     }
   ],
   "faq": [
     {
       "q": "Mohu exportovat jinou velikost než návrh?",
-      "a": "Nejprve změň velikost návrhu přes Soubor › Změnit velikost návrhu a pak exportuj. Kvalita jen násobí velikost."
+      "a": "Nejprve změňte velikost návrhu přes Soubor › Změnit velikost návrhu a pak exportujte. Kvalita jen násobí velikost."
     }
   ],
   "related": [

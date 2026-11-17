@@ -1,29 +1,29 @@
 {
   "title": "PDF kostenlos im Browser in Text (TXT) umwandeln | GladOffice",
-  "description": "Extrahiere auf deinem Gerät Text aus einer PDF. Speichere alle Seiten als .txt oder kopiere Text ausgewählter Seiten. Scans funktionieren nach OCR. Kostenlos.",
+  "description": "PDF-Text lokal extrahieren. Alle Seiten als .txt speichern oder Text ausgewählter Seiten kopieren. Scans funktionieren nach OCR. Kostenlos.",
   "h1": "PDF in Text umwandeln",
-  "lead": "Speichere den Text einer PDF als reine `.txt`-Datei oder kopiere ihn von ausgewählten Seiten.",
+  "lead": "Speichern Sie den Text einer PDF als reine `.txt`-Datei oder kopieren Sie ihn von ausgewählten Seiten.",
   "app": "pdf",
   "why": {
     "h2": "Warum PDF in reinen Text umwandeln?",
-    "text": "Reiner Text lässt sich in jedem Editor öffnen, durchsuchen, zitieren, übersetzen oder an andere Werkzeuge weitergeben. So verwendest du die Wörter eines Berichts oder Artikels am einfachsten ohne dessen Layout weiter."
+    "text": "Reiner Text lässt sich in jedem Editor öffnen, durchsuchen, zitieren, übersetzen oder an andere Werkzeuge weitergeben. So verwenden Sie die Wörter eines Berichts oder Artikels am einfachsten ohne dessen Layout weiter."
   },
   "steps": [
     {
-      "title": "Deine PDF öffnen",
-      "text": "Drücke auf dieser Seite **PDF öffnen** und wähle dann **PDF öffnen**, oder ziehe die `.pdf`-Datei in das Fenster."
+      "title": "Ihre PDF öffnen",
+      "text": "Drücken Sie auf dieser Seite **PDF öffnen** und wählen Sie dann **PDF öffnen**, oder ziehen Sie die `.pdf`-Datei in das Fenster."
     },
     {
       "title": "Gescannte Seiten zuerst erkennen",
-      "text": "Ist die PDF ein Scan, wähle Konvertieren › Text erkennen und die Sprache. Überspringe dies bei einer PDF, deren Text du bereits auswählen kannst."
+      "text": "Ist die PDF ein Scan, wählen Sie Konvertieren › Text erkennen und die Sprache. Überspringen Sie dies bei einer PDF, deren Text Sie bereits auswählen können."
     },
     {
       "title": "Die ganze PDF als Text speichern",
-      "text": "Wähle Konvertieren › In Text und den Speicherort für `<name>.txt`."
+      "text": "Wählen Sie Konvertieren › In Text und den Speicherort für `<name>.txt`."
     },
     {
       "title": "Oder den Text einiger Seiten übernehmen",
-      "text": "Wähle Konvertieren › Text extrahieren, wähle die Seiten und drücke **Extrahieren**. Drücke dann **Kopieren** oder **Als .txt speichern…**."
+      "text": "Wählen Sie Konvertieren › Text extrahieren, wählen Sie die Seiten und drücken Sie **Extrahieren**. Drücken Sie dann **Kopieren** oder **Als .txt speichern…**."
     }
   ],
   "kept": [
@@ -51,7 +51,7 @@
       "text": "Manche PDFs speichern nicht, welchen Buchstaben eine Glyphe darstellt; ihr Text ergibt falsche Zeichen."
     },
     {
-      "text": "Eine gescannte Seite liefert erst Text, nachdem du Text erkennen ausgeführt hast."
+      "text": "Eine gescannte Seite liefert erst Text, nachdem Sie Text erkennen ausgeführt haben."
     }
   ],
   "related": [

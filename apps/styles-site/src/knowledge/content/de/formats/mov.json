@@ -1,6 +1,6 @@
 {
   "title": "MOV-Datei: Bedeutung, Abspielen und Umwandeln | GladOffice",
-  "description": "MOV ist Apples QuickTime-Videoformat für iPhones und Mac-Bildschirmaufnahmen. Spiele es im Browser und wandle MOV ohne Upload in MP4 oder GIF um.",
+  "description": "MOV ist Apples QuickTime-Videoformat für iPhones und Mac-Bildschirmaufnahmen. Spielen Sie es im Browser und wandeln Sie MOV ohne Upload in MP4 oder GIF um.",
   "h1": "MOV",
   "name": "QuickTime-Film",
   "lead": "MOV ist Apples QuickTime-Videoformat. iPhones nehmen darin Videos auf, ebenso der Bildschirmrekorder auf einem Mac.",
@@ -37,19 +37,19 @@
     {
       "h2": "MOV in GladOffice",
       "paragraphs": [
-        "Die [App Video](apps/video) öffnet MOV und spielt es mit dem eigenen Player deines Browsers. Ob es spielt, hängt vom Codec ab: Eine nicht dekodierbare MOV zeigt „Dieses Video kann in diesem Browser nicht abgespielt werden“.",
-        "Wenn es spielt, kannst du es als MP4, WebM oder animiertes GIF speichern. Beim Speichern des ganzen Videos als MP4 werden Bild und Ton ohne Neukodierung kopiert, wenn MP4 ihre Codecs aufnehmen kann, wie bei H.264, H.265 und AAC."
+        "Die [App Video](apps/video) öffnet MOV und spielt es mit dem eigenen Player Ihres Browsers. Ob es spielt, hängt vom Codec ab: Eine nicht dekodierbare MOV zeigt „Dieses Video kann in diesem Browser nicht abgespielt werden“.",
+        "Wenn es spielt, können Sie es als MP4, WebM oder animiertes GIF speichern. Beim Speichern des ganzen Videos als MP4 werden Bild und Ton ohne Neukodierung kopiert, wenn MP4 ihre Codecs aufnehmen kann, wie bei H.264, H.265 und AAC."
       ]
     }
   ],
   "apps": [
     {
       "app": "video",
-      "text": "Spielt das Video, wenn dein Browser seinen Codec dekodiert, schneidet einen Abschnitt aus und speichert als MP4, WebM oder animiertes GIF."
+      "text": "Spielt das Video, wenn Ihr Browser seinen Codec dekodiert, schneidet einen Abschnitt aus und speichert als MP4, WebM oder animiertes GIF."
     },
     {
       "app": "audio",
-      "text": "Der Ton öffnet sich über Datei › Öffnen mit › Audio in der App Audio, sofern dein Browser ihn dekodiert."
+      "text": "Der Ton öffnet sich über Datei › Öffnen mit › Audio in der App Audio, sofern Ihr Browser ihn dekodiert."
     }
   ],
   "compare": {

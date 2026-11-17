@@ -10,8 +10,8 @@
   },
   "steps": [
     {
-      "title": "Apri Combina file",
-      "text": "Premi **Apri PDF** su questa pagina, poi scegli Home › Combina file. Si apre la finestra Combina file in un PDF. Rimuovi il PDF aperto dall'elenco se non lo vuoi includere."
+      "title": "Apri Combina",
+      "text": "Premi **Apri PDF** su questa pagina, poi scegli Home › Combina. Si apre la finestra Combina file in un PDF. Rimuovi il PDF aperto dall'elenco se non lo vuoi includere."
     },
     {
       "title": "Aggiungi il file HTML",

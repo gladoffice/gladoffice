@@ -28,7 +28,7 @@
     {
       "glyph": "scissors",
       "title": "Corta, copia, pega y recorta",
-      "text": "Arrastra sobre una pista para seleccionar un intervalo. Puedes usar Cortar, Copiar, Pegar, Eliminar, Recortar (conservar solo la selección), Dividir en el cursor y Silenciar; todos los cambios se pueden deshacer."
+      "text": "Arrastra sobre una pista para seleccionar un intervalo. Puedes usar Cortar, Copiar, Pegar, Eliminar, Recortar (conservar solo la selección), Dividir en el cursor y Silencio; todos los cambios se pueden deshacer."
     },
     {
       "glyph": "audio-lines",
@@ -38,12 +38,12 @@
     {
       "glyph": "sliders-horizontal",
       "title": "Efectos con vista previa",
-      "text": "Ganancia, Normalizar, Fundido de entrada, Fundido de salida, Ecualizador de cinco bandas e Invertir, sobre la selección o toda la pista. Cada efecto tiene un botón Vista previa y se deshace en un solo paso."
+      "text": "Ganancia, Normalizar, Fundido de entrada, Fundido de salida, EQ de cinco bandas e Invertir, sobre la selección o toda la pista. Cada efecto tiene un botón Vista previa y se deshace en un solo paso."
     },
     {
       "glyph": "volume-2",
       "title": "Iguala la sonoridad",
-      "text": "Ajusta una grabación a una sonoridad objetivo en LUFS, de -36 a -6, medida con las compuertas de ITU-R BS.1770. El objetivo predeterminado es -16 LUFS."
+      "text": "Ajusta una grabación a una sonoridad objetivo en LUFS, de -36 a -6, medida con el método de compuerta de ITU-R BS.1770. El objetivo predeterminado es -16 LUFS."
     },
     {
       "glyph": "eraser",
@@ -73,7 +73,7 @@
     {
       "glyph": "arrow-right-left",
       "title": "Convierte entre formatos",
-      "text": "Abre un archivo y elige Archivo › Guardar como para guardarlo como WAV, FLAC, MP3, M4A u Ogg Opus."
+      "text": "Abre un archivo y elige Archivo › Guardar como… para guardarlo como WAV, FLAC, MP3, M4A u Ogg Opus."
     }
   ],
   "sections": [
@@ -81,10 +81,10 @@
       "h2": "Guardar y exportar",
       "list": [
         {
-          "text": "**WAV**: PCM sin comprimir, de 16-bit o 24-bit, con todos los canales y la frecuencia de muestreo del documento."
+          "text": "**WAV**: PCM sin comprimir, de 16 bits o 24 bits, con todos los canales y la frecuencia de muestreo del documento."
         },
         {
-          "text": "**FLAC**: sin pérdidas, de 16-bit, o 24-bit si el archivo procede de un WAV de 24-bit o de coma flotante."
+          "text": "**FLAC**: sin pérdidas, de 16 bits, o 24 bits si el archivo procede de un WAV de 24 bits o de coma flotante."
         },
         {
           "text": "**MP3**: estéreo, 192 kbit/s constantes, a 32, 44.1 o 48 kHz."
@@ -106,7 +106,7 @@
     {
       "h2": "Compatibilidad del navegador",
       "paragraphs": [
-        "La aplicación Audio abre archivos con el descodificador del navegador, salvo WAV, que lee directamente. Si el navegador no puede descodificar un archivo, aparece «Este navegador no puede descodificar» junto a su nombre.",
+        "La aplicación Audio abre archivos con el descodificador del navegador, salvo WAV, que lee directamente. Si el navegador no puede descodificar un archivo, aparece «Este navegador no puede decodificar» junto a su nombre.",
         "M4A y Ogg Opus se escriben con el codificador de audio WebCodecs del navegador. Cuando no se puede escribir un formato, como M4A en Firefox, se omite de la lista Guardar como; WAV, FLAC y MP3 siguen disponibles."
       ]
     }

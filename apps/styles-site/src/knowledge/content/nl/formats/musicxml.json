@@ -51,8 +51,8 @@
     {
       "h2": "Hoe GladOffice het leest",
       "paragraphs": [
-        "De Muziek & bladmuziek-app leest MusicXML 3.x en 4.0 zonder netwerkverzoek en zet het om naar een eigen partituur. Noten, stemmen, overbindingen, antimetrische figuren, voorslagen, herhalingen en eindes, dynamiek, legatobogen, versieringen, pedaaltekens en liedteksten worden overgenomen.",
-        "Paginaopmaak, systeemeinden, stokrichtingen, waardestrepen, lettertypen, kleuren en sleutels worden weggelaten: de app maakt de partituur opnieuw op voor het scherm en de PDF. Vingerzetting en glissando worden weggelaten en in het omzettingsrapport vermeld."
+        "De Muziek en partituren-app leest MusicXML 3.x en 4.0 zonder netwerkverzoek en zet het om naar een eigen partituur. Noten, stemmen, overbindingen, antimetrische figuren, voorslagen, herhalingen en eindes, dynamiek, legatobogen, versieringen, pedaaltekens en liedteksten worden overgenomen.",
+        "Paginaopmaak, systeemeinden, stokrichtingen, waardestrepen, lettertypen, kleuren en sleutels worden weggelaten: de app maakt de partituur opnieuw op voor het scherm en de PDF. Vingerzetting en glissando worden weggelaten en in het conversierapport vermeld."
       ]
     }
   ],
@@ -107,7 +107,7 @@
   "faq": [
     {
       "q": "Mijn MusicXML-bestand eindigt op .xml. Hoe open ik het?",
-      "a": "Vanaf de startpagina opent een gewoon `.xml`-bestand in de Code & tekst-app. Kies in de Muziek & bladmuziek-app Bestand › Importeren… en selecteer het bestand; de import accepteert `.xml`."
+      "a": "Vanaf de startpagina opent een gewoon `.xml`-bestand in de Code en tekst-app. Kies in de Muziek en partituren-app Bestand › Importeren… en selecteer het bestand; de import accepteert `.xml`."
     },
     {
       "q": "Ziet de partituur er hetzelfde uit als in mijn notatieprogramma?",

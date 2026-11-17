@@ -10,12 +10,12 @@
   },
   "steps": [
     {
-      "title": "Buka Gabungkan fail",
-      "text": "Tekan **Buka PDF** pada halaman ini, kemudian pilih Utama › Gabungkan fail. Dialog Gabungkan fail menjadi PDF dibuka."
+      "title": "Buka Gabung fail",
+      "text": "Tekan **Buka PDF** pada halaman ini, kemudian pilih Laman Utama › Gabung fail. Dialog Gabungkan fail menjadi PDF dibuka."
     },
     {
       "title": "Tambah foto anda",
-      "text": "Tekan **Tambah fail…** atau seret dan lepaskan fail `.heic` atau `.heif` pada dialog, kemudian seret baris mengikut urutan yang dikehendaki. Di bawah Imej, pilih **Muatkan imej**, **A4** atau **Letter**."
+      "text": "Tekan **Tambah fail…** atau seret dan lepaskan fail `.heic` atau `.heif` pada dialog, kemudian seret baris mengikut urutan yang dikehendaki. Di bawah Imej, pilih **Muatkan pada imej**, **A4** atau **Letter**."
     },
     {
       "title": "Cipta dan simpan",
@@ -38,7 +38,7 @@
       "text": "**Foto disimpan sebagai piksel**, bukan data termampat HEIC, jadi PDF biasanya lebih besar daripada fail HEIC."
     },
     {
-      "text": "Dengan **Muatkan imej**, setiap halaman mengikut saiz foto pada 96 piksel seinci; foto iPhone selebar 4032 piksel menghasilkan halaman selebar 42 inci. Pilih A4 atau Letter untuk halaman boleh cetak."
+      "text": "Dengan **Muatkan pada imej**, setiap halaman mengikut saiz foto pada 96 piksel seinci; foto iPhone selebar 4032 piksel menghasilkan halaman selebar 42 inci. Pilih A4 atau Letter untuk halaman boleh cetak."
     }
   ],
   "related": [

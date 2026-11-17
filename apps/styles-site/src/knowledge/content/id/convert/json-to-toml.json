@@ -10,16 +10,16 @@
   },
   "steps": [
     {
-      "title": "Buka berkas JSON kamu",
-      "text": "Tekan **Buka Kode & Teks** di halaman ini, lalu pilih Berkas › Buka… dan pilih berkas `.json`, atau jatuhkan ke jendela."
+      "title": "Buka berkas JSON Anda",
+      "text": "Tekan **Buka Kode & Teks** di halaman ini, lalu pilih File › Buka… dan pilih berkas `.json`, atau jatuhkan ke jendela."
     },
     {
       "title": "Simpan sebagai TOML",
-      "text": "Pilih Berkas › Simpan Sebagai…, lalu **TOML (.toml)** dalam daftar Simpan sebagai tipe."
+      "text": "Pilih File › Simpan Sebagai…, lalu **TOML (.toml)** dalam daftar Simpan sebagai jenis."
     },
     {
       "title": "Pilih lokasi penyimpanan",
-      "text": "TOML ditulis sebagai berkas baru; tab tetap menampilkan JSON kamu."
+      "text": "TOML ditulis sebagai berkas baru; tab tetap menampilkan JSON Anda."
     }
   ],
   "kept": [
@@ -54,7 +54,7 @@
     {
       "h2": "JSON yang tidak bisa menjadi TOML",
       "paragraphs": [
-        "Berkas TOML selalu berupa tabel kunci pada tingkat teratas. JSON yang tingkat teratasnya berupa larik atau nilai tunggal tidak bisa ditulis sebagai TOML, sehingga tidak ada yang disimpan dan baris status berbunyi `Tidak disimpan sebagai TOML: TOML memerlukan objek pada tingkat teratas.` Bungkus larik dalam objek, misalnya `{\"items\": [...]}`, lalu konversi lagi."
+        "Berkas TOML selalu berupa tabel kunci pada tingkat teratas. JSON yang tingkat teratasnya berupa larik atau nilai tunggal tidak bisa ditulis sebagai TOML, sehingga tidak ada yang disimpan dan baris status berbunyi `Tidak disimpan sebagai TOML: TOML memerlukan objek di tingkat teratas.` Bungkus larik dalam objek, misalnya `{\"items\": [...]}`, lalu konversi lagi."
       ]
     }
   ],

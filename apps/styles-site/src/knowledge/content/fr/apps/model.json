@@ -56,7 +56,7 @@
     {
       "glyph": "arrow-right-left",
       "title": "Convertir entre GLB, OBJ et STL",
-      "text": "Fichier › Enregistrer sous écrit le modèle en GLB, OBJ ou STL. Chaque module d’exportation ne se charge qu’à l’utilisation."
+      "text": "Fichier › Enregistrer sous… écrit le modèle en GLB, OBJ ou STL. Chaque module d’exportation ne se charge qu’à l’utilisation."
     },
     {
       "glyph": "shield-check",

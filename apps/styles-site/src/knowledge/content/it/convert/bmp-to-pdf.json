@@ -10,8 +10,8 @@
   },
   "steps": [
     {
-      "title": "Apri Combina file",
-      "text": "Premi **Apri PDF** su questa pagina, poi scegli Home › Combina file. Si apre la finestra Combina file in un PDF. Rimuovi il PDF aperto dall'elenco se non lo vuoi includere."
+      "title": "Apri Combina",
+      "text": "Premi **Apri PDF** su questa pagina, poi scegli Home › Combina. Si apre la finestra Combina file in un PDF. Rimuovi il PDF aperto dall'elenco se non lo vuoi includere."
     },
     {
       "title": "Aggiungi i file BMP",
@@ -19,7 +19,7 @@
     },
     {
       "title": "Crea e salva",
-      "text": "Scegli **Adatta all'immagine**, **A4** o **Letter** in Immagini, premi **Crea PDF**, poi scegli File › Salva nella nuova scheda."
+      "text": "Scegli **Adatta all’immagine**, **A4** o **Letter** in Immagini, premi **Crea PDF**, poi scegli File › Salva nella nuova scheda."
     }
   ],
   "kept": [
@@ -35,7 +35,7 @@
   ],
   "changes": [
     {
-      "text": "Con **Adatta all'immagine**, le dimensioni della pagina sono calcolate a 96 pixel per pollice. La risoluzione di stampa memorizzata nel BMP non viene letta."
+      "text": "Con **Adatta all’immagine**, le dimensioni della pagina sono calcolate a 96 pixel per pollice. La risoluzione di stampa memorizzata nel BMP non viene letta."
     },
     {
       "text": "Il browser decodifica il BMP. Le varianti BMP insolite che il browser non legge interrompono la conversione con un messaggio che indica il file."

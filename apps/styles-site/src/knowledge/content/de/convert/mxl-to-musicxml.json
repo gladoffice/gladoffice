@@ -1,8 +1,8 @@
 {
   "title": "MXL kostenlos in MusicXML umwandeln | GladOffice",
-  "description": "Wandle komprimierte .mxl-Partituren im Browser in .musicxml um. Was neu geschrieben wird und wie du das ursprüngliche XML unverändert erhältst.",
+  "description": "Wandeln Sie komprimierte .mxl-Partituren im Browser in .musicxml um. Was neu geschrieben wird und wie Sie das ursprüngliche XML unverändert erhalten.",
   "h1": "MXL in MusicXML umwandeln",
-  "lead": "Wandle eine komprimierte `.mxl`-Partitur in unkomprimiertes `.musicxml` um. GladOffice liest sie, lässt sie prüfen oder bearbeiten und schreibt MusicXML 4.0.",
+  "lead": "Wandeln Sie eine komprimierte `.mxl`-Partitur in unkomprimiertes `.musicxml` um. GladOffice liest sie, lässt sie prüfen oder bearbeiten und schreibt MusicXML 4.0.",
   "app": "music",
   "why": {
     "h2": "Warum MXL in MusicXML umwandeln",
@@ -11,15 +11,15 @@
   "steps": [
     {
       "title": "MXL-Datei öffnen",
-      "text": "Klicke hier auf **Musik & Noten öffnen**, wähle Datei › Öffnen… und `.mxl`. Die App entpackt sie und liest die in `container.xml` genannte Partitur."
+      "text": "Klicken Sie hier auf **Musik & Noten öffnen**, wählen Sie Datei › Öffnen… und `.mxl`. Die App entpackt sie und liest die in `container.xml` genannte Partitur."
     },
     {
       "title": "Bericht prüfen",
-      "text": "Der **Umwandlungsbericht** listet nicht übernommene Inhalte wie Fingersätze."
+      "text": "Der **Konvertierungsbericht** listet nicht übernommene Inhalte wie Fingersätze."
     },
     {
       "title": "MusicXML exportieren",
-      "text": "Wähle Datei › Exportieren › MusicXML…. Die Datei wird mit `.musicxml` gespeichert."
+      "text": "Wählen Sie Datei › Exportieren › MusicXML…. Die Datei wird mit `.musicxml` gespeichert."
     }
   ],
   "kept": [
@@ -58,10 +58,10 @@
   ],
   "sections": [
     {
-      "h2": "Wenn du das XML exakt unverändert brauchst",
+      "h2": "Wenn Sie das XML exakt unverändert brauchen",
       "paragraphs": [
-        "`.mxl` ist ein ZIP-Archiv. Benenne für unverändertes MusicXML eine Kopie in `.zip` um, öffne sie und entnimm die in `META-INF/container.xml` genannte Partiturdatei. Die [Archiv-App](apps/archive) öffnet ZIP.",
-        "Nutze die GladOffice-Umwandlung zum vorherigen Spielen, Prüfen oder Bearbeiten oder wenn du sauberes MusicXML 4.0 brauchst."
+        "`.mxl` ist ein ZIP-Archiv. Benennen Sie für unverändertes MusicXML eine Kopie in `.zip` um, öffnen Sie sie und entnimm die in `META-INF/container.xml` genannte Partiturdatei. Die [Archiv-App](apps/archive) öffnet ZIP.",
+        "Nutzen Sie die GladOffice-Umwandlung zum vorherigen Spielen, Prüfen oder Bearbeiten oder wenn Sie sauberes MusicXML 4.0 brauchen."
       ]
     }
   ],
@@ -72,7 +72,7 @@
     },
     {
       "q": "Warum öffnet die MXL-Datei nicht?",
-      "a": "Die App weist Archive ohne `META-INF/container.xml`, ohne die darin genannte Partitur oder mit unsicher großer entpackter Größe ab. Exportiere die Partitur im Ursprungsprogramm erneut."
+      "a": "Die App weist Archive ohne `META-INF/container.xml`, ohne die darin genannte Partitur oder mit unsicher großer entpackter Größe ab. Exportieren Sie die Partitur im Ursprungsprogramm erneut."
     }
   ],
   "related": [

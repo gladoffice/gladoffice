@@ -35,10 +35,10 @@
       ]
     },
     {
-      "h2": "Ứng dụng Ảnh làm gì với BMP",
+      "h2": "Ứng dụng Hình ảnh làm gì với BMP",
       "paragraphs": [
-        "Ứng dụng Ảnh mở BMP bằng bộ giải mã của trình duyệt, có trong mọi trình duyệt hiện đại; bạn sửa như ảnh khác. Lưu ghi lại BMP; Tệp › Lưu thành có **Ảnh BMP (.bmp)** cho mọi ảnh: xem [PNG sang BMP](convert/png-to-bmp) và [JPG sang BMP](convert/jpg-to-bmp).",
-        "BMP do ứng dụng Ảnh ghi là 32-bit có kênh alpha, không nén, nên giữ độ trong suốt và mọi pixel nhưng lớn. Lưu thành PNG để giữ cùng pixel trong tệp nhỏ hơn nhiều."
+        "Ứng dụng Hình ảnh mở BMP bằng bộ giải mã của trình duyệt, có trong mọi trình duyệt hiện đại; bạn sửa như ảnh khác. Lưu ghi lại BMP; Tệp › Lưu dưới dạng… có **Hình ảnh BMP (.bmp)** cho mọi ảnh: xem [PNG sang BMP](convert/png-to-bmp) và [JPG sang BMP](convert/jpg-to-bmp).",
+        "BMP do ứng dụng Hình ảnh ghi là 32-bit có kênh alpha, không nén, nên giữ độ trong suốt và mọi pixel nhưng lớn. Lưu dưới dạng PNG để giữ cùng pixel trong tệp nhỏ hơn nhiều."
       ]
     }
   ],

@@ -1,8 +1,8 @@
 {
   "title": "EML- und MSG-E-Mails kostenlos im Browser öffnen | GladOffice",
-  "description": "Lies E-Mails (.eml) und Outlook-Nachrichten (.msg) ohne E-Mail-Programm. Öffne Anhänge, speichere PDF oder EML. Ohne Upload, externe Bilder blockiert.",
+  "description": "E-Mails (.eml) und Outlook-Nachrichten (.msg) ohne E-Mail-Programm lesen. Anhänge öffnen, als PDF oder EML speichern. Ohne Upload, externe Bilder blockiert.",
   "h1": "EML- und Outlook-MSG-Dateien ohne E-Mail-Programm lesen",
-  "lead": "Öffne eine gespeicherte E-Mail oder Outlook-Nachricht, um Kopfzeilen und Inhalt zu lesen und Anhänge zu öffnen. Speichere sie als PDF oder wandle eine Outlook-`.msg` in eine `.eml` um, die jedes E-Mail-Programm liest.",
+  "lead": "Öffnen Sie eine gespeicherte E-Mail oder Outlook-Nachricht, um Kopfzeilen und Inhalt zu lesen und Anhänge zu öffnen. Speichern Sie sie als PDF oder wandeln Sie eine Outlook-`.msg` in eine `.eml` um, die jedes E-Mail-Programm liest.",
   "fan": [
     "docx",
     "msg",
@@ -20,7 +20,7 @@
     {
       "glyph": "mail",
       "title": "Kopfzeilen und Inhalt",
-      "text": "Die Nachricht zeigt Betreff, Von, An, Cc und das Datum in deiner Sprache, anschließend den Inhalt."
+      "text": "Die Nachricht zeigt Betreff, Von, An, Cc und das Datum in Ihrer Sprache, anschließend den Inhalt."
     },
     {
       "glyph": "shield-check",
@@ -30,12 +30,12 @@
     {
       "glyph": "image-off",
       "title": "Keine externen Bilder",
-      "text": "Bilder, Stile und Frames, die die Nachricht aus dem Internet abrufen würde, werden ausgelassen. Das Öffnen verrät dem Absender daher nicht, dass du die Nachricht gelesen hast. In der Nachricht mitgesendete Bilder werden weiterhin angezeigt."
+      "text": "Bilder, Stile und Frames, die die Nachricht aus dem Internet abrufen würde, werden ausgelassen. Das Öffnen verrät dem Absender daher nicht, dass Sie die Nachricht gelesen haben. In der Nachricht mitgesendete Bilder werden weiterhin angezeigt."
     },
     {
       "glyph": "external-link",
       "title": "Links nur nach Klick",
-      "text": "Web- und E-Mail-Links im Inhalt öffnen sich nur nach deinem Klick in einem neuen Browsertab."
+      "text": "Web- und E-Mail-Links im Inhalt öffnen sich nur nach Ihrem Klick in einem neuen Browsertab."
     },
     {
       "glyph": "paperclip",
@@ -55,12 +55,12 @@
     {
       "glyph": "file-text",
       "title": "Als PDF speichern",
-      "text": "Datei › Speichern unter › PDF-Dokument (.pdf) schreibt ein A4-PDF mit Betreff, Kopfzeilen, Anhangsnamen und Nachrichtentext."
+      "text": "Datei › Speichern unter… › PDF-Dokument (.pdf) schreibt ein A4-PDF mit Betreff, Kopfzeilen, Anhangsnamen und Nachrichtentext."
     },
     {
       "glyph": "file-output",
       "title": "MSG in EML umwandeln",
-      "text": "Datei › Speichern unter › E-Mail-Nachricht (.eml) schreibt eine Outlook-Nachricht als standardkonforme `.eml`-Datei mit ihren Anhängen."
+      "text": "Datei › Speichern unter… › E-Mail-Nachricht (.eml) schreibt eine Outlook-Nachricht als standardkonforme `.eml`-Datei mit ihren Anhängen."
     }
   ],
   "sections": [

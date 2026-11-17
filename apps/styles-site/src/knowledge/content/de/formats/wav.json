@@ -1,6 +1,6 @@
 {
   "title": "WAV-Datei: Bedeutung, Öffnen und Umwandeln | GladOffice",
-  "description": "WAV enthält unkomprimiertes Audio zum Aufnehmen und Bearbeiten. Bearbeite WAV kostenlos im Browser und wandle es in MP3, FLAC, M4A oder OGG um.",
+  "description": "WAV enthält unkomprimiertes Audio zum Aufnehmen und Bearbeiten. Bearbeiten Sie WAV gratis im Browser und wandeln Sie es in MP3, FLAC, M4A oder OGG um.",
   "h1": "WAV",
   "name": "Waveform Audio File Format",
   "lead": "WAV ist die einfache unkomprimierte Audiodatei. Jedes Sample wird unverändert gespeichert, sodass nichts verloren geht und die Dateien groß sind.",
@@ -38,7 +38,7 @@
       "h2": "Was enthalten ist",
       "list": [
         {
-          "text": "Ein `RIFF`-Header, dann ein `fmt `-Chunk mit Kodierung, Kanälen, Abtastrate und Bits pro Sample."
+          "text": "Ein `RIFF`-Header, dann ein `fmt `-Chunk mit Codierung, Kanälen, Abtastrate und Bits pro Sample."
         },
         {
           "text": "Ein `data`-Chunk mit kanalweise verschachtelten Samples."
@@ -54,7 +54,7 @@
     {
       "h2": "Welche WAV-Dateien GladOffice liest und schreibt",
       "paragraphs": [
-        "Die App Audio liest WAV selbst: ganzzahliges PCM mit 8, 16, 24 und 32 Bit, Gleitkomma mit 32 und 64 Bit sowie den erweiterbaren Header. Andere Kodierungen wie ADPCM oder µ-law gehen an den Browserdecoder, der sie je nach Unterstützung öffnen kann oder nicht.",
+        "Die App Audio liest WAV selbst: ganzzahliges PCM mit 8, 16, 24 und 32 Bit, Gleitkomma mit 32 und 64 Bit sowie den erweiterbaren Header. Andere Codierungen wie ADPCM oder µ-law gehen an den Browserdecoder, der sie je nach Unterstützung öffnen kann oder nicht.",
         "Sie schreibt 16- oder 24-Bit-PCM mit allen Kanälen bei der Abtastrate der Datei. Eine 24-Bit-, 32-Bit- oder Gleitkomma-WAV wird mit 24 Bit gespeichert, eine 8- oder 16-Bit-WAV mit 16 Bit. Die Datei enthält nur einfachen Header und Samples, keinen `LIST`-Chunk."
       ]
     }
@@ -107,7 +107,7 @@
   "faq": [
     {
       "q": "Soll ich WAV mit 16 oder 24 Bit wählen?",
-      "a": "16 Bit entsprechen CD-Qualität und spielen überall. Wähle 24 Bit für Aufnahmen, die du weiterverarbeitest, oder wenn die Quelle 24 Bit hatte. Speichern unter bietet **WAV-Audio, 16 Bit** und **WAV-Audio, 24 Bit**."
+      "a": "16 Bit entsprechen CD-Qualität und spielen überall. Wählen Sie 24 Bit für Aufnahmen, die Sie weiterverarbeiten, oder wenn die Quelle 24 Bit hatte. Speichern unter… bietet **WAV-Audio, 16 Bit** und **WAV-Audio, 24 Bit**."
     }
   ]
 }

@@ -2,7 +2,7 @@
   "title": "Ubah IPYNB ke PDF gratis tanpa Jupyter atau LaTeX | GladOffice",
   "description": "Simpan notebook Jupyter sebagai PDF di browser: teks, kode, keluaran cetak, serta grafik PNG/JPEG pada halaman A4. Tanpa LaTeX, Python, atau unggahan.",
   "h1": "Ubah IPYNB ke PDF",
-  "lead": "Simpan notebook Jupyter sebagai PDF untuk dicetak atau dikirim. Kamu tidak memerlukan Jupyter, Python, atau LaTeX.",
+  "lead": "Simpan notebook Jupyter sebagai PDF untuk dicetak atau dikirim. Anda tidak memerlukan Jupyter, Python, atau LaTeX.",
   "app": "notebook",
   "why": {
     "h2": "Mengapa mengubah notebook ke PDF",
@@ -10,12 +10,12 @@
   },
   "steps": [
     {
-      "title": "Pilih notebook kamu",
+      "title": "Pilih notebook Anda",
       "text": "Tekan **Buka Notebook** di halaman ini, lalu pilih berkas `.ipynb`, atau jatuhkan ke jendela GladOffice."
     },
     {
       "title": "Simpan sebagai PDF",
-      "text": "Pilih Berkas › Simpan Sebagai, lalu **Dokumen PDF (.pdf)** dalam daftar Simpan sebagai tipe."
+      "text": "Pilih File › Simpan Sebagai…, lalu **Dokumen PDF (.pdf)** dalam daftar Simpan sebagai jenis."
     },
     {
       "title": "Pilih lokasi penyimpanan",

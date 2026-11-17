@@ -1,8 +1,8 @@
 {
   "title": "MOBI kostenlos in PDF umwandeln, auch offline | GladOffice",
-  "description": "Wandle MOBI im Browser in druckbares PDF um: A5-Seiten, auswählbarer Text, jedes Kapitel auf neuer Seite. Kostenlos, ohne Upload und Konto.",
+  "description": "Wandeln Sie MOBI im Browser in druckbares PDF um: A5-Seiten, auswählbarer Text, jedes Kapitel auf neuer Seite. Gratis, ohne Upload oder Konto.",
   "h1": "MOBI in PDF umwandeln",
-  "lead": "Wandle ein MOBI-E-Book in PDF mit festen A5-Seiten zum Drucken, Teilen oder Lesen auf jedem Gerät um.",
+  "lead": "Wandeln Sie ein MOBI-E-Book in PDF mit festen A5-Seiten zum Drucken, Teilen oder Lesen auf jedem Gerät um.",
   "app": "ebook",
   "why": {
     "h2": "Warum MOBI in PDF umwandeln",
@@ -11,15 +11,15 @@
   "steps": [
     {
       "title": "MOBI auswählen",
-      "text": "Klicke hier auf **E-Book öffnen** und wähle `.mobi`, oder ziehe die Datei auf das GladOffice-Fenster."
+      "text": "Klicken Sie hier auf **E-Book öffnen** und wählen Sie `.mobi`, oder ziehen Sie die Datei auf das GladOffice-Fenster."
     },
     {
       "title": "Als PDF speichern",
-      "text": "Wähle Datei › Speichern unter und **PDF-Dokument (.pdf)**."
+      "text": "Wählen Sie Datei › Speichern unter… und **PDF-Dokument (.pdf)**."
     },
     {
       "title": "Speicherort wählen",
-      "text": "Speichere die PDF-Datei."
+      "text": "Speichern Sie die PDF-Datei."
     }
   ],
   "kept": [
@@ -53,7 +53,7 @@
   "faq": [
     {
       "q": "Kann ich ein MOBI-Buch drucken?",
-      "a": "Wandle es zuerst in PDF um und drucke dieses. A5-Seiten passen auf A5-Papier oder zu zweit auf A4 oder Letter."
+      "a": "Wandeln Sie es zuerst in PDF um und drucken Sie dieses. A5-Seiten passen auf A5-Papier oder zu zweit auf A4 oder Letter."
     },
     {
       "q": "Warum öffnet mein MOBI nicht?",

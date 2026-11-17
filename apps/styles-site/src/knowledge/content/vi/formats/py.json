@@ -31,7 +31,7 @@
       ]
     },
     {
-      "h2": "Mã & Văn bản xử lý Python như thế nào",
+      "h2": "Mã và văn bản xử lý Python như thế nào",
       "list": [
         {
           "text": "Hiển thị mã với tô sáng Python. Không bao giờ chạy mã."
@@ -40,14 +40,14 @@
           "text": "Thụt lề bằng phím Tab và giữ mức thụt lề của dòng phía trên, ghép cặp và đóng ngoặc, cung cấp Tìm và thay thế bằng biểu thức chính quy cùng Đi đến dòng."
         },
         {
-          "text": "Tệp mới có dòng đầu là `# comment` được đặt tên theo dòng đó dưới dạng tệp Markdown; chọn Tệp › Lưu thành… để đặt tên có đuôi `.py`."
+          "text": "Tệp mới có dòng đầu là `# comment` được đặt tên theo dòng đó dưới dạng tệp Markdown; chọn Tệp › Lưu dưới dạng… để đặt tên có đuôi `.py`."
         }
       ]
     },
     {
       "h2": "Python từ notebook Jupyter",
       "paragraphs": [
-        "[Ứng dụng Notebook](apps/notebook) mở notebook `.ipynb` và lưu thành tệp `.py` qua Tệp › Lưu thành…: các ô mã được nối lại, ô Markdown thành chú thích, còn `# %%` đánh dấu đầu mỗi ô."
+        "[Ứng dụng Notebook](apps/notebook) mở notebook `.ipynb` và lưu thành tệp `.py` qua Tệp › Lưu dưới dạng…: các ô mã được nối lại, ô Markdown thành chú thích, còn `# %%` đánh dấu đầu mỗi ô."
       ]
     }
   ],

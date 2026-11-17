@@ -11,15 +11,15 @@
   "steps": [
     {
       "title": "Mở JSON",
-      "text": "Bấm **Mở Bảng tính** trên trang này, rồi chọn Tệp › Mở… và chọn `.json`. JSON mở trong Mã & Văn bản trước."
+      "text": "Bấm **Mở Bảng tính** trên trang này, rồi chọn Tệp › Mở… và chọn `.json`. JSON mở trong Mã và văn bản trước."
     },
     {
       "title": "Mở thành trang tính",
       "text": "Chọn Tệp › Mở bằng › Bảng tính. Bản ghi hiện thành bảng có hàng tiêu đề. GladOffice nhớ lựa chọn cho JSON."
     },
     {
-      "title": "Lưu thành XLSX",
-      "text": "Chọn Tệp › Lưu thành… rồi chọn **Sổ làm việc Excel (.xlsx)** trong Lưu dưới dạng."
+      "title": "Lưu dưới dạng XLSX",
+      "text": "Chọn Tệp › Lưu dưới dạng… rồi chọn **Sổ làm việc Excel (.xlsx)** trong Loại tệp."
     }
   ],
   "kept": [
@@ -54,7 +54,7 @@
     {
       "h2": "JSON nào mở thành trang tính",
       "paragraphs": [
-        "Mảng đối tượng, mảng các mảng hoặc đối tượng có danh sách `rows` (hay chỉ một danh sách) thành một trang tính. JSON khác như tệp thiết lập, danh sách rỗng hoặc danh sách giá trị thuần không mở trong Bảng tính và báo \"JSON này không phải bảng.\" Nó vẫn mở trong Mã & Văn bản."
+        "Mảng đối tượng, mảng các mảng hoặc đối tượng có danh sách `rows` (hay chỉ một danh sách) thành một trang tính. JSON khác như tệp thiết lập, danh sách rỗng hoặc danh sách giá trị thuần không mở trong Bảng tính và báo \"JSON này không phải bảng.\" Nó vẫn mở trong Mã và văn bản."
       ]
     }
   ],
@@ -64,8 +64,8 @@
       "a": "Có. Khi thẻ hiện `.json` thành trang tính, Lưu ghi lại JSON: mảng đối tượng có khóa lấy từ hàng đầu."
     },
     {
-      "q": "Làm sao cho JSON lại mở trong Mã & Văn bản?",
-      "a": "Chọn Tệp › Mở bằng › Mã & Văn bản. GladOffice nhớ lựa chọn cuối cho từng định dạng."
+      "q": "Làm sao cho JSON lại mở trong Mã và văn bản?",
+      "a": "Chọn Tệp › Mở bằng › Mã và văn bản. GladOffice nhớ lựa chọn cuối cho từng định dạng."
     }
   ],
   "related": [

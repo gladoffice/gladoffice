@@ -1,6 +1,6 @@
 {
   "title": "SVG-Datei: Bedeutung, Bearbeiten und Umwandeln | GladOffice",
-  "description": "SVG ist das Vektorbildformat des Webs als XML-Text. Zeichne und animiere es, bearbeite den Code mit Live-Vorschau oder wandle es in PNG oder JPG um.",
+  "description": "SVG ist das Vektorbildformat des Webs als XML-Text. Zeichnen und animieren, den Code mit Live-Vorschau bearbeiten oder in PNG oder JPG umwandeln.",
   "h1": "SVG",
   "name": "Scalable Vector Graphics",
   "lead": "Eine SVG beschreibt ein Bild als Formen, Pfade und Text in XML. Sie bleibt in jeder Größe scharf und wird von jedem Browser angezeigt.",
@@ -43,7 +43,7 @@
           "text": "**Code & Text** bearbeitet den SVG-Quelltext mit geteilter Vorschau daneben. Die Vorschau wird bereinigt und läuft in einer Sandbox mit deaktivierten Skripten."
         },
         {
-          "text": "**Bild** rendert SVG in ihrer eigenen Größe als retuschierbares Bild. Speichern schreibt eine PNG daneben; Speichern unter bietet PNG, JPEG, WebP, AVIF, TIFF, PSD, GIF, TGA, BMP und ICO."
+          "text": "**Bild** rendert SVG in ihrer eigenen Größe als retuschierbares Bild. Speichern schreibt eine PNG daneben; Speichern unter… bietet PNG, JPEG, WebP, AVIF, TIFF, PSD, GIF, TGA, BMP und ICO."
         },
         {
           "text": "**Design**, **Präsentation** und **Website & App** exportieren Seiten als SVG mit Formen als Pfaden, echtem Text und eingebetteten benötigten Schriften. Mehrere Seiten werden als ZIP mit SVG-Dateien exportiert."
@@ -53,7 +53,7 @@
     {
       "h2": "Die App wählen",
       "paragraphs": [
-        "SVG öffnet sich in der zuletzt für SVG gewählten App, beim ersten Mal im SVG-Vektoreditor. Datei › Öffnen mit öffnet sie erneut in einer der beiden anderen."
+        "SVG öffnet sich in der zuletzt für SVG gewählten App, beim ersten Mal im SVG-Vektorgrafik-Editor. Datei › Öffnen mit öffnet sie erneut in einer der beiden anderen."
       ]
     }
   ],
@@ -116,7 +116,7 @@
   "faq": [
     {
       "q": "Kann ich eine SVG in ein Design oder eine Folie einfügen?",
-      "a": "Ja. Lade sie als Bild hoch. Beim PowerPoint-Export der Präsentation wird die SVG mit einer PNG-Kopie für Programme übertragen, die SVG nicht darstellen können."
+      "a": "Ja. Laden Sie sie als Bild hoch. Beim PowerPoint-Export der Präsentation wird die SVG mit einer PNG-Kopie für Programme übertragen, die SVG nicht darstellen können."
     }
   ],
   "related": [

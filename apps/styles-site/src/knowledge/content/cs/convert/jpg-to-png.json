@@ -1,25 +1,25 @@
 {
   "title": "JPG do PNG zdarma a bezztrátově v prohlížeči | GladOffice",
-  "description": "Převeď fotografie JPG na bezztrátové PNG na svém zařízení, aby další úpravy nic neztrácely. Zdarma, bez nahrávání a účtu. Změny, postup a odpovědi.",
+  "description": "Převeďte fotografie JPG na bezztrátové PNG na svém zařízení, aby další úpravy nic neztrácely. Zdarma, bez nahrávání a účtu. Změny, postup a odpovědi.",
   "h1": "Převod JPG na PNG",
-  "lead": "Ulož JPG jako PNG, aby další úpravy nepřidávaly další kompresi.",
+  "lead": "Uložte JPG jako PNG, aby další úpravy nepřidávaly další kompresi.",
   "app": "image",
   "why": {
     "h2": "Proč převádět JPG na PNG",
-    "text": "Pokaždé, když JPG upravíš a uložíš, se znovu komprimuje a ztratí trochu dalších detailů. PNG je bezztrátové, takže ho můžeš upravovat a ukládat libovolně často. PNG také podporuje průhlednost, kterou potřebuješ pro logo nebo výřez na průhledném pozadí."
+    "text": "Pokaždé, když JPG upravíte a uložíte, se znovu komprimuje a ztratí trochu dalších detailů. PNG je bezztrátové, takže ho můžete upravovat a ukládat libovolně často. PNG také podporuje průhlednost, kterou potřebujete pro logo nebo výřez na průhledném pozadí."
   },
   "steps": [
     {
-      "title": "Otevři JPG",
-      "text": "Na této stránce stiskni **Otevřít Obrázek**, zvol Soubor › Otevřít… a vyber soubor `.jpg` nebo `.jpeg`."
+      "title": "Otevřete JPG",
+      "text": "Na této stránce stiskněte **Otevřít Obrázek**, zvolte Soubor › Otevřít… a vyberte soubor `.jpg` nebo `.jpeg`."
     },
     {
-      "title": "Pokud potřebuješ průhlednost, odstraň pozadí",
-      "text": "JPG nemá průhledné oblasti. Vytvoříš je vygumováním nebo použitím **Odstranit pozadí** před uložením."
+      "title": "Pokud potřebujete průhlednost, odstraňte pozadí",
+      "text": "JPG nemá průhledné oblasti. Vytvoříte je vygumováním nebo použitím **Odstranit pozadí** před uložením."
     },
     {
-      "title": "Ulož jako PNG",
-      "text": "Zvol Soubor › Uložit jako…, v **Uložit jako typ** vyber **Obrázek PNG (.png)** a zvol místo uložení."
+      "title": "Uložte jako PNG",
+      "text": "Zvolte Soubor › Uložit jako…, v **Uložit jako typ** vyberte **Obrázek PNG (.png)** a zvolte místo uložení."
     }
   ],
   "kept": [
@@ -45,7 +45,7 @@
     {
       "h2": "PNG, nebo ponechat JPG",
       "paragraphs": [
-        "Převáděj, pokud chceš obrázek dál upravovat, potřebuješ průhlednost nebo program vyžaduje PNG. Pokud chceš fotografii jen sdílet či nahrát, JPG je menší a vypadá stejně.",
+        "Převádějte, pokud chcete obrázek dál upravovat, potřebujete průhlednost nebo program vyžaduje PNG. Pokud chcete fotografii jen sdílet či nahrát, JPG je menší a vypadá stejně.",
         "Pro obrázek, který musí zůstat malý a průhledný, splňuje obojí WebP: viz [PNG do WebP](convert/png-to-webp)."
       ]
     }

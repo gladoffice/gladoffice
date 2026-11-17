@@ -1,6 +1,6 @@
 {
   "title": "AAC-Datei: Bedeutung, Öffnen und Umwandeln | GladOffice",
-  "description": "Eine .aac-Datei enthält einen rohen Advanced-Audio-Coding-Datenstrom. Erfahre mehr, öffne sie kostenlos im Browser und wandle AAC in MP3, WAV oder M4A um.",
+  "description": "Eine .aac-Datei enthält einen rohen Advanced-Audio-Coding-Datenstrom. Mehr erfahren, gratis im Browser öffnen und AAC in MP3, WAV oder M4A umwandeln.",
   "h1": "AAC",
   "name": "Advanced Audio Coding",
   "lead": "AAC ist der verlustbehaftete Codec von M4A-Dateien, Streamingdiensten und vielen Telefonen. Eine Datei mit der Endung `.aac` enthält nur den Ton, ohne umgebenden MP4-Container.",
@@ -51,8 +51,8 @@
     {
       "h2": "Was GladOffice mit AAC macht",
       "paragraphs": [
-        "Die App Audio öffnet `.aac`-Dateien, sofern dein Browser sie dekodiert, schreibt aber keine reinen `.aac`-Dateien. Wenn du eine bearbeitete AAC-Datei speicherst, wird daraus eine gleichnamige WAV; das Original bleibt unverändert.",
-        "Wähle zum Beibehalten von AAC-Audio Datei › Speichern unter und **M4A-Audio, AAC**. Das schreibt AAC-LC mit 192 kbit/s in eine M4A-Datei, sofern der Browser einen AAC-Encoder hat. Firefox hat keinen."
+        "Die App Audio öffnet `.aac`-Dateien, sofern Ihr Browser sie dekodiert, schreibt aber keine reinen `.aac`-Dateien. Wenn Sie eine bearbeitete AAC-Datei speichern, wird daraus eine gleichnamige WAV; das Original bleibt unverändert.",
+        "Wählen Sie zum Beibehalten von AAC-Audio Datei › Speichern unter… und **M4A-Audio, AAC**. Das schreibt AAC-LC mit 192 kbit/s in eine M4A-Datei, sofern der Browser einen AAC-Encoder hat. Firefox hat keinen."
       ]
     }
   ],
@@ -102,7 +102,7 @@
       "a": "Bei gleicher Bitrate klingt AAC meist besser, besonders bei 128 kbit/s und darunter. MP3 spielt auf mehr alten Geräten."
     },
     {
-      "q": "Kann ich AAC ohne erneute Kodierung in M4A umwandeln?",
+      "q": "Kann ich AAC ohne erneute Codierung in M4A umwandeln?",
       "a": "Nicht in GladOffice. Die App Audio dekodiert den Ton und kodiert ihn beim Speichern als M4A erneut mit 192 kbit/s, wodurch etwas Detail verloren geht."
     }
   ],

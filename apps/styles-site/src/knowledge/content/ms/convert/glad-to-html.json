@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Buka reka bentuk anda",
-      "text": "Tekan **Buka Laman Web & Aplikasi** pada halaman ini, kemudian pilih Fail › Buka dan pilih fail `.glad`. Semak pada lebar lain dengan suis Desktop, Tablet dan Telefon pada bar atas."
+      "text": "Tekan **Buka Laman Web & Apl** pada halaman ini, kemudian pilih Fail › Buka… dan pilih fail `.glad`. Semak pada lebar lain dengan suis Desktop, Tablet dan Telefon pada bar atas."
     },
     {
       "title": "Pilih HTML",
-      "text": "Tekan **Eksport** dan pilih **HTML**. Pilih **Folder laman web (.zip)**, pilihan lalai untuk laman dan aplikasi, atau **Fail HTML tunggal**."
+      "text": "Tekan **Eksport** dan pilih **HTML**. Pilih **Folder tapak web (.zip)**, pilihan lalai untuk laman dan aplikasi, atau **Fail HTML tunggal**."
     },
     {
       "title": "Eksport",
@@ -44,7 +44,7 @@
       "text": "Halaman tanpa susun atur automatik diskalakan mengikut tetingkap dengan CSS, bukan dialirkan semula. **Jadikan halaman responsif** menukarnya dahulu."
     },
     {
-      "text": "**Tataletak tepat** mengeksport setiap halaman piksel demi piksel dan bukannya responsif."
+      "text": "**Susun atur tepat** mengeksport setiap halaman piksel demi piksel dan bukannya responsif."
     },
     {
       "text": "Borang tiada penghantaran atau pengesahan; anda menyambungkannya sendiri."

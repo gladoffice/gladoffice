@@ -33,12 +33,12 @@
     {
       "glyph": "layers",
       "title": "Accordi con accompagnamento",
-      "text": "Digita sigle come Am7 o D/F# sopra le battute. Tracce di tappeto armonico, arpeggio, basso e batteria suonano in base agli accordi e puoi trasformarle in note per modificarle."
+      "text": "Digita sigle come Am7 o D/F# sopra le battute. Le tracce Pad, Arpeggio, Linea di basso e Batteria suonano in base agli accordi e puoi trasformarle in note per modificarle."
     },
     {
       "glyph": "lightbulb",
       "title": "Suggerisci accordi dalla melodia",
-      "text": "**Suggerisci accordi** propone accordi per le battute selezionate o per l'intero brano. Funziona con regole, senza IA, e nulla cambia finché non premi **Accetta**."
+      "text": "**Suggerisci accordi** propone accordi per le battute selezionate o per l'intero brano. Funziona con regole, senza AI, e nulla cambia finché non premi **Accetta**."
     },
     {
       "glyph": "piano",
@@ -48,7 +48,7 @@
     {
       "glyph": "repeat",
       "title": "Ritornelli, finali e salti",
-      "text": "Lo spartito conserva come scritti segni di ritornello, prima e seconda volta, D.C., D.S., segno e coda. La riproduzione li segue e **Ripeti** ripete le battute selezionate."
+      "text": "Lo spartito conserva come scritti segni di ritornello, prima e seconda volta, D.C., D.S., segno e coda. La riproduzione li segue e **Loop** ripete le battute selezionate."
     },
     {
       "glyph": "music-4",
@@ -68,7 +68,7 @@
     {
       "glyph": "keyboard",
       "title": "Tastiera di pianoforte sullo schermo",
-      "text": "Mostra una tastiera sotto lo spartito e fai clic su un tasto per scrivere la nota. Shift e clic aggiunge la nota a un accordo."
+      "text": "Mostra una tastiera sotto lo spartito e fai clic su un tasto per scrivere la nota. Maiusc e clic aggiungono la nota a un accordo."
     },
     {
       "glyph": "library",
@@ -78,12 +78,12 @@
     {
       "glyph": "printer",
       "title": "Stampa lo spartito",
-      "text": "**Spartito PDF…** impagina la musica su fogli A4 o Letter con titolo, compositore e numeri di pagina. Scegli se stampare anche le tracce di accompagnamento."
+      "text": "**Spartito in PDF…** impagina la musica su fogli A4 o Letter con titolo, compositore e numeri di pagina. Scegli se stampare anche le tracce di accompagnamento."
     },
     {
       "glyph": "sparkles",
-      "title": "L'IA legge e modifica lo spartito",
-      "text": "Con un fornitore di IA configurato, l'assistente può leggere, scrivere e controllare lo spartito. Ogni modifica dell'IA è un passaggio annullabile."
+      "title": "L'AI legge e modifica lo spartito",
+      "text": "Con un fornitore di AI configurato, l'assistente può leggere, scrivere e controllare lo spartito. Ogni modifica dell'AI è un passaggio annullabile."
     }
   ],
   "sections": [
@@ -115,7 +115,7 @@
     },
     {
       "q": "Ha un accompagnamento come una base musicale?",
-      "a": "Sì. Un nuovo brano inizia con otto battute di accordi e un gruppo di tappeto armonico, arpeggio, basso e batteria già in riproduzione, così scrivi solo la melodia."
+      "a": "Sì. Un nuovo brano inizia con otto battute di accordi e un gruppo di accompagnamento con Pad, Arpeggio, Basso e Batteria già in riproduzione, così scrivi solo la melodia."
     }
   ],
   "related": [

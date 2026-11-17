@@ -1,8 +1,8 @@
 {
   "title": "WebP kostenlos in PNG mit Transparenz umwandeln | GladOffice",
-  "description": "Wandle WebP auf deinem Gerät in PNG um und behalte den transparenten Hintergrund. Verlustfreie Ausgabe, kostenlos, ohne Konto. Änderungen und Animation.",
+  "description": "Wandeln Sie WebP lokal in PNG um und behalten Sie den transparenten Hintergrund. Verlustfreie Ausgabe, kostenlos, ohne Konto. Änderungen und Animation.",
   "h1": "WebP in PNG umwandeln",
-  "lead": "Wandle eine WebP in eine PNG um, die ihren transparenten Hintergrund behält und keine weiteren Verluste hinzufügt.",
+  "lead": "Wandeln Sie eine WebP in eine PNG um, die ihren transparenten Hintergrund behält und keine weiteren Verluste hinzufügt.",
   "app": "image",
   "why": {
     "h2": "Warum WebP in PNG umwandeln?",
@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Die WebP-Datei öffnen",
-      "text": "Drücke auf dieser Seite **Bild öffnen**, wähle Datei › Öffnen… und die `.webp`-Datei. Transparente Bereiche erscheinen auf einem Schachbrettmuster."
+      "text": "Drücken Sie auf dieser Seite **Bild öffnen**, wählen Sie Datei › Öffnen… und die `.webp`-Datei. Transparente Bereiche erscheinen auf einem Schachbrettmuster."
     },
     {
       "title": "Als PNG speichern",
-      "text": "Wähle Datei › Speichern unter…, unter **Dateityp** **PNG-Bild (.png)** und den Speicherort."
+      "text": "Wählen Sie Datei › Speichern unter…, unter **Dateityp** **PNG-Bild (.png)** und den Speicherort."
     }
   ],
   "kept": [
@@ -41,7 +41,7 @@
     {
       "h2": "PNG oder JPG aus einer WebP",
       "paragraphs": [
-        "Wähle PNG für Grafiken, Screenshots und alles Transparente. Wähle JPG für Fotos, wo es viel kleinere Dateien ergibt: siehe [WebP in JPG](convert/webp-to-jpg). JPG setzt transparente Bereiche auf Weiß."
+        "Wählen Sie PNG für Grafiken, Screenshots und alles Transparente. Wählen Sie JPG für Fotos, wo es viel kleinere Dateien ergibt: siehe [WebP in JPG](convert/webp-to-jpg). JPG setzt transparente Bereiche auf Weiß."
       ]
     }
   ],

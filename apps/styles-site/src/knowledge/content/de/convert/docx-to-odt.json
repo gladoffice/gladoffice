@@ -1,8 +1,8 @@
 {
   "title": "Word-DOCX gratis in OpenDocument ODT | GladOffice",
-  "description": "Speichere Word DOCX als OpenDocument Text für LibreOffice oder ODF-Vorgaben. Direkt im Browser, ohne Upload. Kostenlos, ohne Konto.",
+  "description": "Speichern Sie Word DOCX als OpenDocument Text für LibreOffice oder ODF-Vorgaben. Direkt im Browser, ohne Upload. Kostenlos, ohne Konto.",
   "h1": "DOCX in ODT umwandeln",
-  "lead": "Speichere ein Word-Dokument im offenen OpenDocument-Format. LibreOffice für WebAssembly schreibt die ODT-Datei im Browser.",
+  "lead": "Speichern Sie ein Word-Dokument im offenen OpenDocument-Format. LibreOffice für WebAssembly schreibt die ODT-Datei im Browser.",
   "app": "doc",
   "why": {
     "h2": "Warum DOCX in ODT umwandeln",
@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Word-Datei öffnen",
-      "text": "Klicke hier auf **Dokument öffnen**, wähle Datei › Öffnen… oder ziehe die `.docx`-Datei auf das Fenster."
+      "text": "Klicken Sie hier auf **Dokument öffnen**, wählen Sie Datei › Öffnen… oder ziehen Sie die `.docx`-Datei auf das Fenster."
     },
     {
       "title": "Als OpenDocument Text speichern",
-      "text": "Wähle Datei › Speichern unter… und unter **Dateityp** OpenDocument Text (.odt). Der Dialog weist darauf hin, dass der Dokumentkonverter dieses Format schreibt."
+      "text": "Wählen Sie Datei › Speichern unter… und unter **Dateityp** OpenDocument Text (.odt). Der Dialog weist darauf hin, dass der Dokumentkonverter dieses Format schreibt."
     },
     {
       "title": "Speicherort wählen",
@@ -35,7 +35,7 @@
   ],
   "changes": [
     {
-      "text": "Einige Formatierungen können sich ändern, wie der Dialog Speichern unter angibt. Der Konverter listet noch nicht auf, was nicht übernommen wurde."
+      "text": "Einige Formatierungen können sich ändern, wie der Dialog Speichern unter… angibt. Der Konverter listet noch nicht auf, was nicht übernommen wurde."
     },
     {
       "text": "Eine Word-Datei mit Öffnungspasswort wird ohne Passwort als ODT gespeichert; die App weist darauf hin."
@@ -44,14 +44,14 @@
       "text": "Makros aus DOCM werden nicht in ODT geschrieben."
     },
     {
-      "text": "Rückgängig-Historie und KI-Gespräch des Tabs enden bei Speichern unter, da der Tab die neue Datei öffnet."
+      "text": "Rückgängig-Historie und KI-Gespräch des Tabs enden bei Speichern unter…, da der Tab die neue Datei öffnet."
     }
   ],
   "sections": [
     {
       "h2": "Wenn OpenDocument Text nicht angeboten wird",
       "paragraphs": [
-        "Speichern unter listet ODT, DOC und RTF nur auf, wenn der Dokumentkonverter auf der Seite laufen kann. Fehlen sie, ist er in dieser GladOffice-Version nicht enthalten oder läuft nicht in diesem Browser. DOCX, Textformate und PDF-Export funktionieren weiterhin."
+        "Speichern unter… listet ODT, DOC und RTF nur auf, wenn der Dokumentkonverter auf der Seite laufen kann. Fehlen sie, ist er in dieser GladOffice-Version nicht enthalten oder läuft nicht in diesem Browser. DOCX, Textformate und PDF-Export funktionieren weiterhin."
       ]
     }
   ],

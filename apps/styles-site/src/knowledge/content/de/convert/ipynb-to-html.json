@@ -1,8 +1,8 @@
 {
   "title": "IPYNB kostenlos in HTML umwandeln, ohne Jupyter | GladOffice",
-  "description": "Erstelle aus Jupyter-Notebooks eine HTML-Seite für jeden Browser, mit eingebetteten Diagrammen und Tabellen. Ohne Jupyter, Python, Upload oder Konto.",
+  "description": "Erstellen Sie aus Jupyter-Notebooks eine HTML-Seite für jeden Browser, mit eingebetteten Diagrammen und Tabellen. Ohne Jupyter, Python, Upload oder Konto.",
   "h1": "IPYNB in HTML umwandeln",
-  "lead": "Wandle ein Jupyter-Notebook in eine Webseite um, die jeder öffnen kann. Diagramme sind eingebettet; du kannst eine einzige Datei versenden.",
+  "lead": "Wandeln Sie ein Jupyter-Notebook in eine Webseite um, die jeder öffnen kann. Diagramme sind eingebettet; Sie können eine einzige Datei versenden.",
   "app": "notebook",
   "why": {
     "h2": "Warum ein Notebook in HTML umwandeln",
@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Notebook auswählen",
-      "text": "Klicke hier auf **Notebook öffnen** und wähle `.ipynb`. Du kannst die Datei jederzeit auch auf das GladOffice-Fenster ziehen."
+      "text": "Klicken Sie hier auf **Notebook öffnen** und wählen Sie `.ipynb`. Sie können die Datei jederzeit auch auf das GladOffice-Fenster ziehen."
     },
     {
       "title": "Als Webseite speichern",
-      "text": "Wähle Datei › Speichern unter und **Webseite (.html)** in der Dateitypliste."
+      "text": "Wählen Sie Datei › Speichern unter… und **Webseite (.html)** in der Dateitypliste."
     },
     {
       "title": "Speicherort wählen",
@@ -67,7 +67,7 @@
   "faq": [
     {
       "q": "Zeigt HTML Ergebnisse, wenn das Notebook nie ausgeführt wurde?",
-      "a": "Nein. Der Konverter führt keinen Code aus; Zellen ohne gespeicherte Ergebnisse haben auch auf der Seite keine. Führe das Notebook bei Bedarf zuerst in Jupyter aus und speichere es."
+      "a": "Nein. Der Konverter führt keinen Code aus; Zellen ohne gespeicherte Ergebnisse haben auch auf der Seite keine. Führen Sie das Notebook bei Bedarf zuerst in Jupyter aus und speichern Sie es."
     },
     {
       "q": "Kann ich den Code im HTML ausblenden?",

@@ -107,7 +107,7 @@
   "faq": [
     {
       "q": "Apakah yang berlaku pada M4A Apple Lossless apabila saya menyimpannya?",
-      "a": "Apabila pelayar anda boleh membukanya dan mengekod AAC, Simpan menulisnya semula sebagai AAC, yang menggunakan pemampatan dengan kehilangan data; apabila AAC tidak dapat dikodkan, Simpan membuat WAV dengan nama sama. Pilih Fail › Simpan Sebagai dan FLAC atau WAV untuk mengekalkannya tanpa kehilangan data."
+      "a": "Apabila pelayar anda boleh membukanya dan mengekod AAC, Simpan menulisnya semula sebagai AAC, yang menggunakan pemampatan dengan kehilangan data; apabila AAC tidak dapat dikodkan, Simpan membuat WAV dengan nama sama. Pilih Fail › Simpan Sebagai… dan FLAC atau WAV untuk mengekalkannya tanpa kehilangan data."
     },
     {
       "q": "Adakah imej kulit dan tag dikekalkan?",

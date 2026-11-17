@@ -1,9 +1,9 @@
 {
   "title": "Soubor TSV: co to je, otevření a převod | GladOffice",
-  "description": "TSV je textová tabulka s tabulátory mezi poli. Otevři a uprav TSV zdarma v prohlížeči, ulož ho jako TSV nebo převeď na CSV či XLSX.",
+  "description": "TSV je textová tabulka s tabulátory mezi poli. Otevřete a upravte TSV zdarma v prohlížeči, uložte ho jako TSV nebo převeďte na CSV či XLSX.",
   "h1": "TSV",
   "name": "Hodnoty oddělené tabulátory",
-  "lead": "Soubor TSV je tabulka v prostém textu: jeden řádek tabulky na řádku textu s tabulátorem mezi poli. Získáš ho kopírováním buněk z tabulky.",
+  "lead": "Soubor TSV je tabulka v prostém textu: jeden řádek tabulky na řádku textu s tabulátorem mezi poli. Získáte ho kopírováním buněk z tabulky.",
   "facts": [
     {
       "label": "Přípona",
@@ -55,11 +55,11 @@
   "apps": [
     {
       "app": "sheet",
-      "text": "Otevírá TSV jako list a ukládá ho zpět jako TSV. Ukládá ho jako `.xlsx` či JSON, exportuje CSV, PDF nebo webovou stránku a Soubor › Otevřít v › Kód a text zobrazí surový text."
+      "text": "Otevírá TSV jako list a ukládá ho zpět jako TSV. Ukládá ho jako `.xlsx` či JSON, exportuje CSV, PDF nebo webovou stránku a Soubor › Otevřít v editoru › Kód a text zobrazí surový text."
     },
     {
       "app": "text",
-      "text": "Přes Soubor › Otevřít v › Kód a text: upravuje surový text vedle tabulkového náhledu prvních 2 000 řádků, čte starší kódování jako Windows-1252 či Shift-JIS a převádí na JSON, YAML či XML přes Soubor › Uložit jako…."
+      "text": "Přes Soubor › Otevřít v editoru editoru › Kód a text: upravuje surový text vedle tabulkového náhledu prvních 2 000 řádků, čte starší kódování jako Windows-1252 či Shift-JIS a převádí na JSON, YAML či XML přes Soubor › Uložit jako…."
     }
   ],
   "compare": {
@@ -95,8 +95,8 @@
   ],
   "faq": [
     {
-      "q": "Můj soubor TSV má příponu .txt. Můžu ho otevřít jako tabulku?",
-      "a": "Přejmenuj ho tak, aby končil na `.tsv`, a otevři znovu. Soubor `.txt` se v aplikaci [Kód a text](apps/text) otevře jako prostý text."
+      "q": "Můj soubor TSV má příponu .txt. Mohu ho otevřít jako tabulku?",
+      "a": "Přejmenujte ho tak, aby končil na `.tsv`, a otevřete znovu. Soubor `.txt` se v aplikaci [Kód a text](apps/text) otevře jako prostý text."
     }
   ]
 }

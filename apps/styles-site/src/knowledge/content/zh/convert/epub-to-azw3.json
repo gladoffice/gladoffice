@@ -1,6 +1,6 @@
 {
   "title": "免费将EPUB转为Kindle用AZW3，无需上传 | GladOffice",
-  "description": "在浏览器中将EPUB电子书转换为AZW3，再通过数据线复制到Kindle。免费，无需上传或账号。保留章节、目录和封面。",
+  "description": "在浏览器中将EPUB电子书转换为AZW3，再通过数据线复制到Kindle。免费，无需上传或注册账号。保留章节、目录和封面。",
   "h1": "EPUB转Kindle用AZW3",
   "lead": "将EPUB转换为可通过数据线复制到Kindle打开的AZW3文件。",
   "app": "ebook",
@@ -15,7 +15,7 @@
     },
     {
       "title": "另存为AZW3",
-      "text": "选择文件 › 另存为，然后选择**Kindle电子书（.azw3）**。"
+      "text": "选择文件 › 另存为，然后选择**Kindle电子书(.azw3)**。"
     },
     {
       "title": "复制到Kindle",
@@ -57,7 +57,7 @@
     {
       "h2": "AZW3如何生成",
       "paragraphs": [
-        "GladOffice自带KF8写入器，仅在选择AZW3时加载。它写出Palm数据库，包含MOBI和EXTH文件头、压缩的文本记录、章节与目录索引以及图像。生成的AZW3可在电子书App中重新打开，保留相同的章节、目录和封面。"
+        "GladOffice自带KF8写入器，仅在选择AZW3时加载。它写出Palm数据库，包含MOBI和EXTH文件头、压缩的文本记录、章节与目录索引以及图像。生成的AZW3可在电子书应用中重新打开，保留相同的章节、目录和封面。"
       ]
     }
   ],

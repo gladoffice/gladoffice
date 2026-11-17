@@ -75,7 +75,7 @@
     },
     {
       "q": "Posso aggiungere accompagnamento di accordi alla stampa?",
-      "a": "Sì. Aggiungi una traccia Tappeto armonico o Linea di basso nella scheda **Tracce**. Suona dalle sigle degli accordi e si stampa più chiara se File › Esporta › **Esportazioni dello spartito includono accompagnamento** è selezionato. Deseleziona per stampare solo la melodia."
+      "a": "Sì. Aggiungi una traccia Tappeto armonico o Linea di basso nella scheda **Tracce**. Suona dalle sigle degli accordi e si stampa più chiara se File › Esporta › **Gli spartiti esportati includono l’accompagnamento** è selezionato. Deseleziona per stampare solo la melodia."
     },
     {
       "q": "Il testo del PDF è ricercabile?",

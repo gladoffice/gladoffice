@@ -1,6 +1,6 @@
 {
   "title": "Soubor TS: kód TypeScript či video a jak je rozlišit | GladOffice",
-  "description": "Soubor .ts bývá zdroj TypeScriptu, ale může být i video v transportním proudu MPEG. Zjisti, který máš, a otevři TypeScript v prohlížeči.",
+  "description": "Soubor .ts bývá zdroj TypeScriptu, ale může být i video v transportním proudu MPEG. Zjistěte, který máte, a otevřete TypeScript v prohlížeči.",
   "h1": "TS",
   "name": "TypeScript",
   "lead": "TypeScript je JavaScript s typy. Soubor `.ts` je jeho zdrojový kód v textu a kompilátor ho převádí na JavaScript.",
@@ -51,11 +51,11 @@
   "faq": [
     {
       "q": "Proč se moje video .ts neotevře?",
-      "a": "GladOffice považuje `.ts` za TypeScript. Video v transportním proudu je binární, takže Kód a text oznámí, že nejde o textový soubor. Aplikace [Video](apps/video) video `.ts` neotevírá; nejprve ho převeď na MP4 pomocí videonástroje."
+      "a": "GladOffice považuje `.ts` za TypeScript. Video v transportním proudu je binární, takže Kód a text oznámí, že nejde o textový soubor. Aplikace [Video](apps/video) video `.ts` neotevírá; nejprve ho převeďte na MP4 pomocí videonástroje."
     },
     {
       "q": "Jak poznám, zda je soubor .ts kód, nebo video?",
-      "a": "Podívej se na velikost a obsah. TypeScript je malý text se slovy jako `import`, `function` či `interface`; video bývá velké a v textovém editoru vypadá jako náhodné bajty."
+      "a": "Podívejte se na velikost a obsah. TypeScript je malý text se slovy jako `import`, `function` či `interface`; video bývá velké a v textovém editoru vypadá jako náhodné bajty."
     }
   ],
   "related": [

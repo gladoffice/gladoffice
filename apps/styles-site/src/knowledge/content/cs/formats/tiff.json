@@ -1,6 +1,6 @@
 {
   "title": "Soubor TIFF: co to je, otevření a převod | GladOffice",
-  "description": "TIFF je pružný obrázkový formát skenerů, tisku a archivů. Zjisti, co obsahuje, a otevři, uprav či převeď TIFF zdarma v každém prohlížeči bez nahrávání.",
+  "description": "TIFF je pružný obrázkový formát skenerů, tisku a archivů. Zjistěte, co obsahuje, a otevřete, upravte či převeďte TIFF zdarma v každém prohlížeči bez nahrávání.",
   "h1": "TIFF",
   "name": "Tagged Image File Format",
   "lead": "TIFF je obrázkový formát používaný skenery, tiskárnami, vydavateli a archivy. Jeden soubor může obsahovat několik stránek a zachovat každý detail.",
@@ -56,7 +56,7 @@
       "h2": "Co dělá aplikace Obrázek s TIFF",
       "paragraphs": [
         "Aplikace Obrázek čte TIFF vlastní čtečkou načtenou z webu GladOffice při prvním otevření, takže TIFF se otevře v každém prohlížeči, komprimovaný i nekomprimovaný. Soubor s více stránkami se otevře jako největší stránka; ostatní se neotevřou. Editor pracuje s 8 bity na kanál.",
-        "Uložení jako TIFF zapíše jeden nekomprimovaný obrázek RGBA s průhledností. Zachová každý pixel, ale vytvoří velké soubory: obrázek 4000 × 3000 px má asi 48 MB. Pro mnohem menší bezeztrátový soubor ulož jako PNG."
+        "Uložení jako TIFF zapíše jeden nekomprimovaný obrázek RGBA s průhledností. Zachová každý pixel, ale vytvoří velké soubory: obrázek 4000 × 3000 px má asi 48 MB. Pro mnohem menší bezeztrátový soubor uložte jako PNG."
       ]
     }
   ],
@@ -110,7 +110,7 @@
       "a": "Ne. Pracuje v RGB s 8 bity na kanál, takže 16bitový TIFF nebo TIFF v CMYK při otevření převede a uloží jako 8bitový RGB."
     },
     {
-      "q": "Můžu otevírat soubory TIFF přímo z počítače?",
+      "q": "Mohu otevírat soubory TIFF přímo z počítače?",
       "a": "Ano. Když je GladOffice nainstalovaný jako webová aplikace, soubory `.tif` a `.tiff` v něm lze otevírat ze systémového správce souborů."
     }
   ],

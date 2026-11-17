@@ -13,7 +13,7 @@
   "glance": [
     {
       "label": "Edita o envía correo",
-      "text": "No. La aplicación Correo es un visor."
+      "text": "No. La aplicación Correo electrónico es un visor."
     }
   ],
   "features": [
@@ -24,7 +24,7 @@
     },
     {
       "glyph": "shield-check",
-      "title": "Correo HTML mostrado con seguridad",
+      "title": "Correo electrónico HTML mostrado con seguridad",
       "text": "Se eliminan los scripts del contenido HTML y se muestra en un marco aislado que no ejecuta scripts. El contenido de texto sin formato se muestra como texto."
     },
     {
@@ -55,12 +55,12 @@
     {
       "glyph": "file-text",
       "title": "Guarda como PDF",
-      "text": "Archivo › Guardar como › Documento PDF (.pdf) escribe un PDF A4 con el asunto, las cabeceras, los nombres de adjuntos y el texto del mensaje."
+      "text": "Archivo › Guardar como… › Documento PDF (.pdf) escribe un PDF A4 con el asunto, las cabeceras, los nombres de adjuntos y el texto del mensaje."
     },
     {
       "glyph": "file-output",
       "title": "Convierte MSG a EML",
-      "text": "Archivo › Guardar como › Mensaje de correo (.eml) escribe un mensaje de Outlook como archivo `.eml` estándar con sus adjuntos."
+      "text": "Archivo › Guardar como… › Mensaje de correo electrónico (.eml) escribe un mensaje de Outlook como archivo `.eml` estándar con sus adjuntos."
     }
   ],
   "sections": [
@@ -87,7 +87,7 @@
   "faq": [
     {
       "q": "¿Abre un buzón completo (.mbox o .pst)?",
-      "a": "No. La aplicación Correo abre un mensaje por archivo: `.eml` y `.msg`."
+      "a": "No. La aplicación Correo electrónico abre un mensaje por archivo: `.eml` y `.msg`."
     }
   ]
 }

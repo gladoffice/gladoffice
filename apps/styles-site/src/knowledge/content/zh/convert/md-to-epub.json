@@ -6,7 +6,7 @@
   "app": "text",
   "why": {
     "h2": "为什么将Markdown制作成EPUB",
-    "text": "EPUB可重排以适应任何屏幕，支持电子阅读器和阅读App，可记住阅读位置并调整字号。Markdown的标题已描述书籍结构，因此很适合作为源文件。"
+    "text": "EPUB可重排以适应任何屏幕，支持电子阅读器和阅读应用，可记住阅读位置并调整字号。Markdown的标题已描述书籍结构，因此很适合作为源文件。"
   },
   "steps": [
     {
@@ -62,7 +62,7 @@
       "h2": "EPUB包含什么",
       "paragraphs": [
         "文件是EPUB 3电子书，同时包含EPUB 2目录，使旧阅读器也能列出章节。每章在书中对应独立页面。",
-        "要在Kindle上阅读，请在[电子书App](apps/ebook)中打开EPUB并保存为AZW3。"
+        "要在Kindle上阅读，请在[电子书应用](apps/ebook)中打开EPUB并保存为AZW3。"
       ]
     }
   ],

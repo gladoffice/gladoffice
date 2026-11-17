@@ -1,6 +1,6 @@
 {
   "title": "Soubor Markdown (MD): co je zač a jak ho otevřít | GladOffice",
-  "description": "Soubor .md je Markdown: prostý text s jednoduchými značkami. Otevři ho s živým náhledem, uprav jako dokument nebo exportuj do Wordu, EPUB či PDF.",
+  "description": "Soubor .md je Markdown: prostý text s jednoduchými značkami. Otevřete ho s živým náhledem, upravte jako dokument nebo exportujte do Wordu, EPUB či PDF.",
   "h1": "MD",
   "name": "Markdown",
   "lead": "Markdown je prostý text s několika značkami pro nadpisy, seznamy, odkazy a zvýraznění. Dobře se čte jako text a převádí se na formátovanou stránku.",
@@ -82,7 +82,7 @@
     },
     {
       "app": "doc",
-      "text": "Přes Soubor › Otevřít v › Dokument: upravuje soubor jako formátovaný dokument a ukládá ho zpět jako Markdown."
+      "text": "Přes Soubor › Otevřít v editoru editoru › Dokument: upravuje soubor jako formátovaný dokument a ukládá ho zpět jako Markdown."
     }
   ],
   "compare": {

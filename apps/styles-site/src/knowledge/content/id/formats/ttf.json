@@ -108,7 +108,7 @@
   ],
   "faq": [
     {
-      "q": "Mengapa TTF-ku tidak dapat dibuka?",
+      "q": "Mengapa TTF saya tidak dapat dibuka?",
       "a": "Aplikasi Font menolak koleksi font yang memuat beberapa font dalam satu berkas dan biasanya berakhiran `.ttc`. Berkas rusak menampilkan \"Font rusak dan tidak dapat dibaca.\""
     }
   ]

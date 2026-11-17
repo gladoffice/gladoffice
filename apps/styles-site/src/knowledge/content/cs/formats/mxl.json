@@ -1,6 +1,6 @@
 {
   "title": "Soubor MXL: komprimovaný MusicXML a jeho otevření | GladOffice",
-  "description": "MXL je partitura MusicXML zabalená v archivu ZIP. Otevři MXL zdarma v prohlížeči, přehraj ho a ulož jako prostý MusicXML, MIDI nebo PDF.",
+  "description": "MXL je partitura MusicXML zabalená v archivu ZIP. Otevřete MXL zdarma v prohlížeči, přehrajte ho a uložte jako prostý MusicXML, MIDI nebo PDF.",
   "h1": "MXL",
   "name": "Komprimovaný MusicXML",
   "lead": "MXL je MusicXML v archivu ZIP. Obsahuje stejné noty jako soubor `.musicxml` v mnohem menším souboru.",
@@ -34,7 +34,7 @@
       "h2": "Jak ho GladOffice otevírá",
       "paragraphs": [
         "Aplikace Hudba a noty před rozbalením archiv zkontroluje, takže poškozený nebo příliš velký ZIP odmítne, místo aby zaplnil paměť. Pak přečte partituru určenou v `container.xml` a převede ji stejně jako soubor `.musicxml`.",
-        "Aplikace nezapisuje `.mxl`. Soubor › Exportovat › MusicXML… zapíše nekomprimovaný soubor `.musicxml`, který čte každý program čtoucí MXL."
+        "Aplikace nezapisuje `.mxl`. Soubor › Export › MusicXML… zapíše nekomprimovaný soubor `.musicxml`, který čte každý program čtoucí MXL."
       ]
     }
   ],

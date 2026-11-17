@@ -37,7 +37,7 @@
     {
       "h2": "Co aplikacja Obraz robi z BMP",
       "paragraphs": [
-        "Aplikacja Obraz otwiera BMP dekoderem przeglądarki, który ma każda aktualna przeglądarka, i pozwala edytować go jak każdy obraz. Zapisz ponownie zapisuje BMP, a Plik › Zapisz jako oferuje **Obraz BMP (.bmp)** dla dowolnego obrazu: zobacz [PNG na BMP](convert/png-to-bmp) i [JPG na BMP](convert/jpg-to-bmp).",
+        "Aplikacja Obraz otwiera BMP dekoderem przeglądarki, który ma każda aktualna przeglądarka, i pozwala edytować go jak każdy obraz. Zapisz ponownie zapisuje BMP, a Plik › Zapisz jako… oferuje **Obraz BMP (.bmp)** dla dowolnego obrazu: zobacz [PNG na BMP](convert/png-to-bmp) i [JPG na BMP](convert/jpg-to-bmp).",
         "BMP zapisywany przez aplikację Obraz jest 32-bitowy, z kanałem alfa i bez kompresji, więc zachowuje przezroczystość i każdy piksel, ale jest duży. Zapisz jako PNG, aby uzyskać te same piksele w znacznie mniejszym pliku."
       ]
     }

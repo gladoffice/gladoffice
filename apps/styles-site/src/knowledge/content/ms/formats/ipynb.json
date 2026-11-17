@@ -113,7 +113,7 @@
     },
     {
       "q": "Adakah fail IPYNB selamat dibuka?",
-      "a": "Membukanya dalam aplikasi Buku Nota tidak menjalankan apa-apa: kod tidak pernah dijalankan, output JavaScript tidak pernah dijalankan, dan output HTML dipaparkan dalam bingkai terasing tanpa skrip. Menjalankan buku nota yang tidak anda percayai dalam Jupyter berbeza kerana kodnya berjalan pada komputer anda."
+      "a": "Membukanya dalam aplikasi Buku nota tidak menjalankan apa-apa: kod tidak pernah dijalankan, output JavaScript tidak pernah dijalankan, dan output HTML dipaparkan dalam bingkai terasing tanpa skrip. Menjalankan buku nota yang tidak anda percayai dalam Jupyter berbeza kerana kodnya berjalan pada komputer anda."
     },
     {
       "q": "Adakah GladOffice membuka buku nota lama?",

@@ -1,6 +1,6 @@
 {
   "title": "Tukar WAV kepada FLAC tanpa kehilangan percuma | GladOffice",
-  "description": "Mampatkan WAV kepada FLAC tanpa kehilangan pada peranti anda, kira-kira separuh saiz, setiap sampel kekal. 16 atau 24 bit, hingga 8 saluran. Percuma.",
+  "description": "Mampat WAV kepada FLAC tanpa kehilangan pada peranti anda, kira-kira separuh saiz, setiap sampel kekal. 16 atau 24 bit, hingga 8 saluran. Percuma.",
   "h1": "Tukar WAV kepada FLAC",
   "lead": "Kecilkan rakaman WAV kepada kira-kira separuh saiz tanpa kehilangan satu sampel pun.",
   "app": "audio",
@@ -15,7 +15,7 @@
     },
     {
       "title": "Simpan sebagai FLAC",
-      "text": "Pilih Fail › Simpan Sebagai, pilih **Audio FLAC, 16-bit (.flac)** di bawah Simpan sebagai jenis, kemudian simpan."
+      "text": "Pilih Fail › Simpan Sebagai…, pilih **Audio FLAC, 16-bit (.flac)** di bawah Simpan sebagai jenis, kemudian simpan."
     }
   ],
   "kept": [

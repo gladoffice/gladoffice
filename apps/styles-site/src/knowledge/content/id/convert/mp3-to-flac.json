@@ -1,21 +1,21 @@
 {
   "title": "Ubah MP3 ke FLAC gratis di browser, tanpa unggahan | GladOffice",
-  "description": "Ubah MP3 ke FLAC di perangkatmu. Gratis, tanpa unggahan atau akun. Kemampuan dan batasan FLAC dari MP3, serta kapan konversi ini masuk akal.",
+  "description": "Ubah MP3 ke FLAC di perangkat Anda. Gratis, tanpa unggahan atau akun. Kemampuan dan batasan FLAC dari MP3, serta kapan konversi ini masuk akal.",
   "h1": "Ubah MP3 ke FLAC",
   "lead": "Buat salinan FLAC dari MP3 untuk program atau pustaka yang hanya menerima FLAC.",
   "app": "audio",
   "why": {
     "h2": "Mengapa mengubah MP3 ke FLAC",
-    "text": "Sebagian pemutar, server musik, dan program audio hanya menerima berkas lossless, dan FLAC menghentikan kehilangan tambahan jika kamu akan mengedit serta menyimpan suara berkali-kali. FLAC tidak membuat MP3 terdengar lebih baik."
+    "text": "Sebagian pemutar, server musik, dan program audio hanya menerima berkas lossless, dan FLAC menghentikan kehilangan tambahan jika Anda akan mengedit serta menyimpan suara berkali-kali. FLAC tidak membuat MP3 terdengar lebih baik."
   },
   "steps": [
     {
-      "title": "Buka berkas MP3 kamu",
-      "text": "Tekan **Buka Audio** di halaman ini, lalu pilih Berkas › Buka… dan pilih berkas `.mp3`."
+      "title": "Buka berkas MP3 Anda",
+      "text": "Tekan **Buka Audio** di halaman ini, lalu pilih File › Buka… dan pilih berkas `.mp3`."
     },
     {
       "title": "Simpan sebagai FLAC",
-      "text": "Pilih Berkas › Simpan Sebagai, pilih **Audio FLAC, 16-bit (.flac)** pada Simpan sebagai tipe, lalu simpan."
+      "text": "Pilih File › Simpan Sebagai…, pilih **Audio FLAC, 16-bit (.flac)** pada Simpan sebagai jenis, lalu simpan."
     }
   ],
   "kept": [
@@ -44,7 +44,7 @@
     {
       "h2": "Kapan masuk akal",
       "paragraphs": [
-        "Ubah ke FLAC ketika program memerlukannya, atau sebagai salinan kerja yang akan kamu edit dalam beberapa sesi: menyimpan MP3 ulang setelah setiap edit menghilangkan sedikit data setiap kali, sedangkan menyimpan FLAC tidak. Untuk berkas lebih kecil atau berbagi, pertahankan MP3."
+        "Ubah ke FLAC ketika program memerlukannya, atau sebagai salinan kerja yang akan Anda edit dalam beberapa sesi: menyimpan MP3 ulang setelah setiap edit menghilangkan sedikit data setiap kali, sedangkan menyimpan FLAC tidak. Untuk berkas lebih kecil atau berbagi, pertahankan MP3."
       ]
     }
   ],

@@ -1,8 +1,8 @@
 {
   "title": "MOBI kostenlos in EPUB umwandeln, ohne Upload | GladOffice",
-  "description": "Wandle MOBI auf deinem Gerät in EPUB für Kobo, Apple Books und andere Reader um. Kapitel, Inhalt, Cover und Bilder bleiben. Kostenlos, ohne Konto.",
+  "description": "Wandeln Sie MOBI lokal in EPUB für Kobo, Apple Books und andere Reader um. Kapitel, Inhalt, Cover und Bilder bleiben. Kostenlos, ohne Konto.",
   "h1": "MOBI in EPUB umwandeln",
-  "lead": "Wandle ein altes Kindle-MOBI-Buch in EPUB um, das fast alle anderen E-Reader und Lese-Apps öffnen.",
+  "lead": "Wandeln Sie ein altes Kindle-MOBI-Buch in EPUB um, das fast alle anderen E-Reader und Lese-Apps öffnen.",
   "app": "ebook",
   "why": {
     "h2": "Warum MOBI in EPUB umwandeln",
@@ -11,15 +11,15 @@
   "steps": [
     {
       "title": "MOBI auswählen",
-      "text": "Klicke hier auf **E-Book öffnen** und wähle `.mobi`, oder ziehe die Datei auf das GladOffice-Fenster. Prüfe vor der Umwandlung die Lesbarkeit."
+      "text": "Klicken Sie hier auf **E-Book öffnen** und wählen Sie `.mobi`, oder ziehen Sie die Datei auf das GladOffice-Fenster. Prüfen Sie vor der Umwandlung die Lesbarkeit."
     },
     {
       "title": "Als EPUB speichern",
-      "text": "Wähle Datei › Speichern unter und **EPUB-E-Book (.epub)**."
+      "text": "Wählen Sie Datei › Speichern unter… und **EPUB-E-Book (.epub)**."
     },
     {
       "title": "Speicherort wählen",
-      "text": "Speichere die EPUB-Datei."
+      "text": "Speichern Sie die EPUB-Datei."
     }
   ],
   "kept": [

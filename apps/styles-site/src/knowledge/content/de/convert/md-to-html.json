@@ -1,8 +1,8 @@
 {
   "title": "Markdown kostenlos in HTML umwandeln, ohne Upload | GladOffice",
-  "description": "Wandle Markdown in eine eigenständige HTML-Seite mit Überschriften, Listen, Tabellen und Links um. Kostenlos im Browser, ohne Upload und Konto.",
+  "description": "Wandeln Sie Markdown in eine eigenständige HTML-Seite mit Überschriften, Listen, Tabellen und Links um. Kostenlos im Browser, ohne Upload und Konto.",
   "h1": "Markdown in HTML umwandeln",
-  "lead": "Wandle `.md` in eine HTML-Seite zum Öffnen in jedem Browser oder Einfügen in Websites um. Die Seite enthält eine klare Struktur ohne Gestaltung.",
+  "lead": "Wandeln Sie `.md` in eine HTML-Seite zum Öffnen in jedem Browser oder Einfügen in Websites um. Die Seite enthält eine klare Struktur ohne Gestaltung.",
   "app": "doc",
   "why": {
     "h2": "Warum Markdown in HTML umwandeln",
@@ -11,15 +11,15 @@
   "steps": [
     {
       "title": "Markdown-Datei öffnen",
-      "text": "Ziehe `.md` auf das GladOffice-Fenster oder wähle Datei › Öffnen…. Code & Text öffnet die Datei und zeigt den Quelltext."
+      "text": "Ziehen Sie `.md` auf das GladOffice-Fenster oder wählen Sie Datei › Öffnen…. Code & Text öffnet die Datei und zeigt den Quelltext."
     },
     {
       "title": "Zur Dokument-App wechseln",
-      "text": "Klicke in der Leiste über dem Text auf **Als Dokument bearbeiten**. Die Datei öffnet sich erneut in der Dokument-App."
+      "text": "Klicken Sie in der Leiste über dem Text auf **Als Dokument bearbeiten**. Die Datei öffnet sich erneut in der Dokument-App."
     },
     {
       "title": "Als Webseite speichern",
-      "text": "Wähle Datei › Speichern unter… und **Webseite (.html)** in der Dateitypliste. Sie warnt, dass nur Text und Grundstruktur erhalten bleiben."
+      "text": "Wählen Sie Datei › Speichern unter… und **Webseite (.html)** in der Dateitypliste. Sie warnt, dass nur Text und Grundstruktur erhalten bleiben."
     },
     {
       "title": "Speicherort wählen",
@@ -42,7 +42,7 @@
   ],
   "changes": [
     {
-      "text": "Die Seite hat kein Stylesheet. Sie zeigt die Standardschriften des Browsers und ist bereit für dein CSS."
+      "text": "Die Seite hat kein Stylesheet. Sie zeigt die Standardschriften des Browsers und ist bereit für Ihr CSS."
     },
     {
       "text": "Der Seitentitel ist der Dateiname ohne `.md`."
@@ -58,7 +58,7 @@
     {
       "h2": "Andere Wege, Markdown zu teilen",
       "paragraphs": [
-        "Für das Aussehen der Vorschau drucke in Code & Text über Datei › Drucken als PDF. Für Word nutze Datei › Als Word exportieren ([Markdown in DOCX](convert/md-to-docx)), für E-Books Datei › Als EPUB exportieren ([Markdown in EPUB](convert/md-to-epub))."
+        "Für das Aussehen der Vorschau drucken Sie in Code & Text über Datei › Drucken als PDF. Für Word nutzen Sie Datei › Als Word exportieren ([Markdown in DOCX](convert/md-to-docx)), für E-Books Datei › Als EPUB exportieren ([Markdown in EPUB](convert/md-to-epub))."
       ]
     }
   ],

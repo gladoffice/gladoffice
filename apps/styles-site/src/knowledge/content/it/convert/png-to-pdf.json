@@ -10,8 +10,8 @@
   },
   "steps": [
     {
-      "title": "Apri Combina file",
-      "text": "Premi **Apri PDF** su questa pagina, poi scegli Home › Combina file. Si apre la finestra Combina file in un PDF. Rimuovi il PDF aperto dall'elenco se non lo vuoi nel nuovo file."
+      "title": "Apri Combina",
+      "text": "Premi **Apri PDF** su questa pagina, poi scegli Home › Combina. Si apre la finestra Combina file in un PDF. Rimuovi il PDF aperto dall'elenco se non lo vuoi nel nuovo file."
     },
     {
       "title": "Aggiungi i PNG",
@@ -19,7 +19,7 @@
     },
     {
       "title": "Scegli il formato pagina",
-      "text": "In Immagini, scegli **Adatta all'immagine**, **A4** o **Letter** e un margine per A4 e Letter."
+      "text": "In Immagini, scegli **Adatta all’immagine**, **A4** o **Letter** e un margine per A4 e Letter."
     },
     {
       "title": "Crea e salva",
@@ -39,7 +39,7 @@
   ],
   "changes": [
     {
-      "text": "Con **Adatta all'immagine**, le dimensioni della pagina contano 96 pixel per pollice. Una risoluzione memorizzata nel PNG non viene letta."
+      "text": "Con **Adatta all’immagine**, le dimensioni della pagina contano 96 pixel per pollice. Una risoluzione memorizzata nel PNG non viene letta."
     },
     {
       "text": "Con **A4** o **Letter**, un'immagine larga riceve una pagina orizzontale ed è adattata entro i margini."

@@ -1,6 +1,6 @@
 {
   "title": "Soubor DOCM: dokument Word s makry, bezpečné čtení | GladOffice",
-  "description": "DOCM je dokument Word, který může obsahovat makra VBA. Otevři a uprav ho v prohlížeči bez spuštění maker, při uložení je zachovej nebo odstraň.",
+  "description": "DOCM je dokument Word, který může obsahovat makra VBA. Otevřete a upravte ho v prohlížeči bez spuštění maker, při uložení je zachovejte nebo odstraňte.",
   "h1": "DOCM",
   "name": "Dokument Word s podporou maker",
   "lead": "DOCM je dokument Word, který může obsahovat makra VBA, malé programy běžící ve Wordu. Kromě maker má stejný formát jako DOCX.",
@@ -30,7 +30,7 @@
     {
       "h2": "Co je soubor DOCM",
       "paragraphs": [
-        "Od Office 2007 Word odděluje dokumenty s makry od těch bez maker. Soubor uložený s makry dostane příponu `.docm` a jiný hlavní typ obsahu, takže před otevřením poznáš, že může ve Wordu spouštět kód.",
+        "Od Office 2007 Word odděluje dokumenty s makry od těch bez maker. Soubor uložený s makry dostane příponu `.docm` a jiný hlavní typ obsahu, takže před otevřením poznáte, že může ve Wordu spouštět kód.",
         "Makra jsou napsaná ve VBA. Automatizují úkoly, například vyplňování polí, ale lze je použít i k šíření malwaru, proto Word blokuje makra v souborech stažených z internetu."
       ]
     },
@@ -47,7 +47,7 @@
           "text": "Uložení jako DOCX či DOTX odstraní projekt maker a jeho vazby. Dialog Uložit jako před uložením uvádí „Makra se v tomto formátu neukládají.“"
         },
         {
-          "text": "Samotný kód VBA nemůžeš prohlížet ani upravovat."
+          "text": "Samotný kód VBA nemůžete prohlížet ani upravovat."
         }
       ]
     }

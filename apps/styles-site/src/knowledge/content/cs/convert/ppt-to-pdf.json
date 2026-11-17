@@ -1,8 +1,8 @@
 {
   "title": "PPT na PDF zdarma, bez nahrávání | GladOffice",
-  "description": "Převeď staré PowerPoint 97-2003 PPT na PDF v prohlížeči. Bez nahrávání, účtu a PowerPointu. Jedna stránka na snímek s označitelným textem.",
+  "description": "Převeďte staré PowerPoint 97-2003 PPT na PDF v prohlížeči. Bez nahrávání, účtu a PowerPointu. Jedna stránka na snímek s označitelným textem.",
   "h1": "Převod PPT na PDF",
-  "lead": "Vytvoř PDF ze staré prezentace PowerPoint 97-2003. GladOffice načte PPT vestavěným převodníkem.",
+  "lead": "Vytvořte PDF ze staré prezentace PowerPoint 97-2003. GladOffice načte PPT vestavěným převodníkem.",
   "app": "slides",
   "why": {
     "h2": "Proč převádět PPT na PDF",
@@ -10,16 +10,16 @@
   },
   "steps": [
     {
-      "title": "Otevři PPT",
-      "text": "Na této stránce stiskni **Otevřít Prezentaci**, zvol Soubor › Otevřít a vyber `.ppt`. Poprvé se stáhne kancelářský převodník (přibližně 35 MB); průběh se zobrazuje s tlačítkem Zrušit."
+      "title": "Otevřete PPT",
+      "text": "Na této stránce stiskněte **Otevřít Prezentaci**, zvolte Soubor › Otevřít… a vyberte `.ppt`. Poprvé se stáhne kancelářský převodník (přibližně 35 MB); průběh se zobrazuje s tlačítkem Zrušit."
     },
     {
-      "title": "Zkontroluj snímky",
+      "title": "Zkontrolujte snímky",
       "text": "Pokud po importu něco vypadá jinak, pruh nad snímky to oznámí a **Podrobnosti** vypíší změny."
     },
     {
-      "title": "Exportuj jako PDF",
-      "text": "Zvol Soubor › Exportovat návrh, vyber **PDF** a stiskni **Exportovat**."
+      "title": "Exportujte jako PDF",
+      "text": "Zvolte Soubor › Exportovat návrh, vyberte **PDF** a stiskněte **Exportovat**."
     }
   ],
   "kept": [
@@ -35,13 +35,13 @@
   ],
   "changes": [
     {
-      "text": "Převodník zatím nehlásí, co z PPT nedokázal přenést, proto snímky před exportem zkontroluj."
+      "text": "Převodník zatím nehlásí, co z PPT nedokázal přenést, proto snímky před exportem zkontrolujte."
     },
     {
       "text": "Písma, pro která aplikace nemá řez, se vykreslí podobným písmem; podrobnosti importu je uvedou."
     },
     {
-      "text": "Animace, přechody a poznámky lektora nejsou součástí PDF."
+      "text": "Animace, přechody a poznámky řečníka nejsou součástí PDF."
     }
   ],
   "sections": [
@@ -60,8 +60,8 @@
   ],
   "faq": [
     {
-      "q": "Můžu převést více souborů PPT do jednoho PDF?",
-      "a": "Ano. V [aplikaci PDF](apps/pdf) zvol Domů › Vytvořit › Sloučit soubory a přidej prezentace; PPT patří mezi přijímané typy."
+      "q": "Mohu převést více souborů PPT do jednoho PDF?",
+      "a": "Ano. V [aplikaci PDF](apps/pdf) zvolte Domů › Vytvořit › Sloučit soubory a přidejte prezentace; PPT patří mezi přijímané typy."
     }
   ]
 }

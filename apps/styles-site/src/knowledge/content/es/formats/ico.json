@@ -37,7 +37,7 @@
     {
       "h2": "Qué hace Imagen con ICO",
       "paragraphs": [
-        "Imagen abre ICO con el descodificador del navegador. Un icono de varios tamaños se abre como una imagen, del tamaño que elija el navegador. Puedes editarlo y Archivo › Guardar como con **Imagen PNG (.png)** crea un PNG con su transparencia.",
+        "Imagen abre ICO con el descodificador del navegador. Un icono de varios tamaños se abre como una imagen, del tamaño que elija el navegador. Puedes editarlo y Archivo › Guardar como… con **Imagen PNG (.png)** crea un PNG con su transparencia.",
         "Guardar como **Icono de Windows (.ico)** escribe un ICO desde cualquier imagen: cuatro PNG a 16, 32, 48 y 256 px, cada uno ajustado a su cuadrado con el resto transparente. Archivo › Guardar sobre un icono abierto lo escribe igual."
       ]
     }

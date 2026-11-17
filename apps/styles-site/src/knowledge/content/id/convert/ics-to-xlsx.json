@@ -1,6 +1,6 @@
 {
   "title": "Ubah ICS ke Excel (XLSX) gratis di browser | GladOffice",
-  "description": "Ekspor acara kalender ICS ke buku kerja Excel: satu lembar, judul tebal, satu baris per acara, waktu dalam zona waktumu. Gratis, tanpa unggahan atau akun.",
+  "description": "Ekspor acara kalender ICS ke buku kerja Excel: satu lembar, judul tebal, satu baris per acara, waktu dalam zona waktu Anda. Gratis, tanpa unggahan atau akun.",
   "h1": "Ubah ICS ke Excel",
   "lead": "Jadikan berkas kalender sebagai buku kerja Excel dengan satu baris per acara. GladOffice menulis buku kerja dengan penulis ringkasnya sendiri.",
   "app": "calendar",
@@ -10,17 +10,17 @@
   },
   "steps": [
     {
-      "title": "Buka ICS kamu",
-      "text": "Tekan **Buka Kalender & Kontak** di halaman ini, lalu pilih berkas `.ics`. Klik acara untuk memeriksa detailnya."
+      "title": "Buka ICS Anda",
+      "text": "Tekan **Buka Kalender & kontak** di halaman ini, lalu pilih berkas `.ics`. Klik acara untuk memeriksa detailnya."
     },
     {
       "title": "Simpan sebagai XLSX",
-      "text": "Pilih Berkas › Simpan Sebagai, pilih **Buku Kerja Excel (.xlsx)**, lalu pilih lokasi penyimpanan. Penulis buku kerja baru dimuat saat ini."
+      "text": "Pilih File › Simpan Sebagai…, pilih **Buku Kerja Excel (.xlsx)**, lalu pilih lokasi penyimpanan. Penulis buku kerja baru dimuat saat ini."
     }
   ],
   "kept": [
     {
-      "text": "Satu lembar bernama Acara, dalam bahasa antarmukamu, dengan satu baris per acara."
+      "text": "Satu lembar bernama Acara, dalam bahasa antarmuka Anda, dengan satu baris per acara."
     },
     {
       "text": "Kolom Judul, Mulai, Selesai, Sepanjang hari, Lokasi, Deskripsi, dan Pengulangan, dengan baris judul tebal."
@@ -29,7 +29,7 @@
       "text": "Lebar kolom disesuaikan dengan isi, hingga batas lebar maksimum tetap."
     },
     {
-      "text": "Waktu dalam zona waktumu, acara sepanjang hari sebagai tanggal, dan aturan pengulangan dalam kata-kata."
+      "text": "Waktu dalam zona waktu Anda, acara sepanjang hari sebagai tanggal, dan aturan pengulangan dalam kata-kata."
     },
     {
       "text": "Deskripsi multibaris, dipertahankan dalam satu sel."

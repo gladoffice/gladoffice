@@ -15,7 +15,7 @@
     },
     {
       "title": "Opslaan als PNG",
-      "text": "Kies voor één afbeelding Bestand › Opslaan als…, selecteer **PNG-afbeelding (.png)** bij **Opslaan als type** en kies waar je het opslaat. Kies voor alle animatieframes in plaats daarvan Bestand › Frames exporteren…."
+      "text": "Kies voor één afbeelding Bestand › Opslaan als…, selecteer **PNG-afbeelding (.png)** bij **Opslaan als type** en kies waar je het opslaat. Kies voor alle animatieframes in plaats daarvan Bestand › Lagen exporteren als afbeeldingen…."
     }
   ],
   "kept": [
@@ -31,7 +31,7 @@
       "text": "Een PNG bevat één afbeelding. Opslaan als voegt de zichtbare lagen samen. Bij animatie zie je dus het bovenste frame met de onderliggende frames waar het transparant is. Verberg eerst de andere lagen om één frame op te slaan."
     },
     {
-      "text": "Frames exporteren… schrijft elke laag als `frame-001.png`, `frame-002.png` enzovoort in één ZIP. De timing van de GIF-frames blijft niet behouden."
+      "text": "Lagen exporteren als afbeeldingen… schrijft elke laag als `frame-001.png`, `frame-002.png` enzovoort in één ZIP. De timing van de GIF-frames blijft niet behouden."
     },
     {
       "text": "De PNG kan iets groter of kleiner zijn dan de GIF, afhankelijk van de afbeelding."
@@ -41,7 +41,7 @@
     {
       "h2": "Geanimeerde GIF's",
       "paragraphs": [
-        "PNG bevat één afbeelding, dus een animatie kan niet één PNG worden. De app Afbeelding opent een geanimeerde GIF met elk frame als eigen laag. Elke laag is de volledige afbeelding zoals die er op dat frame uitziet. **Bestand › Frames exporteren…** slaat alle lagen op als genummerde PNG-bestanden in één ZIP.",
+        "PNG bevat één afbeelding, dus een animatie kan niet één PNG worden. De app Afbeelding opent een geanimeerde GIF met elk frame als eigen laag. Elke laag is de volledige afbeelding zoals die er op dat frame uitziet. **Bestand › Lagen exporteren als afbeeldingen…** slaat alle lagen op als genummerde PNG-bestanden in één ZIP.",
         "De app Afbeelding kan ook geanimeerde GIF's maken: elke zichtbare laag wordt een frame met 100 ms tussenruimte, in een eindeloze lus."
       ]
     }

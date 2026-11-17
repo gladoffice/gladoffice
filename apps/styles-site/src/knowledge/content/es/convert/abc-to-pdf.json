@@ -19,7 +19,7 @@
     },
     {
       "title": "Exporta PDF",
-      "text": "Elige Archivo › Exportar › Partitura PDF…."
+      "text": "Elige Archivo › Exportar › Partitura en PDF…."
     }
   ],
   "kept": [
@@ -56,7 +56,7 @@
       "text": "Se ignoran directivas de formato (`%%…`), palabras de clave y saltos de línea. La aplicación distribuye la música según las anchuras naturales de los compases."
     },
     {
-      "text": "No se imprimen campos como `O:`, `R:` y `N:`. Se descartan digitaciones, redobles (`~`) e indicaciones de arco. El informe enumera ambos grupos."
+      "text": "No se imprimen campos como `O:`, `R:` y `N:`. Se descartan digitaciones, adornos roll (`~`) e indicaciones de arco. El informe enumera ambos grupos."
     }
   ],
   "sections": [
@@ -75,7 +75,7 @@
     },
     {
       "q": "¿Puedo añadir acompañamiento de acordes a la impresión?",
-      "a": "Sí. Añade Colchón armónico o Línea de bajo en **Pistas**. Toca según los acordes y se imprime en tinta más clara mientras Archivo › Exportar › **Incluir acompañamiento en exportaciones de partitura** esté marcado. Desmárcalo para imprimir solo la melodía."
+      "a": "Sí. Añade Colchón armónico o Línea de bajo en **Pistas**. Toca según los acordes y se imprime en tinta más clara mientras Archivo › Exportar › **Las partituras exportadas incluyen el acompañamiento** esté marcado. Desmárcalo para imprimir solo la melodía."
     },
     {
       "q": "¿Se puede buscar texto en el PDF?",

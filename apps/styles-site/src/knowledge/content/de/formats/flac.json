@@ -1,9 +1,9 @@
 {
   "title": "FLAC-Datei: Bedeutung, Öffnen und Umwandeln | GladOffice",
-  "description": "FLAC komprimiert Audio ohne Verluste. Erfahre, was eine FLAC enthält, bearbeite sie kostenlos im Browser und wandle sie in MP3, WAV oder M4A um.",
+  "description": "FLAC komprimiert Audio ohne Verluste. Erfahren Sie, was eine FLAC enthält, bearbeiten Sie sie gratis im Browser und wandeln Sie sie in MP3, WAV oder M4A um.",
   "h1": "FLAC",
   "name": "Free Lossless Audio Codec",
-  "lead": "FLAC verkleinert Audiodateien, ohne ein einziges Sample zu ändern. Beim Dekodieren erhältst du exakt den ursprünglichen Ton zurück.",
+  "lead": "FLAC verkleinert Audiodateien, ohne ein einziges Sample zu ändern. Beim Dekodieren erhalten Sie exakt den ursprünglichen Ton zurück.",
   "facts": [
     {
       "label": "Erweiterung",
@@ -51,7 +51,7 @@
     {
       "h2": "Was GladOffice als FLAC schreibt",
       "paragraphs": [
-        "Die App Audio hat einen eigenen FLAC-Encoder mit festen und LPC-Prädiktoren sowie Rice-Kodierung. Er behält alle Kanäle bis zu acht und die Abtastrate der Datei bei und schreibt 16 oder 24 Bit. Beim Dekodieren erhältst du jedes Sample zurück.",
+        "Die App Audio hat einen eigenen FLAC-Encoder mit festen und LPC-Prädiktoren sowie Rice-Codierung. Er behält alle Kanäle bis zu acht und die Abtastrate der Datei bei und schreibt 16 oder 24 Bit. Beim Dekodieren erhalten Sie jedes Sample zurück.",
         "Er schreibt 24 Bit, wenn der Ton aus einer 24-Bit-, 32-Bit- oder Gleitkomma-WAV stammt, sonst 16 Bit. Der einzige Metadatenblock ist `STREAMINFO` mit MD5-Prüfsumme; Tags und Coverbild fehlen."
       ]
     }
@@ -59,7 +59,7 @@
   "apps": [
     {
       "app": "audio",
-      "text": "Öffnet FLAC, sofern dein Browser es dekodiert, und speichert FLAC mit eigenem verlustfreiem Encoder oder WAV, MP3, M4A oder Ogg Opus."
+      "text": "Öffnet FLAC, sofern Ihr Browser es dekodiert, und speichert FLAC mit eigenem verlustfreiem Encoder oder WAV, MP3, M4A oder Ogg Opus."
     }
   ],
   "compare": {
@@ -107,7 +107,7 @@
   "faq": [
     {
       "q": "Bleibt eine 24-Bit-FLAC in GladOffice bei 24 Bit?",
-      "a": "Nicht mit Speichern. Der Browser dekodiert FLAC, ohne die Bittiefe mitzuteilen, daher speichert die App Audio FLAC mit 16 Bit. Wähle zum Beibehalten von 24 Bit Datei › Speichern unter und **WAV-Audio, 24 Bit**."
+      "a": "Nicht mit Speichern. Der Browser dekodiert FLAC, ohne die Bittiefe mitzuteilen, daher speichert die App Audio FLAC mit 16 Bit. Wählen Sie zum Beibehalten von 24 Bit Datei › Speichern unter… und **WAV-Audio, 24 Bit**."
     },
     {
       "q": "Bleiben Tags und Coverbild erhalten?",

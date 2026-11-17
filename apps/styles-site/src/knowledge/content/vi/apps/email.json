@@ -2,7 +2,7 @@
   "title": "Mở tệp email EML và MSG miễn phí trong trình duyệt | GladOffice",
   "description": "Đọc email đã lưu (.eml) và thư Outlook (.msg) không cần ứng dụng thư. Mở đính kèm, lưu PDF hoặc EML. Không tải lên, chặn ảnh từ xa.",
   "h1": "Đọc EML và Outlook MSG không cần ứng dụng thư",
-  "lead": "Mở email đã lưu hoặc thư Outlook để đọc phần đầu, nội dung và mở tệp đính kèm. Lưu thành PDF hoặc chuyển Outlook `.msg` thành `.eml` mà mọi ứng dụng thư đều đọc được.",
+  "lead": "Mở email đã lưu hoặc thư Outlook để đọc phần đầu, nội dung và mở tệp đính kèm. Lưu dưới dạng PDF hoặc chuyển Outlook `.msg` thành `.eml` mà mọi ứng dụng thư đều đọc được.",
   "fan": [
     "docx",
     "msg",
@@ -54,13 +54,13 @@
     },
     {
       "glyph": "file-text",
-      "title": "Lưu thành PDF",
-      "text": "Tệp › Lưu thành › Tài liệu PDF (.pdf) ghi PDF khổ A4 với chủ đề, phần đầu, tên tệp đính kèm và văn bản của thư."
+      "title": "Lưu dưới dạng PDF",
+      "text": "Tệp › Lưu dưới dạng… › Tài liệu PDF (.pdf) ghi PDF khổ A4 với chủ đề, phần đầu, tên tệp đính kèm và văn bản của thư."
     },
     {
       "glyph": "file-output",
       "title": "Chuyển MSG thành EML",
-      "text": "Tệp › Lưu thành › Thư email (.eml) ghi thư Outlook thành tệp `.eml` chuẩn cùng các đính kèm."
+      "text": "Tệp › Lưu dưới dạng… › Thư email (.eml) ghi thư Outlook thành tệp `.eml` chuẩn cùng các đính kèm."
     }
   ],
   "sections": [

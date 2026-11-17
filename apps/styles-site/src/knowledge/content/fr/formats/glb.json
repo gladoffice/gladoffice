@@ -54,7 +54,7 @@
       "h2": "GLB dans GladOffice",
       "paragraphs": [
         "[L’application Modèle 3D](apps/model) ouvre un GLB et l’affiche avec rotation orbitale, fil de fer, grille et axes, dimensions, triangles et sommets. Un GLB compressé avec Draco, KTX2 ou meshopt ne s’ouvre pas : l’application indique qu’un décodeur non inclus est nécessaire. Les animations ne sont pas lues.",
-        "Fichier › Enregistrer sous le réécrit en GLB, ou en OBJ ou STL. OBJ et STL ne gardent que les formes, comme l’expliquent les pages de conversion."
+        "Fichier › Enregistrer sous… le réécrit en GLB, ou en OBJ ou STL. OBJ et STL ne gardent que les formes, comme l’expliquent les pages de conversion."
       ]
     }
   ],

@@ -20,7 +20,7 @@
     {
       "glyph": "mail",
       "title": "Header dan isi",
-      "text": "Pesan menampilkan subjek, Dari, Kepada, Cc, dan tanggal dalam bahasamu, lalu isinya."
+      "text": "Pesan menampilkan subjek, Dari, Kepada, Cc, dan tanggal dalam bahasa Anda, lalu isinya."
     },
     {
       "glyph": "shield-check",
@@ -30,12 +30,12 @@
     {
       "glyph": "image-off",
       "title": "Tanpa gambar dari luar",
-      "text": "Gambar, gaya, dan bingkai yang seharusnya diambil pesan dari internet tidak disertakan, sehingga membuka pesan tidak memberi tahu pengirim bahwa kamu membacanya. Gambar yang dikirim di dalam pesan tetap ditampilkan."
+      "text": "Gambar, gaya, dan bingkai yang seharusnya diambil pesan dari internet tidak disertakan, sehingga membuka pesan tidak memberi tahu pengirim bahwa Anda membacanya. Gambar yang dikirim di dalam pesan tetap ditampilkan."
     },
     {
       "glyph": "external-link",
       "title": "Tautan dibuka saat diklik",
-      "text": "Tautan web dan email dalam isi hanya dibuka saat kamu mengekliknya, di tab browser baru."
+      "text": "Tautan web dan email dalam isi hanya dibuka saat Anda mengekliknya, di tab browser baru."
     },
     {
       "glyph": "paperclip",
@@ -55,12 +55,12 @@
     {
       "glyph": "file-text",
       "title": "Simpan sebagai PDF",
-      "text": "Berkas › Simpan Sebagai › Dokumen PDF (.pdf) menulis PDF A4 dengan subjek, header, nama lampiran, dan teks pesan."
+      "text": "File › Simpan Sebagai… › Dokumen PDF (.pdf) menulis PDF A4 dengan subjek, header, nama lampiran, dan teks pesan."
     },
     {
       "glyph": "file-output",
       "title": "Ubah MSG menjadi EML",
-      "text": "Berkas › Simpan Sebagai › Pesan Email (.eml) menulis pesan Outlook sebagai berkas `.eml` standar beserta lampirannya."
+      "text": "File › Simpan Sebagai… › Pesan Email (.eml) menulis pesan Outlook sebagai berkas `.eml` standar beserta lampirannya."
     }
   ],
   "sections": [

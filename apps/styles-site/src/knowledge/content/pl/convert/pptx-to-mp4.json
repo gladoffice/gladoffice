@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Otwórz prezentację",
-      "text": "Naciśnij **Otwórz Prezentację** na tej stronie, a następnie wybierz Plik › Otwórz i prezentację. Najpierw ustaw czasy slajdów, jeśli niektóre powinny być wyświetlane dłużej."
+      "text": "Naciśnij **Otwórz Prezentację** na tej stronie, a następnie wybierz Plik › Otwórz… i prezentację. Najpierw ustaw czasy slajdów, jeśli niektóre powinny być wyświetlane dłużej."
     },
     {
       "title": "Wybierz Wideo",
@@ -44,7 +44,7 @@
       "text": "Ukryte slajdy są pomijane."
     },
     {
-      "text": "Płynna zmiana jest odtwarzana jako zanikanie, a obroty 3-D są rysowane płasko; komunikat je wymienia."
+      "text": "Przekształcanie jest odtwarzana jako zanikanie, a obroty 3-D są rysowane płasko; komunikat je wymienia."
     },
     {
       "text": "Jeśli przeglądarka nie potrafi zapisać MP4, zamiast niego zapisuje WebM i informuje o tym."

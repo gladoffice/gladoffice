@@ -1,8 +1,8 @@
 {
   "title": "Excel und CSV kostenlos bearbeiten, auch offline | GladOffice",
-  "description": "Öffne, bearbeite und speichere XLSX, XLS, ODS und CSV im Browser. Formeln, Diagramme, PivotTables und PDF-Export. Ohne Upload oder Konto, auch offline.",
+  "description": "XLSX, XLS, ODS und CSV im Browser öffnen, bearbeiten und speichern. Formeln, Diagramme, PivotTables und PDF-Export. Ohne Upload oder Konto, auch offline.",
   "h1": "Excel-, ODS- und CSV-Tabellen im Browser bearbeiten",
-  "lead": "Arbeite mit Formeln, Diagrammen, Tabellen und PivotTables und speichere in dieselbe Datei zurück oder exportiere PDF, CSV oder TSV.",
+  "lead": "Arbeiten Sie mit Formeln, Diagrammen, Tabellen und PivotTables und speichern Sie in dieselbe Datei zurück oder exportieren Sie PDF, CSV oder TSV.",
   "fan": [
     "csv",
     "xls",
@@ -32,27 +32,27 @@
     {
       "glyph": "sigma",
       "title": "Formeln mit Neuberechnung",
-      "text": "Gib Formeln wie in Excel ein, auch dynamische Arrays wie FILTER, SORT und UNIQUE. Der Tab Formeln enthält Funktion einfügen, AutoSumme, Namens-Manager, Spur zum Vorgänger, Spur zum Nachfolger und ein Überwachungsfenster."
+      "text": "Geben Sie Formeln wie in Excel ein, auch dynamische Arrays wie FILTER, SORT und UNIQUE. Der Tab Formeln enthält Funktion einfügen, AutoSumme, Namens-Manager, Spur zum Vorgänger, Spur zum Nachfolger und ein Überwachungsfenster."
     },
     {
       "glyph": "chart-column",
       "title": "Diagramme und Sparklines",
-      "text": "Füge Säulen-, Balken-, Linien-, Flächen-, Kreis-, Punkt-, Netz-, Ring- und Kombinationsdiagramme oder Empfohlene Diagramme aus der Auswahl ein. Sparklines zeichnen kleine Linien-, Säulen- oder Gewinn/Verlust-Diagramme in einer Zelle."
+      "text": "Fügen Sie Säulen-, Balken-, Linien-, Flächen-, Kreis-, Punkt-, Netz-, Ring- und Kombinationsdiagramme oder Empfohlene Diagramme aus der Auswahl ein. Sparklines zeichnen kleine Linien-, Säulen- oder Gewinn/Verlust-Diagramme in einer Zelle."
     },
     {
       "glyph": "table",
       "title": "Tabellen und PivotTables",
-      "text": "Formatiere einen Bereich als Excel-Tabelle, erstelle eine PivotTable oder ein PivotChart aus der Auswahl und filtere sie mit Datenschnitten und Zeitachsen."
+      "text": "Formatieren Sie einen Bereich als Excel-Tabelle, erstellen Sie eine PivotTable oder ein PivotChart aus der Auswahl und filtern Sie sie mit Datenschnitten und Zeitachsen."
     },
     {
       "glyph": "paintbrush",
       "title": "Formatierung wie in Excel",
-      "text": "Zahlenformate, Zellformatvorlagen, Rahmen, Füllungen, verbundene Zellen, Format übertragen und Bedingte Formatierung. Zellen formatieren enthält dieselben Tabs wie Excel: Zahlen, Ausrichtung, Schrift, Rahmen, Ausfüllen und Schutz."
+      "text": "Zahlenformate, Zellformatvorlagen, Rahmen, Füllungen, verbundene Zellen, Format übertragen und Bedingte Formatierung. Zellen formatieren enthält dieselben Tabs wie Excel: Zahlen, Ausrichtung, Schriftart, Rahmen, Füllung und Schutz."
     },
     {
       "glyph": "funnel",
       "title": "Daten sortieren, filtern und bereinigen",
-      "text": "Der Tab Daten enthält Sortieren, Benutzerdefiniertes Sortieren, Filter, Duplikate entfernen, Text in Spalten, Blitzvorschau, Datenüberprüfung, Konsolidieren, Teilergebnis und Zielwertsuche."
+      "text": "Der Tab Daten enthält Sortieren, Benutzerdefiniertes Sortieren…, Filter, Duplikate entfernen, Text in Spalten, Blitzvorschau, Datenüberprüfung, Konsolidieren, Teilergebnis und Zielwertsuche."
     },
     {
       "glyph": "file-spreadsheet",
@@ -62,17 +62,17 @@
     {
       "glyph": "braces",
       "title": "JSON und HTML",
-      "text": "Eine `.json`-Liste von Datensätzen öffnet sich mit Datei › Öffnen mit als Tabellenblatt. Speichern schreibt sie wieder als JSON. Speichern unter bietet JSON für das aktive Blatt. HTML exportieren… schreibt eine Webseite mit einer Tabelle je Blatt. Siehe [XLSX in JSON](convert/xlsx-to-json) und [XLSX in HTML](convert/xlsx-to-html)."
+      "text": "Eine `.json`-Liste von Datensätzen öffnet sich mit Datei › Öffnen mit als Tabellenblatt. Speichern schreibt sie wieder als JSON. Speichern unter… bietet JSON für das aktive Blatt. HTML exportieren… schreibt eine Webseite mit einer Tabelle je Blatt. Siehe [XLSX in JSON](convert/xlsx-to-json) und [XLSX in HTML](convert/xlsx-to-html)."
     },
     {
       "glyph": "printer",
       "title": "Drucken und PDF exportieren",
-      "text": "Lege Druckbereich, Drucktitel, Ränder, Papiergröße und An Format anpassen im Tab Seitenlayout fest. Das PDF enthält echten, auswählbaren Text in den Schriften des Blatts."
+      "text": "Legen Sie Druckbereich, Drucktitel, Ränder, Papiergröße und An Format anpassen im Tab Seitenlayout fest. Das PDF enthält echten, auswählbaren Text in den Schriften des Blatts."
     },
     {
       "glyph": "lock-keyhole",
       "title": "Blätter und Arbeitsmappen schützen",
-      "text": "Blatt schützen, Arbeitsmappe schützen und Bearbeiten von Bereichen zulassen stehen im Tab Überprüfen, zusammen mit Notizen und Kommentaren."
+      "text": "Blatt schützen, Arbeitsmappe schützen und Bereiche zur Bearbeitung freigeben stehen im Tab Überprüfen, zusammen mit Notizen und Kommentaren."
     },
     {
       "glyph": "file-cog",
@@ -82,7 +82,7 @@
     {
       "glyph": "sparkles",
       "title": "KI-Prüfung, KI-Analyse und Übersetzen",
-      "text": "Nachdem du einen KI-Anbieter hinzugefügt hast, erscheinen KI-Prüfung und KI-Analyse im Tab Start und Übersetzen im Tab Überprüfen."
+      "text": "Nachdem Sie einen KI-Anbieter hinzugefügt haben, erscheinen KI-Prüfung und KI-Analyse im Tab Start und Übersetzen im Tab Überprüfen."
     },
     {
       "glyph": "image-off",
@@ -94,8 +94,8 @@
     {
       "h2": "Speichern und exportieren",
       "paragraphs": [
-        "Beim Speichern einer `.xlsx`-Datei werden deine Änderungen in die Originaldatei geschrieben. Unveränderte Bestandteile, etwa Diagramme, die die App nicht bearbeiten kann, bleiben erhalten. Am Ende prüft eine Kompatibilitätsprüfung und korrigiert, was Excel ablehnen oder reparieren würde.",
-        "Eine `.xls`- oder `.ods`-Datei behält ihr Format: Speichern schreibt sie als `.xls` oder `.ods` zurück. Auch `.csv` und `.tsv` werden im eigenen Format gespeichert. Enthält die Arbeitsmappe mehr als Werte, fragt die App zuerst, ob du das Textformat behalten oder als `.xlsx` speichern möchtest."
+        "Beim Speichern einer `.xlsx`-Datei werden Ihre Änderungen in die Originaldatei geschrieben. Unveränderte Bestandteile, etwa Diagramme, die die App nicht bearbeiten kann, bleiben erhalten. Am Ende prüft eine Kompatibilitätsprüfung und korrigiert, was Excel ablehnen oder reparieren würde.",
+        "Eine `.xls`- oder `.ods`-Datei behält ihr Format: Speichern schreibt sie als `.xls` oder `.ods` zurück. Auch `.csv` und `.tsv` werden im eigenen Format gespeichert. Enthält die Arbeitsmappe mehr als Werte, fragt die App zuerst, ob Sie das Textformat behalten oder als `.xlsx` speichern möchten."
       ]
     },
     {
@@ -108,7 +108,7 @@
           "text": "Kann der Dokumentkonverter nicht laufen, öffnet sich eine `.xls`- oder `.ods`-Datei als neue `.xlsx`-Kopie nur mit Werten, Formeln und Datumsformaten."
         },
         {
-          "text": "Drucken und PDF exportieren verarbeiten bis zu 50,000 Zellen auf einmal. Lege für größere Blätter einen Druckbereich fest."
+          "text": "Drucken und PDF exportieren verarbeiten bis zu 50,000 Zellen auf einmal. Legen Sie für größere Blätter einen Druckbereich fest."
         },
         {
           "text": "Apple-Numbers-Dateien werden in der Beta-Version unterstützt.",
@@ -124,11 +124,11 @@
     },
     {
       "q": "Kann ich alle Blätter in ein PDF exportieren?",
-      "a": "Exportiere jedes Blatt und verbinde die Dateien dann mit Dateien kombinieren in der [App PDF](apps/pdf)."
+      "a": "Exportieren Sie jedes Blatt und verbinden Sie die Dateien dann mit Kombinieren in der [App PDF](apps/pdf)."
     },
     {
       "q": "Kann ich eine CSV-Datei als Klartext ansehen?",
-      "a": "Ja. Eine `.csv`- oder `.tsv`-Datei öffnet sich standardmäßig in der App Tabellenkalkulation. Wähle Datei › Öffnen mit und [Code & Text](apps/text), um den Rohtext zu bearbeiten."
+      "a": "Ja. Eine `.csv`- oder `.tsv`-Datei öffnet sich standardmäßig in der App Tabelle. Wählen Sie Datei › Öffnen mit und [Code & Text](apps/text), um den Rohtext zu bearbeiten."
     }
   ],
   "related": [

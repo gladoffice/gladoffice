@@ -110,7 +110,7 @@
   "faq": [
     {
       "q": "Bolehkah saya membuka fail SVG atau MusicXML di sini?",
-      "a": "SVG dibuka dalam Kod & Teks dengan pratonton imej. Skor `.musicxml` dibuka dalam [aplikasi Muzik & Skor](apps/music) sebaliknya."
+      "a": "SVG dibuka dalam Kod & Teks dengan pratonton imej. Skor `.musicxml` dibuka dalam [aplikasi Muzik & skor](apps/music) sebaliknya."
     }
   ]
 }

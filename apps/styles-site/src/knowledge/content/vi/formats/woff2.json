@@ -44,7 +44,7 @@
           "text": "Không mở được WOFF2 dùng phép biến đổi `hmtx` tùy chọn hoặc chứa bộ sưu tập phông."
         },
         {
-          "text": "Khi ghi, ứng dụng dùng bộ ghi WOFF2 và bộ nén Brotli riêng của GladOffice, chỉ tải khi Lưu thành WOFF2. Mọi bảng được lưu không biến đổi nên tệp hợp lệ nhưng lớn hơn tệp do bộ mã hóa Google tạo."
+          "text": "Khi ghi, ứng dụng dùng bộ ghi WOFF2 và bộ nén Brotli riêng của GladOffice, chỉ tải khi Lưu dưới dạng WOFF2. Mọi bảng được lưu không biến đổi nên tệp hợp lệ nhưng lớn hơn tệp do bộ mã hóa Google tạo."
         }
       ]
     }

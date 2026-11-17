@@ -1,6 +1,6 @@
 {
   "title": "Ubah CSV ke JSON gratis di browser, tanpa unggahan | GladOffice",
-  "description": "Jadikan tabel CSV daftar rekaman JSON berkunci baris header. Angka bertipe angka, nol di awal tetap. Gratis, di perangkatmu, tanpa unggahan atau akun.",
+  "description": "Jadikan tabel CSV daftar rekaman JSON berkunci baris header. Angka bertipe angka, nol di awal tetap. Gratis, di perangkat Anda, tanpa unggahan atau akun.",
   "h1": "Ubah CSV ke JSON",
   "lead": "Jadikan berkas CSV sebagai larik JSON dengan satu objek per baris, memakai baris header sebagai kunci.",
   "app": "sheet",
@@ -10,16 +10,16 @@
   },
   "steps": [
     {
-      "title": "Buka CSV kamu",
-      "text": "Tekan **Buka Spreadsheet** di halaman ini, lalu pilih Berkas › Buka… atau jatuhkan berkas `.csv` ke jendela. CSV terbuka di aplikasi Spreadsheet, dan pemisah serta kumpulan karakternya dideteksi otomatis."
+      "title": "Buka CSV Anda",
+      "text": "Tekan **Buka Spreadsheet** di halaman ini, lalu pilih File › Buka… atau jatuhkan berkas `.csv` ke jendela. CSV terbuka di aplikasi Spreadsheet, dan pemisah serta kumpulan karakternya dideteksi otomatis."
     },
     {
       "title": "Simpan sebagai JSON",
-      "text": "Pilih Berkas › Simpan Sebagai… lalu pilih **JSON (.json)** dalam daftar **Simpan sebagai tipe**."
+      "text": "Pilih File › Simpan Sebagai… lalu pilih **JSON (.json)** dalam daftar **Simpan sebagai jenis**."
     },
     {
       "title": "Pilih lokasi penyimpanan",
-      "text": "JSON ditulis sebagai berkas baru; tab tetap menampilkan CSV kamu."
+      "text": "JSON ditulis sebagai berkas baru; tab tetap menampilkan CSV Anda."
     }
   ],
   "kept": [
@@ -54,7 +54,7 @@
     {
       "h2": "Cara lain: Kode & Teks",
       "paragraphs": [
-        "Kamu juga bisa mengonversi teksnya langsung. Pilih Berkas › Buka dengan › Kode & Teks, lalu Berkas › Simpan Sebagai… dan **JSON (.json)**. Kode & Teks juga menawarkan YAML dan XML.",
+        "Anda juga bisa mengonversi teksnya langsung. Pilih File › Buka dengan › Kode & Teks, lalu File › Simpan Sebagai… dan **JSON (.json)**. Kode & Teks juga menawarkan YAML dan XML.",
         "Hasilnya sedikit berbeda. Kode & Teks menulis sel kosong sebagai `null`, bukan menghilangkannya, serta membaca `true` dan `false` sebagai boolean JSON. Aplikasi memerlukan koma sebagai pemisah, dan membaca setiap sel mirip angka sebagai angka, sehingga ID panjang dengan 16 digit atau lebih kehilangan digit terakhirnya. Kode dengan nol di awal tetap berupa teks di kedua aplikasi."
       ]
     }

@@ -56,9 +56,9 @@
       ]
     },
     {
-      "h2": "Ứng dụng Ảnh làm gì với JPG",
+      "h2": "Ứng dụng Hình ảnh làm gì với JPG",
       "paragraphs": [
-        "Ứng dụng Ảnh mở JPG bằng bộ giải mã trình duyệt. Tệp › Lưu thành JPEG yêu cầu chất lượng từ 1 đến 100, hiển thị kích thước tệp, bắt đầu ở 90. Lưu JPG thông thường giữ chất lượng bạn chọn gần nhất cho tệp, hoặc 92 nếu chưa chọn. JPEG không trong suốt nên vùng trong suốt lưu trên trắng.",
+        "Ứng dụng Hình ảnh mở JPG bằng bộ giải mã trình duyệt. Tệp › Lưu dưới dạng… JPEG yêu cầu chất lượng từ 1 đến 100, hiển thị kích thước tệp, bắt đầu ở 90. Lưu JPG thông thường giữ chất lượng bạn chọn gần nhất cho tệp, hoặc 92 nếu chưa chọn. JPEG không trong suốt nên vùng trong suốt lưu trên trắng.",
         "Khi lưu ảnh đã sửa, chỉ ghi pixel: EXIF như ngày, máy ảnh và vị trí bị loại. Nếu chưa sửa ảnh, Lưu giữ tệp gốc."
       ]
     }
@@ -126,7 +126,7 @@
     },
     {
       "q": "Làm sao xóa vị trí khỏi ảnh?",
-      "a": "Mở JPG trong ứng dụng Ảnh, thực hiện thay đổi bất kỳ rồi lưu. Tệp lưu chỉ có pixel, không EXIF như vị trí GPS."
+      "a": "Mở JPG trong ứng dụng Hình ảnh, thực hiện thay đổi bất kỳ rồi lưu. Tệp lưu chỉ có pixel, không EXIF như vị trí GPS."
     },
     {
       "q": "Làm sao giảm kích thước JPG?",

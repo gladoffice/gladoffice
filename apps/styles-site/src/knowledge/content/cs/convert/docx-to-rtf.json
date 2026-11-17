@@ -1,8 +1,8 @@
 {
   "title": "DOCX na RTF zdarma, Word na Rich Text online | GladOffice",
-  "description": "Ulož Word DOCX jako Rich Text Format pro starší programy, WordPad či systémy přijímající jen RTF. V prohlížeči, bez nahrávání a účtu.",
+  "description": "Uložte Word DOCX jako Rich Text Format pro starší programy, WordPad či systémy přijímající jen RTF. V prohlížeči, bez nahrávání a účtu.",
   "h1": "Převod DOCX na RTF",
-  "lead": "Ulož dokument Word jako Rich Text Format, který přijímá téměř každý textový procesor a mnoho starších systémů.",
+  "lead": "Uložte dokument Word jako Rich Text Format, který přijímá téměř každý textový procesor a mnoho starších systémů.",
   "app": "doc",
   "why": {
     "h2": "Proč převádět DOCX na RTF",
@@ -10,12 +10,12 @@
   },
   "steps": [
     {
-      "title": "Otevři soubor Word",
-      "text": "Stiskni **Otevřít Dokument** na této stránce, zvol Soubor › Otevřít… nebo přetáhni `.docx` do okna."
+      "title": "Otevřete soubor Word",
+      "text": "Stiskněte **Otevřít Dokument** na této stránce, zvolte Soubor › Otevřít… nebo přetáhněte `.docx` do okna."
     },
     {
-      "title": "Ulož jako Rich Text Format",
-      "text": "Zvol Soubor › Uložit jako…. V **Uložit jako typ** vyber Rich Text Format (.rtf) a místo uložení. Poprvé se stáhne konvertor dokumentů, asi 35 MB. RTF je v seznamu jen tehdy, když konvertor může běžet v prohlížeči."
+      "title": "Uložte jako Rich Text Format",
+      "text": "Zvolte Soubor › Uložit jako…. V **Uložit jako typ** vyberte Rich Text Format (.rtf) a místo uložení. Poprvé se stáhne konvertor dokumentů, asi 35 MB. RTF je v seznamu jen tehdy, když konvertor může běžet v prohlížeči."
     }
   ],
   "kept": [
@@ -47,7 +47,7 @@
     {
       "h2": "RTF, nebo prostý text",
       "paragraphs": [
-        "Pokud druhý program potřebuje jen slova, [DOCX na TXT](convert/docx-to-txt) vytvoří menší soubor bez konvertoru. RTF zvol, když musí zůstat písma, tučný text a tabulky."
+        "Pokud druhý program potřebuje jen slova, [DOCX na TXT](convert/docx-to-txt) vytvoří menší soubor bez konvertoru. RTF zvolte, když musí zůstat písma, tučný text a tabulky."
       ]
     }
   ],

@@ -15,11 +15,11 @@
     },
     {
       "title": "Đánh dấu đoạn cần",
-      "text": "Bấm **Đặt điểm đầu** khi hành động bắt đầu, **Đặt điểm cuối** khi kết thúc. Bỏ đầu và cuối bản ghi lúc bạn thao tác điều khiển."
+      "text": "Bấm **Đặt điểm bắt đầu** khi hành động bắt đầu, **Đặt điểm kết thúc** khi kết thúc. Bỏ đầu và cuối bản ghi lúc bạn thao tác điều khiển."
     },
     {
-      "title": "Lưu thành GIF",
-      "text": "Chọn Tệp › Lưu thành, chọn **GIF động (.gif)** trong Lưu dưới dạng rồi chọn nơi lưu."
+      "title": "Lưu dưới dạng GIF",
+      "text": "Chọn Tệp › Lưu dưới dạng…, chọn **GIF động (.gif)** trong Loại tệp rồi chọn nơi lưu."
     }
   ],
   "kept": [
@@ -51,7 +51,7 @@
     {
       "h2": "Nếu MOV không mở",
       "paragraphs": [
-        "Ứng dụng Video tạo GIF từ nội dung trình duyệt phát được. Video iPhone H.265 (HEVC) chỉ phát nơi trình duyệt, thiết bị hỗ trợ; ProRes hiếm phát trong trình duyệt. Nếu thẻ báo \"Không thể phát video này trong trình duyệt này\", thử trình duyệt khác hoặc đặt camera iPhone thành Tương thích nhất để ghi H.264."
+        "Ứng dụng Video tạo GIF từ nội dung trình duyệt phát được. Video iPhone H.265 (HEVC) chỉ phát nơi trình duyệt, thiết bị hỗ trợ; ProRes hiếm phát trong trình duyệt. Nếu thẻ báo \"Trình duyệt này không thể phát video này\", thử trình duyệt khác hoặc đặt camera iPhone thành Tương thích nhất để ghi H.264."
       ]
     }
   ],

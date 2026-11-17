@@ -1,8 +1,8 @@
 {
   "title": "JPG kostenlos ohne Qualitätsverlust in PDF umwandeln | GladOffice",
-  "description": "Fasse JPG-Fotos auf deinem Gerät in einem PDF zusammen. Unverändert, eines pro Seite, in Bildgröße oder auf A4 oder Letter. Kostenlos, ohne Upload.",
+  "description": "Fassen Sie JPG-Fotos lokal in einem PDF zusammen. Unverändert, eines pro Seite, in Bildgröße oder auf A4 oder Letter. Kostenlos, ohne Upload.",
   "h1": "JPG in PDF umwandeln",
-  "lead": "Fasse ein oder mehrere JPG-Fotos in einem PDF zusammen, ein Foto pro Seite. Sie werden nicht erneut komprimiert.",
+  "lead": "Fassen Sie ein oder mehrere JPG-Fotos in einem PDF zusammen, ein Foto pro Seite. Sie werden nicht erneut komprimiert.",
   "app": "pdf",
   "why": {
     "h2": "Warum JPG in PDF umwandeln",
@@ -10,20 +10,20 @@
   },
   "steps": [
     {
-      "title": "Dateien kombinieren öffnen",
-      "text": "Klicke hier auf **PDF öffnen** und wähle Start › Dateien kombinieren. Der Dialog öffnet sich. Ein bereits geöffnetes PDF steht in der ersten Zeile; entferne es mit seiner Schaltfläche Entfernen, falls du es nicht brauchst."
+      "title": "Kombinieren öffnen",
+      "text": "Klicken Sie hier auf **PDF öffnen** und wählen Sie Start › Kombinieren. Der Dialog „Dateien zu einer PDF kombinieren“ öffnet sich. Ein bereits geöffnetes PDF steht in der ersten Zeile; entfernen Sie es mit seiner Schaltfläche Entfernen, falls Sie es nicht brauchen."
     },
     {
       "title": "Fotos hinzufügen",
-      "text": "Klicke auf **Dateien hinzufügen…** oder ziehe `.jpg`-Dateien auf den Dialog. Ordne die Zeilen durch Ziehen oder mit Alt+Up und Alt+Down."
+      "text": "Klicken Sie auf **Dateien hinzufügen…** oder ziehen Sie `.jpg`-Dateien auf den Dialog. Ordnen Sie die Zeilen durch Ziehen oder mit Alt+Pfeil nach oben und Alt+Pfeil nach unten."
     },
     {
       "title": "Seitengröße wählen",
-      "text": "Wähle unter Bilder **An Bild anpassen**, **A4** oder **Letter**. Für A4 und Letter kannst du den Rand in Millimetern einstellen."
+      "text": "Wählen Sie unter Bilder **An Bild anpassen**, **A4** oder **Letter**. Für A4 und Letter können Sie den Rand in Millimetern einstellen."
     },
     {
       "title": "Erstellen und speichern",
-      "text": "Klicke auf **PDF erstellen**. Das neue PDF öffnet sich in einem neuen Tab; wähle Datei › Speichern."
+      "text": "Klicken Sie auf **PDF erstellen**. Das neue PDF öffnet sich in einem neuen Tab; wählen Sie Datei › Speichern."
     }
   ],
   "kept": [
@@ -52,8 +52,8 @@
     {
       "h2": "Andere Wege zum Hinzufügen von Fotos",
       "paragraphs": [
-        "Ziehe auf der GladOffice-Startseite Fotos auf die Karte **PDF**, um in einem Schritt ein neues PDF mit Standardoptionen zu öffnen: jede Seite in Fotogröße.",
-        "Öffne zum Ergänzen eines vorhandenen PDF dieses und wähle Seiten › Einfügen. Neue Seiten kommen nach deiner Wahl an den Anfang, ans Ende oder vor beziehungsweise nach eine Seite."
+        "Ziehen Sie auf der GladOffice-Startseite Fotos auf die Karte **PDF**, um in einem Schritt ein neues PDF mit Standardoptionen zu öffnen: jede Seite in Fotogröße.",
+        "Öffnen Sie zum Ergänzen eines vorhandenen PDFs dieses und wählen Sie Seiten › Einfügen. Neue Seiten kommen nach Ihrer Wahl an den Anfang, ans Ende oder vor beziehungsweise nach eine Seite."
       ]
     }
   ],

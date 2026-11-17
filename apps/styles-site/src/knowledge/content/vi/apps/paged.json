@@ -17,7 +17,7 @@
     },
     {
       "label": "Tài liệu mới",
-      "text": "Không có. Ứng dụng DjVu & XPS mở tệp; liên kết của ứng dụng yêu cầu bạn chọn tệp"
+      "text": "Không có. Ứng dụng DjVu và XPS mở tệp; liên kết của ứng dụng yêu cầu bạn chọn tệp"
     }
   ],
   "features": [
@@ -48,13 +48,13 @@
     },
     {
       "glyph": "file-output",
-      "title": "Lưu thành PDF",
-      "text": "Tệp › Lưu thành › PDF ghi mỗi trang thành ảnh: XPS ở 150 dpi, DjVu theo độ phân giải gốc đến 300 dpi. Ảnh chụp lưu thành JPEG; trang hai màu như văn bản và hình nét lưu thành PNG."
+      "title": "Lưu dưới dạng PDF",
+      "text": "Tệp › Lưu dưới dạng… › PDF ghi mỗi trang thành ảnh: XPS ở 150 dpi, DjVu theo độ phân giải gốc đến 300 dpi. Ảnh chụp lưu thành JPEG; trang hai màu như văn bản và hình nét lưu thành PNG."
     },
     {
       "glyph": "image",
       "title": "Lưu trang thành PNG",
-      "text": "Tệp › Lưu thành › PNG lưu trang đang xem thành ảnh."
+      "text": "Tệp › Lưu dưới dạng… › PNG lưu trang đang xem thành ảnh."
     }
   ],
   "sections": [

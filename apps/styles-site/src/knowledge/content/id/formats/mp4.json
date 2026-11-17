@@ -54,8 +54,8 @@
     {
       "h2": "MP4 di GladOffice",
       "paragraphs": [
-        "[Aplikasi Video](apps/video) memutar MP4 dengan pemutar browser, sehingga mendukung codec yang dapat didekode browsermu.",
-        "Menyimpan MP4 memerlukan encoder H.264 pada browser. Jika tidak ada, MP4 tidak muncul di Berkas › Simpan Sebagai. MP4 yang ditulis melalui WebCodecs browser memiliki indeks di awal."
+        "[Aplikasi Video](apps/video) memutar MP4 dengan pemutar browser, sehingga mendukung codec yang dapat didekode browser Anda.",
+        "Menyimpan MP4 memerlukan encoder H.264 pada browser. Jika tidak ada, MP4 tidak muncul di File › Simpan Sebagai…. MP4 yang ditulis melalui WebCodecs browser memiliki indeks di awal."
       ]
     }
   ],
@@ -66,7 +66,7 @@
     },
     {
       "app": "audio",
-      "text": "Membuka suara melalui Berkas › Buka dengan › Audio untuk diedit dan disimpan sebagai MP3, WAV, FLAC, M4A, atau Ogg."
+      "text": "Membuka suara melalui File › Buka dengan › Audio untuk diedit dan disimpan sebagai MP3, WAV, FLAC, M4A, atau Ogg."
     }
   ],
   "compare": {
@@ -113,7 +113,7 @@
   },
   "faq": [
     {
-      "q": "Mengapa MP4-ku tidak dapat diputar di browser?",
+      "q": "Mengapa MP4 saya tidak dapat diputar di browser?",
       "a": "MP4 mungkin memakai codec yang tidak dapat didekode browser, seperti H.265 (HEVC) pada beberapa browser. Aplikasi Video menampilkan \"Video ini tidak dapat diputar di browser ini\". Coba browser lain atau konversi pada perangkat yang dapat memutarnya."
     },
     {

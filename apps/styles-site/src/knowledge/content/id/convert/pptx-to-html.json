@@ -2,20 +2,20 @@
   "title": "Ubah PowerPoint ke HTML gratis, bisa luring | GladOffice",
   "description": "Jadikan PPTX satu HTML yang memutar slide di browser apa pun, dengan animasi dan transisi. Gratis, tanpa unggahan atau akun. Langkah dan tombol.",
   "h1": "Ubah PowerPoint ke HTML",
-  "lead": "Buat halaman web yang menayangkan presentasimu di browser apa pun, beserta animasi dan transisi, tanpa memerlukan perangkat lunak presentasi.",
+  "lead": "Buat halaman web yang menayangkan presentasi Anda di browser apa pun, beserta animasi dan transisi, tanpa memerlukan perangkat lunak presentasi.",
   "app": "slides",
   "why": {
     "h2": "Mengapa menjadikan presentasi HTML",
-    "text": "HTML terbuka di setiap browser pada setiap perangkat. Kamu bisa menaruhnya di situs, intranet, atau platform pembelajaran, atau mengirim sebagai satu berkas yang menayangkan dirinya sendiri."
+    "text": "HTML terbuka di setiap browser pada setiap perangkat. Anda bisa menaruhnya di situs, intranet, atau platform pembelajaran, atau mengirim sebagai satu berkas yang menayangkan dirinya sendiri."
   },
   "steps": [
     {
-      "title": "Buka presentasimu",
-      "text": "Tekan **Buka Presentasi** di halaman ini, lalu pilih Berkas › Buka dan pilih presentasi."
+      "title": "Buka presentasi Anda",
+      "text": "Tekan **Buka Presentasi** di halaman ini, lalu pilih File › Buka… dan pilih presentasi."
     },
     {
       "title": "Pilih HTML",
-      "text": "Pilih Berkas › Ekspor desain lalu pilih **HTML** (Presentasi dengan animasi). Untuk presentasi, **Satu berkas HTML** dipilih; pilih **Folder situs (.zip)** jika menginginkan berkas terpisah."
+      "text": "Pilih File › Ekspor desain lalu pilih **HTML** (Presentasi dengan animasi). Untuk presentasi, **Satu berkas HTML** dipilih; pilih **Folder situs (.zip)** jika menginginkan berkas terpisah."
     },
     {
       "title": "Ekspor",

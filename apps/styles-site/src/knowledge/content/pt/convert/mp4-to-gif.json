@@ -23,7 +23,7 @@
     },
     {
       "title": "Salve como GIF",
-      "text": "Escolha Arquivo › Salvar como, selecione **GIF animado (.gif)** em Tipo e escolha onde salvar."
+      "text": "Escolha Arquivo › Salvar Como…, selecione **GIF animado (.gif)** em Salvar como tipo e escolha onde salvar."
     }
   ],
   "kept": [
@@ -71,7 +71,7 @@
   "faq": [
     {
       "q": "Todos os navegadores criam GIFs?",
-      "a": "Sim, todos que conseguem reproduzir o MP4. O GIF é gravado por um pequeno codificador incluído no GladOffice, não pelo navegador, então GIF animado sempre aparece em Salvar como."
+      "a": "Sim, todos que conseguem reproduzir o MP4. O GIF é gravado por um pequeno codificador incluído no GladOffice, não pelo navegador, então GIF animado sempre aparece em Salvar Como."
     }
   ],
   "related": [

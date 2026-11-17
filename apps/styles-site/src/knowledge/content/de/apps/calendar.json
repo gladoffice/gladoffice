@@ -1,8 +1,8 @@
 {
   "title": "ICS-Kalender und VCF-Kontakte ansehen, ohne Upload | GladOffice",
-  "description": "Sieh .ics-Kalender als Liste oder Monat und .vcf-Kontakte mit ihren Details im Browser an. Exportiere Termine oder Kontakte als CSV oder Excel. Ohne Konto.",
+  "description": ".ics-Kalender als Liste oder Monat und .vcf-Kontakte mit Details im Browser ansehen. Termine oder Kontakte als CSV oder Excel exportieren. Ohne Konto.",
   "h1": "ICS-Kalender und VCF-Kontakte ansehen und in eine Tabelle exportieren",
-  "lead": "Öffne eine Kalenderdatei, um Termine nach Datum oder in einer Monatsansicht zu sehen, oder eine Kontaktdatei, um alle Karten anzuzeigen. Speichere beides als CSV oder XLSX mit einer Zeile je Termin oder Kontakt.",
+  "lead": "Öffnen Sie eine Kalenderdatei, um Termine nach Datum oder in einer Monatsansicht zu sehen, oder eine Kontaktdatei, um alle Karten anzuzeigen. Speichern Sie beides als CSV oder XLSX mit einer Zeile je Termin oder Kontakt.",
   "fan": [
     "vcf",
     "csv",
@@ -43,17 +43,17 @@
     {
       "glyph": "globe",
       "title": "Zeitzonen",
-      "text": "Terminzeiten werden in ihrer eigenen Zeitzone gelesen und in deiner angezeigt. So erscheint ein in Tokio festgelegtes Treffen in Berlin zur richtigen Uhrzeit."
+      "text": "Terminzeiten werden in ihrer eigenen Zeitzone gelesen und in Ihrer angezeigt. So erscheint ein in Tokio festgelegtes Treffen in Berlin zur richtigen Uhrzeit."
     },
     {
       "glyph": "mouse-pointer-click",
       "title": "Termindetails",
-      "text": "Klicke auf einen Termin, um Beginn, Ende, Ort, Organisator, Wiederholungsregel und Beschreibung zu sehen."
+      "text": "Klicken Sie auf einen Termin, um Beginn, Ende, Ort, Organisator, Wiederholungsregel und Beschreibung zu sehen."
     },
     {
       "glyph": "contact",
       "title": "Kontakte mit Details",
-      "text": "Eine Kontaktdatei öffnet sich als Namensliste. Wähle einen Namen aus, um Position, Organisation, Telefonnummern und E-Mail-Adressen samt Typ, Adressen, Geburtstag, Notiz und Websites zu sehen."
+      "text": "Eine Kontaktdatei öffnet sich als Namensliste. Wählen Sie einen Namen aus, um Position, Organisation, Telefonnummern und E-Mail-Adressen samt Typ, Adressen, Geburtstag, Notiz und Websites zu sehen."
     },
     {
       "glyph": "image",
@@ -63,12 +63,12 @@
     {
       "glyph": "file-spreadsheet",
       "title": "Als CSV exportieren",
-      "text": "Datei › Speichern unter schreibt eine UTF-8-CSV-Datei mit einer Kopfzeile in deiner Sprache und einer Zeile je Termin oder Kontakt, bereit für jede Tabellenkalkulation."
+      "text": "Datei › Speichern unter… schreibt eine UTF-8-CSV-Datei mit einer Kopfzeile in Ihrer Sprache und einer Zeile je Termin oder Kontakt, bereit für jede Tabellenkalkulation."
     },
     {
       "glyph": "table",
       "title": "Nach Excel exportieren",
-      "text": "Datei › Speichern unter › Excel-Arbeitsmappe (.xlsx) schreibt dieselben Zeilen in ein Blatt mit fett gedruckten Überschriften."
+      "text": "Datei › Speichern unter… › Excel-Arbeitsmappe (.xlsx) schreibt dieselben Zeilen in ein Blatt mit fett gedruckten Überschriften."
     }
   ],
   "sections": [
@@ -99,7 +99,7 @@
   "faq": [
     {
       "q": "In welcher Zeitzone werden Zeiten exportiert?",
-      "a": "In der Zeitzone deines Geräts, geschrieben als `YYYY-MM-DD HH:mm`. Ganztägige Termine werden als Datumswerte geschrieben, mit dem letzten vom Termin umfassten Tag als Ende."
+      "a": "In der Zeitzone Ihres Geräts, geschrieben als `YYYY-MM-DD HH:mm`. Ganztägige Termine werden als Datumswerte geschrieben, mit dem letzten vom Termin umfassten Tag als Ende."
     },
     {
       "q": "Wie wird ein wiederkehrender Termin exportiert?",

@@ -14,8 +14,8 @@
       "text": "Pressione **Abrir Planilha** nesta página e escolha Arquivo › Abrir… ou arraste o `.xls` para a janela. Na primeira vez, o app baixa o conversor de planilhas (cerca de 35 MB) e mostra o progresso."
     },
     {
-      "title": "Escolha Salvar como",
-      "text": "Escolha Arquivo › Salvar como…. Na lista **Tipo**, selecione Pasta de Trabalho do Excel (.xlsx)."
+      "title": "Escolha Salvar Como",
+      "text": "Escolha Arquivo › Salvar Como… e, na lista **Salvar como tipo**, selecione Pasta de Trabalho do Excel (.xlsx)."
     },
     {
       "title": "Salve o novo arquivo",

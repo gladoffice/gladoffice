@@ -53,9 +53,9 @@
       ]
     },
     {
-      "h2": "Ứng dụng Ảnh xử lý WebP như thế nào",
+      "h2": "Ứng dụng Hình ảnh xử lý WebP như thế nào",
       "paragraphs": [
-        "Ứng dụng Ảnh mở WebP bằng bộ giải mã của trình duyệt và lưu WebP có độ trong suốt theo chất lượng chọn trong Lưu thành (ban đầu là 90). WebP động mở ở khung đầu. Khi lưu ảnh đã sửa, siêu dữ liệu EXIF, XMP và hồ sơ màu không được ghi.",
+        "Ứng dụng Hình ảnh mở WebP bằng bộ giải mã của trình duyệt và lưu WebP có độ trong suốt theo chất lượng chọn trong Lưu dưới dạng (ban đầu là 90). WebP động mở ở khung đầu. Khi lưu ảnh đã sửa, siêu dữ liệu EXIF, XMP và hồ sơ màu không được ghi.",
         "WebP được lưu bằng bộ mã hóa của trình duyệt, có trong Chrome, Edge và Firefox; kết quả có thể khác đôi chút giữa các trình duyệt. Safari không có bộ mã hóa WebP nên ảnh lưu thành WebP ở đó chứa dữ liệu PNG dưới tên `.webp`. Hãy lưu WebP bằng trình duyệt khác."
       ]
     }

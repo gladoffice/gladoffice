@@ -15,7 +15,7 @@
     },
     {
       "title": "Enregistrez au format TIFF",
-      "text": "Choisissez Fichier › Enregistrer sous…, sélectionnez **Image TIFF (.tif)** dans **Type**, puis l’emplacement. Le module TIFF se charge la première fois."
+      "text": "Choisissez Fichier › Enregistrer sous…, sélectionnez **Image TIFF (.tif)** dans **Type de fichier**, puis l’emplacement. Le module TIFF se charge la première fois."
     }
   ],
   "kept": [

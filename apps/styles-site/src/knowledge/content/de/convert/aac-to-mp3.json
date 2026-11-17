@@ -1,8 +1,8 @@
 {
   "title": "AAC kostenlos in MP3 umwandeln, ohne Upload | GladOffice",
-  "description": "Wandle einen rohen .aac-Audiostream auf deinem Gerät in MP3 mit 192 kbit/s Stereo um. Kostenlos, ohne Upload und Konto. Änderungen und Antworten.",
+  "description": "Wandeln Sie einen rohen .aac-Audiostream lokal in MP3 mit 192 kbit/s Stereo um. Gratis, ohne Upload oder Konto.",
   "h1": "AAC in MP3 umwandeln",
-  "lead": "Wandle eine reine `.aac`-Datei aus einem Aufnahmegerät, Stream oder Videoprogramm in eine MP3-Datei um, die auf jedem Gerät läuft.",
+  "lead": "Wandeln Sie eine reine `.aac`-Datei aus einem Aufnahmegerät, Stream oder Videoprogramm in eine MP3-Datei um, die auf jedem Gerät läuft.",
   "app": "audio",
   "why": {
     "h2": "Warum AAC in MP3 umwandeln",
@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "AAC-Datei öffnen",
-      "text": "Klicke hier auf **Audio öffnen**, wähle dann Datei › Öffnen… und die `.aac`-Datei."
+      "text": "Klicken Sie hier auf **Audio öffnen**, wählen Sie dann Datei › Öffnen… und die `.aac`-Datei."
     },
     {
       "title": "Als MP3 speichern",
-      "text": "Wähle Datei › Speichern unter, unter Dateityp **MP3-Audio (.mp3)** und speichere."
+      "text": "Wählen Sie Datei › Speichern unter…, unter Dateityp **MP3-Audio (.mp3)** und speichern Sie."
     }
   ],
   "kept": [
@@ -26,7 +26,7 @@
       "text": "Die Stereokanäle."
     },
     {
-      "text": "Deine Bearbeitungen, aus allen Spuren zusammengemischt."
+      "text": "Ihre Bearbeitungen, aus allen Spuren zusammengemischt."
     }
   ],
   "changes": [
@@ -44,14 +44,14 @@
     {
       "h2": "Eine AAC-Datei im ursprünglichen Format speichern",
       "paragraphs": [
-        "Die Audio-App schreibt keine reinen `.aac`-Dateien. Bearbeitest du eine AAC-Datei und klickst auf Speichern, entsteht eine WAV-Datei gleichen Namens; das Original bleibt unverändert. Für AAC-Audio speichere als **M4A-Audio, AAC** in einem Browser, der AAC codieren kann."
+        "Die Audio-App schreibt keine reinen `.aac`-Dateien. Bearbeiten Sie eine AAC-Datei und klicken auf Speichern, entsteht eine WAV-Datei gleichen Namens; das Original bleibt unverändert. Für AAC-Audio speichern Sie als **M4A-Audio, AAC** in einem Browser, der AAC codieren kann."
       ]
     }
   ],
   "faq": [
     {
       "q": "Ist AAC besser als MP3?",
-      "a": "Bei gleicher Bitrate klingt AAC meist besser. Wandle nur dann in MP3 um, wenn ein Gerät oder Programm es benötigt, nicht für bessere Qualität."
+      "a": "Bei gleicher Bitrate klingt AAC meist besser. Wandeln Sie nur dann in MP3 um, wenn ein Gerät oder Programm es benötigt, nicht für bessere Qualität."
     },
     {
       "q": "Bleiben Metadaten erhalten?",

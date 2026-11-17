@@ -1,6 +1,6 @@
 {
   "title": "Soubor TTF: co je písmo TrueType a jak ho otevřít | GladOffice",
-  "description": "TTF je formát písem TrueType pro Windows, macOS a Linux. Zjisti, co obsahuje, prohlédni každý glyf zdarma v prohlížeči a převeď TTF na WOFF2.",
+  "description": "TTF je formát písem TrueType pro Windows, macOS a Linux. Zjistěte, co obsahuje, prohlédněte každý glyf zdarma v prohlížeči a převeďte TTF na WOFF2.",
   "h1": "TTF",
   "name": "Písmo TrueType",
   "lead": "Soubor TTF je počítačové písmo s obrysy TrueType. Nainstaluje ho každý běžný operační systém a vykreslí ho i prohlížeče.",
@@ -57,7 +57,7 @@
     {
       "h2": "TTF na webu",
       "paragraphs": [
-        "Prohlížeče mohou načíst TTF pomocí `@font-face`, ale soubor není komprimovaný. Pro web ho převeď na WOFF2, který čte každý současný prohlížeč a je mnohem menší. Viz [TTF na WOFF2](convert/ttf-to-woff2)."
+        "Prohlížeče mohou načíst TTF pomocí `@font-face`, ale soubor není komprimovaný. Pro web ho převeďte na WOFF2, který čte každý současný prohlížeč a je mnohem menší. Viz [TTF na WOFF2](convert/ttf-to-woff2)."
       ]
     }
   ],

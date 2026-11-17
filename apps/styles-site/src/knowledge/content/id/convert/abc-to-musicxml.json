@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Buka berkas ABC",
-      "text": "Tekan **Buka Musik & Partitur** di halaman ini, lalu pilih Berkas › Buka… dan pilih berkas `.abc`. Lagu pertama dalam berkas dibuka."
+      "text": "Tekan **Buka Musik & partitur** di halaman ini, lalu pilih File › Buka… dan pilih berkas `.abc`. Lagu pertama dalam berkas dibuka."
     },
     {
       "title": "Baca laporannya",
@@ -19,12 +19,12 @@
     },
     {
       "title": "Ekspor MusicXML",
-      "text": "Pilih Berkas › Ekspor › MusicXML…. Buka berkas `.musicxml` di program notasimu."
+      "text": "Pilih File › Ekspor › MusicXML…. Buka berkas `.musicxml` di program notasi Anda."
     }
   ],
   "kept": [
     {
-      "text": "Not, akor dalam tanda kurung, ikatan nada, legato, triol dan tuplet lain, serta not hias."
+      "text": "Not, akor dalam tanda kurung, ikatan nada, slur, triol dan tuplet lain, serta not hias."
     },
     {
       "text": "Tanda pengulangan, akhiran pertama dan kedua, serta segno, coda, D.C., D.S., dan Fine."

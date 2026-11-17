@@ -43,7 +43,7 @@
           "text": "JSON과 YAML은 최상위에 객체가 있으면 TOML로 저장할 수 있습니다. TOML이 저장하지 못하는 null 값은 제외합니다."
         },
         {
-          "text": "Markdown의 `+++` 줄 사이 TOML 머리말은 미리보기에서 제외됩니다."
+          "text": "Markdown의 `+++` 줄 사이 TOML 머리말은 미리 보기에서 제외됩니다."
         }
       ]
     }

@@ -16,18 +16,18 @@
   },
   "apps": {
     "title": "Aplicaciones: documentos, PDF, imágenes y música | GladOffice",
-    "description": "Todas las aplicaciones de GladOffice: doce editores de documentos, diapositivas, PDF, diseños, dibujos, vídeo, código, música, imagen y audio, y diez visores.",
+    "description": "Doce editores y diez visores en tu navegador para documentos, diapositivas, PDF, diseños, dibujos, vídeos, código, música, imágenes y sonido.",
     "h1": "Aplicaciones",
     "lead": "Doce editores y diez visores, todos en tu navegador. Abre una página para ver qué hace una aplicación, qué archivos abre y guarda y qué convierte."
   },
   "formats": {
     "title": "Formatos de archivo: qué son y cómo abrirlos | GladOffice",
-    "description": "Documentos, hojas de cálculo, presentaciones, imágenes, audio, vídeo, libros y archivos comprimidos: qué es cada formato y qué aplicación de GladOffice lo abre.",
+    "description": "Documentos, hojas de cálculo, presentaciones, imágenes, audio, vídeo, libros electrónicos y archivos comprimidos: qué son y cómo abrirlos en GladOffice.",
     "h1": "Formatos de archivo",
     "lead": "Qué es cada formato, qué contiene y qué aplicación de GladOffice lo abre en tu navegador."
   },
   "convert": {
-    "title": "Convierte archivos gratis sin subirlos | GladOffice",
+    "title": "Convierte archivos gratis en tu navegador | GladOffice",
     "description": "Convierte documentos, PDF, imágenes, audio y libros entre formatos en tu dispositivo. Cada página indica los pasos, qué se conserva y qué cambia.",
     "h1": "Conversiones",
     "lead": "Cada página de conversión incluye los pasos en la aplicación, qué se conserva y qué cambia."

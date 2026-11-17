@@ -21,7 +21,7 @@
     },
     {
       "label": "Modelos",
-      "text": "Modelos prontos de sites e telas de apps móveis; o cartão Site e app na página inicial mostra quantos há"
+      "text": "Modelos prontos de sites e telas de apps móveis; o cartão Site e aplicativo no Início mostra quantos há"
     }
   ],
   "features": [
@@ -43,7 +43,7 @@
     {
       "glyph": "rows-3",
       "title": "Menus que se recolhem em celulares",
-      "text": "**Recolher em um menu** transforma uma linha de links em botão de menu nas larguras pequenas, e **Fixar ao rolar** mantém um cabeçalho ou rodapé no lugar."
+      "text": "**Recolher em um menu** transforma uma linha de links em botão de menu nas larguras pequenas, e **Fixo ao rolar** mantém um cabeçalho ou rodapé no lugar."
     },
     {
       "glyph": "text-cursor-input",
@@ -68,7 +68,7 @@
     {
       "glyph": "globe",
       "title": "Vídeos, mapas e posts incorporados",
-      "text": "Cole um código de incorporação de vídeo, mapa ou post. Ele só carrega do site de origem quando você pressiona Prévia e no site exportado."
+      "text": "Cole um código de incorporação de vídeo, mapa ou post. Ele só carrega do site de origem quando você pressiona Visualização e no site exportado."
     }
   ],
   "sections": [

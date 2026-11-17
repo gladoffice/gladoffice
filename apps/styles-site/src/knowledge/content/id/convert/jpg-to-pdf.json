@@ -1,29 +1,29 @@
 {
   "title": "Ubah JPG ke PDF gratis tanpa kehilangan kualitas | GladOffice",
-  "description": "Gabungkan foto JPG ke satu PDF di perangkatmu. Foto tidak berubah, satu per halaman, seukuran gambar atau pada A4/Letter. Gratis, tanpa unggahan.",
+  "description": "Gabungkan foto JPG ke satu PDF di perangkat Anda. Foto tidak berubah, satu per halaman, seukuran gambar atau pada A4/Letter. Gratis, tanpa unggahan.",
   "h1": "Ubah JPG ke PDF",
   "lead": "Masukkan satu atau banyak foto JPG ke satu PDF, satu foto per halaman. Foto tidak dikompresi ulang.",
   "app": "pdf",
   "why": {
     "h2": "Mengapa mengubah JPG ke PDF",
-    "text": "Formulir, kantor, dan sekolah sering meminta satu PDF alih-alih banyak foto: struk, halaman bertanda tangan yang kamu foto, dokumen identitas, atau tugas. PDF menjaga urutan halaman dan terbuka sama di mana saja."
+    "text": "Formulir, kantor, dan sekolah sering meminta satu PDF alih-alih banyak foto: struk, halaman bertanda tangan yang Anda foto, dokumen identitas, atau tugas. PDF menjaga urutan halaman dan terbuka sama di mana saja."
   },
   "steps": [
     {
-      "title": "Buka Gabungkan berkas",
-      "text": "Tekan **Buka PDF** di halaman ini, lalu pilih Beranda › Gabungkan berkas. Dialog Gabungkan berkas menjadi PDF terbuka. Jika PDF sudah terbuka, berkas itu menjadi baris pertama; tekan tombol Hapusnya jika tidak diinginkan."
+      "title": "Buka Gabung file",
+      "text": "Tekan **Buka PDF** di halaman ini, lalu pilih Beranda › Gabung file. Dialog Gabungkan file menjadi PDF terbuka. Jika PDF sudah terbuka, berkas itu menjadi baris pertama; tekan tombol Hapusnya jika tidak diinginkan."
     },
     {
-      "title": "Tambahkan foto kamu",
-      "text": "Tekan **Tambahkan berkas…** atau jatuhkan berkas `.jpg` ke dialog. Seret baris sesuai urutan yang diinginkan, atau pakai Alt+Up dan Alt+Down."
+      "title": "Tambahkan foto Anda",
+      "text": "Tekan **Tambah file…** atau jatuhkan berkas `.jpg` ke dialog. Seret baris sesuai urutan yang diinginkan, atau pakai Alt+Up dan Alt+Down."
     },
     {
       "title": "Pilih ukuran halaman",
-      "text": "Pada Gambar, pilih **Sesuaikan dengan gambar**, **A4**, atau **Letter**. Untuk A4 dan Letter, kamu bisa mengatur margin dalam milimeter."
+      "text": "Pada Gambar, pilih **Sesuaikan dengan gambar**, **A4**, atau **Letter**. Untuk A4 dan Letter, Anda bisa mengatur margin dalam milimeter."
     },
     {
       "title": "Buat dan simpan",
-      "text": "Tekan **Buat PDF**. PDF baru terbuka di tab baru; pilih Berkas › Simpan untuk menyimpannya."
+      "text": "Tekan **Buat PDF**. PDF baru terbuka di tab baru; pilih File › Simpan untuk menyimpannya."
     }
   ],
   "kept": [
@@ -53,7 +53,7 @@
       "h2": "Cara lain menambahkan foto",
       "paragraphs": [
         "Di halaman Beranda GladOffice, jatuhkan foto ke kartu **PDF** untuk membuka PDF baru dari foto tersebut dalam satu langkah, dengan opsi bawaan (setiap halaman seukuran fotonya).",
-        "Untuk menambahkan foto ke PDF yang sudah ada, buka PDF lalu pilih Halaman › Sisipkan. Kamu memilih lokasi halaman baru: di awal, di akhir, atau sebelum maupun sesudah halaman tertentu."
+        "Untuk menambahkan foto ke PDF yang sudah ada, buka PDF lalu pilih Halaman › Sisipkan. Anda memilih lokasi halaman baru: di awal, di akhir, atau sebelum maupun sesudah halaman tertentu."
       ]
     }
   ],

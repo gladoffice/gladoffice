@@ -41,7 +41,7 @@
           "text": "Mostra o código como texto com realce JavaScript; arquivos `.jsx` também recebem realce JSX. O código nunca é executado."
         },
         {
-          "text": "Identifica e fecha pares de delimitadores, aplica recuo com Tab e oferece Localizar e substituir com expressões regulares e Ir para linha."
+          "text": "Identifica e fecha pares de delimitadores, aplica recuo com Tab e oferece Localizar e substituir com expressões regulares e Ir para a linha."
         },
         {
           "text": "Desativa a verificação ortográfica para código; você pode ativá-la para comentários e strings."

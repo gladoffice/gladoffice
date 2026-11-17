@@ -1,9 +1,9 @@
 {
   "title": "PPTX-Datei: Bedeutung, Öffnen und Umwandeln | GladOffice",
-  "description": "PPTX ist das PowerPoint-Präsentationsformat. Erfahre mehr, öffne und bearbeite es kostenlos im Browser und wandle es in PDF, Video, Bilder oder HTML um.",
+  "description": "PPTX ist das PowerPoint-Präsentationsformat. Mehr erfahren, gratis im Browser öffnen und bearbeiten und in PDF, Video, Bilder oder HTML umwandeln.",
   "h1": "PPTX",
   "name": "PowerPoint-Open-XML-Präsentation",
-  "lead": "PPTX ist seit 2007 das Präsentationsformat von PowerPoint. Die meisten Präsentationen, die du erhältst, sind PPTX-Dateien.",
+  "lead": "PPTX ist seit 2007 das Präsentationsformat von PowerPoint. Die meisten Präsentationen, die Sie erhalten, sind PPTX-Dateien.",
   "facts": [
     {
       "label": "Erweiterung",
@@ -53,14 +53,14 @@
           "text": "Folienmaster, Folienlayouts und ein Design mit Farben und Schriften der Präsentation."
         },
         {
-          "text": "`ppt/media/` mit Bildern, Videos und Klängen sowie Vortragsnotizen als eigene Teile."
+          "text": "`ppt/media/` mit Bildern, Videos und Klängen sowie Referentennotizen als eigene Teile."
         }
       ]
     },
     {
       "h2": "Wie GladOffice PPTX behandelt",
       "paragraphs": [
-        "Die [App Präsentation](apps/slides) öffnet PPTX zum Bearbeiten und speichert deine Änderungen in dasselbe Paket zurück. Jede unveränderte Folie und jedes unveränderte Objekt behält die exakte XML. Dadurch bleiben Master, Layouts, Diagramme, SmartArt, Medien und eingebettete Objekte erhalten. Noch nicht bearbeitbare Objekte erscheinen als ihr gespeichertes Bild und bleiben unverändert.",
+        "Die [App Präsentation](apps/slides) öffnet PPTX zum Bearbeiten und speichert Ihre Änderungen in dasselbe Paket zurück. Jede unveränderte Folie und jedes unveränderte Objekt behält die exakte XML. Dadurch bleiben Master, Layouts, Diagramme, SmartArt, Medien und eingebettete Objekte erhalten. Noch nicht bearbeitbare Objekte erscheinen als ihr gespeichertes Bild und bleiben unverändert.",
         "Eine neue Präsentation hat 1920 × 1080 px, entsprechend PowerPoints 16:9-Folie bei 6350 EMU pro Pixel. Schriften werden nicht in die Datei eingebettet."
       ]
     }
@@ -68,7 +68,7 @@
   "apps": [
     {
       "app": "slides",
-      "text": "Öffnet, bearbeitet und präsentiert die Präsentation und speichert wieder als PPTX. Exportiert PDF, PNG, JPG, Video, animiertes GIF, HTML, SVG und Handzettel als Word-Datei; Speichern unter schreibt `.ppt` oder `.odp`."
+      "text": "Öffnet, bearbeitet und präsentiert die Präsentation und speichert wieder als PPTX. Exportiert PDF, PNG, JPG, Video, animiertes GIF, HTML, SVG und Handzettel als Word-Datei; Speichern unter… schreibt `.ppt` oder `.odp`."
     }
   ],
   "compare": {

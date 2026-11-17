@@ -1,6 +1,6 @@
 {
   "title": "Ubah MOV ke MP4 gratis di browser, tanpa unggahan | GladOffice",
-  "description": "Jadikan MOV iPhone dan Mac sebagai MP4 di perangkatmu. Saat seluruh video disimpan, gambar disalin, bukan dienkode ulang. Gratis, tanpa unggahan atau akun.",
+  "description": "Jadikan MOV iPhone dan Mac sebagai MP4 di perangkat Anda. Saat seluruh video disimpan, gambar disalin, bukan dienkode ulang. Gratis, tanpa unggahan atau akun.",
   "h1": "Ubah MOV ke MP4",
   "lead": "Simpan QuickTime MOV sebagai MP4 yang diterima lebih banyak aplikasi dan situs.",
   "app": "video",
@@ -10,16 +10,16 @@
   },
   "steps": [
     {
-      "title": "Pilih MOV kamu",
-      "text": "Tekan **Buka Video** di halaman ini, lalu pilih berkas `.mov`. Berkas terbuka dan diputar di aplikasi Video. Kamu juga bisa menjatuhkannya ke jendela GladOffice."
+      "title": "Pilih MOV Anda",
+      "text": "Tekan **Buka Video** di halaman ini, lalu pilih berkas `.mov`. Berkas terbuka dan diputar di aplikasi Video. Anda juga bisa menjatuhkannya ke jendela GladOffice."
     },
     {
       "title": "Tandai bagian jika diinginkan",
-      "text": "Untuk menyimpan sebagian saja, tekan **Atur awal** dan **Atur akhir** pada waktu yang tepat. Tanpa bagian terpilih, seluruh video disimpan."
+      "text": "Untuk menyimpan sebagian saja, tekan **Tetapkan awal** dan **Tetapkan akhir** pada waktu yang tepat. Tanpa bagian terpilih, seluruh video disimpan."
     },
     {
       "title": "Simpan sebagai MP4",
-      "text": "Pilih Berkas › Simpan Sebagai, pilih **Video MP4 (.mp4)** pada Simpan sebagai tipe, lalu pilih lokasi penyimpanan. Tab tetap menampilkan MOV kamu."
+      "text": "Pilih File › Simpan Sebagai…, pilih **Video MP4 (.mp4)** pada Simpan sebagai jenis, lalu pilih lokasi penyimpanan. Tab tetap menampilkan MOV Anda."
     }
   ],
   "kept": [
@@ -33,7 +33,7 @@
       "text": "Trek suara, disalin atau dienkode ulang agar sesuai dengan MP4."
     },
     {
-      "text": "Durasi video, atau bagian yang kamu tandai."
+      "text": "Durasi video, atau bagian yang Anda tandai."
     }
   ],
   "changes": [
@@ -54,14 +54,14 @@
     {
       "h2": "MOV harus bisa diputar dahulu",
       "paragraphs": [
-        "Aplikasi Video mengonversi yang bisa diputar browser. MOV dengan codec yang tidak didekode browser, seperti H.265 di sebagian browser atau Apple ProRes, menampilkan \"Video ini tidak bisa diputar di browser ini\" dan tidak bisa dikonversi di sana. Coba berkas yang sama di browser lain, atau pada perangkat yang merekamnya."
+        "Aplikasi Video mengonversi yang bisa diputar browser. MOV dengan codec yang tidak didekode browser, seperti H.265 di sebagian browser atau Apple ProRes, menampilkan \"Video ini tidak dapat diputar di browser ini\" dan tidak bisa dikonversi di sana. Coba berkas yang sama di browser lain, atau pada perangkat yang merekamnya."
       ]
     }
   ],
   "faq": [
     {
       "q": "Mengapa MP4 tidak ada dalam daftar Simpan Sebagai?",
-      "a": "Browsermu tidak memiliki enkoder H.264 yang bisa dipakai halaman. Aplikasi Video memeriksanya saat video dibuka dan hanya mencantumkan format yang bisa ditulis. Coba browser lain, atau simpan sebagai WebM."
+      "a": "Browser Anda tidak memiliki enkoder H.264 yang bisa dipakai halaman. Aplikasi Video memeriksanya saat video dibuka dan hanya mencantumkan format yang bisa ditulis. Coba browser lain, atau simpan sebagai WebM."
     }
   ],
   "related": [

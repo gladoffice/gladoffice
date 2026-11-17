@@ -41,7 +41,7 @@
     {
       "h2": "Cara GladOffice membuka DOC",
       "paragraphs": [
-        "Aplikasi Dokumen mengedit berkas Word sebagai DOCX. DOC melewati konverter dokumen, LibreOffice yang dibangun untuk WebAssembly dan berjalan di browsermu. Konverter mengubah DOC menjadi DOCX saat dibuka, lalu kembali menjadi DOC saat disimpan, sehingga Simpan mempertahankan format `.doc`.",
+        "Aplikasi Dokumen mengedit berkas Word sebagai DOCX. DOC melewati konverter dokumen, LibreOffice yang dibangun untuk WebAssembly dan berjalan di browser Anda. Konverter mengubah DOC menjadi DOCX saat dibuka, lalu kembali menjadi DOC saat disimpan, sehingga Simpan mempertahankan format `.doc`.",
         "Konverter berukuran sekitar 35 MB. Konverter diunduh dari situs GladOffice saat pertama membuka atau menyimpan berkas tersebut, dengan progres ditampilkan, lalu disimpan untuk penggunaan offline. Instalasi offline lengkap menyertakannya."
       ]
     },

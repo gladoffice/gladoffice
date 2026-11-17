@@ -13,11 +13,11 @@
   "glance": [
     {
       "label": "Modi",
-      "text": "**Ontwerpen** voor de tekening, **Animeren** voor de tijdlijn"
+      "text": "**Ontwerp** voor de tekening, **Animatie** voor de tijdlijn"
     },
     {
       "label": "Nieuwe tekening",
-      "text": "Een wit tekengebied van 800 × 600, of een van ongeveer 40 voorbeelden in Bestand › Nieuw vanuit sjabloon"
+      "text": "Een wit tekengebied van 800 × 600, of een van ongeveer 40 voorbeelden in Bestand › Nieuw op basis van sjabloon…"
     },
     {
       "label": "Exporteert",
@@ -33,17 +33,17 @@
     {
       "glyph": "squares-unite",
       "title": "Vormen combineren",
-      "text": "Verenigen, Aftrekken, Doorsnede en Uitsluiten maken van twee of meer vormen één pad, via het menu Bewerken of de knoppen naast Uitlijnen."
+      "text": "Samenvoegen, Aftrekken, Overlappen en Uitsluiten maken van twee of meer vormen één pad, via het menu Bewerken of de knoppen naast Uitlijnen."
     },
     {
       "glyph": "magnet",
       "title": "Uitlijnen en hulplijnen",
-      "text": "Tijdens verplaatsen of vergroten springen randen en middelpunten met hulplijnen vast aan andere vormen en het tekengebied. Houd Ctrl (⌘ op een Mac) ingedrukt om vrij te plaatsen. Beeld › Magnetisch schakelt dit uit."
+      "text": "Tijdens verplaatsen of vergroten springen randen en middelpunten met hulplijnen vast aan andere vormen en het tekengebied. Houd Ctrl (⌘ op een Mac) ingedrukt om vrij te plaatsen. Beeld › Magnetisch uitlijnen schakelt dit uit."
     },
     {
       "glyph": "clock",
       "title": "Keyframe-animatie",
-      "text": "In Animeren schrijft een wijziging bij de afspeelkop een keyframe. Positie, rotatie, schaal, dekking, vul- en lijnkleur, lijndikte, het tekenen van lijnen en de padvorm zelf kunnen bewegen, elk met een eigen versnelling en vertraging."
+      "text": "In Animatie schrijft een wijziging bij de afspeelkop een keyframe. Positie, rotatie, schaal, dekking, vul- en lijnkleur, lijndikte, het tekenen van lijnen en de padvorm zelf kunnen bewegen, elk met een eigen versnelling en vertraging."
     },
     {
       "glyph": "bone",
@@ -107,12 +107,12 @@
   ],
   "faq": [
     {
-      "q": "Waarom opent mijn SVG in Code & tekst of Afbeelding?",
-      "a": "Een `.svg` opent in de app die je de vorige keer voor SVG-bestanden koos en de eerste keer in de SVG-vectoreditor. Bestand › Openen met schakelt tussen de SVG-vectoreditor, [Code & tekst](apps/text) voor de broncode en [Afbeelding](apps/image) voor pixels."
+      "q": "Waarom opent mijn SVG in Code en tekst of Afbeelding?",
+      "a": "Een `.svg` opent in de app die je de vorige keer voor SVG-bestanden koos en de eerste keer in de SVG-vectoreditor. Bestand › Openen met schakelt tussen de SVG-vectoreditor, [Code en tekst](apps/text) voor de broncode en [Afbeelding](apps/image) voor pixels."
     },
     {
       "q": "Waarom zijn Video en GIF grijs in Exporteren?",
-      "a": "Ze vereisen beweging. Een tekening zonder keyframes meldt \"Voeg animatie toe om video of GIF te exporteren.\" Schakel eerst naar Animeren en wijzig iets op een ander tijdstip op de tijdlijn."
+      "a": "Ze vereisen beweging. Een tekening zonder keyframes meldt \"Voeg animatie toe om video of GIF te exporteren.\" Schakel eerst naar Animatie en wijzig iets op een ander tijdstip op de tijdlijn."
     }
   ],
   "related": [

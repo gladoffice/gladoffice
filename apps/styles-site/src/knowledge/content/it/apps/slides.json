@@ -13,7 +13,7 @@
   "glance": [
     {
       "label": "Esporta",
-      "text": "PowerPoint (`.pptx`), stampati in un file Word, PDF, PNG, JPG, video (MP4 o WebM), GIF animata, HTML, SVG e `.glad`, da File › Esporta progetto"
+      "text": "PowerPoint (`.pptx`), stampati in un file Word, PDF, PNG, JPG, video (MP4 o WebM), GIF animata, HTML, SVG e `.glad`, da File › Esporta design"
     },
     {
       "label": "Salva con nome",
@@ -41,7 +41,7 @@
     },
     {
       "glyph": "presentation",
-      "title": "Visualizzazione Relatore",
+      "title": "Visualizzazione relatore",
       "text": "Presenta mostra diapositiva corrente e successiva, note, numero della diapositiva e tempo trascorso, mentre il pubblico vede le diapositive in una seconda finestra."
     },
     {
@@ -51,13 +51,13 @@
     },
     {
       "glyph": "sparkles",
-      "title": "Animazioni, transizioni e Morphing",
-      "text": "Aggiungi animazioni di entrata, enfasi, uscita e percorso, transizioni di pagina e Morphing, che sposta gli oggetti corrispondenti tra diapositive."
+      "title": "Animazioni, transizioni e Trasformazione",
+      "text": "Aggiungi animazioni di entrata, enfasi, uscita e percorso, transizioni di pagina e Trasformazione, che sposta gli oggetti corrispondenti tra diapositive."
     },
     {
       "glyph": "table",
       "title": "Tabelle, grafici, SmartArt ed equazioni",
-      "text": "Inserisci tabelle e grafici, diagrammi SmartArt come Processo semplice e Organigramma ed equazioni digitate in LaTeX."
+      "text": "Inserisci tabelle e grafici, diagrammi SmartArt come Processo di base e Organigramma ed equazioni digitate in LaTeX."
     },
     {
       "glyph": "layout-template",
@@ -101,14 +101,14 @@
     {
       "h2": "Salvataggio ed esportazione",
       "paragraphs": [
-        "Una nuova presentazione si salva in `.glad`, il formato GladOffice che conserva tutto ciò che l'editor può fare. Una presentazione aperta da PowerPoint si salva in PowerPoint. Puoi sempre esportare nell'altro formato: PowerPoint da File › Esporta progetto o **File di progetto** per `.glad`.",
+        "Una nuova presentazione si salva in `.glad`, il formato GladOffice che conserva tutto ciò che l'editor può fare. Una presentazione aperta da PowerPoint si salva in PowerPoint. Puoi sempre esportare nell'altro formato: PowerPoint da File › Esporta design o **File di progetto** per `.glad`.",
         "Alcune funzioni esistono solo in `.glad`: ad esempio pesi dei caratteri diversi da normale e grassetto e l'animazione macchina da scrivere, che in PowerPoint diventa una comparsa a scorrimento. L'esportazione indica quanti elementi non ha potuto scrivere."
       ]
     }
   ],
   "faq": [
     {
-      "q": "La visualizzazione Relatore richiede due schermi?",
+      "q": "La visualizzazione relatore richiede due schermi?",
       "a": "No, ma è pensata per quelli. La vista del pubblico si apre in una finestra propria, che trascini sul proiettore e dove premi F per lo schermo intero."
     },
     {

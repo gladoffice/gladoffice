@@ -96,11 +96,11 @@
     },
     {
       "q": "Czy mogę otworzyć skrzynkę PST?",
-      "a": "Nie. Aplikacja Poczta otwiera pojedyncze wiadomości: pliki `.msg` i `.eml`."
+      "a": "Nie. Aplikacja E-mail otwiera pojedyncze wiadomości: pliki `.msg` i `.eml`."
     },
     {
       "q": "Co dzieje się z e-mailem załączonym do MSG?",
-      "a": "Aplikacja Poczta zamienia go w załącznik `.eml`, który można otworzyć w nowej karcie lub zapisać."
+      "a": "Aplikacja E-mail zamienia go w załącznik `.eml`, który można otworzyć w nowej karcie lub zapisać."
     }
   ],
   "related": [

@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Open je JSON-bestand",
-      "text": "Druk op **Spreadsheet openen** op deze pagina, kies Bestand › Openen… en selecteer het `.json`-bestand. JSON-bestanden openen eerst in Code & tekst."
+      "text": "Druk op **Spreadsheet openen** op deze pagina, kies Bestand › Openen… en selecteer het `.json`-bestand. JSON-bestanden openen eerst in Code en tekst."
     },
     {
       "title": "Open het als werkblad",
@@ -54,7 +54,7 @@
     {
       "h2": "Welke JSON als werkblad opent",
       "paragraphs": [
-        "Een array van objecten, een array van arrays of een object met een `rows`-lijst of slechts één lijst wordt één werkblad. Andere JSON, zoals een instellingenbestand, lege lijst of lijst eenvoudige waarden, opent niet in de app Spreadsheet en toont ‘Deze JSON is geen tabel.’ Ze opent wel in Code & tekst."
+        "Een array van objecten, een array van arrays of een object met een `rows`-lijst of slechts één lijst wordt één werkblad. Andere JSON, zoals een instellingenbestand, lege lijst of lijst eenvoudige waarden, opent niet in de app Spreadsheet en toont ‘Deze JSON is geen tabel.’ Ze opent wel in Code en tekst."
       ]
     }
   ],
@@ -64,8 +64,8 @@
       "a": "Ja. Zolang het tabblad het `.json`-bestand als werkblad toont, schrijft Opslaan weer JSON: een array van objecten met de eerste rij als sleutels."
     },
     {
-      "q": "Hoe laat ik JSON-bestanden weer in Code & tekst openen?",
-      "a": "Kies Bestand › Openen met › Code & tekst. GladOffice onthoudt de laatste keuze voor elk formaat."
+      "q": "Hoe laat ik JSON-bestanden weer in Code en tekst openen?",
+      "a": "Kies Bestand › Openen met › Code en tekst. GladOffice onthoudt de laatste keuze voor elk formaat."
     }
   ],
   "related": [

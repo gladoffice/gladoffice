@@ -1,21 +1,21 @@
 {
   "title": "MP3 kostenlos in M4A mit AAC umwandeln | GladOffice",
-  "description": "Wandle MP3 auf deinem Gerät in M4A mit AAC und 192 kbit/s um, in Browsern mit AAC-Encoder. Kostenlos, ohne Upload. Browserunterstützung und Änderungen.",
+  "description": "Wandeln Sie MP3 lokal in M4A mit AAC und 192 kbit/s um, in Browsern mit AAC-Encoder. Kostenlos, ohne Upload. Browserunterstützung und Änderungen.",
   "h1": "MP3 in M4A umwandeln",
-  "lead": "Erstelle eine M4A-Kopie von MP3 für Apple-Geräte oder Programme, die AAC verlangen. Dein Browser übernimmt die AAC-Codierung.",
+  "lead": "Erstellen Sie eine M4A-Kopie von MP3 für Apple-Geräte oder Programme, die AAC verlangen. Ihr Browser übernimmt die AAC-Codierung.",
   "app": "audio",
   "why": {
     "h2": "Warum MP3 in M4A umwandeln",
-    "text": "Apple Music, iTunes und manche Apps und Dienste bevorzugen AAC in M4A. M4A enthält auch standardisierte Metadaten und Kapitel. MP3 klingt nach der Umwandlung nicht besser; nutze sie nur, wenn M4A benötigt wird."
+    "text": "Apple Music, iTunes und manche Apps und Dienste bevorzugen AAC in M4A. M4A enthält auch standardisierte Metadaten und Kapitel. MP3 klingt nach der Umwandlung nicht besser; nutzen Sie sie nur, wenn M4A benötigt wird."
   },
   "steps": [
     {
       "title": "MP3-Datei öffnen",
-      "text": "Klicke hier auf **Audio öffnen**, wähle Datei › Öffnen… und `.mp3`."
+      "text": "Klicken Sie hier auf **Audio öffnen**, wählen Sie Datei › Öffnen… und `.mp3`."
     },
     {
       "title": "Als M4A speichern",
-      "text": "Wähle Datei › Speichern unter, unter Dateityp **M4A-Audio, AAC (.m4a)** und speichere. Fehlt M4A, kann dein Browser kein AAC codieren."
+      "text": "Wählen Sie Datei › Speichern unter…, unter Dateityp **M4A-Audio, AAC (.m4a)** und speichern Sie. Fehlt M4A, kann Ihr Browser kein AAC codieren."
     }
   ],
   "kept": [
@@ -45,7 +45,7 @@
       "h2": "Welche Browser M4A speichern",
       "paragraphs": [
         "Der WebCodecs-Audioencoder des Browsers codiert AAC; die Audio-App schreibt den M4A-Container selbst. Firefox hat keinen AAC-Encoder und bietet M4A nicht an. In anderen Browsern hängt es von den Systemencodern ab. Die App prüft vor der Auflistung, ob das Format funktioniert.",
-        "Fehlt M4A, speichere MP3 oder FLAC oder öffne die Datei in einem anderen Browser."
+        "Fehlt M4A, speichern Sie MP3 oder FLAC oder öffnen Sie die Datei in einem anderen Browser."
       ]
     }
   ],

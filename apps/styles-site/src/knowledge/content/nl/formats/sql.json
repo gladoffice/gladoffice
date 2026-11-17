@@ -31,7 +31,7 @@
       ]
     },
     {
-      "h2": "Wat Code & tekst met SQL doet",
+      "h2": "Wat Code en tekst met SQL doet",
       "list": [
         {
           "text": "Markeert trefwoorden, tekenreeksen, getallen en commentaar met een standaard-SQL-syntaxismarkering die pas wordt geladen wanneer een SQL-bestand opent."

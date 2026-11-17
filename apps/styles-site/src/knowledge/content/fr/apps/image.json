@@ -29,7 +29,7 @@
     },
     {
       "label": "Aussi dans d’autres applications",
-      "text": "**Modifier l’image** sur une image dans Document, Tableur, Présentation, Design, Site web et application ou PDF ouvre le même éditeur."
+      "text": "**Modifier l’image** sur une image dans Document, Feuille de calcul, Présentation, Design, Site web et application ou PDF ouvre le même éditeur."
     }
   ],
   "features": [
@@ -46,22 +46,22 @@
     {
       "glyph": "brush",
       "title": "Pinceaux et outils de peinture",
-      "text": "Pinceau, gomme, doigt, pot de peinture, dégradé, formes, flou, netteté, densité moins et densité plus. La pression du stylet modifie la taille du pinceau."
+      "text": "Pinceau, gomme, doigt, pot de peinture, dégradé, formes, flou, netteté, Densité - et Densité +. La pression du stylet modifie la taille du pinceau."
     },
     {
       "glyph": "bandage",
       "title": "Retouche et suppression d’objets",
-      "text": "Tampon de duplication, correcteur, correcteur localisé, Pièce et Remplissage d’après le contenu. Entourez un élément pour remplir la zone à partir du reste de l’image."
+      "text": "Tampon de duplication, correcteur, correcteur localisé, Pièce et Remplissage selon le contenu. Entourez un élément pour remplir la zone à partir du reste de l’image."
     },
     {
       "glyph": "crop",
       "title": "Recadrage, transformation et déformation",
-      "text": "Recadrez librement ou selon un rapport fixe et redressez jusqu’à 45°. Retournez, pivotez de 90°, redimensionnez ou déplacez les quatre coins pour changer la perspective. La déformation par maillage courbe l’image avec une grille de points ; Filtre › Fluidité pousse, tourne, contracte et dilate."
+      "text": "Recadrez librement ou selon un rapport fixe et redressez jusqu’à 45°. Retournez, pivotez de 90°, redimensionnez ou déplacez les quatre coins pour changer la perspective. La déformation par grille courbe l’image avec une grille de points ; Filtre › Fluidité permet de pousser, de créer des tourbillons, de contracter et de gonfler l’image."
     },
     {
       "glyph": "sliders-horizontal",
       "title": "Réglages des couleurs",
-      "text": "Le menu Image propose Luminosité/Contraste, Teinte/Saturation, Courbes, Niveaux, Balance des couleurs, Noir et blanc, Seuil, Courbe de transfert de dégradé, Négatif et Désaturer, avec aperçu immédiat. La plupart existent aussi en calques de réglage modifiables. Le menu Filtre ajoute Flou gaussien, Masque flou, Ajouter du bruit, Réduire le bruit et Pixelliser."
+      "text": "Le menu Image propose Luminosité/Contraste, Teinte/Saturation, Courbes, Niveaux, Balance des couleurs, Noir et blanc, Seuil, Courbe de dégradé, Inverser les couleurs et Désaturer, avec aperçu immédiat. La plupart existent aussi en calques de réglage modifiables. Le menu Filtre ajoute Flou gaussien, Netteté optimisée, Ajouter du bruit, Réduire le bruit et Pixellisation."
     },
     {
       "glyph": "scissors",
@@ -81,7 +81,7 @@
     {
       "glyph": "images",
       "title": "Bibliothèque d’images",
-      "text": "Fichier › Ouvrir depuis la bibliothèque d’images recherche dans la bibliothèque GladOffice par sujet, style ou couleur et ouvre une image dans un nouvel onglet. Image › Insérer depuis la bibliothèque d’images en ajoute une comme nouveau calque."
+      "text": "Fichier › Ouvrir… depuis la bibliothèque d’images recherche dans la bibliothèque GladOffice par sujet, style ou couleur et ouvre une image dans un nouvel onglet. Image › Insérer depuis la bibliothèque d’images en ajoute une comme nouveau calque."
     },
     {
       "glyph": "history",
@@ -111,7 +111,7 @@
           "text": "Tous les formats sauf [PSD](formats/psd) enregistrent l’image telle qu’affichée, avec les calques aplatis."
         },
         {
-          "text": "[GIF](formats/gif) transforme chaque calque visible en image d’une animation en boucle, du bas vers le haut, espacée de 100 ms. Fichier › Exporter les images… enregistre chaque calque en PNG dans un ZIP."
+          "text": "[GIF](formats/gif) transforme chaque calque visible en image d’une animation en boucle, du bas vers le haut, espacée de 100 ms. Fichier › Exporter les calques en images… enregistre chaque calque en PNG dans un ZIP."
         },
         {
           "text": "[TIFF](formats/tiff) est écrit sans compression, ce qui produit de gros fichiers."

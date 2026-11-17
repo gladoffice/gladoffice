@@ -1,6 +1,6 @@
 {
   "title": "免费将TAR转为ZIP，无需上传或安装 | GladOffice",
-  "description": "在浏览器中将TAR压缩包转为ZIP。保留文件、文件夹、长名称和日期；ZIP会压缩内容。免费，无需上传或账号。",
+  "description": "在浏览器中将TAR压缩包转为ZIP。保留文件、文件夹、长名称和日期；ZIP会压缩内容。免费，无需上传或注册账号。",
   "h1": "将TAR转为ZIP",
   "lead": "将Linux或macOS的TAR归档转为压缩ZIP，便于在Windows上打开和发送。",
   "app": "archive",
@@ -15,7 +15,7 @@
     },
     {
       "title": "另存为ZIP",
-      "text": "选择文件 › 另存为，再选择**ZIP压缩包（.zip）**。"
+      "text": "选择文件 › 另存为，再选择**ZIP压缩包(.zip)**。"
     },
     {
       "title": "选择保存位置",

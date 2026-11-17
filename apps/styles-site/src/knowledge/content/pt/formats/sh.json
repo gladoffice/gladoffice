@@ -40,7 +40,7 @@
           "text": "Mantém finais de linha LF. Um script salvo com CRLF do Windows frequentemente falha com `bad interpreter` ou `\\r: command not found`; o seletor de finais de linha na barra de status converte para LF."
         },
         {
-          "text": "Localizar e substituir com expressões regulares e Ir para linha ajudam a verificar o que um script longo faz."
+          "text": "Localizar e substituir com expressões regulares e Ir para a linha ajudam a verificar o que um script longo faz."
         }
       ]
     }

@@ -1,8 +1,8 @@
 {
   "title": "PDF kostenlos in PNG umwandeln, scharfe Bilder | GladOffice",
-  "description": "Speichere PDF-Seiten als verlustfreie PNGs mit scharfem Text bei 72, 150 oder 300 dpi. Wähle Seiten; mehrere kommen als ZIP. Kostenlos, ohne Upload.",
+  "description": "Speichern Sie PDF-Seiten als verlustfreie PNGs mit scharfem Text bei 72, 150 oder 300 dpi. Wählen Sie Seiten; mehrere kommen als ZIP. Kostenlos, ohne Upload.",
   "h1": "PDF in PNG umwandeln",
-  "lead": "Wandle PDF-Seiten in PNG-Bilder mit scharfem Text und klaren Linien um, für Dokumentationen, Folien oder Designarbeiten.",
+  "lead": "Wandeln Sie PDF-Seiten in PNG-Bilder mit scharfem Text und klaren Linien um, für Dokumentationen, Folien oder Designarbeiten.",
   "app": "pdf",
   "why": {
     "h2": "Warum PDF in PNG umwandeln?",
@@ -10,20 +10,20 @@
   },
   "steps": [
     {
-      "title": "Deine PDF öffnen",
-      "text": "Drücke auf dieser Seite **PDF öffnen** und wähle dann **PDF öffnen**, oder ziehe die `.pdf`-Datei in das Fenster."
+      "title": "Ihre PDF öffnen",
+      "text": "Drücken Sie auf dieser Seite **PDF öffnen** und wählen Sie dann **PDF öffnen**, oder ziehen Sie die `.pdf`-Datei in das Fenster."
     },
     {
       "title": "Konvertieren › In Bilder wählen",
-      "text": "Der Dialog In Bilder umwandeln öffnet sich; **PNG** ist bereits ausgewählt."
+      "text": "Der Dialog In Bilder konvertieren öffnet sich; **PNG** ist bereits ausgewählt."
     },
     {
       "title": "Auflösung und Seiten wählen",
-      "text": "Wähle 72, 150 oder 300 dpi. Wähle unter Seiten Alle, Aktuelle Seite, Ausgewählte oder einen Bereich wie `2-4`."
+      "text": "Wählen Sie 72, 150 oder 300 dpi. Wählen Sie unter Seiten Alle, Aktuelle Seite, Ausgewählte oder einen Bereich wie `2-4`."
     },
     {
       "title": "Exportieren",
-      "text": "Drücke **Exportieren** und wähle den Speicherort. Eine Seite wird als `<name>-<page>.png` gespeichert, mehrere Seiten als `<name>-images.zip`."
+      "text": "Drücken Sie **Exportieren** und wählen Sie den Speicherort. Eine Seite wird als `<name>-<page>.png` gespeichert, mehrere Seiten als `<name>-images.zip`."
     }
   ],
   "kept": [
@@ -52,8 +52,8 @@
     {
       "h2": "Seitenbilder oder enthaltene Bilder",
       "paragraphs": [
-        "In Bilder zeichnet ganze Seiten. Wenn du nur die in der PDF platzierten Fotos und Grafiken möchtest, wähle Konvertieren › Bilder extrahieren. Jedes Bild wird in seinem eigenen Format gespeichert (JPEG-Fotos unverändert, andere Bilder als PNG); winzige Symbole lassen sich überspringen, wiederholte Bilder werden nur einmal gespeichert. Dort kannst du auch **Alle in PNG umwandeln** wählen.",
-        "Um ein einzelnes Bild zu kopieren, wähle das Auswahlwerkzeug, klicke auf das Bild und wähle im Menü **Bild kopieren** oder **Bild speichern unter…**."
+        "In Bilder zeichnet ganze Seiten. Wenn Sie nur die in der PDF platzierten Fotos und Grafiken möchten, wählen Sie Konvertieren › Bilder extrahieren. Jedes Bild wird in seinem eigenen Format gespeichert (JPEG-Fotos unverändert, andere Bilder als PNG); winzige Symbole lassen sich überspringen, wiederholte Bilder werden nur einmal gespeichert. Dort können Sie auch **Alle in PNG umwandeln** wählen.",
+        "Um ein einzelnes Bild zu kopieren, wählen Sie das Auswahlwerkzeug, klicken Sie auf das Bild und wählen Sie im Menü **Bild kopieren** oder **Bild speichern unter…**."
       ]
     }
   ],
@@ -68,7 +68,7 @@
   "faq": [
     {
       "q": "Welche Auflösung sollte ich zum Drucken wählen?",
-      "a": "Wähle 300 dpi. Die Voreinstellung 150 dpi reicht für Bildschirme, und 72 dpi erzeugen kleine Vorschauen."
+      "a": "Wählen Sie 300 dpi. Die Voreinstellung 150 dpi reicht für Bildschirme, und 72 dpi erzeugen kleine Vorschauen."
     }
   ]
 }

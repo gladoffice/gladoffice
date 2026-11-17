@@ -24,22 +24,22 @@
     {
       "glyph": "info",
       "title": "Informations sur la police",
-      "text": "La vue Informations affiche la famille, le style, la version, le créateur, le nombre de glyphes, les unités par cadratin et les écritures couvertes."
+      "text": "La vue Infos affiche la famille, le style, la version, le créateur, le nombre de glyphes, les unités par em et les écritures couvertes."
     },
     {
       "glyph": "scale",
       "title": "Texte de licence",
-      "text": "Informations affiche la description de licence contenue dans la table des noms, afin de vérifier les usages autorisés avant d’utiliser la police sur un site web."
+      "text": "Infos affiche la description de licence contenue dans la table des noms, afin de vérifier les usages autorisés avant d’utiliser la police sur un site web."
     },
     {
       "glyph": "type",
       "title": "Échantillon à sept tailles",
-      "text": "La vue Échantillon dessine une ligne modifiable à 12, 18, 24, 36, 48, 72 et 96 px, dans la police elle-même."
+      "text": "La vue Aperçu dessine une ligne modifiable à 12, 18, 24, 36, 48, 72 et 96 px, dans la police elle-même."
     },
     {
       "glyph": "sliders-horizontal",
       "title": "Axes variables",
-      "text": "Pour une police variable, Informations liste chaque axe avec sa plage et sa valeur par défaut ; la vue Échantillon propose un curseur par axe, comme la graisse ou la largeur."
+      "text": "Pour une police variable, Infos liste chaque axe avec sa plage et sa valeur par défaut ; la vue Aperçu propose un curseur par axe, comme la graisse ou la largeur."
     },
     {
       "glyph": "layout-grid",
@@ -59,7 +59,7 @@
     {
       "glyph": "minimize-2",
       "title": "Enregistrer en WOFF2",
-      "text": "Fichier › Enregistrer sous › Police web (.woff2) écrit une police web compressée avec le générateur WOFF2 et le compresseur Brotli propres à GladOffice."
+      "text": "Fichier › Enregistrer sous… › Police web (.woff2) écrit une police web compressée avec le générateur WOFF2 et le compresseur Brotli propres à GladOffice."
     },
     {
       "glyph": "download",
@@ -75,7 +75,7 @@
           "text": "Les fonctions OpenType (comme les ligatures ou petites capitales) et les paires de crénage ne sont pas listées. L’application ne lit que les tables `name`, `head`, `maxp`, `cmap` et `fvar`."
         },
         {
-          "text": "Informations affiche la description de licence, pas l’adresse web de licence éventuellement incluse."
+          "text": "Infos affiche la description de licence, pas l’adresse web de licence éventuellement incluse."
         },
         {
           "text": "Un WOFF2 utilisant la transformation facultative `hmtx` ne peut pas s’ouvrir. La plupart des WOFF2 ne l’utilisent pas."

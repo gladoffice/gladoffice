@@ -1,8 +1,8 @@
 {
   "title": "XLS kostenlos in XLSX umwandeln, Formatierung bleibt | GladOffice",
-  "description": "Wandle alte Excel-97–2003-Dateien (.xls) im Browser in .xlsx um. Stile, Zellverbünde und Spaltenbreiten bleiben. Gratis, ohne Upload, nach Erstnutzung offline.",
+  "description": "Alte Excel-97–2003-Dateien (.xls) im Browser in .xlsx umwandeln. Stile, Zellverbünde und Spaltenbreiten bleiben. Gratis, ohne Upload, nach Erstnutzung offline.",
   "h1": "XLS in XLSX umwandeln",
-  "lead": "Überführe eine alte Excel-97–2003-Arbeitsmappe ins aktuelle Format. Die Umwandlung verwendet LibreOffice für das Web.",
+  "lead": "Überführen Sie eine alte Excel-97–2003-Arbeitsmappe ins aktuelle Format. Die Umwandlung verwendet LibreOffice für das Web.",
   "app": "sheet",
   "why": {
     "h2": "Warum XLS in XLSX umwandeln?",
@@ -11,15 +11,15 @@
   "steps": [
     {
       "title": "Die XLS-Datei öffnen",
-      "text": "Drücke auf dieser Seite **Tabellenkalkulation öffnen**, wähle Datei › Öffnen… oder ziehe die `.xls`-Datei in das Fenster. Beim ersten Mal lädt die App den Tabellenkonverter herunter (etwa 35 MB) und zeigt den Fortschritt."
+      "text": "Drücken Sie auf dieser Seite **Tabelle öffnen**, wählen Sie Datei › Öffnen… oder ziehen Sie die `.xls`-Datei in das Fenster. Beim ersten Mal lädt die App den Tabellenkonverter herunter (etwa 35 MB) und zeigt den Fortschritt."
     },
     {
-      "title": "Speichern unter wählen",
-      "text": "Wähle Datei › Speichern unter…. Wähle in der Liste **Dateityp** Excel-Arbeitsmappe (.xlsx)."
+      "title": "Speichern unter… wählen",
+      "text": "Wählen Sie Datei › Speichern unter…. Wählen Sie in der Liste **Dateityp** Excel-Arbeitsmappe (.xlsx)."
     },
     {
       "title": "Die neue Datei speichern",
-      "text": "Wähle den Speicherort. Der Tab öffnet sich mit der `.xlsx` neu, und spätere Speichervorgänge behalten dieses Format bei."
+      "text": "Wählen Sie den Speicherort. Der Tab öffnet sich mit der `.xlsx` neu, und spätere Speichervorgänge behalten dieses Format bei."
     }
   ],
   "kept": [
@@ -30,7 +30,7 @@
       "text": "Zellformatierungen wie Fettdruck und Füllungen, verbundene Zellen und Spaltenbreiten, da LibreOffice die Datei liest."
     },
     {
-      "text": "Deine Bearbeitungen: Du kannst die Arbeitsmappe ändern, bevor du sie als `.xlsx` speicherst."
+      "text": "Ihre Bearbeitungen: Sie können die Arbeitsmappe ändern, bevor Sie sie als `.xlsx` speichern."
     }
   ],
   "changes": [
@@ -38,7 +38,7 @@
       "text": "VBA-Makros der `.xls` bleiben nicht erhalten, da eine `.xlsx`-Datei keine Makros enthalten kann."
     },
     {
-      "text": "Der Konverter listet noch nicht auf, was er nicht übernehmen konnte. Prüfe nach der Umwandlung deshalb Diagramme und ungewöhnliche Formatierungen."
+      "text": "Der Konverter listet noch nicht auf, was er nicht übernehmen konnte. Prüfen Sie nach der Umwandlung deshalb Diagramme und ungewöhnliche Formatierungen."
     },
     {
       "text": "Wo der Konverter nicht ausgeführt werden kann, öffnet sich die Datei als neue `.xlsx` nur mit Werten, Formeln und Datumsformaten, ohne ihre Formatierung."
@@ -48,8 +48,8 @@
     {
       "h2": "Über den Konverter",
       "paragraphs": [
-        "Alte Office-Formate werden mit zu WebAssembly kompiliertem LibreOffice verarbeitet, das von GladOffices eigener Website kommt und in einem verborgenen Frame deines Browsers läuft. Es wird beim ersten Bedarf heruntergeladen, im Browser gespeichert und funktioniert danach offline. Die vollständige Offline-Installation lädt es vorab herunter.",
-        "Ein Kasten über dem Blatt zeigt Download und Umwandlung. Drücke Abbrechen, um den Vorgang zu stoppen."
+        "Alte Office-Formate werden mit zu WebAssembly kompiliertem LibreOffice verarbeitet, das von GladOffices eigener Website kommt und in einem verborgenen Frame Ihres Browsers läuft. Es wird beim ersten Bedarf heruntergeladen, im Browser gespeichert und funktioniert danach offline. Die vollständige Offline-Installation lädt es vorab herunter.",
+        "Ein Kasten über dem Blatt zeigt Download und Umwandlung. Drücken Sie Abbrechen, um den Vorgang zu stoppen."
       ]
     }
   ],

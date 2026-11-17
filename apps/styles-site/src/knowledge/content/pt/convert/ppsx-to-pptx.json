@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Abra o PPSX",
-      "text": "Pressione **Abrir Apresentação** nesta página, escolha Arquivo › Abrir e selecione o arquivo. Ele abre no editor, não como exibição de slides."
+      "text": "Pressione **Abrir Apresentação** nesta página, escolha Arquivo › Abrir… e selecione o arquivo. Ele abre no editor, não como exibição de slides."
     },
     {
       "title": "Exporte PowerPoint",
@@ -61,8 +61,8 @@
       "a": "PowerPoint geralmente aceita, pois o conteúdo é o mesmo. O GladOffice não converte por renomeação: um arquivo salvo nele sempre mantém a extensão do seu formato."
     },
     {
-      "q": "Por que PPTX não aparece em Salvar como para um PPSX?",
-      "a": "Salvar como mantém o tipo próprio do arquivo PowerPoint, além de PPT e ODP pelo conversor. Um novo PPTX vem de Arquivo › Exportar design › PowerPoint."
+      "q": "Por que PPTX não aparece em Salvar Como para um PPSX?",
+      "a": "Salvar Como mantém o tipo próprio do arquivo PowerPoint, além de PPT e ODP pelo conversor. Um novo PPTX vem de Arquivo › Exportar design › PowerPoint."
     }
   ],
   "related": [

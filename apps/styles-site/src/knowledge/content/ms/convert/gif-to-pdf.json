@@ -10,8 +10,8 @@
   },
   "steps": [
     {
-      "title": "Buka Gabungkan fail",
-      "text": "Tekan **Buka PDF** pada halaman ini, kemudian pilih Utama › Gabungkan fail. Dialog Gabungkan fail menjadi PDF dibuka. Buang PDF yang terbuka daripada senarai jika anda tidak mahukannya."
+      "title": "Buka Gabung fail",
+      "text": "Tekan **Buka PDF** pada halaman ini, kemudian pilih Laman Utama › Gabung fail. Dialog Gabungkan fail menjadi PDF dibuka. Buang PDF yang terbuka daripada senarai jika anda tidak mahukannya."
     },
     {
       "title": "Tambah fail GIF",
@@ -38,7 +38,7 @@
       "text": "GIF beranimasi menjadi satu halaman pegun; bingkai lain tidak disertakan."
     },
     {
-      "text": "GIF kecil menghasilkan halaman kecil dengan **Muatkan imej**, kerana halaman dikira pada 96 piksel seinci. Pilih A4 atau Letter untuk menskalakannya pada kertas."
+      "text": "GIF kecil menghasilkan halaman kecil dengan **Muatkan pada imej**, kerana halaman dikira pada 96 piksel seinci. Pilih A4 atau Letter untuk menskalakannya pada kertas."
     },
     {
       "text": "Membesarkan GIF kecil kepada A4 atau Letter membesarkan pikselnya, jadi mungkin kelihatan berpetak apabila dicetak."
@@ -47,11 +47,11 @@
   "faq": [
     {
       "q": "Bolehkah saya meletakkan setiap bingkai GIF pada halaman sendiri?",
-      "a": "Bukan dalam satu langkah: hanya bingkai pertama dimasukkan ke PDF. [Aplikasi Imej](apps/image) membuka setiap bingkai GIF beranimasi sebagai lapisan; Fail › Eksport bingkai… menyimpannya sebagai PNG dalam ZIP. Ekstrak ZIP dan tambah PNG tersebut ke PDF."
+      "a": "Bukan dalam satu langkah: hanya bingkai pertama dimasukkan ke PDF. [Aplikasi Imej](apps/image) membuka setiap bingkai GIF beranimasi sebagai lapisan; Fail › Eksport lapisan sebagai imej… menyimpannya sebagai PNG dalam ZIP. Ekstrak ZIP dan tambah PNG tersebut ke PDF."
     },
     {
       "q": "Bolehkah saya menambah GIF ke PDF sedia ada?",
-      "a": "Ya. Buka PDF, pilih Halaman › Sisipkan, tambah GIF dan pilih tempat halaman itu."
+      "a": "Ya. Buka PDF, pilih Halaman › Sisip, tambah GIF dan pilih tempat halaman itu."
     }
   ],
   "related": [

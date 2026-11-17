@@ -34,17 +34,17 @@
     {
       "glyph": "type",
       "title": "Voorbeeld in zeven groottes",
-      "text": "De weergave Letterproef tekent één bewerkbare regel op 12, 18, 24, 36, 48, 72 en 96 px, in het lettertype zelf."
+      "text": "De weergave Voorbeeld tekent één bewerkbare regel op 12, 18, 24, 36, 48, 72 en 96 px, in het lettertype zelf."
     },
     {
       "glyph": "sliders-horizontal",
       "title": "Variabele assen",
-      "text": "Bij een variabel lettertype vermeldt Info elke as met bereik en standaardwaarde; Letterproef heeft een schuifregelaar per as, zoals gewicht of breedte."
+      "text": "Bij een variabel lettertype vermeldt Info elke as met bereik en standaardwaarde; Voorbeeld heeft een schuifregelaar per as, zoals gewicht of breedte."
     },
     {
       "glyph": "layout-grid",
       "title": "Elk teken",
-      "text": "De weergave Glyphs toont elk toegewezen teken, gegroepeerd per Unicode-blok. Beweeg over een teken om het codepunt te zien."
+      "text": "De weergave Tekens toont elk toegewezen teken, gegroepeerd per Unicode-blok. Beweeg over een teken om het codepunt te zien."
     },
     {
       "glyph": "copy",
@@ -59,7 +59,7 @@
     {
       "glyph": "minimize-2",
       "title": "Opslaan als WOFF2",
-      "text": "Bestand › Opslaan als › Weblettertype (.woff2) schrijft een gecomprimeerd weblettertype met de eigen WOFF2-schrijver en Brotli-compressor van GladOffice."
+      "text": "Bestand › Opslaan als… › Weblettertype (.woff2) schrijft een gecomprimeerd weblettertype met de eigen WOFF2-schrijver en Brotli-compressor van GladOffice."
     },
     {
       "glyph": "download",

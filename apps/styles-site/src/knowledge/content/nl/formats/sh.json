@@ -31,7 +31,7 @@
       ]
     },
     {
-      "h2": "Wat Code & tekst met een shellscript doet",
+      "h2": "Wat Code en tekst met een shellscript doet",
       "list": [
         {
           "text": "Opent het als platte tekst, zonder syntaxiskleuren, en voert het nooit uit."

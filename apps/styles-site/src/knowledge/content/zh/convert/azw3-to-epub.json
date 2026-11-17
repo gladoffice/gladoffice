@@ -1,12 +1,12 @@
 {
-  "title": "免费将AZW3转为EPUB，无需上传或账号 | GladOffice",
+  "title": "免费将AZW3转为EPUB，无需上传或注册账号 | GladOffice",
   "description": "在浏览器中将无DRM的Kindle AZW3和AZW电子书转换为EPUB。保留章节、目录、封面、图像和内嵌字体。免费，无需上传。",
   "h1": "AZW3转EPUB",
   "lead": "将Kindle AZW3或AZW电子书转换为其他电子阅读器使用的EPUB。",
   "app": "ebook",
   "why": {
     "h2": "为什么将AZW3转为EPUB",
-    "text": "AZW3是Kindle格式。如果改用Kobo、PocketBook或Tolino阅读器，或在Apple Books和图书馆App中阅读，就需要EPUB。自己制作或获得的无DRM电子书可以随你迁移。"
+    "text": "AZW3是Kindle格式。如果改用Kobo、PocketBook或Tolino阅读器，或在Apple Books和图书馆应用中阅读，就需要EPUB。自己制作或获得的无DRM电子书可以随你迁移。"
   },
   "steps": [
     {
@@ -15,7 +15,7 @@
     },
     {
       "title": "另存为EPUB",
-      "text": "选择文件 › 另存为，然后选择**EPUB电子书（.epub）**。"
+      "text": "选择文件 › 另存为，然后选择**EPUB电子书(.epub)**。"
     },
     {
       "title": "选择保存位置",
@@ -63,7 +63,7 @@
   "faq": [
     {
       "q": "Kindle中的高亮标记会一起保留吗？",
-      "a": "不会。Kindle高亮标记存储在Kindle中，而不是电子书文件中。你在GladOffice电子书App中添加的高亮也只保存在浏览器中，不会写入转换后的文件。"
+      "a": "不会。Kindle高亮标记存储在Kindle中，而不是电子书文件中。你在GladOffice电子书应用中添加的高亮也只保存在浏览器中，不会写入转换后的文件。"
     }
   ],
   "related": [

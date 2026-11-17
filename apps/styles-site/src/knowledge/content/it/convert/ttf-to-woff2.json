@@ -11,15 +11,15 @@
   "steps": [
     {
       "title": "Apri il tuo TTF",
-      "text": "Premi **Apri Font** su questa pagina, poi scegli il file `.ttf`. Si apre nella vista Informazioni con famiglia, stile e numero di glifi."
+      "text": "Premi **Apri Carattere** su questa pagina, poi scegli il file `.ttf`. Si apre nella vista Info con famiglia, stile e numero di glifi."
     },
     {
       "title": "Controlla la licenza",
-      "text": "Leggi la riga Licenza nella vista Informazioni. Alcune licenze di font desktop non consentono l'uso su un sito."
+      "text": "Leggi la riga Licenza nella vista Info. Alcune licenze di font desktop non consentono l'uso su un sito."
     },
     {
       "title": "Salva come WOFF2",
-      "text": "Scegli File › Salva con nome, seleziona **Font web (.woff2)** e scegli dove salvare. Il nuovo file prende il nome del font con `.woff2`; la scheda resta sul TTF."
+      "text": "Scegli File › Salva con nome, seleziona **Carattere Web (.woff2)** e scegli dove salvare. Il nuovo file prende il nome del font con `.woff2`; la scheda resta sul TTF."
     }
   ],
   "kept": [
@@ -62,7 +62,7 @@
   "faq": [
     {
       "q": "Posso convertire una raccolta di font TTC?",
-      "a": "No. L'app Font apre solo font singoli e dice \"Le raccolte di font non sono supportate.\""
+      "a": "No. L'app Carattere apre solo font singoli e dice \"Le raccolte di caratteri non sono supportate.\""
     }
   ]
 }

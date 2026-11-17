@@ -2,7 +2,7 @@
   "title": "Ubah MXL ke MusicXML gratis di browser | GladOffice",
   "description": "Jadikan partitur .mxl terkompresi sebagai .musicxml biasa di browser. Lihat bagian yang ditulis ulang dan cara mendapatkan XML asli tanpa perubahan.",
   "h1": "Ubah MXL ke MusicXML",
-  "lead": "Jadikan partitur `.mxl` terkompresi sebagai `.musicxml` tanpa kompresi. GladOffice membaca partitur, memungkinkanmu memeriksa atau mengedit, lalu menulisnya sebagai MusicXML 4.0.",
+  "lead": "Jadikan partitur `.mxl` terkompresi sebagai `.musicxml` tanpa kompresi. GladOffice membaca partitur, memungkinkan Anda memeriksa atau mengedit, lalu menulisnya sebagai MusicXML 4.0.",
   "app": "music",
   "why": {
     "h2": "Mengapa mengubah MXL ke MusicXML",
@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Buka berkas MXL",
-      "text": "Tekan **Buka Musik & Partitur** di halaman ini, lalu pilih Berkas › Buka… dan pilih berkas `.mxl`. Aplikasi menguraikannya dan membaca partitur yang disebut dalam `container.xml`."
+      "text": "Tekan **Buka Musik & partitur** di halaman ini, lalu pilih File › Buka… dan pilih berkas `.mxl`. Aplikasi menguraikannya dan membaca partitur yang disebut dalam `container.xml`."
     },
     {
       "title": "Periksa laporan",
@@ -19,7 +19,7 @@
     },
     {
       "title": "Ekspor MusicXML",
-      "text": "Pilih Berkas › Ekspor › MusicXML…. Berkas disimpan dengan ekstensi `.musicxml`."
+      "text": "Pilih File › Ekspor › MusicXML…. Berkas disimpan dengan ekstensi `.musicxml`."
     }
   ],
   "kept": [
@@ -27,7 +27,7 @@
       "text": "Setiap not, tanda istirahat, suara, ikatan nada, tuplet, dan not hias."
     },
     {
-      "text": "Pengulangan, akhiran, dan lompatan, dinamika, legato, ornamen, tremolo, garis oktaf, tanda pedal, kata, dan tanda latihan."
+      "text": "Pengulangan, akhiran, dan lompatan, dinamika, slur, ornamen, tremolo, garis oktaf, tanda pedal, kata, dan tanda latihan."
     },
     {
       "text": "Lirik beserta bait, suku kata, dan garis pemanjangnya."

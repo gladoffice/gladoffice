@@ -48,7 +48,7 @@
       "h2": "OBJ dans GladOffice",
       "paragraphs": [
         "[L’application Modèle 3D](apps/model) lit la géométrie, les noms d’objet et les éventuelles couleurs de sommet. Elle ne lit pas le `.mtl`, car elle n’ouvre jamais d’autres fichiers que celui choisi. Le modèle s’affiche avec un matériau simple, et le `.mtl` est nommé dessous comme non chargé.",
-        "Fichier › Enregistrer sous écrit le modèle en OBJ, GLB ou STL. Un OBJ écrit par l’application n’a pas de `.mtl`, mais garde les noms de matériaux."
+        "Fichier › Enregistrer sous… écrit le modèle en OBJ, GLB ou STL. Un OBJ écrit par l’application n’a pas de `.mtl`, mais garde les noms de matériaux."
       ]
     },
     {

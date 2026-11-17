@@ -1,25 +1,25 @@
 {
   "title": "PowerPoint kostenlos und offline in HTML umwandeln | GladOffice",
-  "description": "Wandle PPTX in eine HTML-Datei um, die Folien in jedem Browser mit Animationen und Übergängen abspielt. Kostenlos, ohne Upload oder Konto. Anleitung und Tasten.",
+  "description": "PPTX in eine HTML-Datei umwandeln, die Folien in jedem Browser mit Animationen und Übergängen abspielt. Kostenlos, ohne Upload oder Konto. Anleitung und Tasten.",
   "h1": "PowerPoint in HTML umwandeln",
-  "lead": "Erstelle eine Webseite, die deine Präsentation in jedem Browser mit Animationen und Übergängen zeigt, ganz ohne Präsentationssoftware.",
+  "lead": "Erstellen Sie eine Webseite, die Ihre Präsentation in jedem Browser mit Animationen und Übergängen zeigt, ganz ohne Präsentationssoftware.",
   "app": "slides",
   "why": {
     "h2": "Warum eine Präsentation in HTML umwandeln?",
-    "text": "Eine HTML-Datei öffnet sich in jedem Browser auf jedem Gerät. Du kannst sie auf eine Website, ein Intranet oder eine Lernplattform stellen oder als einzelne, selbst ablaufende Präsentationsdatei versenden."
+    "text": "Eine HTML-Datei öffnet sich in jedem Browser auf jedem Gerät. Sie können sie auf eine Website, ein Intranet oder eine Lernplattform stellen oder als einzelne, selbst ablaufende Präsentationsdatei versenden."
   },
   "steps": [
     {
-      "title": "Deine Präsentation öffnen",
-      "text": "Drücke auf dieser Seite **Präsentation öffnen**, wähle Datei › Öffnen und die Präsentation."
+      "title": "Ihre Präsentation öffnen",
+      "text": "Drücken Sie auf dieser Seite **Präsentation öffnen**, wählen Sie Datei › Öffnen… und die Präsentation."
     },
     {
       "title": "HTML wählen",
-      "text": "Wähle Datei › Design exportieren und **HTML** (Präsentation mit Animationen). Für eine Präsentation ist **Einzelne HTML-Datei** ausgewählt; wähle **Website-Ordner (.zip)**, wenn du getrennte Dateien möchtest."
+      "text": "Wählen Sie Datei › Design exportieren und **HTML** (Präsentation mit Animationen). Für eine Präsentation ist **Einzelne HTML-Datei** ausgewählt; wählen Sie **Website-Ordner (.zip)**, wenn Sie getrennte Dateien möchten."
     },
     {
       "title": "Exportieren",
-      "text": "Drücke **Exportieren** und wähle den Speicherort. Öffne die Datei zum Vorführen in einem Browser."
+      "text": "Drücken Sie **Exportieren** und wählen Sie den Speicherort. Öffnen Sie die Datei zum Vorführen in einem Browser."
     }
   ],
   "kept": [
@@ -61,10 +61,10 @@
           "text": "Erste und letzte Folie: Pos1 und Ende. Vollbild: F."
         },
         {
-          "text": "Wische auf einem Telefon oder Tablet nach links oder rechts."
+          "text": "Wischen Sie auf einem Telefon oder Tablet nach links oder rechts."
         },
         {
-          "text": "Füge der Adresse `#5` hinzu, um bei Folie 5 zu starten."
+          "text": "Fügen Sie der Adresse `#5` hinzu, um bei Folie 5 zu starten."
         }
       ]
     }

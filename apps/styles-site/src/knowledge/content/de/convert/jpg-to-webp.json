@@ -1,8 +1,8 @@
 {
   "title": "JPG kostenlos in WebP umwandeln | GladOffice",
-  "description": "Wandle JPG-Fotos auf deinem Gerät in WebP für Websites um. Meist kleiner bei ähnlichem Aussehen, mit wählbarer Qualität. Kostenlos, ohne Upload und Konto.",
+  "description": "Wandeln Sie JPG-Fotos lokal in WebP für Websites um. Meist kleiner bei ähnlichem Aussehen, mit wählbarer Qualität. Gratis, ohne Upload oder Konto.",
   "h1": "JPG in WebP umwandeln",
-  "lead": "Erstelle WebP-Versionen deiner Fotos für eine Website oder einen Shop.",
+  "lead": "Erstellen Sie WebP-Versionen Ihrer Fotos für eine Website oder einen Shop.",
   "app": "image",
   "why": {
     "h2": "Warum JPG in WebP umwandeln",
@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "JPG öffnen",
-      "text": "Klicke hier auf **Bild öffnen**, wähle Datei › Öffnen… und `.jpg`. Schneide das Foto jetzt zu, falls die Seite ein anderes Seitenverhältnis braucht."
+      "text": "Klicken Sie hier auf **Bild öffnen**, wählen Sie Datei › Öffnen… und `.jpg`. Schneiden Sie das Foto jetzt zu, falls die Seite ein anderes Seitenverhältnis braucht."
     },
     {
       "title": "Als WebP speichern",
-      "text": "Wähle Datei › Speichern unter… und unter **Dateityp** **WebP-Bild (.webp)**. Der Dialog **Qualität** zeigt einen Regler von 1 bis 100, anfangs 90, und die entstehende Dateigröße. Klicke auf **OK** und wähle den Speicherort."
+      "text": "Wählen Sie Datei › Speichern unter… und unter **Dateityp** **WebP-Bild (.webp)**. Der Dialog **Qualität** zeigt einen Regler von 1 bis 100, anfangs 90, und die entstehende Dateigröße. Klicken Sie auf **OK** und wählen Sie den Speicherort."
     }
   ],
   "kept": [
@@ -31,10 +31,10 @@
       "text": "WebP ist verlustbehaftet: Erneute Kompression entfernt weitere Details."
     },
     {
-      "text": "Der WebP-Encoder deines Browsers schreibt die Datei. Chrome, Edge und Firefox haben einen, Safari nicht. Dort entsteht PNG-Inhalt unter einem `.webp`-Namen; verwende für diese Umwandlung einen anderen Browser."
+      "text": "Der WebP-Encoder Ihres Browsers schreibt die Datei. Chrome, Edge und Firefox haben einen, Safari nicht. Dort entsteht PNG-Inhalt unter einem `.webp`-Namen; verwenden Sie für diese Umwandlung einen anderen Browser."
     },
     {
-      "text": "EXIF-Daten wie Aufnahmedatum, Kamera und Standort werden nicht kopiert und gelangen so auch nicht auf deine Website."
+      "text": "EXIF-Daten wie Aufnahmedatum, Kamera und Standort werden nicht kopiert und gelangen so auch nicht auf Ihre Website."
     },
     {
       "text": "Fotos über 4096 Pixel an der längeren Seite werden beim Öffnen auf 4096 verkleinert."

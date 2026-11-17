@@ -57,7 +57,7 @@
     {
       "h2": "Inne zastosowania HTML w GladOffice",
       "paragraphs": [
-        "[Aplikacja Dokument](apps/doc) otwiera HTML przez Plik › Otwórz za pomocą › Dokument. Zachowuje strukturę strony (nagłówki, akapity, listy, tabele i osadzone obrazy), pomija style i skrypty; zapis tworzy prostą stronę HTML. [Aplikacja PDF](apps/pdf) dodaje HTML do PDF, układając go na stronach bez uruchamiania skryptów. Aplikacja [Witryna i aplikacja](apps/site) eksportuje projekty jako witryny HTML."
+        "[Aplikacja Dokument](apps/doc) otwiera HTML przez Plik › Otwórz w edytorze › Dokument. Zachowuje strukturę strony (nagłówki, akapity, listy, tabele i osadzone obrazy), pomija style i skrypty; zapis tworzy prostą stronę HTML. [Aplikacja PDF](apps/pdf) dodaje HTML do PDF, układając go na stronach bez uruchamiania skryptów. Aplikacja [Witryna i aplikacja](apps/site) eksportuje projekty jako witryny HTML."
       ]
     }
   ],
@@ -68,7 +68,7 @@
     },
     {
       "app": "doc",
-      "text": "Przez Plik › Otwórz za pomocą › Dokument: zamienia strukturę strony w edytowalny dokument i zapisuje jako prostą stronę HTML."
+      "text": "Przez Plik › Otwórz w edytorze › Dokument: zamienia strukturę strony w edytowalny dokument i zapisuje jako prostą stronę HTML."
     }
   ],
   "compare": {

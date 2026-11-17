@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Ouvrez le CSV",
-      "text": "Appuyez sur **Ouvrir Tableur** sur cette page, puis choisissez Fichier › Ouvrir… ou déposez le fichier `.csv` dans la fenêtre."
+      "text": "Appuyez sur **Ouvrir Feuille de calcul** sur cette page, puis choisissez Fichier › Ouvrir… ou déposez le fichier `.csv` dans la fenêtre."
     },
     {
       "title": "Affichez le quadrillage",
@@ -19,7 +19,7 @@
     },
     {
       "title": "Ajustez les colonnes",
-      "text": "Si le tableau est large, réglez Orientation sur Paysage et Mise à l’échelle › Largeur sur 1 page. Pour répéter l’en-tête sur chaque page, choisissez Titres à imprimer › Répéter la ligne 1."
+      "text": "Si le tableau est large, réglez Orientation sur Paysage et Mise à l'échelle › Largeur sur 1 page. Pour répéter l’en-tête sur chaque page, choisissez Titres à imprimer › Répéter la ligne 1."
     },
     {
       "title": "Exportez le PDF",
@@ -55,7 +55,7 @@
     },
     {
       "q": "Puis-je réunir plusieurs CSV dans un PDF ?",
-      "a": "Oui. Dans l’[application PDF](apps/pdf), choisissez Combiner des fichiers et ajoutez les CSV ; chacun est converti avec le même exportateur."
+      "a": "Oui. Dans l’[application PDF](apps/pdf), choisissez Combiner et ajoutez les CSV ; chacun est converti avec le même exportateur."
     }
   ],
   "related": [

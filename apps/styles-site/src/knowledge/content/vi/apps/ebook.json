@@ -13,7 +13,7 @@
   "glance": [
     {
       "label": "Truyện tranh (CBZ)",
-      "text": "Lưu thành EPUB, AZW3 hoặc PDF, không phải DOCX"
+      "text": "Lưu dưới dạng EPUB, AZW3 hoặc PDF, không phải DOCX"
     },
     {
       "label": "Không mở",
@@ -44,7 +44,7 @@
     {
       "glyph": "a-large-small",
       "title": "Trang dễ đọc",
-      "text": "Cỡ chữ, giãn dòng và trang Sáng, Nâu đỏ hoặc Ban đêm. Lựa chọn được ghi nhớ cho mọi cuốn sách."
+      "text": "Cỡ chữ, giãn dòng và trang Sáng, Nâu đỏ hoặc Tối. Lựa chọn được ghi nhớ cho mọi cuốn sách."
     },
     {
       "glyph": "images",

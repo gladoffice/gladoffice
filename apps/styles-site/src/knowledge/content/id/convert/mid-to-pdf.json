@@ -2,7 +2,7 @@
   "title": "Ubah MIDI ke partitur PDF gratis, tanpa unggahan | GladOffice",
   "description": "Buat partitur siap cetak dari MIDI di browser. Not ditempatkan pada paranada, lalu ditata pada A4 atau Letter sebagai PDF vektor. Tanpa unggahan.",
   "h1": "Ubah MIDI ke partitur PDF",
-  "lead": "Jadikan MIDI sebagai partitur yang bisa dicetak. GladOffice menulis not pada paranada, memungkinkanmu mengoreksinya, lalu menatanya sebagai PDF.",
+  "lead": "Jadikan MIDI sebagai partitur yang bisa dicetak. GladOffice menulis not pada paranada, memungkinkan Anda mengoreksinya, lalu menatanya sebagai PDF.",
   "app": "music",
   "why": {
     "h2": "Mengapa membuat partitur dari MIDI",
@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Buka berkas MIDI",
-      "text": "Tekan **Buka Musik & Partitur** di halaman ini, lalu pilih Berkas › Buka… dan pilih berkas `.mid` atau `.midi`. **Laporan konversi** mencantumkan not yang dipindahkan ke kisi."
+      "text": "Tekan **Buka Musik & partitur** di halaman ini, lalu pilih File › Buka… dan pilih berkas `.mid` atau `.midi`. **Laporan konversi** mencantumkan not yang dipindahkan ke kisi."
     },
     {
       "title": "Atur judul dan tangga nada",
@@ -19,11 +19,11 @@
     },
     {
       "title": "Pilih yang akan dicetak",
-      "text": "Dalam menu Berkas, centang atau hapus centang **Ekspor partitur menyertakan iringan**. Drum dalam MIDI adalah trek iringan."
+      "text": "Dalam menu File, centang atau hapus centang **Ekspor partitur menyertakan iringan**. Drum dalam MIDI adalah trek iringan."
     },
     {
       "title": "Ekspor PDF",
-      "text": "Pilih Berkas › Ekspor › Partitur PDF…."
+      "text": "Pilih File › Ekspor › Partitur PDF…."
     }
   ],
   "kept": [
@@ -48,7 +48,7 @@
       "text": "Tanda kunci dipilih berdasarkan not setiap paranada."
     },
     {
-      "text": "MIDI tidak memiliki legato, artikulasi, atau simbol akor, sehingga partitur tidak memilikinya sampai kamu menambahkan."
+      "text": "MIDI tidak memiliki slur, artikulasi, atau simbol akor, sehingga partitur tidak memilikinya sampai Anda menambahkan."
     },
     {
       "text": "Tanda tempo hanya dicetak ketika **Tampilkan tempo pada partitur** aktif dalam Pengaturan lagu."
@@ -59,7 +59,7 @@
       "h2": "Tampilan PDF",
       "paragraphs": [
         "Halaman memakai A4, atau Letter di Amerika Serikat, Kanada, Meksiko, dan wilayah lain yang memakainya, dengan margin 15 mm. Halaman 1 dimulai dengan judul di tengah dan komponis di kanan, setiap halaman memiliki nomor di bagian bawah, dan satu sistem tidak pernah dipisah ke dua halaman.",
-        "Musik berupa vektor, sehingga dicetak tajam pada ukuran apa pun. Partitur dengan satu atau dua paranada dicetak lebih besar daripada partitur lengkap. Judul berupa teks asli yang bisa kamu cari dan salin."
+        "Musik berupa vektor, sehingga dicetak tajam pada ukuran apa pun. Partitur dengan satu atau dua paranada dicetak lebih besar daripada partitur lengkap. Judul berupa teks asli yang bisa Anda cari dan salin."
       ]
     }
   ],

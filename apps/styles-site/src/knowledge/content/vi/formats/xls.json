@@ -59,7 +59,7 @@
   "apps": [
     {
       "app": "sheet",
-      "text": "Mở và lưu `.xls` qua bộ chuyển đổi tài liệu, lưu thành `.xlsx`, `.ods` hoặc JSON bằng Tệp › Lưu thành…, xuất trang tính hiện hành thành PDF, CSV hoặc TSV."
+      "text": "Mở và lưu `.xls` qua bộ chuyển đổi tài liệu, lưu thành `.xlsx`, `.ods` hoặc JSON bằng Tệp › Lưu dưới dạng…, xuất trang tính hiện hành thành PDF, CSV hoặc TSV."
     }
   ],
   "compare": {

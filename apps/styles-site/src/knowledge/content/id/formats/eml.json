@@ -91,7 +91,7 @@
   },
   "faq": [
     {
-      "q": "Bisakah aku membuka EML di editor teks?",
+      "q": "Bisakah saya membuka EML di editor teks?",
       "a": "Bisa, karena berupa teks biasa, tetapi isi HTML dan lampiran tampak sebagai blok terenkode yang sulit dibaca. Aplikasi Email mendekodenya."
     },
     {

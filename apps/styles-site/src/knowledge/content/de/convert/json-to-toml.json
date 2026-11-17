@@ -1,8 +1,8 @@
 {
   "title": "JSON kostenlos im Browser in TOML umwandeln | GladOffice",
-  "description": "Wandle JSON in TOML mit Tabellen und Tabellenarrays um. Kostenlos, ohne Upload. Umgang mit null, ganzzahligen Gleitkommazahlen und Schlüsselreihenfolge.",
+  "description": "Wandeln Sie JSON in TOML mit Tabellen und Tabellenarrays um. Kostenlos, ohne Upload. Umgang mit null, ganzzahligen Gleitkommazahlen und Schlüsselreihenfolge.",
   "h1": "JSON in TOML umwandeln",
-  "lead": "Wandle ein JSON-Objekt in TOML für Einstellungen wie `pyproject.toml`, `Cargo.toml` oder die Konfiguration einer statischen Website um.",
+  "lead": "Wandeln Sie ein JSON-Objekt in TOML für Einstellungen wie `pyproject.toml`, `Cargo.toml` oder die Konfiguration einer statischen Website um.",
   "app": "text",
   "why": {
     "h2": "Warum JSON in TOML umwandeln",
@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "JSON-Datei öffnen",
-      "text": "Klicke hier auf **Code & Text öffnen**, wähle Datei › Öffnen… und `.json`, oder ziehe die Datei auf das Fenster."
+      "text": "Klicken Sie hier auf **Code & Text öffnen**, wählen Sie Datei › Öffnen… und `.json`, oder ziehen Sie die Datei auf das Fenster."
     },
     {
       "title": "Als TOML speichern",
-      "text": "Wähle Datei › Speichern unter… und **TOML (.toml)** in der Dateitypliste."
+      "text": "Wählen Sie Datei › Speichern unter… und **TOML (.toml)** in der Dateitypliste."
     },
     {
       "title": "Speicherort wählen",
@@ -54,14 +54,14 @@
     {
       "h2": "Welches JSON kein TOML werden kann",
       "paragraphs": [
-        "TOML hat auf oberster Ebene immer eine Schlüsseltabelle. JSON mit einem Array oder Einzelwert an der Wurzel lässt sich nicht als TOML schreiben. Es wird nichts gespeichert; die Statuszeile meldet `Nicht als TOML gespeichert: TOML benötigt ein Objekt auf oberster Ebene.` Verpacke das Array in ein Objekt, etwa `{\"items\": [...]}`, und wandle erneut um."
+        "TOML hat auf oberster Ebene immer eine Schlüsseltabelle. JSON mit einem Array oder Einzelwert an der Wurzel lässt sich nicht als TOML schreiben. Es wird nichts gespeichert; die Statuszeile meldet `Nicht als TOML gespeichert: TOML benötigt auf oberster Ebene ein Objekt.` Verpacke das Array in ein Objekt, etwa `{\"items\": [...]}`, und wandeln Sie erneut um."
       ]
     }
   ],
   "faq": [
     {
       "q": "Kann ich Kommentare im TOML ergänzen?",
-      "a": "Ja. Öffne die gespeicherte `.toml`-Datei und füge dort `#`-Kommentare hinzu."
+      "a": "Ja. Öffnen Sie die gespeicherte `.toml`-Datei und fügen Sie dort `#`-Kommentare hinzu."
     },
     {
       "q": "Was passiert bei einem Fehler im JSON?",

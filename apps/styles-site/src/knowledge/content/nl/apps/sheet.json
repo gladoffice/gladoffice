@@ -47,12 +47,12 @@
     {
       "glyph": "paintbrush",
       "title": "Opmaak zoals in Excel",
-      "text": "Getalnotaties, celstijlen, randen, opvullingen, samengevoegde cellen, Opmaak kopiëren/plakken en Voorwaardelijke opmaak. Cellen opmaken heeft dezelfde tabbladen als Excel: Getal, Uitlijning, Lettertype, Rand, Opvulling en Beveiliging."
+      "text": "Getalnotaties, celstijlen, randen, opvullingen, samengevoegde cellen, Opmaak kopiëren/plakken en Voorwaardelijke opmaak. Celeigenschappen heeft dezelfde tabbladen als Excel: Getal, Uitlijning, Lettertype, Rand, Opvulling en Bescherming."
     },
     {
       "glyph": "funnel",
       "title": "Gegevens sorteren, filteren en opschonen",
-      "text": "Het tabblad Gegevens heeft Sorteren, Aangepast sorteren, Filter, Duplicaten verwijderen, Tekst naar kolommen, Snel aanvullen, Gegevensvalidatie, Samenvoegen, Subtotaal en Doelzoeken."
+      "text": "Het tabblad Gegevens heeft Sorteren, Aangepast sorteren…, Filteren, Dubbele waarden verwijderen, Tekst naar kolommen, Snel aanvullen, Gegevensvalidatie, Consolideren, Subtotaal en Doelzoeken."
     },
     {
       "glyph": "file-spreadsheet",
@@ -67,12 +67,12 @@
     {
       "glyph": "printer",
       "title": "Afdrukken en PDF exporteren",
-      "text": "Stel afdrukbereik, afdruktitels, marges, papierformaat en Passend maken in op het tabblad Pagina-indeling. De PDF bevat echte, selecteerbare tekst in de lettertypen van het werkblad."
+      "text": "Stel afdrukbereik, afdruktitels, marges, papierformaat en Aanpassen aan pagina in op het tabblad Pagina-indeling. De PDF bevat echte, selecteerbare tekst in de lettertypen van het werkblad."
     },
     {
       "glyph": "lock-keyhole",
       "title": "Werkbladen en werkmappen beveiligen",
-      "text": "Blad beveiligen, Werkmap beveiligen en Bereiken bewerken toestaan staan op het tabblad Controleren, met notities en opmerkingen."
+      "text": "Blad beveiligen, Werkmap beveiligen en Bewerken van bereiken toestaan staan op het tabblad Controleren, met notities en opmerkingen."
     },
     {
       "glyph": "file-cog",
@@ -124,11 +124,11 @@
     },
     {
       "q": "Kan ik alle werkbladen naar één PDF exporteren?",
-      "a": "Exporteer elk werkblad en voeg de bestanden daarna samen met Bestanden combineren in de [app PDF](apps/pdf)."
+      "a": "Exporteer elk werkblad en voeg de bestanden daarna samen met Combineren in de [app PDF](apps/pdf)."
     },
     {
       "q": "Kan ik een CSV-bestand als platte tekst bekijken?",
-      "a": "Ja. Een `.csv` of `.tsv` opent standaard in de app Spreadsheet. Kies Bestand › Openen met en selecteer [Code & tekst](apps/text) om de ruwe tekst te bewerken."
+      "a": "Ja. Een `.csv` of `.tsv` opent standaard in de app Spreadsheet. Kies Bestand › Openen met en selecteer [Code en tekst](apps/text) om de ruwe tekst te bewerken."
     }
   ],
   "related": [

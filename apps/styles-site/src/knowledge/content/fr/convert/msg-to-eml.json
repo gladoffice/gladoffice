@@ -15,7 +15,7 @@
     },
     {
       "title": "Enregistrez au format EML",
-      "text": "Choisissez Fichier › Enregistrer sous, sélectionnez **Message e-mail (.eml)**, puis l’emplacement. Le nouveau fichier reprend le nom du MSG avec `.eml`."
+      "text": "Choisissez Fichier › Enregistrer sous…, sélectionnez **Message e-mail (.eml)**, puis l’emplacement. Le nouveau fichier reprend le nom du MSG avec `.eml`."
     }
   ],
   "kept": [

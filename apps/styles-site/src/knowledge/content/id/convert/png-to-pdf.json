@@ -1,6 +1,6 @@
 {
   "title": "Ubah PNG ke PDF gratis, lossless, di browser | GladOffice",
-  "description": "Jadikan tangkapan layar, pindai, dan diagram PNG satu PDF di perangkatmu tanpa buram JPEG. Satu gambar per halaman, sesuai gambar atau A4/Letter. Gratis.",
+  "description": "Jadikan tangkapan layar, pindai, dan diagram PNG satu PDF di perangkat Anda tanpa buram JPEG. Satu gambar per halaman, sesuai gambar atau A4/Letter. Gratis.",
   "h1": "Ubah PNG ke PDF",
   "lead": "Kumpulkan tangkapan layar, diagram, atau halaman pindai PNG menjadi satu PDF. Gambar tetap lossless.",
   "app": "pdf",
@@ -10,12 +10,12 @@
   },
   "steps": [
     {
-      "title": "Buka Gabungkan berkas",
-      "text": "Tekan **Buka PDF** di halaman ini, lalu pilih Beranda › Gabungkan berkas. Dialog Gabungkan berkas menjadi PDF terbuka. Hapus PDF yang sedang terbuka dari daftar jika tidak diinginkan dalam berkas baru."
+      "title": "Buka Gabung file",
+      "text": "Tekan **Buka PDF** di halaman ini, lalu pilih Beranda › Gabung file. Dialog Gabungkan file menjadi PDF terbuka. Hapus PDF yang sedang terbuka dari daftar jika tidak diinginkan dalam berkas baru."
     },
     {
-      "title": "Tambahkan berkas PNG",
-      "text": "Tekan **Tambahkan berkas…** atau jatuhkan berkas `.png` ke dialog, lalu seret baris sesuai urutan."
+      "title": "Tambah file PNG",
+      "text": "Tekan **Tambah file…** atau jatuhkan berkas `.png` ke dialog, lalu seret baris sesuai urutan."
     },
     {
       "title": "Pilih ukuran halaman",
@@ -23,7 +23,7 @@
     },
     {
       "title": "Buat dan simpan",
-      "text": "Tekan **Buat PDF**. PDF terbuka di tab baru; pilih Berkas › Simpan."
+      "text": "Tekan **Buat PDF**. PDF terbuka di tab baru; pilih File › Simpan."
     }
   ],
   "kept": [
@@ -62,7 +62,7 @@
   "faq": [
     {
       "q": "Bisakah saya menambahkan halaman PNG ke PDF yang sudah ada?",
-      "a": "Ya. Buka PDF, pilih Halaman › Sisipkan, tambahkan PNG, lalu pilih lokasinya. Kamu juga bisa menekan + di antara dua thumbnail halaman."
+      "a": "Ya. Buka PDF, pilih Halaman › Sisipkan, tambahkan PNG, lalu pilih lokasinya. Anda juga bisa menekan + di antara dua thumbnail halaman."
     }
   ]
 }

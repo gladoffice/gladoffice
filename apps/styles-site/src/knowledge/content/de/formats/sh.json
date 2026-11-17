@@ -1,6 +1,6 @@
 {
   "title": "SH-Datei: Shell-Skripte verstehen und lesen | GladOffice",
-  "description": "Eine .sh-Datei enthält Shell-Befehle für Linux oder macOS. Lies und bearbeite sie ohne Ausführung im Browser und behalte beim Speichern Unix-Zeilenenden.",
+  "description": "Eine .sh-Datei enthält Shell-Befehle für Linux oder macOS. Ohne Ausführung im Browser lesen und bearbeiten, beim Speichern Unix-Zeilenenden behalten.",
   "h1": "SH",
   "name": "Shell-Skript",
   "lead": "Eine `.sh`-Datei ist eine Befehlsliste für eine Unix-Shell wie Bash oder Zsh. Beim Starten werden diese Befehle auf dem Computer ausgeführt.",
@@ -27,7 +27,7 @@
       "h2": "Was ein Shell-Skript ist",
       "paragraphs": [
         "Die erste Zeile, Shebang genannt, benennt das ausführende Programm, etwa `/bin/bash`. Danach folgen Befehle, Variablen, Bedingungen und Schleifen; `#` beginnt einen Kommentar.",
-        "Installationsanleitungen fordern oft zum Ausführen eines Skripts auf, manchmal direkt von einer Webadresse. Ein Skript kann mit deinen Berechtigungen Software installieren, Einstellungen ändern oder Dateien löschen. Lies es deshalb vor dem Ausführen."
+        "Installationsanleitungen fordern oft zum Ausführen eines Skripts auf, manchmal direkt von einer Webadresse. Ein Skript kann mit Ihren Berechtigungen Software installieren, Einstellungen ändern oder Dateien löschen. Lesen Sie es deshalb vor dem Ausführen."
       ]
     },
     {

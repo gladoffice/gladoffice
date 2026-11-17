@@ -1,25 +1,25 @@
 {
   "title": "Word na PDF zdarma, bez nahrávání, i offline | GladOffice",
-  "description": "Převeď DOCX, DOC, ODT či RTF na PDF v prohlížeči. Zdarma, bez nahrávání a účtu. Rozměry, záhlaví, tabulky a odkazy zůstanou, text lze označit.",
+  "description": "Převeďte DOCX, DOC, ODT či RTF na PDF v prohlížeči. Zdarma, bez nahrávání a účtu. Rozměry, záhlaví, tabulky a odkazy zůstanou, text lze označit.",
   "h1": "Převod Word na PDF",
-  "lead": "**Převáděj dokumenty.** Změň DOCX na PDF, které vypadá stejně na každém zařízení, s označitelným textem a funkčními odkazy.",
+  "lead": "**Převádějte dokumenty.** Změňte DOCX na PDF, které vypadá stejně na každém zařízení, s označitelným textem a funkčními odkazy.",
   "app": "doc",
   "why": {
     "h2": "Proč poslat PDF místo souboru Word?",
-    "text": "Dokument Word může na jiném počítači vypadat jinak: chybějící písmo, jiná verze Word či mobilní aplikace posune řádky a stránky. PDF zafixuje každou stránku, takže životopis, faktura či smlouva dorazí přesně v podobě, kterou jsi vytvořil. PDF se také otevírá všude bez Word, hůře se omylem změní a požaduje jej mnoho formulářů, soudů a tiskáren."
+    "text": "Dokument Word může na jiném počítači vypadat jinak: chybějící písmo, jiná verze Word či mobilní aplikace posune řádky a stránky. PDF zafixuje každou stránku, takže životopis, faktura či smlouva dorazí přesně v podobě, kterou jste vytvořili. PDF se také otevírá všude bez Word, hůře se omylem změní a požaduje jej mnoho formulářů, soudů a tiskáren."
   },
   "steps": [
     {
-      "title": "Otevři dokument Word",
-      "text": "Stiskni **Otevřít Dokument** na této stránce, zvol **Soubor › Otevřít** nebo přetáhni `.docx` na stránku. Otevře se rozvržený na stránky podle tisku. Nyní proveď poslední úpravy."
+      "title": "Otevřete dokument Word",
+      "text": "Stiskněte **Otevřít Dokument** na této stránce, zvolte **Soubor › Otevřít…** nebo přetáhněte `.docx` na stránku. Otevře se rozvržený na stránky podle tisku. Nyní proveďte poslední úpravy."
     },
     {
-      "title": "Exportuj jako PDF",
-      "text": "Zvol **Soubor › Exportovat PDF**. GladOffice rozvrhne každou stránku a zapíše PDF; dokument se 40 stránkami zabere na novějším počítači několik sekund."
+      "title": "Exportujte jako PDF",
+      "text": "Zvolte **Soubor › Exportovat PDF**. GladOffice rozvrhne každou stránku a zapíše PDF; dokument se 40 stránkami zabere na novějším počítači několik sekund."
     },
     {
-      "title": "Ulož PDF",
-      "text": "Vyber místo uložení."
+      "title": "Uložte PDF",
+      "text": "Vyberte místo uložení."
     }
   ],
   "kept": [
@@ -57,18 +57,18 @@
     {
       "h2": "Několik dokumentů do jednoho PDF",
       "paragraphs": [
-        "Použij **Sloučit soubory** v [aplikaci PDF](apps/pdf): přidej Word, PDF, obrázky, tabulky a snímky, seřaď je a vytvoř jedno PDF."
+        "Použijte **Sloučit soubory** v [aplikaci PDF](apps/pdf): přidejte Word, PDF, obrázky, tabulky a snímky, seřaďte je a vytvořte jedno PDF."
       ]
     }
   ],
   "faq": [
     {
       "q": "Proč je PDF větší než z Word?",
-      "a": "GladOffice kreslí každou stránku jako obrázek ve vysokém rozlišení (192 dpi) se skutečným textem navrchu. Stránka tak vypadá v každém prohlížeči přesně jako rozložení na obrazovce, ale hodně grafiky zabere více místa než čistě vektorové PDF. Záleží-li na velikosti, otevři PDF v [aplikaci PDF](apps/pdf) a použij **Komprimovat**."
+      "a": "GladOffice kreslí každou stránku jako obrázek ve vysokém rozlišení (192 dpi) se skutečným textem navrchu. Stránka tak vypadá v každém prohlížeči přesně jako rozložení na obrazovce, ale hodně grafiky zabere více místa než čistě vektorové PDF. Záleží-li na velikosti, otevřete PDF v [aplikaci PDF](apps/pdf) a použijte **Komprimovat**."
     },
     {
       "q": "Budou písma vypadat správně?",
-      "a": "Pro běžná písma Microsoft používá GladOffice volná písma se stejnými šířkami znaků, například Carlito pro Calibri, takže řádky a stránky se lámou na stejných místech. Nedostupné písmo se nahradí podobným a export uvede kterým. V Chrome a Edge můžeš GladOffice povolit používat písma nainstalovaná v počítači."
+      "a": "Pro běžná písma Microsoft používá GladOffice volná písma se stejnými šířkami znaků, například Carlito pro Calibri, takže řádky a stránky se lámou na stejných místech. Nedostupné písmo se nahradí podobným a export uvede kterým. V Chrome a Edge můžete GladOffice povolit používat písma nainstalovaná v počítači."
     }
   ],
   "related": [

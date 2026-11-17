@@ -1,8 +1,8 @@
 {
   "title": "XLS kostenlos in CSV umwandeln, alte Excel-Dateien | GladOffice",
-  "description": "Exportiere ein Blatt einer alten Excel-97–2003-Datei (.xls) als CSV. Angezeigte Werte, UTF-8 mit Byte-Reihenfolgemarkierung. Kostenlos, ohne Upload oder Konto.",
+  "description": "Ein Blatt einer alten Excel-97–2003-Datei (.xls) als CSV exportieren. Angezeigte Werte, UTF-8 mit Byte-Reihenfolgemarkierung. Kostenlos, ohne Upload oder Konto.",
   "h1": "XLS in CSV umwandeln",
-  "lead": "Hole Daten aus einer alten `.xls`-Arbeitsmappe als CSV-Datei heraus, die aktuelle Werkzeuge importieren können.",
+  "lead": "Holen Sie Daten aus einer alten `.xls`-Arbeitsmappe als CSV-Datei heraus, die aktuelle Werkzeuge importieren können.",
   "app": "sheet",
   "why": {
     "h2": "Warum XLS in CSV umwandeln?",
@@ -11,15 +11,15 @@
   "steps": [
     {
       "title": "Die XLS-Datei öffnen",
-      "text": "Drücke auf dieser Seite **Tabellenkalkulation öffnen**, wähle Datei › Öffnen… oder ziehe die `.xls`-Datei in das Fenster. Beim ersten Mal wird der Tabellenkonverter heruntergeladen (etwa 35 MB)."
+      "text": "Drücken Sie auf dieser Seite **Tabelle öffnen**, wählen Sie Datei › Öffnen… oder ziehen Sie die `.xls`-Datei in das Fenster. Beim ersten Mal wird der Tabellenkonverter heruntergeladen (etwa 35 MB)."
     },
     {
       "title": "Das Blatt wählen",
-      "text": "Klicke auf den Tab des zu exportierenden Blatts. Eine CSV enthält ein Blatt."
+      "text": "Klicken Sie auf den Tab des zu exportierenden Blatts. Eine CSV enthält ein Blatt."
     },
     {
       "title": "CSV exportieren",
-      "text": "Wähle Datei › CSV exportieren… und den Speicherort."
+      "text": "Wählen Sie Datei › CSV exportieren… und den Speicherort."
     }
   ],
   "kept": [
@@ -27,7 +27,7 @@
       "text": "Jeder Wert des Blatts wie angezeigt, mit angewendeten Zahlen- und Datumsformaten."
     },
     {
-      "text": "Formelergebnisse, von der App Tabellenkalkulation neu berechnet."
+      "text": "Formelergebnisse, von der App Tabelle neu berechnet."
     },
     {
       "text": "Text in jeder Sprache: Unabhängig von der Codepage der alten Datei ist die CSV UTF-8 mit Byte-Reihenfolgemarkierung."
@@ -35,7 +35,7 @@
   ],
   "changes": [
     {
-      "text": "Nur das aktive Blatt kommt in die CSV; exportiere die anderen Blätter einzeln."
+      "text": "Nur das aktive Blatt kommt in die CSV; exportieren Sie die anderen Blätter einzeln."
     },
     {
       "text": "Formatierungen, verbundene Zellen, Diagramme und Makros gehören nicht zu CSV."
@@ -54,7 +54,7 @@
   "faq": [
     {
       "q": "Warum werden meine Datumswerte in der CSV anders geschrieben?",
-      "a": "Die CSV enthält das, was die Zelle anzeigt. Ändere zuerst das Datumsformat der Spalte, etwa in `yyyy-mm-dd`, dann übernimmt die CSV es."
+      "a": "Die CSV enthält das, was die Zelle anzeigt. Ändern Sie zuerst das Datumsformat der Spalte, etwa in `yyyy-mm-dd`, dann übernimmt die CSV es."
     }
   ]
 }

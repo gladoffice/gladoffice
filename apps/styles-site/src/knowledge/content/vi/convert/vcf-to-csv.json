@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Mở VCF",
-      "text": "Nhấn **Mở Lịch & Danh bạ** trên trang này, rồi chọn tệp `.vcf`. Mỗi thẻ xuất hiện trong danh sách; chọn một thẻ để kiểm tra chi tiết."
+      "text": "Nhấn **Mở Lịch và liên hệ** trên trang này, rồi chọn tệp `.vcf`. Mỗi thẻ xuất hiện trong danh sách; chọn một thẻ để kiểm tra chi tiết."
     },
     {
-      "title": "Lưu thành CSV",
-      "text": "Chọn Tệp › Lưu thành, chọn **CSV, Giá trị phân tách bằng dấu phẩy (.csv)** rồi chọn nơi lưu."
+      "title": "Lưu dưới dạng CSV",
+      "text": "Chọn Tệp › Lưu dưới dạng…, chọn **CSV, giá trị phân tách bằng dấu phẩy (.csv)** rồi chọn nơi lưu."
     }
   ],
   "kept": [

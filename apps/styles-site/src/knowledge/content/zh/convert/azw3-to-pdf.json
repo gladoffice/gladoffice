@@ -1,12 +1,12 @@
 {
   "title": "免费在浏览器中将AZW3转为PDF，无需上传 | GladOffice",
-  "description": "在本机将无DRM的Kindle AZW3和AZW电子书转换为PDF：使用A5页面、可选择的真实文本，每章另起一页。免费，无需账号。",
+  "description": "在本机将无DRM的Kindle AZW3和AZW电子书转换为PDF：使用A5页面、可选择的真实文本，每章另起一页。免费，无需注册账号。",
   "h1": "AZW3转PDF",
   "lead": "将Kindle AZW3或AZW电子书转换为随处都能阅读、打印和分享的PDF。",
   "app": "ebook",
   "why": {
     "h2": "为什么将AZW3转为PDF",
-    "text": "除Kindle设备和App外，很少有程序能打开AZW3。PDF可在任何浏览器、手机或电脑中打开，打印时页面也保持一致。"
+    "text": "除Kindle设备和应用外，很少有程序能打开AZW3。PDF可在任何浏览器、手机或电脑中打开，打印时页面也保持一致。"
   },
   "steps": [
     {
@@ -15,7 +15,7 @@
     },
     {
       "title": "另存为PDF",
-      "text": "选择文件 › 另存为，然后选择**PDF文档（.pdf）**。"
+      "text": "选择文件 › 另存为，然后选择**PDF文档(.pdf)**。"
     },
     {
       "title": "选择保存位置",

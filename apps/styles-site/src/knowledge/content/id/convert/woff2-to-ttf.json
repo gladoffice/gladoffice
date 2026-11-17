@@ -2,7 +2,7 @@
   "title": "Konversi WOFF2 ke TTF gratis, lalu pasang font | GladOffice",
   "description": "Ubah font web WOFF2 kembali ke TTF atau OTF yang dapat dipasang di Windows, macOS, atau Linux. Didekode di browser. Gratis, tanpa unggah atau akun.",
   "h1": "Konversi WOFF2 ke TTF",
-  "lead": "Ekstrak font web WOFF2 menjadi font desktop di dalamnya, agar kamu dapat memasang dan menggunakannya di program lain.",
+  "lead": "Ekstrak font web WOFF2 menjadi font desktop di dalamnya, agar Anda dapat memasang dan menggunakannya di program lain.",
   "app": "font",
   "why": {
     "h2": "Alasan mengonversi WOFF2 ke TTF",
@@ -10,16 +10,16 @@
   },
   "steps": [
     {
-      "title": "Buka WOFF2 kamu",
+      "title": "Buka WOFF2 Anda",
       "text": "Tekan **Buka Font** di halaman ini, lalu pilih berkas `.woff2`. Dekoder WOFF2 GladOffice dimuat bersamanya, lalu tampilan Info font terbuka."
     },
     {
       "title": "Simpan sebagai TTF",
-      "text": "Pilih Berkas › Simpan Sebagai lalu pilih **Font TrueType (.ttf)**. Jika font memiliki garis bentuk CFF, pilihannya adalah **Font OpenType (.otf)**."
+      "text": "Pilih File › Simpan Sebagai… lalu pilih **Font TrueType (.ttf)**. Jika font memiliki garis bentuk CFF, pilihannya adalah **Font OpenType (.otf)**."
     },
     {
       "title": "Pasang font",
-      "text": "Pilih lokasi penyimpanan, lalu pasang berkas yang disimpan menggunakan alat font sistem kamu."
+      "text": "Pilih lokasi penyimpanan, lalu pasang berkas yang disimpan menggunakan alat font sistem Anda."
     }
   ],
   "kept": [

@@ -1,6 +1,6 @@
 {
   "title": "Soubor MOV: co je zač a jak ho přehrát či převést | GladOffice",
-  "description": "MOV je videoformát Apple QuickTime používaný iPhony a záznamy obrazovky Macu. Přehraj ho v prohlížeči a převeď MOV na MP4 či GIF bez nahrávání.",
+  "description": "MOV je videoformát Apple QuickTime používaný iPhony a záznamy obrazovky Macu. Přehrajte ho v prohlížeči a převeďte MOV na MP4 či GIF bez nahrávání.",
   "h1": "MOV",
   "name": "Film QuickTime",
   "lead": "MOV je videoformát Apple QuickTime. Nahrávají do něj video iPhony i záznam obrazovky na Macu.",
@@ -38,7 +38,7 @@
       "h2": "MOV v GladOffice",
       "paragraphs": [
         "Aplikace [Video](apps/video) otevře MOV a přehrává ho vlastním přehrávačem prohlížeče. Přehrání záleží na kodeku: MOV, který prohlížeč nedekóduje, zobrazí „Toto video nelze v tomto prohlížeči přehrát“.",
-        "Když se přehrává, můžeš ho uložit jako MP4, WebM nebo animovaný GIF. Uložení celého videa jako MP4 zkopíruje obraz a zvuk bez nového kódování, pokud MP4 pojme jejich kodeky, což platí pro H.264, H.265 a AAC."
+        "Když se přehrává, můžete ho uložit jako MP4, WebM nebo animovaný GIF. Uložení celého videa jako MP4 zkopíruje obraz a zvuk bez nového kódování, pokud MP4 pojme jejich kodeky, což platí pro H.264, H.265 a AAC."
       ]
     }
   ],
@@ -49,7 +49,7 @@
     },
     {
       "app": "audio",
-      "text": "Jeho zvuk se otevírá v aplikaci Audio přes Soubor › Otevřít v › Audio, pokud ho prohlížeč dekóduje."
+      "text": "Jeho zvuk se otevírá v aplikaci Zvuk přes Soubor › Otevřít v editoru › Zvuk, pokud ho prohlížeč dekóduje."
     }
   ],
   "compare": {

@@ -14,8 +14,8 @@
       "text": "Nhấn **Mở Phông chữ** trên trang này, rồi chọn tệp `.woff2`. Bộ giải mã WOFF2 của GladOffice tải cùng tệp, rồi mở chế độ xem Thông tin của phông."
     },
     {
-      "title": "Lưu thành TTF",
-      "text": "Chọn Tệp › Lưu thành rồi chọn **Phông TrueType (.ttf)**. Nếu phông có đường nét CFF, lựa chọn thay thế là **Phông OpenType (.otf)**."
+      "title": "Lưu dưới dạng TTF",
+      "text": "Chọn Tệp › Lưu dưới dạng… rồi chọn **Phông chữ TrueType (.ttf)**. Nếu phông có đường nét CFF, lựa chọn thay thế là **Phông chữ OpenType (.otf)**."
     },
     {
       "title": "Cài phông chữ",

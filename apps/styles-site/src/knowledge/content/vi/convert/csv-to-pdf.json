@@ -15,11 +15,11 @@
     },
     {
       "title": "Hiện đường lưới",
-      "text": "CSV không có đường viền. Trên thẻ Bố trí trang, trong Tùy chọn trang tính › Đường lưới, chọn **In** để đường ô xuất hiện trong PDF."
+      "text": "CSV không có đường viền. Trên thẻ Bố cục trang, trong Tùy chọn trang tính › Đường lưới, chọn **In** để đường ô xuất hiện trong PDF."
     },
     {
       "title": "Cho cột vừa trang",
-      "text": "Đặt Hướng thành Ngang và Co giãn vừa trang › Chiều rộng thành 1 trang nếu bảng rộng. Muốn lặp tiêu đề ở mọi trang, chọn Tiêu đề in › Lặp hàng 1."
+      "text": "Đặt Hướng thành Ngang và Thu phóng cho vừa › Chiều rộng thành 1 trang nếu bảng rộng. Muốn lặp tiêu đề ở mọi trang, chọn Tiêu đề in › Lặp hàng 1."
     },
     {
       "title": "Xuất PDF",
@@ -51,11 +51,11 @@
   "faq": [
     {
       "q": "Tôi có thể tạo PDF từ một phần CSV không?",
-      "a": "Có. Chọn ô rồi chọn Bố trí trang › Vùng in › Đặt vùng in. Chỉ vùng đó được đưa vào PDF."
+      "a": "Có. Chọn ô rồi chọn Bố cục trang › Vùng in › Đặt vùng in. Chỉ vùng đó được đưa vào PDF."
     },
     {
       "q": "Tôi có thể ghép nhiều CSV thành một PDF không?",
-      "a": "Có. Trong [ứng dụng PDF](apps/pdf), chọn Kết hợp tệp rồi thêm CSV; mỗi tệp được chuyển bằng cùng cơ chế xuất."
+      "a": "Có. Trong [ứng dụng PDF](apps/pdf), chọn Gộp tệp rồi thêm CSV; mỗi tệp được chuyển bằng cùng cơ chế xuất."
     }
   ],
   "related": [

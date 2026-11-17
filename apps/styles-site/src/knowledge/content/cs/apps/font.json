@@ -1,8 +1,8 @@
 {
   "title": "Prohlížeč písem TTF, OTF, WOFF a WOFF2 zdarma | GladOffice",
-  "description": "Prohlížej TTF, OTF, WOFF a WOFF2 v prohlížeči: název, licence, glyfy, proměnné osy. Převáděj na WOFF2 nebo TTF. Bez nahrávání a účtu.",
-  "h1": "Prohlížej písma a převáděj je na WOFF2 nebo TTF",
-  "lead": "Otevři písmo TrueType, OpenType, WOFF nebo WOFF2, přečti názvy a licenci, vyzkoušej sedm velikostí a prohlédni všechny znaky. Ulož jej jako WOFF2 pro web nebo jako písmo pro počítač.",
+  "description": "Prohlížejte TTF, OTF, WOFF a WOFF2 v prohlížeči: název, licence, glyfy, proměnné osy. Převádějte na WOFF2 nebo TTF. Bez nahrávání a účtu.",
+  "h1": "Prohlížejte písma a převádějte je na WOFF2 nebo TTF",
+  "lead": "Otevřete písmo TrueType, OpenType, WOFF nebo WOFF2, přečtěte názvy a licenci, vyzkoušejte sedm velikostí a prohlédněte všechny znaky. Uložte jej jako WOFF2 pro web nebo jako písmo pro počítač.",
   "fan": [
     "woff",
     "otf",
@@ -29,7 +29,7 @@
     {
       "glyph": "scale",
       "title": "Text licence",
-      "text": "Informace ukazují popis licence uložený v tabulce názvů písma, takže si před použitím na webu můžeš ověřit dovolené využití."
+      "text": "Informace ukazují popis licence uložený v tabulce názvů písma, takže si před použitím na webu můžete ověřit dovolené využití."
     },
     {
       "glyph": "type",
@@ -44,12 +44,12 @@
     {
       "glyph": "layout-grid",
       "title": "Každý znak",
-      "text": "Zobrazení Glyfy ukazuje každý znak mapovaný písmem, seskupený podle bloků Unicode. Najeď na znak a uvidíš jeho kódový bod."
+      "text": "Zobrazení Glyfy ukazuje každý znak mapovaný písmem, seskupený podle bloků Unicode. Najeďte na znak a uvidíte jeho kódový bod."
     },
     {
       "glyph": "copy",
-      "title": "Zkopíruj znak",
-      "text": "Kliknutím na znak v mřížce jej zkopíruješ, například symbol nebo písmeno, které neumíš napsat."
+      "title": "Zkopírujte znak",
+      "text": "Kliknutím na znak v mřížce jej zkopírujete, například symbol nebo písmeno, které neumíte napsat."
     },
     {
       "glyph": "gauge",
@@ -58,12 +58,12 @@
     },
     {
       "glyph": "minimize-2",
-      "title": "Ulož jako WOFF2",
-      "text": "Soubor › Uložit jako › Webové písmo (.woff2) zapíše komprimované webové písmo vlastním zapisovačem WOFF2 a kompresorem Brotli v GladOffice."
+      "title": "Uložte jako WOFF2",
+      "text": "Soubor › Uložit jako… › Webové písmo (.woff2) zapíše komprimované webové písmo vlastním zapisovačem WOFF2 a kompresorem Brotli v GladOffice."
     },
     {
       "glyph": "download",
-      "title": "Ulož jako TTF nebo OTF",
+      "title": "Uložte jako TTF nebo OTF",
       "text": "Webové písmo WOFF nebo WOFF2 se rozbalí zpět na původní písmo pro počítač: TTF pro obrysy TrueType, OTF pro obrysy CFF."
     }
   ],
@@ -81,7 +81,7 @@
           "text": "Soubor WOFF2 s volitelnou transformací `hmtx` nelze otevřít. Většina souborů WOFF2 ji nepoužívá."
         },
         {
-          "text": "Glyfy, názvy ani metriky nemůžeš měnit. Uložit jako převádí soubor beze změn."
+          "text": "Glyfy, názvy ani metriky nemůžete měnit. Uložit jako převádí soubor beze změn."
         }
       ]
     }
@@ -89,7 +89,7 @@
   "faq": [
     {
       "q": "Mohu nainstalovat písmo pomocí GladOffice?",
-      "a": "Ne. Aplikace Písmo písma zobrazuje a převádí, ale neinstaluje. Pro instalaci otevři písmo nástrojem pro písma svého operačního systému."
+      "a": "Ne. Aplikace Písmo písma zobrazuje a převádí, ale neinstaluje. Pro instalaci otevřete písmo nástrojem pro písma svého operačního systému."
     },
     {
       "q": "Proč je můj WOFF2 větší než ze služby s písmy?",

@@ -1,8 +1,8 @@
 {
   "title": "Zvukový editor zdarma, i offline, bez nahrávání | GladOffice",
-  "description": "Stříhej, ořezávej, nahrávej, čisti a mixuj zvuk v prohlížeči. Otevři MP3, WAV, M4A, FLAC, OGG; ulož MP3, WAV, FLAC, M4A, Ogg Opus. Bez nahrávání na server.",
-  "h1": "Upravuj, nahrávej a převáděj zvuk v prohlížeči",
-  "lead": "Stříhej a ořezávej nahrávky, odstraňuj šum, sjednoť hlasitost, mixuj stopy a ukládej jako MP3, WAV, FLAC, M4A nebo Ogg Opus.",
+  "description": "Stříhejte, ořezávejte, nahrávejte, čistěte a mixujte zvuk v prohlížeči. MP3, WAV, M4A, FLAC, OGG; uložení MP3, WAV, FLAC, M4A, Ogg Opus. Bez nahrávání.",
+  "h1": "Upravujte, nahrávejte a převádějte zvuk v prohlížeči",
+  "lead": "Stříhejte a ořezávejte nahrávky, odstraňujte šum, sjednoťte hlasitost, mixujte stopy a ukládejte jako MP3, WAV, FLAC, M4A nebo Ogg Opus.",
   "fan": [
     "wav",
     "flac",
@@ -13,7 +13,7 @@
   "glance": [
     {
       "label": "Otevře zvuk videa",
-      "text": "Zvuk souboru `mp4`, `webm`, `mov` nebo `m4v` přes Soubor › Otevřít v › Audio"
+      "text": "Zvuk souboru `mp4`, `webm`, `mov` nebo `m4v` přes Soubor › Otevřít v editoru › Zvuk"
     },
     {
       "label": "Nový dokument",
@@ -27,53 +27,53 @@
   "features": [
     {
       "glyph": "scissors",
-      "title": "Vyjmi, kopíruj, vlož a ořízni",
-      "text": "Tažením po stopě vyber časový úsek. Fungují na něj Vyjmout, Kopírovat, Vložit, Odstranit, Oříznout (ponechá jen výběr), Rozdělit v místě kurzoru a Ztišit. Každou úpravu lze vrátit zpět."
+      "title": "Vyjměte, kopírujte, vložte a ořízněte",
+      "text": "Tažením po stopě vyberte časový úsek. Fungují na něj Vyjmout, Kopírovat, Vložit, Odstranit, Oříznout (ponechá jen výběr), Rozdělit v místě kurzoru a Ticho. Každou úpravu lze vrátit zpět."
     },
     {
       "glyph": "audio-lines",
       "title": "Průběh vlny s přiblížením",
-      "text": "Každá stopa ukazuje průběh vlny pod časovým pravítkem. Přibližuj, oddaluj, posouvej a z panelu přehrávání výběr přehraj, pozastav nebo opakuj ve smyčce."
+      "text": "Každá stopa ukazuje průběh vlny pod časovým pravítkem. Přibližujte, oddalujte, posouvejte a z panelu přehrávání výběr přehrajte, pozastavte nebo opakujte ve smyčce."
     },
     {
       "glyph": "sliders-horizontal",
       "title": "Efekty s náhledem",
-      "text": "Zesílení, Normalizace, Postupné zesílení, Postupné zeslabení, pětipásmový ekvalizér a Obrátit, pro výběr nebo celou stopu. Každý efekt má tlačítko Náhled a tvoří jeden krok zpět."
+      "text": "Zesílení, Normalizovat, Postupné zesílení, Postupné zeslabení, pětipásmový EQ a Obrátit, pro výběr nebo celou stopu. Každý efekt má tlačítko Náhled a tvoří jeden krok zpět."
     },
     {
       "glyph": "volume-2",
-      "title": "Sjednocení hlasitosti",
-      "text": "Uprav nahrávku na cílovou hlasitost v LUFS od -36 do -6, měřenou s prahováním podle ITU-R BS.1770. Výchozí cíl je -16 LUFS."
+      "title": "Srovnání hlasitosti",
+      "text": "Upravte nahrávku na cílovou hlasitost v LUFS od -36 do -6, měřenou s prahováním podle ITU-R BS.1770. Výchozí cíl je -16 LUFS."
     },
     {
       "glyph": "eraser",
       "title": "Redukce šumu",
-      "text": "Vyber úsek, kde zní jen šum na pozadí, vytvoř z něj profil šumu a poté tento šum v celé nahrávce potlač o 6 až 48 dB."
+      "text": "Vyberte úsek, kde zní jen šum na pozadí, vytvořte z něj profil šumu a poté tento šum v celé nahrávce potlačte o 6 až 48 dB."
     },
     {
       "glyph": "timer",
       "title": "Tempo, výška tónu a ticho",
-      "text": "Změň rychlost od 50 do 200 procent bez změny výšky tónu, posuň výšku až o 12 půltónů oběma směry a odstraň tiché úseky delší než nastavená délka."
+      "text": "Změňte rychlost od 50 do 200 procent bez změny výšky tónu, posuňte výšku až o 12 půltónů oběma směry a odstraňte tiché úseky delší než nastavená délka."
     },
     {
       "glyph": "mic",
-      "title": "Nahrávej z mikrofonu",
+      "title": "Nahrávejte z mikrofonu",
       "text": "Nahrávat vloží novou stopu na pozici kurzoru a během nahrávání ukazuje měřič úrovně. Prohlížeč požádá o mikrofon až po stisknutí Nahrávat."
     },
     {
       "glyph": "layers",
       "title": "Stopy a automatické ztišení",
-      "text": "Přidávej stopy, importuj do nich zvuk a nastavuj jejich hlasitost, ztlumení a sólo. Automatické ztišení ztiší ostatní stopy, když zní hlasová stopa, s nastavením míry, náběhu a doběhu."
+      "text": "Přidávejte stopy, importujte do nich zvuk a nastavujte jejich hlasitost, ztlumení a sólo. Automatické ztišení ztlumí ostatní stopy, když zní hlasová stopa; nastavit lze míru, náběh a doznívání."
     },
     {
       "glyph": "combine",
-      "title": "Spoj soubory",
+      "title": "Spojte soubory",
       "text": "Spojit přidá další zvukový soubor za konec stopy. Soubor s jinou vzorkovací frekvencí se převzorkuje na frekvenci dokumentu."
     },
     {
       "glyph": "arrow-right-left",
-      "title": "Převáděj mezi formáty",
-      "text": "Otevři soubor a zvol Soubor › Uložit jako pro zápis do WAV, FLAC, MP3, M4A nebo Ogg Opus."
+      "title": "Převádějte mezi formáty",
+      "text": "Otevřete soubor a zvolte Soubor › Uložit jako… pro zápis do WAV, FLAC, MP3, M4A nebo Ogg Opus."
     }
   ],
   "sections": [
@@ -106,7 +106,7 @@
     {
       "h2": "Podpora prohlížečů",
       "paragraphs": [
-        "Aplikace Audio otevírá soubory vlastním dekodérem prohlížeče, kromě WAV, který čte sama. U souboru, který prohlížeč nedokáže dekódovat, zobrazí hlášení „Tento prohlížeč nedokáže dekódovat“ s názvem souboru.",
+        "Aplikace Zvuk otevírá soubory vlastním dekodérem prohlížeče, kromě WAV, který čte sama. U souboru, který prohlížeč nedokáže dekódovat, zobrazí hlášení „Tento prohlížeč nedokáže dekódovat“ s názvem souboru.",
         "M4A a Ogg Opus se zapisují zvukovým kodérem WebCodecs prohlížeče. Pokud formát nelze zapsat, například M4A ve Firefox, vynechá se v seznamu Uložit jako; WAV, FLAC a MP3 zůstávají dostupné."
       ]
     }
@@ -114,7 +114,7 @@
   "faq": [
     {
       "q": "Co se stane, když uložím soubor, který aplikace neumí zapsat zpět?",
-      "a": "Soubor AAC nebo formát, který tvůj prohlížeč neumí kódovat, se změní na WAV stejného názvu. Karta jej označí jako neuložený a původní soubor se nezmění."
+      "a": "Soubor AAC nebo formát, který váš prohlížeč neumí kódovat, se změní na WAV stejného názvu. Karta jej označí jako neuložený a původní soubor se nezmění."
     }
   ],
   "related": [

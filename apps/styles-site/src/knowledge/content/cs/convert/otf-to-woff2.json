@@ -1,21 +1,21 @@
 {
   "title": "OTF do WOFF2 zdarma, obrysy CFF zůstanou | GladOffice",
-  "description": "Převeď písmo OpenType OTF na webové WOFF2 v prohlížeči. Obrysy CFF, funkce a variabilní osy zůstanou beze změny. Zdarma, bez nahrávání a účtu.",
+  "description": "Převeďte písmo OpenType OTF na webové WOFF2 v prohlížeči. Obrysy CFF, funkce a variabilní osy zůstanou beze změny. Zdarma, bez nahrávání a účtu.",
   "h1": "Převod OTF na WOFF2",
-  "lead": "Vytvoř webové písmo z písma OpenType s obrysy PostScript (CFF). Obrysy se do WOFF2 přenesou beze změny.",
+  "lead": "Vytvořte webové písmo z písma OpenType s obrysy PostScript (CFF). Obrysy se do WOFF2 přenesou beze změny.",
   "app": "font",
   "why": {
     "h2": "Proč převádět OTF na WOFF2",
-    "text": "Prohlížeče umějí načíst OTF, ale není komprimované. WOFF2 obsahuje stejné písmo OpenType v proudu Brotli, takže se stránky načítají rychleji. Písmolijny často dodávají OTF pro tisk a pro web potřebuješ WOFF2."
+    "text": "Prohlížeče umějí načíst OTF, ale není komprimované. WOFF2 obsahuje stejné písmo OpenType v proudu Brotli, takže se stránky načítají rychleji. Písmolijny často dodávají OTF pro tisk a pro web potřebujete WOFF2."
   },
   "steps": [
     {
-      "title": "Otevři OTF",
-      "text": "Na této stránce stiskni **Otevřít Písmo** a vyber soubor `.otf`. V zobrazení Ukázka ho zkontroluj ve velikostech od 12 do 96 px; u variabilního písma má každá osa posuvník."
+      "title": "Otevřete OTF",
+      "text": "Na této stránce stiskněte **Otevřít Písmo** a vyberte soubor `.otf`. V zobrazení Ukázka ho zkontrolujte ve velikostech od 12 do 96 px; u variabilního písma má každá osa posuvník."
     },
     {
-      "title": "Ulož jako WOFF2",
-      "text": "Zvol Soubor › Uložit jako a vyber **Webové písmo (.woff2)**. Vyber místo uložení; karta zůstane na OTF."
+      "title": "Uložte jako WOFF2",
+      "text": "Zvolte Soubor › Uložit jako… a vyberte **Webové písmo (.woff2)**. Vyberte místo uložení; karta zůstane na OTF."
     }
   ],
   "kept": [

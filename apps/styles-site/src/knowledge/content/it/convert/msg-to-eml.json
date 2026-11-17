@@ -15,7 +15,7 @@
     },
     {
       "title": "Salva come EML",
-      "text": "Scegli File › Salva con nome, seleziona **Messaggio email (.eml)** e scegli dove salvare. Il nuovo file ha il nome dell'MSG con `.eml`."
+      "text": "Scegli File › Salva con nome, seleziona **Messaggio di posta elettronica (.eml)** e scegli dove salvare. Il nuovo file ha il nome dell'MSG con `.eml`."
     }
   ],
   "kept": [

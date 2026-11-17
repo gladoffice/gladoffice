@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Abre tu presentación",
-      "text": "Pulsa **Abrir Presentación** en esta página, elige Archivo › Abrir y selecciona el `.pptx`."
+      "text": "Pulsa **Abrir Presentación** en esta página, elige Archivo › Abrir… y selecciona el `.pptx`."
     },
     {
       "title": "Guarda como ODP",
-      "text": "Elige Archivo › Guardar como y selecciona `.odp` en la lista Tipo. La lista avisa de que se convierte la presentación."
+      "text": "Elige Archivo › Guardar como… y selecciona `.odp` en la lista Guardar como tipo. La lista avisa de que se convierte la presentación."
     },
     {
       "title": "Elige dónde guardarlo",

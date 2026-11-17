@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Abre tu documento Word",
-      "text": "Pulsa **Abrir Documento** en esta página y elige **Archivo › Abrir**, o suelta el archivo `.docx` sobre la página. Se abre distribuido en páginas tal como se imprimirá. Haz ahora los últimos cambios."
+      "text": "Pulsa **Abrir Documento** en esta página y elige **Archivo › Abrir…**, o suelta el archivo `.docx` sobre la página. Se abre distribuido en páginas tal como se imprimirá. Haz ahora los últimos cambios."
     },
     {
       "title": "Exporta como PDF",
@@ -57,7 +57,7 @@
     {
       "h2": "Varios documentos en un PDF",
       "paragraphs": [
-        "Usa **Combinar archivos** en la [aplicación PDF](apps/pdf): añade archivos Word, PDF, imágenes, hojas de cálculo y diapositivas, ordénalos y crea un solo PDF."
+        "Usa **Combinar** en la [aplicación PDF](apps/pdf): añade archivos Word, PDF, imágenes, hojas de cálculo y diapositivas, ordénalos y crea un solo PDF."
       ]
     }
   ],

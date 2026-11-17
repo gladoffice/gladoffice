@@ -28,7 +28,7 @@
     {
       "glyph": "monitor-smartphone",
       "title": "Vista previa a cualquier anchura",
-      "text": "La barra superior alterna entre Ajustar a pantalla, Escritorio, Portátil, Tableta y Móvil; un tirador en el borde de la página ajusta la anchura de 320 a 1920 px."
+      "text": "La barra superior alterna entre Ajustar a la pantalla, Escritorio, Portátil, Tableta y Teléfono; un tirador en el borde de la página ajusta la anchura de 320 a 1920 px."
     },
     {
       "glyph": "layout-grid",
@@ -43,7 +43,7 @@
     {
       "glyph": "rows-3",
       "title": "Menús que se contraen en móviles",
-      "text": "**Contraer en un menú** convierte una fila de enlaces en un botón de menú a anchuras pequeñas, y **Fijar al desplazarse** mantiene un encabezado o pie en su sitio."
+      "text": "**Contraer en un menú** convierte una fila de enlaces en un botón de menú a anchuras pequeñas, y **Fijo al desplazarse** mantiene un encabezado o pie en su sitio."
     },
     {
       "glyph": "text-cursor-input",
@@ -88,7 +88,7 @@
     },
     {
       "q": "¿Puedo diseñar pantallas de aplicaciones móviles?",
-      "a": "Sí. Empieza con una plantilla de aplicación móvil. El selector de anchura ofrece Móvil pequeño, Móvil, Móvil grande y Tableta."
+      "a": "Sí. Empieza con una plantilla de aplicación móvil. El selector de anchura ofrece Teléfono pequeño, Teléfono, Teléfono grande y Tableta."
     },
     {
       "q": "¿Puedo editar el HTML después de exportarlo?",

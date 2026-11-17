@@ -53,7 +53,7 @@
           "text": "**Struttura** elenca i titoli e passa a quello scelto. Un nuovo file la cui prima riga è un titolo ne prende il nome, come `<heading>.md`."
         },
         {
-          "text": "Esporta in Word (File › Esporta in Word…) ed EPUB (File › Esporta in EPUB…) e stampa la pagina renderizzata con File › Stampa."
+          "text": "Esporta in Word (File › Esporta come Word…) ed EPUB (File › Esporta come EPUB…) e stampa la pagina renderizzata con File › Stampa."
         }
       ]
     },

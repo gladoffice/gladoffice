@@ -38,10 +38,10 @@
       "h2": "Cara GladOffice menangani FB2",
       "list": [
         {
-          "text": "Membaca buku di [aplikasi Buku Elektronik](apps/ebook), juga jika XML menyatakan halaman kode selain UTF-8."
+          "text": "Membaca buku di [aplikasi E-book](apps/ebook), juga jika XML menyatakan halaman kode selain UTF-8."
         },
         {
-          "text": "Menyimpan sebagai EPUB, AZW3, PDF, atau DOCX melalui Berkas › Simpan Sebagai, beserta judul, penulis, bahasa, dan gambar yang tersimpan dalam berkas."
+          "text": "Menyimpan sebagai EPUB, AZW3, PDF, atau DOCX melalui File › Simpan Sebagai…, beserta judul, penulis, bahasa, dan gambar yang tersimpan dalam berkas."
         },
         {
           "text": "Hanya membuka `.fb2`. Ekstrak `.fb2.zip` di [aplikasi Arsip](apps/archive) terlebih dahulu; ubah ekstensi `.fbz` menjadi `.zip` untuk membukanya di sana."

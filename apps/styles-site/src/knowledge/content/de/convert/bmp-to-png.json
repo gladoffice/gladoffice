@@ -1,8 +1,8 @@
 {
   "title": "BMP kostenlos und verlustfrei in PNG umwandeln | GladOffice",
-  "description": "Wandle BMP-Bilder auf deinem Gerät in viel kleinere, verlustfreie PNG-Dateien um. Kostenlos, ohne Upload und Konto. Erhaltene Inhalte, Änderungen und Antworten.",
+  "description": "Wandeln Sie BMP-Bilder lokal in viel kleinere, verlustfreie PNG-Dateien um. Gratis, ohne Upload oder Konto. Erhaltene Inhalte,",
   "h1": "BMP in PNG umwandeln",
-  "lead": "Verkleinere alte Windows-Bitmaps als PNG, ohne ein Pixel zu verlieren. Die Bild-App öffnet BMP und speichert es als PNG.",
+  "lead": "Verkleinern Sie alte Windows-Bitmaps als PNG, ohne ein Pixel zu verlieren. Die Bild-App öffnet BMP und speichert es als PNG.",
   "app": "image",
   "why": {
     "h2": "Warum BMP in PNG umwandeln",
@@ -11,15 +11,15 @@
   "steps": [
     {
       "title": "BMP öffnen",
-      "text": "Klicke hier auf **Bild öffnen**, wähle dann Datei › Öffnen… und die `.bmp`-Datei."
+      "text": "Klicken Sie hier auf **Bild öffnen**, wählen Sie dann Datei › Öffnen… und die `.bmp`-Datei."
     },
     {
       "title": "Speichern",
-      "text": "Wähle Datei › Speichern unter… und unter **Dateityp** **PNG-Bild (.png)**. Datei › Speichern würde erneut die BMP-Datei schreiben."
+      "text": "Wählen Sie Datei › Speichern unter… und unter **Dateityp** **PNG-Bild (.png)**. Datei › Speichern würde erneut die BMP-Datei schreiben."
     },
     {
       "title": "Ziel wählen",
-      "text": "Wähle Speicherort und Namen, wenn dein Browser GladOffice Dateien schreiben lässt. Andernfalls wird das PNG heruntergeladen."
+      "text": "Wählen Sie Speicherort und Namen, wenn Ihr Browser GladOffice Dateien schreiben lässt. Andernfalls wird das PNG heruntergeladen."
     }
   ],
   "kept": [
@@ -27,7 +27,7 @@
       "text": "Jedes Pixel, ohne Verlust."
     },
     {
-      "text": "Transparenz, wenn das BMP einen Alphakanal hat und dein Browser ihn liest."
+      "text": "Transparenz, wenn das BMP einen Alphakanal hat und Ihr Browser ihn liest."
     }
   ],
   "changes": [
@@ -42,7 +42,7 @@
     {
       "h2": "Wer das BMP liest",
       "paragraphs": [
-        "Die Bild-App nutzt den BMP-Decoder deines Browsers. Chrome, Edge, Firefox und Safari lesen alle gängigen BMP-Varianten. Eine seltene Variante, die der Browser nicht lesen kann, öffnet sich nicht."
+        "Die Bild-App nutzt den BMP-Decoder Ihres Browsers. Chrome, Edge, Firefox und Safari lesen alle gängigen BMP-Varianten. Eine seltene Variante, die der Browser nicht lesen kann, öffnet sich nicht."
       ]
     }
   ],

@@ -3,7 +3,7 @@
   "description": "Fail .gladmusic ialah lagu GladOffice: not, kord, trek, alat muzik dan campuran dalam JSON boleh baca. Ketahui kandungan dan cara membuka atau menukarnya.",
   "h1": "GLADMUSIC",
   "name": "Skor muzik GladOffice",
-  "lead": "`.gladmusic` ialah fail yang disimpan oleh aplikasi Muzik & Skor. Ia mengandungi seluruh lagu, daripada not dan simbol kord hingga setiap tetapan alat muzik, supaya main baliknya sama di mana-mana.",
+  "lead": "`.gladmusic` ialah fail yang disimpan oleh aplikasi Muzik & skor. Ia mengandungi seluruh lagu, daripada not dan simbol kord hingga setiap tetapan alat muzik, supaya main baliknya sama di mana-mana.",
   "facts": [
     {
       "label": "Sambungan",
@@ -115,7 +115,7 @@
   "faq": [
     {
       "q": "Adakah .gladmusic sama seperti .glad?",
-      "a": "Tidak. `.glad` ialah fail aplikasi Reka Bentuk dan Persembahan. `.gladmusic` hanya untuk aplikasi Muzik & Skor."
+      "a": "Tidak. `.glad` ialah fail aplikasi Reka bentuk dan Persembahan. `.gladmusic` hanya untuk aplikasi Muzik & skor."
     },
     {
       "q": "Bolehkah saya menyunting fail .gladmusic dalam penyunting teks?",

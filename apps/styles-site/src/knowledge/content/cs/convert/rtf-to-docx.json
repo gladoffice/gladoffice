@@ -1,8 +1,8 @@
 {
   "title": "RTF do DOCX zdarma, Rich Text do Wordu online | GladOffice",
-  "description": "Převeď Rich Text Format z WordPad, TextEdit či jiných programů na Word DOCX v prohlížeči. Zdarma, bez nahrávání a účtu.",
+  "description": "Převeďte Rich Text Format z WordPad, TextEdit či jiných programů na Word DOCX v prohlížeči. Zdarma, bez nahrávání a účtu.",
   "h1": "Převod RTF na DOCX",
-  "lead": "Převeď soubor Rich Text Format na dokument Word.",
+  "lead": "Převeďte soubor Rich Text Format na dokument Word.",
   "app": "doc",
   "why": {
     "h2": "Proč převádět RTF na DOCX",
@@ -10,12 +10,12 @@
   },
   "steps": [
     {
-      "title": "Otevři soubor .rtf",
-      "text": "Na této stránce stiskni **Otevřít Dokument** a zvol Soubor › Otevřít…, nebo přetáhni soubor `.rtf` do okna. Otevře se přes převodník dokumentů, který při prvním použití stáhne přibližně 35 MB."
+      "title": "Otevřete soubor .rtf",
+      "text": "Na této stránce stiskněte **Otevřít Dokument** a zvolte Soubor › Otevřít…, nebo přetáhněte soubor `.rtf` do okna. Otevře se přes převodník dokumentů, který při prvním použití stáhne přibližně 35 MB."
     },
     {
-      "title": "Ulož jako Dokument Word",
-      "text": "Zvol Soubor › Uložit jako…. V poli **Uložit jako typ** vyber Dokument Word (.docx) a potom zvol místo uložení."
+      "title": "Uložte jako Dokument Word",
+      "text": "Zvolte Soubor › Uložit jako…. V poli **Uložit jako typ** vyberte Dokument Wordu (.docx) a potom zvolte místo uložení."
     }
   ],
   "kept": [

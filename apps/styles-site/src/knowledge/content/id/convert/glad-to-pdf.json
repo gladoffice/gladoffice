@@ -10,12 +10,12 @@
   },
   "steps": [
     {
-      "title": "Buka desain kamu",
-      "text": "Tekan **Buka Desain** di halaman ini, lalu pilih Berkas › Buka dan pilih berkas."
+      "title": "Buka desain Anda",
+      "text": "Tekan **Buka Desain** di halaman ini, lalu pilih File › Buka… dan pilih berkas."
     },
     {
       "title": "Pilih PDF",
-      "text": "Tekan **Ekspor** lalu pilih **PDF**. Desain dengan beberapa halaman mengekspor **Semua** kecuali kamu memilih **Halaman saat ini**."
+      "text": "Tekan **Ekspor** lalu pilih **PDF**. Desain dengan beberapa halaman mengekspor **Semua** kecuali Anda memilih **Halaman saat ini**."
     },
     {
       "title": "Ekspor",
@@ -54,7 +54,7 @@
     {
       "h2": "Mencetak di rumah",
       "paragraphs": [
-        "Berkas › Cetak… (Ctrl+P) mencetak desain dengan pratinjaunya sendiri. Kamu bisa mencetak semua halaman, halaman saat ini, atau rentang seperti `1-3, 5`, dalam warna, skala abu-abu, atau hitam putih."
+        "File › Cetak… (Ctrl+P) mencetak desain dengan pratinjaunya sendiri. Anda bisa mencetak semua halaman, halaman saat ini, atau rentang seperti `1-3, 5`, dalam warna, skala abu-abu, atau hitam putih."
       ]
     }
   ],

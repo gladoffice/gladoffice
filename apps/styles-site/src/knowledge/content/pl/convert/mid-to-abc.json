@@ -15,11 +15,11 @@
     },
     {
       "title": "Uporządkuj zapis",
-      "text": "Przeczytaj **Raport konwersji**. Ustaw tonację w **Ustawieniach utworu**, jeśli jej brakowało, i popraw nuty na pięciolinii."
+      "text": "Przeczytaj **Raport konwersji**. Ustaw tonację w panelu **Ustawienia utworu**, jeśli jej brakowało, i popraw nuty na pięciolinii."
     },
     {
       "title": "Eksport ABC",
-      "text": "Wybierz Plik › Eksportuj › ABC…."
+      "text": "Wybierz Plik › Eksportuj › ABC…"
     }
   ],
   "kept": [

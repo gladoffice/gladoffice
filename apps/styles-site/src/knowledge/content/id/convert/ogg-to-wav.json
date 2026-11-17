@@ -1,6 +1,6 @@
 {
   "title": "Ubah OGG ke WAV gratis di browser, tanpa unggahan | GladOffice",
-  "description": "Ubah Ogg Vorbis atau Ogg Opus ke WAV tanpa kompresi di perangkatmu, 16 atau 24-bit. Gratis, tanpa unggahan atau akun. Perubahan dan jawaban.",
+  "description": "Ubah Ogg Vorbis atau Ogg Opus ke WAV tanpa kompresi di perangkat Anda, 16 atau 24-bit. Gratis, tanpa unggahan atau akun. Perubahan dan jawaban.",
   "h1": "Ubah OGG ke WAV",
   "lead": "Uraikan Ogg menjadi WAV yang diterima setiap editor audio dan video.",
   "app": "audio",
@@ -10,12 +10,12 @@
   },
   "steps": [
     {
-      "title": "Buka berkas OGG kamu",
-      "text": "Tekan **Buka Audio** di halaman ini, lalu pilih Berkas › Buka… dan pilih berkas `.ogg`."
+      "title": "Buka berkas OGG Anda",
+      "text": "Tekan **Buka Audio** di halaman ini, lalu pilih File › Buka… dan pilih berkas `.ogg`."
     },
     {
       "title": "Simpan sebagai WAV",
-      "text": "Pilih Berkas › Simpan Sebagai, pilih **Audio WAV, 16-bit (.wav)** pada Simpan sebagai tipe, lalu simpan."
+      "text": "Pilih File › Simpan Sebagai…, pilih **Audio WAV, 16-bit (.wav)** pada Simpan sebagai jenis, lalu simpan."
     }
   ],
   "kept": [
@@ -44,7 +44,7 @@
     {
       "h2": "Vorbis dan Opus",
       "paragraphs": [
-        "Aplikasi Audio membaca codec dalam `.ogg` dan membukanya pada laju yang tepat: Vorbis pada lajunya sendiri, seperti 44.1 kHz, Opus pada 48 kHz. Keduanya terbuka jika browser mendekodenya; jika tidak, tab menyatakan \"Browser ini tidak bisa mendekode\" beserta nama berkas."
+        "Aplikasi Audio membaca codec dalam `.ogg` dan membukanya pada laju yang tepat: Vorbis pada lajunya sendiri, seperti 44.1 kHz, Opus pada 48 kHz. Keduanya terbuka jika browser mendekodenya; jika tidak, tab menyatakan \"Browser ini tidak dapat mendekode\" beserta nama berkas."
       ]
     }
   ],
@@ -58,7 +58,7 @@
   "faq": [
     {
       "q": "Sebaiknya memilih 16-bit atau 24-bit?",
-      "a": "16-bit cukup untuk suara hasil dekode Ogg. Pilih 24-bit jika editormu memintanya."
+      "a": "16-bit cukup untuk suara hasil dekode Ogg. Pilih 24-bit jika editor Anda memintanya."
     }
   ]
 }

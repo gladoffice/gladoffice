@@ -15,7 +15,7 @@
     },
     {
       "title": "Enregistrez-le",
-      "text": "Choisissez Fichier › Enregistrer sous…, puis **Image PNG (.png)** dans **Type**. Fichier › Enregistrer réécrirait simplement le BMP."
+      "text": "Choisissez Fichier › Enregistrer sous…, puis **Image PNG (.png)** dans **Type de fichier**. Fichier › Enregistrer réécrirait simplement le BMP."
     },
     {
       "title": "Choisissez la destination",

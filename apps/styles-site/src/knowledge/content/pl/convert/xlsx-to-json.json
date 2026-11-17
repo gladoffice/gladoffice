@@ -60,7 +60,7 @@
     },
     {
       "q": "Czy mogę edytować JSON jako tabelę i ponownie go zapisać?",
-      "a": "Tak. Otwórz plik `.json` przez Plik › Otwórz za pomocą › Arkusz kalkulacyjny; otworzy się jako arkusz, a Zapisz ponownie zapisze JSON."
+      "a": "Tak. Otwórz plik `.json` przez Plik › Otwórz w edytorze › Arkusz kalkulacyjny; otworzy się jako arkusz, a Zapisz ponownie zapisze JSON."
     },
     {
       "q": "Co oznacza okno przed zapisaniem?",

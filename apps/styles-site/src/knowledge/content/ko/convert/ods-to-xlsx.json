@@ -1,6 +1,6 @@
 {
   "title": "ODS를 XLSX로 무료 변환, 브라우저에서 업로드 없이 | GladOffice",
-  "description": "LibreOffice로 읽어 브라우저에서 OpenDocument 스프레드시트(.ods)를 Excel .xlsx로 변환하세요. 무료이며 업로드, 설치, 계정이 필요 없습니다.",
+  "description": "LibreOffice로 읽어 브라우저에서 OpenDocument 스프레드시트 (.ods)를 Excel .xlsx로 변환하세요. 무료이며 업로드, 설치, 계정이 필요 없습니다.",
   "h1": "ODS를 XLSX로 변환",
   "lead": "LibreOffice Calc 스프레드시트를 Excel 사용자를 위한 Excel 통합 문서로 바꾸세요. 웹용 LibreOffice가 파일을 읽습니다.",
   "app": "sheet",
@@ -19,7 +19,7 @@
     },
     {
       "title": "XLSX로 저장",
-      "text": "파일 › 다른 이름으로 저장…에서 Excel 통합 문서(.xlsx)를 고르고 저장 위치를 선택하세요."
+      "text": "파일 › 다른 이름으로 저장…에서 Excel 통합 문서 (.xlsx)를 고르고 저장 위치를 선택하세요."
     }
   ],
   "kept": [

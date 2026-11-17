@@ -1,6 +1,6 @@
 {
   "title": "XLS-Datei: alte Excel-Arbeitsmappen öffnen | GladOffice",
-  "description": "XLS ist das binäre Arbeitsmappenformat von Excel 97 bis 2003. Öffne und bearbeite .xls kostenlos im Browser, speichere als .xls oder wandle in XLSX um.",
+  "description": "XLS ist das binäre Arbeitsmappenformat von Excel 97 bis 2003. .xls gratis im Browser öffnen und bearbeiten, als .xls speichern oder in XLSX umwandeln.",
   "h1": "XLS",
   "name": "Excel 97–2003-Arbeitsmappe",
   "lead": "XLS ist das Arbeitsmappenformat, das Excel vor 2007 verwendete. Viele alte Berichte, Exporte und Archive sind noch `.xls`-Dateien.",
@@ -41,7 +41,7 @@
     {
       "h2": "Wie GladOffice XLS öffnet",
       "paragraphs": [
-        "Die App Tabellenkalkulation öffnet `.xls` über den Dokumentkonverter, eine im Browser laufende LibreOffice-Version. Ein Kasten über dem Tabellenblatt zeigt Download und Umwandlung sowie die Schaltfläche Abbrechen an. Formatierungen, verbundene Zellen und Spaltenbreiten werden übernommen. Speichern schreibt die Arbeitsmappe wieder als `.xls`."
+        "Die App Tabelle öffnet `.xls` über den Dokumentkonverter, eine im Browser laufende LibreOffice-Version. Ein Kasten über dem Tabellenblatt zeigt Download und Umwandlung sowie die Schaltfläche Abbrechen an. Formatierungen, verbundene Zellen und Spaltenbreiten werden übernommen. Speichern schreibt die Arbeitsmappe wieder als `.xls`."
       ]
     },
     {

@@ -1,6 +1,6 @@
 {
   "title": "Ubah BMP ke PNG gratis, lossless, di browser | GladOffice",
-  "description": "Ubah bitmap BMP ke PNG lossless yang jauh lebih kecil di perangkatmu. Gratis, tanpa unggahan atau akun. Yang dipertahankan, perubahan, dan jawaban.",
+  "description": "Ubah bitmap BMP ke PNG lossless yang jauh lebih kecil di perangkat Anda. Gratis, tanpa unggahan atau akun. Yang dipertahankan, perubahan, dan jawaban.",
   "h1": "Ubah BMP ke PNG",
   "lead": "Perkecil bitmap Windows lama menjadi PNG tanpa kehilangan piksel. Aplikasi Gambar membuka BMP dan menyimpannya sebagai PNG.",
   "app": "image",
@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Buka BMP",
-      "text": "Tekan **Buka Gambar** di halaman ini, lalu pilih Berkas › Buka… dan pilih berkas `.bmp`."
+      "text": "Tekan **Buka Gambar** di halaman ini, lalu pilih File › Buka… dan pilih berkas `.bmp`."
     },
     {
       "title": "Simpan",
-      "text": "Pilih Berkas › Simpan Sebagai…, lalu pilih **Gambar PNG (.png)** pada **Simpan sebagai tipe**. Berkas › Simpan biasa akan menulis BMP lagi."
+      "text": "Pilih File › Simpan Sebagai…, lalu pilih **Gambar PNG (.png)** pada **Simpan sebagai jenis**. File › Simpan biasa akan menulis BMP lagi."
     },
     {
       "title": "Pilih tujuannya",

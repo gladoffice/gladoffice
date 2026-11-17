@@ -1,21 +1,21 @@
 {
   "title": "Kontakty VCF do Excelu (XLSX) zdarma | GladOffice",
-  "description": "Exportuj kontakty vCard do sešitu Excel, řádek na kontakt. Telefonní čísla zůstanou textem, takže zachovají úvodní nuly a plusy. Zdarma v prohlížeči.",
+  "description": "Exportujte kontakty vCard do sešitu Excel, řádek na kontakt. Telefonní čísla zůstanou textem, takže zachovají úvodní nuly a plusy. Zdarma v prohlížeči.",
   "h1": "Převést VCF do Excelu",
-  "lead": "Převeď soubor kontaktů na sešit Excel s jedním řádkem na kontakt a tučným záhlavím. Sešit zapisuje GladOffice.",
+  "lead": "Převeďte soubor kontaktů na sešit Excel s jedním řádkem na kontakt a tučným záhlavím. Sešit zapisuje GladOffice.",
   "app": "calendar",
   "why": {
     "h2": "Proč převést VCF do Excelu",
-    "text": "V sešitu můžeš projít celý adresář najednou, najít duplicity, přidat sloupce a sdílet seznam s lidmi, kteří nepoužívají tvůj kontaktní program."
+    "text": "V sešitu můžete projít celý adresář najednou, najít duplicity, přidat sloupce a sdílet seznam s lidmi, kteří nepoužívají váš kontaktní program."
   },
   "steps": [
     {
-      "title": "Otevři VCF",
-      "text": "Na této stránce stiskni **Otevřít Kalendář a kontakty** a vyber soubor `.vcf` exportovaný z telefonu či kontaktního programu."
+      "title": "Otevřete VCF",
+      "text": "Na této stránce stiskněte **Otevřít Kalendář a kontakty** a vyberte soubor `.vcf` exportovaný z telefonu či kontaktního programu."
     },
     {
-      "title": "Ulož jako XLSX",
-      "text": "Zvol Soubor › Uložit jako, vyber **Sešit Excel (.xlsx)** a zvol místo uložení."
+      "title": "Uložte jako XLSX",
+      "text": "Zvolte Soubor › Uložit jako…, vyberte **Sešit Excelu (.xlsx)** a zvolte místo uložení."
     }
   ],
   "kept": [

@@ -1,25 +1,25 @@
 {
   "title": "PNG kostenlos in PSD mit Ebenen umwandeln | GladOffice",
-  "description": "Erstelle auf deinem Gerät aus PNG eine Photoshop-PSD mit Ebenen. Füge Bilder als Ebenen hinzu und behalte Transparenz. Kostenlos, ohne Upload oder Konto.",
+  "description": "Erstellen Sie lokal aus PNG eine Photoshop-PSD mit Ebenen. Fügen Sie Bilder als Ebenen hinzu und behalten Sie Transparenz. Kostenlos, ohne Upload oder Konto.",
   "h1": "PNG in PSD umwandeln",
-  "lead": "Erstelle eine Photoshop-Datei aus einem oder mehreren PNG-Bildern, jedes auf einer eigenen Ebene.",
+  "lead": "Erstellen Sie eine Photoshop-Datei aus einem oder mehreren PNG-Bildern, jedes auf einer eigenen Ebene.",
   "app": "image",
   "why": {
     "h2": "Warum PNG in PSD umwandeln?",
-    "text": "Designer und Druckereien verlangen oft eine PSD, damit sie Teile eines Bildes verschieben, ausblenden und bearbeiten können. PSD bewahrt getrennte Ebenen; PNG ist ein flaches Bild. Lege deine PNG-Bestandteile auf Ebenen, um eine bearbeitbare Datei zu liefern."
+    "text": "Designer und Druckereien verlangen oft eine PSD, damit sie Teile eines Bildes verschieben, ausblenden und bearbeiten können. PSD bewahrt getrennte Ebenen; PNG ist ein flaches Bild. Legen Sie Ihre PNG-Bestandteile auf Ebenen, um eine bearbeitbare Datei zu liefern."
   },
   "steps": [
     {
       "title": "Die PNG öffnen",
-      "text": "Drücke auf dieser Seite **Bild öffnen**, wähle Datei › Öffnen… und die `.png`-Datei. Sie öffnet sich als eine Ebene namens **Hintergrund**."
+      "text": "Drücken Sie auf dieser Seite **Bild öffnen**, wählen Sie Datei › Öffnen… und die `.png`-Datei. Sie öffnet sich als eine Ebene namens **Hintergrund**."
     },
     {
       "title": "Weitere Bilder als Ebenen hinzufügen",
-      "text": "Verwende zum Kombinieren von Bildern **Bild als Ebene hinzufügen** in der Ebenenliste. Jedes Bild wird zu einer eigenen Ebene, zentriert und passend verkleinert. Benenne die Ebenen um, ordne sie neu und passe ihre Deckkraft nach Bedarf an."
+      "text": "Verwenden Sie zum Kombinieren von Bildern **Bild als Ebene hinzufügen** in der Ebenenliste. Jedes Bild wird zu einer eigenen Ebene, zentriert und passend verkleinert. Benennen Sie die Ebenen um, ordnen Sie sie neu und passen Sie ihre Deckkraft nach Bedarf an."
     },
     {
       "title": "Als PSD speichern",
-      "text": "Wähle Datei › Speichern unter…, unter **Dateityp** **Photoshop-Bild mit Ebenen (.psd)** und den Speicherort."
+      "text": "Wählen Sie Datei › Speichern unter…, unter **Dateityp** **Photoshop-Bild mit Ebenen (.psd)** und den Speicherort."
     }
   ],
   "kept": [
@@ -27,7 +27,7 @@
       "text": "Jede Ebene mit Name, Sichtbarkeit, Deckkraft und Pixeln."
     },
     {
-      "text": "Mischmodi, Ebenenmasken und Gruppen, die du in der App Bild hinzufügst."
+      "text": "Mischmodi, Ebenenmasken und Gruppen, die Sie in der App Bild hinzufügen."
     },
     {
       "text": "Die Transparenz jeder Ebene."
@@ -65,7 +65,7 @@
   "faq": [
     {
       "q": "Teilt die App Bild mein Bild in Ebenen auf?",
-      "a": "Nein. Eine flache PNG bleibt eine Ebene. Vor dem Speichern kannst du einen ausgewählten Bereich mit **Ebene durch Kopie** auf eine eigene Ebene kopieren."
+      "a": "Nein. Eine flache PNG bleibt eine Ebene. Vor dem Speichern können Sie einen ausgewählten Bereich mit **Ebene durch Kopie** auf eine eigene Ebene kopieren."
     }
   ]
 }

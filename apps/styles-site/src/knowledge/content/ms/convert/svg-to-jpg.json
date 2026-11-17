@@ -62,7 +62,7 @@
     },
     {
       "q": "Apakah saiz JPG yang terhasil?",
-      "a": "Lebar dan tinggi yang dinyatakan SVG, sehingga 4096 piksel pada sisi panjang. Imej › Saiz imej… boleh mengubahnya selepas SVG dibuka, tetapi piksel yang dibesarkan kelihatan lembut; untuk JPG lebih besar yang tajam, tingkatkan lebar dan tinggi dalam SVG dahulu."
+      "a": "Lebar dan tinggi yang dinyatakan SVG, sehingga 4096 piksel pada sisi panjang. Imej › Saiz gambar… boleh mengubahnya selepas SVG dibuka, tetapi piksel yang dibesarkan kelihatan lembut; untuk JPG lebih besar yang tajam, tingkatkan lebar dan tinggi dalam SVG dahulu."
     }
   ],
   "related": [

@@ -43,17 +43,17 @@
           "text": "**Código e texto** edita o código-fonte do SVG, com prévia ao lado. A prévia é higienizada e roda em ambiente isolado com scripts desativados."
         },
         {
-          "text": "**Imagem** desenha o SVG no tamanho original como imagem para retoque. Salvar grava PNG ao lado, e Salvar como oferece PNG, JPEG, WebP, AVIF, TIFF, PSD, GIF, TGA, BMP e ICO."
+          "text": "**Imagem** desenha o SVG no tamanho original como imagem para retoque. Salvar grava PNG ao lado, e Salvar Como oferece PNG, JPEG, WebP, AVIF, TIFF, PSD, GIF, TGA, BMP e ICO."
         },
         {
-          "text": "**Design**, **Apresentação** e **Site e app** exportam páginas como SVG, com formas como caminhos, texto real e fontes necessárias incorporadas. Várias páginas são exportadas como ZIP de SVGs."
+          "text": "**Design**, **Apresentação** e **Site e aplicativo** exportam páginas como SVG, com formas como caminhos, texto real e fontes necessárias incorporadas. Várias páginas são exportadas como ZIP de SVGs."
         }
       ]
     },
     {
       "h2": "Escolha o app",
       "paragraphs": [
-        "SVG abre no app escolhido por último para esse formato e, na primeira vez, no editor SVG vetorial. Arquivo › Abrir com reabre em um dos outros dois."
+        "SVG abre no app escolhido por último para esse formato e, na primeira vez, no editor Vetor SVG. Arquivo › Abrir com reabre em um dos outros dois."
       ]
     }
   ],

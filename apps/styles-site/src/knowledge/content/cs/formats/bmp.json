@@ -37,8 +37,8 @@
     {
       "h2": "Co aplikace Obrázek dělá s BMP",
       "paragraphs": [
-        "Aplikace Obrázek otevírá BMP vlastním dekodérem prohlížeče, který má každý současný prohlížeč, a můžeš ho upravovat jako každý jiný obrázek. Uložit znovu zapíše BMP a Soubor › Uložit jako nabízí **Obrázek BMP (.bmp)** pro libovolný obrázek: viz [PNG do BMP](convert/png-to-bmp) a [JPG do BMP](convert/jpg-to-bmp).",
-        "BMP zapisované aplikací Obrázek je 32bitové s alfa kanálem a nekomprimované, takže zachovává průhlednost a každý pixel, ale je velké. Ulož jako PNG pro stejné pixely v mnohem menším souboru."
+        "Aplikace Obrázek otevírá BMP vlastním dekodérem prohlížeče, který má každý současný prohlížeč, a můžete ho upravovat jako každý jiný obrázek. Uložit znovu zapíše BMP a Soubor › Uložit jako… nabízí **Obrázek BMP (.bmp)** pro libovolný obrázek: viz [PNG do BMP](convert/png-to-bmp) a [JPG do BMP](convert/jpg-to-bmp).",
+        "BMP zapisované aplikací Obrázek je 32bitové s alfa kanálem a nekomprimované, takže zachovává průhlednost a každý pixel, ale je velké. Uložte jako PNG pro stejné pixely v mnohem menším souboru."
       ]
     }
   ],

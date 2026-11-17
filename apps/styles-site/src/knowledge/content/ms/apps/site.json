@@ -1,5 +1,5 @@
 {
-  "title": "Alat reka bentuk web dan aplikasi, eksport HTML | GladOffice",
+  "title": "Reka web dan aplikasi percuma, eksport HTML | GladOffice",
   "description": "Reka laman web, halaman pendaratan dan skrin aplikasi pada kanvas, kemudian eksport HTML dan CSS responsif. Percuma dalam pelayar, tanpa muat naik atau akaun.",
   "h1": "Reka laman web atau aplikasi dan eksport sebagai HTML",
   "lead": "Susun halaman pada kanvas, semak pada lebar komputer, tablet dan telefon, dan eksport folder HTML dan CSS yang boleh diletakkan pada mana-mana hos web.",
@@ -21,14 +21,14 @@
     },
     {
       "label": "Templat",
-      "text": "Templat laman web dan skrin aplikasi mudah alih siap; kad Laman Web & Aplikasi pada Utama menunjukkan bilangannya"
+      "text": "Templat laman web dan skrin aplikasi mudah alih siap; kad Laman Web & Apl pada Laman utama menunjukkan bilangannya"
     }
   ],
   "features": [
     {
       "glyph": "monitor-smartphone",
       "title": "Pratonton pada setiap lebar",
-      "text": "Bar atas bertukar antara Muat skrin, Desktop, Komputer Riba, Tablet dan Telefon, dan pemegang pada tepi halaman melaraskan lebar dari 320 hingga 1920 px."
+      "text": "Bar atas bertukar antara Muat pada skrin, Desktop, Komputer riba, Tablet dan Telefon, dan pemegang pada tepi halaman melaraskan lebar dari 320 hingga 1920 px."
     },
     {
       "glyph": "layout-grid",
@@ -43,7 +43,7 @@
     {
       "glyph": "rows-3",
       "title": "Menu yang dilipat pada telefon",
-      "text": "**Lipat menjadi menu** menukar baris pautan kepada butang menu pada lebar kecil, dan **Tetap semasa menatal** mengekalkan pengepala atau pengaki di tempatnya."
+      "text": "**Ringkaskan kepada menu** menukar baris pautan kepada butang menu pada lebar kecil, dan **Tetap semasa skrol** mengekalkan pengepala atau pengaki di tempatnya."
     },
     {
       "glyph": "text-cursor-input",
@@ -58,7 +58,7 @@
     {
       "glyph": "presentation",
       "title": "Persembahkan laman seperti ketika dijalankan",
-      "text": "Persembahkan menunjukkan halaman dieksport pada skrin penuh: halaman boleh ditatal, memainkan kesan dan mengikuti pautan antara halaman. Aplikasi dipersembahkan sebagai prototaip boleh klik."
+      "text": "Bentang menunjukkan halaman dieksport pada skrin penuh: halaman boleh ditatal, memainkan kesan dan mengikuti pautan antara halaman. Aplikasi dipersembahkan sebagai prototaip boleh klik."
     },
     {
       "glyph": "file-code",
@@ -77,7 +77,7 @@
       "paragraphs": [
         "Folder laman web ialah ZIP dengan `index.html`, halaman lain, CSS dan JavaScript dikongsi, token reka bentuk serta fon dan imej yang digunakan halaman. Pautan antara fail adalah relatif, jadi laman berfungsi selepas diekstrak. README menerangkan halaman untuk pembangun atau ejen AI.",
         "Fail HTML tunggal membawa setiap gaya, skrip, fon dan imej dalam satu fail. Setiap halaman menjadi seksyen, dan pautan antara halaman menjadi pautan dalam fail.",
-        "Saiz halaman dieksport ditentukan oleh CSS sejak paparan pertama, jadi ia tidak melompat apabila skrip berjalan. Halaman dengan tataletak automatik mengalir semula; halaman tanpanya diskalakan mengikut tetingkap. Tandakan **Tataletak tepat** untuk mengeksport setiap halaman piksel demi piksel."
+        "Saiz halaman dieksport ditentukan oleh CSS sejak paparan pertama, jadi ia tidak melompat apabila skrip berjalan. Halaman dengan tataletak automatik mengalir semula; halaman tanpanya diskalakan mengikut tetingkap. Tandakan **Susun atur tepat** untuk mengeksport setiap halaman piksel demi piksel."
       ]
     }
   ],

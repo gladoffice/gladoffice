@@ -38,7 +38,7 @@
       "h2": "O que Código e texto faz com Markdown",
       "list": [
         {
-          "text": "Realça a sintaxe Markdown e mostra a página renderizada ao lado, atualizada enquanto você digita. O botão **Prévia** desativa a prévia."
+          "text": "Realça a sintaxe Markdown e mostra a página renderizada ao lado, atualizada enquanto você digita. O botão **Visualização** desativa a prévia."
         },
         {
           "text": "Renderiza tabelas, listas de tarefas e tachado como GitHub Flavored Markdown. Metadados iniciais YAML (`---`) ou TOML (`+++`) ficam ocultos na prévia."
@@ -53,7 +53,7 @@
           "text": "**Estrutura de tópicos** lista títulos e salta para um deles. Um novo arquivo cuja primeira linha é um título recebe esse nome, como `<heading>.md`."
         },
         {
-          "text": "Exporta para Word (Arquivo › Exportar como Word…) e EPUB (Arquivo › Exportar como EPUB…) e imprime a página renderizada por Arquivo › Imprimir."
+          "text": "Exporta para Word (Arquivo › Exportar como Word…) e EPUB (Arquivo › Exportar como EPUB…) e imprime a página renderizada por Arquivo › Imprimir…."
         }
       ]
     },

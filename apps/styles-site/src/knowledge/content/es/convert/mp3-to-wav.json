@@ -15,7 +15,7 @@
     },
     {
       "title": "Guarda como WAV",
-      "text": "Elige Archivo › Guardar como, selecciona **Audio WAV, 16 bits (.wav)** en Tipo y guarda. Elige **Audio WAV, 24 bits (.wav)** si tu programa pide 24 bits."
+      "text": "Elige Archivo › Guardar como…, selecciona **Audio WAV, 16 bits (.wav)** en Guardar como tipo y guarda. Elige **Audio WAV, 24 bits (.wav)** si tu programa pide 24 bits."
     }
   ],
   "kept": [
@@ -58,7 +58,7 @@
     },
     {
       "q": "¿Y si mi MP3 no se abre?",
-      "a": "Audio descodifica MP3 con tu navegador. Si no puede descodificarlo, la pestaña indica «Este navegador no puede descodificar» junto con el nombre. El archivo puede estar dañado o no ser realmente MP3."
+      "a": "Audio descodifica MP3 con tu navegador. Si no puede descodificarlo, la pestaña indica «Este navegador no puede decodificar» junto con el nombre. El archivo puede estar dañado o no ser realmente MP3."
     }
   ],
   "related": [

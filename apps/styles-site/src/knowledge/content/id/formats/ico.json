@@ -37,8 +37,8 @@
     {
       "h2": "Cara aplikasi Gambar menangani ICO",
       "paragraphs": [
-        "Aplikasi Gambar membuka ICO dengan decoder browser. Ikon dengan beberapa ukuran dibuka sebagai satu gambar pada ukuran pilihan browser. Kamu dapat mengeditnya; Berkas › Simpan Sebagai dengan **Gambar PNG (.png)** menghasilkan PNG beserta transparansinya.",
-        "Simpan Sebagai **Ikon Windows (.ico)** membuat ICO dari gambar apa pun: empat gambar PNG pada 16, 32, 48, dan 256 px, masing-masing dipaskan ke persegi, dengan area sisanya transparan. Berkas › Simpan pada ikon yang dibuka menulis dengan cara yang sama."
+        "Aplikasi Gambar membuka ICO dengan decoder browser. Ikon dengan beberapa ukuran dibuka sebagai satu gambar pada ukuran pilihan browser. Anda dapat mengeditnya; File › Simpan Sebagai… dengan **Gambar PNG (.png)** menghasilkan PNG beserta transparansinya.",
+        "Simpan Sebagai **Ikon Windows (.ico)** membuat ICO dari gambar apa pun: empat gambar PNG pada 16, 32, 48, dan 256 px, masing-masing dipaskan ke persegi, dengan area sisanya transparan. File › Simpan pada ikon yang dibuka menulis dengan cara yang sama."
       ]
     }
   ],
@@ -89,8 +89,8 @@
   ],
   "faq": [
     {
-      "q": "Bisakah aku mengedit ikon piksel demi piksel?",
-      "a": "Bisa. Perbesar hingga 3200 %. Di atas 200 %, aplikasi Gambar menggambar setiap piksel sebagai persegi tajam agar kamu melihat persis yang dilukis."
+      "q": "Bisakah saya mengedit ikon piksel demi piksel?",
+      "a": "Bisa. Perbesar hingga 3200 %. Di atas 200 %, aplikasi Gambar menggambar setiap piksel sebagai persegi tajam agar Anda melihat persis yang dilukis."
     }
   ]
 }

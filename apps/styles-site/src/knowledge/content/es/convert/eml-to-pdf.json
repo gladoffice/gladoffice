@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Abre tu EML",
-      "text": "Pulsa **Abrir Correo** en esta página y selecciona el archivo `.eml`. El mensaje se abre con sus cabeceras, cuerpo y adjuntos."
+      "text": "Pulsa **Abrir Correo electrónico** en esta página y selecciona el archivo `.eml`. El mensaje se abre con sus cabeceras, cuerpo y adjuntos."
     },
     {
       "title": "Guarda como PDF",
-      "text": "Elige Archivo › Guardar como y selecciona **Documento PDF (.pdf)**. El generador de PDF se carga solo entonces."
+      "text": "Elige Archivo › Guardar como… y selecciona **Documento PDF (.pdf)**. El generador de PDF se carga solo entonces."
     },
     {
       "title": "Guarda también los adjuntos",
@@ -60,7 +60,7 @@
     },
     {
       "q": "¿Puedo convertir varios correos en un solo PDF?",
-      "a": "No en un solo paso. Guarda cada mensaje como PDF y únelos con Inicio › Crear › Combinar archivos en la [aplicación PDF](apps/pdf)."
+      "a": "No en un solo paso. Guarda cada mensaje como PDF y únelos con Inicio › Crear › Combinar en la [aplicación PDF](apps/pdf)."
     }
   ],
   "related": [

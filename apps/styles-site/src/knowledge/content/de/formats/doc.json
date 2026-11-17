@@ -1,6 +1,6 @@
 {
   "title": "DOC-Datei: Alte Word-97–2003-Dokumente online öffnen | GladOffice",
-  "description": "DOC ist das Binärformat von Word 97 bis 2003. Öffne, bearbeite und speichere .doc im Browser oder wandle in DOCX oder PDF um. Kostenlos, ohne Upload.",
+  "description": "DOC ist das Binärformat von Word 97 bis 2003. .doc im Browser öffnen, bearbeiten und speichern oder in DOCX oder PDF umwandeln. Kostenlos, ohne Upload.",
   "h1": "DOC",
   "name": "Word-97–2003-Dokument",
   "lead": "DOC ist das binäre Dateiformat, das Microsoft Word vor Office 2007 verwendete. Alte Dokumente, Formulare und Archive liegen weiterhin darin vor.",
@@ -41,7 +41,7 @@
     {
       "h2": "Wie GladOffice DOC öffnet",
       "paragraphs": [
-        "Die App Dokument bearbeitet Word-Dateien als DOCX. Eine DOC-Datei wird durch den Dokumentkonverter verarbeitet, LibreOffice für WebAssembly, der in deinem Browser läuft. Er wandelt DOC beim Öffnen in DOCX und beim Speichern wieder in DOC um, sodass Speichern das Format `.doc` beibehält.",
+        "Die App Dokument bearbeitet Word-Dateien als DOCX. Eine DOC-Datei wird durch den Dokumentkonverter verarbeitet, LibreOffice für WebAssembly, der in Ihrem Browser läuft. Er wandelt DOC beim Öffnen in DOCX und beim Speichern wieder in DOC um, sodass Speichern das Format `.doc` beibehält.",
         "Der Konverter ist etwa 35 MB groß. Er wird beim ersten Öffnen oder Speichern einer solchen Datei mit Fortschrittsanzeige von GladOffices eigener Website heruntergeladen und zur Offlinenutzung aufbewahrt. Die vollständige Offline-Installation enthält ihn."
       ]
     },

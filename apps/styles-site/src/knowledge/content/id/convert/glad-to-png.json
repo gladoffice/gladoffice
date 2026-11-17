@@ -2,7 +2,7 @@
   "title": "Ekspor desain GladOffice ke PNG dengan transparansi | GladOffice",
   "description": "Simpan desain, poster, atau posting sosial .glad sebagai PNG pada 1x, 2x, atau 3x, dengan latar transparan jika perlu. Gratis, di browser, tanpa unggahan.",
   "h1": "Ekspor desain sebagai PNG",
-  "lead": "Jadikan desain `.glad` sebagai gambar PNG untuk web, percakapan, atau cetak. Kamu memilih ukuran dan apakah latarnya dipertahankan.",
+  "lead": "Jadikan desain `.glad` sebagai gambar PNG untuk web, percakapan, atau cetak. Anda memilih ukuran dan apakah latarnya dipertahankan.",
   "app": "design",
   "why": {
     "h2": "Mengapa mengekspor desain sebagai PNG",
@@ -10,8 +10,8 @@
   },
   "steps": [
     {
-      "title": "Buka desain kamu",
-      "text": "Tekan **Buka Desain** di halaman ini, lalu pilih Berkas › Buka dan pilih berkas `.glad`, kemudian buka halaman yang diinginkan."
+      "title": "Buka desain Anda",
+      "text": "Tekan **Buka Desain** di halaman ini, lalu pilih File › Buka… dan pilih berkas `.glad`, kemudian buka halaman yang diinginkan."
     },
     {
       "title": "Pilih PNG",
@@ -33,7 +33,7 @@
       "text": "Transparansi di bagian halaman yang tidak memiliki latarnya sendiri, atau di semua bagian dengan **Latar transparan**."
     },
     {
-      "text": "Teks dengan font GladOffice dan font di perangkatmu, digambar ke gambar."
+      "text": "Teks dengan font GladOffice dan font di perangkat Anda, digambar ke gambar."
     }
   ],
   "changes": [
@@ -58,7 +58,7 @@
   "faq": [
     {
       "q": "Bisakah saya mengekspor ukuran berbeda dari desain?",
-      "a": "Ubah ukuran desain dahulu melalui Berkas › Ubah ukuran desain, lalu ekspor. Kualitas hanya mengalikan ukuran."
+      "a": "Ubah ukuran desain dahulu melalui File › Ubah ukuran desain, lalu ekspor. Kualitas hanya mengalikan ukuran."
     }
   ],
   "related": [

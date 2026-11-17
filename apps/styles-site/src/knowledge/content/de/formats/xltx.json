@@ -1,6 +1,6 @@
 {
   "title": "XLTX-Vorlage: Bedeutung und Öffnen | GladOffice",
-  "description": "XLTX ist eine Excel-Vorlage für neue Arbeitsmappen. Öffne .xltx kostenlos im Browser: Du erhältst eine neue XLSX-Arbeitsmappe zum Ausfüllen und Speichern.",
+  "description": "XLTX ist eine Excel-Vorlage für neue Arbeitsmappen. Öffnen Sie .xltx gratis im Browser: Sie erhalten eine neue XLSX-Arbeitsmappe zum Ausfüllen und Speichern.",
   "h1": "XLTX",
   "name": "Excel-Vorlage",
   "lead": "Eine XLTX-Datei ist eine zum Kopieren bestimmte Arbeitsmappe: ein Budget, eine Rechnung oder ein Stundenzettel mit fertigem Layout, Formeln und Formatierungen. Beim Öffnen entsteht eine neue Arbeitsmappe.",
@@ -26,14 +26,14 @@
     {
       "h2": "Was ist eine XLTX-Datei?",
       "paragraphs": [
-        "Eine XLTX-Datei ist eine [XLSX](formats/xlsx)-Arbeitsmappe, deren Hauptbestandteil als Vorlage gekennzeichnet ist. Wenn du eine Vorlage in Excel öffnest, erhältst du eine neue, unbenannte Arbeitsmappe auf ihrer Grundlage. Die Vorlage selbst bleibt unverändert.",
+        "Eine XLTX-Datei ist eine [XLSX](formats/xlsx)-Arbeitsmappe, deren Hauptbestandteil als Vorlage gekennzeichnet ist. Wenn Sie eine Vorlage in Excel öffnen, erhalten Sie eine neue, unbenannte Arbeitsmappe auf ihrer Grundlage. Die Vorlage selbst bleibt unverändert.",
         "Eine Vorlage mit Makros verwendet stattdessen die Erweiterung `.xltm`."
       ]
     },
     {
       "h2": "Wie GladOffice Vorlagen öffnet",
       "paragraphs": [
-        "Die App Tabellenkalkulation verhält sich wie Excel. Beim Öffnen von `budget.xltx` erhältst du eine neue Arbeitsmappe namens `budget.xlsx` mit denselben Blättern, Formeln und Formatierungen. Beim ersten Speichern wählst du den Speicherort. So wird die Vorlage niemals überschrieben.",
+        "Die App Tabelle verhält sich wie Excel. Beim Öffnen von `budget.xltx` erhalten Sie eine neue Arbeitsmappe namens `budget.xlsx` mit denselben Blättern, Formeln und Formatierungen. Beim ersten Speichern wählen Sie den Speicherort. So wird die Vorlage niemals überschrieben.",
         "Eine `.xltm`-Vorlage wird auf dieselbe Weise als neue `.xlsm`-Arbeitsmappe mit erhaltenen Makros geöffnet. GladOffice speichert keine Dateien als Vorlagen."
       ]
     }

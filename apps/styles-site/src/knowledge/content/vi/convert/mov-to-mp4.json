@@ -15,11 +15,11 @@
     },
     {
       "title": "Đánh dấu đoạn nếu muốn",
-      "text": "Muốn chỉ giữ một đoạn, bấm **Đặt điểm đầu** và **Đặt điểm cuối** đúng lúc. Không đánh dấu thì lưu cả video."
+      "text": "Muốn chỉ giữ một đoạn, bấm **Đặt điểm bắt đầu** và **Đặt điểm kết thúc** đúng lúc. Không đánh dấu thì lưu cả video."
     },
     {
-      "title": "Lưu thành MP4",
-      "text": "Chọn Tệp › Lưu thành, chọn **Video MP4 (.mp4)** trong Lưu dưới dạng rồi chọn nơi lưu. Thẻ vẫn ở MOV."
+      "title": "Lưu dưới dạng MP4",
+      "text": "Chọn Tệp › Lưu dưới dạng…, chọn **Video MP4 (.mp4)** trong Loại tệp rồi chọn nơi lưu. Thẻ vẫn ở MOV."
     }
   ],
   "kept": [
@@ -54,13 +54,13 @@
     {
       "h2": "MOV phải phát được trước",
       "paragraphs": [
-        "Ứng dụng Video chuyển nội dung trình duyệt phát được. MOV có codec không giải mã được, như H.265 ở một số trình duyệt hoặc Apple ProRes, báo \"Không thể phát video này trong trình duyệt này\" và không chuyển ở đó được. Thử cùng tệp trong trình duyệt khác hoặc thiết bị đã ghi."
+        "Ứng dụng Video chuyển nội dung trình duyệt phát được. MOV có codec không giải mã được, như H.265 ở một số trình duyệt hoặc Apple ProRes, báo \"Trình duyệt này không thể phát video này\" và không chuyển ở đó được. Thử cùng tệp trong trình duyệt khác hoặc thiết bị đã ghi."
       ]
     }
   ],
   "faq": [
     {
-      "q": "Vì sao Lưu thành không có MP4?",
+      "q": "Vì sao Lưu dưới dạng không có MP4?",
       "a": "Trình duyệt không có bộ mã hóa H.264 mà trang dùng được. Ứng dụng kiểm tra khi mở video và chỉ liệt kê loại ghi được. Thử trình duyệt khác hoặc lưu WebM."
     }
   ],

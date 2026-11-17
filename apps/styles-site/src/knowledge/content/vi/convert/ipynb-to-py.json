@@ -14,12 +14,12 @@
       "text": "Bấm **Mở Notebook** trên trang này, rồi chọn `.ipynb` hoặc thả vào cửa sổ GladOffice."
     },
     {
-      "title": "Lưu thành tập lệnh Python",
-      "text": "Chọn Tệp › Lưu thành, rồi **Tập lệnh Python (.py)** trong Lưu dưới dạng."
+      "title": "Lưu dưới dạng tập lệnh Python",
+      "text": "Chọn Tệp › Lưu dưới dạng…, rồi **Tập lệnh Python (.py)** trong Loại tệp."
     },
     {
       "title": "Mở tập lệnh",
-      "text": "`.py` mang tên notebook. Mở trong [ứng dụng Mã & Văn bản](apps/text) hoặc trình soạn thảo của bạn."
+      "text": "`.py` mang tên notebook. Mở trong [ứng dụng Mã và văn bản](apps/text) hoặc trình soạn thảo của bạn."
     }
   ],
   "kept": [

@@ -1,6 +1,6 @@
 {
   "title": "Soubor OTF: co je písmo OpenType a jak ho zobrazit | GladOffice",
-  "description": "OTF je formát písem OpenType od Adobe a Microsoftu, obvykle s obrysy PostScript (CFF). Prohlížej OTF zdarma v prohlížeči a převáděj na WOFF2.",
+  "description": "OTF je formát písem OpenType od Adobe a Microsoftu, obvykle s obrysy PostScript (CFF). Prohlížejte OTF zdarma v prohlížeči a převádějte na WOFF2.",
   "h1": "OTF",
   "name": "Písmo OpenType",
   "lead": "Soubor OTF je písmo OpenType, nejčastěji s obrysy CFF ve stylu PostScript. Lze ho nainstalovat v každém běžném operačním systému a hodí se pro tisk a návrhy.",
@@ -88,7 +88,7 @@
     },
     {
       "q": "Je OTF lepší než TTF?",
-      "a": "Ani jeden není lepší pro každé použití. Oba obsahují stejný druh dat písma; liší se způsobem kreslení obrysů. Použij soubor, který poskytuje autor písma, a na webu WOFF2."
+      "a": "Ani jeden není lepší pro každé použití. Oba obsahují stejný druh dat písma; liší se způsobem kreslení obrysů. Použijte soubor, který poskytuje autor písma, a na webu WOFF2."
     }
   ],
   "related": [

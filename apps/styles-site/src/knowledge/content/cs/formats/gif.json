@@ -1,6 +1,6 @@
 {
   "title": "Soubor GIF: co je a jak ho vytvořit či převést | GladOffice",
-  "description": "GIF je starý obrazový formát pro malé animace s limitem 256 barev. Poznej omezení a vytvoř či převeď GIF zdarma v prohlížeči, bez nahrávání.",
+  "description": "GIF je starý obrazový formát pro malé animace s limitem 256 barev. Poznejte omezení a vytvořte či převeďte GIF zdarma v prohlížeči, bez nahrávání.",
   "h1": "GIF",
   "name": "Graphics Interchange Format",
   "lead": "GIF je obrazový formát z 80. let 20. století, který se stále používá pro krátké animace ve smyčce.",
@@ -55,7 +55,7 @@
     {
       "h2": "Co aplikace Obrázek dělá s GIF",
       "paragraphs": [
-        "Nehybný GIF se otevře jako jeden obrázek. Animovaný GIF se otevře s jednou vrstvou pro každý snímek, první snímek dole; každá vrstva je celý obrázek podle vzhledu daného snímku. Prodlevy snímků a počet opakování se nezachovají. Soubor › Exportovat snímky… uloží vrstvy jako `frame-001.png`, `frame-002.png` a tak dále v jednom ZIP.",
+        "Nehybný GIF se otevře jako jeden obrázek. Animovaný GIF se otevře s jednou vrstvou pro každý snímek, první snímek dole; každá vrstva je celý obrázek podle vzhledu daného snímku. Prodlevy snímků a počet opakování se nezachovají. Soubor › Exportovat vrstvy jako obrázky uloží vrstvy jako `frame-001.png`, `frame-002.png` a tak dále v jednom ZIP.",
         "Ukládání jako GIF mění vrstvy na snímky. Jedna viditelná vrstva vytvoří nehybný obrázek. Více viditelných vrstev vytvoří animaci, jeden snímek na vrstvu zdola nahoru, každý vykreslený přes předchozí snímky s odstupem 100 ms a nekonečným opakováním. Každý snímek dostane vlastní paletu až 256 barev a průhlednost je u každého pixelu zapnutá, nebo vypnutá."
       ]
     }
@@ -107,7 +107,7 @@
   ],
   "faq": [
     {
-      "q": "Můžu změnit rychlost animace?",
+      "q": "Mohu změnit rychlost animace?",
       "a": "Ne. Každý snímek zapsaný aplikací Obrázek trvá 100 ms, takže za sekundu se přehraje deset snímků bez ohledu na časování otevřeného GIF."
     }
   ]

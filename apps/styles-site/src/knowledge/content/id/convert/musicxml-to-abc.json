@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Buka partitur",
-      "text": "Tekan **Buka Musik & Partitur** di halaman ini, lalu pilih Berkas › Buka… dan pilih berkas `.musicxml` atau `.mxl`. Untuk MusicXML bernama `.xml`, pakai Berkas › Impor…."
+      "text": "Tekan **Buka Musik & partitur** di halaman ini, lalu pilih File › Buka… dan pilih berkas `.musicxml` atau `.mxl`. Untuk MusicXML bernama `.xml`, pakai File › Impor…."
     },
     {
       "title": "Periksa partitur",
@@ -19,12 +19,12 @@
     },
     {
       "title": "Ekspor ABC",
-      "text": "Pilih Berkas › Ekspor › ABC…. Laporan kedua mencantumkan hal yang tidak bisa dimuat ABC."
+      "text": "Pilih File › Ekspor › ABC…. Laporan kedua mencantumkan hal yang tidak bisa dimuat ABC."
     }
   ],
   "kept": [
     {
-      "text": "Not, tanda istirahat, akor, ikatan nada, legato, tuplet, dan not hias setiap bagian."
+      "text": "Not, tanda istirahat, akor, ikatan nada, slur, tuplet, dan not hias setiap bagian."
     },
     {
       "text": "Setiap bagian, atau setiap paranada bagian piano, sebagai suara ABC dengan namanya dan baris `%%MIDI program` untuk instrumennya. Suara tambahan pada paranada menjadi tumpangan (`&`)."

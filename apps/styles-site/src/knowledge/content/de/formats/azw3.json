@@ -1,6 +1,6 @@
 {
   "title": "AZW3-Datei: Kindle-Format öffnen und erstellen | GladOffice",
-  "description": "AZW3 (KF8) ist das Kindle-E-Book-Format zum Kopieren per Kabel. Lies AZW3 und AZW im Browser oder erstelle AZW3 aus EPUB. Kostenlos, ohne Upload.",
+  "description": "AZW3 (KF8) ist das Kindle-E-Book-Format zum Kopieren per Kabel. Lesen Sie AZW3 und AZW im Browser oder erstellen Sie AZW3 aus EPUB. Kostenlos, ohne Upload.",
   "h1": "AZW3",
   "name": "Kindle-Format-8-E-Book",
   "lead": "AZW3 ist Amazons Kindle-Format, auch KF8 genannt. Ein Kindle liest eine per Kabel kopierte AZW3-Datei, anders als EPUB.",
@@ -37,7 +37,7 @@
     {
       "h2": "Wie GladOffice AZW3 erstellt",
       "paragraphs": [
-        "Speichern unter als AZW3 in der [App E-Book](apps/ebook) verwendet GladOffices eigenen KF8-Schreiber, der erst bei der Auswahl geladen wird. Er schreibt den Palm-Datenbankheader; MOBI- und EXTH-Header mit Titel, Autoren, Verlag, Beschreibung, Datum, Sprache und Cover; Text in PalmDOC-komprimierten Datensätzen; Kapitel-, Fragment- und Inhaltsindizes; Bilder sowie Abschlussdatensätze.",
+        "Speichern unter… als AZW3 in der [App E-Book](apps/ebook) verwendet GladOffices eigenen KF8-Schreiber, der erst bei der Auswahl geladen wird. Er schreibt den Palm-Datenbankheader; MOBI- und EXTH-Header mit Titel, Autoren, Verlag, Beschreibung, Datum, Sprache und Cover; Text in PalmDOC-komprimierten Datensätzen; Kapitel-, Fragment- und Inhaltsindizes; Bilder sowie Abschlussdatensätze.",
         "Die Header kennzeichnen das Buch mit dem Dokumenttyp `EBOK` und geben ihm eine aus der eigenen Buchkennung erzeugte ASIN."
       ]
     },

@@ -31,7 +31,7 @@
       ]
     },
     {
-      "h2": "Mã & Văn bản xử lý LaTeX như thế nào",
+      "h2": "Mã và văn bản xử lý LaTeX như thế nào",
       "list": [
         {
           "text": "Tô sáng lệnh, môi trường, chú thích và công thức. Bộ tô sáng chỉ được tải khi mở tệp LaTeX hoặc chọn LaTeX trong menu cú pháp."
@@ -47,7 +47,7 @@
     {
       "h2": "Công thức không cần cài TeX",
       "paragraphs": [
-        "Nếu cần công thức thay vì cả tài liệu LaTeX, hãy viết trong tệp [Markdown](formats/md) giữa `$…$` hoặc `$$…$$`. Mã & Văn bản dựng chúng bằng KaTeX trong bản xem trước; Tệp › Xuất thành Word… chuyển thành phương trình Word có thể chỉnh sửa."
+        "Nếu cần công thức thay vì cả tài liệu LaTeX, hãy viết trong tệp [Markdown](formats/md) giữa `$…$` hoặc `$$…$$`. Mã và văn bản dựng chúng bằng KaTeX trong bản xem trước; Tệp › Xuất sang Word… chuyển thành phương trình Word có thể chỉnh sửa."
       ]
     }
   ],
@@ -60,7 +60,7 @@
   "faq": [
     {
       "q": "GladOffice có chuyển tệp .tex thành PDF được không?",
-      "a": "Không. Việc đó cần chương trình TeX như pdfLaTeX. Tệp › In trong Mã & Văn bản in văn bản nguồn, không phải tài liệu đã dàn trang."
+      "a": "Không. Việc đó cần chương trình TeX như pdfLaTeX. Tệp › In trong Mã và văn bản in văn bản nguồn, không phải tài liệu đã dàn trang."
     },
     {
       "q": "Kiểm tra chính tả có bỏ qua lệnh LaTeX không?",

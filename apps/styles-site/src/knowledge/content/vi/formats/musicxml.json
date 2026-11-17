@@ -51,7 +51,7 @@
     {
       "h2": "GladOffice đọc thế nào",
       "paragraphs": [
-        "Ứng dụng Âm nhạc & Bản nhạc đọc MusicXML 3.x và 4.0 không yêu cầu mạng, chuyển thành bản nhạc riêng. Giữ nốt, bè, nối, chùm nốt, nốt láy, nhắc lại, khung kết, cường độ, luyến, hoa mỹ, ký hiệu pedal và lời.",
+        "Ứng dụng Âm nhạc và bản nhạc đọc MusicXML 3.x và 4.0 không yêu cầu mạng, chuyển thành bản nhạc riêng. Giữ nốt, bè, nối, chùm nốt, nốt láy, nhắc lại, khung kết, cường độ, luyến, hoa mỹ, ký hiệu pedal và lời.",
         "Bỏ bố trí trang, ngắt hệ khuông, hướng thân nốt, nhóm móc, phông, màu và khóa: ứng dụng tự dàn lại cho màn hình, PDF. Ngón bấm và glissando bị bỏ, liệt kê trong báo cáo chuyển đổi."
       ]
     }
@@ -107,7 +107,7 @@
   "faq": [
     {
       "q": "MusicXML của tôi đuôi .xml. Mở thế nào?",
-      "a": "Từ Trang chủ, `.xml` thông thường mở trong Mã & Văn bản. Trong Âm nhạc & Bản nhạc, chọn Tệp › Nhập… rồi chọn tệp; chức năng nhập nhận `.xml`."
+      "a": "Từ Trang chủ, `.xml` thông thường mở trong Mã và văn bản. Trong Âm nhạc và bản nhạc, chọn Tệp › Nhập… rồi chọn tệp; chức năng nhập nhận `.xml`."
     },
     {
       "q": "Bản nhạc có trông giống trong chương trình ký âm không?",

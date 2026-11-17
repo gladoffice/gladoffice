@@ -1,8 +1,8 @@
 {
   "title": "XLSX do ODS zdarma, OpenDocument bez nahrávání | GladOffice",
-  "description": "Ulož Excel jako tabulku OpenDocument (.ods) pro LibreOffice či požadavek ODF. Běží v prohlížeči přes LibreOffice, bez nahrávání.",
+  "description": "Uložte Excel jako tabulku OpenDocument (.ods) pro LibreOffice či požadavek ODF. Běží v prohlížeči přes LibreOffice, bez nahrávání.",
   "h1": "Převod XLSX na ODS",
-  "lead": "Ulož sešit Excel v otevřeném formátu OpenDocument. LibreOffice sestavený pro web zapíše soubor `.ods`.",
+  "lead": "Uložte sešit Excel v otevřeném formátu OpenDocument. LibreOffice sestavený pro web zapíše soubor `.ods`.",
   "app": "sheet",
   "why": {
     "h2": "Proč převádět XLSX na ODS",
@@ -10,16 +10,16 @@
   },
   "steps": [
     {
-      "title": "Otevři sešit",
-      "text": "Na této stránce stiskni **Otevřít Tabulku** a zvol Soubor › Otevřít…, nebo přetáhni soubor `.xlsx` do okna."
+      "title": "Otevřete sešit",
+      "text": "Na této stránce stiskněte **Otevřít Tabulku** a zvolte Soubor › Otevřít…, nebo přetáhněte soubor `.xlsx` do okna."
     },
     {
-      "title": "V nabídce Uložit jako vyber ODS",
-      "text": "Zvol Soubor › Uložit jako…. V seznamu **Uložit jako typ** vyber Tabulka OpenDocument (.ods). Dialog uvádí, že tento formát zapisuje převodník dokumentů."
+      "title": "V nabídce Uložit jako vyberte ODS",
+      "text": "Zvolte Soubor › Uložit jako…. V seznamu **Uložit jako typ** vyberte Tabulka OpenDocument (.ods). Dialog uvádí, že tento formát zapisuje převodník dokumentů."
     },
     {
-      "title": "Ulož soubor",
-      "text": "Vyber místo uložení. Poprvé se stáhne převodník (přibližně 35 MB). Karta potom pracuje s `.ods` a Uložit dál zapisuje `.ods`."
+      "title": "Uložte soubor",
+      "text": "Vyberte místo uložení. Poprvé se stáhne převodník (přibližně 35 MB). Karta potom pracuje s `.ods` a Uložit dál zapisuje `.ods`."
     }
   ],
   "kept": [

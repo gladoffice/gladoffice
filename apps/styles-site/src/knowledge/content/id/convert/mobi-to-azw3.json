@@ -10,12 +10,12 @@
   },
   "steps": [
     {
-      "title": "Pilih MOBI kamu",
+      "title": "Pilih MOBI Anda",
       "text": "Tekan **Buka Buku Elektronik** di halaman ini, lalu pilih berkas `.mobi`, atau jatuhkan ke jendela GladOffice."
     },
     {
       "title": "Simpan sebagai AZW3",
-      "text": "Pilih Berkas › Simpan Sebagai, lalu pilih **Buku Elektronik Kindle (.azw3)**."
+      "text": "Pilih File › Simpan Sebagai…, lalu pilih **Buku Elektronik Kindle (.azw3)**."
     },
     {
       "title": "Salin ke Kindle",

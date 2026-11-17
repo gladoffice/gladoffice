@@ -41,7 +41,7 @@
           "text": "Membuka sebagai teks biasa untuk memperbaiki teks dan waktu, dengan Cari dan Ganti serta ekspresi reguler."
         },
         {
-          "text": "Berkas › Simpan Sebagai… › Subtitel SubRip (.srt) mengonversi berkas. Entri diberi nomor, waktu memakai `,` sebelum milidetik dan selalu menampilkan jam; `&amp;`, `&lt;`, `&gt;`, dan `&nbsp;` menjadi karakter."
+          "text": "File › Simpan Sebagai… › Subtitel SubRip (.srt) mengonversi berkas. Entri diberi nomor, waktu memakai `,` sebelum milidetik dan selalu menampilkan jam; `&amp;`, `&lt;`, `&gt;`, dan `&nbsp;` menjadi karakter."
         },
         {
           "text": "Dalam konversi ke SRT, header, pengenal dan pengaturan entri, serta blok `NOTE`, `STYLE`, dan `REGION` dibuang. `<i>`, `<b>`, dan `<u>` dipertahankan; tag suara dan kelas dihapus."
@@ -52,7 +52,7 @@
   "apps": [
     {
       "app": "text",
-      "text": "Membuka dan menyimpan sebagai teks, serta mengonversi ke SRT melalui Berkas › Simpan Sebagai…."
+      "text": "Membuka dan menyimpan sebagai teks, serta mengonversi ke SRT melalui File › Simpan Sebagai…."
     }
   ],
   "compare": {
@@ -88,7 +88,7 @@
   ],
   "faq": [
     {
-      "q": "Bisakah aku menonton video dengan subtitel ini di GladOffice?",
+      "q": "Bisakah saya menonton video dengan subtitel ini di GladOffice?",
       "a": "Tidak. [Aplikasi Video](apps/video) memutar video tetapi tidak memuat berkas subtitel."
     }
   ]

@@ -2,7 +2,7 @@
   "title": "Tukar WAV kepada OGG Opus percuma tanpa muat naik | GladOffice",
   "description": "Tukar WAV kepada Ogg Opus pada peranti anda: stereo, 48 kHz, 160 kbit/s. Percuma, tanpa muat naik. Untuk permainan dan web. Apa yang kekal dan berubah.",
   "h1": "Tukar WAV kepada OGG",
-  "lead": "Mampatkan WAV kepada Ogg Opus kecil untuk permainan, halaman web atau aplikasi.",
+  "lead": "Mampat WAV kepada Ogg Opus kecil untuk permainan, halaman web atau aplikasi.",
   "app": "audio",
   "why": {
     "h2": "Mengapa tukar WAV kepada OGG",
@@ -19,7 +19,7 @@
     },
     {
       "title": "Simpan sebagai Ogg Opus",
-      "text": "Pilih Fail › Simpan Sebagai, pilih **Audio Ogg Opus (.ogg)** di bawah Simpan sebagai jenis, kemudian simpan. Jika tiada dalam senarai, pelayar anda tidak boleh mengekod Opus."
+      "text": "Pilih Fail › Simpan Sebagai…, pilih **Audio Ogg Opus (.ogg)** di bawah Simpan sebagai jenis, kemudian simpan. Jika tiada dalam senarai, pelayar anda tidak boleh mengekod Opus."
     }
   ],
   "kept": [

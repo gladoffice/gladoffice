@@ -1,8 +1,8 @@
 {
   "title": "CSV na PDF zdarma jako tabulka k tisku | GladOffice",
-  "description": "Převeď CSV na tisknutelnou tabulku PDF v prohlížeči. Přidej mřížku, přizpůsob sloupce stránce a opakuj řádek záhlaví. Zdarma, bez nahrávání.",
+  "description": "Převeďte CSV na tisknutelnou tabulku PDF v prohlížeči. Přidejte mřížku, přizpůsobte sloupce stránce a opakujte řádek záhlaví. Zdarma, bez nahrávání.",
   "h1": "Převod CSV na PDF",
-  "lead": "Vytvoř z exportu CSV přehlednou tabulku PDF k tisku. Několik nastavení stránky změní surové řádky na dobře čitelné stránky.",
+  "lead": "Vytvořte z exportu CSV přehlednou tabulku PDF k tisku. Několik nastavení stránky změní surové řádky na dobře čitelné stránky.",
   "app": "sheet",
   "why": {
     "h2": "Proč převádět CSV na PDF",
@@ -10,20 +10,20 @@
   },
   "steps": [
     {
-      "title": "Otevři CSV",
-      "text": "Stiskni **Otevřít Tabulku** na této stránce, zvol Soubor › Otevřít… nebo přetáhni `.csv` do okna."
+      "title": "Otevřete CSV",
+      "text": "Stiskněte **Otevřít Tabulku** na této stránce, zvolte Soubor › Otevřít… nebo přetáhněte `.csv` do okna."
     },
     {
-      "title": "Zobraz mřížku",
-      "text": "CSV nemá ohraničení. Na kartě Rozložení stránky v Možnosti listů › Mřížka zaškrtni **Tisk**, aby se čáry buněk objevily v PDF."
+      "title": "Zobrazte mřížku",
+      "text": "CSV nemá ohraničení. Na kartě Rozložení stránky v Možnosti listů › Mřížka zaškrtněte **Tisk**, aby se čáry buněk objevily v PDF."
     },
     {
-      "title": "Přizpůsob sloupce",
-      "text": "U široké tabulky nastav Orientace na Na šířku a Přizpůsobit měřítko › Šířka na 1 stránku. Pro opakování záhlaví na každé stránce zvol Tisk názvů › Opakovat řádek 1."
+      "title": "Přizpůsobte sloupce",
+      "text": "U široké tabulky nastavte Orientace na Na šířku a Přizpůsobit měřítko › Šířka na 1 stránku. Pro opakování záhlaví na každé stránce zvolte Tisk názvů › Opakovat řádek 1."
     },
     {
-      "title": "Exportuj PDF",
-      "text": "Zvol Soubor › Exportovat PDF… a vyber místo uložení."
+      "title": "Exportujte PDF",
+      "text": "Zvolte Soubor › Exportovat PDF… a vyberte místo uložení."
     }
   ],
   "kept": [
@@ -42,20 +42,20 @@
       "text": "Bez nastavení stránky je PDF A4 na výšku při 100 %, bez mřížky, protože CSV nastavení stránky neobsahuje."
     },
     {
-      "text": "Sloupce zachovají šířky listu, takže text delší než sloupec se uřízne u další vyplněné buňky. Před exportem takové sloupce rozšiř."
+      "text": "Sloupce zachovají šířky listu, takže text delší než sloupec se uřízne u další vyplněné buňky. Před exportem takové sloupce rozšiřte."
     },
     {
-      "text": "Tisk a Exportovat PDF zpracují nejvýše 50 000 buněk najednou. U větší tabulky nastav Oblast tisku na její část a exportuj části postupně."
+      "text": "Tisk a Exportovat PDF zpracují nejvýše 50 000 buněk najednou. U větší tabulky nastavte Oblast tisku na její část a exportujte části postupně."
     }
   ],
   "faq": [
     {
       "q": "Mohu vytvořit PDF jen z části CSV?",
-      "a": "Ano. Vyber buňky a zvol Rozložení stránky › Oblast tisku › Nastavit oblast tisku. Do PDF se dostane jen tento rozsah."
+      "a": "Ano. Vyberte buňky a zvolte Rozložení stránky › Oblast tisku › Nastavit oblast tisku. Do PDF se dostane jen tento rozsah."
     },
     {
       "q": "Mohu spojit několik CSV do jednoho PDF?",
-      "a": "Ano. V [aplikaci PDF](apps/pdf) zvol Sloučit soubory a přidej CSV; každý se převede stejným exportem."
+      "a": "Ano. V [aplikaci PDF](apps/pdf) zvolte Sloučit soubory a přidejte CSV; každý se převede stejným exportem."
     }
   ],
   "related": [

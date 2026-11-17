@@ -19,11 +19,11 @@
     },
     {
       "title": "Đánh dấu đoạn cần dùng",
-      "text": "Nhấn **Đặt điểm đầu** và **Đặt điểm cuối** quanh các giây bạn muốn đưa vào GIF."
+      "text": "Nhấn **Đặt điểm bắt đầu** và **Đặt điểm kết thúc** quanh các giây bạn muốn đưa vào GIF."
     },
     {
-      "title": "Lưu thành GIF",
-      "text": "Chọn Tệp › Lưu thành, chọn **GIF động (.gif)** dưới Lưu dưới dạng rồi chọn nơi lưu."
+      "title": "Lưu dưới dạng GIF",
+      "text": "Chọn Tệp › Lưu dưới dạng…, chọn **GIF động (.gif)** dưới Loại tệp rồi chọn nơi lưu."
     }
   ],
   "kept": [
@@ -69,7 +69,7 @@
   "faq": [
     {
       "q": "Có hoạt động trong mọi trình duyệt không?",
-      "a": "Có, trong mọi trình duyệt phát được WebM. GIF động không cần bộ mã hóa video của trình duyệt nên luôn có trong Lưu thành."
+      "a": "Có, trong mọi trình duyệt phát được WebM. GIF động không cần bộ mã hóa video của trình duyệt nên luôn có trong Lưu dưới dạng."
     }
   ]
 }

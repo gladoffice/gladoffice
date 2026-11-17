@@ -14,8 +14,8 @@
       "text": "Nhấn **Mở Âm thanh** trên trang này, rồi chọn Tệp › Mở… và chọn tệp `.wav`."
     },
     {
-      "title": "Lưu thành M4A",
-      "text": "Chọn Tệp › Lưu thành, chọn **Âm thanh M4A, AAC (.m4a)** dưới Lưu dưới dạng rồi lưu. Nếu M4A không có trong danh sách, trình duyệt của bạn không mã hóa được AAC."
+      "title": "Lưu dưới dạng M4A",
+      "text": "Chọn Tệp › Lưu dưới dạng…, chọn **Âm thanh M4A, AAC (.m4a)** dưới Loại tệp rồi lưu. Nếu M4A không có trong danh sách, trình duyệt của bạn không mã hóa được AAC."
     }
   ],
   "kept": [

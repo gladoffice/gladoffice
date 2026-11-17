@@ -45,7 +45,7 @@
     },
     {
       "app": "audio",
-      "text": "Membuka suaranya melalui Berkas › Buka dengan › Audio, jika browser dapat mendekodenya."
+      "text": "Membuka suaranya melalui File › Buka dengan › Audio, jika browser dapat mendekodenya."
     }
   ],
   "compare": {
@@ -89,7 +89,7 @@
   ],
   "faq": [
     {
-      "q": "Bisakah aku mengganti ekstensi M4V menjadi MP4?",
+      "q": "Bisakah saya mengganti ekstensi M4V menjadi MP4?",
       "a": "Sering kali bisa, karena strukturnya sama. Menyimpan sebagai MP4 di aplikasi Video menulis berkas MP4 baru; jika seluruh video disimpan, gambar dan suara disalin. Kedua cara tidak menghapus perlindungan salin."
     }
   ]

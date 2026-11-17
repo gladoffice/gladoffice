@@ -1,6 +1,6 @@
 {
   "title": "Éditeur audio gratuit, hors ligne, sans envoi | GladOffice",
-  "description": "Coupez, enregistrez, nettoyez et mixez du son dans le navigateur. Ouvrez MP3, WAV, M4A, FLAC et OGG ; exportez en MP3, WAV, FLAC, M4A ou Ogg Opus, sans envoi.",
+  "description": "Coupez, enregistrez, nettoyez et mixez du son dans le navigateur. Ouvrez MP3, WAV, M4A, FLAC et OGG ; exportez en MP3, WAV, FLAC, M4A ou Ogg Opus, sans envoi.",
   "h1": "Modifiez, enregistrez et convertissez du son dans votre navigateur",
   "lead": "Coupez et rognez des enregistrements, réduisez le bruit, harmonisez le niveau sonore, mixez des pistes et enregistrez en MP3, WAV, FLAC, M4A ou Ogg Opus.",
   "fan": [
@@ -28,7 +28,7 @@
     {
       "glyph": "scissors",
       "title": "Couper, copier, coller et rogner",
-      "text": "Faites glisser sur une piste pour sélectionner une durée. Couper, Copier, Coller, Supprimer, Rogner (ne garder que la sélection), Scinder au curseur et Silence s’y appliquent ; chaque modification peut être annulée."
+      "text": "Faites glisser sur une piste pour sélectionner une durée. Couper, Copier, Coller, Supprimer, Rogner (ne garder que la sélection), Diviser au curseur et Silence s’y appliquent ; chaque modification peut être annulée."
     },
     {
       "glyph": "audio-lines",
@@ -38,7 +38,7 @@
     {
       "glyph": "sliders-horizontal",
       "title": "Effets avec aperçu",
-      "text": "Gain, Normaliser, Fondu entrant, Fondu sortant, Égaliseur à cinq bandes et Inverser s’appliquent à la sélection ou à toute la piste. Chaque effet dispose d’un bouton Aperçu et constitue une étape d’annulation."
+      "text": "Gain, Normaliser, Fondu en ouverture, Fondu en fermeture, Égaliseur à cinq bandes et Inverser s’appliquent à la sélection ou à toute la piste. Chaque effet dispose d’un bouton Aperçu et constitue une étape d’annulation."
     },
     {
       "glyph": "volume-2",
@@ -68,12 +68,12 @@
     {
       "glyph": "combine",
       "title": "Assemblage de fichiers",
-      "text": "Joindre ajoute un autre fichier sonore à la fin de la piste. Un fichier dont la fréquence d’échantillonnage diffère est rééchantillonné à celle du document."
+      "text": "Fusionner ajoute un autre fichier sonore à la fin de la piste. Un fichier dont la fréquence d’échantillonnage diffère est rééchantillonné à celle du document."
     },
     {
       "glyph": "arrow-right-left",
       "title": "Conversion entre formats",
-      "text": "Ouvrez un fichier et choisissez Fichier › Enregistrer sous pour l’écrire en WAV, FLAC, MP3, M4A ou Ogg Opus."
+      "text": "Ouvrez un fichier et choisissez Fichier › Enregistrer sous… pour l’écrire en WAV, FLAC, MP3, M4A ou Ogg Opus."
     }
   ],
   "sections": [

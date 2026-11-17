@@ -15,7 +15,7 @@
     },
     {
       "title": "Enregistrez au format Texte enrichi",
-      "text": "Choisissez Fichier › Enregistrer sous…. Dans **Type**, sélectionnez Texte enrichi (.rtf), puis l’emplacement. La première fois, le convertisseur télécharge environ 35 MB. RTF n’apparaît que si le convertisseur peut fonctionner dans votre navigateur."
+      "text": "Choisissez Fichier › Enregistrer sous…. Dans **Type de fichier**, sélectionnez Texte enrichi (.rtf), puis l’emplacement. La première fois, le convertisseur télécharge environ 35 MB. RTF n’apparaît que si le convertisseur peut fonctionner dans votre navigateur."
     }
   ],
   "kept": [

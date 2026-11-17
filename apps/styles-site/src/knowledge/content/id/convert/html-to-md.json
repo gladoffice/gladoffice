@@ -6,24 +6,24 @@
   "app": "doc",
   "why": {
     "h2": "Mengapa mengubah HTML ke Markdown",
-    "text": "Ekspor HTML dari halaman web, wiki, dan sistem konten penuh dengan markup. Markdown mempertahankan teks dan struktur dalam bentuk yang bisa kamu baca dan edit manual, serta diterima alat dokumentasi dan pembuat situs statis."
+    "text": "Ekspor HTML dari halaman web, wiki, dan sistem konten penuh dengan markup. Markdown mempertahankan teks dan struktur dalam bentuk yang bisa Anda baca dan edit manual, serta diterima alat dokumentasi dan pembuat situs statis."
   },
   "steps": [
     {
-      "title": "Buka berkas HTML kamu",
-      "text": "Jatuhkan berkas `.html` ke jendela GladOffice, atau pilih Berkas › Buka…. Berkas terbuka di aplikasi Kode & Teks, yang menampilkan sumbernya."
+      "title": "Buka berkas HTML Anda",
+      "text": "Jatuhkan berkas `.html` ke jendela GladOffice, atau pilih File › Buka…. Berkas terbuka di aplikasi Kode & Teks, yang menampilkan sumbernya."
     },
     {
       "title": "Buka di aplikasi Dokumen",
-      "text": "Pilih Berkas › Buka dengan › Dokumen. Halaman dibuka ulang sebagai dokumen."
+      "text": "Pilih File › Buka dengan › Dokumen. Halaman dibuka ulang sebagai dokumen."
     },
     {
       "title": "Simpan sebagai Markdown",
-      "text": "Pilih Berkas › Simpan Sebagai…, lalu **Markdown (.md)** dalam daftar Simpan sebagai tipe."
+      "text": "Pilih File › Simpan Sebagai…, lalu **Markdown (.md)** dalam daftar Simpan sebagai jenis."
     },
     {
       "title": "Pilih lokasi penyimpanan",
-      "text": "Markdown ditulis sebagai berkas baru; tab tetap menampilkan HTML kamu."
+      "text": "Markdown ditulis sebagai berkas baru; tab tetap menampilkan HTML Anda."
     }
   ],
   "kept": [

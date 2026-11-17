@@ -15,7 +15,7 @@
     },
     {
       "title": "Salva come M4A",
-      "text": "Scegli File › Salva con nome, seleziona **Audio M4A, AAC (.m4a)** in Tipo file e salva. Se M4A manca nell'elenco, il browser non codifica AAC."
+      "text": "Scegli File › Salva con nome, seleziona **Audio M4A, AAC (.m4a)** in Tipo di file e salva. Se M4A manca nell'elenco, il browser non codifica AAC."
     }
   ],
   "kept": [

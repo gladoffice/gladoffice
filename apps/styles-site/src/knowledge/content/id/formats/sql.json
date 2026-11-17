@@ -58,7 +58,7 @@
     },
     {
       "q": "Bagaimana melihat tabel dari dump SQL sebagai spreadsheet?",
-      "a": "GladOffice tidak mengimpor dump SQL. Ekspor tabel dari basis datamu sebagai CSV, lalu buka di [aplikasi Spreadsheet](apps/sheet)."
+      "a": "GladOffice tidak mengimpor dump SQL. Ekspor tabel dari basis data Anda sebagai CSV, lalu buka di [aplikasi Spreadsheet](apps/sheet)."
     }
   ],
   "related": [

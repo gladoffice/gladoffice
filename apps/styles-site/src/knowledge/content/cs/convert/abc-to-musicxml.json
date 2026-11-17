@@ -1,6 +1,6 @@
 {
   "title": "Převod notace ABC na MusicXML zdarma, bez nahrávání | GladOffice",
-  "description": "Převeď ABC na MusicXML pro MuseScore, Finale, Sibelius či Dorico. Noty, akordové značky, text písně a repetice se přenesou. V prohlížeči.",
+  "description": "Převeďte ABC na MusicXML pro MuseScore, Finale, Sibelius či Dorico. Noty, akordové značky, text písně a repetice se přenesou. V prohlížeči.",
   "h1": "Převod ABC na MusicXML",
   "lead": "Přenes skladbu z notace ABC do notačního programu. GladOffice ji přečte a zapíše partituru MusicXML 4.0 se zprávou o všem, co se nepodařilo přenést.",
   "app": "music",
@@ -10,16 +10,16 @@
   },
   "steps": [
     {
-      "title": "Otevři soubor ABC",
-      "text": "Stiskni **Otevřít Hudbu a noty** na této stránce, zvol Soubor › Otevřít… a vyber `.abc`. Otevře se první skladba v souboru."
+      "title": "Otevřete soubor ABC",
+      "text": "Stiskněte **Otevřít Hudbu a noty** na této stránce, zvolte Soubor › Otevřít… a vyberte `.abc`. Otevře se první skladba v souboru."
     },
     {
-      "title": "Přečti zprávu",
+      "title": "Přečtěte zprávu",
       "text": "**Zpráva o převodu** vypisuje zjednodušené a vynechané prvky podle hlasu a taktu."
     },
     {
-      "title": "Exportuj MusicXML",
-      "text": "Zvol Soubor › Exportovat › MusicXML…. Otevři `.musicxml` ve svém notačním programu."
+      "title": "Exportujte MusicXML",
+      "text": "Zvolte Soubor › Export › MusicXML…. Otevřete `.musicxml` ve svém notačním programu."
     }
   ],
   "kept": [
@@ -65,7 +65,7 @@
   "faq": [
     {
       "q": "Soubor obsahuje sbírku skladeb. Jak převedu všechny?",
-      "a": "Aplikace otevírá jen první skladbu. Vlož každou do samostatného souboru a převáděj je postupně."
+      "a": "Aplikace otevírá jen první skladbu. Vložte každou do samostatného souboru a převádějte je postupně."
     }
   ],
   "related": [

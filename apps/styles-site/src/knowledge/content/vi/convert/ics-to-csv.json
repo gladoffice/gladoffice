@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Mở ICS",
-      "text": "Bấm **Mở Lịch & Danh bạ** trên trang này rồi chọn `.ics`. Kiểm tra sự kiện ở chế độ Danh sách hoặc Tháng."
+      "text": "Bấm **Mở Lịch và liên hệ** trên trang này rồi chọn `.ics`. Kiểm tra sự kiện ở chế độ Danh sách hoặc Tháng."
     },
     {
-      "title": "Lưu thành CSV",
-      "text": "Chọn Tệp › Lưu thành, chọn **CSV, Giá trị phân tách bằng dấu phẩy (.csv)** rồi chọn nơi lưu."
+      "title": "Lưu dưới dạng CSV",
+      "text": "Chọn Tệp › Lưu dưới dạng…, chọn **CSV, giá trị phân tách bằng dấu phẩy (.csv)** rồi chọn nơi lưu."
     },
     {
       "title": "Mở CSV",

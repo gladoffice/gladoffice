@@ -1,8 +1,8 @@
 {
   "title": "EPUB kostenlos online lesen, auch MOBI und AZW3 | GladOffice",
-  "description": "Lies EPUB, MOBI, AZW3, FB2 und CBZ im Browser mit Lesezeichen und Notizen. Wandle EPUB in AZW3 für Kindle, PDF oder Word um. Offline, ohne Konto.",
+  "description": "Lesen Sie EPUB, MOBI, AZW3, FB2 und CBZ im Browser mit Lesezeichen und Notizen. Wandeln Sie EPUB in AZW3 für Kindle, PDF oder Word um. Offline, ohne Konto.",
   "h1": "EPUB-, MOBI- und Kindle-Bücher im Browser lesen",
-  "lead": "**Kostenloser E-Book-Reader.** Eine ruhige Leseansicht mit Inhaltsverzeichnis, Lesezeichen, Hervorhebungen und Notizen. Ändere Schriftgröße, Zeilenabstand und Seitenfarbe und wandle Bücher in AZW3 für Kindle, PDF zum Drucken oder Word zum Bearbeiten um.",
+  "lead": "**Kostenloser E-Book-Reader.** Eine ruhige Leseansicht mit Inhaltsverzeichnis, Lesezeichen, Hervorhebungen und Notizen. Ändern Sie Schriftgröße, Zeilenabstand und Seitenfarbe und wandeln Sie Bücher in AZW3 für Kindle, PDF zum Drucken oder Word zum Bearbeiten um.",
   "fan": [
     "mobi",
     "azw3",
@@ -24,12 +24,12 @@
     {
       "glyph": "book-open",
       "title": "Nach Wunsch umblättern",
-      "text": "Einzelseiten oder fortlaufendes Scrollen. Blättere mit Schaltflächen, Pfeiltasten, Bild auf und Bild ab oder per Wischgeste auf Smartphone und Tablet."
+      "text": "Einzelseiten oder fortlaufendes Scrollen. Blättern Sie mit Schaltflächen, Pfeiltasten, Bild auf und Bild ab oder per Wischgeste auf Smartphone und Tablet."
     },
     {
       "glyph": "map-pin",
       "title": "Die Leseposition im Blick",
-      "text": "Ein Fortschrittsregler zeigt das Kapitel und deinen Lesefortschritt. Ziehe ihn, um zu springen. Das Buch öffnet sich wieder dort, wo du aufgehört hast."
+      "text": "Ein Fortschrittsregler zeigt das Kapitel und Ihren Lesefortschritt. Ziehen Sie ihn, um zu springen. Das Buch öffnet sich wieder dort, wo Sie aufgehört haben."
     },
     {
       "glyph": "list",
@@ -39,12 +39,12 @@
     {
       "glyph": "highlighter",
       "title": "Lesezeichen, Hervorhebungen, Notizen",
-      "text": "Setze ein Lesezeichen auf einer Seite. Wähle Text aus, um ihn hervorzuheben oder eine Notiz hinzuzufügen. Jede Notiz steht in der Seitenleiste und führt dich zurück zu ihrer Stelle."
+      "text": "Setzen Sie ein Lesezeichen auf einer Seite. Wählen Sie Text aus, um ihn hervorzuheben oder eine Notiz hinzuzufügen. Jede Notiz steht in der Seitenleiste und führt Sie zurück zu ihrer Stelle."
     },
     {
       "glyph": "a-large-small",
       "title": "Angenehme Seiten",
-      "text": "Schriftgröße, Zeilenabstand und Seiten in Hell, Sepia oder Nacht. Deine Auswahl wird für jedes Buch gespeichert."
+      "text": "Schriftgröße, Zeilenabstand und Seiten in Hell, Sepia oder Nacht. Ihre Auswahl wird für jedes Buch gespeichert."
     },
     {
       "glyph": "images",
@@ -56,14 +56,14 @@
     {
       "h2": "Mit anderen Apps",
       "paragraphs": [
-        "Eine Schaltfläche wandelt das Buch in ein Word-Dokument um und öffnet es in der [App Dokument](apps/doc). Korrigiere Tippfehler, schreibe ein Kapitel um oder füge ein Cover hinzu und exportiere es anschließend wieder als EPUB."
+        "Eine Schaltfläche wandelt das Buch in ein Word-Dokument um und öffnet es in der [App Dokument](apps/doc). Korrigieren Sie Tippfehler, schreiben Sie ein Kapitel um oder fügen Sie ein Cover hinzu und exportieren Sie es anschließend wieder als EPUB."
       ]
     }
   ],
   "faq": [
     {
       "q": "Warum öffnet sich mein gekauftes Buch nicht?",
-      "a": "Die meisten bei Kindle, Apple Books, Kobo oder Google Play gekauften Bücher sind DRM-geschützt und an die Apps des jeweiligen Shops gebunden. GladOffice öffnet oder entfernt kein DRM. Statt einer fehlerhaften Seite zeigt es an, dass das Buch geschützt ist. DRM-freie Bücher (viele Verlage, Project Gutenberg, Standard Ebooks, deine eigenen Dateien) öffnen sich normal."
+      "a": "Die meisten bei Kindle, Apple Books, Kobo oder Google Play gekauften Bücher sind DRM-geschützt und an die Apps des jeweiligen Shops gebunden. GladOffice öffnet oder entfernt kein DRM. Statt einer fehlerhaften Seite zeigt es an, dass das Buch geschützt ist. DRM-freie Bücher (viele Verlage, Project Gutenberg, Standard Ebooks, Ihre eigenen Dateien) öffnen sich normal."
     },
     {
       "q": "Wo werden meine Lesezeichen und Notizen aufbewahrt?",
@@ -71,7 +71,7 @@
     },
     {
       "q": "Kann ich Bücher aus unbekannten Quellen sicher öffnen?",
-      "a": "Buchkapitel werden in einer Sandbox angezeigt, in der keine Skripte laufen können. Der Reader lädt niemals Bilder oder andere Internetinhalte nach, auf die ein Buch verweist. Links im Buch öffnen sich nur nach deinem Klick in einem neuen Tab."
+      "a": "Buchkapitel werden in einer Sandbox angezeigt, in der keine Skripte laufen können. Der Reader lädt niemals Bilder oder andere Internetinhalte nach, auf die ein Buch verweist. Links im Buch öffnen sich nur nach Ihrem Klick in einem neuen Tab."
     }
   ],
   "related": [

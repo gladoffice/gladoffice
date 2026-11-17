@@ -10,8 +10,8 @@
   },
   "steps": [
     {
-      "title": "Ouvrez Combiner des fichiers",
-      "text": "Appuyez sur **Ouvrir PDF** sur cette page, puis choisissez Accueil › Combiner des fichiers. La boîte de dialogue Combiner des fichiers en PDF s’ouvre. Retirez le PDF ouvert de la liste si vous ne le souhaitez pas."
+      "title": "Ouvrez Combiner",
+      "text": "Appuyez sur **Ouvrir PDF** sur cette page, puis choisissez Accueil › Combiner. La boîte de dialogue Combiner des fichiers en un PDF s’ouvre. Retirez le PDF ouvert de la liste si vous ne le souhaitez pas."
     },
     {
       "title": "Ajoutez les fichiers GIF",
@@ -19,7 +19,7 @@
     },
     {
       "title": "Créez et enregistrez",
-      "text": "Choisissez le format de page sous Images, appuyez sur **Créer un PDF**, puis choisissez Fichier › Enregistrer dans le nouvel onglet."
+      "text": "Choisissez le format de page sous Images, appuyez sur **Créer le PDF**, puis choisissez Fichier › Enregistrer dans le nouvel onglet."
     }
   ],
   "kept": [
@@ -47,7 +47,7 @@
   "faq": [
     {
       "q": "Puis-je placer chaque image d’un GIF sur sa propre page ?",
-      "a": "Pas en une seule étape : seule la première image va dans le PDF. L’[application Image](apps/image) ouvre chaque image d’un GIF animé comme calque, et Fichier › Exporter les images… les enregistre en PNG dans un ZIP. Décompressez le ZIP et ajoutez ces PNG à un PDF."
+      "a": "Pas en une seule étape : seule la première image va dans le PDF. L’[application Image](apps/image) ouvre chaque image d’un GIF animé comme calque, et Fichier › Exporter les calques en images… les enregistre en PNG dans un ZIP. Décompressez le ZIP et ajoutez ces PNG à un PDF."
     },
     {
       "q": "Puis-je ajouter un GIF à un PDF existant ?",

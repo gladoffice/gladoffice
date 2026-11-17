@@ -15,7 +15,7 @@
     },
     {
       "title": "Kies de HTML-export",
-      "text": "Kies Bestand › Exporteren › **HTML (één bestand)** voor één `.html`-bestand of **HTML (websitemap .zip)** voor een ZIP met `index.html`, stijlbladen, afbeeldingen en lettertypen in mappen."
+      "text": "Kies Bestand › Exporteren › **HTML (één bestand)** voor één `.html`-bestand of **HTML (map met website .zip)** voor een ZIP met `index.html`, stijlbladen, afbeeldingen en lettertypen in mappen."
     },
     {
       "title": "Sla het bestand op",
@@ -61,7 +61,7 @@
   "faq": [
     {
       "q": "Welke HTML-export moet ik kiezen?",
-      "a": "Kies **HTML (één bestand)** om één bestand te e-mailen of uploaden. Kies **HTML (websitemap .zip)** om de pagina op een webserver te plaatsen, waar de browser stijlbladen en afbeeldingen kan cachen."
+      "a": "Kies **HTML (één bestand)** om één bestand te e-mailen of uploaden. Kies **HTML (map met website .zip)** om de pagina op een webserver te plaatsen, waar de browser stijlbladen en afbeeldingen kan cachen."
     }
   ],
   "related": [

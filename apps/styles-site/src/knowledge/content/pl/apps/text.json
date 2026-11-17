@@ -91,7 +91,7 @@
     {
       "h2": "Współpraca z innymi aplikacjami",
       "paragraphs": [
-        "Markdown i HTML otwierają się początkowo tutaj. Plik › Otwórz za pomocą › Dokument otwiera ten sam plik w [aplikacji Dokument](apps/doc), gdzie Markdown jest edytowany jako formatowany dokument i zapisywany jako Markdown. CSV i TSV otwierają się początkowo w [Arkuszu kalkulacyjnym](apps/sheet), a Otwórz za pomocą › Kod i tekst pokazuje ich tekst. GladOffice pamięta wybór dla każdego formatu.",
+        "Markdown i HTML otwierają się początkowo tutaj. Plik › Otwórz w edytorze › Dokument otwiera ten sam plik w [aplikacji Dokument](apps/doc), gdzie Markdown jest edytowany jako formatowany dokument i zapisywany jako Markdown. CSV i TSV otwierają się początkowo w [Arkuszu kalkulacyjnym](apps/sheet), a Otwórz w edytorze › Kod i tekst pokazuje ich tekst. GladOffice pamięta wybór dla każdego formatu.",
         "Zwykły tekst, JSON, kod i pozostałe formaty tekstowe otwierają się tylko tutaj."
       ]
     },

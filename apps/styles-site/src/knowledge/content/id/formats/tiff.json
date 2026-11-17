@@ -110,7 +110,7 @@
       "a": "Tidak. Aplikasi bekerja dalam RGB pada 8 bit per kanal, sehingga TIFF 16-bit atau CMYK dikonversi saat dibuka lalu disimpan sebagai RGB 8-bit."
     },
     {
-      "q": "Bisakah aku membuka TIFF langsung dari komputer?",
+      "q": "Bisakah saya membuka TIFF langsung dari komputer?",
       "a": "Bisa. Setelah GladOffice dipasang sebagai aplikasi web, `.tif` dan `.tiff` dapat dibuka dengannya dari pengelola berkas sistem."
     }
   ],

@@ -33,7 +33,7 @@
     {
       "h2": "M4V dalam GladOffice",
       "paragraphs": [
-        "[Aplikasi Video](apps/video) menyerahkan M4V kepada pelayar anda sebagai MP4, jadi ia dimainkan apabila pelayar anda boleh memainkan kodek di dalamnya. M4V yang dilindungi tidak boleh dimainkan: aplikasi menyatakan \"Video ini tidak boleh dimainkan dalam pelayar ini\".",
+        "[Aplikasi Video](apps/video) menyerahkan M4V kepada pelayar anda sebagai MP4, jadi ia dimainkan apabila pelayar anda boleh memainkan kodek di dalamnya. M4V yang dilindungi tidak boleh dimainkan: aplikasi menyatakan \"Video ini tidak dapat dimainkan dalam pelayar ini\".",
         "Menyimpan seluruh video sebagai MP4 menyalin imej dan bunyi tanpa pengekodan semula."
       ]
     }

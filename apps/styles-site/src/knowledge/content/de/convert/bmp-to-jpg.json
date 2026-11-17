@@ -1,8 +1,8 @@
 {
   "title": "BMP kostenlos in kleine JPG-Dateien umwandeln | GladOffice",
-  "description": "Wandle große BMP-Bilder und Scans auf deinem Gerät in kleine JPG-Dateien um. Wählbare Qualität, Transparenz auf Weiß. Kostenlos, ohne Konto. Schritte und Tipps.",
+  "description": "Wandeln Sie große BMP-Bilder und Scans lokal in kleine JPG-Dateien um. Wählbare Qualität, Transparenz auf Weiß. Kostenlos, ohne Konto.",
   "h1": "BMP in JPG umwandeln",
-  "lead": "Wandle ein großes BMP-Foto oder einen Scan in eine kleine JPG-Datei zum Versenden oder Hochladen um.",
+  "lead": "Wandeln Sie ein großes BMP-Foto oder einen Scan in eine kleine JPG-Datei zum Versenden oder Hochladen um.",
   "app": "image",
   "why": {
     "h2": "Warum BMP in JPG umwandeln",
@@ -11,15 +11,15 @@
   "steps": [
     {
       "title": "BMP öffnen",
-      "text": "Klicke hier auf **Bild öffnen**, wähle dann Datei › Öffnen… und die `.bmp`-Datei."
+      "text": "Klicken Sie hier auf **Bild öffnen**, wählen Sie dann Datei › Öffnen… und die `.bmp`-Datei."
     },
     {
       "title": "Als JPEG speichern",
-      "text": "Wähle Datei › Speichern unter… und unter **Dateityp** **JPEG-Bild (.jpg)**. Der Dialog **Qualität** zeigt einen Regler von 1 bis 100, anfangs 90, und die entstehende Dateigröße. Klicke auf **OK** und wähle den Speicherort. Datei › Speichern würde erneut die BMP-Datei schreiben."
+      "text": "Wählen Sie Datei › Speichern unter… und unter **Dateityp** **JPEG-Bild (.jpg)**. Der Dialog **Qualität** zeigt einen Regler von 1 bis 100, anfangs 90, und die entstehende Dateigröße. Klicken Sie auf **OK** und wählen Sie den Speicherort. Datei › Speichern würde erneut die BMP-Datei schreiben."
     },
     {
       "title": "Ziel wählen",
-      "text": "Wähle Speicherort und Namen oder lasse den Browser die Datei herunterladen."
+      "text": "Wählen Sie Speicherort und Namen oder lassen Sie den Browser die Datei herunterladen."
     }
   ],
   "kept": [
@@ -48,7 +48,7 @@
     {
       "h2": "JPG oder PNG aus BMP",
       "paragraphs": [
-        "Wähle JPG für Fotos und Farbscans. Für Screenshots, Diagramme und Text ist PNG verlustfrei und oft klein genug: siehe [BMP in PNG](convert/bmp-to-png)."
+        "Wählen Sie JPG für Fotos und Farbscans. Für Screenshots, Diagramme und Text ist PNG verlustfrei und oft klein genug: siehe [BMP in PNG](convert/bmp-to-png)."
       ]
     }
   ],

@@ -1,6 +1,6 @@
 {
   "title": "Convertir PDF en Excel gratuitement, sans envoi | GladOffice",
-  "description": "Transformez les tableaux PDF en cellules Excel sur votre appareil. Nombres, pourcentages et montants deviennent numériques. Gratuit, dans le navigateur.",
+  "description": "Transformez les tableaux PDF en cellules Excel sur votre appareil. Nombres, pourcentages et montants deviennent numériques. Gratuit, sans envoi.",
   "h1": "Convertir PDF en Excel",
   "lead": "Extrayez les tableaux d’un PDF dans un classeur `.xlsx` à trier et utiliser pour vos calculs.",
   "app": "pdf",
@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Ouvrez votre PDF",
-      "text": "Appuyez sur **Ouvrir PDF** sur cette page, puis choisissez **Ouvrir PDF** ou déposez le `.pdf` dans la fenêtre."
+      "text": "Appuyez sur **Ouvrir PDF** sur cette page, puis choisissez **Ouvrir un PDF** ou déposez le `.pdf` dans la fenêtre."
     },
     {
       "title": "Convertissez en Excel",

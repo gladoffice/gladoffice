@@ -1,25 +1,25 @@
 {
   "title": "PowerPoint kostenlos und offline in PDF umwandeln | GladOffice",
-  "description": "Wandle PPTX-Folien im Browser in PDF um. Kostenlos, ohne Upload oder Konto. Eine Seite je Folie, auswählbarer Text und aktive Links. Anleitung und Antworten.",
+  "description": "Wandeln Sie PPTX-Folien im Browser in PDF um. Kostenlos, ohne Upload oder Konto. Eine Seite je Folie, auswählbarer Text und aktive Links.",
   "h1": "PowerPoint in PDF umwandeln",
-  "lead": "Wandle eine PowerPoint-Präsentation in eine PDF um, die auf jedem Gerät gleich aussieht.",
+  "lead": "Wandeln Sie eine PowerPoint-Präsentation in eine PDF um, die auf jedem Gerät gleich aussieht.",
   "app": "slides",
   "why": {
     "h2": "Warum PowerPoint in PDF umwandeln?",
-    "text": "Eine PDF öffnet sich auf jedem Gerät ohne PowerPoint und bewahrt Layout und Schriften deiner Folien. Sie ist das übliche Format zum Versenden einer Präsentation zum Lesen, Drucken oder Verteilen nach einem Vortrag, wenn der Empfänger sie nicht bearbeiten soll."
+    "text": "Eine PDF öffnet sich auf jedem Gerät ohne PowerPoint und bewahrt Layout und Schriften Ihrer Folien. Sie ist das übliche Format zum Versenden einer Präsentation zum Lesen, Drucken oder Verteilen nach einem Vortrag, wenn der Empfänger sie nicht bearbeiten soll."
   },
   "steps": [
     {
-      "title": "Deine Präsentation öffnen",
-      "text": "Drücke auf dieser Seite **Präsentation öffnen**, wähle Datei › Öffnen und die `.pptx`. Sie öffnet sich im Editor, wo du sie noch ändern kannst."
+      "title": "Ihre Präsentation öffnen",
+      "text": "Drücken Sie auf dieser Seite **Präsentation öffnen**, wählen Sie Datei › Öffnen… und die `.pptx`. Sie öffnet sich im Editor, wo Sie sie noch ändern können."
     },
     {
       "title": "PDF wählen",
-      "text": "Wähle Datei › Design exportieren oder drücke oben rechts **Exportieren** und wähle **PDF**. Bei mehr als einer Folie steht Seiten auf **Alle**."
+      "text": "Wählen Sie Datei › Design exportieren oder drücken Sie oben rechts **Exportieren** und wählen Sie **PDF**. Bei mehr als einer Folie steht Seiten auf **Alle**."
     },
     {
       "title": "Exportieren",
-      "text": "Drücke **Exportieren** und wähle den Speicherort der PDF."
+      "text": "Drücken Sie **Exportieren** und wählen Sie den Speicherort der PDF."
     }
   ],
   "kept": [
@@ -47,31 +47,31 @@
       "text": "Animationen, Übergänge und Videos werden nicht abgespielt. Jede Folie zeigt ihren abgeschlossenen Zustand."
     },
     {
-      "text": "Vortragsnotizen sind nicht in der PDF enthalten. Verwende zum Drucken Datei › Drucken… und wähle Notizenseiten."
+      "text": "Referentennotizen sind nicht in der PDF enthalten. Verwenden Sie zum Drucken Datei › Drucken… und wählen Sie Notizseiten."
     }
   ],
   "sections": [
     {
       "h2": "Mehrere Präsentationen in einer PDF",
       "paragraphs": [
-        "Die [App PDF](apps/pdf) kann aus mehreren Dateien gleichzeitig eine PDF erstellen. Wähle Start › Erstellen › Dateien kombinieren und füge deine `.pptx`-, `.ppt`- oder `.odp`-Präsentationen zusammen mit Word-Dateien, Bildern oder anderen PDFs hinzu. Jede Präsentation wird mit demselben Export wie oben umgewandelt."
+        "Die [App PDF](apps/pdf) kann aus mehreren Dateien gleichzeitig eine PDF erstellen. Wählen Sie Start › Erstellen › Kombinieren und fügen Sie Ihre `.pptx`-, `.ppt`- oder `.odp`-Präsentationen zusammen mit Word-Dateien, Bildern oder anderen PDFs hinzu. Jede Präsentation wird mit demselben Export wie oben umgewandelt."
       ]
     },
     {
       "h2": "Stattdessen als PDF drucken",
       "paragraphs": [
-        "Datei › Drucken… druckt Folien, Notizenseiten, die Gliederung oder Handzettel mit bis zu 9 Folien pro Blatt. Im Druckdialog erzeugt Als PDF speichern des Browsers eine PDF dieser Blätter, wobei Folien und Text als Vektoren erhalten bleiben."
+        "Datei › Drucken… druckt Folien, Notizseiten, die Gliederung oder Handzettel mit bis zu 9 Folien pro Blatt. Im Druckdialog erzeugt Als PDF speichern des Browsers eine PDF dieser Blätter, wobei Folien und Text als Vektoren erhalten bleiben."
       ]
     }
   ],
   "faq": [
     {
       "q": "Kann ich nur eine Folie exportieren?",
-      "a": "Ja. Gehe zur Folie und stelle Seiten im Exportdialog auf **Aktuelle Seite**."
+      "a": "Ja. Gehen Sie zur Folie und stellen Sie Seiten im Exportdialog auf **Aktuelle Seite**."
     },
     {
       "q": "Wie verkleinere ich die PDF?",
-      "a": "Wähle vor dem Export Qualität **1x**. Die [App PDF](apps/pdf) bietet außerdem Komprimieren für eine bereits vorhandene PDF."
+      "a": "Wählen Sie vor dem Export Qualität **1x**. Die [App PDF](apps/pdf) bietet außerdem Komprimieren für eine bereits vorhandene PDF."
     }
   ],
   "related": [

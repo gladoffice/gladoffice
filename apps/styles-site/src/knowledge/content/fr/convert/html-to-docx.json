@@ -15,7 +15,7 @@
     },
     {
       "title": "Exportez en Word",
-      "text": "Choisissez Fichier › Exporter en Word… et sélectionnez l’emplacement du `.docx`."
+      "text": "Choisissez Fichier › Exporter au format Word… et sélectionnez l’emplacement du `.docx`."
     }
   ],
   "kept": [
@@ -50,7 +50,7 @@
     {
       "h2": "Modifier la page comme document",
       "paragraphs": [
-        "Vous pouvez aussi choisir Fichier › Ouvrir avec › Document. L’[application Document](apps/doc) lit la structure textuelle (titres, listes, tableaux, liens) et abandonne styles, scripts et images liées. Une page avec des cellules fusionnées ne s’ouvre pas ainsi : utilisez Exporter en Word."
+        "Vous pouvez aussi choisir Fichier › Ouvrir avec › Document. L’[application Document](apps/doc) lit la structure textuelle (titres, listes, tableaux, liens) et abandonne styles, scripts et images liées. Une page avec des cellules fusionnées ne s’ouvre pas ainsi : utilisez Exporter au format Word."
       ]
     }
   ],

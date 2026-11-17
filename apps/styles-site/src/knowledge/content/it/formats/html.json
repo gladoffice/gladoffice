@@ -47,7 +47,7 @@
           "text": "I link nell'anteprima non si aprono. Quelli a un punto della stessa pagina (`#…`) continuano a scorrere."
         },
         {
-          "text": "File › Esporta in Word… converte il layout in `.docx`: titoli, paragrafi, elenchi e tabelle diventano contenuti Word e ciò che Word non può rappresentare, come le sfumature, diventa immagine."
+          "text": "File › Esporta come Word… converte il layout in `.docx`: titoli, paragrafi, elenchi e tabelle diventano contenuti Word e ciò che Word non può rappresentare, come le sfumature, diventa immagine."
         },
         {
           "text": "File › Stampa stampa la pagina renderizzata e la finestra di stampa del browser può salvarla in PDF."

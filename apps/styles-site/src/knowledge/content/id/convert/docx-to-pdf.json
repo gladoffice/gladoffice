@@ -6,16 +6,16 @@
   "app": "doc",
   "why": {
     "h2": "Mengapa mengirim PDF alih-alih berkas Word?",
-    "text": "Dokumen Word bisa terlihat berbeda di komputer orang lain: font yang hilang, versi Word lain, atau aplikasi ponsel menggeser baris dan halaman. PDF menetapkan setiap halaman, sehingga CV, faktur, atau kontrak diterima persis seperti yang kamu buat. PDF juga terbuka di mana saja tanpa Word, lebih sulit berubah tanpa sengaja, dan diminta oleh banyak formulir lamaran, pengadilan, serta percetakan."
+    "text": "Dokumen Word bisa terlihat berbeda di komputer orang lain: font yang hilang, versi Word lain, atau aplikasi ponsel menggeser baris dan halaman. PDF menetapkan setiap halaman, sehingga CV, faktur, atau kontrak diterima persis seperti yang Anda buat. PDF juga terbuka di mana saja tanpa Word, lebih sulit berubah tanpa sengaja, dan diminta oleh banyak formulir lamaran, pengadilan, serta percetakan."
   },
   "steps": [
     {
-      "title": "Buka dokumen Word kamu",
-      "text": "Tekan **Buka Dokumen** di halaman ini, lalu pilih **Berkas › Buka**, atau jatuhkan berkas `.docx` ke halaman. Dokumen terbuka dengan tata letak halaman sesuai hasil cetak. Lakukan perubahan terakhir sekarang."
+      "title": "Buka dokumen Word Anda",
+      "text": "Tekan **Buka Dokumen** di halaman ini, lalu pilih **File › Buka…**, atau jatuhkan berkas `.docx` ke halaman. Dokumen terbuka dengan tata letak halaman sesuai hasil cetak. Lakukan perubahan terakhir sekarang."
     },
     {
       "title": "Ekspor sebagai PDF",
-      "text": "Pilih **Berkas › Ekspor PDF**. GladOffice menata setiap halaman dan menulis PDF; dokumen 40 halaman memerlukan beberapa detik di komputer baru."
+      "text": "Pilih **File › Ekspor PDF**. GladOffice menata setiap halaman dan menulis PDF; dokumen 40 halaman memerlukan beberapa detik di komputer baru."
     },
     {
       "title": "Simpan PDF",
@@ -57,7 +57,7 @@
     {
       "h2": "Beberapa dokumen menjadi satu PDF",
       "paragraphs": [
-        "Pakai **Gabungkan berkas** di [aplikasi PDF](apps/pdf): tambahkan berkas Word, PDF, gambar, spreadsheet, dan slide, atur urutannya, lalu buat satu PDF."
+        "Pakai **Gabung file** di [aplikasi PDF](apps/pdf): tambahkan berkas Word, PDF, gambar, spreadsheet, dan slide, atur urutannya, lalu buat satu PDF."
       ]
     }
   ],
@@ -68,7 +68,7 @@
     },
     {
       "q": "Apakah font saya akan terlihat benar?",
-      "a": "Untuk font Microsoft umum, GladOffice memakai font gratis dengan lebar huruf sama (misalnya Carlito untuk Calibri), sehingga pemisah baris dan halaman berada di tempat yang sama. Font yang tidak dimiliki salinannya diganti dengan font serupa, dan ekspor memberi tahu yang mana. Di Chrome dan Edge, kamu bisa mengizinkan GladOffice memakai font yang terinstal di komputer."
+      "a": "Untuk font Microsoft umum, GladOffice memakai font gratis dengan lebar huruf sama (misalnya Carlito untuk Calibri), sehingga pemisah baris dan halaman berada di tempat yang sama. Font yang tidak dimiliki salinannya diganti dengan font serupa, dan ekspor memberi tahu yang mana. Di Chrome dan Edge, Anda bisa mengizinkan GladOffice memakai font yang terinstal di komputer."
     }
   ],
   "related": [

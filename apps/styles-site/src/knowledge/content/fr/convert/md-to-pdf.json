@@ -1,6 +1,6 @@
 {
   "title": "Convertir Markdown en PDF, texte recherchable | GladOffice",
-  "description": "Transformez un Markdown (.md) en PDF paginé avec texte sélectionnable, tableaux et liens sur votre appareil. Gratuit, dans votre navigateur, sans compte.",
+  "description": "Transformez un Markdown (.md) en PDF paginé avec texte sélectionnable, tableaux et liens sur votre appareil. Gratuit, sans envoi ni compte.",
   "h1": "Convertir Markdown en PDF",
   "lead": "Ouvrez un `.md` comme document et exportez-le en PDF avec du véritable texte recherchable.",
   "app": "doc",
@@ -54,8 +54,8 @@
     {
       "h2": "Autres façons de créer un PDF depuis Markdown",
       "paragraphs": [
-        "Dans l’[application Code et texte](apps/text), Fichier › Imprimer imprime l’aperçu Markdown rendu, avec formules et schémas. La boîte d’impression du navigateur permet de l’enregistrer en PDF.",
-        "L’[application PDF](apps/pdf) accepte aussi le Markdown dans Accueil › Combiner des fichiers, pratique pour le réunir avec d’autres fichiers. Elle dessine chaque page comme image : le texte n’y est pas sélectionnable."
+        "Dans l’[application Code et texte](apps/text), Fichier › Imprimer… imprime l’aperçu Markdown rendu, avec formules et schémas. La boîte d’impression du navigateur permet de l’enregistrer en PDF.",
+        "L’[application PDF](apps/pdf) accepte aussi le Markdown dans Accueil › Combiner, pratique pour le réunir avec d’autres fichiers. Elle dessine chaque page comme image : le texte n’y est pas sélectionnable."
       ]
     }
   ],

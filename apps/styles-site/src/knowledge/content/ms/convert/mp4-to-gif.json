@@ -19,11 +19,11 @@
     },
     {
       "title": "Tandai bahagian",
-      "text": "Tekan **Tetapkan mula**, beralih ke tempat klip berakhir dan tekan **Tetapkan akhir**. Bahagian itu dipaparkan pada garis masa."
+      "text": "Tekan **Tetapkan permulaan**, beralih ke tempat klip berakhir dan tekan **Tetapkan pengakhiran**. Bahagian itu dipaparkan pada garis masa."
     },
     {
       "title": "Simpan sebagai GIF",
-      "text": "Pilih Fail › Simpan Sebagai, pilih **GIF Beranimasi (.gif)** dalam Simpan sebagai jenis, dan pilih tempat untuk menyimpan."
+      "text": "Pilih Fail › Simpan Sebagai…, pilih **GIF Animasi (.gif)** dalam Simpan sebagai jenis, dan pilih tempat untuk menyimpan."
     }
   ],
   "kept": [
@@ -71,7 +71,7 @@
   "faq": [
     {
       "q": "Adakah setiap pelayar menghasilkan GIF?",
-      "a": "Ya, setiap pelayar yang boleh memainkan MP4. GIF ditulis oleh pengekod kecil yang disertakan dengan GladOffice, bukan oleh pelayar anda, jadi GIF Beranimasi sentiasa ada dalam Simpan Sebagai."
+      "a": "Ya, setiap pelayar yang boleh memainkan MP4. GIF ditulis oleh pengekod kecil yang disertakan dengan GladOffice, bukan oleh pelayar anda, jadi GIF Animasi sentiasa ada dalam Simpan Sebagai."
     }
   ],
   "related": [

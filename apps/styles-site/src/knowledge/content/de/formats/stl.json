@@ -1,6 +1,6 @@
 {
   "title": "STL-Datei: Bedeutung, Anzeigen und Umwandeln | GladOffice",
-  "description": "STL ist das 3D-Druckformat: ein Dreiecksnetz ohne Farben oder Einheiten. Prüfe Größe und Dreiecke im Browser und wandle STL in GLB oder OBJ um.",
+  "description": "STL ist das 3D-Druckformat: ein Dreiecksnetz ohne Farben oder Einheiten. Prüfen Sie Größe und Dreiecke im Browser und wandeln Sie STL in GLB oder OBJ um.",
   "h1": "STL",
   "name": "Stereolithografie",
   "lead": "STL beschreibt die Oberfläche eines Objekts als Dreiecksnetz. Slicer für 3D-Drucker und die meisten CAD-Programme lesen es.",
@@ -27,14 +27,14 @@
       "h2": "Was enthalten ist",
       "paragraphs": [
         "Eine STL ist eine Dreiecksliste. Jedes Dreieck hat drei Eckpunkte und eine Normale für die Ausrichtung der Fläche. Eine binäre STL beginnt mit einem 80-Byte-Header und der Dreieckszahl; eine Text-STL schreibt dieselben Daten als `facet`- und `vertex`-Zeilen aus.",
-        "STL kennt weder Einheiten, Farben (außer bei wenigen Binärvarianten), Texturen noch Bauteile. Ein Slicer versteht die Zahlen als Millimeter, sofern du nichts anderes angibst."
+        "STL kennt weder Einheiten, Farben (außer bei wenigen Binärvarianten), Texturen noch Bauteile. Ein Slicer versteht die Zahlen als Millimeter, sofern Sie nichts anderes angeben."
       ]
     },
     {
       "h2": "STL in GladOffice",
       "paragraphs": [
         "Die [App 3D-Modell](apps/model) öffnet binäre und textbasierte STL-Dateien. Sie zeigt das Netz neutral grau und beidseitig beleuchtet oder mit enthaltenen Farben einer binären STL, dazu Breite, Höhe, Tiefe, Dreiecke und Vertices.",
-        "Datei › Speichern unter schreibt STL, GLB oder OBJ. Eine von der App geschriebene STL ist immer binär. Eine aus STL erstellte GLB erhält das einfache graue Material der Anzeige."
+        "Datei › Speichern unter… schreibt STL, GLB oder OBJ. Eine von der App geschriebene STL ist immer binär. Eine aus STL erstellte GLB erhält das einfache graue Material der Anzeige."
       ]
     }
   ],
@@ -93,7 +93,7 @@
     },
     {
       "q": "Warum ist meine STL riesig, wenn ich sie anderswo als GLB öffne?",
-      "a": "STL-Zahlen sind meist Millimeter, glTF liest sie als Meter. Die App skaliert nicht um, daher wird aus einem 100-mm-Bauteil eines von 100 m. Skaliere es im anderen Programm mit 0,001."
+      "a": "STL-Zahlen sind meist Millimeter, glTF liest sie als Meter. Die App skaliert nicht um, daher wird aus einem 100-mm-Bauteil eines von 100 m. Skalieren Sie es im anderen Programm mit 0,001."
     }
   ],
   "related": [

@@ -1,8 +1,8 @@
 {
   "title": "CBZ na EPUB zdarma, komiksy s pevným rozložením | GladOffice",
-  "description": "Převeď komiksy CBZ na EPUB s pevným rozložením v prohlížeči: obrázek na stránku, beze změn, první jako obálka. Zdarma, bez nahrávání a účtu.",
+  "description": "Převeďte komiksy CBZ na EPUB s pevným rozložením v prohlížeči: obrázek na stránku, beze změn, první jako obálka. Zdarma, bez nahrávání a účtu.",
   "h1": "Převod CBZ na EPUB",
-  "lead": "Převeď komiks CBZ na EPUB s pevným rozložením pro čtečky a aplikace, které čtou EPUB, ale ne CBZ. Každý obrázek se stane jednou stránkou.",
+  "lead": "Převeďte komiks CBZ na EPUB s pevným rozložením pro čtečky a aplikace, které čtou EPUB, ale ne CBZ. Každý obrázek se stane jednou stránkou.",
   "app": "ebook",
   "why": {
     "h2": "Proč převádět CBZ na EPUB",
@@ -10,16 +10,16 @@
   },
   "steps": [
     {
-      "title": "Vyber CBZ",
-      "text": "Stiskni **Otevřít E-knihu** na této stránce a vyber `.cbz`, nebo jej přetáhni do okna GladOffice."
+      "title": "Vyberte CBZ",
+      "text": "Stiskněte **Otevřít E-knihu** na této stránce a vyberte `.cbz`, nebo jej přetáhněte do okna GladOffice."
     },
     {
-      "title": "Ulož jako EPUB",
-      "text": "Zvol Soubor › Uložit jako a vyber **E-kniha EPUB (.epub)**."
+      "title": "Uložte jako EPUB",
+      "text": "Zvolte Soubor › Uložit jako… a vyberte **E-kniha EPUB (.epub)**."
     },
     {
-      "title": "Vyber místo uložení",
-      "text": "Ulož EPUB."
+      "title": "Vyberte místo uložení",
+      "text": "Uložte EPUB."
     }
   ],
   "kept": [

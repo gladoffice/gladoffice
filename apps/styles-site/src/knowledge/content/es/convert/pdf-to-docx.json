@@ -66,7 +66,7 @@
     {
       "h2": "PDF escaneados",
       "paragraphs": [
-        "A Word encuentra páginas con imagen pero sin texto y ejecuta OCR en una copia temporal antes de crear Word. Lee inglés y el idioma de la interfaz. Para otro idioma, ejecuta primero Convertir › Reconocer texto y elígelo allí; las páginas que ya tienen texto quedan como están.",
+        "A Word encuentra páginas con imagen pero sin texto y ejecuta OCR en una copia temporal antes de crear el archivo Word. Lee inglés y el idioma de la interfaz. Para otro idioma, ejecuta primero Convertir › Reconocer texto y elígelo allí; las páginas que ya tienen texto quedan como están.",
         "Una página donde OCR no encuentre palabras conserva su imagen. Los datos OCR proceden del propio sitio de GladOffice y solo se cargan si una página los necesita."
       ]
     }

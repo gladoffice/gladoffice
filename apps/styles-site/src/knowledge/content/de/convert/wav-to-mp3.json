@@ -1,8 +1,8 @@
 {
   "title": "WAV kostenlos im Browser in MP3 umwandeln | GladOffice",
-  "description": "Wandle WAV auf deinem Gerät in MP3 um: Stereo, 192 kbit/s, Abtastrate bleibt erhalten. Kostenlos, ohne Upload oder Konto. Anleitung, Änderungen und Antworten.",
+  "description": "Wandeln Sie WAV lokal in MP3 um: Stereo, 192 kbit/s, Abtastrate bleibt erhalten. Kostenlos, ohne Upload oder Konto. Anleitung,",
   "h1": "WAV in MP3 umwandeln",
-  "lead": "Verkleinere eine große WAV-Aufnahme so weit, dass du sie versenden oder online stellen kannst.",
+  "lead": "Verkleinern Sie eine große WAV-Aufnahme so weit, dass Sie sie versenden oder online stellen können.",
   "app": "audio",
   "why": {
     "h2": "Warum WAV in MP3 umwandeln?",
@@ -10,12 +10,12 @@
   },
   "steps": [
     {
-      "title": "Deine WAV-Datei öffnen",
-      "text": "Drücke auf dieser Seite **Audio öffnen**, wähle Datei › Öffnen… und die `.wav`-Datei."
+      "title": "Ihre WAV-Datei öffnen",
+      "text": "Drücken Sie auf dieser Seite **Audio öffnen**, wählen Sie Datei › Öffnen… und die `.wav`-Datei."
     },
     {
       "title": "Als MP3 speichern",
-      "text": "Wähle Datei › Speichern unter, unter Dateityp **MP3-Audio (.mp3)** und speichere."
+      "text": "Wählen Sie Datei › Speichern unter…, unter Dateityp **MP3-Audio (.mp3)** und speichern Sie."
     }
   ],
   "kept": [
@@ -29,7 +29,7 @@
       "text": "Beide Kanäle einer Stereo-WAV."
     },
     {
-      "text": "Deine Bearbeitungen: Die gespeicherte MP3 ist die Mischung aller Spuren mit Lautstärke, Stummschaltung und Solo."
+      "text": "Ihre Bearbeitungen: Die gespeicherte MP3 ist die Mischung aller Spuren mit Lautstärke, Stummschaltung und Solo."
     }
   ],
   "changes": [
@@ -71,7 +71,7 @@
   "faq": [
     {
       "q": "Kann ich mehrere WAV-Dateien zu einer MP3 zusammenfügen?",
-      "a": "Ja. Öffne die erste Datei, drücke Zusammenfügen, um jede weitere am Ende anzuhängen, und speichere dann als MP3."
+      "a": "Ja. Öffnen Sie die erste Datei, drücken Sie Zusammenfügen, um jede weitere am Ende anzuhängen, und speichern Sie dann als MP3."
     }
   ]
 }

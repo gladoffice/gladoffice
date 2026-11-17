@@ -1,8 +1,8 @@
 {
   "title": "HTML kostenlos in Markdown umwandeln, ohne Abruf | GladOffice",
-  "description": "Wandle HTML in Markdown um: Überschriften, Listen, Links und Tabellen bleiben, Stile und Skripte entfallen. Kostenlos im Browser, ohne externe Abrufe.",
+  "description": "Wandeln Sie HTML in Markdown um: Überschriften, Listen, Links und Tabellen bleiben, Stile und Skripte entfallen. Kostenlos im Browser, ohne externe Abrufe.",
   "h1": "HTML in Markdown umwandeln",
-  "lead": "Wandle eine gespeicherte Webseite oder einen HTML-Export in Markdown für Notizen, Dokumentation oder statische Websites um. Skripte laufen nie; referenzierte Inhalte werden nicht abgerufen.",
+  "lead": "Wandeln Sie eine gespeicherte Webseite oder einen HTML-Export in Markdown für Notizen, Dokumentation oder statische Websites um. Skripte laufen nie; referenzierte Inhalte werden nicht abgerufen.",
   "app": "doc",
   "why": {
     "h2": "Warum HTML in Markdown umwandeln",
@@ -11,15 +11,15 @@
   "steps": [
     {
       "title": "HTML-Datei öffnen",
-      "text": "Ziehe `.html` auf das GladOffice-Fenster oder wähle Datei › Öffnen…. Die Datei öffnet sich in Code & Text mit ihrem Quelltext."
+      "text": "Ziehen Sie `.html` auf das GladOffice-Fenster oder wählen Sie Datei › Öffnen…. Die Datei öffnet sich in Code & Text mit ihrem Quelltext."
     },
     {
       "title": "In der Dokument-App öffnen",
-      "text": "Wähle Datei › Öffnen mit › Dokument. Die Seite öffnet sich erneut als Dokument."
+      "text": "Wählen Sie Datei › Öffnen mit › Dokument. Die Seite öffnet sich erneut als Dokument."
     },
     {
       "title": "Als Markdown speichern",
-      "text": "Wähle Datei › Speichern unter… und **Markdown (.md)** in der Dateitypliste."
+      "text": "Wählen Sie Datei › Speichern unter… und **Markdown (.md)** in der Dateitypliste."
     },
     {
       "title": "Speicherort wählen",
@@ -58,14 +58,14 @@
     {
       "h2": "Tabellen mit verbundenen Zellen",
       "paragraphs": [
-        "Markdown-Tabellen haben keine verbundenen Zellen. Seiten mit `colspan` oder `rowspan` öffnen sich nicht in der Dokument-App und lassen sich so nicht umwandeln. Entferne verbundene Zellen zuerst in Code & Text oder teile die Tabelle in einfachere Tabellen auf."
+        "Markdown-Tabellen haben keine verbundenen Zellen. Seiten mit `colspan` oder `rowspan` öffnen sich nicht in der Dokument-App und lassen sich so nicht umwandeln. Entfernen Sie verbundene Zellen zuerst in Code & Text oder teilen Sie die Tabelle in einfachere Tabellen auf."
       ]
     }
   ],
   "faq": [
     {
       "q": "Kann ich eine Webseite über ihre Adresse umwandeln?",
-      "a": "Nein. Speichere sie zuerst im Browser als `.html`-Datei und öffne diese."
+      "a": "Nein. Speichern Sie sie zuerst im Browser als `.html`-Datei und öffnen Sie diese."
     },
     {
       "q": "Warum öffnet meine HTML-Datei nicht in der Dokument-App?",

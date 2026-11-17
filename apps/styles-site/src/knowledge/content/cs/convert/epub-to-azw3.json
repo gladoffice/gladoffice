@@ -1,8 +1,8 @@
 {
   "title": "EPUB na AZW3 pro Kindle zdarma, bez nahrávání | GladOffice",
-  "description": "Převeď EPUB na AZW3 v prohlížeči a zkopíruj kabelem do Kindle. Zdarma, bez nahrávání a účtu. Kapitoly, obsah a obálka zůstanou.",
+  "description": "Převeďte EPUB na AZW3 v prohlížeči a zkopírujte kabelem do Kindle. Zdarma, bez nahrávání a účtu. Kapitoly, obsah a obálka zůstanou.",
   "h1": "Převod EPUB na AZW3 pro Kindle",
-  "lead": "Převeď EPUB na AZW3, který Kindle otevře po zkopírování kabelem.",
+  "lead": "Převeďte EPUB na AZW3, který Kindle otevře po zkopírování kabelem.",
   "app": "ebook",
   "why": {
     "h2": "Proč převádět EPUB na AZW3",
@@ -10,16 +10,16 @@
   },
   "steps": [
     {
-      "title": "Vyber EPUB",
-      "text": "Stiskni **Otevřít E-knihu** na této stránce a vyber `.epub`, nebo jej přetáhni do okna GladOffice. Kniha se otevře ke čtení."
+      "title": "Vyberte EPUB",
+      "text": "Stiskněte **Otevřít E-knihu** na této stránce a vyberte `.epub`, nebo jej přetáhněte do okna GladOffice. Kniha se otevře ke čtení."
     },
     {
-      "title": "Ulož jako AZW3",
-      "text": "Zvol Soubor › Uložit jako a vyber **E-kniha Kindle (.azw3)**."
+      "title": "Uložte jako AZW3",
+      "text": "Zvolte Soubor › Uložit jako… a vyberte **E-kniha Kindle (.azw3)**."
     },
     {
-      "title": "Zkopíruj do Kindle",
-      "text": "Ulož soubor, připoj Kindle k počítači přes USB a zkopíruj do něj `.azw3`."
+      "title": "Zkopírujte do Kindle",
+      "text": "Uložte soubor, připojte Kindle k počítači přes USB a zkopírujte do něj `.azw3`."
     }
   ],
   "kept": [

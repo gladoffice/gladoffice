@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Open je Markdown-bestand",
-      "text": "Sleep het `.md`-bestand naar het GladOffice-venster of kies Bestand › Openen…. Het opent in de app Code & tekst, die de bron toont."
+      "text": "Sleep het `.md`-bestand naar het GladOffice-venster of kies Bestand › Openen…. Het opent in de app Code en tekst, die de bron toont."
     },
     {
       "title": "Schakel naar de app Document",
@@ -58,14 +58,14 @@
     {
       "h2": "Andere manieren om Markdown te delen",
       "paragraphs": [
-        "Druk het voorbeeld af naar PDF om het uiterlijk te behouden: kies in Code & tekst Bestand › Afdrukken. Gebruik voor Word Bestand › Als Word exporteren ([Markdown naar DOCX](convert/md-to-docx)). Gebruik voor een e-book Bestand › Als EPUB exporteren ([Markdown naar EPUB](convert/md-to-epub))."
+        "Druk het voorbeeld af naar PDF om het uiterlijk te behouden: kies in Code en tekst Bestand › Afdrukken…. Gebruik voor Word Bestand › Exporteren als Word ([Markdown naar DOCX](convert/md-to-docx)). Gebruik voor een e-book Bestand › Exporteren als EPUB ([Markdown naar EPUB](convert/md-to-epub))."
       ]
     }
   ],
   "faq": [
     {
       "q": "Waarom schakelt het naar de app Document?",
-      "a": "De app Code & tekst bewerkt de Markdown-bron en schrijft daar geen HTML van. De app Document leest Markdown als document en slaat die op in andere formaten, waaronder HTML."
+      "a": "De app Code en tekst bewerkt de Markdown-bron en schrijft daar geen HTML van. De app Document leest Markdown als document en slaat die op in andere formaten, waaronder HTML."
     }
   ],
   "related": [

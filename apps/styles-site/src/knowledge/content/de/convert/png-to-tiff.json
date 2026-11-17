@@ -1,8 +1,8 @@
 {
   "title": "PNG kostenlos und verlustfrei in TIFF umwandeln | GladOffice",
-  "description": "Wandle PNG auf deinem Gerät in unkomprimiertes TIFF für Druck und Archive um. Verlustfrei, mit Transparenz, ohne Upload oder Konto. Dateigröße und Antworten.",
+  "description": "Wandeln Sie PNG lokal in unkomprimiertes TIFF für Druck und Archive um. Verlustfrei, mit Transparenz, ohne Upload oder Konto. Dateigröße und Antworten.",
   "h1": "PNG in TIFF umwandeln",
-  "lead": "Erstelle eine TIFF aus einer PNG, wenn eine Druckerei, ein Verlag oder ein Archiv TIFF verlangt. Die App Bild schreibt sie verlustfrei.",
+  "lead": "Erstellen Sie eine TIFF aus einer PNG, wenn eine Druckerei, ein Verlag oder ein Archiv TIFF verlangt. Die App Bild schreibt sie verlustfrei.",
   "app": "image",
   "why": {
     "h2": "Warum PNG in TIFF umwandeln?",
@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Die PNG öffnen",
-      "text": "Drücke auf dieser Seite **Bild öffnen**, wähle Datei › Öffnen… und die `.png`-Datei."
+      "text": "Drücken Sie auf dieser Seite **Bild öffnen**, wählen Sie Datei › Öffnen… und die `.png`-Datei."
     },
     {
       "title": "Als TIFF speichern",
-      "text": "Wähle Datei › Speichern unter…, unter **Dateityp** **TIFF-Bild (.tif)** und den Speicherort. Das TIFF-Modul wird beim ersten Mal geladen."
+      "text": "Wählen Sie Datei › Speichern unter…, unter **Dateityp** **TIFF-Bild (.tif)** und den Speicherort. Das TIFF-Modul wird beim ersten Mal geladen."
     }
   ],
   "kept": [
@@ -34,17 +34,17 @@
       "text": "Die Datei wird mit 8 Bit pro Kanal geschrieben; eine 16-Bit-PNG wird auf 8 Bit reduziert."
     },
     {
-      "text": "Ebenen werden zu einem Bild zusammengefügt. Verwende PSD, um sie zu behalten."
+      "text": "Ebenen werden zu einem Bild zusammengefügt. Verwenden Sie PSD, um sie zu behalten."
     },
     {
-      "text": "In der TIFF stehen immer 72 dpi, unabhängig von der PNG; stelle die Druckgröße in deinem Druck- oder Layoutprogramm ein."
+      "text": "In der TIFF stehen immer 72 dpi, unabhängig von der PNG; stellen Sie die Druckgröße in Ihrem Druck- oder Layoutprogramm ein."
     }
   ],
   "sections": [
     {
       "h2": "Farbmodus für den Druck",
       "paragraphs": [
-        "Die TIFF ist RGB mit Transparenz. Manche Druckereien verlangen CMYK; die App Bild schreibt kein CMYK, daher wandelt die Druckerei oder dein Layoutprogramm die Farben um."
+        "Die TIFF ist RGB mit Transparenz. Manche Druckereien verlangen CMYK; die App Bild schreibt kein CMYK, daher wandelt die Druckerei oder Ihr Layoutprogramm die Farben um."
       ]
     }
   ],

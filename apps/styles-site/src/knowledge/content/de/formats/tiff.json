@@ -1,6 +1,6 @@
 {
   "title": "TIFF-Datei: Bedeutung, Öffnen und Umwandeln | GladOffice",
-  "description": "TIFF ist das flexible Bildformat für Scanner, Druck und Archive. Erfahre mehr und öffne, bearbeite oder konvertiere TIFF kostenlos in jedem Browser ohne Upload.",
+  "description": "TIFF ist das flexible Bildformat für Scanner, Druck und Archive. Mehr erfahren, TIFF gratis in jedem Browser ohne Upload öffnen, bearbeiten oder konvertieren.",
   "h1": "TIFF",
   "name": "Tagged Image File Format",
   "lead": "TIFF ist ein Bildformat für Scanner, Drucker, Verlage und Archive. Eine Datei kann mehrere Seiten enthalten und jedes Detail bewahren.",
@@ -56,7 +56,7 @@
       "h2": "Was die App Bild mit TIFF macht",
       "paragraphs": [
         "Die App Bild liest TIFF mit einem eigenen Leser, der beim ersten Öffnen von GladOffices Website geladen wird. Deshalb öffnet TIFF in jedem Browser, komprimiert oder nicht. Bei mehreren Seiten wird nur die größte geöffnet; die anderen nicht. Der Editor arbeitet mit 8 Bit pro Kanal.",
-        "Speichern als TIFF schreibt ein unkomprimiertes RGBA-Bild mit Transparenz. Jeder Pixel bleibt erhalten, die Dateien werden aber groß: Ein Bild mit 4000 × 3000 px benötigt etwa 48 MB. Speichere als PNG für eine viel kleinere verlustfreie Datei."
+        "Speichern als TIFF schreibt ein unkomprimiertes RGBA-Bild mit Transparenz. Jeder Pixel bleibt erhalten, die Dateien werden aber groß: Ein Bild mit 4000 × 3000 px benötigt etwa 48 MB. Speichern Sie als PNG für eine viel kleinere verlustfreie Datei."
       ]
     }
   ],
@@ -111,7 +111,7 @@
     },
     {
       "q": "Kann ich TIFF-Dateien direkt von meinem Computer öffnen?",
-      "a": "Ja. Ist GladOffice als Web-App installiert, lassen sich `.tif`- und `.tiff`-Dateien aus dem Dateimanager deines Systems damit öffnen."
+      "a": "Ja. Ist GladOffice als Web-App installiert, lassen sich `.tif`- und `.tiff`-Dateien aus dem Dateimanager Ihres Systems damit öffnen."
     }
   ],
   "related": [

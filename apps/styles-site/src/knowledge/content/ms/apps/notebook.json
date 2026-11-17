@@ -59,7 +59,7 @@
     {
       "glyph": "globe",
       "title": "Simpan sebagai satu halaman web",
-      "text": "Fail › Simpan Sebagai › Halaman Web menulis satu fail HTML dengan imej di dalamnya. Ia tidak memuatkan apa-apa dari luar dan tidak menjalankan skrip."
+      "text": "Fail › Simpan Sebagai… › Halaman Web menulis satu fail HTML dengan imej di dalamnya. Ia tidak memuatkan apa-apa dari luar dan tidak menjalankan skrip."
     },
     {
       "glyph": "file-down",
@@ -76,7 +76,7 @@
     {
       "h2": "Membuka fail buku nota",
       "paragraphs": [
-        "Lepaskan fail `.ipynb` pada tetingkap GladOffice atau pilih Fail › Buka. Fail terus masuk ke aplikasi Buku Nota. Anda juga boleh memilih **Pemapar lain** pada halaman Utama, kemudian **Buku Nota**."
+        "Lepaskan fail `.ipynb` pada tetingkap GladOffice atau pilih Fail › Buka…. Fail terus masuk ke aplikasi Buku nota. Anda juga boleh memilih **Pemapar lain** pada halaman utama, kemudian **Buku nota**."
       ]
     },
     {

@@ -1,8 +1,8 @@
 {
   "title": "WebP do PDF zdarma v prohlížeči, bez nahrávání | GladOffice",
-  "description": "Převeď WebP uložené z webu na PDF na svém zařízení. Obrázek na stránku, bez další komprese, vlastní rozměry nebo A4 či Letter. Zdarma, bez nahrávání.",
+  "description": "Převeďte WebP uložené z webu na PDF na svém zařízení. Obrázek na stránku, bez další komprese, vlastní rozměry nebo A4 či Letter. Zdarma, bez nahrávání.",
   "h1": "Převést WebP do PDF",
-  "lead": "Vlož obrázky WebP, například uložené z webových stránek, do PDF pro tisk, odeslání či nahrání.",
+  "lead": "Vložte obrázky WebP, například uložené z webových stránek, do PDF pro tisk, odeslání či nahrání.",
   "app": "pdf",
   "why": {
     "h2": "Proč převést WebP do PDF",
@@ -10,20 +10,20 @@
   },
   "steps": [
     {
-      "title": "Otevři Sloučit soubory",
-      "text": "Stiskni **Otevřít PDF** na této stránce a zvol Domů › Sloučit soubory. Otevře se dialog Sloučit soubory do PDF. Pokud otevřené PDF nechceš, odeber je ze seznamu."
+      "title": "Otevřete Sloučit soubory",
+      "text": "Stiskněte **Otevřít PDF** na této stránce a zvolte Domů › Sloučit soubory. Otevře se dialog Sloučit soubory do PDF. Pokud otevřené PDF nechcete, odeberte je ze seznamu."
     },
     {
-      "title": "Přidej soubory WebP",
-      "text": "Stiskni **Přidat soubory…** nebo přetáhni soubory `.webp` do dialogu. Přetáhni řádky do požadovaného pořadí."
+      "title": "Přidejte soubory WebP",
+      "text": "Stiskněte **Přidat soubory…** nebo přetáhněte soubory `.webp` do dialogu. Přetáhněte řádky do požadovaného pořadí."
     },
     {
-      "title": "Zvol velikost stránky",
-      "text": "V části Obrázky zvol **Přizpůsobit obrázku**, **A4** nebo **Letter**."
+      "title": "Zvolte velikost stránky",
+      "text": "V části Obrázky zvolte **Přizpůsobit obrázku**, **A4** nebo **Letter**."
     },
     {
-      "title": "Vytvoř a ulož",
-      "text": "Stiskni **Vytvořit PDF** a v nové kartě zvol Soubor › Uložit."
+      "title": "Vytvořte a uložte",
+      "text": "Stiskněte **Vytvořit PDF** a v nové kartě zvolte Soubor › Uložit."
     }
   ],
   "kept": [
@@ -54,7 +54,7 @@
       "a": "Současné verze Chrome, Edge, Firefox i Safari dekódují WebP, takže převod funguje ve všech."
     },
     {
-      "q": "Můžu spojit WebP s JPG a PNG v jednom PDF?",
+      "q": "Mohu spojit WebP s JPG a PNG v jednom PDF?",
       "a": "Ano. Dialog Sloučit soubory přijímá obrázky PNG, JPEG, GIF, BMP a WebP společně s PDF a soubory Office."
     }
   ],

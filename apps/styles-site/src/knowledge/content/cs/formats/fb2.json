@@ -1,6 +1,6 @@
 {
   "title": "Soubor FB2: co to je, otevření a převod | GladOffice",
-  "description": "FB2 (FictionBook) je formát e-knih XML běžný v Rusku a východní Evropě. Čti FB2 v prohlížeči a převeď ho na EPUB, AZW3, PDF či Word.",
+  "description": "FB2 (FictionBook) je formát e-knih XML běžný v Rusku a východní Evropě. Čtěte FB2 v prohlížeči a převeďte ho na EPUB, AZW3, PDF či Word.",
   "h1": "FB2",
   "name": "FictionBook 2",
   "lead": "FB2 je formát e-knih zapsaný jako jeden soubor XML s obrázky uloženými uvnitř. Je rozšířený u ruských a dalších východoevropských knih.",
@@ -41,10 +41,10 @@
           "text": "Čte knihu v [aplikaci E-kniha](apps/ebook), i když XML deklaruje jinou kódovou stránku než UTF-8."
         },
         {
-          "text": "Ukládá ji jako EPUB, AZW3, PDF či DOCX přes Soubor › Uložit jako s názvem, autory, jazykem a obrázky uloženými v souboru."
+          "text": "Ukládá ji jako EPUB, AZW3, PDF či DOCX přes Soubor › Uložit jako… s názvem, autory, jazykem a obrázky uloženými v souboru."
         },
         {
-          "text": "Otevírá jen soubory `.fb2`. Nejprve rozbal `.fb2.zip` v [aplikaci Archiv](apps/archive); `.fbz` přejmenuj na příponu `.zip`, aby se v ní otevřel."
+          "text": "Otevírá jen soubory `.fb2`. Nejprve rozbalte `.fb2.zip` v [aplikaci Archiv](apps/archive); `.fbz` přejmenujte na příponu `.zip`, aby se v ní otevřel."
         },
         {
           "text": "GladOffice nezapisuje FB2."

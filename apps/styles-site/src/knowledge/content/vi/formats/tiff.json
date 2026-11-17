@@ -53,10 +53,10 @@
       ]
     },
     {
-      "h2": "Ứng dụng Ảnh xử lý TIFF như thế nào",
+      "h2": "Ứng dụng Hình ảnh xử lý TIFF như thế nào",
       "paragraphs": [
-        "Ứng dụng Ảnh đọc TIFF bằng bộ đọc riêng, được tải từ trang GladOffice lần đầu mở tệp, nên TIFF mở được trong mọi trình duyệt dù có nén hay không. Tệp nhiều trang mở ở trang lớn nhất; các trang khác không được mở. Trình chỉnh sửa làm việc ở 8 bit mỗi kênh.",
-        "Lưu thành TIFF ghi một ảnh RGBA không nén có độ trong suốt. Cách này giữ mọi pixel nhưng tạo tệp lớn: ảnh 4000 × 3000 px khoảng 48 MB. Lưu thành PNG để có tệp không mất dữ liệu nhỏ hơn nhiều."
+        "Ứng dụng Hình ảnh đọc TIFF bằng bộ đọc riêng, được tải từ trang GladOffice lần đầu mở tệp, nên TIFF mở được trong mọi trình duyệt dù có nén hay không. Tệp nhiều trang mở ở trang lớn nhất; các trang khác không được mở. Trình chỉnh sửa làm việc ở 8 bit mỗi kênh.",
+        "Lưu dưới dạng TIFF ghi một ảnh RGBA không nén có độ trong suốt. Cách này giữ mọi pixel nhưng tạo tệp lớn: ảnh 4000 × 3000 px khoảng 48 MB. Lưu dưới dạng PNG để có tệp không mất dữ liệu nhỏ hơn nhiều."
       ]
     }
   ],
@@ -103,10 +103,10 @@
   "faq": [
     {
       "q": "TIF có giống TIFF không?",
-      "a": "Có. `.tif` và `.tiff` là hai cách viết của cùng định dạng; ứng dụng Ảnh mở được cả hai. Ảnh lưu thành TIFF từ định dạng khác nhận đuôi `.tif`."
+      "a": "Có. `.tif` và `.tiff` là hai cách viết của cùng định dạng; ứng dụng Hình ảnh mở được cả hai. Ảnh lưu thành TIFF từ định dạng khác nhận đuôi `.tif`."
     },
     {
-      "q": "Ứng dụng Ảnh có giữ TIFF 16-bit hoặc CMYK không?",
+      "q": "Ứng dụng Hình ảnh có giữ TIFF 16-bit hoặc CMYK không?",
       "a": "Không. Ứng dụng làm việc bằng RGB ở 8 bit mỗi kênh nên TIFF 16-bit hoặc CMYK được chuyển đổi khi mở và lưu thành RGB 8-bit."
     },
     {

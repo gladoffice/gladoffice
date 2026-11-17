@@ -15,11 +15,11 @@
     },
     {
       "title": "Tandai bahagian jika anda mahukannya",
-      "text": "Untuk mengekalkan satu bahagian sahaja, tekan **Tetapkan mula** dan **Tetapkan akhir** pada masa yang betul. Tanpa bahagian, seluruh video disimpan."
+      "text": "Untuk mengekalkan satu bahagian sahaja, tekan **Tetapkan permulaan** dan **Tetapkan pengakhiran** pada masa yang betul. Tanpa bahagian, seluruh video disimpan."
     },
     {
       "title": "Simpan sebagai MP4",
-      "text": "Pilih Fail › Simpan Sebagai, pilih **Video MP4 (.mp4)** dalam Simpan sebagai jenis, dan pilih tempat untuk menyimpan. Tab kekal pada MOV anda."
+      "text": "Pilih Fail › Simpan Sebagai…, pilih **Video MP4 (.mp4)** dalam Simpan sebagai jenis, dan pilih tempat untuk menyimpan. Tab kekal pada MOV anda."
     }
   ],
   "kept": [
@@ -54,7 +54,7 @@
     {
       "h2": "MOV mesti boleh dimainkan dahulu",
       "paragraphs": [
-        "Aplikasi Video menukar apa yang boleh dimainkan oleh pelayar anda. MOV dengan kodek yang tidak dinyahkod oleh pelayar, seperti H.265 dalam sesetengah pelayar atau Apple ProRes, memaparkan \"Video ini tidak boleh dimainkan dalam pelayar ini\" dan tidak boleh ditukar di situ. Cuba fail yang sama dalam pelayar lain, atau pada peranti yang merakamnya."
+        "Aplikasi Video menukar apa yang boleh dimainkan oleh pelayar anda. MOV dengan kodek yang tidak dinyahkod oleh pelayar, seperti H.265 dalam sesetengah pelayar atau Apple ProRes, memaparkan \"Video ini tidak dapat dimainkan dalam pelayar ini\" dan tidak boleh ditukar di situ. Cuba fail yang sama dalam pelayar lain, atau pada peranti yang merakamnya."
       ]
     }
   ],

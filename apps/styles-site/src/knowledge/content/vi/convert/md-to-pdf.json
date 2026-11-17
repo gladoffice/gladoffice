@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Mở Markdown",
-      "text": "Bấm **Mở Tài liệu** trên trang này, rồi chọn Tệp › Mở… và chọn `.md`. Markdown mở trong Mã & Văn bản, hiển thị nguồn."
+      "text": "Bấm **Mở Tài liệu** trên trang này, rồi chọn Tệp › Mở… và chọn `.md`. Markdown mở trong Mã và văn bản, hiển thị nguồn."
     },
     {
       "title": "Sửa như tài liệu",
-      "text": "Bấm **Chỉnh sửa như tài liệu** ở dải trên tệp hoặc chọn Tệp › Mở bằng › Tài liệu. Tệp mở lại trong ứng dụng Tài liệu."
+      "text": "Bấm **Chỉnh sửa dưới dạng tài liệu** ở dải trên tệp hoặc chọn Tệp › Mở bằng › Tài liệu. Tệp mở lại trong ứng dụng Tài liệu."
     },
     {
       "title": "Xuất PDF",
@@ -54,8 +54,8 @@
     {
       "h2": "Cách khác để tạo PDF từ Markdown",
       "paragraphs": [
-        "Trong [ứng dụng Mã & Văn bản](apps/text), Tệp › In in bản xem trước Markdown đã dựng, có công thức và sơ đồ. Hộp in trình duyệt có thể lưu PDF.",
-        "[Ứng dụng PDF](apps/pdf) cũng nhận Markdown trong Trang đầu › Kết hợp tệp, tiện để ghép cùng tệp khác vào một PDF. Mỗi trang được vẽ thành ảnh nên chữ ở đó không chọn được."
+        "Trong [ứng dụng Mã và văn bản](apps/text), Tệp › In in bản xem trước Markdown đã dựng, có công thức và sơ đồ. Hộp in trình duyệt có thể lưu PDF.",
+        "[Ứng dụng PDF](apps/pdf) cũng nhận Markdown trong Trang đầu › Gộp tệp, tiện để ghép cùng tệp khác vào một PDF. Mỗi trang được vẽ thành ảnh nên chữ ở đó không chọn được."
       ]
     }
   ],

@@ -15,7 +15,7 @@
     },
     {
       "title": "Salve como JSON",
-      "text": "Escolha Arquivo › Salvar como… e selecione **JSON (.json)** na lista **Tipo**."
+      "text": "Escolha Arquivo › Salvar Como… e selecione **JSON (.json)** na lista **Salvar como tipo**."
     },
     {
       "title": "Confirme e salve",
@@ -55,7 +55,7 @@
   ],
   "faq": [
     {
-      "q": "Por que Salvar como JSON não está pronto em uma pasta de trabalho grande?",
+      "q": "Por que Salvar Como JSON não está pronto em uma pasta de trabalho grande?",
       "a": "Uma pasta de trabalho grande carrega linhas em segundo plano. Salvar como JSON espera até tudo carregar e informa se você tentar antes."
     },
     {

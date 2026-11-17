@@ -55,7 +55,7 @@
       "h2": "MP4 en GladOffice",
       "paragraphs": [
         "[Vídeo](apps/video) reproduce MP4 con el reproductor del navegador, por lo que admite los códecs que el navegador descodifique.",
-        "Guardar como MP4 requiere un codificador H.264 en el navegador. Si no existe, MP4 se omite de Archivo › Guardar como. Un MP4 escrito mediante WebCodecs lleva el índice al principio."
+        "Guardar como MP4 requiere un codificador H.264 en el navegador. Si no existe, MP4 se omite de Archivo › Guardar como…. Un MP4 escrito mediante WebCodecs lleva el índice al principio."
       ]
     }
   ],

@@ -45,7 +45,7 @@
     {
       "glyph": "film",
       "title": "Konwersja do WebM lub MP4",
-      "text": "Plik › Zapisz jako zapisuje całe wideo lub zaznaczony fragment jako WebM lub MP4."
+      "text": "Plik › Zapisz jako… zapisuje całe wideo lub zaznaczony fragment jako WebM lub MP4."
     },
     {
       "glyph": "images",
@@ -55,7 +55,7 @@
     {
       "glyph": "audio-lines",
       "title": "Wyodrębnianie dźwięku",
-      "text": "Plik › Otwórz za pomocą › Audio otwiera dźwięk wideo w [aplikacji Audio](apps/audio), gdzie możesz go edytować i zapisać jako MP3, WAV lub FLAC."
+      "text": "Plik › Otwórz w edytorze › Audio otwiera dźwięk wideo w [aplikacji Audio](apps/audio), gdzie możesz go edytować i zapisać jako MP3, WAV lub FLAC."
     }
   ],
   "sections": [
@@ -85,7 +85,7 @@
     {
       "h2": "Obsługa w przeglądarkach",
       "paragraphs": [
-        "Aplikacja Wideo odtwarza plik odtwarzaczem przeglądarki. Obsługiwane kodeki zależą od przeglądarki i urządzenia. Plik nieobsługiwany wyświetla „Tego wideo nie można odtworzyć w tej przeglądarce”. MOV z telefonu lub aparatu może używać brakującego kodeka.",
+        "Aplikacja Wideo odtwarza plik odtwarzaczem przeglądarki. Obsługiwane kodeki zależą od przeglądarki i urządzenia. Plik nieobsługiwany wyświetla „Ten film nie może być odtworzony w tej przeglądarce”. MOV z telefonu lub aparatu może używać brakującego kodeka.",
         "WebM i MP4 są zapisywane jedną z dwóch metod. Z WebCodecs konwersja odbywa się tak szybko, jak pozwala urządzenie. W przeciwnym razie przeglądarka nagrywa fragment podczas odtwarzania ukrytej kopii, więc zapis trwa tyle co fragment. Format, którego nie można zapisać żadną metodą, nie pojawia się w Zapisz jako."
       ]
     }
@@ -93,7 +93,7 @@
   "faq": [
     {
       "q": "Czy mogę dodać tekst, muzykę lub przejścia do wideo?",
-      "a": "Nie w tej aplikacji. Odtwarza i konwertuje plik, nigdy go nie zmieniając: menu Plik ma Otwórz, Otwórz za pomocą i Zapisz jako, ale nie Zapisz. Aby tworzyć wideo z tekstem, muzyką i przejściami, użyj [Wideo](apps/movie), które buduje nowy film ze scen i może zawierać Twój klip."
+      "a": "Nie w tej aplikacji. Odtwarza i konwertuje plik, nigdy go nie zmieniając: menu Plik ma Otwórz, Otwórz w edytorze i Zapisz jako, ale nie Zapisz. Aby tworzyć wideo z tekstem, muzyką i przejściami, użyj [Wideo](apps/movie), które buduje nowy film ze scen i może zawierać Twój klip."
     }
   ],
   "related": [

@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Otwórz SVG",
-      "text": "Naciśnij **Otwórz Obraz** na tej stronie, a następnie wybierz Plik › Otwórz… i plik `.svg`. Domyślnie otworzy się w edytorze Wektor SVG."
+      "text": "Naciśnij **Otwórz Obraz** na tej stronie, a następnie wybierz Plik › Otwórz… i plik `.svg`. Domyślnie otworzy się w edytorze grafiki wektorowej SVG."
     },
     {
       "title": "Przełącz na aplikację Obraz",
-      "text": "Wybierz Plik › Otwórz za pomocą › Obraz. Rysunek zostanie wyrenderowany jako obraz."
+      "text": "Wybierz Plik › Otwórz w edytorze › Obraz. Rysunek zostanie wyrenderowany jako obraz."
     },
     {
       "title": "Zapisz jako JPEG",
@@ -58,7 +58,7 @@
   "faq": [
     {
       "q": "Czy mogę wybrać kolor tła inny niż biały?",
-      "a": "Tak. Dodaj **Nową warstwę**, przesuń ją pod rysunek, wypełnij wybranym kolorem i zapisz jako JPEG."
+      "a": "Tak. Dodaj warstwę poleceniem **Nowa warstwa**, przesuń ją pod rysunek, wypełnij wybranym kolorem i zapisz jako JPEG."
     },
     {
       "q": "Jaki rozmiar będzie miał JPG?",

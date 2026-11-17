@@ -15,7 +15,7 @@
     },
     {
       "title": "Zapisz jako XLSX",
-      "text": "Wybierz Plik › Zapisz jako…. Na liście **Zapisz jako typ** wskaż Skoroszyt programu Excel (.xlsx), a następnie miejsce zapisu."
+      "text": "Wybierz Plik › Zapisz jako… Na liście **Zapisz jako typ** wskaż Skoroszyt programu Excel (.xlsx), a następnie miejsce zapisu."
     },
     {
       "title": "Kontynuuj pracę w skoroszycie",
@@ -54,11 +54,11 @@
     },
     {
       "q": "Mój plik ma tabulatory, ale kończy się na .txt. Co zrobić?",
-      "a": "Zmień rozszerzenie na `.tsv` i otwórz; inaczej `.txt` otworzy się jako zwykły tekst w [Kod i tekst](apps/text). Możesz też w otwartym skoroszycie wybrać Dane › Z tekstu/CSV, co przyjmuje również pliki `.txt`."
+      "a": "Zmień rozszerzenie na `.tsv` i otwórz; inaczej `.txt` otworzy się jako zwykły tekst w [Kod i tekst](apps/text). Możesz też w otwartym skoroszycie wybrać Dane › Z pliku tekstowego/CSV, co przyjmuje również pliki `.txt`."
     },
     {
       "q": "Czy mogę dodać TSV do istniejącego skoroszytu?",
-      "a": "Tak. Otwórz skoroszyt, zaznacz komórkę i wybierz Dane › Z tekstu/CSV. Import obejmuje do 50,000 komórek."
+      "a": "Tak. Otwórz skoroszyt, zaznacz komórkę i wybierz Dane › Z pliku tekstowego/CSV. Import obejmuje do 50,000 komórek."
     }
   ],
   "related": [

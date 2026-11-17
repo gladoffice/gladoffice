@@ -18,8 +18,8 @@
       "text": "Xem các trang tính. Nội dung bạn thấy là những gì `.xlsx` sẽ chứa."
     },
     {
-      "title": "Lưu thành XLSX",
-      "text": "Chọn Tệp › Lưu thành…, chọn Sổ làm việc Excel (.xlsx) rồi chọn nơi lưu."
+      "title": "Lưu dưới dạng XLSX",
+      "text": "Chọn Tệp › Lưu dưới dạng…, chọn Sổ làm việc Excel (.xlsx) rồi chọn nơi lưu."
     }
   ],
   "kept": [
@@ -48,7 +48,7 @@
     {
       "h2": "Giữ dạng ODS",
       "paragraphs": [
-        "Bạn cũng có thể sửa `.ods` rồi lưu `.ods`: Lưu ghi lại qua cùng bộ chuyển đổi. Sau Lưu thành `.xlsx`, thẻ làm việc trên tệp mới và tiếp tục lưu `.xlsx`."
+        "Bạn cũng có thể sửa `.ods` rồi lưu `.ods`: Lưu ghi lại qua cùng bộ chuyển đổi. Sau Lưu dưới dạng `.xlsx`, thẻ làm việc trên tệp mới và tiếp tục lưu `.xlsx`."
       ]
     }
   ],

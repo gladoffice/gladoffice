@@ -1,6 +1,6 @@
 {
   "title": "Ubah OGG ke MP3 gratis di browser, tanpa unggahan | GladOffice",
-  "description": "Ubah OGG dengan suara Vorbis atau Opus ke MP3 di perangkatmu, pada 192 kbit/s stereo. Gratis, tanpa unggahan atau akun. Perubahan dan jawaban.",
+  "description": "Ubah OGG dengan suara Vorbis atau Opus ke MP3 di perangkat Anda, pada 192 kbit/s stereo. Gratis, tanpa unggahan atau akun. Perubahan dan jawaban.",
   "h1": "Ubah OGG ke MP3",
   "lead": "Jadikan Ogg Vorbis atau Ogg Opus sebagai MP3 yang diterima setiap pemutar.",
   "app": "audio",
@@ -10,12 +10,12 @@
   },
   "steps": [
     {
-      "title": "Buka berkas OGG kamu",
-      "text": "Tekan **Buka Audio** di halaman ini, lalu pilih Berkas › Buka… dan pilih berkas `.ogg`. Ogg Vorbis maupun Ogg Opus terbuka jika browser mendekodenya."
+      "title": "Buka berkas OGG Anda",
+      "text": "Tekan **Buka Audio** di halaman ini, lalu pilih File › Buka… dan pilih berkas `.ogg`. Ogg Vorbis maupun Ogg Opus terbuka jika browser mendekodenya."
     },
     {
       "title": "Simpan sebagai MP3",
-      "text": "Pilih Berkas › Simpan Sebagai, pilih **Audio MP3 (.mp3)** pada Simpan sebagai tipe, lalu simpan."
+      "text": "Pilih File › Simpan Sebagai…, pilih **Audio MP3 (.mp3)** pada Simpan sebagai jenis, lalu simpan."
     }
   ],
   "kept": [
@@ -44,14 +44,14 @@
     {
       "h2": "Vorbis atau Opus di dalamnya",
       "paragraphs": [
-        "`.ogg` bisa memuat suara Vorbis atau Opus; aplikasi Audio membaca jenisnya dari halaman pertama berkas dan memakai laju sampel yang tepat. Kamu tidak perlu tahu jenisnya untuk mengonversi."
+        "`.ogg` bisa memuat suara Vorbis atau Opus; aplikasi Audio membaca jenisnya dari halaman pertama berkas dan memakai laju sampel yang tepat. Anda tidak perlu tahu jenisnya untuk mengonversi."
       ]
     }
   ],
   "faq": [
     {
       "q": "Mengapa OGG saya tidak terbuka?",
-      "a": "Aplikasi Audio mendekode Ogg dengan browser. Jika browser tidak bisa mendekodenya, tab menyatakan \"Browser ini tidak bisa mendekode\" beserta nama berkas. Coba browser terkini lainnya."
+      "a": "Aplikasi Audio mendekode Ogg dengan browser. Jika browser tidak bisa mendekodenya, tab menyatakan \"Browser ini tidak dapat mendekode\" beserta nama berkas. Coba browser terkini lainnya."
     },
     {
       "q": "Apakah MP3 lebih besar daripada OGG?",

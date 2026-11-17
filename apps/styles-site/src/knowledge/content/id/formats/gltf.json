@@ -95,7 +95,7 @@
   ],
   "faq": [
     {
-      "q": "Mengapa .gltf-ku tidak dapat dibuka?",
+      "q": "Mengapa .gltf saya tidak dapat dibuka?",
       "a": "Geometrinya berada dalam `.bin` di sampingnya, sedangkan aplikasi hanya membuka satu berkas sekaligus. Pesan menyebut berkas yang hilang. Ekspor model sebagai GLB atau glTF Embedded dari program pembuatnya."
     }
   ]

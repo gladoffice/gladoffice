@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Buka partitur",
-      "text": "Tekan **Buka Musik & Partitur** di halaman ini, lalu pilih Berkas › Buka… dan pilih berkas `.musicxml` atau `.mxl`."
+      "text": "Tekan **Buka Musik & partitur** di halaman ini, lalu pilih File › Buka… dan pilih berkas `.musicxml` atau `.mxl`."
     },
     {
       "title": "Dengarkan dan atur suara",
@@ -19,7 +19,7 @@
     },
     {
       "title": "Ekspor MP3",
-      "text": "Pilih Berkas › Ekspor › MP3…."
+      "text": "Pilih File › Ekspor › MP3…."
     }
   ],
   "kept": [
@@ -30,7 +30,7 @@
       "text": "Pengulangan, akhiran, dan lompatan, dimainkan berurutan; perubahan tempo, rit., accel., dan fermata."
     },
     {
-      "text": "Pedal sustain, trill, turn, tremolo, akor arpeggio, dan pizzicato."
+      "text": "Pedal sustain, trill, turn, tremolo, akor arpegio, dan pizzicato."
     },
     {
       "text": "Instrumen setiap bagian jika berkas menyebut program General MIDI; bagian perkusi mendapatkan suara drum yang sesuai."

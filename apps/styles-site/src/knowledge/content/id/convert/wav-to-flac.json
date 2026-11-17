@@ -1,6 +1,6 @@
 {
   "title": "Konversi WAV ke FLAC gratis, lossless, tanpa unggah | GladOffice",
-  "description": "Kompresi WAV ke FLAC lossless di perangkatmu, sekitar separuh ukuran, semua sampel utuh. 16 atau 24-bit, hingga 8 kanal. Gratis, tanpa unggah atau akun.",
+  "description": "Kompresi WAV ke FLAC lossless di perangkat Anda, sekitar separuh ukuran, semua sampel utuh. 16 atau 24-bit, hingga 8 kanal. Gratis, tanpa unggah atau akun.",
   "h1": "Konversi WAV ke FLAC",
   "lead": "Perkecil rekaman WAV menjadi sekitar separuh ukurannya tanpa kehilangan satu sampel pun.",
   "app": "audio",
@@ -10,12 +10,12 @@
   },
   "steps": [
     {
-      "title": "Buka berkas WAV kamu",
-      "text": "Tekan **Buka Audio** di halaman ini, lalu pilih Berkas › Buka… dan pilih berkas `.wav`."
+      "title": "Buka berkas WAV Anda",
+      "text": "Tekan **Buka Audio** di halaman ini, lalu pilih File › Buka… dan pilih berkas `.wav`."
     },
     {
       "title": "Simpan sebagai FLAC",
-      "text": "Pilih Berkas › Simpan Sebagai, pilih **Audio FLAC, 16-bit (.flac)** pada Simpan sebagai tipe, lalu simpan."
+      "text": "Pilih File › Simpan Sebagai…, pilih **Audio FLAC, 16-bit (.flac)** pada Simpan sebagai jenis, lalu simpan."
     }
   ],
   "kept": [
@@ -47,7 +47,7 @@
     {
       "h2": "Encoder FLAC",
       "paragraphs": [
-        "Encoder ini milik GladOffice sendiri: encoder mencoba prediktor tetap dan LPC serta pengodean Rice untuk setiap blok. Mendekode berkas mengembalikan sampel yang sama. Encoder berjalan di worker latar belakang dan hanya dimuat saat pertama kali kamu menyimpan FLAC."
+        "Encoder ini milik GladOffice sendiri: encoder mencoba prediktor tetap dan LPC serta pengodean Rice untuk setiap blok. Mendekode berkas mengembalikan sampel yang sama. Encoder berjalan di worker latar belakang dan hanya dimuat saat pertama kali Anda menyimpan FLAC."
       ]
     }
   ],

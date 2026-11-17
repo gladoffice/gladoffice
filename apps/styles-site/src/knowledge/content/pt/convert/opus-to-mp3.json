@@ -19,7 +19,7 @@
     },
     {
       "title": "Salve como MP3",
-      "text": "Escolha Arquivo › Salvar como, selecione **Áudio MP3 (.mp3)** em Tipo e salve."
+      "text": "Escolha Arquivo › Salvar Como…, selecione **Áudio MP3 (.mp3)** em Salvar como tipo e salve."
     }
   ],
   "kept": [
@@ -51,7 +51,7 @@
     {
       "h2": "Se o arquivo não abrir",
       "paragraphs": [
-        "O app Áudio decodifica Opus com o navegador. Se o seu não conseguir, a aba informa \"Este navegador não pode decodificar\" com o nome do arquivo; tente outro navegador atual. Um `.opus` é um arquivo Ogg, então o mesmo vale para um `.ogg` com Opus dentro."
+        "O app Áudio decodifica Opus com o navegador. Se o seu não conseguir, a aba informa \"Este navegador não consegue decodificar\" com o nome do arquivo; tente outro navegador atual. Um `.opus` é um arquivo Ogg, então o mesmo vale para um `.ogg` com Opus dentro."
       ]
     }
   ],
@@ -65,7 +65,7 @@
   "faq": [
     {
       "q": "Posso converter várias mensagens de voz em um MP3?",
-      "a": "Sim. Abra a primeira, pressione Juntar para adicionar cada próxima após o final e salve como MP3."
+      "a": "Sim. Abra a primeira, pressione Unir para adicionar cada próxima após o final e salve como MP3."
     }
   ]
 }

@@ -21,7 +21,7 @@
     },
     {
       "label": "Modelos",
-      "text": "Modelos prontos para posts, stories, panfletos, cartazes, currículos, logotipos, convites, cartões e mais; o cartão Design na página inicial mostra quantos há"
+      "text": "Modelos prontos para posts, stories, panfletos, cartazes, currículos, logotipos, convites, cartões e mais; o cartão Design no Início mostra quantos há"
     }
   ],
   "features": [
@@ -43,7 +43,7 @@
     {
       "glyph": "image-minus",
       "title": "Remova o fundo de uma imagem",
-      "text": "**Remover fundo** na barra de ferramentas da imagem, ou no menu de clique direito, recorta o assunto de uma foto no seu dispositivo."
+      "text": "**Remover plano de fundo** na barra de ferramentas da imagem, ou no menu de clique direito, recorta o assunto de uma foto no seu dispositivo."
     },
     {
       "glyph": "images",

@@ -1,21 +1,21 @@
 {
   "title": "Excel-XLSX kostenlos in HTML-Tabelle umwandeln | GladOffice",
-  "description": "Exportiere Excel als Webseite mit einer Tabelle je Blatt: Werte, verbundene Zellen, Schriften, Füllungen und Rahmen. Ohne Skripte, kostenlos im Browser.",
+  "description": "Exportieren Sie Excel als Webseite mit einer Tabelle je Blatt: Werte, verbundene Zellen, Schriften, Füllungen und Rahmen. Ohne Skripte, gratis im Browser.",
   "h1": "XLSX in HTML umwandeln",
-  "lead": "Wandle eine Excel-Arbeitsmappe in eine HTML-Seite mit Überschrift und Tabelle für jedes Blatt um. Die Seite enthält keine Skripte und lädt nichts von anderen Websites.",
+  "lead": "Wandeln Sie eine Excel-Arbeitsmappe in eine HTML-Seite mit Überschrift und Tabelle für jedes Blatt um. Die Seite enthält keine Skripte und lädt nichts von anderen Websites.",
   "app": "sheet",
   "why": {
     "h2": "Warum XLSX in HTML umwandeln?",
-    "text": "Eine Webseite öffnet sich in jedem Browser auf jedem Telefon ohne Excel. Du kannst die Tabelle auf eine Website stellen, einer E-Mail anhängen oder als schreibgeschützte Datenkopie aufbewahren."
+    "text": "Eine Webseite öffnet sich in jedem Browser auf jedem Telefon ohne Excel. Sie können die Tabelle auf eine Website stellen, einer E-Mail anhängen oder als schreibgeschützte Datenkopie aufbewahren."
   },
   "steps": [
     {
-      "title": "Deine Arbeitsmappe öffnen",
-      "text": "Drücke auf dieser Seite **Tabellenkalkulation öffnen**, wähle Datei › Öffnen… oder ziehe die `.xlsx`-Datei in das Fenster."
+      "title": "Ihre Arbeitsmappe öffnen",
+      "text": "Drücken Sie auf dieser Seite **Tabelle öffnen**, wählen Sie Datei › Öffnen… oder ziehen Sie die `.xlsx`-Datei in das Fenster."
     },
     {
       "title": "HTML exportieren",
-      "text": "Wähle Datei › HTML exportieren… und den Speicherort für `<workbook name>.html`. Die Arbeitsmappe bleibt als `.xlsx` geöffnet."
+      "text": "Wählen Sie Datei › HTML exportieren… und den Speicherort für `<workbook name>.html`. Die Arbeitsmappe bleibt als `.xlsx` geöffnet."
     }
   ],
   "kept": [
@@ -61,7 +61,7 @@
     },
     {
       "q": "Warum ist HTML exportieren bei einer großen Arbeitsmappe noch nicht bereit?",
-      "a": "Eine große Arbeitsmappe lädt ihre Zeilen im Hintergrund. Der Export wartet, bis die ganze Arbeitsmappe geladen ist, und informiert dich, wenn du es früher versuchst."
+      "a": "Eine große Arbeitsmappe lädt ihre Zeilen im Hintergrund. Der Export wartet, bis die ganze Arbeitsmappe geladen ist, und informiert, wenn Sie es früher versuchen."
     },
     {
       "q": "Funktioniert die Seite auf einem Telefon?",

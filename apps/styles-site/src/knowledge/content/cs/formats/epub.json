@@ -47,7 +47,7 @@
       "h2": "Vytváření a úpravy EPUB",
       "paragraphs": [
         "[Aplikace Dokument](apps/doc) exportuje každý dokument jako EPUB (**Soubor › Exportovat › EPUB**): kapitoly začínají Nadpisem 1, první obrázek před jakýmkoli textem je obálka a obsah vzniká z Nadpisů 1 a 2. [Kód a text](apps/text) stejným způsobem exportuje Markdown jako EPUB.",
-        "Pro úpravy knihy ji otevři v aplikaci E-kniha a zvol **Upravit jako dokument**: změní se na dokument Word v aplikaci Dokument. EPUB je ZIP, ale GladOffice ho vždy otevírá jako knihu, nikdy v aplikaci Archiv."
+        "Pro úpravy knihy ji otevřete v aplikaci E-kniha a zvolte **Upravit jako dokument**: změní se na dokument Word v aplikaci Dokument. EPUB je ZIP, ale GladOffice ho vždy otevírá jako knihu, nikdy v aplikaci Archiv."
       ]
     }
   ],
@@ -106,7 +106,7 @@
     },
     {
       "q": "Je EPUB jen ZIP?",
-      "a": "Ano. Přejmenuj `book.epub` na `book.zip` a uvnitř uvidíš kapitoly (soubory XHTML), šablony stylů, obrázky a soubor balíčku. První položka musí být nekomprimovaný soubor `mimetype` obsahující `application/epub+zip`; podle toho čtečky formát poznají."
+      "a": "Ano. Přejmenujte `book.epub` na `book.zip` a uvnitř uvidíte kapitoly (soubory XHTML), šablony stylů, obrázky a soubor balíčku. První položka musí být nekomprimovaný soubor `mimetype` obsahující `application/epub+zip`; podle toho čtečky formát poznají."
     },
     {
       "q": "Jaký je rozdíl mezi EPUB 2 a EPUB 3?",
@@ -114,7 +114,7 @@
     },
     {
       "q": "Proč se EPUB neotevře?",
-      "a": "Nejčastějším důvodem je DRM: knihy koupené v obchodě bývají uzamčené pro aplikace daného obchodu a GladOffice je neotevře. Jinak může být soubor poškozený či neúplný; zkus ho stáhnout znovu."
+      "a": "Nejčastějším důvodem je DRM: knihy koupené v obchodě bývají uzamčené pro aplikace daného obchodu a GladOffice je neotevře. Jinak může být soubor poškozený či neúplný; zkuste ho stáhnout znovu."
     }
   ],
   "related": [

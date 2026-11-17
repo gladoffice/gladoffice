@@ -31,7 +31,7 @@
       ]
     },
     {
-      "h2": "Mã & Văn bản làm gì với INI",
+      "h2": "Mã và văn bản làm gì với INI",
       "list": [
         {
           "text": "Mở thành văn bản thuần, không tô màu cú pháp, để bạn đổi giá trị rồi lưu."
@@ -58,7 +58,7 @@
     },
     {
       "q": "Tôi có thể chuyển INI sang JSON hoặc YAML không?",
-      "a": "Không. INI không có một chuẩn duy nhất nên Mã & Văn bản không có chuyển đổi cho nó. TOML, định dạng chặt chẽ hơn có dạng tương tự, chuyển được sang JSON, YAML và XML."
+      "a": "Không. INI không có một chuẩn duy nhất nên Mã và văn bản không có chuyển đổi cho nó. TOML, định dạng chặt chẽ hơn có dạng tương tự, chuyển được sang JSON, YAML và XML."
     }
   ],
   "related": [

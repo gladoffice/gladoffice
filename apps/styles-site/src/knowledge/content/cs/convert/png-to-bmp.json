@@ -1,8 +1,8 @@
 {
   "title": "PNG na BMP zdarma, bez nahrávání | GladOffice",
-  "description": "Převeď PNG na 32bitové bitmapy BMP na svém zařízení pro programy a zařízení vyžadující BMP. Bezztrátově, s průhledností. Zdarma, bez účtu.",
+  "description": "Převeďte PNG na 32bitové bitmapy BMP na svém zařízení pro programy a zařízení vyžadující BMP. Bezztrátově, s průhledností. Zdarma, bez účtu.",
   "h1": "Převod PNG na BMP",
-  "lead": "Vytvoř BMP z PNG, když starší program, stroj nebo zařízení požaduje bitmapu Windows. Aplikace Obrázek ji zapíše bezztrátově.",
+  "lead": "Vytvořte BMP z PNG, když starší program, stroj nebo zařízení požaduje bitmapu Windows. Aplikace Obrázek ji zapíše bezztrátově.",
   "app": "image",
   "why": {
     "h2": "Proč převádět PNG na BMP",
@@ -10,12 +10,12 @@
   },
   "steps": [
     {
-      "title": "Otevři PNG",
-      "text": "Na této stránce stiskni **Otevřít Obrázek**, zvol Soubor › Otevřít… a vyber soubor `.png`."
+      "title": "Otevřete PNG",
+      "text": "Na této stránce stiskněte **Otevřít Obrázek**, zvolte Soubor › Otevřít… a vyberte soubor `.png`."
     },
     {
-      "title": "Ulož jako BMP",
-      "text": "Zvol Soubor › Uložit jako…, v poli **Uložit jako typ** vyber **Obrázek BMP (.bmp)** a zvol místo uložení."
+      "title": "Uložte jako BMP",
+      "text": "Zvolte Soubor › Uložit jako…, v poli **Uložit jako typ** vyberte **Obrázek BMP (.bmp)** a zvolte místo uložení."
     }
   ],
   "kept": [
@@ -26,7 +26,7 @@
       "text": "Průhlednost uložená v alfa kanálu BMP."
     },
     {
-      "text": "Tvé úpravy se všemi viditelnými vrstvami sloučenými do jednoho obrázku."
+      "text": "Vaše úpravy se všemi viditelnými vrstvami sloučenými do jednoho obrázku."
     }
   ],
   "changes": [
@@ -47,7 +47,7 @@
     {
       "h2": "Když program zobrazuje průhledné oblasti chybně",
       "paragraphs": [
-        "Ne každý program čte alfa kanál 32bitového BMP. Program, který ho ignoruje, zobrazí průhledné oblasti jinou barvou, často černou. Pokud se to stane, před uložením dej obrázku jednobarevné pozadí: například novou vrstvu vyplněnou barvou a přesunutou pod obrázek."
+        "Ne každý program čte alfa kanál 32bitového BMP. Program, který ho ignoruje, zobrazí průhledné oblasti jinou barvou, často černou. Pokud se to stane, před uložením dejte obrázku jednobarevné pozadí: například novou vrstvu vyplněnou barvou a přesunutou pod obrázek."
       ]
     }
   ],

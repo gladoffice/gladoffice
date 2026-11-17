@@ -1,6 +1,6 @@
 {
   "title": "ODSをCSVに無料変換、OpenDocumentの表を出力 | GladOffice",
-  "description": "OpenDocumentスプレッドシート（.ods）の1シートをブラウザーでCSVに出力。LibreOffice不要。表示どおりの値をUTF-8で保存します。無料、アップロード不要です。",
+  "description": "OpenDocumentスプレッドシート(.ods)の1シートをブラウザーでCSVに出力。LibreOffice不要。表示どおりの値をUTF-8で保存します。無料、アップロード不要です。",
   "h1": "ODSをCSVに変換",
   "lead": "公開データの表などの`.ods`から1シートを取り出し、データベース、スクリプト、他のソフト用のCSVとして保存します。",
   "app": "sheet",

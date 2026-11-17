@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Otwórz prezentację",
-      "text": "Naciśnij **Otwórz Prezentację** na tej stronie, a następnie wybierz Plik › Otwórz i plik `.pptx`."
+      "text": "Naciśnij **Otwórz Prezentację** na tej stronie, a następnie wybierz Plik › Otwórz… i plik `.pptx`."
     },
     {
       "title": "Zapisz jako ODP",
-      "text": "Wybierz Plik › Zapisz jako i `.odp` na liście Zapisz jako typ. Lista pokazuje ostrzeżenie o konwersji prezentacji."
+      "text": "Wybierz Plik › Zapisz jako… i `.odp` na liście Zapisz jako typ. Lista pokazuje ostrzeżenie o konwersji prezentacji."
     },
     {
       "title": "Wybierz miejsce zapisu",

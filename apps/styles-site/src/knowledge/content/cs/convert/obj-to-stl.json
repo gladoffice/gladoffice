@@ -1,8 +1,8 @@
 {
   "title": "OBJ do STL zdarma pro 3D tisk, bez nahrávání | GladOffice",
-  "description": "Převeď OBJ na binární STL pro slicer na svém zařízení. Stěny se rozdělí na trojúhelníky, objekty se sloučí. Zdarma, bez nahrávání a účtu.",
+  "description": "Převeďte OBJ na binární STL pro slicer na svém zařízení. Stěny se rozdělí na trojúhelníky, objekty se sloučí. Zdarma, bez nahrávání a účtu.",
   "h1": "Převod OBJ na STL",
-  "lead": "Vytvoř tisknutelné STL z Wavefront OBJ.",
+  "lead": "Vytvořte tisknutelné STL z Wavefront OBJ.",
   "app": "model",
   "why": {
     "h2": "Proč převádět OBJ na STL",
@@ -10,16 +10,16 @@
   },
   "steps": [
     {
-      "title": "Vyber OBJ",
-      "text": "Na této stránce stiskni **Otevřít 3D model** a vyber soubor `.obj`. Soubor `.mtl` nepotřebuješ: STL nemá materiály."
+      "title": "Vyberte OBJ",
+      "text": "Na této stránce stiskněte **Otevřít 3D model** a vyberte soubor `.obj`. Soubor `.mtl` nepotřebujete: STL nemá materiály."
     },
     {
-      "title": "Zkontroluj rozměry a trojúhelníky",
+      "title": "Zkontrolujte rozměry a trojúhelníky",
       "text": "Řádek pod modelem ukazuje šířku, výšku a hloubku, které slicer čte jako milimetry, a počet trojúhelníků."
     },
     {
-      "title": "Ulož jako STL",
-      "text": "Zvol Soubor › Uložit jako, v Uložit jako typ vyber **3D model STL (.stl)** a místo uložení."
+      "title": "Uložte jako STL",
+      "text": "Zvolte Soubor › Uložit jako…, v Uložit jako typ vyberte **3D model STL (.stl)** a místo uložení."
     }
   ],
   "kept": [
@@ -48,7 +48,7 @@
     {
       "h2": "Jednotky",
       "paragraphs": [
-        "OBJ ani STL neukládají jednotku. Čísla se přenesou beze změny a slicery je čtou jako milimetry. Model vytvořený v metrech nebo centimetrech přijde příliš malý; ve sliceru ho zvětši 1 000krát nebo 10krát."
+        "OBJ ani STL neukládají jednotku. Čísla se přenesou beze změny a slicery je čtou jako milimetry. Model vytvořený v metrech nebo centimetrech přijde příliš malý; ve sliceru ho zvětšete 1 000krát nebo 10krát."
       ]
     }
   ],

@@ -37,10 +37,10 @@
           "text": "L'app Documento apre un DOTX come modello stesso, così puoi modificarlo. Salva lo riscrive in DOTX."
         },
         {
-          "text": "Per creare un documento da esso, scegli File › Salva con nome… e Documento Word (.docx). La copia riceve un tipo di contenuto documento."
+          "text": "Per creare un documento da esso, scegli File › Salva con nome… e Documento di Word (.docx). La copia riceve un tipo di contenuto documento."
         },
         {
-          "text": "Qualsiasi documento può essere salvato come modello con File › Salva con nome… › Modello Word (.dotx)."
+          "text": "Qualsiasi documento può essere salvato come modello con File › Salva con nome… › Modello di Word (.dotx)."
         },
         {
           "text": "Un DOTM mantiene le macro al salvataggio e non le esegue mai."

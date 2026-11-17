@@ -15,7 +15,7 @@
     },
     {
       "title": "Converta para Word",
-      "text": "Escolha Converter › Para Word (também em Página inicial › Exportar). Durante o processo, você vê qual página está sendo convertida e um botão Cancelar."
+      "text": "Escolha Converter › Para Word (também em Página Inicial › Exportar). Durante o processo, você vê qual página está sendo convertida e um botão Cancelar."
     },
     {
       "title": "Salve o arquivo Word",
@@ -47,7 +47,7 @@
   ],
   "changes": [
     {
-      "text": "O navegador não consegue ler as fontes do computador, então o conversor presume as fontes comuns do Windows e macOS. Uma fonte ausente no Word é substituída por outra com as mesmas larguras de letras, quando conhecida."
+      "text": "O navegador não consegue ler as fontes do computador, então o conversor presume as fontes comuns do Windows e macOS. Uma fonte ausente no Word é substituída por outra com as mesmas larguras de letras, quando há uma substituta conhecida."
     },
     {
       "text": "Quebras de linha e de página podem cair em lugares diferentes do PDF, pois o Word diagrama o texto novamente."

@@ -19,7 +19,7 @@
     },
     {
       "title": "Ajusta las columnas",
-      "text": "Si la tabla es ancha, pon Orientación en Horizontal y Ajustar escala › Ancho en 1 página. Para repetir la cabecera en cada página, elige Imprimir títulos › Repetir fila 1."
+      "text": "Si la tabla es ancha, pon Orientación en Horizontal y Ajustar área de impresión › Ancho en 1 página. Para repetir la cabecera en cada página, elige Imprimir títulos › Repetir fila 1."
     },
     {
       "title": "Exporta PDF",
@@ -55,7 +55,7 @@
     },
     {
       "q": "¿Puedo combinar varios CSV en un PDF?",
-      "a": "Sí. En la [aplicación PDF](apps/pdf), elige Combinar archivos y añade los CSV; cada uno se convierte con la misma exportación."
+      "a": "Sí. En la [aplicación PDF](apps/pdf), elige Combinar y añade los CSV; cada uno se convierte con la misma exportación."
     }
   ],
   "related": [

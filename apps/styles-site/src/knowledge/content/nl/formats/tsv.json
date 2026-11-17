@@ -55,11 +55,11 @@
   "apps": [
     {
       "app": "sheet",
-      "text": "Opent een TSV als werkblad en slaat het terug op als TSV. Slaat het op als `.xlsx` of JSON, exporteert CSV, PDF of een webpagina; Bestand › Openen met › Code & tekst toont de ruwe tekst."
+      "text": "Opent een TSV als werkblad en slaat het terug op als TSV. Slaat het op als `.xlsx` of JSON, exporteert CSV, PDF of een webpagina; Bestand › Openen met › Code en tekst toont de ruwe tekst."
     },
     {
       "app": "text",
-      "text": "Via Bestand › Openen met › Code & tekst: bewerkt de ruwe tekst naast een tabelvoorbeeld van de eerste 2,000 rijen, leest oudere coderingen zoals Windows-1252 of Shift-JIS en zet het om naar JSON, YAML of XML via Bestand › Opslaan als…."
+      "text": "Via Bestand › Openen met › Code en tekst: bewerkt de ruwe tekst naast een tabelvoorbeeld van de eerste 2,000 rijen, leest oudere coderingen zoals Windows-1252 of Shift-JIS en zet het om naar JSON, YAML of XML via Bestand › Opslaan als…."
     }
   ],
   "compare": {
@@ -96,7 +96,7 @@
   "faq": [
     {
       "q": "Mijn TSV-bestand heeft de extensie .txt. Kan ik het als tabel openen?",
-      "a": "Hernoem het zodat het eindigt op `.tsv` en open het opnieuw. Een `.txt`-bestand opent in [Code & tekst](apps/text) als platte tekst."
+      "a": "Hernoem het zodat het eindigt op `.tsv` en open het opnieuw. Een `.txt`-bestand opent in [Code en tekst](apps/text) als platte tekst."
     }
   ]
 }

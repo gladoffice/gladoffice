@@ -1,7 +1,7 @@
 {
   "title": "Gratis online audio-editor, offline, zonder upload | GladOffice",
   "description": "Knip, trim, neem op, verbeter en mix geluid in je browser. Open MP3, WAV, M4A, FLAC en OGG; sla op als MP3, WAV, FLAC, M4A of Ogg Opus. Zonder upload.",
-  "h1": "Bewerk, neem op en converteer geluid in je browser",
+  "h1": "Bewerk en converteer geluid en maak opnamen in je browser",
   "lead": "Knip en trim opnamen, verwijder ruis, stem de luidheid af, mix sporen en sla op als MP3, WAV, FLAC, M4A of Ogg Opus.",
   "fan": [
     "wav",
@@ -28,7 +28,7 @@
     {
       "glyph": "scissors",
       "title": "Knippen, kopiëren, plakken en trimmen",
-      "text": "Sleep op een spoor om een tijdsdeel te selecteren. Knippen, Kopiëren, Plakken, Verwijderen, Trimmen (alleen de selectie behouden), Splitsen bij de cursor en Stilte werken daarop; elke bewerking kan ongedaan worden gemaakt."
+      "text": "Sleep op een spoor om een tijdsdeel te selecteren. Knippen, Kopiëren, Plakken, Verwijderen, Bijsnijden (alleen de selectie behouden), Splitsen bij de cursor en Stilte werken daarop; elke bewerking kan ongedaan worden gemaakt."
     },
     {
       "glyph": "audio-lines",
@@ -63,7 +63,7 @@
     {
       "glyph": "layers",
       "title": "Sporen en ducking",
-      "text": "Voeg sporen toe, importeer audio in een spoor en stel voor elk spoor volume, dempen en solo in. Ducking verlaagt andere sporen terwijl een stemspoor klinkt, met instellingen voor hoeveelheid, attack en release."
+      "text": "Voeg sporen toe, importeer audio in een spoor en stel voor elk spoor volume, dempen en solo in. Ducking verlaagt andere sporen terwijl een stemspoor klinkt, met instellingen voor hoeveelheid, aanzet en uitklinktijd."
     },
     {
       "glyph": "combine",
@@ -73,7 +73,7 @@
     {
       "glyph": "arrow-right-left",
       "title": "Omzetten tussen formaten",
-      "text": "Open een bestand en kies Bestand › Opslaan als om het te schrijven als WAV, FLAC, MP3, M4A of Ogg Opus."
+      "text": "Open een bestand en kies Bestand › Opslaan als… om het te schrijven als WAV, FLAC, MP3, M4A of Ogg Opus."
     }
   ],
   "sections": [
@@ -106,7 +106,7 @@
     {
       "h2": "Browserondersteuning",
       "paragraphs": [
-        "De app Audio opent een bestand met de eigen decoder van je browser, behalve WAV, dat de app zelf leest. Als de browser het bestand niet kan decoderen, verschijnt \"Deze browser kan niet decoderen\" met de bestandsnaam.",
+        "De app Audio opent een bestand met de eigen decoder van je browser, behalve WAV, dat de app zelf leest. Als de browser het bestand niet kan decoderen, verschijnt de melding dat deze browser het genoemde bestand niet kan decoderen.",
         "M4A en Ogg Opus worden geschreven met de WebCodecs-audio-encoder van de browser. Waar een formaat niet kan worden geschreven, zoals M4A in Firefox, ontbreekt het in de lijst Opslaan als; WAV, FLAC en MP3 blijven beschikbaar."
       ]
     }

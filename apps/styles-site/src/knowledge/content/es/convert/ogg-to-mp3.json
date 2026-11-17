@@ -15,7 +15,7 @@
     },
     {
       "title": "Guarda como MP3",
-      "text": "Elige Archivo › Guardar como, selecciona **Audio MP3 (.mp3)** en Tipo y guarda."
+      "text": "Elige Archivo › Guardar como…, selecciona **Audio MP3 (.mp3)** en Guardar como tipo y guarda."
     }
   ],
   "kept": [
@@ -51,7 +51,7 @@
   "faq": [
     {
       "q": "Mi OGG no se abre. ¿Por qué?",
-      "a": "Audio descodifica Ogg con tu navegador. Si no puede, la pestaña indica «Este navegador no puede descodificar» junto al nombre. Prueba otro navegador actual."
+      "a": "Audio descodifica Ogg con tu navegador. Si no puede, la pestaña indica «Este navegador no puede decodificar» junto al nombre. Prueba otro navegador actual."
     },
     {
       "q": "¿El MP3 es mayor que el OGG?",

@@ -1,25 +1,25 @@
 {
   "title": "FLAC kostenlos in MP3 umwandeln, ohne Upload | GladOffice",
-  "description": "Wandle verlustfreies FLAC auf deinem Gerät in MP3 mit 192 kbit/s Stereo um. Kostenlos, ohne Upload. Änderungen bei hohen Abtastraten, Metadaten und Covern.",
+  "description": "Wandeln Sie verlustfreies FLAC lokal in MP3 mit 192 kbit/s Stereo um. Kostenlos, ohne Upload. Änderungen bei hohen Abtastraten, Metadaten und Covern.",
   "h1": "FLAC in MP3 umwandeln",
-  "lead": "Erstelle eine kleine Kopie eines verlustfreien FLAC für Handy, Auto oder Player ohne FLAC-Unterstützung.",
+  "lead": "Erstellen Sie eine kleine Kopie eines verlustfreien FLAC für Handy, Auto oder Player ohne FLAC-Unterstützung.",
   "app": "audio",
   "why": {
     "h2": "Warum FLAC in MP3 umwandeln",
-    "text": "FLAC erhält jeden Abtastwert, braucht aber ein Vielfaches des MP3-Speichers. Manche Autoradios, ältere Player und Websites akzeptieren kein FLAC. Eine MP3-Kopie spielt überall und belegt weniger Handyspeicher; FLAC bleibt dein Original."
+    "text": "FLAC erhält jeden Abtastwert, braucht aber ein Vielfaches des MP3-Speichers. Manche Autoradios, ältere Player und Websites akzeptieren kein FLAC. Eine MP3-Kopie spielt überall und belegt weniger Handyspeicher; FLAC bleibt Ihr Original."
   },
   "steps": [
     {
       "title": "FLAC-Datei öffnen",
-      "text": "Klicke hier auf **Audio öffnen**, wähle dann Datei › Öffnen… und die `.flac`-Datei."
+      "text": "Klicken Sie hier auf **Audio öffnen**, wählen Sie dann Datei › Öffnen… und die `.flac`-Datei."
     },
     {
       "title": "Bei Bedarf bearbeiten",
-      "text": "Schneide Stille am Anfang oder Ende ab oder nutze Effekte › Lautheit anpassen, damit mehrere Titel gleich laut spielen."
+      "text": "Schneiden Sie Stille am Anfang oder Ende ab oder nutzen Sie Effekte › Lautheit anpassen, damit mehrere Titel gleich laut spielen."
     },
     {
       "title": "Als MP3 speichern",
-      "text": "Wähle Datei › Speichern unter, unter Dateityp **MP3-Audio (.mp3)** und speichere."
+      "text": "Wählen Sie Datei › Speichern unter…, unter Dateityp **MP3-Audio (.mp3)** und speichern Sie."
     }
   ],
   "kept": [
@@ -52,9 +52,9 @@
   ],
   "sections": [
     {
-      "h2": "Deine Musikbibliothek",
+      "h2": "Ihre Musikbibliothek",
       "paragraphs": [
-        "Da Metadaten und Cover entfallen, führt eine Musikbibliothek das neue MP3 nach Dateiname auf. Ergänze Titel, Interpret und Cover dort erneut oder verwende einen aussagekräftigen Dateinamen."
+        "Da Metadaten und Cover entfallen, führt eine Musikbibliothek das neue MP3 nach Dateiname auf. Ergänzen Sie Titel, Interpret und Cover dort erneut oder verwenden Sie einen aussagekräftigen Dateinamen."
       ]
     }
   ],

@@ -1,8 +1,8 @@
 {
   "title": "PSD kostenlos ohne Photoshop in JPG umwandeln | GladOffice",
-  "description": "Erstelle auf deinem Gerät eine JPG-Vorschau aus Photoshop-PSD zum Mailen oder Posten. Ebenen auf Weiß reduziert, Qualität wählbar. Kostenlos, ohne Konto.",
+  "description": "Erstellen Sie lokal eine JPG-Vorschau aus Photoshop-PSD zum Mailen oder Posten. Ebenen auf Weiß reduziert, Qualität wählbar. Kostenlos, ohne Konto.",
   "h1": "PSD in JPG umwandeln",
-  "lead": "Erstelle aus einer Photoshop-Datei eine kleine JPG zur Prüfung oder zum Veröffentlichen. Die App Bild öffnet die PSD ohne Photoshop.",
+  "lead": "Erstellen Sie aus einer Photoshop-Datei eine kleine JPG zur Prüfung oder zum Veröffentlichen. Die App Bild öffnet die PSD ohne Photoshop.",
   "app": "image",
   "why": {
     "h2": "Warum PSD in JPG umwandeln?",
@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Die PSD öffnen",
-      "text": "Drücke auf dieser Seite **Bild öffnen**, wähle Datei › Öffnen… und die `.psd`-Datei. Ihre Ebenen, Gruppen und Masken erscheinen in der Ebenenliste."
+      "text": "Drücken Sie auf dieser Seite **Bild öffnen**, wählen Sie Datei › Öffnen… und die `.psd`-Datei. Ihre Ebenen, Gruppen und Masken erscheinen in der Ebenenliste."
     },
     {
       "title": "Als JPEG speichern",
-      "text": "Wähle Datei › Speichern unter… und unter **Dateityp** **JPEG-Bild (.jpg)**. Der Dialog **Qualität** zeigt einen Regler von 1 bis 100 mit dem Startwert 90 sowie die resultierende Dateigröße. Drücke **OK** und wähle den Speicherort."
+      "text": "Wählen Sie Datei › Speichern unter… und unter **Dateityp** **JPEG-Bild (.jpg)**. Der Dialog **Qualität** zeigt einen Regler von 1 bis 100 mit dem Startwert 90 sowie die resultierende Dateigröße. Drücken Sie **OK** und wählen Sie den Speicherort."
     }
   ],
   "kept": [
@@ -23,7 +23,7 @@
       "text": "Die sichtbaren Ebenen, kombiniert mit ihrer Deckkraft, ihren Mischmodi, Masken, Gruppen und Einstellungsebenen."
     },
     {
-      "text": "Bearbeitungen, die du vor dem Speichern in der App Bild vornimmst, etwa Zuschnitt oder hinzugefügter Text."
+      "text": "Bearbeitungen, die Sie vor dem Speichern in der App Bild vornehmen, etwa Zuschnitt oder hinzugefügter Text."
     }
   ],
   "changes": [
@@ -47,7 +47,7 @@
     {
       "h2": "Weißer oder farbiger Hintergrund",
       "paragraphs": [
-        "Die App Bild setzt eine JPG immer auf Weiß. Für eine andere Hintergrundfarbe füge eine **Neue Ebene** hinzu, verschiebe sie ganz nach unten, fülle sie mit der Farbe und speichere. Speichere für einen transparenten Hintergrund stattdessen als PNG: siehe [PSD in PNG](convert/psd-to-png)."
+        "Die App Bild setzt eine JPG immer auf Weiß. Für eine andere Hintergrundfarbe fügen Sie eine **Neue Ebene** hinzu, verschieben Sie sie ganz nach unten, füllen Sie sie mit der Farbe und speichern Sie. Speichern Sie für einen transparenten Hintergrund stattdessen als PNG: siehe [PSD in PNG](convert/psd-to-png)."
       ]
     }
   ],

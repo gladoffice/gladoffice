@@ -1,6 +1,6 @@
 {
   "title": "PPSX-Datei: PowerPoint-Vorführung öffnen | GladOffice",
-  "description": "PPSX startet in PowerPoint direkt als Bildschirmpräsentation. Öffne, zeige und bearbeite PPSX kostenlos im Browser oder exportiere PPTX oder PDF.",
+  "description": "PPSX startet in PowerPoint direkt als Bildschirmpräsentation. Öffnen, zeigen und bearbeiten Sie PPSX gratis im Browser oder exportieren Sie PPTX oder PDF.",
   "h1": "PPSX",
   "name": "PowerPoint-Open-XML-Bildschirmpräsentation",
   "lead": "Eine PPSX-Datei ist eine PowerPoint-Präsentation, die als Vorführung startet. Ein Doppelklick auf einem Computer mit PowerPoint spielt sie sofort ab.",
@@ -36,7 +36,7 @@
     {
       "h2": "Wie GladOffice PPSX behandelt",
       "paragraphs": [
-        "Die [App Präsentation](apps/slides) öffnet PPSX zum Bearbeiten, mit Folien, Notizen und Animationen. Drücke Präsentieren zum Abspielen. Beim Speichern bleibt sie PPSX: Der Tab behält den `.ppsx`-Namen, und Speichern schreibt den Typ Bildschirmpräsentation, damit sie in PowerPoint weiterhin als Vorführung startet."
+        "Die [App Präsentation](apps/slides) öffnet PPSX zum Bearbeiten, mit Folien, Notizen und Animationen. Drücken Sie Präsentieren zum Abspielen. Beim Speichern bleibt sie PPSX: Der Tab behält den `.ppsx`-Namen, und Speichern schreibt den Typ Bildschirmpräsentation, damit sie in PowerPoint weiterhin als Vorführung startet."
       ]
     }
   ],

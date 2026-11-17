@@ -31,7 +31,7 @@
       "h2": "Apa itu berkas MusicXML",
       "paragraphs": [
         "MusicXML adalah partitur musik dalam XML. Sebagian besar program notasi, seperti MuseScore, Finale, Sibelius, dan Dorico, dapat menyimpan dan membukanya, sehingga lazim dipakai untuk memindahkan partitur antarprogram.",
-        "Format ini menyimpan yang dibaca musisi: nada setiap not sebagai huruf dengan kres atau mol, durasi tertulis, paranada, kunci, tanda mula dan birama, dinamika, legato, lirik, serta simbol akor. Tata letak halaman, font, dan posisi juga dapat disimpan."
+        "Format ini menyimpan yang dibaca musisi: nada setiap not sebagai huruf dengan kres atau mol, durasi tertulis, paranada, kunci, tanda mula dan birama, dinamika, slur, lirik, serta simbol akor. Tata letak halaman, font, dan posisi juga dapat disimpan."
       ]
     },
     {
@@ -51,7 +51,7 @@
     {
       "h2": "Cara GladOffice membacanya",
       "paragraphs": [
-        "Aplikasi Musik & Partitur membaca MusicXML 3.x dan 4.0 tanpa permintaan jaringan, lalu mengonversinya ke partitur internal. Not, suara, tanda ikat, tuplet, not hias, pengulangan dan akhiran, dinamika, legato, ornamen, tanda pedal, serta lirik ikut dipindahkan.",
+        "Aplikasi Musik & partitur membaca MusicXML 3.x dan 4.0 tanpa permintaan jaringan, lalu mengonversinya ke partitur internal. Not, suara, tanda ikat, tuplet, not hias, pengulangan dan akhiran, dinamika, slur, ornamen, tanda pedal, serta lirik ikut dipindahkan.",
         "Tata letak halaman, pemisah sistem, arah tangkai, balok penghubung, font, warna, dan kunci dihilangkan: aplikasi menata ulang partitur untuk layar dan PDF. Penjarian dan glissando dibuang serta dicatat dalam laporan konversi."
       ]
     }
@@ -106,15 +106,15 @@
   },
   "faq": [
     {
-      "q": "MusicXML-ku berakhiran .xml. Bagaimana membukanya?",
-      "a": "Dari Beranda, `.xml` biasa dibuka di aplikasi Kode & Teks. Di aplikasi Musik & Partitur, pilih Berkas › Impor… lalu berkasnya; impor menerima `.xml`."
+      "q": "MusicXML saya berakhiran .xml. Bagaimana membukanya?",
+      "a": "Dari Beranda, `.xml` biasa dibuka di aplikasi Kode & Teks. Di aplikasi Musik & partitur, pilih File › Impor… lalu berkasnya; impor menerima `.xml`."
     },
     {
-      "q": "Apakah partitur akan sama seperti di program notasiku?",
+      "q": "Apakah partitur akan sama seperti di program notasi saya?",
       "a": "Notnya sama, tetapi halamannya tidak. GladOffice mengabaikan tata letak, pemisah sistem, arah tangkai, serta kunci berkas, lalu menata partitur sendiri. Not dieja menurut nada dasar, sehingga ejaan enharmonik seperti G mol dalam nada dasar berkres ditampilkan sebagai F kres."
     },
     {
-      "q": "Bisakah aku membuka berkas MuseScore?",
+      "q": "Bisakah saya membuka berkas MuseScore?",
       "a": "Belum: dukungan `.mscz` segera hadir. Untuk sementara, ekspor MusicXML dari MuseScore dan buka hasilnya."
     }
   ],

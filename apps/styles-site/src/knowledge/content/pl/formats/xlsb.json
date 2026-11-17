@@ -3,7 +3,7 @@
   "description": "XLSB to binarny format Excel dla dużych, szybko działających plików. Otwórz .xlsb za darmo w przeglądarce jako nową kopię XLSX z wartościami i formułami.",
   "h1": "XLSB",
   "name": "Skoroszyt binarny programu Excel",
-  "lead": "XLSB to format skoroszytów Excel 2007 i nowszych, przechowujący arkusze jako rekordy binarne zamiast XML. Otwiera się i zapisuje szybciej w Excel, szczególnie przy dużych plikach.",
+  "lead": "XLSB to format skoroszytów programie Excel 2007 i nowszych, przechowujący arkusze jako rekordy binarne zamiast XML. Otwiera się i zapisuje szybciej w programie Excel, szczególnie przy dużych plikach.",
   "facts": [
     {
       "label": "Rozszerzenie",
@@ -31,7 +31,7 @@
       "h2": "Czym jest plik XLSB",
       "paragraphs": [
         "XLSB używa tego samego pakietu ZIP co [XLSX](formats/xlsx), ale arkusze, wspólne ciągi tekstowe i style to rekordy binarne (BIFF12), a nie XML. Pliki są często mniejsze, a Excel odczytuje je szybciej. Format może zawierać makra.",
-        "Mniej programów odczytuje XLSB niż XLSX. Używaj go dla dużych skoroszytów pozostających w Excel; do udostępniania używaj XLSX."
+        "Mniej programów odczytuje XLSB niż XLSX. Używaj go dla dużych skoroszytów pozostających w programie Excel; do udostępniania używaj XLSX."
       ]
     },
     {

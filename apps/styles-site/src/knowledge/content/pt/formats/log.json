@@ -33,13 +33,13 @@
           "text": "Abre como texto simples com números de linha. Localizar com expressões regulares, distinção de maiúsculas e minúsculas e palavra inteira ajuda a encontrar cada linha `ERROR`."
         },
         {
-          "text": "Ir para linha salta para um número de linha indicado por uma mensagem de erro. Quebrar linhas mostra linhas longas por inteiro."
+          "text": "Ir para a linha salta para um número de linha indicado por uma mensagem de erro. Quebrar linhas mostra linhas longas por inteiro."
         },
         {
           "text": "Um log com campos separados por vírgulas ou tabulações continua como texto: a visão de tabela é apenas para `.csv` e `.tsv`."
         },
         {
-          "text": "Localizar e substituir permite trocar nomes ou endereços antes de compartilhar; Salvar como grava uma cópia com novo nome."
+          "text": "Localizar e substituir permite trocar nomes ou endereços antes de compartilhar; Salvar Como grava uma cópia com novo nome."
         }
       ]
     }
@@ -47,7 +47,7 @@
   "apps": [
     {
       "app": "text",
-      "text": "Abre e salva como texto simples, com pesquisa, expressões regulares e Ir para linha."
+      "text": "Abre e salva como texto simples, com pesquisa, expressões regulares e Ir para a linha."
     }
   ],
   "faq": [

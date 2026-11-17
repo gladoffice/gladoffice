@@ -56,7 +56,7 @@
     {
       "glyph": "arrow-right-left",
       "title": "Converta entre GLB, OBJ e STL",
-      "text": "Arquivo › Salvar como grava o modelo como GLB, OBJ ou STL. Cada exportador só carrega quando você o usa."
+      "text": "Arquivo › Salvar Como… grava o modelo como GLB, OBJ ou STL. Cada exportador só carrega quando você o usa."
     },
     {
       "glyph": "shield-check",
@@ -104,7 +104,7 @@
     },
     {
       "q": "Posso editar o modelo?",
-      "a": "Não. O app Modelo 3D visualiza e converte. Seu menu Arquivo tem Abrir e Salvar como, mas não Salvar."
+      "a": "Não. O app Modelo 3D visualiza e converte. Seu menu Arquivo tem Abrir e Salvar Como, mas não Salvar."
     }
   ],
   "related": [

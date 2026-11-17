@@ -58,7 +58,7 @@
     {
       "h2": "Cara aplikasi Imej mengendalikan JPG",
       "paragraphs": [
-        "Aplikasi Imej membuka JPG dengan penyahkod pelayar sendiri. Fail › Simpan Sebagai JPEG meminta kualiti antara 1 hingga 100 dan menunjukkan saiz fail yang dihasilkan; ia bermula pada 90. Simpan biasa bagi JPG mengekalkan kualiti terakhir yang anda pilih untuknya, atau 92 jika anda belum memilih. JPEG tiada ketelusan, jadi kawasan lut sinar disimpan di atas putih.",
+        "Aplikasi Imej membuka JPG dengan penyahkod pelayar sendiri. Fail › Simpan Sebagai… JPEG meminta kualiti antara 1 hingga 100 dan menunjukkan saiz fail yang dihasilkan; ia bermula pada 90. Simpan biasa bagi JPG mengekalkan kualiti terakhir yang anda pilih untuknya, atau 92 jika anda belum memilih. JPEG tiada ketelusan, jadi kawasan lut sinar disimpan di atas putih.",
         "Apabila anda menyimpan imej yang diubah, hanya piksel ditulis: data EXIF seperti tarikh, kamera dan lokasi dibuang. Jika anda tidak mengubah imej, Simpan mengekalkan fail asal."
       ]
     }
@@ -130,7 +130,7 @@
     },
     {
       "q": "Bagaimanakah saya mengecilkan JPG?",
-      "a": "Simpan semula sebagai JPEG pada kualiti lebih rendah: dialog Kualiti menunjukkan saiz fail semasa anda menggerakkan peluncur. Imej › Saiz imej… mengecilkan bilangan pikselnya."
+      "a": "Simpan semula sebagai JPEG pada kualiti lebih rendah: dialog Kualiti menunjukkan saiz fail semasa anda menggerakkan peluncur. Imej › Saiz gambar… mengecilkan bilangan pikselnya."
     }
   ],
   "related": [

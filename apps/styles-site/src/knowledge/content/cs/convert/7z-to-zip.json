@@ -1,8 +1,8 @@
 {
   "title": "7z na ZIP zdarma v prohlížeči, bez nahrávání | GladOffice",
-  "description": "Převeď archivy 7z na ZIP na vlastním zařízení, bez 7-Zip. Soubory, složky a data zůstanou. Zdarma, bez nahrávání a účtu. Postup, omezení a odpovědi.",
+  "description": "Převeďte archivy 7z na ZIP na vlastním zařízení, bez 7-Zip. Soubory, složky a data zůstanou. Zdarma, bez nahrávání a účtu. Postup, omezení a odpovědi.",
   "h1": "Převod 7z na ZIP",
-  "lead": "Převeď archiv 7z na ZIP, který otevřou nástroje vestavěné do většiny počítačů.",
+  "lead": "Převeďte archiv 7z na ZIP, který otevřou nástroje vestavěné do většiny počítačů.",
   "app": "archive",
   "why": {
     "h2": "Proč převádět 7z na ZIP",
@@ -10,16 +10,16 @@
   },
   "steps": [
     {
-      "title": "Vyber 7z",
-      "text": "Stiskni **Otevřít Archiv** na této stránce a vyber `.7z`, nebo jej přetáhni do okna GladOffice. Soubory se zobrazí jako strom."
+      "title": "Vyberte 7z",
+      "text": "Stiskněte **Otevřít Archiv** na této stránce a vyberte `.7z`, nebo jej přetáhněte do okna GladOffice. Soubory se zobrazí jako strom."
     },
     {
-      "title": "Ulož jako ZIP",
-      "text": "Zvol Soubor › Uložit jako a vyber **Archiv ZIP (.zip)**."
+      "title": "Uložte jako ZIP",
+      "text": "Zvolte Soubor › Uložit jako… a vyberte **Archiv ZIP (.zip)**."
     },
     {
-      "title": "Vyber místo uložení",
-      "text": "Ulož ZIP. Převezme název 7z a původní 7z zůstane otevřený a beze změn."
+      "title": "Vyberte místo uložení",
+      "text": "Uložte ZIP. Převezme název 7z a původní 7z zůstane otevřený a beze změn."
     }
   ],
   "kept": [
@@ -58,7 +58,7 @@
   "faq": [
     {
       "q": "Proč převod selhal?",
-      "a": "Pro vytvoření ZIP je nutné rozbalit každý soubor. Soubor komprimovaný metodou, kterou GladOffice nepodporuje (PPMd, BZip2, BCJ2), nebo označený **Příliš velký pro rozbalení** převod zastaví. Ostatní soubory můžeš stále rozbalit."
+      "a": "Pro vytvoření ZIP je nutné rozbalit každý soubor. Soubor komprimovaný metodou, kterou GladOffice nepodporuje (PPMd, BZip2, BCJ2), nebo označený **Příliš velké k rozbalení** převod zastaví. Ostatní soubory můžete stále rozbalit."
     }
   ],
   "related": [

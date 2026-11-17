@@ -15,11 +15,11 @@
     },
     {
       "title": "Opslaan als Python-script",
-      "text": "Kies Bestand › Opslaan als en vervolgens **Python-script (.py)** in de lijst Opslaan als type."
+      "text": "Kies Bestand › Opslaan als… en vervolgens **Python-script (.py)** in de lijst Opslaan als type."
     },
     {
       "title": "Open het script",
-      "text": "Het `.py`-bestand krijgt de naam van het notebook. Open het in de [app Code & tekst](apps/text) of je eigen editor."
+      "text": "Het `.py`-bestand krijgt de naam van het notebook. Open het in de [app Code en tekst](apps/text) of je eigen editor."
     }
   ],
   "kept": [

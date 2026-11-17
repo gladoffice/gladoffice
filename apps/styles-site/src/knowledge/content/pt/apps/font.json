@@ -59,7 +59,7 @@
     {
       "glyph": "minimize-2",
       "title": "Salve como WOFF2",
-      "text": "Arquivo › Salvar como › Fonte web (.woff2) grava uma fonte web compactada com o gravador WOFF2 e o compressor Brotli do próprio GladOffice."
+      "text": "Arquivo › Salvar Como… › Fonte da Web (.woff2) grava uma fonte web compactada com o gravador WOFF2 e o compressor Brotli do próprio GladOffice."
     },
     {
       "glyph": "download",
@@ -81,7 +81,7 @@
           "text": "Um arquivo WOFF2 que usa a transformação opcional `hmtx` não pode ser aberto. A maioria dos arquivos WOFF2 não a usa."
         },
         {
-          "text": "Você não pode alterar glifos, nomes ou métricas. Salvar como converte o arquivo como ele está."
+          "text": "Você não pode alterar glifos, nomes ou métricas. Salvar Como converte o arquivo como ele está."
         }
       ]
     }

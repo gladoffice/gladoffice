@@ -35,7 +35,7 @@
     {
       "glyph": "combine",
       "title": "รวมและแยก",
-      "text": "**รวมไฟล์** สร้าง PDF เดียวจาก PDF รูปภาพ (รวม HEIC, AVIF, TIFF และ PSD), Word, Excel, PowerPoint, HTML และ Markdown ตามลำดับที่คุณเลือก **แยก** แบ่ง PDF เป็นหลายไฟล์ ส่วน **แยกหน้าออก** บันทึกหน้าที่เลือกเป็นไฟล์ใหม่"
+      "text": "**รวมไฟล์** สร้าง PDF เดียวจาก PDF รูปภาพ (รวม HEIC, AVIF, TIFF และ PSD), Word, Excel, PowerPoint, HTML และ Markdown ตามลำดับที่คุณเลือก **แยกส่วน** แบ่ง PDF เป็นหลายไฟล์ ส่วน **แยก** บันทึกหน้าที่เลือกเป็นไฟล์ใหม่"
     },
     {
       "glyph": "layout-grid",

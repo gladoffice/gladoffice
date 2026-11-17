@@ -1,6 +1,6 @@
 {
   "title": "Ubah PNG ke TIFF gratis, lossless, di browser | GladOffice",
-  "description": "Ubah PNG ke TIFF tanpa kompresi untuk cetak dan arsip di perangkatmu. Lossless, transparansi tetap, tanpa unggahan atau akun. Ukuran berkas dan jawaban.",
+  "description": "Ubah PNG ke TIFF tanpa kompresi untuk cetak dan arsip di perangkat Anda. Lossless, transparansi tetap, tanpa unggahan atau akun. Ukuran berkas dan jawaban.",
   "h1": "Ubah PNG ke TIFF",
   "lead": "Buat TIFF dari PNG ketika percetakan, penerbit, atau arsip meminta TIFF. Aplikasi Gambar menulisnya tanpa kehilangan data.",
   "app": "image",
@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Buka PNG",
-      "text": "Tekan **Buka Gambar** di halaman ini, lalu pilih Berkas › Buka… dan pilih berkas `.png`."
+      "text": "Tekan **Buka Gambar** di halaman ini, lalu pilih File › Buka… dan pilih berkas `.png`."
     },
     {
       "title": "Simpan sebagai TIFF",
-      "text": "Pilih Berkas › Simpan Sebagai…, pilih **Gambar TIFF (.tif)** pada **Simpan sebagai tipe**, lalu pilih lokasi penyimpanan. Modul TIFF dimuat pada kali pertama."
+      "text": "Pilih File › Simpan Sebagai…, pilih **Gambar TIFF (.tif)** pada **Simpan sebagai jenis**, lalu pilih lokasi penyimpanan. Modul TIFF dimuat pada kali pertama."
     }
   ],
   "kept": [
@@ -44,7 +44,7 @@
     {
       "h2": "Mode warna untuk cetak",
       "paragraphs": [
-        "TIFF memakai RGB dengan transparansi. Sebagian percetakan meminta CMYK; aplikasi Gambar tidak menulis CMYK, sehingga percetakan atau program tata letakmu yang mengonversi warna."
+        "TIFF memakai RGB dengan transparansi. Sebagian percetakan meminta CMYK; aplikasi Gambar tidak menulis CMYK, sehingga percetakan atau program tata letak Anda yang mengonversi warna."
       ]
     }
   ],

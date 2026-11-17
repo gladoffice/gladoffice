@@ -15,7 +15,7 @@
     },
     {
       "title": "Wybierz Zapisz jako",
-      "text": "Wybierz Plik › Zapisz jako…. Na liście **Zapisz jako typ** wskaż Skoroszyt programu Excel (.xlsx)."
+      "text": "Wybierz Plik › Zapisz jako… Na liście **Zapisz jako typ** wskaż Skoroszyt programu Excel (.xlsx)."
     },
     {
       "title": "Zapisz skoroszyt",
@@ -24,7 +24,7 @@
   ],
   "kept": [
     {
-      "text": "Każdy wiersz do 1,048,576 i każda kolumna do 16,384, jak w Excel."
+      "text": "Każdy wiersz do 1,048,576 i każda kolumna do 16,384, jak w programie Excel."
     },
     {
       "text": "Kody z zerami początkowymi (`007`), wartości ze znakiem `+` i liczby całkowite ponad 15-cyfrowe pozostają tekstem zamiast liczbami."
@@ -66,7 +66,7 @@
     },
     {
       "q": "Czy mogę dodać CSV do istniejącego skoroszytu?",
-      "a": "Tak. W skoroszycie wybierz komórkę i Dane › Z tekstu/CSV. Importuje do 50,000 komórek w zaznaczonym miejscu."
+      "a": "Tak. W skoroszycie wybierz komórkę i Dane › Z pliku tekstowego/CSV. Importuje do 50,000 komórek w zaznaczonym miejscu."
     }
   ],
   "related": [

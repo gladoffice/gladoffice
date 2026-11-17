@@ -35,7 +35,7 @@
       ]
     },
     {
-      "h2": "Wat Code & tekst met XML doet",
+      "h2": "Wat Code en tekst met XML doet",
       "list": [
         {
           "text": "Markeert tags, attributen en commentaar en sluit haakjes terwijl je typt."
@@ -110,7 +110,7 @@
   "faq": [
     {
       "q": "Kan ik hier een SVG- of MusicXML-bestand openen?",
-      "a": "SVG opent in Code & tekst met een afbeeldingsvoorbeeld. Een `.musicxml`-partituur opent in plaats daarvan in de [app Muziek & bladmuziek](apps/music)."
+      "a": "SVG opent in Code en tekst met een afbeeldingsvoorbeeld. Een `.musicxml`-partituur opent in plaats daarvan in de [app Muziek en partituren](apps/music)."
     }
   ]
 }

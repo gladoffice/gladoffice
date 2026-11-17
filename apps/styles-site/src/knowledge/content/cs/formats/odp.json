@@ -1,6 +1,6 @@
 {
   "title": "Soubor ODP: co to je, otevření a převod | GladOffice",
-  "description": "ODP je prezentační formát OpenDocument z LibreOffice Impress. Otevři a uprav ODP zdarma v prohlížeči, zachovej ho jako ODP nebo převeď na PPTX či PDF.",
+  "description": "ODP je prezentační formát OpenDocument z LibreOffice Impress. Otevřete a upravte ODP zdarma v prohlížeči, zachovejte ho jako ODP nebo převeďte na PPTX či PDF.",
   "h1": "ODP",
   "name": "Prezentace OpenDocument",
   "lead": "ODP je otevřený standardní formát prezentací. LibreOffice Impress ho ukládá ve výchozím nastavení.",
@@ -50,14 +50,14 @@
     {
       "h2": "Jak GladOffice otevírá ODP",
       "paragraphs": [
-        "Aplikace [Prezentace](apps/slides) otevírá ODP přes kancelářský převodník, LibreOffice sestavený pro prohlížeč a poskytovaný z vlastního webu GladOffice. Stáhne se jednou, asi 35 MB, když ho poprvé potřebuješ. Pokud převodník na tvém zařízení umí zapsat ODP, prezentace zůstává ODP a Uložit znovu zapíše `.odp`. Jinak se otevře jako nová kopie `.pptx` a originál zůstane nedotčený."
+        "Aplikace [Prezentace](apps/slides) otevírá ODP přes kancelářský převodník, LibreOffice sestavený pro prohlížeč a poskytovaný z vlastního webu GladOffice. Stáhne se jednou, asi 35 MB, když ho poprvé potřebujete. Pokud převodník na vašem zařízení umí zapsat ODP, prezentace zůstává ODP a Uložit znovu zapíše `.odp`. Jinak se otevře jako nová kopie `.pptx` a originál zůstane nedotčený."
       ]
     }
   ],
   "apps": [
     {
       "app": "slides",
-      "text": "Otevírá a upravuje prezentaci přes kancelářský převodník a ukládá ji jako ODP nebo jako PPTX či PPT přes Soubor › Uložit jako."
+      "text": "Otevírá a upravuje prezentaci přes kancelářský převodník a ukládá ji jako ODP nebo jako PPTX či PPT přes Soubor › Uložit jako…."
     }
   ],
   "compare": {
@@ -98,7 +98,7 @@
   "faq": [
     {
       "q": "Zachová ODP vše při úpravách v GladOffice?",
-      "a": "Ne vždy. Převodník ho pro úpravy převede na XML PowerPointu a při uložení zpět a zatím nehlásí, co se nepřeneslo. Pokud je prezentace důležitá, uchovej originál."
+      "a": "Ne vždy. Převodník ho pro úpravy převede na XML PowerPointu a při uložení zpět a zatím nehlásí, co se nepřeneslo. Pokud je prezentace důležitá, uchovejte originál."
     }
   ]
 }

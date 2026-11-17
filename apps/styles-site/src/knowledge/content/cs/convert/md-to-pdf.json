@@ -1,8 +1,8 @@
 {
   "title": "Markdown do PDF zdarma, se skutečným textem | GladOffice",
-  "description": "Převeď Markdown (.md) na stránkované PDF s označitelným textem, tabulkami a odkazy na svém zařízení. Zdarma v prohlížeči, bez nahrávání a účtu.",
+  "description": "Převeďte Markdown (.md) na stránkované PDF s označitelným textem, tabulkami a odkazy na svém zařízení. Zdarma v prohlížeči, bez nahrávání a účtu.",
   "h1": "Převést Markdown do PDF",
-  "lead": "Otevři soubor `.md` jako dokument a exportuj ho jako PDF se skutečným prohledávatelným textem.",
+  "lead": "Otevřete soubor `.md` jako dokument a exportujte ho jako PDF se skutečným prohledávatelným textem.",
   "app": "doc",
   "why": {
     "h2": "Proč převést Markdown do PDF",
@@ -10,16 +10,16 @@
   },
   "steps": [
     {
-      "title": "Otevři svůj soubor Markdown",
-      "text": "Na této stránce stiskni **Otevřít Dokument**, zvol Soubor › Otevřít… a vyber soubor `.md`. Markdown se otevře v aplikaci Kód a text, která zobrazí jeho zdroj."
+      "title": "Otevřete svůj soubor Markdown",
+      "text": "Na této stránce stiskněte **Otevřít Dokument**, zvolte Soubor › Otevřít… a vyberte soubor `.md`. Markdown se otevře v aplikaci Kód a text, která zobrazí jeho zdroj."
     },
     {
-      "title": "Uprav jako dokument",
-      "text": "V pruhu nad souborem stiskni **Upravit jako dokument** nebo zvol Soubor › Otevřít v › Dokument. Soubor se znovu otevře v aplikaci Dokument."
+      "title": "Upravte jako dokument",
+      "text": "V pruhu nad souborem stiskněte **Upravit jako dokument** nebo zvolte Soubor › Otevřít v editoru › Dokument. Soubor se znovu otevře v aplikaci Dokument."
     },
     {
-      "title": "Exportuj PDF",
-      "text": "Zvol Soubor › Exportovat PDF a vyber místo uložení."
+      "title": "Exportujte PDF",
+      "text": "Zvolte Soubor › Exportovat PDF a vyberte místo uložení."
     }
   ],
   "kept": [
@@ -30,7 +30,7 @@
       "text": "Vzorce vykreslené stejně jako na obrazovce."
     },
     {
-      "text": "Skutečný text v PDF: můžeš ho označovat, hledat a kopírovat."
+      "text": "Skutečný text v PDF: můžete ho označovat, hledat a kopírovat."
     },
     {
       "text": "Webové odkazy (`http`, `https` a `mailto`) zůstanou klikací."
@@ -61,8 +61,8 @@
   ],
   "faq": [
     {
-      "q": "Můžu soubory Markdown pokaždé otevírat v aplikaci Dokument?",
-      "a": "Ano. Volba v nabídce Soubor › Otevřít v se pro soubory Markdown na tomto zařízení zapamatuje."
+      "q": "Mohu soubory Markdown pokaždé otevírat v aplikaci Dokument?",
+      "a": "Ano. Volba v nabídce Soubor › Otevřít v editoru se pro soubory Markdown na tomto zařízení zapamatuje."
     }
   ],
   "related": [

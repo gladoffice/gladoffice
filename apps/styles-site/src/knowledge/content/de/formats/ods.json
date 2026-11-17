@@ -1,6 +1,6 @@
 {
   "title": "ODS-Datei: Bedeutung, Öffnen und Umwandeln | GladOffice",
-  "description": "ODS ist das OpenDocument-Tabellenformat von LibreOffice Calc. Öffne und bearbeite .ods kostenlos im Browser, speichere wieder als ODS oder wandle in XLSX um.",
+  "description": "ODS ist das OpenDocument-Tabellenformat von LibreOffice Calc. .ods gratis im Browser öffnen und bearbeiten, wieder als ODS speichern oder in XLSX umwandeln.",
   "h1": "ODS",
   "name": "OpenDocument-Tabelle",
   "lead": "ODS ist das offene Standardformat für Tabellen und das Standardformat von LibreOffice Calc. Behörden und Schulen verlangen es häufig.",
@@ -37,7 +37,7 @@
     {
       "h2": "Wie GladOffice ODS öffnet",
       "paragraphs": [
-        "Die App Tabellenkalkulation öffnet `.ods` über den Dokumentkonverter, dasselbe LibreOffice, das das Format erzeugt. Dadurch werden Formatierungen, verbundene Zellen und Spaltenbreiten übernommen. Die Arbeitsmappe bleibt eine `.ods`: Speichern schreibt sie wieder als `.ods`."
+        "Die App Tabelle öffnet `.ods` über den Dokumentkonverter, dasselbe LibreOffice, das das Format erzeugt. Dadurch werden Formatierungen, verbundene Zellen und Spaltenbreiten übernommen. Die Arbeitsmappe bleibt eine `.ods`: Speichern schreibt sie wieder als `.ods`."
       ]
     }
   ],

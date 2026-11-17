@@ -19,7 +19,7 @@
     },
     {
       "title": "Guarda como MP3",
-      "text": "Elige Archivo › Guardar como, selecciona **Audio MP3 (.mp3)** en Tipo y guarda."
+      "text": "Elige Archivo › Guardar como…, selecciona **Audio MP3 (.mp3)** en Guardar como tipo y guarda."
     }
   ],
   "kept": [
@@ -52,7 +52,7 @@
       "h2": "Qué archivos M4A se abren",
       "paragraphs": [
         "Audio abre M4A con el descodificador del navegador. Los M4A con AAC se abren en navegadores actuales. Los archivos comprados con protección anticopia (`.m4p`) no se abren.",
-        "Si un archivo no se abre, la pestaña indica «Este navegador no puede descodificar» junto con su nombre."
+        "Si un archivo no se abre, la pestaña indica «Este navegador no puede decodificar» junto con su nombre."
       ]
     }
   ],

@@ -1,8 +1,8 @@
 {
-  "title": "Upravuj PowerPoint zdarma v prohlížeči, i offline | GladOffice",
-  "description": "Otevírej, upravuj a promítej PPTX, PPT, ODP a Keynote v prohlížeči. Poznámky, zobrazení prezentujícího, animace, export PDF a videa. Bez nahrávání.",
-  "h1": "Vytvářej, upravuj a promítej snímky v prohlížeči",
-  "lead": "Otevři PowerPoint, OpenDocument a Keynote, upravuj je, prezentuj s poznámkami a exportuj PDF, obrázky, video nebo webovou stránku.",
+  "title": "Upravujte PowerPoint zdarma v prohlížeči, i offline | GladOffice",
+  "description": "Otevírejte, upravujte a promítejte PPTX, PPT, ODP a Keynote v prohlížeči. Poznámky, zobrazení předvádějícího, animace, export PDF a videa. Bez nahrávání.",
+  "h1": "Vytvářejte, upravujte a promítejte snímky v prohlížeči",
+  "lead": "Otevřete PowerPoint, OpenDocument a Keynote, upravujte je, prezentujte s poznámkami a exportujte PDF, obrázky, video nebo webovou stránku.",
   "fan": [
     "key",
     "ppt",
@@ -36,28 +36,28 @@
     },
     {
       "glyph": "panel-left",
-      "title": "Pás snímků a poznámky lektora",
-      "text": "Očíslované miniatury jsou vlevo; tažením měň pořadí, duplikuj nebo maž snímky. Panel pod snímkem obsahuje poznámky lektora, které se ukládají s prezentací."
+      "title": "Pás snímků a poznámky řečníka",
+      "text": "Očíslované miniatury jsou vlevo; tažením měňte pořadí, duplikujte nebo mažte snímky. Panel pod snímkem obsahuje poznámky řečníka, které se ukládají s prezentací."
     },
     {
       "glyph": "presentation",
-      "title": "Zobrazení prezentujícího",
+      "title": "Zobrazení předvádějícího",
       "text": "Prezentovat ukazuje aktuální a další snímek, poznámky, číslo snímku a uplynulý čas, zatímco publikum vidí snímky v druhém okně."
     },
     {
       "glyph": "pen-tool",
       "title": "Pero, laser a prázdná obrazovka",
-      "text": "Při promítání kresli na snímek perem, ukazuj laserovým ukazovátkem nebo zatemni či vyběl obrazovku klávesou B nebo W. Můžeš také nacvičovat časování a vytvářet vlastní prezentace snímků."
+      "text": "Při promítání kreslete na snímek perem, ukazujte laserovým ukazovátkem nebo zatemněte či vyběl obrazovku klávesou B nebo W. Můžete také nacvičovat časování a vytvářet vlastní prezentace snímků."
     },
     {
       "glyph": "sparkles",
-      "title": "Animace, přechody a Morfing",
-      "text": "Přidej animace vstupu, zvýraznění, odchodu a dráhy pohybu, přechody stránek a Morfing, který přesouvá odpovídající objekty z jednoho snímku na další."
+      "title": "Animace, přechody a Morfování",
+      "text": "Přidejte animace vstupu, zvýraznění, odchodu a dráhy pohybu, přechody stránek a Morfování, který přesouvá odpovídající objekty z jednoho snímku na další."
     },
     {
       "glyph": "table",
       "title": "Tabulky, grafy, SmartArt a rovnice",
-      "text": "Vkládej tabulky a grafy, diagramy SmartArt jako Základní proces a Organizační diagram a rovnice psané v LaTeX."
+      "text": "Vkládejte tabulky a grafy, diagramy SmartArt jako Základní proces a Organizační diagram a rovnice psané v LaTeX."
     },
     {
       "glyph": "layout-template",
@@ -67,22 +67,22 @@
     {
       "glyph": "film",
       "title": "Video a animovaný GIF",
-      "text": "Exportuj prezentaci jako video MP4 či WebM nebo animovaný GIF, který přehrává animace a přechody stejně jako promítání."
+      "text": "Exportujte prezentaci jako video MP4 či WebM nebo animovaný GIF, který přehrává animace a přechody stejně jako promítání."
     },
     {
       "glyph": "file-text",
       "title": "Podklady a obrázky snímků",
-      "text": "Exportuj **Podklady (Word)** a získáš `.docx` s obrázkem každého snímku vedle poznámek lektora. PNG či JPG všech snímků se stáhnou jako ZIP očíslovaných obrázků. Viz [PowerPoint na podklady Word](convert/pptx-to-docx)."
+      "text": "Exportujte **Podklady pro posluchače (Word)** a získáte `.docx` s obrázkem každého snímku vedle poznámek lektora. PNG či JPG všech snímků se stáhnou jako ZIP očíslovaných obrázků. Viz [PowerPoint na podklady Word](convert/pptx-to-docx)."
     },
     {
       "glyph": "printer",
-      "title": "Tiskni podklady a stránky poznámek",
-      "text": "Tiskni celé snímky, stránky poznámek, osnovu nebo podklady s 1, 2, 3, 4, 6 či 9 snímky na list."
+      "title": "Tiskněte podklady a stránky poznámek",
+      "text": "Tiskněte celé snímky, stránky poznámek, osnovu nebo podklady s 1, 2, 3, 4, 6 či 9 snímky na list."
     },
     {
       "glyph": "message-square-text",
       "title": "Komentáře a hledání a nahrazování",
-      "text": "Komentuj snímky a hledej či nahrazuj text v celé prezentaci."
+      "text": "Komentujte snímky a hledejte či nahrazujte text v celé prezentaci."
     },
     {
       "glyph": "image-off",
@@ -101,15 +101,15 @@
     {
       "h2": "Ukládání a export",
       "paragraphs": [
-        "Nová prezentace se ukládá jako `.glad`, formát GladOffice zachovávající vše, co editor umí. Prezentace otevřená z PowerPoint se ukládá jako PowerPoint. Druhý formát můžeš vždy exportovat: PowerPoint přes Soubor › Exportovat návrh nebo **Soubor projektu** pro `.glad`.",
+        "Nová prezentace se ukládá jako `.glad`, formát GladOffice zachovávající vše, co editor umí. Prezentace otevřená z PowerPoint se ukládá jako PowerPoint. Druhý formát můžete vždy exportovat: PowerPoint přes Soubor › Exportovat návrh nebo **Soubor projektu** pro `.glad`.",
         "Některé věci existují jen v `.glad`: například jiné tloušťky písma než běžná a tučná a animace psacího stroje, která se v PowerPoint změní na setření. Export oznámí, kolik prvků se nepodařilo zapsat."
       ]
     }
   ],
   "faq": [
     {
-      "q": "Vyžaduje zobrazení prezentujícího dvě obrazovky?",
-      "a": "Ne, ale je pro ně navržené. Pohled publika se otevře ve vlastním okně, které přetáhneš na projektor a klávesou F přepneš na celou obrazovku."
+      "q": "Vyžaduje zobrazení předvádějícího dvě obrazovky?",
+      "a": "Ne, ale je pro ně navržené. Pohled publika se otevře ve vlastním okně, které přetáhnete na projektor a klávesou F přepnete na celou obrazovku."
     },
     {
       "q": "Má exportované video zvuk?",

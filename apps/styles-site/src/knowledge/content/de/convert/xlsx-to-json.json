@@ -1,8 +1,8 @@
 {
   "title": "Excel-XLSX kostenlos im Browser in JSON umwandeln | GladOffice",
-  "description": "Speichere ein Excel-Blatt als JSON-Array mit Schlüsseln aus der ersten Zeile. Formelergebnisse und Zahlenwerte, ohne Upload oder Konto. Anleitung und Grenzen.",
+  "description": "Ein Excel-Blatt als JSON-Array mit Schlüsseln aus der ersten Zeile speichern. Formelergebnisse und Zahlenwerte, ohne Upload oder Konto. Anleitung und Grenzen.",
   "h1": "XLSX in JSON umwandeln",
-  "lead": "Wandle ein Blatt einer Excel-Arbeitsmappe in ein JSON-Array mit einem Objekt pro Zeile um, bereit für eine Web-App oder ein Skript.",
+  "lead": "Wandeln Sie ein Blatt einer Excel-Arbeitsmappe in ein JSON-Array mit einem Objekt pro Zeile um, bereit für eine Web-App oder ein Skript.",
   "app": "sheet",
   "why": {
     "h2": "Warum XLSX in JSON umwandeln?",
@@ -10,16 +10,16 @@
   },
   "steps": [
     {
-      "title": "Deine Arbeitsmappe öffnen",
-      "text": "Drücke auf dieser Seite **Tabellenkalkulation öffnen**, wähle Datei › Öffnen… oder ziehe die `.xlsx`-Datei in das Fenster. Klicke dann auf den Tab des gewünschten Blatts. JSON enthält ein Blatt, das aktive."
+      "title": "Ihre Arbeitsmappe öffnen",
+      "text": "Drücken Sie auf dieser Seite **Tabelle öffnen**, wählen Sie Datei › Öffnen… oder ziehen Sie die `.xlsx`-Datei in das Fenster. Klicken Sie dann auf den Tab des gewünschten Blatts. JSON enthält ein Blatt, das aktive."
     },
     {
       "title": "Als JSON speichern",
-      "text": "Wähle Datei › Speichern unter… und **JSON (.json)** in der Liste **Dateityp**."
+      "text": "Wählen Sie Datei › Speichern unter… und **JSON (.json)** in der Liste **Dateityp**."
     },
     {
       "title": "Bestätigen und speichern",
-      "text": "Hat die Arbeitsmappe Formeln, Formatierungen oder weitere Blätter, fragt zuerst ein Dialog nach: Drücke **Als JSON speichern**. Wähle dann den Speicherort. Die JSON wird als neue Datei geschrieben; der Tab bleibt bei deiner Arbeitsmappe."
+      "text": "Hat die Arbeitsmappe Formeln, Formatierungen oder weitere Blätter, fragt zuerst ein Dialog nach: Drücken Sie **Als JSON speichern**. Wählen Sie dann den Speicherort. Die JSON wird als neue Datei geschrieben; der Tab bleibt bei Ihrer Arbeitsmappe."
     }
   ],
   "kept": [
@@ -56,11 +56,11 @@
   "faq": [
     {
       "q": "Warum ist Als JSON speichern bei einer großen Arbeitsmappe noch nicht bereit?",
-      "a": "Eine große Arbeitsmappe lädt ihre Zeilen im Hintergrund. Das Speichern als JSON wartet, bis die ganze Arbeitsmappe geladen ist, und informiert dich, wenn du es früher versuchst."
+      "a": "Eine große Arbeitsmappe lädt ihre Zeilen im Hintergrund. Das Speichern als JSON wartet, bis die ganze Arbeitsmappe geladen ist, und informiert, wenn Sie es früher versuchen."
     },
     {
       "q": "Kann ich die JSON als Tabelle bearbeiten und erneut speichern?",
-      "a": "Ja. Öffne die `.json`-Datei mit Datei › Öffnen mit › Tabellenkalkulation; sie öffnet sich als Tabellenblatt, und Speichern schreibt wieder JSON."
+      "a": "Ja. Öffnen Sie die `.json`-Datei mit Datei › Öffnen mit › Tabelle; sie öffnet sich als Tabellenblatt, und Speichern schreibt wieder JSON."
     },
     {
       "q": "Was bedeutet der Dialog vor dem Speichern?",

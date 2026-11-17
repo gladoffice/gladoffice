@@ -1,25 +1,25 @@
 {
   "title": "ODS kostenlos in XLSX umwandeln, ohne Upload | GladOffice",
-  "description": "Wandle OpenDocument-Tabellen (.ods) im Browser in Excel .xlsx um. LibreOffice übernimmt das Lesen. Kostenlos, ohne Upload, Installation oder Konto.",
+  "description": "Wandeln Sie OpenDocument-Tabellen (.ods) im Browser in Excel .xlsx um. LibreOffice übernimmt das Lesen. Kostenlos, ohne Upload, Installation oder Konto.",
   "h1": "ODS in XLSX umwandeln",
-  "lead": "Wandle eine LibreOffice-Calc-Tabelle für Excel-Nutzer in eine Excel-Arbeitsmappe um. LibreOffice für das Web liest die Datei.",
+  "lead": "Wandeln Sie eine LibreOffice-Calc-Tabelle für Excel-Nutzer in eine Excel-Arbeitsmappe um. LibreOffice für das Web liest die Datei.",
   "app": "sheet",
   "why": {
     "h2": "Warum ODS in XLSX umwandeln",
-    "text": "ODS ist LibreOffices Standard und wird oft von öffentlichen Stellen veröffentlicht. Excel öffnet es, doch Formatierung kann sich verschieben. Viele Onlineformulare und Geschäftswerkzeuge nehmen nur `.xlsx`. Durch vorherige Umwandlung kannst du das Ergebnis prüfen."
+    "text": "ODS ist LibreOffices Standard und wird oft von öffentlichen Stellen veröffentlicht. Excel öffnet es, doch Formatierung kann sich verschieben. Viele Onlineformulare und Geschäftswerkzeuge nehmen nur `.xlsx`. Durch vorherige Umwandlung können Sie das Ergebnis prüfen."
   },
   "steps": [
     {
       "title": "ODS-Datei öffnen",
-      "text": "Klicke hier auf **Tabellenkalkulation öffnen**, wähle Datei › Öffnen… oder ziehe `.ods` auf das Fenster. Beim ersten Mal lädt der Tabellenkonverter etwa 35 MB herunter."
+      "text": "Klicken Sie hier auf **Tabelle öffnen**, wählen Sie Datei › Öffnen… oder ziehen Sie `.ods` auf das Fenster. Beim ersten Mal lädt der Tabellenkonverter etwa 35 MB herunter."
     },
     {
       "title": "Blätter prüfen",
-      "text": "Sieh die Blätter durch. Das angezeigte Ergebnis wird in `.xlsx` übernommen."
+      "text": "Sehen Sie die Blätter durch. Das angezeigte Ergebnis wird in `.xlsx` übernommen."
     },
     {
       "title": "Als XLSX speichern",
-      "text": "Wähle Datei › Speichern unter…, Excel-Arbeitsmappe (.xlsx) und den Speicherort."
+      "text": "Wählen Sie Datei › Speichern unter…, Excel-Arbeitsmappe (.xlsx) und den Speicherort."
     }
   ],
   "kept": [
@@ -38,7 +38,7 @@
       "text": "LibreOffice-Basic-Makros entfallen, da `.xlsx` keine Makros enthalten kann."
     },
     {
-      "text": "Der Konverter listet nicht übernommene Inhalte noch nicht auf. Prüfe Diagramme und besondere Formatierung nach dem Speichern."
+      "text": "Der Konverter listet nicht übernommene Inhalte noch nicht auf. Prüfen Sie Diagramme und besondere Formatierung nach dem Speichern."
     },
     {
       "text": "Kann der Konverter nicht laufen, öffnet die Datei als neue `.xlsx` nur mit Werten, Formeln und Datumsformaten."
@@ -48,7 +48,7 @@
     {
       "h2": "ODS beibehalten",
       "paragraphs": [
-        "Du kannst `.ods` auch bearbeiten und als `.ods` speichern: Speichern schreibt über denselben Konverter zurück. Nach Speichern unter `.xlsx` arbeitet der Tab an der neuen Datei und speichert weiterhin `.xlsx`."
+        "Sie können `.ods` auch bearbeiten und als `.ods` speichern: Speichern schreibt über denselben Konverter zurück. Nach Speichern unter… `.xlsx` arbeitet der Tab an der neuen Datei und speichert weiterhin `.xlsx`."
       ]
     }
   ],
@@ -62,7 +62,7 @@
   "faq": [
     {
       "q": "Berechnen meine Formeln in Excel weiter?",
-      "a": "Der Konverter schreibt Formeln in `.xlsx`; die Tabellenkalkulation berechnet sie neu. Nur in LibreOffice vorhandene Funktionen können in Excel Fehler anzeigen."
+      "a": "Der Konverter schreibt Formeln in `.xlsx`; die App Tabelle berechnet sie neu. Nur in LibreOffice vorhandene Funktionen können in Excel Fehler anzeigen."
     }
   ]
 }

@@ -107,7 +107,7 @@
   "faq": [
     {
       "q": "Devo escolher WAV de 16 ou 24 bits?",
-      "a": "16 bits é qualidade de CD e toca em qualquer lugar. Escolha 24 bits para gravações que ainda serão processadas ou quando a origem era de 24 bits. Salvar como oferece **Áudio WAV, 16 bits** e **Áudio WAV, 24 bits**."
+      "a": "16 bits é qualidade de CD e toca em qualquer lugar. Escolha 24 bits para gravações que ainda serão processadas ou quando a origem era de 24 bits. Salvar Como oferece **Áudio WAV, 16 bits** e **Áudio WAV, 24 bits**."
     }
   ]
 }

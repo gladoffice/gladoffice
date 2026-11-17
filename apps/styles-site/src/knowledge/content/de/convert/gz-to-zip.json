@@ -1,8 +1,8 @@
 {
   "title": "TAR.GZ, TGZ und GZ kostenlos in ZIP umwandeln | GladOffice",
-  "description": "Wandle .tar.gz, .tgz und .gz im Browser in ZIP um. Alle TAR-Dateien und -Ordner mit Datum bleiben erhalten. Kostenlos, ohne Upload oder Installation.",
+  "description": "Wandeln Sie .tar.gz, .tgz und .gz im Browser in ZIP um. Alle TAR-Dateien und -Ordner mit Datum bleiben erhalten. Kostenlos, ohne Upload oder Installation.",
   "h1": "TAR.GZ und GZ in ZIP umwandeln",
-  "lead": "Wandle ein `.tar.gz`- oder `.tgz`-Archiv oder eine einzelne `.gz`-Datei in ZIP um, das auf jedem Computer öffnet.",
+  "lead": "Wandeln Sie ein `.tar.gz`- oder `.tgz`-Archiv oder eine einzelne `.gz`-Datei in ZIP um, das auf jedem Computer öffnet.",
   "app": "archive",
   "why": {
     "h2": "Warum TAR.GZ in ZIP umwandeln",
@@ -11,15 +11,15 @@
   "steps": [
     {
       "title": "Datei auswählen",
-      "text": "Klicke hier auf **Archiv öffnen** und wähle `.tar.gz`, `.tgz` oder `.gz` aus, oder ziehe die Datei auf das GladOffice-Fenster. Ein enthaltenes TAR wird mit Dateien und Ordnern aufgelistet."
+      "text": "Klicken Sie hier auf **Archiv öffnen** und wählen Sie `.tar.gz`, `.tgz` oder `.gz` aus, oder ziehen Sie die Datei auf das GladOffice-Fenster. Ein enthaltenes TAR wird mit Dateien und Ordnern aufgelistet."
     },
     {
       "title": "Als ZIP speichern",
-      "text": "Wähle Datei › Speichern unter und **ZIP-Archiv (.zip)**."
+      "text": "Wählen Sie Datei › Speichern unter… und **ZIP-Archiv (.zip)**."
     },
     {
       "title": "Speicherort wählen",
-      "text": "Speichere das ZIP. Nur die letzte Erweiterung wird ersetzt: `photos.tar.gz` heißt danach `photos.tar.zip`."
+      "text": "Speichern Sie das ZIP. Nur die letzte Erweiterung wird ersetzt: `photos.tar.gz` heißt danach `photos.tar.zip`."
     }
   ],
   "kept": [
@@ -63,7 +63,7 @@
   "faq": [
     {
       "q": "Mein .gz enthält nur eine Datei. Brauche ich ZIP?",
-      "a": "Oft nicht. Öffne `.gz` und klicke auf **Extrahieren**, um die Datei selbst zu erhalten, oder doppelklicke, um sie in ihrer App zu öffnen."
+      "a": "Oft nicht. Öffnen Sie `.gz` und klicken Sie auf **Extrahieren**, um die Datei selbst zu erhalten, oder doppelklicken Sie, um sie in ihrer App zu öffnen."
     },
     {
       "q": "Erkennt GladOffice TAR in einer .gz mit anderem Namen?",

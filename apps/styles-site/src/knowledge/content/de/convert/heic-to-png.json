@@ -1,25 +1,25 @@
 {
   "title": "HEIC kostenlos in PNG umwandeln, ohne Upload | GladOffice",
-  "description": "Wandle iPhone-HEIC-Fotos auf deinem Gerät verlustfrei in PNG um. Kostenlos, ohne Upload und Konto. Ausrichtung angewandt, Standortdaten entfernt. Anleitung.",
+  "description": "Wandeln Sie iPhone-HEIC-Fotos lokal verlustfrei in PNG um. Gratis, ohne Upload oder Konto. Ausrichtung angewandt, Standortdaten entfernt. Anleitung.",
   "h1": "HEIC in PNG umwandeln",
-  "lead": "Wandle iPhone-HEIC-Fotos ohne zusätzlichen Qualitätsverlust in PNG-Dateien um.",
+  "lead": "Wandeln Sie iPhone-HEIC-Fotos ohne zusätzlichen Qualitätsverlust in PNG-Dateien um.",
   "app": "image",
   "why": {
     "h2": "Warum HEIC in PNG umwandeln",
-    "text": "Viele Websites, Windows-Programme und ältere Apps akzeptieren kein HEIC. PNG öffnet sich fast überall und ist verlustfrei; beim Speichern, Bearbeiten und erneuten Speichern geht nichts zusätzlich verloren. Wähle PNG zum Weiterbearbeiten, JPG für eine kleine Datei."
+    "text": "Viele Websites, Windows-Programme und ältere Apps akzeptieren kein HEIC. PNG öffnet sich fast überall und ist verlustfrei; beim Speichern, Bearbeiten und erneuten Speichern geht nichts zusätzlich verloren. Wählen Sie PNG zum Weiterbearbeiten, JPG für eine kleine Datei."
   },
   "steps": [
     {
       "title": "Foto öffnen",
-      "text": "Klicke hier auf **Bild öffnen**, wähle Datei › Öffnen… und die `.heic`- oder `.heif`-Datei. Der Tabname endet sofort auf `.png`, da die Bild-App HEIC öffnet, aber nicht schreibt."
+      "text": "Klicken Sie hier auf **Bild öffnen**, wählen Sie Datei › Öffnen… und die `.heic`- oder `.heif`-Datei. Der Tabname endet sofort auf `.png`, da die Bild-App HEIC öffnet, aber nicht schreibt."
     },
     {
       "title": "Speichern",
-      "text": "Wähle Datei › Speichern. Ein in der Bild-App geöffnetes HEIC wird als PNG gespeichert. Datei › Speichern unter… mit **PNG-Bild (.png)** unter **Dateityp** bewirkt dasselbe."
+      "text": "Wählen Sie Datei › Speichern. Ein in der Bild-App geöffnetes HEIC wird als PNG gespeichert. Datei › Speichern unter… mit **PNG-Bild (.png)** unter **Dateityp** bewirkt dasselbe."
     },
     {
       "title": "Ziel wählen",
-      "text": "Wenn dein Browser GladOffice Dateien schreiben lässt, wählst du Speicherort und Namen. Andernfalls wird PNG heruntergeladen."
+      "text": "Wenn Ihr Browser GladOffice Dateien schreiben lässt, wählen Sie Speicherort und Namen. Andernfalls wird PNG heruntergeladen."
     }
   ],
   "kept": [
@@ -60,7 +60,7 @@
     {
       "h2": "Welche Browser HEIC öffnen",
       "paragraphs": [
-        "Safari öffnet HEIC selbst. Chrome und Edge unter Windows und macOS decodieren es über die HEVC-Unterstützung des Systems, ausgelesen von GladOffices HEIF-Leser. Firefox und die meisten Linux-Browser haben keinen HEVC-Decoder. Dort öffnet sich das Foto nicht; die App meldet: „Dieser Browser kann keine HEIC-Bilder öffnen. Öffne das Bild in Safari oder in Chrome oder Edge unter Windows oder macOS.“",
+        "Safari öffnet HEIC selbst. Chrome und Edge unter Windows und macOS decodieren es über die HEVC-Unterstützung des Systems, ausgelesen von GladOffices HEIF-Leser. Firefox und die meisten Linux-Browser haben keinen HEVC-Decoder. Dort öffnet sich das Foto nicht; die App meldet: „Dieser Browser kann keine HEIC-Bilder öffnen. Öffnen Sie das Bild in Safari oder in Chrome oder Edge unter Windows oder macOS.“",
         "GladOffice bringt keinen eigenen HEVC-Decoder mit und kann HEIC daher nicht öffnen, wenn der Browser es nicht kann."
       ]
     }
@@ -68,7 +68,7 @@
   "faq": [
     {
       "q": "Wird aus einem iPhone-Foto ein transparentes PNG?",
-      "a": "Nein. Ein Kamerafoto hat keine transparenten Stellen; PNG ist vollständig deckend. Du kannst vor dem Speichern Teile mit den Werkzeugen der Bild-App löschen."
+      "a": "Nein. Ein Kamerafoto hat keine transparenten Stellen; PNG ist vollständig deckend. Sie können vor dem Speichern Teile mit den Werkzeugen der Bild-App löschen."
     }
   ],
   "related": [

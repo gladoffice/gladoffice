@@ -10,8 +10,8 @@
   },
   "steps": [
     {
-      "title": "Mở Kết hợp tệp",
-      "text": "Bấm **Mở PDF** trên trang này, rồi chọn Trang đầu › Kết hợp tệp. Hộp Kết hợp tệp thành PDF mở ra. Xóa PDF đang mở khỏi danh sách nếu không muốn đưa vào."
+      "title": "Mở Gộp tệp",
+      "text": "Bấm **Mở PDF** trên trang này, rồi chọn Trang đầu › Gộp tệp. Hộp Gộp các tệp thành PDF mở ra. Xóa PDF đang mở khỏi danh sách nếu không muốn đưa vào."
     },
     {
       "title": "Thêm tệp BMP",
@@ -19,7 +19,7 @@
     },
     {
       "title": "Tạo và lưu",
-      "text": "Chọn **Vừa ảnh**, **A4** hoặc **Letter** trong mục Ảnh, bấm **Tạo PDF**, rồi chọn Tệp › Lưu ở thẻ mới."
+      "text": "Chọn **Vừa với hình ảnh**, **A4** hoặc **Letter** trong mục Ảnh, bấm **Tạo PDF**, rồi chọn Tệp › Lưu ở thẻ mới."
     }
   ],
   "kept": [
@@ -35,7 +35,7 @@
   ],
   "changes": [
     {
-      "text": "Với **Vừa ảnh**, kích thước trang tính theo 96 pixel mỗi inch. Độ phân giải in lưu trong BMP không được đọc."
+      "text": "Với **Vừa với hình ảnh**, kích thước trang tính theo 96 pixel mỗi inch. Độ phân giải in lưu trong BMP không được đọc."
     },
     {
       "text": "Trình duyệt giải mã BMP. Biến thể BMP lạ mà trình duyệt không đọc được sẽ dừng chuyển đổi và hiện thông báo nêu tên tệp."

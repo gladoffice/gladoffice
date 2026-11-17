@@ -1,8 +1,8 @@
 {
   "title": "TIFF do PNG zdarma a bezztrátově v každém prohlížeči | GladOffice",
-  "description": "Převeď TIFF na bezztrátové PNG na svém zařízení se zachováním průhlednosti. V každém prohlížeči, použije se největší stránka. Zdarma, bez nahrávání a účtu.",
+  "description": "Převeďte TIFF na bezztrátové PNG na svém zařízení se zachováním průhlednosti. V každém prohlížeči, použije se největší stránka. Zdarma, bez nahrávání a účtu.",
   "h1": "Převod TIFF na PNG",
-  "lead": "Převeď TIFF na bezztrátové PNG, které přijmou prohlížeče, kancelářské programy i weby. GladOffice čte TIFF samo, takže funguje v každém prohlížeči.",
+  "lead": "Převeďte TIFF na bezztrátové PNG, které přijmou prohlížeče, kancelářské programy i weby. GladOffice čte TIFF samo, takže funguje v každém prohlížeči.",
   "app": "image",
   "why": {
     "h2": "Proč převádět TIFF na PNG",
@@ -10,12 +10,12 @@
   },
   "steps": [
     {
-      "title": "Otevři TIFF",
-      "text": "Na této stránce stiskni **Otevřít Obrázek**, zvol Soubor › Otevřít… a vyber soubor `.tif` nebo `.tiff`. Modul TIFF se při prvním použití načte."
+      "title": "Otevřete TIFF",
+      "text": "Na této stránce stiskněte **Otevřít Obrázek**, zvolte Soubor › Otevřít… a vyberte soubor `.tif` nebo `.tiff`. Modul TIFF se při prvním použití načte."
     },
     {
-      "title": "Ulož jako PNG",
-      "text": "Zvol Soubor › Uložit jako…, v **Uložit jako typ** vyber **Obrázek PNG (.png)** a zvol místo uložení."
+      "title": "Uložte jako PNG",
+      "text": "Zvolte Soubor › Uložit jako…, v **Uložit jako typ** vyberte **Obrázek PNG (.png)** a zvolte místo uložení."
     }
   ],
   "kept": [

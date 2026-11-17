@@ -1,6 +1,6 @@
 {
   "title": "ODSをXLSXに無料変換、アップロード不要 | GladOffice",
-  "description": "OpenDocumentスプレッドシート（.ods）をブラウザーでExcel .xlsxに変換。LibreOfficeが読み込みます。無料、アップロード、インストール、アカウント不要です。",
+  "description": "OpenDocumentスプレッドシート(.ods)をブラウザーでExcel .xlsxに変換。LibreOfficeが読み込みます。無料、アップロード、インストール、アカウント不要です。",
   "h1": "ODSをXLSXに変換",
   "lead": "LibreOffice Calcのスプレッドシートを、Excelを使う人向けのExcelブックに変換します。ウェブ向けにビルドしたLibreOfficeが読み込みます。",
   "app": "sheet",
@@ -19,7 +19,7 @@
     },
     {
       "title": "XLSXとして保存する",
-      "text": "ファイル › 名前を付けて保存…を選び、Excelブック（.xlsx）を選んで保存先を指定します。"
+      "text": "ファイル › 名前を付けて保存…を選び、Excelブック(.xlsx)を選んで保存先を指定します。"
     }
   ],
   "kept": [

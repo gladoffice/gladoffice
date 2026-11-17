@@ -1,8 +1,8 @@
 {
   "title": "CSV na JSON zdarma, bez nahrávání | GladOffice",
-  "description": "Převeď CSV na seznam záznamů JSON s klíči ze záhlaví. Čísla dostanou typ, úvodní nuly zůstanou. Zdarma na tvém zařízení, bez nahrávání a účtu.",
+  "description": "Převeďte CSV na seznam záznamů JSON s klíči ze záhlaví. Čísla dostanou typ, úvodní nuly zůstanou. Zdarma na vašem zařízení, bez nahrávání a účtu.",
   "h1": "Převod CSV na JSON",
-  "lead": "Převeď CSV na pole JSON s jedním objektem na řádek a klíči z řádku záhlaví.",
+  "lead": "Převeďte CSV na pole JSON s jedním objektem na řádek a klíči z řádku záhlaví.",
   "app": "sheet",
   "why": {
     "h2": "Proč převádět CSV na JSON",
@@ -10,15 +10,15 @@
   },
   "steps": [
     {
-      "title": "Otevři CSV",
-      "text": "Stiskni **Otevřít Tabulku** na této stránce, zvol Soubor › Otevřít… nebo přetáhni `.csv` do okna. CSV se otevře v aplikaci Tabulka a oddělovač i znaková sada se zjistí automaticky."
+      "title": "Otevřete CSV",
+      "text": "Stiskněte **Otevřít Tabulku** na této stránce, zvolte Soubor › Otevřít… nebo přetáhněte `.csv` do okna. CSV se otevře v aplikaci Tabulka a oddělovač i znaková sada se zjistí automaticky."
     },
     {
-      "title": "Ulož jako JSON",
-      "text": "Zvol Soubor › Uložit jako… a v seznamu **Uložit jako typ** vyber **JSON (.json)**."
+      "title": "Uložte jako JSON",
+      "text": "Zvolte Soubor › Uložit jako… a v seznamu **Uložit jako typ** vyberte **JSON (.json)**."
     },
     {
-      "title": "Vyber místo uložení",
+      "title": "Vyberte místo uložení",
       "text": "JSON se zapíše jako nový soubor; karta zůstane na CSV."
     }
   ],
@@ -54,7 +54,7 @@
     {
       "h2": "Druhá možnost: Kód a text",
       "paragraphs": [
-        "Můžeš převést i samotný text. Zvol Soubor › Otevřít v › Kód a text, pak Soubor › Uložit jako… a **JSON (.json)**. Kód a text nabízí také YAML a XML.",
+        "Můžete převést i samotný text. Zvolte Soubor › Otevřít v editoru › Kód a text, pak Soubor › Uložit jako… a **JSON (.json)**. Kód a text nabízí také YAML a XML.",
         "Výsledek se drobně liší. Kód a text zapisuje prázdnou buňku jako `null` místo vynechání a čte `true` a `false` jako logické hodnoty JSON. Vyžaduje čárky jako oddělovač a každou buňku podobnou číslu čte jako číslo, takže dlouhý identifikátor od 16 číslic ztratí poslední číslice. Kódy s úvodními nulami zůstávají textem v obou aplikacích."
       ]
     }

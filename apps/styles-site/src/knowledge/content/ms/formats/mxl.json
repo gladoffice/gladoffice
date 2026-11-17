@@ -33,7 +33,7 @@
     {
       "h2": "Cara GladOffice membukanya",
       "paragraphs": [
-        "Aplikasi Muzik & Skor menyemak arkib sebelum menyahmampatkannya, supaya ZIP rosak atau terlalu besar ditolak dan bukannya memenuhi memori. Kemudian ia membaca skor yang dinamakan oleh `container.xml` dan menukarnya tepat seperti fail `.musicxml`.",
+        "Aplikasi Muzik & skor menyemak arkib sebelum menyahmampatkannya, supaya ZIP rosak atau terlalu besar ditolak dan bukannya memenuhi memori. Kemudian ia membaca skor yang dinamakan oleh `container.xml` dan menukarnya tepat seperti fail `.musicxml`.",
         "Aplikasi tidak menulis `.mxl`. Fail › Eksport › MusicXML… menulis fail `.musicxml` tidak dimampatkan, yang turut dibaca oleh setiap program yang membaca MXL."
       ]
     }

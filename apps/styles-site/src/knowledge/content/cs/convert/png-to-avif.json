@@ -1,8 +1,8 @@
 {
   "title": "PNG do AVIF zdarma, se zachováním průhlednosti | GladOffice",
-  "description": "Převeď PNG na malé AVIF na svém zařízení se zachováním průhlednosti. V každém prohlížeči, s volitelnou kvalitou. Zdarma, bez účtu. Odpovědi.",
+  "description": "Převeďte PNG na malé AVIF na svém zařízení se zachováním průhlednosti. V každém prohlížeči, s volitelnou kvalitou. Zdarma, bez účtu. Odpovědi.",
   "h1": "Převod PNG na AVIF",
-  "lead": "Zmenši grafiku a snímky obrazovky PNG do AVIF a zachovej průhledné pozadí.",
+  "lead": "Zmenšete grafiku a snímky obrazovky PNG do AVIF a zachovejte průhledné pozadí.",
   "app": "image",
   "why": {
     "h2": "Proč převádět PNG na AVIF",
@@ -10,12 +10,12 @@
   },
   "steps": [
     {
-      "title": "Otevři PNG",
-      "text": "Na této stránce stiskni **Otevřít Obrázek**, zvol Soubor › Otevřít… a vyber soubor `.png`."
+      "title": "Otevřete PNG",
+      "text": "Na této stránce stiskněte **Otevřít Obrázek**, zvolte Soubor › Otevřít… a vyberte soubor `.png`."
     },
     {
-      "title": "Ulož jako AVIF",
-      "text": "Zvol Soubor › Uložit jako… a v poli **Uložit jako typ** vyber **Obrázek AVIF (.avif)**. Dialog **Kvalita** zobrazí posuvník od 1 do 100 s výchozí hodnotou 60 a velikost výsledného souboru. Stiskni **OK** a zvol místo uložení. Kodér se načte při prvním ukládání AVIF a velký obrázek zabere několik sekund."
+      "title": "Uložte jako AVIF",
+      "text": "Zvolte Soubor › Uložit jako… a v poli **Uložit jako typ** vyberte **Obrázek AVIF (.avif)**. Dialog **Kvalita** zobrazí posuvník od 1 do 100 s výchozí hodnotou 60 a velikost výsledného souboru. Stiskněte **OK** a zvolte místo uložení. Kodér se načte při prvním ukládání AVIF a velký obrázek zabere několik sekund."
     }
   ],
   "kept": [
@@ -42,7 +42,7 @@
       "h2": "Grafika, snímky obrazovky a fotografie",
       "paragraphs": [
         "AVIF nejvíce získává u fotografií a jemných ilustrací. Pro pixelově přesné snímky obrazovky, ikony a pixel art může být lepší ponechat bezztrátové PNG, protože ztrátové AVIF není přesné.",
-        "Programy, které ještě nečtou AVIF, mohou dál používat PNG, proto si ho ponech jako originál."
+        "Programy, které ještě nečtou AVIF, mohou dál používat PNG, proto si ho ponechte jako originál."
       ]
     }
   ],

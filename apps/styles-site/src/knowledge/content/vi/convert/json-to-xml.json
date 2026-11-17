@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Mở JSON",
-      "text": "Bấm **Mở Mã & Văn bản** trên trang này, rồi chọn Tệp › Mở… và chọn `.json`, hoặc thả vào cửa sổ."
+      "text": "Bấm **Mở Mã và văn bản** trên trang này, rồi chọn Tệp › Mở… và chọn `.json`, hoặc thả vào cửa sổ."
     },
     {
-      "title": "Lưu thành XML",
-      "text": "Chọn Tệp › Lưu thành…, rồi **XML (.xml)** trong Lưu dưới dạng."
+      "title": "Lưu dưới dạng XML",
+      "text": "Chọn Tệp › Lưu dưới dạng…, rồi **XML (.xml)** trong Loại tệp."
     },
     {
       "title": "Chọn nơi lưu",
@@ -60,7 +60,7 @@
     {
       "h2": "Khóa không thể làm tên XML",
       "paragraphs": [
-        "Tên phần tử và thuộc tính XML không chứa dấu cách, không bắt đầu bằng chữ số, gạch nối, dấu chấm hoặc `xml`. Khóa JSON như `first name` hoặc `2024` không thể thành phần tử nên không lưu gì; thanh trạng thái báo ví dụ `Không lưu thành XML: “first name” không thể là tên XML.` Hãy đổi tên các khóa đó trước."
+        "Tên phần tử và thuộc tính XML không chứa dấu cách, không bắt đầu bằng chữ số, gạch nối, dấu chấm hoặc `xml`. Khóa JSON như `first name` hoặc `2024` không thể thành phần tử nên không lưu gì; thanh trạng thái báo ví dụ `Không lưu được dưới dạng XML: “first name” không thể làm tên XML.` Hãy đổi tên các khóa đó trước."
       ]
     }
   ],

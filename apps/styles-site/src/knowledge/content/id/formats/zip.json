@@ -41,7 +41,7 @@
     {
       "h2": "Format yang sebenarnya berisi ZIP",
       "paragraphs": [
-        "Banyak format berkas adalah arsip ZIP dengan kumpulan berkas tertentu: berkas Word, Excel, dan PowerPoint (`.docx`, `.xlsx`, `.pptx`), berkas OpenDocument, buku EPUB, dan komik CBZ. GladOffice memilih aplikasi berdasarkan ekstensi, jadi `.docx` dibuka di [aplikasi Dokumen](apps/doc), `.epub` atau `.cbz` di [aplikasi Buku Elektronik](apps/ebook), dan hanya `.zip` di [aplikasi Arsip](apps/archive)."
+        "Banyak format berkas adalah arsip ZIP dengan kumpulan berkas tertentu: berkas Word, Excel, dan PowerPoint (`.docx`, `.xlsx`, `.pptx`), berkas OpenDocument, buku EPUB, dan komik CBZ. GladOffice memilih aplikasi berdasarkan ekstensi, jadi `.docx` dibuka di [aplikasi Dokumen](apps/doc), `.epub` atau `.cbz` di [aplikasi E-book](apps/ebook), dan hanya `.zip` di [aplikasi Arsip](apps/archive)."
       ]
     },
     {
@@ -128,11 +128,11 @@
   "faq": [
     {
       "q": "Bisakah GladOffice membuat ZIP dari berkas saya?",
-      "a": "Bukan dari berkas yang kamu pilih. Aplikasi menulis ZIP ketika kamu menyimpan arsip lain sebagai ZIP dan ketika mengunduh beberapa berkas hasil ekstraksi sekaligus."
+      "a": "Bukan dari berkas yang Anda pilih. Aplikasi menulis ZIP ketika Anda menyimpan arsip lain sebagai ZIP dan ketika mengunduh beberapa berkas hasil ekstraksi sekaligus."
     },
     {
       "q": "Mengapa DOCX atau EPUB tidak dibuka sebagai arsip?",
-      "a": "GladOffice memilih aplikasi berdasarkan ekstensi. `.docx` dibuka di aplikasi Dokumen dan `.epub` di aplikasi Buku Elektronik. Untuk melihat isi berkas tersebut sebagai arsip, ganti nama salinannya agar berakhiran `.zip`."
+      "a": "GladOffice memilih aplikasi berdasarkan ekstensi. `.docx` dibuka di aplikasi Dokumen dan `.epub` di aplikasi E-book. Untuk melihat isi berkas tersebut sebagai arsip, ganti nama salinannya agar berakhiran `.zip`."
     }
   ],
   "related": [

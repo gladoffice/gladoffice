@@ -14,8 +14,8 @@
       "text": "Nhấn **Mở Âm thanh** trên trang này, rồi chọn Tệp › Mở… và chọn tệp `.wav`."
     },
     {
-      "title": "Lưu thành FLAC",
-      "text": "Chọn Tệp › Lưu thành, chọn **Âm thanh FLAC, 16-bit (.flac)** dưới Lưu dưới dạng rồi lưu."
+      "title": "Lưu dưới dạng FLAC",
+      "text": "Chọn Tệp › Lưu dưới dạng…, chọn **Âm thanh FLAC 16 bit (.flac)** dưới Loại tệp rồi lưu."
     }
   ],
   "kept": [

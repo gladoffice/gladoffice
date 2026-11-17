@@ -3,7 +3,7 @@
   "description": ".glad là thiết kế, bản trình bày, website hoặc ứng dụng GladOffice. Tìm hiểu bên trong, mở miễn phí trong trình duyệt, xuất PNG, PDF, PPTX hoặc HTML.",
   "h1": "GLAD",
   "name": "Tài liệu thiết kế GladOffice",
-  "lead": "GLAD là định dạng của ứng dụng Thiết kế, Bản trình bày, Trang web & Ứng dụng và Video trong GladOffice. Một `.glad` chứa toàn bộ thiết kế, bản trình bày, website, bộ màn hình ứng dụng hoặc video.",
+  "lead": "GLAD là định dạng của ứng dụng Thiết kế, Bản trình bày, Trang web và ứng dụng và Video trong GladOffice. Một `.glad` chứa toàn bộ thiết kế, bản trình bày, website, bộ màn hình ứng dụng hoặc video.",
   "facts": [
     {
       "label": "Phần mở rộng",
@@ -35,7 +35,7 @@
       "h2": "Tệp GLAD là gì",
       "paragraphs": [
         "`.glad` là định dạng không mất dữ liệu của các ứng dụng khung vẽ GladOffice. Giữ mọi thứ trình chỉnh sửa làm được: từng trang, thành phần, kiểu văn bản, hoạt ảnh, chuyển tiếp, ghi chú diễn giả và cài đặt. PowerPoint, PNG hay HTML là bản xuất từ nó; `.glad` là tệp bạn tiếp tục chỉnh sửa.",
-        "`kind` cho biết loại tài liệu, quyết định nơi mở: `deck` mở trong [ứng dụng Bản trình bày](apps/slides); `design`, `site` và `app` mở trong [ứng dụng Thiết kế](apps/design), nơi website và màn hình ứng dụng thuộc [Trang web & Ứng dụng](apps/site)."
+        "`kind` cho biết loại tài liệu, quyết định nơi mở: `deck` mở trong [ứng dụng Bản trình bày](apps/slides); `design`, `site` và `app` mở trong [ứng dụng Thiết kế](apps/design), nơi website và màn hình ứng dụng thuộc [Trang web và ứng dụng](apps/site)."
       ]
     },
     {

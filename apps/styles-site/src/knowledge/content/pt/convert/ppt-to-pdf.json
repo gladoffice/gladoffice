@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Abra o PPT",
-      "text": "Pressione **Abrir Apresentação** nesta página, escolha Arquivo › Abrir e selecione o `.ppt`. Na primeira vez, o conversor de escritório é baixado (cerca de 35 MB); o progresso aparece com um botão Cancelar."
+      "text": "Pressione **Abrir Apresentação** nesta página, escolha Arquivo › Abrir… e selecione o `.ppt`. Na primeira vez, o conversor de escritório é baixado (cerca de 35 MB); o progresso aparece com um botão Cancelar."
     },
     {
       "title": "Confira os slides",
@@ -61,7 +61,7 @@
   "faq": [
     {
       "q": "Posso converter vários PPTs em um PDF?",
-      "a": "Sim. No [app PDF](apps/pdf), escolha Página inicial › Criar › Combinar arquivos e adicione as apresentações; PPT é um dos tipos aceitos."
+      "a": "Sim. No [app PDF](apps/pdf), escolha Página Inicial › Criar › Combinar e adicione as apresentações; PPT é um dos tipos aceitos."
     }
   ]
 }

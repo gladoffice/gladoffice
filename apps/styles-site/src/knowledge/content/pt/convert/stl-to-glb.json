@@ -15,7 +15,7 @@
     },
     {
       "title": "Salve como GLB",
-      "text": "Escolha Arquivo › Salvar como, selecione **Modelo 3D glTF binário (.glb)** em Tipo e escolha onde salvar. A aba continua no seu STL."
+      "text": "Escolha Arquivo › Salvar Como…, selecione **Modelo 3D glTF binário (.glb)** em Salvar como tipo e escolha onde salvar. A aba continua no seu STL."
     }
   ],
   "kept": [
@@ -40,7 +40,7 @@
       "text": "O STL inteiro vira uma malha. STL não tem partes nem nomes para manter."
     },
     {
-      "text": "Desative **Aramado** antes de salvar: enquanto ativado, o GLB é gravado como linhas em vez de superfícies."
+      "text": "Desative **Estrutura de arame** antes de salvar: enquanto ativado, o GLB é gravado como linhas em vez de superfícies."
     }
   ],
   "sections": [

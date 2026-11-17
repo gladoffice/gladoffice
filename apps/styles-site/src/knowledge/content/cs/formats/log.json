@@ -1,6 +1,6 @@
 {
   "title": "Soubor LOG: co je protokol a jak v něm hledat | GladOffice",
-  "description": "Soubor .log je textový záznam činnosti programu, jedna událost na řádku. Otevři ho v prohlížeči, hledej regulárními výrazy a zkopíruj, co potřebuješ.",
+  "description": "Soubor .log je textový záznam činnosti programu, jedna událost na řádku. Otevřete ho v prohlížeči, hledejte regulárními výrazy a zkopírujte, co potřebujete.",
   "h1": "LOG",
   "name": "Soubor protokolu",
   "lead": "Protokol je prostý text, který program zapisuje při běhu: jeden řádek pro každou událost, obvykle s časem, úrovní jako INFO či ERROR a zprávou.",
@@ -23,7 +23,7 @@
       "h2": "Co je soubor protokolu",
       "paragraphs": [
         "Servery, instalátory, hry a služby na pozadí zapisují protokoly, aby bylo možné později dohledat problémy. Program stále přidává řádky na konec, takže protokol může narůst. Týmy podpory často žádají protokol při hlášení problému.",
-        "Protokoly mohou obsahovat uživatelská jména, cesty k souborům, adresy či jiné osobní údaje. Před sdílením protokol přečti a odstraň, co má zůstat soukromé."
+        "Protokoly mohou obsahovat uživatelská jména, cesty k souborům, adresy či jiné osobní údaje. Před sdílením protokol přečtěte a odstraňte, co má zůstat soukromé."
       ]
     },
     {
@@ -53,15 +53,15 @@
   "faq": [
     {
       "q": "Jak v protokolu najdu všechny chyby?",
-      "a": "Otevři Najít, napiš `ERROR` a zapni Rozlišovat velikost písmen, pokud protokol píše úrovně velkými písmeny. Se zapnutým Regulárním výrazem najde vzor jako `ERROR|WARN` obě."
+      "a": "Otevřete Najít, napište `ERROR` a zapněte Rozlišovat velikost písmen, pokud protokol píše úrovně velkými písmeny. Se zapnutým Regulárním výrazem najde vzor jako `ERROR|WARN` obě."
     },
     {
       "q": "Aktualizuje se protokol, zatímco do něj program zapisuje?",
-      "a": "Ne. Kód a text zobrazuje soubor ve stavu při otevření. Chceš-li vidět nové řádky, otevři ho znovu."
+      "a": "Ne. Kód a text zobrazuje soubor ve stavu při otevření. Chcete-li vidět nové řádky, otevřete ho znovu."
     },
     {
-      "q": "Můžu protokol otevřít jako tabulku?",
-      "a": "Pokud jsou jeho pole oddělena čárkami nebo tabulátory, ulož kopii jako `.csv` či `.tsv` a otevři ji v aplikaci [Tabulka](apps/sheet) nebo v aplikaci Kód a text, která zobrazuje tabulkový náhled."
+      "q": "Mohu protokol otevřít jako tabulku?",
+      "a": "Pokud jsou jeho pole oddělena čárkami nebo tabulátory, uložte kopii jako `.csv` či `.tsv` a otevřete ji v aplikaci [Tabulka](apps/sheet) nebo v aplikaci Kód a text, která zobrazuje tabulkový náhled."
     }
   ],
   "related": [

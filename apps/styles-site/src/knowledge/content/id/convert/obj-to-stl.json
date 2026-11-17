@@ -1,6 +1,6 @@
 {
   "title": "Ubah OBJ ke STL gratis untuk cetak 3D | GladOffice",
-  "description": "Jadikan model OBJ sebagai STL biner untuk slicer di perangkatmu. Permukaan dipecah menjadi segitiga, semua objek digabung. Gratis, tanpa unggahan atau akun.",
+  "description": "Jadikan model OBJ sebagai STL biner untuk slicer di perangkat Anda. Permukaan dipecah menjadi segitiga, semua objek digabung. Gratis, tanpa unggahan atau akun.",
   "h1": "Ubah OBJ ke STL",
   "lead": "Buat STL siap cetak dari Wavefront OBJ.",
   "app": "model",
@@ -10,8 +10,8 @@
   },
   "steps": [
     {
-      "title": "Pilih OBJ kamu",
-      "text": "Tekan **Buka Model 3D** di halaman ini, lalu pilih berkas `.obj`. Kamu tidak memerlukan `.mtl`-nya: STL tidak memiliki material."
+      "title": "Pilih OBJ Anda",
+      "text": "Tekan **Buka Model 3D** di halaman ini, lalu pilih berkas `.obj`. Anda tidak memerlukan `.mtl`-nya: STL tidak memiliki material."
     },
     {
       "title": "Periksa ukuran dan segitiga",
@@ -19,7 +19,7 @@
     },
     {
       "title": "Simpan sebagai STL",
-      "text": "Pilih Berkas › Simpan Sebagai, pilih **Model 3D STL (.stl)** pada Simpan sebagai tipe, lalu pilih lokasi penyimpanan."
+      "text": "Pilih File › Simpan Sebagai…, pilih **Model 3D STL (.stl)** pada Simpan sebagai jenis, lalu pilih lokasi penyimpanan."
     }
   ],
   "kept": [

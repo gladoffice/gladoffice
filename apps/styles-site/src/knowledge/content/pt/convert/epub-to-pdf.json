@@ -15,7 +15,7 @@
     },
     {
       "title": "Salve como PDF",
-      "text": "Escolha Arquivo › Salvar como e selecione **Documento PDF (.pdf)**. As páginas são diagramadas uma após a outra; um livro longo demora um pouco."
+      "text": "Escolha Arquivo › Salvar Como… e selecione **Documento PDF (.pdf)**. As páginas são diagramadas uma após a outra; um livro longo demora um pouco."
     },
     {
       "title": "Escolha onde salvar",
@@ -56,7 +56,7 @@
   "faq": [
     {
       "q": "Por que o PDF é maior que o EPUB?",
-      "a": "Cada página também é armazenada como imagem para ter exatamente a aparência da diagramação. O [app PDF](apps/pdf) pode reduzir o arquivo com Comprimir."
+      "a": "Cada página também é armazenada como imagem para ter exatamente a aparência da diagramação. O [app PDF](apps/pdf) pode reduzir o arquivo com Compactar."
     },
     {
       "q": "Converte livros EPUB com DRM?",

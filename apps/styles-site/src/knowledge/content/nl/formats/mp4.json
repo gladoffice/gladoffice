@@ -55,7 +55,7 @@
       "h2": "MP4 in GladOffice",
       "paragraphs": [
         "De [Video-app](apps/video) speelt een MP4 af met de eigen speler van je browser en speelt dus de codecs af die je browser decodeert.",
-        "Opslaan als MP4 vereist een H.264-encoder in je browser. Als die ontbreekt, wordt MP4 weggelaten uit Bestand › Opslaan als. Een MP4 geschreven via WebCodecs van je browser heeft de index aan het begin."
+        "Opslaan als MP4 vereist een H.264-encoder in je browser. Als die ontbreekt, wordt MP4 weggelaten uit Bestand › Opslaan als…. Een MP4 geschreven via WebCodecs van je browser heeft de index aan het begin."
       ]
     }
   ],

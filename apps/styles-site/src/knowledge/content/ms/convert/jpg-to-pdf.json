@@ -10,8 +10,8 @@
   },
   "steps": [
     {
-      "title": "Buka Gabungkan fail",
-      "text": "Tekan **Buka PDF** pada halaman ini, kemudian pilih Utama › Gabungkan fail. Dialog Gabungkan fail menjadi PDF dibuka. Jika PDF sudah terbuka, ia menjadi baris pertama; tekan butang Buangnya jika anda tidak mahukannya."
+      "title": "Buka Gabung fail",
+      "text": "Tekan **Buka PDF** pada halaman ini, kemudian pilih Laman Utama › Gabung fail. Dialog Gabungkan fail menjadi PDF dibuka. Jika PDF sudah terbuka, ia menjadi baris pertama; tekan butang Alih keluar untuk PDF itu jika anda tidak mahukannya."
     },
     {
       "title": "Tambah foto anda",
@@ -19,7 +19,7 @@
     },
     {
       "title": "Pilih saiz halaman",
-      "text": "Di bawah Imej, pilih **Muatkan imej**, **A4** atau **Letter**. Untuk A4 dan Letter, anda boleh menetapkan jidar dalam milimeter."
+      "text": "Di bawah Imej, pilih **Muatkan pada imej**, **A4** atau **Letter**. Untuk A4 dan Letter, anda boleh menetapkan jidar dalam milimeter."
     },
     {
       "title": "Cipta dan simpan",
@@ -39,7 +39,7 @@
   ],
   "changes": [
     {
-      "text": "Dengan **Muatkan imej**, setiap halaman mengikut saiz fotonya, menggunakan resolusi foto sendiri apabila direkodkan dalam fail, atau 96 piksel setiap inci jika tiada. Foto selebar 3000 piksel tanpa resolusi menghasilkan halaman selebar lebih 30 inci."
+      "text": "Dengan **Muatkan pada imej**, setiap halaman mengikut saiz fotonya, menggunakan resolusi foto sendiri apabila direkodkan dalam fail, atau 96 piksel setiap inci jika tiada. Foto selebar 3000 piksel tanpa resolusi menghasilkan halaman selebar lebih 30 inci."
     },
     {
       "text": "Dengan **A4** atau **Letter**, foto diskalakan supaya muat dalam jidar dan diletakkan di tengah. Foto yang lebih lebar daripada tinggi mendapat halaman landskap."
@@ -53,7 +53,7 @@
       "h2": "Cara lain menambah foto",
       "paragraphs": [
         "Pada halaman utama GladOffice, lepaskan foto pada kad **PDF** untuk membuka PDF baharu yang dihasilkan daripadanya dalam satu langkah, dengan pilihan lalai (setiap halaman mengikut saiz fotonya).",
-        "Untuk menambah foto kepada PDF sedia ada, bukanya dan pilih Halaman › Sisipkan. Anda memilih lokasi halaman baharu: pada awal, pada akhir, atau sebelum atau selepas sesuatu halaman."
+        "Untuk menambah foto kepada PDF sedia ada, bukanya dan pilih Halaman › Sisip. Anda memilih lokasi halaman baharu: pada awal, pada akhir, atau sebelum atau selepas sesuatu halaman."
       ]
     }
   ],

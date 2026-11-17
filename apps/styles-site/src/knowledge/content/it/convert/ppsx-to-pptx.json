@@ -15,7 +15,7 @@
     },
     {
       "title": "Esporta PowerPoint",
-      "text": "Scegli File › Esporta progetto. **PowerPoint** è il primo formato ed è già selezionato."
+      "text": "Scegli File › Esporta design. **PowerPoint** è il primo formato ed è già selezionato."
     },
     {
       "title": "Salva il PPTX",
@@ -62,7 +62,7 @@
     },
     {
       "q": "Perché PPTX non compare in Salva con nome per un PPSX?",
-      "a": "Salva con nome mantiene il tipo del file PowerPoint, più PPT e ODP tramite il convertitore. Un nuovo PPTX si ottiene da File › Esporta progetto › PowerPoint."
+      "a": "Salva con nome mantiene il tipo del file PowerPoint, più PPT e ODP tramite il convertitore. Un nuovo PPTX si ottiene da File › Esporta design › PowerPoint."
     }
   ],
   "related": [

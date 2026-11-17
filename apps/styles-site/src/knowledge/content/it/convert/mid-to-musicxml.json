@@ -15,7 +15,7 @@
     },
     {
       "title": "Leggi il rapporto e sistema lo spartito",
-      "text": "Il **Rapporto di conversione** elenca note spostate sulla griglia e contenuti omessi, per traccia e battuta. Correggi le note sul pentagramma oppure imposta la tonalità in **Impostazioni brano** se il file ne è privo."
+      "text": "Il **Rapporto di conversione** elenca note spostate sulla griglia e contenuti omessi, per traccia e battuta. Correggi le note sul pentagramma oppure imposta la tonalità in **Impostazioni del brano** se il file ne è privo."
     },
     {
       "title": "Esporta MusicXML",

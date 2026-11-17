@@ -55,7 +55,7 @@
     {
       "h2": "O que o app Imagem faz com WebP",
       "paragraphs": [
-        "O app Imagem abre WebP com o decodificador do navegador e salva com transparência na qualidade escolhida em Salvar como (90 inicialmente). WebP animado abre no primeiro quadro. Ao salvar uma imagem alterada, metadados EXIF e XMP e perfil de cor não são gravados.",
+        "O app Imagem abre WebP com o decodificador do navegador e salva com transparência na qualidade escolhida em Salvar Como (90 inicialmente). WebP animado abre no primeiro quadro. Ao salvar uma imagem alterada, metadados EXIF e XMP e perfil de cor não são gravados.",
         "WebP é salvo com o codificador do navegador, presente em Chrome, Edge e Firefox; o resultado pode variar um pouco entre eles. Safari não tem codificador WebP, então uma imagem salva como WebP ali recebe dados PNG sob o nome `.webp`. Salve como WebP em outro navegador."
       ]
     }

@@ -30,7 +30,7 @@
     {
       "h2": "Apa itu berkas VCF",
       "paragraphs": [
-        "Saat berbagi kontak dari ponsel atau mengekspor buku alamat Google Contacts, Apple Contacts, atau Outlook, biasanya kamu mendapatkan VCF. Satu berkas dapat memuat satu kartu atau ribuan kartu secara berurutan.",
+        "Saat berbagi kontak dari ponsel atau mengekspor buku alamat Google Contacts, Apple Contacts, atau Outlook, biasanya Anda mendapatkan VCF. Satu berkas dapat memuat satu kartu atau ribuan kartu secara berurutan.",
         "Ponsel lama sering menulis vCard 2.1 dengan teks quoted-printable dalam set karakter yang disebutkan. Program baru menulis 3.0 atau 4.0 dalam UTF-8."
       ]
     },
@@ -95,7 +95,7 @@
     },
     {
       "q": "Mengapa aksen salah dalam VCF lama?",
-      "a": "Aplikasi Kalender & Kontak mendekode teks quoted-printable vCard 2.1 dalam set karakter yang disebut kartu, sehingga aksen biasanya benar. Jika tidak disebutkan, aplikasi membaca UTF-8."
+      "a": "Aplikasi Kalender & kontak mendekode teks quoted-printable vCard 2.1 dalam set karakter yang disebut kartu, sehingga aksen biasanya benar. Jika tidak disebutkan, aplikasi membaca UTF-8."
     }
   ],
   "related": [

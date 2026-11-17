@@ -21,14 +21,14 @@
     },
     {
       "label": "Sjablonen",
-      "text": "Kant-en-klare websitesjablonen en mobiele appschermen; de kaart Website & app op de startpagina toont hoeveel"
+      "text": "Kant-en-klare websitesjablonen en mobiele appschermen; de kaart Website en app op de startpagina toont hoeveel"
     }
   ],
   "features": [
     {
       "glyph": "monitor-smartphone",
       "title": "Voorbeeld op elke breedte",
-      "text": "De bovenbalk schakelt tussen Passend op scherm, Desktop, Laptop, Tablet en Telefoon; met een handgreep aan de paginarand sleep je de breedte van 320 tot 1920 px."
+      "text": "De bovenbalk schakelt tussen Aanpassen aan scherm, Desktop, Laptop, Tablet en Telefoon; met een handgreep aan de paginarand sleep je de breedte van 320 tot 1920 px."
     },
     {
       "glyph": "layout-grid",
@@ -43,7 +43,7 @@
     {
       "glyph": "rows-3",
       "title": "Menu's die inklappen op telefoons",
-      "text": "**Inklappen tot een menu** verandert een rij koppelingen bij kleine breedtes in een menuknop; **Vast tijdens scrollen** houdt een kop- of voettekst op zijn plaats."
+      "text": "**Inklappen tot een menu** verandert een rij koppelingen bij kleine breedtes in een menuknop; **Vast bij scrollen** houdt een kop- of voettekst op zijn plaats."
     },
     {
       "glyph": "text-cursor-input",
@@ -92,7 +92,7 @@
     },
     {
       "q": "Kan ik de HTML na export bewerken?",
-      "a": "Ja. De export is gewone HTML en CSS. Je kunt `.html`-bestanden openen in de [app Code & tekst](apps/text)."
+      "a": "Ja. De export is gewone HTML en CSS. Je kunt `.html`-bestanden openen in de [app Code en tekst](apps/text)."
     }
   ],
   "related": [

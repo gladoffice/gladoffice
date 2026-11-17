@@ -1,8 +1,8 @@
 {
   "title": "PowerPoint na video MP4 zdarma, bez nahrávání | GladOffice",
-  "description": "Převeď PPTX na video MP4 či WebM v prohlížeči s animacemi a přechody při 720p nebo 1080p. Zdarma, bez nahrávání. Postup a omezení.",
+  "description": "Převeďte PPTX na video MP4 či WebM v prohlížeči s animacemi a přechody při 720p nebo 1080p. Zdarma, bez nahrávání. Postup a omezení.",
   "h1": "Převést PowerPoint na video MP4",
-  "lead": "Vytvoř video z prezentace, které přehraje animace a přechody stejně jako předvádění.",
+  "lead": "Vytvořte video z prezentace, které přehraje animace a přechody stejně jako předvádění.",
   "app": "slides",
   "why": {
     "h2": "Proč převést prezentaci na video",
@@ -10,16 +10,16 @@
   },
   "steps": [
     {
-      "title": "Otevři prezentaci",
-      "text": "Na této stránce stiskni **Otevřít Prezentaci**, zvol Soubor › Otevřít a vyber prezentaci. Pokud mají některé snímky zůstat déle, nejprve nastav jejich časování."
+      "title": "Otevřete prezentaci",
+      "text": "Na této stránce stiskněte **Otevřít Prezentaci**, zvolte Soubor › Otevřít… a vyberte prezentaci. Pokud mají některé snímky zůstat déle, nejprve nastavte jejich časování."
     },
     {
-      "title": "Vyber Video",
-      "text": "Zvol Soubor › Exportovat návrh a vyber **Video**. Zvol MP4 nebo WebM, 720p nebo 1080p, 30 nebo 60 fps a dobu na snímek: 3, 5, 8 nebo 10 sekund."
+      "title": "Vyberte Video",
+      "text": "Zvolte Soubor › Exportovat návrh a vyberte **Video**. Zvolte MP4 nebo WebM, 720p nebo 1080p, 30 nebo 60 fps a dobu na snímek: 3, 5, 8 nebo 10 sekund."
     },
     {
-      "title": "Exportuj",
-      "text": "Dialog ukáže délku a počet snímků videa. Stiskni **Exportovat**; tlačítko se změní na ukazatel průběhu s možností Zrušit. Potom zvol místo uložení."
+      "title": "Exportujte",
+      "text": "Dialog ukáže délku a počet snímků videa. Stiskněte **Exportovat**; tlačítko se změní na ukazatel průběhu s možností Zrušit. Potom zvolte místo uložení."
     }
   ],
   "kept": [
@@ -44,7 +44,7 @@
       "text": "Skryté snímky se přeskočí."
     },
     {
-      "text": "Morfing se přehraje jako prolínání a 3D otočení se vykreslí ploše; oznámení je uvede."
+      "text": "Morfování se přehraje jako prolínání a 3D otočení se vykreslí ploše; oznámení je uvede."
     },
     {
       "text": "Pokud prohlížeč neumí zapsat MP4, zapíše místo něj WebM a oznámí to."
@@ -65,7 +65,7 @@
     },
     {
       "q": "Změní omezení pohybu video?",
-      "a": "Ne. Video vždy obsahuje plný pohyb bez ohledu na tvé nastavení, protože ho řídí přehrávač diváka."
+      "a": "Ne. Video vždy obsahuje plný pohyb bez ohledu na vaše nastavení, protože ho řídí přehrávač diváka."
     }
   ],
   "related": [

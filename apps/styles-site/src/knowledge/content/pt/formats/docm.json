@@ -44,7 +44,7 @@
           "text": "Macros são mantidas como dados. Salvar como DOCM ou DOTM as grava novamente sem alterações."
         },
         {
-          "text": "Salvar como DOCX ou DOTX remove o projeto de macros e seus vínculos. A caixa de diálogo Salvar como informa \"Macros não são salvas neste formato.\" antes de salvar."
+          "text": "Salvar Como DOCX ou DOTX remove o projeto de macros e seus vínculos. A caixa de diálogo Salvar Como informa \"Macros não são salvas neste formato.\" antes de salvar."
         },
         {
           "text": "Você não pode ver nem editar o código VBA em si."

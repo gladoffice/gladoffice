@@ -19,7 +19,7 @@
     },
     {
       "title": "Salve como MP3",
-      "text": "Escolha Arquivo › Salvar como, selecione **Áudio MP3 (.mp3)** em Tipo e salve."
+      "text": "Escolha Arquivo › Salvar Como…, selecione **Áudio MP3 (.mp3)** em Salvar como tipo e salve."
     }
   ],
   "kept": [
@@ -52,7 +52,7 @@
       "h2": "Quais arquivos M4A abrem",
       "paragraphs": [
         "O app Áudio abre M4A com o decodificador do navegador. Arquivos M4A com AAC abrem nos navegadores atuais. Arquivos comprados com proteção contra cópia (`.m4p`) não abrem.",
-        "Se um arquivo não abrir, a aba informa \"Este navegador não pode decodificar\" com o nome do arquivo."
+        "Se um arquivo não abrir, a aba informa \"Este navegador não consegue decodificar\" com o nome do arquivo."
       ]
     }
   ],

@@ -54,8 +54,8 @@
     {
       "h2": "Outras formas de criar PDF a partir de Markdown",
       "paragraphs": [
-        "No [app Código e texto](apps/text), Arquivo › Imprimir imprime a prévia renderizada do Markdown, com fórmulas e diagramas. A caixa de diálogo de impressão do navegador pode salvá-la como PDF.",
-        "O [app PDF](apps/pdf) também aceita Markdown em Página inicial › Combinar arquivos, útil para juntá-lo em um PDF com outros arquivos. Ele renderiza cada página como imagem, então o texto não é selecionável ali."
+        "No [app Código e texto](apps/text), Arquivo › Imprimir… imprime a prévia renderizada do Markdown, com fórmulas e diagramas. A caixa de diálogo de impressão do navegador pode salvá-la como PDF.",
+        "O [app PDF](apps/pdf) também aceita Markdown em Página Inicial › Combinar, útil para juntá-lo em um PDF com outros arquivos. Ele renderiza cada página como imagem, então o texto não é selecionável ali."
       ]
     }
   ],

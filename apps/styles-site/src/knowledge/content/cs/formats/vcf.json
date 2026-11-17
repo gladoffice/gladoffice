@@ -1,6 +1,6 @@
 {
   "title": "Soubor VCF: co je vCard a jak ho otevřít či převést | GladOffice",
-  "description": "VCF obsahuje jeden či více kontaktů ve formátu vCard. Otevři VCF zdarma v prohlížeči, zobraz jména, telefony, e-maily i fotky a exportuj do CSV či Excelu.",
+  "description": "VCF obsahuje jeden či více kontaktů ve formátu vCard. Otevřete VCF zdarma v prohlížeči, zobrazte jména, telefony, e-maily i fotky a exportujte do CSV či Excelu.",
   "h1": "VCF",
   "name": "vCard",
   "lead": "Soubor VCF obsahuje kontaktní vizitky ve formátu vCard: jména, telefonní čísla, e-mailové adresy, adresy a někdy fotku. Telefony a adresáře ho používají ke sdílení a zálohování kontaktů.",
@@ -30,7 +30,7 @@
     {
       "h2": "Co je soubor VCF",
       "paragraphs": [
-        "Když sdílíš kontakt z telefonu nebo exportuješ adresář z Google Contacts, Apple Contacts či Outlooku, obvykle dostaneš soubor VCF. Jeden soubor může obsahovat jedinou vizitku nebo tisíce za sebou.",
+        "Když sdílíte kontakt z telefonu nebo exportujete adresář z Google Contacts, Apple Contacts či Outlooku, obvykle dostanete soubor VCF. Jeden soubor může obsahovat jedinou vizitku nebo tisíce za sebou.",
         "Staré telefony často zapisují vCard 2.1 s textem quoted-printable v uvedené znakové sadě. Novější programy zapisují 3.0 či 4.0 v UTF-8."
       ]
     },

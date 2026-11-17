@@ -1,15 +1,15 @@
 {
   "hub": {
     "title": "GladOffice Knowledge: aplikace, formáty a převody | GladOffice",
-    "description": "Co dělají aplikace GladOffice, co jsou běžné formáty souborů a jak je otevřít i převádět mezi formáty v prohlížeči bez nahrávání.",
+    "description": "Co umí aplikace GladOffice, co znamenají běžné formáty souborů, jak je otevřít a jak je převádět přímo v prohlížeči bez nahrávání.",
     "h1": "Aplikace, formáty souborů a převody",
     "lead": "Co dělají jednotlivé aplikace GladOffice, které soubory otevírají a ukládají, co je formát souboru a jak jeden formát převést na jiný.",
     "sections": [
       {
         "h2": "Jak tyto stránky vznikají",
         "paragraphs": [
-          "Každá stránka popisuje, co GladOffice umí dnes. Plánované funkce jsou označené **připravuje se**. Informace o tom, která aplikace otevírá který soubor, pochází přímo z aplikace, takže stránky a aplikace souhlasí.",
-          "Jak GladOffice zachází s tvými soubory, si můžeš přečíst na [stránce ochrany soukromí](/privacy)."
+          "Každá stránka popisuje, co GladOffice umí dnes. Plánované funkce jsou označené **připravuje se**. Informace o tom, která aplikace otevírá který soubor, pocházejí přímo z aplikace, takže stránky odpovídají tomu, co aplikace umí.",
+          "Jak GladOffice zachází s vašimi soubory, si můžete přečíst na [stránce ochrany soukromí](/privacy)."
         ]
       }
     ]
@@ -18,17 +18,17 @@
     "title": "Aplikace GladOffice: dokumenty, PDF, obrázky a hudba | GladOffice",
     "description": "Všechny aplikace GladOffice: dvanáct editorů dokumentů, snímků, PDF, návrhů, kreseb, videa, kódu, hudby, obrázků a zvuku a deset prohlížečů. V prohlížeči.",
     "h1": "Aplikace",
-    "lead": "Dvanáct editorů a deset prohlížečů, vše v prohlížeči. Otevři stránku a zjisti, co aplikace dělá, které soubory otevírá a ukládá a co převádí."
+    "lead": "Dvanáct editorů a deset prohlížečů, vše v prohlížeči. Otevřete stránku a zjistěte, co aplikace dělá, které soubory otevírá a ukládá a co převádí."
   },
   "formats": {
     "title": "Formáty souborů: co jsou zač a jak je otevřít | GladOffice",
-    "description": "Dokumenty, tabulky, prezentace, obrázky, zvuk, video, e-knihy, archivy a další: co je každý formát souboru a která aplikace GladOffice ho otevře.",
+    "description": "Dokumenty, tabulky, prezentace, obrázky, zvuk, video, e-knihy, archivy a další: co jednotlivé formáty obsahují a která aplikace GladOffice je otevře.",
     "h1": "Formáty souborů",
-    "lead": "Co je každý formát souboru, co obsahuje a která aplikace GladOffice ho otevře v prohlížeči."
+    "lead": "Co jednotlivé formáty souborů obsahují a která aplikace GladOffice je otevře v prohlížeči."
   },
   "convert": {
-    "title": "Převáděj soubory zdarma v prohlížeči bez nahrávání | GladOffice",
-    "description": "Převáděj dokumenty, PDF, obrázky, zvuk a e-knihy mezi formáty na vlastním zařízení. Každá stránka uvádí postup, co se zachová a co se změní.",
+    "title": "Převádějte soubory zdarma v prohlížeči bez nahrávání | GladOffice",
+    "description": "Převádějte dokumenty, PDF, obrázky, zvuk a e-knihy mezi formáty na vlastním zařízení. Každá stránka uvádí postup, co se zachová a co se změní.",
     "h1": "Převody",
     "lead": "Každá stránka převodu uvádí postup v aplikaci, co se zachová a co se změní."
   }

@@ -1,11 +1,11 @@
 {
-  "title": "免费在浏览器中将PDF转为Excel，无需上传 | GladOffice",
+  "title": "免费在浏览器中将PDF转Excel，无需上传 | GladOffice",
   "description": "在本机将PDF表格转换为Excel单元格。数字、百分比和货币金额成为真实数值。免费，在浏览器中处理，无需上传。",
   "h1": "PDF转Excel",
   "lead": "将PDF中的表格提取到可排序和计算的`.xlsx`工作簿。",
   "app": "pdf",
   "why": {
-    "h2": "为什么将PDF转为Excel",
+    "h2": "为什么将PDF转Excel",
     "text": "银行对账单、价目表和报告常以PDF提供。手动复制表格耗时且易错。放入电子表格后，可排序、筛选和汇总数值。"
   },
   "steps": [
@@ -15,7 +15,7 @@
     },
     {
       "title": "转换为Excel",
-      "text": "选择转换 › 转为Excel。你会看到当前处理的页面，也可取消。"
+      "text": "选择转换 › 转Excel。你会看到当前处理的页面，也可取消。"
     },
     {
       "title": "保存工作簿",

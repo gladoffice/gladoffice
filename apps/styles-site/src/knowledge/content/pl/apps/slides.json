@@ -13,7 +13,7 @@
   "glance": [
     {
       "label": "Eksportuje",
-      "text": "PowerPoint (`.pptx`), materiały informacyjne w Word, PDF, PNG, JPG, wideo (MP4 lub WebM), animowany GIF, HTML, SVG i `.glad` przez Plik › Eksportuj projekt"
+      "text": "PowerPoint (`.pptx`), materiały informacyjne w programie Word, PDF, PNG, JPG, wideo (MP4 lub WebM), animowany GIF, HTML, SVG i `.glad` przez Plik › Eksportuj projekt"
     },
     {
       "label": "Zapisz jako",
@@ -51,8 +51,8 @@
     },
     {
       "glyph": "sparkles",
-      "title": "Animacje, przejścia i Płynna zmiana",
-      "text": "Dodawaj animacje wejścia, wyróżnienia, wyjścia i ścieżki ruchu, przejścia stron oraz Płynną zmianę, która przenosi pasujące obiekty z jednego slajdu na następny."
+      "title": "Animacje, przejścia i Przekształcanie",
+      "text": "Dodawaj animacje wejścia, wyróżnienia, wyjścia i ścieżki ruchu, przejścia stron oraz Przekształcanie, które przenosi pasujące obiekty z jednego slajdu na następny."
     },
     {
       "glyph": "table",
@@ -62,7 +62,7 @@
     {
       "glyph": "layout-template",
       "title": "Wzorzec slajdów i układy",
-      "text": "Widok › Wzorzec slajdów edytuje wzorzec i jego układy, a slajdy się dostosowują. Zapisz jako szablon zachowuje wygląd prezentacji w Moich szablonach."
+      "text": "Widok › Wzorzec slajdów pozwala edytować wzorzec i jego układy, a slajdy dostosowują się do zmian. Polecenie Zapisz jako szablon zachowuje wygląd prezentacji w sekcji Moje szablony."
     },
     {
       "glyph": "film",
@@ -72,7 +72,7 @@
     {
       "glyph": "file-text",
       "title": "Materiały informacyjne i obrazy slajdów",
-      "text": "Eksportuj **Materiały informacyjne (Word)**, aby otrzymać `.docx` z obrazem każdego slajdu obok jego notatek. PNG lub JPG wszystkich slajdów trafia do jednego ZIP z numerowanymi obrazami. Zobacz [PowerPoint na materiały Word](convert/pptx-to-docx)."
+      "text": "Eksportuj **Materiały dla uczestników (Word)**, aby otrzymać `.docx` z obrazem każdego slajdu obok jego notatek. PNG lub JPG wszystkich slajdów trafia do jednego ZIP z numerowanymi obrazami. Zobacz [PowerPoint na materiały Word](convert/pptx-to-docx)."
     },
     {
       "glyph": "printer",

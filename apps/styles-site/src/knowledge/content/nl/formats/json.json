@@ -35,7 +35,7 @@
       ]
     },
     {
-      "h2": "Wat Code & tekst met JSON doet",
+      "h2": "Wat Code en tekst met JSON doet",
       "list": [
         {
           "text": "Markeert sleutels, tekenreeksen, getallen en haken en koppelt haken terwijl je door het bestand gaat."
@@ -54,7 +54,7 @@
     {
       "h2": "JSON openen als spreadsheet",
       "paragraphs": [
-        "Kies Bestand › Openen met › Spreadsheet om een JSON-lijst met records als werkblad te zien. Een array van objecten, een array van arrays of een object met een lijst `rows` wordt één werkblad met een koprij. Opslaan schrijft opnieuw JSON. Andere JSON opent daar niet en toont \"Deze JSON is geen tabel\"; die opent wel in Code & tekst."
+        "Kies Bestand › Openen met › Spreadsheet om een JSON-lijst met records als werkblad te zien. Een array van objecten, een array van arrays of een object met een lijst `rows` wordt één werkblad met een koprij. Opslaan schrijft opnieuw JSON. Andere JSON opent daar niet en toont \"Deze JSON is geen tabel\"; die opent wel in Code en tekst."
       ]
     }
   ],
@@ -120,7 +120,7 @@
   },
   "faq": [
     {
-      "q": "Kan Code & tekst JSON opmaken of valideren?",
+      "q": "Kan Code en tekst JSON opmaken of valideren?",
       "a": "Er is geen opmaakknop. Opslaan als een ander formaat leest de JSON eerst en toont bij ongeldige JSON de parsermelding met de regel, zonder iets te schrijven."
     },
     {

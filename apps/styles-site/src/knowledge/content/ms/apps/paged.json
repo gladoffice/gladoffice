@@ -33,8 +33,8 @@
     },
     {
       "glyph": "zoom-in",
-      "title": "Zum dan Muat lebar",
-      "text": "Halaman dibuka pada **Muat lebar** dan mengikut lebar tab. Zum masuk dan keluar dengan butang atau Ctrl/⌘ + dan −."
+      "title": "Zum dan Muat pada lebar",
+      "text": "Halaman dibuka pada **Muat pada lebar** dan mengikut lebar tab. Zum masuk dan keluar dengan butang atau Ctrl/⌘ + dan −."
     },
     {
       "glyph": "book-copy",
@@ -49,12 +49,12 @@
     {
       "glyph": "file-output",
       "title": "Simpan sebagai PDF",
-      "text": "Fail › Simpan Sebagai › PDF menulis setiap halaman sebagai gambar: XPS pada 150 dpi, DjVu pada resolusi asal sehingga 300 dpi. Foto disimpan sebagai JPEG, dan halaman dua warna seperti teks dan seni garisan sebagai PNG."
+      "text": "Fail › Simpan Sebagai… › PDF menulis setiap halaman sebagai gambar: XPS pada 150 dpi, DjVu pada resolusi asal sehingga 300 dpi. Foto disimpan sebagai JPEG, dan halaman dua warna seperti teks dan seni garisan sebagai PNG."
     },
     {
       "glyph": "image",
       "title": "Simpan halaman sebagai PNG",
-      "text": "Fail › Simpan Sebagai › PNG menyimpan halaman semasa sebagai gambar."
+      "text": "Fail › Simpan Sebagai… › PNG menyimpan halaman semasa sebagai gambar."
     }
   ],
   "sections": [

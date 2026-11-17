@@ -37,7 +37,7 @@
     {
       "h2": "Comment GladOffice ouvre ODS",
       "paragraphs": [
-        "L’application Tableur ouvre `.ods` via le convertisseur de documents, le même LibreOffice qui crée ce format : styles, cellules fusionnées et largeurs de colonne sont donc conservés. Le classeur reste un `.ods` : Enregistrer le réécrit en `.ods`."
+        "L’application Feuille de calcul ouvre `.ods` via le convertisseur de documents, le même LibreOffice qui crée ce format : styles, cellules fusionnées et largeurs de colonne sont donc conservés. Le classeur reste un `.ods` : Enregistrer le réécrit en `.ods`."
       ]
     }
   ],

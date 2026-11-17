@@ -1,6 +1,6 @@
 {
   "title": "Soubor HEIC: co je zač a jak ho otevřít kdekoli | GladOffice",
-  "description": "HEIC je formát fotek z iPhonu. Zjisti, proč ho mnoho počítačů neotevře, které prohlížeče to umí a jak HEIC převést na JPG či PNG ve tvém zařízení.",
+  "description": "HEIC je formát fotek z iPhonu. Zjistěte, proč ho mnoho počítačů neotevře, které prohlížeče to umí a jak HEIC převést na JPG či PNG ve vašem zařízení.",
   "h1": "HEIC",
   "name": "High Efficiency Image File Format (HEIF) s HEVC",
   "lead": "HEIC je formát, ve kterém iPhony a iPady ukládají fotky. Soubory mají zhruba poloviční velikost oproti JPG podobné kvality, ale mnoho počítačů a webů je neumí otevřít.",
@@ -41,7 +41,7 @@
     {
       "h2": "Které prohlížeče otevřou HEIC",
       "paragraphs": [
-        "Safari otevírá HEIC samo. V Chrome a Edge na Windows a macOS aplikace Obrázek přečte kontejner HEIC vlastní čtečkou a předá dlaždice video dekodéru prohlížeče, který využívá systémovou podporu HEVC. Firefox a většina prohlížečů na Linuxu HEIC otevřít neumějí a aplikace Obrázek to oznámí: „Otevři obrázek v Safari nebo v Chrome či Edge na Windows nebo macOS.“",
+        "Safari otevírá HEIC samo. V Chrome a Edge na Windows a macOS aplikace Obrázek přečte kontejner HEIC vlastní čtečkou a předá dlaždice video dekodéru prohlížeče, který využívá systémovou podporu HEVC. Firefox a většina prohlížečů na Linuxu HEIC otevřít neumějí a aplikace Obrázek to oznámí: „Otevřete obrázek v Safari nebo v Chrome či Edge na Windows nebo macOS.“",
         "GladOffice nedodává vlastní dekodér HEVC. Dostupné dekodéry mají licenci LGPL, kterou projekt nezahrnuje."
       ]
     },
@@ -52,7 +52,7 @@
           "text": "Otevře hlavní obrázek v plné velikosti, nejvýše 4096 px na delší straně, spojí dlaždice a použije otočení, zrcadlení a ořez fotky."
         },
         {
-          "text": "HEIC nezapisuje. Uložit zapíše PNG vedle originálu; Soubor › Uložit jako nabízí JPEG a ostatní formáty."
+          "text": "HEIC nezapisuje. Uložit zapíše PNG vedle originálu; Soubor › Uložit jako… nabízí JPEG a ostatní formáty."
         },
         {
           "text": "Data EXIF, například datum, fotoaparát a poloha, se do nového souboru nezapisují."
@@ -109,11 +109,11 @@
   "faq": [
     {
       "q": "Jak na iPhonu vypnu pořizování fotek HEIC?",
-      "a": "Na iPhonu otevři Nastavení › Fotoaparát › Formáty a vyber Nejkompatibilnější. Nové fotky se pak ukládají jako JPG."
+      "a": "Na iPhonu otevřete Nastavení › Fotoaparát › Formáty a vyberte Nejkompatibilnější. Nové fotky se pak ukládají jako JPG."
     },
     {
-      "q": "Můžu soubory HEIC otevírat ze správce souborů?",
-      "a": "Ano, jakmile nainstaluješ GladOffice jako webovou aplikaci: zaregistruje `.heic` a `.heif`, takže je s ním můžeš otevírat."
+      "q": "Mohu soubory HEIC otevírat ze správce souborů?",
+      "a": "Ano, jakmile nainstalujete GladOffice jako webovou aplikaci: zaregistruje `.heic` a `.heif`, takže je s ním můžete otevírat."
     }
   ],
   "related": [

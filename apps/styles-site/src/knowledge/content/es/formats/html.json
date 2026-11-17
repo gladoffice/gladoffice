@@ -50,7 +50,7 @@
           "text": "Archivo › Exportar como Word… convierte el diseño en un `.docx`: títulos, párrafos, listas y tablas pasan a contenido Word; lo que Word no puede expresar, como degradados, pasa a imagen."
         },
         {
-          "text": "Archivo › Imprimir imprime la página renderizada y el cuadro de impresión del navegador puede guardarla como PDF."
+          "text": "Archivo › Imprimir… imprime la página renderizada y el cuadro de impresión del navegador puede guardarla como PDF."
         }
       ]
     },

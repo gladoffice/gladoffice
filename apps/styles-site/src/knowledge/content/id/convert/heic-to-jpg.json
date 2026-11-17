@@ -1,6 +1,6 @@
 {
   "title": "Ubah HEIC ke JPG gratis di browser, tanpa unggahan | GladOffice",
-  "description": "Ubah foto HEIC iPhone ke JPG di perangkatmu. Gratis, tanpa unggahan atau akun. Resolusi penuh tetap. Langkah, dukungan browser, dan jawaban.",
+  "description": "Ubah foto HEIC iPhone ke JPG di perangkat Anda. Gratis, tanpa unggahan atau akun. Resolusi penuh tetap. Langkah, dukungan browser, dan jawaban.",
   "h1": "Ubah HEIC ke JPG",
   "lead": "**Konversi gambar.** Jadikan foto iPhone berkas JPG yang terbuka di mana saja: Windows, situs, surel, dan aplikasi lama.",
   "app": "image",
@@ -10,12 +10,12 @@
   },
   "steps": [
     {
-      "title": "Buka foto HEIC kamu",
-      "text": "Tekan **Buka Gambar** di halaman ini, lalu pilih **Berkas › Buka**, atau jatuhkan berkas `.heic` ke halaman. Kamu bisa memutar, memotong, atau merapikannya dahulu jika mau."
+      "title": "Buka foto HEIC Anda",
+      "text": "Tekan **Buka Gambar** di halaman ini, lalu pilih **File › Buka…**, atau jatuhkan berkas `.heic` ke halaman. Anda bisa memutar, memotong, atau merapikannya dahulu jika mau."
     },
     {
       "title": "Simpan sebagai JPEG",
-      "text": "Pilih **Berkas › Simpan Sebagai…** lalu pilih **Gambar JPEG (.jpg)** pada **Simpan sebagai tipe**. Dialog **Kualitas** menampilkan penggeser dari 1 hingga 100, mulai dari 90, beserta ukuran berkas yang dihasilkan; tekan **OK**. **Simpan** biasa pada foto HEIC menulis PNG, jadi pakai Simpan Sebagai."
+      "text": "Pilih **File › Simpan Sebagai…** lalu pilih **Gambar JPEG (.jpg)** pada **Simpan sebagai jenis**. Dialog **Kualitas** menampilkan penggeser dari 1 hingga 100, mulai dari 90, beserta ukuran berkas yang dihasilkan; tekan **OK**. **Simpan** biasa pada foto HEIC menulis PNG, jadi pakai Simpan Sebagai."
     },
     {
       "title": "Pilih lokasi penyimpanan",

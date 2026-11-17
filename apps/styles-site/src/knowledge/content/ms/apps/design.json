@@ -1,5 +1,5 @@
 {
-  "title": "Aplikasi reka bentuk poster dan risalah percuma | GladOffice",
+  "title": "Reka poster, siaran sosial dan risalah percuma | GladOffice",
   "description": "Reka siaran sosial, risalah, poster, resume dan jemputan daripada templat dalam pelayar. Eksport PNG, JPG, PDF, SVG atau video. Tanpa muat naik atau akaun.",
   "h1": "Reka siaran, poster dan risalah dalam pelayar",
   "lead": "Mulakan dengan templat atau halaman kosong, letakkan teks, imej, bentuk dan carta, kemudian eksport imej, PDF, SVG atau video.",
@@ -21,7 +21,7 @@
     },
     {
       "label": "Templat",
-      "text": "Templat siap untuk siaran sosial, cerita, risalah, poster, resume, logo, jemputan, kad dan banyak lagi; kad Reka Bentuk pada Utama menunjukkan bilangannya"
+      "text": "Templat siap untuk siaran sosial, cerita, risalah, poster, resume, logo, jemputan, kad dan banyak lagi; kad Reka bentuk pada Laman utama menunjukkan bilangannya"
     }
   ],
   "features": [
@@ -42,8 +42,8 @@
     },
     {
       "glyph": "image-minus",
-      "title": "Buang latar belakang imej",
-      "text": "**Buang latar belakang** pada bar alat imej atau menu klik kanannya memisahkan subjek daripada foto pada peranti anda."
+      "title": "Alih keluar latar belakang imej",
+      "text": "**Alih keluar latar belakang** pada bar alat imej atau menu klik kanannya memisahkan subjek daripada foto pada peranti anda."
     },
     {
       "glyph": "images",

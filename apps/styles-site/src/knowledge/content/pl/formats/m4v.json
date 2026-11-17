@@ -1,6 +1,6 @@
 {
   "title": "Plik M4V: czym jest, odtwarzanie i konwersja | GladOffice",
-  "description": "M4V to odmiana MP4 firmy Apple, używana w iTunes i eksportach Apple. Odtwarzaj w przeglądarce, zapisuj jako MP4, WebM lub GIF. Pliki z DRM nie działają.",
+  "description": "M4V to odmiana MP4 firmy Apple, używana w iTunes i eksportach Apple. Odtwarzaj M4V w przeglądarce, zapisuj jako MP4, WebM lub GIF. Pliki z DRM nie działają.",
   "h1": "M4V",
   "name": "Wideo Apple MPEG-4",
   "lead": "M4V to wersja formatu MP4 firmy Apple. Często używają jej filmy ze sklepu iTunes Store i eksporty aplikacji Apple.",
@@ -45,7 +45,7 @@
     },
     {
       "app": "audio",
-      "text": "Otwiera jego dźwięk przez Plik › Otwórz za pomocą › Audio, tam, gdzie przeglądarka go dekoduje."
+      "text": "Otwiera jego dźwięk przez Plik › Otwórz w edytorze › Audio, tam, gdzie przeglądarka go dekoduje."
     }
   ],
   "compare": {

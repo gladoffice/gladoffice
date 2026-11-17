@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Abra o SVG",
-      "text": "Pressione **Abrir Imagem** nesta página, escolha Arquivo › Abrir… e selecione o arquivo `.svg`. Um SVG abre por padrão no editor SVG vetorial para edição como desenho."
+      "text": "Pressione **Abrir Imagem** nesta página, escolha Arquivo › Abrir… e selecione o arquivo `.svg`. Um SVG abre por padrão no editor Vetor SVG para edição como desenho."
     },
     {
       "title": "Mude para o app Imagem",
@@ -19,7 +19,7 @@
     },
     {
       "title": "Salve como PNG",
-      "text": "Escolha Arquivo › Salvar ou Arquivo › Salvar como… com **Imagem PNG (.png)**. Um SVG aberto no app Imagem é salvo como PNG, com o mesmo nome e `.png`."
+      "text": "Escolha Arquivo › Salvar ou Arquivo › Salvar Como… com **Imagem PNG (.png)**. Um SVG aberto no app Imagem é salvo como PNG, com o mesmo nome e `.png`."
     }
   ],
   "kept": [

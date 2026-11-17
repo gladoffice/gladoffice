@@ -10,8 +10,8 @@
   },
   "steps": [
     {
-      "title": "Mở Kết hợp tệp",
-      "text": "Bấm **Mở PDF** trên trang này, rồi chọn Trang đầu › Kết hợp tệp. Hộp Kết hợp tệp thành PDF mở ra. Nếu PDF đã mở, nó ở hàng đầu; bấm nút Xóa của hàng nếu không muốn đưa vào."
+      "title": "Mở Gộp tệp",
+      "text": "Bấm **Mở PDF** trên trang này, rồi chọn Trang đầu › Gộp tệp. Hộp Gộp các tệp thành PDF mở ra. Nếu PDF đã mở, nó ở hàng đầu; bấm nút Xóa của hàng nếu không muốn đưa vào."
     },
     {
       "title": "Thêm ảnh",
@@ -19,7 +19,7 @@
     },
     {
       "title": "Chọn khổ trang",
-      "text": "Trong Ảnh, chọn **Vừa ảnh**, **A4** hoặc **Letter**. Với A4 và Letter, bạn đặt lề theo milimét được."
+      "text": "Trong Hình ảnh, chọn **Vừa với hình ảnh**, **A4** hoặc **Letter**. Với A4 và Letter, bạn đặt lề theo milimét được."
     },
     {
       "title": "Tạo và lưu",
@@ -39,7 +39,7 @@
   ],
   "changes": [
     {
-      "text": "Với **Vừa ảnh**, mỗi trang có cỡ ảnh, dùng độ phân giải ghi trong tệp nếu có, nếu không là 96 pixel mỗi inch. Ảnh rộng 3000 pixel không ghi độ phân giải tạo trang rộng hơn 30 inch."
+      "text": "Với **Vừa với hình ảnh**, mỗi trang có cỡ ảnh, dùng độ phân giải ghi trong tệp nếu có, nếu không là 96 pixel mỗi inch. Ảnh rộng 3000 pixel không ghi độ phân giải tạo trang rộng hơn 30 inch."
     },
     {
       "text": "Với **A4** hoặc **Letter**, ảnh co vừa bên trong lề và căn giữa. Ảnh rộng hơn cao nhận trang ngang."

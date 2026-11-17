@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Abre tu MSG",
-      "text": "Pulsa **Abrir Correo** en esta página y selecciona el archivo `.msg`. Se carga el lector Outlook y el mensaje se abre con sus cabeceras, cuerpo y adjuntos."
+      "text": "Pulsa **Abrir Correo electrónico** en esta página y selecciona el archivo `.msg`. Se carga el lector Outlook y el mensaje se abre con sus cabeceras, cuerpo y adjuntos."
     },
     {
       "title": "Guarda como EML",
-      "text": "Elige Archivo › Guardar como, selecciona **Mensaje de correo (.eml)** y elige dónde guardarlo. El nuevo archivo conserva el nombre del MSG con `.eml`."
+      "text": "Elige Archivo › Guardar como…, selecciona **Mensaje de correo electrónico (.eml)** y elige dónde guardarlo. El nuevo archivo conserva el nombre del MSG con `.eml`."
     }
   ],
   "kept": [
@@ -46,7 +46,7 @@
       "text": "No se conservan datos exclusivos de Outlook como categorías, marcas y fechas de seguimiento."
     },
     {
-      "text": "Se pierde un cuerpo almacenado solo como RTF comprimido, porque Correo no lo lee."
+      "text": "Se pierde un cuerpo almacenado solo como RTF comprimido, porque Correo electrónico no lo lee."
     },
     {
       "text": "La fecha se escribe en GMT."

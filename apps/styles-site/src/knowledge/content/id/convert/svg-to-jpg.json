@@ -1,6 +1,6 @@
 {
   "title": "Ubah SVG ke JPG gratis dengan latar putih | GladOffice",
-  "description": "Ubah gambar dan logo SVG ke JPG di perangkatmu. Area transparan menjadi putih, kualitas pilihanmu. Gratis, tanpa unggahan atau akun. Ukuran, font, jawaban.",
+  "description": "Ubah gambar dan logo SVG ke JPG di perangkat Anda. Area transparan menjadi putih, kualitas pilihan Anda. Gratis, tanpa unggah atau akun. Ukuran, font, jawaban.",
   "h1": "Ubah SVG ke JPG",
   "lead": "Jadikan SVG sebagai JPG untuk formulir, percetakan, dan program yang memerlukan format foto biasa. Browser merender gambar.",
   "app": "image",
@@ -11,15 +11,15 @@
   "steps": [
     {
       "title": "Buka SVG",
-      "text": "Tekan **Buka Gambar** di halaman ini, lalu pilih Berkas › Buka… dan pilih berkas `.svg`. Berkas terbuka di editor SVG Vektor secara bawaan."
+      "text": "Tekan **Buka Gambar** di halaman ini, lalu pilih File › Buka… dan pilih berkas `.svg`. Berkas terbuka di editor Vektor SVG secara bawaan."
     },
     {
       "title": "Beralih ke aplikasi Gambar",
-      "text": "Pilih Berkas › Buka dengan › Gambar. Gambar vektor dirender menjadi gambar piksel."
+      "text": "Pilih File › Buka dengan › Gambar. Gambar vektor dirender menjadi gambar piksel."
     },
     {
       "title": "Simpan sebagai JPEG",
-      "text": "Pilih Berkas › Simpan Sebagai… lalu pilih **Gambar JPEG (.jpg)** pada **Simpan sebagai tipe**. Dialog **Kualitas** menampilkan penggeser dari 1 hingga 100, mulai dari 90, beserta ukuran berkas yang dihasilkan. Tekan **OK**, lalu pilih lokasi penyimpanan. Berkas › Simpan biasa akan menulis PNG."
+      "text": "Pilih File › Simpan Sebagai… lalu pilih **Gambar JPEG (.jpg)** pada **Simpan sebagai jenis**. Dialog **Kualitas** menampilkan penggeser dari 1 hingga 100, mulai dari 90, beserta ukuran berkas yang dihasilkan. Tekan **OK**, lalu pilih lokasi penyimpanan. File › Simpan biasa akan menulis PNG."
     }
   ],
   "kept": [
@@ -30,7 +30,7 @@
       "text": "Ukuran yang dinyatakan SVG pada lebar dan tingginya, hingga 4096 piksel pada sisi panjang."
     },
     {
-      "text": "Edit yang kamu tambahkan di aplikasi Gambar, seperti lapisan latar berwarna."
+      "text": "Edit yang Anda tambahkan di aplikasi Gambar, seperti lapisan latar berwarna."
     }
   ],
   "changes": [
@@ -58,7 +58,7 @@
   "faq": [
     {
       "q": "Bisakah saya memilih warna latar selain putih?",
-      "a": "Ya. Tambahkan **Lapisan baru**, pindahkan ke bawah gambar, isi dengan warna pilihanmu, lalu simpan sebagai JPEG."
+      "a": "Ya. Tambahkan **Lapisan baru**, pindahkan ke bawah gambar, isi dengan warna pilihan Anda, lalu simpan sebagai JPEG."
     },
     {
       "q": "Berapa ukuran JPG nantinya?",

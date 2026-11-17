@@ -23,7 +23,7 @@
     },
     {
       "title": "Opslaan als GIF",
-      "text": "Kies Bestand › Opslaan als, selecteer **Geanimeerde GIF (.gif)** bij Opslaan als type en kies waar je het opslaat."
+      "text": "Kies Bestand › Opslaan als…, selecteer **Geanimeerde GIF (.gif)** bij Opslaan als type en kies waar je het opslaat."
     }
   ],
   "kept": [
@@ -64,7 +64,7 @@
     {
       "h2": "Liever één stilstaand frame?",
       "paragraphs": [
-        "Druk op **Frame als PNG opslaan** om het zichtbare frame op volledige videogrootte op te slaan, of open het in de [app Afbeelding](apps/image) om bij te snijden of als JPG op te slaan."
+        "Druk op **Frame opslaan als PNG** om het zichtbare frame op volledige videogrootte op te slaan, of open het in de [app Afbeelding](apps/image) om bij te snijden of als JPG op te slaan."
       ]
     }
   ],

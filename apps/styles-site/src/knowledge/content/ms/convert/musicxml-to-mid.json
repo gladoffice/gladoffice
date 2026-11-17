@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Buka skor",
-      "text": "Tekan **Buka Muzik & Skor** pada halaman ini, kemudian pilih Fail › Buka… dan pilih fail `.musicxml` atau `.mxl`. Untuk fail MusicXML bernama `.xml`, gunakan Fail › Import…."
+      "text": "Tekan **Buka Muzik & skor** pada halaman ini, kemudian pilih Fail › Buka… dan pilih fail `.musicxml` atau `.mxl`. Untuk fail MusicXML bernama `.xml`, gunakan Fail › Import…."
     },
     {
       "title": "Mainkan hingga habis",

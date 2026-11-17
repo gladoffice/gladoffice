@@ -15,7 +15,7 @@
     },
     {
       "title": "Salve como JPEG",
-      "text": "Escolha Arquivo › Salvar como… e **Imagem JPEG (.jpg)** em **Tipo**. A caixa **Qualidade** mostra um controle de 1 a 100, começando em 90, com o tamanho do arquivo resultante. Pressione **OK** e escolha onde salvar."
+      "text": "Escolha Arquivo › Salvar Como… e **Imagem JPEG (.jpg)** em **Salvar como tipo**. A caixa **Qualidade** mostra um controle de 1 a 100, começando em 90, com o tamanho do arquivo resultante. Pressione **OK** e escolha onde salvar."
     }
   ],
   "kept": [

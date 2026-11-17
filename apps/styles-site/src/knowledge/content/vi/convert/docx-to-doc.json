@@ -14,8 +14,8 @@
       "text": "Bấm **Mở Tài liệu** trên trang này, rồi mở `.docx` bằng Tệp › Mở… hoặc thả vào cửa sổ."
     },
     {
-      "title": "Lưu thành Tài liệu Word 97-2003",
-      "text": "Chọn Tệp › Lưu thành…. Trong **Lưu dưới dạng**, chọn Tài liệu Word 97–2003 (.doc). Hộp cho biết bộ chuyển đổi tài liệu ghi định dạng này."
+      "title": "Lưu dưới dạng Tài liệu Word 97-2003",
+      "text": "Chọn Tệp › Lưu dưới dạng…. Trong **Loại tệp**, chọn Tài liệu Word 97–2003 (.doc). Hộp cho biết bộ chuyển đổi tài liệu ghi định dạng này."
     },
     {
       "title": "Chọn nơi lưu",
@@ -51,7 +51,7 @@
     {
       "h2": "Khi định dạng không xuất hiện",
       "paragraphs": [
-        "Lưu thành chỉ liệt kê DOC, ODT và RTF khi bộ chuyển đổi chạy được trên trang. Nếu thiếu, bộ chuyển đổi không có trong bản GladOffice này hoặc không chạy được trong trình duyệt; DOCX, định dạng văn bản và xuất PDF vẫn hoạt động."
+        "Lưu dưới dạng chỉ liệt kê DOC, ODT và RTF khi bộ chuyển đổi chạy được trên trang. Nếu thiếu, bộ chuyển đổi không có trong bản GladOffice này hoặc không chạy được trong trình duyệt; DOCX, định dạng văn bản và xuất PDF vẫn hoạt động."
       ]
     }
   ],

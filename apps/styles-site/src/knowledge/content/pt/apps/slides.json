@@ -16,7 +16,7 @@
       "text": "PowerPoint (`.pptx`), folhetos como arquivo Word, PDF, PNG, JPG, vídeo (MP4 ou WebM), GIF animado, HTML, SVG e `.glad`, por Arquivo › Exportar design"
     },
     {
-      "label": "Salvar como",
+      "label": "Salvar Como",
       "text": "Um arquivo PowerPoint mantém seu próprio tipo (`.pptx`, `.pptm` ou `.ppsx`); `.ppt` e `.odp` são oferecidos pelo conversor de documentos de escritório"
     },
     {
@@ -25,7 +25,7 @@
     },
     {
       "label": "Modelos",
-      "text": "Modelos prontos de apresentação no painel Modelos; o cartão Apresentação na página inicial mostra quantos há"
+      "text": "Modelos prontos de apresentação no painel Modelos; o cartão Apresentação no Início mostra quantos há"
     }
   ],
   "features": [
@@ -61,8 +61,8 @@
     },
     {
       "glyph": "layout-template",
-      "title": "Slide mestre e layouts",
-      "text": "Exibir › Slide mestre edita o mestre e seus layouts, e os slides acompanham. Salvar como modelo mantém a aparência da apresentação em Meus modelos."
+      "title": "Slide Mestre e layouts",
+      "text": "Exibir › Slide Mestre edita o mestre e seus layouts, e os slides acompanham. Salvar como modelo mantém a aparência da apresentação em Meus modelos."
     },
     {
       "glyph": "film",
@@ -102,7 +102,7 @@
       "h2": "Salvar e exportar",
       "paragraphs": [
         "Uma nova apresentação salva como `.glad`, o formato GladOffice que mantém tudo que o editor pode fazer. Uma apresentação aberta do PowerPoint salva como PowerPoint. Você sempre pode exportar o outro formato: PowerPoint por Arquivo › Exportar design ou **Arquivo de projeto** para `.glad`.",
-        "Alguns recursos só existem em `.glad`: por exemplo, pesos de fonte diferentes de normal e negrito e a animação de máquina de escrever, que vira uma transição de varredura no PowerPoint. A exportação informa quantos elementos não conseguiu gravar."
+        "Alguns recursos só existem em `.glad`: por exemplo, pesos de fonte diferentes de normal e negrito e a animação de máquina de escrever, que vira uma animação de varredura no PowerPoint. A exportação informa quantos elementos não conseguiu gravar."
       ]
     }
   ],

@@ -11,15 +11,15 @@
   "steps": [
     {
       "title": "Open het MIDI-bestand",
-      "text": "Druk op **Muziek & bladmuziek openen** op deze pagina, kies Bestand › Openen… en selecteer het `.mid`- of `.midi`-bestand. Het **Omzettingsrapport** vermeldt noten die naar het raster zijn verplaatst."
+      "text": "Druk op **Muziek en partituren openen** op deze pagina, kies Bestand › Openen… en selecteer het `.mid`- of `.midi`-bestand. Het **Conversierapport** vermeldt noten die naar het raster zijn verplaatst."
     },
     {
       "title": "Stel titel en toonsoort in",
-      "text": "Vul bij **Stukinstellingen** titel en componist in en controleer de toonsoort. De titel begint als bestandsnaam en een bestand zonder voortekening opent in C-majeur."
+      "text": "Vul bij **Nummerinstellingen** titel en componist in en controleer de toonsoort. De titel begint als bestandsnaam en een bestand zonder voortekening opent in C-majeur."
     },
     {
       "title": "Kies wat je afdrukt",
-      "text": "Vink in het menu Bestand **Partituurexports bevatten begeleiding** aan of uit. De drums van een MIDI-bestand zijn begeleidingssporen."
+      "text": "Vink in het menu Bestand **Partituurexport bevat begeleiding** aan of uit. De drums van een MIDI-bestand zijn begeleidingssporen."
     },
     {
       "title": "Exporteer de PDF",
@@ -51,7 +51,7 @@
       "text": "MIDI heeft geen legatobogen, articulaties of akkoordsymbolen, dus de partituur heeft die pas nadat je ze toevoegt."
     },
     {
-      "text": "De tempoaanduiding wordt alleen afgedrukt als **Tempo op de partituur tonen** bij Stukinstellingen aanstaat."
+      "text": "De tempoaanduiding wordt alleen afgedrukt als **Tempo op de partituur tonen** bij Nummerinstellingen aanstaat."
     }
   ],
   "sections": [
@@ -66,11 +66,11 @@
   "faq": [
     {
       "q": "Waarom ziet de bladmuziek er druk of onjuist uit?",
-      "a": "MIDI legt spel vast, geen notatie. Overlappende noten worden extra stemmen en timing wordt naar het raster afgerond. Corrigeer de noten vóór het exporteren op de balk en controleer het omzettingsrapport op verplaatste noten."
+      "a": "MIDI legt spel vast, geen notatie. Overlappende noten worden extra stemmen en timing wordt naar het raster afgerond. Corrigeer de noten vóór het exporteren op de balk en controleer het conversierapport op verplaatste noten."
     },
     {
       "q": "Kan ik alleen de melodie afdrukken?",
-      "a": "Ja. Vink **Partituurexports bevatten begeleiding** uit om drums weg te laten. Verwijder voor het weglaten van een notenspoor dat spoor vóór het exporteren in **Sporen**. Ongedaan maken brengt het terug."
+      "a": "Ja. Vink **Partituurexport bevat begeleiding** uit om drums weg te laten. Verwijder voor het weglaten van een notenspoor dat spoor vóór het exporteren in **Sporen**. Ongedaan maken brengt het terug."
     }
   ],
   "related": [

@@ -15,7 +15,7 @@
     },
     {
       "title": "Simpan sebagai WAV",
-      "text": "Pilih Fail › Simpan Sebagai, pilih **Audio WAV, 16-bit (.wav)** dalam Simpan sebagai jenis, dan simpan."
+      "text": "Pilih Fail › Simpan Sebagai…, pilih **Audio WAV, 16-bit (.wav)** dalam Simpan sebagai jenis, dan simpan."
     }
   ],
   "kept": [
@@ -44,7 +44,7 @@
     {
       "h2": "Vorbis dan Opus",
       "paragraphs": [
-        "Aplikasi Audio membaca kodek yang terkandung dalam fail `.ogg` dan membukanya pada kadar yang betul: fail Vorbis pada kadarnya sendiri, seperti 44.1 kHz, fail Opus pada 48 kHz. Kedua-duanya dibuka jika pelayar anda menyahkodnya; jika tidak, tab menyatakan \"Pelayar ini tidak boleh menyahkod\" berserta nama fail."
+        "Aplikasi Audio membaca kodek yang terkandung dalam fail `.ogg` dan membukanya pada kadar yang betul: fail Vorbis pada kadarnya sendiri, seperti 44.1 kHz, fail Opus pada 48 kHz. Kedua-duanya dibuka jika pelayar anda menyahkodnya; jika tidak, tab menyatakan \"Pelayar ini tidak dapat menyahkod\" berserta nama fail."
       ]
     }
   ],

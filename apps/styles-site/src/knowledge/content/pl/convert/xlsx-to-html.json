@@ -15,7 +15,7 @@
     },
     {
       "title": "Eksportuj HTML",
-      "text": "Wybierz Plik › Eksportuj HTML… i wskaż miejsce zapisu `<workbook name>.html`. Skoroszyt pozostaje otwarty jako `.xlsx`."
+      "text": "Wybierz Plik › Eksportuj do HTML… i wskaż miejsce zapisu `<workbook name>.html`. Skoroszyt pozostaje otwarty jako `.xlsx`."
     }
   ],
   "kept": [

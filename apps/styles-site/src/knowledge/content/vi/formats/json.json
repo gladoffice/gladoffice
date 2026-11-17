@@ -35,13 +35,13 @@
       ]
     },
     {
-      "h2": "Mã & Văn bản làm gì với JSON",
+      "h2": "Mã và văn bản làm gì với JSON",
       "list": [
         {
           "text": "Tô màu khóa, chuỗi, số, ngoặc, ghép ngoặc khi bạn di chuyển trong tệp."
         },
         {
-          "text": "Tệp › Lưu thành… chuyển sang YAML, TOML, XML hoặc CSV. JSON được đọc trước; nếu không phân tích được, không ghi gì, dòng trạng thái hiện thông báo bộ phân tích."
+          "text": "Tệp › Lưu dưới dạng… chuyển sang YAML, TOML, XML hoặc CSV. JSON được đọc trước; nếu không phân tích được, không ghi gì, dòng trạng thái hiện thông báo bộ phân tích."
         },
         {
           "text": "CSV cần danh sách bản ghi: mảng đối tượng, mảng các mảng hoặc đối tượng có danh sách duy nhất là một trong hai loại đó. Tiêu đề gồm mọi khóa theo thứ tự xuất hiện đầu; giá trị lồng ghi thành văn bản JSON."
@@ -54,7 +54,7 @@
     {
       "h2": "Mở JSON thành bảng tính",
       "paragraphs": [
-        "Chọn Tệp › Mở bằng › Bảng tính để xem danh sách bản ghi JSON thành trang tính. Mảng đối tượng, mảng các mảng hoặc đối tượng có danh sách `rows` thành một trang tính có hàng tiêu đề. Lưu ghi lại JSON. JSON khác không mở được ở đó và báo \"JSON này không phải bảng\"; vẫn mở trong Mã & Văn bản."
+        "Chọn Tệp › Mở bằng › Bảng tính để xem danh sách bản ghi JSON thành trang tính. Mảng đối tượng, mảng các mảng hoặc đối tượng có danh sách `rows` thành một trang tính có hàng tiêu đề. Lưu ghi lại JSON. JSON khác không mở được ở đó và báo \"JSON này không phải bảng\"; vẫn mở trong Mã và văn bản."
       ]
     }
   ],
@@ -120,8 +120,8 @@
   },
   "faq": [
     {
-      "q": "Mã & Văn bản có định dạng hoặc xác thực JSON không?",
-      "a": "Không có nút định dạng. Lưu thành định dạng khác đọc JSON trước, hiện thông báo và dòng lỗi nếu không hợp lệ, không ghi gì."
+      "q": "Mã và văn bản có định dạng hoặc xác thực JSON không?",
+      "a": "Không có nút định dạng. Lưu dưới dạng định dạng khác đọc JSON trước, hiện thông báo và dòng lỗi nếu không hợp lệ, không ghi gì."
     },
     {
       "q": "Vì sao JSON của tôi không chuyển đổi được?",

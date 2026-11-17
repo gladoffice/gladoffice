@@ -1,6 +1,6 @@
 {
-  "title": "Soubor KEY: otevři Keynote na Windows či Linuxu | GladOffice",
-  "description": "KEY je formát prezentací Apple Keynote. Otevři Keynote zdarma v prohlížeči na libovolném počítači a ulož ho jako PowerPoint PPTX či exportuj PDF.",
+  "title": "Soubor KEY: otevřete Keynote na Windows či Linuxu | GladOffice",
+  "description": "KEY je formát prezentací Apple Keynote. Otevřete Keynote zdarma v prohlížeči na libovolném počítači a uložte ho jako PowerPoint PPTX či exportujte PDF.",
   "h1": "KEY",
   "name": "Prezentace Apple Keynote",
   "lead": "Soubor KEY je prezentace vytvořená v Apple Keynote. Mimo Mac nebo iPhone ho umí otevřít jen málo programů.",
@@ -30,14 +30,14 @@
     {
       "h2": "Co je soubor KEY",
       "paragraphs": [
-        "Keynote je prezentační aplikace Apple pro macOS, iOS a iPadOS a `.key` je formát, který ukládá. Apple formát nezveřejnil, proto ho jiné programy čtou pomocí importérů vytvořených zpětným inženýrstvím. Samotný Keynote umí exportovat prezentaci jako PowerPoint nebo PDF, což je nejvěrnější cesta, pokud máš Mac."
+        "Keynote je prezentační aplikace Apple pro macOS, iOS a iPadOS a `.key` je formát, který ukládá. Apple formát nezveřejnil, proto ho jiné programy čtou pomocí importérů vytvořených zpětným inženýrstvím. Samotný Keynote umí exportovat prezentaci jako PowerPoint nebo PDF, což je nejvěrnější cesta, pokud máte Mac."
       ]
     },
     {
       "h2": "Jak GladOffice otevírá KEY",
       "paragraphs": [
-        "Aplikace [Prezentace](apps/slides) otevírá soubor Keynote přes kancelářský převodník, LibreOffice sestavený pro prohlížeč, jehož prezentační modul obsahuje importní filtr Keynote. Prezentace se vždy otevře jako nová kopie PowerPoint (`.pptx`); tvůj soubor `.key` se nikdy nemění.",
-        "Převodník o velikosti asi 35 MB se stáhne jednou při prvním otevření takového souboru. Pokud u tebe není dostupný, aplikace to oznámí a nic se neotevře."
+        "Aplikace [Prezentace](apps/slides) otevírá soubor Keynote přes kancelářský převodník, LibreOffice sestavený pro prohlížeč, jehož prezentační modul obsahuje importní filtr Keynote. Prezentace se vždy otevře jako nová kopie PowerPoint (`.pptx`); váš soubor `.key` se nikdy nemění.",
+        "Převodník o velikosti asi 35 MB se stáhne jednou při prvním otevření takového souboru. Pokud u vás není dostupný, aplikace to oznámí a nic se neotevře."
       ]
     },
     {
@@ -47,7 +47,7 @@
           "text": "GladOffice neumí ukládat soubory `.key`. Ukládá prezentaci jako PPTX, PPT nebo ODP."
         },
         {
-          "text": "Převodník zatím nevypisuje, co se z Keynote nepřeneslo, proto výsledek porovnej s originálem."
+          "text": "Převodník zatím nevypisuje, co se z Keynote nepřeneslo, proto výsledek porovnejte s originálem."
         },
         {
           "text": "Soubory Pages a Numbers od Apple se zatím neotevírají; podpora přijde ve vydání Beta.",
@@ -59,7 +59,7 @@
   "apps": [
     {
       "app": "slides",
-      "text": "Otevírá prezentaci Keynote jako novou kopii PowerPoint, kterou můžeš upravovat, předvádět a uložit jako PPTX nebo exportovat jako PDF."
+      "text": "Otevírá prezentaci Keynote jako novou kopii PowerPoint, kterou můžete upravovat, předvádět a uložit jako PPTX nebo exportovat jako PDF."
     }
   ],
   "compare": {

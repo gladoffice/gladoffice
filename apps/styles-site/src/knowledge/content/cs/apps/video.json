@@ -1,8 +1,8 @@
 {
-  "title": "Přehrávej a převáděj MP4, WebM či GIF bez nahrávání | GladOffice",
-  "description": "Přehrávej MP4, WebM, MOV a M4V v prohlížeči. Vystřihni část, ulož snímek PNG a převeď na WebM, MP4 či animovaný GIF. Zdarma, bez nahrávání a účtu.",
-  "h1": "Přehrávej, stříhej a převáděj video v prohlížeči",
-  "lead": "Otevři video, procházej jej po snímcích, označ potřebnou část a ulož ji jako WebM, MP4 nebo animovaný GIF.",
+  "title": "Přehrávání a převod MP4, WebM či GIF bez nahrávání | GladOffice",
+  "description": "Přehrávejte MP4, WebM, MOV a M4V v prohlížeči. Vystřihněte část, uložte snímek PNG a převeďte na WebM, MP4 či animovaný GIF. Zdarma, bez nahrávání a účtu.",
+  "h1": "Přehrávejte, stříhejte a převádějte video v prohlížeči",
+  "lead": "Otevřete video, procházejte jej po snímcích, označte potřebnou část a uložte ji jako WebM, MP4 nebo animovaný GIF.",
   "fan": [
     "mov",
     "webm",
@@ -13,49 +13,49 @@
   "glance": [
     {
       "label": "Nový dokument",
-      "text": "Žádné. Aplikace Video otevírá soubor; její odkaz tě vyzve k výběru"
+      "text": "Žádné. Aplikace Video otevírá soubor; její odkaz vás vyzve k výběru"
     }
   ],
   "features": [
     {
       "glyph": "play",
-      "title": "Přehrávej vlastním přehrávačem prohlížeče",
-      "text": "Přehrávej a pozastavuj, přeskakuj na časové ose, měň rychlost od 0,25× do 2×, nastav hlasitost či ztlumení a sleduj na celé obrazovce."
+      "title": "Přehrávejte vlastním přehrávačem prohlížeče",
+      "text": "Přehrávejte a pozastavujte, přeskakujte na časové ose, měňte rychlost od 0,25× do 2×, nastavte hlasitost či ztlumení a sledujte na celé obrazovce."
     },
     {
       "glyph": "step-forward",
-      "title": "Procházej snímek po snímku",
+      "title": "Procházejte snímek po snímku",
       "text": "**Předchozí snímek** a **Další snímek** posouvají o jeden snímek. Délka snímku se měří při přehrávání, pokud ji prohlížeč hlásí; jinak je jeden snímek 1/30 s."
     },
     {
       "glyph": "scissors",
-      "title": "Vystřihni část",
-      "text": "**Nastavit začátek** a **Nastavit konec** označí část v aktuálním čase, zobrazenou na časové ose. Uložit jako pak zapíše jen tuto část. **Zrušit výběr části** vrátí celé video."
+      "title": "Vystřihněte část",
+      "text": "**Nastavit začátek** a **Nastavit konec** označí část v aktuálním čase, zobrazenou na časové ose. Uložit jako pak zapíše jen tuto část. **Zrušit úsek** vrátí celé video."
     },
     {
       "glyph": "camera",
-      "title": "Ulož snímek jako PNG",
+      "title": "Uložte snímek jako PNG",
       "text": "**Uložit snímek jako PNG** uloží zobrazený snímek v plném pixelovém rozměru videa. Název končí časem, například `clip-12_40s.png`."
     },
     {
       "glyph": "image-plus",
-      "title": "Uprav snímek v aplikaci Obrázek",
-      "text": "Druhé tlačítko otevře snímek na nové kartě [aplikace Obrázek](apps/image), kde jej můžeš oříznout, přidat text nebo uložit jako JPG."
+      "title": "Upravte snímek v aplikaci Obrázek",
+      "text": "Druhé tlačítko otevře snímek na nové kartě [aplikace Obrázek](apps/image), kde jej můžete oříznout, přidat text nebo uložit jako JPG."
     },
     {
       "glyph": "film",
-      "title": "Převeď na WebM nebo MP4",
-      "text": "Soubor › Uložit jako zapíše video nebo označenou část jako WebM či MP4."
+      "title": "Převeďte na WebM nebo MP4",
+      "text": "Soubor › Uložit jako… zapíše video nebo označenou část jako WebM či MP4."
     },
     {
       "glyph": "images",
-      "title": "Vytvoř animovaný GIF",
+      "title": "Vytvořte animovaný GIF",
       "text": "Uložit jako **Animovaný GIF** změní část na opakující se GIF. Funguje v každém prohlížeči, který video přehraje."
     },
     {
       "glyph": "audio-lines",
-      "title": "Získej zvuk",
-      "text": "Soubor › Otevřít v › Audio otevře zvuk videa v [aplikaci Audio](apps/audio), kde jej můžeš upravit a uložit jako MP3, WAV nebo FLAC."
+      "title": "Získejte zvuk",
+      "text": "Soubor › Otevřít v editoru › Zvuk otevře zvuk videa v [aplikaci Zvuk](apps/audio), kde jej můžete upravit a uložit jako MP3, WAV nebo FLAC."
     }
   ],
   "sections": [
@@ -78,14 +78,14 @@
           "text": "Průhlednost WebM se nezachová."
         },
         {
-          "text": "Animovaný GIF bere snímek každou 1/15 sekundy, takže má nejvýše 15 snímků za sekundu. Video širší než 480 px se zmenší na šířku 480 px; menší si zachová velikost. Každý snímek má vlastní paletu až 256 barev, nezměněné snímky se sloučí do jednoho delšího a GIF se opakuje stále. GIF nemá zvuk. Délka není omezená, proto označ krátkou část, aby byl soubor malý."
+          "text": "Animovaný GIF bere snímek každou 1/15 sekundy, takže má nejvýše 15 snímků za sekundu. Video širší než 480 px se zmenší na šířku 480 px; menší si zachová velikost. Každý snímek má vlastní paletu až 256 barev, nezměněné snímky se sloučí do jednoho delšího a GIF se opakuje stále. GIF nemá zvuk. Délka není omezená, proto označte krátkou část, aby byl soubor malý."
         }
       ]
     },
     {
       "h2": "Podpora prohlížečů",
       "paragraphs": [
-        "Aplikace Video přehrává soubor vlastním přehrávačem prohlížeče. Podporované kodeky závisejí na prohlížeči a zařízení. U souboru, který prohlížeč neumí dekódovat, se zobrazí „Toto video nelze v tomto prohlížeči přehrát“. MOV z telefonu či fotoaparátu může používat kodek, který tvůj prohlížeč nemá.",
+        "Aplikace Video přehrává soubor vlastním přehrávačem prohlížeče. Podporované kodeky závisejí na prohlížeči a zařízení. U souboru, který prohlížeč neumí dekódovat, se zobrazí „Toto video nelze v tomto prohlížeči přehrát“. MOV z telefonu či fotoaparátu může používat kodek, který váš prohlížeč nemá.",
         "WebM a MP4 se zapisují dvěma způsoby. S WebCodecs se video převádí tak rychle, jak zařízení dovolí. Jinde prohlížeč nahrává část při jejím přehrávání skrytou kopií, takže ukládání trvá stejně dlouho jako část videa. Formát, který prohlížeč neumí zapsat ani jedním způsobem, se v Uložit jako vynechá."
       ]
     }
@@ -93,7 +93,7 @@
   "faq": [
     {
       "q": "Mohu do videa přidat text, hudbu nebo přechody?",
-      "a": "Ne v této aplikaci. Přehrává a převádí soubor, ale nikdy jej nemění: nabídka Soubor má Otevřít, Otevřít v a Uložit jako, ne Uložit. Pro video s textem, hudbou a přechody použij [Video](apps/movie), které tvoří nové video ze scén a může obsahovat tvůj klip."
+      "a": "Ne v této aplikaci. Přehrává a převádí soubor, ale nikdy jej nemění: nabídka Soubor má Otevřít, Otevřít v editoru a Uložit jako, ne Uložit. Pro video s textem, hudbou a přechody použijte [Video](apps/movie), které tvoří nové video ze scén a může obsahovat váš klip."
     }
   ],
   "related": [

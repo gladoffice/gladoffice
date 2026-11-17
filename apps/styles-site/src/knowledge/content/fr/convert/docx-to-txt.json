@@ -15,7 +15,7 @@
     },
     {
       "title": "Enregistrez au format Texte brut",
-      "text": "Choisissez Fichier › Enregistrer sous…. Dans **Type**, sélectionnez Texte brut (.txt). La boîte de dialogue avertit que seuls le texte et la structure de base sont conservés."
+      "text": "Choisissez Fichier › Enregistrer sous…. Dans **Type de fichier**, sélectionnez Texte brut (.txt). La boîte de dialogue avertit que seuls le texte et la structure de base sont conservés."
     },
     {
       "title": "Choisissez l’emplacement",

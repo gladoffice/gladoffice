@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Otwórz zdjęcie HEIC",
-      "text": "Naciśnij **Otwórz Obraz** na tej stronie, wybierz **Plik › Otwórz** lub upuść `.heic` na stronę. Jeśli chcesz, najpierw obróć, przytnij lub wyretuszuj."
+      "text": "Naciśnij **Otwórz Obraz** na tej stronie, wybierz **Plik › Otwórz…** lub upuść `.heic` na stronę. Jeśli chcesz, najpierw obróć, przytnij lub wyretuszuj."
     },
     {
       "title": "Zapisz jako JPEG",

@@ -22,7 +22,7 @@
     {
       "h2": "Apa itu berkas log",
       "paragraphs": [
-        "Server, penginstal, game, dan layanan latar belakang menulis log agar masalah dapat ditelusuri nanti. Program terus menambahkan baris di akhir, sehingga log dapat menjadi besar. Tim dukungan sering meminta log saat kamu melaporkan masalah.",
+        "Server, penginstal, game, dan layanan latar belakang menulis log agar masalah dapat ditelusuri nanti. Program terus menambahkan baris di akhir, sehingga log dapat menjadi besar. Tim dukungan sering meminta log saat Anda melaporkan masalah.",
         "Log dapat memuat nama pengguna, jalur berkas, alamat, atau data pribadi lain. Baca log sebelum membagikannya dan hapus hal yang harus tetap pribadi."
       ]
     },
@@ -60,7 +60,7 @@
       "a": "Tidak. Kode & Teks menampilkan berkas sesuai saat dibuka. Buka ulang untuk melihat baris baru."
     },
     {
-      "q": "Bisakah aku membuka log sebagai tabel?",
+      "q": "Bisakah saya membuka log sebagai tabel?",
       "a": "Jika bidangnya dipisahkan koma atau tab, simpan salinan sebagai `.csv` atau `.tsv`, lalu buka di [aplikasi Spreadsheet](apps/sheet), atau Kode & Teks yang menampilkan pratinjau tabel."
     }
   ],

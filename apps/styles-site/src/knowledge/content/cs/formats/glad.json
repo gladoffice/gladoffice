@@ -1,9 +1,9 @@
 {
   "title": "Soubor GLAD: formát návrhů GladOffice | GladOffice",
-  "description": "Soubor .glad je návrh, prezentace, web nebo aplikace GladOffice. Zjisti, co obsahuje, otevři ho zdarma v prohlížeči a exportuj PNG, PDF, PPTX či HTML.",
+  "description": "Soubor .glad je návrh, prezentace, web nebo aplikace GladOffice. Zjistěte, co obsahuje, otevřete ho zdarma v prohlížeči a exportujte PNG, PDF, PPTX či HTML.",
   "h1": "GLAD",
   "name": "Dokument návrhu GladOffice",
-  "lead": "GLAD je formát souborů aplikací Návrh, Prezentace, Web a aplikace a Video v GladOffice. Jeden soubor `.glad` obsahuje celý návrh, prezentaci, web, sadu obrazovek aplikace nebo video.",
+  "lead": "GLAD je formát souborů aplikací Design, Prezentace, Web a aplikace a Video v GladOffice. Jeden soubor `.glad` obsahuje celý návrh, prezentaci, web, sadu obrazovek aplikace nebo video.",
   "facts": [
     {
       "label": "Přípona",
@@ -34,8 +34,8 @@
     {
       "h2": "Co je soubor GLAD",
       "paragraphs": [
-        "Soubor `.glad` je bezeztrátový formát aplikací GladOffice s plátnem. Zachovává vše, co editor umí: každou stránku, prvek, styl textu, animaci, přechod, poznámku lektora i nastavení. PowerPoint, PNG nebo HTML jsou jeho exporty; dál upravuješ soubor `.glad`.",
-        "Jeho `kind` říká, o jaký dokument jde, a určuje, kde se otevře: `deck` se otevře v aplikaci [Prezentace](apps/slides), zatímco `design`, `site` a `app` v aplikaci [Návrh](apps/design), kde weby a obrazovky aplikací tvoří [Web a aplikace](apps/site)."
+        "Soubor `.glad` je bezeztrátový formát aplikací GladOffice s plátnem. Zachovává vše, co editor umí: každou stránku, prvek, styl textu, animaci, přechod, poznámku lektora i nastavení. PowerPoint, PNG nebo HTML jsou jeho exporty; dál upravujete soubor `.glad`.",
+        "Jeho `kind` říká, o jaký dokument jde, a určuje, kde se otevře: `deck` se otevře v aplikaci [Prezentace](apps/slides), zatímco `design`, `site` a `app` v aplikaci [Design](apps/design), kde weby a obrazovky aplikací tvoří [Web a aplikace](apps/site)."
       ]
     },
     {
@@ -90,7 +90,7 @@
         "cells": [
           "Ano",
           "GladOffice",
-          "Tvůj pracovní soubor"
+          "Váš pracovní soubor"
         ]
       },
       {
@@ -125,8 +125,8 @@
       "a": "Ano. GladOffice zveřejňuje schéma JSON a průvodce pro nástroje AI na [gladoffice.com/agents.md](/agents.md). Soubor, který schéma přijme, se otevře."
     },
     {
-      "q": "Můžu soubor .glad přejmenovat na .json?",
-      "a": "Můžeš ho číst jako JSON, ale GladOffice návrh pod jinou příponou neuloží, protože přejmenování není převod."
+      "q": "Mohu soubor .glad přejmenovat na .json?",
+      "a": "Můžete ho číst jako JSON, ale GladOffice návrh pod jinou příponou neuloží, protože přejmenování není převod."
     }
   ],
   "related": [

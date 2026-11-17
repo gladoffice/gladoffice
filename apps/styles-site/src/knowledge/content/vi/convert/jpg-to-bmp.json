@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Mở JPG",
-      "text": "Bấm **Mở Ảnh** trên trang này, rồi chọn Tệp › Mở… và chọn `.jpg` hoặc `.jpeg`. Nếu thiết bị có màn hình nhỏ, chọn Ảnh › Kích thước ảnh… để chỉnh vừa."
+      "text": "Bấm **Mở Hình ảnh** trên trang này, rồi chọn Tệp › Mở… và chọn `.jpg` hoặc `.jpeg`. Nếu thiết bị có màn hình nhỏ, chọn Ảnh › Kích thước ảnh… để chỉnh vừa."
     },
     {
-      "title": "Lưu thành BMP",
-      "text": "Chọn Tệp › Lưu thành…, chọn **Ảnh BMP (.bmp)** trong **Lưu dưới dạng** rồi chọn nơi lưu."
+      "title": "Lưu dưới dạng BMP",
+      "text": "Chọn Tệp › Lưu dưới dạng…, chọn **Hình ảnh BMP (.bmp)** trong **Loại tệp** rồi chọn nơi lưu."
     }
   ],
   "kept": [
@@ -37,7 +37,7 @@
       "text": "Dữ liệu EXIF ảnh (ngày chụp, máy ảnh, vị trí) không được sao chép."
     },
     {
-      "text": "BMP luôn 32-bit với phần đầu phiên bản 4; ứng dụng Ảnh không ghi BMP 24-bit, 8-bit hoặc có nén."
+      "text": "BMP luôn 32-bit với phần đầu phiên bản 4; ứng dụng Hình ảnh không ghi BMP 24-bit, 8-bit hoặc có nén."
     }
   ],
   "related": [

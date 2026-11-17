@@ -31,7 +31,7 @@
       ]
     },
     {
-      "h2": "Mã & Văn bản xử lý TypeScript như thế nào",
+      "h2": "Mã và văn bản xử lý TypeScript như thế nào",
       "list": [
         {
           "text": "Hiển thị mã với tô sáng TypeScript; tệp `.tsx` được tô sáng cả JSX. Mã không được biên dịch hoặc chạy."
@@ -51,7 +51,7 @@
   "faq": [
     {
       "q": "Vì sao video .ts của tôi không mở được?",
-      "a": "GladOffice xem `.ts` là TypeScript. Video luồng truyền tải là nhị phân nên Mã & Văn bản báo đó không phải tệp văn bản. [Ứng dụng Video](apps/video) không mở video `.ts`; hãy chuyển sang MP4 bằng công cụ video trước."
+      "a": "GladOffice xem `.ts` là TypeScript. Video luồng truyền tải là nhị phân nên Mã và văn bản báo đó không phải tệp văn bản. [Ứng dụng Video](apps/video) không mở video `.ts`; hãy chuyển sang MP4 bằng công cụ video trước."
     },
     {
       "q": "Làm sao biết tệp .ts là mã hay video?",

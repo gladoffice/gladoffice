@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "De ODP openen",
-      "text": "Druk op **Presentatie openen** op deze pagina, kies vervolgens Bestand › Openen en selecteer de `.odp`. De Office-converter zet die om naar een presentatie die de editor kan tonen; de eerste keer wordt ongeveer 35 MB gedownload."
+      "text": "Druk op **Presentatie openen** op deze pagina, kies vervolgens Bestand › Openen… en selecteer de `.odp`. De Office-converter zet die om naar een presentatie die de editor kan tonen; de eerste keer wordt ongeveer 35 MB gedownload."
     },
     {
       "title": "Exporteren als PDF",

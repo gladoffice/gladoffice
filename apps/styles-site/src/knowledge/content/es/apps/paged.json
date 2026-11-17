@@ -29,7 +29,7 @@
     {
       "glyph": "list-ordered",
       "title": "Ve a una página",
-      "text": "**Página anterior** y **Página siguiente**, un campo de número de página con el total y las teclas PageUp, PageDown, Home y End."
+      "text": "**Página anterior** y **Página siguiente**, un campo de número de página con el total y las teclas Re Pág, Av Pág, Inicio y Fin."
     },
     {
       "glyph": "zoom-in",
@@ -49,12 +49,12 @@
     {
       "glyph": "file-output",
       "title": "Guarda como PDF",
-      "text": "Archivo › Guardar como › PDF escribe cada página como imagen: XPS a 150 dpi, DjVu a su propia resolución hasta 300 dpi. Las fotos se guardan como JPEG; las páginas de dos colores, como texto y dibujos de líneas, como PNG."
+      "text": "Archivo › Guardar como… › PDF escribe cada página como imagen: XPS a 150 dpi, DjVu a su propia resolución hasta 300 dpi. Las fotos se guardan como JPEG; las páginas de dos colores, como texto y dibujos de líneas, como PNG."
     },
     {
       "glyph": "image",
       "title": "Guarda una página como PNG",
-      "text": "Archivo › Guardar como › PNG guarda la página actual como imagen."
+      "text": "Archivo › Guardar como… › PNG guarda la página actual como imagen."
     }
   ],
   "sections": [

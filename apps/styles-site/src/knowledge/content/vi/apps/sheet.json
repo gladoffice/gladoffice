@@ -32,12 +32,12 @@
     {
       "glyph": "sigma",
       "title": "Công thức tính lại",
-      "text": "Gõ công thức như trong Excel, gồm mảng động như FILTER, SORT và UNIQUE. Tab Công thức có Chèn hàm, Tự tính tổng, Trình quản lý tên, Truy vết ô tiền nhiệm, Truy vết ô phụ thuộc và Cửa sổ theo dõi."
+      "text": "Gõ công thức như trong Excel, gồm mảng động như FILTER, SORT và UNIQUE. Tab Công thức có Chèn hàm, Tính tổng tự động, Trình quản lý tên, Dò ô tiền nhiệm, Dò ô phụ thuộc và Cửa sổ theo dõi."
     },
     {
       "glyph": "chart-column",
       "title": "Biểu đồ và biểu đồ thu nhỏ",
-      "text": "Chèn biểu đồ cột, thanh, đường, miền, tròn, phân tán, radar, vành khuyên và kết hợp, hoặc Biểu đồ được đề xuất từ vùng chọn. Biểu đồ thu nhỏ vẽ đường, cột hoặc biểu đồ thắng/thua nhỏ trong ô."
+      "text": "Chèn biểu đồ cột, thanh, đường, miền, tròn, phân tán, radar, vành khuyên và kết hợp, hoặc Biểu đồ đề xuất từ vùng chọn. Biểu đồ thu nhỏ vẽ đường, cột hoặc biểu đồ thắng/thua nhỏ trong ô."
     },
     {
       "glyph": "table",
@@ -47,12 +47,12 @@
     {
       "glyph": "paintbrush",
       "title": "Định dạng như Excel",
-      "text": "Định dạng số, kiểu ô, viền, màu tô, ô gộp, Sao chép định dạng và Định dạng có điều kiện. Định dạng ô có cùng các tab như Excel: Số, Căn chỉnh, Phông chữ, Viền, Tô và Bảo vệ."
+      "text": "Định dạng số, kiểu ô, viền, màu tô, ô gộp, Sao chép định dạng và Định dạng có điều kiện. Định dạng ô có cùng các tab như Excel: Số, Căn chỉnh, Phông chữ, Viền, Tô màu và Bảo vệ."
     },
     {
       "glyph": "funnel",
       "title": "Sắp xếp, lọc và làm sạch dữ liệu",
-      "text": "Tab Dữ liệu có Sắp xếp, Sắp xếp tùy chỉnh, Lọc, Loại bỏ trùng lặp, Văn bản thành cột, Điền nhanh, Xác thực dữ liệu, Hợp nhất, Tổng phụ và Tìm mục tiêu."
+      "text": "Tab Dữ liệu có Sắp xếp, Sắp xếp tùy chỉnh…, Bộ lọc, Xóa trùng lặp, Chuyển văn bản thành cột, Điền nhanh, Xác thực dữ liệu, Hợp nhất dữ liệu, Tổng phụ và Dò tìm mục tiêu."
     },
     {
       "glyph": "file-spreadsheet",
@@ -62,17 +62,17 @@
     {
       "glyph": "braces",
       "title": "JSON và HTML",
-      "text": "Danh sách bản ghi `.json` mở thành trang tính qua Tệp › Mở bằng; Lưu ghi lại thành JSON. Lưu thành có JSON cho trang tính hiện tại; Xuất HTML… ghi một trang web với một bảng mỗi trang tính. Xem [XLSX sang JSON](convert/xlsx-to-json) và [XLSX sang HTML](convert/xlsx-to-html)."
+      "text": "Danh sách bản ghi `.json` mở thành trang tính qua Tệp › Mở bằng; Lưu ghi lại thành JSON. Lưu dưới dạng có JSON cho trang tính hiện tại; Xuất HTML… ghi một trang web với một bảng mỗi trang tính. Xem [XLSX sang JSON](convert/xlsx-to-json) và [XLSX sang HTML](convert/xlsx-to-html)."
     },
     {
       "glyph": "printer",
       "title": "In và xuất PDF",
-      "text": "Đặt vùng in, tiêu đề in, lề, khổ giấy và Co giãn cho vừa trên tab Bố trí trang. PDF có văn bản thật có thể chọn, dùng phông của trang tính."
+      "text": "Đặt vùng in, tiêu đề in, lề, khổ giấy và Thu phóng cho vừa trên tab Bố cục trang. PDF có văn bản thật có thể chọn, dùng phông của trang tính."
     },
     {
       "glyph": "lock-keyhole",
       "title": "Bảo vệ trang tính và sổ làm việc",
-      "text": "Bảo vệ trang tính, Bảo vệ sổ làm việc và Cho phép sửa phạm vi nằm trên tab Xem lại, cùng ghi chú và nhận xét."
+      "text": "Bảo vệ trang tính, Bảo vệ sổ làm việc và Cho phép chỉnh sửa các vùng nằm trên tab Xem lại, cùng ghi chú và nhận xét."
     },
     {
       "glyph": "file-cog",
@@ -81,8 +81,8 @@
     },
     {
       "glyph": "sparkles",
-      "title": "Kiểm tra AI, Phân tích AI và Dịch",
-      "text": "Sau khi bạn thêm nhà cung cấp AI, Kiểm tra AI và Phân tích AI xuất hiện trên tab Trang đầu, còn Dịch trên tab Xem lại."
+      "title": "Kiểm tra bằng AI, Phân tích bằng AI và Dịch",
+      "text": "Sau khi bạn thêm nhà cung cấp AI, Kiểm tra bằng AI và Phân tích bằng AI xuất hiện trên tab Trang đầu, còn Dịch trên tab Xem lại."
     },
     {
       "glyph": "image-off",
@@ -124,11 +124,11 @@
     },
     {
       "q": "Tôi có thể xuất mọi trang tính thành một PDF không?",
-      "a": "Xuất từng trang tính rồi nối các tệp bằng Kết hợp tệp trong [ứng dụng PDF](apps/pdf)."
+      "a": "Xuất từng trang tính rồi nối các tệp bằng Gộp tệp trong [ứng dụng PDF](apps/pdf)."
     },
     {
       "q": "Tôi có thể xem CSV dưới dạng văn bản thuần không?",
-      "a": "Có. `.csv` hoặc `.tsv` mặc định mở trong ứng dụng Bảng tính. Chọn Tệp › Mở bằng rồi [Mã & Văn bản](apps/text) để sửa văn bản thô."
+      "a": "Có. `.csv` hoặc `.tsv` mặc định mở trong ứng dụng Bảng tính. Chọn Tệp › Mở bằng rồi [Mã và văn bản](apps/text) để sửa văn bản thô."
     }
   ],
   "related": [

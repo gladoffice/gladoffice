@@ -10,12 +10,12 @@
   },
   "steps": [
     {
-      "title": "Pilih berkas kamu",
+      "title": "Pilih berkas Anda",
       "text": "Tekan **Buka Arsip** di halaman ini, lalu pilih berkas `.tar.gz`, `.tgz`, atau `.gz`, atau jatuhkan ke jendela GladOffice. TAR di dalamnya ditampilkan sebagai berkas dan foldernya."
     },
     {
       "title": "Simpan sebagai ZIP",
-      "text": "Pilih Berkas › Simpan Sebagai, lalu pilih **Arsip ZIP (.zip)**."
+      "text": "Pilih File › Simpan Sebagai…, lalu pilih **Arsip ZIP (.zip)**."
     },
     {
       "title": "Pilih lokasi penyimpanan",

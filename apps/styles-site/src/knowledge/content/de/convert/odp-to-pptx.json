@@ -1,8 +1,8 @@
 {
   "title": "LibreOffice ODP gratis in PowerPoint PPTX | GladOffice",
-  "description": "Wandle OpenDocument-ODP im Browser in PowerPoint PPTX um. Ohne LibreOffice oder PowerPoint, Upload oder Konto. Schritte und Antworten.",
+  "description": "Wandeln Sie OpenDocument-ODP im Browser in PowerPoint PPTX um. Ohne LibreOffice oder PowerPoint, Upload oder Konto. Schritte und Antworten.",
   "h1": "ODP in PPTX umwandeln",
-  "lead": "Wandle LibreOffice Impress in PowerPoint um. Die Umwandlung nutzt eine integrierte Version des LibreOffice-Konverters.",
+  "lead": "Wandeln Sie LibreOffice Impress in PowerPoint um. Die Umwandlung nutzt eine integrierte Version des LibreOffice-Konverters.",
   "app": "slides",
   "why": {
     "h2": "Warum ODP in PPTX umwandeln",
@@ -11,15 +11,15 @@
   "steps": [
     {
       "title": "ODP öffnen",
-      "text": "Klicke hier auf **Präsentation öffnen**, wähle Datei › Öffnen und die Datei. Der Office-Konverter erzeugt PowerPoint-XML für den Editor. Beim ersten Mal lädt er etwa 35 MB herunter."
+      "text": "Klicken Sie hier auf **Präsentation öffnen**, wählen Sie Datei › Öffnen… und die Datei. Der Office-Konverter erzeugt PowerPoint-XML für den Editor. Beim ersten Mal lädt er etwa 35 MB herunter."
     },
     {
       "title": "Als PPTX speichern",
-      "text": "Wähle Datei › Speichern unter und `.pptx` in der Dateitypliste."
+      "text": "Wählen Sie Datei › Speichern unter… und `.pptx` in der Dateitypliste."
     },
     {
       "title": "Speicherort wählen",
-      "text": "Der Tab bearbeitet jetzt PPTX; deine `.odp` bleibt unverändert."
+      "text": "Der Tab bearbeitet jetzt PPTX; Ihre `.odp` bleibt unverändert."
     }
   ],
   "kept": [
@@ -41,7 +41,7 @@
       "text": "Fehlende Schriften erscheinen im Editor in ähnlichen Schriften. PPTX nennt weiterhin die Originalschrift."
     },
     {
-      "text": "Ohne einen auf deinem Gerät ODP-schreibfähigen Konverter öffnet ODP direkt als neue `.pptx`-Kopie."
+      "text": "Ohne einen auf Ihrem Gerät ODP-schreibfähigen Konverter öffnet ODP direkt als neue `.pptx`-Kopie."
     }
   ],
   "related": [

@@ -10,8 +10,8 @@
   },
   "steps": [
     {
-      "title": "Abra Combinar arquivos",
-      "text": "Pressione **Abrir PDF** nesta página e escolha Página inicial › Combinar arquivos. A caixa de diálogo Combinar arquivos em um PDF abre. Remova da lista o PDF aberto se não quiser no novo arquivo."
+      "title": "Abra a ferramenta Combinar",
+      "text": "Pressione **Abrir PDF** nesta página e escolha Página Inicial › Combinar. A caixa de diálogo Combinar arquivos em um PDF é aberta. Remova da lista o PDF aberto se não quiser no novo arquivo."
     },
     {
       "title": "Adicione os arquivos PNG",
@@ -45,7 +45,7 @@
       "text": "Com **A4** ou **Carta**, uma imagem larga recebe página em paisagem e é dimensionada para caber dentro da margem."
     },
     {
-      "text": "Um PDF com imagens grandes sem perdas pode ser grande. Página inicial › Comprimir reamostra imagens para 300, 150 ou 96 dpi se precisar de arquivo menor."
+      "text": "Um PDF com imagens grandes sem perdas pode ser grande. Página Inicial › Compactar reamostra imagens para 300, 150 ou 96 dpi se precisar de arquivo menor."
     },
     {
       "text": "Texto em captura de tela faz parte da imagem. Converter › Reconhecer texto adiciona uma camada pesquisável."

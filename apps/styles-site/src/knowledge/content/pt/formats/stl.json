@@ -34,7 +34,7 @@
       "h2": "STL no GladOffice",
       "paragraphs": [
         "O [app Modelo 3D](apps/model) abre STL binário e textual. Mostra a malha em cinza neutro iluminado dos dois lados ou nas cores do arquivo quando o STL binário as contém, com largura, altura, profundidade, triângulos e vértices.",
-        "Arquivo › Salvar como grava STL, GLB ou OBJ. O STL gravado pelo app é sempre binário. Um GLB criado de STL recebe o material cinza simples usado na exibição."
+        "Arquivo › Salvar Como… grava STL, GLB ou OBJ. O STL gravado pelo app é sempre binário. Um GLB criado de STL recebe o material cinza simples usado na exibição."
       ]
     }
   ],

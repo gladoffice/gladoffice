@@ -19,7 +19,7 @@
     },
     {
       "title": "Enregistrez en Ogg Opus",
-      "text": "Choisissez Fichier › Enregistrer sous, sélectionnez **Audio Ogg Opus (.ogg)** dans Type, puis enregistrez. S’il est absent de la liste, votre navigateur ne peut pas encoder Opus."
+      "text": "Choisissez Fichier › Enregistrer sous…, sélectionnez **Audio Ogg Opus (.ogg)** dans Type de fichier, puis enregistrez. S’il est absent de la liste, votre navigateur ne peut pas encoder Opus."
     }
   ],
   "kept": [

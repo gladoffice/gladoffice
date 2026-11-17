@@ -1,5 +1,5 @@
 {
-  "title": "Tukar Word kepada PDF percuma, berfungsi luar talian | GladOffice",
+  "title": "Word ke PDF percuma, luar talian, tanpa muat naik | GladOffice",
   "description": "Tukar DOCX, DOC, ODT atau RTF kepada PDF dalam pelayar. Percuma, tanpa muat naik atau akaun. Saiz halaman, pengepala, jadual, pautan dan teks boleh pilih kekal.",
   "h1": "Tukar Word kepada PDF",
   "lead": "**Tukar dokumen.** Tukar DOCX kepada PDF yang kelihatan sama pada setiap peranti, dengan teks boleh pilih dan pautan yang berfungsi.",
@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Buka dokumen Word anda",
-      "text": "Tekan **Buka Dokumen** pada halaman ini, kemudian pilih **Fail › Buka**, atau seret dan lepaskan fail `.docx` pada halaman. Ia dibuka dengan susunan halaman seperti yang akan dicetak. Buat perubahan terakhir sekarang."
+      "text": "Tekan **Buka Dokumen** pada halaman ini, kemudian pilih **Fail › Buka…**, atau seret dan lepaskan fail `.docx` pada halaman. Ia dibuka dengan susunan halaman seperti yang akan dicetak. Buat perubahan terakhir sekarang."
     },
     {
       "title": "Eksport sebagai PDF",
@@ -57,14 +57,14 @@
     {
       "h2": "Beberapa dokumen menjadi satu PDF",
       "paragraphs": [
-        "Gunakan **Gabungkan fail** dalam [aplikasi PDF](apps/pdf): tambah fail Word, PDF, imej, hamparan dan slaid, susun urutannya dan cipta satu PDF."
+        "Gunakan **Gabung fail** dalam [aplikasi PDF](apps/pdf): tambah fail Word, PDF, imej, hamparan dan slaid, susun urutannya dan cipta satu PDF."
       ]
     }
   ],
   "faq": [
     {
       "q": "Mengapa PDF lebih besar daripada yang dibuat oleh Word?",
-      "a": "GladOffice melukis setiap halaman sebagai imej resolusi tinggi (192 dpi) dengan teks sebenar di atasnya. Ini mengekalkan rupa halaman tepat seperti susun atur pada skrin dalam setiap pelayar, tetapi halaman dengan banyak grafik mengambil lebih banyak ruang daripada PDF vektor tulen. Jika saiz penting, buka PDF dalam [aplikasi PDF](apps/pdf) dan gunakan **Mampatkan**."
+      "a": "GladOffice melukis setiap halaman sebagai imej resolusi tinggi (192 dpi) dengan teks sebenar di atasnya. Ini mengekalkan rupa halaman tepat seperti susun atur pada skrin dalam setiap pelayar, tetapi halaman dengan banyak grafik mengambil lebih banyak ruang daripada PDF vektor tulen. Jika saiz penting, buka PDF dalam [aplikasi PDF](apps/pdf) dan gunakan **Mampat**."
     },
     {
       "q": "Adakah fon saya kelihatan betul?",

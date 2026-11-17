@@ -15,7 +15,7 @@
     },
     {
       "title": "Zapisz jako WAV",
-      "text": "Wybierz Plik › Zapisz jako, w polu Zapisz jako typ wybierz **Dźwięk WAV, 16-bitowy (.wav)** i zapisz."
+      "text": "Wybierz Plik › Zapisz jako…, w polu Zapisz jako typ wybierz **Audio WAV, 16-bitowe (.wav)** i zapisz."
     }
   ],
   "kept": [
@@ -44,7 +44,7 @@
     {
       "h2": "Vorbis i Opus",
       "paragraphs": [
-        "Aplikacja Audio rozpoznaje kodek w pliku `.ogg` i otwiera go z właściwą częstotliwością: Vorbis z częstotliwością pliku, np. 44.1 kHz, Opus przy 48 kHz. Oba otwierają się, jeśli przeglądarka potrafi je dekodować; w przeciwnym razie karta wyświetla „Ta przeglądarka nie potrafi zdekodować” z nazwą pliku."
+        "Aplikacja Audio rozpoznaje kodek w pliku `.ogg` i otwiera go z właściwą częstotliwością: Vorbis z częstotliwością pliku, np. 44.1 kHz, Opus przy 48 kHz. Oba otwierają się, jeśli przeglądarka potrafi je dekodować; w przeciwnym razie karta wyświetla „Ta przeglądarka nie może zdekodować pliku” z nazwą pliku."
       ]
     }
   ],

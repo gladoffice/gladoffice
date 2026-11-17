@@ -47,7 +47,7 @@
       "h2": "Crie e edite EPUB",
       "paragraphs": [
         "O [app Documento](apps/doc) exporta qualquer documento como EPUB (**Arquivo › Exportar › EPUB**): os capítulos começam em Título 1, a primeira imagem antes de qualquer texto é a capa, e o sumário vem de Título 1 e 2. [Código e texto](apps/text) exporta um Markdown como EPUB da mesma forma.",
-        "Para editar um livro, abra no app E-book e escolha **Editar como documento**: ele vira um documento Word no app Documento. EPUB é um ZIP, mas o GladOffice sempre o abre como livro, nunca no app Arquivos compactados."
+        "Para editar um livro, abra no app E-book e escolha **Editar como documento**: ele vira um documento Word no app Documento. EPUB é um ZIP, mas o GladOffice sempre o abre como livro, nunca no app Arquivo compactado."
       ]
     }
   ],

@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Buka berkas .odt",
-      "text": "Tekan **Buka Dokumen** di halaman ini, lalu pilih Berkas › Buka…, atau jatuhkan berkas `.odt` ke jendela. Konverter dokumen dimulai; pada kali pertama mengunduh sekitar 35 MB dan menampilkan progresnya."
+      "text": "Tekan **Buka Dokumen** di halaman ini, lalu pilih File › Buka…, atau jatuhkan berkas `.odt` ke jendela. Konverter dokumen dimulai; pada kali pertama mengunduh sekitar 35 MB dan menampilkan progresnya."
     },
     {
       "title": "Simpan sebagai Dokumen Word",
-      "text": "Pilih Berkas › Simpan Sebagai…. Pada **Simpan sebagai tipe**, pilih Dokumen Word (.docx), lalu pilih lokasi penyimpanan."
+      "text": "Pilih File › Simpan Sebagai…. Pada **Simpan sebagai jenis**, pilih Dokumen Word (.docx), lalu pilih lokasi penyimpanan."
     }
   ],
   "kept": [
@@ -23,7 +23,7 @@
       "text": "Teks, gaya, tabel, gambar, header, dan footer sebagaimana ditulis LibreOffice ke DOCX. Konverternya adalah LibreOffice yang sama dengan pembuat kebanyakan berkas ODT."
     },
     {
-      "text": "Edit yang kamu buat setelah membuka."
+      "text": "Edit yang Anda buat setelah membuka."
     },
     {
       "text": "`.odt` asli, yang tidak berubah."
@@ -37,7 +37,7 @@
       "text": "Konverter belum mencantumkan hal yang tidak terbawa."
     },
     {
-      "text": "Pemisah baris dan halaman bisa berpindah, karena aplikasi Dokumen menata halaman sendiri dan mungkin memakai font berbeda dari komputermu."
+      "text": "Pemisah baris dan halaman bisa berpindah, karena aplikasi Dokumen menata halaman sendiri dan mungkin memakai font berbeda dari komputer Anda."
     },
     {
       "text": "Makro LibreOffice Basic tidak dibawa."
@@ -47,7 +47,7 @@
     {
       "h2": "Terus edit dalam ODT jika mau",
       "paragraphs": [
-        "Kamu tidak harus mengonversi untuk mengedit. Aplikasi Dokumen menyimpan ODT yang dibuka kembali sebagai ODT saat kamu menekan Simpan, sehingga kamu bisa mengerjakan berkas LibreOffice dan mengembalikannya dalam format aslinya."
+        "Anda tidak harus mengonversi untuk mengedit. Aplikasi Dokumen menyimpan ODT yang dibuka kembali sebagai ODT saat Anda menekan Simpan, sehingga Anda bisa mengerjakan berkas LibreOffice dan mengembalikannya dalam format aslinya."
       ]
     }
   ],

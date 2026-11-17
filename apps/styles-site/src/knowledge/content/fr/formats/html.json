@@ -47,10 +47,10 @@
           "text": "Les liens de l’aperçu ne s’ouvrent pas. Les liens vers un endroit de la même page (`#…`) permettent toujours d’y défiler."
         },
         {
-          "text": "Fichier › Exporter en Word… convertit la mise en page en `.docx` : titres, paragraphes, listes et tableaux deviennent du contenu Word, et ce que Word ne peut pas représenter, comme les dégradés, devient une image."
+          "text": "Fichier › Exporter au format Word… convertit la mise en page en `.docx` : titres, paragraphes, listes et tableaux deviennent du contenu Word, et ce que Word ne peut pas représenter, comme les dégradés, devient une image."
         },
         {
-          "text": "Fichier › Imprimer imprime la page rendue, et la boîte de dialogue d’impression du navigateur permet de l’enregistrer en PDF."
+          "text": "Fichier › Imprimer… imprime la page rendue, et la boîte de dialogue d’impression du navigateur permet de l’enregistrer en PDF."
         }
       ]
     },

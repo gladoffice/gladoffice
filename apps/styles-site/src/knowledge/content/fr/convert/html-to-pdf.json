@@ -10,8 +10,8 @@
   },
   "steps": [
     {
-      "title": "Ouvrez Combiner des fichiers",
-      "text": "Appuyez sur **Ouvrir PDF** sur cette page, puis choisissez Accueil › Combiner des fichiers. La boîte de dialogue Combiner des fichiers en PDF s’ouvre. Retirez le PDF ouvert de la liste si vous ne le souhaitez pas."
+      "title": "Ouvrez Combiner",
+      "text": "Appuyez sur **Ouvrir PDF** sur cette page, puis choisissez Accueil › Combiner. La boîte de dialogue Combiner des fichiers en un PDF s’ouvre. Retirez le PDF ouvert de la liste si vous ne le souhaitez pas."
     },
     {
       "title": "Ajoutez le HTML",
@@ -23,7 +23,7 @@
     },
     {
       "title": "Créez et enregistrez",
-      "text": "Appuyez sur **Créer un PDF**. Le PDF s’ouvre dans un nouvel onglet ; choisissez Fichier › Enregistrer."
+      "text": "Appuyez sur **Créer le PDF**. Le PDF s’ouvre dans un nouvel onglet ; choisissez Fichier › Enregistrer."
     }
   ],
   "kept": [
@@ -58,7 +58,7 @@
     {
       "h2": "Autres façons de créer un PDF à partir de HTML",
       "paragraphs": [
-        "Pour un PDF à texte sélectionnable, ouvrez le HTML dans l’[application Code et texte](apps/text) et choisissez Fichier › Imprimer. La boîte d’impression du navigateur permet alors de l’enregistrer en PDF. L’aperçu montre la page sans scripts ni ressources d’autres sites.",
+        "Pour un PDF à texte sélectionnable, ouvrez le HTML dans l’[application Code et texte](apps/text) et choisissez Fichier › Imprimer…. La boîte d’impression du navigateur permet alors de l’enregistrer en PDF. L’aperçu montre la page sans scripts ni ressources d’autres sites.",
         "Pour modifier le contenu d’abord, ouvrez le fichier dans l’[application Document](apps/doc) avec Fichier › Ouvrir avec › Document. Elle le transforme en document modifiable sans la mise en page web d’origine ; Fichier › Exporter en PDF produit ensuite du véritable texte."
       ]
     }
@@ -70,7 +70,7 @@
     },
     {
       "q": "Puis-je réunir plusieurs HTML dans un PDF ?",
-      "a": "Oui. Ajoutez-les tous à Combiner des fichiers, avec des PDF ou images si vous le souhaitez, puis classez-les."
+      "a": "Oui. Ajoutez-les tous à Combiner, avec des PDF ou images si vous le souhaitez, puis classez-les."
     }
   ],
   "related": [

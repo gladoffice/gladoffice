@@ -14,8 +14,8 @@
       "text": "Nhấn **Mở Phông chữ** trên trang này, rồi chọn tệp `.woff`. zlib của chính trình duyệt giải nén tệp, và chế độ xem Thông tin hiển thị tên, giấy phép của phông."
     },
     {
-      "title": "Lưu thành TTF",
-      "text": "Chọn Tệp › Lưu thành rồi chọn **Phông TrueType (.ttf)**, hoặc **Phông OpenType (.otf)** khi đó là lựa chọn duy nhất cho phông có đường nét CFF."
+      "title": "Lưu dưới dạng TTF",
+      "text": "Chọn Tệp › Lưu dưới dạng… rồi chọn **Phông chữ TrueType (.ttf)**, hoặc **Phông chữ OpenType (.otf)** khi đó là lựa chọn duy nhất cho phông có đường nét CFF."
     },
     {
       "title": "Lưu tệp",

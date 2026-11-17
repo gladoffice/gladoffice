@@ -1,6 +1,6 @@
 {
   "title": "Soubor OBJ: co je zač a jak ho zobrazit či převést | GladOffice",
-  "description": "OBJ je textový formát 3D modelů od Wavefront, který čte téměř každý 3D program. Zobraz OBJ v prohlížeči a převeď ho na STL či GLB bez nahrávání.",
+  "description": "OBJ je textový formát 3D modelů od Wavefront, který čte téměř každý 3D program. Zobrazte OBJ v prohlížeči a převeďte ho na STL či GLB bez nahrávání.",
   "h1": "OBJ",
   "name": "Wavefront OBJ",
   "lead": "OBJ je jednoduchý textový formát pro 3D tvary. Téměř každý 3D program ho čte a zapisuje, takže jde o běžný způsob přenosu modelu mezi programy.",
@@ -48,7 +48,7 @@
       "h2": "OBJ v GladOffice",
       "paragraphs": [
         "Aplikace [3D model](apps/model) čte geometrii, názvy objektů a případné barvy vrcholů. Soubor `.mtl` nečte, protože nikdy neotevírá jiné soubory než ten vybraný. Model zobrazuje s jednoduchým materiálem a soubor `.mtl` pod ním uvede jako nenačtený.",
-        "Soubor › Uložit jako zapíše model jako OBJ, GLB nebo STL. OBJ zapsaný aplikací nemá soubor `.mtl`, ale zachovává názvy materiálů."
+        "Soubor › Uložit jako… zapíše model jako OBJ, GLB nebo STL. OBJ zapsaný aplikací nemá soubor `.mtl`, ale zachovává názvy materiálů."
       ]
     },
     {

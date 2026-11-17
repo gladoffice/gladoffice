@@ -19,7 +19,7 @@
     },
     {
       "title": "Simpan sebagai MP3",
-      "text": "Pilih Fail › Simpan Sebagai, pilih **Audio MP3 (.mp3)** dalam Simpan sebagai jenis, dan simpan."
+      "text": "Pilih Fail › Simpan Sebagai…, pilih **Audio MP3 (.mp3)** dalam Simpan sebagai jenis, dan simpan."
     }
   ],
   "kept": [
@@ -51,7 +51,7 @@
     {
       "h2": "Jika fail tidak dibuka",
       "paragraphs": [
-        "Aplikasi Audio menyahkod Opus dengan pelayar anda. Jika pelayar anda tidak boleh, tab menyatakan \"Pelayar ini tidak boleh menyahkod\" berserta nama fail; cuba pelayar semasa yang lain. Fail `.opus` ialah fail Ogg, jadi perkara yang sama berlaku pada fail `.ogg` yang mengandungi Opus."
+        "Aplikasi Audio menyahkod Opus dengan pelayar anda. Jika pelayar anda tidak boleh, tab menyatakan \"Pelayar ini tidak dapat menyahkod\" berserta nama fail; cuba pelayar semasa yang lain. Fail `.opus` ialah fail Ogg, jadi perkara yang sama berlaku pada fail `.ogg` yang mengandungi Opus."
       ]
     }
   ],

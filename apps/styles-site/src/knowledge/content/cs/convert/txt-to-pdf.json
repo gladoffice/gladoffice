@@ -1,8 +1,8 @@
 {
   "title": "TXT na PDF zdarma, bez nahrávání | GladOffice",
-  "description": "Převeď prostý text na PDF se skutečným označitelným textem na svém zařízení. Případně nejprve nastav písmo a stránku. Zdarma, bez nahrávání a účtu.",
+  "description": "Převeďte prostý text na PDF se skutečným označitelným textem na svém zařízení. Případně nejprve nastavte písmo a stránku. Zdarma, bez nahrávání a účtu.",
   "h1": "Převod TXT na PDF",
-  "lead": "Otevři prostý soubor `.txt` jako dokument, případně mu nastav písmo a velikost stránky a exportuj ho jako PDF, jehož text lze hledat a kopírovat.",
+  "lead": "Otevřete prostý soubor `.txt` jako dokument, případně mu nastavte písmo a velikost stránky a exportujte ho jako PDF, jehož text lze hledat a kopírovat.",
   "app": "doc",
   "why": {
     "h2": "Proč převádět TXT na PDF",
@@ -10,16 +10,16 @@
   },
   "steps": [
     {
-      "title": "Otevři textový soubor",
-      "text": "Přetáhni soubor `.txt` do okna GladOffice nebo zvol Soubor › Otevřít…. Otevře se v aplikaci Kód a text."
+      "title": "Otevřete textový soubor",
+      "text": "Přetáhněte soubor `.txt` do okna GladOffice nebo zvolte Soubor › Otevřít…. Otevře se v aplikaci Kód a text."
     },
     {
-      "title": "Otevři v aplikaci Dokument",
-      "text": "Zvol Soubor › Otevřít v › Dokument. Každý řádek se změní na odstavec. Pokud chceš, vyber teď písmo, velikost nebo rozvržení stránky."
+      "title": "Otevřete v aplikaci Dokument",
+      "text": "Zvolte Soubor › Otevřít v editoru › Dokument. Každý řádek se změní na odstavec. Pokud chcete, vyberte teď písmo, velikost nebo rozvržení stránky."
     },
     {
-      "title": "Exportuj jako PDF",
-      "text": "Zvol **Soubor › Exportovat PDF** a vyber místo uložení."
+      "title": "Exportujte jako PDF",
+      "text": "Zvolte **Soubor › Exportovat PDF** a vyberte místo uložení."
     }
   ],
   "kept": [
@@ -38,7 +38,7 @@
       "text": "**Dlouhé řádky se zalomí** na okraji stránky: textový soubor nemá šířku řádku, stránka ano."
     },
     {
-      "text": "**Stránka a písmo odpovídají výchozímu nastavení aplikace Dokument**, dokud je nezměníš."
+      "text": "**Stránka a písmo odpovídají výchozímu nastavení aplikace Dokument**, dokud je nezměníte."
     }
   ],
   "related": [

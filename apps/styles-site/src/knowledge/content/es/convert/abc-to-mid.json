@@ -53,7 +53,7 @@
       "text": "Una voz sin `%%MIDI program` usa programa 0, piano de cola acústico, como los reproductores ABC."
     },
     {
-      "text": "Se descartan redobles (`~`), indicaciones de arco y digitaciones; se enumeran en el informe."
+      "text": "Se descartan adornos roll (`~`), indicaciones de arco y digitaciones; se enumeran en el informe."
     },
     {
       "text": "Una voz que mezcla varios instrumentos de batería toma el primero y MIDI escribe todos los golpes en su tecla. El informe indica esas voces."

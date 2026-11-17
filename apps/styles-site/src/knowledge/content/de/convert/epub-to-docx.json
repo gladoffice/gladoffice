@@ -1,25 +1,25 @@
 {
   "title": "EPUB kostenlos in Word DOCX umwandeln, ohne Upload | GladOffice",
-  "description": "Wandle EPUB im Browser in ein bearbeitbares Word-Dokument um. Jedes Kapitel wird zu Überschrift 1 mit Text, Listen, Tabellen und Bildern. Kostenlos.",
+  "description": "Wandeln Sie EPUB im Browser in ein bearbeitbares Word-Dokument um. Jedes Kapitel wird zu Überschrift 1 mit Text, Listen, Tabellen und Bildern. Kostenlos.",
   "h1": "EPUB in Word umwandeln",
-  "lead": "Wandle EPUB in bearbeitbares DOCX um oder öffne es direkt in der Dokument-App. Jedes Kapitel wird zu Überschrift 1, gefolgt von seinem Text und seinen Bildern.",
+  "lead": "Wandeln Sie EPUB in bearbeitbares DOCX um oder öffnen Sie es direkt in der Dokument-App. Jedes Kapitel wird zu Überschrift 1, gefolgt von seinem Text und seinen Bildern.",
   "app": "ebook",
   "why": {
     "h2": "Warum EPUB in Word umwandeln",
-    "text": "Ein E-Book ist zum Lesen gedacht, nicht zum Bearbeiten. Als Word-Dokument kannst du den Text in jeder Textverarbeitung korrigieren, zitieren, neu formatieren oder für eigene Arbeiten wiederverwenden."
+    "text": "Ein E-Book ist zum Lesen gedacht, nicht zum Bearbeiten. Als Word-Dokument können Sie den Text in jeder Textverarbeitung korrigieren, zitieren, neu formatieren oder für eigene Arbeiten wiederverwenden."
   },
   "steps": [
     {
       "title": "EPUB auswählen",
-      "text": "Klicke hier auf **E-Book öffnen** und wähle die `.epub`-Datei aus, oder ziehe sie auf das GladOffice-Fenster."
+      "text": "Klicken Sie hier auf **E-Book öffnen** und wählen Sie die `.epub`-Datei aus, oder ziehen Sie sie auf das GladOffice-Fenster."
     },
     {
       "title": "Als Word speichern oder sofort bearbeiten",
-      "text": "Wähle Datei › Speichern unter und **Word-Dokument (.docx)**. Zum sofortigen Bearbeiten klicke stattdessen auf **Als Dokument bearbeiten**: Das Buch öffnet sich als neues Dokument in der [Dokument-App](apps/doc)."
+      "text": "Wählen Sie Datei › Speichern unter… und **Word-Dokument (.docx)**. Zum sofortigen Bearbeiten klicken Sie stattdessen auf **Als Dokument bearbeiten**: Das Buch öffnet sich als neues Dokument in der [Dokument-App](apps/doc)."
     },
     {
       "title": "Speicherort wählen",
-      "text": "Speichere die DOCX-Datei."
+      "text": "Speichern Sie die DOCX-Datei."
     }
   ],
   "kept": [

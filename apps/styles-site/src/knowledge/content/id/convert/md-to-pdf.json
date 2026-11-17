@@ -1,6 +1,6 @@
 {
   "title": "Ubah Markdown ke PDF gratis dengan teks asli | GladOffice",
-  "description": "Jadikan Markdown (.md) sebagai PDF berhalaman dengan teks bisa dipilih, tabel, dan tautan di perangkatmu. Gratis, di browser, tanpa unggahan atau akun.",
+  "description": "Jadikan Markdown (.md) sebagai PDF berhalaman dengan teks bisa dipilih, tabel, dan tautan di perangkat Anda. Gratis, di browser, tanpa unggahan atau akun.",
   "h1": "Ubah Markdown ke PDF",
   "lead": "Buka `.md` sebagai dokumen lalu ekspor sebagai PDF dengan teks asli yang bisa dicari.",
   "app": "doc",
@@ -10,16 +10,16 @@
   },
   "steps": [
     {
-      "title": "Buka berkas Markdown kamu",
-      "text": "Tekan **Buka Dokumen** di halaman ini, lalu pilih Berkas › Buka… dan pilih berkas `.md`. Markdown terbuka di aplikasi Kode & Teks, yang menampilkan sumbernya."
+      "title": "Buka berkas Markdown Anda",
+      "text": "Tekan **Buka Dokumen** di halaman ini, lalu pilih File › Buka… dan pilih berkas `.md`. Markdown terbuka di aplikasi Kode & Teks, yang menampilkan sumbernya."
     },
     {
       "title": "Edit sebagai dokumen",
-      "text": "Tekan **Edit sebagai dokumen** pada bilah di atas berkas, atau pilih Berkas › Buka dengan › Dokumen. Berkas dibuka ulang di aplikasi Dokumen."
+      "text": "Tekan **Edit sebagai dokumen** pada bilah di atas berkas, atau pilih File › Buka dengan › Dokumen. Berkas dibuka ulang di aplikasi Dokumen."
     },
     {
       "title": "Ekspor PDF",
-      "text": "Pilih Berkas › Ekspor PDF, lalu pilih lokasi penyimpanan."
+      "text": "Pilih File › Ekspor PDF, lalu pilih lokasi penyimpanan."
     }
   ],
   "kept": [
@@ -30,7 +30,7 @@
       "text": "Rumus, digambar sesuai tampilannya di layar."
     },
     {
-      "text": "Teks asli dalam PDF: kamu bisa memilih, mencari, dan menyalinnya."
+      "text": "Teks asli dalam PDF: Anda bisa memilih, mencari, dan menyalinnya."
     },
     {
       "text": "Tautan web (`http`, `https`, dan `mailto`) tetap bisa diklik."
@@ -54,15 +54,15 @@
     {
       "h2": "Cara lain membuat PDF dari Markdown",
       "paragraphs": [
-        "Di [aplikasi Kode & Teks](apps/text), Berkas › Cetak mencetak pratinjau Markdown yang telah dirender, beserta rumus dan diagram. Dialog cetak browser bisa menyimpannya sebagai PDF.",
-        "[Aplikasi PDF](apps/pdf) juga menerima Markdown melalui Beranda › Gabungkan berkas, praktis untuk memasukkannya ke satu PDF bersama berkas lain. Setiap halaman digambar sebagai gambar, sehingga teks tidak bisa dipilih di sana."
+        "Di [aplikasi Kode & Teks](apps/text), File › Cetak… mencetak pratinjau Markdown yang telah dirender, beserta rumus dan diagram. Dialog cetak browser bisa menyimpannya sebagai PDF.",
+        "[Aplikasi PDF](apps/pdf) juga menerima Markdown melalui Beranda › Gabung file, praktis untuk memasukkannya ke satu PDF bersama berkas lain. Setiap halaman digambar sebagai gambar, sehingga teks tidak bisa dipilih di sana."
       ]
     }
   ],
   "faq": [
     {
       "q": "Bisakah aplikasi Dokumen selalu membuka berkas Markdown?",
-      "a": "Ya. Pilihan pada Berkas › Buka dengan diingat untuk berkas Markdown di perangkat ini."
+      "a": "Ya. Pilihan pada File › Buka dengan diingat untuk berkas Markdown di perangkat ini."
     }
   ],
   "related": [

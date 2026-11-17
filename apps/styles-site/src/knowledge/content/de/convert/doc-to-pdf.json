@@ -1,8 +1,8 @@
 {
   "title": "Alte Word-DOC gratis in PDF, ohne Upload | GladOffice",
-  "description": "Erstelle im Browser PDFs aus Word-97-2003-Dateien (.doc). Auswählbarer Text, Seitengrößen und Kopfzeilen bleiben erhalten. Kostenlos, ohne Upload und Konto.",
+  "description": "Erstellen Sie im Browser PDFs aus Word-97-2003-Dateien (.doc). Auswählbarer Text, Seitengrößen und Kopfzeilen bleiben erhalten. Gratis, ohne Upload oder Konto.",
   "h1": "DOC in PDF umwandeln",
-  "lead": "Wandle ein altes Word-97-2003-Dokument in ein überall lesbares PDF um. DOC wird im Browser gelesen und PDF dort geschrieben.",
+  "lead": "Wandeln Sie ein altes Word-97-2003-Dokument in ein überall lesbares PDF um. DOC wird im Browser gelesen und PDF dort geschrieben.",
   "app": "doc",
   "why": {
     "h2": "Warum DOC in PDF umwandeln",
@@ -11,15 +11,15 @@
   "steps": [
     {
       "title": ".doc-Datei öffnen",
-      "text": "Klicke hier auf **Dokument öffnen**, wähle Datei › Öffnen… oder ziehe die `.doc`-Datei auf das Fenster. Der Dokumentkonverter macht sie bearbeitbar; beim ersten Mal lädt er etwa 35 MB herunter."
+      "text": "Klicken Sie hier auf **Dokument öffnen**, wählen Sie Datei › Öffnen… oder ziehen Sie die `.doc`-Datei auf das Fenster. Der Dokumentkonverter macht sie bearbeitbar; beim ersten Mal lädt er etwa 35 MB herunter."
     },
     {
       "title": "Seiten prüfen",
-      "text": "Sieh das Dokument durch oder wähle Ansicht › Seitenvorschau. Sie zeigt die Seiten genau wie im späteren PDF. Korrigiere alles, was sich bei der Umwandlung verschoben hat."
+      "text": "Sehen Sie das Dokument durch oder wählen Sie Ansicht › Seitenvorschau. Sie zeigt die Seiten genau wie im späteren PDF. Korrigieren Sie alles, was sich bei der Umwandlung verschoben hat."
     },
     {
       "title": "PDF exportieren",
-      "text": "Wähle Datei › PDF exportieren und den Speicherort."
+      "text": "Wählen Sie Datei › PDF exportieren und den Speicherort."
     }
   ],
   "kept": [
@@ -41,7 +41,7 @@
       "text": "LibreOffice liest zuerst die DOC-Datei. Alte Felder, Zeichnungsobjekte oder ungewöhnliche Layouts können daher etwas anders aussehen als in Word."
     },
     {
-      "text": "Auf deinem Gerät fehlende Schriften werden durch ähnliche ersetzt; die App nennt sie nach dem Export."
+      "text": "Auf Ihrem Gerät fehlende Schriften werden durch ähnliche ersetzt; die App nennt sie nach dem Export."
     },
     {
       "text": "Jede Seite enthält unter dem Text ein Bild mit 192 dpi. Das PDF kann deshalb größer sein als eines aus Word."
@@ -51,14 +51,14 @@
     {
       "h2": "Mehrere DOC-Dateien in einem PDF",
       "paragraphs": [
-        "Öffne zum Zusammenführen die [PDF-App](apps/pdf) und wähle Start › Dateien kombinieren. Sie nimmt `.doc`, `.docx`, `.odt` und `.rtf` zusammen mit PDFs und Bildern an, berechnet die Seiten jedes Dokuments und erstellt ein PDF."
+        "Öffnen Sie zum Zusammenführen die [PDF-App](apps/pdf) und wählen Sie Start › Kombinieren. Sie nimmt `.doc`, `.docx`, `.odt` und `.rtf` zusammen mit PDFs und Bildern an, berechnet die Seiten jedes Dokuments und erstellt ein PDF."
       ]
     }
   ],
   "faq": [
     {
       "q": "Kann ich nur bestimmte Seiten exportieren?",
-      "a": "PDF exportieren schreibt alle Seiten. Öffne das Ergebnis in der [PDF-App](apps/pdf), um Seiten zu löschen oder zu extrahieren."
+      "a": "PDF exportieren schreibt alle Seiten. Öffnen Sie das Ergebnis in der [PDF-App](apps/pdf), um Seiten zu löschen oder zu extrahieren."
     }
   ],
   "related": [

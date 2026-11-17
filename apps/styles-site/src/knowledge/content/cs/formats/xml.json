@@ -1,9 +1,9 @@
 {
   "title": "Soubor XML: co to je, otevření a převod | GladOffice",
-  "description": "XML ukládá data a dokumenty ve vnořených značkách. Otevři .xml se zvýrazněním v prohlížeči a převeď ho na JSON či YAML. Zdarma, bez nahrávání a účtu.",
+  "description": "XML ukládá data a dokumenty ve vnořených značkách. Otevřete .xml se zvýrazněním v prohlížeči a převeďte ho na JSON či YAML. Zdarma, bez nahrávání a účtu.",
   "h1": "XML",
   "name": "Rozšiřitelný značkovací jazyk",
-  "lead": "XML označuje data značkami, které si pojmenuješ sám, například `<book>` či `<price>`. Prvky se vnořují do sebe a mohou obsahovat atributy.",
+  "lead": "XML označuje data značkami, které si pojmenujete sám, například `<book>` či `<price>`. Prvky se vnořují do sebe a mohou obsahovat atributy.",
   "facts": [
     {
       "label": "Přípona",
@@ -109,7 +109,7 @@
   ],
   "faq": [
     {
-      "q": "Můžu tu otevřít soubor SVG nebo MusicXML?",
+      "q": "Mohu tu otevřít soubor SVG nebo MusicXML?",
       "a": "SVG se v aplikaci Kód a text otevře s náhledem obrázku. Partitura `.musicxml` se místo toho otevře v aplikaci [Hudba a noty](apps/music)."
     }
   ]

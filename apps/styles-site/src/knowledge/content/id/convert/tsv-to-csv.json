@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Buka berkas TSV",
-      "text": "Tekan **Buka Spreadsheet** di halaman ini, lalu pilih Berkas › Buka… atau jatuhkan berkas `.tsv` ke jendela. `.tsv` selalu dibuka dengan tab sebagai pemisah."
+      "text": "Tekan **Buka Spreadsheet** di halaman ini, lalu pilih File › Buka… atau jatuhkan berkas `.tsv` ke jendela. `.tsv` selalu dibuka dengan tab sebagai pemisah."
     },
     {
       "title": "Ekspor CSV",
-      "text": "Pilih Berkas › Ekspor CSV… lalu pilih lokasi untuk menyimpan `<name>.csv`. `.tsv` tetap terbuka dan tidak berubah."
+      "text": "Pilih File › Ekspor CSV… lalu pilih lokasi untuk menyimpan `<name>.csv`. `.tsv` tetap terbuka dan tidak berubah."
     }
   ],
   "kept": [
@@ -40,7 +40,7 @@
       "text": "Baris diakhiri dengan akhir baris Windows (CRLF), apa pun yang digunakan TSV."
     },
     {
-      "text": "Nilai ditulis sesuai tampilan lembar: kolom yang kamu format, misalnya sebagai mata uang, diekspor dalam bentuk tersebut."
+      "text": "Nilai ditulis sesuai tampilan lembar: kolom yang Anda format, misalnya sebagai mata uang, diekspor dalam bentuk tersebut."
     }
   ],
   "faq": [

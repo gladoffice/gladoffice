@@ -1,6 +1,6 @@
 {
   "title": "Konversi WebM ke MP4 gratis di browser tanpa unggah | GladOffice",
-  "description": "Simpan rekaman layar dan browser WebM sebagai MP4 di perangkatmu. Potong bagian jika perlu. Gratis, tanpa unggah atau akun. Hasil dan batas pemutaran.",
+  "description": "Simpan rekaman layar dan browser WebM sebagai MP4 di perangkat Anda. Potong bagian jika perlu. Gratis, tanpa unggah atau akun. Hasil dan batas pemutaran.",
   "h1": "Konversi WebM ke MP4",
   "lead": "Ubah rekaman WebM menjadi berkas MP4.",
   "app": "video",
@@ -10,16 +10,16 @@
   },
   "steps": [
     {
-      "title": "Pilih WebM kamu",
+      "title": "Pilih WebM Anda",
       "text": "Tekan **Buka Video** di halaman ini, lalu pilih berkas `.webm`. Rekaman tanpa durasi dalam header diukur terlebih dahulu agar linimasa berfungsi."
     },
     {
       "title": "Pangkas ujungnya jika perlu",
-      "text": "Rekaman sering dimulai dan diakhiri saat kamu meraih mouse. Tekan **Atur awal** dan **Atur akhir** untuk hanya menyimpan bagian di antaranya."
+      "text": "Rekaman sering dimulai dan diakhiri saat Anda meraih mouse. Tekan **Tetapkan awal** dan **Tetapkan akhir** untuk hanya menyimpan bagian di antaranya."
     },
     {
       "title": "Simpan sebagai MP4",
-      "text": "Pilih Berkas › Simpan Sebagai, pilih **Video MP4 (.mp4)** pada Simpan sebagai tipe, lalu pilih lokasi penyimpanan."
+      "text": "Pilih File › Simpan Sebagai…, pilih **Video MP4 (.mp4)** pada Simpan sebagai jenis, lalu pilih lokasi penyimpanan."
     }
   ],
   "kept": [
@@ -65,7 +65,7 @@
   "faq": [
     {
       "q": "Mengapa MP4 tidak ada dalam Simpan Sebagai?",
-      "a": "Browser kamu tidak memiliki encoder H.264 yang dapat digunakan GladOffice. Simpan sebagai GIF untuk klip pendek tanpa suara, atau coba browser lain."
+      "a": "Browser Anda tidak memiliki encoder H.264 yang dapat digunakan GladOffice. Simpan sebagai GIF untuk klip pendek tanpa suara, atau coba browser lain."
     }
   ]
 }

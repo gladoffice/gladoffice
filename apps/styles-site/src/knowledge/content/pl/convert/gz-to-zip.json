@@ -15,7 +15,7 @@
     },
     {
       "title": "Zapisz jako ZIP",
-      "text": "Wybierz Plik › Zapisz jako i **Archiwum ZIP (.zip)**."
+      "text": "Wybierz Plik › Zapisz jako… i **Archiwum ZIP (.zip)**."
     },
     {
       "title": "Wybierz miejsce zapisu",
@@ -63,7 +63,7 @@
   "faq": [
     {
       "q": "Mój .gz ma jeden plik. Czy potrzebuję ZIP?",
-      "a": "Często nie. Otwórz `.gz` i naciśnij **Wypakuj**, aby uzyskać sam plik, lub kliknij dwukrotnie, aby otworzyć w jego aplikacji."
+      "a": "Często nie. Otwórz `.gz` i naciśnij **Wyodrębnij**, aby uzyskać sam plik, lub kliknij dwukrotnie, aby otworzyć w jego aplikacji."
     },
     {
       "q": "Czy GladOffice rozpozna TAR w .gz o innej nazwie?",

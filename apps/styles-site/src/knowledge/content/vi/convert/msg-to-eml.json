@@ -14,8 +14,8 @@
       "text": "Bấm **Mở Email** trên trang này rồi chọn `.msg`. Bộ đọc Outlook tải cùng tệp; thư mở với đầu thư, nội dung và đính kèm."
     },
     {
-      "title": "Lưu thành EML",
-      "text": "Chọn Tệp › Lưu thành, chọn **Thư email (.eml)** rồi chọn nơi lưu. Tệp mới mang tên MSG với `.eml`."
+      "title": "Lưu dưới dạng EML",
+      "text": "Chọn Tệp › Lưu dưới dạng…, chọn **Thư email (.eml)** rồi chọn nơi lưu. Tệp mới mang tên MSG với `.eml`."
     }
   ],
   "kept": [

@@ -15,7 +15,7 @@
     },
     {
       "title": "Salve como WAV",
-      "text": "Escolha Arquivo › Salvar como, selecione **Áudio WAV, 24 bits (.wav)** em Tipo e salve. Para um FLAC de 16 bits, como um extraído de CD, escolha **Áudio WAV, 16 bits (.wav)**."
+      "text": "Escolha Arquivo › Salvar Como…, selecione **Áudio WAV, 24 bits (.wav)** em Salvar como tipo e salve. Para um FLAC de 16 bits, como um extraído de CD, escolha **Áudio WAV, 16 bits (.wav)**."
     }
   ],
   "kept": [
@@ -54,7 +54,7 @@
   "faq": [
     {
       "q": "Por que meu FLAC de 24 bits foi salvo como FLAC de 16 bits?",
-      "a": "O navegador decodifica FLAC sem informar a profundidade de bits, então Salvar grava 16 bits. Use Arquivo › Salvar como e **Áudio WAV, 24 bits** para preservar todos os 24 bits."
+      "a": "O navegador decodifica FLAC sem informar a profundidade de bits, então Salvar grava 16 bits. Use Arquivo › Salvar Como… e **Áudio WAV, 24 bits** para preservar todos os 24 bits."
     }
   ],
   "related": [

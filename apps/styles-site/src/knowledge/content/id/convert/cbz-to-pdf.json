@@ -1,6 +1,6 @@
 {
   "title": "Ubah CBZ ke PDF gratis, komik di browser | GladOffice",
-  "description": "Ubah komik CBZ ke PDF di perangkatmu, satu halaman per gambar, sesuai urutan nama. Gratis, tanpa unggahan atau akun. Langkah, batasan, dan jawaban.",
+  "description": "Ubah komik CBZ ke PDF di perangkat Anda, satu halaman per gambar, sesuai urutan nama. Gratis, tanpa unggahan atau akun. Langkah, batasan, dan jawaban.",
   "h1": "Ubah CBZ ke PDF",
   "lead": "Jadikan komik CBZ sebagai PDF dengan satu halaman per gambar, yang terbuka di pembaca PDF apa pun dan bisa dicetak.",
   "app": "ebook",
@@ -10,12 +10,12 @@
   },
   "steps": [
     {
-      "title": "Pilih CBZ kamu",
+      "title": "Pilih CBZ Anda",
       "text": "Tekan **Buka Buku Elektronik** di halaman ini, lalu pilih berkas `.cbz`, atau jatuhkan ke jendela GladOffice. Telusuri halamannya untuk memeriksa urutan."
     },
     {
       "title": "Simpan sebagai PDF",
-      "text": "Pilih Berkas › Simpan Sebagai, lalu pilih **Dokumen PDF (.pdf)**."
+      "text": "Pilih File › Simpan Sebagai…, lalu pilih **Dokumen PDF (.pdf)**."
     },
     {
       "title": "Pilih lokasi penyimpanan",

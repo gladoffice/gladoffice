@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Abre el archivo Keynote",
-      "text": "Pulsa **Abrir Presentación** en esta página, elige Archivo › Abrir y selecciona el `.key`. El conversor ofimático lo lee y abre una copia PowerPoint con el mismo nombre, terminada en `.pptx`."
+      "text": "Pulsa **Abrir Presentación** en esta página, elige Archivo › Abrir… y selecciona el `.key`. El conversor ofimático lo lee y abre una copia PowerPoint con el mismo nombre, terminada en `.pptx`."
     },
     {
       "title": "Revisa las diapositivas",

@@ -1,8 +1,8 @@
 {
   "title": "ODP do PDF zdarma, bez LibreOffice | GladOffice",
-  "description": "Převeď prezentace OpenDocument ODP na PDF v prohlížeči bez instalace LibreOffice. Zdarma, bez nahrávání a účtu. Jedna stránka PDF na snímek.",
+  "description": "Převeďte prezentace OpenDocument ODP na PDF v prohlížeči bez instalace LibreOffice. Zdarma, bez nahrávání a účtu. Jedna stránka PDF na snímek.",
   "h1": "Převod ODP na PDF",
-  "lead": "Vytvoř PDF z prezentace LibreOffice Impress bez jakékoli instalace.",
+  "lead": "Vytvořte PDF z prezentace LibreOffice Impress bez jakékoli instalace.",
   "app": "slides",
   "why": {
     "h2": "Proč převádět ODP na PDF",
@@ -10,16 +10,16 @@
   },
   "steps": [
     {
-      "title": "Otevři ODP",
-      "text": "Na této stránce stiskni **Otevřít Prezentaci**, zvol Soubor › Otevřít a vyber `.odp`. Kancelářský převodník ho změní na prezentaci, kterou editor zobrazí; poprvé se stáhne přibližně 35 MB."
+      "title": "Otevřete ODP",
+      "text": "Na této stránce stiskněte **Otevřít Prezentaci**, zvolte Soubor › Otevřít… a vyberte `.odp`. Kancelářský převodník ho změní na prezentaci, kterou editor zobrazí; poprvé se stáhne přibližně 35 MB."
     },
     {
-      "title": "Exportuj jako PDF",
-      "text": "Zvol Soubor › Exportovat návrh, vyber **PDF**, případně nastav Kvalitu a stiskni **Exportovat**."
+      "title": "Exportujte jako PDF",
+      "text": "Zvolte Soubor › Exportovat návrh, vyberte **PDF**, případně nastavte Kvalitu a stiskněte **Exportovat**."
     },
     {
-      "title": "Ulož PDF",
-      "text": "Vyber místo uložení."
+      "title": "Uložte PDF",
+      "text": "Vyberte místo uložení."
     }
   ],
   "kept": [
@@ -41,21 +41,21 @@
       "text": "Písma, pro která aplikace nemá řez, se vykreslí podobným písmem a uvedou v podrobnostech importu."
     },
     {
-      "text": "Animace, přechody a poznámky lektora v PDF nejsou."
+      "text": "Animace, přechody a poznámky řečníka v PDF nejsou."
     }
   ],
   "sections": [
     {
-      "h2": "Pokud máš LibreOffice",
+      "h2": "Pokud máte LibreOffice",
       "paragraphs": [
-        "LibreOffice Impress sám exportuje PDF přes Soubor › Exportovat jako PDF a vlastní formát čte nejlépe. GladOffice se hodí, když nemůžeš instalovat software nebo máš počítač jen s prohlížečem."
+        "LibreOffice Impress sám exportuje PDF přes Soubor › Exportovat jako PDF a vlastní formát čte nejlépe. GladOffice se hodí, když nemůžete instalovat software nebo máte počítač jen s prohlížečem."
       ]
     }
   ],
   "faq": [
     {
-      "q": "Můžu ODP před exportem upravit?",
-      "a": "Ano. Otevře se v editoru a pokud převodník na tvém zařízení umí zapisovat ODP, příkaz Uložit zachová `.odp`."
+      "q": "Mohu ODP před exportem upravit?",
+      "a": "Ano. Otevře se v editoru a pokud převodník na vašem zařízení umí zapisovat ODP, příkaz Uložit zachová `.odp`."
     },
     {
       "q": "Proč otevření selže se zprávou o převodníku?",

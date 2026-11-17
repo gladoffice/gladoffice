@@ -1,21 +1,21 @@
 {
   "title": "JPG do AVIF zdarma v každém prohlížeči | GladOffice",
-  "description": "Převeď fotografie JPG na malé soubory AVIF na svém zařízení v libovolném prohlížeči. Volitelná kvalita, 8 bitů, bez metadat. Zdarma a bez účtu.",
+  "description": "Převeďte fotografie JPG na malé soubory AVIF na svém zařízení v libovolném prohlížeči. Volitelná kvalita, 8 bitů, bez metadat. Zdarma a bez účtu.",
   "h1": "Převod JPG na AVIF",
-  "lead": "Vytvoř verze fotografií ve formátu AVIF pro rychlý web. GladOffice má vlastní kodér AVIF, takže převod funguje v každém prohlížeči.",
+  "lead": "Vytvořte verze fotografií ve formátu AVIF pro rychlý web. GladOffice má vlastní kodér AVIF, takže převod funguje v každém prohlížeči.",
   "app": "image",
   "why": {
     "h2": "Proč převádět JPG na AVIF",
-    "text": "AVIF obvykle vytváří menší soubory než JPG a WebP při stejném vzhledu, takže se stránky s mnoha fotografiemi načítají rychleji. Současné prohlížeče AVIF zobrazují, ale řada desktopových programů ho ještě neotevře, proto si ponech originály JPG."
+    "text": "AVIF obvykle vytváří menší soubory než JPG a WebP při stejném vzhledu, takže se stránky s mnoha fotografiemi načítají rychleji. Současné prohlížeče AVIF zobrazují, ale řada desktopových programů ho ještě neotevře, proto si ponechte originály JPG."
   },
   "steps": [
     {
-      "title": "Otevři JPG",
-      "text": "Na této stránce stiskni **Otevřít Obrázek**, zvol Soubor › Otevřít… a vyber soubor `.jpg`."
+      "title": "Otevřete JPG",
+      "text": "Na této stránce stiskněte **Otevřít Obrázek**, zvolte Soubor › Otevřít… a vyberte soubor `.jpg`."
     },
     {
-      "title": "Ulož jako AVIF",
-      "text": "Zvol Soubor › Uložit jako… a v poli **Uložit jako typ** vyber **Obrázek AVIF (.avif)**. Dialog **Kvalita** zobrazí posuvník od 1 do 100 s výchozí hodnotou 60 a velikost výsledného souboru. Stiskni **OK** a vyber místo uložení. Při prvním ukládání AVIF se načte kodér; velká fotografie zabere několik sekund."
+      "title": "Uložte jako AVIF",
+      "text": "Zvolte Soubor › Uložit jako… a v poli **Uložit jako typ** vyberte **Obrázek AVIF (.avif)**. Dialog **Kvalita** zobrazí posuvník od 1 do 100 s výchozí hodnotou 60 a velikost výsledného souboru. Stiskněte **OK** a vyberte místo uložení. Při prvním ukládání AVIF se načte kodér; velká fotografie zabere několik sekund."
     }
   ],
   "kept": [

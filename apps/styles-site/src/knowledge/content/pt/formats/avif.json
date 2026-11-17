@@ -42,7 +42,7 @@
       "h2": "O que o app Imagem faz com AVIF",
       "paragraphs": [
         "O app Imagem abre AVIF com o decodificador do próprio navegador, então abre quando o navegador consegue exibir AVIF. Ele trabalha com 8 bits por canal: HDR e cores além do sRGB padrão não são mantidos, e um AVIF animado abre no primeiro quadro.",
-        "Salvar como AVIF funciona em todos os navegadores: o codificador é um módulo WebAssembly do próprio site GladOffice, carregado na primeira vez que você salva e executado em segundo plano. Salvar como AVIF pede uma qualidade de 1 a 100, começando em 60, e mostra o tamanho do arquivo resultante. Codificar uma imagem grande leva alguns segundos."
+        "Salvar Como AVIF funciona em todos os navegadores: o codificador é um módulo WebAssembly do próprio site GladOffice, carregado na primeira vez que você salva e executado em segundo plano. Salvar Como AVIF pede uma qualidade de 1 a 100, começando em 60, e mostra o tamanho do arquivo resultante. Codificar uma imagem grande leva alguns segundos."
       ]
     }
   ],

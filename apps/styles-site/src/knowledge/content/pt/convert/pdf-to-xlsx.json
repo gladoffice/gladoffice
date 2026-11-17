@@ -1,6 +1,6 @@
 {
   "title": "Converta PDF em Excel grátis no navegador, sem envio | GladOffice",
-  "description": "Transforme tabelas de PDF em células Excel no dispositivo. Números, percentuais e moedas viram números reais. Grátis, no navegador, sem envio.",
+  "description": "Transforme tabelas de PDF em células Excel no dispositivo. Números, percentuais e moedas viram valores numéricos. Grátis, no navegador, sem envio.",
   "h1": "Converta PDF em Excel",
   "lead": "Extraia tabelas de um PDF para uma pasta de trabalho `.xlsx` para ordenar e calcular.",
   "app": "pdf",
@@ -27,7 +27,7 @@
       "text": "Tabelas viram grades de células, com células mescladas, bordas e preenchimentos."
     },
     {
-      "text": "Números, percentuais e valores com símbolo de moeda viram números reais com formato correspondente, para que fórmulas funcionem com eles."
+      "text": "Números, percentuais e valores com símbolo de moeda viram valores numéricos com formato correspondente, para que fórmulas funcionem com eles."
     },
     {
       "text": "Códigos com zeros iniciais, telefones e datas continuam texto, exatamente como impressos."

@@ -1,8 +1,8 @@
 {
   "title": "EPUB na Word (DOCX) zdarma, bez nahrávání | GladOffice",
-  "description": "Převeď EPUB na upravitelný dokument Word v prohlížeči. Každá kapitola se stane Nadpisem 1 s textem, seznamy, tabulkami a obrázky. Zdarma.",
+  "description": "Převeďte EPUB na upravitelný dokument Word v prohlížeči. Každá kapitola se stane Nadpisem 1 s textem, seznamy, tabulkami a obrázky. Zdarma.",
   "h1": "Převod EPUB na Word",
-  "lead": "Převeď EPUB na upravitelný DOCX nebo jej otevři přímo v aplikaci Dokument. Každá kapitola se stane Nadpisem 1 následovaným textem a obrázky.",
+  "lead": "Převeďte EPUB na upravitelný DOCX nebo jej otevřete přímo v aplikaci Dokument. Každá kapitola se stane Nadpisem 1 následovaným textem a obrázky.",
   "app": "ebook",
   "why": {
     "h2": "Proč převádět EPUB na Word",
@@ -10,16 +10,16 @@
   },
   "steps": [
     {
-      "title": "Vyber EPUB",
-      "text": "Stiskni **Otevřít E-knihu** na této stránce a vyber `.epub`, nebo jej přetáhni do okna GladOffice."
+      "title": "Vyberte EPUB",
+      "text": "Stiskněte **Otevřít E-knihu** na této stránce a vyberte `.epub`, nebo jej přetáhněte do okna GladOffice."
     },
     {
-      "title": "Ulož jako Word nebo uprav hned",
-      "text": "Zvol Soubor › Uložit jako a vyber **Dokument Word (.docx)**. Pro okamžité úpravy místo toho stiskni **Upravit jako dokument**: kniha se otevře jako nový dokument v [aplikaci Dokument](apps/doc)."
+      "title": "Uložte jako Word nebo upravte hned",
+      "text": "Zvolte Soubor › Uložit jako… a vyberte **Dokument Wordu (.docx)**. Pro okamžité úpravy místo toho stiskněte **Upravit jako dokument**: kniha se otevře jako nový dokument v [aplikaci Dokument](apps/doc)."
     },
     {
-      "title": "Vyber místo uložení",
-      "text": "Ulož DOCX."
+      "title": "Vyberte místo uložení",
+      "text": "Uložte DOCX."
     }
   ],
   "kept": [

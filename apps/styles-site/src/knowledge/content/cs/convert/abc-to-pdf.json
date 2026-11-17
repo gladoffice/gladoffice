@@ -1,8 +1,8 @@
 {
   "title": "Převod notace ABC na noty PDF zdarma | GladOffice",
-  "description": "Vytiskni ABC jako noty PDF s akordovými značkami, textem písně a repeticemi. Rozložení na A4 či Letter v prohlížeči. Zdarma, bez nahrávání.",
+  "description": "Vytiskněte ABC jako noty PDF s akordovými značkami, textem písně a repeticemi. Rozložení na A4 či Letter v prohlížeči. Zdarma, bez nahrávání.",
   "h1": "Převod ABC na PDF",
-  "lead": "Převeď skladbu v notaci ABC na noty k tisku. GladOffice ji přečte, vysází do osnov a zapíše vektorové stránky PDF.",
+  "lead": "Převeďte skladbu v notaci ABC na noty k tisku. GladOffice ji přečte, vysází do osnov a zapíše vektorové stránky PDF.",
   "app": "music",
   "why": {
     "h2": "Proč převádět ABC na PDF",
@@ -10,16 +10,16 @@
   },
   "steps": [
     {
-      "title": "Otevři soubor ABC",
-      "text": "Stiskni **Otevřít Hudbu a noty** na této stránce, zvol Soubor › Otevřít… a vyber `.abc`. Otevře se první skladba v souboru."
+      "title": "Otevřete soubor ABC",
+      "text": "Stiskněte **Otevřít Hudbu a noty** na této stránce, zvolte Soubor › Otevřít… a vyberte `.abc`. Otevře se první skladba v souboru."
     },
     {
-      "title": "Zkontroluj partituru",
-      "text": "Ve **Zprávě o převodu** zkontroluj vynechané prvky a případně oprav noty, název či skladatele."
+      "title": "Zkontrolujte partituru",
+      "text": "Ve **Zprávě o převodu** zkontrolujte vynechané prvky a případně opravte noty, název či skladatele."
     },
     {
-      "title": "Exportuj PDF",
-      "text": "Zvol Soubor › Exportovat › Partitura PDF…."
+      "title": "Exportujte PDF",
+      "text": "Zvolte Soubor › Export › Partitura ve formátu PDF…."
     }
   ],
   "kept": [
@@ -71,15 +71,15 @@
   "faq": [
     {
       "q": "Mám sbírku skladeb. Mohu vytisknout všechny?",
-      "a": "Aplikace otevře jen první skladbu. Dej každou do vlastního souboru, exportuj jednotlivá PDF a spoj je nástrojem pro slučování PDF."
+      "a": "Aplikace otevře jen první skladbu. Dejte každou do vlastního souboru, exportujte jednotlivá PDF a spojte je nástrojem pro slučování PDF."
     },
     {
       "q": "Mohu do tisku přidat akordový doprovod?",
-      "a": "Ano. Na kartě **Stopy** přidej Harmonickou plochu nebo Basovou linku. Hraje podle akordových značek a tiskne se světleji, pokud je zaškrtnuto Soubor › Exportovat › **Exporty partitury zahrnují doprovod**. Zruš zaškrtnutí pro tisk samotné melodie."
+      "a": "Ano. Na kartě **Stopy** přidejte stopu typu Plocha nebo Basová linka. Hraje podle akordových značek a tiskne se světleji, pokud je zaškrtnuto Soubor › Export › **Export partitury zahrnuje doprovod**. Zrušte zaškrtnutí pro tisk samotné melodie."
     },
     {
       "q": "Lze text v PDF prohledávat?",
-      "a": "Název, skladatel, názvy osnov a další slova jsou skutečný text, který můžeš hledat a kopírovat. Hudební symboly jsou vektorové tvary, takže PDF nepotřebuje notové písmo."
+      "a": "Název, skladatel, názvy osnov a další slova jsou skutečný text, který můžete hledat a kopírovat. Hudební symboly jsou vektorové tvary, takže PDF nepotřebuje notové písmo."
     }
   ],
   "related": [

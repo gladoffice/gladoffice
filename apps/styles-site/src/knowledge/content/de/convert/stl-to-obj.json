@@ -1,8 +1,8 @@
 {
   "title": "STL kostenlos im Browser in OBJ umwandeln | GladOffice",
-  "description": "Wandle ein STL-Netz auf deinem Gerät in Wavefront OBJ für 3D-Programme um. Dreiecke, Normalen und Farben bleiben erhalten. Kostenlos, ohne Upload oder Konto.",
+  "description": "Wandeln Sie ein STL-Netz lokal in Wavefront OBJ für 3D-Programme um. Dreiecke, Normalen und Farben bleiben erhalten. Kostenlos, ohne Upload oder Konto.",
   "h1": "STL in OBJ umwandeln",
-  "lead": "Speichere eine 3D-Druckdatei als OBJ für ein 3D-Programm, ein Spielewerkzeug oder ein Skript, das OBJ liest.",
+  "lead": "Speichern Sie eine 3D-Druckdatei als OBJ für ein 3D-Programm, ein Spielewerkzeug oder ein Skript, das OBJ liest.",
   "app": "model",
   "why": {
     "h2": "Warum STL in OBJ umwandeln?",
@@ -10,12 +10,12 @@
   },
   "steps": [
     {
-      "title": "Deine STL wählen",
-      "text": "Drücke auf dieser Seite **3D-Modell öffnen** und wähle die `.stl`-Datei, binär oder als Text. Sie erscheint in Grau oder in ihren Farben, falls vorhanden."
+      "title": "Ihre STL wählen",
+      "text": "Drücken Sie auf dieser Seite **3D-Modell öffnen** und wählen Sie die `.stl`-Datei, binär oder als Text. Sie erscheint in Grau oder in ihren Farben, falls vorhanden."
     },
     {
       "title": "Als OBJ speichern",
-      "text": "Wähle Datei › Speichern unter, unter Dateityp **Wavefront-OBJ-3D-Modell (.obj)** und den Speicherort."
+      "text": "Wählen Sie Datei › Speichern unter…, unter Dateityp **Wavefront-OBJ-3D-Modell (.obj)** und den Speicherort."
     }
   ],
   "kept": [
@@ -31,7 +31,7 @@
   ],
   "changes": [
     {
-      "text": "STL speichert die Ecken jedes Dreiecks getrennt, und die OBJ tut dasselbe: Eine von sechs Dreiecken geteilte Ecke wird sechsmal geschrieben. Die OBJ ist größer als nötig, und ein 3D-Programm zeigt die Flächen möglicherweise als unverbunden, bis du die Vertices zusammenführst."
+      "text": "STL speichert die Ecken jedes Dreiecks getrennt, und die OBJ tut dasselbe: Eine von sechs Dreiecken geteilte Ecke wird sechsmal geschrieben. Die OBJ ist größer als nötig, und ein 3D-Programm zeigt die Flächen möglicherweise als unverbunden, bis Sie die Vertices zusammenführen."
     },
     {
       "text": "Die OBJ ist Text und deshalb um ein Mehrfaches größer als eine binäre STL."
@@ -44,18 +44,18 @@
     {
       "h2": "Einheiten bleiben unverändert",
       "paragraphs": [
-        "Weder STL noch OBJ speichert eine Einheit; die Zahlen werden unverändert übernommen. Wenn die STL in Millimetern vorlag, stelle beim OBJ-Import Millimeter ein."
+        "Weder STL noch OBJ speichert eine Einheit; die Zahlen werden unverändert übernommen. Wenn die STL in Millimetern vorlag, stellen Sie beim OBJ-Import Millimeter ein."
       ]
     }
   ],
   "faq": [
     {
       "q": "Warum sieht meine OBJ facettiert aus?",
-      "a": "STL hat eine Normale pro Dreieck, die OBJ behält sie. Deshalb wird jedes Dreieck flach schattiert. Verwende nach dem Import die glatte Schattierung deines 3D-Programms."
+      "a": "STL hat eine Normale pro Dreieck, die OBJ behält sie. Deshalb wird jedes Dreieck flach schattiert. Verwenden Sie nach dem Import die glatte Schattierung Ihres 3D-Programms."
     },
     {
       "q": "Kann ich der OBJ Texturen hinzufügen?",
-      "a": "Nicht in GladOffice. Die OBJ enthält keine Texturkoordinaten, da STL keine hat. Führe zuerst eine UV-Abwicklung des Modells in einem 3D-Programm durch."
+      "a": "Nicht in GladOffice. Die OBJ enthält keine Texturkoordinaten, da STL keine hat. Führen Sie zuerst eine UV-Abwicklung des Modells in einem 3D-Programm durch."
     }
   ],
   "related": [

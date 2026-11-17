@@ -2,7 +2,7 @@
   "title": "Xem Jupyter notebook: mở IPYNB trong trình duyệt | GladOffice",
   "description": "Đọc Jupyter notebook với kết quả, biểu đồ và bảng, không cần Python hay máy chủ. Lưu HTML, PDF hoặc mã Python. Miễn phí, ngoại tuyến, không tải lên.",
   "h1": "Đọc Jupyter notebook không cần cài Jupyter",
-  "lead": "Mở `.ipynb` để xem Markdown, mã tô màu và kết quả đã lưu, gồm biểu đồ và bảng. Lưu thành trang web, PDF hoặc tập lệnh Python.",
+  "lead": "Mở `.ipynb` để xem Markdown, mã tô màu và kết quả đã lưu, gồm biểu đồ và bảng. Lưu dưới dạng trang web, PDF hoặc tập lệnh Python.",
   "fan": [
     "md",
     "html",
@@ -34,7 +34,7 @@
     {
       "glyph": "code",
       "title": "Mã được tô màu",
-      "text": "Mã Python, JavaScript và TypeScript được tô màu bằng cùng bộ phân tích của ứng dụng Mã & Văn bản. Ngôn ngữ khác hiển thị thành văn bản thuần."
+      "text": "Mã Python, JavaScript và TypeScript được tô màu bằng cùng bộ phân tích của ứng dụng Mã và văn bản. Ngôn ngữ khác hiển thị thành văn bản thuần."
     },
     {
       "glyph": "images",
@@ -58,17 +58,17 @@
     },
     {
       "glyph": "globe",
-      "title": "Lưu thành một trang web",
-      "text": "Tệp › Lưu thành › Trang web ghi một tệp HTML có ảnh bên trong. Không tải gì từ ngoài, không chạy mã lệnh."
+      "title": "Lưu dưới dạng một trang web",
+      "text": "Tệp › Lưu dưới dạng… › Trang web ghi một tệp HTML có ảnh bên trong. Không tải gì từ ngoài, không chạy mã lệnh."
     },
     {
       "glyph": "file-down",
-      "title": "Lưu thành PDF",
+      "title": "Lưu dưới dạng PDF",
       "text": "Các ô được ghi dưới dạng văn bản trên trang A4, kèm ảnh kết quả PNG và JPEG."
     },
     {
       "glyph": "file-code",
-      "title": "Lưu thành tập lệnh Python",
+      "title": "Lưu dưới dạng tập lệnh Python",
       "text": "Các ô mã được nối thành một tệp `.py` với dấu phân ô `# %%`. Ô Markdown trở thành chú thích."
     }
   ],
@@ -76,7 +76,7 @@
     {
       "h2": "Mở tệp notebook",
       "paragraphs": [
-        "Thả tệp `.ipynb` vào cửa sổ GladOffice hoặc chọn Tệp › Mở. Tệp đi thẳng đến ứng dụng Notebook. Bạn cũng có thể chọn **Trình xem khác** trên Trang chủ rồi **Notebook**."
+        "Thả tệp `.ipynb` vào cửa sổ GladOffice hoặc chọn Tệp › Mở…. Tệp đi thẳng đến ứng dụng Notebook. Bạn cũng có thể chọn **Trình xem khác** trên Trang chủ rồi **Notebook**."
       ]
     },
     {
@@ -86,7 +86,7 @@
           "text": "Không có kernel. Để chạy notebook, bạn cần Jupyter, VS Code hoặc chương trình notebook khác."
         },
         {
-          "text": "Không chỉnh sửa notebook. Menu Tệp có Mở và Lưu thành, không có Lưu."
+          "text": "Không chỉnh sửa notebook. Menu Tệp có Mở và Lưu dưới dạng, không có Lưu."
         },
         {
           "text": "Công thức viết bằng LaTeX hiển thị mã nguồn, cả trong ô Markdown lẫn kết quả `text/latex`."

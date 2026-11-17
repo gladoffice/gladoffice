@@ -1,8 +1,8 @@
 {
   "title": "Ubah EML ke PDF gratis di browser, tanpa unggahan | GladOffice",
-  "description": "Simpan surel EML sebagai PDF dengan subjek, header, nama lampiran, dan teks. Dibuat di perangkatmu dengan teks asli yang bisa dicari. Gratis, tanpa unggahan.",
+  "description": "Simpan surel EML sebagai PDF dengan subjek, header, nama lampiran, dan teks. Dibuat di perangkat Anda dengan teks asli yang bisa dicari. Gratis, tanpa unggahan.",
   "h1": "Ubah EML ke PDF",
-  "lead": "Jadikan surel tersimpan sebagai PDF yang bisa kamu arsipkan, cetak, atau teruskan.",
+  "lead": "Jadikan surel tersimpan sebagai PDF yang bisa Anda arsipkan, cetak, atau teruskan.",
   "app": "email",
   "why": {
     "h2": "Mengapa mengubah EML ke PDF",
@@ -10,21 +10,21 @@
   },
   "steps": [
     {
-      "title": "Buka EML kamu",
+      "title": "Buka EML Anda",
       "text": "Tekan **Buka Surel** di halaman ini, lalu pilih berkas `.eml`. Pesan terbuka beserta header, isi, dan lampirannya."
     },
     {
       "title": "Simpan sebagai PDF",
-      "text": "Pilih Berkas › Simpan Sebagai, lalu pilih **Dokumen PDF (.pdf)**. Penulis PDF baru dimuat saat ini."
+      "text": "Pilih File › Simpan Sebagai…, lalu pilih **Dokumen PDF (.pdf)**. Penulis PDF baru dimuat saat ini."
     },
     {
       "title": "Simpan juga lampirannya",
-      "text": "PDF hanya mencantumkan nama lampiran. Tekan **Simpan** di samping setiap lampiran yang ingin kamu simpan bersamanya."
+      "text": "PDF hanya mencantumkan nama lampiran. Tekan **Simpan** di samping setiap lampiran yang ingin Anda simpan bersamanya."
     }
   ],
   "kept": [
     {
-      "text": "Subjek sebagai judul, lalu Dari, Kepada, Cc, dan tanggal yang ditulis dalam bahasamu."
+      "text": "Subjek sebagai judul, lalu Dari, Kepada, Cc, dan tanggal yang ditulis dalam bahasa Anda."
     },
     {
       "text": "Nama lampiran, dalam satu baris."
@@ -33,7 +33,7 @@
       "text": "Teks pesan: isi teks biasa, atau teks dari isi HTML jika tidak ada versi biasa, beserta paragraf dan pemisah barisnya."
     },
     {
-      "text": "Teks asli dalam Noto Sans dan font cadangan aksaranya, yang bisa kamu cari dan salin."
+      "text": "Teks asli dalam Noto Sans dan font cadangan aksaranya, yang bisa Anda cari dan salin."
     }
   ],
   "changes": [
@@ -60,7 +60,7 @@
     },
     {
       "q": "Bisakah saya menjadikan beberapa surel satu PDF?",
-      "a": "Tidak dalam satu langkah. Simpan tiap pesan sebagai PDF, lalu gabungkan melalui Beranda › Buat › Gabungkan berkas di [aplikasi PDF](apps/pdf)."
+      "a": "Tidak dalam satu langkah. Simpan tiap pesan sebagai PDF, lalu gabungkan melalui Beranda › Buat › Gabung file di [aplikasi PDF](apps/pdf)."
     }
   ],
   "related": [

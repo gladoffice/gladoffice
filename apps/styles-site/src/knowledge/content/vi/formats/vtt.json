@@ -35,13 +35,13 @@
       ]
     },
     {
-      "h2": "Mã & Văn bản xử lý WebVTT như thế nào",
+      "h2": "Mã và văn bản xử lý WebVTT như thế nào",
       "list": [
         {
           "text": "Mở tệp dưới dạng văn bản thuần để sửa nội dung và thời gian, với Tìm và thay thế cùng biểu thức chính quy."
         },
         {
-          "text": "Tệp › Lưu thành… › Phụ đề SubRip (.srt) chuyển đổi tệp. Các đoạn được đánh số, thời gian dùng dấu `,` trước mili giây và luôn hiện giờ; `&amp;`, `&lt;`, `&gt;` và `&nbsp;` trở thành ký tự."
+          "text": "Tệp › Lưu dưới dạng… › Phụ đề SubRip (.srt) chuyển đổi tệp. Các đoạn được đánh số, thời gian dùng dấu `,` trước mili giây và luôn hiện giờ; `&amp;`, `&lt;`, `&gt;` và `&nbsp;` trở thành ký tự."
         },
         {
           "text": "Khi chuyển sang SRT, phần đầu, mã định danh đoạn, thiết lập đoạn và các khối `NOTE`, `STYLE`, `REGION` bị bỏ. `<i>`, `<b>` và `<u>` được giữ; thẻ giọng nói và lớp bị loại bỏ."
@@ -52,7 +52,7 @@
   "apps": [
     {
       "app": "text",
-      "text": "Mở và lưu dưới dạng văn bản, chuyển sang SRT qua Tệp › Lưu thành…."
+      "text": "Mở và lưu dưới dạng văn bản, chuyển sang SRT qua Tệp › Lưu dưới dạng…."
     }
   ],
   "compare": {

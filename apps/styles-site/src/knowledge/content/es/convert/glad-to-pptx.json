@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Abre tu presentación",
-      "text": "Pulsa **Abrir Presentación** en esta página, elige Archivo › Abrir y selecciona el archivo `.glad`."
+      "text": "Pulsa **Abrir Presentación** en esta página, elige Archivo › Abrir… y selecciona el archivo `.glad`."
     },
     {
       "title": "Exporta PowerPoint",

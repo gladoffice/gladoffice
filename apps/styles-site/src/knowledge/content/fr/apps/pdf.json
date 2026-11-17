@@ -1,8 +1,8 @@
 {
   "title": "Éditeur PDF gratuit, hors ligne, sans téléversement | GladOffice",
-  "description": "Modifiez, remplissez et signez les PDF, fusionnez, scindez, compressez, reconnaissez les scans et convertissez en Word, Excel ou PowerPoint.",
+  "description": "Modifiez le texte PDF, remplissez et signez, fusionnez, scindez, compressez, lancez l’OCR et convertissez en Word, Excel ou PowerPoint dans le navigateur.",
   "h1": "Modifiez, signez et convertissez les PDF sans les téléverser",
-  "lead": "**Éditeur PDF gratuit.** Modifiez le texte, remplissez et signez les formulaires, commentez, fusionnez et scindez les fichiers, reconnaissez les scans et convertissez en Word, Excel ou PowerPoint.",
+  "lead": "**Éditeur PDF gratuit.** Modifiez le texte, remplissez et signez les formulaires, ajoutez des commentaires, fusionnez et scindez des fichiers, reconnaissez le texte numérisé et convertissez en Word, Excel ou PowerPoint.",
   "fan": [
     "docx",
     "xlsx",
@@ -35,7 +35,7 @@
     {
       "glyph": "combine",
       "title": "Fusionnez et scindez",
-      "text": "**Combiner des fichiers** crée un PDF à partir de PDF, images (dont HEIC, AVIF, TIFF et PSD), Word, Excel, PowerPoint, HTML et Markdown dans l’ordre choisi. **Scinder** divise un PDF en plusieurs fichiers ; **Extraire** enregistre les pages choisies dans un nouveau fichier."
+      "text": "**Combiner** crée un PDF à partir de PDF, images (dont HEIC, AVIF, TIFF et PSD), Word, Excel, PowerPoint, HTML et Markdown dans l’ordre choisi. **Fractionner** divise un PDF en plusieurs fichiers ; **Extraire** enregistre les pages choisies dans un nouveau fichier."
     },
     {
       "glyph": "layout-grid",
@@ -60,7 +60,7 @@
     {
       "glyph": "minimize-2",
       "title": "Réduisez les fichiers",
-      "text": "**Compresser** réduit un PDF pour l’envoi par e-mail. **Traitement par lots** applique les outils de page à plusieurs PDF à la fois."
+      "text": "**Compresser** réduit un PDF pour l’envoi par e-mail. **Par lots** applique les outils de page à plusieurs PDF à la fois."
     },
     {
       "glyph": "text-cursor-input",

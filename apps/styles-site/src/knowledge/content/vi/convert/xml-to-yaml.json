@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Mở tệp XML",
-      "text": "Nhấn **Mở Mã & Văn bản** trên trang này, rồi chọn Tệp › Mở… và chọn tệp `.xml`, hoặc thả tệp vào cửa sổ."
+      "text": "Nhấn **Mở Mã và văn bản** trên trang này, rồi chọn Tệp › Mở… và chọn tệp `.xml`, hoặc thả tệp vào cửa sổ."
     },
     {
-      "title": "Lưu thành YAML",
-      "text": "Chọn Tệp › Lưu thành…, rồi **YAML (.yaml)** trong danh sách Lưu dưới dạng."
+      "title": "Lưu dưới dạng YAML",
+      "text": "Chọn Tệp › Lưu dưới dạng…, rồi **YAML (.yaml)** trong danh sách Loại tệp."
     },
     {
       "title": "Chọn nơi lưu",
@@ -61,7 +61,7 @@
   "faq": [
     {
       "q": "Nếu XML không đúng cú pháp thì sao?",
-      "a": "Không ghi gì cả. Dòng trạng thái hiển thị `Không lưu thành YAML:` cùng thông báo của bộ phân tích trình duyệt, nêu dòng và cột."
+      "a": "Không ghi gì cả. Dòng trạng thái hiển thị `Không lưu được dưới dạng YAML:` cùng thông báo của bộ phân tích trình duyệt, nêu dòng và cột."
     },
     {
       "q": "Có giữ không gian tên không?",

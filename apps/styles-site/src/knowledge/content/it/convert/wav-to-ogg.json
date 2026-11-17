@@ -19,7 +19,7 @@
     },
     {
       "title": "Salva come Ogg Opus",
-      "text": "Scegli File › Salva con nome, seleziona **Audio Ogg Opus (.ogg)** in Tipo file e salva. Se manca nell'elenco, il browser non codifica Opus."
+      "text": "Scegli File › Salva con nome, seleziona **Audio Ogg Opus (.ogg)** in Tipo di file e salva. Se manca nell'elenco, il browser non codifica Opus."
     }
   ],
   "kept": [

@@ -37,17 +37,17 @@
           "text": "Mostra o código com realce Python. Nunca o executa."
         },
         {
-          "text": "Aplica recuo com Tab e mantém o da linha anterior, identifica e fecha pares de delimitadores e oferece Localizar e substituir com expressões regulares e Ir para linha."
+          "text": "Aplica recuo com Tab e mantém o da linha anterior, identifica e fecha pares de delimitadores e oferece Localizar e substituir com expressões regulares e Ir para a linha."
         },
         {
-          "text": "Um novo arquivo cuja primeira linha é `# comment` recebe esse nome como Markdown; escolha Arquivo › Salvar como… para dar um nome `.py`."
+          "text": "Um novo arquivo cuja primeira linha é `# comment` recebe esse nome como Markdown; escolha Arquivo › Salvar Como… para dar um nome `.py`."
         }
       ]
     },
     {
       "h2": "Python a partir de um notebook Jupyter",
       "paragraphs": [
-        "O [app Notebook](apps/notebook) abre `.ipynb` e salva como `.py` por Arquivo › Salvar como…: células de código são reunidas, células Markdown viram comentários e `# %%` marca o início de cada célula."
+        "O [app Notebook](apps/notebook) abre `.ipynb` e salva como `.py` por Arquivo › Salvar Como…: células de código são reunidas, células Markdown viram comentários e `# %%` marca o início de cada célula."
       ]
     }
   ],

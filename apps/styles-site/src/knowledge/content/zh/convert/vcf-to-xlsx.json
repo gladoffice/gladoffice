@@ -1,21 +1,21 @@
 {
-  "title": "免费将VCF联系人转为Excel（XLSX），无需上传 | GladOffice",
+  "title": "免费将VCF联系人转Excel（XLSX），无需上传 | GladOffice",
   "description": "将vCard联系人导出为Excel工作簿，每位联系人一行。电话号码保持文本，保留前导零和加号。免费，在浏览器中运行。",
-  "h1": "将VCF转为Excel",
-  "lead": "将联系人文件转为Excel工作簿，每位联系人一行，标题加粗。工作簿由GladOffice写入。",
+  "h1": "将VCF转Excel",
+  "lead": "将联系人文件转Excel工作簿，每位联系人一行，标题加粗。工作簿由GladOffice写入。",
   "app": "calendar",
   "why": {
-    "h2": "为什么要将VCF转为Excel",
+    "h2": "为什么要将VCF转Excel",
     "text": "在工作簿中，你可以一次查看整个通讯录、查找重复项、添加列，并与不使用你的联系人程序的人分享列表。"
   },
   "steps": [
     {
       "title": "打开VCF",
-      "text": "点击本页的**打开日历与联系人**，再选取从手机或联系人程序导出的`.vcf`文件。"
+      "text": "点击本页的**打开日历和联系人**，再选取从手机或联系人程序导出的`.vcf`文件。"
     },
     {
       "title": "另存为XLSX",
-      "text": "选择文件 › 另存为，选择**Excel工作簿（.xlsx）**，再选择保存位置。"
+      "text": "选择文件 › 另存为，选择**Excel工作簿(.xlsx)**，再选择保存位置。"
     }
   ],
   "kept": [

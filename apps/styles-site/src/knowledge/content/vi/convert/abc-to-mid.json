@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Mở tệp ABC",
-      "text": "Bấm **Mở Âm nhạc & Bản nhạc** trên trang này, rồi chọn Tệp › Mở… và chọn `.abc`. Giai điệu đầu tiên trong tệp được mở."
+      "text": "Bấm **Mở Âm nhạc và bản nhạc** trên trang này, rồi chọn Tệp › Mở… và chọn `.abc`. Giai điệu đầu tiên trong tệp được mở."
     },
     {
       "title": "Thêm phần đệm nếu muốn",

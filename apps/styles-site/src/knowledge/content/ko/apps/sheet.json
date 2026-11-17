@@ -62,7 +62,7 @@
     {
       "glyph": "braces",
       "title": "JSON과 HTML",
-      "text": "레코드 목록인 `.json`은 파일 › 연결 앱으로 시트에서 열 수 있으며 저장하면 JSON으로 다시 기록됩니다. 다른 이름으로 저장에서는 현재 시트에 JSON을 선택할 수 있고, HTML 내보내기…는 시트마다 표가 있는 하나의 웹페이지를 만듭니다. [XLSX를 JSON으로 변환](convert/xlsx-to-json) 및 [XLSX를 HTML로 변환](convert/xlsx-to-html)을 참조하세요."
+      "text": "레코드 목록인 `.json`은 파일 › 다음으로 열기로 시트에서 열 수 있으며 저장하면 JSON으로 다시 기록됩니다. 다른 이름으로 저장에서는 현재 시트에 JSON을 선택할 수 있고, HTML 내보내기…는 시트마다 표가 있는 하나의 웹페이지를 만듭니다. [XLSX를 JSON으로 변환](convert/xlsx-to-json) 및 [XLSX를 HTML로 변환](convert/xlsx-to-html)을 참조하세요."
     },
     {
       "glyph": "printer",
@@ -128,7 +128,7 @@
     },
     {
       "q": "CSV 파일을 일반 텍스트로 볼 수 있나요?",
-      "a": "네. `.csv` 또는 `.tsv`는 기본적으로 스프레드시트 앱에서 열립니다. 파일 › 연결 앱에서 [코드 및 텍스트](apps/text)를 선택하면 원시 텍스트를 편집할 수 있습니다."
+      "a": "네. `.csv` 또는 `.tsv`는 기본적으로 스프레드시트 앱에서 열립니다. 파일 › 다음으로 열기에서 [코드 및 텍스트](apps/text)를 선택하면 원시 텍스트를 편집할 수 있습니다."
     }
   ],
   "related": [

@@ -61,7 +61,7 @@
     },
     {
       "q": "Kan ik meerdere ODT-bestanden samenvoegen tot één PDF?",
-      "a": "Ja. Kies in de [PDF-app](apps/pdf) Start › Bestanden combineren en voeg de ODT-bestanden toe; DOCX, DOC en RTF worden ook geaccepteerd."
+      "a": "Ja. Kies in de [PDF-app](apps/pdf) Start › Combineren en voeg de ODT-bestanden toe; DOCX, DOC en RTF worden ook geaccepteerd."
     }
   ],
   "related": [

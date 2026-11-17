@@ -1,8 +1,8 @@
 {
   "title": "GladOffice-Design als transparentes PNG exportieren | GladOffice",
-  "description": "Speichere .glad-Designs, Poster oder Beiträge als PNG in 1x, 2x oder 3x, bei Bedarf mit transparentem Hintergrund. Kostenlos im Browser, ohne Upload.",
+  "description": "Speichern Sie .glad-Designs, Poster oder Beiträge als PNG in 1x, 2x oder 3x, bei Bedarf mit transparentem Hintergrund. Kostenlos im Browser, ohne Upload.",
   "h1": "Ein Design als PNG exportieren",
-  "lead": "Wandle ein `.glad`-Design in PNG für Web, Chat oder Druck um. Du wählst die Größe und ob der Hintergrund erhalten bleibt.",
+  "lead": "Wandeln Sie ein `.glad`-Design in PNG für Web, Chat oder Druck um. Sie wählen die Größe und ob der Hintergrund erhalten bleibt.",
   "app": "design",
   "why": {
     "h2": "Warum ein Design als PNG exportieren",
@@ -11,15 +11,15 @@
   "steps": [
     {
       "title": "Design öffnen",
-      "text": "Klicke hier auf **Design öffnen**, wähle Datei › Öffnen und die `.glad`-Datei und gehe zur gewünschten Seite."
+      "text": "Klicken Sie hier auf **Design öffnen**, wählen Sie Datei › Öffnen… und die `.glad`-Datei und gehen Sie zur gewünschten Seite."
     },
     {
       "title": "PNG wählen",
-      "text": "Klicke oben rechts auf **Exportieren** und wähle **PNG**. Stelle Qualität auf 1x, 2x oder 3x; die Schaltfläche zeigt die Pixelgröße. Aktiviere **Transparenter Hintergrund**, um den Seitenhintergrund wegzulassen."
+      "text": "Klicken Sie oben rechts auf **Exportieren** und wählen Sie **PNG**. Stellen Sie Qualität auf 1x, 2x oder 3x; die Schaltfläche zeigt die Pixelgröße. Aktivieren Sie **Transparenter Hintergrund**, um den Seitenhintergrund wegzulassen."
     },
     {
       "title": "Exportieren",
-      "text": "Klicke auf **Exportieren** und wähle den Speicherort. Mit Seiten auf **Alle** kommen alle Seiten als nummerierte PNG-Dateien in ein ZIP."
+      "text": "Klicken Sie auf **Exportieren** und wählen Sie den Speicherort. Mit Seiten auf **Alle** kommen alle Seiten als nummerierte PNG-Dateien in ein ZIP."
     }
   ],
   "kept": [
@@ -38,10 +38,10 @@
   ],
   "changes": [
     {
-      "text": "PNG enthält keine Animationen; die Seite zeigt ihren Endzustand. Verwende Video oder Animiertes GIF für Bewegung."
+      "text": "PNG enthält keine Animationen; die Seite zeigt ihren Endzustand. Verwenden Sie Video oder Animiertes GIF für Bewegung."
     },
     {
-      "text": "Text wird zu Pixeln und ist nicht mehr bearbeitbar. Behalte die `.glad`-Datei für Änderungen."
+      "text": "Text wird zu Pixeln und ist nicht mehr bearbeitbar. Behalten Sie die `.glad`-Datei für Änderungen."
     },
     {
       "text": "Mehrere Seiten ergeben ein ZIP mit nummerierten PNG-Dateien wie `poster-01.png`."
@@ -51,14 +51,14 @@
     {
       "h2": "Kopieren statt speichern",
       "paragraphs": [
-        "**Diese Seite als Bild kopieren** im Exportdialog legt die Seite als PNG in die Zwischenablage. Füge sie ohne vorheriges Speichern in Chat, E-Mail oder Dokument ein."
+        "**Diese Seite als Bild kopieren** im Exportdialog legt die Seite als PNG in die Zwischenablage. Fügen Sie sie ohne vorheriges Speichern in Chat, E-Mail oder Dokument ein."
       ]
     }
   ],
   "faq": [
     {
       "q": "Kann ich in einer anderen Größe exportieren?",
-      "a": "Ändere zuerst über Datei › Designgröße ändern die Größe und exportiere dann. Qualität multipliziert nur die Größe."
+      "a": "Ändern Sie zuerst über Datei › Designgröße ändern die Größe und exportieren Sie dann. Qualität multipliziert nur die Größe."
     }
   ],
   "related": [

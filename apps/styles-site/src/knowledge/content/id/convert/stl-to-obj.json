@@ -1,6 +1,6 @@
 {
   "title": "Ubah STL ke OBJ gratis di browser, tanpa unggahan | GladOffice",
-  "description": "Jadikan mesh STL sebagai Wavefront OBJ untuk program 3D di perangkatmu. Setiap segitiga dan normalnya tetap, juga warna. Gratis, tanpa unggahan atau akun.",
+  "description": "Jadikan mesh STL sebagai Wavefront OBJ untuk program 3D di perangkat Anda. Setiap segitiga dan normalnya tetap, juga warna. Gratis, tanpa unggahan atau akun.",
   "h1": "Ubah STL ke OBJ",
   "lead": "Simpan berkas cetak 3D sebagai OBJ untuk program 3D, alat game, atau skrip yang membaca OBJ.",
   "app": "model",
@@ -10,12 +10,12 @@
   },
   "steps": [
     {
-      "title": "Pilih STL kamu",
+      "title": "Pilih STL Anda",
       "text": "Tekan **Buka Model 3D** di halaman ini, lalu pilih `.stl`, biner atau teks. Model tampil abu-abu, atau dalam warnanya jika ada."
     },
     {
       "title": "Simpan sebagai OBJ",
-      "text": "Pilih Berkas › Simpan Sebagai, pilih **Model 3D Wavefront OBJ (.obj)** pada Simpan sebagai tipe, lalu pilih lokasi penyimpanan."
+      "text": "Pilih File › Simpan Sebagai…, pilih **Model 3D Wavefront OBJ (.obj)** pada Simpan sebagai jenis, lalu pilih lokasi penyimpanan."
     }
   ],
   "kept": [
@@ -31,7 +31,7 @@
   ],
   "changes": [
     {
-      "text": "STL menyimpan sudut setiap segitiga secara terpisah, begitu juga OBJ: sudut yang dipakai bersama enam segitiga ditulis enam kali. OBJ lebih besar daripada yang diperlukan, dan program 3D mungkin menampilkan permukaan sebagai tidak tersambung sampai kamu menggabungkan verteks."
+      "text": "STL menyimpan sudut setiap segitiga secara terpisah, begitu juga OBJ: sudut yang dipakai bersama enam segitiga ditulis enam kali. OBJ lebih besar daripada yang diperlukan, dan program 3D mungkin menampilkan permukaan sebagai tidak tersambung sampai Anda menggabungkan verteks."
     },
     {
       "text": "OBJ berupa teks, sehingga beberapa kali lebih besar daripada STL biner."

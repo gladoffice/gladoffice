@@ -1,6 +1,6 @@
 {
   "title": "Soubor IPYNB: co to je, otevření a převod | GladOffice",
-  "description": "Soubor IPYNB je zápisník Jupyter: kód, text a uložené výstupy v jednom JSON. Otevři ho v prohlížeči a převeď na HTML, PDF nebo skript Python.",
+  "description": "Soubor IPYNB je zápisník Jupyter: kód, text a uložené výstupy v jednom JSON. Otevřete ho v prohlížeči a převeďte na HTML, PDF nebo skript Python.",
   "h1": "IPYNB",
   "name": "Zápisník Jupyter",
   "lead": "Soubor `.ipynb` je zápisník Jupyter. Obsahuje kód, text v Markdownu a výsledky kódu, vše v jediném souboru JSON.",
@@ -30,7 +30,7 @@
     {
       "h2": "Co je soubor IPYNB",
       "paragraphs": [
-        "Zápisník spojuje vysvětlení a kód. Text píšeš do buněk Markdown, kód do kódových buněk a spouštíš ho buňku po buňce. Výsledky se zobrazují pod každou buňkou a ukládají se s ní do souboru.",
+        "Zápisník spojuje vysvětlení a kód. Text píšete do buněk Markdown, kód do kódových buněk a spouštíte ho buňku po buňce. Výsledky se zobrazují pod každou buňkou a ukládají se s ní do souboru.",
         "Název pochází z IPython Notebook, projektu, který se stal Jupyterem. Zápisníky jsou běžné v analýze dat, výzkumu a výuce a mnohé používají Python, i když jádra Jupyter existují i pro R, Julii a další jazyky."
       ]
     },
@@ -108,12 +108,12 @@
   },
   "faq": [
     {
-      "q": "Můžu soubor IPYNB otevřít v textovém editoru?",
+      "q": "Mohu soubor IPYNB otevřít v textovém editoru?",
       "a": "Ano, je to prostý JSON, ale špatně se tak čte: text je rozdělený do řádků uvnitř seznamů a obrázky jsou dlouhé řetězce base64. Prohlížeč zápisníků ho zobrazí v zamýšlené podobě."
     },
     {
       "q": "Je bezpečné otevřít soubor IPYNB?",
-      "a": "Otevření v aplikaci Zápisník nic nespouští: nikdy se nespouští kód ani výstupy JavaScriptu a výstupy HTML se zobrazují v izolovaném rámci bez skriptů. Spuštění nedůvěryhodného zápisníku v Jupyteru je něco jiného, protože jeho kód běží na tvém počítači."
+      "a": "Otevření v aplikaci Notebook nic nespouští: nikdy se nespouští kód ani výstupy JavaScriptu a výstupy HTML se zobrazují v izolovaném rámci bez skriptů. Spuštění nedůvěryhodného zápisníku v Jupyteru je něco jiného, protože jeho kód běží na vašem počítači."
     },
     {
       "q": "Otevírá GladOffice staré zápisníky?",

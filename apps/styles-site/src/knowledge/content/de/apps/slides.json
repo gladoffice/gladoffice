@@ -1,8 +1,8 @@
 {
   "title": "PowerPoint kostenlos im Browser bearbeiten, offline | GladOffice",
-  "description": "Öffne, bearbeite und präsentiere PPTX, PPT, ODP und Keynote im Browser. Sprechernotizen, Referentenansicht, Animationen, PDF- und Videoexport. Ohne Upload.",
+  "description": "PPTX, PPT, ODP und Keynote im Browser öffnen, bearbeiten und präsentieren. Referentennotizen, Referentenansicht, Animationen, PDF- und Videoexport. Ohne Upload.",
   "h1": "Folien im Browser erstellen, bearbeiten und präsentieren",
-  "lead": "Öffne PowerPoint-, OpenDocument- und Keynote-Dateien, bearbeite sie, präsentiere mit deinen Notizen und exportiere PDF, Bilder, Video oder eine Webseite.",
+  "lead": "Öffnen Sie PowerPoint-, OpenDocument- und Keynote-Dateien, bearbeiten Sie sie, präsentieren Sie mit Ihren Notizen und exportieren Sie PDF, Bilder, Video oder eine Webseite.",
   "fan": [
     "key",
     "ppt",
@@ -16,7 +16,7 @@
       "text": "PowerPoint (`.pptx`), Handzettel als Word-Datei, PDF, PNG, JPG, Video (MP4 oder WebM), animiertes GIF, HTML, SVG und `.glad` über Datei › Design exportieren"
     },
     {
-      "label": "Speichern unter",
+      "label": "Speichern unter…",
       "text": "Eine PowerPoint-Datei behält ihren Typ (`.pptx`, `.pptm` oder `.ppsx`); `.ppt` und `.odp` werden über den Office-Konverter angeboten"
     },
     {
@@ -36,28 +36,28 @@
     },
     {
       "glyph": "panel-left",
-      "title": "Folienleiste und Sprechernotizen",
-      "text": "Links stehen nummerierte Miniaturansichten. Ziehe sie zum Umordnen, dupliziere oder lösche Folien. Ein Notizbereich unter der Folie enthält deine Sprechernotizen, die mit der Präsentation gespeichert werden."
+      "title": "Folienleiste und Referentennotizen",
+      "text": "Links stehen nummerierte Miniaturansichten. Ziehen Sie sie zum Umordnen, duplizieren oder löschen Sie Folien. Ein Notizbereich unter der Folie enthält Ihre Referentennotizen, die mit der Präsentation gespeichert werden."
     },
     {
       "glyph": "presentation",
       "title": "Referentenansicht",
-      "text": "Präsentieren zeigt aktuelle und nächste Folie, deine Notizen, Foliennummer und verstrichene Zeit, während das Publikum die Folien in einem zweiten Fenster sieht."
+      "text": "Präsentieren zeigt aktuelle und nächste Folie, Ihre Notizen, Foliennummer und verstrichene Zeit, während das Publikum die Folien in einem zweiten Fenster sieht."
     },
     {
       "glyph": "pen-tool",
       "title": "Stift, Laser und leerer Bildschirm",
-      "text": "Zeichne während der Vorführung mit dem Stift auf einer Folie, zeige mit dem Laserpointer oder blende den Bildschirm mit B oder W aus. Du kannst auch Zeitabläufe proben und benutzerdefinierte Bildschirmpräsentationen erstellen."
+      "text": "Zeichnen Sie während der Vorführung mit dem Stift auf einer Folie, zeigen Sie mit dem Laserpointer oder blenden Sie den Bildschirm mit B oder W aus. Sie können auch Zeitabläufe proben und benutzerdefinierte Bildschirmpräsentationen erstellen."
     },
     {
       "glyph": "sparkles",
       "title": "Animationen, Übergänge und Morphen",
-      "text": "Füge Eingangs-, Hervorhebungs-, Ausgangs- und Animationspfad-Effekte, Seitenübergänge und Morphen hinzu. Morphen bewegt zusammengehörige Objekte von einer Folie zur nächsten."
+      "text": "Fügen Sie Eingangs-, Hervorhebungs-, Ausgangs- und Animationspfad-Effekte, Seitenübergänge und Morphen hinzu. Morphen bewegt zusammengehörige Objekte von einer Folie zur nächsten."
     },
     {
       "glyph": "table",
       "title": "Tabellen, Diagramme, SmartArt und Formeln",
-      "text": "Füge Tabellen und Diagramme, SmartArt-Grafiken wie Einfacher Prozess und Organigramm sowie in LaTeX geschriebene Formeln ein."
+      "text": "Fügen Sie Tabellen und Diagramme, SmartArt-Grafiken wie Einfacher Prozess und Organigramm sowie in LaTeX geschriebene Formeln ein."
     },
     {
       "glyph": "layout-template",
@@ -67,22 +67,22 @@
     {
       "glyph": "film",
       "title": "Video und animiertes GIF",
-      "text": "Exportiere die Präsentation als MP4- oder WebM-Video oder als animiertes GIF, das Animationen und Übergänge wie in der Vorführung abspielt."
+      "text": "Exportieren Sie die Präsentation als MP4- oder WebM-Video oder als animiertes GIF, das Animationen und Übergänge wie in der Vorführung abspielt."
     },
     {
       "glyph": "file-text",
       "title": "Handzettel und Folienbilder",
-      "text": "Exportiere **Handzettel (Word)** für eine `.docx`-Datei mit dem Bild jeder Folie neben ihren Sprechernotizen. PNG oder JPG aller Folien wird als ZIP mit nummerierten Bildern ausgegeben. Siehe [PowerPoint in Word-Handzettel](convert/pptx-to-docx)."
+      "text": "Exportieren Sie **Handzettel (Word)** für eine `.docx`-Datei mit dem Bild jeder Folie neben ihren Referentennotizen. PNG oder JPG aller Folien wird als ZIP mit nummerierten Bildern ausgegeben. Siehe [PowerPoint in Word-Handzettel](convert/pptx-to-docx)."
     },
     {
       "glyph": "printer",
-      "title": "Handzettel und Notizenseiten drucken",
-      "text": "Drucke ganze Folien, Notizenseiten, die Gliederung oder Handzettel mit 1, 2, 3, 4, 6 oder 9 Folien je Blatt."
+      "title": "Handzettel und Notizseiten drucken",
+      "text": "Drucken Sie ganze Folien, Notizseiten, die Gliederung oder Handzettel mit 1, 2, 3, 4, 6 oder 9 Folien je Blatt."
     },
     {
       "glyph": "message-square-text",
       "title": "Kommentare sowie Suchen und Ersetzen",
-      "text": "Kommentiere Folien und suche oder ersetze Text in der gesamten Präsentation."
+      "text": "Kommentieren Sie Folien und suchen oder ersetzen Sie Text in der gesamten Präsentation."
     },
     {
       "glyph": "image-off",
@@ -101,7 +101,7 @@
     {
       "h2": "Speichern und exportieren",
       "paragraphs": [
-        "Eine neue Präsentation wird als `.glad` gespeichert, dem GladOffice-Format, das alle Editorfunktionen erhält. Eine aus PowerPoint geöffnete Präsentation wird als PowerPoint gespeichert. Du kannst jederzeit das jeweils andere Format exportieren: PowerPoint über Datei › Design exportieren oder **Projektdatei** für `.glad`.",
+        "Eine neue Präsentation wird als `.glad` gespeichert, dem GladOffice-Format, das alle Editorfunktionen erhält. Eine aus PowerPoint geöffnete Präsentation wird als PowerPoint gespeichert. Sie können jederzeit das jeweils andere Format exportieren: PowerPoint über Datei › Design exportieren oder **Projektdatei** für `.glad`.",
         "Manches gibt es nur in `.glad`, etwa andere Schriftstärken als Normal und Fett sowie die Schreibmaschinenanimation, die in PowerPoint zu Wischen wird. Der Export nennt die Anzahl der Elemente, die nicht geschrieben werden konnten."
       ]
     }
@@ -109,7 +109,7 @@
   "faq": [
     {
       "q": "Braucht die Referentenansicht zwei Bildschirme?",
-      "a": "Nein, aber sie ist dafür gedacht. Die Publikumsansicht öffnet sich in einem eigenen Fenster. Ziehe es auf den Projektor und drücke dort F für Vollbild."
+      "a": "Nein, aber sie ist dafür gedacht. Die Publikumsansicht öffnet sich in einem eigenen Fenster. Ziehen Sie es auf den Projektor und drücken Sie dort F für Vollbild."
     },
     {
       "q": "Hat ein Videoexport Ton?",

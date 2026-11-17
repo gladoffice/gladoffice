@@ -1,25 +1,25 @@
 {
   "title": "MusicXML kostenlos in PDF-Noten umwandeln | GladOffice",
-  "description": "Drucke MusicXML oder MXL als PDF ohne installiertes Notensatzprogramm. Die Partitur wird im Browser auf A4 oder Letter gesetzt. Ohne Upload.",
+  "description": "Drucken Sie MusicXML oder MXL als PDF ohne installiertes Notensatzprogramm. Die Partitur wird im Browser auf A4 oder Letter gesetzt. Ohne Upload.",
   "h1": "MusicXML in PDF umwandeln",
-  "lead": "Erstelle aus MusicXML oder MXL ohne installiertes Notensatzprogramm ein druckbares PDF. GladOffice setzt die Partitur neu und schreibt Vektorseiten.",
+  "lead": "Erstellen Sie aus MusicXML oder MXL ohne installiertes Notensatzprogramm ein druckbares PDF. GladOffice setzt die Partitur neu und schreibt Vektorseiten.",
   "app": "music",
   "why": {
     "h2": "Warum MusicXML in PDF umwandeln",
-    "text": "Partituren werden oft als MusicXML geteilt. Zum Drucken oder Versenden an Musiker brauchst du PDF. Ohne Notensatzprogramm lässt sich MusicXML sonst gar nicht öffnen."
+    "text": "Partituren werden oft als MusicXML geteilt. Zum Drucken oder Versenden an Musiker brauchen Sie PDF. Ohne Notensatzprogramm lässt sich MusicXML sonst gar nicht öffnen."
   },
   "steps": [
     {
       "title": "Partitur öffnen",
-      "text": "Klicke hier auf **Musik & Noten öffnen**, wähle Datei › Öffnen… und `.musicxml` oder `.mxl`. Für MusicXML mit der Endung `.xml` nutze Datei › Importieren…."
+      "text": "Klicken Sie hier auf **Musik & Noten öffnen**, wählen Sie Datei › Öffnen… und `.musicxml` oder `.mxl`. Für MusicXML mit der Endung `.xml` nutzen Sie Datei › Importieren…."
     },
     {
       "title": "Partitur prüfen",
-      "text": "Scrolle durch die Partitur und prüfe Auslassungen im **Umwandlungsbericht**. Vor dem Druck kannst du Noten, Titel oder Komponisten korrigieren."
+      "text": "Scrollen Sie durch die Partitur und prüfen Sie Auslassungen im **Konvertierungsbericht**. Vor dem Druck können Sie Noten, Titel oder Komponisten korrigieren."
     },
     {
       "title": "PDF exportieren",
-      "text": "Wähle Datei › Exportieren › PDF-Partitur…."
+      "text": "Wählen Sie Datei › Exportieren › PDF-Partitur…."
     }
   ],
   "kept": [
@@ -65,7 +65,7 @@
   "faq": [
     {
       "q": "Kann ich einen einzelnen Part aus einer Gesamtpartitur drucken?",
-      "a": "Lösche die anderen Spuren im Reiter **Spuren**, exportiere PDF und stelle sie mit Rückgängig wieder her."
+      "a": "Löschen Sie die anderen Spuren im Reiter **Spuren**, exportieren Sie PDF und stellen Sie sie mit Rückgängig wieder her."
     },
     {
       "q": "Ist der PDF-Text durchsuchbar?",

@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Otwórz Połącz pliki",
-      "text": "Naciśnij **Otwórz PDF** na tej stronie, wybierz Narzędzia główne › Połącz pliki. Otworzy się okno Łączenie plików w PDF. Usuń otwarty PDF z listy, jeśli go nie chcesz."
+      "text": "Naciśnij **Otwórz PDF** na tej stronie, wybierz Narzędzia główne › Połącz pliki. Otworzy się okno Połącz pliki w PDF. Usuń otwarty PDF z listy, jeśli go nie chcesz."
     },
     {
       "title": "Dodaj pliki BMP",

@@ -3,7 +3,7 @@
   "description": "Fail .glad ialah reka bentuk, persembahan, laman web atau aplikasi GladOffice. Lihat kandungannya, buka percuma dalam pelayar, eksport PNG, PDF, PPTX atau HTML.",
   "h1": "GLAD",
   "name": "Dokumen reka bentuk GladOffice",
-  "lead": "GLAD ialah format fail aplikasi Reka Bentuk, Persembahan, Laman Web & Aplikasi dan Video GladOffice. Satu fail `.glad` mengandungi seluruh reka bentuk, set slaid, laman web, set skrin aplikasi atau video.",
+  "lead": "GLAD ialah format fail aplikasi Reka bentuk, Persembahan, Laman Web & Apl dan Video GladOffice. Satu fail `.glad` mengandungi seluruh reka bentuk, set slaid, laman web, set skrin aplikasi atau video.",
   "facts": [
     {
       "label": "Sambungan",
@@ -35,7 +35,7 @@
       "h2": "Apakah fail GLAD",
       "paragraphs": [
         "Fail `.glad` ialah format tanpa kehilangan data bagi aplikasi kanvas GladOffice. Ia mengekalkan semua yang dapat dilakukan oleh penyunting: setiap halaman, elemen, gaya teks, animasi, peralihan, nota pembentang dan tetapan. PowerPoint, PNG atau HTML ialah eksport daripadanya; fail `.glad` ialah fail yang terus anda sunting.",
-        "`kind` menyatakan jenis dokumen dan menentukan tempat ia dibuka: `deck` dibuka dalam [aplikasi Persembahan](apps/slides), dan `design`, `site` serta `app` dibuka dalam [aplikasi Reka Bentuk](apps/design), dengan laman web dan skrin aplikasi sebagai [Laman Web & Aplikasi](apps/site)."
+        "`kind` menyatakan jenis dokumen dan menentukan tempat ia dibuka: `deck` dibuka dalam [aplikasi Persembahan](apps/slides), dan `design`, `site` serta `app` dibuka dalam [aplikasi Reka bentuk](apps/design), dengan laman web dan skrin aplikasi sebagai [Laman Web & Apl](apps/site)."
       ]
     },
     {

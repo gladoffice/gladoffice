@@ -55,7 +55,7 @@
       "h2": "Perkara yang tidak disimpan oleh fail MIDI",
       "paragraphs": [
         "MIDI tiada ejaan not, jadi tidak dapat membezakan F syap daripada G flet. Ia tiada palang not, slur, klef atau tempoh not seperti ditulis, dan sering tiada tanda nada. Persembahan rakaman juga tidak mengikut grid: not bermula sedikit awal atau lewat.",
-        "Untuk memaparkan MIDI sebagai skor muzik, program perlu menganggarkan perkara ini. Aplikasi Muzik & Skor meletakkan not pada grid not perenam belas atau triplet perenam belas, mengejanya mengikut tonaliti dan menyenaraikan setiap not yang dialihkan dalam laporan penukaran."
+        "Untuk memaparkan MIDI sebagai skor muzik, program perlu menganggarkan perkara ini. Aplikasi Muzik & skor meletakkan not pada grid not perenam belas atau triplet perenam belas, mengejanya mengikut tonaliti dan menyenaraikan setiap not yang dialihkan dalam laporan penukaran."
       ]
     }
   ],

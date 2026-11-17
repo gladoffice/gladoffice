@@ -15,7 +15,7 @@
     },
     {
       "title": "Guarda como GLB",
-      "text": "Elige Archivo › Guardar como, selecciona **Modelo 3D glTF binario (.glb)** en Tipo y elige dónde guardarlo."
+      "text": "Elige Archivo › Guardar como…, selecciona **Modelo 3D binario glTF (.glb)** en Guardar como tipo y elige dónde guardarlo."
     }
   ],
   "kept": [
@@ -43,7 +43,7 @@
       "text": "Las líneas y puntos del OBJ se escriben como líneas y puntos, no como superficies."
     },
     {
-      "text": "Desactiva **Malla alámbrica** antes de guardar: mientras está activa, el GLB se escribe como líneas en lugar de superficies."
+      "text": "Desactiva **Malla** antes de guardar: mientras está activa, el GLB se escribe como líneas en lugar de superficies."
     }
   ],
   "sections": [

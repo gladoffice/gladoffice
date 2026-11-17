@@ -1,8 +1,8 @@
 {
-  "title": "Edytor Wektor SVG: rysowanie i animacja | GladOffice",
+  "title": "Grafika wektorowa SVG: rysowanie i animacja | GladOffice",
   "description": "Rysuj kształty i ścieżki, animuj na osi klatek kluczowych, twórz szkielety postaci, eksportuj SVG, PNG, Lottie, MP4 i GIF w przeglądarce.",
   "h1": "Rysuj i animuj grafikę SVG w przeglądarce",
-  "lead": "Rysuj kształty, ścieżki i tekst, a następnie animuj je na osi czasu. Zapisany plik to zwykły `.svg`, wyświetlany i odtwarzany przez każdą przeglądarkę; edytor Wektor SVG otwiera go ponownie z klatkami kluczowymi.",
+  "lead": "Rysuj kształty, ścieżki i tekst, a następnie animuj je na osi czasu. Zapisany plik to zwykły `.svg`, wyświetlany i odtwarzany przez każdą przeglądarkę; edytor grafiki wektorowej SVG otwiera go ponownie z klatkami kluczowymi.",
   "fan": [
     "png",
     "gif",
@@ -13,7 +13,7 @@
   "glance": [
     {
       "label": "Tryby",
-      "text": "**Projektuj** do grafiki, **Animuj** do osi czasu"
+      "text": "**Projektowanie** do grafiki, **Animacja** do osi czasu"
     },
     {
       "label": "Nowy rysunek",
@@ -33,12 +33,12 @@
     {
       "glyph": "squares-unite",
       "title": "Łączenie kształtów",
-      "text": "Suma, Odejmij, Część wspólna i Wyklucz zamieniają co najmniej dwa kształty w jedną ścieżkę, przez menu Edycja lub przyciski obok Wyrównaj."
+      "text": "Połącz, Odejmij, Część wspólna i Wyklucz zamieniają co najmniej dwa kształty w jedną ścieżkę. Polecenia znajdziesz w menu Edycja lub przy przyciskach wyrównywania."
     },
     {
       "glyph": "magnet",
       "title": "Przyciąganie i prowadnice",
-      "text": "Przy przesuwaniu lub skalowaniu krawędzie i środki przyciągają się do innych kształtów i obszaru roboczego, z liniami prowadzącymi. Przytrzymaj Ctrl (⌘ na Mac), aby ustawiać swobodnie. Widok › Przyciągaj wyłącza tę funkcję."
+      "text": "Przy przesuwaniu lub skalowaniu krawędzie i środki przyciągają się do innych kształtów i obszaru roboczego, z liniami prowadzącymi. Przytrzymaj Ctrl (⌘ na Mac), aby ustawiać swobodnie. Widok › Przyciąganie wyłącza tę funkcję."
     },
     {
       "glyph": "clock",
@@ -58,7 +58,7 @@
     {
       "glyph": "file-json",
       "title": "Import i eksport Lottie",
-      "text": "Eksportuj Lottie JSON lub plik `.lottie` (dotLottie) do aplikacji i witryn, importuj animacje Lottie przez Plik › Importuj Lottie…."
+      "text": "Eksportuj Lottie JSON lub plik `.lottie` (dotLottie) do aplikacji i witryn, importuj animacje Lottie przez Plik › Importuj Lottie…"
     },
     {
       "glyph": "film",
@@ -81,13 +81,13 @@
       "h2": "Zapisywanie i eksport",
       "paragraphs": [
         "Zapisz tworzy zwykły `.svg`. Animacja to CSS, więc przeglądarka, strona lub `<img>` odtwarza ją bez skryptu. Własny model edytora z klatkami kluczowymi, wygładzaniem, nazwami warstw i kośćmi jest zapisany w metadanych pliku.",
-        "Jeśli inny program zmieni rysunek, edytor Wektor SVG zauważa niezgodność grafiki ze swoim modelem. Odczytuje wtedy aktualny rysunek i informuje, gdy musiał pominąć animację osi czasu."
+        "Jeśli inny program zmieni rysunek, edytor grafiki wektorowej SVG zauważa niezgodność grafiki ze swoim modelem. Odczytuje wtedy aktualny rysunek i informuje, gdy musiał pominąć animację osi czasu."
       ]
     },
     {
       "h2": "Współpraca z innymi aplikacjami",
       "paragraphs": [
-        "Rysunek SVG można umieścić jako obraz w dokumencie [Projekt](apps/design) lub [Wideo](apps/movie), gdzie animacja jest odtwarzana. Kliknij prawym przyciskiem i wybierz **Edytuj w edytorze Wektor SVG**, aby zmienić go na osobnej karcie."
+        "Rysunek SVG można umieścić jako obraz w dokumencie [Projekt](apps/design) lub [Wideo](apps/movie), gdzie animacja jest odtwarzana. Kliknij prawym przyciskiem i wybierz **Edytuj w edytorze grafiki wektorowej SVG**, aby zmienić go na osobnej karcie."
       ]
     },
     {
@@ -107,12 +107,12 @@
   ],
   "faq": [
     {
-      "q": "Dlaczego SVG otwiera się w Kod i tekst lub Obraz?",
-      "a": "`.svg` otwiera się w aplikacji wybranej ostatnio dla SVG, a za pierwszym razem w edytorze Wektor SVG. Plik › Otwórz za pomocą przełącza między Wektorem SVG, [Kod i tekst](apps/text) dla źródła oraz [Obraz](apps/image) dla pikseli."
+      "q": "Dlaczego SVG otwiera się w aplikacji Kod i tekst lub Obraz?",
+      "a": "`.svg` otwiera się w aplikacji wybranej ostatnio dla SVG, a za pierwszym razem w edytorze grafiki wektorowej SVG. Plik › Otwórz w edytorze przełącza między edytorem grafiki wektorowej SVG, [Kod i tekst](apps/text) dla źródła oraz [Obraz](apps/image) dla pikseli."
     },
     {
       "q": "Dlaczego Wideo i GIF są wyszarzone w eksporcie?",
-      "a": "Wymagają ruchu. Rysunek bez klatek kluczowych wyświetla „Dodaj animację, aby eksportować wideo lub GIF”. Najpierw przełącz na Animuj i zmień coś w innym momencie osi czasu."
+      "a": "Wymagają ruchu. Rysunek bez klatek kluczowych wyświetla komunikat „Dodaj animację, aby wyeksportować wideo lub GIF.” Najpierw przełącz na tryb Animacja i zmień coś w innym momencie osi czasu."
     }
   ],
   "related": [

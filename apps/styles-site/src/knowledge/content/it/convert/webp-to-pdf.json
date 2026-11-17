@@ -10,8 +10,8 @@
   },
   "steps": [
     {
-      "title": "Apri Combina file",
-      "text": "Premi **Apri PDF** su questa pagina, poi scegli Home › Combina file. Si apre la finestra Combina file in un PDF. Rimuovi dall'elenco il PDF aperto se non lo vuoi includere."
+      "title": "Apri Combina",
+      "text": "Premi **Apri PDF** su questa pagina, poi scegli Home › Combina. Si apre la finestra Combina file in un PDF. Rimuovi dall'elenco il PDF aperto se non lo vuoi includere."
     },
     {
       "title": "Aggiungi i file WebP",
@@ -19,7 +19,7 @@
     },
     {
       "title": "Scegli il formato pagina",
-      "text": "In Immagini scegli **Adatta all'immagine**, **A4** o **Letter**."
+      "text": "In Immagini scegli **Adatta all’immagine**, **A4** o **Letter**."
     },
     {
       "title": "Crea e salva",
@@ -45,7 +45,7 @@
       "text": "Un WebP con perdita mantiene la lieve sfocatura già presente; la conversione non può recuperare i dettagli."
     },
     {
-      "text": "Con **Adatta all'immagine**, il formato pagina viene calcolato a 96 pixel per pollice."
+      "text": "Con **Adatta all’immagine**, il formato pagina viene calcolato a 96 pixel per pollice."
     }
   ],
   "faq": [

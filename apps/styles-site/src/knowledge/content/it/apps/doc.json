@@ -64,7 +64,7 @@
     {
       "glyph": "shield-check",
       "title": "Macro conservate, mai eseguite",
-      "text": "Le macro di un file DOCM o DOTM vengono conservate come dati e risalvate, ma non vengono mai eseguite. Salvarle in DOCX le rimuove e la finestra Salva con nome ti avvisa prima."
+      "text": "Le macro di un file DOCM o DOTM vengono conservate come dati e risalvate, ma non vengono mai eseguite. Salvare il file in DOCX le rimuove e la finestra Salva con nome ti avvisa prima."
     },
     {
       "glyph": "type",
@@ -78,8 +78,8 @@
     },
     {
       "glyph": "sparkles",
-      "title": "Scrittura e traduzione con l'IA",
-      "text": "Dopo aver aggiunto un fornitore di IA, l'assistente scrive e traduce nel documento. Le modifiche dell'IA sono annullabili come le tue."
+      "title": "Scrittura e traduzione con l'AI",
+      "text": "Dopo aver aggiunto un fornitore di AI, l'assistente scrive e traduce nel documento. Le modifiche dell'AI sono annullabili come le tue."
     }
   ],
   "sections": [
@@ -99,7 +99,7 @@
     {
       "h2": "Limiti",
       "paragraphs": [
-        "Un documento molto grande si apre in Modalità lettura e premi Esc per modificarlo. Nei documenti grandi l'ortografia non viene controllata mentre scrivi finché non la attivi in Revisione › Ortografia."
+        "Un documento molto grande si apre in Modalità di lettura e premi Esc per modificarlo. Nei documenti grandi l'ortografia non viene controllata mentre scrivi finché non la attivi in Revisione › Ortografia."
       ]
     }
   ],

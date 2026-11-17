@@ -3,7 +3,7 @@
   "description": "Notasi ABC menulis melodi sebagai huruf teks biasa. Kenali cara kerja .abc, putar dan edit di browser, lalu konversi ke partitur PDF, MIDI, atau MusicXML.",
   "h1": "ABC",
   "name": "Notasi musik ABC",
-  "lead": "ABC menulis musik sebagai teks biasa: huruf untuk not, angka untuk durasi, dan garis birama untuk birama. Kamu dapat mengetik melodi di editor teks apa pun dan membagikannya lewat email.",
+  "lead": "ABC menulis musik sebagai teks biasa: huruf untuk not, angka untuk durasi, dan garis birama untuk birama. Anda dapat mengetik melodi di editor teks apa pun dan membagikannya lewat email.",
   "facts": [
     {
       "label": "Ekstensi",
@@ -97,7 +97,7 @@
   },
   "faq": [
     {
-      "q": "Berkas ABC-ku punya banyak lagu. Yang mana dibuka?",
+      "q": "Berkas ABC saya punya banyak lagu. Yang mana dibuka?",
       "a": "Lagu pertama dibuka. Untuk membuka lagu lain, salin ke berkas tersendiri, lalu buka berkas itu."
     },
     {

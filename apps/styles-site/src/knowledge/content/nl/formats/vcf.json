@@ -95,7 +95,7 @@
     },
     {
       "q": "Waarom kloppen de accenten in een oud VCF-bestand niet?",
-      "a": "De app Kalender & contacten decodeert quoted-printable-tekst van vCard 2.1 in de tekenset die de kaart vermeldt, zodat accenten meestal juist verschijnen. Zonder benoemde tekenset leest de app UTF-8."
+      "a": "De app Agenda en contacten decodeert quoted-printable-tekst van vCard 2.1 in de tekenset die de kaart vermeldt, zodat accenten meestal juist verschijnen. Zonder benoemde tekenset leest de app UTF-8."
     }
   ],
   "related": [

@@ -55,18 +55,18 @@
       "h2": "Jak GladOffice zapisuje CSV",
       "paragraphs": [
         "Zapisz zapisuje plik z powrotem jako CSV: wyświetlane wartości aktywnego arkusza w UTF-8 ze znacznikiem kolejności bajtów i zakończeniami wierszy Windows, poprawnie odczytywanymi przez Excel. Jeśli skoroszyt zawiera więcej niż zwykłe wartości (formuły, formatowanie, dodatkowe arkusze), aplikacja najpierw pyta, czy zachować CSV, czy zapisać jako `.xlsx`.",
-        "Dane › Z tekstu/CSV importuje CSV do bieżącego zaznaczenia w innym skoroszycie, do 50,000 komórek."
+        "Dane › Z pliku tekstowego/CSV importuje CSV do bieżącego zaznaczenia w innym skoroszycie, do 50,000 komórek."
       ]
     }
   ],
   "apps": [
     {
       "app": "sheet",
-      "text": "Otwiera CSV jako arkusz, zapisuje z powrotem jako CSV oraz jako `.xlsx`, JSON, `.xls` lub `.ods`, a także eksportuje PDF, TSV lub stronę internetową. Plik › Otwórz za pomocą › Kod i tekst pokazuje surowy tekst."
+      "text": "Otwiera CSV jako arkusz, zapisuje z powrotem jako CSV oraz jako `.xlsx`, JSON, `.xls` lub `.ods`, a także eksportuje PDF, TSV lub stronę internetową. Plik › Otwórz w edytorze › Kod i tekst pokazuje surowy tekst."
     },
     {
       "app": "text",
-      "text": "Przez Plik › Otwórz za pomocą › Kod i tekst: edytuje surowy tekst obok podglądu tabeli pierwszych 2,000 wierszy (także CSV ze średnikami), odczytuje starsze kodowania, np. Windows-1252 lub Shift-JIS, i konwertuje na JSON, YAML lub XML przez Plik › Zapisz jako…. Zobacz [CSV na JSON](convert/csv-to-json)."
+      "text": "Przez Plik › Otwórz w edytorze › Kod i tekst: edytuje surowy tekst obok podglądu tabeli pierwszych 2,000 wierszy (także CSV ze średnikami), odczytuje starsze kodowania, np. Windows-1252 lub Shift-JIS, i konwertuje na JSON, YAML lub XML przez Plik › Zapisz jako… Zobacz [CSV na JSON](convert/csv-to-json)."
     }
   ],
   "compare": {

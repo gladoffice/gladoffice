@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Ouvrez votre OTF",
-      "text": "Appuyez sur **Ouvrir Police** sur cette page, puis choisissez le `.otf`. Vérifiez-le dans la vue Échantillon de 12 à 96 px, avec un curseur par axe pour une police variable."
+      "text": "Appuyez sur **Ouvrir Police** sur cette page, puis choisissez le `.otf`. Vérifiez-le dans la vue Aperçu de 12 à 96 px, avec un curseur par axe pour une police variable."
     },
     {
       "title": "Enregistrez au format WOFF2",
-      "text": "Choisissez Fichier › Enregistrer sous, puis **Police web (.woff2)**. Sélectionnez l’emplacement ; l’onglet reste sur l’OTF."
+      "text": "Choisissez Fichier › Enregistrer sous…, puis **Police web (.woff2)**. Sélectionnez l’emplacement ; l’onglet reste sur l’OTF."
     }
   ],
   "kept": [

@@ -10,12 +10,12 @@
   },
   "steps": [
     {
-      "title": "Buka WOFF kamu",
-      "text": "Tekan **Buka Font** di halaman ini, lalu pilih berkas `.woff`. Telusuri tampilan Glif untuk memastikan font memiliki karakter yang diperlukan situs kamu."
+      "title": "Buka WOFF Anda",
+      "text": "Tekan **Buka Font** di halaman ini, lalu pilih berkas `.woff`. Telusuri tampilan Glif untuk memastikan font memiliki karakter yang diperlukan situs Anda."
     },
     {
       "title": "Simpan sebagai WOFF2",
-      "text": "Pilih Berkas › Simpan Sebagai, pilih **Font Web (.woff2)**, lalu pilih lokasi penyimpanan. Penulis WOFF2 baru dimuat saat ini."
+      "text": "Pilih File › Simpan Sebagai…, pilih **Font Web (.woff2)**, lalu pilih lokasi penyimpanan. Penulis WOFF2 baru dimuat saat ini."
     }
   ],
   "kept": [

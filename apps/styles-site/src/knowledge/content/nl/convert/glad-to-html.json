@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Open je ontwerp",
-      "text": "Druk op **Website & app openen** op deze pagina, kies Bestand › Openen en selecteer het `.glad`-bestand. Controleer andere breedtes met de schakelaar Desktop, Tablet en Telefoon in de bovenbalk."
+      "text": "Druk op **Website en app openen** op deze pagina, kies Bestand › Openen… en selecteer het `.glad`-bestand. Controleer andere breedtes met de schakelaar Desktop, Tablet en Telefoon in de bovenbalk."
     },
     {
       "title": "Kies HTML",
-      "text": "Druk op **Exporteren** en kies **HTML**. Kies **Websitemap (.zip)**, de standaard voor websites en apps, of **Eén HTML-bestand**."
+      "text": "Druk op **Exporteren** en kies **HTML**. Kies **Map met website (.zip)**, de standaard voor websites en apps, of **Eén HTML-bestand**."
     },
     {
       "title": "Exporteren",
@@ -41,7 +41,7 @@
   ],
   "changes": [
     {
-      "text": "Pagina's zonder automatische indeling worden met CSS naar het venster geschaald, niet opnieuw ingedeeld. **Pagina responsive maken** zet ze eerst om."
+      "text": "Pagina's zonder automatische indeling worden met CSS naar het venster geschaald, niet opnieuw ingedeeld. **Pagina responsief maken** zet ze eerst om."
     },
     {
       "text": "**Exacte indeling** exporteert elke pagina pixel voor pixel in plaats van responsive."
@@ -60,7 +60,7 @@
     {
       "h2": "Semantische code met je eigen AI",
       "paragraphs": [
-        "Als je een AI-aanbieder hebt toegevoegd, bevat de HTML-export **Semantische code genereren**. Dat stuurt de ontwerpbeschrijving en een afbeelding van de eerste pagina naar je aanbieder en opent de geschreven HTML in een nieuw tabblad Code & tekst. Zonder sleutel verschijnt de knop niet."
+        "Als je een AI-aanbieder hebt toegevoegd, bevat de HTML-export **Semantische code genereren**. Dat stuurt de ontwerpbeschrijving en een afbeelding van de eerste pagina naar je aanbieder en opent de geschreven HTML in een nieuw tabblad Code en tekst. Zonder sleutel verschijnt de knop niet."
       ]
     }
   ],

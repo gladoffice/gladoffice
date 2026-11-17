@@ -15,7 +15,7 @@
     },
     {
       "title": "Guárdalo",
-      "text": "Elige Archivo › Guardar como… y selecciona **Imagen PNG (.png)** en **Tipo**. Archivo › Guardar volvería a escribir el BMP."
+      "text": "Elige Archivo › Guardar como… y selecciona **Imagen PNG (.png)** en **Guardar como tipo**. Archivo › Guardar volvería a escribir el BMP."
     },
     {
       "title": "Elige el destino",

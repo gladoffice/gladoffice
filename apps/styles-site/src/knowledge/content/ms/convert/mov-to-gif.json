@@ -15,11 +15,11 @@
     },
     {
       "title": "Tandai saat yang anda perlukan",
-      "text": "Tekan **Tetapkan mula** di tempat tindakan bermula dan **Tetapkan akhir** di tempat ia berakhir. Tinggalkan bahagian awal dan akhir rakaman ketika anda mencapai kawalan."
+      "text": "Tekan **Tetapkan permulaan** di tempat tindakan bermula dan **Tetapkan pengakhiran** di tempat ia berakhir. Tinggalkan bahagian awal dan akhir rakaman ketika anda mencapai kawalan."
     },
     {
       "title": "Simpan sebagai GIF",
-      "text": "Pilih Fail › Simpan Sebagai, pilih **GIF Beranimasi (.gif)** dalam Simpan sebagai jenis, dan pilih tempat untuk menyimpan."
+      "text": "Pilih Fail › Simpan Sebagai…, pilih **GIF Animasi (.gif)** dalam Simpan sebagai jenis, dan pilih tempat untuk menyimpan."
     }
   ],
   "kept": [
@@ -51,7 +51,7 @@
     {
       "h2": "Jika MOV tidak dibuka",
       "paragraphs": [
-        "Aplikasi Video menghasilkan GIF daripada apa yang dimainkan oleh pelayar anda. Video iPhone dalam H.265 (HEVC) dimainkan hanya jika pelayar dan peranti menyokongnya, dan ProRes jarang dimainkan dalam pelayar. Apabila tab menyatakan \"Video ini tidak boleh dimainkan dalam pelayar ini\", cuba pelayar lain, atau tetapkan kamera iPhone kepada Paling Serasi untuk merakam dalam H.264."
+        "Aplikasi Video menghasilkan GIF daripada apa yang dimainkan oleh pelayar anda. Video iPhone dalam H.265 (HEVC) dimainkan hanya jika pelayar dan peranti menyokongnya, dan ProRes jarang dimainkan dalam pelayar. Apabila tab menyatakan \"Video ini tidak dapat dimainkan dalam pelayar ini\", cuba pelayar lain, atau tetapkan kamera iPhone kepada Paling Serasi untuk merakam dalam H.264."
       ]
     }
   ],

@@ -91,11 +91,11 @@
   },
   "faq": [
     {
-      "q": "Mengapa MSG-ku tidak menampilkan teks pesan?",
+      "q": "Mengapa MSG saya tidak menampilkan teks pesan?",
       "a": "Sebagian pesan hanya menyimpan isi sebagai RTF terkompresi yang tidak dibaca aplikasi Email. Sebagian besar juga menyimpan isi teks biasa atau HTML; versi itulah yang ditampilkan."
     },
     {
-      "q": "Bisakah aku membuka kotak email PST?",
+      "q": "Bisakah saya membuka kotak email PST?",
       "a": "Tidak. Aplikasi Email membuka pesan tunggal: berkas `.msg` dan `.eml`."
     },
     {

@@ -1,8 +1,8 @@
 {
   "title": "PDF do textu (TXT) zdarma v prohlížeči | GladOffice",
-  "description": "Získej prostý text z PDF na svém zařízení. Ulož vše jako .txt nebo vyber stránky a text zkopíruj. Naskenované stránky fungují po OCR. Zdarma.",
+  "description": "Získejte prostý text z PDF na svém zařízení. Uložte vše jako .txt nebo vyberte stránky a text zkopírujte. Naskenované stránky fungují po OCR. Zdarma.",
   "h1": "Převést PDF na text",
-  "lead": "Ulož slova z PDF jako prostý soubor `.txt` nebo je zkopíruj z vybraných stránek.",
+  "lead": "Uložte slova z PDF jako prostý soubor `.txt` nebo je zkopírujte z vybraných stránek.",
   "app": "pdf",
   "why": {
     "h2": "Proč převést PDF na prostý text",
@@ -10,20 +10,20 @@
   },
   "steps": [
     {
-      "title": "Otevři PDF",
-      "text": "Na této stránce stiskni **Otevřít PDF** a potom zvol **Otevřít PDF**, nebo přetáhni soubor `.pdf` do okna."
+      "title": "Otevřete PDF",
+      "text": "Na této stránce stiskněte **Otevřít PDF** a potom zvolte **Otevřít PDF**, nebo přetáhněte soubor `.pdf` do okna."
     },
     {
-      "title": "Nejprve rozpoznej naskenované stránky",
-      "text": "Pokud je PDF sken, zvol Převést › Rozpoznat text a vyber jazyk. U PDF, jehož text už můžeš označovat, tento krok přeskoč."
+      "title": "Nejprve rozpoznejte naskenované stránky",
+      "text": "Pokud je PDF sken, zvolte Převod › Rozpoznat text a vyberte jazyk. U PDF, jehož text už můžete označovat, tento krok přeskočte."
     },
     {
-      "title": "Ulož celé PDF jako text",
-      "text": "Zvol Převést › Na text a vyber, kam uložit `<name>.txt`."
+      "title": "Uložte celé PDF jako text",
+      "text": "Zvolte Převod › Do textu a vyberte, kam uložit `<name>.txt`."
     },
     {
-      "title": "Nebo získej text některých stránek",
-      "text": "Zvol Převést › Extrahovat text, vyber stránky a stiskni **Extrahovat**. Potom stiskni **Kopírovat** nebo **Uložit jako .txt…**."
+      "title": "Nebo získejte text některých stránek",
+      "text": "Zvolte Převod › Extrahovat text, vyberte stránky a stiskněte **Extrahovat**. Potom stiskněte **Kopírovat** nebo **Uložit jako .txt…**."
     }
   ],
   "kept": [
@@ -51,7 +51,7 @@
       "text": "Některá PDF nezaznamenávají, jakému písmenu odpovídá každý glyf; jejich text se získá s chybnými znaky."
     },
     {
-      "text": "Naskenovaná stránka neposkytne text, dokud na ní nespustíš Rozpoznat text."
+      "text": "Naskenovaná stránka neposkytne text, dokud na ní nespustíte Rozpoznat text."
     }
   ],
   "related": [

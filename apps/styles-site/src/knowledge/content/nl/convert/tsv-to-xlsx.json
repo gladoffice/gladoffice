@@ -54,7 +54,7 @@
     },
     {
       "q": "Mijn bestand is tabgescheiden maar eindigt op .txt. Wat doe ik?",
-      "a": "Hernoem het naar `.tsv` en open het; een `.txt`-bestand opent anders als platte tekst in [Code & tekst](apps/text). Of kies in een geopende werkmap Gegevens › Uit tekst/CSV, dat ook `.txt`-bestanden accepteert."
+      "a": "Hernoem het naar `.tsv` en open het; een `.txt`-bestand opent anders als platte tekst in [Code en tekst](apps/text). Of kies in een geopende werkmap Gegevens › Uit tekst/CSV, dat ook `.txt`-bestanden accepteert."
     },
     {
       "q": "Kan ik de TSV toevoegen aan een bestaande werkmap?",

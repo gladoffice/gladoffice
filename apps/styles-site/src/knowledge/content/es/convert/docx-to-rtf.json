@@ -15,7 +15,7 @@
     },
     {
       "title": "Guarda como formato de texto enriquecido",
-      "text": "Elige Archivo › Guardar como…. En **Tipo**, selecciona Formato de texto enriquecido (.rtf) y elige dónde guardarlo. La primera vez, el conversor de documentos descarga unos 35 MB. RTF solo aparece en la lista si el conversor puede ejecutarse en tu navegador."
+      "text": "Elige Archivo › Guardar como…. En **Guardar como tipo**, selecciona Formato de texto enriquecido (.rtf) y elige dónde guardarlo. La primera vez, el conversor de documentos descarga unos 35 MB. RTF solo aparece en la lista si el conversor puede ejecutarse en tu navegador."
     }
   ],
   "kept": [

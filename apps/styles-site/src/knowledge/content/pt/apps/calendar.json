@@ -13,7 +13,7 @@
   "glance": [
     {
       "label": "Edita eventos ou contatos",
-      "text": "Não. O app Calendário e contatos é um visualizador."
+      "text": "Não. O app Agenda e contatos é um visualizador."
     },
     {
       "label": "Mostra nos calendários",
@@ -38,7 +38,7 @@
     {
       "glyph": "repeat",
       "title": "Eventos recorrentes",
-      "text": "As regras diárias, semanais, mensais e anuais são escritas por extenso, como \"A cada 2 semanas, na segunda-feira\", e desenhadas nos dias correspondentes na visão mensal. Datas ignoradas ou alteradas são respeitadas."
+      "text": "As regras diárias, semanais, mensais e anuais são escritas por extenso, como \"A cada 2 semanas: segunda-feira\", e desenhadas nos dias correspondentes na visão mensal. Datas ignoradas ou alteradas são respeitadas."
     },
     {
       "glyph": "globe",
@@ -63,19 +63,19 @@
     {
       "glyph": "file-spreadsheet",
       "title": "Exporte para CSV",
-      "text": "Arquivo › Salvar como grava um CSV UTF-8 com uma linha de cabeçalhos no seu idioma e uma linha por evento ou contato, pronto para qualquer programa de planilhas."
+      "text": "Arquivo › Salvar Como… grava um CSV UTF-8 com uma linha de cabeçalhos no seu idioma e uma linha por evento ou contato, pronto para qualquer programa de planilhas."
     },
     {
       "glyph": "table",
       "title": "Exporte para Excel",
-      "text": "Arquivo › Salvar como › Pasta de trabalho do Excel (.xlsx) grava as mesmas linhas em uma planilha com cabeçalhos em negrito."
+      "text": "Arquivo › Salvar Como… › Pasta de Trabalho do Excel (.xlsx) grava as mesmas linhas em uma planilha com cabeçalhos em negrito."
     }
   ],
   "sections": [
     {
       "h2": "Salvar e exportar",
       "paragraphs": [
-        "Os eventos recebem as colunas Título, Início, Fim, Dia inteiro, Local, Descrição e Repetição. Os contatos recebem Nome, Organização, Cargo, Telefones, E-mails, Endereços, Aniversário e Nota; vários telefones ou e-mails compartilham uma célula, separados por ponto e vírgula."
+        "Os eventos recebem as colunas Título, Início, Fim, Dia inteiro, Local, Descrição e Repete. Os contatos recebem Nome, Organização, Cargo, Telefones, E-mails, Endereços, Aniversário e Nota; vários telefones ou e-mails compartilham uma célula, separados por ponto e vírgula."
       ]
     },
     {
@@ -103,7 +103,7 @@
     },
     {
       "q": "Como um evento recorrente é exportado?",
-      "a": "Como uma linha. A coluna Repetição contém a regra por extenso, por exemplo \"Toda semana na segunda-feira, 10 vezes\". As datas individuais não são listadas uma a uma."
+      "a": "Como uma linha. A coluna Repete contém a regra por extenso, por exemplo \"Toda semana na segunda-feira, 10 vezes\". As datas individuais não são listadas uma a uma."
     },
     {
       "q": "Por que um telefone começa com apóstrofo no CSV?",

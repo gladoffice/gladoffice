@@ -1,8 +1,8 @@
 {
   "title": "MP3 kostenlos in OGG mit Opus umwandeln | GladOffice",
-  "description": "Wandle MP3 auf deinem Gerät in Ogg mit Opus und 160 kbit/s um. Kostenlos, ohne Upload und Konto. Warum Opus statt Vorbis und was sich ändert.",
+  "description": "Wandeln Sie MP3 lokal in Ogg mit Opus und 160 kbit/s um. Gratis, ohne Upload oder Konto. Warum Opus statt Vorbis und was sich ändert.",
   "h1": "MP3 in OGG umwandeln",
-  "lead": "Erstelle eine Ogg-Kopie von MP3 für Spiele, Webseiten oder Programme, die Ogg verlangen. Die Audio-App schreibt Ogg Opus mit dem Browserencoder.",
+  "lead": "Erstellen Sie eine Ogg-Kopie von MP3 für Spiele, Webseiten oder Programme, die Ogg verlangen. Die Audio-App schreibt Ogg Opus mit dem Browserencoder.",
   "app": "audio",
   "why": {
     "h2": "Warum MP3 in OGG umwandeln",
@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "MP3-Datei öffnen",
-      "text": "Klicke hier auf **Audio öffnen**, wähle Datei › Öffnen… und `.mp3`."
+      "text": "Klicken Sie hier auf **Audio öffnen**, wählen Sie Datei › Öffnen… und `.mp3`."
     },
     {
       "title": "Als Ogg Opus speichern",
-      "text": "Wähle Datei › Speichern unter, unter Dateityp **Ogg-Opus-Audio (.ogg)** und speichere. Fehlt es in der Liste, kann dein Browser Opus nicht codieren."
+      "text": "Wählen Sie Datei › Speichern unter…, unter Dateityp **Ogg-Opus-Audio (.ogg)** und speichern Sie. Fehlt es in der Liste, kann Ihr Browser Opus nicht codieren."
     }
   ],
   "kept": [
@@ -26,7 +26,7 @@
       "text": "Stereoton."
     },
     {
-      "text": "Deine Bearbeitungen, aus allen Spuren zusammengemischt."
+      "text": "Ihre Bearbeitungen, aus allen Spuren zusammengemischt."
     }
   ],
   "changes": [
@@ -50,7 +50,7 @@
     {
       "h2": "Welche Browser Ogg Opus speichern",
       "paragraphs": [
-        "Der WebCodecs-Audioencoder des Browsers codiert Opus; die Audio-App schreibt die Ogg-Seiten selbst. Sie prüft den Encoder vor der Auflistung. **Ogg-Opus-Audio (.ogg)** erscheint deshalb nur bei funktionierender Unterstützung in Speichern unter."
+        "Der WebCodecs-Audioencoder des Browsers codiert Opus; die Audio-App schreibt die Ogg-Seiten selbst. Sie prüft den Encoder vor der Auflistung. **Ogg-Opus-Audio (.ogg)** erscheint deshalb nur bei funktionierender Unterstützung in Speichern unter…."
       ]
     }
   ],

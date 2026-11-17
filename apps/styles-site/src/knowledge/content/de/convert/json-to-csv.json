@@ -1,8 +1,8 @@
 {
   "title": "JSON kostenlos in CSV umwandeln, ohne Upload | GladOffice",
-  "description": "Wandle JSON-Datensätze in CSV mit allen Schlüsseln als Kopfzeile um. Verschachtelte Werte bleiben JSON-Text. Kostenlos auf deinem Gerät, ohne Upload und Konto.",
+  "description": "Wandeln Sie JSON-Datensätze in CSV mit allen Schlüsseln als Kopfzeile um. Verschachtelte Werte bleiben JSON-Text. Kostenlos lokal, ohne Upload und Konto.",
   "h1": "JSON in CSV umwandeln",
-  "lead": "Wandle ein JSON-Array aus Objekten in CSV zum Import in Tabellen, Datenbanken und Mailingwerkzeuge um.",
+  "lead": "Wandeln Sie ein JSON-Array aus Objekten in CSV zum Import in Tabellen, Datenbanken und Mailingwerkzeuge um.",
   "app": "text",
   "why": {
     "h2": "Warum JSON in CSV umwandeln",
@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "JSON-Datei öffnen",
-      "text": "Klicke hier auf **Code & Text öffnen**, wähle Datei › Öffnen… und `.json`, oder ziehe die Datei auf das Fenster."
+      "text": "Klicken Sie hier auf **Code & Text öffnen**, wählen Sie Datei › Öffnen… und `.json`, oder ziehen Sie die Datei auf das Fenster."
     },
     {
       "title": "Als CSV speichern",
-      "text": "Wähle Datei › Speichern unter… und **CSV, durch Kommas getrennte Werte (.csv)** in der Dateitypliste."
+      "text": "Wählen Sie Datei › Speichern unter… und **CSV, durch Trennzeichen getrennte Werte (.csv)** in der Dateitypliste."
     },
     {
       "title": "Speicherort wählen",
@@ -59,9 +59,9 @@
       ]
     },
     {
-      "h2": "Über die Tabellenkalkulation",
+      "h2": "Über die App Tabelle",
       "paragraphs": [
-        "Um Datensätze zuerst als Tabelle zu sehen, wähle Datei › Öffnen mit › Tabellenkalkulation. Die Liste öffnet sich als Blatt; Datei › CSV exportieren… schreibt CSV mit Byte-Reihenfolge-Markierung, die Excel für Akzente und andere Schriften benötigt. Die Tabellenkalkulation akzeptiert auch ein Objekt mit `rows`-Liste, wenn es weitere Listen enthält."
+        "Um Datensätze zuerst als Tabelle zu sehen, wählen Sie Datei › Öffnen mit › Tabelle. Die Liste öffnet sich als Blatt; Datei › CSV exportieren… schreibt CSV mit Byte-Reihenfolge-Markierung, die Excel für Akzente und andere Schriften benötigt. Die App Tabelle akzeptiert auch ein Objekt mit `rows`-Liste, wenn es weitere Listen enthält."
       ]
     }
   ],

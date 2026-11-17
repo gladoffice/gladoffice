@@ -43,7 +43,7 @@
           "text": "Guarda como UTF-8 los archivos leídos en codificaciones antiguas o UTF-16 sin marca, salvo que elijas la original en Guardar con codificación. Los UTF-8 y UTF-16 con marca conservan la suya; un archivo sin editar se guarda byte por byte."
         },
         {
-          "text": "Ofrece Buscar y reemplazar, Ajustar líneas, Revisar ortografía y Archivo › Imprimir."
+          "text": "Ofrece Buscar y reemplazar, Ajustar líneas, Revisar ortografía y Archivo › Imprimir…."
         },
         {
           "text": "Un documento de texto nuevo se llama `Untitled.txt`. Si su primera línea es un título Markdown, toma ese nombre y pasa a `.md`."

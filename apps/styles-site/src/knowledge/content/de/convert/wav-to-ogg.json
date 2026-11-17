@@ -1,8 +1,8 @@
 {
   "title": "WAV kostenlos in OGG (Opus) umwandeln | GladOffice",
-  "description": "Wandle WAV auf deinem Gerät in Ogg Opus um: Stereo, 48 kHz, 160 kbit/s. Kostenlos, ohne Upload. Für Spiele und Webseiten. Was bleibt und was sich ändert.",
+  "description": "Wandeln Sie WAV lokal in Ogg Opus um: Stereo, 48 kHz, 160 kbit/s. Kostenlos, ohne Upload. Für Spiele und Webseiten.",
   "h1": "WAV in OGG umwandeln",
-  "lead": "Komprimiere eine WAV zu einer kleinen Ogg-Opus-Datei für ein Spiel, eine Webseite oder eine App.",
+  "lead": "Komprimieren Sie eine WAV zu einer kleinen Ogg-Opus-Datei für ein Spiel, eine Webseite oder eine App.",
   "app": "audio",
   "why": {
     "h2": "Warum WAV in OGG umwandeln?",
@@ -10,16 +10,16 @@
   },
   "steps": [
     {
-      "title": "Deine WAV-Datei öffnen",
-      "text": "Drücke auf dieser Seite **Audio öffnen**, wähle Datei › Öffnen… und die `.wav`-Datei."
+      "title": "Ihre WAV-Datei öffnen",
+      "text": "Drücken Sie auf dieser Seite **Audio öffnen**, wählen Sie Datei › Öffnen… und die `.wav`-Datei."
     },
     {
       "title": "Bei Bedarf bearbeiten",
-      "text": "Trimme die Aufnahme auf ihren Anfang und ihr Ende und verwende Effekte › Normalisieren, damit kurze Klänge mit gleichem Pegel spielen."
+      "text": "Trimmen Sie die Aufnahme auf ihren Anfang und ihr Ende und verwenden Sie Effekte › Normalisieren, damit kurze Klänge mit gleichem Pegel spielen."
     },
     {
       "title": "Als Ogg Opus speichern",
-      "text": "Wähle Datei › Speichern unter, unter Dateityp **Ogg-Opus-Audio (.ogg)** und speichere. Fehlt es in der Liste, kann dein Browser kein Opus kodieren."
+      "text": "Wählen Sie Datei › Speichern unter…, unter Dateityp **Ogg-Opus-Audio (.ogg)** und speichern Sie. Fehlt es in der Liste, kann Ihr Browser kein Opus kodieren."
     }
   ],
   "kept": [
@@ -30,7 +30,7 @@
       "text": "Stereoton."
     },
     {
-      "text": "Deine Bearbeitungen und die Mischung aller Spuren."
+      "text": "Ihre Bearbeitungen und die Mischung aller Spuren."
     }
   ],
   "changes": [
@@ -44,7 +44,7 @@
       "text": "Eine Mono-WAV wird Stereo; eine WAV mit mehr als zwei Kanälen behält die ersten beiden."
     },
     {
-      "text": "Der enthaltene Ton ist Opus, nicht Vorbis: Prüfe, ob deine Spiele-Engine oder dein Player Ogg Opus abspielt."
+      "text": "Der enthaltene Ton ist Opus, nicht Vorbis: Prüfen Sie, ob Ihre Spiele-Engine oder Ihr Player Ogg Opus abspielt."
     }
   ],
   "sections": [

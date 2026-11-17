@@ -14,7 +14,7 @@
       "text": "Naciśnij **Otwórz PDF** na tej stronie, a następnie wybierz **Otwórz PDF** lub upuść plik `.pdf` w oknie."
     },
     {
-      "title": "Wybierz Konwertuj › Na obrazy",
+      "title": "Wybierz Konwertuj › Do obrazów",
       "text": "Otworzy się okno Konwertuj na obrazy z już wybranym formatem **PNG**."
     },
     {
@@ -52,7 +52,7 @@
     {
       "h2": "Obrazy stron czy obrazy wewnątrz",
       "paragraphs": [
-        "Na obrazy rysuje całe strony. Jeśli chcesz tylko zdjęcia i grafiki umieszczone w PDF, wybierz Konwertuj › Wyodrębnij obrazy. Zapisuje każdy obraz w jego formacie (zdjęcia JPEG bez zmian, pozostałe jako PNG), może pominąć drobne ikony i zachowuje jedną kopię powtarzających się obrazów. Możesz tam też wybrać **Konwertuj wszystkie na PNG**.",
+        "Do obrazów rysuje całe strony. Jeśli chcesz tylko zdjęcia i grafiki umieszczone w PDF, wybierz Konwertuj › Wyodrębnij obrazy. Zapisuje każdy obraz w jego formacie (zdjęcia JPEG bez zmian, pozostałe jako PNG), może pominąć drobne ikony i zachowuje jedną kopię powtarzających się obrazów. Możesz tam też wybrać **Konwertuj wszystko na PNG**.",
         "Aby skopiować pojedynczy obraz, wybierz narzędzie Zaznacz, kliknij obraz i wybierz z jego menu **Kopiuj obraz** lub **Zapisz obraz jako…**."
       ]
     }

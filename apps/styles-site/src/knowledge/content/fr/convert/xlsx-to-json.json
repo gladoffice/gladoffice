@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Ouvrez votre classeur",
-      "text": "Appuyez sur **Ouvrir Tableur** sur cette page, puis choisissez Fichier › Ouvrir… ou déposez le fichier `.xlsx` dans la fenêtre, puis cliquez sur l’onglet de la feuille souhaitée. JSON contient une seule feuille, la feuille active."
+      "text": "Appuyez sur **Ouvrir Feuille de calcul** sur cette page, puis choisissez Fichier › Ouvrir… ou déposez le fichier `.xlsx` dans la fenêtre, puis cliquez sur l’onglet de la feuille souhaitée. JSON contient une seule feuille, la feuille active."
     },
     {
       "title": "Enregistrez en JSON",
-      "text": "Choisissez Fichier › Enregistrer sous… puis **JSON (.json)** dans la liste **Type**."
+      "text": "Choisissez Fichier › Enregistrer sous… puis **JSON (.json)** dans la liste **Type de fichier**."
     },
     {
       "title": "Confirmez et enregistrez",
@@ -60,7 +60,7 @@
     },
     {
       "q": "Puis-je modifier le JSON comme tableau puis le réenregistrer ?",
-      "a": "Oui. Ouvrez le `.json` avec Fichier › Ouvrir avec › Tableur ; il s’ouvre comme feuille, et Enregistrer réécrit du JSON."
+      "a": "Oui. Ouvrez le `.json` avec Fichier › Ouvrir avec › Feuille de calcul ; il s’ouvre comme feuille, et Enregistrer réécrit du JSON."
     },
     {
       "q": "Que signifie la boîte de dialogue avant l’enregistrement ?",

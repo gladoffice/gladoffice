@@ -11,15 +11,15 @@
   "steps": [
     {
       "title": "Ouvrez votre création",
-      "text": "Appuyez sur **Ouvrir Design** sur cette page, choisissez Fichier › Ouvrir et sélectionnez le fichier, puis allez à la page souhaitée."
+      "text": "Appuyez sur **Ouvrir Design** sur cette page, choisissez Fichier › Ouvrir… et sélectionnez le fichier, puis allez à la page souhaitée."
     },
     {
       "title": "Choisissez JPG",
-      "text": "Appuyez sur **Exporter**, puis choisissez **JPG**. Réglez Qualité sur 1x, 2x ou 3x, et Pages sur **Page actuelle** ou **Toutes**."
+      "text": "Appuyez sur **Exporter**, puis choisissez **JPG**. Réglez Qualité sur 1x, 2x ou 3x, et Pages sur **Page actuelle** ou **Tout**."
     },
     {
       "title": "Exportez",
-      "text": "Appuyez sur **Exporter** et choisissez l’emplacement. Une page produit un `.jpg` ; si Pages est réglé sur **Toutes**, les pages sont regroupées dans un ZIP."
+      "text": "Appuyez sur **Exporter** et choisissez l’emplacement. Une page produit un `.jpg` ; si Pages est réglé sur **Tout**, les pages sont regroupées dans un ZIP."
     }
   ],
   "kept": [
@@ -51,7 +51,7 @@
     },
     {
       "q": "Comment réduire le fichier ?",
-      "a": "Choisissez Qualité 1x, qui écrit la page à ses dimensions propres. Vous pouvez aussi réduire la création avec Fichier › Redimensionner la création avant l’exportation."
+      "a": "Choisissez Qualité 1x, qui écrit la page à ses dimensions propres. Vous pouvez aussi réduire la création avec Fichier › Redimensionner le design avant l’exportation."
     }
   ],
   "related": [

@@ -1,6 +1,6 @@
 {
   "title": "BMP-Datei: Bedeutung, Öffnen und Umwandeln | GladOffice",
-  "description": "BMP ist das Windows-Bitmapformat, meist unkomprimiert und groß. Erfahre mehr und öffne, bearbeite, speichere oder konvertiere BMP kostenlos im Browser.",
+  "description": "BMP ist das Windows-Bitmapformat, meist unkomprimiert und groß. Mehr erfahren und BMP gratis im Browser öffnen, bearbeiten, speichern oder konvertieren.",
   "h1": "BMP",
   "name": "Windows Bitmap",
   "lead": "BMP ist das einfache Bitmapformat von Windows. Es speichert meist jeden Pixel unkomprimiert. Die Dateien sind deshalb groß, aber leicht zu lesen.",
@@ -37,8 +37,8 @@
     {
       "h2": "Was die App Bild mit BMP macht",
       "paragraphs": [
-        "Die App Bild öffnet BMP mit dem eigenen Decoder des Browsers, den jeder aktuelle Browser besitzt. Du kannst sie wie jedes andere Bild bearbeiten. Speichern schreibt wieder BMP, und Datei › Speichern unter bietet **BMP-Bild (.bmp)** für jedes Bild an: siehe [PNG in BMP](convert/png-to-bmp) und [JPG in BMP](convert/jpg-to-bmp).",
-        "Die App Bild schreibt unkomprimierte 32-Bit-BMP mit Alphakanal. Transparenz und jeder Pixel bleiben erhalten, die Datei ist aber groß. Speichere als PNG, um dieselben Pixel in einer viel kleineren Datei zu erhalten."
+        "Die App Bild öffnet BMP mit dem eigenen Decoder des Browsers, den jeder aktuelle Browser besitzt. Sie können sie wie jedes andere Bild bearbeiten. Speichern schreibt wieder BMP, und Datei › Speichern unter… bietet **BMP-Bild (.bmp)** für jedes Bild an: siehe [PNG in BMP](convert/png-to-bmp) und [JPG in BMP](convert/jpg-to-bmp).",
+        "Die App Bild schreibt unkomprimierte 32-Bit-BMP mit Alphakanal. Transparenz und jeder Pixel bleiben erhalten, die Datei ist aber groß. Speichern Sie als PNG, um dieselben Pixel in einer viel kleineren Datei zu erhalten."
       ]
     }
   ],

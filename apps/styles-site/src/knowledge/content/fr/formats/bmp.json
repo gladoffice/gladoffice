@@ -37,7 +37,7 @@
     {
       "h2": "Ce que l’application Image fait avec BMP",
       "paragraphs": [
-        "L’application Image ouvre BMP avec le décodeur du navigateur, présent dans tous les navigateurs actuels, et vous pouvez le modifier comme toute autre image. Enregistrer réécrit un BMP, et Fichier › Enregistrer sous propose **Image BMP (.bmp)** pour toute image : voir [PNG en BMP](convert/png-to-bmp) et [JPG en BMP](convert/jpg-to-bmp).",
+        "L’application Image ouvre BMP avec le décodeur du navigateur, présent dans tous les navigateurs actuels, et vous pouvez le modifier comme toute autre image. Enregistrer réécrit un BMP, et Fichier › Enregistrer sous… propose **Image BMP (.bmp)** pour toute image : voir [PNG en BMP](convert/png-to-bmp) et [JPG en BMP](convert/jpg-to-bmp).",
         "Le BMP écrit par l’application Image est en 32 bits avec canal alpha, sans compression : il garde donc transparence et chaque pixel, mais reste gros. Enregistrez en PNG pour les mêmes pixels dans un fichier bien plus petit."
       ]
     }

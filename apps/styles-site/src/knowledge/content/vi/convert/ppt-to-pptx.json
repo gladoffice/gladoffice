@@ -1,6 +1,6 @@
 {
   "title": "Đổi PPT sang PPTX miễn phí, không tải lên | GladOffice",
-  "description": "Đổi tệp PowerPoint 97-2003 PPT cũ sang PPTX trong trình duyệt. Không cần PowerPoint, tải lên hay tài khoản. Mở PPT rồi Lưu thành PPTX. Hướng dẫn và giải đáp.",
+  "description": "Đổi PowerPoint 97-2003 PPT cũ sang PPTX trong trình duyệt. Không cần PowerPoint, tải lên hay tài khoản. Mở PPT rồi Lưu dưới dạng PPTX. Hướng dẫn và giải đáp.",
   "h1": "Đổi PPT sang PPTX",
   "lead": "Đưa bộ trang chiếu PowerPoint 97-2003 cũ sang định dạng hiện hành. GladOffice mở PPT bằng bộ chuyển đổi tích hợp rồi lưu thành PPTX.",
   "app": "slides",
@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Mở PPT",
-      "text": "Nhấn **Mở Bản trình bày** trên trang này, rồi chọn Tệp › Mở và chọn tệp. Bộ chuyển đổi văn phòng đổi tệp sang XML PowerPoint; lần đầu sẽ tải xuống khoảng 35 MB."
+      "text": "Nhấn **Mở Bản trình bày** trên trang này, rồi chọn Tệp › Mở… và chọn tệp. Bộ chuyển đổi văn phòng đổi tệp sang XML PowerPoint; lần đầu sẽ tải xuống khoảng 35 MB."
     },
     {
-      "title": "Lưu thành PPTX",
-      "text": "Chọn Tệp › Lưu thành. Trong danh sách Lưu dưới dạng, chọn `.pptx`."
+      "title": "Lưu dưới dạng PPTX",
+      "text": "Chọn Tệp › Lưu dưới dạng…. Trong danh sách Loại tệp, chọn `.pptx`."
     },
     {
       "title": "Chọn nơi lưu",
@@ -44,7 +44,7 @@
       "text": "Nếu trình chỉnh sửa nhập nội dung nào đó gần đúng, thanh phía trên các trang chiếu sẽ thông báo, còn **Chi tiết** liệt kê theo từng trang chiếu."
     },
     {
-      "text": "Lưu thành hiển thị cảnh báo rằng định dạng được chuyển đổi trước khi bạn xác nhận."
+      "text": "Lưu dưới dạng hiển thị cảnh báo rằng định dạng được chuyển đổi trước khi bạn xác nhận."
     }
   ],
   "sections": [

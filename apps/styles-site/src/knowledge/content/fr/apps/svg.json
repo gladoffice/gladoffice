@@ -13,7 +13,7 @@
   "glance": [
     {
       "label": "Modes",
-      "text": "**Création** pour le dessin, **Animer** pour la chronologie"
+      "text": "**Création** pour le dessin, **Animation** pour la chronologie"
     },
     {
       "label": "Nouveau dessin",
@@ -28,22 +28,22 @@
     {
       "glyph": "pen-tool",
       "title": "Formes, tracés et texte",
-      "text": "Dessinez rectangles, ellipses, lignes, polygones, tracés à la plume et texte, puis groupez-les. Modifiez les points d’un tracé avec Nœud, en points d’angle, lisses ou symétriques."
+      "text": "Dessinez rectangles, ellipses, lignes, polygones, tracés à la plume et texte, puis associez-les. Modifiez les points d’un tracé avec l’outil Nœuds, en points d’angle, lisses ou symétriques."
     },
     {
       "glyph": "squares-unite",
       "title": "Combinez les formes",
-      "text": "Union, Soustraire, Intersection et Exclure transforment au moins deux formes en un tracé, via le menu Édition ou les boutons à côté d’Aligner."
+      "text": "Union, Soustraction, Intersection et Exclusion transforment au moins deux formes en un tracé, via le menu Édition ou les boutons à côté du groupe Alignement et répartition."
     },
     {
       "glyph": "magnet",
       "title": "Magnétisme et repères",
-      "text": "Pendant un déplacement ou redimensionnement, bords et centres s’alignent sur les autres formes et le plan de travail, avec des repères. Maintenez Ctrl (⌘ sur Mac) pour placer librement. Affichage › Magnétisme le désactive."
+      "text": "Pendant un déplacement ou redimensionnement, bords et centres s’alignent sur les autres formes et le plan de travail, avec des repères. Maintenez Ctrl (⌘ sur Mac) pour placer librement. Affichage › Alignement magnétique le désactive."
     },
     {
       "glyph": "clock",
       "title": "Animation par images clés",
-      "text": "Dans Animer, une modification à la tête de lecture écrit une image clé. Position, rotation, échelle, opacité, couleurs de fond et de contour, épaisseur du trait, dessin des lignes et forme du tracé peuvent évoluer, chacun avec sa propre courbe d’accélération."
+      "text": "Dans Animation, une modification à la tête de lecture écrit une image clé. Position, rotation, échelle, opacité, couleurs de fond et de contour, épaisseur du trait, dessin des lignes et forme du tracé peuvent évoluer, chacun avec sa propre courbe d’accélération."
     },
     {
       "glyph": "bone",
@@ -58,7 +58,7 @@
     {
       "glyph": "file-json",
       "title": "Importation et exportation Lottie",
-      "text": "Exportez en JSON Lottie ou en `.lottie` (dotLottie) pour applications et sites web ; importez des animations avec Fichier › Importer Lottie…."
+      "text": "Exportez en JSON Lottie ou en `.lottie` (dotLottie) pour applications et sites web ; importez des animations avec Fichier › Importer un Lottie…."
     },
     {
       "glyph": "film",
@@ -73,7 +73,7 @@
     {
       "glyph": "image-plus",
       "title": "Placez des images",
-      "text": "Fichier › Importer une image…, une image déposée ou collée ajoute une image PNG, JPEG, WebP, GIF ou SVG. Elle est intégrée au dessin : le fichier reste unique."
+      "text": "Fichier › Placer une image…, une image déposée ou collée ajoute une image PNG, JPEG, WebP, GIF ou SVG. Elle est intégrée au dessin : le fichier reste unique."
     }
   ],
   "sections": [
@@ -112,7 +112,7 @@
     },
     {
       "q": "Pourquoi Vidéo et GIF sont-ils grisés dans Exporter ?",
-      "a": "Ils nécessitent du mouvement. Sans images clés, le dessin indique « Ajoutez une animation pour exporter en vidéo ou GIF. » Passez d’abord à Animer et modifiez un élément à un autre instant de la chronologie."
+      "a": "Ils nécessitent du mouvement. Sans images clés, le dessin indique « Ajoutez une animation pour exporter une vidéo ou un GIF. » Passez d’abord à Animation et modifiez un élément à un autre instant de la chronologie."
     }
   ],
   "related": [

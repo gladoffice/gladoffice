@@ -1,8 +1,8 @@
 {
   "title": "TIFF kostenlos im Browser in JPG umwandeln | GladOffice",
-  "description": "Wandle TIFF-Scans und Fotos auf deinem Gerät in JPG um, in jedem Browser. Größte Seite, wählbare Qualität, Transparenz auf Weiß. Kostenlos, ohne Konto.",
+  "description": "Wandeln Sie TIFF-Scans und Fotos lokal in JPG um, in jedem Browser. Größte Seite, wählbare Qualität, Transparenz auf Weiß. Kostenlos, ohne Konto.",
   "h1": "TIFF in JPG umwandeln",
-  "lead": "Wandle große TIFF-Scans und Fotos in JPG-Dateien zum Mailen und Hochladen um. GladOffice liest die TIFF selbst.",
+  "lead": "Wandeln Sie große TIFF-Scans und Fotos in JPG-Dateien zum Mailen und Hochladen um. GladOffice liest die TIFF selbst.",
   "app": "image",
   "why": {
     "h2": "Warum TIFF in JPG umwandeln?",
@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Die TIFF öffnen",
-      "text": "Drücke auf dieser Seite **Bild öffnen**, wähle Datei › Öffnen… und die `.tif`- oder `.tiff`-Datei. Wenn du GladOffice als App installiert hast, kannst du TIFF-Dateien auch aus dem Dateimanager deines Computers öffnen."
+      "text": "Drücken Sie auf dieser Seite **Bild öffnen**, wählen Sie Datei › Öffnen… und die `.tif`- oder `.tiff`-Datei. Wenn Sie GladOffice als App installiert haben, können Sie TIFF-Dateien auch aus dem Dateimanager Ihres Computers öffnen."
     },
     {
       "title": "Als JPEG speichern",
-      "text": "Wähle Datei › Speichern unter… und unter **Dateityp** **JPEG-Bild (.jpg)**. Der Dialog **Qualität** zeigt einen Regler von 1 bis 100 mit dem Startwert 90 sowie die resultierende Dateigröße. Drücke **OK** und wähle den Speicherort."
+      "text": "Wählen Sie Datei › Speichern unter… und unter **Dateityp** **JPEG-Bild (.jpg)**. Der Dialog **Qualität** zeigt einen Regler von 1 bis 100 mit dem Startwert 90 sowie die resultierende Dateigröße. Drücken Sie **OK** und wählen Sie den Speicherort."
     }
   ],
   "kept": [
@@ -53,7 +53,7 @@
     {
       "h2": "Gescannte Dokumente mit vielen Seiten",
       "paragraphs": [
-        "Die App Bild öffnet eine Seite einer mehrseitigen TIFF. Die App PDF akzeptiert ebenfalls TIFF-Dateien unter Start › Dateien kombinieren und erstellt aus jeder eine PDF-Seite, verwendet aber auch nur die größte Seite einer Datei."
+        "Die App Bild öffnet eine Seite einer mehrseitigen TIFF. Die App PDF akzeptiert ebenfalls TIFF-Dateien unter Start › Kombinieren und erstellt aus jeder eine PDF-Seite, verwendet aber auch nur die größte Seite einer Datei."
       ]
     }
   ],

@@ -1,25 +1,25 @@
 {
   "title": "Snímky PowerPoint do PNG zdarma, až 3× větší | GladOffice",
-  "description": "Ulož snímky PowerPoint PPTX jako PNG v prohlížeči při 1×, 2× či 3× velikosti a případně s průhledným pozadím. Zdarma, bez nahrávání a účtu.",
+  "description": "Uložte snímky PowerPoint PPTX jako PNG v prohlížeči při 1×, 2× či 3× velikosti a případně s průhledným pozadím. Zdarma, bez nahrávání a účtu.",
   "h1": "Převést snímky PowerPointu do PNG",
-  "lead": "Ulož jeden nebo všechny snímky prezentace jako ostré obrázky PNG.",
+  "lead": "Uložte jeden nebo všechny snímky prezentace jako ostré obrázky PNG.",
   "app": "slides",
   "why": {
     "h2": "Proč uložit snímky jako PNG",
-    "text": "PNG snímku vložíš do dokumentu, webu, chatu či příspěvku na sociální síti, kam prezentace vložit nejde. PNG je bezztrátové, takže text, čáry a grafy zůstanou ostré, a může zachovat průhlednost."
+    "text": "PNG snímku vložíte do dokumentu, webu, chatu či příspěvku na sociální síti, kam prezentace vložit nejde. PNG je bezztrátové, takže text, čáry a grafy zůstanou ostré, a může zachovat průhlednost."
   },
   "steps": [
     {
-      "title": "Otevři prezentaci a přejdi na snímek",
-      "text": "Na této stránce stiskni **Otevřít Prezentaci**, zvol Soubor › Otevřít a vyber prezentaci. Klikni na požadovaný snímek v panelu snímků."
+      "title": "Otevřete prezentaci a přejděte na snímek",
+      "text": "Na této stránce stiskněte **Otevřít Prezentaci**, zvolte Soubor › Otevřít… a vyberte prezentaci. Klikněte na požadovaný snímek v panelu snímků."
     },
     {
-      "title": "Vyber PNG a velikost",
-      "text": "Zvol Soubor › Exportovat návrh a vyber **PNG**. Nastav Kvalitu na 1×, 2× nebo 3×, Stránky na **Aktuální stránka** nebo **Všechny** a podle potřeby zaškrtni **Průhledné pozadí**."
+      "title": "Vyberte PNG a velikost",
+      "text": "Zvolte Soubor › Exportovat návrh a vyberte **PNG**. Nastavte Kvalitu na 1×, 2× nebo 3×, Stránky na **Aktuální stránka** nebo **Vše** a podle potřeby zaškrtněte **Průhledné pozadí**."
     },
     {
-      "title": "Exportuj",
-      "text": "Stiskni **Exportovat**. Jeden snímek vytvoří `.png`; všechny snímky vytvoří jeden ZIP s obrázky `.png`."
+      "title": "Exportujte",
+      "text": "Stiskněte **Exportovat**. Jeden snímek vytvoří `.png`; všechny snímky vytvoří jeden ZIP s obrázky `.png`."
     }
   ],
   "kept": [
@@ -38,7 +38,7 @@
       "text": "PNG je sloučený obrázek: text už nelze upravovat ani označovat."
     },
     {
-      "text": "Při volbě **Všechny** dostaneš snímky v jednom ZIP `deck-png.zip` obsahujícím `deck-01.png`, `deck-02.png` a tak dále."
+      "text": "Při volbě **Vše** dostanete snímky v jednom ZIP `deck-png.zip` obsahujícím `deck-01.png`, `deck-02.png` a tak dále."
     },
     {
       "text": "Animace se zobrazí v konečném stavu a videa jako nehybný snímek."
@@ -46,9 +46,9 @@
   ],
   "sections": [
     {
-      "h2": "Místo uložení snímek zkopíruj",
+      "h2": "Místo uložení snímek zkopírujte",
       "paragraphs": [
-        "Při vybraném PNG nebo JPG nabízí dialog Exportovat také **Kopírovat tuto stránku jako obrázek**. Vloží aktuální snímek do schránky, takže ho můžeš vložit do jiné aplikace bez ukládání souboru."
+        "Při vybraném PNG nebo JPG nabízí dialog Exportovat také **Zkopírovat tuto stránku jako obrázek**. Vloží aktuální snímek do schránky, takže ho můžete vložit do jiné aplikace bez ukládání souboru."
       ]
     }
   ],

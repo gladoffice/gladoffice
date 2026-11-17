@@ -14,8 +14,8 @@
       "text": "Bấm **Mở Tài liệu** trên trang này, rồi chọn Tệp › Mở… hoặc thả `.docx` vào cửa sổ."
     },
     {
-      "title": "Lưu thành Văn bản OpenDocument",
-      "text": "Chọn Tệp › Lưu thành…. Trong **Lưu dưới dạng**, chọn Văn bản OpenDocument (.odt). Hộp cho biết bộ chuyển đổi tài liệu ghi định dạng này."
+      "title": "Lưu dưới dạng Văn bản OpenDocument",
+      "text": "Chọn Tệp › Lưu dưới dạng…. Trong **Loại tệp**, chọn Văn bản OpenDocument (.odt). Hộp cho biết bộ chuyển đổi tài liệu ghi định dạng này."
     },
     {
       "title": "Chọn nơi lưu",
@@ -35,7 +35,7 @@
   ],
   "changes": [
     {
-      "text": "Một số định dạng có thể đổi như hộp Lưu thành đã nêu; bộ chuyển đổi chưa liệt kê những gì không được giữ."
+      "text": "Một số định dạng có thể đổi như hộp Lưu dưới dạng đã nêu; bộ chuyển đổi chưa liệt kê những gì không được giữ."
     },
     {
       "text": "Tệp Word cần mật khẩu để mở được lưu thành ODT không mật khẩu; ứng dụng thông báo điều đó."
@@ -44,14 +44,14 @@
       "text": "Macro trong DOCM không được ghi vào ODT."
     },
     {
-      "text": "Lịch sử hoàn tác và cuộc trò chuyện AI của thẻ kết thúc ở Lưu thành vì thẻ mở lại trên tệp mới."
+      "text": "Lịch sử hoàn tác và cuộc trò chuyện AI của thẻ kết thúc ở Lưu dưới dạng vì thẻ mở lại trên tệp mới."
     }
   ],
   "sections": [
     {
       "h2": "Khi không có Văn bản OpenDocument",
       "paragraphs": [
-        "Lưu thành chỉ liệt kê ODT, DOC và RTF khi bộ chuyển đổi chạy được trên trang. Nếu không thấy, bộ chuyển đổi không có trong bản GladOffice này hoặc không chạy được trong trình duyệt; DOCX, định dạng văn bản và xuất PDF vẫn hoạt động."
+        "Lưu dưới dạng chỉ liệt kê ODT, DOC và RTF khi bộ chuyển đổi chạy được trên trang. Nếu không thấy, bộ chuyển đổi không có trong bản GladOffice này hoặc không chạy được trong trình duyệt; DOCX, định dạng văn bản và xuất PDF vẫn hoạt động."
       ]
     }
   ],

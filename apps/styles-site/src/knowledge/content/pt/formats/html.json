@@ -50,14 +50,14 @@
           "text": "Arquivo › Exportar como Word… converte o layout da página em `.docx`: títulos, parágrafos, listas e tabelas viram conteúdo Word, e o que o Word não representa, como gradientes, vira imagem."
         },
         {
-          "text": "Arquivo › Imprimir imprime a página renderizada, e a caixa de diálogo de impressão do navegador pode salvá-la como PDF."
+          "text": "Arquivo › Imprimir… imprime a página renderizada, e a caixa de diálogo de impressão do navegador pode salvá-la como PDF."
         }
       ]
     },
     {
       "h2": "Outras formas de usar HTML no GladOffice",
       "paragraphs": [
-        "O [app Documento](apps/doc) abre HTML por Arquivo › Abrir com › Documento. Mantém a estrutura da página (títulos, parágrafos, listas, tabelas e imagens incorporadas) e omite estilos e scripts; salvar grava uma página HTML simples. O [app PDF](apps/pdf) adiciona HTML a um PDF, organizado em páginas sem executar scripts. O app [Site e app](apps/site) exporta seus designs como sites HTML."
+        "O [app Documento](apps/doc) abre HTML por Arquivo › Abrir com › Documento. Mantém a estrutura da página (títulos, parágrafos, listas, tabelas e imagens incorporadas) e omite estilos e scripts; salvar grava uma página HTML simples. O [app PDF](apps/pdf) adiciona HTML a um PDF, organizado em páginas sem executar scripts. O app [Site e aplicativo](apps/site) exporta seus designs como sites HTML."
       ]
     }
   ],

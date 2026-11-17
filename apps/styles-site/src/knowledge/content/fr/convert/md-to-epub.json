@@ -19,7 +19,7 @@
     },
     {
       "title": "Exportez en EPUB",
-      "text": "Choisissez Fichier › Exporter en EPUB."
+      "text": "Choisissez Fichier › Exporter au format EPUB."
     },
     {
       "title": "Choisissez l’emplacement",
@@ -68,7 +68,7 @@
   ],
   "faq": [
     {
-      "q": "Pourquoi Exporter en EPUB manque-t-il dans Fichier ?",
+      "q": "Pourquoi Exporter au format EPUB manque-t-il dans Fichier ?",
       "a": "Cette commande n’apparaît que pour les Markdown (`.md` ou `.markdown`). Pour un `.txt` écrit en Markdown, utilisez d’abord Fichier › Enregistrer sous… avec un nom en `.md`."
     }
   ],

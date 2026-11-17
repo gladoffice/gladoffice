@@ -58,7 +58,7 @@
     {
       "h2": "Wat de Afbeelding-app met JPG doet",
       "paragraphs": [
-        "De Afbeelding-app opent JPG met de eigen decoder van de browser. Bestand › Opslaan als JPEG vraagt om een kwaliteit van 1 tot 100 en toont de resulterende bestandsgrootte; het begint op 90. Gewoon Opslaan van een JPG behoudt de laatst gekozen kwaliteit daarvoor, of 92 als je er geen hebt gekozen. JPEG heeft geen transparantie, dus transparante gebieden worden op wit opgeslagen.",
+        "De Afbeelding-app opent JPG met de eigen decoder van de browser. Bestand › Opslaan als… JPEG vraagt om een kwaliteit van 1 tot 100 en toont de resulterende bestandsgrootte; het begint op 90. Gewoon Opslaan van een JPG behoudt de laatst gekozen kwaliteit daarvoor, of 92 als je er geen hebt gekozen. JPEG heeft geen transparantie, dus transparante gebieden worden op wit opgeslagen.",
         "Als je een gewijzigde afbeelding opslaat, worden alleen de pixels geschreven: EXIF-gegevens zoals datum, camera en locatie worden verwijderd. Als je de afbeelding niet hebt gewijzigd, behoudt Opslaan het oorspronkelijke bestand."
       ]
     }

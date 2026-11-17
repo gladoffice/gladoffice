@@ -13,7 +13,7 @@
   "glance": [
     {
       "label": "Mengedit acara atau kenalan",
-      "text": "Tidak. Aplikasi Kalendar & Kenalan ialah pemapar."
+      "text": "Tidak. Aplikasi Kalendar & kenalan ialah pemapar."
     },
     {
       "label": "Dipaparkan daripada kalendar",
@@ -38,7 +38,7 @@
     {
       "glyph": "repeat",
       "title": "Acara berulang",
-      "text": "Peraturan harian, mingguan, bulanan dan tahunan ditulis, seperti \"Setiap 2 minggu pada hari Isnin\", dan dilukis pada setiap hari berkenaan dalam paparan bulan. Tarikh yang dilangkau dan dipindahkan dipatuhi."
+      "text": "Peraturan harian, mingguan, bulanan dan tahunan ditulis, seperti \"Setiap 2 minggu pada Isnin\", dan dilukis pada setiap hari berkenaan dalam paparan bulan. Tarikh yang dilangkau dan dipindahkan dipatuhi."
     },
     {
       "glyph": "globe",
@@ -63,19 +63,19 @@
     {
       "glyph": "file-spreadsheet",
       "title": "Eksport ke CSV",
-      "text": "Fail › Simpan Sebagai menulis CSV UTF-8 dengan baris pengepala dalam bahasa anda dan satu baris setiap acara atau kenalan, sedia untuk mana-mana program hamparan."
+      "text": "Fail › Simpan Sebagai… menulis CSV UTF-8 dengan baris pengepala dalam bahasa anda dan satu baris setiap acara atau kenalan, sedia untuk mana-mana program hamparan."
     },
     {
       "glyph": "table",
       "title": "Eksport ke Excel",
-      "text": "Fail › Simpan Sebagai › Buku Kerja Excel (.xlsx) menulis baris yang sama ke satu helaian dengan pengepala tebal."
+      "text": "Fail › Simpan Sebagai… › Buku Kerja Excel (.xlsx) menulis baris yang sama ke satu helaian dengan pengepala tebal."
     }
   ],
   "sections": [
     {
       "h2": "Menyimpan dan mengeksport",
       "paragraphs": [
-        "Acara mendapat lajur Tajuk, Mula, Tamat, Sepanjang hari, Lokasi, Keterangan dan Ulangan. Kenalan mendapat Nama, Organisasi, Jawatan, Telefon, E-mel, Alamat, Hari lahir dan Nota; beberapa telefon atau e-mel berkongsi satu sel, dipisahkan oleh koma bertitik."
+        "Acara mendapat lajur Tajuk, Mula, Tamat, Sepanjang hari, Lokasi, Penerangan dan Berulang. Kenalan mendapat Nama, Organisasi, Jawatan, Telefon, Email, Alamat, Hari lahir dan Nota; beberapa telefon atau e-mel berkongsi satu sel, dipisahkan oleh koma bertitik."
       ]
     },
     {
@@ -103,7 +103,7 @@
     },
     {
       "q": "Bagaimanakah acara berulang dieksport?",
-      "a": "Sebagai satu baris. Lajur Ulangan mengandungi peraturan dalam perkataan, contohnya \"Setiap minggu pada hari Isnin, 10 kali\". Tarikh individu tidak disenaraikan satu demi satu."
+      "a": "Sebagai satu baris. Lajur Berulang mengandungi peraturan dalam perkataan, contohnya \"Setiap minggu pada Isnin, 10 kali\". Tarikh individu tidak disenaraikan satu demi satu."
     },
     {
       "q": "Mengapa nombor telefon bermula dengan apostrof dalam CSV?",

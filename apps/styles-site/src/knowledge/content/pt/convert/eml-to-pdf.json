@@ -15,7 +15,7 @@
     },
     {
       "title": "Salve como PDF",
-      "text": "Escolha Arquivo › Salvar como e selecione **Documento PDF (.pdf)**. O gravador de PDF só é carregado nesse momento."
+      "text": "Escolha Arquivo › Salvar Como… e selecione **Documento PDF (.pdf)**. O gravador de PDF só é carregado nesse momento."
     },
     {
       "title": "Salve também os anexos",
@@ -60,7 +60,7 @@
     },
     {
       "q": "Posso transformar vários e-mails em um único PDF?",
-      "a": "Não em uma etapa. Salve cada mensagem como PDF e junte-as com Página inicial › Criar › Combinar arquivos no [app PDF](apps/pdf)."
+      "a": "Não em uma etapa. Salve cada mensagem como PDF e junte-as com Página Inicial › Criar › Combinar no [app PDF](apps/pdf)."
     }
   ],
   "related": [

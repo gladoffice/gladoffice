@@ -44,7 +44,7 @@
           "text": "WOFF2 com transformação opcional `hmtx` ou coleção de fontes não pode abrir."
         },
         {
-          "text": "A gravação usa o gravador WOFF2 e compressor Brotli próprios do GladOffice, carregados apenas em Salvar como WOFF2. Armazena todas as tabelas sem transformação, então os arquivos são válidos, mas maiores que os do codificador Google."
+          "text": "A gravação usa o gravador WOFF2 e compressor Brotli próprios do GladOffice, carregados apenas em Salvar Como WOFF2. Armazena todas as tabelas sem transformação, então os arquivos são válidos, mas maiores que os do codificador Google."
         }
       ]
     }

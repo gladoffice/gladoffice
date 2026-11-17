@@ -11,15 +11,15 @@
   "steps": [
     {
       "title": "Mở PNG",
-      "text": "Bấm **Mở Ảnh** trên trang này, rồi chọn Tệp › Mở… và chọn `.png`. Tệp mở thành một lớp tên **Nền**."
+      "text": "Bấm **Mở Hình ảnh** trên trang này, rồi chọn Tệp › Mở… và chọn `.png`. Tệp mở thành một lớp tên **Nền**."
     },
     {
       "title": "Thêm ảnh thành lớp",
-      "text": "Để ghép ảnh, dùng **Thêm ảnh thành lớp** trong danh sách lớp. Mỗi ảnh thành lớp riêng, căn giữa và thu vừa. Đổi tên, thứ tự, độ mờ đục tùy ý."
+      "text": "Để ghép ảnh, dùng **Thêm hình ảnh làm lớp** trong danh sách lớp. Mỗi ảnh thành lớp riêng, căn giữa và thu vừa. Đổi tên, thứ tự, độ mờ đục tùy ý."
     },
     {
-      "title": "Lưu thành PSD",
-      "text": "Chọn Tệp › Lưu thành…, chọn **Ảnh Photoshop có lớp (.psd)** trong **Lưu dưới dạng** rồi chọn nơi lưu."
+      "title": "Lưu dưới dạng PSD",
+      "text": "Chọn Tệp › Lưu dưới dạng…, chọn **Hình ảnh Photoshop có lớp (.psd)** trong **Loại tệp** rồi chọn nơi lưu."
     }
   ],
   "kept": [
@@ -51,7 +51,7 @@
     {
       "h2": "Mở PSD ở nơi khác",
       "paragraphs": [
-        "PSD được ghi bằng ag-psd, thư viện PSD nguồn mở; ứng dụng Ảnh đọc lại cùng lớp. Mỗi lớp phủ toàn ảnh ở độ lệch 0 nên giữ vị trí trong mọi chương trình đọc lớp PSD."
+        "PSD được ghi bằng ag-psd, thư viện PSD nguồn mở; ứng dụng Hình ảnh đọc lại cùng lớp. Mỗi lớp phủ toàn ảnh ở độ lệch 0 nên giữ vị trí trong mọi chương trình đọc lớp PSD."
       ]
     }
   ],
@@ -64,8 +64,8 @@
   ],
   "faq": [
     {
-      "q": "Ứng dụng Ảnh có tách ảnh thành lớp không?",
-      "a": "Không. PNG phẳng vẫn một lớp. Bạn có thể chép vùng chọn thành lớp riêng bằng **Tạo lớp bằng sao chép** trước lưu."
+      "q": "Ứng dụng Hình ảnh có tách ảnh thành lớp không?",
+      "a": "Không. PNG phẳng vẫn một lớp. Bạn có thể chép vùng chọn thành lớp riêng bằng **Lớp từ bản sao** trước lưu."
     }
   ]
 }

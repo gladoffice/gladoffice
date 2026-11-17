@@ -1,6 +1,6 @@
 {
   "title": "Konversi WebM ke GIF gratis di browser tanpa unggah | GladOffice",
-  "description": "Ubah rekaman layar atau browser WebM ke GIF berulang di perangkatmu. 15 bingkai per detik, lebar hingga 480 px. Gratis, tanpa unggah atau akun.",
+  "description": "Ubah rekaman layar atau browser WebM ke GIF berulang di perangkat Anda. 15 bingkai per detik, lebar hingga 480 px. Gratis, tanpa unggah atau akun.",
   "h1": "Konversi WebM ke GIF",
   "lead": "Ubah rekaman WebM menjadi GIF yang tampil langsung di mana pun gambar dapat ditampilkan.",
   "app": "video",
@@ -10,8 +10,8 @@
   },
   "steps": [
     {
-      "title": "Buka video kamu",
-      "text": "Tekan **Buka Video** di halaman ini lalu pilih berkas `.webm` kamu."
+      "title": "Buka video Anda",
+      "text": "Tekan **Buka Video** di halaman ini lalu pilih berkas `.webm` Anda."
     },
     {
       "title": "Tunggu pengukuran rekaman",
@@ -19,16 +19,16 @@
     },
     {
       "title": "Tandai bagian",
-      "text": "Tekan **Atur awal** dan **Atur akhir** untuk mengapit detik yang kamu inginkan dalam GIF."
+      "text": "Tekan **Tetapkan awal** dan **Tetapkan akhir** untuk mengapit detik yang Anda inginkan dalam GIF."
     },
     {
       "title": "Simpan sebagai GIF",
-      "text": "Pilih Berkas › Simpan Sebagai, pilih **GIF Animasi (.gif)** pada Simpan sebagai tipe, lalu pilih lokasi penyimpanan."
+      "text": "Pilih File › Simpan Sebagai…, pilih **GIF Animasi (.gif)** pada Simpan sebagai jenis, lalu pilih lokasi penyimpanan."
     }
   ],
   "kept": [
     {
-      "text": "Bagian yang kamu tandai, satu bingkai setiap 1/15 detik."
+      "text": "Bagian yang Anda tandai, satu bingkai setiap 1/15 detik."
     },
     {
       "text": "Waktu sebenarnya, bahkan jika laju bingkai rekaman bervariasi: bingkai diambil berdasarkan waktu, bukan dihitung."
@@ -55,7 +55,7 @@
     {
       "h2": "GIF atau MP4",
       "paragraphs": [
-        "GIF lebih besar daripada klip yang sama dalam bentuk video dan tidak memiliki suara. Jika tempat kamu berbagi menerima video, [WebM ke MP4](convert/webm-to-mp4) menghasilkan berkas yang lebih kecil. Pilih GIF untuk perulangan pendek tanpa suara yang harus tampil sebagai gambar."
+        "GIF lebih besar daripada klip yang sama dalam bentuk video dan tidak memiliki suara. Jika tempat Anda berbagi menerima video, [WebM ke MP4](convert/webm-to-mp4) menghasilkan berkas yang lebih kecil. Pilih GIF untuk perulangan pendek tanpa suara yang harus tampil sebagai gambar."
       ]
     }
   ],

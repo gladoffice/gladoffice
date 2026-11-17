@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Abre tu presentación",
-      "text": "Pulsa **Abrir Presentación** en esta página, elige Archivo › Abrir y selecciona el `.pptx`. Se abre en el editor, donde aún puedes cambiarlo."
+      "text": "Pulsa **Abrir Presentación** en esta página, elige Archivo › Abrir… y selecciona el `.pptx`. Se abre en el editor, donde aún puedes cambiarlo."
     },
     {
       "title": "Elige PDF",
@@ -54,7 +54,7 @@
     {
       "h2": "Varias presentaciones en un PDF",
       "paragraphs": [
-        "La [aplicación PDF](apps/pdf) crea un PDF desde varios archivos a la vez. Elige Inicio › Crear › Combinar archivos y añade presentaciones `.pptx`, `.ppt` u `.odp`, junto a Word, imágenes u otros PDF. Cada presentación se convierte con la misma exportación anterior."
+        "La [aplicación PDF](apps/pdf) crea un PDF desde varios archivos a la vez. Elige Inicio › Crear › Combinar y añade presentaciones `.pptx`, `.ppt` u `.odp`, junto a Word, imágenes u otros PDF. Cada presentación se convierte con la misma exportación anterior."
       ]
     },
     {

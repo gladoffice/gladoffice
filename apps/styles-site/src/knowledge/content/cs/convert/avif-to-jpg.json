@@ -1,8 +1,8 @@
 {
   "title": "AVIF na JPG zdarma, bez nahrávání | GladOffice",
-  "description": "Převeď AVIF na JPG pro každý program na vlastním zařízení. Zdarma, bez účtu. Které prohlížeče otevřou AVIF, co se stane s HDR a průhledností.",
+  "description": "Převeďte AVIF na JPG pro každý program na vlastním zařízení. Zdarma, bez účtu. Které prohlížeče otevřou AVIF, co se stane s HDR a průhledností.",
   "h1": "Převod AVIF na JPG",
-  "lead": "AVIF je novější formát obrázků, který mnoho programů stále neotevře. Převeď jej na JPG.",
+  "lead": "AVIF je novější formát obrázků, který mnoho programů stále neotevře. Převeďte jej na JPG.",
   "app": "image",
   "why": {
     "h2": "Proč převádět AVIF na JPG",
@@ -10,12 +10,12 @@
   },
   "steps": [
     {
-      "title": "Otevři soubor AVIF",
-      "text": "Stiskni **Otevřít Obrázek** na této stránce, zvol Soubor › Otevřít… a vyber `.avif`. Dekóduje jej tvůj prohlížeč."
+      "title": "Otevřete soubor AVIF",
+      "text": "Stiskněte **Otevřít Obrázek** na této stránce, zvolte Soubor › Otevřít… a vyberte `.avif`. Dekóduje jej váš prohlížeč."
     },
     {
-      "title": "Ulož jako JPEG",
-      "text": "Zvol Soubor › Uložit jako… a v **Uložit jako typ** vyber **Obrázek JPEG (.jpg)**. Dialog **Kvalita** ukáže posuvník od 1 do 100, začínající na 90, a výslednou velikost. Stiskni **OK** a vyber místo uložení."
+      "title": "Uložte jako JPEG",
+      "text": "Zvolte Soubor › Uložit jako… a v **Uložit jako typ** vyberte **Obrázek JPEG (.jpg)**. Dialog **Kvalita** ukáže posuvník od 1 do 100, začínající na 90, a výslednou velikost. Stiskněte **OK** a vyberte místo uložení."
     }
   ],
   "kept": [
@@ -47,7 +47,7 @@
     {
       "h2": "Které prohlížeče otevřou AVIF",
       "paragraphs": [
-        "Aplikace Obrázek čte AVIF dekodérem prohlížeče a žádný vlastní nedodává. Aktuální Chrome, Edge, Firefox a Safari AVIF dekódují. Ve starším prohlížeči bez podpory se soubor neotevře; aktualizuj jej nebo použij jiný.",
+        "Aplikace Obrázek čte AVIF dekodérem prohlížeče a žádný vlastní nedodává. Aktuální Chrome, Edge, Firefox a Safari AVIF dekódují. Ve starším prohlížeči bez podpory se soubor neotevře; aktualizujte jej nebo použijte jiný.",
         "Zápis AVIF je jiný: GladOffice má vlastní kodér AVIF, takže ukládání funguje v každém prohlížeči. Viz [JPG na AVIF](convert/jpg-to-avif)."
       ]
     }

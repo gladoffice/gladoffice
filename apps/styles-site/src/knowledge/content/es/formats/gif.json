@@ -55,7 +55,7 @@
     {
       "h2": "Qué hace Imagen con GIF",
       "paragraphs": [
-        "Un GIF estático se abre como imagen. Uno animado se abre con una capa por fotograma, el primero abajo; cada capa es la imagen completa tal como se ve en ese fotograma. No se conservan retardos ni repeticiones. Archivo › Exportar fotogramas… guarda las capas como `frame-001.png`, `frame-002.png`, etc., en un ZIP.",
+        "Un GIF estático se abre como imagen. Uno animado se abre con una capa por fotograma, el primero abajo; cada capa es la imagen completa tal como se ve en ese fotograma. No se conservan retardos ni repeticiones. Archivo › Exportar capas como imágenes guarda las capas como `frame-001.png`, `frame-002.png`, etc., en un ZIP.",
         "Guardar como GIF convierte las capas en fotogramas. Una capa visible crea una imagen estática. Varias crean una animación, con un fotograma por capa de abajo arriba, cada uno dibujado sobre los anteriores, separados por 100 ms y en bucle infinito. Cada fotograma tiene su paleta de hasta 256 colores; cada píxel es transparente u opaco."
       ]
     }

@@ -28,7 +28,7 @@
     {
       "glyph": "scissors",
       "title": "Potong, salin, tampal dan pangkas",
-      "text": "Seret pada trek untuk memilih tempoh masa. Potong, Salin, Tampal, Padam, Pangkas (kekalkan pilihan sahaja), Pisah pada kursor dan Senyapkan berfungsi padanya, dan setiap suntingan boleh dibuat asal."
+      "text": "Seret pada trek untuk memilih tempoh masa. Potong, Salin, Tampal, Padam, Pangkas (kekalkan pilihan sahaja), Pisahkan pada kursor dan Senyap berfungsi padanya, dan setiap suntingan boleh dibuat asal."
     },
     {
       "glyph": "audio-lines",
@@ -42,8 +42,8 @@
     },
     {
       "glyph": "volume-2",
-      "title": "Padankan kelantangan",
-      "text": "Laraskan rakaman kepada sasaran kelantangan dalam LUFS, dari -36 hingga -6, diukur dengan penapisan ambang ITU-R BS.1770. Sasaran lalai ialah -16 LUFS."
+      "title": "Padankan kenyaringan",
+      "text": "Laraskan rakaman kepada sasaran kenyaringan dalam LUFS, dari -36 hingga -6, diukur dengan penapisan ambang ITU-R BS.1770. Sasaran lalai ialah -16 LUFS."
     },
     {
       "glyph": "eraser",
@@ -63,17 +63,17 @@
     {
       "glyph": "layers",
       "title": "Trek dan perendahan automatik",
-      "text": "Tambah trek, import audio ke dalam trek dan tetapkan kelantangan, bisu dan solo setiap trek. Perendahan automatik merendahkan trek lain apabila trek suara berbunyi, dengan jumlah, masa serangan dan pelepasan."
+      "text": "Tambah trek, import audio ke dalam trek dan tetapkan kelantangan, redam dan solo setiap trek. Perendahan automatik merendahkan trek lain apabila trek suara berbunyi, dengan jumlah, masa serangan dan pelepasan."
     },
     {
       "glyph": "combine",
-      "title": "Sambung fail",
-      "text": "Sambung menambah fail bunyi lain selepas hujung trek. Fail dengan kadar sampel berbeza disampel semula kepada kadar dokumen."
+      "title": "Gabungkan fail",
+      "text": "Arahan Gabungkan menambah fail bunyi lain selepas hujung trek. Fail dengan kadar sampel berbeza disampel semula kepada kadar dokumen."
     },
     {
       "glyph": "arrow-right-left",
       "title": "Tukar antara format",
-      "text": "Buka fail dan pilih Fail › Simpan Sebagai untuk menulisnya sebagai WAV, FLAC, MP3, M4A atau Ogg Opus."
+      "text": "Buka fail dan pilih Fail › Simpan Sebagai… untuk menulisnya sebagai WAV, FLAC, MP3, M4A atau Ogg Opus."
     }
   ],
   "sections": [

@@ -1,8 +1,8 @@
 {
   "title": "7z kostenlos in ZIP umwandeln, ohne Upload | GladOffice",
-  "description": "Wandle 7z-Archive auf deinem Gerät ohne 7-Zip in ZIP um. Dateien, Ordner und Datum bleiben erhalten. Kostenlos, ohne Upload und Konto. Schritte und Grenzen.",
+  "description": "Wandeln Sie 7z-Archive lokal ohne 7-Zip in ZIP um. Dateien, Ordner und Datum bleiben erhalten. Gratis, ohne Upload oder Konto. Schritte und Grenzen.",
   "h1": "7z in ZIP umwandeln",
-  "lead": "Wandle ein 7z-Archiv in eine ZIP-Datei um, die sich mit den Bordmitteln der meisten Computer öffnen lässt.",
+  "lead": "Wandeln Sie ein 7z-Archiv in eine ZIP-Datei um, die sich mit den Bordmitteln der meisten Computer öffnen lässt.",
   "app": "archive",
   "why": {
     "h2": "Warum 7z in ZIP umwandeln",
@@ -11,15 +11,15 @@
   "steps": [
     {
       "title": "7z auswählen",
-      "text": "Klicke auf dieser Seite auf **Archiv öffnen** und wähle die `.7z`-Datei aus, oder ziehe sie auf das GladOffice-Fenster. Ihre Dateien erscheinen als Baumstruktur."
+      "text": "Klicken Sie auf dieser Seite auf **Archiv öffnen** und wählen Sie die `.7z`-Datei aus, oder ziehen Sie sie auf das GladOffice-Fenster. Ihre Dateien erscheinen als Baumstruktur."
     },
     {
       "title": "Als ZIP speichern",
-      "text": "Wähle Datei › Speichern unter und **ZIP-Archiv (.zip)**."
+      "text": "Wählen Sie Datei › Speichern unter… und **ZIP-Archiv (.zip)**."
     },
     {
       "title": "Speicherort wählen",
-      "text": "Speichere die ZIP-Datei. Sie erhält den Namen des 7z-Archivs; dieses bleibt geöffnet und unverändert."
+      "text": "Speichern Sie die ZIP-Datei. Sie erhält den Namen des 7z-Archivs; dieses bleibt geöffnet und unverändert."
     }
   ],
   "kept": [
@@ -58,7 +58,7 @@
   "faq": [
     {
       "q": "Warum ist die Umwandlung fehlgeschlagen?",
-      "a": "Für die ZIP-Datei muss jede Datei entpackt werden. Eine Datei mit einer von GladOffice nicht unterstützten Kompressionsmethode (PPMd, BZip2, BCJ2) oder eine als **Zu groß zum Entpacken** markierte Datei stoppt den Vorgang. Die anderen Dateien kannst du weiterhin extrahieren."
+      "a": "Für die ZIP-Datei muss jede Datei entpackt werden. Eine Datei mit einer von GladOffice nicht unterstützten Kompressionsmethode (PPMd, BZip2, BCJ2) oder eine als **Zu groß zum Entpacken** markierte Datei stoppt den Vorgang. Die anderen Dateien können Sie weiterhin extrahieren."
     }
   ],
   "related": [

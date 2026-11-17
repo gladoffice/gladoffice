@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Je tekstbestand openen",
-      "text": "Sleep het `.txt`-bestand op het GladOffice-venster of kies Bestand › Openen…. Het opent in de Code & tekst-app."
+      "text": "Sleep het `.txt`-bestand op het GladOffice-venster of kies Bestand › Openen…. Het opent in de Code en tekst-app."
     },
     {
       "title": "Openen in de Document-app",

@@ -13,7 +13,7 @@
   "glance": [
     {
       "label": "Esporta",
-      "text": "PNG, JPG, PDF, SVG, HTML, video (MP4 o WebM), GIF animata, PowerPoint (`.pptx`) e Word (`.docx`), da File › Esporta progetto o dal pulsante **Esporta**"
+      "text": "PNG, JPG, PDF, SVG, HTML, video (MP4 o WebM), GIF animata, PowerPoint (`.pptx`) e Word (`.docx`), da File › Esporta design o dal pulsante **Esporta**"
     },
     {
       "label": "Dimensioni immagine",
@@ -21,7 +21,7 @@
     },
     {
       "label": "Modelli",
-      "text": "Modelli pronti per post social, storie, volantini, poster, CV, loghi, inviti, biglietti e altro; la scheda Grafica nella Home ne mostra il numero"
+      "text": "Modelli pronti per post social, storie, volantini, poster, CV, loghi, inviti, biglietti e altro; la scheda Design nella Home ne mostra il numero"
     }
   ],
   "features": [
@@ -33,7 +33,7 @@
     {
       "glyph": "scaling",
       "title": "Ridimensiona come vuoi",
-      "text": "File › Ridimensiona progetto trasforma una pagina in un altro formato, ad esempio un post quadrato in una storia."
+      "text": "File › Ridimensiona design trasforma una pagina in un altro formato, ad esempio un post quadrato in una storia."
     },
     {
       "glyph": "table",

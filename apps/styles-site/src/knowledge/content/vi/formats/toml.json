@@ -31,13 +31,13 @@
       ]
     },
     {
-      "h2": "Mã & Văn bản xử lý TOML như thế nào",
+      "h2": "Mã và văn bản xử lý TOML như thế nào",
       "list": [
         {
           "text": "Mở và sửa tệp dưới dạng văn bản thuần, không tô màu cú pháp."
         },
         {
-          "text": "Tệp › Lưu thành… chuyển sang JSON, YAML hoặc XML. Bộ phân tích TOML chỉ được tải khi chuyển đổi; tệp không phân tích được sẽ không được ghi và thanh trạng thái hiển thị thông báo."
+          "text": "Tệp › Lưu dưới dạng… chuyển sang JSON, YAML hoặc XML. Bộ phân tích TOML chỉ được tải khi chuyển đổi; tệp không phân tích được sẽ không được ghi và thanh trạng thái hiển thị thông báo."
         },
         {
           "text": "Có thể lưu tệp JSON và YAML thành TOML khi cấp cao nhất chứa một đối tượng. Giá trị null bị bỏ vì TOML không lưu được."

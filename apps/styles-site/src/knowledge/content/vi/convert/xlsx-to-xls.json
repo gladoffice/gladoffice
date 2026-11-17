@@ -14,8 +14,8 @@
       "text": "Nhấn **Mở Bảng tính** trên trang này, rồi chọn Tệp › Mở… hoặc thả tệp `.xlsx` vào cửa sổ."
     },
     {
-      "title": "Chọn XLS trong Lưu thành",
-      "text": "Chọn Tệp › Lưu thành…. Trong danh sách **Lưu dưới dạng**, chọn Sổ làm việc Excel 97–2003 (.xls)."
+      "title": "Chọn XLS trong Lưu dưới dạng",
+      "text": "Chọn Tệp › Lưu dưới dạng…. Trong danh sách **Loại tệp**, chọn Sổ làm việc Excel 97–2003 (.xls)."
     },
     {
       "title": "Lưu tệp",
@@ -41,7 +41,7 @@
       "text": "Các hàm thêm từ Excel 2007 trở đi, như mảng động, không hoạt động trong phiên bản Excel cũ."
     },
     {
-      "text": "Một số định dạng có thể thay đổi; hộp thoại Lưu thành lưu ý bộ chuyển đổi tài liệu ghi định dạng này."
+      "text": "Một số định dạng có thể thay đổi; hộp thoại Lưu dưới dạng lưu ý bộ chuyển đổi tài liệu ghi định dạng này."
     },
     {
       "text": "Bộ chuyển đổi chưa liệt kê những gì không chuyển được."
@@ -56,7 +56,7 @@
   ],
   "faq": [
     {
-      "q": "Vì sao danh sách Lưu thành không có XLS?",
+      "q": "Vì sao danh sách Lưu dưới dạng không có XLS?",
       "a": "Ứng dụng chỉ cung cấp `.xls` khi bộ chuyển đổi tài liệu ghi được định dạng này trên trang. Ứng dụng hỏi bộ chuyển đổi lúc mở sổ làm việc, trong tối đa 5 giây."
     }
   ]

@@ -1,6 +1,6 @@
 {
   "title": "GLAD-Datei: Das GladOffice-Designformat erklärt | GladOffice",
-  "description": "Eine .glad-Datei ist ein GladOffice-Design, eine Präsentation, Website oder App. Öffne sie kostenlos im Browser und exportiere PNG, PDF, PPTX oder HTML.",
+  "description": "Eine .glad-Datei ist ein GladOffice-Design, eine Präsentation, Website oder App. Öffnen Sie sie gratis im Browser und exportieren Sie PNG, PDF, PPTX oder HTML.",
   "h1": "GLAD",
   "name": "GladOffice-Designdokument",
   "lead": "GLAD ist das Dateiformat der GladOffice-Apps Design, Präsentation, Website & App und Video. Eine `.glad`-Datei enthält ein vollständiges Design, eine Präsentation, Website, einen Satz App-Bildschirme oder ein Video.",
@@ -34,7 +34,7 @@
     {
       "h2": "Was eine GLAD-Datei ist",
       "paragraphs": [
-        "Eine `.glad`-Datei ist das verlustfreie Format der GladOffice-Zeichenflächen-Apps. Sie bewahrt alles, was der Editor kann: jede Seite, jedes Element, Textformat, jede Animation, jeden Übergang, jede Vortragsnotiz und Einstellung. PowerPoint, PNG oder HTML sind Exporte daraus; die `.glad`-Datei ist deine bearbeitbare Arbeitsdatei.",
+        "Eine `.glad`-Datei ist das verlustfreie Format der GladOffice-Zeichenflächen-Apps. Sie bewahrt alles, was der Editor kann: jede Seite, jedes Element, Textformat, jede Animation, jeden Übergang, jede Vortragsnotiz und Einstellung. PowerPoint, PNG oder HTML sind Exporte daraus; die `.glad`-Datei ist Ihre bearbeitbare Arbeitsdatei.",
         "Ihr `kind` gibt den Dokumenttyp und damit die öffnende App an: `deck` öffnet sich in der [App Präsentation](apps/slides), `design`, `site` und `app` in der [App Design](apps/design), wo Websites und App-Bildschirme unter [Website & App](apps/site) laufen."
       ]
     },
@@ -90,7 +90,7 @@
         "cells": [
           "Ja",
           "GladOffice",
-          "Deine Arbeitsdatei"
+          "Ihre Arbeitsdatei"
         ]
       },
       {
@@ -126,7 +126,7 @@
     },
     {
       "q": "Kann ich eine .glad-Datei in .json umbenennen?",
-      "a": "Du kannst sie als JSON lesen, aber GladOffice speichert kein Design unter einer anderen Erweiterung, denn Umbenennen ist keine Umwandlung."
+      "a": "Sie können sie als JSON lesen, aber GladOffice speichert kein Design unter einer anderen Erweiterung, denn Umbenennen ist keine Umwandlung."
     }
   ],
   "related": [

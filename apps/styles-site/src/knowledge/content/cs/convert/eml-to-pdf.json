@@ -1,8 +1,8 @@
 {
   "title": "EML na PDF zdarma, bez nahrávání | GladOffice",
-  "description": "Ulož e-mail EML jako PDF s předmětem, záhlavím, názvy příloh a textem. Na tvém zařízení, se skutečným prohledávatelným textem. Zdarma, bez nahrávání.",
+  "description": "Uložte e-mail EML jako PDF s předmětem, záhlavím, názvy příloh a textem. Na vašem zařízení, se skutečným prohledávatelným textem. Zdarma, bez nahrávání.",
   "h1": "Převod EML na PDF",
-  "lead": "Převeď uložený e-mail na PDF k archivaci, tisku či přeposlání.",
+  "lead": "Převeďte uložený e-mail na PDF k archivaci, tisku či přeposlání.",
   "app": "email",
   "why": {
     "h2": "Proč převádět EML na PDF",
@@ -10,21 +10,21 @@
   },
   "steps": [
     {
-      "title": "Otevři EML",
-      "text": "Stiskni **Otevřít E-mail** na této stránce a vyber `.eml`. Zpráva se otevře se záhlavím, tělem a přílohami."
+      "title": "Otevřete EML",
+      "text": "Stiskněte **Otevřít E-mail** na této stránce a vyberte `.eml`. Zpráva se otevře se záhlavím, tělem a přílohami."
     },
     {
-      "title": "Ulož jako PDF",
-      "text": "Zvol Soubor › Uložit jako a vyber **Dokument PDF (.pdf)**. Zapisovač PDF se načte až nyní."
+      "title": "Uložte jako PDF",
+      "text": "Zvolte Soubor › Uložit jako… a vyberte **Dokument PDF (.pdf)**. Zapisovač PDF se načte až nyní."
     },
     {
-      "title": "Ulož také přílohy",
-      "text": "PDF uvádí přílohy jen názvem. U každé přílohy, kterou chceš uchovat, stiskni **Uložit**."
+      "title": "Uložte také přílohy",
+      "text": "PDF uvádí přílohy jen názvem. U každé přílohy, kterou chcete uchovat, stiskněte **Uložit**."
     }
   ],
   "kept": [
     {
-      "text": "Předmět jako nadpis, poté Od, Komu, Kopie a datum v tvém jazyce."
+      "text": "Předmět jako nadpis, poté Od, Komu, Kopie a datum v vašem jazyce."
     },
     {
       "text": "Názvy příloh na jednom řádku."
@@ -33,7 +33,7 @@
       "text": "Text zprávy: prosté textové tělo, nebo text těla HTML, pokud prosté chybí, s odstavci a konci řádků."
     },
     {
-      "text": "Skutečný text v Noto Sans a náhradních písmech pro další znakové systémy, který můžeš hledat a kopírovat."
+      "text": "Skutečný text v Noto Sans a náhradních písmech pro další znakové systémy, který můžete hledat a kopírovat."
     }
   ],
   "changes": [
@@ -60,7 +60,7 @@
     },
     {
       "q": "Mohu spojit několik e-mailů do jednoho PDF?",
-      "a": "Ne v jednom kroku. Ulož každou zprávu jako PDF a pak je spoj přes Domů › Vytvořit › Sloučit soubory v [aplikaci PDF](apps/pdf)."
+      "a": "Ne v jednom kroku. Uložte každou zprávu jako PDF a pak je spojte přes Domů › Vytvořit › Sloučit soubory v [aplikaci PDF](apps/pdf)."
     }
   ],
   "related": [

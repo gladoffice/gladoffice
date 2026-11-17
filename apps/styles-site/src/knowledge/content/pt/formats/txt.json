@@ -43,7 +43,7 @@
           "text": "Salva arquivos lidos em codificação antiga, ou UTF-16 sem marca de ordem de bytes, como UTF-8, salvo se escolher a original em Salvar com codificação. UTF-8 e UTF-16 com marca mantêm a codificação, e arquivos não editados são salvos byte por byte."
         },
         {
-          "text": "Oferece Localizar e substituir, Quebrar linhas, Verificar ortografia e Arquivo › Imprimir."
+          "text": "Oferece Localizar e substituir, Quebrar linhas, Verificar ortografia e Arquivo › Imprimir…."
         },
         {
           "text": "Um novo documento se chama `Untitled.txt`. Quando a primeira linha é um título Markdown, recebe esse nome e vira `.md`."
@@ -53,7 +53,7 @@
     {
       "h2": "Crie arquivos de texto em outros apps",
       "paragraphs": [
-        "O [app Documento](apps/doc) salva qualquer documento como `.txt` por Arquivo › Salvar como…; formatação, imagens e layout são descartados, e células de tabela são separadas por tabulações. O [app PDF](apps/pdf) grava o texto de um PDF em `.txt` pela aba Converter."
+        "O [app Documento](apps/doc) salva qualquer documento como `.txt` por Arquivo › Salvar Como…; formatação, imagens e layout são descartados, e células de tabela são separadas por tabulações. O [app PDF](apps/pdf) grava o texto de um PDF em `.txt` pela aba Converter."
       ]
     }
   ],
@@ -64,7 +64,7 @@
     },
     {
       "app": "doc",
-      "text": "Por Arquivo › Abrir com › Documento: cada linha vira um parágrafo, e Salvar grava texto simples novamente na codificação e nos finais de linha do arquivo. Formatação não pode ser salva em `.txt`; Arquivo › Salvar como… pode gravar `.docx`."
+      "text": "Por Arquivo › Abrir com › Documento: cada linha vira um parágrafo, e Salvar grava texto simples novamente na codificação e nos finais de linha do arquivo. Formatação não pode ser salva em `.txt`; Arquivo › Salvar Como… pode gravar `.docx`."
     }
   ],
   "compare": {

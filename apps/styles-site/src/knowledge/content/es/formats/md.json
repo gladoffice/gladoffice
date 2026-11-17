@@ -53,7 +53,7 @@
           "text": "**Esquema** enumera los títulos y salta a uno. Un archivo nuevo cuya primera línea sea un título toma su nombre, como `<heading>.md`."
         },
         {
-          "text": "Exporta a Word (Archivo › Exportar como Word…) y EPUB (Archivo › Exportar como EPUB…) e imprime la página renderizada mediante Archivo › Imprimir."
+          "text": "Exporta a Word (Archivo › Exportar como Word…) y EPUB (Archivo › Exportar como EPUB…) e imprime la página renderizada mediante Archivo › Imprimir…."
         }
       ]
     },

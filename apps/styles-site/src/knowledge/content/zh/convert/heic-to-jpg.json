@@ -1,8 +1,8 @@
 {
   "title": "免费在浏览器中将HEIC转为JPG，无需上传 | GladOffice",
-  "description": "在本机将iPhone HEIC照片转换为JPG。免费，无需上传或账号，保留完整分辨率。了解步骤、浏览器支持和常见问题。",
+  "description": "在本机将iPhone HEIC照片转换为JPG。免费，无需上传或注册账号，保留完整分辨率。了解步骤、浏览器支持和常见问题。",
   "h1": "HEIC转JPG",
-  "lead": "**转换图像。**将iPhone照片转换为在Windows、网站、邮件和旧App中都能打开的JPG。",
+  "lead": "**转换图像。**将iPhone照片转换为在Windows、网站、邮件和旧应用中都能打开的JPG。",
   "app": "image",
   "why": {
     "h2": "为什么转换HEIC？",
@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "打开HEIC照片",
-      "text": "点击本页的**打开图像**，然后选择**文件 › 打开**，或将`.heic`文件拖放到页面上。也可先按需旋转、裁剪或修饰。"
+      "text": "点击本页的**打开图片**，然后选择**文件 › 打开**，或将`.heic`文件拖放到页面上。也可先按需旋转、裁剪或修饰。"
     },
     {
       "title": "另存为JPEG",
-      "text": "选择**文件 › 另存为…**，在**保存类型**中选择**JPEG图像（.jpg）**。**质量**对话框提供1至100的滑块，初始值为90，并显示生成的文件大小；点击**确定**。HEIC照片直接**保存**会写入PNG，因此请使用另存为。"
+      "text": "选择**文件 › 另存为…**，在**保存类型**中选择**JPEG图片(.jpg)**。**质量**对话框提供1至100的滑块，初始值为90，并显示生成的文件大小；点击**确定**。HEIC照片直接**保存**会写入PNG，因此请使用另存为。"
     },
     {
       "title": "选择保存位置",
@@ -46,7 +46,7 @@
       "h2": "哪些浏览器能打开HEIC",
       "paragraphs": [
         "为避免使用涉及专利和LGPL的代码，GladOffice通过浏览器或系统已有的解码器解码HEIC。Safari能打开HEIC。Windows和macOS上的Chrome与Edge通过系统HEVC支持解码。Firefox和大多数Linux系统无法解码。",
-        "浏览器无法解码照片时，GladOffice会提示：“请在Safari，或Windows、macOS上的Chrome或Edge中打开图像。”"
+        "浏览器无法解码照片时，GladOffice会提示：“请在Safari，或Windows、macOS上的Chrome或Edge中打开图片。”"
       ]
     }
   ],

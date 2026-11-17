@@ -33,17 +33,17 @@
     {
       "glyph": "layers",
       "title": "Akordy z zespołem akompaniującym",
-      "text": "Wpisz nad taktami symbole akordów, np. Am7 lub D/F#. Ścieżki podkładu, arpeggia, basu i perkusji grają według nich, a każdą można zamienić na nuty do edycji."
+      "text": "Wpisz nad taktami symbole akordów, np. Am7 lub D/F#. Ścieżki Pad, Arpeggio, Linia basowa i Perkusja grają według tych akordów, a każdą z nich można zamienić na nuty do edycji."
     },
     {
       "glyph": "lightbulb",
       "title": "Propozycje akordów do melodii",
-      "text": "**Zaproponuj akordy** proponuje akordy dla zaznaczonych taktów lub całego utworu. Działa według reguł, bez AI, i niczego nie zmienia do naciśnięcia **Akceptuj**."
+      "text": "**Zasugeruj akordy** proponuje akordy dla zaznaczonych taktów lub całego utworu. Działa według reguł, bez AI, i niczego nie zmienia do naciśnięcia **Zaakceptuj**."
     },
     {
       "glyph": "piano",
       "title": "85 instrumentów granych w przeglądarce",
-      "text": "Każda ścieżka wybiera instrument i może zmieniać brzmienie, poziom, panoramę i pogłos. Fortepian i wiele brzmień akustycznych są odtwarzane z analizy nagrań; do grania nie pobiera się plików audio."
+      "text": "Dla każdej ścieżki możesz wybrać instrument oraz zmienić jego brzmienie, poziom, panoramę i pogłos. Fortepian i wiele brzmień akustycznych są odtwarzane na podstawie analizy nagrań; do odtwarzania nie są pobierane pliki audio."
     },
     {
       "glyph": "repeat",
@@ -78,7 +78,7 @@
     {
       "glyph": "printer",
       "title": "Drukowanie partytury",
-      "text": "**Partytura PDF…** układa nuty na stronach A4 lub Letter z tytułem, kompozytorem i numerami stron. Wybierasz, czy drukować ścieżki akompaniamentu."
+      "text": "**Partytura w PDF…** układa nuty na stronach A4 lub Letter z tytułem, kompozytorem i numerami stron. Wybierasz, czy drukować ścieżki akompaniamentu."
     },
     {
       "glyph": "sparkles",
@@ -115,7 +115,7 @@
     },
     {
       "q": "Czy jest akompaniament jak podkład muzyczny?",
-      "a": "Tak. Nowy utwór zaczyna od ośmiu taktów akordów z grającym już podkładem, arpeggiem, basem i perkusją, więc piszesz tylko melodię."
+      "a": "Tak. Nowy utwór zaczyna się od ośmiu taktów akordów z grającymi już ścieżkami Pad, Arpeggio, Bas i Perkusja, więc piszesz tylko melodię."
     }
   ],
   "related": [

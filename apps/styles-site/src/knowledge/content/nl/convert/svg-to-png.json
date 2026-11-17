@@ -54,7 +54,7 @@
     {
       "h2": "Een grotere PNG krijgen",
       "paragraphs": [
-        "De PNG is zo groot als de breedte en hoogte die in de SVG staan. Wijzig voor een grotere afbeelding die scherp blijft eerst die twee waarden in de Code & tekst-app (laat `viewBox` ongewijzigd), sla op en open de SVG daarna met de Afbeelding-app."
+        "De PNG is zo groot als de breedte en hoogte die in de SVG staan. Wijzig voor een grotere afbeelding die scherp blijft eerst die twee waarden in de Code en tekst-app (laat `viewBox` ongewijzigd), sla op en open de SVG daarna met de Afbeelding-app."
       ]
     }
   ],

@@ -27,8 +27,8 @@
   "features": [
     {
       "glyph": "scissors",
-      "title": "Taglia, copia, incolla e rifila",
-      "text": "Trascina su una traccia per selezionare un intervallo. Taglia, Copia, Incolla, Elimina, Rifila (mantieni solo la selezione), Dividi al cursore e Silenzia agiscono su di esso, e ogni modifica è annullabile."
+      "title": "Taglia, copia, incolla e ritaglia",
+      "text": "Trascina su una traccia per selezionare un intervallo. Taglia, Copia, Incolla, Elimina, Ritaglia (mantieni solo la selezione), Dividi al cursore e Silenzio agiscono su di esso, e ogni modifica è annullabile."
     },
     {
       "glyph": "audio-lines",
@@ -38,11 +38,11 @@
     {
       "glyph": "sliders-horizontal",
       "title": "Effetti con anteprima",
-      "text": "Guadagno, Normalizza, Dissolvenza in entrata, Dissolvenza in uscita, EQ a cinque bande e Inverti, sulla selezione o sull'intera traccia. Ogni effetto ha un pulsante Anteprima e corrisponde a un solo passaggio di annullamento."
+      "text": "Guadagno, Normalizza, Dissolvenza in apertura, Dissolvenza in chiusura, EQ a cinque bande e Inverti, sulla selezione o sull'intera traccia. Ogni effetto ha un pulsante Anteprima e corrisponde a un solo passaggio di annullamento."
     },
     {
       "glyph": "volume-2",
-      "title": "Uniforma l'intensità",
+      "title": "Uniforma loudness",
       "text": "Porta una registrazione a un'intensità obiettivo in LUFS, da -36 a -6, misurata con il gating ITU-R BS.1770. Il valore predefinito è -16 LUFS."
     },
     {
@@ -106,7 +106,7 @@
     {
       "h2": "Supporto del browser",
       "paragraphs": [
-        "L'app Audio apre i file con il decodificatore del browser, tranne WAV, che legge direttamente. Un file che il browser non può decodificare mostra il messaggio \"Questo browser non può decodificare\" con il nome del file.",
+        "L'app Audio apre i file con il decodificatore del browser, tranne WAV, che legge direttamente. Un file che il browser non può decodificare mostra il messaggio \"Questo browser non riesce a decodificare\" con il nome del file.",
         "M4A e Ogg Opus vengono scritti con il codificatore audio WebCodecs del browser. Se un formato non può essere scritto, come M4A in Firefox, viene escluso dall'elenco Salva con nome; WAV, FLAC e MP3 restano disponibili."
       ]
     }

@@ -6,20 +6,20 @@
   "app": "text",
   "why": {
     "h2": "Alasan mengonversi XML ke JSON",
-    "text": "Banyak sistem lama, umpan, dan hasil ekspor menghasilkan XML, sedangkan kebanyakan API web dan kode JavaScript bekerja dengan JSON. Konversi menghindarkan kamu dari menelusuri pohon XML melalui kode."
+    "text": "Banyak sistem lama, umpan, dan hasil ekspor menghasilkan XML, sedangkan kebanyakan API web dan kode JavaScript bekerja dengan JSON. Konversi menghindarkan Anda dari menelusuri pohon XML melalui kode."
   },
   "steps": [
     {
-      "title": "Buka berkas XML kamu",
-      "text": "Tekan **Buka Kode & Teks** di halaman ini, lalu pilih Berkas › Buka… dan pilih berkas `.xml`, atau jatuhkan ke jendela."
+      "title": "Buka berkas XML Anda",
+      "text": "Tekan **Buka Kode & Teks** di halaman ini, lalu pilih File › Buka… dan pilih berkas `.xml`, atau jatuhkan ke jendela."
     },
     {
       "title": "Simpan sebagai JSON",
-      "text": "Pilih Berkas › Simpan Sebagai…, lalu **JSON (.json)** dalam daftar Simpan sebagai tipe."
+      "text": "Pilih File › Simpan Sebagai…, lalu **JSON (.json)** dalam daftar Simpan sebagai jenis."
     },
     {
       "title": "Pilih lokasi penyimpanan",
-      "text": "JSON ditulis sebagai berkas baru; tab tetap pada XML kamu."
+      "text": "JSON ditulis sebagai berkas baru; tab tetap pada XML Anda."
     }
   ],
   "kept": [

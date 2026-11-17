@@ -1,8 +1,8 @@
 {
   "title": "IPYNB do PY: zápisník na skript Python zdarma | GladOffice",
-  "description": "Získej kód zápisníku Jupyter v jednom souboru .py se značkami buněk # %% a Markdownem v komentářích. V prohlížeči, bez Jupyteru a nahrávání.",
+  "description": "Získejte kód zápisníku Jupyter v jednom souboru .py se značkami buněk # %% a Markdownem v komentářích. V prohlížeči, bez Jupyteru a nahrávání.",
   "h1": "Převést IPYNB na skript Python",
-  "lead": "Převeď zápisník Jupyter na soubor `.py`, který můžeš spouštět, kontrolovat a verzovat. Každá buňka zůstane označená, takže ji editory dál dokážou spouštět samostatně.",
+  "lead": "Převeďte zápisník Jupyter na soubor `.py`, který můžete spouštět, kontrolovat a verzovat. Každá buňka zůstane označená, takže ji editory dál dokážou spouštět samostatně.",
   "app": "notebook",
   "why": {
     "h2": "Proč převést zápisník na skript",
@@ -10,16 +10,16 @@
   },
   "steps": [
     {
-      "title": "Vyber zápisník",
-      "text": "Na této stránce stiskni **Otevřít Zápisník** a vyber soubor `.ipynb`, nebo ho přetáhni do okna GladOffice."
+      "title": "Vyberte zápisník",
+      "text": "Na této stránce stiskněte **Otevřít Zápisník** a vyberte soubor `.ipynb`, nebo ho přetáhněte do okna GladOffice."
     },
     {
-      "title": "Ulož jako skript Python",
-      "text": "Zvol Soubor › Uložit jako a v seznamu Uložit jako typ vyber **Skript Python (.py)**."
+      "title": "Uložte jako skript Python",
+      "text": "Zvolte Soubor › Uložit jako… a v seznamu Uložit jako typ vyberte **Skript Python (.py)**."
     },
     {
-      "title": "Otevři skript",
-      "text": "Soubor `.py` dostane název zápisníku. Otevři ho v [aplikaci Kód a text](apps/text) nebo ve vlastním editoru."
+      "title": "Otevřete skript",
+      "text": "Soubor `.py` dostane název zápisníku. Otevřete ho v [aplikaci Kód a text](apps/text) nebo ve vlastním editoru."
     }
   ],
   "kept": [
@@ -47,7 +47,7 @@
       "text": "Obrázky připojené k buňkám Markdown se vynechají."
     },
     {
-      "text": "Speciální příkazy Jupyteru jako `%matplotlib inline` a řádky shellu jako `!pip install` zůstanou beze změny. Samotný Python je neumí spustit, takže je před spuštěním skriptu odstraň nebo uprav."
+      "text": "Speciální příkazy Jupyteru jako `%matplotlib inline` a řádky shellu jako `!pip install` zůstanou beze změny. Samotný Python je neumí spustit, takže je před spuštěním skriptu odstraňte nebo upravte."
     }
   ],
   "sections": [
@@ -61,7 +61,7 @@
   "faq": [
     {
       "q": "Funguje to i pro zápisníky R nebo Julia?",
-      "a": "Soubor má vždy příponu `.py` a značky `# %%`. Kód každé buňky se kopíruje beze změny, takže u zápisníku R nebo Julia přejmenuj soubor na `.r` nebo `.jl`."
+      "a": "Soubor má vždy příponu `.py` a značky `# %%`. Kód každé buňky se kopíruje beze změny, takže u zápisníku R nebo Julia přejmenujte soubor na `.r` nebo `.jl`."
     }
   ],
   "related": [

@@ -41,18 +41,18 @@
     {
       "h2": "Trình duyệt nào mở HEIC được",
       "paragraphs": [
-        "Safari tự mở HEIC. Trong Chrome và Edge trên Windows, macOS, ứng dụng Ảnh đọc vỏ HEIC bằng bộ đọc riêng rồi chuyển các ô đến bộ giải mã video trình duyệt, dùng hỗ trợ HEVC của hệ thống. Firefox và hầu hết trình duyệt Linux không mở được; ứng dụng báo: \"Mở ảnh trong Safari, hoặc Chrome hay Edge trên Windows hoặc macOS.\"",
+        "Safari tự mở HEIC. Trong Chrome và Edge trên Windows, macOS, ứng dụng Hình ảnh đọc vỏ HEIC bằng bộ đọc riêng rồi chuyển các ô đến bộ giải mã video trình duyệt, dùng hỗ trợ HEVC của hệ thống. Firefox và hầu hết trình duyệt Linux không mở được; ứng dụng báo: \"Mở ảnh trong Safari, hoặc Chrome hay Edge trên Windows hoặc macOS.\"",
         "GladOffice không kèm bộ giải mã HEVC riêng. Các bộ có sẵn mang giấy phép LGPL, dự án không đưa vào."
       ]
     },
     {
-      "h2": "Ứng dụng Ảnh làm gì với HEIC",
+      "h2": "Ứng dụng Hình ảnh làm gì với HEIC",
       "list": [
         {
           "text": "Mở ảnh chính ở kích thước đầy đủ, cạnh dài tối đa 4096 px, ghép các ô và áp dụng xoay, lật gương, cắt của ảnh."
         },
         {
-          "text": "Không ghi HEIC. Lưu ghi PNG cạnh tệp gốc; Tệp › Lưu thành có JPEG và định dạng khác."
+          "text": "Không ghi HEIC. Lưu ghi PNG cạnh tệp gốc; Tệp › Lưu dưới dạng… có JPEG và định dạng khác."
         },
         {
           "text": "EXIF như ngày, máy ảnh, vị trí không được ghi vào tệp mới."

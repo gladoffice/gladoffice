@@ -1,6 +1,6 @@
 {
   "title": "CBZ-Datei: Bedeutung, Lesen und Umwandeln | GladOffice",
-  "description": "CBZ ist ein Comic als ZIP mit Seitenbildern. Lies CBZ-Comics Seite für Seite im Browser und wandle sie in PDF, EPUB oder AZW3 um. Kostenlos, ohne Upload.",
+  "description": "CBZ ist ein Comic als ZIP mit Seitenbildern. CBZ-Comics Seite für Seite im Browser lesen und in PDF, EPUB oder AZW3 umwandeln. Kostenlos, ohne Upload.",
   "h1": "CBZ",
   "name": "Comic-ZIP-Archiv",
   "lead": "Eine CBZ-Datei ist ein Comic oder Manga: ein ZIP-Archiv mit Seitenbildern, gelesen in der Reihenfolge ihrer Dateinamen.",
@@ -50,7 +50,7 @@
     {
       "h2": "Einen Comic umwandeln",
       "paragraphs": [
-        "Datei › Speichern unter wandelt eine CBZ in PDF, EPUB mit festem Layout oder AZW3 um, jeweils mit einem Bild pro Seite. Für Comics gibt es keine Word-Option und kein **Als Dokument bearbeiten**, da ein Comic keinen bearbeitbaren Text hat."
+        "Datei › Speichern unter… wandelt eine CBZ in PDF, EPUB mit festem Layout oder AZW3 um, jeweils mit einem Bild pro Seite. Für Comics gibt es keine Word-Option und kein **Als Dokument bearbeiten**, da ein Comic keinen bearbeitbaren Text hat."
       ]
     }
   ],
@@ -105,7 +105,7 @@
   "faq": [
     {
       "q": "Wie sehe ich die Dateien in einer CBZ?",
-      "a": "Eine `.cbz` öffnet sich immer in der App E-Book. Um ihre Bilder als Dateien anzusehen, benenne eine Kopie so um, dass sie auf `.zip` endet, und öffne sie in der [App Archiv](apps/archive)."
+      "a": "Eine `.cbz` öffnet sich immer in der App E-Book. Um ihre Bilder als Dateien anzusehen, benennen Sie eine Kopie so um, dass sie auf `.zip` endet, und öffnen Sie sie in der [App Archiv](apps/archive)."
     }
   ]
 }

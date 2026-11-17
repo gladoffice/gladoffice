@@ -62,11 +62,11 @@
   "apps": [
     {
       "app": "sheet",
-      "text": "Mở CSV thành trang tính, lưu lại CSV, lưu thành `.xlsx`, JSON, `.xls` hoặc `.ods`, xuất PDF, TSV hoặc trang web. Tệp › Mở bằng › Mã & Văn bản hiển thị văn bản thô."
+      "text": "Mở CSV thành trang tính, lưu lại CSV, lưu thành `.xlsx`, JSON, `.xls` hoặc `.ods`, xuất PDF, TSV hoặc trang web. Tệp › Mở bằng › Mã và văn bản hiển thị văn bản thô."
     },
     {
       "app": "text",
-      "text": "Qua Tệp › Mở bằng › Mã & Văn bản: sửa văn bản thô cạnh bản xem trước dạng bảng của 2,000 hàng đầu (kể cả CSV chấm phẩy), đọc bảng mã cũ như Windows-1252 hoặc Shift-JIS, chuyển sang JSON, YAML hoặc XML bằng Tệp › Lưu thành…. Xem [CSV sang JSON](convert/csv-to-json)."
+      "text": "Qua Tệp › Mở bằng › Mã và văn bản: sửa văn bản thô cạnh bản xem trước dạng bảng của 2,000 hàng đầu (kể cả CSV chấm phẩy), đọc bảng mã cũ như Windows-1252 hoặc Shift-JIS, chuyển sang JSON, YAML hoặc XML bằng Tệp › Lưu dưới dạng…. Xem [CSV sang JSON](convert/csv-to-json)."
     }
   ],
   "compare": {

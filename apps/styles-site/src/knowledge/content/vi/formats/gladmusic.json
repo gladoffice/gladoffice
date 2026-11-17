@@ -3,7 +3,7 @@
   "description": ".gladmusic là bài nhạc GladOffice: nốt, hợp âm, rãnh, nhạc cụ, bản phối trong JSON đọc được. Tìm hiểu nội dung, cách mở và chuyển đổi.",
   "h1": "GLADMUSIC",
   "name": "Bản nhạc GladOffice",
-  "lead": "`.gladmusic` là tệp ứng dụng Âm nhạc & Bản nhạc lưu. Chứa toàn bài, từ nốt, ký hiệu hợp âm đến mọi cài đặt nhạc cụ, nên phát giống nhau ở mọi nơi.",
+  "lead": "`.gladmusic` là tệp ứng dụng Âm nhạc và bản nhạc lưu. Chứa toàn bài, từ nốt, ký hiệu hợp âm đến mọi cài đặt nhạc cụ, nên phát giống nhau ở mọi nơi.",
   "facts": [
     {
       "label": "Phần mở rộng",
@@ -115,7 +115,7 @@
   "faq": [
     {
       "q": ".gladmusic có giống .glad không?",
-      "a": "Không. `.glad` là tệp của ứng dụng Thiết kế và Bản trình bày. `.gladmusic` chỉ thuộc ứng dụng Âm nhạc & Bản nhạc."
+      "a": "Không. `.glad` là tệp của ứng dụng Thiết kế và Bản trình bày. `.gladmusic` chỉ thuộc ứng dụng Âm nhạc và bản nhạc."
     },
     {
       "q": "Tôi có thể sửa .gladmusic bằng trình soạn văn bản không?",

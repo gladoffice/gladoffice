@@ -15,7 +15,7 @@
     },
     {
       "title": "Salva come GLB",
-      "text": "Scegli File › Salva con nome, seleziona **Modello 3D glTF binario (.glb)** in Tipo file e scegli dove salvare. La scheda resta sull'STL."
+      "text": "Scegli File › Salva con nome, seleziona **Modello 3D glTF binario (.glb)** in Tipo di file e scegli dove salvare. La scheda resta sull'STL."
     }
   ],
   "kept": [
@@ -40,7 +40,7 @@
       "text": "Tutto l'STL diventa una mesh. STL non ha parti o nomi da conservare."
     },
     {
-      "text": "Disattiva **Reticolo** prima di salvare: quando è attivo, il GLB viene scritto come linee anziché superfici."
+      "text": "Disattiva **Fil di ferro** prima di salvare: quando è attivo, il GLB viene scritto come linee anziché superfici."
     }
   ],
   "sections": [

@@ -25,7 +25,7 @@
     {
       "glyph": "message-square-text",
       "title": "Nhận xét và đánh dấu",
-      "text": "Tô sáng, gạch dưới, gạch ngang, nhận xét ghim, hộp văn bản, chú dẫn, hình dạng, mũi tên, bút vẽ tự do và dấu như Đã duyệt hoặc Bảo mật."
+      "text": "Tô sáng, gạch dưới, gạch ngang, nhận xét ghim, hộp văn bản, chú dẫn, hình dạng, mũi tên, bút vẽ tự do và dấu như Đã phê duyệt hoặc Mật."
     },
     {
       "glyph": "signature",
@@ -35,7 +35,7 @@
     {
       "glyph": "combine",
       "title": "Gộp và tách",
-      "text": "**Kết hợp tệp** tạo một PDF từ PDF, ảnh (gồm HEIC, AVIF, TIFF và PSD), Word, Excel, PowerPoint, HTML và Markdown theo thứ tự bạn chọn. **Tách** chia PDF thành nhiều tệp; **Trích xuất** lưu các trang đã chọn thành tệp mới."
+      "text": "**Gộp tệp** tạo một PDF từ PDF, ảnh (gồm HEIC, AVIF, TIFF và PSD), Word, Excel, PowerPoint, HTML và Markdown theo thứ tự bạn chọn. **Tách** chia PDF thành nhiều tệp; **Trích xuất** lưu các trang đã chọn thành tệp mới."
     },
     {
       "glyph": "layout-grid",
@@ -54,7 +54,7 @@
     },
     {
       "glyph": "shield-check",
-      "title": "Bảo vệ và bôi xóa",
+      "title": "Bảo vệ và che giấu nội dung",
       "text": "Đặt hoặc gỡ mật khẩu, xóa vĩnh viễn văn bản hay vùng nhạy cảm và dọn siêu dữ liệu ẩn trước khi chia sẻ."
     },
     {
@@ -84,8 +84,8 @@
       "a": "Bản quét là ảnh của trang nên ban đầu không có văn bản để sửa. GladOffice nhận biết PDF quét và đề xuất **Nhận dạng văn bản**, thêm lớp văn bản tìm kiếm và sao chép được. Khi chuyển PDF quét sang Word hoặc PowerPoint, văn bản được nhận dạng tự động."
     },
     {
-      "q": "Bôi xóa có an toàn không?",
-      "a": "Có. Bôi xóa loại bỏ văn bản và ảnh dưới ô đen khỏi chính tệp, không chỉ che chúng. Bạn có thể kiểm tra bằng cách tìm các từ đã xóa trong PDF đã lưu."
+      "q": "Che giấu nội dung có an toàn không?",
+      "a": "Có. Che giấu nội dung loại bỏ văn bản và ảnh dưới ô đen khỏi chính tệp, không chỉ che chúng. Bạn có thể kiểm tra bằng cách tìm các từ đã xóa trong PDF đã lưu."
     },
     {
       "q": "Có mở PDF được bảo vệ bằng mật khẩu không?",

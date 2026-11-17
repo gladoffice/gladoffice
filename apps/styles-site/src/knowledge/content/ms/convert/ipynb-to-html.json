@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Pilih buku nota anda",
-      "text": "Tekan **Buka Buku Nota** pada halaman ini, kemudian pilih fail `.ipynb`. Anda juga boleh melepaskannya pada tetingkap GladOffice pada bila-bila masa."
+      "text": "Tekan **Buka Buku nota** pada halaman ini, kemudian pilih fail `.ipynb`. Anda juga boleh melepaskannya pada tetingkap GladOffice pada bila-bila masa."
     },
     {
       "title": "Simpan sebagai halaman web",
-      "text": "Pilih Fail › Simpan Sebagai, kemudian **Halaman Web (.html)** dalam senarai Simpan sebagai jenis."
+      "text": "Pilih Fail › Simpan Sebagai…, kemudian **Halaman Web (.html)** dalam senarai Simpan sebagai jenis."
     },
     {
       "title": "Pilih lokasi simpanan",

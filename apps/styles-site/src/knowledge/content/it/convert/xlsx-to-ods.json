@@ -15,7 +15,7 @@
     },
     {
       "title": "Scegli ODS in Salva con nome",
-      "text": "Scegli File › Salva con nome…. Nell'elenco **Tipo file**, seleziona Foglio di calcolo OpenDocument (.ods). La finestra indica che questo formato viene scritto dal convertitore di documenti."
+      "text": "Scegli File › Salva con nome…. Nell'elenco **Tipo di file**, seleziona Foglio di calcolo OpenDocument (.ods). La finestra indica che questo formato viene scritto dal convertitore di documenti."
     },
     {
       "title": "Salva il file",

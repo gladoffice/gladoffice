@@ -53,7 +53,7 @@
     {
       "h2": "Gescande documenten met veel pagina's",
       "paragraphs": [
-        "De Afbeelding-app opent één pagina van een TIFF met meerdere pagina's. De PDF-app accepteert ook TIFF-bestanden via Start › Bestanden combineren en maakt van elk een PDF-pagina, maar gebruikt eveneens alleen de grootste pagina van een bestand."
+        "De Afbeelding-app opent één pagina van een TIFF met meerdere pagina's. De PDF-app accepteert ook TIFF-bestanden via Start › Combineren en maakt van elk een PDF-pagina, maar gebruikt eveneens alleen de grootste pagina van een bestand."
       ]
     }
   ],

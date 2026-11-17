@@ -13,7 +13,7 @@
   "glance": [
     {
       "label": "Exporta desde Archivo",
-      "text": "MusicXML, MIDI, ABC, WAV (de 16 o 24-bit), MP3, FLAC, una partitura PDF e imágenes de partitura SVG o PNG. Ogg (Opus) y M4A (AAC) aparecen si el navegador puede codificarlos."
+      "text": "MusicXML, MIDI, ABC, WAV (de 16 o 24 bits), MP3, FLAC, una partitura PDF e imágenes de partitura SVG o PNG. Ogg (Opus) y M4A (AAC) aparecen si el navegador puede codificarlos."
     },
     {
       "label": "Tus propios archivos",
@@ -53,7 +53,7 @@
     {
       "glyph": "music-4",
       "title": "Dinámicas, ligaduras y adornos",
-      "text": "La pestaña **Indicaciones** añade ligaduras de expresión, dinámicas, reguladores, trinos, grupetos, mordentes, trémolos, líneas de octava, pizz. y arco e indicaciones expresivas. La letra aparece bajo el pentagrama."
+      "text": "La pestaña **Signos** añade ligaduras de expresión, dinámicas, reguladores, trinos, grupetos, mordentes, trémolos, líneas de octava, pizz. y arco e indicaciones expresivas. La letra aparece bajo el pentagrama."
     },
     {
       "glyph": "arrow-up-down",
@@ -68,7 +68,7 @@
     {
       "glyph": "keyboard",
       "title": "Teclado de piano en pantalla",
-      "text": "Muestra un teclado bajo la partitura y pulsa una tecla para escribir esa nota. Shift y clic añade la nota a un acorde."
+      "text": "Muestra un teclado bajo la partitura y pulsa una tecla para escribir esa nota. Mayús y clic añade la nota a un acorde."
     },
     {
       "glyph": "library",
@@ -78,7 +78,7 @@
     {
       "glyph": "printer",
       "title": "Imprime la partitura",
-      "text": "**Partitura PDF…** distribuye la música en páginas A4 o Carta con título, compositor y números de página. Tú eliges si se imprimen las pistas de acompañamiento."
+      "text": "**Partitura en PDF…** distribuye la música en páginas A4 o Carta con título, compositor y números de página. Tú eliges si se imprimen las pistas de acompañamiento."
     },
     {
       "glyph": "sparkles",

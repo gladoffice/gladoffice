@@ -1,8 +1,8 @@
 {
   "title": "TTF, OTF, WOFF und WOFF2 kostenlos ansehen | GladOffice",
-  "description": "Prüfe TTF-, OTF-, WOFF- und WOFF2-Schriften im Browser: Namen, Lizenz, Glyphen und variable Achsen. Wandle sie in WOFF2 oder TTF um. Ohne Upload oder Konto.",
+  "description": "TTF-, OTF-, WOFF- und WOFF2-Schriften im Browser prüfen: Namen, Lizenz, Glyphen, variable Achsen. In WOFF2 oder TTF umwandeln. Ohne Upload oder Konto.",
   "h1": "Schriften ansehen und in WOFF2 oder TTF umwandeln",
-  "lead": "Öffne eine TrueType-, OpenType-, WOFF- oder WOFF2-Schrift, lies Namen und Lizenz, teste sie in sieben Größen und sieh alle enthaltenen Zeichen. Speichere sie als WOFF2 fürs Web oder als Desktopschrift.",
+  "lead": "Öffnen Sie eine TrueType-, OpenType-, WOFF- oder WOFF2-Schrift, lesen Sie Namen und Lizenz, testen Sie sie in sieben Größen und sehen Sie alle enthaltenen Zeichen. Speichern Sie sie als WOFF2 fürs Web oder als Desktopschrift.",
   "fan": [
     "woff",
     "otf",
@@ -13,7 +13,7 @@
   "glance": [
     {
       "label": "Bearbeitet die Schrift",
-      "text": "Nein. Die App Schrift ist ein Betrachter."
+      "text": "Nein. Die App Schriftart ist ein Betrachter."
     },
     {
       "label": "Öffnet nicht",
@@ -24,32 +24,32 @@
     {
       "glyph": "info",
       "title": "Schriftinformationen",
-      "text": "Die Ansicht Info zeigt Familie, Stil, Version, Designer, Glyphenanzahl, Einheiten pro Geviert und die von der Schrift abgedeckten Schriftsysteme."
+      "text": "Die Ansicht Info zeigt Schriftfamilie, Schnitt, Version, Designer, Glyphenanzahl, Einheiten pro Em und die von der Schrift abgedeckten Schriftsysteme."
     },
     {
       "glyph": "scale",
       "title": "Lizenztext",
-      "text": "Info zeigt die Lizenzbeschreibung aus der Namenstabelle der Schrift. So kannst du vor dem Einsatz auf einer Website prüfen, wie du sie verwenden darfst."
+      "text": "Info zeigt die Lizenzbeschreibung aus der Namenstabelle der Schrift. So können Sie vor dem Einsatz auf einer Website prüfen, wie Sie sie verwenden dürfen."
     },
     {
       "glyph": "type",
       "title": "Schriftprobe in sieben Größen",
-      "text": "Die Ansicht Schriftprobe zeigt eine bearbeitbare Zeile in der Schrift selbst mit 12, 18, 24, 36, 48, 72 und 96 px."
+      "text": "Die Ansicht Muster zeigt eine bearbeitbare Zeile in der Schrift selbst mit 12, 18, 24, 36, 48, 72 und 96 px."
     },
     {
       "glyph": "sliders-horizontal",
       "title": "Variable Achsen",
-      "text": "Bei einer variablen Schrift listet Info jede Achse mit Wertebereich und Standardwert auf. Die Ansicht Schriftprobe bietet einen Regler je Achse, etwa für Stärke oder Breite."
+      "text": "Bei einer variablen Schrift listet Info jede Achse mit Wertebereich und Standardwert auf. Die Ansicht Muster bietet einen Regler je Achse, etwa für Schriftstärke oder Breite."
     },
     {
       "glyph": "layout-grid",
       "title": "Alle Zeichen",
-      "text": "Die Ansicht Glyphen zeigt alle von der Schrift zugeordneten Zeichen, gruppiert nach Unicode-Block. Bewege den Zeiger über ein Zeichen, um seinen Codepunkt zu sehen."
+      "text": "Die Ansicht Glyphen zeigt alle von der Schrift zugeordneten Zeichen, gruppiert nach Unicode-Block. Bewegen Sie den Zeiger über ein Zeichen, um seinen Codepunkt zu sehen."
     },
     {
       "glyph": "copy",
       "title": "Ein Zeichen kopieren",
-      "text": "Klicke auf ein Zeichen im Raster, um es zu kopieren, etwa ein Symbol oder einen Buchstaben, den du nicht eingeben kannst."
+      "text": "Klicken Sie auf ein Zeichen im Raster, um es zu kopieren, etwa ein Symbol oder einen Buchstaben, den Sie nicht eingeben können."
     },
     {
       "glyph": "gauge",
@@ -59,7 +59,7 @@
     {
       "glyph": "minimize-2",
       "title": "Als WOFF2 speichern",
-      "text": "Datei › Speichern unter › Webschrift (.woff2) schreibt eine komprimierte Webschrift mit dem eigenen WOFF2-Schreiber und Brotli-Kompressor von GladOffice."
+      "text": "Datei › Speichern unter… › Web-Schriftart (.woff2) schreibt eine komprimierte Webschrift mit dem eigenen WOFF2-Schreiber und Brotli-Kompressor von GladOffice."
     },
     {
       "glyph": "download",
@@ -81,7 +81,7 @@
           "text": "Eine WOFF2-Datei mit der optionalen `hmtx`-Transformation kann nicht geöffnet werden. Die meisten WOFF2-Dateien verwenden sie nicht."
         },
         {
-          "text": "Glyphen, Namen und Metriken lassen sich nicht ändern. Speichern unter wandelt die Datei unverändert um."
+          "text": "Glyphen, Namen und Metriken lassen sich nicht ändern. Speichern unter… wandelt die Datei unverändert um."
         }
       ]
     }
@@ -89,7 +89,7 @@
   "faq": [
     {
       "q": "Kann ich mit GladOffice eine Schrift installieren?",
-      "a": "Nein. Die App Schrift zeigt Schriften an und wandelt sie um, installiert sie aber nicht. Öffne eine Schrift zum Installieren mit der Schriftverwaltung deines Betriebssystems."
+      "a": "Nein. Die App Schriftart zeigt Schriften an und wandelt sie um, installiert sie aber nicht. Öffnen Sie eine Schrift zum Installieren mit der Schriftverwaltung Ihres Betriebssystems."
     },
     {
       "q": "Warum ist meine WOFF2-Datei größer als die eines Schriftdienstes?",
@@ -97,7 +97,7 @@
     },
     {
       "q": "Kann ich OTF in TTF umwandeln?",
-      "a": "Nein. Die App Schrift wandelt CFF-Konturen nicht in TrueType-Konturen um."
+      "a": "Nein. Die App Schriftart wandelt CFF-Konturen nicht in TrueType-Konturen um."
     }
   ],
   "related": [

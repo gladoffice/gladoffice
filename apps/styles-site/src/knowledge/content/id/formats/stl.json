@@ -27,14 +27,14 @@
       "h2": "Isi berkas",
       "paragraphs": [
         "STL adalah daftar segitiga. Setiap segitiga memiliki tiga titik sudut dan normal yang menyebut arah permukaan. STL biner diawali header 80-byte dan jumlah segitiga; STL teks menulis data sama sebagai baris `facet` dan `vertex`.",
-        "STL tidak memiliki unit, warna (kecuali beberapa varian biner), tekstur, atau bagian. Slicer menganggap angka sebagai milimeter kecuali kamu menentukan lain."
+        "STL tidak memiliki unit, warna (kecuali beberapa varian biner), tekstur, atau bagian. Slicer menganggap angka sebagai milimeter kecuali Anda menentukan lain."
       ]
     },
     {
       "h2": "STL di GladOffice",
       "paragraphs": [
         "[Aplikasi Model 3D](apps/model) membuka STL biner dan teks. Mesh ditampilkan abu-abu netral dengan cahaya dari kedua sisi, atau memakai warna berkas jika ada pada STL biner, beserta lebar, tinggi, kedalaman, segitiga, dan titik sudut.",
-        "Berkas › Simpan Sebagai menulis sebagai STL, GLB, atau OBJ. STL hasil aplikasi selalu biner. GLB dari STL memakai material abu-abu polos seperti tampilannya."
+        "File › Simpan Sebagai… menulis sebagai STL, GLB, atau OBJ. STL hasil aplikasi selalu biner. GLB dari STL memakai material abu-abu polos seperti tampilannya."
       ]
     }
   ],
@@ -92,7 +92,7 @@
       "a": "Tidak. Aplikasi menampilkan dan mengonversi mesh apa adanya. Lubang tidak ditutup dan segitiga terbalik tidak diperbaiki."
     },
     {
-      "q": "Mengapa STL-ku sangat besar saat dibuka sebagai GLB di tempat lain?",
+      "q": "Mengapa STL saya sangat besar saat dibuka sebagai GLB di tempat lain?",
       "a": "Angka STL biasanya dalam milimeter, sedangkan glTF membacanya sebagai meter. Aplikasi tidak mengubah skala, sehingga bagian 100 mm menjadi 100 m. Ubah skala menjadi 0.001 di program lain."
     }
   ],

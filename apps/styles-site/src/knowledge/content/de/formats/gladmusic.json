@@ -37,7 +37,7 @@
           "text": "Taktabschnitte und eine Abspielreihenfolge, damit ein Refrain einmal notiert und mehrfach gespielt werden kann."
         },
         {
-          "text": "Notenspuren mit ihren Noten und Begleitspuren (Pad, Arpeggio, Bass, Schlagzeug), die anhand der Akkordsymbole spielen."
+          "text": "Notenspuren mit ihren Noten und Begleitspuren (Fläche, Arpeggio, Bass, Schlagzeug), die anhand der Akkordsymbole spielen."
         },
         {
           "text": "Das Instrument jeder Spur mit allen Klangparametern, Pegel, Panorama, Hall, Stummschaltung und Solo sowie Master-Hall und -Komprimierung."
@@ -60,7 +60,7 @@
     {
       "h2": "Andere Programme",
       "paragraphs": [
-        "Die Stücke der Musikbibliothek sind `.gladmusic`-Dateien, und ihre Partiturdateien stehen unter CC0. Die GladOffice-Kommandozeile und ihr MCP-Server lesen, bearbeiten, prüfen und rendern `.gladmusic`-Dateien für KI-Agenten auf deinem eigenen Computer, mit demselben Code wie die App."
+        "Die Stücke der Musikbibliothek sind `.gladmusic`-Dateien, und ihre Partiturdateien stehen unter CC0. Die GladOffice-Kommandozeile und ihr MCP-Server lesen, bearbeiten, prüfen und rendern `.gladmusic`-Dateien für KI-Agenten auf Ihrem eigenen Computer, mit demselben Code wie die App."
       ]
     }
   ],
@@ -119,11 +119,11 @@
     },
     {
       "q": "Kann ich eine .gladmusic-Datei in einem Texteditor bearbeiten?",
-      "a": "Ja, sie ist JSON. Die App prüft die Datei beim Öffnen streng und nennt jede Fehlerstelle. Halte dich deshalb an das veröffentlichte Schema."
+      "a": "Ja, sie ist JSON. Die App prüft die Datei beim Öffnen streng und nennt jede Fehlerstelle. Halten Sie sich deshalb an das veröffentlichte Schema."
     },
     {
       "q": "Öffnet eine ältere GladOffice-Version meine Datei?",
-      "a": "Die App speichert das niedrigste Schema, das dein Stück darstellen kann. Benötigt eine Datei ein neueres Schema, lehnt eine ältere App sie mit einer Meldung zur nicht unterstützten Version ab, statt sie falsch zu öffnen."
+      "a": "Die App speichert das niedrigste Schema, das Ihr Stück darstellen kann. Benötigt eine Datei ein neueres Schema, lehnt eine ältere App sie mit einer Meldung zur nicht unterstützten Version ab, statt sie falsch zu öffnen."
     }
   ],
   "related": [

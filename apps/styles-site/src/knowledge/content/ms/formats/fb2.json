@@ -41,7 +41,7 @@
           "text": "Membaca buku dalam [aplikasi E-buku](apps/ebook), termasuk apabila XML mengisytiharkan halaman kod selain UTF-8."
         },
         {
-          "text": "Menyimpannya sebagai EPUB, AZW3, PDF atau DOCX melalui Fail › Simpan Sebagai, bersama tajuk, pengarang, bahasa dan imej yang disimpan dalam fail."
+          "text": "Menyimpannya sebagai EPUB, AZW3, PDF atau DOCX melalui Fail › Simpan Sebagai…, bersama tajuk, pengarang, bahasa dan imej yang disimpan dalam fail."
         },
         {
           "text": "Hanya membuka fail `.fb2`. Ekstrak `.fb2.zip` dalam [aplikasi Arkib](apps/archive) dahulu; namakan semula `.fbz` supaya berakhir dengan `.zip` untuk membukanya di situ."

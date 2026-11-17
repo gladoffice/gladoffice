@@ -61,7 +61,7 @@
     },
     {
       "q": "Puis-je réunir plusieurs ODT dans un PDF ?",
-      "a": "Oui. Dans l’[application PDF](apps/pdf), choisissez Accueil › Combiner des fichiers et ajoutez les ODT ; DOCX, DOC et RTF sont aussi acceptés."
+      "a": "Oui. Dans l’[application PDF](apps/pdf), choisissez Accueil › Combiner et ajoutez les ODT ; DOCX, DOC et RTF sont aussi acceptés."
     }
   ],
   "related": [

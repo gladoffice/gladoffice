@@ -31,7 +31,7 @@
       "h2": "Apa itu berkas TSV",
       "paragraphs": [
         "TSV bekerja seperti [CSV](formats/csv), tetapi tab memisahkan bidang. Teks jarang mengandung tab, sehingga kebanyakan TSV tidak memerlukan kutip; koma dalam angka atau alamat tidak bermasalah.",
-        "Program spreadsheet menaruh teks dipisahkan tab di papan klip saat kamu menyalin sel; banyak basis data dan alat data mengekspor TSV. Beberapa program memakai ekstensi `.txt` atau `.tab`."
+        "Program spreadsheet menaruh teks dipisahkan tab di papan klip saat Anda menyalin sel; banyak basis data dan alat data mengekspor TSV. Beberapa program memakai ekstensi `.txt` atau `.tab`."
       ]
     },
     {
@@ -55,11 +55,11 @@
   "apps": [
     {
       "app": "sheet",
-      "text": "Membuka TSV sebagai lembar dan menyimpannya kembali sebagai TSV. Menyimpan sebagai `.xlsx` atau JSON, mengekspor CSV, PDF, atau halaman web; Berkas › Buka dengan › Kode & Teks menampilkan teks mentah."
+      "text": "Membuka TSV sebagai lembar dan menyimpannya kembali sebagai TSV. Menyimpan sebagai `.xlsx` atau JSON, mengekspor CSV, PDF, atau halaman web; File › Buka dengan › Kode & Teks menampilkan teks mentah."
     },
     {
       "app": "text",
-      "text": "Melalui Berkas › Buka dengan › Kode & Teks: mengedit teks mentah di samping pratinjau tabel 2,000 baris pertama, membaca pengodean lama seperti Windows-1252 atau Shift-JIS, dan mengonversi ke JSON, YAML, atau XML melalui Berkas › Simpan Sebagai…."
+      "text": "Melalui File › Buka dengan › Kode & Teks: mengedit teks mentah di samping pratinjau tabel 2,000 baris pertama, membaca pengodean lama seperti Windows-1252 atau Shift-JIS, dan mengonversi ke JSON, YAML, atau XML melalui File › Simpan Sebagai…."
     }
   ],
   "compare": {
@@ -95,7 +95,7 @@
   ],
   "faq": [
     {
-      "q": "TSV-ku berekstensi .txt. Bisakah dibuka sebagai tabel?",
+      "q": "TSV saya berekstensi .txt. Bisakah dibuka sebagai tabel?",
       "a": "Ganti ekstensi menjadi `.tsv` lalu buka kembali. `.txt` dibuka di [Kode & Teks](apps/text) sebagai teks biasa."
     }
   ]

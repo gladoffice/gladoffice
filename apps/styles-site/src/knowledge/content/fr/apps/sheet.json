@@ -52,7 +52,7 @@
     {
       "glyph": "funnel",
       "title": "Triez, filtrez et nettoyez les données",
-      "text": "L’onglet Données propose Trier, Tri personnalisé, Filtrer, Supprimer les doublons, Convertir, Remplissage instantané, Validation des données, Consolider, Sous-total et Valeur cible."
+      "text": "L’onglet Données propose Trier, Tri personnalisé…, Filtrer, Supprimer les doublons, Convertir, Remplissage instantané, Validation des données, Consolider, Sous-total et Valeur cible."
     },
     {
       "glyph": "file-spreadsheet",
@@ -67,12 +67,12 @@
     {
       "glyph": "printer",
       "title": "Impression et exportation PDF",
-      "text": "Définissez zone d’impression, titres à imprimer, marges, format de papier et Mise à l’échelle dans l’onglet Mise en page. Le PDF contient du vrai texte sélectionnable dans les polices de la feuille."
+      "text": "Définissez zone d’impression, titres à imprimer, marges, format de papier et Mise à l'échelle dans l’onglet Mise en page. Le PDF contient du vrai texte sélectionnable dans les polices de la feuille."
     },
     {
       "glyph": "lock-keyhole",
       "title": "Protégez feuilles et classeurs",
-      "text": "Protéger la feuille, Protéger le classeur et Autoriser la modification des plages sont dans l’onglet Révision, avec les notes et commentaires."
+      "text": "Protéger la feuille, Protéger le classeur et Permettre la modification des plages sont dans l’onglet Révision, avec les notes et commentaires."
     },
     {
       "glyph": "file-cog",
@@ -124,11 +124,11 @@
     },
     {
       "q": "Puis-je exporter toutes les feuilles dans un PDF ?",
-      "a": "Exportez chaque feuille, puis réunissez les fichiers avec Combiner des fichiers dans l’[application PDF](apps/pdf)."
+      "a": "Exportez chaque feuille, puis réunissez les fichiers avec Combiner dans l’[application PDF](apps/pdf)."
     },
     {
       "q": "Puis-je voir un CSV en texte brut ?",
-      "a": "Oui. Un `.csv` ou `.tsv` s’ouvre par défaut dans Tableur. Choisissez Fichier › Ouvrir avec, puis [Code et texte](apps/text) pour modifier le texte brut."
+      "a": "Oui. Un `.csv` ou `.tsv` s’ouvre par défaut dans Feuille de calcul. Choisissez Fichier › Ouvrir avec, puis [Code et texte](apps/text) pour modifier le texte brut."
     }
   ],
   "related": [

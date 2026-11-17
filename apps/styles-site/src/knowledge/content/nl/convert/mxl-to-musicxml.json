@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Het MXL-bestand openen",
-      "text": "Druk op **Muziek & bladmuziek openen** op deze pagina, kies vervolgens Bestand › Openen… en selecteer het `.mxl`-bestand. De app pakt het uit en leest de partituur die in `container.xml` staat vermeld."
+      "text": "Druk op **Muziek en partituren openen** op deze pagina, kies vervolgens Bestand › Openen… en selecteer het `.mxl`-bestand. De app pakt het uit en leest de partituur die in `container.xml` staat vermeld."
     },
     {
       "title": "Het rapport controleren",
-      "text": "Het **Omzettingsrapport** vermeldt alles wat de app niet kon overnemen, zoals vingerzetting."
+      "text": "Het **Conversierapport** vermeldt alles wat de app niet kon overnemen, zoals vingerzetting."
     },
     {
       "title": "MusicXML exporteren",

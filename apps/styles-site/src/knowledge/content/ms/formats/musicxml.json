@@ -51,7 +51,7 @@
     {
       "h2": "Cara GladOffice membacanya",
       "paragraphs": [
-        "Aplikasi Muzik & Skor membaca MusicXML 3.x dan 4.0 tanpa sebarang permintaan rangkaian dan menukarnya kepada skor sendiri. Not, suara, ikatan not, tuplet, not hias, ulangan dan pengakhiran, dinamik, slur, hiasan, tanda pedal dan lirik dipindahkan.",
+        "Aplikasi Muzik & skor membaca MusicXML 3.x dan 4.0 tanpa sebarang permintaan rangkaian dan menukarnya kepada skor sendiri. Not, suara, ikatan not, tuplet, not hias, ulangan dan pengakhiran, dinamik, slur, hiasan, tanda pedal dan lirik dipindahkan.",
         "Tataletak halaman, pemisah sistem, arah tangkai not, palang not, fon, warna dan klef diketepikan: aplikasi menyusun semula skor untuk skrin dan PDF. Penjarian dan glissando dibuang dan disenaraikan dalam laporan penukaran."
       ]
     }
@@ -107,7 +107,7 @@
   "faq": [
     {
       "q": "Fail MusicXML saya berakhir dengan .xml. Bagaimanakah saya membukanya?",
-      "a": "Dari Utama, fail `.xml` biasa dibuka dalam aplikasi Kod & Teks. Dalam aplikasi Muzik & Skor, pilih Fail › Import… dan pilih fail; import menerima `.xml`."
+      "a": "Dari Laman utama, fail `.xml` biasa dibuka dalam aplikasi Kod & Teks. Dalam aplikasi Muzik & skor, pilih Fail › Import… dan pilih fail; import menerima `.xml`."
     },
     {
       "q": "Adakah skor kelihatan sama seperti dalam program notasi saya?",

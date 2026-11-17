@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Buka berkas .odt",
-      "text": "Tekan **Buka Dokumen** di halaman ini, lalu pilih Berkas › Buka…, atau jatuhkan berkas `.odt` ke jendela. Konverter dokumen, LibreOffice untuk WebAssembly, membacanya; pada kali pertama mengunduh sekitar 35 MB."
+      "text": "Tekan **Buka Dokumen** di halaman ini, lalu pilih File › Buka…, atau jatuhkan berkas `.odt` ke jendela. Konverter dokumen, LibreOffice untuk WebAssembly, membacanya; pada kali pertama mengunduh sekitar 35 MB."
     },
     {
       "title": "Ekspor PDF",
-      "text": "Pilih Berkas › Ekspor PDF lalu pilih lokasi penyimpanan. PDF memiliki halaman sesuai Tampilan › Pratinjau Halaman."
+      "text": "Pilih File › Ekspor PDF lalu pilih lokasi penyimpanan. PDF memiliki halaman sesuai Tampilan › Pratinjau Halaman."
     }
   ],
   "kept": [
@@ -40,7 +40,7 @@
       "text": "Fitur ODF tanpa padanan Word mungkin disederhanakan saat ODT dibaca."
     },
     {
-      "text": "Font yang tidak ada di perangkatmu digambar dengan font serupa, yang disebutkan dalam pemberitahuan setelah ekspor."
+      "text": "Font yang tidak ada di perangkat Anda digambar dengan font serupa, yang disebutkan dalam pemberitahuan setelah ekspor."
     },
     {
       "text": "Tidak ada markah PDF yang dibuat dari judul bagian."
@@ -57,11 +57,11 @@
   "faq": [
     {
       "q": "Bisakah saya mengedit dokumen sebelum mengekspor?",
-      "a": "Ya. ODT terbuka sebagai dokumen yang bisa diedit. Simpan menulis perubahan kembali ke ODT, dan Ekspor PDF memakai yang kamu lihat."
+      "a": "Ya. ODT terbuka sebagai dokumen yang bisa diedit. Simpan menulis perubahan kembali ke ODT, dan Ekspor PDF memakai yang Anda lihat."
     },
     {
       "q": "Bisakah saya menggabungkan beberapa ODT menjadi satu PDF?",
-      "a": "Ya. Di [aplikasi PDF](apps/pdf), pilih Beranda › Gabungkan berkas dan tambahkan ODT; aplikasi juga menerima DOCX, DOC, dan RTF."
+      "a": "Ya. Di [aplikasi PDF](apps/pdf), pilih Beranda › Gabung file dan tambahkan ODT; aplikasi juga menerima DOCX, DOC, dan RTF."
     }
   ],
   "related": [

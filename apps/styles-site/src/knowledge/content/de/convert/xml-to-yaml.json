@@ -1,8 +1,8 @@
 {
   "title": "XML kostenlos im Browser in YAML umwandeln | GladOffice",
-  "description": "Wandle XML in YAML um: Attribute als @name-Schlüssel, wiederholte Elemente als Listen. Kostenlos im Browser, ohne Upload. Zuordnungsregeln und Verluste.",
+  "description": "Wandeln Sie XML in YAML um: Attribute als @name-Schlüssel, wiederholte Elemente als Listen. Kostenlos im Browser, ohne Upload. Zuordnungsregeln und Verluste.",
   "h1": "XML in YAML umwandeln",
-  "lead": "Wandle XML in leichter lesbares und bearbeitbares YAML um. Elemente werden zu Schlüsseln.",
+  "lead": "Wandeln Sie XML in leichter lesbares und bearbeitbares YAML um. Elemente werden zu Schlüsseln.",
   "app": "text",
   "why": {
     "h2": "Warum XML in YAML umwandeln?",
@@ -10,16 +10,16 @@
   },
   "steps": [
     {
-      "title": "Deine XML-Datei öffnen",
-      "text": "Drücke auf dieser Seite **Code & Text öffnen**, wähle Datei › Öffnen… und die `.xml`-Datei, oder ziehe sie in das Fenster."
+      "title": "Ihre XML-Datei öffnen",
+      "text": "Drücken Sie auf dieser Seite **Code & Text öffnen**, wählen Sie Datei › Öffnen… und die `.xml`-Datei, oder ziehen Sie sie in das Fenster."
     },
     {
       "title": "Als YAML speichern",
-      "text": "Wähle Datei › Speichern unter… und dann **YAML (.yaml)** in der Liste Dateityp."
+      "text": "Wählen Sie Datei › Speichern unter… und dann **YAML (.yaml)** in der Liste Dateityp."
     },
     {
       "title": "Den Speicherort wählen",
-      "text": "Die YAML wird als neue Datei geschrieben; der Tab bleibt bei deiner XML."
+      "text": "Die YAML wird als neue Datei geschrieben; der Tab bleibt bei Ihrer XML."
     }
   ],
   "kept": [

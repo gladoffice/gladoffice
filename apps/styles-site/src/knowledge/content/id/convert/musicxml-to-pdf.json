@@ -6,20 +6,20 @@
   "app": "music",
   "why": {
     "h2": "Mengapa mengubah MusicXML ke PDF",
-    "text": "Partitur sering dibagikan sebagai MusicXML, tetapi untuk mencetak atau mengirim ke pemain kamu memerlukan PDF. Tanpa program notasi terinstal, kamu sama sekali tidak bisa membuka MusicXML."
+    "text": "Partitur sering dibagikan sebagai MusicXML, tetapi untuk mencetak atau mengirim ke pemain Anda memerlukan PDF. Tanpa program notasi terinstal, Anda sama sekali tidak bisa membuka MusicXML."
   },
   "steps": [
     {
       "title": "Buka partitur",
-      "text": "Tekan **Buka Musik & Partitur** di halaman ini, lalu pilih Berkas › Buka… dan pilih berkas `.musicxml` atau `.mxl`. Untuk MusicXML bernama `.xml`, pakai Berkas › Impor…."
+      "text": "Tekan **Buka Musik & partitur** di halaman ini, lalu pilih File › Buka… dan pilih berkas `.musicxml` atau `.mxl`. Untuk MusicXML bernama `.xml`, pakai File › Impor…."
     },
     {
       "title": "Periksa partitur",
-      "text": "Gulir partitur dan baca **Laporan konversi** untuk hal yang dihilangkan. Kamu bisa memperbaiki not, judul, atau komponis sebelum mencetak."
+      "text": "Gulir partitur dan baca **Laporan konversi** untuk hal yang dihilangkan. Anda bisa memperbaiki not, judul, atau komponis sebelum mencetak."
     },
     {
       "title": "Ekspor PDF",
-      "text": "Pilih Berkas › Ekspor › Partitur PDF…."
+      "text": "Pilih File › Ekspor › Partitur PDF…."
     }
   ],
   "kept": [
@@ -30,7 +30,7 @@
       "text": "Tanda pengulangan, akhiran pertama dan kedua, segno, coda, serta D.C. atau D.S., dicetak seperti tertulis."
     },
     {
-      "text": "Dinamika, tanda crescendo dan diminuendo, legato, artikulasi, ornamen, tanda pedal, tanda latihan, dan kata ekspresi."
+      "text": "Dinamika, tanda crescendo dan diminuendo, slur, artikulasi, ornamen, tanda pedal, tanda latihan, dan kata ekspresi."
     },
     {
       "text": "Simbol akor di atas paranada dan lirik di bawahnya, beserta tanda hubung dan garis pemanjang."
@@ -69,7 +69,7 @@
     },
     {
       "q": "Apakah teks dalam PDF bisa dicari?",
-      "a": "Judul, komponis, nama paranada, dan kata lainnya berupa teks asli yang bisa kamu cari dan salin. Simbol musik digambar sebagai bentuk vektor, sehingga PDF tidak memerlukan font musik."
+      "a": "Judul, komponis, nama paranada, dan kata lainnya berupa teks asli yang bisa Anda cari dan salin. Simbol musik digambar sebagai bentuk vektor, sehingga PDF tidak memerlukan font musik."
     }
   ],
   "related": [

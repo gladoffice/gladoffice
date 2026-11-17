@@ -1,8 +1,8 @@
 {
   "title": "ICS na Excel (XLSX) zdarma v prohlížeči | GladOffice",
-  "description": "Exportuj události ICS do sešitu Excel: jeden list, tučné záhlaví, řádek na událost, časy v tvém pásmu. Zdarma, bez nahrávání a účtu.",
+  "description": "Exportujte události ICS do sešitu Excel: jeden list, tučné záhlaví, řádek na událost, časy v vašem pásmu. Zdarma, bez nahrávání a účtu.",
   "h1": "Převod ICS na Excel",
-  "lead": "Převeď kalendář na sešit Excel s řádkem na událost. GladOffice jej zapíše vlastním malým zapisovačem.",
+  "lead": "Převeďte kalendář na sešit Excel s řádkem na událost. GladOffice jej zapíše vlastním malým zapisovačem.",
   "app": "calendar",
   "why": {
     "h2": "Proč převádět ICS na Excel",
@@ -10,12 +10,12 @@
   },
   "steps": [
     {
-      "title": "Otevři ICS",
-      "text": "Stiskni **Otevřít Kalendář a kontakty** na této stránce a vyber `.ics`. Kliknutím na událost zkontroluj podrobnosti."
+      "title": "Otevřete ICS",
+      "text": "Stiskněte **Otevřít Kalendář a kontakty** na této stránce a vyberte `.ics`. Kliknutím na událost zkontrolujte podrobnosti."
     },
     {
-      "title": "Ulož jako XLSX",
-      "text": "Zvol Soubor › Uložit jako, vyber **Sešit Excel (.xlsx)** a místo uložení. Zapisovač sešitu se načte až nyní."
+      "title": "Uložte jako XLSX",
+      "text": "Zvolte Soubor › Uložit jako…, vyberte **Sešit Excelu (.xlsx)** a místo uložení. Zapisovač sešitu se načte až nyní."
     }
   ],
   "kept": [
@@ -29,7 +29,7 @@
       "text": "Sloupce přizpůsobené obsahu až do pevně dané maximální šířky."
     },
     {
-      "text": "Časy v tvém časovém pásmu, celodenní události jako data a pravidlo opakování slovně."
+      "text": "Časy v vašem časovém pásmu, celodenní události jako data a pravidlo opakování slovně."
     },
     {
       "text": "Víceřádkové popisy zachované v jedné buňce."
@@ -37,7 +37,7 @@
   ],
   "changes": [
     {
-      "text": "Každá buňka je textová. Data a časy jsou zapsané jako text `YYYY-MM-DD HH:mm`, nikoli jako data Excelu, takže je pro výpočty s daty musíš nejprve převést."
+      "text": "Každá buňka je textová. Data a časy jsou zapsané jako text `YYYY-MM-DD HH:mm`, nikoli jako data Excelu, takže je pro výpočty s daty musíte nejprve převést."
     },
     {
       "text": "Opakovaná událost zabírá jeden řádek se svým pravidlem, ne jeden řádek pro každé datum."
@@ -48,8 +48,8 @@
   ],
   "faq": [
     {
-      "q": "Můžu události v Excelu seřadit podle data?",
-      "a": "Ano. Data jsou text ve tvaru `YYYY-MM-DD HH:mm`, který se i jako prostý text řadí chronologicky. Pro výpočty s daty nejprve sloupec převeď na data."
+      "q": "Mohu události v Excelu seřadit podle data?",
+      "a": "Ano. Data jsou text ve tvaru `YYYY-MM-DD HH:mm`, který se i jako prostý text řadí chronologicky. Pro výpočty s daty nejprve sloupec převeďte na data."
     }
   ],
   "related": [

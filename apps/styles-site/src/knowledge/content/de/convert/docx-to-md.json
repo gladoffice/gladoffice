@@ -1,8 +1,8 @@
 {
   "title": "Word DOCX kostenlos in Markdown umwandeln | GladOffice",
-  "description": "Speichere Word als Markdown mit Überschriften, Listen, Tabellen und Codeblöcken. Für READMEs, Wikis, statische Websites und KI-Werkzeuge. Ohne Upload.",
+  "description": "Speichern Sie Word als Markdown mit Überschriften, Listen, Tabellen und Codeblöcken. Für READMEs, Wikis, statische Websites und KI-Werkzeuge. Ohne Upload.",
   "h1": "DOCX in Markdown umwandeln",
-  "lead": "Wandle ein Word-Dokument in sauberes Markdown für eine README, ein Wiki oder eine statische Website um.",
+  "lead": "Wandeln Sie ein Word-Dokument in sauberes Markdown für eine README, ein Wiki oder eine statische Website um.",
   "app": "doc",
   "why": {
     "h2": "Warum DOCX in Markdown umwandeln",
@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Word-Datei öffnen",
-      "text": "Klicke hier auf **Dokument öffnen**, wähle Datei › Öffnen… oder ziehe die `.docx`-Datei auf das Fenster."
+      "text": "Klicken Sie hier auf **Dokument öffnen**, wählen Sie Datei › Öffnen… oder ziehen Sie die `.docx`-Datei auf das Fenster."
     },
     {
       "title": "Als Markdown speichern",
-      "text": "Wähle Datei › Speichern unter… und unter **Dateityp** Markdown (.md). Der Dialog warnt, dass nur Text und Grundstruktur erhalten bleiben."
+      "text": "Wählen Sie Datei › Speichern unter… und unter **Dateityp** Markdown (.md). Der Dialog warnt, dass nur Text und Grundstruktur erhalten bleiben."
     },
     {
       "title": "Hinweise lesen",
@@ -54,7 +54,7 @@
     {
       "h2": "In Markdown weiterarbeiten",
       "paragraphs": [
-        "Nach Speichern unter bearbeitet die Dokument-App Markdown weiter als formatiertes Dokument; jedes Speichern schreibt Markdown. Öffne die Datei in [Code & Text](apps/text), um den Quelltext zu sehen und zu bearbeiten."
+        "Nach Speichern unter… bearbeitet die Dokument-App Markdown weiter als formatiertes Dokument; jedes Speichern schreibt Markdown. Öffnen Sie die Datei in [Code & Text](apps/text), um den Quelltext zu sehen und zu bearbeiten."
       ]
     }
   ],

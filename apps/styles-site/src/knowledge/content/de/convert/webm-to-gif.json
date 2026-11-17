@@ -1,8 +1,8 @@
 {
   "title": "WebM kostenlos im Browser in GIF umwandeln | GladOffice",
-  "description": "Erstelle auf deinem Gerät aus einer WebM-Bildschirm- oder Browseraufnahme ein GIF in Endlosschleife. 15 Bilder/s, bis zu 480 px breit. Kostenlos, ohne Upload.",
+  "description": "Erstellen Sie lokal aus einer WebM-Bildschirm- oder Browseraufnahme ein GIF in Endlosschleife. 15 Bilder/s, bis zu 480 px breit. Kostenlos, ohne Upload.",
   "h1": "WebM in GIF umwandeln",
-  "lead": "Wandle eine WebM-Aufnahme in ein GIF um, das überall direkt angezeigt wird, wo ein Bild möglich ist.",
+  "lead": "Wandeln Sie eine WebM-Aufnahme in ein GIF um, das überall direkt angezeigt wird, wo ein Bild möglich ist.",
   "app": "video",
   "why": {
     "h2": "Warum WebM in GIF umwandeln?",
@@ -10,8 +10,8 @@
   },
   "steps": [
     {
-      "title": "Dein Video öffnen",
-      "text": "Drücke auf dieser Seite **Video öffnen** und wähle deine `.webm`-Datei."
+      "title": "Ihr Video öffnen",
+      "text": "Drücken Sie auf dieser Seite **Video öffnen** und wählen Sie Ihre `.webm`-Datei."
     },
     {
       "title": "Die Aufnahme vermessen lassen",
@@ -19,11 +19,11 @@
     },
     {
       "title": "Den Abschnitt markieren",
-      "text": "Drücke **Anfang festlegen** und **Ende festlegen**, um die Sekunden für das GIF einzugrenzen."
+      "text": "Drücken Sie **Anfang setzen** und **Ende setzen**, um die Sekunden für das GIF einzugrenzen."
     },
     {
       "title": "Als GIF speichern",
-      "text": "Wähle Datei › Speichern unter, unter Dateityp **Animiertes GIF (.gif)** und den Speicherort."
+      "text": "Wählen Sie Datei › Speichern unter…, unter Dateityp **Animiertes GIF (.gif)** und den Speicherort."
     }
   ],
   "kept": [
@@ -55,7 +55,7 @@
     {
       "h2": "GIF oder MP4",
       "paragraphs": [
-        "Ein GIF ist größer als derselbe Clip als Video und hat keinen Ton. Akzeptiert dein Ziel Video, ergibt [WebM in MP4](convert/webm-to-mp4) eine kleinere Datei. Wähle GIF für kurze, stumme Schleifen, die als Bild erscheinen müssen."
+        "Ein GIF ist größer als derselbe Clip als Video und hat keinen Ton. Akzeptiert Ihr Ziel Video, ergibt [WebM in MP4](convert/webm-to-mp4) eine kleinere Datei. Wählen Sie GIF für kurze, stumme Schleifen, die als Bild erscheinen müssen."
       ]
     }
   ],
@@ -69,7 +69,7 @@
   "faq": [
     {
       "q": "Funktioniert es in jedem Browser?",
-      "a": "Ja, in jedem Browser, der die WebM abspielt. Animiertes GIF benötigt keinen Videoencoder des Browsers und steht daher immer unter Speichern unter."
+      "a": "Ja, in jedem Browser, der die WebM abspielt. Animiertes GIF benötigt keinen Videoencoder des Browsers und steht daher immer unter Speichern unter…."
     }
   ]
 }

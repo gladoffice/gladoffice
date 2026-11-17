@@ -1,8 +1,8 @@
 {
   "title": "WAV kostenlos und verlustfrei in FLAC umwandeln | GladOffice",
-  "description": "Komprimiere WAV auf deinem Gerät verlustfrei zu FLAC, etwa halb so groß, mit jedem Sample. 16 oder 24 Bit, bis zu 8 Kanäle. Kostenlos, ohne Upload oder Konto.",
+  "description": "Komprimieren Sie WAV lokal verlustfrei zu FLAC, etwa halb so groß, mit jedem Sample. 16 oder 24 Bit, bis zu 8 Kanäle. Kostenlos, ohne Upload oder Konto.",
   "h1": "WAV in FLAC umwandeln",
-  "lead": "Verkleinere WAV-Aufnahmen auf etwa die Hälfte, ohne ein einziges Sample zu verlieren.",
+  "lead": "Verkleinern Sie WAV-Aufnahmen auf etwa die Hälfte, ohne ein einziges Sample zu verlieren.",
   "app": "audio",
   "why": {
     "h2": "Warum WAV in FLAC umwandeln?",
@@ -10,12 +10,12 @@
   },
   "steps": [
     {
-      "title": "Deine WAV-Datei öffnen",
-      "text": "Drücke auf dieser Seite **Audio öffnen**, wähle Datei › Öffnen… und die `.wav`-Datei."
+      "title": "Ihre WAV-Datei öffnen",
+      "text": "Drücken Sie auf dieser Seite **Audio öffnen**, wählen Sie Datei › Öffnen… und die `.wav`-Datei."
     },
     {
       "title": "Als FLAC speichern",
-      "text": "Wähle Datei › Speichern unter, unter Dateityp **FLAC-Audio, 16 Bit (.flac)** und speichere."
+      "text": "Wählen Sie Datei › Speichern unter…, unter Dateityp **FLAC-Audio, 16 Bit (.flac)** und speichern Sie."
     }
   ],
   "kept": [
@@ -47,7 +47,7 @@
     {
       "h2": "Der FLAC-Encoder",
       "paragraphs": [
-        "Der Encoder stammt von GladOffice: Er probiert für jeden Block feste und LPC-Prädiktoren sowie Rice-Kodierung aus. Beim Dekodieren erhältst du dieselben Samples zurück. Er läuft in einem Hintergrund-Worker und wird erst beim ersten Speichern einer FLAC geladen."
+        "Der Encoder stammt von GladOffice: Er probiert für jeden Block feste und LPC-Prädiktoren sowie Rice-Codierung aus. Beim Dekodieren erhalten Sie dieselben Samples zurück. Er läuft in einem Hintergrund-Worker und wird erst beim ersten Speichern einer FLAC geladen."
       ]
     }
   ],

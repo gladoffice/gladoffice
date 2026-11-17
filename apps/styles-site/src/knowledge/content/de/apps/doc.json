@@ -1,8 +1,8 @@
 {
   "title": "Word-Dokumente kostenlos im Browser bearbeiten | GladOffice",
-  "description": "Schreibe und bearbeite Word-Dokumente im Browser. Öffne DOCX, DOC, ODT und RTF, verfolge Änderungen und exportiere PDF, HTML oder EPUB. Ohne Upload oder Konto.",
+  "description": "Word-Dokumente im Browser schreiben und bearbeiten. DOCX, DOC, ODT und RTF öffnen, Änderungen verfolgen, PDF, HTML, EPUB exportieren. Ohne Upload oder Konto.",
   "h1": "Word-Dokumente im Browser schreiben und bearbeiten",
-  "lead": "Öffne DOCX-, DOC-, ODT- und RTF-Dateien, bearbeite sie mit Kommentaren und Änderungsverfolgung und exportiere PDF, Webseiten und E-Books.",
+  "lead": "Öffnen Sie DOCX-, DOC-, ODT- und RTF-Dateien, bearbeiten Sie sie mit Kommentaren und Änderungsverfolgung und exportieren Sie PDF, Webseiten und E-Books.",
   "fan": [
     "odt",
     "doc",
@@ -29,7 +29,7 @@
     {
       "glyph": "history",
       "title": "Altes Word, OpenDocument und RTF",
-      "text": "DOC-, ODT- und RTF-Dateien werden in ihrem eigenen Format geöffnet und zurückgespeichert. Datei › Speichern unter… wandelt zwischen ihnen und DOCX um. DOC, ODT und RTF werden nur aufgeführt, wenn der Konverter in deinem Browser laufen kann."
+      "text": "DOC-, ODT- und RTF-Dateien werden in ihrem eigenen Format geöffnet und zurückgespeichert. Datei › Speichern unter… wandelt zwischen ihnen und DOCX um. DOC, ODT und RTF werden nur aufgeführt, wenn der Konverter in Ihrem Browser laufen kann."
     },
     {
       "glyph": "download",
@@ -39,12 +39,12 @@
     {
       "glyph": "message-square-text",
       "title": "Kommentare, Änderungsverfolgung und Vergleichen",
-      "text": "Kommentiere und antworte, zeichne Bearbeitungen mit Änderungen nachverfolgen auf und nimm sie einzeln oder alle zusammen an oder lehne sie ab. Vergleichen zeigt Absatz für Absatz die Unterschiede zu einem anderen Dokument."
+      "text": "Kommentieren und antworten, zeichnen Sie Bearbeitungen mit Änderungen nachverfolgen auf und nehmen Sie sie einzeln oder alle zusammen an oder lehnen Sie sie ab. Vergleichen zeigt Absatz für Absatz die Unterschiede zu einem anderen Dokument."
     },
     {
       "glyph": "book-open",
       "title": "Referenzen",
-      "text": "Füge ein Inhaltsverzeichnis aus deinen Überschriften, Fußnoten, Endnoten, Beschriftungen, Quellenangaben mit Literaturverzeichnis und ein Stichwortverzeichnis ein."
+      "text": "Fügen Sie ein Inhaltsverzeichnis aus Ihren Überschriften, Fußnoten, Endnoten, Beschriftungen, Quellenangaben mit Literaturverzeichnis und ein Stichwortverzeichnis ein."
     },
     {
       "glyph": "layout-grid",
@@ -54,7 +54,7 @@
     {
       "glyph": "sigma",
       "title": "Formeln",
-      "text": "Füge Formeln ein und bearbeite sie. Sie werden mit Cambria Math dargestellt, wenn die Schrift auf deinem Gerät vorhanden ist, sonst mit STIX Two Math, einer von GladOffice selbst bereitgestellten Mathematikschrift."
+      "text": "Fügen Sie Formeln ein und bearbeiten Sie sie. Sie werden mit Cambria Math dargestellt, wenn die Schrift auf Ihrem Gerät vorhanden ist, sonst mit STIX Two Math, einer von GladOffice selbst bereitgestellten Mathematikschrift."
     },
     {
       "glyph": "lock-keyhole",
@@ -64,29 +64,29 @@
     {
       "glyph": "shield-check",
       "title": "Makros bleiben erhalten, laufen aber nie",
-      "text": "Makros in DOCM- oder DOTM-Dateien bleiben als Daten erhalten und werden zurückgespeichert, aber niemals ausgeführt. Speichern als DOCX entfernt sie. Der Dialog Speichern unter weist vorher darauf hin."
+      "text": "Makros in DOCM- oder DOTM-Dateien bleiben als Daten erhalten und werden zurückgespeichert, aber niemals ausgeführt. Speichern als DOCX entfernt sie. Der Dialog Speichern unter… weist vorher darauf hin."
     },
     {
       "glyph": "type",
       "title": "Schriften auf jedem Computer",
-      "text": "GladOffice-Schriften sehen überall gleich aus. Auch die auf deinem Gerät installierten Schriften werden aufgelistet."
+      "text": "GladOffice-Schriften sehen überall gleich aus. Auch die auf Ihrem Gerät installierten Schriften werden aufgelistet."
     },
     {
       "glyph": "file-code",
       "title": "Markdown, HTML und Text als Dokumente",
-      "text": "Öffne eine Markdown-, HTML- oder Klartextdatei mit Datei › Öffnen mit › Dokument, um sie wie ein Word-Dokument zu bearbeiten. Speichern schreibt die Datei in ihrem eigenen Format zurück. Eine HTML-Seite wird als schlichtes, semantisches HTML zurückgeschrieben."
+      "text": "Öffnen Sie eine Markdown-, HTML- oder Klartextdatei mit Datei › Öffnen mit › Dokument, um sie wie ein Word-Dokument zu bearbeiten. Speichern schreibt die Datei in ihrem eigenen Format zurück. Eine HTML-Seite wird als schlichtes, semantisches HTML zurückgeschrieben."
     },
     {
       "glyph": "sparkles",
       "title": "KI-Schreiben und Übersetzen",
-      "text": "Nachdem du einen KI-Anbieter hinzugefügt hast, schreibt und übersetzt der Assistent im Dokument. KI-Bearbeitungen lassen sich wie deine eigenen rückgängig machen."
+      "text": "Nachdem Sie einen KI-Anbieter hinzugefügt haben, schreibt und übersetzt der Assistent im Dokument. KI-Bearbeitungen lassen sich wie Ihre eigenen rückgängig machen."
     }
   ],
   "sections": [
     {
       "h2": "Word-Dateien öffnen",
       "paragraphs": [
-        "Die App Dokument berechnet das Seitenlayout selbst in deinem Browser. Seitenumbrüche können an anderen Stellen liegen als in Word, meist wenn eine im Dokument genannte Schrift auf deinem Gerät fehlt.",
+        "Die App Dokument berechnet das Seitenlayout selbst in Ihrem Browser. Seitenumbrüche können an anderen Stellen liegen als in Word, meist wenn eine im Dokument genannte Schrift auf Ihrem Gerät fehlt.",
         "Fehlende Calibri-, Cambria- und andere Office-Schriften werden mit Ersatzschriften gleicher Breite dargestellt."
       ]
     },
@@ -99,7 +99,7 @@
     {
       "h2": "Grenzen",
       "paragraphs": [
-        "Ein sehr großes Dokument öffnet sich im Lesemodus. Drücke Esc zum Bearbeiten. In großen Dokumenten wird die Rechtschreibung während der Eingabe erst geprüft, wenn du dies unter Überprüfen › Rechtschreibung einschaltest."
+        "Ein sehr großes Dokument öffnet sich im Lesemodus. Drücken Sie Esc zum Bearbeiten. In großen Dokumenten wird die Rechtschreibung während der Eingabe erst geprüft, wenn Sie dies unter Überprüfen › Rechtschreibung einschalten."
       ]
     }
   ],

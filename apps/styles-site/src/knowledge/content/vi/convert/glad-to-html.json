@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Mở thiết kế",
-      "text": "Bấm **Mở Trang web & Ứng dụng** trên trang này, rồi chọn Tệp › Mở và chọn `.glad`. Kiểm tra độ rộng khác bằng nút Máy tính, Máy tính bảng và Điện thoại ở thanh trên."
+      "text": "Bấm **Mở Trang web và ứng dụng** trên trang này, rồi chọn Tệp › Mở… và chọn `.glad`. Kiểm tra độ rộng khác bằng nút Máy tính, Máy tính bảng và Điện thoại ở thanh trên."
     },
     {
       "title": "Chọn HTML",
@@ -41,10 +41,10 @@
   ],
   "changes": [
     {
-      "text": "Trang không có bố trí tự động được co giãn theo cửa sổ bằng CSS, không dàn lại. **Làm trang thích ứng** chuyển đổi chúng trước."
+      "text": "Trang không có bố trí tự động được co giãn theo cửa sổ bằng CSS, không dàn lại. **Chuyển sang bố cục thích ứng** chuyển đổi chúng trước."
     },
     {
-      "text": "**Bố cục chính xác** xuất từng trang đúng từng pixel thay vì thích ứng."
+      "text": "**Giữ nguyên bố cục** xuất từng trang đúng từng pixel thay vì thích ứng."
     },
     {
       "text": "Biểu mẫu chưa có gửi hay xác thực; bạn tự kết nối."
@@ -60,7 +60,7 @@
     {
       "h2": "Mã có ngữ nghĩa với AI của bạn",
       "paragraphs": [
-        "Nếu đã thêm nhà cung cấp AI, xuất HTML có **Tạo mã có ngữ nghĩa**. Tính năng gửi mô tả thiết kế và ảnh trang đầu tới nhà cung cấp, rồi mở HTML được viết trong thẻ Mã & Văn bản mới. Không có khóa thì nút không hiện."
+        "Nếu đã thêm nhà cung cấp AI, xuất HTML có **Tạo mã ngữ nghĩa**. Tính năng gửi mô tả thiết kế và ảnh trang đầu tới nhà cung cấp, rồi mở HTML được viết trong thẻ Mã và văn bản mới. Không có khóa thì nút không hiện."
       ]
     }
   ],

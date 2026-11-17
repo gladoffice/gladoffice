@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Je YAML-bestand openen",
-      "text": "Druk op **Code & tekst openen** op deze pagina, kies vervolgens Bestand › Openen… en selecteer het `.yaml`- of `.yml`-bestand of sleep het op het venster."
+      "text": "Druk op **Code en tekst openen** op deze pagina, kies vervolgens Bestand › Openen… en selecteer het `.yaml`- of `.yml`-bestand of sleep het op het venster."
     },
     {
       "title": "Opslaan als TOML",
@@ -54,7 +54,7 @@
     {
       "h2": "YAML die geen TOML kan worden",
       "paragraphs": [
-        "TOML heeft een tabel bovenaan nodig. Een YAML-bestand met bovenaan een lijst, zoals `- one` en `- two`, kan niet als TOML worden geschreven: er wordt niets opgeslagen en de statusregel toont `Niet opgeslagen als TOML: TOML vereist een object op het hoogste niveau.`"
+        "TOML heeft een tabel bovenaan nodig. Een YAML-bestand met bovenaan een lijst, zoals `- one` en `- two`, kan niet als TOML worden geschreven: er wordt niets opgeslagen en de statusregel toont `Niet opgeslagen als TOML: TOML heeft een object op het hoogste niveau nodig.`"
       ]
     }
   ],

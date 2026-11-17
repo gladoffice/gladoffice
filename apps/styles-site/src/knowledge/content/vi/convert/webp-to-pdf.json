@@ -10,8 +10,8 @@
   },
   "steps": [
     {
-      "title": "Mở Kết hợp tệp",
-      "text": "Nhấn **Mở PDF** trên trang này, rồi chọn Trang đầu › Kết hợp tệp. Hộp thoại Kết hợp tệp thành PDF mở ra. Xóa PDF đang mở khỏi danh sách nếu không muốn đưa vào."
+      "title": "Mở Gộp tệp",
+      "text": "Nhấn **Mở PDF** trên trang này, rồi chọn Trang đầu › Gộp tệp. Hộp thoại Gộp các tệp thành PDF mở ra. Xóa PDF đang mở khỏi danh sách nếu không muốn đưa vào."
     },
     {
       "title": "Thêm các tệp WebP",
@@ -19,7 +19,7 @@
     },
     {
       "title": "Chọn khổ trang",
-      "text": "Dưới Ảnh, chọn **Vừa ảnh**, **A4** hoặc **Letter**."
+      "text": "Dưới Ảnh, chọn **Vừa với hình ảnh**, **A4** hoặc **Letter**."
     },
     {
       "title": "Tạo và lưu",
@@ -45,7 +45,7 @@
       "text": "WebP mất dữ liệu giữ độ nhòe nhẹ vốn có; chuyển đổi không khôi phục được chi tiết."
     },
     {
-      "text": "Với **Vừa ảnh**, kích thước trang tính theo 96 pixel mỗi inch."
+      "text": "Với **Vừa với hình ảnh**, kích thước trang tính theo 96 pixel mỗi inch."
     }
   ],
   "faq": [
@@ -55,7 +55,7 @@
     },
     {
       "q": "Tôi có thể kết hợp WebP với JPG và PNG trong một PDF không?",
-      "a": "Có. Hộp thoại Kết hợp tệp nhận ảnh PNG, JPEG, GIF, BMP và WebP cùng nhau, cùng PDF và tệp Office."
+      "a": "Có. Hộp thoại Gộp tệp nhận ảnh PNG, JPEG, GIF, BMP và WebP cùng nhau, cùng PDF và tệp Office."
     }
   ],
   "related": [

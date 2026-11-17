@@ -10,12 +10,12 @@
   },
   "steps": [
     {
-      "title": "Buka MSG kamu",
+      "title": "Buka MSG Anda",
       "text": "Tekan **Buka Surel** di halaman ini, lalu pilih berkas `.msg`. Pembaca Outlook dimuat bersamanya, dan pesan terbuka beserta header, isi, dan lampirannya."
     },
     {
       "title": "Simpan sebagai EML",
-      "text": "Pilih Berkas › Simpan Sebagai, pilih **Pesan Surel (.eml)**, lalu pilih lokasi penyimpanan. Berkas baru memakai nama MSG dengan `.eml`."
+      "text": "Pilih File › Simpan Sebagai…, pilih **Pesan Surel (.eml)**, lalu pilih lokasi penyimpanan. Berkas baru memakai nama MSG dengan `.eml`."
     }
   ],
   "kept": [

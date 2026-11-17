@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Otwórz ODP",
-      "text": "Naciśnij **Otwórz Prezentację** na tej stronie, wybierz Plik › Otwórz i `.odp`. Konwerter biurowy zmienia go w prezentację dla edytora; za pierwszym razem pobiera się około 35 MB."
+      "text": "Naciśnij **Otwórz Prezentację** na tej stronie, wybierz Plik › Otwórz… i `.odp`. Konwerter biurowy zmienia go w prezentację dla edytora; za pierwszym razem pobiera się około 35 MB."
     },
     {
       "title": "Eksportuj jako PDF",

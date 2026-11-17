@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Buka PPT",
-      "text": "Tekan **Buka Persembahan** pada halaman ini, kemudian pilih Fail › Buka dan pilih `.ppt`. Pada kali pertama, penukar pejabat dimuat turun (kira-kira 35 MB); kemajuan dipaparkan bersama butang Batal."
+      "text": "Tekan **Buka Persembahan** pada halaman ini, kemudian pilih Fail › Buka… dan pilih `.ppt`. Pada kali pertama, penukar pejabat dimuat turun (kira-kira 35 MB); kemajuan dipaparkan bersama butang Batal."
     },
     {
       "title": "Semak slaid",
@@ -61,7 +61,7 @@
   "faq": [
     {
       "q": "Bolehkah saya menukar beberapa fail PPT menjadi satu PDF?",
-      "a": "Ya. Dalam [aplikasi PDF](apps/pdf), pilih Utama › Cipta › Gabungkan fail dan tambah persembahan; PPT ialah salah satu jenis yang diterima."
+      "a": "Ya. Dalam [aplikasi PDF](apps/pdf), pilih Laman Utama › Cipta › Gabung fail dan tambah persembahan; PPT ialah salah satu jenis yang diterima."
     }
   ]
 }

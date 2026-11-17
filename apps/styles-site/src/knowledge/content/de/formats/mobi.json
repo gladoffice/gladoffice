@@ -1,6 +1,6 @@
 {
   "title": "MOBI-Datei: Bedeutung, Öffnen und Umwandeln | GladOffice",
-  "description": "MOBI ist das ältere Kindle-E-Book-Format von Mobipocket. Lies MOBI im Browser und wandle es in EPUB, AZW3, PDF oder Word um. Kostenlos, ohne Upload.",
+  "description": "MOBI ist das ältere Kindle-E-Book-Format von Mobipocket. Lesen Sie MOBI im Browser und wandeln Sie es in EPUB, AZW3, PDF oder Word um. Kostenlos, ohne Upload.",
   "h1": "MOBI",
   "name": "Mobipocket-E-Book",
   "lead": "MOBI ist das E-Book-Format von Mobipocket, das Amazon kaufte und für die ersten Kindles verwendete. Viele kostenlose und ältere Kindle-Bücher sind weiterhin MOBI-Dateien.",
@@ -44,14 +44,14 @@
           "text": "Lehnt DRM-geschützte Bücher ab: Eine MOBI mit einem Verschlüsselungstyp ungleich 0 zeigt „Dieses Buch ist geschützt (DRM) und kann nicht geöffnet werden“."
         },
         {
-          "text": "Speichert das Buch über Datei › Speichern unter als EPUB, AZW3, PDF oder DOCX. MOBI wird nicht geschrieben."
+          "text": "Speichert das Buch über Datei › Speichern unter… als EPUB, AZW3, PDF oder DOCX. MOBI wird nicht geschrieben."
         }
       ]
     },
     {
       "h2": "MOBI und heutige Kindles",
       "paragraphs": [
-        "Kindle-Geräte öffnen weiterhin per Kabel kopierte MOBI-Dateien. Für Kindle [wandle MOBI in AZW3 um](convert/mobi-to-azw3), um mehr Layout zu bewahren; für andere Lesegeräte [wandle MOBI in EPUB um](convert/mobi-to-epub)."
+        "Kindle-Geräte öffnen weiterhin per Kabel kopierte MOBI-Dateien. Für Kindle [wandeln Sie MOBI in AZW3 um](convert/mobi-to-azw3), um mehr Layout zu bewahren; für andere Lesegeräte [wandeln Sie MOBI in EPUB um](convert/mobi-to-epub)."
       ]
     }
   ],

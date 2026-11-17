@@ -1,6 +1,6 @@
 {
   "title": "MXL-Datei: Komprimiertes MusicXML öffnen | GladOffice",
-  "description": "Eine MXL ist eine MusicXML-Partitur in einem ZIP-Archiv. Öffne und spiele MXL kostenlos im Browser und speichere als unkomprimiertes MusicXML, MIDI oder PDF.",
+  "description": "Eine MXL ist eine MusicXML-Partitur in einem ZIP-Archiv. MXL gratis im Browser öffnen, spielen und als unkomprimiertes MusicXML, MIDI oder PDF speichern.",
   "h1": "MXL",
   "name": "Komprimiertes MusicXML",
   "lead": "MXL ist MusicXML in einem ZIP-Archiv. Es enthält dieselbe Partitur wie eine `.musicxml`-Datei in einer viel kleineren Datei.",

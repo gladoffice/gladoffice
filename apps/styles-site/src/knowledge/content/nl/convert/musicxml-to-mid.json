@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Open de partituur",
-      "text": "Druk op **Muziek & bladmuziek openen** op deze pagina, kies Bestand › Openen… en selecteer het `.musicxml`- of `.mxl`-bestand. Gebruik voor MusicXML met extensie `.xml` Bestand › Importeren…."
+      "text": "Druk op **Muziek en partituren openen** op deze pagina, kies Bestand › Openen… en selecteer het `.musicxml`- of `.mxl`-bestand. Gebruik voor MusicXML met extensie `.xml` Bestand › Importeren…."
     },
     {
       "title": "Speel het door",

@@ -34,12 +34,12 @@
     {
       "glyph": "download",
       "title": "Eksport PDF, imej, halaman web dan e-buku",
-      "text": "Fail › Eksport PDF menulis PDF dengan teks sebenar yang boleh dipilih. Eksport Halaman sebagai Imej… menulis satu PNG setiap halaman, manakala Fail › Eksport menghasilkan halaman HTML, folder laman web atau buku EPUB."
+      "text": "Fail › Eksport PDF menulis PDF dengan teks sebenar yang boleh dipilih. Eksport halaman sebagai imej… menulis satu PNG setiap halaman, manakala Fail › Eksport menghasilkan halaman HTML, folder laman web atau buku EPUB."
     },
     {
       "glyph": "message-square-text",
-      "title": "Komen, perubahan dijejaki dan Bandingkan",
-      "text": "Tambah komen dan balas, rekod suntingan dengan Jejak Perubahan, kemudian terima atau tolak satu demi satu atau serentak. Bandingkan menunjukkan perbezaan dengan dokumen lain, perenggan demi perenggan."
+      "title": "Komen, perubahan dijejaki dan Banding",
+      "text": "Tambah komen dan balas, rekod suntingan dengan Jejak Perubahan, kemudian terima atau tolak satu demi satu atau serentak. Banding menunjukkan perbezaan dengan dokumen lain, perenggan demi perenggan."
     },
     {
       "glyph": "book-open",
@@ -99,7 +99,7 @@
     {
       "h2": "Had",
       "paragraphs": [
-        "Dokumen yang sangat besar dibuka dalam Mod Baca; tekan Esc untuk mengeditnya. Dalam dokumen besar, ejaan tidak diperiksa semasa anda menaip sehingga anda menghidupkannya melalui Semak › Ejaan."
+        "Dokumen yang sangat besar dibuka dalam Mod Baca; tekan Esc untuk mengeditnya. Dalam dokumen besar, ejaan tidak diperiksa semasa anda menaip sehingga anda menghidupkannya melalui Semakan › Ejaan."
       ]
     }
   ],

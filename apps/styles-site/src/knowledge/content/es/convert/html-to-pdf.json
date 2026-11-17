@@ -10,8 +10,8 @@
   },
   "steps": [
     {
-      "title": "Abre Combinar archivos",
-      "text": "Pulsa **Abrir PDF** en esta página y elige Inicio › Combinar archivos. Se abre el cuadro Combinar archivos en un PDF. Quita de la lista el PDF abierto si no lo quieres incluir."
+      "title": "Abre Combinar",
+      "text": "Pulsa **Abrir PDF** en esta página y elige Inicio › Combinar. Se abre el cuadro Combinar archivos en un PDF. Quita de la lista el PDF abierto si no lo quieres incluir."
     },
     {
       "title": "Añade el archivo HTML",
@@ -58,7 +58,7 @@
     {
       "h2": "Otras formas de crear PDF desde HTML",
       "paragraphs": [
-        "Para un PDF con texto seleccionable, abre el HTML en [Código y texto](apps/text) y elige Archivo › Imprimir. El cuadro de impresión del navegador permite guardarlo como PDF. La vista previa muestra la página sin scripts ni recursos cargados desde otros sitios.",
+        "Para un PDF con texto seleccionable, abre el HTML en [Código y texto](apps/text) y elige Archivo › Imprimir…. El cuadro de impresión del navegador permite guardarlo como PDF. La vista previa muestra la página sin scripts ni recursos cargados desde otros sitios.",
         "Para editar primero el contenido, abre el archivo en la [aplicación Documento](apps/doc) con Archivo › Abrir con › Documento. Convierte la página en un documento editable, sin el diseño propio de la web, y Archivo › Exportar PDF escribe un PDF con texto real."
       ]
     }
@@ -70,7 +70,7 @@
     },
     {
       "q": "¿Puedo combinar varios HTML en un solo PDF?",
-      "a": "Sí. Añádelos todos al cuadro Combinar archivos, junto con PDF o imágenes si quieres, y ordénalos."
+      "a": "Sí. Añádelos todos al cuadro Combinar, junto con PDF o imágenes si quieres, y ordénalos."
     }
   ],
   "related": [

@@ -1,8 +1,8 @@
 {
   "title": "GLB kostenlos in OBJ umwandeln, ohne Upload | GladOffice",
-  "description": "Wandle GLB oder glTF auf deinem Gerät in Wavefront OBJ für ältere 3D-Programme um. Formen, UVs und Namen bleiben erhalten. Kostenlos, ohne Upload und Konto.",
+  "description": "Wandeln Sie GLB oder glTF lokal in Wavefront OBJ für ältere 3D-Programme um. Formen, UVs und Namen bleiben erhalten. Gratis, ohne Upload oder Konto.",
   "h1": "GLB in OBJ umwandeln",
-  "lead": "Speichere GLB als OBJ für ein 3D-Programm oder Werkzeug, das kein glTF liest.",
+  "lead": "Speichern Sie GLB als OBJ für ein 3D-Programm oder Werkzeug, das kein glTF liest.",
   "app": "model",
   "why": {
     "h2": "Warum GLB in OBJ umwandeln",
@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "GLB auswählen",
-      "text": "Klicke hier auf **3D-Modell öffnen**, wähle die `.glb` oder eine eigenständige `.gltf` aus und prüfe die Darstellung."
+      "text": "Klicken Sie hier auf **3D-Modell öffnen**, wählen Sie die `.glb` oder eine eigenständige `.gltf` aus und prüfen Sie die Darstellung."
     },
     {
       "title": "Als OBJ speichern",
-      "text": "Wähle Datei › Speichern unter, unter Dateityp **Wavefront-OBJ-3D-Modell (.obj)** und den Speicherort."
+      "text": "Wählen Sie Datei › Speichern unter…, unter Dateityp **Wavefront-OBJ-3D-Modell (.obj)** und den Speicherort."
     }
   ],
   "kept": [
@@ -50,18 +50,18 @@
     {
       "h2": "Texturen wiederherstellen",
       "paragraphs": [
-        "OBJ behält Texturkoordinaten und Materialnamen und ist damit für Texturen vorbereitet. Erstelle im 3D-Programm Materialien mit diesen Namen und weise die Bilder erneut zu. Die 3D-Modell-App kann GLB-Texturen nicht als separate Dateien speichern."
+        "OBJ behält Texturkoordinaten und Materialnamen und ist damit für Texturen vorbereitet. Erstellen Sie im 3D-Programm Materialien mit diesen Namen und weisen Sie die Bilder erneut zu. Die 3D-Modell-App kann GLB-Texturen nicht als separate Dateien speichern."
       ]
     }
   ],
   "faq": [
     {
       "q": "Bleibt der Maßstab erhalten?",
-      "a": "Zahlen werden unverändert geschrieben. glTF zählt in Metern, OBJ hat keine Einheit. Stelle beim OBJ-Import deshalb Meter ein."
+      "a": "Zahlen werden unverändert geschrieben. glTF zählt in Metern, OBJ hat keine Einheit. Stellen Sie beim OBJ-Import deshalb Meter ein."
     },
     {
       "q": "Kann ich eine .gltf mit .bin-Datei umwandeln?",
-      "a": "Nein. Die 3D-Modell-App öffnet eine Datei; eine solche `.gltf` braucht zusätzlich ihre `.bin`. Nutze GLB oder eine `.gltf` mit eingebetteten Daten."
+      "a": "Nein. Die 3D-Modell-App öffnet eine Datei; eine solche `.gltf` braucht zusätzlich ihre `.bin`. Nutzen Sie GLB oder eine `.gltf` mit eingebetteten Daten."
     }
   ],
   "related": [

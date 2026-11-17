@@ -1,8 +1,8 @@
 {
   "title": "MP3 do OGG (Opus) zdarma v prohlížeči | GladOffice",
-  "description": "Převeď MP3 na Ogg se zvukem Opus při 160 kbit/s na svém zařízení. Zdarma, bez nahrávání a účtu. Proč Opus, ne Vorbis, a co se změní.",
+  "description": "Převeďte MP3 na Ogg se zvukem Opus při 160 kbit/s na svém zařízení. Zdarma, bez nahrávání a účtu. Proč Opus, ne Vorbis, a co se změní.",
   "h1": "Převod MP3 na OGG",
-  "lead": "Vytvoř kopii MP3 ve formátu Ogg pro hru, webovou stránku nebo program vyžadující Ogg. Aplikace Audio zapisuje Ogg Opus pomocí kodéru prohlížeče.",
+  "lead": "Vytvořte kopii MP3 ve formátu Ogg pro hru, webovou stránku nebo program vyžadující Ogg. Aplikace Zvuk zapisuje Ogg Opus pomocí kodéru prohlížeče.",
   "app": "audio",
   "why": {
     "h2": "Proč převádět MP3 na OGG",
@@ -10,12 +10,12 @@
   },
   "steps": [
     {
-      "title": "Otevři soubor MP3",
-      "text": "Stiskni **Otevřít Audio** na této stránce, zvol Soubor › Otevřít… a vyber soubor `.mp3`."
+      "title": "Otevřete soubor MP3",
+      "text": "Stiskněte **Otevřít Zvuk** na této stránce, zvolte Soubor › Otevřít… a vyberte soubor `.mp3`."
     },
     {
-      "title": "Ulož jako Ogg Opus",
-      "text": "Zvol Soubor › Uložit jako, v poli Uložit jako typ vyber **Zvuk Ogg Opus (.ogg)** a ulož. Pokud v seznamu není, prohlížeč neumí kódovat Opus."
+      "title": "Uložte jako Ogg Opus",
+      "text": "Zvolte Soubor › Uložit jako…, v poli Uložit jako typ vyberte **Zvuk Ogg Opus (.ogg)** a uložte. Pokud v seznamu není, prohlížeč neumí kódovat Opus."
     }
   ],
   "kept": [
@@ -26,7 +26,7 @@
       "text": "Stereofonní zvuk."
     },
     {
-      "text": "Tvé úpravy, smíchané ze všech stop."
+      "text": "Vaše úpravy, smíchané ze všech stop."
     }
   ],
   "changes": [
@@ -50,7 +50,7 @@
     {
       "h2": "Které prohlížeče umějí ukládat Ogg Opus",
       "paragraphs": [
-        "Kódování Opus provádí zvukový kodér WebCodecs v prohlížeči a aplikace Audio sama zapisuje stránky Ogg. Před zařazením formátu aplikace kodér ověří, takže se **Zvuk Ogg Opus (.ogg)** v nabídce Uložit jako objeví jen tam, kde funguje."
+        "Kódování Opus provádí zvukový kodér WebCodecs v prohlížeči a aplikace Zvuk sama zapisuje stránky Ogg. Před zařazením formátu aplikace kodér ověří, takže se **Zvuk Ogg Opus (.ogg)** v nabídce Uložit jako objeví jen tam, kde funguje."
       ]
     }
   ],

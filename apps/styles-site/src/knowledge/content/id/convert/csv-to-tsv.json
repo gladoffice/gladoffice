@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Buka CSV",
-      "text": "Tekan **Buka Spreadsheet** di halaman ini, lalu pilih Berkas › Buka… atau jatuhkan berkas `.csv` ke jendela. Koma, titik koma, atau tab dideteksi, dan kolom bertanda kutip diurai."
+      "text": "Tekan **Buka Spreadsheet** di halaman ini, lalu pilih File › Buka… atau jatuhkan berkas `.csv` ke jendela. Koma, titik koma, atau tab dideteksi, dan kolom bertanda kutip diurai."
     },
     {
       "title": "Periksa kolom",
@@ -19,7 +19,7 @@
     },
     {
       "title": "Ekspor TSV",
-      "text": "Pilih Berkas › Ekspor TSV… lalu pilih lokasi penyimpanan `<name>.tsv`."
+      "text": "Pilih File › Ekspor TSV… lalu pilih lokasi penyimpanan `<name>.tsv`."
     }
   ],
   "kept": [

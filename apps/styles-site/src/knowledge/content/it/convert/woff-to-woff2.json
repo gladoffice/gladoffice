@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Apri il tuo WOFF",
-      "text": "Premi **Apri Font** su questa pagina, poi scegli il file `.woff`. Esamina la vista Glifi per verificare che il font contenga i caratteri necessari al tuo sito."
+      "text": "Premi **Apri Carattere** su questa pagina, poi scegli il file `.woff`. Esamina la vista Glifi per verificare che il font contenga i caratteri necessari al tuo sito."
     },
     {
       "title": "Salva come WOFF2",
-      "text": "Scegli File › Salva con nome, seleziona **Font web (.woff2)** e scegli dove salvarlo. Il modulo di scrittura WOFF2 viene caricato solo ora."
+      "text": "Scegli File › Salva con nome, seleziona **Carattere Web (.woff2)** e scegli dove salvarlo. Il modulo di scrittura WOFF2 viene caricato solo ora."
     }
   ],
   "kept": [

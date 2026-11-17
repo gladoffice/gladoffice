@@ -34,7 +34,7 @@
       "h2": "Cara Kode & Teks menangani INI",
       "list": [
         {
-          "text": "Membukanya sebagai teks biasa tanpa warna sintaks, agar kamu dapat mengubah nilai lalu menyimpan."
+          "text": "Membukanya sebagai teks biasa tanpa warna sintaks, agar Anda dapat mengubah nilai lalu menyimpan."
         },
         {
           "text": "Membaca UTF-8, UTF-16 dengan atau tanpa penanda urutan byte, serta pengodean lama seperti Windows-1252 atau GBK."
@@ -53,11 +53,11 @@
   ],
   "faq": [
     {
-      "q": "Apakah penyimpanan mengubah pengodean INI-ku?",
-      "a": "UTF-16 atau UTF-8 dengan penanda urutan byte mempertahankan pengodeannya. Berkas berpengodean lama disimpan sebagai UTF-8 kecuali kamu memilih pengodeannya pada Simpan dengan pengodean; ini penting bagi program lama yang hanya membaca pengodean tertentu."
+      "q": "Apakah penyimpanan mengubah pengodean INI saya?",
+      "a": "UTF-16 atau UTF-8 dengan penanda urutan byte mempertahankan pengodeannya. Berkas berpengodean lama disimpan sebagai UTF-8 kecuali Anda memilih pengodeannya pada Simpan dengan pengodean; ini penting bagi program lama yang hanya membaca pengodean tertentu."
     },
     {
-      "q": "Bisakah aku mengonversi INI ke JSON atau YAML?",
+      "q": "Bisakah saya mengonversi INI ke JSON atau YAML?",
       "a": "Tidak. INI tidak memiliki standar tunggal, sehingga Kode & Teks tidak menyediakan konversinya. TOML, format lebih ketat yang tampilannya serupa, dapat dikonversi ke JSON, YAML, dan XML."
     }
   ],

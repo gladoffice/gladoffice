@@ -1,8 +1,8 @@
 {
   "title": "PNG kostenlos in AVIF umwandeln, mit Transparenz | GladOffice",
-  "description": "Wandle PNG auf deinem Gerät in kleine AVIF-Dateien mit Transparenz um. In jedem Browser, mit wählbarer Qualität. Kostenlos, ohne Konto. Antworten.",
+  "description": "Wandeln Sie PNG lokal in kleine AVIF-Dateien mit Transparenz um. In jedem Browser, mit wählbarer Qualität. Kostenlos, ohne Konto. Antworten.",
   "h1": "PNG in AVIF umwandeln",
-  "lead": "Verkleinere PNG-Grafiken und Screenshots mit AVIF und behalte ihren transparenten Hintergrund.",
+  "lead": "Verkleinern Sie PNG-Grafiken und Screenshots mit AVIF und behalten Sie ihren transparenten Hintergrund.",
   "app": "image",
   "why": {
     "h2": "Warum PNG in AVIF umwandeln?",
@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Die PNG öffnen",
-      "text": "Drücke auf dieser Seite **Bild öffnen**, wähle Datei › Öffnen… und die `.png`-Datei."
+      "text": "Drücken Sie auf dieser Seite **Bild öffnen**, wählen Sie Datei › Öffnen… und die `.png`-Datei."
     },
     {
       "title": "Als AVIF speichern",
-      "text": "Wähle Datei › Speichern unter… und unter **Dateityp** **AVIF-Bild (.avif)**. Der Dialog **Qualität** zeigt einen Regler von 1 bis 100 mit dem Startwert 60 sowie die resultierende Dateigröße. Drücke **OK** und wähle den Speicherort. Der Encoder wird beim ersten Speichern als AVIF geladen; ein großes Bild benötigt einige Sekunden."
+      "text": "Wählen Sie Datei › Speichern unter… und unter **Dateityp** **AVIF-Bild (.avif)**. Der Dialog **Qualität** zeigt einen Regler von 1 bis 100 mit dem Startwert 60 sowie die resultierende Dateigröße. Drücken Sie **OK** und wählen Sie den Speicherort. Der Encoder wird beim ersten Speichern als AVIF geladen; ein großes Bild benötigt einige Sekunden."
     }
   ],
   "kept": [
@@ -42,7 +42,7 @@
       "h2": "Grafiken, Screenshots und Fotos",
       "paragraphs": [
         "AVIF bringt bei Fotos und weichen Illustrationen die größte Ersparnis. Für pixelgenaue Screenshots, Symbole und Pixelgrafik ist verlustfreies PNG möglicherweise die bessere Wahl, da verlustbehaftetes AVIF nicht exakt ist.",
-        "Programme, die AVIF noch nicht lesen, können weiterhin die PNG verwenden. Bewahre sie deshalb als Original auf."
+        "Programme, die AVIF noch nicht lesen, können weiterhin die PNG verwenden. Bewahren Sie sie deshalb als Original auf."
       ]
     }
   ],

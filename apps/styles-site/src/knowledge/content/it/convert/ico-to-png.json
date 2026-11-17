@@ -15,7 +15,7 @@
     },
     {
       "title": "Salvala",
-      "text": "Scegli File › Salva con nome…, seleziona **Immagine PNG (.png)** in **Tipo file** e scegli dove salvarla. Il semplice File › Salva scriverebbe di nuovo un ICO."
+      "text": "Scegli File › Salva con nome…, seleziona **Immagine PNG (.png)** in **Tipo di file** e scegli dove salvarla. Il semplice File › Salva scriverebbe di nuovo un ICO."
     }
   ],
   "kept": [
@@ -34,7 +34,7 @@
       "text": "Il PNG contiene un'immagine. Un ICO con più dimensioni (ad esempio 16, 32 e 256 pixel) produce solo quella che il browser sceglie di decodificare."
     },
     {
-      "text": "Per ricreare un ICO in seguito, Salva con nome **Icona Windows (.ico)** scrive l'immagine a 16, 32, 48 e 256 px; una piccola icona viene ingrandita per le dimensioni maggiori."
+      "text": "Per ricreare un ICO in seguito, Salva con nome **Icona di Windows (.ico)** scrive l'immagine a 16, 32, 48 e 256 px; una piccola icona viene ingrandita per le dimensioni maggiori."
     }
   ],
   "sections": [

@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Mở PPSX",
-      "text": "Bấm **Mở Bản trình bày** trên trang này, rồi chọn Tệp › Mở và chọn tệp. Tệp mở trong trình chỉnh sửa, không trình chiếu."
+      "text": "Bấm **Mở Bản trình bày** trên trang này, rồi chọn Tệp › Mở… và chọn tệp. Tệp mở trong trình chỉnh sửa, không trình chiếu."
     },
     {
       "title": "Xuất PowerPoint",
@@ -61,8 +61,8 @@
       "a": "PowerPoint thường nhận vì nội dung giống nhau. GladOffice không chuyển bằng đổi tên: tệp lưu luôn giữ đuôi định dạng của nó."
     },
     {
-      "q": "Vì sao Lưu thành của PPSX không có PPTX?",
-      "a": "Lưu thành giữ loại PowerPoint riêng của tệp, thêm PPT, ODP qua bộ chuyển đổi. PPTX mới tạo từ Tệp › Xuất thiết kế › PowerPoint."
+      "q": "Vì sao Lưu dưới dạng của PPSX không có PPTX?",
+      "a": "Lưu dưới dạng giữ loại PowerPoint riêng của tệp, thêm PPT, ODP qua bộ chuyển đổi. PPTX mới tạo từ Tệp › Xuất thiết kế › PowerPoint."
     }
   ],
   "related": [

@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Otwórz dokument Word",
-      "text": "Naciśnij **Otwórz Dokument** na tej stronie, wybierz **Plik › Otwórz** lub upuść `.docx` na stronę. Otwiera się w układzie stron zgodnym z drukiem. Teraz wprowadź ostatnie zmiany."
+      "text": "Naciśnij **Otwórz Dokument** na tej stronie, wybierz **Plik › Otwórz…** lub upuść `.docx` na stronę. Otwiera się w układzie stron zgodnym z drukiem. Teraz wprowadź ostatnie zmiany."
     },
     {
       "title": "Eksportuj jako PDF",

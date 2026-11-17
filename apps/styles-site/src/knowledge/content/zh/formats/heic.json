@@ -41,12 +41,12 @@
     {
       "h2": "哪些浏览器可以打开HEIC",
       "paragraphs": [
-        "Safari可自行打开HEIC。在Windows和macOS上的Chrome及Edge中，图像应用使用自己的读取器解析HEIC容器，再将分块交给使用系统HEVC支持的浏览器视频解码器。Firefox和大多数Linux浏览器无法打开，图像应用会提示：“请在Safari，或Windows或macOS上的Chrome或Edge中打开图像。”",
+        "Safari可自行打开HEIC。在Windows和macOS上的Chrome及Edge中，图片应用使用自己的读取器解析HEIC容器，再将分块交给使用系统HEVC支持的浏览器视频解码器。Firefox和大多数Linux浏览器无法打开，图片应用会提示：“请在Safari，或Windows或macOS上的Chrome或Edge中打开图片。”",
         "GladOffice不提供自有HEVC解码器。现有可用解码器采用LGPL许可证，项目不包含这类代码。"
       ]
     },
     {
-      "h2": "图像应用如何处理HEIC",
+      "h2": "图片应用如何处理HEIC",
       "list": [
         {
           "text": "以完整尺寸打开主图像，长边最高4096 px，拼接分块并应用照片的旋转、镜像和裁剪。"

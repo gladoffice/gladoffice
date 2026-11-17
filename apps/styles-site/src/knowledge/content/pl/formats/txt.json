@@ -64,7 +64,7 @@
     },
     {
       "app": "doc",
-      "text": "Przez Plik › Otwórz za pomocą › Dokument: każdy wiersz staje się akapitem, a Zapisz ponownie zapisuje zwykły tekst w kodowaniu i z końcami wierszy pliku. Formatowania nie można zapisać w `.txt`; Plik › Zapisz jako… może zamiast tego zapisać `.docx`."
+      "text": "Przez Plik › Otwórz w edytorze › Dokument: każdy wiersz staje się akapitem, a Zapisz ponownie zapisuje zwykły tekst w kodowaniu i z końcami wierszy pliku. Formatowania nie można zapisać w `.txt`; Plik › Zapisz jako… może zamiast tego zapisać `.docx`."
     }
   ],
   "compare": {

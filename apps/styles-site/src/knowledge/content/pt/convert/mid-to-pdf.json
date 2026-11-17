@@ -19,7 +19,7 @@
     },
     {
       "title": "Escolha o que imprimir",
-      "text": "No menu Arquivo, marque ou desmarque **Exportações de partitura incluem acompanhamento**. A bateria de um MIDI é uma faixa de acompanhamento."
+      "text": "No menu Arquivo, marque ou desmarque **A exportação da partitura inclui o acompanhamento**. A bateria de um MIDI é uma faixa de acompanhamento."
     },
     {
       "title": "Exporte o PDF",
@@ -51,7 +51,7 @@
       "text": "MIDI não tem ligaduras de expressão, articulações nem cifras de acordes, então a partitura só as terá quando você adicionar."
     },
     {
-      "text": "A marca de andamento só é impressa quando **Mostrar andamento na partitura** está ativado em Configurações da música."
+      "text": "A marca de andamento só é impressa quando **Mostrar o andamento na partitura** está ativado em Configurações da música."
     }
   ],
   "sections": [
@@ -70,7 +70,7 @@
     },
     {
       "q": "Posso imprimir só a melodia?",
-      "a": "Sim. Desmarque **Exportações de partitura incluem acompanhamento** para excluir a bateria. Para excluir uma faixa de notas, apague-a na aba **Faixas** antes de exportar; desfazer a traz de volta."
+      "a": "Sim. Desmarque **A exportação da partitura inclui o acompanhamento** para excluir a bateria. Para excluir uma faixa de notas, apague-a na aba **Faixas** antes de exportar; desfazer a traz de volta."
     }
   ],
   "related": [

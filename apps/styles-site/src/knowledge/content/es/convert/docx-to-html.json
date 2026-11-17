@@ -15,7 +15,7 @@
     },
     {
       "title": "Elige la exportación HTML",
-      "text": "Elige Archivo › Exportar › **HTML (archivo único)** para un archivo `.html`, o **HTML (carpeta de sitio web .zip)** para un ZIP con `index.html`, hojas de estilo, imágenes y fuentes en carpetas."
+      "text": "Elige Archivo › Exportar › **HTML (archivo único)** para un archivo `.html`, o **HTML (carpeta del sitio web .zip)** para un ZIP con `index.html`, hojas de estilo, imágenes y fuentes en carpetas."
     },
     {
       "title": "Guarda el archivo",
@@ -61,7 +61,7 @@
   "faq": [
     {
       "q": "¿Qué exportación HTML debo elegir?",
-      "a": "Elige **HTML (archivo único)** para enviar por correo o subir un solo archivo. Elige **HTML (carpeta de sitio web .zip)** para publicar la página en un servidor web, donde el navegador puede guardar en caché las hojas de estilo e imágenes."
+      "a": "Elige **HTML (archivo único)** para enviar por correo o subir un solo archivo. Elige **HTML (carpeta del sitio web .zip)** para publicar la página en un servidor web, donde el navegador puede guardar en caché las hojas de estilo e imágenes."
     }
   ],
   "related": [

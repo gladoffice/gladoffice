@@ -44,7 +44,7 @@
   "apps": [
     {
       "app": "font",
-      "text": "使用浏览器内置zlib解包WOFF，显示字体名称、许可证和字形，并保存为TTF、OTF或WOFF2。"
+      "text": "使用浏览器内置zlib解包WOFF，显示字体名称、许可协议和字形，并保存为TTF、OTF或WOFF2。"
     }
   ],
   "compare": {
@@ -89,7 +89,7 @@
   "faq": [
     {
       "q": "WOFF元数据块会怎样？",
-      "a": "不会保留。字体App只读取字体表，因此保存的TTF、OTF或WOFF2不含WOFF元数据或私有数据。"
+      "a": "不会保留。字体应用只读取字体表，因此保存的TTF、OTF或WOFF2不含WOFF元数据或私有数据。"
     }
   ]
 }

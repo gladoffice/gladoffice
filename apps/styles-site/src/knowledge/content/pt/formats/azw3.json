@@ -37,7 +37,7 @@
     {
       "h2": "Como o GladOffice cria AZW3",
       "paragraphs": [
-        "Salvar como AZW3 no [app E-book](apps/ebook) usa o gravador KF8 do próprio GladOffice, que só carrega quando você o escolhe. Ele grava o cabeçalho de banco de dados Palm; cabeçalhos MOBI e EXTH com título, autores, editora, descrição, data, idioma e capa; o texto em registros comprimidos com PalmDOC; os índices de capítulos, fragmentos e sumário; as imagens; e os registros de encerramento.",
+        "Salvar Como AZW3 no [app E-book](apps/ebook) usa o gravador KF8 do próprio GladOffice, que só carrega quando você o escolhe. Ele grava o cabeçalho de banco de dados Palm; cabeçalhos MOBI e EXTH com título, autores, editora, descrição, data, idioma e capa; o texto em registros comprimidos com PalmDOC; os índices de capítulos, fragmentos e sumário; as imagens; e os registros de encerramento.",
         "Os cabeçalhos identificam o livro com o tipo de documento `EBOK` e atribuem um ASIN criado a partir do identificador do próprio livro."
       ]
     },

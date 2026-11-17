@@ -1,8 +1,8 @@
 {
   "title": "TOML kostenlos im Browser in YAML umwandeln | GladOffice",
-  "description": "Wandle eine TOML-Konfiguration mit denselben Tabellen, Arrays und Werten in YAML um. Kostenlos im Browser, ohne Upload. Datumswerte, Kommentare und Zahlen.",
+  "description": "Wandeln Sie eine TOML-Konfiguration mit denselben Tabellen, Arrays und Werten in YAML um. Kostenlos im Browser, ohne Upload. Datumswerte, Kommentare und Zahlen.",
   "h1": "TOML in YAML umwandeln",
-  "lead": "Wandle eine TOML-Datei in YAML für ein Werkzeug um, das YAML-Einstellungen liest. Tabellen werden zu verschachtelten Maps.",
+  "lead": "Wandeln Sie eine TOML-Datei in YAML für ein Werkzeug um, das YAML-Einstellungen liest. Tabellen werden zu verschachtelten Maps.",
   "app": "text",
   "why": {
     "h2": "Warum TOML in YAML umwandeln?",
@@ -10,16 +10,16 @@
   },
   "steps": [
     {
-      "title": "Deine TOML-Datei öffnen",
-      "text": "Drücke auf dieser Seite **Code & Text öffnen**, wähle Datei › Öffnen… und die `.toml`-Datei, oder ziehe sie in das Fenster."
+      "title": "Ihre TOML-Datei öffnen",
+      "text": "Drücken Sie auf dieser Seite **Code & Text öffnen**, wählen Sie Datei › Öffnen… und die `.toml`-Datei, oder ziehen Sie sie in das Fenster."
     },
     {
       "title": "Als YAML speichern",
-      "text": "Wähle Datei › Speichern unter… und dann **YAML (.yaml)** in der Liste Dateityp."
+      "text": "Wählen Sie Datei › Speichern unter… und dann **YAML (.yaml)** in der Liste Dateityp."
     },
     {
       "title": "Den Speicherort wählen",
-      "text": "Die YAML wird als neue Datei geschrieben; der Tab bleibt bei deiner TOML."
+      "text": "Die YAML wird als neue Datei geschrieben; der Tab bleibt bei Ihrer TOML."
     }
   ],
   "kept": [
@@ -54,8 +54,8 @@
     {
       "h2": "Wann nichts geschrieben wird",
       "paragraphs": [
-        "Eine nicht parsebare TOML-Datei wird nicht umgewandelt. Die Statuszeile zeigt `Nicht als YAML gespeichert:` mit Parsermeldung und Zeile, damit du die Datei korrigieren kannst.",
-        "Ganzzahlen über etwa 9 Billiarden (2^53) gelten als ein solcher Fehler, da sie sich nicht exakt darstellen lassen. Setze einen solchen Wert zuerst als Text in Anführungszeichen."
+        "Eine nicht parsebare TOML-Datei wird nicht umgewandelt. Die Statuszeile zeigt `Nicht als YAML gespeichert:` mit Parsermeldung und Zeile, damit Sie die Datei korrigieren können.",
+        "Ganzzahlen über etwa 9 Billiarden (2^53) gelten als ein solcher Fehler, da sie sich nicht exakt darstellen lassen. Setzen Sie einen solchen Wert zuerst als Text in Anführungszeichen."
       ]
     }
   ],

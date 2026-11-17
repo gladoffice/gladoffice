@@ -1,8 +1,8 @@
 {
   "title": "CBZ-Comics in AZW3 für Kindle umwandeln | GladOffice",
-  "description": "Wandle CBZ-Comics und Manga im Browser in AZW3 um und kopiere sie per Kabel auf den Kindle. Eine Seite pro Bild, Cover erhalten. Kostenlos, ohne Upload.",
+  "description": "CBZ-Comics und Manga im Browser in AZW3 umwandeln und per Kabel auf den Kindle kopieren. Eine Seite pro Bild, Cover erhalten. Kostenlos, ohne Upload.",
   "h1": "CBZ in AZW3 für Kindle umwandeln",
-  "lead": "Wandle einen CBZ-Comic in eine AZW3-Datei um, die ein Kindle nach dem Kopieren per Kabel öffnet. Jedes Bild wird zu einer Seite.",
+  "lead": "Wandeln Sie einen CBZ-Comic in eine AZW3-Datei um, die ein Kindle nach dem Kopieren per Kabel öffnet. Jedes Bild wird zu einer Seite.",
   "app": "ebook",
   "why": {
     "h2": "Warum CBZ in AZW3 umwandeln",
@@ -11,15 +11,15 @@
   "steps": [
     {
       "title": "CBZ auswählen",
-      "text": "Klicke hier auf **E-Book öffnen** und wähle die `.cbz`-Datei aus, oder ziehe sie auf das GladOffice-Fenster."
+      "text": "Klicken Sie hier auf **E-Book öffnen** und wählen Sie die `.cbz`-Datei aus, oder ziehen Sie sie auf das GladOffice-Fenster."
     },
     {
       "title": "Als AZW3 speichern",
-      "text": "Wähle Datei › Speichern unter und **Kindle-E-Book (.azw3)**."
+      "text": "Wählen Sie Datei › Speichern unter… und **Kindle-E-Book (.azw3)**."
     },
     {
       "title": "Auf den Kindle kopieren",
-      "text": "Verbinde den Kindle per USB mit deinem Computer und kopiere die `.azw3`-Datei darauf."
+      "text": "Verbinden Sie den Kindle per USB mit Ihrem Computer und kopieren Sie die `.azw3`-Datei darauf."
     }
   ],
   "kept": [

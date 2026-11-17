@@ -1,8 +1,8 @@
 {
   "title": "TTF kostenlos im Browser in WOFF2 umwandeln | GladOffice",
-  "description": "Erstelle auf deinem Gerät eine WOFF2-Webschrift aus TrueType. Alle Schrifttabellen bleiben erhalten, die Datei wird Brotli-komprimiert. Kostenlos, ohne Upload.",
+  "description": "Erstellen Sie lokal eine WOFF2-Webschrift aus TrueType. Alle Schrifttabellen bleiben erhalten, die Datei wird Brotli-komprimiert. Kostenlos, ohne Upload.",
   "h1": "TTF in WOFF2 umwandeln",
-  "lead": "Erstelle aus einer TrueType-Schrift eine Webschrift für `@font-face` deiner Website.",
+  "lead": "Erstellen Sie aus einer TrueType-Schrift eine Webschrift für `@font-face` Ihrer Website.",
   "app": "font",
   "why": {
     "h2": "Warum TTF in WOFF2 umwandeln?",
@@ -10,16 +10,16 @@
   },
   "steps": [
     {
-      "title": "Deine TTF öffnen",
-      "text": "Drücke auf dieser Seite **Schrift öffnen** und wähle die `.ttf`-Datei. Sie öffnet sich in der Ansicht Info mit Familie, Stil und Glyphenzahl."
+      "title": "Ihre TTF öffnen",
+      "text": "Drücken Sie auf dieser Seite **Schriftart öffnen** und wählen Sie die `.ttf`-Datei. Sie öffnet sich in der Ansicht Info mit Schriftfamilie, Schnitt und Glyphenzahl."
     },
     {
       "title": "Die Lizenz prüfen",
-      "text": "Lies die Zeile Lizenz in der Ansicht Info. Manche Desktop-Schriftlizenzen erlauben keine Verwendung auf einer Website."
+      "text": "Lesen Sie die Zeile Lizenz in der Ansicht Info. Manche Desktop-Schriftlizenzen erlauben keine Verwendung auf einer Website."
     },
     {
       "title": "Als WOFF2 speichern",
-      "text": "Wähle Datei › Speichern unter, **Webschrift (.woff2)** und den Speicherort. Die neue Datei erhält den Schriftnamen mit `.woff2`; der Tab bleibt bei deiner TTF."
+      "text": "Wählen Sie Datei › Speichern unter…, **Web-Schriftart (.woff2)** und den Speicherort. Die neue Datei erhält den Schriftnamen mit `.woff2`; der Tab bleibt bei Ihrer TTF."
     }
   ],
   "kept": [
@@ -46,9 +46,9 @@
   ],
   "sections": [
     {
-      "h2": "Die WOFF2 auf deiner Website verwenden",
+      "h2": "Die WOFF2 auf Ihrer Website verwenden",
       "paragraphs": [
-        "Lege die `.woff2`-Datei neben dein Stylesheet und verweise mit einer `@font-face`-Regel und `format(\"woff2\")` darauf. Für aktuelle Browser brauchst du keine TTF-Ausweichversion mehr."
+        "Legen Sie die `.woff2`-Datei neben Ihr Stylesheet und verweise mit einer `@font-face`-Regel und `format(\"woff2\")` darauf. Für aktuelle Browser brauchen Sie keine TTF-Ausweichversion mehr."
       ]
     }
   ],
@@ -62,7 +62,7 @@
   "faq": [
     {
       "q": "Kann ich eine TTC-Schriftsammlung umwandeln?",
-      "a": "Nein. Die App Schrift öffnet nur einzelne Schriften und meldet „Schriftsammlungen werden nicht unterstützt.“"
+      "a": "Nein. Die App Schriftart öffnet nur einzelne Schriften und meldet „Schriftsammlungen werden nicht unterstützt.“"
     }
   ]
 }

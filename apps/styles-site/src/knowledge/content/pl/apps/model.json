@@ -40,13 +40,13 @@
     },
     {
       "glyph": "box",
-      "title": "Szkielet",
-      "text": "**Szkielet** pokazuje trójkąty siatki, aby można było ocenić jej gęstość."
+      "title": "Siatka",
+      "text": "**Siatka** pokazuje trójkąty siatki, aby można było ocenić jej gęstość."
     },
     {
       "glyph": "grid-3x3",
       "title": "Siatka i osie",
-      "text": "Po otwarciu modelu siatka podłoża jest włączona, a osie wyłączone. Przełączaj je w wierszu Plik. Tło i siatka dostosowują się do jasnego lub ciemnego motywu."
+      "text": "Po otwarciu modelu kratka podłoża jest włączona, a osie wyłączone. Przełączaj je w wierszu Plik. Tło i kratka dostosowują się do jasnego lub ciemnego motywu."
     },
     {
       "glyph": "ruler",
@@ -56,7 +56,7 @@
     {
       "glyph": "arrow-right-left",
       "title": "Konwersja między GLB, OBJ i STL",
-      "text": "Plik › Zapisz jako zapisuje model jako GLB, OBJ lub STL. Każdy moduł eksportu wczytuje się dopiero przy użyciu."
+      "text": "Plik › Zapisz jako… zapisuje model jako GLB, OBJ lub STL. Każdy moduł eksportu wczytuje się dopiero przy użyciu."
     },
     {
       "glyph": "shield-check",
@@ -83,7 +83,7 @@
       "h2": "Zapisywanie i eksport",
       "list": [
         {
-          "text": "**GLB**: siatki, materiały, tekstury, kolory wierzchołków i drzewo węzłów. Animacje nie są zapisywane. Najpierw wyłącz **Szkielet**: gdy jest włączony, GLB zapisuje się jako linie."
+          "text": "**GLB**: siatki, materiały, tekstury, kolory wierzchołków i drzewo węzłów. Animacje nie są zapisywane. Najpierw wyłącz opcję **Siatka**: gdy jest włączona, GLB zapisuje się jako linie."
         },
         {
           "text": "**OBJ**: geometria, współrzędne tekstur, normalne, nazwy obiektów i kolory wierzchołków, z położeniami przeniesionymi na właściwe miejsca. Plik `.mtl` nie jest zapisywany, więc materiały i tekstury są tracone."

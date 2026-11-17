@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Abre tu MSG",
-      "text": "Pulsa **Abrir Correo** en esta página y selecciona el `.msg` que arrastraste fuera de Outlook o recibiste como adjunto."
+      "text": "Pulsa **Abrir Correo electrónico** en esta página y selecciona el `.msg` que arrastraste fuera de Outlook o recibiste como adjunto."
     },
     {
       "title": "Comprueba el cuerpo",
@@ -19,7 +19,7 @@
     },
     {
       "title": "Guarda como PDF",
-      "text": "Elige Archivo › Guardar como, selecciona **Documento PDF (.pdf)** y elige dónde guardarlo."
+      "text": "Elige Archivo › Guardar como…, selecciona **Documento PDF (.pdf)** y elige dónde guardarlo."
     }
   ],
   "kept": [

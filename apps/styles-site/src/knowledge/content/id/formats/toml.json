@@ -37,7 +37,7 @@
           "text": "Membuka dan mengedit sebagai teks biasa tanpa warna sintaks."
         },
         {
-          "text": "Berkas › Simpan Sebagai… mengonversi ke JSON, YAML, atau XML. Parser TOML hanya dimuat saat konversi; berkas yang gagal diurai tidak ditulis, dan baris status menampilkan pesannya."
+          "text": "File › Simpan Sebagai… mengonversi ke JSON, YAML, atau XML. Parser TOML hanya dimuat saat konversi; berkas yang gagal diurai tidak ditulis, dan baris status menampilkan pesannya."
         },
         {
           "text": "JSON dan YAML dapat disimpan sebagai TOML jika tingkat atasnya objek. Nilai null dihilangkan karena tidak dapat disimpan TOML."

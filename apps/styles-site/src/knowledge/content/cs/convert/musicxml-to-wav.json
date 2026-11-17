@@ -1,25 +1,25 @@
 {
   "title": "MusicXML do WAV zdarma, 16 či 24bitové audio | GladOffice",
-  "description": "Vykresli MusicXML či MXL do nekomprimovaného WAV v prohlížeči, celý mix nebo jednotlivé party pro DAW či video. Zdarma a bez nahrávání.",
+  "description": "Vykreslete MusicXML či MXL do nekomprimovaného WAV v prohlížeči, celý mix nebo jednotlivé party pro DAW či video. Zdarma a bez nahrávání.",
   "h1": "Převést MusicXML do WAV",
-  "lead": "Vykresli partituru do nekomprimovaného audia pro video, digitální zvukovou pracovní stanici nebo CD. GladOffice provede soubor MusicXML vlastními nástroji a zapíše 16bitový nebo 24bitový WAV.",
+  "lead": "Vykreslete partituru do nekomprimovaného audia pro video, digitální zvukovou pracovní stanici nebo CD. GladOffice provede soubor MusicXML vlastními nástroji a zapíše 16bitový nebo 24bitový WAV.",
   "app": "music",
   "why": {
     "h2": "Proč převést MusicXML do WAV",
-    "text": "Video editory a zvukové pracovní stanice nejlépe pracují s nekomprimovaným WAV. Později ho můžeš mixovat, stříhat a kódovat bez ztrát způsobených dekódováním a opětovným kódováním MP3."
+    "text": "Video editory a zvukové pracovní stanice nejlépe pracují s nekomprimovaným WAV. Později ho můžete mixovat, stříhat a kódovat bez ztrát způsobených dekódováním a opětovným kódováním MP3."
   },
   "steps": [
     {
-      "title": "Otevři partituru",
-      "text": "Na této stránce stiskni **Otevřít Hudbu a noty**, zvol Soubor › Otevřít… a vyber soubor `.musicxml` nebo `.mxl`."
+      "title": "Otevřete partituru",
+      "text": "Na této stránce stiskněte **Otevřít Hudbu a noty**, zvolte Soubor › Otevřít… a vyberte soubor `.musicxml` nebo `.mxl`."
     },
     {
-      "title": "Nastav mix",
-      "text": "Na kartě **Stopy** zkontroluj nástroj, úroveň, panoramu a dozvuk každého partu. Chceš-li vykreslit pouze jeden part, stiskni jeho tlačítko **Sólo**."
+      "title": "Nastavte mix",
+      "text": "Na kartě **Stopy** zkontrolujte nástroj, úroveň, panoramu a dozvuk každého partu. Chcete-li vykreslit pouze jeden part, stiskněte jeho tlačítko **Sólo**."
     },
     {
-      "title": "Exportuj WAV",
-      "text": "Zvol Soubor › Exportovat › WAV (16bitový)… nebo WAV (24bitový)…."
+      "title": "Exportujte WAV",
+      "text": "Zvolte Soubor › Export › WAV (16 bitů)… nebo WAV (24 bitů)…."
     }
   ],
   "kept": [
@@ -54,15 +54,15 @@
     {
       "h2": "Jeden soubor pro každý part",
       "paragraphs": [
-        "Pro mix v jiném programu exportuj každý part samostatně: zapni u něj sólo, exportuj WAV a potom zapni sólo u dalšího. Každý soubor začíná na začátku skladby, takže se party srovnají, když je všechny umístíš na nulu.",
-        "Party si zachovají panoramu a dozvuk z karty **Stopy**. Pokud chceš suché party ve středu, nejprve nastav panoramu doprostřed a dozvuk na nulu."
+        "Pro mix v jiném programu exportujte každý part samostatně: zapněte u něj sólo, exportujte WAV a potom zapněte sólo u dalšího. Každý soubor začíná na začátku skladby, takže se party srovnají, když je všechny umístíte na nulu.",
+        "Party si zachovají panoramu a dozvuk z karty **Stopy**. Pokud chcete suché party ve středu, nejprve nastavte panoramu doprostřed a dozvuk na nulu."
       ]
     }
   ],
   "faq": [
     {
       "q": "Mám zvolit 16 nebo 24 bitů?",
-      "a": "16 bitů je kvalita CD a otevře se všude. 24 bitů zvol, pokud budeš měnit úrovně nebo zvuk dál zpracovávat."
+      "a": "16 bitů je kvalita CD a otevře se všude. 24 bitů zvolte, pokud budete měnit úrovně nebo zvuk dál zpracovávat."
     },
     {
       "q": "Obsahuje part v sólu i dozvuk ostatních?",

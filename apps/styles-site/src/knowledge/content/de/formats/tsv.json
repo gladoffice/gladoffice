@@ -1,6 +1,6 @@
 {
   "title": "TSV-Datei: Bedeutung, Öffnen und Umwandeln | GladOffice",
-  "description": "TSV ist eine Texttabelle mit Tabulatoren zwischen Feldern. Öffne und bearbeite TSV kostenlos im Browser, speichere als TSV oder wandle in CSV oder XLSX um.",
+  "description": "TSV ist eine Texttabelle mit Tabulatoren zwischen Feldern. TSV gratis im Browser öffnen und bearbeiten, als TSV speichern oder in CSV oder XLSX umwandeln.",
   "h1": "TSV",
   "name": "Tabulatorgetrennte Werte",
   "lead": "Eine TSV-Datei ist eine Tabelle als reiner Text: eine Zeile pro Datensatz mit Tabulatoren zwischen Feldern. Dies entsteht beim Kopieren von Zellen aus einer Tabellenkalkulation.",
@@ -47,7 +47,7 @@
           "text": "Ein Feld mit Tabulator, Zeilenumbruch oder Anführungszeichen wird wie bei CSV in doppelte Anführungszeichen gesetzt."
         },
         {
-          "text": "Enthält die Arbeitsmappe mehr als reine Werte, fragt die App vor dem Speichern, ob du TSV behalten oder als `.xlsx` speichern möchtest."
+          "text": "Enthält die Arbeitsmappe mehr als reine Werte, fragt die App vor dem Speichern, ob Sie TSV behalten oder als `.xlsx` speichern möchten."
         }
       ]
     }
@@ -59,7 +59,7 @@
     },
     {
       "app": "text",
-      "text": "Über Datei › Öffnen mit › Code & Text: Bearbeitet Rohtext neben einer Tabellenvorschau der ersten 2.000 Zeilen, liest ältere Kodierungen wie Windows-1252 oder Shift-JIS und wandelt mit Datei › Speichern unter… in JSON, YAML oder XML um."
+      "text": "Über Datei › Öffnen mit › Code & Text: Bearbeitet Rohtext neben einer Tabellenvorschau der ersten 2.000 Zeilen, liest ältere Codierungen wie Windows-1252 oder Shift-JIS und wandelt mit Datei › Speichern unter… in JSON, YAML oder XML um."
     }
   ],
   "compare": {
@@ -96,7 +96,7 @@
   "faq": [
     {
       "q": "Meine TSV hat die Erweiterung .txt. Kann ich sie als Tabelle öffnen?",
-      "a": "Benenne sie so um, dass sie auf `.tsv` endet, und öffne sie erneut. Eine `.txt` öffnet sich in [Code & Text](apps/text) als reiner Text."
+      "a": "Benennen Sie sie so um, dass sie auf `.tsv` endet, und öffnen Sie sie erneut. Eine `.txt` öffnet sich in [Code & Text](apps/text) als reiner Text."
     }
   ]
 }

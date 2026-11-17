@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Open het ABC-bestand",
-      "text": "Druk op **Muziek & bladmuziek openen** op deze pagina, kies Bestand › Openen… en selecteer het `.abc`-bestand. De eerste melodie in het bestand wordt geopend."
+      "text": "Druk op **Muziek en partituren openen** op deze pagina, kies Bestand › Openen… en selecteer het `.abc`-bestand. De eerste melodie in het bestand wordt geopend."
     },
     {
       "title": "Lees het rapport",
-      "text": "Het **Omzettingsrapport** vermeldt per stem en maat wat bij benadering is overgenomen of weggelaten."
+      "text": "Het **Conversierapport** vermeldt per stem en maat wat bij benadering is overgenomen of weggelaten."
     },
     {
       "title": "MusicXML exporteren",

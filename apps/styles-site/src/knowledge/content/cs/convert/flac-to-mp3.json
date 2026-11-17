@@ -1,8 +1,8 @@
 {
   "title": "FLAC na MP3 zdarma, bez nahrávání | GladOffice",
-  "description": "Převeď bezeztrátový FLAC na MP3 na vlastním zařízení, stereo 192 kbit/s. Zdarma, bez nahrávání. Co se stane s vysokými frekvencemi, značkami a obalem.",
+  "description": "Převeďte bezeztrátový FLAC na MP3 na vlastním zařízení, stereo 192 kbit/s. Zdarma, bez nahrávání. Co se stane s vysokými frekvencemi, značkami a obalem.",
   "h1": "Převod FLAC na MP3",
-  "lead": "Vytvoř malou kopii bezeztrátového FLAC pro telefon, auto nebo přehrávač bez podpory FLAC.",
+  "lead": "Vytvořte malou kopii bezeztrátového FLAC pro telefon, auto nebo přehrávač bez podpory FLAC.",
   "app": "audio",
   "why": {
     "h2": "Proč převádět FLAC na MP3",
@@ -10,16 +10,16 @@
   },
   "steps": [
     {
-      "title": "Otevři soubor FLAC",
-      "text": "Stiskni **Otevřít Audio** na této stránce, zvol Soubor › Otevřít… a vyber soubor `.flac`."
+      "title": "Otevřete soubor FLAC",
+      "text": "Stiskněte **Otevřít Zvuk** na této stránce, zvolte Soubor › Otevřít… a vyberte soubor `.flac`."
     },
     {
-      "title": "Případně uprav zvuk",
-      "text": "Ořízni ticho na začátku či konci nebo použij Efekty › Sjednocení hlasitosti, aby více skladeb hrálo stejně hlasitě."
+      "title": "Případně upravte zvuk",
+      "text": "Ořízněte ticho na začátku či konci nebo použijte Efekty › Srovnání hlasitosti, aby více skladeb hrálo stejně hlasitě."
     },
     {
-      "title": "Ulož jako MP3",
-      "text": "Zvol Soubor › Uložit jako, v Uložit jako typ vyber **Zvuk MP3 (.mp3)** a ulož."
+      "title": "Uložte jako MP3",
+      "text": "Zvolte Soubor › Uložit jako…, v Uložit jako typ vyberte **Zvuk MP3 (.mp3)** a uložte."
     }
   ],
   "kept": [
@@ -52,9 +52,9 @@
   ],
   "sections": [
     {
-      "h2": "Tvá hudební knihovna",
+      "h2": "Vaše hudební knihovna",
       "paragraphs": [
-        "Protože značky a obal se nepřenášejí, aplikace hudební knihovny zařadí nový MP3 podle názvu souboru. Přidej v ní název, interpreta a obal znovu nebo ponech výstižný název souboru."
+        "Protože značky a obal se nepřenášejí, aplikace hudební knihovny zařadí nový MP3 podle názvu souboru. Přidejte v ní název, interpreta a obal znovu nebo ponechte výstižný název souboru."
       ]
     }
   ],

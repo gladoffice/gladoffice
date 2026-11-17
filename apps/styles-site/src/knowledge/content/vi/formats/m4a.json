@@ -107,7 +107,7 @@
   "faq": [
     {
       "q": "Apple Lossless M4A sẽ ra sao khi tôi lưu?",
-      "a": "Nếu trình duyệt mở được và mã hóa AAC được, Lưu ghi lại AAC mất dữ liệu; nếu không mã hóa AAC được, tạo WAV cùng tên. Chọn Tệp › Lưu thành rồi FLAC hoặc WAV để không mất dữ liệu."
+      "a": "Nếu trình duyệt mở được và mã hóa AAC được, Lưu ghi lại AAC mất dữ liệu; nếu không mã hóa AAC được, tạo WAV cùng tên. Chọn Tệp › Lưu dưới dạng… rồi FLAC hoặc WAV để không mất dữ liệu."
     },
     {
       "q": "Có giữ ảnh bìa và thẻ không?",

@@ -1,6 +1,6 @@
 {
   "title": "Soubor MP3: co to je, otevření a převod | GladOffice",
-  "description": "MP3 je nejrozšířenější přehrávaný ztrátový zvukový formát. Zjisti, co obsahuje, uprav MP3 zdarma v prohlížeči a převeď na WAV, FLAC, M4A či Ogg Opus.",
+  "description": "MP3 je nejrozšířenější přehrávaný ztrátový zvukový formát. Zjistěte, co obsahuje, upravte MP3 zdarma v prohlížeči a převeďte na WAV, FLAC, M4A či Ogg Opus.",
   "h1": "MP3",
   "name": "MPEG-1 Audio Layer III",
   "lead": "MP3 je komprimovaný zvuk přehratelný téměř na každém zařízení. Šetří místo vynecháváním zvuků, které lidé slyší nejméně, takže některé detaily nenávratně mizí.",
@@ -51,7 +51,7 @@
     {
       "h2": "Co GladOffice zapisuje jako MP3",
       "paragraphs": [
-        "Aplikace Audio zapisuje stereo MP3 s konstantním datovým tokem 192 kbit/s při 32, 44,1 nebo 48 kHz. Zvuk s jinou frekvencí nejprve převzorkuje na 48 kHz. Mono soubor uloží se stejným zvukem v obou kanálech.",
+        "Aplikace Zvuk zapisuje stereo MP3 s konstantním datovým tokem 192 kbit/s při 32, 44,1 nebo 48 kHz. Zvuk s jinou frekvencí nejprve převzorkuje na 48 kHz. Mono soubor uloží se stejným zvukem v obou kanálech.",
         "První rámec zaznamenává zpoždění kodéru a výplň na konci, takže přehrávače, které ho čtou, oříznou soubor na přesnou délku. Aplikace nezapisuje tag ID3."
       ]
     }
@@ -115,7 +115,7 @@
   "faq": [
     {
       "q": "Snižují úpravy MP3 jeho kvalitu?",
-      "a": "Uložení upraveného MP3 ho znovu zakóduje, čímž se ztratí další detaily. Pokud budeš soubor upravovat opakovaně, uchovej kopii WAV či FLAC a MP3 vytvoř nakonec. Uložení beze změn zapíše původní soubor nedotčený."
+      "a": "Uložení upraveného MP3 ho znovu zakóduje, čímž se ztratí další detaily. Pokud budete soubor upravovat opakovaně, uchovejte kopii WAV či FLAC a MP3 vytvořte nakonec. Uložení beze změn zapíše původní soubor nedotčený."
     },
     {
       "q": "Je MP3 stále patentovaný?",

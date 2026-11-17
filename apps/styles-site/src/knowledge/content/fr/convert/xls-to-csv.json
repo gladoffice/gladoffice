@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Ouvrez le fichier XLS",
-      "text": "Appuyez sur **Ouvrir Tableur** sur cette page, puis choisissez Fichier › Ouvrir… ou déposez le fichier `.xls` dans la fenêtre. À la première utilisation, le convertisseur de feuilles de calcul est téléchargé (environ 35 Mo)."
+      "text": "Appuyez sur **Ouvrir Feuille de calcul** sur cette page, puis choisissez Fichier › Ouvrir… ou déposez le fichier `.xls` dans la fenêtre. À la première utilisation, le convertisseur de feuilles de calcul est téléchargé (environ 35 Mo)."
     },
     {
       "title": "Choisissez la feuille",
@@ -27,7 +27,7 @@
       "text": "Toutes les valeurs de la feuille telles qu’affichées, avec les formats de nombre et de date appliqués."
     },
     {
-      "text": "Les résultats des formules, recalculés par l’application Tableur."
+      "text": "Les résultats des formules, recalculés par l’application Feuille de calcul."
     },
     {
       "text": "Le texte dans toute langue : quelle que soit la page de codes de l’ancien fichier, le CSV est en UTF-8 avec une marque d’ordre des octets."

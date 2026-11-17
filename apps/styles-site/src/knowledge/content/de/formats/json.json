@@ -1,6 +1,6 @@
 {
   "title": "JSON-Datei: Bedeutung, Öffnen und Umwandeln | GladOffice",
-  "description": "JSON ist das Datenformat des Webs. Öffne .json mit Hervorhebung, wandle in YAML, TOML, XML oder CSV um oder öffne Datensatzlisten als Tabellenblatt.",
+  "description": "JSON ist das Datenformat des Webs. .json mit Hervorhebung öffnen, in YAML, TOML, XML oder CSV umwandeln oder Datensatzlisten als Tabellenblatt öffnen.",
   "h1": "JSON",
   "name": "JavaScript Object Notation",
   "lead": "JSON speichert Daten als Text: Objekte mit benannten Werten, Listen, Zeichenfolgen, Zahlen, true, false und null. Programme und Webdienste nutzen es zum Datenaustausch.",
@@ -54,7 +54,7 @@
     {
       "h2": "JSON als Tabellenblatt öffnen",
       "paragraphs": [
-        "Wähle Datei › Öffnen mit › Tabellenkalkulation, um eine JSON-Datensatzliste als Blatt anzuzeigen. Ein Array aus Objekten, ein Array aus Arrays oder ein Objekt mit einer `rows`-Liste wird zu einem Blatt mit Kopfzeile. Speichern schreibt wieder JSON. Andere JSON öffnet sich dort nicht und zeigt „Diese JSON ist keine Tabelle“; in Code & Text öffnet sie sich weiterhin."
+        "Wählen Sie Datei › Öffnen mit › Tabelle, um eine JSON-Datensatzliste als Blatt anzuzeigen. Ein Array aus Objekten, ein Array aus Arrays oder ein Objekt mit einer `rows`-Liste wird zu einem Blatt mit Kopfzeile. Speichern schreibt wieder JSON. Andere JSON öffnet sich dort nicht und zeigt „Dieses JSON ist keine Tabelle.“; in Code & Text öffnet sie sich weiterhin."
       ]
     }
   ],
@@ -121,7 +121,7 @@
   "faq": [
     {
       "q": "Kann Code & Text JSON formatieren oder validieren?",
-      "a": "Es gibt keine Formatierungsschaltfläche. Speichern unter in einem anderen Format liest die JSON zuerst und zeigt bei ungültigem Inhalt die Parsermeldung mit Zeile an, ohne etwas zu schreiben."
+      "a": "Es gibt keine Formatierungsschaltfläche. Speichern unter… in einem anderen Format liest die JSON zuerst und zeigt bei ungültigem Inhalt die Parsermeldung mit Zeile an, ohne etwas zu schreiben."
     },
     {
       "q": "Warum lässt sich meine JSON-Datei nicht umwandeln?",

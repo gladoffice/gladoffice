@@ -1,25 +1,25 @@
 {
   "title": "WOFF2 kostenlos in TTF umwandeln und installieren | GladOffice",
-  "description": "Wandle WOFF2 wieder in eine TTF oder OTF zum Installieren unter Windows, macOS oder Linux um. Im Browser dekodiert. Kostenlos, ohne Upload oder Konto.",
+  "description": "Wandeln Sie WOFF2 wieder in eine TTF oder OTF zum Installieren unter Windows, macOS oder Linux um. Im Browser dekodiert. Kostenlos, ohne Upload oder Konto.",
   "h1": "WOFF2 in TTF umwandeln",
-  "lead": "Entpacke eine WOFF2-Webschrift in die enthaltene Desktop-Schrift, damit du sie installieren und in anderen Programmen verwenden kannst.",
+  "lead": "Entpacken Sie eine WOFF2-Webschrift in die enthaltene Desktop-Schrift, damit Sie sie installieren und in anderen Programmen verwenden können.",
   "app": "font",
   "why": {
     "h2": "Warum WOFF2 in TTF umwandeln?",
-    "text": "Betriebssysteme installieren keine WOFF2-Dateien, und die meisten Desktop-Programme können sie nicht verwenden. Durch Entpacken erhältst du die TrueType- oder OpenType-Schrift, die ein Computer installieren kann."
+    "text": "Betriebssysteme installieren keine WOFF2-Dateien, und die meisten Desktop-Programme können sie nicht verwenden. Durch Entpacken erhalten Sie die TrueType- oder OpenType-Schrift, die ein Computer installieren kann."
   },
   "steps": [
     {
-      "title": "Deine WOFF2 öffnen",
-      "text": "Drücke auf dieser Seite **Schrift öffnen** und wähle die `.woff2`-Datei. GladOffices WOFF2-Decoder wird mitgeladen, dann öffnet sich die Ansicht Info der Schrift."
+      "title": "Ihre WOFF2 öffnen",
+      "text": "Drücken Sie auf dieser Seite **Schriftart öffnen** und wählen Sie die `.woff2`-Datei. GladOffices WOFF2-Decoder wird mitgeladen, dann öffnet sich die Ansicht Info der Schrift."
     },
     {
       "title": "Als TTF speichern",
-      "text": "Wähle Datei › Speichern unter und **TrueType-Schrift (.ttf)**. Hat die Schrift CFF-Konturen, lautet die Auswahl stattdessen **OpenType-Schrift (.otf)**."
+      "text": "Wählen Sie Datei › Speichern unter… und **TrueType-Schrift (.ttf)**. Hat die Schrift CFF-Konturen, lautet die Auswahl stattdessen **OpenType-Schrift (.otf)**."
     },
     {
       "title": "Die Schrift installieren",
-      "text": "Wähle den Speicherort und installiere die gespeicherte Datei mit der Schriftverwaltung deines Systems."
+      "text": "Wählen Sie den Speicherort und installieren Sie die gespeicherte Datei mit der Schriftverwaltung Ihres Systems."
     }
   ],
   "kept": [
@@ -54,7 +54,7 @@
   "faq": [
     {
       "q": "Darf ich eine Webschrift installieren?",
-      "a": "Das hängt von ihrer Lizenz ab. Viele Open-Source-Schriften erlauben es, manche kommerziellen Webschriftlizenzen nicht. Die App Schrift zeigt den Lizenztext in der Ansicht Info."
+      "a": "Das hängt von ihrer Lizenz ab. Viele Open-Source-Schriften erlauben es, manche kommerziellen Webschriftlizenzen nicht. Die App Schriftart zeigt den Lizenztext in der Ansicht Info."
     }
   ]
 }

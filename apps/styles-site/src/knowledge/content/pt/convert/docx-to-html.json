@@ -15,7 +15,7 @@
     },
     {
       "title": "Escolha a exportação HTML",
-      "text": "Escolha Arquivo › Exportar › **HTML (arquivo único)** para um arquivo `.html` ou **HTML (pasta de site .zip)** para um ZIP com `index.html`, folhas de estilo, imagens e fontes em pastas."
+      "text": "Escolha Arquivo › Exportar › **HTML (arquivo único)** para um arquivo `.html` ou **HTML (pasta do site .zip)** para um ZIP com `index.html`, folhas de estilo, imagens e fontes em pastas."
     },
     {
       "title": "Salve o arquivo",
@@ -54,14 +54,14 @@
     {
       "h2": "HTML limpo para editar",
       "paragraphs": [
-        "A exportação preserva a aparência do documento. Se quiser HTML simples e semântico para colar em um criador de sites ou editar à mão, escolha Arquivo › Salvar como… › Página da Web (.html). Essa página preserva apenas o texto e a estrutura básica."
+        "A exportação preserva a aparência do documento. Se quiser HTML simples e semântico para colar em um criador de sites ou editar à mão, escolha Arquivo › Salvar Como… › Página da Web (.html). Essa página preserva apenas o texto e a estrutura básica."
       ]
     }
   ],
   "faq": [
     {
       "q": "Qual exportação HTML devo escolher?",
-      "a": "Use **HTML (arquivo único)** para enviar por e-mail ou carregar um único arquivo. Use **HTML (pasta de site .zip)** para colocar a página em um servidor web, onde o navegador pode armazenar as folhas de estilo e imagens em cache."
+      "a": "Use **HTML (arquivo único)** para enviar por e-mail ou carregar um único arquivo. Use **HTML (pasta do site .zip)** para colocar a página em um servidor web, onde o navegador pode armazenar as folhas de estilo e imagens em cache."
     }
   ],
   "related": [

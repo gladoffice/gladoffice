@@ -10,12 +10,12 @@
   },
   "steps": [
     {
-      "title": "Buka presentasimu",
-      "text": "Tekan **Buka Presentasi** di halaman ini, lalu pilih Berkas › Buka dan pilih presentasi, kemudian klik slide yang diinginkan pada panel slide."
+      "title": "Buka presentasi Anda",
+      "text": "Tekan **Buka Presentasi** di halaman ini, lalu pilih File › Buka… dan pilih presentasi, kemudian klik slide yang diinginkan pada panel slide."
     },
     {
       "title": "Pilih JPG",
-      "text": "Pilih Berkas › Ekspor desain lalu pilih **JPG**. Atur Kualitas ke 1x, 2x, atau 3x dan Halaman ke **Halaman saat ini** atau **Semua**."
+      "text": "Pilih File › Ekspor desain lalu pilih **JPG**. Atur Kualitas ke 1x, 2x, atau 3x dan Halaman ke **Halaman saat ini** atau **Semua**."
     },
     {
       "title": "Ekspor",

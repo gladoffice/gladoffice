@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Open je HTML-bestand",
-      "text": "Sleep het `.html`-bestand naar het GladOffice-venster of kies Bestand › Openen…. Het opent in de app Code & tekst, die de bron toont."
+      "text": "Sleep het `.html`-bestand naar het GladOffice-venster of kies Bestand › Openen…. Het opent in de app Code en tekst, die de bron toont."
     },
     {
       "title": "Open het in de app Document",
@@ -58,7 +58,7 @@
     {
       "h2": "Tabellen met samengevoegde cellen",
       "paragraphs": [
-        "Markdown-tabellen hebben geen samengevoegde cellen. Een pagina met `colspan` of `rowspan` in tabellen opent niet in de app Document en kan dus niet op deze manier worden omgezet. Verwijder eerst de samengevoegde cellen in Code & tekst of splits zo'n tabel in eenvoudigere tabellen."
+        "Markdown-tabellen hebben geen samengevoegde cellen. Een pagina met `colspan` of `rowspan` in tabellen opent niet in de app Document en kan dus niet op deze manier worden omgezet. Verwijder eerst de samengevoegde cellen in Code en tekst of splits zo'n tabel in eenvoudigere tabellen."
       ]
     }
   ],

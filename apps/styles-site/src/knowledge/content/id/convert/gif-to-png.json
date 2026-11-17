@@ -1,21 +1,21 @@
 {
   "title": "Ubah GIF ke PNG gratis di browser, tanpa unggahan | GladOffice",
-  "description": "Ubah GIF ke PNG lossless di perangkatmu. Warna dan transparansi tetap, setiap bingkai GIF animasi menjadi PNG dalam ZIP. Gratis, tanpa akun.",
+  "description": "Ubah GIF ke PNG lossless di perangkat Anda. Warna dan transparansi tetap, setiap bingkai GIF animasi menjadi PNG dalam ZIP. Gratis, tanpa akun.",
   "h1": "Ubah GIF ke PNG",
   "lead": "Jadikan GIF sebagai PNG dengan warna yang persis sama.",
   "app": "image",
   "why": {
     "h2": "Mengapa mengubah GIF ke PNG",
-    "text": "PNG menggantikan GIF untuk grafik diam di web: juga lossless, sering lebih kecil, serta memuat lebih dari 256 warna dan transparansi lembut setelah kamu mengedit gambar. Mengubah GIF diam ke PNG memungkinkanmu terus mengedit tanpa batasan GIF."
+    "text": "PNG menggantikan GIF untuk grafik diam di web: juga lossless, sering lebih kecil, serta memuat lebih dari 256 warna dan transparansi lembut setelah Anda mengedit gambar. Mengubah GIF diam ke PNG memungkinkan Anda terus mengedit tanpa batasan GIF."
   },
   "steps": [
     {
       "title": "Buka GIF",
-      "text": "Tekan **Buka Gambar** di halaman ini, lalu pilih Berkas › Buka… dan pilih berkas `.gif`. GIF animasi terbuka dengan satu lapisan untuk setiap bingkai, bingkai pertama di bagian bawah."
+      "text": "Tekan **Buka Gambar** di halaman ini, lalu pilih File › Buka… dan pilih berkas `.gif`. GIF animasi terbuka dengan satu lapisan untuk setiap bingkai, bingkai pertama di bagian bawah."
     },
     {
       "title": "Simpan sebagai PNG",
-      "text": "Untuk satu gambar, pilih Berkas › Simpan Sebagai…, pilih **Gambar PNG (.png)** pada **Simpan sebagai tipe**, lalu pilih lokasi penyimpanan. Untuk setiap bingkai animasi, pilih Berkas › Ekspor bingkai…."
+      "text": "Untuk satu gambar, pilih File › Simpan Sebagai…, pilih **Gambar PNG (.png)** pada **Simpan sebagai jenis**, lalu pilih lokasi penyimpanan. Untuk setiap bingkai animasi, pilih File › Ekspor lapisan sebagai gambar…."
     }
   ],
   "kept": [
@@ -28,10 +28,10 @@
   ],
   "changes": [
     {
-      "text": "PNG memuat satu gambar. Simpan Sebagai meratakan lapisan terlihat, sehingga pada animasi kamu melihat bingkai teratas di atas yang bawah, dengan bingkai bawah tampak pada bagian transparannya. Sembunyikan lapisan lain dahulu untuk menyimpan satu bingkai."
+      "text": "PNG memuat satu gambar. Simpan Sebagai meratakan lapisan terlihat, sehingga pada animasi Anda melihat bingkai teratas di atas yang bawah, dengan bingkai bawah tampak pada bagian transparannya. Sembunyikan lapisan lain dahulu untuk menyimpan satu bingkai."
     },
     {
-      "text": "Ekspor bingkai… menulis setiap lapisan sebagai `frame-001.png`, `frame-002.png`, dan seterusnya, dalam satu ZIP. Pengaturan waktu bingkai GIF tidak dipertahankan."
+      "text": "Ekspor lapisan sebagai gambar… menulis setiap lapisan sebagai `frame-001.png`, `frame-002.png`, dan seterusnya, dalam satu ZIP. Pengaturan waktu bingkai GIF tidak dipertahankan."
     },
     {
       "text": "PNG bisa sedikit lebih besar atau kecil daripada GIF, bergantung pada gambarnya."
@@ -41,7 +41,7 @@
     {
       "h2": "GIF animasi",
       "paragraphs": [
-        "PNG memuat satu gambar, sehingga animasi tidak bisa menjadi satu PNG. Aplikasi Gambar membuka GIF animasi dengan setiap bingkai sebagai lapisan tersendiri: setiap lapisan adalah gambar utuh sesuai tampilannya pada bingkai itu. **Berkas › Ekspor bingkai…** menyimpan semua lapisan sebagai PNG bernomor dalam satu ZIP.",
+        "PNG memuat satu gambar, sehingga animasi tidak bisa menjadi satu PNG. Aplikasi Gambar membuka GIF animasi dengan setiap bingkai sebagai lapisan tersendiri: setiap lapisan adalah gambar utuh sesuai tampilannya pada bingkai itu. **File › Ekspor lapisan sebagai gambar…** menyimpan semua lapisan sebagai PNG bernomor dalam satu ZIP.",
         "Aplikasi Gambar juga bisa membuat GIF animasi: setiap lapisan terlihat menjadi bingkai, berjarak 100 ms, berulang terus."
       ]
     }

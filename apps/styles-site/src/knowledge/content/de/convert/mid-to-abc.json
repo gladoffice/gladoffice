@@ -1,25 +1,25 @@
 {
   "title": "MIDI kostenlos in ABC-Notation umwandeln | GladOffice",
-  "description": "Wandle MIDI in ABC-Notentext um. Noten werden auf Sechzehntel quantisiert, jede Verschiebung wird gemeldet. Kostenlos im Browser, ohne Upload.",
+  "description": "Wandeln Sie MIDI in ABC-Notentext um. Noten werden auf Sechzehntel quantisiert, jede Verschiebung wird gemeldet. Kostenlos im Browser, ohne Upload.",
   "h1": "MIDI in ABC umwandeln",
-  "lead": "Wandle MIDI-Noten in ABC-Notation um, eine Klartextpartitur zum Lesen, Bearbeiten und Teilen. Die Umwandlung meldet jede nötige Notenverschiebung.",
+  "lead": "Wandeln Sie MIDI-Noten in ABC-Notation um, eine Klartextpartitur zum Lesen, Bearbeiten und Teilen. Die Umwandlung meldet jede nötige Notenverschiebung.",
   "app": "music",
   "why": {
     "h2": "Warum MIDI in ABC umwandeln",
-    "text": "MIDI kann nur Software lesen. ABC beschreibt dasselbe Stück als Text mit Notenlängen, Takten und Tonart. Du kannst es lesen, von Hand korrigieren und auf Musikplattformen teilen."
+    "text": "MIDI kann nur Software lesen. ABC beschreibt dasselbe Stück als Text mit Notenlängen, Takten und Tonart. Sie können es lesen, von Hand korrigieren und auf Musikplattformen teilen."
   },
   "steps": [
     {
       "title": "MIDI-Datei öffnen",
-      "text": "Klicke hier auf **Musik & Noten öffnen**, wähle Datei › Öffnen… und `.mid` oder `.midi`. Die Noten erscheinen auf Systemen, eines pro Spur und Kanal."
+      "text": "Klicken Sie hier auf **Musik & Noten öffnen**, wählen Sie Datei › Öffnen… und `.mid` oder `.midi`. Die Noten erscheinen auf Systemen, eines pro Spur und Kanal."
     },
     {
       "title": "Bereinigen",
-      "text": "Lies den **Umwandlungsbericht**. Lege unter **Stückeinstellungen** eine fehlende Tonart fest und korrigiere Noten auf dem System."
+      "text": "Lesen Sie den **Konvertierungsbericht**. Legen Sie unter **Song-Einstellungen** eine fehlende Tonart fest und korrigieren Sie Noten auf dem System."
     },
     {
       "title": "ABC exportieren",
-      "text": "Wähle Datei › Exportieren › ABC…."
+      "text": "Wählen Sie Datei › Exportieren › ABC…."
     }
   ],
   "kept": [
@@ -59,11 +59,11 @@
   "faq": [
     {
       "q": "Warum sieht ABC komplizierter aus als mein gespieltes Stück?",
-      "a": "Gespielte Noten dauern selten exakt ein Viertel oder Achtel. Der Import richtet sie am Sechzehntelraster aus und schreibt bei Bedarf gebundene Noten und Pausen. Korrigiere den Rhythmus vor dem Export für ein übersichtlicheres Ergebnis."
+      "a": "Gespielte Noten dauern selten exakt ein Viertel oder Achtel. Der Import richtet sie am Sechzehntelraster aus und schreibt bei Bedarf gebundene Noten und Pausen. Korrigieren Sie den Rhythmus vor dem Export für ein übersichtlicheres Ergebnis."
     },
     {
       "q": "Werden Wiederholungszeichen geschrieben?",
-      "a": "Nein. MIDI spielt alles aus; ABC schreibt daher jeden Durchlauf vollständig. Du kannst vor dem Export Wiederholungszeichen im Editor ergänzen."
+      "a": "Nein. MIDI spielt alles aus; ABC schreibt daher jeden Durchlauf vollständig. Sie können vor dem Export Wiederholungszeichen im Editor ergänzen."
     }
   ],
   "related": [

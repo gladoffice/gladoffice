@@ -10,12 +10,12 @@
   },
   "steps": [
     {
-      "title": "Pilih CBZ kamu",
+      "title": "Pilih CBZ Anda",
       "text": "Tekan **Buka Buku Elektronik** di halaman ini, lalu pilih berkas `.cbz`, atau jatuhkan ke jendela GladOffice."
     },
     {
       "title": "Simpan sebagai EPUB",
-      "text": "Pilih Berkas › Simpan Sebagai, lalu pilih **Buku Elektronik EPUB (.epub)**."
+      "text": "Pilih File › Simpan Sebagai…, lalu pilih **Buku Elektronik EPUB (.epub)**."
     },
     {
       "title": "Pilih lokasi penyimpanan",

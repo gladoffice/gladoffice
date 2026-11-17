@@ -30,7 +30,7 @@
     {
       "h2": "Apakah fail GLB",
       "paragraphs": [
-        "glTF menerangkan pemandangan 3D untuk aplikasi yang memaparkannya: jejaring, bahan dengan warna dan kekasaran berasaskan fizik, tekstur, pepohon nod, struktur ubah bentuk dan animasi. GLB ialah bekas binari glTF, jadi perihalan, geometri dan imej dibawa sebagai satu fail."
+        "glTF menerangkan pemandangan 3D untuk aplikasi yang memaparkannya: jejaring, bahan dengan warna dan kekasaran berasaskan fizik, tekstur, pepohon nod, ikatan rangka dan animasi. GLB ialah bekas binari glTF, jadi perihalan, geometri dan imej dibawa sebagai satu fail."
       ]
     },
     {
@@ -54,7 +54,7 @@
       "h2": "GLB dalam GladOffice",
       "paragraphs": [
         "[Aplikasi Model 3D](apps/model) membuka GLB dan memaparkannya dengan orbit, rangka dawai, grid dan paksi, saiz, segi tiga dan bucunya. GLB yang dimampatkan dengan Draco, KTX2 atau meshopt tidak boleh dibuka: aplikasi menyatakan ia memerlukan penyahkod yang tidak disertakan. Animasi tidak dimainkan.",
-        "Fail › Simpan Sebagai menulisnya semula sebagai GLB, atau sebagai OBJ atau STL. OBJ dan STL hanya mengekalkan bentuk, seperti yang diterangkan pada halaman penukaran."
+        "Fail › Simpan Sebagai… menulisnya semula sebagai GLB, atau sebagai OBJ atau STL. OBJ dan STL hanya mengekalkan bentuk, seperti yang diterangkan pada halaman penukaran."
       ]
     }
   ],

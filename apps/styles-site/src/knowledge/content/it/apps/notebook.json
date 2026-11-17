@@ -92,7 +92,7 @@
           "text": "Le formule scritte in LaTeX appaiono come sorgente, sia nelle celle Markdown sia negli output `text/latex`."
         },
         {
-          "text": "Le immagini collegate dal web in una cella Markdown non vengono caricate. I link si aprono in una nuova scheda quando li fai clic."
+          "text": "Le immagini collegate dal web in una cella Markdown non vengono caricate. I link si aprono in una nuova scheda quando ci fai clic."
         }
       ]
     }

@@ -31,7 +31,7 @@
     {
       "glyph": "rotate-3d",
       "title": "Órbita, desplazamiento y zoom",
-      "text": "Arrastra para girar el modelo, desplázate y amplía con el ratón o gestos táctiles. En el teclado, las flechas desplazan; Shift, Ctrl o ⌘ con las flechas orbitan; + y - cambian el zoom."
+      "text": "Arrastra para girar el modelo, desplázate y amplía con el ratón o gestos táctiles. En el teclado, las flechas desplazan; Mayús, Ctrl o ⌘ con las flechas orbitan; + y - cambian el zoom."
     },
     {
       "glyph": "rotate-ccw",
@@ -40,8 +40,8 @@
     },
     {
       "glyph": "box",
-      "title": "Malla de alambre",
-      "text": "**Malla de alambre** muestra los triángulos de la malla para ver su densidad."
+      "title": "Malla",
+      "text": "**Malla** muestra los triángulos de la malla para ver su densidad."
     },
     {
       "glyph": "grid-3x3",
@@ -56,7 +56,7 @@
     {
       "glyph": "arrow-right-left",
       "title": "Convierte entre GLB, OBJ y STL",
-      "text": "Archivo › Guardar como escribe el modelo como GLB, OBJ o STL. Cada exportador se carga solo al usarlo."
+      "text": "Archivo › Guardar como… escribe el modelo como GLB, OBJ o STL. Cada exportador se carga solo al usarlo."
     },
     {
       "glyph": "shield-check",
@@ -83,7 +83,7 @@
       "h2": "Guardar y exportar",
       "list": [
         {
-          "text": "**GLB**: mallas, materiales, texturas, colores de vértices y árbol de nodos. No se guardan las animaciones. Desactiva primero **Malla de alambre**: mientras esté activada, el GLB se escribe como líneas."
+          "text": "**GLB**: mallas, materiales, texturas, colores de vértices y árbol de nodos. No se guardan las animaciones. Desactiva primero **Malla**: mientras esté activada, el GLB se escribe como líneas."
         },
         {
           "text": "**OBJ**: geometría, coordenadas de textura, normales, nombres de objetos y colores de vértices, con las posiciones transformadas a su ubicación. No se escribe un archivo `.mtl`, así que se pierden materiales y texturas."

@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Abra o arquivo Keynote",
-      "text": "Pressione **Abrir Apresentação** nesta página, escolha Arquivo › Abrir e selecione o `.key`. O conversor de escritório o lê e abre uma cópia PowerPoint com o mesmo nome, terminando em `.pptx`."
+      "text": "Pressione **Abrir Apresentação** nesta página, escolha Arquivo › Abrir… e selecione o `.key`. O conversor de escritório o lê e abre uma cópia PowerPoint com o mesmo nome, terminando em `.pptx`."
     },
     {
       "title": "Confira os slides",

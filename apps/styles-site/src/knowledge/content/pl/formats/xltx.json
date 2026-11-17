@@ -26,7 +26,7 @@
     {
       "h2": "Czym jest plik XLTX",
       "paragraphs": [
-        "Plik XLTX to skoroszyt [XLSX](formats/xlsx), którego główna część jest oznaczona jako szablon. Po otwarciu szablonu w Excel otrzymujesz nowy skoroszyt bez nazwy, oparty na nim, a sam szablon pozostaje niezmieniony.",
+        "Plik XLTX to skoroszyt [XLSX](formats/xlsx), którego główna część jest oznaczona jako szablon. Po otwarciu szablonu w programie Excel otrzymujesz nowy skoroszyt bez nazwy, oparty na nim, a sam szablon pozostaje niezmieniony.",
         "Szablon z makrami używa zamiast tego rozszerzenia `.xltm`."
       ]
     },

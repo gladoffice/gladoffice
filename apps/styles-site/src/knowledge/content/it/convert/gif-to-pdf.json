@@ -10,8 +10,8 @@
   },
   "steps": [
     {
-      "title": "Apri Combina file",
-      "text": "Premi **Apri PDF** su questa pagina, poi scegli Home › Combina file. Si apre la finestra Combina file in un PDF. Rimuovi il PDF aperto dall'elenco se non lo vuoi includere."
+      "title": "Apri Combina",
+      "text": "Premi **Apri PDF** su questa pagina, poi scegli Home › Combina. Si apre la finestra Combina file in un PDF. Rimuovi il PDF aperto dall'elenco se non lo vuoi includere."
     },
     {
       "title": "Aggiungi i file GIF",
@@ -38,7 +38,7 @@
       "text": "Una GIF animata diventa una pagina statica; gli altri fotogrammi non vengono inclusi."
     },
     {
-      "text": "Una piccola GIF produce una pagina piccola con **Adatta all'immagine**, perché la pagina conta 96 pixel per pollice. Scegli A4 o Letter per adattarla alla carta."
+      "text": "Una piccola GIF produce una pagina piccola con **Adatta all’immagine**, perché la pagina conta 96 pixel per pollice. Scegli A4 o Letter per adattarla alla carta."
     },
     {
       "text": "Ingrandire una piccola GIF su A4 o Letter ne ingrandisce i pixel, quindi in stampa può apparire sgranata."

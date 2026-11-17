@@ -1,8 +1,8 @@
 {
   "title": "Čtečka EPUB online zdarma, také MOBI a AZW3 | GladOffice",
-  "description": "Čti EPUB, MOBI, AZW3, FB2 a CBZ v prohlížeči se záložkami a poznámkami. Převáděj EPUB na AZW3 pro Kindle, PDF či Word. Offline, bez účtu.",
-  "h1": "Čti knihy EPUB, MOBI a Kindle v prohlížeči",
-  "lead": "**Čtečka e-knih zdarma.** Klidné čtení s obsahem, záložkami, zvýrazněním a poznámkami. Měň velikost písma, řádkování a barvu stránky a převáděj knihy na AZW3 pro Kindle, PDF pro tisk nebo Word pro úpravy.",
+  "description": "Čtěte EPUB, MOBI, AZW3, FB2 a CBZ v prohlížeči se záložkami a poznámkami. Převádějte EPUB na AZW3 pro Kindle, PDF či Word. Offline, bez účtu.",
+  "h1": "Čtěte knihy EPUB, MOBI a Kindle v prohlížeči",
+  "lead": "**Čtečka e-knih zdarma.** Pohodlné čtení s obsahem, záložkami, zvýrazněním a poznámkami. Měňte velikost písma, řádkování a barvu stránky a převádějte knihy na AZW3 pro Kindle, PDF pro tisk nebo Word pro úpravy.",
   "fan": [
     "mobi",
     "azw3",
@@ -23,13 +23,13 @@
   "features": [
     {
       "glyph": "book-open",
-      "title": "Listuj po svém",
-      "text": "Stránky nebo jeden dlouhý posuv. Listuj tlačítky, šipkami, Page Up a Page Down nebo přejetím prstu na telefonu či tabletu."
+      "title": "Listujte po svém",
+      "text": "Stránky nebo jeden dlouhý posuv. Listujte tlačítky, šipkami, Page Up a Page Down nebo přejetím prstu na telefonu či tabletu."
     },
     {
       "glyph": "map-pin",
-      "title": "Vždy víš, kde jsi",
-      "text": "Posuvník průběhu ukazuje kapitolu a pozici; tažením přeskočíš jinam. Kniha se znovu otevře tam, kde jsi skončil."
+      "title": "Vždy víte, kde jste",
+      "text": "Posuvník průběhu ukazuje kapitolu a pozici; tažením přeskočíte jinam. Kniha se znovu otevře tam, kde jste skončili."
     },
     {
       "glyph": "list",
@@ -39,7 +39,7 @@
     {
       "glyph": "highlighter",
       "title": "Záložky, zvýraznění, poznámky",
-      "text": "Přidej stránce záložku. Vyber text a zvýrazni jej nebo přidej poznámku. Všechny poznámky jsou v bočním panelu a vrátí tě na své místo."
+      "text": "Přidejte stránce záložku. Vyberte text a zvýrazněte jej nebo přidejte poznámku. Všechny poznámky jsou v bočním panelu a vrátí vás na své místo."
     },
     {
       "glyph": "a-large-small",
@@ -56,14 +56,14 @@
     {
       "h2": "Spolupráce s dalšími aplikacemi",
       "paragraphs": [
-        "Jediné tlačítko převede knihu na dokument Word a otevře jej v [aplikaci Dokument](apps/doc). Oprav překlepy, přepiš kapitolu nebo přidej obálku a pak ji znovu exportuj jako EPUB."
+        "Jediné tlačítko převede knihu na dokument Word a otevře jej v [aplikaci Dokument](apps/doc). Opravte překlepy, přepište kapitolu nebo přidejte obálku a pak ji znovu exportujte jako EPUB."
       ]
     }
   ],
   "faq": [
     {
       "q": "Proč se moje zakoupená kniha neotevře?",
-      "a": "Většinu knih zakoupených v Kindle, Apple Books, Kobo nebo Google Play chrání DRM, které je váže na aplikace daného obchodu. GladOffice DRM neotevírá ani neodstraňuje. Místo poškozené stránky ti oznámí, že kniha je chráněná. Knihy bez DRM (od mnoha vydavatelů, Project Gutenberg, Standard Ebooks či vlastní soubory) se otevírají normálně."
+      "a": "Většinu knih zakoupených v Kindle, Apple Books, Kobo nebo Google Play chrání DRM, které je váže na aplikace daného obchodu. GladOffice DRM neotevírá ani neodstraňuje. Místo poškozené stránky vám oznámí, že kniha je chráněná. Knihy bez DRM (od mnoha vydavatelů, Project Gutenberg, Standard Ebooks či vlastní soubory) se otevírají normálně."
     },
     {
       "q": "Kde se uchovávají záložky a poznámky?",

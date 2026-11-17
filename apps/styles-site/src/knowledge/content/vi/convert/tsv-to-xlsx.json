@@ -14,8 +14,8 @@
       "text": "Nhấn **Mở Bảng tính** trên trang này, rồi chọn Tệp › Mở… hoặc thả tệp `.tsv` vào cửa sổ."
     },
     {
-      "title": "Lưu thành XLSX",
-      "text": "Chọn Tệp › Lưu thành…. Trong danh sách **Lưu dưới dạng**, chọn Sổ làm việc Excel (.xlsx), rồi chọn nơi lưu."
+      "title": "Lưu dưới dạng XLSX",
+      "text": "Chọn Tệp › Lưu dưới dạng…. Trong danh sách **Loại tệp**, chọn Sổ làm việc Excel (.xlsx), rồi chọn nơi lưu."
     },
     {
       "title": "Tiếp tục trong sổ làm việc",
@@ -49,12 +49,12 @@
   ],
   "faq": [
     {
-      "q": "Nếu tôi nhấn Lưu thay vì Lưu thành thì sao?",
-      "a": "Lưu ghi lại `.tsv`. Khi trang tính có công thức hoặc định dạng, hộp thoại trước tiên đề nghị **Lưu thành .xlsx**, giống thao tác Lưu thành."
+      "q": "Nếu tôi nhấn Lưu thay vì Lưu dưới dạng thì sao?",
+      "a": "Lưu ghi lại `.tsv`. Khi trang tính có công thức hoặc định dạng, hộp thoại trước tiên đề nghị **Lưu dưới dạng .xlsx**, giống thao tác Lưu dưới dạng."
     },
     {
       "q": "Tệp phân tách bằng tab nhưng kết thúc bằng .txt. Tôi phải làm gì?",
-      "a": "Đổi tên thành `.tsv` rồi mở; nếu không, `.txt` mở thành văn bản thuần trong [Mã & Văn bản](apps/text). Hoặc trong sổ làm việc đang mở, chọn Dữ liệu › Từ Văn bản/CSV, cũng nhận tệp `.txt`."
+      "a": "Đổi tên thành `.tsv` rồi mở; nếu không, `.txt` mở thành văn bản thuần trong [Mã và văn bản](apps/text). Hoặc trong sổ làm việc đang mở, chọn Dữ liệu › Từ Văn bản/CSV, cũng nhận tệp `.txt`."
     },
     {
       "q": "Tôi có thể thêm TSV vào sổ làm việc đã có không?",

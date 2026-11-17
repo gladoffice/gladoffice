@@ -3,7 +3,7 @@
   "description": "Berkas .gladmusic memuat lagu GladOffice: not, akor, trek, instrumen, dan campuran dalam JSON terbaca. Kenali isi serta cara membuka dan mengonversinya.",
   "h1": "GLADMUSIC",
   "name": "Partitur musik GladOffice",
-  "lead": "`.gladmusic` adalah berkas yang disimpan aplikasi Musik & Partitur. Seluruh lagu tersimpan, dari not dan simbol akor hingga semua pengaturan instrumen, sehingga bunyinya sama di mana saja.",
+  "lead": "`.gladmusic` adalah berkas yang disimpan aplikasi Musik & partitur. Seluruh lagu tersimpan, dari not dan simbol akor hingga semua pengaturan instrumen, sehingga bunyinya sama di mana saja.",
   "facts": [
     {
       "label": "Ekstensi",
@@ -37,7 +37,7 @@
           "text": "Bagian berisi birama dan urutan pemutaran, sehingga chorus cukup ditulis sekali lalu diputar beberapa kali."
         },
         {
-          "text": "Trek not beserta notnya, dan trek pengiring (pad, arpeggio, bas, drum) yang mengikuti simbol akor."
+          "text": "Trek not beserta notnya, dan trek pengiring (pad, arpegio, bas, drum) yang mengikuti simbol akor."
         },
         {
           "text": "Instrumen setiap trek beserta semua parameter suara, level, pan, reverb, bisukan, dan solo, serta reverb dan kompresi master."
@@ -46,7 +46,7 @@
           "text": "Seed untuk setiap nilai acak suara, sehingga berkas yang sama menghasilkan audio yang sama di perangkat apa pun."
         },
         {
-          "text": "Tanda seperti dinamika, legato, ornamen, dan pedal, serta lirik hingga delapan bait."
+          "text": "Tanda seperti dinamika, slur, ornamen, dan pedal, serta lirik hingga delapan bait."
         }
       ]
     },
@@ -60,7 +60,7 @@
     {
       "h2": "Program lain",
       "paragraphs": [
-        "Karya dalam pustaka musik berupa `.gladmusic` dengan berkas partitur CC0. Baris perintah GladOffice dan server MCP-nya membaca, mengedit, memeriksa, serta merender `.gladmusic` untuk agen AI di komputermu sendiri, menggunakan kode yang sama dengan aplikasi."
+        "Karya dalam pustaka musik berupa `.gladmusic` dengan berkas partitur CC0. Baris perintah GladOffice dan server MCP-nya membaca, mengedit, memeriksa, serta merender `.gladmusic` untuk agen AI di komputer Anda sendiri, menggunakan kode yang sama dengan aplikasi."
       ]
     }
   ],
@@ -115,15 +115,15 @@
   "faq": [
     {
       "q": "Apakah .gladmusic sama dengan .glad?",
-      "a": "Tidak. `.glad` adalah berkas aplikasi Desain dan Presentasi. `.gladmusic` hanya milik aplikasi Musik & Partitur."
+      "a": "Tidak. `.glad` adalah berkas aplikasi Desain dan Presentasi. `.gladmusic` hanya milik aplikasi Musik & partitur."
     },
     {
-      "q": "Bisakah aku mengedit .gladmusic di editor teks?",
+      "q": "Bisakah saya mengedit .gladmusic di editor teks?",
       "a": "Bisa, karena berupa JSON. Aplikasi memeriksa berkas secara ketat saat dibuka dan menyebut lokasi kesalahan; ikuti skema yang dipublikasikan."
     },
     {
-      "q": "Apakah GladOffice versi lama dapat membuka berkasku?",
-      "a": "Aplikasi menyimpan dengan skema terendah yang dapat memuat lagumu. Berkas yang memerlukan skema baru ditolak aplikasi lama dengan pesan versi tidak didukung, alih-alih dibuka secara keliru."
+      "q": "Apakah GladOffice versi lama dapat membuka berkas saya?",
+      "a": "Aplikasi menyimpan dengan skema terendah yang dapat memuat lagu Anda. Berkas yang memerlukan skema baru ditolak aplikasi lama dengan pesan versi tidak didukung, alih-alih dibuka secara keliru."
     }
   ],
   "related": [

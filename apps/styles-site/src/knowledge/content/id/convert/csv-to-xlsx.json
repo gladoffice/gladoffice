@@ -6,16 +6,16 @@
   "app": "sheet",
   "why": {
     "h2": "Mengapa mengubah CSV ke XLSX",
-    "text": "CSV hanya memuat nilai. Setelah menambahkan rumus, lebar kolom, warna, filter, grafik, atau lembar kedua, kamu memerlukan format buku kerja untuk menyimpannya. XLSX adalah format yang dipakai Excel dan sebagian besar program spreadsheet."
+    "text": "CSV hanya memuat nilai. Setelah menambahkan rumus, lebar kolom, warna, filter, grafik, atau lembar kedua, Anda memerlukan format buku kerja untuk menyimpannya. XLSX adalah format yang dipakai Excel dan sebagian besar program spreadsheet."
   },
   "steps": [
     {
-      "title": "Buka CSV kamu",
-      "text": "Tekan **Buka Spreadsheet** di halaman ini, lalu pilih Berkas › Buka… atau jatuhkan berkas `.csv` ke jendela. Pemisah dan kumpulan karakter dideteksi otomatis."
+      "title": "Buka CSV Anda",
+      "text": "Tekan **Buka Spreadsheet** di halaman ini, lalu pilih File › Buka… atau jatuhkan berkas `.csv` ke jendela. Pemisah dan kumpulan karakter dideteksi otomatis."
     },
     {
       "title": "Pilih Simpan Sebagai",
-      "text": "Pilih Berkas › Simpan Sebagai…. Dalam daftar **Simpan sebagai tipe**, pilih Buku Kerja Excel (.xlsx)."
+      "text": "Pilih File › Simpan Sebagai…. Dalam daftar **Simpan sebagai jenis**, pilih Buku Kerja Excel (.xlsx)."
     },
     {
       "title": "Simpan buku kerja",
@@ -54,7 +54,7 @@
     {
       "h2": "Saat menyimpan CSV yang kini memuat lebih banyak",
       "paragraphs": [
-        "Jika kamu mengedit `.csv` dan menekan Simpan, aplikasi menulis CSV lagi. Jika lembar memiliki rumus, pemformatan, atau lembar tambahan, dialog bertanya dahulu: **Simpan sebagai CSV** hanya mempertahankan nilai, **Simpan sebagai .xlsx** menyimpan buku kerja dan membuka ulang tab pada berkas itu.",
+        "Jika Anda mengedit `.csv` dan menekan Simpan, aplikasi menulis CSV lagi. Jika lembar memiliki rumus, pemformatan, atau lembar tambahan, dialog bertanya dahulu: **Simpan sebagai CSV** hanya mempertahankan nilai, **Simpan sebagai .xlsx** menyimpan buku kerja dan membuka ulang tab pada berkas itu.",
         "Jika selalu menginginkan CSV, centang **Jangan tanya lagi** dalam dialog itu."
       ]
     }

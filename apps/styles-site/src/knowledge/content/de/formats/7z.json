@@ -1,6 +1,6 @@
 {
   "title": "7z-Datei: Bedeutung und Öffnen ohne 7-Zip | GladOffice",
-  "description": "7z ist das Archivformat von 7-Zip mit starker LZMA2-Komprimierung. Öffne 7z im Browser, entpacke Dateien oder speichere als ZIP. Kostenlos, ohne Upload.",
+  "description": "7z ist das Archivformat von 7-Zip mit starker LZMA2-Komprimierung. 7z im Browser öffnen, Dateien entpacken oder als ZIP speichern. Kostenlos, ohne Upload.",
   "h1": "7z",
   "name": "7-Zip-Archiv",
   "lead": "Eine 7z-Datei ist ein mit 7-Zip oder einem ähnlichen Programm erstelltes Archiv. Sie ist oft kleiner als eine ZIP, weil sie viele Dateien gemeinsam komprimiert.",
@@ -57,7 +57,7 @@
     {
       "h2": "Wie der 7z-Leser arbeitet",
       "paragraphs": [
-        "GladOffice liest 7z mit eigenem TypeScript-Code, der nach dem gemeinfreien LZMA SDK geschrieben wurde, ohne WebAssembly. Der Leser wird erst beim Öffnen deiner ersten 7z-Datei geladen.",
+        "GladOffice liest 7z mit eigenem TypeScript-Code, der nach dem gemeinfreien LZMA SDK geschrieben wurde, ohne WebAssembly. Der Leser wird erst beim Öffnen Ihrer ersten 7z-Datei geladen.",
         "Ein Block, der entpackt mehr als 2 GB umfasst, verhindert das Entpacken aller enthaltenen Dateien. Einzelne Dateien über 500 MB werden aufgelistet, aber nicht entpackt."
       ]
     }

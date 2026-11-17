@@ -1,8 +1,8 @@
 {
-  "title": "Otevři e-maily EML a MSG zdarma v prohlížeči | GladOffice",
-  "description": "Čti uložené e-maily (.eml) a zprávy Outlook (.msg) bez poštovního programu. Otevírej přílohy, ukládej PDF či EML. Bez nahrávání, vzdálené obrázky blokovány.",
-  "h1": "Čti soubory EML a Outlook MSG bez poštovního programu",
-  "lead": "Otevři uložený e-mail nebo zprávu Outlook, přečti záhlaví a tělo a otevři přílohy. Ulož ji jako PDF nebo převeď Outlook `.msg` na `.eml`, který přečte každý poštovní program.",
+  "title": "Otevřete e-maily EML a MSG zdarma v prohlížeči | GladOffice",
+  "description": "Čtěte e-maily (.eml) a zprávy Outlook (.msg) bez poštovního programu. Otevírejte přílohy, ukládejte PDF či EML. Bez nahrávání, vzdálené obrázky blokovány.",
+  "h1": "Čtěte soubory EML a Outlook MSG bez poštovního programu",
+  "lead": "Otevřete uložený e-mail nebo zprávu Outlook, přečtěte záhlaví a tělo a otevřete přílohy. Uložte ji jako PDF nebo převeďte Outlook `.msg` na `.eml`, který přečte každý poštovní program.",
   "fan": [
     "docx",
     "msg",
@@ -20,7 +20,7 @@
     {
       "glyph": "mail",
       "title": "Záhlaví a tělo",
-      "text": "Zpráva ukazuje předmět, Od, Komu, Kopie a datum v tvém jazyce a potom tělo."
+      "text": "Zpráva ukazuje předmět, Od, Komu, Kopie a datum v vašem jazyce a potom tělo."
     },
     {
       "glyph": "shield-check",
@@ -54,13 +54,13 @@
     },
     {
       "glyph": "file-text",
-      "title": "Ulož jako PDF",
-      "text": "Soubor › Uložit jako › Dokument PDF (.pdf) zapíše PDF A4 s předmětem, záhlavím, názvy příloh a textem zprávy."
+      "title": "Uložte jako PDF",
+      "text": "Soubor › Uložit jako… › Dokument PDF (.pdf) zapíše PDF A4 s předmětem, záhlavím, názvy příloh a textem zprávy."
     },
     {
       "glyph": "file-output",
-      "title": "Převeď MSG na EML",
-      "text": "Soubor › Uložit jako › E-mailová zpráva (.eml) zapíše zprávu Outlook jako standardní soubor `.eml` s přílohami."
+      "title": "Převeďte MSG na EML",
+      "text": "Soubor › Uložit jako… › E-mailová zpráva (.eml) zapíše zprávu Outlook jako standardní soubor `.eml` s přílohami."
     }
   ],
   "sections": [

@@ -34,7 +34,7 @@
     {
       "glyph": "shield-check",
       "title": "Aperçus sécurisés",
-      "text": "Les scripts des fichiers HTML ou Markdown affichés en aperçu ne s’exécutent pas et rien ne se charge depuis d’autres sites ; une note indique les omissions. Exporter en Word et l’impression suivent la même règle."
+      "text": "Les scripts des fichiers HTML ou Markdown affichés en aperçu ne s’exécutent pas et rien ne se charge depuis d’autres sites ; une note indique les omissions. Exporter au format Word et l’impression suivent la même règle."
     },
     {
       "glyph": "sigma",
@@ -44,12 +44,12 @@
     {
       "glyph": "table",
       "title": "CSV et TSV en tableau",
-      "text": "Ouvrez un CSV ou TSV ici plutôt que dans Tableur pour modifier le texte brut avec un aperçu en tableau : 2,000 premières lignes, première ligne comme en-tête, champs entre guillemets et CSV à points-virgules."
+      "text": "Ouvrez un CSV ou TSV ici plutôt que dans Feuille de calcul pour modifier le texte brut avec un aperçu en tableau : 2,000 premières lignes, première ligne comme en-tête, champs entre guillemets et CSV à points-virgules."
     },
     {
       "glyph": "file-down",
       "title": "Markdown et HTML vers Word, Markdown vers EPUB",
-      "text": "Fichier › Exporter en Word… transforme Markdown ou HTML en `.docx` avec équations modifiables et diagrammes en images. Fichier › Exporter en EPUB… crée un livre numérique depuis le même fichier."
+      "text": "Fichier › Exporter au format Word… transforme Markdown ou HTML en `.docx` avec équations modifiables et diagrammes en images. Fichier › Exporter au format EPUB… crée un livre numérique depuis le même fichier."
     },
     {
       "glyph": "arrow-left-right",
@@ -64,7 +64,7 @@
     {
       "glyph": "replace",
       "title": "Rechercher et remplacer",
-      "text": "Rechercher et remplacer avec respect de la casse, mots entiers et expressions régulières, et Atteindre la ligne. Renvoyer à la ligne et Vérifier l’orthographe se basculent dans la barre d’outils."
+      "text": "Rechercher et Remplacer proposent Respecter la casse, Mot entier et Expression régulière, ainsi qu’Atteindre la ligne. Retour à la ligne et Vérifier l’orthographe s’activent ou se désactivent dans la barre d’outils."
     },
     {
       "glyph": "list-tree",
@@ -74,7 +74,7 @@
     {
       "glyph": "printer",
       "title": "Imprimer et enregistrer en PDF",
-      "text": "Fichier › Imprimer imprime le rendu de Markdown, HTML et SVG, ou le texte pour les autres fichiers. Dans la boîte d’impression du navigateur, vous pouvez enregistrer en PDF."
+      "text": "Fichier › Imprimer… imprime le rendu de Markdown, HTML et SVG, ou le texte pour les autres fichiers. Dans la boîte d’impression du navigateur, vous pouvez enregistrer en PDF."
     },
     {
       "glyph": "file-check",
@@ -91,7 +91,7 @@
     {
       "h2": "Avec les autres applications",
       "paragraphs": [
-        "Markdown et HTML s’ouvrent ici par défaut. Fichier › Ouvrir avec › Document ouvre le même fichier dans l’[application Document](apps/doc), où Markdown se modifie comme document mis en forme puis se réenregistre en Markdown. CSV et TSV s’ouvrent d’abord dans l’[application Tableur](apps/sheet) ; Ouvrir avec › Code et texte affiche leur texte. GladOffice mémorise votre choix pour chaque format.",
+        "Markdown et HTML s’ouvrent ici par défaut. Fichier › Ouvrir avec › Document ouvre le même fichier dans l’[application Document](apps/doc), où Markdown se modifie comme document mis en forme puis se réenregistre en Markdown. CSV et TSV s’ouvrent d’abord dans l’[application Feuille de calcul](apps/sheet) ; Ouvrir avec › Code et texte affiche leur texte. GladOffice mémorise votre choix pour chaque format.",
         "Texte brut, JSON, code et autres formats texte ne s’ouvrent qu’ici."
       ]
     },

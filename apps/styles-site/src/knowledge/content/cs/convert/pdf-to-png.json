@@ -1,8 +1,8 @@
 {
   "title": "PDF do PNG zdarma, ostré obrázky, bez nahrávání | GladOffice",
-  "description": "Ulož stránky PDF jako bezztrátové PNG s ostrým textem při 72, 150 či 300 dpi. Vyber stránky; více jich dostaneš v jednom ZIP. Zdarma, bez nahrávání.",
+  "description": "Uložte stránky PDF jako bezztrátové PNG s ostrým textem při 72, 150 či 300 dpi. Vyberte stránky; více jich dostanete v jednom ZIP. Zdarma, bez nahrávání.",
   "h1": "Převod PDF na PNG",
-  "lead": "Převeď stránky PDF na obrázky PNG s ostrým textem a čarami pro dokumentaci, prezentace nebo návrhářskou práci.",
+  "lead": "Převeďte stránky PDF na obrázky PNG s ostrým textem a čarami pro dokumentaci, prezentace nebo návrhářskou práci.",
   "app": "pdf",
   "why": {
     "h2": "Proč převádět PDF na PNG",
@@ -10,20 +10,20 @@
   },
   "steps": [
     {
-      "title": "Otevři PDF",
-      "text": "Na této stránce stiskni **Otevřít PDF** a potom zvol **Otevřít PDF**, nebo přetáhni soubor `.pdf` do okna."
+      "title": "Otevřete PDF",
+      "text": "Na této stránce stiskněte **Otevřít PDF** a potom zvolte **Otevřít PDF**, nebo přetáhněte soubor `.pdf` do okna."
     },
     {
-      "title": "Zvol Převést › Na obrázky",
+      "title": "Zvolte Převod › Do obrázků",
       "text": "Otevře se dialog Převést na obrázky s již vybraným **PNG**."
     },
     {
-      "title": "Vyber rozlišení a stránky",
-      "text": "Zvol 72, 150 nebo 300 dpi. V části Stránky zvol Všechny, Aktuální stránka, Vybrané nebo Rozsah, například `2-4`."
+      "title": "Vyberte rozlišení a stránky",
+      "text": "Zvolte 72, 150 nebo 300 dpi. V části Stránky zvolte Všechny, Aktuální stránka, Vybrané nebo Rozsah, například `2-4`."
     },
     {
-      "title": "Exportuj",
-      "text": "Stiskni **Exportovat** a zvol místo uložení. Jedna stránka se uloží jako `<name>-<page>.png`; více stránek jako `<name>-images.zip`."
+      "title": "Exportujte",
+      "text": "Stiskněte **Exportovat** a zvolte místo uložení. Jedna stránka se uloží jako `<name>-<page>.png`; více stránek jako `<name>-images.zip`."
     }
   ],
   "kept": [
@@ -52,8 +52,8 @@
     {
       "h2": "Obrázky stránek, nebo obrázky uvnitř",
       "paragraphs": [
-        "Na obrázky vykresluje celé stránky. Pokud chceš jen fotografie a grafiku vložené do PDF, zvol Převést › Extrahovat obrázky. Každý obrázek uloží ve vlastním formátu (fotografie JPEG beze změny, ostatní jako PNG), může vynechat drobné ikony a ponechá jednu kopii opakovaných obrázků. Můžeš tam také zvolit **Převést vše na PNG**.",
-        "Chceš-li zkopírovat jeden obrázek, zvol nástroj Výběr, klikni na obrázek a z jeho nabídky vyber **Kopírovat obrázek** nebo **Uložit obrázek jako…**."
+        "Na obrázky vykresluje celé stránky. Pokud chcete jen fotografie a grafiku vložené do PDF, zvolte Převod › Extrahovat obrázky. Každý obrázek uloží ve vlastním formátu (fotografie JPEG beze změny, ostatní jako PNG), může vynechat drobné ikony a ponechá jednu kopii opakovaných obrázků. Můžete tam také zvolit **Převést vše na PNG**.",
+        "Chcete-li zkopírovat jeden obrázek, zvolte nástroj Výběr, klikněte na obrázek a z jeho nabídky vyberte **Kopírovat obrázek** nebo **Uložit obrázek jako…**."
       ]
     }
   ],
@@ -68,7 +68,7 @@
   "faq": [
     {
       "q": "Jaké rozlišení mám zvolit pro tisk?",
-      "a": "Zvol 300 dpi. Výchozích 150 dpi stačí pro obrazovky a 72 dpi vytvoří malé náhledy."
+      "a": "Zvolte 300 dpi. Výchozích 150 dpi stačí pro obrazovky a 72 dpi vytvoří malé náhledy."
     }
   ]
 }

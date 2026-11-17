@@ -1,8 +1,8 @@
 {
   "title": "DOCX kostenlos in DOC für Word 97–2003 umwandeln | GladOffice",
-  "description": "Speichere DOCX im alten Word-97-2003-Format .doc für ältere Word-Versionen und Systeme, die nur DOC annehmen. Im Browser, kostenlos, ohne Upload.",
+  "description": "Speichern Sie DOCX im alten Word-97-2003-Format .doc für ältere Word-Versionen und Systeme, die nur DOC annehmen. Im Browser, kostenlos, ohne Upload.",
   "h1": "DOCX in DOC umwandeln",
-  "lead": "Speichere ein Dokument im Binärformat von Word 97 bis 2003. LibreOffice für WebAssembly schreibt die DOC-Datei im Browser.",
+  "lead": "Speichern Sie ein Dokument im Binärformat von Word 97 bis 2003. LibreOffice für WebAssembly schreibt die DOC-Datei im Browser.",
   "app": "doc",
   "why": {
     "h2": "Warum DOCX in DOC umwandeln",
@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "DOCX öffnen",
-      "text": "Klicke hier auf **Dokument öffnen** und öffne deine `.docx` über Datei › Öffnen… oder durch Ziehen auf das Fenster."
+      "text": "Klicken Sie hier auf **Dokument öffnen** und öffnen Sie Ihre `.docx` über Datei › Öffnen… oder durch Ziehen auf das Fenster."
     },
     {
       "title": "Als Word-97–2003-Dokument speichern",
-      "text": "Wähle Datei › Speichern unter… und unter **Dateityp** Word-97–2003-Dokument (.doc). Der Dialog weist darauf hin, dass der Dokumentkonverter dieses Format schreibt."
+      "text": "Wählen Sie Datei › Speichern unter… und unter **Dateityp** Word-97–2003-Dokument (.doc). Der Dialog weist darauf hin, dass der Dokumentkonverter dieses Format schreibt."
     },
     {
       "title": "Speicherort wählen",
@@ -51,7 +51,7 @@
     {
       "h2": "Wenn das Format nicht angeboten wird",
       "paragraphs": [
-        "Speichern unter listet DOC, ODT und RTF nur auf, wenn der Dokumentkonverter auf der Seite laufen kann. Fehlen sie, ist er in dieser GladOffice-Version nicht enthalten oder läuft nicht in diesem Browser. DOCX, Textformate und PDF-Export funktionieren weiterhin."
+        "Speichern unter… listet DOC, ODT und RTF nur auf, wenn der Dokumentkonverter auf der Seite laufen kann. Fehlen sie, ist er in dieser GladOffice-Version nicht enthalten oder läuft nicht in diesem Browser. DOCX, Textformate und PDF-Export funktionieren weiterhin."
       ]
     }
   ],

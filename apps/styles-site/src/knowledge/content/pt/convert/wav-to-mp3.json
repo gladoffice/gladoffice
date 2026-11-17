@@ -15,7 +15,7 @@
     },
     {
       "title": "Salve como MP3",
-      "text": "Escolha Arquivo › Salvar como, selecione **Áudio MP3 (.mp3)** em Tipo e salve."
+      "text": "Escolha Arquivo › Salvar Como…, selecione **Áudio MP3 (.mp3)** em Salvar como tipo e salve."
     }
   ],
   "kept": [
@@ -71,7 +71,7 @@
   "faq": [
     {
       "q": "Posso juntar vários WAVs em um MP3?",
-      "a": "Sim. Abra o primeiro, pressione Juntar para adicionar cada próximo após o final e salve como MP3."
+      "a": "Sim. Abra o primeiro, pressione Unir para adicionar cada próximo após o final e salve como MP3."
     }
   ]
 }

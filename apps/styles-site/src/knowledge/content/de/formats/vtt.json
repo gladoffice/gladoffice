@@ -1,6 +1,6 @@
 {
   "title": "VTT-Datei: WebVTT-Untertitel bearbeiten | GladOffice",
-  "description": ".vtt enthält WebVTT-Untertitel für Webvideo. Bearbeite Text und Zeiten im Browser und wandle VTT für Videoplayer und Editoren in SRT um. Ohne Upload.",
+  "description": ".vtt enthält WebVTT-Untertitel für Webvideo. Bearbeiten Sie Text und Zeiten im Browser und wandeln Sie VTT für Videoplayer und Editoren in SRT um. Ohne Upload.",
   "h1": "VTT",
   "name": "WebVTT (Web Video Text Tracks)",
   "lead": "WebVTT ist das Untertitelformat von HTML-Video. Eine `.vtt` beginnt mit `WEBVTT` und listet Untertitel mit Zeiten und Text auf.",

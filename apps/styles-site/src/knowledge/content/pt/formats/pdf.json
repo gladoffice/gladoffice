@@ -73,7 +73,7 @@
       "h2": "Formulários e assinaturas",
       "paragraphs": [
         "A maioria dos formulários PDF usa campos **AcroForm**: texto, caixas de seleção, botões de opção, listas e assinatura. O app PDF preenche, cria, importa e exporta dados, redefine e achata campos em conteúdo comum de página. Scripts de cálculo e validação só rodam após ativar Formulários › Executar scripts, em ambiente isolado. Alguns formulários antigos usam **XFA**; o app avisa porque só oferece suporte a AcroForm, e salvar pode perder dados XFA.",
-        "Uma **assinatura visual** é uma imagem da assinatura na página: desenhada, digitada ou obtida de imagem, por Página inicial › Assinar. Uma **assinatura digital** é um selo criptográfico com certificado (Proteger › Assinar ou Certificar). Mostra se o arquivo mudou após assinar, e Proteger › Validar a verifica. Você pode criar uma identidade digital autoassinada e salvar em `.p12` por Proteger › Nova identidade digital."
+        "Uma **assinatura visual** é uma imagem da assinatura na página: desenhada, digitada ou obtida de imagem, por Página Inicial › Assinar. Uma **assinatura digital** é um selo criptográfico com certificado (Proteger › Assinar ou Certificar). Mostra se o arquivo mudou após assinar, e Proteger › Validar a verifica. Você pode criar uma identidade digital autoassinada e salvar em `.p12` por Proteger › Nova identidade digital."
       ]
     }
   ],

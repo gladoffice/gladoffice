@@ -1,8 +1,8 @@
 {
-  "title": "Otevři ZIP, 7z, TAR a GZ online, bez nahrávání | GladOffice",
-  "description": "Prohlížej ZIP, 7z, TAR, GZ a TGZ v prohlížeči, otevírej soubory v jejich aplikaci, rozbaluj složky a ukládej jako ZIP. Zdarma, bez nahrávání a účtu.",
-  "h1": "Otevírej a rozbaluj archivy ZIP, 7z, TAR a GZ v prohlížeči",
-  "lead": "Prohlédni si všechny soubory v archivu, dvojklikem je otevři v jejich aplikaci, rozbal několik souborů nebo všechny a převeď 7z či TAR na ZIP.",
+  "title": "Otevřete ZIP, 7z, TAR a GZ online, bez nahrávání | GladOffice",
+  "description": "Prohlížejte ZIP, 7z, TAR, GZ a TGZ v prohlížeči, otevírejte soubory v jejich aplikaci, rozbalujte složky a ukládejte jako ZIP. Zdarma, bez nahrávání a účtu.",
+  "h1": "Otevírejte a rozbalujte archivy ZIP, 7z, TAR a GZ v prohlížeči",
+  "lead": "Prohlédněte si všechny soubory v archivu, dvojklikem je otevřete v jejich aplikaci, rozbalte několik souborů nebo všechny a převeďte 7z či TAR na ZIP.",
   "fan": [
     "tar",
     "7z",
@@ -22,22 +22,22 @@
   "features": [
     {
       "glyph": "folder-tree",
-      "title": "Podívej se dovnitř",
-      "text": "Položky se zobrazují ve stromu s názvem, velikostí, komprimovanou velikostí a datem. Složky lze sbalit, kliknutí na záhlaví sloupce podle něj seřadí položky a pole **Filtr** najde soubor podle názvu."
+      "title": "Podívejte se dovnitř",
+      "text": "Položky se zobrazují ve stromu s názvem, velikostí, komprimovanou velikostí a datem. Složky lze sbalit, kliknutí na záhlaví sloupce podle něj seřadí položky a pole **Filtrovat** najde soubor podle názvu."
     },
     {
       "glyph": "external-link",
-      "title": "Otevři soubor v jeho aplikaci",
-      "text": "Dvojklikem na soubor nebo stisknutím Enter jej otevřeš na nové kartě v aplikaci pro jeho typ jako neuloženou kopii. Soubor, který žádná aplikace GladOffice neotevře, nabízí pouze Rozbalit."
+      "title": "Otevřete soubor v jeho aplikaci",
+      "text": "Dvojklikem na soubor nebo stisknutím Enter jej otevřete na nové kartě v aplikaci pro jeho typ jako neuloženou kopii. Soubor, který žádná aplikace GladOffice neotevře, nabízí pouze Rozbalit."
     },
     {
       "glyph": "download",
-      "title": "Rozbal do složky",
-      "text": "Vyber soubory a stiskni **Rozbalit**, nebo stiskni **Rozbalit vše**. Pokud prohlížeč umí zapisovat do složky, vybereš ji a soubory se do ní uloží se svými cestami ke složkám."
+      "title": "Rozbalte do složky",
+      "text": "Vyberte soubory a stiskněte **Rozbalit**, nebo stiskněte **Rozbalit vše**. Pokud prohlížeč umí zapisovat do složky, vyberete ji a soubory se do ní uloží se svými cestami ke složkám."
     },
     {
       "glyph": "file-down",
-      "title": "Stahuj v libovolném prohlížeči",
+      "title": "Stahujte v libovolném prohlížeči",
       "text": "Zápis do složky vyžaduje Chrome nebo Edge na počítači. Ve Firefox a Safari se jeden soubor stáhne samostatně, několik souborů společně jako ZIP pojmenovaný podle archivu se zachováním cest ke složkám."
     },
     {
@@ -47,17 +47,17 @@
     },
     {
       "glyph": "arrow-right-left",
-      "title": "Ulož jako ZIP",
-      "text": "Soubor › Uložit jako › Archiv ZIP (.zip) zapíše archiv 7z, TAR nebo GZ jako ZIP se stejnými soubory a složkami. ZIP se uloží beze změn."
+      "title": "Uložte jako ZIP",
+      "text": "Soubor › Uložit jako… › Archiv ZIP (.zip) zapíše archiv 7z, TAR nebo GZ jako ZIP se stejnými soubory a složkami. ZIP se uloží beze změn."
     },
     {
       "glyph": "shield-check",
       "title": "Ochrana před zip bombami",
-      "text": "Soubor, který by po rozbalení překročil limit, i každý soubor, který by překročil celkový limit, je označen jako **Příliš velký pro rozbalení** a nikdy se nerozbalí; ostatní lze dál otevírat a rozbalovat. Soubory se rozbalují do vyrovnávací paměti deklarované velikosti, kterou nepravdivá velikost nezvětší."
+      "text": "Soubor, který by po rozbalení překročil limit, i každý soubor, který by překročil celkový limit, je označen jako **Příliš velké k rozbalení** a nikdy se nerozbalí; ostatní lze dál otevírat a rozbalovat. Soubory se rozbalují do vyrovnávací paměti deklarované velikosti, kterou nepravdivá velikost nezvětší."
     },
     {
       "glyph": "folder-check",
-      "title": "Soubory zůstávají ve tvé složce",
+      "title": "Soubory zůstávají ve vaše složce",
       "text": "Cesty se před zápisem očistí: žádné absolutní cesty, písmena jednotek ani `..`, takže archiv nemůže umístit soubor mimo vybranou složku."
     },
     {
@@ -85,10 +85,10 @@
           "text": "Soubory `.bz2` a `.xz`, takže `.tar.bz2` a `.tar.xz` nelze otevřít."
         },
         {
-          "text": "Některé soubory uvnitř jinak podporovaných archivů: 7z s kompresí PPMd, BZip2 nebo BCJ2 a ZIP s jinou metodou než Deflate nebo bez komprese. Tyto soubory jsou v seznamu, ale při otevření hlásí „Tato položka je komprimována způsobem, který GladOffice neumí rozbalit.“"
+          "text": "Některé soubory uvnitř jinak podporovaných archivů: 7z s kompresí PPMd, BZip2 nebo BCJ2 a ZIP s jinou metodou než Deflate nebo bez komprese. Tyto soubory jsou v seznamu, ale při otevření hlásí „Tato položka je zkomprimována způsobem, který GladOffice nedokáže rozbalit.“"
         },
         {
-          "text": "`.tar.gz` nebo `.tgz`, který by po rozbalení překročil 2 GB, je odmítnut s hlášením „Tento archiv je příliš velký na otevření.“"
+          "text": "`.tar.gz` nebo `.tgz`, který by po rozbalení překročil 2 GB, je odmítnut s hlášením „Tento archiv je příliš velký k otevření.“"
         },
         {
           "text": "V solid archivu 7z jsou soubory komprimovány společně v blocích. Pokud má blok po rozbalení více než 2 GB, nelze rozbalit žádný soubor v něm."
@@ -103,7 +103,7 @@
     },
     {
       "q": "Mohu do archivu přidávat soubory nebo je z něj mazat?",
-      "a": "Ne. Aplikace Archiv je prohlížeč: archiv nikdy nemění. Můžeš rozbalovat soubory a uložit celý archiv jako ZIP."
+      "a": "Ne. Aplikace Archiv je prohlížeč: archiv nikdy nemění. Můžete rozbalovat soubory a uložit celý archiv jako ZIP."
     }
   ],
   "related": [

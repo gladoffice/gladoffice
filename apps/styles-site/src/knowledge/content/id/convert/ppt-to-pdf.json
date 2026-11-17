@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Buka PPT",
-      "text": "Tekan **Buka Presentasi** di halaman ini, lalu pilih Berkas › Buka dan pilih `.ppt`. Pada kali pertama, konverter perkantoran diunduh (sekitar 35 MB); progres ditampilkan dengan tombol Batal."
+      "text": "Tekan **Buka Presentasi** di halaman ini, lalu pilih File › Buka… dan pilih `.ppt`. Pada kali pertama, konverter perkantoran diunduh (sekitar 35 MB); progres ditampilkan dengan tombol Batal."
     },
     {
       "title": "Periksa slide",
@@ -19,7 +19,7 @@
     },
     {
       "title": "Ekspor sebagai PDF",
-      "text": "Pilih Berkas › Ekspor desain, pilih **PDF**, lalu tekan **Ekspor**."
+      "text": "Pilih File › Ekspor desain, pilih **PDF**, lalu tekan **Ekspor**."
     }
   ],
   "kept": [
@@ -61,7 +61,7 @@
   "faq": [
     {
       "q": "Bisakah saya mengonversi beberapa PPT menjadi satu PDF?",
-      "a": "Ya. Di [aplikasi PDF](apps/pdf), pilih Beranda › Buat › Gabungkan berkas dan tambahkan presentasi; PPT termasuk jenis yang diterima."
+      "a": "Ya. Di [aplikasi PDF](apps/pdf), pilih Beranda › Buat › Gabung file dan tambahkan presentasi; PPT termasuk jenis yang diterima."
     }
   ]
 }

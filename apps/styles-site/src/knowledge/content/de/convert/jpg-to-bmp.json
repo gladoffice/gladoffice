@@ -1,8 +1,8 @@
 {
   "title": "JPG kostenlos in BMP umwandeln, ohne Upload | GladOffice",
-  "description": "Wandle JPG-Fotos auf deinem Gerät in BMP für ältere Programme und Geräte um. Kostenlos, ohne Upload und Konto. Änderungen und Antworten.",
+  "description": "Wandeln Sie JPG-Fotos lokal in BMP für ältere Programme und Geräte um. Gratis, ohne Upload oder Konto.",
   "h1": "JPG in BMP umwandeln",
-  "lead": "Erstelle BMP aus einem JPG-Foto, wenn ein Programm oder Gerät nur Windows-Bitmaps liest.",
+  "lead": "Erstellen Sie BMP aus einem JPG-Foto, wenn ein Programm oder Gerät nur Windows-Bitmaps liest.",
   "app": "image",
   "why": {
     "h2": "Warum JPG in BMP umwandeln",
@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "JPG öffnen",
-      "text": "Klicke hier auf **Bild öffnen**, wähle Datei › Öffnen… und `.jpg` oder `.jpeg`. Für kleine Gerätebildschirme passe die Größe über Bild › Bildgröße… an."
+      "text": "Klicken Sie hier auf **Bild öffnen**, wählen Sie Datei › Öffnen… und `.jpg` oder `.jpeg`. Für kleine Gerätebildschirme passen Sie die Größe über Bild › Bildgröße… an."
     },
     {
       "title": "Als BMP speichern",
-      "text": "Wähle Datei › Speichern unter…, unter **Dateityp** **BMP-Bild (.bmp)** und den Speicherort."
+      "text": "Wählen Sie Datei › Speichern unter…, unter **Dateityp** **BMP-Bild (.bmp)** und den Speicherort."
     }
   ],
   "kept": [

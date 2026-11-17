@@ -1,8 +1,8 @@
 {
   "title": "Převod JSON do YAML zdarma a bez nahrávání | GladOffice",
-  "description": "Převeď JSON do YAML se stejnými klíči, pořadím a hodnotami. Zdarma v prohlížeči, bez nahrávání. Co se změní a které čtečky YAML ho mohou číst jinak.",
+  "description": "Převeďte JSON do YAML se stejnými klíči, pořadím a hodnotami. Zdarma v prohlížeči, bez nahrávání. Co se změní a které čtečky YAML ho mohou číst jinak.",
   "h1": "Převod JSON na YAML",
-  "lead": "Převeď JSON do YAML pro konfigurační soubor, pipeline CI nebo manifest Kubernetes. Klíče si zachovají pořadí.",
+  "lead": "Převeďte JSON do YAML pro konfigurační soubor, pipeline CI nebo manifest Kubernetes. Klíče si zachovají pořadí.",
   "app": "text",
   "why": {
     "h2": "Proč převádět JSON na YAML",
@@ -10,15 +10,15 @@
   },
   "steps": [
     {
-      "title": "Otevři soubor JSON",
-      "text": "Na této stránce stiskni **Otevřít Kód a text**, zvol Soubor › Otevřít… a vyber soubor `.json`, nebo ho přetáhni do okna."
+      "title": "Otevřete soubor JSON",
+      "text": "Na této stránce stiskněte **Otevřít Kód a text**, zvolte Soubor › Otevřít… a vyberte soubor `.json`, nebo ho přetáhněte do okna."
     },
     {
-      "title": "Ulož jako YAML",
-      "text": "Zvol Soubor › Uložit jako… a v seznamu Uložit jako typ vyber **YAML (.yaml)**."
+      "title": "Uložte jako YAML",
+      "text": "Zvolte Soubor › Uložit jako… a v seznamu Uložit jako typ vyberte **YAML (.yaml)**."
     },
     {
-      "title": "Vyber místo uložení",
+      "title": "Vyberte místo uložení",
       "text": "Karta pak zobrazí nový soubor YAML."
     }
   ],
@@ -57,15 +57,15 @@
     {
       "h2": "Komentáře",
       "paragraphs": [
-        "JSON nemá komentáře, takže je YAML zpočátku také nemá. Hned po převodu můžeš v aplikaci Kód a text přidat komentáře `#`.",
-        "Soubor JSON, který už obsahuje komentáře, jako některé soubory nastavení editorů, není platný JSON a nelze ho převést. Nejprve komentáře odstraň."
+        "JSON nemá komentáře, takže je YAML zpočátku také nemá. Hned po převodu můžete v aplikaci Kód a text přidat komentáře `#`.",
+        "Soubor JSON, který už obsahuje komentáře, jako některé soubory nastavení editorů, není platný JSON a nelze ho převést. Nejprve komentáře odstraňte."
       ]
     }
   ],
   "faq": [
     {
       "q": "Co se stane, když můj JSON obsahuje chybu?",
-      "a": "Nic se nezapíše. Stavový řádek zobrazí `Neuloženo jako YAML:` a zprávu parseru, podle které můžeš chybu najít a opravit."
+      "a": "Nic se nezapíše. Stavový řádek zobrazí `Neuloženo jako YAML:` a zprávu parseru, podle které můžete chybu najít a opravit."
     }
   ],
   "related": [

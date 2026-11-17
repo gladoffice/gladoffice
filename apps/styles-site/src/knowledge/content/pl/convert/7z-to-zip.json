@@ -15,7 +15,7 @@
     },
     {
       "title": "Zapisz jako ZIP",
-      "text": "Wybierz Plik › Zapisz jako i **Archiwum ZIP (.zip)**."
+      "text": "Wybierz Plik › Zapisz jako… i **Archiwum ZIP (.zip)**."
     },
     {
       "title": "Wybierz miejsce zapisu",
@@ -58,7 +58,7 @@
   "faq": [
     {
       "q": "Dlaczego konwersja się nie udała?",
-      "a": "Aby zbudować ZIP, trzeba wypakować każdy plik. Plik spakowany metodą nieobsługiwaną przez GladOffice (PPMd, BZip2, BCJ2) lub oznaczony **Zbyt duży do wypakowania** zatrzymuje konwersję. Pozostałe nadal można wypakować."
+      "a": "Aby zbudować ZIP, trzeba wypakować każdy plik. Plik spakowany metodą nieobsługiwaną przez GladOffice (PPMd, BZip2, BCJ2) lub oznaczony **Za duży do rozpakowania** zatrzymuje konwersję. Pozostałe nadal można wypakować."
     }
   ],
   "related": [

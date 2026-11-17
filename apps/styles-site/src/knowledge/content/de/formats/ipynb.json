@@ -1,6 +1,6 @@
 {
   "title": "IPYNB-Datei: Bedeutung, Öffnen und Umwandeln | GladOffice",
-  "description": "IPYNB ist ein Jupyter-Notebook: Code, Text und gespeicherte Ausgaben in einer JSON-Datei. Öffne es im Browser und wandle es in HTML, PDF oder Python-Skript um.",
+  "description": "IPYNB ist ein Jupyter-Notebook: Code, Text und gespeicherte Ausgaben in einer JSON-Datei. Im Browser öffnen und in HTML, PDF oder ein Python-Skript umwandeln.",
   "h1": "IPYNB",
   "name": "Jupyter Notebook",
   "lead": "Eine `.ipynb`-Datei ist ein Jupyter-Notebook. Sie enthält Code, Markdown-Text und die vom Code erzeugten Ergebnisse in einer JSON-Datei.",
@@ -30,7 +30,7 @@
     {
       "h2": "Was eine IPYNB-Datei ist",
       "paragraphs": [
-        "Ein Notebook verbindet Erklärung und Code. Du schreibst Text in Markdown-Zellen, Code in Codezellen und führst den Code Zelle für Zelle aus. Die Ergebnisse erscheinen unter jeder Zelle und werden mit ihr in der Datei gespeichert.",
+        "Ein Notebook verbindet Erklärung und Code. Sie schreiben Text in Markdown-Zellen, Code in Codezellen und führen den Code Zelle für Zelle aus. Die Ergebnisse erscheinen unter jeder Zelle und werden mit ihr in der Datei gespeichert.",
         "Der Name stammt von IPython Notebook, dem Projekt, aus dem Jupyter entstand. Notebooks sind in Datenanalyse, Forschung und Lehre verbreitet. Viele führen Python aus, doch Jupyter-Kernel gibt es auch für R, Julia und andere Sprachen."
       ]
     },
@@ -113,7 +113,7 @@
     },
     {
       "q": "Ist das Öffnen einer IPYNB-Datei sicher?",
-      "a": "Das Öffnen in der App Notebook führt nichts aus: weder Code noch JavaScript-Ausgaben. HTML-Ausgaben erscheinen in einem abgeschotteten Frame ohne Skripte. Ein nicht vertrauenswürdiges Notebook in Jupyter auszuführen ist etwas anderes, da sein Code auf deinem Computer läuft."
+      "a": "Das Öffnen in der App Notebook führt nichts aus: weder Code noch JavaScript-Ausgaben. HTML-Ausgaben erscheinen in einem abgeschotteten Frame ohne Skripte. Ein nicht vertrauenswürdiges Notebook in Jupyter auszuführen ist etwas anderes, da sein Code auf Ihrem Computer läuft."
     },
     {
       "q": "Öffnet GladOffice alte Notebooks?",

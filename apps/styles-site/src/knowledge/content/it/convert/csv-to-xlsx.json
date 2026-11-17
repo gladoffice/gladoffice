@@ -15,7 +15,7 @@
     },
     {
       "title": "Scegli Salva con nome",
-      "text": "Scegli File › Salva con nome…. Nell'elenco **Tipo file**, seleziona Cartella di lavoro Excel (.xlsx)."
+      "text": "Scegli File › Salva con nome…. Nell'elenco **Tipo di file**, seleziona Cartella di lavoro di Excel (.xlsx)."
     },
     {
       "title": "Salva la cartella di lavoro",
@@ -54,7 +54,7 @@
     {
       "h2": "Quando salvi un CSV che ora contiene altro",
       "paragraphs": [
-        "Se modifichi un `.csv` e premi Salva, l'app scrive di nuovo CSV. Quando il foglio contiene formule, formattazione o altri fogli, una finestra chiede prima: **Salva come CSV** conserva solo i valori, **Salva come .xlsx** salva una cartella di lavoro e la riapre nella scheda.",
+        "Se modifichi un `.csv` e premi Salva, l'app scrive di nuovo CSV. Quando il foglio contiene formule, formattazione o altri fogli, una finestra chiede prima: **Salva come CSV** conserva solo i valori, **Salva in .xlsx** salva una cartella di lavoro e la riapre nella scheda.",
         "Se vuoi sempre CSV, seleziona **Non chiedere più** in quella finestra."
       ]
     }

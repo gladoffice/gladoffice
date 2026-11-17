@@ -15,7 +15,7 @@
     },
     {
       "title": "Wybierz XLS w Zapisz jako",
-      "text": "Wybierz Plik › Zapisz jako…. Na liście **Zapisz jako typ** wskaż Skoroszyt programu Excel 97–2003 (.xls)."
+      "text": "Wybierz Plik › Zapisz jako… Na liście **Zapisz jako typ** wskaż Skoroszyt programu Excel 97–2003 (.xls)."
     },
     {
       "title": "Zapisz plik",
@@ -38,7 +38,7 @@
       "text": "Arkusz `.xls` mieści najwyżej 65,536 wierszy i 256 kolumn, więc dalsze dane się nie mieszczą."
     },
     {
-      "text": "Funkcje dodane w Excel 2007 i nowszych, takie jak tablice dynamiczne, nie działają w starych wersjach Excela."
+      "text": "Funkcje dodane w programie Excel 2007 i nowszych, takie jak tablice dynamiczne, nie działają w starych wersjach Excela."
     },
     {
       "text": "Część formatowania może się zmienić; okno Zapisz jako zaznacza, że ten format zapisuje konwerter dokumentów."

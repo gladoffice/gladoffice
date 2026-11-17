@@ -15,7 +15,7 @@
     },
     {
       "title": "Salve como TOML",
-      "text": "Escolha Arquivo › Salvar como… e **TOML (.toml)** na lista Tipo."
+      "text": "Escolha Arquivo › Salvar Como… e **TOML (.toml)** na lista Salvar como tipo."
     },
     {
       "title": "Escolha onde salvar",
@@ -54,7 +54,7 @@
     {
       "h2": "YAML que não pode virar TOML",
       "paragraphs": [
-        "TOML precisa de tabela no nível superior. Um YAML que é lista no nível superior, como `- one` e `- two`, não pode ser gravado como TOML: nada é salvo, e a linha de status informa `Não salvo como TOML: TOML precisa de um objeto no nível superior.`"
+        "TOML precisa de tabela no nível superior. Um YAML que é lista no nível superior, como `- one` e `- two`, não pode ser gravado como TOML: nada é salvo, e a linha de status informa `Não salvo como TOML: O TOML precisa de um objeto no nível superior.`"
       ]
     }
   ],

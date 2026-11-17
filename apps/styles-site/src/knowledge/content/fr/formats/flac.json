@@ -107,7 +107,7 @@
   "faq": [
     {
       "q": "Un FLAC de 24 bits reste-t-il en 24 bits dans GladOffice ?",
-      "a": "Pas avec Enregistrer. Le navigateur décode un FLAC sans indiquer sa profondeur de bits : l’application Audio enregistre donc le FLAC en 16 bits. Pour garder 24 bits, choisissez Fichier › Enregistrer sous et **Audio WAV, 24 bits**."
+      "a": "Pas avec Enregistrer. Le navigateur décode un FLAC sans indiquer sa profondeur de bits : l’application Audio enregistre donc le FLAC en 16 bits. Pour garder 24 bits, choisissez Fichier › Enregistrer sous… et **Audio WAV, 24 bits**."
     },
     {
       "q": "Les métadonnées et la pochette sont-elles conservées ?",

@@ -14,8 +14,8 @@
       "text": "Bấm **Mở Mô hình 3D** trên trang này, rồi chọn `.glb` hoặc `.gltf` tự chứa đầy đủ dữ liệu. Kiểm tra dòng kích thước: phần mềm cắt lớp sẽ hiểu các số đó là milimét."
     },
     {
-      "title": "Lưu thành STL",
-      "text": "Chọn Tệp › Lưu thành, chọn **Mô hình 3D STL (.stl)** trong Lưu dưới dạng rồi chọn nơi lưu."
+      "title": "Lưu dưới dạng STL",
+      "text": "Chọn Tệp › Lưu dưới dạng…, chọn **Mô hình 3D STL (.stl)** trong Loại tệp rồi chọn nơi lưu."
     },
     {
       "title": "Đổi tỷ lệ trong phần mềm cắt lớp",

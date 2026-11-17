@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Buka persembahan anda",
-      "text": "Tekan **Buka Persembahan** pada halaman ini, kemudian pilih Fail › Buka dan pilih persembahan. Untuk GIF pendek, pergi ke satu slaid atau sembunyikan slaid yang tidak diperlukan."
+      "text": "Tekan **Buka Persembahan** pada halaman ini, kemudian pilih Fail › Buka… dan pilih persembahan. Untuk GIF pendek, pergi ke satu slaid atau sembunyikan slaid yang tidak diperlukan."
     },
     {
-      "title": "Pilih GIF Beranimasi",
-      "text": "Pilih Fail › Eksport reka bentuk dan pilih **GIF Beranimasi**. Pilih resolusi 360, 480 atau 720, 10 atau 15 fps, saat setiap slaid dan Halaman."
+      "title": "Pilih GIF animasi",
+      "text": "Pilih Fail › Eksport reka bentuk dan pilih **GIF animasi**. Pilih resolusi 360, 480 atau 720, 10 atau 15 fps, saat setiap slaid dan Halaman."
     },
     {
       "title": "Eksport",

@@ -46,8 +46,8 @@
     {
       "h2": "Tạo và sửa EPUB",
       "paragraphs": [
-        "[Ứng dụng Tài liệu](apps/doc) xuất mọi tài liệu thành EPUB (**Tệp › Xuất › EPUB**): chương bắt đầu ở Tiêu đề 1, ảnh đầu trước mọi văn bản là bìa, mục lục lấy từ Tiêu đề 1 và 2. [Mã & Văn bản](apps/text) xuất Markdown thành EPUB cùng cách.",
-        "Để sửa sách, mở trong ứng dụng Sách điện tử rồi chọn **Chỉnh sửa như tài liệu**: sách thành tài liệu Word trong ứng dụng Tài liệu. EPUB là ZIP nhưng GladOffice luôn mở như sách, không bao giờ trong ứng dụng Tệp lưu trữ."
+        "[Ứng dụng Tài liệu](apps/doc) xuất mọi tài liệu thành EPUB (**Tệp › Xuất › EPUB**): chương bắt đầu ở Tiêu đề 1, ảnh đầu trước mọi văn bản là bìa, mục lục lấy từ Tiêu đề 1 và 2. [Mã và văn bản](apps/text) xuất Markdown thành EPUB cùng cách.",
+        "Để sửa sách, mở trong ứng dụng Sách điện tử rồi chọn **Chỉnh sửa dưới dạng tài liệu**: sách thành tài liệu Word trong ứng dụng Tài liệu. EPUB là ZIP nhưng GladOffice luôn mở như sách, không bao giờ trong ứng dụng Tệp nén."
       ]
     }
   ],

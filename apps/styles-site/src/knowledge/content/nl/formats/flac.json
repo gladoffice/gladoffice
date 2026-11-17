@@ -107,7 +107,7 @@
   "faq": [
     {
       "q": "Blijft een 24-bits FLAC 24-bits in GladOffice?",
-      "a": "Niet met Opslaan. De browser decodeert FLAC zonder de bitdiepte te vermelden, dus de Audio-app slaat FLAC op met 16 bits. Kies Bestand › Opslaan als en **WAV-audio, 24-bits** om 24 bits te behouden."
+      "a": "Niet met Opslaan. De browser decodeert FLAC zonder de bitdiepte te vermelden, dus de Audio-app slaat FLAC op met 16 bits. Kies Bestand › Opslaan als… en **WAV-audio, 24-bits** om 24 bits te behouden."
     },
     {
       "q": "Blijven tags en de hoesafbeelding behouden?",

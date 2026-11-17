@@ -30,7 +30,7 @@
     {
       "h2": "Apakah fail glTF",
       "paragraphs": [
-        "Fail `.gltf` ialah perihalan JSON bagi pemandangan: nod, jejaring, bahan, kamera, struktur ubah bentuk dan animasi. Data besar, penimbal bucu dan tekstur, dinamakan oleh URI. Ia boleh berupa fail `.bin` berasingan dan imej berasingan, atau dibenamkan dalam JSON sebagai URI `data:` base64.",
+        "Fail `.gltf` ialah perihalan JSON bagi pemandangan: nod, jejaring, bahan, kamera, ikatan rangka dan animasi. Data besar, penimbal bucu dan tekstur, dinamakan oleh URI. Ia boleh berupa fail `.bin` berasingan dan imej berasingan, atau dibenamkan dalam JSON sebagai URI `data:` base64.",
         "Oleh itu, model yang dieksport sebagai \"glTF Berasingan\" terdiri daripada beberapa fail yang perlu disimpan bersama. Bentuk binari, [GLB](formats/glb), memuatkan semuanya dalam satu fail."
       ]
     },

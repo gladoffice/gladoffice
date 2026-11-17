@@ -15,11 +15,11 @@
     },
     {
       "title": "Imposta titolo e tonalità",
-      "text": "In **Impostazioni brano**, inserisci titolo e compositore e controlla la tonalità. Il titolo iniziale è il nome del file e un file senza armatura si apre in do maggiore."
+      "text": "In **Impostazioni del brano**, inserisci titolo e compositore e controlla la tonalità. Il titolo iniziale è il nome del file e un file senza armatura si apre in do maggiore."
     },
     {
       "title": "Scegli cosa stampare",
-      "text": "Nel menu File, seleziona o deseleziona **Includi accompagnamento nelle esportazioni dello spartito**. La batteria di un MIDI è costituita da tracce di accompagnamento."
+      "text": "Nel menu File, seleziona o deseleziona **Gli spartiti esportati includono l’accompagnamento**. La batteria di un MIDI è costituita da tracce di accompagnamento."
     },
     {
       "title": "Esporta il PDF",
@@ -51,7 +51,7 @@
       "text": "I MIDI non hanno legature di frase, articolazioni o sigle degli accordi, quindi lo spartito ne è privo finché non le aggiungi."
     },
     {
-      "text": "L'indicazione metronomica viene stampata solo se **Mostra tempo sullo spartito** è attivo in Impostazioni brano."
+      "text": "L'indicazione metronomica viene stampata solo se **Mostra il tempo sulla partitura** è attivo in Impostazioni brano."
     }
   ],
   "sections": [
@@ -70,7 +70,7 @@
     },
     {
       "q": "Posso stampare solo la melodia?",
-      "a": "Sì. Deseleziona **Includi accompagnamento nelle esportazioni dello spartito** per escludere la batteria. Per escludere una traccia di note, eliminala nella scheda **Tracce** prima dell'esportazione; Annulla la ripristina."
+      "a": "Sì. Deseleziona **Gli spartiti esportati includono l’accompagnamento** per escludere la batteria. Per escludere una traccia di note, eliminala nella scheda **Tracce** prima dell'esportazione; Annulla la ripristina."
     }
   ],
   "related": [

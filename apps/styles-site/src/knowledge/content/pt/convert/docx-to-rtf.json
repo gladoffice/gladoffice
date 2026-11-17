@@ -15,7 +15,7 @@
     },
     {
       "title": "Salve como Formato Rich Text",
-      "text": "Escolha Arquivo › Salvar como…. Em **Tipo**, selecione Formato Rich Text (.rtf) e escolha onde salvar. Na primeira vez, o conversor de documentos baixa cerca de 35 MB. RTF só aparece na lista quando o conversor pode rodar no navegador."
+      "text": "Escolha Arquivo › Salvar Como… e, em **Salvar como tipo**, selecione Formato Rich Text (.rtf) e escolha onde salvar. Na primeira vez, o conversor de documentos baixa cerca de 35 MB. RTF só aparece na lista quando o conversor pode rodar no navegador."
     }
   ],
   "kept": [
@@ -54,7 +54,7 @@
   "faq": [
     {
       "q": "Salvar continua gravando RTF após a conversão?",
-      "a": "Sim. Após Salvar como, a aba edita o arquivo RTF, e cada Salvar grava RTF novamente pelo conversor."
+      "a": "Sim. Após Salvar Como, a aba edita o arquivo RTF, e cada Salvar grava RTF novamente pelo conversor."
     }
   ],
   "related": [

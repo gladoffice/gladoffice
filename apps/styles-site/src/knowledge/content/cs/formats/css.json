@@ -1,6 +1,6 @@
 {
   "title": "Soubor CSS: co je šablona stylů a jak ji upravit | GladOffice",
-  "description": "Soubor .css je šablona stylů pro barvy, písma a rozvržení webu. Otevři a uprav ho se zvýrazněním syntaxe v prohlížeči, zdarma a bez nahrávání.",
+  "description": "Soubor .css je šablona stylů pro barvy, písma a rozvržení webu. Otevřete a upravte ho se zvýrazněním syntaxe v prohlížeči, zdarma a bez nahrávání.",
   "h1": "CSS",
   "name": "Kaskádové styly",
   "lead": "CSS popisuje vzhled webové stránky: barvy, písma, rozestupy a rozvržení. Soubor `.css` obsahuje pravidla, která načítá jedna či více stránek HTML.",
@@ -60,8 +60,8 @@
   ],
   "faq": [
     {
-      "q": "Můžu vidět, jak styly vypadají?",
-      "a": "Vlož CSS do prvku `<style>` v souboru HTML nebo otevři HTML stránku, která ho používá: Kód a text zobrazuje HTML s vloženými styly v náhledu. Samostatný soubor `.css` uvedený v `<link>` se nenačítá."
+      "q": "Mohu vidět, jak styly vypadají?",
+      "a": "Vložte CSS do prvku `<style>` v souboru HTML nebo otevřete HTML stránku, která ho používá: Kód a text zobrazuje HTML s vloženými styly v náhledu. Samostatný soubor `.css` uvedený v `<link>` se nenačítá."
     },
     {
       "q": "Proč v náhledu chybí písma a obrázky pozadí z mého CSS?",

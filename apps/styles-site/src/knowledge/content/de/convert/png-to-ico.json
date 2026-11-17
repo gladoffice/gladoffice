@@ -1,8 +1,8 @@
 {
   "title": "PNG kostenlos in ICO umwandeln, Favicon im Browser | GladOffice",
-  "description": "Erstelle aus PNG auf deinem Gerät ein Windows-Symbol oder Favicon (ICO) mit 16, 32, 48 und 256 px und Transparenz. Kostenlos, ohne Upload oder Konto.",
+  "description": "Erstellen Sie aus PNG lokal ein Windows-Symbol oder Favicon (ICO) mit 16, 32, 48 und 256 px und Transparenz. Kostenlos, ohne Upload oder Konto.",
   "h1": "PNG in ICO umwandeln",
-  "lead": "Wandle ein Logo oder Bild in eine `.ico`-Datei für ein Website-Favicon oder Windows-Symbol um.",
+  "lead": "Wandeln Sie ein Logo oder Bild in eine `.ico`-Datei für ein Website-Favicon oder Windows-Symbol um.",
   "app": "image",
   "why": {
     "h2": "Warum PNG in ICO umwandeln?",
@@ -11,15 +11,15 @@
   "steps": [
     {
       "title": "Die PNG öffnen",
-      "text": "Drücke auf dieser Seite **Bild öffnen**, wähle Datei › Öffnen… und die `.png`-Datei."
+      "text": "Drücken Sie auf dieser Seite **Bild öffnen**, wählen Sie Datei › Öffnen… und die `.png`-Datei."
     },
     {
       "title": "Bei Bedarf quadratisch zuschneiden",
-      "text": "Ein Symbol ist quadratisch. Wähle mit dem Zuschneidewerkzeug und dem **Seitenverhältnis** 1:1 den gewünschten Ausschnitt; andernfalls wird das ganze Bild in das Quadrat eingepasst."
+      "text": "Ein Symbol ist quadratisch. Wählen Sie mit dem Zuschneidewerkzeug und dem **Seitenverhältnis** 1:1 den gewünschten Ausschnitt; andernfalls wird das ganze Bild in das Quadrat eingepasst."
     },
     {
       "title": "Als ICO speichern",
-      "text": "Wähle Datei › Speichern unter…, unter **Dateityp** **Windows-Symbol (.ico)** und den Speicherort."
+      "text": "Wählen Sie Datei › Speichern unter…, unter **Dateityp** **Windows-Symbol (.ico)** und den Speicherort."
     }
   ],
   "kept": [
@@ -33,7 +33,7 @@
       "text": "Die Bildproportionen: Das Bild wird in jedes Quadrat eingepasst, nie verzerrt."
     },
     {
-      "text": "Deine Bearbeitungen, mit allen sichtbaren Ebenen zum Symbol zusammengefügt."
+      "text": "Ihre Bearbeitungen, mit allen sichtbaren Ebenen zum Symbol zusammengefügt."
     }
   ],
   "changes": [
@@ -47,14 +47,14 @@
       "text": "Ein Bild unter 256 px wird für die Größe 256 px vergrößert und sieht dort weich aus."
     },
     {
-      "text": "Die Größen sind fest: Du kannst weder 24, 64 oder 128 px hinzufügen noch eine Größe weglassen."
+      "text": "Die Größen sind fest: Sie können weder 24, 64 oder 128 px hinzufügen noch eine Größe weglassen."
     }
   ],
   "sections": [
     {
       "h2": "Die ICO als Favicon verwenden",
       "paragraphs": [
-        "Nenne die Datei `favicon.ico` und lege sie im obersten Ordner deiner Website ab, oder verweise auf deinen Seiten mit einem Link darauf, dessen `rel` den Wert `icon` hat. Aktuelle Browser akzeptieren auch PNG als Favicon, viele Werkzeuge suchen aber weiterhin zuerst nach `favicon.ico`."
+        "Nennen Sie die Datei `favicon.ico` und legen Sie sie im obersten Ordner Ihrer Website ab, oder verweise auf Ihren Seiten mit einem Link darauf, dessen `rel` den Wert `icon` hat. Aktuelle Browser akzeptieren auch PNG als Favicon, viele Werkzeuge suchen aber weiterhin zuerst nach `favicon.ico`."
       ]
     }
   ],
@@ -65,7 +65,7 @@
     },
     {
       "q": "Kann ich die ICO erneut öffnen und ändern?",
-      "a": "Ja. Die App Bild öffnet eine ICO als einzelnes Bild in der Größe, die dein Browser auswählt. Bewahre für Änderungen deine PNG auf und erstelle daraus eine neue ICO, damit du vom größeren Bild ausgehst."
+      "a": "Ja. Die App Bild öffnet eine ICO als einzelnes Bild in der Größe, die Ihr Browser auswählt. Bewahren Sie für Änderungen Ihre PNG auf und erstellen Sie daraus eine neue ICO, damit Sie vom größeren Bild ausgehen."
     }
   ],
   "related": [

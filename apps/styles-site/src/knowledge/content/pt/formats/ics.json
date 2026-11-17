@@ -91,7 +91,7 @@
   "faq": [
     {
       "q": "Por que um evento aparece em um horário diferente do convite?",
-      "a": "O app Calendário e contatos mostra horários no seu fuso. Um evento marcado para 15:00 em Londres aparece às 16:00 em Paris."
+      "a": "O app Agenda e contatos mostra horários no seu fuso. Um evento marcado para 15:00 em Londres aparece às 16:00 em Paris."
     },
     {
       "q": "O app mostra tarefas e lembretes?",

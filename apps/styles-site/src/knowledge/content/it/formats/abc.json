@@ -102,7 +102,7 @@
     },
     {
       "q": "GladOffice suona le sigle degli accordi in un brano ABC?",
-      "a": "Le mostra sopra il pentagramma, ma non suonano da sole. Aggiungi una traccia di accompagnamento nella scheda **Tracce**, come un tappeto armonico o una linea di basso, e suonerà in base agli accordi."
+      "a": "Le mostra sopra il pentagramma, ma non suonano da sole. Aggiungi una traccia di accompagnamento nella scheda **Tracce**, come Pad o Linea di basso, e suonerà in base agli accordi."
     }
   ],
   "related": [

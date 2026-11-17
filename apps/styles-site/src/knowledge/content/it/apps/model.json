@@ -31,17 +31,17 @@
     {
       "glyph": "rotate-3d",
       "title": "Orbita, spostamento e zoom",
-      "text": "Trascina per ruotare il modello, spostati e ingrandisci con il mouse o il tocco. Da tastiera, le frecce spostano, Shift, Ctrl o ⌘ con le frecce orbitano e + e - regolano lo zoom."
+      "text": "Trascina per ruotare il modello, spostati e ingrandisci con il mouse o il tocco. Da tastiera, le frecce spostano, Maiusc, Ctrl o ⌘ con le frecce orbitano e + e - regolano lo zoom."
     },
     {
       "glyph": "rotate-ccw",
-      "title": "Ripristina vista",
-      "text": "**Ripristina vista** riporta l'intero modello in vista dall'angolazione iniziale."
+      "title": "Reimposta vista",
+      "text": "**Reimposta vista** riporta l'intero modello in vista dall'angolazione iniziale."
     },
     {
       "glyph": "box",
-      "title": "Reticolo",
-      "text": "**Reticolo** mostra i triangoli della mesh, così puoi valutarne la densità."
+      "title": "Fil di ferro",
+      "text": "**Fil di ferro** mostra i triangoli della mesh, così puoi valutarne la densità."
     },
     {
       "glyph": "grid-3x3",
@@ -83,7 +83,7 @@
       "h2": "Salvataggio ed esportazione",
       "list": [
         {
-          "text": "**GLB**: mesh, materiali, texture, colori dei vertici e albero dei nodi. Le animazioni non vengono salvate. Prima disattiva **Reticolo**: se è attivo, il GLB viene scritto come linee."
+          "text": "**GLB**: mesh, materiali, texture, colori dei vertici e albero dei nodi. Le animazioni non vengono salvate. Prima disattiva **Fil di ferro**: se è attivo, il GLB viene scritto come linee."
         },
         {
           "text": "**OBJ**: geometria, coordinate delle texture, normali, nomi degli oggetti e colori dei vertici, con le posizioni trasformate nella collocazione finale. Non viene scritto un file `.mtl`, quindi materiali e texture si perdono."

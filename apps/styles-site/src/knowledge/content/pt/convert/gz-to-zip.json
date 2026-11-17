@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Escolha seu arquivo",
-      "text": "Pressione **Abrir Arquivos compactados** nesta página, selecione o arquivo `.tar.gz`, `.tgz` ou `.gz`, ou arraste-o para a janela do GladOffice. Um TAR interno é listado como seus arquivos e pastas."
+      "text": "Pressione **Abrir Arquivo compactado** nesta página, selecione o arquivo `.tar.gz`, `.tgz` ou `.gz`, ou arraste-o para a janela do GladOffice. Um TAR interno é listado como seus arquivos e pastas."
     },
     {
       "title": "Salve como ZIP",
-      "text": "Escolha Arquivo › Salvar como e selecione **Arquivo compactado ZIP (.zip)**."
+      "text": "Escolha Arquivo › Salvar Como… e selecione **Arquivo compactado ZIP (.zip)**."
     },
     {
       "title": "Escolha onde salvar",

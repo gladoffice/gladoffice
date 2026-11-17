@@ -1,6 +1,6 @@
 {
   "hub": {
-    "title": "GladOffice Knowledge : applications et formats | GladOffice",
+    "title": "GladOffice Knowledge : applis, formats, conversions | GladOffice",
     "description": "Découvrez les applications GladOffice, les formats de fichiers courants, leur ouverture et leur conversion dans votre navigateur, sans téléversement.",
     "h1": "Applications, formats de fichiers et conversions",
     "lead": "Ce que fait chaque application GladOffice, les fichiers qu’elle ouvre et enregistre, ce qu’est un format et comment passer de l’un à l’autre.",
@@ -16,7 +16,7 @@
   },
   "apps": {
     "title": "Applications GladOffice : documents, PDF et plus | GladOffice",
-    "description": "Les applications GladOffice : douze éditeurs de documents, diapositives, PDF, créations, dessins, vidéos, code, musique, images et son, et dix visionneuses.",
+    "description": "Douze éditeurs de documents, diapositives, PDF, designs, dessins, vidéos, code, musique, images et son, et dix visionneuses, dans votre navigateur.",
     "h1": "Applications",
     "lead": "Douze éditeurs et dix visionneuses dans votre navigateur. Ouvrez une page pour découvrir une application, les fichiers qu’elle ouvre et enregistre et ses conversions."
   },

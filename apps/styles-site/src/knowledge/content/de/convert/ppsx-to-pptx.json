@@ -1,8 +1,8 @@
 {
   "title": "PPSX gratis in PPTX: PowerPoint-Show bearbeiten | GladOffice",
-  "description": "Wandle eine PowerPoint-Bildschirmpräsentation (PPSX) im Browser in eine bearbeitbare PPTX um. Kostenlos, ohne Upload oder Konto. Oder bearbeite die PPSX direkt.",
+  "description": "PowerPoint-Bildschirmpräsentationen (PPSX) im Browser in bearbeitbare PPTX umwandeln. Kostenlos, ohne Upload oder Konto. Oder die PPSX direkt bearbeiten.",
   "h1": "PPSX in PPTX umwandeln",
-  "lead": "Eine PPSX startet in PowerPoint als Bildschirmpräsentation. Öffne sie in GladOffice zum Bearbeiten und exportiere dann eine PPTX, die stattdessen im Editor öffnet.",
+  "lead": "Eine PPSX startet in PowerPoint als Bildschirmpräsentation. Öffnen Sie sie in GladOffice zum Bearbeiten und exportieren Sie dann eine PPTX, die stattdessen im Editor öffnet.",
   "app": "slides",
   "why": {
     "h2": "Warum PPSX in PPTX umwandeln?",
@@ -11,15 +11,15 @@
   "steps": [
     {
       "title": "Die PPSX öffnen",
-      "text": "Drücke auf dieser Seite **Präsentation öffnen**, wähle Datei › Öffnen und die Datei. Sie öffnet sich im Editor, nicht als Vorführung."
+      "text": "Drücken Sie auf dieser Seite **Präsentation öffnen**, wählen Sie Datei › Öffnen… und die Datei. Sie öffnet sich im Editor, nicht als Vorführung."
     },
     {
       "title": "PowerPoint exportieren",
-      "text": "Wähle Datei › Design exportieren. **PowerPoint** ist das erste Format und bereits ausgewählt."
+      "text": "Wählen Sie Datei › Design exportieren. **PowerPoint** ist das erste Format und bereits ausgewählt."
     },
     {
       "title": "Die PPTX speichern",
-      "text": "Drücke **Exportieren** und wähle den Speicherort."
+      "text": "Drücken Sie **Exportieren** und wählen Sie den Speicherort."
     }
   ],
   "kept": [
@@ -30,7 +30,7 @@
       "text": "Bilder mit Zuschnitt, Spiegelung und Drehung, Formen sowie Linien mit Pfeilspitzen."
     },
     {
-      "text": "Links, Eingangsanimationen, Übergänge und Vortragsnotizen."
+      "text": "Links, Eingangsanimationen, Übergänge und Referentennotizen."
     },
     {
       "text": "Die Farben und Schriften des Designs."
@@ -51,7 +51,7 @@
     {
       "h2": "Eine PPSX bearbeiten und als Bildschirmpräsentation behalten",
       "paragraphs": [
-        "Wenn du nur die Vorführung ändern möchtest, brauchst du keine PPTX. Bearbeite die Folien und drücke Speichern: Die Datei bleibt eine `.ppsx` und startet in PowerPoint weiterhin als Vorführung. Unberührte Folien behalten ihren exakten Inhalt."
+        "Wenn Sie nur die Vorführung ändern möchten, brauchen Sie keine PPTX. Bearbeiten Sie die Folien und drücken Sie Speichern: Die Datei bleibt eine `.ppsx` und startet in PowerPoint weiterhin als Vorführung. Unberührte Folien behalten ihren exakten Inhalt."
       ]
     }
   ],
@@ -61,8 +61,8 @@
       "a": "PowerPoint akzeptiert das meist, da die Inhalte gleich sind. GladOffice wandelt nicht durch Umbenennen um: Eine dort gespeicherte Datei behält immer die Erweiterung ihres Formats."
     },
     {
-      "q": "Warum steht PPTX bei einer PPSX nicht in der Liste Speichern unter?",
-      "a": "Speichern unter behält den eigenen Typ einer PowerPoint-Datei bei und bietet zusätzlich PPT und ODP über den Konverter. Eine neue PPTX entsteht über Datei › Design exportieren › PowerPoint."
+      "q": "Warum steht PPTX bei einer PPSX nicht in der Liste Speichern unter…?",
+      "a": "Speichern unter… behält den eigenen Typ einer PowerPoint-Datei bei und bietet zusätzlich PPT und ODP über den Konverter. Eine neue PPTX entsteht über Datei › Design exportieren › PowerPoint."
     }
   ],
   "related": [

@@ -19,7 +19,7 @@
     },
     {
       "title": "Zapisz jako GIF",
-      "text": "Wybierz Plik › Zapisz jako, **Animowany GIF (.gif)** w polu Zapisz jako typ i miejsce zapisu."
+      "text": "Wybierz Plik › Zapisz jako…, **Animowany GIF (.gif)** w polu Zapisz jako typ i miejsce zapisu."
     }
   ],
   "kept": [
@@ -51,7 +51,7 @@
     {
       "h2": "Jeśli MOV się nie otwiera",
       "paragraphs": [
-        "Wideo tworzy GIF z tego, co odtwarza przeglądarka. Wideo iPhone H.265 (HEVC) gra tylko tam, gdzie wspiera je przeglądarka i urządzenie; ProRes rzadko gra w przeglądarce. Gdy karta mówi „Tego wideo nie można odtworzyć w tej przeglądarce”, spróbuj innej lub ustaw aparat iPhone na Najbardziej zgodny, aby nagrywać H.264."
+        "Wideo tworzy GIF z tego, co odtwarza przeglądarka. Wideo iPhone H.265 (HEVC) gra tylko tam, gdzie wspiera je przeglądarka i urządzenie; ProRes rzadko gra w przeglądarce. Gdy karta mówi „Ten film nie może być odtworzony w tej przeglądarce”, spróbuj innej lub ustaw aparat iPhone na Najbardziej zgodny, aby nagrywać H.264."
       ]
     }
   ],

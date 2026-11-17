@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Mở JPG",
-      "text": "Bấm **Mở Ảnh** trên trang này, rồi chọn Tệp › Mở… và chọn `.jpg`."
+      "text": "Bấm **Mở Hình ảnh** trên trang này, rồi chọn Tệp › Mở… và chọn `.jpg`."
     },
     {
-      "title": "Lưu thành AVIF",
-      "text": "Chọn Tệp › Lưu thành… rồi chọn **Ảnh AVIF (.avif)** trong **Lưu dưới dạng**. Hộp **Chất lượng** có thanh trượt 1 đến 100, bắt đầu 60, cùng dung lượng tệp. Bấm **OK** rồi chọn nơi lưu. Lần lưu AVIF đầu tải bộ mã hóa; ảnh lớn mất vài giây."
+      "title": "Lưu dưới dạng AVIF",
+      "text": "Chọn Tệp › Lưu dưới dạng… rồi chọn **Hình ảnh AVIF (.avif)** trong **Loại tệp**. Hộp **Chất lượng** có thanh trượt 1 đến 100, bắt đầu 60, cùng dung lượng tệp. Bấm **OK** rồi chọn nơi lưu. Lần lưu AVIF đầu tải bộ mã hóa; ảnh lớn mất vài giây."
     }
   ],
   "kept": [

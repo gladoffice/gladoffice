@@ -15,7 +15,7 @@
     },
     {
       "title": "Beralih ke aplikasi Dokumen",
-      "text": "Tekan **Sunting sebagai dokumen** pada jalur di atas teks. Fail dibuka semula dalam aplikasi Dokumen."
+      "text": "Tekan **Edit sebagai dokumen** pada jalur di atas teks. Fail dibuka semula dalam aplikasi Dokumen."
     },
     {
       "title": "Simpan sebagai halaman web",
@@ -58,7 +58,7 @@
     {
       "h2": "Cara lain berkongsi Markdown",
       "paragraphs": [
-        "Untuk mengekalkan penampilan pratonton, cetak kepada PDF: dalam aplikasi Kod & Teks, pilih Fail › Cetak. Untuk fail Word, gunakan Fail › Eksport sebagai Word ([Markdown kepada DOCX](convert/md-to-docx)). Untuk e-buku, gunakan Fail › Eksport sebagai EPUB ([Markdown kepada EPUB](convert/md-to-epub))."
+        "Untuk mengekalkan penampilan pratonton, cetak kepada PDF: dalam aplikasi Kod & Teks, pilih Fail › Cetak…. Untuk fail Word, gunakan Fail › Eksport sebagai Word ([Markdown kepada DOCX](convert/md-to-docx)). Untuk e-buku, gunakan Fail › Eksport sebagai EPUB ([Markdown kepada EPUB](convert/md-to-epub))."
       ]
     }
   ],

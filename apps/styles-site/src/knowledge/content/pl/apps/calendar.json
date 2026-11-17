@@ -38,7 +38,7 @@
     {
       "glyph": "repeat",
       "title": "Wydarzenia cykliczne",
-      "text": "Reguły dzienne, tygodniowe, miesięczne i roczne są opisane słownie, np. „Co 2 tygodnie w poniedziałek”, i przedstawione w każdym odpowiednim dniu widoku miesiąca. Pominięte i przeniesione daty są uwzględniane."
+      "text": "Reguły dzienne, tygodniowe, miesięczne i roczne są opisane słownie, np. „Co 2 tygodnie: poniedziałek”, i przedstawione w każdym odpowiednim dniu widoku miesiąca. Pominięte i przeniesione daty są uwzględniane."
     },
     {
       "glyph": "globe",
@@ -63,19 +63,19 @@
     {
       "glyph": "file-spreadsheet",
       "title": "Eksport do CSV",
-      "text": "Plik › Zapisz jako zapisuje CSV UTF-8 z wierszem nagłówków w Twoim języku i jednym wierszem na wydarzenie lub kontakt, gotowy dla dowolnego arkusza kalkulacyjnego."
+      "text": "Plik › Zapisz jako… zapisuje CSV UTF-8 z wierszem nagłówków w Twoim języku i jednym wierszem na wydarzenie lub kontakt, gotowy dla dowolnego arkusza kalkulacyjnego."
     },
     {
       "glyph": "table",
       "title": "Eksport do Excel",
-      "text": "Plik › Zapisz jako › Skoroszyt programu Excel (.xlsx) zapisuje te same wiersze w jednym arkuszu z pogrubionymi nagłówkami."
+      "text": "Plik › Zapisz jako… › Skoroszyt programu Excel (.xlsx) zapisuje te same wiersze w jednym arkuszu z pogrubionymi nagłówkami."
     }
   ],
   "sections": [
     {
       "h2": "Zapisywanie i eksport",
       "paragraphs": [
-        "Wydarzenia otrzymują kolumny Tytuł, Początek, Koniec, Cały dzień, Miejsce, Opis i Powtarzanie. Kontakty: Nazwa, Organizacja, Stanowisko, Telefony, E-maile, Adresy, Urodziny i Notatka; kilka telefonów lub e-maili zajmuje jedną komórkę, rozdzielonych średnikami."
+        "Wydarzenia otrzymują kolumny Tytuł, Początek, Koniec, Cały dzień, Lokalizacja, Opis i Powtarzanie. Kontakty: Nazwa, Organizacja, Stanowisko, Telefony, Adresy e-mail, Adresy, Urodziny i Notatka; kilka telefonów lub e-maili zajmuje jedną komórkę, a poszczególne wartości są rozdzielone średnikami."
       ]
     },
     {
@@ -85,7 +85,7 @@
           "text": "Reguły powtarzające się co godzinę lub minutę nie są rozwijane ani opisywane: takie wydarzenie pokazuje tylko swój pierwszy termin."
         },
         {
-          "text": "Uczestnicy i przypomnienia nie są pokazywani. Organizator jest widoczny w szczegółach, ale nie jest eksportowany."
+          "text": "Uczestnicy i przypomnienia nie są pokazywane. Organizator jest widoczny w szczegółach, ale nie jest eksportowany."
         },
         {
           "text": "Gdy kalendarz wskazuje strefę czasową nieznaną przeglądarce, używane jest standardowe przesunięcie strefy z pliku, bez czasu letniego."
@@ -103,7 +103,7 @@
     },
     {
       "q": "Jak eksportowane jest wydarzenie cykliczne?",
-      "a": "Jako jeden wiersz. Kolumna Powtarzanie zawiera regułę słowną, np. „Co tydzień w poniedziałek, 10 razy”. Poszczególne daty nie są wyliczane osobno."
+      "a": "Jako jeden wiersz. Kolumna Powtarzanie zawiera regułę słowną, np. „Co tydzień: poniedziałek, 10 razy”. Poszczególne daty nie są wyliczane osobno."
     },
     {
       "q": "Dlaczego numer telefonu zaczyna się od apostrofu w CSV?",

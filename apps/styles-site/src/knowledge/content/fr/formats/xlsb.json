@@ -37,7 +37,7 @@
     {
       "h2": "Comment GladOffice ouvre XLSB",
       "paragraphs": [
-        "L’application Tableur lit un `.xlsb` et l’ouvre comme nouvelle copie `.xlsx`. Chaque feuille garde nom, valeurs, formules et formats de date. Les autres mises en forme, graphiques et images ne sont pas conservés. L’original reste tel quel, et le premier Enregistrer demande où placer le nouveau `.xlsx`.",
+        "L’application Feuille de calcul lit un `.xlsb` et l’ouvre comme nouvelle copie `.xlsx`. Chaque feuille garde nom, valeurs, formules et formats de date. Les autres mises en forme, graphiques et images ne sont pas conservés. L’original reste tel quel, et le premier Enregistrer demande où placer le nouveau `.xlsx`.",
         "GladOffice ne peut pas enregistrer au format `.xlsb`."
       ]
     }

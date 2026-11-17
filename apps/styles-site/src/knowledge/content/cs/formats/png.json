@@ -1,6 +1,6 @@
 {
   "title": "Soubor PNG: co to je, otevření a převod | GladOffice",
-  "description": "PNG je bezeztrátový obrázkový formát s průhledností. Zjisti, co zachová a kdy ho použít místo JPG, a upravuj či převáděj PNG zdarma v prohlížeči.",
+  "description": "PNG je bezeztrátový obrázkový formát s průhledností. Zjistěte, co zachová a kdy ho použít místo JPG, a upravujte či převádějte PNG zdarma v prohlížeči.",
   "h1": "PNG",
   "name": "Portable Network Graphics",
   "lead": "PNG ukládá obrázek bez ztráty detailů a umí zachovat průhledné oblasti. Hodí se pro snímky obrazovky, loga, diagramy a vše s ostrými hranami či textem.",
@@ -58,7 +58,7 @@
     {
       "h2": "Co dělá aplikace Obrázek s PNG",
       "paragraphs": [
-        "Aplikace Obrázek otevírá PNG vlastním dekodérem prohlížeče a ukládá PNG bezeztrátově včetně průhlednosti. Nový obrázek se ukládá jako PNG, pokud nevybereš jiný formát, a jako PNG se ukládají i SVG, HEIC, JPEG XL a soubory fotoaparátů RAW, které aplikace Obrázek otevírá, ale nezapisuje.",
+        "Aplikace Obrázek otevírá PNG vlastním dekodérem prohlížeče a ukládá PNG bezeztrátově včetně průhlednosti. Nový obrázek se ukládá jako PNG, pokud nevyberete jiný formát, a jako PNG se ukládají i SVG, HEIC, JPEG XL a soubory fotoaparátů RAW, které aplikace Obrázek otevírá, ale nezapisuje.",
         "Editor pracuje s 8 bity na kanál, takže 16bitový PNG se otevře v 8 bitech. Animovaný PNG se otevře jako první obrázek. Při uložení změněného obrázku se textové bloky a barevné profily nezapisují."
       ]
     }
@@ -118,8 +118,8 @@
   ],
   "faq": [
     {
-      "q": "Můžu zprůhlednit pozadí PNG?",
-      "a": "Ano. Použij Obrázek › Odstranit pozadí nebo vyber pozadí a stiskni Delete, pak ulož jako PNG."
+      "q": "Mohu zprůhlednit pozadí PNG?",
+      "a": "Ano. Použijte Obrázek › Odstranit pozadí nebo vyberte pozadí a stiskněte Delete, pak uložte jako PNG."
     }
   ]
 }

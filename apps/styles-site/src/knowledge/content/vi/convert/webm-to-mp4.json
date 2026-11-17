@@ -15,11 +15,11 @@
     },
     {
       "title": "Cắt bỏ hai đầu nếu muốn",
-      "text": "Bản ghi thường bắt đầu và kết thúc bằng thao tác bạn với tay tới chuột. Nhấn **Đặt điểm đầu** và **Đặt điểm cuối** để chỉ giữ đoạn ở giữa."
+      "text": "Bản ghi thường bắt đầu và kết thúc bằng thao tác bạn với tay tới chuột. Nhấn **Đặt điểm bắt đầu** và **Đặt điểm kết thúc** để chỉ giữ đoạn ở giữa."
     },
     {
-      "title": "Lưu thành MP4",
-      "text": "Chọn Tệp › Lưu thành, chọn **Video MP4 (.mp4)** dưới Lưu dưới dạng rồi chọn nơi lưu."
+      "title": "Lưu dưới dạng MP4",
+      "text": "Chọn Tệp › Lưu dưới dạng…, chọn **Video MP4 (.mp4)** dưới Loại tệp rồi chọn nơi lưu."
     }
   ],
   "kept": [
@@ -64,8 +64,8 @@
   ],
   "faq": [
     {
-      "q": "Vì sao Lưu thành không có MP4?",
-      "a": "Trình duyệt của bạn không có bộ mã hóa H.264 mà GladOffice dùng được. Lưu thành GIF cho đoạn ngắn không tiếng hoặc thử trình duyệt khác."
+      "q": "Vì sao Lưu dưới dạng không có MP4?",
+      "a": "Trình duyệt của bạn không có bộ mã hóa H.264 mà GladOffice dùng được. Lưu dưới dạng GIF cho đoạn ngắn không tiếng hoặc thử trình duyệt khác."
     }
   ]
 }

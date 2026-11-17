@@ -109,7 +109,7 @@
   "faq": [
     {
       "q": "Perché il mio TTF non si apre?",
-      "a": "L'app Font rifiuta raccolte che contengono più font in un file, di solito `.ttc`. Un file danneggiato mostra \"Il font è danneggiato e non può essere letto.\""
+      "a": "L'app Carattere rifiuta raccolte che contengono più font in un file, di solito `.ttc`. Un file danneggiato mostra \"Il carattere è danneggiato e non può essere letto.\""
     }
   ]
 }

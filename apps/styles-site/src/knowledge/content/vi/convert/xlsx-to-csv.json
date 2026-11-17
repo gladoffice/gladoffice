@@ -55,7 +55,7 @@
   ],
   "sections": [
     {
-      "h2": "Xuất CSV hay Lưu thành",
+      "h2": "Xuất CSV hay Lưu dưới dạng",
       "paragraphs": [
         "Tệp › Xuất CSV… ghi một bản sao và giữ `.xlsx` mở để bạn tiếp tục chỉnh sửa sổ làm việc. Thao tác không hỏi trước về mất công thức vì mục trình đơn đã ghi CSV.",
         "Tệp bạn mở dưới dạng `.csv` thì khác: Lưu tiếp tục ghi CSV và ứng dụng cảnh báo khi sổ làm việc có thêm nội dung ngoài giá trị. Xem [CSV sang XLSX](convert/csv-to-xlsx)."

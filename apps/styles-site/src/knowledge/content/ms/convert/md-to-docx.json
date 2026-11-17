@@ -51,7 +51,7 @@
   ],
   "sections": [
     {
-      "h2": "Sunting sebagai dokumen dahulu",
+      "h2": "Edit sebagai dokumen dahulu",
       "paragraphs": [
         "Untuk mengubah susun atur sebelum menyimpan fail Word, buka Markdown melalui Fail › Buka dengan › Dokumen. [Aplikasi Dokumen](apps/doc) memaparkannya sebagai dokumen berformat; Fail › Simpan Sebagai… › Dokumen Word (.docx) kemudian menulis DOCX, dan Simpan pada tab Markdown terus menulis Markdown."
       ]

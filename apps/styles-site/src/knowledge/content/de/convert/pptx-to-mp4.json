@@ -1,8 +1,8 @@
 {
   "title": "PowerPoint kostenlos in MP4-Video umwandeln | GladOffice",
-  "description": "Wandle PPTX im Browser in MP4- oder WebM-Video mit Animationen und Übergängen in 720p oder 1080p um. Kostenlos, ohne Upload. Anleitung und Einschränkungen.",
+  "description": "Wandeln Sie PPTX im Browser in MP4- oder WebM-Video mit Animationen und Übergängen in 720p oder 1080p um. Kostenlos, ohne Upload. Anleitung und Einschränkungen.",
   "h1": "PowerPoint in MP4-Video umwandeln",
-  "lead": "Erstelle ein Video deiner Präsentation, das Animationen und Übergänge wie die Bildschirmpräsentation abspielt.",
+  "lead": "Erstellen Sie ein Video Ihrer Präsentation, das Animationen und Übergänge wie die Bildschirmpräsentation abspielt.",
   "app": "slides",
   "why": {
     "h2": "Warum eine Präsentation in Video umwandeln?",
@@ -10,16 +10,16 @@
   },
   "steps": [
     {
-      "title": "Deine Präsentation öffnen",
-      "text": "Drücke auf dieser Seite **Präsentation öffnen**, wähle Datei › Öffnen und die Präsentation. Lege zuerst die Anzeigedauer der Folien fest, wenn einige länger sichtbar bleiben sollen."
+      "title": "Ihre Präsentation öffnen",
+      "text": "Drücken Sie auf dieser Seite **Präsentation öffnen**, wählen Sie Datei › Öffnen… und die Präsentation. Legen Sie zuerst die Anzeigedauer der Folien fest, wenn einige länger sichtbar bleiben sollen."
     },
     {
       "title": "Video wählen",
-      "text": "Wähle Datei › Design exportieren und **Video**. Wähle MP4 oder WebM, 720p oder 1080p, 30 oder 60 Bilder/s und die Sekunden pro Folie: 3, 5, 8 oder 10."
+      "text": "Wählen Sie Datei › Design exportieren und **Video**. Wählen Sie MP4 oder WebM, 720p oder 1080p, 30 oder 60 Bilder/s und die Sekunden pro Folie: 3, 5, 8 oder 10."
     },
     {
       "title": "Exportieren",
-      "text": "Der Dialog zeigt Dauer und Anzahl der Einzelbilder. Drücke **Exportieren**; die Schaltfläche wird zu einem Fortschrittsbalken mit Abbrechen. Wähle anschließend den Speicherort."
+      "text": "Der Dialog zeigt Dauer und Anzahl der Einzelbilder. Drücken Sie **Exportieren**; die Schaltfläche wird zu einem Fortschrittsbalken mit Abbrechen. Wählen Sie anschließend den Speicherort."
     }
   ],
   "kept": [
@@ -47,7 +47,7 @@
       "text": "Morphen wird als Überblenden abgespielt und 3D-Drehungen werden flach gezeichnet; der Hinweis nennt sie."
     },
     {
-      "text": "Kann der Browser kein MP4 schreiben, schreibt er stattdessen WebM und informiert dich darüber."
+      "text": "Kann der Browser kein MP4 schreiben, schreibt er stattdessen WebM und informiert Sie darüber."
     }
   ],
   "sections": [
@@ -65,7 +65,7 @@
     },
     {
       "q": "Verändert reduzierte Bewegung das Video?",
-      "a": "Nein. Das Video enthält unabhängig von deiner Bewegungseinstellung immer die vollständige Bewegung, da der Player des Betrachters dafür zuständig ist."
+      "a": "Nein. Das Video enthält unabhängig von Ihrer Bewegungseinstellung immer die vollständige Bewegung, da der Player des Betrachters dafür zuständig ist."
     }
   ],
   "related": [

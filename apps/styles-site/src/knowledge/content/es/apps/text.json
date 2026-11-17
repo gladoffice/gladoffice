@@ -74,7 +74,7 @@
     {
       "glyph": "printer",
       "title": "Imprime y guarda como PDF",
-      "text": "Archivo › Imprimir imprime la vista previa renderizada de Markdown, HTML y SVG, o el propio texto en otros archivos. En el cuadro de impresión del navegador puedes elegir guardar como PDF."
+      "text": "Archivo › Imprimir… imprime la vista previa renderizada de Markdown, HTML y SVG, o el propio texto en otros archivos. En el cuadro de impresión del navegador puedes elegir guardar como PDF."
     },
     {
       "glyph": "file-check",

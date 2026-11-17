@@ -15,7 +15,7 @@
     },
     {
       "title": "Salve como Ogg Opus",
-      "text": "Escolha Arquivo › Salvar como, selecione **Áudio Ogg Opus (.ogg)** em Tipo e salve. Se não estiver na lista, o navegador não pode codificar Opus."
+      "text": "Escolha Arquivo › Salvar Como…, selecione **Áudio Ogg Opus (.ogg)** em Salvar como tipo e salve. Se não estiver na lista, o navegador não pode codificar Opus."
     }
   ],
   "kept": [
@@ -50,7 +50,7 @@
     {
       "h2": "Quais navegadores salvam Ogg Opus",
       "paragraphs": [
-        "A codificação Opus é feita pelo codificador de áudio WebCodecs do navegador, e o app Áudio grava as páginas Ogg. O app verifica o codificador antes de listar o formato, então **Áudio Ogg Opus (.ogg)** só aparece em Salvar como onde funciona."
+        "A codificação Opus é feita pelo codificador de áudio WebCodecs do navegador, e o app Áudio grava as páginas Ogg. O app verifica o codificador antes de listar o formato, então **Áudio Ogg Opus (.ogg)** só aparece em Salvar Como onde funciona."
       ]
     }
   ],

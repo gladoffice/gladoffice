@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Je YAML-bestand openen",
-      "text": "Druk op **Code & tekst openen** op deze pagina, kies vervolgens Bestand › Openen… en selecteer het `.yaml`- of `.yml`-bestand of sleep het op het venster."
+      "text": "Druk op **Code en tekst openen** op deze pagina, kies vervolgens Bestand › Openen… en selecteer het `.yaml`- of `.yml`-bestand of sleep het op het venster."
     },
     {
       "title": "Opslaan als JSON",

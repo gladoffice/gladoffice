@@ -30,7 +30,7 @@
     {
       "glyph": "scissors",
       "title": "Potong bahagian",
-      "text": "**Tetapkan mula** dan **Tetapkan akhir** menandakan bahagian pada masa semasa yang ditunjukkan pada garis masa. Simpan Sebagai kemudian hanya menulis bahagian itu. **Kosongkan bahagian** mengembalikan seluruh video."
+      "text": "**Tetapkan permulaan** dan **Tetapkan pengakhiran** menandakan bahagian pada masa semasa yang ditunjukkan pada garis masa. Simpan Sebagai kemudian hanya menulis bahagian itu. **Kosongkan bahagian** mengembalikan seluruh video."
     },
     {
       "glyph": "camera",
@@ -45,12 +45,12 @@
     {
       "glyph": "film",
       "title": "Tukar kepada WebM atau MP4",
-      "text": "Fail › Simpan Sebagai menulis video atau bahagian bertanda sebagai WebM atau MP4."
+      "text": "Fail › Simpan Sebagai… menulis video atau bahagian bertanda sebagai WebM atau MP4."
     },
     {
       "glyph": "images",
       "title": "Cipta GIF beranimasi",
-      "text": "Simpan Sebagai **GIF Beranimasi** menukar bahagian kepada GIF berulang. Ia berfungsi dalam setiap pelayar yang memainkan video."
+      "text": "Simpan Sebagai **GIF Animasi** menukar bahagian kepada GIF berulang. Ia berfungsi dalam setiap pelayar yang memainkan video."
     },
     {
       "glyph": "audio-lines",

@@ -58,7 +58,7 @@
     {
       "h2": "Co aplikacja Obraz robi z JPG",
       "paragraphs": [
-        "Aplikacja Obraz otwiera JPG dekoderem przeglądarki. Plik › Zapisz jako JPEG pyta o jakość od 1 do 100 i pokazuje rozmiar wynikowego pliku; zaczyna od 90. Zwykłe Zapisz dla JPG zachowuje ostatnio wybraną dla niego jakość lub 92, jeśli jej nie wybierano. JPEG nie ma przezroczystości, więc przezroczyste obszary są zapisywane na białym tle.",
+        "Aplikacja Obraz otwiera JPG dekoderem przeglądarki. Plik › Zapisz jako… JPEG pyta o jakość od 1 do 100 i pokazuje rozmiar wynikowego pliku; zaczyna od 90. Zwykłe Zapisz dla JPG zachowuje ostatnio wybraną dla niego jakość lub 92, jeśli jej nie wybierano. JPEG nie ma przezroczystości, więc przezroczyste obszary są zapisywane na białym tle.",
         "Przy zapisie zmienionego obrazu zapisywane są tylko piksele: dane EXIF, takie jak data, aparat i lokalizacja, są usuwane. Jeśli obraz nie został zmieniony, Zapisz zachowuje oryginalny plik."
       ]
     }

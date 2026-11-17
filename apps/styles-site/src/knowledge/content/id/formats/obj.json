@@ -47,8 +47,8 @@
     {
       "h2": "OBJ di GladOffice",
       "paragraphs": [
-        "[Aplikasi Model 3D](apps/model) membaca geometri, nama objek, dan warna titik sudut jika tersedia. Aplikasi tidak membaca `.mtl` karena tidak membuka berkas selain pilihanmu. Model ditampilkan dengan material polos, dan `.mtl` tercantum di bawahnya sebagai tidak dimuat.",
-        "Berkas › Simpan Sebagai menulis model sebagai OBJ, GLB, atau STL. OBJ yang ditulis aplikasi tidak memiliki `.mtl`, tetapi mempertahankan nama material."
+        "[Aplikasi Model 3D](apps/model) membaca geometri, nama objek, dan warna titik sudut jika tersedia. Aplikasi tidak membaca `.mtl` karena tidak membuka berkas selain pilihan Anda. Model ditampilkan dengan material polos, dan `.mtl` tercantum di bawahnya sebagai tidak dimuat.",
+        "File › Simpan Sebagai… menulis model sebagai OBJ, GLB, atau STL. OBJ yang ditulis aplikasi tidak memiliki `.mtl`, tetapi mempertahankan nama material."
       ]
     },
     {

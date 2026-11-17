@@ -1,6 +1,6 @@
 {
   "title": "Ubah PDF ke Word gratis di browser, tanpa unggahan | GladOffice",
-  "description": "Jadikan PDF berkas Word yang bisa diedit di perangkatmu. Tabel, daftar, kolom, dan gambar dibangun ulang; halaman pindai dikenali. Gratis, tanpa unggahan.",
+  "description": "Jadikan PDF berkas Word yang bisa diedit di perangkat Anda. Tabel, daftar, kolom, dan gambar dibangun ulang; halaman pindai dikenali. Gratis, tanpa unggahan.",
   "h1": "Ubah PDF ke Word",
   "lead": "Buat `.docx` yang bisa diedit dari PDF. Aplikasi PDF membangun ulang paragraf, tabel, dan daftar.",
   "app": "pdf",
@@ -10,12 +10,12 @@
   },
   "steps": [
     {
-      "title": "Buka PDF kamu",
+      "title": "Buka PDF Anda",
       "text": "Tekan **Buka PDF** di halaman ini, lalu pilih **Buka PDF**, atau jatuhkan berkas `.pdf` ke jendela. PDF terlindungi meminta kata sandi dahulu."
     },
     {
       "title": "Konversi ke Word",
-      "text": "Pilih Konversi › Ke Word (juga pada Beranda › Ekspor). Selama proses, kamu melihat halaman yang sedang dikonversi dan tombol Batal."
+      "text": "Pilih Konversi › Ke Word (juga pada Beranda › Ekspor). Selama proses, Anda melihat halaman yang sedang dikonversi dan tombol Batal."
     },
     {
       "title": "Simpan berkas Word",
@@ -47,7 +47,7 @@
   ],
   "changes": [
     {
-      "text": "Browser tidak bisa membaca font di komputermu, sehingga konverter mengasumsikan font Windows dan macOS umum. Font yang tidak ada di Word diganti dengan font berlebar huruf sama jika padanannya diketahui."
+      "text": "Browser tidak bisa membaca font di komputer Anda, sehingga konverter mengasumsikan font Windows dan macOS umum. Font yang tidak ada di Word diganti dengan font berlebar huruf sama jika padanannya diketahui."
     },
     {
       "text": "Pemisah baris dan halaman bisa jatuh di tempat berbeda dari PDF, karena Word menata ulang teks."

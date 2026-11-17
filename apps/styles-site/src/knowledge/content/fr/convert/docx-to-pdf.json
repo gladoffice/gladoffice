@@ -1,6 +1,6 @@
 {
   "title": "Convertir Word en PDF gratuit, sans envoi de fichier | GladOffice",
-  "description": "Convertissez DOCX, DOC, ODT ou RTF en PDF dans votre navigateur. Gratuit, sans compte. Formats de page, en-têtes, tableaux, liens et texte sélectionnable.",
+  "description": "Convertissez DOCX, DOC, ODT ou RTF en PDF dans le navigateur. Gratuit, sans envoi ni compte. Pages, en-têtes, tableaux, liens et texte sélectionnable conservés.",
   "h1": "Convertir Word en PDF",
   "lead": "**Convertissez des documents.** Transformez un DOCX en PDF identique sur tous les appareils, avec du texte sélectionnable et des liens actifs.",
   "app": "doc",
@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Ouvrez votre document Word",
-      "text": "Appuyez sur **Ouvrir Document** sur cette page, puis choisissez **Fichier › Ouvrir** ou déposez le fichier `.docx` sur la page. Il s’ouvre avec sa mise en page d’impression. Effectuez vos dernières modifications."
+      "text": "Appuyez sur **Ouvrir Document** sur cette page, puis choisissez **Fichier › Ouvrir…** ou déposez le fichier `.docx` sur la page. Il s’ouvre avec sa mise en page d’impression. Effectuez vos dernières modifications."
     },
     {
       "title": "Exportez au format PDF",
@@ -57,7 +57,7 @@
     {
       "h2": "Plusieurs documents dans un PDF",
       "paragraphs": [
-        "Utilisez **Combiner des fichiers** dans l’[application PDF](apps/pdf) : ajoutez des fichiers Word, PDF, images, feuilles de calcul et diapositives, classez-les, puis créez un seul PDF."
+        "Utilisez **Combiner** dans l’[application PDF](apps/pdf) : ajoutez des fichiers Word, PDF, images, feuilles de calcul et diapositives, classez-les, puis créez un seul PDF."
       ]
     }
   ],

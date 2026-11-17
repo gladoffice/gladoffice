@@ -35,7 +35,7 @@
       ]
     },
     {
-      "h2": "Mã & Văn bản làm gì với Markdown",
+      "h2": "Mã và văn bản làm gì với Markdown",
       "list": [
         {
           "text": "Tô màu cú pháp, hiển thị trang kết xuất bên cạnh, cập nhật khi gõ. Nút **Xem trước** tắt bản xem."
@@ -50,10 +50,10 @@
           "text": "Vẽ khối ` ```mermaid ` thành sơ đồ, ` ```wavedrom ` thành giản đồ thời gian. Khối không phân tích được hiện lỗi phía trên nguồn."
         },
         {
-          "text": "**Dàn ý** liệt kê tiêu đề và nhảy đến tiêu đề chọn. Tệp mới có dòng đầu là tiêu đề được đặt tên theo nó, dạng `<heading>.md`."
+          "text": "**Dàn bài** liệt kê tiêu đề và nhảy đến tiêu đề chọn. Tệp mới có dòng đầu là tiêu đề được đặt tên theo nó, dạng `<heading>.md`."
         },
         {
-          "text": "Xuất Word (Tệp › Xuất thành Word…), EPUB (Tệp › Xuất thành EPUB…) và in trang kết xuất qua Tệp › In."
+          "text": "Xuất Word (Tệp › Xuất sang Word…), EPUB (Tệp › Xuất sang EPUB…) và in trang kết xuất qua Tệp › In."
         }
       ]
     },

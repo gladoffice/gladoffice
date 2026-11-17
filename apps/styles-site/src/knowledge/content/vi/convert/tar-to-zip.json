@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Chọn TAR",
-      "text": "Nhấn **Mở Tệp lưu trữ** trên trang này, rồi chọn tệp `.tar` hoặc thả vào cửa sổ GladOffice."
+      "text": "Nhấn **Mở Tệp nén** trên trang này, rồi chọn tệp `.tar` hoặc thả vào cửa sổ GladOffice."
     },
     {
-      "title": "Lưu thành ZIP",
-      "text": "Chọn Tệp › Lưu thành rồi chọn **Tệp lưu trữ ZIP (.zip)**."
+      "title": "Lưu dưới dạng ZIP",
+      "text": "Chọn Tệp › Lưu dưới dạng… rồi chọn **Tệp nén ZIP (.zip)**."
     },
     {
       "title": "Chọn nơi lưu",

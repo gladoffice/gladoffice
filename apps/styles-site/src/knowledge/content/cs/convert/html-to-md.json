@@ -1,8 +1,8 @@
 {
   "title": "HTML na Markdown zdarma, bez stahování obsahu | GladOffice",
-  "description": "Převeď HTML na čistý Markdown: nadpisy, seznamy, odkazy a tabulky zůstanou, styly a skripty zmizí. Zdarma v prohlížeči, nic se nestahuje.",
+  "description": "Převeďte HTML na čistý Markdown: nadpisy, seznamy, odkazy a tabulky zůstanou, styly a skripty zmizí. Zdarma v prohlížeči, nic se nestahuje.",
   "h1": "Převod HTML na Markdown",
-  "lead": "Převeď uloženou stránku či export HTML na Markdown pro poznámky, dokumentaci nebo statický web. Skripty nikdy neběží a nic odkazovaného se nestahuje.",
+  "lead": "Převeďte uloženou stránku či export HTML na Markdown pro poznámky, dokumentaci nebo statický web. Skripty nikdy neběží a nic odkazovaného se nestahuje.",
   "app": "doc",
   "why": {
     "h2": "Proč převádět HTML na Markdown",
@@ -10,19 +10,19 @@
   },
   "steps": [
     {
-      "title": "Otevři soubor HTML",
-      "text": "Přetáhni `.html` do okna GladOffice nebo zvol Soubor › Otevřít…. Otevře se v aplikaci Kód a text, která ukáže zdroj."
+      "title": "Otevřete soubor HTML",
+      "text": "Přetáhněte `.html` do okna GladOffice nebo zvolte Soubor › Otevřít…. Otevře se v aplikaci Kód a text, která ukáže zdroj."
     },
     {
-      "title": "Otevři v aplikaci Dokument",
-      "text": "Zvol Soubor › Otevřít v › Dokument. Stránka se znovu otevře jako dokument."
+      "title": "Otevřete v aplikaci Dokument",
+      "text": "Zvolte Soubor › Otevřít v editoru › Dokument. Stránka se znovu otevře jako dokument."
     },
     {
-      "title": "Ulož jako Markdown",
-      "text": "Zvol Soubor › Uložit jako… a pak **Markdown (.md)** v seznamu Uložit jako typ."
+      "title": "Uložte jako Markdown",
+      "text": "Zvolte Soubor › Uložit jako… a pak **Markdown (.md)** v seznamu Uložit jako typ."
     },
     {
-      "title": "Vyber místo uložení",
+      "title": "Vyberte místo uložení",
       "text": "Markdown se zapíše jako nový soubor; karta zůstane na HTML."
     }
   ],
@@ -58,14 +58,14 @@
     {
       "h2": "Tabulky se sloučenými buňkami",
       "paragraphs": [
-        "Tabulky Markdown nemají sloučené buňky. Stránka s tabulkami používajícími `colspan` nebo `rowspan` se v aplikaci Dokument neotevře, takže ji takto nepřevedeš. Nejprve zruš sloučení v aplikaci Kód a text nebo tabulku rozděl na jednodušší."
+        "Tabulky Markdown nemají sloučené buňky. Stránka s tabulkami používajícími `colspan` nebo `rowspan` se v aplikaci Dokument neotevře, takže ji takto nepřevedete. Nejprve zrušte sloučení v aplikaci Kód a text nebo tabulku rozdělte na jednodušší."
       ]
     }
   ],
   "faq": [
     {
       "q": "Mohu převést webovou stránku podle adresy?",
-      "a": "Ne. Nejprve ji v prohlížeči ulož jako `.html` a pak soubor otevři."
+      "a": "Ne. Nejprve ji v prohlížeči uložte jako `.html` a pak soubor otevřete."
     },
     {
       "q": "Proč se HTML neotevře v aplikaci Dokument?",

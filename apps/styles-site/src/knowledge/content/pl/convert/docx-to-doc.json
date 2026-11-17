@@ -15,7 +15,7 @@
     },
     {
       "title": "Zapisz jako Dokument programu Word 97-2003",
-      "text": "Wybierz Plik › Zapisz jako…. W polu **Zapisz jako typ** wybierz Dokument programu Word 97–2003 (.doc). Okno informuje, że format zapisuje konwerter dokumentów."
+      "text": "Wybierz Plik › Zapisz jako… W polu **Zapisz jako typ** wybierz Dokument programu Word 97–2003 (.doc). Okno informuje, że format zapisuje konwerter dokumentów."
     },
     {
       "title": "Wybierz miejsce zapisu",
@@ -24,7 +24,7 @@
   ],
   "kept": [
     {
-      "text": "Tekst, style, tabele, obrazy, nagłówki i stopki mieszczące się w Word 97-2003, zgodnie z zapisem LibreOffice."
+      "text": "Tekst, style, tabele, obrazy, nagłówki i stopki mieszczące się w programie Word 97-2003, zgodnie z zapisem LibreOffice."
     },
     {
       "text": "Prawdziwy Word 97-2003, plik złożony OLE, który otwiera się ponownie z tekstem."
@@ -38,7 +38,7 @@
   ],
   "changes": [
     {
-      "text": "Funkcje dodane w Word 2007 i później, np. nowsze wykresy, SmartArt i niektóre efekty tekstu, są upraszczane lub zmieniane w obrazy."
+      "text": "Funkcje dodane w programie Word 2007 i później, np. nowsze wykresy, SmartArt i niektóre efekty tekstu, są upraszczane lub zmieniane w obrazy."
     },
     {
       "text": "Dokument chroniony hasłem zapisuje się jako DOC bez hasła."

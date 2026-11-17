@@ -10,16 +10,16 @@
   },
   "steps": [
     {
-      "title": "Buka buku kerja kamu",
-      "text": "Tekan **Buka Spreadsheet** di halaman ini, lalu pilih Berkas › Buka… atau jatuhkan berkas `.xlsx` ke jendela, lalu klik tab lembar yang kamu inginkan. JSON menampung satu lembar, yaitu lembar aktif."
+      "title": "Buka buku kerja Anda",
+      "text": "Tekan **Buka Spreadsheet** di halaman ini, lalu pilih File › Buka… atau jatuhkan berkas `.xlsx` ke jendela, lalu klik tab lembar yang Anda inginkan. JSON menampung satu lembar, yaitu lembar aktif."
     },
     {
       "title": "Simpan sebagai JSON",
-      "text": "Pilih Berkas › Simpan Sebagai… lalu pilih **JSON (.json)** dalam daftar **Simpan sebagai tipe**."
+      "text": "Pilih File › Simpan Sebagai… lalu pilih **JSON (.json)** dalam daftar **Simpan sebagai jenis**."
     },
     {
       "title": "Konfirmasi dan simpan",
-      "text": "Jika buku kerja memiliki rumus, pemformatan, atau lembar lain, dialog bertanya terlebih dahulu: tekan **Simpan sebagai JSON**. Lalu pilih lokasi penyimpanan. JSON ditulis sebagai berkas baru; tab tetap pada buku kerja kamu."
+      "text": "Jika buku kerja memiliki rumus, pemformatan, atau lembar lain, dialog bertanya terlebih dahulu: tekan **Simpan sebagai JSON**. Lalu pilih lokasi penyimpanan. JSON ditulis sebagai berkas baru; tab tetap pada buku kerja Anda."
     }
   ],
   "kept": [
@@ -56,11 +56,11 @@
   "faq": [
     {
       "q": "Mengapa Simpan sebagai JSON belum siap pada buku kerja besar?",
-      "a": "Buku kerja besar memuat barisnya di latar belakang. Penyimpanan sebagai JSON menunggu sampai seluruh buku kerja dimuat dan memberitahukannya jika kamu mencoba lebih awal."
+      "a": "Buku kerja besar memuat barisnya di latar belakang. Penyimpanan sebagai JSON menunggu sampai seluruh buku kerja dimuat dan memberitahukannya jika Anda mencoba lebih awal."
     },
     {
       "q": "Bisakah saya mengedit JSON sebagai tabel lalu menyimpannya kembali?",
-      "a": "Ya. Buka berkas `.json` melalui Berkas › Buka dengan › Spreadsheet; berkas dibuka sebagai lembar, dan Simpan kembali menulis JSON."
+      "a": "Ya. Buka berkas `.json` melalui File › Buka dengan › Spreadsheet; berkas dibuka sebagai lembar, dan Simpan kembali menulis JSON."
     },
     {
       "q": "Apa arti dialog sebelum penyimpanan?",

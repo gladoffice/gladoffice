@@ -1,8 +1,8 @@
 {
   "title": "PPT kostenlos im Browser in PDF umwandeln | GladOffice",
-  "description": "Wandle alte PowerPoint-97–2003-PPTs im Browser in PDF um. Ohne Upload, Konto oder PowerPoint. Eine Seite je Folie mit auswählbarem Text.",
+  "description": "Wandeln Sie alte PowerPoint-97–2003-PPTs im Browser in PDF um. Ohne Upload, Konto oder PowerPoint. Eine Seite je Folie mit auswählbarem Text.",
   "h1": "PPT in PDF umwandeln",
-  "lead": "Erstelle eine PDF aus einer alten PowerPoint-97–2003-Präsentation. GladOffice liest die PPT mit seinem integrierten Konverter.",
+  "lead": "Erstellen Sie eine PDF aus einer alten PowerPoint-97–2003-Präsentation. GladOffice liest die PPT mit seinem integrierten Konverter.",
   "app": "slides",
   "why": {
     "h2": "Warum PPT in PDF umwandeln?",
@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Die PPT öffnen",
-      "text": "Drücke auf dieser Seite **Präsentation öffnen**, wähle Datei › Öffnen und die `.ppt`. Beim ersten Mal wird der Office-Konverter heruntergeladen (etwa 35 MB); eine Fortschrittsanzeige mit Abbrechen erscheint."
+      "text": "Drücken Sie auf dieser Seite **Präsentation öffnen**, wählen Sie Datei › Öffnen… und die `.ppt`. Beim ersten Mal wird der Office-Konverter heruntergeladen (etwa 35 MB); eine Fortschrittsanzeige mit Abbrechen erscheint."
     },
     {
       "title": "Die Folien prüfen",
@@ -19,7 +19,7 @@
     },
     {
       "title": "Als PDF exportieren",
-      "text": "Wähle Datei › Design exportieren, **PDF** und drücke **Exportieren**."
+      "text": "Wählen Sie Datei › Design exportieren, **PDF** und drücken Sie **Exportieren**."
     }
   ],
   "kept": [
@@ -35,13 +35,13 @@
   ],
   "changes": [
     {
-      "text": "Der Konverter meldet noch nicht, was er aus der PPT nicht übernehmen konnte. Prüfe deshalb vor dem Export die Folien."
+      "text": "Der Konverter meldet noch nicht, was er aus der PPT nicht übernehmen konnte. Prüfen Sie deshalb vor dem Export die Folien."
     },
     {
       "text": "Schriften, für die die App keinen Schriftschnitt hat, werden durch eine ähnliche Schrift ersetzt; die Importdetails nennen sie."
     },
     {
-      "text": "Animationen, Übergänge und Vortragsnotizen sind nicht Teil der PDF."
+      "text": "Animationen, Übergänge und Referentennotizen sind nicht Teil der PDF."
     }
   ],
   "sections": [
@@ -61,7 +61,7 @@
   "faq": [
     {
       "q": "Kann ich mehrere PPT-Dateien in eine PDF umwandeln?",
-      "a": "Ja. Wähle in der [App PDF](apps/pdf) Start › Erstellen › Dateien kombinieren und füge die Präsentationen hinzu; PPT gehört zu den akzeptierten Formaten."
+      "a": "Ja. Wählen Sie in der [App PDF](apps/pdf) Start › Erstellen › Kombinieren und fügen Sie die Präsentationen hinzu; PPT gehört zu den akzeptierten Formaten."
     }
   ]
 }

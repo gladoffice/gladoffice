@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Mở tài liệu Word",
-      "text": "Bấm **Mở Tài liệu** trên trang này, rồi chọn **Tệp › Mở** hoặc thả `.docx` lên trang. Tệp mở với bố trí trang như khi in. Thực hiện các sửa đổi cuối lúc này."
+      "text": "Bấm **Mở Tài liệu** trên trang này, rồi chọn **Tệp › Mở…** hoặc thả `.docx` lên trang. Tệp mở với bố trí trang như khi in. Thực hiện các sửa đổi cuối lúc này."
     },
     {
       "title": "Xuất thành PDF",
@@ -57,7 +57,7 @@
     {
       "h2": "Nhiều tài liệu thành một PDF",
       "paragraphs": [
-        "Dùng **Kết hợp tệp** trong [ứng dụng PDF](apps/pdf): thêm Word, PDF, ảnh, bảng tính và trang chiếu, sắp thứ tự rồi tạo một PDF."
+        "Dùng **Gộp tệp** trong [ứng dụng PDF](apps/pdf): thêm Word, PDF, ảnh, bảng tính và trang chiếu, sắp thứ tự rồi tạo một PDF."
       ]
     }
   ],

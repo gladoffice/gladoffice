@@ -15,11 +15,11 @@
     },
     {
       "title": "Marca una parte si quieres",
-      "text": "Para conservar solo una parte, pulsa **Establecer inicio** y **Establecer fin** en los momentos adecuados. Sin una parte marcada se guarda todo el vídeo."
+      "text": "Para conservar solo una parte, pulsa **Fijar inicio** y **Fijar fin** en los momentos adecuados. Sin una parte marcada se guarda todo el vídeo."
     },
     {
       "title": "Guarda como MP4",
-      "text": "Elige Archivo › Guardar como, selecciona **Vídeo MP4 (.mp4)** en Tipo y elige dónde guardarlo. La pestaña sigue en tu MOV."
+      "text": "Elige Archivo › Guardar como…, selecciona **Vídeo MP4 (.mp4)** en Guardar como tipo y elige dónde guardarlo. La pestaña sigue en tu MOV."
     }
   ],
   "kept": [

@@ -37,7 +37,7 @@
     {
       "h2": "Comment GladOffice traite XLSM",
       "paragraphs": [
-        "L’application Tableur ouvre un `.xlsm` et l’enregistre en `.xlsm`. Le projet de macros est gardé exactement tel quel pour fonctionner de nouveau à l’ouverture dans Excel. GladOffice ne l’exécute jamais.",
+        "L’application Feuille de calcul ouvre un `.xlsm` et l’enregistre en `.xlsm`. Le projet de macros est gardé exactement tel quel pour fonctionner de nouveau à l’ouverture dans Excel. GladOffice ne l’exécute jamais.",
         "Fichier › Enregistrer sous… propose `.xlsm`, JSON pour la feuille active et `.xls` ou `.ods` via le convertisseur. L’enregistrement d’un `.xlsm` en `.xlsx` n’est pas proposé actuellement."
       ]
     },

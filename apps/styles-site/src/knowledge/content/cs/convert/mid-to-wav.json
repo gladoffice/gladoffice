@@ -1,8 +1,8 @@
 {
   "title": "MIDI do WAV zdarma, 16 či 24 bitů, bez nahrávání | GladOffice",
-  "description": "Vykresli MIDI do nekomprimovaného WAV v prohlížeči, 16 či 24 bitů. Pro úpravy, mixování nebo vypálení na CD. Zdarma, bez nahrávání a účtu.",
+  "description": "Vykreslete MIDI do nekomprimovaného WAV v prohlížeči, 16 či 24 bitů. Pro úpravy, mixování nebo vypálení na CD. Zdarma, bez nahrávání a účtu.",
   "h1": "Převod MIDI na WAV",
-  "lead": "Vykresli noty souboru MIDI do nekomprimovaného audia. GladOffice je přehraje vlastními nástroji a zapíše 16bitový nebo 24bitový soubor WAV.",
+  "lead": "Vykreslete noty souboru MIDI do nekomprimovaného audia. GladOffice je přehraje vlastními nástroji a zapíše 16bitový nebo 24bitový soubor WAV.",
   "app": "music",
   "why": {
     "h2": "Proč převádět MIDI na WAV",
@@ -10,16 +10,16 @@
   },
   "steps": [
     {
-      "title": "Otevři soubor MIDI",
-      "text": "Na této stránce stiskni **Otevřít Hudbu a noty**, zvol Soubor › Otevřít… a vyber soubor `.mid` nebo `.midi`. Pokud se zobrazí **Zpráva o převodu**, přečti si ji."
+      "title": "Otevřete soubor MIDI",
+      "text": "Na této stránce stiskněte **Otevřít Hudbu a noty**, zvolte Soubor › Otevřít… a vyberte soubor `.mid` nebo `.midi`. Pokud se zobrazí **Zpráva o převodu**, přečtěte si ji."
     },
     {
-      "title": "Zkontroluj zvuk",
-      "text": "Stiskni **Přehrát**. Pokud chceš, změň v **Nastavení skladby** nástroj, úroveň stopy nebo celkový dozvuk."
+      "title": "Zkontrolujte zvuk",
+      "text": "Stiskněte **Přehrát**. Pokud chcete, změňte v **Nastavení skladby** nástroj, úroveň stopy nebo celkový dozvuk."
     },
     {
-      "title": "Exportuj WAV",
-      "text": "Zvol Soubor › Exportovat › WAV (16bitový)… pro CD a většinu použití, nebo WAV (24bitový)… pro další úpravy."
+      "title": "Exportujte WAV",
+      "text": "Zvolte Soubor › Export › WAV (16 bitů)… pro CD a většinu použití, nebo WAV (24 bitů)… pro další úpravy."
     }
   ],
   "kept": [
@@ -58,7 +58,7 @@
       "h2": "16 nebo 24 bitů",
       "paragraphs": [
         "16bitový WAV má kvalitu CD a otevře se všude. 24bitový zachová více detailů v tichých pasážích a poskytne rezervu pro pozdější změny úrovně v editoru. Oba mají stejnou délku a stejný zvuk; 24bitový soubor je o polovinu větší.",
-        "Pokud chceš menší soubor bez jakékoli ztráty, zvol místo toho FLAC (bezztrátový)…: dekóduje se na přesně stejné vzorky jako 24bitový WAV."
+        "Pokud chcete menší soubor bez jakékoli ztráty, zvolte místo toho FLAC (bezztrátový)…: dekóduje se na přesně stejné vzorky jako 24bitový WAV."
       ]
     }
   ],
@@ -72,8 +72,8 @@
       "a": "Ne. Metronom a odpočítávání slouží jen k poslechu v aplikaci."
     },
     {
-      "q": "Můžu exportovat jen některé stopy?",
-      "a": "Ano. Před exportem ztlum nechtěné stopy nebo zapni sólo u těch, které chceš. Vykreslení respektuje ztlumení a sólo stejně jako mixážní pult."
+      "q": "Mohu exportovat jen některé stopy?",
+      "a": "Ano. Před exportem ztlum nechtěné stopy nebo zapněte sólo u těch, které chcete. Vykreslení respektuje ztlumení a sólo stejně jako mixážní pult."
     }
   ],
   "related": [

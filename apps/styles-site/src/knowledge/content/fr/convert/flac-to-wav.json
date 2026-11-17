@@ -15,7 +15,7 @@
     },
     {
       "title": "Enregistrez au format WAV",
-      "text": "Choisissez Fichier › Enregistrer sous, sélectionnez **Audio WAV, 24 bits (.wav)** dans Type, puis enregistrez. Choisissez plutôt **Audio WAV, 16 bits (.wav)** pour un FLAC 16 bits, comme ceux extraits d’un CD."
+      "text": "Choisissez Fichier › Enregistrer sous…, sélectionnez **Audio WAV, 24 bits (.wav)** dans Type de fichier, puis enregistrez. Choisissez plutôt **Audio WAV, 16 bits (.wav)** pour un FLAC 16 bits, comme ceux extraits d’un CD."
     }
   ],
   "kept": [
@@ -54,7 +54,7 @@
   "faq": [
     {
       "q": "Pourquoi mon FLAC 24 bits a-t-il été enregistré en FLAC 16 bits ?",
-      "a": "Votre navigateur décode le FLAC sans indiquer sa profondeur : Enregistrer écrit donc en 16 bits. Utilisez Fichier › Enregistrer sous et **Audio WAV, 24 bits** pour conserver les 24 bits."
+      "a": "Votre navigateur décode le FLAC sans indiquer sa profondeur : Enregistrer écrit donc en 16 bits. Utilisez Fichier › Enregistrer sous… et **Audio WAV, 24 bits** pour conserver les 24 bits."
     }
   ],
   "related": [

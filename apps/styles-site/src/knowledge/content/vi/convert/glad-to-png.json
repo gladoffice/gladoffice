@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Mở thiết kế",
-      "text": "Bấm **Mở Thiết kế** trên trang này, rồi chọn Tệp › Mở, chọn `.glad` và đến trang mong muốn."
+      "text": "Bấm **Mở Thiết kế** trên trang này, rồi chọn Tệp › Mở…, chọn `.glad` và đến trang mong muốn."
     },
     {
       "title": "Chọn PNG",
@@ -51,7 +51,7 @@
     {
       "h2": "Sao chép thay vì lưu",
       "paragraphs": [
-        "**Sao chép trang này thành ảnh** trong hộp Xuất đưa trang vào bộ nhớ tạm dạng PNG. Dán vào trò chuyện, email hoặc tài liệu mà không cần lưu tệp trước."
+        "**Sao chép trang này dưới dạng hình ảnh** trong hộp Xuất đưa trang vào bộ nhớ tạm dạng PNG. Dán vào trò chuyện, email hoặc tài liệu mà không cần lưu tệp trước."
       ]
     }
   ],

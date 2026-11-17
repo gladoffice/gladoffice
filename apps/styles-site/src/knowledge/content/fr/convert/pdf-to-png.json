@@ -11,15 +11,15 @@
   "steps": [
     {
       "title": "Ouvrez votre PDF",
-      "text": "Appuyez sur **Ouvrir PDF** sur cette page, puis choisissez **Ouvrir PDF** ou déposez le `.pdf` dans la fenêtre."
+      "text": "Appuyez sur **Ouvrir PDF** sur cette page, puis choisissez **Ouvrir un PDF** ou déposez le `.pdf` dans la fenêtre."
     },
     {
-      "title": "Choisissez Convertir › Vers des images",
+      "title": "Choisissez Convertir › Vers images",
       "text": "La boîte Convertir en images s’ouvre avec **PNG** déjà sélectionné."
     },
     {
       "title": "Choisissez résolution et pages",
-      "text": "Choisissez 72, 150 ou 300 dpi. Sous Pages, choisissez Toutes, Page actuelle, Sélection ou une Plage comme `2-4`."
+      "text": "Choisissez 72, 150 ou 300 dpi. Sous Pages, choisissez Toutes, Page active, Sélectionnées ou une Plage comme `2-4`."
     },
     {
       "title": "Exportez",
@@ -52,7 +52,7 @@
     {
       "h2": "Images des pages ou images contenues",
       "paragraphs": [
-        "Vers des images dessine les pages entières. Pour seulement les photos et illustrations du PDF, choisissez Convertir › Extraire les images. Chacune est enregistrée dans son format, JPEG inchangés et autres images en PNG ; l’outil peut ignorer les petites icônes et ne garder qu’une copie des images répétées. Vous pouvez aussi y choisir **Tout convertir en PNG**.",
+        "Vers images dessine les pages entières. Pour seulement les photos et illustrations du PDF, choisissez Convertir › Extraire les images. Chacune est enregistrée dans son format, JPEG inchangés et autres images en PNG ; l’outil peut ignorer les petites icônes et ne garder qu’une copie des images répétées. Vous pouvez aussi y choisir **Convertir tout en PNG**.",
         "Pour copier une image, choisissez l’outil Sélection, cliquez dessus et choisissez **Copier l’image** ou **Enregistrer l’image sous…** dans son menu."
       ]
     }

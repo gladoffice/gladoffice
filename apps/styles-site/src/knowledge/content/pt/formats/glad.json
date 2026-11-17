@@ -3,7 +3,7 @@
   "description": "Um .glad é um design, apresentação, site ou app GladOffice. Veja seu conteúdo, abra grátis no navegador e exporte PNG, PDF, PPTX ou HTML.",
   "h1": "GLAD",
   "name": "Documento de design GladOffice",
-  "lead": "GLAD é o formato dos apps Design, Apresentação, Site e app e Vídeo do GladOffice. Um `.glad` contém um design, apresentação, site, conjunto de telas de app ou vídeo inteiro.",
+  "lead": "GLAD é o formato dos apps Design, Apresentação, Site e aplicativo e Vídeo do GladOffice. Um `.glad` contém um design, apresentação, site, conjunto de telas de app ou vídeo inteiro.",
   "facts": [
     {
       "label": "Extensão",
@@ -35,7 +35,7 @@
       "h2": "O que é um arquivo GLAD",
       "paragraphs": [
         "Um `.glad` é o formato sem perdas dos apps de tela de design do GladOffice. Mantém tudo que o editor pode fazer: cada página, elemento, estilo de texto, animação, transição, nota de apresentação e ajuste. PowerPoint, PNG ou HTML são exportações dele; o `.glad` é o arquivo em que você continua editando.",
-        "Seu `kind` indica o tipo de documento e determina onde abre: `deck` abre no [app Apresentação](apps/slides), e `design`, `site` e `app` abrem no [app Design](apps/design), onde sites e telas de apps são [Site e app](apps/site)."
+        "Seu `kind` indica o tipo de documento e determina onde abre: `deck` abre no [app Apresentação](apps/slides), e `design`, `site` e `app` abrem no [app Design](apps/design), onde sites e telas de apps são [Site e aplicativo](apps/site)."
       ]
     },
     {

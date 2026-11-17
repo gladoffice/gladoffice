@@ -1,21 +1,21 @@
 {
   "title": "JSON kostenlos in XML umwandeln, ohne Upload | GladOffice",
-  "description": "Wandle JSON im Browser in eingerücktes XML um. Kostenlos, ohne Upload. Schlüssel als Elemente, @ als Attribute, wiederholte Arrays und unzulässige Namen.",
+  "description": "Wandeln Sie JSON im Browser in eingerücktes XML um. Kostenlos, ohne Upload. Schlüssel als Elemente, @ als Attribute, wiederholte Arrays und unzulässige Namen.",
   "h1": "JSON in XML umwandeln",
-  "lead": "Wandle JSON-Daten in XML für Systeme, Feeds oder Importe um, die nur XML lesen. Die festen Regeln stehen unten.",
+  "lead": "Wandeln Sie JSON-Daten in XML für Systeme, Feeds oder Importe um, die nur XML lesen. Die festen Regeln stehen unten.",
   "app": "text",
   "why": {
     "h2": "Warum JSON in XML umwandeln",
-    "text": "Viele Geschäftssysteme, Office-Formate und ältere Webdienste verwenden weiterhin XML. Du kannst die Daten in JSON vorbereiten und in der erwarteten Form übergeben."
+    "text": "Viele Geschäftssysteme, Office-Formate und ältere Webdienste verwenden weiterhin XML. Sie können die Daten in JSON vorbereiten und in der erwarteten Form übergeben."
   },
   "steps": [
     {
       "title": "JSON-Datei öffnen",
-      "text": "Klicke hier auf **Code & Text öffnen**, wähle Datei › Öffnen… und `.json`, oder ziehe die Datei auf das Fenster."
+      "text": "Klicken Sie hier auf **Code & Text öffnen**, wählen Sie Datei › Öffnen… und `.json`, oder ziehen Sie die Datei auf das Fenster."
     },
     {
       "title": "Als XML speichern",
-      "text": "Wähle Datei › Speichern unter… und **XML (.xml)** in der Dateitypliste."
+      "text": "Wählen Sie Datei › Speichern unter… und **XML (.xml)** in der Dateitypliste."
     },
     {
       "title": "Speicherort wählen",
@@ -60,14 +60,14 @@
     {
       "h2": "Schlüssel, die keine XML-Namen sein können",
       "paragraphs": [
-        "XML-Element- und Attributnamen dürfen keine Leerzeichen enthalten und weder mit Ziffer, Bindestrich oder Punkt noch mit `xml` beginnen. JSON-Schlüssel wie `first name` oder `2024` können keine Elemente werden. Es wird nichts gespeichert; die Statuszeile meldet etwa `Nicht als XML gespeichert: „first name“ ist kein gültiger XML-Name.` Benenne solche Schlüssel zuerst im JSON um."
+        "XML-Element- und Attributnamen dürfen keine Leerzeichen enthalten und weder mit Ziffer, Bindestrich oder Punkt noch mit `xml` beginnen. JSON-Schlüssel wie `first name` oder `2024` können keine Elemente werden. Es wird nichts gespeichert; die Statuszeile meldet etwa `Nicht als XML gespeichert: „first name“ kann kein XML-Name sein.` Benennen Sie solche Schlüssel zuerst im JSON um."
       ]
     }
   ],
   "faq": [
     {
       "q": "Entspricht XML meinem Schema?",
-      "a": "Der Konverter kennt keine Schemas. Er schreibt die Elemente mit den Namen und in der Reihenfolge deines JSON. Strukturiere dieses daher so, wie das Schema es erwartet."
+      "a": "Der Konverter kennt keine Schemas. Er schreibt die Elemente mit den Namen und in der Reihenfolge Ihres JSON. Strukturiere dieses daher so, wie das Schema es erwartet."
     }
   ],
   "related": [

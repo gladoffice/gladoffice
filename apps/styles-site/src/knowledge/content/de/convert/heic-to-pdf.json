@@ -1,8 +1,8 @@
 {
   "title": "HEIC kostenlos in PDF umwandeln, ohne Upload | GladOffice",
-  "description": "Fasse iPhone-HEIC-Fotos auf deinem Gerät in einem PDF zusammen. Ein Foto pro Seite, in Bildgröße oder auf A4 oder Letter. Kostenlos, ohne Upload und Konto.",
+  "description": "Fassen Sie iPhone-HEIC-Fotos lokal in einem PDF zusammen. Ein Foto pro Seite, in Bildgröße oder auf A4 oder Letter. Gratis, ohne Upload oder Konto.",
   "h1": "HEIC in PDF umwandeln",
-  "lead": "Fasse ein oder mehrere iPhone-Fotos ohne vorherige JPG-Umwandlung in einem PDF zusammen, ein Foto pro Seite.",
+  "lead": "Fassen Sie ein oder mehrere iPhone-Fotos ohne vorherige JPG-Umwandlung in einem PDF zusammen, ein Foto pro Seite.",
   "app": "pdf",
   "why": {
     "h2": "Warum HEIC in PDF umwandeln",
@@ -10,16 +10,16 @@
   },
   "steps": [
     {
-      "title": "Dateien kombinieren öffnen",
-      "text": "Klicke hier auf **PDF öffnen** und wähle Start › Dateien kombinieren. Der Dialog zum Kombinieren in einer PDF-Datei öffnet sich."
+      "title": "Kombinieren öffnen",
+      "text": "Klicken Sie hier auf **PDF öffnen** und wählen Sie Start › Kombinieren. Der Dialog „Dateien zu einer PDF kombinieren“ öffnet sich."
     },
     {
       "title": "Fotos hinzufügen",
-      "text": "Klicke auf **Dateien hinzufügen…** oder ziehe `.heic`- oder `.heif`-Dateien auf den Dialog. Ziehe die Zeilen in die gewünschte Reihenfolge. Wähle unter Bilder **An Bild anpassen**, **A4** oder **Letter**."
+      "text": "Klicken Sie auf **Dateien hinzufügen…** oder ziehen Sie `.heic`- oder `.heif`-Dateien auf den Dialog. Ziehen Sie die Zeilen in die gewünschte Reihenfolge. Wählen Sie unter Bilder **An Bild anpassen**, **A4** oder **Letter**."
     },
     {
       "title": "Erstellen und speichern",
-      "text": "Klicke auf **PDF erstellen**. Das neue PDF öffnet sich in einem neuen Tab; wähle Datei › Speichern."
+      "text": "Klicken Sie auf **PDF erstellen**. Das neue PDF öffnet sich in einem neuen Tab; wählen Sie Datei › Speichern."
     }
   ],
   "kept": [
@@ -27,18 +27,18 @@
       "text": "**Die volle Auflösung** jedes Fotos und die Zeilenreihenfolge, ein Foto pro Seite."
     },
     {
-      "text": "**Deine Fotos**: HEIC-Dateien werden gelesen, nie verändert."
+      "text": "**Ihre Fotos**: HEIC-Dateien werden gelesen, nie verändert."
     }
   ],
   "changes": [
     {
-      "text": "**HEIC benötigt den Decoder deines Browsers.** GladOffice nutzt den HEVC-Decoder von Browser oder System: Safari sowie Chrome oder Edge unter Windows und macOS. Anderswo, etwa in Firefox oder Linux, wird das Foto nicht hinzugefügt; der Dialog erklärt warum."
+      "text": "**HEIC benötigt den Decoder Ihres Browsers.** GladOffice nutzt den HEVC-Decoder von Browser oder System: Safari sowie Chrome oder Edge unter Windows und macOS. Anderswo, etwa in Firefox oder Linux, wird das Foto nicht hinzugefügt; der Dialog erklärt warum."
     },
     {
       "text": "**Das Foto wird als Pixel gespeichert**, nicht als komprimierte HEIC-Daten. Das PDF ist deshalb meist größer als die HEIC-Dateien."
     },
     {
-      "text": "Mit **An Bild anpassen** entspricht jede Seite der Fotogröße bei 96 Pixeln pro Zoll. Ein 4032 Pixel breites iPhone-Foto ergibt eine 42 Zoll breite Seite. Wähle A4 oder Letter für druckbare Seiten."
+      "text": "Mit **An Bild anpassen** entspricht jede Seite der Fotogröße bei 96 Pixeln pro Zoll. Ein 4032 Pixel breites iPhone-Foto ergibt eine 42 Zoll breite Seite. Wählen Sie A4 oder Letter für druckbare Seiten."
     }
   ],
   "related": [

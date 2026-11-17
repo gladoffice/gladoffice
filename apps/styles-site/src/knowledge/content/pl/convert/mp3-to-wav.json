@@ -15,7 +15,7 @@
     },
     {
       "title": "Zapisz jako WAV",
-      "text": "Wybierz Plik › Zapisz jako, **Dźwięk WAV, 16-bitowy (.wav)** w polu Zapisz jako typ i zapisz. Wybierz **Dźwięk WAV, 24-bitowy (.wav)**, jeśli program wymaga 24 bitów."
+      "text": "Wybierz Plik › Zapisz jako…, **Audio WAV, 16-bitowe (.wav)** w polu Zapisz jako typ i zapisz. Wybierz **Audio WAV, 24-bitowe (.wav)**, jeśli program wymaga 24 bitów."
     }
   ],
   "kept": [
@@ -34,7 +34,7 @@
   ],
   "changes": [
     {
-      "text": "WAV jest około siedem razy większy niż MP3 192 kbit/s i około jedenaście razy większy niż 128 kbit/s."
+      "text": "WAV jest około siedem razy większy niż MP3 o przepływności 192 kbit/s i około jedenaście razy większy niż plik o przepływności 128 kbit/s."
     },
     {
       "text": "Szczegóły pominięte przez koder MP3 nie wracają: WAV brzmi tak samo jak MP3."
@@ -58,7 +58,7 @@
     },
     {
       "q": "Co jeśli MP3 się nie otwiera?",
-      "a": "Audio dekoduje MP3 przeglądarką. Jeśli nie potrafi zdekodować pliku, karta pokazuje „Ta przeglądarka nie potrafi zdekodować” z nazwą. Plik może być uszkodzony lub nie być naprawdę MP3."
+      "a": "Audio dekoduje MP3 przeglądarką. Jeśli nie potrafi zdekodować pliku, karta pokazuje „Ta przeglądarka nie może zdekodować pliku” z nazwą. Plik może być uszkodzony lub nie być naprawdę MP3."
     }
   ],
   "related": [

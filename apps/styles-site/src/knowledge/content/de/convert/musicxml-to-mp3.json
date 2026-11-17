@@ -1,8 +1,8 @@
 {
   "title": "MusicXML kostenlos in MP3 umwandeln und anhören | GladOffice",
-  "description": "Höre MusicXML oder MXL und speichere MP3. Instrumente im Browser spielen Dynamik, Wiederholungen und Pedal. Kostenlos, ohne Upload und Konto.",
+  "description": "Hören Sie MusicXML oder MXL und speichern Sie MP3. Instrumente im Browser spielen Dynamik, Wiederholungen und Pedal. Gratis, ohne Upload oder Konto.",
   "h1": "MusicXML in MP3 umwandeln",
-  "lead": "Höre eine Partitur, bevor sie jemand spielt. GladOffice spielt MusicXML oder MXL mit eigenen Instrumenten und speichert die Aufführung als MP3.",
+  "lead": "Hören Sie eine Partitur, bevor sie jemand spielt. GladOffice spielt MusicXML oder MXL mit eigenen Instrumenten und speichert die Aufführung als MP3.",
   "app": "music",
   "why": {
     "h2": "Warum MusicXML in MP3 umwandeln",
@@ -11,15 +11,15 @@
   "steps": [
     {
       "title": "Partitur öffnen",
-      "text": "Klicke hier auf **Musik & Noten öffnen**, wähle Datei › Öffnen… und `.musicxml` oder `.mxl`."
+      "text": "Klicken Sie hier auf **Musik & Noten öffnen**, wählen Sie Datei › Öffnen… und `.musicxml` oder `.mxl`."
     },
     {
       "title": "Anhören und Klang einstellen",
-      "text": "Klicke auf **Wiedergabe**. Wähle im Reiter **Spuren** ein anderes Instrument oder ändere Pegel, Panorama und Hall."
+      "text": "Klicken Sie auf **Wiedergabe**. Wählen Sie im Reiter **Spuren** ein anderes Instrument oder ändern Sie Pegel, Panorama und Hall."
     },
     {
       "title": "MP3 exportieren",
-      "text": "Wähle Datei › Exportieren › MP3…."
+      "text": "Wählen Sie Datei › Exportieren › MP3…."
     }
   ],
   "kept": [
@@ -38,7 +38,7 @@
   ],
   "changes": [
     {
-      "text": "Parts ohne erkennbares Instrument spielen E-Piano. Ändere es im Reiter **Spuren**."
+      "text": "Parts ohne erkennbares Instrument spielen E-Piano. Ändern Sie es im Reiter **Spuren**."
     },
     {
       "text": "Parts sitzen wie ein Ensemble: Violinen links, Bratschen rechts, Celli und Bässe nahe der Mitte, jeweils mit etwas Hall."
@@ -53,11 +53,11 @@
   "faq": [
     {
       "q": "Kann ich eine Übespur für einen Part erstellen?",
-      "a": "Ja. Schalte ihn solo oder erhöhe seinen Pegel und senke die anderen im Reiter **Spuren**. Der Export folgt Stumm, Solo und den Pegeln."
+      "a": "Ja. Schalten Sie ihn solo oder erhöhen Sie seinen Pegel und senken Sie die anderen im Reiter **Spuren**. Der Export folgt Stumm, Solo und den Pegeln."
     },
     {
       "q": "Kann ich vor dem Export das Tempo ändern?",
-      "a": "Ja. Ändere es im BPM-Feld der Wiedergabeleiste oder ergänze unter **Stückeinstellungen** einen Tempowechsel an einem Takt. MP3 folgt diesen Einstellungen."
+      "a": "Ja. Ändern Sie es im BPM-Feld der Wiedergabeleiste oder ergänzen Sie unter **Song-Einstellungen** einen Tempowechsel an einem Takt. MP3 folgt diesen Einstellungen."
     }
   ],
   "related": [

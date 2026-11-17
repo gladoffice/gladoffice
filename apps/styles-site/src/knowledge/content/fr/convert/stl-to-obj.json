@@ -15,7 +15,7 @@
     },
     {
       "title": "Enregistrez en OBJ",
-      "text": "Choisissez Fichier › Enregistrer sous, sélectionnez **Modèle 3D Wavefront OBJ (.obj)** dans Type, puis choisissez où l’enregistrer."
+      "text": "Choisissez Fichier › Enregistrer sous…, sélectionnez **Modèle 3D Wavefront OBJ (.obj)** dans Type de fichier, puis choisissez où l’enregistrer."
     }
   ],
   "kept": [

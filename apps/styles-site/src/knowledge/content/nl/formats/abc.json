@@ -50,7 +50,7 @@
     {
       "h2": "Wat ABC niet kan bevatten",
       "paragraphs": [
-        "ABC heeft geen aanslagsterktes, tremolo of octaaflijnen en de lijst dynamische tekens is kort. Als GladOffice ABC exporteert, gaan die verloren en worden ze in het omzettingsrapport vermeld, samen met de instrumentklanken en de mix.",
+        "ABC heeft geen aanslagsterktes, tremolo of octaaflijnen en de lijst dynamische tekens is kort. Als GladOffice ABC exporteert, gaan die verloren en worden ze in het conversierapport vermeld, samen met de instrumentklanken en de mix.",
         "GladOffice bewaart toonsoorten als majeur of mineur. Een melodie in een modus zoals D-dorisch of G-mixolydisch opent in de majeur- of mineurtoonsoort met dezelfde voortekens, zodat de noten correct blijven maar de toonsoortnaam verandert."
       ]
     }

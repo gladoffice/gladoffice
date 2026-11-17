@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Mở bản nhạc",
-      "text": "Bấm **Mở Âm nhạc & Bản nhạc** trên trang này, rồi chọn Tệp › Mở… và chọn `.musicxml` hoặc `.mxl`. Với MusicXML mang tên `.xml`, dùng Tệp › Nhập…."
+      "text": "Bấm **Mở Âm nhạc và bản nhạc** trên trang này, rồi chọn Tệp › Mở… và chọn `.musicxml` hoặc `.mxl`. Với MusicXML mang tên `.xml`, dùng Tệp › Nhập…."
     },
     {
       "title": "Nghe toàn bộ",

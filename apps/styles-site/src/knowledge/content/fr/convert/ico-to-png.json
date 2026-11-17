@@ -15,7 +15,7 @@
     },
     {
       "title": "Enregistrez-la",
-      "text": "Choisissez Fichier › Enregistrer sous…, sélectionnez **Image PNG (.png)** dans **Type**, puis l’emplacement. Fichier › Enregistrer réécrirait simplement un ICO."
+      "text": "Choisissez Fichier › Enregistrer sous…, sélectionnez **Image PNG (.png)** dans **Type de fichier**, puis l’emplacement. Fichier › Enregistrer réécrirait simplement un ICO."
     }
   ],
   "kept": [

@@ -1,6 +1,6 @@
 {
   "title": "Soubor EML: co je uložený e-mail a jak ho otevřít | GladOffice",
-  "description": "EML je jeden e-mail uložený jako prostý text ve standardním internetovém formátu zpráv. Otevři EML zdarma v prohlížeči, zobraz přílohy a ulož jako PDF.",
+  "description": "EML je jeden e-mail uložený jako prostý text ve standardním internetovém formátu zpráv. Otevřete EML zdarma v prohlížeči, zobrazte přílohy a uložte jako PDF.",
   "h1": "EML",
   "name": "Internetová e-mailová zpráva",
   "lead": "EML je jediný e-mail uložený přesně v podobě, ve které putoval: záhlaví, tělo a přílohy ve standardním internetovém formátu zpráv. Většina poštovních programů ho umí uložit a otevřít.",
@@ -91,12 +91,12 @@
   },
   "faq": [
     {
-      "q": "Můžu EML otevřít v textovém editoru?",
+      "q": "Mohu EML otevřít v textovém editoru?",
       "a": "Ano, je to prostý text, ale těla HTML a přílohy se zobrazí jako obtížně čitelné kódované bloky. Aplikace E-mail je dekóduje."
     },
     {
       "q": "Jak z EML získám přílohy?",
-      "a": "Otevři zprávu v aplikaci E-mail. Každá příloha má tlačítko **Uložit** a také **Otevřít**, pokud GladOffice umí otevřít její formát."
+      "a": "Otevřete zprávu v aplikaci E-mail. Každá příloha má tlačítko **Uložit** a také **Otevřít**, pokud GladOffice umí otevřít její formát."
     }
   ],
   "related": [

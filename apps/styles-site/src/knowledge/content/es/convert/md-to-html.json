@@ -19,7 +19,7 @@
     },
     {
       "title": "Guarda como página web",
-      "text": "Elige Archivo › Guardar como… y **Página web (.html)** en la lista Tipo. La lista advierte que este formato solo conserva el texto y la estructura básica."
+      "text": "Elige Archivo › Guardar como… y **Página web (.html)** en la lista Guardar como tipo. La lista advierte que este formato solo conserva el texto y la estructura básica."
     },
     {
       "title": "Elige dónde guardarla",
@@ -58,7 +58,7 @@
     {
       "h2": "Otras formas de compartir Markdown",
       "paragraphs": [
-        "Para conservar el aspecto de la vista previa, imprímela como PDF: en Código y texto, elige Archivo › Imprimir. Para Word, usa Archivo › Exportar como Word ([Markdown a DOCX](convert/md-to-docx)). Para un libro electrónico, usa Archivo › Exportar como EPUB ([Markdown a EPUB](convert/md-to-epub))."
+        "Para conservar el aspecto de la vista previa, imprímela como PDF: en Código y texto, elige Archivo › Imprimir…. Para Word, usa Archivo › Exportar como Word ([Markdown a DOCX](convert/md-to-docx)). Para un libro electrónico, usa Archivo › Exportar como EPUB ([Markdown a EPUB](convert/md-to-epub))."
       ]
     }
   ],

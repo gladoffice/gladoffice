@@ -1,25 +1,25 @@
 {
   "title": "GLB na STL zdarma pro 3D tisk, bez nahrávání | GladOffice",
-  "description": "Převeď GLB či glTF na binární STL pro slicer na vlastním zařízení. Všechny sítě sloučeny na místě. Zdarma, bez nahrávání a účtu. Pozor na měřítko.",
+  "description": "Převeďte GLB či glTF na binární STL pro slicer na vlastním zařízení. Všechny sítě sloučeny na místě. Zdarma, bez nahrávání a účtu. Pozor na měřítko.",
   "h1": "Převod GLB na STL",
-  "lead": "Získej STL k tisku z nalezeného či vytvořeného GLB.",
+  "lead": "Získejte STL k tisku z nalezeného či vytvořeného GLB.",
   "app": "model",
   "why": {
     "h2": "Proč převádět GLB na STL",
-    "text": "Mnoho modelů z internetu a 3D aplikací má formát GLB. Slicery pro 3D tisk čtou STL, jednoduchý seznam trojúhelníků, proto model před tiskem převedeš."
+    "text": "Mnoho modelů z internetu a 3D aplikací má formát GLB. Slicery pro 3D tisk čtou STL, jednoduchý seznam trojúhelníků, proto model před tiskem převedete."
   },
   "steps": [
     {
-      "title": "Vyber GLB",
-      "text": "Stiskni **Otevřít 3D model** na této stránce a vyber `.glb` nebo samostatný `.gltf`. Zkontroluj řádek rozměrů: slicer bude tato čísla chápat jako milimetry."
+      "title": "Vyberte GLB",
+      "text": "Stiskněte **Otevřít 3D model** na této stránce a vyberte `.glb` nebo samostatný `.gltf`. Zkontrolujte řádek rozměrů: slicer bude tato čísla chápat jako milimetry."
     },
     {
-      "title": "Ulož jako STL",
-      "text": "Zvol Soubor › Uložit jako, v Uložit jako typ vyber **3D model STL (.stl)** a místo uložení."
+      "title": "Uložte jako STL",
+      "text": "Zvolte Soubor › Uložit jako…, v Uložit jako typ vyberte **3D model STL (.stl)** a místo uložení."
     },
     {
-      "title": "Uprav měřítko ve sliceru",
-      "text": "Otevři STL ve sliceru a změň měřítko, pokud je příliš malý či velký."
+      "title": "Upravte měřítko ve sliceru",
+      "text": "Otevřete STL ve sliceru a změňte měřítko, pokud je příliš malý či velký."
     }
   ],
   "kept": [
@@ -41,7 +41,7 @@
       "text": "Všechny sítě se sloučí do jednoho binárního STL; názvy a části zmizí."
     },
     {
-      "text": "glTF počítá v metrech a slicery čtou STL jako milimetry, takže model 0,2 m dorazí jako 0,2 mm. Ve sliceru jej zvětši 1000krát."
+      "text": "glTF počítá v metrech a slicery čtou STL jako milimetry, takže model 0,2 m dorazí jako 0,2 mm. Ve sliceru jej zvětšete 1000krát."
     },
     {
       "text": "Animace se neukládají a čáry a body se vynechají."
@@ -62,11 +62,11 @@
     },
     {
       "q": "GLB hlásí, že potřebuje dekodér. Co mohu dělat?",
-      "a": "Je komprimovaný Draco, meshopt či KTX2, které aplikace 3D model neumí číst. Exportuj jej znovu bez komprese z původního programu."
+      "a": "Je komprimovaný Draco, meshopt či KTX2, které aplikace 3D model neumí číst. Exportujte jej znovu bez komprese z původního programu."
     },
     {
       "q": "Vytiskne se animovaný model v určité póze?",
-      "a": "STL získá model podle zobrazení v prohlížeči, tedy v póze bez animace. Jiný snímek animace nemůžeš vybrat."
+      "a": "STL získá model podle zobrazení v prohlížeči, tedy v póze bez animace. Jiný snímek animace nemůžete vybrat."
     }
   ],
   "related": [

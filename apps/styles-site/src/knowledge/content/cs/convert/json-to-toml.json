@@ -1,8 +1,8 @@
 {
   "title": "Převod JSON do TOML zdarma v prohlížeči | GladOffice",
-  "description": "Převeď JSON do TOML s tabulkami a poli tabulek. Zdarma, bez nahrávání. Co se stane s null, celými hodnotami typu float a pořadím klíčů a tabulek.",
+  "description": "Převeďte JSON do TOML s tabulkami a poli tabulek. Zdarma, bez nahrávání. Co se stane s null, celými hodnotami typu float a pořadím klíčů a tabulek.",
   "h1": "Převod JSON na TOML",
-  "lead": "Převeď objekt JSON do TOML pro konfigurační soubor, například `pyproject.toml`, `Cargo.toml` nebo nastavení statického webu.",
+  "lead": "Převeďte objekt JSON do TOML pro konfigurační soubor, například `pyproject.toml`, `Cargo.toml` nebo nastavení statického webu.",
   "app": "text",
   "why": {
     "h2": "Proč převádět JSON na TOML",
@@ -10,16 +10,16 @@
   },
   "steps": [
     {
-      "title": "Otevři soubor JSON",
-      "text": "Na této stránce stiskni **Otevřít Kód a text**, zvol Soubor › Otevřít… a vyber soubor `.json`, nebo ho přetáhni do okna."
+      "title": "Otevřete soubor JSON",
+      "text": "Na této stránce stiskněte **Otevřít Kód a text**, zvolte Soubor › Otevřít… a vyberte soubor `.json`, nebo ho přetáhněte do okna."
     },
     {
-      "title": "Ulož jako TOML",
-      "text": "Zvol Soubor › Uložit jako… a v seznamu Uložit jako typ vyber **TOML (.toml)**."
+      "title": "Uložte jako TOML",
+      "text": "Zvolte Soubor › Uložit jako… a v seznamu Uložit jako typ vyberte **TOML (.toml)**."
     },
     {
-      "title": "Vyber místo uložení",
-      "text": "TOML se zapíše jako nový soubor; karta zůstane na tvém JSON."
+      "title": "Vyberte místo uložení",
+      "text": "TOML se zapíše jako nový soubor; karta zůstane na vašem JSON."
     }
   ],
   "kept": [
@@ -54,14 +54,14 @@
     {
       "h2": "Který JSON nelze převést do TOML",
       "paragraphs": [
-        "Soubor TOML má na nejvyšší úrovni vždy tabulku klíčů. JSON, jehož nejvyšší úroveň tvoří pole nebo jediná hodnota, nelze zapsat jako TOML. Nic se proto neuloží a stavový řádek zobrazí `Neuloženo jako TOML: TOML vyžaduje objekt na nejvyšší úrovni.` Obal pole objektem, například `{\"items\": [...]}`, a převeď ho znovu."
+        "Soubor TOML má na nejvyšší úrovni vždy tabulku klíčů. JSON, jehož nejvyšší úroveň tvoří pole nebo jediná hodnota, nelze zapsat jako TOML. Nic se proto neuloží a stavový řádek zobrazí `Neuloženo jako TOML: TOML potřebuje na nejvyšší úrovni objekt.` Obal pole objektem, například `{\"items\": [...]}`, a převeďte ho znovu."
       ]
     }
   ],
   "faq": [
     {
-      "q": "Můžu do TOML přidat komentáře?",
-      "a": "Ano. Otevři uložený soubor `.toml` a přidej do něj komentáře `#`."
+      "q": "Mohu do TOML přidat komentáře?",
+      "a": "Ano. Otevřete uložený soubor `.toml` a přidejte do něj komentáře `#`."
     },
     {
       "q": "Co se stane, když můj JSON obsahuje chybu?",

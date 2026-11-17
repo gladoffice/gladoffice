@@ -35,7 +35,7 @@
     {
       "glyph": "combine",
       "title": "Une y divide",
-      "text": "**Combinar archivos** crea un PDF a partir de PDF, imágenes (incluidos HEIC, AVIF, TIFF y PSD), Word, Excel, PowerPoint, HTML y Markdown en el orden que elijas. **Dividir** separa un PDF en varios archivos; **Extraer** guarda las páginas elegidas en uno nuevo."
+      "text": "**Combinar** crea un PDF a partir de PDF, imágenes (incluidos HEIC, AVIF, TIFF y PSD), Word, Excel, PowerPoint, HTML y Markdown en el orden que elijas. **Dividir** separa un PDF en varios archivos; **Extraer** guarda las páginas elegidas en uno nuevo."
     },
     {
       "glyph": "layout-grid",
@@ -60,7 +60,7 @@
     {
       "glyph": "minimize-2",
       "title": "Reduce archivos",
-      "text": "**Comprimir** reduce un PDF para enviarlo por correo. **Lote** aplica herramientas de página a muchos PDF a la vez."
+      "text": "**Comprimir** reduce un PDF para enviarlo por correo. **Por lotes** aplica herramientas de página a muchos PDF a la vez."
     },
     {
       "glyph": "text-cursor-input",

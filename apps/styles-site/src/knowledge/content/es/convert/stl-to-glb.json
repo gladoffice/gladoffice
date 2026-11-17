@@ -15,7 +15,7 @@
     },
     {
       "title": "Guarda como GLB",
-      "text": "Elige Archivo › Guardar como, selecciona **Modelo 3D glTF binario (.glb)** en Tipo y elige dónde guardarlo. La pestaña sigue en tu STL."
+      "text": "Elige Archivo › Guardar como…, selecciona **Modelo 3D binario glTF (.glb)** en Guardar como tipo y elige dónde guardarlo. La pestaña sigue en tu STL."
     }
   ],
   "kept": [
@@ -40,7 +40,7 @@
       "text": "Todo el STL pasa a ser una malla. STL no tiene partes ni nombres que conservar."
     },
     {
-      "text": "Desactiva **Malla alámbrica** antes de guardar: mientras está activa, el GLB se escribe como líneas en lugar de superficies."
+      "text": "Desactiva **Malla** antes de guardar: mientras está activa, el GLB se escribe como líneas en lugar de superficies."
     }
   ],
   "sections": [

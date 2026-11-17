@@ -14,8 +14,8 @@
       "text": "Bấm **Mở Tài liệu** trên trang này, rồi mở `.docx` bằng Tệp › Mở… hoặc thả vào cửa sổ."
     },
     {
-      "title": "Lưu thành Văn bản thuần",
-      "text": "Chọn Tệp › Lưu thành…. Trong **Lưu dưới dạng**, chọn Văn bản thuần (.txt). Hộp cảnh báo chỉ giữ văn bản và cấu trúc cơ bản."
+      "title": "Lưu dưới dạng Văn bản thuần",
+      "text": "Chọn Tệp › Lưu dưới dạng…. Trong **Loại tệp**, chọn Văn bản thuần (.txt). Hộp cảnh báo chỉ giữ văn bản và cấu trúc cơ bản."
     },
     {
       "title": "Chọn nơi lưu",
@@ -61,7 +61,7 @@
   "faq": [
     {
       "q": "TXT dùng bảng mã nào?",
-      "a": "UTF-8 không có dấu thứ tự byte, hỗ trợ mọi ngôn ngữ. Muốn lưu bằng bảng mã khác, mở TXT trong [Mã & Văn bản](apps/text) rồi chọn ở Lưu với bảng mã."
+      "a": "UTF-8 không có dấu thứ tự byte, hỗ trợ mọi ngôn ngữ. Muốn lưu bằng bảng mã khác, mở TXT trong [Mã và văn bản](apps/text) rồi chọn ở Lưu với bảng mã."
     }
   ],
   "related": [

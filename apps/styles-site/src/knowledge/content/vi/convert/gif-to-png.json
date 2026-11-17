@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Mở GIF",
-      "text": "Bấm **Mở Ảnh** trên trang này, rồi chọn Tệp › Mở… và chọn `.gif`. GIF động mở với mỗi khung một lớp, khung đầu ở dưới cùng."
+      "text": "Bấm **Mở Hình ảnh** trên trang này, rồi chọn Tệp › Mở… và chọn `.gif`. GIF động mở với mỗi khung một lớp, khung đầu ở dưới cùng."
     },
     {
-      "title": "Lưu thành PNG",
-      "text": "Với một ảnh, chọn Tệp › Lưu thành…, chọn **Ảnh PNG (.png)** trong **Lưu dưới dạng** rồi chọn nơi lưu. Muốn mọi khung hoạt ảnh, chọn Tệp › Xuất khung hình…."
+      "title": "Lưu dưới dạng PNG",
+      "text": "Với một ảnh, chọn Tệp › Lưu dưới dạng…, chọn **Hình ảnh PNG (.png)** trong **Loại tệp** rồi chọn nơi lưu. Muốn mọi khung hoạt ảnh, chọn Tệp › Xuất các lớp thành hình ảnh…."
     }
   ],
   "kept": [
@@ -28,10 +28,10 @@
   ],
   "changes": [
     {
-      "text": "PNG chứa một ảnh. Lưu thành gộp các lớp hiện, nên với hoạt ảnh, khung trên đè các khung dưới và lộ chúng qua vùng trong suốt. Ẩn lớp khác trước khi lưu một khung."
+      "text": "PNG chứa một ảnh. Lưu dưới dạng gộp các lớp hiện, nên với hoạt ảnh, khung trên đè các khung dưới và lộ chúng qua vùng trong suốt. Ẩn lớp khác trước khi lưu một khung."
     },
     {
-      "text": "Xuất khung hình… ghi mỗi lớp thành `frame-001.png`, `frame-002.png` v.v. trong một ZIP. Không giữ thời gian khung GIF."
+      "text": "Xuất các lớp thành hình ảnh… ghi mỗi lớp thành `frame-001.png`, `frame-002.png` v.v. trong một ZIP. Không giữ thời gian khung GIF."
     },
     {
       "text": "PNG có thể lớn hoặc nhỏ hơn GIF đôi chút tùy ảnh."
@@ -41,8 +41,8 @@
     {
       "h2": "GIF động",
       "paragraphs": [
-        "PNG chứa một ảnh nên hoạt ảnh không thể thành một PNG duy nhất. Ứng dụng Ảnh mở GIF động với mỗi khung một lớp: mỗi lớp là toàn bộ ảnh đúng như khung đó. **Tệp › Xuất khung hình…** lưu mọi lớp thành các PNG đánh số trong một ZIP.",
-        "Ứng dụng Ảnh cũng tạo GIF động được: mỗi lớp hiện thành một khung, cách nhau 100 ms và lặp lại."
+        "PNG chứa một ảnh nên hoạt ảnh không thể thành một PNG duy nhất. Ứng dụng Hình ảnh mở GIF động với mỗi khung một lớp: mỗi lớp là toàn bộ ảnh đúng như khung đó. **Tệp › Xuất các lớp thành hình ảnh…** lưu mọi lớp thành các PNG đánh số trong một ZIP.",
+        "Ứng dụng Hình ảnh cũng tạo GIF động được: mỗi lớp hiện thành một khung, cách nhau 100 ms và lặp lại."
       ]
     }
   ],

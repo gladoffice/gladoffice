@@ -6,16 +6,16 @@
   "app": "ebook",
   "why": {
     "h2": "Mengapa mengubah EPUB ke Word",
-    "text": "Buku elektronik dibuat untuk dibaca, bukan diedit. Sebagai dokumen Word, kamu bisa mengoreksi teks, mengutip, memformat ulang, atau memakainya kembali dalam karyamu, di pengolah kata apa pun."
+    "text": "Buku elektronik dibuat untuk dibaca, bukan diedit. Sebagai dokumen Word, Anda bisa mengoreksi teks, mengutip, memformat ulang, atau memakainya kembali dalam karya Anda, di pengolah kata apa pun."
   },
   "steps": [
     {
-      "title": "Pilih EPUB kamu",
+      "title": "Pilih EPUB Anda",
       "text": "Tekan **Buka Buku Elektronik** di halaman ini, lalu pilih berkas `.epub`, atau jatuhkan ke jendela GladOffice."
     },
     {
       "title": "Simpan sebagai Word, atau edit sekarang",
-      "text": "Pilih Berkas › Simpan Sebagai, lalu pilih **Dokumen Word (.docx)**. Untuk langsung mengedit, tekan **Edit sebagai dokumen**: buku terbuka sebagai dokumen baru di [aplikasi Dokumen](apps/doc)."
+      "text": "Pilih File › Simpan Sebagai…, lalu pilih **Dokumen Word (.docx)**. Untuk langsung mengedit, tekan **Edit sebagai dokumen**: buku terbuka sebagai dokumen baru di [aplikasi Dokumen](apps/doc)."
     },
     {
       "title": "Pilih lokasi penyimpanan",

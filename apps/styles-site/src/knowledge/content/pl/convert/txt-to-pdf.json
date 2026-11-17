@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Otwórz plik tekstowy",
-      "text": "Upuść plik `.txt` w oknie GladOffice lub wybierz Plik › Otwórz…. Otworzy się w aplikacji Kod i tekst."
+      "text": "Upuść plik `.txt` w oknie GladOffice lub wybierz Plik › Otwórz… Otworzy się w aplikacji Kod i tekst."
     },
     {
       "title": "Otwórz w aplikacji Dokument",
-      "text": "Wybierz Plik › Otwórz za pomocą › Dokument. Każdy wiersz staje się akapitem. Jeśli chcesz, wybierz teraz czcionkę, jej rozmiar lub układ strony."
+      "text": "Wybierz Plik › Otwórz w edytorze › Dokument. Każdy wiersz staje się akapitem. Jeśli chcesz, wybierz teraz czcionkę, jej rozmiar lub układ strony."
     },
     {
       "title": "Eksportuj jako PDF",

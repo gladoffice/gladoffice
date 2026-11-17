@@ -59,7 +59,7 @@
   "apps": [
     {
       "app": "sheet",
-      "text": "Abre e salva `.xls` pelo conversor, salva como `.xlsx`, `.ods` ou JSON por Arquivo › Salvar como… e exporta a planilha ativa como PDF, CSV ou TSV."
+      "text": "Abre e salva `.xls` pelo conversor, salva como `.xlsx`, `.ods` ou JSON por Arquivo › Salvar Como… e exporta a planilha ativa como PDF, CSV ou TSV."
     }
   ],
   "compare": {

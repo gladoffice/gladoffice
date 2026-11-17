@@ -49,12 +49,12 @@
     {
       "glyph": "file-output",
       "title": "Salve como PDF",
-      "text": "Arquivo › Salvar como › PDF grava cada página como imagem: XPS a 150 dpi e DjVu na própria resolução, até 300 dpi. Fotos são armazenadas como JPEG e páginas de duas cores, como texto e desenhos de linhas, como PNG."
+      "text": "Arquivo › Salvar Como… › PDF grava cada página como imagem: XPS a 150 dpi e DjVu na própria resolução, até 300 dpi. Fotos são armazenadas como JPEG e páginas de duas cores, como texto e desenhos de linhas, como PNG."
     },
     {
       "glyph": "image",
       "title": "Salve uma página como PNG",
-      "text": "Arquivo › Salvar como › PNG salva a página atual como imagem."
+      "text": "Arquivo › Salvar Como… › PNG salva a página atual como imagem."
     }
   ],
   "sections": [
@@ -82,7 +82,7 @@
       "a": "Não. A camada de texto oculta do DjVu não é transferida para as imagens das páginas, e um aviso informa isso ao salvar."
     },
     {
-      "q": "Por que aparece que as páginas do meu DjVu estão em outros arquivos?",
+      "q": "Por que o app informa que as páginas do meu DjVu estão em outros arquivos?",
       "a": "Alguns livros DjVu são \"indiretos\": um pequeno arquivo de índice aponta para um arquivo separado por página. O app só abre arquivos DjVu que contêm suas próprias páginas. Se você tem o conjunto completo, reúna-o em um arquivo com uma ferramenta DjVu primeiro."
     },
     {

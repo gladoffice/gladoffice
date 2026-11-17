@@ -48,13 +48,13 @@
       "h2": "OBJ dalam GladOffice",
       "paragraphs": [
         "[Aplikasi Model 3D](apps/model) membaca geometri, nama objek dan sebarang warna bucu. Ia tidak membaca fail `.mtl` kerana ia tidak pernah membuka fail selain fail yang anda pilih. Model dipaparkan dengan bahan biasa dan nama fail `.mtl` ditunjukkan di bawahnya sebagai tidak dimuatkan.",
-        "Fail › Simpan Sebagai menulis model sebagai OBJ, GLB atau STL. OBJ yang ditulis oleh aplikasi tidak mempunyai fail `.mtl`, tetapi nama bahannya dikekalkan."
+        "Fail › Simpan Sebagai… menulis model sebagai OBJ, GLB atau STL. OBJ yang ditulis oleh aplikasi tidak mempunyai fail `.mtl`, tetapi nama bahannya dikekalkan."
       ]
     },
     {
       "h2": "Had format",
       "paragraphs": [
-        "OBJ tidak mempunyai unit, animasi, kulit ubah bentuk, atau lampu dan kamera adegan. Bentuk teksnya menjadikan fail besar lebih besar dan lebih lambat dibaca berbanding format binari seperti GLB atau STL binari."
+        "OBJ tidak mempunyai unit, animasi, ikatan rangka, atau lampu dan kamera adegan. Bentuk teksnya menjadikan fail besar lebih besar dan lebih lambat dibaca berbanding format binari seperti GLB atau STL binari."
       ]
     }
   ],

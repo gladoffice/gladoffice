@@ -38,7 +38,7 @@
       "h2": "MOV di GladOffice",
       "paragraphs": [
         "[Aplikasi Video](apps/video) membuka MOV dan memutarnya dengan pemutar browser. Pemutaran bergantung pada codec: MOV yang tidak dapat didekode menampilkan \"Video ini tidak dapat diputar di browser ini\".",
-        "Jika dapat diputar, kamu dapat menyimpannya sebagai MP4, WebM, atau GIF animasi. Menyimpan seluruh video sebagai MP4 menyalin gambar dan suara tanpa pengodean ulang jika MP4 mendukung codec-nya, seperti H.264, H.265, dan AAC."
+        "Jika dapat diputar, Anda dapat menyimpannya sebagai MP4, WebM, atau GIF animasi. Menyimpan seluruh video sebagai MP4 menyalin gambar dan suara tanpa pengodean ulang jika MP4 mendukung codec-nya, seperti H.264, H.265, dan AAC."
       ]
     }
   ],
@@ -49,7 +49,7 @@
     },
     {
       "app": "audio",
-      "text": "Suara dibuka di aplikasi Audio melalui Berkas › Buka dengan › Audio, jika browser dapat mendekodenya."
+      "text": "Suara dibuka di aplikasi Audio melalui File › Buka dengan › Audio, jika browser dapat mendekodenya."
     }
   ],
   "compare": {
@@ -88,7 +88,7 @@
   },
   "faq": [
     {
-      "q": "Mengapa MOV-ku tidak dapat diputar?",
+      "q": "Mengapa MOV saya tidak dapat diputar?",
       "a": "Browser tidak mendekode codec MOV itu. H.265 (HEVC) dari iPhone hanya diputar jika browser dan perangkat mendukungnya; ProRes jarang dapat diputar di browser. Aplikasi Video tidak dapat mengonversi video yang tidak dapat diputar."
     },
     {

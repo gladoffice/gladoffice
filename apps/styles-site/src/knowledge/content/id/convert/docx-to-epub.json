@@ -1,8 +1,8 @@
 {
   "title": "Ubah Word DOCX ke EPUB gratis, buat buku elektronik | GladOffice",
-  "description": "Jadikan dokumen Word buku EPUB dengan bab, daftar isi, dan sampul di browsermu. Gratis, tanpa unggahan atau akun.",
+  "description": "Jadikan dokumen Word buku EPUB dengan bab, daftar isi, dan sampul di browser Anda. Gratis, tanpa unggahan atau akun.",
   "h1": "Ubah DOCX ke EPUB",
-  "lead": "Buat buku elektronik dari naskah Word. Setiap Judul 1 memulai bab, dan daftar isi dibuat dari judul bagianmu.",
+  "lead": "Buat buku elektronik dari naskah Word. Setiap Judul 1 memulai bab, dan daftar isi dibuat dari judul bagian Anda.",
   "app": "doc",
   "why": {
     "h2": "Mengapa mengubah DOCX ke EPUB",
@@ -10,8 +10,8 @@
   },
   "steps": [
     {
-      "title": "Buka DOCX kamu",
-      "text": "Tekan **Buka Dokumen** di halaman ini, lalu buka `.docx` melalui Berkas › Buka… atau dengan menjatuhkannya ke jendela."
+      "title": "Buka DOCX Anda",
+      "text": "Tekan **Buka Dokumen** di halaman ini, lalu buka `.docx` melalui File › Buka… atau dengan menjatuhkannya ke jendela."
     },
     {
       "title": "Tandai bab",
@@ -19,11 +19,11 @@
     },
     {
       "title": "Ekspor EPUB",
-      "text": "Pilih Berkas › Ekspor › **EPUB (.epub)**, lalu pilih lokasi penyimpanan."
+      "text": "Pilih File › Ekspor › **EPUB (.epub)**, lalu pilih lokasi penyimpanan."
     },
     {
       "title": "Periksa di pembaca",
-      "text": "Buka `.epub` di aplikasi [Buku Elektronik](apps/ebook) GladOffice atau di perangkat pembacamu untuk memeriksa bab dan daftar isi."
+      "text": "Buka `.epub` di aplikasi [Buku Elektronik](apps/ebook) GladOffice atau di perangkat pembaca Anda untuk memeriksa bab dan daftar isi."
     }
   ],
   "kept": [
@@ -48,10 +48,10 @@
       "text": "Halaman, header, footer, dan nomor halaman tidak ada dalam buku yang mengalir ulang; pembaca yang menata halamannya."
     },
     {
-      "text": "Penulis tidak diisi; tambahkan di editor buku elektronik jika tokomu memerlukannya."
+      "text": "Penulis tidak diisi; tambahkan di editor buku elektronik jika toko Anda memerlukannya."
     },
     {
-      "text": "Tautan ke berkas lain di komputermu dihapus; hanya tautan web, surel, dan internal buku yang tetap ada."
+      "text": "Tautan ke berkas lain di komputer Anda dihapus; hanya tautan web, surel, dan internal buku yang tetap ada."
     },
     {
       "text": "Tanpa Judul 1, seluruh dokumen menjadi satu bab."

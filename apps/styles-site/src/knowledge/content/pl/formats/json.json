@@ -54,7 +54,7 @@
     {
       "h2": "Otwieranie JSON jako arkusza",
       "paragraphs": [
-        "Wybierz Plik › Otwórz za pomocą › Arkusz kalkulacyjny, aby zobaczyć listę rekordów JSON jako arkusz. Tablica obiektów, tablica tablic lub obiekt z listą `rows` staje się jednym arkuszem z wierszem nagłówka. Zapis ponownie tworzy JSON. Inny JSON się tam nie otwiera i pokazuje „Ten JSON nie jest tabelą”; nadal otwiera się w Kod i tekst."
+        "Wybierz Plik › Otwórz w edytorze › Arkusz kalkulacyjny, aby zobaczyć listę rekordów JSON jako arkusz. Tablica obiektów, tablica tablic lub obiekt z listą `rows` staje się jednym arkuszem z wierszem nagłówka. Zapis ponownie tworzy JSON. Inny JSON się tam nie otwiera i pokazuje „Ten JSON nie jest tabelą”; nadal otwiera się w Kod i tekst."
       ]
     }
   ],

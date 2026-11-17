@@ -2,7 +2,7 @@
   "title": "Edit PowerPoint gratis di browser, juga offline | GladOffice",
   "description": "Buka, edit, dan presentasikan PPTX, PPT, ODP, Keynote di browser. Catatan pembicara, tampilan penyaji, animasi, ekspor PDF dan video. Tanpa unggah.",
   "h1": "Buat, edit, dan presentasikan slide di browser",
-  "lead": "Buka PowerPoint, OpenDocument, dan Keynote, edit, presentasikan dengan catatanmu, lalu ekspor PDF, gambar, video, atau halaman web.",
+  "lead": "Buka PowerPoint, OpenDocument, dan Keynote, edit, presentasikan dengan catatan Anda, lalu ekspor PDF, gambar, video, atau halaman web.",
   "fan": [
     "key",
     "ppt",
@@ -13,7 +13,7 @@
   "glance": [
     {
       "label": "Mengekspor",
-      "text": "PowerPoint (`.pptx`), handout sebagai berkas Word, PDF, PNG, JPG, video (MP4 atau WebM), GIF animasi, HTML, SVG, dan `.glad`, melalui Berkas › Ekspor desain"
+      "text": "PowerPoint (`.pptx`), handout sebagai berkas Word, PDF, PNG, JPG, video (MP4 atau WebM), GIF animasi, HTML, SVG, dan `.glad`, melalui File › Ekspor desain"
     },
     {
       "label": "Simpan Sebagai",
@@ -25,7 +25,7 @@
     },
     {
       "label": "Templat",
-      "text": "Templat presentasi siap pakai di panel Templat; kartu Presentasi di Beranda menampilkan jumlahnya"
+      "text": "Templat presentasi siap pakai di panel Template; kartu Presentasi di Beranda menampilkan jumlahnya"
     }
   ],
   "features": [
@@ -37,17 +37,17 @@
     {
       "glyph": "panel-left",
       "title": "Daftar slide dan catatan pembicara",
-      "text": "Gambar mini bernomor berada di kiri; seret untuk mengurutkan, menduplikasi, atau menghapus slide. Panel catatan di bawah slide memuat catatan pembicaramu, yang ikut disimpan bersama presentasi."
+      "text": "Gambar mini bernomor berada di kiri; seret untuk mengurutkan, menduplikasi, atau menghapus slide. Panel catatan di bawah slide memuat catatan pembicara Anda, yang ikut disimpan bersama presentasi."
     },
     {
       "glyph": "presentation",
-      "title": "Tampilan penyaji",
-      "text": "Presentasikan menampilkan slide saat ini dan berikutnya, catatanmu, nomor slide, serta waktu berlalu, sementara audiens melihat slide di jendela kedua."
+      "title": "Tampilan Penyaji",
+      "text": "Presentasikan menampilkan slide saat ini dan berikutnya, catatan Anda, nomor slide, serta waktu berlalu, sementara audiens melihat slide di jendela kedua."
     },
     {
       "glyph": "pen-tool",
       "title": "Pena, laser, dan layar kosong",
-      "text": "Saat presentasi, gambar di slide dengan pena, tunjuk dengan penunjuk laser, atau kosongkan layar dengan B atau W. Kamu juga dapat melatih pengaturan waktu dan membuat peragaan slide kustom."
+      "text": "Saat presentasi, gambar di slide dengan pena, tunjuk dengan penunjuk laser, atau kosongkan layar dengan B atau W. Anda juga dapat melatih pengaturan waktu dan membuat peragaan slide kustom."
     },
     {
       "glyph": "sparkles",
@@ -62,7 +62,7 @@
     {
       "glyph": "layout-template",
       "title": "Master Slide dan tata letak",
-      "text": "Tampilan › Master Slide mengedit master dan tata letaknya, lalu slide mengikutinya. Simpan sebagai templat menyimpan tampilan presentasi di Templat saya."
+      "text": "Tampilan › Master Slide mengedit master dan tata letaknya, lalu slide mengikutinya. Simpan sebagai template menyimpan tampilan presentasi di Template saya."
     },
     {
       "glyph": "film",
@@ -101,7 +101,7 @@
     {
       "h2": "Menyimpan dan mengekspor",
       "paragraphs": [
-        "Presentasi baru disimpan sebagai `.glad`, format GladOffice yang mempertahankan semua kemampuan editor. Presentasi yang dibuka dari PowerPoint disimpan sebagai PowerPoint. Kamu selalu dapat mengekspor format lainnya: PowerPoint melalui Berkas › Ekspor desain, atau **Berkas proyek** untuk `.glad`.",
+        "Presentasi baru disimpan sebagai `.glad`, format GladOffice yang mempertahankan semua kemampuan editor. Presentasi yang dibuka dari PowerPoint disimpan sebagai PowerPoint. Anda selalu dapat mengekspor format lainnya: PowerPoint melalui File › Ekspor desain, atau **File proyek** untuk `.glad`.",
         "Beberapa hal hanya tersedia dalam `.glad`: misalnya ketebalan font selain reguler dan tebal, serta animasi mesin tik yang menjadi animasi sapuan di PowerPoint. Ekspor memberi tahu jumlah elemen yang tidak dapat ditulis."
       ]
     }

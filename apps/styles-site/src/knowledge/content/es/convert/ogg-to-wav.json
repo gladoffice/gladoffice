@@ -15,7 +15,7 @@
     },
     {
       "title": "Guarda como WAV",
-      "text": "Elige Archivo › Guardar como, selecciona **Audio WAV, 16 bits (.wav)** en Tipo y guarda."
+      "text": "Elige Archivo › Guardar como…, selecciona **Audio WAV, 16 bits (.wav)** en Guardar como tipo y guarda."
     }
   ],
   "kept": [
@@ -44,7 +44,7 @@
     {
       "h2": "Vorbis y Opus",
       "paragraphs": [
-        "Audio lee qué códec contiene un `.ogg` y lo abre con la frecuencia correcta: Vorbis a su propia frecuencia, como 44.1 kHz, y Opus a 48 kHz. Ambos se abren si tu navegador los descodifica; si no, la pestaña indica «Este navegador no puede descodificar» junto al nombre."
+        "Audio lee qué códec contiene un `.ogg` y lo abre con la frecuencia correcta: Vorbis a su propia frecuencia, como 44.1 kHz, y Opus a 48 kHz. Ambos se abren si tu navegador los descodifica; si no, la pestaña indica «Este navegador no puede decodificar» junto al nombre."
       ]
     }
   ],

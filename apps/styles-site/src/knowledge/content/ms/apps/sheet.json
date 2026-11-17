@@ -32,7 +32,7 @@
     {
       "glyph": "sigma",
       "title": "Formula yang dikira semula",
-      "text": "Taip formula seperti dalam Excel, termasuk tatasusunan dinamik seperti FILTER, SORT dan UNIQUE. Tab Formula mempunyai Sisipkan Fungsi, AutoJumlah, Pengurus Nama, Jejak Dahuluan, Jejak Tanggungan dan Tetingkap Pantau."
+      "text": "Taip formula seperti dalam Excel, termasuk tatasusunan dinamik seperti FILTER, SORT dan UNIQUE. Tab Formula mempunyai Sisipkan Fungsi, AutoJumlah, Pengurus Nama, Jejak Preseden, Jejak Tanggungan dan Tetingkap Pemerhati."
     },
     {
       "glyph": "chart-column",
@@ -47,12 +47,12 @@
     {
       "glyph": "paintbrush",
       "title": "Pemformatan seperti Excel",
-      "text": "Format nombor, gaya sel, sempadan, isian, sel digabungkan, Pelukis Format dan Pemformatan Bersyarat. Format Sel mempunyai tab yang sama seperti Excel: Nombor, Penjajaran, Fon, Sempadan, Isian dan Perlindungan."
+      "text": "Format nombor, gaya sel, sempadan, isian, sel digabungkan, Penyalin Format dan Pemformatan Bersyarat. Format Sel mempunyai tab yang sama seperti Excel: Nombor, Penjajaran, Fon, Sempadan, Isian dan Perlindungan."
     },
     {
       "glyph": "funnel",
       "title": "Isih, tapis dan bersihkan data",
-      "text": "Tab Data mempunyai Isih, Isihan Tersuai, Tapis, Buang Pendua, Teks ke Lajur, Isian Kilat, Pengesahan Data, Satukan, Subjumlah dan Carian Matlamat."
+      "text": "Tab Data mempunyai Isih, Isihan Tersuai…, Penapis, Alih Keluar Pendua, Teks ke Lajur, Isian Kilat, Pengesahihan Data, Satukan, Subjumlah dan Cari Matlamat."
     },
     {
       "glyph": "file-spreadsheet",
@@ -67,12 +67,12 @@
     {
       "glyph": "printer",
       "title": "Cetak dan eksport PDF",
-      "text": "Tetapkan kawasan cetakan, tajuk cetakan, margin, saiz kertas dan Skala untuk Muat pada tab Tataletak Halaman. PDF mempunyai teks sebenar yang boleh dipilih dalam fon helaian."
+      "text": "Tetapkan kawasan cetakan, tajuk cetakan, jidar, saiz kertas dan Skala agar Muat pada tab Susun Atur Halaman. PDF mempunyai teks sebenar yang boleh dipilih dalam fon helaian."
     },
     {
       "glyph": "lock-keyhole",
       "title": "Lindungi helaian dan buku kerja",
-      "text": "Lindungi Helaian, Lindungi Buku Kerja dan Benarkan Julat Suntingan berada pada tab Semak, bersama nota dan komen."
+      "text": "Lindungi Helaian, Lindungi Buku Kerja dan Benarkan Edit Julat berada pada tab Semakan, bersama nota dan komen."
     },
     {
       "glyph": "file-cog",
@@ -81,8 +81,8 @@
     },
     {
       "glyph": "sparkles",
-      "title": "Semak AI, Analisis AI dan Terjemah",
-      "text": "Selepas anda menambah penyedia AI, Semak AI dan Analisis AI muncul pada tab Utama dan Terjemah pada tab Semak."
+      "title": "Semakan AI, Analisis AI dan Terjemah",
+      "text": "Selepas anda menambah penyedia AI, Semakan AI dan Analisis AI muncul pada tab Laman Utama dan Terjemah pada tab Semakan."
     },
     {
       "glyph": "image-off",
@@ -124,7 +124,7 @@
     },
     {
       "q": "Bolehkah saya mengeksport setiap helaian kepada satu PDF?",
-      "a": "Eksport setiap helaian, kemudian gabungkan fail dengan Gabungkan fail dalam [aplikasi PDF](apps/pdf)."
+      "a": "Eksport setiap helaian, kemudian gabungkan fail dengan Gabung fail dalam [aplikasi PDF](apps/pdf)."
     },
     {
       "q": "Bolehkah saya melihat fail CSV sebagai teks biasa?",

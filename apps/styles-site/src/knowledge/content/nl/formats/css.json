@@ -35,7 +35,7 @@
       ]
     },
     {
-      "h2": "Wat Code & tekst met CSS doet",
+      "h2": "Wat Code en tekst met CSS doet",
       "list": [
         {
           "text": "Markeert selectors, eigenschappen, waarden en opmerkingen en sluit haken en aanhalingstekens terwijl je typt."
@@ -61,14 +61,14 @@
   "faq": [
     {
       "q": "Kan ik zien hoe de stijlen eruitzien?",
-      "a": "Zet de CSS in een `<style>`-element van een HTML-bestand of open de HTML-pagina die die gebruikt: Code & tekst toont HTML met inline-stijlen in het voorbeeld. Een apart `.css`-bestand waarnaar een `<link>` verwijst, wordt niet geladen."
+      "a": "Zet de CSS in een `<style>`-element van een HTML-bestand of open de HTML-pagina die die gebruikt: Code en tekst toont HTML met inline-stijlen in het voorbeeld. Een apart `.css`-bestand waarnaar een `<link>` verwijst, wordt niet geladen."
     },
     {
       "q": "Waarom ontbreken de lettertypen en achtergrondafbeeldingen van mijn CSS in het voorbeeld?",
       "a": "Het voorbeeld laadt niets uit andere bestanden of van andere sites, dus `url()`-waarden en `@import`-regels die een ander bestand benoemen worden verwijderd. Waarden die inline als `data:`-adressen zijn opgeslagen, werken wel."
     },
     {
-      "q": "Controleert Code & tekst mijn CSS op fouten?",
+      "q": "Controleert Code en tekst mijn CSS op fouten?",
       "a": "Nee. Het markeert de syntaxis en koppelt haken, maar heeft geen linter of formatter."
     }
   ],

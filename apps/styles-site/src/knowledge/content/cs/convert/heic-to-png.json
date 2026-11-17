@@ -1,25 +1,25 @@
 {
   "title": "HEIC na PNG zdarma, bez nahrávání | GladOffice",
-  "description": "Převeď HEIC z iPhone na bezeztrátové PNG na vlastním zařízení. Zdarma, bez nahrávání a účtu. Orientace se použije, údaje polohy vynechají. Postup.",
+  "description": "Převeďte HEIC z iPhone na bezeztrátové PNG na vlastním zařízení. Zdarma, bez nahrávání a účtu. Orientace se použije, údaje polohy vynechají. Postup.",
   "h1": "Převod HEIC na PNG",
-  "lead": "Převeď fotografie HEIC z iPhone na PNG bez další ztráty kvality.",
+  "lead": "Převeďte fotografie HEIC z iPhone na PNG bez další ztráty kvality.",
   "app": "image",
   "why": {
     "h2": "Proč převádět HEIC na PNG",
-    "text": "Mnoho webů, programů Windows a starších aplikací HEIC nepřijímá. PNG se otevře téměř všude a je bezeztrátový, takže při ukládání, úpravách a opětovném ukládání nic dalšího neztratí. PNG zvol pro další práci; JPG pro malý soubor."
+    "text": "Mnoho webů, programů Windows a starších aplikací HEIC nepřijímá. PNG se otevře téměř všude a je bezeztrátový, takže při ukládání, úpravách a opětovném ukládání nic dalšího neztratí. PNG zvolte pro další práci; JPG pro malý soubor."
   },
   "steps": [
     {
-      "title": "Otevři fotografii",
-      "text": "Stiskni **Otevřít Obrázek** na této stránce, zvol Soubor › Otevřít… a vyber `.heic` či `.heif`. Název karty hned končí `.png`, protože aplikace Obrázek HEIC otevírá, ale nezapisuje."
+      "title": "Otevřete fotografii",
+      "text": "Stiskněte **Otevřít Obrázek** na této stránce, zvolte Soubor › Otevřít… a vyberte `.heic` či `.heif`. Název karty hned končí `.png`, protože aplikace Obrázek HEIC otevírá, ale nezapisuje."
     },
     {
-      "title": "Ulož soubor",
-      "text": "Zvol Soubor › Uložit. HEIC otevřený v aplikaci Obrázek se ukládá jako PNG. Stejně funguje Soubor › Uložit jako… s **Obrázek PNG (.png)** v **Uložit jako typ**."
+      "title": "Uložte soubor",
+      "text": "Zvolte Soubor › Uložit. HEIC otevřený v aplikaci Obrázek se ukládá jako PNG. Stejně funguje Soubor › Uložit jako… s **Obrázek PNG (.png)** v **Uložit jako typ**."
     },
     {
-      "title": "Vyber umístění",
-      "text": "Pokud prohlížeč umožňuje GladOffice zapisovat soubory, vybereš místo a název. Jinak se PNG stáhne."
+      "title": "Vyberte umístění",
+      "text": "Pokud prohlížeč umožňuje GladOffice zapisovat soubory, vyberete místo a název. Jinak se PNG stáhne."
     }
   ],
   "kept": [
@@ -60,7 +60,7 @@
     {
       "h2": "Které prohlížeče otevřou HEIC",
       "paragraphs": [
-        "Safari otevře HEIC samo. Chrome a Edge na Windows a macOS jej dekódují přes systémovou podporu HEVC, kterou používá vlastní čtečka HEIF v GladOffice. Firefox a většina prohlížečů Linux nemají dekodér HEVC. Fotografie se tam neotevře a aplikace hlásí: „Tento prohlížeč neumí otevřít obrázky HEIC. Otevři obrázek v Safari nebo v Chrome či Edge na Windows nebo macOS.“",
+        "Safari otevře HEIC samo. Chrome a Edge na Windows a macOS jej dekódují přes systémovou podporu HEVC, kterou používá vlastní čtečka HEIF v GladOffice. Firefox a většina prohlížečů Linux nemají dekodér HEVC. Fotografie se tam neotevře a aplikace hlásí: „Tento prohlížeč neumí otevřít obrázky HEIC. Otevřete obrázek v Safari nebo v Chrome či Edge na Windows nebo macOS.“",
         "GladOffice nedodává vlastní dekodér HEVC, takže HEIC neotevře tam, kde to neumí prohlížeč."
       ]
     }
@@ -68,7 +68,7 @@
   "faq": [
     {
       "q": "Vznikne z fotografie iPhone průhledné PNG?",
-      "a": "Ne. Fotografie z fotoaparátu nemá průhledné oblasti, takže PNG je zcela neprůhledné. Před uložením můžeš části vymazat nástroji aplikace Obrázek."
+      "a": "Ne. Fotografie z fotoaparátu nemá průhledné oblasti, takže PNG je zcela neprůhledné. Před uložením můžete části vymazat nástroji aplikace Obrázek."
     }
   ],
   "related": [

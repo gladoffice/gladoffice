@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Buka CSV",
-      "text": "Tekan **Buka Spreadsheet** di halaman ini, lalu pilih Berkas › Buka… atau jatuhkan berkas `.csv` ke jendela."
+      "text": "Tekan **Buka Spreadsheet** di halaman ini, lalu pilih File › Buka… atau jatuhkan berkas `.csv` ke jendela."
     },
     {
       "title": "Tampilkan kisi",
@@ -23,7 +23,7 @@
     },
     {
       "title": "Ekspor PDF",
-      "text": "Pilih Berkas › Ekspor PDF… lalu pilih lokasi penyimpanan."
+      "text": "Pilih File › Ekspor PDF… lalu pilih lokasi penyimpanan."
     }
   ],
   "kept": [
@@ -55,7 +55,7 @@
     },
     {
       "q": "Bisakah saya menggabungkan beberapa CSV menjadi satu PDF?",
-      "a": "Ya. Di [aplikasi PDF](apps/pdf), pilih Gabungkan berkas dan tambahkan berkas CSV; masing-masing dikonversi dengan ekspor yang sama."
+      "a": "Ya. Di [aplikasi PDF](apps/pdf), pilih Gabung file dan tambahkan berkas CSV; masing-masing dikonversi dengan ekspor yang sama."
     }
   ],
   "related": [

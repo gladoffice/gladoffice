@@ -1,8 +1,8 @@
 {
   "title": "XLSX kostenlos im Browser in CSV umwandeln | GladOffice",
-  "description": "Exportiere ein Excel-Blatt auf deinem Gerät als CSV. UTF-8, das Excel wieder liest, Werte wie angezeigt, ohne Upload oder Konto. Anleitung und Grenzen.",
+  "description": "Exportieren Sie ein Excel-Blatt lokal als CSV. UTF-8, das Excel wieder liest, Werte wie angezeigt, ohne Upload oder Konto. Anleitung und Grenzen.",
   "h1": "XLSX in CSV umwandeln",
-  "lead": "Wandle ein Blatt einer Excel-Arbeitsmappe in eine CSV-Datei um, die Datenbanken, Versandwerkzeuge und Skripte importieren können.",
+  "lead": "Wandeln Sie ein Blatt einer Excel-Arbeitsmappe in eine CSV-Datei um, die Datenbanken, Versandwerkzeuge und Skripte importieren können.",
   "app": "sheet",
   "why": {
     "h2": "Warum XLSX in CSV umwandeln?",
@@ -10,16 +10,16 @@
   },
   "steps": [
     {
-      "title": "Deine Arbeitsmappe öffnen",
-      "text": "Drücke auf dieser Seite **Tabellenkalkulation öffnen**, wähle Datei › Öffnen… oder ziehe die `.xlsx`-Datei in das Fenster."
+      "title": "Ihre Arbeitsmappe öffnen",
+      "text": "Drücken Sie auf dieser Seite **Tabelle öffnen**, wählen Sie Datei › Öffnen… oder ziehen Sie die `.xlsx`-Datei in das Fenster."
     },
     {
       "title": "Das Blatt wählen",
-      "text": "Klicke auf den Tab des gewünschten Blatts. Eine CSV-Datei enthält ein Blatt; der Export verwendet das aktive."
+      "text": "Klicken Sie auf den Tab des gewünschten Blatts. Eine CSV-Datei enthält ein Blatt; der Export verwendet das aktive."
     },
     {
       "title": "CSV exportieren",
-      "text": "Wähle Datei › CSV exportieren… und den Speicherort für `<workbook name>.csv`. Die Arbeitsmappe bleibt als `.xlsx` geöffnet."
+      "text": "Wählen Sie Datei › CSV exportieren… und den Speicherort für `<workbook name>.csv`. Die Arbeitsmappe bleibt als `.xlsx` geöffnet."
     }
   ],
   "kept": [
@@ -55,9 +55,9 @@
   ],
   "sections": [
     {
-      "h2": "CSV exportieren oder Speichern unter",
+      "h2": "CSV exportieren oder Speichern unter…",
       "paragraphs": [
-        "Datei › CSV exportieren… schreibt eine Kopie und lässt deine `.xlsx` geöffnet, damit du an der Arbeitsmappe weiterarbeiten kannst. Es fragt nicht zuerst wegen verlorener Formeln nach, da der Menüpunkt bereits CSV nennt.",
+        "Datei › CSV exportieren… schreibt eine Kopie und lässt Ihre `.xlsx` geöffnet, damit Sie an der Arbeitsmappe weiterarbeiten können. Es fragt nicht zuerst wegen verlorener Formeln nach, da der Menüpunkt bereits CSV nennt.",
         "Eine als `.csv` geöffnete Datei verhält sich anders: Speichern schreibt wieder CSV, und die App warnt, wenn die Arbeitsmappe inzwischen mehr als Werte enthält. Siehe [CSV in XLSX](convert/csv-to-xlsx)."
       ]
     }
@@ -65,15 +65,15 @@
   "faq": [
     {
       "q": "Kann ich eine CSV mit Semikolons statt Kommas erhalten?",
-      "a": "CSV exportieren verwendet immer Kommas. In Programmen, die Semikolons erwarten, lässt sich das Trennzeichen meist beim Import angeben. Wenn Tabulatoren passen, verwende stattdessen Datei › TSV exportieren…."
+      "a": "CSV exportieren verwendet immer Kommas. In Programmen, die Semikolons erwarten, lässt sich das Trennzeichen meist beim Import angeben. Wenn Tabulatoren passen, verwenden Sie stattdessen Datei › TSV exportieren…."
     },
     {
       "q": "Warum sehen meine Datumswerte oder Zahlen in der CSV anders aus?",
-      "a": "Sie sollten wie auf dem Bildschirm aussehen, da der Export den angezeigten Text schreibt. Ein als `1,234.50` angezeigter Wert wird als `\"1,234.50\"` geschrieben. Stelle zuerst ein einfaches Zahlenformat ein, wenn das andere Programm rohe Zahlen benötigt."
+      "a": "Sie sollten wie auf dem Bildschirm aussehen, da der Export den angezeigten Text schreibt. Ein als `1,234.50` angezeigter Wert wird als `\"1,234.50\"` geschrieben. Stellen Sie zuerst ein einfaches Zahlenformat ein, wenn das andere Programm rohe Zahlen benötigt."
     },
     {
       "q": "Warum ist CSV exportieren bei einer großen Arbeitsmappe noch nicht bereit?",
-      "a": "Eine große Arbeitsmappe lädt ihre Zeilen im Hintergrund. Der Export wartet, bis die ganze Arbeitsmappe geladen ist, und informiert dich, wenn du es früher versuchst."
+      "a": "Eine große Arbeitsmappe lädt ihre Zeilen im Hintergrund. Der Export wartet, bis die ganze Arbeitsmappe geladen ist, und informiert, wenn Sie es früher versuchen."
     }
   ],
   "related": [

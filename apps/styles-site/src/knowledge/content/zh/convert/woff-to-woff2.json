@@ -1,6 +1,6 @@
 {
   "title": "免费将WOFF转为WOFF2，更新旧网页字体 | GladOffice",
-  "description": "在浏览器中将WOFF网页字体转为WOFF2：从zlib解压各表，再用Brotli打包。免费，无需上传或账号，支持离线。",
+  "description": "在浏览器中将WOFF网页字体转为WOFF2：从zlib解压各表，再用Brotli打包。免费，无需上传或注册账号，支持离线。",
   "h1": "将WOFF转为WOFF2",
   "lead": "将旧网页字体转为当前浏览器首选格式。字体先解包再重新打包，每个表均保持不变。",
   "app": "font",
@@ -15,7 +15,7 @@
     },
     {
       "title": "另存为WOFF2",
-      "text": "选择文件 › 另存为，选择**网页字体（.woff2）**，再选择保存位置。WOFF2写入器此时才加载。"
+      "text": "选择文件 › 另存为，选择**网页字体(.woff2)**，再选择保存位置。WOFF2写入器此时才加载。"
     }
   ],
   "kept": [
@@ -26,7 +26,7 @@
       "text": "字体原有的TrueType或CFF轮廓。"
     },
     {
-      "text": "字体名称，因此指定字体族的`@font-face`规则仍有效。"
+      "text": "字体名称，因此指定字体系列的`@font-face`规则仍有效。"
     }
   ],
   "changes": [

@@ -92,11 +92,11 @@
   "faq": [
     {
       "q": "¿Puedo abrir un EML en un editor de texto?",
-      "a": "Sí, es texto sin formato, pero el HTML y los adjuntos aparecen como bloques codificados difíciles de leer. Correo los descodifica."
+      "a": "Sí, es texto sin formato, pero el HTML y los adjuntos aparecen como bloques codificados difíciles de leer. Correo electrónico los descodifica."
     },
     {
       "q": "¿Cómo extraigo los adjuntos de un EML?",
-      "a": "Abre el mensaje en Correo. Cada adjunto tiene un botón **Guardar** y uno **Abrir** si GladOffice puede abrir su formato."
+      "a": "Abre el mensaje en Correo electrónico. Cada adjunto tiene un botón **Guardar** y uno **Abrir** si GladOffice puede abrir su formato."
     }
   ],
   "related": [

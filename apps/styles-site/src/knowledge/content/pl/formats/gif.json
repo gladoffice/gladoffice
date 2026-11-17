@@ -55,7 +55,7 @@
     {
       "h2": "Co aplikacja Obraz robi z GIF",
       "paragraphs": [
-        "Nieruchomy GIF otwiera się jako jeden obraz. Animowany GIF otwiera się z jedną warstwą na klatkę, pierwszą na dole; każda warstwa to cały obraz w wyglądzie danej klatki. Opóźnienia klatek i liczba powtórzeń nie są zachowywane. Plik › Eksportuj klatki… zapisuje warstwy jako `frame-001.png`, `frame-002.png` itd. w jednym ZIP.",
+        "Nieruchomy GIF otwiera się jako jeden obraz. Animowany GIF otwiera się z jedną warstwą na klatkę, pierwszą na dole; każda warstwa to cały obraz w wyglądzie danej klatki. Opóźnienia klatek i liczba powtórzeń nie są zachowywane. Plik › Eksportuj warstwy jako obrazy… zapisuje warstwy jako `frame-001.png`, `frame-002.png` itd. w jednym ZIP.",
         "Zapis jako GIF zamienia warstwy w klatki. Jedna widoczna warstwa daje nieruchomy obraz. Kilka widocznych warstw daje animację, po jednej klatce na warstwę od dołu, każdą rysowaną na poprzednich, co 100 ms, zapętloną bez końca. Każda klatka otrzymuje własną paletę do 256 kolorów, a przezroczystość każdego piksela jest włączona lub wyłączona."
       ]
     }

@@ -6,21 +6,21 @@
   "app": "calendar",
   "why": {
     "h2": "Alasan mengonversi VCF ke Excel",
-    "text": "Dalam buku kerja, kamu dapat meninjau seluruh buku alamat sekaligus, mencari duplikat, menambahkan kolom, dan membagikan daftar kepada orang yang tidak menggunakan program kontakmu."
+    "text": "Dalam buku kerja, Anda dapat meninjau seluruh buku alamat sekaligus, mencari duplikat, menambahkan kolom, dan membagikan daftar kepada orang yang tidak menggunakan program kontak Anda."
   },
   "steps": [
     {
-      "title": "Buka VCF kamu",
-      "text": "Tekan **Buka Kalender & Kontak** di halaman ini, lalu pilih berkas `.vcf` yang diekspor dari ponsel atau program kontakmu."
+      "title": "Buka VCF Anda",
+      "text": "Tekan **Buka Kalender & kontak** di halaman ini, lalu pilih berkas `.vcf` yang diekspor dari ponsel atau program kontak Anda."
     },
     {
       "title": "Simpan sebagai XLSX",
-      "text": "Pilih Berkas › Simpan Sebagai, pilih **Buku Kerja Excel (.xlsx)**, lalu pilih lokasi penyimpanan."
+      "text": "Pilih File › Simpan Sebagai…, pilih **Buku Kerja Excel (.xlsx)**, lalu pilih lokasi penyimpanan."
     }
   ],
   "kept": [
     {
-      "text": "Satu lembar bernama Kontak, dalam bahasa antarmukamu, dengan satu baris per kartu."
+      "text": "Satu lembar bernama Kontak, dalam bahasa antarmuka Anda, dengan satu baris per kartu."
     },
     {
       "text": "Kolom Nama, Organisasi, Jabatan, Telepon, Surel, Alamat, Ulang Tahun, dan Catatan, dengan baris judul kolom tebal."

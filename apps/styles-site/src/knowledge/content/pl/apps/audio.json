@@ -13,7 +13,7 @@
   "glance": [
     {
       "label": "Otwiera dźwięk z wideo",
-      "text": "Dźwięk pliku `mp4`, `webm`, `mov` lub `m4v` przez Plik › Otwórz za pomocą › Audio"
+      "text": "Dźwięk pliku `mp4`, `webm`, `mov` lub `m4v` przez Plik › Otwórz w edytorze › Audio"
     },
     {
       "label": "Nowy dokument",
@@ -28,7 +28,7 @@
     {
       "glyph": "scissors",
       "title": "Wycinanie, kopiowanie, wklejanie i przycinanie",
-      "text": "Przeciągnij po ścieżce, aby zaznaczyć przedział czasu. Działają na nim Wytnij, Kopiuj, Wklej, Usuń, Przytnij (zostaw tylko zaznaczenie), Podziel w miejscu kursora i Wycisz, a każdą zmianę można cofnąć."
+      "text": "Przeciągnij po ścieżce, aby zaznaczyć przedział czasu. Polecenia Wytnij, Kopiuj, Wklej, Usuń, Przytnij (zostaw tylko zaznaczenie), Podziel (w miejscu kursora) i Cisza działają na tym zaznaczeniu, a każdą zmianę można cofnąć."
     },
     {
       "glyph": "audio-lines",
@@ -38,16 +38,16 @@
     {
       "glyph": "sliders-horizontal",
       "title": "Efekty z odsłuchem",
-      "text": "Wzmocnienie, Normalizuj, Narastanie, Zanikanie, pięciopasmowy korektor i Odwróć działają na zaznaczeniu lub całej ścieżce. Każdy efekt ma przycisk Odsłuch i stanowi jeden krok cofania."
+      "text": "Wzmocnienie, Normalizuj, Wejście, Wyjście, EQ z pięcioma pasmami i Odwróć działają na zaznaczeniu lub całej ścieżce. Każdy efekt ma przycisk Podgląd i stanowi jeden krok cofania."
     },
     {
       "glyph": "volume-2",
-      "title": "Wyrównanie głośności",
+      "title": "Dopasowanie głośności",
       "text": "Doprowadź nagranie do docelowej głośności w LUFS, od -36 do -6, mierzonej z bramkowaniem ITU-R BS.1770. Domyślny cel to -16 LUFS."
     },
     {
       "glyph": "eraser",
-      "title": "Redukcja szumu",
+      "title": "Redukcja szumów",
       "text": "Zaznacz fragment, w którym słychać tylko szum tła, pobierz z niego profil szumu, a następnie zredukuj ten szum w całym nagraniu o 6 do 48 dB."
     },
     {
@@ -58,12 +58,12 @@
     {
       "glyph": "mic",
       "title": "Nagrywanie z mikrofonu",
-      "text": "Nagraj dodaje nową ścieżkę w miejscu kursora i pokazuje miernik poziomu podczas nagrywania. Przeglądarka prosi o mikrofon dopiero po naciśnięciu Nagraj."
+      "text": "Nagrywaj dodaje nową ścieżkę w miejscu kursora i pokazuje miernik poziomu podczas nagrywania. Przeglądarka prosi o dostęp do mikrofonu dopiero po naciśnięciu Nagrywaj."
     },
     {
       "glyph": "layers",
       "title": "Ścieżki i automatyczne ściszanie",
-      "text": "Dodawaj ścieżki, importuj dźwięk na ścieżkę i ustawiaj jej głośność, wyciszenie oraz solo. Automatyczne ściszanie obniża głośność innych ścieżek podczas głosu; ma regulację poziomu, czasu ataku i powrotu."
+      "text": "Dodawaj ścieżki, importuj dźwięk na ścieżkę i ustawiaj jej głośność, wyciszenie oraz solo. Automatyczne ściszanie obniża głośność innych ścieżek, gdy słychać ścieżkę głosową; możesz ustawić jego wielkość oraz czas narastania i zanikania."
     },
     {
       "glyph": "combine",
@@ -73,7 +73,7 @@
     {
       "glyph": "arrow-right-left",
       "title": "Konwersja między formatami",
-      "text": "Otwórz plik i wybierz Plik › Zapisz jako, aby zapisać go jako WAV, FLAC, MP3, M4A lub Ogg Opus."
+      "text": "Otwórz plik i wybierz Plik › Zapisz jako…, aby zapisać go jako WAV, FLAC, MP3, M4A lub Ogg Opus."
     }
   ],
   "sections": [
@@ -106,7 +106,7 @@
     {
       "h2": "Obsługa w przeglądarkach",
       "paragraphs": [
-        "Aplikacja Audio otwiera plik dekoderem przeglądarki, z wyjątkiem WAV, który odczytuje samodzielnie. Plik, którego przeglądarka nie umie zdekodować, wyświetla komunikat „Ta przeglądarka nie potrafi zdekodować” z nazwą pliku.",
+        "Aplikacja Audio otwiera plik dekoderem przeglądarki, z wyjątkiem WAV, który odczytuje samodzielnie. Jeśli przeglądarka nie może zdekodować pliku, pojawia się komunikat „Ta przeglądarka nie może zdekodować pliku” z nazwą pliku.",
         "M4A i Ogg Opus są zapisywane koderem audio WebCodecs przeglądarki. Jeśli formatu nie można zapisać, np. M4A w Firefox, nie ma go na liście Zapisz jako; WAV, FLAC i MP3 pozostają dostępne."
       ]
     }

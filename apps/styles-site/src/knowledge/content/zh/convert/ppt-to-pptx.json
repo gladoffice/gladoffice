@@ -6,7 +6,7 @@
   "app": "slides",
   "why": {
     "h2": "为什么将PPT转为PPTX",
-    "text": "PPTX自2007年起成为PowerPoint格式，是大多数幻灯片App都能良好读取的开放标准。新版PowerPoint只能以兼容模式打开PPT，无法使用新功能。"
+    "text": "PPTX自2007年起成为PowerPoint格式，是大多数幻灯片应用都能良好读取的开放标准。新版PowerPoint只能以兼容模式打开PPT，无法使用新功能。"
   },
   "steps": [
     {

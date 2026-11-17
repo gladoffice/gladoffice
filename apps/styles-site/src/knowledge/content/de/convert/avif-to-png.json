@@ -1,8 +1,8 @@
 {
   "title": "AVIF kostenlos in PNG umwandeln, mit Transparenz | GladOffice",
-  "description": "Wandle AVIF auf deinem Gerät in verlustfreies PNG um und behalte den transparenten Hintergrund. Kostenlos, ohne Konto. Browserunterstützung, HDR und Änderungen.",
+  "description": "Wandeln Sie AVIF lokal in verlustfreies PNG um und behalten Sie den transparenten Hintergrund. Kostenlos, ohne Konto. Browserunterstützung, HDR und Änderungen.",
   "h1": "AVIF in PNG umwandeln",
-  "lead": "Wandle ein AVIF-Bild in ein PNG um, das seine Transparenz behält und sich fast überall öffnen lässt.",
+  "lead": "Wandeln Sie ein AVIF-Bild in ein PNG um, das seine Transparenz behält und sich fast überall öffnen lässt.",
   "app": "image",
   "why": {
     "h2": "Warum AVIF in PNG umwandeln",
@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "AVIF-Datei öffnen",
-      "text": "Klicke hier auf **Bild öffnen**, wähle dann Datei › Öffnen… und die `.avif`-Datei. Transparente Bereiche erscheinen als Schachbrett."
+      "text": "Klicken Sie hier auf **Bild öffnen**, wählen Sie dann Datei › Öffnen… und die `.avif`-Datei. Transparente Bereiche erscheinen als Schachbrett."
     },
     {
       "title": "Als PNG speichern",
-      "text": "Wähle Datei › Speichern unter…, unter **Dateityp** **PNG-Bild (.png)** und den Speicherort."
+      "text": "Wählen Sie Datei › Speichern unter…, unter **Dateityp** **PNG-Bild (.png)** und den Speicherort."
     }
   ],
   "kept": [
@@ -23,7 +23,7 @@
       "text": "Transparenz einschließlich weicher Kanten."
     },
     {
-      "text": "Jedes Pixel, wie es dein Browser decodiert, ohne weiteren Verlust."
+      "text": "Jedes Pixel, wie es Ihr Browser decodiert, ohne weiteren Verlust."
     }
   ],
   "changes": [
@@ -42,9 +42,9 @@
   ],
   "sections": [
     {
-      "h2": "Wenn dein Browser AVIF nicht öffnet",
+      "h2": "Wenn Ihr Browser AVIF nicht öffnet",
       "paragraphs": [
-        "Die Bild-App verwendet den AVIF-Decoder deines Browsers. Aktuelle Chrome-, Edge-, Firefox- und Safari-Versionen haben einen; in älteren Browsern öffnet sich die Datei nicht. GladOffice bringt jedoch einen eigenen AVIF-Encoder mit, sodass das Speichern als AVIF überall funktioniert."
+        "Die Bild-App verwendet den AVIF-Decoder Ihres Browsers. Aktuelle Chrome-, Edge-, Firefox- und Safari-Versionen haben einen; in älteren Browsern öffnet sich die Datei nicht. GladOffice bringt jedoch einen eigenen AVIF-Encoder mit, sodass das Speichern als AVIF überall funktioniert."
       ]
     }
   ],

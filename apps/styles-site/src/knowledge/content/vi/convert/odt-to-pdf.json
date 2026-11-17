@@ -61,7 +61,7 @@
     },
     {
       "q": "Tôi có thể ghép nhiều ODT thành một PDF không?",
-      "a": "Có. Trong [ứng dụng PDF](apps/pdf), chọn Trang đầu › Kết hợp tệp rồi thêm ODT; cũng nhận DOCX, DOC và RTF."
+      "a": "Có. Trong [ứng dụng PDF](apps/pdf), chọn Trang đầu › Gộp tệp rồi thêm ODT; cũng nhận DOCX, DOC và RTF."
     }
   ],
   "related": [

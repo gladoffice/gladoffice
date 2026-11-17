@@ -58,7 +58,7 @@
     {
       "h2": "Qué hace Imagen con JPG",
       "paragraphs": [
-        "Imagen abre JPG con el descodificador del navegador. Archivo › Guardar como JPEG pide calidad de 1 a 100 y muestra el tamaño resultante; empieza en 90. Guardar un JPG conserva la última calidad elegida para él, o 92 si no has elegido ninguna. JPEG no admite transparencia, así que las zonas transparentes se guardan sobre blanco.",
+        "Imagen abre JPG con el descodificador del navegador. Archivo › Guardar como… JPEG pide calidad de 1 a 100 y muestra el tamaño resultante; empieza en 90. Guardar un JPG conserva la última calidad elegida para él, o 92 si no has elegido ninguna. JPEG no admite transparencia, así que las zonas transparentes se guardan sobre blanco.",
         "Al guardar una imagen modificada solo se escriben píxeles: se eliminan datos EXIF como fecha, cámara y ubicación. Si no has modificado la imagen, Guardar conserva el original."
       ]
     }
@@ -130,7 +130,7 @@
     },
     {
       "q": "¿Cómo reduzco un JPG?",
-      "a": "Guárdalo de nuevo como JPEG con menor calidad: el cuadro Calidad muestra el tamaño mientras mueves el deslizador. Imagen › Tamaño de imagen… reduce sus píxeles."
+      "a": "Guárdalo de nuevo como JPEG con menor calidad: el cuadro Calidad muestra el tamaño mientras mueves el deslizador. Imagen › Tamaño de imagen reduce sus píxeles."
     }
   ],
   "related": [

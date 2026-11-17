@@ -2,7 +2,7 @@
   "title": "Ekspor desain situs GladOffice ke HTML dan CSS | GladOffice",
   "description": "Ekspor desain situs atau aplikasi .glad sebagai folder HTML, CSS, font, dan gambar, atau satu berkas HTML. Responsif, tata letak tanpa JavaScript. Gratis.",
   "h1": "Ekspor desain situs sebagai HTML",
-  "lead": "Jadikan situs atau aplikasi yang kamu desain di GladOffice sebagai HTML dan CSS nyata yang bisa ditempatkan di hosting web mana pun.",
+  "lead": "Jadikan situs atau aplikasi yang Anda desain di GladOffice sebagai HTML dan CSS nyata yang bisa ditempatkan di hosting web mana pun.",
   "app": "site",
   "why": {
     "h2": "Mengapa mengekspor desain sebagai HTML",
@@ -10,8 +10,8 @@
   },
   "steps": [
     {
-      "title": "Buka desain kamu",
-      "text": "Tekan **Buka Situs Web & Aplikasi** di halaman ini, lalu pilih Berkas › Buka dan pilih berkas `.glad`. Periksa pada lebar lain dengan pengalih Desktop, Tablet, dan Ponsel di bilah atas."
+      "title": "Buka desain Anda",
+      "text": "Tekan **Buka Situs Web & Aplikasi** di halaman ini, lalu pilih File › Buka… dan pilih berkas `.glad`. Periksa pada lebar lain dengan pengalih Desktop, Tablet, dan Ponsel di bilah atas."
     },
     {
       "title": "Pilih HTML",
@@ -47,7 +47,7 @@
       "text": "**Tata letak persis** mengekspor setiap halaman piksel demi piksel, bukan responsif."
     },
     {
-      "text": "Formulir tidak memiliki pengiriman atau validasi; kamu menghubungkannya sendiri."
+      "text": "Formulir tidak memiliki pengiriman atau validasi; Anda menghubungkannya sendiri."
     }
   ],
   "sections": [
@@ -58,9 +58,9 @@
       ]
     },
     {
-      "h2": "Kode semantik dengan AI kamu sendiri",
+      "h2": "Kode semantik dengan AI Anda sendiri",
       "paragraphs": [
-        "Jika sudah menambahkan penyedia AI, ekspor HTML memiliki **Buat kode semantik**. Fitur ini mengirim deskripsi desain dan gambar halaman pertama ke penyediamu, lalu membuka HTML yang ditulisnya di tab Kode & Teks baru. Tanpa kunci, tombol tidak muncul."
+        "Jika sudah menambahkan penyedia AI, ekspor HTML memiliki **Buat kode semantik**. Fitur ini mengirim deskripsi desain dan gambar halaman pertama ke penyedia Anda, lalu membuka HTML yang ditulisnya di tab Kode & Teks baru. Tanpa kunci, tombol tidak muncul."
       ]
     }
   ],
@@ -79,7 +79,7 @@
     },
     {
       "q": "Apakah video dan peta tertanam berfungsi dalam ekspor?",
-      "a": "Ya. Di situs hasil ekspor, keduanya dimuat dari situsnya sendiri, seperti sematan di web. Di editor, keduanya baru dimuat setelah kamu menekan Pratinjau."
+      "a": "Ya. Di situs hasil ekspor, keduanya dimuat dari situsnya sendiri, seperti sematan di web. Di editor, keduanya baru dimuat setelah Anda menekan Pratinjau."
     }
   ],
   "related": [

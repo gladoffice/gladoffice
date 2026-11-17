@@ -14,8 +14,8 @@
       "text": "Bấm **Mở Bảng tính** trên trang này, rồi chọn Tệp › Mở… hoặc thả `.csv` vào cửa sổ. CSV mở trong ứng dụng Bảng tính, tự nhận diện dấu phân tách và bộ ký tự."
     },
     {
-      "title": "Lưu thành JSON",
-      "text": "Chọn Tệp › Lưu thành… và chọn **JSON (.json)** trong danh sách **Lưu dưới dạng**."
+      "title": "Lưu dưới dạng JSON",
+      "text": "Chọn Tệp › Lưu dưới dạng… và chọn **JSON (.json)** trong danh sách **Loại tệp**."
     },
     {
       "title": "Chọn nơi lưu",
@@ -52,10 +52,10 @@
   ],
   "sections": [
     {
-      "h2": "Cách khác: Mã & Văn bản",
+      "h2": "Cách khác: Mã và văn bản",
       "paragraphs": [
-        "Bạn cũng có thể chuyển trực tiếp văn bản. Chọn Tệp › Mở bằng › Mã & Văn bản, rồi Tệp › Lưu thành… và **JSON (.json)**. Mã & Văn bản còn cung cấp YAML và XML.",
-        "Kết quả khác đôi chút. Mã & Văn bản ghi ô trống thành `null` thay vì bỏ, đọc `true` và `false` thành giá trị boolean JSON. Ứng dụng cần dấu phẩy phân tách và đọc mọi ô giống số thành số, nên mã dài từ 16 chữ số mất các chữ số cuối. Cả hai ứng dụng đều giữ mã có số 0 đầu dưới dạng văn bản."
+        "Bạn cũng có thể chuyển trực tiếp văn bản. Chọn Tệp › Mở bằng › Mã và văn bản, rồi Tệp › Lưu dưới dạng… và **JSON (.json)**. Mã và văn bản còn cung cấp YAML và XML.",
+        "Kết quả khác đôi chút. Mã và văn bản ghi ô trống thành `null` thay vì bỏ, đọc `true` và `false` thành giá trị boolean JSON. Ứng dụng cần dấu phẩy phân tách và đọc mọi ô giống số thành số, nên mã dài từ 16 chữ số mất các chữ số cuối. Cả hai ứng dụng đều giữ mã có số 0 đầu dưới dạng văn bản."
       ]
     }
   ],

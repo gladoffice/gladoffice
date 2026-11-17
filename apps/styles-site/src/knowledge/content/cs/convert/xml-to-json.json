@@ -1,25 +1,25 @@
 {
   "title": "XML do JSON zdarma v prohlížeči, bez nahrávání | GladOffice",
-  "description": "Převeď XML na JSON s atributy jako klíči @name a opakovanými prvky jako poli. Zdarma, bez nahrávání. Přesná pravidla mapování a vynechané části.",
+  "description": "Převeďte XML na JSON s atributy jako klíči @name a opakovanými prvky jako poli. Zdarma, bez nahrávání. Přesná pravidla mapování a vynechané části.",
   "h1": "Převod XML na JSON",
-  "lead": "Převeď XML, datový kanál nebo export na JSON pro skript či webovou aplikaci. Mapování dodržuje pevná pravidla uvedená níže.",
+  "lead": "Převeďte XML, datový kanál nebo export na JSON pro skript či webovou aplikaci. Mapování dodržuje pevná pravidla uvedená níže.",
   "app": "text",
   "why": {
     "h2": "Proč převádět XML na JSON",
-    "text": "Mnoho starších systémů, datových kanálů a exportů vytváří XML, zatímco většina webových API a kódu JavaScriptu pracuje s JSON. Převod tě zbaví nutnosti procházet strom XML v kódu."
+    "text": "Mnoho starších systémů, datových kanálů a exportů vytváří XML, zatímco většina webových API a kódu JavaScriptu pracuje s JSON. Převod vás zbaví nutnosti procházet strom XML v kódu."
   },
   "steps": [
     {
-      "title": "Otevři soubor XML",
-      "text": "Na této stránce stiskni **Otevřít Kód a text**, zvol Soubor › Otevřít… a vyber soubor `.xml`, nebo ho přetáhni do okna."
+      "title": "Otevřete soubor XML",
+      "text": "Na této stránce stiskněte **Otevřít Kód a text**, zvolte Soubor › Otevřít… a vyberte soubor `.xml`, nebo ho přetáhněte do okna."
     },
     {
-      "title": "Ulož jako JSON",
-      "text": "Zvol Soubor › Uložit jako… a v seznamu Uložit jako typ vyber **JSON (.json)**."
+      "title": "Uložte jako JSON",
+      "text": "Zvolte Soubor › Uložit jako… a v seznamu Uložit jako typ vyberte **JSON (.json)**."
     },
     {
-      "title": "Vyber místo uložení",
-      "text": "JSON se zapíše jako nový soubor; karta zůstane na tvém XML."
+      "title": "Vyberte místo uložení",
+      "text": "JSON se zapíše jako nový soubor; karta zůstane na vašem XML."
     }
   ],
   "kept": [

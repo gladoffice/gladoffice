@@ -1,8 +1,8 @@
 {
   "title": "ICS kostenlos in Excel XLSX umwandeln | GladOffice",
-  "description": "Exportiere ICS-Termine in Excel: ein Blatt, fette Überschriften, eine Zeile pro Termin, Uhrzeiten in deiner Zeitzone. Kostenlos, ohne Upload und Konto.",
+  "description": "Exportieren Sie ICS-Termine in Excel: ein Blatt, fette Überschriften, eine Zeile pro Termin, Uhrzeiten in Ihrer Zeitzone. Gratis, ohne Upload oder Konto.",
   "h1": "ICS in Excel umwandeln",
-  "lead": "Wandle eine Kalenderdatei in eine Excel-Arbeitsmappe mit einer Zeile pro Termin um. GladOffice schreibt sie mit einem eigenen kleinen Generator.",
+  "lead": "Wandeln Sie eine Kalenderdatei in eine Excel-Arbeitsmappe mit einer Zeile pro Termin um. GladOffice schreibt sie mit einem eigenen kleinen Generator.",
   "app": "calendar",
   "why": {
     "h2": "Warum ICS in Excel umwandeln",
@@ -11,16 +11,16 @@
   "steps": [
     {
       "title": "ICS öffnen",
-      "text": "Klicke hier auf **Kalender & Kontakte öffnen** und wähle die `.ics`-Datei. Klicke auf einen Termin, um seine Details zu prüfen."
+      "text": "Klicken Sie hier auf **Kalender & Kontakte öffnen** und wählen Sie die `.ics`-Datei. Klicken Sie auf einen Termin, um seine Details zu prüfen."
     },
     {
       "title": "Als XLSX speichern",
-      "text": "Wähle Datei › Speichern unter, **Excel-Arbeitsmappe (.xlsx)** und den Speicherort. Erst jetzt wird der Arbeitsmappengenerator geladen."
+      "text": "Wählen Sie Datei › Speichern unter…, **Excel-Arbeitsmappe (.xlsx)** und den Speicherort. Erst jetzt wird der Arbeitsmappengenerator geladen."
     }
   ],
   "kept": [
     {
-      "text": "Ein Blatt namens Termine in deiner Oberflächensprache, mit einer Zeile pro Termin."
+      "text": "Ein Blatt namens Termine in Ihrer Oberflächensprache, mit einer Zeile pro Termin."
     },
     {
       "text": "Die Spalten Titel, Beginn, Ende, Ganztägig, Ort, Beschreibung und Wiederholung, mit fetter Kopfzeile."
@@ -29,7 +29,7 @@
       "text": "An den Inhalt angepasste Spalten bis zu einer festen Höchstbreite."
     },
     {
-      "text": "Uhrzeiten in deiner Zeitzone, ganztägige Termine als Datum und Wiederholungsregeln in Worten."
+      "text": "Uhrzeiten in Ihrer Zeitzone, ganztägige Termine als Datum und Wiederholungsregeln in Worten."
     },
     {
       "text": "Mehrzeilige Beschreibungen bleiben in einer Zelle."
@@ -49,7 +49,7 @@
   "faq": [
     {
       "q": "Kann ich Termine in Excel nach Datum sortieren?",
-      "a": "Ja. Text im Format `YYYY-MM-DD HH:mm` sortiert sich auch als Klartext chronologisch. Für Datumsberechnungen musst du die Spalte zuerst in Datumswerte umwandeln."
+      "a": "Ja. Text im Format `YYYY-MM-DD HH:mm` sortiert sich auch als Klartext chronologisch. Für Datumsberechnungen müssen Sie die Spalte zuerst in Datumswerte umwandeln."
     }
   ],
   "related": [

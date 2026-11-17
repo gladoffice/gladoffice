@@ -1,6 +1,6 @@
 {
   "title": "Soubor WOFF2: komprimované webové písmo a otevření | GladOffice",
-  "description": "WOFF2 je webové písmo, které prohlížeče načítají nejrychleji: TrueType či OpenType komprimovaný Brotli. Otevři WOFF2 zdarma v prohlížeči a převeď na TTF.",
+  "description": "WOFF2 je webové písmo, které prohlížeče načítají nejrychleji: TrueType či OpenType komprimovaný Brotli. Otevřete WOFF2 zdarma v prohlížeči a převeďte na TTF.",
   "h1": "WOFF2",
   "name": "Web Open Font Format 2.0",
   "lead": "Soubor WOFF2 je písmo TrueType nebo OpenType komprimované Brotli pro web. Dnes ho poskytuje většina webů.",
@@ -31,7 +31,7 @@
       "h2": "Co je soubor WOFF2",
       "paragraphs": [
         "WOFF2 obsahuje stejné písmo jako TTF či OTF, zabalené úsporněji než WOFF. Všechny tabulky jsou v jednom proudu Brotli a tabulky obrysů `glyf` a `loca` se před kompresí obvykle přepisují do úsporné podoby. Prohlížeč oba kroky obrátí a získá funkční písmo.",
-        "WOFF2 čte každý současný prohlížeč. Operační systémy ho neinstalují, takže pro použití písma WOFF2 v počítačovém programu ho převedeš zpět na TTF či OTF."
+        "WOFF2 čte každý současný prohlížeč. Operační systémy ho neinstalují, takže pro použití písma WOFF2 v počítačovém programu ho převedete zpět na TTF či OTF."
       ]
     },
     {

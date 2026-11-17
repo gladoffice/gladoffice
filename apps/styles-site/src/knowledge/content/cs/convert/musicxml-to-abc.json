@@ -1,25 +1,25 @@
 {
   "title": "MusicXML do notace ABC zdarma, bez nahrávání | GladOffice",
-  "description": "Převeď partituru MusicXML či MXL na textovou notaci ABC pro vložení, úpravy a sdílení. Hlasy, akordy, texty a repetice se přenesou. Běží v prohlížeči.",
+  "description": "Převeďte partituru MusicXML či MXL na textovou notaci ABC pro vložení, úpravy a sdílení. Hlasy, akordy, texty a repetice se přenesou. Běží v prohlížeči.",
   "h1": "Převést MusicXML do ABC",
-  "lead": "Převeď partituru z notačního programu na notaci ABC, textový hudební formát používaný pro lidové melodie. GladOffice zapisuje ABC 2.1 a hlásí vše, co ABC nedokáže uchovat.",
+  "lead": "Převeďte partituru z notačního programu na notaci ABC, textový hudební formát používaný pro lidové melodie. GladOffice zapisuje ABC 2.1 a hlásí vše, co ABC nedokáže uchovat.",
   "app": "music",
   "why": {
     "h2": "Proč převést MusicXML do ABC",
-    "text": "ABC je prostý text: vejde se do e-mailu, příspěvku na fóru nebo sbírky melodií a upravíš ho v každém textovém editoru. Mnoho lidových hudebníků a hudebních webů sdílí hudbu tímto způsobem."
+    "text": "ABC je prostý text: vejde se do e-mailu, příspěvku na fóru nebo sbírky melodií a upravíte ho v každém textovém editoru. Mnoho lidových hudebníků a hudebních webů sdílí hudbu tímto způsobem."
   },
   "steps": [
     {
-      "title": "Otevři partituru",
-      "text": "Na této stránce stiskni **Otevřít Hudbu a noty**, zvol Soubor › Otevřít… a vyber soubor `.musicxml` nebo `.mxl`. Pro soubor MusicXML s příponou `.xml` použij Soubor › Importovat…."
+      "title": "Otevřete partituru",
+      "text": "Na této stránce stiskněte **Otevřít Hudbu a noty**, zvolte Soubor › Otevřít… a vyberte soubor `.musicxml` nebo `.mxl`. Pro soubor MusicXML s příponou `.xml` použijte Soubor › Importovat…."
     },
     {
-      "title": "Zkontroluj partituru",
-      "text": "Přečti si **Zprávu o převodu** a oprav v osnově vše potřebné."
+      "title": "Zkontrolujte partituru",
+      "text": "Přečtěte si **Zprávu o převodu** a opravte v osnově vše potřebné."
     },
     {
-      "title": "Exportuj ABC",
-      "text": "Zvol Soubor › Exportovat › ABC…. Druhá zpráva vypíše vše, co ABC nedokáže uchovat."
+      "title": "Exportujte ABC",
+      "text": "Zvolte Soubor › Export › ABC…. Druhá zpráva vypíše vše, co ABC nedokáže uchovat."
     }
   ],
   "kept": [
@@ -66,7 +66,7 @@
     },
     {
       "q": "Jak zachovám jen melodii?",
-      "a": "Odstraň ostatní stopy na kartě **Stopy**, exportuj ABC a potom je obnov příkazem Zpět."
+      "a": "Odstraňte ostatní stopy na kartě **Stopy**, exportujte ABC a potom je obnovte příkazem Zpět."
     }
   ],
   "related": [

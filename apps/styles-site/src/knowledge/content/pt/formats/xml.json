@@ -41,7 +41,7 @@
           "text": "Realça tags, atributos e comentários e fecha delimitadores enquanto você digita."
         },
         {
-          "text": "Arquivo › Salvar como… converte em JSON ou YAML. Cada elemento vira objeto, atributos viram chaves `@name`, texto vira `#text` e elementos repetidos viram lista. Um elemento só com texto vira string."
+          "text": "Arquivo › Salvar Como… converte em JSON ou YAML. Cada elemento vira objeto, atributos viram chaves `@name`, texto vira `#text` e elementos repetidos viram lista. Um elemento só com texto vira string."
         },
         {
           "text": "Comentários e instruções de processamento não são mantidos na conversão. Um arquivo malformado não é convertido, e a linha de status explica por quê."

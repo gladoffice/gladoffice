@@ -1,6 +1,6 @@
 {
   "title": "Sửa PowerPoint miễn phí trong trình duyệt | GladOffice",
-  "description": "Mở, sửa, trình chiếu PPTX, PPT, ODP và Keynote trong trình duyệt. Ghi chú, chế độ diễn giả, hoạt ảnh, xuất PDF và video. Không tải lên.",
+  "description": "Mở, sửa, trình chiếu PPTX, PPT, ODP và Keynote trong trình duyệt. Ghi chú, Chế độ xem Người thuyết trình, hoạt ảnh, xuất PDF và video. Không tải lên.",
   "h1": "Tạo, sửa và trình chiếu trong trình duyệt",
   "lead": "Mở tệp PowerPoint, OpenDocument và Keynote, chỉnh sửa, trình chiếu kèm ghi chú và xuất PDF, ảnh, video hoặc trang web.",
   "fan": [
@@ -16,7 +16,7 @@
       "text": "PowerPoint (`.pptx`), tài liệu phát tay dạng Word, PDF, PNG, JPG, video (MP4 hoặc WebM), GIF động, HTML, SVG và `.glad`, từ Tệp › Xuất thiết kế"
     },
     {
-      "label": "Lưu thành",
+      "label": "Lưu dưới dạng",
       "text": "Tệp PowerPoint giữ loại riêng (`.pptx`, `.pptm` hoặc `.ppsx`); `.ppt` và `.odp` có qua bộ chuyển đổi văn phòng"
     },
     {
@@ -41,18 +41,18 @@
     },
     {
       "glyph": "presentation",
-      "title": "Chế độ diễn giả",
+      "title": "Chế độ xem Người thuyết trình",
       "text": "Trình chiếu hiển thị trang hiện tại và tiếp theo, ghi chú, số trang và thời gian đã qua; khán giả xem trang chiếu trong cửa sổ thứ hai."
     },
     {
       "glyph": "pen-tool",
       "title": "Bút, laser và màn hình trống",
-      "text": "Khi trình chiếu, vẽ bằng bút, chỉ bằng con trỏ laser hoặc làm trống màn hình bằng B hay W. Bạn cũng có thể tập thời gian và tạo trình chiếu tùy chỉnh."
+      "text": "Khi trình chiếu, vẽ bằng bút, chỉ bằng con trỏ laser hoặc làm trống màn hình bằng B hay W. Bạn cũng có thể tập dượt thời gian trình chiếu và tạo trình chiếu tùy chỉnh."
     },
     {
       "glyph": "sparkles",
-      "title": "Hoạt ảnh, chuyển tiếp và Biến đổi",
-      "text": "Thêm hoạt ảnh xuất hiện, nhấn mạnh, biến mất, đường chuyển động, chuyển trang và Biến đổi, giúp di chuyển đối tượng tương ứng từ trang này sang trang tiếp theo."
+      "title": "Hoạt ảnh, chuyển tiếp và Biến hình",
+      "text": "Thêm hoạt ảnh xuất hiện, nhấn mạnh, biến mất, đường chuyển động, chuyển trang và Biến hình, giúp di chuyển đối tượng tương ứng từ trang này sang trang tiếp theo."
     },
     {
       "glyph": "table",
@@ -62,7 +62,7 @@
     {
       "glyph": "layout-template",
       "title": "Trang chiếu cái và bố cục",
-      "text": "Xem › Trang chiếu cái sửa trang cái và các bố cục, các trang chiếu sẽ theo đó. Lưu thành mẫu giữ diện mạo bản trình bày trong Mẫu của tôi."
+      "text": "Xem › Trang chiếu cái sửa trang cái và các bố cục, các trang chiếu sẽ theo đó. Lưu làm mẫu giữ diện mạo bản trình bày trong Mẫu của tôi."
     },
     {
       "glyph": "film",
@@ -108,7 +108,7 @@
   ],
   "faq": [
     {
-      "q": "Chế độ diễn giả cần hai màn hình không?",
+      "q": "Chế độ xem Người thuyết trình cần hai màn hình không?",
       "a": "Không, nhưng được thiết kế cho hai màn hình. Góc xem khán giả mở trong cửa sổ riêng; kéo sang máy chiếu rồi nhấn F ở đó để toàn màn hình."
     },
     {

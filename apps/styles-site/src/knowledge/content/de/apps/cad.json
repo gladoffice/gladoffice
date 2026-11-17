@@ -1,8 +1,8 @@
 {
   "title": "DXF ansehen: als SVG, PNG oder PDF speichern | GladOffice",
-  "description": "Sieh DXF-CAD-Zeichnungen im Browser an: zoomen, verschieben, Ebenen ausblenden und als SVG, PNG oder Vektor-PDF speichern. Nur Ansicht, ohne Installation.",
+  "description": "Sehen Sie DXF-CAD-Zeichnungen im Browser an: zoomen, verschieben, Ebenen ausblenden und als SVG, PNG oder Vektor-PDF speichern. Nur Ansicht, ohne Installation.",
   "h1": "DXF-Zeichnungen ansehen und als SVG, PNG oder PDF speichern",
-  "lead": "Öffne eine `.dxf`-Zeichnung aus einem CAD-Programm, zoome und verschiebe die Ansicht, schalte Ebenen ein und aus und speichere die sichtbare Zeichnung als SVG, PNG oder einseitiges PDF.",
+  "lead": "Öffnen Sie eine `.dxf`-Zeichnung aus einem CAD-Programm, zoomen und verschieben Sie die Ansicht, schalten Sie Ebenen ein und aus und speichern Sie die sichtbare Zeichnung als SVG, PNG oder einseitiges PDF.",
   "fan": [
     "png",
     "dxf",
@@ -16,7 +16,7 @@
     },
     {
       "label": "Neues Dokument",
-      "text": "Keines. Die App CAD-Zeichnung öffnet eine Datei; ihr Link fordert dich zur Dateiauswahl auf"
+      "text": "Keines. Die App CAD-Zeichnung öffnet eine Datei; ihr Link fordert Sie zur Dateiauswahl auf"
     }
   ],
   "features": [
@@ -53,7 +53,7 @@
     {
       "glyph": "file-output",
       "title": "Als SVG, PNG oder PDF speichern",
-      "text": "Speichern unter schreibt die sichtbaren Ebenen auf dem gewählten Hintergrund mit den tatsächlichen Linienfarben. Das PDF besteht aus einer Vektorseite in A3. Das PNG ist an der längeren Seite 4096 px groß."
+      "text": "Speichern unter… schreibt die sichtbaren Ebenen auf dem gewählten Hintergrund mit den tatsächlichen Linienfarben. Das PDF besteht aus einer Vektorseite in A3. Das PNG ist an der längeren Seite 4096 px groß."
     }
   ],
   "sections": [
@@ -78,15 +78,15 @@
   "faq": [
     {
       "q": "Kann ich eine DWG-Datei öffnen?",
-      "a": "Nein. DWG ist ein geschlossenes Format, daher wird eine `.dwg`-Datei nicht geöffnet. Speichere die Zeichnung zuerst in deinem CAD-Programm als DXF."
+      "a": "Nein. DWG ist ein geschlossenes Format, daher wird eine `.dwg`-Datei nicht geöffnet. Speichern Sie die Zeichnung zuerst in Ihrem CAD-Programm als DXF."
     },
     {
       "q": "Warum fehlt Text in meinem PDF?",
-      "a": "Das PDF schreibt Text in Helvetica, die nur westeuropäische Zeichen abdeckt. Anderer Text wird im PDF ausgelassen, und ein Hinweis informiert darüber. Speichere als SVG oder PNG, um ihn zu erhalten."
+      "a": "Das PDF schreibt Text in Helvetica, die nur westeuropäische Zeichen abdeckt. Anderer Text wird im PDF ausgelassen, und ein Hinweis informiert darüber. Speichern Sie als SVG oder PNG, um ihn zu erhalten."
     },
     {
       "q": "Warum wird meine Zeichnung als zu groß zum Anzeigen gemeldet?",
-      "a": "Dateien über 64 MB oder mit mehr als 2,000,000 Objekten nach Auflösung ihrer Blöcke werden nicht gezeichnet. Bereinige ungenutzte Blöcke in deinem CAD-Programm oder speichere nur einen Teil der Zeichnung."
+      "a": "Dateien über 64 MB oder mit mehr als 2,000,000 Objekten nach Auflösung ihrer Blöcke werden nicht gezeichnet. Bereinigen Sie ungenutzte Blöcke in Ihrem CAD-Programm oder speichern Sie nur einen Teil der Zeichnung."
     }
   ],
   "related": [

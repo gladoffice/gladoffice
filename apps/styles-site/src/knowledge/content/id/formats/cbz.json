@@ -34,7 +34,7 @@
       "h2": "Cara GladOffice membaca CBZ",
       "list": [
         {
-          "text": "[Aplikasi Buku Elektronik](apps/ebook) menampilkan satu gambar per halaman, dalam urutan nama dengan angka dihitung sebagai angka, sehingga `page2` mendahului `page10`."
+          "text": "[Aplikasi E-book](apps/ebook) menampilkan satu gambar per halaman, dalam urutan nama dengan angka dihitung sebagai angka, sehingga `page2` mendahului `page10`."
         },
         {
           "text": "Halaman dapat berupa JPEG, PNG, GIF, BMP, WebP, SVG, atau AVIF. Ekstensi dicocokkan dalam huruf kecil, sehingga gambar bernama `PAGE01.JPG` dilewati."
@@ -50,7 +50,7 @@
     {
       "h2": "Mengonversi komik",
       "paragraphs": [
-        "Berkas › Simpan Sebagai mengubah CBZ menjadi PDF, EPUB bertata letak tetap, atau AZW3, masing-masing dengan satu gambar per halaman. Tidak ada pilihan Word atau **Edit sebagai dokumen** untuk komik, karena komik tidak memiliki teks untuk diedit."
+        "File › Simpan Sebagai… mengubah CBZ menjadi PDF, EPUB bertata letak tetap, atau AZW3, masing-masing dengan satu gambar per halaman. Tidak ada pilihan Word atau **Edit sebagai dokumen** untuk komik, karena komik tidak memiliki teks untuk diedit."
       ]
     }
   ],
@@ -105,7 +105,7 @@
   "faq": [
     {
       "q": "Bagaimana cara melihat berkas di dalam CBZ?",
-      "a": "`.cbz` selalu dibuka di aplikasi Buku Elektronik. Untuk melihat gambarnya sebagai berkas, ganti ekstensi salinan menjadi `.zip`, lalu buka di [aplikasi Arsip](apps/archive)."
+      "a": "`.cbz` selalu dibuka di aplikasi E-book. Untuk melihat gambarnya sebagai berkas, ganti ekstensi salinan menjadi `.zip`, lalu buka di [aplikasi Arsip](apps/archive)."
     }
   ]
 }

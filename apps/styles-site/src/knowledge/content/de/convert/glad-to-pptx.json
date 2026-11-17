@@ -1,25 +1,25 @@
 {
   "title": "Präsentation als PowerPoint PPTX exportieren | GladOffice",
-  "description": "Exportiere .glad-Präsentationen als bearbeitbares PowerPoint mit Notizen, Übergängen und Animationen. Kostenlos im Browser, ohne Upload. Was erhalten bleibt.",
+  "description": ".glad-Präsentationen als bearbeitbares PowerPoint mit Notizen, Übergängen und Animationen exportieren. Kostenlos im Browser, ohne Upload. Was erhalten bleibt.",
   "h1": "Eine Präsentation als PowerPoint exportieren",
-  "lead": "Neue Präsentationen in GladOffice speichern als `.glad`. Exportiere PPTX, wenn jemand sie in PowerPoint, Keynote oder Impress öffnen muss.",
+  "lead": "Neue Präsentationen in GladOffice speichern als `.glad`. Exportieren Sie PPTX, wenn jemand sie in PowerPoint, Keynote oder Impress öffnen muss.",
   "app": "slides",
   "why": {
     "h2": "Warum als PowerPoint exportieren",
-    "text": "Kollegen, Kunden und Konferenzveranstalter erwarten meist PPTX; fast jedes Präsentationsprogramm öffnet es. Die `.glad`-Datei bleibt deine vollständige Arbeitskopie."
+    "text": "Kollegen, Kunden und Konferenzveranstalter erwarten meist PPTX; fast jedes Präsentationsprogramm öffnet es. Die `.glad`-Datei bleibt Ihre vollständige Arbeitskopie."
   },
   "steps": [
     {
       "title": "Präsentation öffnen",
-      "text": "Klicke hier auf **Präsentation öffnen**, wähle Datei › Öffnen und die `.glad`-Datei."
+      "text": "Klicken Sie hier auf **Präsentation öffnen**, wählen Sie Datei › Öffnen… und die `.glad`-Datei."
     },
     {
       "title": "PowerPoint exportieren",
-      "text": "Wähle Datei › Design exportieren. Bei Präsentationen öffnet der Dialog mit **PowerPoint** (bearbeitbare Folien)."
+      "text": "Wählen Sie Datei › Design exportieren. Bei Präsentationen öffnet der Dialog mit **PowerPoint** (bearbeitbare Folien)."
     },
     {
       "title": "PPTX speichern",
-      "text": "Klicke auf **Exportieren** und wähle den Speicherort."
+      "text": "Klicken Sie auf **Exportieren** und wählen Sie den Speicherort."
     }
   ],
   "kept": [

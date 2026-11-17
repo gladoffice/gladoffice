@@ -1,6 +1,6 @@
 {
   "title": "Convertir PNG en JPG gratuitement, sans envoi | GladOffice",
-  "description": "Convertissez vos PNG en JPG plus petits sur votre appareil. Transparence remplacée par du blanc, qualité au choix. Gratuit, sans compte. Étapes et réponses.",
+  "description": "Convertissez vos PNG en JPG plus petits sur votre appareil. Transparence remplacée par du blanc, qualité au choix. Gratuit, sans envoi ni compte.",
   "h1": "Convertir PNG en JPG",
   "lead": "Créez un JPG plus petit depuis une capture, un scan ou une photo PNG.",
   "app": "image",
@@ -15,7 +15,7 @@
     },
     {
       "title": "Enregistrez au format JPEG",
-      "text": "Choisissez Fichier › Enregistrer sous…, puis **Image JPEG (.jpg)** dans **Type**. La boîte **Qualité** affiche un curseur de 1 à 100, réglé sur 90, et la taille du fichier obtenu. Appuyez sur **OK**, puis choisissez l’emplacement."
+      "text": "Choisissez Fichier › Enregistrer sous…, puis **Image JPEG (.jpg)** dans **Type de fichier**. La boîte **Qualité** affiche un curseur de 1 à 100, réglé sur 90, et la taille du fichier obtenu. Appuyez sur **OK**, puis choisissez l’emplacement."
     },
     {
       "title": "Continuez sur le JPG",
@@ -55,7 +55,7 @@
   "faq": [
     {
       "q": "Puis-je simplement renommer .png en .jpg ?",
-      "a": "Renommer ne convertit pas l’image. GladOffice ne l’enregistre pas sous l’extension d’un autre format : choisissez plutôt le format dans **Type**."
+      "a": "Renommer ne convertit pas l’image. GladOffice ne l’enregistre pas sous l’extension d’un autre format : choisissez plutôt le format dans **Type de fichier**."
     },
     {
       "q": "Puis-je aussi réduire les dimensions en pixels ?",

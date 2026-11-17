@@ -1,8 +1,8 @@
 {
-  "title": "PDF do JPG zdarma, stránky na obrázky | GladOffice",
-  "description": "Ulož stránky PDF jako JPG při 72, 150 či 300 dpi na svém zařízení. Vyber všechny, jednu nebo rozsah; více stránek dostaneš v ZIP. Zdarma, bez nahrávání.",
+  "title": "PDF na JPG zdarma, stránky na obrázky, bez nahrávání | GladOffice",
+  "description": "Uložte stránky PDF jako JPG při 72, 150 či 300 dpi na svém zařízení. Vyberte všechny, jednu nebo rozsah; více stránek dostanete v ZIP. Zdarma, bez nahrávání.",
   "h1": "Převod PDF na JPG",
-  "lead": "Převeď stránky PDF na obrázky JPG, které můžeš zveřejnit, poslat v chatu nebo vložit do snímku.",
+  "lead": "Převeďte stránky PDF na obrázky JPG, které můžete zveřejnit, poslat v chatu nebo vložit do snímku.",
   "app": "pdf",
   "why": {
     "h2": "Proč převádět PDF na JPG",
@@ -10,39 +10,39 @@
   },
   "steps": [
     {
-      "title": "Otevři PDF",
-      "text": "Na této stránce stiskni **Otevřít PDF** a potom zvol **Otevřít PDF**, nebo přetáhni soubor `.pdf` do okna."
+      "title": "Otevřete PDF",
+      "text": "Na této stránce stiskněte **Otevřít PDF** a potom zvolte **Otevřít PDF**, nebo přetáhněte soubor `.pdf` do okna."
     },
     {
-      "title": "Zvol Převést › Na obrázky",
+      "title": "Zvolte Převod › Do obrázků",
       "text": "Otevře se dialog Převést na obrázky."
     },
     {
-      "title": "Vyber JPEG, rozlišení a stránky",
-      "text": "Zvol **JPEG** a potom 72, 150 nebo 300 dpi. V části Stránky zvol Všechny, Aktuální stránka, Vybrané nebo Rozsah, například `1-3, 5`."
+      "title": "Vyberte JPEG, rozlišení a stránky",
+      "text": "Zvolte **JPEG** a potom 72, 150 nebo 300 dpi. V části Stránky zvolte Všechny, Aktuální stránka, Vybrané nebo Rozsah, například `1-3, 5`."
     },
     {
-      "title": "Exportuj",
-      "text": "Stiskni **Exportovat** a zvol místo uložení. Jedna stránka se uloží jako `<name>-<page>.jpg`; více stránek se uloží jako jeden soubor ZIP."
+      "title": "Exportujte",
+      "text": "Stiskněte **Exportovat** a zvolte místo uložení. Jedna stránka se uloží jako `<name>-<page>.jpg`; více stránek se uloží jako jeden soubor ZIP."
     }
   ],
   "kept": [
     {
-      "text": "Vše, co na stránce vidíš: text, obrázky, kresby, komentáře, razítka a vyplněná formulářová pole."
+      "text": "Vše, co na stránce vidíte: text, obrázky, kresby, komentáře, razítka a vyplněná formulářová pole."
     },
     {
       "text": "Poměr stran stránky. Při 150 dpi se stránka A4 změní na přibližně 1240 × 1754 pixelů."
     },
     {
-      "text": "Tvé PDF, které se nemění."
+      "text": "Vaše PDF, které se nemění."
     }
   ],
   "changes": [
     {
-      "text": "Text se změní na pixely: v obrázku ho už nemůžeš označovat, hledat ani upravovat."
+      "text": "Text se změní na pixely: v obrázku ho už nemůžete označovat, hledat ani upravovat."
     },
     {
-      "text": "JPEG je ztrátový. Stránky se ukládají s kvalitou 90, což může zanechat jemné rozmazání kolem drobného textu. Pro ostrý text zvol PNG."
+      "text": "JPEG je ztrátový. Stránky se ukládají s kvalitou 90, což může zanechat jemné rozmazání kolem drobného textu. Pro ostrý text zvolte PNG."
     },
     {
       "text": "Odkazy a záložky v obrázku nefungují."
@@ -56,7 +56,7 @@
       "h2": "Jaké rozlišení zvolit",
       "paragraphs": [
         "**72 dpi** vytvoří malé soubory pro náhled či miniaturu. Výchozích **150 dpi** je ostrých na většině obrazovek a stačí pro chat a e-mail. **300 dpi** je pro tisk a přiblížení drobného textu; soubory mají čtyřnásobek pixelů oproti 150 dpi.",
-        "Chceš-li získat fotografie uvnitř PDF v původní kvalitě, použij místo toho Převést › Extrahovat obrázky. Uloží každý obrázek tak, jak je uložený, a fotografie JPEG ponechá beze změny."
+        "Chcete-li získat fotografie uvnitř PDF v původní kvalitě, použijte místo toho Převod › Extrahovat obrázky. Uloží každý obrázek tak, jak je uložený, a fotografie JPEG ponechá beze změny."
       ]
     }
   ],

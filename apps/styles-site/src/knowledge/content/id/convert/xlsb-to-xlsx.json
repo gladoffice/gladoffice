@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Buka berkas XLSB",
-      "text": "Tekan **Buka Spreadsheet** di halaman ini, lalu pilih Berkas › Buka… atau jatuhkan berkas `.xlsb` ke jendela. Berkas dibuka sebagai buku kerja baru dengan nama yang sama dan `.xlsx`."
+      "text": "Tekan **Buka Spreadsheet** di halaman ini, lalu pilih File › Buka… atau jatuhkan berkas `.xlsb` ke jendela. Berkas dibuka sebagai buku kerja baru dengan nama yang sama dan `.xlsx`."
     },
     {
       "title": "Simpan XLSX",
-      "text": "Tekan Simpan atau pilih Berkas › Simpan. Penyimpanan pertama menanyakan lokasi `.xlsx` baru."
+      "text": "Tekan Simpan atau pilih File › Simpan. Penyimpanan pertama menanyakan lokasi `.xlsx` baru."
     }
   ],
   "kept": [
@@ -47,7 +47,7 @@
     {
       "h2": "Mengapa pemformatan hilang",
       "paragraphs": [
-        "Format lama seperti `.xls` dan `.ods` diproses melalui LibreOffice, yang mempertahankan gaya. Versi LibreOffice dalam GladOffice tidak memiliki filter XLSB, jadi `.xlsb` dibaca oleh pembaca yang lebih sederhana yang hanya mengambil data. Jika kamu memerlukan pemformatan, simpan berkas sebagai `.xlsx` di Excel."
+        "Format lama seperti `.xls` dan `.ods` diproses melalui LibreOffice, yang mempertahankan gaya. Versi LibreOffice dalam GladOffice tidak memiliki filter XLSB, jadi `.xlsb` dibaca oleh pembaca yang lebih sederhana yang hanya mengambil data. Jika Anda memerlukan pemformatan, simpan berkas sebagai `.xlsx` di Excel."
       ]
     }
   ],

@@ -1,6 +1,6 @@
 {
   "title": "免费在浏览器中将STL转为OBJ，无需上传 | GladOffice",
-  "description": "在自己的设备上将STL网格转为3D程序使用的Wavefront OBJ。保留每个三角形及其法线，也保留颜色。免费，无需上传或账号。",
+  "description": "在自己的设备上将STL网格转为3D程序使用的Wavefront OBJ。保留每个三角形及其法线，也保留颜色。免费，无需上传或注册账号。",
   "h1": "将STL转为OBJ",
   "lead": "将3D打印文件保存为OBJ，供3D程序、游戏工具或读取OBJ的脚本使用。",
   "app": "model",
@@ -15,7 +15,7 @@
     },
     {
       "title": "另存为OBJ",
-      "text": "选择文件 › 另存为，在保存类型中选择**Wavefront OBJ 3D模型（.obj）**，再选择保存位置。"
+      "text": "选择文件 › 另存为，在保存类型中选择**Wavefront OBJ 3D模型(.obj)**，再选择保存位置。"
     }
   ],
   "kept": [

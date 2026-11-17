@@ -1,8 +1,8 @@
 {
   "title": "MOBI kostenlos in AZW3 für Kindle umwandeln | GladOffice",
-  "description": "Wandle alte MOBI-E-Books im Browser in das neuere Kindle-Format AZW3 um. Kapitel, Inhalt und Cover bleiben. Kostenlos, ohne Upload und Konto.",
+  "description": "Wandeln Sie alte MOBI-E-Books im Browser in das neuere Kindle-Format AZW3 um. Kapitel, Inhalt und Cover bleiben. Gratis, ohne Upload oder Konto.",
   "h1": "MOBI in AZW3 umwandeln",
-  "lead": "Wandle ein altes MOBI-Buch in das neuere Kindle-Format AZW3 um und kopiere es per Kabel auf den Kindle.",
+  "lead": "Wandeln Sie ein altes MOBI-Buch in das neuere Kindle-Format AZW3 um und kopieren Sie es per Kabel auf den Kindle.",
   "app": "ebook",
   "why": {
     "h2": "Warum MOBI in AZW3 umwandeln",
@@ -11,15 +11,15 @@
   "steps": [
     {
       "title": "MOBI auswählen",
-      "text": "Klicke hier auf **E-Book öffnen** und wähle `.mobi`, oder ziehe die Datei auf das GladOffice-Fenster."
+      "text": "Klicken Sie hier auf **E-Book öffnen** und wählen Sie `.mobi`, oder ziehen Sie die Datei auf das GladOffice-Fenster."
     },
     {
       "title": "Als AZW3 speichern",
-      "text": "Wähle Datei › Speichern unter und **Kindle-E-Book (.azw3)**."
+      "text": "Wählen Sie Datei › Speichern unter… und **Kindle-E-Book (.azw3)**."
     },
     {
       "title": "Auf den Kindle kopieren",
-      "text": "Verbinde den Kindle per USB mit deinem Computer und kopiere `.azw3` darauf."
+      "text": "Verbinden Sie den Kindle per USB mit Ihrem Computer und kopieren Sie `.azw3` darauf."
     }
   ],
   "kept": [

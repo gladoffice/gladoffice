@@ -1,8 +1,8 @@
 {
-  "title": "Tạo video có dòng thời gian, nhạc và chú thích | GladOffice",
-  "description": "Tạo video ngắn từ các cảnh trong trình duyệt: tạo chuyển động chữ và ảnh, thêm nhạc, hiệu ứng âm thanh, giọng nói, chú thích; xuất MP4, WebM hoặc GIF.",
+  "title": "Tạo video có dòng thời gian, nhạc và phụ đề | GladOffice",
+  "description": "Tạo video ngắn từ các cảnh trong trình duyệt: tạo chuyển động chữ và ảnh, thêm nhạc, hiệu ứng âm thanh, giọng nói, phụ đề; xuất MP4, WebM hoặc GIF.",
   "h1": "Tạo video động có dòng thời gian và âm thanh",
-  "lead": "Dựng video từ các cảnh văn bản, ảnh, hình dạng và đoạn phim, căn thời gian, thêm nhạc, hiệu ứng âm thanh, giọng của bạn và chú thích, rồi xuất MP4 hoặc WebM.",
+  "lead": "Dựng video từ các cảnh văn bản, ảnh, hình dạng và đoạn phim, căn thời gian, thêm nhạc, hiệu ứng âm thanh, giọng của bạn và phụ đề, rồi xuất MP4 hoặc WebM.",
   "fan": [
     "webm",
     "gif",
@@ -33,7 +33,7 @@
     {
       "glyph": "sparkles",
       "title": "Hoạt ảnh và chuyển cảnh",
-      "text": "Hiệu ứng xuất hiện, nhấn mạnh, biến mất và lặp hiện thành các đoạn trên hàng của từng thành phần; kéo để chỉnh thời gian. Các cảnh có chuyển tiếp; Tự tạo hoạt ảnh căn thời gian cả cảnh giúp bạn."
+      "text": "Hiệu ứng xuất hiện, nhấn mạnh, biến mất và lặp hiện thành các đoạn trên hàng của từng thành phần; kéo để chỉnh thời gian. Các cảnh có chuyển tiếp; Tự động tạo hiệu ứng căn thời gian cả cảnh giúp bạn."
     },
     {
       "glyph": "music",
@@ -42,8 +42,8 @@
     },
     {
       "glyph": "captions",
-      "title": "Chú thích",
-      "text": "Thêm các dòng chú thích trên hàng riêng hoặc nhập tệp `.srt` hay `.vtt`. Chú thích được ghi trực tiếp vào video xuất; **Tệp phụ đề** cũng lưu `.srt` bên cạnh."
+      "title": "Phụ đề",
+      "text": "Thêm các dòng phụ đề trên hàng riêng hoặc nhập tệp `.srt` hay `.vtt`. Phụ đề được ghi trực tiếp vào video xuất; **Tệp phụ đề** cũng lưu `.srt` bên cạnh."
     },
     {
       "glyph": "scissors",
@@ -58,7 +58,7 @@
     {
       "glyph": "layout-template",
       "title": "Mẫu có âm thanh",
-      "text": "Bắt đầu từ mẫu video ngang, di động hoặc tin. Nhạc, hiệu ứng âm thanh và chú thích đi kèm mẫu."
+      "text": "Bắt đầu từ mẫu video ngang, di động hoặc tin. Nhạc, hiệu ứng âm thanh và phụ đề đi kèm mẫu."
     },
     {
       "glyph": "file-code",

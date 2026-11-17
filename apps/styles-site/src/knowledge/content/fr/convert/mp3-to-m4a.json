@@ -15,7 +15,7 @@
     },
     {
       "title": "Enregistrez au format M4A",
-      "text": "Choisissez Fichier › Enregistrer sous, sélectionnez **Audio M4A, AAC (.m4a)** dans Type, puis enregistrez. Si M4A manque, votre navigateur ne peut pas encoder l’AAC."
+      "text": "Choisissez Fichier › Enregistrer sous…, sélectionnez **Audio M4A, AAC (.m4a)** dans Type de fichier, puis enregistrez. Si M4A manque, votre navigateur ne peut pas encoder l’AAC."
     }
   ],
   "kept": [

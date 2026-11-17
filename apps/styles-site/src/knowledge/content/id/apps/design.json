@@ -13,7 +13,7 @@
   "glance": [
     {
       "label": "Mengekspor",
-      "text": "PNG, JPG, PDF, SVG, HTML, video (MP4 atau WebM), GIF animasi, PowerPoint (`.pptx`), dan Word (`.docx`), melalui Berkas › Ekspor desain atau tombol **Ekspor**"
+      "text": "PNG, JPG, PDF, SVG, HTML, video (MP4 atau WebM), GIF animasi, PowerPoint (`.pptx`), dan Word (`.docx`), melalui File › Ekspor desain atau tombol **Ekspor**"
     },
     {
       "label": "Ukuran gambar",
@@ -28,12 +28,12 @@
     {
       "glyph": "layout-template",
       "title": "Templat dalam setiap bahasa",
-      "text": "Cari templat berdasarkan topik, acara, atau gaya dalam salah satu dari 21 bahasa antarmuka. Templat yang diterapkan ke desain mempertahankan teks dan gambarmu sendiri."
+      "text": "Cari templat berdasarkan topik, acara, atau gaya dalam salah satu dari 21 bahasa antarmuka. Templat yang diterapkan ke desain mempertahankan teks dan gambar Anda sendiri."
     },
     {
       "glyph": "scaling",
       "title": "Ubah ke ukuran apa pun",
-      "text": "Berkas › Ubah ukuran desain mengubah ukuran halaman, misalnya postingan persegi menjadi story."
+      "text": "File › Ubah ukuran desain mengubah ukuran halaman, misalnya postingan persegi menjadi story."
     },
     {
       "glyph": "table",
@@ -43,7 +43,7 @@
     {
       "glyph": "image-minus",
       "title": "Hapus latar gambar",
-      "text": "**Hapus latar belakang** pada bilah alat gambar, atau menu klik kanannya, memisahkan subjek dari foto langsung di perangkatmu."
+      "text": "**Hapus latar belakang** pada bilah alat gambar, atau menu klik kanannya, memisahkan subjek dari foto langsung di perangkat Anda."
     },
     {
       "glyph": "images",
@@ -78,7 +78,7 @@
     {
       "glyph": "type",
       "title": "Font di setiap komputer",
-      "text": "Daftar font berisi font GladOffice yang disajikan dari situs kami sendiri, serta font di perangkatmu. Templat hanya memakai font GladOffice, sehingga desain terlihat sama di setiap komputer."
+      "text": "Daftar font berisi font GladOffice yang disajikan dari situs kami sendiri, serta font di perangkat Anda. Templat hanya memakai font GladOffice, sehingga desain terlihat sama di setiap komputer."
     }
   ],
   "sections": [
@@ -92,15 +92,15 @@
   ],
   "faq": [
     {
-      "q": "Bisakah aku memakai templat untuk pekerjaan komersial?",
+      "q": "Bisakah saya memakai templat untuk pekerjaan komersial?",
       "a": "Bisa. Karya yang dibuat dari templat, gambar, dan ikon GladOffice tidak memerlukan atribusi, termasuk untuk penggunaan komersial."
     },
     {
-      "q": "Bisakah aku menyalin desain sebagai gambar?",
-      "a": "Bisa. Dialog Ekspor memiliki **Salin halaman ini sebagai gambar** untuk PNG dan JPG, sehingga kamu dapat menempelkannya ke aplikasi lain."
+      "q": "Bisakah saya menyalin desain sebagai gambar?",
+      "a": "Bisa. Dialog Ekspor memiliki **Salin halaman ini sebagai gambar** untuk PNG dan JPG, sehingga Anda dapat menempelkannya ke aplikasi lain."
     },
     {
-      "q": "Bisakah aku mengekspor semua halaman sekaligus?",
+      "q": "Bisakah saya mengekspor semua halaman sekaligus?",
       "a": "Bisa. Pilih **Semua** pada Halaman. PDF memuat semua halaman; PNG dan JPG berupa satu ZIP berisi gambar bernomor, dan SVG berupa ZIP berisi halaman."
     }
   ],

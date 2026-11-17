@@ -34,7 +34,7 @@
       "h2": "STL trong GladOffice",
       "paragraphs": [
         "[Ứng dụng Mô hình 3D](apps/model) mở tệp STL nhị phân và văn bản. Ứng dụng hiện lưới màu xám trung tính được chiếu sáng hai mặt, hoặc màu sẵn có trong STL nhị phân, cùng chiều rộng, cao, sâu, số tam giác và đỉnh.",
-        "Tệp › Lưu thành ghi tệp STL, GLB hoặc OBJ. STL do ứng dụng ghi luôn là nhị phân. GLB tạo từ STL nhận vật liệu xám đơn sắc đã dùng để hiển thị."
+        "Tệp › Lưu dưới dạng… ghi tệp STL, GLB hoặc OBJ. STL do ứng dụng ghi luôn là nhị phân. GLB tạo từ STL nhận vật liệu xám đơn sắc đã dùng để hiển thị."
       ]
     }
   ],

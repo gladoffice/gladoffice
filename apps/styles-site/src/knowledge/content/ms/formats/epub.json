@@ -47,7 +47,7 @@
       "h2": "Membuat dan menyunting EPUB",
       "paragraphs": [
         "[Aplikasi Dokumen](apps/doc) mengeksport sebarang dokumen sebagai EPUB (**Fail › Eksport › EPUB**): bab bermula pada Tajuk 1, imej pertama sebelum sebarang teks menjadi kulit, dan isi kandungan berasal daripada Tajuk 1 dan 2. [Kod & Teks](apps/text) mengeksport fail Markdown sebagai EPUB dengan cara yang sama.",
-        "Untuk menyunting buku, buka dalam aplikasi E-buku dan pilih **Sunting sebagai dokumen**: buku menjadi dokumen Word dalam aplikasi Dokumen. EPUB ialah fail ZIP, tetapi GladOffice sentiasa membukanya sebagai buku, bukan dalam aplikasi Arkib."
+        "Untuk menyunting buku, buka dalam aplikasi E-buku dan pilih **Edit sebagai dokumen**: buku menjadi dokumen Word dalam aplikasi Dokumen. EPUB ialah fail ZIP, tetapi GladOffice sentiasa membukanya sebagai buku, bukan dalam aplikasi Arkib."
       ]
     }
   ],

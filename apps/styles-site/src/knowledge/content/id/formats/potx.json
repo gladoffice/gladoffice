@@ -33,14 +33,14 @@
       "h2": "Cara GladOffice membuka POTX",
       "paragraphs": [
         "Office membuka templat sebagai dokumen baru, begitu juga GladOffice. [Aplikasi Presentasi](apps/slides) mengubah jenis konten bagian utama menjadi presentasi, lalu membuka hasilnya sebagai `.pptx` baru tanpa judul dengan nama baru. Berkas templat tidak pernah ditulis.",
-        "GladOffice tidak menyimpan `.potx`. Untuk menyimpan tampilan presentasi bagi penggunaan nanti di GladOffice, gunakan Berkas › Simpan sebagai templat, yang menambahkannya ke Templat saya."
+        "GladOffice tidak menyimpan `.potx`. Untuk menyimpan tampilan presentasi bagi penggunaan nanti di GladOffice, gunakan File › Simpan sebagai template, yang menambahkannya ke Template saya."
       ]
     }
   ],
   "apps": [
     {
       "app": "slides",
-      "text": "Memulai presentasi baru dari templat, yang kamu simpan sebagai PPTX."
+      "text": "Memulai presentasi baru dari templat, yang Anda simpan sebagai PPTX."
     }
   ],
   "compare": {
@@ -65,7 +65,7 @@
         ]
       },
       {
-        "label": "Templat saya",
+        "label": "Template saya",
         "cells": [
           "Templat dalam aplikasi",
           "Ya, di browser"
@@ -75,8 +75,8 @@
   },
   "faq": [
     {
-      "q": "Bisakah aku mengedit templat itu sendiri?",
-      "a": "Tidak sebagai `.potx`: GladOffice membuka templat tetapi tidak menulisnya. Kamu dapat mengubah master presentasi baru melalui Tampilan › Master Slide lalu menyimpan sebagai PPTX."
+      "q": "Bisakah saya mengedit templat itu sendiri?",
+      "a": "Tidak sebagai `.potx`: GladOffice membuka templat tetapi tidak menulisnya. Anda dapat mengubah master presentasi baru melalui Tampilan › Master Slide lalu menyimpan sebagai PPTX."
     },
     {
       "q": "Apakah master dan tata letak dipertahankan?",

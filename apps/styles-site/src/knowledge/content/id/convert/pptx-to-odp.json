@@ -10,12 +10,12 @@
   },
   "steps": [
     {
-      "title": "Buka presentasimu",
-      "text": "Tekan **Buka Presentasi** di halaman ini, lalu pilih Berkas › Buka dan pilih `.pptx`."
+      "title": "Buka presentasi Anda",
+      "text": "Tekan **Buka Presentasi** di halaman ini, lalu pilih File › Buka… dan pilih `.pptx`."
     },
     {
       "title": "Simpan Sebagai ODP",
-      "text": "Pilih Berkas › Simpan Sebagai lalu pilih `.odp` dalam daftar Simpan sebagai tipe. Daftar menampilkan peringatan bahwa presentasi dikonversi."
+      "text": "Pilih File › Simpan Sebagai… lalu pilih `.odp` dalam daftar Simpan sebagai jenis. Daftar menampilkan peringatan bahwa presentasi dikonversi."
     },
     {
       "title": "Pilih lokasi penyimpanan",
@@ -35,7 +35,7 @@
   ],
   "changes": [
     {
-      "text": "`.odp` hanya dicantumkan jika konverter bisa menulisnya di browsermu. Pemeriksaan dilakukan sekali, selama maksimal 5 detik, saat presentasi dibuka."
+      "text": "`.odp` hanya dicantumkan jika konverter bisa menulisnya di browser Anda. Pemeriksaan dilakukan sekali, selama maksimal 5 detik, saat presentasi dibuka."
     },
     {
       "text": "PowerPoint dan OpenDocument menjelaskan slide secara berbeda, dan konverter belum melaporkan hal yang tidak terbawa."

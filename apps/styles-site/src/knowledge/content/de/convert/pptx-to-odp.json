@@ -1,8 +1,8 @@
 {
   "title": "PowerPoint PPTX gratis in OpenDocument ODP | GladOffice",
-  "description": "Wandle PowerPoint-PPTX im Browser in OpenDocument-ODP für LibreOffice Impress um. Ohne Installation, Upload oder Konto. Anleitung und Änderungen.",
+  "description": "Wandeln Sie PowerPoint-PPTX im Browser in OpenDocument-ODP für LibreOffice Impress um. Ohne Installation, Upload oder Konto. Anleitung und Änderungen.",
   "h1": "PPTX in ODP umwandeln",
-  "lead": "Speichere eine PowerPoint-Präsentation im OpenDocument-Format von LibreOffice Impress.",
+  "lead": "Speichern Sie eine PowerPoint-Präsentation im OpenDocument-Format von LibreOffice Impress.",
   "app": "slides",
   "why": {
     "h2": "Warum PPTX in ODP umwandeln?",
@@ -10,12 +10,12 @@
   },
   "steps": [
     {
-      "title": "Deine Präsentation öffnen",
-      "text": "Drücke auf dieser Seite **Präsentation öffnen**, wähle Datei › Öffnen und die `.pptx`."
+      "title": "Ihre Präsentation öffnen",
+      "text": "Drücken Sie auf dieser Seite **Präsentation öffnen**, wählen Sie Datei › Öffnen… und die `.pptx`."
     },
     {
       "title": "Als ODP speichern",
-      "text": "Wähle Datei › Speichern unter und `.odp` in der Liste Dateityp. Die Liste weist darauf hin, dass die Präsentation umgewandelt wird."
+      "text": "Wählen Sie Datei › Speichern unter… und `.odp` in der Liste Dateityp. Die Liste weist darauf hin, dass die Präsentation umgewandelt wird."
     },
     {
       "title": "Den Speicherort wählen",
@@ -27,7 +27,7 @@
       "text": "Die Präsentation, wie GladOffice sie als PowerPoint-XML speichert, anschließend mit LibreOffices eigenem Export in ODP umgewandelt."
     },
     {
-      "text": "Deine ursprüngliche `.pptx`-Datei."
+      "text": "Ihre ursprüngliche `.pptx`-Datei."
     },
     {
       "text": "Der Dateiname mit der Erweiterung `.odp`."
@@ -35,7 +35,7 @@
   ],
   "changes": [
     {
-      "text": "`.odp` wird nur angeboten, wenn der Konverter es in deinem Browser schreiben kann. Während des Öffnens der Präsentation wird dies einmal für höchstens 5 Sekunden abgefragt."
+      "text": "`.odp` wird nur angeboten, wenn der Konverter es in Ihrem Browser schreiben kann. Während des Öffnens der Präsentation wird dies einmal für höchstens 5 Sekunden abgefragt."
     },
     {
       "text": "PowerPoint und OpenDocument beschreiben Folien unterschiedlich, und der Konverter meldet noch nicht, was nicht übernommen wurde."

@@ -15,7 +15,7 @@
     },
     {
       "title": "Enregistrez au format WAV",
-      "text": "Choisissez Fichier › Enregistrer sous, sélectionnez **Audio WAV, 16 bits (.wav)** dans Type, puis enregistrez."
+      "text": "Choisissez Fichier › Enregistrer sous…, sélectionnez **Audio WAV, 16 bits (.wav)** dans Type de fichier, puis enregistrez."
     }
   ],
   "kept": [

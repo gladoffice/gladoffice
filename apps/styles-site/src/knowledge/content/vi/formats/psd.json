@@ -39,7 +39,7 @@
       ]
     },
     {
-      "h2": "Ứng dụng Ảnh giữ lại những gì",
+      "h2": "Ứng dụng Hình ảnh giữ lại những gì",
       "list": [
         {
           "text": "Mọi lớp pixel ở đúng vị trí, cùng tên, trạng thái hiển thị và độ mờ đục."
@@ -54,7 +54,7 @@
           "text": "Các lớp điều chỉnh Độ sáng/Tương phản, Sắc độ/Độ bão hòa, Đường cong, Mức, Cân bằng màu, Đen trắng, Ngưỡng, Ánh xạ chuyển sắc và Đảo màu vẫn có thể chỉnh sửa."
         },
         {
-          "text": "Ảnh gộp lớp được ghi vào mọi tệp PSD mà ứng dụng Ảnh lưu, dành cho chương trình chỉ đọc phần này."
+          "text": "Ảnh gộp lớp được ghi vào mọi tệp PSD mà ứng dụng Hình ảnh lưu, dành cho chương trình chỉ đọc phần này."
         }
       ]
     },
@@ -74,7 +74,7 @@
           "text": "Tệp 16-bit và 32-bit mở ở mức 8 bit mỗi kênh; ảnh có cạnh dài hơn 4096 px sẽ bị thu nhỏ."
         },
         {
-          "text": "Tệp `.psb` (Định dạng tài liệu lớn) không nằm trong các loại tệp ứng dụng Ảnh có thể mở."
+          "text": "Tệp `.psb` (Định dạng tài liệu lớn) không nằm trong các loại tệp ứng dụng Hình ảnh có thể mở."
         }
       ]
     }

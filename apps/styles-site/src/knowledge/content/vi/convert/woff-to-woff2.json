@@ -14,8 +14,8 @@
       "text": "Nhấn **Mở Phông chữ** trên trang này, rồi chọn tệp `.woff`. Xem qua chế độ xem Glyph để kiểm tra phông có các ký tự trang web cần."
     },
     {
-      "title": "Lưu thành WOFF2",
-      "text": "Chọn Tệp › Lưu thành, chọn **Phông web (.woff2)** rồi chọn nơi lưu. Bộ ghi WOFF2 chỉ tải lúc này."
+      "title": "Lưu dưới dạng WOFF2",
+      "text": "Chọn Tệp › Lưu dưới dạng…, chọn **Phông chữ web (.woff2)** rồi chọn nơi lưu. Bộ ghi WOFF2 chỉ tải lúc này."
     }
   ],
   "kept": [

@@ -34,7 +34,7 @@
   ],
   "changes": [
     {
-      "text": "页面由文档App而非LibreOffice排版，因此换行或分页位置可能与LibreOffice Writer不同。"
+      "text": "页面由文档应用而非LibreOffice排版，因此换行或分页位置可能与LibreOffice Writer不同。"
     },
     {
       "text": "读取ODT时，没有Word对应项的ODF功能可能被简化。"
@@ -61,7 +61,7 @@
     },
     {
       "q": "能将多个ODT合并为一个PDF吗？",
-      "a": "能。在[PDF App](apps/pdf)中选择开始 › 合并文件，并添加ODT。它也接受DOCX、DOC和RTF。"
+      "a": "能。在[PDF应用](apps/pdf)中选择开始 › 合并文件，并添加ODT。它也接受DOCX、DOC和RTF。"
     }
   ],
   "related": [

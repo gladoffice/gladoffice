@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Open het Keynote-bestand",
-      "text": "Druk op **Presentatie openen** op deze pagina, kies Bestand › Openen en selecteer de `.key`. De kantoorconverter leest die en opent een PowerPoint-kopie met dezelfde naam, eindigend op `.pptx`."
+      "text": "Druk op **Presentatie openen** op deze pagina, kies Bestand › Openen… en selecteer de `.key`. De kantoorconverter leest die en opent een PowerPoint-kopie met dezelfde naam, eindigend op `.pptx`."
     },
     {
       "title": "Controleer de dia's",

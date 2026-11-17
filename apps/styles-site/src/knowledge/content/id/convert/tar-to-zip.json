@@ -10,12 +10,12 @@
   },
   "steps": [
     {
-      "title": "Pilih TAR kamu",
+      "title": "Pilih TAR Anda",
       "text": "Tekan **Buka Arsip** di halaman ini, lalu pilih berkas `.tar`, atau jatuhkan ke jendela GladOffice."
     },
     {
       "title": "Simpan sebagai ZIP",
-      "text": "Pilih Berkas › Simpan Sebagai dan pilih **Arsip ZIP (.zip)**."
+      "text": "Pilih File › Simpan Sebagai… dan pilih **Arsip ZIP (.zip)**."
     },
     {
       "title": "Pilih lokasi penyimpanan",

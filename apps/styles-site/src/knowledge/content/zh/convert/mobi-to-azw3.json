@@ -1,6 +1,6 @@
 {
   "title": "免费将MOBI转为Kindle用AZW3，无需上传 | GladOffice",
-  "description": "在浏览器中将旧MOBI电子书转换为较新的Kindle格式AZW3。保留章节、目录和封面。免费，无需上传或账号。",
+  "description": "在浏览器中将旧MOBI电子书转换为较新的Kindle格式AZW3。保留章节、目录和封面。免费，无需上传或注册账号。",
   "h1": "MOBI转AZW3",
   "lead": "将旧MOBI电子书转换为较新的Kindle格式AZW3，并通过数据线复制到Kindle。",
   "app": "ebook",
@@ -15,7 +15,7 @@
     },
     {
       "title": "另存为AZW3",
-      "text": "选择文件 › 另存为，然后选择**Kindle电子书（.azw3）**。"
+      "text": "选择文件 › 另存为，然后选择**Kindle电子书(.azw3)**。"
     },
     {
       "title": "复制到Kindle",

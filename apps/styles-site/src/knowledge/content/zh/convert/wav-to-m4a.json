@@ -1,6 +1,6 @@
 {
   "title": "免费将WAV转为M4A（AAC），无需上传 | GladOffice",
-  "description": "在支持AAC编码的浏览器中，于自己的设备上将WAV转为192kbit/s AAC的M4A。免费，无需上传或账号。了解保留内容与变化。",
+  "description": "在支持AAC编码的浏览器中，于自己的设备上将WAV转为192kbit/s AAC的M4A。免费，无需上传或注册账号。了解保留内容与变化。",
   "h1": "将WAV转为M4A",
   "lead": "将WAV压缩为M4A容器中的小型AAC文件，这是Apple Music和许多手机使用的格式。编码由浏览器完成。",
   "app": "audio",
@@ -15,7 +15,7 @@
     },
     {
       "title": "另存为M4A",
-      "text": "选择文件 › 另存为，在保存类型中选择**M4A音频，AAC（.m4a）**，然后保存。如果列表中没有M4A，说明浏览器无法编码AAC。"
+      "text": "选择文件 › 另存为，在保存类型中选择**M4A音频，AAC(.m4a)**，然后保存。如果列表中没有M4A，说明浏览器无法编码AAC。"
     }
   ],
   "kept": [

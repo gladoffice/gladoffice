@@ -1,8 +1,8 @@
 {
   "title": "STL na GLB zdarma, bez nahrávání | GladOffice",
-  "description": "Převeď síť STL na GLB pro web, AR nebo herní engine na svém zařízení. Nejprve si model prohlédni, zachovej každý trojúhelník. Zdarma, bez nahrávání a účtu.",
+  "description": "Převeďte síť STL na GLB pro web, AR či herní engine na svém zařízení. Nejprve si model prohlédněte, zachovejte každý trojúhelník. Zdarma, bez nahrávání a účtu.",
   "h1": "Převod STL na GLB",
-  "lead": "Vytvoř GLB ze souboru pro 3D tisk, aby ho mohly zobrazit webové stránky, prohlížeče AR a herní enginy.",
+  "lead": "Vytvořte GLB ze souboru pro 3D tisk, aby ho mohly zobrazit webové stránky, prohlížeče AR a herní enginy.",
   "app": "model",
   "why": {
     "h2": "Proč převádět STL na GLB",
@@ -10,12 +10,12 @@
   },
   "steps": [
     {
-      "title": "Vyber STL",
-      "text": "Na této stránce stiskni **Otevřít 3D model** a vyber soubor `.stl`, binární nebo textový. Otoč si ho a pod ním zkontroluj rozměry a počet trojúhelníků."
+      "title": "Vyberte STL",
+      "text": "Na této stránce stiskněte **Otevřít 3D model** a vyberte soubor `.stl`, binární nebo textový. Otočte si ho a pod ním zkontrolujte rozměry a počet trojúhelníků."
     },
     {
-      "title": "Ulož jako GLB",
-      "text": "Zvol Soubor › Uložit jako, v poli Uložit jako typ vyber **Binární 3D model glTF (.glb)** a zvol místo uložení. Karta zůstane na tvém STL."
+      "title": "Uložte jako GLB",
+      "text": "Zvolte Soubor › Uložit jako…, v poli Uložit jako typ vyberte **Binární 3D model glTF (.glb)** a zvolte místo uložení. Karta zůstane na vašem STL."
     }
   ],
   "kept": [
@@ -31,7 +31,7 @@
   ],
   "changes": [
     {
-      "text": "Rozměry se nepřevádějí. Čísla STL obvykle znamenají milimetry a glTF čte metry, takže součást dlouhá 120 mm bude v GLB dlouhá 120 m. V programu, který ji používá, nastav měřítko 0,001."
+      "text": "Rozměry se nepřevádějí. Čísla STL obvykle znamenají milimetry a glTF čte metry, takže součást dlouhá 120 mm bude v GLB dlouhá 120 m. V programu, který ji používá, nastavte měřítko 0,001."
     },
     {
       "text": "GLB dostane jednoduchý šedý materiál z prohlížeče: světle šedý, matný, viditelný z obou stran."
@@ -40,14 +40,14 @@
       "text": "Celé STL se změní na jednu síť. STL nemá části ani názvy, které by se daly zachovat."
     },
     {
-      "text": "Před uložením vypni **Drátový model**: dokud je zapnutý, zapisuje se GLB jako čáry místo ploch."
+      "text": "Před uložením vypněte **Drátěný model**: dokud je zapnutý, zapisuje se GLB jako čáry místo ploch."
     }
   ],
   "sections": [
     {
-      "h2": "Oprav měřítko tam, kde GLB používáš",
+      "h2": "Opravte měřítko tam, kde GLB používáte",
       "paragraphs": [
-        "Aplikace 3D model zapisuje čísla beze změny. Ve webovém prohlížeči modelů, aplikaci AR nebo herním enginu nastav měřítko modelu na 0,001, pokud bylo STL v milimetrech, nebo 0,01, pokud bylo v centimetrech. Řádek rozměrů v aplikaci 3D model ukazuje čísla uložená v souboru, takže poznáš, o kterou možnost jde."
+        "Aplikace 3D model zapisuje čísla beze změny. Ve webovém prohlížeči modelů, aplikaci AR nebo herním enginu nastavte měřítko modelu na 0,001, pokud bylo STL v milimetrech, nebo 0,01, pokud bylo v centimetrech. Řádek rozměrů v aplikaci 3D model ukazuje čísla uložená v souboru, takže poznáte, o kterou možnost jde."
       ]
     }
   ],

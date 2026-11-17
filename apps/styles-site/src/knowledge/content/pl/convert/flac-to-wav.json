@@ -15,7 +15,7 @@
     },
     {
       "title": "Zapisz jako WAV",
-      "text": "Wybierz Plik › Zapisz jako, wskaż **Dźwięk WAV, 24-bitowy (.wav)** w polu Zapisz jako typ i zapisz. Dla 16-bitowego FLAC, np. zgranego z CD, wybierz **Dźwięk WAV, 16-bitowy (.wav)**."
+      "text": "Wybierz Plik › Zapisz jako…, wskaż **Audio WAV, 24-bitowe (.wav)** w polu Zapisz jako typ i zapisz. Dla 16-bitowego FLAC, np. zgranego z CD, wybierz **Audio WAV, 16-bitowe (.wav)**."
     }
   ],
   "kept": [
@@ -54,7 +54,7 @@
   "faq": [
     {
       "q": "Dlaczego mój 24-bitowy FLAC zapisał się jako 16-bitowy FLAC?",
-      "a": "Przeglądarka dekoduje FLAC bez podawania głębi bitowej, więc Zapisz zapisuje 16 bitów. Użyj Plik › Zapisz jako i **Dźwięk WAV, 24-bitowy**, aby zachować wszystkie 24 bity."
+      "a": "Przeglądarka dekoduje FLAC bez podawania głębi bitowej, więc Zapisz zapisuje 16 bitów. Użyj Plik › Zapisz jako… i **Dźwięk WAV, 24-bitowy**, aby zachować wszystkie 24 bity."
     }
   ],
   "related": [

@@ -15,11 +15,11 @@
     },
     {
       "title": "Modificalo se vuoi",
-      "text": "Rifila il silenzio iniziale o finale oppure usa Effetti › Uniforma volume percepito per riprodurre più tracce allo stesso livello."
+      "text": "Rifila il silenzio iniziale o finale oppure usa Effetti › Uniforma loudness per riprodurre più tracce allo stesso livello."
     },
     {
       "title": "Salva come MP3",
-      "text": "Scegli File › Salva con nome, seleziona **Audio MP3 (.mp3)** in Tipo file e salva."
+      "text": "Scegli File › Salva con nome, seleziona **Audio MP3 (.mp3)** in Tipo di file e salva."
     }
   ],
   "kept": [

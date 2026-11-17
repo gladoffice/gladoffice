@@ -15,7 +15,7 @@
     },
     {
       "title": "Enregistrez-la",
-      "text": "Choisissez Fichier › Enregistrer. Un HEIC ouvert dans Image est enregistré en PNG. Fichier › Enregistrer sous… avec **Image PNG (.png)** dans **Type** fait la même chose."
+      "text": "Choisissez Fichier › Enregistrer. Un HEIC ouvert dans Image est enregistré en PNG. Fichier › Enregistrer sous… avec **Image PNG (.png)** dans **Type de fichier** fait la même chose."
     },
     {
       "title": "Choisissez la destination",

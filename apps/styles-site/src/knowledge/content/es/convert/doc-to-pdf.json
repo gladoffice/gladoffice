@@ -15,7 +15,7 @@
     },
     {
       "title": "Revisa las páginas",
-      "text": "Revisa el documento o elige Vista › Vista previa de página, que muestra las páginas exactamente como estarán en el PDF. Corrige lo que se haya movido en la conversión."
+      "text": "Revisa el documento o elige Vista › Vista previa de páginas, que muestra las páginas exactamente como estarán en el PDF. Corrige lo que se haya movido en la conversión."
     },
     {
       "title": "Exporta PDF",
@@ -51,7 +51,7 @@
     {
       "h2": "Varios archivos DOC en un PDF",
       "paragraphs": [
-        "Para unir varios documentos, abre la [aplicación PDF](apps/pdf) y elige Inicio › Combinar archivos. Acepta archivos `.doc`, `.docx`, `.odt` y `.rtf` junto con PDF e imágenes, compone cada documento y crea un solo PDF."
+        "Para unir varios documentos, abre la [aplicación PDF](apps/pdf) y elige Inicio › Combinar. Acepta archivos `.doc`, `.docx`, `.odt` y `.rtf` junto con PDF e imágenes, compone cada documento y crea un solo PDF."
       ]
     }
   ],

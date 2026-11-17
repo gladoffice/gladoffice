@@ -10,16 +10,16 @@
   },
   "steps": [
     {
-      "title": "Apri Combina file",
-      "text": "Premi **Apri PDF** su questa pagina, poi scegli Home › Combina file. Si apre la finestra Combina file in un PDF. Se c'è già un PDF aperto, compare nella prima riga; premi il suo pulsante Rimuovi se non lo vuoi includere."
+      "title": "Apri Combina",
+      "text": "Premi **Apri PDF** su questa pagina, poi scegli Home › Combina. Si apre la finestra Combina file in un PDF. Se c'è già un PDF aperto, compare nella prima riga; premi il suo pulsante Rimuovi se non lo vuoi includere."
     },
     {
       "title": "Aggiungi le foto",
-      "text": "Premi **Aggiungi file…** oppure trascina i file `.jpg` nella finestra. Trascina le righe nell'ordine desiderato oppure usa Alt+Up e Alt+Down."
+      "text": "Premi **Aggiungi file…** oppure trascina i file `.jpg` nella finestra. Trascina le righe nell'ordine desiderato oppure usa Alt+Su e Alt+Giù."
     },
     {
       "title": "Scegli il formato pagina",
-      "text": "In Immagini, scegli **Adatta all'immagine**, **A4** o **Letter**. Per A4 e Letter puoi impostare il margine in millimetri."
+      "text": "In Immagini, scegli **Adatta all’immagine**, **A4** o **Letter**. Per A4 e Letter puoi impostare il margine in millimetri."
     },
     {
       "title": "Crea e salva",
@@ -39,7 +39,7 @@
   ],
   "changes": [
     {
-      "text": "Con **Adatta all'immagine**, ogni pagina ha le dimensioni della foto usando la risoluzione registrata nel file, se presente, altrimenti 96 pixel per pollice. Una foto larga 3000 pixel senza risoluzione produce una pagina larga oltre 30 pollici."
+      "text": "Con **Adatta all’immagine**, ogni pagina ha le dimensioni della foto usando la risoluzione registrata nel file, se presente, altrimenti 96 pixel per pollice. Una foto larga 3000 pixel senza risoluzione produce una pagina larga oltre 30 pollici."
     },
     {
       "text": "Con **A4** o **Letter**, la foto viene ridimensionata entro i margini e centrata. Una foto più larga che alta riceve una pagina orizzontale."

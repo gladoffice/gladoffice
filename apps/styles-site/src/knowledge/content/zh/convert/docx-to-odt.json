@@ -1,6 +1,6 @@
 {
   "title": "免费将DOCX转为ODT，Word转OpenDocument | GladOffice",
-  "description": "将Word DOCX保存为OpenDocument文本文件，供LibreOffice使用或满足ODF要求。在浏览器中运行，免费，无需上传或账号。",
+  "description": "将Word DOCX保存为OpenDocument文本文件，供LibreOffice使用或满足ODF要求。在浏览器中运行，免费，无需上传或注册账号。",
   "h1": "DOCX转ODT",
   "lead": "将Word文档保存为开放的OpenDocument格式。为WebAssembly构建的LibreOffice会在浏览器中写入ODT。",
   "app": "doc",
@@ -38,7 +38,7 @@
       "text": "正如另存为对话框所提示，部分格式可能发生变化，转换器目前不会列出未保留的内容。"
     },
     {
-      "text": "需要密码才能打开的Word文件会保存为不带密码的ODT，App会提示这一点。"
+      "text": "需要密码才能打开的Word文件会保存为不带密码的ODT，应用会提示这一点。"
     },
     {
       "text": "DOCM中的宏不会写入ODT。"

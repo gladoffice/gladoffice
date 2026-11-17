@@ -6,12 +6,12 @@
   "app": "sheet",
   "why": {
     "h2": "Alasan mengonversi spreadsheet ke PDF",
-    "text": "PDF terlihat sama pada setiap layar dan printer serta tidak dapat diubah tanpa sengaja. Laporan, faktur, dan daftar harga biasanya dikirim sebagai PDF, sehingga pembaca tidak memerlukan Excel dan melihat halaman sesuai tata letakmu."
+    "text": "PDF terlihat sama pada setiap layar dan printer serta tidak dapat diubah tanpa sengaja. Laporan, faktur, dan daftar harga biasanya dikirim sebagai PDF, sehingga pembaca tidak memerlukan Excel dan melihat halaman sesuai tata letak Anda."
   },
   "steps": [
     {
-      "title": "Buka buku kerja kamu",
-      "text": "Tekan **Buka Spreadsheet** di halaman ini, lalu pilih Berkas › Buka… atau jatuhkan berkas `.xlsx` ke jendela, lalu klik tab lembar yang kamu inginkan."
+      "title": "Buka buku kerja Anda",
+      "text": "Tekan **Buka Spreadsheet** di halaman ini, lalu pilih File › Buka… atau jatuhkan berkas `.xlsx` ke jendela, lalu klik tab lembar yang Anda inginkan."
     },
     {
       "title": "Atur halaman",
@@ -19,7 +19,7 @@
     },
     {
       "title": "Ekspor PDF",
-      "text": "Pilih Berkas › Ekspor PDF… lalu pilih lokasi untuk menyimpan berkas."
+      "text": "Pilih File › Ekspor PDF… lalu pilih lokasi untuk menyimpan berkas."
     }
   ],
   "kept": [
@@ -68,7 +68,7 @@
   "faq": [
     {
       "q": "Bagaimana memasukkan setiap lembar buku kerja ke dalam satu PDF?",
-      "a": "Ekspor setiap lembar melalui Berkas › Ekspor PDF…, lalu gabungkan berkas menggunakan Gabungkan berkas di [aplikasi PDF](apps/pdf). Aplikasi PDF juga dapat menerima berkas `.xlsx` langsung dan mengonversinya dengan cara yang sama."
+      "a": "Ekspor setiap lembar melalui File › Ekspor PDF…, lalu gabungkan berkas menggunakan Gabung file di [aplikasi PDF](apps/pdf). Aplikasi PDF juga dapat menerima berkas `.xlsx` langsung dan mengonversinya dengan cara yang sama."
     },
     {
       "q": "Ukuran kertas apa yang digunakan PDF?",

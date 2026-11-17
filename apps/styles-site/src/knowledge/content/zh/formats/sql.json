@@ -58,7 +58,7 @@
     },
     {
       "q": "如何将SQL转储中的表查看为电子表格？",
-      "a": "GladOffice不导入SQL转储。请从数据库将表导出为CSV，再在[电子表格应用](apps/sheet)中打开。"
+      "a": "GladOffice不导入SQL转储。请从数据库将表导出为CSV，再在[表格应用](apps/sheet)中打开。"
     }
   ],
   "related": [

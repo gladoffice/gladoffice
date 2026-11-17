@@ -35,7 +35,7 @@
       ]
     },
     {
-      "h2": "Wat Code & tekst met HTML doet",
+      "h2": "Wat Code en tekst met HTML doet",
       "list": [
         {
           "text": "Markeert de tags, attributen en CSS en JavaScript in de pagina en toont de gerenderde pagina naast de bron terwijl je typt."
@@ -57,7 +57,7 @@
     {
       "h2": "Andere manieren waarop GladOffice HTML gebruikt",
       "paragraphs": [
-        "De [Document-app](apps/doc) opent een HTML-bestand via Bestand › Openen met › Document. Die behoudt de paginastructuur (koppen, alinea's, lijsten, tabellen en ingesloten afbeeldingen) en laat stijlen en scripts weg; opslaan schrijft een eenvoudige HTML-pagina. De [PDF-app](apps/pdf) voegt HTML-bestanden toe aan een PDF, opgemaakt op pagina's zonder scripts uit te voeren. De app [Website & app](apps/site) exporteert je ontwerpen als HTML-websites."
+        "De [Document-app](apps/doc) opent een HTML-bestand via Bestand › Openen met › Document. Die behoudt de paginastructuur (koppen, alinea's, lijsten, tabellen en ingesloten afbeeldingen) en laat stijlen en scripts weg; opslaan schrijft een eenvoudige HTML-pagina. De [PDF-app](apps/pdf) voegt HTML-bestanden toe aan een PDF, opgemaakt op pagina's zonder scripts uit te voeren. De app [Website en app](apps/site) exporteert je ontwerpen als HTML-websites."
       ]
     }
   ],

@@ -11,15 +11,15 @@
   "steps": [
     {
       "title": "Mở HTML",
-      "text": "Thả `.html` vào cửa sổ GladOffice hoặc chọn Tệp › Mở…. Tệp mở trong Mã & Văn bản, hiển thị nguồn."
+      "text": "Thả `.html` vào cửa sổ GladOffice hoặc chọn Tệp › Mở…. Tệp mở trong Mã và văn bản, hiển thị nguồn."
     },
     {
       "title": "Mở trong ứng dụng Tài liệu",
       "text": "Chọn Tệp › Mở bằng › Tài liệu. Trang mở lại thành tài liệu."
     },
     {
-      "title": "Lưu thành Markdown",
-      "text": "Chọn Tệp › Lưu thành…, rồi **Markdown (.md)** trong Lưu dưới dạng."
+      "title": "Lưu dưới dạng Markdown",
+      "text": "Chọn Tệp › Lưu dưới dạng…, rồi **Markdown (.md)** trong Loại tệp."
     },
     {
       "title": "Chọn nơi lưu",
@@ -58,7 +58,7 @@
     {
       "h2": "Bảng có ô gộp",
       "paragraphs": [
-        "Bảng Markdown không có ô gộp. Trang dùng `colspan` hoặc `rowspan` trong bảng không mở trong ứng dụng Tài liệu nên không chuyển cách này được. Bỏ ô gộp trong Mã & Văn bản trước, hoặc tách bảng thành các bảng đơn giản hơn."
+        "Bảng Markdown không có ô gộp. Trang dùng `colspan` hoặc `rowspan` trong bảng không mở trong ứng dụng Tài liệu nên không chuyển cách này được. Bỏ ô gộp trong Mã và văn bản trước, hoặc tách bảng thành các bảng đơn giản hơn."
       ]
     }
   ],

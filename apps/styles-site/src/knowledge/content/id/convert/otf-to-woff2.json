@@ -6,16 +6,16 @@
   "app": "font",
   "why": {
     "h2": "Mengapa mengubah OTF ke WOFF2",
-    "text": "Browser bisa memuat OTF, tetapi tidak terkompresi. WOFF2 memuat font OpenType yang sama dalam aliran Brotli, sehingga halaman lebih cepat dimuat. Pembuat font sering menyediakan OTF untuk cetak, dan kamu memerlukan WOFF2 untuk web."
+    "text": "Browser bisa memuat OTF, tetapi tidak terkompresi. WOFF2 memuat font OpenType yang sama dalam aliran Brotli, sehingga halaman lebih cepat dimuat. Pembuat font sering menyediakan OTF untuk cetak, dan Anda memerlukan WOFF2 untuk web."
   },
   "steps": [
     {
-      "title": "Buka OTF kamu",
+      "title": "Buka OTF Anda",
       "text": "Tekan **Buka Font** di halaman ini, lalu pilih berkas `.otf`. Pakai tampilan Sampel untuk memeriksanya pada ukuran 12 hingga 96 px, dengan penggeser per sumbu untuk font variabel."
     },
     {
       "title": "Simpan sebagai WOFF2",
-      "text": "Pilih Berkas › Simpan Sebagai lalu pilih **Font Web (.woff2)**. Pilih lokasi penyimpanan; tab tetap menampilkan OTF."
+      "text": "Pilih File › Simpan Sebagai… lalu pilih **Font Web (.woff2)**. Pilih lokasi penyimpanan; tab tetap menampilkan OTF."
     }
   ],
   "kept": [

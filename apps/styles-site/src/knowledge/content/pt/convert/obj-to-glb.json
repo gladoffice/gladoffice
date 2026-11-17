@@ -15,7 +15,7 @@
     },
     {
       "title": "Salve como GLB",
-      "text": "Escolha Arquivo › Salvar como, selecione **Modelo 3D glTF binário (.glb)** em Tipo e escolha onde salvar."
+      "text": "Escolha Arquivo › Salvar Como…, selecione **Modelo 3D glTF binário (.glb)** em Salvar como tipo e escolha onde salvar."
     }
   ],
   "kept": [
@@ -43,7 +43,7 @@
       "text": "Linhas e pontos no OBJ são gravados como linhas e pontos, não superfícies."
     },
     {
-      "text": "Desative **Aramado** antes de salvar: enquanto estiver ativado, o GLB é gravado como linhas em vez de superfícies."
+      "text": "Desative **Estrutura de arame** antes de salvar: enquanto estiver ativado, o GLB é gravado como linhas em vez de superfícies."
     }
   ],
   "sections": [

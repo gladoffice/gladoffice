@@ -1,6 +1,6 @@
 {
   "title": "Soubor JSON: co to je, otevření a převod | GladOffice",
-  "description": "JSON je datový formát webu. Otevři .json se zvýrazněním, převeď ho na YAML, TOML, XML či CSV nebo otevři seznam záznamů jako tabulku.",
+  "description": "JSON je datový formát webu. Otevřete .json se zvýrazněním, převeďte ho na YAML, TOML, XML či CSV nebo otevřete seznam záznamů jako tabulku.",
   "h1": "JSON",
   "name": "JavaScript Object Notation",
   "lead": "JSON ukládá data jako text: objekty s pojmenovanými hodnotami, seznamy, řetězce, čísla, true, false a null. Programy a webové služby ho používají k výměně dat.",
@@ -54,7 +54,7 @@
     {
       "h2": "Otevření JSON jako tabulky",
       "paragraphs": [
-        "Vyber Soubor › Otevřít v › Tabulka a zobraz seznam záznamů JSON jako list. Pole objektů, pole polí nebo objekt se seznamem `rows` se stane jedním listem s řádkem záhlaví. Uložení opět zapíše JSON. Jiný JSON se tam neotevře a zobrazí „Tento JSON není tabulka“; v aplikaci Kód a text se stále otevře."
+        "Vyberte Soubor › Otevřít v editoru › Tabulka a zobrazte seznam záznamů JSON jako list. Pole objektů, pole polí nebo objekt se seznamem `rows` se stane jedním listem s řádkem záhlaví. Uložení opět zapíše JSON. Jiný JSON se tam neotevře a zobrazí „Tento JSON není tabulka“; v aplikaci Kód a text se stále otevře."
       ]
     }
   ],

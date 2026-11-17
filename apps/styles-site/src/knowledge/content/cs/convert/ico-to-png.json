@@ -1,21 +1,21 @@
 {
   "title": "ICO na PNG zdarma, bez nahrávání | GladOffice",
-  "description": "Převeď ikonu Windows či favicon (ICO) na PNG s průhledností na vlastním zařízení. Zdarma, bez nahrávání a účtu. Výsledná velikost, postup a odpovědi.",
+  "description": "Převeďte ikonu Windows či favicon (ICO) na PNG s průhledností na vlastním zařízení. Zdarma, bez nahrávání a účtu. Výsledná velikost, postup a odpovědi.",
   "h1": "Převod ICO na PNG",
-  "lead": "Získej PNG z ikony Windows nebo favicon webu. Aplikace Obrázek otevře `.ico` a uloží jej jako PNG s průhledností.",
+  "lead": "Získejte PNG z ikony Windows nebo favicon webu. Aplikace Obrázek otevře `.ico` a uloží jej jako PNG s průhledností.",
   "app": "image",
   "why": {
     "h2": "Proč převádět ICO na PNG",
-    "text": "ICO obsahuje jeden či více malých obrázků ikony pro Windows a webové favicony. Většina obrazových programů, editorů dokumentů a webů přijímá PNG, takže pro další použití ikony v dokumentu či návrhu potřebuješ PNG."
+    "text": "ICO obsahuje jeden či více malých obrázků ikony pro Windows a webové favicony. Většina obrazových programů, editorů dokumentů a webů přijímá PNG, takže pro další použití ikony v dokumentu či návrhu potřebujete PNG."
   },
   "steps": [
     {
-      "title": "Otevři ikonu",
-      "text": "Stiskni **Otevřít Obrázek** na této stránce, zvol Soubor › Otevřít… a vyber `.ico`."
+      "title": "Otevřete ikonu",
+      "text": "Stiskněte **Otevřít Obrázek** na této stránce, zvolte Soubor › Otevřít… a vyberte `.ico`."
     },
     {
-      "title": "Ulož soubor",
-      "text": "Zvol Soubor › Uložit jako…, v **Uložit jako typ** vyber **Obrázek PNG (.png)** a místo uložení. Samotné Soubor › Uložit by znovu zapsalo ICO."
+      "title": "Uložte soubor",
+      "text": "Zvolte Soubor › Uložit jako…, v **Uložit jako typ** vyberte **Obrázek PNG (.png)** a místo uložení. Samotné Soubor › Uložit by znovu zapsalo ICO."
     }
   ],
   "kept": [
@@ -41,7 +41,7 @@
     {
       "h2": "Malé ikony",
       "paragraphs": [
-        "Mnoho faviconů má šířku jen 16 či 32 pixelů a PNG stejnou, což je málo pro tisk či velká tlačítka. Obrázek › Velikost obrázku… jej zvětší, ale pixely pak působí neostře či kostičkovaně; větší zdrojová ikona dá lepší výsledek."
+        "Mnoho faviconů má šířku jen 16 či 32 pixelů a PNG stejnou, což je málo pro tisk či velká tlačítka. Obrázek › Velikost obrázku jej zvětší, ale pixely pak působí neostře či kostičkovaně; větší zdrojová ikona dá lepší výsledek."
       ]
     }
   ],

@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Escolha seu 7z",
-      "text": "Pressione **Abrir Arquivos compactados** nesta página e escolha o `.7z`, ou arraste para a janela do GladOffice. Os arquivos aparecem em árvore."
+      "text": "Pressione **Abrir Arquivo compactado** nesta página e escolha o `.7z`, ou arraste para a janela do GladOffice. Os arquivos aparecem em árvore."
     },
     {
       "title": "Salve como ZIP",
-      "text": "Escolha Arquivo › Salvar como e selecione **Arquivo ZIP (.zip)**."
+      "text": "Escolha Arquivo › Salvar Como… e selecione **Arquivo compactado ZIP (.zip)**."
     },
     {
       "title": "Escolha onde salvar",
@@ -58,7 +58,7 @@
   "faq": [
     {
       "q": "Por que a conversão falhou?",
-      "a": "Todos os arquivos precisam ser descompactados para criar ZIP. Um arquivo com método não disponível no GladOffice (PPMd, BZip2, BCJ2) ou marcado como **Grande demais para descompactar** interrompe o processo. Você ainda pode extrair os outros."
+      "a": "Todos os arquivos precisam ser descompactados para criar ZIP. Um arquivo com método não disponível no GladOffice (PPMd, BZip2, BCJ2) ou marcado como **Grande demais para extrair** interrompe o processo. Você ainda pode extrair os outros."
     }
   ],
   "related": [

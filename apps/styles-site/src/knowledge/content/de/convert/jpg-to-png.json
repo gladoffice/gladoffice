@@ -1,25 +1,25 @@
 {
   "title": "JPG kostenlos und verlustfrei in PNG umwandeln | GladOffice",
-  "description": "Wandle JPG auf deinem Gerät in verlustfreies PNG um, damit spätere Bearbeitungen nichts weiter verlieren. Kostenlos, ohne Upload und Konto. Schritte und Tipps.",
+  "description": "Wandeln Sie JPG lokal in verlustfreies PNG um, damit spätere Bearbeitungen nichts weiter verlieren. Gratis, ohne Upload oder Konto.",
   "h1": "JPG in PNG umwandeln",
-  "lead": "Speichere JPG als PNG, damit weitere Bearbeitungen keine zusätzliche Kompression verursachen.",
+  "lead": "Speichern Sie JPG als PNG, damit weitere Bearbeitungen keine zusätzliche Kompression verursachen.",
   "app": "image",
   "why": {
     "h2": "Warum JPG in PNG umwandeln",
-    "text": "Bei jeder Bearbeitung und Speicherung wird JPG erneut komprimiert und verliert weitere Details. PNG ist verlustfrei; du kannst es beliebig oft bearbeiten und speichern. Es unterstützt auch Transparenz, etwa für Logos oder freigestellte Motive."
+    "text": "Bei jeder Bearbeitung und Speicherung wird JPG erneut komprimiert und verliert weitere Details. PNG ist verlustfrei; Sie können es beliebig oft bearbeiten und speichern. Es unterstützt auch Transparenz, etwa für Logos oder freigestellte Motive."
   },
   "steps": [
     {
       "title": "JPG öffnen",
-      "text": "Klicke hier auf **Bild öffnen**, wähle Datei › Öffnen… und `.jpg` oder `.jpeg`."
+      "text": "Klicken Sie hier auf **Bild öffnen**, wählen Sie Datei › Öffnen… und `.jpg` oder `.jpeg`."
     },
     {
       "title": "Für Transparenz den Hintergrund entfernen",
-      "text": "JPG hat keine transparenten Stellen. Radiere sie aus oder nutze vor dem Speichern **Hintergrund entfernen**."
+      "text": "JPG hat keine transparenten Stellen. Radieren Sie sie aus oder nutzen Sie vor dem Speichern **Hintergrund entfernen**."
     },
     {
       "title": "Als PNG speichern",
-      "text": "Wähle Datei › Speichern unter…, unter **Dateityp** **PNG-Bild (.png)** und den Speicherort."
+      "text": "Wählen Sie Datei › Speichern unter…, unter **Dateityp** **PNG-Bild (.png)** und den Speicherort."
     }
   ],
   "kept": [
@@ -45,7 +45,7 @@
     {
       "h2": "PNG oder JPG behalten",
       "paragraphs": [
-        "Wandle um, wenn du weiterbearbeiten willst, Transparenz brauchst oder ein Programm PNG verlangt. Zum bloßen Teilen oder Hochladen eines Fotos ist JPG kleiner und sieht gleich aus.",
+        "Wandeln Sie um, wenn Sie weiterbearbeiten wollen, Transparenz brauchen oder ein Programm PNG verlangt. Zum bloßen Teilen oder Hochladen eines Fotos ist JPG kleiner und sieht gleich aus.",
         "WebP verbindet geringe Größe und Transparenz: siehe [PNG in WebP](convert/png-to-webp)."
       ]
     }

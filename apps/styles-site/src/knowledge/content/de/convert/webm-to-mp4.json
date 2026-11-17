@@ -1,8 +1,8 @@
 {
   "title": "WebM kostenlos im Browser in MP4 umwandeln | GladOffice",
-  "description": "Speichere WebM-Bildschirm- und Browseraufnahmen auf deinem Gerät als MP4. Schneide bei Bedarf einen Abschnitt aus. Kostenlos, ohne Upload. Erhalt und Grenzen.",
+  "description": "Speichern Sie WebM-Bildschirm- und Browseraufnahmen lokal als MP4. Schneiden Sie bei Bedarf einen Abschnitt aus. Kostenlos, ohne Upload.",
   "h1": "WebM in MP4 umwandeln",
-  "lead": "Wandle eine WebM-Aufnahme in eine MP4-Datei um.",
+  "lead": "Wandeln Sie eine WebM-Aufnahme in eine MP4-Datei um.",
   "app": "video",
   "why": {
     "h2": "Warum WebM in MP4 umwandeln?",
@@ -10,16 +10,16 @@
   },
   "steps": [
     {
-      "title": "Deine WebM wählen",
-      "text": "Drücke auf dieser Seite **Video öffnen** und wähle die `.webm`-Datei. Bei einer Aufnahme ohne Dauer im Header wird diese zuerst ermittelt, damit die Zeitleiste funktioniert."
+      "title": "Ihre WebM wählen",
+      "text": "Drücken Sie auf dieser Seite **Video öffnen** und wählen Sie die `.webm`-Datei. Bei einer Aufnahme ohne Dauer im Header wird diese zuerst ermittelt, damit die Zeitleiste funktioniert."
     },
     {
       "title": "Bei Bedarf Anfang und Ende abschneiden",
-      "text": "Aufnahmen beginnen und enden oft damit, dass du zur Maus greifst. Drücke **Anfang festlegen** und **Ende festlegen**, um nur den Abschnitt dazwischen zu behalten."
+      "text": "Aufnahmen beginnen und enden oft damit, dass Sie zur Maus greifen. Drücken Sie **Anfang setzen** und **Ende setzen**, um nur den Abschnitt dazwischen zu behalten."
     },
     {
       "title": "Als MP4 speichern",
-      "text": "Wähle Datei › Speichern unter, unter Dateityp **MP4-Video (.mp4)** und den Speicherort."
+      "text": "Wählen Sie Datei › Speichern unter…, unter Dateityp **MP4-Video (.mp4)** und den Speicherort."
     }
   ],
   "kept": [
@@ -27,7 +27,7 @@
       "text": "Die Bildgröße der Aufnahme."
     },
     {
-      "text": "Beim Speichern des ganzen Videos: das VP9-, VP8- oder AV1-Bild, ohne erneute Kodierung kopiert."
+      "text": "Beim Speichern des ganzen Videos: das VP9-, VP8- oder AV1-Bild, ohne erneute Codierung kopiert."
     },
     {
       "text": "Der Opus- oder Vorbis-Ton, in die MP4 kopiert."
@@ -64,8 +64,8 @@
   ],
   "faq": [
     {
-      "q": "Warum fehlt MP4 unter Speichern unter?",
-      "a": "Dein Browser hat keinen H.264-Encoder, den GladOffice verwenden kann. Speichere einen kurzen stummen Clip als GIF oder probiere einen anderen Browser."
+      "q": "Warum fehlt MP4 unter Speichern unter…?",
+      "a": "Ihr Browser hat keinen H.264-Encoder, den GladOffice verwenden kann. Speichern Sie einen kurzen stummen Clip als GIF oder probieren Sie einen anderen Browser."
     }
   ]
 }

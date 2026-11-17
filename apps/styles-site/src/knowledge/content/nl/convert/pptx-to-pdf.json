@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Je presentatie openen",
-      "text": "Druk op **Presentatie openen** op deze pagina, kies vervolgens Bestand › Openen en selecteer de `.pptx`. Die opent in de editor, waar je nog wijzigingen kunt aanbrengen."
+      "text": "Druk op **Presentatie openen** op deze pagina, kies vervolgens Bestand › Openen… en selecteer de `.pptx`. Die opent in de editor, waar je nog wijzigingen kunt aanbrengen."
     },
     {
       "title": "PDF kiezen",
@@ -54,7 +54,7 @@
     {
       "h2": "Meerdere presentaties in één PDF",
       "paragraphs": [
-        "De [PDF-app](apps/pdf) kan tegelijk van meerdere bestanden één PDF maken. Kies Start › Maken › Bestanden combineren en voeg je `.pptx`-, `.ppt`- of `.odp`-presentaties toe, samen met Word-bestanden, afbeeldingen of andere PDF's. Elke presentatie wordt omgezet met dezelfde export als hierboven."
+        "De [PDF-app](apps/pdf) kan tegelijk van meerdere bestanden één PDF maken. Kies Start › Maken › Combineren en voeg je `.pptx`-, `.ppt`- of `.odp`-presentaties toe, samen met Word-bestanden, afbeeldingen of andere PDF's. Elke presentatie wordt omgezet met dezelfde export als hierboven."
       ]
     },
     {

@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Mở tệp WebP",
-      "text": "Nhấn **Mở Ảnh** trên trang này, rồi chọn Tệp › Mở… và chọn tệp `.webp`."
+      "text": "Nhấn **Mở Hình ảnh** trên trang này, rồi chọn Tệp › Mở… và chọn tệp `.webp`."
     },
     {
-      "title": "Lưu thành JPEG",
-      "text": "Chọn Tệp › Lưu thành… rồi chọn **Ảnh JPEG (.jpg)** dưới **Lưu dưới dạng**. Hộp thoại **Chất lượng** có thanh trượt từ 1 đến 100, bắt đầu ở 90, kèm dung lượng tệp sẽ tạo. Nhấn **OK**, rồi chọn nơi lưu."
+      "title": "Lưu dưới dạng JPEG",
+      "text": "Chọn Tệp › Lưu dưới dạng… rồi chọn **Hình ảnh JPEG (.jpg)** dưới **Loại tệp**. Hộp thoại **Chất lượng** có thanh trượt từ 1 đến 100, bắt đầu ở 90, kèm dung lượng tệp sẽ tạo. Nhấn **OK**, rồi chọn nơi lưu."
     }
   ],
   "kept": [
@@ -47,7 +47,7 @@
     {
       "h2": "Giữ độ trong suốt hoặc chuyển động",
       "paragraphs": [
-        "Nếu WebP có nền trong suốt, hãy lưu thành PNG: xem [WebP sang PNG](convert/webp-to-png). Hiện tệp WebP động không giữ được chuyển động trong ứng dụng Ảnh vì chỉ mở khung hình đầu tiên."
+        "Nếu WebP có nền trong suốt, hãy lưu thành PNG: xem [WebP sang PNG](convert/webp-to-png). Hiện tệp WebP động không giữ được chuyển động trong ứng dụng Hình ảnh vì chỉ mở khung hình đầu tiên."
       ]
     }
   ],

@@ -1,8 +1,8 @@
 {
   "title": "WebP kostenlos im Browser in PDF umwandeln | GladOffice",
-  "description": "Erstelle auf deinem Gerät aus WebP-Bildern eine PDF. Ein Bild je Seite, ohne weitere Komprimierung, passend oder auf A4/Letter. Kostenlos, ohne Upload.",
+  "description": "Erstellen Sie lokal aus WebP-Bildern eine PDF. Ein Bild je Seite, ohne weitere Komprimierung, passend oder auf A4/Letter. Kostenlos, ohne Upload.",
   "h1": "WebP in PDF umwandeln",
-  "lead": "Füge WebP-Bilder, etwa von Webseiten gespeicherte Bilder, in eine PDF zum Drucken, Versenden oder Hochladen ein.",
+  "lead": "Fügen Sie WebP-Bilder, etwa von Webseiten gespeicherte Bilder, in eine PDF zum Drucken, Versenden oder Hochladen ein.",
   "app": "pdf",
   "why": {
     "h2": "Warum WebP in PDF umwandeln?",
@@ -10,25 +10,25 @@
   },
   "steps": [
     {
-      "title": "Dateien kombinieren öffnen",
-      "text": "Drücke auf dieser Seite **PDF öffnen** und wähle dann Start › Dateien kombinieren. Der Dialog Dateien zu einer PDF kombinieren öffnet sich. Entferne die geöffnete PDF aus der Liste, wenn du sie nicht möchtest."
+      "title": "Kombinieren öffnen",
+      "text": "Drücken Sie auf dieser Seite **PDF öffnen** und wählen Sie dann Start › Kombinieren. Der Dialog „Dateien zu einer PDF kombinieren“ öffnet sich. Entfernen Sie die geöffnete PDF aus der Liste, wenn Sie sie nicht möchten."
     },
     {
       "title": "Die WebP-Dateien hinzufügen",
-      "text": "Drücke **Dateien hinzufügen…** oder ziehe die `.webp`-Dateien in den Dialog. Bringe die Zeilen durch Ziehen in die gewünschte Reihenfolge."
+      "text": "Drücken Sie **Dateien hinzufügen…** oder ziehen Sie die `.webp`-Dateien in den Dialog. Bringen Sie die Zeilen durch Ziehen in die gewünschte Reihenfolge."
     },
     {
       "title": "Das Seitenformat wählen",
-      "text": "Wähle unter Bilder **An Bild anpassen**, **A4** oder **Letter**."
+      "text": "Wählen Sie unter Bilder **An Bild anpassen**, **A4** oder **Letter**."
     },
     {
       "title": "Erstellen und speichern",
-      "text": "Drücke **PDF erstellen** und wähle dann im neuen Tab Datei › Speichern."
+      "text": "Drücken Sie **PDF erstellen** und wählen Sie dann im neuen Tab Datei › Speichern."
     }
   ],
   "kept": [
     {
-      "text": "Das Bild, wie dein Browser es anzeigt, in seinen vollständigen Pixelmaßen."
+      "text": "Das Bild, wie Ihr Browser es anzeigt, in seinen vollständigen Pixelmaßen."
     },
     {
       "text": "Die dekodierten Pixel werden ohne JPEG-Komprimierung in die PDF übernommen, sodass keine neuen Verluste entstehen."
@@ -55,7 +55,7 @@
     },
     {
       "q": "Kann ich WebP, JPG und PNG in einer PDF mischen?",
-      "a": "Ja. Der Dialog Dateien kombinieren akzeptiert PNG-, JPEG-, GIF-, BMP- und WebP-Bilder zusammen mit PDFs und Office-Dateien."
+      "a": "Ja. Der Dialog Kombinieren akzeptiert PNG-, JPEG-, GIF-, BMP- und WebP-Bilder zusammen mit PDFs und Office-Dateien."
     }
   ],
   "related": [

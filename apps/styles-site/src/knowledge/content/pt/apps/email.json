@@ -55,12 +55,12 @@
     {
       "glyph": "file-text",
       "title": "Salve como PDF",
-      "text": "Arquivo › Salvar como › Documento PDF (.pdf) grava um PDF A4 com assunto, cabeçalhos, nomes dos anexos e texto da mensagem."
+      "text": "Arquivo › Salvar Como… › Documento PDF (.pdf) grava um PDF A4 com assunto, cabeçalhos, nomes dos anexos e texto da mensagem."
     },
     {
       "glyph": "file-output",
       "title": "Transforme MSG em EML",
-      "text": "Arquivo › Salvar como › Mensagem de e-mail (.eml) grava uma mensagem Outlook como arquivo `.eml` padrão com seus anexos."
+      "text": "Arquivo › Salvar Como… › Mensagem de e-mail (.eml) grava uma mensagem Outlook como arquivo `.eml` padrão com seus anexos."
     }
   ],
   "sections": [

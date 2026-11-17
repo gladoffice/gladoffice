@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Mở tệp ABC",
-      "text": "Bấm **Mở Âm nhạc & Bản nhạc** trên trang này, rồi chọn Tệp › Mở… và chọn `.abc`. Giai điệu đầu tiên trong tệp được mở."
+      "text": "Bấm **Mở Âm nhạc và bản nhạc** trên trang này, rồi chọn Tệp › Mở… và chọn `.abc`. Giai điệu đầu tiên trong tệp được mở."
     },
     {
       "title": "Kiểm tra bản nhạc",
@@ -75,7 +75,7 @@
     },
     {
       "q": "Tôi có thể thêm đệm hợp âm vào bản in không?",
-      "a": "Có. Thêm rãnh Âm nền hoặc Bè trầm ở thẻ **Rãnh**. Rãnh phát từ ký hiệu hợp âm và in bằng màu nhạt hơn khi Tệp › Xuất › **Bản nhạc xuất kèm phần đệm** được chọn. Bỏ chọn để chỉ in giai điệu."
+      "a": "Có. Thêm rãnh Âm nền hoặc Bè trầm ở thẻ **Rãnh**. Rãnh phát từ ký hiệu hợp âm và in bằng màu nhạt hơn khi Tệp › Xuất › **Bản nhạc xuất ra bao gồm phần đệm** được chọn. Bỏ chọn để chỉ in giai điệu."
     },
     {
       "q": "Văn bản trong PDF có tìm kiếm được không?",

@@ -1,6 +1,6 @@
 {
   "title": "Ubah PNG ke PSD gratis dengan lapisan | GladOffice",
-  "description": "Jadikan PNG sebagai PSD Photoshop berlapis di perangkatmu. Tambahkan gambar sebagai lapisan, transparansi tetap. Gratis, tanpa unggahan atau akun.",
+  "description": "Jadikan PNG sebagai PSD Photoshop berlapis di perangkat Anda. Tambahkan gambar sebagai lapisan, transparansi tetap. Gratis, tanpa unggahan atau akun.",
   "h1": "Ubah PNG ke PSD",
   "lead": "Buat berkas Photoshop dari satu atau lebih gambar PNG, masing-masing pada lapisan tersendiri.",
   "app": "image",
@@ -11,15 +11,15 @@
   "steps": [
     {
       "title": "Buka PNG",
-      "text": "Tekan **Buka Gambar** di halaman ini, lalu pilih Berkas › Buka… dan pilih berkas `.png`. Berkas terbuka sebagai satu lapisan bernama **Latar**."
+      "text": "Tekan **Buka Gambar** di halaman ini, lalu pilih File › Buka… dan pilih berkas `.png`. Berkas terbuka sebagai satu lapisan bernama **Latar belakang**."
     },
     {
       "title": "Tambahkan gambar lain sebagai lapisan",
-      "text": "Untuk menggabungkan gambar, pakai **Tambahkan gambar sebagai lapisan** dalam daftar lapisan. Setiap gambar menjadi lapisan tersendiri, dipusatkan dan diperkecil agar muat. Ganti nama, atur urutan, dan atur opasitas sesukamu."
+      "text": "Untuk menggabungkan gambar, pakai **Tambahkan gambar sebagai lapisan** dalam daftar lapisan. Setiap gambar menjadi lapisan tersendiri, dipusatkan dan diperkecil agar muat. Ganti nama, atur urutan, dan atur opasitas sesuai keinginan Anda."
     },
     {
       "title": "Simpan sebagai PSD",
-      "text": "Pilih Berkas › Simpan Sebagai…, pilih **Gambar Photoshop dengan Lapisan (.psd)** pada **Simpan sebagai tipe**, lalu pilih lokasi penyimpanan."
+      "text": "Pilih File › Simpan Sebagai…, pilih **Gambar Photoshop dengan Lapisan (.psd)** pada **Simpan sebagai jenis**, lalu pilih lokasi penyimpanan."
     }
   ],
   "kept": [
@@ -27,7 +27,7 @@
       "text": "Setiap lapisan beserta nama, visibilitas, opasitas, dan pikselnya."
     },
     {
-      "text": "Mode campuran, masker lapisan, dan grup yang kamu tambahkan di aplikasi Gambar."
+      "text": "Mode campuran, masker lapisan, dan grup yang Anda tambahkan di aplikasi Gambar."
     },
     {
       "text": "Transparansi setiap lapisan."
@@ -65,7 +65,7 @@
   "faq": [
     {
       "q": "Apakah aplikasi Gambar memisahkan gambar saya menjadi lapisan?",
-      "a": "Tidak. PNG datar tetap satu lapisan. Kamu bisa menyalin bagian terpilih ke lapisan tersendiri dengan **Lapisan melalui salinan** sebelum menyimpan."
+      "a": "Tidak. PNG datar tetap satu lapisan. Anda bisa menyalin bagian terpilih ke lapisan tersendiri dengan **Lapisan melalui salinan** sebelum menyimpan."
     }
   ]
 }

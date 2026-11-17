@@ -1,8 +1,8 @@
 {
-  "title": "Otevři DjVu a XPS v prohlížeči a ulož PDF | GladOffice",
-  "description": "Čti skeny DjVu a dokumenty XPS po stránkách v prohlížeči, pak ulož všechny stránky jako PDF nebo aktuální jako PNG. Bez instalace programu.",
-  "h1": "Čti dokumenty DjVu a XPS a ukládej je jako PDF",
-  "lead": "Otevři knihu či sken DjVu nebo dokument XPS vytištěný z Windows a procházej stránky v jednom posuvu. Ulož celý dokument jako PDF nebo aktuální stránku jako PNG.",
+  "title": "Otevřete DjVu a XPS v prohlížeči a uložte PDF | GladOffice",
+  "description": "Čtěte skeny DjVu a dokumenty XPS po stránkách v prohlížeči, pak uložte všechny stránky jako PDF nebo aktuální jako PNG. Bez instalace programu.",
+  "h1": "Čtěte dokumenty DjVu a XPS a ukládejte je jako PDF",
+  "lead": "Otevřete knihu či sken DjVu nebo dokument XPS vytištěný z Windows a procházejte stránky v jednom posuvu. Uložte celý dokument jako PDF nebo aktuální stránku jako PNG.",
   "fan": [
     "djv",
     "djvu",
@@ -17,7 +17,7 @@
     },
     {
       "label": "Nový dokument",
-      "text": "Žádný. Aplikace DjVu a XPS otevírá soubor; její odkaz tě vyzve k výběru"
+      "text": "Žádný. Aplikace DjVu a XPS otevírá soubor; její odkaz vás vyzve k výběru"
     }
   ],
   "features": [
@@ -28,13 +28,13 @@
     },
     {
       "glyph": "list-ordered",
-      "title": "Přejdi na stránku",
-      "text": "**Předchozí stránka** a **Další stránka**, pole čísla stránky s celkovým počtem a klávesy PageUp, PageDown, Home a End."
+      "title": "Přejděte na stránku",
+      "text": "**Předchozí strana** a **Další strana**, pole čísla stránky s celkovým počtem a klávesy PageUp, PageDown, Home a End."
     },
     {
       "glyph": "zoom-in",
       "title": "Přiblížení a přizpůsobení šířce",
-      "text": "Stránky se otevírají v režimu **Přizpůsobit šířce** podle šířky karty. Přibližuj a oddaluj tlačítky nebo Ctrl/⌘ + a −."
+      "text": "Stránky se otevírají v režimu **Přizpůsobit šířce** podle šířky karty. Přibližujte a oddalujte tlačítky nebo Ctrl/⌘ + a −."
     },
     {
       "glyph": "book-copy",
@@ -48,13 +48,13 @@
     },
     {
       "glyph": "file-output",
-      "title": "Ulož jako PDF",
-      "text": "Soubor › Uložit jako › PDF zapíše každou stránku jako obrázek: XPS při 150 dpi, DjVu ve vlastním rozlišení nejvýše 300 dpi. Fotografie se ukládají jako JPEG a dvoubarevné stránky, například text a čárová grafika, jako PNG."
+      "title": "Uložte jako PDF",
+      "text": "Soubor › Uložit jako… › PDF zapíše každou stránku jako obrázek: XPS při 150 dpi, DjVu ve vlastním rozlišení nejvýše 300 dpi. Fotografie se ukládají jako JPEG a dvoubarevné stránky, například text a čárová grafika, jako PNG."
     },
     {
       "glyph": "image",
-      "title": "Ulož stránku jako PNG",
-      "text": "Soubor › Uložit jako › PNG uloží aktuální stránku jako obrázek."
+      "title": "Uložte stránku jako PNG",
+      "text": "Soubor › Uložit jako… › PNG uloží aktuální stránku jako obrázek."
     }
   ],
   "sections": [
@@ -83,7 +83,7 @@
     },
     {
       "q": "Proč DjVu hlásí, že má stránky v jiných souborech?",
-      "a": "Některé knihy DjVu jsou „nepřímé“: malý indexový soubor odkazuje na samostatný soubor pro každou stránku. Aplikace otevírá jen DjVu, které obsahuje vlastní stránky. Pokud máš celou sadu, nejdříve ji spoj do jednoho souboru nástrojem DjVu."
+      "a": "Některé knihy DjVu jsou „nepřímé“: malý indexový soubor odkazuje na samostatný soubor pro každou stránku. Aplikace otevírá jen DjVu, které obsahuje vlastní stránky. Pokud máte celou sadu, nejdříve ji spojte do jednoho souboru nástrojem DjVu."
     },
     {
       "q": "Fungují odkazy v dokumentu XPS?",

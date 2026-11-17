@@ -10,8 +10,8 @@
   },
   "steps": [
     {
-      "title": "Abra Combinar arquivos",
-      "text": "Pressione **Abrir PDF** nesta página e escolha Página inicial › Combinar arquivos. Abre a caixa Combinar arquivos em PDF. Remova o PDF aberto da lista se não quiser incluí-lo."
+      "title": "Abra a ferramenta Combinar",
+      "text": "Pressione **Abrir PDF** nesta página e escolha Página Inicial › Combinar. Abre a caixa de diálogo Combinar arquivos em um PDF. Remova o PDF aberto da lista se não quiser incluí-lo."
     },
     {
       "title": "Adicione os BMP",
@@ -47,7 +47,7 @@
   "faq": [
     {
       "q": "O PDF será menor que meus BMP?",
-      "a": "Depende da imagem. Se precisar de arquivo menor, use Página inicial › Comprimir após criar o PDF; reamostra imagens para 300, 150 ou 96 dpi."
+      "a": "Depende da imagem. Se precisar de arquivo menor, use Página Inicial › Compactar após criar o PDF; reamostra imagens para 300, 150 ou 96 dpi."
     }
   ],
   "related": [

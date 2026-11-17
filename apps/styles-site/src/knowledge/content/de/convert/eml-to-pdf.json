@@ -1,8 +1,8 @@
 {
   "title": "EML kostenlos in PDF umwandeln, ohne Upload | GladOffice",
-  "description": "Speichere EML-E-Mails als PDF mit Betreff, Kopfdaten, Anhangnamen und Text. Auf deinem Gerät, mit durchsuchbarem Text. Kostenlos, ohne Upload.",
+  "description": "Speichern Sie EML-E-Mails als PDF mit Betreff, Kopfdaten, Anhangnamen und Text. Auf Ihrem Gerät, mit durchsuchbarem Text. Kostenlos, ohne Upload.",
   "h1": "EML in PDF umwandeln",
-  "lead": "Wandle eine gespeicherte E-Mail in ein PDF zum Ablegen, Drucken oder Weiterleiten um.",
+  "lead": "Wandeln Sie eine gespeicherte E-Mail in ein PDF zum Ablegen, Drucken oder Weiterleiten um.",
   "app": "email",
   "why": {
     "h2": "Warum EML in PDF umwandeln",
@@ -11,20 +11,20 @@
   "steps": [
     {
       "title": "EML öffnen",
-      "text": "Klicke hier auf **E-Mail öffnen** und wähle die `.eml`-Datei. Die Nachricht öffnet sich mit Kopfdaten, Inhalt und Anhängen."
+      "text": "Klicken Sie hier auf **E-Mail öffnen** und wählen Sie die `.eml`-Datei. Die Nachricht öffnet sich mit Kopfdaten, Inhalt und Anhängen."
     },
     {
       "title": "Als PDF speichern",
-      "text": "Wähle Datei › Speichern unter und **PDF-Dokument (.pdf)**. Erst jetzt wird der PDF-Generator geladen."
+      "text": "Wählen Sie Datei › Speichern unter… und **PDF-Dokument (.pdf)**. Erst jetzt wird der PDF-Generator geladen."
     },
     {
       "title": "Auch Anhänge speichern",
-      "text": "Das PDF nennt Anhänge nur beim Namen. Klicke neben jedem gewünschten Anhang auf **Speichern**, um ihn zusätzlich aufzubewahren."
+      "text": "Das PDF nennt Anhänge nur beim Namen. Klicken Sie neben jedem gewünschten Anhang auf **Speichern**, um ihn zusätzlich aufzubewahren."
     }
   ],
   "kept": [
     {
-      "text": "Betreff als Titel, danach Von, An, Cc und Datum in deiner Sprache."
+      "text": "Betreff als Titel, danach Von, An, Cc und Datum in Ihrer Sprache."
     },
     {
       "text": "Namen der Anhänge in einer Zeile."
@@ -60,7 +60,7 @@
     },
     {
       "q": "Kann ich mehrere E-Mails in ein PDF umwandeln?",
-      "a": "Nicht in einem Schritt. Speichere jede Nachricht als PDF und verbinde sie über Start › Erstellen › Dateien kombinieren in der [PDF-App](apps/pdf)."
+      "a": "Nicht in einem Schritt. Speichern Sie jede Nachricht als PDF und verbinden Sie sie über Start › Erstellen › Kombinieren in der [PDF-App](apps/pdf)."
     }
   ],
   "related": [

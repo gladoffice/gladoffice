@@ -1,8 +1,8 @@
 {
   "title": "YAML kostenlos im Browser in TOML umwandeln | GladOffice",
-  "description": "Wandle YAML im Browser in TOML-Tabellen um. Kostenlos, ohne Upload. Umgang mit Ankern, Nullwerten, Datumswerten, Kommentaren und mehreren Dokumenten.",
+  "description": "Wandeln Sie YAML im Browser in TOML-Tabellen um. Kostenlos, ohne Upload. Umgang mit Ankern, Nullwerten, Datumswerten, Kommentaren und mehreren Dokumenten.",
   "h1": "YAML in TOML umwandeln",
-  "lead": "Übertrage Einstellungen aus einer YAML-Datei nach TOML, etwa wenn ein Werkzeug sein Konfigurationsformat wechselt. Zuordnungen werden zu TOML-Tabellen.",
+  "lead": "Übertragen Sie Einstellungen aus einer YAML-Datei nach TOML, etwa wenn ein Werkzeug sein Konfigurationsformat wechselt. Zuordnungen werden zu TOML-Tabellen.",
   "app": "text",
   "why": {
     "h2": "Warum YAML in TOML umwandeln?",
@@ -10,16 +10,16 @@
   },
   "steps": [
     {
-      "title": "Deine YAML-Datei öffnen",
-      "text": "Drücke auf dieser Seite **Code & Text öffnen**, wähle Datei › Öffnen… und die `.yaml`- oder `.yml`-Datei, oder ziehe sie in das Fenster."
+      "title": "Ihre YAML-Datei öffnen",
+      "text": "Drücken Sie auf dieser Seite **Code & Text öffnen**, wählen Sie Datei › Öffnen… und die `.yaml`- oder `.yml`-Datei, oder ziehen Sie sie in das Fenster."
     },
     {
       "title": "Als TOML speichern",
-      "text": "Wähle Datei › Speichern unter… und dann **TOML (.toml)** in der Liste Dateityp."
+      "text": "Wählen Sie Datei › Speichern unter… und dann **TOML (.toml)** in der Liste Dateityp."
     },
     {
       "title": "Den Speicherort wählen",
-      "text": "Die TOML wird als neue Datei geschrieben; der Tab bleibt bei deiner YAML."
+      "text": "Die TOML wird als neue Datei geschrieben; der Tab bleibt bei Ihrer YAML."
     }
   ],
   "kept": [
@@ -35,7 +35,7 @@
   ],
   "changes": [
     {
-      "text": "Kommentare gehen verloren. Füge sie mit `#` in der TOML-Datei erneut hinzu."
+      "text": "Kommentare gehen verloren. Fügen Sie sie mit `#` in der TOML-Datei erneut hinzu."
     },
     {
       "text": "Schlüssel mit dem Wert `null` oder `~` entfallen, da TOML keinen Nullwert kennt."
@@ -54,7 +54,7 @@
     {
       "h2": "YAML, das nicht zu TOML werden kann",
       "paragraphs": [
-        "TOML benötigt auf oberster Ebene eine Tabelle. Eine YAML-Datei mit einer Liste auf oberster Ebene, etwa `- one` und `- two`, lässt sich nicht als TOML schreiben: Es wird nichts gespeichert, und die Statuszeile zeigt `Nicht als TOML gespeichert: TOML benötigt ein Objekt auf oberster Ebene.`"
+        "TOML benötigt auf oberster Ebene eine Tabelle. Eine YAML-Datei mit einer Liste auf oberster Ebene, etwa `- one` und `- two`, lässt sich nicht als TOML schreiben: Es wird nichts gespeichert, und die Statuszeile zeigt `Nicht als TOML gespeichert: TOML benötigt auf oberster Ebene ein Objekt.`"
       ]
     }
   ],

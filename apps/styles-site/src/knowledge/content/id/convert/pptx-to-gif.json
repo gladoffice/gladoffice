@@ -10,12 +10,12 @@
   },
   "steps": [
     {
-      "title": "Buka presentasimu",
-      "text": "Tekan **Buka Presentasi** di halaman ini, lalu pilih Berkas › Buka dan pilih presentasi. Untuk GIF singkat, buka satu slide, atau sembunyikan slide yang tidak diperlukan."
+      "title": "Buka presentasi Anda",
+      "text": "Tekan **Buka Presentasi** di halaman ini, lalu pilih File › Buka… dan pilih presentasi. Untuk GIF singkat, buka satu slide, atau sembunyikan slide yang tidak diperlukan."
     },
     {
       "title": "Pilih GIF Animasi",
-      "text": "Pilih Berkas › Ekspor desain lalu pilih **GIF Animasi**. Pilih resolusi 360, 480, atau 720, 10 atau 15 fps, detik per slide, dan Halaman."
+      "text": "Pilih File › Ekspor desain lalu pilih **GIF Animasi**. Pilih resolusi 360, 480, atau 720, 10 atau 15 fps, detik per slide, dan Halaman."
     },
     {
       "title": "Ekspor",
@@ -27,7 +27,7 @@
       "text": "Animasi dan transisi, dimainkan seperti dalam tayangan."
     },
     {
-      "text": "Bentuk slide pada resolusi yang kamu pilih untuk sisi pendeknya."
+      "text": "Bentuk slide pada resolusi yang Anda pilih untuk sisi pendeknya."
     },
     {
       "text": "Pengulangan tanpa akhir, seperti pemutaran GIF umumnya."

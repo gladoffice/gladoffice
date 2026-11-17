@@ -1,6 +1,6 @@
 {
   "title": "Soubor OPUS: co to je, otevření a převod | GladOffice",
-  "description": "Opus je otevřený zvukový kodek pro řeč a hudbu, používaný hlasovými aplikacemi a webem. Zjisti, co obsahuje .opus, a převeď ho zdarma na MP3 či WAV.",
+  "description": "Opus je otevřený zvukový kodek pro řeč a hudbu, používaný hlasovými aplikacemi a webem. Zjistěte, co obsahuje .opus, a převeďte ho zdarma na MP3 či WAV.",
   "h1": "OPUS",
   "name": "Audio Opus v kontejneru Ogg",
   "lead": "Opus je otevřený kodek bez licenčních poplatků, který zní dobře při nízkých datových tocích. Soubor `.opus` je soubor Ogg se zvukem Opus, běžným v hlasových zprávách a podcastech.",
@@ -51,8 +51,8 @@
     {
       "h2": "Co dělá GladOffice s Opus",
       "paragraphs": [
-        "Aplikace Audio otevírá soubory `.opus` v rozsahu dekódování prohlížeče. Pokud má prohlížeč kodér Opus, Uložit zapíše upravený soubor zpět jako Ogg Opus pod jeho názvem `.opus`: stereo, 48 kHz, 160 kbit/s, rámce 20 ms a pre-skip podle kodéru. Pokud ho nemá, Uložit vytvoří WAV stejného názvu.",
-        "Soubor › Uložit jako uvádí formát jako **Zvuk Ogg Opus (.ogg)**. Nový soubor dostane příponu `.ogg`, kterou rozpoznává více přehrávačů."
+        "Aplikace Zvuk otevírá soubory `.opus` v rozsahu dekódování prohlížeče. Pokud má prohlížeč kodér Opus, Uložit zapíše upravený soubor zpět jako Ogg Opus pod jeho názvem `.opus`: stereo, 48 kHz, 160 kbit/s, rámce 20 ms a pre-skip podle kodéru. Pokud ho nemá, Uložit vytvoří WAV stejného názvu.",
+        "Soubor › Uložit jako… uvádí formát jako **Zvuk Ogg Opus (.ogg)**. Nový soubor dostane příponu `.ogg`, kterou rozpoznává více přehrávačů."
       ]
     }
   ],

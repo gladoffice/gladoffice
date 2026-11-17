@@ -1,8 +1,8 @@
 {
   "title": "MOBI do EPUB zdarma v prohlížeči, bez nahrávání | GladOffice",
-  "description": "Převeď e-knihy MOBI na EPUB na svém zařízení pro Kobo, Apple Books a další čtečky. Kapitoly, obsah, obálka a obrázky zůstanou. Zdarma, bez účtu.",
+  "description": "Převeďte e-knihy MOBI na EPUB na svém zařízení pro Kobo, Apple Books a další čtečky. Kapitoly, obsah, obálka a obrázky zůstanou. Zdarma, bez účtu.",
   "h1": "Převod MOBI na EPUB",
-  "lead": "Převeď starou knihu Kindle MOBI na EPUB, který otevře téměř každá jiná čtečka a čtecí aplikace.",
+  "lead": "Převeďte starou knihu Kindle MOBI na EPUB, který otevře téměř každá jiná čtečka a čtecí aplikace.",
   "app": "ebook",
   "why": {
     "h2": "Proč převádět MOBI na EPUB",
@@ -10,16 +10,16 @@
   },
   "steps": [
     {
-      "title": "Vyber MOBI",
-      "text": "Na této stránce stiskni **Otevřít E-knihu** a vyber soubor `.mobi`, nebo ho přetáhni do okna GladOffice. Před převodem zkontroluj, že se správně čte."
+      "title": "Vyberte MOBI",
+      "text": "Na této stránce stiskněte **Otevřít E-knihu** a vyberte soubor `.mobi`, nebo ho přetáhněte do okna GladOffice. Před převodem zkontrolujte, že se správně čte."
     },
     {
-      "title": "Ulož jako EPUB",
-      "text": "Zvol Soubor › Uložit jako a vyber **E-kniha EPUB (.epub)**."
+      "title": "Uložte jako EPUB",
+      "text": "Zvolte Soubor › Uložit jako… a vyberte **E-kniha EPUB (.epub)**."
     },
     {
-      "title": "Vyber místo uložení",
-      "text": "Ulož EPUB."
+      "title": "Vyberte místo uložení",
+      "text": "Uložte EPUB."
     }
   ],
   "kept": [
@@ -52,7 +52,7 @@
   ],
   "sections": [
     {
-      "h2": "Jaký EPUB dostaneš",
+      "h2": "Jaký EPUB dostanete",
       "paragraphs": [
         "GladOffice zapisuje EPUB 3 vlastním zapisovačem: nejprve nekomprimovaný soubor `mimetype`, pak kontejner, balíček s údaji o knize, stránku obsahu a soubor pro každou kapitolu. Seznam souborů balíčku, pořadí čtení a stránka obsahu si odpovídají a každá kapitola je uvedená."
       ]

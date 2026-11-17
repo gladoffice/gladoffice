@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Mở bộ trang chiếu và đến một trang chiếu",
-      "text": "Nhấn **Mở Bản trình bày** trên trang này, rồi chọn Tệp › Mở và chọn bộ trang chiếu. Nhấp trang chiếu mong muốn trong dải trang chiếu."
+      "text": "Nhấn **Mở Bản trình bày** trên trang này, rồi chọn Tệp › Mở… và chọn bộ trang chiếu. Nhấp trang chiếu mong muốn trong dải trang chiếu."
     },
     {
       "title": "Chọn PNG và kích thước",
@@ -48,7 +48,7 @@
     {
       "h2": "Sao chép trang chiếu thay vì lưu",
       "paragraphs": [
-        "Khi chọn PNG hoặc JPG, hộp thoại Xuất cũng có **Sao chép trang này thành ảnh**. Thao tác đưa trang chiếu hiện tại vào bảng nhớ tạm để bạn dán sang ứng dụng khác mà không phải lưu tệp."
+        "Khi chọn PNG hoặc JPG, hộp thoại Xuất cũng có **Sao chép trang này dưới dạng hình ảnh**. Thao tác đưa trang chiếu hiện tại vào bảng nhớ tạm để bạn dán sang ứng dụng khác mà không phải lưu tệp."
       ]
     }
   ],

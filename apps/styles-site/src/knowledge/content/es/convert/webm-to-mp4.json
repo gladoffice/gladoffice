@@ -15,11 +15,11 @@
     },
     {
       "title": "Recorta los extremos si quieres",
-      "text": "Las grabaciones suelen empezar y terminar con el gesto de buscar el ratón. Pulsa **Establecer inicio** y **Establecer fin** para conservar solo la parte intermedia."
+      "text": "Las grabaciones suelen empezar y terminar con el gesto de buscar el ratón. Pulsa **Fijar inicio** y **Fijar fin** para conservar solo la parte intermedia."
     },
     {
       "title": "Guarda como MP4",
-      "text": "Elige Archivo › Guardar como, selecciona **Vídeo MP4 (.mp4)** en Tipo y elige dónde guardarlo."
+      "text": "Elige Archivo › Guardar como…, selecciona **Vídeo MP4 (.mp4)** en Guardar como tipo y elige dónde guardarlo."
     }
   ],
   "kept": [

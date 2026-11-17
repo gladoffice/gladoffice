@@ -14,8 +14,8 @@
       "text": "Druk op **PDF openen** op deze pagina, kies vervolgens **PDF openen** of sleep het `.pdf`-bestand op het venster."
     },
     {
-      "title": "Omzetten › Naar afbeeldingen kiezen",
-      "text": "Het dialoogvenster Omzetten naar afbeeldingen opent met **PNG** al geselecteerd."
+      "title": "Converteren › Naar afbeeldingen kiezen",
+      "text": "Het dialoogvenster Converteren naar afbeeldingen opent met **PNG** al geselecteerd."
     },
     {
       "title": "Een resolutie en de pagina's kiezen",
@@ -52,7 +52,7 @@
     {
       "h2": "Pagina-afbeeldingen of de afbeeldingen erin",
       "paragraphs": [
-        "Naar afbeeldingen tekent hele pagina's. Kies Omzetten › Afbeeldingen extraheren als je alleen de foto's en illustraties in de PDF wilt. Het slaat elke afbeelding op in haar eigen formaat (JPEG-foto's ongewijzigd, andere afbeeldingen als PNG), kan kleine pictogrammen overslaan en bewaart één kopie van herhaalde afbeeldingen. Je kunt daar ook **Alles naar PNG omzetten** kiezen.",
+        "Naar afbeeldingen tekent hele pagina's. Kies Converteren › Afbeeldingen extraheren als je alleen de foto's en illustraties in de PDF wilt. Het slaat elke afbeelding op in haar eigen formaat (JPEG-foto's ongewijzigd, andere afbeeldingen als PNG), kan kleine pictogrammen overslaan en bewaart één kopie van herhaalde afbeeldingen. Je kunt daar ook **Alles naar PNG converteren** kiezen.",
         "Om één afbeelding te kopiëren, kies je het gereedschap Selecteren, klik je op de afbeelding en kies je **Afbeelding kopiëren** of **Afbeelding opslaan als…** in het menu ervan."
       ]
     }

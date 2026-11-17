@@ -14,8 +14,8 @@
       "text": "Bấm **Mở Notebook** trên trang này, rồi chọn `.ipynb` hoặc thả vào cửa sổ GladOffice."
     },
     {
-      "title": "Lưu thành PDF",
-      "text": "Chọn Tệp › Lưu thành, rồi **Tài liệu PDF (.pdf)** trong Lưu dưới dạng."
+      "title": "Lưu dưới dạng PDF",
+      "text": "Chọn Tệp › Lưu dưới dạng…, rồi **Tài liệu PDF (.pdf)** trong Loại tệp."
     },
     {
       "title": "Chọn nơi lưu",

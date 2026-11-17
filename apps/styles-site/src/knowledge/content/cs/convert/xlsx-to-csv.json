@@ -1,8 +1,8 @@
 {
   "title": "XLSX na CSV zdarma, bez nahrávání | GladOffice",
-  "description": "Exportuj list Excelu do CSV na svém zařízení. UTF-8 čitelné v Excelu, hodnoty podle zobrazení, bez nahrávání a účtu. Postup, limity a odpovědi.",
+  "description": "Exportujte list Excelu do CSV na svém zařízení. UTF-8 čitelné v Excelu, hodnoty podle zobrazení, bez nahrávání a účtu. Postup, limity a odpovědi.",
   "h1": "Převod XLSX na CSV",
-  "lead": "Převeď list sešitu Excel na soubor CSV, který mohou importovat databáze, poštovní nástroje a skripty.",
+  "lead": "Převeďte list sešitu Excel na soubor CSV, který mohou importovat databáze, poštovní nástroje a skripty.",
   "app": "sheet",
   "why": {
     "h2": "Proč převádět XLSX na CSV",
@@ -10,16 +10,16 @@
   },
   "steps": [
     {
-      "title": "Otevři sešit",
-      "text": "Na této stránce stiskni **Otevřít Tabulku** a zvol Soubor › Otevřít…, nebo přetáhni soubor `.xlsx` do okna."
+      "title": "Otevřete sešit",
+      "text": "Na této stránce stiskněte **Otevřít Tabulku** a zvolte Soubor › Otevřít…, nebo přetáhněte soubor `.xlsx` do okna."
     },
     {
-      "title": "Vyber list",
-      "text": "Klikni na kartu požadovaného listu. CSV obsahuje jeden list a export přebírá aktivní list."
+      "title": "Vyberte list",
+      "text": "Klikněte na kartu požadovaného listu. CSV obsahuje jeden list a export přebírá aktivní list."
     },
     {
-      "title": "Exportuj CSV",
-      "text": "Zvol Soubor › Exportovat CSV… a vyber, kam uložit `<workbook name>.csv`. Sešit zůstane otevřený jako `.xlsx`."
+      "title": "Exportujte CSV",
+      "text": "Zvolte Soubor › Exportovat CSV… a vyberte, kam uložit `<workbook name>.csv`. Sešit zůstane otevřený jako `.xlsx`."
     }
   ],
   "kept": [
@@ -57,19 +57,19 @@
     {
       "h2": "Exportovat CSV, nebo Uložit jako",
       "paragraphs": [
-        "Soubor › Exportovat CSV… zapíše kopii a ponechá `.xlsx` otevřené, takže můžeš v sešitu dál pracovat. Předem se neptá na ztracené vzorce, protože položka nabídky už uvádí CSV.",
+        "Soubor › Exportovat CSV… zapíše kopii a ponechá `.xlsx` otevřené, takže můžete v sešitu dál pracovat. Předem se neptá na ztracené vzorce, protože položka nabídky už uvádí CSV.",
         "Soubor otevřený jako `.csv` je jiný: jeho Uložit znovu zapisuje CSV a aplikace upozorní, když sešit obsahuje víc než hodnoty. Viz [CSV do XLSX](convert/csv-to-xlsx)."
       ]
     }
   ],
   "faq": [
     {
-      "q": "Můžu získat CSV se středníky místo čárek?",
-      "a": "Exportovat CSV vždy používá čárky. V programech očekávajících středníky lze obvykle oddělovač nastavit při importu. Pokud vyhovují tabulátory, použij místo toho Soubor › Exportovat TSV…."
+      "q": "Mohu získat CSV se středníky místo čárek?",
+      "a": "Exportovat CSV vždy používá čárky. V programech očekávajících středníky lze obvykle oddělovač nastavit při importu. Pokud vyhovují tabulátory, použijte místo toho Soubor › Exportovat TSV…."
     },
     {
       "q": "Proč moje data nebo čísla v CSV vypadají jinak?",
-      "a": "Měla by vypadat jako na obrazovce, protože export zapisuje zobrazený text. Hodnota zobrazená jako `1,234.50` se zapíše jako `\"1,234.50\"`. Pokud druhý program potřebuje prostá čísla, nejprve nastav jednoduchý číselný formát."
+      "a": "Měla by vypadat jako na obrazovce, protože export zapisuje zobrazený text. Hodnota zobrazená jako `1,234.50` se zapíše jako `\"1,234.50\"`. Pokud druhý program potřebuje prostá čísla, nejprve nastavte jednoduchý číselný formát."
     },
     {
       "q": "Proč Exportovat CSV ještě není připravené u velkého sešitu?",

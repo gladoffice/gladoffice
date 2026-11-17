@@ -65,7 +65,7 @@
     {
       "h2": "PDF teks dan PDF imbasan",
       "paragraphs": [
-        "PDF yang dibuat daripada dokumen mengandungi teks sebenar: anda boleh mencari, menyalin dan menukarnya. PDF imbasan hanya mengandungi imej halaman, jadi tiada teks untuk dicari atau disalin. Apabila tiada halaman awal (sehingga lima) mempunyai teks dan sekurang-kurangnya satu mempunyai imej, aplikasi PDF menunjukkan bar yang menyatakan PDF kelihatan seperti imbasan dan menawarkan **Kenali teks**.",
+        "PDF yang dibuat daripada dokumen mengandungi teks sebenar: anda boleh mencari, menyalin dan menukarnya. PDF imbasan hanya mengandungi imej halaman, jadi tiada teks untuk dicari atau disalin. Apabila tiada halaman awal (sehingga lima) mempunyai teks dan sekurang-kurangnya satu mempunyai imej, aplikasi PDF menunjukkan bar yang menyatakan PDF kelihatan seperti imbasan dan menawarkan **Kenal pasti teks**.",
         "Tukar › Kenali teks membaca imej halaman dan menambah lapisan teks halimunan yang boleh dicari di atasnya. Bahasa Inggeris disertakan; bahasa antara muka lain dimuat turun dari laman GladOffice sendiri pada penggunaan pertama. Tukar › Ke Word dan Ke PowerPoint mengenali halaman imbasan secara automatik; Ke Excel tidak, jadi jalankan Kenali teks dahulu."
       ]
     },
@@ -73,7 +73,7 @@
       "h2": "Borang dan tandatangan",
       "paragraphs": [
         "Kebanyakan borang PDF menggunakan medan **AcroForm**: medan teks, kotak semak, butang radio, senarai dan medan tandatangan. Aplikasi PDF mengisinya, mencipta medan baharu, mengimport dan mengeksport data borang, menetapkan semula serta meratakannya menjadi kandungan halaman biasa. Skrip pengiraan dan pengesahan borang hanya berjalan selepas anda menghidupkan Borang › Jalankan skrip, dalam kotak pasir terasing. Sesetengah borang lama menggunakan **XFA**; aplikasi memberi amaran kerana ia hanya menyokong medan AcroForm dan penyimpanan mungkin menghilangkan data XFA.",
-        "**Tandatangan visual** ialah imej tandatangan anda yang diletakkan pada halaman: dilukis, ditaip atau daripada imej, melalui Utama › Tandatangan. **Tandatangan digital** ialah meterai kriptografi yang dibuat dengan sijil (Lindungi › Tandatangan atau Perakui). Ia menunjukkan sama ada fail berubah selepas ditandatangani, dan Lindungi › Sahkan menyemaknya. Anda boleh membuat ID digital ditandatangani sendiri dan menyimpannya sebagai fail `.p12` melalui Lindungi › ID digital baharu."
+        "**Tandatangan visual** ialah imej tandatangan anda yang diletakkan pada halaman: dilukis, ditaip atau daripada imej, melalui Laman Utama › Tandatangan. **Tandatangan digital** ialah meterai kriptografi yang dibuat dengan sijil (Lindungi › Tandatangan atau Perakui). Ia menunjukkan sama ada fail berubah selepas ditandatangani, dan Lindungi › Sahkan menyemaknya. Anda boleh membuat ID digital ditandatangani sendiri dan menyimpannya sebagai fail `.p12` melalui Lindungi › ID digital baharu."
       ]
     }
   ],

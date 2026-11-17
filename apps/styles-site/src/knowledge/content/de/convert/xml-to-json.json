@@ -1,25 +1,25 @@
 {
   "title": "XML kostenlos im Browser in JSON umwandeln | GladOffice",
-  "description": "Wandle XML in JSON um: Attribute als @name-Schlüssel, wiederholte Elemente als Arrays. Kostenlos, ohne Upload. Genaue Zuordnungsregeln und ausgelassene Inhalte.",
+  "description": "XML in JSON umwandeln: Attribute als @name-Schlüssel, wiederholte Elemente als Arrays. Kostenlos, ohne Upload. Genaue Zuordnungsregeln und ausgelassene Inhalte.",
   "h1": "XML in JSON umwandeln",
-  "lead": "Wandle eine XML-Datei, einen Feed oder Export in JSON für ein Skript oder eine Web-App um. Die Zuordnung folgt den unten gezeigten festen Regeln.",
+  "lead": "Wandeln Sie eine XML-Datei, einen Feed oder Export in JSON für ein Skript oder eine Web-App um. Die Zuordnung folgt den unten gezeigten festen Regeln.",
   "app": "text",
   "why": {
     "h2": "Warum XML in JSON umwandeln?",
-    "text": "Viele ältere Systeme, Feeds und Exporte erzeugen XML, während die meisten Web-APIs und JavaScript-Code mit JSON arbeiten. Das Umwandeln erspart dir, den XML-Baum im Code zu durchlaufen."
+    "text": "Viele ältere Systeme, Feeds und Exporte erzeugen XML, während die meisten Web-APIs und JavaScript-Code mit JSON arbeiten. Das Umwandeln erspart Ihnen, den XML-Baum im Code zu durchlaufen."
   },
   "steps": [
     {
-      "title": "Deine XML-Datei öffnen",
-      "text": "Drücke auf dieser Seite **Code & Text öffnen**, wähle Datei › Öffnen… und die `.xml`-Datei, oder ziehe sie in das Fenster."
+      "title": "Ihre XML-Datei öffnen",
+      "text": "Drücken Sie auf dieser Seite **Code & Text öffnen**, wählen Sie Datei › Öffnen… und die `.xml`-Datei, oder ziehen Sie sie in das Fenster."
     },
     {
       "title": "Als JSON speichern",
-      "text": "Wähle Datei › Speichern unter… und dann **JSON (.json)** in der Liste Dateityp."
+      "text": "Wählen Sie Datei › Speichern unter… und dann **JSON (.json)** in der Liste Dateityp."
     },
     {
       "title": "Den Speicherort wählen",
-      "text": "Die JSON wird als neue Datei geschrieben; der Tab bleibt bei deiner XML."
+      "text": "Die JSON wird als neue Datei geschrieben; der Tab bleibt bei Ihrer XML."
     }
   ],
   "kept": [

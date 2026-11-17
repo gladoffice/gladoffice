@@ -38,7 +38,7 @@
   ],
   "changes": [
     {
-      "text": "DOC jest najpierw czytany przez LibreOffice, więc stare pola, obiekty rysunkowe lub nietypowe układy mogą wyglądać nieco inaczej niż w Word."
+      "text": "DOC jest najpierw czytany przez LibreOffice, więc stare pola, obiekty rysunkowe lub nietypowe układy mogą wyglądać nieco inaczej niż w programie Word."
     },
     {
       "text": "Czcionki nieobecne na urządzeniu są rysowane podobną czcionką, a aplikacja wymienia je po eksporcie."

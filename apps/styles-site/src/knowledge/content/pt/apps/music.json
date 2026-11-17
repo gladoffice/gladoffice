@@ -33,7 +33,7 @@
     {
       "glyph": "layers",
       "title": "Acordes com banda de acompanhamento",
-      "text": "Digite cifras como Am7 ou D/F# acima dos compassos. Faixas de base sustentada, arpejo, baixo e bateria tocam a partir desses acordes, e você pode transformar qualquer uma delas em notas para editá-la."
+      "text": "Digite cifras como Am7 ou D/F# acima dos compassos. Faixas de base sustentada, arpejo, linha de baixo e bateria tocam a partir desses acordes, e você pode transformar qualquer uma delas em notas para editá-la."
     },
     {
       "glyph": "lightbulb",
@@ -53,7 +53,7 @@
     {
       "glyph": "music-4",
       "title": "Dinâmicas, ligaduras e ornamentos",
-      "text": "A aba **Marcações** adiciona ligaduras de expressão, dinâmicas, reguladores, trinados, grupetos, mordentes, tremolo, linhas de oitava, pizz. e arco e palavras de expressão. A letra aparece sob a pauta."
+      "text": "A aba **Sinais** adiciona ligaduras de expressão, dinâmicas, reguladores, trinados, grupetos, mordentes, tremolo, linhas de oitava, pizz. e arco e palavras de expressão. A letra aparece sob a pauta."
     },
     {
       "glyph": "arrow-up-down",
@@ -68,7 +68,7 @@
     {
       "glyph": "keyboard",
       "title": "Teclado de piano na tela",
-      "text": "Mostre um teclado sob a partitura e clique em uma tecla para escrever essa nota. Shift e clique adiciona a nota a um acorde."
+      "text": "Mostre um teclado sob a partitura e clique em uma tecla para escrever essa nota. Mantenha Shift pressionado e clique para adicionar a nota a um acorde."
     },
     {
       "glyph": "library",
@@ -91,7 +91,7 @@
       "h2": "Abrir outros arquivos de notação",
       "paragraphs": [
         "Quando você abre um arquivo MusicXML, MIDI ou ABC, o app o converte para sua própria partitura e mostra um **Relatório de conversão** com tudo que não conseguiu preservar exatamente, por parte e compasso. Notas nunca são inventadas nem corrigidas.",
-        "Um arquivo `.xml` comum abre no app Código e texto pela página inicial. Para abrir um MusicXML salvo como `.xml`, use Arquivo › Importar… no app Música e partituras."
+        "Um arquivo `.xml` comum abre no app Código e texto pelo Início. Para abrir um MusicXML salvo como `.xml`, use Arquivo › Importar… no app Música e partituras."
       ]
     },
     {

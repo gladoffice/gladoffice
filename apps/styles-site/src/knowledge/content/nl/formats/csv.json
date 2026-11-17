@@ -62,11 +62,11 @@
   "apps": [
     {
       "app": "sheet",
-      "text": "Opent een CSV als werkblad, slaat die weer op als CSV, slaat op als `.xlsx`, JSON, `.xls` of `.ods` en exporteert een PDF, TSV of webpagina. Bestand › Openen met › Code & tekst toont de ruwe tekst."
+      "text": "Opent een CSV als werkblad, slaat die weer op als CSV, slaat op als `.xlsx`, JSON, `.xls` of `.ods` en exporteert een PDF, TSV of webpagina. Bestand › Openen met › Code en tekst toont de ruwe tekst."
     },
     {
       "app": "text",
-      "text": "Via Bestand › Openen met › Code & tekst: bewerkt de ruwe tekst naast een tabelvoorbeeld van de eerste 2,000 rijen (ook CSV met puntkomma's), leest oudere coderingen zoals Windows-1252 of Shift-JIS en zet om naar JSON, YAML of XML via Bestand › Opslaan als…. Zie [CSV naar JSON](convert/csv-to-json)."
+      "text": "Via Bestand › Openen met › Code en tekst: bewerkt de ruwe tekst naast een tabelvoorbeeld van de eerste 2,000 rijen (ook CSV met puntkomma's), leest oudere coderingen zoals Windows-1252 of Shift-JIS en zet om naar JSON, YAML of XML via Bestand › Opslaan als…. Zie [CSV naar JSON](convert/csv-to-json)."
     }
   ],
   "compare": {

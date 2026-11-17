@@ -1,6 +1,6 @@
 {
   "title": "YAML-Datei: öffnen und konvertieren | GladOffice",
-  "description": "YAML strukturiert Konfigurationen durch Einrückung. Öffne .yaml und .yml mit Hervorhebung und wandle sie im Browser in JSON, TOML, XML oder CSV um.",
+  "description": "YAML strukturiert Konfigurationen durch Einrückung. Öffnen Sie .yaml und .yml mit Hervorhebung und wandeln Sie sie im Browser in JSON, TOML, XML oder CSV um.",
   "h1": "YAML",
   "name": "YAML Ain't Markup Language",
   "lead": "YAML schreibt Daten als eingerückte Zeilen mit `key: value` und Listen mit `- item`. Es wird für Konfigurationen genutzt, weil es leicht lesbar ist und Kommentare erlaubt.",
@@ -44,7 +44,7 @@
           "text": "Datei › Speichern unter… wandelt die Datei in JSON, TOML, XML oder CSV um. Der YAML-Parser wird erst bei der Umwandlung geladen. Eine Datei, die sich nicht parsen lässt, wird nicht geschrieben. Die Statuszeile zeigt die Meldung samt Zeile an."
         },
         {
-          "text": "Eine `.yml`-Datei behält `.yml`, wenn du sie als YAML speicherst. Umgewandelte Dateien verwenden UTF-8 und LF-Zeilenenden."
+          "text": "Eine `.yml`-Datei behält `.yml`, wenn Sie sie als YAML speichern. Umgewandelte Dateien verwenden UTF-8 und LF-Zeilenenden."
         },
         {
           "text": "In einer Markdown-Datei werden YAML-Metadaten zwischen `---`-Zeilen in der Vorschau ausgeblendet."
@@ -115,7 +115,7 @@
   "faq": [
     {
       "q": "Prüft Code & Text mein YAML während der Eingabe?",
-      "a": "Nein. Die Syntax wird hervorgehoben, aber nicht validiert. Die Datei wird erst geparst, wenn du sie in einem anderen Format speicherst."
+      "a": "Nein. Die Syntax wird hervorgehoben, aber nicht validiert. Die Datei wird erst geparst, wenn Sie sie in einem anderen Format speichern."
     }
   ]
 }

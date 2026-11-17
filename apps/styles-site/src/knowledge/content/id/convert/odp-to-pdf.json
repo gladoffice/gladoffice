@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Buka ODP",
-      "text": "Tekan **Buka Presentasi** di halaman ini, lalu pilih Berkas › Buka dan pilih `.odp`. Konverter perkantoran mengubahnya menjadi presentasi yang bisa ditampilkan editor; pada kali pertama diunduh, sekitar 35 MB."
+      "text": "Tekan **Buka Presentasi** di halaman ini, lalu pilih File › Buka… dan pilih `.odp`. Konverter perkantoran mengubahnya menjadi presentasi yang bisa ditampilkan editor; pada kali pertama diunduh, sekitar 35 MB."
     },
     {
       "title": "Ekspor sebagai PDF",
-      "text": "Pilih Berkas › Ekspor desain, pilih **PDF**, atur Kualitas jika mau, lalu tekan **Ekspor**."
+      "text": "Pilih File › Ekspor desain, pilih **PDF**, atur Kualitas jika mau, lalu tekan **Ekspor**."
     },
     {
       "title": "Simpan PDF",
@@ -46,16 +46,16 @@
   ],
   "sections": [
     {
-      "h2": "Jika kamu memiliki LibreOffice",
+      "h2": "Jika Anda memiliki LibreOffice",
       "paragraphs": [
-        "LibreOffice Impress mengekspor PDF sendiri melalui Berkas › Ekspor sebagai PDF, dan paling baik membaca formatnya sendiri. GladOffice berguna ketika kamu tidak bisa menginstal perangkat lunak, atau di komputer yang hanya memiliki browser."
+        "LibreOffice Impress mengekspor PDF sendiri melalui File › Ekspor sebagai PDF, dan paling baik membaca formatnya sendiri. GladOffice berguna ketika Anda tidak bisa menginstal perangkat lunak, atau di komputer yang hanya memiliki browser."
       ]
     }
   ],
   "faq": [
     {
       "q": "Bisakah saya mengedit ODP sebelum mengekspor?",
-      "a": "Ya. Berkas terbuka di editor, dan ketika konverter bisa menulis ODP di perangkatmu, Simpan mempertahankannya sebagai `.odp`."
+      "a": "Ya. Berkas terbuka di editor, dan ketika konverter bisa menulis ODP di perangkat Anda, Simpan mempertahankannya sebagai `.odp`."
     },
     {
       "q": "Mengapa pembukaan gagal dengan pesan tentang konverter?",

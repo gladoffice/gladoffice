@@ -1,8 +1,8 @@
 {
   "title": "MOV kostenlos in MP4 umwandeln, ohne Upload | GladOffice",
-  "description": "Wandle iPhone- und Mac-MOV auf deinem Gerät in MP4 um. Beim ganzen Video wird das Bild kopiert statt neu codiert. Kostenlos, ohne Upload und Konto.",
+  "description": "Wandeln Sie iPhone- und Mac-MOV lokal in MP4 um. Beim ganzen Video wird das Bild kopiert statt neu codiert. Gratis, ohne Upload oder Konto.",
   "h1": "MOV in MP4 umwandeln",
-  "lead": "Speichere QuickTime-MOV als MP4, das mehr Apps und Websites akzeptieren.",
+  "lead": "Speichern Sie QuickTime-MOV als MP4, das mehr Apps und Websites akzeptieren.",
   "app": "video",
   "why": {
     "h2": "Warum MOV in MP4 umwandeln",
@@ -11,15 +11,15 @@
   "steps": [
     {
       "title": "MOV auswählen",
-      "text": "Klicke hier auf **Video öffnen** und wähle `.mov`. Es öffnet und spielt in der Video-App. Du kannst es auch auf das GladOffice-Fenster ziehen."
+      "text": "Klicken Sie hier auf **Video öffnen** und wählen Sie die `.mov`-Datei. Sie öffnet sich in der Video-App und wird abgespielt. Sie können sie auch auf das GladOffice-Fenster ziehen."
     },
     {
       "title": "Bei Bedarf einen Teil markieren",
-      "text": "Klicke für einen Ausschnitt zu den passenden Zeitpunkten auf **Anfang festlegen** und **Ende festlegen**. Ohne Ausschnitt wird das ganze Video gespeichert."
+      "text": "Klicken Sie für einen Ausschnitt zu den passenden Zeitpunkten auf **Anfang setzen** und **Ende setzen**. Ohne Ausschnitt wird das ganze Video gespeichert."
     },
     {
       "title": "Als MP4 speichern",
-      "text": "Wähle Datei › Speichern unter, unter Dateityp **MP4-Video (.mp4)** und den Speicherort. Der Tab bleibt beim MOV."
+      "text": "Wählen Sie Datei › Speichern unter…, unter Dateityp **MP4-Video (.mp4)** und den Speicherort. Der Tab bleibt beim MOV."
     }
   ],
   "kept": [
@@ -54,14 +54,14 @@
     {
       "h2": "MOV muss zuerst abspielbar sein",
       "paragraphs": [
-        "Die Video-App wandelt nur abspielbare Inhalte um. MOV mit nicht decodierbarem Codec, etwa H.265 in manchen Browsern oder Apple ProRes, meldet „Dieses Video kann in diesem Browser nicht abgespielt werden“ und lässt sich dort nicht umwandeln. Versuche einen anderen Browser oder das Aufnahmegerät."
+        "Die Video-App wandelt nur abspielbare Inhalte um. MOV mit nicht decodierbarem Codec, etwa H.265 in manchen Browsern oder Apple ProRes, meldet „Dieses Video kann in diesem Browser nicht abgespielt werden“ und lässt sich dort nicht umwandeln. Versuchen Sie einen anderen Browser oder das Aufnahmegerät."
       ]
     }
   ],
   "faq": [
     {
-      "q": "Warum fehlt MP4 in Speichern unter?",
-      "a": "Dein Browser hat keinen für die Seite nutzbaren H.264-Encoder. Die Video-App prüft das beim Öffnen und listet nur schreibbare Formate. Versuche einen anderen Browser oder speichere WebM."
+      "q": "Warum fehlt MP4 in Speichern unter…?",
+      "a": "Ihr Browser hat keinen für die Seite nutzbaren H.264-Encoder. Die Video-App prüft das beim Öffnen und listet nur schreibbare Formate. Versuchen Sie einen anderen Browser oder speichern Sie WebM."
     }
   ],
   "related": [

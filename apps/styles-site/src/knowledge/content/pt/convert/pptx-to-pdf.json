@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Abra sua apresentação",
-      "text": "Pressione **Abrir Apresentação** nesta página, escolha Arquivo › Abrir e selecione o `.pptx`. Ele abre no editor, onde você ainda pode alterar."
+      "text": "Pressione **Abrir Apresentação** nesta página, escolha Arquivo › Abrir… e selecione o `.pptx`. Ele abre no editor, onde você ainda pode alterar."
     },
     {
       "title": "Escolha PDF",
@@ -54,7 +54,7 @@
     {
       "h2": "Várias apresentações em um PDF",
       "paragraphs": [
-        "O [app PDF](apps/pdf) pode criar um PDF de vários arquivos de uma vez. Escolha Página inicial › Criar › Combinar arquivos e adicione apresentações `.pptx`, `.ppt` ou `.odp` junto com arquivos Word, imagens ou outros PDFs. Cada apresentação é convertida pela mesma exportação acima."
+        "O [app PDF](apps/pdf) pode criar um PDF de vários arquivos de uma vez. Escolha Página Inicial › Criar › Combinar e adicione apresentações `.pptx`, `.ppt` ou `.odp` junto com arquivos Word, imagens ou outros PDFs. Cada apresentação é convertida pela mesma exportação acima."
       ]
     },
     {
@@ -71,7 +71,7 @@
     },
     {
       "q": "Como reduzo o PDF?",
-      "a": "Escolha Qualidade **1x** antes de exportar. O [app PDF](apps/pdf) também tem Comprimir para um PDF existente."
+      "a": "Escolha Qualidade **1x** antes de exportar. O [app PDF](apps/pdf) também tem Compactar para um PDF existente."
     }
   ],
   "related": [

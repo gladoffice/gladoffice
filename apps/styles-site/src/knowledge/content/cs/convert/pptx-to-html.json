@@ -1,25 +1,25 @@
 {
   "title": "PowerPoint do HTML zdarma, bez nahrávání, offline | GladOffice",
-  "description": "Převeď PPTX na jeden soubor HTML, který přehraje snímky v každém prohlížeči s animacemi a přechody. Zdarma, bez nahrávání a účtu. Postup a klávesy.",
+  "description": "Převeďte PPTX na jeden soubor HTML, který přehraje snímky v každém prohlížeči s animacemi a přechody. Zdarma, bez nahrávání a účtu. Postup a klávesy.",
   "h1": "Převést PowerPoint do HTML",
-  "lead": "Vytvoř webovou stránku, která předvede prezentaci v každém prohlížeči s animacemi a přechody a nepotřebuje prezentační software.",
+  "lead": "Vytvořte webovou stránku, která předvede prezentaci v každém prohlížeči s animacemi a přechody a nepotřebuje prezentační software.",
   "app": "slides",
   "why": {
     "h2": "Proč převést prezentaci do HTML",
-    "text": "Soubor HTML se otevře v každém prohlížeči na každém zařízení. Můžeš ho dát na web, intranet či výukovou platformu nebo poslat jako jediný soubor, který sám prezentuje."
+    "text": "Soubor HTML se otevře v každém prohlížeči na každém zařízení. Můžete ho dát na web, intranet či výukovou platformu nebo poslat jako jediný soubor, který sám prezentuje."
   },
   "steps": [
     {
-      "title": "Otevři prezentaci",
-      "text": "Na této stránce stiskni **Otevřít Prezentaci**, zvol Soubor › Otevřít a vyber prezentaci."
+      "title": "Otevřete prezentaci",
+      "text": "Na této stránce stiskněte **Otevřít Prezentaci**, zvolte Soubor › Otevřít… a vyberte prezentaci."
     },
     {
-      "title": "Vyber HTML",
-      "text": "Zvol Soubor › Exportovat návrh a vyber **HTML** (Prezentace s animacemi). Pro prezentaci je vybraný **Jeden soubor HTML**; pokud chceš samostatné soubory, zvol **Složka webu (.zip)**."
+      "title": "Vyberte HTML",
+      "text": "Zvolte Soubor › Exportovat návrh a vyberte **HTML** (Prezentace s animacemi). Pro prezentaci je vybraný **Jeden soubor HTML**; pokud chcete samostatné soubory, zvolte **Složka webu (.zip)**."
     },
     {
-      "title": "Exportuj",
-      "text": "Stiskni **Exportovat** a zvol místo uložení. Pro předvádění otevři soubor v prohlížeči."
+      "title": "Exportujte",
+      "text": "Stiskněte **Exportovat** a zvolte místo uložení. Pro předvádění otevřete soubor v prohlížeči."
     }
   ],
   "kept": [
@@ -38,7 +38,7 @@
   ],
   "changes": [
     {
-      "text": "Morfing se mimo vlastní předvádění editoru přehraje jako prolínání."
+      "text": "Morfování se mimo vlastní předvádění editoru přehraje jako prolínání."
     },
     {
       "text": "Stránka ukazuje vždy jeden snímek na černém pozadí, přizpůsobený oknu, s tenkým ukazatelem průběhu."
@@ -61,10 +61,10 @@
           "text": "První a poslední snímek: Home a End. Celá obrazovka: F."
         },
         {
-          "text": "Na telefonu či tabletu přejeď vlevo nebo vpravo."
+          "text": "Na telefonu či tabletu přejeďte vlevo nebo vpravo."
         },
         {
-          "text": "Přidej k adrese `#5`, aby se začalo snímkem 5."
+          "text": "Přidejte k adrese `#5`, aby se začalo snímkem 5."
         }
       ]
     }

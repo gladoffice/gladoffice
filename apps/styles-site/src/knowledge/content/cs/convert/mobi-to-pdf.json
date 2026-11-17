@@ -1,8 +1,8 @@
 {
   "title": "MOBI do PDF zdarma, bez nahrávání, i offline | GladOffice",
-  "description": "Převeď e-knihy MOBI na PDF v prohlížeči: A5, označitelný text, každá kapitola na nové stránce, připravené k tisku. Zdarma, bez nahrávání a účtu.",
+  "description": "Převeďte e-knihy MOBI na PDF v prohlížeči: A5, označitelný text, každá kapitola na nové stránce, připravené k tisku. Zdarma, bez nahrávání a účtu.",
   "h1": "Převod MOBI na PDF",
-  "lead": "Převeď e-knihu MOBI na PDF s pevnými stránkami A5, které můžeš vytisknout, sdílet nebo číst na libovolném zařízení.",
+  "lead": "Převeďte e-knihu MOBI na PDF s pevnými stránkami A5, které můžete vytisknout, sdílet nebo číst na libovolném zařízení.",
   "app": "ebook",
   "why": {
     "h2": "Proč převádět MOBI na PDF",
@@ -10,16 +10,16 @@
   },
   "steps": [
     {
-      "title": "Vyber MOBI",
-      "text": "Na této stránce stiskni **Otevřít E-knihu** a vyber soubor `.mobi`, nebo ho přetáhni do okna GladOffice."
+      "title": "Vyberte MOBI",
+      "text": "Na této stránce stiskněte **Otevřít E-knihu** a vyberte soubor `.mobi`, nebo ho přetáhněte do okna GladOffice."
     },
     {
-      "title": "Ulož jako PDF",
-      "text": "Zvol Soubor › Uložit jako a vyber **Dokument PDF (.pdf)**."
+      "title": "Uložte jako PDF",
+      "text": "Zvolte Soubor › Uložit jako… a vyberte **Dokument PDF (.pdf)**."
     },
     {
-      "title": "Vyber místo uložení",
-      "text": "Ulož PDF."
+      "title": "Vyberte místo uložení",
+      "text": "Uložte PDF."
     }
   ],
   "kept": [
@@ -27,7 +27,7 @@
       "text": "Všechny kapitoly v původním pořadí, každá začíná na nové stránce."
     },
     {
-      "text": "Text jako skutečný text, který můžeš označovat, kopírovat a hledat."
+      "text": "Text jako skutečný text, který můžete označovat, kopírovat a hledat."
     },
     {
       "text": "Obrázky uložené v MOBI, nadpisy, seznamy, tučné písmo a kurzíva."
@@ -52,8 +52,8 @@
   ],
   "faq": [
     {
-      "q": "Můžu knihu MOBI vytisknout?",
-      "a": "Nejprve ji převeď na PDF a potom PDF vytiskni. Stránky A5 se dobře tisknou na papír A5 nebo po dvou na list A4 či Letter."
+      "q": "Mohu knihu MOBI vytisknout?",
+      "a": "Nejprve ji převeďte na PDF a potom PDF vytiskněte. Stránky A5 se dobře tisknou na papír A5 nebo po dvou na list A4 či Letter."
     },
     {
       "q": "Proč se moje MOBI neotevře?",

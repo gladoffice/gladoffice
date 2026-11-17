@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Buka fail MIDI",
-      "text": "Tekan **Buka Muzik & Skor** pada halaman ini, kemudian pilih Fail › Buka… dan pilih fail `.mid` atau `.midi`. Baca **Laporan penukaran** jika muncul."
+      "text": "Tekan **Buka Muzik & skor** pada halaman ini, kemudian pilih Fail › Buka… dan pilih fail `.mid` atau `.midi`. Baca **Laporan penukaran** jika muncul."
     },
     {
       "title": "Semak bunyi",

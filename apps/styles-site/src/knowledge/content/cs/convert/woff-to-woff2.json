@@ -1,8 +1,8 @@
 {
   "title": "WOFF do WOFF2 zdarma, modernizace webových písem | GladOffice",
-  "description": "Převeď webové písmo WOFF na WOFF2 v prohlížeči: tabulky se rozbalí ze zlib a znovu zabalí pomocí Brotli. Zdarma, bez nahrávání a účtu, i offline.",
+  "description": "Převeďte webové písmo WOFF na WOFF2 v prohlížeči: tabulky se rozbalí ze zlib a znovu zabalí pomocí Brotli. Zdarma, bez nahrávání a účtu, i offline.",
   "h1": "Převod WOFF na WOFF2",
-  "lead": "Převeď starší webové písmo do formátu, který dnes prohlížeče upřednostňují. Písmo se rozbalí a znovu zabalí se všemi tabulkami beze změny.",
+  "lead": "Převeďte starší webové písmo do formátu, který dnes prohlížeče upřednostňují. Písmo se rozbalí a znovu zabalí se všemi tabulkami beze změny.",
   "app": "font",
   "why": {
     "h2": "Proč převádět WOFF na WOFF2",
@@ -10,12 +10,12 @@
   },
   "steps": [
     {
-      "title": "Otevři WOFF",
-      "text": "Na této stránce stiskni **Otevřít Písmo** a vyber soubor `.woff`. Projdi zobrazení Glyfy a ověř, že písmo obsahuje znaky, které web potřebuje."
+      "title": "Otevřete WOFF",
+      "text": "Na této stránce stiskněte **Otevřít Písmo** a vyberte soubor `.woff`. Projděte zobrazení Glyfy a ověřte, že písmo obsahuje znaky, které web potřebuje."
     },
     {
-      "title": "Ulož jako WOFF2",
-      "text": "Zvol Soubor › Uložit jako, vyber **Webové písmo (.woff2)** a zvol místo uložení. Zapisovač WOFF2 se načte až teď."
+      "title": "Uložte jako WOFF2",
+      "text": "Zvolte Soubor › Uložit jako…, vyberte **Webové písmo (.woff2)** a zvolte místo uložení. Zapisovač WOFF2 se načte až teď."
     }
   ],
   "kept": [
@@ -47,7 +47,7 @@
   "faq": [
     {
       "q": "Mám na webu ponechat WOFF?",
-      "a": "Jen pro velmi staré prohlížeče. V `@font-face` uveď WOFF2 jako první; prohlížeče, které ho čtou, WOFF nikdy nestáhnou."
+      "a": "Jen pro velmi staré prohlížeče. V `@font-face` uveďte WOFF2 jako první; prohlížeče, které ho čtou, WOFF nikdy nestáhnou."
     }
   ]
 }

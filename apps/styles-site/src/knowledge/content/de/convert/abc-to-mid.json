@@ -1,25 +1,25 @@
 {
   "title": "ABC-Notation kostenlos in MIDI umwandeln | GladOffice",
-  "description": "Wandle ein ABC-Stück in MIDI für Keyboard oder Sequenzer um. Wiederholungen und Teile spielen in der richtigen Reihenfolge. Im Browser, kostenlos, ohne Upload.",
+  "description": "Ein ABC-Stück in MIDI für Keyboard oder Sequenzer umwandeln. Wiederholungen und Teile spielen in der richtigen Reihenfolge. Im Browser, kostenlos, ohne Upload.",
   "h1": "ABC in MIDI umwandeln",
-  "lead": "Wandle ein Stück in ABC-Notation in eine MIDI-Datei um. GladOffice liest das Stück, spielt es mit Wiederholungen und Teilen durch und schreibt die MIDI-Datei.",
+  "lead": "Wandeln Sie ein Stück in ABC-Notation in eine MIDI-Datei um. GladOffice liest das Stück, spielt es mit Wiederholungen und Teilen durch und schreibt die MIDI-Datei.",
   "app": "music",
   "why": {
     "h2": "Warum ABC in MIDI umwandeln",
-    "text": "ABC lässt sich leicht eingeben und teilen; Keyboards, Sequenzer und Übungs-Apps spielen jedoch MIDI. So kannst du ein Stück in jedem Tempo hören oder in eine digitale Audioworkstation laden."
+    "text": "ABC lässt sich leicht eingeben und teilen; Keyboards, Sequenzer und Übungs-Apps spielen jedoch MIDI. So können Sie ein Stück in jedem Tempo hören oder in eine digitale Audioworkstation laden."
   },
   "steps": [
     {
       "title": "ABC-Datei öffnen",
-      "text": "Klicke hier auf **Musik & Noten öffnen**, wähle dann Datei › Öffnen… und die `.abc`-Datei. Das erste Stück der Datei wird geöffnet."
+      "text": "Klicken Sie hier auf **Musik & Noten öffnen**, wählen Sie dann Datei › Öffnen… und die `.abc`-Datei. Das erste Stück der Datei wird geöffnet."
     },
     {
       "title": "Bei Bedarf Begleitung hinzufügen",
-      "text": "Akkordsymbole erklingen nicht von selbst. Füge im Reiter **Spuren** eine Pad- oder Basslinienspur hinzu, um sie in der MIDI-Datei zu hören."
+      "text": "Akkordsymbole erklingen nicht von selbst. Fügen Sie im Reiter **Spuren** eine Flächen- oder Basslinienspur hinzu, um sie in der MIDI-Datei zu hören."
     },
     {
       "title": "MIDI exportieren",
-      "text": "Wähle Datei › Exportieren › MIDI…."
+      "text": "Wählen Sie Datei › Exportieren › MIDI…."
     }
   ],
   "kept": [
@@ -53,20 +53,20 @@
       "text": "Eine Stimme ohne `%%MIDI program` verwendet wie andere ABC-Player Programm 0, den akustischen Konzertflügel."
     },
     {
-      "text": "Roll-Verzierungen (`~`), Bogenstrichzeichen und Fingersätze entfallen und werden im Umwandlungsbericht aufgeführt."
+      "text": "Roll-Verzierungen (`~`), Bogenstrichzeichen und Fingersätze entfallen und werden im Konvertierungsbericht aufgeführt."
     },
     {
-      "text": "Eine Schlagzeugstimme mit mehreren Trommeln übernimmt das Instrument der ersten Trommel; die MIDI-Datei schreibt alle Schläge auf deren Taste. Der Umwandlungsbericht nennt solche Stimmen."
+      "text": "Eine Schlagzeugstimme mit mehreren Trommeln übernimmt das Instrument der ersten Trommel; die MIDI-Datei schreibt alle Schläge auf deren Taste. Der Konvertierungsbericht nennt solche Stimmen."
     }
   ],
   "faq": [
     {
       "q": "Meine Datei enthält viele Stücke. Wie wandle ich alle um?",
-      "a": "Die App öffnet nur das erste Stück. Lege jedes gewünschte Stück in einer eigenen Datei ab und wandle sie einzeln um."
+      "a": "Die App öffnet nur das erste Stück. Legen Sie jedes gewünschte Stück in einer eigenen Datei ab und wandeln Sie sie einzeln um."
     },
     {
       "q": "Kann ich das Stück zum Üben verlangsamen?",
-      "a": "Ja. Ändere vor dem Export das Tempo im BPM-Feld der Wiedergabeleiste. Die MIDI-Datei übernimmt das neue Tempo."
+      "a": "Ja. Ändern Sie vor dem Export das Tempo im BPM-Feld der Wiedergabeleiste. Die MIDI-Datei übernimmt das neue Tempo."
     }
   ],
   "related": [

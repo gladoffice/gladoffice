@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Abra seu documento Word",
-      "text": "Pressione **Abrir Documento** nesta página e escolha **Arquivo › Abrir** ou arraste o arquivo `.docx` para a página. Ele abre diagramado em páginas como será impresso. Faça agora as últimas alterações."
+      "text": "Pressione **Abrir Documento** nesta página e escolha **Arquivo › Abrir…** ou arraste o arquivo `.docx` para a página. Ele abre diagramado em páginas como será impresso. Faça agora as últimas alterações."
     },
     {
       "title": "Exporte como PDF",
@@ -57,14 +57,14 @@
     {
       "h2": "Vários documentos em um PDF",
       "paragraphs": [
-        "Use **Combinar arquivos** no [app PDF](apps/pdf): adicione arquivos Word, PDFs, imagens, planilhas e slides, coloque-os em ordem e crie um único PDF."
+        "Use **Combinar** no [app PDF](apps/pdf): adicione arquivos Word, PDFs, imagens, planilhas e slides, coloque-os em ordem e crie um único PDF."
       ]
     }
   ],
   "faq": [
     {
       "q": "Por que o PDF é maior que o criado pelo Word?",
-      "a": "O GladOffice renderiza cada página como uma imagem de alta resolução (192 dpi), com o texto real sobreposto. Isso mantém a aparência da página exatamente igual ao layout na tela em qualquer navegador, mas uma página com muitas ilustrações ocupa mais espaço que um PDF puramente vetorial. Se o tamanho importar, abra o PDF no [app PDF](apps/pdf) e use **Comprimir**."
+      "a": "O GladOffice renderiza cada página como uma imagem de alta resolução (192 dpi), com o texto real sobreposto. Isso mantém a aparência da página exatamente igual ao layout na tela em qualquer navegador, mas uma página com muitas ilustrações ocupa mais espaço que um PDF puramente vetorial. Se o tamanho importar, abra o PDF no [app PDF](apps/pdf) e use **Compactar**."
     },
     {
       "q": "Minhas fontes ficarão corretas?",

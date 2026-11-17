@@ -1,6 +1,6 @@
 {
   "title": "Soubor MIDI (.mid): co je zač a jak ho otevřít | GladOffice",
-  "description": "MIDI ukládá noty k přehrání, ne nahraný zvuk. Zjisti, co je v souboru .mid, zobraz ho jako noty v prohlížeči a převeď na MP3, WAV či PDF.",
+  "description": "MIDI ukládá noty k přehrání, ne nahraný zvuk. Zjistěte, co je v souboru .mid, zobrazte ho jako noty v prohlížeči a převeďte na MP3, WAV či PDF.",
   "h1": "MID",
   "name": "Standardní soubor MIDI",
   "lead": "Soubor MIDI je seznam hudebních událostí: která nota začne, jak silně a kdy skončí. Neobsahuje nahraný zvuk, takže je malý a přehraje ho libovolný syntezátor.",
@@ -62,7 +62,7 @@
   "apps": [
     {
       "app": "music",
-      "text": "Zobrazuje soubor MIDI jako partituru, kterou můžeš přehrávat a upravovat, a exportuje ho jako MIDI, MusicXML, ABC, audio nebo partituru PDF."
+      "text": "Zobrazuje soubor MIDI jako partituru, kterou můžete přehrávat a upravovat, a exportuje ho jako MIDI, MusicXML, ABC, audio nebo partituru PDF."
     }
   ],
   "compare": {
@@ -118,7 +118,7 @@
     },
     {
       "q": "Které soubory MIDI GladOffice neotevře?",
-      "a": "Soubory typu 2 a soubory časované ve snímcích SMPTE odmítne se zprávou. Stejně tak soubory s více než 200 000 notami nebo 64 stopami; ty nejprve rozděl."
+      "a": "Soubory typu 2 a soubory časované ve snímcích SMPTE odmítne se zprávou. Stejně tak soubory s více než 200 000 notami nebo 64 stopami; vy nejprve rozdělte."
     }
   ],
   "related": [

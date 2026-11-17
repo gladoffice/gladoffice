@@ -1,6 +1,6 @@
 {
   "title": "Soubor TXT: co je prostý text a jak ho otevřít | GladOffice",
-  "description": "Soubor .txt obsahuje prostý text bez formátování. Otevři libovolné kódování, oprav chybné znaky, přepni LF a CRLF a ulož ho jako UTF-8 v prohlížeči.",
+  "description": "Soubor .txt obsahuje prostý text bez formátování. Otevřete libovolné kódování, opravte chybné znaky, přepněte LF a CRLF a uložte ho jako UTF-8 v prohlížeči.",
   "h1": "TXT",
   "name": "Prostý text",
   "lead": "Prostý textový soubor obsahuje znaky a zalomení řádků a nic jiného: žádná písma, obrázky ani rozložení. Přečte ho každý počítač.",
@@ -37,13 +37,13 @@
           "text": "Zjišťuje kódování: UTF-8, UTF-16 se značkou pořadí bajtů i bez ní, pak GBK, Big5, Shift-JIS, EUC-KR nebo Windows-1252. Mezi dvěma stejně vhodnými rozhodne jazyk rozhraní."
         },
         {
-          "text": "Zobrazuje kódování a konce řádků ve stavovém řádku. Kliknutím na kódování znovu otevřeš soubor v jiném nebo vybereš kódování pro Uložit; kliknutím na LF či CRLF převedeš všechny konce řádků."
+          "text": "Zobrazuje kódování a konce řádků ve stavovém řádku. Kliknutím na kódování znovu otevřete soubor v jiném nebo vyberete kódování pro Uložit; kliknutím na LF či CRLF převedete všechny konce řádků."
         },
         {
-          "text": "Soubor načtený ve starším kódování či UTF-16 bez značky pořadí bajtů uloží jako UTF-8, pokud původní kódování nevybereš v Uložit s kódováním. Soubory UTF-8 a UTF-16 se značkou pořadí bajtů si kódování zachovají a neupravený soubor se uloží bajt po bajtu stejně."
+          "text": "Soubor načtený ve starším kódování či UTF-16 bez značky pořadí bajtů uloží jako UTF-8, pokud původní kódování nevyberete v Uložit s kódováním. Soubory UTF-8 a UTF-16 se značkou pořadí bajtů si kódování zachovají a neupravený soubor se uloží bajt po bajtu stejně."
         },
         {
-          "text": "Nabízí Najít a nahradit, Zalamovat řádky, Kontrolovat pravopis a Soubor › Tisk."
+          "text": "Nabízí Najít a nahradit, Zalamovat řádky, Kontrola pravopisu a Soubor › Tisk."
         },
         {
           "text": "Nový textový dokument se jmenuje `Untitled.txt`. Pokud je jeho první řádek nadpis Markdownu, pojmenuje se podle nadpisu a stane se souborem `.md`."
@@ -64,7 +64,7 @@
     },
     {
       "app": "doc",
-      "text": "Přes Soubor › Otevřít v › Dokument: každý řádek se stane odstavcem a Uložit opět zapíše prostý text v kódování a s konci řádků souboru. Formátování nelze do `.txt` uložit; Soubor › Uložit jako… může místo toho zapsat `.docx`."
+      "text": "Přes Soubor › Otevřít v editoru editoru › Dokument: každý řádek se stane odstavcem a Uložit opět zapíše prostý text v kódování a s konci řádků souboru. Formátování nelze do `.txt` uložit; Soubor › Uložit jako… může místo toho zapsat `.docx`."
     }
   ],
   "compare": {
@@ -117,7 +117,7 @@
   ],
   "faq": [
     {
-      "q": "Můžu soubor .txt přejmenovat na jinou příponu?",
+      "q": "Mohu soubor .txt přejmenovat na jinou příponu?",
       "a": "Ano. Prostý text lze uložit pod libovolným názvem, například `notes.md` či `data.csv`, a Kód a text přepne zvýraznění a náhled na nový typ."
     }
   ]

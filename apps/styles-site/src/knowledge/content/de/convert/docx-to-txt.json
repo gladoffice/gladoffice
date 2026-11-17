@@ -1,8 +1,8 @@
 {
   "title": "Word-DOCX gratis in TXT-Klartext (UTF-8) | GladOffice",
-  "description": "Speichere Word-Text als UTF-8-.txt: eine Zeile pro Absatz, Tabellenzellen mit Tabulatoren getrennt, Löschungen ausgelassen. Im Browser.",
+  "description": "Speichern Sie Word-Text als UTF-8-.txt: eine Zeile pro Absatz, Tabellenzellen mit Tabulatoren getrennt, Löschungen ausgelassen. Im Browser.",
   "h1": "DOCX in TXT umwandeln",
-  "lead": "Extrahiere nur die Wörter aus einem Word-Dokument. Die Dokument-App schreibt eine reine UTF-8-Textdatei.",
+  "lead": "Extrahieren Sie nur die Wörter aus einem Word-Dokument. Die Dokument-App schreibt eine reine UTF-8-Textdatei.",
   "app": "doc",
   "why": {
     "h2": "Warum DOCX in TXT umwandeln",
@@ -11,15 +11,15 @@
   "steps": [
     {
       "title": "DOCX öffnen",
-      "text": "Klicke hier auf **Dokument öffnen** und öffne deine `.docx` über Datei › Öffnen… oder durch Ziehen auf das Fenster."
+      "text": "Klicken Sie hier auf **Dokument öffnen** und öffnen Sie Ihre `.docx` über Datei › Öffnen… oder durch Ziehen auf das Fenster."
     },
     {
       "title": "Als Nur Text speichern",
-      "text": "Wähle Datei › Speichern unter… und unter **Dateityp** Nur Text (.txt). Der Dialog warnt, dass nur Text und Grundstruktur erhalten bleiben."
+      "text": "Wählen Sie Datei › Speichern unter… und unter **Dateityp** Nur Text (.txt). Der Dialog warnt, dass nur Text und Grundstruktur erhalten bleiben."
     },
     {
       "title": "Speicherort wählen",
-      "text": "Wähle den Speicherort. Die Textdatei wird als Kopie geschrieben; der Tab bleibt beim Word-Dokument."
+      "text": "Wählen Sie den Speicherort. Die Textdatei wird als Kopie geschrieben; der Tab bleibt beim Word-Dokument."
     }
   ],
   "kept": [
@@ -54,14 +54,14 @@
     {
       "h2": "Text mit etwas Struktur",
       "paragraphs": [
-        "Wenn Überschriften, Listen und Links als lesbare Markierungen bleiben sollen, speichere stattdessen als Markdown; siehe [DOCX in Markdown](convert/docx-to-md). Für eine einfache Datei mit Schriften und Fettdruck siehe [DOCX in RTF](convert/docx-to-rtf)."
+        "Wenn Überschriften, Listen und Links als lesbare Markierungen bleiben sollen, speichern Sie stattdessen als Markdown; siehe [DOCX in Markdown](convert/docx-to-md). Für eine einfache Datei mit Schriften und Fettdruck siehe [DOCX in RTF](convert/docx-to-rtf)."
       ]
     }
   ],
   "faq": [
     {
       "q": "Welche Codierung verwendet die TXT-Datei?",
-      "a": "UTF-8 ohne Byte-Reihenfolge-Markierung, das jede Sprache unterstützt. Öffne TXT für eine andere Codierung in [Code & Text](apps/text) und wähle sie unter Mit Codierung speichern."
+      "a": "UTF-8 ohne Byte-Reihenfolge-Markierung, das jede Sprache unterstützt. Öffnen Sie TXT für eine andere Codierung in [Code & Text](apps/text) und wählen Sie sie unter Mit Codierung speichern."
     }
   ],
   "related": [

@@ -1,8 +1,8 @@
 {
   "title": "TAR.GZ, TGZ a GZ na ZIP zdarma, bez nahrávání | GladOffice",
-  "description": "Převeď .tar.gz, .tgz a .gz na ZIP v prohlížeči. Každý soubor a složka TAR zůstanou i s daty změn. Zdarma, bez nahrávání a instalace.",
+  "description": "Převeďte .tar.gz, .tgz a .gz na ZIP v prohlížeči. Každý soubor a složka TAR zůstanou i s daty změn. Zdarma, bez nahrávání a instalace.",
   "h1": "Převod TAR.GZ a GZ na ZIP",
-  "lead": "Převeď archiv `.tar.gz` či `.tgz` nebo samostatný `.gz` na ZIP, který se otevře na každém počítači.",
+  "lead": "Převeďte archiv `.tar.gz` či `.tgz` nebo samostatný `.gz` na ZIP, který se otevře na každém počítači.",
   "app": "archive",
   "why": {
     "h2": "Proč převádět TAR.GZ na ZIP",
@@ -10,16 +10,16 @@
   },
   "steps": [
     {
-      "title": "Vyber soubor",
-      "text": "Stiskni **Otevřít Archiv** na této stránce a vyber `.tar.gz`, `.tgz` či `.gz`, nebo jej přetáhni do okna GladOffice. Vnitřní TAR se zobrazí jako soubory a složky."
+      "title": "Vyberte soubor",
+      "text": "Stiskněte **Otevřít Archiv** na této stránce a vyberte `.tar.gz`, `.tgz` či `.gz`, nebo jej přetáhněte do okna GladOffice. Vnitřní TAR se zobrazí jako soubory a složky."
     },
     {
-      "title": "Ulož jako ZIP",
-      "text": "Zvol Soubor › Uložit jako a vyber **Archiv ZIP (.zip)**."
+      "title": "Uložte jako ZIP",
+      "text": "Zvolte Soubor › Uložit jako… a vyberte **Archiv ZIP (.zip)**."
     },
     {
-      "title": "Vyber místo uložení",
-      "text": "Ulož ZIP. Nahradí se jen poslední přípona, takže `photos.tar.gz` dostane název `photos.tar.zip`."
+      "title": "Vyberte místo uložení",
+      "text": "Uložte ZIP. Nahradí se jen poslední přípona, takže `photos.tar.gz` dostane název `photos.tar.zip`."
     }
   ],
   "kept": [
@@ -49,7 +49,7 @@
       "h2": "Omezení",
       "list": [
         {
-          "text": "`.tar.gz` či `.tgz`, který se rozbalí na více než 2 GB, je odmítnut: „Tento archiv je příliš velký na otevření.“"
+          "text": "`.tar.gz` či `.tgz`, který se rozbalí na více než 2 GB, je odmítnut: „Tento archiv je příliš velký k otevření.“"
         },
         {
           "text": "Samostatný `.gz`, který se rozbalí na více než 500 MB, se zobrazí v seznamu, ale nelze jej rozbalit ani převést."
@@ -63,7 +63,7 @@
   "faq": [
     {
       "q": "Můj .gz obsahuje jeden soubor. Potřebuji ZIP?",
-      "a": "Často ne. Otevři `.gz` a stiskni **Rozbalit** pro získání souboru, nebo jej dvojklikem otevři v jeho aplikaci."
+      "a": "Často ne. Otevřete `.gz` a stiskněte **Rozbalit** pro získání souboru, nebo jej dvojklikem otevřete v jeho aplikaci."
     },
     {
       "q": "Pozná GladOffice TAR uvnitř .gz s jiným názvem?",

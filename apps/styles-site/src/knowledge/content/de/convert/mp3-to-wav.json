@@ -1,8 +1,8 @@
 {
   "title": "MP3 kostenlos in WAV umwandeln, ohne Upload | GladOffice",
-  "description": "Wandle MP3 auf deinem Gerät in WAV mit 16- oder 24-Bit-PCM und ursprünglicher Abtastrate um. Kostenlos, ohne Upload und Konto. Änderungen und Antworten.",
+  "description": "Wandeln Sie MP3 lokal in WAV mit 16- oder 24-Bit-PCM und ursprünglicher Abtastrate um. Gratis, ohne Upload oder Konto.",
   "h1": "MP3 in WAV umwandeln",
-  "lead": "Wandle MP3 in unkomprimiertes WAV für Editor, Sampler oder CD um.",
+  "lead": "Wandeln Sie MP3 in unkomprimiertes WAV für Editor, Sampler oder CD um.",
   "app": "audio",
   "why": {
     "h2": "Warum MP3 in WAV umwandeln",
@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "MP3-Datei öffnen",
-      "text": "Klicke hier auf **Audio öffnen**, wähle Datei › Öffnen… und `.mp3`."
+      "text": "Klicken Sie hier auf **Audio öffnen**, wählen Sie Datei › Öffnen… und `.mp3`."
     },
     {
       "title": "Als WAV speichern",
-      "text": "Wähle Datei › Speichern unter, unter Dateityp **WAV-Audio, 16 Bit (.wav)** und speichere. Wähle **WAV-Audio, 24 Bit (.wav)**, wenn dein Programm 24 Bit verlangt."
+      "text": "Wählen Sie Datei › Speichern unter…, unter Dateityp **WAV-Audio, 16 Bit (.wav)** und speichern Sie. Wählen Sie **WAV-Audio, 24 Bit (.wav)**, wenn Ihr Programm 24 Bit verlangt."
     }
   ],
   "kept": [
@@ -29,7 +29,7 @@
       "text": "Die MP3-Kanäle: Mono ergibt Mono-WAV, Stereo ergibt Stereo-WAV."
     },
     {
-      "text": "Deine Bearbeitungen, aus allen Spuren zusammengemischt."
+      "text": "Ihre Bearbeitungen, aus allen Spuren zusammengemischt."
     }
   ],
   "changes": [
@@ -47,14 +47,14 @@
     {
       "h2": "16 oder 24 Bit",
       "paragraphs": [
-        "Speichern unter bietet beides. 16 Bit ist CD-Qualität und genügt für Klang aus MP3. Wähle 24 Bit auf Anforderung eines Programms oder für spätere starke Effekte."
+        "Speichern unter… bietet beides. 16 Bit ist CD-Qualität und genügt für Klang aus MP3. Wählen Sie 24 Bit auf Anforderung eines Programms oder für spätere starke Effekte."
       ]
     }
   ],
   "faq": [
     {
       "q": "Kann ich WAV für eine Audio-CD erstellen?",
-      "a": "Ja. Audio-CDs verwenden 16-Bit-Stereo mit 44.1 kHz. Die meisten Musik-MP3s haben 44.1 kHz; die Audio-App erhält diese Rate. Wähle **WAV-Audio, 16 Bit**."
+      "a": "Ja. Audio-CDs verwenden 16-Bit-Stereo mit 44.1 kHz. Die meisten Musik-MP3s haben 44.1 kHz; die Audio-App erhält diese Rate. Wählen Sie **WAV-Audio, 16 Bit**."
     },
     {
       "q": "Was, wenn mein MP3 nicht öffnet?",

@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Ouvrez votre classeur",
-      "text": "Appuyez sur **Ouvrir Tableur** sur cette page, puis choisissez Fichier › Ouvrir… ou déposez le fichier `.xlsx` dans la fenêtre."
+      "text": "Appuyez sur **Ouvrir Feuille de calcul** sur cette page, puis choisissez Fichier › Ouvrir… ou déposez le fichier `.xlsx` dans la fenêtre."
     },
     {
       "title": "Choisissez la feuille",

@@ -53,10 +53,10 @@
       ]
     },
     {
-      "h2": "Ứng dụng Ảnh làm gì với GIF",
+      "h2": "Ứng dụng Hình ảnh làm gì với GIF",
       "paragraphs": [
-        "GIF tĩnh mở thành một ảnh. GIF động mở với mỗi khung một lớp, khung đầu dưới cùng; mỗi lớp là toàn bộ ảnh ở khung đó. Không giữ thời gian trễ và số lần lặp. Tệp › Xuất khung hình… lưu các lớp thành `frame-001.png`, `frame-002.png` và tiếp tục trong một ZIP.",
-        "Lưu thành GIF biến lớp thành khung. Một lớp hiển thị tạo ảnh tĩnh. Nhiều lớp tạo hoạt ảnh, mỗi lớp một khung từ dưới lên, mỗi khung vẽ lên khung trước, cách nhau 100 ms, lặp mãi. Mỗi khung có bảng tối đa 256 màu riêng; mỗi pixel chỉ trong suốt hoặc không."
+        "GIF tĩnh mở thành một ảnh. GIF động mở với mỗi khung một lớp, khung đầu dưới cùng; mỗi lớp là toàn bộ ảnh ở khung đó. Không giữ thời gian trễ và số lần lặp. Tệp › Xuất các lớp thành hình ảnh… lưu các lớp thành `frame-001.png`, `frame-002.png` và tiếp tục trong một ZIP.",
+        "Lưu dưới dạng GIF biến lớp thành khung. Một lớp hiển thị tạo ảnh tĩnh. Nhiều lớp tạo hoạt ảnh, mỗi lớp một khung từ dưới lên, mỗi khung vẽ lên khung trước, cách nhau 100 ms, lặp mãi. Mỗi khung có bảng tối đa 256 màu riêng; mỗi pixel chỉ trong suốt hoặc không."
       ]
     }
   ],
@@ -108,7 +108,7 @@
   "faq": [
     {
       "q": "Tôi có thể đổi tốc độ hoạt ảnh không?",
-      "a": "Không. Mỗi khung ứng dụng Ảnh ghi dài 100 ms, nên mười khung phát trong một giây, bất kể thời gian của GIF đã mở."
+      "a": "Không. Mỗi khung ứng dụng Hình ảnh ghi dài 100 ms, nên mười khung phát trong một giây, bất kể thời gian của GIF đã mở."
     }
   ]
 }

@@ -10,12 +10,12 @@
   },
   "steps": [
     {
-      "title": "Buka presentasimu",
-      "text": "Tekan **Buka Presentasi** di halaman ini, lalu pilih Berkas › Buka dan pilih berkas `.glad`."
+      "title": "Buka presentasi Anda",
+      "text": "Tekan **Buka Presentasi** di halaman ini, lalu pilih File › Buka… dan pilih berkas `.glad`."
     },
     {
       "title": "Ekspor PowerPoint",
-      "text": "Pilih Berkas › Ekspor desain. Untuk presentasi, dialog terbuka pada **PowerPoint** (Slide yang bisa diedit)."
+      "text": "Pilih File › Ekspor desain. Untuk presentasi, dialog terbuka pada **PowerPoint** (Slide yang bisa diedit)."
     },
     {
       "title": "Simpan PPTX",

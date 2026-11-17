@@ -1,8 +1,8 @@
 {
   "title": "BMP na JPG zdarma, malé soubory, bez nahrávání | GladOffice",
-  "description": "Převeď velké bitmapy a skeny BMP na malé JPG na vlastním zařízení. Zvolená kvalita, průhlednost na bílé. Zdarma, bez účtu. Postup a odpovědi.",
+  "description": "Převeďte velké bitmapy a skeny BMP na malé JPG na vlastním zařízení. Zvolená kvalita, průhlednost na bílé. Zdarma, bez účtu. Postup a odpovědi.",
   "h1": "Převod BMP na JPG",
-  "lead": "Převeď velkou fotografii či sken BMP na malý JPG pro e-mail nebo nahrání.",
+  "lead": "Převeďte velkou fotografii či sken BMP na malý JPG pro e-mail nebo nahrání.",
   "app": "image",
   "why": {
     "h2": "Proč převádět BMP na JPG",
@@ -10,16 +10,16 @@
   },
   "steps": [
     {
-      "title": "Otevři BMP",
-      "text": "Stiskni **Otevřít Obrázek** na této stránce, zvol Soubor › Otevřít… a vyber `.bmp`."
+      "title": "Otevřete BMP",
+      "text": "Stiskněte **Otevřít Obrázek** na této stránce, zvolte Soubor › Otevřít… a vyberte `.bmp`."
     },
     {
-      "title": "Ulož jako JPEG",
-      "text": "Zvol Soubor › Uložit jako… a v **Uložit jako typ** vyber **Obrázek JPEG (.jpg)**. Dialog **Kvalita** ukáže posuvník od 1 do 100, začínající na 90, a výslednou velikost. Stiskni **OK** a vyber místo uložení. Samotné Soubor › Uložit by znovu zapsalo BMP."
+      "title": "Uložte jako JPEG",
+      "text": "Zvolte Soubor › Uložit jako… a v **Uložit jako typ** vyberte **Obrázek JPEG (.jpg)**. Dialog **Kvalita** ukáže posuvník od 1 do 100, začínající na 90, a výslednou velikost. Stiskněte **OK** a vyberte místo uložení. Samotné Soubor › Uložit by znovu zapsalo BMP."
     },
     {
-      "title": "Vyber umístění",
-      "text": "Zvol místo a název nebo nech soubor stáhnout prohlížečem."
+      "title": "Vyberte umístění",
+      "text": "Zvolte místo a název nebo nech soubor stáhnout prohlížečem."
     }
   ],
   "kept": [
@@ -48,7 +48,7 @@
     {
       "h2": "JPG, nebo PNG z BMP",
       "paragraphs": [
-        "Pro fotografie a barevné skeny zvol JPG. Pro snímky obrazovky, diagramy a text je PNG bezeztrátový a často dostatečně malý: viz [BMP na PNG](convert/bmp-to-png)."
+        "Pro fotografie a barevné skeny zvolte JPG. Pro snímky obrazovky, diagramy a text je PNG bezeztrátový a často dostatečně malý: viz [BMP na PNG](convert/bmp-to-png)."
       ]
     }
   ],

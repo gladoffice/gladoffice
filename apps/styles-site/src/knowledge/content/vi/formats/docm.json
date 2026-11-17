@@ -41,10 +41,10 @@
           "text": "Không bao giờ chạy macro. Ứng dụng Tài liệu chỉ mở văn bản và bố cục."
         },
         {
-          "text": "Macro được giữ như dữ liệu. Lưu thành DOCM hoặc DOTM ghi lại macro nguyên trạng."
+          "text": "Macro được giữ như dữ liệu. Lưu dưới dạng DOCM hoặc DOTM ghi lại macro nguyên trạng."
         },
         {
-          "text": "Lưu thành DOCX hoặc DOTX xóa dự án macro cùng các liên kết. Hộp thoại Lưu thành báo \"Macro không được lưu trong định dạng này.\" trước khi lưu."
+          "text": "Lưu dưới dạng DOCX hoặc DOTX xóa dự án macro cùng các liên kết. Hộp thoại Lưu dưới dạng báo \"Macro không được lưu trong định dạng này.\" trước khi lưu."
         },
         {
           "text": "Bạn không thể xem hoặc sửa chính mã VBA."

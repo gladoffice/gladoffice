@@ -1,26 +1,26 @@
 {
   "title": "VCF-Kontakte kostenlos in Excel (XLSX) umwandeln | GladOffice",
-  "description": "Exportiere vCard-Kontakte als Excel-Arbeitsmappe mit einer Zeile pro Kontakt. Telefonnummern bleiben Text, führende Nullen und Pluszeichen erhalten. Kostenlos.",
+  "description": "vCard-Kontakte als Excel-Arbeitsmappe mit einer Zeile pro Kontakt exportieren. Telefonnummern bleiben Text, führende Nullen und Pluszeichen erhalten. Kostenlos.",
   "h1": "VCF in Excel umwandeln",
-  "lead": "Wandle eine Kontaktdatei in eine Excel-Arbeitsmappe mit einer Zeile pro Kontakt und fetten Überschriften um. GladOffice schreibt die Arbeitsmappe.",
+  "lead": "Wandeln Sie eine Kontaktdatei in eine Excel-Arbeitsmappe mit einer Zeile pro Kontakt und fetten Überschriften um. GladOffice schreibt die Arbeitsmappe.",
   "app": "calendar",
   "why": {
     "h2": "Warum VCF in Excel umwandeln?",
-    "text": "In einer Arbeitsmappe kannst du ein ganzes Adressbuch auf einmal prüfen, Duplikate finden, Spalten hinzufügen und die Liste mit Menschen teilen, die dein Kontaktprogramm nicht verwenden."
+    "text": "In einer Arbeitsmappe können Sie ein ganzes Adressbuch auf einmal prüfen, Duplikate finden, Spalten hinzufügen und die Liste mit Menschen teilen, die Ihr Kontaktprogramm nicht verwenden."
   },
   "steps": [
     {
-      "title": "Deine VCF öffnen",
-      "text": "Drücke auf dieser Seite **Kalender & Kontakte öffnen** und wähle die von deinem Telefon oder Kontaktprogramm exportierte `.vcf`-Datei."
+      "title": "Ihre VCF öffnen",
+      "text": "Drücken Sie auf dieser Seite **Kalender & Kontakte öffnen** und wählen Sie die von Ihrem Telefon oder Kontaktprogramm exportierte `.vcf`-Datei."
     },
     {
       "title": "Als XLSX speichern",
-      "text": "Wähle Datei › Speichern unter, **Excel-Arbeitsmappe (.xlsx)** und den Speicherort."
+      "text": "Wählen Sie Datei › Speichern unter…, **Excel-Arbeitsmappe (.xlsx)** und den Speicherort."
     }
   ],
   "kept": [
     {
-      "text": "Ein Blatt namens Kontakte in deiner Oberflächensprache, mit einer Zeile pro Karte."
+      "text": "Ein Blatt namens Kontakte in Ihrer Oberflächensprache, mit einer Zeile pro Karte."
     },
     {
       "text": "Die Spalten Name, Organisation, Berufsbezeichnung, Telefonnummern, E-Mails, Adressen, Geburtstag und Notiz, mit fett formatierter Kopfzeile."

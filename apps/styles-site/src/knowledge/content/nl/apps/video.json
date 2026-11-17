@@ -30,12 +30,12 @@
     {
       "glyph": "scissors",
       "title": "Een deel knippen",
-      "text": "**Begin instellen** en **Einde instellen** markeren bij de huidige tijd een deel dat op de tijdlijn verschijnt. Opslaan als schrijft daarna alleen dat deel. **Deel wissen** keert terug naar de hele video."
+      "text": "**Begin instellen** en **Einde instellen** markeren bij de huidige tijd een deel dat op de tijdlijn verschijnt. Opslaan als schrijft daarna alleen dat deel. **Fragment wissen** keert terug naar de hele video."
     },
     {
       "glyph": "camera",
       "title": "Een frame opslaan als PNG",
-      "text": "**Frame als PNG opslaan** bewaart het zichtbare frame op de volledige pixelgrootte van de video. De bestandsnaam eindigt met de tijd, bijvoorbeeld `clip-12_40s.png`."
+      "text": "**Frame opslaan als PNG** bewaart het zichtbare frame op de volledige pixelgrootte van de video. De bestandsnaam eindigt met de tijd, bijvoorbeeld `clip-12_40s.png`."
     },
     {
       "glyph": "image-plus",
@@ -45,7 +45,7 @@
     {
       "glyph": "film",
       "title": "Omzetten naar WebM of MP4",
-      "text": "Bestand › Opslaan als schrijft de video of het gemarkeerde deel als WebM of MP4."
+      "text": "Bestand › Opslaan als… schrijft de video of het gemarkeerde deel als WebM of MP4."
     },
     {
       "glyph": "images",

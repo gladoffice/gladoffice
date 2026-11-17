@@ -15,7 +15,7 @@
     },
     {
       "title": "Enregistrez au format PDF",
-      "text": "Choisissez Fichier › Enregistrer sous, puis **Document PDF (.pdf)**. L’outil d’écriture PDF ne se charge qu’à ce moment-là."
+      "text": "Choisissez Fichier › Enregistrer sous…, puis **Document PDF (.pdf)**. L’outil d’écriture PDF ne se charge qu’à ce moment-là."
     },
     {
       "title": "Enregistrez aussi les pièces jointes",
@@ -60,7 +60,7 @@
     },
     {
       "q": "Puis-je réunir plusieurs e-mails dans un PDF ?",
-      "a": "Pas en une seule étape. Enregistrez chaque message en PDF, puis réunissez-les avec Accueil › Créer › Combiner des fichiers dans l’[application PDF](apps/pdf)."
+      "a": "Pas en une seule étape. Enregistrez chaque message en PDF, puis réunissez-les avec Accueil › Créer › Combiner dans l’[application PDF](apps/pdf)."
     }
   ],
   "related": [

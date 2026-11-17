@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Mở MIDI",
-      "text": "Bấm **Mở Âm nhạc & Bản nhạc** trên trang này, rồi chọn Tệp › Mở… và chọn `.mid` hoặc `.midi`. Nốt hiện trên khuông, mỗi rãnh và kênh một khuông."
+      "text": "Bấm **Mở Âm nhạc và bản nhạc** trên trang này, rồi chọn Tệp › Mở… và chọn `.mid` hoặc `.midi`. Nốt hiện trên khuông, mỗi rãnh và kênh một khuông."
     },
     {
       "title": "Đọc báo cáo và chỉnh lại",
-      "text": "**Báo cáo chuyển đổi** liệt kê nốt được dịch vào lưới và nội dung bị bỏ theo rãnh, ô nhịp. Sửa nốt trên khuông hoặc đặt giọng trong **Thiết lập bài nhạc** nếu tệp chưa có."
+      "text": "**Báo cáo chuyển đổi** liệt kê nốt được dịch vào lưới và nội dung bị bỏ theo rãnh, ô nhịp. Sửa nốt trên khuông hoặc đặt giọng trong **Cài đặt bài hát** nếu tệp chưa có."
     },
     {
       "title": "Xuất MusicXML",

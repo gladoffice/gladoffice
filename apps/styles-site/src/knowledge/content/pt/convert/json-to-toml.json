@@ -15,7 +15,7 @@
     },
     {
       "title": "Salve como TOML",
-      "text": "Escolha Arquivo › Salvar como… e **TOML (.toml)** na lista Tipo."
+      "text": "Escolha Arquivo › Salvar Como… e **TOML (.toml)** na lista Salvar como tipo."
     },
     {
       "title": "Escolha onde salvar",
@@ -54,7 +54,7 @@
     {
       "h2": "Qual JSON não pode virar TOML",
       "paragraphs": [
-        "Um arquivo TOML sempre tem uma tabela de chaves no nível superior. Um JSON cujo nível superior é um array ou valor único não pode ser gravado como TOML, então nada é salvo e a linha de status informa `Não salvo como TOML: TOML precisa de um objeto no nível superior.` Coloque o array em um objeto, por exemplo, `{\"items\": [...]}`, e converta novamente."
+        "Um arquivo TOML sempre tem uma tabela de chaves no nível superior. Um JSON cujo nível superior é um array ou valor único não pode ser gravado como TOML, então nada é salvo e a linha de status informa `Não salvo como TOML: O TOML precisa de um objeto no nível superior.` Coloque o array em um objeto, por exemplo, `{\"items\": [...]}`, e converta novamente."
       ]
     }
   ],

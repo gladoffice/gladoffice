@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Abre el ODP",
-      "text": "Pulsa **Abrir Presentación** en esta página, elige Archivo › Abrir y selecciona el `.odp`. El conversor ofimático lo transforma en una presentación que el editor puede mostrar; la primera vez se descarga, unos 35 MB."
+      "text": "Pulsa **Abrir Presentación** en esta página, elige Archivo › Abrir… y selecciona el `.odp`. El conversor ofimático lo transforma en una presentación que el editor puede mostrar; la primera vez se descarga, unos 35 MB."
     },
     {
       "title": "Exporta como PDF",

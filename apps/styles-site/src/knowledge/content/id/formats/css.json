@@ -38,7 +38,7 @@
       "h2": "Cara Kode & Teks menangani CSS",
       "list": [
         {
-          "text": "Mewarnai pemilih, properti, nilai, dan komentar, serta menutup kurung dan tanda kutip saat kamu mengetik."
+          "text": "Mewarnai pemilih, properti, nilai, dan komentar, serta menutup kurung dan tanda kutip saat Anda mengetik."
         },
         {
           "text": "Cari dan Ganti dengan ekspresi reguler, Buka baris, serta posisi baris dan kolom kursor di bilah status."
@@ -60,15 +60,15 @@
   ],
   "faq": [
     {
-      "q": "Bisakah aku melihat hasil gayanya?",
+      "q": "Bisakah saya melihat hasil gayanya?",
       "a": "Taruh CSS dalam elemen `<style>` pada HTML, atau buka halaman HTML yang memakainya: Kode & Teks menampilkan HTML dengan gaya inline dalam pratinjau. `.css` terpisah yang dirujuk `<link>` tidak dimuat."
     },
     {
-      "q": "Mengapa font dan gambar latar CSS-ku hilang di pratinjau?",
+      "q": "Mengapa font dan gambar latar CSS saya hilang di pratinjau?",
       "a": "Pratinjau tidak memuat apa pun dari berkas atau situs lain, sehingga nilai `url()` dan aturan `@import` yang merujuk berkas lain dihapus. Nilai yang disimpan inline sebagai alamat `data:` tetap berfungsi."
     },
     {
-      "q": "Apakah Kode & Teks memeriksa kesalahan CSS-ku?",
+      "q": "Apakah Kode & Teks memeriksa kesalahan CSS saya?",
       "a": "Tidak. Aplikasi mewarnai sintaks dan mencocokkan kurung, tetapi tidak memiliki linter atau pemformat."
     }
   ],

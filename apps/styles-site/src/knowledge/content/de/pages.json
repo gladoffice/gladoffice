@@ -1,15 +1,15 @@
 {
   "hub": {
     "title": "GladOffice-Wissen: Apps, Dateiformate, Konvertierung | GladOffice",
-    "description": "Was jede GladOffice-App kann, was gängige Dateiformate sind und wie du sie öffnest und im Browser ineinander umwandelst. Ohne Upload.",
+    "description": "Was jede GladOffice-App kann, was gängige Dateiformate sind und wie Sie sie öffnen und im Browser ineinander umwandeln. Ohne Upload.",
     "h1": "Apps, Dateiformate und Konvertierungen",
-    "lead": "Was jede GladOffice-App kann, welche Dateien sie öffnet und speichert, was ein Dateiformat ist und wie du ein Format in ein anderes umwandelst.",
+    "lead": "Was jede GladOffice-App kann, welche Dateien sie öffnet und speichert, was ein Dateiformat ist und wie Sie ein Format in ein anderes umwandeln.",
     "sections": [
       {
         "h2": "Wie diese Seiten entstehen",
         "paragraphs": [
           "Jede Seite beschreibt, was GladOffice heute kann. Geplante Funktionen sind als **in Vorbereitung** gekennzeichnet. Welche App welche Datei öffnet, stammt aus der App selbst. So stimmen diese Seiten mit der App überein.",
-          "Wie GladOffice mit deinen Dateien umgeht, erfährst du auf der [Datenschutzseite](/privacy)."
+          "Wie GladOffice mit Ihren Dateien umgeht, erfahren Sie auf der [Datenschutzseite](/privacy)."
         ]
       }
     ]
@@ -18,7 +18,7 @@
     "title": "GladOffice-Apps: Dokumente, PDFs, Bilder und mehr | GladOffice",
     "description": "Alle GladOffice-Apps: zwölf Editoren für Dokumente, Folien, PDF, Design, Zeichnungen, Video, Code, Musik, Bilder und Ton sowie zehn Betrachter. Im Browser.",
     "h1": "Apps",
-    "lead": "Zwölf Editoren und zehn Betrachter, alle im Browser. Öffne eine Seite, um zu sehen, was eine App kann, welche Dateien sie öffnet und speichert und was sie konvertiert."
+    "lead": "Zwölf Editoren und zehn Betrachter, alle im Browser. Öffnen Sie eine Seite, um zu sehen, was eine App kann, welche Dateien sie öffnet und speichert und was sie konvertiert."
   },
   "formats": {
     "title": "Dateiformate: Bedeutung und Öffnen | GladOffice",
@@ -28,7 +28,7 @@
   },
   "convert": {
     "title": "Dateien kostenlos konvertieren, ohne Upload | GladOffice",
-    "description": "Wandle Dokumente, PDFs, Bilder, Ton und E-Books auf deinem Gerät zwischen Formaten um. Jede Seite erklärt die Schritte, was bleibt und was sich ändert.",
+    "description": "Wandeln Sie Dokumente, PDFs, Bilder, Ton und E-Books lokal zwischen Formaten um. Jede Seite erklärt die Schritte, was bleibt und was sich ändert.",
     "h1": "Konvertierungen",
     "lead": "Jede Konvertierungsseite beschreibt die Schritte in der App, was erhalten bleibt und was sich ändert."
   }

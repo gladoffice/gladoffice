@@ -1,12 +1,12 @@
 {
   "title": "免费将Word DOCX转为EPUB电子书 | GladOffice",
-  "description": "在浏览器中将Word文档转换为带章节、目录和封面的EPUB电子书。免费，无需上传或账号。",
+  "description": "在浏览器中将Word文档转换为带章节、目录和封面的EPUB电子书。免费，无需上传或注册账号。",
   "h1": "DOCX转EPUB",
   "lead": "将Word书稿制作成电子书。每个标题1开启新章节，目录根据标题生成。",
   "app": "doc",
   "why": {
     "h2": "为什么将DOCX转为EPUB",
-    "text": "EPUB是Apple Books、Kobo、Google Play Books、图书馆App及许多电子阅读器支持的开放电子书格式。与PDF不同，其文本可重排以适应手机或小型电子墨水屏，读者也能调整字号。"
+    "text": "EPUB是Apple Books、Kobo、Google Play Books、图书馆应用及许多电子阅读器支持的开放电子书格式。与PDF不同，其文本可重排以适应手机或小型电子墨水屏，读者也能调整字号。"
   },
   "steps": [
     {
@@ -19,11 +19,11 @@
     },
     {
       "title": "导出EPUB",
-      "text": "选择文件 › 导出 › **EPUB（.epub）**，然后选择保存位置。"
+      "text": "选择文件 › 导出 › **EPUB (.epub)**，然后选择保存位置。"
     },
     {
       "title": "在阅读器中检查",
-      "text": "在GladOffice的[电子书](apps/ebook)App或你的电子阅读器中打开`.epub`，检查章节和目录。"
+      "text": "在GladOffice的[电子书](apps/ebook)应用或你的电子阅读器中打开`.epub`，检查章节和目录。"
     }
   ],
   "kept": [
@@ -62,7 +62,7 @@
       "h2": "EPUB包含什么",
       "paragraphs": [
         "文件采用EPUB 3，并包含EPUB 2的`toc.ncx`，使旧阅读器也能找到目录。`mimetype`条目位于最前，另有封面、目录页，以及每章一个文件。",
-        "如果要在Kindle上阅读，请在[电子书](apps/ebook)App中打开EPUB并保存为AZW3；Kindle设备不能读取通过数据线复制的EPUB。"
+        "如果要在Kindle上阅读，请在[电子书](apps/ebook)应用中打开EPUB并保存为AZW3；Kindle设备不能读取通过数据线复制的EPUB。"
       ]
     }
   ],

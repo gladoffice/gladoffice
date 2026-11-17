@@ -48,7 +48,7 @@
       "h2": "OBJ trong GladOffice",
       "paragraphs": [
         "[Ứng dụng Mô hình 3D](apps/model) đọc hình học, tên đối tượng, màu đỉnh nếu có. Không đọc `.mtl` vì không bao giờ mở tệp ngoài tệp bạn chọn. Mô hình hiện với vật liệu đơn giản; `.mtl` được nêu dưới mô hình là chưa tải.",
-        "Tệp › Lưu thành ghi OBJ, GLB hoặc STL. OBJ ứng dụng ghi không có `.mtl` nhưng giữ tên vật liệu."
+        "Tệp › Lưu dưới dạng… ghi OBJ, GLB hoặc STL. OBJ ứng dụng ghi không có `.mtl` nhưng giữ tên vật liệu."
       ]
     },
     {

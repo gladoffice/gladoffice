@@ -1,8 +1,8 @@
 {
   "title": "Markdown do Word DOCX zdarma, včetně rovnic | GladOffice",
-  "description": "Převeď Markdown na dokument Word v prohlížeči. Přenesou se nadpisy, tabulky, kód, vzorce LaTeX a diagramy Mermaid. Bez nahrávání.",
+  "description": "Převeďte Markdown na dokument Word v prohlížeči. Přenesou se nadpisy, tabulky, kód, vzorce LaTeX a diagramy Mermaid. Bez nahrávání.",
   "h1": "Převést Markdown do DOCX",
-  "lead": "Převeď soubor Markdown na dokument Word se skutečnými nadpisy, tabulkami a rovnicemi.",
+  "lead": "Převeďte soubor Markdown na dokument Word se skutečnými nadpisy, tabulkami a rovnicemi.",
   "app": "text",
   "why": {
     "h2": "Proč převést Markdown do DOCX",
@@ -10,12 +10,12 @@
   },
   "steps": [
     {
-      "title": "Otevři soubor Markdown",
-      "text": "Na této stránce stiskni **Otevřít Kód a text** a zvol Soubor › Otevřít…, nebo do okna přetáhni soubor `.md`. Markdown můžeš také vložit do nového dokumentu."
+      "title": "Otevřete soubor Markdown",
+      "text": "Na této stránce stiskněte **Otevřít Kód a text** a zvolte Soubor › Otevřít…, nebo do okna přetáhněte soubor `.md`. Markdown můžete také vložit do nového dokumentu."
     },
     {
-      "title": "Exportuj jako Word",
-      "text": "Zvol Soubor › Exportovat jako Word… a vyber místo pro `.docx`."
+      "title": "Exportujte jako Word",
+      "text": "Zvolte Soubor › Exportovat jako Word… a vyberte místo pro `.docx`."
     }
   ],
   "kept": [
@@ -51,9 +51,9 @@
   ],
   "sections": [
     {
-      "h2": "Nejprve uprav jako dokument",
+      "h2": "Nejprve upravte jako dokument",
       "paragraphs": [
-        "Chceš-li před uložením souboru Word změnit rozvržení, otevři Markdown přes Soubor › Otevřít v › Dokument. [Aplikace Dokument](apps/doc) ho zobrazí jako formátovaný dokument; Soubor › Uložit jako… › Dokument Word (.docx) potom zapíše DOCX, zatímco Uložit na kartě Markdown dál zapisuje Markdown."
+        "Chcete-li před uložením souboru Word změnit rozvržení, otevřete Markdown přes Soubor › Otevřít v editoru › Dokument. [Aplikace Dokument](apps/doc) ho zobrazí jako formátovaný dokument; Soubor › Uložit jako… › Dokument Wordu (.docx) potom zapíše DOCX, zatímco Uložit na kartě Markdown dál zapisuje Markdown."
       ]
     }
   ],

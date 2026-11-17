@@ -91,7 +91,7 @@
   "faq": [
     {
       "q": "Mengapa jam acara berbeda dari undangannya?",
-      "a": "Aplikasi Kalender & Kontak menampilkan waktu dalam zona waktumu. Acara pukul 15:00 di London ditampilkan pukul 16:00 di Paris."
+      "a": "Aplikasi Kalender & kontak menampilkan waktu dalam zona waktu Anda. Acara pukul 15:00 di London ditampilkan pukul 16:00 di Paris."
     },
     {
       "q": "Apakah aplikasi menampilkan tugas dan pengingat?",

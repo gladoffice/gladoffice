@@ -15,7 +15,7 @@
     },
     {
       "title": "Salve como Documento do Word 97-2003",
-      "text": "Escolha Arquivo › Salvar como…. Em **Tipo**, selecione Documento do Word 97–2003 (.doc). A caixa de diálogo informa que o conversor de documentos grava esse formato."
+      "text": "Escolha Arquivo › Salvar Como… e, em **Salvar como tipo**, selecione Documento do Word 97-2003 (.doc). A caixa de diálogo informa que o conversor de documentos grava esse formato."
     },
     {
       "title": "Escolha onde salvar",
@@ -51,7 +51,7 @@
     {
       "h2": "Quando o formato não aparece",
       "paragraphs": [
-        "Salvar como só lista DOC, ODT e RTF quando o conversor de documentos pode rodar na página. Se não aparecerem, o conversor não faz parte desta cópia do GladOffice ou não pode rodar neste navegador, e DOCX, os formatos de texto e a exportação PDF continuam funcionando."
+        "Salvar Como só lista DOC, ODT e RTF quando o conversor de documentos pode rodar na página. Se não aparecerem, o conversor não faz parte desta cópia do GladOffice ou não pode rodar neste navegador, e DOCX, os formatos de texto e a exportação PDF continuam funcionando."
       ]
     }
   ],

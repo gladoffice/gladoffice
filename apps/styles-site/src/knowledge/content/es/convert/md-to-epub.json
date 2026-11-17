@@ -68,7 +68,7 @@
   ],
   "faq": [
     {
-      "q": "¿Por qué Exportar como EPUB no aparece en Archivo?",
+      "q": "¿Por qué Exportar como EPUB no aparece en Archivo comprimido?",
       "a": "Solo aparece para Markdown (`.md` o `.markdown`). Para un `.txt` escrito en Markdown, usa primero Archivo › Guardar como… con un nombre `.md`."
     }
   ],

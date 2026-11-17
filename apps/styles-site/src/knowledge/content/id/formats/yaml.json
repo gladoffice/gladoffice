@@ -41,7 +41,7 @@
           "text": "Menyorot kunci, nilai, komentar, dan penanda dokumen."
         },
         {
-          "text": "Berkas › Simpan Sebagai… mengubah berkas menjadi JSON, TOML, XML, atau CSV. Pengurai YAML baru dimuat saat kamu mengonversi, dan berkas yang tidak bisa diurai tidak ditulis; baris status menampilkan pesan beserta barisnya."
+          "text": "File › Simpan Sebagai… mengubah berkas menjadi JSON, TOML, XML, atau CSV. Pengurai YAML baru dimuat saat Anda mengonversi, dan berkas yang tidak bisa diurai tidak ditulis; baris status menampilkan pesan beserta barisnya."
         },
         {
           "text": "Berkas `.yml` tetap memakai `.yml` saat disimpan sebagai YAML; berkas hasil konversi memakai UTF-8 dengan akhir baris LF."
@@ -115,7 +115,7 @@
   "faq": [
     {
       "q": "Apakah Kode & Teks memeriksa YAML saat saya mengetik?",
-      "a": "Tidak. Aplikasi menyorot sintaks tetapi tidak memvalidasinya; berkas hanya diurai ketika kamu menyimpannya dalam format lain."
+      "a": "Tidak. Aplikasi menyorot sintaks tetapi tidak memvalidasinya; berkas hanya diurai ketika Anda menyimpannya dalam format lain."
     }
   ]
 }

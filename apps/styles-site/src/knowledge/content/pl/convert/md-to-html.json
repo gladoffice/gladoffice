@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Otwórz plik Markdown",
-      "text": "Upuść `.md` na okno GladOffice lub wybierz Plik › Otwórz…. Otwiera się w Kod i tekst, pokazującym źródło."
+      "text": "Upuść `.md` na okno GladOffice lub wybierz Plik › Otwórz… Otwiera się w Kod i tekst, pokazującym źródło."
     },
     {
       "title": "Przełącz na aplikację Dokument",

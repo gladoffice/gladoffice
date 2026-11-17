@@ -1,6 +1,6 @@
 {
   "title": "Soubor VTT: titulky WebVTT a jejich úpravy | GladOffice",
-  "description": "Soubor .vtt obsahuje titulky WebVTT pro webové video. Uprav titulky a časy v prohlížeči a převeď VTT na SRT pro přehrávače a střižny. Bez nahrávání.",
+  "description": "Soubor .vtt obsahuje titulky WebVTT pro webové video. Upravte titulky a časy v prohlížeči a převeďte VTT na SRT pro přehrávače a střižny. Bez nahrávání.",
   "h1": "VTT",
   "name": "WebVTT (Web Video Text Tracks)",
   "lead": "WebVTT je formát titulků a skrytých titulků videa HTML. Soubor `.vtt` začíná `WEBVTT` a vypisuje titulky s časy a textem.",
@@ -88,7 +88,7 @@
   ],
   "faq": [
     {
-      "q": "Můžu v GladOffice sledovat video s těmito titulky?",
+      "q": "Mohu v GladOffice sledovat video s těmito titulky?",
       "a": "Ne. Aplikace [Video](apps/video) video přehrává, ale soubory titulků nenačítá."
     }
   ]

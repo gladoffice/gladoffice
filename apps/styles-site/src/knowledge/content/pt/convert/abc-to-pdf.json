@@ -75,7 +75,7 @@
     },
     {
       "q": "Posso adicionar acompanhamento de acordes à impressão?",
-      "a": "Sim. Adicione faixa de Base sustentada ou Linha de baixo na aba **Faixas**. Ela toca a partir das cifras e imprime em tinta mais clara enquanto Arquivo › Exportar › **Exportações de partitura incluem acompanhamento** estiver marcado. Desmarque para imprimir só a música."
+      "a": "Sim. Adicione faixa de Base sustentada ou Linha de baixo na aba **Faixas**. Ela toca a partir das cifras e imprime em tinta mais clara enquanto Arquivo › Exportar › **A exportação da partitura inclui o acompanhamento** estiver marcado. Desmarque para imprimir só a música."
     },
     {
       "q": "O texto do PDF é pesquisável?",

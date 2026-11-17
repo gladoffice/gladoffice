@@ -1,8 +1,8 @@
 {
   "title": "Ubah EPUB ke PDF gratis di browser, tanpa unggahan | GladOffice",
-  "description": "Ubah buku EPUB ke PDF di perangkatmu: halaman A5, teks bisa dipilih, setiap bab di halaman baru. Gratis, tanpa unggahan atau akun, bisa luring.",
+  "description": "Ubah buku EPUB ke PDF di perangkat Anda: halaman A5, teks bisa dipilih, setiap bab di halaman baru. Gratis, tanpa unggahan atau akun, bisa luring.",
   "h1": "Ubah EPUB ke PDF",
-  "lead": "Jadikan EPUB sebagai PDF dengan halaman A5 tetap yang dicetak dan terbuka sama di mana saja. Teks tetap berupa teks asli yang bisa kamu pilih dan cari.",
+  "lead": "Jadikan EPUB sebagai PDF dengan halaman A5 tetap yang dicetak dan terbuka sama di mana saja. Teks tetap berupa teks asli yang bisa Anda pilih dan cari.",
   "app": "ebook",
   "why": {
     "h2": "Mengapa mengubah EPUB ke PDF",
@@ -10,12 +10,12 @@
   },
   "steps": [
     {
-      "title": "Pilih EPUB kamu",
+      "title": "Pilih EPUB Anda",
       "text": "Tekan **Buka Buku Elektronik** di halaman ini, lalu pilih berkas `.epub`, atau jatuhkan ke jendela GladOffice."
     },
     {
       "title": "Simpan sebagai PDF",
-      "text": "Pilih Berkas › Simpan Sebagai, lalu pilih **Dokumen PDF (.pdf)**. Halaman ditata satu demi satu; buku panjang memerlukan sedikit waktu."
+      "text": "Pilih File › Simpan Sebagai…, lalu pilih **Dokumen PDF (.pdf)**. Halaman ditata satu demi satu; buku panjang memerlukan sedikit waktu."
     },
     {
       "title": "Pilih lokasi penyimpanan",
@@ -27,7 +27,7 @@
       "text": "Semua bab berurutan, masing-masing dimulai di halaman baru."
     },
     {
-      "text": "Kata-kata sebagai teks asli yang bisa kamu pilih, salin, dan cari."
+      "text": "Kata-kata sebagai teks asli yang bisa Anda pilih, salin, dan cari."
     },
     {
       "text": "Judul bagian, paragraf, daftar, tabel, huruf tebal dan miring."

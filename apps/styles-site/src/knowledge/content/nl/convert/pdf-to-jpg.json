@@ -14,8 +14,8 @@
       "text": "Druk op **PDF openen** op deze pagina, kies vervolgens **PDF openen** of sleep het `.pdf`-bestand op het venster."
     },
     {
-      "title": "Omzetten › Naar afbeeldingen kiezen",
-      "text": "Het dialoogvenster Omzetten naar afbeeldingen opent."
+      "title": "Converteren › Naar afbeeldingen kiezen",
+      "text": "Het dialoogvenster Converteren naar afbeeldingen opent."
     },
     {
       "title": "JPEG, een resolutie en de pagina's kiezen",
@@ -56,7 +56,7 @@
       "h2": "Welke resolutie kiezen",
       "paragraphs": [
         "**72 dpi** geeft kleine bestanden voor een voorbeeld of miniatuur. **150 dpi**, de standaard, is scherp op de meeste schermen en geschikt voor chat en e-mail. **300 dpi** is voor afdrukken en inzoomen op kleine tekst; de bestanden hebben vier keer zoveel pixels als op 150 dpi.",
-        "Gebruik Omzetten › Afbeeldingen extraheren om de foto's in een PDF in hun oorspronkelijke kwaliteit te krijgen. Het slaat elke afbeelding op zoals die is opgeslagen, met ongewijzigde JPEG-foto's."
+        "Gebruik Converteren › Afbeeldingen extraheren om de foto's in een PDF in hun oorspronkelijke kwaliteit te krijgen. Het slaat elke afbeelding op zoals die is opgeslagen, met ongewijzigde JPEG-foto's."
       ]
     }
   ],

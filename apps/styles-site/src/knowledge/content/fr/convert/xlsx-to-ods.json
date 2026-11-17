@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Ouvrez votre classeur",
-      "text": "Appuyez sur **Ouvrir Tableur** sur cette page, puis choisissez Fichier › Ouvrir… ou déposez le fichier `.xlsx` dans la fenêtre."
+      "text": "Appuyez sur **Ouvrir Feuille de calcul** sur cette page, puis choisissez Fichier › Ouvrir… ou déposez le fichier `.xlsx` dans la fenêtre."
     },
     {
       "title": "Choisissez ODS dans Enregistrer sous",
-      "text": "Choisissez Fichier › Enregistrer sous…. Dans la liste **Type**, sélectionnez Feuille de calcul OpenDocument (.ods). La boîte de dialogue précise que le convertisseur de documents écrit ce format."
+      "text": "Choisissez Fichier › Enregistrer sous…. Dans la liste **Type de fichier**, sélectionnez Feuille de calcul OpenDocument (.ods). La boîte de dialogue précise que le convertisseur de documents écrit ce format."
     },
     {
       "title": "Enregistrez le fichier",

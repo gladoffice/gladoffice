@@ -3,7 +3,7 @@
   "description": "Notace ABC zapisuje melodie prostým textem. Jak .abc funguje, přehrávání a úpravy v prohlížeči a převod na partituru PDF, MIDI či MusicXML.",
   "h1": "ABC",
   "name": "Hudební notace ABC",
-  "lead": "ABC zapisuje hudbu prostým textem: písmena pro noty, čísla pro délky a taktové čáry pro takty. Melodii můžeš napsat v každém textovém editoru a sdílet e-mailem.",
+  "lead": "ABC zapisuje hudbu prostým textem: písmena pro noty, čísla pro délky a taktové čáry pro takty. Melodii můžete napsat v každém textovém editoru a sdílet e-mailem.",
   "facts": [
     {
       "label": "Přípona",
@@ -98,11 +98,11 @@
   "faq": [
     {
       "q": "Můj soubor ABC má mnoho melodií. Která se otevře?",
-      "a": "Otevře se první melodie. Pro otevření jiné ji zkopíruj do samostatného souboru a ten otevři."
+      "a": "Otevře se první melodie. Pro otevření jiné ji zkopírujte do samostatného souboru a ten otevřete."
     },
     {
       "q": "Přehrává GladOffice akordové značky v melodii ABC?",
-      "a": "Zobrazuje je nad osnovou, ale samy nezní. Na kartě **Stopy** přidej doprovodnou stopu, například harmonickou plochu nebo basovou linku, a bude hrát podle těchto akordů."
+      "a": "Zobrazuje je nad osnovou, ale samy nezní. Na kartě **Stopy** přidejte doprovodnou stopu, například harmonickou plochu nebo basovou linku, a bude hrát podle těchto akordů."
     }
   ],
   "related": [

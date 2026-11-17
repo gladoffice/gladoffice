@@ -55,7 +55,7 @@
       "h2": "MP4 dalam GladOffice",
       "paragraphs": [
         "[Aplikasi Video](apps/video) memainkan MP4 dengan pemain pelayar anda sendiri, jadi ia memainkan kodek yang dapat dinyahkod oleh pelayar.",
-        "Menyimpan sebagai MP4 memerlukan pengekod H.264 dalam pelayar anda. Jika tiada, MP4 tidak disenaraikan dalam Fail › Simpan Sebagai. MP4 yang ditulis melalui WebCodecs pelayar anda mempunyai indeks di awal."
+        "Menyimpan sebagai MP4 memerlukan pengekod H.264 dalam pelayar anda. Jika tiada, MP4 tidak disenaraikan dalam Fail › Simpan Sebagai…. MP4 yang ditulis melalui WebCodecs pelayar anda mempunyai indeks di awal."
       ]
     }
   ],
@@ -114,7 +114,7 @@
   "faq": [
     {
       "q": "Mengapakah MP4 saya tidak boleh dimainkan dalam pelayar?",
-      "a": "MP4 itu mungkin menggunakan kodek yang tidak dapat dinyahkod oleh pelayar anda, seperti H.265 (HEVC) dalam sesetengah pelayar. Aplikasi Video kemudian menyatakan \"Video ini tidak boleh dimainkan dalam pelayar ini\". Cuba pelayar lain, atau tukar video pada peranti yang boleh memainkannya."
+      "a": "MP4 itu mungkin menggunakan kodek yang tidak dapat dinyahkod oleh pelayar anda, seperti H.265 (HEVC) dalam sesetengah pelayar. Aplikasi Video kemudian menyatakan \"Video ini tidak dapat dimainkan dalam pelayar ini\". Cuba pelayar lain, atau tukar video pada peranti yang boleh memainkannya."
     },
     {
       "q": "Adakah MP4 sama seperti MPEG-4?",

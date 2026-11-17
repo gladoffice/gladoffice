@@ -15,7 +15,7 @@
     },
     {
       "title": "TTF로 저장",
-      "text": "파일 › 다른 이름으로 저장에서 **TrueType 글꼴(.ttf)**을 선택하세요. CFF 윤곽선의 글꼴이면 대신 **OpenType 글꼴(.otf)**이 표시됩니다."
+      "text": "파일 › 다른 이름으로 저장…에서 **TrueType 글꼴 (.ttf)**을 선택하세요. CFF 윤곽선의 글꼴이면 대신 **OpenType 글꼴 (.otf)**이 표시됩니다."
     },
     {
       "title": "글꼴 설치",

@@ -110,7 +110,7 @@
     },
     {
       "q": "Comment ouvrir un CSV trop gros pour mon tableur ?",
-      "a": "L’application Tableur ouvre jusqu’à 1,048,576 lignes par feuille. À titre indicatif, un CSV de 45 Mo contenant un million de lignes affichait ses premières cellules après 6 à 8 secondes dans Chrome."
+      "a": "L’application Feuille de calcul ouvre jusqu’à 1,048,576 lignes par feuille. À titre indicatif, un CSV de 45 Mo contenant un million de lignes affichait ses premières cellules après 6 à 8 secondes dans Chrome."
     }
   ],
   "related": [

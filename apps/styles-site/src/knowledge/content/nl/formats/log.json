@@ -27,7 +27,7 @@
       ]
     },
     {
-      "h2": "Wat Code & tekst met een log doet",
+      "h2": "Wat Code en tekst met een log doet",
       "list": [
         {
           "text": "Opent het als platte tekst met regelnummers. Zoeken met reguliere expressies, Hoofdlettergevoelig en Heel woord helpen je elke `ERROR`-regel te vinden."
@@ -57,11 +57,11 @@
     },
     {
       "q": "Wordt de log bijgewerkt terwijl het programma ernaar schrijft?",
-      "a": "Nee. Code & tekst toont het bestand zoals het was toen je het opende. Open het opnieuw om nieuwe regels te zien."
+      "a": "Nee. Code en tekst toont het bestand zoals het was toen je het opende. Open het opnieuw om nieuwe regels te zien."
     },
     {
       "q": "Kan ik een log als tabel openen?",
-      "a": "Als de velden door komma's of tabs worden gescheiden, sla je een kopie op als `.csv` of `.tsv` en open je die in de [Spreadsheet-app](apps/sheet) of in Code & tekst, dat een tabelvoorbeeld toont."
+      "a": "Als de velden door komma's of tabs worden gescheiden, sla je een kopie op als `.csv` of `.tsv` en open je die in de [Spreadsheet-app](apps/sheet) of in Code en tekst, dat een tabelvoorbeeld toont."
     }
   ],
   "related": [

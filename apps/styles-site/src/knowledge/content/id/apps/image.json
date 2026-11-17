@@ -41,32 +41,32 @@
     {
       "glyph": "lasso",
       "title": "Seleksi",
-      "text": "Persegi panjang, elips, laso, laso poligonal, laso magnetis, seleksi berdasarkan warna, dan seleksi cepat, serta Pilih › Pilih subjek. Alat Pena menggambar jalur yang dapat menjadi seleksi, isian, atau goresan. Shift menambahkan ke seleksi, Alt mengurangi."
+      "text": "Pilihan persegi panjang, Pilihan elips, Lasso, Lasso poligon, Lasso magnetis, Pilih berdasarkan warna, dan Pilihan cepat, serta Pilih › Pilih subjek. Alat Pena menggambar jalur yang dapat menjadi seleksi, isian, atau goresan. Shift menambahkan ke seleksi, Alt mengurangi."
     },
     {
       "glyph": "brush",
       "title": "Kuas dan alat lukis",
-      "text": "Kuas, penghapus, coreng, ember cat, gradasi, bentuk, buramkan, tajamkan, terangkan, dan gelapkan. Tekanan pena mengubah ukuran kuas."
+      "text": "Kuas, Penghapus, Oles, Ember cat, Gradasi, Bentuk, Buramkan, Pertajam, Cerahkan, dan Gelapkan. Tekanan pena mengubah ukuran kuas."
     },
     {
       "glyph": "bandage",
       "title": "Retus dan hapus objek",
-      "text": "Stempel klon, kuas pemulihan, kuas pemulihan titik, Tambal, dan Isian sadar konten. Gambar mengelilingi sesuatu untuk mengisinya dari bagian gambar lainnya."
+      "text": "Stempel klon, Kuas penyembuh, Kuas penyembuh bintik, Tambalan, dan Isi sadar konten. Gambar mengelilingi sesuatu untuk mengisinya dari bagian gambar lainnya."
     },
     {
       "glyph": "crop",
       "title": "Pangkas, transformasi, dan lengkungkan",
-      "text": "Pangkas dengan rasio bebas atau tetap dan luruskan hingga 45°. Balik, putar 90°, ubah skala, atau seret empat sudut untuk mengubah perspektif. Lengkungan mesh membengkokkan gambar memakai kisi titik, dan Filter › Cairkan mendorong, memutar, mengerutkan, serta menggembungkannya."
+      "text": "Pangkas dengan rasio bebas atau tetap dan luruskan hingga 45°. Balik, putar 90°, ubah skala, atau seret empat sudut untuk mengubah perspektif. Lengkungan jaring membengkokkan gambar memakai kisi titik, dan Filter › Cairkan mendorong, memutar, mengerutkan, serta menggembungkannya."
     },
     {
       "glyph": "sliders-horizontal",
       "title": "Penyesuaian warna",
-      "text": "Menu Gambar memiliki Kecerahan/Kontras, Rona/Saturasi, Kurva, Level, Keseimbangan warna, Hitam putih, Ambang batas, Peta gradasi, Balikkan warna, dan Hilangkan saturasi, dengan pratinjau langsung. Sebagian besar juga dapat dipakai sebagai lapisan penyesuaian yang bisa diubah nanti. Menu Filter menambahkan Buram Gaussian, Masker penajaman, Tambah derau, Kurangi derau, dan Pikselkan."
+      "text": "Menu Gambar memiliki Kecerahan/Kontras, Rona/Saturasi, Kurva, Level, Keseimbangan warna, Hitam putih, Ambang batas, Peta gradasi, Balikkan warna, dan Hilangkan saturasi, dengan pratinjau langsung. Sebagian besar juga dapat dipakai sebagai lapisan penyesuaian yang bisa diubah nanti. Menu Filter menambahkan Buram Gaussian, Masker tak tajam, Tambah noise, Kurangi noise, dan Piksel."
     },
     {
       "glyph": "scissors",
       "title": "Hapus latar belakang",
-      "text": "Gambar › Hapus latar belakang memisahkan subjek di perangkatmu. Warna mempertahankan resolusi penuhnya."
+      "text": "Gambar › Hapus latar belakang memisahkan subjek di perangkat Anda. Warna mempertahankan resolusi penuhnya."
     },
     {
       "glyph": "type",
@@ -81,7 +81,7 @@
     {
       "glyph": "images",
       "title": "Pustaka gambar",
-      "text": "Berkas › Buka dari pustaka gambar mencari pustaka gambar GladOffice menurut topik, gaya, atau warna, lalu membuka gambar di tab baru. Gambar › Sisipkan dari pustaka gambar menambahkan gambar sebagai lapisan baru."
+      "text": "File › Buka… dari pustaka gambar mencari pustaka gambar GladOffice menurut topik, gaya, atau warna, lalu membuka gambar di tab baru. Gambar › Sisipkan dari pustaka gambar menambahkan gambar sebagai lapisan baru."
     },
     {
       "glyph": "history",
@@ -102,7 +102,7 @@
           "text": "[PNG](formats/png) mempertahankan transparansi tanpa kehilangan data."
         },
         {
-          "text": "[JPEG](formats/jpg) ditulis dengan latar putih karena tidak mendukung transparansi, pada kualitas pilihanmu di Simpan Sebagai."
+          "text": "[JPEG](formats/jpg) ditulis dengan latar putih karena tidak mendukung transparansi, pada kualitas pilihan Anda di Simpan Sebagai."
         },
         {
           "text": "[AVIF](formats/avif) ditulis dengan encoder GladOffice sendiri di semua browser, [WebP](formats/webp) dengan encoder browser."
@@ -111,7 +111,7 @@
           "text": "Semua format selain [PSD](formats/psd) menyimpan gambar sesuai tampilan, dengan lapisan diratakan."
         },
         {
-          "text": "[GIF](formats/gif) mengubah setiap lapisan terlihat menjadi bingkai animasi berulang, dari bawah ke atas, dengan jeda 100 ms. Berkas › Ekspor bingkai… menyimpan setiap lapisan sebagai PNG dalam satu ZIP."
+          "text": "[GIF](formats/gif) mengubah setiap lapisan terlihat menjadi bingkai animasi berulang, dari bawah ke atas, dengan jeda 100 ms. File › Ekspor lapisan sebagai gambar… menyimpan setiap lapisan sebagai PNG dalam satu ZIP."
         },
         {
           "text": "[TIFF](formats/tiff) ditulis tanpa kompresi, sehingga ukuran berkasnya besar."
@@ -142,7 +142,7 @@
           "text": "Editor bekerja dengan 8 bit per kanal warna. PNG, TIFF, atau PSD 16-bit dibuka pada 8 bit."
         },
         {
-          "text": "Gambar yang diubah disimpan hanya dengan pikselnya. Data kamera, lokasi, dan profil warna tidak ditulis. Gambar yang belum kamu ubah disimpan sebagaimana berkas aslinya."
+          "text": "Gambar yang diubah disimpan hanya dengan pikselnya. Data kamera, lokasi, dan profil warna tidak ditulis. Gambar yang belum Anda ubah disimpan sebagaimana berkas aslinya."
         },
         {
           "text": "WebP, PNG, atau AVIF animasi dibuka pada bingkai pertama. GIF animasi dibuka dengan semua bingkai, tetapi waktu antarbingkainya tidak dipertahankan."

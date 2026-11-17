@@ -1,6 +1,6 @@
 {
   "title": "Konversi WAV ke OGG (Opus) gratis tanpa unggah | GladOffice",
-  "description": "Konversi WAV ke Ogg Opus di perangkatmu: stereo, 48 kHz, 160 kbit/s. Gratis, tanpa unggah. Cocok untuk gim dan web. Pelajari hasil dan perubahan.",
+  "description": "Konversi WAV ke Ogg Opus di perangkat Anda: stereo, 48 kHz, 160 kbit/s. Gratis, tanpa unggah. Cocok untuk gim dan web. Pelajari hasil dan perubahan.",
   "h1": "Konversi WAV ke OGG",
   "lead": "Kompresi WAV menjadi berkas Ogg Opus kecil untuk gim, halaman web, atau aplikasi.",
   "app": "audio",
@@ -10,8 +10,8 @@
   },
   "steps": [
     {
-      "title": "Buka berkas WAV kamu",
-      "text": "Tekan **Buka Audio** di halaman ini, lalu pilih Berkas › Buka… dan pilih berkas `.wav`."
+      "title": "Buka berkas WAV Anda",
+      "text": "Tekan **Buka Audio** di halaman ini, lalu pilih File › Buka… dan pilih berkas `.wav`."
     },
     {
       "title": "Edit jika perlu",
@@ -19,7 +19,7 @@
     },
     {
       "title": "Simpan sebagai Ogg Opus",
-      "text": "Pilih Berkas › Simpan Sebagai, pilih **Audio Ogg Opus (.ogg)** pada Simpan sebagai tipe, lalu simpan. Jika tidak ada dalam daftar, browser kamu tidak dapat mengenkode Opus."
+      "text": "Pilih File › Simpan Sebagai…, pilih **Audio Ogg Opus (.ogg)** pada Simpan sebagai jenis, lalu simpan. Jika tidak ada dalam daftar, browser Anda tidak dapat mengenkode Opus."
     }
   ],
   "kept": [
@@ -30,7 +30,7 @@
       "text": "Suara stereo."
     },
     {
-      "text": "Edit kamu dan campuran semua trek."
+      "text": "Edit Anda dan campuran semua trek."
     }
   ],
   "changes": [
@@ -44,7 +44,7 @@
       "text": "WAV mono menjadi stereo; WAV dengan lebih dari dua kanal mempertahankan dua kanal pertama."
     },
     {
-      "text": "Suara di dalamnya adalah Opus, bukan Vorbis: periksa apakah mesin gim atau pemutar kamu dapat memutar Ogg Opus."
+      "text": "Suara di dalamnya adalah Opus, bukan Vorbis: periksa apakah mesin gim atau pemutar Anda dapat memutar Ogg Opus."
     }
   ],
   "sections": [

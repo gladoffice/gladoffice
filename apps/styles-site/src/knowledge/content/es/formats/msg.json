@@ -68,7 +68,7 @@
         "cells": [
           "Formato Microsoft",
           "No, binario",
-          "Outlook, Correo de GladOffice"
+          "Outlook, Correo electrónico de GladOffice"
         ]
       },
       {
@@ -92,15 +92,15 @@
   "faq": [
     {
       "q": "¿Por qué mi MSG no muestra texto?",
-      "a": "Algunos mensajes solo guardan el contenido como RTF comprimido, que Correo no lee. La mayoría también guarda texto normal o HTML, y esa versión se muestra."
+      "a": "Algunos mensajes solo guardan el contenido como RTF comprimido, que Correo electrónico no lee. La mayoría también guarda texto normal o HTML, y esa versión se muestra."
     },
     {
       "q": "¿Puedo abrir un buzón PST?",
-      "a": "No. Correo abre mensajes individuales: archivos `.msg` y `.eml`."
+      "a": "No. Correo electrónico abre mensajes individuales: archivos `.msg` y `.eml`."
     },
     {
       "q": "¿Qué pasa con un correo adjunto a un MSG?",
-      "a": "Correo lo convierte en un adjunto `.eml` que puedes abrir en otra pestaña o guardar."
+      "a": "Correo electrónico lo convierte en un adjunto `.eml` que puedes abrir en otra pestaña o guardar."
     }
   ],
   "related": [

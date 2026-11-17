@@ -14,8 +14,8 @@
       "text": "Nhấn **Mở Bảng tính** trên trang này, rồi chọn Tệp › Mở… hoặc thả tệp `.xlsx` vào cửa sổ."
     },
     {
-      "title": "Chọn ODS trong Lưu thành",
-      "text": "Chọn Tệp › Lưu thành…. Trong danh sách **Lưu dưới dạng**, chọn Bảng tính OpenDocument (.ods). Hộp thoại lưu ý bộ chuyển đổi tài liệu ghi định dạng này."
+      "title": "Chọn ODS trong Lưu dưới dạng",
+      "text": "Chọn Tệp › Lưu dưới dạng…. Trong danh sách **Loại tệp**, chọn Bảng tính OpenDocument (.ods). Hộp thoại lưu ý bộ chuyển đổi tài liệu ghi định dạng này."
     },
     {
       "title": "Lưu tệp",
@@ -35,7 +35,7 @@
   ],
   "changes": [
     {
-      "text": "Một số định dạng có thể thay đổi: hộp thoại Lưu thành nêu điều đó với mọi định dạng bộ chuyển đổi ghi."
+      "text": "Một số định dạng có thể thay đổi: hộp thoại Lưu dưới dạng nêu điều đó với mọi định dạng bộ chuyển đổi ghi."
     },
     {
       "text": "Tính năng Excel mà LibreOffice không có, như một số hàm mới hơn, có thể không được giữ."

@@ -1,8 +1,8 @@
 {
   "title": "MOV na GIF zdarma, bez nahrávání | GladOffice",
-  "description": "Převeď záznam obrazovky Macu nebo MOV z iPhonu na GIF ve smyčce na svém zařízení. Označ úsek, ulož až 480 px široký. Zdarma, bez nahrávání a účtu.",
+  "description": "Převeďte záznam obrazovky Macu nebo MOV z iPhonu na GIF ve smyčce na svém zařízení. Označte úsek, uložte až 480 px široký. Zdarma, bez nahrávání a účtu.",
   "h1": "Převod MOV na GIF",
-  "lead": "Převeď záznam obrazovky nebo klip z telefonu na GIF, který můžeš vložit do hlášení chyby, chatu nebo návodu.",
+  "lead": "Převeďte záznam obrazovky nebo klip z telefonu na GIF, který můžete vložit do hlášení chyby, chatu nebo návodu.",
   "app": "video",
   "why": {
     "h2": "Proč převádět MOV na GIF",
@@ -10,16 +10,16 @@
   },
   "steps": [
     {
-      "title": "Otevři video",
-      "text": "Na této stránce stiskni **Otevřít Video** a vyber soubor `.mov`."
+      "title": "Otevřete video",
+      "text": "Na této stránce stiskněte **Otevřít Video** a vyberte soubor `.mov`."
     },
     {
-      "title": "Označ potřebné sekundy",
-      "text": "Stiskni **Nastavit začátek** tam, kde děj začíná, a **Nastavit konec** tam, kde končí. Vynech začátek a konec záznamu, kdy saháš po ovládacích prvcích."
+      "title": "Označte potřebné sekundy",
+      "text": "Stiskněte **Nastavit začátek** tam, kde děj začíná, a **Nastavit konec** tam, kde končí. Vynech začátek a konec záznamu, kdy saháte po ovládacích prvcích."
     },
     {
-      "title": "Ulož jako GIF",
-      "text": "Zvol Soubor › Uložit jako, v poli Uložit jako typ vyber **Animovaný GIF (.gif)** a zvol místo uložení."
+      "title": "Uložte jako GIF",
+      "text": "Zvolte Soubor › Uložit jako…, v poli Uložit jako typ vyberte **Animovaný GIF (.gif)** a zvolte místo uložení."
     }
   ],
   "kept": [
@@ -35,7 +35,7 @@
   ],
   "changes": [
     {
-      "text": "Záznamy obrazovky Retina jsou široké a GIF má nejvýše 480 px na šířku: záznam 2880 × 1800 se změní na 480 × 300, takže drobný text se obtížně čte. Pro čitelný text zaznamenej menší oblast obrazovky."
+      "text": "Záznamy obrazovky Retina jsou široké a GIF má nejvýše 480 px na šířku: záznam 2880 × 1800 se změní na 480 × 300, takže drobný text se obtížně čte. Pro čitelný text zaznamenejte menší oblast obrazovky."
     },
     {
       "text": "Video z telefonu na výšku 1080 × 1920 se změní na 480 × 853."
@@ -51,7 +51,7 @@
     {
       "h2": "Pokud se MOV neotevře",
       "paragraphs": [
-        "Aplikace Video vytváří GIF z toho, co přehraje prohlížeč. Video z iPhonu v H.265 (HEVC) hraje pouze tam, kde ho podporuje prohlížeč i zařízení, a ProRes v prohlížeči hraje jen zřídka. Když karta zobrazí „Toto video nelze přehrát v tomto prohlížeči“, zkus jiný prohlížeč nebo nastav kameru iPhonu na Nejkompatibilnější pro záznam v H.264."
+        "Aplikace Video vytváří GIF z toho, co přehraje prohlížeč. Video z iPhonu v H.265 (HEVC) hraje pouze tam, kde ho podporuje prohlížeč i zařízení, a ProRes v prohlížeči hraje jen zřídka. Když karta zobrazí „Toto video nelze v tomto prohlížeči přehrát“, zkuste jiný prohlížeč nebo nastavte kameru iPhonu na Nejkompatibilnější pro záznam v H.264."
       ]
     }
   ],

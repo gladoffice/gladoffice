@@ -6,16 +6,16 @@
   "app": "ebook",
   "why": {
     "h2": "Mengapa mengubah AZW3 ke EPUB",
-    "text": "AZW3 adalah format Kindle. Jika kamu pindah ke pembaca Kobo, PocketBook, atau Tolino, atau membaca di Apple Books maupun aplikasi perpustakaan, kamu memerlukan EPUB. Buku yang kamu buat sendiri atau dapatkan tanpa DRM bisa ikut berpindah."
+    "text": "AZW3 adalah format Kindle. Jika Anda pindah ke pembaca Kobo, PocketBook, atau Tolino, atau membaca di Apple Books maupun aplikasi perpustakaan, Anda memerlukan EPUB. Buku yang Anda buat sendiri atau dapatkan tanpa DRM bisa ikut berpindah."
   },
   "steps": [
     {
-      "title": "Pilih AZW3 kamu",
+      "title": "Pilih AZW3 Anda",
       "text": "Tekan **Buka Buku Elektronik** di halaman ini, lalu pilih berkas `.azw3` atau `.azw`, atau jatuhkan ke jendela GladOffice."
     },
     {
       "title": "Simpan sebagai EPUB",
-      "text": "Pilih Berkas › Simpan Sebagai, lalu pilih **Buku Elektronik EPUB (.epub)**."
+      "text": "Pilih File › Simpan Sebagai…, lalu pilih **Buku Elektronik EPUB (.epub)**."
     },
     {
       "title": "Pilih lokasi penyimpanan",
@@ -63,7 +63,7 @@
   "faq": [
     {
       "q": "Apakah sorotan Kindle saya ikut dibawa?",
-      "a": "Tidak. Sorotan Kindle disimpan oleh Kindle, bukan dalam berkas buku. Sorotan yang kamu buat di aplikasi Buku Elektronik GladOffice tetap di browser dan juga tidak ditulis ke berkas hasil konversi."
+      "a": "Tidak. Sorotan Kindle disimpan oleh Kindle, bukan dalam berkas buku. Sorotan yang Anda buat di aplikasi E-book GladOffice tetap di browser dan juga tidak ditulis ke berkas hasil konversi."
     }
   ],
   "related": [

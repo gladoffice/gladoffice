@@ -39,10 +39,10 @@
       ]
     },
     {
-      "h2": "Ứng dụng Ảnh làm gì với AVIF",
+      "h2": "Ứng dụng Hình ảnh làm gì với AVIF",
       "paragraphs": [
-        "Ứng dụng Ảnh mở AVIF bằng bộ giải mã trình duyệt, nên mở được ở nơi trình duyệt hiển thị AVIF. Ứng dụng làm việc ở 8 bit mỗi kênh: không giữ HDR và màu vượt chuẩn sRGB; AVIF động mở ở khung đầu.",
-        "Lưu thành AVIF hoạt động trong mọi trình duyệt: bộ mã hóa là mô-đun WebAssembly từ trang GladOffice, tải khi lưu lần đầu và chạy nền. Lưu thành AVIF yêu cầu chất lượng từ 1 đến 100, bắt đầu ở 60, và hiển thị kích thước tệp tạo ra. Mã hóa ảnh lớn mất vài giây."
+        "Ứng dụng Hình ảnh mở AVIF bằng bộ giải mã trình duyệt, nên mở được ở nơi trình duyệt hiển thị AVIF. Ứng dụng làm việc ở 8 bit mỗi kênh: không giữ HDR và màu vượt chuẩn sRGB; AVIF động mở ở khung đầu.",
+        "Lưu dưới dạng AVIF hoạt động trong mọi trình duyệt: bộ mã hóa là mô-đun WebAssembly từ trang GladOffice, tải khi lưu lần đầu và chạy nền. Lưu dưới dạng AVIF yêu cầu chất lượng từ 1 đến 100, bắt đầu ở 60, và hiển thị kích thước tệp tạo ra. Mã hóa ảnh lớn mất vài giây."
       ]
     }
   ],

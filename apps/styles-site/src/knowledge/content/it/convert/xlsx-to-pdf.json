@@ -15,7 +15,7 @@
     },
     {
       "title": "Imposta le pagine",
-      "text": "Nella scheda Layout di pagina controlla Orientamento, Dimensioni, Margini, Area di stampa e Adatta alla pagina. Si usano le impostazioni di pagina della cartella di lavoro così come sono."
+      "text": "Nella scheda Layout di pagina controlla Orientamento, Dimensioni, Margini, Area di stampa e Adatta alle dimensioni. Si usano le impostazioni di pagina della cartella di lavoro così come sono."
     },
     {
       "title": "Esporta PDF",
@@ -61,14 +61,14 @@
       "h2": "Come vengono suddivise le pagine",
       "paragraphs": [
         "Le righe non vengono mai divise tra pagine. Le colonne che non rientrano nella larghezza di una pagina proseguono su altre pagine, prima verso il basso e poi a destra, come stampa Excel per impostazione predefinita. Ogni area di stampa inizia una nuova pagina.",
-        "Per far stare un foglio largo su meno pagine, imposta Layout di pagina › Adatta alla pagina › Larghezza a 1 pagina oppure cambia Orientamento in Orizzontale."
+        "Per far stare un foglio largo su meno pagine, imposta Layout di pagina › Adatta alle dimensioni › Larghezza a 1 pagina oppure cambia Orientamento in Orizzontale."
       ]
     }
   ],
   "faq": [
     {
       "q": "Come inserisco tutti i fogli di una cartella di lavoro in un PDF?",
-      "a": "Esporta ogni foglio con File › Esporta PDF…, poi unisci i file con Combina file nell'[app PDF](apps/pdf). L'app PDF può anche accettare direttamente file `.xlsx` e convertirli nello stesso modo."
+      "a": "Esporta ogni foglio con File › Esporta PDF…, poi unisci i file con Combina nell'[app PDF](apps/pdf). L'app PDF può anche accettare direttamente file `.xlsx` e convertirli nello stesso modo."
     },
     {
       "q": "Quale formato carta usa il PDF?",

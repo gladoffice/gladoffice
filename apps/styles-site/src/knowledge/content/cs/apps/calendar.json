@@ -1,8 +1,8 @@
 {
   "title": "Prohlížeč ICS a VCF zdarma, bez nahrávání | GladOffice",
-  "description": "Prohlížej kalendáře .ics jako seznam či měsíc a kontakty .vcf s podrobnostmi v prohlížeči. Exportuj události nebo kontakty do CSV či Excel. Bez účtu.",
-  "h1": "Prohlížej kalendáře ICS a kontakty VCF a exportuj je do tabulky",
-  "lead": "Otevři soubor kalendáře a prohlížej události podle data nebo v měsíčním zobrazení, či soubor kontaktů a prohlížej vizitky. Obojí ulož jako CSV nebo XLSX, jeden řádek na událost či kontakt.",
+  "description": "Prohlížejte kalendáře .ics jako seznam či měsíc a kontakty .vcf s podrobnostmi v prohlížeči. Exportujte události nebo kontakty do CSV či Excel. Bez účtu.",
+  "h1": "Prohlížejte kalendáře ICS a kontakty VCF a exportujte je do tabulky",
+  "lead": "Otevřete soubor kalendáře a prohlížejte události podle data nebo v měsíčním zobrazení, či soubor kontaktů a prohlížejte vizitky. Obojí uložte jako CSV nebo XLSX, jeden řádek na událost či kontakt.",
   "fan": [
     "vcf",
     "csv",
@@ -38,22 +38,22 @@
     {
       "glyph": "repeat",
       "title": "Opakující se události",
-      "text": "Denní, týdenní, měsíční a roční pravidla jsou popsána slovy, například „Každé 2 týdny v pondělí“, a zobrazena v každém příslušném dni měsíčního zobrazení. Vynechané a přesunuté termíny se respektují."
+      "text": "Denní, týdenní, měsíční a roční pravidla jsou popsána slovy, například „Každé 2 týdny, pondělí“, a zobrazena v každém příslušném dni měsíčního zobrazení. Vynechané a přesunuté termíny se respektují."
     },
     {
       "glyph": "globe",
       "title": "Časová pásma",
-      "text": "Časy událostí se čtou v jejich vlastním pásmu a zobrazují v tvém, takže schůzka nastavená v Tokiu se v Berlíně ukáže ve správnou hodinu."
+      "text": "Časy událostí se čtou v jejich vlastním pásmu a zobrazují v vašem, takže schůzka nastavená v Tokiu se v Berlíně ukáže ve správnou hodinu."
     },
     {
       "glyph": "mouse-pointer-click",
       "title": "Podrobnosti události",
-      "text": "Kliknutím na událost zobrazíš začátek a konec, místo, organizátora, pravidlo opakování a popis."
+      "text": "Kliknutím na událost zobrazíte začátek a konec, místo, organizátora, pravidlo opakování a popis."
     },
     {
       "glyph": "contact",
       "title": "Kontakty s podrobnostmi",
-      "text": "Soubor kontaktů se otevře jako seznam jmen. Vyber kontakt a zobrazíš pracovní pozici, organizaci, telefony a e-maily s typy, adresy, narozeniny, poznámku a weby."
+      "text": "Soubor kontaktů se otevře jako seznam jmen. Vyberte kontakt a zobrazíte pracovní pozici, organizaci, telefony a e-maily s typy, adresy, narozeniny, poznámku a weby."
     },
     {
       "glyph": "image",
@@ -63,12 +63,12 @@
     {
       "glyph": "file-spreadsheet",
       "title": "Export do CSV",
-      "text": "Soubor › Uložit jako zapíše CSV v UTF-8 s řádkem záhlaví v tvém jazyce a jedním řádkem na událost či kontakt, připravené pro libovolný tabulkový program."
+      "text": "Soubor › Uložit jako… zapíše CSV v UTF-8 s řádkem záhlaví v vašem jazyce a jedním řádkem na událost či kontakt, připravené pro libovolný tabulkový program."
     },
     {
       "glyph": "table",
       "title": "Export do Excel",
-      "text": "Soubor › Uložit jako › Sešit Excel (.xlsx) zapíše stejné řádky na jeden list s tučným záhlavím."
+      "text": "Soubor › Uložit jako… › Sešit Excelu (.xlsx) zapíše stejné řádky na jeden list s tučným záhlavím."
     }
   ],
   "sections": [
@@ -99,11 +99,11 @@
   "faq": [
     {
       "q": "V jakém časovém pásmu se časy exportují?",
-      "a": "V časovém pásmu tvého zařízení, zapsané jako `YYYY-MM-DD HH:mm`. Celodenní události se zapisují jako data, s koncem v posledním dni, který událost zahrnuje."
+      "a": "V časovém pásmu vašeho zařízení, zapsané jako `YYYY-MM-DD HH:mm`. Celodenní události se zapisují jako data, s koncem v posledním dni, který událost zahrnuje."
     },
     {
       "q": "Jak se exportuje opakující se událost?",
-      "a": "Jako jeden řádek. Sloupec Opakování obsahuje pravidlo slovy, například „Každý týden v pondělí, 10krát“. Jednotlivá data se nevypisují po jednom."
+      "a": "Jako jeden řádek. Sloupec Opakování obsahuje pravidlo slovy, například „Každý týden, pondělí, 10 krát“. Jednotlivá data se nevypisují po jednom."
     },
     {
       "q": "Proč telefonní číslo v CSV začíná apostrofem?",

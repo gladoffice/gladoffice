@@ -1,6 +1,6 @@
 {
   "title": "Soubor STL: co je zač a jak ho zobrazit či převést | GladOffice",
-  "description": "STL je formát pro 3D tisk: síť trojúhelníků bez barev a jednotek. Zobraz STL v prohlížeči, zkontroluj rozměry a trojúhelníky a převeď ho na GLB či OBJ.",
+  "description": "STL je formát pro 3D tisk: síť trojúhelníků bez barev a jednotek. Zobrazte STL v prohlížeči, zkontrolujte rozměry a trojúhelníky a převeďte ho na GLB či OBJ.",
   "h1": "STL",
   "name": "Stereolitografie",
   "lead": "STL popisuje povrch objektu jako síť trojúhelníků. Čtou ho slicery pro 3D tiskárny a většina programů CAD.",
@@ -27,14 +27,14 @@
       "h2": "Co je uvnitř",
       "paragraphs": [
         "Soubor STL je seznam trojúhelníků. Každý má tři rohové body a normálu určující směr povrchu. Binární STL začíná 80bajtovou hlavičkou a počtem trojúhelníků; textový STL zapisuje stejná data na řádky `facet` a `vertex`.",
-        "STL nemá jednotky, barvy (kromě několika binárních variant), textury ani díly. Slicer považuje čísla za milimetry, pokud neurčíš jinak."
+        "STL nemá jednotky, barvy (kromě několika binárních variant), textury ani díly. Slicer považuje čísla za milimetry, pokud neurčíte jinak."
       ]
     },
     {
       "h2": "STL v GladOffice",
       "paragraphs": [
         "Aplikace [3D model](apps/model) otevírá binární i textové soubory STL. Zobrazuje síť v neutrální šedé osvětlené z obou stran, nebo v jejích barvách, pokud je binární STL obsahuje, spolu se šířkou, výškou, hloubkou, trojúhelníky a vrcholy.",
-        "Soubor › Uložit jako ji zapíše jako STL, GLB nebo OBJ. STL zapsaný aplikací je vždy binární. GLB vytvořený ze STL dostane jednoduchý šedý materiál, se kterým byl zobrazen."
+        "Soubor › Uložit jako… ji zapíše jako STL, GLB nebo OBJ. STL zapsaný aplikací je vždy binární. GLB vytvořený ze STL dostane jednoduchý šedý materiál, se kterým byl zobrazen."
       ]
     }
   ],
@@ -93,7 +93,7 @@
     },
     {
       "q": "Proč je můj STL obrovský, když ho jinde otevřu jako GLB?",
-      "a": "Čísla STL jsou obvykle milimetry a glTF je čte jako metry. Aplikace nemění měřítko, takže díl o 100 mm se změní na 100 m. V druhém programu změň měřítko na 0,001."
+      "a": "Čísla STL jsou obvykle milimetry a glTF je čte jako metry. Aplikace nemění měřítko, takže díl o 100 mm se změní na 100 m. V druhém programu změňte měřítko na 0,001."
     }
   ],
   "related": [

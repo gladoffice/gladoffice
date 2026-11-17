@@ -2,7 +2,7 @@
   "title": "Ubah DOCX ke ODT gratis, Word ke OpenDocument | GladOffice",
   "description": "Simpan DOCX Word sebagai OpenDocument Text untuk LibreOffice atau persyaratan ODF. Berjalan di browser tanpa unggahan. Gratis, tanpa akun.",
   "h1": "Ubah DOCX ke ODT",
-  "lead": "Simpan dokumen Word dalam format terbuka OpenDocument. LibreOffice, yang dibangun untuk WebAssembly, menulis ODT di dalam browsermu.",
+  "lead": "Simpan dokumen Word dalam format terbuka OpenDocument. LibreOffice, yang dibangun untuk WebAssembly, menulis ODT di dalam browser Anda.",
   "app": "doc",
   "why": {
     "h2": "Mengapa mengubah DOCX ke ODT",
@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Buka berkas Word",
-      "text": "Tekan **Buka Dokumen** di halaman ini, lalu pilih Berkas › Buka…, atau jatuhkan berkas `.docx` ke jendela."
+      "text": "Tekan **Buka Dokumen** di halaman ini, lalu pilih File › Buka…, atau jatuhkan berkas `.docx` ke jendela."
     },
     {
       "title": "Simpan sebagai OpenDocument Text",
-      "text": "Pilih Berkas › Simpan Sebagai…. Pada **Simpan sebagai tipe**, pilih OpenDocument Text (.odt). Dialog memberi tahu bahwa konverter dokumen menulis format ini."
+      "text": "Pilih File › Simpan Sebagai…. Pada **Simpan sebagai jenis**, pilih OpenDocument Text (.odt). Dialog memberi tahu bahwa konverter dokumen menulis format ini."
     },
     {
       "title": "Pilih lokasi penyimpanan",
@@ -38,7 +38,7 @@
       "text": "Sebagian pemformatan mungkin berubah, seperti disebut dialog Simpan Sebagai, dan konverter belum mencantumkan hal yang tidak terbawa."
     },
     {
-      "text": "Berkas Word yang memerlukan kata sandi untuk dibuka disimpan sebagai ODT tanpa kata sandi, dan aplikasi memberi tahumu."
+      "text": "Berkas Word yang memerlukan kata sandi untuk dibuka disimpan sebagai ODT tanpa kata sandi, dan aplikasi memberi tahu Anda."
     },
     {
       "text": "Makro dalam DOCM tidak ditulis ke ODT."

@@ -10,16 +10,16 @@
   },
   "steps": [
     {
-      "title": "Buka berkas JSON kamu",
-      "text": "Tekan **Buka Spreadsheet** di halaman ini, lalu pilih Berkas › Buka… dan pilih berkas `.json`. Berkas JSON dibuka di Kode & Teks dahulu."
+      "title": "Buka berkas JSON Anda",
+      "text": "Tekan **Buka Spreadsheet** di halaman ini, lalu pilih File › Buka… dan pilih berkas `.json`. Berkas JSON dibuka di Kode & Teks dahulu."
     },
     {
       "title": "Buka sebagai lembar",
-      "text": "Pilih Berkas › Buka dengan › Spreadsheet. Rekaman muncul sebagai tabel dengan baris header. GladOffice mengingat pilihan itu untuk berkas JSON."
+      "text": "Pilih File › Buka dengan › Spreadsheet. Rekaman muncul sebagai tabel dengan baris header. GladOffice mengingat pilihan itu untuk berkas JSON."
     },
     {
       "title": "Simpan sebagai XLSX",
-      "text": "Pilih Berkas › Simpan Sebagai… lalu pilih **Buku Kerja Excel (.xlsx)** dalam daftar Simpan sebagai tipe."
+      "text": "Pilih File › Simpan Sebagai… lalu pilih **Buku Kerja Excel (.xlsx)** dalam daftar Simpan sebagai jenis."
     }
   ],
   "kept": [
@@ -65,7 +65,7 @@
     },
     {
       "q": "Bagaimana agar JSON terbuka di Kode & Teks lagi?",
-      "a": "Pilih Berkas › Buka dengan › Kode & Teks. GladOffice mengingat pilihan terakhir untuk setiap format."
+      "a": "Pilih File › Buka dengan › Kode & Teks. GladOffice mengingat pilihan terakhir untuk setiap format."
     }
   ],
   "related": [

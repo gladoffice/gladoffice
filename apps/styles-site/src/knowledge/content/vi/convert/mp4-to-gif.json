@@ -15,15 +15,15 @@
     },
     {
       "title": "Tìm thời điểm",
-      "text": "Phát video hoặc dùng **Khung trước**, **Khung sau** để dừng đúng nơi đoạn nên bắt đầu."
+      "text": "Phát video hoặc dùng **Khung hình trước**, **Khung hình sau** để dừng đúng nơi đoạn nên bắt đầu."
     },
     {
       "title": "Đánh dấu đoạn",
-      "text": "Bấm **Đặt điểm đầu**, chuyển tới chỗ kết thúc rồi bấm **Đặt điểm cuối**. Đoạn hiện trên dòng thời gian."
+      "text": "Bấm **Đặt điểm bắt đầu**, chuyển tới chỗ kết thúc rồi bấm **Đặt điểm kết thúc**. Đoạn hiện trên dòng thời gian."
     },
     {
-      "title": "Lưu thành GIF",
-      "text": "Chọn Tệp › Lưu thành, chọn **GIF động (.gif)** trong Lưu dưới dạng rồi chọn nơi lưu."
+      "title": "Lưu dưới dạng GIF",
+      "text": "Chọn Tệp › Lưu dưới dạng…, chọn **GIF động (.gif)** trong Loại tệp rồi chọn nơi lưu."
     }
   ],
   "kept": [
@@ -64,14 +64,14 @@
     {
       "h2": "Chỉ cần một khung tĩnh?",
       "paragraphs": [
-        "Bấm **Lưu khung thành PNG** để lưu khung đang hiện ở kích thước đầy đủ, hoặc mở trong [ứng dụng Ảnh](apps/image) để cắt hay lưu JPG."
+        "Bấm **Lưu khung hình dưới dạng PNG** để lưu khung đang hiện ở kích thước đầy đủ, hoặc mở trong [ứng dụng Hình ảnh](apps/image) để cắt hay lưu JPG."
       ]
     }
   ],
   "faq": [
     {
       "q": "Mọi trình duyệt đều tạo GIF được?",
-      "a": "Có, mọi trình duyệt phát MP4 được. GIF do bộ mã hóa nhỏ đi kèm GladOffice ghi, không phải trình duyệt, nên GIF động luôn có trong Lưu thành."
+      "a": "Có, mọi trình duyệt phát MP4 được. GIF do bộ mã hóa nhỏ đi kèm GladOffice ghi, không phải trình duyệt, nên GIF động luôn có trong Lưu dưới dạng."
     }
   ],
   "related": [

@@ -15,11 +15,11 @@
     },
     {
       "title": "Tunjukkan grid",
-      "text": "CSV tiada sempadan. Pada tab Tataletak Halaman, di bawah Opsyen Helaian › Garis Grid, tandakan **Cetak** supaya garisan sel muncul dalam PDF."
+      "text": "CSV tiada sempadan. Pada tab Susun Atur Halaman, di bawah Opsyen Helaian › Garis Grid, tandakan **Cetak** supaya garisan sel muncul dalam PDF."
     },
     {
       "title": "Muatkan lajur",
-      "text": "Tetapkan Orientasi kepada Landskap dan Skala untuk Muat › Lebar kepada 1 halaman jika jadual lebar. Untuk mengulang baris pengepala pada setiap halaman, pilih Tajuk Cetakan › Ulang Baris 1."
+      "text": "Tetapkan Orientasi kepada Landskap dan Skala agar Muat › Lebar kepada 1 halaman jika jadual lebar. Untuk mengulang baris pengepala pada setiap halaman, pilih Tajuk Cetakan › Ulang Baris 1."
     },
     {
       "title": "Eksport PDF",
@@ -51,11 +51,11 @@
   "faq": [
     {
       "q": "Bolehkah saya mencipta PDF daripada sebahagian CSV sahaja?",
-      "a": "Ya. Pilih sel dan pilih Tataletak Halaman › Kawasan Cetakan › Tetapkan Kawasan Cetakan. Hanya julat itu dimasukkan ke dalam PDF."
+      "a": "Ya. Pilih sel dan pilih Susun Atur Halaman › Kawasan Cetakan › Tetapkan Kawasan Cetakan. Hanya julat itu dimasukkan ke dalam PDF."
     },
     {
       "q": "Bolehkah saya menggabungkan beberapa CSV menjadi satu PDF?",
-      "a": "Ya. Dalam [aplikasi PDF](apps/pdf), pilih Gabungkan fail dan tambah fail CSV; setiap satunya ditukar dengan eksport yang sama."
+      "a": "Ya. Dalam [aplikasi PDF](apps/pdf), pilih Gabung fail dan tambah fail CSV; setiap satunya ditukar dengan eksport yang sama."
     }
   ],
   "related": [

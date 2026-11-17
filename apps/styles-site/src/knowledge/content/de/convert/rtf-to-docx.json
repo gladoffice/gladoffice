@@ -1,8 +1,8 @@
 {
   "title": "RTF kostenlos in DOCX umwandeln, Rich Text in Word | GladOffice",
-  "description": "Wandle Rich-Text-Dateien aus WordPad, TextEdit oder anderen Programmen im Browser in Word-DOCX um. Kostenlos, ohne Upload oder Konto.",
+  "description": "Wandeln Sie Rich-Text-Dateien aus WordPad, TextEdit oder anderen Programmen im Browser in Word-DOCX um. Kostenlos, ohne Upload oder Konto.",
   "h1": "RTF in DOCX umwandeln",
-  "lead": "Wandle eine Rich-Text-Format-Datei in ein Word-Dokument um.",
+  "lead": "Wandeln Sie eine Rich-Text-Format-Datei in ein Word-Dokument um.",
   "app": "doc",
   "why": {
     "h2": "Warum RTF in DOCX umwandeln?",
@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Die .rtf-Datei öffnen",
-      "text": "Drücke auf dieser Seite **Dokument öffnen**, wähle Datei › Öffnen… oder ziehe die `.rtf`-Datei in das Fenster. Sie wird über den Dokumentkonverter geöffnet, der beim ersten Mal etwa 35 MB herunterlädt."
+      "text": "Drücken Sie auf dieser Seite **Dokument öffnen**, wählen Sie Datei › Öffnen… oder ziehen Sie die `.rtf`-Datei in das Fenster. Sie wird über den Dokumentkonverter geöffnet, der beim ersten Mal etwa 35 MB herunterlädt."
     },
     {
       "title": "Als Word-Dokument speichern",
-      "text": "Wähle Datei › Speichern unter…. Wähle unter **Dateityp** Word-Dokument (.docx) und dann den Speicherort."
+      "text": "Wählen Sie Datei › Speichern unter…. Wählen Sie unter **Dateityp** Word-Dokument (.docx) und dann den Speicherort."
     }
   ],
   "kept": [
@@ -37,7 +37,7 @@
       "text": "Der Konverter listet noch nicht auf, was nicht übernommen wurde."
     },
     {
-      "text": "Nach Speichern unter bearbeitet der Tab die DOCX, und der Rückgängig-Verlauf beginnt neu."
+      "text": "Nach Speichern unter… bearbeitet der Tab die DOCX, und der Rückgängig-Verlauf beginnt neu."
     }
   ],
   "sections": [

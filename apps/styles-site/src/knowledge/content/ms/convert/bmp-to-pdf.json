@@ -10,8 +10,8 @@
   },
   "steps": [
     {
-      "title": "Buka Gabungkan fail",
-      "text": "Tekan **Buka PDF** pada halaman ini, kemudian pilih Utama › Gabungkan fail. Dialog Gabungkan fail menjadi PDF dibuka. Buang PDF yang terbuka daripada senarai jika anda tidak mahukannya."
+      "title": "Buka Gabung fail",
+      "text": "Tekan **Buka PDF** pada halaman ini, kemudian pilih Laman Utama › Gabung fail. Dialog Gabungkan fail menjadi PDF dibuka. Buang PDF yang terbuka daripada senarai jika anda tidak mahukannya."
     },
     {
       "title": "Tambah fail BMP",
@@ -19,7 +19,7 @@
     },
     {
       "title": "Cipta dan simpan",
-      "text": "Pilih **Muatkan imej**, **A4** atau **Letter** di bawah Imej, tekan **Cipta PDF**, kemudian pilih Fail › Simpan dalam tab baharu."
+      "text": "Pilih **Muatkan pada imej**, **A4** atau **Letter** di bawah Imej, tekan **Cipta PDF**, kemudian pilih Fail › Simpan dalam tab baharu."
     }
   ],
   "kept": [
@@ -35,7 +35,7 @@
   ],
   "changes": [
     {
-      "text": "Dengan **Muatkan imej**, saiz halaman dikira pada 96 piksel seinci. Resolusi cetakan yang disimpan dalam BMP tidak dibaca."
+      "text": "Dengan **Muatkan pada imej**, saiz halaman dikira pada 96 piksel seinci. Resolusi cetakan yang disimpan dalam BMP tidak dibaca."
     },
     {
       "text": "Pelayar anda menyahkod BMP. Varian BMP luar biasa yang tidak dapat dibaca oleh pelayar menghentikan penukaran dengan mesej yang menamakan fail."
@@ -47,7 +47,7 @@
   "faq": [
     {
       "q": "Adakah PDF lebih kecil daripada fail BMP saya?",
-      "a": "Bergantung pada imej. Jika anda memerlukan fail lebih kecil, gunakan Utama › Mampatkan selepas mencipta PDF; ia mensampel semula imej kepada 300, 150 atau 96 dpi."
+      "a": "Bergantung pada imej. Jika anda memerlukan fail lebih kecil, gunakan Laman Utama › Mampat selepas mencipta PDF; ia mensampel semula imej kepada 300, 150 atau 96 dpi."
     }
   ],
   "related": [

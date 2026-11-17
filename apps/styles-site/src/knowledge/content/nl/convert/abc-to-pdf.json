@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Open het ABC-bestand",
-      "text": "Druk op **Muziek & bladmuziek openen** op deze pagina, kies Bestand › Openen… en selecteer het `.abc`-bestand. De eerste melodie in het bestand wordt geopend."
+      "text": "Druk op **Muziek en partituren openen** op deze pagina, kies Bestand › Openen… en selecteer het `.abc`-bestand. De eerste melodie in het bestand wordt geopend."
     },
     {
       "title": "Controleer de partituur",
-      "text": "Lees in het **Omzettingsrapport** wat is weggelaten en corrigeer zo nodig noten, titel of componist."
+      "text": "Lees in het **Conversierapport** wat is weggelaten en corrigeer zo nodig noten, titel of componist."
     },
     {
       "title": "Exporteer de PDF",
@@ -75,7 +75,7 @@
     },
     {
       "q": "Kan ik akkoordbegeleiding aan de afdruk toevoegen?",
-      "a": "Ja. Voeg een Pad- of Baslijnspoor toe in het tabblad **Sporen**. Het speelt de akkoordsymbolen en wordt lichter afgedrukt zolang Bestand › Exporteren › **Partituurexports bevatten begeleiding** is aangevinkt. Vink dit uit om alleen de melodie af te drukken."
+      "a": "Ja. Voeg een Pad- of Baslijnspoor toe in het tabblad **Sporen**. Het speelt de akkoordsymbolen en wordt lichter afgedrukt zolang Bestand › Exporteren › **Partituurexport bevat begeleiding** is aangevinkt. Vink dit uit om alleen de melodie af te drukken."
     },
     {
       "q": "Is de tekst in de PDF doorzoekbaar?",

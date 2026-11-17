@@ -107,7 +107,7 @@
   "faq": [
     {
       "q": "Czy 24-bitowy FLAC pozostaje 24-bitowy w GladOffice?",
-      "a": "Nie przy Zapisz. Przeglądarka dekoduje FLAC bez podawania głębi bitowej, więc aplikacja Audio zapisuje FLAC z 16 bitami. Aby zachować 24 bity, wybierz Plik › Zapisz jako i **Dźwięk WAV, 24-bitowy**."
+      "a": "Nie przy Zapisz. Przeglądarka dekoduje FLAC bez podawania głębi bitowej, więc aplikacja Audio zapisuje FLAC z 16 bitami. Aby zachować 24 bity, wybierz Plik › Zapisz jako… i **Dźwięk WAV, 24-bitowy**."
     },
     {
       "q": "Czy tagi i okładka są zachowywane?",

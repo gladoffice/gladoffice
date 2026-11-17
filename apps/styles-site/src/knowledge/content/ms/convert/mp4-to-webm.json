@@ -15,11 +15,11 @@
     },
     {
       "title": "Tandai bahagian jika anda mahukannya",
-      "text": "Tekan **Tetapkan mula** dan **Tetapkan akhir** untuk mengekalkan satu bahagian sahaja. Video lebih pendek dikodkan lebih cepat."
+      "text": "Tekan **Tetapkan permulaan** dan **Tetapkan pengakhiran** untuk mengekalkan satu bahagian sahaja. Video lebih pendek dikodkan lebih cepat."
     },
     {
       "title": "Simpan sebagai WebM",
-      "text": "Pilih Fail › Simpan Sebagai, pilih **Video WebM (.webm)** dalam Simpan sebagai jenis, dan pilih tempat untuk menyimpan."
+      "text": "Pilih Fail › Simpan Sebagai…, pilih **Video WebM (.webm)** dalam Simpan sebagai jenis, dan pilih tempat untuk menyimpan."
     }
   ],
   "kept": [
@@ -48,7 +48,7 @@
     {
       "h2": "Pelayar yang boleh menulis WebM",
       "paragraphs": [
-        "Apabila video dibuka, aplikasi Video bertanya kepada pelayar anda sama ada ia boleh mengekod VP9, VP8 atau AV1 pada saiz video (paling tinggi 1080p untuk semakan ini), mula-mula melalui WebCodecs kemudian melalui perakamnya. WebM disenaraikan dalam Simpan Sebagai hanya apabila salah satu berfungsi. GIF Beranimasi sentiasa disenaraikan."
+        "Apabila video dibuka, aplikasi Video bertanya kepada pelayar anda sama ada ia boleh mengekod VP9, VP8 atau AV1 pada saiz video (paling tinggi 1080p untuk semakan ini), mula-mula melalui WebCodecs kemudian melalui perakamnya. WebM disenaraikan dalam Simpan Sebagai hanya apabila salah satu berfungsi. GIF Animasi sentiasa disenaraikan."
       ]
     }
   ],

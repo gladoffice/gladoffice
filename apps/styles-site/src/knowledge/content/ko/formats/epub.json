@@ -54,7 +54,7 @@
   "apps": [
     {
       "app": "ebook",
-      "text": "목차, 책갈피, 강조 표시와 메모를 포함해 EPUB 2와 3을 읽고 EPUB, AZW3, PDF 또는 Word로 저장합니다."
+      "text": "목차, 북마크, 하이라이트와 메모를 포함해 EPUB 2와 3을 읽고 EPUB, AZW3, PDF 또는 Word로 저장합니다."
     }
   ],
   "compare": {

@@ -30,7 +30,7 @@
     {
       "h2": "Cos'è un file glTF",
       "paragraphs": [
-        "Un `.gltf` è una descrizione JSON di una scena: nodi, mesh, materiali, camere, strutture di deformazione e animazioni. I dati pesanti, buffer dei vertici e texture, sono indicati da URI. Possono essere un `.bin` separato e immagini separate oppure essere incorporati nel JSON come URI `data:` base64.",
+        "Un `.gltf` è una descrizione JSON di una scena: nodi, mesh, materiali, camere, strutture di deformazione scheletrica e animazioni. I dati pesanti, buffer dei vertici e texture, sono indicati da URI. Possono essere un `.bin` separato e immagini separate oppure essere incorporati nel JSON come URI `data:` base64.",
         "Un modello esportato come \"glTF separato\" è quindi composto da più file che devono stare insieme. La forma binaria, [GLB](formats/glb), contiene tutto in un solo file."
       ]
     },

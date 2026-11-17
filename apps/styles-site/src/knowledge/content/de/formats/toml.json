@@ -1,6 +1,6 @@
 {
   "title": "TOML-Datei: Bedeutung, Öffnen und Umwandeln | GladOffice",
-  "description": "TOML ist ein Konfigurationsformat mit Abschnitten und key = value-Zeilen. Öffne .toml im Browser und wandle in JSON, YAML oder XML um. Kostenlos, ohne Upload.",
+  "description": "TOML ist ein Konfigurationsformat mit Abschnitten und key = value-Zeilen. .toml im Browser öffnen und in JSON, YAML oder XML umwandeln. Kostenlos, ohne Upload.",
   "h1": "TOML",
   "name": "Tom's Obvious, Minimal Language",
   "lead": "TOML ist ein Konfigurationsformat, das wie INI aussieht, aber genaue Typen kennt: Zeichenfolgen, Zahlen, Datumswerte, Listen und Tabellen.",

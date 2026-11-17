@@ -1,6 +1,6 @@
 {
   "title": "KEY-Datei: Keynote unter Windows oder Linux öffnen | GladOffice",
-  "description": "KEY ist Apples Keynote-Präsentationsformat. Öffne Keynote kostenlos im Browser auf jedem Computer und speichere als PowerPoint-PPTX oder exportiere PDF.",
+  "description": "KEY ist Apples Keynote-Präsentationsformat. Keynote gratis im Browser auf jedem Computer öffnen und als PowerPoint-PPTX speichern oder PDF exportieren.",
   "h1": "KEY",
   "name": "Apple-Keynote-Präsentation",
   "lead": "Eine KEY-Datei ist eine in Apple Keynote erstellte Präsentation. Außerhalb eines Macs oder iPhones können nur wenige Programme sie öffnen.",
@@ -36,8 +36,8 @@
     {
       "h2": "Wie GladOffice KEY öffnet",
       "paragraphs": [
-        "Die [App Präsentation](apps/slides) öffnet Keynote über den Office-Konverter, LibreOffice für den Browser, dessen Präsentationsmodul einen Keynote-Importfilter enthält. Die Präsentation öffnet sich immer als neue PowerPoint-Kopie (`.pptx`); deine `.key`-Datei bleibt unverändert.",
-        "Der Konverter wird beim ersten Öffnen einer solchen Datei einmalig heruntergeladen, etwa 35 MB. Ist er in deiner Umgebung nicht verfügbar, meldet die App dies, und nichts öffnet sich."
+        "Die [App Präsentation](apps/slides) öffnet Keynote über den Office-Konverter, LibreOffice für den Browser, dessen Präsentationsmodul einen Keynote-Importfilter enthält. Die Präsentation öffnet sich immer als neue PowerPoint-Kopie (`.pptx`); Ihre `.key`-Datei bleibt unverändert.",
+        "Der Konverter wird beim ersten Öffnen einer solchen Datei einmalig heruntergeladen, etwa 35 MB. Ist er in Ihrer Umgebung nicht verfügbar, meldet die App dies, und nichts öffnet sich."
       ]
     },
     {
@@ -47,7 +47,7 @@
           "text": "GladOffice kann keine `.key`-Dateien speichern. Es speichert die Präsentation als PPTX, PPT oder ODP."
         },
         {
-          "text": "Der Konverter listet noch nicht auf, was aus Keynote nicht übernommen wurde. Vergleiche das Ergebnis deshalb mit dem Original."
+          "text": "Der Konverter listet noch nicht auf, was aus Keynote nicht übernommen wurde. Vergleichen Sie das Ergebnis deshalb mit dem Original."
         },
         {
           "text": "Apples Pages- und Numbers-Dateien lassen sich noch nicht öffnen; Unterstützung ist für die Beta-Version geplant.",

@@ -1,8 +1,8 @@
 {
   "title": "Word DOCX kostenlos in PNG-Bilder umwandeln | GladOffice",
-  "description": "Speichere jede Word-Seite als scharfes PNG mit 192 dpi im Browser. Eine Seite ergibt ein PNG, mehrere Seiten ein ZIP. Ohne Upload.",
+  "description": "Speichern Sie jede Word-Seite als scharfes PNG mit 192 dpi im Browser. Eine Seite ergibt ein PNG, mehrere Seiten ein ZIP. Ohne Upload.",
   "h1": "DOCX in PNG umwandeln",
-  "lead": "Wandle jede Word-Seite in ein PNG-Bild für Präsentationen, Websites, Chats oder Vorschauen um.",
+  "lead": "Wandeln Sie jede Word-Seite in ein PNG-Bild für Präsentationen, Websites, Chats oder Vorschauen um.",
   "app": "doc",
   "why": {
     "h2": "Warum DOCX in PNG umwandeln",
@@ -11,15 +11,15 @@
   "steps": [
     {
       "title": "DOCX öffnen",
-      "text": "Klicke hier auf **Dokument öffnen** und öffne deine `.docx` über Datei › Öffnen… oder durch Ziehen auf das Fenster."
+      "text": "Klicken Sie hier auf **Dokument öffnen** und öffnen Sie Ihre `.docx` über Datei › Öffnen… oder durch Ziehen auf das Fenster."
     },
     {
       "title": "Seiten exportieren",
-      "text": "Wähle Datei › Seiten als Bilder exportieren…. Die App berechnet das Layout und zeichnet jede Seite."
+      "text": "Wählen Sie Datei › Seiten als Bilder exportieren…. Die App berechnet das Layout und zeichnet jede Seite."
     },
     {
       "title": "Ergebnis speichern",
-      "text": "Wähle den Speicherort. Ein einseitiges Dokument ergibt eine `.png`; ein längeres ein ZIP namens `<document>-pages.zip`."
+      "text": "Wählen Sie den Speicherort. Ein einseitiges Dokument ergibt eine `.png`; ein längeres ein ZIP namens `<document>-pages.zip`."
     }
   ],
   "kept": [
@@ -48,7 +48,7 @@
     {
       "h2": "Andere Bildformate",
       "paragraphs": [
-        "Für JPG-Seiten oder nur bestimmte Seiten exportiere zuerst über Datei › PDF exportieren. Öffne das PDF dann in der [PDF-App](apps/pdf) und wandle die gewünschten Seiten dort in Bilder um. Siehe [PDF in JPG](convert/pdf-to-jpg)."
+        "Für JPG-Seiten oder nur bestimmte Seiten exportieren Sie zuerst über Datei › PDF exportieren. Öffnen Sie das PDF dann in der [PDF-App](apps/pdf) und wandeln Sie die gewünschten Seiten dort in Bilder um. Siehe [PDF in JPG](convert/pdf-to-jpg)."
       ]
     }
   ],

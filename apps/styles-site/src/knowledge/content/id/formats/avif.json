@@ -1,6 +1,6 @@
 {
   "title": "Berkas AVIF: cara membuka dan mengonversinya | GladOffice",
-  "description": "AVIF adalah format gambar modern berbasis AV1, lebih kecil dari JPG dan WebP. Kenali dukungan browser, lalu edit atau konversi AVIF gratis di perangkatmu.",
+  "description": "AVIF adalah format gambar modern berbasis AV1, lebih kecil dari JPG dan WebP. Kenali dukungan browser, lalu edit atau konversi AVIF gratis di perangkat Anda.",
   "h1": "AVIF",
   "name": "AV1 Image File Format",
   "lead": "AVIF menyimpan gambar dengan codec video AV1. Ukuran berkas sering jauh lebih kecil daripada JPG pada kualitas yang sama, serta mendukung transparansi dan HDR.",
@@ -41,7 +41,7 @@
     {
       "h2": "Cara aplikasi Gambar menangani AVIF",
       "paragraphs": [
-        "Aplikasi Gambar membuka AVIF dengan decoder browser, sehingga dapat membukanya jika browsermu mendukung AVIF. Aplikasi bekerja pada 8 bit per kanal: HDR dan warna di luar sRGB standar tidak dipertahankan; AVIF animasi dibuka pada bingkai pertama.",
+        "Aplikasi Gambar membuka AVIF dengan decoder browser, sehingga dapat membukanya jika browser Anda mendukung AVIF. Aplikasi bekerja pada 8 bit per kanal: HDR dan warna di luar sRGB standar tidak dipertahankan; AVIF animasi dibuka pada bingkai pertama.",
         "Penyimpanan AVIF berfungsi di semua browser: encoder berupa modul WebAssembly dari situs GladOffice, dimuat saat pertama menyimpan dan dijalankan di latar belakang. Simpan Sebagai AVIF meminta kualitas dari 1 hingga 100, mulai dari 60, dan menampilkan ukuran hasil berkas. Pengodean gambar besar memerlukan beberapa detik."
       ]
     }
@@ -49,7 +49,7 @@
   "apps": [
     {
       "app": "image",
-      "text": "Membuka AVIF jika browser dapat mendekodenya dan menyimpan AVIF di semua browser pada kualitas pilihanmu. Menyimpan AVIF sebagai PNG, JPEG, WebP, TIFF, PSD, GIF, TGA, BMP, atau ICO."
+      "text": "Membuka AVIF jika browser dapat mendekodenya dan menyimpan AVIF di semua browser pada kualitas pilihan Anda. Menyimpan AVIF sebagai PNG, JPEG, WebP, TIFF, PSD, GIF, TGA, BMP, atau ICO."
     }
   ],
   "compare": {

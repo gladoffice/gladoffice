@@ -33,7 +33,7 @@
     {
       "glyph": "sparkles",
       "title": "Animacja i przejścia",
-      "text": "Efekty wejścia, wyróżnienia, wyjścia i pętli pojawiają się jako odcinki w wierszu elementu; przeciągaj je, aby zmienić czas. Sceny mają przejścia, a Automatyczna animacja ustawia czas całej sceny."
+      "text": "Efekty wejścia, wyróżnienia, wyjścia i pętli pojawiają się jako odcinki w wierszu elementu; przeciągaj je, aby zmienić czas. Sceny mają przejścia, a polecenie Animuj tę scenę automatycznie ustawia czas całej sceny."
     },
     {
       "glyph": "music",

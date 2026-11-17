@@ -1,6 +1,6 @@
 {
   "title": "ODS를 CSV로 무료 변환, OpenDocument 시트를 CSV로 | GladOffice",
-  "description": "LibreOffice 없이 브라우저에서 OpenDocument 스프레드시트(.ods)의 시트를 CSV로 내보내세요. UTF-8 출력과 표시된 값을 유지합니다. 무료이며 업로드하지 않습니다.",
+  "description": "LibreOffice 없이 브라우저에서 OpenDocument 스프레드시트 (.ods)의 시트를 CSV로 내보내세요. UTF-8 출력과 표시된 값을 유지합니다. 무료이며 업로드하지 않습니다.",
   "h1": "ODS를 CSV로 변환",
   "lead": "공공 데이터 표 같은 `.ods` 파일의 시트 하나를 데이터베이스, 스크립트, 다른 프로그램용 CSV로 저장하세요.",
   "app": "sheet",

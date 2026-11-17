@@ -56,7 +56,7 @@
     {
       "glyph": "arrow-right-left",
       "title": "GLB, OBJ, STL 간 변환",
-      "text": "파일 › 다른 이름으로 저장은 모델을 GLB, OBJ 또는 STL로 저장합니다. 각 내보내기 모듈은 사용할 때만 불러옵니다."
+      "text": "파일 › 다른 이름으로 저장…은 모델을 GLB, OBJ 또는 STL로 저장합니다. 각 내보내기 모듈은 사용할 때만 불러옵니다."
     },
     {
       "glyph": "shield-check",

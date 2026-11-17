@@ -1,6 +1,6 @@
 {
   "title": "TTF-Datei: TrueType-Schriften verstehen und öffnen | GladOffice",
-  "description": "TTF ist das TrueType-Schriftformat für Windows, macOS und Linux. Erfahre mehr, betrachte jede Glyphe kostenlos im Browser und wandle TTF in WOFF2 um.",
+  "description": "TTF ist das TrueType-Schriftformat für Windows, macOS und Linux. Mehr erfahren, jede Glyphe gratis im Browser ansehen und TTF in WOFF2 umwandeln.",
   "h1": "TTF",
   "name": "TrueType-Schrift",
   "lead": "Eine TTF-Datei ist eine Desktop-Schrift mit TrueType-Konturen. Jedes gängige Betriebssystem installiert sie, und Browser können sie ebenfalls darstellen.",
@@ -57,7 +57,7 @@
     {
       "h2": "TTF im Web",
       "paragraphs": [
-        "Browser können TTF mit `@font-face` laden, die Datei ist aber unkomprimiert. Wandle sie für eine Website in WOFF2 um, das jeder aktuelle Browser liest und das viel kleiner ist. Siehe [TTF in WOFF2](convert/ttf-to-woff2)."
+        "Browser können TTF mit `@font-face` laden, die Datei ist aber unkomprimiert. Wandeln Sie sie für eine Website in WOFF2 um, das jeder aktuelle Browser liest und das viel kleiner ist. Siehe [TTF in WOFF2](convert/ttf-to-woff2)."
       ]
     }
   ],
@@ -109,7 +109,7 @@
   "faq": [
     {
       "q": "Warum öffnet sich meine TTF nicht?",
-      "a": "Die App Schrift lehnt Schriftsammlungen ab, die mehrere Schriften in einer Datei enthalten und meist auf `.ttc` enden. Bei einer beschädigten Datei erscheint „Die Schrift ist beschädigt und kann nicht gelesen werden.“"
+      "a": "Die App Schriftart lehnt Schriftsammlungen ab, die mehrere Schriften in einer Datei enthalten und meist auf `.ttc` enden. Bei einer beschädigten Datei erscheint „Die Schrift ist beschädigt und kann nicht gelesen werden.“"
     }
   ]
 }

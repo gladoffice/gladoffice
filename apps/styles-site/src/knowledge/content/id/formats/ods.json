@@ -44,7 +44,7 @@
   "apps": [
     {
       "app": "sheet",
-      "text": "Membuka dan menyimpan `.ods` melalui konverter dokumen, menyimpan sebagai `.xlsx`, `.xls`, atau JSON melalui Berkas › Simpan Sebagai…, serta mengekspor lembar aktif sebagai PDF, CSV, atau TSV."
+      "text": "Membuka dan menyimpan `.ods` melalui konverter dokumen, menyimpan sebagai `.xlsx`, `.xls`, atau JSON melalui File › Simpan Sebagai…, serta mengekspor lembar aktif sebagai PDF, CSV, atau TSV."
     }
   ],
   "compare": {

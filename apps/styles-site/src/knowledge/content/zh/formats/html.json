@@ -57,7 +57,7 @@
     {
       "h2": "GladOffice使用HTML的其他方式",
       "paragraphs": [
-        "[文档应用](apps/doc)通过文件 › 打开方式 › 文档打开HTML，保留页面结构（标题、段落、列表、表格和内嵌图像），省略样式和脚本；保存时生成简洁的HTML页面。[PDF应用](apps/pdf)可将HTML加入PDF，按页排版而不运行脚本。[网站与App](apps/site)应用可将设计导出为HTML网站。"
+        "[文档应用](apps/doc)通过文件 › 打开方式 › 文档打开HTML，保留页面结构（标题、段落、列表、表格和内嵌图像），省略样式和脚本；保存时生成简洁的HTML页面。[PDF应用](apps/pdf)可将HTML加入PDF，按页排版而不运行脚本。[网站与应用](apps/site)应用可将设计导出为HTML网站。"
       ]
     }
   ],

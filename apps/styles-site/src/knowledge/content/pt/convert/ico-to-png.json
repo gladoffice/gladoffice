@@ -15,7 +15,7 @@
     },
     {
       "title": "Salve",
-      "text": "Escolha Arquivo › Salvar como…, selecione **Imagem PNG (.png)** em **Tipo** e escolha onde salvar. Um simples Arquivo › Salvar gravaria ICO novamente."
+      "text": "Escolha Arquivo › Salvar Como…, selecione **Imagem PNG (.png)** em **Salvar como tipo** e escolha onde salvar. Um simples Arquivo › Salvar gravaria ICO novamente."
     }
   ],
   "kept": [
@@ -34,7 +34,7 @@
       "text": "O PNG contém uma imagem. Um ICO com vários tamanhos (por exemplo, 16, 32 e 256 pixels) fornece apenas aquele que o navegador escolhe decodificar."
     },
     {
-      "text": "Para criar um ICO novamente, Salvar como **Ícone do Windows (.ico)** grava a imagem a 16, 32, 48 e 256 px; um ícone pequeno é ampliado para os tamanhos maiores."
+      "text": "Para criar um ICO novamente, Salvar Como **Ícone do Windows (.ico)** grava a imagem a 16, 32, 48 e 256 px; um ícone pequeno é ampliado para os tamanhos maiores."
     }
   ],
   "sections": [

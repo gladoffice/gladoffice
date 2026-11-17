@@ -35,7 +35,7 @@
       ]
     },
     {
-      "h2": "Mã & Văn bản làm gì với JavaScript",
+      "h2": "Mã và văn bản làm gì với JavaScript",
       "list": [
         {
           "text": "Hiển thị mã thành văn bản tô màu JavaScript; `.jsx` cũng tô màu JSX. Không bao giờ chạy mã."
@@ -58,10 +58,10 @@
   "faq": [
     {
       "q": ".js, .mjs và .cjs khác nhau thế nào?",
-      "a": "Cả ba đều là JavaScript. Trong Node.js, `.mjs` luôn tải như mô-đun ES, `.cjs` như mô-đun CommonJS, còn `.js` theo `package.json` gần nhất. Mã & Văn bản tô màu chúng giống nhau."
+      "a": "Cả ba đều là JavaScript. Trong Node.js, `.mjs` luôn tải như mô-đun ES, `.cjs` như mô-đun CommonJS, còn `.js` theo `package.json` gần nhất. Mã và văn bản tô màu chúng giống nhau."
     },
     {
-      "q": "Mã & Văn bản có định dạng hoặc kiểm tra mã không?",
+      "q": "Mã và văn bản có định dạng hoặc kiểm tra mã không?",
       "a": "Không. Không có công cụ định dạng, kiểm tra mã tĩnh hay tự hoàn thành; chỉ tô màu cú pháp và ghép ngoặc."
     }
   ],

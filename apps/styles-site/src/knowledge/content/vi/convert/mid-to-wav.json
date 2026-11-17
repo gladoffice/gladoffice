@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Mở MIDI",
-      "text": "Bấm **Mở Âm nhạc & Bản nhạc** trên trang này, rồi chọn Tệp › Mở… và chọn `.mid` hoặc `.midi`. Đọc **Báo cáo chuyển đổi** nếu xuất hiện."
+      "text": "Bấm **Mở Âm nhạc và bản nhạc** trên trang này, rồi chọn Tệp › Mở… và chọn `.mid` hoặc `.midi`. Đọc **Báo cáo chuyển đổi** nếu xuất hiện."
     },
     {
       "title": "Kiểm tra âm thanh",
-      "text": "Bấm **Phát**. Đổi nhạc cụ, mức âm rãnh hoặc độ vang tổng trong **Thiết lập bài nhạc** nếu muốn."
+      "text": "Bấm **Phát**. Đổi nhạc cụ, mức âm rãnh hoặc độ vang tổng trong **Cài đặt bài hát** nếu muốn."
     },
     {
       "title": "Xuất WAV",

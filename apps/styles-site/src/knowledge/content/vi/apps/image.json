@@ -12,12 +12,12 @@
   ],
   "glance": [
     {
-      "label": "Lưu thành PNG",
+      "label": "Lưu dưới dạng PNG",
       "text": "`svg`, `heic`, `heif`, `jxl` và tệp RAW máy ảnh (`dng`, `cr2`, `cr3`, `nef`, `arw`, `orf`, `rw2`, `raf`) mở được; Lưu ghi PNG bên cạnh tệp gốc."
     },
     {
       "label": "Chất lượng",
-      "text": "Lưu thành JPEG, WebP hoặc AVIF yêu cầu chất lượng từ 1 đến 100 và hiển thị kích thước tệp tạo ra. Bắt đầu ở 90, hoặc 60 với AVIF."
+      "text": "Lưu dưới dạng JPEG, WebP hoặc AVIF yêu cầu chất lượng từ 1 đến 100 và hiển thị kích thước tệp tạo ra. Bắt đầu ở 90, hoặc 60 với AVIF."
     },
     {
       "label": "Ảnh lớn nhất",
@@ -29,19 +29,19 @@
     },
     {
       "label": "Cũng có trong ứng dụng khác",
-      "text": "**Sửa ảnh** trên ảnh trong các ứng dụng Tài liệu, Bảng tính, Bản trình bày, Thiết kế, Trang web & Ứng dụng và PDF mở cùng trình chỉnh sửa này."
+      "text": "**Chỉnh sửa hình ảnh** trên ảnh trong các ứng dụng Tài liệu, Bảng tính, Bản trình bày, Thiết kế, Trang web và ứng dụng và PDF mở cùng trình chỉnh sửa này."
     }
   ],
   "features": [
     {
       "glyph": "layers",
       "title": "Lớp, mặt nạ và chế độ hòa trộn",
-      "text": "Thêm, nhân bản, đổi thứ tự, ẩn và gộp lớp, mỗi lớp có độ mờ riêng. Lớp có thể có mặt nạ, 16 chế độ hòa trộn, nhóm và lớp điều chỉnh."
+      "text": "Thêm, nhân bản, đổi thứ tự, ẩn và gộp lớp, mỗi lớp có độ mờ đục riêng. Lớp có thể có mặt nạ, 16 chế độ hòa trộn, nhóm và lớp điều chỉnh."
     },
     {
       "glyph": "lasso",
       "title": "Vùng chọn",
-      "text": "Hình chữ nhật, elip, dây chọn, dây chọn đa giác, dây chọn từ tính, chọn theo màu, chọn nhanh và Chọn › Chọn chủ thể. Công cụ Bút vẽ đường dẫn có thể thành vùng chọn, vùng tô hoặc nét viền. Shift thêm vào vùng chọn, Alt bớt đi."
+      "text": "Hình chữ nhật, elip, dây chọn, Lasso đa giác, Lasso từ tính, chọn theo màu, chọn nhanh và Chọn › Chọn chủ thể. Công cụ Bút vẽ đường dẫn có thể thành vùng chọn, vùng tô hoặc nét viền. Shift thêm vào vùng chọn, Alt bớt đi."
     },
     {
       "glyph": "brush",
@@ -51,17 +51,17 @@
     {
       "glyph": "bandage",
       "title": "Chỉnh sửa và xóa vật thể",
-      "text": "Dấu sao chép, cọ phục hồi, cọ phục hồi điểm, Vá và Tô theo nội dung. Vẽ quanh một vật để lấp vùng đó bằng phần còn lại của ảnh."
+      "text": "Cọ nhân bản, cọ chữa lành, cọ chữa lành điểm, Vá và Tô theo nội dung. Vẽ quanh một vật để lấp vùng đó bằng phần còn lại của ảnh."
     },
     {
       "glyph": "crop",
       "title": "Cắt, biến đổi và uốn",
-      "text": "Cắt theo tỷ lệ tự do hoặc cố định, làm thẳng tới 45°. Lật, xoay 90°, đổi tỷ lệ hoặc kéo bốn góc để đổi phối cảnh. Uốn lưới bẻ cong ảnh bằng lưới điểm; Bộ lọc › Hóa lỏng đẩy, xoáy, co và phồng ảnh."
+      "text": "Cắt theo tỷ lệ tự do hoặc cố định, làm thẳng tới 45°. Lật, xoay 90°, đổi tỷ lệ hoặc kéo bốn góc để đổi phối cảnh. Biến dạng lưới bẻ cong ảnh bằng lưới điểm; Bộ lọc › Hóa lỏng đẩy, xoáy, co và phồng ảnh."
     },
     {
       "glyph": "sliders-horizontal",
       "title": "Điều chỉnh màu",
-      "text": "Menu Ảnh có Độ sáng/Tương phản, Sắc độ/Độ bão hòa, Đường cong, Mức, Cân bằng màu, Đen trắng, Ngưỡng, Bản đồ chuyển sắc, Đảo màu và Khử bão hòa, với xem trước trực tiếp. Hầu hết cũng dùng được dưới dạng lớp điều chỉnh có thể đổi sau. Menu Bộ lọc thêm Làm mờ Gaussian, Mặt nạ làm nét, Thêm nhiễu, Giảm nhiễu và Pixel hóa."
+      "text": "Menu Ảnh có Độ sáng/Tương phản, Sắc độ/Độ bão hòa, Đường cong, Mức, Cân bằng màu, Đen trắng, Ngưỡng, Bản đồ chuyển màu, Đảo ngược màu và Khử bão hòa, với xem trước trực tiếp. Hầu hết cũng dùng được dưới dạng lớp điều chỉnh có thể đổi sau. Menu Bộ lọc thêm Làm mờ Gaussian, Mặt nạ làm nét, Thêm nhiễu, Giảm nhiễu và Pixel hóa."
     },
     {
       "glyph": "scissors",
@@ -102,7 +102,7 @@
           "text": "[PNG](formats/png) giữ độ trong suốt và không mất dữ liệu."
         },
         {
-          "text": "[JPEG](formats/jpg) được ghi trên nền trắng vì không hỗ trợ độ trong suốt, theo chất lượng bạn chọn trong Lưu thành."
+          "text": "[JPEG](formats/jpg) được ghi trên nền trắng vì không hỗ trợ độ trong suốt, theo chất lượng bạn chọn trong Lưu dưới dạng."
         },
         {
           "text": "[AVIF](formats/avif) được ghi bằng bộ mã hóa riêng của GladOffice trong mọi trình duyệt, còn [WebP](formats/webp) dùng bộ mã hóa của trình duyệt."
@@ -111,7 +111,7 @@
           "text": "Mọi định dạng trừ [PSD](formats/psd) lưu ảnh như bạn thấy, với các lớp gộp phẳng."
         },
         {
-          "text": "[GIF](formats/gif) biến mỗi lớp đang hiện thành một khung của hoạt ảnh lặp, từ dưới lên, cách nhau 100 ms. Tệp › Xuất khung hình… lưu mỗi lớp thành PNG trong một ZIP."
+          "text": "[GIF](formats/gif) biến mỗi lớp đang hiện thành một khung của hoạt ảnh lặp, từ dưới lên, cách nhau 100 ms. Tệp › Xuất các lớp thành hình ảnh… lưu mỗi lớp thành PNG trong một ZIP."
         },
         {
           "text": "[TIFF](formats/tiff) được ghi không nén nên tệp lớn."

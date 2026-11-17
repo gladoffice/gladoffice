@@ -29,12 +29,12 @@
     {
       "glyph": "eye",
       "title": "Xem trước Markdown và HTML",
-      "text": "Tệp Markdown, HTML và SVG có bản xem trước kết xuất cạnh mã nguồn, cập nhật theo khi bạn gõ. Nút **Xem trước** tắt bản xem này."
+      "text": "Tệp Markdown, HTML và SVG có bản xem trước kết xuất cạnh mã nguồn, cập nhật khi bạn gõ. Nút **Xem trước** tắt bản xem này."
     },
     {
       "glyph": "shield-check",
       "title": "Xem trước an toàn",
-      "text": "Mã lệnh trong HTML hoặc Markdown xem trước không chạy, không tải gì từ trang khác; ghi chú cho biết những gì bị bỏ. Xuất thành Word và in tuân theo cùng quy tắc."
+      "text": "Mã lệnh trong HTML hoặc Markdown xem trước không chạy, không tải gì từ trang khác; ghi chú cho biết những gì bị bỏ. Xuất sang Word và in tuân theo cùng quy tắc."
     },
     {
       "glyph": "sigma",
@@ -49,12 +49,12 @@
     {
       "glyph": "file-down",
       "title": "Markdown và HTML sang Word, Markdown sang EPUB",
-      "text": "Tệp › Xuất thành Word… chuyển Markdown hoặc HTML sang `.docx` với phương trình chỉnh sửa được và sơ đồ dưới dạng ảnh. Tệp › Xuất thành EPUB… tạo sách điện tử từ cùng tệp."
+      "text": "Tệp › Xuất sang Word… chuyển Markdown hoặc HTML sang `.docx` với phương trình chỉnh sửa được và sơ đồ dưới dạng ảnh. Tệp › Xuất sang EPUB… tạo sách điện tử từ cùng tệp."
     },
     {
       "glyph": "arrow-left-right",
       "title": "Chuyển đổi dữ liệu và phụ đề",
-      "text": "Tệp › Lưu thành… chuyển đổi qua lại JSON, YAML, TOML và XML (XML chỉ sang JSON hoặc YAML), ghi CSV từ JSON hay YAML, đọc CSV và TSV thành JSON, YAML hoặc XML, chuyển phụ đề SRT sang WebVTT và ngược lại. Tệp không phân tích được không được ghi; dòng trạng thái nêu lý do. Xem [CSV sang JSON](convert/csv-to-json) và [XML sang YAML](convert/xml-to-yaml)."
+      "text": "Tệp › Lưu dưới dạng… chuyển đổi qua lại JSON, YAML, TOML và XML (XML chỉ sang JSON hoặc YAML), ghi CSV từ JSON hay YAML, đọc CSV và TSV thành JSON, YAML hoặc XML, chuyển phụ đề SRT sang WebVTT và ngược lại. Tệp không phân tích được không được ghi; dòng trạng thái nêu lý do. Xem [CSV sang JSON](convert/csv-to-json) và [XML sang YAML](convert/xml-to-yaml)."
     },
     {
       "glyph": "languages",
@@ -64,12 +64,12 @@
     {
       "glyph": "replace",
       "title": "Tìm và thay thế",
-      "text": "Tìm và thay thế có phân biệt hoa thường, nguyên từ, biểu thức chính quy và Đi đến dòng. Ngắt dòng và Kiểm tra chính tả là các nút bật/tắt trên thanh công cụ."
+      "text": "Tìm và Thay thế hỗ trợ Phân biệt hoa/thường, Nguyên từ và Biểu thức chính quy, cùng lệnh Đến dòng. Ngắt dòng tự động và Kiểm tra chính tả là các nút bật/tắt trên thanh công cụ."
     },
     {
       "glyph": "list-tree",
       "title": "Dàn ý tệp Markdown",
-      "text": "**Dàn ý** liệt kê các tiêu đề Markdown và nhảy đến tiêu đề bạn chọn. Tệp mới có dòng đầu là tiêu đề được đặt tên theo tiêu đề đó và trở thành Markdown."
+      "text": "**Dàn bài** liệt kê các tiêu đề Markdown và nhảy đến tiêu đề bạn chọn. Tệp mới có dòng đầu là tiêu đề được đặt tên theo tiêu đề đó và trở thành Markdown."
     },
     {
       "glyph": "printer",
@@ -91,7 +91,7 @@
     {
       "h2": "Kết hợp ứng dụng khác",
       "paragraphs": [
-        "Markdown và HTML mở ở đây trước. Tệp › Mở bằng › Tài liệu mở cùng tệp trong [ứng dụng Tài liệu](apps/doc), nơi Markdown được sửa như tài liệu có định dạng và lưu lại thành Markdown. CSV và TSV mở trong [ứng dụng Bảng tính](apps/sheet) trước; Mở bằng › Mã & Văn bản hiển thị văn bản của chúng. GladOffice ghi nhớ lựa chọn cho từng định dạng.",
+        "Markdown và HTML mở ở đây trước. Tệp › Mở bằng › Tài liệu mở cùng tệp trong [ứng dụng Tài liệu](apps/doc), nơi Markdown được sửa như tài liệu có định dạng và lưu lại thành Markdown. CSV và TSV mở trong [ứng dụng Bảng tính](apps/sheet) trước; Mở bằng › Mã và văn bản hiển thị văn bản của chúng. GladOffice ghi nhớ lựa chọn cho từng định dạng.",
         "Văn bản thuần, JSON, mã và các định dạng văn bản khác chỉ mở ở đây."
       ]
     },

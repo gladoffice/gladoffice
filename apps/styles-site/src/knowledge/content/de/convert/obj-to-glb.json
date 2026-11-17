@@ -1,8 +1,8 @@
 {
   "title": "OBJ kostenlos in GLB umwandeln, ohne Upload | GladOffice",
-  "description": "Packe OBJ auf deinem Gerät in eine GLB-Datei für Web, AR oder Spiele-Engines. Formen, Namen und Scheitelpunktfarben bleiben. Kostenlos, ohne Upload und Konto.",
+  "description": "Packen Sie OBJ lokal in eine GLB-Datei für Web, AR oder Spiele-Engines. Formen, Namen und Scheitelpunktfarben bleiben. Gratis, ohne Upload oder Konto.",
   "h1": "OBJ in GLB umwandeln",
-  "lead": "Wandle Wavefront OBJ in eine einzelne GLB-Datei für Webviewer und Spiele-Engines um.",
+  "lead": "Wandeln Sie Wavefront OBJ in eine einzelne GLB-Datei für Webviewer und Spiele-Engines um.",
   "app": "model",
   "why": {
     "h2": "Warum OBJ in GLB umwandeln",
@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "OBJ auswählen",
-      "text": "Klicke hier auf **3D-Modell öffnen** und wähle `.obj`. Eine referenzierte `.mtl`-Datei wird unter dem Modell als nicht geladen aufgeführt."
+      "text": "Klicken Sie hier auf **3D-Modell öffnen** und wählen Sie `.obj`. Eine referenzierte `.mtl`-Datei wird unter dem Modell als nicht geladen aufgeführt."
     },
     {
       "title": "Als GLB speichern",
-      "text": "Wähle Datei › Speichern unter, unter Dateityp **Binäres glTF-3D-Modell (.glb)** und den Speicherort."
+      "text": "Wählen Sie Datei › Speichern unter…, unter Dateityp **Binäres glTF-3D-Modell (.glb)** und den Speicherort."
     }
   ],
   "kept": [
@@ -43,14 +43,14 @@
       "text": "Linien und Punkte werden als Linien und Punkte geschrieben, nicht als Flächen."
     },
     {
-      "text": "Deaktiviere vor dem Speichern **Drahtgitter**. Solange es aktiv ist, wird GLB als Linien statt Flächen geschrieben."
+      "text": "Deaktivieren Sie vor dem Speichern **Drahtgitter**. Solange es aktiv ist, wird GLB als Linien statt Flächen geschrieben."
     }
   ],
   "sections": [
     {
       "h2": "OBJ-Materialien erhalten",
       "paragraphs": [
-        "Die 3D-Modell-App öffnet nur die gewählte Datei. Sie lädt weder `.mtl` noch danebenliegende Texturen. Exportiere für deren Erhalt GLB im Ursprungsprogramm oder ergänze dort die Materialien nach der Umwandlung."
+        "Die 3D-Modell-App öffnet nur die gewählte Datei. Sie lädt weder `.mtl` noch danebenliegende Texturen. Exportieren Sie für deren Erhalt GLB im Ursprungsprogramm oder ergänzen Sie dort die Materialien nach der Umwandlung."
       ]
     }
   ],

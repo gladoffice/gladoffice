@@ -1,6 +1,6 @@
 {
   "title": "PDF na JPG za darmo, strony na obrazy | GladOffice",
-  "description": "Zapisuj strony PDF jako JPG w 72, 150 lub 300 dpi na swoim urządzeniu. Wybierz wszystkie strony, jedną lub zakres; wiele trafi do ZIP. Bezpłatnie.",
+  "description": "Zapisz strony PDF jako JPG przy 72, 150 lub 300 dpi na swoim urządzeniu. Wybierz wszystkie, jedną lub zakres; wiele trafi do ZIP. Za darmo, bez wysyłania.",
   "h1": "Konwersja PDF na JPG",
   "lead": "Zamień strony PDF w obrazy JPG, które możesz opublikować, wysłać na czacie lub wstawić na slajd.",
   "app": "pdf",
@@ -14,7 +14,7 @@
       "text": "Naciśnij **Otwórz PDF** na tej stronie, a następnie wybierz **Otwórz PDF** lub upuść plik `.pdf` w oknie."
     },
     {
-      "title": "Wybierz Konwertuj › Na obrazy",
+      "title": "Wybierz Konwertuj › Do obrazów",
       "text": "Otworzy się okno Konwertuj na obrazy."
     },
     {

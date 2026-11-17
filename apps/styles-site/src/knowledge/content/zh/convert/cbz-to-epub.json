@@ -1,12 +1,12 @@
 {
   "title": "免费将CBZ转为固定版式EPUB漫画 | GladOffice",
-  "description": "在浏览器中将CBZ漫画转换为固定版式EPUB：每张图像一页，图像保持不变，第一页作为封面。免费，无需上传或账号。",
+  "description": "在浏览器中将CBZ漫画转换为固定版式EPUB：每张图像一页，图像保持不变，第一页作为封面。免费，无需上传或注册账号。",
   "h1": "CBZ转EPUB",
-  "lead": "将CBZ漫画转换为固定版式EPUB，供支持EPUB但不支持CBZ的阅读器和App使用。每张图像成为一页。",
+  "lead": "将CBZ漫画转换为固定版式EPUB，供支持EPUB但不支持CBZ的阅读器和应用使用。每张图像成为一页。",
   "app": "ebook",
   "why": {
     "h2": "为什么将CBZ转为EPUB",
-    "text": "Apple Books等许多阅读App和电子阅读器支持EPUB，但不支持CBZ。固定版式EPUB将每个漫画页面保留为完整图像，不会重新排版。"
+    "text": "Apple Books等许多阅读应用和电子阅读器支持EPUB，但不支持CBZ。固定版式EPUB将每个漫画页面保留为完整图像，不会重新排版。"
   },
   "steps": [
     {
@@ -15,7 +15,7 @@
     },
     {
       "title": "另存为EPUB",
-      "text": "选择文件 › 另存为，然后选择**EPUB电子书（.epub）**。"
+      "text": "选择文件 › 另存为，然后选择**EPUB电子书(.epub)**。"
     },
     {
       "title": "选择保存位置",

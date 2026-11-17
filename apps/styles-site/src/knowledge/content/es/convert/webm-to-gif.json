@@ -19,11 +19,11 @@
     },
     {
       "title": "Marca la parte",
-      "text": "Pulsa **Establecer inicio** y **Establecer fin** alrededor de los segundos que quieras en el GIF."
+      "text": "Pulsa **Fijar inicio** y **Fijar fin** alrededor de los segundos que quieras en el GIF."
     },
     {
       "title": "Guarda como GIF",
-      "text": "Elige Archivo › Guardar como, selecciona **GIF animado (.gif)** en Tipo y elige dónde guardarlo."
+      "text": "Elige Archivo › Guardar como…, selecciona **GIF animado (.gif)** en Guardar como tipo y elige dónde guardarlo."
     }
   ],
   "kept": [

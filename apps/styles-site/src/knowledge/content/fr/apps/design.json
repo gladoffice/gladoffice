@@ -13,7 +13,7 @@
   "glance": [
     {
       "label": "Exportations",
-      "text": "PNG, JPG, PDF, SVG, HTML, vidéo (MP4 ou WebM), GIF animé, PowerPoint (`.pptx`) et Word (`.docx`), via Fichier › Exporter la création ou le bouton **Exporter**"
+      "text": "PNG, JPG, PDF, SVG, HTML, vidéo (MP4 ou WebM), GIF animé, PowerPoint (`.pptx`) et Word (`.docx`), via Fichier › Exporter le design ou le bouton **Exporter**"
     },
     {
       "label": "Taille des images",
@@ -33,7 +33,7 @@
     {
       "glyph": "scaling",
       "title": "Redimensionnez librement",
-      "text": "Fichier › Redimensionner la création change le format d’une page, par exemple d’une publication carrée en story."
+      "text": "Fichier › Redimensionner le design change le format d’une page, par exemple d’une publication carrée en story."
     },
     {
       "glyph": "table",
@@ -97,11 +97,11 @@
     },
     {
       "q": "Puis-je copier une création sous forme d’image ?",
-      "a": "Oui. La boîte de dialogue Exporter propose **Copier cette page en tant qu’image** pour PNG et JPG, afin de coller la page dans une autre application."
+      "a": "Oui. La boîte de dialogue Exporter propose **Copier cette page en image** pour PNG et JPG, afin de coller la page dans une autre application."
     },
     {
       "q": "Puis-je exporter toutes les pages à la fois ?",
-      "a": "Oui. Choisissez **Toutes** sous Pages. Un PDF contient toutes les pages ; PNG et JPG produisent un ZIP d’images numérotées, et SVG un ZIP de pages."
+      "a": "Oui. Choisissez **Tout** sous Pages. Un PDF contient toutes les pages ; PNG et JPG produisent un ZIP d’images numérotées, et SVG un ZIP de pages."
     }
   ],
   "related": [

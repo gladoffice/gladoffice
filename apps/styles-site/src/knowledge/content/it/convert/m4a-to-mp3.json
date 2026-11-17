@@ -15,11 +15,11 @@
     },
     {
       "title": "Modificalo se vuoi",
-      "text": "Rifila inizio e fine della registrazione oppure usa Effetti › Riduzione rumore sul rumore di fondo."
+      "text": "Rifila inizio e fine della registrazione oppure usa Effetti › Riduzione del rumore sul rumore di fondo."
     },
     {
       "title": "Salva come MP3",
-      "text": "Scegli File › Salva con nome, seleziona **Audio MP3 (.mp3)** in Tipo file e salva."
+      "text": "Scegli File › Salva con nome, seleziona **Audio MP3 (.mp3)** in Tipo di file e salva."
     }
   ],
   "kept": [
@@ -52,7 +52,7 @@
       "h2": "Quali M4A si aprono",
       "paragraphs": [
         "L'app Audio apre M4A con il decodificatore del browser. Gli M4A con AAC si aprono nei browser attuali. I file acquistati con protezione dalla copia (`.m4p`) non si aprono.",
-        "Se un file non si apre, la scheda dice \"Questo browser non può decodificare\" con il nome del file."
+        "Se un file non si apre, la scheda dice \"Questo browser non riesce a decodificare\" con il nome del file."
       ]
     }
   ],

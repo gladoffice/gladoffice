@@ -1,8 +1,8 @@
 {
   "title": "DOC na DOCX zdarma, bez nahrávání | GladOffice",
-  "description": "Převeď staré soubory Word 97–2003 .doc na .docx na vlastním zařízení. Konvertor běží v prohlížeči, nic se nenahrává. Zdarma, bez účtu.",
+  "description": "Převeďte staré soubory Word 97–2003 .doc na .docx na vlastním zařízení. Konvertor běží v prohlížeči, nic se nenahrává. Zdarma, bez účtu.",
   "h1": "Převod DOC na DOCX",
-  "lead": "Převeď starý dokument Word 97–2003 do současného formátu Word.",
+  "lead": "Převeďte starý dokument Word 97–2003 do současného formátu Word.",
   "app": "doc",
   "why": {
     "h2": "Proč převádět DOC na DOCX",
@@ -10,15 +10,15 @@
   },
   "steps": [
     {
-      "title": "Otevři soubor .doc",
-      "text": "Stiskni **Otevřít Dokument** na této stránce, zvol Soubor › Otevřít… nebo přetáhni `.doc` do okna. Poprvé aplikace stáhne konvertor dokumentů, přibližně 35 MB, a ukáže průběh s tlačítkem Zrušit."
+      "title": "Otevřete soubor .doc",
+      "text": "Stiskněte **Otevřít Dokument** na této stránce, zvolte Soubor › Otevřít… nebo přetáhněte `.doc` do okna. Poprvé aplikace stáhne konvertor dokumentů, přibližně 35 MB, a ukáže průběh s tlačítkem Zrušit."
     },
     {
-      "title": "Ulož jako Dokument Word",
-      "text": "Zvol Soubor › Uložit jako…. V **Uložit jako typ** vyber Dokument Word (.docx)."
+      "title": "Uložte jako Dokument Word",
+      "text": "Zvolte Soubor › Uložit jako…. V **Uložit jako typ** vyberte Dokument Wordu (.docx)."
     },
     {
-      "title": "Vyber místo uložení",
+      "title": "Vyberte místo uložení",
       "text": "Karta nyní upravuje nový `.docx`."
     }
   ],
@@ -27,7 +27,7 @@
       "text": "Text s formátováním, tabulkami, obrázky, záhlavím a zápatím, které LibreOffice přečte z DOC. Konvertor je LibreOffice sestavený pro WebAssembly."
     },
     {
-      "text": "Vše, co jsi po otevření upravil."
+      "text": "Vše, co jste po otevření upravili."
     },
     {
       "text": "Původní `.doc`, který se nezmění."
@@ -41,10 +41,10 @@
       "text": "Některé detaily rozložení se mohou lišit od Word, protože DOC čte LibreOffice a pak jej rozvrhuje aplikace Dokument."
     },
     {
-      "text": "Konvertor zatím nevypisuje, co se nepřeneslo, proto dokument před odesláním zkontroluj."
+      "text": "Konvertor zatím nevypisuje, co se nepřeneslo, proto dokument před odesláním zkontrolujte."
     },
     {
-      "text": "Makra se nepřenášejí, protože je DOCX nemůže obsahovat. Pokud potřebuješ typ, který je podporuje, ulož Dokument Word s podporou maker (.docm)."
+      "text": "Makra se nepřenášejí, protože je DOCX nemůže obsahovat. Pokud potřebujete typ, který je podporuje, uložte Dokument Wordu s podporou maker (.docm)."
     },
     {
       "text": "Historie zpět končí při Uložit jako, protože karta znovu otevře nový soubor."

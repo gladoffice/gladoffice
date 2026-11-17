@@ -6,12 +6,12 @@
   "app": "music",
   "why": {
     "h2": "Mengapa mengubah ABC ke MIDI",
-    "text": "ABC mudah diketik dan dibagikan, tetapi keyboard, sequencer, dan aplikasi latihan memutar MIDI. Konversi memungkinkanmu mendengar lagu pada kecepatan apa pun atau memuatnya ke workstation audio digital."
+    "text": "ABC mudah diketik dan dibagikan, tetapi keyboard, sequencer, dan aplikasi latihan memutar MIDI. Konversi memungkinkan Anda mendengar lagu pada kecepatan apa pun atau memuatnya ke workstation audio digital."
   },
   "steps": [
     {
       "title": "Buka berkas ABC",
-      "text": "Tekan **Buka Musik & Partitur** di halaman ini, lalu pilih Berkas › Buka… dan pilih berkas `.abc`. Lagu pertama dalam berkas dibuka."
+      "text": "Tekan **Buka Musik & partitur** di halaman ini, lalu pilih File › Buka… dan pilih berkas `.abc`. Lagu pertama dalam berkas dibuka."
     },
     {
       "title": "Tambahkan iringan jika mau",
@@ -19,7 +19,7 @@
     },
     {
       "title": "Ekspor MIDI",
-      "text": "Pilih Berkas › Ekspor › MIDI…."
+      "text": "Pilih File › Ekspor › MIDI…."
     }
   ],
   "kept": [
@@ -62,7 +62,7 @@
   "faq": [
     {
       "q": "Berkas saya berisi banyak lagu. Bagaimana cara mengonversi semuanya?",
-      "a": "Aplikasi hanya membuka lagu pertama. Letakkan setiap lagu yang kamu inginkan dalam berkas tersendiri, lalu konversi satu per satu."
+      "a": "Aplikasi hanya membuka lagu pertama. Letakkan setiap lagu yang Anda inginkan dalam berkas tersendiri, lalu konversi satu per satu."
     },
     {
       "q": "Bisakah saya memperlambat lagu untuk latihan?",

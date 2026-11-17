@@ -1,6 +1,6 @@
 {
   "title": "PNG-Datei: Bedeutung, Öffnen und Umwandeln | GladOffice",
-  "description": "PNG ist ein verlustfreies Bildformat mit Transparenz. Erfahre, was es bewahrt und wann es besser als JPG ist, und bearbeite oder konvertiere PNG im Browser.",
+  "description": "PNG ist ein verlustfreies Bildformat mit Transparenz. Was es bewahrt und wann es besser als JPG ist: PNG im Browser bearbeiten oder konvertieren.",
   "h1": "PNG",
   "name": "Portable Network Graphics",
   "lead": "PNG speichert Bilder ohne Detailverlust und kann transparente Bereiche bewahren. Es eignet sich für Screenshots, Logos, Diagramme und alles mit scharfen Kanten oder Text.",
@@ -58,7 +58,7 @@
     {
       "h2": "Was die App Bild mit PNG macht",
       "paragraphs": [
-        "Die App Bild öffnet PNG mit dem eigenen Decoder des Browsers und speichert verlustfrei einschließlich Transparenz. Ein neues Bild wird als PNG gespeichert, wenn du kein anderes Format wählst. Auch SVG, HEIC, JPEG XL und Kamera-RAW-Dateien, die die App Bild öffnet, aber nicht schreibt, werden als PNG gespeichert.",
+        "Die App Bild öffnet PNG mit dem eigenen Decoder des Browsers und speichert verlustfrei einschließlich Transparenz. Ein neues Bild wird als PNG gespeichert, wenn Sie kein anderes Format wählen. Auch SVG, HEIC, JPEG XL und Kamera-RAW-Dateien, die die App Bild öffnet, aber nicht schreibt, werden als PNG gespeichert.",
         "Der Editor arbeitet mit 8 Bit pro Kanal, daher öffnet eine 16-Bit-PNG mit 8 Bit. Eine animierte PNG öffnet mit ihrem ersten Bild. Text-Chunks und Farbprofile werden beim Speichern eines geänderten Bildes nicht geschrieben."
       ]
     }
@@ -119,7 +119,7 @@
   "faq": [
     {
       "q": "Kann ich einen PNG-Hintergrund transparent machen?",
-      "a": "Ja. Verwende Bild › Hintergrund entfernen oder wähle den Hintergrund aus und drücke Entf. Speichere dann als PNG."
+      "a": "Ja. Verwenden Sie Bild › Hintergrund entfernen oder wählen Sie den Hintergrund aus und drücken Sie Entf. Speichern Sie dann als PNG."
     }
   ]
 }

@@ -1,8 +1,8 @@
 {
   "title": "FB2 na EPUB zdarma, bez nahrávání | GladOffice",
-  "description": "Převeď FictionBook (FB2) na EPUB na vlastním zařízení. Oddíly se stanou kapitolami, poznámky a obrázky zůstanou, kódování cyrilice je podporováno. Zdarma.",
+  "description": "Převeďte FictionBook (FB2) na EPUB na vlastním zařízení. Oddíly se stanou kapitolami, poznámky a obrázky zůstanou, kódování cyrilice je podporováno. Zdarma.",
   "h1": "Převod FB2 na EPUB",
-  "lead": "Převeď FictionBook na EPUB, který otevřou Apple Books, Kobo a většina čtecích aplikací.",
+  "lead": "Převeďte FictionBook na EPUB, který otevřou Apple Books, Kobo a většina čtecích aplikací.",
   "app": "ebook",
   "why": {
     "h2": "Proč převádět FB2 na EPUB",
@@ -10,16 +10,16 @@
   },
   "steps": [
     {
-      "title": "Vyber FB2",
-      "text": "Stiskni **Otevřít E-knihu** na této stránce a vyber `.fb2`, nebo jej přetáhni do okna GladOffice. `.fb2.zip` je třeba nejprve rozbalit; zvládne to [aplikace Archiv](apps/archive)."
+      "title": "Vyberte FB2",
+      "text": "Stiskněte **Otevřít E-knihu** na této stránce a vyberte `.fb2`, nebo jej přetáhněte do okna GladOffice. `.fb2.zip` je třeba nejprve rozbalit; zvládne to [aplikace Archiv](apps/archive)."
     },
     {
-      "title": "Ulož jako EPUB",
-      "text": "Zvol Soubor › Uložit jako a vyber **E-kniha EPUB (.epub)**."
+      "title": "Uložte jako EPUB",
+      "text": "Zvolte Soubor › Uložit jako… a vyberte **E-kniha EPUB (.epub)**."
     },
     {
-      "title": "Vyber místo uložení",
-      "text": "Ulož EPUB."
+      "title": "Vyberte místo uložení",
+      "text": "Uložte EPUB."
     }
   ],
   "kept": [
@@ -53,11 +53,11 @@
   "faq": [
     {
       "q": "FB2 jinde ukazuje podivná písmena. Bude EPUB správný?",
-      "a": "Ano, pokud FB2 v prvním řádku uvádí kódovou stránku, jak je běžné. GladOffice ji přečte a zapíše EPUB v UTF-8."
+      "a": "Ano, pokud FB2 v prvním řádku uvádí kódovou stránku, jak je u souborů FB2 běžné. GladOffice ji přečte a zapíše EPUB v UTF-8."
     },
     {
       "q": "Mohu otevřít .fbz nebo .fb2.zip?",
-      "a": "Ne přímo. Otevři `.fb2.zip` v [aplikaci Archiv](apps/archive) a dvojklikem otevři `.fb2` uvnitř; otevře se v aplikaci E-kniha, kde jej uložíš jako EPUB. `.fbz` je také ZIP, ale GladOffice tuto příponu neotevírá: nejprve přejmenuj kopii na `.zip`."
+      "a": "Ne přímo. Otevřete `.fb2.zip` v [aplikaci Archiv](apps/archive) a dvojklikem otevřete `.fb2` uvnitř; otevře se v aplikaci E-kniha, kde jej uložíte jako EPUB. `.fbz` je také ZIP, ale GladOffice tuto příponu neotevírá: nejprve přejmenujte kopii na `.zip`."
     }
   ],
   "related": [

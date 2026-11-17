@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Ouvrez votre présentation",
-      "text": "Appuyez sur **Ouvrir Présentation** sur cette page, choisissez Fichier › Ouvrir et sélectionnez le fichier, puis cliquez sur la diapositive voulue dans le volet."
+      "text": "Appuyez sur **Ouvrir Présentation** sur cette page, choisissez Fichier › Ouvrir… et sélectionnez le fichier, puis cliquez sur la diapositive voulue dans le volet."
     },
     {
       "title": "Choisissez JPG",
-      "text": "Choisissez Fichier › Exporter la création, puis **JPG**. Réglez Qualité sur 1x, 2x ou 3x et Pages sur **Page actuelle** ou **Toutes**."
+      "text": "Choisissez Fichier › Exporter le design, puis **JPG**. Réglez Qualité sur 1x, 2x ou 3x et Pages sur **Page actuelle** ou **Tout**."
     },
     {
       "title": "Exportez",
@@ -41,7 +41,7 @@
       "text": "JPG n’a pas de transparence. Les zones transparentes deviennent blanches."
     },
     {
-      "text": "Avec **Toutes**, les diapositives arrivent dans `deck-jpg.zip`, contenant `deck-01.jpg`, `deck-02.jpg`, etc."
+      "text": "Avec **Tout**, les diapositives arrivent dans `deck-jpg.zip`, contenant `deck-01.jpg`, `deck-02.jpg`, etc."
     }
   ],
   "related": [

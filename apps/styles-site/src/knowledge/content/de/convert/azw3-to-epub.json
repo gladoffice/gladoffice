@@ -1,25 +1,25 @@
 {
   "title": "AZW3 kostenlos in EPUB umwandeln, ohne Upload | GladOffice",
-  "description": "Wandle Kindle-Bücher in AZW3 und AZW ohne DRM im Browser in EPUB um. Kapitel, Inhalt, Cover, Bilder und eingebettete Schriften bleiben. Kostenlos, ohne Upload.",
+  "description": "Kindle-Bücher in AZW3 und AZW ohne DRM im Browser in EPUB umwandeln. Kapitel, Inhaltsverzeichnis, Cover, Bilder und Schriften bleiben. Kostenlos, ohne Upload.",
   "h1": "AZW3 in EPUB umwandeln",
-  "lead": "Wandle ein Kindle-Buch in AZW3 oder AZW in EPUB für andere E-Reader um.",
+  "lead": "Wandeln Sie ein Kindle-Buch in AZW3 oder AZW in EPUB für andere E-Reader um.",
   "app": "ebook",
   "why": {
     "h2": "Warum AZW3 in EPUB umwandeln",
-    "text": "AZW3 ist ein Kindle-Format. Für einen Wechsel zu Kobo, PocketBook oder Tolino oder zum Lesen in Apple Books oder einer Bibliotheks-App brauchst du EPUB. Selbst erstellte oder ohne DRM erhaltene Bücher kannst du mitnehmen."
+    "text": "AZW3 ist ein Kindle-Format. Für einen Wechsel zu Kobo, PocketBook oder Tolino oder zum Lesen in Apple Books oder einer Bibliotheks-App brauchen Sie EPUB. Selbst erstellte oder ohne DRM erhaltene Bücher können Sie mitnehmen."
   },
   "steps": [
     {
       "title": "AZW3 auswählen",
-      "text": "Klicke hier auf **E-Book öffnen** und wähle die `.azw3`- oder `.azw`-Datei aus, oder ziehe sie auf das GladOffice-Fenster."
+      "text": "Klicken Sie hier auf **E-Book öffnen** und wählen Sie die `.azw3`- oder `.azw`-Datei aus, oder ziehen Sie sie auf das GladOffice-Fenster."
     },
     {
       "title": "Als EPUB speichern",
-      "text": "Wähle Datei › Speichern unter und **EPUB-E-Book (.epub)**."
+      "text": "Wählen Sie Datei › Speichern unter… und **EPUB-E-Book (.epub)**."
     },
     {
       "title": "Speicherort wählen",
-      "text": "Speichere die EPUB-Datei."
+      "text": "Speichern Sie die EPUB-Datei."
     }
   ],
   "kept": [

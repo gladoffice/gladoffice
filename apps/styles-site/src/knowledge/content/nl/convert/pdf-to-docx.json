@@ -1,6 +1,6 @@
 {
   "title": "PDF gratis naar Word omzetten, zonder upload | GladOffice",
-  "description": "Zet PDF op je eigen apparaat om naar bewerkbare Word. Tabellen, lijsten, kolommen en afbeeldingen worden herbouwd, scans herkend. Gratis, zonder upload.",
+  "description": "Zet PDF op je apparaat om naar een bewerkbaar Word-bestand. Tabellen, lijsten, kolommen en afbeeldingen worden herbouwd, scans herkend. Gratis, zonder upload.",
   "h1": "PDF naar Word omzetten",
   "lead": "Maak een bewerkbare `.docx` van een PDF. De PDF-app bouwt alinea's, tabellen en lijsten opnieuw op.",
   "app": "pdf",
@@ -15,7 +15,7 @@
     },
     {
       "title": "Omzetten naar Word",
-      "text": "Kies Omzetten › Naar Word (ook onder Start › Exporteren). Tijdens het proces zie je welke pagina wordt omgezet en een knop Annuleren."
+      "text": "Kies Converteren › Naar Word (ook onder Start › Exporteren). Tijdens het proces zie je welke pagina wordt omgezet en een knop Annuleren."
     },
     {
       "title": "Het Word-bestand opslaan",
@@ -66,7 +66,7 @@
     {
       "h2": "Gescande PDF's",
       "paragraphs": [
-        "Naar Word vindt pagina's met een afbeelding maar zonder tekst en voert OCR uit op een tijdelijke kopie voordat het Word-bestand wordt gemaakt. Het leest Engels en de taal van de interface. Voer voor een document in een andere taal eerst Omzetten › Tekst herkennen uit en kies daar de taal; pagina's die al tekst bevatten, blijven ongewijzigd.",
+        "Naar Word vindt pagina's met een afbeelding maar zonder tekst en voert OCR uit op een tijdelijke kopie voordat het Word-bestand wordt gemaakt. Het leest Engels en de taal van de interface. Voer voor een document in een andere taal eerst Converteren › Tekst herkennen uit en kies daar de taal; pagina's die al tekst bevatten, blijven ongewijzigd.",
         "Een pagina waarop OCR geen woorden vindt, behoudt haar afbeelding. De OCR-gegevens komen van GladOffice's eigen site en worden alleen geladen als een pagina ze nodig heeft."
       ]
     }

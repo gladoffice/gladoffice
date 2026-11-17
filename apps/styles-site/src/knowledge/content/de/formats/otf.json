@@ -1,6 +1,6 @@
 {
   "title": "OTF-Datei: OpenType-Schriften verstehen und ansehen | GladOffice",
-  "description": "OTF ist das OpenType-Schriftformat von Adobe und Microsoft, meist mit CFF-Konturen. Betrachte OTF kostenlos im Browser und wandle es in WOFF2 um.",
+  "description": "OTF ist das OpenType-Schriftformat von Adobe und Microsoft, meist mit CFF-Konturen. Betrachten Sie OTF gratis im Browser und wandeln Sie es in WOFF2 um.",
   "h1": "OTF",
   "name": "OpenType-Schrift",
   "lead": "Eine OTF-Datei ist eine OpenType-Schrift, meist mit CFF-Konturen im PostScript-Stil. Sie lässt sich auf jedem gängigen Betriebssystem installieren und eignet sich für Druck und Design.",
@@ -84,11 +84,11 @@
   "faq": [
     {
       "q": "Wie sehe ich, welche OpenType-Funktionen eine Schrift hat?",
-      "a": "Die App Schrift listet OpenType-Funktionen wie Ligaturen oder Kapitälchen nicht auf. Sie zeigt Namen, Lizenz, Glyphenzahl, Schriftsysteme, variable Achsen und jedes zugeordnete Zeichen."
+      "a": "Die App Schriftart listet OpenType-Funktionen wie Ligaturen oder Kapitälchen nicht auf. Sie zeigt Namen, Lizenz, Glyphenzahl, Schriftsysteme, variable Achsen und jedes zugeordnete Zeichen."
     },
     {
       "q": "Ist OTF besser als TTF?",
-      "a": "Keines ist für jeden Zweck besser. Beide enthalten dieselbe Art von Schriftdaten; sie unterscheiden sich in der Darstellung der Konturen. Verwende die Datei des Schriftherstellers und im Web WOFF2."
+      "a": "Keines ist für jeden Zweck besser. Beide enthalten dieselbe Art von Schriftdaten; sie unterscheiden sich in der Darstellung der Konturen. Verwenden Sie die Datei des Schriftherstellers und im Web WOFF2."
     }
   ],
   "related": [

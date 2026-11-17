@@ -15,7 +15,7 @@
     },
     {
       "title": "Enregistrez au format Markdown",
-      "text": "Choisissez Fichier › Enregistrer sous…. Dans **Type**, sélectionnez Markdown (.md). La boîte de dialogue avertit que seuls le texte et la structure de base sont conservés."
+      "text": "Choisissez Fichier › Enregistrer sous…. Dans **Type de fichier**, sélectionnez Markdown (.md). La boîte de dialogue avertit que seuls le texte et la structure de base sont conservés."
     },
     {
       "title": "Lisez les remarques",

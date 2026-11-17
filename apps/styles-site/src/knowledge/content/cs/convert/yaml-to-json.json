@@ -1,8 +1,8 @@
 {
   "title": "YAML do JSON zdarma v prohlížeči, bez nahrávání | GladOffice",
-  "description": "Převeď YAML na JSON s vyřešenými kotvami a zachovaným pořadím klíčů. Zdarma v prohlížeči, bez nahrávání. Komentáře, data a vícedokumentové soubory.",
+  "description": "Převeďte YAML na JSON s vyřešenými kotvami a zachovaným pořadím klíčů. Zdarma v prohlížeči, bez nahrávání. Komentáře, data a vícedokumentové soubory.",
   "h1": "Převod YAML na JSON",
-  "lead": "Převeď konfigurační nebo datový soubor YAML na JSON pro API, skript nebo nástroj, který čte jen JSON.",
+  "lead": "Převeďte konfigurační nebo datový soubor YAML na JSON pro API, skript nebo nástroj, který čte jen JSON.",
   "app": "text",
   "why": {
     "h2": "Proč převádět YAML na JSON",
@@ -10,16 +10,16 @@
   },
   "steps": [
     {
-      "title": "Otevři soubor YAML",
-      "text": "Na této stránce stiskni **Otevřít Kód a text**, zvol Soubor › Otevřít… a vyber soubor `.yaml` nebo `.yml`, nebo ho přetáhni do okna."
+      "title": "Otevřete soubor YAML",
+      "text": "Na této stránce stiskněte **Otevřít Kód a text**, zvolte Soubor › Otevřít… a vyberte soubor `.yaml` nebo `.yml`, nebo ho přetáhněte do okna."
     },
     {
-      "title": "Ulož jako JSON",
-      "text": "Zvol Soubor › Uložit jako… a v seznamu Uložit jako typ vyber **JSON (.json)**."
+      "title": "Uložte jako JSON",
+      "text": "Zvolte Soubor › Uložit jako… a v seznamu Uložit jako typ vyberte **JSON (.json)**."
     },
     {
-      "title": "Vyber místo uložení",
-      "text": "JSON se zapíše jako nový soubor; karta zůstane na tvém YAML."
+      "title": "Vyberte místo uložení",
+      "text": "JSON se zapíše jako nový soubor; karta zůstane na vašem YAML."
     }
   ],
   "kept": [
@@ -54,7 +54,7 @@
     {
       "h2": "Více dokumentů v jednom souboru",
       "paragraphs": [
-        "Manifesty Kubernetes často obsahují více dokumentů oddělených řádky `---`. JSON má jednu hodnotu na soubor, takže převod takový soubor odmítne místo zachování jediného dokumentu. Zkopíruj každý dokument do vlastního souboru a potom je převeď jednotlivě. Jediné `---` úplně na začátku souboru nevadí."
+        "Manifesty Kubernetes často obsahují více dokumentů oddělených řádky `---`. JSON má jednu hodnotu na soubor, takže převod takový soubor odmítne místo zachování jediného dokumentu. Zkopírujte každý dokument do vlastního souboru a potom je převeďte jednotlivě. Jediné `---` úplně na začátku souboru nevadí."
       ]
     }
   ],

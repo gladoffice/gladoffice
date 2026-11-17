@@ -34,16 +34,16 @@
       "h2": "Cara Kode & Teks menangani teks",
       "list": [
         {
-          "text": "Mendeteksi pengodean: UTF-8, UTF-16 dengan atau tanpa penanda urutan byte, lalu GBK, Big5, Shift-JIS, EUC-KR, atau Windows-1252. Bahasa antarmukamu menentukan pilihan jika dua pengodean sama cocoknya."
+          "text": "Mendeteksi pengodean: UTF-8, UTF-16 dengan atau tanpa penanda urutan byte, lalu GBK, Big5, Shift-JIS, EUC-KR, atau Windows-1252. Bahasa antarmuka Anda menentukan pilihan jika dua pengodean sama cocoknya."
         },
         {
           "text": "Menampilkan pengodean dan akhir baris di bilah status. Klik pengodean untuk membuka ulang dengan pengodean lain atau memilih pengodean saat Simpan; klik LF atau CRLF untuk mengonversi semua akhir baris."
         },
         {
-          "text": "Berkas berpengodean lama, atau UTF-16 tanpa penanda urutan byte, disimpan sebagai UTF-8 kecuali kamu memilih pengodean asli pada Simpan dengan pengodean. UTF-8 dan UTF-16 dengan penanda urutan byte mempertahankannya; berkas yang tidak diedit disimpan kembali persis byte demi byte."
+          "text": "Berkas berpengodean lama, atau UTF-16 tanpa penanda urutan byte, disimpan sebagai UTF-8 kecuali Anda memilih pengodean asli pada Simpan dengan pengodean. UTF-8 dan UTF-16 dengan penanda urutan byte mempertahankannya; berkas yang tidak diedit disimpan kembali persis byte demi byte."
         },
         {
-          "text": "Menawarkan Cari dan Ganti, Bungkus baris, Periksa ejaan, serta Berkas › Cetak."
+          "text": "Menawarkan Cari dan Ganti, Bungkus baris, Periksa ejaan, serta File › Cetak…."
         },
         {
           "text": "Dokumen teks baru bernama `Untitled.txt`. Jika baris pertamanya judul Markdown, berkas dinamai berdasarkan judul dan menjadi `.md`."
@@ -53,7 +53,7 @@
     {
       "h2": "Membuat teks dari aplikasi lain",
       "paragraphs": [
-        "[Aplikasi Dokumen](apps/doc) menyimpan dokumen apa pun sebagai `.txt` melalui Berkas › Simpan Sebagai…; pemformatan, gambar, dan tata letak dibuang, dan sel tabel dipisahkan tab. [Aplikasi PDF](apps/pdf) menulis teks PDF ke `.txt` dari tab Konversi."
+        "[Aplikasi Dokumen](apps/doc) menyimpan dokumen apa pun sebagai `.txt` melalui File › Simpan Sebagai…; pemformatan, gambar, dan tata letak dibuang, dan sel tabel dipisahkan tab. [Aplikasi PDF](apps/pdf) menulis teks PDF ke `.txt` dari tab Konversi."
       ]
     }
   ],
@@ -64,7 +64,7 @@
     },
     {
       "app": "doc",
-      "text": "Melalui Berkas › Buka dengan › Dokumen: setiap baris menjadi paragraf; Simpan menulis teks biasa kembali dalam pengodean dan akhir baris asli. Pemformatan tidak dapat disimpan dalam `.txt`; Berkas › Simpan Sebagai… dapat menulis `.docx`."
+      "text": "Melalui File › Buka dengan › Dokumen: setiap baris menjadi paragraf; Simpan menulis teks biasa kembali dalam pengodean dan akhir baris asli. Pemformatan tidak dapat disimpan dalam `.txt`; File › Simpan Sebagai… dapat menulis `.docx`."
     }
   ],
   "compare": {
@@ -117,7 +117,7 @@
   ],
   "faq": [
     {
-      "q": "Bisakah aku mengganti .txt menjadi ekstensi lain?",
+      "q": "Bisakah saya mengganti .txt menjadi ekstensi lain?",
       "a": "Bisa. Teks biasa dapat disimpan dengan nama apa pun, misalnya `notes.md` atau `data.csv`; Kode & Teks menyesuaikan pewarnaan sintaks dan pratinjau dengan jenis baru."
     }
   ]

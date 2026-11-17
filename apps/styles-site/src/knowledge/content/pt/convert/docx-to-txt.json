@@ -15,7 +15,7 @@
     },
     {
       "title": "Salve como Texto simples",
-      "text": "Escolha Arquivo › Salvar como…. Em **Tipo**, selecione Texto simples (.txt). A caixa de diálogo avisa que apenas o texto e a estrutura básica são preservados."
+      "text": "Escolha Arquivo › Salvar Como… e, em **Salvar como tipo**, selecione Texto Sem Formatação (.txt). A caixa de diálogo avisa que apenas o texto e a estrutura básica são preservados."
     },
     {
       "title": "Escolha onde salvar",

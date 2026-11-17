@@ -17,7 +17,7 @@
     },
     {
       "label": "Nieuw document",
-      "text": "Geen. De app DjVu & XPS opent een bestand; de koppeling vraagt je erom"
+      "text": "Geen. De app DjVu en XPS opent een bestand; de koppeling vraagt je erom"
     }
   ],
   "features": [
@@ -33,8 +33,8 @@
     },
     {
       "glyph": "zoom-in",
-      "title": "Zoomen en Aan breedte aanpassen",
-      "text": "Pagina's openen met **Aan breedte aanpassen** en volgen de tabbladbreedte. Zoom in en uit met de knoppen of Ctrl/⌘ + en −."
+      "title": "Zoomen en Aanpassen aan breedte",
+      "text": "Pagina's openen met **Aanpassen aan breedte** en volgen de tabbladbreedte. Zoom in en uit met de knoppen of Ctrl/⌘ + en −."
     },
     {
       "glyph": "book-copy",
@@ -49,12 +49,12 @@
     {
       "glyph": "file-output",
       "title": "Opslaan als PDF",
-      "text": "Bestand › Opslaan als › PDF schrijft elke pagina als afbeelding: XPS op 150 dpi, DjVu op de eigen resolutie tot 300 dpi. Foto's worden als JPEG bewaard en pagina's met twee kleuren, zoals tekst en lijntekeningen, als PNG."
+      "text": "Bestand › Opslaan als… › PDF schrijft elke pagina als afbeelding: XPS op 150 dpi, DjVu op de eigen resolutie tot 300 dpi. Foto's worden als JPEG bewaard en pagina's met twee kleuren, zoals tekst en lijntekeningen, als PNG."
     },
     {
       "glyph": "image",
       "title": "Een pagina opslaan als PNG",
-      "text": "Bestand › Opslaan als › PNG slaat de huidige pagina op als afbeelding."
+      "text": "Bestand › Opslaan als… › PNG slaat de huidige pagina op als afbeelding."
     }
   ],
   "sections": [

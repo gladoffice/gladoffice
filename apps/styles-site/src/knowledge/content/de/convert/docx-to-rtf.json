@@ -1,8 +1,8 @@
 {
   "title": "Word-DOCX gratis online in RTF (Rich Text) | GladOffice",
-  "description": "Speichere Word DOCX als Rich Text Format für ältere Programme, WordPad oder Systeme, die nur RTF annehmen. Im Browser, ohne Upload und Konto.",
+  "description": "Speichern Sie Word DOCX als Rich Text Format für ältere Programme, WordPad oder Systeme, die nur RTF annehmen. Im Browser, ohne Upload und Konto.",
   "h1": "DOCX in RTF umwandeln",
-  "lead": "Speichere ein Word-Dokument als Rich Text Format, das fast jede Textverarbeitung und viele ältere Systeme akzeptieren.",
+  "lead": "Speichern Sie ein Word-Dokument als Rich Text Format, das fast jede Textverarbeitung und viele ältere Systeme akzeptieren.",
   "app": "doc",
   "why": {
     "h2": "Warum DOCX in RTF umwandeln",
@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Word-Datei öffnen",
-      "text": "Klicke hier auf **Dokument öffnen**, wähle Datei › Öffnen… oder ziehe die `.docx`-Datei auf das Fenster."
+      "text": "Klicken Sie hier auf **Dokument öffnen**, wählen Sie Datei › Öffnen… oder ziehen Sie die `.docx`-Datei auf das Fenster."
     },
     {
       "title": "Als Rich Text Format speichern",
-      "text": "Wähle Datei › Speichern unter…, unter **Dateityp** Rich Text Format (.rtf) und den Speicherort. Beim ersten Mal lädt der Dokumentkonverter etwa 35 MB herunter. RTF erscheint nur, wenn der Konverter in deinem Browser laufen kann."
+      "text": "Wählen Sie Datei › Speichern unter…, unter **Dateityp** Rich Text Format (.rtf) und den Speicherort. Beim ersten Mal lädt der Dokumentkonverter etwa 35 MB herunter. RTF erscheint nur, wenn der Konverter in Ihrem Browser laufen kann."
     }
   ],
   "kept": [
@@ -47,14 +47,14 @@
     {
       "h2": "RTF oder Klartext",
       "paragraphs": [
-        "Braucht das andere Programm nur die Wörter, erzeugt [DOCX in TXT](convert/docx-to-txt) eine kleinere Datei ohne Konverter. Wähle RTF, wenn Schriften, Fettdruck und Tabellen erhalten bleiben müssen."
+        "Braucht das andere Programm nur die Wörter, erzeugt [DOCX in TXT](convert/docx-to-txt) eine kleinere Datei ohne Konverter. Wählen Sie RTF, wenn Schriften, Fettdruck und Tabellen erhalten bleiben müssen."
       ]
     }
   ],
   "faq": [
     {
       "q": "Schreibt Speichern nach der Umwandlung weiterhin RTF?",
-      "a": "Ja. Nach Speichern unter bearbeitet der Tab die RTF-Datei; jedes Speichern schreibt sie erneut über den Konverter."
+      "a": "Ja. Nach Speichern unter… bearbeitet der Tab die RTF-Datei; jedes Speichern schreibt sie erneut über den Konverter."
     }
   ],
   "related": [

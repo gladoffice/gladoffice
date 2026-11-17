@@ -15,11 +15,11 @@
     },
     {
       "title": "Marca una parte si quieres",
-      "text": "Pulsa **Establecer inicio** y **Establecer fin** para conservar solo una parte. Los vídeos más cortos se codifican antes."
+      "text": "Pulsa **Fijar inicio** y **Fijar fin** para conservar solo una parte. Los vídeos más cortos se codifican antes."
     },
     {
       "title": "Guarda como WebM",
-      "text": "Elige Archivo › Guardar como, selecciona **Vídeo WebM (.webm)** en Tipo y elige dónde guardarlo."
+      "text": "Elige Archivo › Guardar como…, selecciona **Vídeo WebM (.webm)** en Guardar como tipo y elige dónde guardarlo."
     }
   ],
   "kept": [

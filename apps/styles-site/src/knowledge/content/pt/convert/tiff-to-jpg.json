@@ -15,7 +15,7 @@
     },
     {
       "title": "Salve como JPEG",
-      "text": "Escolha Arquivo › Salvar como… e selecione **Imagem JPEG (.jpg)** em **Tipo**. A caixa de diálogo **Qualidade** mostra um controle de 1 a 100, inicialmente em 90, com o tamanho do arquivo gerado. Pressione **OK** e escolha onde salvar."
+      "text": "Escolha Arquivo › Salvar Como… e selecione **Imagem JPEG (.jpg)** em **Salvar como tipo**. A caixa de diálogo **Qualidade** mostra um controle de 1 a 100, inicialmente em 90, com o tamanho do arquivo gerado. Pressione **OK** e escolha onde salvar."
     }
   ],
   "kept": [
@@ -53,7 +53,7 @@
     {
       "h2": "Documentos digitalizados com muitas páginas",
       "paragraphs": [
-        "O app Imagem abre uma página de um TIFF de várias páginas. O app PDF também aceita TIFFs em Página inicial › Combinar arquivos e cria uma página PDF de cada um, mas também usa apenas a maior página de um arquivo."
+        "O app Imagem abre uma página de um TIFF de várias páginas. O app PDF também aceita TIFFs em Página Inicial › Combinar e cria uma página PDF de cada um, mas também usa apenas a maior página de um arquivo."
       ]
     }
   ],

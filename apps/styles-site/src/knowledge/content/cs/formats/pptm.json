@@ -1,9 +1,9 @@
 {
-  "title": "Soubor PPTM: otevři a uprav PowerPoint s makry | GladOffice",
-  "description": "PPTM je prezentace PowerPoint, která může obsahovat makra VBA. Zjisti, co obsahuje, a otevři, uprav a ulož PPTM zdarma v prohlížeči se zachováním typu.",
+  "title": "Soubor PPTM: otevřete a upravte PowerPoint s makry | GladOffice",
+  "description": "PPTM je prezentace PowerPoint, která může obsahovat makra VBA. Zjistěte, co obsahuje, a otevřete, upravte a uložte PPTM zdarma v prohlížeči se zachováním typu.",
   "h1": "PPTM",
   "name": "Prezentace PowerPoint s podporou maker",
-  "lead": "Soubor PPTM je PPTX, který může obsahovat i makra VBA. PowerPoint používá zvláštní příponu, abys viděl, že prezentace obsahuje kód.",
+  "lead": "Soubor PPTM je PPTX, který může obsahovat i makra VBA. PowerPoint používá zvláštní příponu, abyste viděli, že prezentace obsahuje kód.",
   "facts": [
     {
       "label": "Přípona",
@@ -83,7 +83,7 @@
     },
     {
       "q": "Je soubor PPTM nebezpečný?",
-      "a": "Makra jsou programy, proto v PowerPointu otevírej PPTM jen od někoho, komu důvěřuješ, a na dotaz PowerPointu ponech makra vypnutá. Zobrazení v GladOffice žádná makra nespouští."
+      "a": "Makra jsou programy, proto v PowerPointu otevírejte PPTM jen od někoho, komu důvěřujete, a na dotaz PowerPointu ponechte makra vypnutá. Zobrazení v GladOffice žádná makra nespouští."
     }
   ],
   "related": [

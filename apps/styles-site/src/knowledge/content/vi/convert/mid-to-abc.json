@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Mở MIDI",
-      "text": "Bấm **Mở Âm nhạc & Bản nhạc** trên trang này, rồi chọn Tệp › Mở… và chọn `.mid` hoặc `.midi`. Nốt hiện trên khuông, mỗi rãnh và kênh một khuông."
+      "text": "Bấm **Mở Âm nhạc và bản nhạc** trên trang này, rồi chọn Tệp › Mở… và chọn `.mid` hoặc `.midi`. Nốt hiện trên khuông, mỗi rãnh và kênh một khuông."
     },
     {
       "title": "Chỉnh lại",
-      "text": "Đọc **Báo cáo chuyển đổi**. Đặt giọng trong **Thiết lập bài nhạc** nếu tệp chưa có, sửa nốt trên khuông."
+      "text": "Đọc **Báo cáo chuyển đổi**. Đặt giọng trong **Cài đặt bài hát** nếu tệp chưa có, sửa nốt trên khuông."
     },
     {
       "title": "Xuất ABC",

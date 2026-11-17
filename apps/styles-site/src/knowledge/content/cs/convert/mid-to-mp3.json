@@ -1,6 +1,6 @@
 {
   "title": "MIDI na MP3 zdarma, bez nahrávání | GladOffice",
-  "description": "Převeď .mid na MP3 pro přehrávání kdekoli. GladOffice vykreslí noty vlastními nástroji na tvém zařízení. Zdarma, bez nahrávání a účtu.",
+  "description": "Převeďte .mid na MP3 pro přehrávání kdekoli. GladOffice vykreslí noty vlastními nástroji na vašem zařízení. Zdarma, bez nahrávání a účtu.",
   "h1": "Převod MIDI na MP3",
   "lead": "Soubor MIDI obsahuje noty, ne zvuk, takže k přehrávání potřebuje nástroje. GladOffice přehraje noty vlastním syntezátorem a uloží výsledek jako MP3.",
   "app": "music",
@@ -10,16 +10,16 @@
   },
   "steps": [
     {
-      "title": "Otevři soubor MIDI",
-      "text": "Na této stránce stiskni **Otevřít Hudbu a noty**, zvol Soubor › Otevřít… a vyber soubor `.mid` nebo `.midi`. Noty se zobrazí v osnovách a **Zpráva o převodu** vypíše vše, co se posunulo nebo vynechalo."
+      "title": "Otevřete soubor MIDI",
+      "text": "Na této stránce stiskněte **Otevřít Hudbu a noty**, zvolte Soubor › Otevřít… a vyberte soubor `.mid` nebo `.midi`. Noty se zobrazí v osnovách a **Zpráva o převodu** vypíše vše, co se posunulo nebo vynechalo."
     },
     {
-      "title": "Poslechni a uprav",
-      "text": "Stiskni **Přehrát**. V **Nastavení skladby** můžeš pro stopu vybrat jiný nástroj a změnit jeho úroveň, panoramu a dozvuk."
+      "title": "Poslechněte a upravte",
+      "text": "Stiskněte **Přehrát**. V **Nastavení skladby** můžete pro stopu vybrat jiný nástroj a změnit jeho úroveň, panoramu a dozvuk."
     },
     {
-      "title": "Exportuj MP3",
-      "text": "Zvol Soubor › Exportovat › MP3…. Celá skladba se vykreslí a uloží pod názvem souboru s příponou `.mp3`."
+      "title": "Exportujte MP3",
+      "text": "Zvolte Soubor › Export › MP3…. Celá skladba se vykreslí a uloží pod názvem souboru s příponou `.mp3`."
     }
   ],
   "kept": [
@@ -57,7 +57,7 @@
     {
       "h2": "Odkud se bere zvuk",
       "paragraphs": [
-        "Pro přehrání tvého souboru se nestahuje žádné audio. Každý nástroj je hlas syntezátoru: některé jsou modelované ručně a koncertní křídlo i řada akustických nástrojů se rekonstruují z kompaktních modelů analyzovaných nahrávek. Tyto nahrávky jsou volným dílem nebo bez omezení, například University of Iowa Musical Instrument Samples.",
+        "Pro přehrání vašeho souboru se nestahuje žádné audio. Každý nástroj je hlas syntezátoru: některé jsou modelované ručně a koncertní křídlo i řada akustických nástrojů se rekonstruují z kompaktních modelů analyzovaných nahrávek. Tyto nahrávky jsou volným dílem nebo bez omezení, například University of Iowa Musical Instrument Samples.",
         "Stejný soubor vytvoří pokaždé stejný zvuk na libovolném zařízení."
       ]
     }

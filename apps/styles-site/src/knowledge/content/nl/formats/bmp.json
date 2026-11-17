@@ -37,7 +37,7 @@
     {
       "h2": "Wat de Afbeelding-app met BMP doet",
       "paragraphs": [
-        "De Afbeelding-app opent BMP met de eigen decoder van de browser, die elke actuele browser heeft, en je kunt het als elke andere afbeelding bewerken. Opslaan schrijft opnieuw BMP en Bestand › Opslaan als biedt **BMP-afbeelding (.bmp)** aan voor elke afbeelding: zie [PNG naar BMP](convert/png-to-bmp) en [JPG naar BMP](convert/jpg-to-bmp).",
+        "De Afbeelding-app opent BMP met de eigen decoder van de browser, die elke actuele browser heeft, en je kunt het als elke andere afbeelding bewerken. Opslaan schrijft opnieuw BMP en Bestand › Opslaan als… biedt **BMP-afbeelding (.bmp)** aan voor elke afbeelding: zie [PNG naar BMP](convert/png-to-bmp) en [JPG naar BMP](convert/jpg-to-bmp).",
         "De BMP die de Afbeelding-app schrijft is 32-bits met een alfakanaal en ongecomprimeerd, dus transparantie en elke pixel blijven behouden, maar het bestand is groot. Sla op als PNG voor dezelfde pixels in een veel kleiner bestand."
       ]
     }

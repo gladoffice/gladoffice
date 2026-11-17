@@ -15,7 +15,7 @@
     },
     {
       "title": "Zapisz jako XLSX",
-      "text": "Wybierz Plik › Zapisz jako, **Skoroszyt programu Excel (.xlsx)** i miejsce zapisu. Moduł zapisu wczytuje się dopiero teraz."
+      "text": "Wybierz Plik › Zapisz jako…, **Skoroszyt programu Excel (.xlsx)** i miejsce zapisu. Moduł zapisu wczytuje się dopiero teraz."
     }
   ],
   "kept": [
@@ -48,7 +48,7 @@
   ],
   "faq": [
     {
-      "q": "Czy mogę sortować wydarzenia po dacie w Excel?",
+      "q": "Czy mogę sortować wydarzenia po dacie w programie Excel?",
       "a": "Tak. Daty są tekstem `YYYY-MM-DD HH:mm`, który sortuje się chronologicznie jako zwykły tekst. Do obliczeń najpierw skonwertuj kolumnę na daty."
     }
   ],

@@ -10,8 +10,8 @@
   },
   "steps": [
     {
-      "title": "Buka Gabungkan fail",
-      "text": "Tekan **Buka PDF** pada halaman ini, kemudian pilih Utama › Gabungkan fail. Dialog Gabungkan fail menjadi PDF dibuka. Buang PDF terbuka daripada senarai jika tidak dikehendaki."
+      "title": "Buka Gabung fail",
+      "text": "Tekan **Buka PDF** pada halaman ini, kemudian pilih Laman Utama › Gabung fail. Dialog Gabungkan fail menjadi PDF dibuka. Buang PDF terbuka daripada senarai jika tidak dikehendaki."
     },
     {
       "title": "Tambah fail WebP",
@@ -19,7 +19,7 @@
     },
     {
       "title": "Pilih saiz halaman",
-      "text": "Di bawah Imej, pilih **Muatkan imej**, **A4** atau **Letter**."
+      "text": "Di bawah Imej, pilih **Muatkan pada imej**, **A4** atau **Letter**."
     },
     {
       "title": "Cipta dan simpan",
@@ -45,7 +45,7 @@
       "text": "WebP berkehilangan mengekalkan sedikit kabur yang sedia ada; penukaran tidak boleh mengembalikan butiran."
     },
     {
-      "text": "Dengan **Muatkan imej**, saiz halaman dikira pada 96 piksel setiap inci."
+      "text": "Dengan **Muatkan pada imej**, saiz halaman dikira pada 96 piksel setiap inci."
     }
   ],
   "faq": [
@@ -55,7 +55,7 @@
     },
     {
       "q": "Bolehkah saya mencampurkan WebP, JPG dan PNG dalam satu PDF?",
-      "a": "Ya. Dialog Gabungkan fail menerima imej PNG, JPEG, GIF, BMP dan WebP bersama-sama, serta PDF dan fail Office."
+      "a": "Ya. Dialog Gabung fail menerima imej PNG, JPEG, GIF, BMP dan WebP bersama-sama, serta PDF dan fail Office."
     }
   ],
   "related": [

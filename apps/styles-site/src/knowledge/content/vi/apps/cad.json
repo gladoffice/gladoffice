@@ -23,7 +23,7 @@
     {
       "glyph": "move",
       "title": "Thu phóng và di chuyển",
-      "text": "Con lăn và thao tác chụm ngón tay thu phóng quanh con trỏ, kéo để di chuyển, còn **Vừa khung** hoặc phím `0` hiển thị lại toàn bộ bản vẽ."
+      "text": "Con lăn và thao tác chụm ngón tay thu phóng quanh con trỏ, kéo để di chuyển, còn **Vừa khít** hoặc phím `0` hiển thị lại toàn bộ bản vẽ."
     },
     {
       "glyph": "layers",
@@ -52,8 +52,8 @@
     },
     {
       "glyph": "file-output",
-      "title": "Lưu thành SVG, PNG hoặc PDF",
-      "text": "Lưu thành ghi các lớp đang hiển thị trên nền bạn chọn, với màu đường thật. PDF là một trang vectơ khổ A3. PNG có cạnh dài 4096 px."
+      "title": "Lưu dưới dạng SVG, PNG hoặc PDF",
+      "text": "Lưu dưới dạng ghi các lớp đang hiển thị trên nền bạn chọn, với màu đường thật. PDF là một trang vectơ khổ A3. PNG có cạnh dài 4096 px."
     }
   ],
   "sections": [
@@ -82,7 +82,7 @@
     },
     {
       "q": "Vì sao PDF của tôi thiếu một số văn bản?",
-      "a": "PDF ghi văn bản bằng Helvetica, chỉ có các ký tự Tây Âu. Văn bản khác bị bỏ khỏi PDF và có thông báo cho biết. Lưu thành SVG hoặc PNG để giữ lại."
+      "a": "PDF ghi văn bản bằng Helvetica, chỉ có các ký tự Tây Âu. Văn bản khác bị bỏ khỏi PDF và có thông báo cho biết. Lưu dưới dạng SVG hoặc PNG để giữ lại."
     },
     {
       "q": "Vì sao bản vẽ báo quá lớn để hiển thị?",

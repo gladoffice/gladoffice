@@ -15,7 +15,7 @@
     },
     {
       "title": "Enregistrez en GLB",
-      "text": "Choisissez Fichier › Enregistrer sous, sélectionnez **Modèle 3D glTF binaire (.glb)** dans Type, puis choisissez où l’enregistrer. L’onglet reste sur votre STL."
+      "text": "Choisissez Fichier › Enregistrer sous…, sélectionnez **Modèle 3D glTF binaire (.glb)** dans Type de fichier, puis choisissez où l’enregistrer. L’onglet reste sur votre STL."
     }
   ],
   "kept": [

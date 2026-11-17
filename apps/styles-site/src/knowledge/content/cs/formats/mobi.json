@@ -1,6 +1,6 @@
 {
   "title": "Soubor MOBI: co to je, otevření a převod | GladOffice",
-  "description": "MOBI je starší formát e-knih Kindle od Mobipocket. Čti MOBI v prohlížeči a převáděj je na EPUB, AZW3, PDF či Word. Zdarma, bez nahrávání.",
+  "description": "MOBI je starší formát e-knih Kindle od Mobipocket. Čtěte MOBI v prohlížeči a převádějte je na EPUB, AZW3, PDF či Word. Zdarma, bez nahrávání.",
   "h1": "MOBI",
   "name": "E-kniha Mobipocket",
   "lead": "MOBI je formát e-knih Mobipocket, který Amazon koupil a použil pro první Kindly. Mnoho bezplatných a starších knih Kindle je stále v souborech MOBI.",
@@ -44,14 +44,14 @@
           "text": "Odmítá knihy s DRM: MOBI, jehož typ šifrování není 0, zobrazí „Tato kniha je chráněna (DRM) a nelze ji otevřít“."
         },
         {
-          "text": "Ukládá knihu jako EPUB, AZW3, PDF nebo DOCX přes Soubor › Uložit jako. MOBI nezapisuje."
+          "text": "Ukládá knihu jako EPUB, AZW3, PDF nebo DOCX přes Soubor › Uložit jako…. MOBI nezapisuje."
         }
       ]
     },
     {
       "h2": "MOBI a Kindle dnes",
       "paragraphs": [
-        "Zařízení Kindle stále otevírají soubory MOBI zkopírované kabelem. Pro Kindle [převeď MOBI na AZW3](convert/mobi-to-azw3), který zachová více rozložení; pro ostatní čtečky [převeď MOBI na EPUB](convert/mobi-to-epub)."
+        "Zařízení Kindle stále otevírají soubory MOBI zkopírované kabelem. Pro Kindle [převeďte MOBI na AZW3](convert/mobi-to-azw3), který zachová více rozložení; pro ostatní čtečky [převeďte MOBI na EPUB](convert/mobi-to-epub)."
       ]
     }
   ],

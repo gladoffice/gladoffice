@@ -38,7 +38,7 @@
       "h2": "Cara Kode & Teks menangani HTML",
       "list": [
         {
-          "text": "Mewarnai tag, atribut, serta CSS dan JavaScript dalam halaman, dan menampilkan hasil render di samping sumber saat kamu mengetik."
+          "text": "Mewarnai tag, atribut, serta CSS dan JavaScript dalam halaman, dan menampilkan hasil render di samping sumber saat Anda mengetik."
         },
         {
           "text": "Tidak pernah menjalankan skrip halaman. Skrip, bingkai, formulir, penyegaran `meta`, serta gambar, gaya, atau font dari situs lain dihapus sebelum pratinjau digambar; pemberitahuan menyebut jika ada yang dihilangkan."
@@ -47,17 +47,17 @@
           "text": "Tautan dalam pratinjau tidak terbuka. Tautan ke tempat dalam halaman yang sama (`#…`) tetap menggulir."
         },
         {
-          "text": "Berkas › Ekspor sebagai Word… mengonversi tata letak halaman menjadi `.docx`: judul, paragraf, daftar, dan tabel menjadi konten Word, sedangkan hal yang tidak didukung Word, seperti gradasi, menjadi gambar."
+          "text": "File › Ekspor sebagai Word… mengonversi tata letak halaman menjadi `.docx`: judul, paragraf, daftar, dan tabel menjadi konten Word, sedangkan hal yang tidak didukung Word, seperti gradasi, menjadi gambar."
         },
         {
-          "text": "Berkas › Cetak mencetak halaman hasil render; dialog cetak browser dapat menyimpannya sebagai PDF."
+          "text": "File › Cetak… mencetak halaman hasil render; dialog cetak browser dapat menyimpannya sebagai PDF."
         }
       ]
     },
     {
       "h2": "Penggunaan HTML lain di GladOffice",
       "paragraphs": [
-        "[Aplikasi Dokumen](apps/doc) membuka HTML melalui Berkas › Buka dengan › Dokumen. Struktur halaman (judul, paragraf, daftar, tabel, dan gambar tertanam) dipertahankan, sedangkan gaya dan skrip dihilangkan; penyimpanan menulis halaman HTML sederhana. [Aplikasi PDF](apps/pdf) menambahkan HTML ke PDF, ditata menjadi halaman tanpa menjalankan skrip. Aplikasi [Situs Web & Aplikasi](apps/site) mengekspor desainmu sebagai situs HTML."
+        "[Aplikasi Dokumen](apps/doc) membuka HTML melalui File › Buka dengan › Dokumen. Struktur halaman (judul, paragraf, daftar, tabel, dan gambar tertanam) dipertahankan, sedangkan gaya dan skrip dihilangkan; penyimpanan menulis halaman HTML sederhana. [Aplikasi PDF](apps/pdf) menambahkan HTML ke PDF, ditata menjadi halaman tanpa menjalankan skrip. Aplikasi [Situs Web & Aplikasi](apps/site) mengekspor desain Anda sebagai situs HTML."
       ]
     }
   ],
@@ -68,7 +68,7 @@
     },
     {
       "app": "doc",
-      "text": "Melalui Berkas › Buka dengan › Dokumen: mengubah struktur halaman menjadi dokumen yang dapat diedit dan menyimpannya sebagai HTML sederhana."
+      "text": "Melalui File › Buka dengan › Dokumen: mengubah struktur halaman menjadi dokumen yang dapat diedit dan menyimpannya sebagai HTML sederhana."
     }
   ],
   "compare": {

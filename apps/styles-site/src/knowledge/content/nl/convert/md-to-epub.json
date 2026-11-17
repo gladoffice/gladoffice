@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Open je Markdown-bestand",
-      "text": "Druk op **Code & tekst openen** op deze pagina en open je `.md` via Bestand › Openen… of sleep het naar het venster."
+      "text": "Druk op **Code en tekst openen** op deze pagina en open je `.md` via Bestand › Openen… of sleep het naar het venster."
     },
     {
       "title": "Controleer de koppen",
@@ -19,7 +19,7 @@
     },
     {
       "title": "Exporteren als EPUB",
-      "text": "Kies Bestand › Als EPUB exporteren."
+      "text": "Kies Bestand › Exporteren als EPUB."
     },
     {
       "title": "Kies waar je het opslaat",
@@ -68,7 +68,7 @@
   ],
   "faq": [
     {
-      "q": "Waarom staat Als EPUB exporteren niet in mijn menu Bestand?",
+      "q": "Waarom staat Exporteren als EPUB niet in mijn menu Bestand?",
       "a": "Het verschijnt alleen voor Markdown-bestanden (`.md` of `.markdown`). Gebruik voor een `.txt` met Markdown eerst Bestand › Opslaan als… met een `.md`-naam."
     }
   ],

@@ -15,7 +15,7 @@
     },
     {
       "title": "Salve como Markdown",
-      "text": "Escolha Arquivo › Salvar como…. Em **Tipo**, selecione Markdown (.md). A caixa de diálogo avisa que o formato preserva apenas o texto e a estrutura básica."
+      "text": "Escolha Arquivo › Salvar Como… e, em **Salvar como tipo**, selecione Markdown (.md). A caixa de diálogo avisa que o formato preserva apenas o texto e a estrutura básica."
     },
     {
       "title": "Leia os avisos",
@@ -54,7 +54,7 @@
     {
       "h2": "Continue trabalhando em Markdown",
       "paragraphs": [
-        "Após Salvar como, o app Documento continua editando o Markdown como um documento formatado, e cada Salvar grava Markdown. Para ver e editar o código-fonte, abra o arquivo em [Código e texto](apps/text)."
+        "Após Salvar Como, o app Documento continua editando o Markdown como um documento formatado, e cada Salvar grava Markdown. Para ver e editar o código-fonte, abra o arquivo em [Código e texto](apps/text)."
       ]
     }
   ],

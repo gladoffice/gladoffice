@@ -33,8 +33,8 @@
     {
       "h2": "Cara GladOffice membukanya",
       "paragraphs": [
-        "Aplikasi Musik & Partitur memeriksa arsip sebelum mengekstrak, sehingga ZIP rusak atau terlalu besar ditolak alih-alih memenuhi memori. Aplikasi kemudian membaca partitur yang disebut `container.xml` dan mengonversinya persis seperti `.musicxml`.",
-        "Aplikasi tidak menulis `.mxl`. Berkas › Ekspor › MusicXML… menulis `.musicxml` tanpa kompresi, yang juga dapat dibaca setiap program pendukung MXL."
+        "Aplikasi Musik & partitur memeriksa arsip sebelum mengekstrak, sehingga ZIP rusak atau terlalu besar ditolak alih-alih memenuhi memori. Aplikasi kemudian membaca partitur yang disebut `container.xml` dan mengonversinya persis seperti `.musicxml`.",
+        "Aplikasi tidak menulis `.mxl`. File › Ekspor › MusicXML… menulis `.musicxml` tanpa kompresi, yang juga dapat dibaca setiap program pendukung MXL."
       ]
     }
   ],

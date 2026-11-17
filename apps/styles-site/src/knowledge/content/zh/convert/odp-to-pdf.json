@@ -1,6 +1,6 @@
 {
   "title": "免费将ODP转为PDF，无需LibreOffice | GladOffice",
-  "description": "在浏览器中将OpenDocument ODP幻灯片转换为PDF，无需安装LibreOffice。免费，无需上传或账号。每张幻灯片一个PDF页面。",
+  "description": "在浏览器中将OpenDocument ODP幻灯片转换为PDF，无需安装LibreOffice。免费，无需上传或注册账号。每张幻灯片一个PDF页面。",
   "h1": "ODP转PDF",
   "lead": "无需安装软件，将LibreOffice Impress幻灯片制作成PDF。",
   "app": "slides",
@@ -38,7 +38,7 @@
       "text": "ODP在转换中会经过PowerPoint格式，转换器目前不会列出未保留的内容。"
     },
     {
-      "text": "App没有的字体会用相似字体绘制，并在导入详情中列出。"
+      "text": "应用没有的字体会用相似字体绘制，并在导入详情中列出。"
     },
     {
       "text": "PDF不含动画、切换效果和演讲者备注。"
@@ -59,7 +59,7 @@
     },
     {
       "q": "为什么打开失败并提示转换器问题？",
-      "a": "打开`.odp`需要办公转换器。如果它无法在浏览器或此网站运行，App会提示，且不会打开文件。"
+      "a": "打开`.odp`需要办公转换器。如果它无法在浏览器或此网站运行，应用会提示，且不会打开文件。"
     }
   ],
   "related": [

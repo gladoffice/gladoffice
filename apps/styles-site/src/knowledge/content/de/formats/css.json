@@ -1,6 +1,6 @@
 {
   "title": "CSS-Datei: Stylesheets verstehen und bearbeiten | GladOffice",
-  "description": "Eine .css-Datei legt Farben, Schriften und Layout von Webseiten fest. Öffne und bearbeite sie mit Syntaxhervorhebung im Browser, kostenlos und ohne Upload.",
+  "description": "Eine .css-Datei legt Farben, Schriften und Layout von Webseiten fest. Öffnen und bearbeiten Sie sie mit Syntaxhervorhebung im Browser, gratis und ohne Upload.",
   "h1": "CSS",
   "name": "Cascading Style Sheets",
   "lead": "CSS beschreibt das Aussehen einer Webseite: Farben, Schriften, Abstände und Layout. Eine `.css`-Datei enthält Regeln, die eine oder viele HTML-Seiten laden.",
@@ -47,7 +47,7 @@
           "text": "Eine `.css`-Datei hat keine eigene Vorschau. CSS innerhalb einer HTML-Datei erscheint in deren Seitenvorschau, ohne Schriften oder Bilder von anderen Websites."
         },
         {
-          "text": "Liest UTF-8 und UTF-16 sowie ältere Kodierungen und behält die LF- oder CRLF-Zeilenenden der Datei bei."
+          "text": "Liest UTF-8 und UTF-16 sowie ältere Codierungen und behält die LF- oder CRLF-Zeilenenden der Datei bei."
         }
       ]
     }
@@ -61,7 +61,7 @@
   "faq": [
     {
       "q": "Kann ich sehen, wie die Stile aussehen?",
-      "a": "Füge CSS in ein `<style>`-Element einer HTML-Datei ein oder öffne die HTML-Seite, die es verwendet: Code & Text zeigt HTML mit seinen eingebetteten Stilen in der Vorschau. Eine separate, über `<link>` referenzierte `.css`-Datei wird nicht geladen."
+      "a": "Fügen Sie CSS in ein `<style>`-Element einer HTML-Datei ein oder öffnen Sie die HTML-Seite, die es verwendet: Code & Text zeigt HTML mit seinen eingebetteten Stilen in der Vorschau. Eine separate, über `<link>` referenzierte `.css`-Datei wird nicht geladen."
     },
     {
       "q": "Warum fehlen Schriften und Hintergrundbilder meines CSS in der Vorschau?",

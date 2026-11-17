@@ -11,15 +11,15 @@
   "steps": [
     {
       "title": "Ouvrez votre PDF",
-      "text": "Appuyez sur **Ouvrir PDF** sur cette page, puis choisissez **Ouvrir PDF** ou déposez le `.pdf` dans la fenêtre."
+      "text": "Appuyez sur **Ouvrir PDF** sur cette page, puis choisissez **Ouvrir un PDF** ou déposez le `.pdf` dans la fenêtre."
     },
     {
-      "title": "Choisissez Convertir › Vers des images",
+      "title": "Choisissez Convertir › Vers images",
       "text": "La boîte Convertir en images s’ouvre."
     },
     {
       "title": "Choisissez JPEG, la résolution et les pages",
-      "text": "Choisissez **JPEG**, puis 72, 150 ou 300 dpi. Sous Pages, choisissez Toutes, Page actuelle, Sélection ou une Plage comme `1-3, 5`."
+      "text": "Choisissez **JPEG**, puis 72, 150 ou 300 dpi. Sous Pages, choisissez Toutes, Page active, Sélectionnées ou une Plage comme `1-3, 5`."
     },
     {
       "title": "Exportez",

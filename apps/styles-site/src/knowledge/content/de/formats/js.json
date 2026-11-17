@@ -1,6 +1,6 @@
 {
   "title": "JS-Datei: JavaScript verstehen und öffnen | GladOffice",
-  "description": "Eine .js-Datei enthält JavaScript-Quellcode. Lies und bearbeite ihn mit Hervorhebung im Browser, ohne Ausführung. Auch .mjs, .cjs und .jsx. Ohne Upload.",
+  "description": "Eine .js-Datei enthält JavaScript-Quellcode. Lesen und bearbeiten Sie ihn mit Hervorhebung im Browser, ohne Ausführung. Auch .mjs, .cjs und .jsx. Ohne Upload.",
   "h1": "JS",
   "name": "JavaScript",
   "lead": "JavaScript ist die Programmiersprache von Webseiten. Mit Node.js und ähnlichen Laufzeitumgebungen läuft es auch auf Servern und in Werkzeugen. Eine `.js`-Datei enthält den Quellcode als Text.",
@@ -31,7 +31,7 @@
       "h2": "Was eine JS-Datei ist",
       "paragraphs": [
         "Eine `.js`-Datei ist ein Skript. Ein Browser führt es aus, wenn eine Webseite es lädt; Node.js, Deno oder Bun führen es auf einem Computer aus. `.mjs` kennzeichnet eine Datei als ES-Modul, `.cjs` als CommonJS-Modul in Node.js. `.jsx` enthält JavaScript mit HTML-ähnlichen JSX-Tags, wie React-Komponenten sie verwenden.",
-        "Da ein Skript alles tun kann, was das ausführende Programm erlaubt, öffne eine erhaltene `.js`-Datei in einem Editor statt per Doppelklick. Unter Windows kann ein Doppelklick sie mit Windows Script Host ausführen."
+        "Da ein Skript alles tun kann, was das ausführende Programm erlaubt, öffnen Sie eine erhaltene `.js`-Datei in einem Editor statt per Doppelklick. Unter Windows kann ein Doppelklick sie mit Windows Script Host ausführen."
       ]
     },
     {
@@ -44,7 +44,7 @@
           "text": "Ordnet und schließt Klammern, rückt mit der Tabulatortaste ein und bietet Suchen und Ersetzen mit regulären Ausdrücken sowie Gehe zu Zeile."
         },
         {
-          "text": "Schaltet die Rechtschreibprüfung für Code aus; für Kommentare und Zeichenfolgen kannst du sie einschalten."
+          "text": "Schaltet die Rechtschreibprüfung für Code aus; für Kommentare und Zeichenfolgen können Sie sie einschalten."
         }
       ]
     }

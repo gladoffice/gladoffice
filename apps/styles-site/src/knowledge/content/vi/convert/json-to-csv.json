@@ -2,7 +2,7 @@
   "title": "Đổi JSON sang CSV miễn phí trong trình duyệt | GladOffice",
   "description": "Chuyển danh sách bản ghi JSON thành CSV với hàng tiêu đề gồm mọi khóa. Giá trị lồng nhau giữ dạng chữ JSON. Miễn phí, không tải lên hay tài khoản.",
   "h1": "Đổi JSON sang CSV",
-  "lead": "Chuyển mảng đối tượng JSON thành CSV cho bảng tính, cơ sở dữ liệu và công cụ gửi thư nhập.",
+  "lead": "Chuyển mảng đối tượng JSON thành tệp CSV có thể nhập vào bảng tính, cơ sở dữ liệu và công cụ gửi thư.",
   "app": "text",
   "why": {
     "h2": "Vì sao đổi JSON sang CSV",
@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Mở JSON",
-      "text": "Bấm **Mở Mã & Văn bản** trên trang này, rồi chọn Tệp › Mở… và chọn `.json`, hoặc thả vào cửa sổ."
+      "text": "Bấm **Mở Mã và văn bản** trên trang này, rồi chọn Tệp › Mở… và chọn `.json`, hoặc thả vào cửa sổ."
     },
     {
-      "title": "Lưu thành CSV",
-      "text": "Chọn Tệp › Lưu thành…, rồi **CSV, Giá trị phân tách bằng dấu phẩy (.csv)** trong Lưu dưới dạng."
+      "title": "Lưu dưới dạng CSV",
+      "text": "Chọn Tệp › Lưu dưới dạng…, rồi **CSV, giá trị phân tách bằng dấu phẩy (.csv)** trong Loại tệp."
     },
     {
       "title": "Chọn nơi lưu",
@@ -44,7 +44,7 @@
       "text": "Số, `true` và `false` thành văn bản thuần vì CSV không có kiểu dữ liệu."
     },
     {
-      "text": "Số nguyên dài hơn 15 hoặc 16 chữ số mất chữ số cuối vì JSON được đọc thành số JavaScript."
+      "text": "Số nguyên dài hơn 15 hoặc 16 chữ số bị mất các chữ số cuối vì JSON được đọc thành số JavaScript."
     },
     {
       "text": "Tệp là UTF-8 không dấu thứ tự byte, dùng dấu phẩy và kết thúc dòng LF."
@@ -55,7 +55,7 @@
       "h2": "JSON nào chuyển được",
       "paragraphs": [
         "JSON phải là danh sách bản ghi: mảng đối tượng, mảng các mảng hoặc đối tượng chỉ có một danh sách chứa bản ghi, như `{ \"total\": 2, \"rows\": [ … ] }`. Khi đó các giá trị khác của đối tượng bị bỏ.",
-        "Dạng khác, như một đối tượng hoặc danh sách giá trị thuần, không ghi gì. Thanh trạng thái báo `Không lưu thành CSV: CSV cần danh sách bản ghi (mảng đối tượng hoặc mảng các mảng).`"
+        "Dạng khác, như một đối tượng hoặc danh sách giá trị thuần, không ghi gì. Thanh trạng thái báo `Không lưu được dưới dạng CSV: CSV cần một danh sách bản ghi (mảng đối tượng hoặc mảng).`"
       ]
     },
     {

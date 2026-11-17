@@ -2,7 +2,7 @@
   "title": "Ubah IPYNB ke HTML gratis, tanpa Jupyter | GladOffice",
   "description": "Jadikan notebook Jupyter satu halaman HTML yang terbuka di browser apa pun, dengan grafik dan tabel di dalamnya. Tanpa Jupyter, Python, unggahan, atau akun.",
   "h1": "Ubah IPYNB ke HTML",
-  "lead": "Jadikan notebook Jupyter sebagai halaman web yang bisa dibuka siapa pun. Grafik disimpan di dalam halaman, sehingga berupa satu berkas yang bisa kamu kirim.",
+  "lead": "Jadikan notebook Jupyter sebagai halaman web yang bisa dibuka siapa pun. Grafik disimpan di dalam halaman, sehingga berupa satu berkas yang bisa Anda kirim.",
   "app": "notebook",
   "why": {
     "h2": "Mengapa mengubah notebook ke HTML",
@@ -10,12 +10,12 @@
   },
   "steps": [
     {
-      "title": "Pilih notebook kamu",
-      "text": "Tekan **Buka Notebook** di halaman ini, lalu pilih berkas `.ipynb`. Kamu juga bisa menjatuhkannya ke jendela GladOffice kapan saja."
+      "title": "Pilih notebook Anda",
+      "text": "Tekan **Buka Notebook** di halaman ini, lalu pilih berkas `.ipynb`. Anda juga bisa menjatuhkannya ke jendela GladOffice kapan saja."
     },
     {
       "title": "Simpan sebagai halaman web",
-      "text": "Pilih Berkas › Simpan Sebagai, lalu **Halaman Web (.html)** dalam daftar Simpan sebagai tipe."
+      "text": "Pilih File › Simpan Sebagai…, lalu **Halaman Web (.html)** dalam daftar Simpan sebagai jenis."
     },
     {
       "title": "Pilih lokasi penyimpanan",
@@ -53,7 +53,7 @@
       "text": "Rumus LaTeX tampil sebagai teks sumbernya."
     },
     {
-      "text": "Halaman memiliki tampilan terang sendiri, sama apa pun tema yang kamu pakai di GladOffice. Pada layar sempit, label berpindah ke atas kode."
+      "text": "Halaman memiliki tampilan terang sendiri, sama apa pun tema yang Anda pakai di GladOffice. Pada layar sempit, label berpindah ke atas kode."
     }
   ],
   "sections": [

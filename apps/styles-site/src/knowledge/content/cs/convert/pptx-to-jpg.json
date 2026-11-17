@@ -1,8 +1,8 @@
 {
   "title": "Snímky PowerPoint do JPG zdarma, bez nahrávání | GladOffice",
-  "description": "Ulož snímky PPTX jako JPG v prohlížeči. Menší než PNG, při 1×, 2× nebo 3× velikosti snímku. Zdarma, bez nahrávání a účtu. Postup a odpovědi.",
+  "description": "Uložte snímky PPTX jako JPG v prohlížeči. Menší než PNG, při 1×, 2× nebo 3× velikosti snímku. Zdarma, bez nahrávání a účtu. Postup a odpovědi.",
   "h1": "Převést snímky PowerPointu do JPG",
-  "lead": "Převeď snímky na JPG dostatečně malé pro e-mail nebo zveřejnění.",
+  "lead": "Převeďte snímky na JPG dostatečně malé pro e-mail nebo zveřejnění.",
   "app": "slides",
   "why": {
     "h2": "Proč uložit snímky jako JPG",
@@ -10,16 +10,16 @@
   },
   "steps": [
     {
-      "title": "Otevři prezentaci",
-      "text": "Na této stránce stiskni **Otevřít Prezentaci**, zvol Soubor › Otevřít a vyber prezentaci, potom klikni na požadovaný snímek v panelu snímků."
+      "title": "Otevřete prezentaci",
+      "text": "Na této stránce stiskněte **Otevřít Prezentaci**, zvolte Soubor › Otevřít… a vyberte prezentaci, potom klikněte na požadovaný snímek v panelu snímků."
     },
     {
-      "title": "Vyber JPG",
-      "text": "Zvol Soubor › Exportovat návrh a vyber **JPG**. Nastav Kvalitu na 1×, 2× nebo 3× a Stránky na **Aktuální stránka** nebo **Všechny**."
+      "title": "Vyberte JPG",
+      "text": "Zvolte Soubor › Exportovat návrh a vyberte **JPG**. Nastavte Kvalitu na 1×, 2× nebo 3× a Stránky na **Aktuální stránka** nebo **Vše**."
     },
     {
-      "title": "Exportuj",
-      "text": "Stiskni **Exportovat**. Jeden snímek vytvoří `.jpg`; všechny snímky vytvoří jeden ZIP s obrázky `.jpg`."
+      "title": "Exportujte",
+      "text": "Stiskněte **Exportovat**. Jeden snímek vytvoří `.jpg`; všechny snímky vytvoří jeden ZIP s obrázky `.jpg`."
     }
   ],
   "kept": [
@@ -41,7 +41,7 @@
       "text": "JPG nemá průhlednost. Vše, co snímek ponechává průhledné, se vyplní bílou."
     },
     {
-      "text": "Při volbě **Všechny** dostaneš snímky v jednom ZIP `deck-jpg.zip` obsahujícím `deck-01.jpg`, `deck-02.jpg` a tak dále."
+      "text": "Při volbě **Vše** dostanete snímky v jednom ZIP `deck-jpg.zip` obsahujícím `deck-01.jpg`, `deck-02.jpg` a tak dále."
     }
   ],
   "related": [
@@ -53,7 +53,7 @@
   ],
   "faq": [
     {
-      "q": "Můžu zvolit kvalitu JPG?",
+      "q": "Mohu zvolit kvalitu JPG?",
       "a": "Zatím ne. Kvalita je pevně nastavená na 0,92. Nastavení Kvalita v dialogu určuje velikost obrázku od 1× do 3×."
     }
   ]

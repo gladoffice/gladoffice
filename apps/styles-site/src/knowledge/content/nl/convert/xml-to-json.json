@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Je XML-bestand openen",
-      "text": "Druk op **Code & tekst openen** op deze pagina, kies vervolgens Bestand › Openen… en selecteer het `.xml`-bestand of sleep het op het venster."
+      "text": "Druk op **Code en tekst openen** op deze pagina, kies vervolgens Bestand › Openen… en selecteer het `.xml`-bestand of sleep het op het venster."
     },
     {
       "title": "Opslaan als JSON",

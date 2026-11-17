@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Ouvrez votre création",
-      "text": "Appuyez sur **Ouvrir Design** sur cette page, puis choisissez Fichier › Ouvrir et sélectionnez le fichier."
+      "text": "Appuyez sur **Ouvrir Design** sur cette page, puis choisissez Fichier › Ouvrir… et sélectionnez le fichier."
     },
     {
       "title": "Choisissez PDF",
-      "text": "Appuyez sur **Exporter**, puis choisissez **PDF**. Une création multipage exporte **Toutes** les pages, sauf si vous choisissez **Page actuelle**."
+      "text": "Appuyez sur **Exporter**, puis choisissez **PDF**. Pour une création multipage, Pages est réglé sur **Tout**, sauf si vous choisissez **Page actuelle**."
     },
     {
       "title": "Exportez",

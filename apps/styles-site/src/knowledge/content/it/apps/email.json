@@ -35,7 +35,7 @@
     {
       "glyph": "external-link",
       "title": "Link solo al clic",
-      "text": "I link web ed email nel corpo si aprono solo quando li fai clic, in una nuova scheda del browser."
+      "text": "I link web ed email nel corpo si aprono solo quando ci fai clic, in una nuova scheda del browser."
     },
     {
       "glyph": "paperclip",
@@ -60,7 +60,7 @@
     {
       "glyph": "file-output",
       "title": "Trasforma MSG in EML",
-      "text": "File › Salva con nome › Messaggio email (.eml) scrive un messaggio Outlook come file `.eml` standard con gli allegati."
+      "text": "File › Salva con nome › Messaggio di posta elettronica (.eml) scrive un messaggio Outlook come file `.eml` standard con gli allegati."
     }
   ],
   "sections": [

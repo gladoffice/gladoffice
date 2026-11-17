@@ -1,25 +1,25 @@
 {
   "title": "CSV na Excel XLSX zdarma, úvodní nuly zůstanou | GladOffice",
-  "description": "Převeď CSV na sešit Excel v prohlížeči. Zjistí oddělovač i znakovou sadu, zachová kódy s úvodními nulami a otevře milion řádků.",
+  "description": "Převeďte CSV na sešit Excel v prohlížeči. Zjistí oddělovač i znakovou sadu, zachová kódy s úvodními nulami a otevře milion řádků.",
   "h1": "Převod CSV na XLSX",
-  "lead": "Otevři CSV jako list, přidej vzorce, formátování a grafy a ulož jej jako sešit Excel.",
+  "lead": "Otevřete CSV jako list, přidejte vzorce, formátování a grafy a uložte jej jako sešit Excel.",
   "app": "sheet",
   "why": {
     "h2": "Proč převádět CSV na XLSX",
-    "text": "CSV obsahuje jen hodnoty. Jakmile přidáš vzorce, šířky sloupců, barvy, filtry, grafy či druhý list, potřebuješ formát sešitu. XLSX používá Excel a většina tabulkových programů."
+    "text": "CSV obsahuje jen hodnoty. Jakmile přidáte vzorce, šířky sloupců, barvy, filtry, grafy či druhý list, potřebujete formát sešitu. XLSX používá Excel a většina tabulkových programů."
   },
   "steps": [
     {
-      "title": "Otevři CSV",
-      "text": "Stiskni **Otevřít Tabulku** na této stránce, zvol Soubor › Otevřít… nebo přetáhni `.csv` do okna. Oddělovač a znaková sada se zjistí automaticky."
+      "title": "Otevřete CSV",
+      "text": "Stiskněte **Otevřít Tabulku** na této stránce, zvolte Soubor › Otevřít… nebo přetáhněte `.csv` do okna. Oddělovač a znaková sada se zjistí automaticky."
     },
     {
-      "title": "Zvol Uložit jako",
-      "text": "Zvol Soubor › Uložit jako…. V seznamu **Uložit jako typ** vyber Sešit Excel (.xlsx)."
+      "title": "Zvolte Uložit jako",
+      "text": "Zvolte Soubor › Uložit jako…. V seznamu **Uložit jako typ** vyberte Sešit Excelu (.xlsx)."
     },
     {
-      "title": "Ulož sešit",
-      "text": "Vyber místo uložení. Karta znovu otevře nový `.xlsx` a další ukládání směřuje tam."
+      "title": "Uložte sešit",
+      "text": "Vyberte místo uložení. Karta znovu otevře nový `.xlsx` a další ukládání směřuje tam."
     }
   ],
   "kept": [
@@ -52,10 +52,10 @@
   ],
   "sections": [
     {
-      "h2": "Když ukládáš CSV, které už obsahuje více",
+      "h2": "Když ukládáte CSV, které už obsahuje více",
       "paragraphs": [
-        "Pokud upravíš `.csv` a stiskneš Uložit, aplikace znovu zapíše CSV. Má-li list vzorce, formátování či další listy, nejprve se zeptá: **Uložit jako CSV** zachová jen hodnoty, **Uložit jako .xlsx** uloží sešit a znovu jej otevře na kartě.",
-        "Pokud vždy chceš CSV, zaškrtni v dialogu **Znovu se neptat**."
+        "Pokud upravíte `.csv` a stisknete Uložit, aplikace znovu zapíše CSV. Má-li list vzorce, formátování či další listy, nejprve se zeptá: **Uložit jako CSV** zachová jen hodnoty, **Uložit jako .xlsx** uloží sešit a znovu jej otevře na kartě.",
+        "Pokud vždy chcete CSV, zaškrtněte v dialogu **Znovu se neptat**."
       ]
     }
   ],
@@ -66,7 +66,7 @@
     },
     {
       "q": "Mohu místo toho přidat CSV do existujícího sešitu?",
-      "a": "Ano. V sešitu vyber buňku a zvol Data › Z textu/CSV. Importuje až 50 000 buněk na místo výběru."
+      "a": "Ano. V sešitu vyberte buňku a zvolte Data › Z textu/CSV. Importuje až 50 000 buněk na místo výběru."
     }
   ],
   "related": [

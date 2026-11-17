@@ -1,6 +1,6 @@
 {
   "title": "Convertir HEIC en JPG gratuitement, sans envoi | GladOffice",
-  "description": "Convertissez les photos HEIC d’iPhone en JPG sur votre appareil. Gratuit, sans compte. Résolution intégrale gardée. Étapes, navigateurs compatibles et réponses.",
+  "description": "Convertissez les photos HEIC d’iPhone en JPG sur votre appareil. Gratuit, sans envoi ni compte. Pleine résolution. Étapes et navigateurs compatibles.",
   "h1": "Convertir HEIC en JPG",
   "lead": "**Convertissez des images.** Transformez les photos d’iPhone en JPG lisibles partout : Windows, sites web, messageries et anciennes applications.",
   "app": "image",
@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Ouvrez votre photo HEIC",
-      "text": "Appuyez sur **Ouvrir Image** sur cette page, puis choisissez **Fichier › Ouvrir** ou déposez le `.heic` sur la page. Vous pouvez d’abord le tourner, le recadrer ou le retoucher."
+      "text": "Appuyez sur **Ouvrir Image** sur cette page, puis choisissez **Fichier › Ouvrir…** ou déposez le `.heic` sur la page. Vous pouvez d’abord le tourner, le recadrer ou le retoucher."
     },
     {
       "title": "Enregistrez au format JPEG",
-      "text": "Choisissez **Fichier › Enregistrer sous…**, puis **Image JPEG (.jpg)** dans **Type**. La boîte **Qualité** affiche un curseur de 1 à 100, réglé sur 90, avec la taille du fichier obtenu ; appuyez sur **OK**. Un simple **Enregistrer** écrit la photo HEIC en PNG : utilisez donc Enregistrer sous."
+      "text": "Choisissez **Fichier › Enregistrer sous…**, puis **Image JPEG (.jpg)** dans **Type de fichier**. La boîte **Qualité** affiche un curseur de 1 à 100, réglé sur 90, avec la taille du fichier obtenu ; appuyez sur **OK**. Un simple **Enregistrer** écrit la photo HEIC en PNG : utilisez donc Enregistrer sous."
     },
     {
       "title": "Choisissez l’emplacement",

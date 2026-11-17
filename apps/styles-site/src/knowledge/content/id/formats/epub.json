@@ -27,7 +27,7 @@
       "h2": "Pengertian EPUB",
       "paragraphs": [
         "EPUB (singkatan electronic publication) digunakan untuk menjual dan membagikan sebagian besar buku elektronik di luar toko Amazon. Apple Books, Kobo, Google Play Books, PocketBook, Tolino, dan sebagian besar aplikasi perpustakaan memakainya.",
-        "Berbeda dari PDF, EPUB tidak memiliki halaman tetap. Aplikasi pembaca menata teks sesuai layar, sehingga buku yang sama nyaman dibaca di ponsel, tablet, atau pembaca e-ink pada ukuran font pilihanmu. EPUB bertata letak tetap juga tersedia untuk buku bergambar dan komik."
+        "Berbeda dari PDF, EPUB tidak memiliki halaman tetap. Aplikasi pembaca menata teks sesuai layar, sehingga buku yang sama nyaman dibaca di ponsel, tablet, atau pembaca e-ink pada ukuran font pilihan Anda. EPUB bertata letak tetap juga tersedia untuk buku bergambar dan komik."
       ]
     },
     {
@@ -46,8 +46,8 @@
     {
       "h2": "Membuat dan mengedit EPUB",
       "paragraphs": [
-        "[Aplikasi Dokumen](apps/doc) mengekspor dokumen apa pun sebagai EPUB (**Berkas › Ekspor › EPUB**): bab dimulai pada Judul 1, gambar pertama sebelum teks menjadi sampul, dan daftar isi berasal dari Judul 1 dan 2. [Kode & Teks](apps/text) mengekspor Markdown sebagai EPUB dengan cara yang sama.",
-        "Untuk mengedit buku, buka di aplikasi Buku Elektronik dan pilih **Edit sebagai dokumen**: buku menjadi dokumen Word di aplikasi Dokumen. EPUB adalah berkas ZIP, tetapi GladOffice selalu membukanya sebagai buku, bukan di aplikasi Arsip."
+        "[Aplikasi Dokumen](apps/doc) mengekspor dokumen apa pun sebagai EPUB (**File › Ekspor › EPUB**): bab dimulai pada Judul 1, gambar pertama sebelum teks menjadi sampul, dan daftar isi berasal dari Judul 1 dan 2. [Kode & Teks](apps/text) mengekspor Markdown sebagai EPUB dengan cara yang sama.",
+        "Untuk mengedit buku, buka di aplikasi E-book dan pilih **Edit sebagai dokumen**: buku menjadi dokumen Word di aplikasi Dokumen. EPUB adalah berkas ZIP, tetapi GladOffice selalu membukanya sebagai buku, bukan di aplikasi Arsip."
       ]
     }
   ],

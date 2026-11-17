@@ -1,8 +1,8 @@
 {
   "title": "M4A kostenlos in WAV umwandeln, ohne Upload | GladOffice",
-  "description": "Wandle M4A auf deinem Gerät in unkomprimiertes WAV um, mit ursprünglicher Abtastrate und 16 oder 24 Bit. Gratis, ohne Upload. Apple Lossless bleibt verlustfrei.",
+  "description": "Wandeln Sie M4A lokal in unkomprimiertes WAV um, mit ursprünglicher Abtastrate und 16 oder 24 Bit. Gratis, ohne Upload. Apple Lossless bleibt verlustfrei.",
   "h1": "M4A in WAV umwandeln",
-  "lead": "Wandle M4A vom iPhone oder aus einer Musikbibliothek in WAV um, das jeder Editor annimmt.",
+  "lead": "Wandeln Sie M4A vom iPhone oder aus einer Musikbibliothek in WAV um, das jeder Editor annimmt.",
   "app": "audio",
   "why": {
     "h2": "Warum M4A in WAV umwandeln",
@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "M4A-Datei öffnen",
-      "text": "Klicke hier auf **Audio öffnen**, wähle Datei › Öffnen… und `.m4a`."
+      "text": "Klicken Sie hier auf **Audio öffnen**, wählen Sie Datei › Öffnen… und `.m4a`."
     },
     {
       "title": "Als WAV speichern",
-      "text": "Wähle Datei › Speichern unter, unter Dateityp **WAV-Audio, 16 Bit (.wav)** und speichere. Für 24-Bit-Apple-Lossless wähle **WAV-Audio, 24 Bit (.wav)**."
+      "text": "Wählen Sie Datei › Speichern unter…, unter Dateityp **WAV-Audio, 16 Bit (.wav)** und speichern Sie. Für 24-Bit-Apple-Lossless wählen Sie **WAV-Audio, 24 Bit (.wav)**."
     }
   ],
   "kept": [
@@ -29,7 +29,7 @@
       "text": "Mono bleibt mono, Stereo bleibt stereo."
     },
     {
-      "text": "Apple Lossless (ALAC) in M4A bleibt verlustfrei, wenn dein Browser es decodiert."
+      "text": "Apple Lossless (ALAC) in M4A bleibt verlustfrei, wenn Ihr Browser es decodiert."
     }
   ],
   "changes": [
@@ -47,7 +47,7 @@
     {
       "h2": "Sprachmemos und Transkription",
       "paragraphs": [
-        "iPhone-Sprachmemos sind M4A. Viele Transkriptions- und Sprachwerkzeuge akzeptieren WAV. Die Audio-App erhält Monoaufnahmen als mono, sodass WAV möglichst klein bleibt. Vor dem Speichern kannst du auch mit Effekte › Stille entfernen Pausen herausschneiden."
+        "iPhone-Sprachmemos sind M4A. Viele Transkriptions- und Sprachwerkzeuge akzeptieren WAV. Die Audio-App erhält Monoaufnahmen als mono, sodass WAV möglichst klein bleibt. Vor dem Speichern können Sie auch mit Effekte › Stille entfernen Pausen herausschneiden."
       ]
     }
   ],

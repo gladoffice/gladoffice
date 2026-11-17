@@ -19,7 +19,7 @@
     },
     {
       "title": "MusicXMLをエクスポートする",
-      "text": "ファイル › エクスポート › MusicXML…を選びます。拡張子`.musicxml`で保存されます。"
+      "text": "ファイル › 書き出し › MusicXML…を選びます。拡張子`.musicxml`で保存されます。"
     }
   ],
   "kept": [

@@ -19,7 +19,7 @@
     },
     {
       "title": "Salve como MP4",
-      "text": "Escolha Arquivo › Salvar como, selecione **Vídeo MP4 (.mp4)** em Tipo e escolha onde salvar."
+      "text": "Escolha Arquivo › Salvar Como…, selecione **Vídeo MP4 (.mp4)** em Salvar como tipo e escolha onde salvar."
     }
   ],
   "kept": [
@@ -64,7 +64,7 @@
   ],
   "faq": [
     {
-      "q": "Por que MP4 não aparece em Salvar como?",
+      "q": "Por que MP4 não aparece em Salvar Como?",
       "a": "O navegador não tem codificador H.264 que o GladOffice possa usar. Salve como GIF para clipe curto sem som ou tente outro navegador."
     }
   ]

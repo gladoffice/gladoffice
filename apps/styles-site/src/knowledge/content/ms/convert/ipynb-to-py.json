@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Pilih buku nota anda",
-      "text": "Tekan **Buka Buku Nota** pada halaman ini, kemudian pilih fail `.ipynb`, atau lepaskannya pada tetingkap GladOffice."
+      "text": "Tekan **Buka Buku nota** pada halaman ini, kemudian pilih fail `.ipynb`, atau lepaskannya pada tetingkap GladOffice."
     },
     {
       "title": "Simpan sebagai skrip Python",
-      "text": "Pilih Fail › Simpan Sebagai, kemudian **Skrip Python (.py)** dalam senarai Simpan sebagai jenis."
+      "text": "Pilih Fail › Simpan Sebagai…, kemudian **Skrip Python (.py)** dalam senarai Simpan sebagai jenis."
     },
     {
       "title": "Buka skrip",

@@ -14,8 +14,8 @@
       "text": "Bấm **Mở Âm thanh** trên trang này, rồi chọn Tệp › Mở… và chọn `.m4a`."
     },
     {
-      "title": "Lưu thành WAV",
-      "text": "Chọn Tệp › Lưu thành, chọn **Âm thanh WAV, 16-bit (.wav)** trong Lưu dưới dạng rồi lưu. Chọn **Âm thanh WAV, 24-bit (.wav)** cho Apple Lossless 24-bit."
+      "title": "Lưu dưới dạng WAV",
+      "text": "Chọn Tệp › Lưu dưới dạng…, chọn **Âm thanh WAV 16 bit (.wav)** trong Loại tệp rồi lưu. Chọn **Âm thanh WAV 24 bit (.wav)** cho Apple Lossless 24-bit."
     }
   ],
   "kept": [

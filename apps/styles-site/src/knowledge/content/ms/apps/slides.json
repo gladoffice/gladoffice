@@ -25,7 +25,7 @@
     },
     {
       "label": "Templat",
-      "text": "Templat persembahan siap dalam panel Templat; kad Persembahan pada Utama menunjukkan bilangannya"
+      "text": "Templat persembahan siap dalam panel Templat; kad Persembahan pada Laman utama menunjukkan bilangannya"
     }
   ],
   "features": [
@@ -42,7 +42,7 @@
     {
       "glyph": "presentation",
       "title": "Paparan pembentang",
-      "text": "Persembahkan menunjukkan slaid semasa dan seterusnya, nota, nombor slaid dan masa berlalu, sementara penonton melihat slaid dalam tetingkap kedua."
+      "text": "Bentang menunjukkan slaid semasa dan seterusnya, nota, nombor slaid dan masa berlalu, sementara penonton melihat slaid dalam tetingkap kedua."
     },
     {
       "glyph": "pen-tool",
@@ -72,7 +72,7 @@
     {
       "glyph": "file-text",
       "title": "Edaran dan imej slaid",
-      "text": "Eksport **Edaran (Word)** untuk mendapatkan `.docx` dengan imej setiap slaid di sebelah nota pembentangnya. PNG atau JPG semua slaid menjadi satu ZIP imej bernombor. Lihat [PowerPoint kepada edaran Word](convert/pptx-to-docx)."
+      "text": "Eksport **Risalah (Word)** untuk mendapatkan `.docx` dengan imej setiap slaid di sebelah nota pembentangnya. PNG atau JPG semua slaid menjadi satu ZIP imej bernombor. Lihat [PowerPoint kepada edaran Word](convert/pptx-to-docx)."
     },
     {
       "glyph": "printer",

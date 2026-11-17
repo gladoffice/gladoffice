@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Ouvrez le CSV",
-      "text": "Appuyez sur **Ouvrir Tableur** sur cette page, puis choisissez Fichier › Ouvrir… ou déposez le fichier `.csv` dans la fenêtre. Virgules, points-virgules ou tabulations sont détectés, et les champs entre guillemets sont interprétés."
+      "text": "Appuyez sur **Ouvrir Feuille de calcul** sur cette page, puis choisissez Fichier › Ouvrir… ou déposez le fichier `.csv` dans la fenêtre. Virgules, points-virgules ou tabulations sont détectés, et les champs entre guillemets sont interprétés."
     },
     {
       "title": "Vérifiez les colonnes",

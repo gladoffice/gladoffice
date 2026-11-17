@@ -33,7 +33,7 @@
     {
       "glyph": "sparkles",
       "title": "Animação e transições",
-      "text": "Os efeitos de entrada, ênfase, saída e repetição aparecem como segmentos na linha de cada elemento, onde você os arrasta para ajustar os tempos. As cenas recebem transições, e Animar automaticamente define os tempos de uma cena inteira para você."
+      "text": "Os efeitos de entrada, ênfase, saída e repetição aparecem como segmentos na linha de cada elemento, onde você os arrasta para ajustar os tempos. As cenas recebem transições, e Animar esta cena automaticamente define os tempos de uma cena inteira para você."
     },
     {
       "glyph": "music",

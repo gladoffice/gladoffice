@@ -1,6 +1,6 @@
 {
   "title": "Convertir JSON en CSV gratuitement, sans envoi | GladOffice",
-  "description": "Transformez des enregistrements JSON en tableau CSV avec tous les champs en en-tête. Valeurs imbriquées en texte JSON. Gratuit, sur votre appareil, sans compte.",
+  "description": "Transformez des enregistrements JSON en CSV avec tous les champs en en-tête et les valeurs imbriquées en texte JSON. Gratuit, sans envoi ni compte.",
   "h1": "Convertir JSON en CSV",
   "lead": "Transformez un tableau d’objets JSON en CSV importable par les tableurs, bases de données et outils de publipostage.",
   "app": "text",
@@ -15,7 +15,7 @@
     },
     {
       "title": "Enregistrez au format CSV",
-      "text": "Choisissez Fichier › Enregistrer sous…, puis **CSV, valeurs séparées par des virgules (.csv)** dans la liste Type."
+      "text": "Choisissez Fichier › Enregistrer sous…, puis **CSV, valeurs séparées par des virgules (.csv)** dans la liste Type de fichier."
     },
     {
       "title": "Choisissez l’emplacement",
@@ -55,13 +55,13 @@
       "h2": "JSON accepté pour la conversion",
       "paragraphs": [
         "Le JSON doit être une liste d’enregistrements : tableau d’objets, tableau de tableaux ou objet dont l’unique liste contient les enregistrements, comme `{ \"total\": 2, \"rows\": [ … ] }`. Les autres valeurs de cet objet sont alors omises.",
-        "Tout autre contenu, comme un objet unique ou une liste de valeurs simples, n’est pas enregistré. La barre d’état indique alors `Non enregistré en CSV : le CSV nécessite une liste d’enregistrements (tableau d’objets ou de tableaux).`"
+        "Tout autre contenu, comme un objet unique ou une liste de valeurs simples, n’est pas enregistré. La barre d’état indique alors `Non enregistré en CSV : Le CSV nécessite une liste d’enregistrements (un tableau d’objets ou de tableaux).`"
       ]
     },
     {
-      "h2": "Passer par l’application Tableur",
+      "h2": "Passer par l’application Feuille de calcul",
       "paragraphs": [
-        "Pour voir d’abord les enregistrements comme tableau, choisissez Fichier › Ouvrir avec › Tableur. La liste s’ouvre comme feuille, et Fichier › Exporter en CSV… écrit un CSV avec marque d’ordre des octets, nécessaire à Excel pour lire correctement accents et autres écritures. Tableur accepte aussi un objet contenant une liste `rows`, même s’il contient d’autres listes."
+        "Pour voir d’abord les enregistrements comme tableau, choisissez Fichier › Ouvrir avec › Feuille de calcul. La liste s’ouvre comme feuille, et Fichier › Exporter en CSV… écrit un CSV avec marque d’ordre des octets, nécessaire à Excel pour lire correctement accents et autres écritures. Feuille de calcul accepte aussi un objet contenant une liste `rows`, même s’il contient d’autres listes."
       ]
     }
   ],

@@ -48,7 +48,7 @@
       "h2": "OBJ w GladOffice",
       "paragraphs": [
         "[Aplikacja Model 3D](apps/model) odczytuje geometrię, nazwy obiektów i kolory wierzchołków. Nie odczytuje `.mtl`, ponieważ nigdy nie otwiera plików innych niż wybrany. Model jest pokazywany z prostym materiałem, a `.mtl` wymieniony pod nim jako niewczytany.",
-        "Plik › Zapisz jako zapisuje model jako OBJ, GLB lub STL. OBJ zapisany przez aplikację nie ma pliku `.mtl`, ale zachowuje nazwy materiałów."
+        "Plik › Zapisz jako… zapisuje model jako OBJ, GLB lub STL. OBJ zapisany przez aplikację nie ma pliku `.mtl`, ale zachowuje nazwy materiałów."
       ]
     },
     {

@@ -14,8 +14,8 @@
       "text": "Nhấn **Mở Mô hình 3D** trên trang này, rồi chọn tệp `.stl` dạng nhị phân hoặc văn bản. Xoay mô hình và kiểm tra kích thước, số tam giác bên dưới."
     },
     {
-      "title": "Lưu thành GLB",
-      "text": "Chọn Tệp › Lưu thành, chọn **Mô hình 3D nhị phân glTF (.glb)** dưới Lưu dưới dạng, rồi chọn nơi lưu. Thẻ vẫn ở STL của bạn."
+      "title": "Lưu dưới dạng GLB",
+      "text": "Chọn Tệp › Lưu dưới dạng…, chọn **Mô hình 3D glTF nhị phân (.glb)** dưới Loại tệp, rồi chọn nơi lưu. Thẻ vẫn ở STL của bạn."
     }
   ],
   "kept": [

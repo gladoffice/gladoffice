@@ -1,6 +1,6 @@
 {
   "title": "Abrir ZIP, 7z, TAR y GZ en línea, sin subirlos | GladOffice",
-  "description": "Explora archivos ZIP, 7z, TAR, GZ y TGZ en tu navegador, abre su contenido en la aplicación adecuada, extrae carpetas y guarda como ZIP. Gratis, sin cuenta.",
+  "description": "Explora ZIP, 7z, TAR, GZ y TGZ en tu navegador. Abre archivos, extrae carpetas y guarda como ZIP. Gratis, sin subir archivos ni crear cuenta.",
   "h1": "Abre y extrae archivos ZIP, 7z, TAR y GZ en tu navegador",
   "lead": "Consulta todos los archivos de un paquete, abre uno en su aplicación con un doble clic, extrae algunos o todos y convierte un 7z o TAR en ZIP.",
   "fan": [
@@ -28,7 +28,7 @@
     {
       "glyph": "external-link",
       "title": "Abre un archivo en su aplicación",
-      "text": "Haz doble clic en un archivo o pulsa Enter para abrirlo en una pestaña nueva, en la aplicación correspondiente, como copia sin guardar. Si ninguna aplicación de GladOffice puede abrirlo, solo se ofrece Extraer."
+      "text": "Haz doble clic en un archivo o pulsa Entrar para abrirlo en una pestaña nueva, en la aplicación correspondiente, como copia sin guardar. Si ninguna aplicación de GladOffice puede abrirlo, solo se ofrece Extraer."
     },
     {
       "glyph": "download",
@@ -48,7 +48,7 @@
     {
       "glyph": "arrow-right-left",
       "title": "Guarda como ZIP",
-      "text": "Archivo › Guardar como › Archivo ZIP (.zip) guarda un paquete 7z, TAR o GZ como ZIP con los mismos archivos y carpetas. Un ZIP se guarda sin cambios."
+      "text": "Archivo › Guardar como… › Archivo comprimido ZIP (.zip) guarda un paquete 7z, TAR o GZ como ZIP con los mismos archivos y carpetas. Un ZIP se guarda sin cambios."
     },
     {
       "glyph": "shield-check",
@@ -68,7 +68,7 @@
     {
       "glyph": "keyboard",
       "title": "Control con el teclado",
-      "text": "Las flechas recorren la lista y contraen carpetas; Page Up, Page Down, Home y End permiten saltar; Space añade un archivo a la selección y Enter lo abre."
+      "text": "Las flechas recorren la lista y contraen carpetas; Re Pág, Av Pág, Inicio y Fin permiten saltar; Barra espaciadora añade un archivo a la selección y Entrar lo abre."
     }
   ],
   "sections": [
@@ -76,19 +76,19 @@
       "h2": "Límites",
       "list": [
         {
-          "text": "Archivos RAR. La aplicación indica «Los archivos RAR no son compatibles». Tampoco se abren cómics en RAR (`.cbr`)."
+          "text": "Archivos RAR. La aplicación indica «Los archivos RAR no son compatibles.» Tampoco se abren cómics en RAR (`.cbr`)."
         },
         {
-          "text": "Paquetes cifrados: un ZIP con un archivo cifrado (cifrado ZIP clásico o WinZip AES) y un 7z con AES, tanto si sus nombres de archivo están ocultos como si no. No se pide contraseña; la aplicación indica «Este archivo está cifrado y no se puede abrir»."
+          "text": "Paquetes cifrados: un ZIP con un archivo cifrado (cifrado ZIP clásico o WinZip AES) y un 7z con AES, tanto si sus nombres de archivo están ocultos como si no. No se pide contraseña; la aplicación indica «Este archivo comprimido está cifrado y no se puede abrir.»"
         },
         {
           "text": "Archivos `.bz2` y `.xz`; por tanto, `.tar.bz2` y `.tar.xz` no se abren."
         },
         {
-          "text": "Algunos archivos dentro de paquetes que sí se abren: un 7z comprimido con PPMd, BZip2 o BCJ2, y un archivo ZIP comprimido con un método distinto de Deflate o sin compresión. Esos archivos se muestran en la lista y, al abrir uno, aparece «Esta entrada usa una compresión que GladOffice no puede descomprimir»."
+          "text": "Algunos archivos dentro de paquetes que sí se abren: un 7z comprimido con PPMd, BZip2 o BCJ2, y un archivo ZIP comprimido con un método distinto de Deflate o sin compresión. Esos archivos se muestran en la lista y, al abrir uno, aparece «Este elemento está comprimido de una forma que GladOffice no puede descomprimir.»"
         },
         {
-          "text": "Un `.tar.gz` o `.tgz` que supera los 2 GB al descomprimirse se rechaza con «Este archivo es demasiado grande para abrirlo»."
+          "text": "Un `.tar.gz` o `.tgz` que supera los 2 GB al descomprimirse se rechaza con «Este archivo comprimido es demasiado grande para abrirlo.»"
         },
         {
           "text": "En un 7z sólido, los archivos se comprimen juntos en bloques. Si un bloque supera los 2 GB al descomprimirse, ninguno de sus archivos se puede descomprimir."
@@ -103,7 +103,7 @@
     },
     {
       "q": "¿Puedo añadir archivos a un paquete o eliminarlos de él?",
-      "a": "No. La aplicación Archivo es un visor: nunca modifica el paquete. Puedes extraer archivos y guardar todo el paquete como ZIP."
+      "a": "No. La aplicación Archivo comprimido es un visor: nunca modifica el paquete. Puedes extraer archivos y guardar todo el paquete como ZIP."
     }
   ],
   "related": [

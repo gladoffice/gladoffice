@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Buka berkas Word",
-      "text": "Tekan **Buka Dokumen** di halaman ini, lalu pilih Berkas › Buka…, atau jatuhkan berkas `.docx` ke jendela."
+      "text": "Tekan **Buka Dokumen** di halaman ini, lalu pilih File › Buka…, atau jatuhkan berkas `.docx` ke jendela."
     },
     {
       "title": "Simpan sebagai Markdown",
-      "text": "Pilih Berkas › Simpan Sebagai…. Pada **Simpan sebagai tipe**, pilih Markdown (.md). Dialog memperingatkan bahwa format hanya mempertahankan teks dan struktur dasar."
+      "text": "Pilih File › Simpan Sebagai…. Pada **Simpan sebagai jenis**, pilih Markdown (.md). Dialog memperingatkan bahwa format hanya mempertahankan teks dan struktur dasar."
     },
     {
       "title": "Baca catatan",

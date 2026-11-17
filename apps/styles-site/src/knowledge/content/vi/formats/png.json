@@ -56,9 +56,9 @@
       ]
     },
     {
-      "h2": "Ứng dụng Ảnh làm gì với PNG",
+      "h2": "Ứng dụng Hình ảnh làm gì với PNG",
       "paragraphs": [
-        "Ứng dụng Ảnh mở PNG bằng bộ giải mã trình duyệt, lưu không mất dữ liệu gồm độ trong suốt. Ảnh mới lưu PNG trừ khi bạn chọn khác; SVG, HEIC, JPEG XL, RAW máy ảnh mở được nhưng không ghi được cũng lưu PNG.",
+        "Ứng dụng Hình ảnh mở PNG bằng bộ giải mã trình duyệt, lưu không mất dữ liệu gồm độ trong suốt. Ảnh mới lưu PNG trừ khi bạn chọn khác; SVG, HEIC, JPEG XL, RAW máy ảnh mở được nhưng không ghi được cũng lưu PNG.",
         "Trình chỉnh sửa dùng 8 bit mỗi kênh nên PNG 16-bit mở ở 8 bit. PNG động mở ảnh đầu. Không ghi khối văn bản, cấu hình màu khi lưu ảnh đã sửa."
       ]
     }

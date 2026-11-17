@@ -1,6 +1,6 @@
 {
   "title": "Soubor PY: co je skript Python a jak ho otevřít | GladOffice",
-  "description": "Soubor .py je zdrojový kód Pythonu. Čti a upravuj ho se zvýrazněním v prohlížeči bez spouštění nebo ho získej ze zápisníku Jupyter. Zdarma, bez nahrávání.",
+  "description": "Soubor .py je zdrojový kód Pythonu. Čtěte a upravujte ho se zvýrazněním v prohlížeči bez spouštění nebo ho získejte ze zápisníku Jupyter. Zdarma, bez nahrávání.",
   "h1": "PY",
   "name": "Zdrojový soubor Pythonu",
   "lead": "Soubor `.py` je program nebo modul napsaný v Pythonu v prostém textu. Spouští ho interpret Pythonu; přečte ho každý textový editor.",
@@ -27,7 +27,7 @@
       "h2": "Co je soubor PY",
       "paragraphs": [
         "Python seskupuje příkazy odsazením, takže mezery na začátku řádku jsou důležité. Soubor může být skript spouštěný pomocí `python file.py` nebo modul importovaný jinými soubory. Od Pythonu 3 jsou zdrojové soubory v UTF-8, pokud první řádky neurčí jiné kódování.",
-        "Python se používá pro analýzu dat, strojové učení, automatizaci, webové servery a výuku. Obdržený skript může při spuštění číst, měnit nebo mazat tvé soubory, proto ho před spuštěním přečti."
+        "Python se používá pro analýzu dat, strojové učení, automatizaci, webové servery a výuku. Obdržený skript může při spuštění číst, měnit nebo mazat vaše soubory, proto ho před spuštěním přečtěte."
       ]
     },
     {
@@ -40,14 +40,14 @@
           "text": "Odsazuje klávesou Tab a zachovává odsazení předchozího řádku, páruje a uzavírá závorky a nabízí Najít a nahradit s regulárními výrazy a Přejít na řádek."
         },
         {
-          "text": "Nový soubor, jehož první řádek je `# comment`, se podle něj pojmenuje jako soubor Markdown; vyber Soubor › Uložit jako… a dej mu název s `.py`."
+          "text": "Nový soubor, jehož první řádek je `# comment`, se podle něj pojmenuje jako soubor Markdown; vyberte Soubor › Uložit jako… a dejte mu název s `.py`."
         }
       ]
     },
     {
       "h2": "Python ze zápisníku Jupyter",
       "paragraphs": [
-        "Aplikace [Zápisník](apps/notebook) otevírá zápisníky `.ipynb` a ukládá je jako soubor `.py` přes Soubor › Uložit jako…: kódové buňky spojí, buňky Markdown převede na komentáře a `# %%` označí začátek každé buňky."
+        "Aplikace [Notebook](apps/notebook) otevírá zápisníky `.ipynb` a ukládá je jako soubor `.py` přes Soubor › Uložit jako…: kódové buňky spojí, buňky Markdown převede na komentáře a `# %%` označí začátek každé buňky."
       ]
     }
   ],
@@ -66,7 +66,7 @@
   "faq": [
     {
       "q": "Proč můj kód Python po úpravě nefunguje?",
-      "a": "Python seskupuje kód podle odsazení. Míchání tabulátorů a mezer nebo změna hloubky odsazení řádku mění význam kódu. Ponech Zalamovat řádky vypnuté, abys viděl každý řádek v původní podobě."
+      "a": "Python seskupuje kód podle odsazení. Míchání tabulátorů a mezer nebo změna hloubky odsazení řádku mění význam kódu. Ponechte Zalamovat řádky vypnuté, abyste viděli každý řádek v původní podobě."
     }
   ]
 }

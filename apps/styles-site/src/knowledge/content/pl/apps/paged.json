@@ -49,12 +49,12 @@
     {
       "glyph": "file-output",
       "title": "Zapisz jako PDF",
-      "text": "Plik › Zapisz jako › PDF zapisuje każdą stronę jako obraz: XPS w 150 dpi, DjVu w jego rozdzielczości do 300 dpi. Zdjęcia są zapisywane jako JPEG, a dwukolorowe strony, np. tekst i rysunki liniowe, jako PNG."
+      "text": "Plik › Zapisz jako… › PDF zapisuje każdą stronę jako obraz: XPS w 150 dpi, DjVu w jego rozdzielczości do 300 dpi. Zdjęcia są zapisywane jako JPEG, a dwukolorowe strony, np. tekst i rysunki liniowe, jako PNG."
     },
     {
       "glyph": "image",
       "title": "Zapis strony jako PNG",
-      "text": "Plik › Zapisz jako › PNG zapisuje bieżącą stronę jako obraz."
+      "text": "Plik › Zapisz jako… › PNG zapisuje bieżącą stronę jako obraz."
     }
   ],
   "sections": [

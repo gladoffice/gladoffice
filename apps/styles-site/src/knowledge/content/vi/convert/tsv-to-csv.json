@@ -46,7 +46,7 @@
   "faq": [
     {
       "q": "Tệp của tôi là .txt phân tách bằng tab. Chuyển đổi thế nào?",
-      "a": "Đổi tên để kết thúc bằng `.tsv`, rồi mở. Tệp `.txt` mở trong [Mã & Văn bản](apps/text) dưới dạng văn bản thuần, không phải bảng."
+      "a": "Đổi tên để kết thúc bằng `.tsv`, rồi mở. Tệp `.txt` mở trong [Mã và văn bản](apps/text) dưới dạng văn bản thuần, không phải bảng."
     },
     {
       "q": "Tôi có thể làm sạch dữ liệu trước khi chuyển đổi không?",

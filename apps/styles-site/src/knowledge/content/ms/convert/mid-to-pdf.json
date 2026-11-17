@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Buka fail MIDI",
-      "text": "Tekan **Buka Muzik & Skor** pada halaman ini, kemudian pilih Fail › Buka… dan pilih fail `.mid` atau `.midi`. **Laporan penukaran** menyenaraikan not yang dipindahkan ke grid."
+      "text": "Tekan **Buka Muzik & skor** pada halaman ini, kemudian pilih Fail › Buka… dan pilih fail `.mid` atau `.midi`. **Laporan penukaran** menyenaraikan not yang dipindahkan ke grid."
     },
     {
       "title": "Tetapkan tajuk dan tonaliti",
@@ -51,7 +51,7 @@
       "text": "Fail MIDI tiada slur, artikulasi atau simbol kord, jadi skor tiada semuanya sehingga anda menambahnya."
     },
     {
-      "text": "Tanda tempo hanya dicetak apabila **Tunjukkan tempo pada skor** dihidupkan dalam Tetapan lagu."
+      "text": "Tanda tempo hanya dicetak apabila **Tunjuk tempo pada skor** dihidupkan dalam Tetapan lagu."
     }
   ],
   "sections": [

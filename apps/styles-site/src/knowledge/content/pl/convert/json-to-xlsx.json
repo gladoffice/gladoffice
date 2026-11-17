@@ -6,7 +6,7 @@
   "app": "sheet",
   "why": {
     "h2": "Po co konwertować JSON na XLSX",
-    "text": "Dane z API lub eksportu aplikacji to często JSON, trudny do czytania osobom pracującym w Excel. W skoroszycie rekord to wiersz do sortowania, filtrowania i tworzenia wykresów."
+    "text": "Dane z API lub eksportu aplikacji to często JSON, trudny do czytania osobom pracującym w programie Excel. W skoroszycie rekord to wiersz do sortowania, filtrowania i tworzenia wykresów."
   },
   "steps": [
     {
@@ -15,7 +15,7 @@
     },
     {
       "title": "Otwórz jako arkusz",
-      "text": "Wybierz Plik › Otwórz za pomocą › Arkusz kalkulacyjny. Rekordy pojawią się jako tabela z nagłówkiem. GladOffice zapamięta wybór dla JSON."
+      "text": "Wybierz Plik › Otwórz w edytorze › Arkusz kalkulacyjny. Rekordy pojawią się jako tabela z nagłówkiem. GladOffice zapamięta wybór dla JSON."
     },
     {
       "title": "Zapisz jako XLSX",
@@ -65,7 +65,7 @@
     },
     {
       "q": "Jak znów otwierać JSON w Kod i tekst?",
-      "a": "Wybierz Plik › Otwórz za pomocą › Kod i tekst. GladOffice pamięta ostatni wybór dla każdego formatu."
+      "a": "Wybierz Plik › Otwórz w edytorze › Kod i tekst. GladOffice pamięta ostatni wybór dla każdego formatu."
     }
   ],
   "related": [

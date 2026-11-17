@@ -38,10 +38,10 @@
       "h2": "Cara Kode & Teks menangani JSON",
       "list": [
         {
-          "text": "Mewarnai kunci, string, angka, dan kurung, serta mencocokkan kurung saat kamu menelusuri berkas."
+          "text": "Mewarnai kunci, string, angka, dan kurung, serta mencocokkan kurung saat Anda menelusuri berkas."
         },
         {
-          "text": "Berkas › Simpan Sebagai… mengonversi ke YAML, TOML, XML, atau CSV. JSON dibaca dahulu; jika gagal diurai, tidak ada yang ditulis dan baris status menampilkan pesan parser."
+          "text": "File › Simpan Sebagai… mengonversi ke YAML, TOML, XML, atau CSV. JSON dibaca dahulu; jika gagal diurai, tidak ada yang ditulis dan baris status menampilkan pesan parser."
         },
         {
           "text": "CSV memerlukan daftar rekaman: larik objek atau larik, atau objek yang satu-satunya daftar berupa salah satunya. Header memuat setiap kunci menurut urutan kemunculan pertama; nilai bersarang ditulis sebagai teks JSON."
@@ -54,7 +54,7 @@
     {
       "h2": "Membuka JSON sebagai spreadsheet",
       "paragraphs": [
-        "Pilih Berkas › Buka dengan › Spreadsheet untuk melihat daftar rekaman JSON sebagai lembar. Larik objek, larik larik, atau objek dengan daftar `rows` menjadi satu lembar dengan baris header. Penyimpanan menulis JSON kembali. JSON lain tidak dibuka di sana dan menampilkan \"JSON ini bukan tabel\"; berkas tetap dapat dibuka di Kode & Teks."
+        "Pilih File › Buka dengan › Spreadsheet untuk melihat daftar rekaman JSON sebagai lembar. Larik objek, larik larik, atau objek dengan daftar `rows` menjadi satu lembar dengan baris header. Penyimpanan menulis JSON kembali. JSON lain tidak dibuka di sana dan menampilkan \"JSON ini bukan tabel\"; berkas tetap dapat dibuka di Kode & Teks."
       ]
     }
   ],
@@ -124,7 +124,7 @@
       "a": "Tidak ada tombol format. Simpan Sebagai ke format lain membaca JSON dahulu; jika tidak valid, pesan parser beserta barisnya ditampilkan dan tidak ada yang ditulis."
     },
     {
-      "q": "Mengapa JSON-ku tidak dapat dikonversi?",
+      "q": "Mengapa JSON saya tidak dapat dikonversi?",
       "a": "Mungkin ada komentar, koma akhir, atau kutip tunggal yang tidak diizinkan JSON. Untuk CSV, data harus berupa daftar rekaman; untuk TOML, objek pada tingkat atas."
     }
   ],

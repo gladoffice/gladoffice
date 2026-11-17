@@ -63,12 +63,12 @@
     {
       "glyph": "file-spreadsheet",
       "title": "Exporta a CSV",
-      "text": "Archivo › Guardar como escribe un CSV UTF-8 con una fila de encabezados en tu idioma y una fila por evento o contacto, listo para cualquier programa de hojas de cálculo."
+      "text": "Archivo › Guardar como… escribe un CSV UTF-8 con una fila de encabezados en tu idioma y una fila por evento o contacto, listo para cualquier programa de hojas de cálculo."
     },
     {
       "glyph": "table",
       "title": "Exporta a Excel",
-      "text": "Archivo › Guardar como › Libro de Excel (.xlsx) escribe las mismas filas en una hoja con encabezados en negrita."
+      "text": "Archivo › Guardar como… › Libro de Excel (.xlsx) escribe las mismas filas en una hoja con encabezados en negrita."
     }
   ],
   "sections": [

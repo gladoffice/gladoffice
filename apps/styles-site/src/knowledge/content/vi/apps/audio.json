@@ -28,7 +28,7 @@
     {
       "glyph": "scissors",
       "title": "Cắt, sao chép, dán và tỉa",
-      "text": "Kéo trên một rãnh để chọn khoảng thời gian. Có thể Cắt, Sao chép, Dán, Xóa, Tỉa (chỉ giữ vùng chọn), Tách tại con trỏ và Làm im lặng trên vùng đó; mọi chỉnh sửa đều hoàn tác được."
+      "text": "Kéo trên một rãnh để chọn khoảng thời gian. Có thể Cắt, Sao chép, Dán, Xóa, Cắt gọn (chỉ giữ vùng chọn), Tách tại con trỏ và Khoảng lặng trên vùng đó; mọi chỉnh sửa đều hoàn tác được."
     },
     {
       "glyph": "audio-lines",
@@ -38,16 +38,16 @@
     {
       "glyph": "sliders-horizontal",
       "title": "Hiệu ứng có nghe thử",
-      "text": "Độ khuếch đại, Chuẩn hóa, Âm lượng tăng dần, Âm lượng giảm dần, EQ năm dải và Đảo ngược, áp dụng cho vùng chọn hoặc toàn bộ rãnh. Mỗi hiệu ứng có nút Nghe thử và là một bước hoàn tác."
+      "text": "Độ khuếch đại, Chuẩn hóa, Mờ dần vào, Mờ dần ra, EQ năm dải và Đảo ngược, áp dụng cho vùng chọn hoặc toàn bộ rãnh. Mỗi hiệu ứng có nút Xem trước và là một bước hoàn tác."
     },
     {
       "glyph": "volume-2",
       "title": "Cân bằng độ lớn",
-      "text": "Đưa bản ghi về độ lớn mục tiêu theo LUFS, từ -36 đến -6, đo bằng ngưỡng cổng ITU-R BS.1770. Mục tiêu mặc định là -16 LUFS."
+      "text": "Đưa bản ghi về độ lớn mục tiêu theo LUFS, từ -36 đến -6, đo theo ITU-R BS.1770 với cơ chế loại trừ theo ngưỡng. Mục tiêu mặc định là -16 LUFS."
     },
     {
       "glyph": "eraser",
-      "title": "Khử nhiễu",
+      "title": "Giảm tiếng ồn",
       "text": "Chọn đoạn chỉ có tiếng ồn nền, lấy mẫu nhiễu từ đó, rồi giảm nhiễu ấy trên toàn bản ghi từ 6 đến 48 dB."
     },
     {
@@ -67,13 +67,13 @@
     },
     {
       "glyph": "combine",
-      "title": "Nối tệp",
-      "text": "Nối thêm tệp âm thanh khác vào sau cuối rãnh. Tệp có tần số lấy mẫu khác được lấy mẫu lại theo tần số của tài liệu."
+      "title": "Ghép tệp",
+      "text": "Ghép thêm tệp âm thanh khác vào sau cuối rãnh. Tệp có tần số lấy mẫu khác được lấy mẫu lại theo tần số của tài liệu."
     },
     {
       "glyph": "arrow-right-left",
       "title": "Chuyển đổi giữa các định dạng",
-      "text": "Mở tệp và chọn Tệp › Lưu thành để ghi thành WAV, FLAC, MP3, M4A hoặc Ogg Opus."
+      "text": "Mở tệp và chọn Tệp › Lưu dưới dạng… để ghi thành WAV, FLAC, MP3, M4A hoặc Ogg Opus."
     }
   ],
   "sections": [
@@ -107,7 +107,7 @@
       "h2": "Hỗ trợ trình duyệt",
       "paragraphs": [
         "Ứng dụng Âm thanh mở tệp bằng bộ giải mã của trình duyệt, trừ WAV do ứng dụng tự đọc. Tệp trình duyệt không giải mã được sẽ hiện thông báo \"Trình duyệt này không thể giải mã\" kèm tên tệp.",
-        "M4A và Ogg Opus được ghi bằng bộ mã hóa âm thanh WebCodecs của trình duyệt. Định dạng không ghi được, như M4A trong Firefox, sẽ không xuất hiện trong danh sách Lưu thành; WAV, FLAC và MP3 vẫn có."
+        "M4A và Ogg Opus được ghi bằng bộ mã hóa âm thanh WebCodecs của trình duyệt. Định dạng không ghi được, như M4A trong Firefox, sẽ không xuất hiện trong danh sách Lưu dưới dạng; WAV, FLAC và MP3 vẫn có."
       ]
     }
   ],

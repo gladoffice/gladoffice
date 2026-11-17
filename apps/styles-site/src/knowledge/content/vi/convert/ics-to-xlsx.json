@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Mở ICS",
-      "text": "Bấm **Mở Lịch & Danh bạ** trên trang này rồi chọn `.ics`. Bấm sự kiện để xem chi tiết."
+      "text": "Bấm **Mở Lịch và liên hệ** trên trang này rồi chọn `.ics`. Bấm sự kiện để xem chi tiết."
     },
     {
-      "title": "Lưu thành XLSX",
-      "text": "Chọn Tệp › Lưu thành, chọn **Sổ làm việc Excel (.xlsx)** rồi chọn nơi lưu. Bộ ghi sổ chỉ tải lúc này."
+      "title": "Lưu dưới dạng XLSX",
+      "text": "Chọn Tệp › Lưu dưới dạng…, chọn **Sổ làm việc Excel (.xlsx)** rồi chọn nơi lưu. Bộ ghi sổ chỉ tải lúc này."
     }
   ],
   "kept": [

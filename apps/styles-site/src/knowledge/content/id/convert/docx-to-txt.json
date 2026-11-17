@@ -1,6 +1,6 @@
 {
   "title": "Ubah Word DOCX ke teks biasa TXT gratis, UTF-8 | GladOffice",
-  "description": "Simpan teks dokumen Word sebagai .txt UTF-8: satu baris per paragraf, sel tabel dipisah tab, penghapusan tidak disertakan. Di browsermu.",
+  "description": "Simpan teks dokumen Word sebagai .txt UTF-8: satu baris per paragraf, sel tabel dipisah tab, penghapusan tidak disertakan. Di browser Anda.",
   "h1": "Ubah DOCX ke TXT",
   "lead": "Ambil kata-katanya saja dari dokumen Word. Aplikasi Dokumen menulis berkas teks biasa UTF-8.",
   "app": "doc",
@@ -10,12 +10,12 @@
   },
   "steps": [
     {
-      "title": "Buka DOCX kamu",
-      "text": "Tekan **Buka Dokumen** di halaman ini, lalu buka `.docx` melalui Berkas › Buka… atau dengan menjatuhkannya ke jendela."
+      "title": "Buka DOCX Anda",
+      "text": "Tekan **Buka Dokumen** di halaman ini, lalu buka `.docx` melalui File › Buka… atau dengan menjatuhkannya ke jendela."
     },
     {
       "title": "Simpan sebagai Teks Biasa",
-      "text": "Pilih Berkas › Simpan Sebagai…. Pada **Simpan sebagai tipe**, pilih Teks Biasa (.txt). Dialog memperingatkan bahwa hanya teks dan struktur dasar yang dipertahankan."
+      "text": "Pilih File › Simpan Sebagai…. Pada **Simpan sebagai jenis**, pilih Teks Biasa (.txt). Dialog memperingatkan bahwa hanya teks dan struktur dasar yang dipertahankan."
     },
     {
       "title": "Pilih lokasi penyimpanan",

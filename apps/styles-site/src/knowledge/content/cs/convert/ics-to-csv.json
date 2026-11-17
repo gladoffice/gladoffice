@@ -1,25 +1,25 @@
 {
   "title": "ICS na CSV zdarma, řádek na událost | GladOffice",
-  "description": "Exportuj události ICS do CSV: název, začátek, konec, celý den, místo, popis a opakování. Zdarma v prohlížeči, bez nahrávání.",
+  "description": "Exportujte události ICS do CSV: název, začátek, konec, celý den, místo, popis a opakování. Zdarma v prohlížeči, bez nahrávání.",
   "h1": "Převod ICS na CSV",
-  "lead": "Převeď kalendář na tabulku s jedním řádkem na událost pro tabulkový program či skript.",
+  "lead": "Převeďte kalendář na tabulku s jedním řádkem na událost pro tabulkový program či skript.",
   "app": "calendar",
   "why": {
     "h2": "Proč převádět ICS na CSV",
-    "text": "ICS je pro kalendářové programy, ne pro počítání hodin, seznam zápasů sezóny či tisk rozvrhu. CSV otevře každý tabulkový program a snadno jej filtruješ a řadíš."
+    "text": "ICS je pro kalendářové programy, ne pro počítání hodin, seznam zápasů sezóny či tisk rozvrhu. CSV otevře každý tabulkový program a snadno jej filtrujete a řadíte."
   },
   "steps": [
     {
-      "title": "Otevři ICS",
-      "text": "Stiskni **Otevřít Kalendář a kontakty** na této stránce a vyber `.ics`. Zkontroluj události v zobrazení Seznam nebo Měsíc."
+      "title": "Otevřete ICS",
+      "text": "Stiskněte **Otevřít Kalendář a kontakty** na této stránce a vyberte `.ics`. Zkontrolujte události v zobrazení Seznam nebo Měsíc."
     },
     {
-      "title": "Ulož jako CSV",
-      "text": "Zvol Soubor › Uložit jako, vyber **CSV, hodnoty oddělené čárkami (.csv)** a místo uložení."
+      "title": "Uložte jako CSV",
+      "text": "Zvolte Soubor › Uložit jako…, vyberte **CSV, hodnoty oddělené čárkami (.csv)** a místo uložení."
     },
     {
-      "title": "Otevři CSV",
-      "text": "Otevři soubor v [aplikaci Tabulka](apps/sheet) nebo jiném tabulkovém programu."
+      "title": "Otevřete CSV",
+      "text": "Otevřete soubor v [aplikaci Tabulka](apps/sheet) nebo jiném tabulkovém programu."
     }
   ],
   "kept": [
@@ -27,7 +27,7 @@
       "text": "Řádek na událost se sloupci Název, Začátek, Konec, Celý den, Místo, Popis a Opakování, pod záhlavím v jazyce rozhraní."
     },
     {
-      "text": "Začátek a konec jako `YYYY-MM-DD HH:mm` v tvém časovém pásmu."
+      "text": "Začátek a konec jako `YYYY-MM-DD HH:mm` v vašem časovém pásmu."
     },
     {
       "text": "Celodenní události jako data, s koncem v posledním zahrnutém dni."
@@ -59,7 +59,7 @@
   "faq": [
     {
       "q": "Mohu CSV importovat do Google Calendar nebo Outlook?",
-      "a": "Sloupce neodpovídají importnímu rozložení těchto programů. Pro přenos událostí mezi kalendáři importuj přímo ICS, který všechny čtou."
+      "a": "Sloupce neodpovídají importnímu rozložení těchto programů. Pro přenos událostí mezi kalendáři importujte přímo ICS, který všechny čtou."
     }
   ],
   "related": [

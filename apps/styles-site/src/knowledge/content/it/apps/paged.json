@@ -29,7 +29,7 @@
     {
       "glyph": "list-ordered",
       "title": "Vai a una pagina",
-      "text": "**Pagina precedente** e **Pagina successiva**, un campo numero di pagina con il totale e i tasti PageUp, PageDown, Home ed End."
+      "text": "**Pagina precedente** e **Pagina successiva**, un campo numero di pagina con il totale e i tasti PgSu, PgGiù, Home e Fine."
     },
     {
       "glyph": "zoom-in",
@@ -87,7 +87,7 @@
     },
     {
       "q": "I link di un documento XPS funzionano?",
-      "a": "Un link a un indirizzo web si apre in una nuova scheda quando lo fai clic. Gli altri tipi di link vengono ignorati."
+      "a": "Un link a un indirizzo web si apre in una nuova scheda quando ci fai clic. Gli altri tipi di link vengono ignorati."
     }
   ],
   "related": [

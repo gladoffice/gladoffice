@@ -50,13 +50,13 @@
     },
     {
       "glyph": "ruler",
-      "title": "Afmetingen, driehoeken en vertices",
-      "text": "Onder het model zie je breedte, hoogte en diepte in de eigen bestandseenheden, het aantal driehoeken en het aantal vertices (afzonderlijke posities)."
+      "title": "Afmetingen, driehoeken en hoekpunten",
+      "text": "Onder het model zie je breedte, hoogte en diepte in de eigen bestandseenheden, het aantal driehoeken en het aantal hoekpunten (afzonderlijke posities)."
     },
     {
       "glyph": "arrow-right-left",
       "title": "Omzetten tussen GLB, OBJ en STL",
-      "text": "Bestand › Opslaan als schrijft het model als GLB, OBJ of STL. Elke exporter wordt pas geladen als je die gebruikt."
+      "text": "Bestand › Opslaan als… schrijft het model als GLB, OBJ of STL. Elke exporter wordt pas geladen als je die gebruikt."
     },
     {
       "glyph": "shield-check",

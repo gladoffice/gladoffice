@@ -15,7 +15,7 @@
     },
     {
       "title": "Guarda como Markdown",
-      "text": "Elige Archivo › Guardar como…. En **Tipo**, selecciona Markdown (.md). El cuadro advierte que el formato solo conserva el texto y la estructura básica."
+      "text": "Elige Archivo › Guardar como…. En **Guardar como tipo**, selecciona Markdown (.md). El cuadro advierte que el formato solo conserva el texto y la estructura básica."
     },
     {
       "title": "Lee las notas",

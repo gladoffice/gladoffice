@@ -1,8 +1,8 @@
 {
   "title": "SRT-Untertitel kostenlos in VTT umwandeln | GladOffice",
-  "description": "Wandle SubRip (.srt) in WebVTT (.vtt) für HTML5-Videoplayer um. Gratis im Browser, ohne Upload. Zeitangaben, Kursivschrift und Zeilenumbrüche bleiben erhalten.",
+  "description": "SubRip (.srt) in WebVTT (.vtt) für HTML5-Videoplayer umwandeln. Gratis im Browser, ohne Upload. Zeitangaben, Kursivschrift und Zeilenumbrüche bleiben erhalten.",
   "h1": "SRT in VTT umwandeln",
-  "lead": "Wandle SubRip-Untertitel in WebVTT um, das Untertitelformat, das Webbrowser mit dem HTML-Element `<track>` abspielen. Zeitablauf und Text bleiben gleich.",
+  "lead": "Wandeln Sie SubRip-Untertitel in WebVTT um, das Untertitelformat, das Webbrowser mit dem HTML-Element `<track>` abspielen. Zeitablauf und Text bleiben gleich.",
   "app": "text",
   "why": {
     "h2": "Warum SRT in VTT umwandeln?",
@@ -10,16 +10,16 @@
   },
   "steps": [
     {
-      "title": "Deine SRT-Datei öffnen",
-      "text": "Drücke auf dieser Seite **Code & Text öffnen**, wähle Datei › Öffnen… und die `.srt`-Datei, oder ziehe sie in das Fenster."
+      "title": "Ihre SRT-Datei öffnen",
+      "text": "Drücken Sie auf dieser Seite **Code & Text öffnen**, wählen Sie Datei › Öffnen… und die `.srt`-Datei, oder ziehen Sie sie in das Fenster."
     },
     {
       "title": "Als VTT speichern",
-      "text": "Wähle Datei › Speichern unter… und dann **WebVTT-Untertitel (.vtt)** in der Liste Dateityp."
+      "text": "Wählen Sie Datei › Speichern unter… und dann **WebVTT-Untertitel (.vtt)** in der Liste Dateityp."
     },
     {
       "title": "Den Speicherort wählen",
-      "text": "Die VTT wird als neue Datei geschrieben; der Tab bleibt bei deiner SRT."
+      "text": "Die VTT wird als neue Datei geschrieben; der Tab bleibt bei Ihrer SRT."
     }
   ],
   "kept": [
@@ -47,24 +47,24 @@
       "text": "`<font color>` und andere Tags werden entfernt, sodass Farben verloren gehen. Der Text darin bleibt."
     },
     {
-      "text": "Positionscodes wie `{\\an8}` werden nicht umgewandelt und bleiben im Text. Entferne sie oder lege für den Untertitel von Hand eine Position mit `line:` fest."
+      "text": "Positionscodes wie `{\\an8}` werden nicht umgewandelt und bleiben im Text. Entfernen Sie sie oder legen Sie für den Untertitel von Hand eine Position mit `line:` fest."
     },
     {
-      "text": "Die Datei wird als UTF-8 geschrieben, unabhängig von der Kodierung der SRT."
+      "text": "Die Datei wird als UTF-8 geschrieben, unabhängig von der Codierung der SRT."
     }
   ],
   "sections": [
     {
-      "h2": "Alte SRT-Dateien in anderen Kodierungen",
+      "h2": "Alte SRT-Dateien in anderen Codierungen",
       "paragraphs": [
-        "Viele SRT-Dateien wurden in einer älteren Kodierung wie Windows-1252, GB18030 oder Big5 gespeichert. Die App Code & Text erkennt die Kodierung beim Öffnen und zeigt sie in der Statusleiste an. Sehen die Zeichen falsch aus, verwende vor dem Umwandeln die Kodierungsauswahl in der Statusleiste, um die Datei mit der richtigen Kodierung erneut zu öffnen. Die VTT-Datei ist immer UTF-8, wie Browser es erwarten."
+        "Viele SRT-Dateien wurden in einer älteren Codierung wie Windows-1252, GB18030 oder Big5 gespeichert. Die App Code & Text erkennt die Codierung beim Öffnen und zeigt sie in der Statusleiste an. Sehen die Zeichen falsch aus, verwenden Sie vor dem Umwandeln die Codierungsauswahl in der Statusleiste, um die Datei mit der richtigen Codierung erneut zu öffnen. Die VTT-Datei ist immer UTF-8, wie Browser es erwarten."
       ]
     }
   ],
   "faq": [
     {
       "q": "Wie verwende ich die VTT-Datei auf einer Webseite?",
-      "a": "Füge innerhalb deines `<video>`-Elements ein Element `<track kind=\"subtitles\" src=\"subtitles.vtt\" srclang=\"en\">` hinzu. Der Browser zeigt die Untertitel zu ihren Zeitpunkten an."
+      "a": "Fügen Sie innerhalb Ihres `<video>`-Elements ein Element `<track kind=\"subtitles\" src=\"subtitles.vtt\" srclang=\"en\">` hinzu. Der Browser zeigt die Untertitel zu ihren Zeitpunkten an."
     },
     {
       "q": "Was passiert bei einem fehlerhaften Untertitel in meiner SRT-Datei?",

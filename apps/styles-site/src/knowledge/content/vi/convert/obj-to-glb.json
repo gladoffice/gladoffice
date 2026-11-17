@@ -14,8 +14,8 @@
       "text": "Bấm **Mở Mô hình 3D** trên trang này rồi chọn `.obj`. Nếu nêu `.mtl`, trình xem liệt kê dưới mô hình là chưa tải."
     },
     {
-      "title": "Lưu thành GLB",
-      "text": "Chọn Tệp › Lưu thành, chọn **Mô hình 3D nhị phân glTF (.glb)** trong Lưu dưới dạng rồi chọn nơi lưu."
+      "title": "Lưu dưới dạng GLB",
+      "text": "Chọn Tệp › Lưu dưới dạng…, chọn **Mô hình 3D glTF nhị phân (.glb)** trong Loại tệp rồi chọn nơi lưu."
     }
   ],
   "kept": [

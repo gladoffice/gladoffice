@@ -33,7 +33,7 @@
     {
       "glyph": "sparkles",
       "title": "Animatie en overgangen",
-      "text": "Begin-, nadruk-, eind- en herhaaleffecten verschijnen als segmenten op de rij van elk element; versleep ze om hun timing te wijzigen. Scènes krijgen overgangen en Automatisch animeren bepaalt de timing van een hele scène voor je."
+      "text": "Begin-, nadruk-, eind- en herhaaleffecten verschijnen als segmenten op de rij van elk element; versleep ze om hun timing te wijzigen. Scènes krijgen overgangen en Deze scène automatisch animeren bepaalt de timing van een hele scène voor je."
     },
     {
       "glyph": "music",
@@ -53,7 +53,7 @@
     {
       "glyph": "play",
       "title": "Voorbeeld met geluid",
-      "text": "Space speelt de video vanaf de afspeelkop af met geluid en toont dezelfde frames die de export zal tekenen."
+      "text": "Spatiebalk speelt de video vanaf de afspeelkop af met geluid en toont dezelfde frames die de export zal tekenen."
     },
     {
       "glyph": "layout-template",

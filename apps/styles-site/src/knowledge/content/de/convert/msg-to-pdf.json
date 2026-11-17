@@ -1,8 +1,8 @@
 {
   "title": "Outlook MSG kostenlos ohne Outlook in PDF umwandeln | GladOffice",
-  "description": "Speichere MSG ohne installiertes Outlook als PDF: Betreff, Kopfdaten, Anhangnamen und Text auf A4-Seiten. Kostenlos, ohne Upload und Konto.",
+  "description": "Speichern Sie MSG ohne installiertes Outlook als PDF: Betreff, Kopfdaten, Anhangnamen und Text auf A4-Seiten. Gratis, ohne Upload oder Konto.",
   "h1": "MSG in PDF umwandeln",
-  "lead": "Erstelle auf einem Computer ohne Outlook ein PDF aus einer Outlook-Nachricht. GladOffice liest `.msg` und schreibt das PDF.",
+  "lead": "Erstellen Sie auf einem Computer ohne Outlook ein PDF aus einer Outlook-Nachricht. GladOffice liest `.msg` und schreibt das PDF.",
   "app": "email",
   "why": {
     "h2": "Warum MSG in PDF umwandeln",
@@ -11,15 +11,15 @@
   "steps": [
     {
       "title": "MSG öffnen",
-      "text": "Klicke hier auf **E-Mail öffnen** und wähle die aus Outlook gezogene oder als Anhang erhaltene `.msg`."
+      "text": "Klicken Sie hier auf **E-Mail öffnen** und wählen Sie die aus Outlook gezogene oder als Anhang erhaltene `.msg`."
     },
     {
       "title": "Inhalt prüfen",
-      "text": "Prüfe, ob der Nachrichtentext erscheint. Bei ausschließlich komprimiertem RTF gibt es keinen Text fürs PDF."
+      "text": "Prüfen Sie, ob der Nachrichtentext erscheint. Bei ausschließlich komprimiertem RTF gibt es keinen Text fürs PDF."
     },
     {
       "title": "Als PDF speichern",
-      "text": "Wähle Datei › Speichern unter, **PDF-Dokument (.pdf)** und den Speicherort."
+      "text": "Wählen Sie Datei › Speichern unter…, **PDF-Dokument (.pdf)** und den Speicherort."
     }
   ],
   "kept": [
@@ -27,7 +27,7 @@
       "text": "Betreff, Absender sowie An- und Cc-Empfänger mit Namen und Adressen."
     },
     {
-      "text": "Sendezeit in deiner Sprache."
+      "text": "Sendezeit in Ihrer Sprache."
     },
     {
       "text": "Anhangnamen, auch angehängter E-Mails."
@@ -41,7 +41,7 @@
       "text": "Nur Text wird geschrieben: Outlook-Formatierung, Bilder und Signaturlogos fehlen im PDF."
     },
     {
-      "text": "Anhänge werden beim Namen genannt, nicht eingebettet. Speichere sie jeweils mit **Speichern** daneben."
+      "text": "Anhänge werden beim Namen genannt, nicht eingebettet. Speichern Sie sie jeweils mit **Speichern** daneben."
     },
     {
       "text": "Bcc-Empfänger werden nicht angezeigt."

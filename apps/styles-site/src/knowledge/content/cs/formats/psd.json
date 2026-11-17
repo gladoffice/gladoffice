@@ -1,6 +1,6 @@
 {
   "title": "Soubor PSD: co je zač a jak ho otevřít zdarma | GladOffice",
-  "description": "PSD je vrstvený formát Photoshopu. Otevři a uprav vrstvy, masky a režimy prolnutí PSD zdarma v prohlížeči, ulož zpět jako PSD nebo převeď na PNG.",
+  "description": "PSD je vrstvený formát Photoshopu. Otevřete a upravte vrstvy, masky a režimy prolnutí PSD zdarma v prohlížeči, uložte zpět jako PSD nebo převeďte na PNG.",
   "h1": "PSD",
   "name": "Dokument Photoshop",
   "lead": "PSD je soubor, do kterého Adobe Photoshop ukládá práci. Zachovává každou vrstvu, masku a nastavení, aby šel obrázek později znovu upravovat.",
@@ -35,7 +35,7 @@
       "h2": "Co je soubor PSD",
       "paragraphs": [
         "PSD obsahuje obrázek ve vrstvách: pixelové vrstvy, text, tvary, skupiny, masky, vrstvy úprav a efekty vrstev, například stíny. Ukládá i sloučenou kopii celého obrázku, kterou mohou zobrazit programy nerozumějící vrstvám.",
-        "Návrháři posílají soubory PSD, když druhá strana potřebuje měnit jednotlivé části. Pokud se na obrázek potřebuješ jen podívat nebo ho umístit na stránku, převeď ho na PNG či JPG."
+        "Návrháři posílají soubory PSD, když druhá strana potřebuje měnit jednotlivé části. Pokud se na obrázek potřebujete jen podívat nebo ho umístit na stránku, převeďte ho na PNG či JPG."
       ]
     },
     {
@@ -48,10 +48,10 @@
           "text": "Skupiny, vnořené a sbalené jako původně, s jejich režimem prolnutí."
         },
         {
-          "text": "Masky vrstev, zapnuté či vypnuté, a 16 režimů prolnutí plus Průchod."
+          "text": "Masky vrstev, zapnuté či vypnuté, a 16 režimů prolnutí plus Procházet."
         },
         {
-          "text": "Vrstvy úprav Jas/kontrast, Odstín/sytost, Křivky, Úrovně, Vyvážení barev, Černobílý, Práh, Mapa přechodu a Invertovat, které můžeš dál měnit."
+          "text": "Vrstvy úprav Jas/kontrast, Odstín/sytost, Křivky, Úrovně, Vyvážení barev, Černobílý, Práh, Mapa přechodu a Invertovat, které můžete dál měnit."
         },
         {
           "text": "Sloučený obrázek zapsaný do každého PSD uloženého aplikací Obrázek pro programy, které čtou jen ten."

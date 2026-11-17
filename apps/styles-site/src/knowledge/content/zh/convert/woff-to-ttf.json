@@ -1,6 +1,6 @@
 {
   "title": "免费在浏览器中将WOFF转为TTF，无需上传 | GladOffice",
-  "description": "将WOFF网页字体解包为内部的TTF或OTF，便于安装。每个表解压回原始字节。免费，无需上传或账号。",
+  "description": "将WOFF网页字体解包为内部的TTF或OTF，便于安装。每个表解压回原始字节。免费，无需上传或注册账号。",
   "h1": "将WOFF转为TTF",
   "lead": "从WOFF网页字体中取回桌面字体。浏览器解压每个表，GladOffice据此重建字体。",
   "app": "font",
@@ -15,7 +15,7 @@
     },
     {
       "title": "另存为TTF",
-      "text": "选择文件 › 另存为，再选择**TrueType字体（.ttf）**；若字体使用CFF轮廓，唯一选项是**OpenType字体（.otf）**，请选择它。"
+      "text": "选择文件 › 另存为，再选择**TrueType字体(.ttf)**；若字体使用CFF轮廓，唯一选项是**OpenType字体(.otf)**，请选择它。"
     },
     {
       "title": "保存文件",

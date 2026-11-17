@@ -2,16 +2,16 @@
   "title": "Ubah MIDI ke notasi ABC gratis di browser | GladOffice",
   "description": "Jadikan MIDI teks notasi ABC. Not dikuantisasi ke kisi 1/16, setiap not yang dipindahkan dilaporkan, dan tidak ada unggahan. Gratis.",
   "h1": "Ubah MIDI ke ABC",
-  "lead": "Jadikan not MIDI sebagai notasi ABC, partitur teks biasa yang bisa kamu baca, edit, dan bagikan. Konversi melaporkan setiap not yang harus dipindahkan.",
+  "lead": "Jadikan not MIDI sebagai notasi ABC, partitur teks biasa yang bisa Anda baca, edit, dan bagikan. Konversi melaporkan setiap not yang harus dipindahkan.",
   "app": "music",
   "why": {
     "h2": "Mengapa mengubah MIDI ke ABC",
-    "text": "MIDI hanya bisa dibaca perangkat lunak. ABC menulis lagu yang sama sebagai teks, dengan durasi not, birama, dan tangga nada, sehingga kamu bisa membaca, memperbaiki manual, dan mempostingnya di tempat berbagi lagu."
+    "text": "MIDI hanya bisa dibaca perangkat lunak. ABC menulis lagu yang sama sebagai teks, dengan durasi not, birama, dan tangga nada, sehingga Anda bisa membaca, memperbaiki manual, dan mempostingnya di tempat berbagi lagu."
   },
   "steps": [
     {
       "title": "Buka berkas MIDI",
-      "text": "Tekan **Buka Musik & Partitur** di halaman ini, lalu pilih Berkas › Buka… dan pilih berkas `.mid` atau `.midi`. Not muncul pada paranada, satu paranada per trek dan kanal."
+      "text": "Tekan **Buka Musik & partitur** di halaman ini, lalu pilih File › Buka… dan pilih berkas `.mid` atau `.midi`. Not muncul pada paranada, satu paranada per trek dan kanal."
     },
     {
       "title": "Rapikan",
@@ -19,7 +19,7 @@
     },
     {
       "title": "Ekspor ABC",
-      "text": "Pilih Berkas › Ekspor › ABC…."
+      "text": "Pilih File › Ekspor › ABC…."
     }
   ],
   "kept": [
@@ -63,7 +63,7 @@
     },
     {
       "q": "Apakah pengulangan ditulis sebagai tanda pengulangan?",
-      "a": "Tidak. MIDI memainkan semuanya lengkap, sehingga ABC menulis setiap putaran secara penuh. Kamu bisa menambahkan tanda pengulangan di editor sebelum mengekspor."
+      "a": "Tidak. MIDI memainkan semuanya lengkap, sehingga ABC menulis setiap putaran secara penuh. Anda bisa menambahkan tanda pengulangan di editor sebelum mengekspor."
     }
   ],
   "related": [

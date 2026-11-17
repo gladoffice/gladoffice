@@ -29,7 +29,7 @@
     },
     {
       "label": "Anche dentro altre app",
-      "text": "**Modifica immagine** su un'immagine nelle app Documento, Foglio di calcolo, Presentazione, Grafica, Sito web e app e PDF apre lo stesso editor."
+      "text": "**Modifica immagine** su un'immagine nelle app Documento, Foglio di calcolo, Presentazione, Design, Sito web e app e PDF apre lo stesso editor."
     }
   ],
   "features": [
@@ -41,12 +41,12 @@
     {
       "glyph": "lasso",
       "title": "Selezioni",
-      "text": "Rettangolo, ellisse, lazo, lazo poligonale, lazo magnetico, selezione per colore e selezione rapida, e Selezione › Seleziona soggetto. Lo strumento Penna disegna un tracciato che diventa selezione, riempimento o traccia. Shift aggiunge alla selezione, Alt sottrae."
+      "text": "Selezione rettangolare, Selezione ellittica, Lazo, Lazo poligonale, Lazo magnetico, Seleziona per colore e Selezione rapida, e Selezione › Seleziona soggetto. Lo strumento Penna disegna un tracciato che diventa selezione, riempimento o traccia. Maiusc aggiunge alla selezione, Alt sottrae."
     },
     {
       "glyph": "brush",
       "title": "Pennelli e strumenti di pittura",
-      "text": "Pennello, gomma, sfumino, secchiello, sfumatura, forme, sfoca, nitidezza, scherma e brucia. La pressione della penna cambia le dimensioni del pennello."
+      "text": "Pennello, Gomma, Sfumino, Secchiello, Gradiente, Forme, Sfocatura, Nitidezza, Scherma e Brucia. La pressione della penna cambia le dimensioni del pennello."
     },
     {
       "glyph": "bandage",
@@ -56,12 +56,12 @@
     {
       "glyph": "crop",
       "title": "Ritaglia, trasforma e deforma",
-      "text": "Ritaglia con proporzioni libere o fisse e raddrizza fino a 45°. Rifletti, ruota di 90°, ridimensiona o trascina i quattro angoli per cambiare prospettiva. La deformazione a maglia piega l'immagine con una griglia di punti e Filtro › Fluidifica la spinge, torce, contrae ed espande."
+      "text": "Ritaglia con proporzioni libere o fisse e raddrizza fino a 45°. Rifletti, ruota di 90°, ridimensiona o trascina i quattro angoli per cambiare prospettiva. La Deformazione a griglia piega l'immagine con una griglia di punti e Filtro › Fluidifica la spinge, torce, contrae ed espande."
     },
     {
       "glyph": "sliders-horizontal",
       "title": "Regolazioni colore",
-      "text": "Il menu Immagine offre Luminosità/Contrasto, Tonalità/Saturazione, Curve, Livelli, Bilanciamento colore, Bianco e nero, Soglia, Mappa sfumatura, Inverti colori e Togli saturazione, con anteprima dal vivo. Quasi tutte funzionano anche come livelli di regolazione modificabili in seguito. Il menu Filtro aggiunge Sfocatura gaussiana, Maschera di contrasto, Aggiungi disturbo, Riduci disturbo ed Effetto pixel."
+      "text": "Il menu Immagine offre Luminosità/Contrasto, Tonalità/Saturazione, Curve, Livelli, Bilanciamento colore, Bianco e nero, Soglia, Mappa gradiente, Inverti colori e Desatura, con anteprima dal vivo. Quasi tutte funzionano anche come livelli di regolazione modificabili in seguito. Il menu Filtro aggiunge Sfocatura gaussiana, Maschera di contrasto, Aggiungi disturbo, Riduci disturbo ed Pixella."
     },
     {
       "glyph": "scissors",
@@ -81,7 +81,7 @@
     {
       "glyph": "images",
       "title": "Libreria immagini",
-      "text": "File › Apri dalla libreria immagini cerca nella libreria GladOffice per soggetto, stile o colore e apre un'immagine in una nuova scheda. Immagine › Inserisci dalla libreria immagini ne aggiunge una come nuovo livello."
+      "text": "File › Apri dalla libreria di immagini cerca nella libreria GladOffice per soggetto, stile o colore e apre un'immagine in una nuova scheda. Immagine › Inserisci dalla libreria di immagini ne aggiunge una come nuovo livello."
     },
     {
       "glyph": "history",

@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Mở PPT",
-      "text": "Bấm **Mở Bản trình bày** trên trang này, rồi chọn Tệp › Mở và chọn `.ppt`. Lần đầu tải bộ chuyển đổi khoảng 35 MB; hiện tiến trình cùng nút Hủy."
+      "text": "Bấm **Mở Bản trình bày** trên trang này, rồi chọn Tệp › Mở… và chọn `.ppt`. Lần đầu tải bộ chuyển đổi khoảng 35 MB; hiện tiến trình cùng nút Hủy."
     },
     {
       "title": "Kiểm tra trang chiếu",
@@ -61,7 +61,7 @@
   "faq": [
     {
       "q": "Tôi có thể chuyển nhiều PPT thành một PDF không?",
-      "a": "Có. Trong [ứng dụng PDF](apps/pdf), chọn Trang đầu › Tạo › Kết hợp tệp rồi thêm bản trình bày; PPT là loại được nhận."
+      "a": "Có. Trong [ứng dụng PDF](apps/pdf), chọn Trang đầu › Tạo › Gộp tệp rồi thêm bản trình bày; PPT là loại được nhận."
     }
   ]
 }

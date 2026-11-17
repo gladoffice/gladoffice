@@ -37,7 +37,7 @@
           "text": "Abre e edita como texto simples, sem cores de sintaxe."
         },
         {
-          "text": "Arquivo › Salvar como… converte em JSON, YAML ou XML. O analisador TOML só carrega ao converter; um arquivo que não pode ser analisado não é gravado, e a linha de status mostra a mensagem."
+          "text": "Arquivo › Salvar Como… converte em JSON, YAML ou XML. O analisador TOML só carrega ao converter; um arquivo que não pode ser analisado não é gravado, e a linha de status mostra a mensagem."
         },
         {
           "text": "JSON e YAML podem ser salvos como TOML quando contêm um objeto no nível superior. Valores nulos são omitidos, pois TOML não os armazena."

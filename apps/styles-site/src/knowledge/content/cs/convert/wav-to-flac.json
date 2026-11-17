@@ -1,8 +1,8 @@
 {
   "title": "WAV do FLAC zdarma a bezztrátově, bez nahrávání | GladOffice",
-  "description": "Zkomprimuj WAV na bezztrátový FLAC na svém zařízení, asi na polovinu, se všemi vzorky. 16 či 24 bitů, až 8 kanálů. Zdarma, bez nahrávání a účtu.",
+  "description": "Zkomprimujte WAV na bezztrátový FLAC na svém zařízení, asi na polovinu, se všemi vzorky. 16 či 24 bitů, až 8 kanálů. Zdarma, bez nahrávání a účtu.",
   "h1": "Převod WAV na FLAC",
-  "lead": "Zmenši nahrávky WAV přibližně na polovinu bez ztráty jediného vzorku.",
+  "lead": "Zmenšete nahrávky WAV přibližně na polovinu bez ztráty jediného vzorku.",
   "app": "audio",
   "why": {
     "h2": "Proč převádět WAV na FLAC",
@@ -10,12 +10,12 @@
   },
   "steps": [
     {
-      "title": "Otevři soubor WAV",
-      "text": "Stiskni **Otevřít Audio** na této stránce, zvol Soubor › Otevřít… a vyber soubor `.wav`."
+      "title": "Otevřete soubor WAV",
+      "text": "Stiskněte **Otevřít Zvuk** na této stránce, zvolte Soubor › Otevřít… a vyberte soubor `.wav`."
     },
     {
-      "title": "Ulož jako FLAC",
-      "text": "Zvol Soubor › Uložit jako, v poli Uložit jako typ vyber **Zvuk FLAC, 16bitový (.flac)** a ulož."
+      "title": "Uložte jako FLAC",
+      "text": "Zvolte Soubor › Uložit jako…, v poli Uložit jako typ vyberte **Zvuk FLAC, 16bitový (.flac)** a uložte."
     }
   ],
   "kept": [

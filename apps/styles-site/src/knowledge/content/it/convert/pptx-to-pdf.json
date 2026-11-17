@@ -15,7 +15,7 @@
     },
     {
       "title": "Scegli PDF",
-      "text": "Scegli File › Esporta progetto oppure premi **Esporta** in alto a destra e seleziona **PDF**. Con più di una diapositiva, Pagine è impostato su **Tutte**."
+      "text": "Scegli File › Esporta design oppure premi **Esporta** in alto a destra e seleziona **PDF**. Con più di una diapositiva, Pagine è impostato su **Tutte**."
     },
     {
       "title": "Esporta",
@@ -54,7 +54,7 @@
     {
       "h2": "Più presentazioni in un PDF",
       "paragraphs": [
-        "L'[app PDF](apps/pdf) crea un unico PDF da più file insieme. Scegli Home › Crea › Combina file e aggiungi presentazioni `.pptx`, `.ppt` o `.odp`, insieme a Word, immagini o altri PDF. Ogni presentazione viene convertita con la stessa esportazione descritta sopra."
+        "L'[app PDF](apps/pdf) crea un unico PDF da più file insieme. Scegli Home › Crea › Combina e aggiungi presentazioni `.pptx`, `.ppt` o `.odp`, insieme a Word, immagini o altri PDF. Ogni presentazione viene convertita con la stessa esportazione descritta sopra."
       ]
     },
     {

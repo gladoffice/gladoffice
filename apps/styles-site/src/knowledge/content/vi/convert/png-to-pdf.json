@@ -10,8 +10,8 @@
   },
   "steps": [
     {
-      "title": "Mở Kết hợp tệp",
-      "text": "Bấm **Mở PDF** trên trang này, rồi chọn Trang đầu › Kết hợp tệp. Hộp Kết hợp tệp thành PDF mở ra. Xóa PDF đang mở khỏi danh sách nếu không muốn đưa vào tệp mới."
+      "title": "Mở Gộp tệp",
+      "text": "Bấm **Mở PDF** trên trang này, rồi chọn Trang đầu › Gộp tệp. Hộp Gộp các tệp thành PDF mở ra. Xóa PDF đang mở khỏi danh sách nếu không muốn đưa vào tệp mới."
     },
     {
       "title": "Thêm PNG",
@@ -19,7 +19,7 @@
     },
     {
       "title": "Chọn khổ trang",
-      "text": "Trong Ảnh chọn **Vừa ảnh**, **A4** hoặc **Letter**, và lề cho A4, Letter."
+      "text": "Trong Ảnh chọn **Vừa với hình ảnh**, **A4** hoặc **Letter**, và lề cho A4, Letter."
     },
     {
       "title": "Tạo và lưu",
@@ -39,7 +39,7 @@
   ],
   "changes": [
     {
-      "text": "Với **Vừa ảnh**, cỡ trang tính 96 pixel mỗi inch. Không đọc độ phân giải lưu trong PNG."
+      "text": "Với **Vừa với hình ảnh**, cỡ trang tính 96 pixel mỗi inch. Không đọc độ phân giải lưu trong PNG."
     },
     {
       "text": "Với **A4** hoặc **Letter**, ảnh rộng nhận trang ngang, co vừa trong lề."

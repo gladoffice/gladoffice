@@ -6,7 +6,7 @@
   "app": "text",
   "why": {
     "h2": "Perché convertire Markdown in DOCX",
-    "text": "Markdown è rapido da scrivere ed è il formato di README, note e molte risposte IA. Chi legge fuori dai team software, chi revisiona registrando le modifiche e molti moduli di invio si aspettano un documento Word."
+    "text": "Markdown è rapido da scrivere ed è il formato di README, note e molte risposte AI. Chi legge fuori dai team software, chi revisiona registrando le modifiche e molti moduli di invio si aspettano un documento Word."
   },
   "steps": [
     {
@@ -53,7 +53,7 @@
     {
       "h2": "Modificalo prima come documento",
       "paragraphs": [
-        "Per cambiare il layout prima di salvare in Word, apri il Markdown con File › Apri con › Documento. L'[app Documento](apps/doc) lo mostra come documento formattato; File › Salva con nome… › Documento Word (.docx) scrive poi il DOCX e Salva sulla scheda Markdown continua a scrivere Markdown."
+        "Per cambiare il layout prima di salvare in Word, apri il Markdown con File › Apri con › Documento. L'[app Documento](apps/doc) lo mostra come documento formattato; File › Salva con nome… › Documento di Word (.docx) scrive poi il DOCX e Salva sulla scheda Markdown continua a scrivere Markdown."
       ]
     }
   ],

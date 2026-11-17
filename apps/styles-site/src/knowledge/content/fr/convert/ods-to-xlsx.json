@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Ouvrez l’ODS",
-      "text": "Appuyez sur **Ouvrir Tableur** sur cette page, puis choisissez Fichier › Ouvrir… ou déposez le `.ods` dans la fenêtre. La première fois, le convertisseur de feuilles télécharge environ 35 MB."
+      "text": "Appuyez sur **Ouvrir Feuille de calcul** sur cette page, puis choisissez Fichier › Ouvrir… ou déposez le `.ods` dans la fenêtre. La première fois, le convertisseur de feuilles télécharge environ 35 MB."
     },
     {
       "title": "Vérifiez les feuilles",
@@ -62,7 +62,7 @@
   "faq": [
     {
       "q": "Mes formules fonctionneront-elles dans Excel ?",
-      "a": "Le convertisseur écrit les formules dans le `.xlsx`, et Tableur les recalcule. Les fonctions propres à LibreOffice peuvent produire une erreur dans Excel."
+      "a": "Le convertisseur écrit les formules dans le `.xlsx`, et Feuille de calcul les recalcule. Les fonctions propres à LibreOffice peuvent produire une erreur dans Excel."
     }
   ]
 }

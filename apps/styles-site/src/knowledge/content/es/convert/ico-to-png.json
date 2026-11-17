@@ -15,7 +15,7 @@
     },
     {
       "title": "Guárdalo",
-      "text": "Elige Archivo › Guardar como…, selecciona **Imagen PNG (.png)** en **Tipo** y elige dónde guardarlo. Archivo › Guardar volvería a escribir un ICO."
+      "text": "Elige Archivo › Guardar como…, selecciona **Imagen PNG (.png)** en **Guardar como tipo** y elige dónde guardarlo. Archivo › Guardar volvería a escribir un ICO."
     }
   ],
   "kept": [
@@ -41,7 +41,7 @@
     {
       "h2": "Iconos pequeños",
       "paragraphs": [
-        "Muchos favicons solo tienen 16 o 32 píxeles de ancho y el PNG conserva ese tamaño, demasiado pequeño para imprimir o para botones grandes. Imagen › Tamaño de imagen… puede ampliarlo, pero los píxeles ampliados se ven borrosos o cuadriculados; un icono original mayor da mejor resultado."
+        "Muchos favicons solo tienen 16 o 32 píxeles de ancho y el PNG conserva ese tamaño, demasiado pequeño para imprimir o para botones grandes. Imagen › Tamaño de imagen puede ampliarlo, pero los píxeles ampliados se ven borrosos o cuadriculados; un icono original mayor da mejor resultado."
       ]
     }
   ],

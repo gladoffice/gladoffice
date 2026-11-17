@@ -48,17 +48,17 @@
     {
       "glyph": "repeat",
       "title": "Dấu nhắc lại, khung kết và chuyển đoạn",
-      "text": "Bản nhạc giữ dấu nhắc lại, khung kết thứ nhất và thứ hai, D.C., D.S., segno và coda như đã viết. Phát nhạc tuân theo chúng; **Lặp** lặp lại các ô nhịp đã chọn."
+      "text": "Bản nhạc giữ dấu nhắc lại, khung kết thứ nhất và thứ hai, D.C., D.S., segno và coda như đã viết. Phát nhạc tuân theo chúng; **Lặp lại** lặp lại các ô nhịp đã chọn."
     },
     {
       "glyph": "music-4",
       "title": "Cường độ, dấu luyến và nốt hoa mỹ",
-      "text": "Tab **Ký hiệu** thêm dấu luyến, cường độ, dấu tăng giảm dần, trill, turn, mordent, tremolo, đường quãng tám, pizz., arco và lời chỉ dẫn biểu cảm. Lời bài hát hiện dưới khuông."
+      "text": "Tab **Ký hiệu** thêm dấu luyến, cường độ, dấu biến cường, láy rền, láy chùm, mordent, tremolo, dấu chuyển quãng tám, pizz., arco và lời chỉ dẫn biểu cảm. Lời bài hát hiện dưới khuông."
     },
     {
       "glyph": "arrow-up-down",
       "title": "Chuyển giọng và đổi điệu tính",
-      "text": "**Chuyển giọng** dịch cả bài hoặc vùng chọn theo quãng bất kỳ đến một quãng tám. Cài đặt bài nhạc đổi điệu tính, số chỉ nhịp, nhịp lấy đà và thêm thay đổi điệu tính, nhịp, nhịp độ ở ô nhịp chỉ định."
+      "text": "**Chuyển giọng** dịch cả bài hoặc vùng chọn theo quãng bất kỳ đến một quãng tám. Cài đặt bài hát đổi điệu tính, số chỉ nhịp, nhịp lấy đà và thêm thay đổi điệu tính, nhịp, nhịp độ ở ô nhịp chỉ định."
     },
     {
       "glyph": "metronome",
@@ -68,7 +68,7 @@
     {
       "glyph": "keyboard",
       "title": "Bàn phím piano trên màn hình",
-      "text": "Hiện bàn phím dưới bản nhạc và nhấp phím để viết nốt đó. Shift rồi nhấp thêm nốt vào hợp âm."
+      "text": "Hiện bàn phím dưới bản nhạc và nhấp phím để viết nốt đó. Giữ Shift rồi nhấp để thêm nốt vào hợp âm."
     },
     {
       "glyph": "library",
@@ -78,7 +78,7 @@
     {
       "glyph": "printer",
       "title": "In bản nhạc",
-      "text": "**Bản nhạc PDF…** dàn nhạc trên trang A4 hoặc Letter với tiêu đề, nhà soạn nhạc và số trang. Bạn chọn có in các rãnh đệm hay không."
+      "text": "**Bản nhạc PDF…** dàn bản nhạc trên trang A4 hoặc Letter với tiêu đề, nhà soạn nhạc và số trang. Bạn chọn có in các rãnh đệm hay không."
     },
     {
       "glyph": "sparkles",
@@ -91,7 +91,7 @@
       "h2": "Mở tệp ký âm khác",
       "paragraphs": [
         "Khi bạn mở MusicXML, MIDI hoặc ABC, ứng dụng chuyển thành bản nhạc riêng và hiện **Báo cáo chuyển đổi** về mọi mục không thể giữ nguyên chính xác, theo bè và ô nhịp. Không bao giờ tự thêm hoặc sửa nốt.",
-        "Tệp `.xml` thông thường mở trong ứng dụng Mã & Văn bản từ Trang chủ. Để mở MusicXML lưu dưới đuôi `.xml`, dùng Tệp › Nhập… trong ứng dụng Âm nhạc & Bản nhạc."
+        "Tệp `.xml` thông thường mở trong ứng dụng Mã và văn bản từ Trang chủ. Để mở MusicXML lưu dưới đuôi `.xml`, dùng Tệp › Nhập… trong ứng dụng Âm nhạc và bản nhạc."
       ]
     },
     {

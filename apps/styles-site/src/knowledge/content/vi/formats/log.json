@@ -27,7 +27,7 @@
       ]
     },
     {
-      "h2": "Mã & Văn bản làm gì với nhật ký",
+      "h2": "Mã và văn bản làm gì với nhật ký",
       "list": [
         {
           "text": "Mở thành văn bản thuần có số dòng. Tìm bằng biểu thức chính quy, phân biệt hoa thường, nguyên từ giúp lấy mọi dòng `ERROR`."
@@ -39,7 +39,7 @@
           "text": "Nhật ký có trường ngăn bằng phẩy hoặc tab vẫn là văn bản: chế độ bảng chỉ dành cho `.csv` và `.tsv`."
         },
         {
-          "text": "Tìm và thay thế cho phép thay tên hoặc địa chỉ trước khi chia sẻ; Lưu thành ghi bản sao tên mới."
+          "text": "Tìm và thay thế cho phép thay tên hoặc địa chỉ trước khi chia sẻ; Lưu dưới dạng ghi bản sao tên mới."
         }
       ]
     }
@@ -57,11 +57,11 @@
     },
     {
       "q": "Nhật ký có cập nhật khi chương trình đang ghi không?",
-      "a": "Không. Mã & Văn bản hiển thị tệp như lúc bạn mở. Mở lại để thấy dòng mới."
+      "a": "Không. Mã và văn bản hiển thị tệp như lúc bạn mở. Mở lại để thấy dòng mới."
     },
     {
       "q": "Tôi có thể mở nhật ký thành bảng không?",
-      "a": "Nếu trường ngăn bằng phẩy hoặc tab, lưu bản sao `.csv` hay `.tsv`, mở trong [ứng dụng Bảng tính](apps/sheet), hoặc Mã & Văn bản để xem trước dạng bảng."
+      "a": "Nếu trường ngăn bằng phẩy hoặc tab, lưu bản sao `.csv` hay `.tsv`, mở trong [ứng dụng Bảng tính](apps/sheet), hoặc Mã và văn bản để xem trước dạng bảng."
     }
   ],
   "related": [

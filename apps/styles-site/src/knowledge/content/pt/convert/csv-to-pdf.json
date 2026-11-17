@@ -19,7 +19,7 @@
     },
     {
       "title": "Ajuste as colunas",
-      "text": "Defina Orientação como Paisagem e Dimensionar para ajustar › Largura como 1 página se a tabela for larga. Para repetir cabeçalhos em todas as páginas, escolha Títulos de impressão › Repetir linha 1."
+      "text": "Defina Orientação como Paisagem e Dimensionar para Ajustar › Largura como 1 página se a tabela for larga. Para repetir cabeçalhos em todas as páginas, escolha Títulos de impressão › Repetir linha 1."
     },
     {
       "title": "Exporte PDF",
@@ -45,17 +45,17 @@
       "text": "Colunas mantêm as larguras da planilha, então texto maior que a coluna é cortado na próxima célula preenchida. Amplie essas colunas antes de exportar."
     },
     {
-      "text": "Imprimir e Exportar PDF processam até 50,000 células por vez. Em tabela maior, defina Área de impressão em parte dela e exporte as partes uma a uma."
+      "text": "Imprimir e Exportar PDF processam até 50,000 células por vez. Em tabela maior, defina Área de Impressão em parte dela e exporte as partes uma a uma."
     }
   ],
   "faq": [
     {
       "q": "Posso criar PDF de só parte do CSV?",
-      "a": "Sim. Selecione células e escolha Layout da página › Área de impressão › Definir área de impressão. Só esse intervalo entra no PDF."
+      "a": "Sim. Selecione células e escolha Layout da Página › Área de Impressão › Definir área de impressão. Só esse intervalo entra no PDF."
     },
     {
       "q": "Posso combinar vários CSV em um PDF?",
-      "a": "Sim. No [app PDF](apps/pdf), escolha Combinar arquivos e adicione os CSV; cada um é convertido pela mesma exportação."
+      "a": "Sim. No [app PDF](apps/pdf), escolha Combinar e adicione os CSV; cada um é convertido pela mesma exportação."
     }
   ],
   "related": [

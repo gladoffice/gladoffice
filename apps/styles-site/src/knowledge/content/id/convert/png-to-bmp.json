@@ -1,6 +1,6 @@
 {
   "title": "Ubah PNG ke BMP gratis di browser, tanpa unggahan | GladOffice",
-  "description": "Ubah PNG ke bitmap BMP 32-bit di perangkatmu, untuk program dan perangkat yang meminta BMP. Lossless, transparansi tetap. Gratis, tanpa akun.",
+  "description": "Ubah PNG ke bitmap BMP 32-bit di perangkat Anda, untuk program dan perangkat yang meminta BMP. Lossless, transparansi tetap. Gratis, tanpa akun.",
   "h1": "Ubah PNG ke BMP",
   "lead": "Buat BMP dari PNG ketika program lama, mesin, atau perangkat memerlukan bitmap Windows. Aplikasi Gambar menulisnya tanpa kehilangan data.",
   "app": "image",
@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Buka PNG",
-      "text": "Tekan **Buka Gambar** di halaman ini, lalu pilih Berkas › Buka… dan pilih berkas `.png`."
+      "text": "Tekan **Buka Gambar** di halaman ini, lalu pilih File › Buka… dan pilih berkas `.png`."
     },
     {
       "title": "Simpan sebagai BMP",
-      "text": "Pilih Berkas › Simpan Sebagai…, pilih **Gambar BMP (.bmp)** pada **Simpan sebagai tipe**, lalu pilih lokasi penyimpanan."
+      "text": "Pilih File › Simpan Sebagai…, pilih **Gambar BMP (.bmp)** pada **Simpan sebagai jenis**, lalu pilih lokasi penyimpanan."
     }
   ],
   "kept": [
@@ -26,7 +26,7 @@
       "text": "Transparansi, disimpan dalam kanal alfa BMP."
     },
     {
-      "text": "Hasil editmu, dengan semua lapisan terlihat diratakan menjadi satu gambar."
+      "text": "Hasil edit Anda, dengan semua lapisan terlihat diratakan menjadi satu gambar."
     }
   ],
   "changes": [

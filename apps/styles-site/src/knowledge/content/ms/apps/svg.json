@@ -13,11 +13,11 @@
   "glance": [
     {
       "label": "Mod",
-      "text": "**Reka Bentuk** untuk karya, **Animasikan** untuk garis masa"
+      "text": "**Reka Bentuk** untuk karya, **Animasi** untuk garis masa"
     },
     {
       "label": "Lukisan baharu",
-      "text": "Papan seni putih 800 × 600, atau salah satu daripada kira-kira 40 sampel dalam Fail › Baharu daripada templat"
+      "text": "Papan seni putih 800 × 600, atau salah satu daripada kira-kira 40 sampel dalam Fail › Baharu daripada templat…"
     },
     {
       "label": "Mengeksport",
@@ -43,7 +43,7 @@
     {
       "glyph": "clock",
       "title": "Animasi bingkai utama",
-      "text": "Dalam Animasikan, perubahan pada kepala main menulis bingkai utama. Kedudukan, putaran, skala, kelegapan, warna isian dan strok, lebar strok, lukisan garisan dan bentuk laluan sendiri boleh bergerak, setiap satu dengan pelicinan gerakan sendiri."
+      "text": "Dalam Animasi, perubahan pada kepala main menulis bingkai utama. Kedudukan, putaran, skala, kelegapan, warna isian dan strok, lebar strok, lukisan garisan dan bentuk laluan sendiri boleh bergerak, setiap satu dengan pelicinan gerakan sendiri."
     },
     {
       "glyph": "bone",
@@ -52,8 +52,8 @@
     },
     {
       "glyph": "repeat",
-      "title": "Gelung atau main sekali",
-      "text": "Tetapan **Gelung** menentukan sama ada animasi fail tersimpan berulang selama-lamanya atau dimainkan sekali dan berhenti pada bingkai terakhir."
+      "title": "Ulang atau main sekali",
+      "text": "Tetapan **Ulang** menentukan sama ada animasi fail tersimpan berulang selama-lamanya atau dimainkan sekali dan berhenti pada bingkai terakhir."
     },
     {
       "glyph": "file-json",
@@ -87,7 +87,7 @@
     {
       "h2": "Dengan aplikasi lain",
       "paragraphs": [
-        "Lukisan SVG boleh diletakkan dalam dokumen [Reka Bentuk](apps/design) atau [Video](apps/movie) sebagai gambar, dan animasinya dimainkan di situ. Klik kanan dan pilih **Edit dalam editor Vektor SVG** untuk mengubahnya dalam tab sendiri."
+        "Lukisan SVG boleh diletakkan dalam dokumen [Reka bentuk](apps/design) atau [Video](apps/movie) sebagai gambar, dan animasinya dimainkan di situ. Klik kanan dan pilih **Sunting dalam editor vektor SVG** untuk mengubahnya dalam tab sendiri."
       ]
     },
     {
@@ -112,7 +112,7 @@
     },
     {
       "q": "Mengapa Video dan GIF dikelabukan dalam Eksport?",
-      "a": "Kedua-duanya memerlukan gerakan. Lukisan tanpa bingkai utama menyatakan \"Tambah animasi untuk mengeksport video atau GIF.\" Tukar kepada Animasikan dan ubah sesuatu pada masa lain pada garis masa dahulu."
+      "a": "Kedua-duanya memerlukan gerakan. Lukisan tanpa bingkai utama menyatakan \"Tambah animasi untuk mengeksport video atau GIF.\" Tukar kepada Animasi dan ubah sesuatu pada masa lain pada garis masa dahulu."
     }
   ],
   "related": [

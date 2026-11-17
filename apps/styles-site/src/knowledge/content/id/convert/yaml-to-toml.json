@@ -10,16 +10,16 @@
   },
   "steps": [
     {
-      "title": "Buka berkas YAML kamu",
-      "text": "Tekan **Buka Kode & Teks** di halaman ini, lalu pilih Berkas › Buka… dan pilih berkas `.yaml` atau `.yml`, atau jatuhkan ke jendela."
+      "title": "Buka berkas YAML Anda",
+      "text": "Tekan **Buka Kode & Teks** di halaman ini, lalu pilih File › Buka… dan pilih berkas `.yaml` atau `.yml`, atau jatuhkan ke jendela."
     },
     {
       "title": "Simpan sebagai TOML",
-      "text": "Pilih Berkas › Simpan Sebagai…, lalu **TOML (.toml)** dalam daftar Simpan sebagai tipe."
+      "text": "Pilih File › Simpan Sebagai…, lalu **TOML (.toml)** dalam daftar Simpan sebagai jenis."
     },
     {
       "title": "Pilih lokasi penyimpanan",
-      "text": "TOML ditulis sebagai berkas baru; tab tetap pada YAML kamu."
+      "text": "TOML ditulis sebagai berkas baru; tab tetap pada YAML Anda."
     }
   ],
   "kept": [
@@ -54,7 +54,7 @@
     {
       "h2": "YAML yang tidak dapat menjadi TOML",
       "paragraphs": [
-        "TOML memerlukan tabel di tingkat teratas. Berkas YAML dengan daftar di tingkat teratas, seperti `- one` dan `- two`, tidak dapat ditulis sebagai TOML: tidak ada yang disimpan, dan baris status menampilkan `Tidak disimpan sebagai TOML: TOML memerlukan objek pada tingkat teratas.`"
+        "TOML memerlukan tabel di tingkat teratas. Berkas YAML dengan daftar di tingkat teratas, seperti `- one` dan `- two`, tidak dapat ditulis sebagai TOML: tidak ada yang disimpan, dan baris status menampilkan `Tidak disimpan sebagai TOML: TOML memerlukan objek di tingkat teratas.`"
       ]
     }
   ],

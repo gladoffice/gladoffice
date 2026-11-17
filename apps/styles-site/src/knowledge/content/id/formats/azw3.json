@@ -3,7 +3,7 @@
   "description": "AZW3 (KF8) adalah format buku Kindle yang dapat disalin lewat kabel. Baca AZW3 dan AZW di browser, atau buat AZW3 dari EPUB. Gratis, tanpa unggah.",
   "h1": "AZW3",
   "name": "Buku elektronik Kindle Format 8",
-  "lead": "AZW3 adalah format Kindle milik Amazon, juga disebut KF8. Kindle dapat membaca AZW3 yang kamu salin melalui kabel, berbeda dengan EPUB.",
+  "lead": "AZW3 adalah format Kindle milik Amazon, juga disebut KF8. Kindle dapat membaca AZW3 yang Anda salin melalui kabel, berbeda dengan EPUB.",
   "facts": [
     {
       "label": "Ekstensi",
@@ -37,7 +37,7 @@
     {
       "h2": "Cara GladOffice membuat AZW3",
       "paragraphs": [
-        "Simpan Sebagai AZW3 di [aplikasi Buku Elektronik](apps/ebook) memakai penulis KF8 GladOffice sendiri yang dimuat hanya saat dipilih. Penulis membuat header basis data Palm; header MOBI dan EXTH berisi judul, penulis, penerbit, deskripsi, tanggal, bahasa, dan sampul; teks dalam rekaman terkompresi PalmDOC; indeks bab, fragmen, serta daftar isi; gambar; dan rekaman penutup.",
+        "Simpan Sebagai AZW3 di [aplikasi E-book](apps/ebook) memakai penulis KF8 GladOffice sendiri yang dimuat hanya saat dipilih. Penulis membuat header basis data Palm; header MOBI dan EXTH berisi judul, penulis, penerbit, deskripsi, tanggal, bahasa, dan sampul; teks dalam rekaman terkompresi PalmDOC; indeks bab, fragmen, serta daftar isi; gambar; dan rekaman penutup.",
         "Header menandai buku dengan jenis dokumen `EBOK` dan memberi ASIN yang dibuat dari pengenal buku itu sendiri."
       ]
     },

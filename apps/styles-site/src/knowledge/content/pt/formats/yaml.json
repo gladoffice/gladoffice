@@ -41,7 +41,7 @@
           "text": "Realça chaves, valores, comentários e marcadores de documento."
         },
         {
-          "text": "Arquivo › Salvar como… converte em JSON, TOML, XML ou CSV. O analisador YAML só carrega ao converter, e um arquivo que não pode ser analisado não é gravado; a linha de status mostra a mensagem com sua linha."
+          "text": "Arquivo › Salvar Como… converte em JSON, TOML, XML ou CSV. O analisador YAML só carrega ao converter, e um arquivo que não pode ser analisado não é gravado; a linha de status mostra a mensagem com sua linha."
         },
         {
           "text": "Um `.yml` mantém `.yml` ao salvar como YAML; arquivos convertidos são UTF-8 com finais LF."

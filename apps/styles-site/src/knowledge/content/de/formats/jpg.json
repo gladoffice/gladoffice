@@ -1,9 +1,9 @@
 {
   "title": "JPG-Datei (JPEG): Bedeutung und Umwandeln | GladOffice",
-  "description": "JPG ist das Standardformat für Fotos. Erfahre, wie die verlustbehaftete Komprimierung arbeitet und was fehlt, und bearbeite oder konvertiere JPG im Browser.",
+  "description": "JPG ist das Standardformat für Fotos. Wie die verlustbehaftete Komprimierung arbeitet und was fehlt: JPG im Browser bearbeiten oder konvertieren.",
   "h1": "JPG",
   "name": "JPEG-Bild",
-  "lead": "JPG, auch JPEG geschrieben, ist das häufigste Fotoformat. Es verkleinert Dateien, indem es Details weglässt, die das Auge kaum wahrnimmt.",
+  "lead": "JPG, auch JPEG geschrieben, ist das häufigste Fotoformat. Es verkleinert Dateien, indem es Details weglassen, die das Auge kaum wahrnimmt.",
   "facts": [
     {
       "label": "Erweiterungen",
@@ -35,7 +35,7 @@
       "h2": "Was eine JPG-Datei ist",
       "paragraphs": [
         "JPEG teilt ein Bild in kleine Blöcke und speichert deren Farben kompakt. Je niedriger die Qualität, desto weniger feine Details bleiben. Fotos mit weichen Verläufen lassen sich sehr gut komprimieren. Scharfe Kanten und Text zeigen unscharfe Säume, sogenannte Artefakte.",
-        "Jedes Öffnen, Ändern und erneute Speichern einer JPG verliert weitere Details. Behalte ein Original und speichere deine Arbeitskopie als PNG oder PSD, wenn du sie oft bearbeitest."
+        "Jedes Öffnen, Ändern und erneute Speichern einer JPG verliert weitere Details. Behalten Sie ein Original und speichern Sie Ihre Arbeitskopie als PNG oder PSD, wenn Sie sie oft bearbeiten."
       ]
     },
     {
@@ -58,8 +58,8 @@
     {
       "h2": "Was die App Bild mit JPG macht",
       "paragraphs": [
-        "Die App Bild öffnet JPG mit dem eigenen Decoder des Browsers. Datei › Speichern unter als JPEG fragt nach einer Qualität von 1 bis 100 und zeigt die resultierende Dateigröße; der Startwert ist 90. Einfaches Speichern einer JPG behält die zuletzt gewählte Qualität bei oder verwendet 92, wenn du keine gewählt hast. JPEG unterstützt keine Transparenz, daher werden transparente Bereiche auf Weiß gespeichert.",
-        "Beim Speichern eines geänderten Bildes werden nur die Pixel geschrieben: EXIF-Daten wie Datum, Kamera und Standort werden entfernt. Hast du das Bild nicht geändert, behält Speichern die Originaldatei."
+        "Die App Bild öffnet JPG mit dem eigenen Decoder des Browsers. Datei › Speichern unter… als JPEG fragt nach einer Qualität von 1 bis 100 und zeigt die resultierende Dateigröße; der Startwert ist 90. Einfaches Speichern einer JPG behält die zuletzt gewählte Qualität bei oder verwendet 92, wenn Sie keine gewählt haben. JPEG unterstützt keine Transparenz, daher werden transparente Bereiche auf Weiß gespeichert.",
+        "Beim Speichern eines geänderten Bildes werden nur die Pixel geschrieben: EXIF-Daten wie Datum, Kamera und Standort werden entfernt. Haben Sie das Bild nicht geändert, behält Speichern die Originaldatei."
       ]
     }
   ],
@@ -126,11 +126,11 @@
     },
     {
       "q": "Wie entferne ich den Standort aus einem Foto?",
-      "a": "Öffne die JPG in der App Bild, ändere etwas und speichere. Die gespeicherte Datei enthält nur Pixel, ohne EXIF-Daten wie GPS-Standort."
+      "a": "Öffnen Sie die JPG in der App Bild, ändern Sie etwas und speichern Sie. Die gespeicherte Datei enthält nur Pixel, ohne EXIF-Daten wie GPS-Standort."
     },
     {
       "q": "Wie verkleinere ich eine JPG?",
-      "a": "Speichere sie erneut als JPEG mit niedrigerer Qualität: Der Dialog Qualität zeigt beim Verschieben des Reglers die Dateigröße. Bild › Bildgröße… verringert die Pixelmaße."
+      "a": "Speichern Sie sie erneut als JPEG mit niedrigerer Qualität: Der Dialog Qualität zeigt beim Verschieben des Reglers die Dateigröße. Bild › Bildgröße… verringert die Pixelmaße."
     }
   ],
   "related": [

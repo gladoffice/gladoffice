@@ -1,8 +1,8 @@
 {
   "title": "IPYNB gratis in PDF, ohne Jupyter oder LaTeX | GladOffice",
-  "description": "Speichere Jupyter-Notebooks im Browser als PDF: Text, Code, Ausgaben und PNG- oder JPEG-Diagramme auf A4. Ohne LaTeX, Python oder Upload.",
+  "description": "Speichern Sie Jupyter-Notebooks im Browser als PDF: Text, Code, Ausgaben und PNG- oder JPEG-Diagramme auf A4. Ohne LaTeX, Python oder Upload.",
   "h1": "IPYNB in PDF umwandeln",
-  "lead": "Speichere ein Jupyter-Notebook als PDF zum Drucken oder Versenden. Jupyter, Python und LaTeX sind nicht nötig.",
+  "lead": "Speichern Sie ein Jupyter-Notebook als PDF zum Drucken oder Versenden. Jupyter, Python und LaTeX sind nicht nötig.",
   "app": "notebook",
   "why": {
     "h2": "Warum ein Notebook in PDF umwandeln",
@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Notebook auswählen",
-      "text": "Klicke hier auf **Notebook öffnen** und wähle `.ipynb`, oder ziehe die Datei auf das GladOffice-Fenster."
+      "text": "Klicken Sie hier auf **Notebook öffnen** und wählen Sie `.ipynb`, oder ziehen Sie die Datei auf das GladOffice-Fenster."
     },
     {
       "title": "Als PDF speichern",
-      "text": "Wähle Datei › Speichern unter und **PDF-Dokument (.pdf)** in der Dateitypliste."
+      "text": "Wählen Sie Datei › Speichern unter… und **PDF-Dokument (.pdf)** in der Dateitypliste."
     },
     {
       "title": "Speicherort wählen",
@@ -60,7 +60,7 @@
     {
       "h2": "Wann der Weg über HTML besser ist",
       "paragraphs": [
-        "Das PDF ist ein Textlayout des Notebooks. Für formatiertes Markdown, farbigen Code und Datentabellen speichere stattdessen als [HTML](convert/ipynb-to-html). Öffne die Seite anschließend im Browser und drucke sie dort als PDF."
+        "Das PDF ist ein Textlayout des Notebooks. Für formatiertes Markdown, farbigen Code und Datentabellen speichern Sie stattdessen als [HTML](convert/ipynb-to-html). Öffnen Sie die Seite anschließend im Browser und drucken Sie sie dort als PDF."
       ]
     }
   ],

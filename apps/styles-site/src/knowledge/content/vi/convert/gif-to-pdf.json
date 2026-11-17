@@ -10,8 +10,8 @@
   },
   "steps": [
     {
-      "title": "Mở Kết hợp tệp",
-      "text": "Bấm **Mở PDF** trên trang này, rồi chọn Trang đầu › Kết hợp tệp. Hộp Kết hợp tệp thành PDF mở ra. Xóa PDF đang mở khỏi danh sách nếu không muốn đưa vào."
+      "title": "Mở Gộp tệp",
+      "text": "Bấm **Mở PDF** trên trang này, rồi chọn Trang đầu › Gộp tệp. Hộp Gộp các tệp thành PDF mở ra. Xóa PDF đang mở khỏi danh sách nếu không muốn đưa vào."
     },
     {
       "title": "Thêm GIF",
@@ -38,7 +38,7 @@
       "text": "GIF động thành một trang tĩnh; không đưa các khung khác vào."
     },
     {
-      "text": "GIF nhỏ tạo trang nhỏ với **Vừa ảnh**, vì trang tính theo 96 pixel mỗi inch. Chọn A4 hoặc Letter để co giãn lên giấy."
+      "text": "GIF nhỏ tạo trang nhỏ với **Vừa với hình ảnh**, vì trang tính theo 96 pixel mỗi inch. Chọn A4 hoặc Letter để co giãn lên giấy."
     },
     {
       "text": "Phóng GIF nhỏ lên A4 hoặc Letter làm pixel lớn hơn nên bản in có thể bị vỡ hạt."
@@ -47,7 +47,7 @@
   "faq": [
     {
       "q": "Có thể đưa mỗi khung GIF lên trang riêng không?",
-      "a": "Không trong một bước: chỉ khung đầu vào PDF. [Ứng dụng Ảnh](apps/image) mở mỗi khung GIF động thành một lớp; Tệp › Xuất khung hình… lưu chúng thành PNG trong ZIP. Giải nén ZIP rồi thêm PNG vào PDF."
+      "a": "Không trong một bước: chỉ khung đầu vào PDF. [Ứng dụng Hình ảnh](apps/image) mở mỗi khung GIF động thành một lớp; Tệp › Xuất các lớp thành hình ảnh… lưu chúng thành PNG trong ZIP. Giải nén ZIP rồi thêm PNG vào PDF."
     },
     {
       "q": "Tôi có thể thêm GIF vào PDF có sẵn không?",

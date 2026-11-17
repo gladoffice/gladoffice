@@ -54,7 +54,7 @@
     {
       "h2": "Limiti del formato",
       "paragraphs": [
-        "OBJ non ha unità, animazioni, strutture di deformazione, luci o camere di scena. La forma testuale rende i file grandi più pesanti e lenti da leggere di formati binari come GLB o STL binario."
+        "OBJ non ha unità, animazioni, strutture di deformazione scheletrica, luci o camere di scena. La forma testuale rende i file grandi più pesanti e lenti da leggere di formati binari come GLB o STL binario."
       ]
     }
   ],

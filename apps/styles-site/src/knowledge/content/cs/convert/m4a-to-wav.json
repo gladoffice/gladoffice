@@ -1,8 +1,8 @@
 {
   "title": "M4A na WAV zdarma, bez nahrávání | GladOffice",
-  "description": "Převeď M4A na nekomprimovaný WAV na svém zařízení, s původní vzorkovací frekvencí, 16 nebo 24 bitů. Zdarma, bez nahrávání. Apple Lossless zůstane bezztrátový.",
+  "description": "Převeďte M4A na nekomprimovaný WAV na svém zařízení, s původní vzorkovací frekvencí, 16 nebo 24 bitů. Zdarma, bez nahrávání. Apple Lossless zůstane bezztrátový.",
   "h1": "Převod M4A na WAV",
-  "lead": "Převeď M4A z iPhonu nebo hudební knihovny na WAV, který přijme každý editor.",
+  "lead": "Převeďte M4A z iPhonu nebo hudební knihovny na WAV, který přijme každý editor.",
   "app": "audio",
   "why": {
     "h2": "Proč převádět M4A na WAV",
@@ -10,12 +10,12 @@
   },
   "steps": [
     {
-      "title": "Otevři soubor M4A",
-      "text": "Stiskni **Otevřít Audio** na této stránce, zvol Soubor › Otevřít… a vyber soubor `.m4a`."
+      "title": "Otevřete soubor M4A",
+      "text": "Stiskněte **Otevřít Zvuk** na této stránce, zvolte Soubor › Otevřít… a vyberte soubor `.m4a`."
     },
     {
-      "title": "Ulož jako WAV",
-      "text": "Zvol Soubor › Uložit jako, v poli Uložit jako typ vyber **Zvuk WAV, 16bitový (.wav)** a ulož. Pro 24bitový soubor Apple Lossless vyber **Zvuk WAV, 24bitový (.wav)**."
+      "title": "Uložte jako WAV",
+      "text": "Zvolte Soubor › Uložit jako…, v poli Uložit jako typ vyberte **Zvuk WAV, 16bitový (.wav)** a uložte. Pro 24bitový soubor Apple Lossless vyberte **Zvuk WAV, 24bitový (.wav)**."
     }
   ],
   "kept": [
@@ -47,13 +47,13 @@
     {
       "h2": "Hlasové poznámky a přepis",
       "paragraphs": [
-        "Nahrávky Voice Memos na iPhonu jsou M4A. Mnoho nástrojů pro přepis a práci s řečí přijímá WAV a aplikace Audio ponechá monofonní poznámku monofonní, takže WAV zůstane tak malý, jak jen může být. Před uložením můžeš také vystřihnout ticho přes Efekty › Odstranit ticho."
+        "Nahrávky Voice Memos na iPhonu jsou M4A. Mnoho nástrojů pro přepis a práci s řečí přijímá WAV a aplikace Zvuk ponechá monofonní poznámku monofonní, takže WAV zůstane tak malý, jak jen může být. Před uložením můžete také vystřihnout ticho přes Efekty › Odstranit ticho."
       ]
     }
   ],
   "faq": [
     {
-      "q": "Můžu převádět M4A ve Firefoxu?",
+      "q": "Mohu převádět M4A ve Firefoxu?",
       "a": "Ano. Převod z M4A vyžaduje jen to, aby ho prohlížeč dekódoval, což současné prohlížeče u AAC zvládají. Kodér AAC, který Firefox nemá, je potřeba jen při ukládání jako M4A."
     }
   ],

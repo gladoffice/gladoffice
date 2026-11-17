@@ -15,7 +15,7 @@
     },
     {
       "title": "Salva come AVIF",
-      "text": "Scegli File › Salva con nome… e seleziona **Immagine AVIF (.avif)** in **Tipo file**. La finestra **Qualità** mostra un cursore da 1 a 100, inizialmente a 60, con le dimensioni del file risultante. Premi **OK**, poi scegli dove salvarlo. Il primo salvataggio AVIF carica l'encoder; una foto grande richiede pochi secondi."
+      "text": "Scegli File › Salva con nome… e seleziona **Immagine AVIF (.avif)** in **Tipo di file**. La finestra **Qualità** mostra un cursore da 1 a 100, inizialmente a 60, con le dimensioni del file risultante. Premi **OK**, poi scegli dove salvarlo. Il primo salvataggio AVIF carica l'encoder; una foto grande richiede pochi secondi."
     }
   ],
   "kept": [

@@ -51,7 +51,7 @@
     {
       "h2": "Nhiều DOC trong một PDF",
       "paragraphs": [
-        "Để ghép nhiều tài liệu, mở [ứng dụng PDF](apps/pdf) và chọn Trang đầu › Kết hợp tệp. Tính năng nhận `.doc`, `.docx`, `.odt`, `.rtf` cùng PDF và ảnh, dàn từng tài liệu rồi tạo một PDF."
+        "Để ghép nhiều tài liệu, mở [ứng dụng PDF](apps/pdf) và chọn Trang đầu › Gộp tệp. Tính năng nhận `.doc`, `.docx`, `.odt`, `.rtf` cùng PDF và ảnh, dàn từng tài liệu rồi tạo một PDF."
       ]
     }
   ],

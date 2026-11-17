@@ -1,8 +1,8 @@
 {
   "title": "Ubah BMP ke JPG gratis, berkas kecil tanpa unggahan | GladOffice",
-  "description": "Ubah bitmap dan pindai BMP besar ke JPG kecil di perangkatmu. Kualitas pilihanmu, transparansi menjadi putih. Gratis, tanpa akun. Langkah dan jawaban.",
+  "description": "Ubah bitmap dan pindai BMP besar ke JPG kecil di perangkat Anda. Kualitas pilihan Anda, transparansi menjadi putih. Gratis, tanpa akun. Langkah dan jawaban.",
   "h1": "Ubah BMP ke JPG",
-  "lead": "Jadikan foto atau pindai BMP besar sebagai JPG kecil yang bisa kamu kirim lewat surel atau unggah.",
+  "lead": "Jadikan foto atau pindai BMP besar sebagai JPG kecil yang bisa Anda kirim lewat surel atau unggah.",
   "app": "image",
   "why": {
     "h2": "Mengapa mengubah BMP ke JPG",
@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Buka BMP",
-      "text": "Tekan **Buka Gambar** di halaman ini, lalu pilih Berkas › Buka… dan pilih berkas `.bmp`."
+      "text": "Tekan **Buka Gambar** di halaman ini, lalu pilih File › Buka… dan pilih berkas `.bmp`."
     },
     {
       "title": "Simpan sebagai JPEG",
-      "text": "Pilih Berkas › Simpan Sebagai… lalu pilih **Gambar JPEG (.jpg)** pada **Simpan sebagai tipe**. Dialog **Kualitas** menampilkan penggeser dari 1 hingga 100, mulai dari 90, beserta ukuran berkas yang dihasilkan. Tekan **OK**, lalu pilih lokasi penyimpanan. Berkas › Simpan biasa akan menulis BMP lagi."
+      "text": "Pilih File › Simpan Sebagai… lalu pilih **Gambar JPEG (.jpg)** pada **Simpan sebagai jenis**. Dialog **Kualitas** menampilkan penggeser dari 1 hingga 100, mulai dari 90, beserta ukuran berkas yang dihasilkan. Tekan **OK**, lalu pilih lokasi penyimpanan. File › Simpan biasa akan menulis BMP lagi."
     },
     {
       "title": "Pilih tujuannya",
@@ -24,10 +24,10 @@
   ],
   "kept": [
     {
-      "text": "Tampilan gambar, pada kualitas JPEG pilihanmu."
+      "text": "Tampilan gambar, pada kualitas JPEG pilihan Anda."
     },
     {
-      "text": "Semua edit yang kamu buat sebelum menyimpan, seperti pemotongan atau menutupi tanda dengan kuas."
+      "text": "Semua edit yang Anda buat sebelum menyimpan, seperti pemotongan atau menutupi tanda dengan kuas."
     }
   ],
   "changes": [

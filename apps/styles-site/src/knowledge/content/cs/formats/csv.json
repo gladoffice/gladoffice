@@ -1,6 +1,6 @@
 {
   "title": "Soubor CSV: co to je, otevření a převod | GladOffice",
-  "description": "CSV je prostý text s jedním záznamem na řádek a čárkami mezi poli. Otevři velké CSV zdarma v prohlížeči, uprav a ulož jako CSV, XLSX či PDF.",
+  "description": "CSV je prostý text s jedním záznamem na řádek a čárkami mezi poli. Otevřete velké CSV zdarma v prohlížeči, upravte a uložte jako CSV, XLSX či PDF.",
   "h1": "CSV",
   "name": "Hodnoty oddělené čárkami",
   "lead": "CSV je nejjednodušší tabulkový formát: prostý text, jeden řádek na záznam, pole oddělená čárkami. Téměř každý program ho umí číst a zapisovat.",
@@ -62,11 +62,11 @@
   "apps": [
     {
       "app": "sheet",
-      "text": "Otevírá CSV jako list, ukládá ho zpět jako CSV, jako `.xlsx`, JSON, `.xls` či `.ods` a exportuje PDF, TSV nebo webovou stránku. Soubor › Otevřít v › Kód a text zobrazí surový text."
+      "text": "Otevírá CSV jako list, ukládá ho zpět jako CSV, jako `.xlsx`, JSON, `.xls` či `.ods` a exportuje PDF, TSV nebo webovou stránku. Soubor › Otevřít v editoru › Kód a text zobrazí surový text."
     },
     {
       "app": "text",
-      "text": "Přes Soubor › Otevřít v › Kód a text: upravuje surový text vedle tabulkového náhledu prvních 2 000 řádků (i CSV se středníky), čte starší kódování jako Windows-1252 či Shift-JIS a převádí na JSON, YAML či XML přes Soubor › Uložit jako…. Viz [CSV do JSON](convert/csv-to-json)."
+      "text": "Přes Soubor › Otevřít v editoru editoru › Kód a text: upravuje surový text vedle tabulkového náhledu prvních 2 000 řádků (i CSV se středníky), čte starší kódování jako Windows-1252 či Shift-JIS a převádí na JSON, YAML či XML přes Soubor › Uložit jako…. Viz [CSV do JSON](convert/csv-to-json)."
     }
   ],
   "compare": {

@@ -13,7 +13,7 @@
   "glance": [
     {
       "label": "Bewerkt afspraken of contacten",
-      "text": "Nee. De app Kalender & contacten is een viewer."
+      "text": "Nee. De app Agenda en contacten is een viewer."
     },
     {
       "label": "Toont uit kalenders",
@@ -63,19 +63,19 @@
     {
       "glyph": "file-spreadsheet",
       "title": "Exporteren naar CSV",
-      "text": "Bestand › Opslaan als schrijft een UTF-8-CSV met een koprij in jouw taal en één rij per afspraak of contact, klaar voor elk spreadsheetprogramma."
+      "text": "Bestand › Opslaan als… schrijft een UTF-8-CSV met een koprij in jouw taal en één rij per afspraak of contact, klaar voor elk spreadsheetprogramma."
     },
     {
       "glyph": "table",
       "title": "Exporteren naar Excel",
-      "text": "Bestand › Opslaan als › Excel-werkmap (.xlsx) schrijft dezelfde rijen naar één werkblad met vette koppen."
+      "text": "Bestand › Opslaan als… › Excel-werkmap (.xlsx) schrijft dezelfde rijen naar één werkblad met vette koppen."
     }
   ],
   "sections": [
     {
       "h2": "Opslaan en exporteren",
       "paragraphs": [
-        "Afspraken krijgen de kolommen Titel, Begin, Einde, Hele dag, Locatie, Beschrijving en Herhaling. Contacten krijgen Naam, Organisatie, Functie, Telefoons, E-mails, Adressen, Verjaardag en Notitie; meerdere telefoons of e-mails delen één cel, gescheiden door puntkomma's."
+        "Afspraken krijgen de kolommen Titel, Begin, Einde, Hele dag, Locatie, Beschrijving en Herhaalt. Contacten krijgen Naam, Organisatie, Functie, Telefoonnummers, E-mailadressen, Adressen, Verjaardag en Notitie; meerdere telefoons of e-mails delen één cel, gescheiden door puntkomma's."
       ]
     },
     {
@@ -103,7 +103,7 @@
     },
     {
       "q": "Hoe wordt een terugkerende afspraak geëxporteerd?",
-      "a": "Als één rij. De kolom Herhaling bevat de regel in woorden, bijvoorbeeld \"Elke week op maandag, 10 keer\". De afzonderlijke datums worden niet één voor één vermeld."
+      "a": "Als één rij. De kolom Herhaalt bevat de regel in woorden, bijvoorbeeld \"Elke week op maandag, 10 keer\". De afzonderlijke datums worden niet één voor één vermeld."
     },
     {
       "q": "Waarom begint een telefoonnummer in de CSV met een apostrof?",

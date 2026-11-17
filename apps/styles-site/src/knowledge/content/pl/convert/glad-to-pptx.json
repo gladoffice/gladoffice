@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Otwórz prezentację",
-      "text": "Naciśnij **Otwórz Prezentację** na tej stronie, wybierz Plik › Otwórz i wskaż `.glad`."
+      "text": "Naciśnij **Otwórz Prezentację** na tej stronie, wybierz Plik › Otwórz… i wskaż `.glad`."
     },
     {
       "title": "Eksport PowerPoint",
@@ -33,7 +33,7 @@
       "text": "Kształty biblioteki, linie ze strzałkami, grupy i linki."
     },
     {
-      "text": "Animacje wejścia, przejścia, Płynna zmiana i notatki prelegenta."
+      "text": "Animacje wejścia, przejścia, Przekształcanie i notatki prelegenta."
     },
     {
       "text": "Kolory i czcionki motywu prezentacji, aby karta Projektowanie w PowerPoint pokazywała ten sam motyw."

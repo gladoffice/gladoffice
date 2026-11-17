@@ -1,8 +1,8 @@
 {
   "title": "CSV kostenlos in JSON umwandeln, ohne Upload | GladOffice",
-  "description": "Wandle CSV in JSON mit Schlüsseln aus der Kopfzeile um. Zahlen erhalten den Zahlentyp, führende Nullen bleiben. Kostenlos auf deinem Gerät, ohne Upload.",
+  "description": "Wandeln Sie CSV in JSON mit Schlüsseln aus der Kopfzeile um. Zahlen erhalten den Zahlentyp, führende Nullen bleiben. Kostenlos lokal, ohne Upload.",
   "h1": "CSV in JSON umwandeln",
-  "lead": "Wandle CSV in ein JSON-Array mit einem Objekt pro Zeile und Schlüsseln aus der Kopfzeile um.",
+  "lead": "Wandeln Sie CSV in ein JSON-Array mit einem Objekt pro Zeile und Schlüsseln aus der Kopfzeile um.",
   "app": "sheet",
   "why": {
     "h2": "Warum CSV in JSON umwandeln",
@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "CSV öffnen",
-      "text": "Klicke hier auf **Tabellenkalkulation öffnen**, wähle Datei › Öffnen… oder ziehe die `.csv`-Datei auf das Fenster. CSV öffnet sich in der Tabellenkalkulation; Trennzeichen und Zeichensatz werden automatisch erkannt."
+      "text": "Klicken Sie hier auf **Tabelle öffnen**, wählen Sie Datei › Öffnen… oder ziehen Sie die `.csv`-Datei auf das Fenster. CSV öffnet sich in der App Tabelle; Trennzeichen und Zeichensatz werden automatisch erkannt."
     },
     {
       "title": "Als JSON speichern",
-      "text": "Wähle Datei › Speichern unter… und in der Liste **Dateityp** **JSON (.json)**."
+      "text": "Wählen Sie Datei › Speichern unter… und in der Liste **Dateityp** **JSON (.json)**."
     },
     {
       "title": "Speicherort wählen",
@@ -54,7 +54,7 @@
     {
       "h2": "Die Alternative: Code & Text",
       "paragraphs": [
-        "Du kannst auch den Text selbst umwandeln. Wähle Datei › Öffnen mit › Code & Text, dann Datei › Speichern unter… und **JSON (.json)**. Code & Text bietet auch YAML und XML.",
+        "Sie können auch den Text selbst umwandeln. Wählen Sie Datei › Öffnen mit › Code & Text, dann Datei › Speichern unter… und **JSON (.json)**. Code & Text bietet auch YAML und XML.",
         "Das Ergebnis unterscheidet sich leicht. Code & Text schreibt leere Zellen als `null`, statt sie auszulassen, und liest `true` und `false` als JSON-Wahrheitswerte. Es benötigt Kommas als Trennzeichen und liest jede zahlenähnliche Zelle als Zahl. Lange IDs mit mindestens 16 Stellen verlieren deshalb die letzten Stellen. Codes mit führenden Nullen bleiben in beiden Apps Text."
       ]
     }

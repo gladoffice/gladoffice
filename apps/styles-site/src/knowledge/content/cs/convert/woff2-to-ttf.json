@@ -1,25 +1,25 @@
 {
   "title": "WOFF2 do TTF zdarma, pro instalaci písma | GladOffice",
-  "description": "Převeď webové písmo WOFF2 zpět na TTF či OTF k instalaci ve Windows, macOS nebo Linuxu. Dekódování v prohlížeči. Zdarma, bez nahrávání a účtu.",
+  "description": "Převeďte webové písmo WOFF2 zpět na TTF či OTF k instalaci ve Windows, macOS nebo Linuxu. Dekódování v prohlížeči. Zdarma, bez nahrávání a účtu.",
   "h1": "Převod WOFF2 na TTF",
-  "lead": "Rozbal webové písmo WOFF2 na desktopové písmo uvnitř, aby šlo nainstalovat a použít v jiných programech.",
+  "lead": "Rozbalte webové písmo WOFF2 na desktopové písmo uvnitř, aby šlo nainstalovat a použít v jiných programech.",
   "app": "font",
   "why": {
     "h2": "Proč převádět WOFF2 na TTF",
-    "text": "Operační systémy neinstalují soubory WOFF2 a většina desktopových programů je neumí použít. Rozbalením získáš písmo TrueType nebo OpenType, které počítač nainstaluje."
+    "text": "Operační systémy neinstalují soubory WOFF2 a většina desktopových programů je neumí použít. Rozbalením získáte písmo TrueType nebo OpenType, které počítač nainstaluje."
   },
   "steps": [
     {
-      "title": "Otevři WOFF2",
-      "text": "Na této stránce stiskni **Otevřít Písmo** a vyber soubor `.woff2`. Načte se dekodér WOFF2 od GladOffice a potom se otevře zobrazení Informace o písmu."
+      "title": "Otevřete WOFF2",
+      "text": "Na této stránce stiskněte **Otevřít Písmo** a vyberte soubor `.woff2`. Načte se dekodér WOFF2 od GladOffice a potom se otevře zobrazení Informace o písmu."
     },
     {
-      "title": "Ulož jako TTF",
-      "text": "Zvol Soubor › Uložit jako a vyber **Písmo TrueType (.ttf)**. Pokud má písmo obrysy CFF, nabídne se místo toho **Písmo OpenType (.otf)**."
+      "title": "Uložte jako TTF",
+      "text": "Zvolte Soubor › Uložit jako… a vyberte **Písmo TrueType (.ttf)**. Pokud má písmo obrysy CFF, nabídne se místo toho **Písmo OpenType (.otf)**."
     },
     {
-      "title": "Nainstaluj písmo",
-      "text": "Zvol místo uložení a potom uložený soubor nainstaluj pomocí systémového nástroje pro písma."
+      "title": "Nainstalujte písmo",
+      "text": "Zvolte místo uložení a potom uložený soubor nainstalujte pomocí systémového nástroje pro písma."
     }
   ],
   "kept": [

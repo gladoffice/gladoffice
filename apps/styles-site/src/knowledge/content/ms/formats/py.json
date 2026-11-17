@@ -47,7 +47,7 @@
     {
       "h2": "Python daripada buku nota Jupyter",
       "paragraphs": [
-        "[Aplikasi Buku Nota](apps/notebook) membuka buku nota `.ipynb` dan menyimpannya sebagai fail `.py` melalui Fail › Simpan Sebagai…: sel kod digabungkan, sel Markdown menjadi komen, dan `# %%` menandakan permulaan setiap sel."
+        "[Aplikasi Buku nota](apps/notebook) membuka buku nota `.ipynb` dan menyimpannya sebagai fail `.py` melalui Fail › Simpan Sebagai…: sel kod digabungkan, sel Markdown menjadi komen, dan `# %%` menandakan permulaan setiap sel."
       ]
     }
   ],

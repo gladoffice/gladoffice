@@ -1,6 +1,6 @@
 {
   "title": "Ubah MOBI ke EPUB gratis di browser, tanpa unggahan | GladOffice",
-  "description": "Ubah buku MOBI ke EPUB di perangkatmu untuk Kobo, Apple Books, dan pembaca lain. Bab, daftar isi, sampul, dan gambar tetap. Gratis, tanpa akun.",
+  "description": "Ubah buku MOBI ke EPUB di perangkat Anda untuk Kobo, Apple Books, dan pembaca lain. Bab, daftar isi, sampul, dan gambar tetap. Gratis, tanpa akun.",
   "h1": "Ubah MOBI ke EPUB",
   "lead": "Jadikan buku Kindle MOBI lama sebagai EPUB yang dibuka hampir semua perangkat dan aplikasi pembaca lain.",
   "app": "ebook",
@@ -10,12 +10,12 @@
   },
   "steps": [
     {
-      "title": "Pilih MOBI kamu",
+      "title": "Pilih MOBI Anda",
       "text": "Tekan **Buka Buku Elektronik** di halaman ini, lalu pilih berkas `.mobi`, atau jatuhkan ke jendela GladOffice. Periksa apakah terbaca baik sebelum mengonversi."
     },
     {
       "title": "Simpan sebagai EPUB",
-      "text": "Pilih Berkas › Simpan Sebagai, lalu pilih **Buku Elektronik EPUB (.epub)**."
+      "text": "Pilih File › Simpan Sebagai…, lalu pilih **Buku Elektronik EPUB (.epub)**."
     },
     {
       "title": "Pilih lokasi penyimpanan",

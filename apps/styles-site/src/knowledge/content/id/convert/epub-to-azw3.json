@@ -2,7 +2,7 @@
   "title": "Ubah EPUB ke AZW3 untuk Kindle gratis | GladOffice",
   "description": "Ubah buku EPUB ke AZW3 di browser lalu salin ke Kindle melalui kabel. Gratis, tanpa unggahan atau akun. Bab, daftar isi, dan sampul dipertahankan.",
   "h1": "Ubah EPUB ke AZW3 untuk Kindle",
-  "lead": "Jadikan EPUB sebagai berkas AZW3 yang dibuka Kindle setelah kamu salin melalui kabel.",
+  "lead": "Jadikan EPUB sebagai berkas AZW3 yang dibuka Kindle setelah Anda salin melalui kabel.",
   "app": "ebook",
   "why": {
     "h2": "Mengapa mengubah EPUB ke AZW3",
@@ -10,12 +10,12 @@
   },
   "steps": [
     {
-      "title": "Pilih EPUB kamu",
+      "title": "Pilih EPUB Anda",
       "text": "Tekan **Buka Buku Elektronik** di halaman ini, lalu pilih berkas `.epub`, atau jatuhkan ke jendela GladOffice. Buku terbuka untuk dibaca."
     },
     {
       "title": "Simpan sebagai AZW3",
-      "text": "Pilih Berkas › Simpan Sebagai, lalu pilih **Buku Elektronik Kindle (.azw3)**."
+      "text": "Pilih File › Simpan Sebagai…, lalu pilih **Buku Elektronik Kindle (.azw3)**."
     },
     {
       "title": "Salin ke Kindle",
@@ -57,7 +57,7 @@
     {
       "h2": "Cara AZW3 dibuat",
       "paragraphs": [
-        "GladOffice memiliki penulis KF8 sendiri, yang baru dimuat ketika kamu memilih AZW3. Penulis membuat basis data Palm dengan header MOBI dan EXTH, rekaman teks terkompresi, indeks bab dan daftar isi, serta gambar. AZW3 yang ditulisnya bisa dibuka lagi di aplikasi Buku Elektronik dengan bab, daftar isi, dan sampul yang sama."
+        "GladOffice memiliki penulis KF8 sendiri, yang baru dimuat ketika Anda memilih AZW3. Penulis membuat basis data Palm dengan header MOBI dan EXTH, rekaman teks terkompresi, indeks bab dan daftar isi, serta gambar. AZW3 yang ditulisnya bisa dibuka lagi di aplikasi E-book dengan bab, daftar isi, dan sampul yang sama."
       ]
     }
   ],

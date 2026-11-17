@@ -1,6 +1,6 @@
 {
   "title": "Ubah M4A ke WAV gratis di browser, tanpa unggahan | GladOffice",
-  "description": "Ubah M4A ke WAV tanpa kompresi di perangkatmu, pada laju sampel berkas sendiri, 16 atau 24-bit. Gratis, tanpa unggahan. Apple Lossless tetap lossless.",
+  "description": "Ubah M4A ke WAV tanpa kompresi di perangkat Anda, pada laju sampel berkas sendiri, 16 atau 24-bit. Gratis, tanpa unggahan. Apple Lossless tetap lossless.",
   "h1": "Ubah M4A ke WAV",
   "lead": "Jadikan M4A dari iPhone atau pustaka musik sebagai WAV yang diterima editor apa pun.",
   "app": "audio",
@@ -10,12 +10,12 @@
   },
   "steps": [
     {
-      "title": "Buka berkas M4A kamu",
-      "text": "Tekan **Buka Audio** di halaman ini, lalu pilih Berkas › Buka… dan pilih berkas `.m4a`."
+      "title": "Buka berkas M4A Anda",
+      "text": "Tekan **Buka Audio** di halaman ini, lalu pilih File › Buka… dan pilih berkas `.m4a`."
     },
     {
       "title": "Simpan sebagai WAV",
-      "text": "Pilih Berkas › Simpan Sebagai, pilih **Audio WAV, 16-bit (.wav)** pada Simpan sebagai tipe, lalu simpan. Pilih **Audio WAV, 24-bit (.wav)** untuk berkas Apple Lossless 24-bit."
+      "text": "Pilih File › Simpan Sebagai…, pilih **Audio WAV, 16-bit (.wav)** pada Simpan sebagai jenis, lalu simpan. Pilih **Audio WAV, 24-bit (.wav)** untuk berkas Apple Lossless 24-bit."
     }
   ],
   "kept": [
@@ -47,7 +47,7 @@
     {
       "h2": "Memo suara dan transkripsi",
       "paragraphs": [
-        "Memo Suara iPhone berupa M4A. Banyak alat transkripsi dan ujaran menerima WAV, dan aplikasi Audio mempertahankan memo mono sebagai mono, sehingga WAV sekecil yang dimungkinkan formatnya. Kamu juga bisa memotong keheningan melalui Efek › Hapus keheningan sebelum menyimpan."
+        "Memo Suara iPhone berupa M4A. Banyak alat transkripsi dan ujaran menerima WAV, dan aplikasi Audio mempertahankan memo mono sebagai mono, sehingga WAV sekecil yang dimungkinkan formatnya. Anda juga bisa memotong keheningan melalui Efek › Hapus keheningan sebelum menyimpan."
       ]
     }
   ],

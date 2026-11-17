@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Mở tệp SRT",
-      "text": "Nhấn **Mở Mã & Văn bản** trên trang này, rồi chọn Tệp › Mở… và chọn tệp `.srt`, hoặc thả tệp vào cửa sổ."
+      "text": "Nhấn **Mở Mã và văn bản** trên trang này, rồi chọn Tệp › Mở… và chọn tệp `.srt`, hoặc thả tệp vào cửa sổ."
     },
     {
-      "title": "Lưu thành VTT",
-      "text": "Chọn Tệp › Lưu thành…, rồi **Phụ đề WebVTT (.vtt)** trong danh sách Lưu dưới dạng."
+      "title": "Lưu dưới dạng VTT",
+      "text": "Chọn Tệp › Lưu dưới dạng…, rồi **Phụ đề WebVTT (.vtt)** trong danh sách Loại tệp."
     },
     {
       "title": "Chọn nơi lưu",
@@ -57,7 +57,7 @@
     {
       "h2": "Tệp SRT cũ dùng mã hóa khác",
       "paragraphs": [
-        "Nhiều tệp SRT được lưu bằng mã hóa cũ như Windows-1252, GB18030 hoặc Big5. Ứng dụng Mã & Văn bản nhận diện mã hóa khi mở tệp và thanh trạng thái hiển thị mã hóa đó. Nếu chữ trông sai, dùng bộ chọn mã hóa trên thanh trạng thái để mở lại tệp bằng mã hóa đúng trước khi chuyển đổi. Tệp VTT luôn dùng UTF-8, như trình duyệt yêu cầu."
+        "Nhiều tệp SRT được lưu bằng mã hóa cũ như Windows-1252, GB18030 hoặc Big5. Ứng dụng Mã và văn bản nhận diện mã hóa khi mở tệp và thanh trạng thái hiển thị mã hóa đó. Nếu chữ trông sai, dùng bộ chọn mã hóa trên thanh trạng thái để mở lại tệp bằng mã hóa đúng trước khi chuyển đổi. Tệp VTT luôn dùng UTF-8, như trình duyệt yêu cầu."
       ]
     }
   ],

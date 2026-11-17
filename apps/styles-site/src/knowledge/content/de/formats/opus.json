@@ -1,6 +1,6 @@
 {
   "title": "OPUS-Datei: Bedeutung, Öffnen und Umwandeln | GladOffice",
-  "description": "Opus ist der offene Audiocodec für Sprache und Musik in Sprach-Apps und im Web. Erfahre, was .opus enthält, und wandle es kostenlos in MP3 oder WAV um.",
+  "description": "Opus ist der offene Audiocodec für Sprache und Musik in Sprach-Apps und im Web. Was .opus enthält: kostenlos in MP3 oder WAV umwandeln.",
   "h1": "OPUS",
   "name": "Opus-Audio in einem Ogg-Container",
   "lead": "Opus ist ein offener, lizenzgebührenfreier Codec, der bei niedrigen Bitraten gut klingt. Eine `.opus`-Datei ist eine Ogg-Datei mit Opus-Audio, wie sie häufig für Sprachnachrichten und Podcasts verwendet wird.",
@@ -51,15 +51,15 @@
     {
       "h2": "Was GladOffice mit Opus macht",
       "paragraphs": [
-        "Die App Audio öffnet `.opus`-Dateien, sofern dein Browser sie dekodiert. Hat der Browser einen Opus-Encoder, schreibt Speichern eine bearbeitete Datei unter ihrem `.opus`-Namen als Ogg Opus zurück: Stereo, 48 kHz, 160 kbit/s, Frames von 20 ms und Pre-Skip gemäß Encoder. Fehlt der Encoder, erstellt Speichern eine gleichnamige WAV.",
-        "Datei › Speichern unter führt das Format als **Ogg-Opus-Audio (.ogg)** auf. Eine neue Datei erhält die von mehr Playern erkannte Erweiterung `.ogg`."
+        "Die App Audio öffnet `.opus`-Dateien, sofern Ihr Browser sie dekodiert. Hat der Browser einen Opus-Encoder, schreibt Speichern eine bearbeitete Datei unter ihrem `.opus`-Namen als Ogg Opus zurück: Stereo, 48 kHz, 160 kbit/s, Frames von 20 ms und Pre-Skip gemäß Encoder. Fehlt der Encoder, erstellt Speichern eine gleichnamige WAV.",
+        "Datei › Speichern unter… führt das Format als **Ogg-Opus-Audio (.ogg)** auf. Eine neue Datei erhält die von mehr Playern erkannte Erweiterung `.ogg`."
       ]
     }
   ],
   "apps": [
     {
       "app": "audio",
-      "text": "Öffnet Opus, sofern dein Browser es dekodiert, und speichert Ogg Opus, sofern dein Browser es kodiert, oder MP3, WAV, FLAC oder M4A."
+      "text": "Öffnet Opus, sofern Ihr Browser es dekodiert, und speichert Ogg Opus, sofern Ihr Browser es kodiert, oder MP3, WAV, FLAC oder M4A."
     }
   ],
   "compare": {

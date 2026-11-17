@@ -31,7 +31,7 @@
       "h2": "Apa itu berkas JS",
       "paragraphs": [
         "`.js` adalah skrip. Browser menjalankannya saat halaman web memuatnya, sedangkan Node.js, Deno, atau Bun menjalankannya di komputer. `.mjs` menandai modul ES dan `.cjs` modul CommonJS di Node.js. `.jsx` memuat JavaScript dengan tag JSX mirip HTML, seperti yang digunakan komponen React.",
-        "Karena skrip dapat melakukan apa pun yang diizinkan program pelaksananya, buka `.js` yang kamu terima dalam editor, bukan dengan klik dua kali. Di Windows, klik dua kali dapat menjalankannya melalui Windows Script Host."
+        "Karena skrip dapat melakukan apa pun yang diizinkan program pelaksananya, buka `.js` yang Anda terima dalam editor, bukan dengan klik dua kali. Di Windows, klik dua kali dapat menjalankannya melalui Windows Script Host."
       ]
     },
     {
@@ -44,7 +44,7 @@
           "text": "Mencocokkan dan menutup kurung, menginden dengan Tab, serta menawarkan Cari dan Ganti dengan ekspresi reguler dan Buka baris."
         },
         {
-          "text": "Mematikan pemeriksaan ejaan untuk kode; kamu dapat menyalakannya untuk komentar dan string."
+          "text": "Mematikan pemeriksaan ejaan untuk kode; Anda dapat menyalakannya untuk komentar dan string."
         }
       ]
     }
@@ -61,7 +61,7 @@
       "a": "Ketiganya JavaScript. Di Node.js, `.mjs` selalu dimuat sebagai modul ES dan `.cjs` sebagai CommonJS, sedangkan `.js` mengikuti `package.json` terdekat. Kode & Teks mewarnainya dengan cara yang sama."
     },
     {
-      "q": "Bisakah Kode & Teks memformat atau memeriksa kodeku?",
+      "q": "Bisakah Kode & Teks memformat atau memeriksa kode saya?",
       "a": "Tidak. Tidak ada pemformat, linter, atau pelengkapan otomatis; aplikasi mewarnai sintaks dan mencocokkan kurung."
     }
   ],

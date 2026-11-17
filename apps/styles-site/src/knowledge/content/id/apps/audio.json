@@ -13,7 +13,7 @@
   "glance": [
     {
       "label": "Membuka suara video",
-      "text": "Suara dari berkas `mp4`, `webm`, `mov`, atau `m4v`, melalui Berkas › Buka dengan › Audio"
+      "text": "Suara dari berkas `mp4`, `webm`, `mov`, atau `m4v`, melalui File › Buka dengan › Audio"
     },
     {
       "label": "Dokumen baru",
@@ -21,14 +21,14 @@
     },
     {
       "label": "Dimuat saat dipakai",
-      "text": "Encoder MP3, FLAC, M4A, dan Ogg hanya dimuat saat kamu menyimpan dalam format tersebut"
+      "text": "Encoder MP3, FLAC, M4A, dan Ogg hanya dimuat saat Anda menyimpan dalam format tersebut"
     }
   ],
   "features": [
     {
       "glyph": "scissors",
       "title": "Potong, salin, tempel, dan pangkas",
-      "text": "Seret pada trek untuk memilih rentang waktu. Gunakan Potong, Salin, Tempel, Hapus, Pangkas (simpan hanya pilihan), Pisahkan di kursor, dan Heningkan pada pilihan; setiap pengeditan dapat diurungkan."
+      "text": "Seret pada trek untuk memilih rentang waktu. Gunakan Potong, Salin, Tempel, Hapus, Pangkas (simpan hanya pilihan), Pisahkan di kursor, dan Senyap pada pilihan; setiap pengeditan dapat diurungkan."
     },
     {
       "glyph": "audio-lines",
@@ -38,11 +38,11 @@
     {
       "glyph": "sliders-horizontal",
       "title": "Efek dengan pratinjau",
-      "text": "Penguatan, Normalisasi, Fade masuk, Fade keluar, EQ lima pita, dan Balikkan, untuk pilihan atau seluruh trek. Setiap efek memiliki tombol Pratinjau dan dapat diurungkan dalam satu langkah."
+      "text": "Penguatan, Normalisasi, Fade masuk, Fade keluar, EQ lima pita, dan Balik, untuk pilihan atau seluruh trek. Setiap efek memiliki tombol Pratinjau dan dapat diurungkan dalam satu langkah."
     },
     {
       "glyph": "volume-2",
-      "title": "Samakan kenyaringan",
+      "title": "Samakan loudness",
       "text": "Sesuaikan rekaman dengan target kenyaringan dalam LUFS, dari -36 hingga -6, yang diukur dengan gating ITU-R BS.1770. Target bawaan adalah -16 LUFS."
     },
     {
@@ -53,27 +53,27 @@
     {
       "glyph": "timer",
       "title": "Tempo, nada, dan keheningan",
-      "text": "Ubah kecepatan dari 50 hingga 200 persen tanpa mengubah nada, naikkan atau turunkan nada hingga 12 semiton, dan hapus bagian hening yang lebih panjang dari durasi pilihanmu."
+      "text": "Ubah kecepatan dari 50 hingga 200 persen tanpa mengubah nada, naikkan atau turunkan nada hingga 12 semiton, dan hapus bagian hening yang lebih panjang dari durasi pilihan Anda."
     },
     {
       "glyph": "mic",
       "title": "Rekam dari mikrofon",
-      "text": "Rekam menempatkan trek baru di posisi kursor dan menampilkan pengukur level selama perekaman. Browser hanya meminta akses mikrofon saat kamu menekan Rekam."
+      "text": "Rekam menempatkan trek baru di posisi kursor dan menampilkan pengukur level selama perekaman. Browser hanya meminta akses mikrofon saat Anda menekan Rekam."
     },
     {
       "glyph": "layers",
       "title": "Trek dan ducking",
-      "text": "Tambahkan trek, impor audio ke trek, serta atur volume, bisukan, dan solo tiap trek. Ducking menurunkan trek lain saat trek suara manusia berbunyi, dengan pengaturan besaran, waktu masuk, dan waktu pulih."
+      "text": "Tambahkan trek, impor audio ke trek, serta atur volume, bisukan, dan solo tiap trek. Ducking menurunkan volume trek lain saat trek suara manusia berbunyi, dengan pengaturan besaran, waktu masuk, dan waktu pulih."
     },
     {
       "glyph": "combine",
-      "title": "Gabungkan berkas",
+      "title": "Gabung file",
       "text": "Gabungkan menambahkan berkas suara lain setelah akhir trek. Berkas dengan laju sampel berbeda disampel ulang mengikuti laju dokumen."
     },
     {
       "glyph": "arrow-right-left",
       "title": "Konversi antarformat",
-      "text": "Buka berkas dan pilih Berkas › Simpan Sebagai untuk menyimpannya sebagai WAV, FLAC, MP3, M4A, atau Ogg Opus."
+      "text": "Buka berkas dan pilih File › Simpan Sebagai… untuk menyimpannya sebagai WAV, FLAC, MP3, M4A, atau Ogg Opus."
     }
   ],
   "sections": [
@@ -99,7 +99,7 @@
           "text": "**Ogg Opus**: stereo pada 160 kbit/s dan 48 kHz."
         },
         {
-          "text": "Tidak ada format yang diberi judul, artis, album, atau gambar sampul: aplikasi hanya menulis suara. Berkas yang kamu buka dan simpan tanpa pengeditan ditulis kembali tanpa perubahan, beserta tag-nya."
+          "text": "Tidak ada format yang diberi judul, artis, album, atau gambar sampul: aplikasi hanya menulis suara. Berkas yang Anda buka dan simpan tanpa pengeditan ditulis kembali tanpa perubahan, beserta tag-nya."
         }
       ]
     },
@@ -113,8 +113,8 @@
   ],
   "faq": [
     {
-      "q": "Apa yang terjadi saat aku menyimpan berkas yang tidak dapat ditulis kembali oleh aplikasi?",
-      "a": "Berkas AAC, atau format yang tidak dapat dienkode browsermu, menjadi WAV dengan nama yang sama. Tab menandainya sebagai belum disimpan, dan berkas asli tidak berubah."
+      "q": "Apa yang terjadi saat saya menyimpan berkas yang tidak dapat ditulis kembali oleh aplikasi?",
+      "a": "Berkas AAC, atau format yang tidak dapat dienkode browser Anda, menjadi WAV dengan nama yang sama. Tab menandainya sebagai belum disimpan, dan berkas asli tidak berubah."
     }
   ],
   "related": [

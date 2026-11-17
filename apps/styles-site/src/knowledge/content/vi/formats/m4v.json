@@ -33,7 +33,7 @@
     {
       "h2": "M4V trong GladOffice",
       "paragraphs": [
-        "[Ứng dụng Video](apps/video) đưa M4V cho trình duyệt dưới dạng MP4, nên phát ở nơi trình duyệt phát được codec bên trong. M4V được bảo vệ không phát: ứng dụng báo \"Không thể phát video này trong trình duyệt này\".",
+        "[Ứng dụng Video](apps/video) đưa M4V cho trình duyệt dưới dạng MP4, nên phát ở nơi trình duyệt phát được codec bên trong. M4V được bảo vệ không phát: ứng dụng báo \"Trình duyệt này không thể phát video này\".",
         "Lưu toàn video thành MP4 sao chép hình và âm thanh không mã hóa lại."
       ]
     }
@@ -90,7 +90,7 @@
   "faq": [
     {
       "q": "Tôi có thể đổi tên M4V thành MP4 không?",
-      "a": "Thường là có vì cùng cấu trúc. Lưu thành MP4 trong ứng dụng Video ghi tệp MP4 mới; khi lưu toàn video, hình và âm thanh được sao chép. Cả hai cách đều không gỡ bảo vệ sao chép."
+      "a": "Thường là có vì cùng cấu trúc. Lưu dưới dạng MP4 trong ứng dụng Video ghi tệp MP4 mới; khi lưu toàn video, hình và âm thanh được sao chép. Cả hai cách đều không gỡ bảo vệ sao chép."
     }
   ]
 }

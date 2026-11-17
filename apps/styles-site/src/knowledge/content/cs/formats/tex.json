@@ -1,6 +1,6 @@
 {
   "title": "Soubor TEX: co je soubor LaTeX a jak ho otevřít | GladOffice",
-  "description": "Soubor .tex je zdroj LaTeX: text s příkazy pro články, závěrečné práce a vzorce. Otevři a uprav ho se zvýrazněním LaTeX v prohlížeči. Zdarma, bez nahrávání.",
+  "description": "Soubor .tex je zdroj LaTeX: text s příkazy pro články, závěrečné práce a vzorce. Otevřete a upravte ho se zvýrazněním LaTeX v prohlížeči. Zdarma, bez nahrávání.",
   "h1": "TEX",
   "name": "Zdrojový soubor LaTeX nebo TeX",
   "lead": "Soubor `.tex` je zdroj dokumentu LaTeX: text s příkazy jako `\\section{}` a vzorci mezi dolary. Program TeX ho převede na PDF.",
@@ -37,7 +37,7 @@
           "text": "Zvýrazňuje příkazy, prostředí, komentáře a matematiku. Zvýrazňovač se načte až při otevření souboru LaTeX nebo výběru LaTeX v nabídce syntaxe."
         },
         {
-          "text": "Nabízí Najít a nahradit s regulárními výrazy, Zalamovat řádky pro dlouhé odstavce a Kontrolovat pravopis pro běžný text."
+          "text": "Nabízí Najít a nahradit s regulárními výrazy, Zalamovat řádky pro dlouhé odstavce a Kontrola pravopisu pro běžný text."
         },
         {
           "text": "Dokument nesestavuje: soubor `.tex` nemá náhled PDF."
@@ -47,7 +47,7 @@
     {
       "h2": "Vzorce bez instalace TeXu",
       "paragraphs": [
-        "Pokud potřebuješ vzorce místo celého dokumentu LaTeX, napiš je do souboru [Markdown](formats/md) mezi `$…$` či `$$…$$`. Kód a text je v náhledu vykreslí pomocí KaTeX a Soubor › Exportovat jako Word… je převede na upravitelné rovnice Wordu."
+        "Pokud potřebujete vzorce místo celého dokumentu LaTeX, napište je do souboru [Markdown](formats/md) mezi `$…$` či `$$…$$`. Kód a text je v náhledu vykreslí pomocí KaTeX a Soubor › Exportovat jako Word… je převede na upravitelné rovnice Wordu."
       ]
     }
   ],
@@ -63,8 +63,8 @@
       "a": "Ne. K tomu je potřeba program TeX jako pdfLaTeX. Soubor › Tisk v aplikaci Kód a text tiskne zdrojový text, ne vysázený dokument."
     },
     {
-      "q": "Umí Kontrolovat pravopis přeskakovat příkazy LaTeX?",
-      "a": "Kontrolovat pravopis používá kontrolu pravopisu prohlížeče, která LaTeX nezná, takže může označovat názvy příkazů. Je vypnutá, dokud ji nezapneš."
+      "q": "Umí Kontrola pravopisu přeskakovat příkazy LaTeX?",
+      "a": "Kontrola pravopisu používá kontrolu pravopisu prohlížeče, která LaTeX nezná, takže může označovat názvy příkazů. Je vypnutá, dokud ji nezapnete."
     }
   ],
   "related": [

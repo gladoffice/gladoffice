@@ -1,8 +1,8 @@
 {
   "title": "MIDI kostenlos in PDF-Noten umwandeln, ohne Upload | GladOffice",
-  "description": "Erstelle im Browser druckbare Noten aus MIDI. Noten werden auf Systeme und dann auf A4- oder Letter-Seiten als Vektor-PDF gesetzt. Ohne Upload.",
+  "description": "Erstellen Sie im Browser druckbare Noten aus MIDI. Noten werden auf Systeme und dann auf A4- oder Letter-Seiten als Vektor-PDF gesetzt. Ohne Upload.",
   "h1": "MIDI in PDF-Noten umwandeln",
-  "lead": "Wandle MIDI in eine druckbare Partitur um. GladOffice setzt die Noten auf Systeme, lässt sie korrigieren und erstellt das PDF-Layout.",
+  "lead": "Wandeln Sie MIDI in eine druckbare Partitur um. GladOffice setzt die Noten auf Systeme, lässt sie korrigieren und erstellt das PDF-Layout.",
   "app": "music",
   "why": {
     "h2": "Warum Noten aus MIDI erstellen",
@@ -11,19 +11,19 @@
   "steps": [
     {
       "title": "MIDI-Datei öffnen",
-      "text": "Klicke hier auf **Musik & Noten öffnen**, wähle Datei › Öffnen… und `.mid` oder `.midi`. Der **Umwandlungsbericht** listet auf das Raster verschobene Noten."
+      "text": "Klicken Sie hier auf **Musik & Noten öffnen**, wählen Sie Datei › Öffnen… und `.mid` oder `.midi`. Der **Konvertierungsbericht** listet auf das Raster verschobene Noten."
     },
     {
       "title": "Titel und Tonart festlegen",
-      "text": "Gib unter **Stückeinstellungen** Titel und Komponisten ein und prüfe die Tonart. Der Titel ist zunächst der Dateiname; ohne Tonart öffnet die Datei in C-Dur."
+      "text": "Geben Sie unter **Song-Einstellungen** Titel und Komponisten ein und prüfen Sie die Tonart. Der Titel ist zunächst der Dateiname; ohne Tonart öffnet die Datei in C-Dur."
     },
     {
       "title": "Druckinhalt wählen",
-      "text": "Aktiviere oder deaktiviere im Menü Datei **Partiturexporte enthalten Begleitung**. MIDI-Schlagzeugspuren gelten als Begleitspuren."
+      "text": "Aktivieren oder deaktivieren Sie im Menü Datei **Partiturexport enthält die Begleitung**. MIDI-Schlagzeugspuren gelten als Begleitspuren."
     },
     {
       "title": "PDF exportieren",
-      "text": "Wähle Datei › Exportieren › PDF-Partitur…."
+      "text": "Wählen Sie Datei › Exportieren › PDF-Partitur…."
     }
   ],
   "kept": [
@@ -48,10 +48,10 @@
       "text": "Schlüssel werden nach den Noten des jeweiligen Systems gewählt."
     },
     {
-      "text": "MIDI hat keine Bindebögen, Artikulationen oder Akkordsymbole; die Partitur erhält sie erst, wenn du sie ergänzt."
+      "text": "MIDI hat keine Bindebögen, Artikulationen oder Akkordsymbole; die Partitur erhält sie erst, wenn Sie sie ergänzt."
     },
     {
-      "text": "Die Tempoangabe wird nur gedruckt, wenn unter Stückeinstellungen **Tempo in der Partitur anzeigen** aktiv ist."
+      "text": "Die Tempoangabe wird nur gedruckt, wenn unter Song-Einstellungen **Tempo in der Partitur anzeigen** aktiv ist."
     }
   ],
   "sections": [
@@ -66,11 +66,11 @@
   "faq": [
     {
       "q": "Warum wirken die Noten unübersichtlich oder falsch?",
-      "a": "MIDI zeichnet Spiel auf, keine Notenschrift. Überlappungen erzeugen weitere Stimmen, Zeitpunkte werden aufs Raster gerundet. Korrigiere Noten vor dem Export und prüfe Verschiebungen im Umwandlungsbericht."
+      "a": "MIDI zeichnet Spiel auf, keine Notenschrift. Überlappungen erzeugen weitere Stimmen, Zeitpunkte werden aufs Raster gerundet. Korrigieren Sie Noten vor dem Export und prüfen Sie Verschiebungen im Konvertierungsbericht."
     },
     {
       "q": "Kann ich nur die Melodie drucken?",
-      "a": "Ja. Deaktiviere **Partiturexporte enthalten Begleitung**, um Schlagzeug wegzulassen. Lösche eine unerwünschte Notenspur vor dem Export im Reiter **Spuren**; Rückgängig stellt sie wieder her."
+      "a": "Ja. Deaktivieren Sie **Partiturexport enthält die Begleitung**, um Schlagzeug wegzulassen. Löschen Sie eine unerwünschte Notenspur vor dem Export im Reiter **Spuren**; Rückgängig stellt sie wieder her."
     }
   ],
   "related": [

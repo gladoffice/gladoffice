@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Open het ABC-bestand",
-      "text": "Druk op **Muziek & bladmuziek openen** op deze pagina, kies Bestand › Openen… en selecteer het `.abc`-bestand. De eerste melodie in het bestand wordt geopend."
+      "text": "Druk op **Muziek en partituren openen** op deze pagina, kies Bestand › Openen… en selecteer het `.abc`-bestand. De eerste melodie in het bestand wordt geopend."
     },
     {
       "title": "Voeg eventueel begeleiding toe",
@@ -53,10 +53,10 @@
       "text": "Een stem zonder `%%MIDI program` speelt als programma 0, de akoestische concertvleugel, zoals bij ABC-spelers."
     },
     {
-      "text": "Rolls (`~`), strijktekens en vingerzettingen worden weggelaten en vermeld in het omzettingsrapport."
+      "text": "Rolls (`~`), strijktekens en vingerzettingen worden weggelaten en vermeld in het conversierapport."
     },
     {
-      "text": "Een drumstem met meerdere drums krijgt het instrument van de eerste drum. Het MIDI-bestand schrijft alle slagen op de toets van die drum. Het omzettingsrapport vermeldt zulke stemmen."
+      "text": "Een drumstem met meerdere drums krijgt het instrument van de eerste drum. Het MIDI-bestand schrijft alle slagen op de toets van die drum. Het conversierapport vermeldt zulke stemmen."
     }
   ],
   "faq": [

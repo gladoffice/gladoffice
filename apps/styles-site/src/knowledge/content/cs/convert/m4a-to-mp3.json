@@ -1,8 +1,8 @@
 {
   "title": "M4A na MP3 zdarma, bez nahrávání | GladOffice",
-  "description": "Převeď M4A z iPhonu, iTunes či Voice Memos na MP3 na svém zařízení s tokem 192 kbit/s. Zdarma, bez nahrávání a účtu. Změny a odpovědi.",
+  "description": "Převeďte M4A z iPhonu, iTunes či Voice Memos na MP3 na svém zařízení s tokem 192 kbit/s. Zdarma, bez nahrávání a účtu. Změny a odpovědi.",
   "h1": "Převod M4A na MP3",
-  "lead": "Převeď M4A z iPhonu, diktafonu nebo hudební knihovny na MP3, které přehraješ všude.",
+  "lead": "Převeďte M4A z iPhonu, diktafonu nebo hudební knihovny na MP3, které přehrajete všude.",
   "app": "audio",
   "why": {
     "h2": "Proč převádět M4A na MP3",
@@ -10,16 +10,16 @@
   },
   "steps": [
     {
-      "title": "Otevři soubor M4A",
-      "text": "Stiskni **Otevřít Audio** na této stránce, zvol Soubor › Otevřít… a vyber soubor `.m4a`."
+      "title": "Otevřete soubor M4A",
+      "text": "Stiskněte **Otevřít Zvuk** na této stránce, zvolte Soubor › Otevřít… a vyberte soubor `.m4a`."
     },
     {
-      "title": "Případně uprav zvuk",
-      "text": "Ořízni začátek a konec nahrávky nebo pro hluk na pozadí použij Efekty › Redukce šumu."
+      "title": "Případně upravte zvuk",
+      "text": "Ořízněte začátek a konec nahrávky nebo pro hluk na pozadí použijte Efekty › Redukce šumu."
     },
     {
-      "title": "Ulož jako MP3",
-      "text": "Zvol Soubor › Uložit jako, v Uložit jako typ vyber **Zvuk MP3 (.mp3)** a ulož."
+      "title": "Uložte jako MP3",
+      "text": "Zvolte Soubor › Uložit jako…, v Uložit jako typ vyberte **Zvuk MP3 (.mp3)** a uložte."
     }
   ],
   "kept": [
@@ -51,7 +51,7 @@
     {
       "h2": "Které soubory M4A lze otevřít",
       "paragraphs": [
-        "Aplikace Audio otevírá M4A pomocí dekodéru tvého prohlížeče. M4A s AAC se otevřou v současných prohlížečích. Zakoupené soubory s ochranou proti kopírování (`.m4p`) se neotevřou.",
+        "Aplikace Zvuk otevírá M4A pomocí dekodéru vašeho prohlížeče. M4A s AAC se otevřou v současných prohlížečích. Zakoupené soubory s ochranou proti kopírování (`.m4p`) se neotevřou.",
         "Pokud se soubor neotevře, karta zobrazí „Tento prohlížeč nedokáže dekódovat“ a název souboru."
       ]
     }
@@ -59,7 +59,7 @@
   "faq": [
     {
       "q": "Má lepší kvalitu MP3, nebo M4A?",
-      "a": "Při stejném datovém toku zní AAC v M4A obvykle lépe. Převod M4A na MP3 nic nezlepší; použij ho, když zařízení nebo web vyžaduje MP3."
+      "a": "Při stejném datovém toku zní AAC v M4A obvykle lépe. Převod M4A na MP3 nic nezlepší; použijte ho, když zařízení nebo web vyžaduje MP3."
     },
     {
       "q": "Jaký datový tok má MP3?",

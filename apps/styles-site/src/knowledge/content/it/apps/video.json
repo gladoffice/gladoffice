@@ -30,12 +30,12 @@
     {
       "glyph": "scissors",
       "title": "Taglia una parte",
-      "text": "**Imposta inizio** e **Imposta fine** segnano una parte al tempo corrente, mostrata sulla timeline. Salva con nome scrive poi solo quella parte. **Cancella intervallo** torna all'intero video."
+      "text": "**Imposta inizio** e **Imposta fine** segnano una parte al tempo corrente, mostrata sulla timeline. Salva con nome scrive poi solo quella parte. **Cancella parte** torna all'intero video."
     },
     {
       "glyph": "camera",
       "title": "Salva un fotogramma in PNG",
-      "text": "**Salva fotogramma in PNG** salva il fotogramma sullo schermo alle dimensioni complete in pixel del video. Il nome termina con il tempo, ad esempio `clip-12_40s.png`."
+      "text": "**Salva fotogramma come PNG** salva il fotogramma sullo schermo alle dimensioni complete in pixel del video. Il nome termina con il tempo, ad esempio `clip-12_40s.png`."
     },
     {
       "glyph": "image-plus",

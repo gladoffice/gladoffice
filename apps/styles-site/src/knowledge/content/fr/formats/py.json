@@ -66,7 +66,7 @@
   "faq": [
     {
       "q": "Pourquoi mon code Python ne fonctionne-t-il plus après modification ?",
-      "a": "Python regroupe le code par indentation. Mélanger tabulations et espaces, ou modifier l’indentation d’une ligne, change le sens du code. Désactivez Renvoyer à la ligne pour voir chaque ligne telle quelle."
+      "a": "Python regroupe le code par indentation. Mélanger tabulations et espaces, ou modifier l’indentation d’une ligne, change le sens du code. Désactivez Retour à la ligne pour voir chaque ligne telle quelle."
     }
   ]
 }

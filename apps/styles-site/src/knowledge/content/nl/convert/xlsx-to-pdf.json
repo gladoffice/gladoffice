@@ -1,6 +1,6 @@
 {
   "title": "Excel XLSX gratis naar PDF, selecteerbare tekst | GladOffice",
-  "description": "Exporteer Excel naar PDF in je browser. Met afdrukbereik, titels, kopteksten, Passend maken, doorzoekbare tekst en ingesloten lettertypen. Zonder upload.",
+  "description": "Exporteer Excel naar PDF in je browser. Met afdrukbereik, titels, kopteksten, Aanpassen aan pagina, doorzoekbare tekst en ingesloten lettertypen. Zonder upload.",
   "h1": "Excel naar PDF omzetten",
   "lead": "Zet een werkblad van een `.xlsx`-werkmap om naar een PDF zoals die zou worden afgedrukt. De tekst in de PDF is echte tekst die je kunt selecteren en doorzoeken.",
   "app": "sheet",
@@ -15,7 +15,7 @@
     },
     {
       "title": "De pagina's instellen",
-      "text": "Controleer Afdrukstand, Formaat, Marges, Afdrukbereik en Passend maken op het tabblad Pagina-indeling. De eigen pagina-instellingen van de werkmap worden ongewijzigd gebruikt."
+      "text": "Controleer Afdrukstand, Formaat, Marges, Afdrukbereik en Aanpassen aan pagina op het tabblad Pagina-indeling. De eigen pagina-instellingen van de werkmap worden ongewijzigd gebruikt."
     },
     {
       "title": "PDF exporteren",
@@ -61,14 +61,14 @@
       "h2": "Hoe de pagina's worden verdeeld",
       "paragraphs": [
         "Rijen worden nooit over pagina's verdeeld. Kolommen die niet over de breedte op een pagina passen, gaan naar volgende pagina's, eerst naar beneden en dan opzij, zoals Excel standaard afdrukt. Elk afdrukbereik begint op een nieuwe pagina.",
-        "Stel Pagina-indeling › Passend maken › Breedte in op 1 pagina of wijzig Afdrukstand naar Liggend om een breed werkblad op minder pagina's te laten passen."
+        "Stel Pagina-indeling › Aanpassen aan pagina › Breedte in op 1 pagina of wijzig Afdrukstand naar Liggend om een breed werkblad op minder pagina's te laten passen."
       ]
     }
   ],
   "faq": [
     {
       "q": "Hoe zet ik elk werkblad van een werkmap in één PDF?",
-      "a": "Exporteer elk werkblad via Bestand › PDF exporteren… en voeg de bestanden daarna samen met Bestanden combineren in de [PDF-app](apps/pdf). De PDF-app kan ook direct `.xlsx`-bestanden aannemen en op dezelfde manier omzetten."
+      "a": "Exporteer elk werkblad via Bestand › PDF exporteren… en voeg de bestanden daarna samen met Combineren in de [PDF-app](apps/pdf). De PDF-app kan ook direct `.xlsx`-bestanden aannemen en op dezelfde manier omzetten."
     },
     {
       "q": "Welk papierformaat gebruikt de PDF?",

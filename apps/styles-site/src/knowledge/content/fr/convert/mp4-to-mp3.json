@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Importez le son de la vidéo",
-      "text": "Appuyez sur **Ouvrir Audio** sur cette page, puis sur **Importer de l’audio** et choisissez votre `.mp4`. Son audio devient une piste avec forme d’onde."
+      "text": "Appuyez sur **Ouvrir Audio** sur cette page, puis sur **Importer un fichier audio** et choisissez votre `.mp4`. Son audio devient une piste avec forme d’onde."
     },
     {
       "title": "Découpez si nécessaire",
@@ -19,7 +19,7 @@
     },
     {
       "title": "Enregistrez au format MP3",
-      "text": "Choisissez Fichier › Enregistrer sous, sélectionnez **Audio MP3 (.mp3)** dans Type, puis l’emplacement."
+      "text": "Choisissez Fichier › Enregistrer sous…, sélectionnez **Audio MP3 (.mp3)** dans Type de fichier, puis l’emplacement."
     }
   ],
   "kept": [
@@ -51,7 +51,7 @@
     {
       "h2": "Vous regardez déjà la vidéo ?",
       "paragraphs": [
-        "Un `.mp4` ouvert dans GladOffice se lit dans l’[application Vidéo](apps/video). Choisissez-y Fichier › Ouvrir avec › Audio : le même fichier s’ouvre dans Audio à sa propre fréquence. Enregistrez-le en MP3 ; ouvert ainsi, il reprend le nom de la vidéo. Cela fonctionne aussi pour `.mov` et `.m4v`, absents de la liste Importer de l’audio."
+        "Un `.mp4` ouvert dans GladOffice se lit dans l’[application Vidéo](apps/video). Choisissez-y Fichier › Ouvrir avec › Audio : le même fichier s’ouvre dans Audio à sa propre fréquence. Enregistrez-le en MP3 ; ouvert ainsi, il reprend le nom de la vidéo. Cela fonctionne aussi pour `.mov` et `.m4v`, absents de la liste Importer un fichier audio."
       ]
     },
     {

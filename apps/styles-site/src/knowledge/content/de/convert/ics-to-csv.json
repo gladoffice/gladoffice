@@ -1,8 +1,8 @@
 {
   "title": "ICS kostenlos in CSV umwandeln, eine Zeile je Termin | GladOffice",
-  "description": "Exportiere ICS-Termine in CSV: Titel, Beginn, Ende, ganztägig, Ort, Beschreibung und Wiederholung. Kostenlos im Browser, ohne Upload.",
+  "description": "Exportieren Sie ICS-Termine in CSV: Titel, Beginn, Ende, ganztägig, Ort, Beschreibung und Wiederholung. Kostenlos im Browser, ohne Upload.",
   "h1": "ICS in CSV umwandeln",
-  "lead": "Wandle eine Kalenderdatei in eine Tabelle mit einer Zeile pro Termin für Tabellenkalkulationen oder Skripte um.",
+  "lead": "Wandeln Sie eine Kalenderdatei in eine Tabelle mit einer Zeile pro Termin für Tabellenkalkulationen oder Skripte um.",
   "app": "calendar",
   "why": {
     "h2": "Warum ICS in CSV umwandeln",
@@ -11,23 +11,23 @@
   "steps": [
     {
       "title": "ICS öffnen",
-      "text": "Klicke hier auf **Kalender & Kontakte öffnen** und wähle die `.ics`-Datei. Prüfe Termine in der Listen- oder Monatsansicht."
+      "text": "Klicken Sie hier auf **Kalender & Kontakte öffnen** und wählen Sie die `.ics`-Datei. Prüfen Sie Termine in der Listen- oder Monatsansicht."
     },
     {
       "title": "Als CSV speichern",
-      "text": "Wähle Datei › Speichern unter, **CSV, durch Kommas getrennte Werte (.csv)** und den Speicherort."
+      "text": "Wählen Sie Datei › Speichern unter…, **CSV, durch Trennzeichen getrennte Werte (.csv)** und den Speicherort."
     },
     {
       "title": "CSV öffnen",
-      "text": "Öffne die Datei in der [Tabellenkalkulation](apps/sheet) oder einem anderen Tabellenprogramm."
+      "text": "Öffnen Sie die Datei in der [Tabelle](apps/sheet) oder einem anderen Tabellenprogramm."
     }
   ],
   "kept": [
     {
-      "text": "Eine Zeile pro Termin mit den Spalten Titel, Beginn, Ende, Ganztägig, Ort, Beschreibung und Wiederholung; die Kopfzeile ist in deiner Oberflächensprache."
+      "text": "Eine Zeile pro Termin mit den Spalten Titel, Beginn, Ende, Ganztägig, Ort, Beschreibung und Wiederholung; die Kopfzeile ist in Ihrer Oberflächensprache."
     },
     {
-      "text": "Beginn und Ende als `YYYY-MM-DD HH:mm` in deiner Zeitzone."
+      "text": "Beginn und Ende als `YYYY-MM-DD HH:mm` in Ihrer Zeitzone."
     },
     {
       "text": "Ganztägige Termine als Datum, mit dem letzten betroffenen Tag als Ende."
@@ -59,7 +59,7 @@
   "faq": [
     {
       "q": "Kann ich dieses CSV in Google Calendar oder Outlook importieren?",
-      "a": "Die Spalten entsprechen nicht deren Importformat. Übertrage Termine zwischen Kalenderprogrammen mit der ICS-Datei selbst, die sie alle lesen."
+      "a": "Die Spalten entsprechen nicht deren Importformat. Übertragen Sie Termine zwischen Kalenderprogrammen mit der ICS-Datei selbst, die sie alle lesen."
     }
   ],
   "related": [

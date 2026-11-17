@@ -15,7 +15,7 @@
     },
     {
       "title": "Salve como WAV",
-      "text": "Escolha Arquivo › Salvar como, selecione **Áudio WAV, 16 bits (.wav)** em Tipo e salve."
+      "text": "Escolha Arquivo › Salvar Como…, selecione **Áudio WAV, 16 bits (.wav)** em Salvar como tipo e salve."
     }
   ],
   "kept": [
@@ -44,7 +44,7 @@
     {
       "h2": "Vorbis e Opus",
       "paragraphs": [
-        "O app Áudio identifica o codec de um `.ogg` e o abre na taxa correta: Vorbis na própria taxa, como 44.1 kHz; Opus a 48 kHz. Ambos abrem onde o navegador os decodifica; caso contrário, a aba informa \"Este navegador não pode decodificar\" com o nome do arquivo."
+        "O app Áudio identifica o codec de um `.ogg` e o abre na taxa correta: Vorbis na própria taxa, como 44.1 kHz; Opus a 48 kHz. Ambos abrem onde o navegador os decodifica; caso contrário, a aba informa \"Este navegador não consegue decodificar\" com o nome do arquivo."
       ]
     }
   ],

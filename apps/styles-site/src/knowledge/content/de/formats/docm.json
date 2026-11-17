@@ -1,6 +1,6 @@
 {
   "title": "DOCM-Datei: Word-Dokument mit Makros sicher öffnen | GladOffice",
-  "description": "DOCM ist ein Word-Dokument mit möglichen VBA-Makros. Öffne und bearbeite es im Browser, ohne Makros auszuführen; behalte oder entferne sie beim Speichern.",
+  "description": "DOCM ist ein Word-Dokument mit möglichen VBA-Makros. Im Browser öffnen und bearbeiten, ohne Makros auszuführen; beim Speichern Makros behalten oder entfernen.",
   "h1": "DOCM",
   "name": "Word-Dokument mit Makros",
   "lead": "Eine DOCM-Datei ist ein Word-Dokument, das VBA-Makros enthalten kann, kleine Programme innerhalb von Word. Abgesehen von den Makros entspricht das Format DOCX.",
@@ -30,7 +30,7 @@
     {
       "h2": "Was eine DOCM-Datei ist",
       "paragraphs": [
-        "Seit Office 2007 trennt Word Dokumente mit Makros von solchen ohne. Eine Datei mit Makros erhält die Erweiterung `.docm` und einen anderen Hauptinhaltstyp. So erkennst du vor dem Öffnen, dass sie in Word Code ausführen kann.",
+        "Seit Office 2007 trennt Word Dokumente mit Makros von solchen ohne. Eine Datei mit Makros erhält die Erweiterung `.docm` und einen anderen Hauptinhaltstyp. So erkennen Sie vor dem Öffnen, dass sie in Word Code ausführen kann.",
         "Makros werden in VBA geschrieben. Sie automatisieren Aufgaben wie das Ausfüllen von Feldern, können aber auch Schadsoftware verbreiten. Deshalb blockiert Word Makros in aus dem Internet heruntergeladenen Dateien."
       ]
     },
@@ -44,10 +44,10 @@
           "text": "Makros bleiben als Daten erhalten. Beim Speichern als DOCM oder DOTM werden sie unverändert zurückgeschrieben."
         },
         {
-          "text": "Speichern als DOCX oder DOTX entfernt das Makroprojekt und seine Verknüpfungen. Der Dialog Speichern unter zeigt vor dem Speichern „Makros werden in diesem Format nicht gespeichert.“"
+          "text": "Speichern als DOCX oder DOTX entfernt das Makroprojekt und seine Verknüpfungen. Der Dialog Speichern unter… zeigt vor dem Speichern „Makros werden in diesem Format nicht gespeichert.“"
         },
         {
-          "text": "Den VBA-Code selbst kannst du weder ansehen noch bearbeiten."
+          "text": "Den VBA-Code selbst können Sie weder ansehen noch bearbeiten."
         }
       ]
     }
@@ -104,7 +104,7 @@
   "faq": [
     {
       "q": "Ist es sicher, eine DOCM-Datei in GladOffice zu öffnen?",
-      "a": "GladOffice führt Makros nie aus. Beim Öffnen wird daher kein Code aus der Datei ausgeführt. Die Makros bleiben aber in der Datei; sei vorsichtig, wenn du sie später in Word öffnest."
+      "a": "GladOffice führt Makros nie aus. Beim Öffnen wird daher kein Code aus der Datei ausgeführt. Die Makros bleiben aber in der Datei; seien Sie vorsichtig, wenn Sie sie später in Word öffnen."
     }
   ]
 }

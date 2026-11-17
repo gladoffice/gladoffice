@@ -15,7 +15,7 @@
     },
     {
       "title": "Zapisz jako M4A",
-      "text": "Wybierz Plik › Zapisz jako, **Dźwięk M4A, AAC (.m4a)** w polu Zapisz jako typ i zapisz. Jeśli M4A nie ma na liście, przeglądarka nie koduje AAC."
+      "text": "Wybierz Plik › Zapisz jako…, **Audio M4A, AAC (.m4a)** w polu Zapisz jako typ i zapisz. Jeśli M4A nie ma na liście, przeglądarka nie koduje AAC."
     }
   ],
   "kept": [
@@ -37,7 +37,7 @@
       "text": "Znacznik ID3 i okładka nie są kopiowane do M4A."
     },
     {
-      "text": "Plik ma rozmiar zbliżony do MP3 192 kbit/s i większy niż MP3 o niższym bitrate."
+      "text": "Plik ma rozmiar zbliżony do MP3 o przepływności 192 kbit/s i jest większy niż MP3 o niższej przepływności."
     }
   ],
   "sections": [

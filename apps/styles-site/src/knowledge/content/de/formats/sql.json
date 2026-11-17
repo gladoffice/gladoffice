@@ -1,6 +1,6 @@
 {
   "title": "SQL-Datei: Bedeutung und Öffnen eines .sql-Skripts | GladOffice",
-  "description": "Eine .sql-Datei enthält Datenbankanweisungen: Abfragen, Tabellendefinitionen oder einen ganzen Dump. Lies und bearbeite sie mit SQL-Hervorhebung im Browser.",
+  "description": "Eine .sql-Datei enthält Datenbankanweisungen: Abfragen, Tabellendefinitionen oder einen ganzen Dump. Im Browser mit SQL-Hervorhebung lesen und bearbeiten.",
   "h1": "SQL",
   "name": "SQL-Skript",
   "lead": "Eine `.sql`-Datei ist eine Textdatei mit SQL-Anweisungen. Sie kann eine einzelne Abfrage, ein Skript zum Erstellen von Tabellen oder einen Dump einer ganzen Datenbank enthalten.",
@@ -58,7 +58,7 @@
     },
     {
       "q": "Wie sehe ich eine Tabelle aus einem SQL-Dump als Tabellenblatt?",
-      "a": "GladOffice importiert keine SQL-Dumps. Exportiere die Tabelle aus deiner Datenbank als CSV und öffne sie dann in der [App Tabellenkalkulation](apps/sheet)."
+      "a": "GladOffice importiert keine SQL-Dumps. Exportieren Sie die Tabelle aus Ihrer Datenbank als CSV und öffnen Sie sie dann in der [App Tabelle](apps/sheet)."
     }
   ],
   "related": [

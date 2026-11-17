@@ -1,6 +1,6 @@
 {
   "title": "Ubah AVIF ke JPG gratis di browser, tanpa unggahan | GladOffice",
-  "description": "Ubah AVIF ke JPG yang dibuka semua program, di perangkatmu. Gratis, tanpa akun. Browser yang membuka AVIF serta perubahan HDR dan transparansi.",
+  "description": "Ubah AVIF ke JPG yang dibuka semua program, di perangkat Anda. Gratis, tanpa akun. Browser yang membuka AVIF serta perubahan HDR dan transparansi.",
   "h1": "Ubah AVIF ke JPG",
   "lead": "AVIF adalah format gambar lebih baru yang masih belum dibuka banyak program. Ubah menjadi JPG.",
   "app": "image",
@@ -11,19 +11,19 @@
   "steps": [
     {
       "title": "Buka berkas AVIF",
-      "text": "Tekan **Buka Gambar** di halaman ini, lalu pilih Berkas › Buka… dan pilih berkas `.avif`. Browsermu mendekodenya."
+      "text": "Tekan **Buka Gambar** di halaman ini, lalu pilih File › Buka… dan pilih berkas `.avif`. Browser Anda mendekodenya."
     },
     {
       "title": "Simpan sebagai JPEG",
-      "text": "Pilih Berkas › Simpan Sebagai… lalu pilih **Gambar JPEG (.jpg)** pada **Simpan sebagai tipe**. Dialog **Kualitas** menampilkan penggeser dari 1 hingga 100, mulai dari 90, beserta ukuran berkas yang dihasilkan. Tekan **OK**, lalu pilih lokasi penyimpanan."
+      "text": "Pilih File › Simpan Sebagai… lalu pilih **Gambar JPEG (.jpg)** pada **Simpan sebagai jenis**. Dialog **Kualitas** menampilkan penggeser dari 1 hingga 100, mulai dari 90, beserta ukuran berkas yang dihasilkan. Tekan **OK**, lalu pilih lokasi penyimpanan."
     }
   ],
   "kept": [
     {
-      "text": "Gambar seperti yang ditampilkan browser, ditulis dengan kualitas JPEG pilihanmu."
+      "text": "Gambar seperti yang ditampilkan browser, ditulis dengan kualitas JPEG pilihan Anda."
     },
     {
-      "text": "Semua edit yang kamu buat sebelum menyimpan, diratakan menjadi satu gambar."
+      "text": "Semua edit yang Anda buat sebelum menyimpan, diratakan menjadi satu gambar."
     }
   ],
   "changes": [

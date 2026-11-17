@@ -55,11 +55,11 @@
   "apps": [
     {
       "app": "sheet",
-      "text": "Mở TSV thành trang tính và lưu lại TSV. Lưu thành `.xlsx` hoặc JSON, xuất CSV, PDF hoặc trang web; Tệp › Mở bằng › Mã & Văn bản hiển thị văn bản gốc."
+      "text": "Mở TSV thành trang tính và lưu lại TSV. Lưu dưới dạng `.xlsx` hoặc JSON, xuất CSV, PDF hoặc trang web; Tệp › Mở bằng › Mã và văn bản hiển thị văn bản gốc."
     },
     {
       "app": "text",
-      "text": "Qua Tệp › Mở bằng › Mã & Văn bản: sửa văn bản gốc bên cạnh bản xem trước bảng gồm 2,000 hàng đầu, đọc bảng mã cũ như Windows-1252 hoặc Shift-JIS và đổi sang JSON, YAML hoặc XML qua Tệp › Lưu thành…."
+      "text": "Qua Tệp › Mở bằng › Mã và văn bản: sửa văn bản gốc bên cạnh bản xem trước bảng gồm 2,000 hàng đầu, đọc bảng mã cũ như Windows-1252 hoặc Shift-JIS và đổi sang JSON, YAML hoặc XML qua Tệp › Lưu dưới dạng…."
     }
   ],
   "compare": {
@@ -96,7 +96,7 @@
   "faq": [
     {
       "q": "Tệp TSV của tôi có đuôi .txt. Có thể mở thành bảng không?",
-      "a": "Đổi tên để kết thúc bằng `.tsv` rồi mở lại. Tệp `.txt` mở trong [Mã & Văn bản](apps/text) dưới dạng văn bản thuần."
+      "a": "Đổi tên để kết thúc bằng `.tsv` rồi mở lại. Tệp `.txt` mở trong [Mã và văn bản](apps/text) dưới dạng văn bản thuần."
     }
   ]
 }

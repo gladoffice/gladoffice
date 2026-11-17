@@ -1,8 +1,8 @@
 {
-  "title": "Prohlížeč zápisníků Jupyter: otevři IPYNB online | GladOffice",
-  "description": "Čti zápisníky Jupyter s výstupy, grafy a tabulkami bez Python či serveru. Ulož HTML, PDF nebo skript Python. Zdarma, offline, bez nahrávání.",
-  "h1": "Čti zápisníky Jupyter bez instalace Jupyter",
-  "lead": "Otevři `.ipynb` a prohlédni Markdown, zvýrazněný kód a uložené výstupy včetně grafů a tabulek. Ulož jej jako webovou stránku, PDF nebo skript Python.",
+  "title": "Prohlížeč zápisníků Jupyter: otevřete IPYNB online | GladOffice",
+  "description": "Čtěte zápisníky Jupyter s výstupy, grafy a tabulkami bez Python či serveru. Uložte HTML, PDF nebo skript Python. Zdarma, offline, bez nahrávání.",
+  "h1": "Čtěte zápisníky Jupyter bez instalace Jupyter",
+  "lead": "Otevřete `.ipynb` a prohlédněte Markdown, zvýrazněný kód a uložené výstupy včetně grafů a tabulek. Uložte jej jako webovou stránku, PDF nebo skript Python.",
   "fan": [
     "md",
     "html",
@@ -24,7 +24,7 @@
     {
       "glyph": "list-ordered",
       "title": "Buňky v pořadí s čísly spuštění",
-      "text": "Každá buňka se zobrazí v pořadí zápisníku. Kódové buňky si zachovají značky `In [n]:` a `Out[n]:`, abys viděl pořadí spuštění."
+      "text": "Každá buňka se zobrazí v pořadí zápisníku. Kódové buňky si zachovají značky `In [n]:` a `Out[n]:`, abyste viděli pořadí spuštění."
     },
     {
       "glyph": "file-text",
@@ -58,17 +58,17 @@
     },
     {
       "glyph": "globe",
-      "title": "Ulož jako jednu webovou stránku",
-      "text": "Soubor › Uložit jako › Webová stránka zapíše jeden soubor HTML s vloženými obrázky. Nenačítá nic zvenčí ani nespouští skripty."
+      "title": "Uložte jako jednu webovou stránku",
+      "text": "Soubor › Uložit jako… › Webová stránka zapíše jeden soubor HTML s vloženými obrázky. Nenačítá nic zvenčí ani nespouští skripty."
     },
     {
       "glyph": "file-down",
-      "title": "Ulož jako PDF",
+      "title": "Uložte jako PDF",
       "text": "Buňky se zapíší jako text na stránky A4 s výstupními obrázky PNG a JPEG."
     },
     {
       "glyph": "file-code",
-      "title": "Ulož jako skript Python",
+      "title": "Uložte jako skript Python",
       "text": "Kódové buňky se spojí do jednoho `.py` se značkami buněk `# %%`. Buňky Markdown se změní na komentáře."
     }
   ],
@@ -76,17 +76,17 @@
     {
       "h2": "Otevírání souborů zápisníků",
       "paragraphs": [
-        "Přetáhni `.ipynb` do okna GladOffice nebo zvol Soubor › Otevřít. Soubor se otevře přímo v aplikaci Zápisník. Na úvodní stránce můžeš také zvolit **Další prohlížeče** a potom **Zápisník**."
+        "Přetáhněte `.ipynb` do okna GladOffice nebo zvolte Soubor › Otevřít…. Soubor se otevře přímo v aplikaci Notebook. Na úvodní stránce můžete také zvolit **Další prohlížeče** a potom **Notebook**."
       ]
     },
     {
       "h2": "Omezení",
       "list": [
         {
-          "text": "Není zde výpočetní jádro. Ke spuštění zápisníku potřebuješ Jupyter, VS Code nebo jiný program pro zápisníky."
+          "text": "Není zde výpočetní jádro. Ke spuštění zápisníku potřebujete Jupyter, VS Code nebo jiný program pro zápisníky."
         },
         {
-          "text": "Zápisník neupravuje. Nabídka Soubor má Otevřít a Uložit jako, ale ne Uložit."
+          "text": "Zápisník nelze upravovat. Nabídka Soubor má Otevřít… a Uložit jako…, ale ne Uložit."
         },
         {
           "text": "Vzorce v LaTeX se zobrazují jako zdrojový zápis, jak v buňkách Markdown, tak ve výstupech `text/latex`."
@@ -103,7 +103,7 @@
       "a": "Pokud byl zápisník uložen bez výstupů, není co zobrazit."
     },
     {
-      "q": "Otevře zápisníky vytvořené v R nebo Julia?",
+      "q": "Otevře zápisníky vytvořené v R nebo Julii?",
       "a": "Ano. Každý zápisník ve standardním formátu se otevře se svým Markdown a výstupy."
     }
   ],

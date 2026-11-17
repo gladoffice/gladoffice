@@ -35,13 +35,13 @@
       ]
     },
     {
-      "h2": "Mã & Văn bản xử lý XML như thế nào",
+      "h2": "Mã và văn bản xử lý XML như thế nào",
       "list": [
         {
           "text": "Tô sáng thẻ, thuộc tính, chú thích và đóng ngoặc khi gõ."
         },
         {
-          "text": "Tệp › Lưu thành… chuyển sang JSON hoặc YAML. Mỗi phần tử thành đối tượng, thuộc tính thành khóa `@name`, văn bản thành `#text`, phần tử lặp thành danh sách. Phần tử chỉ có văn bản thành chuỗi."
+          "text": "Tệp › Lưu dưới dạng… chuyển sang JSON hoặc YAML. Mỗi phần tử thành đối tượng, thuộc tính thành khóa `@name`, văn bản thành `#text`, phần tử lặp thành danh sách. Phần tử chỉ có văn bản thành chuỗi."
         },
         {
           "text": "Chú thích và chỉ thị xử lý không được giữ khi chuyển đổi. Tệp sai cấu trúc không được chuyển đổi; thanh trạng thái giải thích lý do."
@@ -110,7 +110,7 @@
   "faq": [
     {
       "q": "Tôi có thể mở SVG hoặc MusicXML ở đây không?",
-      "a": "SVG mở trong Mã & Văn bản cùng bản xem trước ảnh. Bản nhạc `.musicxml` mở trong [ứng dụng Âm nhạc & Bản nhạc](apps/music)."
+      "a": "SVG mở trong Mã và văn bản cùng bản xem trước ảnh. Bản nhạc `.musicxml` mở trong [ứng dụng Âm nhạc và bản nhạc](apps/music)."
     }
   ]
 }

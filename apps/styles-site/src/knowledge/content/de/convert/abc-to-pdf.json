@@ -1,8 +1,8 @@
 {
   "title": "ABC-Notation kostenlos als PDF-Noten exportieren | GladOffice",
-  "description": "Drucke ABC-Stücke als PDF-Noten mit Akkordsymbolen, Liedtext und Wiederholungen. A4- oder Letter-Seiten, direkt im Browser. Kostenlos, ohne Upload.",
+  "description": "Drucken Sie ABC-Stücke als PDF-Noten mit Akkordsymbolen, Liedtext und Wiederholungen. A4- oder Letter-Seiten, direkt im Browser. Kostenlos, ohne Upload.",
   "h1": "ABC in PDF umwandeln",
-  "lead": "Wandle ein Stück in ABC-Notation in druckbare Noten um. GladOffice liest das Stück, setzt es auf Notensysteme und schreibt Vektor-PDF-Seiten.",
+  "lead": "Wandeln Sie ein Stück in ABC-Notation in druckbare Noten um. GladOffice liest das Stück, setzt es auf Notensysteme und schreibt Vektor-PDF-Seiten.",
   "app": "music",
   "why": {
     "h2": "Warum ABC in PDF umwandeln",
@@ -11,15 +11,15 @@
   "steps": [
     {
       "title": "ABC-Datei öffnen",
-      "text": "Klicke hier auf **Musik & Noten öffnen**, wähle dann Datei › Öffnen… und die `.abc`-Datei. Das erste Stück der Datei wird geöffnet."
+      "text": "Klicken Sie hier auf **Musik & Noten öffnen**, wählen Sie dann Datei › Öffnen… und die `.abc`-Datei. Das erste Stück der Datei wird geöffnet."
     },
     {
       "title": "Partitur prüfen",
-      "text": "Lies im **Umwandlungsbericht** nach, was fehlt, und korrigiere bei Bedarf Noten, Titel oder Komponisten."
+      "text": "Lesen Sie im **Konvertierungsbericht** nach, was fehlt, und korrigieren Sie bei Bedarf Noten, Titel oder Komponisten."
     },
     {
       "title": "PDF exportieren",
-      "text": "Wähle Datei › Exportieren › PDF-Partitur…."
+      "text": "Wählen Sie Datei › Exportieren › PDF-Partitur…."
     }
   ],
   "kept": [
@@ -71,11 +71,11 @@
   "faq": [
     {
       "q": "Meine Datei ist eine Liedersammlung. Kann ich alle Stücke drucken?",
-      "a": "Die App öffnet nur das erste Stück. Lege jedes Stück in einer eigenen Datei ab, exportiere jeweils ein PDF und verbinde sie mit einem PDF-Zusammenführungswerkzeug."
+      "a": "Die App öffnet nur das erste Stück. Legen Sie jedes Stück in einer eigenen Datei ab, exportieren Sie jeweils ein PDF und verbinden Sie sie mit einem PDF-Zusammenführungswerkzeug."
     },
     {
       "q": "Kann ich eine Akkordbegleitung mitdrucken?",
-      "a": "Ja. Füge im Reiter **Spuren** eine Pad- oder Basslinienspur hinzu. Sie spielt nach den Akkordsymbolen und wird heller gedruckt, solange Datei › Exportieren › **Partiturexporte enthalten Begleitung** aktiviert ist. Deaktiviere es, um nur die Melodie zu drucken."
+      "a": "Ja. Fügen Sie im Reiter **Spuren** eine Flächen- oder Basslinienspur hinzu. Sie spielt nach den Akkordsymbolen und wird heller gedruckt, solange Datei › Exportieren › **Partiturexport enthält die Begleitung** aktiviert ist. Deaktivieren Sie es, um nur die Melodie zu drucken."
     },
     {
       "q": "Ist der Text im PDF durchsuchbar?",

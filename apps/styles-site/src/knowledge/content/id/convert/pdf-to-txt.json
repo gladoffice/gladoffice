@@ -1,6 +1,6 @@
 {
   "title": "Ubah PDF ke teks (TXT) gratis di browser | GladOffice",
-  "description": "Ambil teks biasa dari PDF di perangkatmu. Simpan semua halaman sebagai .txt, atau pilih halaman dan salin teks. Halaman pindai berfungsi setelah OCR. Gratis.",
+  "description": "Ambil teks biasa dari PDF di perangkat Anda. Simpan semua halaman sebagai .txt, atau pilih halaman dan salin teks. Halaman pindai berfungsi setelah OCR. Gratis.",
   "h1": "Ubah PDF ke teks",
   "lead": "Simpan kata-kata PDF sebagai `.txt` biasa, atau salin dari halaman pilihan.",
   "app": "pdf",
@@ -10,7 +10,7 @@
   },
   "steps": [
     {
-      "title": "Buka PDF kamu",
+      "title": "Buka PDF Anda",
       "text": "Tekan **Buka PDF** di halaman ini, lalu pilih **Buka PDF** atau jatuhkan berkas `.pdf` ke jendela."
     },
     {
@@ -51,7 +51,7 @@
       "text": "Sebagian PDF tidak mencatat huruf yang diwakili setiap glif; teksnya keluar sebagai karakter salah."
     },
     {
-      "text": "Halaman pindai tidak menghasilkan teks sampai kamu menjalankan Kenali teks."
+      "text": "Halaman pindai tidak menghasilkan teks sampai Anda menjalankan Kenali teks."
     }
   ],
   "related": [

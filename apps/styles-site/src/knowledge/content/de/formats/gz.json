@@ -1,6 +1,6 @@
 {
   "title": "GZ- und TGZ-Dateien: Bedeutung und Öffnen | GladOffice",
-  "description": "Eine .gz-Datei ist eine mit gzip komprimierte Datei; .tar.gz oder .tgz ein ganzes TAR-Archiv. Öffne beide im Browser, entpacke oder speichere als ZIP. Gratis.",
+  "description": "Eine .gz-Datei ist eine mit gzip komprimierte Datei; .tar.gz oder .tgz ein ganzes TAR-Archiv. Beide im Browser öffnen, entpacken oder als ZIP speichern. Gratis.",
   "h1": "GZ",
   "name": "gzip-komprimierte Datei",
   "lead": "gzip komprimiert eine Datei. Eine `.gz` kann eine einzelne Protokoll- oder Datendatei enthalten oder als `.tar.gz` und `.tgz` ein TAR-Archiv mit vielen Dateien und Ordnern.",
@@ -35,7 +35,7 @@
       "h2": "Was eine GZ-Datei ist",
       "paragraphs": [
         "gzip komprimiert einen einzelnen Bytestrom mit Deflate, dem auch von ZIP verwendeten Verfahren. Der Header kann ursprünglichen Dateinamen und Datum speichern. Da gzip eine Datei enthält, bündeln Unix-Werkzeuge Dateien zuerst mit TAR und komprimieren dann die TAR. Daraus entsteht `.tar.gz`, oft zu `.tgz` verkürzt.",
-        "Du findest `.gz` bei Softwaredownloads, Serverprotokollen (`access.log.gz`), Datenexporten und Backups."
+        "Sie finden `.gz` bei Softwaredownloads, Serverprotokollen (`access.log.gz`), Datenexporten und Backups."
       ]
     },
     {
@@ -48,7 +48,7 @@
           "text": "Sind die entpackten Daten eine TAR, wird das Archiv mit allen Dateien und Ordnern aufgelistet, unabhängig vom Dateinamen."
         },
         {
-          "text": "Jede andere `.gz` wird als die eine enthaltene Datei angezeigt, mit dem im Header gespeicherten Namen oder dem Dateinamen ohne `.gz`. Öffne sie von dort, etwa eine Protokolldatei in [Code & Text](apps/text)."
+          "text": "Jede andere `.gz` wird als die eine enthaltene Datei angezeigt, mit dem im Header gespeicherten Namen oder dem Dateinamen ohne `.gz`. Öffnen Sie sie von dort, etwa eine Protokolldatei in [Code & Text](apps/text)."
         },
         {
           "text": "Eine `.tar.gz` oder `.tgz`, die entpackt über 2 GB groß ist, wird als zu groß abgelehnt. Eine einzelne Datei über 500 MB wird aufgelistet, aber nicht entpackt."

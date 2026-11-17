@@ -1,25 +1,25 @@
 {
   "title": "XLSX do XLS zdarma pro starší verze Excelu | GladOffice",
-  "description": "Ulož sešit Excel jako Excel 97-2003 .xls pro starý software, který nečte .xlsx. Běží v prohlížeči přes LibreOffice. Zdarma, bez nahrávání.",
+  "description": "Uložte sešit Excel jako Excel 97-2003 .xls pro starý software, který nečte .xlsx. Běží v prohlížeči přes LibreOffice. Zdarma, bez nahrávání.",
   "h1": "Převod XLSX na XLS",
-  "lead": "Ulož sešit ve starém formátu Excel 97–2003 pro programy a systémy, které přijímají jen `.xls`. Soubor zapíše LibreOffice sestavený pro web.",
+  "lead": "Uložte sešit ve starém formátu Excel 97–2003 pro programy a systémy, které přijímají jen `.xls`. Soubor zapíše LibreOffice sestavený pro web.",
   "app": "sheet",
   "why": {
     "h2": "Proč převádět XLSX na XLS",
-    "text": "Některé starší účetní programy, nahrávací formuláře a stroje stále čtou jen binární formát `.xls`, který Excel používal před rokem 2007. Pro cokoli jiného si ponech `.xlsx`: pojme více řádků a novější funkce."
+    "text": "Některé starší účetní programy, nahrávací formuláře a stroje stále čtou jen binární formát `.xls`, který Excel používal před rokem 2007. Pro cokoli jiného si ponechte `.xlsx`: pojme více řádků a novější funkce."
   },
   "steps": [
     {
-      "title": "Otevři sešit",
-      "text": "Na této stránce stiskni **Otevřít Tabulku** a zvol Soubor › Otevřít…, nebo přetáhni soubor `.xlsx` do okna."
+      "title": "Otevřete sešit",
+      "text": "Na této stránce stiskněte **Otevřít Tabulku** a zvolte Soubor › Otevřít…, nebo přetáhněte soubor `.xlsx` do okna."
     },
     {
-      "title": "V nabídce Uložit jako vyber XLS",
-      "text": "Zvol Soubor › Uložit jako…. V seznamu **Uložit jako typ** vyber Sešit Excel 97–2003 (.xls)."
+      "title": "V nabídce Uložit jako vyberte XLS",
+      "text": "Zvolte Soubor › Uložit jako…. V seznamu **Uložit jako typ** vyberte Sešit Excelu 97–2003 (.xls)."
     },
     {
-      "title": "Ulož soubor",
-      "text": "Vyber místo uložení. Poprvé se stáhne převodník (přibližně 35 MB). Karta potom pracuje s `.xls` a Uložit dál zapisuje `.xls`."
+      "title": "Uložte soubor",
+      "text": "Vyberte místo uložení. Poprvé se stáhne převodník (přibližně 35 MB). Karta potom pracuje s `.xls` a Uložit dál zapisuje `.xls`."
     }
   ],
   "kept": [

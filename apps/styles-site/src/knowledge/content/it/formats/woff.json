@@ -89,7 +89,7 @@
   "faq": [
     {
       "q": "Cosa succede al blocco metadati WOFF?",
-      "a": "Non viene conservato. L'app Font legge solo le tabelle del font, quindi TTF, OTF o WOFF2 salvati non contengono metadati WOFF né dati privati."
+      "a": "Non viene conservato. L'app Carattere legge solo le tabelle del font, quindi TTF, OTF o WOFF2 salvati non contengono metadati WOFF né dati privati."
     }
   ]
 }

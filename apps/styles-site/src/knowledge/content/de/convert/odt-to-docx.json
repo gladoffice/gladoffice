@@ -1,8 +1,8 @@
 {
   "title": "LibreOffice ODT gratis in Word-DOCX | GladOffice",
-  "description": "Wandle OpenDocument Text aus LibreOffice im Browser in Word DOCX um. Ohne Upload, Konto oder LibreOffice-Installation.",
+  "description": "Wandeln Sie OpenDocument Text aus LibreOffice im Browser in Word DOCX um. Ohne Upload, Konto oder LibreOffice-Installation.",
   "h1": "ODT in DOCX umwandeln",
-  "lead": "Wandle ein LibreOffice- oder OpenOffice-Dokument in Word um. Die Umwandlung nutzt LibreOffice für WebAssembly.",
+  "lead": "Wandeln Sie ein LibreOffice- oder OpenOffice-Dokument in Word um. Die Umwandlung nutzt LibreOffice für WebAssembly.",
   "app": "doc",
   "why": {
     "h2": "Warum ODT in DOCX umwandeln",
@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": ".odt-Datei öffnen",
-      "text": "Klicke hier auf **Dokument öffnen**, wähle Datei › Öffnen… oder ziehe `.odt` auf das Fenster. Der Dokumentkonverter startet; beim ersten Mal lädt er etwa 35 MB herunter und zeigt den Fortschritt."
+      "text": "Klicken Sie hier auf **Dokument öffnen**, wählen Sie Datei › Öffnen… oder ziehen Sie `.odt` auf das Fenster. Der Dokumentkonverter startet; beim ersten Mal lädt er etwa 35 MB herunter und zeigt den Fortschritt."
     },
     {
       "title": "Als Word-Dokument speichern",
-      "text": "Wähle Datei › Speichern unter…, unter **Dateityp** Word-Dokument (.docx) und den Speicherort."
+      "text": "Wählen Sie Datei › Speichern unter…, unter **Dateityp** Word-Dokument (.docx) und den Speicherort."
     }
   ],
   "kept": [
@@ -23,7 +23,7 @@
       "text": "Text, Stile, Tabellen, Bilder, Kopf- und Fußzeilen, wie LibreOffice sie in DOCX schreibt. Der Konverter ist dasselbe LibreOffice, das die meisten ODT-Dateien erstellt hat."
     },
     {
-      "text": "Deine Bearbeitungen nach dem Öffnen."
+      "text": "Ihre Bearbeitungen nach dem Öffnen."
     },
     {
       "text": "Die ursprüngliche `.odt` bleibt unverändert."
@@ -37,7 +37,7 @@
       "text": "Der Konverter listet noch nicht auf, was nicht übernommen wurde."
     },
     {
-      "text": "Zeilen- und Seitenumbrüche können sich verschieben, da die Dokument-App selbst setzt und eventuell andere Schriften als dein Computer verwendet."
+      "text": "Zeilen- und Seitenumbrüche können sich verschieben, da die Dokument-App selbst setzt und eventuell andere Schriften als Ihr Computer verwendet."
     },
     {
       "text": "LibreOffice-Basic-Makros werden nicht übernommen."
@@ -47,7 +47,7 @@
     {
       "h2": "Bei Bedarf in ODT weiterarbeiten",
       "paragraphs": [
-        "Zum Bearbeiten musst du nicht umwandeln. Die Dokument-App speichert ein geöffnetes ODT mit Speichern wieder als ODT. So kannst du eine LibreOffice-Datei bearbeiten und im eigenen Format zurückgeben."
+        "Zum Bearbeiten müssen Sie nicht umwandeln. Die Dokument-App speichert ein geöffnetes ODT mit Speichern wieder als ODT. So können Sie eine LibreOffice-Datei bearbeiten und im eigenen Format zurückgeben."
       ]
     }
   ],
@@ -61,7 +61,7 @@
   "faq": [
     {
       "q": "Öffnet DOCX in Word korrekt?",
-      "a": "Ja. Die Datei ist ein reguläres Word-Paket; jedes Speichern endet mit einem Reparaturschritt für Office-Kompatibilität. Prüfe komplexe Layouts nach der Umwandlung."
+      "a": "Ja. Die Datei ist ein reguläres Word-Paket; jedes Speichern endet mit einem Reparaturschritt für Office-Kompatibilität. Prüfen Sie komplexe Layouts nach der Umwandlung."
     }
   ]
 }

@@ -3,7 +3,7 @@
   "description": "Een .gladmusic-bestand is een GladOffice-muziekstuk: noten, akkoorden, sporen, instrumenten en mix in JSON. Lees wat het bevat en hoe je het opent of omzet.",
   "h1": "GLADMUSIC",
   "name": "GladOffice-muziekpartituur",
-  "lead": "`.gladmusic` is het bestand dat de Muziek & bladmuziek-app opslaat. Het bevat het hele stuk, van noten en akkoordsymbolen tot elke instrumentinstelling, zodat het overal hetzelfde afspeelt.",
+  "lead": "`.gladmusic` is het bestand dat de Muziek en partituren-app opslaat. Het bevat het hele stuk, van noten en akkoordsymbolen tot elke instrumentinstelling, zodat het overal hetzelfde afspeelt.",
   "facts": [
     {
       "label": "Extensie",
@@ -115,7 +115,7 @@
   "faq": [
     {
       "q": "Is .gladmusic hetzelfde als .glad?",
-      "a": "Nee. `.glad` is het bestand van de apps Ontwerp en Presentatie. `.gladmusic` hoort alleen bij de Muziek & bladmuziek-app."
+      "a": "Nee. `.glad` is het bestand van de apps Ontwerp en Presentatie. `.gladmusic` hoort alleen bij de Muziek en partituren-app."
     },
     {
       "q": "Kan ik een .gladmusic-bestand in een teksteditor bewerken?",

@@ -1,6 +1,6 @@
 {
   "title": "XML-Datei: öffnen und konvertieren | GladOffice",
-  "description": "XML speichert Daten und Dokumente in verschachtelten Tags. Öffne .xml mit Hervorhebung im Browser und wandle es in JSON oder YAML um. Kostenlos, ohne Upload.",
+  "description": "XML speichert Daten und Dokumente in verschachtelten Tags. .xml im Browser mit Hervorhebung öffnen und in JSON oder YAML umwandeln. Kostenlos, ohne Upload.",
   "h1": "XML",
   "name": "Extensible Markup Language",
   "lead": "XML zeichnet Daten mit selbst benannten Tags wie `<book>` oder `<price>` aus. Elemente sind ineinander verschachtelt und können Attribute enthalten.",
@@ -30,7 +30,7 @@
     {
       "h2": "Was ist eine XML-Datei?",
       "paragraphs": [
-        "Eine XML-Datei hat ein Wurzelelement, das alle anderen Elemente enthält. Jedes Element hat einen öffnenden und einen schließenden Tag oder schließt sich selbst wie `<item/>`. Attribute ergänzen benannte Werte in einem Tag. Die erste Zeile gibt oft Version und Kodierung an.",
+        "Eine XML-Datei hat ein Wurzelelement, das alle anderen Elemente enthält. Jedes Element hat einen öffnenden und einen schließenden Tag oder schließt sich selbst wie `<item/>`. Attribute ergänzen benannte Werte in einem Tag. Die erste Zeile gibt oft Version und Codierung an.",
         "XML wird für Feeds (RSS und Atom), Sitemaps, Konfigurationsdateien, den Datenaustausch zwischen Unternehmenssystemen und den Inhalt vieler Dokumentformate verwendet. Eine `.docx`-, `.xlsx`- oder `.epub`-Datei ist ein ZIP-Archiv mit XML-Dateien. Auch SVG-Bilder und MusicXML-Partituren sind XML."
       ]
     },

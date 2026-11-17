@@ -1,6 +1,6 @@
 {
   "title": "免费的浏览器Word文档编辑器，无需上传 | GladOffice",
-  "description": "在浏览器中撰写和编辑Word文档。打开DOCX、DOC、ODT和RTF，跟踪修订，并导出PDF、HTML或EPUB。无需上传或注册账号。",
+  "description": "在浏览器中撰写和编辑Word文档。打开DOCX、DOC、ODT和RTF，追踪修订，并导出PDF、HTML或EPUB。无需上传或注册账号。",
   "h1": "在浏览器中撰写和编辑Word文档",
   "lead": "打开DOCX、DOC、ODT和RTF文件，使用批注和修订进行编辑，并导出PDF、网页和电子书。",
   "fan": [
@@ -34,7 +34,7 @@
     {
       "glyph": "download",
       "title": "导出PDF、图像、网页和电子书",
-      "text": "文件 › 导出PDF生成包含真实、可选文本的PDF。将页面导出为图像…为每页生成一个PNG，文件 › 导出则可生成HTML页面、网站文件夹或EPUB书籍。"
+      "text": "文件 › 导出PDF生成包含真实、可选文本的PDF。将页面导出为图片…为每页生成一个PNG，文件 › 导出则可生成HTML页面、网站文件夹或EPUB书籍。"
     },
     {
       "glyph": "message-square-text",
@@ -99,7 +99,7 @@
     {
       "h2": "限制",
       "paragraphs": [
-        "非常大的文档会在阅读模式中打开，按Esc即可编辑。大型文档默认不在输入时检查拼写，需在审阅 › 拼写下开启。"
+        "非常大的文档会在阅读视图中打开，按Esc即可编辑。大型文档默认不在输入时检查拼写，需在审阅 › 拼写检查下开启。"
       ]
     }
   ],

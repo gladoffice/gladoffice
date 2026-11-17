@@ -55,7 +55,7 @@
     {
       "h2": "Ce que l’application Image fait avec GIF",
       "paragraphs": [
-        "Un GIF fixe s’ouvre comme une image. Un GIF animé s’ouvre avec un calque par image, la première tout en bas ; chaque calque est l’image complète à cet instant. Les durées et le nombre de boucles ne sont pas gardés. Fichier › Exporter les images… enregistre les calques en `frame-001.png`, `frame-002.png`, etc., dans un ZIP.",
+        "Un GIF fixe s’ouvre comme une image. Un GIF animé s’ouvre avec un calque par image, la première tout en bas ; chaque calque est l’image complète à cet instant. Les durées et le nombre de boucles ne sont pas gardés. Fichier › Exporter les calques en images… enregistre les calques en `frame-001.png`, `frame-002.png`, etc., dans un ZIP.",
         "Enregistrer en GIF transforme les calques en images. Un calque visible donne une image fixe. Plusieurs calques visibles donnent une animation, une image par calque de bas en haut, chacune dessinée sur les précédentes, à 100 ms d’intervalle, en boucle infinie. Chaque image a sa palette d’au maximum 256 couleurs, avec une transparence tout ou rien par pixel."
       ]
     }

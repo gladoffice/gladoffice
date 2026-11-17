@@ -1,8 +1,8 @@
 {
   "title": "TOML do JSON zdarma v prohlížeči, bez nahrávání | GladOffice",
-  "description": "Převeď TOML, například pyproject.toml či Cargo.toml, na JSON. Zdarma, bez nahrávání. Jak dopadnou tabulky, data, desetinná čísla a komentáře.",
+  "description": "Převeďte TOML, například pyproject.toml či Cargo.toml, na JSON. Zdarma, bez nahrávání. Jak dopadnou tabulky, data, desetinná čísla a komentáře.",
   "h1": "Převod TOML na JSON",
-  "lead": "Převeď nastavení TOML na JSON pro skript, API nebo nástroj, který čte JSON. Tabulky se změní na vnořené objekty.",
+  "lead": "Převeďte nastavení TOML na JSON pro skript, API nebo nástroj, který čte JSON. Tabulky se změní na vnořené objekty.",
   "app": "text",
   "why": {
     "h2": "Proč převádět TOML na JSON",
@@ -10,16 +10,16 @@
   },
   "steps": [
     {
-      "title": "Otevři soubor TOML",
-      "text": "Na této stránce stiskni **Otevřít Kód a text**, zvol Soubor › Otevřít… a vyber soubor `.toml`, nebo ho přetáhni do okna."
+      "title": "Otevřete soubor TOML",
+      "text": "Na této stránce stiskněte **Otevřít Kód a text**, zvolte Soubor › Otevřít… a vyberte soubor `.toml`, nebo ho přetáhněte do okna."
     },
     {
-      "title": "Ulož jako JSON",
-      "text": "Zvol Soubor › Uložit jako… a v seznamu Uložit jako typ vyber **JSON (.json)**."
+      "title": "Uložte jako JSON",
+      "text": "Zvolte Soubor › Uložit jako… a v seznamu Uložit jako typ vyberte **JSON (.json)**."
     },
     {
-      "title": "Vyber místo uložení",
-      "text": "JSON se zapíše jako nový soubor; karta zůstane na tvém TOML."
+      "title": "Vyberte místo uložení",
+      "text": "JSON se zapíše jako nový soubor; karta zůstane na vašem TOML."
     }
   ],
   "kept": [

@@ -10,12 +10,12 @@
   },
   "steps": [
     {
-      "title": "Pilih FB2 kamu",
+      "title": "Pilih FB2 Anda",
       "text": "Tekan **Buka Buku Elektronik** di halaman ini, lalu pilih berkas `.fb2`, atau jatuhkan ke jendela GladOffice. Ekstrak `.fb2.zip` dahulu di [aplikasi Arsip](apps/archive)."
     },
     {
       "title": "Simpan sebagai PDF",
-      "text": "Pilih Berkas › Simpan Sebagai, lalu pilih **Dokumen PDF (.pdf)**."
+      "text": "Pilih File › Simpan Sebagai…, lalu pilih **Dokumen PDF (.pdf)**."
     },
     {
       "title": "Pilih lokasi penyimpanan",

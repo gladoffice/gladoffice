@@ -41,7 +41,7 @@
           "text": "Realça seletores, propriedades, valores e comentários e fecha colchetes, chaves, parênteses e aspas enquanto você digita."
         },
         {
-          "text": "Localizar e substituir com expressões regulares, Ir para linha e linha e coluna do cursor na barra de status."
+          "text": "Localizar e substituir com expressões regulares, Ir para a linha e linha e coluna do cursor na barra de status."
         },
         {
           "text": "Um `.css` não tem prévia própria. CSS dentro de um HTML aparece na prévia da página, sem fontes ou imagens de outros sites."

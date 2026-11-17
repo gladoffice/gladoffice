@@ -18,8 +18,8 @@
       "text": "Đọc hàng Giấy phép trong chế độ xem Thông tin. Một số giấy phép phông chữ máy tính không cho phép dùng trên trang web."
     },
     {
-      "title": "Lưu thành WOFF2",
-      "text": "Chọn Tệp › Lưu thành, chọn **Phông web (.woff2)** rồi chọn nơi lưu. Tệp mới có tên phông chữ cùng `.woff2`; thẻ vẫn ở TTF của bạn."
+      "title": "Lưu dưới dạng WOFF2",
+      "text": "Chọn Tệp › Lưu dưới dạng…, chọn **Phông chữ web (.woff2)** rồi chọn nơi lưu. Tệp mới có tên phông chữ cùng `.woff2`; thẻ vẫn ở TTF của bạn."
     }
   ],
   "kept": [

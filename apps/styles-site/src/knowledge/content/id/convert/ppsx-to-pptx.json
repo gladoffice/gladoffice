@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Buka PPSX",
-      "text": "Tekan **Buka Presentasi** di halaman ini, lalu pilih Berkas › Buka dan pilih berkas. Berkas terbuka di editor, bukan sebagai tayangan."
+      "text": "Tekan **Buka Presentasi** di halaman ini, lalu pilih File › Buka… dan pilih berkas. Berkas terbuka di editor, bukan sebagai tayangan."
     },
     {
       "title": "Ekspor PowerPoint",
-      "text": "Pilih Berkas › Ekspor desain. **PowerPoint** adalah format pertama dan sudah terpilih."
+      "text": "Pilih File › Ekspor desain. **PowerPoint** adalah format pertama dan sudah terpilih."
     },
     {
       "title": "Simpan PPTX",
@@ -51,7 +51,7 @@
     {
       "h2": "Mengedit PPSX dan mempertahankan sebagai tayangan",
       "paragraphs": [
-        "Jika hanya ingin mengubah tayangan, kamu tidak memerlukan PPTX. Edit slide lalu tekan Simpan: berkas tetap `.ppsx`, sehingga masih dimulai sebagai tayangan di PowerPoint, dan slide yang tidak disentuh mempertahankan isi persisnya."
+        "Jika hanya ingin mengubah tayangan, Anda tidak memerlukan PPTX. Edit slide lalu tekan Simpan: berkas tetap `.ppsx`, sehingga masih dimulai sebagai tayangan di PowerPoint, dan slide yang tidak disentuh mempertahankan isi persisnya."
       ]
     }
   ],
@@ -62,7 +62,7 @@
     },
     {
       "q": "Mengapa PPTX tidak ada dalam daftar Simpan Sebagai untuk PPSX?",
-      "a": "Simpan Sebagai mempertahankan jenis asli berkas PowerPoint, ditambah PPT dan ODP melalui konverter. PPTX baru berasal dari Berkas › Ekspor desain › PowerPoint."
+      "a": "Simpan Sebagai mempertahankan jenis asli berkas PowerPoint, ditambah PPT dan ODP melalui konverter. PPTX baru berasal dari File › Ekspor desain › PowerPoint."
     }
   ],
   "related": [

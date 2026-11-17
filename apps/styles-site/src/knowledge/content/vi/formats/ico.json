@@ -35,10 +35,10 @@
       ]
     },
     {
-      "h2": "Ứng dụng Ảnh làm gì với ICO",
+      "h2": "Ứng dụng Hình ảnh làm gì với ICO",
       "paragraphs": [
-        "Ứng dụng Ảnh mở ICO bằng bộ giải mã trình duyệt. Biểu tượng nhiều cỡ mở thành một ảnh: cỡ trình duyệt chọn. Bạn sửa được; Tệp › Lưu thành với **Ảnh PNG (.png)** tạo PNG giữ độ trong suốt.",
-        "Lưu thành **Biểu tượng Windows (.ico)** ghi ICO từ mọi ảnh: bốn PNG ở 16, 32, 48 và 256 px, mỗi ảnh co giãn vừa hình vuông, phần còn lại trong suốt. Tệp › Lưu với biểu tượng đã mở cũng ghi như vậy."
+        "Ứng dụng Hình ảnh mở ICO bằng bộ giải mã trình duyệt. Biểu tượng nhiều cỡ mở thành một ảnh: cỡ trình duyệt chọn. Bạn sửa được; Tệp › Lưu dưới dạng… với **Hình ảnh PNG (.png)** tạo PNG giữ độ trong suốt.",
+        "Lưu dưới dạng **Biểu tượng Windows (.ico)** ghi ICO từ mọi ảnh: bốn PNG ở 16, 32, 48 và 256 px, mỗi ảnh co giãn vừa hình vuông, phần còn lại trong suốt. Tệp › Lưu với biểu tượng đã mở cũng ghi như vậy."
       ]
     }
   ],
@@ -90,7 +90,7 @@
   "faq": [
     {
       "q": "Tôi có thể sửa biểu tượng từng pixel không?",
-      "a": "Có. Phóng to tối đa 3200 %. Trên 200 %, ứng dụng Ảnh vẽ mỗi pixel thành ô vuông sắc nét để bạn thấy chính xác đang tô gì."
+      "a": "Có. Phóng to tối đa 3200 %. Trên 200 %, ứng dụng Hình ảnh vẽ mỗi pixel thành ô vuông sắc nét để bạn thấy chính xác đang tô gì."
     }
   ]
 }

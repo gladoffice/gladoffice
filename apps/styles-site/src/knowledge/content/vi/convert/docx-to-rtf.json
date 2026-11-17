@@ -14,8 +14,8 @@
       "text": "Bấm **Mở Tài liệu** trên trang này, rồi chọn Tệp › Mở… hoặc thả `.docx` vào cửa sổ."
     },
     {
-      "title": "Lưu thành Định dạng văn bản phong phú",
-      "text": "Chọn Tệp › Lưu thành…. Trong **Lưu dưới dạng**, chọn Định dạng văn bản phong phú (.rtf), rồi chọn nơi lưu. Lần đầu, bộ chuyển đổi tải khoảng 35 MB. RTF chỉ có trong danh sách khi bộ chuyển đổi chạy được trong trình duyệt."
+      "title": "Lưu dưới dạng Định dạng văn bản phong phú",
+      "text": "Chọn Tệp › Lưu dưới dạng…. Trong **Loại tệp**, chọn Định dạng Rich Text (.rtf), rồi chọn nơi lưu. Lần đầu, bộ chuyển đổi tải khoảng 35 MB. RTF chỉ có trong danh sách khi bộ chuyển đổi chạy được trong trình duyệt."
     }
   ],
   "kept": [
@@ -54,7 +54,7 @@
   "faq": [
     {
       "q": "Lưu có tiếp tục ghi RTF sau chuyển đổi không?",
-      "a": "Có. Sau Lưu thành, thẻ sửa tệp RTF và mỗi lần Lưu lại ghi RTF qua bộ chuyển đổi."
+      "a": "Có. Sau Lưu dưới dạng, thẻ sửa tệp RTF và mỗi lần Lưu lại ghi RTF qua bộ chuyển đổi."
     }
   ],
   "related": [

@@ -1,21 +1,21 @@
 {
   "title": "Ubah GLB ke STL gratis untuk cetak 3D | GladOffice",
-  "description": "Jadikan GLB atau glTF sebagai STL biner untuk slicer di perangkatmu. Semua mesh digabung di tempatnya. Gratis, tanpa unggahan atau akun. Perhatikan skala.",
+  "description": "Jadikan GLB atau glTF sebagai STL biner untuk slicer di perangkat Anda. Semua mesh digabung di tempatnya. Gratis, tanpa unggahan atau akun. Perhatikan skala.",
   "h1": "Ubah GLB ke STL",
-  "lead": "Dapatkan STL siap cetak dari model GLB yang kamu temukan atau buat.",
+  "lead": "Dapatkan STL siap cetak dari model GLB yang Anda temukan atau buat.",
   "app": "model",
   "why": {
     "h2": "Mengapa mengubah GLB ke STL",
-    "text": "Banyak model daring dan dari aplikasi 3D berupa GLB. Slicer untuk printer 3D membaca STL, daftar segitiga sederhana, sehingga kamu mengonversi model sebelum mencetaknya."
+    "text": "Banyak model daring dan dari aplikasi 3D berupa GLB. Slicer untuk printer 3D membaca STL, daftar segitiga sederhana, sehingga Anda mengonversi model sebelum mencetaknya."
   },
   "steps": [
     {
-      "title": "Pilih GLB kamu",
+      "title": "Pilih GLB Anda",
       "text": "Tekan **Buka Model 3D** di halaman ini, lalu pilih berkas `.glb`, atau `.gltf` mandiri. Periksa baris ukurannya: angka itu akan menjadi milimeter di slicer."
     },
     {
       "title": "Simpan sebagai STL",
-      "text": "Pilih Berkas › Simpan Sebagai, pilih **Model 3D STL (.stl)** pada Simpan sebagai tipe, lalu pilih lokasi penyimpanan."
+      "text": "Pilih File › Simpan Sebagai…, pilih **Model 3D STL (.stl)** pada Simpan sebagai jenis, lalu pilih lokasi penyimpanan."
     },
     {
       "title": "Skalakan di slicer",
@@ -66,7 +66,7 @@
     },
     {
       "q": "Apakah model animasi dicetak dalam suatu pose?",
-      "a": "STL menerima model sesuai tampilan penampil, yaitu pose tanpa animasi. Kamu tidak bisa memilih bingkai animasi lain."
+      "a": "STL menerima model sesuai tampilan penampil, yaitu pose tanpa animasi. Anda tidak bisa memilih bingkai animasi lain."
     }
   ],
   "related": [

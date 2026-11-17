@@ -44,7 +44,7 @@
   "apps": [
     {
       "app": "sheet",
-      "text": "Mở, lưu `.ods` qua bộ chuyển đổi, lưu `.xlsx`, `.xls` hoặc JSON qua Tệp › Lưu thành…, xuất trang hiện tại thành PDF, CSV hoặc TSV."
+      "text": "Mở, lưu `.ods` qua bộ chuyển đổi, lưu `.xlsx`, `.xls` hoặc JSON qua Tệp › Lưu dưới dạng…, xuất trang hiện tại thành PDF, CSV hoặc TSV."
     }
   ],
   "compare": {

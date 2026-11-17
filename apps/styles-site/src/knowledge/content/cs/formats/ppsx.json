@@ -1,9 +1,9 @@
 {
-  "title": "Soubor PPSX: otevři a uprav předvádění PowerPoint | GladOffice",
-  "description": "PPSX je předvádění PowerPoint, které po otevření spustí prezentaci. Otevři, předváděj a upravuj PPSX zdarma v prohlížeči nebo ho exportuj jako PPTX či PDF.",
+  "title": "PPSX: otevření a úpravy předvádění PowerPoint | GladOffice",
+  "description": "PPSX je předvádění PowerPoint, které po otevření spustí prezentaci. Otevírejte, předvádějte a upravujte PPSX zdarma v prohlížeči nebo exportujte PPTX či PDF.",
   "h1": "PPSX",
   "name": "Předvádění PowerPoint Open XML",
-  "lead": "Soubor PPSX je prezentace PowerPoint uložená ke spuštění jako předvádění. Dvakrát na něj klikni na počítači s PowerPointem a hned se přehraje.",
+  "lead": "Soubor PPSX je prezentace PowerPoint uložená ke spuštění jako předvádění. Dvakrát na něj klikněte na počítači s PowerPointem a hned se přehraje.",
   "facts": [
     {
       "label": "Přípona",
@@ -36,7 +36,7 @@
     {
       "h2": "Jak GladOffice pracuje s PPSX",
       "paragraphs": [
-        "Aplikace [Prezentace](apps/slides) otevře PPSX k úpravám se snímky, poznámkami a animacemi. Stiskni Prezentovat a přehraj ho. Při uložení zůstane PPSX: karta zachová název `.ppsx` a Uložit zapíše typ předvádění, takže se v PowerPointu stále spustí jako předvádění."
+        "Aplikace [Prezentace](apps/slides) otevře PPSX k úpravám se snímky, poznámkami a animacemi. Stiskněte Prezentovat a přehrajte ho. Při uložení zůstane PPSX: karta zachová název `.ppsx` a Uložit zapíše typ předvádění, takže se v PowerPointu stále spustí jako předvádění."
       ]
     }
   ],
@@ -83,7 +83,7 @@
   ],
   "faq": [
     {
-      "q": "Můžu přejmenovat .ppsx na .pptx?",
+      "q": "Mohu přejmenovat .ppsx na .pptx?",
       "a": "V PowerPointu to obvykle funguje, protože obsah je stejný. GladOffice nikdy nepřevádí přejmenováním: uložený soubor vždy zachovává příponu svého formátu."
     }
   ]

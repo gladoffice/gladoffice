@@ -62,11 +62,11 @@
   "apps": [
     {
       "app": "sheet",
-      "text": "Membuka CSV sebagai lembar, menyimpannya kembali sebagai CSV, menyimpan sebagai `.xlsx`, JSON, `.xls`, atau `.ods`, serta mengekspor PDF, TSV, atau halaman web. Berkas › Buka dengan › Kode & Teks menampilkan teks mentah."
+      "text": "Membuka CSV sebagai lembar, menyimpannya kembali sebagai CSV, menyimpan sebagai `.xlsx`, JSON, `.xls`, atau `.ods`, serta mengekspor PDF, TSV, atau halaman web. File › Buka dengan › Kode & Teks menampilkan teks mentah."
     },
     {
       "app": "text",
-      "text": "Melalui Berkas › Buka dengan › Kode & Teks: mengedit teks mentah di samping pratinjau tabel 2,000 baris pertama (juga CSV bertitik koma), membaca pengodean lama seperti Windows-1252 atau Shift-JIS, serta mengonversi ke JSON, YAML, atau XML dengan Berkas › Simpan Sebagai…. Lihat [CSV ke JSON](convert/csv-to-json)."
+      "text": "Melalui File › Buka dengan › Kode & Teks: mengedit teks mentah di samping pratinjau tabel 2,000 baris pertama (juga CSV bertitik koma), membaca pengodean lama seperti Windows-1252 atau Shift-JIS, serta mengonversi ke JSON, YAML, atau XML dengan File › Simpan Sebagai…. Lihat [CSV ke JSON](convert/csv-to-json)."
     }
   ],
   "compare": {
@@ -105,11 +105,11 @@
   },
   "faq": [
     {
-      "q": "Mengapa huruf beraksen tampak salah saat aku membuka CSV?",
+      "q": "Mengapa huruf beraksen tampak salah saat saya membuka CSV?",
       "a": "Berkas ditulis dengan satu set karakter dan dibaca dengan set lain. GladOffice memeriksa megabyte pertama dan memilih kecocokan terbaik; jika set karakter lama mendapat skor sama, bahasa antarmuka diutamakan, misalnya Shift_JIS untuk bahasa Jepang."
     },
     {
-      "q": "Bagaimana membuka CSV yang terlalu besar untuk program spreadsheet-ku?",
+      "q": "Bagaimana membuka CSV yang terlalu besar untuk program spreadsheet saya?",
       "a": "Aplikasi Spreadsheet membuka hingga 1,048,576 baris per lembar. Sebagai gambaran, CSV 45 MB dengan sejuta baris menampilkan sel awal setelah 6 hingga 8 detik di Chrome."
     }
   ],

@@ -2,7 +2,7 @@
   "title": "Convertir Excel XLSX a PDF con texto seleccionable | GladOffice",
   "description": "Exporta Excel a PDF en tu navegador. Respeta área de impresión, títulos, encabezados y escala; texto real buscable y fuentes incrustadas. Sin subir archivos.",
   "h1": "Convertir Excel a PDF",
-  "lead": "Convierte una hoja `.xlsx` en PDF compuesto como se imprimiría. Su texto es real, seleccionable y buscable.",
+  "lead": "Convierte una hoja de un libro `.xlsx` en un PDF con el diseño de impresión. Su texto es real: puedes seleccionarlo y buscar en él.",
   "app": "sheet",
   "why": {
     "h2": "Por qué convertir una hoja a PDF",
@@ -15,7 +15,7 @@
     },
     {
       "title": "Configura las páginas",
-      "text": "En Diseño de página, comprueba Orientación, Tamaño, Márgenes, Área de impresión y Ajustar escala. Se usa la configuración propia del libro tal como está."
+      "text": "En Diseño de página, comprueba Orientación, Tamaño, Márgenes, Área de impresión y Ajustar área de impresión. Se usa la configuración propia del libro tal como está."
     },
     {
       "title": "Exporta PDF",
@@ -61,14 +61,14 @@
       "h2": "Cómo se dividen las páginas",
       "paragraphs": [
         "Las filas nunca se dividen entre páginas. Las columnas que no caben a lo ancho pasan a páginas adicionales, primero hacia abajo y después a lo ancho, como imprime Excel de forma predeterminada. Cada área de impresión inicia una página nueva.",
-        "Para que una hoja ancha ocupe menos páginas, pon Diseño de página › Ajustar escala › Ancho en 1 página, o cambia Orientación a Horizontal."
+        "Para que una hoja ancha ocupe menos páginas, pon Diseño de página › Ajustar área de impresión › Ancho en 1 página, o cambia Orientación a Horizontal."
       ]
     }
   ],
   "faq": [
     {
       "q": "¿Cómo pongo todas las hojas de un libro en un PDF?",
-      "a": "Exporta cada hoja con Archivo › Exportar PDF… y une los archivos con Combinar archivos en [PDF](apps/pdf). PDF también acepta `.xlsx` directamente y los convierte del mismo modo."
+      "a": "Exporta cada hoja con Archivo › Exportar PDF… y une los archivos con Combinar en [PDF](apps/pdf). PDF también acepta `.xlsx` directamente y los convierte del mismo modo."
     },
     {
       "q": "¿Qué tamaño de papel usa el PDF?",

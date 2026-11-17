@@ -1,6 +1,6 @@
 {
   "title": "Ubah PSD ke PNG gratis tanpa Photoshop | GladOffice",
-  "description": "Ubah PSD Photoshop ke PNG di perangkatmu tanpa Photoshop. Lapisan, masker, dan mode campuran diratakan, transparansi tetap. Gratis, tanpa akun.",
+  "description": "Ubah PSD Photoshop ke PNG di perangkat Anda tanpa Photoshop. Lapisan, masker, dan mode campuran diratakan, transparansi tetap. Gratis, tanpa akun.",
   "h1": "Ubah PSD ke PNG",
   "lead": "Dapatkan PNG dari Photoshop tanpa Photoshop. Aplikasi Gambar membuka PSD beserta lapisannya dan menyimpan gambar sebagai PNG.",
   "app": "image",
@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Buka PSD",
-      "text": "Tekan **Buka Gambar** di halaman ini, lalu pilih Berkas › Buka… dan pilih berkas `.psd`. Lapisannya muncul dalam daftar lapisan beserta namanya."
+      "text": "Tekan **Buka Gambar** di halaman ini, lalu pilih File › Buka… dan pilih berkas `.psd`. Lapisannya muncul dalam daftar lapisan beserta namanya."
     },
     {
       "title": "Pilih yang ditampilkan",
@@ -19,7 +19,7 @@
     },
     {
       "title": "Simpan sebagai PNG",
-      "text": "Pilih Berkas › Simpan Sebagai…, pilih **Gambar PNG (.png)** pada **Simpan sebagai tipe**, lalu pilih lokasi penyimpanan."
+      "text": "Pilih File › Simpan Sebagai…, pilih **Gambar PNG (.png)** pada **Simpan sebagai jenis**, lalu pilih lokasi penyimpanan."
     }
   ],
   "kept": [
@@ -52,7 +52,7 @@
       "h2": "Tanpa Photoshop, di browser apa pun",
       "paragraphs": [
         "GladOffice membaca PSD dengan modul PSD-nya sendiri (ag-psd), disajikan dari situs GladOffice sendiri dan dimuat saat pertama membuka PSD. Modul berjalan di latar belakang, sehingga berkas besar memerlukan beberapa detik tanpa membekukan halaman.",
-        "Jika kamu menginstal GladOffice sebagai aplikasi, PSD juga terbuka dari pengelola berkas komputer."
+        "Jika Anda menginstal GladOffice sebagai aplikasi, PSD juga terbuka dari pengelola berkas komputer."
       ]
     }
   ],

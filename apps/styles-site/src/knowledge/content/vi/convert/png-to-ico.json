@@ -11,15 +11,15 @@
   "steps": [
     {
       "title": "Mở PNG",
-      "text": "Bấm **Mở Ảnh** trên trang này, rồi chọn Tệp › Mở… và chọn `.png`."
+      "text": "Bấm **Mở Hình ảnh** trên trang này, rồi chọn Tệp › Mở… và chọn `.png`."
     },
     {
       "title": "Làm vuông nếu muốn",
       "text": "Biểu tượng là hình vuông. Dùng Cắt với **Tỷ lệ khung hình** 1:1 để chọn phần muốn; nếu không, toàn ảnh co vừa ô vuông."
     },
     {
-      "title": "Lưu thành ICO",
-      "text": "Chọn Tệp › Lưu thành…, chọn **Biểu tượng Windows (.ico)** trong **Lưu dưới dạng** rồi chọn nơi lưu."
+      "title": "Lưu dưới dạng ICO",
+      "text": "Chọn Tệp › Lưu dưới dạng…, chọn **Biểu tượng Windows (.ico)** trong **Loại tệp** rồi chọn nơi lưu."
     }
   ],
   "kept": [
@@ -65,7 +65,7 @@
     },
     {
       "q": "Tôi có thể mở ICO lại để sửa không?",
-      "a": "Có. Ứng dụng Ảnh mở ICO thành một ảnh, cỡ do trình duyệt chọn. Để sửa, giữ PNG và tạo ICO mới từ đó để bắt đầu với ảnh lớn hơn."
+      "a": "Có. Ứng dụng Hình ảnh mở ICO thành một ảnh, cỡ do trình duyệt chọn. Để sửa, giữ PNG và tạo ICO mới từ đó để bắt đầu với ảnh lớn hơn."
     }
   ],
   "related": [

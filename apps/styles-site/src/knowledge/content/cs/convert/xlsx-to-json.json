@@ -1,8 +1,8 @@
 {
   "title": "Excel XLSX do JSON zdarma v prohlížeči | GladOffice",
-  "description": "Ulož list Excelu jako pole záznamů JSON s klíči z prvního řádku. Výsledky vzorců a číselné typy, bez nahrávání a účtu. Postup, limity a odpovědi.",
+  "description": "Uložte list Excelu jako pole záznamů JSON s klíči z prvního řádku. Výsledky vzorců a číselné typy, bez nahrávání a účtu. Postup, limity a odpovědi.",
   "h1": "Převod XLSX na JSON",
-  "lead": "Převeď list sešitu Excel na pole JSON s jedním objektem na řádek, připravené pro webovou aplikaci nebo skript.",
+  "lead": "Převeďte list sešitu Excel na pole JSON s jedním objektem na řádek, připravené pro webovou aplikaci nebo skript.",
   "app": "sheet",
   "why": {
     "h2": "Proč převádět XLSX na JSON",
@@ -10,16 +10,16 @@
   },
   "steps": [
     {
-      "title": "Otevři sešit",
-      "text": "Na této stránce stiskni **Otevřít Tabulku** a zvol Soubor › Otevřít…, nebo přetáhni soubor `.xlsx` do okna a klikni na kartu požadovaného listu. JSON obsahuje jeden list, ten aktivní."
+      "title": "Otevřete sešit",
+      "text": "Na této stránce stiskněte **Otevřít Tabulku** a zvolte Soubor › Otevřít…, nebo přetáhněte soubor `.xlsx` do okna a klikněte na kartu požadovaného listu. JSON obsahuje jeden list, ten aktivní."
     },
     {
-      "title": "Ulož jako JSON",
-      "text": "Zvol Soubor › Uložit jako… a v seznamu **Uložit jako typ** vyber **JSON (.json)**."
+      "title": "Uložte jako JSON",
+      "text": "Zvolte Soubor › Uložit jako… a v seznamu **Uložit jako typ** vyberte **JSON (.json)**."
     },
     {
-      "title": "Potvrď a ulož",
-      "text": "Pokud sešit obsahuje vzorce, formátování nebo další listy, dialog se nejprve zeptá: stiskni **Uložit jako JSON**. Potom vyber místo uložení. JSON se zapíše jako nový soubor; karta zůstane na sešitu."
+      "title": "Potvrďte a uložte",
+      "text": "Pokud sešit obsahuje vzorce, formátování nebo další listy, dialog se nejprve zeptá: stiskněte **Uložit jako JSON**. Potom vyberte místo uložení. JSON se zapíše jako nový soubor; karta zůstane na sešitu."
     }
   ],
   "kept": [
@@ -59,8 +59,8 @@
       "a": "Velký sešit načítá řádky na pozadí. Uložení jako JSON čeká na načtení celého sešitu a při dřívějším pokusu to oznámí."
     },
     {
-      "q": "Můžu JSON upravit jako tabulku a znovu uložit?",
-      "a": "Ano. Otevři `.json` přes Soubor › Otevřít v › Tabulka; otevře se jako list a Uložit znovu zapíše JSON."
+      "q": "Mohu JSON upravit jako tabulku a znovu uložit?",
+      "a": "Ano. Otevřete `.json` přes Soubor › Otevřít v editoru › Tabulka; otevře se jako list a Uložit znovu zapíše JSON."
     },
     {
       "q": "Co znamená dialog před uložením?",

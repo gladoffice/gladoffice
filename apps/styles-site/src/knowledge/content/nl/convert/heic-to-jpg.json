@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Open je HEIC-foto",
-      "text": "Druk op **Afbeelding openen** op deze pagina, kies **Bestand › Openen** of sleep het `.heic`-bestand naar de pagina. Je kunt het eerst draaien, bijsnijden of retoucheren."
+      "text": "Druk op **Afbeelding openen** op deze pagina, kies **Bestand › Openen…** of sleep het `.heic`-bestand naar de pagina. Je kunt het eerst draaien, bijsnijden of retoucheren."
     },
     {
       "title": "Sla op als JPEG",

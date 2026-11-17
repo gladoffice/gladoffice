@@ -1,6 +1,6 @@
 {
   "title": "POTX-Datei: PowerPoint-Vorlage kostenlos öffnen | GladOffice",
-  "description": "POTX ist eine PowerPoint-Vorlage mit Mastern, Layouts und Design. Öffne POTX kostenlos im Browser, um eine neue Präsentation als PPTX daraus zu erstellen.",
+  "description": "POTX ist eine PowerPoint-Vorlage mit Mastern, Layouts und Design. Öffnen Sie POTX gratis im Browser, um eine neue Präsentation als PPTX daraus zu erstellen.",
   "h1": "POTX",
   "name": "PowerPoint-Open-XML-Vorlage",
   "lead": "Eine POTX-Datei ist eine PowerPoint-Vorlage. Beim Öffnen entsteht eine neue Präsentation mit ihrem Aussehen; die Vorlage selbst bleibt unverändert.",
@@ -33,14 +33,14 @@
       "h2": "Wie GladOffice POTX öffnet",
       "paragraphs": [
         "Office öffnet eine Vorlage als neues Dokument, und GladOffice tut dasselbe. Die [App Präsentation](apps/slides) ändert den Inhaltstyp des Hauptteils in den einer Präsentation und öffnet das Ergebnis als neue, unbenannte `.pptx` mit neuem Namen. Die Vorlagendatei wird nie beschrieben.",
-        "GladOffice speichert keine `.potx`-Dateien. Um das Aussehen einer Präsentation in GladOffice für später aufzubewahren, verwende Datei › Als Vorlage speichern. Damit kommt sie zu Meine Vorlagen."
+        "GladOffice speichert keine `.potx`-Dateien. Um das Aussehen einer Präsentation in GladOffice für später aufzubewahren, verwenden Sie Datei › Als Vorlage speichern. Damit kommt sie zu Meine Vorlagen."
       ]
     }
   ],
   "apps": [
     {
       "app": "slides",
-      "text": "Erstellt aus der Vorlage eine neue Präsentation, die du als PPTX speicherst."
+      "text": "Erstellt aus der Vorlage eine neue Präsentation, die Sie als PPTX speichern."
     }
   ],
   "compare": {
@@ -76,7 +76,7 @@
   "faq": [
     {
       "q": "Kann ich die Vorlage selbst bearbeiten?",
-      "a": "Nicht als `.potx`: GladOffice öffnet Vorlagen, schreibt sie aber nicht. Du kannst die Master der neuen Präsentation unter Ansicht › Folienmaster ändern und als PPTX speichern."
+      "a": "Nicht als `.potx`: GladOffice öffnet Vorlagen, schreibt sie aber nicht. Sie können die Master der neuen Präsentation unter Ansicht › Folienmaster ändern und als PPTX speichern."
     },
     {
       "q": "Bleiben Master und Layouts erhalten?",

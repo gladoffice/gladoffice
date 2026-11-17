@@ -1,6 +1,6 @@
 {
   "title": "Файл MOBI: что это, как открыть и преобразовать | GladOffice",
-  "description": "MOBI — старый формат Kindle от Mobipocket. Читай MOBI в браузере, преобразуй в EPUB, AZW3, PDF или Word. Бесплатно, без загрузки.",
+  "description": "MOBI — старый формат Kindle от Mobipocket. Читайте MOBI в браузере, преобразуйте в EPUB, AZW3, PDF или Word. Бесплатно, без загрузки.",
   "h1": "MOBI",
   "name": "Электронная книга Mobipocket",
   "lead": "MOBI — формат книг Mobipocket, купленного Amazon для первых Kindle. Многие бесплатные и старые книги Kindle до сих пор в MOBI.",
@@ -44,14 +44,14 @@
           "text": "Отклоняет книги с DRM: MOBI с типом шифрования не 0 показывает «Эта книга защищена (DRM) и не может быть открыта»."
         },
         {
-          "text": "Сохраняет книгу в EPUB, AZW3, PDF или DOCX через Файл › Сохранить как. MOBI не записывает."
+          "text": "Сохраняет книгу в EPUB, AZW3, PDF или DOCX через Файл › Сохранить как… MOBI не записывает."
         }
       ]
     },
     {
       "h2": "MOBI и современные Kindle",
       "paragraphs": [
-        "Kindle всё ещё читает MOBI, скопированные по кабелю. Для Kindle [преобразуй MOBI в AZW3](convert/mobi-to-azw3), сохраняя больше оформления; для других читалок — [MOBI в EPUB](convert/mobi-to-epub)."
+        "Kindle всё ещё читает MOBI, скопированные по кабелю. Для Kindle [преобразуйте MOBI в AZW3](convert/mobi-to-azw3), сохраняя больше оформления; для других читалок — [MOBI в EPUB](convert/mobi-to-epub)."
       ]
     }
   ],

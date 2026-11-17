@@ -1,8 +1,8 @@
 {
   "title": "GIF na PDF zdarma, bez nahrávání | GladOffice",
-  "description": "Vlož GIF, grafy a staré skeny do PDF na vlastním zařízení. Stránka na GIF; animovaný GIF vytvoří jednu statickou stránku. Zdarma, bez nahrávání a účtu.",
+  "description": "Vložte GIF, grafy a staré skeny do PDF na vlastním zařízení. Stránka na GIF; animovaný GIF vytvoří jednu statickou stránku. Zdarma, bez nahrávání a účtu.",
   "h1": "Převod GIF na PDF",
-  "lead": "Převeď GIF, například jednoduché grafy, loga či staré skeny, na PDF.",
+  "lead": "Převeďte GIF, například jednoduché grafy, loga či staré skeny, na PDF.",
   "app": "pdf",
   "why": {
     "h2": "Proč převádět GIF na PDF",
@@ -10,16 +10,16 @@
   },
   "steps": [
     {
-      "title": "Otevři Sloučit soubory",
-      "text": "Stiskni **Otevřít PDF** na této stránce a zvol Domů › Sloučit soubory. Otevře se dialog Sloučit soubory do PDF. Pokud otevřené PDF nechceš, odeber je ze seznamu."
+      "title": "Otevřete Sloučit soubory",
+      "text": "Stiskněte **Otevřít PDF** na této stránce a zvolte Domů › Sloučit soubory. Otevře se dialog Sloučit soubory do PDF. Pokud otevřené PDF nechcete, odeberte je ze seznamu."
     },
     {
-      "title": "Přidej soubory GIF",
-      "text": "Stiskni **Přidat soubory…** nebo přetáhni `.gif` do dialogu a pak je seřaď."
+      "title": "Přidejte soubory GIF",
+      "text": "Stiskněte **Přidat soubory…** nebo přetáhněte `.gif` do dialogu a pak je seřaďte."
     },
     {
-      "title": "Vytvoř a ulož",
-      "text": "V části Obrázky vyber velikost stránky, stiskni **Vytvořit PDF** a na nové kartě zvol Soubor › Uložit."
+      "title": "Vytvořte a uložte",
+      "text": "V části Obrázky vyberte velikost stránky, stiskněte **Vytvořit PDF** a na nové kartě zvolte Soubor › Uložit."
     }
   ],
   "kept": [
@@ -38,7 +38,7 @@
       "text": "Animovaný GIF vytvoří jednu statickou stránku; ostatní snímky se nezahrnou."
     },
     {
-      "text": "Malý GIF vytvoří s **Přizpůsobit obrázku** malou stránku, protože se počítá 96 pixelů na palec. Pro přizpůsobení papíru vyber A4 nebo Letter."
+      "text": "Malý GIF vytvoří s **Přizpůsobit obrázku** malou stránku, protože se počítá 96 pixelů na palec. Pro přizpůsobení papíru vyberte A4 nebo Letter."
     },
     {
       "text": "Zvětšení malého GIF na A4 či Letter zvětší pixely, takže tisk může vypadat kostičkovaně."
@@ -47,11 +47,11 @@
   "faq": [
     {
       "q": "Mohu dát každý snímek GIF na vlastní stránku?",
-      "a": "Ne v jednom kroku: do PDF jde jen první snímek. [Aplikace Obrázek](apps/image) otevře každý snímek animovaného GIF jako vrstvu a Soubor › Exportovat snímky… je uloží jako PNG do ZIP. Rozbal ZIP a přidej PNG do PDF."
+      "a": "Ne v jednom kroku: do PDF jde jen první snímek. [Aplikace Obrázek](apps/image) otevře každý snímek animovaného GIF jako vrstvu a Soubor › Exportovat vrstvy jako obrázky je uloží jako PNG do ZIP. Rozbalte ZIP a přidejte PNG do PDF."
     },
     {
       "q": "Mohu přidat GIF do existujícího PDF?",
-      "a": "Ano. Otevři PDF, zvol Stránky › Vložit, přidej GIF a vyber místo stránky."
+      "a": "Ano. Otevřete PDF, zvolte Stránky › Vložit, přidejte GIF a vyberte místo stránky."
     }
   ],
   "related": [

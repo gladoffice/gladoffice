@@ -15,7 +15,7 @@
     },
     {
       "title": "Salva come JPEG",
-      "text": "Scegli File › Salva con nome… e seleziona **Immagine JPEG (.jpg)** in **Tipo file**. La finestra **Qualità** mostra un cursore da 1 a 100, inizialmente a 90, e la dimensione del file risultante. Premi **OK**, poi scegli dove salvarlo."
+      "text": "Scegli File › Salva con nome… e seleziona **Immagine JPEG (.jpg)** in **Tipo di file**. La finestra **Qualità** mostra un cursore da 1 a 100, inizialmente a 90, e la dimensione del file risultante. Premi **OK**, poi scegli dove salvarlo."
     }
   ],
   "kept": [

@@ -54,7 +54,7 @@
       "h2": "GLB di GladOffice",
       "paragraphs": [
         "[Aplikasi Model 3D](apps/model) membuka GLB dan menampilkannya dengan orbit, kerangka, kisi, sumbu, ukuran, segitiga, serta titik sudut. GLB yang dikompresi dengan Draco, KTX2, atau meshopt tidak dibuka: aplikasi menyebut decoder yang diperlukan tetapi tidak disertakan. Animasi tidak diputar.",
-        "Berkas › Simpan Sebagai menulisnya kembali sebagai GLB, atau sebagai OBJ atau STL. OBJ dan STL hanya mempertahankan bentuk, seperti dijelaskan pada halaman konversi."
+        "File › Simpan Sebagai… menulisnya kembali sebagai GLB, atau sebagai OBJ atau STL. OBJ dan STL hanya mempertahankan bentuk, seperti dijelaskan pada halaman konversi."
       ]
     }
   ],

@@ -15,7 +15,7 @@
     },
     {
       "title": "Guarda como JSON",
-      "text": "Elige Archivo › Guardar como… y luego **JSON (.json)** en la lista Tipo."
+      "text": "Elige Archivo › Guardar como… y luego **JSON (.json)** en la lista Guardar como tipo."
     },
     {
       "title": "Elige dónde guardar",
@@ -69,7 +69,7 @@
   "faq": [
     {
       "q": "¿Qué ocurre si mi YAML contiene un error?",
-      "a": "No se escribe nada. La línea de estado muestra `No se ha guardado como JSON:` junto con el mensaje del analizador y la línea en la que se detuvo."
+      "a": "No se escribe nada. La línea de estado muestra `No se guardó como JSON:` junto con el mensaje del analizador y la línea en la que se detuvo."
     }
   ]
 }

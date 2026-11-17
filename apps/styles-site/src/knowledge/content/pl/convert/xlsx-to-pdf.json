@@ -15,7 +15,7 @@
     },
     {
       "title": "Ustaw strony",
-      "text": "Na karcie Układ strony sprawdź Orientację, Rozmiar, Marginesy, Obszar wydruku i Skalowanie do rozmiaru. Używane są własne ustawienia strony skoroszytu, bez zmian."
+      "text": "Na karcie Układ strony sprawdź ustawienia Orientacja, Rozmiar, Marginesy, Obszar wydruku i Skalowanie do rozmiaru. Używane są ustawienia strony zapisane w skoroszycie, bez zmian."
     },
     {
       "title": "Eksport PDF",
@@ -61,7 +61,7 @@
       "h2": "Jak dzielone są strony",
       "paragraphs": [
         "Wiersze nigdy nie są dzielone między strony. Kolumny niemieszczące się na szerokości strony trafiają na dalsze strony, najpierw w dół, potem w bok, zgodnie z domyślnym drukowaniem Excela. Każdy obszar wydruku zaczyna nową stronę.",
-        "Aby zmieścić szeroki arkusz na mniejszej liczbie stron, ustaw Układ strony › Skalowanie do rozmiaru › Szerokość na 1 stronę lub zmień Orientację na Poziomą."
+        "Aby zmieścić szeroki arkusz na mniejszej liczbie stron, ustaw Układ strony › Skalowanie do rozmiaru › Szerokość na 1 stronę lub wybierz Orientacja › Pozioma."
       ]
     }
   ],

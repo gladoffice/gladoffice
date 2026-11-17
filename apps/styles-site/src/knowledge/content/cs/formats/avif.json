@@ -1,6 +1,6 @@
 {
   "title": "Soubor AVIF: co to je, otevření a převod | GladOffice",
-  "description": "AVIF je moderní obrazový formát založený na AV1, menší než JPG a WebP. Které prohlížeče ho otevřou, úpravy a převod AVIF zdarma na tvém zařízení.",
+  "description": "AVIF je moderní obrazový formát založený na AV1, menší než JPG a WebP. Které prohlížeče ho otevřou, úpravy a převod AVIF zdarma na vašem zařízení.",
   "h1": "AVIF",
   "name": "AV1 Image File Format",
   "lead": "AVIF ukládá obrázky pomocí videokodeku AV1. Při stejné kvalitě často vytváří mnohem menší soubory než JPG a podporuje průhlednost i HDR.",
@@ -97,7 +97,7 @@
   "faq": [
     {
       "q": "Proč nemůžu otevřít obrázek AVIF?",
-      "a": "Starší prohlížeče, například Safari před verzí 16, nemají dekodér AVIF. Aktualizuj prohlížeč nebo použij současný Chrome, Edge či Firefox."
+      "a": "Starší prohlížeče, například Safari před verzí 16, nemají dekodér AVIF. Aktualizujte prohlížeč nebo použijte současný Chrome, Edge či Firefox."
     },
     {
       "q": "Je AVIF lepší než WebP?",

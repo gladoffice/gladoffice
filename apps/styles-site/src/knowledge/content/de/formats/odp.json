@@ -1,6 +1,6 @@
 {
   "title": "ODP-Datei: Bedeutung, Öffnen und Umwandeln | GladOffice",
-  "description": "ODP ist das OpenDocument-Präsentationsformat von LibreOffice Impress. Öffne und bearbeite ODP kostenlos im Browser, behalte ODP oder exportiere PPTX oder PDF.",
+  "description": "ODP ist das OpenDocument-Präsentationsformat von LibreOffice Impress. ODP gratis im Browser öffnen und bearbeiten, ODP behalten oder PPTX oder PDF exportieren.",
   "h1": "ODP",
   "name": "OpenDocument-Präsentation",
   "lead": "ODP ist das offene Standardformat für Präsentationen. LibreOffice Impress speichert standardmäßig darin.",
@@ -50,14 +50,14 @@
     {
       "h2": "Wie GladOffice ODP öffnet",
       "paragraphs": [
-        "Die [App Präsentation](apps/slides) öffnet ODP über den Office-Konverter, LibreOffice für den Browser von GladOffices eigener Website. Er wird beim ersten Bedarf einmalig heruntergeladen, etwa 35 MB. Kann der Konverter auf deinem Gerät ODP schreiben, bleibt die Präsentation eine ODP, und Speichern schreibt wieder `.odp`. Andernfalls öffnet sie sich als neue `.pptx`-Kopie, und das Original bleibt unberührt."
+        "Die [App Präsentation](apps/slides) öffnet ODP über den Office-Konverter, LibreOffice für den Browser von GladOffices eigener Website. Er wird beim ersten Bedarf einmalig heruntergeladen, etwa 35 MB. Kann der Konverter auf Ihrem Gerät ODP schreiben, bleibt die Präsentation eine ODP, und Speichern schreibt wieder `.odp`. Andernfalls öffnet sie sich als neue `.pptx`-Kopie, und das Original bleibt unberührt."
       ]
     }
   ],
   "apps": [
     {
       "app": "slides",
-      "text": "Öffnet und bearbeitet die Präsentation über den Office-Konverter und speichert als ODP oder mit Datei › Speichern unter als PPTX oder PPT."
+      "text": "Öffnet und bearbeitet die Präsentation über den Office-Konverter und speichert als ODP oder mit Datei › Speichern unter… als PPTX oder PPT."
     }
   ],
   "compare": {
@@ -98,7 +98,7 @@
   "faq": [
     {
       "q": "Bleibt beim Bearbeiten einer ODP in GladOffice alles erhalten?",
-      "a": "Nicht immer. Der Konverter wandelt sie zum Bearbeiten in PowerPoint-XML und beim Speichern zurück. Er meldet noch nicht, was nicht übernommen wurde. Behalte bei wichtigen Präsentationen das Original."
+      "a": "Nicht immer. Der Konverter wandelt sie zum Bearbeiten in PowerPoint-XML und beim Speichern zurück. Er meldet noch nicht, was nicht übernommen wurde. Behalten Sie bei wichtigen Präsentationen das Original."
     }
   ]
 }

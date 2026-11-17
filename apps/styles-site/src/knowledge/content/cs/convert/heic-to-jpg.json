@@ -1,8 +1,8 @@
 {
   "title": "HEIC na JPG zdarma, bez nahrávání | GladOffice",
-  "description": "Převeď fotografie HEIC z iPhone na JPG na vlastním zařízení. Zdarma, bez nahrávání a účtu. Plné rozlišení zůstane. Postup a podpora prohlížečů.",
+  "description": "Převeďte fotografie HEIC z iPhone na JPG na vlastním zařízení. Zdarma, bez nahrávání a účtu. Plné rozlišení zůstane. Postup a podpora prohlížečů.",
   "h1": "Převod HEIC na JPG",
-  "lead": "**Převáděj obrázky.** Změň fotografie z iPhone na JPG, které se otevřou všude: ve Windows, na webech, v e-mailu i starších aplikacích.",
+  "lead": "**Převádějte obrázky.** Změňte fotografie z iPhone na JPG, které se otevřou všude: ve Windows, na webech, v e-mailu i starších aplikacích.",
   "app": "image",
   "why": {
     "h2": "Proč převádět HEIC?",
@@ -10,15 +10,15 @@
   },
   "steps": [
     {
-      "title": "Otevři fotografii HEIC",
-      "text": "Stiskni **Otevřít Obrázek** na této stránce, zvol **Soubor › Otevřít** nebo přetáhni `.heic` na stránku. Nejdřív můžeš fotografii otočit, oříznout či retušovat."
+      "title": "Otevřete fotografii HEIC",
+      "text": "Stiskněte **Otevřít Obrázek** na této stránce, zvolte **Soubor › Otevřít…** nebo přetáhněte `.heic` na stránku. Nejdřív můžete fotografii otočit, oříznout či retušovat."
     },
     {
-      "title": "Ulož jako JPEG",
-      "text": "Zvol **Soubor › Uložit jako…** a v **Uložit jako typ** vyber **Obrázek JPEG (.jpg)**. Dialog **Kvalita** ukáže posuvník od 1 do 100, začínající na 90, a výslednou velikost; stiskni **OK**. Samotné **Uložit** u HEIC zapisuje PNG, proto použij Uložit jako."
+      "title": "Uložte jako JPEG",
+      "text": "Zvolte **Soubor › Uložit jako…** a v **Uložit jako typ** vyberte **Obrázek JPEG (.jpg)**. Dialog **Kvalita** ukáže posuvník od 1 do 100, začínající na 90, a výslednou velikost; stiskněte **OK**. Samotné **Uložit** u HEIC zapisuje PNG, proto použijte Uložit jako."
     },
     {
-      "title": "Vyber místo uložení",
+      "title": "Vyberte místo uložení",
       "text": "Prohlížeč se zeptá na složku nebo soubor stáhne."
     }
   ],
@@ -35,7 +35,7 @@
   ],
   "changes": [
     {
-      "text": "**Kvalita**: JPEG je ztrátový. Dialog Kvalita začíná na 90, kde je ztráta těžko viditelná; sniž ji pro menší soubor."
+      "text": "**Kvalita**: JPEG je ztrátový. Dialog Kvalita začíná na 90, kde je ztráta těžko viditelná; snižte ji pro menší soubor."
     },
     {
       "text": "**Pohyb Live Photo, série a hloubka** se nezachovají. Převede se jen hlavní statický obrázek."
@@ -46,14 +46,14 @@
       "h2": "Které prohlížeče otevřou HEIC",
       "paragraphs": [
         "Aby GladOffice neobsahovalo patentovaný kód ani kód LGPL, dekóduje HEIC dekodérem přítomným v prohlížeči nebo systému. Safari HEIC otevře. Chrome a Edge na Windows a macOS jej dekódují přes systémovou podporu HEVC. Firefox a většina systémů Linux to neumí.",
-        "Pokud prohlížeč fotografii neumí dekódovat, GladOffice oznámí: „Otevři obrázek v Safari nebo v Chrome či Edge na Windows nebo macOS.“"
+        "Pokud prohlížeč fotografii neumí dekódovat, GladOffice oznámí: „Otevřete obrázek v Safari nebo v prohlížeči Chrome či Edge ve Windows nebo macOS.“"
       ]
     }
   ],
   "faq": [
     {
       "q": "Jak vypnu pořizování fotografií HEIC na iPhone?",
-      "a": "Na iPhone otevři Nastavení › Fotoaparát › Formáty a zvol **Nejkompatibilnější**. Nové fotografie budou JPG."
+      "a": "Na iPhone otevřete Nastavení › Fotoaparát › Formáty a zvolte **Nejkompatibilnější**. Nové fotografie budou JPG."
     }
   ],
   "related": [

@@ -2,7 +2,7 @@
   "title": "Ubah IPYNB ke PY: notebook ke skrip Python gratis | GladOffice",
   "description": "Ambil kode notebook Jupyter sebagai satu .py dengan penanda sel # %% dan Markdown sebagai komentar. Di browser, tanpa Jupyter atau unggahan.",
   "h1": "Ubah IPYNB ke skrip Python",
-  "lead": "Jadikan notebook Jupyter sebagai berkas `.py` yang bisa kamu jalankan, tinjau, dan simpan dalam kontrol versi. Setiap sel tetap ditandai, sehingga editor masih bisa menjalankannya per sel.",
+  "lead": "Jadikan notebook Jupyter sebagai berkas `.py` yang bisa Anda jalankan, tinjau, dan simpan dalam kontrol versi. Setiap sel tetap ditandai, sehingga editor masih bisa menjalankannya per sel.",
   "app": "notebook",
   "why": {
     "h2": "Mengapa mengubah notebook ke skrip",
@@ -10,16 +10,16 @@
   },
   "steps": [
     {
-      "title": "Pilih notebook kamu",
+      "title": "Pilih notebook Anda",
       "text": "Tekan **Buka Notebook** di halaman ini, lalu pilih berkas `.ipynb`, atau jatuhkan ke jendela GladOffice."
     },
     {
       "title": "Simpan sebagai skrip Python",
-      "text": "Pilih Berkas › Simpan Sebagai, lalu **Skrip Python (.py)** dalam daftar Simpan sebagai tipe."
+      "text": "Pilih File › Simpan Sebagai…, lalu **Skrip Python (.py)** dalam daftar Simpan sebagai jenis."
     },
     {
       "title": "Buka skrip",
-      "text": "Berkas `.py` diberi nama sesuai notebook. Buka di [aplikasi Kode & Teks](apps/text) atau di editormu sendiri."
+      "text": "Berkas `.py` diberi nama sesuai notebook. Buka di [aplikasi Kode & Teks](apps/text) atau di editor Anda sendiri."
     }
   ],
   "kept": [

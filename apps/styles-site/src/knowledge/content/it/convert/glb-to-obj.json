@@ -15,7 +15,7 @@
     },
     {
       "title": "Salva come OBJ",
-      "text": "Scegli File › Salva con nome, seleziona **Modello 3D Wavefront OBJ (.obj)** in Tipo file e scegli dove salvare."
+      "text": "Scegli File › Salva con nome, seleziona **Modello 3D Wavefront OBJ (.obj)** in Tipo di file e scegli dove salvare."
     }
   ],
   "kept": [
@@ -40,7 +40,7 @@
       "text": "L'albero dei nodi viene appiattito: ogni mesh diventa un oggetto nella propria posizione, senza genitori."
     },
     {
-      "text": "Animazioni, strutture di deformazione, camere e luci non vengono salvate."
+      "text": "Animazioni, strutture di deformazione scheletrica, camere e luci non vengono salvate."
     },
     {
       "text": "Il file è testuale, quindi la geometria occupa più spazio che nel GLB binario."

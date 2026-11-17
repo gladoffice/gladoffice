@@ -11,15 +11,15 @@
   "steps": [
     {
       "title": "Ouvrez votre JSON",
-      "text": "Appuyez sur **Ouvrir Tableur** sur cette page, puis choisissez Fichier › Ouvrir… et sélectionnez le `.json`. Les JSON s’ouvrent d’abord dans Code et texte."
+      "text": "Appuyez sur **Ouvrir Feuille de calcul** sur cette page, puis choisissez Fichier › Ouvrir… et sélectionnez le `.json`. Les JSON s’ouvrent d’abord dans Code et texte."
     },
     {
       "title": "Ouvrez-le comme feuille",
-      "text": "Choisissez Fichier › Ouvrir avec › Tableur. Les enregistrements apparaissent dans un tableau avec en-tête. GladOffice mémorise ce choix pour les JSON."
+      "text": "Choisissez Fichier › Ouvrir avec › Feuille de calcul. Les enregistrements apparaissent dans un tableau avec en-tête. GladOffice mémorise ce choix pour les JSON."
     },
     {
       "title": "Enregistrez au format XLSX",
-      "text": "Choisissez Fichier › Enregistrer sous…, puis **Classeur Excel (.xlsx)** dans la liste Type."
+      "text": "Choisissez Fichier › Enregistrer sous…, puis **Classeur Excel (.xlsx)** dans la liste Type de fichier."
     }
   ],
   "kept": [
@@ -54,7 +54,7 @@
     {
       "h2": "JSON ouvrable comme feuille",
       "paragraphs": [
-        "Un tableau d’objets, un tableau de tableaux ou un objet avec une liste `rows`, ou une seule liste, devient une feuille. Tout autre JSON, comme un fichier de paramètres, une liste vide ou de valeurs simples, est refusé par Tableur avec « Ce JSON n’est pas un tableau. ». Il s’ouvre toujours dans Code et texte."
+        "Un tableau d’objets, un tableau de tableaux ou un objet avec une liste `rows`, ou une seule liste, devient une feuille. Tout autre JSON, comme un fichier de paramètres, une liste vide ou de valeurs simples, est refusé par Feuille de calcul avec « Ce JSON n’est pas un tableau. ». Il s’ouvre toujours dans Code et texte."
       ]
     }
   ],

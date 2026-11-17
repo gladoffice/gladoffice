@@ -37,7 +37,7 @@
     {
       "h2": "O que o app Imagem faz com BMP",
       "paragraphs": [
-        "O app Imagem abre BMP com o decodificador do navegador, presente em todos os navegadores atuais, e você pode editá-lo como qualquer imagem. Salvar grava BMP novamente, e Arquivo › Salvar como oferece **Imagem BMP (.bmp)** para qualquer imagem: veja [PNG para BMP](convert/png-to-bmp) e [JPG para BMP](convert/jpg-to-bmp).",
+        "O app Imagem abre BMP com o decodificador do navegador, presente em todos os navegadores atuais, e você pode editá-lo como qualquer imagem. Salvar grava BMP novamente, e Arquivo › Salvar Como… oferece **Imagem BMP (.bmp)** para qualquer imagem: veja [PNG para BMP](convert/png-to-bmp) e [JPG para BMP](convert/jpg-to-bmp).",
         "O BMP gravado pelo app Imagem é de 32 bits, com canal alfa e sem compressão, então mantém a transparência e cada pixel, mas é grande. Salve como PNG para ter os mesmos pixels em um arquivo muito menor."
       ]
     }

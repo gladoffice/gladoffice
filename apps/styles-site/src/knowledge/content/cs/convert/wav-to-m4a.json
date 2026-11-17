@@ -1,8 +1,8 @@
 {
   "title": "WAV do M4A (AAC) zdarma, bez nahrávání | GladOffice",
-  "description": "Převeď WAV na M4A s AAC při 192 kbit/s na svém zařízení v prohlížečích s kodérem AAC. Zdarma, bez nahrávání a účtu. Co zůstane a co se změní.",
+  "description": "Převeďte WAV na M4A s AAC při 192 kbit/s na svém zařízení v prohlížečích s kodérem AAC. Zdarma, bez nahrávání a účtu. Co zůstane a co se změní.",
   "h1": "Převod WAV na M4A",
-  "lead": "Zkomprimuj WAV do malého souboru AAC v kontejneru M4A, formátu Apple Music a mnoha telefonů. Kódování provede prohlížeč.",
+  "lead": "Zkomprimujte WAV do malého souboru AAC v kontejneru M4A, formátu Apple Music a mnoha telefonů. Kódování provede prohlížeč.",
   "app": "audio",
   "why": {
     "h2": "Proč převádět WAV na M4A",
@@ -10,12 +10,12 @@
   },
   "steps": [
     {
-      "title": "Otevři soubor WAV",
-      "text": "Stiskni **Otevřít Audio** na této stránce, zvol Soubor › Otevřít… a vyber soubor `.wav`."
+      "title": "Otevřete soubor WAV",
+      "text": "Stiskněte **Otevřít Zvuk** na této stránce, zvolte Soubor › Otevřít… a vyberte soubor `.wav`."
     },
     {
-      "title": "Ulož jako M4A",
-      "text": "Zvol Soubor › Uložit jako, v poli Uložit jako typ vyber **Zvuk M4A, AAC (.m4a)** a ulož. Pokud M4A v seznamu není, prohlížeč neumí kódovat AAC."
+      "title": "Uložte jako M4A",
+      "text": "Zvolte Soubor › Uložit jako…, v poli Uložit jako typ vyberte **Zvuk M4A, AAC (.m4a)** a uložte. Pokud M4A v seznamu není, prohlížeč neumí kódovat AAC."
     }
   ],
   "kept": [
@@ -47,7 +47,7 @@
     {
       "h2": "Které prohlížeče umějí ukládat M4A",
       "paragraphs": [
-        "Aplikace Audio požádá kodér WebCodecs v prohlížeči o AAC a sama zapíše kontejner M4A s popisem stopy před zvukem, aby přehrávání začalo hned. Firefox nemá kodér AAC a M4A nenabízí. Kde M4A chybí, nejbližší volbou je MP3."
+        "Aplikace Zvuk požádá kodér WebCodecs v prohlížeči o AAC a sama zapíše kontejner M4A s popisem stopy před zvukem, aby přehrávání začalo hned. Firefox nemá kodér AAC a M4A nenabízí. Kde M4A chybí, nejbližší volbou je MP3."
       ]
     }
   ],

@@ -48,7 +48,7 @@
     {
       "glyph": "arrow-right-left",
       "title": "Enregistrez en ZIP",
-      "text": "Fichier › Enregistrer sous › Archive ZIP (.zip) enregistre une archive 7z, TAR ou GZ en ZIP avec les mêmes fichiers et dossiers. Un ZIP est enregistré sans modification."
+      "text": "Fichier › Enregistrer sous… › Archive ZIP (.zip) enregistre une archive 7z, TAR ou GZ en ZIP avec les mêmes fichiers et dossiers. Un ZIP est enregistré sans modification."
     },
     {
       "glyph": "shield-check",
@@ -85,7 +85,7 @@
           "text": "Les fichiers `.bz2` et `.xz` : les `.tar.bz2` et `.tar.xz` ne s’ouvrent donc pas."
         },
         {
-          "text": "Certains fichiers d’archives pourtant ouvrables : un 7z compressé avec PPMd, BZip2 ou BCJ2, et un fichier ZIP compressé autrement qu’avec Deflate ou sans compression. Ces fichiers sont listés ; leur ouverture affiche « Cette entrée utilise une compression que GladOffice ne peut pas décompresser. »"
+          "text": "Certains fichiers d’archives pourtant ouvrables : un 7z compressé avec PPMd, BZip2 ou BCJ2, et un fichier ZIP compressé autrement qu’avec Deflate ou sans compression. Ces fichiers sont listés ; leur ouverture affiche « Cet élément est compressé d’une manière que GladOffice ne peut pas décompresser. »"
         },
         {
           "text": "Un `.tar.gz` ou `.tgz` dépassant 2 Go après décompression est refusé avec le message « Cette archive est trop volumineuse pour être ouverte. »"

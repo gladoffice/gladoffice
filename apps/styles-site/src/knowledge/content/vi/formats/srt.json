@@ -31,7 +31,7 @@
       ]
     },
     {
-      "h2": "Mã & Văn bản xử lý SRT như thế nào",
+      "h2": "Mã và văn bản xử lý SRT như thế nào",
       "list": [
         {
           "text": "Mở tệp dưới dạng văn bản thuần để bạn sửa lỗi gõ, đổi thời gian hoặc tách dòng. Tìm và thay thế bằng biểu thức chính quy giúp xử lý nhiều đoạn cùng lúc."
@@ -40,7 +40,7 @@
           "text": "Đọc tệp UTF-8, UTF-16 và các bảng mã cũ như GBK, Big5 hoặc Windows-1252 thường gặp trong phụ đề cũ, rồi mặc định lưu thành UTF-8."
         },
         {
-          "text": "Tệp › Lưu thành… › Phụ đề WebVTT (.vtt) chuyển đổi tệp. Thời gian dùng dấu `.` trước mili giây, số thứ tự đoạn bị bỏ, còn `<i>`, `<b>` và `<u>` được giữ; thẻ khác như `<font>` bị loại bỏ."
+          "text": "Tệp › Lưu dưới dạng… › Phụ đề WebVTT (.vtt) chuyển đổi tệp. Thời gian dùng dấu `.` trước mili giây, số thứ tự đoạn bị bỏ, còn `<i>`, `<b>` và `<u>` được giữ; thẻ khác như `<font>` bị loại bỏ."
         }
       ]
     },
@@ -59,7 +59,7 @@
   "apps": [
     {
       "app": "text",
-      "text": "Mở và lưu dưới dạng văn bản, chuyển sang WebVTT qua Tệp › Lưu thành…."
+      "text": "Mở và lưu dưới dạng văn bản, chuyển sang WebVTT qua Tệp › Lưu dưới dạng…."
     }
   ],
   "compare": {

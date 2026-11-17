@@ -1,6 +1,6 @@
 {
   "title": "Ubah MOV ke GIF gratis di browser, tanpa unggahan | GladOffice",
-  "description": "Jadikan rekaman layar Mac atau MOV iPhone sebagai GIF berulang di perangkatmu. Tandai detik yang perlu, simpan hingga lebar 480 px. Gratis, tanpa akun.",
+  "description": "Jadikan rekaman layar Mac atau MOV iPhone sebagai GIF berulang di perangkat Anda. Tandai detik yang perlu, simpan hingga lebar 480 px. Gratis, tanpa akun.",
   "h1": "Ubah MOV ke GIF",
   "lead": "Jadikan rekaman layar atau klip ponsel sebagai GIF yang bisa ditempel ke laporan masalah, percakapan, atau panduan.",
   "app": "video",
@@ -10,16 +10,16 @@
   },
   "steps": [
     {
-      "title": "Buka video kamu",
+      "title": "Buka video Anda",
       "text": "Tekan **Buka Video** di halaman ini dan pilih berkas `.mov`."
     },
     {
       "title": "Tandai detik yang diperlukan",
-      "text": "Tekan **Atur awal** saat tindakan dimulai dan **Atur akhir** saat berakhir. Hilangkan awal dan akhir rekaman ketika kamu meraih kontrol."
+      "text": "Tekan **Tetapkan awal** saat tindakan dimulai dan **Tetapkan akhir** saat berakhir. Hilangkan awal dan akhir rekaman ketika Anda meraih kontrol."
     },
     {
       "title": "Simpan sebagai GIF",
-      "text": "Pilih Berkas › Simpan Sebagai, pilih **GIF Animasi (.gif)** pada Simpan sebagai tipe, lalu pilih lokasi penyimpanan."
+      "text": "Pilih File › Simpan Sebagai…, pilih **GIF Animasi (.gif)** pada Simpan sebagai jenis, lalu pilih lokasi penyimpanan."
     }
   ],
   "kept": [
@@ -51,7 +51,7 @@
     {
       "h2": "Jika MOV tidak terbuka",
       "paragraphs": [
-        "Aplikasi Video membuat GIF dari yang diputar browser. Video iPhone dalam H.265 (HEVC) hanya diputar jika browser dan perangkat mendukungnya, dan ProRes jarang diputar di browser. Ketika tab menyatakan \"Video ini tidak bisa diputar di browser ini\", coba browser lain, atau atur kamera iPhone ke Paling Kompatibel untuk merekam dalam H.264."
+        "Aplikasi Video membuat GIF dari yang diputar browser. Video iPhone dalam H.265 (HEVC) hanya diputar jika browser dan perangkat mendukungnya, dan ProRes jarang diputar di browser. Ketika tab menyatakan \"Video ini tidak dapat diputar di browser ini\", coba browser lain, atau atur kamera iPhone ke Paling Kompatibel untuk merekam dalam H.264."
       ]
     }
   ],

@@ -68,7 +68,7 @@
   "apps": [
     {
       "app": "slides",
-      "text": "Mở, chỉnh sửa, trình chiếu và lưu lại dưới dạng PPTX. Xuất PDF, PNG, JPG, video, GIF động, HTML, SVG và tài liệu phát tay dạng tệp Word; Lưu thành ghi tệp `.ppt` hoặc `.odp`."
+      "text": "Mở, chỉnh sửa, trình chiếu và lưu lại dưới dạng PPTX. Xuất PDF, PNG, JPG, video, GIF động, HTML, SVG và tài liệu phát tay dạng tệp Word; Lưu dưới dạng ghi tệp `.ppt` hoặc `.odp`."
     }
   ],
   "compare": {

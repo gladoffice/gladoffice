@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Otwórz plik Keynote",
-      "text": "Naciśnij **Otwórz Prezentację** na tej stronie, wybierz Plik › Otwórz i `.key`. Konwerter biurowy czyta go i otwiera kopię PowerPoint o tej samej nazwie z końcówką `.pptx`."
+      "text": "Naciśnij **Otwórz Prezentację** na tej stronie, wybierz Plik › Otwórz… i `.key`. Konwerter biurowy czyta go i otwiera kopię PowerPoint o tej samej nazwie z końcówką `.pptx`."
     },
     {
       "title": "Sprawdź slajdy",

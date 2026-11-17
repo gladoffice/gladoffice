@@ -6,60 +6,60 @@
   "app": "image",
   "why": {
     "h2": "Vì sao đổi PNG sang JPG",
-    "text": "PNG giữ chính xác từng pixel nên ảnh chụp, bản quét lớn. JPG nén ảnh chụp mạnh hơn, một số biểu mẫu chỉ nhận JPG. Giữ PNG cho ảnh màn hình có chữ, logo và nội dung trong suốt."
+    "text": "PNG giữ chính xác từng pixel nên ảnh chụp và bản quét thường có dung lượng lớn. JPG nén ảnh chụp mạnh hơn, còn một số biểu mẫu và trang tải lên chỉ nhận JPG. Hãy giữ PNG cho ảnh chụp màn hình có chữ, logo và nội dung có vùng trong suốt."
   },
   "steps": [
     {
       "title": "Mở PNG",
-      "text": "Bấm **Mở Ảnh** trên trang này, rồi chọn Tệp › Mở… và chọn `.png`. Có thể cắt hoặc tô che vùng trước chuyển."
+      "text": "Bấm **Mở Hình ảnh** trên trang này, rồi chọn Tệp › Mở… và chọn tệp `.png`. Bạn có thể cắt ảnh hoặc tô che các vùng trước khi chuyển đổi."
     },
     {
-      "title": "Lưu thành JPEG",
-      "text": "Chọn Tệp › Lưu thành… rồi chọn **Ảnh JPEG (.jpg)** trong **Lưu dưới dạng**. Hộp **Chất lượng** có thanh trượt 1 đến 100, bắt đầu 90, cùng dung lượng tệp. Bấm **OK** rồi chọn nơi lưu."
+      "title": "Lưu dưới dạng JPEG",
+      "text": "Chọn Tệp › Lưu dưới dạng… rồi chọn **Hình ảnh JPEG (.jpg)** trong **Loại tệp**. Hộp thoại **Chất lượng** có thanh trượt từ 1 đến 100, bắt đầu ở 90, kèm dung lượng tệp sẽ tạo. Bấm **OK** rồi chọn nơi lưu."
     },
     {
       "title": "Tiếp tục làm việc trên JPG",
-      "text": "Thẻ giờ hiện `.jpg` mới; lần Lưu tiếp ghi vào đó."
+      "text": "Thẻ hiện tệp `.jpg` mới; lần Lưu tiếp theo sẽ ghi vào tệp đó."
     }
   ],
   "kept": [
     {
-      "text": "Màu mọi pixel đục, trừ thay đổi nhỏ do nén JPEG."
+      "text": "Màu sắc của mọi pixel không trong suốt, ngoại trừ những thay đổi nhỏ do nén JPEG."
     },
     {
-      "text": "Mọi thay đổi trước lưu: cắt, vẽ, chữ, lớp khác. Lớp hiện gộp vào một JPG."
+      "text": "Mọi thay đổi bạn thực hiện trong ứng dụng Hình ảnh trước khi lưu: cắt, vẽ, văn bản và các lớp khác. Các lớp đang hiển thị được gộp phẳng thành một ảnh JPG."
     }
   ],
   "changes": [
     {
-      "text": "Vùng trong và bán trong suốt tô trắng vì JPEG không có độ trong suốt."
+      "text": "Vùng trong suốt và bán trong suốt được tô trắng vì JPEG không hỗ trợ độ trong suốt."
     },
     {
-      "text": "JPEG mất dữ liệu ở mọi mức chất lượng. Viền sắc của chữ, đường có thể hiện khối hoặc quầng mờ, nhiều hơn ở chất lượng thấp."
+      "text": "Nén JPEG làm mất dữ liệu ở mọi mức chất lượng. Cạnh sắc của chữ và đường nét có thể xuất hiện các khối hoặc quầng mờ, rõ hơn khi chất lượng thấp."
     },
     {
-      "text": "PNG 16 bit mỗi kênh lưu thành 8, mức JPEG chứa được."
+      "text": "PNG 16 bit mỗi kênh được lưu thành 8 bit, mức JPEG hỗ trợ."
     },
     {
-      "text": "Chữ lưu trong PNG (tiêu đề, tác giả, phần mềm) không chép vào JPG."
+      "text": "Văn bản lưu trong PNG (tiêu đề, tác giả, phần mềm) không được sao chép vào JPG."
     }
   ],
   "sections": [
     {
       "h2": "Khi PNG tốt hơn",
       "paragraphs": [
-        "Ảnh màn hình chữ, biểu đồ hoặc logo thường nhỏ hơn dưới dạng PNG và vẫn sắc hoàn toàn. Ảnh nền trong mất độ trong ở JPG. Hãy giữ PNG hoặc thử WebP nhỏ hơn, giữ trong suốt: xem [PNG sang WebP](convert/png-to-webp)."
+        "Ảnh chụp màn hình có chữ, biểu đồ hoặc logo thường có dung lượng nhỏ hơn ở dạng PNG so với JPG và vẫn giữ độ sắc nét. Ảnh nền trong suốt sẽ mất độ trong suốt khi chuyển sang JPG. Với các trường hợp này, hãy giữ PNG hoặc thử WebP để có tệp nhỏ hơn mà vẫn giữ độ trong suốt: xem [PNG sang WebP](convert/png-to-webp)."
       ]
     }
   ],
   "faq": [
     {
       "q": "Tôi có thể chỉ đổi tên .png thành .jpg không?",
-      "a": "Đổi tên không chuyển ảnh. GladOffice không lưu ảnh dưới đuôi định dạng khác; hãy chọn loại trong **Lưu dưới dạng**."
+      "a": "Đổi tên không chuyển đổi ảnh. GladOffice không lưu ảnh dưới phần mở rộng của định dạng khác; hãy chọn định dạng trong **Loại tệp**."
     },
     {
       "q": "Tôi có thể giảm số pixel không?",
-      "a": "Có. Chọn Ảnh › Kích thước ảnh… trước lưu, đặt rộng, cao mới bằng pixel hoặc phần trăm. Cũng có thể cắt ảnh."
+      "a": "Có. Chọn Ảnh › Kích thước ảnh… trước khi lưu, rồi đặt chiều rộng và chiều cao mới bằng pixel hoặc phần trăm. Bạn cũng có thể cắt ảnh."
     }
   ],
   "related": [

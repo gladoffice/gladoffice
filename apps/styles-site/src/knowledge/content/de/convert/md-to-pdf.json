@@ -1,8 +1,8 @@
 {
   "title": "Markdown kostenlos als PDF mit echtem Text speichern | GladOffice",
-  "description": "Wandle Markdown (.md) auf deinem Gerät in PDF-Seiten mit auswählbarem Text, Tabellen und Links um. Kostenlos im Browser, ohne Upload und Konto.",
+  "description": "Wandeln Sie Markdown (.md) lokal in PDF-Seiten mit auswählbarem Text, Tabellen und Links um. Kostenlos im Browser, ohne Upload und Konto.",
   "h1": "Markdown in PDF umwandeln",
-  "lead": "Öffne `.md` als Dokument und exportiere PDF mit echtem, durchsuchbarem Text.",
+  "lead": "Öffnen Sie `.md` als Dokument und exportieren Sie PDF mit echtem, durchsuchbarem Text.",
   "app": "doc",
   "why": {
     "h2": "Warum Markdown in PDF umwandeln",
@@ -11,15 +11,15 @@
   "steps": [
     {
       "title": "Markdown-Datei öffnen",
-      "text": "Klicke hier auf **Dokument öffnen**, wähle Datei › Öffnen… und `.md`. Markdown öffnet sich in Code & Text mit seinem Quelltext."
+      "text": "Klicken Sie hier auf **Dokument öffnen**, wählen Sie Datei › Öffnen… und `.md`. Markdown öffnet sich in Code & Text mit seinem Quelltext."
     },
     {
       "title": "Als Dokument bearbeiten",
-      "text": "Klicke in der Leiste über der Datei auf **Als Dokument bearbeiten** oder wähle Datei › Öffnen mit › Dokument. Die Datei öffnet sich erneut in der Dokument-App."
+      "text": "Klicken Sie in der Leiste über der Datei auf **Als Dokument bearbeiten** oder wählen Sie Datei › Öffnen mit › Dokument. Die Datei öffnet sich erneut in der Dokument-App."
     },
     {
       "title": "PDF exportieren",
-      "text": "Wähle Datei › PDF exportieren und den Speicherort."
+      "text": "Wählen Sie Datei › PDF exportieren und den Speicherort."
     }
   ],
   "kept": [
@@ -55,14 +55,14 @@
       "h2": "Andere Wege von Markdown zu PDF",
       "paragraphs": [
         "In [Code & Text](apps/text) druckt Datei › Drucken die Markdown-Vorschau mit Formeln und Diagrammen. Der Browserdruckdialog kann als PDF speichern.",
-        "Die [PDF-App](apps/pdf) nimmt Markdown auch unter Start › Dateien kombinieren an, praktisch zum Zusammenführen mit anderen Dateien. Sie zeichnet jede Seite als Bild; Text ist dort nicht auswählbar."
+        "Die [PDF-App](apps/pdf) nimmt Markdown auch unter Start › Kombinieren an, praktisch zum Zusammenführen mit anderen Dateien. Sie zeichnet jede Seite als Bild; Text ist dort nicht auswählbar."
       ]
     }
   ],
   "faq": [
     {
-      "q": "Kann Markdown immer in der Dokument-App öffnen?",
-      "a": "Ja. Deine Wahl unter Datei › Öffnen mit wird auf diesem Gerät für Markdown-Dateien gespeichert."
+      "q": "Kann ich Markdown-Dateien immer mit der App Dokument öffnen lassen?",
+      "a": "Ja. Ihre Wahl unter Datei › Öffnen mit wird auf diesem Gerät für Markdown-Dateien gespeichert."
     }
   ],
   "related": [

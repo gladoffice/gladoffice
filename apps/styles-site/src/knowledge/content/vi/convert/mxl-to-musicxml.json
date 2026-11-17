@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Mở MXL",
-      "text": "Bấm **Mở Âm nhạc & Bản nhạc** trên trang này, rồi chọn Tệp › Mở… và chọn `.mxl`. Ứng dụng giải nén và đọc bản nhạc được nêu trong `container.xml`."
+      "text": "Bấm **Mở Âm nhạc và bản nhạc** trên trang này, rồi chọn Tệp › Mở… và chọn `.mxl`. Ứng dụng giải nén và đọc bản nhạc được nêu trong `container.xml`."
     },
     {
       "title": "Kiểm tra báo cáo",
@@ -41,7 +41,7 @@
       "text": "Tệp được ghi lại thành MusicXML 4.0, không chép nguyên ra khỏi kho."
     },
     {
-      "text": "Bố trí trang, ngắt hệ khuông, hướng đuôi nốt, nhóm móc, phông, màu và khóa nhạc gốc không ghi lại."
+      "text": "Bố cục trang, ngắt hệ khuông, hướng đuôi nốt, nhóm móc, phông, màu và khóa nhạc gốc không ghi lại."
     },
     {
       "text": "Phần nhiều khuông như piano trở thành mỗi khuông một phần."
@@ -60,7 +60,7 @@
     {
       "h2": "Nếu cần XML nguyên trạng",
       "paragraphs": [
-        "`.mxl` là kho ZIP. Muốn MusicXML gốc không đổi, đổi đuôi bản sao thành `.zip`, mở rồi lấy tệp nhạc được nêu trong `META-INF/container.xml`. [Ứng dụng Tệp lưu trữ](apps/archive) mở ZIP được.",
+        "`.mxl` là kho ZIP. Muốn MusicXML gốc không đổi, đổi đuôi bản sao thành `.zip`, mở rồi lấy tệp nhạc được nêu trong `META-INF/container.xml`. [Ứng dụng Tệp nén](apps/archive) mở ZIP được.",
         "Chuyển bằng GladOffice khi muốn phát, kiểm tra hoặc sửa bản nhạc trước, hoặc cần MusicXML 4.0 gọn gàng."
       ]
     }

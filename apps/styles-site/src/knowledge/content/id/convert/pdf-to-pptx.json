@@ -1,21 +1,21 @@
 {
   "title": "Ubah PDF ke PowerPoint gratis dan bisa diedit | GladOffice",
-  "description": "Jadikan tiap halaman PDF slide PowerPoint yang bisa diedit di perangkatmu. Kotak teks, tabel, dan bentuk tetap bisa diedit. Gratis, di browser, tanpa unggahan.",
+  "description": "Jadikan tiap halaman PDF slide PowerPoint yang bisa diedit di perangkat Anda. Kotak teks, tabel, dan bentuk tetap bisa diedit. Gratis di browser, tanpa unggah.",
   "h1": "Ubah PDF ke PowerPoint",
   "lead": "Buat presentasi `.pptx` dari PDF, satu slide per halaman, dengan teks yang bisa diedit.",
   "app": "pdf",
   "why": {
     "h2": "Mengapa mengubah PDF ke PowerPoint",
-    "text": "Presentasi sering dibagikan sebagai PDF. Saat perlu mempresentasikan lagi, memperbarui angka, atau memakai kembali beberapa halaman dalam presentasimu, kamu memerlukannya kembali sebagai slide."
+    "text": "Presentasi sering dibagikan sebagai PDF. Saat perlu mempresentasikan lagi, memperbarui angka, atau memakai kembali beberapa halaman dalam presentasi Anda, Anda memerlukannya kembali sebagai slide."
   },
   "steps": [
     {
-      "title": "Buka PDF kamu",
+      "title": "Buka PDF Anda",
       "text": "Tekan **Buka PDF** di halaman ini, lalu pilih **Buka PDF**, atau jatuhkan berkas `.pdf` ke jendela."
     },
     {
       "title": "Konversi ke PowerPoint",
-      "text": "Pilih Konversi › Ke PowerPoint. Kamu melihat halaman yang sedang dikonversi, dan bisa membatalkan."
+      "text": "Pilih Konversi › Ke PowerPoint. Anda melihat halaman yang sedang dikonversi, dan bisa membatalkan."
     },
     {
       "title": "Simpan presentasi",

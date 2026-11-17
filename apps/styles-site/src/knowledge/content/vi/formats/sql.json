@@ -31,7 +31,7 @@
       ]
     },
     {
-      "h2": "Mã & Văn bản xử lý SQL như thế nào",
+      "h2": "Mã và văn bản xử lý SQL như thế nào",
       "list": [
         {
           "text": "Tô sáng từ khóa, chuỗi, số và chú thích bằng bộ tô sáng SQL tiêu chuẩn, chỉ được tải khi mở tệp SQL."

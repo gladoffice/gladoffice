@@ -14,8 +14,8 @@
       "text": "Nhấn **Mở Bảng tính** trên trang này, rồi chọn Tệp › Mở… hoặc thả tệp `.xls` vào cửa sổ. Lần đầu, ứng dụng tải bộ chuyển đổi bảng tính xuống (khoảng 35 MB) và hiển thị tiến trình."
     },
     {
-      "title": "Chọn Lưu thành",
-      "text": "Chọn Tệp › Lưu thành…. Trong danh sách **Lưu dưới dạng**, chọn Sổ làm việc Excel (.xlsx)."
+      "title": "Chọn Lưu dưới dạng",
+      "text": "Chọn Tệp › Lưu dưới dạng…. Trong danh sách **Loại tệp**, chọn Sổ làm việc Excel (.xlsx)."
     },
     {
       "title": "Lưu tệp mới",

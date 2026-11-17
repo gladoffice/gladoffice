@@ -10,8 +10,8 @@
   },
   "steps": [
     {
-      "title": "Bestanden combineren openen",
-      "text": "Druk op **PDF openen** op deze pagina en kies vervolgens Start › Bestanden combineren. Het dialoogvenster Bestanden combineren tot een PDF opent. Verwijder de geopende PDF uit de lijst als je die niet wilt."
+      "title": "Combineren openen",
+      "text": "Druk op **PDF openen** op deze pagina en kies vervolgens Start › Combineren. Het dialoogvenster Bestanden combineren tot een PDF opent. Verwijder de geopende PDF uit de lijst als je die niet wilt."
     },
     {
       "title": "De WebP-bestanden toevoegen",
@@ -55,7 +55,7 @@
     },
     {
       "q": "Kan ik WebP met JPG en PNG combineren in één PDF?",
-      "a": "Ja. Het dialoogvenster Bestanden combineren accepteert PNG-, JPEG-, GIF-, BMP- en WebP-afbeeldingen samen, naast PDF's en Office-bestanden."
+      "a": "Ja. Het dialoogvenster Combineren accepteert PNG-, JPEG-, GIF-, BMP- en WebP-afbeeldingen samen, naast PDF's en Office-bestanden."
     }
   ],
   "related": [

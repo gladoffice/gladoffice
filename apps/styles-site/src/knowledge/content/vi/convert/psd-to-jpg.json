@@ -2,7 +2,7 @@
   "title": "Đổi PSD sang JPG miễn phí, không cần Photoshop | GladOffice",
   "description": "Đổi PSD Photoshop thành ảnh xem trước JPG để gửi email hay đăng mạng ngay trên thiết bị. Gộp lớp trên nền trắng, chọn chất lượng. Miễn phí, không tài khoản.",
   "h1": "Đổi PSD sang JPG",
-  "lead": "Tạo JPG nhỏ từ tệp Photoshop để gửi duyệt hoặc đăng trực tuyến. Ứng dụng Ảnh mở PSD mà không cần Photoshop.",
+  "lead": "Tạo JPG nhỏ từ tệp Photoshop để gửi duyệt hoặc đăng trực tuyến. Ứng dụng Hình ảnh mở PSD mà không cần Photoshop.",
   "app": "image",
   "why": {
     "h2": "Vì sao nên đổi PSD sang JPG",
@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Mở PSD",
-      "text": "Nhấn **Mở Ảnh** trên trang này, rồi chọn Tệp › Mở… và chọn tệp `.psd`. Các lớp, nhóm và mặt nạ mở trong danh sách lớp."
+      "text": "Nhấn **Mở Hình ảnh** trên trang này, rồi chọn Tệp › Mở… và chọn tệp `.psd`. Các lớp, nhóm và mặt nạ mở trong danh sách lớp."
     },
     {
-      "title": "Lưu thành JPEG",
-      "text": "Chọn Tệp › Lưu thành… rồi chọn **Ảnh JPEG (.jpg)** dưới **Lưu dưới dạng**. Hộp thoại **Chất lượng** có thanh trượt từ 1 đến 100, bắt đầu ở 90, kèm dung lượng tệp sẽ tạo. Nhấn **OK**, rồi chọn nơi lưu."
+      "title": "Lưu dưới dạng JPEG",
+      "text": "Chọn Tệp › Lưu dưới dạng… rồi chọn **Hình ảnh JPEG (.jpg)** dưới **Loại tệp**. Hộp thoại **Chất lượng** có thanh trượt từ 1 đến 100, bắt đầu ở 90, kèm dung lượng tệp sẽ tạo. Nhấn **OK**, rồi chọn nơi lưu."
     }
   ],
   "kept": [
@@ -23,7 +23,7 @@
       "text": "Các lớp đang hiển thị được kết hợp với độ mờ đục, chế độ hòa trộn, mặt nạ, nhóm và lớp điều chỉnh của chúng."
     },
     {
-      "text": "Các chỉnh sửa bạn thực hiện trong ứng dụng Ảnh trước khi lưu, như cắt ảnh hay thêm chữ."
+      "text": "Các chỉnh sửa bạn thực hiện trong ứng dụng Hình ảnh trước khi lưu, như cắt ảnh hay thêm chữ."
     }
   ],
   "changes": [
@@ -47,7 +47,7 @@
     {
       "h2": "Nền trắng hay nền màu",
       "paragraphs": [
-        "Ứng dụng Ảnh luôn đặt JPG trên nền trắng. Để có màu nền khác, thêm **Lớp mới**, đưa xuống dưới cùng, tô màu đó rồi lưu. Để có nền trong suốt, lưu thành PNG: xem [PSD sang PNG](convert/psd-to-png)."
+        "Ứng dụng Hình ảnh luôn đặt JPG trên nền trắng. Để có màu nền khác, thêm **Lớp mới**, đưa xuống dưới cùng, tô màu đó rồi lưu. Để có nền trong suốt, lưu thành PNG: xem [PSD sang PNG](convert/psd-to-png)."
       ]
     }
   ],

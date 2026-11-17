@@ -19,7 +19,7 @@
     },
     {
       "title": "Guarda como PSD",
-      "text": "Elige Archivo › Guardar como…, selecciona **Imagen Photoshop con capas (.psd)** en **Tipo** y elige dónde guardarlo."
+      "text": "Elige Archivo › Guardar como…, selecciona **Imagen de Photoshop con capas (.psd)** en **Guardar como tipo** y elige dónde guardarlo."
     }
   ],
   "kept": [
@@ -65,7 +65,7 @@
   "faq": [
     {
       "q": "¿Imagen separa mi imagen en capas?",
-      "a": "No. Un PNG plano sigue siendo una capa. Puedes copiar una selección a una capa propia con **Capa vía copiar** antes de guardar."
+      "a": "No. Un PNG plano sigue siendo una capa. Puedes copiar una selección a una capa propia con **Capa mediante copiar** antes de guardar."
     }
   ]
 }

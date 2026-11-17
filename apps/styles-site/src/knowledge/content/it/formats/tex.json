@@ -47,7 +47,7 @@
     {
       "h2": "Formule senza installare TeX",
       "paragraphs": [
-        "Se ti servono formule anziché un intero documento LaTeX, scrivile in un [Markdown](formats/md) tra `$…$` o `$$…$$`. Codice e testo le renderizza con KaTeX nell'anteprima e File › Esporta in Word… le trasforma in equazioni Word modificabili."
+        "Se ti servono formule anziché un intero documento LaTeX, scrivile in un [Markdown](formats/md) tra `$…$` o `$$…$$`. Codice e testo le renderizza con KaTeX nell'anteprima e File › Esporta come Word… le trasforma in equazioni Word modificabili."
       ]
     }
   ],

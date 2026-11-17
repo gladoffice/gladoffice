@@ -15,7 +15,7 @@
     },
     {
       "title": "Simpan sebagai WAV",
-      "text": "Pilih Fail › Simpan Sebagai, pilih **Audio WAV, 16-bit (.wav)** dalam Simpan sebagai jenis, dan simpan. Pilih **Audio WAV, 24-bit (.wav)** jika program anda meminta 24 bit."
+      "text": "Pilih Fail › Simpan Sebagai…, pilih **Audio WAV, 16-bit (.wav)** dalam Simpan sebagai jenis, dan simpan. Pilih **Audio WAV, 24-bit (.wav)** jika program anda meminta 24 bit."
     }
   ],
   "kept": [
@@ -58,7 +58,7 @@
     },
     {
       "q": "Bagaimana jika MP3 saya tidak dibuka?",
-      "a": "Aplikasi Audio menyahkod MP3 dengan pelayar anda. Jika pelayar tidak dapat menyahkod fail, tab menyatakan \"Pelayar ini tidak boleh menyahkod\" berserta nama fail. Fail mungkin rosak atau bukan MP3 sebenar."
+      "a": "Aplikasi Audio menyahkod MP3 dengan pelayar anda. Jika pelayar tidak dapat menyahkod fail, tab menyatakan \"Pelayar ini tidak dapat menyahkod\" berserta nama fail. Fail mungkin rosak atau bukan MP3 sebenar."
     }
   ],
   "related": [

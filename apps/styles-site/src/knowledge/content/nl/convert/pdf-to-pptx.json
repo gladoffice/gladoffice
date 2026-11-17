@@ -15,7 +15,7 @@
     },
     {
       "title": "Omzetten naar PowerPoint",
-      "text": "Kies Omzetten › Naar PowerPoint. Je ziet welke pagina wordt omgezet en kunt annuleren."
+      "text": "Kies Converteren › Naar PowerPoint. Je ziet welke pagina wordt omgezet en kunt annuleren."
     },
     {
       "title": "De presentatie opslaan",
@@ -56,7 +56,7 @@
   "faq": [
     {
       "q": "Werkt het met een gescande PDF?",
-      "a": "Ja. Naar PowerPoint voert OCR uit op een kopie van de gescande pagina's en zet de tekst in bewerkbare tekstvakken. Het leest Engels en de taal van de interface; voer voor een andere taal eerst Omzetten › Tekst herkennen uit."
+      "a": "Ja. Naar PowerPoint voert OCR uit op een kopie van de gescande pagina's en zet de tekst in bewerkbare tekstvakken. Het leest Engels en de taal van de interface; voer voor een andere taal eerst Converteren › Tekst herkennen uit."
     },
     {
       "q": "Kan ik alleen enkele pagina's omzetten?",

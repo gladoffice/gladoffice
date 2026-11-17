@@ -15,11 +15,11 @@
     },
     {
       "title": "Hazlo cuadrado si quieres",
-      "text": "Un icono es cuadrado. Usa Recortar con **Relación de aspecto** 1:1 para elegir la parte que quieras; de lo contrario, toda la imagen se ajusta al cuadrado."
+      "text": "Un icono es cuadrado. Usa Recortar con **Proporción** 1:1 para elegir la parte que quieras; de lo contrario, toda la imagen se ajusta al cuadrado."
     },
     {
       "title": "Guarda como ICO",
-      "text": "Elige Archivo › Guardar como…, selecciona **Icono de Windows (.ico)** en **Tipo** y elige dónde guardarlo."
+      "text": "Elige Archivo › Guardar como…, selecciona **Icono de Windows (.ico)** en **Guardar como tipo** y elige dónde guardarlo."
     }
   ],
   "kept": [

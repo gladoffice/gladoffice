@@ -15,7 +15,7 @@
     },
     {
       "title": "Semak halaman",
-      "text": "Pada tab Tataletak, semak **Saiz**, **Margin** dan **Orientasi**, supaya PDF menggunakan kertas yang dikehendaki, seperti A4 atau Letter."
+      "text": "Pada tab Tataletak, semak **Saiz**, **Jidar** dan **Orientasi**, supaya PDF menggunakan kertas yang dikehendaki, seperti A4 atau Letter."
     },
     {
       "title": "Eksport PDF",
@@ -51,7 +51,7 @@
     {
       "h2": "Cara lain",
       "paragraphs": [
-        "Untuk menggabungkan beberapa RTF, atau RTF dengan PDF dan imej, gunakan [aplikasi PDF](apps/pdf) dan Utama › Gabungkan fail. Untuk turut menyimpan salinan boleh sunting dalam format Word, lihat [RTF kepada DOCX](convert/rtf-to-docx)."
+        "Untuk menggabungkan beberapa RTF, atau RTF dengan PDF dan imej, gunakan [aplikasi PDF](apps/pdf) dan Laman Utama › Gabung fail. Untuk turut menyimpan salinan boleh sunting dalam format Word, lihat [RTF kepada DOCX](convert/rtf-to-docx)."
       ]
     }
   ],

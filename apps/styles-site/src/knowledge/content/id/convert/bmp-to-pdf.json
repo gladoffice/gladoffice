@@ -1,6 +1,6 @@
 {
   "title": "Ubah BMP ke PDF gratis di browser, tanpa unggahan | GladOffice",
-  "description": "Jadikan bitmap BMP dari Paint, pemindai lama, atau alat Windows sebagai PDF di perangkatmu. Satu halaman per gambar, tanpa kehilangan JPEG. Gratis, tanpa akun.",
+  "description": "Jadikan bitmap BMP dari Paint, pemindai lama, atau alat Windows sebagai PDF di perangkat Anda. Satu halaman per gambar, tanpa kompresi JPEG. Gratis, tanpa akun.",
   "h1": "Ubah BMP ke PDF",
   "lead": "Masukkan gambar BMP ke PDF yang mudah dikirim dan dicetak.",
   "app": "pdf",
@@ -10,16 +10,16 @@
   },
   "steps": [
     {
-      "title": "Buka Gabungkan berkas",
-      "text": "Tekan **Buka PDF** di halaman ini, lalu pilih Beranda › Gabungkan berkas. Dialog Gabungkan berkas menjadi PDF terbuka. Hapus PDF yang sedang terbuka dari daftar jika tidak diinginkan."
+      "title": "Buka Gabung file",
+      "text": "Tekan **Buka PDF** di halaman ini, lalu pilih Beranda › Gabung file. Dialog Gabungkan file menjadi PDF terbuka. Hapus PDF yang sedang terbuka dari daftar jika tidak diinginkan."
     },
     {
-      "title": "Tambahkan berkas BMP",
-      "text": "Tekan **Tambahkan berkas…** atau jatuhkan berkas `.bmp` ke dialog, lalu atur urutannya."
+      "title": "Tambah file BMP",
+      "text": "Tekan **Tambah file…** atau jatuhkan berkas `.bmp` ke dialog, lalu atur urutannya."
     },
     {
       "title": "Buat dan simpan",
-      "text": "Pilih **Sesuaikan dengan gambar**, **A4**, atau **Letter** pada Gambar, tekan **Buat PDF**, lalu pilih Berkas › Simpan di tab baru."
+      "text": "Pilih **Sesuaikan dengan gambar**, **A4**, atau **Letter** pada Gambar, tekan **Buat PDF**, lalu pilih File › Simpan di tab baru."
     }
   ],
   "kept": [
@@ -38,7 +38,7 @@
       "text": "Dengan **Sesuaikan dengan gambar**, ukuran halaman dihitung 96 piksel per inci. Resolusi cetak yang disimpan dalam BMP tidak dibaca."
     },
     {
-      "text": "Browsermu mendekode BMP. Varian BMP tidak umum yang tidak bisa dibaca browser menghentikan konversi dengan pesan yang menyebut berkasnya."
+      "text": "Browser Anda mendekode BMP. Varian BMP tidak umum yang tidak bisa dibaca browser menghentikan konversi dengan pesan yang menyebut berkasnya."
     },
     {
       "text": "Halaman hasil pindai dalam bentuk BMP tidak memiliki teks. Konversi › Kenali teks membuatnya bisa dicari."

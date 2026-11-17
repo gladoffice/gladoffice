@@ -15,7 +15,7 @@
     },
     {
       "title": "Ustaw tytuł i tonację",
-      "text": "W **Ustawieniach utworu** wpisz tytuł i kompozytora, sprawdź tonację. Początkowy tytuł to nazwa pliku; plik bez znaków przykluczowych otwiera się w C-dur."
+      "text": "W panelu **Ustawienia utworu** wpisz tytuł i kompozytora, sprawdź tonację. Początkowy tytuł to nazwa pliku; plik bez znaków przykluczowych otwiera się w C-dur."
     },
     {
       "title": "Wybierz zawartość wydruku",
@@ -23,7 +23,7 @@
     },
     {
       "title": "Eksport PDF",
-      "text": "Wybierz Plik › Eksportuj › Partytura PDF…."
+      "text": "Wybierz Plik › Eksportuj › Partytura w PDF…"
     }
   ],
   "kept": [

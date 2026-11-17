@@ -1,25 +1,25 @@
 {
   "title": "PDF kostenlos in Word umwandeln, ohne Upload | GladOffice",
-  "description": "Erstelle auf deinem Gerät eine bearbeitbare Word-Datei aus einer PDF. Tabellen, Listen, Spalten und Bilder werden rekonstruiert, Scans erkannt. Kostenlos.",
+  "description": "PDF auf Ihrem Gerät in bearbeitbares Word umwandeln. Tabellen, Listen, Spalten und Bilder werden rekonstruiert, Scans erkannt. Kostenlos, ohne Upload.",
   "h1": "PDF in Word umwandeln",
-  "lead": "Erstelle eine bearbeitbare `.docx` aus einer PDF. Die App PDF rekonstruiert Absätze, Tabellen und Listen.",
+  "lead": "Erstellen Sie eine bearbeitbare `.docx` aus einer PDF. Die App PDF rekonstruiert Absätze, Tabellen und Listen.",
   "app": "pdf",
   "why": {
     "h2": "Warum PDF in Word umwandeln?",
-    "text": "Eine PDF ist zum Lesen und Drucken gedacht, nicht zum Umschreiben. Wenn du einen Vertrag ändern, einen Bericht wiederverwenden oder ein altes Formular aktualisieren musst, fließt der Text in einem Word-Dokument beim Bearbeiten wieder neu um."
+    "text": "Eine PDF ist zum Lesen und Drucken gedacht, nicht zum Umschreiben. Wenn Sie einen Vertrag ändern, einen Bericht wiederverwenden oder ein altes Formular aktualisieren müssen, fließt der Text in einem Word-Dokument beim Bearbeiten wieder neu um."
   },
   "steps": [
     {
-      "title": "Deine PDF öffnen",
-      "text": "Drücke auf dieser Seite **PDF öffnen** und wähle dann **PDF öffnen**, oder ziehe die `.pdf`-Datei in das Fenster. Eine geschützte PDF fragt zuerst nach ihrem Passwort."
+      "title": "Ihre PDF öffnen",
+      "text": "Drücken Sie auf dieser Seite **PDF öffnen** und wählen Sie dann **PDF öffnen**, oder ziehen Sie die `.pdf`-Datei in das Fenster. Eine geschützte PDF fragt zuerst nach ihrem Passwort."
     },
     {
       "title": "In Word umwandeln",
-      "text": "Wähle Konvertieren › In Word (auch unter Start › Exportieren). Währenddessen siehst du, welche Seite umgewandelt wird, und die Schaltfläche Abbrechen."
+      "text": "Wählen Sie Konvertieren › In Word (auch unter Start › Exportieren). Währenddessen sehen Sie, welche Seite umgewandelt wird, und die Schaltfläche Abbrechen."
     },
     {
       "title": "Die Word-Datei speichern",
-      "text": "Wähle den Speicherort für `<name>.docx`."
+      "text": "Wählen Sie den Speicherort für `<name>.docx`."
     }
   ],
   "kept": [
@@ -47,7 +47,7 @@
   ],
   "changes": [
     {
-      "text": "Der Browser kann die Schriften auf deinem Computer nicht auslesen. Der Konverter geht daher von gängigen Windows- und macOS-Schriften aus. Eine in Word fehlende Schrift wird durch eine mit gleichen Zeichenbreiten ersetzt, sofern eine solche bekannt ist."
+      "text": "Der Browser kann die Schriften auf Ihrem Computer nicht auslesen. Der Konverter geht daher von gängigen Windows- und macOS-Schriften aus. Eine in Word fehlende Schrift wird durch eine mit gleichen Zeichenbreiten ersetzt, sofern eine solche bekannt ist."
     },
     {
       "text": "Zeilen- und Seitenumbrüche können an anderen Stellen liegen als in der PDF, da Word den Text neu setzt."
@@ -66,7 +66,7 @@
     {
       "h2": "Gescannte PDFs",
       "paragraphs": [
-        "In Word findet Seiten mit einem Bild, aber ohne Text, und führt OCR auf einer temporären Kopie aus, bevor es die Word-Datei erstellt. Es liest Englisch und die Sprache der Oberfläche. Für ein anderssprachiges Dokument führe zuerst Konvertieren › Text erkennen aus und wähle dort die Sprache; Seiten, die schon Text enthalten, bleiben unverändert.",
+        "In Word findet Seiten mit einem Bild, aber ohne Text, und führt OCR auf einer temporären Kopie aus, bevor es die Word-Datei erstellt. Es liest Englisch und die Sprache der Oberfläche. Für ein anderssprachiges Dokument führen Sie zuerst Konvertieren › Text erkennen aus und wählen Sie dort die Sprache; Seiten, die schon Text enthalten, bleiben unverändert.",
         "Findet OCR auf einer Seite keine Wörter, bleibt deren Bild erhalten. Die OCR-Daten stammen von GladOffices eigener Website und werden nur geladen, wenn eine Seite sie benötigt."
       ]
     }
@@ -74,11 +74,11 @@
   "faq": [
     {
       "q": "Kann ich eine passwortgeschützte PDF umwandeln?",
-      "a": "Ja, sobald du sie mit ihrem Passwort geöffnet hast. Die Word-Datei hat kein Passwort."
+      "a": "Ja, sobald Sie sie mit ihrem Passwort geöffnet haben. Die Word-Datei hat kein Passwort."
     },
     {
       "q": "Kann ich nur bestimmte Seiten umwandeln?",
-      "a": "In Word wandelt immer die ganze PDF um. Speichere für einzelne Seiten zuerst mit Seiten › Extrahieren eine neue PDF und wandle dann diese Datei um."
+      "a": "In Word wandelt immer die ganze PDF um. Speichern Sie für einzelne Seiten zuerst mit Seiten › Extrahieren eine neue PDF und wandeln Sie dann diese Datei um."
     }
   ],
   "related": [

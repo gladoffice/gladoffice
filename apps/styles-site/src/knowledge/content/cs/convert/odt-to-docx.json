@@ -1,8 +1,8 @@
 {
   "title": "ODT do DOCX zdarma, z LibreOffice do Wordu | GladOffice",
-  "description": "Převeď dokument OpenDocument Text z LibreOffice na Word DOCX v prohlížeči. Bez nahrávání, účtu a instalace LibreOffice.",
+  "description": "Převeďte dokument OpenDocument Text z LibreOffice na Word DOCX v prohlížeči. Bez nahrávání, účtu a instalace LibreOffice.",
   "h1": "Převod ODT na DOCX",
-  "lead": "Převeď dokument LibreOffice nebo OpenOffice na soubor Word. Převod používá LibreOffice sestavený pro WebAssembly.",
+  "lead": "Převeďte dokument LibreOffice nebo OpenOffice na soubor Word. Převod používá LibreOffice sestavený pro WebAssembly.",
   "app": "doc",
   "why": {
     "h2": "Proč převádět ODT na DOCX",
@@ -10,12 +10,12 @@
   },
   "steps": [
     {
-      "title": "Otevři soubor .odt",
-      "text": "Na této stránce stiskni **Otevřít Dokument** a zvol Soubor › Otevřít…, nebo přetáhni soubor `.odt` do okna. Spustí se převodník dokumentů; poprvé stáhne přibližně 35 MB a ukáže průběh."
+      "title": "Otevřete soubor .odt",
+      "text": "Na této stránce stiskněte **Otevřít Dokument** a zvolte Soubor › Otevřít…, nebo přetáhněte soubor `.odt` do okna. Spustí se převodník dokumentů; poprvé stáhne přibližně 35 MB a ukáže průběh."
     },
     {
-      "title": "Ulož jako Dokument Word",
-      "text": "Zvol Soubor › Uložit jako…. V poli **Uložit jako typ** vyber Dokument Word (.docx) a potom zvol místo uložení."
+      "title": "Uložte jako Dokument Word",
+      "text": "Zvolte Soubor › Uložit jako…. V poli **Uložit jako typ** vyberte Dokument Wordu (.docx) a potom zvolte místo uložení."
     }
   ],
   "kept": [
@@ -37,7 +37,7 @@
       "text": "Konvertor zatím nevypisuje, co se nepřeneslo."
     },
     {
-      "text": "Zalomení řádků a stránek se mohou posunout, protože aplikace Dokument rozvrhuje stránky sama a může používat jiná písma než tvůj počítač."
+      "text": "Zalomení řádků a stránek se mohou posunout, protože aplikace Dokument rozvrhuje stránky sama a může používat jiná písma než váš počítač."
     },
     {
       "text": "Makra LibreOffice Basic se nepřenášejí."
@@ -45,9 +45,9 @@
   ],
   "sections": [
     {
-      "h2": "Pokud chceš, pokračuj v úpravách ODT",
+      "h2": "Pokud chcete, pokračujte v úpravách ODT",
       "paragraphs": [
-        "Kvůli úpravám nemusíš převádět. Po stisknutí Uložit zapíše aplikace Dokument otevřené ODT zpět jako ODT, takže můžeš pracovat se souborem LibreOffice a vrátit ho ve vlastním formátu."
+        "Kvůli úpravám nemusíte převádět. Po stisknutí Uložit zapíše aplikace Dokument otevřené ODT zpět jako ODT, takže můžete pracovat se souborem LibreOffice a vrátit ho ve vlastním formátu."
       ]
     }
   ],
@@ -61,7 +61,7 @@
   "faq": [
     {
       "q": "Otevře se DOCX ve Wordu správně?",
-      "a": "Ano. Uložený soubor je běžný balíček Word a každé uložení končí opravou pro kompatibilitu s Office. Po převodu zkontroluj složitá rozvržení."
+      "a": "Ano. Uložený soubor je běžný balíček Word a každé uložení končí opravou pro kompatibilitu s Office. Po převodu zkontrolujte složitá rozvržení."
     }
   ]
 }

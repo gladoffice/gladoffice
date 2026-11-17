@@ -1,8 +1,8 @@
 {
   "title": "MIDI kostenlos in MusicXML umwandeln | GladOffice",
-  "description": "Erstelle aus MIDI eine MusicXML-Partitur für MuseScore, Finale, Sibelius oder Dorico. Noten werden quantisiert, alle Änderungen gemeldet. Ohne Upload.",
+  "description": "Erstellen Sie aus MIDI eine MusicXML-Partitur für MuseScore, Finale, Sibelius oder Dorico. Noten werden quantisiert, alle Änderungen gemeldet. Ohne Upload.",
   "h1": "MIDI in MusicXML umwandeln",
-  "lead": "Wandle MIDI-Noten in eine geschriebene Partitur für Notensatzprogramme um. Jede nötige Notenverschiebung wird gemeldet.",
+  "lead": "Wandeln Sie MIDI-Noten in eine geschriebene Partitur für Notensatzprogramme um. Jede nötige Notenverschiebung wird gemeldet.",
   "app": "music",
   "why": {
     "h2": "Warum MIDI in MusicXML umwandeln",
@@ -11,15 +11,15 @@
   "steps": [
     {
       "title": "MIDI-Datei öffnen",
-      "text": "Klicke hier auf **Musik & Noten öffnen**, wähle Datei › Öffnen… und `.mid` oder `.midi`. Die Noten erscheinen auf Systemen, eines pro Spur und Kanal."
+      "text": "Klicken Sie hier auf **Musik & Noten öffnen**, wählen Sie Datei › Öffnen… und `.mid` oder `.midi`. Die Noten erscheinen auf Systemen, eines pro Spur und Kanal."
     },
     {
       "title": "Bericht lesen und bereinigen",
-      "text": "Der **Umwandlungsbericht** listet Rasterverschiebungen und Auslassungen nach Spur und Takt. Korrigiere Noten auf dem System oder lege unter **Stückeinstellungen** eine fehlende Tonart fest."
+      "text": "Der **Konvertierungsbericht** listet Rasterverschiebungen und Auslassungen nach Spur und Takt. Korrigieren Sie Noten auf dem System oder legen Sie unter **Song-Einstellungen** eine fehlende Tonart fest."
     },
     {
       "title": "MusicXML exportieren",
-      "text": "Wähle Datei › Exportieren › MusicXML…. Öffne `.musicxml` in deinem Notensatzprogramm."
+      "text": "Wählen Sie Datei › Exportieren › MusicXML…. Öffnen Sie `.musicxml` in Ihrem Notensatzprogramm."
     }
   ],
   "kept": [

@@ -35,7 +35,7 @@
       ]
     },
     {
-      "h2": "Mã & Văn bản làm gì với CSS",
+      "h2": "Mã và văn bản làm gì với CSS",
       "list": [
         {
           "text": "Tô màu bộ chọn, thuộc tính, giá trị, chú thích; tự đóng ngoặc và dấu nháy khi gõ."
@@ -61,14 +61,14 @@
   "faq": [
     {
       "q": "Tôi có thể xem kiểu hiển thị ra sao không?",
-      "a": "Đặt CSS trong phần tử `<style>` của HTML hoặc mở trang HTML dùng CSS đó: Mã & Văn bản xem trước HTML cùng kiểu nội tuyến. Không tải `.css` riêng được chỉ định bằng `<link>`."
+      "a": "Đặt CSS trong phần tử `<style>` của HTML hoặc mở trang HTML dùng CSS đó: Mã và văn bản xem trước HTML cùng kiểu nội tuyến. Không tải `.css` riêng được chỉ định bằng `<link>`."
     },
     {
       "q": "Vì sao bản xem trước thiếu phông và ảnh nền CSS?",
       "a": "Bản xem trước không tải gì từ tệp hoặc trang khác, nên giá trị `url()` và quy tắc `@import` chỉ tới tệp khác bị loại. Giá trị lưu nội tuyến dạng địa chỉ `data:` vẫn hoạt động."
     },
     {
-      "q": "Mã & Văn bản có kiểm tra lỗi CSS không?",
+      "q": "Mã và văn bản có kiểm tra lỗi CSS không?",
       "a": "Không. Ứng dụng tô màu cú pháp và ghép ngoặc, nhưng không có công cụ kiểm tra mã tĩnh hay định dạng mã."
     }
   ],

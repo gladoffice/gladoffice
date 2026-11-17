@@ -34,7 +34,7 @@
       "h2": "STL dalam GladOffice",
       "paragraphs": [
         "[Aplikasi Model 3D](apps/model) membuka fail STL binari dan teks. Ia memaparkan jejaring dalam kelabu neutral yang diterangi dari kedua-dua sisi, atau dalam warnanya jika STL binari membawanya, bersama lebar, tinggi, kedalaman, segi tiga dan bucu.",
-        "Fail › Simpan Sebagai menulisnya sebagai STL, GLB atau OBJ. STL yang ditulis oleh aplikasi sentiasa binari. GLB yang dibuat daripada STL mendapat bahan kelabu biasa yang digunakan semasa dipaparkan."
+        "Fail › Simpan Sebagai… menulisnya sebagai STL, GLB atau OBJ. STL yang ditulis oleh aplikasi sentiasa binari. GLB yang dibuat daripada STL mendapat bahan kelabu biasa yang digunakan semasa dipaparkan."
       ]
     }
   ],

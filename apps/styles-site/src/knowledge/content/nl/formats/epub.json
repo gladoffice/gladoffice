@@ -46,7 +46,7 @@
     {
       "h2": "EPUB maken en bewerken",
       "paragraphs": [
-        "De [Document-app](apps/doc) exporteert elk document als EPUB (**Bestand › Exporteren › EPUB**): hoofdstukken beginnen bij Kop 1, de eerste afbeelding vóór tekst is de omslag en de inhoudsopgave komt uit Kop 1 en 2. [Code & tekst](apps/text) exporteert een Markdown-bestand op dezelfde manier als EPUB.",
+        "De [Document-app](apps/doc) exporteert elk document als EPUB (**Bestand › Exporteren › EPUB**): hoofdstukken beginnen bij Kop 1, de eerste afbeelding vóór tekst is de omslag en de inhoudsopgave komt uit Kop 1 en 2. [Code en tekst](apps/text) exporteert een Markdown-bestand op dezelfde manier als EPUB.",
         "Open een boek in de E-book-app en kies **Bewerken als document** om het te bewerken: het wordt een Word-document in de Document-app. Een EPUB is een ZIP-bestand, maar GladOffice opent het altijd als boek, nooit in de Archief-app."
       ]
     }

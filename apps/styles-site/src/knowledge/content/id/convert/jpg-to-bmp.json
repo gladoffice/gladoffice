@@ -1,6 +1,6 @@
 {
   "title": "Ubah JPG ke BMP gratis di browser, tanpa unggahan | GladOffice",
-  "description": "Ubah foto JPG ke bitmap BMP di perangkatmu, untuk program dan perangkat lama yang memerlukan BMP. Gratis, tanpa unggahan atau akun. Perubahan dan jawaban.",
+  "description": "Ubah foto JPG ke bitmap BMP di perangkat Anda, untuk program dan perangkat lama yang memerlukan BMP. Gratis, tanpa unggahan atau akun. Perubahan dan jawaban.",
   "h1": "Ubah JPG ke BMP",
   "lead": "Buat BMP dari foto JPG ketika program atau perangkat hanya membaca bitmap Windows.",
   "app": "image",
@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Buka JPG",
-      "text": "Tekan **Buka Gambar** di halaman ini, lalu pilih Berkas › Buka… dan pilih berkas `.jpg` atau `.jpeg`. Jika perangkat memiliki layar kecil, pilih Gambar › Ukuran gambar… agar gambar muat."
+      "text": "Tekan **Buka Gambar** di halaman ini, lalu pilih File › Buka… dan pilih berkas `.jpg` atau `.jpeg`. Jika perangkat memiliki layar kecil, pilih Gambar › Ukuran gambar… agar gambar muat."
     },
     {
       "title": "Simpan sebagai BMP",
-      "text": "Pilih Berkas › Simpan Sebagai…, pilih **Gambar BMP (.bmp)** pada **Simpan sebagai tipe**, lalu pilih lokasi penyimpanan."
+      "text": "Pilih File › Simpan Sebagai…, pilih **Gambar BMP (.bmp)** pada **Simpan sebagai jenis**, lalu pilih lokasi penyimpanan."
     }
   ],
   "kept": [
@@ -23,7 +23,7 @@
       "text": "Setiap piksel persis sesuai hasil dekode JPG, tanpa kehilangan tambahan."
     },
     {
-      "text": "Semua pemotongan, perubahan ukuran, atau perapian yang kamu lakukan sebelum menyimpan."
+      "text": "Semua pemotongan, perubahan ukuran, atau perapian yang Anda lakukan sebelum menyimpan."
     }
   ],
   "changes": [

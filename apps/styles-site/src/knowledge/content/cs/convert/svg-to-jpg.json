@@ -1,8 +1,8 @@
 {
   "title": "SVG do JPG zdarma, na bílém pozadí | GladOffice",
-  "description": "Převeď kresby a loga SVG na JPG na svém zařízení. Průhledné oblasti zbělají, kvalitu si zvolíš. Zdarma, bez nahrávání a účtu. Rozměry, písma a odpovědi.",
+  "description": "Převeďte kresby a loga SVG na JPG na svém zařízení. Průhledné oblasti zbělají, kvalitu si zvolíte. Zdarma, bez nahrávání a účtu. Rozměry, písma a odpovědi.",
   "h1": "Převod SVG na JPG",
-  "lead": "Převeď SVG na JPG pro formuláře, tiskárny a programy, které chtějí běžný formát fotografie. Kresbu vykreslí prohlížeč.",
+  "lead": "Převeďte SVG na JPG pro formuláře, tiskárny a programy, které chtějí běžný formát fotografie. Kresbu vykreslí prohlížeč.",
   "app": "image",
   "why": {
     "h2": "Proč převádět SVG na JPG",
@@ -10,16 +10,16 @@
   },
   "steps": [
     {
-      "title": "Otevři SVG",
-      "text": "Na této stránce stiskni **Otevřít Obrázek**, zvol Soubor › Otevřít… a vyber soubor `.svg`. Ve výchozím nastavení se otevře v editoru Vektor SVG."
+      "title": "Otevřete SVG",
+      "text": "Na této stránce stiskněte **Otevřít Obrázek**, zvolte Soubor › Otevřít… a vyberte soubor `.svg`. Ve výchozím nastavení se otevře v editoru SVG vektor."
     },
     {
-      "title": "Přejdi do aplikace Obrázek",
-      "text": "Zvol Soubor › Otevřít v › Obrázek. Kresba se vykreslí jako obrázek."
+      "title": "Přejděte do aplikace Obrázek",
+      "text": "Zvolte Soubor › Otevřít v editoru › Obrázek. Kresba se vykreslí jako obrázek."
     },
     {
-      "title": "Ulož jako JPEG",
-      "text": "Zvol Soubor › Uložit jako… a v poli **Uložit jako typ** vyber **Obrázek JPEG (.jpg)**. Dialog **Kvalita** zobrazí posuvník od 1 do 100 s výchozí hodnotou 90 a velikost výsledného souboru. Stiskni **OK** a zvol místo uložení. Samotné Soubor › Uložit by zapsalo PNG."
+      "title": "Uložte jako JPEG",
+      "text": "Zvolte Soubor › Uložit jako… a v poli **Uložit jako typ** vyberte **Obrázek JPEG (.jpg)**. Dialog **Kvalita** zobrazí posuvník od 1 do 100 s výchozí hodnotou 90 a velikost výsledného souboru. Stiskněte **OK** a zvolte místo uložení. Samotné Soubor › Uložit by zapsalo PNG."
     }
   ],
   "kept": [
@@ -51,18 +51,18 @@
     {
       "h2": "Loga a čárová kresba",
       "paragraphs": [
-        "JPEG je určený pro fotografie. Jednolité barvy a ostré okraje, typické pro většinu log a ikon SVG, se lépe komprimují a zůstanou čistší v PNG. JPG použij jen tehdy, když ho příjemce vyžaduje; jinak viz [SVG do PNG](convert/svg-to-png)."
+        "JPEG je určený pro fotografie. Jednolité barvy a ostré okraje, typické pro většinu log a ikon SVG, se lépe komprimují a zůstanou čistší v PNG. JPG použijte jen tehdy, když ho příjemce vyžaduje; jinak viz [SVG do PNG](convert/svg-to-png)."
       ]
     }
   ],
   "faq": [
     {
-      "q": "Můžu zvolit jinou barvu pozadí než bílou?",
-      "a": "Ano. Přidej **Novou vrstvu**, přesuň ji pod kresbu, vyplň svou barvou a ulož jako JPEG."
+      "q": "Mohu zvolit jinou barvu pozadí než bílou?",
+      "a": "Ano. Přidejte **Novou vrstvu**, přesuňte ji pod kresbu, vyplňte svou barvou a uložte jako JPEG."
     },
     {
       "q": "Jaké rozměry bude JPG mít?",
-      "a": "Šířku a výšku uvedené v SVG, nejvýše 4096 pixelů na delší straně. Obrázek › Velikost obrázku… je může po otevření SVG změnit, ale zvětšené pixely vypadají měkce; pro ostrý větší JPG nejprve zvyš šířku a výšku v SVG."
+      "a": "Šířku a výšku uvedené v SVG, nejvýše 4096 pixelů na delší straně. Obrázek › Velikost obrázku je může po otevření SVG změnit, ale zvětšené pixely vypadají měkce; pro ostrý větší JPG nejprve zvyšte šířku a výšku v SVG."
     }
   ],
   "related": [

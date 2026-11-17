@@ -1,6 +1,6 @@
 {
   "title": "Thiết kế áp phích, bài đăng và tờ rơi miễn phí | GladOffice",
-  "description": "Thiết kế bài đăng, tờ rơi, áp phích, hồ sơ và thiệp mời từ mẫu trong trình duyệt. Xuất PNG, JPG, PDF, SVG hoặc video. Không tải lên, không tài khoản.",
+  "description": "Thiết kế bài đăng, tờ rơi, áp phích, CV và thiệp mời từ mẫu trong trình duyệt. Xuất PNG, JPG, PDF, SVG hoặc video. Không tải lên, không tài khoản.",
   "h1": "Thiết kế bài đăng, áp phích và tờ rơi trong trình duyệt",
   "lead": "Bắt đầu từ mẫu hoặc trang trắng, đặt văn bản, ảnh, hình dạng và biểu đồ, rồi xuất ảnh, PDF, SVG hoặc video.",
   "fan": [
@@ -21,7 +21,7 @@
     },
     {
       "label": "Mẫu",
-      "text": "Mẫu sẵn có cho bài đăng, tin, tờ rơi, áp phích, hồ sơ, logo, thiệp mời, thẻ và nhiều mục khác; thẻ Thiết kế trên Trang chủ hiển thị số lượng"
+      "text": "Mẫu sẵn có cho bài đăng, tin, tờ rơi, áp phích, CV, logo, thiệp mời, thẻ và nhiều mục khác; thẻ Thiết kế trên Trang chủ hiển thị số lượng"
     }
   ],
   "features": [
@@ -53,7 +53,7 @@
     {
       "glyph": "chart-column",
       "title": "Biểu đồ và bảng",
-      "text": "Chèn biểu đồ và bảng, thay đổi số liệu biểu đồ bằng **Sửa dữ liệu**."
+      "text": "Chèn biểu đồ và bảng, thay đổi số liệu biểu đồ bằng **Chỉnh sửa dữ liệu**."
     },
     {
       "glyph": "sparkles",
@@ -97,7 +97,7 @@
     },
     {
       "q": "Tôi có thể sao chép thiết kế thành ảnh không?",
-      "a": "Có. Hộp thoại Xuất có **Sao chép trang này thành ảnh** cho PNG và JPG để bạn dán trang vào ứng dụng khác."
+      "a": "Có. Hộp thoại Xuất có **Sao chép trang này dưới dạng hình ảnh** cho PNG và JPG để bạn dán trang vào ứng dụng khác."
     },
     {
       "q": "Tôi có thể xuất tất cả trang cùng lúc không?",

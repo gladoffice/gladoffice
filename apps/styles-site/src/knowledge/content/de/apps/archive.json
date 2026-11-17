@@ -1,8 +1,8 @@
 {
   "title": "ZIP, 7z, TAR und GZ online öffnen, ohne Upload | GladOffice",
-  "description": "Sieh ZIP-, 7z-, TAR-, GZ- und TGZ-Archive im Browser durch, öffne Dateien in ihrer App, entpacke Ordner und speichere als ZIP. Kostenlos, ohne Upload.",
+  "description": "ZIP, 7z, TAR, GZ und TGZ im Browser ansehen, Dateien öffnen, Ordner extrahieren und als ZIP speichern. Kostenlos, ohne Upload oder Konto.",
   "h1": "ZIP-, 7z-, TAR- und GZ-Archive im Browser öffnen und entpacken",
-  "lead": "Sieh alle Dateien eines Archivs, öffne eine per Doppelklick in ihrer App, entpacke einzelne oder alle Dateien und wandle 7z oder TAR in ZIP um.",
+  "lead": "Sehen Sie alle Dateien eines Archivs, öffnen Sie eine per Doppelklick in ihrer App, entpacken Sie einzelne oder alle Dateien und wandeln Sie 7z oder TAR in ZIP um.",
   "fan": [
     "tar",
     "7z",
@@ -23,22 +23,22 @@
     {
       "glyph": "folder-tree",
       "title": "Inhalt ansehen",
-      "text": "Die Einträge erscheinen als Baum mit Name, Größe, komprimierter Größe und Datum. Ordner lassen sich einklappen. Ein Klick auf eine Spaltenüberschrift sortiert danach, und das Feld **Filter** findet Dateien anhand des Namens."
+      "text": "Die Einträge erscheinen als Baum mit Name, Größe, Gepackt und Geändert. Ordner lassen sich einklappen. Ein Klick auf eine Spaltenüberschrift sortiert danach, und das Feld **Filtern** findet Dateien anhand des Namens."
     },
     {
       "glyph": "external-link",
       "title": "Eine Datei in ihrer App öffnen",
-      "text": "Doppelklicke auf eine Datei oder drücke die Eingabetaste. Sie öffnet sich als ungespeicherte Kopie in einem neuen Tab in der passenden App. Bei Dateien, die keine GladOffice-App öffnen kann, steht nur Entpacken zur Verfügung."
+      "text": "Doppelklicken Sie auf eine Datei oder drücken Sie die Eingabetaste. Sie öffnet sich als ungespeicherte Kopie in einem neuen Tab in der passenden App. Bei Dateien, die keine GladOffice-App öffnen kann, steht nur Extrahieren zur Verfügung."
     },
     {
       "glyph": "download",
       "title": "In einen Ordner entpacken",
-      "text": "Wähle Dateien aus und drücke **Entpacken** oder drücke **Alle entpacken**. Kann dein Browser in einen Ordner schreiben, wählst du einen aus. Die Dateien landen darin mit ihren Ordnerpfaden."
+      "text": "Wählen Sie Dateien aus und drücken Sie **Extrahieren** oder **Alle extrahieren**. Kann Ihr Browser in einen Ordner schreiben, wählen Sie einen aus. Die Dateien landen darin mit ihren Ordnerpfaden."
     },
     {
       "glyph": "file-down",
       "title": "In jedem Browser herunterladen",
-      "text": "Zum Schreiben in einen Ordner brauchst du Chrome oder Edge auf einem Computer. In Firefox und Safari wird eine einzelne Datei direkt heruntergeladen. Mehrere Dateien werden als eine nach dem Archiv benannte ZIP-Datei mit erhaltenen Ordnerpfaden heruntergeladen."
+      "text": "Zum Schreiben in einen Ordner brauchen Sie Chrome oder Edge auf einem Computer. In Firefox und Safari wird eine einzelne Datei direkt heruntergeladen. Mehrere Dateien werden als eine nach dem Archiv benannte ZIP-Datei mit erhaltenen Ordnerpfaden heruntergeladen."
     },
     {
       "glyph": "archive",
@@ -48,7 +48,7 @@
     {
       "glyph": "arrow-right-left",
       "title": "Als ZIP speichern",
-      "text": "Datei › Speichern unter › ZIP-Archiv (.zip) schreibt ein 7z-, TAR- oder GZ-Archiv als ZIP mit denselben Dateien und Ordnern. Eine ZIP-Datei wird unverändert gespeichert."
+      "text": "Datei › Speichern unter… › ZIP-Archiv (.zip) schreibt ein 7z-, TAR- oder GZ-Archiv als ZIP mit denselben Dateien und Ordnern. Eine ZIP-Datei wird unverändert gespeichert."
     },
     {
       "glyph": "shield-check",
@@ -57,7 +57,7 @@
     },
     {
       "glyph": "folder-check",
-      "title": "Dateien bleiben in deinem Ordner",
+      "title": "Dateien bleiben in Ihrem Ordner",
       "text": "Vor dem Schreiben werden Pfade bereinigt: keine absoluten Pfade, keine Laufwerksbuchstaben und kein `..`. So kann ein Archiv keine Datei außerhalb des gewählten Ordners ablegen."
     },
     {
@@ -68,7 +68,7 @@
     {
       "glyph": "keyboard",
       "title": "Mit der Tastatur bedienbar",
-      "text": "Pfeiltasten bewegen dich durch die Liste und klappen Ordner ein oder aus. Bild auf, Bild ab, Pos1 und Ende springen. Die Leertaste fügt eine Datei zur Auswahl hinzu, die Eingabetaste öffnet sie."
+      "text": "Pfeiltasten bewegen Sie durch die Liste und klappen Ordner ein oder aus. Bild auf, Bild ab, Pos1 und Ende springen. Die Leertaste fügt eine Datei zur Auswahl hinzu, die Eingabetaste öffnet sie."
     }
   ],
   "sections": [
@@ -103,7 +103,7 @@
     },
     {
       "q": "Kann ich Dateien zu einem Archiv hinzufügen oder daraus löschen?",
-      "a": "Nein. Die App Archiv ist ein Betrachter und verändert das Archiv niemals. Du kannst Dateien entpacken und das gesamte Archiv als ZIP speichern."
+      "a": "Nein. Die App Archiv ist ein Betrachter und verändert das Archiv niemals. Sie können Dateien entpacken und das gesamte Archiv als ZIP speichern."
     }
   ],
   "related": [

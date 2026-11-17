@@ -52,7 +52,7 @@
           "text": "Membuka gambar utama dalam ukuran penuh hingga 4096 px pada sisi terpanjang, dengan ubin digabung serta rotasi, pencerminan, dan pemangkasan foto diterapkan."
         },
         {
-          "text": "Tidak menulis HEIC. Simpan menulis PNG di samping berkas asli; Berkas › Simpan Sebagai menawarkan JPEG dan format lain."
+          "text": "Tidak menulis HEIC. Simpan menulis PNG di samping berkas asli; File › Simpan Sebagai… menawarkan JPEG dan format lain."
         },
         {
           "text": "Data EXIF seperti tanggal, kamera, dan lokasi tidak ditulis ke berkas baru."
@@ -112,8 +112,8 @@
       "a": "Di iPhone, buka Pengaturan › Kamera › Format, lalu pilih Paling Kompatibel. Foto baru kemudian disimpan sebagai JPG."
     },
     {
-      "q": "Bisakah aku membuka HEIC dari pengelola berkas?",
-      "a": "Bisa, setelah GladOffice dipasang sebagai aplikasi web: aplikasi mendaftarkan `.heic` dan `.heif` agar kamu dapat membukanya dengan GladOffice."
+      "q": "Bisakah saya membuka HEIC dari pengelola berkas?",
+      "a": "Bisa, setelah GladOffice dipasang sebagai aplikasi web: aplikasi mendaftarkan `.heic` dan `.heif` agar Anda dapat membukanya dengan GladOffice."
     }
   ],
   "related": [

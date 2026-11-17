@@ -1,6 +1,6 @@
 {
   "title": "Soubor ICS: co je iCalendar a jak ho otevřít | GladOffice",
-  "description": "ICS obsahuje události kalendáře ve standardu iCalendar. Otevři ho zdarma v prohlížeči jako seznam či měsíční přehled a exportuj události do CSV či Excelu.",
+  "description": "ICS obsahuje události kalendáře ve standardu iCalendar. Otevřete ho zdarma v prohlížeči jako seznam či měsíční přehled a exportujte události do CSV či Excelu.",
   "h1": "ICS",
   "name": "iCalendar",
   "lead": "Soubor ICS jsou data kalendáře ve standardu iCalendar: jedna pozvánka nebo celý kalendář událostí. Čtou a zapisují ho všechny hlavní kalendářové programy.",
@@ -91,7 +91,7 @@
   "faq": [
     {
       "q": "Proč se událost zobrazuje v jinou hodinu než v pozvánce?",
-      "a": "Aplikace Kalendář a kontakty zobrazuje časy ve tvém časovém pásmu. Událost nastavená na 15:00 v Londýně se v Paříži zobrazí v 16:00."
+      "a": "Aplikace Kalendář a kontakty zobrazuje časy ve vašem časovém pásmu. Událost nastavená na 15:00 v Londýně se v Paříži zobrazí v 16:00."
     },
     {
       "q": "Zobrazuje aplikace úkoly a připomenutí?",

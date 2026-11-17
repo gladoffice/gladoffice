@@ -34,7 +34,7 @@
     {
       "glyph": "code",
       "title": "Código realçado",
-      "text": "Código Python, JavaScript e TypeScript recebe cores com os mesmos analisadores usados pelo app Código e texto. Código em outros idiomas de programação aparece como texto simples."
+      "text": "Código Python, JavaScript e TypeScript recebe cores com os mesmos analisadores usados pelo app Código e texto. Código em outras linguagens de programação aparece como texto simples."
     },
     {
       "glyph": "images",
@@ -59,7 +59,7 @@
     {
       "glyph": "globe",
       "title": "Salve como uma página da web",
-      "text": "Arquivo › Salvar como › Página da web grava um arquivo HTML com as imagens dentro dele. Não carrega nada externo nem executa scripts."
+      "text": "Arquivo › Salvar Como… › Página da Web grava um arquivo HTML com as imagens dentro dele. Não carrega nada externo nem executa scripts."
     },
     {
       "glyph": "file-down",
@@ -76,7 +76,7 @@
     {
       "h2": "Abrir arquivos de notebook",
       "paragraphs": [
-        "Arraste o arquivo `.ipynb` para a janela do GladOffice ou escolha Arquivo › Abrir. O arquivo vai direto para o app Notebook. Você também pode escolher **Outros visualizadores** na página inicial e depois **Notebook**."
+        "Arraste o arquivo `.ipynb` para a janela do GladOffice ou escolha Arquivo › Abrir…. O arquivo vai direto para o app Notebook. Você também pode escolher **Outros visualizadores** no Início e depois **Notebook**."
       ]
     },
     {
@@ -86,7 +86,7 @@
           "text": "Não há kernel. Para executar um notebook, você precisa de Jupyter, VS Code ou outro programa de notebooks."
         },
         {
-          "text": "Ele não edita o notebook. O menu Arquivo tem Abrir e Salvar como, mas não Salvar."
+          "text": "Ele não edita o notebook. O menu Arquivo tem Abrir e Salvar Como, mas não Salvar."
         },
         {
           "text": "Fórmulas em LaTeX aparecem como código-fonte, tanto em células Markdown quanto em saídas `text/latex`."

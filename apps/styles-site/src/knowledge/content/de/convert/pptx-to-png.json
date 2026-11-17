@@ -1,8 +1,8 @@
 {
   "title": "PowerPoint-Folien kostenlos in PNG bis 3x umwandeln | GladOffice",
-  "description": "Speichere PowerPoint-PPTX-Folien im Browser als PNG in 1-, 2- oder 3-facher Größe, bei Bedarf mit transparentem Hintergrund. Kostenlos, ohne Upload oder Konto.",
+  "description": "PowerPoint-PPTX-Folien im Browser als PNG in 1-, 2- oder 3-facher Größe speichern, bei Bedarf mit transparentem Hintergrund. Kostenlos, ohne Upload oder Konto.",
   "h1": "PowerPoint-Folien in PNG umwandeln",
-  "lead": "Speichere eine Folie oder alle Folien einer Präsentation als scharfe PNG-Bilder.",
+  "lead": "Speichern Sie eine Folie oder alle Folien einer Präsentation als scharfe PNG-Bilder.",
   "app": "slides",
   "why": {
     "h2": "Warum Folien als PNG speichern?",
@@ -10,16 +10,16 @@
   },
   "steps": [
     {
-      "title": "Deine Präsentation öffnen und zu einer Folie gehen",
-      "text": "Drücke auf dieser Seite **Präsentation öffnen**, wähle Datei › Öffnen und die Präsentation. Klicke in der Folienleiste auf die gewünschte Folie."
+      "title": "Ihre Präsentation öffnen und zu einer Folie gehen",
+      "text": "Drücken Sie auf dieser Seite **Präsentation öffnen**, wählen Sie Datei › Öffnen… und die Präsentation. Klicken Sie in der Folienleiste auf die gewünschte Folie."
     },
     {
       "title": "PNG und Größe wählen",
-      "text": "Wähle Datei › Design exportieren und **PNG**. Stelle Qualität auf 1x, 2x oder 3x, Seiten auf **Aktuelle Seite** oder **Alle** und aktiviere bei Bedarf **Transparenter Hintergrund**."
+      "text": "Wählen Sie Datei › Design exportieren und **PNG**. Stellen Sie Qualität auf 1x, 2x oder 3x, Seiten auf **Aktuelle Seite** oder **Alle** und aktivieren Sie bei Bedarf **Transparenter Hintergrund**."
     },
     {
       "title": "Exportieren",
-      "text": "Drücke **Exportieren**. Eine Folie ergibt eine `.png`, alle Folien eine ZIP mit `.png`-Bildern."
+      "text": "Drücken Sie **Exportieren**. Eine Folie ergibt eine `.png`, alle Folien eine ZIP mit `.png`-Bildern."
     }
   ],
   "kept": [
@@ -48,7 +48,7 @@
     {
       "h2": "Eine Folie kopieren statt speichern",
       "paragraphs": [
-        "Wenn PNG oder JPG ausgewählt ist, bietet der Exportdialog auch **Diese Seite als Bild kopieren**. Damit kommt die aktuelle Folie in die Zwischenablage, sodass du sie ohne gespeicherte Datei in eine andere App einfügen kannst."
+        "Wenn PNG oder JPG ausgewählt ist, bietet der Exportdialog auch **Diese Seite als Bild kopieren**. Damit kommt die aktuelle Folie in die Zwischenablage, sodass Sie sie ohne gespeicherte Datei in eine andere App einfügen können."
       ]
     }
   ],

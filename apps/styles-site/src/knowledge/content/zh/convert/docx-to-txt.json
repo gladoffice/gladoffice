@@ -2,7 +2,7 @@
   "title": "免费将Word DOCX转为UTF-8纯文本TXT | GladOffice",
   "description": "将Word文档文字保存为UTF-8的.txt文件：每段一行，表格单元格用制表符分隔，省略修订删除内容。在浏览器中处理。",
   "h1": "DOCX转TXT",
-  "lead": "只提取Word文档中的文字。文档App会写入UTF-8纯文本文件。",
+  "lead": "只提取Word文档中的文字。文档应用会写入UTF-8纯文本文件。",
   "app": "doc",
   "why": {
     "h2": "为什么将DOCX转为TXT",

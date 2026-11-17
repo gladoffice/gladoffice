@@ -1,6 +1,6 @@
 {
   "title": "WebP-Datei: Bedeutung, Öffnen und Umwandeln | GladOffice",
-  "description": "WebP ist Googles Webbildformat, kleiner als JPG und PNG, mit Transparenz. Erfahre mehr und bearbeite oder konvertiere WebP im Browser.",
+  "description": "WebP ist Googles Webbildformat, kleiner als JPG und PNG, mit Transparenz. Erfahren Sie mehr und bearbeiten oder konvertieren Sie WebP im Browser.",
   "h1": "WebP",
   "name": "WebP-Bild",
   "lead": "WebP ist ein Bildformat für Webseiten. Bei ähnlicher Qualität ist es meist kleiner als JPG oder PNG und kann Transparenz und Animation bewahren.",
@@ -35,7 +35,7 @@
       "h2": "Was eine WebP-Datei ist",
       "paragraphs": [
         "WebP hat zwei Modi. Verlustbehaftetes WebP basiert auf dem Videocodec VP8 und ersetzt JPG für Fotos. Verlustfreies WebP ersetzt PNG für Grafiken. Beide können einen Alphakanal enthalten, und WebP kann wie GIF eine Animation speichern.",
-        "Viele Websites liefern Bilder für schnelleres Laden als WebP. Beim Speichern erhältst du eine `.webp`-Datei, die manche älteren Programme und Uploadformulare nicht akzeptieren."
+        "Viele Websites liefern Bilder für schnelleres Laden als WebP. Beim Speichern erhalten Sie eine `.webp`-Datei, die manche älteren Programme und Uploadformulare nicht akzeptieren."
       ]
     },
     {
@@ -55,8 +55,8 @@
     {
       "h2": "Was die App Bild mit WebP macht",
       "paragraphs": [
-        "Die App Bild öffnet WebP mit dem eigenen Decoder des Browsers und speichert WebP mit Transparenz bei der unter Speichern unter gewählten Qualität (anfangs 90). Eine animierte WebP öffnet mit ihrem ersten Einzelbild. Beim Speichern eines geänderten Bildes werden EXIF- und XMP-Metadaten sowie Farbprofile nicht geschrieben.",
-        "WebP wird mit dem eigenen Browserencoder gespeichert, den Chrome, Edge und Firefox besitzen. Das Ergebnis kann sich zwischen ihnen leicht unterscheiden. Safari hat keinen WebP-Encoder, daher enthält ein dort als WebP gespeichertes Bild PNG-Daten unter dem `.webp`-Namen. Speichere WebP in einem anderen Browser."
+        "Die App Bild öffnet WebP mit dem eigenen Decoder des Browsers und speichert WebP mit Transparenz bei der unter Speichern unter… gewählten Qualität (anfangs 90). Eine animierte WebP öffnet mit ihrem ersten Einzelbild. Beim Speichern eines geänderten Bildes werden EXIF- und XMP-Metadaten sowie Farbprofile nicht geschrieben.",
+        "WebP wird mit dem eigenen Browserencoder gespeichert, den Chrome, Edge und Firefox besitzen. Das Ergebnis kann sich zwischen ihnen leicht unterscheiden. Safari hat keinen WebP-Encoder, daher enthält ein dort als WebP gespeichertes Bild PNG-Daten unter dem `.webp`-Namen. Speichern Sie WebP in einem anderen Browser."
       ]
     }
   ],

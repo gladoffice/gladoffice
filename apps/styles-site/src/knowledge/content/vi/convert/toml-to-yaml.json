@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Mở tệp TOML",
-      "text": "Nhấn **Mở Mã & Văn bản** trên trang này, rồi chọn Tệp › Mở… và chọn tệp `.toml`, hoặc thả tệp vào cửa sổ."
+      "text": "Nhấn **Mở Mã và văn bản** trên trang này, rồi chọn Tệp › Mở… và chọn tệp `.toml`, hoặc thả tệp vào cửa sổ."
     },
     {
-      "title": "Lưu thành YAML",
-      "text": "Chọn Tệp › Lưu thành…, rồi **YAML (.yaml)** trong danh sách Lưu dưới dạng."
+      "title": "Lưu dưới dạng YAML",
+      "text": "Chọn Tệp › Lưu dưới dạng…, rồi **YAML (.yaml)** trong danh sách Loại tệp."
     },
     {
       "title": "Chọn nơi lưu",
@@ -54,7 +54,7 @@
     {
       "h2": "Khi không ghi gì",
       "paragraphs": [
-        "Tệp TOML không phân tích được sẽ không được chuyển đổi. Dòng trạng thái hiển thị `Không lưu thành YAML:` cùng thông báo của bộ phân tích và dòng có vấn đề để bạn sửa tệp.",
+        "Tệp TOML không phân tích được sẽ không được chuyển đổi. Dòng trạng thái hiển thị `Không lưu được dưới dạng YAML:` cùng thông báo của bộ phân tích và dòng có vấn đề để bạn sửa tệp.",
         "Số nguyên vượt khoảng 9 triệu tỷ (2^53) cũng tính là lỗi như vậy vì không thể biểu diễn chính xác. Trước tiên hãy đặt giá trị đó trong dấu nháy như văn bản."
       ]
     }

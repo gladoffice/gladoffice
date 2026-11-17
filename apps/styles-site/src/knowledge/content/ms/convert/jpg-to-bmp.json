@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Buka JPG",
-      "text": "Tekan **Buka Imej** pada halaman ini, kemudian pilih Fail › Buka… dan pilih fail `.jpg` atau `.jpeg`. Jika peranti mempunyai skrin kecil, pilih Imej › Saiz imej… untuk memuatkan imej padanya."
+      "text": "Tekan **Buka Imej** pada halaman ini, kemudian pilih Fail › Buka… dan pilih fail `.jpg` atau `.jpeg`. Jika peranti mempunyai skrin kecil, pilih Imej › Saiz gambar… untuk memuatkan imej padanya."
     },
     {
       "title": "Simpan sebagai BMP",

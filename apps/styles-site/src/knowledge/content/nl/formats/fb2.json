@@ -41,7 +41,7 @@
           "text": "Leest het boek in de [E-book-app](apps/ebook), ook wanneer de XML een andere codetabel dan UTF-8 aangeeft."
         },
         {
-          "text": "Slaat het via Bestand › Opslaan als op als EPUB, AZW3, PDF of DOCX, met titel, auteurs, taal en de afbeeldingen die in het bestand zijn opgeslagen."
+          "text": "Slaat het via Bestand › Opslaan als… op als EPUB, AZW3, PDF of DOCX, met titel, auteurs, taal en de afbeeldingen die in het bestand zijn opgeslagen."
         },
         {
           "text": "Opent alleen `.fb2`-bestanden. Pak een `.fb2.zip` eerst uit in de [Archief-app](apps/archive); hernoem een `.fbz` zodat die eindigt op `.zip` om die daar te openen."

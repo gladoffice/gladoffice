@@ -11,15 +11,15 @@
   "steps": [
     {
       "title": "Mở Markdown",
-      "text": "Thả `.md` vào cửa sổ GladOffice hoặc chọn Tệp › Mở…. Tệp mở trong Mã & Văn bản, hiển thị nguồn."
+      "text": "Thả `.md` vào cửa sổ GladOffice hoặc chọn Tệp › Mở…. Tệp mở trong Mã và văn bản, hiển thị nguồn."
     },
     {
       "title": "Chuyển sang ứng dụng Tài liệu",
-      "text": "Bấm **Chỉnh sửa như tài liệu** ở dải trên văn bản. Tệp mở lại trong ứng dụng Tài liệu."
+      "text": "Bấm **Chỉnh sửa dưới dạng tài liệu** ở dải trên văn bản. Tệp mở lại trong ứng dụng Tài liệu."
     },
     {
-      "title": "Lưu thành trang web",
-      "text": "Chọn Tệp › Lưu thành…, rồi **Trang web (.html)** trong Lưu dưới dạng. Danh sách cảnh báo định dạng chỉ giữ chữ và cấu trúc cơ bản."
+      "title": "Lưu dưới dạng trang web",
+      "text": "Chọn Tệp › Lưu dưới dạng…, rồi **Trang web (.html)** trong Loại tệp. Danh sách cảnh báo định dạng chỉ giữ chữ và cấu trúc cơ bản."
     },
     {
       "title": "Chọn nơi lưu",
@@ -58,14 +58,14 @@
     {
       "h2": "Cách khác để chia sẻ Markdown",
       "paragraphs": [
-        "Muốn giữ hình thức xem trước, in PDF: trong Mã & Văn bản chọn Tệp › In. Muốn Word, dùng Tệp › Xuất thành Word ([Markdown sang DOCX](convert/md-to-docx)). Muốn sách, dùng Tệp › Xuất thành EPUB ([Markdown sang EPUB](convert/md-to-epub))."
+        "Muốn giữ hình thức xem trước, in PDF: trong Mã và văn bản chọn Tệp › In. Muốn Word, dùng Tệp › Xuất sang Word ([Markdown sang DOCX](convert/md-to-docx)). Muốn sách, dùng Tệp › Xuất sang EPUB ([Markdown sang EPUB](convert/md-to-epub))."
       ]
     }
   ],
   "faq": [
     {
       "q": "Vì sao chuyển sang ứng dụng Tài liệu?",
-      "a": "Mã & Văn bản sửa nguồn Markdown, không ghi HTML từ đó. Tài liệu đọc Markdown thành tài liệu rồi lưu định dạng khác, trong đó có HTML."
+      "a": "Mã và văn bản sửa nguồn Markdown, không ghi HTML từ đó. Tài liệu đọc Markdown thành tài liệu rồi lưu định dạng khác, trong đó có HTML."
     }
   ],
   "related": [

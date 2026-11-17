@@ -59,7 +59,7 @@
     {
       "glyph": "globe",
       "title": "Zapis jako jedna strona internetowa",
-      "text": "Plik › Zapisz jako › Strona internetowa zapisuje jeden HTML z obrazami w środku. Nie pobiera niczego z zewnątrz i nie uruchamia skryptów."
+      "text": "Plik › Zapisz jako… › Strona internetowa zapisuje jeden HTML z obrazami w środku. Nie pobiera niczego z zewnątrz i nie uruchamia skryptów."
     },
     {
       "glyph": "file-down",
@@ -76,7 +76,7 @@
     {
       "h2": "Otwieranie plików notatników",
       "paragraphs": [
-        "Upuść `.ipynb` na okno GladOffice lub wybierz Plik › Otwórz. Plik trafia bezpośrednio do aplikacji Notatnik. Możesz też wybrać **Inne przeglądarki** na stronie głównej, a następnie **Notatnik**."
+        "Upuść `.ipynb` na okno GladOffice lub wybierz Plik › Otwórz… Plik trafia bezpośrednio do aplikacji Notatnik. Możesz też wybrać **Inne przeglądarki** na stronie głównej, a następnie **Notatnik**."
       ]
     },
     {

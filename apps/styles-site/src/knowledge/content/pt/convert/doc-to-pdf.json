@@ -51,7 +51,7 @@
     {
       "h2": "Vários arquivos DOC em um PDF",
       "paragraphs": [
-        "Para juntar vários documentos, abra o [app PDF](apps/pdf) e escolha Página inicial › Combinar arquivos. Ele aceita arquivos `.doc`, `.docx`, `.odt` e `.rtf` junto com PDFs e imagens, diagrama cada documento e cria um único PDF."
+        "Para juntar vários documentos, abra o [app PDF](apps/pdf) e escolha Página Inicial › Combinar. Ele aceita arquivos `.doc`, `.docx`, `.odt` e `.rtf` junto com PDFs e imagens, diagrama cada documento e cria um único PDF."
       ]
     }
   ],

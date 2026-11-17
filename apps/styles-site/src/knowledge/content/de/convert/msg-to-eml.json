@@ -1,8 +1,8 @@
 {
   "title": "MSG kostenlos in EML umwandeln, Anhänge erhalten | GladOffice",
-  "description": "Wandle Outlook-MSG in standardkonformes EML für Thunderbird, Apple Mail und andere Programme um. Anhänge und Bilder bleiben. Kostenlos im Browser.",
+  "description": "Wandeln Sie Outlook-MSG in standardkonformes EML für Thunderbird, Apple Mail und andere Programme um. Anhänge und Bilder bleiben. Kostenlos im Browser.",
   "h1": "MSG in EML umwandeln",
-  "lead": "Wandle eine Outlook-Nachricht samt Anhängen in eine standardisierte E-Mail-Datei für jedes Mailprogramm um.",
+  "lead": "Wandeln Sie eine Outlook-Nachricht samt Anhängen in eine standardisierte E-Mail-Datei für jedes Mailprogramm um.",
   "app": "email",
   "why": {
     "h2": "Warum MSG in EML umwandeln",
@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "MSG öffnen",
-      "text": "Klicke hier auf **E-Mail öffnen** und wähle `.msg`. Der Outlook-Leser wird mitgeladen; die Nachricht öffnet sich mit Kopfdaten, Inhalt und Anhängen."
+      "text": "Klicken Sie hier auf **E-Mail öffnen** und wählen Sie `.msg`. Der Outlook-Leser wird mitgeladen; die Nachricht öffnet sich mit Kopfdaten, Inhalt und Anhängen."
     },
     {
       "title": "Als EML speichern",
-      "text": "Wähle Datei › Speichern unter, **E-Mail-Nachricht (.eml)** und den Speicherort. Die neue Datei trägt den MSG-Namen mit `.eml`."
+      "text": "Wählen Sie Datei › Speichern unter…, **E-Mail-Nachricht (.eml)** und den Speicherort. Die neue Datei trägt den MSG-Namen mit `.eml`."
     }
   ],
   "kept": [

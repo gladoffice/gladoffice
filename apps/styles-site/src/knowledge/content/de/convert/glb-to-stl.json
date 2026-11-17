@@ -1,25 +1,25 @@
 {
   "title": "GLB kostenlos in STL für 3D-Druck umwandeln | GladOffice",
-  "description": "Wandle GLB oder glTF auf deinem Gerät in binäres STL für Slicer um. Alle Netze positionsgetreu vereint. Kostenlos, ohne Upload und Konto. Maßstab beachten.",
+  "description": "Wandeln Sie GLB oder glTF lokal in binäres STL für Slicer um. Alle Netze positionsgetreu vereint. Gratis, ohne Upload oder Konto. Maßstab beachten.",
   "h1": "GLB in STL umwandeln",
-  "lead": "Erstelle aus einem gefundenen oder eigenen GLB-Modell eine druckbare STL-Datei.",
+  "lead": "Erstellen Sie aus einem gefundenen oder eigenen GLB-Modell eine druckbare STL-Datei.",
   "app": "model",
   "why": {
     "h2": "Warum GLB in STL umwandeln",
-    "text": "Viele Modelle aus dem Web oder 3D-Apps liegen als GLB vor. Slicer für 3D-Drucker lesen STL, eine einfache Dreiecksliste. Wandle das Modell daher vor dem Drucken um."
+    "text": "Viele Modelle aus dem Web oder 3D-Apps liegen als GLB vor. Slicer für 3D-Drucker lesen STL, eine einfache Dreiecksliste. Wandeln Sie das Modell daher vor dem Drucken um."
   },
   "steps": [
     {
       "title": "GLB auswählen",
-      "text": "Klicke hier auf **3D-Modell öffnen** und wähle die `.glb` oder eine eigenständige `.gltf`. Prüfe die Größenangabe: Diese Zahlen werden im Slicer zu Millimetern."
+      "text": "Klicken Sie hier auf **3D-Modell öffnen** und wählen Sie die `.glb` oder eine eigenständige `.gltf`. Prüfen Sie die Größenangabe: Diese Zahlen werden im Slicer zu Millimetern."
     },
     {
       "title": "Als STL speichern",
-      "text": "Wähle Datei › Speichern unter, unter Dateityp **STL-3D-Modell (.stl)** und den Speicherort."
+      "text": "Wählen Sie Datei › Speichern unter…, unter Dateityp **STL-3D-Modell (.stl)** und den Speicherort."
     },
     {
       "title": "Im Slicer skalieren",
-      "text": "Öffne STL im Slicer und skaliere es, falls es viel zu klein oder zu groß ist."
+      "text": "Öffnen Sie STL im Slicer und skalieren Sie es, falls es viel zu klein oder zu groß ist."
     }
   ],
   "kept": [
@@ -41,7 +41,7 @@
       "text": "Alle Netze werden in einem binären STL vereint; Namen und Teile entfallen."
     },
     {
-      "text": "glTF zählt in Metern, Slicer lesen STL als Millimeter. Ein Modell von 0.2 m kommt daher als 0.2 mm an. Skaliere es im Slicer um den Faktor 1,000."
+      "text": "glTF zählt in Metern, Slicer lesen STL als Millimeter. Ein Modell von 0.2 m kommt daher als 0.2 mm an. Skalieren Sie es im Slicer um den Faktor 1,000."
     },
     {
       "text": "Animationen werden nicht gespeichert, Linien und Punkte entfallen."
@@ -51,7 +51,7 @@
     {
       "h2": "Vor dem Drucken",
       "paragraphs": [
-        "Für Bildschirme erstellte Modelle sind oft keine geschlossenen Volumen: Sie haben Löcher, offene Kanten oder nur einseitig korrekt aussehende Flächen. Die 3D-Modell-App prüft oder repariert das Netz nicht. Dein Slicer meldet solche Probleme meist; viele können sie reparieren."
+        "Für Bildschirme erstellte Modelle sind oft keine geschlossenen Volumen: Sie haben Löcher, offene Kanten oder nur einseitig korrekt aussehende Flächen. Die 3D-Modell-App prüft oder repariert das Netz nicht. Ihr Slicer meldet solche Probleme meist; viele können sie reparieren."
       ]
     }
   ],
@@ -62,11 +62,11 @@
     },
     {
       "q": "Mein GLB verlangt einen Decoder. Was kann ich tun?",
-      "a": "Es ist mit Draco, meshopt oder KTX2 komprimiert, was die 3D-Modell-App nicht lesen kann. Exportiere es im Ursprungsprogramm erneut ohne Kompression."
+      "a": "Es ist mit Draco, meshopt oder KTX2 komprimiert, was die 3D-Modell-App nicht lesen kann. Exportieren Sie es im Ursprungsprogramm erneut ohne Kompression."
     },
     {
       "q": "Wird ein animiertes Modell in einer Pose gedruckt?",
-      "a": "STL übernimmt das Modell wie in der Ansicht, also in seiner Pose ohne Animation. Ein anderes Animationsbild kannst du nicht wählen."
+      "a": "STL übernimmt das Modell wie in der Ansicht, also in seiner Pose ohne Animation. Ein anderes Animationsbild können Sie nicht wählen."
     }
   ],
   "related": [

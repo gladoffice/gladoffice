@@ -61,8 +61,8 @@
     {
       "h2": "Cara GladOffice menangani DOCX",
       "paragraphs": [
-        "Aplikasi Dokumen membaca dan menulis DOCX di browsermu. Saat menyimpan, bagian yang tidak kamu ubah ditulis kembali apa adanya; setiap penyimpanan diakhiri dengan perbaikan agar berkas tetap valid untuk Office.",
-        "DOCX dengan kata sandi pembuka didekripsi di browser setelah kamu memasukkan kata sandi, dan tetap memakai kata sandi saat disimpan."
+        "Aplikasi Dokumen membaca dan menulis DOCX di browser Anda. Saat menyimpan, bagian yang tidak Anda ubah ditulis kembali apa adanya; setiap penyimpanan diakhiri dengan perbaikan agar berkas tetap valid untuk Office.",
+        "DOCX dengan kata sandi pembuka didekripsi di browser setelah Anda memasukkan kata sandi, dan tetap memakai kata sandi saat disimpan."
       ]
     }
   ],
@@ -128,7 +128,7 @@
       "a": "Tidak. Word menyimpan dokumen bermakro sebagai DOCM dan tidak menjalankan makro dari berkas berekstensi DOCX. GladOffice tidak pernah menjalankan makro dalam berkas Word apa pun; menyimpan DOCM sebagai DOCX menghapusnya."
     },
     {
-      "q": "Mengapa DOCX-ku terlihat berbeda di komputer lain?",
+      "q": "Mengapa DOCX saya terlihat berbeda di komputer lain?",
       "a": "Biasanya font yang disebut dokumen tidak terpasang di sana dan digantikan font lain. Aplikasi Dokumen memberi tahu font yang hilang dan memakai pengganti berlebar sama untuk font Office umum."
     }
   ],

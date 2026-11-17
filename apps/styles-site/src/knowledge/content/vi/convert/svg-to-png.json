@@ -11,15 +11,15 @@
   "steps": [
     {
       "title": "Mở SVG",
-      "text": "Nhấn **Mở Ảnh** trên trang này, rồi chọn Tệp › Mở… và chọn tệp `.svg`. Theo mặc định, SVG mở trong trình chỉnh sửa SVG vectơ để chỉnh sửa dưới dạng hình vẽ."
+      "text": "Nhấn **Mở Hình ảnh** trên trang này, rồi chọn Tệp › Mở… và chọn tệp `.svg`. Theo mặc định, SVG mở trong trình chỉnh sửa Vector SVG để chỉnh sửa dưới dạng hình vẽ."
     },
     {
-      "title": "Chuyển sang ứng dụng Ảnh",
+      "title": "Chuyển sang ứng dụng Hình ảnh",
       "text": "Chọn Tệp › Mở bằng › Ảnh. Hình vẽ được kết xuất thành ảnh, và GladOffice ghi nhớ lựa chọn này cho tệp SVG."
     },
     {
-      "title": "Lưu thành PNG",
-      "text": "Chọn Tệp › Lưu hoặc Tệp › Lưu thành… với **Ảnh PNG (.png)**. SVG mở trong ứng dụng Ảnh được lưu thành PNG, cùng tên với phần mở rộng `.png`."
+      "title": "Lưu dưới dạng PNG",
+      "text": "Chọn Tệp › Lưu hoặc Tệp › Lưu dưới dạng… với **Hình ảnh PNG (.png)**. SVG mở trong ứng dụng Hình ảnh được lưu thành PNG, cùng tên với phần mở rộng `.png`."
     }
   ],
   "kept": [
@@ -38,7 +38,7 @@
       "text": "PNG được tạo từ pixel. Ảnh sắc nét ở kích thước gốc và nhòe khi phóng lớn, khác SVG."
     },
     {
-      "text": "SVG không khai báo kích thước có thể xuất ra ở kích thước trình duyệt chọn; ứng dụng Ảnh dùng 512 pixel nếu trình duyệt không cung cấp."
+      "text": "SVG không khai báo kích thước có thể xuất ra ở kích thước trình duyệt chọn; ứng dụng Hình ảnh dùng 512 pixel nếu trình duyệt không cung cấp."
     },
     {
       "text": "Không giữ hoạt hình và phần tương tác của SVG; bạn nhận một ảnh tĩnh."
@@ -54,7 +54,7 @@
     {
       "h2": "Tạo PNG lớn hơn",
       "paragraphs": [
-        "PNG lớn đúng bằng chiều rộng và chiều cao ghi trong SVG. Để có ảnh lớn hơn mà vẫn sắc nét, trước tiên đổi hai giá trị đó trong ứng dụng Mã & Văn bản (giữ nguyên `viewBox`), lưu rồi mở SVG bằng ứng dụng Ảnh."
+        "PNG lớn đúng bằng chiều rộng và chiều cao ghi trong SVG. Để có ảnh lớn hơn mà vẫn sắc nét, trước tiên đổi hai giá trị đó trong ứng dụng Mã và văn bản (giữ nguyên `viewBox`), lưu rồi mở SVG bằng ứng dụng Hình ảnh."
       ]
     }
   ],

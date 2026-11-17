@@ -1,8 +1,8 @@
 {
   "title": "IPYNB do PDF zdarma, bez Jupyteru a LaTeXu | GladOffice",
-  "description": "Ulož zápisník Jupyter jako PDF v prohlížeči: text, kód, textový výstup a grafy PNG či JPEG na stránkách A4. Bez LaTeXu, Pythonu a nahrávání.",
+  "description": "Uložte zápisník Jupyter jako PDF v prohlížeči: text, kód, textový výstup a grafy PNG či JPEG na stránkách A4. Bez LaTeXu, Pythonu a nahrávání.",
   "h1": "Převod IPYNB na PDF",
-  "lead": "Ulož zápisník Jupyter jako PDF pro tisk nebo odeslání. Nepotřebuješ Jupyter, Python ani LaTeX.",
+  "lead": "Uložte zápisník Jupyter jako PDF pro tisk nebo odeslání. Nepotřebujete Jupyter, Python ani LaTeX.",
   "app": "notebook",
   "why": {
     "h2": "Proč převést zápisník do PDF",
@@ -10,15 +10,15 @@
   },
   "steps": [
     {
-      "title": "Vyber zápisník",
-      "text": "Na této stránce stiskni **Otevřít Zápisník** a vyber soubor `.ipynb`, nebo ho přetáhni do okna GladOffice."
+      "title": "Vyberte zápisník",
+      "text": "Na této stránce stiskněte **Otevřít Zápisník** a vyberte soubor `.ipynb`, nebo ho přetáhněte do okna GladOffice."
     },
     {
-      "title": "Ulož jako PDF",
-      "text": "Zvol Soubor › Uložit jako a v seznamu Uložit jako typ vyber **Dokument PDF (.pdf)**."
+      "title": "Uložte jako PDF",
+      "text": "Zvolte Soubor › Uložit jako… a v seznamu Uložit jako typ vyberte **Dokument PDF (.pdf)**."
     },
     {
-      "title": "Vyber místo uložení",
+      "title": "Vyberte místo uložení",
       "text": "PDF dostane název zápisníku a název souboru zápisníku se stane názvem dokumentu PDF."
     }
   ],
@@ -60,7 +60,7 @@
     {
       "h2": "Kdy je lepší cesta přes HTML",
       "paragraphs": [
-        "PDF obsahuje textové rozvržení zápisníku. Pokud potřebuješ formátovaný Markdown, zvýrazněný kód a datové tabulky, ulož zápisník raději jako [HTML](convert/ipynb-to-html). Potom stránku otevři v prohlížeči a vytiskni ji odtud do PDF."
+        "PDF obsahuje textové rozvržení zápisníku. Pokud potřebujete formátovaný Markdown, zvýrazněný kód a datové tabulky, uložte zápisník raději jako [HTML](convert/ipynb-to-html). Potom stránku otevřete v prohlížeči a vytiskněte ji odtud do PDF."
       ]
     }
   ],

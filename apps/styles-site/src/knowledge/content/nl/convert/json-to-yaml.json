@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Open je JSON-bestand",
-      "text": "Druk op **Code & tekst openen** op deze pagina, kies Bestand › Openen… en selecteer het `.json`-bestand, of sleep het naar het venster."
+      "text": "Druk op **Code en tekst openen** op deze pagina, kies Bestand › Openen… en selecteer het `.json`-bestand, of sleep het naar het venster."
     },
     {
       "title": "Opslaan als YAML",
@@ -57,7 +57,7 @@
     {
       "h2": "Opmerkingen",
       "paragraphs": [
-        "JSON heeft geen opmerkingen, dus de YAML heeft die aanvankelijk ook niet. Je kunt meteen na de omzetting `#`-opmerkingen toevoegen in de app Code & tekst.",
+        "JSON heeft geen opmerkingen, dus de YAML heeft die aanvankelijk ook niet. Je kunt meteen na de omzetting `#`-opmerkingen toevoegen in de app Code en tekst.",
         "Een JSON-bestand dat al opmerkingen bevat, zoals sommige editorinstellingen, is geen geldige JSON en wordt niet omgezet. Verwijder eerst de opmerkingen."
       ]
     }

@@ -1,21 +1,21 @@
 {
   "title": "HTML kostenlos in Word DOCX umwandeln | GladOffice",
-  "description": "Wandle HTML-Seiten oder Berichte im Browser in bearbeitbares Word um. Überschriften, Tabellen und Listen werden Word-Inhalt. Ohne Upload oder Nachladen.",
+  "description": "Wandeln Sie HTML-Seiten oder Berichte im Browser in bearbeitbares Word um. Überschriften, Tabellen und Listen werden Word-Inhalt. Ohne Upload oder Nachladen.",
   "h1": "HTML in DOCX umwandeln",
-  "lead": "Wandle eine gespeicherte Webseite oder einen HTML-Bericht in ein bearbeitbares Word-Dokument um.",
+  "lead": "Wandeln Sie eine gespeicherte Webseite oder einen HTML-Bericht in ein bearbeitbares Word-Dokument um.",
   "app": "text",
   "why": {
     "h2": "Warum HTML in DOCX umwandeln",
-    "text": "Berichte, Rechnungen und KI-Antworten liegen oft als HTML vor. Zum Bearbeiten oder Kommentieren in Word oder Weitergeben an Word-Nutzer brauchst du DOCX."
+    "text": "Berichte, Rechnungen und KI-Antworten liegen oft als HTML vor. Zum Bearbeiten oder Kommentieren in Word oder Weitergeben an Word-Nutzer brauchen Sie DOCX."
   },
   "steps": [
     {
       "title": ".html-Datei öffnen",
-      "text": "Klicke hier auf **Code & Text öffnen**, wähle Datei › Öffnen… oder ziehe `.html` oder `.htm` auf das Fenster. Code & Text zeigt Quelltext und Vorschau."
+      "text": "Klicken Sie hier auf **Code & Text öffnen**, wählen Sie Datei › Öffnen… oder ziehen Sie `.html` oder `.htm` auf das Fenster. Code & Text zeigt Quelltext und Vorschau."
     },
     {
       "title": "Als Word exportieren",
-      "text": "Wähle Datei › Als Word exportieren… und den Speicherort für `.docx`."
+      "text": "Wählen Sie Datei › Als Word exportieren… und den Speicherort für `.docx`."
     }
   ],
   "kept": [
@@ -50,14 +50,14 @@
     {
       "h2": "Die Seite als Dokument bearbeiten",
       "paragraphs": [
-        "Du kannst die Datei auch mit Datei › Öffnen mit › Dokument öffnen. Die [Dokument-App](apps/doc) liest die Textstruktur mit Überschriften, Listen, Tabellen und Links; Stile, Skripte und verknüpfte Bilder entfallen. Tabellen mit verbundenen Zellen lassen sich so nicht öffnen; nutze dafür Als Word exportieren."
+        "Sie können die Datei auch mit Datei › Öffnen mit › Dokument öffnen. Die [Dokument-App](apps/doc) liest die Textstruktur mit Überschriften, Listen, Tabellen und Links; Stile, Skripte und verknüpfte Bilder entfallen. Tabellen mit verbundenen Zellen lassen sich so nicht öffnen; nutzen Sie dafür Als Word exportieren."
       ]
     }
   ],
   "faq": [
     {
       "q": "Kann ich eine Seite direkt aus einer Website umwandeln?",
-      "a": "Nein. Speichere sie zuerst im Browser als HTML-Datei und öffne diese in Code & Text. GladOffice ruft keine Seiten aus dem Internet ab."
+      "a": "Nein. Speichern Sie sie zuerst im Browser als HTML-Datei und öffnen Sie diese in Code & Text. GladOffice ruft keine Seiten aus dem Internet ab."
     }
   ],
   "related": [

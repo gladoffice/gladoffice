@@ -15,7 +15,7 @@
     },
     {
       "title": "Salve como Texto OpenDocument",
-      "text": "Escolha Arquivo › Salvar como…. Em **Tipo**, selecione Texto OpenDocument (.odt). A caixa de diálogo informa que o conversor de documentos grava esse formato."
+      "text": "Escolha Arquivo › Salvar Como… e, em **Salvar como tipo**, selecione Texto OpenDocument (.odt). A caixa de diálogo informa que o conversor de documentos grava esse formato."
     },
     {
       "title": "Escolha onde salvar",
@@ -35,7 +35,7 @@
   ],
   "changes": [
     {
-      "text": "Parte da formatação pode mudar, como informa a caixa de diálogo Salvar como, e o conversor ainda não lista o que não foi preservado."
+      "text": "Parte da formatação pode mudar, como informa a caixa de diálogo Salvar Como, e o conversor ainda não lista o que não foi preservado."
     },
     {
       "text": "Um arquivo Word com senha de abertura é salvo como ODT sem senha, e o app informa isso."
@@ -44,14 +44,14 @@
       "text": "Macros em um DOCM não são gravadas no ODT."
     },
     {
-      "text": "O histórico de desfazer e a conversa com IA da aba terminam no Salvar como, pois a aba reabre no novo arquivo."
+      "text": "O histórico de desfazer e a conversa com IA da aba terminam no Salvar Como, pois a aba reabre no novo arquivo."
     }
   ],
   "sections": [
     {
       "h2": "Quando Texto OpenDocument não aparece",
       "paragraphs": [
-        "Salvar como só lista ODT, DOC e RTF quando o conversor de documentos pode rodar na página. Se não aparecerem na lista, o conversor não faz parte desta cópia do GladOffice ou não pode rodar neste navegador; DOCX, os formatos de texto e a exportação PDF continuam funcionando."
+        "Salvar Como só lista ODT, DOC e RTF quando o conversor de documentos pode rodar na página. Se não aparecerem na lista, o conversor não faz parte desta cópia do GladOffice ou não pode rodar neste navegador; DOCX, os formatos de texto e a exportação PDF continuam funcionando."
       ]
     }
   ],

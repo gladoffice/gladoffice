@@ -1,6 +1,6 @@
 {
   "title": "Ubah MP4 ke GIF gratis di browser, tanpa unggahan | GladOffice",
-  "description": "Buat GIF animasi dari sebagian video MP4 di perangkatmu. Lebar hingga 480 px pada 15 bingkai per detik, berulang. Gratis, tanpa unggahan atau tanda air.",
+  "description": "Buat GIF animasi dari sebagian video MP4 di perangkat Anda. Lebar hingga 480 px pada 15 bingkai per detik, berulang. Gratis, tanpa unggahan atau tanda air.",
   "h1": "Ubah MP4 ke GIF",
   "lead": "Pilih beberapa detik video dan jadikan GIF berulang untuk percakapan, dokumen, atau laporan bug.",
   "app": "video",
@@ -10,20 +10,20 @@
   },
   "steps": [
     {
-      "title": "Buka video kamu",
+      "title": "Buka video Anda",
       "text": "Tekan **Buka Video** di halaman ini dan pilih berkas `.mp4`."
     },
     {
       "title": "Temukan momennya",
-      "text": "Putar video, atau pakai **Bingkai sebelumnya** dan **Bingkai berikutnya** untuk berhenti persis di awal klip yang diinginkan."
+      "text": "Putar video, atau pakai **Frame sebelumnya** dan **Frame berikutnya** untuk berhenti persis di awal klip yang diinginkan."
     },
     {
       "title": "Tandai bagian",
-      "text": "Tekan **Atur awal**, pindah ke akhir klip, lalu tekan **Atur akhir**. Bagian itu terlihat pada garis waktu."
+      "text": "Tekan **Tetapkan awal**, pindah ke akhir klip, lalu tekan **Tetapkan akhir**. Bagian itu terlihat pada garis waktu."
     },
     {
       "title": "Simpan sebagai GIF",
-      "text": "Pilih Berkas › Simpan Sebagai, pilih **GIF Animasi (.gif)** pada Simpan sebagai tipe, lalu pilih lokasi penyimpanan."
+      "text": "Pilih File › Simpan Sebagai…, pilih **GIF Animasi (.gif)** pada Simpan sebagai jenis, lalu pilih lokasi penyimpanan."
     }
   ],
   "kept": [
@@ -64,7 +64,7 @@
     {
       "h2": "Hanya memerlukan satu bingkai diam?",
       "paragraphs": [
-        "Tekan **Simpan bingkai sebagai PNG** untuk menyimpan bingkai di layar pada ukuran penuh video, atau buka di [aplikasi Gambar](apps/image) untuk memotong atau menyimpan sebagai JPG."
+        "Tekan **Simpan frame sebagai PNG** untuk menyimpan bingkai di layar pada ukuran penuh video, atau buka di [aplikasi Gambar](apps/image) untuk memotong atau menyimpan sebagai JPG."
       ]
     }
   ],

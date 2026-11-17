@@ -37,7 +37,7 @@
       "h2": "Cara GladOffice membuka PPT",
       "paragraphs": [
         "[Aplikasi Presentasi](apps/slides) membuka PPT melalui konverter dokumen kantor, versi LibreOffice untuk browser yang disajikan situs GladOffice. Konverter diunduh sekali, sekitar 35 MB, saat pertama membuka berkas tersebut; progres ditampilkan dengan tombol Batal.",
-        "Jika konverter juga dapat menulis PPT pada perangkatmu, presentasi tetap PPT: tab bernama `.ppt` dan Simpan menulis `.ppt` kembali. Jika tidak, berkas dibuka sebagai salinan `.pptx` baru tanpa mengubah aslinya."
+        "Jika konverter juga dapat menulis PPT pada perangkat Anda, presentasi tetap PPT: tab bernama `.ppt` dan Simpan menulis `.ppt` kembali. Jika tidak, berkas dibuka sebagai salinan `.pptx` baru tanpa mengubah aslinya."
       ]
     },
     {
@@ -55,7 +55,7 @@
   "apps": [
     {
       "app": "slides",
-      "text": "Membuka dan mengedit presentasi melalui konverter dokumen kantor, lalu menyimpan sebagai PPT, atau PPTX dan ODP melalui Berkas › Simpan Sebagai."
+      "text": "Membuka dan mengedit presentasi melalui konverter dokumen kantor, lalu menyimpan sebagai PPT, atau PPTX dan ODP melalui File › Simpan Sebagai…."
     }
   ],
   "compare": {

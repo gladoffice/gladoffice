@@ -19,7 +19,7 @@
     },
     {
       "title": "Esporta come PDF",
-      "text": "Scegli File › Esporta progetto, seleziona **PDF** e premi **Esporta**."
+      "text": "Scegli File › Esporta design, seleziona **PDF** e premi **Esporta**."
     }
   ],
   "kept": [
@@ -61,7 +61,7 @@
   "faq": [
     {
       "q": "Posso convertire più PPT in un unico PDF?",
-      "a": "Sì. Nell'[app PDF](apps/pdf), scegli Home › Crea › Combina file e aggiungi le presentazioni; PPT è tra i tipi accettati."
+      "a": "Sì. Nell'[app PDF](apps/pdf), scegli Home › Crea › Combina e aggiungi le presentazioni; PPT è tra i tipi accettati."
     }
   ]
 }

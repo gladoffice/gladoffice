@@ -1,8 +1,8 @@
 {
   "title": "PowerPoint na animovaný GIF zdarma, bez nahrávání | GladOffice",
-  "description": "Převeď snímky PPTX na animovaný GIF ve smyčce v prohlížeči, s animacemi a přechody. Zvol velikost a snímkovou frekvenci. Zdarma, bez nahrávání a účtu.",
+  "description": "Převeďte snímky PPTX na animovaný GIF ve smyčce v prohlížeči, s animacemi a přechody. Zvolte velikost a snímkovou frekvenci. Zdarma, bez nahrávání a účtu.",
   "h1": "Převést PowerPoint na animovaný GIF",
-  "lead": "Vytvoř GIF snímků ve smyčce s jejich animacemi, který hraje všude, kam lze vložit obrázek.",
+  "lead": "Vytvořte GIF snímků ve smyčce s jejich animacemi, který hraje všude, kam lze vložit obrázek.",
   "app": "slides",
   "why": {
     "h2": "Proč vytvořit GIF ze snímků",
@@ -10,16 +10,16 @@
   },
   "steps": [
     {
-      "title": "Otevři prezentaci",
-      "text": "Na této stránce stiskni **Otevřít Prezentaci**, zvol Soubor › Otevřít a vyber prezentaci. Pro krátký GIF přejdi na jeden snímek nebo skryj snímky, které nepotřebuješ."
+      "title": "Otevřete prezentaci",
+      "text": "Na této stránce stiskněte **Otevřít Prezentaci**, zvolte Soubor › Otevřít… a vyberte prezentaci. Pro krátký GIF přejděte na jeden snímek nebo skryjte snímky, které nepotřebujete."
     },
     {
-      "title": "Vyber Animovaný GIF",
-      "text": "Zvol Soubor › Exportovat návrh a vyber **Animovaný GIF**. Zvol rozlišení 360, 480 nebo 720, 10 nebo 15 fps, počet sekund na snímek a Stránky."
+      "title": "Vyberte Animovaný GIF",
+      "text": "Zvolte Soubor › Exportovat návrh a vyberte **Animovaný GIF**. Zvolte rozlišení 360, 480 nebo 720, 10 nebo 15 fps, počet sekund na snímek a Stránky."
     },
     {
-      "title": "Exportuj",
-      "text": "Stiskni **Exportovat** a vyber, kam uložit `.gif`."
+      "title": "Exportujte",
+      "text": "Stiskněte **Exportovat** a vyberte, kam uložit `.gif`."
     }
   ],
   "kept": [
@@ -56,7 +56,7 @@
   "faq": [
     {
       "q": "Jak udržím GIF malý?",
-      "a": "Použij 360 nebo 480 a 10 fps, exportuj jen potřebné snímky a nastav krátkou dobu na snímek."
+      "a": "Použijte 360 nebo 480 a 10 fps, exportujte jen potřebné snímky a nastavte krátkou dobu na snímek."
     }
   ]
 }

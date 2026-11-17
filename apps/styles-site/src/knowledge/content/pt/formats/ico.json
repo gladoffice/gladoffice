@@ -37,8 +37,8 @@
     {
       "h2": "O que o app Imagem faz com ICO",
       "paragraphs": [
-        "O app Imagem abre ICO com o decodificador do navegador. Um ícone com vários tamanhos abre como uma imagem: o tamanho escolhido pelo navegador. Você pode editar, e Arquivo › Salvar como com **Imagem PNG (.png)** gera um PNG com transparência.",
-        "Salvar como **Ícone do Windows (.ico)** cria ICO de qualquer imagem: quatro imagens PNG em 16, 32, 48 e 256 px, cada uma redimensionada para caber no quadrado, com o restante transparente. Arquivo › Salvar de um ícone aberto grava da mesma forma."
+        "O app Imagem abre ICO com o decodificador do navegador. Um ícone com vários tamanhos abre como uma imagem: o tamanho escolhido pelo navegador. Você pode editar, e Arquivo › Salvar Como… com **Imagem PNG (.png)** gera um PNG com transparência.",
+        "Salvar Como **Ícone do Windows (.ico)** cria ICO de qualquer imagem: quatro imagens PNG em 16, 32, 48 e 256 px, cada uma redimensionada para caber no quadrado, com o restante transparente. Arquivo › Salvar de um ícone aberto grava da mesma forma."
       ]
     }
   ],

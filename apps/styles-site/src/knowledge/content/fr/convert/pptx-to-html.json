@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Ouvrez votre présentation",
-      "text": "Appuyez sur **Ouvrir Présentation** sur cette page, puis choisissez Fichier › Ouvrir et sélectionnez le fichier."
+      "text": "Appuyez sur **Ouvrir Présentation** sur cette page, puis choisissez Fichier › Ouvrir… et sélectionnez le fichier."
     },
     {
       "title": "Choisissez HTML",
-      "text": "Choisissez Fichier › Exporter la création, puis **HTML** (Présentation avec animations). **Fichier HTML unique** est sélectionné ; choisissez **Dossier de site (.zip)** pour des fichiers séparés."
+      "text": "Choisissez Fichier › Exporter le design, puis **HTML** (Présentation avec animations). **Fichier HTML unique** est sélectionné ; choisissez **Dossier du site web (.zip)** pour des fichiers séparés."
     },
     {
       "title": "Exportez",

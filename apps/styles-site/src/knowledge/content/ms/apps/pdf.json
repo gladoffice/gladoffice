@@ -35,7 +35,7 @@
     {
       "glyph": "combine",
       "title": "Gabung dan pisah",
-      "text": "**Gabungkan fail** membuat satu PDF daripada PDF, imej (termasuk HEIC, AVIF, TIFF dan PSD), Word, Excel, PowerPoint, HTML dan Markdown mengikut urutan pilihan anda. **Pisah** membahagikan PDF kepada beberapa fail; **Ekstrak** menyimpan halaman terpilih sebagai fail baharu."
+      "text": "**Gabung fail** membuat satu PDF daripada PDF, imej (termasuk HEIC, AVIF, TIFF dan PSD), Word, Excel, PowerPoint, HTML dan Markdown mengikut urutan pilihan anda. **Pisah** membahagikan PDF kepada beberapa fail; **Ekstrak** menyimpan halaman terpilih sebagai fail baharu."
     },
     {
       "glyph": "layout-grid",
@@ -54,13 +54,13 @@
     },
     {
       "glyph": "shield-check",
-      "title": "Lindungi dan redaksi",
+      "title": "Lindungi dan pemadaman kandungan",
       "text": "Tetapkan atau buang kata laluan, buang teks atau kawasan sensitif secara kekal, dan bersihkan metadata tersembunyi sebelum berkongsi."
     },
     {
       "glyph": "minimize-2",
       "title": "Kecilkan fail",
-      "text": "**Mampatkan** mengecilkan PDF untuk e-mel. **Kelompok** menggunakan alat halaman pada banyak PDF serentak."
+      "text": "**Mampat** mengecilkan PDF untuk e-mel. **Kelompok** menggunakan alat halaman pada banyak PDF serentak."
     },
     {
       "glyph": "text-cursor-input",
@@ -81,11 +81,11 @@
   "faq": [
     {
       "q": "Bolehkah ia mengedit PDF imbasan?",
-      "a": "Imbasan ialah imej halaman, jadi pada mulanya tiada teks untuk diedit. GladOffice mengesan PDF imbasan dan menawarkan **Kenali teks**, yang menambah lapisan teks boleh dicari dan disalin. Apabila anda menukar PDF imbasan kepada Word atau PowerPoint, teks dikenal pasti secara automatik."
+      "a": "Imbasan ialah imej halaman, jadi pada mulanya tiada teks untuk diedit. GladOffice mengesan PDF imbasan dan menawarkan **Kenal pasti teks**, yang menambah lapisan teks boleh dicari dan disalin. Apabila anda menukar PDF imbasan kepada Word atau PowerPoint, teks dikenal pasti secara automatik."
     },
     {
-      "q": "Adakah redaksi selamat?",
-      "a": "Ya. Redaksi membuang teks dan imej di bawah kotak hitam daripada fail itu sendiri, bukan sekadar menutupinya. Anda boleh menyemak dengan mencari perkataan yang dibuang dalam PDF tersimpan."
+      "q": "Adakah pemadaman kandungan selamat?",
+      "a": "Ya. Pemadaman kandungan membuang teks dan imej di bawah kotak hitam daripada fail itu sendiri, bukan sekadar menutupinya. Anda boleh menyemak dengan mencari perkataan yang dibuang dalam PDF tersimpan."
     },
     {
       "q": "Adakah ia membuka PDF dilindungi kata laluan?",

@@ -3,7 +3,7 @@
   "description": "XML menyimpan data dan dokumen dalam tag bersarang. Buka .xml dengan sorotan di browser dan ubah ke JSON atau YAML. Gratis, tanpa unggahan atau akun.",
   "h1": "XML",
   "name": "Extensible Markup Language",
-  "lead": "XML menandai data dengan tag yang kamu beri nama sendiri, seperti `<book>` atau `<price>`. Elemen bersarang satu sama lain dan bisa memuat atribut.",
+  "lead": "XML menandai data dengan tag yang Anda beri nama sendiri, seperti `<book>` atau `<price>`. Elemen bersarang satu sama lain dan bisa memuat atribut.",
   "facts": [
     {
       "label": "Ekstensi",
@@ -38,10 +38,10 @@
       "h2": "Yang dilakukan Kode & Teks dengan XML",
       "list": [
         {
-          "text": "Menyorot tag, atribut, dan komentar, serta menutup tanda kurung saat kamu mengetik."
+          "text": "Menyorot tag, atribut, dan komentar, serta menutup tanda kurung saat Anda mengetik."
         },
         {
-          "text": "Berkas › Simpan Sebagai… mengubah berkas menjadi JSON atau YAML. Setiap elemen menjadi objek, atribut menjadi kunci `@name`, teks menjadi `#text`, dan elemen berulang menjadi daftar. Elemen yang hanya berisi teks menjadi string."
+          "text": "File › Simpan Sebagai… mengubah berkas menjadi JSON atau YAML. Setiap elemen menjadi objek, atribut menjadi kunci `@name`, teks menjadi `#text`, dan elemen berulang menjadi daftar. Elemen yang hanya berisi teks menjadi string."
         },
         {
           "text": "Komentar dan instruksi pemrosesan tidak dipertahankan dalam konversi. Berkas yang tidak tersusun dengan benar tidak dikonversi, dan baris status menjelaskan alasannya."
@@ -110,7 +110,7 @@
   "faq": [
     {
       "q": "Bisakah saya membuka berkas SVG atau MusicXML di sini?",
-      "a": "SVG dibuka di Kode & Teks dengan pratinjau gambar. Partitur `.musicxml` dibuka di [aplikasi Musik & Partitur](apps/music)."
+      "a": "SVG dibuka di Kode & Teks dengan pratinjau gambar. Partitur `.musicxml` dibuka di [aplikasi Musik & partitur](apps/music)."
     }
   ]
 }

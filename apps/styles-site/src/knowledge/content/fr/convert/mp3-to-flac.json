@@ -15,7 +15,7 @@
     },
     {
       "title": "Enregistrez au format FLAC",
-      "text": "Choisissez Fichier › Enregistrer sous, sélectionnez **Audio FLAC, 16 bits (.flac)** dans Type, puis enregistrez."
+      "text": "Choisissez Fichier › Enregistrer sous…, sélectionnez **Audio FLAC, 16 bits (.flac)** dans Type de fichier, puis enregistrez."
     }
   ],
   "kept": [

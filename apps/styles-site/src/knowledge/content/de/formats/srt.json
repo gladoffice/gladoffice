@@ -1,6 +1,6 @@
 {
   "title": "SRT-Datei: Untertitel verstehen und bearbeiten | GladOffice",
-  "description": ".srt enthält nummerierte Videountertitel mit Start- und Endzeit. Bearbeite Text und Zeiten im Browser und wandle SRT für das Web in WebVTT um.",
+  "description": ".srt enthält nummerierte Videountertitel mit Start- und Endzeit. Bearbeiten Sie Text und Zeiten im Browser und wandeln Sie SRT für das Web in WebVTT um.",
   "h1": "SRT",
   "name": "SubRip-Untertitel",
   "lead": "SRT ist das verbreitetste Untertitelformat. Jeder Untertitel hat eine Nummer, Start- und Endzeit sowie eine oder mehrere Textzeilen.",
@@ -34,10 +34,10 @@
       "h2": "Was Code & Text mit SRT macht",
       "list": [
         {
-          "text": "Öffnet die Datei als reinen Text, damit du Tippfehler korrigieren, Zeiten ändern oder Zeilen teilen kannst. Suchen und Ersetzen mit regulären Ausdrücken hilft bei vielen Untertiteln zugleich."
+          "text": "Öffnet die Datei als reinen Text, damit Sie Tippfehler korrigieren, Zeiten ändern oder Zeilen teilen können. Suchen und Ersetzen mit regulären Ausdrücken hilft bei vielen Untertiteln zugleich."
         },
         {
-          "text": "Liest UTF-8, UTF-16 und ältere Kodierungen wie GBK, Big5 oder Windows-1252, die ältere Untertiteldateien oft verwenden, und speichert standardmäßig als UTF-8."
+          "text": "Liest UTF-8, UTF-16 und ältere Codierungen wie GBK, Big5 oder Windows-1252, die ältere Untertiteldateien oft verwenden, und speichert standardmäßig als UTF-8."
         },
         {
           "text": "Datei › Speichern unter… › WebVTT-Untertitel (.vtt) wandelt die Datei um. Zeitangaben erhalten einen `.` vor den Millisekunden, Untertitelnummern entfallen, und `<i>`, `<b>` und `<u>` bleiben. Andere Tags wie `<font>` werden entfernt."
@@ -48,7 +48,7 @@
       "h2": "Einschränkungen",
       "list": [
         {
-          "text": "Es gibt keine Zeitleiste oder Videovorschau: Du bearbeitest Zeiten als Text."
+          "text": "Es gibt keine Zeitleiste oder Videovorschau: Sie bearbeiten Zeiten als Text."
         },
         {
           "text": "Die [App Video](apps/video) zeigt Untertiteldateien nicht über einem Video an."
@@ -91,11 +91,11 @@
   "faq": [
     {
       "q": "Warum zeigen meine Untertitel seltsame Zeichen?",
-      "a": "Die Datei wurde vermutlich in einer älteren regionalen Kodierung gespeichert. Klicke auf die Kodierung in der Statusleiste, wähle Mit Kodierung erneut öffnen und die richtige Kodierung. Speichere dann; die Datei wird als UTF-8 geschrieben."
+      "a": "Die Datei wurde vermutlich in einer älteren regionalen Codierung gespeichert. Klicken Sie auf die Codierung in der Statusleiste, wählen Sie Mit Codierung erneut öffnen und die richtige Codierung. Speichern Sie dann; die Datei wird als UTF-8 geschrieben."
     },
     {
       "q": "Kann ich alle Untertitelzeiten zugleich verschieben?",
-      "a": "Nein, es gibt keinen Befehl zum Verschieben oder Strecken der Zeiten. Du kannst Zeiten einzeln oder mit Suchen und Ersetzen ändern."
+      "a": "Nein, es gibt keinen Befehl zum Verschieben oder Strecken der Zeiten. Sie können Zeiten einzeln oder mit Suchen und Ersetzen ändern."
     }
   ],
   "related": [

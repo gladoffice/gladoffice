@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Abra seu design",
-      "text": "Pressione **Abrir Site e app** nesta página, escolha Arquivo › Abrir e selecione o arquivo `.glad`. Confira outras larguras com o seletor Computador, Tablet e Celular na barra superior."
+      "text": "Pressione **Abrir Site e aplicativo** nesta página, escolha Arquivo › Abrir… e selecione o arquivo `.glad`. Confira outras larguras com o seletor Computador, Tablet e Celular na barra superior."
     },
     {
       "title": "Escolha HTML",
-      "text": "Pressione **Exportar** e selecione **HTML**. Escolha **Pasta de site (.zip)**, o padrão para sites e apps, ou **Arquivo HTML único**."
+      "text": "Pressione **Exportar** e selecione **HTML**. Escolha **Pasta do site (.zip)**, o padrão para sites e apps, ou **Arquivo HTML único**."
     },
     {
       "title": "Exporte",

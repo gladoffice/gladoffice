@@ -1,8 +1,8 @@
 {
   "title": "TOML kostenlos im Browser in JSON umwandeln | GladOffice",
-  "description": "Wandle TOML wie pyproject.toml oder Cargo.toml in JSON um. Kostenlos, ohne Upload. Was mit Tabellen, Datumswerten, Gleitkommazahlen und Kommentaren passiert.",
+  "description": "TOML wie pyproject.toml oder Cargo.toml in JSON umwandeln. Kostenlos, ohne Upload. Was mit Tabellen, Datumswerten, Gleitkommazahlen und Kommentaren passiert.",
   "h1": "TOML in JSON umwandeln",
-  "lead": "Wandle eine TOML-Einstellungsdatei in JSON für ein Skript, eine API oder ein Werkzeug um, das JSON liest. Tabellen werden zu verschachtelten Objekten.",
+  "lead": "Wandeln Sie eine TOML-Einstellungsdatei in JSON für ein Skript, eine API oder ein Werkzeug um, das JSON liest. Tabellen werden zu verschachtelten Objekten.",
   "app": "text",
   "why": {
     "h2": "Warum TOML in JSON umwandeln?",
@@ -10,16 +10,16 @@
   },
   "steps": [
     {
-      "title": "Deine TOML-Datei öffnen",
-      "text": "Drücke auf dieser Seite **Code & Text öffnen**, wähle Datei › Öffnen… und die `.toml`-Datei, oder ziehe sie in das Fenster."
+      "title": "Ihre TOML-Datei öffnen",
+      "text": "Drücken Sie auf dieser Seite **Code & Text öffnen**, wählen Sie Datei › Öffnen… und die `.toml`-Datei, oder ziehen Sie sie in das Fenster."
     },
     {
       "title": "Als JSON speichern",
-      "text": "Wähle Datei › Speichern unter… und dann **JSON (.json)** in der Liste Dateityp."
+      "text": "Wählen Sie Datei › Speichern unter… und dann **JSON (.json)** in der Liste Dateityp."
     },
     {
       "title": "Den Speicherort wählen",
-      "text": "Die JSON wird als neue Datei geschrieben; der Tab bleibt bei deiner TOML."
+      "text": "Die JSON wird als neue Datei geschrieben; der Tab bleibt bei Ihrer TOML."
     }
   ],
   "kept": [

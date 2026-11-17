@@ -1,6 +1,6 @@
 {
   "title": "Soubor XLSB: binární sešit Excel a jeho otevření | GladOffice",
-  "description": "XLSB je binární formát sešitů Excel pro velké a rychlé soubory. Otevři .xlsb zdarma v prohlížeči jako novou kopii XLSX s hodnotami a vzorci.",
+  "description": "XLSB je binární formát sešitů Excel pro velké a rychlé soubory. Otevřete .xlsb zdarma v prohlížeči jako novou kopii XLSX s hodnotami a vzorci.",
   "h1": "XLSB",
   "name": "Binární sešit Excel",
   "lead": "XLSB je formát sešitů Excel 2007 a novějších, který ukládá listy jako binární záznamy místo XML. V Excelu se otevírá a ukládá rychleji, zejména u velkých souborů.",
@@ -31,7 +31,7 @@
       "h2": "Co je soubor XLSB",
       "paragraphs": [
         "XLSB používá stejný balíček ZIP jako [XLSX](formats/xlsx), ale listy, sdílené řetězce a styly jsou binární záznamy (BIFF12) místo XML. Soubory bývají menší a Excel je čte rychleji. Může obsahovat makra.",
-        "XLSB čte méně programů než XLSX. Používej ho pro velké sešity, které zůstávají v Excelu; pro sdílení použij XLSX."
+        "XLSB čte méně programů než XLSX. Používejte ho pro velké sešity, které zůstávají v Excelu; pro sdílení použijte XLSX."
       ]
     },
     {

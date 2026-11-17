@@ -10,12 +10,12 @@
   },
   "steps": [
     {
-      "title": "Buka presentasimu",
-      "text": "Tekan **Buka Presentasi** di halaman ini, lalu pilih Berkas › Buka… dan pilih berkas `.pptx`, atau jatuhkan ke jendela."
+      "title": "Buka presentasi Anda",
+      "text": "Tekan **Buka Presentasi** di halaman ini, lalu pilih File › Buka… dan pilih berkas `.pptx`, atau jatuhkan ke jendela."
     },
     {
       "title": "Pilih Handout (Word)",
-      "text": "Pilih Berkas › Ekspor desain, atau tekan **Ekspor** di kanan atas, lalu pilih **Handout (Word)**."
+      "text": "Pilih File › Ekspor desain, atau tekan **Ekspor** di kanan atas, lalu pilih **Handout (Word)**."
     },
     {
       "title": "Ekspor",
@@ -47,7 +47,7 @@
       "text": "Slide tersembunyi disertakan. Animasi dan video tampil sebagai gambar diam."
     },
     {
-      "text": "Seluruh presentasi diekspor: kamu tidak bisa memilih rentang slide, atau beberapa slide per baris."
+      "text": "Seluruh presentasi diekspor: Anda tidak bisa memilih rentang slide, atau beberapa slide per baris."
     }
   ],
   "sections": [
@@ -55,7 +55,7 @@
       "h2": "Handout atau teks yang bisa diedit",
       "paragraphs": [
         "Ekspor ini membuat jenis handout seperti fitur \"Buat Handout di Microsoft Word\" PowerPoint: gambar slide, bukan teks slide yang bisa diedit. Untuk berkas yang bisa diubah orang, ekspor presentasi sebagai [PDF](convert/pptx-to-pdf), lalu ubah PDF ke Word di [aplikasi PDF](apps/pdf), atau pertahankan teks dalam presentasinya.",
-        "Untuk mencetak handout dengan beberapa slide per lembar, pakai Berkas › Cetak… dan pilih Handout dengan 1, 2, 3, 4, 6, atau 9 slide per lembar."
+        "Untuk mencetak handout dengan beberapa slide per lembar, pakai File › Cetak… dan pilih Handout dengan 1, 2, 3, 4, 6, atau 9 slide per lembar."
       ]
     }
   ],

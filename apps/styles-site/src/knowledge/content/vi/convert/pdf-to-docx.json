@@ -39,7 +39,7 @@
       "text": "Ảnh đặt trong chữ hoặc nổi bên cạnh."
     },
     {
-      "text": "Chú thích cuối trang, đầu và chân trang lặp, liên kết web thành thành phần Word tương ứng."
+      "text": "Chú thích cuối trang, đầu trang và chân trang lặp lại, cùng liên kết web được giữ thành chú thích cuối trang, đầu trang, chân trang và siêu liên kết trong Word."
     },
     {
       "text": "Tiếng Ả Rập, Do Thái đúng thứ tự; tiếng Trung, Nhật, Hàn không có khoảng trắng thừa."
@@ -47,7 +47,7 @@
   ],
   "changes": [
     {
-      "text": "Trình duyệt không đọc phông trên máy nên bộ chuyển đổi giả định phông phổ biến Windows, macOS. Phông thiếu trong Word được thay bằng phông cùng độ rộng chữ nếu biết."
+      "text": "Trình duyệt không đọc được phông trên máy tính, nên bộ chuyển đổi giả định các phông phổ biến của Windows và macOS. Nếu biết phông tương đương có cùng độ rộng ký tự, ứng dụng sẽ dùng phông đó để thay phông bị thiếu trong Word."
     },
     {
       "text": "Ngắt dòng, trang có thể ở chỗ khác PDF vì Word dàn chữ lại."
@@ -66,8 +66,8 @@
     {
       "h2": "PDF quét",
       "paragraphs": [
-        "Sang Word tìm trang có ảnh nhưng không chữ, chạy OCR trên bản tạm trước khi tạo Word. Nó đọc tiếng Anh và ngôn ngữ giao diện. Với ngôn ngữ khác, chạy Chuyển đổi › Nhận dạng văn bản trước, chọn ngôn ngữ ở đó; trang đã có chữ giữ nguyên.",
-        "Trang OCR không tìm thấy từ giữ ảnh. Dữ liệu OCR từ trang GladOffice, chỉ tải khi trang cần."
+        "Sang Word tìm các trang có ảnh nhưng không có văn bản và chạy OCR trên bản sao tạm trước khi tạo tệp Word. Tính năng đọc tiếng Anh và ngôn ngữ giao diện. Với tài liệu bằng ngôn ngữ khác, hãy chạy Chuyển đổi › Nhận dạng văn bản trước và chọn ngôn ngữ tại đó; các trang đã có văn bản được giữ nguyên.",
+        "Trang mà OCR không tìm thấy từ nào vẫn giữ ảnh. Dữ liệu OCR đến từ trang của GladOffice và chỉ được tải khi có trang cần dùng."
       ]
     }
   ],

@@ -1,6 +1,6 @@
 {
   "title": "WOFF-Datei: öffnen und konvertieren | GladOffice",
-  "description": "WOFF ist das erste Webschriftformat: TrueType oder OpenType mit zlib-komprimierten Tabellen. Öffne WOFF kostenlos im Browser und wandle es in TTF oder WOFF2 um.",
+  "description": "WOFF ist das erste Webschriftformat: TrueType oder OpenType mit zlib-komprimierten Tabellen. WOFF gratis im Browser öffnen und in TTF oder WOFF2 umwandeln.",
   "h1": "WOFF",
   "name": "Web Open Font Format 1.0",
   "lead": "Eine WOFF-Datei ist eine für das Web verpackte TrueType- oder OpenType-Schrift, deren Tabellen einzeln mit zlib komprimiert sind. Websites laden sie mit `@font-face`; Computer installieren sie nicht.",
@@ -30,7 +30,7 @@
     {
       "h2": "Was ist eine WOFF-Datei?",
       "paragraphs": [
-        "WOFF umschließt dieselben Tabellen wie eine TTF- oder OTF-Datei. Jede Tabelle wird einzeln komprimiert, damit ein Browser die Schrift schnell entpacken kann. Die Schrift selbst bleibt unverändert: Beim Entpacken einer WOFF-Datei erhältst du die enthaltene TrueType- oder OpenType-Schrift zurück.",
+        "WOFF umschließt dieselben Tabellen wie eine TTF- oder OTF-Datei. Jede Tabelle wird einzeln komprimiert, damit ein Browser die Schrift schnell entpacken kann. Die Schrift selbst bleibt unverändert: Beim Entpacken einer WOFF-Datei erhalten Sie die enthaltene TrueType- oder OpenType-Schrift zurück.",
         "WOFF kann außerdem einen XML-Metadatenblock und einen privaten Datenblock des Schriftanbieters enthalten. Browser ignorieren beide beim Darstellen von Text."
       ]
     },
@@ -89,7 +89,7 @@
   "faq": [
     {
       "q": "Was passiert mit dem WOFF-Metadatenblock?",
-      "a": "Er bleibt nicht erhalten. Die App Schrift liest nur die Schrifttabellen. Die gespeicherte TTF-, OTF- oder WOFF2-Datei enthält daher keine WOFF-Metadaten oder privaten Daten."
+      "a": "Er bleibt nicht erhalten. Die App Schriftart liest nur die Schrifttabellen. Die gespeicherte TTF-, OTF- oder WOFF2-Datei enthält daher keine WOFF-Metadaten oder privaten Daten."
     }
   ]
 }

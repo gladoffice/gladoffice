@@ -51,7 +51,7 @@
     {
       "h2": "Các cách khác",
       "paragraphs": [
-        "Để kết hợp nhiều tệp RTF hoặc RTF với PDF và ảnh, dùng [ứng dụng PDF](apps/pdf) và Trang đầu › Kết hợp tệp. Để giữ thêm một bản có thể sửa ở định dạng Word, xem [RTF sang DOCX](convert/rtf-to-docx)."
+        "Để kết hợp nhiều tệp RTF hoặc RTF với PDF và ảnh, dùng [ứng dụng PDF](apps/pdf) và Trang đầu › Gộp tệp. Để giữ thêm một bản có thể sửa ở định dạng Word, xem [RTF sang DOCX](convert/rtf-to-docx)."
       ]
     }
   ],

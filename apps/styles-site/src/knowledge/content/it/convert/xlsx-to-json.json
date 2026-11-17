@@ -15,7 +15,7 @@
     },
     {
       "title": "Salva come JSON",
-      "text": "Scegli File › Salva con nome… e seleziona **JSON (.json)** nell'elenco **Tipo file**."
+      "text": "Scegli File › Salva con nome… e seleziona **JSON (.json)** nell'elenco **Tipo di file**."
     },
     {
       "title": "Conferma e salva",
@@ -64,7 +64,7 @@
     },
     {
       "q": "Cosa significa la finestra prima del salvataggio?",
-      "a": "Avvisa che JSON conserva solo i valori del foglio corrente. **Salva come .xlsx** conserva invece la cartella di lavoro e **Non chiedere più** disattiva l'avviso."
+      "a": "Avvisa che JSON conserva solo i valori del foglio corrente. **Salva in .xlsx** conserva invece la cartella di lavoro e **Non chiedere più** disattiva l'avviso."
     }
   ],
   "related": [

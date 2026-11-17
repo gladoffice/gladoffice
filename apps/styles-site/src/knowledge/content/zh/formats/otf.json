@@ -37,14 +37,14 @@
     {
       "h2": "OTF的用途",
       "paragraphs": [
-        "字体厂商和设计程序常以OTF提供字体，许多开源字体家族同时提供OTF与TTF。浏览器能加载OTF，但网站使用压缩的WOFF2更合适，参见[OTF转WOFF2](convert/otf-to-woff2)。"
+        "字体厂商和设计程序常以OTF提供字体，许多开源字体系列同时提供OTF与TTF。浏览器能加载OTF，但网站使用压缩的WOFF2更合适，参见[OTF转WOFF2](convert/otf-to-woff2)。"
       ]
     }
   ],
   "apps": [
     {
       "app": "font",
-      "text": "显示字体名称、许可证、字形和可变轴，并保存为WOFF2或再次保存为OTF。不将CFF轮廓转换为TrueType。"
+      "text": "显示字体名称、许可协议、字形和可变轴，并保存为WOFF2或再次保存为OTF。不将CFF轮廓转换为TrueType。"
     }
   ],
   "compare": {
@@ -84,7 +84,7 @@
   "faq": [
     {
       "q": "如何查看字体具有哪些OpenType功能？",
-      "a": "字体应用不列出连字或小型大写字母等OpenType功能。它显示名称、许可证、字形数量、文字系统、可变轴和每个映射字符。"
+      "a": "字体应用不列出连字或小型大写字母等OpenType功能。它显示名称、许可协议、字形数量、文字系统、可变轴和每个映射字符。"
     },
     {
       "q": "OTF比TTF好吗？",

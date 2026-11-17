@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Abra seu ICS",
-      "text": "Pressione **Abrir Calendário e contatos** nesta página e escolha o arquivo `.ics`. Confira os eventos na visualização Lista ou Mês."
+      "text": "Pressione **Abrir Agenda e contatos** nesta página e escolha o arquivo `.ics`. Confira os eventos na visualização Lista ou Mês."
     },
     {
       "title": "Salve como CSV",
-      "text": "Escolha Arquivo › Salvar como, selecione **CSV, Valores separados por vírgulas (.csv)** e escolha onde salvar."
+      "text": "Escolha Arquivo › Salvar Como…, selecione **CSV, valores separados por vírgula (.csv)** e escolha onde salvar."
     },
     {
       "title": "Abra o CSV",

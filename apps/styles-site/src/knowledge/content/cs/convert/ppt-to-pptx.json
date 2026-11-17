@@ -1,8 +1,8 @@
 {
   "title": "PPT na PPTX zdarma, bez nahrávání | GladOffice",
-  "description": "Převeď staré PowerPoint 97-2003 PPT na PPTX v prohlížeči. Bez PowerPointu, nahrávání a účtu. Otevři PPT a ulož jako PPTX. Postup a odpovědi.",
+  "description": "Převeďte staré PowerPoint 97-2003 PPT na PPTX v prohlížeči. Bez PowerPointu, nahrávání a účtu. Otevřete PPT a uložte jako PPTX. Postup a odpovědi.",
   "h1": "Převod PPT na PPTX",
-  "lead": "Převeď starou prezentaci PowerPoint 97-2003 do současného formátu. GladOffice otevře PPT vestavěným převodníkem a uloží ho jako PPTX.",
+  "lead": "Převeďte starou prezentaci PowerPoint 97-2003 do současného formátu. GladOffice otevře PPT vestavěným převodníkem a uloží ho jako PPTX.",
   "app": "slides",
   "why": {
     "h2": "Proč převádět PPT na PPTX",
@@ -10,16 +10,16 @@
   },
   "steps": [
     {
-      "title": "Otevři PPT",
-      "text": "Na této stránce stiskni **Otevřít Prezentaci**, zvol Soubor › Otevřít a vyber soubor. Kancelářský převodník ho změní na XML PowerPointu; poprvé se stáhne přibližně 35 MB."
+      "title": "Otevřete PPT",
+      "text": "Na této stránce stiskněte **Otevřít Prezentaci**, zvolte Soubor › Otevřít… a vyberte soubor. Kancelářský převodník ho změní na XML PowerPointu; poprvé se stáhne přibližně 35 MB."
     },
     {
-      "title": "Ulož jako PPTX",
-      "text": "Zvol Soubor › Uložit jako. V seznamu Uložit jako typ vyber `.pptx`."
+      "title": "Uložte jako PPTX",
+      "text": "Zvolte Soubor › Uložit jako…. V seznamu Uložit jako typ vyberte `.pptx`."
     },
     {
-      "title": "Vyber místo uložení",
-      "text": "Vyber složku a název končící `.pptx`. Karta potom upravuje nový soubor a další ukládání zachovává PPTX."
+      "title": "Vyberte místo uložení",
+      "text": "Vyberte složku a název končící `.pptx`. Karta potom upravuje nový soubor a další ukládání zachovává PPTX."
     }
   ],
   "kept": [
@@ -33,12 +33,12 @@
       "text": "Název souboru: `deck.ppt` se změní na `deck.pptx`."
     },
     {
-      "text": "Tvůj původní `.ppt` zůstane beze změny."
+      "text": "Váš původní `.ppt` zůstane beze změny."
     }
   ],
   "changes": [
     {
-      "text": "Převodník zatím nevypisuje, co nedokázal přenést, proto prezentaci po otevření projdi."
+      "text": "Převodník zatím nevypisuje, co nedokázal přenést, proto prezentaci po otevření projděte."
     },
     {
       "text": "Pokud editor něco importuje přibližně, pruh nad snímky to oznámí a **Podrobnosti** to vypíší podle snímků."
@@ -51,7 +51,7 @@
     {
       "h2": "Ponechání formátu PPT",
       "paragraphs": [
-        "Kvůli úpravám nemusíš převádět. Pokud převodník na tvém zařízení umí PPT i zapisovat, prezentace zůstane PPT: karta má název `.ppt` a Uložit znovu zapíše `.ppt`. Kde umí PPT jen číst, otevře se prezentace jako nová kopie `.pptx` a první Uložit se zeptá na umístění."
+        "Kvůli úpravám nemusíte převádět. Pokud převodník na vašem zařízení umí PPT i zapisovat, prezentace zůstane PPT: karta má název `.ppt` a Uložit znovu zapíše `.ppt`. Kde umí PPT jen číst, otevře se prezentace jako nová kopie `.pptx` a první Uložit se zeptá na umístění."
       ]
     }
   ],

@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Open je Markdown-bestand",
-      "text": "Druk op **Document openen** op deze pagina, kies Bestand › Openen… en selecteer het `.md`-bestand. Markdown opent in de app Code & tekst, die de bron toont."
+      "text": "Druk op **Document openen** op deze pagina, kies Bestand › Openen… en selecteer het `.md`-bestand. Markdown opent in de app Code en tekst, die de bron toont."
     },
     {
       "title": "Bewerk het als document",
@@ -54,8 +54,8 @@
     {
       "h2": "Andere manieren om Markdown naar PDF om te zetten",
       "paragraphs": [
-        "In de [app Code & tekst](apps/text) drukt Bestand › Afdrukken het gerenderde Markdown-voorbeeld af, met formules en diagrammen. Het afdrukdialoogvenster van je browser kan dat als PDF opslaan.",
-        "De [app PDF](apps/pdf) accepteert ook Markdown via Start › Bestanden combineren, handig om het met andere bestanden in één PDF te zetten. Daar wordt elke pagina als afbeelding getekend, dus tekst is niet selecteerbaar."
+        "In de [app Code en tekst](apps/text) drukt Bestand › Afdrukken… het gerenderde Markdown-voorbeeld af, met formules en diagrammen. Het afdrukdialoogvenster van je browser kan dat als PDF opslaan.",
+        "De [app PDF](apps/pdf) accepteert ook Markdown via Start › Combineren, handig om het met andere bestanden in één PDF te zetten. Daar wordt elke pagina als afbeelding getekend, dus tekst is niet selecteerbaar."
       ]
     }
   ],

@@ -1,6 +1,6 @@
 {
   "title": "Konversi TIFF ke PNG gratis, lossless, di browser | GladOffice",
-  "description": "Konversi TIFF ke PNG lossless di perangkatmu dengan transparansi tetap utuh. Semua browser, mengambil halaman terbesar. Gratis, tanpa unggah atau akun.",
+  "description": "Konversi TIFF ke PNG lossless di perangkat Anda dengan transparansi tetap utuh. Semua browser, mengambil halaman terbesar. Gratis, tanpa unggah atau akun.",
   "h1": "Konversi TIFF ke PNG",
   "lead": "Ubah TIFF menjadi PNG lossless yang diterima browser, program kantor, dan situs web. GladOffice membaca TIFF sendiri, sehingga berfungsi di browser apa pun.",
   "app": "image",
@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Buka TIFF",
-      "text": "Tekan **Buka Gambar** di halaman ini, lalu pilih Berkas › Buka… dan pilih berkas `.tif` atau `.tiff`. Modul TIFF dimuat saat pertama kali digunakan."
+      "text": "Tekan **Buka Gambar** di halaman ini, lalu pilih File › Buka… dan pilih berkas `.tif` atau `.tiff`. Modul TIFF dimuat saat pertama kali digunakan."
     },
     {
       "title": "Simpan sebagai PNG",
-      "text": "Pilih Berkas › Simpan Sebagai…, pilih **Gambar PNG (.png)** pada **Simpan sebagai tipe**, lalu pilih lokasi penyimpanannya."
+      "text": "Pilih File › Simpan Sebagai…, pilih **Gambar PNG (.png)** pada **Simpan sebagai jenis**, lalu pilih lokasi penyimpanannya."
     }
   ],
   "kept": [

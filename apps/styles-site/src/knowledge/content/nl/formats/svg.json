@@ -40,13 +40,13 @@
           "text": "De app **SVG** opent een SVG standaard en bewerkt het als tekening: vormen, paden, tekst en keyframe-animatie. De app slaat opnieuw een gewone `.svg` op en exporteert PNG, Lottie, video en geanimeerde GIF."
         },
         {
-          "text": "**Code & tekst** bewerkt de broncode van een SVG met daarnaast een gesplitst voorbeeld. Het voorbeeld wordt opgeschoond en draait in een sandbox met scripts uitgeschakeld."
+          "text": "**Code en tekst** bewerkt de broncode van een SVG met daarnaast een gesplitst voorbeeld. Het voorbeeld wordt opgeschoond en draait in een sandbox met scripts uitgeschakeld."
         },
         {
           "text": "**Afbeelding** tekent de SVG op zijn eigen afmetingen als een afbeelding die je kunt retoucheren. Opslaan schrijft er een PNG naast; Opslaan als biedt PNG, JPEG, WebP, AVIF, TIFF, PSD, GIF, TGA, BMP en ICO."
         },
         {
-          "text": "**Ontwerp**, **Presentatie** en **Website & app** exporteren pagina's als SVG, met vormen als paden, tekst als echte tekst en de benodigde lettertypen ingesloten. Meerdere pagina's worden geëxporteerd als een ZIP met SVG-bestanden."
+          "text": "**Ontwerp**, **Presentatie** en **Website en app** exporteren pagina's als SVG, met vormen als paden, tekst als echte tekst en de benodigde lettertypen ingesloten. Meerdere pagina's worden geëxporteerd als een ZIP met SVG-bestanden."
         }
       ]
     },

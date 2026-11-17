@@ -95,7 +95,7 @@
     },
     {
       "q": "Vì sao dấu tiếng trong VCF cũ bị sai?",
-      "a": "Ứng dụng Lịch & Danh bạ giải mã văn bản quoted-printable của vCard 2.1 bằng bộ ký tự mà thẻ chỉ định nên dấu thường hiển thị đúng. Nếu không có bộ ký tự được chỉ định, ứng dụng đọc bằng UTF-8."
+      "a": "Ứng dụng Lịch và liên hệ giải mã văn bản quoted-printable của vCard 2.1 bằng bộ ký tự mà thẻ chỉ định nên dấu thường hiển thị đúng. Nếu không có bộ ký tự được chỉ định, ứng dụng đọc bằng UTF-8."
     }
   ],
   "related": [

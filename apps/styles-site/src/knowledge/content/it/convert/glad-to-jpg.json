@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Apri il progetto",
-      "text": "Premi **Apri Grafica** su questa pagina, poi scegli File › Apri, seleziona il file e vai alla pagina desiderata."
+      "text": "Premi **Apri Design** su questa pagina, poi scegli File › Apri, seleziona il file e vai alla pagina desiderata."
     },
     {
       "title": "Scegli JPG",
@@ -51,7 +51,7 @@
     },
     {
       "q": "Come riduco le dimensioni del file?",
-      "a": "Scegli Qualità 1x, che scrive la pagina nelle sue dimensioni originali. Puoi anche ridurre il progetto con File › Ridimensiona progetto prima di esportare."
+      "a": "Scegli Qualità 1x, che scrive la pagina nelle sue dimensioni originali. Puoi anche ridurre il progetto con File › Ridimensiona design prima di esportare."
     }
   ],
   "related": [

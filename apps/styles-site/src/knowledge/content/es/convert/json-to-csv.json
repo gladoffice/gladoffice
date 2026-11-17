@@ -15,7 +15,7 @@
     },
     {
       "title": "Guarda como CSV",
-      "text": "Elige Archivo › Guardar como… y **CSV, valores separados por comas (.csv)** en la lista Tipo."
+      "text": "Elige Archivo › Guardar como… y **CSV, valores separados por comas (.csv)** en la lista Guardar como tipo."
     },
     {
       "title": "Elige dónde guardarlo",
@@ -55,7 +55,7 @@
       "h2": "Qué JSON se convierte",
       "paragraphs": [
         "El JSON debe ser una lista de registros: una matriz de objetos, una matriz de matrices o un objeto cuya única lista sean los registros, como `{ \"total\": 2, \"rows\": [ … ] }`. En ese caso se omiten los demás valores del objeto.",
-        "Cualquier otra estructura, como un objeto individual o una lista de valores simples, no escribe nada. La línea de estado indica `No se ha guardado como CSV: CSV necesita una lista de registros (una matriz de objetos o de matrices).`"
+        "Cualquier otra estructura, como un objeto individual o una lista de valores simples, no escribe nada. La línea de estado indica `No se guardó como CSV: CSV necesita una lista de registros (una matriz de objetos o de matrices).`"
       ]
     },
     {

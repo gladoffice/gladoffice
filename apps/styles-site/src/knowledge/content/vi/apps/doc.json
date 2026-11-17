@@ -13,7 +13,7 @@
   "glance": [
     {
       "label": "Cũng lưu thành",
-      "text": "`txt`, `md` và `html` qua Tệp › Lưu thành…, chỉ giữ văn bản và cấu trúc cơ bản"
+      "text": "`txt`, `md` và `html` qua Tệp › Lưu dưới dạng…, chỉ giữ văn bản và cấu trúc cơ bản"
     },
     {
       "label": "Định dạng cũ",
@@ -24,17 +24,17 @@
     {
       "glyph": "file-text",
       "title": "Mở và lưu tệp Word",
-      "text": "DOCX, DOCM, DOTX và DOTM mở và lưu đúng định dạng gốc. Các phần tệp bạn không đụng đến được ghi lại nguyên trạng; mỗi lần lưu kết thúc bằng bước sửa để tương thích Office."
+      "text": "DOCX, DOCM, DOTX và DOTM mở và lưu đúng định dạng gốc. Các phần của tệp bạn chưa thay đổi được ghi lại nguyên trạng; mỗi lần lưu kết thúc bằng bước sửa để tương thích Office."
     },
     {
       "glyph": "history",
       "title": "Word cũ, OpenDocument và RTF",
-      "text": "Tệp DOC, ODT và RTF mở và lưu lại bằng định dạng riêng. Tệp › Lưu thành… chuyển đổi giữa chúng và DOCX; chỉ liệt kê DOC, ODT, RTF khi bộ chuyển đổi chạy được trong trình duyệt."
+      "text": "Tệp DOC, ODT và RTF mở và lưu lại bằng định dạng riêng. Tệp › Lưu dưới dạng… chuyển đổi giữa chúng và DOCX; chỉ liệt kê DOC, ODT, RTF khi bộ chuyển đổi chạy được trong trình duyệt."
     },
     {
       "glyph": "download",
       "title": "Xuất PDF, ảnh, trang web và sách điện tử",
-      "text": "Tệp › Xuất PDF ghi PDF với văn bản thật có thể chọn. Xuất trang thành ảnh… ghi một PNG mỗi trang; Tệp › Xuất tạo trang HTML, thư mục trang web hoặc sách EPUB."
+      "text": "Tệp › Xuất PDF ghi PDF với văn bản thật có thể chọn. Xuất các trang thành hình ảnh… ghi một PNG mỗi trang; Tệp › Xuất tạo trang HTML, thư mục trang web hoặc sách EPUB."
     },
     {
       "glyph": "message-square-text",
@@ -44,11 +44,11 @@
     {
       "glyph": "book-open",
       "title": "Tham chiếu",
-      "text": "Chèn mục lục từ tiêu đề, chú thích cuối trang, chú thích cuối tài liệu, chú thích hình, trích dẫn kèm thư mục tài liệu và bảng chỉ mục."
+      "text": "Chèn mục lục từ tiêu đề, chú thích cuối trang, chú thích cuối tài liệu, chú thích hình, trích dẫn kèm danh mục tài liệu tham khảo và bảng chỉ mục."
     },
     {
       "glyph": "layout-grid",
-      "title": "Bố trí trang",
+      "title": "Bố cục trang",
       "text": "Các phần có thể dùng khổ giấy và hướng riêng. Cột, đầu trang và chân trang có số trang, màu trang, viền và hình mờ được hiển thị như khi in."
     },
     {
@@ -64,7 +64,7 @@
     {
       "glyph": "shield-check",
       "title": "Giữ macro, không bao giờ chạy",
-      "text": "Macro trong tệp DOCM hoặc DOTM được giữ như dữ liệu và lưu lại nhưng không bao giờ chạy. Lưu thành DOCX sẽ xóa macro; hộp thoại Lưu thành báo trước cho bạn."
+      "text": "Macro trong tệp DOCM hoặc DOTM được giữ như dữ liệu và lưu lại nhưng không bao giờ chạy. Lưu dưới dạng DOCX sẽ xóa macro; hộp thoại Lưu dưới dạng báo trước cho bạn."
     },
     {
       "glyph": "type",

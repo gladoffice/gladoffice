@@ -10,8 +10,8 @@
   },
   "steps": [
     {
-      "title": "Buka berkas Markdown kamu",
-      "text": "Tekan **Buka Kode & Teks** di halaman ini, lalu buka `.md` melalui Berkas › Buka…, atau jatuhkan ke jendela."
+      "title": "Buka berkas Markdown Anda",
+      "text": "Tekan **Buka Kode & Teks** di halaman ini, lalu buka `.md` melalui File › Buka…, atau jatuhkan ke jendela."
     },
     {
       "title": "Periksa judul bagian",
@@ -19,7 +19,7 @@
     },
     {
       "title": "Ekspor sebagai EPUB",
-      "text": "Pilih Berkas › Ekspor sebagai EPUB."
+      "text": "Pilih File › Ekspor sebagai EPUB."
     },
     {
       "title": "Pilih lokasi penyimpanan",
@@ -51,7 +51,7 @@
       "text": "Judulnya adalah nama berkas. Penulis tidak diatur."
     },
     {
-      "text": "Bahasa buku diatur sesuai bahasa antarmuka GladOffice kamu."
+      "text": "Bahasa buku diatur sesuai bahasa antarmuka GladOffice Anda."
     },
     {
       "text": "Tautan ke berkas lain kehilangan alamatnya. Skrip, formulir, video dan audio tertanam, serta elemen gaya dihapus."
@@ -62,14 +62,14 @@
       "h2": "Isi EPUB",
       "paragraphs": [
         "Berkas adalah buku EPUB 3 yang juga memuat daftar isi EPUB 2, sehingga pembaca lama juga mencantumkan babnya. Setiap bab berupa halaman terpisah di dalam buku.",
-        "Untuk membacanya di Kindle, buka EPUB di [aplikasi Buku Elektronik](apps/ebook) dan simpan sebagai AZW3."
+        "Untuk membacanya di Kindle, buka EPUB di [aplikasi E-book](apps/ebook) dan simpan sebagai AZW3."
       ]
     }
   ],
   "faq": [
     {
-      "q": "Mengapa Ekspor sebagai EPUB tidak ada di menu Berkas?",
-      "a": "Pilihan hanya muncul untuk berkas Markdown (`.md` atau `.markdown`). Untuk `.txt` yang ditulis dalam Markdown, pakai Berkas › Simpan Sebagai… dengan nama `.md` dahulu."
+      "q": "Mengapa Ekspor sebagai EPUB tidak ada di menu File?",
+      "a": "Pilihan hanya muncul untuk berkas Markdown (`.md` atau `.markdown`). Untuk `.txt` yang ditulis dalam Markdown, pakai File › Simpan Sebagai… dengan nama `.md` dahulu."
     }
   ],
   "related": [

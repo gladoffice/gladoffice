@@ -1,8 +1,8 @@
 {
   "title": "IPYNB kostenlos in ein Python-Skript umwandeln | GladOffice",
-  "description": "Extrahiere Jupyter-Code als .py-Datei mit # %%-Zellmarkierungen und Markdown als Kommentaren. Im Browser, ohne Jupyter oder Upload.",
+  "description": "Extrahieren Sie Jupyter-Code als .py-Datei mit # %%-Zellmarkierungen und Markdown als Kommentaren. Im Browser, ohne Jupyter oder Upload.",
   "h1": "IPYNB in ein Python-Skript umwandeln",
-  "lead": "Wandle ein Jupyter-Notebook in eine `.py`-Datei zum Ausführen, Prüfen und Versionieren um. Jede Zelle bleibt markiert, damit Editoren sie einzeln ausführen können.",
+  "lead": "Wandeln Sie ein Jupyter-Notebook in eine `.py`-Datei zum Ausführen, Prüfen und Versionieren um. Jede Zelle bleibt markiert, damit Editoren sie einzeln ausführen können.",
   "app": "notebook",
   "why": {
     "h2": "Warum ein Notebook in ein Skript umwandeln",
@@ -11,15 +11,15 @@
   "steps": [
     {
       "title": "Notebook auswählen",
-      "text": "Klicke hier auf **Notebook öffnen** und wähle `.ipynb`, oder ziehe die Datei auf das GladOffice-Fenster."
+      "text": "Klicken Sie hier auf **Notebook öffnen** und wählen Sie `.ipynb`, oder ziehen Sie die Datei auf das GladOffice-Fenster."
     },
     {
       "title": "Als Python-Skript speichern",
-      "text": "Wähle Datei › Speichern unter und **Python-Skript (.py)** in der Dateitypliste."
+      "text": "Wählen Sie Datei › Speichern unter… und **Python-Skript (.py)** in der Dateitypliste."
     },
     {
       "title": "Skript öffnen",
-      "text": "Die `.py` heißt wie das Notebook. Öffne sie in [Code & Text](apps/text) oder deinem eigenen Editor."
+      "text": "Die `.py` heißt wie das Notebook. Öffnen Sie sie in [Code & Text](apps/text) oder Ihrem eigenen Editor."
     }
   ],
   "kept": [
@@ -47,7 +47,7 @@
       "text": "An Markdown-Zellen angehängte Bilder entfallen."
     },
     {
-      "text": "Jupyter-Magics wie `%matplotlib inline` und Shellzeilen wie `!pip install` bleiben unverändert. Reines Python kann sie nicht ausführen; entferne oder ändere sie vor dem Start des Skripts."
+      "text": "Jupyter-Magics wie `%matplotlib inline` und Shellzeilen wie `!pip install` bleiben unverändert. Reines Python kann sie nicht ausführen; entfernen oder ändern Sie sie vor dem Start des Skripts."
     }
   ],
   "sections": [
@@ -61,7 +61,7 @@
   "faq": [
     {
       "q": "Funktioniert das für R- oder Julia-Notebooks?",
-      "a": "Die Datei heißt immer `.py` und verwendet `# %%`-Markierungen. Der Code wird unverändert kopiert; benenne die Datei für R oder Julia daher in `.r` oder `.jl` um."
+      "a": "Die Datei heißt immer `.py` und verwendet `# %%`-Markierungen. Der Code wird unverändert kopiert; benennen Sie die Datei für R oder Julia daher in `.r` oder `.jl` um."
     }
   ],
   "related": [

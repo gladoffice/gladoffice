@@ -3,7 +3,7 @@
   "description": "FLAC komprimuje zvuk beze ztráty. Co obsahuje soubor FLAC, úpravy zdarma v prohlížeči a převod na MP3, WAV či M4A.",
   "h1": "FLAC",
   "name": "Free Lossless Audio Codec",
-  "lead": "FLAC zmenšuje zvukové soubory bez změny jediného vzorku. Dekódováním FLAC získáš přesně zvuk, který do něj vstoupil.",
+  "lead": "FLAC zmenšuje zvukové soubory bez změny jediného vzorku. Dekódováním FLAC získáte přesně zvuk, který do něj vstoupil.",
   "facts": [
     {
       "label": "Přípona",
@@ -51,7 +51,7 @@
     {
       "h2": "Co GladOffice zapisuje jako FLAC",
       "paragraphs": [
-        "Aplikace Audio má vlastní kodér FLAC s pevnými a LPC prediktory a Riceovým kódováním. Zachovává všechny kanály až do osmi i vzorkovací frekvenci souboru a zapisuje 16 nebo 24 bitů. Dekódováním souboru získáš každý vzorek zpět.",
+        "Aplikace Zvuk má vlastní kodér FLAC s pevnými a LPC prediktory a Riceovým kódováním. Zachovává všechny kanály až do osmi i vzorkovací frekvenci souboru a zapisuje 16 nebo 24 bitů. Dekódováním souboru získáte každý vzorek zpět.",
         "Zapisuje 24 bitů, pokud zvuk pocházel z 24bitového nebo 32bitového WAV či WAV s plovoucí desetinnou čárkou, jinak 16 bitů. Jediným blokem metadat je `STREAMINFO` s kontrolním součtem MD5; neobsahuje tagy ani obrázek obalu."
       ]
     }
@@ -107,11 +107,11 @@
   "faq": [
     {
       "q": "Zůstane 24bitový FLAC v GladOffice 24bitový?",
-      "a": "Při použití Uložit ne. Prohlížeč dekóduje FLAC bez údaje o bitové hloubce, takže aplikace Audio ukládá FLAC s 16 bity. Pro zachování 24 bitů zvol Soubor › Uložit jako a **Zvuk WAV, 24bitový**."
+      "a": "Při použití Uložit ne. Prohlížeč dekóduje FLAC bez údaje o bitové hloubce, takže aplikace Zvuk ukládá FLAC s 16 bity. Pro zachování 24 bitů zvolte Soubor › Uložit jako… a **Zvuk WAV, 24 bitů**."
     },
     {
       "q": "Zachovají se tagy a obrázek obalu?",
-      "a": "Po úpravě ne. FLAC zapisovaný aplikací Audio má jen blok `STREAMINFO`. Uložení beze změn zapíše zpět původní soubor."
+      "a": "Po úpravě ne. FLAC zapisovaný aplikací Zvuk má jen blok `STREAMINFO`. Uložení beze změn zapíše zpět původní soubor."
     }
   ],
   "related": [

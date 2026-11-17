@@ -10,8 +10,8 @@
   },
   "steps": [
     {
-      "title": "Open Bestanden combineren",
-      "text": "Druk op **PDF openen** op deze pagina en kies Start › Bestanden combineren. Het dialoogvenster Bestanden combineren tot een PDF opent. Verwijder de geopende PDF uit de lijst als je die niet wilt meenemen."
+      "title": "Open Combineren",
+      "text": "Druk op **PDF openen** op deze pagina en kies Start › Combineren. Het dialoogvenster Bestanden combineren tot een PDF opent. Verwijder de geopende PDF uit de lijst als je die niet wilt meenemen."
     },
     {
       "title": "Voeg de BMP-bestanden toe",

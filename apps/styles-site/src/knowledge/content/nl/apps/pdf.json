@@ -35,7 +35,7 @@
     {
       "glyph": "combine",
       "title": "Samenvoegen en splitsen",
-      "text": "**Bestanden combineren** maakt één PDF van PDF's, afbeeldingen (waaronder HEIC, AVIF, TIFF en PSD), Word-, Excel-, PowerPoint-, HTML- en Markdown-bestanden in de gekozen volgorde. **Splitsen** verdeelt een PDF in meerdere bestanden; **Uitnemen** bewaart gekozen pagina's als nieuw bestand."
+      "text": "**Combineren** maakt één PDF van PDF's, afbeeldingen (waaronder HEIC, AVIF, TIFF en PSD), Word-, Excel-, PowerPoint-, HTML- en Markdown-bestanden in de gekozen volgorde. **Splitsen** verdeelt een PDF in meerdere bestanden; **Extraheren** bewaart gekozen pagina's als nieuw bestand."
     },
     {
       "glyph": "layout-grid",
@@ -54,7 +54,7 @@
     },
     {
       "glyph": "shield-check",
-      "title": "Beveiligen en redigeren",
+      "title": "Beveiligen en weglakken",
       "text": "Stel een wachtwoord in of verwijder het, verwijder gevoelige tekst of gebieden definitief en wis verborgen metagegevens vóór het delen."
     },
     {
@@ -84,8 +84,8 @@
       "a": "Een scan is een pagina-afbeelding, dus aanvankelijk is er geen tekst om te bewerken. GladOffice herkent gescande PDF's en biedt **Tekst herkennen** aan, dat een doorzoekbare, kopieerbare tekstlaag toevoegt. Als je een gescande PDF omzet naar Word of PowerPoint wordt de tekst automatisch herkend."
     },
     {
-      "q": "Is redigeren veilig?",
-      "a": "Ja. Redigeren verwijdert tekst en afbeeldingen onder het zwarte vak uit het bestand zelf in plaats van ze alleen te bedekken. Je kunt dit controleren door in de opgeslagen PDF naar de verwijderde woorden te zoeken."
+      "q": "Is weglakken veilig?",
+      "a": "Ja. Weglakken verwijdert tekst en afbeeldingen onder het zwarte vak uit het bestand zelf in plaats van ze alleen te bedekken. Je kunt dit controleren door in de opgeslagen PDF naar de verwijderde woorden te zoeken."
     },
     {
       "q": "Opent de app PDF's met wachtwoordbeveiliging?",

@@ -107,7 +107,7 @@
   "faq": [
     {
       "q": "Wat gebeurt er met een Apple Lossless-M4A als ik die opsla?",
-      "a": "Waar je browser die opent en AAC codeert, schrijft Opslaan die terug als AAC, met verlies; waar de browser geen AAC kan coderen, maakt Opslaan een WAV met dezelfde naam. Kies Bestand › Opslaan als en FLAC of WAV om het verliesvrij te houden."
+      "a": "Waar je browser die opent en AAC codeert, schrijft Opslaan die terug als AAC, met verlies; waar de browser geen AAC kan coderen, maakt Opslaan een WAV met dezelfde naam. Kies Bestand › Opslaan als… en FLAC of WAV om het verliesvrij te houden."
     },
     {
       "q": "Blijven de hoesafbeelding en tags behouden?",

@@ -1,8 +1,8 @@
 {
   "title": "WebM do GIF zdarma v prohlížeči, bez nahrávání | GladOffice",
-  "description": "Převeď záznam obrazovky či prohlížeče WebM na GIF ve smyčce na svém zařízení. 15 snímků za sekundu, šířka až 480 px. Zdarma, bez nahrávání a účtu.",
+  "description": "Převeďte záznam obrazovky či prohlížeče WebM na GIF ve smyčce na svém zařízení. 15 snímků za sekundu, šířka až 480 px. Zdarma, bez nahrávání a účtu.",
   "h1": "Převést WebM do GIF",
-  "lead": "Převeď záznam WebM na GIF, který se zobrazí přímo všude jako obrázek.",
+  "lead": "Převeďte záznam WebM na GIF, který se zobrazí přímo všude jako obrázek.",
   "app": "video",
   "why": {
     "h2": "Proč převést WebM do GIF",
@@ -10,20 +10,20 @@
   },
   "steps": [
     {
-      "title": "Otevři video",
-      "text": "Na této stránce stiskni **Otevřít Video** a vyber soubor `.webm`."
+      "title": "Otevřete video",
+      "text": "Na této stránce stiskněte **Otevřít Video** a vyberte soubor `.webm`."
     },
     {
       "title": "Nech změřit záznam",
       "text": "WebM ze záznamníku často nemá délku v hlavičce. Aplikace Video ji zjistí před přehráním, aby fungovala časová osa i značky."
     },
     {
-      "title": "Označ část",
-      "text": "Stiskni **Nastavit začátek** a **Nastavit konec** kolem sekund, které chceš v GIF."
+      "title": "Označte část",
+      "text": "Stiskněte **Nastavit začátek** a **Nastavit konec** kolem sekund, které chcete v GIF."
     },
     {
-      "title": "Ulož jako GIF",
-      "text": "Zvol Soubor › Uložit jako, v poli Uložit jako typ vyber **Animovaný GIF (.gif)** a zvol místo uložení."
+      "title": "Uložte jako GIF",
+      "text": "Zvolte Soubor › Uložit jako…, v poli Uložit jako typ vyberte **Animovaný GIF (.gif)** a zvolte místo uložení."
     }
   ],
   "kept": [
@@ -55,7 +55,7 @@
     {
       "h2": "GIF, nebo MP4",
       "paragraphs": [
-        "GIF je větší než stejný klip jako video a nemá zvuk. Pokud místo, kde sdílíš, přijímá video, [WebM do MP4](convert/webm-to-mp4) vytvoří menší soubor. GIF zvol pro krátké tiché smyčky, které se musejí zobrazit jako obrázek."
+        "GIF je větší než stejný klip jako video a nemá zvuk. Pokud místo, kde sdílíte, přijímá video, [WebM do MP4](convert/webm-to-mp4) vytvoří menší soubor. GIF zvolte pro krátké tiché smyčky, které se musejí zobrazit jako obrázek."
       ]
     }
   ],

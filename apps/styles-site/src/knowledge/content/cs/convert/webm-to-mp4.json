@@ -1,8 +1,8 @@
 {
   "title": "WebM do MP4 zdarma v prohlížeči, bez nahrávání | GladOffice",
-  "description": "Ulož záznamy obrazovky a prohlížeče WebM jako MP4 na svém zařízení. Případně nejprve vyřízni část. Zdarma, bez nahrávání a účtu. Co zůstane a kde nemusí hrát.",
+  "description": "Uložte záznam WebM jako MP4 na svém zařízení. Případně nejprve vyřízněte část. Zdarma, bez nahrávání a účtu. Co zůstane a kde se video nemusí přehrát.",
   "h1": "Převést WebM do MP4",
-  "lead": "Převeď záznam WebM na soubor MP4.",
+  "lead": "Převeďte záznam WebM na soubor MP4.",
   "app": "video",
   "why": {
     "h2": "Proč převést WebM do MP4",
@@ -10,16 +10,16 @@
   },
   "steps": [
     {
-      "title": "Vyber WebM",
-      "text": "Na této stránce stiskni **Otevřít Video** a vyber soubor `.webm`. U záznamu bez délky v hlavičce se délka nejprve změří, aby fungovala časová osa."
+      "title": "Vyberte WebM",
+      "text": "Na této stránce stiskněte **Otevřít Video** a vyberte soubor `.webm`. U záznamu bez délky v hlavičce se délka nejprve změří, aby fungovala časová osa."
     },
     {
-      "title": "Pokud chceš, odřízni začátek a konec",
-      "text": "Záznamy často začínají a končí tím, jak saháš po myši. Stiskni **Nastavit začátek** a **Nastavit konec**, abys ponechal jen část mezi nimi."
+      "title": "Pokud chcete, odřízněte začátek a konec",
+      "text": "Záznamy často začínají a končí tím, jak saháte po myši. Stiskněte **Nastavit začátek** a **Nastavit konec**, abyste ponechali jen část mezi nimi."
     },
     {
-      "title": "Ulož jako MP4",
-      "text": "Zvol Soubor › Uložit jako, v poli Uložit jako typ vyber **Video MP4 (.mp4)** a zvol místo uložení."
+      "title": "Uložte jako MP4",
+      "text": "Zvolte Soubor › Uložit jako…, v poli Uložit jako typ vyberte **Video MP4 (.mp4)** a zvolte místo uložení."
     }
   ],
   "kept": [
@@ -65,7 +65,7 @@
   "faq": [
     {
       "q": "Proč MP4 chybí v nabídce Uložit jako?",
-      "a": "Prohlížeč nemá kodér H.264, který by GladOffice mohlo použít. Krátký tichý klip ulož jako GIF nebo zkus jiný prohlížeč."
+      "a": "Prohlížeč nemá kodér H.264, který by GladOffice mohlo použít. Krátký tichý klip uložte jako GIF nebo zkuste jiný prohlížeč."
     }
   ]
 }

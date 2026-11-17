@@ -1,8 +1,8 @@
 {
   "title": "Návrh GladOffice do PDF s označitelným textem | GladOffice",
-  "description": "Ulož návrh, leták, životopis či plakát .glad jako PDF s označitelným textem a odkazy, stránka na stránku návrhu. Zdarma v prohlížeči, bez nahrávání.",
+  "description": "Uložte návrh, leták, životopis či plakát .glad jako PDF s označitelným textem a odkazy, stránka na stránku návrhu. Zdarma v prohlížeči, bez nahrávání.",
   "h1": "Export návrhu do PDF",
-  "lead": "Převeď návrh `.glad` na PDF pro tisk, e-mail či nahrání, se všemi stránkami v jednom souboru a skutečným označitelným textem.",
+  "lead": "Převeďte návrh `.glad` na PDF pro tisk, e-mail či nahrání, se všemi stránkami v jednom souboru a skutečným označitelným textem.",
   "app": "design",
   "why": {
     "h2": "Proč exportovat návrh do PDF",
@@ -10,16 +10,16 @@
   },
   "steps": [
     {
-      "title": "Otevři návrh",
-      "text": "Stiskni **Otevřít Návrh** na této stránce, zvol Soubor › Otevřít a vyber soubor."
+      "title": "Otevřete návrh",
+      "text": "Stiskněte **Otevřít Design** na této stránce, zvolte Soubor › Otevřít… a vyberte soubor."
     },
     {
-      "title": "Vyber PDF",
-      "text": "Stiskni **Exportovat** a vyber **PDF**. Návrh s více stránkami exportuje **Všechny**, pokud nezvolíš **Aktuální stránka**."
+      "title": "Vyberte PDF",
+      "text": "Stiskněte **Exportovat** a vyberte **PDF**. Návrh s více stránkami exportuje **Vše**, pokud nezvolíte **Aktuální stránka**."
     },
     {
-      "title": "Exportuj",
-      "text": "Nastav Kvalitu, stiskni **Exportovat** a vyber místo uložení. Průběh se ukazuje po stránkách."
+      "title": "Exportujte",
+      "text": "Nastavte Kvalitu, stiskněte **Exportovat** a vyberte místo uložení. Průběh se ukazuje po stránkách."
     }
   ],
   "kept": [
@@ -54,14 +54,14 @@
     {
       "h2": "Tisk doma",
       "paragraphs": [
-        "Soubor › Tisk… (Ctrl+P) tiskne návrh s vlastním náhledem. Můžeš tisknout všechny stránky, aktuální nebo rozsah jako `1-3, 5`, barevně, ve stupních šedi či černobíle."
+        "Soubor › Tisk… (Ctrl+P) tiskne návrh s vlastním náhledem. Můžete tisknout všechny stránky, aktuální nebo rozsah jako `1-3, 5`, barevně, ve stupních šedi či černobíle."
       ]
     }
   ],
   "faq": [
     {
       "q": "Je PDF připravené pro tiskárnu?",
-      "a": "Má stránku v přesných rozměrech, ale bez spadávky a ořezových značek a v RGB. Zeptej se tiskárny, zda to stačí, a vyber Kvalitu 3×."
+      "a": "Má stránku v přesných rozměrech, ale bez spadávky a ořezových značek a v RGB. Zeptejte se tiskárny, zda to stačí, a vyberte Kvalitu 3×."
     }
   ],
   "related": [

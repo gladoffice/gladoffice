@@ -15,7 +15,7 @@
     },
     {
       "title": "Simpan sebagai PNG",
-      "text": "Untuk satu imej, pilih Fail › Simpan Sebagai…, pilih **Imej PNG (.png)** di bawah **Simpan sebagai jenis**, kemudian pilih tempat simpanan. Untuk semua bingkai animasi, pilih Fail › Eksport bingkai…."
+      "text": "Untuk satu imej, pilih Fail › Simpan Sebagai…, pilih **Imej PNG (.png)** di bawah **Simpan sebagai jenis**, kemudian pilih tempat simpanan. Untuk semua bingkai animasi, pilih Fail › Eksport lapisan sebagai imej…."
     }
   ],
   "kept": [
@@ -31,7 +31,7 @@
       "text": "PNG mengandungi satu imej. Simpan Sebagai meratakan lapisan yang kelihatan, jadi untuk animasi anda melihat bingkai teratas di atas bingkai bawah di kawasan lut sinarnya. Sembunyikan lapisan lain dahulu untuk menyimpan satu bingkai."
     },
     {
-      "text": "Eksport bingkai… menulis setiap lapisan sebagai `frame-001.png`, `frame-002.png` dan seterusnya dalam satu ZIP. Masa bingkai GIF tidak dikekalkan."
+      "text": "Eksport lapisan sebagai imej… menulis setiap lapisan sebagai `frame-001.png`, `frame-002.png` dan seterusnya dalam satu ZIP. Masa bingkai GIF tidak dikekalkan."
     },
     {
       "text": "PNG mungkin sedikit lebih besar atau kecil daripada GIF, bergantung pada imej."
@@ -41,7 +41,7 @@
     {
       "h2": "GIF beranimasi",
       "paragraphs": [
-        "PNG mengandungi satu imej, jadi animasi tidak boleh menjadi satu PNG. Aplikasi Imej membuka GIF beranimasi dengan setiap bingkai sebagai lapisan sendiri: setiap lapisan ialah keseluruhan imej pada bingkai itu. **Fail › Eksport bingkai…** menyimpan semua lapisan sebagai fail PNG bernombor dalam satu ZIP.",
+        "PNG mengandungi satu imej, jadi animasi tidak boleh menjadi satu PNG. Aplikasi Imej membuka GIF beranimasi dengan setiap bingkai sebagai lapisan sendiri: setiap lapisan ialah keseluruhan imej pada bingkai itu. **Fail › Eksport lapisan sebagai imej…** menyimpan semua lapisan sebagai fail PNG bernombor dalam satu ZIP.",
         "Aplikasi Imej juga boleh mencipta GIF beranimasi: setiap lapisan yang kelihatan menjadi satu bingkai, berselang 100 ms dan berulang."
       ]
     }

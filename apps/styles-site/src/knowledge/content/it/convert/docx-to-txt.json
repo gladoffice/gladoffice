@@ -15,7 +15,7 @@
     },
     {
       "title": "Salva come Testo semplice",
-      "text": "Scegli File › Salva con nome…. In **Tipo file**, seleziona Testo semplice (.txt). La finestra avverte che si conservano solo testo e struttura di base."
+      "text": "Scegli File › Salva con nome…. In **Tipo di file**, seleziona Testo normale (.txt). La finestra avverte che si conservano solo testo e struttura di base."
     },
     {
       "title": "Scegli dove salvare",

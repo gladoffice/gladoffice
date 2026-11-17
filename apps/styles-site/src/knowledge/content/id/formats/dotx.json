@@ -34,13 +34,13 @@
       "h2": "Cara GladOffice menangani templat",
       "list": [
         {
-          "text": "Aplikasi Dokumen membuka DOTX sebagai templat itu sendiri agar kamu dapat mengeditnya. Simpan menulisnya kembali sebagai DOTX."
+          "text": "Aplikasi Dokumen membuka DOTX sebagai templat itu sendiri agar Anda dapat mengeditnya. Simpan menulisnya kembali sebagai DOTX."
         },
         {
-          "text": "Untuk memulai dokumen darinya, pilih Berkas › Simpan Sebagai… lalu Dokumen Word (.docx). Salinan mendapat jenis konten dokumen."
+          "text": "Untuk memulai dokumen darinya, pilih File › Simpan Sebagai… lalu Dokumen Word (.docx). Salinan mendapat jenis konten dokumen."
         },
         {
-          "text": "Dokumen apa pun dapat disimpan sebagai templat melalui Berkas › Simpan Sebagai… › Templat Word (.dotx)."
+          "text": "Dokumen apa pun dapat disimpan sebagai templat melalui File › Simpan Sebagai… › Templat Word (.dotx)."
         },
         {
           "text": "DOTM mempertahankan makro saat disimpan, dan makronya tidak pernah dijalankan."

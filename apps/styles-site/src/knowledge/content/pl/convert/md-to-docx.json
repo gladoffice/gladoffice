@@ -53,7 +53,7 @@
     {
       "h2": "Najpierw edytuj jako dokument",
       "paragraphs": [
-        "Aby zmienić układ przed zapisem Word, otwórz Markdown przez Plik › Otwórz za pomocą › Dokument. [Dokument](apps/doc) pokazuje go z formatowaniem; Plik › Zapisz jako… › Dokument programu Word (.docx) zapisuje DOCX, a Zapisz na karcie Markdown nadal zapisuje Markdown."
+        "Aby zmienić układ przed zapisem Word, otwórz Markdown przez Plik › Otwórz w edytorze › Dokument. [Dokument](apps/doc) pokazuje go z formatowaniem; Plik › Zapisz jako… › Dokument programu Word (.docx) zapisuje DOCX, a Zapisz na karcie Markdown nadal zapisuje Markdown."
       ]
     }
   ],

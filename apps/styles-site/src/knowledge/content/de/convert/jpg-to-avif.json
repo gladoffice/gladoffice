@@ -1,21 +1,21 @@
 {
   "title": "JPG kostenlos in AVIF umwandeln, in jedem Browser | GladOffice",
-  "description": "Wandle JPG-Fotos auf deinem Gerät in kompakte AVIF-Dateien um, in jedem Browser. Wählbare Qualität, 8 Bit, ohne Metadaten. Kostenlos, ohne Konto.",
+  "description": "Wandeln Sie JPG-Fotos lokal in kompakte AVIF-Dateien um, in jedem Browser. Wählbare Qualität, 8 Bit, ohne Metadaten. Kostenlos, ohne Konto.",
   "h1": "JPG in AVIF umwandeln",
-  "lead": "Erstelle AVIF-Versionen deiner Fotos für eine schnelle Website. GladOffice bringt einen eigenen AVIF-Encoder mit, daher funktioniert es in jedem Browser.",
+  "lead": "Erstellen Sie AVIF-Versionen Ihrer Fotos für eine schnelle Website. GladOffice bringt einen eigenen AVIF-Encoder mit, daher funktioniert es in jedem Browser.",
   "app": "image",
   "why": {
     "h2": "Warum JPG in AVIF umwandeln",
-    "text": "Bei gleichem Aussehen erzeugt AVIF meist kleinere Dateien als JPG und WebP. Fotoreiche Seiten laden so schneller. Aktuelle Browser zeigen AVIF; viele Desktopprogramme öffnen es noch nicht. Behalte daher deine JPG-Originale."
+    "text": "Bei gleichem Aussehen erzeugt AVIF meist kleinere Dateien als JPG und WebP. Fotoreiche Seiten laden so schneller. Aktuelle Browser zeigen AVIF; viele Desktopprogramme öffnen es noch nicht. Behalten Sie daher Ihre JPG-Originale."
   },
   "steps": [
     {
       "title": "JPG öffnen",
-      "text": "Klicke hier auf **Bild öffnen**, wähle Datei › Öffnen… und die `.jpg`-Datei."
+      "text": "Klicken Sie hier auf **Bild öffnen**, wählen Sie Datei › Öffnen… und die `.jpg`-Datei."
     },
     {
       "title": "Als AVIF speichern",
-      "text": "Wähle Datei › Speichern unter… und unter **Dateityp** **AVIF-Bild (.avif)**. Der Dialog **Qualität** zeigt einen Regler von 1 bis 100, anfangs 60, und die entstehende Dateigröße. Klicke auf **OK** und wähle den Speicherort. Beim ersten AVIF-Speichern wird der Encoder geladen; ein großes Foto braucht einige Sekunden."
+      "text": "Wählen Sie Datei › Speichern unter… und unter **Dateityp** **AVIF-Bild (.avif)**. Der Dialog **Qualität** zeigt einen Regler von 1 bis 100, anfangs 60, und die entstehende Dateigröße. Klicken Sie auf **OK** und wählen Sie den Speicherort. Beim ersten AVIF-Speichern wird der Encoder geladen; ein großes Foto braucht einige Sekunden."
     }
   ],
   "kept": [
@@ -23,7 +23,7 @@
       "text": "Das Aussehen des Fotos in der gewählten AVIF-Qualität."
     },
     {
-      "text": "Deine Bearbeitungen, zu einem Bild zusammengeführt."
+      "text": "Ihre Bearbeitungen, zu einem Bild zusammengeführt."
     }
   ],
   "changes": [
@@ -47,7 +47,7 @@
     {
       "h2": "Funktioniert in jedem Browser",
       "paragraphs": [
-        "GladOffice verlässt sich beim AVIF-Schreiben nicht auf den Browser. Es liefert den jSquash-Build von libavif und libaom mit, als WebAssembly kompiliert und von der GladOffice-Website geladen. Der Encoder lädt erst beim ersten Speichern eines AVIF."
+        "GladOffice verlassen sich beim AVIF-Schreiben nicht auf den Browser. Es liefert den jSquash-Build von libavif und libaom mit, als WebAssembly kompiliert und von der GladOffice-Website geladen. Der Encoder lädt erst beim ersten Speichern eines AVIF."
       ]
     }
   ],

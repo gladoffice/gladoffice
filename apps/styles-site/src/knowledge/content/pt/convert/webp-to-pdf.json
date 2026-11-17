@@ -10,8 +10,8 @@
   },
   "steps": [
     {
-      "title": "Abra Combinar arquivos",
-      "text": "Pressione **Abrir PDF** nesta página e escolha Página inicial › Combinar arquivos. A caixa de diálogo Combinar arquivos em um PDF abre. Remova da lista o PDF aberto se não quiser incluí-lo."
+      "title": "Abra a ferramenta Combinar",
+      "text": "Pressione **Abrir PDF** nesta página e escolha Página Inicial › Combinar. A caixa de diálogo Combinar arquivos em um PDF é aberta. Remova da lista o PDF aberto se não quiser incluí-lo."
     },
     {
       "title": "Adicione os arquivos WebP",
@@ -55,7 +55,7 @@
     },
     {
       "q": "Posso misturar WebP com JPG e PNG em um PDF?",
-      "a": "Sim. Combinar arquivos aceita imagens PNG, JPEG, GIF, BMP e WebP juntas, além de PDFs e arquivos Office."
+      "a": "Sim. Combinar aceita imagens PNG, JPEG, GIF, BMP e WebP juntas, além de PDFs e arquivos Office."
     }
   ],
   "related": [

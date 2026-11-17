@@ -1,6 +1,6 @@
 {
   "title": "Soubor SVG: co je zač a jak ho upravit či převést | GladOffice",
-  "description": "SVG je vektorový obrázkový formát webu zapsaný jako text XML. Kresli a animuj ho, upravuj kód s živým náhledem nebo ho převeď na PNG či JPG.",
+  "description": "SVG je vektorový obrázkový formát webu zapsaný jako text XML. Kreslete a animujte ho, upravujte kód s živým náhledem nebo ho převeďte na PNG či JPG.",
   "h1": "SVG",
   "name": "Scalable Vector Graphics",
   "lead": "Soubor SVG popisuje obrázek jako tvary, cesty a text v XML. Zůstává ostrý v každé velikosti a zobrazí ho každý prohlížeč.",
@@ -30,7 +30,7 @@
     {
       "h2": "Co je soubor SVG",
       "paragraphs": [
-        "SVG kreslí pomocí geometrie místo pixelů: obdélníků, kruhů, cest, přechodů a textu. Protože je soubor textový, otevřeš ho v editoru kódu, a protože je vektorový, logo či ikona vypadá ostře na každé obrazovce i v tisku. Weby používají SVG pro loga, ikony a grafy."
+        "SVG kreslí pomocí geometrie místo pixelů: obdélníků, kruhů, cest, přechodů a textu. Protože je soubor textový, otevřete ho v editoru kódu, a protože je vektorový, logo či ikona vypadá ostře na každé obrazovce i v tisku. Weby používají SVG pro loga, ikony a grafy."
       ]
     },
     {
@@ -46,14 +46,14 @@
           "text": "**Obrázek** vykreslí SVG v jeho vlastní velikosti jako obrázek k retušování. Uložit zapíše PNG vedle něj a Uložit jako nabízí PNG, JPEG, WebP, AVIF, TIFF, PSD, GIF, TGA, BMP a ICO."
         },
         {
-          "text": "**Návrh**, **Prezentace** a **Web a aplikace** exportují stránky jako SVG s tvary jako cestami, textem jako skutečným textem a vloženými potřebnými písmy. Více stránek se exportuje jako ZIP souborů SVG."
+          "text": "**Design**, **Prezentace** a **Web a aplikace** exportují stránky jako SVG s tvary jako cestami, textem jako skutečným textem a vloženými potřebnými písmy. Více stránek se exportuje jako ZIP souborů SVG."
         }
       ]
     },
     {
       "h2": "Výběr aplikace",
       "paragraphs": [
-        "SVG se otevře v aplikaci, kterou jsi pro soubory SVG vybral minule, a poprvé v editoru Vektor SVG. Soubor › Otevřít v ho znovu otevře v jedné ze zbývajících dvou."
+        "SVG se otevře v aplikaci, kterou jste pro soubory SVG vybrali minule, a poprvé v editoru SVG vektor. Soubor › Otevřít v editoru ho znovu otevře v jedné ze zbývajících dvou."
       ]
     }
   ],
@@ -115,8 +115,8 @@
   },
   "faq": [
     {
-      "q": "Můžu vložit SVG do návrhu nebo snímku?",
-      "a": "Ano. Nahraj ho jako obrázek. Při exportu prezentace do PowerPointu se SVG přenese s kopií PNG pro programy, které SVG neumějí vykreslit."
+      "q": "Mohu vložit SVG do návrhu nebo snímku?",
+      "a": "Ano. Nahrajte ho jako obrázek. Při exportu prezentace do PowerPointu se SVG přenese s kopií PNG pro programy, které SVG neumějí vykreslit."
     }
   ],
   "related": [

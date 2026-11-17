@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Otwórz partyturę",
-      "text": "Naciśnij **Otwórz Muzykę i nuty** na tej stronie, wybierz Plik › Otwórz… i `.musicxml` lub `.mxl`. Dla MusicXML z nazwą `.xml` użyj Plik › Importuj…."
+      "text": "Naciśnij **Otwórz Muzykę i nuty** na tej stronie, wybierz Plik › Otwórz… i `.musicxml` lub `.mxl`. Dla MusicXML z nazwą `.xml` użyj Plik › Importuj…"
     },
     {
       "title": "Sprawdź partyturę",
@@ -19,7 +19,7 @@
     },
     {
       "title": "Eksport ABC",
-      "text": "Wybierz Plik › Eksportuj › ABC…. Drugi raport wyliczy elementy niemieszczące się w ABC."
+      "text": "Wybierz Plik › Eksportuj › ABC… Drugi raport wyliczy elementy niemieszczące się w ABC."
     }
   ],
   "kept": [

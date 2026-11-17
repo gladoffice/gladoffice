@@ -1,6 +1,6 @@
 {
   "title": "AVIF-Datei: Bedeutung, Öffnen und Umwandeln | GladOffice",
-  "description": "AVIF ist ein modernes AV1-Bildformat, kleiner als JPG und WebP. Welche Browser es öffnen und wie du AVIF kostenlos auf deinem Gerät bearbeitest oder umwandelst.",
+  "description": "AVIF ist ein modernes AV1-Bildformat, kleiner als JPG und WebP. Welche Browser es öffnen und wie Sie AVIF kostenlos lokal bearbeiten oder umwandeln.",
   "h1": "AVIF",
   "name": "AV1 Image File Format",
   "lead": "AVIF speichert Bilder mit dem Videocodec AV1. Bei gleicher Qualität sind die Dateien oft deutlich kleiner als JPG; Transparenz und HDR werden unterstützt.",
@@ -41,8 +41,8 @@
     {
       "h2": "Was die App Bild mit AVIF macht",
       "paragraphs": [
-        "Die App Bild öffnet AVIF mit dem eigenen Decoder des Browsers, also überall dort, wo dein Browser AVIF anzeigen kann. Sie arbeitet mit 8 Bit pro Kanal: HDR und Farben außerhalb von Standard-sRGB bleiben nicht erhalten, und eine animierte AVIF öffnet sich mit ihrem ersten Einzelbild.",
-        "Das Speichern als AVIF funktioniert in jedem Browser: Der Encoder ist ein WebAssembly-Modul von GladOffices eigener Website, wird beim ersten Speichern geladen und läuft im Hintergrund. Speichern unter als AVIF fragt nach einer Qualität von 1 bis 100, anfangs 60, und zeigt die resultierende Dateigröße. Das Kodieren eines großen Bildes dauert einige Sekunden."
+        "Die App Bild öffnet AVIF mit dem eigenen Decoder des Browsers, also überall dort, wo Ihr Browser AVIF anzeigen kann. Sie arbeitet mit 8 Bit pro Kanal: HDR und Farben außerhalb von Standard-sRGB bleiben nicht erhalten, und eine animierte AVIF öffnet sich mit ihrem ersten Einzelbild.",
+        "Das Speichern als AVIF funktioniert in jedem Browser: Der Encoder ist ein WebAssembly-Modul von GladOffices eigener Website, wird beim ersten Speichern geladen und läuft im Hintergrund. Speichern unter… als AVIF fragt nach einer Qualität von 1 bis 100, anfangs 60, und zeigt die resultierende Dateigröße. Das Kodieren eines großen Bildes dauert einige Sekunden."
       ]
     }
   ],
@@ -97,7 +97,7 @@
   "faq": [
     {
       "q": "Warum kann ich ein AVIF-Bild nicht öffnen?",
-      "a": "Ältere Browser wie Safari vor Version 16 haben keinen AVIF-Decoder. Aktualisiere den Browser oder verwende ein aktuelles Chrome, Edge oder Firefox."
+      "a": "Ältere Browser wie Safari vor Version 16 haben keinen AVIF-Decoder. Aktualisieren Sie den Browser oder verwenden Sie ein aktuelles Chrome, Edge oder Firefox."
     },
     {
       "q": "Ist AVIF besser als WebP?",

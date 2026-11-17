@@ -1,6 +1,6 @@
 {
   "title": "WebM-Datei: Bedeutung, Abspielen und Umwandeln | GladOffice",
-  "description": "WebM ist das offene, lizenzgebührenfreie Webvideoformat. Spiele es im Browser und wandle WebM ohne Upload in MP4 oder animiertes GIF um.",
+  "description": "WebM ist das offene, lizenzgebührenfreie Webvideoformat. Spielen Sie es im Browser und wandeln Sie WebM ohne Upload in MP4 oder animiertes GIF um.",
   "h1": "WebM",
   "name": "WebM-Video",
   "lead": "WebM ist ein offenes Videoformat fürs Web. Browser spielen es ohne Plug-ins, und Bildschirmrekorder im Browser speichern es häufig.",
@@ -38,7 +38,7 @@
       "h2": "WebM in GladOffice",
       "list": [
         {
-          "text": "Die [App Video](apps/video) spielt WebM mit dem eigenen Player deines Browsers. Eine Browseraufnahme hat im WebM-Header oft keine Dauer; die App ermittelt sie vor der Wiedergabe."
+          "text": "Die [App Video](apps/video) spielt WebM mit dem eigenen Player Ihres Browsers. Eine Browseraufnahme hat im WebM-Header oft keine Dauer; die App ermittelt sie vor der Wiedergabe."
         },
         {
           "text": "Sie speichert WebM mit VP9, AV1 oder VP8, dem ersten vom Browser kodierbaren Codec, und Opus- oder Vorbis-Ton."

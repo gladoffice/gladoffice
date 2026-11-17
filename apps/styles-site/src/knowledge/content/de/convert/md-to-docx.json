@@ -1,8 +1,8 @@
 {
   "title": "Markdown gratis in Word-DOCX mit Gleichungen | GladOffice",
-  "description": "Wandle Markdown im Browser in Word um. Überschriften, Tabellen, Code, LaTeX-Formeln und Mermaid-Diagramme werden übernommen. Ohne Upload.",
+  "description": "Wandeln Sie Markdown im Browser in Word um. Überschriften, Tabellen, Code, LaTeX-Formeln und Mermaid-Diagramme werden übernommen. Ohne Upload.",
   "h1": "Markdown in DOCX umwandeln",
-  "lead": "Wandle Markdown in ein Word-Dokument mit echten Überschriften, Tabellen und Gleichungen um.",
+  "lead": "Wandeln Sie Markdown in ein Word-Dokument mit echten Überschriften, Tabellen und Gleichungen um.",
   "app": "text",
   "why": {
     "h2": "Warum Markdown in DOCX umwandeln",
@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Markdown-Datei öffnen",
-      "text": "Klicke hier auf **Code & Text öffnen**, wähle Datei › Öffnen… oder ziehe `.md` auf das Fenster. Du kannst Markdown auch in ein neues Dokument einfügen."
+      "text": "Klicken Sie hier auf **Code & Text öffnen**, wählen Sie Datei › Öffnen… oder ziehen Sie `.md` auf das Fenster. Sie können Markdown auch in ein neues Dokument einfügen."
     },
     {
       "title": "Als Word exportieren",
-      "text": "Wähle Datei › Als Word exportieren… und den Speicherort für `.docx`."
+      "text": "Wählen Sie Datei › Als Word exportieren… und den Speicherort für `.docx`."
     }
   ],
   "kept": [
@@ -53,7 +53,7 @@
     {
       "h2": "Zuerst als Dokument bearbeiten",
       "paragraphs": [
-        "Öffne Markdown über Datei › Öffnen mit › Dokument, um das Layout vor dem Word-Speichern zu ändern. Die [Dokument-App](apps/doc) zeigt ein formatiertes Dokument. Datei › Speichern unter… › Word-Dokument (.docx) schreibt dann DOCX; Speichern im Markdown-Tab schreibt weiterhin Markdown."
+        "Öffnen Sie Markdown über Datei › Öffnen mit › Dokument, um das Layout vor dem Word-Speichern zu ändern. Die [Dokument-App](apps/doc) zeigt ein formatiertes Dokument. Datei › Speichern unter… › Word-Dokument (.docx) schreibt dann DOCX; Speichern im Markdown-Tab schreibt weiterhin Markdown."
       ]
     }
   ],

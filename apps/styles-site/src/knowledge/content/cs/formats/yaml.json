@@ -1,6 +1,6 @@
 {
   "title": "Soubor YAML: co to je, otevření a převod | GladOffice",
-  "description": "YAML je konfigurační formát založený na odsazení. Otevři .yaml a .yml se zvýrazněním a převeď je na JSON, TOML, XML či CSV v prohlížeči.",
+  "description": "YAML je konfigurační formát založený na odsazení. Otevřete .yaml a .yml se zvýrazněním a převeďte je na JSON, TOML, XML či CSV v prohlížeči.",
   "h1": "YAML",
   "name": "YAML Ain't Markup Language",
   "lead": "YAML zapisuje data jako odsazené řádky `key: value` a seznamy `- item`. Používá se pro konfiguraci, protože se snadno čte a dovoluje komentáře.",

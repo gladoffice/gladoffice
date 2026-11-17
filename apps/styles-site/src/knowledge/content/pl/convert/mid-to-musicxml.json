@@ -15,11 +15,11 @@
     },
     {
       "title": "Przeczytaj raport i uporządkuj",
-      "text": "**Raport konwersji** wymienia nuty przesunięte na siatkę i pominięcia według ścieżki i taktu. Popraw nuty na pięciolinii lub ustaw brakującą tonację w **Ustawieniach utworu**."
+      "text": "**Raport konwersji** wymienia nuty przesunięte na siatkę i pominięcia według ścieżki i taktu. Popraw nuty na pięciolinii lub ustaw brakującą tonację w panelu **Ustawienia utworu**."
     },
     {
       "title": "Eksport MusicXML",
-      "text": "Wybierz Plik › Eksportuj › MusicXML…. Otwórz `.musicxml` w swoim programie nutowym."
+      "text": "Wybierz Plik › Eksportuj › MusicXML… Otwórz `.musicxml` w swoim programie nutowym."
     }
   ],
   "kept": [

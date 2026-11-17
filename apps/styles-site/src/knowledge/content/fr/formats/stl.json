@@ -34,7 +34,7 @@
       "h2": "STL dans GladOffice",
       "paragraphs": [
         "[L’application Modèle 3D](apps/model) ouvre les STL binaires et texte. Elle affiche le maillage en gris neutre éclairé des deux côtés, ou dans ses couleurs si un STL binaire en contient, avec largeur, hauteur, profondeur, triangles et sommets.",
-        "Fichier › Enregistrer sous écrit en STL, GLB ou OBJ. Un STL écrit par l’application est toujours binaire. Un GLB créé depuis STL reçoit le matériau gris uni de son affichage."
+        "Fichier › Enregistrer sous… écrit en STL, GLB ou OBJ. Un STL écrit par l’application est toujours binaire. Un GLB créé depuis STL reçoit le matériau gris uni de son affichage."
       ]
     }
   ],

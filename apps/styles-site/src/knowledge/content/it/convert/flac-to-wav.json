@@ -15,7 +15,7 @@
     },
     {
       "title": "Salva come WAV",
-      "text": "Scegli File › Salva con nome, seleziona **Audio WAV, 24 bit (.wav)** in Tipo file e salva. Scegli invece **Audio WAV, 16 bit (.wav)** per un FLAC a 16 bit, ad esempio estratto da un CD."
+      "text": "Scegli File › Salva con nome, seleziona **Audio WAV, 24 bit (.wav)** in Tipo di file e salva. Scegli invece **Audio WAV, 16 bit (.wav)** per un FLAC a 16 bit, ad esempio estratto da un CD."
     }
   ],
   "kept": [

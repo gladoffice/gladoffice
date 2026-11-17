@@ -58,7 +58,7 @@
     {
       "h2": "O que o app Imagem faz com JPG",
       "paragraphs": [
-        "O app Imagem abre JPG com o decodificador do navegador. Arquivo › Salvar como JPEG pede qualidade de 1 a 100 e mostra o tamanho resultante; começa em 90. Salvar um JPG mantém a última qualidade escolhida para ele, ou 92 se você não escolheu nenhuma. JPEG não tem transparência, então áreas transparentes são salvas em branco.",
+        "O app Imagem abre JPG com o decodificador do navegador. Arquivo › Salvar Como… JPEG pede qualidade de 1 a 100 e mostra o tamanho resultante; começa em 90. Salvar um JPG mantém a última qualidade escolhida para ele, ou 92 se você não escolheu nenhuma. JPEG não tem transparência, então áreas transparentes são salvas em branco.",
         "Ao salvar uma imagem alterada, só os pixels são gravados: dados EXIF como data, câmera e localização são removidos. Se você não alterou a imagem, Salvar mantém o arquivo original."
       ]
     }

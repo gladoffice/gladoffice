@@ -1,5 +1,5 @@
 {
-  "title": "Editor fogli Excel e CSV gratis, anche offline | GladOffice",
+  "title": "Editor di fogli Excel e CSV gratis, anche offline | GladOffice",
   "description": "Apri, modifica e salva XLSX, XLS, ODS e CSV nel browser. Formule, grafici, tabelle pivot ed export PDF. Senza upload né account, funziona offline.",
   "h1": "Modifica fogli Excel, ODS e CSV nel browser",
   "lead": "Lavora con formule, grafici, tabelle e tabelle pivot, poi salva nello stesso file o esporta in PDF, CSV o TSV.",
@@ -32,7 +32,7 @@
     {
       "glyph": "sigma",
       "title": "Formule che si ricalcolano",
-      "text": "Digita formule come in Excel, incluse matrici dinamiche come FILTER, SORT e UNIQUE. La scheda Formule offre Inserisci funzione, Somma automatica, Gestione nomi, Individua precedenti, Individua dipendenti e Finestra controllo celle."
+      "text": "Digita formule come in Excel, incluse matrici dinamiche come FILTER, SORT e UNIQUE. La scheda Formule offre Inserisci funzione, Somma automatica, Gestione nomi, Individua precedenti, Individua dipendenti e Finestra Controllo celle."
     },
     {
       "glyph": "chart-column",
@@ -52,7 +52,7 @@
     {
       "glyph": "funnel",
       "title": "Ordina, filtra e pulisci dati",
-      "text": "La scheda Dati offre Ordina, Ordinamento personalizzato, Filtro, Rimuovi duplicati, Testo in colonne, Riempimento rapido, Convalida dati, Consolida, Subtotale e Ricerca obiettivo."
+      "text": "La scheda Dati offre Ordina, Ordinamento personalizzato, Filtro, Rimuovi duplicati, Testo in colonne, Anteprima suggerimenti, Convalida dati, Consolida, Subtotale e Ricerca obiettivo."
     },
     {
       "glyph": "file-spreadsheet",
@@ -67,7 +67,7 @@
     {
       "glyph": "printer",
       "title": "Stampa ed esporta PDF",
-      "text": "Imposta area di stampa, titoli di stampa, margini, formato carta e Adatta alla pagina nella scheda Layout di pagina. Il PDF contiene testo reale e selezionabile nei caratteri usati dal foglio."
+      "text": "Imposta area di stampa, titoli di stampa, margini, formato carta e Adatta alle dimensioni nella scheda Layout di pagina. Il PDF contiene testo reale e selezionabile nei caratteri usati dal foglio."
     },
     {
       "glyph": "lock-keyhole",
@@ -81,8 +81,8 @@
     },
     {
       "glyph": "sparkles",
-      "title": "Controlla con IA, Analizza con IA e Traduci",
-      "text": "Dopo aver aggiunto un fornitore di IA, Controlla con IA e Analizza con IA compaiono nella scheda Home e Traduci nella scheda Revisione."
+      "title": "Verifica AI, Analisi AI e Traduci",
+      "text": "Dopo aver aggiunto un fornitore di AI, Verifica AI e Analisi AI compaiono nella scheda Home e Traduci nella scheda Revisione."
     },
     {
       "glyph": "image-off",
@@ -124,7 +124,7 @@
     },
     {
       "q": "Posso esportare tutti i fogli in un solo PDF?",
-      "a": "Esporta ogni foglio, poi unisci i file con Combina file nell'[app PDF](apps/pdf)."
+      "a": "Esporta ogni foglio, poi unisci i file con Combina nell'[app PDF](apps/pdf)."
     },
     {
       "q": "Posso vedere un CSV come testo semplice?",

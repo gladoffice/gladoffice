@@ -41,10 +41,10 @@
           "text": "Lê o livro no [app E-book](apps/ebook), inclusive quando o XML declara uma página de código diferente de UTF-8."
         },
         {
-          "text": "Salva como EPUB, AZW3, PDF ou DOCX por Arquivo › Salvar como, com título, autores, idioma e imagens armazenadas no arquivo."
+          "text": "Salva como EPUB, AZW3, PDF ou DOCX por Arquivo › Salvar Como…, com título, autores, idioma e imagens armazenadas no arquivo."
         },
         {
-          "text": "Abre apenas arquivos `.fb2`. Extraia um `.fb2.zip` no [app Arquivos compactados](apps/archive) primeiro; renomeie um `.fbz` para terminar em `.zip` e abri-lo ali."
+          "text": "Abre apenas arquivos `.fb2`. Extraia um `.fb2.zip` no [app Arquivo compactado](apps/archive) primeiro; renomeie um `.fbz` para terminar em `.zip` e abri-lo ali."
         },
         {
           "text": "O GladOffice não grava FB2."

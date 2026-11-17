@@ -62,7 +62,7 @@
     {
       "glyph": "layout-template",
       "title": "Patrón de diapositivas y diseños",
-      "text": "Vista › Patrón de diapositivas edita el patrón y sus diseños; las diapositivas siguen los cambios. Guardar como plantilla conserva el aspecto de la presentación en Mis plantillas."
+      "text": "Ver › Patrón de diapositivas edita el patrón y sus diseños; las diapositivas siguen los cambios. Guardar como plantilla conserva el aspecto de la presentación en Mis plantillas."
     },
     {
       "glyph": "film",
@@ -72,7 +72,7 @@
     {
       "glyph": "file-text",
       "title": "Documentos de apoyo e imágenes de diapositivas",
-      "text": "Exporta **Documentos de apoyo (Word)** para obtener un `.docx` con la imagen de cada diapositiva junto a sus notas. Los PNG o JPG de todas las diapositivas se entregan en un ZIP de imágenes numeradas. Consulta [PowerPoint a documentos de apoyo Word](convert/pptx-to-docx)."
+      "text": "Exporta **Documentos (Word)** para obtener un `.docx` con la imagen de cada diapositiva junto a sus notas. Los PNG o JPG de todas las diapositivas se entregan en un ZIP de imágenes numeradas. Consulta [PowerPoint a documentos para repartir en Word](convert/pptx-to-docx)."
     },
     {
       "glyph": "printer",
@@ -94,7 +94,7 @@
     {
       "h2": "Abrir archivos PowerPoint",
       "paragraphs": [
-        "Un `.pptx` se abre directamente en el editor. Si algo se ve algo diferente tras importar, una franja sobre las diapositivas lo indica y **Detalles** enumera los cambios por diapositiva. También se indican las fuentes para las que no hay un tipo disponible. Calibri, Cambria, Arial, Times New Roman y Courier New se dibujan con tipos de las mismas medidas.",
+        "Un `.pptx` se abre directamente en el editor. Si algo se ve diferente tras importar, una franja sobre las diapositivas lo indica y **Detalles** enumera los cambios por diapositiva. También se indican las fuentes para las que no hay un tipo disponible. Calibri, Cambria, Arial, Times New Roman y Courier New se dibujan con tipos de las mismas medidas.",
         "Los objetos que el editor aún no puede editar, como algunos gráficos, SmartArt sin dibujo guardado y objetos incrustados, muestran su imagen guardada y se conservan byte por byte al guardar."
       ]
     },

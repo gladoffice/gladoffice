@@ -1,6 +1,6 @@
 {
   "title": "Ubah JSON ke CSV gratis di browser, tanpa unggahan | GladOffice",
-  "description": "Jadikan daftar rekaman JSON tabel CSV dengan header semua kunci. Nilai bersarang tetap sebagai teks JSON. Gratis, di perangkatmu, tanpa unggahan atau akun.",
+  "description": "Jadikan daftar rekaman JSON tabel CSV dengan header semua kunci. Nilai bersarang tetap sebagai teks JSON. Gratis, di perangkat Anda, tanpa unggahan atau akun.",
   "h1": "Ubah JSON ke CSV",
   "lead": "Jadikan larik objek JSON sebagai CSV yang bisa diimpor spreadsheet, basis data, dan alat pengiriman surel.",
   "app": "text",
@@ -10,16 +10,16 @@
   },
   "steps": [
     {
-      "title": "Buka berkas JSON kamu",
-      "text": "Tekan **Buka Kode & Teks** di halaman ini, lalu pilih Berkas › Buka… dan pilih berkas `.json`, atau jatuhkan ke jendela."
+      "title": "Buka berkas JSON Anda",
+      "text": "Tekan **Buka Kode & Teks** di halaman ini, lalu pilih File › Buka… dan pilih berkas `.json`, atau jatuhkan ke jendela."
     },
     {
       "title": "Simpan sebagai CSV",
-      "text": "Pilih Berkas › Simpan Sebagai…, lalu **CSV, Nilai Dipisahkan Koma (.csv)** dalam daftar Simpan sebagai tipe."
+      "text": "Pilih File › Simpan Sebagai…, lalu **CSV, Nilai Dipisahkan Koma (.csv)** dalam daftar Simpan sebagai jenis."
     },
     {
       "title": "Pilih lokasi penyimpanan",
-      "text": "CSV ditulis sebagai berkas baru; tab tetap menampilkan JSON kamu."
+      "text": "CSV ditulis sebagai berkas baru; tab tetap menampilkan JSON Anda."
     }
   ],
   "kept": [
@@ -55,13 +55,13 @@
       "h2": "JSON yang bisa dikonversi",
       "paragraphs": [
         "JSON harus berupa daftar rekaman: larik objek, larik berisi larik, atau objek yang satu-satunya daftar di dalamnya adalah rekaman, seperti `{ \"total\": 2, \"rows\": [ … ] }`. Nilai lain dalam objek itu lalu dihilangkan.",
-        "Bentuk lain, seperti satu objek atau daftar nilai sederhana, tidak menulis apa pun. Baris status lalu berbunyi `Tidak disimpan sebagai CSV: CSV memerlukan daftar rekaman (larik objek atau larik berisi larik).`"
+        "Bentuk lain, seperti satu objek atau daftar nilai sederhana, tidak menulis apa pun. Baris status lalu berbunyi `Tidak disimpan sebagai CSV: CSV memerlukan daftar rekaman (larik objek atau larik).`"
       ]
     },
     {
       "h2": "Melalui aplikasi Spreadsheet",
       "paragraphs": [
-        "Untuk melihat rekaman sebagai tabel dahulu, pilih Berkas › Buka dengan › Spreadsheet. Daftar terbuka sebagai lembar, dan Berkas › Ekspor CSV… menulisnya sebagai CSV dengan penanda urutan byte, yang diperlukan Excel untuk menampilkan aksen dan aksara lain dengan benar. Aplikasi Spreadsheet juga menerima objek dengan daftar `rows` ketika objek memuat daftar lain juga."
+        "Untuk melihat rekaman sebagai tabel dahulu, pilih File › Buka dengan › Spreadsheet. Daftar terbuka sebagai lembar, dan File › Ekspor CSV… menulisnya sebagai CSV dengan penanda urutan byte, yang diperlukan Excel untuk menampilkan aksen dan aksara lain dengan benar. Aplikasi Spreadsheet juga menerima objek dengan daftar `rows` ketika objek memuat daftar lain juga."
       ]
     }
   ],

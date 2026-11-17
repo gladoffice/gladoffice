@@ -52,7 +52,7 @@
       "h2": "GladOffice làm gì với AAC",
       "paragraphs": [
         "Ứng dụng Âm thanh mở `.aac` nếu trình duyệt giải mã được, nhưng không ghi `.aac` thuần. Khi lưu AAC đã sửa, tệp trở thành WAV cùng tên, tệp gốc giữ nguyên.",
-        "Để giữ âm thanh AAC, chọn Tệp › Lưu thành và **Âm thanh M4A, AAC**. Tùy chọn ghi AAC-LC ở 192 kbit/s trong M4A, trên trình duyệt có bộ mã hóa AAC. Firefox không có."
+        "Để giữ âm thanh AAC, chọn Tệp › Lưu dưới dạng… và **Âm thanh M4A, AAC**. Tùy chọn ghi AAC-LC ở 192 kbit/s trong M4A, trên trình duyệt có bộ mã hóa AAC. Firefox không có."
       ]
     }
   ],

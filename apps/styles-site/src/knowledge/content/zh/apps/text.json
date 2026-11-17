@@ -1,6 +1,6 @@
 {
   "title": "免费在线文本和代码编辑器，支持Markdown预览 | GladOffice",
-  "description": "在浏览器中编辑Markdown、HTML、JSON、YAML、Python和其他文本文件。支持实时预览、Word和EPUB导出及各种编码。无需上传或账号。",
+  "description": "在浏览器中编辑Markdown、HTML、JSON、YAML、Python和其他文本文件。支持实时预览、Word和EPUB导出及各种编码。无需上传或注册账号。",
   "h1": "在浏览器中编辑文本、Markdown和代码",
   "lead": "打开任何文本文件，在源代码旁预览Markdown和HTML，并将Markdown导出为Word或EPUB。",
   "fan": [
@@ -44,7 +44,7 @@
     {
       "glyph": "table",
       "title": "将CSV和TSV预览为表格",
-      "text": "在此应用而非电子表格应用中打开CSV或TSV，即可编辑原始文本并查看表格预览：显示前2,000行，首行作为标题，支持带引号的字段及分号分隔的CSV。"
+      "text": "在此应用而非表格应用中打开CSV或TSV，即可编辑原始文本并查看表格预览：显示前2,000行，首行作为标题，支持带引号的字段及分号分隔的CSV。"
     },
     {
       "glyph": "file-down",
@@ -64,7 +64,7 @@
     {
       "glyph": "replace",
       "title": "查找和替换",
-      "text": "查找和替换支持区分大小写、全字匹配和正则表达式，并提供转到行。工具栏可切换自动换行和拼写检查。"
+      "text": "查找和替换支持区分大小写、全字匹配和正则表达式，并提供转到行。工具栏可切换自动换行和检查拼写。"
     },
     {
       "glyph": "list-tree",
@@ -91,7 +91,7 @@
     {
       "h2": "与其他应用配合使用",
       "paragraphs": [
-        "Markdown和HTML文件默认在此打开。文件 › 打开方式 › 文档可改用[文档应用](apps/doc)打开同一文件，将Markdown作为带格式的文档编辑，再保存回Markdown。CSV和TSV默认在[电子表格应用](apps/sheet)中打开，打开方式 › 代码与文本可显示其文本。GladOffice会记住每种格式的选择。",
+        "Markdown和HTML文件默认在此打开。文件 › 打开方式 › 文档可改用[文档应用](apps/doc)打开同一文件，将Markdown作为带格式的文档编辑，再保存回Markdown。CSV和TSV默认在[表格应用](apps/sheet)中打开，打开方式 › 代码与文本可显示其文本。GladOffice会记住每种格式的选择。",
         "纯文本文件、JSON、代码和其他文本格式仅在此应用中打开。"
       ]
     },

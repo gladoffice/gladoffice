@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Otwórz Połącz pliki",
-      "text": "Naciśnij **Otwórz PDF** na tej stronie, wybierz Narzędzia główne › Połącz pliki. Otworzy się okno Łączenie plików w PDF. Usuń otwarty PDF z listy, jeśli go nie chcesz."
+      "text": "Naciśnij **Otwórz PDF** na tej stronie, wybierz Narzędzia główne › Połącz pliki. Otworzy się okno Połącz pliki w PDF. Usuń otwarty PDF z listy, jeśli go nie chcesz."
     },
     {
       "title": "Dodaj plik HTML",
@@ -59,7 +59,7 @@
       "h2": "Inne sposoby tworzenia PDF z HTML",
       "paragraphs": [
         "Aby uzyskać zaznaczalny tekst, otwórz HTML w [Kod i tekst](apps/text) i wybierz Plik › Drukuj. Okno drukowania przeglądarki pozwoli zapisać PDF. Podgląd pokazuje stronę bez skryptów i pobierania z innych witryn.",
-        "Aby najpierw edytować treść, otwórz plik w [Dokument](apps/doc) przez Plik › Otwórz za pomocą › Dokument. Zamieni stronę w edytowalny dokument bez własnego układu witryny; Plik › Eksportuj PDF zapisze prawdziwy tekst."
+        "Aby najpierw edytować treść, otwórz plik w [Dokument](apps/doc) przez Plik › Otwórz w edytorze › Dokument. Zamieni stronę w edytowalny dokument bez własnego układu witryny; Plik › Eksportuj PDF zapisze prawdziwy tekst."
       ]
     }
   ],

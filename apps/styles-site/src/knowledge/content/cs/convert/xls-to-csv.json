@@ -1,8 +1,8 @@
 {
   "title": "XLS do CSV zdarma, starý Excel do CSV | GladOffice",
-  "description": "Exportuj list starého sešitu Excel 97-2003 .xls do CSV v prohlížeči. Hodnoty podle zobrazení, UTF-8 se značkou pořadí bajtů. Zdarma, bez nahrávání a účtu.",
+  "description": "Exportujte list starého sešitu Excel 97-2003 .xls do CSV v prohlížeči. Hodnoty podle zobrazení, UTF-8 se značkou pořadí bajtů. Zdarma, bez nahrávání a účtu.",
   "h1": "Převod XLS na CSV",
-  "lead": "Získej data ze starého sešitu `.xls` jako CSV, které současné nástroje importují.",
+  "lead": "Získejte data ze starého sešitu `.xls` jako CSV, které současné nástroje importují.",
   "app": "sheet",
   "why": {
     "h2": "Proč převádět XLS na CSV",
@@ -10,16 +10,16 @@
   },
   "steps": [
     {
-      "title": "Otevři soubor XLS",
-      "text": "Na této stránce stiskni **Otevřít Tabulku** a zvol Soubor › Otevřít…, nebo přetáhni soubor `.xls` do okna. Poprvé se stáhne tabulkový převodník (přibližně 35 MB)."
+      "title": "Otevřete soubor XLS",
+      "text": "Na této stránce stiskněte **Otevřít Tabulku** a zvolte Soubor › Otevřít…, nebo přetáhněte soubor `.xls` do okna. Poprvé se stáhne tabulkový převodník (přibližně 35 MB)."
     },
     {
-      "title": "Vyber list",
-      "text": "Klikni na kartu listu, který chceš exportovat. CSV obsahuje jeden list."
+      "title": "Vyberte list",
+      "text": "Klikněte na kartu listu, který chcete exportovat. CSV obsahuje jeden list."
     },
     {
-      "title": "Exportuj CSV",
-      "text": "Zvol Soubor › Exportovat CSV… a vyber místo uložení."
+      "title": "Exportujte CSV",
+      "text": "Zvolte Soubor › Exportovat CSV… a vyberte místo uložení."
     }
   ],
   "kept": [
@@ -35,7 +35,7 @@
   ],
   "changes": [
     {
-      "text": "Do CSV se vloží jen aktivní list; ostatní exportuj jeden po druhém."
+      "text": "Do CSV se vloží jen aktivní list; ostatní exportujte jeden po druhém."
     },
     {
       "text": "Formátování, sloučené buňky, grafy a makra nejsou součástí CSV."
@@ -54,7 +54,7 @@
   "faq": [
     {
       "q": "Proč jsou moje data v CSV zapsaná jinak?",
-      "a": "CSV obsahuje to, co buňka zobrazuje. Nejprve změň formát data sloupce, například na `yyyy-mm-dd`, a CSV ho převezme."
+      "a": "CSV obsahuje to, co buňka zobrazuje. Nejprve změňte formát data sloupce, například na `yyyy-mm-dd`, a CSV ho převezme."
     }
   ]
 }

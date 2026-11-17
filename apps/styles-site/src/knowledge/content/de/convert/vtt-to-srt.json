@@ -1,8 +1,8 @@
 {
   "title": "VTT-Untertitel kostenlos in SRT umwandeln | GladOffice",
-  "description": "Wandle WebVTT (.vtt) in SubRip (.srt) für Videoeditoren, Medienplayer und Fernseher um. Kostenlos im Browser, ohne Upload. Was entfällt und warum.",
+  "description": "Wandeln Sie WebVTT (.vtt) in SubRip (.srt) für Videoeditoren, Medienplayer und Fernseher um. Kostenlos im Browser, ohne Upload. Was entfällt und warum.",
   "h1": "VTT in SRT umwandeln",
-  "lead": "Wandle WebVTT-Untertitel, etwa aus einem Webvideo oder einer Aufnahme, in eine SRT-Datei um, die Videoeditoren, Medienplayer und Fernseher lesen. Die Untertitel behalten ihre Zeiten und ihren Text.",
+  "lead": "Wandeln Sie WebVTT-Untertitel, etwa aus einem Webvideo oder einer Aufnahme, in eine SRT-Datei um, die Videoeditoren, Medienplayer und Fernseher lesen. Die Untertitel behalten ihre Zeiten und ihren Text.",
   "app": "text",
   "why": {
     "h2": "Warum VTT in SRT umwandeln?",
@@ -10,16 +10,16 @@
   },
   "steps": [
     {
-      "title": "Deine VTT-Datei öffnen",
-      "text": "Drücke auf dieser Seite **Code & Text öffnen**, wähle Datei › Öffnen… und die `.vtt`-Datei, oder ziehe sie in das Fenster."
+      "title": "Ihre VTT-Datei öffnen",
+      "text": "Drücken Sie auf dieser Seite **Code & Text öffnen**, wählen Sie Datei › Öffnen… und die `.vtt`-Datei, oder ziehen Sie sie in das Fenster."
     },
     {
       "title": "Als SRT speichern",
-      "text": "Wähle Datei › Speichern unter… und dann **SubRip-Untertitel (.srt)** in der Liste Dateityp."
+      "text": "Wählen Sie Datei › Speichern unter… und dann **SubRip-Untertitel (.srt)** in der Liste Dateityp."
     },
     {
       "title": "Den Speicherort wählen",
-      "text": "Die SRT wird als neue Datei geschrieben; der Tab bleibt bei deiner VTT."
+      "text": "Die SRT wird als neue Datei geschrieben; der Tab bleibt bei Ihrer VTT."
     }
   ],
   "kept": [
@@ -57,7 +57,7 @@
     {
       "h2": "Gestaltung, die SRT nicht speichern kann",
       "paragraphs": [
-        "WebVTT kann einen Untertitel positionieren, über CSS einfärben und den Sprecher benennen. SRT kann das nicht; die umgewandelte Datei behält deshalb nur Wörter, Zeitangaben und grundlegende Hervorhebungen. Wenn der Sprecher wichtig ist, füge seinen Namen vor dem Umwandeln zum Text hinzu, etwa `ANN: Hello`."
+        "WebVTT kann einen Untertitel positionieren, über CSS einfärben und den Sprecher benennen. SRT kann das nicht; die umgewandelte Datei behält deshalb nur Wörter, Zeitangaben und grundlegende Hervorhebungen. Wenn der Sprecher wichtig ist, fügen Sie seinen Namen vor dem Umwandeln zum Text hinzu, etwa `ANN: Hello`."
       ]
     }
   ],

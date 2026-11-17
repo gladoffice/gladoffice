@@ -10,8 +10,8 @@
   },
   "steps": [
     {
-      "title": "Buka Gabungkan fail",
-      "text": "Tekan **Buka PDF** pada halaman ini, kemudian pilih Utama › Gabungkan fail. Dialog Gabungkan fail menjadi PDF dibuka. Buang PDF yang terbuka daripada senarai jika anda tidak mahukannya."
+      "title": "Buka Gabung fail",
+      "text": "Tekan **Buka PDF** pada halaman ini, kemudian pilih Laman Utama › Gabung fail. Dialog Gabungkan fail menjadi PDF dibuka. Buang PDF yang terbuka daripada senarai jika anda tidak mahukannya."
     },
     {
       "title": "Tambah fail HTML",
@@ -58,7 +58,7 @@
     {
       "h2": "Cara lain mencipta PDF daripada HTML",
       "paragraphs": [
-        "Untuk PDF dengan teks boleh pilih, buka HTML dalam [aplikasi Kod & Teks](apps/text) dan pilih Fail › Cetak. Dialog cetak pelayar boleh menyimpannya sebagai PDF. Pratonton menunjukkan halaman tanpa skrip dan tanpa memuatkan kandungan daripada laman lain.",
+        "Untuk PDF dengan teks boleh pilih, buka HTML dalam [aplikasi Kod & Teks](apps/text) dan pilih Fail › Cetak…. Dialog cetak pelayar boleh menyimpannya sebagai PDF. Pratonton menunjukkan halaman tanpa skrip dan tanpa memuatkan kandungan daripada laman lain.",
         "Untuk menyunting kandungan dahulu, buka fail dalam [aplikasi Dokumen](apps/doc) melalui Fail › Buka dengan › Dokumen. Ia menukar halaman kepada dokumen boleh sunting tanpa susun atur asal halaman web; Fail › Eksport PDF menulis PDF dengan teks sebenar."
       ]
     }
@@ -70,7 +70,7 @@
     },
     {
       "q": "Bolehkah saya menggabungkan beberapa HTML menjadi satu PDF?",
-      "a": "Ya. Tambahkan semuanya ke dialog Gabungkan fail, bersama PDF atau imej jika mahu, dan susun mengikut urutan."
+      "a": "Ya. Tambahkan semuanya ke dialog Gabung fail, bersama PDF atau imej jika mahu, dan susun mengikut urutan."
     }
   ],
   "related": [

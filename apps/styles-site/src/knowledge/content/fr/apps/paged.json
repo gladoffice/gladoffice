@@ -49,12 +49,12 @@
     {
       "glyph": "file-output",
       "title": "Enregistrer en PDF",
-      "text": "Fichier › Enregistrer sous › PDF écrit chaque page comme image : XPS à 150 ppp, DjVu à sa résolution jusqu’à 300 ppp. Les photos sont en JPEG ; les pages à deux couleurs, comme texte et dessins au trait, en PNG."
+      "text": "Fichier › Enregistrer sous… › PDF écrit chaque page comme image : XPS à 150 ppp, DjVu à sa résolution jusqu’à 300 ppp. Les photos sont en JPEG ; les pages à deux couleurs, comme texte et dessins au trait, en PNG."
     },
     {
       "glyph": "image",
       "title": "Enregistrer une page en PNG",
-      "text": "Fichier › Enregistrer sous › PNG enregistre la page actuelle sous forme d’image."
+      "text": "Fichier › Enregistrer sous… › PNG enregistre la page actuelle sous forme d’image."
     }
   ],
   "sections": [

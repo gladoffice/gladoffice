@@ -19,7 +19,7 @@
     },
     {
       "title": "Adatta le colonne",
-      "text": "Imposta Orientamento su Orizzontale e Adatta alla pagina › Larghezza su 1 pagina se la tabella è larga. Per ripetere l'intestazione in ogni pagina, scegli Stampa titoli › Ripeti riga 1."
+      "text": "Imposta Orientamento su Orizzontale e Adatta alle dimensioni › Larghezza su 1 pagina se la tabella è larga. Per ripetere l'intestazione in ogni pagina, scegli Stampa titoli › Ripeti riga 1."
     },
     {
       "title": "Esporta PDF",
@@ -55,7 +55,7 @@
     },
     {
       "q": "Posso unire più file CSV in un unico PDF?",
-      "a": "Sì. Nell'[app PDF](apps/pdf), scegli Combina file e aggiungi i CSV; ciascuno viene convertito con la stessa esportazione."
+      "a": "Sì. Nell'[app PDF](apps/pdf), scegli Combina e aggiungi i CSV; ciascuno viene convertito con la stessa esportazione."
     }
   ],
   "related": [

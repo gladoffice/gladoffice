@@ -13,7 +13,7 @@
   "glance": [
     {
       "label": "Mengedit acara atau kontak",
-      "text": "Tidak. Aplikasi Kalender & Kontak adalah penampil."
+      "text": "Tidak. Aplikasi Kalender & kontak adalah penampil."
     },
     {
       "label": "Yang ditampilkan dari kalender",
@@ -43,7 +43,7 @@
     {
       "glyph": "globe",
       "title": "Zona waktu",
-      "text": "Waktu acara dibaca dalam zona waktunya lalu ditampilkan dalam zona waktumu, sehingga rapat yang dijadwalkan di Tokyo ditampilkan pada jam yang tepat di Berlin."
+      "text": "Waktu acara dibaca dalam zona waktunya lalu ditampilkan dalam zona waktu Anda, sehingga rapat yang dijadwalkan di Tokyo ditampilkan pada jam yang tepat di Berlin."
     },
     {
       "glyph": "mouse-pointer-click",
@@ -63,19 +63,19 @@
     {
       "glyph": "file-spreadsheet",
       "title": "Ekspor ke CSV",
-      "text": "Berkas › Simpan Sebagai menulis CSV UTF-8 dengan baris judul dalam bahasamu dan satu baris per acara atau kontak, siap digunakan di program spreadsheet apa pun."
+      "text": "File › Simpan Sebagai… menulis CSV UTF-8 dengan baris judul dalam bahasa Anda dan satu baris per acara atau kontak, siap digunakan di program spreadsheet apa pun."
     },
     {
       "glyph": "table",
       "title": "Ekspor ke Excel",
-      "text": "Berkas › Simpan Sebagai › Buku Kerja Excel (.xlsx) menulis baris yang sama ke satu lembar dengan judul tebal."
+      "text": "File › Simpan Sebagai… › Buku Kerja Excel (.xlsx) menulis baris yang sama ke satu lembar dengan judul tebal."
     }
   ],
   "sections": [
     {
       "h2": "Menyimpan dan mengekspor",
       "paragraphs": [
-        "Acara memiliki kolom Judul, Mulai, Selesai, Sepanjang hari, Lokasi, Deskripsi, dan Pengulangan. Kontak memiliki Nama, Organisasi, Jabatan, Telepon, Email, Alamat, Ulang tahun, dan Catatan; beberapa telepon atau email ditempatkan dalam satu sel, dipisahkan titik koma."
+        "Acara memiliki kolom Judul, Mulai, Selesai, Sepanjang hari, Lokasi, Deskripsi, dan Berulang. Kontak memiliki Nama, Organisasi, Jabatan, Telepon, Email, Alamat, Ulang tahun, dan Catatan; beberapa telepon atau email ditempatkan dalam satu sel, dipisahkan titik koma."
       ]
     },
     {
@@ -99,11 +99,11 @@
   "faq": [
     {
       "q": "Zona waktu apa yang digunakan saat mengekspor?",
-      "a": "Zona waktu perangkatmu, ditulis sebagai `YYYY-MM-DD HH:mm`. Acara sepanjang hari ditulis sebagai tanggal, dengan hari terakhir yang tercakup sebagai akhir."
+      "a": "Zona waktu perangkat Anda, ditulis sebagai `YYYY-MM-DD HH:mm`. Acara sepanjang hari ditulis sebagai tanggal, dengan hari terakhir yang tercakup sebagai akhir."
     },
     {
       "q": "Bagaimana acara berulang diekspor?",
-      "a": "Sebagai satu baris. Kolom Pengulangan memuat aturan dalam kata-kata, misalnya \"Setiap minggu pada Senin, 10 kali\". Tanggal masing-masing tidak dicantumkan satu per satu."
+      "a": "Sebagai satu baris. Kolom Berulang memuat aturan dalam kata-kata, misalnya \"Setiap minggu pada Senin, 10 kali\". Tanggal masing-masing tidak dicantumkan satu per satu."
     },
     {
       "q": "Mengapa nomor telepon diawali apostrof dalam CSV?",

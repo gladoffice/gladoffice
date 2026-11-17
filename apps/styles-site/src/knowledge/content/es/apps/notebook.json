@@ -59,7 +59,7 @@
     {
       "glyph": "globe",
       "title": "Guarda como una página web",
-      "text": "Archivo › Guardar como › Página web escribe un archivo HTML con las imágenes dentro. No carga nada externo ni ejecuta scripts."
+      "text": "Archivo › Guardar como… › Página web escribe un archivo HTML con las imágenes dentro. No carga nada externo ni ejecuta scripts."
     },
     {
       "glyph": "file-down",
@@ -76,7 +76,7 @@
     {
       "h2": "Abrir archivos de cuaderno",
       "paragraphs": [
-        "Suelta el `.ipynb` sobre la ventana de GladOffice o elige Archivo › Abrir. El archivo va directamente a Cuaderno. También puedes elegir **Otros visores** en Inicio y después **Cuaderno**."
+        "Suelta el `.ipynb` sobre la ventana de GladOffice o elige Archivo › Abrir…. El archivo va directamente a Cuaderno. También puedes elegir **Otros visores** en Inicio y después **Cuaderno**."
       ]
     },
     {

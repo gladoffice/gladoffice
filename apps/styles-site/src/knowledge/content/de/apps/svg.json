@@ -1,8 +1,8 @@
 {
   "title": "SVG: Vektorgrafiken zeichnen und animieren | GladOffice",
-  "description": "Zeichne Vektorformen und Pfade, animiere sie mit Keyframes, rigge Figuren mit Knochen und exportiere SVG, PNG, Lottie, MP4 oder GIF im Browser.",
+  "description": "Vektorformen und Pfade zeichnen, mit Keyframes animieren, Figuren mit Knochen riggen. SVG, PNG, Lottie, MP4 oder GIF im Browser exportieren.",
   "h1": "SVG-Grafiken im Browser zeichnen und animieren",
-  "lead": "Zeichne mit Formen, Pfaden und Text und animiere sie anschließend auf einer Zeitleiste. Die gespeicherte Datei ist eine gewöhnliche `.svg`, die jeder Browser anzeigt und abspielt. Der SVG-Vektoreditor öffnet sie wieder mit ihren Keyframes.",
+  "lead": "Zeichnen Sie mit Formen, Pfaden und Text und animieren Sie sie anschließend auf einer Zeitleiste. Die gespeicherte Datei ist eine gewöhnliche `.svg`, die jeder Browser anzeigt und abspielt. Der SVG-Vektorgrafik-Editor öffnet sie wieder mit ihren Keyframes.",
   "fan": [
     "png",
     "gif",
@@ -13,11 +13,11 @@
   "glance": [
     {
       "label": "Modi",
-      "text": "**Design** für die Grafik, **Animieren** für die Zeitleiste"
+      "text": "**Gestaltung** für die Grafik, **Animation** für die Zeitleiste"
     },
     {
       "label": "Neue Zeichnung",
-      "text": "Eine weiße Zeichenfläche mit 800 × 600 oder eine von etwa 40 Beispieldateien unter Datei › Neu aus Vorlage"
+      "text": "Eine weiße Zeichenfläche mit 800 × 600 oder eine von etwa 40 Beispieldateien unter Datei › Neu aus Vorlage…"
     },
     {
       "label": "Exportiert",
@@ -28,7 +28,7 @@
     {
       "glyph": "pen-tool",
       "title": "Formen, Pfade und Text",
-      "text": "Zeichne Rechtecke, Ellipsen, Linien, Polygone, Zeichenstiftpfade und Text und gruppiere sie. Bearbeite Pfadpunkte mit dem Knotenwerkzeug als Eckpunkte, glatte oder symmetrische Punkte."
+      "text": "Zeichnen Sie Rechtecke, Ellipsen, Linien, Polygone, Zeichenstiftpfade und Text und gruppieren Sie sie. Bearbeiten Sie Pfadpunkte mit dem Knotenwerkzeug als Eckpunkte, glatte oder symmetrische Punkte."
     },
     {
       "glyph": "squares-unite",
@@ -38,27 +38,27 @@
     {
       "glyph": "magnet",
       "title": "Einrasten und Hilfslinien",
-      "text": "Beim Verschieben oder Skalieren rasten Kanten und Mittelpunkte mit Hilfslinien an anderen Formen und der Zeichenfläche ein. Halte Strg (⌘ auf dem Mac) zum freien Platzieren. Ansicht › Einrasten schaltet es aus."
+      "text": "Beim Verschieben oder Skalieren rasten Kanten und Mittelpunkte mit Hilfslinien an anderen Formen und der Zeichenfläche ein. Halten Sie Strg (⌘ auf dem Mac) zum freien Platzieren. Ansicht › Einrasten schaltet es aus."
     },
     {
       "glyph": "clock",
       "title": "Keyframe-Animation",
-      "text": "In Animieren schreibt eine Änderung am Abspielkopf einen Keyframe. Position, Drehung, Skalierung, Deckkraft, Füll- und Konturfarbe, Konturbreite, Linienzeichnung und die Pfadform selbst können sich bewegen, jeweils mit eigener Beschleunigungskurve."
+      "text": "Im Modus Animation schreibt eine Änderung am Abspielkopf einen Keyframe. Position, Drehung, Skalierung, Deckkraft, Füll- und Konturfarbe, Konturbreite, Linienzeichnung und die Pfadform selbst können sich bewegen, jeweils mit eigener Beschleunigungskurve."
     },
     {
       "glyph": "bone",
       "title": "Knochen für Figuren",
-      "text": "Baue mit dem Werkzeug **Knochen** ein Skelett, befestige die Teile einer Figur an den Knochen und bringe einen Arm oder ein Bein durch Ziehen seines IK-Ziels in Position."
+      "text": "Bauen Sie mit dem Werkzeug **Knochen** ein Skelett, befestigen Sie die Teile einer Figur an den Knochen und bringen Sie einen Arm oder ein Bein durch Ziehen seines IK-Ziels in Position."
     },
     {
       "glyph": "repeat",
       "title": "Schleife oder einmalige Wiedergabe",
-      "text": "Die Einstellung **Schleife** legt fest, ob die Animation der gespeicherten Datei endlos wiederholt wird oder einmal läuft und beim letzten Bild stoppt."
+      "text": "Die Einstellung **Wiederholen** legt fest, ob die Animation der gespeicherten Datei endlos wiederholt wird oder einmal läuft und beim letzten Bild stoppt."
     },
     {
       "glyph": "file-json",
       "title": "Lottie importieren und exportieren",
-      "text": "Exportiere Lottie-JSON oder eine `.lottie`-Datei (dotLottie) für Apps und Websites und importiere Lottie-Animationen mit Datei › Lottie importieren…."
+      "text": "Exportieren Sie Lottie-JSON oder eine `.lottie`-Datei (dotLottie) für Apps und Websites und importieren Sie Lottie-Animationen mit Datei › Lottie importieren…."
     },
     {
       "glyph": "film",
@@ -81,13 +81,13 @@
       "h2": "Speichern und exportieren",
       "paragraphs": [
         "Speichern schreibt eine gewöhnliche `.svg`. Ihre Animation ist CSS, sodass Browser, Webseiten oder ein `<img>` sie ohne Skript abspielen. Das eigene Modell des Editors mit Keyframes, Beschleunigungskurven, Ebenennamen und Knochen wird in den Metadaten der Datei mitgespeichert.",
-        "Wenn ein anderes Programm die Zeichnung ändert, erkennt der SVG-Vektoreditor, dass die Grafik nicht mehr zu seinem Modell passt. Er liest dann die aktuelle Zeichnung und weist darauf hin, wenn Zeitleistenanimationen verworfen werden mussten."
+        "Wenn ein anderes Programm die Zeichnung ändert, erkennt der SVG-Vektorgrafik-Editor, dass die Grafik nicht mehr zu seinem Modell passt. Er liest dann die aktuelle Zeichnung und weist darauf hin, wenn Zeitleistenanimationen verworfen werden mussten."
       ]
     },
     {
       "h2": "Mit anderen Apps",
       "paragraphs": [
-        "Eine SVG-Zeichnung lässt sich als Bild in ein [Design](apps/design)- oder [Video](apps/movie)-Dokument einfügen. Ihre Animation läuft dort. Klicke mit der rechten Maustaste darauf und wähle **Im SVG-Vektoreditor bearbeiten**, um sie in einem eigenen Tab zu ändern."
+        "Eine SVG-Zeichnung lässt sich als Bild in ein [Design](apps/design)- oder [Video](apps/movie)-Dokument einfügen. Ihre Animation läuft dort. Klicken Sie mit der rechten Maustaste darauf und wählen Sie **Im SVG-Vektorgrafik-Editor bearbeiten**, um sie in einem eigenen Tab zu ändern."
       ]
     },
     {
@@ -108,11 +108,11 @@
   "faq": [
     {
       "q": "Warum öffnet sich mein SVG stattdessen in Code & Text oder Bild?",
-      "a": "Eine `.svg` öffnet sich in der zuletzt für SVG-Dateien gewählten App, beim ersten Mal im SVG-Vektoreditor. Datei › Öffnen mit wechselt zwischen dem SVG-Vektoreditor, [Code & Text](apps/text) für den Quelltext und [Bild](apps/image) für Pixel."
+      "a": "Eine `.svg` öffnet sich in der zuletzt für SVG-Dateien gewählten App, beim ersten Mal im SVG-Vektorgrafik-Editor. Datei › Öffnen mit wechselt zwischen dem SVG-Vektorgrafik-Editor, [Code & Text](apps/text) für den Quelltext und [Bild](apps/image) für Pixel."
     },
     {
       "q": "Warum sind Video und GIF im Export ausgegraut?",
-      "a": "Sie benötigen Bewegung. Bei einer Zeichnung ohne Keyframes erscheint „Füge eine Animation hinzu, um Video oder GIF zu exportieren.“ Wechsle zuerst zu Animieren und ändere etwas an einem anderen Zeitpunkt auf der Zeitleiste."
+      "a": "Sie benötigen Bewegung. Bei einer Zeichnung ohne Keyframes erscheint „Zum Exportieren als Video oder GIF eine Animation hinzufügen.“ Wechseln Sie zuerst zu Animation und ändern Sie etwas an einem anderen Zeitpunkt auf der Zeitleiste."
     }
   ],
   "related": [

@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Chọn FB2",
-      "text": "Bấm **Mở Sách điện tử** trên trang này, rồi chọn `.fb2` hoặc thả vào cửa sổ GladOffice. Giải nén `.fb2.zip` trước trong [ứng dụng Tệp lưu trữ](apps/archive)."
+      "text": "Bấm **Mở Sách điện tử** trên trang này, rồi chọn `.fb2` hoặc thả vào cửa sổ GladOffice. Giải nén `.fb2.zip` trước trong [ứng dụng Tệp nén](apps/archive)."
     },
     {
-      "title": "Lưu thành PDF",
-      "text": "Chọn Tệp › Lưu thành và chọn **Tài liệu PDF (.pdf)**."
+      "title": "Lưu dưới dạng PDF",
+      "text": "Chọn Tệp › Lưu dưới dạng… và chọn **Tài liệu PDF (.pdf)**."
     },
     {
       "title": "Chọn nơi lưu",

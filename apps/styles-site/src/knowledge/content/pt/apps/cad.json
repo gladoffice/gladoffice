@@ -53,7 +53,7 @@
     {
       "glyph": "file-output",
       "title": "Salve como SVG, PNG ou PDF",
-      "text": "Salvar como grava as camadas visíveis, sobre o fundo escolhido, com as cores reais das linhas. O PDF tem uma página vetorial de tamanho A3. O PNG tem 4096 px no lado maior."
+      "text": "Salvar Como grava as camadas visíveis, sobre o fundo escolhido, com as cores reais das linhas. O PDF tem uma página vetorial de tamanho A3. O PNG tem 4096 px no lado maior."
     }
   ],
   "sections": [
@@ -85,7 +85,7 @@
       "a": "O PDF grava o texto em Helvetica, que só abrange caracteres da Europa Ocidental. Os demais textos são omitidos do PDF, e um aviso informa isso. Salve como SVG ou PNG para mantê-los."
     },
     {
-      "q": "Por que aparece que meu desenho é grande demais para exibir?",
+      "q": "Por que o app informa que meu desenho é grande demais para ser exibido?",
       "a": "Um arquivo com mais de 64 MB, ou com mais de 2,000,000 entidades após expandir seus blocos, não é desenhado. Elimine os blocos não utilizados no seu programa CAD ou salve apenas parte do desenho."
     }
   ],

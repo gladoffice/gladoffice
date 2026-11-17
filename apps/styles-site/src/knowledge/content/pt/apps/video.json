@@ -30,7 +30,7 @@
     {
       "glyph": "scissors",
       "title": "Corte um trecho",
-      "text": "**Definir início** e **Definir fim** marcam um trecho no tempo atual, mostrado na linha do tempo. Salvar como grava então apenas esse trecho. **Limpar trecho** volta ao vídeo inteiro."
+      "text": "**Definir início** e **Definir fim** marcam um trecho no tempo atual, mostrado na linha do tempo. Salvar Como grava então apenas esse trecho. **Limpar trecho** volta ao vídeo inteiro."
     },
     {
       "glyph": "camera",
@@ -45,12 +45,12 @@
     {
       "glyph": "film",
       "title": "Converta em WebM ou MP4",
-      "text": "Arquivo › Salvar como grava o vídeo ou o trecho marcado como WebM ou MP4."
+      "text": "Arquivo › Salvar Como… grava o vídeo ou o trecho marcado como WebM ou MP4."
     },
     {
       "glyph": "images",
       "title": "Crie um GIF animado",
-      "text": "Salvar como **GIF animado** transforma o trecho em um GIF repetido em loop. Funciona em todos os navegadores que reproduzem o vídeo."
+      "text": "Salvar Como **GIF animado** transforma o trecho em um GIF repetido em loop. Funciona em todos os navegadores que reproduzem o vídeo."
     },
     {
       "glyph": "audio-lines",
@@ -86,14 +86,14 @@
       "h2": "Compatibilidade dos navegadores",
       "paragraphs": [
         "O app Vídeo reproduz arquivos com o player de vídeo do próprio navegador. Os codecs reproduzidos dependem do navegador e do dispositivo. Um arquivo que o navegador não consegue decodificar mostra \"Este vídeo não pode ser reproduzido neste navegador\". Um MOV de celular ou câmera pode usar um codec que seu navegador não tem.",
-        "WebM e MP4 são gravados de uma de duas formas. Quando o navegador tem WebCodecs, o vídeo é convertido tão rápido quanto seu dispositivo permite. Nos demais casos, o navegador grava o trecho enquanto uma cópia oculta o reproduz, então salvar demora tanto quanto a duração do trecho. Um formato que o navegador não consegue gravar de nenhuma das duas formas é omitido de Salvar como."
+        "WebM e MP4 são gravados de uma de duas formas. Quando o navegador tem WebCodecs, o vídeo é convertido tão rápido quanto seu dispositivo permite. Nos demais casos, o navegador grava o trecho enquanto uma cópia oculta o reproduz, então salvar demora tanto quanto a duração do trecho. Um formato que o navegador não consegue gravar de nenhuma das duas formas é omitido de Salvar Como."
       ]
     }
   ],
   "faq": [
     {
       "q": "Posso adicionar texto, música ou transições a um vídeo?",
-      "a": "Não neste app. Ele reproduz e converte um arquivo sem nunca alterá-lo: seu menu Arquivo tem Abrir, Abrir com e Salvar como, mas não Salvar. Para criar um vídeo com texto, música e transições, use [Vídeo](apps/movie), que monta um novo vídeo a partir de cenas e pode conter seu clipe."
+      "a": "Não neste app. Ele reproduz e converte um arquivo sem nunca alterá-lo: seu menu Arquivo tem Abrir, Abrir com e Salvar Como, mas não Salvar. Para criar um vídeo com texto, música e transições, use [Vídeo](apps/movie), que monta um novo vídeo a partir de cenas e pode conter seu clipe."
     }
   ],
   "related": [

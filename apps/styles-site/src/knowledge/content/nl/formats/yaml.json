@@ -35,7 +35,7 @@
       ]
     },
     {
-      "h2": "Wat Code & tekst met YAML doet",
+      "h2": "Wat Code en tekst met YAML doet",
       "list": [
         {
           "text": "Markeert sleutels, waarden, commentaar en documentmarkeringen."
@@ -114,7 +114,7 @@
   ],
   "faq": [
     {
-      "q": "Controleert Code & tekst mijn YAML terwijl ik typ?",
+      "q": "Controleert Code en tekst mijn YAML terwijl ik typ?",
       "a": "Nee. De syntax wordt gemarkeerd maar niet gevalideerd; het bestand wordt pas geparseerd als je het in een ander formaat opslaat."
     }
   ]

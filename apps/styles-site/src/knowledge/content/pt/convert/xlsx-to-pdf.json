@@ -15,7 +15,7 @@
     },
     {
       "title": "Configure as páginas",
-      "text": "Na aba Layout da página, confira Orientação, Tamanho, Margens, Área de impressão e Dimensionar para ajustar. A configuração de página própria da pasta de trabalho é usada como está."
+      "text": "Na aba Layout da Página, confira Orientação, Tamanho, Margens, Área de Impressão e Dimensionar para Ajustar. A configuração de página própria da pasta de trabalho é usada como está."
     },
     {
       "title": "Exporte PDF",
@@ -24,7 +24,7 @@
   ],
   "kept": [
     {
-      "text": "Área de impressão, títulos repetidos em todas as páginas, escala e ajuste à página, linhas de grade e cabeçalhos quando configurados para imprimir."
+      "text": "Área de Impressão, títulos repetidos em todas as páginas, escala e ajuste à página, linhas de grade e cabeçalhos quando configurados para imprimir."
     },
     {
       "text": "Cabeçalhos e rodapés com imagens, números e contagem de páginas, e cabeçalhos diferentes na primeira página e nas páginas pares."
@@ -44,7 +44,7 @@
       "text": "Só a planilha ativa é exportada."
     },
     {
-      "text": "No máximo 50,000 células entram em uma exportação. Uma planilha maior precisa de Área de impressão menor, e o app informa."
+      "text": "No máximo 50,000 células entram em uma exportação. Uma planilha maior precisa de Área de Impressão menor, e o app informa."
     },
     {
       "text": "Cada página é imagem de preenchimentos, linhas, gráficos e imagens com o texto sobreposto, então o arquivo é maior que um feito só de texto e linhas."
@@ -61,18 +61,18 @@
       "h2": "Como as páginas são divididas",
       "paragraphs": [
         "Linhas nunca são divididas entre páginas. Colunas que não cabem na largura vão para páginas seguintes, primeiro para baixo e depois para os lados, como Excel imprime por padrão. Cada área de impressão inicia nova página.",
-        "Para uma planilha larga caber em menos páginas, defina Layout da página › Dimensionar para ajustar › Largura como 1 página ou mude Orientação para Paisagem."
+        "Para uma planilha larga caber em menos páginas, defina Layout da Página › Dimensionar para Ajustar › Largura como 1 página ou mude Orientação para Paisagem."
       ]
     }
   ],
   "faq": [
     {
       "q": "Como coloco todas as planilhas de uma pasta de trabalho em um PDF?",
-      "a": "Exporte cada uma com Arquivo › Exportar PDF… e una os arquivos com Combinar arquivos no [app PDF](apps/pdf). O app PDF também pode receber `.xlsx` diretamente e convertê-lo da mesma forma."
+      "a": "Exporte cada uma com Arquivo › Exportar PDF… e una os arquivos com Combinar no [app PDF](apps/pdf). O app PDF também pode receber `.xlsx` diretamente e convertê-lo da mesma forma."
     },
     {
       "q": "Qual tamanho de papel o PDF usa?",
-      "a": "O definido na pasta de trabalho. Uma sem tamanho de papel usa A4 em retrato a 100 %. Altere com Layout da página › Tamanho."
+      "a": "O definido na pasta de trabalho. Uma sem tamanho de papel usa A4 em retrato a 100 %. Altere com Layout da Página › Tamanho."
     }
   ],
   "related": [

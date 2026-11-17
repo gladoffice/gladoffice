@@ -51,7 +51,7 @@
     {
       "h2": "Banyak fail DOC dalam satu PDF",
       "paragraphs": [
-        "Untuk menggabungkan beberapa dokumen, buka [aplikasi PDF](apps/pdf) dan pilih Utama › Gabungkan fail. Ia menerima `.doc`, `.docx`, `.odt` dan `.rtf` bersama PDF serta imej, menyusun setiap dokumen dan mencipta satu PDF."
+        "Untuk menggabungkan beberapa dokumen, buka [aplikasi PDF](apps/pdf) dan pilih Laman Utama › Gabung fail. Ia menerima `.doc`, `.docx`, `.odt` dan `.rtf` bersama PDF serta imej, menyusun setiap dokumen dan mencipta satu PDF."
       ]
     }
   ],

@@ -1,6 +1,6 @@
 {
   "title": "GIF-Datei: Bedeutung, Erstellen und Umwandeln | GladOffice",
-  "description": "GIF ist das alte Bildformat für kleine Animationen, begrenzt auf 256 Farben. Erfahre seine Grenzen und erstelle oder konvertiere GIF kostenlos im Browser.",
+  "description": "GIF ist das alte Bildformat für kleine Animationen, begrenzt auf 256 Farben. Seine Grenzen kennenlernen und GIF gratis im Browser erstellen oder konvertieren.",
   "h1": "GIF",
   "name": "Graphics Interchange Format",
   "lead": "GIF ist ein Bildformat aus den 1980er-Jahren, das weiterhin für kurze Animationen in Endlosschleife verwendet wird.",
@@ -55,7 +55,7 @@
     {
       "h2": "Was die App Bild mit GIF macht",
       "paragraphs": [
-        "Ein statisches GIF öffnet sich als ein Bild. Ein animiertes GIF öffnet sich mit einer Ebene pro Einzelbild, das erste ganz unten. Jede Ebene ist das gesamte Bild zu diesem Zeitpunkt. Bildverzögerungen und Wiederholungszahl bleiben nicht erhalten. Datei › Einzelbilder exportieren… speichert die Ebenen als `frame-001.png`, `frame-002.png` und so weiter in einer ZIP.",
+        "Ein statisches GIF öffnet sich als ein Bild. Ein animiertes GIF öffnet sich mit einer Ebene pro Einzelbild, das erste ganz unten. Jede Ebene ist das gesamte Bild zu diesem Zeitpunkt. Bildverzögerungen und Wiederholungszahl bleiben nicht erhalten. Datei › Ebenen als Bilder exportieren… speichert die Ebenen als `frame-001.png`, `frame-002.png` und so weiter in einer ZIP.",
         "Beim Speichern als GIF werden Ebenen zu Einzelbildern. Eine sichtbare Ebene ergibt ein Standbild. Mehrere sichtbare Ebenen ergeben eine Animation, je eine Ebene pro Bild von unten nach oben, jeweils über die vorherigen Bilder gezeichnet, mit 100 ms Abstand und Endlosschleife. Jedes Einzelbild erhält eine eigene Palette mit bis zu 256 Farben; Transparenz ist pro Pixel ein- oder ausgeschaltet."
       ]
     }

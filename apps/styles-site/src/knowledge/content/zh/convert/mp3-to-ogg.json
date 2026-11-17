@@ -1,8 +1,8 @@
 {
   "title": "免费在浏览器中将MP3转为OGG（Opus） | GladOffice",
-  "description": "在本机将MP3转换为含160 kbit/s Opus音频的Ogg文件。免费，无需上传或账号。了解为何使用Opus而非Vorbis，以及转换变化。",
+  "description": "在本机将MP3转换为含160 kbit/s Opus音频的Ogg文件。免费，无需上传或注册账号。了解为何使用Opus而非Vorbis，以及转换变化。",
   "h1": "MP3转OGG",
-  "lead": "为MP3创建Ogg副本，供游戏、网页或要求Ogg的程序使用。音频App通过浏览器编码器写入Ogg Opus。",
+  "lead": "为MP3创建Ogg副本，供游戏、网页或要求Ogg的程序使用。音频应用通过浏览器编码器写入Ogg Opus。",
   "app": "audio",
   "why": {
     "h2": "为什么将MP3转为OGG",
@@ -15,7 +15,7 @@
     },
     {
       "title": "另存为Ogg Opus",
-      "text": "选择文件 › 另存为，在保存类型中选择**Ogg Opus音频（.ogg）**，然后保存。如果列表中没有，说明浏览器无法编码Opus。"
+      "text": "选择文件 › 另存为，在保存类型中选择**Ogg Opus音频(.ogg)**，然后保存。如果列表中没有，说明浏览器无法编码Opus。"
     }
   ],
   "kept": [
@@ -50,7 +50,7 @@
     {
       "h2": "哪些浏览器能保存Ogg Opus",
       "paragraphs": [
-        "Opus编码由浏览器的WebCodecs音频编码器完成，音频App自行写入Ogg页。App会先检查编码器再列出格式，因此只有可用时另存为才会显示**Ogg Opus音频（.ogg）**。"
+        "Opus编码由浏览器的WebCodecs音频编码器完成，音频应用自行写入Ogg页。应用会先检查编码器再列出格式，因此只有可用时另存为才会显示**Ogg Opus音频(.ogg)**。"
       ]
     }
   ],

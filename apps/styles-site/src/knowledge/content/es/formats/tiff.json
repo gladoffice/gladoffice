@@ -106,8 +106,8 @@
       "a": "Sí. `.tif` y `.tiff` son dos extensiones del mismo formato y ambas se abren en Imagen. Una imagen guardada como TIFF desde otro formato recibe `.tif`."
     },
     {
-      "q": "¿Imagen conserva TIFF de 16-bit o CMYK?",
-      "a": "No. Trabaja en RGB a 8 bits por canal: los TIFF de 16-bit o CMYK se convierten al abrir y se guardan como RGB de 8 bits."
+      "q": "¿Imagen conserva TIFF de 16 bits o CMYK?",
+      "a": "No. Trabaja en RGB a 8 bits por canal: los TIFF de 16 bits o CMYK se convierten al abrir y se guardan como RGB de 8 bits."
     },
     {
       "q": "¿Puedo abrir TIFF directamente desde mi ordenador?",

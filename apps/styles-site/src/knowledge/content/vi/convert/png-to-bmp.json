@@ -2,7 +2,7 @@
   "title": "Đổi PNG sang BMP miễn phí trong trình duyệt | GladOffice",
   "description": "Đổi PNG thành bitmap BMP 32-bit trên thiết bị cho chương trình, thiết bị cần BMP. Không mất dữ liệu, giữ độ trong suốt. Miễn phí, không tài khoản.",
   "h1": "Đổi PNG sang BMP",
-  "lead": "Tạo BMP từ PNG khi chương trình cũ, máy móc hoặc thiết bị cần bitmap Windows. Ứng dụng Ảnh ghi không mất dữ liệu.",
+  "lead": "Tạo BMP từ PNG khi chương trình cũ, máy móc hoặc thiết bị cần bitmap Windows. Ứng dụng Hình ảnh ghi không mất dữ liệu.",
   "app": "image",
   "why": {
     "h2": "Vì sao đổi PNG sang BMP",
@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Mở PNG",
-      "text": "Bấm **Mở Ảnh** trên trang này, rồi chọn Tệp › Mở… và chọn `.png`."
+      "text": "Bấm **Mở Hình ảnh** trên trang này, rồi chọn Tệp › Mở… và chọn `.png`."
     },
     {
-      "title": "Lưu thành BMP",
-      "text": "Chọn Tệp › Lưu thành…, chọn **Ảnh BMP (.bmp)** trong **Lưu dưới dạng** rồi chọn nơi lưu."
+      "title": "Lưu dưới dạng BMP",
+      "text": "Chọn Tệp › Lưu dưới dạng…, chọn **Hình ảnh BMP (.bmp)** trong **Loại tệp** rồi chọn nơi lưu."
     }
   ],
   "kept": [
@@ -34,7 +34,7 @@
       "text": "BMP không nén, 4 byte mỗi pixel nên lớn hơn PNG nhiều: ảnh 1920 × 1080 khoảng 8 MB."
     },
     {
-      "text": "Ứng dụng Ảnh ghi một loại BMP: 32-bit, phần đầu phiên bản 4. Không ghi BMP 24-bit, 8-bit hoặc có nén."
+      "text": "Ứng dụng Hình ảnh ghi một loại BMP: 32-bit, phần đầu phiên bản 4. Không ghi BMP 24-bit, 8-bit hoặc có nén."
     },
     {
       "text": "PNG 16-bit ghi ở 8 bit mỗi kênh."

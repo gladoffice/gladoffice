@@ -1,8 +1,8 @@
 {
   "title": "Ubah MP3 ke OGG (Opus) gratis di browser | GladOffice",
-  "description": "Ubah MP3 ke Ogg dengan suara Opus pada 160 kbit/s di perangkatmu. Gratis, tanpa unggahan atau akun. Mengapa Opus, bukan Vorbis, serta perubahannya.",
+  "description": "Ubah MP3 ke Ogg dengan suara Opus pada 160 kbit/s di perangkat Anda. Gratis, tanpa unggahan atau akun. Mengapa Opus, bukan Vorbis, serta perubahannya.",
   "h1": "Ubah MP3 ke OGG",
-  "lead": "Buat salinan Ogg dari MP3 untuk game, halaman web, atau program yang meminta Ogg. Aplikasi Audio menulis Ogg Opus dengan enkoder browsermu.",
+  "lead": "Buat salinan Ogg dari MP3 untuk game, halaman web, atau program yang meminta Ogg. Aplikasi Audio menulis Ogg Opus dengan enkoder browser Anda.",
   "app": "audio",
   "why": {
     "h2": "Mengapa mengubah MP3 ke OGG",
@@ -10,12 +10,12 @@
   },
   "steps": [
     {
-      "title": "Buka berkas MP3 kamu",
-      "text": "Tekan **Buka Audio** di halaman ini, lalu pilih Berkas › Buka… dan pilih berkas `.mp3`."
+      "title": "Buka berkas MP3 Anda",
+      "text": "Tekan **Buka Audio** di halaman ini, lalu pilih File › Buka… dan pilih berkas `.mp3`."
     },
     {
       "title": "Simpan sebagai Ogg Opus",
-      "text": "Pilih Berkas › Simpan Sebagai, pilih **Audio Ogg Opus (.ogg)** pada Simpan sebagai tipe, lalu simpan. Jika tidak ada dalam daftar, browser tidak bisa mengenkode Opus."
+      "text": "Pilih File › Simpan Sebagai…, pilih **Audio Ogg Opus (.ogg)** pada Simpan sebagai jenis, lalu simpan. Jika tidak ada dalam daftar, browser tidak bisa mengenkode Opus."
     }
   ],
   "kept": [
@@ -26,7 +26,7 @@
       "text": "Suara stereo."
     },
     {
-      "text": "Hasil editmu, dicampur dari semua trek."
+      "text": "Hasil edit Anda, dicampur dari semua trek."
     }
   ],
   "changes": [

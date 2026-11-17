@@ -37,7 +37,7 @@
           "text": "Realça palavras-chave, strings, números e comentários com um realçador SQL padrão, que só carrega ao abrir SQL."
         },
         {
-          "text": "Localizar e substituir com expressões regulares e Ir para linha ajudam a trabalhar em exportações longas."
+          "text": "Localizar e substituir com expressões regulares e Ir para a linha ajudam a trabalhar em exportações longas."
         },
         {
           "text": "Aqui o arquivo é só texto: nada se conecta a um banco e nenhuma instrução é executada."

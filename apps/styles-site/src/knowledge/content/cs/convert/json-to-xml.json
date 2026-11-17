@@ -1,25 +1,25 @@
 {
   "title": "Převod JSON do XML zdarma a bez nahrávání | GladOffice",
-  "description": "Převeď JSON na odsazené XML v prohlížeči. Zdarma, bez nahrávání. Jak se klíče mění na prvky, klíče @ na atributy, pole opakují a které klíče se odmítnou.",
+  "description": "Převeďte JSON na odsazené XML v prohlížeči. Zdarma, bez nahrávání. Jak se klíče mění na prvky, klíče @ na atributy, pole opakují a které klíče se odmítnou.",
   "h1": "Převod JSON na XML",
-  "lead": "Převeď data JSON na soubor XML pro systém, datový kanál nebo import, který čte pouze XML. Pravidla jsou pevně daná a popsaná níže.",
+  "lead": "Převeďte data JSON na soubor XML pro systém, datový kanál nebo import, který čte pouze XML. Pravidla jsou pevně daná a popsaná níže.",
   "app": "text",
   "why": {
     "h2": "Proč převádět JSON na XML",
-    "text": "Mnoho podnikových systémů, kancelářských formátů a starších webových služeb stále přijímá XML. Převod ti umožní připravit data v JSON a předat je v očekávané podobě."
+    "text": "Mnoho podnikových systémů, kancelářských formátů a starších webových služeb stále přijímá XML. Převod vám umožní připravit data v JSON a předat je v očekávané podobě."
   },
   "steps": [
     {
-      "title": "Otevři soubor JSON",
-      "text": "Na této stránce stiskni **Otevřít Kód a text**, zvol Soubor › Otevřít… a vyber soubor `.json`, nebo ho přetáhni do okna."
+      "title": "Otevřete soubor JSON",
+      "text": "Na této stránce stiskněte **Otevřít Kód a text**, zvolte Soubor › Otevřít… a vyberte soubor `.json`, nebo ho přetáhněte do okna."
     },
     {
-      "title": "Ulož jako XML",
-      "text": "Zvol Soubor › Uložit jako… a v seznamu Uložit jako typ vyber **XML (.xml)**."
+      "title": "Uložte jako XML",
+      "text": "Zvolte Soubor › Uložit jako… a v seznamu Uložit jako typ vyberte **XML (.xml)**."
     },
     {
-      "title": "Vyber místo uložení",
-      "text": "XML se zapíše jako nový soubor; karta zůstane na tvém JSON."
+      "title": "Vyberte místo uložení",
+      "text": "XML se zapíše jako nový soubor; karta zůstane na vašem JSON."
     }
   ],
   "kept": [
@@ -60,14 +60,14 @@
     {
       "h2": "Klíče, které nemohou být názvy v XML",
       "paragraphs": [
-        "Názvy prvků a atributů XML nesmějí obsahovat mezery, začínat číslicí, spojovníkem či tečkou ani začínat `xml`. Klíč JSON jako `first name` nebo `2024` se nemůže stát prvkem, takže se nic neuloží a stavový řádek zobrazí například `Neuloženo jako XML: „first name“ nemůže být názvem v XML.` Nejprve takové klíče v JSON přejmenuj."
+        "Názvy prvků a atributů XML nesmějí obsahovat mezery, začínat číslicí, spojovníkem či tečkou ani začínat `xml`. Klíč JSON jako `first name` nebo `2024` se nemůže stát prvkem, takže se nic neuloží a stavový řádek zobrazí například `Neuloženo jako XML: „first name“ nemůže být názvem XML.` Nejprve takové klíče v JSON přejmenujte."
       ]
     }
   ],
   "faq": [
     {
       "q": "Bude XML odpovídat mému schématu?",
-      "a": "Převodník o schématech nic neví. Zapisuje prvky v pořadí a s názvy z tvého JSON, proto JSON uspořádej podle očekávaného schématu."
+      "a": "Převodník o schématech nic neví. Zapisuje prvky v pořadí a s názvy z vašeho JSON, proto JSON uspořádejte podle očekávaného schématu."
     }
   ],
   "related": [

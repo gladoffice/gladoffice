@@ -15,7 +15,7 @@
     },
     {
       "title": "Scegli HTML",
-      "text": "Premi **Esporta** e seleziona **HTML**. Scegli **Cartella sito web (.zip)**, predefinita per siti e app, oppure **File HTML singolo**."
+      "text": "Premi **Esporta** e seleziona **HTML**. Scegli **Cartella del sito web (.zip)**, predefinita per siti e app, oppure **File HTML unico**."
     },
     {
       "title": "Esporta",
@@ -41,7 +41,7 @@
   ],
   "changes": [
     {
-      "text": "Le pagine senza layout automatico vengono scalate alla finestra con CSS, non ridisposte. **Rendi la pagina adattabile** le converte prima."
+      "text": "Le pagine senza layout automatico vengono scalate alla finestra con CSS, non ridisposte. **Rendi la pagina responsive** le converte prima."
     },
     {
       "text": "**Layout esatto** esporta ogni pagina pixel per pixel anziché renderla adattabile."
@@ -54,13 +54,13 @@
     {
       "h2": "Cosa contiene la cartella del sito",
       "paragraphs": [
-        "`index.html` e un file HTML per ogni altra pagina, `css/site.css` con stili condivisi e un foglio di stile per pagina, `js/site.js` per il movimento, `tokens.css` con colori e font del progetto e `fonts/` e `assets/` con i soli file usati dalle pagine. Un README descrive pagine, testi, collegamenti, colori e font per uno sviluppatore o un agente IA che continui il lavoro."
+        "`index.html` e un file HTML per ogni altra pagina, `css/site.css` con stili condivisi e un foglio di stile per pagina, `js/site.js` per il movimento, `tokens.css` con colori e font del progetto e `fonts/` e `assets/` con i soli file usati dalle pagine. Un README descrive pagine, testi, collegamenti, colori e font per uno sviluppatore o un agente AI che continui il lavoro."
       ]
     },
     {
-      "h2": "Codice semantico con la tua IA",
+      "h2": "Codice semantico con la tua AI",
       "paragraphs": [
-        "Se hai aggiunto un fornitore IA, l'esportazione HTML offre **Genera codice semantico**. Invia la descrizione del progetto e un'immagine della prima pagina al tuo fornitore e apre l'HTML prodotto in una nuova scheda Codice e testo. Senza una chiave il pulsante non compare."
+        "Se hai aggiunto un fornitore AI, l'esportazione HTML offre **Genera codice semantico**. Invia la descrizione del progetto e un'immagine della prima pagina al tuo fornitore e apre l'HTML prodotto in una nuova scheda Codice e testo. Senza una chiave il pulsante non compare."
       ]
     }
   ],
@@ -71,7 +71,7 @@
     },
     {
       "q": "Quale lingua dichiara la pagina?",
-      "a": "La lingua del testo del progetto, rilevata senza IA, così lettori di schermo e motori di ricerca la leggono correttamente."
+      "a": "La lingua del testo del progetto, rilevata senza AI, così lettori di schermo e motori di ricerca la leggono correttamente."
     },
     {
       "q": "Posso esportare un progetto che non è un sito web?",

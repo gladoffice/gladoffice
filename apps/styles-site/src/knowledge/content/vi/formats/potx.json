@@ -33,7 +33,7 @@
       "h2": "GladOffice mở POTX thế nào",
       "paragraphs": [
         "Office mở mẫu thành tài liệu mới, GladOffice cũng vậy. [Ứng dụng Bản trình bày](apps/slides) đổi loại nội dung phần chính thành bản trình bày, mở kết quả như `.pptx` mới chưa đặt tiêu đề, với tên mới. Không bao giờ ghi vào tệp mẫu.",
-        "GladOffice không lưu `.potx`. Để giữ diện mạo dùng sau trong GladOffice, chọn Tệp › Lưu thành mẫu, thêm vào Mẫu của tôi."
+        "GladOffice không lưu `.potx`. Để giữ diện mạo dùng sau trong GladOffice, chọn Tệp › Lưu dưới dạng… mẫu, thêm vào Mẫu của tôi."
       ]
     }
   ],

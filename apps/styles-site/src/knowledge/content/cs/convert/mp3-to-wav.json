@@ -1,8 +1,8 @@
 {
   "title": "MP3 na WAV zdarma, bez nahrávání | GladOffice",
-  "description": "Převeď MP3 na WAV na svém zařízení jako 16bitové či 24bitové PCM při původní vzorkovací frekvenci. Zdarma, bez nahrávání a účtu. Změny a odpovědi.",
+  "description": "Převeďte MP3 na WAV na svém zařízení jako 16bitové či 24bitové PCM při vzorkovací frekvenci MP3. Zdarma, bez nahrávání a účtu. Změny a odpovědi.",
   "h1": "Převod MP3 na WAV",
-  "lead": "Převeď MP3 na nekomprimovaný WAV pro editor, sampler nebo CD.",
+  "lead": "Převeďte MP3 na nekomprimovaný WAV pro editor, sampler nebo CD.",
   "app": "audio",
   "why": {
     "h2": "Proč převádět MP3 na WAV",
@@ -10,12 +10,12 @@
   },
   "steps": [
     {
-      "title": "Otevři soubor MP3",
-      "text": "Stiskni **Otevřít Audio** na této stránce, zvol Soubor › Otevřít… a vyber soubor `.mp3`."
+      "title": "Otevřete soubor MP3",
+      "text": "Stiskněte **Otevřít Zvuk** na této stránce, zvolte Soubor › Otevřít… a vyberte soubor `.mp3`."
     },
     {
-      "title": "Ulož jako WAV",
-      "text": "Zvol Soubor › Uložit jako, v poli Uložit jako typ vyber **Zvuk WAV, 16bitový (.wav)** a ulož. Pokud tvůj program vyžaduje 24 bitů, zvol **Zvuk WAV, 24bitový (.wav)**."
+      "title": "Uložte jako WAV",
+      "text": "Zvolte Soubor › Uložit jako…, v poli Uložit jako typ vyberte **Zvuk WAV, 16bitový (.wav)** a uložte. Pokud váš program vyžaduje 24 bitů, zvolte **Zvuk WAV, 24bitový (.wav)**."
     }
   ],
   "kept": [
@@ -29,12 +29,12 @@
       "text": "Kanály MP3: z monofonního MP3 vznikne monofonní WAV, ze stereofonního MP3 stereofonní WAV."
     },
     {
-      "text": "Tvé úpravy, smíchané ze všech stop."
+      "text": "Vaše úpravy, smíchané ze všech stop."
     }
   ],
   "changes": [
     {
-      "text": "WAV je přibližně sedmkrát větší než MP3 při 192 kbit/s a asi jedenáctkrát větší než MP3 při 128 kbit/s."
+      "text": "WAV je přibližně sedmkrát větší než MP3 při 192 kbit/s a asi jedenáctkrát větší než soubor při 128 kbit/s."
     },
     {
       "text": "Detaily odstraněné kodérem MP3 se nevrátí: WAV zní stejně jako MP3."
@@ -47,18 +47,18 @@
     {
       "h2": "16 nebo 24 bitů",
       "paragraphs": [
-        "Uložit jako nabízí obojí. 16 bitů je kvalita CD a pro zvuk z MP3 stačí. 24 bitů vyber, když to program vyžaduje nebo když později použiješ výrazné efekty."
+        "Uložit jako nabízí obojí. 16 bitů je kvalita CD a pro zvuk z MP3 stačí. 24 bitů vyberte, když to program vyžaduje nebo když později použijete výrazné efekty."
       ]
     }
   ],
   "faq": [
     {
-      "q": "Můžu vytvořit WAV pro zvukové CD?",
-      "a": "Ano. Zvuková CD používají 16bitové stereo při 44,1 kHz. Většina hudebních MP3 má 44,1 kHz a aplikace Audio tuto frekvenci zachová, proto vyber **Zvuk WAV, 16bitový**."
+      "q": "Mohu vytvořit WAV pro zvukové CD?",
+      "a": "Ano. Zvuková CD používají 16bitové stereo při 44,1 kHz. Většina hudebních MP3 má 44,1 kHz a aplikace Zvuk tuto frekvenci zachová, proto vyberte **Zvuk WAV, 16bitový**."
     },
     {
       "q": "Co když se moje MP3 neotevře?",
-      "a": "Aplikace Audio dekóduje MP3 pomocí prohlížeče. Pokud prohlížeč soubor nedokáže dekódovat, karta zobrazí „Tento prohlížeč nedokáže dekódovat“ a název souboru. Soubor může být poškozený nebo nemusí být skutečné MP3."
+      "a": "Aplikace Zvuk dekóduje MP3 pomocí prohlížeče. Pokud prohlížeč soubor nedokáže dekódovat, karta zobrazí „Tento prohlížeč nedokáže dekódovat“ a název souboru. Soubor může být poškozený nebo nemusí být skutečné MP3."
     }
   ],
   "related": [

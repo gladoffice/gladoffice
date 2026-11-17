@@ -1,6 +1,6 @@
 {
   "title": "Ubah MP3 ke WAV gratis di browser, tanpa unggahan | GladOffice",
-  "description": "Ubah MP3 ke WAV di perangkatmu, sebagai PCM 16-bit atau 24-bit pada laju sampel MP3. Gratis, tanpa unggahan atau akun. Perubahan dan jawaban.",
+  "description": "Ubah MP3 ke WAV di perangkat Anda, sebagai PCM 16-bit atau 24-bit pada laju sampel MP3. Gratis, tanpa unggahan atau akun. Perubahan dan jawaban.",
   "h1": "Ubah MP3 ke WAV",
   "lead": "Jadikan MP3 sebagai WAV tanpa kompresi untuk editor, sampler, atau CD.",
   "app": "audio",
@@ -10,12 +10,12 @@
   },
   "steps": [
     {
-      "title": "Buka berkas MP3 kamu",
-      "text": "Tekan **Buka Audio** di halaman ini, lalu pilih Berkas › Buka… dan pilih berkas `.mp3`."
+      "title": "Buka berkas MP3 Anda",
+      "text": "Tekan **Buka Audio** di halaman ini, lalu pilih File › Buka… dan pilih berkas `.mp3`."
     },
     {
       "title": "Simpan sebagai WAV",
-      "text": "Pilih Berkas › Simpan Sebagai, pilih **Audio WAV, 16-bit (.wav)** pada Simpan sebagai tipe, lalu simpan. Pilih **Audio WAV, 24-bit (.wav)** jika program yang kamu pakai meminta 24 bit."
+      "text": "Pilih File › Simpan Sebagai…, pilih **Audio WAV, 16-bit (.wav)** pada Simpan sebagai jenis, lalu simpan. Pilih **Audio WAV, 24-bit (.wav)** jika program yang Anda pakai meminta 24 bit."
     }
   ],
   "kept": [
@@ -29,7 +29,7 @@
       "text": "Kanal MP3: MP3 mono menghasilkan WAV mono, MP3 stereo menghasilkan WAV stereo."
     },
     {
-      "text": "Hasil editmu, dicampur dari semua trek."
+      "text": "Hasil edit Anda, dicampur dari semua trek."
     }
   ],
   "changes": [
@@ -58,7 +58,7 @@
     },
     {
       "q": "Bagaimana jika MP3 saya tidak terbuka?",
-      "a": "Aplikasi Audio mendekode MP3 dengan browser. Jika browser tidak bisa mendekode berkas, tab menyatakan \"Browser ini tidak bisa mendekode\" beserta nama berkas. Berkas mungkin rusak atau bukan MP3 sebenarnya."
+      "a": "Aplikasi Audio mendekode MP3 dengan browser. Jika browser tidak bisa mendekode berkas, tab menyatakan \"Browser ini tidak dapat mendekode\" beserta nama berkas. Berkas mungkin rusak atau bukan MP3 sebenarnya."
     }
   ],
   "related": [

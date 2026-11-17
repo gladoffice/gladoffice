@@ -55,10 +55,10 @@
           "text": "**Pola formularza.** Karta Formularze wypełnia i tworzy pola. Zobacz sekcję o formularzach poniżej."
         },
         {
-          "text": "**Szyfrowanie.** PDF chroniony hasłem pyta o nie przy otwieraniu i zachowuje przy zapisie. Chroń › Hasło dodaje szyfrowanie AES-256 z uprawnieniami, a Usuń zabezpieczenia je usuwa."
+          "text": "**Szyfrowanie.** PDF chroniony hasłem pyta o nie przy otwieraniu i zachowuje przy zapisie. Zabezpieczenia › Hasło dodaje szyfrowanie AES-256 z uprawnieniami, a Usuń zabezpieczenia je usuwa."
         },
         {
-          "text": "**Metadane.** Tytuł, autor i inne właściwości dokumentu. Chroń › Usuń metadane czyści je przed udostępnieniem pliku."
+          "text": "**Metadane.** Tytuł, autor i inne właściwości dokumentu. Zabezpieczenia › Usuń metadane czyści je przed udostępnieniem pliku."
         }
       ]
     },
@@ -72,8 +72,8 @@
     {
       "h2": "Formularze i podpisy",
       "paragraphs": [
-        "Większość formularzy PDF używa pól **AcroForm**: tekstowych, wyboru, opcji, list i podpisu. Aplikacja PDF je wypełnia, tworzy nowe, importuje i eksportuje dane, resetuje i spłaszcza do zwykłej zawartości strony. Skrypty obliczeń i walidacji działają dopiero po włączeniu Formularze › Uruchom skrypty, w odizolowanym środowisku. Niektóre starsze formularze używają **XFA**; aplikacja ostrzega, ponieważ obsługuje tylko AcroForm, a zapis może utracić dane XFA.",
-        "**Podpis wizualny** to obraz podpisu umieszczony na stronie: narysowany, wpisany lub pobrany z obrazu przez Narzędzia główne › Podpisz. **Podpis cyfrowy** to kryptograficzna pieczęć utworzona certyfikatem (Chroń › Podpisz lub Certyfikuj). Pokazuje, czy plik zmieniono po podpisaniu, a Chroń › Weryfikuj go sprawdza. Możesz utworzyć samopodpisany identyfikator cyfrowy i zapisać jako `.p12` przez Chroń › Nowy identyfikator cyfrowy."
+        "Większość formularzy PDF używa pól **AcroForm**: tekstowych, wyboru, opcji, list i podpisu. Aplikacja PDF je wypełnia, tworzy nowe, importuje i eksportuje dane, resetuje i spłaszcza do zwykłej zawartości strony. Skrypty obliczeń i walidacji działają dopiero po włączeniu Formularze › Uruchamiaj skrypty, w odizolowanym środowisku. Niektóre starsze formularze używają **XFA**; aplikacja ostrzega, ponieważ obsługuje tylko AcroForm, a zapis może utracić dane XFA.",
+        "**Podpis wizualny** to obraz podpisu umieszczony na stronie: narysowany, wpisany lub pobrany z obrazu przez Narzędzia główne › Podpisz. **Podpis cyfrowy** to kryptograficzna pieczęć utworzona certyfikatem (Zabezpieczenia › Podpisz lub Uwierzytelnij). Pokazuje, czy plik zmieniono po podpisaniu, a Zabezpieczenia › Zweryfikuj go sprawdza. Możesz utworzyć samopodpisany identyfikator cyfrowy i zapisać jako `.p12` przez Zabezpieczenia › Nowy identyfikator cyfrowy."
       ]
     }
   ],

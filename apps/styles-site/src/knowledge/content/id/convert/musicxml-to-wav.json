@@ -6,12 +6,12 @@
   "app": "music",
   "why": {
     "h2": "Mengapa mengubah MusicXML ke WAV",
-    "text": "Editor video dan workstation audio bekerja paling baik dengan WAV tanpa kompresi. Kamu bisa mencampur, memotong, dan mengenkodenya nanti tanpa kehilangan akibat dekode dan pengodean ulang MP3."
+    "text": "Editor video dan workstation audio bekerja paling baik dengan WAV tanpa kompresi. Anda bisa mencampur, memotong, dan mengenkodenya nanti tanpa kehilangan akibat dekode dan pengodean ulang MP3."
   },
   "steps": [
     {
       "title": "Buka partitur",
-      "text": "Tekan **Buka Musik & Partitur** di halaman ini, lalu pilih Berkas › Buka… dan pilih berkas `.musicxml` atau `.mxl`."
+      "text": "Tekan **Buka Musik & partitur** di halaman ini, lalu pilih File › Buka… dan pilih berkas `.musicxml` atau `.mxl`."
     },
     {
       "title": "Atur campuran",
@@ -19,7 +19,7 @@
     },
     {
       "title": "Ekspor WAV",
-      "text": "Pilih Berkas › Ekspor › WAV (16-bit)… atau WAV (24-bit)…."
+      "text": "Pilih File › Ekspor › WAV (16-bit)… atau WAV (24-bit)…."
     }
   ],
   "kept": [

@@ -60,7 +60,7 @@
     {
       "h2": "Kunci yang tidak boleh menjadi nama XML",
       "paragraphs": [
-        "Nama elemen dan atribut XML tidak boleh mengandungi ruang, bermula dengan digit, sempang atau titik, atau bermula dengan `xml`. Kunci JSON seperti `first name` atau `2024` tidak boleh menjadi elemen, jadi tiada apa-apa disimpan dan baris status memaparkan, contohnya, `Tidak disimpan sebagai XML: “first name” tidak boleh menjadi nama XML.` Namakan semula kunci sedemikian dalam JSON dahulu."
+        "Nama elemen dan atribut XML tidak boleh mengandungi ruang, bermula dengan digit, sempang atau titik, atau bermula dengan `xml`. Kunci JSON seperti `first name` atau `2024` tidak boleh menjadi elemen, jadi tiada apa-apa disimpan dan baris status memaparkan, contohnya, `Tidak disimpan sebagai XML: “first name” tidak boleh dijadikan nama XML.` Namakan semula kunci sedemikian dalam JSON dahulu."
       ]
     }
   ],

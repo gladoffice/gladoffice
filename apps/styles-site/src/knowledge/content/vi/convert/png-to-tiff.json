@@ -2,7 +2,7 @@
   "title": "Đổi PNG sang TIFF miễn phí, không mất dữ liệu | GladOffice",
   "description": "Đổi PNG thành TIFF không nén cho in và lưu trữ trên thiết bị. Không mất dữ liệu, giữ trong suốt, không tải lên hay tài khoản. Dung lượng và giải đáp.",
   "h1": "Đổi PNG sang TIFF",
-  "lead": "Tạo TIFF từ PNG khi nhà in, xuất bản hoặc kho lưu trữ yêu cầu. Ứng dụng Ảnh ghi không mất dữ liệu.",
+  "lead": "Tạo TIFF từ PNG khi nhà in, xuất bản hoặc kho lưu trữ yêu cầu. Ứng dụng Hình ảnh ghi không mất dữ liệu.",
   "app": "image",
   "why": {
     "h2": "Vì sao đổi PNG sang TIFF",
@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Mở PNG",
-      "text": "Bấm **Mở Ảnh** trên trang này, rồi chọn Tệp › Mở… và chọn `.png`."
+      "text": "Bấm **Mở Hình ảnh** trên trang này, rồi chọn Tệp › Mở… và chọn `.png`."
     },
     {
-      "title": "Lưu thành TIFF",
-      "text": "Chọn Tệp › Lưu thành…, chọn **Ảnh TIFF (.tif)** trong **Lưu dưới dạng** rồi chọn nơi lưu. Mô-đun TIFF tải lần đầu."
+      "title": "Lưu dưới dạng TIFF",
+      "text": "Chọn Tệp › Lưu dưới dạng…, chọn **Hình ảnh TIFF (.tif)** trong **Loại tệp** rồi chọn nơi lưu. Mô-đun TIFF tải lần đầu."
     }
   ],
   "kept": [
@@ -44,7 +44,7 @@
     {
       "h2": "Chế độ màu cho in",
       "paragraphs": [
-        "TIFF là RGB có độ trong suốt. Một số nhà in cần CMYK; ứng dụng Ảnh không ghi CMYK nên nhà in hoặc chương trình dàn trang sẽ đổi màu."
+        "TIFF là RGB có độ trong suốt. Một số nhà in cần CMYK; ứng dụng Hình ảnh không ghi CMYK nên nhà in hoặc chương trình dàn trang sẽ đổi màu."
       ]
     }
   ],

@@ -15,7 +15,7 @@
     },
     {
       "title": "Salva come WAV",
-      "text": "Scegli File › Salva con nome, seleziona **Audio WAV, 16 bit (.wav)** in Tipo file e salva. Scegli **Audio WAV, 24 bit (.wav)** se il tuo programma richiede 24 bit."
+      "text": "Scegli File › Salva con nome, seleziona **Audio WAV, 16 bit (.wav)** in Tipo di file e salva. Scegli **Audio WAV, 24 bit (.wav)** se il tuo programma richiede 24 bit."
     }
   ],
   "kept": [
@@ -58,7 +58,7 @@
     },
     {
       "q": "E se il mio MP3 non si apre?",
-      "a": "L'app Audio decodifica MP3 con il browser. Se il browser non riesce, la scheda dice \"Questo browser non può decodificare\" con il nome del file. Il file potrebbe essere danneggiato o non essere davvero un MP3."
+      "a": "L'app Audio decodifica MP3 con il browser. Se il browser non riesce, la scheda dice \"Questo browser non riesce a decodificare\" con il nome del file. Il file potrebbe essere danneggiato o non essere davvero un MP3."
     }
   ],
   "related": [

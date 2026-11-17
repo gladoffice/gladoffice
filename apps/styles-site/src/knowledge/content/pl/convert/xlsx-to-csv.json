@@ -65,7 +65,7 @@
   "faq": [
     {
       "q": "Czy mogę uzyskać CSV ze średnikami zamiast przecinków?",
-      "a": "Eksportuj CSV zawsze używa przecinków. W programach oczekujących średników zwykle można podać separator przy imporcie. Jeśli tabulatory są odpowiednie, użyj Plik › Eksportuj TSV…."
+      "a": "Eksportuj CSV zawsze używa przecinków. W programach oczekujących średników zwykle można podać separator przy imporcie. Jeśli tabulatory są odpowiednie, użyj Plik › Eksportuj TSV…"
     },
     {
       "q": "Dlaczego daty lub liczby w CSV wyglądają inaczej?",

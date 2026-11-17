@@ -55,7 +55,7 @@
       "h2": "JSON yang boleh ditukar",
       "paragraphs": [
         "JSON mestilah senarai rekod: tatasusunan objek, tatasusunan tatasusunan, atau objek yang satu-satunya senarainya ialah rekod, seperti `{ \"total\": 2, \"rows\": [ … ] }`. Nilai lain dalam objek itu kemudiannya ditinggalkan.",
-        "Bentuk lain, seperti satu objek atau senarai nilai biasa, tidak menulis apa-apa. Baris status kemudian memaparkan `Tidak disimpan sebagai CSV: CSV memerlukan senarai rekod (tatasusunan objek atau tatasusunan yang terdiri daripada tatasusunan).`"
+        "Bentuk lain, seperti satu objek atau senarai nilai biasa, tidak menulis apa-apa. Baris status kemudian memaparkan `Tidak disimpan sebagai CSV: CSV memerlukan senarai rekod (tatasusunan objek atau tatasusunan).`"
       ]
     },
     {

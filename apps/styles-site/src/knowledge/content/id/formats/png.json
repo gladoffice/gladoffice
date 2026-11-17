@@ -58,7 +58,7 @@
     {
       "h2": "Cara aplikasi Gambar menangani PNG",
       "paragraphs": [
-        "Aplikasi Gambar membuka PNG dengan decoder browser dan menyimpannya tanpa kehilangan data, termasuk transparansi. Gambar baru disimpan sebagai PNG kecuali kamu memilih format lain. SVG, HEIC, JPEG XL, dan RAW kamera yang dapat dibuka tetapi tidak dapat ditulis aplikasi juga disimpan sebagai PNG.",
+        "Aplikasi Gambar membuka PNG dengan decoder browser dan menyimpannya tanpa kehilangan data, termasuk transparansi. Gambar baru disimpan sebagai PNG kecuali Anda memilih format lain. SVG, HEIC, JPEG XL, dan RAW kamera yang dapat dibuka tetapi tidak dapat ditulis aplikasi juga disimpan sebagai PNG.",
         "Editor bekerja pada 8 bit per kanal, sehingga PNG 16-bit dibuka pada 8 bit. PNG animasi dibuka sebagai gambar pertama. Blok teks dan profil warna tidak ditulis saat gambar yang diubah disimpan."
       ]
     }
@@ -118,7 +118,7 @@
   ],
   "faq": [
     {
-      "q": "Bisakah aku membuat latar PNG transparan?",
+      "q": "Bisakah saya membuat latar PNG transparan?",
       "a": "Bisa. Gunakan Gambar › Hapus latar belakang, atau pilih latar dan tekan Delete, lalu simpan sebagai PNG."
     }
   ]

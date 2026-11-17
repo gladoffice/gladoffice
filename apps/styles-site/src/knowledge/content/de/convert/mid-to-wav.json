@@ -1,8 +1,8 @@
 {
   "title": "MIDI kostenlos in WAV mit 16 oder 24 Bit umwandeln | GladOffice",
-  "description": "Rendere MIDI im Browser als unkomprimiertes WAV mit 16 oder 24 Bit. Zum Bearbeiten, Mischen oder Brennen auf CD. Kostenlos, ohne Upload und Konto.",
+  "description": "Rendern Sie MIDI im Browser als unkomprimiertes WAV mit 16 oder 24 Bit. Zum Bearbeiten, Mischen oder Brennen auf CD. Gratis, ohne Upload oder Konto.",
   "h1": "MIDI in WAV umwandeln",
-  "lead": "Rendere MIDI-Noten als unkomprimiertes Audio. GladOffice spielt sie mit eigenen Instrumenten und schreibt WAV mit 16 oder 24 Bit.",
+  "lead": "Rendern Sie MIDI-Noten als unkomprimiertes Audio. GladOffice spielt sie mit eigenen Instrumenten und schreibt WAV mit 16 oder 24 Bit.",
   "app": "music",
   "why": {
     "h2": "Warum MIDI in WAV umwandeln",
@@ -11,15 +11,15 @@
   "steps": [
     {
       "title": "MIDI-Datei öffnen",
-      "text": "Klicke hier auf **Musik & Noten öffnen**, wähle Datei › Öffnen… und `.mid` oder `.midi`. Lies den **Umwandlungsbericht**, falls er erscheint."
+      "text": "Klicken Sie hier auf **Musik & Noten öffnen**, wählen Sie Datei › Öffnen… und `.mid` oder `.midi`. Lesen Sie den **Konvertierungsbericht**, falls er erscheint."
     },
     {
       "title": "Klang prüfen",
-      "text": "Klicke auf **Wiedergabe**. Ändere bei Bedarf Instrument, Spurpegel oder Gesamthall unter **Stückeinstellungen**."
+      "text": "Klicken Sie auf **Wiedergabe**. Ändern Sie bei Bedarf Instrument, Spurpegel oder Gesamthall unter **Song-Einstellungen**."
     },
     {
       "title": "WAV exportieren",
-      "text": "Wähle Datei › Exportieren › WAV (16 Bit)… für CDs und die meisten Zwecke oder WAV (24 Bit)… zur Weiterbearbeitung."
+      "text": "Wählen Sie Datei › Exportieren › WAV (16 Bit)… für CDs und die meisten Zwecke oder WAV (24 Bit)… zur Weiterbearbeitung."
     }
   ],
   "kept": [
@@ -58,7 +58,7 @@
       "h2": "16 oder 24 Bit",
       "paragraphs": [
         "16-Bit-WAV hat CD-Qualität und öffnet überall. 24 Bit erhält mehr Details in leisen Passagen und Spielraum für spätere Pegeländerungen. Beide haben dieselbe Dauer und denselben Klang; 24 Bit ist eineinhalbmal so groß.",
-        "Für eine kleinere Datei ohne Verlust wähle stattdessen FLAC (verlustfrei)…: Es decodiert exakt zu den Samples des 24-Bit-WAV."
+        "Für eine kleinere Datei ohne Verlust wählen Sie stattdessen FLAC (verlustfrei)…: Es decodiert exakt zu den Samples des 24-Bit-WAV."
       ]
     }
   ],
@@ -73,7 +73,7 @@
     },
     {
       "q": "Kann ich nur bestimmte Spuren exportieren?",
-      "a": "Ja. Schalte unerwünschte Spuren stumm oder gewünschte solo. Das Rendering folgt Stumm und Solo wie ein Mischpult."
+      "a": "Ja. Schalten Sie unerwünschte Spuren stumm oder gewünschte solo. Das Rendering folgt Stumm und Solo wie ein Mischpult."
     }
   ],
   "related": [

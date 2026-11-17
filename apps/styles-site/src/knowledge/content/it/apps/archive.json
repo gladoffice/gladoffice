@@ -23,12 +23,12 @@
     {
       "glyph": "folder-tree",
       "title": "Guarda cosa contiene",
-      "text": "Le voci sono mostrate ad albero con nome, dimensioni, dimensioni compresse e data. Le cartelle si possono comprimere; un clic sull'intestazione ordina la colonna e la casella **Filtro** trova un file per nome."
+      "text": "Le voci sono mostrate ad albero con nome, dimensioni, dimensioni compresse e data. Le cartelle si possono richiudere; un clic sull'intestazione ordina la colonna e la casella **Filtra** trova un file per nome."
     },
     {
       "glyph": "external-link",
       "title": "Apri un file nella sua app",
-      "text": "Fai doppio clic su un file, o premi Enter, per aprirlo in una nuova scheda nell'app del suo tipo, come copia non salvata. Per un file che nessuna app GladOffice apre è disponibile solo Estrai."
+      "text": "Fai doppio clic su un file, o premi Invio, per aprirlo in una nuova scheda nell'app del suo tipo, come copia non salvata. Per un file che nessuna app GladOffice apre è disponibile solo Estrai."
     },
     {
       "glyph": "download",
@@ -53,7 +53,7 @@
     {
       "glyph": "shield-check",
       "title": "Protezione dalle bombe ZIP",
-      "text": "Un file che supererebbe il limite di estrazione, e ogni file che farebbe superare il totale, è indicato come **Troppo grande da estrarre** e non viene estratto; gli altri si possono comunque aprire ed estrarre. I file vengono estratti in un buffer delle dimensioni dichiarate, che una dimensione falsa non può ingrandire."
+      "text": "Un file che supererebbe il limite di estrazione, e ogni file che farebbe superare il totale, è indicato come **Troppo grande per essere estratto** e non viene estratto; gli altri si possono comunque aprire ed estrarre. I file vengono estratti in un buffer delle dimensioni dichiarate, che una dimensione falsa non può ingrandire."
     },
     {
       "glyph": "folder-check",
@@ -68,7 +68,7 @@
     {
       "glyph": "keyboard",
       "title": "Usabile da tastiera",
-      "text": "I tasti freccia si spostano nell'elenco e comprimono le cartelle; Page Up, Page Down, Home ed End saltano tra le voci, Space aggiunge un file alla selezione ed Enter lo apre."
+      "text": "I tasti freccia si spostano nell'elenco e richiudono le cartelle; PgSu, PgGiù, Home e Fine saltano tra le voci, Barra spaziatrice aggiunge un file alla selezione ed Invio lo apre."
     }
   ],
   "sections": [
@@ -85,10 +85,10 @@
           "text": "File `.bz2` e `.xz`, quindi `.tar.bz2` e `.tar.xz` non si aprono."
         },
         {
-          "text": "Alcuni file dentro archivi che si aprono: 7z compressi con PPMd, BZip2 o BCJ2 e file ZIP compressi con metodi diversi da Deflate o nessuna compressione. Questi file sono elencati e aprendone uno compare \"Questa voce è compressa con un metodo che GladOffice non può decomprimere.\""
+          "text": "Alcuni file dentro archivi che si aprono: 7z compressi con PPMd, BZip2 o BCJ2 e file ZIP compressi con metodi diversi da Deflate o nessuna compressione. Questi file sono elencati e aprendone uno compare \"Questo elemento è compresso in un modo che GladOffice non può estrarre.\""
         },
         {
-          "text": "Un `.tar.gz` o `.tgz` che una volta estratto supera 2 GB viene rifiutato con \"Questo archivio è troppo grande da aprire.\""
+          "text": "Un `.tar.gz` o `.tgz` che una volta estratto supera 2 GB viene rifiutato con \"Questo archivio è troppo grande per essere aperto.\""
         },
         {
           "text": "In un 7z solido, i file sono compressi insieme in blocchi. Un blocco che una volta estratto supera 2 GB impedisce l'estrazione di tutti i file che contiene."

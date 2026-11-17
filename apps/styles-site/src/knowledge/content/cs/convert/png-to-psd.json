@@ -1,25 +1,25 @@
 {
   "title": "PNG do PSD zdarma, s vrstvami, bez nahrávání | GladOffice",
-  "description": "Převeď PNG na vrstvené Photoshop PSD na svém zařízení. Přidej obrázky jako vrstvy a zachovej průhlednost. Zdarma, bez nahrávání a účtu. Postup a odpovědi.",
+  "description": "Převeďte PNG na vrstvené Photoshop PSD na svém zařízení. Přidejte obrázky jako vrstvy a zachovejte průhlednost. Zdarma, bez nahrávání a účtu. Postup a odpovědi.",
   "h1": "Převod PNG na PSD",
-  "lead": "Vytvoř soubor Photoshop z jednoho či více obrázků PNG, každý na vlastní vrstvě.",
+  "lead": "Vytvořte soubor Photoshop z jednoho či více obrázků PNG, každý na vlastní vrstvě.",
   "app": "image",
   "why": {
     "h2": "Proč převádět PNG na PSD",
-    "text": "Návrháři a tiskárny často požadují PSD, aby mohli přesouvat, skrývat a upravovat části obrázku. PSD uchovává samostatné vrstvy; PNG je jeden sloučený obrázek. Umístěním jednotlivých PNG do vrstev jim dáš soubor, se kterým mohou pracovat."
+    "text": "Návrháři a tiskárny často požadují PSD, aby mohli přesouvat, skrývat a upravovat části obrázku. PSD uchovává samostatné vrstvy; PNG je jeden sloučený obrázek. Umístěním jednotlivých PNG do vrstev jim dáte soubor, se kterým mohou pracovat."
   },
   "steps": [
     {
-      "title": "Otevři PNG",
-      "text": "Na této stránce stiskni **Otevřít Obrázek**, zvol Soubor › Otevřít… a vyber soubor `.png`. Otevře se jako jedna vrstva s názvem **Pozadí**."
+      "title": "Otevřete PNG",
+      "text": "Na této stránce stiskněte **Otevřít Obrázek**, zvolte Soubor › Otevřít… a vyberte soubor `.png`. Otevře se jako jedna vrstva s názvem **Pozadí**."
     },
     {
-      "title": "Přidej další obrázky jako vrstvy",
-      "text": "Pro spojení obrázků použij v seznamu vrstev **Přidat obrázek jako vrstvu**. Každý obrázek se stane vlastní vrstvou, vystředěnou a případně zmenšenou, aby se vešel. Přejmenuj vrstvy, změň jejich pořadí a nastav krytí podle potřeby."
+      "title": "Přidejte další obrázky jako vrstvy",
+      "text": "Pro spojení obrázků použijte v seznamu vrstev **Přidat obrázek jako vrstvu**. Každý obrázek se stane vlastní vrstvou, vystředěnou a případně zmenšenou, aby se vešel. Přejmenujte vrstvy, změňte jejich pořadí a nastavte krytí podle potřeby."
     },
     {
-      "title": "Ulož jako PSD",
-      "text": "Zvol Soubor › Uložit jako…, v poli **Uložit jako typ** vyber **Obrázek Photoshop s vrstvami (.psd)** a zvol místo uložení."
+      "title": "Uložte jako PSD",
+      "text": "Zvolte Soubor › Uložit jako…, v poli **Uložit jako typ** vyberte **Obrázek Photoshop s vrstvami (.psd)** a zvolte místo uložení."
     }
   ],
   "kept": [
@@ -65,7 +65,7 @@
   "faq": [
     {
       "q": "Rozdělí aplikace Obrázek můj obrázek na vrstvy?",
-      "a": "Ne. Sloučené PNG zůstane jednou vrstvou. Před uložením můžeš zkopírovat vybranou část do vlastní vrstvy přes **Vrstva kopírováním**."
+      "a": "Ne. Sloučené PNG zůstane jednou vrstvou. Před uložením můžete zkopírovat vybranou část do vlastní vrstvy přes **Vrstva kopírováním**."
     }
   ]
 }

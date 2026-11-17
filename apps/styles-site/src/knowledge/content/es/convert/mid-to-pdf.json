@@ -19,11 +19,11 @@
     },
     {
       "title": "Elige qué imprimir",
-      "text": "En Archivo, marca o desmarca **Incluir acompañamiento al exportar partituras**. La percusión de un MIDI forma pistas de acompañamiento."
+      "text": "En Archivo, marca o desmarca **Las partituras exportadas incluyen el acompañamiento**. La percusión de un MIDI forma pistas de acompañamiento."
     },
     {
       "title": "Exporta el PDF",
-      "text": "Elige Archivo › Exportar › Partitura PDF…."
+      "text": "Elige Archivo › Exportar › Partitura en PDF…."
     }
   ],
   "kept": [
@@ -51,7 +51,7 @@
       "text": "Los MIDI no tienen ligaduras de expresión, articulaciones ni símbolos de acorde, así que la partitura no los tendrá hasta que los añadas."
     },
     {
-      "text": "La indicación de tempo solo se imprime si **Mostrar tempo en la partitura** está activado en Ajustes de la canción."
+      "text": "La indicación de tempo solo se imprime si **Mostrar el tempo en la partitura** está activado en Ajustes de la canción."
     }
   ],
   "sections": [
@@ -70,7 +70,7 @@
     },
     {
       "q": "¿Puedo imprimir solo la melodía?",
-      "a": "Sí. Desmarca **Incluir acompañamiento al exportar partituras** para omitir la percusión. Para omitir una pista de notas, elimínala en **Pistas** antes de exportar; deshacer la recupera."
+      "a": "Sí. Desmarca **Las partituras exportadas incluyen el acompañamiento** para omitir la percusión. Para omitir una pista de notas, elimínala en **Pistas** antes de exportar; deshacer la recupera."
     }
   ],
   "related": [

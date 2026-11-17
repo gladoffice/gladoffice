@@ -1,6 +1,6 @@
 {
   "title": "免费在线EPUB阅读器，也支持MOBI和AZW3 | GladOffice",
-  "description": "在浏览器中阅读EPUB、MOBI、AZW3、FB2和CBZ书籍，添加书签和笔记。将EPUB转换为适合Kindle的AZW3、PDF或Word。可离线，无需账号。",
+  "description": "在浏览器中阅读EPUB、MOBI、AZW3、FB2和CBZ书籍，添加书签和笔记。将EPUB转换为适合Kindle的AZW3、PDF或Word。可离线，无需注册账号。",
   "h1": "在浏览器中阅读EPUB、MOBI和Kindle电子书",
   "lead": "**免费电子书阅读器。** 提供目录、书签、高亮和笔记的简洁阅读器。调整字号、行距和页面颜色，将书籍转换为供Kindle阅读的AZW3、供打印的PDF或供编辑的Word。",
   "fan": [
@@ -24,7 +24,7 @@
     {
       "glyph": "book-open",
       "title": "选择你的翻页方式",
-      "text": "按页阅读或连续滚动。用按钮、方向键、Page Up和Page Down翻页，也可在手机或平板电脑上滑动翻页。"
+      "text": "按页阅读或连续滚动。用按钮、方向键、PageUp和PageDown翻页，也可在手机或平板电脑上滑动翻页。"
     },
     {
       "glyph": "map-pin",
@@ -44,7 +44,7 @@
     {
       "glyph": "a-large-small",
       "title": "舒适的页面设置",
-      "text": "调整字号、行距，并选择浅色、棕褐色或夜间页面。你的选择会被记住，并应用于每本书。"
+      "text": "调整字号、行距，并选择浅色、护眼或夜间页面。你的选择会被记住，并应用于每本书。"
     },
     {
       "glyph": "images",

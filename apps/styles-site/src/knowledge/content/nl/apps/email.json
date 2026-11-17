@@ -55,12 +55,12 @@
     {
       "glyph": "file-text",
       "title": "Opslaan als PDF",
-      "text": "Bestand › Opslaan als › PDF-document (.pdf) schrijft een A4-PDF met onderwerp, kopteksten, bijlagenamen en de berichttekst."
+      "text": "Bestand › Opslaan als… › PDF-document (.pdf) schrijft een A4-PDF met onderwerp, kopteksten, bijlagenamen en de berichttekst."
     },
     {
       "glyph": "file-output",
       "title": "MSG omzetten naar EML",
-      "text": "Bestand › Opslaan als › E-mailbericht (.eml) schrijft een Outlook-bericht als standaard-`.eml`-bestand met bijlagen."
+      "text": "Bestand › Opslaan als… › E-mailbericht (.eml) schrijft een Outlook-bericht als standaard-`.eml`-bestand met bijlagen."
     }
   ],
   "sections": [

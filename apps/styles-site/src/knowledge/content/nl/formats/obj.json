@@ -48,7 +48,7 @@
       "h2": "OBJ in GladOffice",
       "paragraphs": [
         "De [3D-model-app](apps/model) leest de geometrie, objectnamen en eventuele vertexkleuren. De app leest het `.mtl`-bestand niet, omdat er nooit andere bestanden worden geopend dan het bestand dat je kiest. Het model verschijnt in een eenvoudig materiaal en het `.mtl`-bestand wordt eronder vermeld als niet geladen.",
-        "Bestand › Opslaan als schrijft het model als OBJ, GLB of STL. Een OBJ die de app schrijft heeft geen `.mtl`-bestand, maar behoudt de materiaalnamen."
+        "Bestand › Opslaan als… schrijft het model als OBJ, GLB of STL. Een OBJ die de app schrijft heeft geen `.mtl`-bestand, maar behoudt de materiaalnamen."
       ]
     },
     {

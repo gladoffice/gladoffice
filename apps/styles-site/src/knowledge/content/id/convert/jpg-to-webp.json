@@ -1,8 +1,8 @@
 {
   "title": "Ubah JPG ke WebP gratis untuk web lebih cepat | GladOffice",
-  "description": "Ubah foto JPG ke WebP untuk situsmu di perangkatmu. Biasanya lebih kecil dengan tampilan serupa, kualitas pilihanmu. Gratis, tanpa unggahan atau akun.",
+  "description": "Ubah foto JPG ke WebP untuk situs Anda di perangkat Anda. Biasanya lebih kecil dengan tampilan serupa, kualitas pilihan Anda. Gratis, tanpa unggahan atau akun.",
   "h1": "Ubah JPG ke WebP",
-  "lead": "Buat versi WebP fotomu untuk situs atau toko.",
+  "lead": "Buat versi WebP foto Anda untuk situs atau toko.",
   "app": "image",
   "why": {
     "h2": "Mengapa mengubah JPG ke WebP",
@@ -11,19 +11,19 @@
   "steps": [
     {
       "title": "Buka JPG",
-      "text": "Tekan **Buka Gambar** di halaman ini, lalu pilih Berkas › Buka… dan pilih berkas `.jpg`. Potong sekarang jika halaman memerlukan bentuk berbeda."
+      "text": "Tekan **Buka Gambar** di halaman ini, lalu pilih File › Buka… dan pilih berkas `.jpg`. Potong sekarang jika halaman memerlukan bentuk berbeda."
     },
     {
       "title": "Simpan sebagai WebP",
-      "text": "Pilih Berkas › Simpan Sebagai… lalu pilih **Gambar WebP (.webp)** pada **Simpan sebagai tipe**. Dialog **Kualitas** menampilkan penggeser dari 1 hingga 100, mulai dari 90, beserta ukuran berkas yang dihasilkan. Tekan **OK**, lalu pilih lokasi penyimpanan."
+      "text": "Pilih File › Simpan Sebagai… lalu pilih **Gambar WebP (.webp)** pada **Simpan sebagai jenis**. Dialog **Kualitas** menampilkan penggeser dari 1 hingga 100, mulai dari 90, beserta ukuran berkas yang dihasilkan. Tekan **OK**, lalu pilih lokasi penyimpanan."
     }
   ],
   "kept": [
     {
-      "text": "Tampilan foto, pada kualitas pilihanmu."
+      "text": "Tampilan foto, pada kualitas pilihan Anda."
     },
     {
-      "text": "Semua pemotongan, perapian, atau teks yang kamu tambahkan sebelum menyimpan."
+      "text": "Semua pemotongan, perapian, atau teks yang Anda tambahkan sebelum menyimpan."
     }
   ],
   "changes": [
@@ -34,7 +34,7 @@
       "text": "Enkoder WebP bawaan browser menulis berkas. Chrome, Edge, dan Firefox memilikinya. Safari tidak: di sana berkas berupa data PNG dengan nama `.webp`, jadi pakai browser lain untuk konversi ini."
     },
     {
-      "text": "Data EXIF foto (tanggal pengambilan, kamera, lokasi) tidak disalin, sehingga juga tidak masuk ke situsmu."
+      "text": "Data EXIF foto (tanggal pengambilan, kamera, lokasi) tidak disalin, sehingga juga tidak masuk ke situs Anda."
     },
     {
       "text": "Foto dengan sisi panjang lebih dari 4096 piksel diperkecil ke 4096 saat dibuka."

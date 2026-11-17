@@ -1,8 +1,8 @@
 {
   "title": "AZW3 na PDF zdarma, bez nahrávání | GladOffice",
-  "description": "Převeď Kindle AZW3 a AZW bez DRM na PDF na vlastním zařízení: stránky A5, skutečný označitelný text, kapitoly na nových stránkách. Zdarma, bez účtu.",
+  "description": "Převeďte Kindle AZW3 a AZW bez DRM na PDF na vlastním zařízení: stránky A5, skutečný označitelný text, kapitoly na nových stránkách. Zdarma, bez účtu.",
   "h1": "Převod AZW3 na PDF",
-  "lead": "Převeď knihu Kindle AZW3 nebo AZW na PDF, které můžeš kdekoli číst, tisknout či sdílet.",
+  "lead": "Převeďte knihu Kindle AZW3 nebo AZW na PDF, které můžete kdekoli číst, tisknout či sdílet.",
   "app": "ebook",
   "why": {
     "h2": "Proč převádět AZW3 na PDF",
@@ -10,16 +10,16 @@
   },
   "steps": [
     {
-      "title": "Vyber AZW3",
-      "text": "Stiskni **Otevřít E-knihu** na této stránce a vyber `.azw3` či `.azw`, nebo soubor přetáhni do okna GladOffice."
+      "title": "Vyberte AZW3",
+      "text": "Stiskněte **Otevřít E-knihu** na této stránce a vyberte `.azw3` či `.azw`, nebo soubor přetáhněte do okna GladOffice."
     },
     {
-      "title": "Ulož jako PDF",
-      "text": "Zvol Soubor › Uložit jako a vyber **Dokument PDF (.pdf)**."
+      "title": "Uložte jako PDF",
+      "text": "Zvolte Soubor › Uložit jako… a vyberte **Dokument PDF (.pdf)**."
     },
     {
-      "title": "Vyber místo uložení",
-      "text": "Ulož PDF."
+      "title": "Vyberte místo uložení",
+      "text": "Uložte PDF."
     }
   ],
   "kept": [

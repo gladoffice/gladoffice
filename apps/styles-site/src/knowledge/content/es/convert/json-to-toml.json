@@ -15,7 +15,7 @@
     },
     {
       "title": "Guarda como TOML",
-      "text": "Elige Archivo › Guardar como… y **TOML (.toml)** en la lista Tipo."
+      "text": "Elige Archivo › Guardar como… y **TOML (.toml)** en la lista Guardar como tipo."
     },
     {
       "title": "Elige dónde guardarlo",
@@ -54,7 +54,7 @@
     {
       "h2": "Qué JSON no puede pasar a TOML",
       "paragraphs": [
-        "Un TOML siempre tiene una tabla de claves en el nivel superior. Un JSON cuyo nivel superior sea una matriz o un valor único no puede escribirse como TOML, por lo que no se guarda nada y la línea de estado indica `No se ha guardado como TOML: TOML necesita un objeto en el nivel superior.` Envuelve la matriz en un objeto, por ejemplo `{\"items\": [...]}`, y vuelve a convertir."
+        "Un TOML siempre tiene una tabla de claves en el nivel superior. Un JSON cuyo nivel superior sea una matriz o un valor único no puede escribirse como TOML, por lo que no se guarda nada y la línea de estado indica `No se guardó como TOML: TOML necesita un objeto en el nivel superior.` Envuelve la matriz en un objeto, por ejemplo `{\"items\": [...]}`, y vuelve a convertir."
       ]
     }
   ],
@@ -65,7 +65,7 @@
     },
     {
       "q": "¿Qué ocurre si mi JSON tiene un error?",
-      "a": "No se escribe nada. La línea de estado muestra `No se ha guardado como TOML:` con el mensaje del analizador."
+      "a": "No se escribe nada. La línea de estado muestra `No se guardó como TOML:` con el mensaje del analizador."
     }
   ],
   "related": [

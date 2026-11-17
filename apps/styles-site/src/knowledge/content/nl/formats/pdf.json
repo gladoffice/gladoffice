@@ -66,7 +66,7 @@
       "h2": "PDF's met tekst en gescande PDF's",
       "paragraphs": [
         "Een PDF die uit een document is gemaakt bevat echte tekst: je kunt die doorzoeken, kopiëren en omzetten. Een gescande PDF bevat alleen pagina-afbeeldingen, dus er is geen tekst om te zoeken of te kopiëren. Als geen van de eerste pagina's (maximaal vijf) tekst bevat en minstens één een afbeelding heeft, toont de app PDF een balk die meldt dat de PDF gescand lijkt en **Tekst herkennen** aanbiedt.",
-        "Omzetten › Tekst herkennen leest de pagina-afbeeldingen en voegt er een onzichtbare, doorzoekbare tekstlaag aan toe. Engels is inbegrepen; de andere interfacetalen worden bij het eerste gebruik van de eigen website van GladOffice gedownload. Omzetten › Naar Word en Naar PowerPoint herkennen gescande pagina's automatisch; Naar Excel niet, dus voer eerst Tekst herkennen uit."
+        "Converteren › Tekst herkennen leest de pagina-afbeeldingen en voegt er een onzichtbare, doorzoekbare tekstlaag aan toe. Engels is inbegrepen; de andere interfacetalen worden bij het eerste gebruik van de eigen website van GladOffice gedownload. Converteren › Naar Word en Naar PowerPoint herkennen gescande pagina's automatisch; Naar Excel niet, dus voer eerst Tekst herkennen uit."
       ]
     },
     {

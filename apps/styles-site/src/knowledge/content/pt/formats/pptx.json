@@ -68,7 +68,7 @@
   "apps": [
     {
       "app": "slides",
-      "text": "Abre, edita e apresenta e salva novamente como PPTX. Exporta PDF, PNG, JPG, vídeo, GIF animado, HTML, SVG e folhetos como arquivo Word, e Salvar como grava `.ppt` ou `.odp`."
+      "text": "Abre, edita e apresenta e salva novamente como PPTX. Exporta PDF, PNG, JPG, vídeo, GIF animado, HTML, SVG e folhetos como arquivo Word, e Salvar Como grava `.ppt` ou `.odp`."
     }
   ],
   "compare": {

@@ -31,7 +31,7 @@
       ]
     },
     {
-      "h2": "Wat Code & tekst met een tekstbestand doet",
+      "h2": "Wat Code en tekst met een tekstbestand doet",
       "list": [
         {
           "text": "Herkent de codering: UTF-8, UTF-16 met of zonder bytevolgordemarkering, daarna GBK, Big5, Shift-JIS, EUC-KR of Windows-1252. Je interfacetaal bepaalt de keuze als twee even goed passen."
@@ -118,7 +118,7 @@
   "faq": [
     {
       "q": "Kan ik een .txt-bestand een andere extensie geven?",
-      "a": "Ja. Je kunt platte tekst onder elke naam opslaan, bijvoorbeeld `notes.md` of `data.csv`; Code & tekst past de syntaxismarkering en het voorbeeld aan het nieuwe type aan."
+      "a": "Ja. Je kunt platte tekst onder elke naam opslaan, bijvoorbeeld `notes.md` of `data.csv`; Code en tekst past de syntaxismarkering en het voorbeeld aan het nieuwe type aan."
     }
   ]
 }

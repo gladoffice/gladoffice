@@ -1,6 +1,6 @@
 {
   "title": "DOTX-Datei: Word-Vorlage öffnen und bearbeiten | GladOffice",
-  "description": "DOTX ist eine Word-Vorlage mit Formatvorlagen, Seiteneinrichtung und Ausgangstext. Öffne und bearbeite Vorlagen im Browser und speichere sie wieder als DOTX.",
+  "description": "DOTX ist eine Word-Vorlage mit Formatvorlagen, Seiteneinrichtung und Ausgangstext. Vorlagen im Browser öffnen, bearbeiten und wieder als DOTX speichern.",
   "h1": "DOTX",
   "name": "Word-Vorlage",
   "lead": "Eine DOTX-Datei ist eine Word-Vorlage. Sie enthält Formatvorlagen, Seiteneinrichtung, Kopfzeilen und Ausgangstext, mit denen neue Dokumente beginnen.",
@@ -34,10 +34,10 @@
       "h2": "Wie GladOffice Vorlagen behandelt",
       "list": [
         {
-          "text": "Die App Dokument öffnet eine DOTX als Vorlage selbst, damit du die Vorlage bearbeiten kannst. Speichern schreibt sie wieder als DOTX."
+          "text": "Die App Dokument öffnet eine DOTX als Vorlage selbst, damit Sie die Vorlage bearbeiten können. Speichern schreibt sie wieder als DOTX."
         },
         {
-          "text": "Wähle zum Erstellen eines Dokuments daraus Datei › Speichern unter… und Word-Dokument (.docx). Die Kopie erhält einen Dokument-Inhaltstyp."
+          "text": "Wählen Sie zum Erstellen eines Dokuments daraus Datei › Speichern unter… und Word-Dokument (.docx). Die Kopie erhält einen Dokument-Inhaltstyp."
         },
         {
           "text": "Jedes Dokument lässt sich mit Datei › Speichern unter… › Word-Vorlage (.dotx) als Vorlage speichern."

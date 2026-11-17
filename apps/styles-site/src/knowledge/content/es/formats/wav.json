@@ -47,15 +47,15 @@
           "text": "A veces otros bloques, como `LIST` con título y artista, o puntos de referencia."
         },
         {
-          "text": "Los tamaños son números de 32-bit, así que un WAV estándar tiene un límite de 4 GB."
+          "text": "Los tamaños son números de 32 bits, así que un WAV estándar tiene un límite de 4 GB."
         }
       ]
     },
     {
       "h2": "Qué WAV lee y escribe GladOffice",
       "paragraphs": [
-        "Audio lee WAV directamente: PCM entero de 8, 16, 24 y 32-bit, coma flotante de 32 y 64-bit y cabecera extensible. Otras codificaciones, como ADPCM o µ-law, pasan al descodificador del navegador, que puede abrirlas o no.",
-        "Escribe PCM de 16-bit o 24-bit con todos los canales a la frecuencia original. Un WAV de 24-bit, 32-bit o coma flotante se guarda a 24-bit; uno de 8-bit o 16-bit, a 16-bit. Solo escribe cabecera y muestras, sin `LIST`."
+        "Audio lee WAV directamente: PCM entero de 8, 16, 24 y 32 bits, coma flotante de 32 y 64 bits y cabecera extensible. Otras codificaciones, como ADPCM o µ-law, pasan al descodificador del navegador, que puede abrirlas o no.",
+        "Escribe PCM de 16 bits o 24 bits con todos los canales a la frecuencia original. Un WAV de 24 bits, 32 bits o coma flotante se guarda a 24 bits; uno de 8 bits o 16 bits, a 16 bits. Solo escribe cabecera y muestras, sin `LIST`."
       ]
     }
   ],
@@ -106,8 +106,8 @@
   ],
   "faq": [
     {
-      "q": "¿Elijo WAV de 16-bit o 24-bit?",
-      "a": "16-bit es calidad CD y funciona en todas partes. Elige 24-bit para grabaciones que seguirás procesando o si la fuente era de 24-bit. Guardar como ofrece **Audio WAV, 16-bit** y **Audio WAV, 24-bit**."
+      "q": "¿Elijo WAV de 16 bits o 24 bits?",
+      "a": "16 bits es calidad CD y funciona en todas partes. Elige 24 bits para grabaciones que seguirás procesando o si la fuente era de 24 bits. Guardar como ofrece **Audio WAV, 16 bits** y **Audio WAV, 24 bits**."
     }
   ]
 }

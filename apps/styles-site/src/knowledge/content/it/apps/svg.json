@@ -13,7 +13,7 @@
   "glance": [
     {
       "label": "Modalità",
-      "text": "**Disegna** per la grafica, **Anima** per la timeline"
+      "text": "**Design** per la grafica, **Animazione** per la timeline"
     },
     {
       "label": "Nuovo disegno",
@@ -33,17 +33,17 @@
     {
       "glyph": "squares-unite",
       "title": "Combina forme",
-      "text": "Unione, Sottrai, Interseca ed Escludi trasformano due o più forme in un tracciato, dal menu Modifica o dai pulsanti accanto ad Allinea."
+      "text": "Unione, Sottrai, Interseca ed Escludi trasformano due o più forme in un tracciato, dal menu Modifica o dai pulsanti accanto ad Allinea e distribuisci."
     },
     {
       "glyph": "magnet",
       "title": "Aggancio e guide",
-      "text": "Durante spostamento o ridimensionamento, bordi e centri si agganciano alle altre forme e alla tavola, con linee guida. Tieni premuto Ctrl (⌘ su Mac) per posizionare liberamente. Visualizza › Aggancia lo disattiva."
+      "text": "Durante spostamento o ridimensionamento, bordi e centri si agganciano alle altre forme e alla tavola, con linee guida. Tieni premuto Ctrl (⌘ su Mac) per posizionare liberamente. Visualizza › Aggancio lo disattiva."
     },
     {
       "glyph": "clock",
       "title": "Animazione con fotogrammi chiave",
-      "text": "In Anima, una modifica alla testina scrive un fotogramma chiave. Posizione, rotazione, scala, opacità, colori di riempimento e traccia, larghezza della traccia, disegno della linea e forma del tracciato possono muoversi, ciascuno con la propria curva di interpolazione."
+      "text": "In Animazione, una modifica alla testina scrive un fotogramma chiave. Posizione, rotazione, scala, opacità, colori di riempimento e traccia, larghezza della traccia, disegno della linea e forma del tracciato possono muoversi, ciascuno con la propria curva di interpolazione."
     },
     {
       "glyph": "bone",
@@ -53,7 +53,7 @@
     {
       "glyph": "repeat",
       "title": "Ripeti o riproduci una volta",
-      "text": "L'impostazione **Ripeti** decide se l'animazione del file salvato si ripete all'infinito o viene riprodotta una volta fermandosi sull'ultimo fotogramma."
+      "text": "L'impostazione **Loop** decide se l'animazione del file salvato si ripete all'infinito o viene riprodotta una volta fermandosi sull'ultimo fotogramma."
     },
     {
       "glyph": "file-json",
@@ -87,7 +87,7 @@
     {
       "h2": "Con altre app",
       "paragraphs": [
-        "Un disegno SVG può essere inserito in un documento [Grafica](apps/design) o [Video](apps/movie) come immagine e l'animazione viene riprodotta lì. Fai clic destro e scegli **Modifica nell'editor SVG vettoriale** per cambiarlo in una scheda propria."
+        "Un disegno SVG può essere inserito in un documento [Design](apps/design) o [Video](apps/movie) come immagine e l'animazione viene riprodotta lì. Fai clic destro e scegli **Modifica nell’editor SVG vettoriale** per cambiarlo in una scheda propria."
       ]
     },
     {
@@ -112,7 +112,7 @@
     },
     {
       "q": "Perché Video e GIF sono disattivati in Esporta?",
-      "a": "Richiedono movimento. Un disegno senza fotogrammi chiave dice \"Aggiungi un'animazione per esportare video o GIF.\" Passa ad Anima e cambia prima qualcosa in un altro punto della timeline."
+      "a": "Richiedono movimento. Un disegno senza fotogrammi chiave dice \"Aggiungi un’animazione per esportare video o GIF.\" Passa ad Animazione e cambia prima qualcosa in un altro punto della timeline."
     }
   ],
   "related": [

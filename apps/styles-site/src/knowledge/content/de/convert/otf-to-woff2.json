@@ -1,21 +1,21 @@
 {
   "title": "OTF kostenlos in WOFF2 umwandeln, CFF bleibt | GladOffice",
-  "description": "Wandle eine OpenType-OTF-Schrift im Browser in eine WOFF2-Webschrift um. CFF-Konturen, Funktionen und variable Achsen bleiben. Kostenlos, ohne Upload.",
+  "description": "Wandeln Sie eine OpenType-OTF-Schrift im Browser in eine WOFF2-Webschrift um. CFF-Konturen, Funktionen und variable Achsen bleiben. Kostenlos, ohne Upload.",
   "h1": "OTF in WOFF2 umwandeln",
-  "lead": "Erstelle eine Webschrift aus einer OpenType-Schrift mit PostScript-Konturen (CFF). Die Konturen werden unverändert in WOFF2 übernommen.",
+  "lead": "Erstellen Sie eine Webschrift aus einer OpenType-Schrift mit PostScript-Konturen (CFF). Die Konturen werden unverändert in WOFF2 übernommen.",
   "app": "font",
   "why": {
     "h2": "Warum OTF in WOFF2 umwandeln?",
-    "text": "Browser können OTF laden, das Format ist aber unkomprimiert. WOFF2 enthält dieselbe OpenType-Schrift in einem Brotli-Datenstrom, sodass deine Seiten schneller laden. Schrifthersteller liefern für den Druck oft OTF; fürs Web brauchst du WOFF2."
+    "text": "Browser können OTF laden, das Format ist aber unkomprimiert. WOFF2 enthält dieselbe OpenType-Schrift in einem Brotli-Datenstrom, sodass Ihre Seiten schneller laden. Schrifthersteller liefern für den Druck oft OTF; fürs Web brauchen Sie WOFF2."
   },
   "steps": [
     {
-      "title": "Deine OTF öffnen",
-      "text": "Drücke auf dieser Seite **Schrift öffnen** und wähle die `.otf`-Datei. Prüfe sie in der Ansicht Schriftprobe mit Größen von 12 bis 96 px; bei variablen Schriften gibt es einen Regler je Achse."
+      "title": "Ihre OTF öffnen",
+      "text": "Drücken Sie auf dieser Seite **Schriftart öffnen** und wählen Sie die `.otf`-Datei. Prüfen Sie sie in der Ansicht Muster mit Größen von 12 bis 96 px; bei variablen Schriften gibt es einen Regler je Achse."
     },
     {
       "title": "Als WOFF2 speichern",
-      "text": "Wähle Datei › Speichern unter und **Webschrift (.woff2)**. Wähle den Speicherort; der Tab bleibt bei der OTF."
+      "text": "Wählen Sie Datei › Speichern unter… und **Web-Schriftart (.woff2)**. Wählen Sie den Speicherort; der Tab bleibt bei der OTF."
     }
   ],
   "kept": [

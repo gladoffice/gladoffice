@@ -1,8 +1,8 @@
 {
   "title": "GladOffice-Design als kleines JPG exportieren | GladOffice",
-  "description": "Speichere .glad-Designs, Flyer oder Beiträge als JPG in 1x, 2x oder 3x Größe. Kleiner als PNG und überall akzeptiert. Kostenlos, ohne Upload.",
+  "description": "Speichern Sie .glad-Designs, Flyer oder Beiträge als JPG in 1x, 2x oder 3x Größe. Kleiner als PNG und überall akzeptiert. Kostenlos, ohne Upload.",
   "h1": "Ein Design als JPG exportieren",
-  "lead": "Speichere ein `.glad`-Design als JPG, das kleinste Bildformat, das jede Website und jedes Gerät akzeptiert.",
+  "lead": "Speichern Sie ein `.glad`-Design als JPG, das kleinste Bildformat, das jede Website und jedes Gerät akzeptiert.",
   "app": "design",
   "why": {
     "h2": "Warum ein Design als JPG exportieren",
@@ -11,15 +11,15 @@
   "steps": [
     {
       "title": "Design öffnen",
-      "text": "Klicke hier auf **Design öffnen**, wähle Datei › Öffnen und die Datei und gehe zur gewünschten Seite."
+      "text": "Klicken Sie hier auf **Design öffnen**, wählen Sie Datei › Öffnen… und die Datei und gehen Sie zur gewünschten Seite."
     },
     {
       "title": "JPG wählen",
-      "text": "Klicke auf **Exportieren** und wähle **JPG**. Stelle Qualität auf 1x, 2x oder 3x und Seiten auf **Aktuelle Seite** oder **Alle**."
+      "text": "Klicken Sie auf **Exportieren** und wählen Sie **JPG**. Stellen Sie Qualität auf 1x, 2x oder 3x und Seiten auf **Aktuelle Seite** oder **Alle**."
     },
     {
       "title": "Exportieren",
-      "text": "Klicke auf **Exportieren** und wähle den Speicherort. Eine Seite ergibt eine `.jpg`; mit Seiten auf **Alle** kommen alle Seiten in ein ZIP."
+      "text": "Klicken Sie auf **Exportieren** und wählen Sie den Speicherort. Eine Seite ergibt eine `.jpg`; mit Seiten auf **Alle** kommen alle Seiten in ein ZIP."
     }
   ],
   "kept": [
@@ -51,7 +51,7 @@
     },
     {
       "q": "Wie verkleinere ich die Datei?",
-      "a": "Wähle Qualität 1x, um die Seite in ihrer eigenen Größe zu schreiben. Du kannst das Design auch vor dem Export über Datei › Designgröße ändern verkleinern."
+      "a": "Wählen Sie Qualität 1x, um die Seite in ihrer eigenen Größe zu schreiben. Sie können das Design auch vor dem Export über Datei › Designgröße ändern verkleinern."
     }
   ],
   "related": [

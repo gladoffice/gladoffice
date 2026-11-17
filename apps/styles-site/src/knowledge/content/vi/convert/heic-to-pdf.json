@@ -10,12 +10,12 @@
   },
   "steps": [
     {
-      "title": "Mở Kết hợp tệp",
-      "text": "Bấm **Mở PDF** trên trang này, rồi chọn Trang đầu › Kết hợp tệp. Hộp Kết hợp tệp thành PDF mở ra."
+      "title": "Mở Gộp tệp",
+      "text": "Bấm **Mở PDF** trên trang này, rồi chọn Trang đầu › Gộp tệp. Hộp Gộp các tệp thành PDF mở ra."
     },
     {
       "title": "Thêm ảnh",
-      "text": "Bấm **Thêm tệp…** hoặc thả `.heic`, `.heif` vào hộp, rồi kéo hàng theo thứ tự muốn. Trong Ảnh, chọn **Vừa ảnh**, **A4** hoặc **Letter**."
+      "text": "Bấm **Thêm tệp…** hoặc thả `.heic`, `.heif` vào hộp, rồi kéo hàng theo thứ tự muốn. Trong Hình ảnh, chọn **Vừa với hình ảnh**, **A4** hoặc **Letter**."
     },
     {
       "title": "Tạo và lưu",
@@ -38,7 +38,7 @@
       "text": "**Ảnh được lưu dạng pixel**, không phải dữ liệu nén HEIC nên PDF thường lớn hơn các HEIC."
     },
     {
-      "text": "Với **Vừa ảnh**, mỗi trang có kích thước ảnh ở 96 pixel mỗi inch; ảnh iPhone rộng 4032 pixel tạo trang rộng 42 inch. Chọn A4 hoặc Letter để có trang dễ in."
+      "text": "Với **Vừa với hình ảnh**, mỗi trang có kích thước ảnh ở 96 pixel mỗi inch; ảnh iPhone rộng 4032 pixel tạo trang rộng 42 inch. Chọn A4 hoặc Letter để có trang dễ in."
     }
   ],
   "related": [

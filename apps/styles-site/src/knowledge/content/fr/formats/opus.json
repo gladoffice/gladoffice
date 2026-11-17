@@ -52,7 +52,7 @@
       "h2": "Ce que GladOffice fait avec Opus",
       "paragraphs": [
         "L’application Audio ouvre `.opus` si votre navigateur le décode. Si le navigateur possède un encodeur Opus, Enregistrer réécrit le fichier modifié en Ogg Opus sous son nom `.opus` : stéréo, 48 kHz, 160 kbit/s, trames de 20 ms, pré-saut défini par l’encodeur. Sinon, Enregistrer crée un WAV du même nom.",
-        "Fichier › Enregistrer sous liste le format comme **Audio Ogg Opus (.ogg)**. Un nouveau fichier reçoit l’extension `.ogg`, reconnue par davantage de lecteurs."
+        "Fichier › Enregistrer sous… liste le format comme **Audio Ogg Opus (.ogg)**. Un nouveau fichier reçoit l’extension `.ogg`, reconnue par davantage de lecteurs."
       ]
     }
   ],

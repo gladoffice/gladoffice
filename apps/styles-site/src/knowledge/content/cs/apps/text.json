@@ -1,8 +1,8 @@
 {
   "title": "Textový a kódový editor zdarma s náhledem Markdown | GladOffice",
-  "description": "Upravuj Markdown, HTML, JSON, YAML, Python i další texty v prohlížeči. Živý náhled, export Word a EPUB, libovolné kódování. Bez nahrávání a účtu.",
-  "h1": "Upravuj text, Markdown a kód v prohlížeči",
-  "lead": "Otevři libovolný textový soubor, sleduj vykreslený Markdown a HTML vedle zdroje a exportuj Markdown do Word nebo EPUB.",
+  "description": "Upravujte Markdown, HTML, JSON, YAML, Python i další texty v prohlížeči. Živý náhled, export Word a EPUB, libovolné kódování. Bez nahrávání a účtu.",
+  "h1": "Upravujte text, Markdown a kód v prohlížeči",
+  "lead": "Otevřete libovolný textový soubor, sledujte vykreslený Markdown a HTML vedle zdroje a exportujte Markdown do Word nebo EPUB.",
   "fan": [
     "html",
     "txt",
@@ -24,7 +24,7 @@
     {
       "glyph": "code",
       "title": "Zvýraznění syntaxe",
-      "text": "Syntaxe se volí podle názvu souboru a u názvů, které ji neurčují, ji změníš výběrem na panelu nástrojů. Každý jazyk se načítá až při otevření souboru v něm."
+      "text": "Syntaxe se volí podle názvu souboru a u názvů, které ji neurčují, ji změníte výběrem na panelu nástrojů. Každý jazyk se načítá až při otevření souboru v něm."
     },
     {
       "glyph": "eye",
@@ -44,7 +44,7 @@
     {
       "glyph": "table",
       "title": "CSV a TSV jako tabulka",
-      "text": "Otevři CSV nebo TSV zde místo aplikace Tabulka a upravuj surový text s tabulkovým náhledem: prvních 2000 řádků, první řádek jako záhlaví, pole v uvozovkách a CSV se středníkem."
+      "text": "Otevřete CSV nebo TSV zde místo aplikace Tabulka a upravujte surový text s tabulkovým náhledem: prvních 2000 řádků, první řádek jako záhlaví, pole v uvozovkách a CSV se středníkem."
     },
     {
       "glyph": "file-down",
@@ -53,18 +53,18 @@
     },
     {
       "glyph": "arrow-left-right",
-      "title": "Převáděj data a titulky",
+      "title": "Převádějte data a titulky",
       "text": "Soubor › Uložit jako… převádí JSON, YAML, TOML a XML mezi sebou (XML jen na JSON či YAML), zapisuje CSV z JSON nebo YAML, čte CSV a TSV do JSON, YAML či XML a převádí titulky SRT na WebVTT a zpět. Soubor, který nelze zpracovat, se nezapíše a stavový řádek uvede důvod. Viz [CSV na JSON](convert/csv-to-json) a [XML na YAML](convert/xml-to-yaml)."
     },
     {
       "glyph": "languages",
       "title": "Kódování a konce řádků",
-      "text": "Soubory v GBK, Big5, Shift-JIS, EUC-KR či Windows-1252 se otevřou čitelně. Stavový řádek ukazuje kódování a LF nebo CRLF; obojí jsou volby: otevři znovu s jiným kódováním, ulož v něm nebo převeď konce řádků."
+      "text": "Soubory v GBK, Big5, Shift-JIS, EUC-KR či Windows-1252 se otevřou čitelně. Stavový řádek ukazuje kódování a LF nebo CRLF; obojí jsou volby: otevřete znovu s jiným kódováním, uložte v něm nebo převeďte konce řádků."
     },
     {
       "glyph": "replace",
-      "title": "Najdi a nahraď",
-      "text": "Najít a nahradit s rozlišováním velikosti písmen, celými slovy a regulárními výrazy a Přejít na řádek. Zalamovat řádky a Kontrolovat pravopis jsou přepínače na panelu nástrojů."
+      "title": "Najděte a nahraďte",
+      "text": "Najít a nahradit s rozlišováním velikosti písmen, celými slovy a regulárními výrazy a Přejít na řádek. Zalamovat řádky a Kontrola pravopisu jsou přepínače na panelu nástrojů."
     },
     {
       "glyph": "list-tree",
@@ -74,12 +74,12 @@
     {
       "glyph": "printer",
       "title": "Tisk a uložení do PDF",
-      "text": "Soubor › Tisk vytiskne vykreslený náhled Markdown, HTML a SVG, u ostatních souborů samotný text. V tiskovém dialogu prohlížeče můžeš zvolit uložení do PDF."
+      "text": "Soubor › Tisk vytiskne vykreslený náhled Markdown, HTML a SVG, u ostatních souborů samotný text. V tiskovém dialogu prohlížeče můžete zvolit uložení do PDF."
     },
     {
       "glyph": "file-check",
       "title": "Nezměněné soubory zůstávají stejné bajt po bajtu",
-      "text": "Soubor, který jsi neupravil, se uloží přesně tak, jak se otevřel, se značkou pořadí bajtů a konci řádků."
+      "text": "Soubor, který jste neupravili, se uloží přesně tak, jak se otevřel, se značkou pořadí bajtů a konci řádků."
     },
     {
       "glyph": "sparkles",
@@ -91,7 +91,7 @@
     {
       "h2": "Spolupráce s dalšími aplikacemi",
       "paragraphs": [
-        "Markdown a HTML se otevírají nejprve zde. Soubor › Otevřít v › Dokument otevře stejný soubor v [aplikaci Dokument](apps/doc), kde se Markdown upravuje jako formátovaný dokument a ukládá zpět jako Markdown. CSV a TSV se nejprve otevřou v [aplikaci Tabulka](apps/sheet); Otevřít v › Kód a text ukáže jejich text. GladOffice si volbu pamatuje pro každý formát.",
+        "Markdown a HTML se otevírají nejprve zde. Soubor › Otevřít v editoru › Dokument otevře stejný soubor v [aplikaci Dokument](apps/doc), kde se Markdown upravuje jako formátovaný dokument a ukládá zpět jako Markdown. CSV a TSV se nejprve otevřou v [aplikaci Tabulka](apps/sheet); Otevřít v editoru › Kód a text ukáže jejich text. GladOffice si volbu pamatuje pro každý formát.",
         "Prosté texty, JSON, kód a další textové formáty se otevírají jen zde."
       ]
     },

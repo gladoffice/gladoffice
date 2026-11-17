@@ -52,7 +52,7 @@
           "text": "Abre la imagen principal a tamaño completo, hasta 4096 px en el lado mayor, con mosaicos unidos y rotación, reflejo y recorte aplicados."
         },
         {
-          "text": "No escribe HEIC. Guardar escribe un PNG junto al original; Archivo › Guardar como ofrece JPEG y otros formatos."
+          "text": "No escribe HEIC. Guardar escribe un PNG junto al original; Archivo › Guardar como… ofrece JPEG y otros formatos."
         },
         {
           "text": "Los datos EXIF, como fecha, cámara y ubicación, no se escriben en el nuevo archivo."

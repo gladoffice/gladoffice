@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Abra o ODP",
-      "text": "Pressione **Abrir Apresentação** nesta página, escolha Arquivo › Abrir e selecione o `.odp`. O conversor de escritório o transforma em uma apresentação que o editor pode exibir; na primeira vez, ele é baixado, cerca de 35 MB."
+      "text": "Pressione **Abrir Apresentação** nesta página, escolha Arquivo › Abrir… e selecione o `.odp`. O conversor de escritório o transforma em uma apresentação que o editor pode exibir; na primeira vez, ele é baixado, cerca de 35 MB."
     },
     {
       "title": "Exporte como PDF",

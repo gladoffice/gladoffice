@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Escolha seu TAR",
-      "text": "Pressione **Abrir Arquivos compactados** nesta página, selecione o arquivo `.tar` ou arraste-o para a janela do GladOffice."
+      "text": "Pressione **Abrir Arquivo compactado** nesta página, selecione o arquivo `.tar` ou arraste-o para a janela do GladOffice."
     },
     {
       "title": "Salve como ZIP",
-      "text": "Escolha Arquivo › Salvar como e selecione **Arquivo compactado ZIP (.zip)**."
+      "text": "Escolha Arquivo › Salvar Como… e selecione **Arquivo compactado ZIP (.zip)**."
     },
     {
       "title": "Escolha onde salvar",

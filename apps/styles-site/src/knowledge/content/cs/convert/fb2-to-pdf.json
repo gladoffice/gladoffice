@@ -1,25 +1,25 @@
 {
   "title": "FB2 na PDF zdarma, bez nahrávání a účtu | GladOffice",
-  "description": "Převeď FictionBook (FB2) na PDF v prohlížeči: stránky A5, označitelná latinka i cyrilice, poznámky na konci. Zdarma, bez nahrávání, offline.",
+  "description": "Převeďte FictionBook (FB2) na PDF v prohlížeči: stránky A5, označitelná latinka i cyrilice, poznámky na konci. Zdarma, bez nahrávání, offline.",
   "h1": "Převod FB2 na PDF",
-  "lead": "Převeď knihu FB2 na PDF, které se otevře na každém zařízení a vytiskne s pevnými stránkami A5.",
+  "lead": "Převeďte knihu FB2 na PDF, které se otevře na každém zařízení a vytiskne s pevnými stránkami A5.",
   "app": "ebook",
   "why": {
     "h2": "Proč převádět FB2 na PDF",
-    "text": "Mimo aplikace pro e-knihy otevírá FB2 jen málo programů. PDF se otevře všude, zachová stránky při tisku a snadno je pošleš někomu bez čtečky e-knih."
+    "text": "Mimo aplikace pro e-knihy otevírá FB2 jen málo programů. PDF se otevře všude, zachová stránky při tisku a snadno je pošlete někomu bez čtečky e-knih."
   },
   "steps": [
     {
-      "title": "Vyber FB2",
-      "text": "Stiskni **Otevřít E-knihu** na této stránce a vyber `.fb2`, nebo jej přetáhni do okna GladOffice. `.fb2.zip` nejprve rozbal v [aplikaci Archiv](apps/archive)."
+      "title": "Vyberte FB2",
+      "text": "Stiskněte **Otevřít E-knihu** na této stránce a vyberte `.fb2`, nebo jej přetáhněte do okna GladOffice. `.fb2.zip` nejprve rozbalte v [aplikaci Archiv](apps/archive)."
     },
     {
-      "title": "Ulož jako PDF",
-      "text": "Zvol Soubor › Uložit jako a vyber **Dokument PDF (.pdf)**."
+      "title": "Uložte jako PDF",
+      "text": "Zvolte Soubor › Uložit jako… a vyberte **Dokument PDF (.pdf)**."
     },
     {
-      "title": "Vyber místo uložení",
-      "text": "Ulož PDF."
+      "title": "Vyberte místo uložení",
+      "text": "Uložte PDF."
     }
   ],
   "kept": [

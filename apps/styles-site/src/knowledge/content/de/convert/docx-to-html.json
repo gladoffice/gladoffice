@@ -1,8 +1,8 @@
 {
   "title": "Word DOCX kostenlos in HTML umwandeln | GladOffice",
-  "description": "Erstelle aus Word eine originalgetreue Webseite mit Schriften und Bildern, als einzelne HTML-Datei oder Website-Ordner. Ohne Upload.",
+  "description": "Erstellen Sie aus Word eine originalgetreue Webseite mit Schriften und Bildern, als einzelne HTML-Datei oder Website-Ordner. Ohne Upload.",
   "h1": "DOCX in HTML umwandeln",
-  "lead": "Veröffentliche ein Word-Dokument als Webseite. Die Dokument-App schreibt eine HTML-Datei mit eingebetteten Bildern und Schriften oder einen fertigen Website-Ordner.",
+  "lead": "Veröffentlichen Sie ein Word-Dokument als Webseite. Die Dokument-App schreibt eine HTML-Datei mit eingebetteten Bildern und Schriften oder einen fertigen Website-Ordner.",
   "app": "doc",
   "why": {
     "h2": "Warum DOCX in HTML umwandeln",
@@ -11,15 +11,15 @@
   "steps": [
     {
       "title": "Word-Datei öffnen",
-      "text": "Klicke hier auf **Dokument öffnen**, wähle Datei › Öffnen… oder ziehe die `.docx`-Datei auf das Fenster."
+      "text": "Klicken Sie hier auf **Dokument öffnen**, wählen Sie Datei › Öffnen… oder ziehen Sie die `.docx`-Datei auf das Fenster."
     },
     {
       "title": "HTML-Export wählen",
-      "text": "Wähle Datei › Exportieren › **HTML (einzelne Datei)** für eine `.html`-Datei oder **HTML (Website-Ordner .zip)** für ein ZIP mit `index.html`, Stylesheets, Bildern und Schriften in Ordnern."
+      "text": "Wählen Sie Datei › Exportieren › **HTML (einzelne Datei)** für eine `.html`-Datei oder **HTML (Website-Ordner .zip)** für ein ZIP mit `index.html`, Stylesheets, Bildern und Schriften in Ordnern."
     },
     {
       "title": "Datei speichern",
-      "text": "Wähle den Speicherort."
+      "text": "Wählen Sie den Speicherort."
     }
   ],
   "kept": [
@@ -54,14 +54,14 @@
     {
       "h2": "Einfaches HTML zum Bearbeiten",
       "paragraphs": [
-        "Der Export erhält das Aussehen des Dokuments. Für einfaches, semantisches HTML zum Einfügen in einen Website-Baukasten oder manuellen Bearbeiten wähle stattdessen Datei › Speichern unter… › Webseite (.html). Diese Seite erhält nur Text und Grundstruktur."
+        "Der Export erhält das Aussehen des Dokuments. Für einfaches, semantisches HTML zum Einfügen in einen Website-Baukasten oder manuellen Bearbeiten wählen Sie stattdessen Datei › Speichern unter… › Webseite (.html). Diese Seite erhält nur Text und Grundstruktur."
       ]
     }
   ],
   "faq": [
     {
       "q": "Welchen HTML-Export sollte ich wählen?",
-      "a": "Wähle **HTML (einzelne Datei)** zum Versenden oder Hochladen einer Datei. **HTML (Website-Ordner .zip)** eignet sich für einen Webserver, wo der Browser Stylesheets und Bilder zwischenspeichern kann."
+      "a": "Wählen Sie **HTML (einzelne Datei)** zum Versenden oder Hochladen einer Datei. **HTML (Website-Ordner .zip)** eignet sich für einen Webserver, wo der Browser Stylesheets und Bilder zwischenspeichern kann."
     }
   ],
   "related": [

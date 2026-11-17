@@ -34,13 +34,13 @@
       "h2": "Cara Kode & Teks menangani SRT",
       "list": [
         {
-          "text": "Membuka sebagai teks biasa agar kamu dapat memperbaiki salah ketik, mengubah waktu, atau memisahkan baris. Cari dan Ganti dengan ekspresi reguler membantu mengubah banyak entri sekaligus."
+          "text": "Membuka sebagai teks biasa agar Anda dapat memperbaiki salah ketik, mengubah waktu, atau memisahkan baris. Cari dan Ganti dengan ekspresi reguler membantu mengubah banyak entri sekaligus."
         },
         {
           "text": "Membaca UTF-8, UTF-16, dan pengodean lama seperti GBK, Big5, atau Windows-1252 yang sering dipakai subtitel lama, lalu menyimpan sebagai UTF-8 secara bawaan."
         },
         {
-          "text": "Berkas › Simpan Sebagai… › Subtitel WebVTT (.vtt) mengonversi berkas. Waktu mendapat `.` sebelum milidetik, nomor entri dibuang, dan `<i>`, `<b>`, serta `<u>` dipertahankan; tag lain seperti `<font>` dibuang."
+          "text": "File › Simpan Sebagai… › Subtitel WebVTT (.vtt) mengonversi berkas. Waktu mendapat `.` sebelum milidetik, nomor entri dibuang, dan `<i>`, `<b>`, serta `<u>` dipertahankan; tag lain seperti `<font>` dibuang."
         }
       ]
     },
@@ -48,7 +48,7 @@
       "h2": "Batasan",
       "list": [
         {
-          "text": "Tidak ada linimasa atau pratinjau video: kamu mengedit waktu sebagai teks."
+          "text": "Tidak ada linimasa atau pratinjau video: Anda mengedit waktu sebagai teks."
         },
         {
           "text": "[Aplikasi Video](apps/video) tidak menampilkan berkas subtitel di atas video."
@@ -59,7 +59,7 @@
   "apps": [
     {
       "app": "text",
-      "text": "Membuka dan menyimpan sebagai teks, serta mengonversi ke WebVTT melalui Berkas › Simpan Sebagai…."
+      "text": "Membuka dan menyimpan sebagai teks, serta mengonversi ke WebVTT melalui File › Simpan Sebagai…."
     }
   ],
   "compare": {
@@ -90,12 +90,12 @@
   },
   "faq": [
     {
-      "q": "Mengapa subtitelku menampilkan karakter aneh?",
+      "q": "Mengapa subtitel saya menampilkan karakter aneh?",
       "a": "Berkas mungkin memakai pengodean regional lama. Klik pengodean di bilah status, pilih Buka ulang dengan pengodean, pilih yang tepat, lalu simpan; berkas ditulis sebagai UTF-8."
     },
     {
-      "q": "Bisakah aku menggeser semua waktu subtitel sekaligus?",
-      "a": "Tidak, tidak ada perintah untuk menggeser atau meregangkan waktu. Kamu dapat mengubah waktu satu per satu atau melalui Cari dan Ganti."
+      "q": "Bisakah saya menggeser semua waktu subtitel sekaligus?",
+      "a": "Tidak, tidak ada perintah untuk menggeser atau meregangkan waktu. Anda dapat mengubah waktu satu per satu atau melalui Cari dan Ganti."
     }
   ],
   "related": [

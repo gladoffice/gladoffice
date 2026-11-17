@@ -26,7 +26,7 @@
     {
       "h2": "Apa itu berkas XLTX",
       "paragraphs": [
-        "Berkas XLTX adalah buku kerja [XLSX](formats/xlsx) yang bagian utamanya ditandai sebagai templat. Saat membuka templat di Excel, kamu mendapatkan buku kerja baru tanpa judul yang dibuat berdasarkan templat itu, sementara templatnya sendiri tidak berubah.",
+        "Berkas XLTX adalah buku kerja [XLSX](formats/xlsx) yang bagian utamanya ditandai sebagai templat. Saat membuka templat di Excel, Anda mendapatkan buku kerja baru tanpa judul yang dibuat berdasarkan templat itu, sementara templatnya sendiri tidak berubah.",
         "Templat dengan makro memakai ekstensi `.xltm`."
       ]
     },

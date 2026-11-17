@@ -30,12 +30,12 @@
     {
       "glyph": "signature",
       "title": "Isi dan tanda tangani",
-      "text": "Ketik dalam bidang formulir, atau di mana saja pada halaman tanpa bidang. Gambar atau ketik tanda tangan, lalu tempatkan. Tambahkan tanda tangan digital dengan ID digitalmu sendiri, sertifikasi dokumen, dan periksa tanda tangan yang ada."
+      "text": "Ketik dalam bidang formulir, atau di mana saja pada halaman tanpa bidang. Gambar atau ketik tanda tangan, lalu tempatkan. Tambahkan tanda tangan digital dengan ID digital Anda sendiri, sertifikasi dokumen, dan periksa tanda tangan yang ada."
     },
     {
       "glyph": "combine",
       "title": "Gabung dan pisahkan",
-      "text": "**Gabungkan berkas** membuat satu PDF dari PDF, gambar (termasuk HEIC, AVIF, TIFF, dan PSD), Word, Excel, PowerPoint, HTML, serta Markdown dalam urutan pilihanmu. **Pisahkan** membagi PDF menjadi beberapa berkas; **Ekstrak** menyimpan halaman pilihan sebagai berkas baru."
+      "text": "**Gabung file** membuat satu PDF dari PDF, gambar (termasuk HEIC, AVIF, TIFF, dan PSD), Word, Excel, PowerPoint, HTML, serta Markdown dalam urutan pilihan Anda. **Pisahkan** membagi PDF menjadi beberapa berkas; **Ekstrak** menyimpan halaman pilihan sebagai berkas baru."
     },
     {
       "glyph": "layout-grid",
@@ -54,7 +54,7 @@
     },
     {
       "glyph": "shield-check",
-      "title": "Lindungi dan redaksi",
+      "title": "Lindungi dan sensor",
       "text": "Atur atau hapus kata sandi, hapus teks atau area sensitif secara permanen, dan bersihkan metadata tersembunyi sebelum berbagi."
     },
     {
@@ -84,12 +84,12 @@
       "a": "Pindaian adalah gambar halaman, sehingga awalnya tidak ada teks untuk diedit. GladOffice mengenali PDF hasil pindaian dan menawarkan **Kenali teks**, yang menambahkan lapisan teks yang dapat dicari dan disalin. Saat PDF pindaian dikonversi ke Word atau PowerPoint, teks dikenali otomatis."
     },
     {
-      "q": "Apakah redaksi aman?",
-      "a": "Ya. Redaksi menghapus teks dan gambar di bawah kotak hitam dari berkas itu sendiri, bukan sekadar menutupinya. Kamu dapat memeriksanya dengan mencari kata yang dihapus dalam PDF hasil simpan."
+      "q": "Apakah penyensoran aman?",
+      "a": "Ya. Penyensoran menghapus teks dan gambar di bawah kotak hitam dari berkas itu sendiri, bukan sekadar menutupinya. Anda dapat memeriksanya dengan mencari kata yang dihapus dalam PDF hasil simpan."
     },
     {
       "q": "Apakah PDF terlindungi kata sandi dapat dibuka?",
-      "a": "Bisa, setelah kamu memasukkan kata sandi. Kata sandi tetap melekat pada berkas saat disimpan."
+      "a": "Bisa, setelah Anda memasukkan kata sandi. Kata sandi tetap melekat pada berkas saat disimpan."
     }
   ],
   "related": [

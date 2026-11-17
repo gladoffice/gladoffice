@@ -41,7 +41,7 @@
     {
       "glyph": "lasso",
       "title": "Zaznaczenia",
-      "text": "Prostokąt, elipsa, lasso, lasso wielokątne, lasso magnetyczne, zaznaczanie według koloru i szybkie zaznaczanie oraz Zaznacz › Zaznacz obiekt. Pióro rysuje ścieżkę, którą można zmienić w zaznaczenie, wypełnienie lub obrys. Shift dodaje do zaznaczenia, Alt odejmuje."
+      "text": "Prostokąt, elipsa, lasso, lasso wielokątne, lasso magnetyczne, zaznaczanie według koloru i szybkie zaznaczanie oraz Zaznaczenie › Zaznacz obiekt. Pióro rysuje ścieżkę, którą można zmienić w zaznaczenie, wypełnienie lub obrys. Shift dodaje do zaznaczenia, Alt odejmuje."
     },
     {
       "glyph": "brush",
@@ -56,12 +56,12 @@
     {
       "glyph": "crop",
       "title": "Kadrowanie, przekształcanie i deformowanie",
-      "text": "Kadruj w dowolnych lub stałych proporcjach i prostuj do 45°. Odbijaj, obracaj o 90°, skaluj lub przeciągaj cztery rogi, aby zmienić perspektywę. Deformacja siatką wygina obraz za pomocą punktów, a Filtr › Formowanie przesuwa, skręca, marszczy i wybrzusza."
+      "text": "Kadruj w dowolnych lub stałych proporcjach i prostuj do 45°. Odbijaj, obracaj o 90°, skaluj lub przeciągaj cztery rogi, aby zmienić perspektywę. Wypaczanie siatki wygina obraz za pomocą siatki punktów, a Filtr › Skraplanie pozwala go przesuwać, skręcać, ściągać i wybrzuszać."
     },
     {
       "glyph": "sliders-horizontal",
       "title": "Dopasowania kolorów",
-      "text": "Menu Obraz zawiera Jasność/Kontrast, Barwa/Nasycenie, Krzywe, Poziomy, Balans kolorów, Czarno-biały, Próg, Mapowanie gradientu, Odwróć kolory i Zmniejsz nasycenie, z podglądem na żywo. Większość działa też jako warstwy dopasowania do późniejszej zmiany. Menu Filtr dodaje Rozmycie gaussowskie, Maska wyostrzająca, Dodaj szum, Redukuj szum i Pikselizacja."
+      "text": "Menu Obraz zawiera Jasność/Kontrast, Odcień/Nasycenie, Krzywe, Poziomy, Balans kolorów, Czarno-biały, Próg, Mapa gradientu, Odwróć kolory i Usuń nasycenie, z podglądem na żywo. Większość działa też jako warstwy dopasowania do późniejszej zmiany. Menu Filtr dodaje Rozmycie gaussowskie, Maska wyostrzająca, Dodaj szum, Redukuj szum i Mozaika."
     },
     {
       "glyph": "scissors",
@@ -111,7 +111,7 @@
           "text": "Każdy format oprócz [PSD](formats/psd) zapisuje widoczny obraz ze spłaszczonymi warstwami."
         },
         {
-          "text": "[GIF](formats/gif) zmienia każdą widoczną warstwę w klatkę zapętlonej animacji, od dołu, co 100 ms. Plik › Eksportuj klatki… zapisuje wszystkie warstwy jako PNG w jednym ZIP."
+          "text": "[GIF](formats/gif) zmienia każdą widoczną warstwę w klatkę zapętlonej animacji, od dołu, co 100 ms. Plik › Eksportuj warstwy jako obrazy… zapisuje wszystkie warstwy jako PNG w jednym ZIP."
         },
         {
           "text": "[TIFF](formats/tiff) jest zapisywany bez kompresji, więc pliki są duże."

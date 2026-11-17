@@ -2,7 +2,7 @@
   "title": "Đổi ICO sang PNG miễn phí trong trình duyệt | GladOffice",
   "description": "Đổi biểu tượng Windows hoặc favicon ICO thành PNG có độ trong suốt trên thiết bị. Miễn phí, không tải lên hay tài khoản. Kích thước, bước làm và giải đáp.",
   "h1": "Đổi ICO sang PNG",
-  "lead": "Lấy PNG từ biểu tượng Windows hoặc favicon trang web. Ứng dụng Ảnh mở `.ico` và lưu PNG giữ độ trong suốt.",
+  "lead": "Lấy PNG từ biểu tượng Windows hoặc favicon trang web. Ứng dụng Hình ảnh mở `.ico` và lưu PNG giữ độ trong suốt.",
   "app": "image",
   "why": {
     "h2": "Vì sao đổi ICO sang PNG",
@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Mở biểu tượng",
-      "text": "Bấm **Mở Ảnh** trên trang này, rồi chọn Tệp › Mở… và chọn `.ico`."
+      "text": "Bấm **Mở Hình ảnh** trên trang này, rồi chọn Tệp › Mở… và chọn `.ico`."
     },
     {
       "title": "Lưu ảnh",
-      "text": "Chọn Tệp › Lưu thành…, chọn **Ảnh PNG (.png)** trong **Lưu dưới dạng** rồi chọn nơi lưu. Chỉ Tệp › Lưu sẽ ghi lại ICO."
+      "text": "Chọn Tệp › Lưu dưới dạng…, chọn **Hình ảnh PNG (.png)** trong **Loại tệp** rồi chọn nơi lưu. Chỉ Tệp › Lưu sẽ ghi lại ICO."
     }
   ],
   "kept": [
@@ -34,7 +34,7 @@
       "text": "PNG chứa một ảnh. ICO nhiều cỡ (ví dụ 16, 32 và 256 pixel) chỉ cho ảnh mà trình duyệt chọn giải mã."
     },
     {
-      "text": "Muốn tạo lại ICO, Lưu thành **Biểu tượng Windows (.ico)** ghi ảnh ở 16, 32, 48 và 256 px; biểu tượng nhỏ được phóng cho cỡ lớn."
+      "text": "Muốn tạo lại ICO, Lưu dưới dạng **Biểu tượng Windows (.ico)** ghi ảnh ở 16, 32, 48 và 256 px; biểu tượng nhỏ được phóng cho cỡ lớn."
     }
   ],
   "sections": [

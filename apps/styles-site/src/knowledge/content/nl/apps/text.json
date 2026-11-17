@@ -74,7 +74,7 @@
     {
       "glyph": "printer",
       "title": "Afdrukken en opslaan als PDF",
-      "text": "Bestand › Afdrukken drukt het opgemaakte voorbeeld van Markdown, HTML en SVG af of de tekst zelf voor andere bestanden. In het afdrukvenster van je browser kun je opslaan als PDF kiezen."
+      "text": "Bestand › Afdrukken… drukt het opgemaakte voorbeeld van Markdown, HTML en SVG af of de tekst zelf voor andere bestanden. In het afdrukvenster van je browser kun je opslaan als PDF kiezen."
     },
     {
       "glyph": "file-check",
@@ -91,7 +91,7 @@
     {
       "h2": "Met andere apps",
       "paragraphs": [
-        "Markdown en HTML openen eerst hier. Bestand › Openen met › Document opent hetzelfde bestand in de [app Document](apps/doc), waar Markdown als opgemaakt document wordt bewerkt en als Markdown terug wordt opgeslagen. CSV en TSV openen eerst in de [app Spreadsheet](apps/sheet); Openen met › Code & tekst toont hun tekst. GladOffice onthoudt je keuze per formaat.",
+        "Markdown en HTML openen eerst hier. Bestand › Openen met › Document opent hetzelfde bestand in de [app Document](apps/doc), waar Markdown als opgemaakt document wordt bewerkt en als Markdown terug wordt opgeslagen. CSV en TSV openen eerst in de [app Spreadsheet](apps/sheet); Openen met › Code en tekst toont hun tekst. GladOffice onthoudt je keuze per formaat.",
         "Platte tekst, JSON, code en de andere tekstformaten openen alleen hier."
       ]
     },

@@ -54,7 +54,7 @@
       "h2": "GLB w GladOffice",
       "paragraphs": [
         "[Aplikacja Model 3D](apps/model) otwiera GLB i pokazuje go z obrotem kamery, szkieletem, siatką i osiami, rozmiarem, trójkątami i wierzchołkami. GLB skompresowany przez Draco, KTX2 lub meshopt nie otwiera się: aplikacja informuje, że wymaga niedołączonego dekodera. Animacje nie są odtwarzane.",
-        "Plik › Zapisz jako zapisuje ponownie GLB lub OBJ albo STL. OBJ i STL zachowują tylko kształty, jak wyjaśniają strony konwersji."
+        "Plik › Zapisz jako… zapisuje ponownie GLB lub OBJ albo STL. OBJ i STL zachowują tylko kształty, jak wyjaśniają strony konwersji."
       ]
     }
   ],

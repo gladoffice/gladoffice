@@ -1,21 +1,21 @@
 {
   "title": "Ubah ICO ke PNG gratis di browser, tanpa unggahan | GladOffice",
-  "description": "Ubah ikon Windows atau favicon (ICO) ke PNG transparan di perangkatmu. Gratis, tanpa unggahan atau akun. Ukuran hasil, langkah, dan jawaban.",
+  "description": "Ubah ikon Windows atau favicon (ICO) ke PNG transparan di perangkat Anda. Gratis, tanpa unggahan atau akun. Ukuran hasil, langkah, dan jawaban.",
   "h1": "Ubah ICO ke PNG",
   "lead": "Dapatkan PNG dari ikon Windows atau favicon situs. Aplikasi Gambar membuka `.ico` dan menyimpannya sebagai PNG beserta transparansinya.",
   "app": "image",
   "why": {
     "h2": "Mengapa mengubah ICO ke PNG",
-    "text": "Berkas ICO memuat satu atau lebih gambar kecil ikon, yang dipakai Windows dan sebagai favicon situs. Sebagian besar program gambar, editor dokumen, dan situs menerima PNG, sehingga kamu memerlukan PNG untuk memakai kembali ikon dalam dokumen atau desain."
+    "text": "Berkas ICO memuat satu atau lebih gambar kecil ikon, yang dipakai Windows dan sebagai favicon situs. Sebagian besar program gambar, editor dokumen, dan situs menerima PNG, sehingga Anda memerlukan PNG untuk memakai kembali ikon dalam dokumen atau desain."
   },
   "steps": [
     {
       "title": "Buka ikon",
-      "text": "Tekan **Buka Gambar** di halaman ini, lalu pilih Berkas › Buka… dan pilih berkas `.ico`."
+      "text": "Tekan **Buka Gambar** di halaman ini, lalu pilih File › Buka… dan pilih berkas `.ico`."
     },
     {
       "title": "Simpan",
-      "text": "Pilih Berkas › Simpan Sebagai…, pilih **Gambar PNG (.png)** pada **Simpan sebagai tipe**, lalu pilih lokasi penyimpanan. Berkas › Simpan biasa akan menulis ICO lagi."
+      "text": "Pilih File › Simpan Sebagai…, pilih **Gambar PNG (.png)** pada **Simpan sebagai jenis**, lalu pilih lokasi penyimpanan. File › Simpan biasa akan menulis ICO lagi."
     }
   ],
   "kept": [

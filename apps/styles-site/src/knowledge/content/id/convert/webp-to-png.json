@@ -1,6 +1,6 @@
 {
   "title": "Konversi WebP ke PNG gratis, transparansi utuh | GladOffice",
-  "description": "Konversi WebP ke PNG di perangkatmu dengan latar transparan tetap utuh. Hasil lossless, gratis, tanpa akun. Perubahan, animasi, dan jawaban.",
+  "description": "Konversi WebP ke PNG di perangkat Anda dengan latar transparan tetap utuh. Hasil lossless, gratis, tanpa akun. Perubahan, animasi, dan jawaban.",
   "h1": "Konversi WebP ke PNG",
   "lead": "Ubah WebP menjadi PNG yang mempertahankan latar transparannya tanpa kehilangan tambahan.",
   "app": "image",
@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Buka berkas WebP",
-      "text": "Tekan **Buka Gambar** di halaman ini, lalu pilih Berkas › Buka… dan pilih berkas `.webp`. Area transparan ditampilkan pada pola papan catur."
+      "text": "Tekan **Buka Gambar** di halaman ini, lalu pilih File › Buka… dan pilih berkas `.webp`. Area transparan ditampilkan pada pola papan catur."
     },
     {
       "title": "Simpan sebagai PNG",
-      "text": "Pilih Berkas › Simpan Sebagai…, pilih **Gambar PNG (.png)** pada **Simpan sebagai tipe**, lalu pilih lokasi penyimpanannya."
+      "text": "Pilih File › Simpan Sebagai…, pilih **Gambar PNG (.png)** pada **Simpan sebagai jenis**, lalu pilih lokasi penyimpanannya."
     }
   ],
   "kept": [

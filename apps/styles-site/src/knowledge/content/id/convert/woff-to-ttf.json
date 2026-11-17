@@ -10,12 +10,12 @@
   },
   "steps": [
     {
-      "title": "Buka WOFF kamu",
+      "title": "Buka WOFF Anda",
       "text": "Tekan **Buka Font** di halaman ini, lalu pilih berkas `.woff`. zlib bawaan browser mengekstraknya, dan tampilan Info memperlihatkan nama serta lisensi font."
     },
     {
       "title": "Simpan sebagai TTF",
-      "text": "Pilih Berkas › Simpan Sebagai lalu pilih **Font TrueType (.ttf)**, atau **Font OpenType (.otf)** jika itu satu-satunya pilihan, untuk font dengan garis bentuk CFF."
+      "text": "Pilih File › Simpan Sebagai… lalu pilih **Font TrueType (.ttf)**, atau **Font OpenType (.otf)** jika itu satu-satunya pilihan, untuk font dengan garis bentuk CFF."
     },
     {
       "title": "Simpan berkas",

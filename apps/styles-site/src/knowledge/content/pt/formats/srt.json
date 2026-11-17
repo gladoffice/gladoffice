@@ -40,7 +40,7 @@
           "text": "Lê UTF-8, UTF-16 e codificações antigas como GBK, Big5 ou Windows-1252, comuns em legendas antigas, e salva como UTF-8 por padrão."
         },
         {
-          "text": "Arquivo › Salvar como… › Legendas WebVTT (.vtt) converte o arquivo. Os tempos recebem `.` antes dos milissegundos, os números dos blocos são removidos e `<i>`, `<b>` e `<u>` são mantidos; outras tags como `<font>` são descartadas."
+          "text": "Arquivo › Salvar Como… › Legendas WebVTT (.vtt) converte o arquivo. Os tempos recebem `.` antes dos milissegundos, os números dos blocos são removidos e `<i>`, `<b>` e `<u>` são mantidos; outras tags como `<font>` são descartadas."
         }
       ]
     },
@@ -59,7 +59,7 @@
   "apps": [
     {
       "app": "text",
-      "text": "Abre e salva como texto e converte em WebVTT por Arquivo › Salvar como…."
+      "text": "Abre e salva como texto e converte em WebVTT por Arquivo › Salvar Como…."
     }
   ],
   "compare": {

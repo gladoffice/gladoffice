@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Buka berkas MIDI",
-      "text": "Tekan **Buka Musik & Partitur** di halaman ini, lalu pilih Berkas › Buka… dan pilih berkas `.mid` atau `.midi`. Not muncul pada paranada, satu paranada per trek dan kanal."
+      "text": "Tekan **Buka Musik & partitur** di halaman ini, lalu pilih File › Buka… dan pilih berkas `.mid` atau `.midi`. Not muncul pada paranada, satu paranada per trek dan kanal."
     },
     {
       "title": "Baca laporan dan rapikan",
@@ -19,7 +19,7 @@
     },
     {
       "title": "Ekspor MusicXML",
-      "text": "Pilih Berkas › Ekspor › MusicXML…. Buka berkas `.musicxml` di program notasimu."
+      "text": "Pilih File › Ekspor › MusicXML…. Buka berkas `.musicxml` di program notasi Anda."
     }
   ],
   "kept": [

@@ -1,6 +1,6 @@
 {
   "title": "M4V-Datei: Bedeutung, Abspielen und Umwandeln | GladOffice",
-  "description": "M4V ist Apples MP4-Variante für iTunes-Videos und Apple-Exporte. Spiele M4V im Browser und speichere MP4, WebM oder GIF. DRM-Dateien spielen nicht.",
+  "description": "M4V ist Apples MP4-Variante für iTunes-Videos und Apple-Exporte. Spielen Sie M4V im Browser und speichern Sie MP4, WebM oder GIF. DRM-Dateien spielen nicht.",
   "h1": "M4V",
   "name": "Apple-MPEG-4-Video",
   "lead": "M4V ist Apples Variante des MP4-Formats. Videos aus dem iTunes Store und Exporte aus Apple-Apps verwenden es häufig.",
@@ -33,8 +33,8 @@
     {
       "h2": "M4V in GladOffice",
       "paragraphs": [
-        "Die [App Video](apps/video) übergibt eine M4V als MP4 an deinen Browser. Sie spielt deshalb überall, wo dein Browser den enthaltenen Codec abspielt. Eine geschützte M4V spielt nicht; die App meldet: „Dieses Video kann in diesem Browser nicht abgespielt werden“.",
-        "Beim Speichern des ganzen Videos als MP4 werden Bild und Ton ohne erneute Kodierung kopiert."
+        "Die [App Video](apps/video) übergibt eine M4V als MP4 an Ihren Browser. Sie spielt deshalb überall, wo Ihr Browser den enthaltenen Codec abspielt. Eine geschützte M4V spielt nicht; die App meldet: „Dieses Video kann in diesem Browser nicht abgespielt werden“.",
+        "Beim Speichern des ganzen Videos als MP4 werden Bild und Ton ohne erneute Codierung kopiert."
       ]
     }
   ],
@@ -45,7 +45,7 @@
     },
     {
       "app": "audio",
-      "text": "Öffnet den Ton über Datei › Öffnen mit › Audio, sofern dein Browser ihn dekodiert."
+      "text": "Öffnet den Ton über Datei › Öffnen mit › Audio, sofern Ihr Browser ihn dekodiert."
     }
   ],
   "compare": {

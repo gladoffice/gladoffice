@@ -1,8 +1,8 @@
 {
   "title": "DOC kostenlos in DOCX umwandeln, ohne Upload | GladOffice",
-  "description": "Wandle alte Word-97-2003-Dateien (.doc) auf deinem Gerät in .docx um. Der Konverter läuft im Browser; nichts wird hochgeladen. Kostenlos, ohne Konto.",
+  "description": "Wandeln Sie alte Word-97-2003-Dateien (.doc) lokal in .docx um. Der Konverter läuft im Browser; nichts wird hochgeladen. Kostenlos, ohne Konto.",
   "h1": "DOC in DOCX umwandeln",
-  "lead": "Überführe ein altes Word-97-2003-Dokument in das aktuelle Word-Format.",
+  "lead": "Überführen Sie ein altes Word-97-2003-Dokument in das aktuelle Word-Format.",
   "app": "doc",
   "why": {
     "h2": "Warum DOC in DOCX umwandeln",
@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": ".doc-Datei öffnen",
-      "text": "Klicke hier auf **Dokument öffnen**, wähle Datei › Öffnen… oder ziehe die `.doc`-Datei auf das Fenster. Beim ersten Mal lädt die App den etwa 35 MB großen Dokumentkonverter herunter und zeigt den Fortschritt mit einer Schaltfläche Abbrechen."
+      "text": "Klicken Sie hier auf **Dokument öffnen**, wählen Sie Datei › Öffnen… oder ziehen Sie die `.doc`-Datei auf das Fenster. Beim ersten Mal lädt die App den etwa 35 MB großen Dokumentkonverter herunter und zeigt den Fortschritt mit einer Schaltfläche Abbrechen."
     },
     {
       "title": "Als Word-Dokument speichern",
-      "text": "Wähle Datei › Speichern unter… und unter **Dateityp** Word-Dokument (.docx)."
+      "text": "Wählen Sie Datei › Speichern unter… und unter **Dateityp** Word-Dokument (.docx)."
     },
     {
       "title": "Speicherort wählen",
@@ -41,13 +41,13 @@
       "text": "Einige Layoutdetails können von Word abweichen, da LibreOffice die DOC-Datei liest und anschließend die Dokument-App den Seitenumbruch berechnet."
     },
     {
-      "text": "Der Konverter listet noch nicht auf, was nicht übernommen wurde. Prüfe das Dokument vor dem Versenden."
+      "text": "Der Konverter listet noch nicht auf, was nicht übernommen wurde. Prüfen Sie das Dokument vor dem Versenden."
     },
     {
-      "text": "Makros werden nicht übernommen, da DOCX sie nicht enthalten kann. Speichere als Word-Dokument mit Makros (.docm), wenn du einen dafür geeigneten Dateityp brauchst."
+      "text": "Makros werden nicht übernommen, da DOCX sie nicht enthalten kann. Speichern Sie als Word-Dokument mit Makros (.docm), wenn Sie einen dafür geeigneten Dateityp brauchen."
     },
     {
-      "text": "Die Rückgängig-Historie endet beim Speichern unter, da der Tab die neue Datei öffnet."
+      "text": "Die Rückgängig-Historie endet beim Speichern unter…, da der Tab die neue Datei öffnet."
     }
   ],
   "sections": [

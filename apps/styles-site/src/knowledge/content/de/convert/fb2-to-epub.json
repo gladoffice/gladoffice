@@ -1,8 +1,8 @@
 {
   "title": "FB2 kostenlos in EPUB umwandeln, ohne Upload | GladOffice",
-  "description": "Wandle FictionBook (FB2) auf deinem Gerät in EPUB um. Abschnitte werden Kapitel, Notizen und Bilder bleiben, kyrillische Codepages werden gelesen. Kostenlos.",
+  "description": "Wandeln Sie FictionBook (FB2) lokal in EPUB um. Abschnitte werden Kapitel, Notizen und Bilder bleiben, kyrillische Codepages werden gelesen. Kostenlos.",
   "h1": "FB2 in EPUB umwandeln",
-  "lead": "Wandle FictionBook in EPUB um, das Apple Books, Kobo und die meisten Lese-Apps öffnen.",
+  "lead": "Wandeln Sie FictionBook in EPUB um, das Apple Books, Kobo und die meisten Lese-Apps öffnen.",
   "app": "ebook",
   "why": {
     "h2": "Warum FB2 in EPUB umwandeln",
@@ -11,15 +11,15 @@
   "steps": [
     {
       "title": "FB2 auswählen",
-      "text": "Klicke hier auf **E-Book öffnen** und wähle die `.fb2`-Datei aus, oder ziehe sie auf das GladOffice-Fenster. Eine `.fb2.zip` muss zuerst entpackt werden; das geht mit der [Archiv-App](apps/archive)."
+      "text": "Klicken Sie hier auf **E-Book öffnen** und wählen Sie die `.fb2`-Datei aus, oder ziehen Sie sie auf das GladOffice-Fenster. Eine `.fb2.zip` muss zuerst entpackt werden; das geht mit der [Archiv-App](apps/archive)."
     },
     {
       "title": "Als EPUB speichern",
-      "text": "Wähle Datei › Speichern unter und **EPUB-E-Book (.epub)**."
+      "text": "Wählen Sie Datei › Speichern unter… und **EPUB-E-Book (.epub)**."
     },
     {
       "title": "Speicherort wählen",
-      "text": "Speichere die EPUB-Datei."
+      "text": "Speichern Sie die EPUB-Datei."
     }
   ],
   "kept": [
@@ -57,7 +57,7 @@
     },
     {
       "q": "Kann ich .fbz oder .fb2.zip öffnen?",
-      "a": "Nicht direkt. Öffne `.fb2.zip` in der [Archiv-App](apps/archive) und doppelklicke auf die enthaltene `.fb2`. Sie öffnet sich in der E-Book-App und lässt sich als EPUB speichern. `.fbz` ist ebenfalls ZIP, doch GladOffice öffnet diese Erweiterung nicht: Benenne zuerst eine Kopie in `.zip` um."
+      "a": "Nicht direkt. Öffnen Sie `.fb2.zip` in der [Archiv-App](apps/archive) und doppelklicken Sie auf die enthaltene `.fb2`. Sie öffnet sich in der E-Book-App und lässt sich als EPUB speichern. `.fbz` ist ebenfalls ZIP, doch GladOffice öffnet diese Erweiterung nicht: Benennen Sie zuerst eine Kopie in `.zip` um."
     }
   ],
   "related": [

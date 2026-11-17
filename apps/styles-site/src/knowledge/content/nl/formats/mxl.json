@@ -33,7 +33,7 @@
     {
       "h2": "Hoe GladOffice het opent",
       "paragraphs": [
-        "De Muziek & bladmuziek-app controleert het archief vóór het uitpakken, zodat een beschadigde of te grote ZIP wordt geweigerd in plaats van het geheugen te vullen. Daarna leest de app de partituur die `container.xml` vermeldt en zet die precies zo om als een `.musicxml`-bestand.",
+        "De Muziek en partituren-app controleert het archief vóór het uitpakken, zodat een beschadigde of te grote ZIP wordt geweigerd in plaats van het geheugen te vullen. Daarna leest de app de partituur die `container.xml` vermeldt en zet die precies zo om als een `.musicxml`-bestand.",
         "De app schrijft geen `.mxl`. Bestand › Exporteren › MusicXML… schrijft een ongecomprimeerd `.musicxml`-bestand, dat elk programma dat MXL leest ook kan lezen."
       ]
     }

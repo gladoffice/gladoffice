@@ -107,7 +107,7 @@
   "faq": [
     {
       "q": "Um FLAC de 24 bits continua com 24 bits no GladOffice?",
-      "a": "Não com Salvar. O navegador decodifica um FLAC sem informar sua profundidade de bits, então o app Áudio salva FLAC em 16 bits. Para manter 24 bits, escolha Arquivo › Salvar como e **Áudio WAV, 24 bits**."
+      "a": "Não com Salvar. O navegador decodifica um FLAC sem informar sua profundidade de bits, então o app Áudio salva FLAC em 16 bits. Para manter 24 bits, escolha Arquivo › Salvar Como… e **Áudio WAV, 24 bits**."
     },
     {
       "q": "Tags e imagem de capa são mantidas?",

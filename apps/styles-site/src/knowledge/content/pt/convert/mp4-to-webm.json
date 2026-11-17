@@ -19,7 +19,7 @@
     },
     {
       "title": "Salve como WebM",
-      "text": "Escolha Arquivo › Salvar como, selecione **Vídeo WebM (.webm)** em Tipo e escolha onde salvar."
+      "text": "Escolha Arquivo › Salvar Como…, selecione **Vídeo WebM (.webm)** em Salvar como tipo e escolha onde salvar."
     }
   ],
   "kept": [
@@ -48,7 +48,7 @@
     {
       "h2": "Quais navegadores gravam WebM",
       "paragraphs": [
-        "Ao abrir o vídeo, o app Vídeo pergunta ao navegador se consegue codificar VP9, VP8 ou AV1 no tamanho do vídeo (no máximo 1080p nessa verificação), primeiro por WebCodecs e depois pelo gravador. WebM só aparece em Salvar como quando um deles funciona. GIF animado sempre aparece."
+        "Ao abrir o vídeo, o app Vídeo pergunta ao navegador se consegue codificar VP9, VP8 ou AV1 no tamanho do vídeo (no máximo 1080p nessa verificação), primeiro por WebCodecs e depois pelo gravador. WebM só aparece em Salvar Como quando um deles funciona. GIF animado sempre aparece."
       ]
     }
   ],

@@ -57,7 +57,7 @@
     },
     {
       "q": "Posso cambiare il tempo prima di esportare?",
-      "a": "Sì. Imposta il tempo nel campo BPM dei controlli di riproduzione oppure aggiungi un cambio di tempo a una battuta in **Impostazioni brano**; l'MP3 lo segue."
+      "a": "Sì. Imposta il tempo nel campo BPM dei controlli di riproduzione oppure aggiungi un cambio di tempo a una battuta in **Impostazioni del brano**; l'MP3 lo segue."
     }
   ],
   "related": [

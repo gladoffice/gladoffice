@@ -23,7 +23,7 @@
     {
       "glyph": "folder-tree",
       "title": "Bekijk de inhoud",
-      "text": "Bestanden verschijnen als boomstructuur met naam, grootte, ingepakte grootte en datum. Je kunt mappen inklappen, op een kolomkop klikken om erop te sorteren en met het vak **Filter** een bestand op naam zoeken."
+      "text": "Bestanden verschijnen als boomstructuur met naam, grootte, ingepakte grootte en datum. Je kunt mappen inklappen, op een kolomkop klikken om erop te sorteren en met het vak **Filteren** een bestand op naam zoeken."
     },
     {
       "glyph": "external-link",
@@ -33,7 +33,7 @@
     {
       "glyph": "download",
       "title": "Uitpakken naar een map",
-      "text": "Kies bestanden en druk op **Uitpakken**, of druk op **Alle uitpakken**. Als de browser naar een map kan schrijven, kies je een map en komen de bestanden met hun mappaden daarin terecht."
+      "text": "Kies bestanden en druk op **Uitpakken**, of druk op **Alles uitpakken**. Als de browser naar een map kan schrijven, kies je een map en komen de bestanden met hun mappaden daarin terecht."
     },
     {
       "glyph": "file-down",
@@ -48,7 +48,7 @@
     {
       "glyph": "arrow-right-left",
       "title": "Opslaan als ZIP",
-      "text": "Bestand › Opslaan als › ZIP-archief (.zip) schrijft een 7z-, TAR- of GZ-archief als ZIP met dezelfde bestanden en mappen. Een ZIP wordt ongewijzigd opgeslagen."
+      "text": "Bestand › Opslaan als… › ZIP-archief (.zip) schrijft een 7z-, TAR- of GZ-archief als ZIP met dezelfde bestanden en mappen. Een ZIP wordt ongewijzigd opgeslagen."
     },
     {
       "glyph": "shield-check",
@@ -68,7 +68,7 @@
     {
       "glyph": "keyboard",
       "title": "Werkt met het toetsenbord",
-      "text": "Pijltoetsen bewegen door de lijst en klappen mappen in of uit, Page Up, Page Down, Home en End springen, Space voegt een bestand toe aan de selectie en Enter opent het."
+      "text": "Pijltoetsen bewegen door de lijst en klappen mappen in of uit, Page Up, Page Down, Home en End springen, Spatiebalk voegt een bestand toe aan de selectie en Enter opent het."
     }
   ],
   "sections": [

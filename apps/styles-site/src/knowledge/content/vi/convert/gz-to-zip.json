@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Chọn tệp",
-      "text": "Bấm **Mở Tệp lưu trữ** trên trang này, rồi chọn `.tar.gz`, `.tgz` hoặc `.gz`, hoặc thả vào cửa sổ GladOffice. Nếu có TAR bên trong, các tệp và thư mục của nó được liệt kê."
+      "text": "Bấm **Mở Tệp nén** trên trang này, rồi chọn `.tar.gz`, `.tgz` hoặc `.gz`, hoặc thả vào cửa sổ GladOffice. Nếu có TAR bên trong, các tệp và thư mục của nó được liệt kê."
     },
     {
-      "title": "Lưu thành ZIP",
-      "text": "Chọn Tệp › Lưu thành và chọn **Tệp lưu trữ ZIP (.zip)**."
+      "title": "Lưu dưới dạng ZIP",
+      "text": "Chọn Tệp › Lưu dưới dạng… và chọn **Tệp nén ZIP (.zip)**."
     },
     {
       "title": "Chọn nơi lưu",

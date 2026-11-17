@@ -3,7 +3,7 @@
   "description": "Een .glad-bestand is een GladOffice-ontwerp, presentatie, website of app. Lees wat erin zit, open het gratis en exporteer PNG, PDF, PPTX of HTML.",
   "h1": "GLAD",
   "name": "GladOffice-ontwerpdocument",
-  "lead": "GLAD is het bestandsformaat van de GladOffice-apps Ontwerp, Presentatie, Website & app en Video. Eén `.glad`-bestand bevat een heel ontwerp, presentatie, website, verzameling appschermen of video.",
+  "lead": "GLAD is het bestandsformaat van de GladOffice-apps Ontwerp, Presentatie, Website en app en Video. Eén `.glad`-bestand bevat een heel ontwerp, presentatie, website, verzameling appschermen of video.",
   "facts": [
     {
       "label": "Extensie",
@@ -35,7 +35,7 @@
       "h2": "Wat een GLAD-bestand is",
       "paragraphs": [
         "Een `.glad`-bestand is het verliesvrije formaat van de canvasapps van GladOffice. Het bewaart alles wat de editor kan: elke pagina, elk element, elke tekststijl, animatie, overgang, sprekersnotitie en instelling. PowerPoint, PNG of HTML zijn exports ervan; het `.glad`-bestand is het bestand dat je blijft bewerken.",
-        "De `kind` geeft aan wat het document is en bepaalt waar het opent: `deck` opent in de [Presentatie-app](apps/slides) en `design`, `site` en `app` openen in de [Ontwerp-app](apps/design), waar websites en appschermen onder [Website & app](apps/site) vallen."
+        "De `kind` geeft aan wat het document is en bepaalt waar het opent: `deck` opent in de [Presentatie-app](apps/slides) en `design`, `site` en `app` openen in de [Ontwerp-app](apps/design), waar websites en appschermen onder [Website en app](apps/site) vallen."
       ]
     },
     {

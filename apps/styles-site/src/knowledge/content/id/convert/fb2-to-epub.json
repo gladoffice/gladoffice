@@ -1,6 +1,6 @@
 {
   "title": "Ubah FB2 ke EPUB gratis di browser, tanpa unggahan | GladOffice",
-  "description": "Ubah buku FictionBook (FB2) ke EPUB di perangkatmu. Bagian menjadi bab, catatan dan gambar tetap, halaman kode Kiril ditangani. Gratis.",
+  "description": "Ubah buku FictionBook (FB2) ke EPUB di perangkat Anda. Bagian menjadi bab, catatan dan gambar tetap, halaman kode Kiril ditangani. Gratis.",
   "h1": "Ubah FB2 ke EPUB",
   "lead": "Jadikan berkas FictionBook sebagai EPUB yang dibuka Apple Books, Kobo, dan kebanyakan aplikasi pembaca.",
   "app": "ebook",
@@ -10,12 +10,12 @@
   },
   "steps": [
     {
-      "title": "Pilih FB2 kamu",
+      "title": "Pilih FB2 Anda",
       "text": "Tekan **Buka Buku Elektronik** di halaman ini, lalu pilih berkas `.fb2`, atau jatuhkan ke jendela GladOffice. `.fb2.zip` harus diekstrak dahulu; [aplikasi Arsip](apps/archive) bisa melakukannya."
     },
     {
       "title": "Simpan sebagai EPUB",
-      "text": "Pilih Berkas › Simpan Sebagai, lalu pilih **Buku Elektronik EPUB (.epub)**."
+      "text": "Pilih File › Simpan Sebagai…, lalu pilih **Buku Elektronik EPUB (.epub)**."
     },
     {
       "title": "Pilih lokasi penyimpanan",
@@ -57,7 +57,7 @@
     },
     {
       "q": "Bisakah saya membuka berkas .fbz atau .fb2.zip?",
-      "a": "Tidak langsung. Buka `.fb2.zip` di [aplikasi Arsip](apps/archive), lalu klik dua kali `.fb2` di dalamnya; berkas terbuka di aplikasi Buku Elektronik, tempat kamu bisa menyimpannya sebagai EPUB. `.fbz` juga berupa ZIP, tetapi GladOffice tidak membuka ekstensi itu: ganti nama salinannya agar berakhiran `.zip` dahulu."
+      "a": "Tidak langsung. Buka `.fb2.zip` di [aplikasi Arsip](apps/archive), lalu klik dua kali `.fb2` di dalamnya; berkas terbuka di aplikasi E-book, tempat Anda bisa menyimpannya sebagai EPUB. `.fbz` juga berupa ZIP, tetapi GladOffice tidak membuka ekstensi itu: ganti nama salinannya agar berakhiran `.zip` dahulu."
     }
   ],
   "related": [

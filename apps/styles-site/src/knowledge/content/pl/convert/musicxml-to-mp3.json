@@ -19,7 +19,7 @@
     },
     {
       "title": "Wyeksportuj MP3",
-      "text": "Wybierz Plik › Eksportuj › MP3…."
+      "text": "Wybierz Plik › Eksportuj › MP3…"
     }
   ],
   "kept": [
@@ -57,7 +57,7 @@
     },
     {
       "q": "Czy mogę zmienić tempo przed eksportem?",
-      "a": "Tak. Ustaw tempo w polu BPM sterowania odtwarzaniem lub dodaj zmianę tempa w takcie w **Ustawieniach utworu**; MP3 ją uwzględni."
+      "a": "Tak. Ustaw tempo w polu BPM sterowania odtwarzaniem lub dodaj zmianę tempa w takcie w panelu **Ustawienia utworu**; MP3 ją uwzględni."
     }
   ],
   "related": [

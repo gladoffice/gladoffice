@@ -84,7 +84,7 @@
   "faq": [
     {
       "q": "Come vedo quali funzioni OpenType ha un font?",
-      "a": "L'app Font non elenca funzioni OpenType come legature o maiuscoletto. Mostra nomi, licenza, numero di glifi, scritture, assi variabili e ogni carattere mappato."
+      "a": "L'app Carattere non elenca funzioni OpenType come legature o maiuscoletto. Mostra nomi, licenza, numero di glifi, scritture, assi variabili e ogni carattere mappato."
     },
     {
       "q": "OTF è migliore di TTF?",

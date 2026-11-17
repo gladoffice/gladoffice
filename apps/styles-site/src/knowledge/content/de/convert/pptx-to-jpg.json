@@ -1,8 +1,8 @@
 {
   "title": "PowerPoint-Folien kostenlos in JPG umwandeln | GladOffice",
-  "description": "Speichere PPTX-Folien im Browser als JPG. Kleiner als PNG, in 1-, 2- oder 3-facher Foliengröße. Kostenlos, ohne Upload oder Konto. Anleitung und Antworten.",
+  "description": "Speichern Sie PPTX-Folien im Browser als JPG. Kleiner als PNG, in 1-, 2- oder 3-facher Foliengröße. Kostenlos, ohne Upload oder Konto.",
   "h1": "PowerPoint-Folien in JPG umwandeln",
-  "lead": "Wandle Folien in JPG-Bilder um, die klein genug zum Mailen oder Posten sind.",
+  "lead": "Wandeln Sie Folien in JPG-Bilder um, die klein genug zum Mailen oder Posten sind.",
   "app": "slides",
   "why": {
     "h2": "Warum Folien als JPG speichern?",
@@ -10,16 +10,16 @@
   },
   "steps": [
     {
-      "title": "Deine Präsentation öffnen",
-      "text": "Drücke auf dieser Seite **Präsentation öffnen**, wähle Datei › Öffnen und die Präsentation. Klicke dann in der Folienleiste auf die gewünschte Folie."
+      "title": "Ihre Präsentation öffnen",
+      "text": "Drücken Sie auf dieser Seite **Präsentation öffnen**, wählen Sie Datei › Öffnen… und die Präsentation. Klicken Sie dann in der Folienleiste auf die gewünschte Folie."
     },
     {
       "title": "JPG wählen",
-      "text": "Wähle Datei › Design exportieren und **JPG**. Stelle Qualität auf 1x, 2x oder 3x und Seiten auf **Aktuelle Seite** oder **Alle**."
+      "text": "Wählen Sie Datei › Design exportieren und **JPG**. Stellen Sie Qualität auf 1x, 2x oder 3x und Seiten auf **Aktuelle Seite** oder **Alle**."
     },
     {
       "title": "Exportieren",
-      "text": "Drücke **Exportieren**. Eine Folie ergibt eine `.jpg`, alle Folien eine ZIP mit `.jpg`-Bildern."
+      "text": "Drücken Sie **Exportieren**. Eine Folie ergibt eine `.jpg`, alle Folien eine ZIP mit `.jpg`-Bildern."
     }
   ],
   "kept": [

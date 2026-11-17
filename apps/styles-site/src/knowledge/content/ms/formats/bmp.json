@@ -37,7 +37,7 @@
     {
       "h2": "Cara aplikasi Imej mengendalikan BMP",
       "paragraphs": [
-        "Aplikasi Imej membuka BMP dengan penyahkod pelayar sendiri, yang ada dalam setiap pelayar semasa, dan anda boleh menyuntingnya seperti imej lain. Simpan menulis BMP semula, dan Fail › Simpan Sebagai menawarkan **Imej BMP (.bmp)** untuk sebarang imej: lihat [PNG kepada BMP](convert/png-to-bmp) dan [JPG kepada BMP](convert/jpg-to-bmp).",
+        "Aplikasi Imej membuka BMP dengan penyahkod pelayar sendiri, yang ada dalam setiap pelayar semasa, dan anda boleh menyuntingnya seperti imej lain. Simpan menulis BMP semula, dan Fail › Simpan Sebagai… menawarkan **Imej BMP (.bmp)** untuk sebarang imej: lihat [PNG kepada BMP](convert/png-to-bmp) dan [JPG kepada BMP](convert/jpg-to-bmp).",
         "BMP yang ditulis oleh aplikasi Imej ialah 32 bit dengan saluran alfa dan tanpa pemampatan, jadi ia mengekalkan ketelusan dan setiap piksel tetapi bersaiz besar. Simpan sebagai PNG untuk piksel yang sama dalam fail yang jauh lebih kecil."
       ]
     }

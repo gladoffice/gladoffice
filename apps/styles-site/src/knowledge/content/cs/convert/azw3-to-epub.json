@@ -1,25 +1,25 @@
 {
   "title": "AZW3 na EPUB zdarma, bez nahrávání a účtu | GladOffice",
-  "description": "Převeď knihy Kindle AZW3 a AZW bez DRM na EPUB v prohlížeči. Kapitoly, obsah, obálka, obrázky i vložená písma zůstanou. Zdarma, bez nahrávání.",
+  "description": "Převeďte knihy Kindle AZW3 a AZW bez DRM na EPUB v prohlížeči. Kapitoly, obsah, obálka, obrázky i vložená písma zůstanou. Zdarma, bez nahrávání.",
   "h1": "Převod AZW3 na EPUB",
-  "lead": "Převeď knihu Kindle AZW3 nebo AZW na EPUB pro jinou čtečku.",
+  "lead": "Převeďte knihu Kindle AZW3 nebo AZW na EPUB pro jinou čtečku.",
   "app": "ebook",
   "why": {
     "h2": "Proč převádět AZW3 na EPUB",
-    "text": "AZW3 je formát Kindle. Při přechodu na Kobo, PocketBook či Tolino nebo při čtení v Apple Books či knihovní aplikaci potřebuješ EPUB. Vlastní knihy a knihy získané bez DRM můžeš vzít s sebou."
+    "text": "AZW3 je formát Kindle. Při přechodu na Kobo, PocketBook či Tolino nebo při čtení v Apple Books či knihovní aplikaci potřebujete EPUB. Vlastní knihy a knihy získané bez DRM můžete vzít s sebou."
   },
   "steps": [
     {
-      "title": "Vyber AZW3",
-      "text": "Stiskni **Otevřít E-knihu** na této stránce a vyber `.azw3` či `.azw`, nebo soubor přetáhni do okna GladOffice."
+      "title": "Vyberte AZW3",
+      "text": "Stiskněte **Otevřít E-knihu** na této stránce a vyberte `.azw3` či `.azw`, nebo soubor přetáhněte do okna GladOffice."
     },
     {
-      "title": "Ulož jako EPUB",
-      "text": "Zvol Soubor › Uložit jako a vyber **E-kniha EPUB (.epub)**."
+      "title": "Uložte jako EPUB",
+      "text": "Zvolte Soubor › Uložit jako… a vyberte **E-kniha EPUB (.epub)**."
     },
     {
-      "title": "Vyber místo uložení",
-      "text": "Ulož EPUB."
+      "title": "Vyberte místo uložení",
+      "text": "Uložte EPUB."
     }
   ],
   "kept": [

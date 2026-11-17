@@ -119,7 +119,7 @@
   "faq": [
     {
       "q": "Posso deixar transparente o fundo de um PNG?",
-      "a": "Sim. Use Imagem › Remover fundo ou selecione o fundo e pressione Delete, depois salve como PNG."
+      "a": "Sim. Use Imagem › Remover plano de fundo ou selecione o fundo e pressione Delete, depois salve como PNG."
     }
   ]
 }

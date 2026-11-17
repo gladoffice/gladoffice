@@ -15,7 +15,7 @@
     },
     {
       "title": "Exporta PDF",
-      "text": "Elige Archivo › Exportar PDF y selecciona dónde guardarlo. El PDF tiene las páginas que muestra Vista › Vista previa de página."
+      "text": "Elige Archivo › Exportar PDF y selecciona dónde guardarlo. El PDF tiene las páginas que muestra Vista › Vista previa de páginas."
     }
   ],
   "kept": [
@@ -61,7 +61,7 @@
     },
     {
       "q": "¿Puedo unir varios ODT en un PDF?",
-      "a": "Sí. En [PDF](apps/pdf), elige Inicio › Combinar archivos y añade los ODT; también acepta DOCX, DOC y RTF."
+      "a": "Sí. En [PDF](apps/pdf), elige Inicio › Combinar y añade los ODT; también acepta DOCX, DOC y RTF."
     }
   ],
   "related": [

@@ -15,7 +15,7 @@
     },
     {
       "title": "Enregistrez en JPEG",
-      "text": "Choisissez Fichier › Enregistrer sous… puis **Image JPEG (.jpg)** dans **Type**. La boîte de dialogue **Qualité** affiche un curseur de 1 à 100, réglé sur 90, et la taille du fichier obtenu. Appuyez sur **OK**, puis choisissez où l’enregistrer."
+      "text": "Choisissez Fichier › Enregistrer sous… puis **Image JPEG (.jpg)** dans **Type de fichier**. La boîte de dialogue **Qualité** affiche un curseur de 1 à 100, réglé sur 90, et la taille du fichier obtenu. Appuyez sur **OK**, puis choisissez où l’enregistrer."
     }
   ],
   "kept": [
@@ -53,7 +53,7 @@
     {
       "h2": "Documents numérisés de plusieurs pages",
       "paragraphs": [
-        "L’application Image ouvre une page d’un TIFF multipage. L’application PDF accepte aussi les TIFF dans Accueil › Combiner des fichiers et crée une page PDF pour chacun, mais elle n’utilise elle aussi que la plus grande page de chaque fichier."
+        "L’application Image ouvre une page d’un TIFF multipage. L’application PDF accepte aussi les TIFF dans Accueil › Combiner et crée une page PDF pour chacun, mais elle n’utilise elle aussi que la plus grande page de chaque fichier."
       ]
     }
   ],

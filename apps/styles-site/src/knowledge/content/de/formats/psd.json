@@ -1,6 +1,6 @@
 {
   "title": "PSD-Datei: Bedeutung und kostenloses Öffnen | GladOffice",
-  "description": "PSD ist Photoshops Ebenenformat. Öffne und bearbeite Ebenen, Masken und Mischmodi kostenlos im Browser, speichere als PSD oder wandle in PNG um.",
+  "description": "PSD ist Photoshops Ebenenformat. Öffnen und bearbeiten Sie Ebenen, Masken und Mischmodi gratis im Browser, speichern Sie als PSD oder wandeln Sie in PNG um.",
   "h1": "PSD",
   "name": "Photoshop Document",
   "lead": "PSD ist die Datei, in der Adobe Photoshop seine Arbeit speichert. Sie bewahrt jede Ebene, Maske und Einstellung, damit das Bild später erneut bearbeitet werden kann.",
@@ -35,7 +35,7 @@
       "h2": "Was eine PSD-Datei ist",
       "paragraphs": [
         "Eine PSD enthält das Bild als Ebenen: Pixelebenen, Text, Formen, Gruppen, Masken, Einstellungsebenen und Ebeneneffekte wie Schatten. Sie speichert auch eine zusammengefügte Kopie des ganzen Bildes, die Programme ohne Ebenenunterstützung anzeigen können.",
-        "Designer senden PSD-Dateien, wenn die Gegenseite Bestandteile ändern muss. Wenn du das Bild nur ansehen oder auf einer Seite verwenden möchtest, wandle es in PNG oder JPG um."
+        "Designer senden PSD-Dateien, wenn die Gegenseite Bestandteile ändern muss. Wenn Sie das Bild nur ansehen oder auf einer Seite verwenden möchten, wandeln Sie es in PNG oder JPG um."
       ]
     },
     {
@@ -48,7 +48,7 @@
           "text": "Gruppen mit ihrer ursprünglichen Verschachtelung und ihrem eingeklappten Zustand sowie Mischmodus."
         },
         {
-          "text": "Ein- oder ausgeschaltete Ebenenmasken und die 16 Mischmodi plus Hindurchwirken."
+          "text": "Ein- oder ausgeschaltete Ebenenmasken und die 16 Mischmodi plus Durchschlagen."
         },
         {
           "text": "Einstellungsebenen für Helligkeit/Kontrast, Farbton/Sättigung, Gradationskurven, Tonwertkorrektur, Farbbalance, Schwarzweiß, Schwellenwert, Verlaufsumsetzung und Umkehren, die weiterhin bearbeitbar sind."

@@ -10,12 +10,12 @@
   },
   "steps": [
     {
-      "title": "Abre Combinar archivos",
-      "text": "Pulsa **Abrir PDF** en esta página y elige Inicio › Combinar archivos. Se abre el cuadro Combinar archivos en un PDF. Si ya hay un PDF abierto, aparece en la primera fila; pulsa su botón Quitar si no quieres incluirlo."
+      "title": "Abre Combinar",
+      "text": "Pulsa **Abrir PDF** en esta página y elige Inicio › Combinar. Se abre el cuadro Combinar archivos en un PDF. Si ya hay un PDF abierto, aparece en la primera fila; pulsa su botón Quitar si no quieres incluirlo."
     },
     {
       "title": "Añade tus fotos",
-      "text": "Pulsa **Añadir archivos…** o suelta los archivos `.jpg` en el cuadro. Arrastra las filas al orden que quieras o usa Alt+Up y Alt+Down."
+      "text": "Pulsa **Añadir archivos…** o suelta los archivos `.jpg` en el cuadro. Arrastra las filas al orden que quieras o usa Alt+Flecha arriba y Alt+Flecha abajo."
     },
     {
       "title": "Elige el tamaño de página",

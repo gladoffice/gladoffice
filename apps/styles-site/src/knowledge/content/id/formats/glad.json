@@ -34,7 +34,7 @@
     {
       "h2": "Apa itu berkas GLAD",
       "paragraphs": [
-        "`.glad` adalah format tanpa kehilangan data untuk aplikasi kanvas GladOffice. Format ini mempertahankan semua kemampuan editor: setiap halaman, elemen, gaya teks, animasi, transisi, catatan pembicara, dan pengaturan. PowerPoint, PNG, atau HTML adalah hasil ekspor; `.glad` adalah berkas yang terus kamu edit.",
+        "`.glad` adalah format tanpa kehilangan data untuk aplikasi kanvas GladOffice. Format ini mempertahankan semua kemampuan editor: setiap halaman, elemen, gaya teks, animasi, transisi, catatan pembicara, dan pengaturan. PowerPoint, PNG, atau HTML adalah hasil ekspor; `.glad` adalah berkas yang terus Anda edit.",
         "`kind` menyebut jenis dokumen dan menentukan aplikasi pembukanya: `deck` dibuka di [aplikasi Presentasi](apps/slides), sementara `design`, `site`, dan `app` dibuka di [aplikasi Desain](apps/design), dengan situs dan layar aplikasi sebagai [Situs Web & Aplikasi](apps/site)."
       ]
     },
@@ -90,7 +90,7 @@
         "cells": [
           "Ya",
           "GladOffice",
-          "Berkas kerjamu"
+          "Berkas kerja Anda"
         ]
       },
       {
@@ -125,8 +125,8 @@
       "a": "Bisa. GladOffice menyediakan JSON Schema dan panduan untuk alat AI di [gladoffice.com/agents.md](/agents.md). Berkas yang diterima skema dapat dibuka."
     },
     {
-      "q": "Bisakah aku mengganti ekstensi .glad menjadi .json?",
-      "a": "Kamu dapat membacanya sebagai JSON, tetapi GladOffice tidak menyimpan desain dengan ekstensi lain, karena mengganti nama bukan konversi."
+      "q": "Bisakah saya mengganti ekstensi .glad menjadi .json?",
+      "a": "Anda dapat membacanya sebagai JSON, tetapi GladOffice tidak menyimpan desain dengan ekstensi lain, karena mengganti nama bukan konversi."
     }
   ],
   "related": [

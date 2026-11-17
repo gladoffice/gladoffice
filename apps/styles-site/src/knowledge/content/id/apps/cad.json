@@ -16,7 +16,7 @@
     },
     {
       "label": "Dokumen baru",
-      "text": "Tidak ada. Aplikasi Gambar CAD membuka berkas; tautannya memintamu memilih berkas"
+      "text": "Tidak ada. Aplikasi Gambar teknik CAD membuka berkas; tautannya meminta Anda memilih berkas"
     }
   ],
   "features": [
@@ -53,7 +53,7 @@
     {
       "glyph": "file-output",
       "title": "Simpan sebagai SVG, PNG, atau PDF",
-      "text": "Simpan Sebagai menulis lapisan yang terlihat dengan latar pilihanmu dan warna garis sebenarnya. PDF berupa satu halaman vektor berukuran A3. Sisi terpanjang PNG berukuran 4096 px."
+      "text": "Simpan Sebagai menulis lapisan yang terlihat dengan latar pilihan Anda dan warna garis sebenarnya. PDF berupa satu halaman vektor berukuran A3. Sisi terpanjang PNG berukuran 4096 px."
     }
   ],
   "sections": [
@@ -77,16 +77,16 @@
   ],
   "faq": [
     {
-      "q": "Bisakah aku membuka berkas DWG?",
-      "a": "Tidak. DWG merupakan format tertutup, sehingga berkas `.dwg` tidak dibuka. Simpan gambar sebagai DXF di program CAD-mu terlebih dahulu."
+      "q": "Bisakah saya membuka berkas DWG?",
+      "a": "Tidak. DWG merupakan format tertutup, sehingga berkas `.dwg` tidak dibuka. Simpan gambar sebagai DXF di program CAD Anda terlebih dahulu."
     },
     {
-      "q": "Mengapa sebagian teks hilang dari PDF-ku?",
+      "q": "Mengapa sebagian teks hilang dari PDF saya?",
       "a": "PDF menulis teks dengan Helvetica yang hanya mendukung karakter Eropa Barat. Teks lainnya tidak dimasukkan ke PDF, dan pemberitahuan menjelaskannya. Simpan sebagai SVG atau PNG untuk mempertahankannya."
     },
     {
       "q": "Mengapa gambar ditandai terlalu besar untuk ditampilkan?",
-      "a": "Berkas di atas 64 MB, atau yang memiliki lebih dari 2,000,000 entitas setelah bloknya diperluas, tidak digambar. Bersihkan blok tak terpakai di program CAD-mu, atau simpan hanya sebagian gambar."
+      "a": "Berkas di atas 64 MB, atau yang memiliki lebih dari 2,000,000 entitas setelah bloknya diperluas, tidak digambar. Bersihkan blok tak terpakai di program CAD Anda, atau simpan hanya sebagian gambar."
     }
   ],
   "related": [

@@ -1,6 +1,6 @@
 {
   "title": "Konversi TXT ke PDF gratis di browser tanpa unggah | GladOffice",
-  "description": "Ubah teks biasa ke PDF dengan teks asli yang dapat dipilih di perangkatmu. Atur font dan halaman jika perlu. Gratis, tanpa unggah atau akun.",
+  "description": "Ubah teks biasa ke PDF dengan teks asli yang dapat dipilih di perangkat Anda. Atur font dan halaman jika perlu. Gratis, tanpa unggah atau akun.",
   "h1": "Konversi TXT ke PDF",
   "lead": "Buka berkas `.txt` biasa sebagai dokumen, beri font dan ukuran halaman jika perlu, lalu ekspor menjadi PDF dengan teks yang dapat dicari dan disalin.",
   "app": "doc",
@@ -10,16 +10,16 @@
   },
   "steps": [
     {
-      "title": "Buka berkas teks kamu",
-      "text": "Jatuhkan berkas `.txt` ke jendela GladOffice, atau pilih Berkas › Buka…. Berkas dibuka di aplikasi Kode & Teks."
+      "title": "Buka berkas teks Anda",
+      "text": "Jatuhkan berkas `.txt` ke jendela GladOffice, atau pilih File › Buka…. Berkas dibuka di aplikasi Kode & Teks."
     },
     {
       "title": "Buka di aplikasi Dokumen",
-      "text": "Pilih Berkas › Buka dengan › Dokumen. Setiap baris menjadi paragraf. Pilih font, ukuran, atau tata letak halaman sekarang jika diperlukan."
+      "text": "Pilih File › Buka dengan › Dokumen. Setiap baris menjadi paragraf. Pilih font, ukuran, atau tata letak halaman sekarang jika diperlukan."
     },
     {
       "title": "Ekspor sebagai PDF",
-      "text": "Pilih **Berkas › Ekspor PDF** lalu pilih lokasi penyimpanan."
+      "text": "Pilih **File › Ekspor PDF** lalu pilih lokasi penyimpanan."
     }
   ],
   "kept": [
@@ -38,7 +38,7 @@
       "text": "**Baris panjang membungkus** pada margin halaman: berkas teks tidak memiliki lebar baris, tetapi halaman memilikinya."
     },
     {
-      "text": "**Halaman dan font mengikuti bawaan aplikasi Dokumen** sampai kamu mengubahnya."
+      "text": "**Halaman dan font mengikuti bawaan aplikasi Dokumen** sampai Anda mengubahnya."
     }
   ],
   "related": [

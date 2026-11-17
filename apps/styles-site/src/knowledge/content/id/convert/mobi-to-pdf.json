@@ -10,12 +10,12 @@
   },
   "steps": [
     {
-      "title": "Pilih MOBI kamu",
+      "title": "Pilih MOBI Anda",
       "text": "Tekan **Buka Buku Elektronik** di halaman ini, lalu pilih berkas `.mobi`, atau jatuhkan ke jendela GladOffice."
     },
     {
       "title": "Simpan sebagai PDF",
-      "text": "Pilih Berkas › Simpan Sebagai, lalu pilih **Dokumen PDF (.pdf)**."
+      "text": "Pilih File › Simpan Sebagai…, lalu pilih **Dokumen PDF (.pdf)**."
     },
     {
       "title": "Pilih lokasi penyimpanan",
@@ -27,7 +27,7 @@
       "text": "Setiap bab berurutan, masing-masing dimulai di halaman baru."
     },
     {
-      "text": "Teks sebagai teks asli yang bisa kamu pilih, salin, dan cari."
+      "text": "Teks sebagai teks asli yang bisa Anda pilih, salin, dan cari."
     },
     {
       "text": "Gambar yang disimpan dalam MOBI, judul bagian, daftar, huruf tebal dan miring."

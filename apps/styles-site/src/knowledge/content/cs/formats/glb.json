@@ -1,6 +1,6 @@
 {
   "title": "Soubor GLB: co je zač a jak ho zobrazit či převést | GladOffice",
-  "description": "GLB je jednosouborová binární podoba glTF, 3D formátu pro web a AR. Zobraz GLB v prohlížeči a převeď ho na STL pro tisk nebo na OBJ bez nahrávání.",
+  "description": "GLB je jednosouborová binární podoba glTF, 3D formátu pro web a AR. Zobrazte GLB v prohlížeči a převeďte ho na STL pro tisk nebo na OBJ bez nahrávání.",
   "h1": "GLB",
   "name": "Binární glTF",
   "lead": "GLB balí celý 3D model se sítěmi, materiály a texturami do jednoho binárního souboru. Načítají ho webové stránky, prohlížeče AR a herní enginy.",
@@ -54,7 +54,7 @@
       "h2": "GLB v GladOffice",
       "paragraphs": [
         "Aplikace [3D model](apps/model) otevře GLB a zobrazí ho s otáčením pohledu, drátovým modelem, mřížkou a osami, rozměry, trojúhelníky a vrcholy. GLB komprimovaný pomocí Draco, KTX2 nebo meshopt se neotevře: aplikace oznámí, že potřebuje dekodér, který není součástí. Animace se nepřehrávají.",
-        "Soubor › Uložit jako zapíše model znovu jako GLB nebo jako OBJ či STL. OBJ a STL zachovávají jen tvary, jak vysvětlují stránky převodů."
+        "Soubor › Uložit jako… zapíše model znovu jako GLB nebo jako OBJ či STL. OBJ a STL zachovávají jen tvary, jak vysvětlují stránky převodů."
       ]
     }
   ],

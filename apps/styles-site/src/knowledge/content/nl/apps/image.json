@@ -1,5 +1,5 @@
 {
-  "title": "Gratis afbeeldingeditor met lagen in je browser | GladOffice",
+  "title": "Gratis afbeeldingseditor met lagen in je browser | GladOffice",
   "description": "Bewerk foto's met lagen, selecties, penselen, retoucheertools en curven. Opent PSD, HEIC, TIFF en AVIF. Gratis, zonder upload of account, werkt offline.",
   "h1": "Bewerk foto's en afbeeldingen met lagen in je browser",
   "lead": "Open een foto, schermafbeelding of Photoshop-bestand, bewerk het met lagen, selecties, penselen en retoucheertools en sla het op als PNG, JPEG, WebP, AVIF, TIFF, PSD, GIF, TGA, BMP of ICO.",
@@ -29,7 +29,7 @@
     },
     {
       "label": "Ook in andere apps",
-      "text": "**Afbeelding bewerken** bij een afbeelding in de apps Document, Spreadsheet, Presentatie, Ontwerp, Website & app en PDF opent dezelfde editor."
+      "text": "**Afbeelding bewerken** bij een afbeelding in de apps Document, Spreadsheet, Presentatie, Ontwerp, Website en app en PDF opent dezelfde editor."
     }
   ],
   "features": [
@@ -41,27 +41,27 @@
     {
       "glyph": "lasso",
       "title": "Selecties",
-      "text": "Rechthoek, ellips, lasso, veelhoeklasso, magnetische lasso, selecteren op kleur en snelle selectie, en Selecteren › Onderwerp selecteren. Het gereedschap Pen tekent een pad dat een selectie, opvulling of lijn wordt. Shift voegt toe aan een selectie, Alt trekt af."
+      "text": "Rechthoekselectie, Ellipsselectie, Lasso, Veelhoeklasso, Magnetisch lasso, Selecteren op kleur en Snelselectie, en Selecteren › Onderwerp selecteren. Het gereedschap Pen tekent een pad dat een selectie, opvulling of lijn wordt. Shift voegt toe aan een selectie, Alt trekt af."
     },
     {
       "glyph": "brush",
       "title": "Penselen en schildergereedschap",
-      "text": "Penseel, gum, vinger, emmertje, verloop, vormen, vervagen, verscherpen, tegenhouden en doordrukken. Pendruk verandert de penseelgrootte."
+      "text": "Penseel, Gum, Uitsmeren, Verfemmer, Verloop, Vormen, Vervagen, Verscherpen, Tegenhouden en Doordrukken. Pendruk verandert de penseelgrootte."
     },
     {
       "glyph": "bandage",
       "title": "Retoucheren en objecten verwijderen",
-      "text": "Kloonstempel, retoucheerpenseel, snel retoucheerpenseel, Repareren en Vullen met behoud van inhoud. Teken om iets heen en het wordt ingevuld vanuit de rest van de afbeelding."
+      "text": "Kloonstempel, Reparatiekwast, Spotreparatiekwast, Patch en Inhoudsbewust vullen. Teken om iets heen en het wordt ingevuld vanuit de rest van de afbeelding."
     },
     {
       "glyph": "crop",
       "title": "Bijsnijden, transformeren en vervormen",
-      "text": "Snijd bij met een vrije of vaste verhouding en zet recht tot 45°. Spiegel, draai 90°, schaal of sleep de vier hoeken om het perspectief te wijzigen. Netvervorming buigt de afbeelding met een raster van punten; Filter › Uitvloeien duwt, draait, trekt samen en blaast op."
+      "text": "Snijd bij met een vrije of vaste verhouding en zet recht tot 45°. Spiegel, draai 90°, schaal of sleep de vier hoeken om het perspectief te wijzigen. Netvervorming buigt de afbeelding met een raster van punten; Filter › Vloeibaar maken duwt, draait, trekt samen en blaast op."
     },
     {
       "glyph": "sliders-horizontal",
       "title": "Kleuraanpassingen",
-      "text": "Het menu Afbeelding heeft Helderheid/contrast, Kleurtoon/verzadiging, Curven, Niveaus, Kleurbalans, Zwart-wit, Drempel, Verloop toewijzen, Kleuren omkeren en Minder verzadiging, met een livevoorbeeld. De meeste werken ook als aanpassingslaag die je later kunt wijzigen. Het menu Filter voegt Gaussiaans vervagen, Onscherp masker, Ruis toevoegen, Ruis verminderen en Pixeleren toe."
+      "text": "Het menu Afbeelding heeft Helderheid/Contrast, Tint/Verzadiging, Curven, Niveaus, Kleurbalans, Zwart-wit, Drempel, Verloopkaart, Kleuren omkeren en Verzadiging verwijderen, met een livevoorbeeld. De meeste werken ook als aanpassingslaag die je later kunt wijzigen. Het menu Filter voegt Gaussiaans vervagen, Onscherp masker, Ruis toevoegen, Ruis verminderen en Pixeleren toe."
     },
     {
       "glyph": "scissors",
@@ -80,8 +80,8 @@
     },
     {
       "glyph": "images",
-      "title": "Afbeeldingsbibliotheek",
-      "text": "Bestand › Openen vanuit afbeeldingsbibliotheek doorzoekt de GladOffice-afbeeldingsbibliotheek op onderwerp, stijl of kleur en opent een afbeelding in een nieuw tabblad. Afbeelding › Invoegen vanuit afbeeldingsbibliotheek voegt er een toe als nieuwe laag."
+      "title": "Afbeeldingenbibliotheek",
+      "text": "Bestand › Openen uit de afbeeldingenbibliotheek doorzoekt de GladOffice-afbeeldingenbibliotheek op onderwerp, stijl of kleur en opent een afbeelding in een nieuw tabblad. Afbeelding › Invoegen uit de afbeeldingenbibliotheek voegt er een toe als nieuwe laag."
     },
     {
       "glyph": "history",
@@ -111,7 +111,7 @@
           "text": "Elk formaat behalve [PSD](formats/psd) bewaart de afbeelding zoals je die ziet, met samengevoegde lagen."
         },
         {
-          "text": "[GIF](formats/gif) maakt van elke zichtbare laag een frame in een herhalende animatie, van onder naar boven, telkens 100 ms. Bestand › Frames exporteren… slaat elke laag op als PNG in één ZIP."
+          "text": "[GIF](formats/gif) maakt van elke zichtbare laag een frame in een herhalende animatie, van onder naar boven, telkens 100 ms. Bestand › Lagen exporteren als afbeeldingen… slaat elke laag op als PNG in één ZIP."
         },
         {
           "text": "[TIFF](formats/tiff) wordt ongecomprimeerd geschreven, dus de bestanden zijn groot."

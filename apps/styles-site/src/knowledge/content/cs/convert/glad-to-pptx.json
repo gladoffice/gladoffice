@@ -1,8 +1,8 @@
 {
   "title": "Export prezentace GladOffice do PowerPoint PPTX | GladOffice",
-  "description": "Exportuj prezentaci .glad jako upravitelný PowerPoint s poznámkami, přechody a animacemi. Zdarma v prohlížeči, bez nahrávání. Co se přenese.",
+  "description": "Exportujte prezentaci .glad jako upravitelný PowerPoint s poznámkami, přechody a animacemi. Zdarma v prohlížeči, bez nahrávání. Co se přenese.",
   "h1": "Export prezentace do PowerPoint",
-  "lead": "Nová prezentace GladOffice se ukládá jako `.glad`. Exportuj PPTX, pokud ji někdo potřebuje otevřít v PowerPoint, Keynote či Impress.",
+  "lead": "Nová prezentace GladOffice se ukládá jako `.glad`. Exportujte PPTX, pokud ji někdo potřebuje otevřít v PowerPoint, Keynote či Impress.",
   "app": "slides",
   "why": {
     "h2": "Proč exportovat do PowerPoint",
@@ -10,16 +10,16 @@
   },
   "steps": [
     {
-      "title": "Otevři prezentaci",
-      "text": "Stiskni **Otevřít Prezentaci** na této stránce, zvol Soubor › Otevřít a vyber `.glad`."
+      "title": "Otevřete prezentaci",
+      "text": "Stiskněte **Otevřít Prezentaci** na této stránce, zvolte Soubor › Otevřít… a vyberte `.glad`."
     },
     {
-      "title": "Exportuj PowerPoint",
-      "text": "Zvol Soubor › Exportovat návrh. U prezentace se dialog otevře na **PowerPoint** (Upravitelné snímky)."
+      "title": "Exportujte PowerPoint",
+      "text": "Zvolte Soubor › Exportovat návrh. U prezentace se dialog otevře na **PowerPoint** (Upravitelné snímky)."
     },
     {
-      "title": "Ulož PPTX",
-      "text": "Stiskni **Exportovat** a vyber místo uložení."
+      "title": "Uložte PPTX",
+      "text": "Stiskněte **Exportovat** a vyberte místo uložení."
     }
   ],
   "kept": [
@@ -33,10 +33,10 @@
       "text": "Tvary z knihovny, čáry se šipkami, skupiny a odkazy."
     },
     {
-      "text": "Vstupní animace, přechody, Morfing a poznámky lektora."
+      "text": "Vstupní animace, přechody, Morfování a poznámky řečníka."
     },
     {
-      "text": "Barvy a písma motivu prezentace, aby karta Návrh v PowerPoint ukázala stejný motiv."
+      "text": "Barvy a písma motivu prezentace, aby karta Design v PowerPoint ukázala stejný motiv."
     }
   ],
   "changes": [

@@ -55,7 +55,7 @@
       "h2": "Wat een MIDI-bestand niet bevat",
       "paragraphs": [
         "MIDI heeft geen nootspelling en kan dus fis niet van ges onderscheiden. Het heeft geen waardestrepen, legatobogen, sleutels of nootlengtes zoals genoteerd en vaak geen toonsoort. Een opgenomen uitvoering staat ook niet op een raster: noten beginnen iets te vroeg of laat.",
-        "Om MIDI als bladmuziek te tonen, moet een programma die zaken schatten. De Muziek & bladmuziek-app plaatst noten op een raster van zestienden of zestiendentriolen, spelt ze op basis van de toonsoort en vermeldt elke verplaatste noot in een omzettingsrapport."
+        "Om MIDI als bladmuziek te tonen, moet een programma die zaken schatten. De Muziek en partituren-app plaatst noten op een raster van zestienden of zestiendentriolen, spelt ze op basis van de toonsoort en vermeldt elke verplaatste noot in een conversierapport."
       ]
     }
   ],

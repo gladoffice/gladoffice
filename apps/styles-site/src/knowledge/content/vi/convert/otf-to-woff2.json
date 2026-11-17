@@ -14,8 +14,8 @@
       "text": "Bấm **Mở Phông chữ** trên trang này rồi chọn `.otf`. Dùng chế độ Mẫu để kiểm tra cỡ 12 đến 96 px, phông biến đổi có thanh trượt từng trục."
     },
     {
-      "title": "Lưu thành WOFF2",
-      "text": "Chọn Tệp › Lưu thành và chọn **Phông web (.woff2)**. Chọn nơi lưu; thẻ vẫn ở OTF."
+      "title": "Lưu dưới dạng WOFF2",
+      "text": "Chọn Tệp › Lưu dưới dạng… và chọn **Phông chữ web (.woff2)**. Chọn nơi lưu; thẻ vẫn ở OTF."
     }
   ],
   "kept": [

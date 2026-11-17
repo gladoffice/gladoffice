@@ -6,7 +6,7 @@
   "app": "doc",
   "why": {
     "h2": "Po co konwertować DOCX na HTML",
-    "text": "Strona otwiera się w każdej przeglądarce na dowolnym urządzeniu bez pobierania i programu biurowego. Instrukcje, regulaminy, biuletyny i raporty często powstają w Word, a potem trafiają do witryny lub intranetu."
+    "text": "Strona otwiera się w każdej przeglądarce na dowolnym urządzeniu bez pobierania i programu biurowego. Instrukcje, regulaminy, biuletyny i raporty często powstają w programie Word, a potem trafiają do witryny lub intranetu."
   },
   "steps": [
     {

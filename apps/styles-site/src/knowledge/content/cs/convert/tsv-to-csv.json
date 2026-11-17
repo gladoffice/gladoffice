@@ -1,8 +1,8 @@
 {
   "title": "TSV do CSV zdarma, tabulátory na čárky | GladOffice",
-  "description": "Převeď soubor oddělený tabulátory na CSV s čárkami v prohlížeči. Pole s čárkami se správně uzavřou do uvozovek, výstup UTF-8. Zdarma, bez nahrávání a účtu.",
+  "description": "Převeďte soubor oddělený tabulátory na CSV s čárkami v prohlížeči. Pole s čárkami se správně uzavřou do uvozovek, výstup UTF-8. Zdarma, bez nahrávání a účtu.",
   "h1": "Převod TSV na CSV",
-  "lead": "Změň tabulátory mezi poli na čárky se správným použitím uvozovek pro CSV.",
+  "lead": "Změňte tabulátory mezi poli na čárky se správným použitím uvozovek pro CSV.",
   "app": "sheet",
   "why": {
     "h2": "Proč převádět TSV na CSV",
@@ -10,12 +10,12 @@
   },
   "steps": [
     {
-      "title": "Otevři soubor TSV",
-      "text": "Na této stránce stiskni **Otevřít Tabulku** a zvol Soubor › Otevřít…, nebo přetáhni soubor `.tsv` do okna. `.tsv` se vždy otevírá s tabulátorem jako oddělovačem."
+      "title": "Otevřete soubor TSV",
+      "text": "Na této stránce stiskněte **Otevřít Tabulku** a zvolte Soubor › Otevřít…, nebo přetáhněte soubor `.tsv` do okna. `.tsv` se vždy otevírá s tabulátorem jako oddělovačem."
     },
     {
-      "title": "Exportuj CSV",
-      "text": "Zvol Soubor › Exportovat CSV… a vyber, kam uložit `<name>.csv`. `.tsv` zůstane otevřené a beze změny."
+      "title": "Exportujte CSV",
+      "text": "Zvolte Soubor › Exportovat CSV… a vyberte, kam uložit `<name>.csv`. `.tsv` zůstane otevřené a beze změny."
     }
   ],
   "kept": [
@@ -46,11 +46,11 @@
   "faq": [
     {
       "q": "Můj soubor je .txt oddělený tabulátory. Jak ho převedu?",
-      "a": "Přejmenuj ho na příponu `.tsv` a otevři. Soubor `.txt` se otevírá v [aplikaci Kód a text](apps/text) jako prostý text, ne jako tabulka."
+      "a": "Přejmenujte ho na příponu `.tsv` a otevřete. Soubor `.txt` se otevírá v [aplikaci Kód a text](apps/text) jako prostý text, ne jako tabulka."
     },
     {
-      "q": "Můžu data před převodem vyčistit?",
-      "a": "Ano. Soubor je běžný list: seřaď, filtruj, použij Odebrat duplicity nebo uprav buňky a potom exportuj. Uložit přímo na `.tsv` znovu zapíše TSV."
+      "q": "Mohu data před převodem vyčistit?",
+      "a": "Ano. Soubor je běžný list: seřaďte, filtrujte, použijte Odstranit duplicity nebo upravte buňky a potom exportujte. Uložit přímo na `.tsv` znovu zapíše TSV."
     }
   ],
   "related": [

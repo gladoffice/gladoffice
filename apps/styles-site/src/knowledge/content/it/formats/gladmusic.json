@@ -37,7 +37,7 @@
           "text": "Sezioni di battute e ordine di esecuzione, così un ritornello può essere scritto una volta e suonato più volte."
         },
         {
-          "text": "Tracce di note e tracce di accompagnamento (tappeto armonico, arpeggio, basso, batteria) che suonano in base alle sigle degli accordi."
+          "text": "Tracce di note e tracce di accompagnamento (Pad, Arpeggio, Linea di basso, Batteria) che suonano in base alle sigle degli accordi."
         },
         {
           "text": "Lo strumento di ogni traccia con tutti i parametri sonori e livello, panorama, riverbero, muto e solo, oltre a riverbero e compressione principali."
@@ -60,7 +60,7 @@
     {
       "h2": "Altri programmi",
       "paragraphs": [
-        "I brani della libreria sono file `.gladmusic` e gli spartiti sono CC0. La riga di comando GladOffice e il suo server MCP leggono, modificano, controllano e renderizzano `.gladmusic` per agenti IA sul tuo computer, con lo stesso codice dell'app."
+        "I brani della libreria sono file `.gladmusic` e gli spartiti sono CC0. La riga di comando GladOffice e il suo server MCP leggono, modificano, controllano e renderizzano `.gladmusic` per agenti AI sul tuo computer, con lo stesso codice dell'app."
       ]
     }
   ],
@@ -115,7 +115,7 @@
   "faq": [
     {
       "q": ".gladmusic è uguale a .glad?",
-      "a": "No. `.glad` è il file delle app Grafica e Presentazione. `.gladmusic` appartiene solo all'app Musica e spartiti."
+      "a": "No. `.glad` è il file delle app Design e Presentazione. `.gladmusic` appartiene solo all'app Musica e spartiti."
     },
     {
       "q": "Posso modificare un .gladmusic in un editor di testo?",

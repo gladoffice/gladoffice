@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Abra o SVG",
-      "text": "Pressione **Abrir Imagem** nesta página, escolha Arquivo › Abrir… e selecione o arquivo `.svg`. Ele abre no editor SVG vetorial por padrão."
+      "text": "Pressione **Abrir Imagem** nesta página, escolha Arquivo › Abrir… e selecione o arquivo `.svg`. Ele abre no editor Vetor SVG por padrão."
     },
     {
       "title": "Mude para o app Imagem",
@@ -19,7 +19,7 @@
     },
     {
       "title": "Salve como JPEG",
-      "text": "Escolha Arquivo › Salvar como… e selecione **Imagem JPEG (.jpg)** em **Tipo**. A caixa de diálogo **Qualidade** mostra um controle de 1 a 100, inicialmente em 90, com o tamanho do arquivo gerado. Pressione **OK** e escolha onde salvar. Um simples Arquivo › Salvar gravaria PNG."
+      "text": "Escolha Arquivo › Salvar Como… e selecione **Imagem JPEG (.jpg)** em **Salvar como tipo**. A caixa de diálogo **Qualidade** mostra um controle de 1 a 100, inicialmente em 90, com o tamanho do arquivo gerado. Pressione **OK** e escolha onde salvar. Um simples Arquivo › Salvar gravaria PNG."
     }
   ],
   "kept": [

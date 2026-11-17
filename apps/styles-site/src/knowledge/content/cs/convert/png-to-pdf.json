@@ -1,8 +1,8 @@
 {
   "title": "PNG do PDF zdarma a bezztrátově v prohlížeči | GladOffice",
-  "description": "Spoj snímky obrazovky, skeny a diagramy PNG do PDF bez rozmazání JPEG. Jeden obrázek na stránku podle rozměrů nebo na A4 či Letter. Zdarma, bez nahrávání.",
+  "description": "Spojte snímky obrazovky, skeny a diagramy PNG do PDF bez rozmazání JPEG. Jeden obrázek na stránku podle rozměrů nebo na A4 či Letter. Zdarma, bez nahrávání.",
   "h1": "Převod PNG na PDF",
-  "lead": "Shromáždi snímky obrazovky, diagramy nebo naskenované stránky PNG do jednoho PDF. Obrázky zůstanou bezztrátové.",
+  "lead": "Shromážděte snímky obrazovky, diagramy nebo naskenované stránky PNG do jednoho PDF. Obrázky zůstanou bezztrátové.",
   "app": "pdf",
   "why": {
     "h2": "Proč převádět PNG na PDF",
@@ -10,20 +10,20 @@
   },
   "steps": [
     {
-      "title": "Otevři Sloučit soubory",
-      "text": "Na této stránce stiskni **Otevřít PDF** a zvol Domů › Sloučit soubory. Otevře se dialog Sloučit soubory do PDF. Pokud otevřené PDF nechceš v novém souboru, odeber ho ze seznamu."
+      "title": "Otevřete Sloučit soubory",
+      "text": "Na této stránce stiskněte **Otevřít PDF** a zvolte Domů › Sloučit soubory. Otevře se dialog Sloučit soubory do PDF. Pokud otevřené PDF nechcete v novém souboru, odeberte ho ze seznamu."
     },
     {
-      "title": "Přidej soubory PNG",
-      "text": "Stiskni **Přidat soubory…** nebo přetáhni soubory `.png` do dialogu a přetáhni řádky do požadovaného pořadí."
+      "title": "Přidejte soubory PNG",
+      "text": "Stiskněte **Přidat soubory…** nebo přetáhněte soubory `.png` do dialogu a přetáhněte řádky do požadovaného pořadí."
     },
     {
-      "title": "Zvol velikost stránky",
-      "text": "V části Obrázky zvol **Přizpůsobit obrázku**, **A4** nebo **Letter** a pro A4 a Letter nastav okraj."
+      "title": "Zvolte velikost stránky",
+      "text": "V části Obrázky zvolte **Přizpůsobit obrázku**, **A4** nebo **Letter** a pro A4 a Letter nastavte okraj."
     },
     {
-      "title": "Vytvoř a ulož",
-      "text": "Stiskni **Vytvořit PDF**. PDF se otevře na nové kartě; zvol Soubor › Uložit."
+      "title": "Vytvořte a uložte",
+      "text": "Stiskněte **Vytvořit PDF**. PDF se otevře na nové kartě; zvolte Soubor › Uložit."
     }
   ],
   "kept": [
@@ -45,10 +45,10 @@
       "text": "Při volbě **A4** nebo **Letter** dostane široký obrázek stránku na šířku a přizpůsobí se prostoru uvnitř okrajů."
     },
     {
-      "text": "PDF z velkých bezztrátových obrázků může být objemné. Pokud potřebuješ menší soubor, Domů › Komprimovat převzorkuje obrázky na 300, 150 nebo 96 dpi."
+      "text": "PDF z velkých bezztrátových obrázků může být objemné. Pokud potřebujete menší soubor, Domů › Komprimovat převzorkuje obrázky na 300, 150 nebo 96 dpi."
     },
     {
-      "text": "Text ve snímku obrazovky je součástí obrázku. Převést › Rozpoznat text přidá prohledávatelnou vrstvu."
+      "text": "Text ve snímku obrazovky je součástí obrázku. Převod › Rozpoznat text přidá prohledávatelnou vrstvu."
     }
   ],
   "related": [
@@ -61,8 +61,8 @@
   ],
   "faq": [
     {
-      "q": "Můžu přidat stránky PNG do existujícího PDF?",
-      "a": "Ano. Otevři PDF, zvol Stránky › Vložit, přidej soubory PNG a vyber jejich umístění. Můžeš také stisknout + mezi dvěma miniaturami stránek."
+      "q": "Mohu přidat stránky PNG do existujícího PDF?",
+      "a": "Ano. Otevřete PDF, zvolte Stránky › Vložit, přidejte soubory PNG a vyberte jejich umístění. Můžete také stisknout + mezi dvěma miniaturami stránek."
     }
   ]
 }

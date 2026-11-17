@@ -38,7 +38,7 @@
       "h2": "Cosa fa l'app Immagine con ICO",
       "paragraphs": [
         "L'app Immagine apre ICO con il decodificatore del browser. Un'icona con più dimensioni si apre come immagine unica nella misura scelta dal browser. Puoi modificarla e File › Salva con nome con **Immagine PNG (.png)** produce un PNG con trasparenza.",
-        "Salva con nome **Icona Windows (.ico)** scrive un ICO da qualsiasi immagine: quattro PNG a 16, 32, 48 e 256 px, ognuno ridimensionato per entrare nel quadrato, lasciando il resto trasparente. File › Salva su un'icona aperta la scrive allo stesso modo."
+        "Salva con nome **Icona di Windows (.ico)** scrive un ICO da qualsiasi immagine: quattro PNG a 16, 32, 48 e 256 px, ognuno ridimensionato per entrare nel quadrato, lasciando il resto trasparente. File › Salva su un'icona aperta la scrive allo stesso modo."
       ]
     }
   ],

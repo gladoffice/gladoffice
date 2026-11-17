@@ -60,7 +60,7 @@
     {
       "h2": "Si necesitas el XML exactamente como está",
       "paragraphs": [
-        "Un `.mxl` es un archivo ZIP. Para obtener el MusicXML original sin cambios, cambia una copia a `.zip`, ábrela y extrae la partitura que indica `META-INF/container.xml`. La [aplicación Archivo](apps/archive) puede abrir ZIP.",
+        "Un `.mxl` es un archivo ZIP. Para obtener el MusicXML original sin cambios, cambia una copia a `.zip`, ábrela y extrae la partitura que indica `META-INF/container.xml`. La [aplicación Archivo comprimido](apps/archive) puede abrir ZIP.",
         "Convierte con GladOffice si quieres reproducir, revisar o editar primero la partitura, o si necesitas un MusicXML 4.0 limpio."
       ]
     }

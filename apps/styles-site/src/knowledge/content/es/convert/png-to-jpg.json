@@ -1,12 +1,12 @@
 {
   "title": "Convertir PNG a JPG gratis, sin subir archivos | GladOffice",
-  "description": "Convierte PNG a JPG menores en tu dispositivo. Zonas transparentes blancas y calidad a elegir. Gratis, sin subir archivos ni cuenta. Pasos y respuestas.",
+  "description": "Convierte PNG en archivos JPG más pequeños en tu equipo. Elige la calidad; las zonas transparentes se vuelven blancas. Gratis, sin subir archivos ni cuenta.",
   "h1": "Convertir PNG a JPG",
-  "lead": "Crea un JPG menor desde una captura, escaneo o foto PNG.",
+  "lead": "Crea un JPG más pequeño a partir de una captura, un escaneo o una foto PNG.",
   "app": "image",
   "why": {
     "h2": "Por qué convertir PNG a JPG",
-    "text": "PNG conserva cada píxel exactamente, haciendo grandes las fotos y escaneos. JPG comprime mucho más las fotos y algunos formularios y páginas de subida solo lo aceptan. Conserva PNG para capturas con texto, logotipos y cualquier imagen con zonas transparentes."
+    "text": "PNG conserva cada píxel exactamente, lo que genera archivos grandes en fotos y escaneos. JPG comprime mucho más las fotos, y algunos formularios y páginas de subida solo aceptan JPG. Conserva PNG para capturas con texto, logotipos y cualquier imagen con zonas transparentes."
   },
   "steps": [
     {
@@ -15,7 +15,7 @@
     },
     {
       "title": "Guarda como JPEG",
-      "text": "Elige Archivo › Guardar como… y selecciona **Imagen JPEG (.jpg)** en **Tipo**. El cuadro **Calidad** muestra un control de 1 a 100, inicialmente en 90, y el tamaño del archivo resultante. Pulsa **Aceptar** y elige dónde guardarlo."
+      "text": "Elige Archivo › Guardar como… y selecciona **Imagen JPEG (.jpg)** en **Guardar como tipo**. El cuadro **Calidad** muestra un control de 1 a 100, inicialmente en 90, y el tamaño del archivo resultante. Pulsa **Aceptar** y elige dónde guardarlo."
     },
     {
       "title": "Sigue trabajando en el JPG",
@@ -48,18 +48,18 @@
     {
       "h2": "Cuándo conviene PNG",
       "paragraphs": [
-        "Una captura de texto, gráfico o logotipo suele ser menor como PNG que como JPG y sigue perfectamente nítida. Una imagen transparente pierde esa transparencia en JPG. En esos casos conserva PNG o prueba WebP, menor y transparente: consulta [PNG a WebP](convert/png-to-webp)."
+        "Una captura de texto, un gráfico o un logotipo suele ocupar menos como PNG que como JPG y conserva toda su nitidez. Una imagen con fondo transparente pierde esa transparencia en JPG. En esos casos, conserva PNG o prueba WebP, que ocupa menos y conserva la transparencia: consulta [PNG a WebP](convert/png-to-webp)."
       ]
     }
   ],
   "faq": [
     {
       "q": "¿Puedo cambiar el nombre de .png a .jpg?",
-      "a": "Cambiar el nombre no convierte la imagen. GladOffice no guarda una imagen bajo la extensión de otro formato; elige el formato en **Tipo**."
+      "a": "Cambiar el nombre no convierte la imagen. GladOffice no guarda una imagen bajo la extensión de otro formato; elige el formato en **Guardar como tipo**."
     },
     {
       "q": "¿Puedo reducir también las dimensiones en píxeles?",
-      "a": "Sí. Elige Imagen › Tamaño de imagen… antes de guardar y fija ancho y alto nuevos en píxeles o porcentaje. También puedes recortarla."
+      "a": "Sí. Elige Imagen › Tamaño de imagen antes de guardar y fija ancho y alto nuevos en píxeles o porcentaje. También puedes recortarla."
     }
   ],
   "related": [

@@ -1,6 +1,6 @@
 {
   "title": "Soubor MusicXML: co je zač a jak ho otevřít | GladOffice",
-  "description": "MusicXML je společný formát not mezi notačními programy. Zjisti, co obsahuje, otevři ho zdarma v prohlížeči a převeď na MIDI, PDF nebo MP3.",
+  "description": "MusicXML je společný formát not mezi notačními programy. Zjistěte, co obsahuje, otevřete ho zdarma v prohlížeči a převeďte na MIDI, PDF nebo MP3.",
   "h1": "MusicXML",
   "name": "MusicXML (Music Extensible Markup Language)",
   "lead": "MusicXML je formát, kterým si notační programy předávají noty. Popisuje zapsanou partituru: noty, osnovy, tóninu a takt, dynamiku, text a rozložení.",
@@ -107,15 +107,15 @@
   "faq": [
     {
       "q": "Můj soubor MusicXML končí na .xml. Jak ho otevřu?",
-      "a": "Z Domů se běžný soubor `.xml` otevírá v aplikaci Kód a text. V aplikaci Hudba a noty vyber Soubor › Importovat… a zvol soubor; import přijímá `.xml`."
+      "a": "Z Domů se běžný soubor `.xml` otevírá v aplikaci Kód a text. V aplikaci Hudba a noty vyberte Soubor › Importovat… a zvolte soubor; import přijímá `.xml`."
     },
     {
       "q": "Bude partitura vypadat stejně jako v mém notačním programu?",
       "a": "Noty budou stejné, ale stránka ne. GladOffice ignoruje rozložení, zalomení systémů, směry nožiček a klíče ze souboru a partituru rozvrhne sám. Noty pojmenovává podle tóniny, takže enharmonický zápis jako ges v křížkové tónině zobrazí jako fis."
     },
     {
-      "q": "Můžu otevřít soubor MuseScore?",
-      "a": "Zatím ne: otevírání souborů `.mscz` se chystá. Do té doby exportuj z MuseScore MusicXML a otevři ten."
+      "q": "Mohu otevřít soubor MuseScore?",
+      "a": "Zatím ne: otevírání souborů `.mscz` se chystá. Do té doby exportujte z MuseScore MusicXML a otevřete ten."
     }
   ],
   "related": [

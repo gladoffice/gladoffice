@@ -1,8 +1,8 @@
 {
   "title": "Websites und Apps gestalten und HTML exportieren | GladOffice",
-  "description": "Gestalte Websites, Landingpages und App-Bildschirme auf einer Leinwand und exportiere responsives HTML und CSS. Kostenlos im Browser, ohne Upload oder Konto.",
+  "description": "Websites, Landingpages und App-Bildschirme auf einer Leinwand gestalten, responsives HTML und CSS exportieren. Kostenlos im Browser, ohne Upload oder Konto.",
   "h1": "Eine Website oder App gestalten und als HTML exportieren",
-  "lead": "Gestalte Seiten auf einer Leinwand, prüfe sie in Desktop-, Tablet- und Smartphone-Breite und exportiere einen HTML- und CSS-Ordner für einen beliebigen Webhost.",
+  "lead": "Gestalten Sie Seiten auf einer Leinwand, prüfen Sie sie in Desktop-, Tablet- und Smartphone-Breite und exportieren Sie einen HTML- und CSS-Ordner für einen beliebigen Webhost.",
   "fan": [
     "png",
     "glad",
@@ -28,12 +28,12 @@
     {
       "glyph": "monitor-smartphone",
       "title": "Vorschau in jeder Breite",
-      "text": "Die obere Leiste wechselt zwischen An Bildschirm anpassen, Desktop, Laptop, Tablet und Smartphone. Mit einem Griff am Seitenrand ziehst du die Breite von 320 bis 1920 px."
+      "text": "Die obere Leiste wechselt zwischen An Bildschirm anpassen, Desktop, Laptop, Tablet und Smartphone. Mit einem Griff am Seitenrand ziehen Sie die Breite von 320 bis 1920 px."
     },
     {
       "glyph": "layout-grid",
       "title": "Automatisches Layout und Umbruchpunkte",
-      "text": "Gruppen mit automatischem Layout ordnen sich wie im Web neu an. Änderst du ein Element in Tablet- oder Smartphone-Breite, ändert sich nur diese Breite."
+      "text": "Gruppen mit automatischem Layout ordnen sich wie im Web neu an. Ändern Sie ein Element in Tablet- oder Smartphone-Breite, ändert sich nur diese Breite."
     },
     {
       "glyph": "scaling",
@@ -43,12 +43,12 @@
     {
       "glyph": "rows-3",
       "title": "Menüs, die auf Smartphones eingeklappt werden",
-      "text": "**Zu einem Menü zusammenfassen** macht aus einer Linkzeile bei kleinen Breiten eine Menüschaltfläche. **Beim Scrollen fixiert** hält Kopf- oder Fußzeilen an Ort und Stelle."
+      "text": "**Als Menü einklappen** macht aus einer Linkzeile bei kleinen Breiten eine Menüschaltfläche. **Beim Scrollen fixiert** hält Kopf- oder Fußzeilen an Ort und Stelle."
     },
     {
       "glyph": "text-cursor-input",
       "title": "Formularsteuerelemente",
-      "text": "Füge Text-, E-Mail- und Zahleneingaben, Textbereiche, Kontrollkästchen, Optionsfelder, Auswahllisten und Schaltflächen hinzu. Sie werden als echte HTML-Formularelemente mit Beschriftungen exportiert."
+      "text": "Fügen Sie Text-, E-Mail- und Zahleneingaben, Textbereiche, Kontrollkästchen, Optionsfelder, Auswahllisten und Schaltflächen hinzu. Sie werden als echte HTML-Formularelemente mit Beschriftungen exportiert."
     },
     {
       "glyph": "sun-moon",
@@ -68,7 +68,7 @@
     {
       "glyph": "globe",
       "title": "Eingebettete Videos, Karten und Beiträge",
-      "text": "Füge einen Einbettungscode für ein Video, eine Karte oder einen Beitrag ein. Er lädt erst nach Drücken von Vorschau und auf der exportierten Website von seinem Anbieter."
+      "text": "Fügen Sie einen Einbettungscode für ein Video, eine Karte oder einen Beitrag ein. Er lädt erst nach Drücken von Vorschau und auf der exportierten Website von seinem Anbieter."
     }
   ],
   "sections": [
@@ -77,22 +77,22 @@
       "paragraphs": [
         "Der Website-Ordner ist ein ZIP mit `index.html`, weiteren Seiten, gemeinsamem CSS und JavaScript, Design-Tokens sowie den verwendeten Schriften und Bildern. Links zwischen Dateien sind relativ, sodass die Website nach dem Entpacken funktioniert. Eine README beschreibt die Seiten für Entwickler oder KI-Agenten.",
         "Die einzelne HTML-Datei enthält alle Stile, Skripte, Schriften und Bilder in einer Datei. Jede Seite wird zu einem Abschnitt, und Links zwischen Seiten werden zu Links innerhalb der Datei.",
-        "Eine exportierte Seite wird ab der ersten Darstellung durch CSS dimensioniert und springt daher nicht beim Ausführen eines Skripts. Seiten mit automatischem Layout ordnen sich neu an; andere skalieren zum Fenster. Markiere **Exaktes Layout**, um jede Seite pixelgenau zu exportieren."
+        "Eine exportierte Seite wird ab der ersten Darstellung durch CSS dimensioniert und springt daher nicht beim Ausführen eines Skripts. Seiten mit automatischem Layout ordnen sich neu an; andere skalieren zum Fenster. Markieren Sie **Exaktes Layout**, um jede Seite pixelgenau zu exportieren."
       ]
     }
   ],
   "faq": [
     {
       "q": "Senden die Formulare Daten irgendwohin?",
-      "a": "Nein. Formularsteuerelemente werden als echte, ausfüllbare Eingaben exportiert. GladOffice fügt aber weder Übermittlung noch Validierung oder Formularskripte hinzu. Du oder ein Entwickler bindet sie später an."
+      "a": "Nein. Formularsteuerelemente werden als echte, ausfüllbare Eingaben exportiert. GladOffice fügt aber weder Übermittlung noch Validierung oder Formularskripte hinzu. Sie oder ein Entwickler binden sie später an."
     },
     {
       "q": "Kann ich mobile App-Bildschirme gestalten?",
-      "a": "Ja. Beginne mit einer mobilen App-Vorlage. Der Breitenumschalter bietet Kleines Smartphone, Smartphone, Großes Smartphone und Tablet."
+      "a": "Ja. Beginnen Sie mit einer mobilen App-Vorlage. Der Breitenumschalter bietet Kleines Smartphone, Smartphone, Großes Smartphone und Tablet."
     },
     {
       "q": "Kann ich das HTML nach dem Export bearbeiten?",
-      "a": "Ja. Der Export ist gewöhnliches HTML und CSS. Du kannst `.html`-Dateien in der [App Code & Text](apps/text) öffnen."
+      "a": "Ja. Der Export ist gewöhnliches HTML und CSS. Sie können `.html`-Dateien in der [App Code & Text](apps/text) öffnen."
     }
   ],
   "related": [

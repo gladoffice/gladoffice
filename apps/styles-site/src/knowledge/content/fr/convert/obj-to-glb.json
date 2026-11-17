@@ -15,7 +15,7 @@
     },
     {
       "title": "Enregistrez au format GLB",
-      "text": "Choisissez Fichier › Enregistrer sous, sélectionnez **Modèle 3D glTF binaire (.glb)** dans Type, puis l’emplacement."
+      "text": "Choisissez Fichier › Enregistrer sous…, sélectionnez **Modèle 3D glTF binaire (.glb)** dans Type de fichier, puis l’emplacement."
     }
   ],
   "kept": [

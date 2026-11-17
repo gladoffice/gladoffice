@@ -1,8 +1,8 @@
 {
   "title": "M4A kostenlos in MP3 umwandeln, ohne Upload | GladOffice",
-  "description": "Wandle M4A vom iPhone, aus iTunes oder Sprachmemos auf deinem Gerät in MP3 mit 192 kbit/s um. Kostenlos, ohne Upload und Konto. Änderungen und Antworten.",
+  "description": "Wandeln Sie M4A vom iPhone, aus iTunes oder Sprachmemos lokal in MP3 mit 192 kbit/s um. Gratis, ohne Upload oder Konto.",
   "h1": "M4A in MP3 umwandeln",
-  "lead": "Wandle M4A vom iPhone, Aufnahmegerät oder aus einer Musikbibliothek in überall abspielbares MP3 um.",
+  "lead": "Wandeln Sie M4A vom iPhone, Aufnahmegerät oder aus einer Musikbibliothek in überall abspielbares MP3 um.",
   "app": "audio",
   "why": {
     "h2": "Warum M4A in MP3 umwandeln",
@@ -11,15 +11,15 @@
   "steps": [
     {
       "title": "M4A-Datei öffnen",
-      "text": "Klicke hier auf **Audio öffnen**, wähle Datei › Öffnen… und `.m4a`."
+      "text": "Klicken Sie hier auf **Audio öffnen**, wählen Sie Datei › Öffnen… und `.m4a`."
     },
     {
       "title": "Bei Bedarf bearbeiten",
-      "text": "Kürze Anfang und Ende einer Aufnahme oder nutze Effekte › Rauschminderung gegen Hintergrundrauschen."
+      "text": "Kürzen Sie Anfang und Ende einer Aufnahme oder nutzen Sie Effekte › Rauschminderung gegen Hintergrundrauschen."
     },
     {
       "title": "Als MP3 speichern",
-      "text": "Wähle Datei › Speichern unter, unter Dateityp **MP3-Audio (.mp3)** und speichere."
+      "text": "Wählen Sie Datei › Speichern unter…, unter Dateityp **MP3-Audio (.mp3)** und speichern Sie."
     }
   ],
   "kept": [
@@ -59,7 +59,7 @@
   "faq": [
     {
       "q": "Hat MP3 oder M4A die bessere Qualität?",
-      "a": "Bei gleicher Bitrate klingt AAC in M4A meist besser. Die Umwandlung in MP3 verbessert nichts; nutze sie nur, wenn ein Gerät oder eine Website MP3 benötigt."
+      "a": "Bei gleicher Bitrate klingt AAC in M4A meist besser. Die Umwandlung in MP3 verbessert nichts; nutzen Sie sie nur, wenn ein Gerät oder eine Website MP3 benötigt."
     },
     {
       "q": "Welche Bitrate hat MP3?",

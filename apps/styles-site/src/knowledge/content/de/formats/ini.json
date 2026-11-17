@@ -1,6 +1,6 @@
 {
   "title": "INI-Datei: Einstellungen verstehen und bearbeiten | GladOffice",
-  "description": ".ini speichert Programmeinstellungen als Abschnitte und key=value-Zeilen. Bearbeite sie sicher im Browser in UTF-8, UTF-16 oder älteren Windows-Kodierungen.",
+  "description": ".ini speichert Programmeinstellungen als Abschnitte und key=value-Zeilen. Im Browser sicher in UTF-8, UTF-16 oder älteren Windows-Codierungen bearbeiten.",
   "h1": "INI",
   "name": "Initialisierungsdatei",
   "lead": "Eine INI-Datei speichert Einstellungen als reinen Text: Abschnitte in eckigen Klammern, gefolgt von `name=value`-Zeilen. Windows-Programme und viele Spiele verwenden sie.",
@@ -34,10 +34,10 @@
       "h2": "Was Code & Text mit einer INI-Datei macht",
       "list": [
         {
-          "text": "Öffnet sie als reinen Text ohne Syntaxfarben, damit du einen Wert ändern und speichern kannst."
+          "text": "Öffnet sie als reinen Text ohne Syntaxfarben, damit Sie einen Wert ändern und speichern können."
         },
         {
-          "text": "Liest UTF-8, UTF-16 mit oder ohne Byte-Reihenfolgemarkierung und ältere Kodierungen wie Windows-1252 oder GBK."
+          "text": "Liest UTF-8, UTF-16 mit oder ohne Byte-Reihenfolgemarkierung und ältere Codierungen wie Windows-1252 oder GBK."
         },
         {
           "text": "Behält Windows-CRLF-Zeilenenden und speichert eine unveränderte Datei Byte für Byte."
@@ -48,13 +48,13 @@
   "apps": [
     {
       "app": "text",
-      "text": "Öffnet und speichert sie als reinen Text mit erhaltener Kodierung und Zeilenenden."
+      "text": "Öffnet und speichert sie als reinen Text mit erhaltener Codierung und Zeilenenden."
     }
   ],
   "faq": [
     {
-      "q": "Ändert Speichern die Kodierung meiner INI-Datei?",
-      "a": "Eine UTF-16- oder UTF-8-Datei mit Byte-Reihenfolgemarkierung behält ihre Kodierung. Eine Datei in älterer Kodierung wird als UTF-8 gespeichert, sofern du nicht unter Mit Kodierung speichern ihre Kodierung wählst. Das ist für ältere Programme wichtig, die nur diese Kodierung lesen."
+      "q": "Ändert Speichern die Codierung meiner INI-Datei?",
+      "a": "Eine UTF-16- oder UTF-8-Datei mit Byte-Reihenfolgemarkierung behält ihre Codierung. Eine Datei in älterer Codierung wird als UTF-8 gespeichert, sofern Sie nicht unter Mit Codierung speichern ihre Codierung wählen. Das ist für ältere Programme wichtig, die nur diese Codierung lesen."
     },
     {
       "q": "Kann ich eine INI-Datei in JSON oder YAML umwandeln?",

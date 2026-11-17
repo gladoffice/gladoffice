@@ -1,21 +1,21 @@
 {
   "title": "VCF kostenlos in CSV umwandeln, Kontakte als Tabelle | GladOffice",
-  "description": "Exportiere vCard als CSV: Name, Organisation, Beruf, Telefonnummern, E-Mails, Adressen, Geburtstag und Notiz. Eine Zeile je Kontakt, kostenlos im Browser.",
+  "description": "Exportieren Sie vCard als CSV: Name, Organisation, Beruf, Telefonnummern, E-Mails, Adressen, Geburtstag und Notiz. Eine Zeile je Kontakt, gratis im Browser.",
   "h1": "VCF in CSV umwandeln",
-  "lead": "Wandle eine vCard-Datei von einem Telefon oder Adressbuch in eine Tabelle mit einer Zeile pro Kontakt um.",
+  "lead": "Wandeln Sie eine vCard-Datei von einem Telefon oder Adressbuch in eine Tabelle mit einer Zeile pro Kontakt um.",
   "app": "calendar",
   "why": {
     "h2": "Warum VCF in CSV umwandeln?",
-    "text": "Eine VCF-Datei ist für Telefone und Kontaktprogramme gedacht. CSV öffnet sich in jeder Tabellenkalkulation, in der du eine Kontaktliste bereinigen, sortieren, zusammenführen oder für einen Serienversand nutzen kannst."
+    "text": "Eine VCF-Datei ist für Telefone und Kontaktprogramme gedacht. CSV öffnet sich in jeder Tabellenkalkulation, in der Sie eine Kontaktliste bereinigen, sortieren, zusammenführen oder für einen Serienversand nutzen können."
   },
   "steps": [
     {
-      "title": "Deine VCF öffnen",
-      "text": "Drücke auf dieser Seite **Kalender & Kontakte öffnen** und wähle die `.vcf`-Datei. Jede Karte erscheint in einer Liste; wähle eine aus, um ihre Details zu prüfen."
+      "title": "Ihre VCF öffnen",
+      "text": "Drücken Sie auf dieser Seite **Kalender & Kontakte öffnen** und wählen Sie die `.vcf`-Datei. Jede Karte erscheint in einer Liste; wählen Sie eine aus, um ihre Details zu prüfen."
     },
     {
       "title": "Als CSV speichern",
-      "text": "Wähle Datei › Speichern unter, **CSV, kommagetrennte Werte (.csv)** und den Speicherort."
+      "text": "Wählen Sie Datei › Speichern unter…, **CSV, kommagetrennte Werte (.csv)** und den Speicherort."
     }
   ],
   "kept": [
@@ -52,7 +52,7 @@
   "faq": [
     {
       "q": "Kann ich diese CSV in Gmail- oder Outlook-Kontakte importieren?",
-      "a": "Die Spalten sind GladOffice-eigen und entsprechen nicht dem Importlayout dieser Dienste; Telefonnummern und E-Mails teilen sich außerdem jeweils eine Zelle. Importiere zum Übertragen von Kontakten zwischen Programmen die VCF-Datei selbst, die diese lesen können."
+      "a": "Die Spalten sind GladOffice-eigen und entsprechen nicht dem Importlayout dieser Dienste; Telefonnummern und E-Mails teilen sich außerdem jeweils eine Zelle. Importieren Sie zum Übertragen von Kontakten zwischen Programmen die VCF-Datei selbst, die diese lesen können."
     },
     {
       "q": "Welche vCard-Versionen kann ich umwandeln?",

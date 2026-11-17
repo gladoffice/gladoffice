@@ -1,11 +1,11 @@
 {
-  "title": "免费将PowerPoint转为Word讲义，无需上传 | GladOffice",
+  "title": "免费将PowerPoint转Word讲义，无需上传 | GladOffice",
   "description": "在浏览器中将PPTX幻灯片导出为Word文档，每张幻灯片图像旁附演讲者备注。免费，无需上传。了解讲义包含和不包含的内容。",
-  "h1": "将PPTX转为Word讲义",
+  "h1": "将PPTX转Word讲义",
   "lead": "把幻灯片制成Word文档：以表格呈现每张幻灯片图像，旁边是演讲者备注。",
   "app": "slides",
   "why": {
-    "h2": "为什么要将PowerPoint转为Word",
+    "h2": "为什么要将PowerPoint转Word",
     "text": "讲义便于听众跟随演讲并记录笔记，Word文件也易于打印、批注或发送。演讲者还可以将备注放在每张幻灯片旁，用于排练。"
   },
   "steps": [
@@ -14,8 +14,8 @@
       "text": "点击本页的**打开幻灯片**，然后选择文件 › 打开…并选取`.pptx`文件，或将文件拖入窗口。"
     },
     {
-      "title": "选择讲义（Word）",
-      "text": "选择文件 › 导出设计，或点击右上角的**导出**，再选择**讲义（Word）**。"
+      "title": "选择讲义(Word)",
+      "text": "选择文件 › 导出设计，或点击右上角的**导出**，再选择**讲义(Word)**。"
     },
     {
       "title": "导出",
@@ -54,7 +54,7 @@
     {
       "h2": "讲义与可编辑文本",
       "paragraphs": [
-        "此导出生成的讲义类似PowerPoint的“在Microsoft Word中创建讲义”：内容是幻灯片图像，而非可编辑的幻灯片文本。若要提供可修改的文件，可将幻灯片导出为[PDF](convert/pptx-to-pdf)，再在[PDF应用](apps/pdf)中将PDF转为Word，或将文字保留在幻灯片本身中。",
+        "此导出生成的讲义类似PowerPoint的“在Microsoft Word中创建讲义”：内容是幻灯片图像，而非可编辑的幻灯片文本。若要提供可修改的文件，可将幻灯片导出为[PDF](convert/pptx-to-pdf)，再在[PDF应用](apps/pdf)中将PDF转Word，或将文字保留在幻灯片本身中。",
         "若要在一张纸上打印多张幻灯片的讲义，使用文件 › 打印…，选择讲义并设置每张纸1、2、3、4、6或9张幻灯片。"
       ]
     }

@@ -35,7 +35,7 @@
     {
       "glyph": "combine",
       "title": "結合と分割",
-      "text": "**ファイルを結合**はPDF、画像（HEIC、AVIF、TIFF、PSDを含む）、Word、Excel、PowerPoint、HTML、Markdownを指定順に1つのPDFにします。**分割**はPDFを複数ファイルに分け、**抽出**は選択ページを新しいPDFに保存します。"
+      "text": "**ファイル結合**はPDF、画像（HEIC、AVIF、TIFF、PSDを含む）、Word、Excel、PowerPoint、HTML、Markdownを指定順に1つのPDFにします。**分割**はPDFを複数ファイルに分け、**抽出**は選択ページを新しいPDFに保存します。"
     },
     {
       "glyph": "layout-grid",

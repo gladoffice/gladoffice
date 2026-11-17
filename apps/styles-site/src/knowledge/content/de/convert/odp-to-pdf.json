@@ -1,8 +1,8 @@
 {
   "title": "ODP kostenlos ohne LibreOffice in PDF umwandeln | GladOffice",
-  "description": "Wandle OpenDocument-ODP im Browser in PDF um, ohne LibreOffice zu installieren. Kostenlos, ohne Upload und Konto. Eine PDF-Seite pro Folie.",
+  "description": "Wandeln Sie OpenDocument-ODP im Browser in PDF um, ohne LibreOffice zu installieren. Gratis, ohne Upload oder Konto. Eine PDF-Seite pro Folie.",
   "h1": "ODP in PDF umwandeln",
-  "lead": "Erstelle ohne Installation ein PDF aus einer LibreOffice-Impress-Präsentation.",
+  "lead": "Erstellen Sie ohne Installation ein PDF aus einer LibreOffice-Impress-Präsentation.",
   "app": "slides",
   "why": {
     "h2": "Warum ODP in PDF umwandeln",
@@ -11,15 +11,15 @@
   "steps": [
     {
       "title": "ODP öffnen",
-      "text": "Klicke hier auf **Präsentation öffnen**, wähle Datei › Öffnen und `.odp`. Der Office-Konverter macht daraus eine im Editor darstellbare Präsentation. Beim ersten Mal lädt er etwa 35 MB herunter."
+      "text": "Klicken Sie hier auf **Präsentation öffnen**, wählen Sie Datei › Öffnen… und `.odp`. Der Office-Konverter macht daraus eine im Editor darstellbare Präsentation. Beim ersten Mal lädt er etwa 35 MB herunter."
     },
     {
       "title": "Als PDF exportieren",
-      "text": "Wähle Datei › Design exportieren, **PDF**, bei Bedarf die Qualität und **Exportieren**."
+      "text": "Wählen Sie Datei › Design exportieren, **PDF**, bei Bedarf die Qualität und **Exportieren**."
     },
     {
       "title": "PDF speichern",
-      "text": "Wähle den Speicherort."
+      "text": "Wählen Sie den Speicherort."
     }
   ],
   "kept": [
@@ -46,7 +46,7 @@
   ],
   "sections": [
     {
-      "h2": "Wenn du LibreOffice hast",
+      "h2": "Wenn Sie LibreOffice haben",
       "paragraphs": [
         "LibreOffice Impress exportiert selbst über Datei › Als PDF exportieren und liest sein eigenes Format am besten. GladOffice hilft ohne Installationsmöglichkeit oder auf Computern, die nur einen Browser haben."
       ]
@@ -55,7 +55,7 @@
   "faq": [
     {
       "q": "Kann ich ODP vor dem Export bearbeiten?",
-      "a": "Ja. Es öffnet im Editor. Kann der Konverter auf deinem Gerät ODP schreiben, erhält Speichern das Format `.odp`."
+      "a": "Ja. Es öffnet im Editor. Kann der Konverter auf Ihrem Gerät ODP schreiben, erhält Speichern das Format `.odp`."
     },
     {
       "q": "Warum scheitert das Öffnen mit einer Konvertermeldung?",

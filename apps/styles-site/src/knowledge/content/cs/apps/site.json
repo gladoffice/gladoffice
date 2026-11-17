@@ -1,8 +1,8 @@
 {
   "title": "Návrhy webů a aplikací zdarma, export HTML | GladOffice",
-  "description": "Navrhuj weby, vstupní stránky a obrazovky mobilních aplikací na plátně a exportuj responzivní HTML a CSS. Zdarma v prohlížeči, bez nahrávání a účtu.",
-  "h1": "Navrhni web nebo aplikaci a exportuj HTML",
-  "lead": "Rozvrhni stránky na plátně, zkontroluj je v šířkách počítače, tabletu a telefonu a exportuj složku HTML a CSS, kterou můžeš umístit na libovolný hosting.",
+  "description": "Navrhujte weby, vstupní stránky a obrazovky mobilních aplikací na plátně a exportujte responzivní HTML a CSS. Zdarma v prohlížeči, bez nahrávání a účtu.",
+  "h1": "Navrhněte web nebo aplikaci a exportujte HTML",
+  "lead": "Rozvrhněte stránky na plátně, zkontrolujte je v šířkách počítače, tabletu a telefonu a exportujte složku HTML a CSS, kterou můžete umístit na libovolný hosting.",
   "fan": [
     "png",
     "glad",
@@ -33,22 +33,22 @@
     {
       "glyph": "layout-grid",
       "title": "Automatické rozložení a body zlomu",
-      "text": "Skupiny s automatickým rozložením se přeskupují jako na webu. Změň prvek v šířce tabletu nebo telefonu a změní se jen tato šířka."
+      "text": "Skupiny s automatickým rozložením se přeskupují jako na webu. Změňte prvek v šířce tabletu nebo telefonu a změní se jen tato šířka."
     },
     {
       "glyph": "scaling",
-      "title": "Vytvoř responzivní stránku",
+      "title": "Vytvořte responzivní stránku",
       "text": "Jediný příkaz převede pevnou stránku na automatické rozložení. Pokud převod není možný bez posunutí návrhu, stránka zůstane původní a hlášení to oznámí."
     },
     {
       "glyph": "rows-3",
       "title": "Nabídky, které se na telefonu sbalí",
-      "text": "**Sbalit do nabídky** změní při malé šířce řadu odkazů na tlačítko nabídky a **Pevné při posouvání** udrží záhlaví či zápatí na místě."
+      "text": "**Sbalit do nabídky** změní při malé šířce řadu odkazů na tlačítko nabídky a **Pevná poloha při posouvání** udrží záhlaví či zápatí na místě."
     },
     {
       "glyph": "text-cursor-input",
       "title": "Ovládací prvky formuláře",
-      "text": "Přidávej pole pro text, e-mail a číslo, víceřádková textová pole, zaškrtávací políčka, přepínače, výběrové seznamy a tlačítka. Exportují se jako skutečné formulářové prvky HTML s popisky."
+      "text": "Přidávejte pole pro text, e-mail a číslo, víceřádková textová pole, zaškrtávací políčka, přepínače, výběrové seznamy a tlačítka. Exportují se jako skutečné formulářové prvky HTML s popisky."
     },
     {
       "glyph": "sun-moon",
@@ -57,7 +57,7 @@
     },
     {
       "glyph": "presentation",
-      "title": "Předveď web tak, jak bude fungovat",
+      "title": "Předveďte web tak, jak bude fungovat",
       "text": "Prezentovat zobrazí exportované stránky na celé obrazovce: posouvají se, přehrávají efekty a sledují odkazy mezi stránkami. Aplikace se prezentuje jako klikací prototyp."
     },
     {
@@ -68,7 +68,7 @@
     {
       "glyph": "globe",
       "title": "Vložená videa, mapy a příspěvky",
-      "text": "Vlož kód pro vložení videa, mapy nebo příspěvku. Obsah se ze svého webu načte až po stisknutí Náhled a v exportovaném webu."
+      "text": "Vložte kód pro vložení videa, mapy nebo příspěvku. Obsah se ze svého webu načte až po stisknutí Náhled a v exportovaném webu."
     }
   ],
   "sections": [
@@ -77,22 +77,22 @@
       "paragraphs": [
         "Složka webu je ZIP s `index.html`, dalšími stránkami, společným CSS a JavaScript, tokeny návrhu a písmy a obrázky použitými ve stránkách. Odkazy mezi soubory jsou relativní, takže web po rozbalení funguje. README popisuje stránky vývojáři nebo agentovi AI.",
         "Jediný soubor HTML obsahuje všechny styly, skripty, písma i obrázky. Každá stránka se stane oddílem a odkazy mezi stránkami odkazy uvnitř souboru.",
-        "Exportovaná stránka má velikost určenou CSS od prvního vykreslení, takže při spuštění skriptu nikdy neposkočí. Stránky s automatickým rozložením se přeskupují; ostatní mění měřítko podle okna. Zaškrtni **Přesné rozložení**, aby se každá stránka exportovala pixel po pixelu."
+        "Exportovaná stránka má velikost určenou CSS od prvního vykreslení, takže při spuštění skriptu nikdy neposkočí. Stránky s automatickým rozložením se přeskupují; ostatní mění měřítko podle okna. Zaškrtněte **Přesné rozvržení**, aby se každá stránka exportovala pixel po pixelu."
       ]
     }
   ],
   "faq": [
     {
       "q": "Odesílají formuláře někam data?",
-      "a": "Ne. Formulářové prvky se exportují jako skutečná vstupní pole, která návštěvník může vyplnit, ale GladOffice nepřidává odesílání, validaci ani formulářový skript. Ty nebo vývojář je připojíte později."
+      "a": "Ne. Formulářové prvky se exportují jako skutečná vstupní pole, která návštěvník může vyplnit, ale GladOffice nepřidává odesílání, validaci ani formulářový skript. Vy nebo vývojář je připojíte později."
     },
     {
       "q": "Mohu navrhovat obrazovky mobilních aplikací?",
-      "a": "Ano. Začni šablonou mobilní aplikace. Přepínač šířky nabízí Malý telefon, Telefon, Velký telefon a Tablet."
+      "a": "Ano. Začněte šablonou mobilní aplikace. Přepínač šířky nabízí Malý telefon, Telefon, Velký telefon a Tablet."
     },
     {
       "q": "Mohu po exportu upravit HTML?",
-      "a": "Ano. Export tvoří běžné HTML a CSS. Soubory `.html` můžeš otevřít v [aplikaci Kód a text](apps/text)."
+      "a": "Ano. Export tvoří běžné HTML a CSS. Soubory `.html` můžete otevřít v [aplikaci Kód a text](apps/text)."
     }
   ],
   "related": [

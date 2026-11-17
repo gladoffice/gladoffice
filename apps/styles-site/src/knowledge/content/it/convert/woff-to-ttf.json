@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Apri il tuo WOFF",
-      "text": "Premi **Apri Font** su questa pagina, poi scegli il file `.woff`. Lo zlib del browser lo decomprime e la vista Informazioni mostra nomi e licenza del font."
+      "text": "Premi **Apri Carattere** su questa pagina, poi scegli il file `.woff`. Lo zlib del browser lo decomprime e la vista Info mostra nomi e licenza del font."
     },
     {
       "title": "Salva come TTF",
-      "text": "Scegli File › Salva con nome e seleziona **Font TrueType (.ttf)** oppure **Font OpenType (.otf)** quando è l'unica scelta, per un font con contorni CFF."
+      "text": "Scegli File › Salva con nome e seleziona **Carattere TrueType (.ttf)** oppure **Carattere OpenType (.otf)** quando è l'unica scelta, per un font con contorni CFF."
     },
     {
       "title": "Salva il file",
@@ -54,7 +54,7 @@
   "faq": [
     {
       "q": "Perché il mio WOFF non si apre?",
-      "a": "Se una tabella non si decomprime nella dimensione dichiarata dal WOFF, l'app segnala \"Il font è danneggiato e non può essere letto.\""
+      "a": "Se una tabella non si decomprime nella dimensione dichiarata dal WOFF, l'app segnala \"Il carattere è danneggiato e non può essere letto.\""
     }
   ]
 }

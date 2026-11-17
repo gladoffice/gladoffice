@@ -10,16 +10,16 @@
   },
   "steps": [
     {
-      "title": "Buka berkas TOML kamu",
-      "text": "Tekan **Buka Kode & Teks** di halaman ini, lalu pilih Berkas › Buka… dan pilih berkas `.toml`, atau jatuhkan ke jendela."
+      "title": "Buka berkas TOML Anda",
+      "text": "Tekan **Buka Kode & Teks** di halaman ini, lalu pilih File › Buka… dan pilih berkas `.toml`, atau jatuhkan ke jendela."
     },
     {
       "title": "Simpan sebagai JSON",
-      "text": "Pilih Berkas › Simpan Sebagai…, lalu **JSON (.json)** dalam daftar Simpan sebagai tipe."
+      "text": "Pilih File › Simpan Sebagai…, lalu **JSON (.json)** dalam daftar Simpan sebagai jenis."
     },
     {
       "title": "Pilih lokasi penyimpanan",
-      "text": "JSON ditulis sebagai berkas baru; tab tetap pada TOML kamu."
+      "text": "JSON ditulis sebagai berkas baru; tab tetap pada TOML Anda."
     }
   ],
   "kept": [

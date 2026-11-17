@@ -1,6 +1,6 @@
 {
   "title": "WOFF2-Datei: komprimierte Webschrift öffnen | GladOffice",
-  "description": "WOFF2 ist eine mit Brotli komprimierte TrueType- oder OpenType-Webschrift, die Browser besonders schnell laden. Öffne sie kostenlos und wandle sie in TTF um.",
+  "description": "WOFF2 ist eine mit Brotli komprimierte TrueType- oder OpenType-Webschrift, die Browser besonders schnell laden. Kostenlos öffnen und in TTF umwandeln.",
   "h1": "WOFF2",
   "name": "Web Open Font Format 2.0",
   "lead": "Eine WOFF2-Datei ist eine für das Web mit Brotli komprimierte TrueType- oder OpenType-Schrift. Die meisten Websites liefern heute dieses Format aus.",
@@ -31,20 +31,20 @@
       "h2": "Was ist eine WOFF2-Datei?",
       "paragraphs": [
         "WOFF2 enthält dieselbe Schrift wie TTF oder OTF, jedoch stärker komprimiert als WOFF. Alle Tabellen werden in einem Brotli-Datenstrom zusammengefasst. Die Konturtabellen `glyf` und `loca` werden vor der Komprimierung meist in eine kompakte Form umgeschrieben. Ein Browser macht beide Schritte rückgängig und erhält eine funktionsfähige Schrift zurück.",
-        "Jeder aktuelle Browser liest WOFF2. Betriebssysteme installieren es nicht. Um eine WOFF2-Schrift in einem Desktopprogramm zu nutzen, wandelst du sie daher zurück in TTF oder OTF um."
+        "Jeder aktuelle Browser liest WOFF2. Betriebssysteme installieren es nicht. Um eine WOFF2-Schrift in einem Desktopprogramm zu nutzen, wandeln Sie sie daher zurück in TTF oder OTF um."
       ]
     },
     {
       "h2": "Wie GladOffice WOFF2 liest und schreibt",
       "list": [
         {
-          "text": "Zum Lesen nutzt GladOffice seinen eigenen WOFF2-Decoder, der die transformierten Tabellen `glyf` und `loca` rekonstruiert. Er wird mit der ersten WOFF2-Datei geladen, die du öffnest."
+          "text": "Zum Lesen nutzt GladOffice seinen eigenen WOFF2-Decoder, der die transformierten Tabellen `glyf` und `loca` rekonstruiert. Er wird mit der ersten WOFF2-Datei geladen, die Sie öffnen."
         },
         {
           "text": "Eine WOFF2-Datei mit der optionalen `hmtx`-Transformation oder einer Schriftsammlung kann nicht geöffnet werden."
         },
         {
-          "text": "Zum Schreiben nutzt GladOffice seinen eigenen WOFF2-Schreiber und Brotli-Kompressor. Diese werden erst beim Speichern unter WOFF2 geladen. Alle Tabellen werden ohne Transformation gespeichert. Die Dateien sind daher gültig, aber größer als die des Encoders von Google."
+          "text": "Zum Schreiben nutzt GladOffice seinen eigenen WOFF2-Schreiber und Brotli-Kompressor. Diese werden erst beim Speichern unter… WOFF2 geladen. Alle Tabellen werden ohne Transformation gespeichert. Die Dateien sind daher gültig, aber größer als die des Encoders von Google."
         }
       ]
     }

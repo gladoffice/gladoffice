@@ -24,11 +24,11 @@
     {
       "glyph": "book-open",
       "title": "Pasa las páginas a tu manera",
-      "text": "Páginas o desplazamiento continuo. Avanza con los botones, las flechas, Page Up y Page Down, o deslizando en un móvil o tableta."
+      "text": "Páginas o desplazamiento continuo. Avanza con los botones, las flechas, Re Pág y Av Pág, o deslizando en un móvil o tableta."
     },
     {
       "glyph": "map-pin",
-      "title": "Sabe dónde vas",
+      "title": "Sigue tu progreso",
       "text": "Un control deslizante muestra el capítulo y tu progreso; arrástralo para saltar. El libro vuelve a abrirse donde lo dejaste."
     },
     {

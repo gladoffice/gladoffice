@@ -10,8 +10,8 @@
   },
   "steps": [
     {
-      "title": "Ouvrez Combiner des fichiers",
-      "text": "Appuyez sur **Ouvrir PDF** sur cette page, puis choisissez Accueil › Combiner des fichiers. La boîte Combiner des fichiers en PDF s’ouvre. Retirez le PDF ouvert de la liste si vous ne le voulez pas dans le nouveau fichier."
+      "title": "Ouvrez Combiner",
+      "text": "Appuyez sur **Ouvrir PDF** sur cette page, puis choisissez Accueil › Combiner. La boîte Combiner des fichiers en un PDF s’ouvre. Retirez le PDF ouvert de la liste si vous ne le voulez pas dans le nouveau fichier."
     },
     {
       "title": "Ajoutez les PNG",
@@ -19,11 +19,11 @@
     },
     {
       "title": "Choisissez le format de page",
-      "text": "Sous Images, choisissez **Adapter à l’image**, **A4** ou **Lettre US**, puis une marge pour A4 et Lettre US."
+      "text": "Sous Images, choisissez **Adapter à l’image**, **A4** ou **Lettre**, puis une marge pour A4 et Lettre US."
     },
     {
       "title": "Créez et enregistrez",
-      "text": "Appuyez sur **Créer un PDF**. Le PDF s’ouvre dans un nouvel onglet ; choisissez Fichier › Enregistrer."
+      "text": "Appuyez sur **Créer le PDF**. Le PDF s’ouvre dans un nouvel onglet ; choisissez Fichier › Enregistrer."
     }
   ],
   "kept": [
@@ -42,7 +42,7 @@
       "text": "Avec **Adapter à l’image**, la taille de page se calcule à 96 pixels par pouce. Une résolution enregistrée dans le PNG n’est pas lue."
     },
     {
-      "text": "Avec **A4** ou **Lettre US**, une image large reçoit une page paysage et s’ajuste à l’intérieur de la marge."
+      "text": "Avec **A4** ou **Lettre**, une image large reçoit une page paysage et s’ajuste à l’intérieur de la marge."
     },
     {
       "text": "Un PDF de grandes images sans perte peut être volumineux. Accueil › Compresser rééchantillonne à 300, 150 ou 96 dpi pour réduire le fichier."

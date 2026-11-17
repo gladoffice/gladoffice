@@ -31,14 +31,14 @@
       "h2": "Apa itu berkas XLSM",
       "paragraphs": [
         "Excel 2007 membagi buku kerja menjadi dua jenis. Berkas [XLSX](formats/xlsx) tidak pernah memuat makro, sehingga aman dibuka. Berkas XLSM memuat proyek VBA, disimpan sebagai bagian biner `xl/vbaProject.bin`, di samping lembar dan gaya biasa.",
-        "Karena makro bisa menjalankan kode di komputer, Excel membuka berkas XLSM dengan makro dinonaktifkan sampai kamu mengizinkannya, dan banyak sistem surel memblokirnya."
+        "Karena makro bisa menjalankan kode di komputer, Excel membuka berkas XLSM dengan makro dinonaktifkan sampai Anda mengizinkannya, dan banyak sistem surel memblokirnya."
       ]
     },
     {
       "h2": "Cara GladOffice menangani XLSM",
       "paragraphs": [
-        "Aplikasi Spreadsheet membuka berkas `.xlsm` dan menyimpannya sebagai `.xlsm`. Proyek makro dipertahankan persis apa adanya, sehingga makro tetap berfungsi ketika kamu membuka berkas di Excel lagi. GladOffice tidak pernah menjalankannya.",
-        "Berkas › Simpan Sebagai… menawarkan `.xlsm`, JSON untuk lembar aktif, serta `.xls` atau `.ods` melalui konverter dokumen. Menyimpan `.xlsm` sebagai `.xlsx` belum tersedia saat ini."
+        "Aplikasi Spreadsheet membuka berkas `.xlsm` dan menyimpannya sebagai `.xlsm`. Proyek makro dipertahankan persis apa adanya, sehingga makro tetap berfungsi ketika Anda membuka berkas di Excel lagi. GladOffice tidak pernah menjalankannya.",
+        "File › Simpan Sebagai… menawarkan `.xlsm`, JSON untuk lembar aktif, serta `.xls` atau `.ods` melalui konverter dokumen. Menyimpan `.xlsm` sebagai `.xlsx` belum tersedia saat ini."
       ]
     },
     {

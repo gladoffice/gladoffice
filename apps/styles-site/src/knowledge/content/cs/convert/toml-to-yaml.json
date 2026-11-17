@@ -1,8 +1,8 @@
 {
   "title": "TOML do YAML zdarma v prohlížeči, bez nahrávání | GladOffice",
-  "description": "Převeď konfiguraci TOML na YAML se stejnými tabulkami, poli a hodnotami. Zdarma v prohlížeči, bez nahrávání. Co se stane s daty, komentáři a čísly.",
+  "description": "Převeďte konfiguraci TOML na YAML se stejnými tabulkami, poli a hodnotami. Zdarma v prohlížeči, bez nahrávání. Co se stane s daty, komentáři a čísly.",
   "h1": "Převod TOML na YAML",
-  "lead": "Převeď soubor TOML na YAML pro nástroj, který čte nastavení YAML. Tabulky se změní na vnořené mapy.",
+  "lead": "Převeďte soubor TOML na YAML pro nástroj, který čte nastavení YAML. Tabulky se změní na vnořené mapy.",
   "app": "text",
   "why": {
     "h2": "Proč převádět TOML na YAML",
@@ -10,16 +10,16 @@
   },
   "steps": [
     {
-      "title": "Otevři soubor TOML",
-      "text": "Na této stránce stiskni **Otevřít Kód a text**, zvol Soubor › Otevřít… a vyber soubor `.toml`, nebo ho přetáhni do okna."
+      "title": "Otevřete soubor TOML",
+      "text": "Na této stránce stiskněte **Otevřít Kód a text**, zvolte Soubor › Otevřít… a vyberte soubor `.toml`, nebo ho přetáhněte do okna."
     },
     {
-      "title": "Ulož jako YAML",
-      "text": "Zvol Soubor › Uložit jako… a v seznamu Uložit jako typ vyber **YAML (.yaml)**."
+      "title": "Uložte jako YAML",
+      "text": "Zvolte Soubor › Uložit jako… a v seznamu Uložit jako typ vyberte **YAML (.yaml)**."
     },
     {
-      "title": "Vyber místo uložení",
-      "text": "YAML se zapíše jako nový soubor; karta zůstane na tvém TOML."
+      "title": "Vyberte místo uložení",
+      "text": "YAML se zapíše jako nový soubor; karta zůstane na vašem TOML."
     }
   ],
   "kept": [
@@ -54,8 +54,8 @@
     {
       "h2": "Když se nic nezapíše",
       "paragraphs": [
-        "Soubor TOML, který nelze syntakticky zpracovat, se nepřevede. Stavový řádek zobrazí `Neuloženo jako YAML:` a zprávu parseru s řádkem, abys mohl soubor opravit.",
-        "Za takovou chybu se považují celá čísla nad přibližně 9 biliard (2^53), protože je nelze přesně uchovat. Nejprve takovou hodnotu uzavři do uvozovek jako text."
+        "Soubor TOML, který nelze syntakticky zpracovat, se nepřevede. Stavový řádek zobrazí `Neuloženo jako YAML:` a zprávu parseru s řádkem, abyste mohli soubor opravit.",
+        "Za takovou chybu se považují celá čísla nad přibližně 9 biliard (2^53), protože je nelze přesně uchovat. Nejprve takovou hodnotu uzavřete do uvozovek jako text."
       ]
     }
   ],

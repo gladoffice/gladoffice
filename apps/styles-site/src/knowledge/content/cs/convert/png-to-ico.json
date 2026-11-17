@@ -1,8 +1,8 @@
 {
   "title": "PNG do ICO zdarma, favicon v prohlížeči | GladOffice",
-  "description": "Vytvoř z PNG ikonu Windows nebo favicon (ICO) na svém zařízení, s velikostmi 16, 32, 48 a 256 px a průhledností. Zdarma, bez nahrávání a účtu.",
+  "description": "Vytvořte z PNG ikonu Windows nebo favicon (ICO) na svém zařízení, s velikostmi 16, 32, 48 a 256 px a průhledností. Zdarma, bez nahrávání a účtu.",
   "h1": "Převod PNG na ICO",
-  "lead": "Převeď logo nebo obrázek na soubor `.ico` pro favicon webu nebo ikonu Windows.",
+  "lead": "Převeďte logo nebo obrázek na soubor `.ico` pro favicon webu nebo ikonu Windows.",
   "app": "image",
   "why": {
     "h2": "Proč převádět PNG na ICO",
@@ -10,16 +10,16 @@
   },
   "steps": [
     {
-      "title": "Otevři PNG",
-      "text": "Na této stránce stiskni **Otevřít Obrázek**, zvol Soubor › Otevřít… a vyber soubor `.png`."
+      "title": "Otevřete PNG",
+      "text": "Na této stránce stiskněte **Otevřít Obrázek**, zvolte Soubor › Otevřít… a vyberte soubor `.png`."
     },
     {
-      "title": "Pokud chceš, udělej z něj čtverec",
-      "text": "Ikona je čtvercová. Nástrojem Ořez s **Poměrem stran** 1:1 vyber požadovanou část; jinak se do čtverce vejde celý obrázek."
+      "title": "Pokud chcete, udělejte z něj čtverec",
+      "text": "Ikona je čtvercová. Nástrojem Ořez s **Poměrem stran** 1:1 vyberte požadovanou část; jinak se do čtverce vejde celý obrázek."
     },
     {
-      "title": "Ulož jako ICO",
-      "text": "Zvol Soubor › Uložit jako…, v poli **Uložit jako typ** vyber **Ikona Windows (.ico)** a zvol místo uložení."
+      "title": "Uložte jako ICO",
+      "text": "Zvolte Soubor › Uložit jako…, v poli **Uložit jako typ** vyberte **Ikona Windows (.ico)** a zvolte místo uložení."
     }
   ],
   "kept": [
@@ -33,7 +33,7 @@
       "text": "Poměr stran obrázku: přizpůsobí se každému čtverci, nikdy se nenatáhne."
     },
     {
-      "text": "Tvé úpravy se všemi viditelnými vrstvami sloučenými do ikony."
+      "text": "Vaše úpravy se všemi viditelnými vrstvami sloučenými do ikony."
     }
   ],
   "changes": [
@@ -47,14 +47,14 @@
       "text": "Obrázek menší než 256 px se pro velikost 256 px zvětší a bude v ní měkký."
     },
     {
-      "text": "Velikosti jsou pevné: nemůžeš přidat 24, 64 nebo 128 px ani některou velikost vynechat."
+      "text": "Velikosti jsou pevné: nemůžete přidat 24, 64 nebo 128 px ani některou velikost vynechat."
     }
   ],
   "sections": [
     {
       "h2": "Použití ICO jako faviconu",
       "paragraphs": [
-        "Pojmenuj soubor `favicon.ico` a umísti ho do kořenové složky webu nebo na něj odkaž ze stránek odkazem s `rel` nastaveným na `icon`. Současné prohlížeče přijímají jako favicon také PNG, ale řada nástrojů stále hledá nejprve `favicon.ico`."
+        "Pojmenujte soubor `favicon.ico` a umístěte ho do kořenové složky webu nebo na něj odkažte ze stránek odkazem s `rel` nastaveným na `icon`. Současné prohlížeče přijímají jako favicon také PNG, ale řada nástrojů stále hledá nejprve `favicon.ico`."
       ]
     }
   ],
@@ -64,8 +64,8 @@
       "a": "Obrázky uvnitř ICO jsou uložené jako PNG, což čtou Windows Vista a novější. Windows XP a starší programy, které čtou jen bitmapové ikony, ho nemusí zobrazit."
     },
     {
-      "q": "Můžu ICO znovu otevřít a upravit?",
-      "a": "Ano. Aplikace Obrázek otevře ICO jako jediný obrázek ve velikosti vybrané prohlížečem. Pro úpravy si ponech PNG a vytvoř z něj nové ICO, abys začínal s větším obrázkem."
+      "q": "Mohu ICO znovu otevřít a upravit?",
+      "a": "Ano. Aplikace Obrázek otevře ICO jako jediný obrázek ve velikosti vybrané prohlížečem. Pro úpravy si ponechte PNG a vytvořte z něj nové ICO, abyste začínali s větším obrázkem."
     }
   ],
   "related": [

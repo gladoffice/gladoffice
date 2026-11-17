@@ -1,8 +1,8 @@
 {
   "title": "PSD kostenlos ohne Photoshop in PNG umwandeln | GladOffice",
-  "description": "Wandle Photoshop-PSD auf deinem Gerät ohne Photoshop in PNG um. Ebenen, Masken und Mischmodi zusammengefügt, Transparenz erhalten. Kostenlos, ohne Konto.",
+  "description": "Wandeln Sie Photoshop-PSD lokal ohne Photoshop in PNG um. Ebenen, Masken und Mischmodi zusammengefügt, Transparenz erhalten. Kostenlos, ohne Konto.",
   "h1": "PSD in PNG umwandeln",
-  "lead": "Erstelle ohne Photoshop eine PNG aus einer Photoshop-Datei. Die App Bild öffnet die PSD mit ihren Ebenen und speichert das Bild als PNG.",
+  "lead": "Erstellen Sie ohne Photoshop eine PNG aus einer Photoshop-Datei. Die App Bild öffnet die PSD mit ihren Ebenen und speichert das Bild als PNG.",
   "app": "image",
   "why": {
     "h2": "Warum PSD in PNG umwandeln?",
@@ -11,15 +11,15 @@
   "steps": [
     {
       "title": "Die PSD öffnen",
-      "text": "Drücke auf dieser Seite **Bild öffnen**, wähle Datei › Öffnen… und die `.psd`-Datei. Ihre Ebenen erscheinen mit ihren Namen in der Ebenenliste."
+      "text": "Drücken Sie auf dieser Seite **Bild öffnen**, wählen Sie Datei › Öffnen… und die `.psd`-Datei. Ihre Ebenen erscheinen mit ihren Namen in der Ebenenliste."
     },
     {
       "title": "Sichtbare Inhalte wählen",
-      "text": "Blende Ebenen, die nicht in der PNG erscheinen sollen, mit **Ebene ausblenden** in der Ebenenliste aus. Ausgeblendete Ebenen werden im Bild weggelassen."
+      "text": "Blenden Sie Ebenen, die nicht in der PNG erscheinen sollen, mit **Ebene ausblenden** in der Ebenenliste aus. Ausgeblendete Ebenen werden im Bild weggelassen."
     },
     {
       "title": "Als PNG speichern",
-      "text": "Wähle Datei › Speichern unter…, unter **Dateityp** **PNG-Bild (.png)** und den Speicherort."
+      "text": "Wählen Sie Datei › Speichern unter…, unter **Dateityp** **PNG-Bild (.png)** und den Speicherort."
     }
   ],
   "kept": [
@@ -52,7 +52,7 @@
       "h2": "Ohne Photoshop, in jedem Browser",
       "paragraphs": [
         "GladOffice liest PSD mit seinem eigenen PSD-Modul (ag-psd), das von GladOffices eigener Website bereitgestellt und beim ersten Öffnen einer PSD geladen wird. Es läuft im Hintergrund, sodass eine große Datei einige Sekunden benötigt, ohne die Seite zu blockieren.",
-        "Wenn du GladOffice als App installiert hast, lassen sich PSD-Dateien auch aus dem Dateimanager deines Computers öffnen."
+        "Wenn Sie GladOffice als App installiert haben, lassen sich PSD-Dateien auch aus dem Dateimanager Ihres Computers öffnen."
       ]
     }
   ],

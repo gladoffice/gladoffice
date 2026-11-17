@@ -1,8 +1,8 @@
 {
   "title": "DOCX na ODT zdarma, Word na OpenDocument | GladOffice",
-  "description": "Ulož Word DOCX jako OpenDocument Text pro LibreOffice nebo požadavek ODF. V prohlížeči, bez nahrávání. Zdarma, bez účtu.",
+  "description": "Uložte Word DOCX jako OpenDocument Text pro LibreOffice nebo požadavek ODF. V prohlížeči, bez nahrávání. Zdarma, bez účtu.",
   "h1": "Převod DOCX na ODT",
-  "lead": "Ulož dokument Word v otevřeném formátu OpenDocument. LibreOffice sestavený pro WebAssembly zapíše ODT uvnitř prohlížeče.",
+  "lead": "Uložte dokument Word v otevřeném formátu OpenDocument. LibreOffice sestavený pro WebAssembly zapíše ODT uvnitř prohlížeče.",
   "app": "doc",
   "why": {
     "h2": "Proč převádět DOCX na ODT",
@@ -10,15 +10,15 @@
   },
   "steps": [
     {
-      "title": "Otevři soubor Word",
-      "text": "Stiskni **Otevřít Dokument** na této stránce, zvol Soubor › Otevřít… nebo přetáhni `.docx` do okna."
+      "title": "Otevřete soubor Word",
+      "text": "Stiskněte **Otevřít Dokument** na této stránce, zvolte Soubor › Otevřít… nebo přetáhněte `.docx` do okna."
     },
     {
-      "title": "Ulož jako Text OpenDocument",
-      "text": "Zvol Soubor › Uložit jako…. V **Uložit jako typ** vyber Text OpenDocument (.odt). Dialog uvádí, že tento formát zapisuje konvertor dokumentů."
+      "title": "Uložte jako Text OpenDocument",
+      "text": "Zvolte Soubor › Uložit jako…. V **Uložit jako typ** vyberte Text OpenDocument (.odt). Dialog uvádí, že tento formát zapisuje konvertor dokumentů."
     },
     {
-      "title": "Vyber místo uložení",
+      "title": "Vyberte místo uložení",
       "text": "Poprvé konvertor stáhne asi 35 MB a ukáže průběh. Karta potom upravuje nový `.odt` a Uložit zachovává tento formát."
     }
   ],

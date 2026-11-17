@@ -1,8 +1,8 @@
 {
   "title": "AVIF na PNG zdarma se zachováním průhlednosti | GladOffice",
-  "description": "Převeď AVIF na bezeztrátové PNG na vlastním zařízení a zachovej průhledné pozadí. Zdarma, bez účtu. Podpora prohlížečů, HDR a další změny.",
+  "description": "Převeďte AVIF na bezeztrátové PNG na vlastním zařízení a zachovejte průhledné pozadí. Zdarma, bez účtu. Podpora prohlížečů, HDR a další změny.",
   "h1": "Převod AVIF na PNG",
-  "lead": "Převeď AVIF na PNG, který zachová průhlednost a otevře se téměř všude.",
+  "lead": "Převeďte AVIF na PNG, který zachová průhlednost a otevře se téměř všude.",
   "app": "image",
   "why": {
     "h2": "Proč převádět AVIF na PNG",
@@ -10,12 +10,12 @@
   },
   "steps": [
     {
-      "title": "Otevři soubor AVIF",
-      "text": "Stiskni **Otevřít Obrázek** na této stránce, zvol Soubor › Otevřít… a vyber `.avif`. Průhledné oblasti uvidíš na šachovnici."
+      "title": "Otevřete soubor AVIF",
+      "text": "Stiskněte **Otevřít Obrázek** na této stránce, zvolte Soubor › Otevřít… a vyberte `.avif`. Průhledné oblasti uvidíte na šachovnici."
     },
     {
-      "title": "Ulož jako PNG",
-      "text": "Zvol Soubor › Uložit jako…, v **Uložit jako typ** vyber **Obrázek PNG (.png)** a zvol místo uložení."
+      "title": "Uložte jako PNG",
+      "text": "Zvolte Soubor › Uložit jako…, v **Uložit jako typ** vyberte **Obrázek PNG (.png)** a zvolte místo uložení."
     }
   ],
   "kept": [

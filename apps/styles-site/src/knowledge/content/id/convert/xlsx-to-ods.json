@@ -10,12 +10,12 @@
   },
   "steps": [
     {
-      "title": "Buka buku kerja kamu",
-      "text": "Tekan **Buka Spreadsheet** di halaman ini, lalu pilih Berkas › Buka… atau jatuhkan berkas `.xlsx` ke jendela."
+      "title": "Buka buku kerja Anda",
+      "text": "Tekan **Buka Spreadsheet** di halaman ini, lalu pilih File › Buka… atau jatuhkan berkas `.xlsx` ke jendela."
     },
     {
       "title": "Pilih ODS dalam Simpan Sebagai",
-      "text": "Pilih Berkas › Simpan Sebagai…. Dalam daftar **Simpan sebagai tipe**, pilih Spreadsheet OpenDocument (.ods). Dialog menyatakan bahwa konverter dokumen menulis format ini."
+      "text": "Pilih File › Simpan Sebagai…. Dalam daftar **Simpan sebagai jenis**, pilih Spreadsheet OpenDocument (.ods). Dialog menyatakan bahwa konverter dokumen menulis format ini."
     },
     {
       "title": "Simpan berkas",

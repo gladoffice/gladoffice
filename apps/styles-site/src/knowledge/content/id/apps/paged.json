@@ -17,7 +17,7 @@
     },
     {
       "label": "Dokumen baru",
-      "text": "Tidak ada. Aplikasi DjVu & XPS membuka berkas; tautannya memintamu memilih berkas"
+      "text": "Tidak ada. Aplikasi DjVu & XPS membuka berkas; tautannya meminta Anda memilih berkas"
     }
   ],
   "features": [
@@ -49,12 +49,12 @@
     {
       "glyph": "file-output",
       "title": "Simpan sebagai PDF",
-      "text": "Berkas › Simpan Sebagai › PDF menulis setiap halaman sebagai gambar: XPS pada 150 dpi, DjVu pada resolusinya sendiri hingga 300 dpi. Foto disimpan sebagai JPEG, halaman dua warna seperti teks dan gambar garis sebagai PNG."
+      "text": "File › Simpan Sebagai… › PDF menulis setiap halaman sebagai gambar: XPS pada 150 dpi, DjVu pada resolusinya sendiri hingga 300 dpi. Foto disimpan sebagai JPEG, halaman dua warna seperti teks dan gambar garis sebagai PNG."
     },
     {
       "glyph": "image",
       "title": "Simpan halaman sebagai PNG",
-      "text": "Berkas › Simpan Sebagai › PNG menyimpan halaman saat ini sebagai gambar."
+      "text": "File › Simpan Sebagai… › PNG menyimpan halaman saat ini sebagai gambar."
     }
   ],
   "sections": [
@@ -78,16 +78,16 @@
   ],
   "faq": [
     {
-      "q": "Bisakah aku memilih atau mencari teks dalam PDF hasil simpan?",
-      "a": "Tidak. Lapisan teks tersembunyi DjVu tidak dipindahkan ke gambar halaman; pemberitahuan menjelaskannya saat kamu menyimpan."
+      "q": "Bisakah saya memilih atau mencari teks dalam PDF hasil simpan?",
+      "a": "Tidak. Lapisan teks tersembunyi DjVu tidak dipindahkan ke gambar halaman; pemberitahuan menjelaskannya saat Anda menyimpan."
     },
     {
-      "q": "Mengapa DjVu-ku menyebut halamannya ada di berkas lain?",
-      "a": "Sebagian buku DjVu bersifat \"tidak langsung\": satu berkas indeks kecil merujuk berkas terpisah untuk setiap halaman. Aplikasi hanya membuka DjVu yang memuat halamannya sendiri. Jika kamu memiliki semua berkas, gabungkan dahulu dengan alat DjVu."
+      "q": "Mengapa DjVu saya menyebut halamannya ada di berkas lain?",
+      "a": "Sebagian buku DjVu bersifat \"tidak langsung\": satu berkas indeks kecil merujuk berkas terpisah untuk setiap halaman. Aplikasi hanya membuka DjVu yang memuat halamannya sendiri. Jika Anda memiliki semua berkas, gabungkan dahulu dengan alat DjVu."
     },
     {
       "q": "Apakah tautan dalam dokumen XPS berfungsi?",
-      "a": "Tautan ke alamat web dibuka di tab baru saat kamu mengekliknya. Jenis tautan lain diabaikan."
+      "a": "Tautan ke alamat web dibuka di tab baru saat Anda mengekliknya. Jenis tautan lain diabaikan."
     }
   ],
   "related": [

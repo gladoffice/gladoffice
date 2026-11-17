@@ -34,7 +34,7 @@
       "h2": "STL w GladOffice",
       "paragraphs": [
         "[Aplikacja Model 3D](apps/model) otwiera binarne i tekstowe STL. Pokazuje siatkę w neutralnej szarości oświetlonej z obu stron lub we własnych kolorach, jeśli binarny STL je zawiera, wraz z szerokością, wysokością, głębokością, trójkątami i wierzchołkami.",
-        "Plik › Zapisz jako zapisuje STL, GLB lub OBJ. STL zapisywany przez aplikację jest zawsze binarny. GLB utworzony ze STL otrzymuje prosty szary materiał, w którym był pokazany."
+        "Plik › Zapisz jako… zapisuje STL, GLB lub OBJ. STL zapisywany przez aplikację jest zawsze binarny. GLB utworzony ze STL otrzymuje prosty szary materiał, w którym był pokazany."
       ]
     }
   ],

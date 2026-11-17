@@ -1,8 +1,8 @@
 {
   "title": "Outlook MSG do PDF zdarma, bez Outlooku | GladOffice",
-  "description": "Ulož zprávu Outlook MSG jako PDF bez instalovaného Outlooku: předmět, záhlaví, názvy příloh a text na stránkách A4. Zdarma, bez nahrávání a účtu.",
+  "description": "Uložte zprávu Outlook MSG jako PDF bez instalovaného Outlooku: předmět, záhlaví, názvy příloh a text na stránkách A4. Zdarma, bez nahrávání a účtu.",
   "h1": "Převod MSG na PDF",
-  "lead": "Vytvoř PDF ze zprávy Outlook na počítači bez Outlooku. GladOffice přečte soubor `.msg` a zapíše PDF.",
+  "lead": "Vytvořte PDF ze zprávy Outlook na počítači bez Outlooku. GladOffice přečte soubor `.msg` a zapíše PDF.",
   "app": "email",
   "why": {
     "h2": "Proč převádět MSG na PDF",
@@ -10,16 +10,16 @@
   },
   "steps": [
     {
-      "title": "Otevři MSG",
-      "text": "Na této stránce stiskni **Otevřít E-mail** a vyber soubor `.msg`, který jsi přetáhl z Outlooku nebo obdržel jako přílohu."
+      "title": "Otevřete MSG",
+      "text": "Na této stránce stiskněte **Otevřít E-mail** a vyberte soubor `.msg`, který jste přetáhli z Outlooku nebo obdrželi jako přílohu."
     },
     {
-      "title": "Zkontroluj tělo zprávy",
-      "text": "Ověř, že se text zprávy zobrazuje. Zpráva uložená pouze jako komprimované RTF nemá text, který by šlo vložit do PDF."
+      "title": "Zkontrolujte tělo zprávy",
+      "text": "Ověřte, že se text zprávy zobrazuje. Zpráva uložená pouze jako komprimované RTF nemá text, který by šlo vložit do PDF."
     },
     {
-      "title": "Ulož jako PDF",
-      "text": "Zvol Soubor › Uložit jako, vyber **Dokument PDF (.pdf)** a zvol místo uložení."
+      "title": "Uložte jako PDF",
+      "text": "Zvolte Soubor › Uložit jako…, vyberte **Dokument PDF (.pdf)** a zvolte místo uložení."
     }
   ],
   "kept": [
@@ -27,7 +27,7 @@
       "text": "Předmět, odesílatel a příjemci v polích Komu a Kopie včetně jmen a adres."
     },
     {
-      "text": "Čas odeslání zprávy zapsaný ve tvém jazyce."
+      "text": "Čas odeslání zprávy zapsaný ve vašem jazyce."
     },
     {
       "text": "Názvy příloh včetně e-mailů připojených ke zprávě."
@@ -41,7 +41,7 @@
       "text": "Zapisuje se jen text: formátování Outlooku, obrázky a loga v podpisech nejsou v PDF."
     },
     {
-      "text": "Přílohy se uvedou názvem, ale nevloží se. Ulož je tlačítkem **Uložit** vedle každé z nich."
+      "text": "Přílohy se uvedou názvem, ale nevloží se. Uložte je tlačítkem **Uložit** vedle každé z nich."
     },
     {
       "text": "Příjemci skryté kopie se nezobrazují."

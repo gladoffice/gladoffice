@@ -1,8 +1,8 @@
 {
   "title": "BMP na PDF zdarma, bez nahrávání | GladOffice",
-  "description": "Převeď BMP z Paint, starých skenerů či nástrojů Windows na PDF na vlastním zařízení. Stránka na obrázek, bez ztrát JPEG. Zdarma, bez nahrávání a účtu.",
+  "description": "Převeďte BMP z Paint, starých skenerů či nástrojů Windows na PDF na vlastním zařízení. Stránka na obrázek, bez ztrát JPEG. Zdarma, bez nahrávání a účtu.",
   "h1": "Převod BMP na PDF",
-  "lead": "Vlož obrázky BMP do PDF, které se snadno posílá a tiskne.",
+  "lead": "Vložte obrázky BMP do PDF, které se snadno posílá a tiskne.",
   "app": "pdf",
   "why": {
     "h2": "Proč převádět BMP na PDF",
@@ -10,16 +10,16 @@
   },
   "steps": [
     {
-      "title": "Otevři Sloučit soubory",
-      "text": "Stiskni **Otevřít PDF** na této stránce a zvol Domů › Sloučit soubory. Otevře se dialog Sloučit soubory do PDF. Pokud otevřené PDF nechceš, odeber je ze seznamu."
+      "title": "Otevřete Sloučit soubory",
+      "text": "Stiskněte **Otevřít PDF** na této stránce a zvolte Domů › Sloučit soubory. Otevře se dialog Sloučit soubory do PDF. Pokud otevřené PDF nechcete, odeberte je ze seznamu."
     },
     {
-      "title": "Přidej soubory BMP",
-      "text": "Stiskni **Přidat soubory…** nebo přetáhni `.bmp` do dialogu a pak je seřaď."
+      "title": "Přidejte soubory BMP",
+      "text": "Stiskněte **Přidat soubory…** nebo přetáhněte `.bmp` do dialogu a pak je seřaďte."
     },
     {
-      "title": "Vytvoř a ulož",
-      "text": "V části Obrázky vyber **Přizpůsobit obrázku**, **A4** nebo **Letter**, stiskni **Vytvořit PDF** a na nové kartě zvol Soubor › Uložit."
+      "title": "Vytvořte a uložte",
+      "text": "V části Obrázky vyberte **Přizpůsobit obrázku**, **A4** nebo **Letter**, stiskněte **Vytvořit PDF** a na nové kartě zvolte Soubor › Uložit."
     }
   ],
   "kept": [
@@ -41,13 +41,13 @@
       "text": "BMP dekóduje prohlížeč. Neobvyklá varianta BMP, kterou neumí přečíst, zastaví převod s hlášením obsahujícím název souboru."
     },
     {
-      "text": "Naskenovaná stránka v BMP nemá text. Převést › Rozpoznat text umožní vyhledávání."
+      "text": "Naskenovaná stránka v BMP nemá text. Převod › Rozpoznat text umožní vyhledávání."
     }
   ],
   "faq": [
     {
       "q": "Bude PDF menší než mé soubory BMP?",
-      "a": "Záleží na obrázku. Pokud potřebuješ menší soubor, po vytvoření PDF použij Domů › Komprimovat; převzorkuje obrázky na 300, 150 nebo 96 dpi."
+      "a": "Záleží na obrázku. Pokud potřebujete menší soubor, po vytvoření PDF použijte Domů › Komprimovat; převzorkuje obrázky na 300, 150 nebo 96 dpi."
     }
   ],
   "related": [

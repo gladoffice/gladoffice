@@ -55,7 +55,7 @@
       "h2": "MP4 trong GladOffice",
       "paragraphs": [
         "[Ứng dụng Video](apps/video) phát MP4 bằng trình phát trình duyệt, nên phát các codec trình duyệt giải mã được.",
-        "Lưu MP4 cần bộ mã hóa H.264 trong trình duyệt. Nếu không có, MP4 không xuất hiện trong Tệp › Lưu thành. MP4 ghi qua WebCodecs có chỉ mục ở đầu."
+        "Lưu MP4 cần bộ mã hóa H.264 trong trình duyệt. Nếu không có, MP4 không xuất hiện trong Tệp › Lưu dưới dạng…. MP4 ghi qua WebCodecs có chỉ mục ở đầu."
       ]
     }
   ],
@@ -114,7 +114,7 @@
   "faq": [
     {
       "q": "Vì sao MP4 không phát trong trình duyệt?",
-      "a": "Có lẽ MP4 dùng codec trình duyệt không giải mã được, như H.265 (HEVC) ở một số trình duyệt. Ứng dụng báo \"Không thể phát video này trong trình duyệt này\". Thử trình duyệt khác hoặc chuyển video trên thiết bị phát được."
+      "a": "Có lẽ MP4 dùng codec trình duyệt không giải mã được, như H.265 (HEVC) ở một số trình duyệt. Ứng dụng báo \"Trình duyệt này không thể phát video này\". Thử trình duyệt khác hoặc chuyển video trên thiết bị phát được."
     },
     {
       "q": "MP4 có giống MPEG-4 không?",

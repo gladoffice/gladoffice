@@ -1,6 +1,6 @@
 {
   "title": "Plik MP4: czym jest, otwieranie i konwersja | GladOffice",
-  "description": "MP4 to najpopularniejszy plik wideo. Poznaj zawartość, odtwarzaj bezpłatnie w przeglądarce, wycinaj fragmenty i konwertuj na WebM, GIF lub MP3 bez wysyłania.",
+  "description": "MP4 to najpopularniejszy plik wideo. Poznaj zawartość, odtwarzaj za darmo w przeglądarce, wycinaj fragmenty i konwertuj MP4 na WebM, GIF lub MP3 bez wysyłania.",
   "h1": "MP4",
   "name": "MPEG-4, część 14",
   "lead": "MP4 to kontener obrazu, dźwięku i napisów w jednym pliku. Używają go telefony, kamery, witryny i aplikacje wideo.",
@@ -55,7 +55,7 @@
       "h2": "MP4 w GladOffice",
       "paragraphs": [
         "[Aplikacja Wideo](apps/video) odtwarza MP4 własnym odtwarzaczem przeglądarki, więc obsługuje kodeki, które przeglądarka dekoduje.",
-        "Zapis jako MP4 wymaga kodera H.264 w przeglądarce. Jeśli go nie ma, MP4 nie pojawia się w Plik › Zapisz jako. MP4 zapisany przez WebCodecs przeglądarki ma indeks na początku."
+        "Zapis jako MP4 wymaga kodera H.264 w przeglądarce. Jeśli go nie ma, MP4 nie pojawia się w Plik › Zapisz jako… MP4 zapisany przez WebCodecs przeglądarki ma indeks na początku."
       ]
     }
   ],
@@ -66,7 +66,7 @@
     },
     {
       "app": "audio",
-      "text": "Otwiera dźwięk przez Plik › Otwórz za pomocą › Audio do edycji i zapisu jako MP3, WAV, FLAC, M4A lub Ogg."
+      "text": "Otwiera dźwięk przez Plik › Otwórz w edytorze › Audio do edycji i zapisu jako MP3, WAV, FLAC, M4A lub Ogg."
     }
   ],
   "compare": {

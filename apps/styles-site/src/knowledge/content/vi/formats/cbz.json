@@ -50,7 +50,7 @@
     {
       "h2": "Chuyển đổi truyện tranh",
       "paragraphs": [
-        "Tệp › Lưu thành chuyển CBZ thành PDF, EPUB bố cục cố định hoặc AZW3, mỗi loại một ảnh mỗi trang. Không có tùy chọn Word hay **Chỉnh sửa như tài liệu** cho truyện tranh vì không có văn bản để sửa."
+        "Tệp › Lưu dưới dạng… chuyển CBZ thành PDF, EPUB bố cục cố định hoặc AZW3, mỗi loại một ảnh mỗi trang. Không có tùy chọn Word hay **Chỉnh sửa dưới dạng tài liệu** cho truyện tranh vì không có văn bản để sửa."
       ]
     }
   ],
@@ -105,7 +105,7 @@
   "faq": [
     {
       "q": "Làm sao xem các tệp bên trong CBZ?",
-      "a": "`.cbz` luôn mở trong ứng dụng Sách điện tử. Để xem ảnh như các tệp, đổi đuôi một bản sao thành `.zip` rồi mở trong [ứng dụng Tệp lưu trữ](apps/archive)."
+      "a": "`.cbz` luôn mở trong ứng dụng Sách điện tử. Để xem ảnh như các tệp, đổi đuôi một bản sao thành `.zip` rồi mở trong [ứng dụng Tệp nén](apps/archive)."
     }
   ]
 }

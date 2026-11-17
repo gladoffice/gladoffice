@@ -1,25 +1,25 @@
 {
   "title": "CSV kostenlos in Excel XLSX umwandeln | GladOffice",
-  "description": "Wandle CSV im Browser in eine Excel-Arbeitsmappe um. Trennzeichen und Zeichensatz werden erkannt, führende Nullen erhalten. Öffnet eine Million Zeilen.",
+  "description": "Wandeln Sie CSV im Browser in eine Excel-Arbeitsmappe um. Trennzeichen und Zeichensatz werden erkannt, führende Nullen erhalten. Öffnet eine Million Zeilen.",
   "h1": "CSV in XLSX umwandeln",
-  "lead": "Öffne CSV als Tabellenblatt, ergänze Formeln, Formatierung und Diagramme und speichere es als Excel-Arbeitsmappe.",
+  "lead": "Öffnen Sie CSV als Tabellenblatt, ergänzen Sie Formeln, Formatierung und Diagramme und speichern Sie es als Excel-Arbeitsmappe.",
   "app": "sheet",
   "why": {
     "h2": "Warum CSV in XLSX umwandeln",
-    "text": "CSV enthält nur Werte. Sobald du Formeln, Spaltenbreiten, Farben, Filter, Diagramme oder weitere Blätter ergänzt, brauchst du ein Arbeitsmappenformat, um sie zu erhalten. XLSX wird von Excel und den meisten Tabellenkalkulationen verwendet."
+    "text": "CSV enthält nur Werte. Sobald Sie Formeln, Spaltenbreiten, Farben, Filter, Diagramme oder weitere Blätter ergänzen, brauchen Sie ein Arbeitsmappenformat, um sie zu erhalten. XLSX wird von Excel und den meisten Tabellenkalkulationen verwendet."
   },
   "steps": [
     {
       "title": "CSV öffnen",
-      "text": "Klicke hier auf **Tabellenkalkulation öffnen**, wähle Datei › Öffnen… oder ziehe die `.csv`-Datei auf das Fenster. Trennzeichen und Zeichensatz werden automatisch erkannt."
+      "text": "Klicken Sie hier auf **Tabelle öffnen**, wählen Sie Datei › Öffnen… oder ziehen Sie die `.csv`-Datei auf das Fenster. Trennzeichen und Zeichensatz werden automatisch erkannt."
     },
     {
-      "title": "Speichern unter wählen",
-      "text": "Wähle Datei › Speichern unter… und in der Liste **Dateityp** Excel-Arbeitsmappe (.xlsx)."
+      "title": "Speichern unter… wählen",
+      "text": "Wählen Sie Datei › Speichern unter… und in der Liste **Dateityp** Excel-Arbeitsmappe (.xlsx)."
     },
     {
       "title": "Arbeitsmappe speichern",
-      "text": "Wähle den Speicherort. Der Tab öffnet die neue `.xlsx`; spätere Speichervorgänge schreiben dorthin."
+      "text": "Wählen Sie den Speicherort. Der Tab öffnet die neue `.xlsx`; spätere Speichervorgänge schreiben dorthin."
     }
   ],
   "kept": [
@@ -52,10 +52,10 @@
   ],
   "sections": [
     {
-      "h2": "Wenn du eine CSV-Datei mit zusätzlichen Inhalten speicherst",
+      "h2": "Wenn Sie eine CSV-Datei mit zusätzlichen Inhalten speichern",
       "paragraphs": [
-        "Wenn du eine `.csv` bearbeitest und auf Speichern klickst, schreibt die App wieder CSV. Enthält das Blatt Formeln, Formatierungen oder weitere Blätter, fragt ein Dialog: **Als CSV speichern** erhält nur die Werte; **Als .xlsx speichern** speichert eine Arbeitsmappe und öffnet sie im Tab.",
-        "Wenn du immer CSV möchtest, aktiviere **Nicht erneut fragen** in diesem Dialog."
+        "Wenn Sie eine `.csv` bearbeiten und auf Speichern klicken, schreibt die App wieder CSV. Enthält das Blatt Formeln, Formatierungen oder weitere Blätter, fragt ein Dialog: **Als CSV speichern** erhält nur die Werte; **Als .xlsx speichern** speichert eine Arbeitsmappe und öffnet sie im Tab.",
+        "Wenn Sie immer CSV möchten, aktivieren Sie **Nicht erneut fragen** in diesem Dialog."
       ]
     }
   ],
@@ -66,7 +66,7 @@
     },
     {
       "q": "Kann ich CSV stattdessen zu einer vorhandenen Arbeitsmappe hinzufügen?",
-      "a": "Ja. Wähle in der Arbeitsmappe eine Zelle und Daten › Aus Text/CSV. Bis zu 50,000 Zellen werden an der Auswahl importiert."
+      "a": "Ja. Wählen Sie in der Arbeitsmappe eine Zelle und Daten › Aus Text/CSV. Bis zu 50,000 Zellen werden an der Auswahl importiert."
     }
   ],
   "related": [

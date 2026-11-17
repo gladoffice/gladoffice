@@ -31,7 +31,7 @@
       ]
     },
     {
-      "h2": "Wat Code & tekst met LaTeX doet",
+      "h2": "Wat Code en tekst met LaTeX doet",
       "list": [
         {
           "text": "Markeert opdrachten, omgevingen, commentaar en wiskunde. De syntaxismarkering wordt pas geladen wanneer een LaTeX-bestand opent of je LaTeX kiest in het syntaxismenu."
@@ -47,7 +47,7 @@
     {
       "h2": "Formules zonder TeX-installatie",
       "paragraphs": [
-        "Als je formules nodig hebt in plaats van een volledig LaTeX-document, schrijf je ze in een [Markdown](formats/md)-bestand tussen `$…$` of `$$…$$`. Code & tekst toont ze met KaTeX in het voorbeeld; Bestand › Exporteren als Word… maakt er bewerkbare Word-vergelijkingen van."
+        "Als je formules nodig hebt in plaats van een volledig LaTeX-document, schrijf je ze in een [Markdown](formats/md)-bestand tussen `$…$` of `$$…$$`. Code en tekst toont ze met KaTeX in het voorbeeld; Bestand › Exporteren als Word… maakt er bewerkbare Word-vergelijkingen van."
       ]
     }
   ],
@@ -60,7 +60,7 @@
   "faq": [
     {
       "q": "Kan GladOffice een .tex-bestand omzetten naar PDF?",
-      "a": "Nee. Daarvoor is een TeX-programma zoals pdfLaTeX nodig. Bestand › Afdrukken in Code & tekst drukt de broncode af, niet het opgemaakte document."
+      "a": "Nee. Daarvoor is een TeX-programma zoals pdfLaTeX nodig. Bestand › Afdrukken… in Code en tekst drukt de broncode af, niet het opgemaakte document."
     },
     {
       "q": "Kan Spelling controleren LaTeX-opdrachten overslaan?",

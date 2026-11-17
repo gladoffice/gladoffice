@@ -1,8 +1,8 @@
 {
   "title": "Export návrhu GladOffice do SVG, upravitelné vektory | GladOffice",
-  "description": "Ulož návrh .glad jako SVG s tvary jako cestami, skutečným textem a vloženými písmy. Ostrý v každé velikosti, upravitelný. Zdarma, bez nahrávání.",
+  "description": "Uložte návrh .glad jako SVG s tvary jako cestami, skutečným textem a vloženými písmy. Ostrý v každé velikosti, upravitelný. Zdarma, bez nahrávání.",
   "h1": "Export návrhu do SVG",
-  "lead": "Ulož návrh jako SVG, které zůstává ostré v každé velikosti a otevírá se v prohlížečích i vektorových editorech, s textem stále jako text.",
+  "lead": "Uložte návrh jako SVG, které zůstává ostré v každé velikosti a otevírá se v prohlížečích i vektorových editorech, s textem stále jako text.",
   "app": "design",
   "why": {
     "h2": "Proč exportovat návrh do SVG",
@@ -10,16 +10,16 @@
   },
   "steps": [
     {
-      "title": "Otevři návrh",
-      "text": "Stiskni **Otevřít Návrh** na této stránce, zvol Soubor › Otevřít, vyber soubor a přejdi na požadovanou stránku."
+      "title": "Otevřete návrh",
+      "text": "Stiskněte **Otevřít Design** na této stránce, zvolte Soubor › Otevřít…, vyberte soubor a přejděte na požadovanou stránku."
     },
     {
-      "title": "Vyber SVG",
-      "text": "Stiskni **Exportovat** a vyber **SVG** (Upravitelný vektor). Nastav Stránky na **Aktuální stránka** nebo **Všechny**."
+      "title": "Vyberte SVG",
+      "text": "Stiskněte **Exportovat** a vyberte **SVG** (Upravitelný vektor). Nastavte Stránky na **Aktuální stránka** nebo **Vše**."
     },
     {
-      "title": "Exportuj",
-      "text": "Stiskni **Exportovat** a vyber místo uložení. Jedna stránka vytvoří `.svg`; více stránek ZIP souborů SVG."
+      "title": "Exportujte",
+      "text": "Stiskněte **Exportovat** a vyberte místo uložení. Jedna stránka vytvoří `.svg`; více stránek ZIP souborů SVG."
     }
   ],
   "kept": [

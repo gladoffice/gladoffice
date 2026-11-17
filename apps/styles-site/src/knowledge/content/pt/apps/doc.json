@@ -13,7 +13,7 @@
   "glance": [
     {
       "label": "Também salva como",
-      "text": "`txt`, `md` e `html` por Arquivo › Salvar como…, que mantêm apenas o texto e a estrutura básica"
+      "text": "`txt`, `md` e `html` por Arquivo › Salvar Como…, que mantêm apenas o texto e a estrutura básica"
     },
     {
       "label": "Formatos antigos",
@@ -29,7 +29,7 @@
     {
       "glyph": "history",
       "title": "Word antigo, OpenDocument e RTF",
-      "text": "Arquivos DOC, ODT e RTF abrem e salvam no próprio formato. Arquivo › Salvar como… converte entre eles e DOCX; DOC, ODT e RTF só aparecem na lista quando o conversor pode ser executado no seu navegador."
+      "text": "Arquivos DOC, ODT e RTF abrem e salvam no próprio formato. Arquivo › Salvar Como… converte entre eles e DOCX; DOC, ODT e RTF só aparecem na lista quando o conversor pode ser executado no seu navegador."
     },
     {
       "glyph": "download",
@@ -39,7 +39,7 @@
     {
       "glyph": "message-square-text",
       "title": "Comentários, controle de alterações e comparação",
-      "text": "Comente e responda, registre edições com Controlar alterações e aceite-as ou rejeite-as uma a uma ou todas de uma vez. Comparar mostra as diferenças em relação a outro documento, parágrafo por parágrafo."
+      "text": "Comente e responda, registre edições com Controlar Alterações e aceite-as ou rejeite-as uma a uma ou todas de uma vez. Comparar mostra as diferenças em relação a outro documento, parágrafo por parágrafo."
     },
     {
       "glyph": "book-open",
@@ -64,7 +64,7 @@
     {
       "glyph": "shield-check",
       "title": "Macros mantidas, nunca executadas",
-      "text": "As macros de um arquivo DOCM ou DOTM são mantidas como dados e salvas novamente, mas nunca são executadas. Salvar como DOCX as remove, e a caixa de diálogo Salvar como avisa antes."
+      "text": "As macros de um arquivo DOCM ou DOTM são mantidas como dados e salvas novamente, mas nunca são executadas. Salvar como DOCX as remove, e a caixa de diálogo Salvar Como avisa antes."
     },
     {
       "glyph": "type",
@@ -99,7 +99,7 @@
     {
       "h2": "Limites",
       "paragraphs": [
-        "Um documento muito grande abre no Modo de leitura, e você pressiona Esc para editá-lo. Em documentos grandes, a ortografia não é verificada enquanto você digita até que você a ative em Revisão › Ortografia."
+        "Um documento muito grande abre no Modo de Leitura, e você pressiona Esc para editá-lo. Em documentos grandes, a ortografia não é verificada enquanto você digita até que você a ative em Revisão › Ortografia."
       ]
     }
   ],

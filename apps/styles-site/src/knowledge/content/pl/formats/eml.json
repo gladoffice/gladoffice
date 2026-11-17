@@ -92,11 +92,11 @@
   "faq": [
     {
       "q": "Czy mogę otworzyć EML w edytorze tekstu?",
-      "a": "Tak, to zwykły tekst, ale treści HTML i załączniki pojawiają się jako trudne do odczytu zakodowane bloki. Aplikacja Poczta je dekoduje."
+      "a": "Tak, to zwykły tekst, ale treści HTML i załączniki pojawiają się jako trudne do odczytu zakodowane bloki. Aplikacja E-mail je dekoduje."
     },
     {
       "q": "Jak wydobyć załączniki z EML?",
-      "a": "Otwórz wiadomość w aplikacji Poczta. Każdy załącznik ma przycisk **Zapisz**, a jeśli GladOffice obsługuje jego format, także **Otwórz**."
+      "a": "Otwórz wiadomość w aplikacji E-mail. Każdy załącznik ma przycisk **Zapisz**, a jeśli GladOffice obsługuje jego format, także **Otwórz**."
     }
   ],
   "related": [

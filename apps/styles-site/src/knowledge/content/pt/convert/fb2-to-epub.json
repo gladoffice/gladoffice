@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Escolha seu FB2",
-      "text": "Pressione **Abrir E-book** nesta página e selecione o arquivo `.fb2` ou arraste-o para a janela do GladOffice. Um `.fb2.zip` deve ser descompactado primeiro; o [app Arquivos compactados](apps/archive) pode fazer isso."
+      "text": "Pressione **Abrir E-book** nesta página e selecione o arquivo `.fb2` ou arraste-o para a janela do GladOffice. Um `.fb2.zip` deve ser descompactado primeiro; o [app Arquivo compactado](apps/archive) pode fazer isso."
     },
     {
       "title": "Salve como EPUB",
-      "text": "Escolha Arquivo › Salvar como e selecione **E-book EPUB (.epub)**."
+      "text": "Escolha Arquivo › Salvar Como… e selecione **E-book EPUB (.epub)**."
     },
     {
       "title": "Escolha onde salvar",
@@ -57,7 +57,7 @@
     },
     {
       "q": "Posso abrir arquivos .fbz ou .fb2.zip?",
-      "a": "Não diretamente. Abra um `.fb2.zip` no [app Arquivos compactados](apps/archive) e clique duas vezes no `.fb2` dentro dele; ele abre no app E-book, onde você pode salvar como EPUB. Um `.fbz` também é um ZIP, mas o GladOffice não abre essa extensão: primeiro renomeie uma cópia para terminar em `.zip`."
+      "a": "Não diretamente. Abra um `.fb2.zip` no [app Arquivo compactado](apps/archive) e clique duas vezes no `.fb2` dentro dele; ele abre no app E-book, onde você pode salvar como EPUB. Um `.fbz` também é um ZIP, mas o GladOffice não abre essa extensão: primeiro renomeie uma cópia para terminar em `.zip`."
     }
   ],
   "related": [

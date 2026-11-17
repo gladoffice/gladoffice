@@ -1,6 +1,6 @@
 {
   "title": "Créer sites web et applications, exporter en HTML | GladOffice",
-  "description": "Concevez sites, pages d’accueil et écrans mobiles sur un canevas, puis exportez en HTML et CSS adaptatifs. Gratuit, sans téléversement ni compte.",
+  "description": "Créez sites web, pages de destination et écrans mobiles, puis exportez HTML et CSS adaptatifs dans le navigateur. Gratuit, sans téléversement ni compte.",
   "h1": "Concevez un site ou une application et exportez en HTML",
   "lead": "Composez les pages sur un canevas, vérifiez-les aux largeurs ordinateur, tablette et téléphone, puis exportez un dossier HTML et CSS à déposer chez tout hébergeur web.",
   "fan": [
@@ -28,7 +28,7 @@
     {
       "glyph": "monitor-smartphone",
       "title": "Aperçu à chaque largeur",
-      "text": "La barre supérieure propose Ajuster à l’écran, Ordinateur, Portable, Tablette et Téléphone ; une poignée au bord de la page règle sa largeur de 320 à 1920 px."
+      "text": "La barre supérieure propose Ajuster à l’écran, Ordinateur de bureau, Ordinateur portable, Tablette et Téléphone ; une poignée au bord de la page règle sa largeur de 320 à 1920 px."
     },
     {
       "glyph": "layout-grid",
@@ -43,7 +43,7 @@
     {
       "glyph": "rows-3",
       "title": "Menus repliables sur téléphone",
-      "text": "**Replier en menu** transforme une rangée de liens en bouton de menu aux petites largeurs, et **Fixe pendant le défilement** maintient un en-tête ou pied de page en place."
+      "text": "**Regrouper dans un menu** transforme une rangée de liens en bouton de menu aux petites largeurs, et **Fixe au défilement** maintient un en-tête ou pied de page en place."
     },
     {
       "glyph": "text-cursor-input",
@@ -77,7 +77,7 @@
       "paragraphs": [
         "Le dossier du site est un ZIP avec `index.html`, les autres pages, CSS et JavaScript partagés, variables de design, polices et images utilisées. Les liens entre fichiers sont relatifs : le site fonctionne après extraction. Un README décrit les pages pour un développeur ou un agent IA.",
         "Le fichier HTML unique contient tous les styles, scripts, polices et images. Chaque page devient une section, et les liens entre pages des liens internes au fichier.",
-        "Une page exportée est dimensionnée par CSS dès le premier affichage : elle ne saute pas à l’exécution d’un script. Les pages en mise en page automatique se réorganisent ; les autres s’adaptent à la fenêtre par mise à l’échelle. Cochez **Mise en page exacte** pour une exportation pixel pour pixel."
+        "Une page exportée est dimensionnée par CSS dès le premier affichage : elle ne saute pas à l’exécution d’un script. Les pages en mise en page automatique se réorganisent ; les autres s’adaptent à la fenêtre par mise à l’échelle. Cochez **Disposition exacte** pour une exportation pixel pour pixel."
       ]
     }
   ],

@@ -1,17 +1,17 @@
 {
   "title": "Ubah MusicXML ke MIDI gratis di browser | GladOffice",
-  "description": "Jadikan MusicXML atau MXL berkas MIDI untuk keyboard, sequencer, atau DAW. Pengulangan, dinamika, dan pedal dimainkan lengkap. Di perangkatmu, tanpa unggahan.",
+  "description": "Jadikan MusicXML atau MXL berkas MIDI untuk keyboard, sequencer, atau DAW. Pengulangan, dinamika, dan pedal dimainkan. Di perangkat Anda, tanpa unggahan.",
   "h1": "Ubah MusicXML ke MIDI",
   "lead": "Jadikan partitur tertulis sebagai permainan MIDI. GladOffice memainkan pengulangan, dinamika, dan ornamen partitur secara lengkap lalu menulisnya sebagai peristiwa MIDI.",
   "app": "music",
   "why": {
     "h2": "Mengapa mengubah MusicXML ke MIDI",
-    "text": "Sequencer, workstation audio digital, piano digital, dan aplikasi latihan membaca MIDI, bukan MusicXML. MIDI juga memungkinkanmu memainkan partitur dengan suara instrumenmu sendiri."
+    "text": "Sequencer, workstation audio digital, piano digital, dan aplikasi latihan membaca MIDI, bukan MusicXML. MIDI juga memungkinkan Anda memainkan partitur dengan suara instrumen Anda sendiri."
   },
   "steps": [
     {
       "title": "Buka partitur",
-      "text": "Tekan **Buka Musik & Partitur** di halaman ini, lalu pilih Berkas › Buka… dan pilih berkas `.musicxml` atau `.mxl`. Untuk MusicXML bernama `.xml`, pakai Berkas › Impor…."
+      "text": "Tekan **Buka Musik & partitur** di halaman ini, lalu pilih File › Buka… dan pilih berkas `.musicxml` atau `.mxl`. Untuk MusicXML bernama `.xml`, pakai File › Impor…."
     },
     {
       "title": "Putar seluruhnya",
@@ -19,7 +19,7 @@
     },
     {
       "title": "Ekspor MIDI",
-      "text": "Pilih Berkas › Ekspor › MIDI…. Laporan singkat mencantumkan hal yang tidak bisa dimuat MIDI."
+      "text": "Pilih File › Ekspor › MIDI…. Laporan singkat mencantumkan hal yang tidak bisa dimuat MIDI."
     }
   ],
   "kept": [

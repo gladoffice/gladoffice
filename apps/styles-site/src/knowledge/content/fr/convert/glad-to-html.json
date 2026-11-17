@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Ouvrez votre création",
-      "text": "Appuyez sur **Ouvrir Site web et application** sur cette page, puis choisissez Fichier › Ouvrir et sélectionnez le `.glad`. Vérifiez d’autres largeurs avec le sélecteur Ordinateur, Tablette et Téléphone de la barre supérieure."
+      "text": "Appuyez sur **Ouvrir Site web et application** sur cette page, puis choisissez Fichier › Ouvrir… et sélectionnez le `.glad`. Vérifiez d’autres largeurs avec le sélecteur Ordinateur, Tablette et Téléphone de la barre supérieure."
     },
     {
       "title": "Choisissez HTML",
-      "text": "Appuyez sur **Exporter**, puis choisissez **HTML**. Sélectionnez **Dossier de site (.zip)**, proposé par défaut pour les sites et applications, ou **Fichier HTML unique**."
+      "text": "Appuyez sur **Exporter**, puis choisissez **HTML**. Sélectionnez **Dossier du site web (.zip)**, proposé par défaut pour les sites et applications, ou **Fichier HTML unique**."
     },
     {
       "title": "Exportez",

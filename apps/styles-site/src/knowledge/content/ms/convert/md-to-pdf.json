@@ -14,8 +14,8 @@
       "text": "Tekan **Buka Dokumen** pada halaman ini, kemudian pilih Fail › Buka… dan pilih fail `.md`. Markdown dibuka dalam aplikasi Kod & Teks, yang memaparkan sumbernya."
     },
     {
-      "title": "Sunting sebagai dokumen",
-      "text": "Tekan **Sunting sebagai dokumen** pada jalur di atas fail, atau pilih Fail › Buka dengan › Dokumen. Fail dibuka semula dalam aplikasi Dokumen."
+      "title": "Edit sebagai dokumen",
+      "text": "Tekan **Edit sebagai dokumen** pada jalur di atas fail, atau pilih Fail › Buka dengan › Dokumen. Fail dibuka semula dalam aplikasi Dokumen."
     },
     {
       "title": "Eksport PDF",
@@ -54,8 +54,8 @@
     {
       "h2": "Cara lain menghasilkan PDF daripada Markdown",
       "paragraphs": [
-        "Dalam [aplikasi Kod & Teks](apps/text), Fail › Cetak mencetak pratonton Markdown yang dirender, dengan formula dan rajah. Dialog cetak pelayar anda boleh menyimpannya sebagai PDF.",
-        "[Aplikasi PDF](apps/pdf) juga menerima Markdown dalam Utama › Gabungkan fail, berguna untuk memasukkannya ke dalam satu PDF bersama fail lain. Ia melukis setiap halaman sebagai imej, jadi teks tidak boleh dipilih di situ."
+        "Dalam [aplikasi Kod & Teks](apps/text), Fail › Cetak… mencetak pratonton Markdown yang dirender, dengan formula dan rajah. Dialog cetak pelayar anda boleh menyimpannya sebagai PDF.",
+        "[Aplikasi PDF](apps/pdf) juga menerima Markdown dalam Laman Utama › Gabung fail, berguna untuk memasukkannya ke dalam satu PDF bersama fail lain. Ia melukis setiap halaman sebagai imej, jadi teks tidak boleh dipilih di situ."
       ]
     }
   ],

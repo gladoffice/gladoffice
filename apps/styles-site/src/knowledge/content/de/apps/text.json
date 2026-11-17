@@ -1,8 +1,8 @@
 {
   "title": "Text und Code bearbeiten, mit Markdown-Vorschau | GladOffice",
-  "description": "Bearbeite Markdown, HTML, JSON, YAML, Python und andere Textdateien im Browser. Live-Vorschau, Word- und EPUB-Export, jede Kodierung. Ohne Upload oder Konto.",
+  "description": "Markdown, HTML, JSON, YAML, Python und weitere Textdateien im Browser bearbeiten. Live-Vorschau, Word- und EPUB-Export, jede Codierung. Ohne Upload oder Konto.",
   "h1": "Text, Markdown und Code im Browser bearbeiten",
-  "lead": "Öffne beliebige Textdateien, sieh Markdown und HTML gerendert neben dem Quelltext und exportiere Markdown als Word oder EPUB.",
+  "lead": "Öffnen Sie beliebige Textdateien, sehen Sie Markdown und HTML gerendert neben dem Quelltext und exportieren Sie Markdown als Word oder EPUB.",
   "fan": [
     "html",
     "txt",
@@ -29,7 +29,7 @@
     {
       "glyph": "eye",
       "title": "Markdown- und HTML-Vorschau",
-      "text": "Markdown-, HTML- und SVG-Dateien zeigen neben dem Quelltext eine gerenderte Vorschau, die deiner Eingabe folgt. Die Schaltfläche **Vorschau** schaltet sie aus."
+      "text": "Markdown-, HTML- und SVG-Dateien zeigen neben dem Quelltext eine gerenderte Vorschau, die Ihrer Eingabe folgt. Die Schaltfläche **Vorschau** schaltet sie aus."
     },
     {
       "glyph": "shield-check",
@@ -44,7 +44,7 @@
     {
       "glyph": "table",
       "title": "CSV und TSV als Tabelle",
-      "text": "Öffne CSV oder TSV hier statt in der App Tabellenkalkulation, um den Rohtext mit Tabellenvorschau zu bearbeiten: die ersten 2,000 Zeilen, erste Zeile als Kopfzeile, Felder in Anführungszeichen und Semikolon-CSV."
+      "text": "Öffnen Sie CSV oder TSV hier statt in der App Tabelle, um den Rohtext mit Tabellenvorschau zu bearbeiten: die ersten 2,000 Zeilen, erste Zeile als Kopfzeile, Felder in Anführungszeichen und Semikolon-CSV."
     },
     {
       "glyph": "file-down",
@@ -58,13 +58,13 @@
     },
     {
       "glyph": "languages",
-      "title": "Kodierungen und Zeilenenden",
-      "text": "Dateien in GBK, Big5, Shift-JIS, EUC-KR oder Windows-1252 öffnen sich lesbar. Die Statusleiste zeigt Kodierung und LF oder CRLF an. Beides sind Auswahlfelder: Öffne mit einer anderen Kodierung erneut, speichere in einer Kodierung oder wandle Zeilenenden um."
+      "title": "Codierungen und Zeilenenden",
+      "text": "Dateien in GBK, Big5, Shift-JIS, EUC-KR oder Windows-1252 öffnen sich lesbar. Die Statusleiste zeigt Codierung und LF oder CRLF an. Beides sind Auswahlfelder: Öffnen Sie mit einer anderen Codierung erneut, speichern Sie in einer Codierung oder wandeln Sie Zeilenenden um."
     },
     {
       "glyph": "replace",
       "title": "Suchen und ersetzen",
-      "text": "Suchen und Ersetzen mit Groß-/Kleinschreibung beachten, Ganzes Wort und regulären Ausdrücken sowie Gehe zu Zeile. Zeilen umbrechen und Rechtschreibung prüfen sind Umschalter in der Symbolleiste."
+      "text": "Suchen und Ersetzen mit Groß-/Kleinschreibung, Ganzes Wort und Regulärer Ausdruck sowie Gehe zu Zeile. Zeilen umbrechen und Rechtschreibung prüfen sind Umschalter in der Symbolleiste."
     },
     {
       "glyph": "list-tree",
@@ -74,7 +74,7 @@
     {
       "glyph": "printer",
       "title": "Drucken und als PDF speichern",
-      "text": "Datei › Drucken druckt die gerenderte Vorschau von Markdown, HTML und SVG oder bei anderen Dateien den Text selbst. Im Druckdialog deines Browsers kannst du Als PDF speichern wählen."
+      "text": "Datei › Drucken… druckt die gerenderte Vorschau von Markdown, HTML und SVG oder bei anderen Dateien den Text selbst. Im Druckdialog Ihres Browsers können Sie Als PDF speichern wählen."
     },
     {
       "glyph": "file-check",
@@ -84,14 +84,14 @@
     {
       "glyph": "sparkles",
       "title": "KI liest und bearbeitet die Datei",
-      "text": "Nachdem du einen KI-Anbieter hinzugefügt hast, liest und bearbeitet der Assistent die offene Datei. Seine Änderungen sind gewöhnliche Bearbeitungen, die du rückgängig machen kannst."
+      "text": "Nachdem Sie einen KI-Anbieter hinzugefügt haben, liest und bearbeitet der Assistent die offene Datei. Seine Änderungen sind gewöhnliche Bearbeitungen, die Sie rückgängig machen können."
     }
   ],
   "sections": [
     {
       "h2": "Mit anderen Apps",
       "paragraphs": [
-        "Markdown- und HTML-Dateien öffnen sich zunächst hier. Datei › Öffnen mit › Dokument öffnet dieselbe Datei stattdessen in der [App Dokument](apps/doc), wo Markdown als formatiertes Dokument bearbeitet und wieder als Markdown gespeichert wird. CSV und TSV öffnen sich zunächst in der [App Tabellenkalkulation](apps/sheet). Öffnen mit › Code & Text zeigt ihren Text. GladOffice merkt sich deine Wahl je Format.",
+        "Markdown- und HTML-Dateien öffnen sich zunächst hier. Datei › Öffnen mit › Dokument öffnet dieselbe Datei stattdessen in der [App Dokument](apps/doc), wo Markdown als formatiertes Dokument bearbeitet und wieder als Markdown gespeichert wird. CSV und TSV öffnen sich zunächst in der [App Tabelle](apps/sheet). Öffnen mit › Code & Text zeigt ihren Text. GladOffice merkt sich Ihre Wahl je Format.",
         "Klartextdateien, JSON, Code und andere Textformate öffnen sich nur hier."
       ]
     },

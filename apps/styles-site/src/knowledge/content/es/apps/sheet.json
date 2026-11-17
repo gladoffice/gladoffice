@@ -52,7 +52,7 @@
     {
       "glyph": "funnel",
       "title": "Ordena, filtra y limpia datos",
-      "text": "La pestaña Datos incluye Ordenar, Ordenación personalizada, Filtro, Quitar duplicados, Texto en columnas, Relleno rápido, Validación de datos, Consolidar, Subtotal y Buscar objetivo."
+      "text": "La pestaña Datos incluye Ordenar, Orden personalizado…, Filtro, Quitar duplicados, Texto en columnas, Relleno rápido, Validación de datos, Consolidar, Subtotal y Buscar objetivo."
     },
     {
       "glyph": "file-spreadsheet",
@@ -81,8 +81,8 @@
     },
     {
       "glyph": "sparkles",
-      "title": "Revisar con IA, Analizar con IA y Traducir",
-      "text": "Tras añadir un proveedor de IA, Revisar con IA y Analizar con IA aparecen en Inicio y Traducir en Revisar."
+      "title": "Revisión IA, Análisis IA y Traducir",
+      "text": "Tras añadir un proveedor de IA, Revisión IA y Análisis IA aparecen en Inicio y Traducir en Revisar."
     },
     {
       "glyph": "image-off",
@@ -124,7 +124,7 @@
     },
     {
       "q": "¿Puedo exportar todas las hojas a un PDF?",
-      "a": "Exporta cada hoja y une los archivos con Combinar archivos en la [aplicación PDF](apps/pdf)."
+      "a": "Exporta cada hoja y une los archivos con Combinar en la [aplicación PDF](apps/pdf)."
     },
     {
       "q": "¿Puedo ver un CSV como texto sin formato?",

@@ -1,8 +1,8 @@
 {
   "title": "GladOffice-Webdesign als HTML und CSS exportieren | GladOffice",
-  "description": "Exportiere .glad-Websites oder App-Designs als Ordner mit HTML, CSS, Schriften und Bildern oder als HTML-Datei. Responsiv, Layout ohne JavaScript. Kostenlos.",
+  "description": ".glad-Websites oder App-Designs als Ordner mit HTML, CSS, Schriften und Bildern oder als HTML-Datei exportieren. Responsiv, Layout ohne JavaScript. Kostenlos.",
   "h1": "Ein Webdesign als HTML exportieren",
-  "lead": "Wandle eine in GladOffice gestaltete Website oder App in echtes HTML und CSS für jeden Webhoster um.",
+  "lead": "Wandeln Sie eine in GladOffice gestaltete Website oder App in echtes HTML und CSS für jeden Webhoster um.",
   "app": "site",
   "why": {
     "h2": "Warum ein Design als HTML exportieren",
@@ -11,15 +11,15 @@
   "steps": [
     {
       "title": "Design öffnen",
-      "text": "Klicke hier auf **Website & App öffnen**, wähle Datei › Öffnen und die `.glad`-Datei. Prüfe andere Breiten mit Desktop, Tablet und Smartphone in der oberen Leiste."
+      "text": "Klicken Sie hier auf **Website & App öffnen**, wählen Sie Datei › Öffnen… und die `.glad`-Datei. Prüfen Sie andere Breiten mit Desktop, Tablet und Smartphone in der oberen Leiste."
     },
     {
       "title": "HTML wählen",
-      "text": "Klicke auf **Exportieren** und wähle **HTML**. Wähle **Website-Ordner (.zip)**, die Vorgabe für Websites und Apps, oder **Einzelne HTML-Datei**."
+      "text": "Klicken Sie auf **Exportieren** und wählen Sie **HTML**. Wählen Sie **Website-Ordner (.zip)**, die Vorgabe für Websites und Apps, oder **Einzelne HTML-Datei**."
     },
     {
       "title": "Exportieren",
-      "text": "Klicke auf **Exportieren** und wähle den Speicherort. Entpacke das ZIP und öffne `index.html`, um die Website zu sehen."
+      "text": "Klicken Sie auf **Exportieren** und wählen Sie den Speicherort. Entpacken Sie das ZIP und öffnen Sie `index.html`, um die Website zu sehen."
     }
   ],
   "kept": [
@@ -47,7 +47,7 @@
       "text": "**Exaktes Layout** exportiert jede Seite pixelgenau statt responsiv."
     },
     {
-      "text": "Formulare haben weder Versand noch Validierung; diese verbindest du selbst."
+      "text": "Formulare haben weder Versand noch Validierung; diese verbinden Sie selbst."
     }
   ],
   "sections": [
@@ -58,9 +58,9 @@
       ]
     },
     {
-      "h2": "Semantischer Code mit deiner eigenen KI",
+      "h2": "Semantischer Code mit Ihrer eigenen KI",
       "paragraphs": [
-        "Mit eingerichtetem KI-Anbieter bietet der HTML-Export **Semantischen Code erzeugen**. Dabei werden die Designbeschreibung und ein Bild der ersten Seite an deinen Anbieter gesendet. Das erzeugte HTML öffnet sich in einem neuen Code-&-Text-Tab. Ohne Schlüssel erscheint die Schaltfläche nicht."
+        "Mit eingerichtetem KI-Anbieter bietet der HTML-Export **Semantischen Code erzeugen**. Dabei werden die Designbeschreibung und ein Bild der ersten Seite an Ihren Anbieter gesendet. Das erzeugte HTML öffnet sich in einem neuen Code-&-Text-Tab. Ohne Schlüssel erscheint die Schaltfläche nicht."
       ]
     }
   ],

@@ -15,7 +15,7 @@
     },
     {
       "title": "Guarda como JPEG",
-      "text": "Elige Archivo › Guardar como… y selecciona **Imagen JPEG (.jpg)** en **Tipo**. El cuadro **Calidad** muestra un control de 1 a 100, inicialmente en 90, y el tamaño del archivo resultante. Pulsa **Aceptar** y elige dónde guardarlo."
+      "text": "Elige Archivo › Guardar como… y selecciona **Imagen JPEG (.jpg)** en **Guardar como tipo**. El cuadro **Calidad** muestra un control de 1 a 100, inicialmente en 90, y el tamaño del archivo resultante. Pulsa **Aceptar** y elige dónde guardarlo."
     }
   ],
   "kept": [
@@ -53,7 +53,7 @@
     {
       "h2": "Documentos escaneados de muchas páginas",
       "paragraphs": [
-        "Imagen abre una página de un TIFF multipágina. PDF también acepta TIFF en Inicio › Combinar archivos y crea una página PDF por cada archivo, pero también usa solo la página más grande de cada uno."
+        "Imagen abre una página de un TIFF multipágina. PDF también acepta TIFF en Inicio › Combinar y crea una página PDF por cada archivo, pero también usa solo la página más grande de cada uno."
       ]
     }
   ],

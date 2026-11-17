@@ -20,11 +20,11 @@
     },
     {
       "label": "Memerlukan",
-      "text": "WebGL di browsermu"
+      "text": "WebGL di browser Anda"
     },
     {
       "label": "Dokumen baru",
-      "text": "Tidak ada. Aplikasi Model 3D membuka berkas; tautannya memintamu memilih berkas"
+      "text": "Tidak ada. Aplikasi Model 3D membuka berkas; tautannya meminta Anda memilih berkas"
     }
   ],
   "features": [
@@ -41,22 +41,22 @@
     {
       "glyph": "box",
       "title": "Kerangka kawat",
-      "text": "**Kerangka kawat** menunjukkan segitiga mesh agar kamu dapat melihat kepadatannya."
+      "text": "**Kerangka kawat** menunjukkan segitiga mesh agar Anda dapat melihat kepadatannya."
     },
     {
       "glyph": "grid-3x3",
       "title": "Kisi dan sumbu",
-      "text": "Kisi lantai aktif dan sumbu nonaktif saat model dibuka. Aktifkan atau nonaktifkan keduanya di baris Berkas. Latar dan kisi mengikuti tema terang atau gelap."
+      "text": "Kisi lantai aktif dan sumbu nonaktif saat model dibuka. Aktifkan atau nonaktifkan keduanya di baris File. Latar dan kisi mengikuti tema terang atau gelap."
     },
     {
       "glyph": "ruler",
       "title": "Ukuran, segitiga, dan titik sudut",
-      "text": "Di bawah model, kamu dapat melihat lebar, tinggi, dan kedalamannya dalam unit berkas, jumlah segitiga, serta jumlah titik sudut (posisi berbeda)."
+      "text": "Di bawah model, Anda dapat melihat lebar, tinggi, dan kedalamannya dalam unit berkas, jumlah segitiga, serta jumlah titik sudut (posisi berbeda)."
     },
     {
       "glyph": "arrow-right-left",
       "title": "Konversi antara GLB, OBJ, dan STL",
-      "text": "Berkas › Simpan Sebagai menulis model sebagai GLB, OBJ, atau STL. Setiap pengekspor hanya dimuat saat digunakan."
+      "text": "File › Simpan Sebagai… menulis model sebagai GLB, OBJ, atau STL. Setiap pengekspor hanya dimuat saat digunakan."
     },
     {
       "glyph": "shield-check",
@@ -103,8 +103,8 @@
       "a": "Tidak. Model beranimasi ditampilkan diam, dalam pose yang tersimpan di berkas."
     },
     {
-      "q": "Bisakah aku mengedit model?",
-      "a": "Tidak. Aplikasi Model 3D menampilkan dan mengonversi. Menu Berkas memiliki Buka dan Simpan Sebagai, tanpa Simpan."
+      "q": "Bisakah saya mengedit model?",
+      "a": "Tidak. Aplikasi Model 3D menampilkan dan mengonversi. Menu File memiliki Buka dan Simpan Sebagai, tanpa Simpan."
     }
   ],
   "related": [

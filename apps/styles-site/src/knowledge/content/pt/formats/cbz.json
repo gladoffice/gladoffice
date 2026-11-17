@@ -50,7 +50,7 @@
     {
       "h2": "Converta um quadrinho",
       "paragraphs": [
-        "Arquivo › Salvar como transforma CBZ em PDF, EPUB de layout fixo ou AZW3, cada um com uma imagem por página. Não há opção Word nem **Editar como documento** para quadrinhos, pois eles não têm texto para editar."
+        "Arquivo › Salvar Como… transforma CBZ em PDF, EPUB de layout fixo ou AZW3, cada um com uma imagem por página. Não há opção Word nem **Editar como documento** para quadrinhos, pois eles não têm texto para editar."
       ]
     }
   ],
@@ -105,7 +105,7 @@
   "faq": [
     {
       "q": "Como vejo os arquivos dentro de um CBZ?",
-      "a": "Um `.cbz` sempre abre no app E-book. Para ver suas imagens como arquivos, renomeie uma cópia para terminar em `.zip` e abra no [app Arquivos compactados](apps/archive)."
+      "a": "Um `.cbz` sempre abre no app E-book. Para ver suas imagens como arquivos, renomeie uma cópia para terminar em `.zip` e abra no [app Arquivo compactado](apps/archive)."
     }
   ]
 }

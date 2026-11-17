@@ -10,8 +10,8 @@
   },
   "steps": [
     {
-      "title": "Buka MSG kamu",
-      "text": "Tekan **Buka Surel** di halaman ini, lalu pilih `.msg` yang kamu seret keluar dari Outlook atau terima sebagai lampiran."
+      "title": "Buka MSG Anda",
+      "text": "Tekan **Buka Surel** di halaman ini, lalu pilih `.msg` yang Anda seret keluar dari Outlook atau terima sebagai lampiran."
     },
     {
       "title": "Periksa isi",
@@ -19,7 +19,7 @@
     },
     {
       "title": "Simpan sebagai PDF",
-      "text": "Pilih Berkas › Simpan Sebagai, pilih **Dokumen PDF (.pdf)**, lalu pilih lokasi penyimpanan."
+      "text": "Pilih File › Simpan Sebagai…, pilih **Dokumen PDF (.pdf)**, lalu pilih lokasi penyimpanan."
     }
   ],
   "kept": [
@@ -27,7 +27,7 @@
       "text": "Subjek, pengirim, dan penerima Kepada serta Cc beserta nama dan alamatnya."
     },
     {
-      "text": "Waktu pengiriman pesan, ditulis dalam bahasamu."
+      "text": "Waktu pengiriman pesan, ditulis dalam bahasa Anda."
     },
     {
       "text": "Nama lampiran, termasuk surel yang dilampirkan ke pesan."

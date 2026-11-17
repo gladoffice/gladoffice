@@ -1,6 +1,6 @@
 {
   "title": "Soubor OGG: co to je, otevření a převod | GladOffice",
-  "description": "OGG je otevřený zvukový kontejner pro Vorbis či Opus. Zjisti, co obsahuje, uprav OGG zdarma v prohlížeči a převeď ho na MP3 nebo WAV.",
+  "description": "OGG je otevřený zvukový kontejner pro Vorbis či Opus. Zjistěte, co obsahuje, upravte OGG zdarma v prohlížeči a převeďte ho na MP3 nebo WAV.",
   "h1": "OGG",
   "name": "Audio Ogg (Vorbis nebo Opus)",
   "lead": "Ogg je bezplatný otevřený kontejner od Xiph.Org Foundation. Zvukový soubor `.ogg` obvykle obsahuje zvuk komprimovaný Vorbisem, v novějších souborech Opusem.",
@@ -51,8 +51,8 @@
     {
       "h2": "Jak GladOffice pracuje s OGG",
       "paragraphs": [
-        "Aplikace Audio otevírá Ogg Vorbis a Ogg Opus v rozsahu dekódování prohlížeče. Zapisuje jen Ogg Opus: stereo, 48 kHz a 160 kbit/s, s označenými počátečními vzorky kodéru, aby je přehrávače přeskočily.",
-        "Když tedy upravíš soubor Ogg Vorbis a stiskneš Uložit, zapíše se zpět jako Ogg Opus pod stejným názvem `.ogg`. Ogg Opus zapisuje kodér WebCodecs prohlížeče; pokud prohlížeč neumí kódovat Opus, Uložit místo toho vytvoří WAV stejného názvu."
+        "Aplikace Zvuk otevírá Ogg Vorbis a Ogg Opus v rozsahu dekódování prohlížeče. Zapisuje jen Ogg Opus: stereo, 48 kHz a 160 kbit/s, s označenými počátečními vzorky kodéru, aby je přehrávače přeskočily.",
+        "Když tedy upravíte soubor Ogg Vorbis a stisknete Uložit, zapíše se zpět jako Ogg Opus pod stejným názvem `.ogg`. Ogg Opus zapisuje kodér WebCodecs prohlížeče; pokud prohlížeč neumí kódovat Opus, Uložit místo toho vytvoří WAV stejného názvu."
       ]
     }
   ],
@@ -112,7 +112,7 @@
   "faq": [
     {
       "q": "Zachovají se tagy?",
-      "a": "Po úpravě ne. Soubor Ogg Opus zapsaný aplikací Audio uvádí v tazích jen kodér GladOffice. Soubor uložený beze změn se zapíše zpět nedotčený."
+      "a": "Po úpravě ne. Soubor Ogg Opus zapsaný aplikací Zvuk uvádí v tazích jen kodér GladOffice. Soubor uložený beze změn se zapíše zpět nedotčený."
     }
   ]
 }

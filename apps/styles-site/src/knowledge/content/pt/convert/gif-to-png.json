@@ -15,7 +15,7 @@
     },
     {
       "title": "Salve como PNG",
-      "text": "Para uma imagem, escolha Arquivo › Salvar como…, selecione **Imagem PNG (.png)** em **Tipo** e escolha onde salvar. Para todos os quadros de uma animação, escolha Arquivo › Exportar quadros…."
+      "text": "Para uma imagem, escolha Arquivo › Salvar Como…, selecione **Imagem PNG (.png)** em **Salvar como tipo** e escolha onde salvar. Para todos os quadros de uma animação, escolha Arquivo › Exportar quadros…."
     }
   ],
   "kept": [
@@ -28,7 +28,7 @@
   ],
   "changes": [
     {
-      "text": "Um PNG contém uma imagem. Salvar como achata as camadas visíveis, então, em uma animação, você vê o quadro de cima sobre os inferiores onde ele é transparente. Oculte primeiro as outras camadas para salvar um quadro."
+      "text": "Um PNG contém uma imagem. Salvar Como achata as camadas visíveis, então, em uma animação, você vê o quadro de cima sobre os inferiores onde ele é transparente. Oculte primeiro as outras camadas para salvar um quadro."
     },
     {
       "text": "Exportar quadros… grava cada camada como `frame-001.png`, `frame-002.png` e assim por diante em um único ZIP. A temporização dos quadros do GIF não é preservada."

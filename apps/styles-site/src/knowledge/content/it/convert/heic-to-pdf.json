@@ -10,12 +10,12 @@
   },
   "steps": [
     {
-      "title": "Apri Combina file",
-      "text": "Premi **Apri PDF** su questa pagina, poi scegli Home › Combina file. Si apre la finestra Combina file in un PDF."
+      "title": "Apri Combina",
+      "text": "Premi **Apri PDF** su questa pagina, poi scegli Home › Combina. Si apre la finestra Combina file in un PDF."
     },
     {
       "title": "Aggiungi le foto",
-      "text": "Premi **Aggiungi file…** oppure trascina i file `.heic` o `.heif` nella finestra, poi trascina le righe nell'ordine desiderato. In Immagini, scegli **Adatta all'immagine**, **A4** o **Letter**."
+      "text": "Premi **Aggiungi file…** oppure trascina i file `.heic` o `.heif` nella finestra, poi trascina le righe nell'ordine desiderato. In Immagini, scegli **Adatta all’immagine**, **A4** o **Letter**."
     },
     {
       "title": "Crea e salva",
@@ -38,7 +38,7 @@
       "text": "**La foto viene memorizzata come pixel**, non come dati compressi HEIC, quindi il PDF è solitamente più grande dei file HEIC."
     },
     {
-      "text": "Con **Adatta all'immagine**, ogni pagina ha le dimensioni della foto a 96 pixel per pollice; una foto iPhone larga 4032 pixel produce una pagina larga 42 pollici. Scegli A4 o Letter per pagine stampabili."
+      "text": "Con **Adatta all’immagine**, ogni pagina ha le dimensioni della foto a 96 pixel per pollice; una foto iPhone larga 4032 pixel produce una pagina larga 42 pollici. Scegli A4 o Letter per pagine stampabili."
     }
   ],
   "related": [

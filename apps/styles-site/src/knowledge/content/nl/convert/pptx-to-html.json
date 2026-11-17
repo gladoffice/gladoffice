@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Je presentatie openen",
-      "text": "Druk op **Presentatie openen** op deze pagina, kies vervolgens Bestand › Openen en selecteer de presentatie."
+      "text": "Druk op **Presentatie openen** op deze pagina, kies vervolgens Bestand › Openen… en selecteer de presentatie."
     },
     {
       "title": "HTML kiezen",
-      "text": "Kies Bestand › Ontwerp exporteren en selecteer **HTML** (Presentatie met animaties). Voor een presentatie is **Eén HTML-bestand** geselecteerd; kies **Websitemap (.zip)** als je afzonderlijke bestanden wilt."
+      "text": "Kies Bestand › Ontwerp exporteren en selecteer **HTML** (Presentatie met animaties). Voor een presentatie is **Eén HTML-bestand** geselecteerd; kies **Map met website (.zip)** als je afzonderlijke bestanden wilt."
     },
     {
       "title": "Exporteren",
@@ -38,7 +38,7 @@
   ],
   "changes": [
     {
-      "text": "Morphing wordt buiten de eigen diavoorstelling van de editor als vervaging afgespeeld."
+      "text": "Morf wordt buiten de eigen diavoorstelling van de editor als vervaging afgespeeld."
     },
     {
       "text": "De pagina toont één dia tegelijk op een zwarte achtergrond, geschaald naar het venster, met een dunne voortgangsbalk."
@@ -52,7 +52,7 @@
       "h2": "Het HTML-bestand presenteren",
       "list": [
         {
-          "text": "Volgende dia: Right arrow, Space, Page Down, Enter of een klik op de rechterkant van de pagina."
+          "text": "Volgende dia: Right arrow, Spatiebalk, Page Down, Enter of een klik op de rechterkant van de pagina."
         },
         {
           "text": "Vorige dia: Left arrow, Page Up, Backspace of een klik op de linkerkant van de pagina."

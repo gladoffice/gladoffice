@@ -1,16 +1,16 @@
 {
   "title": "Ubah PDF ke JPG gratis, halaman menjadi gambar | GladOffice",
-  "description": "Simpan halaman PDF ke JPG pada 72, 150, atau 300 dpi di perangkatmu. Pilih semua, satu halaman, atau rentang; banyak halaman jadi ZIP. Gratis, tanpa unggahan.",
+  "description": "Simpan halaman PDF ke JPG pada 72, 150, atau 300 dpi di perangkat Anda. Pilih semua, satu halaman, atau rentang; banyak halaman jadi ZIP. Gratis, tanpa unggah.",
   "h1": "Ubah PDF ke JPG",
   "lead": "Jadikan halaman PDF sebagai JPG yang bisa diposting, dikirim dalam percakapan, atau dimasukkan ke slide.",
   "app": "pdf",
   "why": {
     "h2": "Mengapa mengubah PDF ke JPG",
-    "text": "JPG terbuka di setiap ponsel, situs, dan jejaring sosial, sementara banyak di antaranya tidak bisa menampilkan PDF. JPG juga kecil, penting ketika kamu mengirim halaman melalui pesan atau surel."
+    "text": "JPG terbuka di setiap ponsel, situs, dan jejaring sosial, sementara banyak di antaranya tidak bisa menampilkan PDF. JPG juga kecil, penting ketika Anda mengirim halaman melalui pesan atau surel."
   },
   "steps": [
     {
-      "title": "Buka PDF kamu",
+      "title": "Buka PDF Anda",
       "text": "Tekan **Buka PDF** di halaman ini, lalu pilih **Buka PDF** atau jatuhkan berkas `.pdf` ke jendela."
     },
     {
@@ -34,12 +34,12 @@
       "text": "Proporsi halaman. Pada 150 dpi, halaman A4 menjadi sekitar 1240 × 1754 piksel."
     },
     {
-      "text": "PDF kamu, yang tidak berubah."
+      "text": "PDF Anda, yang tidak berubah."
     }
   ],
   "changes": [
     {
-      "text": "Teks menjadi piksel: kamu tidak lagi bisa memilih, mencari, atau mengeditnya dalam gambar."
+      "text": "Teks menjadi piksel: Anda tidak lagi bisa memilih, mencari, atau mengeditnya dalam gambar."
     },
     {
       "text": "JPEG memakai kompresi lossy. Halaman disimpan pada kualitas 90, yang bisa meninggalkan keburaman samar di sekitar teks kecil. Pilih PNG untuk teks tajam."

@@ -10,20 +10,20 @@
   },
   "steps": [
     {
-      "title": "Ouvrez Combiner des fichiers",
-      "text": "Appuyez sur **Ouvrir PDF** sur cette page, puis choisissez Accueil › Combiner des fichiers. La boîte Combiner des fichiers en PDF s’ouvre. Si un PDF est déjà ouvert, il occupe la première ligne ; appuyez sur son bouton Supprimer si vous ne le voulez pas."
+      "title": "Ouvrez Combiner",
+      "text": "Appuyez sur **Ouvrir PDF** sur cette page, puis choisissez Accueil › Combiner. La boîte Combiner des fichiers en un PDF s’ouvre. Si un PDF est déjà ouvert, il occupe la première ligne ; appuyez sur son bouton Retirer si vous ne le voulez pas."
     },
     {
       "title": "Ajoutez vos photos",
-      "text": "Appuyez sur **Ajouter des fichiers…** ou déposez les `.jpg` dans la boîte de dialogue. Faites glisser les lignes dans l’ordre souhaité, ou utilisez Alt+Up et Alt+Down."
+      "text": "Appuyez sur **Ajouter des fichiers…** ou déposez les `.jpg` dans la boîte de dialogue. Faites glisser les lignes dans l’ordre souhaité, ou utilisez Alt+Haut et Alt+Bas."
     },
     {
       "title": "Choisissez le format de page",
-      "text": "Sous Images, choisissez **Adapter à l’image**, **A4** ou **Lettre US**. Pour A4 et Lettre US, vous pouvez régler la marge en millimètres."
+      "text": "Sous Images, choisissez **Adapter à l’image**, **A4** ou **Lettre**. Pour A4 et Lettre US, vous pouvez régler la marge en millimètres."
     },
     {
       "title": "Créez et enregistrez",
-      "text": "Appuyez sur **Créer un PDF**. Le nouveau PDF s’ouvre dans un nouvel onglet ; choisissez Fichier › Enregistrer pour le conserver."
+      "text": "Appuyez sur **Créer le PDF**. Le nouveau PDF s’ouvre dans un nouvel onglet ; choisissez Fichier › Enregistrer pour le conserver."
     }
   ],
   "kept": [
@@ -42,7 +42,7 @@
       "text": "Avec **Adapter à l’image**, chaque page prend la taille de la photo, selon sa résolution si elle est enregistrée dans le fichier, sinon à 96 pixels par pouce. Une photo de 3000 pixels de large sans résolution produit une page de plus de 30 pouces."
     },
     {
-      "text": "Avec **A4** ou **Lettre US**, la photo est ajustée à l’intérieur des marges et centrée. Une photo plus large que haute reçoit une page paysage."
+      "text": "Avec **A4** ou **Lettre**, la photo est ajustée à l’intérieur des marges et centrée. Une photo plus large que haute reçoit une page paysage."
     },
     {
       "text": "Le PDF ne contient que des images, pas de texte. Utilisez Convertir › Reconnaître le texte pour rendre les documents photographiés recherchables."

@@ -1,8 +1,8 @@
 {
   "title": "WOFF kostenlos im Browser in TTF umwandeln | GladOffice",
-  "description": "Entpacke WOFF in die enthaltene TTF oder OTF zum Installieren. Jede Tabelle wird in ihre Originalbytes entpackt. Kostenlos, ohne Upload oder Konto.",
+  "description": "Entpacken Sie WOFF in die enthaltene TTF oder OTF zum Installieren. Jede Tabelle wird in ihre Originalbytes entpackt. Kostenlos, ohne Upload oder Konto.",
   "h1": "WOFF in TTF umwandeln",
-  "lead": "Hole die Desktop-Schrift aus einer WOFF-Webschrift zurück. Der Browser dekomprimiert jede Tabelle, und GladOffice baut daraus die Schrift wieder auf.",
+  "lead": "Holen Sie die Desktop-Schrift aus einer WOFF-Webschrift zurück. Der Browser dekomprimiert jede Tabelle, und GladOffice baut daraus die Schrift wieder auf.",
   "app": "font",
   "why": {
     "h2": "Warum WOFF in TTF umwandeln?",
@@ -10,16 +10,16 @@
   },
   "steps": [
     {
-      "title": "Deine WOFF öffnen",
-      "text": "Drücke auf dieser Seite **Schrift öffnen** und wähle die `.woff`-Datei. Die zlib-Funktion des Browsers entpackt sie, und die Ansicht Info zeigt Namen und Lizenz der Schrift."
+      "title": "Ihre WOFF öffnen",
+      "text": "Drücken Sie auf dieser Seite **Schriftart öffnen** und wählen Sie die `.woff`-Datei. Die zlib-Funktion des Browsers entpackt sie, und die Ansicht Info zeigt Namen und Lizenz der Schrift."
     },
     {
       "title": "Als TTF speichern",
-      "text": "Wähle Datei › Speichern unter und **TrueType-Schrift (.ttf)** oder **OpenType-Schrift (.otf)**, wenn dies bei einer Schrift mit CFF-Konturen die einzige Auswahl ist."
+      "text": "Wählen Sie Datei › Speichern unter… und **TrueType-Schrift (.ttf)** oder **OpenType-Schrift (.otf)**, wenn dies bei einer Schrift mit CFF-Konturen die einzige Auswahl ist."
     },
     {
       "title": "Die Datei speichern",
-      "text": "Wähle den Speicherort. Der Tab bleibt bei der WOFF, und die Originaldatei bleibt unverändert."
+      "text": "Wählen Sie den Speicherort. Der Tab bleibt bei der WOFF, und die Originaldatei bleibt unverändert."
     }
   ],
   "kept": [

@@ -14,8 +14,8 @@
       "text": "Bấm **Mở PDF** trên trang này, rồi chọn **Mở PDF** hoặc thả `.pdf` vào cửa sổ."
     },
     {
-      "title": "Chọn Chuyển đổi › Sang ảnh",
-      "text": "Hộp Chuyển thành ảnh mở ra."
+      "title": "Chọn Chuyển đổi › Sang hình ảnh",
+      "text": "Hộp thoại Chuyển thành hình ảnh mở ra."
     },
     {
       "title": "Chọn JPEG, độ phân giải và trang",
@@ -56,7 +56,7 @@
       "h2": "Chọn độ phân giải nào",
       "paragraphs": [
         "**72 dpi** tạo tệp nhỏ cho xem trước hoặc hình thu nhỏ. **150 dpi**, mặc định, sắc nét trên phần lớn màn hình, phù hợp trò chuyện và email. **300 dpi** để in và phóng chữ nhỏ; số pixel gấp bốn lần 150 dpi.",
-        "Muốn lấy ảnh trong PDF ở chất lượng gốc, dùng Chuyển đổi › Trích xuất ảnh. Tính năng lưu từng ảnh đúng dạng lưu, giữ nguyên ảnh JPEG."
+        "Muốn lấy ảnh trong PDF ở chất lượng gốc, dùng Chuyển đổi › Trích xuất hình ảnh. Tính năng lưu từng ảnh đúng dạng lưu, giữ nguyên ảnh JPEG."
       ]
     }
   ],

@@ -28,7 +28,7 @@
     {
       "glyph": "scissors",
       "title": "Corte, copie, cole e apare",
-      "text": "Arraste sobre uma faixa para selecionar um trecho. Recortar, Copiar, Colar, Excluir, Aparar (manter só a seleção), Dividir no cursor e Silenciar atuam sobre ele, e toda edição pode ser desfeita."
+      "text": "Arraste sobre uma faixa para selecionar um trecho. Recortar, Copiar, Colar, Excluir, Aparar (manter só a seleção), Dividir no cursor e Silêncio atuam sobre ele, e toda edição pode ser desfeita."
     },
     {
       "glyph": "audio-lines",
@@ -38,7 +38,7 @@
     {
       "glyph": "sliders-horizontal",
       "title": "Efeitos com prévia",
-      "text": "Ganho, Normalizar, Aumento gradual, Redução gradual, equalizador de cinco bandas e Inverter, na seleção ou na faixa inteira. Cada efeito tem um botão de prévia e corresponde a uma etapa de desfazer."
+      "text": "Ganho, Normalizar, Aumento gradual, Redução gradual, equalizador de cinco bandas e Inverter, na seleção ou na faixa inteira. Cada efeito tem um botão Pré-visualização e corresponde a uma etapa de desfazer."
     },
     {
       "glyph": "volume-2",
@@ -68,12 +68,12 @@
     {
       "glyph": "combine",
       "title": "Junte arquivos",
-      "text": "Juntar acrescenta outro arquivo de som ao final da faixa. Um arquivo com outra taxa de amostragem é reamostrado para a taxa do documento."
+      "text": "Unir acrescenta outro arquivo de som ao final da faixa. Um arquivo com outra taxa de amostragem é reamostrado para a taxa do documento."
     },
     {
       "glyph": "arrow-right-left",
       "title": "Converta entre formatos",
-      "text": "Abra um arquivo e escolha Arquivo › Salvar como para gravá-lo como WAV, FLAC, MP3, M4A ou Ogg Opus."
+      "text": "Abra um arquivo e escolha Arquivo › Salvar Como… para gravá-lo como WAV, FLAC, MP3, M4A ou Ogg Opus."
     }
   ],
   "sections": [
@@ -107,7 +107,7 @@
       "h2": "Compatibilidade dos navegadores",
       "paragraphs": [
         "O app Áudio abre os arquivos com o decodificador do próprio navegador, exceto WAV, que ele mesmo lê. Um arquivo que o navegador não consegue decodificar mostra a mensagem \"Este navegador não consegue decodificar\" com o nome do arquivo.",
-        "M4A e Ogg Opus são gravados com o codificador de áudio WebCodecs do navegador. Quando um formato não pode ser gravado, como M4A no Firefox, ele é omitido da lista Salvar como, e WAV, FLAC e MP3 continuam disponíveis."
+        "M4A e Ogg Opus são gravados com o codificador de áudio WebCodecs do navegador. Quando um formato não pode ser gravado, como M4A no Firefox, ele é omitido da lista Salvar Como, e WAV, FLAC e MP3 continuam disponíveis."
       ]
     }
   ],

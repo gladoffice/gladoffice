@@ -1,6 +1,6 @@
 {
   "title": "免费离线将PowerPoint转为HTML，无需上传 | GladOffice",
-  "description": "将PPTX幻灯片转为一个HTML文件，可在任何浏览器中播放幻灯片及动画和切换效果。免费，无需上传或账号。了解操作步骤和按键。",
+  "description": "将PPTX幻灯片转为一个HTML文件，可在任何浏览器中播放幻灯片及动画和切换效果。免费，无需上传或注册账号。了解操作步骤和按键。",
   "h1": "将PowerPoint转为HTML",
   "lead": "将幻灯片制成网页，可在任何浏览器中呈现动画和切换效果，无需演示软件。",
   "app": "slides",
@@ -38,7 +38,7 @@
   ],
   "changes": [
     {
-      "text": "平滑切换在编辑器自身放映之外会显示为淡化效果。"
+      "text": "平滑在编辑器自身放映之外会显示为淡化效果。"
     },
     {
       "text": "页面以黑色背景一次显示一张幻灯片，缩放至适应窗口，并带有细进度条。"
@@ -52,10 +52,10 @@
       "h2": "放映HTML文件",
       "list": [
         {
-          "text": "下一张幻灯片：Right arrow、Space、Page Down、Enter，或点击页面右侧。"
+          "text": "下一张幻灯片：向右键、Space、PageDown、Enter，或点击页面右侧。"
         },
         {
-          "text": "上一张幻灯片：Left arrow、Page Up、Backspace，或点击页面左侧。"
+          "text": "上一张幻灯片：向左键、PageUp、Backspace，或点击页面左侧。"
         },
         {
           "text": "第一张和最后一张幻灯片：Home和End。全屏：F。"

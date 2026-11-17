@@ -14,8 +14,8 @@
       "text": "Bấm **Mở Âm thanh** trên trang này, rồi chọn Tệp › Mở… và chọn `.flac`."
     },
     {
-      "title": "Lưu thành WAV",
-      "text": "Chọn Tệp › Lưu thành, chọn **Âm thanh WAV, 24-bit (.wav)** trong Lưu dưới dạng rồi lưu. Chọn **Âm thanh WAV, 16-bit (.wav)** cho FLAC 16-bit, chẳng hạn bản trích từ CD."
+      "title": "Lưu dưới dạng WAV",
+      "text": "Chọn Tệp › Lưu dưới dạng…, chọn **Âm thanh WAV 24 bit (.wav)** trong Loại tệp rồi lưu. Chọn **Âm thanh WAV 16 bit (.wav)** cho FLAC 16-bit, chẳng hạn bản trích từ CD."
     }
   ],
   "kept": [
@@ -54,7 +54,7 @@
   "faq": [
     {
       "q": "Vì sao FLAC 24-bit lại lưu thành FLAC 16-bit?",
-      "a": "Trình duyệt giải mã FLAC mà không cho biết độ sâu bit nên Lưu ghi 16 bit. Dùng Tệp › Lưu thành và **Âm thanh WAV, 24-bit** để giữ đủ 24 bit."
+      "a": "Trình duyệt giải mã FLAC mà không cho biết độ sâu bit nên Lưu ghi 16 bit. Dùng Tệp › Lưu dưới dạng… và **Âm thanh WAV, 24-bit** để giữ đủ 24 bit."
     }
   ],
   "related": [

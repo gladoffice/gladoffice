@@ -15,7 +15,7 @@
     },
     {
       "title": "Enregistrez au format TOML",
-      "text": "Choisissez Fichier › Enregistrer sous…, puis **TOML (.toml)** dans la liste Type."
+      "text": "Choisissez Fichier › Enregistrer sous…, puis **TOML (.toml)** dans la liste Type de fichier."
     },
     {
       "title": "Choisissez l’emplacement",
@@ -54,7 +54,7 @@
     {
       "h2": "JSON impossible à représenter en TOML",
       "paragraphs": [
-        "Un TOML possède toujours une table de clés à la racine. Un JSON dont la racine est un tableau ou une valeur simple ne peut donc pas être écrit en TOML : rien n’est enregistré et la barre d’état indique `Non enregistré en TOML : le TOML nécessite un objet à la racine.` Placez le tableau dans un objet, par exemple `{\"items\": [...]}`, puis réessayez."
+        "Un TOML possède toujours une table de clés à la racine. Un JSON dont la racine est un tableau ou une valeur simple ne peut donc pas être écrit en TOML : rien n’est enregistré et la barre d’état indique `Non enregistré en TOML : Le TOML nécessite un objet au niveau supérieur.` Placez le tableau dans un objet, par exemple `{\"items\": [...]}`, puis réessayez."
       ]
     }
   ],

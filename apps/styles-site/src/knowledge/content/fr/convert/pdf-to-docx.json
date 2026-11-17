@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Ouvrez votre PDF",
-      "text": "Appuyez sur **Ouvrir PDF** sur cette page, puis choisissez **Ouvrir PDF** ou déposez le `.pdf` dans la fenêtre. Un PDF protégé demande d’abord son mot de passe."
+      "text": "Appuyez sur **Ouvrir PDF** sur cette page, puis choisissez **Ouvrir un PDF** ou déposez le `.pdf` dans la fenêtre. Un PDF protégé demande d’abord son mot de passe."
     },
     {
       "title": "Convertissez en Word",

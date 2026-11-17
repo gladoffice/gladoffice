@@ -41,7 +41,7 @@
           "text": "Realça chaves, strings, números e delimitadores e identifica pares enquanto você percorre o arquivo."
         },
         {
-          "text": "Arquivo › Salvar como… converte para YAML, TOML, XML ou CSV. O JSON é lido primeiro; se a análise falhar, nada é gravado e a linha de status mostra a mensagem do analisador."
+          "text": "Arquivo › Salvar Como… converte para YAML, TOML, XML ou CSV. O JSON é lido primeiro; se a análise falhar, nada é gravado e a linha de status mostra a mensagem do analisador."
         },
         {
           "text": "CSV precisa de uma lista de registros: um array de objetos ou de arrays, ou um objeto cuja única lista seja desse tipo. O cabeçalho contém cada chave na ordem em que aparece pela primeira vez, e valores aninhados são escritos como texto JSON."
@@ -121,7 +121,7 @@
   "faq": [
     {
       "q": "Código e texto pode formatar ou validar JSON?",
-      "a": "Não há botão de formatação. Salvar como em outro formato lê o JSON primeiro; se for inválido, mostra a mensagem do analisador com a linha e não grava nada."
+      "a": "Não há botão de formatação. Salvar Como em outro formato lê o JSON primeiro; se for inválido, mostra a mensagem do analisador com a linha e não grava nada."
     },
     {
       "q": "Por que meu JSON não converte?",

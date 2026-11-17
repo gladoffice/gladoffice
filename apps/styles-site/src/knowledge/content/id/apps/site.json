@@ -2,7 +2,7 @@
   "title": "Alat desain situs dan aplikasi, ekspor HTML gratis | GladOffice",
   "description": "Desain situs, halaman arahan, dan layar aplikasi ponsel di kanvas, lalu ekspor HTML dan CSS responsif. Gratis di browser, tanpa unggah atau akun.",
   "h1": "Desain situs atau aplikasi dan ekspor sebagai HTML",
-  "lead": "Tata halaman di kanvas, periksa pada lebar desktop, tablet, dan ponsel, lalu ekspor folder HTML dan CSS yang dapat kamu pasang di hosting web apa pun.",
+  "lead": "Tata halaman di kanvas, periksa pada lebar desktop, tablet, dan ponsel, lalu ekspor folder HTML dan CSS yang dapat Anda pasang di hosting web apa pun.",
   "fan": [
     "png",
     "glad",
@@ -28,7 +28,7 @@
     {
       "glyph": "monitor-smartphone",
       "title": "Pratinjau pada setiap lebar",
-      "text": "Bilah atas beralih antara Sesuaikan layar, Desktop, Laptop, Tablet, dan Ponsel; pegangan di tepi halaman dapat diseret untuk mengatur lebar dari 320 hingga 1920 px."
+      "text": "Bilah atas beralih antara Sesuaikan dengan layar, Desktop, Laptop, Tablet, dan Ponsel; pegangan di tepi halaman dapat diseret untuk mengatur lebar dari 320 hingga 1920 px."
     },
     {
       "glyph": "layout-grid",
@@ -43,7 +43,7 @@
     {
       "glyph": "rows-3",
       "title": "Menu yang dilipat di ponsel",
-      "text": "**Lipat menjadi menu** mengubah deretan tautan menjadi tombol menu pada lebar kecil; **Tetap saat digulir** menjaga header atau footer di tempatnya."
+      "text": "**Ciutkan menjadi menu** mengubah deretan tautan menjadi tombol menu pada lebar kecil; **Tetap saat menggulir** menjaga header atau footer di tempatnya."
     },
     {
       "glyph": "text-cursor-input",
@@ -68,7 +68,7 @@
     {
       "glyph": "globe",
       "title": "Video, peta, dan postingan sematan",
-      "text": "Tempel kode sematan video, peta, atau postingan. Konten hanya dimuat dari situsnya saat kamu menekan Pratinjau, serta di situs hasil ekspor."
+      "text": "Tempel kode sematan video, peta, atau postingan. Konten hanya dimuat dari situsnya saat Anda menekan Pratinjau, serta di situs hasil ekspor."
     }
   ],
   "sections": [
@@ -84,15 +84,15 @@
   "faq": [
     {
       "q": "Apakah formulir mengirim data ke suatu tempat?",
-      "a": "Tidak. Kontrol formulir diekspor sebagai input asli yang dapat diisi pengunjung, tetapi GladOffice tidak menambahkan pengiriman, validasi, atau skrip formulir. Kamu atau pengembang menghubungkannya nanti."
+      "a": "Tidak. Kontrol formulir diekspor sebagai input asli yang dapat diisi pengunjung, tetapi GladOffice tidak menambahkan pengiriman, validasi, atau skrip formulir. Anda atau pengembang menghubungkannya nanti."
     },
     {
-      "q": "Bisakah aku mendesain layar aplikasi ponsel?",
+      "q": "Bisakah saya mendesain layar aplikasi ponsel?",
       "a": "Bisa. Mulai dari templat aplikasi ponsel. Pengalih lebar menawarkan Ponsel kecil, Ponsel, Ponsel besar, dan Tablet."
     },
     {
-      "q": "Bisakah aku mengedit HTML setelah ekspor?",
-      "a": "Bisa. Hasil ekspor berupa HTML dan CSS biasa. Kamu dapat membuka `.html` di [aplikasi Kode & Teks](apps/text)."
+      "q": "Bisakah saya mengedit HTML setelah ekspor?",
+      "a": "Bisa. Hasil ekspor berupa HTML dan CSS biasa. Anda dapat membuka `.html` di [aplikasi Kode & Teks](apps/text)."
     }
   ],
   "related": [

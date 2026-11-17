@@ -30,7 +30,7 @@
     {
       "h2": "Cos'è un file GLB",
       "paragraphs": [
-        "glTF descrive scene 3D per le app che le mostrano: mesh, materiali con colori e rugosità fisicamente basati, texture, albero dei nodi, strutture di deformazione e animazioni. GLB è il contenitore binario di glTF, così descrizione, geometria e immagini viaggiano in un solo file."
+        "glTF descrive scene 3D per le app che le mostrano: mesh, materiali con colori e rugosità fisicamente basati, texture, albero dei nodi, strutture di deformazione scheletrica e animazioni. GLB è il contenitore binario di glTF, così descrizione, geometria e immagini viaggiano in un solo file."
       ]
     },
     {

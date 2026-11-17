@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Ouvrez votre WOFF",
-      "text": "Appuyez sur **Ouvrir Police** sur cette page, puis choisissez le fichier `.woff`. Le zlib du navigateur le décompresse, et la vue Informations affiche les noms et la licence de la police."
+      "text": "Appuyez sur **Ouvrir Police** sur cette page, puis choisissez le fichier `.woff`. Le zlib du navigateur le décompresse, et la vue Infos affiche les noms et la licence de la police."
     },
     {
       "title": "Enregistrez en TTF",
-      "text": "Choisissez Fichier › Enregistrer sous puis **Police TrueType (.ttf)**, ou **Police OpenType (.otf)** si c’est le seul choix pour une police à contours CFF."
+      "text": "Choisissez Fichier › Enregistrer sous… puis **Police TrueType (.ttf)**, ou **Police OpenType (.otf)** si c’est le seul choix pour une police à contours CFF."
     },
     {
       "title": "Enregistrez le fichier",

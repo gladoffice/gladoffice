@@ -37,17 +37,17 @@
     },
     {
       "glyph": "scaling",
-      "title": "Nadanie stronie responsywności",
+      "title": "Włącz responsywność strony",
       "text": "Jedno polecenie zmienia stałą stronę w układ automatyczny. Jeśli konwersja wymagałaby przesunięcia projektu, strona pozostaje bez zmian i pojawia się komunikat."
     },
     {
       "glyph": "rows-3",
       "title": "Menu zwijane na telefonach",
-      "text": "**Zwiń do menu** zmienia rząd linków w przycisk menu przy małej szerokości, a **Stałe podczas przewijania** utrzymuje nagłówek lub stopkę w miejscu."
+      "text": "**Zwiń do menu** zmienia rząd linków w przycisk menu przy małej szerokości, a **Stała pozycja przy przewijaniu** utrzymuje nagłówek lub stopkę w miejscu."
     },
     {
       "glyph": "text-cursor-input",
-      "title": "Kontrolki formularza",
+      "title": "Formanty formularza",
       "text": "Dodawaj pola tekstu, e-maila i liczb, obszary tekstowe, pola wyboru, przyciski opcji, listy rozwijane i przyciski. Są eksportowane jako prawdziwe elementy formularza HTML z etykietami."
     },
     {
@@ -84,7 +84,7 @@
   "faq": [
     {
       "q": "Czy formularze gdzieś wysyłają dane?",
-      "a": "Nie. Kontrolki są eksportowane jako prawdziwe pola do wypełnienia, lecz GladOffice nie dodaje wysyłania, walidacji ani skryptu formularza. Ty lub programista podłączycie je później."
+      "a": "Nie. Formanty są eksportowane jako prawdziwe pola do wypełnienia, lecz GladOffice nie dodaje wysyłania, walidacji ani skryptu formularza. Ty lub programista podłączycie je później."
     },
     {
       "q": "Czy mogę projektować ekrany aplikacji mobilnych?",

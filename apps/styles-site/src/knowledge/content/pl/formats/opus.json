@@ -52,7 +52,7 @@
       "h2": "Co GladOffice robi z Opus",
       "paragraphs": [
         "Aplikacja Audio otwiera `.opus` w zakresie dekodowanym przez przeglądarkę. Jeśli przeglądarka ma koder Opus, Zapisz zapisuje edytowany plik jako Ogg Opus pod nazwą `.opus`: stereo, 48 kHz, 160 kbit/s, ramki 20 ms, z pre-skip ustalonym przez koder. Jeśli go nie ma, Zapisz tworzy WAV o tej samej nazwie.",
-        "Plik › Zapisz jako pokazuje format jako **Dźwięk Ogg Opus (.ogg)**. Nowy plik otrzymuje rozszerzenie `.ogg`, rozpoznawane przez więcej odtwarzaczy."
+        "Plik › Zapisz jako… pokazuje format jako **Audio Ogg Opus (.ogg)**. Nowy plik otrzymuje rozszerzenie `.ogg`, rozpoznawane przez więcej odtwarzaczy."
       ]
     }
   ],

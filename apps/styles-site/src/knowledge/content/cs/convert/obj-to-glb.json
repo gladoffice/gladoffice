@@ -1,8 +1,8 @@
 {
   "title": "OBJ na GLB zdarma, bez nahrávání | GladOffice",
-  "description": "Zabal model OBJ do jediného GLB pro web, AR nebo herní engine na svém zařízení. Tvary, názvy a barvy vrcholů zůstanou. Zdarma, bez nahrávání a účtu.",
+  "description": "Zabalte model OBJ do jediného GLB pro web, AR nebo herní engine na svém zařízení. Tvary, názvy a barvy vrcholů zůstanou. Zdarma, bez nahrávání a účtu.",
   "h1": "Převod OBJ na GLB",
-  "lead": "Převeď Wavefront OBJ na jediný soubor GLB, který načtou webové prohlížeče modelů a herní enginy.",
+  "lead": "Převeďte Wavefront OBJ na jediný soubor GLB, který načtou webové prohlížeče modelů a herní enginy.",
   "app": "model",
   "why": {
     "h2": "Proč převádět OBJ na GLB",
@@ -10,12 +10,12 @@
   },
   "steps": [
     {
-      "title": "Vyber OBJ",
-      "text": "Na této stránce stiskni **Otevřít 3D model** a vyber soubor `.obj`. Pokud odkazuje na soubor `.mtl`, prohlížeč ho uvede pod modelem jako nenačtený."
+      "title": "Vyberte OBJ",
+      "text": "Na této stránce stiskněte **Otevřít 3D model** a vyberte soubor `.obj`. Pokud odkazuje na soubor `.mtl`, prohlížeč ho uvede pod modelem jako nenačtený."
     },
     {
-      "title": "Ulož jako GLB",
-      "text": "Zvol Soubor › Uložit jako, v poli Uložit jako typ vyber **Binární 3D model glTF (.glb)** a zvol místo uložení."
+      "title": "Uložte jako GLB",
+      "text": "Zvolte Soubor › Uložit jako…, v poli Uložit jako typ vyberte **Binární 3D model glTF (.glb)** a zvolte místo uložení."
     }
   ],
   "kept": [
@@ -43,14 +43,14 @@
       "text": "Čáry a body v OBJ se zapíšou jako čáry a body, nikoli plochy."
     },
     {
-      "text": "Před uložením vypni **Drátový model**: dokud je zapnutý, zapisuje se GLB jako čáry místo ploch."
+      "text": "Před uložením vypněte **Drátěný model**: dokud je zapnutý, zapisuje se GLB jako čáry místo ploch."
     }
   ],
   "sections": [
     {
       "h2": "Jak zachovat materiály OBJ",
       "paragraphs": [
-        "Aplikace 3D model otevírá pouze vybraný soubor, takže nemůže načíst soubor `.mtl` ani textury vedle OBJ. Pokud je potřebuješ v GLB, exportuj GLB z 3D programu, ze kterého model pochází, nebo v něm po převodu přidej materiály."
+        "Aplikace 3D model otevírá pouze vybraný soubor, takže nemůže načíst soubor `.mtl` ani textury vedle OBJ. Pokud je potřebujete v GLB, exportujte GLB z 3D programu, ze kterého model pochází, nebo v něm po převodu přidejte materiály."
       ]
     }
   ],

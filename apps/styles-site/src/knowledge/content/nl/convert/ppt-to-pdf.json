@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "De PPT openen",
-      "text": "Druk op **Presentatie openen** op deze pagina, kies vervolgens Bestand › Openen en selecteer de `.ppt`. De eerste keer wordt de Office-converter gedownload (ongeveer 35 MB); de voortgang wordt getoond met een knop Annuleren."
+      "text": "Druk op **Presentatie openen** op deze pagina, kies vervolgens Bestand › Openen… en selecteer de `.ppt`. De eerste keer wordt de Office-converter gedownload (ongeveer 35 MB); de voortgang wordt getoond met een knop Annuleren."
     },
     {
       "title": "De dia's controleren",
@@ -61,7 +61,7 @@
   "faq": [
     {
       "q": "Kan ik meerdere PPT-bestanden omzetten naar één PDF?",
-      "a": "Ja. Kies in de [PDF-app](apps/pdf) Start › Maken › Bestanden combineren en voeg de presentaties toe; PPT is een van de geaccepteerde typen."
+      "a": "Ja. Kies in de [PDF-app](apps/pdf) Start › Maken › Combineren en voeg de presentaties toe; PPT is een van de geaccepteerde typen."
     }
   ]
 }

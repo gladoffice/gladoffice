@@ -1,8 +1,8 @@
 {
   "title": "Konversi TTF ke WOFF2 gratis di browser | GladOffice",
-  "description": "Ubah font TrueType ke font web WOFF2 di perangkatmu. Semua tabel font tetap utuh, berkas dikompresi dengan Brotli. Gratis, tanpa unggah atau akun.",
+  "description": "Ubah font TrueType ke font web WOFF2 di perangkat Anda. Semua tabel font tetap utuh, berkas dikompresi dengan Brotli. Gratis, tanpa unggah atau akun.",
   "h1": "Konversi TTF ke WOFF2",
-  "lead": "Buat font web dari font TrueType untuk `@font-face` situs web kamu.",
+  "lead": "Buat font web dari font TrueType untuk `@font-face` situs web Anda.",
   "app": "font",
   "why": {
     "h2": "Alasan mengonversi TTF ke WOFF2",
@@ -10,7 +10,7 @@
   },
   "steps": [
     {
-      "title": "Buka TTF kamu",
+      "title": "Buka TTF Anda",
       "text": "Tekan **Buka Font** di halaman ini, lalu pilih berkas `.ttf`. Font dibuka dalam tampilan Info dengan keluarga, gaya, dan jumlah glifnya."
     },
     {
@@ -19,7 +19,7 @@
     },
     {
       "title": "Simpan sebagai WOFF2",
-      "text": "Pilih Berkas › Simpan Sebagai, pilih **Font Web (.woff2)**, lalu pilih lokasi penyimpanan. Berkas baru menggunakan nama font dengan `.woff2`; tab tetap pada TTF kamu."
+      "text": "Pilih File › Simpan Sebagai…, pilih **Font Web (.woff2)**, lalu pilih lokasi penyimpanan. Berkas baru menggunakan nama font dengan `.woff2`; tab tetap pada TTF Anda."
     }
   ],
   "kept": [
@@ -46,9 +46,9 @@
   ],
   "sections": [
     {
-      "h2": "Gunakan WOFF2 di situs web kamu",
+      "h2": "Gunakan WOFF2 di situs web Anda",
       "paragraphs": [
-        "Letakkan berkas `.woff2` di sebelah stylesheet dan arahkan aturan `@font-face` ke berkas itu dengan `format(\"woff2\")`. Kamu tidak lagi memerlukan TTF cadangan untuk browser modern."
+        "Letakkan berkas `.woff2` di sebelah stylesheet dan arahkan aturan `@font-face` ke berkas itu dengan `format(\"woff2\")`. Anda tidak lagi memerlukan TTF cadangan untuk browser modern."
       ]
     }
   ],

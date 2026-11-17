@@ -27,7 +27,7 @@
       "h2": "Apa itu skrip shell",
       "paragraphs": [
         "Baris pertama, disebut shebang, menyebut program yang menjalankan skrip, misalnya `/bin/bash`. Baris selanjutnya berisi perintah, variabel, kondisi, dan perulangan; `#` memulai komentar.",
-        "Petunjuk instalasi sering meminta kamu menjalankan skrip, terkadang langsung dari alamat web. Skrip dapat memasang perangkat lunak, mengubah pengaturan, atau menghapus berkas dengan izinmu; baca sebelum menjalankannya."
+        "Petunjuk instalasi sering meminta Anda menjalankan skrip, terkadang langsung dari alamat web. Skrip dapat memasang perangkat lunak, mengubah pengaturan, atau menghapus berkas dengan izin Anda; baca sebelum menjalankannya."
       ]
     },
     {

@@ -55,7 +55,7 @@
       "h2": "Altri modi per creare un PDF da Markdown",
       "paragraphs": [
         "Nell'[app Codice e testo](apps/text), File › Stampa stampa l'anteprima Markdown resa, con formule e diagrammi. La finestra di stampa del browser può salvarla in PDF.",
-        "Anche l'[app PDF](apps/pdf) accetta Markdown in Home › Combina file, utile per unirlo ad altri file in un PDF. Disegna ogni pagina come immagine, quindi lì il testo non è selezionabile."
+        "Anche l'[app PDF](apps/pdf) accetta Markdown in Home › Combina, utile per unirlo ad altri file in un PDF. Disegna ogni pagina come immagine, quindi lì il testo non è selezionabile."
       ]
     }
   ],

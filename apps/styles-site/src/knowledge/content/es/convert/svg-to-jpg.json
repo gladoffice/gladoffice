@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Abre el SVG",
-      "text": "Pulsa **Abrir Imagen** en esta página, elige Archivo › Abrir… y selecciona el `.svg`. Se abre de forma predeterminada en SVG vectorial."
+      "text": "Pulsa **Abrir Imagen** en esta página, elige Archivo › Abrir… y selecciona el `.svg`. Se abre de forma predeterminada en Vector SVG."
     },
     {
       "title": "Cambia a Imagen",
@@ -19,7 +19,7 @@
     },
     {
       "title": "Guarda como JPEG",
-      "text": "Elige Archivo › Guardar como… y selecciona **Imagen JPEG (.jpg)** en **Tipo**. El cuadro **Calidad** muestra un control de 1 a 100, inicialmente en 90, y el tamaño del archivo resultante. Pulsa **Aceptar** y elige dónde guardarlo. Archivo › Guardar escribiría un PNG."
+      "text": "Elige Archivo › Guardar como… y selecciona **Imagen JPEG (.jpg)** en **Guardar como tipo**. El cuadro **Calidad** muestra un control de 1 a 100, inicialmente en 90, y el tamaño del archivo resultante. Pulsa **Aceptar** y elige dónde guardarlo. Archivo › Guardar escribiría un PNG."
     }
   ],
   "kept": [
@@ -58,11 +58,11 @@
   "faq": [
     {
       "q": "¿Puedo elegir otro fondo que no sea blanco?",
-      "a": "Sí. Añade una **Capa nueva**, muévela bajo el dibujo, rellénala con tu color y guarda como JPEG."
+      "a": "Sí. Añade una **Nueva capa**, muévela bajo el dibujo, rellénala con tu color y guarda como JPEG."
     },
     {
       "q": "¿Qué dimensiones tendrá el JPG?",
-      "a": "El ancho y alto indicados en el SVG, hasta 4096 píxeles en el lado mayor. Imagen › Tamaño de imagen… puede cambiarlos después de abrirlo, pero los píxeles ampliados se ven suaves; para un JPG mayor y nítido, aumenta antes ancho y alto en el SVG."
+      "a": "El ancho y alto indicados en el SVG, hasta 4096 píxeles en el lado mayor. Imagen › Tamaño de imagen puede cambiarlos después de abrirlo, pero los píxeles ampliados se ven suaves; para un JPG mayor y nítido, aumenta antes ancho y alto en el SVG."
     }
   ],
   "related": [

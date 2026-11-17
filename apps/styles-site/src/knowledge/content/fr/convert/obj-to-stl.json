@@ -19,7 +19,7 @@
     },
     {
       "title": "Enregistrez au format STL",
-      "text": "Choisissez Fichier › Enregistrer sous, sélectionnez **Modèle 3D STL (.stl)** dans Type, puis l’emplacement."
+      "text": "Choisissez Fichier › Enregistrer sous…, sélectionnez **Modèle 3D STL (.stl)** dans Type de fichier, puis l’emplacement."
     }
   ],
   "kept": [

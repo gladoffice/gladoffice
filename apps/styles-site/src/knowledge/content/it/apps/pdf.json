@@ -35,7 +35,7 @@
     {
       "glyph": "combine",
       "title": "Unisci e dividi",
-      "text": "**Combina file** crea un unico PDF da PDF, immagini (incluse HEIC, AVIF, TIFF e PSD), file Word, Excel, PowerPoint, HTML e Markdown nell'ordine scelto. **Dividi** suddivide un PDF in più file; **Estrai** salva le pagine scelte come nuovo file."
+      "text": "**Combina** crea un unico PDF da PDF, immagini (incluse HEIC, AVIF, TIFF e PSD), file Word, Excel, PowerPoint, HTML e Markdown nell'ordine scelto. **Dividi** suddivide un PDF in più file; **Estrai** salva le pagine scelte come nuovo file."
     },
     {
       "glyph": "layout-grid",
@@ -60,7 +60,7 @@
     {
       "glyph": "minimize-2",
       "title": "Riduci le dimensioni dei file",
-      "text": "**Comprimi** riduce un PDF per l'email. **Elaborazione in serie** applica strumenti per le pagine a molti PDF insieme."
+      "text": "**Comprimi** riduce un PDF per l'email. **In batch** applica strumenti per le pagine a molti PDF insieme."
     },
     {
       "glyph": "text-cursor-input",

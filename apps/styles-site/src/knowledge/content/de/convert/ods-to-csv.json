@@ -1,8 +1,8 @@
 {
   "title": "OpenDocument ODS gratis in CSV, ohne LibreOffice | GladOffice",
-  "description": "Exportiere ein OpenDocument-Blatt (.ods) im Browser als CSV, ohne LibreOffice. UTF-8, Werte wie angezeigt. Kostenlos, ohne Upload.",
+  "description": "Exportieren Sie ein OpenDocument-Blatt (.ods) im Browser als CSV, ohne LibreOffice. UTF-8, Werte wie angezeigt. Kostenlos, ohne Upload.",
   "h1": "ODS in CSV umwandeln",
-  "lead": "Speichere ein Blatt aus `.ods`, etwa eine öffentliche Datentabelle, als CSV für Datenbank, Skript oder anderes Programm.",
+  "lead": "Speichern Sie ein Blatt aus `.ods`, etwa eine öffentliche Datentabelle, als CSV für Datenbank, Skript oder anderes Programm.",
   "app": "sheet",
   "why": {
     "h2": "Warum ODS in CSV umwandeln",
@@ -11,15 +11,15 @@
   "steps": [
     {
       "title": "ODS-Datei öffnen",
-      "text": "Klicke hier auf **Tabellenkalkulation öffnen**, wähle Datei › Öffnen… oder ziehe `.ods` auf das Fenster. Beim ersten Mal lädt der Tabellenkonverter etwa 35 MB herunter; ein Dialog zeigt den Fortschritt."
+      "text": "Klicken Sie hier auf **Tabelle öffnen**, wählen Sie Datei › Öffnen… oder ziehen Sie `.ods` auf das Fenster. Beim ersten Mal lädt der Tabellenkonverter etwa 35 MB herunter; ein Dialog zeigt den Fortschritt."
     },
     {
       "title": "Blatt wählen",
-      "text": "Klicke auf den Reiter des gewünschten Blatts. CSV enthält ein Blatt."
+      "text": "Klicken Sie auf den Reiter des gewünschten Blatts. CSV enthält ein Blatt."
     },
     {
       "title": "CSV exportieren",
-      "text": "Wähle Datei › CSV exportieren… und den Speicherort."
+      "text": "Wählen Sie Datei › CSV exportieren… und den Speicherort."
     }
   ],
   "kept": [
@@ -47,7 +47,7 @@
   "faq": [
     {
       "q": "CSV hat oben einige Hinweiszeilen. Wie entferne ich sie?",
-      "a": "Lösche diese Zeilen vor dem Export im Blatt. Der Export beginnt mit der ersten Zeile."
+      "a": "Löschen Sie diese Zeilen vor dem Export im Blatt. Der Export beginnt mit der ersten Zeile."
     },
     {
       "q": "Kann ich Semikolons als Trennzeichen wählen?",

@@ -15,7 +15,7 @@
     },
     {
       "title": "Salve como WAV",
-      "text": "Escolha Arquivo › Salvar como, selecione **Áudio WAV, 16 bits (.wav)** em Tipo e salve. Escolha **Áudio WAV, 24 bits (.wav)** se o programa usado pedir 24 bits."
+      "text": "Escolha Arquivo › Salvar Como…, selecione **Áudio WAV, 16 bits (.wav)** em Salvar como tipo e salve. Escolha **Áudio WAV, 24 bits (.wav)** se o programa usado pedir 24 bits."
     }
   ],
   "kept": [
@@ -47,7 +47,7 @@
     {
       "h2": "16 ou 24 bits",
       "paragraphs": [
-        "Salvar como oferece ambos. 16 bits têm qualidade de CD e bastam para som que veio de MP3. Escolha 24 bits quando um programa pedir ou quando for aplicar efeitos intensos depois."
+        "Salvar Como oferece ambos. 16 bits têm qualidade de CD e bastam para som que veio de MP3. Escolha 24 bits quando um programa pedir ou quando for aplicar efeitos intensos depois."
       ]
     }
   ],
@@ -58,7 +58,7 @@
     },
     {
       "q": "E se meu MP3 não abrir?",
-      "a": "O app Áudio decodifica MP3 com o navegador. Se ele não conseguir decodificar o arquivo, a aba informa \"Este navegador não pode decodificar\" com o nome do arquivo. O arquivo pode estar danificado ou não ser realmente MP3."
+      "a": "O app Áudio decodifica MP3 com o navegador. Se ele não conseguir decodificar o arquivo, a aba informa \"Este navegador não consegue decodificar\" com o nome do arquivo. O arquivo pode estar danificado ou não ser realmente MP3."
     }
   ],
   "related": [

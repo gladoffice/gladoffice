@@ -52,7 +52,7 @@
           "text": "Otwiera główny obraz w pełnym rozmiarze, do 4096 px na dłuższym boku, z połączonymi kafelkami oraz zastosowanym obrotem, odbiciem i kadrowaniem zdjęcia."
         },
         {
-          "text": "Nie zapisuje HEIC. Zapisz tworzy PNG obok oryginału; Plik › Zapisz jako oferuje JPEG i inne formaty."
+          "text": "Nie zapisuje HEIC. Zapisz tworzy PNG obok oryginału; Plik › Zapisz jako… oferuje JPEG i inne formaty."
         },
         {
           "text": "Dane EXIF, takie jak data, aparat i lokalizacja, nie są zapisywane w nowym pliku."

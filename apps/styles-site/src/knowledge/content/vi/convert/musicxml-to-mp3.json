@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Mở bản nhạc",
-      "text": "Bấm **Mở Âm nhạc & Bản nhạc** trên trang này, rồi chọn Tệp › Mở… và chọn `.musicxml` hoặc `.mxl`."
+      "text": "Bấm **Mở Âm nhạc và bản nhạc** trên trang này, rồi chọn Tệp › Mở… và chọn `.musicxml` hoặc `.mxl`."
     },
     {
       "title": "Nghe và đặt âm thanh",
@@ -57,7 +57,7 @@
     },
     {
       "q": "Tôi có thể đổi tốc độ trước khi xuất không?",
-      "a": "Có. Đặt tốc độ ở ô BPM trên thanh điều khiển phát hoặc thêm thay đổi tại ô nhịp trong **Thiết lập bài nhạc**; MP3 tuân theo."
+      "a": "Có. Đặt tốc độ ở ô BPM trên thanh điều khiển phát hoặc thêm thay đổi tại ô nhịp trong **Cài đặt bài hát**; MP3 tuân theo."
     }
   ],
   "related": [

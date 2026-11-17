@@ -17,7 +17,7 @@
     },
     {
       "label": "Qualidade",
-      "text": "Salvar como JPEG, WebP ou AVIF pede uma qualidade de 1 a 100 e mostra o tamanho do arquivo resultante. O valor inicial é 90, ou 60 para AVIF."
+      "text": "Salvar Como JPEG, WebP ou AVIF pede uma qualidade de 1 a 100 e mostra o tamanho do arquivo resultante. O valor inicial é 90, ou 60 para AVIF."
     },
     {
       "label": "Imagem máxima",
@@ -29,7 +29,7 @@
     },
     {
       "label": "Também dentro de outros apps",
-      "text": "**Editar imagem** em uma imagem nos apps Documento, Planilha, Apresentação, Design, Site e app e PDF abre o mesmo editor."
+      "text": "**Editar imagem** em uma imagem nos apps Documento, Planilha, Apresentação, Design, Site e aplicativo e PDF abre o mesmo editor."
     }
   ],
   "features": [
@@ -51,12 +51,12 @@
     {
       "glyph": "bandage",
       "title": "Retoque e remova objetos",
-      "text": "Carimbo, pincel de recuperação, pincel de recuperação pontual, Correção e Preenchimento sensível ao conteúdo. Contorne algo para preencher a área com base no restante da imagem."
+      "text": "Carimbo de clone, Pincel de recuperação, Pincel de recuperação de manchas, Remendo e Preenchimento com reconhecimento de conteúdo. Contorne algo para preencher a área com base no restante da imagem."
     },
     {
       "glyph": "crop",
       "title": "Recorte, transforme e deforme",
-      "text": "Recorte com proporção livre ou fixa e endireite em até 45°. Espelhe, gire 90°, redimensione ou arraste os quatro cantos para alterar a perspectiva. A deformação por malha dobra a imagem com uma grade de pontos, e Filtro › Dissolver empurra, gira, contrai e expande."
+      "text": "Recorte com proporção livre ou fixa e endireite em até 45°. Espelhe, gire 90°, redimensione ou arraste os quatro cantos para alterar a perspectiva. A deformação por malha dobra a imagem com uma grade de pontos, e Filtro › Liquidificar empurra, gira, contrai e expande."
     },
     {
       "glyph": "sliders-horizontal",
@@ -66,7 +66,7 @@
     {
       "glyph": "scissors",
       "title": "Remova o fundo",
-      "text": "Imagem › Remover fundo recorta o assunto no seu dispositivo. As cores mantêm a resolução total."
+      "text": "Imagem › Remover plano de fundo recorta o assunto no seu dispositivo. As cores mantêm a resolução total."
     },
     {
       "glyph": "type",
@@ -81,7 +81,7 @@
     {
       "glyph": "images",
       "title": "Biblioteca de imagens",
-      "text": "Arquivo › Abrir da biblioteca de imagens pesquisa na biblioteca GladOffice por assunto, estilo ou cor e abre uma imagem em uma nova aba. Imagem › Inserir da biblioteca de imagens adiciona uma como nova camada."
+      "text": "Arquivo › Abrir… da biblioteca de imagens pesquisa na biblioteca GladOffice por assunto, estilo ou cor e abre uma imagem em uma nova aba. Imagem › Inserir da biblioteca de imagens adiciona uma como nova camada."
     },
     {
       "glyph": "history",
@@ -102,7 +102,7 @@
           "text": "[PNG](formats/png) mantém a transparência e não perde nada."
         },
         {
-          "text": "[JPEG](formats/jpg) é gravado sobre fundo branco, pois JPEG não tem transparência, na qualidade escolhida em Salvar como."
+          "text": "[JPEG](formats/jpg) é gravado sobre fundo branco, pois JPEG não tem transparência, na qualidade escolhida em Salvar Como."
         },
         {
           "text": "[AVIF](formats/avif) é gravado com o codificador do próprio GladOffice em todos os navegadores; [WebP](formats/webp), com o codificador do navegador."

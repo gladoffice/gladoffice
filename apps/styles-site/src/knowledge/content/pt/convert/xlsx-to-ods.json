@@ -14,8 +14,8 @@
       "text": "Pressione **Abrir Planilha** nesta página e escolha Arquivo › Abrir… ou arraste o `.xlsx` para a janela."
     },
     {
-      "title": "Escolha ODS em Salvar como",
-      "text": "Escolha Arquivo › Salvar como…. Na lista **Tipo**, selecione Planilha OpenDocument (.ods). A caixa de diálogo informa que o conversor de documentos grava esse formato."
+      "title": "Escolha ODS em Salvar Como",
+      "text": "Escolha Arquivo › Salvar Como… e, na lista **Salvar como tipo**, selecione Planilha OpenDocument (.ods). A caixa de diálogo informa que o conversor de documentos grava esse formato."
     },
     {
       "title": "Salve o arquivo",
@@ -35,7 +35,7 @@
   ],
   "changes": [
     {
-      "text": "Parte da formatação pode mudar: Salvar como informa isso para todos os formatos gravados pelo conversor."
+      "text": "Parte da formatação pode mudar: Salvar Como informa isso para todos os formatos gravados pelo conversor."
     },
     {
       "text": "Recursos Excel ausentes no LibreOffice, como algumas funções mais novas, podem não ser preservados."

@@ -10,8 +10,8 @@
   },
   "steps": [
     {
-      "title": "Mở Kết hợp tệp",
-      "text": "Bấm **Mở PDF** trên trang này, rồi chọn Trang đầu › Kết hợp tệp. Hộp Kết hợp tệp thành PDF mở ra. Xóa PDF đang mở khỏi danh sách nếu không muốn đưa vào."
+      "title": "Mở Gộp tệp",
+      "text": "Bấm **Mở PDF** trên trang này, rồi chọn Trang đầu › Gộp tệp. Hộp Gộp các tệp thành PDF mở ra. Xóa PDF đang mở khỏi danh sách nếu không muốn đưa vào."
     },
     {
       "title": "Thêm HTML",
@@ -58,7 +58,7 @@
     {
       "h2": "Cách khác để tạo PDF từ HTML",
       "paragraphs": [
-        "Muốn PDF có chữ chọn được, mở HTML trong [ứng dụng Mã & Văn bản](apps/text) rồi chọn Tệp › In. Hộp in trình duyệt có thể lưu thành PDF. Bản xem trước bỏ tập lệnh và không tải từ trang khác.",
+        "Muốn PDF có chữ chọn được, mở HTML trong [ứng dụng Mã và văn bản](apps/text) rồi chọn Tệp › In. Hộp in trình duyệt có thể lưu thành PDF. Bản xem trước bỏ tập lệnh và không tải từ trang khác.",
         "Muốn sửa nội dung trước, mở trong [ứng dụng Tài liệu](apps/doc) bằng Tệp › Mở bằng › Tài liệu. Trang thành tài liệu chỉnh sửa được, không giữ bố trí web riêng; Tệp › Xuất PDF ghi PDF có chữ thật."
       ]
     }
@@ -70,7 +70,7 @@
     },
     {
       "q": "Tôi có thể ghép nhiều HTML thành một PDF không?",
-      "a": "Có. Thêm tất cả vào hộp Kết hợp tệp, cùng PDF hoặc ảnh nếu muốn, rồi sắp thứ tự."
+      "a": "Có. Thêm tất cả vào hộp Gộp tệp, cùng PDF hoặc ảnh nếu muốn, rồi sắp thứ tự."
     }
   ],
   "related": [

@@ -24,17 +24,17 @@
     {
       "glyph": "file-text",
       "title": "Word-bestanden openen en opslaan",
-      "text": "DOCX, DOCM, DOTX en DOTM openen en bewaren in hun eigen formaat. Onaangeraakte bestandsonderdelen worden ongewijzigd teruggeschreven en elke opslag eindigt met een herstelstap voor Office-compatibiliteit."
+      "text": "DOCX, DOCM, DOTX en DOTM worden geopend en opgeslagen in hun eigen formaat. Onaangeraakte bestandsonderdelen worden ongewijzigd teruggeschreven en elke opslag eindigt met een herstelstap voor Office-compatibiliteit."
     },
     {
       "glyph": "history",
       "title": "Oude Word-bestanden, OpenDocument en RTF",
-      "text": "DOC-, ODT- en RTF-bestanden openen en bewaren terug in hun eigen formaat. Bestand › Opslaan als… converteert tussen deze en DOCX; DOC, ODT en RTF staan alleen in de lijst als de converter in je browser kan draaien."
+      "text": "DOC-, ODT- en RTF-bestanden worden geopend en opnieuw opgeslagen in hun eigen formaat. Bestand › Opslaan als… converteert tussen deze formaten en DOCX; DOC, ODT en RTF staan alleen in de lijst als de converter in je browser kan draaien."
     },
     {
       "glyph": "download",
       "title": "PDF, afbeeldingen, webpagina's en e-books exporteren",
-      "text": "Bestand › PDF exporteren schrijft een PDF met echte, selecteerbare tekst. Pagina's als afbeeldingen exporteren… schrijft één PNG per pagina en Bestand › Exporteren maakt een HTML-pagina, websitemap of EPUB-boek."
+      "text": "Bestand › PDF exporteren schrijft een PDF met echte, selecteerbare tekst. Pagina's exporteren als afbeeldingen… schrijft één PNG per pagina en Bestand › Exporteren maakt een HTML-pagina, websitemap of EPUB-boek."
     },
     {
       "glyph": "message-square-text",

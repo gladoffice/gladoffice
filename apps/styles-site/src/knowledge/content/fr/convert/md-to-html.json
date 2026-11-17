@@ -19,7 +19,7 @@
     },
     {
       "title": "Enregistrez comme page web",
-      "text": "Choisissez Fichier › Enregistrer sous…, puis **Page web (.html)** dans la liste Type. La liste avertit que ce format ne garde que le texte et la structure de base."
+      "text": "Choisissez Fichier › Enregistrer sous…, puis **Page web (.html)** dans la liste Type de fichier. La liste avertit que ce format ne garde que le texte et la structure de base."
     },
     {
       "title": "Choisissez l’emplacement",
@@ -58,7 +58,7 @@
     {
       "h2": "Autres façons de partager Markdown",
       "paragraphs": [
-        "Pour conserver l’aspect de l’aperçu, imprimez-le en PDF : dans Code et texte, choisissez Fichier › Imprimer. Pour un Word, utilisez Fichier › Exporter en Word ([Markdown vers DOCX](convert/md-to-docx)). Pour un livre numérique, utilisez Fichier › Exporter en EPUB ([Markdown vers EPUB](convert/md-to-epub))."
+        "Pour conserver l’aspect de l’aperçu, imprimez-le en PDF : dans Code et texte, choisissez Fichier › Imprimer…. Pour un Word, utilisez Fichier › Exporter au format Word ([Markdown vers DOCX](convert/md-to-docx)). Pour un livre numérique, utilisez Fichier › Exporter au format EPUB ([Markdown vers EPUB](convert/md-to-epub))."
       ]
     }
   ],

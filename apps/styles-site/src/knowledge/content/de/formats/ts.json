@@ -1,6 +1,6 @@
 {
   "title": "TS-Datei: TypeScript oder Video erkennen und öffnen | GladOffice",
-  "description": ".ts ist meist TypeScript-Quellcode, kann aber auch MPEG-Transportstromvideo sein. Erfahre, was du hast, und öffne TypeScript im Browser.",
+  "description": ".ts ist meist TypeScript-Quellcode, kann aber auch MPEG-Transportstromvideo sein. Erfahren, was Sie haben, und öffnen Sie TypeScript im Browser.",
   "h1": "TS",
   "name": "TypeScript",
   "lead": "TypeScript ist JavaScript mit Typen. Eine `.ts`-Datei enthält den Quellcode als Text; ein Compiler wandelt ihn in JavaScript um.",
@@ -51,11 +51,11 @@
   "faq": [
     {
       "q": "Warum öffnet sich mein .ts-Video nicht?",
-      "a": "GladOffice behandelt `.ts` als TypeScript. Transportstromvideo ist binär, daher meldet Code & Text, dass es keine Textdatei ist. Die [App Video](apps/video) öffnet kein `.ts`-Video; wandle es zuerst mit einem Videowerkzeug in MP4 um."
+      "a": "GladOffice behandelt `.ts` als TypeScript. Transportstromvideo ist binär, daher meldet Code & Text, dass es keine Textdatei ist. Die [App Video](apps/video) öffnet kein `.ts`-Video; wandeln Sie es zuerst mit einem Videowerkzeug in MP4 um."
     },
     {
       "q": "Wie erkenne ich, ob eine .ts-Datei Code oder Video ist?",
-      "a": "Sieh dir Größe und Inhalt an. TypeScript ist kleiner Text mit Wörtern wie `import`, `function` oder `interface`; Video ist meist groß und wirkt im Texteditor wie zufällige Bytes."
+      "a": "Sehen Sie sich Größe und Inhalt an. TypeScript ist kleiner Text mit Wörtern wie `import`, `function` oder `interface`; Video ist meist groß und wirkt im Texteditor wie zufällige Bytes."
     }
   ],
   "related": [

@@ -6,20 +6,20 @@
   "app": "text",
   "why": {
     "h2": "Mengapa mengubah JSON ke XML",
-    "text": "Banyak sistem bisnis, format perkantoran, dan layanan web lama masih menerima XML. Konversi memungkinkanmu menyiapkan data dalam JSON dan menyerahkannya dalam bentuk yang diharapkan."
+    "text": "Banyak sistem bisnis, format perkantoran, dan layanan web lama masih menerima XML. Konversi memungkinkan Anda menyiapkan data dalam JSON dan menyerahkannya dalam bentuk yang diharapkan."
   },
   "steps": [
     {
-      "title": "Buka berkas JSON kamu",
-      "text": "Tekan **Buka Kode & Teks** di halaman ini, lalu pilih Berkas › Buka… dan pilih berkas `.json`, atau jatuhkan ke jendela."
+      "title": "Buka berkas JSON Anda",
+      "text": "Tekan **Buka Kode & Teks** di halaman ini, lalu pilih File › Buka… dan pilih berkas `.json`, atau jatuhkan ke jendela."
     },
     {
       "title": "Simpan sebagai XML",
-      "text": "Pilih Berkas › Simpan Sebagai…, lalu **XML (.xml)** dalam daftar Simpan sebagai tipe."
+      "text": "Pilih File › Simpan Sebagai…, lalu **XML (.xml)** dalam daftar Simpan sebagai jenis."
     },
     {
       "title": "Pilih lokasi penyimpanan",
-      "text": "XML ditulis sebagai berkas baru; tab tetap menampilkan JSON kamu."
+      "text": "XML ditulis sebagai berkas baru; tab tetap menampilkan JSON Anda."
     }
   ],
   "kept": [
@@ -60,14 +60,14 @@
     {
       "h2": "Kunci yang tidak bisa menjadi nama XML",
       "paragraphs": [
-        "Nama elemen dan atribut XML tidak boleh memuat spasi, tidak boleh dimulai dengan digit, tanda hubung, atau titik, dan tidak boleh dimulai dengan `xml`. Kunci JSON seperti `first name` atau `2024` tidak bisa menjadi elemen, sehingga tidak ada yang disimpan dan baris status berbunyi, misalnya, `Tidak disimpan sebagai XML: “first name” tidak bisa menjadi nama XML.` Ganti nama kunci tersebut dalam JSON dahulu."
+        "Nama elemen dan atribut XML tidak boleh memuat spasi, tidak boleh dimulai dengan digit, tanda hubung, atau titik, dan tidak boleh dimulai dengan `xml`. Kunci JSON seperti `first name` atau `2024` tidak bisa menjadi elemen, sehingga tidak ada yang disimpan dan baris status berbunyi, misalnya, `Tidak disimpan sebagai XML: “first name” tidak dapat menjadi nama XML.` Ganti nama kunci tersebut dalam JSON dahulu."
       ]
     }
   ],
   "faq": [
     {
       "q": "Apakah XML mengikuti skema saya?",
-      "a": "Konverter tidak mengetahui skema. Konverter menulis elemen sesuai urutan dan nama dalam JSON kamu, jadi susun JSON sesuai yang diharapkan skema."
+      "a": "Konverter tidak mengetahui skema. Konverter menulis elemen sesuai urutan dan nama dalam JSON Anda, jadi susun JSON sesuai yang diharapkan skema."
     }
   ],
   "related": [

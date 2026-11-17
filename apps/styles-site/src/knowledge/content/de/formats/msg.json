@@ -1,9 +1,9 @@
 {
   "title": "MSG-Datei: Outlook-Nachrichten verstehen und öffnen | GladOffice",
-  "description": "MSG ist eine von Microsoft Outlook gespeicherte E-Mail. Öffne MSG kostenlos im Browser ohne Outlook, speichere Anhänge und wandle in EML oder PDF um.",
+  "description": "MSG ist eine von Microsoft Outlook gespeicherte E-Mail. Öffnen Sie MSG gratis im Browser ohne Outlook, speichern Sie Anhänge und wandeln Sie in EML oder PDF um.",
   "h1": "MSG",
   "name": "Outlook-Element",
-  "lead": "Eine MSG-Datei ist eine E-Mail oder ein anderes Outlook-Element, das Microsoft Outlook in seinem eigenen Binärformat speichert. Sie entsteht, wenn du eine Nachricht aus Outlook auf den Desktop ziehst.",
+  "lead": "Eine MSG-Datei ist eine E-Mail oder ein anderes Outlook-Element, das Microsoft Outlook in seinem eigenen Binärformat speichert. Sie entsteht, wenn Sie eine Nachricht aus Outlook auf den Desktop ziehen.",
   "facts": [
     {
       "label": "Erweiterung",
@@ -100,7 +100,7 @@
     },
     {
       "q": "Was passiert mit einer an eine MSG angehängten E-Mail?",
-      "a": "Die App E-Mail wandelt sie in einen `.eml`-Anhang um, den du in einem neuen Tab öffnen oder speichern kannst."
+      "a": "Die App E-Mail wandelt sie in einen `.eml`-Anhang um, den Sie in einem neuen Tab öffnen oder speichern können."
     }
   ],
   "related": [

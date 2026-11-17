@@ -1,9 +1,9 @@
 {
   "title": "MP3-Datei: Bedeutung, Öffnen und Umwandeln | GladOffice",
-  "description": "MP3 ist das am weitesten abspielbare verlustbehaftete Audioformat. Bearbeite MP3 kostenlos im Browser und wandle es in WAV, FLAC, M4A oder Ogg Opus um.",
+  "description": "MP3 ist das am weitesten abspielbare verlustbehaftete Audioformat. Bearbeiten Sie MP3 gratis im Browser und wandeln Sie es in WAV, FLAC, M4A oder Ogg Opus um.",
   "h1": "MP3",
   "name": "MPEG-1 Audio Layer III",
-  "lead": "MP3 ist komprimiertes Audio, das auf fast jedem Gerät spielt. Es spart Platz, indem es am wenigsten hörbaren Ton weglässt. Manche Details gehen dadurch dauerhaft verloren.",
+  "lead": "MP3 ist komprimiertes Audio, das auf fast jedem Gerät spielt. Es spart Platz, indem es am wenigsten hörbaren Ton weglassen. Manche Details gehen dadurch dauerhaft verloren.",
   "facts": [
     {
       "label": "Erweiterung",
@@ -31,7 +31,7 @@
       "h2": "Was eine MP3-Datei ist",
       "paragraphs": [
         "MP3 komprimiert Ton anhand eines Modells des menschlichen Gehörs. Leise Klänge neben lauten und sehr hohe Frequenzen werden mit weniger Details gespeichert oder weggelassen. Bei 128 bis 192 kbit/s benötigt MP3 etwa ein Siebtel bis ein Elftel des Speicherplatzes desselben Tons als CD-Audio mit 1.411 kbit/s.",
-        "Der Verlust ist dauerhaft. Umwandeln von MP3 in WAV oder FLAC bringt fehlende Details nicht zurück, und jede erneute MP3-Kodierung verliert weitere."
+        "Der Verlust ist dauerhaft. Umwandeln von MP3 in WAV oder FLAC bringt fehlende Details nicht zurück, und jede erneute MP3-Codierung verliert weitere."
       ]
     },
     {
@@ -115,7 +115,7 @@
   "faq": [
     {
       "q": "Verschlechtert das Bearbeiten einer MP3 ihre Qualität?",
-      "a": "Das Speichern einer bearbeiteten MP3 kodiert sie erneut und verliert weitere Details. Wenn du eine Datei oft bearbeitest, behalte eine WAV- oder FLAC-Kopie und erstelle die MP3 zuletzt. Speichern ohne Änderungen schreibt die Originaldatei unberührt zurück."
+      "a": "Das Speichern einer bearbeiteten MP3 kodiert sie erneut und verliert weitere Details. Wenn Sie eine Datei oft bearbeiten, behalten Sie eine WAV- oder FLAC-Kopie und erstellen Sie die MP3 zuletzt. Speichern ohne Änderungen schreibt die Originaldatei unberührt zurück."
     },
     {
       "q": "Ist MP3 noch patentgeschützt?",

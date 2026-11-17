@@ -10,16 +10,16 @@
   },
   "steps": [
     {
-      "title": "Buka berkas TOML kamu",
-      "text": "Tekan **Buka Kode & Teks** di halaman ini, lalu pilih Berkas › Buka… dan pilih berkas `.toml`, atau jatuhkan ke jendela."
+      "title": "Buka berkas TOML Anda",
+      "text": "Tekan **Buka Kode & Teks** di halaman ini, lalu pilih File › Buka… dan pilih berkas `.toml`, atau jatuhkan ke jendela."
     },
     {
       "title": "Simpan sebagai YAML",
-      "text": "Pilih Berkas › Simpan Sebagai…, lalu **YAML (.yaml)** dalam daftar Simpan sebagai tipe."
+      "text": "Pilih File › Simpan Sebagai…, lalu **YAML (.yaml)** dalam daftar Simpan sebagai jenis."
     },
     {
       "title": "Pilih lokasi penyimpanan",
-      "text": "YAML ditulis sebagai berkas baru; tab tetap pada TOML kamu."
+      "text": "YAML ditulis sebagai berkas baru; tab tetap pada TOML Anda."
     }
   ],
   "kept": [
@@ -54,7 +54,7 @@
     {
       "h2": "Saat tidak ada yang ditulis",
       "paragraphs": [
-        "Berkas TOML yang tidak dapat diurai tidak dikonversi. Baris status menampilkan `Tidak disimpan sebagai YAML:` beserta pesan pengurai dan barisnya, agar kamu dapat memperbaiki berkas.",
+        "Berkas TOML yang tidak dapat diurai tidak dikonversi. Baris status menampilkan `Tidak disimpan sebagai YAML:` beserta pesan pengurai dan barisnya, agar Anda dapat memperbaiki berkas.",
         "Bilangan bulat di atas sekitar 9 kuadriliun (2^53) dianggap sebagai kesalahan tersebut karena tidak dapat ditampung secara tepat. Apit nilai seperti itu dengan tanda kutip sebagai teks terlebih dahulu."
       ]
     }

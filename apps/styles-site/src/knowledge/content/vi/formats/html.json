@@ -35,7 +35,7 @@
       ]
     },
     {
-      "h2": "Mã & Văn bản làm gì với HTML",
+      "h2": "Mã và văn bản làm gì với HTML",
       "list": [
         {
           "text": "Tô màu thẻ, thuộc tính, CSS và JavaScript trong trang, hiển thị trang kết xuất cạnh mã nguồn khi bạn gõ."
@@ -47,7 +47,7 @@
           "text": "Liên kết trong bản xem trước không mở. Liên kết tới vị trí cùng trang (`#…`) vẫn cuộn được."
         },
         {
-          "text": "Tệp › Xuất thành Word… chuyển bố cục trang sang `.docx`: tiêu đề, đoạn, danh sách và bảng thành nội dung Word; phần Word không thể biểu diễn, như chuyển sắc, thành ảnh."
+          "text": "Tệp › Xuất sang Word… chuyển bố cục trang sang `.docx`: tiêu đề, đoạn, danh sách và bảng thành nội dung Word; phần Word không thể biểu diễn, như chuyển sắc, thành ảnh."
         },
         {
           "text": "Tệp › In in trang đã kết xuất; hộp thoại in trình duyệt có thể lưu PDF."
@@ -57,7 +57,7 @@
     {
       "h2": "Cách GladOffice khác sử dụng HTML",
       "paragraphs": [
-        "[Ứng dụng Tài liệu](apps/doc) mở HTML qua Tệp › Mở bằng › Tài liệu. Giữ cấu trúc trang (tiêu đề, đoạn, danh sách, bảng, ảnh nhúng), bỏ kiểu và mã lệnh; khi lưu ghi HTML thuần. [Ứng dụng PDF](apps/pdf) thêm HTML vào PDF, dàn thành trang không chạy mã lệnh. [Trang web & Ứng dụng](apps/site) xuất thiết kế thành website HTML."
+        "[Ứng dụng Tài liệu](apps/doc) mở HTML qua Tệp › Mở bằng › Tài liệu. Giữ cấu trúc trang (tiêu đề, đoạn, danh sách, bảng, ảnh nhúng), bỏ kiểu và mã lệnh; khi lưu ghi HTML thuần. [Ứng dụng PDF](apps/pdf) thêm HTML vào PDF, dàn thành trang không chạy mã lệnh. [Trang web và ứng dụng](apps/site) xuất thiết kế thành website HTML."
       ]
     }
   ],

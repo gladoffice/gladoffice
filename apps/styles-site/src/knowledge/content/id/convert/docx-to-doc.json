@@ -2,7 +2,7 @@
   "title": "Ubah DOCX ke DOC gratis untuk Word 97-2003 | GladOffice",
   "description": "Simpan DOCX Word dalam format .doc Word 97-2003 lama untuk versi Word lama dan sistem yang hanya menerima DOC. Di browser, gratis, tanpa unggahan.",
   "h1": "Ubah DOCX ke DOC",
-  "lead": "Simpan dokumen dalam format biner Word 97 hingga 2003. LibreOffice, yang dibangun untuk WebAssembly, menulis DOC di dalam browsermu.",
+  "lead": "Simpan dokumen dalam format biner Word 97 hingga 2003. LibreOffice, yang dibangun untuk WebAssembly, menulis DOC di dalam browser Anda.",
   "app": "doc",
   "why": {
     "h2": "Mengapa mengubah DOCX ke DOC",
@@ -10,12 +10,12 @@
   },
   "steps": [
     {
-      "title": "Buka DOCX kamu",
-      "text": "Tekan **Buka Dokumen** di halaman ini, lalu buka `.docx` melalui Berkas › Buka… atau dengan menjatuhkannya ke jendela."
+      "title": "Buka DOCX Anda",
+      "text": "Tekan **Buka Dokumen** di halaman ini, lalu buka `.docx` melalui File › Buka… atau dengan menjatuhkannya ke jendela."
     },
     {
       "title": "Simpan sebagai Dokumen Word 97-2003",
-      "text": "Pilih Berkas › Simpan Sebagai…. Pada **Simpan sebagai tipe**, pilih Dokumen Word 97–2003 (.doc). Dialog memberi tahu bahwa konverter dokumen menulis format ini."
+      "text": "Pilih File › Simpan Sebagai…. Pada **Simpan sebagai jenis**, pilih Dokumen Word 97–2003 (.doc). Dialog memberi tahu bahwa konverter dokumen menulis format ini."
     },
     {
       "title": "Pilih lokasi penyimpanan",

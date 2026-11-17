@@ -58,7 +58,7 @@
   "faq": [
     {
       "q": "La conversione è fallita. Perché?",
-      "a": "Ogni file deve essere decompresso per creare lo ZIP. Un file compresso con un metodo che GladOffice non supporta (PPMd, BZip2, BCJ2) o segnato **Troppo grande da estrarre** interrompe la conversione. Puoi comunque estrarre gli altri file."
+      "a": "Ogni file deve essere decompresso per creare lo ZIP. Un file compresso con un metodo che GladOffice non supporta (PPMd, BZip2, BCJ2) o segnato **Troppo grande per essere estratto** interrompe la conversione. Puoi comunque estrarre gli altri file."
     }
   ],
   "related": [

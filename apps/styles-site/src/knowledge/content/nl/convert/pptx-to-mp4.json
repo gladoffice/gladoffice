@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Je presentatie openen",
-      "text": "Druk op **Presentatie openen** op deze pagina, kies vervolgens Bestand › Openen en selecteer de presentatie. Stel eerst de diatijden in als sommige dia's langer moeten blijven staan."
+      "text": "Druk op **Presentatie openen** op deze pagina, kies vervolgens Bestand › Openen… en selecteer de presentatie. Stel eerst de diatijden in als sommige dia's langer moeten blijven staan."
     },
     {
       "title": "Video kiezen",
@@ -44,7 +44,7 @@
       "text": "Verborgen dia's worden overgeslagen."
     },
     {
-      "text": "Morphing speelt als vervaging en 3D-rotaties worden plat getekend; de melding vermeldt ze."
+      "text": "Morf speelt als vervaging en 3D-rotaties worden plat getekend; de melding vermeldt ze."
     },
     {
       "text": "Als de browser geen MP4 kan schrijven, schrijft die in plaats daarvan WebM en meldt dat."

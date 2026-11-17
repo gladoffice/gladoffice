@@ -1,6 +1,6 @@
 {
   "title": "Ubah GLB ke OBJ gratis di browser, tanpa unggahan | GladOffice",
-  "description": "Jadikan model GLB atau glTF sebagai Wavefront OBJ untuk program 3D lama di perangkatmu. Bentuk, UV, dan nama tetap. Gratis, tanpa unggahan atau akun.",
+  "description": "Jadikan model GLB atau glTF sebagai Wavefront OBJ untuk program 3D lama di perangkat Anda. Bentuk, UV, dan nama tetap. Gratis, tanpa unggahan atau akun.",
   "h1": "Ubah GLB ke OBJ",
   "lead": "Simpan model GLB sebagai OBJ untuk program atau alat 3D yang tidak membaca glTF.",
   "app": "model",
@@ -10,12 +10,12 @@
   },
   "steps": [
     {
-      "title": "Pilih GLB kamu",
+      "title": "Pilih GLB Anda",
       "text": "Tekan **Buka Model 3D** di halaman ini, lalu pilih berkas `.glb`, atau `.gltf` mandiri, dan periksa apakah tampilannya benar."
     },
     {
       "title": "Simpan sebagai OBJ",
-      "text": "Pilih Berkas › Simpan Sebagai, pilih **Model 3D Wavefront OBJ (.obj)** pada Simpan sebagai tipe, lalu pilih lokasi penyimpanan."
+      "text": "Pilih File › Simpan Sebagai…, pilih **Model 3D Wavefront OBJ (.obj)** pada Simpan sebagai jenis, lalu pilih lokasi penyimpanan."
     }
   ],
   "kept": [

@@ -14,8 +14,8 @@
       "text": "Nhấn **Mở Tài liệu** trên trang này, rồi chọn Tệp › Mở… hoặc thả tệp `.rtf` vào cửa sổ. Tệp mở qua bộ chuyển đổi tài liệu, tải xuống khoảng 35 MB ở lần đầu."
     },
     {
-      "title": "Lưu thành Tài liệu Word",
-      "text": "Chọn Tệp › Lưu thành…. Dưới **Lưu dưới dạng**, chọn Tài liệu Word (.docx), rồi chọn nơi lưu."
+      "title": "Lưu dưới dạng Tài liệu Word",
+      "text": "Chọn Tệp › Lưu dưới dạng…. Dưới **Loại tệp**, chọn Tài liệu Word (.docx), rồi chọn nơi lưu."
     }
   ],
   "kept": [
@@ -37,7 +37,7 @@
       "text": "Bộ chuyển đổi chưa liệt kê những gì không chuyển được."
     },
     {
-      "text": "Sau Lưu thành, thẻ chỉnh sửa DOCX và lịch sử hoàn tác bắt đầu lại."
+      "text": "Sau Lưu dưới dạng, thẻ chỉnh sửa DOCX và lịch sử hoàn tác bắt đầu lại."
     }
   ],
   "sections": [

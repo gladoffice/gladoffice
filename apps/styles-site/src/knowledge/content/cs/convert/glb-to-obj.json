@@ -1,8 +1,8 @@
 {
   "title": "GLB na OBJ zdarma, bez nahrávání | GladOffice",
-  "description": "Převeď GLB či glTF na Wavefront OBJ pro starší 3D programy na vlastním zařízení. Tvary, UV a názvy zůstanou. Zdarma, bez nahrávání a účtu.",
+  "description": "Převeďte GLB či glTF na Wavefront OBJ pro starší 3D programy na vlastním zařízení. Tvary, UV a názvy zůstanou. Zdarma, bez nahrávání a účtu.",
   "h1": "Převod GLB na OBJ",
-  "lead": "Ulož model GLB jako OBJ pro 3D program či nástroj, který nečte glTF.",
+  "lead": "Uložte model GLB jako OBJ pro 3D program či nástroj, který nečte glTF.",
   "app": "model",
   "why": {
     "h2": "Proč převádět GLB na OBJ",
@@ -10,12 +10,12 @@
   },
   "steps": [
     {
-      "title": "Vyber GLB",
-      "text": "Stiskni **Otevřít 3D model** na této stránce, vyber `.glb` nebo samostatný `.gltf` a ověř správný vzhled."
+      "title": "Vyberte GLB",
+      "text": "Stiskněte **Otevřít 3D model** na této stránce, vyberte `.glb` nebo samostatný `.gltf` a ověřte správný vzhled."
     },
     {
-      "title": "Ulož jako OBJ",
-      "text": "Zvol Soubor › Uložit jako, v Uložit jako typ vyber **3D model Wavefront OBJ (.obj)** a místo uložení."
+      "title": "Uložte jako OBJ",
+      "text": "Zvolte Soubor › Uložit jako…, v Uložit jako typ vyberte **3D model Wavefront OBJ (.obj)** a místo uložení."
     }
   ],
   "kept": [
@@ -50,18 +50,18 @@
     {
       "h2": "Obnovení textur",
       "paragraphs": [
-        "OBJ zachová souřadnice textur a názvy materiálů, takže je na textury připraven. Ve 3D programu vytvoř materiály s těmito názvy a znovu jim přiřaď obrázky. Aplikace 3D model neumí uložit textury GLB do samostatných souborů."
+        "OBJ zachová souřadnice textur a názvy materiálů, takže je na textury připraven. Ve 3D programu vytvořte materiály s těmito názvy a znovu jim přiřaďte obrázky. Aplikace 3D model neumí uložit textury GLB do samostatných souborů."
       ]
     }
   ],
   "faq": [
     {
       "q": "Zachová se měřítko?",
-      "a": "Čísla se zapisují beze změn. glTF počítá v metrech a OBJ nemá jednotku, proto při importu OBJ nastav metry."
+      "a": "Čísla se zapisují beze změn. glTF počítá v metrech a OBJ nemá jednotku, proto při importu OBJ nastavte metry."
     },
     {
       "q": "Mohu převést .gltf se souborem .bin?",
-      "a": "Ne. Aplikace 3D model otevírá jeden soubor a takový `.gltf` potřebuje svůj `.bin`. Použij verzi GLB nebo `.gltf` s vloženými daty."
+      "a": "Ne. Aplikace 3D model otevírá jeden soubor a takový `.gltf` potřebuje svůj `.bin`. Použijte verzi GLB nebo `.gltf` s vloženými daty."
     }
   ],
   "related": [

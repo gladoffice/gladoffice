@@ -62,11 +62,11 @@
   "apps": [
     {
       "app": "sheet",
-      "text": "CSV를 시트로 열고 CSV로 다시 저장하거나 `.xlsx`, JSON, `.xls`, `.ods`로 저장하며 PDF, TSV 또는 웹페이지로 내보냅니다. 파일 › 연결 앱 › 코드 및 텍스트에서 원시 텍스트를 볼 수 있습니다."
+      "text": "CSV를 시트로 열고 CSV로 다시 저장하거나 `.xlsx`, JSON, `.xls`, `.ods`로 저장하며 PDF, TSV 또는 웹페이지로 내보냅니다. 파일 › 다음으로 열기 › 코드 및 텍스트에서 원시 텍스트를 볼 수 있습니다."
     },
     {
       "app": "text",
-      "text": "파일 › 연결 앱 › 코드 및 텍스트에서는 처음 2,000행의 표 미리보기(세미콜론 CSV 포함) 옆에서 원시 텍스트를 편집하고 Windows-1252나 Shift-JIS 같은 이전 인코딩을 읽으며 파일 › 다른 이름으로 저장…으로 JSON, YAML 또는 XML로 변환할 수 있습니다. [CSV를 JSON으로 변환](convert/csv-to-json)을 참조하세요."
+      "text": "파일 › 다음으로 열기 › 코드 및 텍스트에서는 처음 2,000행의 표 미리 보기(세미콜론 CSV 포함) 옆에서 원시 텍스트를 편집하고 Windows-1252나 Shift-JIS 같은 이전 인코딩을 읽으며 파일 › 다른 이름으로 저장…으로 JSON, YAML 또는 XML로 변환할 수 있습니다. [CSV를 JSON으로 변환](convert/csv-to-json)을 참조하세요."
     }
   ],
   "compare": {

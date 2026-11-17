@@ -15,7 +15,7 @@
     },
     {
       "title": "Enregistrez au format Texte OpenDocument",
-      "text": "Choisissez Fichier › Enregistrer sous…. Dans **Type**, sélectionnez Texte OpenDocument (.odt). La boîte de dialogue précise que ce format est écrit par le convertisseur de documents."
+      "text": "Choisissez Fichier › Enregistrer sous…. Dans **Type de fichier**, sélectionnez Texte OpenDocument (.odt). La boîte de dialogue précise que ce format est écrit par le convertisseur de documents."
     },
     {
       "title": "Choisissez l’emplacement",

@@ -11,14 +11,14 @@
   "steps": [
     {
       "title": "Mở Keynote",
-      "text": "Bấm **Mở Bản trình bày** trên trang này, rồi chọn Tệp › Mở và chọn `.key`. Bộ chuyển đổi văn phòng đọc rồi mở bản sao PowerPoint cùng tên, đuôi `.pptx`."
+      "text": "Bấm **Mở Bản trình bày** trên trang này, rồi chọn Tệp › Mở… và chọn `.key`. Bộ chuyển đổi văn phòng đọc rồi mở bản sao PowerPoint cùng tên, đuôi `.pptx`."
     },
     {
       "title": "Kiểm tra trang chiếu",
       "text": "Xem toàn bộ bản trình bày. Dải phía trên trang chiếu liệt kê những gì trình chỉnh sửa đã nhập gần đúng."
     },
     {
-      "title": "Lưu thành PPTX",
+      "title": "Lưu dưới dạng PPTX",
       "text": "Bấm Lưu (Ctrl+S). Lần đầu hỏi nơi lưu rồi ghi `.pptx`. `.key` không bao giờ thay đổi."
     }
   ],

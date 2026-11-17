@@ -1,25 +1,25 @@
 {
   "title": "MusicXML kostenlos in MIDI umwandeln | GladOffice",
-  "description": "Wandle MusicXML oder MXL in MIDI für Keyboard, Sequenzer oder DAW um. Wiederholungen, Dynamik und Pedal werden ausgespielt. Auf deinem Gerät, ohne Upload.",
+  "description": "Wandeln Sie MusicXML oder MXL in MIDI für Keyboard, Sequenzer oder DAW um. Wiederholungen, Dynamik und Pedal werden ausgespielt. Auf Ihrem Gerät, ohne Upload.",
   "h1": "MusicXML in MIDI umwandeln",
-  "lead": "Wandle eine geschriebene Partitur in eine MIDI-Aufführung um. GladOffice spielt Wiederholungen, Dynamik und Verzierungen aus und schreibt MIDI-Ereignisse.",
+  "lead": "Wandeln Sie eine geschriebene Partitur in eine MIDI-Aufführung um. GladOffice spielt Wiederholungen, Dynamik und Verzierungen aus und schreibt MIDI-Ereignisse.",
   "app": "music",
   "why": {
     "h2": "Warum MusicXML in MIDI umwandeln",
-    "text": "Sequenzer, digitale Audioworkstations, Digitalpianos und Übungs-Apps lesen MIDI, nicht MusicXML. MIDI lässt dich die Partitur auch mit eigenen Instrumentenklängen abspielen."
+    "text": "Sequenzer, digitale Audioworkstations, Digitalpianos und Übungs-Apps lesen MIDI, nicht MusicXML. MIDI lässt Sie die Partitur auch mit eigenen Instrumentenklängen abspielen."
   },
   "steps": [
     {
       "title": "Partitur öffnen",
-      "text": "Klicke hier auf **Musik & Noten öffnen**, wähle Datei › Öffnen… und `.musicxml` oder `.mxl`. Für MusicXML mit der Endung `.xml` nutze Datei › Importieren…."
+      "text": "Klicken Sie hier auf **Musik & Noten öffnen**, wählen Sie Datei › Öffnen… und `.musicxml` oder `.mxl`. Für MusicXML mit der Endung `.xml` nutzen Sie Datei › Importieren…."
     },
     {
       "title": "Durchspielen",
-      "text": "Klicke auf **Wiedergabe**, um den späteren MIDI-Inhalt zu hören."
+      "text": "Klicken Sie auf **Wiedergabe**, um den späteren MIDI-Inhalt zu hören."
     },
     {
       "title": "MIDI exportieren",
-      "text": "Wähle Datei › Exportieren › MIDI…. Ein kurzer Bericht listet auf, was MIDI nicht aufnehmen kann."
+      "text": "Wählen Sie Datei › Exportieren › MIDI…. Ein kurzer Bericht listet auf, was MIDI nicht aufnehmen kann."
     }
   ],
   "kept": [
@@ -60,7 +60,7 @@
     },
     {
       "q": "Der Export meldet zu viele Spuren. Was kann ich tun?",
-      "a": "MIDI hat 15 Kanäle für gestimmte Instrumente. Lösche oder verbinde Parts im Reiter **Spuren**, bis höchstens 15 bleiben, oder exportiere Gruppen getrennt."
+      "a": "MIDI hat 15 Kanäle für gestimmte Instrumente. Löschen oder verbinden Sie Parts im Reiter **Spuren**, bis höchstens 15 bleiben, oder exportieren Sie Gruppen getrennt."
     }
   ],
   "related": [

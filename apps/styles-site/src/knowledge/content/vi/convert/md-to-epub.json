@@ -11,15 +11,15 @@
   "steps": [
     {
       "title": "Mở Markdown",
-      "text": "Bấm **Mở Mã & Văn bản** trên trang này, rồi mở `.md` bằng Tệp › Mở… hoặc thả vào cửa sổ."
+      "text": "Bấm **Mở Mã và văn bản** trên trang này, rồi mở `.md` bằng Tệp › Mở… hoặc thả vào cửa sổ."
     },
     {
       "title": "Kiểm tra tiêu đề",
       "text": "Dùng nút Dàn ý để xem tiêu đề. Mọi tiêu đề `#` bắt đầu chương mới."
     },
     {
-      "title": "Xuất thành EPUB",
-      "text": "Chọn Tệp › Xuất thành EPUB."
+      "title": "Xuất sang EPUB",
+      "text": "Chọn Tệp › Xuất sang EPUB."
     },
     {
       "title": "Chọn nơi lưu",
@@ -68,8 +68,8 @@
   ],
   "faq": [
     {
-      "q": "Vì sao menu Tệp không có Xuất thành EPUB?",
-      "a": "Chỉ xuất hiện với Markdown (`.md` hoặc `.markdown`). Nếu `.txt` viết bằng Markdown, dùng Tệp › Lưu thành… với tên `.md` trước."
+      "q": "Vì sao menu Tệp không có Xuất sang EPUB?",
+      "a": "Chỉ xuất hiện với Markdown (`.md` hoặc `.markdown`). Nếu `.txt` viết bằng Markdown, dùng Tệp › Lưu dưới dạng… với tên `.md` trước."
     }
   ],
   "related": [

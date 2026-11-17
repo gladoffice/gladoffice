@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Ouvrez le PPT",
-      "text": "Appuyez sur **Ouvrir Présentation** sur cette page, puis choisissez Fichier › Ouvrir et sélectionnez le `.ppt`. La première fois, le convertisseur télécharge environ 35 MB ; la progression s’affiche avec Annuler."
+      "text": "Appuyez sur **Ouvrir Présentation** sur cette page, puis choisissez Fichier › Ouvrir… et sélectionnez le `.ppt`. La première fois, le convertisseur télécharge environ 35 MB ; la progression s’affiche avec Annuler."
     },
     {
       "title": "Vérifiez les diapositives",
@@ -19,7 +19,7 @@
     },
     {
       "title": "Exportez en PDF",
-      "text": "Choisissez Fichier › Exporter la création, puis **PDF**, et appuyez sur **Exporter**."
+      "text": "Choisissez Fichier › Exporter le design, puis **PDF**, et appuyez sur **Exporter**."
     }
   ],
   "kept": [
@@ -61,7 +61,7 @@
   "faq": [
     {
       "q": "Puis-je réunir plusieurs PPT dans un PDF ?",
-      "a": "Oui. Dans l’[application PDF](apps/pdf), choisissez Accueil › Créer › Combiner des fichiers et ajoutez les présentations ; PPT fait partie des formats acceptés."
+      "a": "Oui. Dans l’[application PDF](apps/pdf), choisissez Accueil › Créer › Combiner et ajoutez les présentations ; PPT fait partie des formats acceptés."
     }
   ]
 }

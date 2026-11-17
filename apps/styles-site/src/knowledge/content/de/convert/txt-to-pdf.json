@@ -1,8 +1,8 @@
 {
   "title": "TXT kostenlos im Browser in PDF umwandeln | GladOffice",
-  "description": "Erstelle auf deinem Gerät aus reinem Text eine PDF mit echtem, auswählbarem Text. Stelle bei Bedarf zuerst Schrift und Seite ein. Kostenlos, ohne Upload.",
+  "description": "Erstellen Sie lokal aus reinem Text eine PDF mit echtem, auswählbarem Text. Stellen Sie bei Bedarf zuerst Schrift und Seite ein. Kostenlos, ohne Upload.",
   "h1": "TXT in PDF umwandeln",
-  "lead": "Öffne eine reine `.txt`-Datei als Dokument, wähle bei Bedarf Schrift und Seitenformat und exportiere sie als PDF mit durchsuchbarem und kopierbarem Text.",
+  "lead": "Öffnen Sie eine reine `.txt`-Datei als Dokument, wählen Sie bei Bedarf Schrift und Seitenformat und exportieren Sie sie als PDF mit durchsuchbarem und kopierbarem Text.",
   "app": "doc",
   "why": {
     "h2": "Warum TXT in PDF umwandeln?",
@@ -10,16 +10,16 @@
   },
   "steps": [
     {
-      "title": "Deine Textdatei öffnen",
-      "text": "Ziehe die `.txt`-Datei in das GladOffice-Fenster oder wähle Datei › Öffnen…. Sie öffnet sich in der App Code & Text."
+      "title": "Ihre Textdatei öffnen",
+      "text": "Ziehen Sie die `.txt`-Datei in das GladOffice-Fenster oder wählen Sie Datei › Öffnen…. Sie öffnet sich in der App Code & Text."
     },
     {
       "title": "In der App Dokument öffnen",
-      "text": "Wähle Datei › Öffnen mit › Dokument. Jede Zeile wird zu einem Absatz. Wähle jetzt bei Bedarf Schrift, Größe oder Seitenlayout."
+      "text": "Wählen Sie Datei › Öffnen mit › Dokument. Jede Zeile wird zu einem Absatz. Wählen Sie jetzt bei Bedarf Schrift, Größe oder Seitenlayout."
     },
     {
       "title": "Als PDF exportieren",
-      "text": "Wähle **Datei › PDF exportieren** und den Speicherort."
+      "text": "Wählen Sie **Datei › PDF exportieren** und den Speicherort."
     }
   ],
   "kept": [
@@ -30,7 +30,7 @@
       "text": "**Echter Text** in der PDF: Er lässt sich auswählen, durchsuchen und kopieren."
     },
     {
-      "text": "**Jeder Zeichensatz** der Datei: UTF-8, UTF-16 und ältere Kodierungen werden gelesen."
+      "text": "**Jeder Zeichensatz** der Datei: UTF-8, UTF-16 und ältere Codierungen werden gelesen."
     }
   ],
   "changes": [
@@ -38,7 +38,7 @@
       "text": "**Lange Zeilen werden am Seitenrand umbrochen**: Eine Textdatei hat keine Zeilenbreite, eine Seite schon."
     },
     {
-      "text": "**Seite und Schrift entsprechen den Voreinstellungen der App Dokument**, bis du sie änderst."
+      "text": "**Seite und Schrift entsprechen den Voreinstellungen der App Dokument**, bis Sie sie ändern."
     }
   ],
   "related": [

@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Buka fail MIDI",
-      "text": "Tekan **Buka Muzik & Skor** pada halaman ini, kemudian pilih Fail › Buka… dan pilih fail `.mid` atau `.midi`. Not muncul pada staf, satu staf setiap trek dan saluran."
+      "text": "Tekan **Buka Muzik & skor** pada halaman ini, kemudian pilih Fail › Buka… dan pilih fail `.mid` atau `.midi`. Not muncul pada staf, satu staf setiap trek dan saluran."
     },
     {
       "title": "Kemaskan",

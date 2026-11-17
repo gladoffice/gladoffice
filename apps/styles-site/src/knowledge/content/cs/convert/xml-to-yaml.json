@@ -1,8 +1,8 @@
 {
   "title": "XML do YAML zdarma v prohlížeči, bez nahrávání | GladOffice",
-  "description": "Převeď XML na YAML s atributy jako klíči @name a opakovanými prvky jako seznamy. Zdarma v prohlížeči, bez nahrávání. Pravidla mapování a ztráty.",
+  "description": "Převeďte XML na YAML s atributy jako klíči @name a opakovanými prvky jako seznamy. Zdarma v prohlížeči, bez nahrávání. Pravidla mapování a ztráty.",
   "h1": "Převod XML na YAML",
-  "lead": "Převeď XML na YAML, které se snáze čte a upravuje. Prvky se změní na klíče.",
+  "lead": "Převeďte XML na YAML, které se snáze čte a upravuje. Prvky se změní na klíče.",
   "app": "text",
   "why": {
     "h2": "Proč převádět XML na YAML",
@@ -10,16 +10,16 @@
   },
   "steps": [
     {
-      "title": "Otevři soubor XML",
-      "text": "Na této stránce stiskni **Otevřít Kód a text**, zvol Soubor › Otevřít… a vyber soubor `.xml`, nebo ho přetáhni do okna."
+      "title": "Otevřete soubor XML",
+      "text": "Na této stránce stiskněte **Otevřít Kód a text**, zvolte Soubor › Otevřít… a vyberte soubor `.xml`, nebo ho přetáhněte do okna."
     },
     {
-      "title": "Ulož jako YAML",
-      "text": "Zvol Soubor › Uložit jako… a v seznamu Uložit jako typ vyber **YAML (.yaml)**."
+      "title": "Uložte jako YAML",
+      "text": "Zvolte Soubor › Uložit jako… a v seznamu Uložit jako typ vyberte **YAML (.yaml)**."
     },
     {
-      "title": "Vyber místo uložení",
-      "text": "YAML se zapíše jako nový soubor; karta zůstane na tvém XML."
+      "title": "Vyberte místo uložení",
+      "text": "YAML se zapíše jako nový soubor; karta zůstane na vašem XML."
     }
   ],
   "kept": [

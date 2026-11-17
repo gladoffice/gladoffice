@@ -1,6 +1,6 @@
 {
   "title": "XLSX-Datei: öffnen, bearbeiten und konvertieren | GladOffice",
-  "description": "XLSX ist seit Excel 2007 das Excel-Arbeitsmappenformat. Erfahre, was darin steckt, bearbeite es kostenlos im Browser und wandle es in PDF, CSV oder ODS um.",
+  "description": "XLSX ist seit Excel 2007 das Excel-Arbeitsmappenformat. Was darin steckt: gratis im Browser bearbeiten und in PDF, CSV oder ODS umwandeln.",
   "h1": "XLSX",
   "name": "Office Open XML-Arbeitsmappe",
   "lead": "XLSX ist das Standarddateiformat von Microsoft Excel. Eine Datei enthält Tabellenblätter mit Zellen, Formeln, Formatierungen, Diagrammen und Tabellen.",
@@ -124,7 +124,7 @@
   "faq": [
     {
       "q": "Warum wird meine XLSX-Datei als ZIP-Archiv geöffnet?",
-      "a": "Manche Systeme zeigen sie als ZIP an, also als das Paket, das sie tatsächlich ist, wenn die Erweiterung fehlt oder geändert wurde. Benenne sie so um, dass sie auf `.xlsx` endet, und öffne sie erneut."
+      "a": "Manche Systeme zeigen sie als ZIP an, also als das Paket, das sie tatsächlich ist, wenn die Erweiterung fehlt oder geändert wurde. Benennen Sie sie so um, dass sie auf `.xlsx` endet, und öffnen Sie sie erneut."
     }
   ]
 }

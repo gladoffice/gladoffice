@@ -1,30 +1,30 @@
 {
   "title": "MP4 na MP3 zdarma, bez nahrávání | GladOffice",
-  "description": "Získej zvuk z videa MP4 a ulož ho jako MP3 na svém zařízení. Podle potřeby ho nejprve ořízni. Stereo 192 kbit/s. Zdarma, bez nahrávání a účtu.",
+  "description": "Získejte zvuk z videa MP4 a uložte ho jako MP3 na svém zařízení. Podle potřeby ho nejprve ořízněte. Stereo 192 kbit/s. Zdarma, bez nahrávání a účtu.",
   "h1": "Převod MP4 na MP3",
-  "lead": "Ulož zvuk z videa, zaznamenané přednášky nebo klipu jako MP3.",
+  "lead": "Uložte zvuk z videa, zaznamenané přednášky nebo klipu jako MP3.",
   "app": "audio",
   "why": {
     "h2": "Proč převádět MP4 na MP3",
-    "text": "Z videa možná potřebuješ jen zvuk: přednášku na poslech cestou, rozhovor k přepisu nebo píseň z vlastní nahrávky. MP3 hraje téměř na každém zařízení a je mnohem menší než video."
+    "text": "Z videa možná potřebujete jen zvuk: přednášku na poslech cestou, rozhovor k přepisu nebo píseň z vlastní nahrávky. MP3 hraje téměř na každém zařízení a je mnohem menší než video."
   },
   "steps": [
     {
-      "title": "Importuj zvuk videa",
-      "text": "Na této stránce stiskni **Otevřít Audio**, potom **Importovat audio** a vyber `.mp4`. Jeho zvuk se změní na stopu s průběhem vlny."
+      "title": "Importujte zvuk videa",
+      "text": "Na této stránce stiskněte **Otevřít Zvuk**, potom **Importovat zvuk** a vyberte `.mp4`. Jeho zvuk se změní na stopu s průběhem vlny."
     },
     {
-      "title": "Pokud chceš, ořízni ho",
-      "text": "Vyber úsek průběhu vlny a použij **Oříznout**, abys ponechal jen jej, nebo **Odstranit**, abys ho odebral."
+      "title": "Pokud chcete, ořízněte ho",
+      "text": "Vyberte úsek průběhu vlny a použijte **Oříznout**, abyste ponechali jen jej, nebo **Odstranit**, abyste ho odebrali."
     },
     {
-      "title": "Ulož jako MP3",
-      "text": "Zvol Soubor › Uložit jako, v poli Uložit jako typ vyber **Zvuk MP3 (.mp3)** a zvol místo uložení."
+      "title": "Uložte jako MP3",
+      "text": "Zvolte Soubor › Uložit jako…, v poli Uložit jako typ vyberte **Zvuk MP3 (.mp3)** a zvolte místo uložení."
     }
   ],
   "kept": [
     {
-      "text": "Celá délka zvuku nebo část, kterou jsi ponechal."
+      "text": "Celá délka zvuku nebo část, kterou jste ponechali."
     },
     {
       "text": "Stereofonní zvuk jako stereo; monofonní stopa se zapíše do obou kanálů."
@@ -49,15 +49,15 @@
   ],
   "sections": [
     {
-      "h2": "Už video sleduješ?",
+      "h2": "Už video sledujete?",
       "paragraphs": [
-        "Soubor `.mp4` otevřený v GladOffice hraje v [aplikaci Video](apps/video). Zvol v ní Soubor › Otevřít v › Audio a stejný soubor se otevře v aplikaci Audio s vlastní vzorkovací frekvencí. Odtud ho ulož jako MP3; při tomto způsobu otevření převezme MP3 název videosouboru. Funguje to i pro soubory `.mov` a `.m4v`, které Importovat audio neuvádí."
+        "Soubor `.mp4` otevřený v GladOffice hraje v [aplikaci Video](apps/video). Zvolte v ní Soubor › Otevřít v editoru › Zvuk a stejný soubor se otevře v aplikaci Zvuk s vlastní vzorkovací frekvencí. Odtud ho uložte jako MP3; při tomto způsobu otevření převezme MP3 název videosouboru. Funguje to i pro soubory `.mov` a `.m4v`, které Importovat zvuk neuvádí."
       ]
     },
     {
       "h2": "Zvuk dekóduje prohlížeč",
       "paragraphs": [
-        "Aplikace Audio používá ke čtení zvuku videa vlastní dekodér prohlížeče. Soubor, jehož zvuk nedokáže dekódovat, zobrazí „Tento prohlížeč nedokáže dekódovat“ a název souboru. Kodér MP3 se dodává s GladOffice a funguje v každém prohlížeči s WebAssembly."
+        "Aplikace Zvuk používá ke čtení zvuku videa vlastní dekodér prohlížeče. Soubor, jehož zvuk nedokáže dekódovat, zobrazí „Tento prohlížeč nedokáže dekódovat“ a název souboru. Kodér MP3 se dodává s GladOffice a funguje v každém prohlížeči s WebAssembly."
       ]
     }
   ],
@@ -71,7 +71,7 @@
   "faq": [
     {
       "q": "Stáhne to video z webu?",
-      "a": "Ne. Funguje to jen s videosoubory, které už máš na zařízení."
+      "a": "Ne. Funguje to jen s videosoubory, které už máte na zařízení."
     }
   ]
 }

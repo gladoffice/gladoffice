@@ -1,5 +1,5 @@
 {
-  "title": "免费将Markdown转为Word DOCX，保留公式 | GladOffice",
+  "title": "免费将Markdown转Word DOCX，保留公式 | GladOffice",
   "description": "在浏览器中将Markdown转换为Word文档，保留标题、表格、代码、LaTeX公式和Mermaid图表。无需上传。",
   "h1": "Markdown转DOCX",
   "lead": "将Markdown文件转换为带真实标题、表格和公式的Word文档。",
@@ -53,7 +53,7 @@
     {
       "h2": "先作为文档编辑",
       "paragraphs": [
-        "如果想在保存Word前调整版式，可通过文件 › 打开方式 › 文档打开Markdown。[文档App](apps/doc)会显示带格式文档；文件 › 另存为… › Word文档（.docx）可写入DOCX，而Markdown选项卡中的保存仍会写入Markdown。"
+        "如果想在保存Word前调整版式，可通过文件 › 打开方式 › 文档打开Markdown。[文档应用](apps/doc)会显示带格式文档；文件 › 另存为… › Word文档(.docx)可写入DOCX，而Markdown选项卡中的保存仍会写入Markdown。"
       ]
     }
   ],

@@ -48,7 +48,7 @@
       "h2": "OBJ en GladOffice",
       "paragraphs": [
         "[Modelo 3D](apps/model) lee geometría, nombres de objetos y colores de vértices. No lee `.mtl`, porque nunca abre archivos distintos del elegido. Muestra un material uniforme e indica debajo que el `.mtl` no se ha cargado.",
-        "Archivo › Guardar como escribe OBJ, GLB o STL. Un OBJ escrito por la aplicación no tiene `.mtl`, pero conserva los nombres de materiales."
+        "Archivo › Guardar como… escribe OBJ, GLB o STL. Un OBJ escrito por la aplicación no tiene `.mtl`, pero conserva los nombres de materiales."
       ]
     },
     {

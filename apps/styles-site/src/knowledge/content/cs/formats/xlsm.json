@@ -1,6 +1,6 @@
 {
   "title": "Soubor XLSM: co je zač a jak ho bezpečně otevřít | GladOffice",
-  "description": "XLSM je sešit Excel s makry VBA. Otevři a uprav .xlsm zdarma v prohlížeči; makra se při uložení zachovávají a nikdy se nespouštějí.",
+  "description": "XLSM je sešit Excel s makry VBA. Otevřete a upravte .xlsm zdarma v prohlížeči; makra se při uložení zachovávají a nikdy se nespouštějí.",
   "h1": "XLSM",
   "name": "Sešit Excel s podporou maker",
   "lead": "XLSM je sešit Excel s makry VBA uvnitř. Kromě maker jde o stejný formát jako XLSX.",
@@ -31,7 +31,7 @@
       "h2": "Co je soubor XLSM",
       "paragraphs": [
         "Excel 2007 rozdělil sešity na dva typy. Soubor [XLSX](formats/xlsx) nikdy neobsahuje makra, takže je bezpečné ho otevřít. Soubor XLSM obsahuje projekt VBA uložený jako binární část `xl/vbaProject.bin` vedle obvyklých listů a stylů.",
-        "Protože makra mohou spouštět kód na počítači, Excel otevírá soubory XLSM s vypnutými makry, dokud je nepovolíš, a mnoho poštovních systémů je blokuje."
+        "Protože makra mohou spouštět kód na počítači, Excel otevírá soubory XLSM s vypnutými makry, dokud je nepovolíte, a mnoho poštovních systémů je blokuje."
       ]
     },
     {

@@ -15,7 +15,7 @@
     },
     {
       "title": "Simpan sebagai PDF",
-      "text": "Pilih Fail › Simpan Sebagai dan pilih **Dokumen PDF (.pdf)**. Halaman disusun satu demi satu; buku panjang mengambil sedikit masa."
+      "text": "Pilih Fail › Simpan Sebagai… dan pilih **Dokumen PDF (.pdf)**. Halaman disusun satu demi satu; buku panjang mengambil sedikit masa."
     },
     {
       "title": "Pilih tempat simpanan",
@@ -56,7 +56,7 @@
   "faq": [
     {
       "q": "Mengapa PDF lebih besar daripada EPUB?",
-      "a": "Setiap halaman juga disimpan sebagai imej supaya kelihatan tepat seperti susunannya. [Aplikasi PDF](apps/pdf) boleh mengecilkan fail dengan Mampatkan."
+      "a": "Setiap halaman juga disimpan sebagai imej supaya kelihatan tepat seperti susunannya. [Aplikasi PDF](apps/pdf) boleh mengecilkan fail dengan Mampat."
     },
     {
       "q": "Adakah buku EPUB dengan DRM boleh ditukar?",

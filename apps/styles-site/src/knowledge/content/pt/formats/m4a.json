@@ -107,7 +107,7 @@
   "faq": [
     {
       "q": "O que acontece com um M4A Apple Lossless ao salvar?",
-      "a": "Quando o navegador abre e codifica AAC, Salvar grava como AAC, que tem perdas; quando não codifica AAC, Salvar cria WAV com o mesmo nome. Escolha Arquivo › Salvar como e FLAC ou WAV para manter sem perdas."
+      "a": "Quando o navegador abre e codifica AAC, Salvar grava como AAC, que tem perdas; quando não codifica AAC, Salvar cria WAV com o mesmo nome. Escolha Arquivo › Salvar Como… e FLAC ou WAV para manter sem perdas."
     },
     {
       "q": "Imagem de capa e tags são mantidas?",

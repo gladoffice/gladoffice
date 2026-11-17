@@ -41,7 +41,7 @@
     {
       "h2": "Comment GladOffice ouvre XLS",
       "paragraphs": [
-        "L’application Tableur ouvre `.xls` via le convertisseur, une version de LibreOffice exécutée dans le navigateur ; une zone au-dessus de la feuille montre téléchargement et conversion avec bouton Annuler. Styles, cellules fusionnées et largeurs de colonne sont conservés, et Enregistrer réécrit le classeur en `.xls`."
+        "L’application Feuille de calcul ouvre `.xls` via le convertisseur, une version de LibreOffice exécutée dans le navigateur ; une zone au-dessus de la feuille montre téléchargement et conversion avec bouton Annuler. Styles, cellules fusionnées et largeurs de colonne sont conservés, et Enregistrer réécrit le classeur en `.xls`."
       ]
     },
     {

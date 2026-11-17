@@ -11,15 +11,15 @@
   "steps": [
     {
       "title": "Ouvrez votre TTF",
-      "text": "Appuyez sur **Ouvrir Police** sur cette page, puis choisissez le fichier `.ttf`. Il s’ouvre dans la vue Informations avec sa famille, son style et son nombre de glyphes."
+      "text": "Appuyez sur **Ouvrir Police** sur cette page, puis choisissez le fichier `.ttf`. Il s’ouvre dans la vue Infos avec sa famille, son style et son nombre de glyphes."
     },
     {
       "title": "Vérifiez la licence",
-      "text": "Lisez la ligne Licence dans la vue Informations. Certaines licences de polices pour ordinateur n’autorisent pas leur utilisation sur un site web."
+      "text": "Lisez la ligne Licence dans la vue Infos. Certaines licences de polices pour ordinateur n’autorisent pas leur utilisation sur un site web."
     },
     {
       "title": "Enregistrez en WOFF2",
-      "text": "Choisissez Fichier › Enregistrer sous, sélectionnez **Police web (.woff2)** puis où l’enregistrer. Le nouveau fichier reçoit le nom de la police avec `.woff2` ; l’onglet reste sur votre TTF."
+      "text": "Choisissez Fichier › Enregistrer sous…, sélectionnez **Police web (.woff2)** puis où l’enregistrer. Le nouveau fichier reçoit le nom de la police avec `.woff2` ; l’onglet reste sur votre TTF."
     }
   ],
   "kept": [

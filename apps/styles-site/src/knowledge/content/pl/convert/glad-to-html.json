@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Otwórz projekt",
-      "text": "Naciśnij **Otwórz Witrynę i aplikację** na tej stronie, wybierz Plik › Otwórz i wskaż `.glad`. Sprawdź inne szerokości przełącznikiem Komputer, Tablet i Telefon na górnym pasku."
+      "text": "Naciśnij **Otwórz Witrynę i aplikację** na tej stronie, wybierz Plik › Otwórz… i wskaż `.glad`. Sprawdź inne szerokości przełącznikiem Komputer, Tablet i Telefon na górnym pasku."
     },
     {
       "title": "Wybierz HTML",
@@ -41,7 +41,7 @@
   ],
   "changes": [
     {
-      "text": "Strony bez układu automatycznego skalują się do okna przez CSS, zamiast zmieniać układ. **Uczyń stronę responsywną** najpierw je konwertuje."
+      "text": "Strony bez układu automatycznego skalują się do okna przez CSS, zamiast zmieniać układ. **Włącz responsywność strony** najpierw je konwertuje."
     },
     {
       "text": "**Dokładny układ** eksportuje każdą stronę piksel w piksel zamiast responsywnie."

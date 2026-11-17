@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Mở tệp WebP",
-      "text": "Nhấn **Mở Ảnh** trên trang này, rồi chọn Tệp › Mở… và chọn tệp `.webp`. Vùng trong suốt hiển thị trên nền ô bàn cờ."
+      "text": "Nhấn **Mở Hình ảnh** trên trang này, rồi chọn Tệp › Mở… và chọn tệp `.webp`. Vùng trong suốt hiển thị trên nền ô bàn cờ."
     },
     {
-      "title": "Lưu thành PNG",
-      "text": "Chọn Tệp › Lưu thành…, chọn **Ảnh PNG (.png)** dưới **Lưu dưới dạng**, rồi chọn nơi lưu."
+      "title": "Lưu dưới dạng PNG",
+      "text": "Chọn Tệp › Lưu dưới dạng…, chọn **Hình ảnh PNG (.png)** dưới **Loại tệp**, rồi chọn nơi lưu."
     }
   ],
   "kept": [

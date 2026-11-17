@@ -35,13 +35,13 @@
       ]
     },
     {
-      "h2": "Mã & Văn bản xử lý YAML như thế nào",
+      "h2": "Mã và văn bản xử lý YAML như thế nào",
       "list": [
         {
           "text": "Tô sáng khóa, giá trị, chú thích và dấu đánh dấu tài liệu."
         },
         {
-          "text": "Tệp › Lưu thành… chuyển sang JSON, TOML, XML hoặc CSV. Bộ phân tích YAML chỉ được tải khi chuyển đổi; tệp không phân tích được sẽ không được ghi, thanh trạng thái hiển thị thông báo cùng dòng lỗi."
+          "text": "Tệp › Lưu dưới dạng… chuyển sang JSON, TOML, XML hoặc CSV. Bộ phân tích YAML chỉ được tải khi chuyển đổi; tệp không phân tích được sẽ không được ghi, thanh trạng thái hiển thị thông báo cùng dòng lỗi."
         },
         {
           "text": "Tệp `.yml` giữ đuôi `.yml` khi lưu thành YAML; tệp được chuyển đổi dùng UTF-8 với dấu kết thúc dòng LF."
@@ -114,7 +114,7 @@
   ],
   "faq": [
     {
-      "q": "Mã & Văn bản có kiểm tra YAML khi tôi gõ không?",
+      "q": "Mã và văn bản có kiểm tra YAML khi tôi gõ không?",
       "a": "Không. Ứng dụng tô sáng cú pháp nhưng không xác thực; chỉ phân tích tệp khi bạn lưu sang định dạng khác."
     }
   ]

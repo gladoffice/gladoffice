@@ -6,7 +6,7 @@
   "app": "text",
   "why": {
     "h2": "Po co konwertować HTML na DOCX",
-    "text": "Raporty, faktury i odpowiedzi AI często mają postać HTML. Aby edytować w Word, komentować lub przekazać osobie pracującej w Word, potrzebujesz DOCX."
+    "text": "Raporty, faktury i odpowiedzi AI często mają postać HTML. Aby edytować w programie Word, komentować lub przekazać osobie pracującej w programie Word, potrzebujesz DOCX."
   },
   "steps": [
     {
@@ -26,7 +26,7 @@
       "text": "Karty, wiersze kluczowych liczb i tła stron odtworzone jako treść Word."
     },
     {
-      "text": "Elementy niemożliwe do wyrażenia w Word, np. gradienty, ikony i ozdobne ramki, jako obrazy we właściwym miejscu."
+      "text": "Elementy niemożliwe do wyrażenia w programie Word, np. gradienty, ikony i ozdobne ramki, jako obrazy we właściwym miejscu."
     },
     {
       "text": "Obrazy zapisane wewnątrz strony jako dane."
@@ -50,7 +50,7 @@
     {
       "h2": "Edycja strony jako dokumentu",
       "paragraphs": [
-        "Możesz też otworzyć plik przez Plik › Otwórz za pomocą › Dokument. [Aplikacja Dokument](apps/doc) czyta strukturę tekstu (nagłówki, listy, tabele, linki), pomijając style, skrypty i podlinkowane obrazy. Strona z tabelami ze scalonymi komórkami nie otwiera się tą metodą; użyj Eksportuj jako Word."
+        "Możesz też otworzyć plik przez Plik › Otwórz w edytorze › Dokument. [Aplikacja Dokument](apps/doc) czyta strukturę tekstu (nagłówki, listy, tabele, linki), pomijając style, skrypty i podlinkowane obrazy. Strona z tabelami ze scalonymi komórkami nie otwiera się tą metodą; użyj Eksportuj jako Word."
       ]
     }
   ],

@@ -13,7 +13,7 @@
   "glance": [
     {
       "label": "Eksportuje",
-      "text": "PDF, CSV i TSV aktywnego arkusza oraz strona internetowa ze wszystkimi arkuszami z menu Plik (Eksportuj PDF…, Eksportuj CSV…, Eksportuj TSV…, Eksportuj HTML…). Drukuj… drukuje strony arkusza."
+      "text": "PDF, CSV i TSV aktywnego arkusza oraz strona internetowa ze wszystkimi arkuszami z menu Plik (Eksportuj PDF…, Eksportuj CSV…, Eksportuj TSV…, Eksportuj do HTML…). Drukuj… drukuje strony arkusza."
     },
     {
       "label": "Starsze formaty",
@@ -21,7 +21,7 @@
     },
     {
       "label": "Rozmiar arkusza",
-      "text": "Do 1,048,576 wierszy i 16,384 kolumn na arkusz, jak w Excel. Plik skoroszytu może mieć do 128 MiB."
+      "text": "Do 1,048,576 wierszy i 16,384 kolumn na arkusz, jak w programie Excel. Plik skoroszytu może mieć do 128 MiB."
     },
     {
       "label": "Pierwsze pobranie",
@@ -32,7 +32,7 @@
     {
       "glyph": "sigma",
       "title": "Przeliczane formuły",
-      "text": "Wpisuj formuły jak w Excel, także tablice dynamiczne, np. FILTER, SORT i UNIQUE. Karta Formuły zawiera Wstaw funkcję, Autosumowanie, Menedżer nazw, Śledź poprzedniki, Śledź zależności i Okno czujki."
+      "text": "Wpisuj formuły jak w programie Excel, także tablice dynamiczne, np. FILTER, SORT i UNIQUE. Karta Formuły zawiera Wstaw funkcję, Autosumowanie, Menedżer nazw, Śledź poprzedniki, Śledź zależne i Okno czujki."
     },
     {
       "glyph": "chart-column",
@@ -46,13 +46,13 @@
     },
     {
       "glyph": "paintbrush",
-      "title": "Formatowanie jak w Excel",
-      "text": "Formaty liczb, style komórek, obramowania, wypełnienia, scalone komórki, Malarz formatów i Formatowanie warunkowe. Formatuj komórki ma karty jak Excel: Liczby, Wyrównanie, Czcionka, Obramowanie, Wypełnienie i Ochrona."
+      "title": "Formatowanie jak w programie Excel",
+      "text": "Formaty liczb, style komórek, obramowania, wypełnienia, scalone komórki, Malarz formatów i Formatowanie warunkowe. Okno Formatowanie komórek ma te same karty co Excel: Liczby, Wyrównanie, Czcionka, Obramowanie, Wypełnienie i Ochrona."
     },
     {
       "glyph": "funnel",
       "title": "Sortowanie, filtrowanie i czyszczenie danych",
-      "text": "Karta Dane zawiera Sortuj, Sortowanie niestandardowe, Filtr, Usuń duplikaty, Tekst jako kolumny, Wypełnianie błyskawiczne, Sprawdzanie poprawności danych, Konsoliduj, Suma częściowa i Szukaj wyniku."
+      "text": "Karta Dane zawiera polecenia Sortuj, Sortowanie niestandardowe…, Filtr, Usuń duplikaty, Tekst jako kolumny, Wypełnianie błyskawiczne, Poprawność danych, Konsoliduj, Suma częściowa i Szukaj wyniku."
     },
     {
       "glyph": "file-spreadsheet",
@@ -62,17 +62,17 @@
     {
       "glyph": "braces",
       "title": "JSON i HTML",
-      "text": "Lista rekordów `.json` otwiera się jako arkusz przez Plik › Otwórz za pomocą, a Zapisz zapisuje ją jako JSON. Zapisz jako oferuje JSON aktywnego arkusza, a Eksportuj HTML… tworzy jedną stronę z tabelą dla każdego arkusza. Zobacz [XLSX na JSON](convert/xlsx-to-json) i [XLSX na HTML](convert/xlsx-to-html)."
+      "text": "Lista rekordów `.json` otwiera się jako arkusz przez Plik › Otwórz w edytorze, a Zapisz zapisuje ją jako JSON. Zapisz jako oferuje JSON aktywnego arkusza, a Eksportuj do HTML… tworzy jedną stronę z tabelą dla każdego arkusza. Zobacz [XLSX na JSON](convert/xlsx-to-json) i [XLSX na HTML](convert/xlsx-to-html)."
     },
     {
       "glyph": "printer",
       "title": "Drukowanie i eksport PDF",
-      "text": "Ustaw obszar wydruku, tytuły wydruku, marginesy, papier i Skaluj do rozmiaru na karcie Układ strony. PDF zawiera prawdziwy, zaznaczalny tekst w czcionkach arkusza."
+      "text": "Ustaw obszar wydruku, tytuły wydruku, marginesy, papier i Skalowanie do rozmiaru na karcie Układ strony. PDF zawiera prawdziwy, zaznaczalny tekst w czcionkach arkusza."
     },
     {
       "glyph": "lock-keyhole",
       "title": "Ochrona arkuszy i skoroszytów",
-      "text": "Chroń arkusz, Chroń skoroszyt i Zezwalaj na edycję zakresów są na karcie Recenzja wraz z notatkami i komentarzami."
+      "text": "Chroń arkusz, Chroń skoroszyt i Zezwalaj na edytowanie zakresów są na karcie Recenzja wraz z notatkami i komentarzami."
     },
     {
       "glyph": "file-cog",
@@ -81,8 +81,8 @@
     },
     {
       "glyph": "sparkles",
-      "title": "Sprawdź z AI, Analizuj z AI i Przetłumacz",
-      "text": "Po dodaniu dostawcy AI opcje Sprawdź z AI i Analizuj z AI pojawiają się na karcie Narzędzia główne, a Przetłumacz na karcie Recenzja."
+      "title": "Kontrola AI, Analiza AI i Przetłumacz",
+      "text": "Po dodaniu dostawcy AI opcje Kontrola AI i Analiza AI pojawiają się na karcie Narzędzia główne, a Przetłumacz na karcie Recenzja."
     },
     {
       "glyph": "image-off",
@@ -119,7 +119,7 @@
   ],
   "faq": [
     {
-      "q": "Czy formuły po zapisaniu nadal działają w Excel?",
+      "q": "Czy formuły po zapisaniu nadal działają w programie Excel?",
       "a": "Tak. Formuły są przechowywane tak jak zapisuje je Excel, a formuły tablic dynamicznych są oznaczane, aby Excel je rozlewał."
     },
     {
@@ -128,7 +128,7 @@
     },
     {
       "q": "Czy mogę zobaczyć CSV jako zwykły tekst?",
-      "a": "Tak. `.csv` lub `.tsv` domyślnie otwiera się w aplikacji Arkusz kalkulacyjny. Wybierz Plik › Otwórz za pomocą i [Kod i tekst](apps/text), aby edytować surowy tekst."
+      "a": "Tak. `.csv` lub `.tsv` domyślnie otwiera się w aplikacji Arkusz kalkulacyjny. Wybierz Plik › Otwórz w edytorze i [Kod i tekst](apps/text), aby edytować surowy tekst."
     }
   ],
   "related": [

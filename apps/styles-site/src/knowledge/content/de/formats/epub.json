@@ -1,6 +1,6 @@
 {
   "title": "EPUB-Datei: Bedeutung, Öffnen und Umwandeln | GladOffice",
-  "description": "EPUB ist das offene E-Book-Format. Öffne es kostenlos im Browser und wandle EPUB in AZW3 (Kindle), PDF oder Word sowie Word in EPUB um.",
+  "description": "EPUB ist das offene E-Book-Format. Öffnen Sie es gratis im Browser und wandeln Sie EPUB in AZW3 (Kindle), PDF oder Word sowie Word in EPUB um.",
   "h1": "EPUB",
   "name": "Electronic Publication",
   "lead": "**Dateiformat.** Das offene Standardformat für E-Books. Eine EPUB ist eine kleine Website in einer Datei: Kapitel in HTML, ein Stylesheet, Bilder und eine Liste, die die Lesereihenfolge festlegt.",
@@ -47,7 +47,7 @@
       "h2": "EPUB erstellen und bearbeiten",
       "paragraphs": [
         "Die [App Dokument](apps/doc) exportiert jedes Dokument als EPUB (**Datei › Exportieren › EPUB**): Kapitel beginnen bei Überschrift 1, das erste Bild vor jeglichem Text wird zum Cover, und das Inhaltsverzeichnis entsteht aus Überschrift 1 und 2. [Code & Text](apps/text) exportiert Markdown auf dieselbe Weise als EPUB.",
-        "Öffne zum Bearbeiten ein Buch in der App E-Book und wähle **Als Dokument bearbeiten**: Es wird zu einem Word-Dokument in der App Dokument. EPUB ist eine ZIP-Datei, doch GladOffice öffnet sie immer als Buch, nie in der App Archiv."
+        "Öffnen Sie zum Bearbeiten ein Buch in der App E-Book und wählen Sie **Als Dokument bearbeiten**: Es wird zu einem Word-Dokument in der App Dokument. EPUB ist eine ZIP-Datei, doch GladOffice öffnet sie immer als Buch, nie in der App Archiv."
       ]
     }
   ],
@@ -106,7 +106,7 @@
     },
     {
       "q": "Ist eine EPUB-Datei nur eine ZIP?",
-      "a": "Ja. Benenne `book.epub` in `book.zip` um, dann siehst du darin Kapitel (XHTML-Dateien), Stylesheets, Bilder und die Paketdatei. Der erste Eintrag muss eine unkomprimierte Datei namens `mimetype` mit dem Inhalt `application/epub+zip` sein. Daran erkennen Leseprogramme das Format."
+      "a": "Ja. Benennen Sie `book.epub` in `book.zip` um, dann sehen Sie darin Kapitel (XHTML-Dateien), Stylesheets, Bilder und die Paketdatei. Der erste Eintrag muss eine unkomprimierte Datei namens `mimetype` mit dem Inhalt `application/epub+zip` sein. Daran erkennen Leseprogramme das Format."
     },
     {
       "q": "Was unterscheidet EPUB 2 und EPUB 3?",
@@ -114,7 +114,7 @@
     },
     {
       "q": "Warum öffnet sich eine EPUB nicht?",
-      "a": "Der häufigste Grund ist DRM: Gekaufte Bücher sind meist an die Apps des Shops gebunden, und GladOffice öffnet sie nicht. Andernfalls kann die Datei beschädigt oder unvollständig sein; versuche, sie erneut herunterzuladen."
+      "a": "Der häufigste Grund ist DRM: Gekaufte Bücher sind meist an die Apps des Shops gebunden, und GladOffice öffnet sie nicht. Andernfalls kann die Datei beschädigt oder unvollständig sein; versuchen Sie, sie erneut herunterzuladen."
     }
   ],
   "related": [

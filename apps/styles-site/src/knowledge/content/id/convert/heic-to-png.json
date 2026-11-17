@@ -1,25 +1,25 @@
 {
   "title": "Ubah HEIC ke PNG gratis di browser, tanpa unggahan | GladOffice",
-  "description": "Ubah foto HEIC iPhone ke PNG lossless di perangkatmu. Gratis, tanpa unggahan atau akun. Orientasi diterapkan, data lokasi dihilangkan. Langkah dan jawaban.",
+  "description": "Ubah foto HEIC iPhone ke PNG lossless di perangkat Anda. Gratis, tanpa unggahan atau akun. Orientasi diterapkan, data lokasi dihilangkan. Langkah dan jawaban.",
   "h1": "Ubah HEIC ke PNG",
   "lead": "Jadikan foto HEIC iPhone sebagai berkas PNG tanpa kehilangan kualitas tambahan.",
   "app": "image",
   "why": {
     "h2": "Mengapa mengubah HEIC ke PNG",
-    "text": "Banyak situs, program Windows, dan aplikasi lama tidak menerima HEIC. PNG terbuka hampir di mana saja dan lossless, sehingga gambar tidak kehilangan apa pun lagi ketika kamu menyimpan, mengedit, lalu menyimpannya ulang. Pilih PNG jika akan terus mengedit foto; pilih JPG jika memerlukan berkas kecil."
+    "text": "Banyak situs, program Windows, dan aplikasi lama tidak menerima HEIC. PNG terbuka hampir di mana saja dan lossless, sehingga gambar tidak kehilangan apa pun lagi ketika Anda menyimpan, mengedit, lalu menyimpannya ulang. Pilih PNG jika akan terus mengedit foto; pilih JPG jika memerlukan berkas kecil."
   },
   "steps": [
     {
-      "title": "Buka foto kamu",
-      "text": "Tekan **Buka Gambar** di halaman ini, lalu pilih Berkas › Buka… dan pilih berkas `.heic` atau `.heif`. Nama tab langsung berakhiran `.png`, karena aplikasi Gambar membuka HEIC tetapi tidak menulisnya."
+      "title": "Buka foto Anda",
+      "text": "Tekan **Buka Gambar** di halaman ini, lalu pilih File › Buka… dan pilih berkas `.heic` atau `.heif`. Nama tab langsung berakhiran `.png`, karena aplikasi Gambar membuka HEIC tetapi tidak menulisnya."
     },
     {
       "title": "Simpan",
-      "text": "Pilih Berkas › Simpan. HEIC yang dibuka di aplikasi Gambar disimpan sebagai PNG. Berkas › Simpan Sebagai… dengan **Gambar PNG (.png)** pada **Simpan sebagai tipe** melakukan hal yang sama."
+      "text": "Pilih File › Simpan. HEIC yang dibuka di aplikasi Gambar disimpan sebagai PNG. File › Simpan Sebagai… dengan **Gambar PNG (.png)** pada **Simpan sebagai jenis** melakukan hal yang sama."
     },
     {
       "title": "Pilih tujuannya",
-      "text": "Jika browser mengizinkan GladOffice menulis berkas, kamu memilih lokasi dan nama. Jika tidak, PNG diunduh."
+      "text": "Jika browser mengizinkan GladOffice menulis berkas, Anda memilih lokasi dan nama. Jika tidak, PNG diunduh."
     }
   ],
   "kept": [
@@ -68,7 +68,7 @@
   "faq": [
     {
       "q": "Apakah foto iPhone menghasilkan PNG transparan?",
-      "a": "Tidak. Foto kamera tidak memiliki area transparan, sehingga PNG sepenuhnya legap. Kamu bisa menghapus bagian tertentu dengan alat aplikasi Gambar sebelum menyimpan."
+      "a": "Tidak. Foto kamera tidak memiliki area transparan, sehingga PNG sepenuhnya legap. Anda bisa menghapus bagian tertentu dengan alat aplikasi Gambar sebelum menyimpan."
     }
   ],
   "related": [

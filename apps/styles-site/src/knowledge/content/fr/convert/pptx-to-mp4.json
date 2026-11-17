@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Ouvrez votre présentation",
-      "text": "Appuyez sur **Ouvrir Présentation** sur cette page, puis choisissez Fichier › Ouvrir et sélectionnez le fichier. Réglez d’abord les durées si certaines diapositives doivent rester plus longtemps."
+      "text": "Appuyez sur **Ouvrir Présentation** sur cette page, puis choisissez Fichier › Ouvrir… et sélectionnez le fichier. Réglez d’abord les durées si certaines diapositives doivent rester plus longtemps."
     },
     {
       "title": "Choisissez Vidéo",
-      "text": "Choisissez Fichier › Exporter la création, puis **Vidéo**. Choisissez MP4 ou WebM, 720p ou 1080p, 30 ou 60 images/s et 3, 5, 8 ou 10 secondes par diapositive."
+      "text": "Choisissez Fichier › Exporter le design, puis **Vidéo**. Choisissez MP4 ou WebM, 720p ou 1080p, 30 ou 60 images/s et 3, 5, 8 ou 10 secondes par diapositive."
     },
     {
       "title": "Exportez",

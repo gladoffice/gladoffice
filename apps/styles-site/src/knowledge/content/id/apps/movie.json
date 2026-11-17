@@ -1,8 +1,8 @@
 {
   "title": "Buat video dengan linimasa, musik, dan takarir | GladOffice",
-  "description": "Buat video pendek dari adegan di browser: animasikan teks dan gambar, tambah musik, efek suara, suara, dan takarir; ekspor MP4, WebM, atau GIF.",
+  "description": "Buat video pendek di browser: animasikan teks dan gambar, tambah musik, efek suara, narasi, dan takarir; ekspor MP4, WebM, atau GIF.",
   "h1": "Buat video animasi dengan linimasa dan suara",
-  "lead": "Susun video dari adegan teks, gambar, bentuk, dan klip, atur waktunya pada linimasa, tambahkan musik, efek suara, suaramu, serta takarir, lalu ekspor MP4 atau WebM.",
+  "lead": "Susun video dari adegan teks, gambar, bentuk, dan klip, atur waktunya pada linimasa, tambahkan musik, efek suara, suara Anda, serta takarir, lalu ekspor MP4 atau WebM.",
   "fan": [
     "webm",
     "gif",
@@ -33,17 +33,17 @@
     {
       "glyph": "sparkles",
       "title": "Animasi dan transisi",
-      "text": "Efek masuk, penekanan, keluar, dan pengulangan muncul sebagai segmen pada baris tiap elemen yang dapat diseret untuk mengubah waktunya. Adegan memiliki transisi, dan Animasi otomatis mengatur waktu seluruh adegan untukmu."
+      "text": "Efek masuk, penekanan, keluar, dan pengulangan muncul sebagai segmen pada baris tiap elemen yang dapat diseret untuk mengubah waktunya. Adegan memiliki transisi, dan Animasi otomatis mengatur waktu seluruh adegan untuk Anda."
     },
     {
       "glyph": "music",
       "title": "Musik, efek suara, dan suara",
-      "text": "Tiga jalur suara: Musik dari pustaka musik atau berkasmu sendiri, Efek suara bawaan, serta Suara yang direkam dari mikrofon saat video diputar. Tiap klip memiliki volume, fade, dan pengulangan."
+      "text": "Tiga jalur suara: Musik dari pustaka musik atau berkas Anda sendiri, Efek suara bawaan, serta Suara yang direkam dari mikrofon saat video diputar. Tiap klip memiliki volume, fade, dan pengulangan."
     },
     {
       "glyph": "captions",
       "title": "Takarir",
-      "text": "Tambahkan baris takarir di baris tersendiri, atau impor berkas `.srt` atau `.vtt`. Takarir menjadi bagian gambar video hasil ekspor, dan **Berkas subtitel** juga menyimpan `.srt` di sampingnya."
+      "text": "Tambahkan baris takarir di baris tersendiri, atau impor berkas `.srt` atau `.vtt`. Takarir menjadi bagian gambar video hasil ekspor, dan **File subtitel (.srt)** juga menyimpan `.srt` di sampingnya."
     },
     {
       "glyph": "scissors",
@@ -93,12 +93,12 @@
   ],
   "faq": [
     {
-      "q": "Apakah ini aplikasi yang sama untuk memutar berkas MP4-ku?",
-      "a": "Tidak. Aplikasi ini membuat video baru dan menyimpannya sebagai proyek `.glad`. Untuk memutar, memotong, atau mengonversi berkas video yang sudah kamu miliki, buka di [Video](apps/video), aplikasi pemutar berkas."
+      "q": "Apakah ini aplikasi yang sama untuk memutar berkas MP4 saya?",
+      "a": "Tidak. Aplikasi ini membuat video baru dan menyimpannya sebagai proyek `.glad`. Untuk memutar, memotong, atau mengonversi berkas video yang sudah Anda miliki, buka di [Video](apps/video), aplikasi pemutar berkas."
     },
     {
-      "q": "Bisakah aku membuka MP4 dan mengeditnya di sini?",
-      "a": "Tidak sebagai berkas tersendiri. Tempatkan MP4 pada adegan sebagai klip, lalu pangkas, pisahkan, dan percepat di sana. Hasil ekspor adalah video baru; MP4-mu tidak berubah."
+      "q": "Bisakah saya membuka MP4 dan mengeditnya di sini?",
+      "a": "Tidak sebagai berkas tersendiri. Tempatkan MP4 pada adegan sebagai klip, lalu pangkas, pisahkan, dan percepat di sana. Hasil ekspor adalah video baru; MP4 Anda tidak berubah."
     }
   ],
   "related": [

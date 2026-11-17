@@ -1,8 +1,8 @@
 {
   "title": "Editor dokumentů Word zdarma, bez nahrávání | GladOffice",
-  "description": "Piš a upravuj dokumenty Word v prohlížeči. Otevři DOCX, DOC, ODT a RTF, sleduj změny a exportuj PDF, HTML či EPUB. Bez nahrávání a účtu.",
-  "h1": "Piš a upravuj dokumenty Word v prohlížeči",
-  "lead": "Otevírej DOCX, DOC, ODT a RTF, upravuj je s komentáři a sledováním změn a exportuj PDF, webové stránky a e-knihy.",
+  "description": "Pište a upravujte dokumenty Word v prohlížeči. Otevřete DOCX, DOC, ODT a RTF, sledujte změny a exportujte PDF, HTML či EPUB. Bez nahrávání a účtu.",
+  "h1": "Pište a upravujte dokumenty Word v prohlížeči",
+  "lead": "Otevírejte DOCX, DOC, ODT a RTF, upravujte je s komentáři a sledováním změn a exportujte PDF, webové stránky a e-knihy.",
   "fan": [
     "odt",
     "doc",
@@ -23,7 +23,7 @@
   "features": [
     {
       "glyph": "file-text",
-      "title": "Otevírej a ukládej soubory Word",
+      "title": "Otevírejte a ukládejte soubory Word",
       "text": "DOCX, DOCM, DOTX a DOTM se otevírají a ukládají ve vlastním formátu. Nedotčené části souboru se zapisují beze změn a každý zápis končí opravou pro kompatibilitu s Office."
     },
     {
@@ -33,18 +33,18 @@
     },
     {
       "glyph": "download",
-      "title": "Exportuj PDF, obrázky, webové stránky a e-knihy",
+      "title": "Exportujte PDF, obrázky, webové stránky a e-knihy",
       "text": "Soubor › Exportovat PDF zapíše PDF se skutečným, označitelným textem. Exportovat stránky jako obrázky… zapíše PNG pro každou stránku a Soubor › Exportovat vytvoří stránku HTML, složku webu nebo knihu EPUB."
     },
     {
       "glyph": "message-square-text",
       "title": "Komentáře, sledování změn a porovnání",
-      "text": "Komentuj a odpovídej, zaznamenávej úpravy pomocí Sledovat změny a pak je přijímej či odmítej jednotlivě nebo všechny najednou. Porovnat ukáže rozdíly oproti jinému dokumentu po odstavcích."
+      "text": "Komentujte a odpovídejte, zaznamenávejte úpravy pomocí Sledování změn a pak je přijímejte či odmítejte jednotlivě nebo všechny najednou. Porovnat ukáže rozdíly oproti jinému dokumentu po odstavcích."
     },
     {
       "glyph": "book-open",
       "title": "Reference",
-      "text": "Vlož obsah z nadpisů, poznámky pod čarou, vysvětlivky, titulky, citace se seznamem literatury a rejstřík."
+      "text": "Vložte obsah z nadpisů, poznámky pod čarou, vysvětlivky, titulky, citace se seznamem literatury a rejstřík."
     },
     {
       "glyph": "layout-grid",
@@ -54,7 +54,7 @@
     {
       "glyph": "sigma",
       "title": "Rovnice",
-      "text": "Vkládej a upravuj rovnice. Vykreslují se písmem Cambria Math, pokud je na zařízení, jinak STIX Two Math, matematickým písmem poskytovaným přímo GladOffice."
+      "text": "Vkládejte a upravujte rovnice. Vykreslují se písmem Cambria Math, pokud je na zařízení, jinak STIX Two Math, matematickým písmem poskytovaným přímo GladOffice."
     },
     {
       "glyph": "lock-keyhole",
@@ -64,17 +64,17 @@
     {
       "glyph": "shield-check",
       "title": "Makra se zachovají, nikdy nespustí",
-      "text": "Makra v DOCM nebo DOTM se uchovávají jako data a zapisují zpět, ale nikdy se nespouštějí. Uložení jako DOCX je odstraní a dialog Uložit jako tě na to předem upozorní."
+      "text": "Makra v DOCM nebo DOTM se uchovávají jako data a zapisují zpět, ale nikdy se nespouštějí. Uložení jako DOCX je odstraní a dialog Uložit jako vás na to předem upozorní."
     },
     {
       "glyph": "type",
       "title": "Písma na každém počítači",
-      "text": "Písma GladOffice vypadají všude stejně a v seznamu jsou také písma nainstalovaná na tvém zařízení."
+      "text": "Písma GladOffice vypadají všude stejně a v seznamu jsou také písma nainstalovaná na vašem zařízení."
     },
     {
       "glyph": "file-code",
       "title": "Markdown, HTML a text jako dokumenty",
-      "text": "Otevři Markdown, HTML nebo prostý text přes Soubor › Otevřít v › Dokument a upravuj jej jako dokument Word. Uložit zapíše soubor zpět ve vlastním formátu; stránka HTML se vrátí jako jednoduché sémantické HTML."
+      "text": "Otevřete Markdown, HTML nebo prostý text přes Soubor › Otevřít v editoru › Dokument a upravujte jej jako dokument Word. Uložit zapíše soubor zpět ve vlastním formátu; stránka HTML se vrátí jako jednoduché sémantické HTML."
     },
     {
       "glyph": "sparkles",
@@ -99,7 +99,7 @@
     {
       "h2": "Omezení",
       "paragraphs": [
-        "Velmi rozsáhlý dokument se otevře v Režimu čtení; stisknutím Esc jej začneš upravovat. Ve velkých dokumentech se při psaní nekontroluje pravopis, dokud kontrolu nezapneš v Revize › Pravopis."
+        "Velmi rozsáhlý dokument se otevře v Režimu čtení; stisknutím Esc jej začnete upravovat. Ve velkých dokumentech se při psaní nekontroluje pravopis, dokud kontrolu nezapnete v Revize › Pravopis."
       ]
     }
   ],

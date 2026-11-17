@@ -54,15 +54,15 @@
     {
       "h2": "Otras formas de crear PDF desde Markdown",
       "paragraphs": [
-        "En [Código y texto](apps/text), Archivo › Imprimir imprime la vista previa de Markdown representada, con fórmulas y diagramas. El cuadro de impresión del navegador permite guardarla como PDF.",
-        "La [aplicación PDF](apps/pdf) también acepta Markdown en Inicio › Combinar archivos, útil para unirlo con otros archivos en un PDF. Dibuja cada página como imagen, así que allí el texto no es seleccionable."
+        "En [Código y texto](apps/text), Archivo › Imprimir… imprime la vista previa de Markdown representada, con fórmulas y diagramas. El cuadro de impresión del navegador permite guardarla como PDF.",
+        "La [aplicación PDF](apps/pdf) también acepta Markdown en Inicio › Combinar, útil para unirlo con otros archivos en un PDF. Dibuja cada página como imagen, así que allí el texto no es seleccionable."
       ]
     }
   ],
   "faq": [
     {
       "q": "¿Puedo hacer que Documento abra siempre los archivos Markdown?",
-      "a": "Sí. Tu elección en Archivo › Abrir con se recuerda para los Markdown en este dispositivo."
+      "a": "Sí. Tu elección en Archivo comprimido › Abrir con se recuerda para los Markdown en este dispositivo."
     }
   ],
   "related": [

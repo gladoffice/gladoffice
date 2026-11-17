@@ -1,8 +1,8 @@
 {
   "title": "TAR do ZIP zdarma, bez nahrávání a instalace | GladOffice",
-  "description": "Převeď archivy TAR na ZIP v prohlížeči. Soubory, složky, dlouhé názvy a data zůstanou; ZIP je komprimovaný. Zdarma, bez nahrávání a účtu.",
+  "description": "Převeďte archivy TAR na ZIP v prohlížeči. Soubory, složky, dlouhé názvy a data zůstanou; ZIP je komprimovaný. Zdarma, bez nahrávání a účtu.",
   "h1": "Převod TAR na ZIP",
-  "lead": "Převeď archiv TAR z Linuxu či macOS na komprimovaný ZIP, který se snadno otevírá ve Windows a posílá.",
+  "lead": "Převeďte archiv TAR z Linuxu či macOS na komprimovaný ZIP, který se snadno otevírá ve Windows a posílá.",
   "app": "archive",
   "why": {
     "h2": "Proč převádět TAR na ZIP",
@@ -10,16 +10,16 @@
   },
   "steps": [
     {
-      "title": "Vyber TAR",
-      "text": "Na této stránce stiskni **Otevřít Archiv** a vyber soubor `.tar`, nebo ho přetáhni do okna GladOffice."
+      "title": "Vyberte TAR",
+      "text": "Na této stránce stiskněte **Otevřít Archiv** a vyberte soubor `.tar`, nebo ho přetáhněte do okna GladOffice."
     },
     {
-      "title": "Ulož jako ZIP",
-      "text": "Zvol Soubor › Uložit jako a vyber **Archiv ZIP (.zip)**."
+      "title": "Uložte jako ZIP",
+      "text": "Zvolte Soubor › Uložit jako… a vyberte **Archiv ZIP (.zip)**."
     },
     {
-      "title": "Vyber místo uložení",
-      "text": "Ulož ZIP."
+      "title": "Vyberte místo uložení",
+      "text": "Uložte ZIP."
     }
   ],
   "kept": [

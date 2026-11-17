@@ -54,13 +54,13 @@
     },
     {
       "glyph": "shield-check",
-      "title": "Ochrona i redagowanie",
+      "title": "Ochrona i usuwanie treści",
       "text": "Ustawiaj lub usuwaj hasło, trwale usuwaj wrażliwy tekst lub obszary i czyść ukryte metadane przed udostępnieniem."
     },
     {
       "glyph": "minimize-2",
       "title": "Zmniejszanie plików",
-      "text": "**Kompresuj** zmniejsza PDF do e-maila. **Przetwarzanie wsadowe** stosuje narzędzia stron do wielu PDF jednocześnie."
+      "text": "**Kompresuj** zmniejsza PDF do e-maila. **Wsadowo** stosuje narzędzia stron do wielu PDF jednocześnie."
     },
     {
       "glyph": "text-cursor-input",
@@ -81,11 +81,11 @@
   "faq": [
     {
       "q": "Czy można edytować zeskanowany PDF?",
-      "a": "Skan to obraz strony, więc początkowo nie ma tekstu do edycji. GladOffice wykrywa skany PDF i proponuje **Rozpoznaj tekst**, dodające warstwę do wyszukiwania i kopiowania. Przy konwersji skanu PDF do Word lub PowerPoint tekst jest rozpoznawany automatycznie."
+      "a": "Skan to obraz strony, więc początkowo nie ma tekstu do edycji. GladOffice wykrywa skany PDF i proponuje opcję **Rozpoznaj tekst**, która dodaje warstwę tekstu do wyszukiwania i kopiowania. Przy konwersji skanu PDF do Word lub PowerPoint tekst jest rozpoznawany automatycznie."
     },
     {
-      "q": "Czy redagowanie jest bezpieczne?",
-      "a": "Tak. Redagowanie usuwa tekst i obrazy pod czarnym prostokątem z samego pliku, a nie tylko je zasłania. Możesz to sprawdzić, szukając usuniętych słów w zapisanym PDF."
+      "q": "Czy usuwanie treści jest bezpieczne?",
+      "a": "Tak. Usuwanie treści trwale usuwa tekst i obrazy pod czarnym prostokątem z samego pliku, a nie tylko je zasłania. Możesz to sprawdzić, szukając usuniętych słów w zapisanym PDF."
     },
     {
       "q": "Czy otwiera PDF chronione hasłem?",

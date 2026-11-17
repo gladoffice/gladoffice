@@ -1,6 +1,6 @@
 {
   "title": "Soubor CBZ: co je a jak ho číst či převést | GladOffice",
-  "description": "CBZ je komiks: ZIP obrázků stránek. Čti komiksy CBZ po stránkách v prohlížeči a převeď je na PDF, EPUB či AZW3. Zdarma, bez nahrávání.",
+  "description": "CBZ je komiks: ZIP obrázků stránek. Čtěte komiksy CBZ po stránkách v prohlížeči a převeďte je na PDF, EPUB či AZW3. Zdarma, bez nahrávání.",
   "h1": "CBZ",
   "name": "Archiv komiksu ZIP",
   "lead": "Soubor CBZ je komiks nebo manga: archiv ZIP obrázků stránek čtených v pořadí názvů souborů.",
@@ -50,7 +50,7 @@
     {
       "h2": "Převod komiksu",
       "paragraphs": [
-        "Soubor › Uložit jako převede CBZ na PDF, EPUB s pevným rozvržením nebo AZW3, vždy s jedním obrázkem na stránku. Pro komiksy není volba Word ani **Upravit jako dokument**, protože komiks nemá text k úpravám."
+        "Soubor › Uložit jako… převede CBZ na PDF, EPUB s pevným rozvržením nebo AZW3, vždy s jedním obrázkem na stránku. Pro komiksy není volba Word ani **Upravit jako dokument**, protože komiks nemá text k úpravám."
       ]
     }
   ],
@@ -105,7 +105,7 @@
   "faq": [
     {
       "q": "Jak zobrazím soubory uvnitř CBZ?",
-      "a": "`.cbz` se vždy otevírá v aplikaci E-kniha. Chceš-li obrázky prohlížet jako soubory, přejmenuj kopii na příponu `.zip` a otevři ji v [aplikaci Archiv](apps/archive)."
+      "a": "`.cbz` se vždy otevírá v aplikaci E-kniha. Chcete-li obrázky prohlížet jako soubory, přejmenujte kopii na příponu `.zip` a otevřete ji v [aplikaci Archiv](apps/archive)."
     }
   ]
 }

@@ -15,7 +15,7 @@
     },
     {
       "title": "Salva come Documento Word",
-      "text": "Scegli File › Salva con nome…. In **Tipo file**, seleziona Documento Word (.docx)."
+      "text": "Scegli File › Salva con nome…. In **Tipo di file**, seleziona Documento di Word (.docx)."
     },
     {
       "title": "Scegli dove salvare",
@@ -44,7 +44,7 @@
       "text": "Il convertitore non elenca ancora ciò che non è stato trasferito, quindi controlla il documento prima di inviarlo."
     },
     {
-      "text": "Le macro non vengono trasferite, perché DOCX non può contenerle. Salva come Documento Word con attivazione macro (.docm) se ti serve un tipo di file che le supporti."
+      "text": "Le macro non vengono trasferite, perché DOCX non può contenerle. Salva come Documento di Word con attivazione macro (.docm) se ti serve un tipo di file che le supporti."
     },
     {
       "text": "La cronologia Annulla termina con Salva con nome, perché la scheda riapre il nuovo file."

@@ -1,6 +1,6 @@
 {
   "title": "Soubor JS: co je JavaScript a jak ho otevřít | GladOffice",
-  "description": "Soubor .js obsahuje zdrojový kód JavaScriptu. Čti a upravuj ho se zvýrazněním v prohlížeči bez spouštění. Také .mjs, .cjs a .jsx. Bez nahrávání.",
+  "description": "Soubor .js obsahuje zdrojový kód JavaScriptu. Čtěte a upravujte ho se zvýrazněním v prohlížeči bez spouštění. Také .mjs, .cjs a .jsx. Bez nahrávání.",
   "h1": "JS",
   "name": "JavaScript",
   "lead": "JavaScript je programovací jazyk webových stránek a s Node.js a podobnými běhovými prostředími pohání i servery a nástroje. Soubor `.js` je jeho zdrojový kód v textu.",
@@ -31,7 +31,7 @@
       "h2": "Co je soubor JS",
       "paragraphs": [
         "Soubor `.js` je skript. Prohlížeč ho spustí, když ho načte webová stránka, a Node.js, Deno nebo Bun ho spouštějí na počítači. `.mjs` označuje modul ES a `.cjs` modul CommonJS v Node.js. `.jsx` obsahuje JavaScript se značkami JSX podobnými HTML, používanými v komponentách React.",
-        "Protože skript může dělat vše, co mu program, který ho spouští, dovolí, obdržený soubor `.js` otevírej v editoru, nikoli dvojklikem. Ve Windows ho dvojklik může spustit přes Windows Script Host."
+        "Protože skript může dělat vše, co mu program, který ho spouští, dovolí, obdržený soubor `.js` otevírejte v editoru, nikoli dvojklikem. Ve Windows ho dvojklik může spustit přes Windows Script Host."
       ]
     },
     {
@@ -44,7 +44,7 @@
           "text": "Páruje a uzavírá závorky, odsazuje klávesou Tab a nabízí Najít a nahradit s regulárními výrazy a Přejít na řádek."
         },
         {
-          "text": "Vypíná kontrolu pravopisu pro kód; můžeš ji zapnout pro komentáře a řetězce."
+          "text": "Vypíná kontrolu pravopisu pro kód; můžete ji zapnout pro komentáře a řetězce."
         }
       ]
     }

@@ -29,7 +29,7 @@
     {
       "glyph": "eye",
       "title": "Prévia de Markdown e HTML",
-      "text": "Arquivos Markdown, HTML e SVG mostram uma prévia renderizada ao lado do código-fonte, acompanhando sua digitação. O botão **Prévia** a desativa."
+      "text": "Arquivos Markdown, HTML e SVG mostram uma prévia renderizada ao lado do código-fonte, acompanhando sua digitação. O botão **Visualização** a desativa."
     },
     {
       "glyph": "shield-check",
@@ -54,7 +54,7 @@
     {
       "glyph": "arrow-left-right",
       "title": "Converta dados e legendas",
-      "text": "Arquivo › Salvar como… converte JSON, YAML, TOML e XML entre si (XML apenas para JSON ou YAML), grava CSV a partir de JSON ou YAML, lê CSV e TSV para JSON, YAML ou XML e transforma legendas SRT em WebVTT e vice-versa. Um arquivo que não pode ser analisado não é gravado, e a linha de status explica por quê. Veja [CSV para JSON](convert/csv-to-json) e [XML para YAML](convert/xml-to-yaml)."
+      "text": "Arquivo › Salvar Como… converte JSON, YAML, TOML e XML entre si (XML apenas para JSON ou YAML), grava CSV a partir de JSON ou YAML, lê CSV e TSV para JSON, YAML ou XML e transforma legendas SRT em WebVTT e vice-versa. Um arquivo que não pode ser analisado não é gravado, e a linha de status explica por quê. Veja [CSV para JSON](convert/csv-to-json) e [XML para YAML](convert/xml-to-yaml)."
     },
     {
       "glyph": "languages",
@@ -64,7 +64,7 @@
     {
       "glyph": "replace",
       "title": "Localize e substitua",
-      "text": "Localizar e substituir com distinção entre maiúsculas e minúsculas, palavra inteira e expressões regulares, além de Ir para linha. Quebrar linhas e Verificar ortografia são opções ativáveis na barra de ferramentas."
+      "text": "Localizar e substituir com distinção entre maiúsculas e minúsculas, palavra inteira e expressões regulares, além de Ir para a linha. Quebrar linhas e Verificar ortografia são opções ativáveis na barra de ferramentas."
     },
     {
       "glyph": "list-tree",
@@ -74,7 +74,7 @@
     {
       "glyph": "printer",
       "title": "Imprima e salve como PDF",
-      "text": "Arquivo › Imprimir imprime a prévia renderizada de Markdown, HTML e SVG ou o próprio texto nos demais arquivos. Na caixa de diálogo de impressão do navegador, você pode escolher salvar como PDF."
+      "text": "Arquivo › Imprimir… imprime a prévia renderizada de Markdown, HTML e SVG ou o próprio texto nos demais arquivos. Na caixa de diálogo de impressão do navegador, você pode escolher salvar como PDF."
     },
     {
       "glyph": "file-check",

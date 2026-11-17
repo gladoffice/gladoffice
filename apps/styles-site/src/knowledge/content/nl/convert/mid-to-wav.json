@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Open het MIDI-bestand",
-      "text": "Druk op **Muziek & bladmuziek openen** op deze pagina, kies Bestand › Openen… en selecteer het `.mid`- of `.midi`-bestand. Lees het **Omzettingsrapport** als dat verschijnt."
+      "text": "Druk op **Muziek en partituren openen** op deze pagina, kies Bestand › Openen… en selecteer het `.mid`- of `.midi`-bestand. Lees het **Conversierapport** als dat verschijnt."
     },
     {
       "title": "Controleer het geluid",
-      "text": "Druk op **Afspelen**. Verander zo nodig een instrument, spoorniveau of de algemene galm bij **Stukinstellingen**."
+      "text": "Druk op **Afspelen**. Verander zo nodig een instrument, spoorniveau of de algemene galm bij **Nummerinstellingen**."
     },
     {
       "title": "WAV exporteren",

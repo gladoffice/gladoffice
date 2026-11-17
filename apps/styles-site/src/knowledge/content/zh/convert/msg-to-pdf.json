@@ -1,6 +1,6 @@
 {
   "title": "免费将Outlook MSG转为PDF，无需Outlook | GladOffice",
-  "description": "无需安装Outlook，将MSG邮件保存为PDF，在A4页面上保留主题、邮件头、附件名称和正文。免费，无需上传或账号。",
+  "description": "无需安装Outlook，将MSG邮件保存为PDF，在A4页面上保留主题、邮件头、附件名称和正文。免费，无需上传或注册账号。",
   "h1": "MSG转PDF",
   "lead": "在未安装Outlook的电脑上为Outlook邮件制作PDF。GladOffice读取`.msg`文件并写入PDF。",
   "app": "email",
@@ -19,7 +19,7 @@
     },
     {
       "title": "另存为PDF",
-      "text": "选择文件 › 另存为，选择**PDF文档（.pdf）**，然后选择保存位置。"
+      "text": "选择文件 › 另存为，选择**PDF文档(.pdf)**，然后选择保存位置。"
     }
   ],
   "kept": [

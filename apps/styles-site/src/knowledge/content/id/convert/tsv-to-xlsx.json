@@ -11,15 +11,15 @@
   "steps": [
     {
       "title": "Buka berkas TSV",
-      "text": "Tekan **Buka Spreadsheet** di halaman ini, lalu pilih Berkas › Buka… atau jatuhkan berkas `.tsv` ke jendela."
+      "text": "Tekan **Buka Spreadsheet** di halaman ini, lalu pilih File › Buka… atau jatuhkan berkas `.tsv` ke jendela."
     },
     {
       "title": "Simpan sebagai XLSX",
-      "text": "Pilih Berkas › Simpan Sebagai…. Dalam daftar **Simpan sebagai tipe**, pilih Buku Kerja Excel (.xlsx), lalu pilih lokasi penyimpanan."
+      "text": "Pilih File › Simpan Sebagai…. Dalam daftar **Simpan sebagai jenis**, pilih Buku Kerja Excel (.xlsx), lalu pilih lokasi penyimpanan."
     },
     {
       "title": "Lanjutkan di buku kerja",
-      "text": "Tab dibuka kembali pada `.xlsx`, sehingga pemformatan dan rumus yang kamu tambahkan mulai sekarang akan disimpan."
+      "text": "Tab dibuka kembali pada `.xlsx`, sehingga pemformatan dan rumus yang Anda tambahkan mulai sekarang akan disimpan."
     }
   ],
   "kept": [

@@ -24,7 +24,7 @@
     {
       "glyph": "list-ordered",
       "title": "Sel berurutan beserta nomor eksekusinya",
-      "text": "Setiap sel ditampilkan sesuai urutan notebook. Sel kode mempertahankan label `In [n]:` dan `Out[n]:`, sehingga kamu dapat melihat urutan eksekusinya."
+      "text": "Setiap sel ditampilkan sesuai urutan notebook. Sel kode mempertahankan label `In [n]:` dan `Out[n]:`, sehingga Anda dapat melihat urutan eksekusinya."
     },
     {
       "glyph": "file-text",
@@ -59,7 +59,7 @@
     {
       "glyph": "globe",
       "title": "Simpan sebagai satu halaman web",
-      "text": "Berkas › Simpan Sebagai › Halaman Web menulis satu berkas HTML dengan gambar di dalamnya. Berkas tidak memuat apa pun dari luar dan tidak menjalankan skrip."
+      "text": "File › Simpan Sebagai… › Halaman Web menulis satu berkas HTML dengan gambar di dalamnya. Berkas tidak memuat apa pun dari luar dan tidak menjalankan skrip."
     },
     {
       "glyph": "file-down",
@@ -76,23 +76,23 @@
     {
       "h2": "Membuka berkas notebook",
       "paragraphs": [
-        "Jatuhkan berkas `.ipynb` ke jendela GladOffice, atau pilih Berkas › Buka. Berkas langsung dibuka di aplikasi Notebook. Kamu juga dapat memilih **Penampil lain** di Beranda, lalu **Notebook**."
+        "Jatuhkan berkas `.ipynb` ke jendela GladOffice, atau pilih File › Buka…. Berkas langsung dibuka di aplikasi Notebook. Anda juga dapat memilih **Penampil lain** di Beranda, lalu **Notebook**."
       ]
     },
     {
       "h2": "Batasan",
       "list": [
         {
-          "text": "Tidak ada kernel. Untuk menjalankan notebook, kamu memerlukan Jupyter, VS Code, atau program notebook lain."
+          "text": "Tidak ada kernel. Untuk menjalankan notebook, Anda memerlukan Jupyter, VS Code, atau program notebook lain."
         },
         {
-          "text": "Notebook tidak dapat diedit. Menu Berkas memiliki Buka dan Simpan Sebagai, tanpa Simpan."
+          "text": "Notebook tidak dapat diedit. Menu File memiliki Buka dan Simpan Sebagai, tanpa Simpan."
         },
         {
           "text": "Rumus LaTeX ditampilkan sebagai sumbernya, baik dalam sel Markdown maupun output `text/latex`."
         },
         {
-          "text": "Gambar web yang ditautkan sel Markdown tidak dimuat. Tautan dibuka di tab baru saat kamu mengekliknya."
+          "text": "Gambar web yang ditautkan sel Markdown tidak dimuat. Tautan dibuka di tab baru saat Anda mengekliknya."
         }
       ]
     }

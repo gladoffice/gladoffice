@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Open het Markdown-bestand",
-      "text": "Druk op **Code & tekst openen** op deze pagina, kies Bestand › Openen… of sleep het `.md`-bestand naar het venster. Je kunt ook Markdown in een nieuw document plakken."
+      "text": "Druk op **Code en tekst openen** op deze pagina, kies Bestand › Openen… of sleep het `.md`-bestand naar het venster. Je kunt ook Markdown in een nieuw document plakken."
     },
     {
       "title": "Exporteren als Word",
-      "text": "Kies Bestand › Als Word exporteren… en kies waar je de `.docx` opslaat."
+      "text": "Kies Bestand › Exporteren als Word… en kies waar je de `.docx` opslaat."
     }
   ],
   "kept": [

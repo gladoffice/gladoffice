@@ -15,11 +15,11 @@
     },
     {
       "title": "Posłuchaj i dostosuj",
-      "text": "Naciśnij **Odtwórz**. W **Ustawieniach utworu** możesz wybrać inny instrument ścieżki oraz zmienić poziom, panoramę i pogłos."
+      "text": "Naciśnij **Odtwórz**. W panelu **Ustawienia utworu** możesz wybrać inny instrument ścieżki oraz zmienić poziom, panoramę i pogłos."
     },
     {
       "title": "Wyeksportuj MP3",
-      "text": "Wybierz Plik › Eksportuj › MP3…. Cały utwór jest renderowany i zapisywany pod nazwą pliku z `.mp3`."
+      "text": "Wybierz Plik › Eksportuj › MP3… Cały utwór jest renderowany i zapisywany pod nazwą pliku z `.mp3`."
     }
   ],
   "kept": [

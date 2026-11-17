@@ -1,8 +1,8 @@
 {
   "title": "TIFF na JPG zdarma, bez nahrávání | GladOffice",
-  "description": "Převeď skeny a fotografie TIFF na JPG na svém zařízení v každém prohlížeči. Největší stránka, volitelná kvalita, průhlednost na bílé. Zdarma, bez účtu.",
+  "description": "Převeďte skeny a fotografie TIFF na JPG na svém zařízení v každém prohlížeči. Největší stránka, volitelná kvalita, průhlednost na bílé. Zdarma, bez účtu.",
   "h1": "Převod TIFF na JPG",
-  "lead": "Převeď velké skeny a fotografie TIFF na JPG pro e-mail a nahrávání. GladOffice čte TIFF samo.",
+  "lead": "Převeďte velké skeny a fotografie TIFF na JPG pro e-mail a nahrávání. GladOffice čte TIFF samo.",
   "app": "image",
   "why": {
     "h2": "Proč převádět TIFF na JPG",
@@ -10,12 +10,12 @@
   },
   "steps": [
     {
-      "title": "Otevři TIFF",
-      "text": "Na této stránce stiskni **Otevřít Obrázek**, zvol Soubor › Otevřít… a vyber soubor `.tif` nebo `.tiff`. Pokud máš GladOffice nainstalované jako aplikaci, můžeš TIFF otevřít i ze správce souborů počítače."
+      "title": "Otevřete TIFF",
+      "text": "Na této stránce stiskněte **Otevřít Obrázek**, zvolte Soubor › Otevřít… a vyberte soubor `.tif` nebo `.tiff`. Pokud máte GladOffice nainstalované jako aplikaci, můžete TIFF otevřít i ze správce souborů počítače."
     },
     {
-      "title": "Ulož jako JPEG",
-      "text": "Zvol Soubor › Uložit jako… a v **Uložit jako typ** vyber **Obrázek JPEG (.jpg)**. Dialog **Kvalita** ukáže posuvník od 1 do 100, začínající na 90, a výslednou velikost. Stiskni **OK** a vyber místo uložení."
+      "title": "Uložte jako JPEG",
+      "text": "Zvolte Soubor › Uložit jako… a v **Uložit jako typ** vyberte **Obrázek JPEG (.jpg)**. Dialog **Kvalita** ukáže posuvník od 1 do 100, začínající na 90, a výslednou velikost. Stiskněte **OK** a vyberte místo uložení."
     }
   ],
   "kept": [

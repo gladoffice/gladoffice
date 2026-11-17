@@ -1,6 +1,6 @@
 {
   "title": "CSV-Datei: Bedeutung, Öffnen und Umwandeln | GladOffice",
-  "description": "CSV ist Text mit einem Datensatz je Zeile und Kommas zwischen Feldern. Öffne und bearbeite große CSVs kostenlos im Browser; speichere als CSV, XLSX oder PDF.",
+  "description": "CSV ist Text mit einem Datensatz je Zeile und Kommas zwischen Feldern. Große CSVs gratis im Browser öffnen und bearbeiten; als CSV, XLSX oder PDF speichern.",
   "h1": "CSV",
   "name": "Kommagetrennte Werte",
   "lead": "CSV ist das einfachste Tabellenformat: reiner Text, eine Zeile pro Datensatz, Felder durch Kommas getrennt. Fast jedes Programm kann es lesen und schreiben.",
@@ -54,7 +54,7 @@
     {
       "h2": "Wie GladOffice eine CSV speichert",
       "paragraphs": [
-        "Speichern schreibt die Datei wieder als CSV: die angezeigten Werte des aktiven Blatts in UTF-8 mit Byte-Reihenfolgemarkierung und Windows-Zeilenenden, die Excel korrekt liest. Enthält die Arbeitsmappe mehr als reine Werte (Formeln, Formatierung, weitere Blätter), fragt die App zuerst, ob du CSV behalten oder als `.xlsx` speichern möchtest.",
+        "Speichern schreibt die Datei wieder als CSV: die angezeigten Werte des aktiven Blatts in UTF-8 mit Byte-Reihenfolgemarkierung und Windows-Zeilenenden, die Excel korrekt liest. Enthält die Arbeitsmappe mehr als reine Werte (Formeln, Formatierung, weitere Blätter), fragt die App zuerst, ob Sie CSV behalten oder als `.xlsx` speichern möchten.",
         "Daten › Aus Text/CSV importiert eine CSV in die aktuelle Auswahl einer anderen Arbeitsmappe, bis zu 50.000 Zellen."
       ]
     }
@@ -66,7 +66,7 @@
     },
     {
       "app": "text",
-      "text": "Über Datei › Öffnen mit › Code & Text: Bearbeitet den Rohtext neben einer Tabellenvorschau der ersten 2.000 Zeilen (auch Semikolon-CSV), liest ältere Kodierungen wie Windows-1252 oder Shift-JIS und wandelt mit Datei › Speichern unter… in JSON, YAML oder XML um. Siehe [CSV in JSON](convert/csv-to-json)."
+      "text": "Über Datei › Öffnen mit › Code & Text: Bearbeitet den Rohtext neben einer Tabellenvorschau der ersten 2.000 Zeilen (auch Semikolon-CSV), liest ältere Codierungen wie Windows-1252 oder Shift-JIS und wandelt mit Datei › Speichern unter… in JSON, YAML oder XML um. Siehe [CSV in JSON](convert/csv-to-json)."
     }
   ],
   "compare": {
@@ -110,7 +110,7 @@
     },
     {
       "q": "Wie öffne ich eine CSV, die für mein Tabellenprogramm zu groß ist?",
-      "a": "Die App Tabellenkalkulation öffnet bis zu 1.048.576 Zeilen pro Blatt. Als Richtwert: Eine 45-MB-CSV mit einer Million Zeilen zeigte in Chrome ihre ersten Zellen nach 6 bis 8 Sekunden."
+      "a": "Die App Tabelle öffnet bis zu 1.048.576 Zeilen pro Blatt. Als Richtwert: Eine 45-MB-CSV mit einer Million Zeilen zeigte in Chrome ihre ersten Zellen nach 6 bis 8 Sekunden."
     }
   ],
   "related": [

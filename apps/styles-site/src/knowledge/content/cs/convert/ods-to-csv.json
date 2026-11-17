@@ -1,8 +1,8 @@
 {
   "title": "ODS do CSV zdarma, tabulky OpenDocument do CSV | GladOffice",
-  "description": "Exportuj list tabulky OpenDocument (.ods) do CSV v prohlížeči bez LibreOffice. Výstup UTF-8, hodnoty podle zobrazení. Zdarma, bez nahrávání.",
+  "description": "Exportujte list tabulky OpenDocument (.ods) do CSV v prohlížeči bez LibreOffice. Výstup UTF-8, hodnoty podle zobrazení. Zdarma, bez nahrávání.",
   "h1": "Převod ODS na CSV",
-  "lead": "Vezmi jeden list ze souboru `.ods`, například tabulku veřejných dat, a ulož ho jako CSV pro databázi, skript nebo jiný program.",
+  "lead": "Vezměte jeden list ze souboru `.ods`, například tabulku veřejných dat, a uložte ho jako CSV pro databázi, skript nebo jiný program.",
   "app": "sheet",
   "why": {
     "h2": "Proč převádět ODS na CSV",
@@ -10,16 +10,16 @@
   },
   "steps": [
     {
-      "title": "Otevři soubor ODS",
-      "text": "Na této stránce stiskni **Otevřít Tabulku** a zvol Soubor › Otevřít…, nebo přetáhni soubor `.ods` do okna. Poprvé se stáhne tabulkový převodník (přibližně 35 MB) a dialog ukáže průběh."
+      "title": "Otevřete soubor ODS",
+      "text": "Na této stránce stiskněte **Otevřít Tabulku** a zvolte Soubor › Otevřít…, nebo přetáhněte soubor `.ods` do okna. Poprvé se stáhne tabulkový převodník (přibližně 35 MB) a dialog ukáže průběh."
     },
     {
-      "title": "Vyber list",
-      "text": "Klikni na kartu potřebného listu. CSV obsahuje jeden list."
+      "title": "Vyberte list",
+      "text": "Klikněte na kartu potřebného listu. CSV obsahuje jeden list."
     },
     {
-      "title": "Exportuj CSV",
-      "text": "Zvol Soubor › Exportovat CSV… a vyber místo uložení."
+      "title": "Exportujte CSV",
+      "text": "Zvolte Soubor › Exportovat CSV… a vyberte místo uložení."
     }
   ],
   "kept": [
@@ -47,10 +47,10 @@
   "faq": [
     {
       "q": "CSV má nahoře několik řádků poznámek. Jak je odstraním?",
-      "a": "Před exportem tyto řádky z listu odstraň. Export zapisuje list od prvního řádku."
+      "a": "Před exportem tyto řádky z listu odstraňte. Export zapisuje list od prvního řádku."
     },
     {
-      "q": "Můžu jako oddělovač zvolit středník?",
+      "q": "Mohu jako oddělovač zvolit středník?",
       "a": "Ne, Exportovat CSV vždy používá čárky. Soubor › Exportovat TSV… místo nich zapisuje tabulátory."
     }
   ],

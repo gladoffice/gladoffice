@@ -15,7 +15,7 @@
     },
     {
       "title": "Salve como CSV",
-      "text": "Escolha Arquivo › Salvar como… e **CSV, Valores separados por vírgulas (.csv)** na lista Tipo."
+      "text": "Escolha Arquivo › Salvar Como… e **CSV, valores separados por vírgula (.csv)** na lista Salvar como tipo."
     },
     {
       "title": "Escolha onde salvar",
@@ -55,7 +55,7 @@
       "h2": "Qual JSON pode ser convertido",
       "paragraphs": [
         "O JSON precisa ser uma lista de registros: um array de objetos, um array de arrays ou um objeto cuja única lista são os registros, como `{ \"total\": 2, \"rows\": [ … ] }`. Nesse caso, os outros valores do objeto são omitidos.",
-        "Qualquer outra estrutura, como um objeto único ou lista de valores simples, não grava nada. A linha de status informa `Não salvo como CSV: CSV precisa de uma lista de registros (um array de objetos ou de arrays).`"
+        "Qualquer outra estrutura, como um objeto único ou lista de valores simples, não grava nada. A linha de status informa `Não salvo como CSV: O CSV precisa de uma lista de registros (uma matriz de objetos ou de matrizes).`"
       ]
     },
     {

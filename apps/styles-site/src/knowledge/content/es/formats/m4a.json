@@ -107,7 +107,7 @@
   "faq": [
     {
       "q": "¿Qué pasa al guardar un M4A Apple Lossless?",
-      "a": "Si tu navegador lo abre y codifica AAC, Guardar lo escribe como AAC, con pérdidas; si no codifica AAC, crea un WAV del mismo nombre. Elige Archivo › Guardar como y FLAC o WAV para conservarlo sin pérdidas."
+      "a": "Si tu navegador lo abre y codifica AAC, Guardar lo escribe como AAC, con pérdidas; si no codifica AAC, crea un WAV del mismo nombre. Elige Archivo › Guardar como… y FLAC o WAV para conservarlo sin pérdidas."
     },
     {
       "q": "¿Se conservan portada y etiquetas?",

@@ -69,7 +69,7 @@
   "faq": [
     {
       "q": "Por que Exportar como EPUB não aparece no menu Arquivo?",
-      "a": "Ele só aparece para arquivos Markdown (`.md` ou `.markdown`). Para um `.txt` escrito em Markdown, use primeiro Arquivo › Salvar como… com um nome `.md`."
+      "a": "Ele só aparece para arquivos Markdown (`.md` ou `.markdown`). Para um `.txt` escrito em Markdown, use primeiro Arquivo › Salvar Como… com um nome `.md`."
     }
   ],
   "related": [

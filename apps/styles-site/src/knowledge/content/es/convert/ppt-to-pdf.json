@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Abre el PPT",
-      "text": "Pulsa **Abrir Presentación** en esta página, elige Archivo › Abrir y selecciona el `.ppt`. La primera vez se descarga el conversor ofimático (unos 35 MB); se muestra el progreso con un botón Cancelar."
+      "text": "Pulsa **Abrir Presentación** en esta página, elige Archivo › Abrir… y selecciona el `.ppt`. La primera vez se descarga el conversor ofimático (unos 35 MB); se muestra el progreso con un botón Cancelar."
     },
     {
       "title": "Revisa las diapositivas",
@@ -61,7 +61,7 @@
   "faq": [
     {
       "q": "¿Puedo convertir varios PPT en un PDF?",
-      "a": "Sí. En [PDF](apps/pdf), elige Inicio › Crear › Combinar archivos y añade las presentaciones; PPT es uno de los tipos aceptados."
+      "a": "Sí. En [PDF](apps/pdf), elige Inicio › Crear › Combinar y añade las presentaciones; PPT es uno de los tipos aceptados."
     }
   ]
 }

@@ -33,7 +33,7 @@
     {
       "h2": "GladOffice mở thế nào",
       "paragraphs": [
-        "Ứng dụng Âm nhạc & Bản nhạc kiểm tra trước khi giải nén, từ chối ZIP hỏng hoặc quá lớn thay vì làm đầy bộ nhớ. Sau đó đọc bản nhạc `container.xml` nêu, chuyển đúng như với `.musicxml`.",
+        "Ứng dụng Âm nhạc và bản nhạc kiểm tra trước khi giải nén, từ chối ZIP hỏng hoặc quá lớn thay vì làm đầy bộ nhớ. Sau đó đọc bản nhạc `container.xml` nêu, chuyển đúng như với `.musicxml`.",
         "Ứng dụng không ghi `.mxl`. Tệp › Xuất › MusicXML… ghi `.musicxml` không nén; mọi chương trình đọc MXL cũng đọc được."
       ]
     }

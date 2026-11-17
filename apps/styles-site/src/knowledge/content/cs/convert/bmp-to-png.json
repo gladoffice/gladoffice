@@ -1,8 +1,8 @@
 {
   "title": "BMP na PNG zdarma, bezeztrátově v prohlížeči | GladOffice",
-  "description": "Převeď bitmapy BMP na mnohem menší bezeztrátové PNG na vlastním zařízení. Zdarma, bez nahrávání a účtu. Co zůstane, co se změní a odpovědi.",
+  "description": "Převeďte bitmapy BMP na mnohem menší bezeztrátové PNG na vlastním zařízení. Zdarma, bez nahrávání a účtu. Co zůstane, co se změní a odpovědi.",
   "h1": "Převod BMP na PNG",
-  "lead": "Zmenši staré bitmapy Windows na PNG bez ztráty jediného pixelu. Aplikace Obrázek otevře BMP a uloží jej jako PNG.",
+  "lead": "Zmenšete staré bitmapy Windows na PNG bez ztráty jediného pixelu. Aplikace Obrázek otevře BMP a uloží jej jako PNG.",
   "app": "image",
   "why": {
     "h2": "Proč převádět BMP na PNG",
@@ -10,16 +10,16 @@
   },
   "steps": [
     {
-      "title": "Otevři BMP",
-      "text": "Stiskni **Otevřít Obrázek** na této stránce, zvol Soubor › Otevřít… a vyber `.bmp`."
+      "title": "Otevřete BMP",
+      "text": "Stiskněte **Otevřít Obrázek** na této stránce, zvolte Soubor › Otevřít… a vyberte `.bmp`."
     },
     {
-      "title": "Ulož soubor",
-      "text": "Zvol Soubor › Uložit jako… a v **Uložit jako typ** vyber **Obrázek PNG (.png)**. Samotné Soubor › Uložit by znovu zapsalo BMP."
+      "title": "Uložte soubor",
+      "text": "Zvolte Soubor › Uložit jako… a v **Uložit jako typ** vyberte **Obrázek PNG (.png)**. Samotné Soubor › Uložit by znovu zapsalo BMP."
     },
     {
-      "title": "Vyber umístění",
-      "text": "Pokud prohlížeč umožňuje GladOffice zapisovat soubory, zvol místo a název; jinak se PNG stáhne."
+      "title": "Vyberte umístění",
+      "text": "Pokud prohlížeč umožňuje GladOffice zapisovat soubory, zvolte místo a název; jinak se PNG stáhne."
     }
   ],
   "kept": [

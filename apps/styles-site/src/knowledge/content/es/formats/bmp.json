@@ -37,15 +37,15 @@
     {
       "h2": "Qué hace Imagen con BMP",
       "paragraphs": [
-        "Imagen abre BMP con el descodificador del navegador, disponible en todos los navegadores actuales, y puedes editarlo como cualquier imagen. Guardar vuelve a escribir un BMP y Archivo › Guardar como ofrece **Imagen BMP (.bmp)** para cualquier imagen: consulta [PNG a BMP](convert/png-to-bmp) y [JPG a BMP](convert/jpg-to-bmp).",
-        "El BMP que escribe Imagen es de 32-bit, con canal alfa y sin comprimir: conserva la transparencia y cada píxel, pero es grande. Guarda como PNG para obtener los mismos píxeles en un archivo mucho menor."
+        "Imagen abre BMP con el descodificador del navegador, disponible en todos los navegadores actuales, y puedes editarlo como cualquier imagen. Guardar vuelve a escribir un BMP y Archivo › Guardar como… ofrece **Imagen BMP (.bmp)** para cualquier imagen: consulta [PNG a BMP](convert/png-to-bmp) y [JPG a BMP](convert/jpg-to-bmp).",
+        "El BMP que escribe Imagen es de 32 bits, con canal alfa y sin comprimir: conserva la transparencia y cada píxel, pero es grande. Guarda como PNG para obtener los mismos píxeles en un archivo mucho menor."
       ]
     }
   ],
   "apps": [
     {
       "app": "image",
-      "text": "Abre y edita BMP, lo guarda como BMP de 32-bit y como PNG, JPEG, WebP, AVIF, TIFF, PSD, GIF, TGA o ICO."
+      "text": "Abre y edita BMP, lo guarda como BMP de 32 bits y como PNG, JPEG, WebP, AVIF, TIFF, PSD, GIF, TGA o ICO."
     }
   ],
   "compare": {
@@ -60,7 +60,7 @@
         "label": "BMP",
         "cells": [
           "Normalmente ninguna",
-          "Solo en variantes de 32-bit",
+          "Solo en variantes de 32 bits",
           "El mayor"
         ]
       },

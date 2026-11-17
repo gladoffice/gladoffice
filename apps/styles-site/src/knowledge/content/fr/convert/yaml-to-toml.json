@@ -15,7 +15,7 @@
     },
     {
       "title": "Enregistrez en TOML",
-      "text": "Choisissez Fichier › Enregistrer sous…, puis **TOML (.toml)** dans la liste Type."
+      "text": "Choisissez Fichier › Enregistrer sous…, puis **TOML (.toml)** dans la liste Type de fichier."
     },
     {
       "title": "Choisissez où l’enregistrer",
@@ -54,7 +54,7 @@
     {
       "h2": "Le YAML qui ne peut pas devenir TOML",
       "paragraphs": [
-        "TOML exige une table à la racine. Un YAML ayant une liste à la racine, comme `- one` et `- two`, ne peut pas être écrit en TOML : rien n’est enregistré, et la ligne d’état affiche `Non enregistré en TOML : le TOML nécessite un objet à la racine.`"
+        "TOML exige une table à la racine. Un YAML ayant une liste à la racine, comme `- one` et `- two`, ne peut pas être écrit en TOML : rien n’est enregistré, et la ligne d’état affiche `Non enregistré en TOML : Le TOML nécessite un objet au niveau supérieur.`"
       ]
     }
   ],

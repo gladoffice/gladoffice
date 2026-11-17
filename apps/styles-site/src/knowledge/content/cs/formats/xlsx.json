@@ -1,6 +1,6 @@
 {
   "title": "Soubor XLSX: co to je, otevření a převod | GladOffice",
-  "description": "XLSX je formát sešitů Excel od Excel 2007. Zjisti, co obsahuje, otevři a uprav ho zdarma v prohlížeči a převeď na PDF, CSV nebo ODS.",
+  "description": "XLSX je formát sešitů Excel od Excel 2007. Zjistěte, co obsahuje, otevřete a upravte ho zdarma v prohlížeči a převeďte na PDF, CSV nebo ODS.",
   "h1": "XLSX",
   "name": "Sešit Office Open XML",
   "lead": "XLSX je standardní formát Microsoft Excel. Jeden soubor obsahuje listy buněk, vzorce, formátování, grafy a tabulky.",
@@ -124,7 +124,7 @@
   "faq": [
     {
       "q": "Proč se můj soubor XLSX otevírá jako archiv ZIP?",
-      "a": "Některé systémy ho při ztrátě či změně přípony zobrazují jako ZIP, kterým ve skutečnosti je. Přejmenuj ho tak, aby končil na `.xlsx`, a otevři ho znovu."
+      "a": "Některé systémy ho při ztrátě či změně přípony zobrazují jako ZIP, kterým ve skutečnosti je. Přejmenujte ho tak, aby končil na `.xlsx`, a otevřete ho znovu."
     }
   ]
 }

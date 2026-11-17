@@ -1,6 +1,6 @@
 {
   "title": "Soubor JPG (JPEG): co je zač a jak ho převést | GladOffice",
-  "description": "JPG je standardní formát fotek. Zjisti, jak funguje jeho ztrátová komprese a co neuchová, a uprav nebo převeď JPG zdarma v prohlížeči.",
+  "description": "JPG je standardní formát fotek. Zjistěte, jak funguje jeho ztrátová komprese a co neuchová, a upravte nebo převeďte JPG zdarma v prohlížeči.",
   "h1": "JPG",
   "name": "Obrázek JPEG",
   "lead": "JPG, označovaný také JPEG, je nejběžnější formát fotek. Zmenšuje soubory vypouštěním detailů, které oko sotva rozliší.",
@@ -35,7 +35,7 @@
       "h2": "Co je soubor JPG",
       "paragraphs": [
         "JPEG rozděluje obrázek na malé bloky a barvy každého bloku ukládá v úsporné podobě; s klesající kvalitou zachovává méně jemných detailů. Fotky s plynulými přechody se komprimují velmi dobře. U ostrých hran a textu vznikají rozmazané lemy zvané artefakty.",
-        "Při každém otevření, změně a novém uložení JPG se ztratí další drobné detaily. Uchovej originál a pracovní kopii ukládej jako PNG nebo PSD, pokud ji upravuješ opakovaně."
+        "Při každém otevření, změně a novém uložení JPG se ztratí další drobné detaily. Uchovejte originál a pracovní kopii ukládejte jako PNG nebo PSD, pokud ji upravujete opakovaně."
       ]
     },
     {
@@ -58,8 +58,8 @@
     {
       "h2": "Co dělá aplikace Obrázek s JPG",
       "paragraphs": [
-        "Aplikace Obrázek otevírá JPG vlastním dekodérem prohlížeče. Soubor › Uložit jako JPEG se zeptá na kvalitu od 1 do 100 a zobrazí velikost výsledného souboru; začíná na 90. Běžné Uložit u JPG zachovává poslední zvolenou kvalitu, nebo 92, pokud jsi žádnou nevybral. JPEG nemá průhlednost, takže průhledné oblasti se ukládají na bílé.",
-        "Při uložení změněného obrázku se zapisují jen pixely: data EXIF jako datum, fotoaparát a poloha se odstraní. Pokud jsi obrázek nezměnil, Uložit zachová původní soubor."
+        "Aplikace Obrázek otevírá JPG vlastním dekodérem prohlížeče. Soubor › Uložit jako… JPEG se zeptá na kvalitu od 1 do 100 a zobrazí velikost výsledného souboru; začíná na 90. Běžné Uložit u JPG zachovává poslední zvolenou kvalitu, nebo 92, pokud jste žádnou nevybrali. JPEG nemá průhlednost, takže průhledné oblasti se ukládají na bílé.",
+        "Při uložení změněného obrázku se zapisují jen pixely: data EXIF jako datum, fotoaparát a poloha se odstraní. Pokud jste obrázek nezměnili, Uložit zachová původní soubor."
       ]
     }
   ],
@@ -126,11 +126,11 @@
     },
     {
       "q": "Jak z fotky odstraním polohu?",
-      "a": "Otevři JPG v aplikaci Obrázek, proveď libovolnou změnu a ulož ho. Uložený soubor obsahuje jen pixely, bez dat EXIF, například polohy GPS."
+      "a": "Otevřete JPG v aplikaci Obrázek, proveďte libovolnou změnu a uložte ho. Uložený soubor obsahuje jen pixely, bez dat EXIF, například polohy GPS."
     },
     {
       "q": "Jak zmenším JPG?",
-      "a": "Ulož ho znovu jako JPEG s nižší kvalitou: dialog Kvalita zobrazuje velikost souboru při posouvání posuvníku. Obrázek › Velikost obrázku… ho zmenší v pixelech."
+      "a": "Uložte ho znovu jako JPEG s nižší kvalitou: dialog Kvalita zobrazuje velikost souboru při posouvání posuvníku. Obrázek › Velikost obrázku ho zmenší v pixelech."
     }
   ],
   "related": [

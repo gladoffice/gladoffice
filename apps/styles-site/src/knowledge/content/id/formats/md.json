@@ -38,7 +38,7 @@
       "h2": "Cara Kode & Teks menangani Markdown",
       "list": [
         {
-          "text": "Mewarnai sintaks Markdown dan menampilkan halaman hasil render di sampingnya, diperbarui saat kamu mengetik. Tombol **Pratinjau** menonaktifkan pratinjau."
+          "text": "Mewarnai sintaks Markdown dan menampilkan halaman hasil render di sampingnya, diperbarui saat Anda mengetik. Tombol **Pratinjau** menonaktifkan pratinjau."
         },
         {
           "text": "Merender tabel, daftar tugas, dan coretan seperti GitHub Flavored Markdown. Front matter YAML (`---`) atau TOML (`+++`) disembunyikan dari pratinjau."
@@ -53,7 +53,7 @@
           "text": "**Kerangka** mencantumkan judul dan melompat ke salah satunya. Berkas baru yang baris pertamanya judul dinamai berdasarkan judul itu, sebagai `<heading>.md`."
         },
         {
-          "text": "Mengekspor ke Word (Berkas › Ekspor sebagai Word…) dan EPUB (Berkas › Ekspor sebagai EPUB…), serta mencetak halaman hasil render melalui Berkas › Cetak."
+          "text": "Mengekspor ke Word (File › Ekspor sebagai Word…) dan EPUB (File › Ekspor sebagai EPUB…), serta mencetak halaman hasil render melalui File › Cetak…."
         }
       ]
     },
@@ -82,7 +82,7 @@
     },
     {
       "app": "doc",
-      "text": "Melalui Berkas › Buka dengan › Dokumen: mengedit berkas sebagai dokumen berformat dan menyimpannya kembali sebagai Markdown."
+      "text": "Melalui File › Buka dengan › Dokumen: mengedit berkas sebagai dokumen berformat dan menyimpannya kembali sebagai Markdown."
     }
   ],
   "compare": {

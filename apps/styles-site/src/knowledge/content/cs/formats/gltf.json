@@ -1,6 +1,6 @@
 {
   "title": "Soubor glTF: co je zač a jak otevřít model .gltf | GladOffice",
-  "description": "glTF je otevřený 3D formát pro web zapsaný v JSON. Zjisti, co jsou soubory .gltf a .bin, které otevřeš v prohlížeči a jak je uložit jako GLB.",
+  "description": "glTF je otevřený 3D formát pro web zapsaný v JSON. Zjistěte, co jsou soubory .gltf a .bin, které otevřete v prohlížeči a jak je uložit jako GLB.",
   "h1": "glTF",
   "name": "GL Transmission Format",
   "lead": "glTF je otevřený formát 3D modelů zobrazovaných aplikacemi a webovými stránkami. Soubor `.gltf` je podoba v JSON; jeho data často leží v souborech vedle něj.",
@@ -96,7 +96,7 @@
   "faq": [
     {
       "q": "Proč se můj soubor .gltf neotevře?",
-      "a": "Jeho geometrie je v souboru `.bin` vedle něj a aplikace otevírá vždy jen jeden soubor. Zpráva vypíše chybějící soubory. V programu, který model vytvořil, ho exportuj jako GLB nebo glTF Embedded."
+      "a": "Jeho geometrie je v souboru `.bin` vedle něj a aplikace otevírá vždy jen jeden soubor. Zpráva vypíše chybějící soubory. V programu, který model vytvořil, ho exportujte jako GLB nebo glTF Embedded."
     }
   ]
 }

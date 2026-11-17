@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Ouvrez le fichier XLSB",
-      "text": "Appuyez sur **Ouvrir Tableur** sur cette page, puis choisissez Fichier › Ouvrir… ou déposez le fichier `.xlsb` dans la fenêtre. Il s’ouvre comme nouveau classeur avec le même nom et `.xlsx`."
+      "text": "Appuyez sur **Ouvrir Feuille de calcul** sur cette page, puis choisissez Fichier › Ouvrir… ou déposez le fichier `.xlsb` dans la fenêtre. Il s’ouvre comme nouveau classeur avec le même nom et `.xlsx`."
     },
     {
       "title": "Enregistrez le XLSX",
@@ -54,7 +54,7 @@
   "faq": [
     {
       "q": "Dois-je télécharger le convertisseur de documents pour XLSB ?",
-      "a": "Non. Le lecteur XLSB fait partie du moteur de l’application Tableur : aucun téléchargement supplémentaire n’est nécessaire."
+      "a": "Non. Le lecteur XLSB fait partie du moteur de l’application Feuille de calcul : aucun téléchargement supplémentaire n’est nécessaire."
     },
     {
       "q": "Quelle taille de XLSB puis-je ouvrir ?",

@@ -41,7 +41,7 @@
           "text": "Odczytuje książkę w [aplikacji E-book](apps/ebook), także gdy XML deklaruje stronę kodową inną niż UTF-8."
         },
         {
-          "text": "Zapisuje jako EPUB, AZW3, PDF lub DOCX przez Plik › Zapisz jako, z tytułem, autorami, językiem i obrazami zapisanymi w pliku."
+          "text": "Zapisuje jako EPUB, AZW3, PDF lub DOCX przez Plik › Zapisz jako…, z tytułem, autorami, językiem i obrazami zapisanymi w pliku."
         },
         {
           "text": "Otwiera tylko pliki `.fb2`. Najpierw wypakuj `.fb2.zip` w [aplikacji Archiwum](apps/archive); zmień rozszerzenie `.fbz` na `.zip`, aby tam go otworzyć."

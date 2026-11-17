@@ -1,8 +1,8 @@
 {
   "title": "MOV kostenlos in GIF umwandeln, ohne Upload | GladOffice",
-  "description": "Erstelle aus Mac-Bildschirmaufnahmen oder iPhone-MOV ein GIF in Schleife. Markiere den Ausschnitt, speichere bis 480 px breit. Kostenlos, ohne Upload und Konto.",
+  "description": "Aus Mac-Bildschirmaufnahmen oder iPhone-MOV ein GIF in Schleife erstellen. Ausschnitt markieren, bis 480 px breit speichern. Gratis, ohne Upload oder Konto.",
   "h1": "MOV in GIF umwandeln",
-  "lead": "Wandle Bildschirmaufnahmen oder Handyclips in GIF für Tickets, Chats oder Anleitungen um.",
+  "lead": "Wandeln Sie Bildschirmaufnahmen oder Handyclips in GIF für Tickets, Chats oder Anleitungen um.",
   "app": "video",
   "why": {
     "h2": "Warum MOV in GIF umwandeln",
@@ -11,15 +11,15 @@
   "steps": [
     {
       "title": "Video öffnen",
-      "text": "Klicke hier auf **Video öffnen** und wähle `.mov`."
+      "text": "Klicken Sie hier auf **Video öffnen** und wählen Sie `.mov`."
     },
     {
       "title": "Gewünschte Sekunden markieren",
-      "text": "Klicke am Beginn der Aktion auf **Anfang festlegen**, am Ende auf **Ende festlegen**. Lasse die Momente weg, in denen du zu den Aufnahmesteuerungen greifst."
+      "text": "Klicken Sie am Beginn der Aktion auf **Anfang setzen**, am Ende auf **Ende setzen**. Lassen Sie die Momente weg, in denen Sie zu den Aufnahmesteuerungen greifen."
     },
     {
       "title": "Als GIF speichern",
-      "text": "Wähle Datei › Speichern unter, unter Dateityp **Animiertes GIF (.gif)** und den Speicherort."
+      "text": "Wählen Sie Datei › Speichern unter…, unter Dateityp **Animiertes GIF (.gif)** und den Speicherort."
     }
   ],
   "kept": [
@@ -35,7 +35,7 @@
   ],
   "changes": [
     {
-      "text": "Retina-Bildschirmaufnahmen sind breit; GIF ist höchstens 480 px breit. Aus 2880 × 1800 wird 480 × 300, sodass kleiner Text schwer lesbar wird. Nimm einen kleineren Bildschirmbereich auf, damit Text lesbar bleibt."
+      "text": "Retina-Bildschirmaufnahmen sind breit; GIF ist höchstens 480 px breit. Aus 2880 × 1800 wird 480 × 300, sodass kleiner Text schwer lesbar wird. Nehmen Sie einen kleineren Bildschirmbereich auf, damit Text lesbar bleibt."
     },
     {
       "text": "Ein Handyvideo im Hochformat 1080 × 1920 wird zu 480 × 853."
@@ -51,14 +51,14 @@
     {
       "h2": "Wenn MOV nicht öffnet",
       "paragraphs": [
-        "Die Video-App erstellt GIF aus dem, was dein Browser abspielt. iPhone-Video in H.265 (HEVC) läuft nur bei Unterstützung durch Browser und Gerät; ProRes läuft selten im Browser. Bei „Dieses Video kann in diesem Browser nicht abgespielt werden“ versuche einen anderen Browser oder stelle die iPhone-Kamera für H.264 auf Maximale Kompatibilität."
+        "Die Video-App erstellt GIF aus dem, was Ihr Browser abspielt. iPhone-Video in H.265 (HEVC) läuft nur bei Unterstützung durch Browser und Gerät; ProRes läuft selten im Browser. Bei „Dieses Video kann in diesem Browser nicht abgespielt werden“ versuchen Sie einen anderen Browser oder stellen Sie die iPhone-Kamera für H.264 auf Maximale Kompatibilität."
       ]
     }
   ],
   "faq": [
     {
       "q": "Wie lang darf GIF sein?",
-      "a": "Es gibt kein Limit, doch jede Sekunde bringt bis zu 15 Bilder. Beschränke es auf die wenigen Sekunden, die den Punkt zeigen."
+      "a": "Es gibt kein Limit, doch jede Sekunde bringt bis zu 15 Bilder. Beschränken Sie es auf die wenigen Sekunden, die den Punkt zeigen."
     },
     {
       "q": "Bleiben Mausklicks und Hervorhebungen erhalten?",

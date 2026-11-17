@@ -66,7 +66,7 @@
     },
     {
       "app": "text",
-      "text": "Por Arquivo › Abrir com › Código e texto: edita o texto bruto ao lado da prévia de tabela das primeiras 2,000 linhas (também CSV com ponto e vírgula), lê codificações antigas como Windows-1252 ou Shift-JIS e converte em JSON, YAML ou XML com Arquivo › Salvar como…. Veja [CSV para JSON](convert/csv-to-json)."
+      "text": "Por Arquivo › Abrir com › Código e texto: edita o texto bruto ao lado da prévia de tabela das primeiras 2,000 linhas (também CSV com ponto e vírgula), lê codificações antigas como Windows-1252 ou Shift-JIS e converte em JSON, YAML ou XML com Arquivo › Salvar Como…. Veja [CSV para JSON](convert/csv-to-json)."
     }
   ],
   "compare": {

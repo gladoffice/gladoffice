@@ -1,8 +1,8 @@
 {
   "title": "Export návrhu webu GladOffice do HTML a CSS | GladOffice",
-  "description": "Exportuj návrh webu či aplikace .glad do složky HTML, CSS, písem a obrázků nebo jednoho HTML. Responzivní, bez JavaScript pro rozložení. Zdarma.",
+  "description": "Exportujte návrh webu či aplikace .glad do složky HTML, CSS, písem a obrázků nebo jednoho HTML. Responzivní, bez JavaScript pro rozložení. Zdarma.",
   "h1": "Export návrhu webu do HTML",
-  "lead": "Převeď web či aplikaci navržené v GladOffice na skutečné HTML a CSS pro libovolný hosting.",
+  "lead": "Převeďte web či aplikaci navržené v GladOffice na skutečné HTML a CSS pro libovolný hosting.",
   "app": "site",
   "why": {
     "h2": "Proč exportovat návrh do HTML",
@@ -10,16 +10,16 @@
   },
   "steps": [
     {
-      "title": "Otevři návrh",
-      "text": "Stiskni **Otevřít Web a aplikace** na této stránce, zvol Soubor › Otevřít a vyber `.glad`. Zkontroluj další šířky přepínačem Počítač, Tablet a Telefon v horním panelu."
+      "title": "Otevřete návrh",
+      "text": "Stiskněte **Otevřít Web a aplikace** na této stránce, zvolte Soubor › Otevřít… a vyberte `.glad`. Zkontrolujte další šířky přepínačem Počítač, Tablet a Telefon v horním panelu."
     },
     {
-      "title": "Vyber HTML",
-      "text": "Stiskni **Exportovat** a vyber **HTML**. Zvol **Složka webu (.zip)**, výchozí pro weby a aplikace, nebo **Jeden soubor HTML**."
+      "title": "Vyberte HTML",
+      "text": "Stiskněte **Exportovat** a vyberte **HTML**. Zvolte **Složka webu (.zip)**, výchozí pro weby a aplikace, nebo **Jeden soubor HTML**."
     },
     {
-      "title": "Exportuj",
-      "text": "Stiskni **Exportovat** a vyber místo uložení. Rozbal ZIP a otevři `index.html` pro zobrazení webu."
+      "title": "Exportujte",
+      "text": "Stiskněte **Exportovat** a vyberte místo uložení. Rozbalte ZIP a otevřete `index.html` pro zobrazení webu."
     }
   ],
   "kept": [
@@ -44,10 +44,10 @@
       "text": "Stránky bez automatického rozložení se měřítkem přizpůsobují oknu pomocí CSS, nepřeskupují se. **Vytvořit responzivní stránku** je nejprve převede."
     },
     {
-      "text": "**Přesné rozložení** exportuje každou stránku pixel po pixelu místo responzivního rozložení."
+      "text": "**Přesné rozvržení** exportuje každou stránku pixel po pixelu místo responzivního rozložení."
     },
     {
-      "text": "Formuláře nemají odesílání ani validaci; připojíš je sám."
+      "text": "Formuláře nemají odesílání ani validaci; připojíte je sám."
     }
   ],
   "sections": [
@@ -60,7 +60,7 @@
     {
       "h2": "Sémantický kód s vlastní AI",
       "paragraphs": [
-        "Pokud jsi přidal poskytovatele AI, export HTML nabízí **Generovat sémantický kód**. Odešle mu popis návrhu a obrázek první stránky a výsledné HTML otevře na nové kartě Kód a text. Bez klíče se tlačítko nezobrazí."
+        "Pokud jste přidali poskytovatele AI, export HTML nabízí **Generovat sémantický kód**. Odešle mu popis návrhu a obrázek první stránky a výsledné HTML otevře na nové kartě Kód a text. Bez klíče se tlačítko nezobrazí."
       ]
     }
   ],

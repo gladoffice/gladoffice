@@ -29,7 +29,7 @@
     },
     {
       "label": "Juga dalam aplikasi lain",
-      "text": "**Edit imej** pada imej dalam aplikasi Dokumen, Hamparan, Persembahan, Reka Bentuk, Laman Web & Aplikasi dan PDF membuka editor yang sama."
+      "text": "**Sunting imej** pada imej dalam aplikasi Dokumen, Hamparan, Persembahan, Reka bentuk, Laman Web & Apl dan PDF membuka editor yang sama."
     }
   ],
   "features": [
@@ -46,27 +46,27 @@
     {
       "glyph": "brush",
       "title": "Berus dan alat cat",
-      "text": "Berus, pemadam, comot, baldi cat, kecerunan, bentuk, kabur, tajamkan, cerahkan dan gelapkan. Tekanan pen mengubah saiz berus."
+      "text": "Berus, Pemadam, Calit, Baldi cat, Kecerunan, Bentuk, Kaburkan, Tajamkan, Cerahkan dan Gelapkan. Tekanan pen mengubah saiz berus."
     },
     {
       "glyph": "bandage",
       "title": "Retus dan buang objek",
-      "text": "Cop klon, berus pemulihan, berus pemulihan tompok, Tampal dan Isian peka kandungan. Lukis mengelilingi sesuatu dan kawasan itu diisi daripada bahagian imej yang lain."
+      "text": "Setem klon, Berus penyembuh, Berus penyembuh bintik, Tampalan dan Isian sedar kandungan. Lukis mengelilingi sesuatu dan kawasan itu diisi daripada bahagian imej yang lain."
     },
     {
       "glyph": "crop",
       "title": "Pangkas, transformasi dan herot",
-      "text": "Pangkas kepada nisbah bidang bebas atau tetap dan luruskan sehingga 45°. Balikkan, putar 90°, skalakan atau seret empat penjuru untuk mengubah perspektif. Herotan jejaring melenturkan imej dengan grid titik, manakala Penapis › Cairkan menolak, memutar, mengecutkan dan mengembungkannya."
+      "text": "Pangkas kepada nisbah bidang bebas atau tetap dan luruskan sehingga 45°. Balikkan, putar 90°, skalakan atau seret empat penjuru untuk mengubah perspektif. Herotan jejaring melenturkan imej dengan grid titik, manakala Penapis › Cecairkan menolak, memutar, mengecutkan dan mengembungkannya."
     },
     {
       "glyph": "sliders-horizontal",
       "title": "Pelarasan warna",
-      "text": "Menu Imej mempunyai Kecerahan/Kontras, Rona/Ketepuan, Lengkung, Aras, Keseimbangan warna, Hitam putih, Ambang, Peta kecerunan, Songsangkan warna dan Nyahtepu, dengan pratonton langsung. Kebanyakannya juga berfungsi sebagai lapisan pelarasan yang boleh diubah kemudian. Menu Penapis menambah Kabur Gaussian, Topeng nyahkabur, Tambah hingar, Kurangkan hingar dan Pikselkan."
+      "text": "Menu Imej mempunyai Kecerahan/Kontras, Rona/Ketepuan, Lengkung, Aras, Imbangan warna, Hitam putih, Ambang, Peta kecerunan, Songsangkan warna dan Nyahtepu, dengan pratonton langsung. Kebanyakannya juga berfungsi sebagai lapisan pelarasan yang boleh diubah kemudian. Menu Penapis menambah Kabur Gaussian, Topeng nyahtajam, Tambah hingar, Kurangkan hingar dan Pikselkan."
     },
     {
       "glyph": "scissors",
-      "title": "Buang latar belakang",
-      "text": "Imej › Buang latar belakang memisahkan subjek pada peranti anda. Warna mengekalkan resolusi penuh."
+      "title": "Alih keluar latar belakang",
+      "text": "Imej › Alih keluar latar belakang memisahkan subjek pada peranti anda. Warna mengekalkan resolusi penuh."
     },
     {
       "glyph": "type",
@@ -81,7 +81,7 @@
     {
       "glyph": "images",
       "title": "Pustaka imej",
-      "text": "Fail › Buka daripada pustaka imej mencari pustaka imej GladOffice mengikut subjek, gaya atau warna dan membuka imej dalam tab baharu. Imej › Sisipkan daripada pustaka imej menambah imej sebagai lapisan baharu."
+      "text": "Fail › Buka daripada pustaka imej mencari pustaka imej GladOffice mengikut subjek, gaya atau warna dan membuka imej dalam tab baharu. Imej › Sisip daripada pustaka imej menambah imej sebagai lapisan baharu."
     },
     {
       "glyph": "history",
@@ -91,7 +91,7 @@
     {
       "glyph": "maximize-2",
       "title": "Saiz dan kualiti imej",
-      "text": "Imej › Saiz imej… menetapkan lebar dan tinggi dalam piksel atau peratus, dengan Kekalkan perkadaran, dan mengubah saiz setiap lapisan dalam satu langkah."
+      "text": "Imej › Saiz gambar… menetapkan lebar dan tinggi dalam piksel atau peratus, dengan Kekalkan kadar, dan mengubah saiz setiap lapisan dalam satu langkah."
     }
   ],
   "sections": [
@@ -111,7 +111,7 @@
           "text": "Setiap format kecuali [PSD](formats/psd) menyimpan imej seperti yang anda lihat, dengan lapisan diratakan."
         },
         {
-          "text": "[GIF](formats/gif) menukar setiap lapisan yang kelihatan kepada bingkai animasi berulang, dari bawah ke atas, berselang 100 ms. Fail › Eksport bingkai… menyimpan setiap lapisan sebagai PNG dalam satu ZIP."
+          "text": "[GIF](formats/gif) menukar setiap lapisan yang kelihatan kepada bingkai animasi berulang, dari bawah ke atas, berselang 100 ms. Fail › Eksport lapisan sebagai imej… menyimpan setiap lapisan sebagai PNG dalam satu ZIP."
         },
         {
           "text": "[TIFF](formats/tiff) ditulis tanpa mampatan, jadi failnya besar."

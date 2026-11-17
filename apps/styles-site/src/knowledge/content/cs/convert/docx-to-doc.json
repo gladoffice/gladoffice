@@ -1,8 +1,8 @@
 {
   "title": "DOCX na DOC zdarma pro Word 97–2003 | GladOffice",
-  "description": "Ulož Word DOCX do starého formátu Word 97–2003 .doc pro starší Word a systémy přijímající jen DOC. Zdarma v prohlížeči, bez nahrávání.",
+  "description": "Uložte Word DOCX do starého formátu Word 97–2003 .doc pro starší Word a systémy přijímající jen DOC. Zdarma v prohlížeči, bez nahrávání.",
   "h1": "Převod DOCX na DOC",
-  "lead": "Ulož dokument do binárního formátu Word 97 až 2003. LibreOffice sestavený pro WebAssembly zapíše DOC uvnitř prohlížeče.",
+  "lead": "Uložte dokument do binárního formátu Word 97 až 2003. LibreOffice sestavený pro WebAssembly zapíše DOC uvnitř prohlížeče.",
   "app": "doc",
   "why": {
     "h2": "Proč převádět DOCX na DOC",
@@ -10,15 +10,15 @@
   },
   "steps": [
     {
-      "title": "Otevři DOCX",
-      "text": "Stiskni **Otevřít Dokument** na této stránce a otevři `.docx` přes Soubor › Otevřít… nebo přetažením do okna."
+      "title": "Otevřete DOCX",
+      "text": "Stiskněte **Otevřít Dokument** na této stránce a otevřete `.docx` přes Soubor › Otevřít… nebo přetažením do okna."
     },
     {
-      "title": "Ulož jako Dokument Word 97–2003",
-      "text": "Zvol Soubor › Uložit jako…. V **Uložit jako typ** vyber Dokument Word 97–2003 (.doc). Dialog uvádí, že tento formát zapisuje konvertor dokumentů."
+      "title": "Uložte jako Dokument Word 97–2003",
+      "text": "Zvolte Soubor › Uložit jako…. V **Uložit jako typ** vyberte Dokument Wordu 97–2003 (.doc). Dialog uvádí, že tento formát zapisuje konvertor dokumentů."
     },
     {
-      "title": "Vyber místo uložení",
+      "title": "Vyberte místo uložení",
       "text": "Poprvé konvertor stáhne asi 35 MB a ukáže průběh. Karta potom upravuje `.doc` a Uložit dál zapisuje DOC."
     }
   ],

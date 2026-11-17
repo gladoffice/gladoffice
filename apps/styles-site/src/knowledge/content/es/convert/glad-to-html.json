@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Abre tu diseño",
-      "text": "Pulsa **Abrir Sitio web y aplicación** en esta página, elige Archivo › Abrir y selecciona el archivo `.glad`. Compruébalo con otros anchos mediante Escritorio, Tableta y Teléfono en la barra superior."
+      "text": "Pulsa **Abrir Sitio web y aplicación** en esta página, elige Archivo › Abrir… y selecciona el archivo `.glad`. Compruébalo con otros anchos mediante Escritorio, Tableta y Teléfono en la barra superior."
     },
     {
       "title": "Elige HTML",
-      "text": "Pulsa **Exportar** y selecciona **HTML**. Elige **Carpeta de sitio web (.zip)**, la opción predeterminada para sitios y aplicaciones, o **Archivo HTML único**."
+      "text": "Pulsa **Exportar** y selecciona **HTML**. Elige **Carpeta del sitio web (.zip)**, la opción predeterminada para sitios y aplicaciones, o **Archivo HTML único**."
     },
     {
       "title": "Exporta",
@@ -41,7 +41,7 @@
   ],
   "changes": [
     {
-      "text": "Las páginas sin diseño automático se escalan a la ventana con CSS, no se redistribuyen. **Hacer página adaptable** las convierte primero."
+      "text": "Las páginas sin diseño automático se escalan a la ventana con CSS, no se redistribuyen. **Hacer adaptable la página** las convierte primero."
     },
     {
       "text": "**Diseño exacto** exporta cada página píxel por píxel en lugar de hacerla adaptable."

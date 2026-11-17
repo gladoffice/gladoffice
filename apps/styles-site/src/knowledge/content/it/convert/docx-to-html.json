@@ -15,7 +15,7 @@
     },
     {
       "title": "Scegli l'esportazione HTML",
-      "text": "Scegli File › Esporta › **HTML (file singolo)** per un unico file `.html` oppure **HTML (cartella sito web .zip)** per uno ZIP con `index.html`, fogli di stile, immagini e font in cartelle."
+      "text": "Scegli File › Esporta › **HTML (file unico)** per un unico file `.html` oppure **HTML (cartella del sito web .zip)** per uno ZIP con `index.html`, fogli di stile, immagini e font in cartelle."
     },
     {
       "title": "Salva il file",
@@ -54,14 +54,14 @@
     {
       "h2": "HTML pulito da modificare",
       "paragraphs": [
-        "L'esportazione mantiene l'aspetto del documento. Se vuoi HTML semplice e semantico da incollare in un generatore di siti o modificare a mano, scegli invece File › Salva con nome… › Pagina web (.html). Quella pagina conserva solo testo e struttura di base."
+        "L'esportazione mantiene l'aspetto del documento. Se vuoi HTML semplice e semantico da incollare in un generatore di siti o modificare a mano, scegli invece File › Salva con nome… › Pagina Web (.html). Quella pagina conserva solo testo e struttura di base."
       ]
     }
   ],
   "faq": [
     {
       "q": "Quale esportazione HTML scegliere?",
-      "a": "Scegli **HTML (file singolo)** per inviare o caricare un unico file. Scegli **HTML (cartella sito web .zip)** per pubblicare la pagina su un server web, dove il browser può memorizzare fogli di stile e immagini nella cache."
+      "a": "Scegli **HTML (file unico)** per inviare o caricare un unico file. Scegli **HTML (cartella del sito web .zip)** per pubblicare la pagina su un server web, dove il browser può memorizzare fogli di stile e immagini nella cache."
     }
   ],
   "related": [

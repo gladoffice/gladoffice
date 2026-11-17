@@ -15,7 +15,7 @@
     },
     {
       "title": "Thiết lập trang",
-      "text": "Trên thẻ Bố trí trang, kiểm tra Hướng, Kích thước, Lề, Vùng in và Co giãn vừa trang. Thiết lập trang riêng của sổ làm việc được dùng nguyên trạng."
+      "text": "Trên thẻ Bố cục trang, kiểm tra Hướng giấy, Khổ giấy, Căn lề, Vùng in và Thu phóng cho vừa. Thiết lập trang riêng của sổ làm việc được dùng nguyên trạng."
     },
     {
       "title": "Xuất PDF",
@@ -61,18 +61,18 @@
       "h2": "Cách chia trang",
       "paragraphs": [
         "Hàng không bao giờ bị chia qua các trang. Cột không vừa chiều ngang trang chuyển sang các trang tiếp theo, theo chiều dọc trước rồi ngang, như Excel in mặc định. Mỗi vùng in bắt đầu một trang mới.",
-        "Để trang tính rộng vừa ít trang hơn, đặt Bố trí trang › Co giãn vừa trang › Chiều rộng thành 1 trang, hoặc đổi Hướng sang Ngang."
+        "Để trang tính rộng vừa ít trang hơn, đặt Bố cục trang › Thu phóng cho vừa › Chiều rộng thành 1 trang, hoặc đổi Hướng giấy sang Ngang."
       ]
     }
   ],
   "faq": [
     {
       "q": "Làm sao đưa mọi trang tính của sổ vào một PDF?",
-      "a": "Xuất từng trang tính bằng Tệp › Xuất PDF…, rồi nối tệp bằng Kết hợp tệp trong [ứng dụng PDF](apps/pdf). Ứng dụng PDF cũng nhận trực tiếp tệp `.xlsx` và chuyển đổi theo cùng cách."
+      "a": "Xuất từng trang tính bằng Tệp › Xuất PDF…, rồi nối tệp bằng Gộp tệp trong [ứng dụng PDF](apps/pdf). Ứng dụng PDF cũng nhận trực tiếp tệp `.xlsx` và chuyển đổi theo cùng cách."
     },
     {
       "q": "PDF dùng khổ giấy nào?",
-      "a": "Khổ đã đặt trong sổ làm việc. Sổ không có khổ giấy dùng A4 dọc ở 100 %. Đổi bằng Bố trí trang › Kích thước."
+      "a": "Khổ đã đặt trong sổ làm việc. Sổ không có khổ giấy dùng A4 dọc ở 100 %. Đổi bằng Bố cục trang › Khổ giấy."
     }
   ],
   "related": [

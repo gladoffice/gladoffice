@@ -1,8 +1,8 @@
 {
   "title": "PowerPoint kostenlos in animiertes GIF umwandeln | GladOffice",
-  "description": "Wandle PPTX-Folien im Browser in ein GIF mit Endlosschleife, Animationen und Übergängen um. Wähle Größe und Bildrate. Kostenlos, ohne Upload oder Konto.",
+  "description": "PPTX-Folien im Browser in ein GIF mit Endlosschleife, Animationen und Übergängen umwandeln. Größe und Bildrate wählen. Kostenlos, ohne Upload oder Konto.",
   "h1": "PowerPoint in ein animiertes GIF umwandeln",
-  "lead": "Erstelle ein GIF deiner Folien in Endlosschleife, das überall abgespielt wird, wo Bilder möglich sind, mit den Animationen der Folien.",
+  "lead": "Erstellen Sie ein GIF Ihrer Folien in Endlosschleife, das überall abgespielt wird, wo Bilder möglich sind, mit den Animationen der Folien.",
   "app": "slides",
   "why": {
     "h2": "Warum aus Folien ein GIF erstellen?",
@@ -10,16 +10,16 @@
   },
   "steps": [
     {
-      "title": "Deine Präsentation öffnen",
-      "text": "Drücke auf dieser Seite **Präsentation öffnen**, wähle Datei › Öffnen und die Präsentation. Gehe für ein kurzes GIF zu einer Folie oder blende nicht benötigte Folien aus."
+      "title": "Ihre Präsentation öffnen",
+      "text": "Drücken Sie auf dieser Seite **Präsentation öffnen**, wählen Sie Datei › Öffnen… und die Präsentation. Gehen Sie für ein kurzes GIF zu einer Folie oder blenden Sie nicht benötigte Folien aus."
     },
     {
       "title": "Animiertes GIF wählen",
-      "text": "Wähle Datei › Design exportieren und **Animiertes GIF**. Wähle eine Auflösung von 360, 480 oder 720, 10 oder 15 Bilder/s, die Sekunden pro Folie und Seiten."
+      "text": "Wählen Sie Datei › Design exportieren und **Animiertes GIF**. Wählen Sie eine Auflösung von 360, 480 oder 720, 10 oder 15 Bilder/s, die Sekunden pro Folie und Seiten."
     },
     {
       "title": "Exportieren",
-      "text": "Drücke **Exportieren** und wähle den Speicherort für die `.gif`."
+      "text": "Drücken Sie **Exportieren** und wählen Sie den Speicherort für die `.gif`."
     }
   ],
   "kept": [
@@ -56,7 +56,7 @@
   "faq": [
     {
       "q": "Wie halte ich das GIF klein?",
-      "a": "Verwende 360 oder 480 und 10 Bilder/s, exportiere nur die benötigten Folien und halte die Sekunden pro Folie kurz."
+      "a": "Verwenden Sie 360 oder 480 und 10 Bilder/s, exportieren Sie nur die benötigten Folien und halten Sie die Sekunden pro Folie kurz."
     }
   ]
 }

@@ -19,7 +19,7 @@
     },
     {
       "title": "Salva come PSD",
-      "text": "Scegli File › Salva con nome…, seleziona **Immagine Photoshop con livelli (.psd)** in **Tipo file** e scegli dove salvarlo."
+      "text": "Scegli File › Salva con nome…, seleziona **Immagine Photoshop con livelli (.psd)** in **Tipo di file** e scegli dove salvarlo."
     }
   ],
   "kept": [
@@ -65,7 +65,7 @@
   "faq": [
     {
       "q": "L'app Immagine separa l'immagine in livelli?",
-      "a": "No. Un PNG piatto resta un livello. Puoi copiare una parte selezionata su un livello distinto con **Crea livello copiato** prima di salvare."
+      "a": "No. Un PNG piatto resta un livello. Puoi copiare una parte selezionata su un livello distinto con **Livello tramite copia** prima di salvare."
     }
   ]
 }

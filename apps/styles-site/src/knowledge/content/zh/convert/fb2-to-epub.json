@@ -2,20 +2,20 @@
   "title": "免费在浏览器中将FB2转为EPUB，无需上传 | GladOffice",
   "description": "在本机将FictionBook（FB2）电子书转换为EPUB。各节变为章节，保留注释和图像，支持西里尔字符编码页。免费。",
   "h1": "FB2转EPUB",
-  "lead": "将FictionBook文件转换为Apple Books、Kobo和大多数阅读App都能打开的EPUB。",
+  "lead": "将FictionBook文件转换为Apple Books、Kobo和大多数阅读应用都能打开的EPUB。",
   "app": "ebook",
   "why": {
     "h2": "为什么将FB2转为EPUB",
-    "text": "FB2常用于俄语和东欧电子书，但其他地区的许多阅读器和App无法打开。EPUB则是几乎所有阅读器都支持的标准。"
+    "text": "FB2常用于俄语和东欧电子书，但其他地区的许多阅读器和应用无法打开。EPUB则是几乎所有阅读器都支持的标准。"
   },
   "steps": [
     {
       "title": "选择FB2文件",
-      "text": "点击本页的**打开电子书**，选择`.fb2`文件，或将它拖放到GladOffice窗口中。`.fb2.zip`需要先解压，可使用[压缩包App](apps/archive)。"
+      "text": "点击本页的**打开电子书**，选择`.fb2`文件，或将它拖放到GladOffice窗口中。`.fb2.zip`需要先解压，可使用[压缩包应用](apps/archive)。"
     },
     {
       "title": "另存为EPUB",
-      "text": "选择文件 › 另存为，然后选择**EPUB电子书（.epub）**。"
+      "text": "选择文件 › 另存为，然后选择**EPUB电子书(.epub)**。"
     },
     {
       "title": "选择保存位置",
@@ -57,7 +57,7 @@
     },
     {
       "q": "能打开.fbz或.fb2.zip文件吗？",
-      "a": "不能直接打开。请在[压缩包App](apps/archive)中打开`.fb2.zip`，双击其中的`.fb2`，它会在电子书App中打开，随后可保存为EPUB。`.fbz`也是ZIP，但GladOffice不支持该扩展名，请先将副本扩展名改为`.zip`。"
+      "a": "不能直接打开。请在[压缩包应用](apps/archive)中打开`.fb2.zip`，双击其中的`.fb2`，它会在电子书应用中打开，随后可保存为EPUB。`.fbz`也是ZIP，但GladOffice不支持该扩展名，请先将副本扩展名改为`.zip`。"
     }
   ],
   "related": [

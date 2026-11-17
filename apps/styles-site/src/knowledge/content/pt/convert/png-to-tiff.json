@@ -15,7 +15,7 @@
     },
     {
       "title": "Salve como TIFF",
-      "text": "Escolha Arquivo › Salvar como…, selecione **Imagem TIFF (.tif)** em **Tipo** e escolha onde salvar. O módulo TIFF carrega na primeira vez."
+      "text": "Escolha Arquivo › Salvar Como…, selecione **Imagem TIFF (.tif)** em **Salvar como tipo** e escolha onde salvar. O módulo TIFF carrega na primeira vez."
     }
   ],
   "kept": [

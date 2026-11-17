@@ -41,7 +41,7 @@
     {
       "h2": "Formatos que são ZIP internamente",
       "paragraphs": [
-        "Muitos formatos são pacotes ZIP com conjunto fixo de arquivos: Word, Excel e PowerPoint (`.docx`, `.xlsx`, `.pptx`), OpenDocument, livros EPUB e quadrinhos CBZ. O GladOffice escolhe o app pela extensão, então `.docx` abre no [app Documento](apps/doc), `.epub` ou `.cbz` no [app E-book](apps/ebook), e só `.zip` no [app Arquivos compactados](apps/archive)."
+        "Muitos formatos são pacotes ZIP com conjunto fixo de arquivos: Word, Excel e PowerPoint (`.docx`, `.xlsx`, `.pptx`), OpenDocument, livros EPUB e quadrinhos CBZ. O GladOffice escolhe o app pela extensão, então `.docx` abre no [app Documento](apps/doc), `.epub` ou `.cbz` no [app E-book](apps/ebook), e só `.zip` no [app Arquivo compactado](apps/archive)."
       ]
     },
     {
@@ -64,7 +64,7 @@
     {
       "h2": "Bombas ZIP e como o GladOffice se protege",
       "paragraphs": [
-        "Uma bomba ZIP é um pequeno pacote que se expande em enorme quantidade de dados. No app Arquivos compactados, um arquivo que ultrapassaria 500 MB descompactado ou levaria o total além de 2 GB é listado, mas nunca descompactado, e cada arquivo é expandido em um buffer do tamanho declarado pelo pacote.",
+        "Uma bomba ZIP é um pequeno pacote que se expande em enorme quantidade de dados. No app Arquivo compactado, um arquivo que ultrapassaria 500 MB descompactado ou levaria o total além de 2 GB é listado, mas nunca descompactado, e cada arquivo é expandido em um buffer do tamanho declarado pelo pacote.",
         "Arquivos Word e PowerPoint também são ZIP. Os apps Documento e Apresentação verificam antes de ler: no máximo 10,000 partes, 512 MB por parte e 1.5 GB no total; uma parte que se expande além do declarado é interrompida um byte após o limite declarado."
       ]
     }
@@ -88,7 +88,7 @@
         "cells": [
           "Cada arquivo separado, geralmente Deflate",
           "Vários arquivos e pastas",
-          "Abre no app Arquivos compactados"
+          "Abre no app Arquivo compactado"
         ]
       },
       {

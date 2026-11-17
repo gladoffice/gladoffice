@@ -1,21 +1,21 @@
 {
   "title": "ICO kostenlos in PNG umwandeln, ohne Upload | GladOffice",
-  "description": "Wandle Windows-Symbole und Favicons (ICO) auf deinem Gerät in transparentes PNG um. Kostenlos, ohne Upload und Konto. Bildgröße, Schritte und Antworten.",
+  "description": "Wandeln Sie Windows-Symbole und Favicons (ICO) lokal in transparentes PNG um. Gratis, ohne Upload oder Konto. Bildgröße, Schritte und Antworten.",
   "h1": "ICO in PNG umwandeln",
-  "lead": "Gewinne ein PNG aus einem Windows-Symbol oder Website-Favicon. Die Bild-App öffnet `.ico` und speichert es mit Transparenz als PNG.",
+  "lead": "Gewinnen Sie ein PNG aus einem Windows-Symbol oder Website-Favicon. Die Bild-App öffnet `.ico` und speichert es mit Transparenz als PNG.",
   "app": "image",
   "why": {
     "h2": "Warum ICO in PNG umwandeln",
-    "text": "ICO enthält ein oder mehrere kleine Symbolbilder für Windows und Website-Favicons. Die meisten Bildprogramme, Dokumenteditoren und Websites verwenden stattdessen PNG. Du brauchst es, um das Symbol in Dokumenten oder Designs wiederzuverwenden."
+    "text": "ICO enthält ein oder mehrere kleine Symbolbilder für Windows und Website-Favicons. Die meisten Bildprogramme, Dokumenteditoren und Websites verwenden stattdessen PNG. Sie brauchen es, um das Symbol in Dokumenten oder Designs wiederzuverwenden."
   },
   "steps": [
     {
       "title": "Symbol öffnen",
-      "text": "Klicke hier auf **Bild öffnen**, wähle Datei › Öffnen… und die `.ico`-Datei."
+      "text": "Klicken Sie hier auf **Bild öffnen**, wählen Sie Datei › Öffnen… und die `.ico`-Datei."
     },
     {
       "title": "Speichern",
-      "text": "Wähle Datei › Speichern unter…, unter **Dateityp** **PNG-Bild (.png)** und den Speicherort. Datei › Speichern würde erneut ICO schreiben."
+      "text": "Wählen Sie Datei › Speichern unter…, unter **Dateityp** **PNG-Bild (.png)** und den Speicherort. Datei › Speichern würde erneut ICO schreiben."
     }
   ],
   "kept": [
@@ -31,10 +31,10 @@
   ],
   "changes": [
     {
-      "text": "PNG enthält ein Bild. Bei ICO mit mehreren Größen, etwa 16, 32 und 256 Pixeln, erhältst du nur das vom Browser ausgewählte Bild."
+      "text": "PNG enthält ein Bild. Bei ICO mit mehreren Größen, etwa 16, 32 und 256 Pixeln, erhalten Sie nur das vom Browser ausgewählte Bild."
     },
     {
-      "text": "Zum späteren Erstellen eines ICO schreibt Speichern unter **Windows-Symbol (.ico)** das Bild mit 16, 32, 48 und 256 px. Ein kleines Symbol wird für größere Varianten vergrößert."
+      "text": "Zum späteren Erstellen eines ICO schreibt Speichern unter… **Windows-Symbol (.ico)** das Bild mit 16, 32, 48 und 256 px. Ein kleines Symbol wird für größere Varianten vergrößert."
     }
   ],
   "sections": [

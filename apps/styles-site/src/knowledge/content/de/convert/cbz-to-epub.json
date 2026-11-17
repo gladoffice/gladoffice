@@ -1,8 +1,8 @@
 {
   "title": "CBZ kostenlos in EPUB mit festem Layout umwandeln | GladOffice",
-  "description": "Wandle CBZ-Comics im Browser in EPUB mit festem Layout um: eine Seite pro Bild, unveränderte Bilder, erste Seite als Cover. Kostenlos, ohne Upload und Konto.",
+  "description": "Wandeln Sie CBZ-Comics im Browser in EPUB mit festem Layout um: eine Seite pro Bild, unveränderte Bilder, erste Seite als Cover. Gratis, ohne Upload oder Konto.",
   "h1": "CBZ in EPUB umwandeln",
-  "lead": "Wandle einen CBZ-Comic in EPUB mit festem Layout für E-Reader und Apps um, die EPUB, aber nicht CBZ lesen. Jedes Bild wird zu einer Seite.",
+  "lead": "Wandeln Sie einen CBZ-Comic in EPUB mit festem Layout für E-Reader und Apps um, die EPUB, aber nicht CBZ lesen. Jedes Bild wird zu einer Seite.",
   "app": "ebook",
   "why": {
     "h2": "Warum CBZ in EPUB umwandeln",
@@ -11,15 +11,15 @@
   "steps": [
     {
       "title": "CBZ auswählen",
-      "text": "Klicke hier auf **E-Book öffnen** und wähle die `.cbz`-Datei aus, oder ziehe sie auf das GladOffice-Fenster."
+      "text": "Klicken Sie hier auf **E-Book öffnen** und wählen Sie die `.cbz`-Datei aus, oder ziehen Sie sie auf das GladOffice-Fenster."
     },
     {
       "title": "Als EPUB speichern",
-      "text": "Wähle Datei › Speichern unter und **EPUB-E-Book (.epub)**."
+      "text": "Wählen Sie Datei › Speichern unter… und **EPUB-E-Book (.epub)**."
     },
     {
       "title": "Speicherort wählen",
-      "text": "Speichere die EPUB-Datei."
+      "text": "Speichern Sie die EPUB-Datei."
     }
   ],
   "kept": [

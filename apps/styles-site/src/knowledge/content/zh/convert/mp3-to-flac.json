@@ -1,6 +1,6 @@
 {
   "title": "免费在浏览器中将MP3转为FLAC，无需上传 | GladOffice",
-  "description": "在本机将MP3转换为FLAC。免费，无需上传或账号。了解由MP3生成的FLAC能做什么、不能做什么，以及何时适合转换。",
+  "description": "在本机将MP3转换为FLAC。免费，无需上传或注册账号。了解由MP3生成的FLAC能做什么、不能做什么，以及何时适合转换。",
   "h1": "MP3转FLAC",
   "lead": "为MP3创建FLAC副本，供只接受FLAC的程序或音乐库使用。",
   "app": "audio",
@@ -15,7 +15,7 @@
     },
     {
       "title": "另存为FLAC",
-      "text": "选择文件 › 另存为，在保存类型中选择**FLAC音频，16位（.flac）**，然后保存。"
+      "text": "选择文件 › 另存为，在保存类型中选择**FLAC音频，16位(.flac)**，然后保存。"
     }
   ],
   "kept": [

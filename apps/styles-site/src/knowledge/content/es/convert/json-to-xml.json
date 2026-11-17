@@ -15,7 +15,7 @@
     },
     {
       "title": "Guarda como XML",
-      "text": "Elige Archivo › Guardar como… y **XML (.xml)** en la lista Tipo."
+      "text": "Elige Archivo › Guardar como… y **XML (.xml)** en la lista Guardar como tipo."
     },
     {
       "title": "Elige dónde guardarlo",
@@ -60,7 +60,7 @@
     {
       "h2": "Claves que no pueden ser nombres XML",
       "paragraphs": [
-        "Los nombres de elementos y atributos XML no pueden contener espacios, empezar por un dígito, guion o punto, ni empezar por `xml`. Una clave JSON como `first name` o `2024` no puede ser un elemento, así que no se guarda nada y la línea de estado muestra, por ejemplo, `No se ha guardado como XML: “first name” no puede ser un nombre XML.` Cambia antes esos nombres de clave en el JSON."
+        "Los nombres de elementos y atributos XML no pueden contener espacios, empezar por un dígito, guion o punto, ni empezar por `xml`. Una clave JSON como `first name` o `2024` no puede ser un elemento, así que no se guarda nada y la línea de estado muestra, por ejemplo, `No se guardó como XML: «first name» no puede ser un nombre XML.` Cambia antes esos nombres de clave en el JSON."
       ]
     }
   ],

@@ -1,8 +1,8 @@
 {
-  "title": "Editor SVG Vektor: gambar dan animasi vektor | GladOffice",
+  "title": "Editor Vektor SVG: gambar dan animasi vektor | GladOffice",
   "description": "Gambar bentuk dan jalur vektor, animasikan dengan linimasa keyframe, atur kerangka tokoh, dan ekspor SVG, PNG, Lottie, MP4, atau GIF di browser.",
   "h1": "Gambar dan animasikan grafik SVG di browser",
-  "lead": "Menggambar dengan bentuk, jalur, dan teks, lalu animasikan pada linimasa. Berkas tersimpan berupa `.svg` biasa yang dapat ditampilkan dan diputar setiap browser; editor SVG Vektor membukanya kembali beserta keyframe-nya.",
+  "lead": "Gambar dengan bentuk, jalur, dan teks, lalu animasikan pada linimasa. Berkas tersimpan berupa `.svg` biasa yang dapat ditampilkan dan diputar setiap browser; editor Vektor SVG membukanya kembali beserta keyframe-nya.",
   "fan": [
     "png",
     "gif",
@@ -13,11 +13,11 @@
   "glance": [
     {
       "label": "Mode",
-      "text": "**Desain** untuk gambar, **Animasikan** untuk linimasa"
+      "text": "**Desain** untuk gambar, **Animasi** untuk linimasa"
     },
     {
       "label": "Gambar baru",
-      "text": "Artboard putih 800 × 600, atau salah satu dari sekitar 40 contoh di Berkas › Baru dari templat"
+      "text": "Artboard putih 800 × 600, atau salah satu dari sekitar 40 contoh di File › Baru dari template"
     },
     {
       "label": "Mengekspor",
@@ -33,17 +33,17 @@
     {
       "glyph": "squares-unite",
       "title": "Gabungkan bentuk",
-      "text": "Satukan, Kurangi, Irisan, dan Kecualikan mengubah dua atau lebih bentuk menjadi satu jalur, melalui menu Edit atau tombol di samping Ratakan."
+      "text": "Gabungkan, Kurangi, Irisan, dan Kecualikan mengubah dua atau lebih bentuk menjadi satu jalur, melalui menu Edit atau tombol di samping Ratakan."
     },
     {
       "glyph": "magnet",
       "title": "Penempelan dan panduan",
-      "text": "Saat memindahkan atau mengubah ukuran, tepi dan pusat menempel ke bentuk lain serta artboard, dengan garis panduan. Tahan Ctrl (⌘ di Mac) untuk menempatkan secara bebas. Tampilan › Tempel menonaktifkannya."
+      "text": "Saat memindahkan atau mengubah ukuran, tepi dan pusat menempel ke bentuk lain serta artboard, dengan garis panduan. Tahan Ctrl (⌘ di Mac) untuk menempatkan secara bebas. Tampilan › Penempelan menonaktifkannya."
     },
     {
       "glyph": "clock",
       "title": "Animasi keyframe",
-      "text": "Dalam Animasikan, perubahan pada kepala putar menulis keyframe. Posisi, rotasi, skala, opasitas, warna isian dan goresan, lebar goresan, penggambaran garis, serta bentuk jalur itu sendiri dapat bergerak, masing-masing dengan easing sendiri."
+      "text": "Dalam Animasi, perubahan pada kepala putar menulis keyframe. Posisi, rotasi, skala, opasitas, warna isian dan goresan, lebar goresan, penggambaran garis, serta bentuk jalur itu sendiri dapat bergerak, masing-masing dengan easing sendiri."
     },
     {
       "glyph": "bone",
@@ -53,17 +53,17 @@
     {
       "glyph": "repeat",
       "title": "Ulangi atau putar sekali",
-      "text": "Pengaturan **Ulangi** menentukan apakah animasi berkas tersimpan berulang terus atau diputar sekali lalu berhenti pada bingkai terakhir."
+      "text": "Pengaturan **Animasi berulang** menentukan apakah animasi berkas tersimpan berulang terus atau diputar sekali lalu berhenti pada bingkai terakhir."
     },
     {
       "glyph": "file-json",
       "title": "Impor dan ekspor Lottie",
-      "text": "Ekspor Lottie JSON atau berkas `.lottie` (dotLottie) untuk aplikasi dan situs web, serta impor animasi Lottie melalui Berkas › Impor Lottie…."
+      "text": "Ekspor Lottie JSON atau berkas `.lottie` (dotLottie) untuk aplikasi dan situs web, serta impor animasi Lottie melalui File › Impor Lottie…."
     },
     {
       "glyph": "film",
       "title": "Video dan GIF",
-      "text": "Animasi diekspor sebagai video MP4 atau WebM, GIF animasi, atau ZIP bingkai PNG, digambar bingkai demi bingkai dari linimasa yang sama dengan yang kamu lihat."
+      "text": "Animasi diekspor sebagai video MP4 atau WebM, GIF animasi, atau ZIP bingkai PNG, digambar bingkai demi bingkai dari linimasa yang sama dengan yang Anda lihat."
     },
     {
       "glyph": "type",
@@ -73,7 +73,7 @@
     {
       "glyph": "image-plus",
       "title": "Tempatkan gambar",
-      "text": "Berkas › Tempatkan gambar…, menjatuhkan gambar, atau menempelkannya menambahkan PNG, JPEG, WebP, GIF, atau SVG. Gambar disimpan di dalam gambar kerja, sehingga tetap berupa satu berkas."
+      "text": "File › Sisipkan gambar…, menjatuhkan gambar, atau menempelkannya menambahkan PNG, JPEG, WebP, GIF, atau SVG. Gambar disimpan di dalam gambar kerja, sehingga tetap berupa satu berkas."
     }
   ],
   "sections": [
@@ -81,13 +81,13 @@
       "h2": "Menyimpan dan mengekspor",
       "paragraphs": [
         "Simpan menulis `.svg` biasa. Animasinya berupa CSS, sehingga browser, halaman web, atau `<img>` memutarnya tanpa skrip. Model internal editor, beserta keyframe, easing, nama lapisan, dan tulang, ikut tersimpan dalam metadata berkas.",
-        "Jika program lain mengubah gambar, editor SVG Vektor mendeteksi ketidakcocokan dengan modelnya. Editor kemudian membaca gambar yang ada sekarang dan memberi tahu jika animasi linimasa harus dibuang."
+        "Jika program lain mengubah gambar, editor Vektor SVG mendeteksi ketidakcocokan dengan modelnya. Editor kemudian membaca gambar yang ada sekarang dan memberi tahu jika animasi linimasa harus dibuang."
       ]
     },
     {
       "h2": "Dengan aplikasi lain",
       "paragraphs": [
-        "Gambar SVG dapat ditempatkan dalam dokumen [Desain](apps/design) atau [Video](apps/movie) sebagai gambar, dan animasinya diputar di sana. Klik kanan, lalu pilih **Edit di editor SVG Vektor** untuk mengubahnya di tab tersendiri."
+        "Gambar SVG dapat ditempatkan dalam dokumen [Desain](apps/design) atau [Video](apps/movie) sebagai gambar, dan animasinya diputar di sana. Klik kanan, lalu pilih **Edit di editor vektor SVG** untuk mengubahnya di tab tersendiri."
       ]
     },
     {
@@ -107,12 +107,12 @@
   ],
   "faq": [
     {
-      "q": "Mengapa SVG-ku malah dibuka di Kode & Teks atau Gambar?",
-      "a": "`.svg` dibuka di aplikasi yang terakhir kamu pilih untuk SVG, dan di editor SVG Vektor pada penggunaan pertama. Berkas › Buka dengan beralih antara editor SVG Vektor, [Kode & Teks](apps/text) untuk sumber, dan [Gambar](apps/image) untuk piksel."
+      "q": "Mengapa SVG saya malah dibuka di Kode & Teks atau Gambar?",
+      "a": "`.svg` dibuka di aplikasi yang terakhir Anda pilih untuk SVG, dan di editor Vektor SVG pada penggunaan pertama. File › Buka dengan beralih antara editor Vektor SVG, [Kode & Teks](apps/text) untuk sumber, dan [Gambar](apps/image) untuk piksel."
     },
     {
       "q": "Mengapa Video dan GIF dinonaktifkan dalam Ekspor?",
-      "a": "Keduanya memerlukan gerakan. Gambar tanpa keyframe menampilkan \"Tambahkan animasi untuk mengekspor video atau GIF.\" Beralih ke Animasikan dan ubah sesuatu pada waktu lain di linimasa terlebih dahulu."
+      "a": "Keduanya memerlukan gerakan. Gambar tanpa keyframe menampilkan \"Tambahkan animasi untuk mengekspor video atau GIF.\" Beralih ke Animasi dan ubah sesuatu pada waktu lain di linimasa terlebih dahulu."
     }
   ],
   "related": [

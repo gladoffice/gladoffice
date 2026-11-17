@@ -15,7 +15,7 @@
     },
     {
       "title": "Sediakan halaman",
-      "text": "Pada tab Tataletak Halaman, semak Orientasi, Saiz, Margin, Kawasan Cetakan dan Skala untuk Muat. Persediaan halaman buku kerja sendiri digunakan seperti asal."
+      "text": "Pada tab Susun Atur Halaman, semak Orientasi, Saiz, Jidar, Kawasan Cetakan dan Skala agar Muat. Persediaan halaman buku kerja sendiri digunakan seperti asal."
     },
     {
       "title": "Eksport PDF",
@@ -61,18 +61,18 @@
       "h2": "Cara halaman dibahagikan",
       "paragraphs": [
         "Baris tidak pernah dipisahkan merentas halaman. Lajur yang tidak muat pada lebar halaman pergi ke halaman tambahan, ke bawah dahulu kemudian melintang, seperti lalai cetakan Excel. Setiap kawasan cetakan memulakan halaman baharu.",
-        "Untuk memuatkan helaian lebar pada lebih sedikit halaman, tetapkan Tataletak Halaman › Skala untuk Muat › Lebar kepada 1 halaman, atau tukar Orientasi kepada Landskap."
+        "Untuk memuatkan helaian lebar pada lebih sedikit halaman, tetapkan Susun Atur Halaman › Skala agar Muat › Lebar kepada 1 halaman, atau tukar Orientasi kepada Landskap."
       ]
     }
   ],
   "faq": [
     {
       "q": "Bagaimana memasukkan setiap helaian buku kerja ke satu PDF?",
-      "a": "Eksport setiap helaian dengan Fail › Eksport PDF…, kemudian gabungkan fail dengan Gabungkan fail dalam [aplikasi PDF](apps/pdf). Aplikasi PDF juga boleh menerima `.xlsx` terus dan menukarnya dengan cara sama."
+      "a": "Eksport setiap helaian dengan Fail › Eksport PDF…, kemudian gabungkan fail dengan Gabung fail dalam [aplikasi PDF](apps/pdf). Aplikasi PDF juga boleh menerima `.xlsx` terus dan menukarnya dengan cara sama."
     },
     {
       "q": "Apakah saiz kertas PDF?",
-      "a": "Saiz yang ditetapkan dalam buku kerja. Buku kerja tanpa saiz kertas menggunakan A4 potret pada 100 %. Ubah melalui Tataletak Halaman › Saiz."
+      "a": "Saiz yang ditetapkan dalam buku kerja. Buku kerja tanpa saiz kertas menggunakan A4 potret pada 100 %. Ubah melalui Susun Atur Halaman › Saiz."
     }
   ],
   "related": [

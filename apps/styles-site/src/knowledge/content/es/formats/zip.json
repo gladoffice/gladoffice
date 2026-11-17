@@ -41,7 +41,7 @@
     {
       "h2": "Formatos que son ZIP por dentro",
       "paragraphs": [
-        "Muchos formatos son ZIP con un conjunto fijo de archivos: Word, Excel y PowerPoint (`.docx`, `.xlsx`, `.pptx`), OpenDocument, EPUB y cómics CBZ. GladOffice elige por extensión: `.docx` se abre en [Documento](apps/doc), `.epub` y `.cbz` en [Libro electrónico](apps/ebook), y solo `.zip` en [Archivo](apps/archive)."
+        "Muchos formatos son ZIP con un conjunto fijo de archivos: Word, Excel y PowerPoint (`.docx`, `.xlsx`, `.pptx`), OpenDocument, EPUB y cómics CBZ. GladOffice elige por extensión: `.docx` se abre en [Documento](apps/doc), `.epub` y `.cbz` en [Libro electrónico](apps/ebook), y solo `.zip` en [Archivo comprimido](apps/archive)."
       ]
     },
     {
@@ -88,7 +88,7 @@
         "cells": [
           "Cada archivo por separado, normalmente Deflate",
           "Muchos archivos y carpetas",
-          "Se abre en Archivo"
+          "Se abre en Archivo comprimido"
         ]
       },
       {

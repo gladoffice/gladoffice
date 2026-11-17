@@ -15,7 +15,7 @@
     },
     {
       "title": "Omzetten naar Excel",
-      "text": "Kies Omzetten › Naar Excel. Je ziet welke pagina wordt omgezet en kunt annuleren."
+      "text": "Kies Converteren › Naar Excel. Je ziet welke pagina wordt omgezet en kunt annuleren."
     },
     {
       "title": "De werkmap opslaan",
@@ -47,7 +47,7 @@
       "text": "Een afschrift waarvan de tabel over meerdere pagina's doorloopt met dezelfde kolommen komt op één werkblad, zonder de herhaalde koprij."
     },
     {
-      "text": "Gescande pagina's worden niet herkend: zo'n pagina krijgt een notitie van één regel in plaats van cellen. Voer eerst Omzetten › Tekst herkennen uit."
+      "text": "Gescande pagina's worden niet herkend: zo'n pagina krijgt een notitie van één regel in plaats van cellen. Voer eerst Converteren › Tekst herkennen uit."
     },
     {
       "text": "Afbeeldingen, grafieken en tekeningen worden weggelaten en totalen zijn gewone getallen, geen formules."

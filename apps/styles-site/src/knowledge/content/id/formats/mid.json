@@ -54,8 +54,8 @@
     {
       "h2": "Yang tidak dimuat MIDI",
       "paragraphs": [
-        "MIDI tidak menyimpan ejaan not, sehingga tidak membedakan F kres dan G mol. Tidak ada balok penghubung, legato, kunci, atau durasi not tertulis, dan sering tidak ada tanda mula. Rekaman permainan juga tidak mengikuti kisi: not mulai sedikit lebih awal atau lambat.",
-        "Untuk menampilkan MIDI sebagai partitur, program harus memperkirakan hal-hal itu. Aplikasi Musik & Partitur menempatkan not pada kisi not seperenambelas atau triol seperenambelas, mengejanya berdasarkan nada dasar, dan mencatat setiap not yang dipindah dalam laporan konversi."
+        "MIDI tidak menyimpan ejaan not, sehingga tidak membedakan F kres dan G mol. Tidak ada balok penghubung, slur, kunci, atau durasi not tertulis, dan sering tidak ada tanda mula. Rekaman permainan juga tidak mengikuti kisi: not mulai sedikit lebih awal atau lambat.",
+        "Untuk menampilkan MIDI sebagai partitur, program harus memperkirakan hal-hal itu. Aplikasi Musik & partitur menempatkan not pada kisi not seperenam belas atau triol seperenam belas, mengejanya berdasarkan nada dasar, dan mencatat setiap not yang dipindah dalam laporan konversi."
       ]
     }
   ],
@@ -109,7 +109,7 @@
   },
   "faq": [
     {
-      "q": "Mengapa MIDI-ku terdengar berbeda di GladOffice?",
+      "q": "Mengapa MIDI saya terdengar berbeda di GladOffice?",
       "a": "MIDI menyebut instrumen dengan nomor General MIDI tetapi tidak membawa suara. GladOffice memainkannya dengan synthesizer sendiri dan memetakan setiap program ke salah satu suaranya, sehingga tidak sama dengan bank suara pemutar lain."
     },
     {

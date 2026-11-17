@@ -1,8 +1,8 @@
 {
   "title": "CBZ-Comics kostenlos im Browser in PDF umwandeln | GladOffice",
-  "description": "Wandle CBZ-Comics auf deinem Gerät in PDF um, eine Seite pro Bild in Namensreihenfolge. Kostenlos, ohne Upload und Konto. Schritte, Grenzen und Antworten.",
+  "description": "Wandeln Sie CBZ-Comics lokal in PDF um, eine Seite pro Bild in Namensreihenfolge. Gratis, ohne Upload oder Konto. Schritte, Grenzen und Antworten.",
   "h1": "CBZ in PDF umwandeln",
-  "lead": "Wandle einen CBZ-Comic in ein PDF mit einer Seite pro Bild um, das sich in jedem PDF-Reader öffnen und drucken lässt.",
+  "lead": "Wandeln Sie einen CBZ-Comic in ein PDF mit einer Seite pro Bild um, das sich in jedem PDF-Reader öffnen und drucken lässt.",
   "app": "ebook",
   "why": {
     "h2": "Warum CBZ in PDF umwandeln",
@@ -11,15 +11,15 @@
   "steps": [
     {
       "title": "CBZ auswählen",
-      "text": "Klicke hier auf **E-Book öffnen** und wähle die `.cbz`-Datei aus, oder ziehe sie auf das GladOffice-Fenster. Blättere durch, um die Reihenfolge zu prüfen."
+      "text": "Klicken Sie hier auf **E-Book öffnen** und wählen Sie die `.cbz`-Datei aus, oder ziehen Sie sie auf das GladOffice-Fenster. Blättern Sie durch, um die Reihenfolge zu prüfen."
     },
     {
       "title": "Als PDF speichern",
-      "text": "Wähle Datei › Speichern unter und **PDF-Dokument (.pdf)**."
+      "text": "Wählen Sie Datei › Speichern unter… und **PDF-Dokument (.pdf)**."
     },
     {
       "title": "Speicherort wählen",
-      "text": "Speichere die PDF-Datei."
+      "text": "Speichern Sie die PDF-Datei."
     }
   ],
   "kept": [
@@ -50,7 +50,7 @@
   "faq": [
     {
       "q": "Warum fehlen einige Seiten?",
-      "a": "Nur Bilder mit kleingeschriebener Erweiterung (`.jpg`, `.png`, `.webp` usw.) werden verwendet. Eine Seite namens `PAGE01.JPG` wird deshalb übersprungen. Benenne solche Dateien im ZIP um und versuche es erneut."
+      "a": "Nur Bilder mit kleingeschriebener Erweiterung (`.jpg`, `.png`, `.webp` usw.) werden verwendet. Eine Seite namens `PAGE01.JPG` wird deshalb übersprungen. Benennen Sie solche Dateien im ZIP um und versuchen Sie es erneut."
     },
     {
       "q": "Kann ich CBR in PDF umwandeln?",

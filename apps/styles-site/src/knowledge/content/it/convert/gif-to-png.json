@@ -15,7 +15,7 @@
     },
     {
       "title": "Salva come PNG",
-      "text": "Per una sola immagine, scegli File › Salva con nome…, seleziona **Immagine PNG (.png)** in **Tipo file** e scegli dove salvarla. Per tutti i fotogrammi di un'animazione, scegli invece File › Esporta fotogrammi…."
+      "text": "Per una sola immagine, scegli File › Salva con nome…, seleziona **Immagine PNG (.png)** in **Tipo di file** e scegli dove salvarla. Per tutti i fotogrammi di un'animazione, scegli invece File › Esporta fotogrammi…."
     }
   ],
   "kept": [

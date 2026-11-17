@@ -43,7 +43,7 @@
           "text": "Menyimpan fail yang dibaca dalam pengekodan lama atau UTF-16 tanpa tanda tertib bait sebagai UTF-8 melainkan anda memilih pengekodan asal melalui Simpan dengan pengekodan. Fail UTF-8 dan UTF-16 dengan tanda tertib bait mengekalkannya, dan fail yang tidak disunting disimpan semula tepat bait demi bait."
         },
         {
-          "text": "Menyediakan Cari dan Ganti, Balut baris, Semak ejaan dan Fail › Cetak."
+          "text": "Menyediakan Cari dan Ganti, Balut baris, Semak ejaan dan Fail › Cetak…."
         },
         {
           "text": "Dokumen teks baharu dipanggil `Untitled.txt`. Apabila baris pertamanya ialah tajuk Markdown, ia dinamakan mengikut tajuk itu dan menjadi fail `.md`."

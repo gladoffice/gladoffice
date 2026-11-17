@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Abra sua apresentação",
-      "text": "Pressione **Abrir Apresentação** nesta página, escolha Arquivo › Abrir e selecione a apresentação."
+      "text": "Pressione **Abrir Apresentação** nesta página, escolha Arquivo › Abrir… e selecione a apresentação."
     },
     {
       "title": "Escolha HTML",
-      "text": "Escolha Arquivo › Exportar design e selecione **HTML** (Apresentação com animações). Para apresentações, **Arquivo HTML único** fica selecionado; escolha **Pasta de site (.zip)** se quiser arquivos separados."
+      "text": "Escolha Arquivo › Exportar design e selecione **HTML** (Apresentação com animações). Para apresentações, **Arquivo HTML único** fica selecionado; escolha **Pasta do site (.zip)** se quiser arquivos separados."
     },
     {
       "title": "Exporte",

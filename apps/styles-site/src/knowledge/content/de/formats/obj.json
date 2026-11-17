@@ -1,6 +1,6 @@
 {
   "title": "OBJ-Datei: Bedeutung, Anzeigen und Umwandeln | GladOffice",
-  "description": "OBJ ist Wavefronts Textformat für 3D-Modelle, das fast jedes 3D-Programm liest. Betrachte OBJ im Browser und wandle es ohne Upload in STL oder GLB um.",
+  "description": "OBJ ist Wavefronts Textformat für 3D-Modelle, das fast jedes 3D-Programm liest. Betrachten Sie OBJ im Browser und wandeln Sie es ohne Upload in STL oder GLB um.",
   "h1": "OBJ",
   "name": "Wavefront OBJ",
   "lead": "OBJ ist ein einfaches Textformat für 3D-Formen. Fast jedes 3D-Programm liest und schreibt es, daher ist es ein gängiger Weg zum Modellaustausch zwischen Programmen.",
@@ -48,7 +48,7 @@
       "h2": "OBJ in GladOffice",
       "paragraphs": [
         "Die [App 3D-Modell](apps/model) liest Geometrie, Objektnamen und vorhandene Vertexfarben. Sie liest die `.mtl`-Datei nicht, da sie nie andere Dateien als die ausgewählte öffnet. Das Modell erscheint mit einem einfachen Material; die `.mtl`-Datei wird darunter als nicht geladen genannt.",
-        "Datei › Speichern unter schreibt das Modell als OBJ, GLB oder STL. Eine von der App geschriebene OBJ hat keine `.mtl`-Datei, behält aber die Materialnamen."
+        "Datei › Speichern unter… schreibt das Modell als OBJ, GLB oder STL. Eine von der App geschriebene OBJ hat keine `.mtl`-Datei, behält aber die Materialnamen."
       ]
     },
     {

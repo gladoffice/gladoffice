@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Ouvrez l’ODP",
-      "text": "Appuyez sur **Ouvrir Présentation** sur cette page, puis choisissez Fichier › Ouvrir et sélectionnez le `.odp`. Le convertisseur bureautique le transforme pour l’éditeur ; il se télécharge la première fois, environ 35 MB."
+      "text": "Appuyez sur **Ouvrir Présentation** sur cette page, puis choisissez Fichier › Ouvrir… et sélectionnez le `.odp`. Le convertisseur bureautique le transforme pour l’éditeur ; il se télécharge la première fois, environ 35 MB."
     },
     {
       "title": "Exportez en PDF",
-      "text": "Choisissez Fichier › Exporter la création, puis **PDF**, réglez Qualité si nécessaire et appuyez sur **Exporter**."
+      "text": "Choisissez Fichier › Exporter le design, puis **PDF**, réglez Qualité si nécessaire et appuyez sur **Exporter**."
     },
     {
       "title": "Enregistrez le PDF",

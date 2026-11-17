@@ -30,7 +30,7 @@
       "text": "Số, phần trăm, số tiền có ký hiệu tiền tệ thành số thật cùng định dạng phù hợp để công thức tính được."
     },
     {
-      "text": "Mã có số 0 đầu, điện thoại và ngày giữ dạng chữ đúng như in."
+      "text": "Mã có số 0 ở đầu, số điện thoại và ngày được giữ dưới dạng văn bản, đúng như khi in."
     },
     {
       "text": "Văn bản ngoài bảng vào cột A theo thứ tự trang."
@@ -57,7 +57,7 @@
     {
       "h2": "Cách tìm bảng",
       "paragraphs": [
-        "PDF không có bảng, chỉ chữ và đường ở các vị trí. Bộ chuyển đổi tìm bảng từ viền vẽ hoặc chữ thẳng hàng theo cột nếu không viền. Nó ưu tiên bỏ sót bảng hơn cắt chữ thường thành ô, nên bảng bố trí lỏng có thể vẫn thành dòng chữ cột A.",
+        "PDF không chứa cấu trúc bảng, chỉ có văn bản và đường nét ở các vị trí trên trang. Bộ chuyển đổi tìm bảng từ các đường viền được vẽ, hoặc từ văn bản thẳng hàng theo cột nếu không có viền. Ứng dụng chấp nhận bỏ sót bảng thay vì chia văn bản thông thường thành các ô, nên bảng có bố cục thiếu chặt chẽ có thể vẫn là các dòng văn bản trong cột A.",
         "Nếu PDF không có bảng, sổ chứa chữ ở cột A."
       ]
     }

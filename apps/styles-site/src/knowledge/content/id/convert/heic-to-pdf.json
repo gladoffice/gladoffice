@@ -1,25 +1,25 @@
 {
   "title": "Ubah HEIC ke PDF gratis di browser, tanpa unggahan | GladOffice",
-  "description": "Masukkan foto HEIC iPhone ke satu PDF di perangkatmu, satu foto per halaman, seukuran foto atau pada A4/Letter. Gratis, tanpa unggahan atau akun.",
+  "description": "Masukkan foto HEIC iPhone ke satu PDF di perangkat Anda, satu foto per halaman, seukuran foto atau pada A4/Letter. Gratis, tanpa unggahan atau akun.",
   "h1": "Ubah HEIC ke PDF",
   "lead": "Jadikan satu atau banyak foto iPhone sebagai satu PDF, satu foto per halaman, tanpa mengubahnya ke JPG dahulu.",
   "app": "pdf",
   "why": {
     "h2": "Mengapa mengubah HEIC ke PDF",
-    "text": "iPhone menyimpan foto sebagai HEIC, yang tidak diterima banyak formulir unggahan dan komputer Windows. Struk, halaman bertanda tangan, dan dokumen identitas yang kamu foto biasanya diminta sebagai satu PDF."
+    "text": "iPhone menyimpan foto sebagai HEIC, yang tidak diterima banyak formulir unggahan dan komputer Windows. Struk, halaman bertanda tangan, dan dokumen identitas yang Anda foto biasanya diminta sebagai satu PDF."
   },
   "steps": [
     {
-      "title": "Buka Gabungkan berkas",
-      "text": "Tekan **Buka PDF** di halaman ini, lalu pilih Beranda › Gabungkan berkas. Dialog Gabungkan berkas menjadi PDF terbuka."
+      "title": "Buka Gabung file",
+      "text": "Tekan **Buka PDF** di halaman ini, lalu pilih Beranda › Gabung file. Dialog Gabungkan file menjadi PDF terbuka."
     },
     {
-      "title": "Tambahkan foto kamu",
-      "text": "Tekan **Tambahkan berkas…** atau jatuhkan berkas `.heic` atau `.heif` ke dialog, lalu seret baris sesuai urutan yang diinginkan. Pada Gambar, pilih **Sesuaikan dengan gambar**, **A4**, atau **Letter**."
+      "title": "Tambahkan foto Anda",
+      "text": "Tekan **Tambah file…** atau jatuhkan berkas `.heic` atau `.heif` ke dialog, lalu seret baris sesuai urutan yang diinginkan. Pada Gambar, pilih **Sesuaikan dengan gambar**, **A4**, atau **Letter**."
     },
     {
       "title": "Buat dan simpan",
-      "text": "Tekan **Buat PDF**. PDF baru terbuka di tab baru; pilih Berkas › Simpan untuk menyimpannya."
+      "text": "Tekan **Buat PDF**. PDF baru terbuka di tab baru; pilih File › Simpan untuk menyimpannya."
     }
   ],
   "kept": [
@@ -27,7 +27,7 @@
       "text": "**Resolusi penuh** setiap foto, serta urutan baris, satu halaman per foto."
     },
     {
-      "text": "**Foto kamu**: berkas HEIC dibaca, tidak pernah diubah."
+      "text": "**Foto Anda**: berkas HEIC dibaca, tidak pernah diubah."
     }
   ],
   "changes": [

@@ -19,7 +19,7 @@
     },
     {
       "title": "Salve como MP4",
-      "text": "Escolha Arquivo › Salvar como, selecione **Vídeo MP4 (.mp4)** em Tipo e escolha onde salvar. A aba continua no seu MOV."
+      "text": "Escolha Arquivo › Salvar Como…, selecione **Vídeo MP4 (.mp4)** em Salvar como tipo e escolha onde salvar. A aba continua no seu MOV."
     }
   ],
   "kept": [
@@ -60,7 +60,7 @@
   ],
   "faq": [
     {
-      "q": "Por que MP4 não aparece na lista Salvar como?",
+      "q": "Por que MP4 não aparece na lista Salvar Como?",
       "a": "O navegador não tem codificador H.264 que a página possa usar. O app Vídeo verifica isso ao abrir o vídeo e lista apenas o que consegue gravar. Tente outro navegador ou salve como WebM."
     }
   ],

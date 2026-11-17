@@ -10,16 +10,16 @@
   },
   "steps": [
     {
-      "title": "Ouvrez Combiner des fichiers",
-      "text": "Appuyez sur **Ouvrir PDF** sur cette page, puis choisissez Accueil › Combiner des fichiers. La boîte de dialogue Combiner des fichiers en PDF s’ouvre."
+      "title": "Ouvrez Combiner",
+      "text": "Appuyez sur **Ouvrir PDF** sur cette page, puis choisissez Accueil › Combiner. La boîte de dialogue Combiner des fichiers en un PDF s’ouvre."
     },
     {
       "title": "Ajoutez vos photos",
-      "text": "Appuyez sur **Ajouter des fichiers…** ou déposez les `.heic` ou `.heif` dans la boîte de dialogue, puis faites glisser les lignes dans l’ordre souhaité. Sous Images, choisissez **Adapter à l’image**, **A4** ou **Lettre US**."
+      "text": "Appuyez sur **Ajouter des fichiers…** ou déposez les `.heic` ou `.heif` dans la boîte de dialogue, puis faites glisser les lignes dans l’ordre souhaité. Sous Images, choisissez **Adapter à l’image**, **A4** ou **Lettre**."
     },
     {
       "title": "Créez et enregistrez",
-      "text": "Appuyez sur **Créer un PDF**. Le nouveau PDF s’ouvre dans un nouvel onglet ; choisissez Fichier › Enregistrer pour le conserver."
+      "text": "Appuyez sur **Créer le PDF**. Le nouveau PDF s’ouvre dans un nouvel onglet ; choisissez Fichier › Enregistrer pour le conserver."
     }
   ],
   "kept": [

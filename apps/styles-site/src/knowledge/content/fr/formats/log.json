@@ -33,7 +33,7 @@
           "text": "L’ouvre comme texte brut avec numéros de ligne. Rechercher avec expressions régulières, respect de la casse et mot entier aide à repérer chaque ligne `ERROR`."
         },
         {
-          "text": "Atteindre la ligne va au numéro indiqué par un message d’erreur. Renvoyer à la ligne affiche les longues lignes en entier."
+          "text": "Atteindre la ligne va au numéro indiqué par un message d’erreur. Retour à la ligne affiche les longues lignes en entier."
         },
         {
           "text": "Un journal dont les champs sont séparés par virgules ou tabulations reste du texte : la vue tabulaire est réservée aux `.csv` et `.tsv`."
@@ -61,7 +61,7 @@
     },
     {
       "q": "Puis-je ouvrir un journal comme tableau ?",
-      "a": "Si les champs sont séparés par virgules ou tabulations, enregistrez une copie en `.csv` ou `.tsv` et ouvrez-la dans [l’application Tableur](apps/sheet), ou dans Code et texte, qui affiche un aperçu tabulaire."
+      "a": "Si les champs sont séparés par virgules ou tabulations, enregistrez une copie en `.csv` ou `.tsv` et ouvrez-la dans [l’application Feuille de calcul](apps/sheet), ou dans Code et texte, qui affiche un aperçu tabulaire."
     }
   ],
   "related": [

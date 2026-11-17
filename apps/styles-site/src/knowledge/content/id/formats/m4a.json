@@ -59,7 +59,7 @@
   "apps": [
     {
       "app": "audio",
-      "text": "Membuka M4A jika browsermu dapat mendekodenya, dan menyimpan sebagai M4A jika browser mengenkode AAC, atau sebagai MP3, WAV, FLAC, dan Ogg Opus."
+      "text": "Membuka M4A jika browser Anda dapat mendekodenya, dan menyimpan sebagai M4A jika browser mengenkode AAC, atau sebagai MP3, WAV, FLAC, dan Ogg Opus."
     }
   ],
   "compare": {
@@ -107,7 +107,7 @@
   "faq": [
     {
       "q": "Apa yang terjadi pada M4A Apple Lossless saat disimpan?",
-      "a": "Jika browser membuka dan mengenkode AAC, Simpan menulisnya kembali sebagai AAC dengan kehilangan data; jika tidak dapat mengenkode AAC, Simpan membuat WAV bernama sama. Pilih Berkas › Simpan Sebagai lalu FLAC atau WAV untuk mempertahankan data tanpa kehilangan."
+      "a": "Jika browser membuka dan mengenkode AAC, Simpan menulisnya kembali sebagai AAC dengan kehilangan data; jika tidak dapat mengenkode AAC, Simpan membuat WAV bernama sama. Pilih File › Simpan Sebagai… lalu FLAC atau WAV untuk mempertahankan data tanpa kehilangan."
     },
     {
       "q": "Apakah gambar sampul dan tag dipertahankan?",

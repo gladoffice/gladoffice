@@ -1,6 +1,6 @@
 {
   "title": "MIDI kostenlos in MP3 umwandeln, ohne Upload | GladOffice",
-  "description": "Wandle .mid in überall abspielbares MP3 um. GladOffice spielt die Noten mit eigenen Instrumenten auf deinem Gerät. Kostenlos, ohne Upload und Konto.",
+  "description": "Wandeln Sie .mid in überall abspielbares MP3 um. GladOffice spielt die Noten mit eigenen Instrumenten lokal. Gratis, ohne Upload oder Konto.",
   "h1": "MIDI in MP3 umwandeln",
   "lead": "MIDI enthält Noten, keinen Klang, und benötigt Instrumente zur Wiedergabe. GladOffice spielt sie mit seinem Synthesizer und speichert das Ergebnis als MP3.",
   "app": "music",
@@ -11,15 +11,15 @@
   "steps": [
     {
       "title": "MIDI-Datei öffnen",
-      "text": "Klicke hier auf **Musik & Noten öffnen**, wähle Datei › Öffnen… und `.mid` oder `.midi`. Die Noten erscheinen auf Systemen; ein **Umwandlungsbericht** listet Verschiebungen und Auslassungen auf."
+      "text": "Klicken Sie hier auf **Musik & Noten öffnen**, wählen Sie Datei › Öffnen… und `.mid` oder `.midi`. Die Noten erscheinen auf Systemen; ein **Konvertierungsbericht** listet Verschiebungen und Auslassungen auf."
     },
     {
       "title": "Anhören und anpassen",
-      "text": "Klicke auf **Wiedergabe**. Unter **Stückeinstellungen** kannst du Instrument, Pegel, Panorama und Hall einer Spur ändern."
+      "text": "Klicken Sie auf **Wiedergabe**. Unter **Song-Einstellungen** können Sie Instrument, Pegel, Panorama und Hall einer Spur ändern."
     },
     {
       "title": "MP3 exportieren",
-      "text": "Wähle Datei › Exportieren › MP3…. Das ganze Stück wird gerendert und unter dem Dateinamen mit `.mp3` gespeichert."
+      "text": "Wählen Sie Datei › Exportieren › MP3…. Das ganze Stück wird gerendert und unter dem Dateinamen mit `.mp3` gespeichert."
     }
   ],
   "kept": [

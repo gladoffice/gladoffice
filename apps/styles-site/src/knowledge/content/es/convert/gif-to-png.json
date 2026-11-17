@@ -15,7 +15,7 @@
     },
     {
       "title": "Guarda como PNG",
-      "text": "Para una imagen, elige Archivo › Guardar como…, selecciona **Imagen PNG (.png)** en **Tipo** y elige dónde guardarla. Para todos los fotogramas de una animación, elige Archivo › Exportar fotogramas…."
+      "text": "Para una imagen, elige Archivo › Guardar como…, selecciona **Imagen PNG (.png)** en **Guardar como tipo** y elige dónde guardarla. Para todos los fotogramas de una animación, elige Archivo › Exportar capas como imágenes."
     }
   ],
   "kept": [
@@ -41,7 +41,7 @@
     {
       "h2": "GIF animados",
       "paragraphs": [
-        "PNG contiene una imagen, así que una animación no puede convertirse en un solo PNG. La aplicación Imagen abre un GIF animado con cada fotograma en su propia capa: cada capa es la imagen completa tal como aparece en ese fotograma. **Archivo › Exportar fotogramas…** guarda todas las capas como PNG numerados en un ZIP.",
+        "PNG contiene una imagen, así que una animación no puede convertirse en un solo PNG. La aplicación Imagen abre un GIF animado con cada fotograma en su propia capa: cada capa es la imagen completa tal como aparece en ese fotograma. **Archivo › Exportar capas como imágenes** guarda todas las capas como PNG numerados en un ZIP.",
         "La aplicación Imagen también crea GIF animados: cada capa visible pasa a ser un fotograma, separados por 100 ms y en bucle."
       ]
     }

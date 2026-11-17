@@ -15,15 +15,15 @@
     },
     {
       "title": "Gescande pagina's eerst herkennen",
-      "text": "Kies Omzetten › Tekst herkennen en selecteer de taal als de PDF een scan is. Sla dit over voor een PDF waarvan je de tekst al kunt selecteren."
+      "text": "Kies Converteren › Tekst herkennen en selecteer de taal als de PDF een scan is. Sla dit over voor een PDF waarvan je de tekst al kunt selecteren."
     },
     {
       "title": "De hele PDF opslaan als tekst",
-      "text": "Kies Omzetten › Naar tekst en kies waar je `<name>.txt` wilt opslaan."
+      "text": "Kies Converteren › Naar tekst en kies waar je `<name>.txt` wilt opslaan."
     },
     {
       "title": "Of de tekst van enkele pagina's nemen",
-      "text": "Kies Omzetten › Tekst extraheren, selecteer de pagina's en druk op **Extraheren**. Druk vervolgens op **Kopiëren** of **Opslaan als .txt…**."
+      "text": "Kies Converteren › Tekst extraheren, selecteer de pagina's en druk op **Extraheren**. Druk vervolgens op **Kopiëren** of **Opslaan als .txt…**."
     }
   ],
   "kept": [

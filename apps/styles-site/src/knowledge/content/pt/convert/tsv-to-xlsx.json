@@ -15,7 +15,7 @@
     },
     {
       "title": "Salve como XLSX",
-      "text": "Escolha Arquivo › Salvar como…. Na lista **Tipo**, selecione Pasta de Trabalho do Excel (.xlsx) e escolha onde salvar."
+      "text": "Escolha Arquivo › Salvar Como… e, na lista **Salvar como tipo**, selecione Pasta de Trabalho do Excel (.xlsx) e escolha onde salvar."
     },
     {
       "title": "Continue na pasta de trabalho",
@@ -49,8 +49,8 @@
   ],
   "faq": [
     {
-      "q": "E se eu pressionar Salvar em vez de Salvar como?",
-      "a": "Salvar grava o `.tsv` novamente. Quando a planilha tem fórmulas ou formatação, uma caixa de diálogo oferece primeiro **Salvar como .xlsx**, que faz o mesmo que Salvar como."
+      "q": "E se eu pressionar Salvar em vez de Salvar Como?",
+      "a": "Salvar grava o `.tsv` novamente. Quando a planilha tem fórmulas ou formatação, uma caixa de diálogo oferece primeiro **Salvar como .xlsx**, que faz o mesmo que Salvar Como."
     },
     {
       "q": "Meu arquivo é separado por tabulações, mas termina em .txt. O que faço?",

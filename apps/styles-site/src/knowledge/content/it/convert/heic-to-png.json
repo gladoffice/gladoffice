@@ -15,7 +15,7 @@
     },
     {
       "title": "Salvala",
-      "text": "Scegli File › Salva. Un HEIC aperto nell'app Immagine viene salvato come PNG. File › Salva con nome… con **Immagine PNG (.png)** in **Tipo file** fa lo stesso."
+      "text": "Scegli File › Salva. Un HEIC aperto nell'app Immagine viene salvato come PNG. File › Salva con nome… con **Immagine PNG (.png)** in **Tipo di file** fa lo stesso."
     },
     {
       "title": "Scegli la destinazione",
@@ -30,7 +30,7 @@
       "text": "Rotazione e riflessione della foto, applicate ai pixel, così il PNG è orientato correttamente."
     },
     {
-      "text": "Il ritaglio memorizzato nel file dalla fotocamera (l'apertura pulita)."
+      "text": "Il ritaglio memorizzato nel file dalla fotocamera (l'area utile dell'immagine)."
     },
     {
       "text": "Le foto composte da riquadri, come le memorizza iPhone, vengono ricomposte nell'ordine corretto."

@@ -10,8 +10,8 @@
   },
   "steps": [
     {
-      "title": "Abre Combinar archivos",
-      "text": "Pulsa **Abrir PDF** en esta página y elige Inicio › Combinar archivos. Se abre el cuadro Combinar archivos en un PDF. Quita el PDF abierto de la lista si no lo quieres en el nuevo."
+      "title": "Abre Combinar",
+      "text": "Pulsa **Abrir PDF** en esta página y elige Inicio › Combinar. Se abre el cuadro Combinar archivos en un PDF. Quita el PDF abierto de la lista si no lo quieres en el nuevo."
     },
     {
       "title": "Añade los PNG",

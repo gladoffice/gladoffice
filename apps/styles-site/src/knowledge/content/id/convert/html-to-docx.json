@@ -2,20 +2,20 @@
   "title": "Ubah HTML ke Word DOCX gratis, tata letak tetap | GladOffice",
   "description": "Jadikan halaman atau laporan HTML dokumen Word yang bisa diedit di browser. Judul, tabel, dan daftar menjadi konten Word. Tanpa unggahan atau pemuatan.",
   "h1": "Ubah HTML ke DOCX",
-  "lead": "Jadikan halaman web tersimpan atau laporan HTML sebagai dokumen Word yang bisa kamu edit.",
+  "lead": "Jadikan halaman web tersimpan atau laporan HTML sebagai dokumen Word yang bisa Anda edit.",
   "app": "text",
   "why": {
     "h2": "Mengapa mengubah HTML ke DOCX",
-    "text": "Laporan, faktur, dan jawaban AI sering berupa HTML. Untuk mengeditnya di Word, menambahkan komentar, atau menyerahkannya kepada pengguna Word, kamu memerlukan DOCX."
+    "text": "Laporan, faktur, dan jawaban AI sering berupa HTML. Untuk mengeditnya di Word, menambahkan komentar, atau menyerahkannya kepada pengguna Word, Anda memerlukan DOCX."
   },
   "steps": [
     {
       "title": "Buka berkas .html",
-      "text": "Tekan **Buka Kode & Teks** di halaman ini, lalu pilih Berkas › Buka…, atau jatuhkan berkas `.html` atau `.htm` ke jendela. Kode & Teks menampilkan sumber dan pratinjau."
+      "text": "Tekan **Buka Kode & Teks** di halaman ini, lalu pilih File › Buka…, atau jatuhkan berkas `.html` atau `.htm` ke jendela. Kode & Teks menampilkan sumber dan pratinjau."
     },
     {
       "title": "Ekspor sebagai Word",
-      "text": "Pilih Berkas › Ekspor sebagai Word… lalu pilih lokasi penyimpanan `.docx`."
+      "text": "Pilih File › Ekspor sebagai Word… lalu pilih lokasi penyimpanan `.docx`."
     }
   ],
   "kept": [
@@ -50,7 +50,7 @@
     {
       "h2": "Mengedit halaman sebagai dokumen",
       "paragraphs": [
-        "Kamu juga bisa membuka berkas melalui Berkas › Buka dengan › Dokumen. [Aplikasi Dokumen](apps/doc) lalu membaca struktur teks halaman (judul bagian, daftar, tabel, tautan) dan menghilangkan gaya, skrip, serta gambar tertautnya. Halaman yang tabelnya memiliki sel gabungan tidak terbuka dengan cara ini; pakai Ekspor sebagai Word untuk halaman tersebut."
+        "Anda juga bisa membuka berkas melalui File › Buka dengan › Dokumen. [Aplikasi Dokumen](apps/doc) lalu membaca struktur teks halaman (judul bagian, daftar, tabel, tautan) dan menghilangkan gaya, skrip, serta gambar tertautnya. Halaman yang tabelnya memiliki sel gabungan tidak terbuka dengan cara ini; pakai Ekspor sebagai Word untuk halaman tersebut."
       ]
     }
   ],

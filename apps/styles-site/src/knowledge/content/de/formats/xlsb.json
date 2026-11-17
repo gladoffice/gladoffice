@@ -1,6 +1,6 @@
 {
   "title": "XLSB-Datei: binäre Excel-Arbeitsmappe öffnen | GladOffice",
-  "description": "XLSB ist Excels binäres Format für große, schnelle Arbeitsmappen. Öffne .xlsb kostenlos im Browser als neue XLSX-Kopie mit Werten und Formeln.",
+  "description": "XLSB ist Excels binäres Format für große, schnelle Arbeitsmappen. Öffnen Sie .xlsb gratis im Browser als neue XLSX-Kopie mit Werten und Formeln.",
   "h1": "XLSB",
   "name": "Binäre Excel-Arbeitsmappe",
   "lead": "XLSB ist ein Arbeitsmappenformat ab Excel 2007, das Blätter als binäre Datensätze statt als XML speichert. Excel öffnet und speichert es schneller, besonders bei großen Dateien.",
@@ -31,13 +31,13 @@
       "h2": "Was ist eine XLSB-Datei?",
       "paragraphs": [
         "XLSB nutzt dasselbe ZIP-Paket wie [XLSX](formats/xlsx). Blätter, gemeinsam genutzte Zeichenfolgen und Formatierungen liegen jedoch als binäre Datensätze (BIFF12) statt als XML vor. Die Dateien sind oft kleiner, und Excel liest sie schneller. Sie können Makros enthalten.",
-        "Weniger Programme lesen XLSB als XLSX. Nutze es für große Arbeitsmappen, die in Excel bleiben, und XLSX zum Weitergeben."
+        "Weniger Programme lesen XLSB als XLSX. Nutzen Sie es für große Arbeitsmappen, die in Excel bleiben, und XLSX zum Weitergeben."
       ]
     },
     {
       "h2": "Wie GladOffice XLSB öffnet",
       "paragraphs": [
-        "Die App Tabellenkalkulation liest eine `.xlsb`-Datei und öffnet sie als neue `.xlsx`-Kopie. Alle Blätter werden mit Namen, Werten, Formeln und Datumsformaten übernommen. Andere Formatierungen, Diagramme und Bilder werden nicht übernommen. Die Originaldatei bleibt unverändert. Beim ersten Speichern wählst du den Speicherort der neuen `.xlsx`-Datei.",
+        "Die App Tabelle liest eine `.xlsb`-Datei und öffnet sie als neue `.xlsx`-Kopie. Alle Blätter werden mit Namen, Werten, Formeln und Datumsformaten übernommen. Andere Formatierungen, Diagramme und Bilder werden nicht übernommen. Die Originaldatei bleibt unverändert. Beim ersten Speichern wählen Sie den Speicherort der neuen `.xlsx`-Datei.",
         "GladOffice kann nicht im Format `.xlsb` speichern."
       ]
     }

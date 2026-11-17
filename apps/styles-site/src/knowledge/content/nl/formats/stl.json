@@ -34,7 +34,7 @@
       "h2": "STL in GladOffice",
       "paragraphs": [
         "De [app 3D-model](apps/model) opent binaire en tekstuele STL-bestanden. De mesh verschijnt in neutraal grijs met belichting van beide kanten, of in de eigen kleuren als een binaire STL die bevat, met breedte, hoogte, diepte, driehoeken en vertices.",
-        "Bestand › Opslaan als schrijft het als STL, GLB of OBJ. Een STL die de app schrijft is altijd binair. Een GLB uit een STL krijgt het eenvoudige grijze materiaal waarin het werd getoond."
+        "Bestand › Opslaan als… schrijft het als STL, GLB of OBJ. Een STL die de app schrijft is altijd binair. Een GLB uit een STL krijgt het eenvoudige grijze materiaal waarin het werd getoond."
       ]
     }
   ],

@@ -34,7 +34,7 @@
       "text": "PNG zawiera jeden obraz. ICO z kilkoma rozmiarami, np. 16, 32 i 256 pikseli, daje tylko obraz wybrany do dekodowania przez przeglądarkę."
     },
     {
-      "text": "Aby później odtworzyć ICO, Zapisz jako **Ikona Windows (.ico)** zapisuje obraz w 16, 32, 48 i 256 px; mała ikona jest powiększana dla większych rozmiarów."
+      "text": "Aby później odtworzyć ICO, Zapisz jako **Ikona systemu Windows (.ico)** zapisuje obraz w 16, 32, 48 i 256 px; mała ikona jest powiększana dla większych rozmiarów."
     }
   ],
   "sections": [

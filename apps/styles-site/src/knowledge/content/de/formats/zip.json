@@ -1,6 +1,6 @@
 {
   "title": "ZIP-Datei: öffnen und entpacken | GladOffice",
-  "description": "ZIP ist das gängigste Archivformat. Erfahre, was darin steckt, öffne das Archiv und seine Dateien im Browser und entpacke sie. Kostenlos, ohne Upload.",
+  "description": "ZIP ist das gängigste Archivformat. Was darin steckt: das Archiv und seine Dateien im Browser öffnen und entpacken. Kostenlos, ohne Upload.",
   "h1": "ZIP",
   "name": "ZIP-Archiv",
   "lead": "Eine ZIP-Datei enthält viele Dateien und Ordner in einer Datei, jeweils einzeln komprimiert. Word-Dokumente, EPUB-Bücher und Comics sind ZIP-Dateien unter anderem Namen.",
@@ -128,11 +128,11 @@
   "faq": [
     {
       "q": "Kann GladOffice aus meinen Dateien eine ZIP-Datei erstellen?",
-      "a": "Nicht aus selbst ausgewählten Dateien. Es schreibt eine ZIP-Datei, wenn du ein anderes Archiv als ZIP speicherst oder mehrere entpackte Dateien gleichzeitig herunterlädst."
+      "a": "Nicht aus selbst ausgewählten Dateien. Es schreibt eine ZIP-Datei, wenn Sie ein anderes Archiv als ZIP speichern oder mehrere entpackte Dateien gleichzeitig herunterladen."
     },
     {
       "q": "Warum öffnet sich eine DOCX- oder EPUB-Datei nicht als Archiv?",
-      "a": "GladOffice wählt die App anhand der Erweiterung. `.docx` öffnet sich in der App Dokument und `.epub` in der App E-Book. Um eine solche Datei als Archiv zu betrachten, benenne eine Kopie so um, dass sie auf `.zip` endet."
+      "a": "GladOffice wählt die App anhand der Erweiterung. `.docx` öffnet sich in der App Dokument und `.epub` in der App E-Book. Um eine solche Datei als Archiv zu betrachten, benennen Sie eine Kopie so um, dass sie auf `.zip` endet."
     }
   ],
   "related": [

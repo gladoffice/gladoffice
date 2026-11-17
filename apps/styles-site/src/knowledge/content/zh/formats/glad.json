@@ -1,9 +1,9 @@
 {
   "title": "GLAD文件：GladOffice设计格式介绍 | GladOffice",
-  "description": ".glad文件是GladOffice设计、幻灯片、网站或App。了解内部结构，在浏览器中免费打开，并导出PNG、PDF、PPTX或HTML。",
+  "description": ".glad文件是GladOffice设计、幻灯片、网站或应用。了解内部结构，在浏览器中免费打开，并导出PNG、PDF、PPTX或HTML。",
   "h1": "GLAD",
   "name": "GladOffice设计文档",
-  "lead": "GLAD是GladOffice设计、幻灯片、网站与App和视频应用的文件格式。一个`.glad`文件保存完整的设计、幻灯片、网站、一组App界面或视频。",
+  "lead": "GLAD是GladOffice设计、幻灯片、网站与应用和视频应用的文件格式。一个`.glad`文件保存完整的设计、幻灯片、网站、一组应用界面或视频。",
   "facts": [
     {
       "label": "扩展名",
@@ -35,7 +35,7 @@
       "h2": "什么是GLAD文件",
       "paragraphs": [
         "`.glad`是GladOffice画布应用的无损格式，保留编辑器的所有功能：每个页面、元素、文本样式、动画、转场、演讲者备注和设置。PowerPoint、PNG或HTML是从它导出的格式，继续编辑时应使用`.glad`文件。",
-        "`kind`说明文档类型，并决定在哪个应用中打开：`deck`在[幻灯片应用](apps/slides)中打开，`design`、`site`和`app`在[设计应用](apps/design)中打开，其中网站和App界面属于[网站与App](apps/site)。"
+        "`kind`说明文档类型，并决定在哪个应用中打开：`deck`在[幻灯片应用](apps/slides)中打开，`design`、`site`和`app`在[设计应用](apps/design)中打开，其中网站和应用界面属于[网站与应用](apps/site)。"
       ]
     },
     {
@@ -70,7 +70,7 @@
     },
     {
       "app": "site",
-      "text": "打开网站和App界面，导出为网站文件夹或单个HTML文件。"
+      "text": "打开网站和应用界面，导出为网站文件夹或单个HTML文件。"
     },
     {
       "app": "movie",

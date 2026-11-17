@@ -1,8 +1,8 @@
 {
   "title": "OBJ kostenlos in STL für 3D-Druck umwandeln | GladOffice",
-  "description": "Wandle OBJ auf deinem Gerät in binäres STL für den Slicer um. Flächen werden trianguliert, Objekte vereint. Kostenlos, ohne Upload und Konto.",
+  "description": "Wandeln Sie OBJ lokal in binäres STL für den Slicer um. Flächen werden trianguliert, Objekte vereint. Gratis, ohne Upload oder Konto.",
   "h1": "OBJ in STL umwandeln",
-  "lead": "Erstelle aus Wavefront OBJ ein druckbares STL.",
+  "lead": "Erstellen Sie aus Wavefront OBJ ein druckbares STL.",
   "app": "model",
   "why": {
     "h2": "Warum OBJ in STL umwandeln",
@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "OBJ auswählen",
-      "text": "Klicke hier auf **3D-Modell öffnen** und wähle `.obj`. `.mtl` brauchst du nicht: STL enthält keine Materialien."
+      "text": "Klicken Sie hier auf **3D-Modell öffnen** und wählen Sie `.obj`. `.mtl` brauchen Sie nicht: STL enthält keine Materialien."
     },
     {
       "title": "Größe und Dreiecke prüfen",
@@ -19,7 +19,7 @@
     },
     {
       "title": "Als STL speichern",
-      "text": "Wähle Datei › Speichern unter, unter Dateityp **STL-3D-Modell (.stl)** und den Speicherort."
+      "text": "Wählen Sie Datei › Speichern unter…, unter Dateityp **STL-3D-Modell (.stl)** und den Speicherort."
     }
   ],
   "kept": [
@@ -48,7 +48,7 @@
     {
       "h2": "Einheiten",
       "paragraphs": [
-        "Weder OBJ noch STL speichert Einheiten. Zahlen werden unverändert übernommen und vom Slicer als Millimeter gelesen. Modelle aus Metern oder Zentimetern sind dann zu klein; skaliere im Slicer um 1,000 oder 10."
+        "Weder OBJ noch STL speichert Einheiten. Zahlen werden unverändert übernommen und vom Slicer als Millimeter gelesen. Modelle aus Metern oder Zentimetern sind dann zu klein; skalieren Sie im Slicer um 1,000 oder 10."
       ]
     }
   ],
@@ -62,7 +62,7 @@
   "faq": [
     {
       "q": "Repariert die App Löcher im Netz?",
-      "a": "Nein. Sie wandelt das Netz unverändert um. Dein Slicer meldet offene Kanten und kann sie meist reparieren."
+      "a": "Nein. Sie wandelt das Netz unverändert um. Ihr Slicer meldet offene Kanten und kann sie meist reparieren."
     }
   ]
 }

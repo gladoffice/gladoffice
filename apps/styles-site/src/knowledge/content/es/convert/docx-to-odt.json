@@ -15,7 +15,7 @@
     },
     {
       "title": "Guarda como texto OpenDocument",
-      "text": "Elige Archivo › Guardar como…. En **Tipo**, selecciona Texto OpenDocument (.odt). El cuadro indica que el conversor de documentos escribe este formato."
+      "text": "Elige Archivo › Guardar como…. En **Guardar como tipo**, selecciona Texto OpenDocument (.odt). El cuadro indica que el conversor de documentos escribe este formato."
     },
     {
       "title": "Elige dónde guardarlo",

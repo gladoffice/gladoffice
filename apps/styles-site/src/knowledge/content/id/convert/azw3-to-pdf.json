@@ -1,8 +1,8 @@
 {
   "title": "Ubah AZW3 ke PDF gratis di browser, tanpa unggahan | GladOffice",
-  "description": "Ubah buku Kindle AZW3 dan AZW tanpa DRM ke PDF di perangkatmu: halaman A5, teks asli yang bisa dipilih, bab di halaman baru. Gratis, tanpa akun.",
+  "description": "Ubah buku Kindle AZW3 dan AZW tanpa DRM ke PDF di perangkat Anda: halaman A5, teks asli yang bisa dipilih, bab di halaman baru. Gratis, tanpa akun.",
   "h1": "Ubah AZW3 ke PDF",
-  "lead": "Jadikan buku Kindle AZW3 atau AZW sebagai PDF yang bisa kamu baca, cetak, atau bagikan di mana saja.",
+  "lead": "Jadikan buku Kindle AZW3 atau AZW sebagai PDF yang bisa Anda baca, cetak, atau bagikan di mana saja.",
   "app": "ebook",
   "why": {
     "h2": "Mengapa mengubah AZW3 ke PDF",
@@ -10,12 +10,12 @@
   },
   "steps": [
     {
-      "title": "Pilih AZW3 kamu",
+      "title": "Pilih AZW3 Anda",
       "text": "Tekan **Buka Buku Elektronik** di halaman ini, lalu pilih berkas `.azw3` atau `.azw`, atau jatuhkan ke jendela GladOffice."
     },
     {
       "title": "Simpan sebagai PDF",
-      "text": "Pilih Berkas › Simpan Sebagai, lalu pilih **Dokumen PDF (.pdf)**."
+      "text": "Pilih File › Simpan Sebagai…, lalu pilih **Dokumen PDF (.pdf)**."
     },
     {
       "title": "Pilih lokasi penyimpanan",

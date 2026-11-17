@@ -55,7 +55,7 @@
       "h2": "MIDI không chứa gì",
       "paragraphs": [
         "MIDI không có cách ghi tên nốt nên không phân biệt Fa thăng và Sol giáng. Không có nhóm móc, dấu luyến, khóa nhạc hoặc trường độ viết, thường không có hóa biểu. Trình diễn thu cũng không nằm đúng lưới: nốt bắt đầu hơi sớm hoặc muộn.",
-        "Để hiển thị MIDI thành bản nhạc, chương trình phải đoán các yếu tố này. Ứng dụng Âm nhạc & Bản nhạc đặt nốt trên lưới nốt móc kép hoặc chùm ba móc kép, ghi tên theo giọng và liệt kê mọi nốt bị dịch trong báo cáo chuyển đổi."
+        "Để hiển thị MIDI thành bản nhạc, chương trình phải đoán các yếu tố này. Ứng dụng Âm nhạc và bản nhạc đặt nốt trên lưới nốt móc kép hoặc chùm ba móc kép, ghi tên theo giọng và liệt kê mọi nốt bị dịch trong báo cáo chuyển đổi."
       ]
     }
   ],

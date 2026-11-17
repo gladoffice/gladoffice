@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Buka fail MXL",
-      "text": "Tekan **Buka Muzik & Skor** pada halaman ini, kemudian pilih Fail › Buka… dan pilih fail `.mxl`. Aplikasi menyahbungkusnya dan membaca skor yang dinamakan dalam `container.xml`."
+      "text": "Tekan **Buka Muzik & skor** pada halaman ini, kemudian pilih Fail › Buka… dan pilih fail `.mxl`. Aplikasi menyahbungkusnya dan membaca skor yang dinamakan dalam `container.xml`."
     },
     {
       "title": "Semak laporan",

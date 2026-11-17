@@ -10,8 +10,8 @@
   },
   "steps": [
     {
-      "title": "Ouvrez Combiner des fichiers",
-      "text": "Appuyez sur **Ouvrir PDF** sur cette page, puis choisissez Accueil › Combiner des fichiers. La boîte de dialogue Combiner des fichiers en PDF s’ouvre. Retirez le PDF ouvert de la liste si vous ne le souhaitez pas."
+      "title": "Ouvrez Combiner",
+      "text": "Appuyez sur **Ouvrir PDF** sur cette page, puis choisissez Accueil › Combiner. La boîte de dialogue Combiner des fichiers en un PDF s’ouvre. Retirez le PDF ouvert de la liste si vous ne le souhaitez pas."
     },
     {
       "title": "Ajoutez les fichiers BMP",
@@ -19,7 +19,7 @@
     },
     {
       "title": "Créez et enregistrez",
-      "text": "Sous Images, choisissez **Adapter à l’image**, **A4** ou **Lettre US**, appuyez sur **Créer un PDF**, puis choisissez Fichier › Enregistrer dans le nouvel onglet."
+      "text": "Sous Images, choisissez **Adapter à l’image**, **A4** ou **Lettre**, appuyez sur **Créer le PDF**, puis choisissez Fichier › Enregistrer dans le nouvel onglet."
     }
   ],
   "kept": [

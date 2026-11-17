@@ -55,13 +55,13 @@
       "h2": "Jaki JSON można konwertować",
       "paragraphs": [
         "JSON musi być listą rekordów: tablicą obiektów, tablicą tablic lub obiektem, którego jedyną listą są rekordy, np. `{ \"total\": 2, \"rows\": [ … ] }`. Pozostałe wartości tego obiektu są wtedy pomijane.",
-        "Inne dane, np. pojedynczy obiekt lub lista prostych wartości, niczego nie zapisują. Wiersz stanu pokazuje wtedy `Nie zapisano jako CSV: CSV wymaga listy rekordów (tablicy obiektów lub tablic).`"
+        "Dla innych danych, np. pojedynczego obiektu lub listy prostych wartości, plik nie jest zapisywany. Wiersz stanu pokazuje wtedy `Nie zapisano jako CSV: CSV wymaga listy rekordów (tablicy obiektów lub tablic).`"
       ]
     },
     {
       "h2": "Przez aplikację Arkusz kalkulacyjny",
       "paragraphs": [
-        "Aby najpierw zobaczyć rekordy jako tabelę, wybierz Plik › Otwórz za pomocą › Arkusz kalkulacyjny. Lista otwiera się jako arkusz, a Plik › Eksportuj CSV… zapisuje CSV ze znacznikiem kolejności bajtów, potrzebnym Excel do poprawnego wyświetlania znaków diakrytycznych i innych systemów pisma. Arkusz kalkulacyjny przyjmuje też obiekt z listą `rows`, nawet jeśli zawiera inne listy."
+        "Aby najpierw zobaczyć rekordy jako tabelę, wybierz Plik › Otwórz w edytorze › Arkusz kalkulacyjny. Lista otwiera się jako arkusz, a Plik › Eksportuj CSV… zapisuje CSV ze znacznikiem kolejności bajtów, potrzebnym Excel do poprawnego wyświetlania znaków diakrytycznych i innych systemów pisma. Arkusz kalkulacyjny przyjmuje też obiekt z listą `rows`, nawet jeśli zawiera inne listy."
       ]
     }
   ],

@@ -48,7 +48,7 @@
           "text": "Nếu dữ liệu giải nén là TAR, tệp lưu trữ được liệt kê với mọi tệp và thư mục, bất kể tên."
         },
         {
-          "text": "`.gz` khác được liệt kê thành một tệp bên trong, theo tên trong phần đầu hoặc tên bỏ `.gz`. Mở từ đó, chẳng hạn nhật ký trong [Mã & Văn bản](apps/text)."
+          "text": "`.gz` khác được liệt kê thành một tệp bên trong, theo tên trong phần đầu hoặc tên bỏ `.gz`. Mở từ đó, chẳng hạn nhật ký trong [Mã và văn bản](apps/text)."
         },
         {
           "text": "`.tar.gz` hoặc `.tgz` giải nén vượt 2 GB bị từ chối vì quá lớn. Tệp đơn trên 500 MB được liệt kê nhưng không giải nén."

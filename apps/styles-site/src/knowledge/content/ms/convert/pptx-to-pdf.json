@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Buka persembahan anda",
-      "text": "Tekan **Buka Persembahan** pada halaman ini, kemudian pilih Fail › Buka dan pilih `.pptx`. Ia dibuka dalam editor, tempat anda masih boleh mengubahnya."
+      "text": "Tekan **Buka Persembahan** pada halaman ini, kemudian pilih Fail › Buka… dan pilih `.pptx`. Ia dibuka dalam editor, tempat anda masih boleh mengubahnya."
     },
     {
       "title": "Pilih PDF",
@@ -54,7 +54,7 @@
     {
       "h2": "Beberapa persembahan dalam satu PDF",
       "paragraphs": [
-        "[Aplikasi PDF](apps/pdf) boleh membuat satu PDF daripada beberapa fail serentak. Pilih Utama › Cipta › Gabungkan fail dan tambah persembahan `.pptx`, `.ppt` atau `.odp`, bersama fail Word, imej atau PDF lain. Setiap persembahan ditukar dengan eksport yang sama seperti di atas."
+        "[Aplikasi PDF](apps/pdf) boleh membuat satu PDF daripada beberapa fail serentak. Pilih Laman Utama › Cipta › Gabung fail dan tambah persembahan `.pptx`, `.ppt` atau `.odp`, bersama fail Word, imej atau PDF lain. Setiap persembahan ditukar dengan eksport yang sama seperti di atas."
       ]
     },
     {
@@ -71,7 +71,7 @@
     },
     {
       "q": "Bagaimana mengecilkan PDF?",
-      "a": "Pilih Kualiti **1x** sebelum mengeksport. [Aplikasi PDF](apps/pdf) juga mempunyai Mampatkan untuk PDF yang sudah ada."
+      "a": "Pilih Kualiti **1x** sebelum mengeksport. [Aplikasi PDF](apps/pdf) juga mempunyai Mampat untuk PDF yang sudah ada."
     }
   ],
   "related": [

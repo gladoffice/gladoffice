@@ -10,8 +10,8 @@
   },
   "steps": [
     {
-      "title": "Buka desain kamu",
-      "text": "Tekan **Buka Desain** di halaman ini, lalu pilih Berkas › Buka dan pilih berkas, kemudian buka halaman yang diinginkan."
+      "title": "Buka desain Anda",
+      "text": "Tekan **Buka Desain** di halaman ini, lalu pilih File › Buka… dan pilih berkas, kemudian buka halaman yang diinginkan."
     },
     {
       "title": "Pilih JPG",
@@ -51,7 +51,7 @@
     },
     {
       "q": "Bagaimana cara memperkecil berkas?",
-      "a": "Pilih Kualitas 1x, yang menulis halaman pada ukurannya sendiri. Kamu juga bisa memperkecil desain lewat Berkas › Ubah ukuran desain sebelum mengekspor."
+      "a": "Pilih Kualitas 1x, yang menulis halaman pada ukurannya sendiri. Anda juga bisa memperkecil desain lewat File › Ubah ukuran desain sebelum mengekspor."
     }
   ],
   "related": [

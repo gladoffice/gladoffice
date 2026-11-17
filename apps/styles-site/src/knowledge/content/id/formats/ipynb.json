@@ -30,7 +30,7 @@
     {
       "h2": "Apa itu berkas IPYNB",
       "paragraphs": [
-        "Notebook memadukan penjelasan dan kode. Kamu menulis teks dalam sel Markdown, kode dalam sel kode, lalu menjalankan kode per sel. Hasilnya muncul di bawah tiap sel dan ikut disimpan dalam berkas.",
+        "Notebook memadukan penjelasan dan kode. Anda menulis teks dalam sel Markdown, kode dalam sel kode, lalu menjalankan kode per sel. Hasilnya muncul di bawah tiap sel dan ikut disimpan dalam berkas.",
         "Namanya berasal dari IPython Notebook, proyek yang menjadi Jupyter. Notebook umum digunakan dalam analisis data, penelitian, dan pengajaran. Banyak yang menjalankan Python, tetapi kernel Jupyter juga tersedia untuk R, Julia, dan bahasa lain."
       ]
     },
@@ -108,12 +108,12 @@
   },
   "faq": [
     {
-      "q": "Bisakah aku membuka IPYNB di editor teks?",
+      "q": "Bisakah saya membuka IPYNB di editor teks?",
       "a": "Bisa, karena berupa JSON biasa, tetapi sulit dibaca: teks dipecah menjadi baris dalam daftar, dan gambar berupa string base64 panjang. Penampil notebook menunjukkan tampilannya sebagaimana mestinya."
     },
     {
       "q": "Amankah membuka IPYNB?",
-      "a": "Membuka di aplikasi Notebook tidak menjalankan apa pun: kode dan output JavaScript tidak pernah dijalankan, sementara output HTML ditampilkan dalam bingkai tertutup tanpa skrip. Menjalankan notebook tak tepercaya di Jupyter berbeda, karena kodenya berjalan di komputermu."
+      "a": "Membuka di aplikasi Notebook tidak menjalankan apa pun: kode dan output JavaScript tidak pernah dijalankan, sementara output HTML ditampilkan dalam bingkai tertutup tanpa skrip. Menjalankan notebook tak tepercaya di Jupyter berbeda, karena kodenya berjalan di komputer Anda."
     },
     {
       "q": "Apakah GladOffice membuka notebook lama?",

@@ -14,8 +14,8 @@
       "text": "Nhấn **Mở Mô hình 3D** trên trang này, rồi chọn tệp `.stl` dạng nhị phân hoặc văn bản. Mô hình hiển thị màu xám hoặc màu riêng nếu có."
     },
     {
-      "title": "Lưu thành OBJ",
-      "text": "Chọn Tệp › Lưu thành, chọn **Mô hình 3D Wavefront OBJ (.obj)** dưới Lưu dưới dạng, rồi chọn nơi lưu."
+      "title": "Lưu dưới dạng OBJ",
+      "text": "Chọn Tệp › Lưu dưới dạng…, chọn **Mô hình 3D Wavefront OBJ (.obj)** dưới Loại tệp, rồi chọn nơi lưu."
     }
   ],
   "kept": [

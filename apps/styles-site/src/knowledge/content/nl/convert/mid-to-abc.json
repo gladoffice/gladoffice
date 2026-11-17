@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Open het MIDI-bestand",
-      "text": "Druk op **Muziek & bladmuziek openen** op deze pagina, kies Bestand › Openen… en selecteer het `.mid`- of `.midi`-bestand. De noten verschijnen op notenbalken, één per spoor en kanaal."
+      "text": "Druk op **Muziek en partituren openen** op deze pagina, kies Bestand › Openen… en selecteer het `.mid`- of `.midi`-bestand. De noten verschijnen op notenbalken, één per spoor en kanaal."
     },
     {
       "title": "Werk het bij",
-      "text": "Lees het **Omzettingsrapport**. Stel de toonsoort in bij **Stukinstellingen** als het bestand er geen had en corrigeer noten op de balk."
+      "text": "Lees het **Conversierapport**. Stel de toonsoort in bij **Nummerinstellingen** als het bestand er geen had en corrigeer noten op de balk."
     },
     {
       "title": "ABC exporteren",

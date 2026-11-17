@@ -1,6 +1,6 @@
 {
   "title": "Ubah PNG ke ICO gratis, favicon di browser | GladOffice",
-  "description": "Buat ikon Windows atau favicon (ICO) dari PNG di perangkatmu, dengan ukuran 16, 32, 48, dan 256 px serta transparansi. Gratis, tanpa unggahan atau akun.",
+  "description": "Buat ikon Windows atau favicon (ICO) dari PNG di perangkat Anda, dengan ukuran 16, 32, 48, dan 256 px serta transparansi. Gratis, tanpa unggahan atau akun.",
   "h1": "Ubah PNG ke ICO",
   "lead": "Jadikan logo atau gambar sebagai `.ico` untuk favicon situs atau ikon Windows.",
   "app": "image",
@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Buka PNG",
-      "text": "Tekan **Buka Gambar** di halaman ini, lalu pilih Berkas › Buka… dan pilih berkas `.png`."
+      "text": "Tekan **Buka Gambar** di halaman ini, lalu pilih File › Buka… dan pilih berkas `.png`."
     },
     {
       "title": "Jadikan persegi jika mau",
@@ -19,7 +19,7 @@
     },
     {
       "title": "Simpan sebagai ICO",
-      "text": "Pilih Berkas › Simpan Sebagai…, pilih **Ikon Windows (.ico)** pada **Simpan sebagai tipe**, lalu pilih lokasi penyimpanan."
+      "text": "Pilih File › Simpan Sebagai…, pilih **Ikon Windows (.ico)** pada **Simpan sebagai jenis**, lalu pilih lokasi penyimpanan."
     }
   ],
   "kept": [
@@ -33,7 +33,7 @@
       "text": "Bentuk gambar: diskalakan agar muat pada setiap persegi, tidak pernah diregangkan."
     },
     {
-      "text": "Hasil editmu, dengan semua lapisan terlihat diratakan menjadi ikon."
+      "text": "Hasil edit Anda, dengan semua lapisan terlihat diratakan menjadi ikon."
     }
   ],
   "changes": [
@@ -47,7 +47,7 @@
       "text": "Gambar lebih kecil dari 256 px diperbesar untuk ukuran 256 px dan terlihat lembut di sana."
     },
     {
-      "text": "Ukurannya tetap: kamu tidak bisa menambahkan 24, 64, atau 128 px, atau menghilangkan ukuran."
+      "text": "Ukurannya tetap: Anda tidak bisa menambahkan 24, 64, atau 128 px, atau menghilangkan ukuran."
     }
   ],
   "sections": [
@@ -65,7 +65,7 @@
     },
     {
       "q": "Bisakah saya membuka ICO lagi dan mengubahnya?",
-      "a": "Ya. Aplikasi Gambar membuka ICO sebagai satu gambar, pada ukuran pilihan browser. Untuk perubahan, simpan PNG dan buat ICO baru darinya, agar kamu memulai dari gambar yang lebih besar."
+      "a": "Ya. Aplikasi Gambar membuka ICO sebagai satu gambar, pada ukuran pilihan browser. Untuk perubahan, simpan PNG dan buat ICO baru darinya, agar Anda memulai dari gambar yang lebih besar."
     }
   ],
   "related": [

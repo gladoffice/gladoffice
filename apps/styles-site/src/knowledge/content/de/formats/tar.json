@@ -1,6 +1,6 @@
 {
   "title": "TAR-Datei: Bedeutung, Öffnen und Entpacken | GladOffice",
-  "description": "TAR ist das Unix-Archivformat: Dateien und Ordner in einer unkomprimierten Datei. Öffne TAR im Browser, entpacke es oder speichere als ZIP. Kostenlos.",
+  "description": "TAR ist das Unix-Archivformat: Dateien und Ordner in einer unkomprimierten Datei. TAR im Browser öffnen, entpacken oder als ZIP speichern. Kostenlos.",
   "h1": "TAR",
   "name": "Bandarchiv",
   "lead": "Eine TAR fügt viele Dateien und Ordner mit Datumsangaben und Unix-Berechtigungen hintereinander in eine Datei ein. Sie komprimiert sie nicht; das übernimmt gzip und erzeugt `.tar.gz`.",

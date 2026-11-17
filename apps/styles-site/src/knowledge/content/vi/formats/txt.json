@@ -31,7 +31,7 @@
       ]
     },
     {
-      "h2": "Mã & Văn bản xử lý tệp văn bản như thế nào",
+      "h2": "Mã và văn bản xử lý tệp văn bản như thế nào",
       "list": [
         {
           "text": "Nhận diện bảng mã: UTF-8, UTF-16 có hoặc không có dấu thứ tự byte, rồi GBK, Big5, Shift-JIS, EUC-KR hoặc Windows-1252. Ngôn ngữ giao diện quyết định khi hai bảng mã phù hợp ngang nhau."
@@ -53,7 +53,7 @@
     {
       "h2": "Tạo tệp văn bản từ ứng dụng khác",
       "paragraphs": [
-        "[Ứng dụng Tài liệu](apps/doc) lưu mọi tài liệu thành `.txt` qua Tệp › Lưu thành…; định dạng, ảnh và bố trí bị bỏ, ô bảng được ngăn bằng tab. [Ứng dụng PDF](apps/pdf) ghi văn bản PDF thành tệp `.txt` từ thẻ Chuyển đổi."
+        "[Ứng dụng Tài liệu](apps/doc) lưu mọi tài liệu thành `.txt` qua Tệp › Lưu dưới dạng…; định dạng, ảnh và bố trí bị bỏ, ô bảng được ngăn bằng tab. [Ứng dụng PDF](apps/pdf) ghi văn bản PDF thành tệp `.txt` từ thẻ Chuyển đổi."
       ]
     }
   ],
@@ -64,7 +64,7 @@
     },
     {
       "app": "doc",
-      "text": "Qua Tệp › Mở bằng › Tài liệu: mỗi dòng trở thành một đoạn; Lưu ghi lại văn bản thuần theo bảng mã và dấu kết thúc dòng của tệp. Tệp `.txt` không lưu được định dạng; Tệp › Lưu thành… có thể ghi `.docx` thay thế."
+      "text": "Qua Tệp › Mở bằng › Tài liệu: mỗi dòng trở thành một đoạn; Lưu ghi lại văn bản thuần theo bảng mã và dấu kết thúc dòng của tệp. Tệp `.txt` không lưu được định dạng; Tệp › Lưu dưới dạng… có thể ghi `.docx` thay thế."
     }
   ],
   "compare": {
@@ -102,7 +102,7 @@
       {
         "label": "DOCX",
         "cells": [
-          "Bố trí trang đầy đủ",
+          "Bố cục trang đầy đủ",
           "Trình xử lý văn bản",
           "Tài liệu để sửa, in và chia sẻ"
         ]
@@ -118,7 +118,7 @@
   "faq": [
     {
       "q": "Tôi có thể đổi đuôi tệp .txt không?",
-      "a": "Có. Văn bản thuần có thể lưu dưới bất kỳ tên nào, chẳng hạn `notes.md` hoặc `data.csv`; Mã & Văn bản chuyển tô sáng và xem trước theo loại mới."
+      "a": "Có. Văn bản thuần có thể lưu dưới bất kỳ tên nào, chẳng hạn `notes.md` hoặc `data.csv`; Mã và văn bản chuyển tô sáng và xem trước theo loại mới."
     }
   ]
 }

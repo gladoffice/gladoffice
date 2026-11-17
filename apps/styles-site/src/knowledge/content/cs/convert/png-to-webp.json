@@ -1,8 +1,8 @@
 {
   "title": "PNG do WebP zdarma, se zachováním průhlednosti | GladOffice",
-  "description": "Převeď grafiku PNG na menší WebP na svém zařízení. Průhlednost zůstane, komprese je ztrátová se zvolenou kvalitou. Zdarma, bez účtu. Postup a odpovědi.",
+  "description": "Převeďte grafiku PNG na menší WebP na svém zařízení. Průhlednost zůstane, komprese je ztrátová se zvolenou kvalitou. Zdarma, bez účtu. Postup a odpovědi.",
   "h1": "Převést PNG do WebP",
-  "lead": "Zmenši obrázky PNG pro web a zachovej průhledné pozadí.",
+  "lead": "Zmenšete obrázky PNG pro web a zachovejte průhledné pozadí.",
   "app": "image",
   "why": {
     "h2": "Proč převést PNG do WebP",
@@ -10,12 +10,12 @@
   },
   "steps": [
     {
-      "title": "Otevři PNG",
-      "text": "Na této stránce stiskni **Otevřít Obrázek**, zvol Soubor › Otevřít… a vyber soubor `.png`."
+      "title": "Otevřete PNG",
+      "text": "Na této stránce stiskněte **Otevřít Obrázek**, zvolte Soubor › Otevřít… a vyberte soubor `.png`."
     },
     {
-      "title": "Ulož jako WebP",
-      "text": "Zvol Soubor › Uložit jako… a v poli **Uložit jako typ** vyber **Obrázek WebP (.webp)**. Dialog **Kvalita** zobrazí posuvník od 1 do 100 s výchozí hodnotou 90 a velikost výsledného souboru. Stiskni **OK** a zvol místo uložení."
+      "title": "Uložte jako WebP",
+      "text": "Zvolte Soubor › Uložit jako… a v poli **Uložit jako typ** vyberte **Obrázek WebP (.webp)**. Dialog **Kvalita** zobrazí posuvník od 1 do 100 s výchozí hodnotou 90 a velikost výsledného souboru. Stiskněte **OK** a zvolte místo uložení."
     }
   ],
   "kept": [
@@ -31,7 +31,7 @@
       "text": "WebP se zapisuje ztrátově při zvolené kvalitě, ne bezztrátově. Jemný text a tenké čáry mohou trochu změknout."
     },
     {
-      "text": "Soubor zapíše vlastní kodér WebP v prohlížeči. Chrome, Edge a Firefox ho mají. Safari ho nemá: tam soubor obsahuje data PNG s názvem `.webp`, proto pro tento převod použij jiný prohlížeč."
+      "text": "Soubor zapíše vlastní kodér WebP v prohlížeči. Chrome, Edge a Firefox ho mají. Safari ho nemá: tam soubor obsahuje data PNG s názvem `.webp`, proto pro tento převod použijte jiný prohlížeč."
     },
     {
       "text": "16bitové PNG se uloží s 8 bity na kanál, což je maximum WebP."
@@ -44,18 +44,18 @@
     {
       "h2": "Aplikace Obrázek zapisuje ztrátové WebP",
       "paragraphs": [
-        "WebP má bezztrátový režim, ale aplikace Obrázek zapisuje ztrátové WebP. Pro snímky obrazovky s textem a pixel art, které musejí zůstat přesné, si ponech PNG."
+        "WebP má bezztrátový režim, ale aplikace Obrázek zapisuje ztrátové WebP. Pro snímky obrazovky s textem a pixel art, které musejí zůstat přesné, si ponechte PNG."
       ]
     }
   ],
   "faq": [
     {
       "q": "Proč je moje WebP větší než PNG?",
-      "a": "To se může stát u drobné jednolité grafiky, například ikon s málo barvami, kterou už PNG ukládá dobře. V takovém případě si ponech PNG."
+      "a": "To se může stát u drobné jednolité grafiky, například ikon s málo barvami, kterou už PNG ukládá dobře. V takovém případě si ponechte PNG."
     },
     {
-      "q": "Můžu před převodem zmenšit obrázek v pixelech?",
-      "a": "Ano. Zvol Obrázek › Velikost obrázku… a nastav šířku a výšku v pixelech nebo procentech, potom ulož jako WebP. Můžeš ho také oříznout."
+      "q": "Mohu před převodem zmenšit obrázek v pixelech?",
+      "a": "Ano. Zvolte Obrázek › Velikost obrázku a nastavte šířku a výšku v pixelech nebo procentech, potom uložte jako WebP. Můžete ho také oříznout."
     }
   ],
   "related": [

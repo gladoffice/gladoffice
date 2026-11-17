@@ -1,6 +1,6 @@
 {
   "title": "Berkas TS: kode TypeScript atau video? | GladOffice",
-  "description": ".ts biasanya kode sumber TypeScript, tetapi dapat berupa video MPEG transport stream. Kenali jenis berkasmu dan buka TypeScript di browser.",
+  "description": ".ts biasanya kode sumber TypeScript, tetapi dapat berupa video MPEG transport stream. Kenali jenis berkas Anda dan buka TypeScript di browser.",
   "h1": "TS",
   "name": "TypeScript",
   "lead": "TypeScript adalah JavaScript dengan tipe. `.ts` memuat kode sumbernya sebagai teks, lalu compiler mengubahnya menjadi JavaScript.",
@@ -50,7 +50,7 @@
   ],
   "faq": [
     {
-      "q": "Mengapa video .ts-ku tidak dapat dibuka?",
+      "q": "Mengapa video .ts saya tidak dapat dibuka?",
       "a": "GladOffice memperlakukan `.ts` sebagai TypeScript. Video transport stream berupa biner, sehingga Kode & Teks menyebutnya bukan teks. [Aplikasi Video](apps/video) tidak membuka video `.ts`; konversi dahulu ke MP4 dengan alat video."
     },
     {

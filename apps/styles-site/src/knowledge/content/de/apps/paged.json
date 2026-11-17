@@ -1,8 +1,8 @@
 {
   "title": "DjVu und XPS im Browser öffnen und als PDF speichern | GladOffice",
-  "description": "Lies DjVu-Scans und XPS-Dokumente seitenweise im Browser. Speichere alle Seiten als PDF oder die aktuelle als PNG. Ohne Programminstallation.",
+  "description": "Lesen Sie DjVu-Scans und XPS-Dokumente seitenweise im Browser. Speichern Sie alle Seiten als PDF oder die aktuelle als PNG. Ohne Programminstallation.",
   "h1": "DjVu- und XPS-Dokumente lesen und als PDF speichern",
-  "lead": "Öffne ein DjVu-Buch oder einen Scan oder ein aus Windows gedrucktes XPS-Dokument und scrolle durch seine Seiten. Speichere das ganze Dokument als PDF oder die aktuelle Seite als PNG.",
+  "lead": "Öffnen Sie ein DjVu-Buch oder einen Scan oder ein aus Windows gedrucktes XPS-Dokument und scrollen Sie durch seine Seiten. Speichern Sie das ganze Dokument als PDF oder die aktuelle Seite als PNG.",
   "fan": [
     "djv",
     "djvu",
@@ -17,7 +17,7 @@
     },
     {
       "label": "Neues Dokument",
-      "text": "Keines. Die App DjVu & XPS öffnet eine Datei; ihr Link fordert dich zur Dateiauswahl auf"
+      "text": "Keines. Die App DjVu & XPS öffnet eine Datei; ihr Link fordert Sie zur Dateiauswahl auf"
     }
   ],
   "features": [
@@ -29,12 +29,12 @@
     {
       "glyph": "list-ordered",
       "title": "Zu einer Seite wechseln",
-      "text": "**Vorherige Seite** und **Nächste Seite**, ein Seitenzahlfeld mit Gesamtzahl sowie die Tasten PageUp, PageDown, Home und End."
+      "text": "**Vorherige Seite** und **Nächste Seite**, ein Seitenzahlfeld mit Gesamtzahl sowie die Tasten Bild auf, Bild ab, Pos1 und Ende."
     },
     {
       "glyph": "zoom-in",
       "title": "Zoomen und An Breite anpassen",
-      "text": "Seiten öffnen sich mit **An Breite anpassen** und folgen der Tabbreite. Vergrößere und verkleinere mit den Schaltflächen oder Ctrl/⌘ + und −."
+      "text": "Seiten öffnen sich mit **An Breite anpassen** und folgen der Tabbreite. Vergrößern und verkleinern Sie mit den Schaltflächen oder Strg/⌘ + und −."
     },
     {
       "glyph": "book-copy",
@@ -49,12 +49,12 @@
     {
       "glyph": "file-output",
       "title": "Als PDF speichern",
-      "text": "Datei › Speichern unter › PDF schreibt jede Seite als Bild: XPS mit 150 dpi, DjVu in seiner eigenen Auflösung bis zu 300 dpi. Fotos werden als JPEG gespeichert, zweifarbige Seiten wie Text und Strichzeichnungen als PNG."
+      "text": "Datei › Speichern unter… › PDF schreibt jede Seite als Bild: XPS mit 150 dpi, DjVu in seiner eigenen Auflösung bis zu 300 dpi. Fotos werden als JPEG gespeichert, zweifarbige Seiten wie Text und Strichzeichnungen als PNG."
     },
     {
       "glyph": "image",
       "title": "Eine Seite als PNG speichern",
-      "text": "Datei › Speichern unter › PNG speichert die aktuelle Seite als Bild."
+      "text": "Datei › Speichern unter… › PNG speichert die aktuelle Seite als Bild."
     }
   ],
   "sections": [
@@ -83,7 +83,7 @@
     },
     {
       "q": "Warum meldet meine DjVu-Datei, dass ihre Seiten in anderen Dateien liegen?",
-      "a": "Einige DjVu-Bücher sind „indirekt“: Eine kleine Indexdatei verweist für jede Seite auf eine separate Datei. Die App öffnet nur DjVu-Dateien, die ihre Seiten selbst enthalten. Wenn du den ganzen Satz hast, bündele ihn zuerst mit einem DjVu-Werkzeug in einer Datei."
+      "a": "Einige DjVu-Bücher sind „indirekt“: Eine kleine Indexdatei verweist für jede Seite auf eine separate Datei. Die App öffnet nur DjVu-Dateien, die ihre Seiten selbst enthalten. Wenn Sie den ganzen Satz haben, bündeln Sie ihn zuerst mit einem DjVu-Werkzeug in einer Datei."
     },
     {
       "q": "Funktionieren Links in XPS-Dokumenten?",

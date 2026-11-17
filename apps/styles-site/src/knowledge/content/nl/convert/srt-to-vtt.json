@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Je SRT-bestand openen",
-      "text": "Druk op **Code & tekst openen** op deze pagina, kies vervolgens Bestand › Openen… en selecteer het `.srt`-bestand of sleep het op het venster."
+      "text": "Druk op **Code en tekst openen** op deze pagina, kies vervolgens Bestand › Openen… en selecteer het `.srt`-bestand of sleep het op het venster."
     },
     {
       "title": "Opslaan als VTT",
@@ -57,7 +57,7 @@
     {
       "h2": "Oude SRT-bestanden met andere coderingen",
       "paragraphs": [
-        "Veel SRT-bestanden zijn opgeslagen in een oudere codering zoals Windows-1252, GB18030 of Big5. De Code & tekst-app detecteert de codering bij het openen en toont die in de statusbalk. Als de letters verkeerd lijken, gebruik je de coderingskiezer in de statusbalk om het bestand vóór het omzetten met de juiste codering te heropenen. Het VTT-bestand is altijd UTF-8, zoals browsers verwachten."
+        "Veel SRT-bestanden zijn opgeslagen in een oudere codering zoals Windows-1252, GB18030 of Big5. De Code en tekst-app detecteert de codering bij het openen en toont die in de statusbalk. Als de letters verkeerd lijken, gebruik je de coderingskiezer in de statusbalk om het bestand vóór het omzetten met de juiste codering te heropenen. Het VTT-bestand is altijd UTF-8, zoals browsers verwachten."
       ]
     }
   ],

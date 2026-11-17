@@ -12,7 +12,7 @@
   "glance": [
     {
       "label": "Mengekstrak",
-      "text": "Berkas pilihan atau seluruh arsip, ke folder yang kamu pilih atau sebagai unduhan"
+      "text": "Berkas pilihan atau seluruh arsip, ke folder yang Anda pilih atau sebagai unduhan"
     },
     {
       "label": "Batas ekstraksi",
@@ -48,7 +48,7 @@
     {
       "glyph": "arrow-right-left",
       "title": "Simpan sebagai ZIP",
-      "text": "Berkas › Simpan Sebagai › Arsip ZIP (.zip) menyimpan arsip 7z, TAR, atau GZ sebagai ZIP dengan berkas dan folder yang sama. ZIP disimpan tanpa perubahan."
+      "text": "File › Simpan Sebagai… › Arsip ZIP (.zip) menyimpan arsip 7z, TAR, atau GZ sebagai ZIP dengan berkas dan folder yang sama. ZIP disimpan tanpa perubahan."
     },
     {
       "glyph": "shield-check",
@@ -57,8 +57,8 @@
     },
     {
       "glyph": "folder-check",
-      "title": "Berkas tetap di dalam foldermu",
-      "text": "Jalur dibersihkan sebelum penulisan: tanpa jalur absolut, huruf drive, atau `..`, sehingga arsip tidak dapat menaruh berkas di luar folder pilihanmu."
+      "title": "Berkas tetap di dalam folder Anda",
+      "text": "Jalur dibersihkan sebelum penulisan: tanpa jalur absolut, huruf drive, atau `..`, sehingga arsip tidak dapat menaruh berkas di luar folder pilihan Anda."
     },
     {
       "glyph": "list",
@@ -85,7 +85,7 @@
           "text": "Berkas `.bz2` dan `.xz`, sehingga `.tar.bz2` dan `.tar.xz` tidak dapat dibuka."
         },
         {
-          "text": "Sebagian berkas di dalam arsip yang didukung: 7z yang dikompresi dengan PPMd, BZip2, atau BCJ2, dan berkas ZIP dengan kompresi selain Deflate atau tanpa kompresi. Berkas tetap tercantum, tetapi saat dibuka muncul \"Entri ini memakai kompresi yang tidak dapat diekstrak GladOffice.\""
+          "text": "Sebagian berkas di dalam arsip yang didukung: 7z yang dikompresi dengan PPMd, BZip2, atau BCJ2, dan berkas ZIP dengan kompresi selain Deflate atau tanpa kompresi. Berkas tetap tercantum, tetapi saat dibuka muncul \"Entri ini dikompresi dengan cara yang tidak dapat diekstrak GladOffice.\""
         },
         {
           "text": "`.tar.gz` atau `.tgz` yang hasil ekstraksinya melebihi 2 GB ditolak dengan pesan \"Arsip ini terlalu besar untuk dibuka.\""
@@ -102,8 +102,8 @@
       "a": "ZIP yang tidak menandai namanya sebagai UTF-8 dibaca sebagai UTF-8 jika byte-nya memungkinkan, atau sebagai Latin-1 jika tidak. Nama yang ditulis dengan halaman kode lain, misalnya oleh alat Windows lama dalam bahasa Mandarin atau Rusia, dapat menampilkan karakter yang salah."
     },
     {
-      "q": "Bisakah aku menambah atau menghapus berkas dalam arsip?",
-      "a": "Tidak. Aplikasi Arsip adalah penampil: aplikasi ini tidak pernah mengubah arsip. Kamu dapat mengekstrak berkas dan menyimpan seluruh arsip sebagai ZIP."
+      "q": "Bisakah saya menambah atau menghapus berkas dalam arsip?",
+      "a": "Tidak. Aplikasi Arsip adalah penampil: aplikasi ini tidak pernah mengubah arsip. Anda dapat mengekstrak berkas dan menyimpan seluruh arsip sebagai ZIP."
     }
   ],
   "related": [

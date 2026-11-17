@@ -1,8 +1,8 @@
 {
   "title": "CSV kostenlos in TSV umwandeln, ohne Upload | GladOffice",
-  "description": "Wandle Komma- oder Semikolon-CSV im Browser in TSV um. Felder mit Anführungszeichen werden korrekt gelesen, Ausgabe in UTF-8. Kostenlos, ohne Upload und Konto.",
+  "description": "Komma- oder Semikolon-CSV im Browser in TSV umwandeln. Felder mit Anführungszeichen werden korrekt gelesen, Ausgabe in UTF-8. Gratis, ohne Upload oder Konto.",
   "h1": "CSV in TSV umwandeln",
-  "lead": "Erstelle eine tabulatorgetrennte Kopie einer CSV-Datei für Werkzeuge, die Tabulatoren erwarten, oder für Daten mit vielen Kommas.",
+  "lead": "Erstellen Sie eine tabulatorgetrennte Kopie einer CSV-Datei für Werkzeuge, die Tabulatoren erwarten, oder für Daten mit vielen Kommas.",
   "app": "sheet",
   "why": {
     "h2": "Warum CSV in TSV umwandeln",
@@ -11,15 +11,15 @@
   "steps": [
     {
       "title": "CSV öffnen",
-      "text": "Klicke hier auf **Tabellenkalkulation öffnen**, wähle Datei › Öffnen… oder ziehe die `.csv`-Datei auf das Fenster. Kommas, Semikolons oder Tabulatoren werden erkannt, Felder mit Anführungszeichen korrekt gelesen."
+      "text": "Klicken Sie hier auf **Tabelle öffnen**, wählen Sie Datei › Öffnen… oder ziehen Sie die `.csv`-Datei auf das Fenster. Kommas, Semikolons oder Tabulatoren werden erkannt, Felder mit Anführungszeichen korrekt gelesen."
     },
     {
       "title": "Spalten prüfen",
-      "text": "Prüfe, ob jedes Feld in einer eigenen Spalte steht. Eine erste Zeile `sep=;` legt das Trennzeichen fest, falls die Erkennung falsch liegt."
+      "text": "Prüfen Sie, ob jedes Feld in einer eigenen Spalte steht. Eine erste Zeile `sep=;` legt das Trennzeichen fest, falls die Erkennung falsch liegt."
     },
     {
       "title": "TSV exportieren",
-      "text": "Wähle Datei › TSV exportieren… und den Speicherort für `<name>.tsv`."
+      "text": "Wählen Sie Datei › TSV exportieren… und den Speicherort für `<name>.tsv`."
     }
   ],
   "kept": [
@@ -50,7 +50,7 @@
   "faq": [
     {
       "q": "Kann ich anschließend am TSV weiterarbeiten?",
-      "a": "Ja. Öffne die `.tsv`-Datei; Speichern schreibt wieder TSV."
+      "a": "Ja. Öffnen Sie die `.tsv`-Datei; Speichern schreibt wieder TSV."
     },
     {
       "q": "Wie groß darf eine CSV-Datei sein?",

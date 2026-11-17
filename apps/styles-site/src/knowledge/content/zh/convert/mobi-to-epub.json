@@ -1,12 +1,12 @@
 {
   "title": "免费在浏览器中将MOBI转为EPUB，无需上传 | GladOffice",
-  "description": "在本机将MOBI电子书转换为Kobo、Apple Books等阅读器使用的EPUB。保留章节、目录、封面和图像。免费，无需账号。",
+  "description": "在本机将MOBI电子书转换为Kobo、Apple Books等阅读器使用的EPUB。保留章节、目录、封面和图像。免费，无需注册账号。",
   "h1": "MOBI转EPUB",
-  "lead": "将旧Kindle MOBI电子书转换为几乎所有其他阅读器和阅读App都能打开的EPUB。",
+  "lead": "将旧Kindle MOBI电子书转换为几乎所有其他阅读器和阅读应用都能打开的EPUB。",
   "app": "ebook",
   "why": {
     "h2": "为什么将MOBI转为EPUB",
-    "text": "MOBI主要由Kindle读取。Kobo和PocketBook阅读器、Apple Books、Google Play Books及大多数图书馆App需要开放电子书标准EPUB。"
+    "text": "MOBI主要由Kindle读取。Kobo和PocketBook阅读器、Apple Books、Google Play Books及大多数图书馆应用需要开放电子书标准EPUB。"
   },
   "steps": [
     {
@@ -15,7 +15,7 @@
     },
     {
       "title": "另存为EPUB",
-      "text": "选择文件 › 另存为，然后选择**EPUB电子书（.epub）**。"
+      "text": "选择文件 › 另存为，然后选择**EPUB电子书(.epub)**。"
     },
     {
       "title": "选择保存位置",

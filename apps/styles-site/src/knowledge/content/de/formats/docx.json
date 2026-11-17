@@ -1,6 +1,6 @@
 {
   "title": "DOCX-Datei: Bedeutung, Öffnen und Umwandeln | GladOffice",
-  "description": "DOCX ist seit Office 2007 das Word-Format. Erfahre mehr, öffne und bearbeite es kostenlos im Browser und wandle es in PDF, ODT oder EPUB um.",
+  "description": "DOCX ist seit Office 2007 das Word-Format. Erfahren Sie mehr, öffnen und bearbeiten Sie es gratis im Browser und wandeln Sie es in PDF, ODT oder EPUB um.",
   "h1": "DOCX",
   "name": "Word-Dokument (Office Open XML)",
   "lead": "DOCX ist das Dateiformat für Microsoft-Word-Dokumente. Es ist ein ZIP-Paket aus XML-Teilen, das die meisten Textverarbeitungen lesen und schreiben können.",
@@ -61,7 +61,7 @@
     {
       "h2": "Wie GladOffice DOCX behandelt",
       "paragraphs": [
-        "Die App Dokument liest und schreibt DOCX in deinem Browser. Beim Speichern werden unveränderte Teile so zurückgeschrieben, wie sie waren. Jeder Speichervorgang endet mit einem Reparaturschritt, der die Datei für Office gültig hält.",
+        "Die App Dokument liest und schreibt DOCX in Ihrem Browser. Beim Speichern werden unveränderte Teile so zurückgeschrieben, wie sie waren. Jeder Speichervorgang endet mit einem Reparaturschritt, der die Datei für Office gültig hält.",
         "Eine DOCX mit Öffnungspasswort wird nach Eingabe des Passworts im Browser entschlüsselt und behält ihr Passwort beim Speichern."
       ]
     }

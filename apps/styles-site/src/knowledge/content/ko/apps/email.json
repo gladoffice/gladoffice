@@ -55,12 +55,12 @@
     {
       "glyph": "file-text",
       "title": "PDF로 저장",
-      "text": "파일 › 다른 이름으로 저장 › PDF 문서(.pdf)는 제목, 헤더, 첨부 파일 이름, 본문 텍스트를 담은 A4 PDF를 만듭니다."
+      "text": "파일 › 다른 이름으로 저장… › PDF 문서 (.pdf)는 제목, 헤더, 첨부 파일 이름, 본문 텍스트를 담은 A4 PDF를 만듭니다."
     },
     {
       "glyph": "file-output",
       "title": "MSG를 EML로 변환",
-      "text": "파일 › 다른 이름으로 저장 › 이메일 메시지(.eml)는 Outlook 메시지를 첨부 파일이 포함된 표준 `.eml`로 저장합니다."
+      "text": "파일 › 다른 이름으로 저장… › 이메일 메시지 (.eml)는 Outlook 메시지를 첨부 파일이 포함된 표준 `.eml`로 저장합니다."
     }
   ],
   "sections": [

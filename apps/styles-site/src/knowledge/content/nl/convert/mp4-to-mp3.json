@@ -15,11 +15,11 @@
     },
     {
       "title": "Trim als je wilt",
-      "text": "Selecteer een stuk op de golfvorm en gebruik **Trimmen** om alleen dat te behouden of **Verwijderen** om het weg te halen."
+      "text": "Selecteer een stuk op de golfvorm en gebruik **Bijsnijden** om alleen dat te behouden of **Verwijderen** om het weg te halen."
     },
     {
       "title": "Opslaan als MP3",
-      "text": "Kies Bestand › Opslaan als, selecteer **MP3-audio (.mp3)** bij Opslaan als type en kies waar je het opslaat."
+      "text": "Kies Bestand › Opslaan als…, selecteer **MP3-audio (.mp3)** bij Opslaan als type en kies waar je het opslaat."
     }
   ],
   "kept": [
@@ -57,7 +57,7 @@
     {
       "h2": "Je browser decodeert de audio",
       "paragraphs": [
-        "De app Audio gebruikt de eigen decoder van je browser om videogeluid te lezen. Kan die de audio niet decoderen, dan verschijnt ‘Deze browser kan niet decoderen’ met de bestandsnaam. De MP3-encoder wordt met GladOffice meegeleverd en werkt in elke browser met WebAssembly."
+        "De app Audio gebruikt de eigen decoder van je browser om videogeluid te lezen. Kan die de audio niet decoderen, dan meldt de app dat deze browser het genoemde bestand niet kan decoderen. De MP3-encoder wordt met GladOffice meegeleverd en werkt in elke browser met WebAssembly."
       ]
     }
   ],

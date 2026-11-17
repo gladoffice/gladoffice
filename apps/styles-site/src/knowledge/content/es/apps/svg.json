@@ -1,8 +1,8 @@
 {
-  "title": "Editor SVG vectorial: dibuja y anima gráficos | GladOffice",
+  "title": "Editor de Vector SVG: dibuja y anima | GladOffice",
   "description": "Dibuja formas y trazados, anímalos con fotogramas clave, articula personajes con huesos y exporta SVG, PNG, Lottie, MP4 o GIF en tu navegador.",
   "h1": "Dibuja y anima gráficos SVG en tu navegador",
-  "lead": "Dibuja con formas, trazados y texto y anímalos en una línea de tiempo. El archivo guardado es un `.svg` normal que cualquier navegador muestra y reproduce; el editor SVG vectorial lo reabre con sus fotogramas clave.",
+  "lead": "Dibuja con formas, trazados y texto y anímalos en una línea de tiempo. El archivo guardado es un `.svg` normal que cualquier navegador muestra y reproduce; el editor de Vector SVG lo reabre con sus fotogramas clave.",
   "fan": [
     "png",
     "gif",
@@ -13,11 +13,11 @@
   "glance": [
     {
       "label": "Modos",
-      "text": "**Diseñar** para el dibujo, **Animar** para la línea de tiempo"
+      "text": "**Diseño** para el dibujo, **Animación** para la línea de tiempo"
     },
     {
       "label": "Dibujo nuevo",
-      "text": "Una mesa de trabajo blanca de 800 × 600, o una de unas 40 muestras en Archivo › Nuevo desde plantilla"
+      "text": "Una mesa de trabajo blanca de 800 × 600, o una de unas 40 muestras en Archivo comprimido › Nuevo a partir de plantilla…"
     },
     {
       "label": "Exporta",
@@ -28,22 +28,22 @@
     {
       "glyph": "pen-tool",
       "title": "Formas, trazados y texto",
-      "text": "Dibuja rectángulos, elipses, líneas, polígonos, trazados con pluma y texto, y agrúpalos. Edita los puntos de un trazado con Nodos, como puntos de esquina, suaves o simétricos."
+      "text": "Dibuja rectángulos, elipses, líneas, polígonos, trazados con pluma y texto, y agrúpalos. Edita los puntos de un trazado con la herramienta Nodo, como puntos de esquina, suaves o simétricos."
     },
     {
       "glyph": "squares-unite",
       "title": "Combina formas",
-      "text": "Unión, Restar, Intersección y Excluir convierten dos o más formas en un trazado, desde Editar o los botones junto a Alinear."
+      "text": "Unión, Restar, Intersecar y Excluir convierten dos o más formas en un trazado, desde el menú Edición o los botones junto a Alinear."
     },
     {
       "glyph": "magnet",
       "title": "Ajuste y guías",
-      "text": "Al mover o redimensionar, los bordes y centros se ajustan a otras formas y a la mesa de trabajo, con líneas guía. Mantén Ctrl (⌘ en Mac) para colocar libremente. Vista › Ajustar lo desactiva."
+      "text": "Al mover o redimensionar, los bordes y centros se ajustan a otras formas y a la mesa de trabajo, con líneas guía. Mantén Ctrl (⌘ en Mac) para colocar libremente. Ver › Ajuste lo desactiva."
     },
     {
       "glyph": "clock",
       "title": "Animación con fotogramas clave",
-      "text": "En Animar, un cambio en el cabezal escribe un fotograma clave. Posición, rotación, escala, opacidad, color de relleno y trazo, anchura del trazo, dibujo de líneas y la propia forma del trazado pueden moverse, cada uno con su propia aceleración."
+      "text": "En Animación, un cambio en el cabezal escribe un fotograma clave. Posición, rotación, escala, opacidad, color de relleno y trazo, anchura del trazo, dibujo de líneas y la propia forma del trazado pueden moverse, cada uno con su propia aceleración."
     },
     {
       "glyph": "bone",
@@ -53,7 +53,7 @@
     {
       "glyph": "repeat",
       "title": "Bucle o una sola reproducción",
-      "text": "El ajuste **Bucle** decide si la animación del archivo guardado se repite indefinidamente o se reproduce una vez y se detiene en el último fotograma."
+      "text": "El ajuste **Animación en bucle** decide si la animación del archivo guardado se repite indefinidamente o se reproduce una vez y se detiene en el último fotograma."
     },
     {
       "glyph": "file-json",
@@ -67,7 +67,7 @@
     },
     {
       "glyph": "type",
-      "title": "Texto que viaja contigo",
+      "title": "Texto que conserva su aspecto",
       "text": "Una exportación SVG puede incrustar las fuentes necesarias o convertir el texto en contornos, para que se vea igual en un dispositivo sin esas fuentes."
     },
     {
@@ -81,13 +81,13 @@
       "h2": "Guardar y exportar",
       "paragraphs": [
         "Guardar escribe un `.svg` normal. Su animación es CSS, por lo que un navegador, página web o `<img>` la reproduce sin scripts. El modelo propio del editor, con fotogramas clave, aceleración, nombres de capas y huesos, se incluye en los metadatos del archivo.",
-        "Si otro programa cambia el dibujo, el editor SVG vectorial detecta que ya no coincide con su modelo. Lee entonces el dibujo tal como está y avisa si ha tenido que descartar la animación de la línea de tiempo."
+        "Si otro programa cambia el dibujo, el editor de Vector SVG detecta que ya no coincide con su modelo. Lee entonces el dibujo tal como está y avisa si ha tenido que descartar la animación de la línea de tiempo."
       ]
     },
     {
       "h2": "Con otras aplicaciones",
       "paragraphs": [
-        "Un dibujo SVG se puede colocar como imagen en un documento de [Diseño](apps/design) o [Vídeo](apps/movie), y su animación se reproduce allí. Haz clic derecho y elige **Editar en el editor SVG vectorial** para cambiarlo en su propia pestaña."
+        "Un dibujo SVG se puede colocar como imagen en un documento de [Diseño](apps/design) o [Vídeo](apps/movie), y su animación se reproduce allí. Haz clic derecho y elige **Editar en el editor de vector SVG** para cambiarlo en su propia pestaña."
       ]
     },
     {
@@ -108,11 +108,11 @@
   "faq": [
     {
       "q": "¿Por qué mi SVG se abre en Código y texto o Imagen?",
-      "a": "Un `.svg` se abre en la aplicación que elegiste la última vez para SVG, y en el editor SVG vectorial la primera vez. Archivo › Abrir con alterna entre el editor SVG vectorial, [Código y texto](apps/text) para el código fuente e [Imagen](apps/image) para los píxeles."
+      "a": "Un `.svg` se abre en la aplicación que elegiste la última vez para SVG, y en el editor de Vector SVG la primera vez. Archivo › Abrir con alterna entre el editor de Vector SVG, [Código y texto](apps/text) para el código fuente e [Imagen](apps/image) para los píxeles."
     },
     {
       "q": "¿Por qué Vídeo y GIF están desactivados en Exportar?",
-      "a": "Necesitan movimiento. Un dibujo sin fotogramas clave indica «Añade animación para exportar vídeo o GIF». Cambia a Animar y modifica primero algo en otro momento de la línea de tiempo."
+      "a": "Necesitan movimiento. Un dibujo sin fotogramas clave indica «Añade animación para exportar vídeo o GIF.» Cambia a Animación y modifica primero algo en otro momento de la línea de tiempo."
     }
   ],
   "related": [

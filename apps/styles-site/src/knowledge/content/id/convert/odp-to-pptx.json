@@ -11,15 +11,15 @@
   "steps": [
     {
       "title": "Buka ODP",
-      "text": "Tekan **Buka Presentasi** di halaman ini, lalu pilih Berkas › Buka dan pilih berkas. Konverter perkantoran mengubahnya menjadi XML PowerPoint untuk editor; pada kali pertama diunduh, sekitar 35 MB."
+      "text": "Tekan **Buka Presentasi** di halaman ini, lalu pilih File › Buka… dan pilih berkas. Konverter perkantoran mengubahnya menjadi XML PowerPoint untuk editor; pada kali pertama diunduh, sekitar 35 MB."
     },
     {
       "title": "Simpan Sebagai PPTX",
-      "text": "Pilih Berkas › Simpan Sebagai lalu pilih `.pptx` dalam daftar Simpan sebagai tipe."
+      "text": "Pilih File › Simpan Sebagai… lalu pilih `.pptx` dalam daftar Simpan sebagai jenis."
     },
     {
       "title": "Pilih lokasi penyimpanan",
-      "text": "Tab kini mengedit PPTX; `.odp` kamu tetap apa adanya."
+      "text": "Tab kini mengedit PPTX; `.odp` Anda tetap apa adanya."
     }
   ],
   "kept": [
@@ -30,7 +30,7 @@
       "text": "Ukuran slide, termasuk 4:3 dan ukuran khusus."
     },
     {
-      "text": "Setiap slide yang tidak kamu sentuh ditulis sesuai hasil konverter."
+      "text": "Setiap slide yang tidak Anda sentuh ditulis sesuai hasil konverter."
     }
   ],
   "changes": [
@@ -41,7 +41,7 @@
       "text": "Font yang tidak dimiliki aplikasi tampil dengan font serupa di editor. PPTX tetap menyebut font aslinya."
     },
     {
-      "text": "Tanpa konverter yang bisa menulis ODP di perangkatmu, ODP langsung terbuka sebagai salinan `.pptx` baru."
+      "text": "Tanpa konverter yang bisa menulis ODP di perangkat Anda, ODP langsung terbuka sebagai salinan `.pptx` baru."
     }
   ],
   "related": [

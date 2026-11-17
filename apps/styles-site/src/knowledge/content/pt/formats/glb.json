@@ -54,7 +54,7 @@
       "h2": "GLB no GladOffice",
       "paragraphs": [
         "O [app Modelo 3D](apps/model) abre GLB e mostra órbita, estrutura de arame, grade e eixos, tamanho, triângulos e vértices. Um GLB comprimido com Draco, KTX2 ou meshopt não abre: o app informa que precisa de um decodificador não incluído. Animações não são reproduzidas.",
-        "Arquivo › Salvar como grava novamente como GLB ou como OBJ ou STL. OBJ e STL mantêm apenas as formas, como explicam as páginas de conversão."
+        "Arquivo › Salvar Como… grava novamente como GLB ou como OBJ ou STL. OBJ e STL mantêm apenas as formas, como explicam as páginas de conversão."
       ]
     }
   ],

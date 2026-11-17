@@ -1,8 +1,8 @@
 {
   "title": "AZW3 kostenlos in PDF umwandeln, ohne Upload | GladOffice",
-  "description": "Wandle Kindle-AZW3- und AZW-Bücher ohne DRM auf deinem Gerät in PDF um: A5-Seiten, auswählbarer Text, Kapitel auf neuen Seiten. Kostenlos, ohne Konto.",
+  "description": "Wandeln Sie Kindle-AZW3- und AZW-Bücher ohne DRM lokal in PDF um: A5-Seiten, auswählbarer Text, Kapitel auf neuen Seiten. Kostenlos, ohne Konto.",
   "h1": "AZW3 in PDF umwandeln",
-  "lead": "Wandle ein Kindle-Buch in AZW3 oder AZW in ein PDF um, das du überall lesen, drucken und teilen kannst.",
+  "lead": "Wandeln Sie ein Kindle-Buch in AZW3 oder AZW in ein PDF um, das Sie überall lesen, drucken und teilen können.",
   "app": "ebook",
   "why": {
     "h2": "Warum AZW3 in PDF umwandeln",
@@ -11,15 +11,15 @@
   "steps": [
     {
       "title": "AZW3 auswählen",
-      "text": "Klicke hier auf **E-Book öffnen** und wähle die `.azw3`- oder `.azw`-Datei aus, oder ziehe sie auf das GladOffice-Fenster."
+      "text": "Klicken Sie hier auf **E-Book öffnen** und wählen Sie die `.azw3`- oder `.azw`-Datei aus, oder ziehen Sie sie auf das GladOffice-Fenster."
     },
     {
       "title": "Als PDF speichern",
-      "text": "Wähle Datei › Speichern unter und **PDF-Dokument (.pdf)**."
+      "text": "Wählen Sie Datei › Speichern unter… und **PDF-Dokument (.pdf)**."
     },
     {
       "title": "Speicherort wählen",
-      "text": "Speichere die PDF-Datei."
+      "text": "Speichern Sie die PDF-Datei."
     }
   ],
   "kept": [

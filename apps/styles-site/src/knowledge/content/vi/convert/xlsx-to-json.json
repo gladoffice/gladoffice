@@ -14,12 +14,12 @@
       "text": "Nhấn **Mở Bảng tính** trên trang này, rồi chọn Tệp › Mở… hoặc thả tệp `.xlsx` vào cửa sổ, sau đó nhấp thẻ trang tính mong muốn. JSON chứa một trang tính, là trang đang hoạt động."
     },
     {
-      "title": "Lưu thành JSON",
-      "text": "Chọn Tệp › Lưu thành… rồi chọn **JSON (.json)** trong danh sách **Lưu dưới dạng**."
+      "title": "Lưu dưới dạng JSON",
+      "text": "Chọn Tệp › Lưu dưới dạng… rồi chọn **JSON (.json)** trong danh sách **Loại tệp**."
     },
     {
       "title": "Xác nhận và lưu",
-      "text": "Nếu sổ làm việc có công thức, định dạng hoặc trang tính khác, hộp thoại hỏi trước: nhấn **Lưu thành JSON**. Sau đó chọn nơi lưu. JSON được ghi thành tệp mới; thẻ vẫn ở sổ làm việc."
+      "text": "Nếu sổ làm việc có công thức, định dạng hoặc trang tính khác, hộp thoại hỏi trước: nhấn **Lưu dưới dạng JSON**. Sau đó chọn nơi lưu. JSON được ghi thành tệp mới; thẻ vẫn ở sổ làm việc."
     }
   ],
   "kept": [
@@ -55,8 +55,8 @@
   ],
   "faq": [
     {
-      "q": "Vì sao Lưu thành JSON chưa sẵn sàng với sổ làm việc lớn?",
-      "a": "Sổ làm việc lớn tải các hàng ở chế độ nền. Lưu thành JSON đợi toàn bộ sổ được tải và sẽ thông báo nếu bạn thử sớm hơn."
+      "q": "Vì sao Lưu dưới dạng JSON chưa sẵn sàng với sổ làm việc lớn?",
+      "a": "Sổ làm việc lớn tải các hàng ở chế độ nền. Lưu dưới dạng JSON đợi toàn bộ sổ được tải và sẽ thông báo nếu bạn thử sớm hơn."
     },
     {
       "q": "Tôi có thể sửa JSON như bảng rồi lưu lại không?",
@@ -64,7 +64,7 @@
     },
     {
       "q": "Hộp thoại trước khi lưu có nghĩa gì?",
-      "a": "Hộp thoại cảnh báo JSON chỉ giữ giá trị của trang tính hiện tại. **Lưu thành .xlsx** giữ sổ làm việc thay thế, còn **Không hỏi lại** tắt cảnh báo."
+      "a": "Hộp thoại cảnh báo JSON chỉ giữ giá trị của trang tính hiện tại. **Lưu dưới dạng .xlsx** giữ sổ làm việc thay thế, còn **Không hỏi lại** tắt cảnh báo."
     }
   ],
   "related": [

@@ -6,12 +6,12 @@
   "app": "slides",
   "why": {
     "h2": "Mengapa mengubah Keynote ke PowerPoint",
-    "text": "Keynote hanya berjalan di perangkat Apple, dan format `.key` tidak dipublikasikan. Jika seseorang mengirim presentasi Keynote dan kamu memakai Windows atau Linux, PPTX adalah versi yang bisa kamu buka, edit, dan presentasikan."
+    "text": "Keynote hanya berjalan di perangkat Apple, dan format `.key` tidak dipublikasikan. Jika seseorang mengirim presentasi Keynote dan Anda memakai Windows atau Linux, PPTX adalah versi yang bisa Anda buka, edit, dan presentasikan."
   },
   "steps": [
     {
       "title": "Buka berkas Keynote",
-      "text": "Tekan **Buka Presentasi** di halaman ini, lalu pilih Berkas › Buka dan pilih `.key`. Konverter perkantoran membacanya dan membuka salinan PowerPoint dengan nama mengikuti berkas, berakhiran `.pptx`."
+      "text": "Tekan **Buka Presentasi** di halaman ini, lalu pilih File › Buka… dan pilih `.key`. Konverter perkantoran membacanya dan membuka salinan PowerPoint dengan nama mengikuti berkas, berakhiran `.pptx`."
     },
     {
       "title": "Periksa slide",
@@ -30,7 +30,7 @@
       "text": "Berkas `.key` asli, tidak disentuh."
     },
     {
-      "text": "Semua yang kemudian kamu edit disimpan sebagai XML PowerPoint standar yang dibuka Keynote, PowerPoint, dan Impress."
+      "text": "Semua yang kemudian Anda edit disimpan sebagai XML PowerPoint standar yang dibuka Keynote, PowerPoint, dan Impress."
     }
   ],
   "changes": [
@@ -46,9 +46,9 @@
   ],
   "sections": [
     {
-      "h2": "Jika kamu memiliki Mac",
+      "h2": "Jika Anda memiliki Mac",
       "paragraphs": [
-        "Keynote sendiri mengekspor PowerPoint melalui Berkas › Ekspor Ke › PowerPoint. Itu konversi paling setia, karena Keynote mengenal formatnya sendiri. GladOffice berguna ketika tidak ada perangkat Apple di dekatmu."
+        "Keynote sendiri mengekspor PowerPoint melalui File › Ekspor Ke › PowerPoint. Itu konversi paling setia, karena Keynote mengenal formatnya sendiri. GladOffice berguna ketika tidak ada perangkat Apple di dekat Anda."
       ]
     },
     {

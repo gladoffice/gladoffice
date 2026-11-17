@@ -23,7 +23,7 @@
     },
     {
       "title": "Salve como GIF",
-      "text": "Escolha Arquivo › Salvar como, selecione **GIF animado (.gif)** em Tipo e escolha onde salvar."
+      "text": "Escolha Arquivo › Salvar Como…, selecione **GIF animado (.gif)** em Salvar como tipo e escolha onde salvar."
     }
   ],
   "kept": [
@@ -69,7 +69,7 @@
   "faq": [
     {
       "q": "Funciona em todos os navegadores?",
-      "a": "Sim, em todos que reproduzem WebM. GIF animado não precisa de codificador de vídeo do navegador, então sempre aparece em Salvar como."
+      "a": "Sim, em todos que reproduzem WebM. GIF animado não precisa de codificador de vídeo do navegador, então sempre aparece em Salvar Como."
     }
   ]
 }

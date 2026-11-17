@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Abre el SVG",
-      "text": "Pulsa **Abrir Imagen** en esta página, elige Archivo › Abrir… y selecciona el `.svg`. SVG se abre de forma predeterminada en SVG vectorial para editarlo como dibujo."
+      "text": "Pulsa **Abrir Imagen** en esta página, elige Archivo › Abrir… y selecciona el `.svg`. SVG se abre de forma predeterminada en Vector SVG para editarlo como dibujo."
     },
     {
       "title": "Cambia a Imagen",
@@ -47,7 +47,7 @@
       "text": "No se cargan las fuentes e imágenes que el SVG enlaza fuera del archivo, por lo que el texto usa fuentes instaladas en tu dispositivo."
     },
     {
-      "text": "El PNG tiene el tamaño propio del SVG. Imagen › Tamaño de imagen… puede ampliarlo tras abrirlo, pero amplía píxeles, no el dibujo, suavizando los bordes."
+      "text": "El PNG tiene el tamaño propio del SVG. Imagen › Tamaño de imagen puede ampliarlo tras abrirlo, pero amplía píxeles, no el dibujo, suavizando los bordes."
     }
   ],
   "sections": [

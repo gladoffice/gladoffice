@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Mở MIDI",
-      "text": "Bấm **Mở Âm nhạc & Bản nhạc** trên trang này, rồi chọn Tệp › Mở… và chọn `.mid` hoặc `.midi`. Nốt hiện trên khuông; **Báo cáo chuyển đổi** liệt kê mọi thứ bị dịch hoặc bỏ."
+      "text": "Bấm **Mở Âm nhạc và bản nhạc** trên trang này, rồi chọn Tệp › Mở… và chọn `.mid` hoặc `.midi`. Nốt hiện trên khuông; **Báo cáo chuyển đổi** liệt kê mọi thứ bị dịch hoặc bỏ."
     },
     {
       "title": "Nghe và chỉnh",
-      "text": "Bấm **Phát**. Trong **Thiết lập bài nhạc**, chọn nhạc cụ khác cho rãnh, đổi mức âm, vị trí stereo và vang."
+      "text": "Bấm **Phát**. Trong **Cài đặt bài hát**, chọn nhạc cụ khác cho rãnh, đổi mức âm, vị trí stereo và vang."
     },
     {
       "title": "Xuất MP3",

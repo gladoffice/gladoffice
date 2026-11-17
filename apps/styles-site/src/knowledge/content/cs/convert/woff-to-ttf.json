@@ -1,8 +1,8 @@
 {
   "title": "WOFF na TTF zdarma, bez nahrávání | GladOffice",
-  "description": "Rozbal webové písmo WOFF na TTF či OTF připravené k instalaci. Každá tabulka se dekomprimuje na původní bajty. Zdarma, bez nahrávání a účtu.",
+  "description": "Rozbalte webové písmo WOFF na TTF či OTF připravené k instalaci. Každá tabulka se dekomprimuje na původní bajty. Zdarma, bez nahrávání a účtu.",
   "h1": "Převod WOFF na TTF",
-  "lead": "Získej z webového písma WOFF zpět desktopové písmo. Prohlížeč dekomprimuje každou tabulku a GladOffice z nich písmo znovu sestaví.",
+  "lead": "Získejte z webového písma WOFF zpět desktopové písmo. Prohlížeč dekomprimuje každou tabulku a GladOffice z nich písmo znovu sestaví.",
   "app": "font",
   "why": {
     "h2": "Proč převádět WOFF na TTF",
@@ -10,16 +10,16 @@
   },
   "steps": [
     {
-      "title": "Otevři WOFF",
-      "text": "Na této stránce stiskni **Otevřít Písmo** a vyber soubor `.woff`. Vlastní zlib prohlížeče ho rozbalí a zobrazení Informace ukáže názvy písma a licenci."
+      "title": "Otevřete WOFF",
+      "text": "Na této stránce stiskněte **Otevřít Písmo** a vyberte soubor `.woff`. Vlastní zlib prohlížeče ho rozbalí a zobrazení Informace ukáže názvy písma a licenci."
     },
     {
-      "title": "Ulož jako TTF",
-      "text": "Zvol Soubor › Uložit jako a vyber **Písmo TrueType (.ttf)**, případně **Písmo OpenType (.otf)**, pokud je to u písma s obrysy CFF jediná volba."
+      "title": "Uložte jako TTF",
+      "text": "Zvolte Soubor › Uložit jako… a vyberte **Písmo TrueType (.ttf)**, případně **Písmo OpenType (.otf)**, pokud je to u písma s obrysy CFF jediná volba."
     },
     {
-      "title": "Ulož soubor",
-      "text": "Zvol místo uložení. Karta zůstane na WOFF a původní soubor se nezmění."
+      "title": "Uložte soubor",
+      "text": "Zvolte místo uložení. Karta zůstane na WOFF a původní soubor se nezmění."
     }
   ],
   "kept": [

@@ -54,7 +54,7 @@
       "h2": "GLB en GladOffice",
       "paragraphs": [
         "[Modelo 3D](apps/model) abre GLB y lo muestra con órbita, malla de alambre, cuadrícula y ejes, tamaño, triángulos y vértices. Un GLB comprimido con Draco, KTX2 o meshopt no se abre: indica que necesita un descodificador no incluido. No se reproducen animaciones.",
-        "Archivo › Guardar como lo escribe como GLB, OBJ o STL. OBJ y STL solo conservan las formas, como explican las páginas de conversión."
+        "Archivo › Guardar como… lo escribe como GLB, OBJ o STL. OBJ y STL solo conservan las formas, como explican las páginas de conversión."
       ]
     }
   ],

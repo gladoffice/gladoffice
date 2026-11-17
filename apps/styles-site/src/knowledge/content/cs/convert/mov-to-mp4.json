@@ -1,8 +1,8 @@
 {
   "title": "MOV na MP4 zdarma, bez nahrávání | GladOffice",
-  "description": "Převeď MOV z iPhonu a Macu na MP4 na svém zařízení. Při uložení celého videa se obraz kopíruje, ne překóduje. Zdarma, bez nahrávání a účtu.",
+  "description": "Převeďte MOV z iPhonu a Macu na MP4 na svém zařízení. Při uložení celého videa se obraz kopíruje, ne překóduje. Zdarma, bez nahrávání a účtu.",
   "h1": "Převod MOV na MP4",
-  "lead": "Ulož QuickTime MOV jako MP4, které přijímá více aplikací a webů.",
+  "lead": "Uložte QuickTime MOV jako MP4, které přijímá více aplikací a webů.",
   "app": "video",
   "why": {
     "h2": "Proč převádět MOV na MP4",
@@ -10,16 +10,16 @@
   },
   "steps": [
     {
-      "title": "Vyber MOV",
-      "text": "Na této stránce stiskni **Otevřít Video** a vyber soubor `.mov`. Otevře se a přehraje v aplikaci Video. Můžeš ho také přetáhnout do okna GladOffice."
+      "title": "Vyberte MOV",
+      "text": "Na této stránce stiskněte **Otevřít Video** a vyberte soubor `.mov`. Otevře se a přehraje v aplikaci Video. Můžete ho také přetáhnout do okna GladOffice."
     },
     {
-      "title": "Pokud chceš jen část, označ ji",
-      "text": "Chceš-li ponechat jen část, ve správných okamžicích stiskni **Nastavit začátek** a **Nastavit konec**. Bez označené části se uloží celé video."
+      "title": "Pokud chcete jen část, označte ji",
+      "text": "Chcete-li ponechat jen část, ve správných okamžicích stiskněte **Nastavit začátek** a **Nastavit konec**. Bez označené části se uloží celé video."
     },
     {
-      "title": "Ulož jako MP4",
-      "text": "Zvol Soubor › Uložit jako, v poli Uložit jako typ vyber **Video MP4 (.mp4)** a zvol místo uložení. Karta zůstane na tvém MOV."
+      "title": "Uložte jako MP4",
+      "text": "Zvolte Soubor › Uložit jako…, v poli Uložit jako typ vyberte **Video MP4 (.mp4)** a zvolte místo uložení. Karta zůstane na vašem MOV."
     }
   ],
   "kept": [
@@ -54,14 +54,14 @@
     {
       "h2": "MOV se musí nejprve přehrát",
       "paragraphs": [
-        "Aplikace Video převádí to, co prohlížeč dokáže přehrát. MOV s kodekem, který prohlížeč nedekóduje, například H.265 v některých prohlížečích nebo Apple ProRes, zobrazí „Toto video nelze přehrát v tomto prohlížeči“ a nelze ho tam převést. Zkus stejný soubor v jiném prohlížeči nebo na zařízení, které ho zaznamenalo."
+        "Aplikace Video převádí to, co prohlížeč dokáže přehrát. MOV s kodekem, který prohlížeč nedekóduje, například H.265 v některých prohlížečích nebo Apple ProRes, zobrazí „Toto video nelze v tomto prohlížeči přehrát“ a nelze ho tam převést. Zkuste stejný soubor v jiném prohlížeči nebo na zařízení, které ho zaznamenalo."
       ]
     }
   ],
   "faq": [
     {
       "q": "Proč MP4 není v seznamu Uložit jako?",
-      "a": "Prohlížeč nemá kodér H.264, který by stránka mohla použít. Aplikace Video to ověří při otevření videa a vypíše jen formáty, které dokáže zapsat. Zkus jiný prohlížeč nebo ulož jako WebM."
+      "a": "Prohlížeč nemá kodér H.264, který by stránka mohla použít. Aplikace Video to ověří při otevření videa a vypíše jen formáty, které dokáže zapsat. Zkuste jiný prohlížeč nebo uložte jako WebM."
     }
   ],
   "related": [

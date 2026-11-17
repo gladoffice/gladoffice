@@ -47,7 +47,7 @@
     {
       "h2": "Białe lub kolorowe tło",
       "paragraphs": [
-        "Aplikacja Obraz zawsze umieszcza JPG na białym tle. Dla innego koloru tła dodaj **Nową warstwę**, przesuń ją na dół, wypełnij kolorem, a następnie zapisz. Aby zachować przezroczyste tło, zapisz jako PNG: zobacz [PSD na PNG](convert/psd-to-png)."
+        "Aplikacja Obraz zawsze umieszcza JPG na białym tle. Dla innego koloru tła dodaj warstwę poleceniem **Nowa warstwa**, przesuń ją na dół, wypełnij kolorem, a następnie zapisz. Aby zachować przezroczyste tło, zapisz jako PNG: zobacz [PSD na PNG](convert/psd-to-png)."
       ]
     }
   ],

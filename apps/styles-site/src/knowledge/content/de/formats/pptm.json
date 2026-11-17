@@ -1,9 +1,9 @@
 {
   "title": "PPTM-Datei: PowerPoint mit Makros öffnen | GladOffice",
-  "description": "PPTM ist eine PowerPoint-Präsentation mit möglichen VBA-Makros. Öffne, bearbeite und speichere PPTM kostenlos im Browser unter Beibehaltung des Typs.",
+  "description": "PPTM ist eine PowerPoint-Präsentation mit möglichen VBA-Makros. Öffnen, bearbeiten und speichern Sie PPTM gratis im Browser unter Beibehaltung des Typs.",
   "h1": "PPTM",
   "name": "PowerPoint-Präsentation mit Makros",
-  "lead": "Eine PPTM-Datei ist eine PPTX, die zusätzlich VBA-Makros enthalten kann. PowerPoint verwendet eine eigene Erweiterung, damit du den enthaltenen Code erkennst.",
+  "lead": "Eine PPTM-Datei ist eine PPTX, die zusätzlich VBA-Makros enthalten kann. PowerPoint verwendet eine eigene Erweiterung, damit Sie den enthaltenen Code erkennen.",
   "facts": [
     {
       "label": "Erweiterung",
@@ -36,7 +36,7 @@
     {
       "h2": "Wie GladOffice PPTM behandelt",
       "paragraphs": [
-        "Die [App Präsentation](apps/slides) öffnet PPTM wie PPTX. Der Tab behält den `.pptm`-Namen, und Speichern sowie Speichern unter behalten den makrofähigen Typ bei. Die Präsentation wird daher nie als `.pptx` umetikettiert."
+        "Die [App Präsentation](apps/slides) öffnet PPTM wie PPTX. Der Tab behält den `.pptm`-Namen, und Speichern sowie Speichern unter… behalten den makrofähigen Typ bei. Die Präsentation wird daher nie als `.pptx` umetikettiert."
       ]
     }
   ],
@@ -79,11 +79,11 @@
   "faq": [
     {
       "q": "Führt GladOffice Makros in einer PPTM aus?",
-      "a": "Nein. GladOffice hat keine VBA-Engine. Die Makros bleiben in der Datei und funktionieren daher weiterhin, wenn du sie wieder in PowerPoint öffnest."
+      "a": "Nein. GladOffice hat keine VBA-Engine. Die Makros bleiben in der Datei und funktionieren daher weiterhin, wenn Sie sie wieder in PowerPoint öffnen."
     },
     {
       "q": "Ist eine PPTM-Datei gefährlich?",
-      "a": "Makros sind Programme. Öffne eine PPTM in PowerPoint deshalb nur von vertrauenswürdigen Personen und lasse Makros deaktiviert, wenn PowerPoint fragt. Das Betrachten in GladOffice führt keine Makros aus."
+      "a": "Makros sind Programme. Öffnen Sie eine PPTM in PowerPoint deshalb nur von vertrauenswürdigen Personen und lassen Sie Makros deaktiviert, wenn PowerPoint fragt. Das Betrachten in GladOffice führt keine Makros aus."
     }
   ],
   "related": [

@@ -1,8 +1,8 @@
 {
   "title": "MP3 kostenlos in FLAC umwandeln, ohne Upload | GladOffice",
-  "description": "Wandle MP3 auf deinem Gerät in FLAC um. Kostenlos, ohne Upload und Konto. Was FLAC aus MP3 leisten kann und wann die Umwandlung sinnvoll ist.",
+  "description": "Wandeln Sie MP3 lokal in FLAC um. Gratis, ohne Upload oder Konto. Was FLAC aus MP3 leisten kann und wann die Umwandlung sinnvoll ist.",
   "h1": "MP3 in FLAC umwandeln",
-  "lead": "Erstelle eine FLAC-Kopie von MP3 für Programme oder Bibliotheken, die nur FLAC annehmen.",
+  "lead": "Erstellen Sie eine FLAC-Kopie von MP3 für Programme oder Bibliotheken, die nur FLAC annehmen.",
   "app": "audio",
   "why": {
     "h2": "Warum MP3 in FLAC umwandeln",
@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "MP3-Datei öffnen",
-      "text": "Klicke hier auf **Audio öffnen**, wähle Datei › Öffnen… und `.mp3`."
+      "text": "Klicken Sie hier auf **Audio öffnen**, wählen Sie Datei › Öffnen… und `.mp3`."
     },
     {
       "title": "Als FLAC speichern",
-      "text": "Wähle Datei › Speichern unter, unter Dateityp **FLAC-Audio, 16 Bit (.flac)** und speichere."
+      "text": "Wählen Sie Datei › Speichern unter…, unter Dateityp **FLAC-Audio, 16 Bit (.flac)** und speichern Sie."
     }
   ],
   "kept": [
@@ -44,7 +44,7 @@
     {
       "h2": "Wann es sinnvoll ist",
       "paragraphs": [
-        "Wandle in FLAC um, wenn ein Programm es verlangt oder als Arbeitskopie für mehrere Bearbeitungen. MP3 verliert bei jedem erneuten Speichern etwas, FLAC nicht. Für kleinere Dateien oder zum Teilen behalte MP3."
+        "Wandeln Sie in FLAC um, wenn ein Programm es verlangt oder als Arbeitskopie für mehrere Bearbeitungen. MP3 verliert bei jedem erneuten Speichern etwas, FLAC nicht. Für kleinere Dateien oder zum Teilen behalten Sie MP3."
       ]
     }
   ],

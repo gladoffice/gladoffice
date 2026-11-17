@@ -10,16 +10,16 @@
   },
   "steps": [
     {
-      "title": "Buka berkas SRT kamu",
-      "text": "Tekan **Buka Kode & Teks** di halaman ini, lalu pilih Berkas › Buka… dan pilih berkas `.srt`, atau jatuhkan ke jendela."
+      "title": "Buka berkas SRT Anda",
+      "text": "Tekan **Buka Kode & Teks** di halaman ini, lalu pilih File › Buka… dan pilih berkas `.srt`, atau jatuhkan ke jendela."
     },
     {
       "title": "Simpan sebagai VTT",
-      "text": "Pilih Berkas › Simpan Sebagai…, lalu **Takarir WebVTT (.vtt)** dalam daftar Simpan sebagai tipe."
+      "text": "Pilih File › Simpan Sebagai…, lalu **Takarir WebVTT (.vtt)** dalam daftar Simpan sebagai jenis."
     },
     {
       "title": "Pilih lokasi penyimpanan",
-      "text": "VTT ditulis sebagai berkas baru; tab tetap menampilkan SRT kamu."
+      "text": "VTT ditulis sebagai berkas baru; tab tetap menampilkan SRT Anda."
     }
   ],
   "kept": [

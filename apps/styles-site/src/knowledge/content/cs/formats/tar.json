@@ -1,6 +1,6 @@
 {
   "title": "Soubor TAR: co je zač a jak ho otevřít či rozbalit | GladOffice",
-  "description": "TAR je unixový formát archivů: soubory a složky v jednom souboru bez komprese. Otevři TAR v prohlížeči, rozbal ho nebo ulož jako ZIP. Zdarma.",
+  "description": "TAR je unixový formát archivů: soubory a složky v jednom souboru bez komprese. Otevřete TAR v prohlížeči, rozbalte ho nebo uložte jako ZIP. Zdarma.",
   "h1": "TAR",
   "name": "Páskový archiv",
   "lead": "Soubor TAR řadí mnoho souborů a složek s daty a unixovými oprávněními za sebe do jednoho souboru. Nekomprimuje je; to dělá gzip, který vytvoří `.tar.gz`.",

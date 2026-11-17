@@ -15,7 +15,7 @@
     },
     {
       "title": "Pilih eksport HTML",
-      "text": "Pilih Fail › Eksport › **HTML (fail tunggal)** untuk satu fail `.html`, atau **HTML (folder laman web .zip)** untuk ZIP dengan `index.html`, helaian gaya, imej dan fon dalam folder."
+      "text": "Pilih Fail › Eksport › **HTML (fail tunggal)** untuk satu fail `.html`, atau **HTML (folder tapak web .zip)** untuk ZIP dengan `index.html`, helaian gaya, imej dan fon dalam folder."
     },
     {
       "title": "Simpan fail",
@@ -61,7 +61,7 @@
   "faq": [
     {
       "q": "Eksport HTML yang manakah patut saya pilih?",
-      "a": "Pilih **HTML (fail tunggal)** untuk menghantar melalui e-mel atau memuat naik satu fail. Pilih **HTML (folder laman web .zip)** untuk meletakkan halaman pada pelayan web, supaya pelayar boleh menyimpan helaian gaya dan imej dalam cache."
+      "a": "Pilih **HTML (fail tunggal)** untuk menghantar melalui e-mel atau memuat naik satu fail. Pilih **HTML (folder tapak web .zip)** untuk meletakkan halaman pada pelayan web, supaya pelayar boleh menyimpan helaian gaya dan imej dalam cache."
     }
   ],
   "related": [

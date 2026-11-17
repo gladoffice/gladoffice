@@ -1,9 +1,9 @@
 {
   "title": "Soubor MSG: co je zpráva Outlooku a jak ji otevřít | GladOffice",
-  "description": "MSG je jeden e-mail uložený Microsoft Outlookem. Otevři MSG zdarma v prohlížeči bez Outlooku, ulož přílohy a převeď ho na EML nebo PDF.",
+  "description": "MSG je jeden e-mail uložený Microsoft Outlookem. Otevřete MSG zdarma v prohlížeči bez Outlooku, uložte přílohy a převeďte ho na EML nebo PDF.",
   "h1": "MSG",
   "name": "Položka Outlooku",
-  "lead": "Soubor MSG je e-mail či jiná položka Outlooku uložená Microsoft Outlookem ve vlastním binárním formátu. Získáš ho přetažením zprávy z Outlooku na plochu.",
+  "lead": "Soubor MSG je e-mail či jiná položka Outlooku uložená Microsoft Outlookem ve vlastním binárním formátu. Získáte ho přetažením zprávy z Outlooku na plochu.",
   "facts": [
     {
       "label": "Přípona",
@@ -95,12 +95,12 @@
       "a": "Některé zprávy uchovávají tělo jen jako komprimovaný RTF, který aplikace E-mail nečte. Většina zpráv ukládá i tělo v prostém textu či HTML a to se zobrazí."
     },
     {
-      "q": "Můžu otevřít schránku PST?",
+      "q": "Mohu otevřít schránku PST?",
       "a": "Ne. Aplikace E-mail otevírá jednotlivé zprávy: soubory `.msg` a `.eml`."
     },
     {
       "q": "Co se stane s e-mailem přiloženým k MSG?",
-      "a": "Aplikace E-mail ho převede na přílohu `.eml`, kterou můžeš otevřít na nové kartě nebo uložit."
+      "a": "Aplikace E-mail ho převede na přílohu `.eml`, kterou můžete otevřít na nové kartě nebo uložit."
     }
   ],
   "related": [

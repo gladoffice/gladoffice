@@ -15,7 +15,7 @@
     },
     {
       "title": "Salve como Documento do Word",
-      "text": "Escolha Arquivo › Salvar como…. Em **Tipo**, selecione Documento do Word (.docx)."
+      "text": "Escolha Arquivo › Salvar Como… e, em **Salvar como tipo**, selecione Documento do Word (.docx)."
     },
     {
       "title": "Escolha onde salvar",
@@ -47,7 +47,7 @@
       "text": "As macros não são preservadas, pois um DOCX não pode contê-las. Salve como Documento Habilitado para Macro do Word (.docm) se precisar de um tipo de arquivo que as aceite."
     },
     {
-      "text": "O histórico de desfazer termina no Salvar como, pois a aba reabre no novo arquivo."
+      "text": "O histórico de desfazer termina no Salvar Como, pois a aba reabre no novo arquivo."
     }
   ],
   "sections": [

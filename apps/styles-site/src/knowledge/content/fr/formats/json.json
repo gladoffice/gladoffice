@@ -54,7 +54,7 @@
     {
       "h2": "Ouvrir JSON comme feuille de calcul",
       "paragraphs": [
-        "Choisissez Fichier › Ouvrir avec › Tableur pour afficher une liste JSON d’enregistrements comme feuille. Un tableau d’objets, un tableau de tableaux ou un objet avec une liste `rows` devient une feuille avec ligne d’en-tête. Enregistrer réécrit du JSON. Les autres JSON ne s’y ouvrent pas et affichent « Ce JSON n’est pas un tableau » ; ils s’ouvrent toujours dans Code et texte."
+        "Choisissez Fichier › Ouvrir avec › Feuille de calcul pour afficher une liste JSON d’enregistrements comme feuille. Un tableau d’objets, un tableau de tableaux ou un objet avec une liste `rows` devient une feuille avec ligne d’en-tête. Enregistrer réécrit du JSON. Les autres JSON ne s’y ouvrent pas et affichent « Ce JSON n’est pas un tableau » ; ils s’ouvrent toujours dans Code et texte."
       ]
     }
   ],

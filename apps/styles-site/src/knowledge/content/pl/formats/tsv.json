@@ -55,11 +55,11 @@
   "apps": [
     {
       "app": "sheet",
-      "text": "Otwiera TSV jako arkusz i zapisuje ponownie jako TSV. Zapisuje jako `.xlsx` lub JSON, eksportuje CSV, PDF albo stronę internetową, a Plik › Otwórz za pomocą › Kod i tekst pokazuje surowy tekst."
+      "text": "Otwiera TSV jako arkusz i zapisuje ponownie jako TSV. Zapisuje jako `.xlsx` lub JSON, eksportuje CSV, PDF albo stronę internetową, a Plik › Otwórz w edytorze › Kod i tekst pokazuje surowy tekst."
     },
     {
       "app": "text",
-      "text": "Przez Plik › Otwórz za pomocą › Kod i tekst: edytuje surowy tekst obok podglądu tabeli z pierwszymi 2000 wierszami, odczytuje starsze kodowania, np. Windows-1252 lub Shift-JIS, i konwertuje na JSON, YAML lub XML przez Plik › Zapisz jako…."
+      "text": "Przez Plik › Otwórz w edytorze › Kod i tekst: edytuje surowy tekst obok podglądu tabeli z pierwszymi 2000 wierszami, odczytuje starsze kodowania, np. Windows-1252 lub Shift-JIS, i konwertuje na JSON, YAML lub XML przez Plik › Zapisz jako…"
     }
   ],
   "compare": {

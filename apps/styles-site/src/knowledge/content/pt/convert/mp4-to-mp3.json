@@ -19,7 +19,7 @@
     },
     {
       "title": "Salve como MP3",
-      "text": "Escolha Arquivo › Salvar como, selecione **Áudio MP3 (.mp3)** em Tipo e escolha onde salvar."
+      "text": "Escolha Arquivo › Salvar Como…, selecione **Áudio MP3 (.mp3)** em Salvar como tipo e escolha onde salvar."
     }
   ],
   "kept": [
@@ -57,7 +57,7 @@
     {
       "h2": "O navegador decodifica o som",
       "paragraphs": [
-        "O app Áudio usa o decodificador do próprio navegador para ler o som de um vídeo. Um arquivo cujo som ele não consegue decodificar mostra \"Este navegador não pode decodificar\" com o nome do arquivo. O codificador MP3 vem com o GladOffice e funciona em qualquer navegador com WebAssembly."
+        "O app Áudio usa o decodificador do próprio navegador para ler o som de um vídeo. Um arquivo cujo som ele não consegue decodificar mostra \"Este navegador não consegue decodificar\" com o nome do arquivo. O codificador MP3 vem com o GladOffice e funciona em qualquer navegador com WebAssembly."
       ]
     }
   ],

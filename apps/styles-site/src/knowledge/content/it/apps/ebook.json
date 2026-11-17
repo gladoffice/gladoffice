@@ -24,7 +24,7 @@
     {
       "glyph": "book-open",
       "title": "Sfoglia come preferisci",
-      "text": "Pagine o scorrimento continuo. Cambia pagina con i pulsanti, i tasti freccia, Page Up e Page Down o un gesto su telefono o tablet."
+      "text": "Pagine o scorrimento continuo. Cambia pagina con i pulsanti, i tasti freccia, PgSu e PgGiù o un gesto su telefono o tablet."
     },
     {
       "glyph": "map-pin",
@@ -44,7 +44,7 @@
     {
       "glyph": "a-large-small",
       "title": "Pagine comode da leggere",
-      "text": "Dimensioni del carattere, interlinea e pagine Chiare, Seppia o Notte. La scelta viene ricordata per ogni libro."
+      "text": "Dimensioni del carattere, interlinea e pagine con le opzioni Chiaro, Seppia o Notte. La scelta viene ricordata per ogni libro."
     },
     {
       "glyph": "images",
@@ -71,7 +71,7 @@
     },
     {
       "q": "È sicuro aprire libri da fonti sconosciute?",
-      "a": "I capitoli vengono mostrati in un ambiente isolato dove gli script non possono essere eseguiti e il lettore non carica mai immagini o altri contenuti internet a cui il libro rimanda. I link del libro si aprono solo quando li fai clic, in una nuova scheda."
+      "a": "I capitoli vengono mostrati in un ambiente isolato dove gli script non possono essere eseguiti e il lettore non carica mai immagini o altri contenuti internet a cui il libro rimanda. I link del libro si aprono solo quando ci fai clic, in una nuova scheda."
     }
   ],
   "related": [

@@ -1,12 +1,12 @@
 {
   "title": "Converti Word DOCX in Markdown gratis nel browser | GladOffice",
-  "description": "Salva un documento Word in Markdown con titoli, elenchi, tabelle e blocchi di codice. Per README, wiki, siti statici e strumenti IA. Senza caricamenti.",
+  "description": "Salva un documento Word in Markdown con titoli, elenchi, tabelle e blocchi di codice. Per README, wiki, siti statici e strumenti AI. Senza caricamenti.",
   "h1": "Converti DOCX in Markdown",
   "lead": "Trasforma un documento Word in Markdown pulito per un README, una wiki o un sito statico.",
   "app": "doc",
   "why": {
     "h2": "Perché convertire DOCX in Markdown",
-    "text": "Markdown è testo semplice che resta leggibile in qualsiasi editor e funziona bene con il controllo di versione. Wiki, siti di documentazione, generatori di siti statici e molti strumenti IA accettano Markdown, ma non file Word."
+    "text": "Markdown è testo semplice che resta leggibile in qualsiasi editor e funziona bene con il controllo di versione. Wiki, siti di documentazione, generatori di siti statici e molti strumenti AI accettano Markdown, ma non file Word."
   },
   "steps": [
     {
@@ -15,7 +15,7 @@
     },
     {
       "title": "Salva come Markdown",
-      "text": "Scegli File › Salva con nome…. In **Tipo file**, seleziona Markdown (.md). La finestra avverte che il formato conserva solo testo e struttura di base."
+      "text": "Scegli File › Salva con nome…. In **Tipo di file**, seleziona Markdown (.md). La finestra avverte che il formato conserva solo testo e struttura di base."
     },
     {
       "title": "Leggi le note",

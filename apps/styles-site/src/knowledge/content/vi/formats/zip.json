@@ -41,7 +41,7 @@
     {
       "h2": "Các định dạng thực chất là ZIP",
       "paragraphs": [
-        "Nhiều định dạng là kho ZIP với bộ tệp cố định: Word, Excel, PowerPoint (`.docx`, `.xlsx`, `.pptx`), OpenDocument, sách EPUB và truyện tranh CBZ. GladOffice chọn ứng dụng theo phần mở rộng nên `.docx` mở trong [ứng dụng Tài liệu](apps/doc), `.epub` hoặc `.cbz` trong [ứng dụng Sách điện tử](apps/ebook), chỉ `.zip` mở trong [ứng dụng Tệp lưu trữ](apps/archive)."
+        "Nhiều định dạng là kho ZIP với bộ tệp cố định: Word, Excel, PowerPoint (`.docx`, `.xlsx`, `.pptx`), OpenDocument, sách EPUB và truyện tranh CBZ. GladOffice chọn ứng dụng theo phần mở rộng nên `.docx` mở trong [ứng dụng Tài liệu](apps/doc), `.epub` hoặc `.cbz` trong [ứng dụng Sách điện tử](apps/ebook), chỉ `.zip` mở trong [ứng dụng Tệp nén](apps/archive)."
       ]
     },
     {
@@ -64,7 +64,7 @@
     {
       "h2": "Bom ZIP và cách GladOffice phòng vệ",
       "paragraphs": [
-        "Bom ZIP là kho nhỏ giải nén thành lượng dữ liệu khổng lồ. Trong ứng dụng Tệp lưu trữ, tệp sẽ vượt 500 MB khi giải nén hoặc làm tổng vượt 2 GB được liệt kê nhưng không bao giờ giải nén; mỗi tệp được giải nén vào vùng đệm có kích thước kho đã khai báo.",
+        "Bom ZIP là kho nhỏ giải nén thành lượng dữ liệu khổng lồ. Trong ứng dụng Tệp nén, tệp sẽ vượt 500 MB khi giải nén hoặc làm tổng vượt 2 GB được liệt kê nhưng không bao giờ giải nén; mỗi tệp được giải nén vào vùng đệm có kích thước kho đã khai báo.",
         "Tệp Word và PowerPoint cũng là ZIP. Ứng dụng Tài liệu và Bản trình bày kiểm tra trước khi đọc: tối đa 10,000 phần, 512 MB mỗi phần và tổng 1.5 GB; phần giải nén lớn hơn khai báo bị dừng ngay khi vượt một byte."
       ]
     }
@@ -88,7 +88,7 @@
         "cells": [
           "Từng tệp riêng, thường bằng Deflate",
           "Nhiều tệp và thư mục",
-          "Mở trong ứng dụng Tệp lưu trữ"
+          "Mở trong ứng dụng Tệp nén"
         ]
       },
       {

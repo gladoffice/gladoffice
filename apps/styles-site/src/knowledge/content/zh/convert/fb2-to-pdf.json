@@ -1,21 +1,21 @@
 {
-  "title": "免费将FB2转为PDF，无需上传或账号 | GladOffice",
+  "title": "免费将FB2转为PDF，无需上传或注册账号 | GladOffice",
   "description": "在浏览器中将FictionBook（FB2）电子书转换为PDF：A5页面，可选择的拉丁和西里尔文本，注释放在末尾。免费，无需上传，支持离线。",
   "h1": "FB2转PDF",
   "lead": "将FB2电子书转换为可在任何设备上打开、以固定A5页面打印的PDF。",
   "app": "ebook",
   "why": {
     "h2": "为什么将FB2转为PDF",
-    "text": "除电子书App外，很少有程序能打开FB2。PDF随处都能打开，打印时保留固定页面，也便于发送给没有电子书阅读器的人。"
+    "text": "除电子书应用外，很少有程序能打开FB2。PDF随处都能打开，打印时保留固定页面，也便于发送给没有电子书阅读器的人。"
   },
   "steps": [
     {
       "title": "选择FB2文件",
-      "text": "点击本页的**打开电子书**，选择`.fb2`文件，或将它拖放到GladOffice窗口中。`.fb2.zip`需先在[压缩包App](apps/archive)中解压。"
+      "text": "点击本页的**打开电子书**，选择`.fb2`文件，或将它拖放到GladOffice窗口中。`.fb2.zip`需先在[压缩包应用](apps/archive)中解压。"
     },
     {
       "title": "另存为PDF",
-      "text": "选择文件 › 另存为，然后选择**PDF文档（.pdf）**。"
+      "text": "选择文件 › 另存为，然后选择**PDF文档(.pdf)**。"
     },
     {
       "title": "选择保存位置",

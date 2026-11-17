@@ -107,7 +107,7 @@
   "faq": [
     {
       "q": "Que devient un M4A Apple Lossless à l’enregistrement ?",
-      "a": "Si votre navigateur l’ouvre et encode AAC, Enregistrer le réécrit en AAC avec perte ; s’il n’encode pas AAC, Enregistrer crée un WAV du même nom. Choisissez Fichier › Enregistrer sous puis FLAC ou WAV pour rester sans perte."
+      "a": "Si votre navigateur l’ouvre et encode AAC, Enregistrer le réécrit en AAC avec perte ; s’il n’encode pas AAC, Enregistrer crée un WAV du même nom. Choisissez Fichier › Enregistrer sous… puis FLAC ou WAV pour rester sans perte."
     },
     {
       "q": "La pochette et les métadonnées sont-elles conservées ?",

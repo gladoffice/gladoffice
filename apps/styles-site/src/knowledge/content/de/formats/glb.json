@@ -1,6 +1,6 @@
 {
   "title": "GLB-Datei: Bedeutung, Anzeigen und Umwandeln | GladOffice",
-  "description": "GLB ist die binäre Ein-Datei-Form von glTF, dem 3D-Format für Web und AR. Betrachte GLB im Browser und wandle es in STL zum Drucken oder OBJ um, ohne Upload.",
+  "description": "GLB ist die binäre Ein-Datei-Form von glTF, dem 3D-Format für Web und AR. GLB im Browser ansehen und in STL zum Drucken oder OBJ umwandeln, ohne Upload.",
   "h1": "GLB",
   "name": "glTF Binary",
   "lead": "GLB packt ein ganzes 3D-Modell mit Netzen, Materialien und Texturen in eine Binärdatei. Webseiten, AR-Betrachter und Spiele-Engines laden es.",
@@ -54,7 +54,7 @@
       "h2": "GLB in GladOffice",
       "paragraphs": [
         "Die [App 3D-Modell](apps/model) öffnet GLB und zeigt sie mit Umlaufansicht, Drahtgitter, Raster und Achsen sowie Größe, Dreiecken und Vertices. Eine mit Draco, KTX2 oder meshopt komprimierte GLB lässt sich nicht öffnen: Die App meldet, dass ein nicht enthaltener Decoder benötigt wird. Animationen werden nicht abgespielt.",
-        "Datei › Speichern unter schreibt sie wieder als GLB oder als OBJ oder STL. OBJ und STL behalten nur die Formen, wie auf den Umwandlungsseiten erklärt."
+        "Datei › Speichern unter… schreibt sie wieder als GLB oder als OBJ oder STL. OBJ und STL behalten nur die Formen, wie auf den Umwandlungsseiten erklärt."
       ]
     }
   ],

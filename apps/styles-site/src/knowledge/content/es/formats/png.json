@@ -59,7 +59,7 @@
       "h2": "Qué hace Imagen con PNG",
       "paragraphs": [
         "Imagen abre PNG con el descodificador del navegador y guarda sin pérdidas, incluida la transparencia. Una imagen nueva se guarda como PNG salvo que elijas otro formato; SVG, HEIC, JPEG XL y RAW de cámara, que Imagen abre pero no escribe, también se guardan como PNG.",
-        "El editor trabaja con 8 bits por canal, por lo que un PNG de 16-bit se abre a 8 bits. Un PNG animado se abre como primera imagen. Al guardar una imagen modificada no se escriben bloques de texto ni perfiles de color."
+        "El editor trabaja con 8 bits por canal, por lo que un PNG de 16 bits se abre a 8 bits. Un PNG animado se abre como primera imagen. Al guardar una imagen modificada no se escriben bloques de texto ni perfiles de color."
       ]
     }
   ],

@@ -15,7 +15,7 @@
     },
     {
       "title": "Trouvez le bon moment",
-      "text": "Lancez la lecture ou utilisez **Image précédente** et **Image suivante** pour vous arrêter exactement au début souhaité."
+      "text": "Lancez la lecture ou utilisez **Photogramme précédent** et **Photogramme suivant** pour vous arrêter exactement au début souhaité."
     },
     {
       "title": "Marquez l’extrait",
@@ -23,7 +23,7 @@
     },
     {
       "title": "Enregistrez au format GIF",
-      "text": "Choisissez Fichier › Enregistrer sous, sélectionnez **GIF animé (.gif)** dans Type, puis l’emplacement."
+      "text": "Choisissez Fichier › Enregistrer sous…, sélectionnez **GIF animé (.gif)** dans Type de fichier, puis l’emplacement."
     }
   ],
   "kept": [
@@ -64,7 +64,7 @@
     {
       "h2": "Besoin plutôt d’une image fixe ?",
       "paragraphs": [
-        "Appuyez sur **Enregistrer l’image en PNG** pour enregistrer l’image affichée aux dimensions complètes de la vidéo, ou ouvrez-la dans l’[application Image](apps/image) pour la recadrer ou l’enregistrer en JPG."
+        "Appuyez sur **Enregistrer le photogramme en PNG** pour enregistrer l’image affichée aux dimensions complètes de la vidéo, ou ouvrez-la dans l’[application Image](apps/image) pour la recadrer ou l’enregistrer en JPG."
       ]
     }
   ],

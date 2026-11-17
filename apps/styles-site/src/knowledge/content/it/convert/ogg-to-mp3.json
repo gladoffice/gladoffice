@@ -15,7 +15,7 @@
     },
     {
       "title": "Salva come MP3",
-      "text": "Scegli File › Salva con nome, seleziona **Audio MP3 (.mp3)** in Tipo file e salva."
+      "text": "Scegli File › Salva con nome, seleziona **Audio MP3 (.mp3)** in Tipo di file e salva."
     }
   ],
   "kept": [
@@ -51,7 +51,7 @@
   "faq": [
     {
       "q": "Il mio OGG non si apre. Perché?",
-      "a": "L'app Audio decodifica Ogg con il browser. Se il browser non riesce, la scheda dice \"Questo browser non può decodificare\" con il nome del file. Prova un altro browser attuale."
+      "a": "L'app Audio decodifica Ogg con il browser. Se il browser non riesce, la scheda dice \"Questo browser non riesce a decodificare\" con il nome del file. Prova un altro browser attuale."
     },
     {
       "q": "L'MP3 è più grande dell'OGG?",

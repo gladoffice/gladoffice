@@ -1,8 +1,8 @@
 {
   "title": "Word DOCX na HTML zdarma, jeden soubor nebo web | GladOffice",
-  "description": "Převeď Word na webovou stránku podobnou originálu, s písmy a obrázky v jednom HTML nebo ve složce webu. Bez nahrávání.",
+  "description": "Převeďte Word na webovou stránku podobnou originálu, s písmy a obrázky v jednom HTML nebo ve složce webu. Bez nahrávání.",
   "h1": "Převod DOCX na HTML",
-  "lead": "Publikuj dokument Word jako webovou stránku. Aplikace Dokument zapíše jeden HTML s obrázky a písmy uvnitř nebo složku připravenou pro web.",
+  "lead": "Publikujte dokument Word jako webovou stránku. Aplikace Dokument zapíše jeden HTML s obrázky a písmy uvnitř nebo složku připravenou pro web.",
   "app": "doc",
   "why": {
     "h2": "Proč převádět DOCX na HTML",
@@ -10,16 +10,16 @@
   },
   "steps": [
     {
-      "title": "Otevři soubor Word",
-      "text": "Stiskni **Otevřít Dokument** na této stránce, zvol Soubor › Otevřít… nebo přetáhni `.docx` do okna."
+      "title": "Otevřete soubor Word",
+      "text": "Stiskněte **Otevřít Dokument** na této stránce, zvolte Soubor › Otevřít… nebo přetáhněte `.docx` do okna."
     },
     {
-      "title": "Vyber export HTML",
-      "text": "Zvol Soubor › Exportovat › **HTML (jeden soubor)** pro jeden `.html` nebo **HTML (složka webu .zip)** pro ZIP s `index.html`, styly, obrázky a písmy ve složkách."
+      "title": "Vyberte export HTML",
+      "text": "Zvolte Soubor › Exportovat › **HTML (jeden soubor)** pro jeden `.html` nebo **HTML (složka webu .zip)** pro ZIP s `index.html`, styly, obrázky a písmy ve složkách."
     },
     {
-      "title": "Ulož soubor",
-      "text": "Vyber místo uložení."
+      "title": "Uložte soubor",
+      "text": "Vyberte místo uložení."
     }
   ],
   "kept": [
@@ -54,14 +54,14 @@
     {
       "h2": "Čisté HTML k úpravám",
       "paragraphs": [
-        "Export zachovává vzhled dokumentu. Pokud chceš jednoduché sémantické HTML pro vložení do nástroje na tvorbu webu nebo ruční úpravy, zvol raději Soubor › Uložit jako… › Webová stránka (.html). Taková stránka zachová jen text a základní strukturu."
+        "Export zachovává vzhled dokumentu. Pokud chcete jednoduché sémantické HTML pro vložení do nástroje na tvorbu webu nebo ruční úpravy, zvolte raději Soubor › Uložit jako… › Webová stránka (.html). Taková stránka zachová jen text a základní strukturu."
       ]
     }
   ],
   "faq": [
     {
       "q": "Který export HTML mám zvolit?",
-      "a": "**HTML (jeden soubor)** zvol pro odeslání e-mailem či nahrání jednoho souboru. **HTML (složka webu .zip)** zvol pro umístění na server, kde prohlížeč může ukládat styly a obrázky do mezipaměti."
+      "a": "**HTML (jeden soubor)** zvolte pro odeslání e-mailem či nahrání jednoho souboru. **HTML (složka webu .zip)** zvolte pro umístění na server, kde prohlížeč může ukládat styly a obrázky do mezipaměti."
     }
   ],
   "related": [

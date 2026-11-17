@@ -47,8 +47,8 @@
     },
     {
       "glyph": "arrow-right-left",
-      "title": "Lưu thành ZIP",
-      "text": "Tệp › Lưu thành › Tệp lưu trữ ZIP (.zip) ghi tệp lưu trữ 7z, TAR hoặc GZ thành ZIP với cùng các tệp và thư mục. Tệp ZIP được lưu nguyên trạng."
+      "title": "Lưu dưới dạng ZIP",
+      "text": "Tệp › Lưu dưới dạng… › Tệp nén ZIP (.zip) ghi tệp lưu trữ 7z, TAR hoặc GZ thành ZIP với cùng các tệp và thư mục. Tệp ZIP được lưu nguyên trạng."
     },
     {
       "glyph": "shield-check",
@@ -76,10 +76,10 @@
       "h2": "Giới hạn",
       "list": [
         {
-          "text": "Tệp lưu trữ RAR. Ứng dụng báo \"Không hỗ trợ tệp lưu trữ RAR.\" Truyện tranh trong RAR (`.cbr`) cũng không mở được."
+          "text": "Tệp lưu trữ RAR. Ứng dụng báo \"Không hỗ trợ tệp nén RAR.\" Truyện tranh trong RAR (`.cbr`) cũng không mở được."
         },
         {
-          "text": "Tệp lưu trữ mã hóa: ZIP chứa tệp mã hóa (mã hóa ZIP cổ điển hoặc WinZip AES) và 7z dùng AES, dù tên tệp có bị ẩn hay không. Không có hộp hỏi mật khẩu; ứng dụng báo \"Tệp lưu trữ này đã được mã hóa và không thể mở.\""
+          "text": "Tệp lưu trữ mã hóa: ZIP chứa tệp mã hóa (mã hóa ZIP cổ điển hoặc WinZip AES) và 7z dùng AES, dù tên tệp có bị ẩn hay không. Không có hộp hỏi mật khẩu; ứng dụng báo \"Tệp nén này đã được mã hóa và không thể mở.\""
         },
         {
           "text": "Tệp `.bz2` và `.xz`, nên `.tar.bz2` và `.tar.xz` không mở được."
@@ -88,7 +88,7 @@
           "text": "Một số tệp nằm trong tệp lưu trữ mở được: 7z nén bằng PPMd, BZip2 hoặc BCJ2, và tệp ZIP nén bằng phương thức khác Deflate hoặc không nén. Các tệp này vẫn được liệt kê; khi mở, ứng dụng báo \"Mục này được nén theo cách GladOffice không thể giải nén.\""
         },
         {
-          "text": "`.tar.gz` hoặc `.tgz` có kích thước sau giải nén vượt 2 GB bị từ chối với thông báo \"Tệp lưu trữ này quá lớn để mở.\""
+          "text": "`.tar.gz` hoặc `.tgz` có kích thước sau giải nén vượt 2 GB bị từ chối với thông báo \"Tệp nén này quá lớn để mở.\""
         },
         {
           "text": "Trong 7z kiểu solid, các tệp được nén chung thành khối. Khối có kích thước sau giải nén vượt 2 GB khiến mọi tệp trong khối đều không giải nén được."
@@ -103,7 +103,7 @@
     },
     {
       "q": "Tôi có thể thêm hoặc xóa tệp trong tệp lưu trữ không?",
-      "a": "Không. Ứng dụng Tệp lưu trữ là trình xem: không bao giờ thay đổi tệp lưu trữ. Bạn có thể giải nén tệp và lưu toàn bộ tệp lưu trữ thành ZIP."
+      "a": "Không. Ứng dụng Tệp nén là trình xem: không bao giờ thay đổi tệp lưu trữ. Bạn có thể giải nén tệp và lưu toàn bộ tệp lưu trữ thành ZIP."
     }
   ],
   "related": [

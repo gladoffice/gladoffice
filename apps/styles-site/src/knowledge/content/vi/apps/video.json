@@ -25,32 +25,32 @@
     {
       "glyph": "step-forward",
       "title": "Xem từng khung",
-      "text": "**Khung trước** và **Khung sau** di chuyển một khung. Thời lượng khung được đo khi video phát nếu trình duyệt báo; nếu không, một khung là 1/30 giây."
+      "text": "**Khung hình trước** và **Khung hình sau** di chuyển một khung. Thời lượng khung được đo khi video phát nếu trình duyệt báo; nếu không, một khung là 1/30 giây."
     },
     {
       "glyph": "scissors",
       "title": "Cắt một đoạn",
-      "text": "**Đặt điểm đầu** và **Đặt điểm cuối** đánh dấu đoạn tại thời điểm hiện tại, hiển thị trên dòng thời gian. Lưu thành chỉ ghi đoạn đó. **Xóa vùng đoạn** trở lại toàn video."
+      "text": "**Đặt điểm bắt đầu** và **Đặt điểm kết thúc** đánh dấu đoạn tại thời điểm hiện tại, hiển thị trên dòng thời gian. Lưu dưới dạng chỉ ghi đoạn đó. **Xóa đoạn đã chọn** trở lại toàn video."
     },
     {
       "glyph": "camera",
-      "title": "Lưu khung thành PNG",
-      "text": "**Lưu khung thành PNG** lưu khung trên màn hình ở kích thước pixel đầy đủ của video. Tên tệp kết thúc bằng thời gian, ví dụ `clip-12_40s.png`."
+      "title": "Lưu khung hình dưới dạng PNG",
+      "text": "**Lưu khung hình dưới dạng PNG** lưu khung trên màn hình ở kích thước pixel đầy đủ của video. Tên tệp kết thúc bằng thời gian, ví dụ `clip-12_40s.png`."
     },
     {
       "glyph": "image-plus",
-      "title": "Sửa khung trong ứng dụng Ảnh",
-      "text": "Nút thứ hai mở khung trong tab mới của [ứng dụng Ảnh](apps/image), nơi bạn có thể cắt, thêm chữ hoặc lưu JPG."
+      "title": "Sửa khung trong ứng dụng Hình ảnh",
+      "text": "Nút thứ hai mở khung trong tab mới của [ứng dụng Hình ảnh](apps/image), nơi bạn có thể cắt, thêm chữ hoặc lưu JPG."
     },
     {
       "glyph": "film",
       "title": "Chuyển sang WebM hoặc MP4",
-      "text": "Tệp › Lưu thành ghi video hoặc đoạn đã đánh dấu thành WebM hoặc MP4."
+      "text": "Tệp › Lưu dưới dạng… ghi video hoặc đoạn đã đánh dấu thành WebM hoặc MP4."
     },
     {
       "glyph": "images",
       "title": "Tạo GIF động",
-      "text": "Lưu thành **GIF động** biến đoạn thành GIF lặp. Hoạt động trong mọi trình duyệt phát được video."
+      "text": "Lưu dưới dạng **GIF động** biến đoạn thành GIF lặp. Hoạt động trong mọi trình duyệt phát được video."
     },
     {
       "glyph": "audio-lines",
@@ -85,15 +85,15 @@
     {
       "h2": "Hỗ trợ trình duyệt",
       "paragraphs": [
-        "Ứng dụng Video phát tệp bằng trình phát video của trình duyệt. Codec phát được tùy trình duyệt và thiết bị. Tệp không giải mã được hiện \"Không thể phát video này trong trình duyệt này\". MOV từ điện thoại hoặc máy ảnh có thể dùng codec trình duyệt không có.",
-        "WebM và MP4 được ghi theo một trong hai cách. Nếu trình duyệt có WebCodecs, video chuyển đổi nhanh nhất thiết bị cho phép. Nếu không, trình duyệt ghi đoạn khi bản sao ẩn đang phát, nên lưu lâu bằng thời lượng đoạn. Định dạng không ghi được bằng cả hai cách bị loại khỏi Lưu thành."
+        "Ứng dụng Video phát tệp bằng trình phát video của trình duyệt. Codec phát được tùy trình duyệt và thiết bị. Tệp không giải mã được hiện \"Trình duyệt này không thể phát video này\". MOV từ điện thoại hoặc máy ảnh có thể dùng codec trình duyệt không có.",
+        "WebM và MP4 được ghi theo một trong hai cách. Nếu trình duyệt có WebCodecs, video chuyển đổi nhanh nhất thiết bị cho phép. Nếu không, trình duyệt ghi đoạn khi bản sao ẩn đang phát, nên lưu lâu bằng thời lượng đoạn. Định dạng không ghi được bằng cả hai cách bị loại khỏi Lưu dưới dạng."
       ]
     }
   ],
   "faq": [
     {
       "q": "Tôi có thể thêm chữ, nhạc hoặc chuyển cảnh vào video không?",
-      "a": "Không trong ứng dụng này. Ứng dụng phát và chuyển đổi tệp, không bao giờ thay đổi tệp: menu Tệp có Mở, Mở bằng và Lưu thành, không có Lưu. Để tạo video có chữ, nhạc, chuyển cảnh, dùng [Video](apps/movie), ứng dụng dựng video mới từ các cảnh và chứa được đoạn phim của bạn."
+      "a": "Không trong ứng dụng này. Ứng dụng phát và chuyển đổi tệp, không bao giờ thay đổi tệp: menu Tệp có Mở, Mở bằng và Lưu dưới dạng, không có Lưu. Để tạo video có chữ, nhạc, chuyển cảnh, dùng [Video](apps/movie), ứng dụng dựng video mới từ các cảnh và chứa được đoạn phim của bạn."
     }
   ],
   "related": [

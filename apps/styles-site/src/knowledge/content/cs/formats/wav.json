@@ -1,6 +1,6 @@
 {
   "title": "Soubor WAV: co to je, otevření a převod | GladOffice",
-  "description": "WAV obsahuje nekomprimovaný zvuk pro nahrávání a úpravy. Zjisti, co obsahuje, uprav WAV zdarma v prohlížeči a převeď na MP3, FLAC, M4A nebo OGG.",
+  "description": "WAV obsahuje nekomprimovaný zvuk pro nahrávání a úpravy. Zjistěte, co obsahuje, upravte WAV zdarma v prohlížeči a převeďte na MP3, FLAC, M4A nebo OGG.",
   "h1": "WAV",
   "name": "Waveform Audio File Format",
   "lead": "WAV je prostý nekomprimovaný zvukový soubor. Každý vzorek se ukládá tak, jak je, takže se nic neztrácí a soubory jsou velké.",
@@ -54,7 +54,7 @@
     {
       "h2": "Které soubory WAV GladOffice čte a zapisuje",
       "paragraphs": [
-        "Aplikace Audio čte WAV sama: 8, 16, 24 a 32bitové celočíselné PCM, 32 a 64bitová čísla s plovoucí desetinnou čárkou a rozšiřitelnou hlavičku. Jiná kódování, například ADPCM či µ-law, předává dekodéru prohlížeče, který je může, ale nemusí otevřít.",
+        "Aplikace Zvuk čte WAV sama: 8, 16, 24 a 32bitové celočíselné PCM, 32 a 64bitová čísla s plovoucí desetinnou čárkou a rozšiřitelnou hlavičku. Jiná kódování, například ADPCM či µ-law, předává dekodéru prohlížeče, který je může, ale nemusí otevřít.",
         "Zapisuje 16bitové nebo 24bitové PCM se všemi kanály v původní vzorkovací frekvenci souboru. 24bitový, 32bitový WAV či WAV s plovoucí desetinnou čárkou ukládá jako 24bitový, 8bitový či 16bitový jako 16bitový. Soubor tvoří jen hlavička a vzorky, bez bloku `LIST`."
       ]
     }
@@ -107,7 +107,7 @@
   "faq": [
     {
       "q": "Mám zvolit 16bitový nebo 24bitový WAV?",
-      "a": "16bitový má kvalitu CD a přehraje se všude. 24bitový vyber pro nahrávky, které budeš dál zpracovávat, nebo pokud byl zdroj 24bitový. Uložit jako nabízí oba jako **Zvuk WAV, 16bitový** a **Zvuk WAV, 24bitový**."
+      "a": "16bitový má kvalitu CD a přehraje se všude. 24bitový vyberte pro nahrávky, které budete dál zpracovávat, nebo pokud byl zdroj 24bitový. Uložit jako nabízí oba jako **Zvuk WAV, 16bitový** a **Zvuk WAV, 24 bitů**."
     }
   ]
 }

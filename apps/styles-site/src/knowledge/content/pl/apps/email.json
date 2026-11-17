@@ -1,6 +1,6 @@
 {
   "title": "Otwieraj EML i MSG za darmo w przeglądarce | GladOffice",
-  "description": "Czytaj zapisane e-maile (.eml) i wiadomości Outlook (.msg) bez poczty. Otwieraj załączniki, zapisuj PDF i EML. Bez wysyłania, zdalne obrazy blokowane.",
+  "description": "Czytaj zapisane e-maile (.eml) i wiadomości Outlook (.msg) bez programu pocztowego. Otwieraj załączniki, zapisuj PDF lub EML. Bez wysyłania i zdalnych obrazów.",
   "h1": "Czytaj pliki EML i Outlook MSG bez programu pocztowego",
   "lead": "Otwórz zapisany e-mail lub wiadomość Outlook, aby przeczytać nagłówki i treść oraz otworzyć załączniki. Zapisz PDF lub zamień Outlook `.msg` na `.eml` czytelny dla każdego programu pocztowego.",
   "fan": [
@@ -13,14 +13,14 @@
   "glance": [
     {
       "label": "Edytuje lub wysyła pocztę",
-      "text": "Nie. Aplikacja Poczta służy do przeglądania."
+      "text": "Nie. Aplikacja E-mail służy do przeglądania."
     }
   ],
   "features": [
     {
       "glyph": "mail",
       "title": "Nagłówki i treść",
-      "text": "Wiadomość pokazuje temat, Od, Do, DW i datę w Twoim języku, a następnie treść."
+      "text": "Wiadomość pokazuje temat, pola Od, Do i Dw oraz datę w Twoim języku, a następnie treść."
     },
     {
       "glyph": "shield-check",
@@ -55,12 +55,12 @@
     {
       "glyph": "file-text",
       "title": "Zapisz jako PDF",
-      "text": "Plik › Zapisz jako › Dokument PDF (.pdf) tworzy PDF A4 z tematem, nagłówkami, nazwami załączników i tekstem wiadomości."
+      "text": "Plik › Zapisz jako… › Dokument PDF (.pdf) tworzy PDF A4 z tematem, nagłówkami, nazwami załączników i tekstem wiadomości."
     },
     {
       "glyph": "file-output",
       "title": "Zamiana MSG na EML",
-      "text": "Plik › Zapisz jako › Wiadomość e-mail (.eml) zapisuje wiadomość Outlook jako standardowy plik `.eml` z załącznikami."
+      "text": "Plik › Zapisz jako… › Wiadomość e-mail (.eml) zapisuje wiadomość Outlook jako standardowy plik `.eml` z załącznikami."
     }
   ],
   "sections": [
@@ -87,7 +87,7 @@
   "faq": [
     {
       "q": "Czy otwiera całą skrzynkę pocztową (.mbox lub .pst)?",
-      "a": "Nie. Aplikacja Poczta otwiera jedną wiadomość na plik: `.eml` i `.msg`."
+      "a": "Nie. Aplikacja E-mail otwiera jedną wiadomość na plik: `.eml` i `.msg`."
     }
   ]
 }

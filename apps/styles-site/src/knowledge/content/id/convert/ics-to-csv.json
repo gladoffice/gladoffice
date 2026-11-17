@@ -10,12 +10,12 @@
   },
   "steps": [
     {
-      "title": "Buka ICS kamu",
-      "text": "Tekan **Buka Kalender & Kontak** di halaman ini, lalu pilih berkas `.ics`. Periksa acara dalam tampilan Daftar atau Bulan."
+      "title": "Buka ICS Anda",
+      "text": "Tekan **Buka Kalender & kontak** di halaman ini, lalu pilih berkas `.ics`. Periksa acara dalam tampilan Daftar atau Bulan."
     },
     {
       "title": "Simpan sebagai CSV",
-      "text": "Pilih Berkas › Simpan Sebagai, pilih **CSV, Nilai Dipisahkan Koma (.csv)**, lalu pilih lokasi penyimpanan."
+      "text": "Pilih File › Simpan Sebagai…, pilih **CSV, Nilai Dipisahkan Koma (.csv)**, lalu pilih lokasi penyimpanan."
     },
     {
       "title": "Buka CSV",
@@ -24,10 +24,10 @@
   ],
   "kept": [
     {
-      "text": "Satu baris per acara dengan kolom Judul, Mulai, Selesai, Sepanjang hari, Lokasi, Deskripsi, dan Pengulangan, di bawah baris judul dalam bahasa antarmukamu."
+      "text": "Satu baris per acara dengan kolom Judul, Mulai, Selesai, Sepanjang hari, Lokasi, Deskripsi, dan Pengulangan, di bawah baris judul dalam bahasa antarmuka Anda."
     },
     {
-      "text": "Waktu mulai dan selesai sebagai `YYYY-MM-DD HH:mm` dalam zona waktumu sendiri."
+      "text": "Waktu mulai dan selesai sebagai `YYYY-MM-DD HH:mm` dalam zona waktu Anda sendiri."
     },
     {
       "text": "Acara sepanjang hari sebagai tanggal, dengan hari terakhir yang dicakup acara sebagai akhir."

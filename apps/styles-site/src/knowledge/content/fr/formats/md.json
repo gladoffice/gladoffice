@@ -53,7 +53,7 @@
           "text": "**Plan** liste les titres et permet de les atteindre. Un nouveau fichier dont la première ligne est un titre reçoit ce nom, sous la forme `<heading>.md`."
         },
         {
-          "text": "Exporte en Word (Fichier › Exporter en Word…) et EPUB (Fichier › Exporter en EPUB…), et imprime la page rendue via Fichier › Imprimer."
+          "text": "Exporte en Word (Fichier › Exporter au format Word…) et EPUB (Fichier › Exporter au format EPUB…), et imprime la page rendue via Fichier › Imprimer…."
         }
       ]
     },

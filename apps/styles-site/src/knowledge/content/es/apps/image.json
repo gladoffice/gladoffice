@@ -41,7 +41,7 @@
     {
       "glyph": "lasso",
       "title": "Selecciones",
-      "text": "Rectángulo, elipse, lazo, lazo poligonal, lazo magnético, selección por color y selección rápida, además de Selección › Seleccionar sujeto. La herramienta Pluma dibuja un trazado que se convierte en selección, relleno o trazo. Shift añade a una selección; Alt resta."
+      "text": "Rectángulo, elipse, lazo, lazo poligonal, lazo magnético, selección por color y selección rápida, además de Selección › Seleccionar sujeto. La herramienta Pluma dibuja un trazado que se convierte en selección, relleno o trazo. Mayús añade a una selección; Alt resta."
     },
     {
       "glyph": "brush",
@@ -91,7 +91,7 @@
     {
       "glyph": "maximize-2",
       "title": "Tamaño y calidad de imagen",
-      "text": "Imagen › Tamaño de imagen… establece anchura y altura en píxeles o porcentaje, con Mantener proporciones, y cambia el tamaño de todas las capas en un paso."
+      "text": "Imagen › Tamaño de imagen establece anchura y altura en píxeles o porcentaje, con Mantener proporciones, y cambia el tamaño de todas las capas en un paso."
     }
   ],
   "sections": [
@@ -111,13 +111,13 @@
           "text": "Todos los formatos salvo [PSD](formats/psd) guardan la imagen tal como la ves, con las capas acopladas."
         },
         {
-          "text": "[GIF](formats/gif) convierte cada capa visible en un fotograma de una animación en bucle, de abajo arriba, separados por 100 ms. Archivo › Exportar fotogramas… guarda cada capa como PNG dentro de un ZIP."
+          "text": "[GIF](formats/gif) convierte cada capa visible en un fotograma de una animación en bucle, de abajo arriba, separados por 100 ms. Archivo › Exportar capas como imágenes guarda cada capa como PNG dentro de un ZIP."
         },
         {
           "text": "[TIFF](formats/tiff) se escribe sin comprimir, por lo que los archivos son grandes."
         },
         {
-          "text": "[ICO](formats/ico) contiene la imagen a 16, 32, 48 y 256 px, ajustada a un cuadrado en cada tamaño. [BMP](formats/bmp) es de 32-bit sin comprimir. TGA es de 32-bit, o de 24-bit sin transparencia, con codificación por longitud de secuencias."
+          "text": "[ICO](formats/ico) contiene la imagen a 16, 32, 48 y 256 px, ajustada a un cuadrado en cada tamaño. [BMP](formats/bmp) es de 32 bits sin comprimir. TGA es de 32 bits, o de 24 bits sin transparencia, con codificación por longitud de secuencias."
         }
       ]
     },
@@ -139,7 +139,7 @@
       "h2": "Límites",
       "list": [
         {
-          "text": "El editor trabaja con 8 bits por canal de color. Un PNG, TIFF o PSD de 16-bit se abre con 8 bits."
+          "text": "El editor trabaja con 8 bits por canal de color. Un PNG, TIFF o PSD de 16 bits se abre con 8 bits."
         },
         {
           "text": "Una imagen modificada se guarda solo con sus píxeles. No se escriben datos de cámara, ubicación ni perfiles de color. Una imagen sin modificar se guarda como estaba el archivo original."

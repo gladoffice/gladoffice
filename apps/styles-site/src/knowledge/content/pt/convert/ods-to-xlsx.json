@@ -19,7 +19,7 @@
     },
     {
       "title": "Salve como XLSX",
-      "text": "Escolha Arquivo › Salvar como…, selecione Pasta de Trabalho do Excel (.xlsx) e escolha onde salvar."
+      "text": "Escolha Arquivo › Salvar Como…, selecione Pasta de Trabalho do Excel (.xlsx) e escolha onde salvar."
     }
   ],
   "kept": [
@@ -48,7 +48,7 @@
     {
       "h2": "Mantenha como ODS",
       "paragraphs": [
-        "Você também pode editar o `.ods` e salvar como `.ods`: Salvar grava o formato novamente pelo mesmo conversor. Após Salvar como `.xlsx`, a aba trabalha no novo arquivo e continua salvando `.xlsx`."
+        "Você também pode editar o `.ods` e salvar como `.ods`: Salvar grava o formato novamente pelo mesmo conversor. Após Salvar Como `.xlsx`, a aba trabalha no novo arquivo e continua salvando `.xlsx`."
       ]
     }
   ],

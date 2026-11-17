@@ -10,12 +10,12 @@
   },
   "steps": [
     {
-      "title": "Buka berkas JSON kamu",
-      "text": "Tekan **Buka Kode & Teks** di halaman ini, lalu pilih Berkas › Buka… dan pilih berkas `.json`, atau jatuhkan ke jendela."
+      "title": "Buka berkas JSON Anda",
+      "text": "Tekan **Buka Kode & Teks** di halaman ini, lalu pilih File › Buka… dan pilih berkas `.json`, atau jatuhkan ke jendela."
     },
     {
       "title": "Simpan sebagai YAML",
-      "text": "Pilih Berkas › Simpan Sebagai…, lalu **YAML (.yaml)** dalam daftar Simpan sebagai tipe."
+      "text": "Pilih File › Simpan Sebagai…, lalu **YAML (.yaml)** dalam daftar Simpan sebagai jenis."
     },
     {
       "title": "Pilih lokasi penyimpanan",
@@ -57,7 +57,7 @@
     {
       "h2": "Komentar",
       "paragraphs": [
-        "JSON tidak memiliki komentar, sehingga YAML awalnya juga tidak. Kamu bisa menambahkan komentar `#` di aplikasi Kode & Teks tepat setelah konversi.",
+        "JSON tidak memiliki komentar, sehingga YAML awalnya juga tidak. Anda bisa menambahkan komentar `#` di aplikasi Kode & Teks tepat setelah konversi.",
         "JSON yang sudah memuat komentar, seperti sebagian berkas pengaturan editor, bukan JSON valid dan tidak bisa dikonversi. Hapus komentar dahulu."
       ]
     }
@@ -65,7 +65,7 @@
   "faq": [
     {
       "q": "Apa yang terjadi jika JSON saya salah?",
-      "a": "Tidak ada yang ditulis. Baris status berbunyi `Tidak disimpan sebagai YAML:` diikuti pesan pengurai, sehingga kamu bisa menemukan dan memperbaiki kesalahan."
+      "a": "Tidak ada yang ditulis. Baris status berbunyi `Tidak disimpan sebagai YAML:` diikuti pesan pengurai, sehingga Anda bisa menemukan dan memperbaiki kesalahan."
     }
   ],
   "related": [

@@ -15,7 +15,7 @@
     },
     {
       "title": "Salve como Documento do Word",
-      "text": "Escolha Arquivo › Salvar como…. Em **Tipo**, selecione Documento do Word (.docx) e escolha onde salvar."
+      "text": "Escolha Arquivo › Salvar Como… e, em **Salvar como tipo**, selecione Documento do Word (.docx) e escolha onde salvar."
     }
   ],
   "kept": [
@@ -37,7 +37,7 @@
       "text": "O conversor ainda não lista o que não foi preservado."
     },
     {
-      "text": "Após Salvar como, a aba edita o DOCX, e o histórico de desfazer recomeça."
+      "text": "Após Salvar Como, a aba edita o DOCX, e o histórico de desfazer recomeça."
     }
   ],
   "sections": [

@@ -15,7 +15,7 @@
     },
     {
       "title": "Opslaan als PDF",
-      "text": "Kies Bestand › Opslaan als en selecteer **PDF-document (.pdf)**. Pas nu wordt de PDF-schrijver geladen."
+      "text": "Kies Bestand › Opslaan als… en selecteer **PDF-document (.pdf)**. Pas nu wordt de PDF-schrijver geladen."
     },
     {
       "title": "Sla ook de bijlagen op",
@@ -60,7 +60,7 @@
     },
     {
       "q": "Kan ik meerdere e-mails in één PDF omzetten?",
-      "a": "Niet in één stap. Sla elk bericht op als PDF en voeg ze daarna samen via Start › Maken › Bestanden combineren in de [app PDF](apps/pdf)."
+      "a": "Niet in één stap. Sla elk bericht op als PDF en voeg ze daarna samen via Start › Maken › Combineren in de [app PDF](apps/pdf)."
     }
   ],
   "related": [

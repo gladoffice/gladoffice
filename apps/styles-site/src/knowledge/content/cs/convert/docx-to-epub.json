@@ -1,8 +1,8 @@
 {
-  "title": "Word DOCX na EPUB zdarma, vytvoř e-knihu | GladOffice",
-  "description": "Převeď dokument Word na e-knihu EPUB s kapitolami, obsahem a obálkou v prohlížeči. Zdarma, bez nahrávání a účtu.",
+  "title": "Word DOCX na EPUB zdarma, vytvořte e-knihu | GladOffice",
+  "description": "Převeďte dokument Word na e-knihu EPUB s kapitolami, obsahem a obálkou v prohlížeči. Zdarma, bez nahrávání a účtu.",
   "h1": "Převod DOCX na EPUB",
-  "lead": "Vytvoř e-knihu z rukopisu Word. Každý Nadpis 1 začíná kapitolu a obsah vzniká z nadpisů.",
+  "lead": "Vytvořte e-knihu z rukopisu Word. Každý Nadpis 1 začíná kapitolu a obsah vzniká z nadpisů.",
   "app": "doc",
   "why": {
     "h2": "Proč převádět DOCX na EPUB",
@@ -10,20 +10,20 @@
   },
   "steps": [
     {
-      "title": "Otevři DOCX",
-      "text": "Stiskni **Otevřít Dokument** na této stránce a otevři `.docx` přes Soubor › Otevřít… nebo přetažením do okna."
+      "title": "Otevřete DOCX",
+      "text": "Stiskněte **Otevřít Dokument** na této stránce a otevřete `.docx` přes Soubor › Otevřít… nebo přetažením do okna."
     },
     {
-      "title": "Označ kapitoly",
-      "text": "Názvům kapitol přiřaď styl Nadpis 1 a oddílům uvnitř Nadpis 2. Obrázek obálky umísti úplně nahoru před všechen text."
+      "title": "Označte kapitoly",
+      "text": "Názvům kapitol přiřaďte styl Nadpis 1 a oddílům uvnitř Nadpis 2. Obrázek obálky umístěte úplně nahoru před všechen text."
     },
     {
-      "title": "Exportuj EPUB",
-      "text": "Zvol Soubor › Exportovat › **EPUB (.epub)** a vyber místo uložení."
+      "title": "Exportujte EPUB",
+      "text": "Zvolte Soubor › Exportovat › **EPUB (.epub)** a vyberte místo uložení."
     },
     {
-      "title": "Zkontroluj ve čtečce",
-      "text": "Otevři `.epub` v aplikaci [E-kniha](apps/ebook) v GladOffice nebo ve své čtečce a zkontroluj kapitoly a obsah."
+      "title": "Zkontrolujte ve čtečce",
+      "text": "Otevřete `.epub` v aplikaci [E-kniha](apps/ebook) v GladOffice nebo ve své čtečce a zkontrolujte kapitoly a obsah."
     }
   ],
   "kept": [
@@ -48,7 +48,7 @@
       "text": "Stránky, záhlaví, zápatí a čísla stránek v přizpůsobivé knize neexistují; stránky rozvrhuje čtečka."
     },
     {
-      "text": "Autor není vyplněn; pokud jej obchod požaduje, přidej jej v editoru e-knih."
+      "text": "Autor není vyplněn; pokud jej obchod požaduje, přidejte jej v editoru e-knih."
     },
     {
       "text": "Odkazy na jiné soubory v počítači se odstraní; zůstanou jen webové, e-mailové a vnitřní odkazy knihy."
@@ -62,7 +62,7 @@
       "h2": "Co EPUB obsahuje",
       "paragraphs": [
         "Soubor je EPUB 3 s `toc.ncx` pro EPUB 2, aby obsah našly i starší čtečky. Má nejprve položku `mimetype`, obálku, stránku obsahu a soubor pro každou kapitolu.",
-        "Pro Kindle otevři EPUB v aplikaci [E-kniha](apps/ebook) a ulož jej jako AZW3; zařízení Kindle nečtou EPUB zkopírovaný kabelem."
+        "Pro Kindle otevřete EPUB v aplikaci [E-kniha](apps/ebook) a uložte jej jako AZW3; zařízení Kindle nečtou EPUB zkopírovaný kabelem."
       ]
     }
   ],

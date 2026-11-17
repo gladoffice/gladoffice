@@ -52,7 +52,7 @@
       "h2": "Wat GladOffice met AAC doet",
       "paragraphs": [
         "De Audio-app opent `.aac`-bestanden voor zover je browser ze decodeert, maar schrijft geen losse `.aac`-bestanden. Als je een bewerkt AAC-bestand opslaat, wordt het een WAV met dezelfde naam en blijft het origineel ongewijzigd.",
-        "Kies Bestand › Opslaan als en **M4A-audio, AAC** om AAC-geluid te behouden. Dit schrijft AAC-LC op 192 kbit/s in een M4A-bestand in browsers met een AAC-encoder. Firefox heeft er geen."
+        "Kies Bestand › Opslaan als… en **M4A-audio, AAC** om AAC-geluid te behouden. Dit schrijft AAC-LC op 192 kbit/s in een M4A-bestand in browsers met een AAC-encoder. Firefox heeft er geen."
       ]
     }
   ],

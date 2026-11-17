@@ -41,10 +41,10 @@
           "text": "Lee el libro en [Libro electrónico](apps/ebook), también cuando el XML declara una codificación distinta de UTF-8."
         },
         {
-          "text": "Lo guarda como EPUB, AZW3, PDF o DOCX mediante Archivo › Guardar como, con título, autores, idioma e imágenes almacenadas en el archivo."
+          "text": "Lo guarda como EPUB, AZW3, PDF o DOCX mediante Archivo › Guardar como…, con título, autores, idioma e imágenes almacenadas en el archivo."
         },
         {
-          "text": "Solo abre archivos `.fb2`. Extrae primero un `.fb2.zip` en [Archivo](apps/archive); cambia la extensión de un `.fbz` a `.zip` para abrirlo allí."
+          "text": "Solo abre archivos `.fb2`. Extrae primero un `.fb2.zip` en [Archivo comprimido](apps/archive); cambia la extensión de un `.fbz` a `.zip` para abrirlo allí."
         },
         {
           "text": "GladOffice no escribe FB2."

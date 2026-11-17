@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Chọn FB2",
-      "text": "Bấm **Mở Sách điện tử** trên trang này, rồi chọn `.fb2` hoặc thả vào cửa sổ GladOffice. Cần giải nén `.fb2.zip` trước; [ứng dụng Tệp lưu trữ](apps/archive) làm được."
+      "text": "Bấm **Mở Sách điện tử** trên trang này, rồi chọn `.fb2` hoặc thả vào cửa sổ GladOffice. Cần giải nén `.fb2.zip` trước; [ứng dụng Tệp nén](apps/archive) làm được."
     },
     {
-      "title": "Lưu thành EPUB",
-      "text": "Chọn Tệp › Lưu thành và chọn **Sách điện tử EPUB (.epub)**."
+      "title": "Lưu dưới dạng EPUB",
+      "text": "Chọn Tệp › Lưu dưới dạng… và chọn **Sách điện tử EPUB (.epub)**."
     },
     {
       "title": "Chọn nơi lưu",
@@ -57,7 +57,7 @@
     },
     {
       "q": "Tôi có thể mở .fbz hoặc .fb2.zip không?",
-      "a": "Không trực tiếp. Mở `.fb2.zip` trong [ứng dụng Tệp lưu trữ](apps/archive), bấm đúp `.fb2` bên trong; tệp mở ở Sách điện tử để lưu EPUB. `.fbz` cũng là ZIP nhưng GladOffice không mở đuôi đó: hãy đổi đuôi bản sao thành `.zip` trước."
+      "a": "Không trực tiếp. Mở `.fb2.zip` trong [ứng dụng Tệp nén](apps/archive), bấm đúp `.fb2` bên trong; tệp mở ở Sách điện tử để lưu EPUB. `.fbz` cũng là ZIP nhưng GladOffice không mở đuôi đó: hãy đổi đuôi bản sao thành `.zip` trước."
     }
   ],
   "related": [

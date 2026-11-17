@@ -19,7 +19,7 @@
     },
     {
       "title": "Guarda como MP3",
-      "text": "Elige Archivo › Guardar como, selecciona **Audio MP3 (.mp3)** en Tipo y elige dónde guardarlo."
+      "text": "Elige Archivo › Guardar como…, selecciona **Audio MP3 (.mp3)** en Guardar como tipo y elige dónde guardarlo."
     }
   ],
   "kept": [
@@ -57,7 +57,7 @@
     {
       "h2": "Tu navegador descodifica el sonido",
       "paragraphs": [
-        "Audio usa el descodificador del navegador para leer el sonido de un vídeo. Si no puede descodificarlo, muestra «Este navegador no puede descodificar» junto al nombre de archivo. El codificador MP3 viene con GladOffice y funciona en cualquier navegador con WebAssembly."
+        "Audio usa el descodificador del navegador para leer el sonido de un vídeo. Si no puede descodificarlo, muestra «Este navegador no puede decodificar» junto al nombre de archivo. El codificador MP3 viene con GladOffice y funciona en cualquier navegador con WebAssembly."
       ]
     }
   ],

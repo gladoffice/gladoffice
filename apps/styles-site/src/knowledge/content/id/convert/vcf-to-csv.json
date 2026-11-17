@@ -6,16 +6,16 @@
   "app": "calendar",
   "why": {
     "h2": "Alasan mengonversi VCF ke CSV",
-    "text": "Berkas VCF dibuat untuk ponsel dan program kontak. CSV dapat dibuka di program spreadsheet apa pun, tempat kamu dapat membersihkan, mengurutkan, atau menggabungkan daftar kontak, maupun menggunakannya untuk pengiriman surat."
+    "text": "Berkas VCF dibuat untuk ponsel dan program kontak. CSV dapat dibuka di program spreadsheet apa pun, tempat Anda dapat membersihkan, mengurutkan, atau menggabungkan daftar kontak, maupun menggunakannya untuk pengiriman surat."
   },
   "steps": [
     {
-      "title": "Buka VCF kamu",
-      "text": "Tekan **Buka Kalender & Kontak** di halaman ini, lalu pilih berkas `.vcf`. Setiap kartu muncul dalam daftar; pilih satu untuk memeriksa detailnya."
+      "title": "Buka VCF Anda",
+      "text": "Tekan **Buka Kalender & kontak** di halaman ini, lalu pilih berkas `.vcf`. Setiap kartu muncul dalam daftar; pilih satu untuk memeriksa detailnya."
     },
     {
       "title": "Simpan sebagai CSV",
-      "text": "Pilih Berkas › Simpan Sebagai, pilih **CSV, Nilai Dipisahkan Koma (.csv)**, lalu pilih lokasi penyimpanan."
+      "text": "Pilih File › Simpan Sebagai…, pilih **CSV, Nilai Dipisahkan Koma (.csv)**, lalu pilih lokasi penyimpanan."
     }
   ],
   "kept": [

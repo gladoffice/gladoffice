@@ -52,8 +52,8 @@
     {
       "h2": "Immagini delle pagine o immagini interne",
       "paragraphs": [
-        "In immagini disegna pagine intere. Se vuoi solo foto e grafica inserite nel PDF, scegli Converti › Estrai immagini. Salva ogni immagine nel proprio formato (foto JPEG invariate, altre immagini in PNG), può saltare icone minuscole e conserva una copia delle immagini ripetute. Puoi anche scegliere lì **Converti tutte in PNG**.",
-        "Per copiare una singola immagine, scegli lo strumento Seleziona, fai clic sull'immagine e scegli **Copia immagine** o **Salva immagine con nome…** dal suo menu."
+        "In immagini disegna pagine intere. Se vuoi solo foto e grafica inserite nel PDF, scegli Converti › Estrai immagini. Salva ogni immagine nel proprio formato (foto JPEG invariate, altre immagini in PNG), può saltare icone minuscole e conserva una copia delle immagini ripetute. Puoi anche scegliere lì **Converti tutto in PNG**.",
+        "Per copiare una singola immagine, scegli lo strumento Seleziona, fai clic sull'immagine e scegli **Copia immagine** o **Salva immagine come…** dal suo menu."
       ]
     }
   ],

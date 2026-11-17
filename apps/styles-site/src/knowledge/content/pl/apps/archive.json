@@ -23,17 +23,17 @@
     {
       "glyph": "folder-tree",
       "title": "Zobacz zawartość",
-      "text": "Wpisy tworzą drzewo z nazwą, rozmiarem, rozmiarem po spakowaniu i datą. Foldery można zwijać, nagłówek kolumny sortuje jej zawartość, a pole **Filtr** wyszukuje plik po nazwie."
+      "text": "Elementy tworzą drzewo z nazwą, rozmiarem, rozmiarem po spakowaniu i datą. Foldery można zwijać, kliknięcie nagłówka kolumny sortuje według niej, a pole **Filtruj** wyszukuje plik po nazwie."
     },
     {
       "glyph": "external-link",
       "title": "Otwórz plik w jego aplikacji",
-      "text": "Kliknij plik dwukrotnie lub naciśnij Enter, aby otworzyć go jako niezapisaną kopię na nowej karcie w aplikacji dla danego typu. Dla pliku nieobsługiwanego przez żadną aplikację GladOffice dostępne jest tylko Wypakuj."
+      "text": "Kliknij plik dwukrotnie lub naciśnij Enter, aby otworzyć go jako niezapisaną kopię na nowej karcie w aplikacji dla danego typu. Dla pliku nieobsługiwanego przez żadną aplikację GladOffice dostępne jest tylko polecenie Wyodrębnij."
     },
     {
       "glyph": "download",
       "title": "Wypakuj do folderu",
-      "text": "Wybierz pliki i naciśnij **Wypakuj** albo **Wypakuj wszystko**. Jeśli przeglądarka może zapisywać w folderze, wybierasz go, a pliki trafiają do niego z zachowaniem swoich ścieżek."
+      "text": "Wybierz pliki i naciśnij **Wyodrębnij** albo **Wyodrębnij wszystko**. Jeśli przeglądarka może zapisywać w folderze, wybierasz go, a pliki trafiają do niego z zachowaniem swoich ścieżek."
     },
     {
       "glyph": "file-down",
@@ -48,12 +48,12 @@
     {
       "glyph": "arrow-right-left",
       "title": "Zapisz jako ZIP",
-      "text": "Plik › Zapisz jako › Archiwum ZIP (.zip) zapisuje archiwum 7z, TAR lub GZ jako ZIP z tymi samymi plikami i folderami. ZIP jest zapisywany bez zmian."
+      "text": "Plik › Zapisz jako… › Archiwum ZIP (.zip) zapisuje archiwum 7z, TAR lub GZ jako ZIP z tymi samymi plikami i folderami. ZIP jest zapisywany bez zmian."
     },
     {
       "glyph": "shield-check",
       "title": "Ochrona przed bombami ZIP",
-      "text": "Plik, który po wypakowaniu przekroczyłby limit, oraz każdy plik, który przekroczyłby limit łączny, otrzymuje oznaczenie **Zbyt duży do wypakowania** i nie jest wypakowywany; pozostałe nadal można otwierać i wypakowywać. Pliki są rozpakowywane do bufora o zadeklarowanym rozmiarze, więc fałszywy rozmiar nie może go powiększyć."
+      "text": "Plik, który po wypakowaniu przekroczyłby limit, oraz każdy plik, który przekroczyłby limit łączny, otrzymuje oznaczenie **Za duży do rozpakowania** i nie jest wypakowywany; pozostałe nadal można otwierać i wypakowywać. Pliki są rozpakowywane do bufora o zadeklarowanym rozmiarze, więc fałszywy rozmiar nie może go powiększyć."
     },
     {
       "glyph": "folder-check",
@@ -76,19 +76,19 @@
       "h2": "Ograniczenia",
       "list": [
         {
-          "text": "Archiwa RAR. Aplikacja wyświetla „Archiwa RAR nie są obsługiwane”. Nie otwiera też komiksów w RAR (`.cbr`)."
+          "text": "Archiwa RAR. Aplikacja wyświetla komunikat „Archiwa RAR nie są obsługiwane.” Nie otwiera też komiksów w RAR (`.cbr`)."
         },
         {
-          "text": "Archiwa zaszyfrowane: ZIP z zaszyfrowanym plikiem (klasyczne szyfrowanie ZIP lub WinZip AES) i 7z z AES, niezależnie od ukrycia nazw plików. Nie ma pytania o hasło; aplikacja wyświetla „To archiwum jest zaszyfrowane i nie można go otworzyć”."
+          "text": "Archiwa zaszyfrowane: ZIP z zaszyfrowanym plikiem (klasyczne szyfrowanie ZIP lub WinZip AES) i 7z z AES, niezależnie od ukrycia nazw plików. Nie ma pytania o hasło; aplikacja wyświetla komunikat „To archiwum jest zaszyfrowane i nie można go otworzyć.”"
         },
         {
           "text": "Pliki `.bz2` i `.xz`, więc `.tar.bz2` i `.tar.xz` nie są otwierane."
         },
         {
-          "text": "Niektóre pliki w otwieranych archiwach: 7z spakowane metodą PPMd, BZip2 lub BCJ2 oraz pliki ZIP spakowane inaczej niż Deflate lub bez kompresji. Takie pliki są na liście, a próba otwarcia wyświetla „Ten wpis skompresowano metodą, której GladOffice nie potrafi rozpakować”."
+          "text": "Niektóre pliki wewnątrz otwieranych archiwów: pliki w 7z spakowane metodą PPMd, BZip2 lub BCJ2 oraz pliki w ZIP spakowane metodą inną niż Deflate lub zapis bez kompresji. Takie pliki są na liście, a próba otwarcia wyświetla komunikat „Ten element jest skompresowany w sposób, którego GladOffice nie potrafi rozpakować.”"
         },
         {
-          "text": "Plik `.tar.gz` lub `.tgz`, który po wypakowaniu przekracza 2 GB, jest odrzucany komunikatem „To archiwum jest zbyt duże, aby je otworzyć”."
+          "text": "Plik `.tar.gz` lub `.tgz`, który po wypakowaniu przekracza 2 GB, jest odrzucany z komunikatem „To archiwum jest za duże, aby je otworzyć.”"
         },
         {
           "text": "W ciągłym archiwum 7z pliki są pakowane wspólnie w bloki. Blok przekraczający 2 GB po wypakowaniu uniemożliwia wypakowanie wszystkich zawartych w nim plików."

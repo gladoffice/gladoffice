@@ -1,6 +1,6 @@
 {
   "title": "M4A-Datei: Bedeutung, Öffnen und Umwandeln | GladOffice",
-  "description": "M4A ist MPEG-4-Audio, meist AAC, für Apple-Geräte und viele Telefone. Erfahre mehr, bearbeite es kostenlos im Browser und wandle es in MP3 oder WAV um.",
+  "description": "M4A ist MPEG-4-Audio, meist AAC, für Apple-Geräte und viele Telefone. Mehr erfahren, gratis im Browser bearbeiten und in MP3 oder WAV umwandeln.",
   "h1": "M4A",
   "name": "MPEG-4 Audio",
   "lead": "Eine M4A-Datei ist eine MP4-Datei mit ausschließlich Ton, meist AAC-komprimiert. Apple Music, iTunes und viele Telefonrekorder speichern sie.",
@@ -44,7 +44,7 @@
           "text": "Oft Tags in der `moov`-Box: Titel, Interpret, Album und ein Coverbild."
         },
         {
-          "text": "Eine Schnittliste, die den Player anweist, den vom AAC-Encoder hinzugefügten stillen Anfang zu überspringen."
+          "text": "Eine Schnittliste, die den Player anweisen, den vom AAC-Encoder hinzugefügten stillen Anfang zu überspringen."
         }
       ]
     },
@@ -52,14 +52,14 @@
       "h2": "Was GladOffice als M4A schreibt",
       "paragraphs": [
         "Die App Audio schreibt AAC-LC mit 192 kbit/s, Mono oder Stereo, bei 44,1 oder 48 kHz; andere Raten werden auf 48 kHz umgerechnet. Ihr eigener MP4-Schreiber setzt die Spurbeschreibung vor den Ton, damit die Wiedergabe vor dem vollständigen Laden beginnen kann. Er ergänzt eine Schnittliste zum Überspringen der Anlaufsamples des Encoders.",
-        "Die AAC-Kodierung übernimmt der WebCodecs-Encoder deines Browsers. Firefox hat keinen AAC-Encoder und bietet M4A daher nicht an. Wo M4A nicht geschrieben werden kann, wandelt Speichern eine geöffnete M4A in eine gleichnamige WAV um; die Originaldatei bleibt unverändert."
+        "Die AAC-Codierung übernimmt der WebCodecs-Encoder Ihres Browsers. Firefox hat keinen AAC-Encoder und bietet M4A daher nicht an. Wo M4A nicht geschrieben werden kann, wandelt Speichern eine geöffnete M4A in eine gleichnamige WAV um; die Originaldatei bleibt unverändert."
       ]
     }
   ],
   "apps": [
     {
       "app": "audio",
-      "text": "Öffnet M4A, sofern dein Browser es dekodiert, und speichert als M4A, wo dein Browser AAC kodiert, oder als MP3, WAV, FLAC oder Ogg Opus."
+      "text": "Öffnet M4A, sofern Ihr Browser es dekodiert, und speichert als M4A, wo Ihr Browser AAC kodiert, oder als MP3, WAV, FLAC oder Ogg Opus."
     }
   ],
   "compare": {
@@ -107,7 +107,7 @@
   "faq": [
     {
       "q": "Was passiert beim Speichern einer Apple-Lossless-M4A?",
-      "a": "Wo dein Browser sie öffnet und AAC kodiert, schreibt Speichern sie als verlustbehaftetes AAC zurück. Wo er AAC nicht kodieren kann, erstellt Speichern eine gleichnamige WAV. Wähle Datei › Speichern unter und FLAC oder WAV, um verlustfrei zu bleiben."
+      "a": "Wo Ihr Browser sie öffnet und AAC kodiert, schreibt Speichern sie als verlustbehaftetes AAC zurück. Wo er AAC nicht kodieren kann, erstellt Speichern eine gleichnamige WAV. Wählen Sie Datei › Speichern unter… und FLAC oder WAV, um verlustfrei zu bleiben."
     },
     {
       "q": "Bleiben Coverbild und Tags erhalten?",

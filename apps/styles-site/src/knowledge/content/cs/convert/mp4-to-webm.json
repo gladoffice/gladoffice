@@ -1,8 +1,8 @@
 {
   "title": "MP4 do WebM zdarma v prohlížeči, bez nahrávání | GladOffice",
-  "description": "Překóduj MP4 na WebM bez licenčních poplatků pro svůj web na vlastním zařízení. Video VP9, AV1 či VP8 se zvukem Opus. Zdarma, bez nahrávání a účtu.",
+  "description": "Překódujte MP4 na WebM bez licenčních poplatků pro svůj web na vlastním zařízení. Video VP9, AV1 či VP8 se zvukem Opus. Zdarma, bez nahrávání a účtu.",
   "h1": "Převést MP4 do WebM",
-  "lead": "Vytvoř kopii MP4 ve formátu WebM pro webovou stránku nebo web vyžadující WebM.",
+  "lead": "Vytvořte kopii MP4 ve formátu WebM pro webovou stránku nebo web vyžadující WebM.",
   "app": "video",
   "why": {
     "h2": "Proč převést MP4 do WebM",
@@ -10,16 +10,16 @@
   },
   "steps": [
     {
-      "title": "Vyber MP4",
-      "text": "Na této stránce stiskni **Otevřít Video** a vyber soubor `.mp4`. Otevře se a přehraje v aplikaci Video."
+      "title": "Vyberte MP4",
+      "text": "Na této stránce stiskněte **Otevřít Video** a vyberte soubor `.mp4`. Otevře se a přehraje v aplikaci Video."
     },
     {
-      "title": "Pokud chceš jen část, označ ji",
-      "text": "Stiskni **Nastavit začátek** a **Nastavit konec**, abys ponechal jen část. Kratší videa se kódují rychleji."
+      "title": "Pokud chcete jen část, označte ji",
+      "text": "Stiskněte **Nastavit začátek** a **Nastavit konec**, abyste ponechali jen část. Kratší videa se kódují rychleji."
     },
     {
-      "title": "Ulož jako WebM",
-      "text": "Zvol Soubor › Uložit jako, v poli Uložit jako typ vyber **Video WebM (.webm)** a zvol místo uložení."
+      "title": "Uložte jako WebM",
+      "text": "Zvolte Soubor › Uložit jako…, v poli Uložit jako typ vyberte **Video WebM (.webm)** a zvolte místo uložení."
     }
   ],
   "kept": [
@@ -58,7 +58,7 @@
       "a": "Záleží na kodeku a datovém toku, ne na kontejneru. VP9 a AV1 často vytvoří menší soubor než H.264 při stejné kvalitě, ale překódování také část kvality ztratí."
     },
     {
-      "q": "Můžu zvolit kvalitu nebo kodek?",
+      "q": "Mohu zvolit kvalitu nebo kodek?",
       "a": "Ne. Aplikace Video nemá nastavení kvality ani kodeku. Použije první kodek, který prohlížeč kóduje, v pořadí VP9, AV1, VP8."
     }
   ],

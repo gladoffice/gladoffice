@@ -1,6 +1,6 @@
 {
   "title": "免费将WOFF2转为TTF，便于安装字体 | GladOffice",
-  "description": "将WOFF2网页字体还原为可在Windows、macOS或Linux安装的TTF或OTF。在浏览器中解码。免费，无需上传或账号。",
+  "description": "将WOFF2网页字体还原为可在Windows、macOS或Linux安装的TTF或OTF。在浏览器中解码。免费，无需上传或注册账号。",
   "h1": "将WOFF2转为TTF",
   "lead": "将WOFF2网页字体解包为内部的桌面字体，以便安装并在其他程序中使用。",
   "app": "font",
@@ -15,7 +15,7 @@
     },
     {
       "title": "另存为TTF",
-      "text": "选择文件 › 另存为，再选择**TrueType字体（.ttf）**。如果字体使用CFF轮廓，选项则为**OpenType字体（.otf）**。"
+      "text": "选择文件 › 另存为，再选择**TrueType字体(.ttf)**。如果字体使用CFF轮廓，选项则为**OpenType字体(.otf)**。"
     },
     {
       "title": "安装字体",

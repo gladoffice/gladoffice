@@ -1,6 +1,6 @@
 {
   "title": "VCF-Datei: vCard verstehen, öffnen und umwandeln | GladOffice",
-  "description": "VCF enthält Kontakte im vCard-Format. Öffne VCF kostenlos im Browser, sieh Namen, Telefonnummern, E-Mails und Fotos an und exportiere CSV oder Excel.",
+  "description": "VCF enthält Kontakte im vCard-Format. VCF gratis im Browser öffnen, Namen, Telefonnummern, E-Mails und Fotos ansehen und CSV oder Excel exportieren.",
   "h1": "VCF",
   "name": "vCard",
   "lead": "Eine VCF enthält Kontaktkarten im vCard-Format: Namen, Telefonnummern, E-Mail-Adressen, Anschriften und manchmal ein Foto. Telefone und Adressbücher teilen und sichern damit Kontakte.",
@@ -30,7 +30,7 @@
     {
       "h2": "Was eine VCF-Datei ist",
       "paragraphs": [
-        "Wenn du einen Kontakt vom Telefon teilst oder ein Adressbuch aus Google Kontakte, Apple Kontakte oder Outlook exportierst, erhältst du meist VCF. Eine Datei kann eine einzelne Karte oder Tausende hintereinander enthalten.",
+        "Wenn Sie einen Kontakt vom Telefon teilen oder ein Adressbuch aus Google Kontakte, Apple Kontakte oder Outlook exportieren, erhalten Sie meist VCF. Eine Datei kann eine einzelne Karte oder Tausende hintereinander enthalten.",
         "Alte Telefone schreiben oft vCard 2.1 mit Quoted-Printable-Text in einem angegebenen Zeichensatz. Neuere Programme schreiben 3.0 oder 4.0 in UTF-8."
       ]
     },

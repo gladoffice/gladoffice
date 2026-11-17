@@ -50,7 +50,7 @@
     {
       "h2": "Convertir un cómic",
       "paragraphs": [
-        "Archivo › Guardar como convierte un CBZ en PDF, EPUB de diseño fijo o AZW3, todos con una imagen por página. No hay opción Word ni **Editar como documento** para cómics, ya que no tienen texto que editar."
+        "Archivo › Guardar como… convierte un CBZ en PDF, EPUB de diseño fijo o AZW3, todos con una imagen por página. No hay opción Word ni **Editar como documento** para cómics, ya que no tienen texto que editar."
       ]
     }
   ],
@@ -105,7 +105,7 @@
   "faq": [
     {
       "q": "¿Cómo veo los archivos dentro de un CBZ?",
-      "a": "Un `.cbz` siempre se abre en Libro electrónico. Para ver sus imágenes como archivos, cambia la extensión de una copia a `.zip` y ábrela en la [aplicación Archivo](apps/archive)."
+      "a": "Un `.cbz` siempre se abre en Libro electrónico. Para ver sus imágenes como archivos, cambia la extensión de una copia a `.zip` y ábrela en la [aplicación Archivo comprimido](apps/archive)."
     }
   ]
 }

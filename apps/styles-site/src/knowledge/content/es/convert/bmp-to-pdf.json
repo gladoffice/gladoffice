@@ -10,8 +10,8 @@
   },
   "steps": [
     {
-      "title": "Abre Combinar archivos",
-      "text": "Pulsa **Abrir PDF** en esta página y elige Inicio › Combinar archivos. Se abre el cuadro Combinar archivos en un PDF. Quita de la lista el PDF abierto si no lo quieres incluir."
+      "title": "Abre Combinar",
+      "text": "Pulsa **Abrir PDF** en esta página y elige Inicio › Combinar. Se abre el cuadro Combinar archivos en un PDF. Quita de la lista el PDF abierto si no lo quieres incluir."
     },
     {
       "title": "Añade los archivos BMP",

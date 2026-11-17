@@ -59,7 +59,7 @@
   "apps": [
     {
       "app": "audio",
-      "text": "Membuka FLAC jika browsermu dapat mendekodenya, dan menyimpan FLAC dengan encoder tanpa kehilangan data sendiri, atau WAV, MP3, M4A, dan Ogg Opus."
+      "text": "Membuka FLAC jika browser Anda dapat mendekodenya, dan menyimpan FLAC dengan encoder tanpa kehilangan data sendiri, atau WAV, MP3, M4A, dan Ogg Opus."
     }
   ],
   "compare": {
@@ -107,7 +107,7 @@
   "faq": [
     {
       "q": "Apakah FLAC 24-bit tetap 24-bit di GladOffice?",
-      "a": "Tidak dengan Simpan. Browser mendekode FLAC tanpa menyebut kedalaman bitnya, sehingga aplikasi Audio menyimpan FLAC pada 16 bit. Untuk mempertahankan 24 bit, pilih Berkas › Simpan Sebagai dan **Audio WAV, 24-bit**."
+      "a": "Tidak dengan Simpan. Browser mendekode FLAC tanpa menyebut kedalaman bitnya, sehingga aplikasi Audio menyimpan FLAC pada 16 bit. Untuk mempertahankan 24 bit, pilih File › Simpan Sebagai… dan **Audio WAV, 24-bit**."
     },
     {
       "q": "Apakah tag dan gambar sampul dipertahankan?",

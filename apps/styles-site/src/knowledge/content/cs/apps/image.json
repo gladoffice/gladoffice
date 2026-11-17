@@ -1,8 +1,8 @@
 {
   "title": "Editor obrázků s vrstvami zdarma v prohlížeči | GladOffice",
-  "description": "Upravuj fotografie s vrstvami, výběry, štětci, retuší a křivkami. Otevírá PSD, HEIC, TIFF a AVIF. Zdarma, bez nahrávání a účtu, funguje offline.",
-  "h1": "Upravuj fotografie a obrázky v prohlížeči, s vrstvami",
-  "lead": "Otevři fotografii, snímek obrazovky nebo soubor Photoshop, uprav jej pomocí vrstev, výběrů, štětců a retušovacích nástrojů a ulož jako PNG, JPEG, WebP, AVIF, TIFF, PSD, GIF, TGA, BMP nebo ICO.",
+  "description": "Upravujte fotografie s vrstvami, výběry, štětci, retuší a křivkami. Otevírá PSD, HEIC, TIFF a AVIF. Zdarma, bez nahrávání a účtu, funguje offline.",
+  "h1": "Upravujte fotografie a obrázky v prohlížeči, s vrstvami",
+  "lead": "Otevřete fotografii, snímek obrazovky nebo soubor Photoshop, upravte jej pomocí vrstev, výběrů, štětců a retušovacích nástrojů a uložte jako PNG, JPEG, WebP, AVIF, TIFF, PSD, GIF, TGA, BMP nebo ICO.",
   "fan": [
     "webp",
     "png",
@@ -29,49 +29,49 @@
     },
     {
       "label": "Také uvnitř dalších aplikací",
-      "text": "**Upravit obrázek** u obrázku v aplikacích Dokument, Tabulka, Prezentace, Návrh, Web a aplikace a PDF otevře stejný editor."
+      "text": "**Upravit obrázek** u obrázku v aplikacích Dokument, Tabulka, Prezentace, Design, Web a aplikace a PDF otevře stejný editor."
     }
   ],
   "features": [
     {
       "glyph": "layers",
       "title": "Vrstvy, masky a režimy prolnutí",
-      "text": "Přidávej, duplikuj, přeuspořádávej, skrývej a slučuj vrstvy, každou s vlastním krytím. Vrstvy mohou mít masky, 16 režimů prolnutí, skupiny a vrstvy úprav."
+      "text": "Přidávejte, duplikujte, přeuspořádávejte, skrývejte a slučujte vrstvy, každou s vlastním krytím. Vrstvy mohou mít masky, 16 režimů prolnutí, skupiny a vrstvy úprav."
     },
     {
       "glyph": "lasso",
       "title": "Výběry",
-      "text": "Obdélník, elipsa, laso, mnohoúhelníkové laso, magnetické laso, výběr podle barvy, rychlý výběr a Výběr › Vybrat objekt. Nástroj Pero kreslí cestu, která se změní na výběr, výplň nebo tah. Shift přidává do výběru, Alt odebírá."
+      "text": "Obdélníkový výběr, Eliptický výběr, Laso, Polygonální laso, Magnetické laso, Vybrat podle barvy, Rychlý výběr a Výběr › Vybrat objekt. Nástroj Pero kreslí cestu, která se změní na výběr, výplň nebo tah. Shift přidává do výběru, Alt odebírá."
     },
     {
       "glyph": "brush",
       "title": "Štětce a malovací nástroje",
-      "text": "Štětec, guma, rozmazání, plechovka barvy, přechod, tvary, rozostření, zostření, zesvětlení a ztmavení. Tlak pera mění velikost štětce."
+      "text": "Štětec, Guma, Prst, Kbelík s barvou, Přechod, Tvary, Rozostření, Doostření, Zesvětlení a Ztmavení. Tlak pera mění velikost štětce."
     },
     {
       "glyph": "bandage",
-      "title": "Retušuj a odstraňuj objekty",
-      "text": "Klonovací razítko, retušovací štětec, bodový retušovací štětec, Záplata a Výplň podle obsahu. Obkresli objekt a vyplní se ze zbytku obrázku."
+      "title": "Retušujte a odstraňujte objekty",
+      "text": "Razítko, Retušovací štětec, Bodový retušovací štětec, Záplata a Výplň podle obsahu. Obkreslete objekt a vyplní se ze zbytku obrázku."
     },
     {
       "glyph": "crop",
       "title": "Ořez, transformace a deformace",
-      "text": "Ořízni na volný nebo pevný poměr stran a narovnej až o 45°. Překlop, otoč o 90°, změň měřítko nebo tažením čtyř rohů změň perspektivu. Deformace mřížkou ohýbá obrázek pomocí bodů a Filtr › Zkapalnění jej posouvá, víří, smršťuje a nafukuje."
+      "text": "Ořízněte na volný nebo pevný poměr stran a narovnejte až o 45°. Překlopte, otočte o 90°, změňte měřítko nebo tažením čtyř rohů změňte perspektivu. Deformace mřížkou ohýbá obrázek pomocí bodů a Filtr › Zkapalnit jej posouvá, víří, smršťuje a nafukuje."
     },
     {
       "glyph": "sliders-horizontal",
       "title": "Barevné úpravy",
-      "text": "Nabídka Obrázek obsahuje Jas a kontrast, Odstín a sytost, Křivky, Úrovně, Vyvážení barev, Černobíle, Práh, Mapa přechodu, Invertovat barvy a Odbarvit, s živým náhledem. Většina funguje i jako vrstvy úprav, které lze později měnit. Nabídka Filtr přidává Gaussovské rozostření, Doostřit, Přidat šum, Redukovat šum a Pixelizovat."
+      "text": "Nabídka Obrázek obsahuje Jas/Kontrast, Odstín/Sytost, Křivky, Úrovně, Vyvážení barev, Černobílá, Práh, Mapa přechodu, Invertovat barvy a Odbarvit, s živým náhledem. Většina funguje i jako vrstvy úprav, které lze později měnit. Nabídka Filtr přidává Gaussovské rozostření, Maska doostření, Přidat šum, Redukovat šum a Mozaika."
     },
     {
       "glyph": "scissors",
-      "title": "Odstraň pozadí",
-      "text": "Obrázek › Odstranit pozadí vyřízne objekt na tvém zařízení. Barvy si zachovají plné rozlišení."
+      "title": "Odstraňte pozadí",
+      "text": "Obrázek › Odstranit pozadí vyřízne objekt na vašem zařízení. Barvy si zachovají plné rozlišení."
     },
     {
       "glyph": "type",
       "title": "Text",
-      "text": "Klikni a piš libovolným písmem ze seznamu, v libovolné velikosti a barvě, tučně či běžně, vodorovně nebo shora dolů, s obrysem a stínem. Text vytvoří vlastní vrstvu."
+      "text": "Klikněte a pište libovolným písmem ze seznamu, v libovolné velikosti a barvě, tučně či běžně, vodorovně nebo shora dolů, s obrysem a stínem. Text vytvoří vlastní vrstvu."
     },
     {
       "glyph": "file-image",
@@ -81,17 +81,17 @@
     {
       "glyph": "images",
       "title": "Knihovna obrázků",
-      "text": "Soubor › Otevřít z knihovny obrázků hledá v knihovně GladOffice podle tématu, stylu nebo barvy a otevře obrázek na nové kartě. Obrázek › Vložit z knihovny obrázků jej přidá jako novou vrstvu."
+      "text": "Soubor › Otevřít… z knihovny obrázků hledá v knihovně GladOffice podle tématu, stylu nebo barvy a otevře obrázek na nové kartě. Obrázek › Vložit z knihovny obrázků jej přidá jako novou vrstvu."
     },
     {
       "glyph": "history",
       "title": "Panel Historie",
-      "text": "Každá změna je pojmenovaný krok a uchovává se posledních 100. Kliknutím na krok se k němu vrátíš."
+      "text": "Každá změna je pojmenovaný krok a uchovává se posledních 100. Kliknutím na krok se k němu vrátíte."
     },
     {
       "glyph": "maximize-2",
       "title": "Velikost a kvalita obrázku",
-      "text": "Obrázek › Velikost obrázku… nastavuje šířku a výšku v pixelech nebo procentech, s volbou Zachovat poměr stran, a mění velikost všech vrstev v jednom kroku."
+      "text": "Obrázek › Velikost obrázku nastavuje šířku a výšku v pixelech nebo procentech, s volbou Zachovat proporce, a mění velikost všech vrstev v jednom kroku."
     }
   ],
   "sections": [
@@ -108,10 +108,10 @@
           "text": "[AVIF](formats/avif) se v každém prohlížeči zapisuje vlastním kodérem GladOffice, [WebP](formats/webp) kodérem prohlížeče."
         },
         {
-          "text": "Každý formát kromě [PSD](formats/psd) ukládá obrázek tak, jak jej vidíš, se sloučenými vrstvami."
+          "text": "Každý formát kromě [PSD](formats/psd) ukládá obrázek tak, jak jej vidíte, se sloučenými vrstvami."
         },
         {
-          "text": "[GIF](formats/gif) mění každou viditelnou vrstvu na snímek opakující se animace, zdola nahoru, po 100 ms. Soubor › Exportovat snímky… uloží každou vrstvu jako PNG do jednoho ZIP."
+          "text": "[GIF](formats/gif) mění každou viditelnou vrstvu na snímek opakující se animace, zdola nahoru, po 100 ms. Soubor › Exportovat vrstvy jako obrázky uloží každou vrstvu jako PNG do jednoho ZIP."
         },
         {
           "text": "[TIFF](formats/tiff) se zapisuje bez komprese, takže soubory jsou velké."

@@ -41,10 +41,10 @@
           "text": "Đọc sách trong [ứng dụng Sách điện tử](apps/ebook), kể cả khi XML khai báo bảng mã khác UTF-8."
         },
         {
-          "text": "Lưu thành EPUB, AZW3, PDF hoặc DOCX qua Tệp › Lưu thành, với tiêu đề, tác giả, ngôn ngữ và ảnh lưu trong tệp."
+          "text": "Lưu dưới dạng EPUB, AZW3, PDF hoặc DOCX qua Tệp › Lưu dưới dạng…, với tiêu đề, tác giả, ngôn ngữ và ảnh lưu trong tệp."
         },
         {
-          "text": "Chỉ mở `.fb2`. Giải nén `.fb2.zip` trong [ứng dụng Tệp lưu trữ](apps/archive) trước; đổi đuôi `.fbz` thành `.zip` để mở ở đó."
+          "text": "Chỉ mở `.fb2`. Giải nén `.fb2.zip` trong [ứng dụng Tệp nén](apps/archive) trước; đổi đuôi `.fbz` thành `.zip` để mở ở đó."
         },
         {
           "text": "GladOffice không ghi FB2."

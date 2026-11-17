@@ -1,21 +1,21 @@
 {
   "title": "Excel XLSX na tabulku HTML zdarma, bez nahrávání | GladOffice",
-  "description": "Exportuj Excel jako webovou stránku s tabulkou pro každý list: zobrazené hodnoty, sloučené buňky, písma, výplně a okraje. Bez skriptů. Zdarma v prohlížeči.",
+  "description": "Exportujte Excel jako webovou stránku s tabulkou pro každý list: zobrazené hodnoty, sloučené buňky, písma, výplně a okraje. Bez skriptů. Zdarma v prohlížeči.",
   "h1": "Převod XLSX na HTML",
-  "lead": "Převeď sešit Excel na jednu stránku HTML s nadpisem a tabulkou pro každý list. Stránka nemá skripty a nic nenačítá z jiných webů.",
+  "lead": "Převeďte sešit Excel na jednu stránku HTML s nadpisem a tabulkou pro každý list. Stránka nemá skripty a nic nenačítá z jiných webů.",
   "app": "sheet",
   "why": {
     "h2": "Proč převádět XLSX na HTML",
-    "text": "Webová stránka se otevře v každém prohlížeči na každém telefonu bez Excelu. Tabulku můžeš dát na web, připojit k e-mailu nebo uchovat jako kopii dat jen pro čtení."
+    "text": "Webová stránka se otevře v každém prohlížeči na každém telefonu bez Excelu. Tabulku můžete dát na web, připojit k e-mailu nebo uchovat jako kopii dat jen pro čtení."
   },
   "steps": [
     {
-      "title": "Otevři sešit",
-      "text": "Na této stránce stiskni **Otevřít Tabulku** a zvol Soubor › Otevřít…, nebo přetáhni soubor `.xlsx` do okna."
+      "title": "Otevřete sešit",
+      "text": "Na této stránce stiskněte **Otevřít Tabulku** a zvolte Soubor › Otevřít…, nebo přetáhněte soubor `.xlsx` do okna."
     },
     {
-      "title": "Exportuj HTML",
-      "text": "Zvol Soubor › Exportovat HTML… a vyber, kam uložit `<workbook name>.html`. Sešit zůstane otevřený jako `.xlsx`."
+      "title": "Exportujte HTML",
+      "text": "Zvolte Soubor › Exportovat HTML… a vyberte, kam uložit `<workbook name>.html`. Sešit zůstane otevřený jako `.xlsx`."
     }
   ],
   "kept": [
@@ -56,7 +56,7 @@
   ],
   "faq": [
     {
-      "q": "Můžu exportovat jen jeden list?",
+      "q": "Mohu exportovat jen jeden list?",
       "a": "Export přebírá všechny viditelné listy. Skryté listy se vynechají, takže list skrytý před exportem nebude na stránce."
     },
     {

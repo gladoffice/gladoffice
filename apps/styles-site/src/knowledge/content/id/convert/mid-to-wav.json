@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Buka berkas MIDI",
-      "text": "Tekan **Buka Musik & Partitur** di halaman ini, lalu pilih Berkas › Buka… dan pilih berkas `.mid` atau `.midi`. Baca **Laporan konversi** jika muncul."
+      "text": "Tekan **Buka Musik & partitur** di halaman ini, lalu pilih File › Buka… dan pilih berkas `.mid` atau `.midi`. Baca **Laporan konversi** jika muncul."
     },
     {
       "title": "Periksa suara",
@@ -19,7 +19,7 @@
     },
     {
       "title": "Ekspor WAV",
-      "text": "Pilih Berkas › Ekspor › WAV (16-bit)… untuk CD dan sebagian besar penggunaan, atau WAV (24-bit)… untuk pengeditan lanjutan."
+      "text": "Pilih File › Ekspor › WAV (16-bit)… untuk CD dan sebagian besar penggunaan, atau WAV (24-bit)… untuk pengeditan lanjutan."
     }
   ],
   "kept": [
@@ -57,7 +57,7 @@
     {
       "h2": "16-bit atau 24-bit",
       "paragraphs": [
-        "WAV 16-bit berkualitas CD dan terbuka di mana saja. 24-bit mempertahankan lebih banyak detail pada bagian pelan dan memberi ruang saat kamu mengubah level di editor nanti. Keduanya berdurasi dan bersuara sama; berkas 24-bit berukuran satu setengah kali lebih besar.",
+        "WAV 16-bit berkualitas CD dan terbuka di mana saja. 24-bit mempertahankan lebih banyak detail pada bagian pelan dan memberi ruang saat Anda mengubah level di editor nanti. Keduanya berdurasi dan bersuara sama; berkas 24-bit berukuran satu setengah kali lebih besar.",
         "Jika ingin berkas lebih kecil tanpa kehilangan data, pilih FLAC (lossless)…: hasil dekodenya persis sama dengan sampel WAV 24-bit."
       ]
     }

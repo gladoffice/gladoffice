@@ -1,8 +1,8 @@
 {
   "title": "MIDI do MusicXML zdarma v prohlížeči | GladOffice",
-  "description": "Převeď MIDI na noty MusicXML pro MuseScore, Finale, Sibelius nebo Dorico. Noty se kvantizují a každá změna se zaznamená. Bez nahrávání.",
+  "description": "Převeďte MIDI na noty MusicXML pro MuseScore, Finale, Sibelius nebo Dorico. Noty se kvantizují a každá změna se zaznamená. Bez nahrávání.",
   "h1": "Převést MIDI do MusicXML",
-  "lead": "Převeď noty ze souboru MIDI na zapsanou partituru, kterou otevřou notační programy. Převod zaznamená každou notu, kterou musel posunout.",
+  "lead": "Převeďte noty ze souboru MIDI na zapsanou partituru, kterou otevřou notační programy. Převod zaznamená každou notu, kterou musel posunout.",
   "app": "music",
   "why": {
     "h2": "Proč převést MIDI do MusicXML",
@@ -10,16 +10,16 @@
   },
   "steps": [
     {
-      "title": "Otevři soubor MIDI",
-      "text": "Na této stránce stiskni **Otevřít Hudbu a noty**, zvol Soubor › Otevřít… a vyber soubor `.mid` nebo `.midi`. Noty se zobrazí v osnovách, jedna osnova pro každou stopu a kanál."
+      "title": "Otevřete soubor MIDI",
+      "text": "Na této stránce stiskněte **Otevřít Hudbu a noty**, zvolte Soubor › Otevřít… a vyberte soubor `.mid` nebo `.midi`. Noty se zobrazí v osnovách, jedna osnova pro každou stopu a kanál."
     },
     {
-      "title": "Přečti zprávu a uprav noty",
-      "text": "**Zpráva o převodu** vypíše podle stopy a taktu noty posunuté na mřížku a vše vynechané. Oprav noty v osnově nebo nastav tóninu v **Nastavení skladby**, pokud ji soubor neobsahoval."
+      "title": "Přečtěte zprávu a upravte noty",
+      "text": "**Zpráva o převodu** vypíše podle stopy a taktu noty posunuté na mřížku a vše vynechané. Opravte noty v osnově nebo nastavte tóninu v **Nastavení skladby**, pokud ji soubor neobsahoval."
     },
     {
-      "title": "Exportuj MusicXML",
-      "text": "Zvol Soubor › Exportovat › MusicXML…. Otevři `.musicxml` ve svém notačním programu."
+      "title": "Exportujte MusicXML",
+      "text": "Zvolte Soubor › Export › MusicXML…. Otevřete `.musicxml` ve svém notačním programu."
     }
   ],
   "kept": [

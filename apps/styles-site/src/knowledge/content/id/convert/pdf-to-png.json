@@ -10,7 +10,7 @@
   },
   "steps": [
     {
-      "title": "Buka PDF kamu",
+      "title": "Buka PDF Anda",
       "text": "Tekan **Buka PDF** di halaman ini, lalu pilih **Buka PDF** atau jatuhkan berkas `.pdf` ke jendela."
     },
     {
@@ -34,7 +34,7 @@
       "text": "Teks, gambar, ilustrasi, komentar, stempel, dan bidang formulir terisi, sesuai hasil cetak halaman."
     },
     {
-      "text": "Proporsi halaman, pada resolusi pilihanmu. Halaman Letter pada 300 dpi berukuran 2550 × 3300 piksel."
+      "text": "Proporsi halaman, pada resolusi pilihan Anda. Halaman Letter pada 300 dpi berukuran 2550 × 3300 piksel."
     }
   ],
   "changes": [
@@ -52,7 +52,7 @@
     {
       "h2": "Gambar halaman atau gambar di dalamnya",
       "paragraphs": [
-        "Ke gambar menggambar seluruh halaman. Jika hanya ingin foto dan grafik yang ditempatkan dalam PDF, pilih Konversi › Ekstrak gambar. Fitur menyimpan setiap gambar dalam formatnya sendiri (foto JPEG tanpa perubahan, gambar lain sebagai PNG), bisa melewati ikon kecil, dan menyimpan satu salinan gambar berulang. Kamu juga bisa memilih **Ubah semua ke PNG** di sana.",
+        "Ke gambar menggambar seluruh halaman. Jika hanya ingin foto dan grafik yang ditempatkan dalam PDF, pilih Konversi › Ekstrak gambar. Fitur menyimpan setiap gambar dalam formatnya sendiri (foto JPEG tanpa perubahan, gambar lain sebagai PNG), bisa melewati ikon kecil, dan menyimpan satu salinan gambar berulang. Anda juga bisa memilih **Ubah semua ke PNG** di sana.",
         "Untuk menyalin satu gambar, pilih alat Pilih, klik gambar, lalu pilih **Salin gambar** atau **Simpan gambar sebagai…** dari menunya."
       ]
     }

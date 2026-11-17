@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Open je MIDI-bestand",
-      "text": "Druk op **Muziek & bladmuziek openen** op deze pagina, kies Bestand › Openen… en selecteer het `.mid`- of `.midi`-bestand. Noten verschijnen op notenbalken en een **Omzettingsrapport** vermeldt wat is verplaatst of weggelaten."
+      "text": "Druk op **Muziek en partituren openen** op deze pagina, kies Bestand › Openen… en selecteer het `.mid`- of `.midi`-bestand. Noten verschijnen op notenbalken en een **Conversierapport** vermeldt wat is verplaatst of weggelaten."
     },
     {
       "title": "Luister en pas aan",
-      "text": "Druk op **Afspelen**. Bij **Stukinstellingen** kun je een ander instrument voor een spoor kiezen en niveau, panorama en galm aanpassen."
+      "text": "Druk op **Afspelen**. Bij **Nummerinstellingen** kun je een ander instrument voor een spoor kiezen en niveau, panorama en galm aanpassen."
     },
     {
       "title": "Exporteer de MP3",

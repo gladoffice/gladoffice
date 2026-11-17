@@ -1,8 +1,8 @@
 {
   "title": "Word DOCX kostenlos in EPUB-E-Books umwandeln | GladOffice",
-  "description": "Erstelle aus Word ein EPUB-E-Book mit Kapiteln, Inhaltsverzeichnis und Cover, direkt im Browser. Kostenlos, ohne Upload und Konto.",
+  "description": "Erstellen Sie aus Word ein EPUB-E-Book mit Kapiteln, Inhaltsverzeichnis und Cover, direkt im Browser. Gratis, ohne Upload oder Konto.",
   "h1": "DOCX in EPUB umwandeln",
-  "lead": "Erstelle aus einem Word-Manuskript ein E-Book. Jede Überschrift 1 beginnt ein Kapitel; das Inhaltsverzeichnis entsteht aus deinen Überschriften.",
+  "lead": "Erstellen Sie aus einem Word-Manuskript ein E-Book. Jede Überschrift 1 beginnt ein Kapitel; das Inhaltsverzeichnis entsteht aus Ihren Überschriften.",
   "app": "doc",
   "why": {
     "h2": "Warum DOCX in EPUB umwandeln",
@@ -11,19 +11,19 @@
   "steps": [
     {
       "title": "DOCX öffnen",
-      "text": "Klicke hier auf **Dokument öffnen** und öffne deine `.docx` über Datei › Öffnen… oder durch Ziehen auf das Fenster."
+      "text": "Klicken Sie hier auf **Dokument öffnen** und öffnen Sie Ihre `.docx` über Datei › Öffnen… oder durch Ziehen auf das Fenster."
     },
     {
       "title": "Kapitel kennzeichnen",
-      "text": "Gib jedem Kapiteltitel die Formatvorlage Überschrift 1 und Abschnitten darin Überschrift 2. Platziere das Coverbild ganz oben, vor jeglichem Text."
+      "text": "Geben Sie jedem Kapiteltitel die Formatvorlage Überschrift 1 und Abschnitten darin Überschrift 2. Platzieren Sie das Coverbild ganz oben, vor jeglichem Text."
     },
     {
       "title": "EPUB exportieren",
-      "text": "Wähle Datei › Exportieren › **EPUB (.epub)** und den Speicherort."
+      "text": "Wählen Sie Datei › Exportieren › **EPUB (.epub)** und den Speicherort."
     },
     {
       "title": "In einem Reader prüfen",
-      "text": "Öffne die `.epub` in GladOffices [E-Book-App](apps/ebook) oder auf deinem E-Reader, um Kapitel und Inhaltsverzeichnis zu prüfen."
+      "text": "Öffnen Sie die `.epub` in GladOffices [E-Book-App](apps/ebook) oder auf Ihrem E-Reader, um Kapitel und Inhaltsverzeichnis zu prüfen."
     }
   ],
   "kept": [
@@ -48,10 +48,10 @@
       "text": "Seiten, Kopf- und Fußzeilen sowie Seitenzahlen gibt es im fließenden Buch nicht; der Reader berechnet die Seiten."
     },
     {
-      "text": "Der Autor wird nicht eingetragen. Ergänze ihn in einem E-Book-Editor, falls der Shop ihn verlangt."
+      "text": "Der Autor wird nicht eingetragen. Ergänzen Sie ihn in einem E-Book-Editor, falls der Shop ihn verlangt."
     },
     {
-      "text": "Links zu anderen Dateien auf deinem Computer werden entfernt; nur Web-, E-Mail- und interne Buchlinks bleiben."
+      "text": "Links zu anderen Dateien auf Ihrem Computer werden entfernt; nur Web-, E-Mail- und interne Buchlinks bleiben."
     },
     {
       "text": "Ohne Überschrift 1 wird das gesamte Dokument zu einem Kapitel."
@@ -62,7 +62,7 @@
       "h2": "Was das EPUB enthält",
       "paragraphs": [
         "Die Datei ist EPUB 3 mit einem EPUB-2-`toc.ncx`, damit auch ältere Reader das Inhaltsverzeichnis finden. Sie enthält zuerst den `mimetype`-Eintrag, dann Cover, Inhaltsseite und eine Datei pro Kapitel.",
-        "Öffne das EPUB für Kindle in der [E-Book-App](apps/ebook) und speichere es als AZW3. Kindle-Geräte lesen kein per Kabel kopiertes EPUB."
+        "Öffnen Sie das EPUB für Kindle in der [E-Book-App](apps/ebook) und speichern Sie es als AZW3. Kindle-Geräte lesen kein per Kabel kopiertes EPUB."
       ]
     }
   ],

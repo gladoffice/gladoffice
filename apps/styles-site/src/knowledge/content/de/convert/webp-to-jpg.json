@@ -1,8 +1,8 @@
 {
   "title": "WebP kostenlos im Browser in JPG umwandeln | GladOffice",
-  "description": "Wandle von Websites gespeicherte WebP-Bilder in JPG um, die jedes Programm öffnet. Kostenlos auf deinem Gerät, ohne Konto. Transparenz, Animation und Qualität.",
+  "description": "Wandeln Sie von Websites gespeicherte WebP-Bilder in JPG um, die jedes Programm öffnet. Kostenlos lokal, ohne Konto. Transparenz, Animation und Qualität.",
   "h1": "WebP in JPG umwandeln",
-  "lead": "Von Websites gespeicherte Bilder liegen oft als WebP vor. Wandle sie für Programme und Uploadformulare, die kein WebP akzeptieren, in JPG um.",
+  "lead": "Von Websites gespeicherte Bilder liegen oft als WebP vor. Wandeln Sie sie für Programme und Uploadformulare, die kein WebP akzeptieren, in JPG um.",
   "app": "image",
   "why": {
     "h2": "Warum WebP in JPG umwandeln?",
@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Die WebP-Datei öffnen",
-      "text": "Drücke auf dieser Seite **Bild öffnen**, wähle Datei › Öffnen… und die `.webp`-Datei."
+      "text": "Drücken Sie auf dieser Seite **Bild öffnen**, wählen Sie Datei › Öffnen… und die `.webp`-Datei."
     },
     {
       "title": "Als JPEG speichern",
-      "text": "Wähle Datei › Speichern unter… und unter **Dateityp** **JPEG-Bild (.jpg)**. Der Dialog **Qualität** zeigt einen Regler von 1 bis 100 mit dem Startwert 90 sowie die resultierende Dateigröße. Drücke **OK** und wähle den Speicherort."
+      "text": "Wählen Sie Datei › Speichern unter… und unter **Dateityp** **JPEG-Bild (.jpg)**. Der Dialog **Qualität** zeigt einen Regler von 1 bis 100 mit dem Startwert 90 sowie die resultierende Dateigröße. Drücken Sie **OK** und wählen Sie den Speicherort."
     }
   ],
   "kept": [
@@ -47,7 +47,7 @@
     {
       "h2": "Transparenz oder Animation behalten",
       "paragraphs": [
-        "Hat die WebP einen transparenten Hintergrund, speichere sie stattdessen als PNG: siehe [WebP in PNG](convert/webp-to-png). Animierte WebP-Dateien können ihre Bewegung derzeit in der App Bild nicht behalten, da nur das erste Einzelbild geöffnet wird."
+        "Hat die WebP einen transparenten Hintergrund, speichern Sie sie stattdessen als PNG: siehe [WebP in PNG](convert/webp-to-png). Animierte WebP-Dateien können ihre Bewegung derzeit in der App Bild nicht behalten, da nur das erste Einzelbild geöffnet wird."
       ]
     }
   ],

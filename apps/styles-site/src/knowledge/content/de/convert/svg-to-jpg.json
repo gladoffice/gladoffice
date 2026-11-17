@@ -1,8 +1,8 @@
 {
   "title": "SVG kostenlos in JPG auf weißem Hintergrund wandeln | GladOffice",
-  "description": "Wandle SVG-Zeichnungen und Logos auf deinem Gerät in JPG um. Transparenz wird weiß, Qualität wählbar. Kostenlos, ohne Upload oder Konto. Größe und Schriften.",
+  "description": "Wandeln Sie SVG-Zeichnungen und Logos lokal in JPG um. Transparenz wird weiß, Qualität wählbar. Kostenlos, ohne Upload oder Konto. Größe und Schriften.",
   "h1": "SVG in JPG umwandeln",
-  "lead": "Wandle eine SVG in JPG für Formulare, Druckereien und Programme um, die ein einfaches Fotoformat benötigen. Der Browser rendert die Zeichnung.",
+  "lead": "Wandeln Sie eine SVG in JPG für Formulare, Druckereien und Programme um, die ein einfaches Fotoformat benötigen. Der Browser rendert die Zeichnung.",
   "app": "image",
   "why": {
     "h2": "Warum SVG in JPG umwandeln?",
@@ -11,20 +11,20 @@
   "steps": [
     {
       "title": "Die SVG öffnen",
-      "text": "Drücke auf dieser Seite **Bild öffnen**, wähle Datei › Öffnen… und die `.svg`-Datei. Sie öffnet sich standardmäßig im SVG-Vektoreditor."
+      "text": "Drücken Sie auf dieser Seite **Bild öffnen**, wählen Sie Datei › Öffnen… und die `.svg`-Datei. Sie öffnet sich standardmäßig im SVG-Vektorgrafik-Editor."
     },
     {
       "title": "Zur App Bild wechseln",
-      "text": "Wähle Datei › Öffnen mit › Bild. Die Zeichnung wird als Bild gerendert."
+      "text": "Wählen Sie Datei › Öffnen mit › Bild. Die Zeichnung wird als Bild gerendert."
     },
     {
       "title": "Als JPEG speichern",
-      "text": "Wähle Datei › Speichern unter… und unter **Dateityp** **JPEG-Bild (.jpg)**. Der Dialog **Qualität** zeigt einen Regler von 1 bis 100 mit dem Startwert 90 sowie die resultierende Dateigröße. Drücke **OK** und wähle den Speicherort. Ein einfaches Datei › Speichern würde eine PNG schreiben."
+      "text": "Wählen Sie Datei › Speichern unter… und unter **Dateityp** **JPEG-Bild (.jpg)**. Der Dialog **Qualität** zeigt einen Regler von 1 bis 100 mit dem Startwert 90 sowie die resultierende Dateigröße. Drücken Sie **OK** und wählen Sie den Speicherort. Ein einfaches Datei › Speichern würde eine PNG schreiben."
     }
   ],
   "kept": [
     {
-      "text": "Das Aussehen der Zeichnung, wie dein Browser sie rendert."
+      "text": "Das Aussehen der Zeichnung, wie Ihr Browser sie rendert."
     },
     {
       "text": "Die in der SVG angegebene Breite und Höhe, bis zu 4096 Pixel an der längeren Seite."
@@ -51,18 +51,18 @@
     {
       "h2": "Logos und Strichzeichnungen",
       "paragraphs": [
-        "JPEG ist für Fotos gedacht. Flächige Farben und klare Kanten, wie bei den meisten SVG-Logos und -Symbolen, lassen sich als PNG besser komprimieren und bleiben sauberer. Verwende JPG nur, wenn der Empfänger es verlangt; ansonsten siehe [SVG in PNG](convert/svg-to-png)."
+        "JPEG ist für Fotos gedacht. Flächige Farben und klare Kanten, wie bei den meisten SVG-Logos und -Symbolen, lassen sich als PNG besser komprimieren und bleiben sauberer. Verwenden Sie JPG nur, wenn der Empfänger es verlangt; ansonsten siehe [SVG in PNG](convert/svg-to-png)."
       ]
     }
   ],
   "faq": [
     {
       "q": "Kann ich eine andere Hintergrundfarbe als Weiß wählen?",
-      "a": "Ja. Füge eine **Neue Ebene** hinzu, verschiebe sie unter die Zeichnung, fülle sie mit deiner Farbe und speichere als JPEG."
+      "a": "Ja. Fügen Sie eine **Neue Ebene** hinzu, verschieben Sie sie unter die Zeichnung, füllen Sie sie mit Ihrer Farbe und speichern Sie als JPEG."
     },
     {
       "q": "Welche Größe hat die JPG?",
-      "a": "Die in der SVG angegebene Breite und Höhe, bis zu 4096 Pixel an der längeren Seite. Bild › Bildgröße… kann sie nach dem Öffnen ändern, doch vergrößerte Pixel wirken weich. Erhöhe für eine größere, scharfe JPG zuerst Breite und Höhe in der SVG."
+      "a": "Die in der SVG angegebene Breite und Höhe, bis zu 4096 Pixel an der längeren Seite. Bild › Bildgröße… kann sie nach dem Öffnen ändern, doch vergrößerte Pixel wirken weich. Erhöhen Sie für eine größere, scharfe JPG zuerst Breite und Höhe in der SVG."
     }
   ],
   "related": [

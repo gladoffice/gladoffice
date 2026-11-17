@@ -1,8 +1,8 @@
 {
   "title": "Word DOCX na Markdown zdarma v prohlížeči | GladOffice",
-  "description": "Ulož Word jako Markdown s nadpisy, seznamy, tabulkami a bloky kódu. Pro README, wiki, statické weby a nástroje AI. Bez nahrávání.",
+  "description": "Uložte Word jako Markdown s nadpisy, seznamy, tabulkami a bloky kódu. Pro README, wiki, statické weby a nástroje AI. Bez nahrávání.",
   "h1": "Převod DOCX na Markdown",
-  "lead": "Převeď Word na čistý Markdown pro README, wiki nebo statický web.",
+  "lead": "Převeďte Word na čistý Markdown pro README, wiki nebo statický web.",
   "app": "doc",
   "why": {
     "h2": "Proč převádět DOCX na Markdown",
@@ -10,15 +10,15 @@
   },
   "steps": [
     {
-      "title": "Otevři soubor Word",
-      "text": "Stiskni **Otevřít Dokument** na této stránce, zvol Soubor › Otevřít… nebo přetáhni `.docx` do okna."
+      "title": "Otevřete soubor Word",
+      "text": "Stiskněte **Otevřít Dokument** na této stránce, zvolte Soubor › Otevřít… nebo přetáhněte `.docx` do okna."
     },
     {
-      "title": "Ulož jako Markdown",
-      "text": "Zvol Soubor › Uložit jako…. V **Uložit jako typ** vyber Markdown (.md). Dialog upozorní, že formát zachovává jen text a základní strukturu."
+      "title": "Uložte jako Markdown",
+      "text": "Zvolte Soubor › Uložit jako…. V **Uložit jako typ** vyberte Markdown (.md). Dialog upozorní, že formát zachovává jen text a základní strukturu."
     },
     {
-      "title": "Přečti upozornění",
+      "title": "Přečtěte upozornění",
       "text": "Po uložení upozornění vypíše, co Markdown nemohl uchovat. Markdown je kopie; karta zůstane na dokumentu Word."
     }
   ],
@@ -52,9 +52,9 @@
   ],
   "sections": [
     {
-      "h2": "Pokračuj v práci v Markdown",
+      "h2": "Pokračujte v práci v Markdown",
       "paragraphs": [
-        "Po Uložit jako aplikace Dokument dál upravuje Markdown jako formátovaný dokument a každé Uložit zapisuje Markdown. Pro zobrazení a úpravu zdroje otevři soubor v aplikaci [Kód a text](apps/text)."
+        "Po Uložit jako aplikace Dokument dál upravuje Markdown jako formátovaný dokument a každé Uložit zapisuje Markdown. Pro zobrazení a úpravu zdroje otevřete soubor v aplikaci [Kód a text](apps/text)."
       ]
     }
   ],

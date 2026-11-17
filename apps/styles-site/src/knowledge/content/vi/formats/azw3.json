@@ -37,7 +37,7 @@
     {
       "h2": "GladOffice tạo AZW3 thế nào",
       "paragraphs": [
-        "Lưu thành AZW3 trong [ứng dụng Sách điện tử](apps/ebook) dùng bộ ghi KF8 riêng của GladOffice, chỉ tải khi bạn chọn. Nó ghi phần đầu cơ sở dữ liệu Palm; phần đầu MOBI và EXTH với tiêu đề, tác giả, nhà xuất bản, mô tả, ngày, ngôn ngữ, bìa; văn bản trong bản ghi nén PalmDOC; chỉ mục chương, đoạn và mục lục; ảnh; các bản ghi kết thúc.",
+        "Lưu dưới dạng AZW3 trong [ứng dụng Sách điện tử](apps/ebook) dùng bộ ghi KF8 riêng của GladOffice, chỉ tải khi bạn chọn. Nó ghi phần đầu cơ sở dữ liệu Palm; phần đầu MOBI và EXTH với tiêu đề, tác giả, nhà xuất bản, mô tả, ngày, ngôn ngữ, bìa; văn bản trong bản ghi nén PalmDOC; chỉ mục chương, đoạn và mục lục; ảnh; các bản ghi kết thúc.",
         "Phần đầu đánh dấu sách bằng loại tài liệu `EBOK`, cấp ASIN tạo từ mã định danh riêng của sách."
       ]
     },

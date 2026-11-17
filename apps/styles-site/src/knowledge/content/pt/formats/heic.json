@@ -52,7 +52,7 @@
           "text": "Abre a imagem principal no tamanho total, até 4096 px no lado maior, com os blocos reunidos e a rotação, o espelhamento e o recorte da foto aplicados."
         },
         {
-          "text": "Não grava HEIC. Salvar grava um PNG ao lado do original; Arquivo › Salvar como oferece JPEG e outros formatos."
+          "text": "Não grava HEIC. Salvar grava um PNG ao lado do original; Arquivo › Salvar Como… oferece JPEG e outros formatos."
         },
         {
           "text": "Dados EXIF como data, câmera e localização não são gravados no novo arquivo."

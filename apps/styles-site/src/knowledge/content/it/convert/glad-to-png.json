@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Apri il progetto",
-      "text": "Premi **Apri Grafica** su questa pagina, poi scegli File › Apri, seleziona il file `.glad` e vai alla pagina desiderata."
+      "text": "Premi **Apri Design** su questa pagina, poi scegli File › Apri, seleziona il file `.glad` e vai alla pagina desiderata."
     },
     {
       "title": "Scegli PNG",
@@ -58,7 +58,7 @@
   "faq": [
     {
       "q": "Posso esportare dimensioni diverse da quelle del progetto?",
-      "a": "Ridimensiona prima il progetto con File › Ridimensiona progetto, poi esporta. Qualità moltiplica soltanto le dimensioni."
+      "a": "Ridimensiona prima il progetto con File › Ridimensiona design, poi esporta. Qualità moltiplica soltanto le dimensioni."
     }
   ],
   "related": [

@@ -15,11 +15,11 @@
     },
     {
       "title": "Rifilalo se vuoi",
-      "text": "Seleziona un tratto sulla forma d'onda e usa **Rifila** per conservare solo quello oppure **Elimina** per rimuoverlo."
+      "text": "Seleziona un tratto sulla forma d'onda e usa **Ritaglia** per conservare solo quello oppure **Elimina** per rimuoverlo."
     },
     {
       "title": "Salva come MP3",
-      "text": "Scegli File › Salva con nome, seleziona **Audio MP3 (.mp3)** in Tipo file e scegli dove salvare."
+      "text": "Scegli File › Salva con nome, seleziona **Audio MP3 (.mp3)** in Tipo di file e scegli dove salvare."
     }
   ],
   "kept": [
@@ -57,7 +57,7 @@
     {
       "h2": "Il browser decodifica l'audio",
       "paragraphs": [
-        "L'app Audio usa il decodificatore del browser per leggere l'audio di un video. Un file il cui audio non può essere decodificato mostra \"Questo browser non può decodificare\" con il nome del file. L'encoder MP3 è incluso in GladOffice e funziona in ogni browser con WebAssembly."
+        "L'app Audio usa il decodificatore del browser per leggere l'audio di un video. Un file il cui audio non può essere decodificato mostra \"Questo browser non riesce a decodificare\" con il nome del file. L'encoder MP3 è incluso in GladOffice e funziona in ogni browser con WebAssembly."
       ]
     }
   ],

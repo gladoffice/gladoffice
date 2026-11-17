@@ -1,6 +1,6 @@
 {
   "title": "Soubor ZIP: co je zač a jak ho otevřít či rozbalit | GladOffice",
-  "description": "ZIP je nejběžnější archivní formát. Zjisti, co ZIP obsahuje, otevři ho v prohlížeči, otevři jeho soubory a rozbal je. Zdarma, bez nahrávání.",
+  "description": "ZIP je nejběžnější archivní formát. Zjistěte, co ZIP obsahuje, otevřete ho v prohlížeči, otevřete jeho soubory a rozbalte je. Zdarma, bez nahrávání.",
   "h1": "ZIP",
   "name": "Archiv ZIP",
   "lead": "Soubor ZIP obsahuje mnoho souborů a složek v jednom, každý komprimovaný samostatně. Dokumenty Word, knihy EPUB a komiksy jsou soubory ZIP pod jiným názvem.",
@@ -132,7 +132,7 @@
     },
     {
       "q": "Proč se DOCX nebo EPUB neotevře jako archiv?",
-      "a": "GladOffice vybírá aplikaci podle přípony. `.docx` se otevře v aplikaci Dokument a `.epub` v aplikaci E-kniha. Chceš-li se dovnitř takového souboru podívat jako do archivu, přejmenuj kopii tak, aby končila na `.zip`."
+      "a": "GladOffice vybírá aplikaci podle přípony. `.docx` se otevře v aplikaci Dokument a `.epub` v aplikaci E-kniha. Chcete-li se dovnitř takového souboru podívat jako do archivu, přejmenujte kopii tak, aby končila na `.zip`."
     }
   ],
   "related": [

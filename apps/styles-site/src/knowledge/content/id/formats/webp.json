@@ -35,7 +35,7 @@
       "h2": "Apa itu berkas WebP",
       "paragraphs": [
         "WebP memiliki dua mode. WebP dengan kehilangan data berbasis codec video VP8 dan menggantikan JPG untuk foto. WebP tanpa kehilangan data menggantikan PNG untuk grafis. Keduanya dapat memuat kanal alfa; WebP juga dapat memuat animasi seperti GIF.",
-        "Banyak situs menyajikan gambar WebP agar lebih cepat dimuat. Saat menyimpannya, kamu mendapat `.webp` yang belum diterima beberapa program lama dan formulir unggahan."
+        "Banyak situs menyajikan gambar WebP agar lebih cepat dimuat. Saat menyimpannya, Anda mendapat `.webp` yang belum diterima beberapa program lama dan formulir unggahan."
       ]
     },
     {
@@ -55,7 +55,7 @@
     {
       "h2": "Cara aplikasi Gambar menangani WebP",
       "paragraphs": [
-        "Aplikasi Gambar membuka WebP dengan decoder browser dan menyimpannya beserta transparansi pada kualitas pilihanmu di Simpan Sebagai (awalnya 90). WebP animasi dibuka pada bingkai pertama. Saat gambar yang diubah disimpan, metadata EXIF dan XMP serta profil warna tidak ditulis.",
+        "Aplikasi Gambar membuka WebP dengan decoder browser dan menyimpannya beserta transparansi pada kualitas pilihan Anda di Simpan Sebagai (awalnya 90). WebP animasi dibuka pada bingkai pertama. Saat gambar yang diubah disimpan, metadata EXIF dan XMP serta profil warna tidak ditulis.",
         "WebP disimpan dengan encoder browser yang tersedia di Chrome, Edge, dan Firefox; hasilnya dapat sedikit berbeda. Safari tidak memiliki encoder WebP, sehingga gambar yang disimpan sebagai WebP di sana berisi data PNG dengan nama `.webp`. Gunakan browser lain untuk menyimpan WebP."
       ]
     }
@@ -63,7 +63,7 @@
   "apps": [
     {
       "app": "image",
-      "text": "Membuka dan mengedit WebP, lalu menyimpan beserta transparansi pada kualitas pilihanmu. Menyimpan WebP sebagai PNG, JPEG, AVIF, TIFF, PSD, GIF, TGA, BMP, atau ICO."
+      "text": "Membuka dan mengedit WebP, lalu menyimpan beserta transparansi pada kualitas pilihan Anda. Menyimpan WebP sebagai PNG, JPEG, AVIF, TIFF, PSD, GIF, TGA, BMP, atau ICO."
     }
   ],
   "compare": {

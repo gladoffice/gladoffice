@@ -1,8 +1,8 @@
 {
   "title": "WOFF kostenlos in WOFF2 umwandeln, Webschriften | GladOffice",
-  "description": "Wandle WOFF im Browser in WOFF2 um: Tabellen werden aus zlib entpackt und mit Brotli neu gepackt. Kostenlos, ohne Upload oder Konto, funktioniert offline.",
+  "description": "Wandeln Sie WOFF im Browser in WOFF2 um: Tabellen werden aus zlib entpackt und mit Brotli neu gepackt. Kostenlos, ohne Upload oder Konto, funktioniert offline.",
   "h1": "WOFF in WOFF2 umwandeln",
-  "lead": "Überführe eine ältere Webschrift in das von heutigen Browsern bevorzugte Format. Die Schrift wird entpackt und neu gepackt; jede Tabelle bleibt unverändert.",
+  "lead": "Überführen Sie eine ältere Webschrift in das von heutigen Browsern bevorzugte Format. Die Schrift wird entpackt und neu gepackt; jede Tabelle bleibt unverändert.",
   "app": "font",
   "why": {
     "h2": "Warum WOFF in WOFF2 umwandeln?",
@@ -10,12 +10,12 @@
   },
   "steps": [
     {
-      "title": "Deine WOFF öffnen",
-      "text": "Drücke auf dieser Seite **Schrift öffnen** und wähle die `.woff`-Datei. Prüfe in der Ansicht Glyphen, ob die Schrift die Zeichen enthält, die deine Website benötigt."
+      "title": "Ihre WOFF öffnen",
+      "text": "Drücken Sie auf dieser Seite **Schriftart öffnen** und wählen Sie die `.woff`-Datei. Prüfen Sie in der Ansicht Glyphen, ob die Schrift die Zeichen enthält, die Ihre Website benötigt."
     },
     {
       "title": "Als WOFF2 speichern",
-      "text": "Wähle Datei › Speichern unter, **Webschrift (.woff2)** und den Speicherort. Der WOFF2-Schreiber wird erst jetzt geladen."
+      "text": "Wählen Sie Datei › Speichern unter…, **Web-Schriftart (.woff2)** und den Speicherort. Der WOFF2-Schreiber wird erst jetzt geladen."
     }
   ],
   "kept": [
@@ -47,7 +47,7 @@
   "faq": [
     {
       "q": "Soll ich die WOFF auf meiner Website behalten?",
-      "a": "Nur für sehr alte Browser. Nenne WOFF2 in `@font-face` zuerst; Browser, die es lesen können, laden die WOFF dann nie herunter."
+      "a": "Nur für sehr alte Browser. Nennen Sie WOFF2 in `@font-face` zuerst; Browser, die es lesen können, laden die WOFF dann nie herunter."
     }
   ]
 }

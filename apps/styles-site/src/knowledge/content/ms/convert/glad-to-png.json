@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Buka reka bentuk anda",
-      "text": "Tekan **Buka Reka Bentuk** pada halaman ini, kemudian pilih Fail › Buka dan pilih fail `.glad`, lalu pergi ke halaman yang dikehendaki."
+      "text": "Tekan **Buka Reka bentuk** pada halaman ini, kemudian pilih Fail › Buka… dan pilih fail `.glad`, lalu pergi ke halaman yang dikehendaki."
     },
     {
       "title": "Pilih PNG",
@@ -38,7 +38,7 @@
   ],
   "changes": [
     {
-      "text": "Animasi tiada dalam PNG; halaman menunjukkan keadaan akhirnya. Gunakan Video atau GIF Beranimasi untuk gerakan."
+      "text": "Animasi tiada dalam PNG; halaman menunjukkan keadaan akhirnya. Gunakan Video atau GIF animasi untuk gerakan."
     },
     {
       "text": "Teks menjadi piksel dan tidak lagi boleh disunting. Simpan fail `.glad` untuk membuat perubahan."

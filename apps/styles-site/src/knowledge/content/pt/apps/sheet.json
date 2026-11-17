@@ -32,12 +32,12 @@
     {
       "glyph": "sigma",
       "title": "Fórmulas que recalculam",
-      "text": "Digite fórmulas como no Excel, incluindo matrizes dinâmicas como FILTER, SORT e UNIQUE. A aba Fórmulas tem Inserir função, AutoSoma, Gerenciador de nomes, Rastrear precedentes, Rastrear dependentes e Janela de inspeção."
+      "text": "Digite fórmulas como no Excel, incluindo matrizes dinâmicas como FILTER, SORT e UNIQUE. A aba Fórmulas tem Inserir Função, AutoSoma, Gerenciador de Nomes, Rastrear Precedentes, Rastrear Dependentes e Janela de Inspeção."
     },
     {
       "glyph": "chart-column",
       "title": "Gráficos e minigráficos",
-      "text": "Insira gráficos de colunas, barras, linhas, áreas, pizza, dispersão, radar, rosca e combinação, ou Gráficos recomendados a partir da seleção. Minigráficos desenham um pequeno gráfico de linha, coluna ou ganhos/perdas em uma célula."
+      "text": "Insira gráficos de colunas, barras, linhas, áreas, pizza, dispersão, radar, rosca e combinação, ou Gráficos Recomendados a partir da seleção. Minigráficos desenham um pequeno gráfico de linha, coluna ou ganhos/perdas em uma célula."
     },
     {
       "glyph": "table",
@@ -47,12 +47,12 @@
     {
       "glyph": "paintbrush",
       "title": "Formatação como no Excel",
-      "text": "Formatos numéricos, estilos de célula, bordas, preenchimentos, células mescladas, Pincel de formatação e Formatação condicional. Formatar células tem as mesmas abas do Excel: Número, Alinhamento, Fonte, Borda, Preenchimento e Proteção."
+      "text": "Formatos numéricos, estilos de célula, bordas, preenchimentos, células mescladas, Pincel de Formatação e Formatação Condicional. Formatar Células tem as mesmas abas do Excel: Número, Alinhamento, Fonte, Borda, Preenchimento e Proteção."
     },
     {
       "glyph": "funnel",
       "title": "Classifique, filtre e limpe dados",
-      "text": "A aba Dados tem Classificar, Classificação personalizada, Filtro, Remover duplicatas, Texto para colunas, Preenchimento relâmpago, Validação de dados, Consolidar, Subtotal e Atingir meta."
+      "text": "A aba Dados tem Classificar, Classificação Personalizada…, Filtro, Remover Duplicatas, Texto para Colunas, Preenchimento Relâmpago, Validação de Dados, Consolidar, Subtotal e Atingir meta."
     },
     {
       "glyph": "file-spreadsheet",
@@ -62,17 +62,17 @@
     {
       "glyph": "braces",
       "title": "JSON e HTML",
-      "text": "Uma lista `.json` de registros abre como planilha por Arquivo › Abrir com, e Salvar a grava novamente como JSON. Salvar como oferece JSON para a planilha ativa, e Exportar HTML… grava uma página da web com uma tabela por planilha. Veja [XLSX para JSON](convert/xlsx-to-json) e [XLSX para HTML](convert/xlsx-to-html)."
+      "text": "Uma lista `.json` de registros abre como planilha por Arquivo › Abrir com, e Salvar a grava novamente como JSON. Salvar Como oferece JSON para a planilha ativa, e Exportar HTML… grava uma página da web com uma tabela por planilha. Veja [XLSX para JSON](convert/xlsx-to-json) e [XLSX para HTML](convert/xlsx-to-html)."
     },
     {
       "glyph": "printer",
       "title": "Imprima e exporte PDF",
-      "text": "Defina a área de impressão, títulos de impressão, margens, tamanho de papel e Dimensionar para ajustar na aba Layout da página. O PDF tem texto real e selecionável nas fontes usadas pela planilha."
+      "text": "Defina a área de impressão, títulos de impressão, margens, tamanho de papel e Dimensionar para Ajustar na aba Layout da Página. O PDF tem texto real e selecionável nas fontes usadas pela planilha."
     },
     {
       "glyph": "lock-keyhole",
       "title": "Proteja planilhas e pastas de trabalho",
-      "text": "Proteger planilha, Proteger pasta de trabalho e Permitir edição de intervalos ficam na aba Revisão, junto com notas e comentários."
+      "text": "Proteger Planilha, Proteger Pasta de Trabalho e Permitir Edição de Intervalos ficam na aba Revisão, junto com notas e comentários."
     },
     {
       "glyph": "file-cog",
@@ -81,8 +81,8 @@
     },
     {
       "glyph": "sparkles",
-      "title": "Verificação por IA, Análise por IA e Traduzir",
-      "text": "Depois que você adiciona um provedor de IA, Verificação por IA e Análise por IA aparecem na aba Página inicial, e Traduzir, na aba Revisão."
+      "title": "Verificar com IA, Analisar com IA e Traduzir",
+      "text": "Depois que você adiciona um provedor de IA, Verificar com IA e Analisar com IA aparecem na aba Página Inicial, e Traduzir, na aba Revisão."
     },
     {
       "glyph": "image-off",
@@ -108,7 +108,7 @@
           "text": "Quando o conversor de documentos não pode ser executado, um `.xls` ou `.ods` abre como uma nova cópia `.xlsx` apenas com valores, fórmulas e formatos de data."
         },
         {
-          "text": "Imprimir e Exportar PDF processam até 50,000 células por vez; defina uma Área de impressão para planilhas maiores."
+          "text": "Imprimir e Exportar PDF processam até 50,000 células por vez; defina uma Área de Impressão para planilhas maiores."
         },
         {
           "text": "O suporte a arquivos Apple Numbers está previsto para a versão Beta.",
@@ -124,7 +124,7 @@
     },
     {
       "q": "Posso exportar todas as planilhas para um PDF?",
-      "a": "Exporte cada planilha e una os arquivos com Combinar arquivos no [app PDF](apps/pdf)."
+      "a": "Exporte cada planilha e una os arquivos com Combinar no [app PDF](apps/pdf)."
     },
     {
       "q": "Posso ver um arquivo CSV como texto simples?",

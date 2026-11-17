@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Mở bộ trang chiếu",
-      "text": "Nhấn **Mở Bản trình bày** trên trang này, rồi chọn Tệp › Mở và chọn `.pptx`. Tệp mở trong trình chỉnh sửa, nơi bạn vẫn có thể thay đổi nội dung."
+      "text": "Nhấn **Mở Bản trình bày** trên trang này, rồi chọn Tệp › Mở… và chọn `.pptx`. Tệp mở trong trình chỉnh sửa, nơi bạn vẫn có thể thay đổi nội dung."
     },
     {
       "title": "Chọn PDF",
@@ -54,7 +54,7 @@
     {
       "h2": "Nhiều bộ trang chiếu trong một PDF",
       "paragraphs": [
-        "[Ứng dụng PDF](apps/pdf) có thể tạo một PDF từ nhiều tệp cùng lúc. Chọn Trang đầu › Tạo › Kết hợp tệp và thêm các bộ trang chiếu `.pptx`, `.ppt` hoặc `.odp` cùng tệp Word, ảnh hoặc PDF khác. Mỗi bộ trang chiếu được chuyển đổi bằng cách xuất như trên."
+        "[Ứng dụng PDF](apps/pdf) có thể tạo một PDF từ nhiều tệp cùng lúc. Chọn Trang đầu › Tạo › Gộp tệp và thêm các bộ trang chiếu `.pptx`, `.ppt` hoặc `.odp` cùng tệp Word, ảnh hoặc PDF khác. Mỗi bộ trang chiếu được chuyển đổi bằng cách xuất như trên."
       ]
     },
     {

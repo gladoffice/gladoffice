@@ -55,7 +55,7 @@
     {
       "h2": "Cara aplikasi Imej mengendalikan GIF",
       "paragraphs": [
-        "GIF pegun dibuka sebagai satu imej. GIF animasi dibuka dengan satu lapisan setiap bingkai, bingkai pertama di bawah; setiap lapisan ialah seluruh imej seperti yang kelihatan pada bingkai itu. Lengah bingkai dan bilangan ulangan tidak dikekalkan. Fail › Eksport bingkai… menyimpan lapisan sebagai `frame-001.png`, `frame-002.png` dan seterusnya, dalam satu ZIP.",
+        "GIF pegun dibuka sebagai satu imej. GIF animasi dibuka dengan satu lapisan setiap bingkai, bingkai pertama di bawah; setiap lapisan ialah seluruh imej seperti yang kelihatan pada bingkai itu. Lengah bingkai dan bilangan ulangan tidak dikekalkan. Fail › Eksport lapisan sebagai imej… menyimpan lapisan sebagai `frame-001.png`, `frame-002.png` dan seterusnya, dalam satu ZIP.",
         "Menyimpan sebagai GIF menukar lapisan kepada bingkai. Satu lapisan kelihatan menghasilkan imej pegun. Beberapa lapisan kelihatan menghasilkan animasi, satu bingkai setiap lapisan dari bawah ke atas, setiap satunya dilukis di atas bingkai sebelumnya, berselang 100 ms, berulang selamanya. Setiap bingkai mendapat palet sendiri sehingga 256 warna, dan ketelusan sama ada hidup atau mati bagi setiap piksel."
       ]
     }

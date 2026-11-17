@@ -10,12 +10,12 @@
   },
   "steps": [
     {
-      "title": "Buka presentasimu",
-      "text": "Tekan **Buka Presentasi** di halaman ini, lalu pilih Berkas › Buka dan pilih presentasi. Atur waktu slide dahulu jika sebagian harus tampil lebih lama."
+      "title": "Buka presentasi Anda",
+      "text": "Tekan **Buka Presentasi** di halaman ini, lalu pilih File › Buka… dan pilih presentasi. Atur waktu slide dahulu jika sebagian harus tampil lebih lama."
     },
     {
       "title": "Pilih Video",
-      "text": "Pilih Berkas › Ekspor desain lalu pilih **Video**. Pilih MP4 atau WebM, 720p atau 1080p, 30 atau 60 fps, serta detik per slide: 3, 5, 8, atau 10."
+      "text": "Pilih File › Ekspor desain lalu pilih **Video**. Pilih MP4 atau WebM, 720p atau 1080p, 30 atau 60 fps, serta detik per slide: 3, 5, 8, atau 10."
     },
     {
       "title": "Ekspor",
@@ -24,7 +24,7 @@
   ],
   "kept": [
     {
-      "text": "Animasi, kemunculan bertahap, dan transisi, dimainkan seperti tayangan. Slide dengan waktunya sendiri mempertahankannya; lainnya berdurasi sesuai detik per slide pilihanmu, lebih lama jika animasinya memerlukan."
+      "text": "Animasi, kemunculan bertahap, dan transisi, dimainkan seperti tayangan. Slide dengan waktunya sendiri mempertahankannya; lainnya berdurasi sesuai detik per slide pilihan Anda, lebih lama jika animasinya memerlukan."
     },
     {
       "text": "Klip video pada slide memainkan bingkainya sendiri jika browser bisa mendekodenya."
@@ -65,7 +65,7 @@
     },
     {
       "q": "Apakah pengurangan gerakan mengubah video?",
-      "a": "Tidak. Video selalu memuat gerakan penuh, apa pun pengaturan gerakanmu, karena pemutar penonton yang mengaturnya."
+      "a": "Tidak. Video selalu memuat gerakan penuh, apa pun pengaturan gerakan Anda, karena pemutar penonton yang mengaturnya."
     }
   ],
   "related": [

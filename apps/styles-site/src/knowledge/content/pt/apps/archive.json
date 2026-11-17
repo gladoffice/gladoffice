@@ -48,12 +48,12 @@
     {
       "glyph": "arrow-right-left",
       "title": "Salve como ZIP",
-      "text": "Arquivo › Salvar como › Arquivo ZIP (.zip) grava um pacote 7z, TAR ou GZ como ZIP com os mesmos arquivos e pastas. Um ZIP é salvo sem alterações."
+      "text": "Arquivo › Salvar Como… › Arquivo compactado ZIP (.zip) grava um pacote 7z, TAR ou GZ como ZIP com os mesmos arquivos e pastas. Um ZIP é salvo sem alterações."
     },
     {
       "glyph": "shield-check",
       "title": "Proteção contra bombas ZIP",
-      "text": "Um arquivo que ultrapassaria o limite ao ser descompactado, e cada arquivo que faria o total ultrapassá-lo, aparece como **Grande demais para descompactar** e nunca é descompactado; os demais ainda podem ser abertos e extraídos. Cada arquivo é descompactado em um buffer do tamanho declarado, de modo que um tamanho falso não pode ampliá-lo."
+      "text": "Um arquivo que ultrapassaria o limite ao ser descompactado, e cada arquivo que faria o total ultrapassá-lo, aparece como **Grande demais para extrair** e nunca é descompactado; os demais ainda podem ser abertos e extraídos. Cada arquivo é descompactado em um buffer do tamanho declarado, de modo que um tamanho falso não pode ampliá-lo."
     },
     {
       "glyph": "folder-check",
@@ -85,10 +85,10 @@
           "text": "Arquivos `.bz2` e `.xz`, portanto `.tar.bz2` e `.tar.xz` não abrem."
         },
         {
-          "text": "Alguns arquivos dentro de pacotes que podem ser abertos: um 7z compactado com PPMd, BZip2 ou BCJ2 e um arquivo ZIP compactado com qualquer método que não seja Deflate ou sem compressão. Esses arquivos aparecem na lista, mas, ao abrir um deles, o app informa \"Esta entrada usa um método de compactação que o GladOffice não consegue descompactar.\""
+          "text": "Alguns arquivos dentro de pacotes que podem ser abertos: um 7z compactado com PPMd, BZip2 ou BCJ2 e um arquivo ZIP compactado com qualquer método que não seja Deflate ou sem compressão. Esses arquivos aparecem na lista, mas, ao abrir um deles, o app informa \"Este item foi compactado de uma forma que o GladOffice não consegue extrair.\""
         },
         {
-          "text": "Um `.tar.gz` ou `.tgz` que ultrapasse 2 GB ao ser descompactado é recusado com \"Este arquivo é grande demais para abrir.\""
+          "text": "Um `.tar.gz` ou `.tgz` que ultrapasse 2 GB ao ser descompactado é recusado com \"Este arquivo compactado é grande demais para ser aberto.\""
         },
         {
           "text": "Em um 7z sólido, os arquivos são compactados juntos em blocos. Um bloco que ultrapasse 2 GB ao ser descompactado impede a descompactação de todos os arquivos nele contidos."
@@ -103,7 +103,7 @@
     },
     {
       "q": "Posso adicionar arquivos a um pacote ou excluí-los dele?",
-      "a": "Não. O app Arquivos compactados é um visualizador: nunca altera o pacote. Você pode extrair os arquivos e salvar o pacote inteiro como ZIP."
+      "a": "Não. O app Arquivo compactado é um visualizador: nunca altera o pacote. Você pode extrair os arquivos e salvar o pacote inteiro como ZIP."
     }
   ],
   "related": [

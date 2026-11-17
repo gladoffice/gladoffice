@@ -30,7 +30,7 @@
     {
       "h2": "Apa itu berkas DOCM",
       "paragraphs": [
-        "Sejak Office 2007, Word memisahkan dokumen bermakro dari yang tidak bermakro. Berkas yang disimpan dengan makro mendapat ekstensi `.docm` dan jenis konten utama berbeda, sehingga sebelum membuka kamu tahu bahwa berkas mungkin menjalankan kode di Word.",
+        "Sejak Office 2007, Word memisahkan dokumen bermakro dari yang tidak bermakro. Berkas yang disimpan dengan makro mendapat ekstensi `.docm` dan jenis konten utama berbeda, sehingga sebelum membuka Anda tahu bahwa berkas mungkin menjalankan kode di Word.",
         "Makro ditulis dalam VBA. Makro mengotomatiskan tugas seperti mengisi bidang, tetapi juga dapat menyebarkan malware; karena itu Word memblokir makro dari berkas unduhan internet."
       ]
     },
@@ -47,7 +47,7 @@
           "text": "Menyimpan sebagai DOCX atau DOTX menghapus proyek makro dan tautannya. Dialog Simpan Sebagai menampilkan \"Makro tidak disimpan dalam format ini.\" sebelum menyimpan."
         },
         {
-          "text": "Kamu tidak dapat melihat atau mengedit kode VBA itu sendiri."
+          "text": "Anda tidak dapat melihat atau mengedit kode VBA itu sendiri."
         }
       ]
     }

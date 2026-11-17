@@ -1,25 +1,25 @@
 {
   "title": "MXL do MusicXML zdarma v prohlížeči | GladOffice",
-  "description": "Převeď komprimovanou partituru .mxl na prostý soubor .musicxml v prohlížeči. Co převod přepisuje a jak získat původní XML beze změny.",
+  "description": "Převeďte komprimovanou partituru .mxl na prostý soubor .musicxml v prohlížeči. Co převod přepisuje a jak získat původní XML beze změny.",
   "h1": "Převést MXL do MusicXML",
-  "lead": "Převeď komprimovanou partituru `.mxl` na nekomprimovaný soubor `.musicxml`. GladOffice partituru přečte, nechá tě ji zkontrolovat či upravit a zapíše ji jako MusicXML 4.0.",
+  "lead": "Převeďte komprimovanou partituru `.mxl` na nekomprimovaný soubor `.musicxml`. GladOffice partituru přečte, nechá vás ji zkontrolovat či upravit a zapíše ji jako MusicXML 4.0.",
   "app": "music",
   "why": {
     "h2": "Proč převést MXL do MusicXML",
-    "text": "Některé programy a skripty čtou pouze nekomprimované MusicXML. Prostý soubor `.musicxml` můžeš také otevřít v textovém editoru, porovnávat po řádcích nebo uchovávat ve správě verzí."
+    "text": "Některé programy a skripty čtou pouze nekomprimované MusicXML. Prostý soubor `.musicxml` můžete také otevřít v textovém editoru, porovnávat po řádcích nebo uchovávat ve správě verzí."
   },
   "steps": [
     {
-      "title": "Otevři soubor MXL",
-      "text": "Na této stránce stiskni **Otevřít Hudbu a noty**, zvol Soubor › Otevřít… a vyber soubor `.mxl`. Aplikace ho rozbalí a přečte partituru uvedenou v jeho `container.xml`."
+      "title": "Otevřete soubor MXL",
+      "text": "Na této stránce stiskněte **Otevřít Hudbu a noty**, zvolte Soubor › Otevřít… a vyberte soubor `.mxl`. Aplikace ho rozbalí a přečte partituru uvedenou v jeho `container.xml`."
     },
     {
-      "title": "Zkontroluj zprávu",
+      "title": "Zkontrolujte zprávu",
       "text": "**Zpráva o převodu** vypíše vše, co aplikace nedokázala přenést, například prstoklad."
     },
     {
-      "title": "Exportuj MusicXML",
-      "text": "Zvol Soubor › Exportovat › MusicXML…. Soubor se uloží s příponou `.musicxml`."
+      "title": "Exportujte MusicXML",
+      "text": "Zvolte Soubor › Export › MusicXML…. Soubor se uloží s příponou `.musicxml`."
     }
   ],
   "kept": [
@@ -58,10 +58,10 @@
   ],
   "sections": [
     {
-      "h2": "Pokud potřebuješ XML přesně beze změny",
+      "h2": "Pokud potřebujete XML přesně beze změny",
       "paragraphs": [
-        "Soubor `.mxl` je archiv ZIP. Chceš-li získat původní MusicXML bez jakékoli změny, přejmenuj kopii na `.zip`, otevři ji a vyjmi soubor partitury uvedený v `META-INF/container.xml`. [Aplikace Archiv](apps/archive) umí otevírat soubory ZIP.",
-        "Převáděj pomocí GladOffice, pokud chceš partituru nejprve přehrát, zkontrolovat či upravit nebo potřebuješ čistý soubor MusicXML 4.0."
+        "Soubor `.mxl` je archiv ZIP. Chcete-li získat původní MusicXML bez jakékoli změny, přejmenujte kopii na `.zip`, otevřete ji a vyjměte soubor partitury uvedený v `META-INF/container.xml`. [Aplikace Archiv](apps/archive) umí otevírat soubory ZIP.",
+        "Převádějte pomocí GladOffice, pokud chcete partituru nejprve přehrát, zkontrolovat či upravit nebo potřebujete čistý soubor MusicXML 4.0."
       ]
     }
   ],
@@ -72,7 +72,7 @@
     },
     {
       "q": "Soubor MXL se neotevře. Proč?",
-      "a": "Aplikace odmítne archiv bez `META-INF/container.xml`, archiv, v němž chybí uvedená partitura, a archivy, které by se rozbalily do nebezpečně velkého objemu. Zkus partituru z původního programu exportovat znovu."
+      "a": "Aplikace odmítne archiv bez `META-INF/container.xml`, archiv, v němž chybí uvedená partitura, a archivy, které by se rozbalily do nebezpečně velkého objemu. Zkuste partituru z původního programu exportovat znovu."
     }
   ],
   "related": [

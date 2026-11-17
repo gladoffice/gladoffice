@@ -1,8 +1,8 @@
 {
   "title": "CSV na TSV zdarma, čárky na tabulátory | GladOffice",
-  "description": "Převeď CSV s čárkami či středníky na TSV s tabulátory v prohlížeči. Pole v uvozovkách se správně načtou, výstup je UTF-8. Zdarma, bez nahrávání a účtu.",
+  "description": "Převeďte CSV s čárkami či středníky na TSV s tabulátory v prohlížeči. Pole v uvozovkách se správně načtou, výstup je UTF-8. Zdarma, bez nahrávání a účtu.",
   "h1": "Převod CSV na TSV",
-  "lead": "Vytvoř kopii CSV oddělenou tabulátory pro nástroje, které je očekávají, nebo pro data plná čárek.",
+  "lead": "Vytvořte kopii CSV oddělenou tabulátory pro nástroje, které je očekávají, nebo pro data plná čárek.",
   "app": "sheet",
   "why": {
     "h2": "Proč převádět CSV na TSV",
@@ -10,16 +10,16 @@
   },
   "steps": [
     {
-      "title": "Otevři CSV",
-      "text": "Stiskni **Otevřít Tabulku** na této stránce, zvol Soubor › Otevřít… nebo přetáhni `.csv` do okna. Čárky, středníky či tabulátory se zjistí automaticky a pole v uvozovkách se načtou."
+      "title": "Otevřete CSV",
+      "text": "Stiskněte **Otevřít Tabulku** na této stránce, zvolte Soubor › Otevřít… nebo přetáhněte `.csv` do okna. Čárky, středníky či tabulátory se zjistí automaticky a pole v uvozovkách se načtou."
     },
     {
-      "title": "Zkontroluj sloupce",
-      "text": "Ověř, že každé pole má vlastní sloupec. První řádek `sep=;` v souboru určí oddělovač, pokud byl odhad chybný."
+      "title": "Zkontrolujte sloupce",
+      "text": "Ověřte, že každé pole má vlastní sloupec. První řádek `sep=;` v souboru určí oddělovač, pokud byl odhad chybný."
     },
     {
-      "title": "Exportuj TSV",
-      "text": "Zvol Soubor › Exportovat TSV… a vyber místo pro `<name>.tsv`."
+      "title": "Exportujte TSV",
+      "text": "Zvolte Soubor › Exportovat TSV… a vyberte místo pro `<name>.tsv`."
     }
   ],
   "kept": [
@@ -50,7 +50,7 @@
   "faq": [
     {
       "q": "Mohu potom pokračovat v práci na TSV?",
-      "a": "Ano. Otevři `.tsv`; jeho Uložit znovu zapisuje TSV."
+      "a": "Ano. Otevřete `.tsv`; jeho Uložit znovu zapisuje TSV."
     },
     {
       "q": "Jak velký CSV mohu převést?",

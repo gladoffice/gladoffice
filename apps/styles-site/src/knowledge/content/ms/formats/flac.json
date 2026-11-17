@@ -107,7 +107,7 @@
   "faq": [
     {
       "q": "Adakah FLAC 24 bit kekal 24 bit dalam GladOffice?",
-      "a": "Tidak dengan Simpan. Pelayar menyahkod FLAC tanpa menyatakan kedalaman bitnya, jadi aplikasi Audio menyimpan FLAC pada 16 bit. Untuk mengekalkan 24 bit, pilih Fail › Simpan Sebagai dan **Audio WAV, 24-bit**."
+      "a": "Tidak dengan Simpan. Pelayar menyahkod FLAC tanpa menyatakan kedalaman bitnya, jadi aplikasi Audio menyimpan FLAC pada 16 bit. Untuk mengekalkan 24 bit, pilih Fail › Simpan Sebagai… dan **Audio WAV, 24-bit**."
     },
     {
       "q": "Adakah tag dan imej kulit dikekalkan?",

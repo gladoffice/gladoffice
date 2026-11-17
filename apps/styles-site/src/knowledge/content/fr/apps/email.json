@@ -55,12 +55,12 @@
     {
       "glyph": "file-text",
       "title": "Enregistrer en PDF",
-      "text": "Fichier › Enregistrer sous › Document PDF (.pdf) écrit un PDF A4 avec l’objet, les en-têtes, les noms des pièces jointes et le texte du message."
+      "text": "Fichier › Enregistrer sous… › Document PDF (.pdf) écrit un PDF A4 avec l’objet, les en-têtes, les noms des pièces jointes et le texte du message."
     },
     {
       "glyph": "file-output",
       "title": "Convertir MSG en EML",
-      "text": "Fichier › Enregistrer sous › Message électronique (.eml) écrit un message Outlook dans un fichier `.eml` standard avec ses pièces jointes."
+      "text": "Fichier › Enregistrer sous… › Message e-mail (.eml) écrit un message Outlook dans un fichier `.eml` standard avec ses pièces jointes."
     }
   ],
   "sections": [

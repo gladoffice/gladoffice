@@ -55,7 +55,7 @@
     {
       "h2": "Wat de Afbeelding-app met GIF doet",
       "paragraphs": [
-        "Een stilstaande GIF opent als één afbeelding. Een geanimeerde GIF opent met één laag per frame, het eerste frame onderaan; elke laag is de hele afbeelding zoals die er op dat frame uitziet. Framevertragingen en het herhalingsaantal blijven niet behouden. Bestand › Frames exporteren… slaat de lagen op als `frame-001.png`, `frame-002.png` enzovoort, in één ZIP.",
+        "Een stilstaande GIF opent als één afbeelding. Een geanimeerde GIF opent met één laag per frame, het eerste frame onderaan; elke laag is de hele afbeelding zoals die er op dat frame uitziet. Framevertragingen en het herhalingsaantal blijven niet behouden. Bestand › Lagen exporteren als afbeeldingen… slaat de lagen op als `frame-001.png`, `frame-002.png` enzovoort, in één ZIP.",
         "Opslaan als GIF zet lagen om naar frames. Eén zichtbare laag maakt een stilstaand beeld. Meerdere zichtbare lagen maken een animatie, één frame per laag van onder naar boven, elk over de voorgaande frames getekend, met 100 ms ertussen en eindeloze herhaling. Elk frame krijgt een eigen palet van maximaal 256 kleuren en transparantie is per pixel aan of uit."
       ]
     }

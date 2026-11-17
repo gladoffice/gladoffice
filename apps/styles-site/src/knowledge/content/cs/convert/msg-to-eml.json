@@ -1,8 +1,8 @@
 {
   "title": "MSG do EML zdarma, s přílohami, bez nahrávání | GladOffice",
-  "description": "Převeď Outlook MSG na standardní EML pro Thunderbird, Apple Mail a další programy. Přílohy a obrázky zůstanou. Zdarma v prohlížeči.",
+  "description": "Převeďte Outlook MSG na standardní EML pro Thunderbird, Apple Mail a další programy. Přílohy a obrázky zůstanou. Zdarma v prohlížeči.",
   "h1": "Převod MSG na EML",
-  "lead": "Převeď zprávu Outlook na standardní e-mailový soubor, který otevře každý poštovní program. Zpráva se převede i s přílohami.",
+  "lead": "Převeďte zprávu Outlook na standardní e-mailový soubor, který otevře každý poštovní program. Zpráva se převede i s přílohami.",
   "app": "email",
   "why": {
     "h2": "Proč převádět MSG na EML",
@@ -10,12 +10,12 @@
   },
   "steps": [
     {
-      "title": "Otevři MSG",
-      "text": "Na této stránce stiskni **Otevřít E-mail** a vyber soubor `.msg`. Spolu s ním se načte čtečka Outlooku a zpráva se otevře se záhlavím, tělem a přílohami."
+      "title": "Otevřete MSG",
+      "text": "Na této stránce stiskněte **Otevřít E-mail** a vyberte soubor `.msg`. Spolu s ním se načte čtečka Outlooku a zpráva se otevře se záhlavím, tělem a přílohami."
     },
     {
-      "title": "Ulož jako EML",
-      "text": "Zvol Soubor › Uložit jako, vyber **E-mailová zpráva (.eml)** a zvol místo uložení. Nový soubor má název původního MSG s příponou `.eml`."
+      "title": "Uložte jako EML",
+      "text": "Zvolte Soubor › Uložit jako…, vyberte **E-mailová zpráva (.eml)** a zvolte místo uložení. Nový soubor má název původního MSG s příponou `.eml`."
     }
   ],
   "kept": [

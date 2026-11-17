@@ -1,8 +1,8 @@
 {
   "title": "IPYNB do HTML zdarma, bez Jupyteru a nahrávání | GladOffice",
-  "description": "Převeď zápisník Jupyter na jednu stránku HTML pro libovolný prohlížeč, včetně grafů a tabulek. Bez Jupyteru, Pythonu, nahrávání a účtu.",
+  "description": "Převeďte zápisník Jupyter na jednu stránku HTML pro libovolný prohlížeč, včetně grafů a tabulek. Bez Jupyteru, Pythonu, nahrávání a účtu.",
   "h1": "Převod IPYNB na HTML",
-  "lead": "Převeď zápisník Jupyter na webovou stránku, kterou může otevřít kdokoli. Grafy jsou uložené uvnitř stránky, takže posíláš jediný soubor.",
+  "lead": "Převeďte zápisník Jupyter na webovou stránku, kterou může otevřít kdokoli. Grafy jsou uložené uvnitř stránky, takže posíláte jediný soubor.",
   "app": "notebook",
   "why": {
     "h2": "Proč převést zápisník do HTML",
@@ -10,15 +10,15 @@
   },
   "steps": [
     {
-      "title": "Vyber zápisník",
-      "text": "Na této stránce stiskni **Otevřít Zápisník** a vyber soubor `.ipynb`. Můžeš ho také kdykoli přetáhnout do okna GladOffice."
+      "title": "Vyberte zápisník",
+      "text": "Na této stránce stiskněte **Otevřít Zápisník** a vyberte soubor `.ipynb`. Můžete ho také kdykoli přetáhnout do okna GladOffice."
     },
     {
-      "title": "Ulož jako webovou stránku",
-      "text": "Zvol Soubor › Uložit jako a v seznamu Uložit jako typ vyber **Webová stránka (.html)**."
+      "title": "Uložte jako webovou stránku",
+      "text": "Zvolte Soubor › Uložit jako… a v seznamu Uložit jako typ vyberte **Webová stránka (.html)**."
     },
     {
-      "title": "Vyber místo uložení",
+      "title": "Vyberte místo uložení",
       "text": "Stránka dostane název zápisníku. Samotný zápisník se nezmění a jeho karta zůstane otevřená."
     }
   ],
@@ -60,17 +60,17 @@
     {
       "h2": "Jeden soubor, který lze bezpečně poslat",
       "paragraphs": [
-        "Stránka nese obrázky jako data uvnitř souboru HTML, takže vedle ní nemusíš uchovávat složku obrázků. Obsahuje také zásady zabezpečení obsahu zakazující skripty a externí požadavky. Příjemce uvidí výsledky, aniž by cokoli spouštěl."
+        "Stránka nese obrázky jako data uvnitř souboru HTML, takže vedle ní nemusíte uchovávat složku obrázků. Obsahuje také zásady zabezpečení obsahu zakazující skripty a externí požadavky. Příjemce uvidí výsledky, aniž by cokoli spouštěl."
       ]
     }
   ],
   "faq": [
     {
       "q": "Zobrazí HTML výstupy, pokud zápisník nikdy neběžel?",
-      "a": "Ne. Převodník nespouští kód, takže buňka bez uložených výstupů žádné na stránce nemá. Pokud výsledky potřebuješ, nejprve zápisník spusť a ulož v Jupyteru."
+      "a": "Ne. Převodník nespouští kód, takže buňka bez uložených výstupů žádné na stránce nemá. Pokud výsledky potřebujete, nejprve zápisník spusťte a uložte v Jupyteru."
     },
     {
-      "q": "Můžu v HTML skrýt kód?",
+      "q": "Mohu v HTML skrýt kód?",
       "a": "Zatím ne. Stránka vždy zobrazuje buňky kódu i s jejich výstupy."
     }
   ],

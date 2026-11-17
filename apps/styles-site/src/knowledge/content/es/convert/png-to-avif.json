@@ -15,7 +15,7 @@
     },
     {
       "title": "Guarda como AVIF",
-      "text": "Elige Archivo › Guardar como… y selecciona **Imagen AVIF (.avif)** en **Tipo**. El cuadro **Calidad** muestra un control de 1 a 100, inicialmente en 60, y el tamaño del archivo resultante. Pulsa **Aceptar** y elige dónde guardarlo. El codificador se carga en el primer guardado AVIF y una imagen grande tarda unos segundos."
+      "text": "Elige Archivo › Guardar como… y selecciona **Imagen AVIF (.avif)** en **Guardar como tipo**. El cuadro **Calidad** muestra un control de 1 a 100, inicialmente en 60, y el tamaño del archivo resultante. Pulsa **Aceptar** y elige dónde guardarlo. El codificador se carga en el primer guardado AVIF y una imagen grande tarda unos segundos."
     }
   ],
   "kept": [

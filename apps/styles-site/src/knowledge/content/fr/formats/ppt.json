@@ -55,7 +55,7 @@
   "apps": [
     {
       "app": "slides",
-      "text": "Ouvre et modifie la présentation via le convertisseur, puis l’enregistre en PPT ou en PPTX ou ODP avec Fichier › Enregistrer sous."
+      "text": "Ouvre et modifie la présentation via le convertisseur, puis l’enregistre en PPT ou en PPTX ou ODP avec Fichier › Enregistrer sous…."
     }
   ],
   "compare": {

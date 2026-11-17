@@ -33,7 +33,7 @@
     {
       "glyph": "sparkles",
       "title": "Animations et transitions",
-      "text": "Les effets d’entrée, d’accentuation, de sortie et de boucle apparaissent en segments sur la ligne de chaque élément ; déplacez-les pour ajuster leur timing. Les scènes ont des transitions et Animation automatique règle le timing d’une scène entière."
+      "text": "Les effets d’entrée, d’accentuation, de sortie et de boucle apparaissent en segments sur la ligne de chaque élément ; déplacez-les pour ajuster leur minutage. Les scènes ont des transitions et la commande Animer cette scène automatiquement règle le minutage d’une scène entière."
     },
     {
       "glyph": "music",

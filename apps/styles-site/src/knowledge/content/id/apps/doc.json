@@ -13,7 +13,7 @@
   "glance": [
     {
       "label": "Juga menyimpan sebagai",
-      "text": "`txt`, `md`, dan `html` melalui Berkas › Simpan Sebagai…, yang hanya mempertahankan teks dan struktur dasar"
+      "text": "`txt`, `md`, dan `html` melalui File › Simpan Sebagai…, yang hanya mempertahankan teks dan struktur dasar"
     },
     {
       "label": "Format lama",
@@ -24,17 +24,17 @@
     {
       "glyph": "file-text",
       "title": "Buka dan simpan berkas Word",
-      "text": "DOCX, DOCM, DOTX, dan DOTM dibuka dan disimpan dalam formatnya sendiri. Bagian berkas yang tidak kamu sentuh ditulis kembali tanpa perubahan, dan setiap penyimpanan diakhiri dengan perbaikan untuk kompatibilitas Office."
+      "text": "DOCX, DOCM, DOTX, dan DOTM dibuka dan disimpan dalam formatnya sendiri. Bagian berkas yang tidak Anda sentuh ditulis kembali tanpa perubahan, dan setiap penyimpanan diakhiri dengan perbaikan untuk kompatibilitas Office."
     },
     {
       "glyph": "history",
       "title": "Word lama, OpenDocument, dan RTF",
-      "text": "Berkas DOC, ODT, dan RTF dibuka dan disimpan kembali dalam formatnya sendiri. Berkas › Simpan Sebagai… mengonversi antara format tersebut dan DOCX; DOC, ODT, dan RTF hanya tercantum jika konverter dapat berjalan di browsermu."
+      "text": "Berkas DOC, ODT, dan RTF dibuka dan disimpan kembali dalam formatnya sendiri. File › Simpan Sebagai… mengonversi antara format tersebut dan DOCX; DOC, ODT, dan RTF hanya tercantum jika konverter dapat berjalan di browser Anda."
     },
     {
       "glyph": "download",
       "title": "Ekspor PDF, gambar, halaman web, dan buku elektronik",
-      "text": "Berkas › Ekspor PDF menulis PDF dengan teks asli yang dapat dipilih. Ekspor Halaman sebagai Gambar… menulis satu PNG per halaman, dan Berkas › Ekspor membuat halaman HTML, folder situs web, atau buku EPUB."
+      "text": "File › Ekspor PDF menulis PDF dengan teks asli yang dapat dipilih. Ekspor halaman sebagai gambar… menulis satu PNG per halaman, dan File › Ekspor membuat halaman HTML, folder situs web, atau buku EPUB."
     },
     {
       "glyph": "message-square-text",
@@ -54,12 +54,12 @@
     {
       "glyph": "sigma",
       "title": "Persamaan",
-      "text": "Sisipkan dan edit persamaan. Persamaan digambar dengan Cambria Math jika ada di perangkatmu; jika tidak, memakai STIX Two Math, font matematika yang disediakan GladOffice sendiri."
+      "text": "Sisipkan dan edit persamaan. Persamaan digambar dengan Cambria Math jika ada di perangkat Anda; jika tidak, memakai STIX Two Math, font matematika yang disediakan GladOffice sendiri."
     },
     {
       "glyph": "lock-keyhole",
       "title": "Berkas terlindungi kata sandi",
-      "text": "DOCX, DOCM, DOTX, dan DOTM yang dienkripsi Word 2007 atau lebih baru atau LibreOffice didekripsi di browser setelah kamu mengetik kata sandi, dan tetap terlindungi saat disimpan. Skema enkripsi lain ditolak."
+      "text": "DOCX, DOCM, DOTX, dan DOTM yang dienkripsi Word 2007 atau lebih baru atau LibreOffice didekripsi di browser setelah Anda mengetik kata sandi, dan tetap terlindungi saat disimpan. Skema enkripsi lain ditolak."
     },
     {
       "glyph": "shield-check",
@@ -69,37 +69,37 @@
     {
       "glyph": "type",
       "title": "Font di setiap komputer",
-      "text": "Font GladOffice terlihat sama di mana saja, dan font yang terpasang di perangkatmu juga tercantum."
+      "text": "Font GladOffice terlihat sama di mana saja, dan font yang terpasang di perangkat Anda juga tercantum."
     },
     {
       "glyph": "file-code",
       "title": "Markdown, HTML, dan teks sebagai dokumen",
-      "text": "Buka Markdown, HTML, atau teks biasa dengan Berkas › Buka dengan › Dokumen untuk mengeditnya seperti dokumen Word. Simpan menulis berkas dalam formatnya sendiri; halaman HTML ditulis kembali sebagai HTML semantik sederhana."
+      "text": "Buka Markdown, HTML, atau teks biasa dengan File › Buka dengan › Dokumen untuk mengeditnya seperti dokumen Word. Simpan menulis berkas dalam formatnya sendiri; halaman HTML ditulis kembali sebagai HTML semantik sederhana."
     },
     {
       "glyph": "sparkles",
       "title": "Penulisan dan terjemahan AI",
-      "text": "Setelah kamu menambahkan penyedia AI, asisten menulis dan menerjemahkan di dalam dokumen. Pengeditan AI dapat diurungkan seperti pengeditanmu sendiri."
+      "text": "Setelah Anda menambahkan penyedia AI, asisten menulis dan menerjemahkan di dalam dokumen. Pengeditan AI dapat diurungkan seperti pengeditan Anda sendiri."
     }
   ],
   "sections": [
     {
       "h2": "Membuka berkas Word",
       "paragraphs": [
-        "Aplikasi Dokumen menata halaman sendiri di browser. Pemisah halaman dapat berbeda dari Word, biasanya saat font yang disebut dokumen tidak tersedia di perangkatmu.",
+        "Aplikasi Dokumen menata halaman sendiri di browser. Pemisah halaman dapat berbeda dari Word, biasanya saat font yang disebut dokumen tidak tersedia di perangkat Anda.",
         "Calibri, Cambria, dan font Office lain yang tidak tersedia ditampilkan dengan font pengganti yang lebarnya sama."
       ]
     },
     {
       "h2": "Menyimpan dan mengekspor",
       "paragraphs": [
-        "Berkas › Ekspor PDF dan Cetak menulis halaman persis seperti pratinjau halaman. Dokumen 38 halaman diekspor ke PDF dalam sekitar lima detik pada komputer yang sedang tidak sibuk."
+        "File › Ekspor PDF dan Cetak menulis halaman persis seperti pratinjau halaman. Dokumen 38 halaman diekspor ke PDF dalam sekitar lima detik pada komputer yang sedang tidak sibuk."
       ]
     },
     {
       "h2": "Batasan",
       "paragraphs": [
-        "Dokumen sangat besar dibuka dalam Mode Baca; tekan Esc untuk mengedit. Dalam dokumen besar, ejaan tidak diperiksa saat mengetik sampai kamu mengaktifkannya di Tinjau › Ejaan."
+        "Dokumen sangat besar dibuka dalam Mode Baca; tekan Esc untuk mengedit. Dalam dokumen besar, ejaan tidak diperiksa saat mengetik sampai Anda mengaktifkannya di Tinjau › Ejaan."
       ]
     }
   ],

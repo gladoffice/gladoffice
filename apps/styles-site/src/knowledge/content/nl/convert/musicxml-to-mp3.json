@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Open de partituur",
-      "text": "Druk op **Muziek & bladmuziek openen** op deze pagina, kies Bestand › Openen… en selecteer het `.musicxml`- of `.mxl`-bestand."
+      "text": "Druk op **Muziek en partituren openen** op deze pagina, kies Bestand › Openen… en selecteer het `.musicxml`- of `.mxl`-bestand."
     },
     {
       "title": "Luister en stel het geluid in",
@@ -57,7 +57,7 @@
     },
     {
       "q": "Kan ik het tempo vóór het exporteren wijzigen?",
-      "a": "Ja. Stel het tempo in het BPM-veld van de afspeelbalk in of voeg bij **Stukinstellingen** een tempowisseling op een maat toe. De MP3 volgt die."
+      "a": "Ja. Stel het tempo in het BPM-veld van de afspeelbalk in of voeg bij **Nummerinstellingen** een tempowisseling op een maat toe. De MP3 volgt die."
     }
   ],
   "related": [

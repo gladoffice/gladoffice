@@ -15,7 +15,7 @@
     },
     {
       "title": "Salva come WebP",
-      "text": "Scegli File › Salva con nome… e seleziona **Immagine WebP (.webp)** in **Tipo file**. La finestra **Qualità** mostra un cursore da 1 a 100, inizialmente a 90, con le dimensioni del file risultante. Premi **OK**, poi scegli dove salvarlo."
+      "text": "Scegli File › Salva con nome… e seleziona **Immagine WebP (.webp)** in **Tipo di file**. La finestra **Qualità** mostra un cursore da 1 a 100, inizialmente a 90, con le dimensioni del file risultante. Premi **OK**, poi scegli dove salvarlo."
     }
   ],
   "kept": [

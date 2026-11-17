@@ -53,7 +53,7 @@
     {
       "h2": "Edite como documento primeiro",
       "paragraphs": [
-        "Para mudar o layout antes de salvar um arquivo Word, abra o Markdown com Arquivo › Abrir com › Documento. O [app Documento](apps/doc) o mostra como documento formatado; Arquivo › Salvar como… › Documento do Word (.docx) grava o DOCX, e Salvar na aba Markdown continua gravando Markdown."
+        "Para mudar o layout antes de salvar um arquivo Word, abra o Markdown com Arquivo › Abrir com › Documento. O [app Documento](apps/doc) o mostra como documento formatado; Arquivo › Salvar Como… › Documento do Word (.docx) grava o DOCX, e Salvar na aba Markdown continua gravando Markdown."
       ]
     }
   ],

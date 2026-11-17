@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Buka berkas XLS",
-      "text": "Tekan **Buka Spreadsheet** di halaman ini, lalu pilih Berkas › Buka… atau jatuhkan berkas `.xls` ke jendela. Saat pertama kali, konverter spreadsheet diunduh (sekitar 35 MB)."
+      "text": "Tekan **Buka Spreadsheet** di halaman ini, lalu pilih File › Buka… atau jatuhkan berkas `.xls` ke jendela. Saat pertama kali, konverter spreadsheet diunduh (sekitar 35 MB)."
     },
     {
       "title": "Pilih lembar",
@@ -19,7 +19,7 @@
     },
     {
       "title": "Ekspor CSV",
-      "text": "Pilih Berkas › Ekspor CSV… lalu pilih lokasi penyimpanan."
+      "text": "Pilih File › Ekspor CSV… lalu pilih lokasi penyimpanan."
     }
   ],
   "kept": [

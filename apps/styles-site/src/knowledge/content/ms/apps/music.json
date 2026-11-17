@@ -33,7 +33,7 @@
     {
       "glyph": "layers",
       "title": "Kord dengan kumpulan pengiring",
-      "text": "Taip simbol kord seperti Am7 atau D/F# di atas bar. Trek pad, arpeggio, garis bes dan dram bermain daripada kord itu, dan anda boleh menukarkan mana-mana trek kepada not untuk mengeditnya."
+      "text": "Taip simbol kord seperti Am7 atau D/F# di atas bar. Trek Pad, Arpeggio, Baris bes dan Dram dimainkan daripada kord itu, dan anda boleh menukarkan mana-mana trek kepada not untuk mengeditnya."
     },
     {
       "glyph": "lightbulb",
@@ -48,7 +48,7 @@
     {
       "glyph": "repeat",
       "title": "Ulangan, akhiran dan lompatan",
-      "text": "Skor mengekalkan tanda ulangan, akhiran pertama dan kedua, D.C., D.S., segno dan coda seperti ditulis. Main balik mengikutinya, dan **Gelung** mengulang bar terpilih."
+      "text": "Skor mengekalkan tanda ulangan, akhiran pertama dan kedua, D.C., D.S., segno dan coda seperti ditulis. Main balik mengikutinya, dan **Ulang** mengulang bar terpilih."
     },
     {
       "glyph": "music-4",
@@ -91,7 +91,7 @@
       "h2": "Membuka fail notasi lain",
       "paragraphs": [
         "Apabila anda membuka fail MusicXML, MIDI atau ABC, aplikasi menukarnya kepada skornya sendiri dan menunjukkan **Laporan penukaran** tentang semua yang tidak dapat dipindahkan tepat, mengikut bahagian dan bar. Not tidak pernah direka atau dibetulkan.",
-        "Fail `.xml` biasa dibuka dalam aplikasi Kod & Teks dari Utama. Untuk membuka MusicXML yang disimpan sebagai `.xml`, gunakan Fail › Import… dalam aplikasi Muzik & Skor."
+        "Fail `.xml` biasa dibuka dalam aplikasi Kod & Teks dari Laman utama. Untuk membuka MusicXML yang disimpan sebagai `.xml`, gunakan Fail › Import… dalam aplikasi Muzik & skor."
       ]
     },
     {

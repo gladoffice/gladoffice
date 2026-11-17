@@ -52,10 +52,10 @@
   ],
   "sections": [
     {
-      "h2": "De andere manier: Code & tekst",
+      "h2": "De andere manier: Code en tekst",
       "paragraphs": [
-        "Je kunt ook de tekst zelf omzetten. Kies Bestand › Openen met › Code & tekst, daarna Bestand › Opslaan als… en **JSON (.json)**. Code & tekst biedt ook YAML en XML.",
-        "Het resultaat verschilt op kleine punten. Code & tekst schrijft een lege cel als `null` in plaats van die weg te laten en leest `true` en `false` als JSON-booleans. Het vereist komma's als scheidingsteken en leest elke getalachtige cel als getal. Een lange ID van 16 cijfers of meer verliest daardoor de laatste cijfers. Codes met voorloopnullen blijven in beide apps tekst."
+        "Je kunt ook de tekst zelf omzetten. Kies Bestand › Openen met › Code en tekst, daarna Bestand › Opslaan als… en **JSON (.json)**. Code en tekst biedt ook YAML en XML.",
+        "Het resultaat verschilt op kleine punten. Code en tekst schrijft een lege cel als `null` in plaats van die weg te laten en leest `true` en `false` als JSON-booleans. Het vereist komma's als scheidingsteken en leest elke getalachtige cel als getal. Een lange ID van 16 cijfers of meer verliest daardoor de laatste cijfers. Codes met voorloopnullen blijven in beide apps tekst."
       ]
     }
   ],

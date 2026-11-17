@@ -1,9 +1,9 @@
 {
   "title": "Soubor PPTX: co to je, otevření a převod | GladOffice",
-  "description": "PPTX je prezentační formát PowerPoint. Zjisti, co obsahuje, otevři a uprav ho zdarma v prohlížeči a převeď na PDF, video, obrázky nebo HTML.",
+  "description": "PPTX je prezentační formát PowerPoint. Zjistěte, co obsahuje, otevřete a upravte ho zdarma v prohlížeči a převeďte na PDF, video, obrázky nebo HTML.",
   "h1": "PPTX",
   "name": "Prezentace PowerPoint Open XML",
-  "lead": "PPTX je formát prezentací PowerPoint od roku 2007. Většina prezentací, které dostaneš, jsou soubory PPTX.",
+  "lead": "PPTX je formát prezentací PowerPoint od roku 2007. Většina prezentací, které dostanete, jsou soubory PPTX.",
   "facts": [
     {
       "label": "Přípona",
@@ -53,7 +53,7 @@
           "text": "Předlohy snímků, rozložení snímků a motiv s barvami a písmy prezentace."
         },
         {
-          "text": "`ppt/media/` s obrázky, videi a zvuky a poznámky lektora jako vlastní části."
+          "text": "`ppt/media/` s obrázky, videi a zvuky a poznámky řečníka jako vlastní části."
         }
       ]
     },

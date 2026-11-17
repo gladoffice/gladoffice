@@ -61,7 +61,7 @@
   "faq": [
     {
       "q": "Welke codering gebruikt het TXT-bestand?",
-      "a": "UTF-8 zonder bytevolgordemarkering, dat elke taal ondersteunt. Open de TXT in [Code & tekst](apps/text) en kies onder Opslaan met codering een andere codering om daarin op te slaan."
+      "a": "UTF-8 zonder bytevolgordemarkering, dat elke taal ondersteunt. Open de TXT in [Code en tekst](apps/text) en kies onder Opslaan met codering een andere codering om daarin op te slaan."
     }
   ],
   "related": [

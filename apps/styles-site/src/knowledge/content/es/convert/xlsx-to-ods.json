@@ -15,7 +15,7 @@
     },
     {
       "title": "Elige ODS en Guardar como",
-      "text": "Elige Archivo › Guardar como…. En **Tipo**, selecciona Hoja de cálculo OpenDocument (.ods). El cuadro indica que el conversor de documentos escribe este formato."
+      "text": "Elige Archivo › Guardar como…. En **Guardar como tipo**, selecciona Hoja de cálculo OpenDocument (.ods). El cuadro indica que el conversor de documentos escribe este formato."
     },
     {
       "title": "Guarda el archivo",

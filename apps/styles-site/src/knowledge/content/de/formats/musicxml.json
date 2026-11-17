@@ -1,6 +1,6 @@
 {
   "title": "MusicXML-Datei: Bedeutung und Öffnen | GladOffice",
-  "description": "MusicXML tauscht Partituren zwischen Notationsprogrammen aus. Erfahre, was es enthält, öffne es kostenlos im Browser und wandle es in MIDI, PDF oder MP3 um.",
+  "description": "MusicXML tauscht Partituren zwischen Notationsprogrammen aus. Was es enthält: gratis im Browser öffnen und in MIDI, PDF oder MP3 umwandeln.",
   "h1": "MusicXML",
   "name": "MusicXML (Music Extensible Markup Language)",
   "lead": "MusicXML ist das Format, mit dem Notationsprogramme Partituren austauschen. Es beschreibt das Notenbild: Noten, Systeme, Ton- und Taktart, Dynamik, Liedtext und Layout.",
@@ -52,7 +52,7 @@
       "h2": "Wie GladOffice sie liest",
       "paragraphs": [
         "Die App Musik & Noten liest MusicXML 3.x und 4.0 ohne Netzwerkanfrage und wandelt es in ihre eigene Partitur um. Noten, Stimmen, Haltebögen, N-tolen, Vorschläge, Wiederholungen und Volten, Dynamik, Bindebögen, Verzierungen, Pedalzeichen und Liedtext werden übernommen.",
-        "Seitenlayout, Systemumbrüche, Halsrichtungen, Balken, Schriften, Farben und Schlüssel entfallen: Die App setzt die Partitur für Bildschirm und PDF neu. Fingersätze und Glissandi werden entfernt und im Umwandlungsbericht aufgeführt."
+        "Seitenlayout, Systemumbrüche, Halsrichtungen, Balken, Schriften, Farben und Schlüssel entfallen: Die App setzt die Partitur für Bildschirm und PDF neu. Fingersätze und Glissandi werden entfernt und im Konvertierungsbericht aufgeführt."
       ]
     }
   ],
@@ -107,7 +107,7 @@
   "faq": [
     {
       "q": "Meine MusicXML-Datei endet auf .xml. Wie öffne ich sie?",
-      "a": "Von der Startseite aus öffnet eine einfache `.xml` in der App Code & Text. Wähle in der App Musik & Noten Datei › Importieren… und die Datei; der Import akzeptiert `.xml`."
+      "a": "Von der Startseite aus öffnet eine einfache `.xml` in der App Code & Text. Wählen Sie in der App Musik & Noten Datei › Importieren… und die Datei; der Import akzeptiert `.xml`."
     },
     {
       "q": "Sieht die Partitur wie in meinem Notationsprogramm aus?",
@@ -115,7 +115,7 @@
     },
     {
       "q": "Kann ich eine MuseScore-Datei öffnen?",
-      "a": "Noch nicht; das Öffnen von `.mscz`-Dateien ist geplant. Exportiere bis dahin MusicXML aus MuseScore und öffne dieses."
+      "a": "Noch nicht; das Öffnen von `.mscz`-Dateien ist geplant. Exportieren Sie bis dahin MusicXML aus MuseScore und öffnen Sie dieses."
     }
   ],
   "related": [

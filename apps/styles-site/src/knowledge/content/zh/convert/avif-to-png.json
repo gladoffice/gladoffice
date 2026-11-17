@@ -1,6 +1,6 @@
 {
   "title": "免费将AVIF转为PNG并保留透明度 | GladOffice",
-  "description": "在本机将AVIF转换为无损PNG，保留透明背景。免费，无需账号。了解浏览器支持、HDR和其他变化。",
+  "description": "在本机将AVIF转换为无损PNG，保留透明背景。免费，无需注册账号。了解浏览器支持、HDR和其他变化。",
   "h1": "AVIF转PNG",
   "lead": "将AVIF图像转换为保留透明度、几乎随处都能打开的PNG。",
   "app": "image",
@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "打开AVIF文件",
-      "text": "点击本页的**打开图像**，然后选择文件 › 打开…，选取`.avif`文件。透明区域会显示棋盘格。"
+      "text": "点击本页的**打开图片**，然后选择文件 › 打开…，选取`.avif`文件。透明区域会显示棋盘格。"
     },
     {
       "title": "另存为PNG",
-      "text": "选择文件 › 另存为…，在**保存类型**中选择**PNG图像（.png）**，然后选择保存位置。"
+      "text": "选择文件 › 另存为…，在**保存类型**中选择**PNG图片(.png)**，然后选择保存位置。"
     }
   ],
   "kept": [
@@ -44,7 +44,7 @@
     {
       "h2": "浏览器无法打开AVIF时",
       "paragraphs": [
-        "图像App使用浏览器的AVIF解码器。当前Chrome、Edge、Firefox和Safari都内置此解码器，旧浏览器则可能无法打开。GladOffice自带AVIF编码器，因此在任何浏览器中都能保存为AVIF。"
+        "图片应用使用浏览器的AVIF解码器。当前Chrome、Edge、Firefox和Safari都内置此解码器，旧浏览器则可能无法打开。GladOffice自带AVIF编码器，因此在任何浏览器中都能保存为AVIF。"
       ]
     }
   ],

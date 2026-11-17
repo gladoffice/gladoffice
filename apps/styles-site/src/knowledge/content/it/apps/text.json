@@ -49,7 +49,7 @@
     {
       "glyph": "file-down",
       "title": "Da Markdown e HTML a Word, da Markdown a EPUB",
-      "text": "File › Esporta in Word… trasforma Markdown o HTML in un `.docx` con equazioni modificabili e diagrammi come immagini. File › Esporta in EPUB… crea un e-book dallo stesso file."
+      "text": "File › Esporta come Word… trasforma Markdown o HTML in un `.docx` con equazioni modificabili e diagrammi come immagini. File › Esporta come EPUB… crea un e-book dallo stesso file."
     },
     {
       "glyph": "arrow-left-right",
@@ -83,8 +83,8 @@
     },
     {
       "glyph": "sparkles",
-      "title": "L'IA legge e modifica il file",
-      "text": "Dopo aver aggiunto un fornitore di IA, l'assistente legge e modifica il file aperto. Le sue modifiche sono normali modifiche annullabili."
+      "title": "L'AI legge e modifica il file",
+      "text": "Dopo aver aggiunto un fornitore di AI, l'assistente legge e modifica il file aperto. Le sue modifiche sono normali modifiche annullabili."
     }
   ],
   "sections": [

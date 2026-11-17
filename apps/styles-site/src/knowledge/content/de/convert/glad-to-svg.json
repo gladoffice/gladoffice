@@ -1,8 +1,8 @@
 {
   "title": "GladOffice-Design als bearbeitbares SVG exportieren | GladOffice",
-  "description": "Speichere .glad als SVG mit Formen als Pfaden, echtem Text und eingebetteten Schriften. Bei jeder Größe scharf, in Vektorprogrammen bearbeitbar. Ohne Upload.",
+  "description": ".glad als SVG mit Formen als Pfaden, echtem Text und eingebetteten Schriften speichern. Bei jeder Größe scharf, in Vektorprogrammen bearbeitbar. Ohne Upload.",
   "h1": "Ein Design als SVG exportieren",
-  "lead": "Speichere ein Design als SVG, das bei jeder Größe scharf bleibt und in Browsern und Vektoreditoren öffnet. Text bleibt Text.",
+  "lead": "Speichern Sie ein Design als SVG, das bei jeder Größe scharf bleibt und in Browsern und Vektoreditoren öffnet. Text bleibt Text.",
   "app": "design",
   "why": {
     "h2": "Warum ein Design als SVG exportieren",
@@ -11,15 +11,15 @@
   "steps": [
     {
       "title": "Design öffnen",
-      "text": "Klicke hier auf **Design öffnen**, wähle Datei › Öffnen und die Datei und gehe zur gewünschten Seite."
+      "text": "Klicken Sie hier auf **Design öffnen**, wählen Sie Datei › Öffnen… und die Datei und gehen Sie zur gewünschten Seite."
     },
     {
       "title": "SVG wählen",
-      "text": "Klicke auf **Exportieren** und wähle **SVG** (bearbeitbare Vektoren). Stelle Seiten auf **Aktuelle Seite** oder **Alle**."
+      "text": "Klicken Sie auf **Exportieren** und wählen Sie **SVG** (bearbeitbare Vektoren). Stellen Sie Seiten auf **Aktuelle Seite** oder **Alle**."
     },
     {
       "title": "Exportieren",
-      "text": "Klicke auf **Exportieren** und wähle den Speicherort. Eine Seite ergibt eine `.svg`, mehrere ein ZIP mit SVG-Dateien."
+      "text": "Klicken Sie auf **Exportieren** und wählen Sie den Speicherort. Eine Seite ergibt eine `.svg`, mehrere ein ZIP mit SVG-Dateien."
     }
   ],
   "kept": [

@@ -15,7 +15,7 @@
     },
     {
       "title": "Enregistrez en WOFF2",
-      "text": "Choisissez Fichier › Enregistrer sous, sélectionnez **Police web (.woff2)** puis où l’enregistrer. Le module d’écriture WOFF2 ne se charge qu’à ce moment."
+      "text": "Choisissez Fichier › Enregistrer sous…, sélectionnez **Police web (.woff2)** puis où l’enregistrer. Le module d’écriture WOFF2 ne se charge qu’à ce moment."
     }
   ],
   "kept": [

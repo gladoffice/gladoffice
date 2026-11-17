@@ -1,6 +1,6 @@
 {
   "title": "Soubor M4A: co to je, otevření a převod | GladOffice",
-  "description": "M4A je audio MPEG-4, obvykle AAC, používané zařízeními Apple a mnoha telefony. Zjisti, co obsahuje, uprav ho zdarma v prohlížeči a převeď na MP3 či WAV.",
+  "description": "M4A je audio MPEG-4, obvykle AAC, používané zařízeními Apple a mnoha telefony. Zjistěte, co obsahuje, upravte ho zdarma v prohlížeči a převeďte na MP3 či WAV.",
   "h1": "M4A",
   "name": "Audio MPEG-4",
   "lead": "Soubor M4A je soubor MP4 obsahující jen zvuk, nejčastěji komprimovaný AAC. Ukládají ho Apple Music, iTunes a mnoho telefonních záznamníků.",
@@ -51,8 +51,8 @@
     {
       "h2": "Co GladOffice zapisuje jako M4A",
       "paragraphs": [
-        "Aplikace Audio zapisuje AAC-LC při 192 kbit/s, mono nebo stereo, při 44,1 či 48 kHz; jiné frekvence převzorkuje na 48 kHz. Vlastní zapisovač MP4 umístí popis stopy před zvuk, aby přehrávání mohlo začít před načtením celého souboru, a přidá seznam úprav přeskakující počáteční vzorky kodéru.",
-        "Kódování AAC provádí kodér WebCodecs tvého prohlížeče. Firefox nemá kodér AAC, takže M4A nenabízí. Tam, kde nelze M4A zapsat, Uložit převede otevřený M4A na WAV stejného jména a původní soubor zůstane beze změny."
+        "Aplikace Zvuk zapisuje AAC-LC při 192 kbit/s, mono nebo stereo, při 44,1 či 48 kHz; jiné frekvence převzorkuje na 48 kHz. Vlastní zapisovač MP4 umístí popis stopy před zvuk, aby přehrávání mohlo začít před načtením celého souboru, a přidá seznam úprav přeskakující počáteční vzorky kodéru.",
+        "Kódování AAC provádí kodér WebCodecs vašeho prohlížeče. Firefox nemá kodér AAC, takže M4A nenabízí. Tam, kde nelze M4A zapsat, Uložit převede otevřený M4A na WAV stejného jména a původní soubor zůstane beze změny."
       ]
     }
   ],
@@ -107,11 +107,11 @@
   "faq": [
     {
       "q": "Co se stane se souborem M4A v Apple Lossless, když ho uložím?",
-      "a": "Pokud ho prohlížeč otevře a kóduje AAC, Uložit ho zapíše zpět jako AAC, který je ztrátový; pokud AAC kódovat neumí, Uložit vytvoří WAV stejného názvu. Chceš-li zachovat bezeztrátovost, vyber Soubor › Uložit jako a FLAC nebo WAV."
+      "a": "Pokud ho prohlížeč otevře a kóduje AAC, Uložit ho zapíše zpět jako AAC, který je ztrátový; pokud AAC kódovat neumí, Uložit vytvoří WAV stejného názvu. Chcete-li zachovat bezeztrátovost, vyberte Soubor › Uložit jako… a FLAC nebo WAV."
     },
     {
       "q": "Zachovají se obrázek obalu a tagy?",
-      "a": "Po úpravě ne. M4A zapsaný aplikací Audio nemá název, interpreta ani obal. Při uložení beze změn je soubor zachová."
+      "a": "Po úpravě ne. M4A zapsaný aplikací Zvuk nemá název, interpreta ani obal. Při uložení beze změn je soubor zachová."
     }
   ],
   "related": [

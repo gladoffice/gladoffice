@@ -2,7 +2,7 @@
   "title": "Đổi PSD sang PNG miễn phí, không cần Photoshop | GladOffice",
   "description": "Đổi PSD Photoshop sang PNG ngay trên thiết bị, không cần Photoshop. Gộp lớp, mặt nạ, chế độ hòa trộn và giữ độ trong suốt. Miễn phí, không tài khoản.",
   "h1": "Đổi PSD sang PNG",
-  "lead": "Lấy PNG từ tệp Photoshop mà không cần Photoshop. Ứng dụng Ảnh mở PSD cùng các lớp rồi lưu ảnh thành PNG.",
+  "lead": "Lấy PNG từ tệp Photoshop mà không cần Photoshop. Ứng dụng Hình ảnh mở PSD cùng các lớp rồi lưu ảnh thành PNG.",
   "app": "image",
   "why": {
     "h2": "Vì sao nên đổi PSD sang PNG",
@@ -11,15 +11,15 @@
   "steps": [
     {
       "title": "Mở PSD",
-      "text": "Nhấn **Mở Ảnh** trên trang này, rồi chọn Tệp › Mở… và chọn tệp `.psd`. Các lớp xuất hiện trong danh sách lớp cùng tên của chúng."
+      "text": "Nhấn **Mở Hình ảnh** trên trang này, rồi chọn Tệp › Mở… và chọn tệp `.psd`. Các lớp xuất hiện trong danh sách lớp cùng tên của chúng."
     },
     {
       "title": "Chọn nội dung hiển thị",
       "text": "Ẩn các lớp không muốn có trong PNG bằng **Ẩn lớp** trong danh sách lớp. Lớp ẩn được bỏ khỏi ảnh."
     },
     {
-      "title": "Lưu thành PNG",
-      "text": "Chọn Tệp › Lưu thành…, chọn **Ảnh PNG (.png)** dưới **Lưu dưới dạng**, rồi chọn nơi lưu."
+      "title": "Lưu dưới dạng PNG",
+      "text": "Chọn Tệp › Lưu dưới dạng…, chọn **Hình ảnh PNG (.png)** dưới **Loại tệp**, rồi chọn nơi lưu."
     }
   ],
   "kept": [

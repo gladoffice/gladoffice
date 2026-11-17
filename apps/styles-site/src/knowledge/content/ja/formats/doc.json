@@ -41,7 +41,7 @@
     {
       "h2": "GladOfficeによるDOCの読み込み",
       "paragraphs": [
-        "文書アプリはWordファイルをDOCXとして編集します。DOCはWebAssembly向けLibreOfficeの文書変換器をブラウザー内で通し、開く際にDOCX、保存時にDOCへ戻します。そのため保存は`.doc`形式を維持します。",
+        "ドキュメントアプリはWordファイルをDOCXとして編集します。DOCはWebAssembly向けLibreOfficeの文書変換器をブラウザー内で通し、開く際にDOCX、保存時にDOCへ戻します。そのため保存は`.doc`形式を維持します。",
         "変換器は約35MBです。該当形式を初めて開くか保存するときにGladOfficeのサイトから進捗付きでダウンロードし、オフライン用に保持します。完全オフラインインストールには含まれます。"
       ]
     },

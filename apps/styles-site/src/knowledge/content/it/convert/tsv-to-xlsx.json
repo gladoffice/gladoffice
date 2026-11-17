@@ -15,7 +15,7 @@
     },
     {
       "title": "Salva come XLSX",
-      "text": "Scegli File › Salva con nome…. Nell'elenco **Tipo file**, seleziona Cartella di lavoro Excel (.xlsx), poi scegli dove salvare."
+      "text": "Scegli File › Salva con nome…. Nell'elenco **Tipo di file**, seleziona Cartella di lavoro di Excel (.xlsx), poi scegli dove salvare."
     },
     {
       "title": "Continua nella cartella di lavoro",
@@ -50,7 +50,7 @@
   "faq": [
     {
       "q": "E se premo Salva anziché Salva con nome?",
-      "a": "Salva riscrive il `.tsv`. Se il foglio ha formule o formattazione, una finestra offre prima **Salva come .xlsx**, equivalente a Salva con nome."
+      "a": "Salva riscrive il `.tsv`. Se il foglio ha formule o formattazione, una finestra offre prima **Salva in .xlsx**, equivalente a Salva con nome."
     },
     {
       "q": "Il file è separato da tabulazioni ma termina in .txt. Cosa faccio?",

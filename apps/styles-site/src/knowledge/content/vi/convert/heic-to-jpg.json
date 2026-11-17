@@ -6,16 +6,16 @@
   "app": "image",
   "why": {
     "h2": "Vì sao chuyển HEIC?",
-    "text": "Từ iOS 11 năm 2017, iPhone và iPad mặc định lưu ảnh HEIC (Vỏ chứa ảnh hiệu suất cao). Nó lưu ảnh ở dung lượng khoảng một nửa JPG cùng chất lượng. Hạn chế là tương thích: nhiều trang web từ chối tải HEIC, Windows cần phần mở rộng bổ sung để hiện, phần mềm ảnh và văn phòng cũ không nhận dạng."
+    "text": "Từ iOS 11 năm 2017, iPhone và iPad mặc định lưu ảnh dưới dạng HEIC (High Efficiency Image Container). Dung lượng chỉ bằng khoảng một nửa JPG cùng chất lượng. Hạn chế là khả năng tương thích: nhiều trang web từ chối nhận tệp HEIC tải lên, Windows cần phần mở rộng bổ sung để hiển thị, còn phần mềm ảnh và văn phòng cũ không nhận dạng được."
   },
   "steps": [
     {
       "title": "Mở ảnh HEIC",
-      "text": "Bấm **Mở Ảnh** trên trang này, rồi chọn **Tệp › Mở** hoặc thả `.heic` lên trang. Bạn có thể xoay, cắt hoặc chỉnh ảnh trước."
+      "text": "Bấm **Mở Hình ảnh** trên trang này, rồi chọn **Tệp › Mở…** hoặc thả `.heic` lên trang. Bạn có thể xoay, cắt hoặc chỉnh ảnh trước."
     },
     {
-      "title": "Lưu thành JPEG",
-      "text": "Chọn **Tệp › Lưu thành…** rồi chọn **Ảnh JPEG (.jpg)** trong **Lưu dưới dạng**. Hộp **Chất lượng** có thanh trượt 1 đến 100, bắt đầu 90, cùng dung lượng tệp; bấm **OK**. Chỉ **Lưu** ảnh HEIC sẽ ghi PNG nên hãy dùng Lưu thành."
+      "title": "Lưu dưới dạng JPEG",
+      "text": "Chọn **Tệp › Lưu dưới dạng…** rồi chọn **Hình ảnh JPEG (.jpg)** trong **Loại tệp**. Hộp **Chất lượng** có thanh trượt 1 đến 100, bắt đầu 90, cùng dung lượng tệp; bấm **OK**. Chỉ **Lưu** ảnh HEIC sẽ ghi PNG nên hãy dùng Lưu dưới dạng."
     },
     {
       "title": "Chọn nơi lưu",
@@ -30,7 +30,7 @@
       "text": "**Hướng**: phép xoay và lật lưu trong HEIC được áp dụng để ảnh đúng chiều ở mọi nơi."
     },
     {
-      "text": "**Bản gốc**: HEIC giữ nguyên; Lưu thành ghi tệp mới."
+      "text": "**Bản gốc**: HEIC giữ nguyên; Lưu dưới dạng ghi tệp mới."
     }
   ],
   "changes": [

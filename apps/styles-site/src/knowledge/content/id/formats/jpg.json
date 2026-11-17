@@ -35,7 +35,7 @@
       "h2": "Apa itu berkas JPG",
       "paragraphs": [
         "JPEG membagi gambar menjadi blok kecil dan menyimpan warna tiap blok secara ringkas, mempertahankan lebih sedikit detail halus saat kualitas diturunkan. Foto dengan gradasi lembut terkompresi dengan baik. Tepi tajam dan teks menampilkan pinggiran buram yang disebut artefak.",
-        "Setiap kali JPG dibuka, diubah, dan disimpan ulang, sedikit lagi detail hilang. Simpan berkas asli dan gunakan PNG atau PSD untuk salinan kerja jika kamu mengedit berkali-kali."
+        "Setiap kali JPG dibuka, diubah, dan disimpan ulang, sedikit lagi detail hilang. Simpan berkas asli dan gunakan PNG atau PSD untuk salinan kerja jika Anda mengedit berkali-kali."
       ]
     },
     {
@@ -58,7 +58,7 @@
     {
       "h2": "Cara aplikasi Gambar menangani JPG",
       "paragraphs": [
-        "Aplikasi Gambar membuka JPG dengan decoder browser. Berkas › Simpan Sebagai JPEG meminta kualitas dari 1 hingga 100 dan menampilkan ukuran hasil berkas; nilai awalnya 90. Simpan biasa mempertahankan kualitas terakhir yang kamu pilih untuk JPG itu, atau 92 jika belum memilih. JPEG tidak mendukung transparansi, sehingga area transparan disimpan dengan latar putih.",
+        "Aplikasi Gambar membuka JPG dengan decoder browser. File › Simpan Sebagai… JPEG meminta kualitas dari 1 hingga 100 dan menampilkan ukuran hasil berkas; nilai awalnya 90. Simpan biasa mempertahankan kualitas terakhir yang Anda pilih untuk JPG itu, atau 92 jika belum memilih. JPEG tidak mendukung transparansi, sehingga area transparan disimpan dengan latar putih.",
         "Saat menyimpan gambar yang diubah, hanya piksel yang ditulis: data EXIF seperti tanggal, kamera, dan lokasi dihapus. Jika gambar tidak diubah, Simpan mempertahankan berkas asli."
       ]
     }
@@ -66,7 +66,7 @@
   "apps": [
     {
       "app": "image",
-      "text": "Membuka dan mengedit JPG dengan lapisan, lalu menyimpan pada kualitas pilihanmu. Menyimpan JPG sebagai PNG, WebP, AVIF, TIFF, PSD, GIF, TGA, BMP, atau ICO."
+      "text": "Membuka dan mengedit JPG dengan lapisan, lalu menyimpan pada kualitas pilihan Anda. Menyimpan JPG sebagai PNG, WebP, AVIF, TIFF, PSD, GIF, TGA, BMP, atau ICO."
     }
   ],
   "compare": {

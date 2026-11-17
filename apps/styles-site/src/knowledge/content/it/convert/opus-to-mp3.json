@@ -15,11 +15,11 @@
     },
     {
       "title": "Modificalo se vuoi",
-      "text": "Elimina le pause con Effetti › Rimuovi silenzio oppure rendi il parlato più chiaro con Effetti › Riduzione rumore."
+      "text": "Elimina le pause con Effetti › Rimuovi silenzio oppure rendi il parlato più chiaro con Effetti › Riduzione del rumore."
     },
     {
       "title": "Salva come MP3",
-      "text": "Scegli File › Salva con nome, seleziona **Audio MP3 (.mp3)** in Tipo file e salva."
+      "text": "Scegli File › Salva con nome, seleziona **Audio MP3 (.mp3)** in Tipo di file e salva."
     }
   ],
   "kept": [
@@ -51,7 +51,7 @@
     {
       "h2": "Se il file non si apre",
       "paragraphs": [
-        "L'app Audio decodifica Opus con il browser. Se il tuo non riesce, la scheda dice \"Questo browser non può decodificare\" con il nome del file; prova un altro browser attuale. Un `.opus` è un file Ogg, quindi vale lo stesso per un `.ogg` con Opus all'interno."
+        "L'app Audio decodifica Opus con il browser. Se il tuo non riesce, la scheda dice \"Questo browser non riesce a decodificare\" con il nome del file; prova un altro browser attuale. Un `.opus` è un file Ogg, quindi vale lo stesso per un `.ogg` con Opus all'interno."
       ]
     }
   ],

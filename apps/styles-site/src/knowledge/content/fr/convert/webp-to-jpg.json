@@ -1,6 +1,6 @@
 {
   "title": "Convertir WebP en JPG gratuit, sans envoi | GladOffice",
-  "description": "Transformez les WebP enregistrés sur des sites en JPG lisibles par tous les programmes. Gratuit, sur votre appareil, sans compte. Transparence et qualité.",
+  "description": "Convertissez les WebP de sites web en JPG lisibles partout. Gratuit sur votre appareil, sans compte. Transparence, animation et qualité expliquées.",
   "h1": "Convertir WebP en JPG",
   "lead": "Les images enregistrées depuis des sites sont souvent en WebP. Convertissez-les en JPG pour les programmes et formulaires d’envoi qui n’acceptent pas WebP.",
   "app": "image",
@@ -15,7 +15,7 @@
     },
     {
       "title": "Enregistrez en JPEG",
-      "text": "Choisissez Fichier › Enregistrer sous… puis **Image JPEG (.jpg)** dans **Type**. La boîte de dialogue **Qualité** affiche un curseur de 1 à 100, réglé sur 90, et la taille du fichier obtenu. Appuyez sur **OK**, puis choisissez où l’enregistrer."
+      "text": "Choisissez Fichier › Enregistrer sous… puis **Image JPEG (.jpg)** dans **Type de fichier**. La boîte de dialogue **Qualité** affiche un curseur de 1 à 100, réglé sur 90, et la taille du fichier obtenu. Appuyez sur **OK**, puis choisissez où l’enregistrer."
     }
   ],
   "kept": [

@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Buka VCF anda",
-      "text": "Tekan **Buka Kalendar & Kenalan** pada halaman ini, kemudian pilih fail `.vcf` yang dieksport daripada telefon atau program kenalan."
+      "text": "Tekan **Buka Kalendar & kenalan** pada halaman ini, kemudian pilih fail `.vcf` yang dieksport daripada telefon atau program kenalan."
     },
     {
       "title": "Simpan sebagai XLSX",
-      "text": "Pilih Fail › Simpan Sebagai, pilih **Buku Kerja Excel (.xlsx)** dan pilih tempat simpanan."
+      "text": "Pilih Fail › Simpan Sebagai…, pilih **Buku Kerja Excel (.xlsx)** dan pilih tempat simpanan."
     }
   ],
   "kept": [

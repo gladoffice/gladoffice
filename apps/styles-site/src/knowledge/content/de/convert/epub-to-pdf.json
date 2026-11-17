@@ -1,8 +1,8 @@
 {
   "title": "EPUB kostenlos in PDF umwandeln, ohne Upload | GladOffice",
-  "description": "Wandle EPUB auf deinem Gerät in PDF um: A5-Seiten, auswählbarer Text, jedes Kapitel auf neuer Seite. Kostenlos, ohne Upload und Konto, auch offline.",
+  "description": "Wandeln Sie EPUB lokal in PDF um: A5-Seiten, auswählbarer Text, jedes Kapitel auf neuer Seite. Kostenlos, ohne Upload und Konto, auch offline.",
   "h1": "EPUB in PDF umwandeln",
-  "lead": "Wandle EPUB in ein PDF mit festen A5-Seiten um, die überall gleich aussehen und gedruckt werden. Text bleibt auswählbar und durchsuchbar.",
+  "lead": "Wandeln Sie EPUB in ein PDF mit festen A5-Seiten um, die überall gleich aussehen und gedruckt werden. Text bleibt auswählbar und durchsuchbar.",
   "app": "ebook",
   "why": {
     "h2": "Warum EPUB in PDF umwandeln",
@@ -11,15 +11,15 @@
   "steps": [
     {
       "title": "EPUB auswählen",
-      "text": "Klicke hier auf **E-Book öffnen** und wähle die `.epub`-Datei aus, oder ziehe sie auf das GladOffice-Fenster."
+      "text": "Klicken Sie hier auf **E-Book öffnen** und wählen Sie die `.epub`-Datei aus, oder ziehen Sie sie auf das GladOffice-Fenster."
     },
     {
       "title": "Als PDF speichern",
-      "text": "Wähle Datei › Speichern unter und **PDF-Dokument (.pdf)**. Die Seiten werden nacheinander berechnet; ein langes Buch braucht etwas Zeit."
+      "text": "Wählen Sie Datei › Speichern unter… und **PDF-Dokument (.pdf)**. Die Seiten werden nacheinander berechnet; ein langes Buch braucht etwas Zeit."
     },
     {
       "title": "Speicherort wählen",
-      "text": "Speichere die PDF-Datei."
+      "text": "Speichern Sie die PDF-Datei."
     }
   ],
   "kept": [

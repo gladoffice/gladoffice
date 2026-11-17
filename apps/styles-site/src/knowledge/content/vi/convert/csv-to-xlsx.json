@@ -14,8 +14,8 @@
       "text": "Bấm **Mở Bảng tính** trên trang này, rồi chọn Tệp › Mở… hoặc thả `.csv` vào cửa sổ. Dấu phân tách và bộ ký tự được tự nhận diện."
     },
     {
-      "title": "Chọn Lưu thành",
-      "text": "Chọn Tệp › Lưu thành…. Trong **Lưu dưới dạng**, chọn Sổ làm việc Excel (.xlsx)."
+      "title": "Chọn Lưu dưới dạng",
+      "text": "Chọn Tệp › Lưu dưới dạng…. Trong **Loại tệp**, chọn Sổ làm việc Excel (.xlsx)."
     },
     {
       "title": "Lưu sổ làm việc",
@@ -54,7 +54,7 @@
     {
       "h2": "Khi lưu CSV đã có thêm nội dung",
       "paragraphs": [
-        "Nếu sửa `.csv` rồi bấm Lưu, ứng dụng ghi lại CSV. Khi trang tính có công thức, định dạng hoặc trang tính khác, hộp hỏi trước: **Lưu thành CSV** chỉ giữ giá trị, **Lưu thành .xlsx** lưu sổ làm việc và mở lại thẻ trên đó.",
+        "Nếu sửa `.csv` rồi bấm Lưu, ứng dụng ghi lại CSV. Khi trang tính có công thức, định dạng hoặc trang tính khác, hộp hỏi trước: **Lưu dưới dạng CSV** chỉ giữ giá trị, **Lưu dưới dạng .xlsx** lưu sổ làm việc và mở lại thẻ trên đó.",
         "Nếu luôn muốn CSV, chọn **Không hỏi lại** trong hộp đó."
       ]
     }

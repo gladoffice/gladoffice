@@ -1,6 +1,6 @@
 {
   "title": "Ubah GIF ke PDF gratis di browser, tanpa unggahan | GladOffice",
-  "description": "Masukkan gambar, grafik, dan pindai lama GIF ke PDF di perangkatmu. Satu halaman per GIF; GIF animasi jadi halaman diam. Gratis, tanpa unggahan atau akun.",
+  "description": "Masukkan gambar, grafik, dan pindai lama GIF ke PDF di perangkat Anda. Satu halaman per GIF; GIF animasi jadi halaman diam. Gratis, tanpa unggahan atau akun.",
   "h1": "Ubah GIF ke PDF",
   "lead": "Jadikan berkas GIF, seperti grafik sederhana, logo, atau halaman pindai lama, sebagai PDF.",
   "app": "pdf",
@@ -10,16 +10,16 @@
   },
   "steps": [
     {
-      "title": "Buka Gabungkan berkas",
-      "text": "Tekan **Buka PDF** di halaman ini, lalu pilih Beranda › Gabungkan berkas. Dialog Gabungkan berkas menjadi PDF terbuka. Hapus PDF yang sedang terbuka dari daftar jika tidak diinginkan."
+      "title": "Buka Gabung file",
+      "text": "Tekan **Buka PDF** di halaman ini, lalu pilih Beranda › Gabung file. Dialog Gabungkan file menjadi PDF terbuka. Hapus PDF yang sedang terbuka dari daftar jika tidak diinginkan."
     },
     {
-      "title": "Tambahkan berkas GIF",
-      "text": "Tekan **Tambahkan berkas…** atau jatuhkan berkas `.gif` ke dialog, lalu atur urutannya."
+      "title": "Tambah file GIF",
+      "text": "Tekan **Tambah file…** atau jatuhkan berkas `.gif` ke dialog, lalu atur urutannya."
     },
     {
       "title": "Buat dan simpan",
-      "text": "Pilih ukuran halaman pada Gambar, tekan **Buat PDF**, lalu pilih Berkas › Simpan di tab baru."
+      "text": "Pilih ukuran halaman pada Gambar, tekan **Buat PDF**, lalu pilih File › Simpan di tab baru."
     }
   ],
   "kept": [
@@ -47,7 +47,7 @@
   "faq": [
     {
       "q": "Bisakah setiap bingkai GIF menjadi halaman tersendiri?",
-      "a": "Tidak dalam satu langkah: hanya bingkai pertama yang masuk ke PDF. [Aplikasi Gambar](apps/image) membuka setiap bingkai GIF animasi sebagai lapisan, dan Berkas › Ekspor bingkai… menyimpannya sebagai PNG dalam ZIP. Ekstrak ZIP, lalu tambahkan PNG itu ke PDF."
+      "a": "Tidak dalam satu langkah: hanya bingkai pertama yang masuk ke PDF. [Aplikasi Gambar](apps/image) membuka setiap bingkai GIF animasi sebagai lapisan, dan File › Ekspor lapisan sebagai gambar… menyimpannya sebagai PNG dalam ZIP. Ekstrak ZIP, lalu tambahkan PNG itu ke PDF."
     },
     {
       "q": "Bisakah saya menambahkan GIF ke PDF yang sudah ada?",

@@ -15,7 +15,7 @@
     },
     {
       "title": "Guarda como YAML",
-      "text": "Elige Archivo › Guardar como… y luego **YAML (.yaml)** en la lista Tipo."
+      "text": "Elige Archivo › Guardar como… y luego **YAML (.yaml)** en la lista Guardar como tipo."
     },
     {
       "title": "Elige dónde guardar",
@@ -61,7 +61,7 @@
   "faq": [
     {
       "q": "¿Qué ocurre si el XML no está bien formado?",
-      "a": "No se escribe nada. La línea de estado muestra `No se ha guardado como YAML:` junto con el mensaje del analizador del navegador, que indica la línea y la columna."
+      "a": "No se escribe nada. La línea de estado muestra `No se guardó como YAML:` junto con el mensaje del analizador del navegador, que indica la línea y la columna."
     },
     {
       "q": "¿Se conservan los espacios de nombres?",

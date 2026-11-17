@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Otwórz prezentację",
-      "text": "Naciśnij **Otwórz Prezentację** na tej stronie, a następnie wybierz Plik › Otwórz i wskaż prezentację."
+      "text": "Naciśnij **Otwórz Prezentację** na tej stronie, a następnie wybierz Plik › Otwórz… i wskaż prezentację."
     },
     {
       "title": "Wybierz HTML",
@@ -38,7 +38,7 @@
   ],
   "changes": [
     {
-      "text": "Płynna zmiana poza własnym pokazem edytora jest odtwarzana jako zanikanie."
+      "text": "Przekształcanie poza własnym pokazem edytora jest odtwarzana jako zanikanie."
     },
     {
       "text": "Strona pokazuje jeden slajd naraz na czarnym tle, przeskalowany do okna, z cienkim paskiem postępu."

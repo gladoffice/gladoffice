@@ -10,8 +10,8 @@
   },
   "steps": [
     {
-      "title": "Abra Combinar arquivos",
-      "text": "Pressione **Abrir PDF** nesta página e escolha Página inicial › Combinar arquivos. A caixa de diálogo Combinar arquivos em um PDF abre. Se já houver um PDF aberto, ele será a primeira linha; pressione o botão Remover dele se não quiser incluí-lo."
+      "title": "Abra a ferramenta Combinar",
+      "text": "Pressione **Abrir PDF** nesta página e escolha Página Inicial › Combinar. A caixa de diálogo Combinar arquivos em um PDF é aberta. Se já houver um PDF aberto, ele será a primeira linha; pressione o botão Remover dele se não quiser incluí-lo."
     },
     {
       "title": "Adicione suas fotos",
@@ -52,7 +52,7 @@
     {
       "h2": "Outras formas de adicionar fotos",
       "paragraphs": [
-        "Na página inicial do GladOffice, arraste as fotos para o cartão **PDF** para abrir um novo PDF criado a partir delas em uma etapa, com as opções padrão (cada página no tamanho da foto).",
+        "No Início do GladOffice, arraste as fotos para o cartão **PDF** para abrir um novo PDF criado a partir delas em uma etapa, com as opções padrão (cada página no tamanho da foto).",
         "Para adicionar fotos a um PDF existente, abra-o e escolha Páginas › Inserir. Você escolhe onde entram as novas páginas: no início, no fim ou antes ou depois de uma página."
       ]
     }

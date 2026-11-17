@@ -1,8 +1,8 @@
 {
   "title": "JPG do PDF zdarma, bez ztráty kvality a nahrávání | GladOffice",
-  "description": "Spoj fotografie JPG do jednoho PDF na svém zařízení. Beze změn, jedna na stránku podle rozměrů obrázku nebo na A4 či Letter. Zdarma, bez nahrávání.",
+  "description": "Spojte fotografie JPG do jednoho PDF na svém zařízení. Beze změn, jedna na stránku podle rozměrů obrázku nebo na A4 či Letter. Zdarma, bez nahrávání.",
   "h1": "Převod JPG na PDF",
-  "lead": "Vlož jednu nebo více fotografií JPG do jediného PDF, jednu na stránku. Fotografie se znovu nekomprimují.",
+  "lead": "Vložte jednu nebo více fotografií JPG do jediného PDF, jednu na stránku. Fotografie se znovu nekomprimují.",
   "app": "pdf",
   "why": {
     "h2": "Proč převádět JPG na PDF",
@@ -10,20 +10,20 @@
   },
   "steps": [
     {
-      "title": "Otevři Sloučit soubory",
-      "text": "Na této stránce stiskni **Otevřít PDF** a zvol Domů › Sloučit soubory. Otevře se dialog Sloučit soubory do PDF. Pokud už máš otevřené PDF, je v prvním řádku; pokud ho nechceš zahrnout, stiskni u něj Odstranit."
+      "title": "Otevřete Sloučit soubory",
+      "text": "Na této stránce stiskněte **Otevřít PDF** a zvolte Domů › Sloučit soubory. Otevře se dialog Sloučit soubory do PDF. Pokud už máte otevřené PDF, je v prvním řádku; pokud ho nechcete zahrnout, stiskněte u něj tlačítko Odebrat."
     },
     {
-      "title": "Přidej fotografie",
-      "text": "Stiskni **Přidat soubory…** nebo do dialogu přetáhni soubory `.jpg`. Řádky přetáhni do požadovaného pořadí nebo použij Alt+Up a Alt+Down."
+      "title": "Přidejte fotografie",
+      "text": "Stiskněte **Přidat soubory…** nebo do dialogu přetáhněte soubory `.jpg`. Řádky přetáhněte do požadovaného pořadí nebo použijte Alt+Up a Alt+Down."
     },
     {
-      "title": "Zvol velikost stránky",
-      "text": "V části Obrázky vyber **Přizpůsobit obrázku**, **A4** nebo **Letter**. U A4 a Letter můžeš nastavit okraj v milimetrech."
+      "title": "Zvolte velikost stránky",
+      "text": "V části Obrázky vyberte **Přizpůsobit obrázku**, **A4** nebo **Letter**. U A4 a Letter můžete nastavit okraj v milimetrech."
     },
     {
-      "title": "Vytvoř a ulož",
-      "text": "Stiskni **Vytvořit PDF**. Nové PDF se otevře na nové kartě; ulož je přes Soubor › Uložit."
+      "title": "Vytvořte a uložte",
+      "text": "Stiskněte **Vytvořit PDF**. Nové PDF se otevře na nové kartě; uložte je přes Soubor › Uložit."
     }
   ],
   "kept": [
@@ -45,15 +45,15 @@
       "text": "Při volbě **A4** nebo **Letter** se fotografie zmenší či zvětší tak, aby se vešla dovnitř okrajů, a vystředí se. Fotografie širší než vyšší dostane stránku na šířku."
     },
     {
-      "text": "PDF neobsahuje text, pouze obrázky. Spusť na něm Převést › Rozpoznat text, aby bylo možné vyfotografované dokumenty prohledávat."
+      "text": "PDF neobsahuje text, pouze obrázky. Spusťte na něm Převod › Rozpoznat text, aby bylo možné vyfotografované dokumenty prohledávat."
     }
   ],
   "sections": [
     {
       "h2": "Další způsoby přidání fotografií",
       "paragraphs": [
-        "Na úvodní stránce GladOffice přetáhni fotografie na kartu **PDF**. V jediném kroku se otevře nové PDF vytvořené z nich s výchozími možnostmi (každá stránka má velikost své fotografie).",
-        "Chceš-li přidat fotografie do existujícího PDF, otevři ho a zvol Stránky › Vložit. Vybereš, kam nové stránky patří: na začátek, na konec nebo před či za určitou stránku."
+        "Na úvodní stránce GladOffice přetáhněte fotografie na kartu **PDF**. V jediném kroku se otevře nové PDF vytvořené z nich s výchozími možnostmi (každá stránka má velikost své fotografie).",
+        "Chcete-li přidat fotografie do existujícího PDF, otevřete ho a zvolte Stránky › Vložit. Vyberete, kam nové stránky patří: na začátek, na konec nebo před či za určitou stránku."
       ]
     }
   ],

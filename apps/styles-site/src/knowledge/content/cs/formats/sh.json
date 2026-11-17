@@ -1,6 +1,6 @@
 {
   "title": "Soubor SH: co je shellový skript a jak ho číst | GladOffice",
-  "description": "Soubor .sh je shellový skript příkazů pro Linux či macOS. Čti a upravuj ho v prohlížeči bez spouštění a při uložení zachovej unixové konce řádků.",
+  "description": "Soubor .sh je shellový skript příkazů pro Linux či macOS. Čtěte a upravujte ho v prohlížeči bez spouštění a při uložení zachovejte unixové konce řádků.",
   "h1": "SH",
   "name": "Shellový skript",
   "lead": "Soubor `.sh` je seznam příkazů pro unixový shell jako Bash nebo Zsh. Jeho spuštění provede tyto příkazy na počítači.",
@@ -27,7 +27,7 @@
       "h2": "Co je shellový skript",
       "paragraphs": [
         "První řádek, nazývaný shebang, určuje program spouštějící skript, například `/bin/bash`. Další řádky jsou příkazy, proměnné, podmínky a cykly; `#` začíná komentář.",
-        "Instalační pokyny často žádají spuštění skriptu, někdy přímo z webové adresy. Skript může s tvými oprávněními instalovat software, měnit nastavení či mazat soubory, proto ho před spuštěním přečti."
+        "Instalační pokyny často žádají spuštění skriptu, někdy přímo z webové adresy. Skript může s vašimi oprávněními instalovat software, měnit nastavení či mazat soubory, proto ho před spuštěním přečtěte."
       ]
     },
     {
@@ -40,7 +40,7 @@
           "text": "Zachovává konce řádků LF. Skript uložený s konci řádků Windows CRLF často selže s `bad interpreter` nebo `\\r: command not found`; přepínač konců řádků ve stavovém řádku ho převede na LF."
         },
         {
-          "text": "Najít a nahradit s regulárními výrazy a Přejít na řádek ti pomohou zjistit, co dlouhý skript dělá."
+          "text": "Najít a nahradit s regulárními výrazy a Přejít na řádek vám pomohou zjistit, co dlouhý skript dělá."
         }
       ]
     }

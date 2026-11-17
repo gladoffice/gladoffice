@@ -1,8 +1,8 @@
 {
   "title": "Konversi WAV ke M4A (AAC) gratis tanpa unggah | GladOffice",
-  "description": "Konversi WAV ke M4A dengan AAC 192 kbit/s di perangkatmu, pada browser yang mengenkode AAC. Gratis, tanpa unggah atau akun. Pelajari hasil dan perubahan.",
+  "description": "Konversi WAV ke M4A dengan AAC 192 kbit/s di perangkat Anda, pada browser yang mengenkode AAC. Gratis, tanpa unggah atau akun. Pelajari hasil dan perubahan.",
   "h1": "Konversi WAV ke M4A",
-  "lead": "Kompresi WAV menjadi berkas AAC kecil dalam kontainer M4A, format Apple Music dan banyak ponsel. Browser kamu melakukan pengodeannya.",
+  "lead": "Kompresi WAV menjadi berkas AAC kecil dalam kontainer M4A, format Apple Music dan banyak ponsel. Browser Anda melakukan pengodeannya.",
   "app": "audio",
   "why": {
     "h2": "Alasan mengonversi WAV ke M4A",
@@ -10,12 +10,12 @@
   },
   "steps": [
     {
-      "title": "Buka berkas WAV kamu",
-      "text": "Tekan **Buka Audio** di halaman ini, lalu pilih Berkas › Buka… dan pilih berkas `.wav`."
+      "title": "Buka berkas WAV Anda",
+      "text": "Tekan **Buka Audio** di halaman ini, lalu pilih File › Buka… dan pilih berkas `.wav`."
     },
     {
       "title": "Simpan sebagai M4A",
-      "text": "Pilih Berkas › Simpan Sebagai, pilih **Audio M4A, AAC (.m4a)** pada Simpan sebagai tipe, lalu simpan. Jika M4A tidak ada dalam daftar, browser kamu tidak dapat mengenkode AAC."
+      "text": "Pilih File › Simpan Sebagai…, pilih **Audio M4A, AAC (.m4a)** pada Simpan sebagai jenis, lalu simpan. Jika M4A tidak ada dalam daftar, browser Anda tidak dapat mengenkode AAC."
     }
   ],
   "kept": [
@@ -47,7 +47,7 @@
     {
       "h2": "Browser yang dapat menyimpan M4A",
       "paragraphs": [
-        "Aplikasi Audio meminta AAC dari encoder WebCodecs browser kamu dan menulis kontainer M4A sendiri, dengan deskripsi trek sebelum suara agar pemutaran langsung dimulai. Firefox tidak memiliki encoder AAC dan tidak menawarkan M4A. Jika M4A tidak tersedia, MP3 adalah pilihan terdekat."
+        "Aplikasi Audio meminta AAC dari encoder WebCodecs browser Anda dan menulis kontainer M4A sendiri, dengan deskripsi trek sebelum suara agar pemutaran langsung dimulai. Firefox tidak memiliki encoder AAC dan tidak menawarkan M4A. Jika M4A tidak tersedia, MP3 adalah pilihan terdekat."
       ]
     }
   ],

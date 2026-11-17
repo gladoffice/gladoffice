@@ -19,7 +19,7 @@
     },
     {
       "title": "Salve como WOFF2",
-      "text": "Escolha Arquivo › Salvar como, selecione **Fonte web (.woff2)** e escolha onde salvar. O novo arquivo recebe o nome da fonte com `.woff2`; a aba continua no seu TTF."
+      "text": "Escolha Arquivo › Salvar Como…, selecione **Fonte da Web (.woff2)** e escolha onde salvar. O novo arquivo recebe o nome da fonte com `.woff2`; a aba continua no seu TTF."
     }
   ],
   "kept": [

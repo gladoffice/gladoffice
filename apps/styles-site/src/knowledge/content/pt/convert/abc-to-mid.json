@@ -53,7 +53,7 @@
       "text": "Uma voz sem `%%MIDI program` toca como programa 0, piano de cauda acústico, como nos players ABC."
     },
     {
-      "text": "Ornamentos de rolo (`~`), marcações de arco e dedilhados são descartados e listados no relatório."
+      "text": "Ornamentos do tipo roll (`~`), marcações de arco e dedilhados são descartados e listados no relatório."
     },
     {
       "text": "Uma voz de percussão que mistura vários instrumentos assume o primeiro deles, e o MIDI grava todos os golpes na tecla desse instrumento. O relatório identifica essas vozes."

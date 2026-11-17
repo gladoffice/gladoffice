@@ -50,14 +50,14 @@
           "text": "Fail › Eksport sebagai Word… menukar tataletak halaman kepada `.docx`: tajuk, perenggan, senarai dan jadual menjadi kandungan Word, dan perkara yang tidak dapat diwakili oleh Word, seperti kecerunan, menjadi imej."
         },
         {
-          "text": "Fail › Cetak mencetak halaman yang dirender, dan dialog cetak pelayar anda boleh menyimpannya sebagai PDF."
+          "text": "Fail › Cetak… mencetak halaman yang dirender, dan dialog cetak pelayar anda boleh menyimpannya sebagai PDF."
         }
       ]
     },
     {
       "h2": "Cara lain GladOffice menggunakan HTML",
       "paragraphs": [
-        "[Aplikasi Dokumen](apps/doc) membuka fail HTML melalui Fail › Buka dengan › Dokumen. Ia mengekalkan struktur halaman (tajuk, perenggan, senarai, jadual dan imej terbenam) serta mengetepikan gaya dan skrip; menyimpan menulis halaman HTML ringkas. [Aplikasi PDF](apps/pdf) menambah fail HTML kepada PDF, disusun pada halaman tanpa menjalankan skrip. Aplikasi [Laman Web & Aplikasi](apps/site) mengeksport reka bentuk anda sebagai laman web HTML."
+        "[Aplikasi Dokumen](apps/doc) membuka fail HTML melalui Fail › Buka dengan › Dokumen. Ia mengekalkan struktur halaman (tajuk, perenggan, senarai, jadual dan imej terbenam) serta mengetepikan gaya dan skrip; menyimpan menulis halaman HTML ringkas. [Aplikasi PDF](apps/pdf) menambah fail HTML kepada PDF, disusun pada halaman tanpa menjalankan skrip. Aplikasi [Laman Web & Apl](apps/site) mengeksport reka bentuk anda sebagai laman web HTML."
       ]
     }
   ],

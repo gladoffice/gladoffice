@@ -15,7 +15,7 @@
     },
     {
       "title": "Salva come Testo OpenDocument",
-      "text": "Scegli File › Salva con nome…. In **Tipo file**, seleziona Testo OpenDocument (.odt). La finestra indica che questo formato viene scritto dal convertitore di documenti."
+      "text": "Scegli File › Salva con nome…. In **Tipo di file**, seleziona Testo OpenDocument (.odt). La finestra indica che questo formato viene scritto dal convertitore di documenti."
     },
     {
       "title": "Scegli dove salvare",
@@ -44,7 +44,7 @@
       "text": "Le macro di un DOCM non vengono scritte nell'ODT."
     },
     {
-      "text": "La cronologia Annulla e la conversazione IA della scheda terminano con Salva con nome, perché la scheda riapre il nuovo file."
+      "text": "La cronologia Annulla e la conversazione AI della scheda terminano con Salva con nome, perché la scheda riapre il nuovo file."
     }
   ],
   "sections": [

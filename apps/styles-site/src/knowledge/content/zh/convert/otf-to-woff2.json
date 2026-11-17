@@ -1,6 +1,6 @@
 {
   "title": "免费将OTF转为WOFF2，保留CFF轮廓 | GladOffice",
-  "description": "在浏览器中将OpenType OTF字体转换为WOFF2网页字体。原样保留CFF轮廓、特性和可变轴。免费，无需上传或账号。",
+  "description": "在浏览器中将OpenType OTF字体转换为WOFF2网页字体。原样保留CFF轮廓、特性和可变轴。免费，无需上传或注册账号。",
   "h1": "OTF转WOFF2",
   "lead": "将使用PostScript（CFF）轮廓的OpenType字体制作成网页字体。轮廓原样写入WOFF2。",
   "app": "font",
@@ -15,7 +15,7 @@
     },
     {
       "title": "另存为WOFF2",
-      "text": "选择文件 › 另存为，然后选择**网页字体（.woff2）**。选择保存位置，选项卡仍停留在OTF上。"
+      "text": "选择文件 › 另存为，然后选择**网页字体(.woff2)**。选择保存位置，选项卡仍停留在OTF上。"
     }
   ],
   "kept": [
@@ -29,7 +29,7 @@
       "text": "字体类型：WOFF2标明其包含OpenType CFF字体，解码后恢复为OTF。"
     },
     {
-      "text": "名称、版本和许可证文本。"
+      "text": "名称、版本和许可协议文本。"
     }
   ],
   "changes": [

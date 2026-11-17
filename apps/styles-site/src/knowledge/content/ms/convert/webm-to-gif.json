@@ -19,11 +19,11 @@
     },
     {
       "title": "Tandakan bahagian",
-      "text": "Tekan **Tetapkan mula** dan **Tetapkan akhir** pada batas saat yang dikehendaki dalam GIF."
+      "text": "Tekan **Tetapkan permulaan** dan **Tetapkan pengakhiran** pada batas saat yang dikehendaki dalam GIF."
     },
     {
       "title": "Simpan sebagai GIF",
-      "text": "Pilih Fail › Simpan Sebagai, pilih **GIF Beranimasi (.gif)** di bawah Simpan sebagai jenis, kemudian pilih tempat simpanan."
+      "text": "Pilih Fail › Simpan Sebagai…, pilih **GIF Animasi (.gif)** di bawah Simpan sebagai jenis, kemudian pilih tempat simpanan."
     }
   ],
   "kept": [

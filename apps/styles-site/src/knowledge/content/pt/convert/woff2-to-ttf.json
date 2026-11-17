@@ -15,7 +15,7 @@
     },
     {
       "title": "Salve como TTF",
-      "text": "Escolha Arquivo › Salvar como e selecione **Fonte TrueType (.ttf)**. Se a fonte tiver contornos CFF, a opção será **Fonte OpenType (.otf)**."
+      "text": "Escolha Arquivo › Salvar Como… e selecione **Fonte TrueType (.ttf)**. Se a fonte tiver contornos CFF, a opção será **Fonte OpenType (.otf)**."
     },
     {
       "title": "Instale a fonte",

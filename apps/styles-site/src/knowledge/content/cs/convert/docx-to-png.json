@@ -1,8 +1,8 @@
 {
   "title": "Word DOCX na PNG zdarma, obrázek pro každou stránku | GladOffice",
-  "description": "Ulož každou stránku Word jako ostrý PNG při 192 dpi v prohlížeči. Jedna stránka vytvoří PNG, více stránek ZIP. Bez nahrávání.",
+  "description": "Uložte každou stránku Word jako ostrý PNG při 192 dpi v prohlížeči. Jedna stránka vytvoří PNG, více stránek ZIP. Bez nahrávání.",
   "h1": "Převod DOCX na PNG",
-  "lead": "Převeď každou stránku Word na obrázek PNG pro prezentace, weby, chat či náhled.",
+  "lead": "Převeďte každou stránku Word na obrázek PNG pro prezentace, weby, chat či náhled.",
   "app": "doc",
   "why": {
     "h2": "Proč převádět DOCX na PNG",
@@ -10,16 +10,16 @@
   },
   "steps": [
     {
-      "title": "Otevři DOCX",
-      "text": "Stiskni **Otevřít Dokument** na této stránce a otevři `.docx` přes Soubor › Otevřít… nebo přetažením do okna."
+      "title": "Otevřete DOCX",
+      "text": "Stiskněte **Otevřít Dokument** na této stránce a otevřete `.docx` přes Soubor › Otevřít… nebo přetažením do okna."
     },
     {
-      "title": "Exportuj stránky",
-      "text": "Zvol Soubor › Exportovat stránky jako obrázky…. Aplikace stránky rozvrhne a každou vykreslí."
+      "title": "Exportujte stránky",
+      "text": "Zvolte Soubor › Exportovat stránky jako obrázky…. Aplikace stránky rozvrhne a každou vykreslí."
     },
     {
-      "title": "Ulož výsledek",
-      "text": "Vyber místo uložení. Jednostránkový dokument vytvoří jeden `.png`; delší vytvoří ZIP nazvaný `<document>-pages.zip`."
+      "title": "Uložte výsledek",
+      "text": "Vyberte místo uložení. Jednostránkový dokument vytvoří jeden `.png`; delší vytvoří ZIP nazvaný `<document>-pages.zip`."
     }
   ],
   "kept": [
@@ -41,14 +41,14 @@
       "text": "Odkazy už nejsou klikatelné."
     },
     {
-      "text": "Nemůžeš vybrat jednotlivé stránky ani jiné rozlišení; každá se zapisuje při 192 dpi."
+      "text": "Nemůžete vybrat jednotlivé stránky ani jiné rozlišení; každá se zapisuje při 192 dpi."
     }
   ],
   "sections": [
     {
       "h2": "Další formáty obrázků",
       "paragraphs": [
-        "Pro stránky JPG nebo jen vybrané stránky nejprve exportuj PDF přes Soubor › Exportovat PDF, otevři je v [aplikaci PDF](apps/pdf) a požadované stránky tam převeď na obrázky. Viz [PDF na JPG](convert/pdf-to-jpg)."
+        "Pro stránky JPG nebo jen vybrané stránky nejprve exportujte PDF přes Soubor › Exportovat PDF, otevřete je v [aplikaci PDF](apps/pdf) a požadované stránky tam převeďte na obrázky. Viz [PDF na JPG](convert/pdf-to-jpg)."
       ]
     }
   ],

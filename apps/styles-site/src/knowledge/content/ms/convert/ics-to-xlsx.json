@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Buka ICS anda",
-      "text": "Tekan **Buka Kalendar & Kenalan** pada halaman ini, kemudian pilih fail `.ics`. Klik acara untuk menyemak butirannya."
+      "text": "Tekan **Buka Kalendar & kenalan** pada halaman ini, kemudian pilih fail `.ics`. Klik acara untuk menyemak butirannya."
     },
     {
       "title": "Simpan sebagai XLSX",
-      "text": "Pilih Fail › Simpan Sebagai, pilih **Buku Kerja Excel (.xlsx)** dan pilih lokasi simpanan. Penulis buku kerja hanya dimuatkan pada waktu ini."
+      "text": "Pilih Fail › Simpan Sebagai…, pilih **Buku Kerja Excel (.xlsx)** dan pilih lokasi simpanan. Penulis buku kerja hanya dimuatkan pada waktu ini."
     }
   ],
   "kept": [

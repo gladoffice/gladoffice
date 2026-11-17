@@ -10,16 +10,16 @@
   },
   "steps": [
     {
-      "title": "Buka berkas XML kamu",
-      "text": "Tekan **Buka Kode & Teks** di halaman ini, lalu pilih Berkas › Buka… dan pilih berkas `.xml`, atau jatuhkan ke jendela."
+      "title": "Buka berkas XML Anda",
+      "text": "Tekan **Buka Kode & Teks** di halaman ini, lalu pilih File › Buka… dan pilih berkas `.xml`, atau jatuhkan ke jendela."
     },
     {
       "title": "Simpan sebagai YAML",
-      "text": "Pilih Berkas › Simpan Sebagai…, lalu **YAML (.yaml)** dalam daftar Simpan sebagai tipe."
+      "text": "Pilih File › Simpan Sebagai…, lalu **YAML (.yaml)** dalam daftar Simpan sebagai jenis."
     },
     {
       "title": "Pilih lokasi penyimpanan",
-      "text": "YAML ditulis sebagai berkas baru; tab tetap pada XML kamu."
+      "text": "YAML ditulis sebagai berkas baru; tab tetap pada XML Anda."
     }
   ],
   "kept": [

@@ -23,7 +23,7 @@
   "features": [
     {
       "glyph": "file-text",
-      "title": "Otwieranie i zapisywanie plików Word",
+      "title": "Otwieranie i zapisywanie plików programie Word",
       "text": "DOCX, DOCM, DOTX i DOTM otwierają się i zapisują we własnych formatach. Niezmieniane części pliku są zapisywane bez zmian, a każdy zapis kończy się naprawą zapewniającą zgodność z Office."
     },
     {
@@ -44,7 +44,7 @@
     {
       "glyph": "book-open",
       "title": "Odwołania",
-      "text": "Wstaw spis treści z nagłówków, przypisy dolne i końcowe, podpisy, cytaty z bibliografią oraz indeks."
+      "text": "Wstaw spis treści na podstawie nagłówków, przypisy dolne i końcowe, podpisy, cytowania z bibliografią oraz indeks."
     },
     {
       "glyph": "layout-grid",
@@ -74,7 +74,7 @@
     {
       "glyph": "file-code",
       "title": "Markdown, HTML i tekst jako dokumenty",
-      "text": "Otwórz plik Markdown, HTML lub zwykły tekst przez Plik › Otwórz za pomocą › Dokument, aby edytować go jak dokument Word. Zapisz zapisuje we własnym formacie; strona HTML wraca jako prosty, semantyczny HTML."
+      "text": "Otwórz plik Markdown, HTML lub zwykły tekst przez Plik › Otwórz w edytorze › Dokument, aby edytować go jak dokument Word. Polecenie Zapisz zachowuje format pliku; strona HTML jest zapisywana jako prosty, semantyczny HTML."
     },
     {
       "glyph": "sparkles",
@@ -84,9 +84,9 @@
   ],
   "sections": [
     {
-      "h2": "Otwieranie plików Word",
+      "h2": "Otwieranie plików programie Word",
       "paragraphs": [
-        "Aplikacja Dokument sama układa strony w przeglądarce. Podziały stron mogą wypadać inaczej niż w Word, najczęściej gdy na urządzeniu brakuje czcionki wskazanej przez dokument.",
+        "Aplikacja Dokument sama układa strony w przeglądarce. Podziały stron mogą wypadać inaczej niż w programie Word, najczęściej gdy na urządzeniu brakuje czcionki wskazanej przez dokument.",
         "Brakujące Calibri, Cambria i inne czcionki Office są wyświetlane przy użyciu zamienników o tej samej szerokości."
       ]
     },
@@ -99,7 +99,7 @@
     {
       "h2": "Ograniczenia",
       "paragraphs": [
-        "Bardzo duży dokument otwiera się w Trybie odczytu; naciśnij Esc, aby go edytować. W dużych dokumentach pisownia nie jest sprawdzana na bieżąco, dopóki nie włączysz jej przez Recenzja › Pisownia."
+        "Przy otwieraniu bardzo dużego dokumentu włącza się Tryb czytania; naciśnij Esc, aby go edytować. W dużych dokumentach pisownia nie jest sprawdzana na bieżąco, dopóki nie włączysz jej przez Recenzja › Pisownia."
       ]
     }
   ],

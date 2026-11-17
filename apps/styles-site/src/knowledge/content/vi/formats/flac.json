@@ -107,7 +107,7 @@
   "faq": [
     {
       "q": "FLAC 24-bit có giữ 24-bit trong GladOffice không?",
-      "a": "Không với Lưu. Trình duyệt giải mã FLAC không cho biết độ sâu bit, nên ứng dụng Âm thanh lưu FLAC ở 16 bit. Để giữ 24 bit, chọn Tệp › Lưu thành và **Âm thanh WAV, 24-bit**."
+      "a": "Không với Lưu. Trình duyệt giải mã FLAC không cho biết độ sâu bit, nên ứng dụng Âm thanh lưu FLAC ở 16 bit. Để giữ 24 bit, chọn Tệp › Lưu dưới dạng… và **Âm thanh WAV, 24-bit**."
     },
     {
       "q": "Có giữ thẻ và ảnh bìa không?",

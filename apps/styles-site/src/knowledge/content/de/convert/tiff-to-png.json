@@ -1,8 +1,8 @@
 {
   "title": "TIFF kostenlos und verlustfrei in PNG umwandeln | GladOffice",
-  "description": "Wandle TIFF auf deinem Gerät verlustfrei in PNG mit Transparenz um. In jedem Browser, mit der größten Seite. Kostenlos, ohne Upload oder Konto.",
+  "description": "Wandeln Sie TIFF lokal verlustfrei in PNG mit Transparenz um. In jedem Browser, mit der größten Seite. Kostenlos, ohne Upload oder Konto.",
   "h1": "TIFF in PNG umwandeln",
-  "lead": "Wandle eine TIFF in eine verlustfreie PNG um, die Browser, Office-Programme und Websites akzeptieren. GladOffice liest die TIFF selbst, deshalb funktioniert es in jedem Browser.",
+  "lead": "Wandeln Sie eine TIFF in eine verlustfreie PNG um, die Browser, Office-Programme und Websites akzeptieren. GladOffice liest die TIFF selbst, deshalb funktioniert es in jedem Browser.",
   "app": "image",
   "why": {
     "h2": "Warum TIFF in PNG umwandeln?",
@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Die TIFF öffnen",
-      "text": "Drücke auf dieser Seite **Bild öffnen**, wähle Datei › Öffnen… und die `.tif`- oder `.tiff`-Datei. Das TIFF-Modul wird beim ersten Mal geladen."
+      "text": "Drücken Sie auf dieser Seite **Bild öffnen**, wählen Sie Datei › Öffnen… und die `.tif`- oder `.tiff`-Datei. Das TIFF-Modul wird beim ersten Mal geladen."
     },
     {
       "title": "Als PNG speichern",
-      "text": "Wähle Datei › Speichern unter…, unter **Dateityp** **PNG-Bild (.png)** und den Speicherort."
+      "text": "Wählen Sie Datei › Speichern unter…, unter **Dateityp** **PNG-Bild (.png)** und den Speicherort."
     }
   ],
   "kept": [

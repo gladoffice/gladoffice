@@ -59,7 +59,7 @@
       "text": "Los símbolos de acordes se colocan en pulsos enteros y conservan su texto."
     },
     {
-      "text": "Se omiten directivas de formato, palabras de clave, campos como `O:` y `R:`, digitaciones, redobles (`~`) e indicaciones de arco."
+      "text": "Se omiten directivas de formato, palabras de clave, campos como `O:` y `R:`, digitaciones, adornos roll (`~`) e indicaciones de arco."
     }
   ],
   "faq": [

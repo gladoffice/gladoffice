@@ -53,7 +53,7 @@
     {
       "h2": "Memilih aplikasi",
       "paragraphs": [
-        "SVG dibuka di aplikasi yang terakhir kamu pilih untuk SVG, dan di editor SVG Vektor pada penggunaan pertama. Berkas › Buka dengan membukanya kembali di salah satu dari dua aplikasi lainnya."
+        "SVG dibuka di aplikasi yang terakhir Anda pilih untuk SVG, dan di editor Vektor SVG pada penggunaan pertama. File › Buka dengan membukanya kembali di salah satu dari dua aplikasi lainnya."
       ]
     }
   ],
@@ -115,7 +115,7 @@
   },
   "faq": [
     {
-      "q": "Bisakah aku menaruh SVG dalam desain atau slide?",
+      "q": "Bisakah saya menaruh SVG dalam desain atau slide?",
       "a": "Bisa. Unggah sebagai gambar. Saat presentasi diekspor ke PowerPoint, SVG disertai salinan PNG untuk program yang tidak dapat menggambar SVG."
     }
   ],

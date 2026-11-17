@@ -71,7 +71,7 @@
           "text": "Otras capas de ajuste, como Intensidad o Filtro de fotografía, se omiten al abrir."
         },
         {
-          "text": "Los archivos de 16-bit y 32-bit se abren a 8 bits por canal; una imagen de más de 4096 px en el lado mayor se reduce."
+          "text": "Los archivos de 16 bits y 32 bits se abren a 8 bits por canal; una imagen de más de 4096 px en el lado mayor se reduce."
         },
         {
           "text": "Imagen no abre archivos `.psb` (formato de documento grande)."

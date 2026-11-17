@@ -1,6 +1,6 @@
 {
   "title": "MP4-Datei: Bedeutung, Öffnen und Umwandeln | GladOffice",
-  "description": "MP4 ist das verbreitetste Videoformat. Spiele es kostenlos im Browser, schneide einen Abschnitt aus und wandle MP4 ohne Upload in WebM, GIF oder MP3 um.",
+  "description": "MP4 ist das verbreitetste Videoformat. Gratis im Browser abspielen, einen Abschnitt ausschneiden und MP4 ohne Upload in WebM, GIF oder MP3 umwandeln.",
   "h1": "MP4",
   "name": "MPEG-4 Part 14",
   "lead": "MP4 ist ein Container für Video, Ton und Untertitel in einer Datei. Telefone, Kameras, Websites und Video-Apps verwenden ihn.",
@@ -54,8 +54,8 @@
     {
       "h2": "MP4 in GladOffice",
       "paragraphs": [
-        "Die [App Video](apps/video) spielt MP4 mit dem eigenen Player deines Browsers und damit mit den Codecs, die dein Browser dekodiert.",
-        "Speichern als MP4 benötigt einen H.264-Encoder im Browser. Fehlt er, wird MP4 unter Datei › Speichern unter nicht angeboten. Eine über WebCodecs des Browsers geschriebene MP4 hat ihren Index am Anfang."
+        "Die [App Video](apps/video) spielt MP4 mit dem eigenen Player Ihres Browsers und damit mit den Codecs, die Ihr Browser dekodiert.",
+        "Speichern als MP4 benötigt einen H.264-Encoder im Browser. Fehlt er, wird MP4 unter Datei › Speichern unter… nicht angeboten. Eine über WebCodecs des Browsers geschriebene MP4 hat ihren Index am Anfang."
       ]
     }
   ],
@@ -114,7 +114,7 @@
   "faq": [
     {
       "q": "Warum spielt meine MP4 nicht im Browser?",
-      "a": "Vermutlich verwendet die MP4 einen Codec, den dein Browser nicht dekodieren kann, etwa H.265 (HEVC) in manchen Browsern. Die App Video meldet dann „Dieses Video kann in diesem Browser nicht abgespielt werden“. Probiere einen anderen Browser oder wandle das Video auf einem Gerät um, das es abspielt."
+      "a": "Vermutlich verwendet die MP4 einen Codec, den Ihr Browser nicht dekodieren kann, etwa H.265 (HEVC) in manchen Browsern. Die App Video meldet dann „Dieses Video kann in diesem Browser nicht abgespielt werden“. Probieren Sie einen anderen Browser oder wandeln Sie das Video auf einem Gerät um, das es abspielt."
     },
     {
       "q": "Ist MP4 dasselbe wie MPEG-4?",

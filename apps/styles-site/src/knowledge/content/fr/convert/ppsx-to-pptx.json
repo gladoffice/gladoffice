@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Ouvrez le PPSX",
-      "text": "Appuyez sur **Ouvrir Présentation** sur cette page, puis choisissez Fichier › Ouvrir et sélectionnez le fichier. Il s’ouvre dans l’éditeur, pas en diaporama."
+      "text": "Appuyez sur **Ouvrir Présentation** sur cette page, puis choisissez Fichier › Ouvrir… et sélectionnez le fichier. Il s’ouvre dans l’éditeur, pas en diaporama."
     },
     {
       "title": "Exportez en PowerPoint",
-      "text": "Choisissez Fichier › Exporter la création. **PowerPoint** est le premier format, déjà sélectionné."
+      "text": "Choisissez Fichier › Exporter le design. **PowerPoint** est le premier format, déjà sélectionné."
     },
     {
       "title": "Enregistrez le PPTX",
@@ -62,7 +62,7 @@
     },
     {
       "q": "Pourquoi PPTX manque-t-il dans Enregistrer sous pour un PPSX ?",
-      "a": "Enregistrer sous garde le type PowerPoint d’origine et propose PPT et ODP via le convertisseur. Pour créer un nouveau PPTX, utilisez Fichier › Exporter la création › PowerPoint."
+      "a": "Enregistrer sous garde le type PowerPoint d’origine et propose PPT et ODP via le convertisseur. Pour créer un nouveau PPTX, utilisez Fichier › Exporter le design › PowerPoint."
     }
   ],
   "related": [

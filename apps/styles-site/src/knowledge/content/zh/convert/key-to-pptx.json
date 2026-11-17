@@ -1,11 +1,11 @@
 {
-  "title": "免费将Keynote转为PowerPoint，无需Mac | GladOffice",
+  "title": "免费将Keynote转PowerPoint，无需Mac | GladOffice",
   "description": "在Windows、Linux或Chromebook的浏览器中将Apple Keynote KEY转换为PowerPoint PPTX。无需Mac、上传或账号。了解步骤和限制。",
   "h1": "Keynote转PowerPoint",
   "lead": "在非Mac电脑上打开Apple Keynote文件，并保存为PowerPoint幻灯片。",
   "app": "slides",
   "why": {
-    "h2": "为什么将Keynote转为PowerPoint",
+    "h2": "为什么将Keynote转PowerPoint",
     "text": "Keynote只能在Apple设备上运行，其`.key`格式未公开。如果别人发来Keynote幻灯片，而你使用Windows或Linux，PPTX就是你能打开、编辑和放映的版本。"
   },
   "steps": [
@@ -64,7 +64,7 @@
   "faq": [
     {
       "q": "文件打不开怎么办？",
-      "a": "如果这里无法使用转换器，或转换器无法读取该文件，App会说明。此时可在Mac上从Keynote导出。"
+      "a": "如果这里无法使用转换器，或转换器无法读取该文件，应用会说明。此时可在Mac上从Keynote导出。"
     }
   ],
   "related": [

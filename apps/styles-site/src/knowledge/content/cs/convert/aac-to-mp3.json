@@ -1,8 +1,8 @@
 {
   "title": "AAC na MP3 zdarma, bez nahrávání | GladOffice",
-  "description": "Převeď samotný zvukový proud .aac na MP3 na vlastním zařízení, stereo při 192 kbit/s. Zdarma, bez nahrávání a účtu. Co se změní a odpovědi.",
+  "description": "Převeďte samotný zvukový proud .aac na MP3 na vlastním zařízení, stereo při 192 kbit/s. Zdarma, bez nahrávání a účtu. Co se změní a odpovědi.",
   "h1": "Převod AAC na MP3",
-  "lead": "Převeď samotný `.aac` z rekordéru, streamu nebo nástroje pro video na MP3, který přehraje každé zařízení.",
+  "lead": "Převeďte samotný `.aac` z rekordéru, streamu nebo nástroje pro video na MP3, který přehraje každé zařízení.",
   "app": "audio",
   "why": {
     "h2": "Proč převádět AAC na MP3",
@@ -10,12 +10,12 @@
   },
   "steps": [
     {
-      "title": "Otevři soubor AAC",
-      "text": "Stiskni **Otevřít Audio** na této stránce, zvol Soubor › Otevřít… a vyber soubor `.aac`."
+      "title": "Otevřete soubor AAC",
+      "text": "Stiskněte **Otevřít Zvuk** na této stránce, zvolte Soubor › Otevřít… a vyberte soubor `.aac`."
     },
     {
-      "title": "Ulož jako MP3",
-      "text": "Zvol Soubor › Uložit jako, v Uložit jako typ vyber **Zvuk MP3 (.mp3)** a ulož."
+      "title": "Uložte jako MP3",
+      "text": "Zvolte Soubor › Uložit jako…, v Uložit jako typ vyberte **Zvuk MP3 (.mp3)** a uložte."
     }
   ],
   "kept": [
@@ -26,7 +26,7 @@
       "text": "Stereofonní kanály."
     },
     {
-      "text": "Tvé úpravy, smíchané ze všech stop."
+      "text": "Vaše úpravy, smíchané ze všech stop."
     }
   ],
   "changes": [
@@ -44,18 +44,18 @@
     {
       "h2": "Uložení AAC ve vlastním formátu",
       "paragraphs": [
-        "Aplikace Audio nezapisuje samotné soubory `.aac`. Pokud AAC upravíš a stiskneš Uložit, vznikne WAV stejného názvu a originál zůstane původní. Chceš-li zachovat zvuk AAC, ulož **Zvuk M4A, AAC** v prohlížeči, který umí kódovat AAC."
+        "Aplikace Zvuk nezapisuje samotné soubory `.aac`. Pokud AAC upravíte a stisknete Uložit, vznikne WAV stejného názvu a originál zůstane původní. Chcete-li zachovat zvuk AAC, uložte **Zvuk M4A, AAC** v prohlížeči, který umí kódovat AAC."
       ]
     }
   ],
   "faq": [
     {
       "q": "Je AAC lepší než MP3?",
-      "a": "Při stejném datovém toku zní AAC obvykle lépe. Na MP3 převáděj, když jej vyžaduje zařízení či program, ne kvůli kvalitě."
+      "a": "Při stejném datovém toku zní AAC obvykle lépe. Na MP3 převádějte, když jej vyžaduje zařízení či program, ne kvůli kvalitě."
     },
     {
       "q": "Zachovají se značky?",
-      "a": "Ne. MP3 zapsaný aplikací Audio nemá značky."
+      "a": "Ne. MP3 zapsaný aplikací Zvuk nemá značky."
     }
   ],
   "related": [

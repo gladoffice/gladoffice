@@ -38,7 +38,7 @@
     {
       "glyph": "repeat",
       "title": "Événements récurrents",
-      "text": "Les règles quotidiennes, hebdomadaires, mensuelles et annuelles sont écrites en toutes lettres, comme « Toutes les 2 semaines le lundi », et représentées chaque jour concerné dans la vue mensuelle. Les dates exclues ou déplacées sont respectées."
+      "text": "Les règles quotidiennes, hebdomadaires, mensuelles et annuelles sont écrites en toutes lettres, comme « Toutes les 2 semaines, le lundi », et représentées chaque jour concerné dans la vue mensuelle. Les dates exclues ou déplacées sont respectées."
     },
     {
       "glyph": "globe",
@@ -63,19 +63,19 @@
     {
       "glyph": "file-spreadsheet",
       "title": "Exporter en CSV",
-      "text": "Fichier › Enregistrer sous écrit un CSV UTF-8 avec une ligne d’en-têtes dans votre langue et une ligne par événement ou contact, utilisable dans tout tableur."
+      "text": "Fichier › Enregistrer sous… écrit un CSV UTF-8 avec une ligne d’en-têtes dans votre langue et une ligne par événement ou contact, utilisable dans tout tableur."
     },
     {
       "glyph": "table",
       "title": "Exporter vers Excel",
-      "text": "Fichier › Enregistrer sous › Classeur Excel (.xlsx) écrit les mêmes lignes dans une feuille avec les en-têtes en gras."
+      "text": "Fichier › Enregistrer sous… › Classeur Excel (.xlsx) écrit les mêmes lignes dans une feuille avec les en-têtes en gras."
     }
   ],
   "sections": [
     {
       "h2": "Enregistrement et exportation",
       "paragraphs": [
-        "Les événements ont les colonnes Titre, Début, Fin, Toute la journée, Lieu, Description et Répétition. Les contacts ont Nom, Organisation, Fonction, Téléphones, E-mails, Adresses, Anniversaire et Note ; plusieurs téléphones ou e-mails partagent une cellule, séparés par des points-virgules."
+        "Les événements ont les colonnes Titre, Début, Fin, Toute la journée, Lieu, Description et Répétition. Les contacts ont Nom, Organisation, Fonction, Téléphones, Adresses e-mail, Adresses, Anniversaire et Note ; plusieurs téléphones ou e-mails partagent une cellule, séparés par des points-virgules."
       ]
     },
     {
@@ -103,7 +103,7 @@
     },
     {
       "q": "Comment un événement récurrent est-il exporté ?",
-      "a": "Sur une seule ligne. La colonne Répétition contient la règle en toutes lettres, par exemple « Chaque semaine le lundi, 10 fois ». Les dates ne sont pas énumérées une à une."
+      "a": "Sur une seule ligne. La colonne Répétition contient la règle en toutes lettres, par exemple « Chaque semaine, le lundi, 10 fois ». Les dates ne sont pas énumérées une à une."
     },
     {
       "q": "Pourquoi un numéro de téléphone commence-t-il par une apostrophe dans le CSV ?",

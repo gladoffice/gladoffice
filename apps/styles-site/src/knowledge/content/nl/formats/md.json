@@ -35,7 +35,7 @@
       ]
     },
     {
-      "h2": "Wat Code & tekst met Markdown doet",
+      "h2": "Wat Code en tekst met Markdown doet",
       "list": [
         {
           "text": "Markeert de Markdown-syntaxis en toont de gerenderde pagina ernaast, bijgewerkt terwijl je typt. De knop **Voorbeeld** schakelt het voorbeeld uit."

@@ -52,7 +52,7 @@
       "h2": "Wat GladOffice met Opus doet",
       "paragraphs": [
         "De app Audio opent `.opus`-bestanden voor zover je browser ze decodeert. Als de browser een Opus-encoder heeft, schrijft Opslaan een bewerkt bestand terug als Ogg Opus onder zijn `.opus`-naam: stereo, 48 kHz, 160 kbit/s, frames van 20 ms, met de pre-skip ingesteld vanuit de encoder. Zonder encoder maakt Opslaan een WAV met dezelfde naam.",
-        "Bestand › Opslaan als vermeldt het formaat als **Ogg Opus-audio (.ogg)**. Een nieuw bestand krijgt de extensie `.ogg`, die meer spelers herkennen."
+        "Bestand › Opslaan als… vermeldt het formaat als **Ogg Opus-audio (.ogg)**. Een nieuw bestand krijgt de extensie `.ogg`, die meer spelers herkennen."
       ]
     }
   ],

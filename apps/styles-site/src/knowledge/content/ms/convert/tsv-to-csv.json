@@ -50,7 +50,7 @@
     },
     {
       "q": "Bolehkah saya membersihkan data sebelum menukar?",
-      "a": "Ya. Fail ialah helaian biasa: isih, tapis, gunakan Buang Pendua atau sunting sel, kemudian eksport. Simpan pada `.tsv` sendiri menulis TSV semula."
+      "a": "Ya. Fail ialah helaian biasa: isih, tapis, gunakan Alih Keluar Pendua atau sunting sel, kemudian eksport. Simpan pada `.tsv` sendiri menulis TSV semula."
     }
   ],
   "related": [

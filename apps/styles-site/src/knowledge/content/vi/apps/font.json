@@ -2,7 +2,7 @@
   "title": "Xem phông TTF, OTF, WOFF và WOFF2 miễn phí | GladOffice",
   "description": "Xem phông TTF, OTF, WOFF, WOFF2 trong trình duyệt: tên, giấy phép, glyph, trục biến thiên. Chuyển sang WOFF2 hoặc TTF. Không tải lên, không tài khoản.",
   "h1": "Xem phông và chuyển sang WOFF2 hoặc TTF",
-  "lead": "Mở phông TrueType, OpenType, WOFF hoặc WOFF2 để đọc tên và giấy phép, thử bảy cỡ chữ và xem mọi ký tự. Lưu thành WOFF2 cho web hoặc phông máy tính.",
+  "lead": "Mở phông TrueType, OpenType, WOFF hoặc WOFF2 để đọc tên và giấy phép, thử bảy cỡ chữ và xem mọi ký tự. Lưu dưới dạng WOFF2 cho web hoặc phông máy tính.",
   "fan": [
     "woff",
     "otf",
@@ -58,12 +58,12 @@
     },
     {
       "glyph": "minimize-2",
-      "title": "Lưu thành WOFF2",
-      "text": "Tệp › Lưu thành › Phông web (.woff2) ghi phông web nén bằng bộ ghi WOFF2 và bộ nén Brotli riêng của GladOffice."
+      "title": "Lưu dưới dạng WOFF2",
+      "text": "Tệp › Lưu dưới dạng… › Phông chữ web (.woff2) ghi phông web nén bằng bộ ghi WOFF2 và bộ nén Brotli riêng của GladOffice."
     },
     {
       "glyph": "download",
-      "title": "Lưu thành TTF hoặc OTF",
+      "title": "Lưu dưới dạng TTF hoặc OTF",
       "text": "Phông web WOFF hoặc WOFF2 được tháo lớp bọc để lấy phông máy tính bên trong: TTF cho đường nét TrueType, OTF cho đường nét CFF."
     }
   ],
@@ -81,7 +81,7 @@
           "text": "Không mở được WOFF2 dùng phép biến đổi `hmtx` tùy chọn. Hầu hết tệp WOFF2 không dùng phép này."
         },
         {
-          "text": "Bạn không thể đổi glyph, tên hoặc thông số kích thước. Lưu thành chuyển đổi tệp nguyên trạng."
+          "text": "Bạn không thể đổi glyph, tên hoặc thông số kích thước. Lưu dưới dạng chuyển đổi tệp nguyên trạng."
         }
       ]
     }

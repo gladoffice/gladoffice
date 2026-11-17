@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Otwórz plik Markdown",
-      "text": "Naciśnij **Otwórz Dokument** na tej stronie, wybierz Plik › Otwórz… i `.md`. Markdown otworzy się w Kod i tekst ze źródłem."
+      "text": "Naciśnij **Otwórz Dokument** na tej stronie, wybierz Plik › Otwórz… i plik `.md`. Markdown otworzy się w aplikacji Kod i tekst, która pokaże jego kod źródłowy."
     },
     {
       "title": "Edytuj jako dokument",
-      "text": "Naciśnij **Edytuj jako dokument** na pasku nad plikiem lub wybierz Plik › Otwórz za pomocą › Dokument. Plik otworzy się ponownie w Dokument."
+      "text": "Naciśnij **Edytuj jako dokument** na pasku nad plikiem lub wybierz Plik › Otwórz w edytorze › Dokument. Plik otworzy się ponownie w aplikacji Dokument."
     },
     {
       "title": "Eksport PDF",
@@ -54,7 +54,7 @@
     {
       "h2": "Inne sposoby tworzenia PDF z Markdown",
       "paragraphs": [
-        "W [Kod i tekst](apps/text) Plik › Drukuj drukuje renderowany podgląd Markdown ze wzorami i diagramami. Okno druku przeglądarki może zapisać PDF.",
+        "W [aplikacji Kod i tekst](apps/text) polecenie Plik › Drukuj… drukuje renderowany podgląd Markdown ze wzorami i diagramami. W oknie drukowania przeglądarki możesz zapisać go jako PDF.",
         "[PDF](apps/pdf) też przyjmuje Markdown przez Narzędzia główne › Połącz pliki, co pozwala połączyć z innymi plikami w jeden PDF. Rysuje strony jako obrazy, więc tekst nie jest tam zaznaczalny."
       ]
     }
@@ -62,7 +62,7 @@
   "faq": [
     {
       "q": "Czy Dokument może zawsze otwierać Markdown?",
-      "a": "Tak. Wybór w Plik › Otwórz za pomocą jest pamiętany dla Markdown na tym urządzeniu."
+      "a": "Tak. Wybór w Plik › Otwórz w edytorze jest pamiętany dla Markdown na tym urządzeniu."
     }
   ],
   "related": [

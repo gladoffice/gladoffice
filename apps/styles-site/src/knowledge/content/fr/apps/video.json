@@ -25,17 +25,17 @@
     {
       "glyph": "step-forward",
       "title": "Avance image par image",
-      "text": "**Image précédente** et **Image suivante** avancent d’une image. Sa durée est mesurée pendant la lecture si le navigateur la fournit ; sinon, une image dure 1/30 s."
+      "text": "**Photogramme précédent** et **Photogramme suivant** reculent ou avancent d’une image. Sa durée est mesurée pendant la lecture si le navigateur la fournit ; sinon, une image dure 1/30 s."
     },
     {
       "glyph": "scissors",
       "title": "Découpez un passage",
-      "text": "**Définir le début** et **Définir la fin** marquent un passage à l’instant actuel, visible sur la chronologie. Enregistrer sous n’écrit ensuite que ce passage. **Effacer le passage** revient à la vidéo entière."
+      "text": "**Définir le début** et **Définir la fin** marquent un passage à l’instant actuel, visible sur la chronologie. Enregistrer sous n’écrit ensuite que ce passage. **Effacer la sélection** revient à la vidéo entière."
     },
     {
       "glyph": "camera",
       "title": "Enregistrez une image en PNG",
-      "text": "**Enregistrer l’image en PNG** sauvegarde l’image affichée à la pleine résolution de la vidéo. Le nom se termine par l’instant, par exemple `clip-12_40s.png`."
+      "text": "**Enregistrer le photogramme en PNG** sauvegarde l’image affichée à la pleine résolution de la vidéo. Le nom se termine par l’instant, par exemple `clip-12_40s.png`."
     },
     {
       "glyph": "image-plus",
@@ -45,7 +45,7 @@
     {
       "glyph": "film",
       "title": "Convertissez en WebM ou MP4",
-      "text": "Fichier › Enregistrer sous écrit la vidéo ou le passage marqué en WebM ou MP4."
+      "text": "Fichier › Enregistrer sous… écrit la vidéo ou le passage marqué en WebM ou MP4."
     },
     {
       "glyph": "images",

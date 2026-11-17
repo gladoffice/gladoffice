@@ -34,7 +34,7 @@
       "h2": "STL en GladOffice",
       "paragraphs": [
         "[Modelo 3D](apps/model) abre STL binario y de texto. Muestra la malla en gris neutro iluminado por ambos lados, o con sus colores si un STL binario los incluye, junto a anchura, altura, profundidad, triángulos y vértices.",
-        "Archivo › Guardar como escribe STL, GLB u OBJ. El STL escrito siempre es binario. Un GLB creado desde STL recibe el material gris uniforme con que se mostraba."
+        "Archivo › Guardar como… escribe STL, GLB u OBJ. El STL escrito siempre es binario. Un GLB creado desde STL recibe el material gris uniforme con que se mostraba."
       ]
     }
   ],

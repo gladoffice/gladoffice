@@ -1,8 +1,8 @@
 {
   "title": "ODT do PDF zdarma, OpenDocument do PDF online | GladOffice",
-  "description": "Vytvoř PDF z dokumentu .odt z LibreOffice či OpenOffice v prohlížeči, bez instalace LibreOffice. Označitelný text, bez nahrávání, zdarma.",
+  "description": "Vytvořte PDF z dokumentu .odt z LibreOffice či OpenOffice v prohlížeči, bez instalace LibreOffice. Označitelný text, bez nahrávání, zdarma.",
   "h1": "Převod ODT na PDF",
-  "lead": "Převeď soubor OpenDocument Text na PDF na počítači bez LibreOffice.",
+  "lead": "Převeďte soubor OpenDocument Text na PDF na počítači bez LibreOffice.",
   "app": "doc",
   "why": {
     "h2": "Proč převádět ODT na PDF",
@@ -10,12 +10,12 @@
   },
   "steps": [
     {
-      "title": "Otevři soubor .odt",
-      "text": "Na této stránce stiskni **Otevřít Dokument** a zvol Soubor › Otevřít…, nebo přetáhni soubor `.odt` do okna. Přečte ho převodník dokumentů, LibreOffice sestavený pro WebAssembly; poprvé se stáhne přibližně 35 MB."
+      "title": "Otevřete soubor .odt",
+      "text": "Na této stránce stiskněte **Otevřít Dokument** a zvolte Soubor › Otevřít…, nebo přetáhněte soubor `.odt` do okna. Přečte ho převodník dokumentů, LibreOffice sestavený pro WebAssembly; poprvé se stáhne přibližně 35 MB."
     },
     {
-      "title": "Exportuj PDF",
-      "text": "Zvol Soubor › Exportovat PDF a vyber místo uložení. PDF obsahuje stránky, které vidíš v Zobrazení › Náhled stránky."
+      "title": "Exportujte PDF",
+      "text": "Zvolte Soubor › Exportovat PDF a vyberte místo uložení. PDF obsahuje stránky, které vidíte v Zobrazení › Náhled stránky."
     }
   ],
   "kept": [
@@ -40,7 +40,7 @@
       "text": "Funkce ODF bez protějšku ve Wordu se mohou při načtení ODT zjednodušit."
     },
     {
-      "text": "Písma chybějící na tvém zařízení se vykreslí podobným písmem uvedeným v oznámení po exportu."
+      "text": "Písma chybějící na vašem zařízení se vykreslí podobným písmem uvedeným v oznámení po exportu."
     },
     {
       "text": "Z nadpisů se nevytvářejí záložky PDF."
@@ -56,12 +56,12 @@
   ],
   "faq": [
     {
-      "q": "Můžu dokument před exportem upravit?",
-      "a": "Ano. ODT se otevře jako upravitelný dokument. Uložit zapíše změny zpět do ODT a Exportovat PDF použije to, co vidíš."
+      "q": "Mohu dokument před exportem upravit?",
+      "a": "Ano. ODT se otevře jako upravitelný dokument. Uložit zapíše změny zpět do ODT a Exportovat PDF použije to, co vidíte."
     },
     {
-      "q": "Můžu spojit více souborů ODT do jednoho PDF?",
-      "a": "Ano. V [aplikaci PDF](apps/pdf) zvol Domů › Sloučit soubory a přidej soubory ODT; přijímá i DOCX, DOC a RTF."
+      "q": "Mohu spojit více souborů ODT do jednoho PDF?",
+      "a": "Ano. V [aplikaci PDF](apps/pdf) zvolte Domů › Sloučit soubory a přidejte soubory ODT; přijímá i DOCX, DOC a RTF."
     }
   ],
   "related": [

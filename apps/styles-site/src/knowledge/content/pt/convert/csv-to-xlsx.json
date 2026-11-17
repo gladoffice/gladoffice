@@ -14,8 +14,8 @@
       "text": "Pressione **Abrir Planilha** nesta página, escolha Arquivo › Abrir… ou arraste o `.csv` para a janela. Delimitador e conjunto de caracteres são detectados automaticamente."
     },
     {
-      "title": "Escolha Salvar como",
-      "text": "Escolha Arquivo › Salvar como…. Na lista **Tipo**, selecione Pasta de trabalho do Excel (.xlsx)."
+      "title": "Escolha Salvar Como",
+      "text": "Escolha Arquivo › Salvar Como… e, na lista **Salvar como tipo**, selecione Pasta de Trabalho do Excel (.xlsx)."
     },
     {
       "title": "Salve a pasta de trabalho",

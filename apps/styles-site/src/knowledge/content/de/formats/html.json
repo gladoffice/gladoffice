@@ -1,6 +1,6 @@
 {
   "title": "HTML-Datei: Bedeutung und sicheres Öffnen | GladOffice",
-  "description": "Eine .html-Datei ist eine Webseite als Text. Bearbeite den Quelltext mit skriptfreier Vorschau, wandle die Seite in Word um oder drucke sie als PDF.",
+  "description": "Eine .html-Datei ist eine Webseite als Text. Quelltext mit skriptfreier Vorschau bearbeiten, die Seite in Word umwandeln oder als PDF drucken.",
   "h1": "HTML",
   "name": "HyperText Markup Language",
   "lead": "HTML ist das Textformat von Webseiten. Tags wie `<h1>`, `<p>` und `<table>` kennzeichnen die Seitenteile, und ein Browser stellt sie dar.",
@@ -50,14 +50,14 @@
           "text": "Datei › Als Word exportieren… wandelt das Seitenlayout in eine `.docx` um: Überschriften, Absätze, Listen und Tabellen werden zu Word-Inhalten; was Word nicht darstellen kann, etwa Verläufe, wird zu einem Bild."
         },
         {
-          "text": "Datei › Drucken druckt die gerenderte Seite; der Druckdialog deines Browsers kann sie als PDF speichern."
+          "text": "Datei › Drucken druckt die gerenderte Seite; der Druckdialog Ihres Browsers kann sie als PDF speichern."
         }
       ]
     },
     {
       "h2": "Weitere HTML-Verwendungen in GladOffice",
       "paragraphs": [
-        "Die [App Dokument](apps/doc) öffnet HTML über Datei › Öffnen mit › Dokument. Sie behält die Seitenstruktur (Überschriften, Absätze, Listen, Tabellen und eingebettete Bilder) und lässt Stile und Skripte weg; Speichern schreibt eine einfache HTML-Seite. Die [App PDF](apps/pdf) fügt HTML-Dateien einer PDF hinzu, auf Seiten gesetzt, ohne Skripte auszuführen. Die App [Website & App](apps/site) exportiert deine Designs als HTML-Websites."
+        "Die [App Dokument](apps/doc) öffnet HTML über Datei › Öffnen mit › Dokument. Sie behält die Seitenstruktur (Überschriften, Absätze, Listen, Tabellen und eingebettete Bilder) und lässt Stile und Skripte weg; Speichern schreibt eine einfache HTML-Seite. Die [App PDF](apps/pdf) fügt HTML-Dateien einer PDF hinzu, auf Seiten gesetzt, ohne Skripte auszuführen. Die App [Website & App](apps/site) exportiert Ihre Designs als HTML-Websites."
       ]
     }
   ],

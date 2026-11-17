@@ -1,25 +1,25 @@
 {
   "title": "PDF do Excelu zdarma v prohlížeči, bez nahrávání | GladOffice",
-  "description": "Převeď tabulky z PDF na buňky Excelu na svém zařízení. Čísla, procenta a měny se změní na skutečná čísla. Zdarma v prohlížeči, bez nahrávání.",
+  "description": "Převeďte tabulky z PDF na buňky Excelu na svém zařízení. Čísla, procenta a měny se změní na skutečná čísla. Zdarma v prohlížeči, bez nahrávání.",
   "h1": "Převést PDF do Excelu",
-  "lead": "Získej tabulky z PDF do sešitu `.xlsx`, ve kterém můžeš řadit a počítat.",
+  "lead": "Získejte tabulky z PDF do sešitu `.xlsx`, ve kterém můžete řadit a počítat.",
   "app": "pdf",
   "why": {
     "h2": "Proč převést PDF do Excelu",
-    "text": "Bankovní výpisy, ceníky a zprávy často přicházejí jako PDF. Ruční kopírování tabulek je pomalé a náchylné k chybám. V tabulce můžeš čísla řadit, filtrovat a sčítat."
+    "text": "Bankovní výpisy, ceníky a zprávy často přicházejí jako PDF. Ruční kopírování tabulek je pomalé a náchylné k chybám. V tabulce můžete čísla řadit, filtrovat a sčítat."
   },
   "steps": [
     {
-      "title": "Otevři PDF",
-      "text": "Na této stránce stiskni **Otevřít PDF** a potom zvol **Otevřít PDF**, nebo přetáhni soubor `.pdf` do okna."
+      "title": "Otevřete PDF",
+      "text": "Na této stránce stiskněte **Otevřít PDF** a potom zvolte **Otevřít PDF**, nebo přetáhněte soubor `.pdf` do okna."
     },
     {
-      "title": "Převeď do Excelu",
-      "text": "Zvol Převést › Do Excelu. Uvidíš zpracovávanou stránku a převod můžeš zrušit."
+      "title": "Převeďte do Excelu",
+      "text": "Zvolte Převod › Do Excelu. Uvidíte zpracovávanou stránku a převod můžete zrušit."
     },
     {
-      "title": "Ulož sešit",
-      "text": "Vyber, kam uložit `<name>.xlsx`."
+      "title": "Uložte sešit",
+      "text": "Vyberte, kam uložit `<name>.xlsx`."
     }
   ],
   "kept": [
@@ -47,7 +47,7 @@
       "text": "Výpis, jehož tabulka pokračuje přes více stránek se stejnými sloupci, se vloží do jednoho listu bez opakovaného záhlaví."
     },
     {
-      "text": "Naskenované stránky se nerozpoznávají: místo buněk dostane taková stránka jednořádkovou poznámku. Nejprve spusť Převést › Rozpoznat text."
+      "text": "Naskenované stránky se nerozpoznávají: místo buněk dostane taková stránka jednořádkovou poznámku. Nejprve spusťte Převod › Rozpoznat text."
     },
     {
       "text": "Obrázky, grafy a kresby se vynechají a součty jsou prostá čísla, ne vzorce."

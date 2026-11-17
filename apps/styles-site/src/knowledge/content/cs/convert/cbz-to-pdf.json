@@ -1,8 +1,8 @@
 {
   "title": "CBZ na PDF zdarma, komiksy v prohlížeči | GladOffice",
-  "description": "Převeď komiksy CBZ na PDF na vlastním zařízení, obrázek na stránku, v pořadí názvů. Zdarma, bez nahrávání a účtu. Postup, omezení a odpovědi.",
+  "description": "Převeďte komiksy CBZ na PDF na vlastním zařízení, obrázek na stránku, v pořadí názvů. Zdarma, bez nahrávání a účtu. Postup, omezení a odpovědi.",
   "h1": "Převod CBZ na PDF",
-  "lead": "Převeď komiks CBZ na PDF s jedním obrázkem na stránku, které otevře a vytiskne každá čtečka PDF.",
+  "lead": "Převeďte komiks CBZ na PDF s jedním obrázkem na stránku, které otevře a vytiskne každá čtečka PDF.",
   "app": "ebook",
   "why": {
     "h2": "Proč převádět CBZ na PDF",
@@ -10,16 +10,16 @@
   },
   "steps": [
     {
-      "title": "Vyber CBZ",
-      "text": "Stiskni **Otevřít E-knihu** na této stránce a vyber `.cbz`, nebo jej přetáhni do okna GladOffice. Prolistuj jej a zkontroluj pořadí."
+      "title": "Vyberte CBZ",
+      "text": "Stiskněte **Otevřít E-knihu** na této stránce a vyberte `.cbz`, nebo jej přetáhněte do okna GladOffice. Prolistujte jej a zkontrolujte pořadí."
     },
     {
-      "title": "Ulož jako PDF",
-      "text": "Zvol Soubor › Uložit jako a vyber **Dokument PDF (.pdf)**."
+      "title": "Uložte jako PDF",
+      "text": "Zvolte Soubor › Uložit jako… a vyberte **Dokument PDF (.pdf)**."
     },
     {
-      "title": "Vyber místo uložení",
-      "text": "Ulož PDF."
+      "title": "Vyberte místo uložení",
+      "text": "Uložte PDF."
     }
   ],
   "kept": [
@@ -50,7 +50,7 @@
   "faq": [
     {
       "q": "Proč některé stránky chybí?",
-      "a": "Použijí se jen obrázky s příponou malými písmeny (`.jpg`, `.png`, `.webp` atd.), takže stránka `PAGE01.JPG` se vynechá. Přejmenuj takové soubory uvnitř ZIP a zkus to znovu."
+      "a": "Použijí se jen obrázky s příponou malými písmeny (`.jpg`, `.png`, `.webp` atd.), takže stránka `PAGE01.JPG` se vynechá. Přejmenujte takové soubory uvnitř ZIP a zkuste to znovu."
     },
     {
       "q": "Mohu převést CBR na PDF?",

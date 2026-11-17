@@ -15,7 +15,7 @@
     },
     {
       "title": "Scegli HTML",
-      "text": "Scegli File › Esporta progetto e seleziona **HTML** (Presentazione con animazioni). Per una presentazione è selezionato **File HTML singolo**; scegli **Cartella sito web (.zip)** se vuoi file separati."
+      "text": "Scegli File › Esporta design e seleziona **HTML** (Presentazione con animazioni). Per una presentazione è selezionato **File HTML unico**; scegli **Cartella del sito web (.zip)** se vuoi file separati."
     },
     {
       "title": "Esporta",
@@ -52,10 +52,10 @@
       "h2": "Presentare il file HTML",
       "list": [
         {
-          "text": "Diapositiva successiva: Right arrow, Space, Page Down, Enter oppure clic sul lato destro della pagina."
+          "text": "Diapositiva successiva: Freccia destra, Barra spaziatrice, PgGiù, Invio oppure clic sul lato destro della pagina."
         },
         {
-          "text": "Diapositiva precedente: Left arrow, Page Up, Backspace oppure clic sul lato sinistro della pagina."
+          "text": "Diapositiva precedente: Freccia sinistra, PgSu, Backspace oppure clic sul lato sinistro della pagina."
         },
         {
           "text": "Prima e ultima diapositiva: Home ed End. Schermo intero: F."

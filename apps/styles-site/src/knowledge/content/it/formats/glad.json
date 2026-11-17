@@ -3,7 +3,7 @@
   "description": "Un .glad è un progetto grafico, presentazione, sito o app GladOffice. Scopri cosa contiene, aprilo gratis nel browser ed esporta PNG, PDF, PPTX o HTML.",
   "h1": "GLAD",
   "name": "Documento grafico GladOffice",
-  "lead": "GLAD è il formato delle app Grafica, Presentazione, Sito web e app e Video di GladOffice. Un `.glad` contiene un intero progetto grafico, presentazione, sito, insieme di schermate di app o video.",
+  "lead": "GLAD è il formato delle app Design, Presentazione, Sito web e app e Video di GladOffice. Un `.glad` contiene un intero progetto grafico, presentazione, sito, insieme di schermate di app o video.",
   "facts": [
     {
       "label": "Estensione",
@@ -35,7 +35,7 @@
       "h2": "Cos'è un file GLAD",
       "paragraphs": [
         "Un `.glad` è il formato senza perdita delle app su tela di GladOffice. Mantiene tutto ciò che l'editor può fare: ogni pagina, elemento, stile di testo, animazione, transizione, nota relatore e impostazione. PowerPoint, PNG e HTML sono esportazioni; il `.glad` è quello su cui continui a lavorare.",
-        "Il suo `kind` indica il tipo di documento e decide dove si apre: `deck` nell'[app Presentazione](apps/slides), mentre `design`, `site` e `app` nell'[app Grafica](apps/design), dove siti e schermate di app appartengono a [Sito web e app](apps/site)."
+        "Il suo `kind` indica il tipo di documento e decide dove si apre: `deck` nell'[app Presentazione](apps/slides), mentre `design`, `site` e `app` nell'[app Design](apps/design), dove siti e schermate di app appartengono a [Sito web e app](apps/site)."
       ]
     },
     {
@@ -121,8 +121,8 @@
   },
   "faq": [
     {
-      "q": "Un'IA può scrivere un .glad?",
-      "a": "Sì. GladOffice pubblica il JSON Schema e una guida per strumenti IA su [gladoffice.com/agents.md](/agents.md). Un file accettato dallo schema si apre."
+      "q": "Un'AI può scrivere un .glad?",
+      "a": "Sì. GladOffice pubblica il JSON Schema e una guida per strumenti AI su [gladoffice.com/agents.md](/agents.md). Un file accettato dallo schema si apre."
     },
     {
       "q": "Posso rinominare un .glad in .json?",

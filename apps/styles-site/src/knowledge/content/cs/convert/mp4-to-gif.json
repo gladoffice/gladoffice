@@ -1,8 +1,8 @@
 {
   "title": "MP4 na GIF zdarma, bez nahrávání | GladOffice",
-  "description": "Vytvoř animovaný GIF z části videa MP4 na svém zařízení. Až 480 px na šířku, 15 snímků za sekundu, ve smyčce. Zdarma, bez nahrávání a vodoznaku.",
+  "description": "Vytvořte animovaný GIF z části videa MP4 na svém zařízení. Až 480 px na šířku, 15 snímků za sekundu, ve smyčce. Zdarma, bez nahrávání a vodoznaku.",
   "h1": "Převod MP4 na GIF",
-  "lead": "Vyber několik sekund videa a změň je na GIF ve smyčce pro chat, dokument nebo hlášení chyby.",
+  "lead": "Vyberte několik sekund videa a změňte je na GIF ve smyčce pro chat, dokument nebo hlášení chyby.",
   "app": "video",
   "why": {
     "h2": "Proč vytvořit GIF z MP4",
@@ -10,20 +10,20 @@
   },
   "steps": [
     {
-      "title": "Otevři video",
-      "text": "Na této stránce stiskni **Otevřít Video** a vyber soubor `.mp4`."
+      "title": "Otevřete video",
+      "text": "Na této stránce stiskněte **Otevřít Video** a vyberte soubor `.mp4`."
     },
     {
-      "title": "Najdi správný okamžik",
-      "text": "Přehraj video nebo pomocí **Předchozí snímek** a **Další snímek** zastav přesně tam, kde má klip začít."
+      "title": "Najděte správný okamžik",
+      "text": "Přehrajte video nebo pomocí **Předchozí snímek** a **Další snímek** zastav přesně tam, kde má klip začít."
     },
     {
-      "title": "Označ část",
-      "text": "Stiskni **Nastavit začátek**, přejdi na konec klipu a stiskni **Nastavit konec**. Část se zobrazí na časové ose."
+      "title": "Označte část",
+      "text": "Stiskněte **Nastavit začátek**, přejděte na konec klipu a stiskněte **Nastavit konec**. Část se zobrazí na časové ose."
     },
     {
-      "title": "Ulož jako GIF",
-      "text": "Zvol Soubor › Uložit jako, v poli Uložit jako typ vyber **Animovaný GIF (.gif)** a zvol místo uložení."
+      "title": "Uložte jako GIF",
+      "text": "Zvolte Soubor › Uložit jako…, v poli Uložit jako typ vyberte **Animovaný GIF (.gif)** a zvolte místo uložení."
     }
   ],
   "kept": [
@@ -56,15 +56,15 @@
   ],
   "sections": [
     {
-      "h2": "Udrž GIF malý",
+      "h2": "Udržte GIF malý",
       "paragraphs": [
-        "GIF komprimuje mnohem méně než MP4 a aplikace Video nestanovuje limit délky. Každá sekunda videa přidá až 15 snímků, proto označ jen potřebné sekundy. Snímky, které se nemění, se uloží jednou, což pomáhá u záznamů obrazovky a nehybných scén."
+        "GIF komprimuje mnohem méně než MP4 a aplikace Video nestanovuje limit délky. Každá sekunda videa přidá až 15 snímků, proto označte jen potřebné sekundy. Snímky, které se nemění, se uloží jednou, což pomáhá u záznamů obrazovky a nehybných scén."
       ]
     },
     {
-      "h2": "Potřebuješ místo toho jediný snímek?",
+      "h2": "Potřebujete místo toho jediný snímek?",
       "paragraphs": [
-        "Stiskni **Uložit snímek jako PNG** a ulož zobrazený snímek v plných rozměrech videa, nebo ho otevři v [aplikaci Obrázek](apps/image), kde ho můžeš oříznout či uložit jako JPG."
+        "Stiskněte **Uložit snímek jako PNG** a uložte zobrazený snímek v plných rozměrech videa, nebo ho otevřete v [aplikaci Obrázek](apps/image), kde ho můžete oříznout či uložit jako JPG."
       ]
     }
   ],

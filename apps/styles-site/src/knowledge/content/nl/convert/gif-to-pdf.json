@@ -10,8 +10,8 @@
   },
   "steps": [
     {
-      "title": "Open Bestanden combineren",
-      "text": "Druk op **PDF openen** op deze pagina en kies Start › Bestanden combineren. Het dialoogvenster Bestanden combineren tot een PDF opent. Verwijder de geopende PDF uit de lijst als je die niet wilt meenemen."
+      "title": "Open Combineren",
+      "text": "Druk op **PDF openen** op deze pagina en kies Start › Combineren. Het dialoogvenster Bestanden combineren tot een PDF opent. Verwijder de geopende PDF uit de lijst als je die niet wilt meenemen."
     },
     {
       "title": "Voeg de GIF-bestanden toe",
@@ -47,7 +47,7 @@
   "faq": [
     {
       "q": "Kan ik elk GIF-frame op een eigen pagina zetten?",
-      "a": "Niet in één stap: alleen het eerste frame komt in de PDF. De [app Afbeelding](apps/image) opent elk frame van een geanimeerde GIF als laag. Bestand › Frames exporteren… slaat ze op als PNG-bestanden in een ZIP. Pak de ZIP uit en voeg die PNG-bestanden toe aan een PDF."
+      "a": "Niet in één stap: alleen het eerste frame komt in de PDF. De [app Afbeelding](apps/image) opent elk frame van een geanimeerde GIF als laag. Bestand › Lagen exporteren als afbeeldingen… slaat ze op als PNG-bestanden in een ZIP. Pak de ZIP uit en voeg die PNG-bestanden toe aan een PDF."
     },
     {
       "q": "Kan ik een GIF toevoegen aan een bestaande PDF?",

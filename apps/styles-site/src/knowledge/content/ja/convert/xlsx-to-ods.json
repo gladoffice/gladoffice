@@ -1,6 +1,6 @@
 {
   "title": "XLSXをODSに無料変換、OpenDocumentで保存 | GladOffice",
-  "description": "ExcelブックをLibreOfficeやODF要件向けにOpenDocumentスプレッドシート（.ods）で保存。ブラウザー内のLibreOfficeで動作し、アップロード不要です。",
+  "description": "ExcelブックをLibreOfficeやODF要件向けにOpenDocumentスプレッドシート(.ods)で保存。ブラウザー内のLibreOfficeで動作し、アップロード不要です。",
   "h1": "XLSXをODSに変換",
   "lead": "Excelブックを公開形式のOpenDocumentで保存します。ウェブ向けのLibreOfficeが`.ods`を書き出します。",
   "app": "sheet",
@@ -15,7 +15,7 @@
     },
     {
       "title": "名前を付けて保存でODSを選ぶ",
-      "text": "ファイル › 名前を付けて保存…を選び、**ファイルの種類**でOpenDocumentスプレッドシート（.ods）を選びます。文書変換機能が書き出す形式であることがダイアログに表示されます。"
+      "text": "ファイル › 名前を付けて保存…を選び、**ファイルの種類**でOpenDocumentスプレッドシート(.ods)を選びます。文書変換機能が書き出す形式であることがダイアログに表示されます。"
     },
     {
       "title": "ファイルを保存する",

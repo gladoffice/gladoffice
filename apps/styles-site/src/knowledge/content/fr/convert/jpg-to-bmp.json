@@ -15,7 +15,7 @@
     },
     {
       "title": "Enregistrez au format BMP",
-      "text": "Choisissez Fichier › Enregistrer sous…, sélectionnez **Image BMP (.bmp)** dans **Type**, puis l’emplacement."
+      "text": "Choisissez Fichier › Enregistrer sous…, sélectionnez **Image BMP (.bmp)** dans **Type de fichier**, puis l’emplacement."
     }
   ],
   "kept": [

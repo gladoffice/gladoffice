@@ -11,15 +11,15 @@
   "steps": [
     {
       "title": "Mở MIDI",
-      "text": "Bấm **Mở Âm nhạc & Bản nhạc** trên trang này, rồi chọn Tệp › Mở… và chọn `.mid` hoặc `.midi`. **Báo cáo chuyển đổi** liệt kê nốt được dịch vào lưới."
+      "text": "Bấm **Mở Âm nhạc và bản nhạc** trên trang này, rồi chọn Tệp › Mở… và chọn `.mid` hoặc `.midi`. **Báo cáo chuyển đổi** liệt kê nốt được dịch vào lưới."
     },
     {
       "title": "Đặt tiêu đề và giọng",
-      "text": "Trong **Thiết lập bài nhạc**, nhập tiêu đề, tác giả và kiểm tra giọng. Tiêu đề ban đầu là tên tệp; tệp không có hóa biểu mở ở Đô trưởng."
+      "text": "Trong **Cài đặt bài hát**, nhập tiêu đề, tác giả và kiểm tra giọng. Tiêu đề ban đầu là tên tệp; tệp không có hóa biểu mở ở Đô trưởng."
     },
     {
       "title": "Chọn nội dung in",
-      "text": "Trong menu Tệp, chọn hoặc bỏ **Bản nhạc xuất kèm phần đệm**. Trống của MIDI là rãnh đệm."
+      "text": "Trong menu Tệp, chọn hoặc bỏ **Bản nhạc xuất ra bao gồm phần đệm**. Trống của MIDI là rãnh đệm."
     },
     {
       "title": "Xuất PDF",
@@ -70,7 +70,7 @@
     },
     {
       "q": "Tôi có thể chỉ in giai điệu không?",
-      "a": "Có. Bỏ **Bản nhạc xuất kèm phần đệm** để bỏ trống. Muốn bỏ rãnh nốt, xóa trong thẻ **Rãnh** trước khi xuất; hoàn tác sẽ khôi phục."
+      "a": "Có. Bỏ **Bản nhạc xuất ra bao gồm phần đệm** để bỏ trống. Muốn bỏ rãnh nốt, xóa trong thẻ **Rãnh** trước khi xuất; hoàn tác sẽ khôi phục."
     }
   ],
   "related": [

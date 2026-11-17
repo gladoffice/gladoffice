@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Open het .html-bestand",
-      "text": "Druk op **Code & tekst openen** op deze pagina, kies Bestand › Openen… of sleep het `.html`- of `.htm`-bestand naar het venster. Code & tekst toont de bron en een voorbeeld."
+      "text": "Druk op **Code en tekst openen** op deze pagina, kies Bestand › Openen… of sleep het `.html`- of `.htm`-bestand naar het venster. Code en tekst toont de bron en een voorbeeld."
     },
     {
       "title": "Exporteren als Word",
-      "text": "Kies Bestand › Als Word exporteren… en kies waar je de `.docx` opslaat."
+      "text": "Kies Bestand › Exporteren als Word… en kies waar je de `.docx` opslaat."
     }
   ],
   "kept": [
@@ -50,14 +50,14 @@
     {
       "h2": "De pagina als document bewerken",
       "paragraphs": [
-        "Je kunt het bestand ook openen via Bestand › Openen met › Document. De [app Document](apps/doc) leest dan de tekststructuur (koppen, lijsten, tabellen, links) en laat stijlen, scripts en gekoppelde afbeeldingen weg. Een pagina met samengevoegde tabelcellen opent niet op deze manier. Gebruik daarvoor Als Word exporteren."
+        "Je kunt het bestand ook openen via Bestand › Openen met › Document. De [app Document](apps/doc) leest dan de tekststructuur (koppen, lijsten, tabellen, links) en laat stijlen, scripts en gekoppelde afbeeldingen weg. Een pagina met samengevoegde tabelcellen opent niet op deze manier. Gebruik daarvoor Exporteren als Word."
       ]
     }
   ],
   "faq": [
     {
       "q": "Kan ik rechtstreeks een pagina van een website omzetten?",
-      "a": "Nee. Sla de pagina eerst in je browser op als HTML-bestand en open dat bestand in Code & tekst. GladOffice haalt geen pagina's van internet op."
+      "a": "Nee. Sla de pagina eerst in je browser op als HTML-bestand en open dat bestand in Code en tekst. GladOffice haalt geen pagina's van internet op."
     }
   ],
   "related": [

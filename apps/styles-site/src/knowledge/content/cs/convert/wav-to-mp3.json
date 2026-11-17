@@ -1,8 +1,8 @@
 {
   "title": "WAV na MP3 zdarma, bez nahrávání | GladOffice",
-  "description": "Převeď WAV na MP3 na svém zařízení: stereo, 192 kbit/s, zachovaná vzorkovací frekvence. Zdarma, bez nahrávání a účtu. Postup, změny a odpovědi.",
+  "description": "Převeďte WAV na MP3 na svém zařízení: stereo, 192 kbit/s, zachovaná vzorkovací frekvence. Zdarma, bez nahrávání a účtu. Postup, změny a odpovědi.",
   "h1": "Převod WAV na MP3",
-  "lead": "Zmenši velkou nahrávku WAV tak, aby šla poslat nebo zveřejnit online.",
+  "lead": "Zmenšete velkou nahrávku WAV tak, aby šla poslat nebo zveřejnit online.",
   "app": "audio",
   "why": {
     "h2": "Proč převádět WAV na MP3",
@@ -10,12 +10,12 @@
   },
   "steps": [
     {
-      "title": "Otevři soubor WAV",
-      "text": "Stiskni **Otevřít Audio** na této stránce, zvol Soubor › Otevřít… a vyber soubor `.wav`."
+      "title": "Otevřete soubor WAV",
+      "text": "Stiskněte **Otevřít Zvuk** na této stránce, zvolte Soubor › Otevřít… a vyberte soubor `.wav`."
     },
     {
-      "title": "Ulož jako MP3",
-      "text": "Zvol Soubor › Uložit jako, v Uložit jako typ vyber **Zvuk MP3 (.mp3)** a ulož."
+      "title": "Uložte jako MP3",
+      "text": "Zvolte Soubor › Uložit jako…, v Uložit jako typ vyberte **Zvuk MP3 (.mp3)** a uložte."
     }
   ],
   "kept": [
@@ -29,7 +29,7 @@
       "text": "Oba kanály stereofonního WAV."
     },
     {
-      "text": "Tvé úpravy: uložené MP3 je mix všech stop s jejich hlasitostí, ztlumením a sólem."
+      "text": "Vaše úpravy: uložené MP3 je mix všech stop s jejich hlasitostí, ztlumením a sólem."
     }
   ],
   "changes": [
@@ -56,7 +56,7 @@
     {
       "h2": "Kodér MP3",
       "paragraphs": [
-        "Aplikace Audio používá vlastní malý kodér MP3 sestavený do WebAssembly a načtený z vlastního webu GladOffice při prvním ukládání MP3. Běží v pracovní úloze na pozadí, takže editor reaguje i při kódování dlouhého souboru. Funguje v každém současném prohlížeči."
+        "Aplikace Zvuk používá vlastní malý kodér MP3 sestavený do WebAssembly a načtený z vlastního webu GladOffice při prvním ukládání MP3. Běží v pracovní úloze na pozadí, takže editor reaguje i při kódování dlouhého souboru. Funguje v každém současném prohlížeči."
       ]
     }
   ],
@@ -70,8 +70,8 @@
   ],
   "faq": [
     {
-      "q": "Můžu spojit více souborů WAV do jednoho MP3?",
-      "a": "Ano. Otevři první soubor, stiskni Spojit a přidej každý další za konec, potom ulož jako MP3."
+      "q": "Mohu spojit více souborů WAV do jednoho MP3?",
+      "a": "Ano. Otevřete první soubor, stiskněte Spojit a přidejte každý další za konec, potom uložte jako MP3."
     }
   ]
 }

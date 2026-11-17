@@ -10,12 +10,12 @@
   },
   "steps": [
     {
-      "title": "Buka DOCX kamu",
-      "text": "Tekan **Buka Dokumen** di halaman ini, lalu buka `.docx` melalui Berkas › Buka… atau dengan menjatuhkannya ke jendela."
+      "title": "Buka DOCX Anda",
+      "text": "Tekan **Buka Dokumen** di halaman ini, lalu buka `.docx` melalui File › Buka… atau dengan menjatuhkannya ke jendela."
     },
     {
       "title": "Ekspor halaman",
-      "text": "Pilih Berkas › Ekspor Halaman sebagai Gambar…. Aplikasi menata halaman dan menggambar masing-masing."
+      "text": "Pilih File › Ekspor halaman sebagai gambar…. Aplikasi menata halaman dan menggambar masing-masing."
     },
     {
       "title": "Simpan hasilnya",
@@ -35,20 +35,20 @@
   ],
   "changes": [
     {
-      "text": "Teks menjadi bagian gambar: kamu tidak bisa memilih, mencari, atau mengeditnya."
+      "text": "Teks menjadi bagian gambar: Anda tidak bisa memilih, mencari, atau mengeditnya."
     },
     {
       "text": "Tautan tidak lagi bisa diklik."
     },
     {
-      "text": "Kamu tidak bisa memilih halaman tertentu atau resolusi lain; setiap halaman ditulis pada 192 dpi."
+      "text": "Anda tidak bisa memilih halaman tertentu atau resolusi lain; setiap halaman ditulis pada 192 dpi."
     }
   ],
   "sections": [
     {
       "h2": "Format gambar lain",
       "paragraphs": [
-        "Untuk mendapatkan halaman JPG atau sebagian halaman saja, ekspor PDF dahulu melalui Berkas › Ekspor PDF, lalu buka di [aplikasi PDF](apps/pdf) dan ubah halaman yang diinginkan menjadi gambar di sana. Lihat [PDF ke JPG](convert/pdf-to-jpg)."
+        "Untuk mendapatkan halaman JPG atau sebagian halaman saja, ekspor PDF dahulu melalui File › Ekspor PDF, lalu buka di [aplikasi PDF](apps/pdf) dan ubah halaman yang diinginkan menjadi gambar di sana. Lihat [PDF ke JPG](convert/pdf-to-jpg)."
       ]
     }
   ],

@@ -15,11 +15,11 @@
     },
     {
       "title": "Marca los segundos que necesitas",
-      "text": "Pulsa **Establecer inicio** donde empieza la acción y **Establecer fin** donde termina. Omite el principio y el final de la grabación en los que vas a los controles."
+      "text": "Pulsa **Fijar inicio** donde empieza la acción y **Fijar fin** donde termina. Omite el principio y el final de la grabación en los que vas a los controles."
     },
     {
       "title": "Guarda como GIF",
-      "text": "Elige Archivo › Guardar como, selecciona **GIF animado (.gif)** en Tipo y elige dónde guardarlo."
+      "text": "Elige Archivo › Guardar como…, selecciona **GIF animado (.gif)** en Guardar como tipo y elige dónde guardarlo."
     }
   ],
   "kept": [

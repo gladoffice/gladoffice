@@ -1,8 +1,8 @@
 {
   "title": "Tabulkový editor pro Excel a CSV zdarma, offline | GladOffice",
-  "description": "Otevírej, upravuj a ukládej XLSX, XLS, ODS a CSV v prohlížeči. Vzorce, grafy, kontingenční tabulky a export PDF. Bez nahrávání a účtu, i offline.",
-  "h1": "Upravuj tabulky Excel, ODS a CSV v prohlížeči",
-  "lead": "Pracuj se vzorci, grafy, tabulkami a kontingenčními tabulkami, pak ulož zpět do stejného souboru nebo exportuj PDF, CSV či TSV.",
+  "description": "Otevírejte, upravujte a ukládejte XLSX, XLS, ODS a CSV v prohlížeči. Vzorce, grafy, kontingenční tabulky a export PDF. Bez nahrávání a účtu, i offline.",
+  "h1": "Upravujte tabulky Excel, ODS a CSV v prohlížeči",
+  "lead": "Pracujte se vzorci, grafy, tabulkami a kontingenčními tabulkami, pak uložte zpět do stejného souboru nebo exportujte PDF, CSV či TSV.",
   "fan": [
     "csv",
     "xls",
@@ -32,17 +32,17 @@
     {
       "glyph": "sigma",
       "title": "Vzorce, které se přepočítávají",
-      "text": "Piš vzorce jako v Excelu, včetně dynamických polí jako FILTER, SORT a UNIQUE. Karta Vzorce nabízí Vložit funkci, Automatický součet, Správce názvů, Předchůdci, Následníci a Okno kukátka."
+      "text": "Pište vzorce jako v Excelu, včetně dynamických polí jako FILTER, SORT a UNIQUE. Karta Vzorce nabízí Vložit funkci, Automatický součet, Správce názvů, Předchůdci, Následníci a Okno kukátka."
     },
     {
       "glyph": "chart-column",
       "title": "Grafy a minigrafy",
-      "text": "Vkládej sloupcové, pruhové, spojnicové, plošné, výsečové, bodové, paprskové, prstencové a kombinované grafy nebo Doporučené grafy z výběru. Minigrafy kreslí malý spojnicový, sloupcový nebo výherní/proherní graf v buňce."
+      "text": "Vkládejte sloupcové, pruhové, spojnicové, plošné, výsečové, bodové, paprskové, prstencové a kombinované grafy nebo Doporučené grafy z výběru. Minigrafy kreslí malý spojnicový, sloupcový nebo výherní/proherní graf v buňce."
     },
     {
       "glyph": "table",
       "title": "Tabulky a kontingenční tabulky",
-      "text": "Naformátuj oblast jako tabulku Excel, vytvoř z výběru kontingenční tabulku či graf a filtruj je průřezy a časovými osami."
+      "text": "Naformátujte oblast jako tabulku Excel, vytvořte z výběru kontingenční tabulku či graf a filtrujte je průřezy a časovými osami."
     },
     {
       "glyph": "paintbrush",
@@ -51,8 +51,8 @@
     },
     {
       "glyph": "funnel",
-      "title": "Řaď, filtruj a čisti data",
-      "text": "Karta Data nabízí Seřadit, Vlastní řazení, Filtr, Odebrat duplicity, Text do sloupců, Dynamické doplňování, Ověření dat, Sloučit, Souhrn a Hledání řešení."
+      "title": "Řaďte, filtrujte a čistěte data",
+      "text": "Karta Data nabízí Seřadit, Vlastní řazení…, Filtr, Odstranit duplicity, Text do sloupců, Dynamické doplňování, Ověření dat, Sloučit, Souhrn a Hledání řešení."
     },
     {
       "glyph": "file-spreadsheet",
@@ -62,16 +62,16 @@
     {
       "glyph": "braces",
       "title": "JSON a HTML",
-      "text": "Seznam záznamů `.json` se otevře jako list přes Soubor › Otevřít v a Uložit jej zapíše zpět jako JSON. Uložit jako nabízí JSON pro aktivní list a Exportovat HTML… vytvoří jednu webovou stránku s tabulkou pro každý list. Viz [XLSX na JSON](convert/xlsx-to-json) a [XLSX na HTML](convert/xlsx-to-html)."
+      "text": "Seznam záznamů `.json` se otevře jako list přes Soubor › Otevřít v editoru a Uložit jej zapíše zpět jako JSON. Uložit jako nabízí JSON pro aktivní list a Exportovat HTML… vytvoří jednu webovou stránku s tabulkou pro každý list. Viz [XLSX na JSON](convert/xlsx-to-json) a [XLSX na HTML](convert/xlsx-to-html)."
     },
     {
       "glyph": "printer",
       "title": "Tisk a export PDF",
-      "text": "Na kartě Rozložení stránky nastav oblast tisku, tisk názvů, okraje, velikost papíru a Přizpůsobit měřítko. PDF má skutečný, označitelný text v písmech použitých v listu."
+      "text": "Na kartě Rozložení stránky nastavte oblast tisku, tisk názvů, okraje, velikost papíru a Přizpůsobit měřítko. PDF má skutečný, označitelný text v písmech použitých v listu."
     },
     {
       "glyph": "lock-keyhole",
-      "title": "Chraň listy a sešity",
+      "title": "Chraňte listy a sešity",
       "text": "Zamknout list, Zamknout sešit a Povolit úpravy oblastí jsou na kartě Revize spolu s poznámkami a komentáři."
     },
     {
@@ -108,7 +108,7 @@
           "text": "Kde nemůže běžet konvertor dokumentů, otevře se `.xls` či `.ods` jako nová kopie `.xlsx` jen s hodnotami, vzorci a formáty data."
         },
         {
-          "text": "Tisk a Exportovat PDF zpracují nejvýše 50 000 buněk najednou; pro větší listy nastav Oblast tisku."
+          "text": "Tisk a Exportovat PDF zpracují nejvýše 50 000 buněk najednou; pro větší listy nastavte Oblast tisku."
         },
         {
           "text": "Soubory Apple Numbers se připravují pro vydání Beta.",
@@ -124,11 +124,11 @@
     },
     {
       "q": "Mohu exportovat všechny listy do jednoho PDF?",
-      "a": "Exportuj každý list a pak soubory spoj pomocí Sloučit soubory v [aplikaci PDF](apps/pdf)."
+      "a": "Exportujte každý list a pak soubory spojte pomocí Sloučit soubory v [aplikaci PDF](apps/pdf)."
     },
     {
       "q": "Mohu zobrazit CSV jako prostý text?",
-      "a": "Ano. `.csv` a `.tsv` se ve výchozím stavu otevírají v aplikaci Tabulka. Zvol Soubor › Otevřít v a vyber [Kód a text](apps/text) pro úpravu surového textu."
+      "a": "Ano. `.csv` a `.tsv` se ve výchozím stavu otevírají v aplikaci Tabulka. Zvolte Soubor › Otevřít v editoru a vyberte [Kód a text](apps/text) pro úpravu surového textu."
     }
   ],
   "related": [

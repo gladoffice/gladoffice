@@ -1,6 +1,6 @@
 {
   "title": "Ubah OBJ ke GLB gratis di browser, tanpa unggahan | GladOffice",
-  "description": "Kemas model OBJ ke satu GLB untuk web, AR, atau mesin game di perangkatmu. Bentuk, nama, dan warna verteks tetap. Gratis, tanpa unggahan atau akun.",
+  "description": "Kemas model OBJ ke satu GLB untuk web, AR, atau mesin game di perangkat Anda. Bentuk, nama, dan warna verteks tetap. Gratis, tanpa unggahan atau akun.",
   "h1": "Ubah OBJ ke GLB",
   "lead": "Jadikan Wavefront OBJ sebagai satu berkas GLB yang dimuat penampil web dan mesin game.",
   "app": "model",
@@ -10,12 +10,12 @@
   },
   "steps": [
     {
-      "title": "Pilih OBJ kamu",
+      "title": "Pilih OBJ Anda",
       "text": "Tekan **Buka Model 3D** di halaman ini, lalu pilih berkas `.obj`. Jika merujuk `.mtl`, penampil mencantumkannya di bawah model sebagai tidak dimuat."
     },
     {
       "title": "Simpan sebagai GLB",
-      "text": "Pilih Berkas › Simpan Sebagai, pilih **Model 3D Biner glTF (.glb)** pada Simpan sebagai tipe, lalu pilih lokasi penyimpanan."
+      "text": "Pilih File › Simpan Sebagai…, pilih **Model 3D Biner glTF (.glb)** pada Simpan sebagai jenis, lalu pilih lokasi penyimpanan."
     }
   ],
   "kept": [

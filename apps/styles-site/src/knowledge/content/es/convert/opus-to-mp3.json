@@ -19,7 +19,7 @@
     },
     {
       "title": "Guarda como MP3",
-      "text": "Elige Archivo › Guardar como, selecciona **Audio MP3 (.mp3)** en Tipo y guarda."
+      "text": "Elige Archivo › Guardar como…, selecciona **Audio MP3 (.mp3)** en Guardar como tipo y guarda."
     }
   ],
   "kept": [
@@ -51,7 +51,7 @@
     {
       "h2": "Si el archivo no se abre",
       "paragraphs": [
-        "Audio descodifica Opus con tu navegador. Si no puede, la pestaña indica «Este navegador no puede descodificar» junto al nombre; prueba otro navegador actual. Un `.opus` es un Ogg, así que lo mismo se aplica a un `.ogg` con Opus dentro."
+        "Audio descodifica Opus con tu navegador. Si no puede, la pestaña indica «Este navegador no puede decodificar» junto al nombre; prueba otro navegador actual. Un `.opus` es un Ogg, así que lo mismo se aplica a un `.ogg` con Opus dentro."
       ]
     }
   ],

@@ -1,21 +1,21 @@
 {
   "title": "Ubah PDF ke Excel gratis di browser, tanpa unggahan | GladOffice",
-  "description": "Jadikan tabel PDF sel Excel di perangkatmu. Angka, persentase, dan mata uang menjadi angka asli. Gratis, di browser, tanpa unggahan.",
+  "description": "Jadikan tabel PDF sel Excel di perangkat Anda. Angka, persentase, dan mata uang menjadi angka asli. Gratis, di browser, tanpa unggahan.",
   "h1": "Ubah PDF ke Excel",
-  "lead": "Ambil tabel dari PDF ke buku kerja `.xlsx` yang bisa kamu urutkan dan pakai menghitung.",
+  "lead": "Ambil tabel dari PDF ke buku kerja `.xlsx` yang bisa Anda urutkan dan pakai menghitung.",
   "app": "pdf",
   "why": {
     "h2": "Mengapa mengubah PDF ke Excel",
-    "text": "Laporan rekening, daftar harga, dan laporan sering diterima sebagai PDF. Menyalin tabelnya manual lambat dan rawan kesalahan. Dalam spreadsheet, kamu bisa mengurutkan, memfilter, dan menjumlahkan angka."
+    "text": "Laporan rekening, daftar harga, dan laporan sering diterima sebagai PDF. Menyalin tabelnya manual lambat dan rawan kesalahan. Dalam spreadsheet, Anda bisa mengurutkan, memfilter, dan menjumlahkan angka."
   },
   "steps": [
     {
-      "title": "Buka PDF kamu",
+      "title": "Buka PDF Anda",
       "text": "Tekan **Buka PDF** di halaman ini, lalu pilih **Buka PDF**, atau jatuhkan berkas `.pdf` ke jendela."
     },
     {
       "title": "Konversi ke Excel",
-      "text": "Pilih Konversi › Ke Excel. Kamu melihat halaman yang sedang dikonversi, dan bisa membatalkan."
+      "text": "Pilih Konversi › Ke Excel. Anda melihat halaman yang sedang dikonversi, dan bisa membatalkan."
     },
     {
       "title": "Simpan buku kerja",

@@ -15,7 +15,7 @@
     },
     {
       "title": "Salva come WAV",
-      "text": "Scegli File › Salva con nome, seleziona **Audio WAV, 16 bit (.wav)** in Tipo file e salva. Scegli **Audio WAV, 24 bit (.wav)** per un file Apple Lossless a 24 bit."
+      "text": "Scegli File › Salva con nome, seleziona **Audio WAV, 16 bit (.wav)** in Tipo di file e salva. Scegli **Audio WAV, 24 bit (.wav)** per un file Apple Lossless a 24 bit."
     }
   ],
   "kept": [

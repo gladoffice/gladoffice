@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Mở JPG",
-      "text": "Bấm **Mở Ảnh** trên trang này, rồi chọn Tệp › Mở… và chọn `.jpg`. Cắt ảnh lúc này nếu trang cần tỷ lệ khác."
+      "text": "Bấm **Mở Hình ảnh** trên trang này, rồi chọn Tệp › Mở… và chọn `.jpg`. Cắt ảnh lúc này nếu trang cần tỷ lệ khác."
     },
     {
-      "title": "Lưu thành WebP",
-      "text": "Chọn Tệp › Lưu thành… rồi chọn **Ảnh WebP (.webp)** trong **Lưu dưới dạng**. Hộp **Chất lượng** có thanh trượt 1 đến 100, bắt đầu 90, cùng dung lượng tệp. Bấm **OK** rồi chọn nơi lưu."
+      "title": "Lưu dưới dạng WebP",
+      "text": "Chọn Tệp › Lưu dưới dạng… rồi chọn **Hình ảnh WebP (.webp)** trong **Loại tệp**. Hộp **Chất lượng** có thanh trượt 1 đến 100, bắt đầu 90, cùng dung lượng tệp. Bấm **OK** rồi chọn nơi lưu."
     }
   ],
   "kept": [

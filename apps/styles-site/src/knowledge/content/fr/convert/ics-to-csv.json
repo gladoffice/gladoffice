@@ -15,11 +15,11 @@
     },
     {
       "title": "Enregistrez au format CSV",
-      "text": "Choisissez Fichier › Enregistrer sous, sélectionnez **CSV, valeurs séparées par des virgules (.csv)**, puis l’emplacement."
+      "text": "Choisissez Fichier › Enregistrer sous…, sélectionnez **CSV, valeurs séparées par des virgules (.csv)**, puis l’emplacement."
     },
     {
       "title": "Ouvrez le CSV",
-      "text": "Ouvrez le fichier dans l’[application Tableur](apps/sheet) ou tout autre tableur."
+      "text": "Ouvrez le fichier dans l’[application Feuille de calcul](apps/sheet) ou tout autre tableur."
     }
   ],
   "kept": [

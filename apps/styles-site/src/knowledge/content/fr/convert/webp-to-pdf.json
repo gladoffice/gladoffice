@@ -10,8 +10,8 @@
   },
   "steps": [
     {
-      "title": "Ouvrez Combiner des fichiers",
-      "text": "Appuyez sur **Ouvrir PDF** sur cette page, puis choisissez Accueil › Combiner des fichiers. La boîte de dialogue Combiner des fichiers en PDF s’ouvre. Retirez le PDF ouvert de la liste si vous ne le voulez pas."
+      "title": "Ouvrez Combiner",
+      "text": "Appuyez sur **Ouvrir PDF** sur cette page, puis choisissez Accueil › Combiner. La boîte de dialogue Combiner des fichiers en un PDF s’ouvre. Retirez le PDF ouvert de la liste si vous ne le voulez pas."
     },
     {
       "title": "Ajoutez les WebP",
@@ -19,7 +19,7 @@
     },
     {
       "title": "Choisissez le format de page",
-      "text": "Sous Images, choisissez **Ajuster à l’image**, **A4** ou **Lettre US**."
+      "text": "Sous Images, choisissez **Ajuster à l’image**, **A4** ou **Lettre**."
     },
     {
       "title": "Créez et enregistrez",
@@ -55,7 +55,7 @@
     },
     {
       "q": "Puis-je mélanger WebP, JPG et PNG dans un seul PDF ?",
-      "a": "Oui. La boîte de dialogue Combiner des fichiers accepte ensemble les images PNG, JPEG, GIF, BMP et WebP, ainsi que les PDF et fichiers Office."
+      "a": "Oui. La boîte de dialogue Combiner des fichiers en un PDF accepte ensemble les images PNG, JPEG, GIF, BMP et WebP, ainsi que les PDF et fichiers Office."
     }
   ],
   "related": [

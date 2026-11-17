@@ -2,7 +2,7 @@
   "title": "Ubah komik CBZ ke AZW3 untuk Kindle tanpa unggahan | GladOffice",
   "description": "Ubah komik dan manga CBZ ke AZW3 di browser, lalu salin ke Kindle melalui kabel. Satu halaman per gambar, sampul dipertahankan. Gratis, tanpa unggahan.",
   "h1": "Ubah CBZ ke AZW3 untuk Kindle",
-  "lead": "Jadikan komik CBZ sebagai berkas AZW3 yang dibuka Kindle setelah kamu salin melalui kabel. Setiap gambar menjadi satu halaman.",
+  "lead": "Jadikan komik CBZ sebagai berkas AZW3 yang dibuka Kindle setelah Anda salin melalui kabel. Setiap gambar menjadi satu halaman.",
   "app": "ebook",
   "why": {
     "h2": "Mengapa mengubah CBZ ke AZW3",
@@ -10,12 +10,12 @@
   },
   "steps": [
     {
-      "title": "Pilih CBZ kamu",
+      "title": "Pilih CBZ Anda",
       "text": "Tekan **Buka Buku Elektronik** di halaman ini, lalu pilih berkas `.cbz`, atau jatuhkan ke jendela GladOffice."
     },
     {
       "title": "Simpan sebagai AZW3",
-      "text": "Pilih Berkas › Simpan Sebagai, lalu pilih **Buku Elektronik Kindle (.azw3)**."
+      "text": "Pilih File › Simpan Sebagai…, lalu pilih **Buku Elektronik Kindle (.azw3)**."
     },
     {
       "title": "Salin ke Kindle",

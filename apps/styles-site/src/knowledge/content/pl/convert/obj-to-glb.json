@@ -15,7 +15,7 @@
     },
     {
       "title": "Zapisz jako GLB",
-      "text": "Wybierz Plik › Zapisz jako, **Binarny model 3D glTF (.glb)** w polu Zapisz jako typ i miejsce zapisu."
+      "text": "Wybierz Plik › Zapisz jako…, **Model 3D glTF binarny (.glb)** w polu Zapisz jako typ i miejsce zapisu."
     }
   ],
   "kept": [
@@ -43,7 +43,7 @@
       "text": "Linie i punkty OBJ zapisują się jako linie i punkty, nie powierzchnie."
     },
     {
-      "text": "Wyłącz **Szkielet** przed zapisem: gdy jest włączony, GLB zapisuje się jako linie zamiast powierzchni."
+      "text": "Wyłącz opcję **Siatka** przed zapisem: gdy jest włączona, GLB zapisuje się jako linie zamiast powierzchni."
     }
   ],
   "sections": [

@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Mở ảnh",
-      "text": "Bấm **Mở Ảnh** trên trang này, rồi chọn Tệp › Mở… và chọn `.heic` hoặc `.heif`. Tên thẻ lập tức có đuôi `.png` vì ứng dụng Ảnh mở HEIC nhưng không ghi được."
+      "text": "Bấm **Mở Hình ảnh** trên trang này, rồi chọn Tệp › Mở… và chọn `.heic` hoặc `.heif`. Tên thẻ lập tức có đuôi `.png` vì ứng dụng Hình ảnh mở HEIC nhưng không ghi được."
     },
     {
       "title": "Lưu ảnh",
-      "text": "Chọn Tệp › Lưu. HEIC mở trong ứng dụng Ảnh được lưu PNG. Tệp › Lưu thành… với **Ảnh PNG (.png)** trong **Lưu dưới dạng** cho cùng kết quả."
+      "text": "Chọn Tệp › Lưu. HEIC mở trong ứng dụng Hình ảnh được lưu PNG. Tệp › Lưu dưới dạng… với **Hình ảnh PNG (.png)** trong **Loại tệp** cho cùng kết quả."
     },
     {
       "title": "Chọn nơi đặt tệp",
@@ -68,7 +68,7 @@
   "faq": [
     {
       "q": "Ảnh iPhone có tạo PNG trong suốt không?",
-      "a": "Không. Ảnh máy chụp không có vùng trong suốt nên PNG hoàn toàn đục. Bạn có thể xóa vùng bằng công cụ ứng dụng Ảnh trước khi lưu."
+      "a": "Không. Ảnh máy chụp không có vùng trong suốt nên PNG hoàn toàn đục. Bạn có thể xóa vùng bằng công cụ ứng dụng Hình ảnh trước khi lưu."
     }
   ],
   "related": [

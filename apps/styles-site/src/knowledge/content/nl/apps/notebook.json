@@ -34,7 +34,7 @@
     {
       "glyph": "code",
       "title": "Gemarkeerde code",
-      "text": "Python-, JavaScript- en TypeScript-code krijgt kleuren met dezelfde parsers als Code & tekst. Code in andere talen verschijnt als platte tekst."
+      "text": "Python-, JavaScript- en TypeScript-code krijgt kleuren met dezelfde parsers als Code en tekst. Code in andere talen verschijnt als platte tekst."
     },
     {
       "glyph": "images",
@@ -59,7 +59,7 @@
     {
       "glyph": "globe",
       "title": "Opslaan als één webpagina",
-      "text": "Bestand › Opslaan als › Webpagina schrijft één HTML-bestand met de afbeeldingen erin. Het laadt niets van buiten en voert geen scripts uit."
+      "text": "Bestand › Opslaan als… › Webpagina schrijft één HTML-bestand met de afbeeldingen erin. Het laadt niets van buiten en voert geen scripts uit."
     },
     {
       "glyph": "file-down",
@@ -76,7 +76,7 @@
     {
       "h2": "Notebookbestanden openen",
       "paragraphs": [
-        "Sleep het `.ipynb`-bestand naar het GladOffice-venster of kies Bestand › Openen. Het bestand gaat rechtstreeks naar de app Notebook. Je kunt ook **Andere viewers** kiezen op de startpagina en vervolgens **Notebook**."
+        "Sleep het `.ipynb`-bestand naar het GladOffice-venster of kies Bestand › Openen…. Het bestand gaat rechtstreeks naar de app Notebook. Je kunt ook **Andere viewers** kiezen op de startpagina en vervolgens **Notebook**."
       ]
     },
     {

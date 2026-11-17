@@ -1,6 +1,6 @@
 {
   "title": "Soubor HTML: co je zač a jak ho bezpečně otevřít | GladOffice",
-  "description": "Soubor .html je webová stránka v textu. Uprav zdroj s bezpečným náhledem bez skriptů, převeď stránku na dokument Word nebo ji vytiskni jako PDF.",
+  "description": "Soubor .html je webová stránka v textu. Upravte zdroj s bezpečným náhledem bez skriptů, převeďte stránku na dokument Word nebo ji vytiskněte jako PDF.",
   "h1": "HTML",
   "name": "Hypertextový značkovací jazyk",
   "lead": "HTML je textový formát webových stránek. Značky jako `<h1>`, `<p>` a `<table>` označují části stránky a prohlížeč ji vykreslí.",
@@ -57,7 +57,7 @@
     {
       "h2": "Další využití HTML v GladOffice",
       "paragraphs": [
-        "Aplikace [Dokument](apps/doc) otevírá soubor HTML přes Soubor › Otevřít v › Dokument. Zachová strukturu stránky (nadpisy, odstavce, seznamy, tabulky a vložené obrázky) a vynechá styly a skripty; při uložení zapíše prostou stránku HTML. Aplikace [PDF](apps/pdf) přidává soubory HTML do PDF s rozložením na stránky bez spouštění skriptů. Aplikace [Web a aplikace](apps/site) exportuje tvé návrhy jako weby HTML."
+        "Aplikace [Dokument](apps/doc) otevírá soubor HTML přes Soubor › Otevřít v editoru › Dokument. Zachová strukturu stránky (nadpisy, odstavce, seznamy, tabulky a vložené obrázky) a vynechá styly a skripty; při uložení zapíše prostou stránku HTML. Aplikace [PDF](apps/pdf) přidává soubory HTML do PDF s rozložením na stránky bez spouštění skriptů. Aplikace [Web a aplikace](apps/site) exportuje vaše návrhy jako weby HTML."
       ]
     }
   ],
@@ -68,7 +68,7 @@
     },
     {
       "app": "doc",
-      "text": "Přes Soubor › Otevřít v › Dokument: převede strukturu stránky na upravitelný dokument a uloží ho jako prostou stránku HTML."
+      "text": "Přes Soubor › Otevřít v editoru editoru › Dokument: převede strukturu stránky na upravitelný dokument a uloží ho jako prostou stránku HTML."
     }
   ],
   "compare": {

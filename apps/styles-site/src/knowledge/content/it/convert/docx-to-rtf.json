@@ -15,7 +15,7 @@
     },
     {
       "title": "Salva come Rich Text Format",
-      "text": "Scegli File › Salva con nome…. In **Tipo file**, seleziona Rich Text Format (.rtf), poi scegli dove salvare. La prima volta il convertitore di documenti scarica circa 35 MB. RTF compare nell'elenco solo quando il convertitore può essere eseguito nel browser."
+      "text": "Scegli File › Salva con nome…. In **Tipo di file**, seleziona Rich Text Format (.rtf), poi scegli dove salvare. La prima volta il convertitore di documenti scarica circa 35 MB. RTF compare nell'elenco solo quando il convertitore può essere eseguito nel browser."
     }
   ],
   "kept": [

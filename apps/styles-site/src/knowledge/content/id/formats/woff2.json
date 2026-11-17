@@ -31,14 +31,14 @@
       "h2": "Apa itu berkas WOFF2",
       "paragraphs": [
         "WOFF2 memuat font yang sama dengan TTF atau OTF, dikemas lebih rapat daripada WOFF. Semua tabel masuk ke satu aliran Brotli, dan tabel garis bentuk `glyf` serta `loca` biasanya ditulis ulang dalam bentuk ringkas sebelum dikompresi. Browser membalik kedua langkah itu dan mendapatkan kembali font yang bisa dipakai.",
-        "Semua browser saat ini membaca WOFF2. Sistem operasi tidak menginstalnya, jadi untuk memakai font WOFF2 di program desktop, kamu perlu mengubahnya kembali menjadi TTF atau OTF."
+        "Semua browser saat ini membaca WOFF2. Sistem operasi tidak menginstalnya, jadi untuk memakai font WOFF2 di program desktop, Anda perlu mengubahnya kembali menjadi TTF atau OTF."
       ]
     },
     {
       "h2": "Cara GladOffice membaca dan menulis WOFF2",
       "list": [
         {
-          "text": "Pembacaan memakai dekoder WOFF2 milik GladOffice sendiri, yang menyusun ulang tabel `glyf` dan `loca` yang ditransformasi. Dekoder dimuat bersama WOFF2 pertama yang kamu buka."
+          "text": "Pembacaan memakai dekoder WOFF2 milik GladOffice sendiri, yang menyusun ulang tabel `glyf` dan `loca` yang ditransformasi. Dekoder dimuat bersama WOFF2 pertama yang Anda buka."
         },
         {
           "text": "WOFF2 yang memakai transformasi opsional `hmtx`, atau memuat koleksi font, tidak bisa dibuka."

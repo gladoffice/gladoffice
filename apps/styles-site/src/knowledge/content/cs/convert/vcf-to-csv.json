@@ -1,21 +1,21 @@
 {
   "title": "VCF do CSV zdarma, kontakty jako tabulka | GladOffice",
-  "description": "Exportuj kontakty vCard do CSV: jméno, organizace, pozice, telefony, e-maily, adresy, narozeniny a poznámka, řádek na kontakt. Zdarma v prohlížeči.",
+  "description": "Exportujte kontakty vCard do CSV: jméno, organizace, pozice, telefony, e-maily, adresy, narozeniny a poznámka, řádek na kontakt. Zdarma v prohlížeči.",
   "h1": "Převod VCF na CSV",
-  "lead": "Převeď soubor vCard z telefonu či adresáře na tabulku s jedním řádkem na kontakt.",
+  "lead": "Převeďte soubor vCard z telefonu či adresáře na tabulku s jedním řádkem na kontakt.",
   "app": "calendar",
   "why": {
     "h2": "Proč převádět VCF na CSV",
-    "text": "VCF je určený pro telefony a kontaktní programy. CSV se otevře v každém tabulkovém programu, kde můžeš seznam kontaktů vyčistit, seřadit, sloučit nebo použít pro rozesílání pošty."
+    "text": "VCF je určený pro telefony a kontaktní programy. CSV se otevře v každém tabulkovém programu, kde můžete seznam kontaktů vyčistit, seřadit, sloučit nebo použít pro rozesílání pošty."
   },
   "steps": [
     {
-      "title": "Otevři VCF",
-      "text": "Na této stránce stiskni **Otevřít Kalendář a kontakty** a vyber soubor `.vcf`. Každá vizitka se objeví v seznamu; výběrem jedné zkontroluješ podrobnosti."
+      "title": "Otevřete VCF",
+      "text": "Na této stránce stiskněte **Otevřít Kalendář a kontakty** a vyberte soubor `.vcf`. Každá vizitka se objeví v seznamu; výběrem jedné zkontrolujete podrobnosti."
     },
     {
-      "title": "Ulož jako CSV",
-      "text": "Zvol Soubor › Uložit jako, vyber **CSV, hodnoty oddělené čárkami (.csv)** a místo uložení."
+      "title": "Uložte jako CSV",
+      "text": "Zvolte Soubor › Uložit jako…, vyberte **CSV, hodnoty oddělené čárkami (.csv)** a místo uložení."
     }
   ],
   "kept": [
@@ -51,8 +51,8 @@
   ],
   "faq": [
     {
-      "q": "Můžu toto CSV importovat do kontaktů Gmailu či Outlooku?",
-      "a": "Sloupce jsou vlastní GladOffice, ne v importním uspořádání těchto služeb, a telefony i e-maily sdílejí jednu buňku. Pro přesun kontaktů mezi programy importuj samotný soubor VCF, který čtou."
+      "q": "Mohu toto CSV importovat do kontaktů Gmailu či Outlooku?",
+      "a": "Sloupce jsou vlastní GladOffice, ne v importním uspořádání těchto služeb, a telefony i e-maily sdílejí jednu buňku. Pro přesun kontaktů mezi programy importujte samotný soubor VCF, který čtou."
     },
     {
       "q": "Které verze vCard můžu převést?",

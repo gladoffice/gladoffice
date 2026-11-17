@@ -59,7 +59,7 @@
     {
       "glyph": "minimize-2",
       "title": "Simpan sebagai WOFF2",
-      "text": "Fail › Simpan Sebagai › Fon Web (.woff2) menulis fon web termampat dengan penulis WOFF2 dan pemampat Brotli milik GladOffice sendiri."
+      "text": "Fail › Simpan Sebagai… › Fon Web (.woff2) menulis fon web termampat dengan penulis WOFF2 dan pemampat Brotli milik GladOffice sendiri."
     },
     {
       "glyph": "download",
@@ -72,7 +72,7 @@
       "h2": "Had",
       "list": [
         {
-          "text": "Ciri OpenType fon (seperti ligatur atau huruf besar bersaiz kecil) dan pasangan kerningnya tidak disenaraikan. Aplikasi hanya membaca jadual `name`, `head`, `maxp`, `cmap` dan `fvar`."
+          "text": "Ciri OpenType fon (seperti ligatur atau huruf besar bersaiz kecil) dan pelarasan jarak pasangan aksaranya tidak disenaraikan. Aplikasi hanya membaca jadual `name`, `head`, `maxp`, `cmap` dan `fvar`."
         },
         {
           "text": "Maklumat menunjukkan keterangan lesen, bukan alamat web lesen yang mungkin turut dibawa fon."

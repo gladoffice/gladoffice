@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Open je presentatie",
-      "text": "Druk op **Presentatie openen** op deze pagina, kies Bestand › Openen en selecteer het `.glad`-bestand."
+      "text": "Druk op **Presentatie openen** op deze pagina, kies Bestand › Openen… en selecteer het `.glad`-bestand."
     },
     {
       "title": "PowerPoint exporteren",
@@ -33,7 +33,7 @@
       "text": "Bibliotheekvormen, lijnen met pijlpunten, groepen en links."
     },
     {
-      "text": "Begineffecten, overgangen, Morphing en sprekersnotities."
+      "text": "Begineffecten, overgangen, Morf en sprekersnotities."
     },
     {
       "text": "Themakleuren en lettertypen van de presentatie, zodat PowerPoints tabblad Ontwerpen hetzelfde thema toont."

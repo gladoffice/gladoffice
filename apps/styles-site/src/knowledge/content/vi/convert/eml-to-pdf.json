@@ -14,8 +14,8 @@
       "text": "Bấm **Mở Email** trên trang này rồi chọn `.eml`. Thư mở cùng đầu thư, nội dung và đính kèm."
     },
     {
-      "title": "Lưu thành PDF",
-      "text": "Chọn Tệp › Lưu thành và chọn **Tài liệu PDF (.pdf)**. Bộ ghi PDF chỉ tải lúc này."
+      "title": "Lưu dưới dạng PDF",
+      "text": "Chọn Tệp › Lưu dưới dạng… và chọn **Tài liệu PDF (.pdf)**. Bộ ghi PDF chỉ tải lúc này."
     },
     {
       "title": "Lưu cả đính kèm",
@@ -60,7 +60,7 @@
     },
     {
       "q": "Tôi có thể chuyển nhiều email thành một PDF không?",
-      "a": "Không trong một bước. Lưu từng thư thành PDF rồi ghép bằng Trang đầu › Tạo › Kết hợp tệp trong [ứng dụng PDF](apps/pdf)."
+      "a": "Không trong một bước. Lưu từng thư thành PDF rồi ghép bằng Trang đầu › Tạo › Gộp tệp trong [ứng dụng PDF](apps/pdf)."
     }
   ],
   "related": [

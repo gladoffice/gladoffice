@@ -1,25 +1,25 @@
 {
   "title": "JSON do Excel XLSX zdarma v prohlížeči | GladOffice",
-  "description": "Otevři seznam záznamů JSON jako tabulku a ulož ho jako sešit Excel. Záhlaví z klíčů, čísla jako číselné hodnoty. Zdarma, bez nahrávání a účtu.",
+  "description": "Otevřete seznam záznamů JSON jako tabulku a uložte ho jako sešit Excel. Záhlaví z klíčů, čísla jako číselné hodnoty. Zdarma, bez nahrávání a účtu.",
   "h1": "Převod JSON na XLSX",
-  "lead": "Otevři pole záznamů JSON jako list, zkontroluj ho a ulož jako sešit Excel.",
+  "lead": "Otevřete pole záznamů JSON jako list, zkontrolujte ho a uložte jako sešit Excel.",
   "app": "sheet",
   "why": {
     "h2": "Proč převádět JSON na XLSX",
-    "text": "Data z API nebo exportu aplikace jsou často v JSON, který je pro lidi pracující v Excelu špatně čitelný. V sešitu je každý záznam řádkem, který můžeš řadit, filtrovat a zobrazit v grafu."
+    "text": "Data z API nebo exportu aplikace jsou často v JSON, který je pro lidi pracující v Excelu špatně čitelný. V sešitu je každý záznam řádkem, který můžete řadit, filtrovat a zobrazit v grafu."
   },
   "steps": [
     {
-      "title": "Otevři soubor JSON",
-      "text": "Na této stránce stiskni **Otevřít Tabulku**, zvol Soubor › Otevřít… a vyber soubor `.json`. Soubory JSON se nejprve otevřou v aplikaci Kód a text."
+      "title": "Otevřete soubor JSON",
+      "text": "Na této stránce stiskněte **Otevřít Tabulku**, zvolte Soubor › Otevřít… a vyberte soubor `.json`. Soubory JSON se nejprve otevřou v aplikaci Kód a text."
     },
     {
-      "title": "Otevři jako list",
-      "text": "Zvol Soubor › Otevřít v › Tabulka. Záznamy se zobrazí jako tabulka se záhlavím. GladOffice si tuto volbu pro soubory JSON zapamatuje."
+      "title": "Otevřete jako list",
+      "text": "Zvolte Soubor › Otevřít v editoru › Tabulka. Záznamy se zobrazí jako tabulka se záhlavím. GladOffice si tuto volbu pro soubory JSON zapamatuje."
     },
     {
-      "title": "Ulož jako XLSX",
-      "text": "Zvol Soubor › Uložit jako… a v seznamu Uložit jako typ vyber **Sešit Excel (.xlsx)**."
+      "title": "Uložte jako XLSX",
+      "text": "Zvolte Soubor › Uložit jako… a v seznamu Uložit jako typ vyberte **Sešit Excelu (.xlsx)**."
     }
   ],
   "kept": [
@@ -60,12 +60,12 @@
   ],
   "faq": [
     {
-      "q": "Můžu data upravit a uložit zpět jako JSON?",
+      "q": "Mohu data upravit a uložit zpět jako JSON?",
       "a": "Ano. Dokud karta zobrazuje soubor `.json` jako list, Uložit ho znovu zapíše jako JSON: pole objektů s klíči podle prvního řádku."
     },
     {
       "q": "Jak soubory JSON znovu otevírat v aplikaci Kód a text?",
-      "a": "Zvol Soubor › Otevřít v › Kód a text. GladOffice si pro každý formát pamatuje poslední volbu."
+      "a": "Zvolte Soubor › Otevřít v editoru › Kód a text. GladOffice si pro každý formát pamatuje poslední volbu."
     }
   ],
   "related": [

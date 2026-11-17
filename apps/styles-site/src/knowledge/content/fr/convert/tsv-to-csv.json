@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Ouvrez le fichier TSV",
-      "text": "Appuyez sur **Ouvrir Tableur** sur cette page, puis choisissez Fichier › Ouvrir… ou déposez le fichier `.tsv` dans la fenêtre. Un `.tsv` s’ouvre toujours avec la tabulation comme séparateur."
+      "text": "Appuyez sur **Ouvrir Feuille de calcul** sur cette page, puis choisissez Fichier › Ouvrir… ou déposez le fichier `.tsv` dans la fenêtre. Un `.tsv` s’ouvre toujours avec la tabulation comme séparateur."
     },
     {
       "title": "Exportez le CSV",

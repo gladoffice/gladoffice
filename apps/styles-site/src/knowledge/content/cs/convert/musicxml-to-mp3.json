@@ -1,8 +1,8 @@
 {
   "title": "MusicXML do MP3 zdarma, poslech partitury | GladOffice",
-  "description": "Poslechni si MusicXML či MXL a ulož jako MP3. Nástroje v prohlížeči přehrají dynamiku, repetice i pedál. Zdarma, bez nahrávání a účtu.",
+  "description": "Poslechněte si MusicXML či MXL a uložte jako MP3. Nástroje v prohlížeči přehrají dynamiku, repetice i pedál. Zdarma, bez nahrávání a účtu.",
   "h1": "Převést MusicXML do MP3",
-  "lead": "Poslechni si partituru, než ji kdokoli zahraje. GladOffice provede soubor MusicXML nebo MXL vlastními nástroji a uloží provedení jako MP3.",
+  "lead": "Poslechněte si partituru, než ji kdokoli zahraje. GladOffice provede soubor MusicXML nebo MXL vlastními nástroji a uloží provedení jako MP3.",
   "app": "music",
   "why": {
     "h2": "Proč převést MusicXML do MP3",
@@ -10,16 +10,16 @@
   },
   "steps": [
     {
-      "title": "Otevři partituru",
-      "text": "Na této stránce stiskni **Otevřít Hudbu a noty**, zvol Soubor › Otevřít… a vyber soubor `.musicxml` nebo `.mxl`."
+      "title": "Otevřete partituru",
+      "text": "Na této stránce stiskněte **Otevřít Hudbu a noty**, zvolte Soubor › Otevřít… a vyberte soubor `.musicxml` nebo `.mxl`."
     },
     {
-      "title": "Poslechni a nastav zvuk",
-      "text": "Stiskni **Přehrát**. Na kartě **Stopy** vyber pro part jiný nástroj nebo změň jeho úroveň, panoramu či dozvuk."
+      "title": "Poslechněte a nastavte zvuk",
+      "text": "Stiskněte **Přehrát**. Na kartě **Stopy** vyberte pro part jiný nástroj nebo změňte jeho úroveň, panoramu či dozvuk."
     },
     {
-      "title": "Exportuj MP3",
-      "text": "Zvol Soubor › Exportovat › MP3…."
+      "title": "Exportujte MP3",
+      "text": "Zvolte Soubor › Export › MP3…."
     }
   ],
   "kept": [
@@ -38,7 +38,7 @@
   ],
   "changes": [
     {
-      "text": "Part bez nástroje, který aplikace rozpozná, hraje na elektrické piano. Změň ho na kartě **Stopy**."
+      "text": "Part bez nástroje, který aplikace rozpozná, hraje na elektrické piano. Změňte ho na kartě **Stopy**."
     },
     {
       "text": "Party jsou rozesazené jako hudební soubor: housle vlevo, violy vpravo, violoncella a kontrabasy poblíž středu, každý s trochou dozvuku."
@@ -52,12 +52,12 @@
   ],
   "faq": [
     {
-      "q": "Můžu vytvořit cvičnou nahrávku pro jeden part?",
-      "a": "Ano. Zapni u něj sólo nebo na kartě **Stopy** zvyš jeho úroveň a ostatní ztiš, potom exportuj. Vykreslení respektuje ztlumení, sólo i úrovně."
+      "q": "Mohu vytvořit cvičnou nahrávku pro jeden part?",
+      "a": "Ano. Zapněte u něj sólo nebo na kartě **Stopy** zvyšte jeho úroveň a ostatní ztište, potom exportujte. Vykreslení respektuje ztlumení, sólo i úrovně."
     },
     {
-      "q": "Můžu před exportem změnit tempo?",
-      "a": "Ano. Nastav tempo v poli BPM u ovládání přehrávání nebo přidej změnu tempa v určitém taktu v **Nastavení skladby**; MP3 ji převezme."
+      "q": "Mohu před exportem změnit tempo?",
+      "a": "Ano. Nastavte tempo v poli BPM u ovládání přehrávání nebo přidejte změnu tempa v určitém taktu v **Nastavení skladby**; MP3 ji převezme."
     }
   ],
   "related": [

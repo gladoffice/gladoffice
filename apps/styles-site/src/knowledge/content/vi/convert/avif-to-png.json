@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Mở tệp AVIF",
-      "text": "Bấm **Mở Ảnh** trên trang này, rồi chọn Tệp › Mở… và chọn `.avif`. Vùng trong suốt hiện trên nền ô bàn cờ."
+      "text": "Bấm **Mở Hình ảnh** trên trang này, rồi chọn Tệp › Mở… và chọn `.avif`. Vùng trong suốt hiện trên nền ô bàn cờ."
     },
     {
-      "title": "Lưu thành PNG",
-      "text": "Chọn Tệp › Lưu thành…, chọn **Ảnh PNG (.png)** trong **Lưu dưới dạng**, rồi chọn nơi lưu."
+      "title": "Lưu dưới dạng PNG",
+      "text": "Chọn Tệp › Lưu dưới dạng…, chọn **Hình ảnh PNG (.png)** trong **Loại tệp**, rồi chọn nơi lưu."
     }
   ],
   "kept": [
@@ -44,7 +44,7 @@
     {
       "h2": "Khi trình duyệt không mở được AVIF",
       "paragraphs": [
-        "Ứng dụng Ảnh dùng bộ giải mã AVIF của trình duyệt. Chrome, Edge, Firefox và Safari hiện nay đều có; trình duyệt cũ không mở tệp được. GladOffice có mang bộ mã hóa AVIF riêng nên lưu AVIF hoạt động ở mọi nơi."
+        "Ứng dụng Hình ảnh dùng bộ giải mã AVIF của trình duyệt. Chrome, Edge, Firefox và Safari hiện nay đều có; trình duyệt cũ không mở tệp được. GladOffice có mang bộ mã hóa AVIF riêng nên lưu AVIF hoạt động ở mọi nơi."
       ]
     }
   ],

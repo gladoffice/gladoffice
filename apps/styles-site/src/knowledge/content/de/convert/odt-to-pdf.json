@@ -1,8 +1,8 @@
 {
   "title": "OpenDocument ODT gratis online in PDF | GladOffice",
-  "description": "Erstelle im Browser eine PDF aus einer .odt-Datei von LibreOffice oder OpenOffice, ohne LibreOffice zu installieren. Auswählbarer Text, kein Upload, kostenlos.",
+  "description": "Im Browser eine PDF aus .odt von LibreOffice oder OpenOffice erstellen, ohne LibreOffice zu installieren. Auswählbarer Text, kein Upload, kostenlos.",
   "h1": "ODT in PDF umwandeln",
-  "lead": "Wandle eine OpenDocument-Textdatei auf einem Computer ohne LibreOffice in eine PDF um.",
+  "lead": "Wandeln Sie eine OpenDocument-Textdatei auf einem Computer ohne LibreOffice in eine PDF um.",
   "app": "doc",
   "why": {
     "h2": "Warum ODT in PDF umwandeln?",
@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Die .odt-Datei öffnen",
-      "text": "Drücke auf dieser Seite **Dokument öffnen** und wähle Datei › Öffnen…, oder ziehe die `.odt`-Datei in das Fenster. Der Dokumentkonverter, LibreOffice für WebAssembly, liest sie ein; beim ersten Mal lädt er etwa 35 MB herunter."
+      "text": "Drücken Sie auf dieser Seite **Dokument öffnen** und wählen Sie Datei › Öffnen…, oder ziehen Sie die `.odt`-Datei in das Fenster. Der Dokumentkonverter, LibreOffice für WebAssembly, liest sie ein; beim ersten Mal lädt er etwa 35 MB herunter."
     },
     {
       "title": "PDF exportieren",
-      "text": "Wähle Datei › PDF exportieren und den Speicherort. Die PDF enthält die Seiten, die Ansicht › Seitenvorschau anzeigt."
+      "text": "Wählen Sie Datei › PDF exportieren und den Speicherort. Die PDF enthält die Seiten, die Ansicht › Seitenvorschau anzeigt."
     }
   ],
   "kept": [
@@ -40,7 +40,7 @@
       "text": "ODF-Funktionen ohne Entsprechung in Word können beim Einlesen der ODT vereinfacht werden."
     },
     {
-      "text": "Auf deinem Gerät fehlende Schriften werden durch eine ähnliche Schrift ersetzt, die nach dem Export in einem Hinweis genannt wird."
+      "text": "Auf Ihrem Gerät fehlende Schriften werden durch eine ähnliche Schrift ersetzt, die nach dem Export in einem Hinweis genannt wird."
     },
     {
       "text": "Aus Überschriften werden keine PDF-Lesezeichen erstellt."
@@ -57,11 +57,11 @@
   "faq": [
     {
       "q": "Kann ich das Dokument vor dem Export bearbeiten?",
-      "a": "Ja. Die ODT wird als bearbeitbares Dokument geöffnet. Speichern schreibt deine Änderungen in die ODT zurück, und PDF exportieren verwendet den angezeigten Stand."
+      "a": "Ja. Die ODT wird als bearbeitbares Dokument geöffnet. Speichern schreibt Ihre Änderungen in die ODT zurück, und PDF exportieren verwendet den angezeigten Stand."
     },
     {
       "q": "Kann ich mehrere ODT-Dateien zu einer PDF zusammenfügen?",
-      "a": "Ja. Wähle in der [App PDF](apps/pdf) Start › Dateien kombinieren und füge die ODT-Dateien hinzu; auch DOCX, DOC und RTF werden akzeptiert."
+      "a": "Ja. Wählen Sie in der [App PDF](apps/pdf) Start › Kombinieren und fügen Sie die ODT-Dateien hinzu; auch DOCX, DOC und RTF werden akzeptiert."
     }
   ],
   "related": [

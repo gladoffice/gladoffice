@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Buka berkas ABC",
-      "text": "Tekan **Buka Musik & Partitur** di halaman ini, lalu pilih Berkas › Buka… dan pilih berkas `.abc`. Lagu pertama dalam berkas dibuka."
+      "text": "Tekan **Buka Musik & partitur** di halaman ini, lalu pilih File › Buka… dan pilih berkas `.abc`. Lagu pertama dalam berkas dibuka."
     },
     {
       "title": "Periksa partiturnya",
@@ -19,12 +19,12 @@
     },
     {
       "title": "Ekspor PDF",
-      "text": "Pilih Berkas › Ekspor › Partitur PDF…."
+      "text": "Pilih File › Ekspor › Partitur PDF…."
     }
   ],
   "kept": [
     {
-      "text": "Not, akor dalam tanda kurung, ikatan nada, legato, triol dan tuplet lain, serta not hias."
+      "text": "Not, akor dalam tanda kurung, ikatan nada, slur, triol dan tuplet lain, serta not hias."
     },
     {
       "text": "Tanda pengulangan serta akhiran pertama dan kedua, dicetak seperti tertulis, serta segno, coda, D.C., D.S., dan Fine."
@@ -75,11 +75,11 @@
     },
     {
       "q": "Bisakah saya menambahkan iringan akor pada hasil cetak?",
-      "a": "Ya. Tambahkan trek Pad atau Garis bas di tab **Trek**. Trek bermain dari simbol akor dan dicetak lebih tipis saat Berkas › Ekspor › **Ekspor partitur menyertakan iringan** dicentang. Hapus centang untuk mencetak lagunya saja."
+      "a": "Ya. Tambahkan trek Pad atau Garis bas di tab **Trek**. Trek bermain dari simbol akor dan dicetak lebih tipis saat File › Ekspor › **Ekspor partitur menyertakan iringan** dicentang. Hapus centang untuk mencetak lagunya saja."
     },
     {
       "q": "Apakah teks dalam PDF bisa dicari?",
-      "a": "Judul, komponis, nama paranada, dan kata lainnya berupa teks asli yang bisa kamu cari dan salin. Simbol musik digambar sebagai bentuk vektor, sehingga PDF tidak memerlukan font musik."
+      "a": "Judul, komponis, nama paranada, dan kata lainnya berupa teks asli yang bisa Anda cari dan salin. Simbol musik digambar sebagai bentuk vektor, sehingga PDF tidak memerlukan font musik."
     }
   ],
   "related": [

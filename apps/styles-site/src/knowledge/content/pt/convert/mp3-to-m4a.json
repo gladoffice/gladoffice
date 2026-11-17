@@ -15,7 +15,7 @@
     },
     {
       "title": "Salve como M4A",
-      "text": "Escolha Arquivo › Salvar como, selecione **Áudio M4A, AAC (.m4a)** em Tipo e salve. Se M4A não aparecer na lista, o navegador não pode codificar AAC."
+      "text": "Escolha Arquivo › Salvar Como…, selecione **Áudio M4A, AAC (.m4a)** em Salvar como tipo e salve. Se M4A não aparecer na lista, o navegador não pode codificar AAC."
     }
   ],
   "kept": [
@@ -44,7 +44,7 @@
     {
       "h2": "Quais navegadores salvam M4A",
       "paragraphs": [
-        "A codificação AAC é feita pelo codificador de áudio WebCodecs do navegador, e o app Áudio grava o contêiner M4A. Firefox não tem codificador AAC, então não oferece M4A; em outros navegadores, depende dos codificadores fornecidos pelo sistema. O app Áudio verifica antes de listar o formato, então M4A só aparece em Salvar como onde funciona.",
+        "A codificação AAC é feita pelo codificador de áudio WebCodecs do navegador, e o app Áudio grava o contêiner M4A. Firefox não tem codificador AAC, então não oferece M4A; em outros navegadores, depende dos codificadores fornecidos pelo sistema. O app Áudio verifica antes de listar o formato, então M4A só aparece em Salvar Como onde funciona.",
         "Onde M4A estiver ausente, salve como MP3 ou FLAC ou abra o arquivo em outro navegador."
       ]
     }
